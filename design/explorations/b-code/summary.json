@@ -1,0 +1,30 @@
+{
+  "name": "kreate B: Code",
+  "tagline": "Dialogue as a Zig program: scenes are procedures, menus are statements, prose is a \\\\ line token.",
+  "namespaces": "Separate namespaces for values (variables, constants, enum types), functions, flow (scenes, nested scenes, labels, options sets) and enum members, chosen by the use site: `x` reads, `x()` calls, `goto x`/`call x`/`options x`/`@visits(x)` name flow, `.x` is a member, `@\"...\"` escapes any name.",
+  "sigils": "One prose sigil, Zig's `\\\\` line token (inside it only `{`, `}` and `\\` are special, a trailing `\\` is glue); everything else is free-form code with braces and `;`, and choices, tags, threads and diverts are keyword statements (`choice`, `tag`, `options`, `goto`).",
+  "features": "Weave becomes `menu` blocks whose following code is the gather, knots and stitches become (nested) scenes, tunnels become `call`/`return`, threads become `options` sets merged into a menu, lists become enums plus sets, alternatives and read counts become builtins (`@cycle`, `@visits`); dropped are `[]` choice text, default first stitch, DONE, `++`, truthiness and arithmetic on list items.",
+  "nesting": "Every block is `{ ... }` (scenes, menus, choices, branches, prongs), nesting is braces only, and AstGen checks that no scene falls off its end, as Zig checks a missing return.",
+  "strengths": [
+    "Zig's grammar and lookahead (k = 3, the same two shapes), so the parser is a small variation of Parse.zig",
+    "Every reference shows its kind; ink's knot/item collisions are gone (scene kitchen beside .kitchen)",
+    "Explicit, checkable control flow: goto never returns, call always does, loose ends and non-exhaustive switches are compile errors",
+    "Weave, gathers, threads and fallbacks become one statement model: a menu collects choices, options sets compose menus",
+    "Prose is almost raw: only {, } and \\ are special",
+    "Enums and sets separate state machines from collections; pointer arguments show at the call site"
+  ],
+  "weaknesses": [
+    "Heavy for writers: braces, semicolons, \\\\ on every line, @visits(x) > 0, three lines for a prong that prints",
+    "Choice text is never echoed, so spoken choices are written twice",
+    "Prose and code can't share a line; tags come before their line",
+    "Inline logic inside a string can't contain a string",
+    "Block sequences need explicit indices: switch (@cycle(0, 1))",
+    "goto x and goto (x) are easy to confuse",
+    "Untyped despite the Zig flavour, so many errors only show at run time"
+  ],
+  "line_sigils": [
+    {"sigil": "\\\\", "meaning": "prose line: one output line, runs to the end of the line"},
+    {"sigil": "//", "meaning": "comment (/// and //! are reserved errors)"},
+    {"sigil": "(any other token)", "meaning": "code: free-form Zig-like tokens, braces and ;"}
+  ]
+}

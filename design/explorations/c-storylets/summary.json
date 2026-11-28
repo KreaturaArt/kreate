@@ -1,0 +1,34 @@
+{
+  "name": "C: Storylets",
+  "tagline": "No diverts: state plus guarded storylets, and each turn the runtime plays the beats and offers the choices that the state allows.",
+  "namespaces": "One tree of declarations scoped by where they are written and addressed by dotted paths (customer.who, pier.gulls), with the kind shown by the form of the reference (value a.b, call a.b(), storylet seen/since a.b, item .x) and enum items kept under their enum so they never collide with decks.",
+  "sigils": "Four line-token sigils, one per kind of text (| prose, ? choice prompt, # tag, // comment); code is keyword-led with header: ... end blocks; inside line tokens only { } and \\ are special, and a final \\ on a prose line is glue.",
+  "features": "Every capability the samples use is kept, but ink's flow constructs are replaced: diverts and divert targets become state assignment (stage = .clerk), knots and stitches become guarded decks, threads become the global pool of eligible choices ordered by priority, weave becomes a local ask block, gathers become replaying beats or the code after ask, tunnels become rules, sequences become stopping/cycle/once/shuffle, and lists become enums plus item sets.",
+  "nesting": "Every block opens with a keyword header ending in ':' and closes with 'end' (inline logic closes with '}'); 'else' separates branches inside one block, indentation means nothing, and nothing closes implicitly.",
+  "strengths": [
+    "World simulations become flat: no threads, return points or DONE; people, exits and rooms are decks guarded by state (sample 03)",
+    "Tiny control-flow core: no diverts, knots, labels, tunnels, threads or weave depth; what happens next is always what the state allows",
+    "One path names one thing for script, host and diagnostics; the deck kitchen and the item .kitchen never collide",
+    "Reference kinds are visible with almost no sigils (x, f(), seen x, .x); grammar is LL(1) except 'else when' (k=2)",
+    "Prose is nearly free text: only { } \\ are special; URLs, #, |, [ ], -> and <- are literal",
+    "One block shape and one guard keyword (when) cover decks, storylets, conditions, sequences and local weave",
+    "Salience is explicit: priority orders beats and choices"
+  ],
+  "weaknesses": [
+    "Linear stories pay for the model: a Stage enum, deck x when stage == .x per scene, and stage = .x for every former divert (sample 01)",
+    "Authors must think in turns: loop-back labels become once beats and replaying beats; per-visit text needs flags (02's arrived)",
+    "Echoed choice text is written twice (prompt and first body line)",
+    "Knot parameters and long-lived temps become deck state set by a rule",
+    "No early exit: ->-> overrides become a value rule plus a branch in the caller",
+    "Play and display order are global (priority, then source order), not local",
+    "Inline sequences are wordy and their branches are quoted strings: {shuffle: \"a\" else: \"b\"}",
+    "Dynamically typed; universes come from values (all(here)); common words like deck, end, once, seen are reserved"
+  ],
+  "line_sigils": [
+    {"sigil": "|", "meaning": "Prose line: one output line, with inline {logic}; a final \\ glues it to the next printed text"},
+    {"sigil": "?", "meaning": "Choice prompt: the menu text on a choice header, never echoed"},
+    {"sigil": "#", "meaning": "Tag: belongs to the prose line or prompt before it, otherwise to the next printed line; file-top tags are story tags"},
+    {"sigil": "//", "meaning": "Comment; /// and //! are reserved errors"},
+    {"sigil": "keyword or name", "meaning": "Code line: declarations (deck, beat, choice, rule, var, ...), statements and block ends (end, else)"}
+  ]
+}

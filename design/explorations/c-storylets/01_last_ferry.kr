@@ -1,0 +1,200 @@
+// 01_last_ferry.kr: level 1, content, choices and weave.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: prose lines, line comments, file/storylet/line tags, decks and nested
+// decks, glue, choices (once, repeatable, prompt separate from the printed
+// line, conditional, fallback), a nested weave written as an `ask` block,
+// named beats and choices counted with `seen`, inline alternatives (stopping,
+// cycle, once, shuffle), inline conditional text, `finish`.
+//
+// The flow is state. `stage` says which deck is in play; where ink diverted,
+// a body sets `stage`, and the next beat phase plays what the new stage allows.
+
+# title: The Last Ferry
+# author: kreate design samples
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+// ink's `deck` stitch is `on_deck` here: `deck` is a keyword (`@"deck"` would
+// also work, as a name and as `.@"deck"`).
+enum Stage: harbour, pier, clerk, boarding, on_deck, below, arrive end
+
+var stage = .harbour
+
+deck harbour when stage == .harbour:
+    beat once:
+        # scene: harbour
+        | The wind came off the water in long, cold breaths.
+        # mood: cold
+        | The last ferry of the day rocked at the end of the pier, \
+        | {shuffle: "lamps swinging" else: "horn sighing" else: "ropes creaking"}.
+    end
+
+    // ink's (booth) gather: a named beat that plays every turn the harbour is
+    // in play, so `seen booth` counts the visits.
+    beat booth:
+        | A clerk sat behind the glass of the ticket booth{when seen booth > 1: ", still"}.
+    end
+
+    choice once ? Knock on the glass
+        | I knocked. The clerk looked up from {when seen booth > 1: "the same" else: "a"} crossword.
+        # sfx: knock
+        stage = .clerk
+    end
+
+    choice wander once ? Walk along the pier first
+        stage = .pier
+    end
+
+    choice once when seen pier.gulls > 0 ? Ask the clerk about the gulls
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        // ink's `-> booth`: the stage stays, so the next turn plays `booth` again.
+    end
+end
+
+// ink's only stitch, `pier.walk`, needs no deck of its own.
+deck pier when stage == .pier:
+    beat once:
+        | The planks were slick. Somewhere below, the sea talked to itself.
+    end
+
+    // ink's (look) gather: an empty beat, kept for its count.
+    beat look:
+    end
+
+    choice gulls once ? Watch the gulls
+        | Three gulls stood in a row, facing the boat.
+    end
+
+    choice when seen look < 4 ? Listen to the sea
+        stopping:
+            | The water slapped the pilings.
+        else:
+            | Slap. Slap.
+        else:
+            | The rhythm never changed.
+        end
+    end
+
+    // No prompt: a fallback, taken without asking when no other choice is offered.
+    choice once:
+        | There was nothing more to see out here.
+        stage = .harbour
+    end
+end
+
+deck clerk when stage == .clerk:
+    beat:
+        | 'One crossing?' she said, not quite a question.
+    end
+
+    // ink printed `'One ticket,' I said, ...` after choosing `'One ticket.'`:
+    // the prompt is only the menu text, the body prints what follows.
+    choice ticket once ? 'One ticket.'
+        | 'One ticket,' I said, 'to the island.'
+        | 'Return?'
+        // ink's nested weave: the body offers its own choices here and goes on
+        // after `end`, where ink's gather was.
+        ask:
+            choice once ? 'No.'
+                | 'No.' I didn't explain.
+                | She raised an eyebrow, \
+            end
+            choice once ? 'I don't know yet.'
+                | 'I don't know yet.'
+                | 'Nobody does,' she said, and \
+            end
+        end
+        | slid a paper ticket under the glass.
+        // ink's (paid) gather is reached only through this choice, so
+        // `seen clerk.ticket` is its count.
+        | The ticket was still warm from the printer.
+        # item: ticket
+        stage = .boarding
+    end
+
+    choice once ? 'Is it always this empty?'
+        | 'Is it always this empty?'
+        | 'Only in winter. And autumn. And most of spring.'
+    end
+
+    choice once when seen harbour.wander > 0 ? 'The gulls seem restless.'
+        | 'The gulls seem restless.'
+        | 'They always are,' she said, 'before the last boat.'
+    end
+end
+
+deck boarding:
+    beat gangway when stage == .boarding:
+        # scene: boarding
+        when seen harbour.wander > 0:
+            | I had seen enough of the pier. \
+        else:
+            | I hadn't even looked around. \
+        end
+        | The gangway {cycle: "creaked" else: "groaned"} under my feet.
+        when seen pier.gulls > 0:
+            | Behind me, the gulls lifted off all at once.
+        end
+        stage = .on_deck
+    end
+
+    deck on_deck when stage == .on_deck:
+        // ink's (rail) gather.
+        beat rail:
+        end
+
+        choice once ? Stand at the rail
+            | {once: "The mainland shrank to a line of lights." else: "The lights were gone now."}
+        end
+
+        choice ? Go below
+            stage = .below
+        end
+
+        choice once when seen rail > 1 ? Watch the island come closer
+            | A lighthouse turned slowly in the dark ahead.
+            stage = .arrive
+        end
+    end
+
+    deck below when stage == .below:
+        beat:
+            | The cabin smelled of diesel and wet wool. A few passengers dozed.
+        end
+
+        choice once ? Sit down
+            | I sat, and must have slept.
+            stage = .arrive
+        end
+
+        // ink's `-> deck.rail`: back on deck, `rail` plays and counts again.
+        choice once ? Go back up
+            stage = .on_deck
+        end
+    end
+
+    deck arrive when stage == .arrive:
+        beat:
+            | The engines dropped to a murmur. \
+            when seen clerk.ticket > 0 and seen on_deck.rail > 2:
+                | I had watched the whole crossing.
+            else:
+                | I had missed most of the crossing.
+            end
+            | The ferry bumped against the island pier.
+        end
+
+        choice once ? Step ashore
+            finish
+        end
+
+        choice once ? Stay on board
+            | The crew didn't ask. Nobody ever did.
+            // NOTE: ink ends this branch with -> DONE and the other with -> END.
+            // At the top level both stop the story, so both are `finish` here.
+            finish
+        end
+    end
+end

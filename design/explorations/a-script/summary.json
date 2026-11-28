@@ -1,0 +1,43 @@
+{
+  "name": "Script",
+  "tagline": "ink as a marked-up manuscript: a one- or two-character sigil column, `|` prose lines, and a `;` line closing every block.",
+  "namespaces": "One file-level namespace for knots, functions, variables, lists and externals, with stitches, labels and list items owned by their container, and every reference marks its kind: `x` value, `f(...)` call, `-> p` place, `#p` read count, `.item` list item, `-> (x)` divert through a variable.",
+  "sigils": "A column table read before anything else on the line (`|` prose, `#` tag, `~` logic, `->` `>>` `<<` `<-` flow, `*` `+` choices, `-` gather, `==` `=` headers, `?` `?=` `:` branches, `;` close), two mid-line text marks (`|` printed, `:` menu-only), and only `{ } \\` special inside text.",
+  "features": "Nearly all of ink kept one for one, including weave, labels, read counts, sticky/once/fallback choices, all alternatives, switch, functions with ref, tunnels, threads, lists and tags; reshaped are two-part choice text instead of `[]`, right glue only, string-valued inline alternatives, `has`/`and`/`or`/`not` spellings and `-> (var)` dynamic diverts.",
+  "nesting": "Every block (knot, stitch, function, choice, conditional, switch, sequence) opens with its sigil and closes with a `;` line (knots, stitches and functions repeat their name), nested choices are choice blocks inside a choice body, and `:` lines separate the branches of a `?` block.",
+  "strengths": [
+    "Reads like ink and ports almost mechanically; prose needs no quotes or escapes for `'`, `\"`, `#`, `[`, `|`, URLs or arrows",
+    "Every line's kind is visible in its first one or two characters; one statement per line",
+    "Kind-marked references make parsing declaration-free and let knots share names with list items",
+    "Fully explicit blocks with named knot/stitch/function closers give precise errors while knot bodies stay flush left",
+    "Tags sit under the line they annotate, as ink authors already write them",
+    "Keeps the whole ink feature set, including threads, tunnel overrides, lists and all built-ins"
+  ],
+  "weaknesses": [
+    "Many `;` closer lines: a one-line ink choice with a divert becomes three lines",
+    "Column sigils reuse operator characters (`*`, `+`, `-`, `=`, `#`, `:`), told apart only by position",
+    "Inline alternatives and conditionals take strings, not prose, so in-sentence variation looks like code",
+    "ink's three-part `[]` choice text and left glue are gone; the mixed case repeats text",
+    "Branch lines `:` end the previous branch without their own closer, and the gather after a choice group is implicit",
+    "Dynamic diverts need `-> (x)`, `ref` is repeated at call sites, and strings can't interpolate"
+  ],
+  "line_sigils": [
+    {"sigil": "|", "meaning": "prose line: printed text to the end of the line"},
+    {"sigil": "#", "meaning": "tag line: tags the line above, or the knot/file when first"},
+    {"sigil": "~", "meaning": "logic: statement, temp, return, or file-scope declaration (VAR, CONST, LIST, EXTERNAL, INCLUDE)"},
+    {"sigil": "->", "meaning": "divert to a place, END, DONE, or `(expr)`"},
+    {"sigil": ">>", "meaning": "tunnel call"},
+    {"sigil": "<<", "meaning": "tunnel return, optionally diverting instead"},
+    {"sigil": "<-", "meaning": "thread"},
+    {"sigil": "*", "meaning": "once-only choice block; text after `:` (menu-only) or `|` (echoed)"},
+    {"sigil": "+", "meaning": "sticky choice block"},
+    {"sigil": "-", "meaning": "gather point, optionally labelled `- (name)`"},
+    {"sigil": "==", "meaning": "knot or `== function` block, closed by `; name`"},
+    {"sigil": "=", "meaning": "stitch block inside a knot, closed by `; name`"},
+    {"sigil": "?", "meaning": "conditional (`? cond`) or sequence (`? stopping|cycle|once|shuffle`) block"},
+    {"sigil": "?=", "meaning": "switch block"},
+    {"sigil": ":", "meaning": "next branch: else-if, case, `else`, or sequence element"},
+    {"sigil": ";", "meaning": "close the innermost block"},
+    {"sigil": "//", "meaning": "comment"}
+  ]
+}

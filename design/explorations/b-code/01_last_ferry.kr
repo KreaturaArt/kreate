@@ -1,0 +1,161 @@
+// 01_last_ferry.kr: level 1, content, choices and menus.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: prose lines, comments, file/scene/line tags, scenes and nested
+// scenes (a scene says which section it starts in), local and dotted gotos,
+// glue (a trailing `\`), menus and choices (once-only, sticky, text never
+// echoed, conditional, fallback, one-statement bodies), a nested menu whose
+// following code is the gather, labelled choices and menus, visit counts as
+// conditions, inline sequence builtins (@shuffle, @stopping, @cycle, @once),
+// inline conditional text, end.
+
+tag "title: The Last Ferry";
+tag "author: kreate design samples";
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+scene main {
+    goto harbour;
+}
+
+scene harbour {
+    tag "scene: harbour";
+    tag "mood: cold";
+    \\The wind came off the water in long, cold breaths.
+    \\The last ferry of the day rocked at the end of the pier, \
+    \\{@shuffle("lamps swinging", "horn sighing", "ropes creaking")}.
+
+    booth: menu {
+        \\A clerk sat behind the glass of the ticket booth{if (@visits(booth) > 1) ", still"}.
+        choice "Knock on the glass" {
+            tag "sfx: knock";
+            \\I knocked. The clerk looked up from \
+            \\{if (@visits(booth) > 1) "the same" else "a"} crossword.
+            goto clerk;
+        }
+        wander: choice "Walk along the pier first" {
+            goto pier;
+        }
+        if (@seen(pier.walk.gulls)) choice "Ask the clerk about the gulls" {
+            \\'They know when the boat leaves,' she said. 'Better than the timetable does.'
+            goto booth;
+        }
+    }
+}
+
+scene pier {
+    // ink enters a knot's first stitch; a kreate scene says where it goes.
+    goto walk;
+
+    scene walk {
+        \\The planks were slick. Somewhere below, the sea talked to itself.
+        look: menu {
+            gulls: choice "Watch the gulls" {
+                \\Three gulls stood in a row, facing the boat.
+                goto look;
+            }
+            if (@visits(look) < 4) sticky choice "Listen to the sea" {
+                \\{@stopping("The water slapped the pilings.", "Slap. Slap.", "The rhythm never changed.")}
+                goto look;
+            }
+            choice else {
+                \\There was nothing more to see out here.
+                goto harbour.booth;
+            }
+        }
+    }
+}
+
+scene clerk {
+    \\'One crossing?' she said, not quite a question.
+    menu {
+        // ink's `'One ticket[.'],' I said...`: the menu shows the choice text,
+        // the body prints what is said.
+        choice "'One ticket.'" {
+            \\'One ticket,' I said, 'to the island.'
+            \\'Return?'
+            menu {
+                choice "'No.'" {
+                    \\'No.' I didn't explain.
+                    \\She raised an eyebrow, \
+                }
+                choice "'I don't know yet.'" {
+                    \\'I don't know yet.'
+                    \\'Nobody does,' she said, and \
+                }
+            }
+            // The gather: the code after a menu runs once a choice body ends.
+            \\slid a paper ticket under the glass.
+        }
+        choice "'Is it always this empty?'" {
+            \\'Is it always this empty?'
+            \\'Only in winter. And autumn. And most of spring.'
+            goto clerk;
+        }
+        if (@seen(harbour.wander)) choice "'The gulls seem restless.'" {
+            \\'The gulls seem restless.'
+            \\'They always are,' she said, 'before the last boat.'
+            goto clerk;
+        }
+    }
+    paid: {
+        tag "item: ticket";
+        \\The ticket was still warm from the printer.
+        goto boarding;
+    }
+}
+
+scene boarding {
+    tag "scene: boarding";
+    \\{if (@seen(harbour.wander)) "I had seen enough of the pier." else "I hadn't even looked around."} \
+    \\The gangway {@cycle("creaked", "groaned")} under my feet.
+    if (@seen(pier.walk.gulls)) {
+        \\Behind me, the gulls lifted off all at once.
+    }
+    goto deck;
+
+    scene deck {
+        rail: menu {
+            choice "Stand at the rail" {
+                \\{@once("The mainland shrank to a line of lights.", "The lights were gone now.")}
+                goto rail;
+            }
+            sticky choice "Go below" { goto below; }
+            if (@visits(rail) > 1) choice "Watch the island come closer" {
+                \\A lighthouse turned slowly in the dark ahead.
+                goto arrive;
+            }
+        }
+    }
+
+    scene below {
+        \\The cabin smelled of diesel and wet wool. A few passengers dozed.
+        menu {
+            choice "Sit down" {
+                \\I sat, and must have slept.
+                goto arrive;
+            }
+            choice "Go back up" { goto deck.rail; }
+        }
+    }
+
+    scene arrive {
+        \\The engines dropped to a murmur. \
+        if (@seen(clerk.paid) and @visits(deck.rail) > 2) {
+            \\I had watched the whole crossing.
+        } else {
+            \\I had missed most of the crossing.
+        }
+        \\The ferry bumped against the island pier.
+        menu {
+            choice "Step ashore" { end; }
+            choice "Stay on board" {
+                \\The crew didn't ask. Nobody ever did.
+                // NOTE: ink ends here with -> DONE. kreate has only `end`: with
+                // threads gone (see `options`), DONE and END end the same flow.
+                end;
+            }
+        }
+    }
+}

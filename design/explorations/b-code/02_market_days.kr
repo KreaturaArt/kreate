@@ -1,0 +1,298 @@
+// 02_market_days.kr: level 2, state, logic and flow control.
+//
+// A small trading loop over several days: the story is driven by numbers and
+// by the host, not by a fixed branch structure.
+// Covers: var (int, float, bool, string, scene value), const, locals,
+// arithmetic (+ - * / @mod, int/float mixing), comparison and boolean logic,
+// string interpolation and the @has substring test, +=, functions (returning,
+// text-printing, inline calls, pointer arguments, recursion), builtins
+// (@random, @seedRandom, @min, @max, @intFromFloat, @floor, @floatFromInt,
+// @turns, @turnsSince, @choiceCount), extern fn with a fallback body, if,
+// if/else, else-if chains, switch with constants and else, scene parameters,
+// scene values as variables and parameters, scenes run with `call` (with
+// parameters, one after another, `goto` instead of `return`), block sequences
+// (switch on @stopping, @cycle, @shuffle, @once), dynamic tags.
+
+const DAYS = 3;
+const START_COINS = 20;
+const PEPPER = 1;
+const SAFFRON = 2;
+
+var day = 1;
+var coins = START_COINS;
+var stock = 3;
+var reputation = 0;
+var weather_mood = 0.5;
+var stall_name = "Wren's Spice Stall";
+var sold_out_once = false;
+var best_buyer = "nobody";
+var customers_today = 0;
+var finale = @scene(poor_ending);
+
+scene main {
+    @seedRandom(42);
+    goto morning;
+}
+
+// ---------------------------------------------------------------------------
+// Functions
+// ---------------------------------------------------------------------------
+
+// The host binds play_sound. The body is the fallback, used when it has not.
+extern fn play_sound(name) {
+    return;
+}
+
+// Returns a value; reads globals.
+fn price_of(spice) {
+    var base = 0;
+    switch (spice) {
+        PEPPER => base = 2,
+        SAFFRON => base = 6,
+        else => base = 1,
+    }
+    return base + day + @intFromFloat(weather_mood * 2);
+}
+
+// Changes its caller's variable: the caller passes `&offer`.
+fn lower(amount, by) {
+    amount.* = @max(amount.* - by, 1);
+}
+
+// Prints text instead of returning a value.
+fn coin_text(n) {
+    switch (n) {
+        0 => {
+            \\no coins
+        },
+        1 => {
+            \\one coin
+        },
+        else => {
+            \\{n} coins
+        },
+    }
+}
+
+// Recursion: 1 + 2 + ... + n.
+fn triangle(n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return n + triangle(n - 1);
+}
+
+// ink built this string with inline logic inside a string literal; here an
+// if-expression picks between two plain strings.
+fn spice_name(spice) {
+    return if (spice == SAFFRON) "saffron" else "pepper";
+}
+
+// ---------------------------------------------------------------------------
+// The day loop
+// ---------------------------------------------------------------------------
+
+scene morning {
+    play_sound("bell");
+    customers_today = 0;
+    tag "scene: morning";
+    \\The church bell rang{if (day > 1) " again"}.
+    switch (day) {
+        1 => {
+            \\The first morning of the fair. I hung the sign: {stall_name}.
+        },
+        DAYS => {
+            \\The last morning. The sign had faded in the sun.
+        },
+        else => {
+            \\Day {day}. The sign swung in the breeze.
+        },
+    }
+    switch (@stopping(0, 1, 2)) {
+        0 => {
+            \\The square was still empty.
+        },
+        1 => {
+            \\A few early stalls were already open.
+        },
+        else => {
+            \\The square was full before I had even unpacked.
+        },
+    }
+    if (@mod(day, 2) == 0 and !sold_out_once) {
+        weather_mood = weather_mood + 0.25;
+        \\It was warm, and people were in a spending mood.
+    }
+    goto next_customer;
+}
+
+scene next_customer {
+    const roll = @random(1, 3);
+    switch (roll) {
+        1 => goto customer("Ned the sailor", 9, @scene(after_customer)),
+        2 => goto customer("Pip", 4, @scene(after_customer)),
+        else => goto customer("Lady Ash", 15, @scene(after_customer)),
+    }
+}
+
+scene after_customer {
+    customers_today += 1;
+    if (customers_today < 2) {
+        goto next_customer;
+    }
+    goto evening;
+}
+
+scene customer(who, budget, when_done) {
+    var spice = PEPPER;
+    var offer = price_of(spice);
+    switch (@shuffle(0, 1, 2)) {
+        0 => {
+            tag "customer: {who}";
+            \\{who} wandered up to the stall.
+        },
+        1 => {
+            tag "customer: {who}";
+            \\{who} drifted over from the next stall.
+        },
+        else => {
+            tag "customer: {who}";
+            \\{who} marched straight up to me.
+        },
+    }
+    talk: menu {
+        if (@turnsSince(talk) > 2) {
+            \\{who} was starting to lose patience.
+        }
+        choice "Show the saffron" {
+            spice = SAFFRON;
+            offer = price_of(spice);
+            call weigh(2);
+            call check_stock;
+            \\'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+            goto talk;
+        }
+        if (offer > 2) haggled: choice "Offer a discount" {
+            lower(&offer, 2);
+            \\'For you? {coin_text(offer)}.'
+            goto talk;
+        }
+        if (offer <= budget) sticky choice "Sell the {spice_name(spice)} for {offer}" {
+            call check_stock;
+            coins += offer;
+            stock -= 1;
+            reputation += 1;
+            if (offer >= 8) {
+                best_buyer = who;
+            }
+            tag "coins: {coins}";
+            \\{who} paid and left.
+            goto (when_done);
+        }
+        if (@choiceCount() < 2) choice "Wave {who} on" {
+            \\{who} shrugged and walked off.
+            goto (when_done);
+        }
+        sticky choice "Wait" {
+            switch (@cycle(0, 1)) {
+                0 => {
+                    \\I said nothing.
+                },
+                else => {
+                    \\I rearranged the jars.
+                },
+            }
+            goto talk;
+        }
+    }
+}
+
+// A scene run with `call` (ink: a tunnel), with a parameter.
+scene weigh(measures) {
+    const ounces = measures * 1.5;
+    \\I weighed out {measures} {if (measures == 1) "measure" else "measures"} on the brass scale: \
+    \\{ounces} ounces.
+    return;
+}
+
+// A called scene that can refuse to return and go elsewhere instead.
+scene check_stock {
+    if (stock <= 0) {
+        sold_out_once = true;
+        // ink's ->-> sold_out: a goto drops the pending return.
+        goto sold_out;
+    }
+    return;
+}
+
+scene sold_out {
+    \\I reached for a jar and found the crate empty.
+    switch (@once(0)) {
+        0 => {
+            \\'Come back tomorrow,' I said.
+        },
+        else => {},
+    }
+    goto evening;
+}
+
+scene evening {
+    const profit = coins - START_COINS;
+    const average = @floatFromInt(profit) / day;
+    const summary = "Day {day}: {coins} coins";
+    tag "scene: evening";
+    \\{summary}.
+    if (profit > 10) {
+        \\A good day's work.
+    } else if (profit > 0) {
+        \\Not bad.
+    } else if (profit == 0) {
+        \\I had broken even.
+    } else {
+        \\I had lost {coin_text(-profit)}.
+    }
+    if (average > 0) {
+        \\On average I had made {@floor(average)} a day.
+    } else {
+        \\I tried not to think about the average.
+    }
+    if (@has(stall_name, "Spice") and stock < 3) {
+        stock = @min(stock + 1, 5);
+        \\I bought more spices from the wholesaler.
+    }
+    day += 1;
+    if (day > DAYS) {
+        if (reputation >= 3 or coins >= START_COINS * 2) {
+            finale = @scene(good_ending);
+        } else if (reputation >= 1) {
+            finale = @scene(fair_ending);
+        }
+        goto (finale);
+    }
+    goto morning;
+}
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+scene good_ending {
+    \\The fair closed with my name on everyone's lips. Best customer: {best_buyer}.
+    \\Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {@turns()}.)
+    if (@visits(customer.haggled) > 1) {
+        \\I had haggled {@visits(customer.haggled)} times.
+    } else {
+        \\I had barely haggled at all.
+    }
+    end;
+}
+
+scene fair_ending {
+    \\I went home with {coin_text(coins)} and a sore back.
+    end;
+}
+
+scene poor_ending {
+    \\Nobody remembered {stall_name}.
+    end;
+}

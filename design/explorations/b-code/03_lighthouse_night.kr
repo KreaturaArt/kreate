@@ -1,0 +1,386 @@
+// 03_lighthouse_night.kr: level 3, a world model with enums, sets and options.
+//
+// A small simulation: rooms, two characters who move on their own, a tide
+// that cycles, items, and knowledge that builds up. Choices are not written
+// per scene: each room's menu merges `options` sets from the people in it and
+// the exits, and the world advances one step per turn.
+// Covers: enums (explicit values, as state machines), sets (initial values,
+// as inventories, as a knowledge chain, items of several enums in one set),
+// set operations (+= -= + -, @has, @intersect, == < >=, the empty set .{}),
+// @count @first @last @all @invert @range @randomItem @value @item,
+// functions over sets (pointer arguments, recursion), options sets (merged
+// with parameters and scene values to return to, merged inside conditionals,
+// ending by running out), scenes run with `call` from merged choices, switch
+// on enums, @turns, @turnsSince on labels, choice labels in other scenes,
+// dynamic tags.
+//
+// Scenes, enum members and variables live in separate namespaces, so the room
+// scenes are named after the rooms: `scene kitchen` and `.kitchen` don't
+// collide (ink had to call the knots in_kitchen and so on).
+
+const Room = enum { kitchen, stairs, lamp_room, gallery };
+const Person = enum { Mara, Tobin };
+const Item = enum { matches, oil_can, logbook, spyglass };
+const Lamp = enum { dark, lit, bright };
+const Tide = enum { low = 1, rising = 2, high = 3, falling = 4 };
+const Clue = enum { heard_bell, saw_ship, ship_signalling, ship_drifting };
+
+// ink's `LIST Lamp = (dark), lit, bright` declared the list and a variable
+// Lamp at once; here the enum and the variable are two declarations.
+var lamp = .dark;
+var here = .kitchen;
+var mara_at = .lamp_room;
+var tobin_at = .kitchen;
+var tide = .low;
+var carrying = .{ .matches };
+var kitchen_holds = .{ .oil_can, .logbook };
+var gallery_holds = .{ .spyglass };
+var known = .{};
+var told = .{};
+
+scene main {
+    @seedRandom(7);
+    goto intro;
+}
+
+// ---------------------------------------------------------------------------
+// The world model
+// ---------------------------------------------------------------------------
+
+fn pop(list) {
+    const first = @first(list.*);
+    list.* -= first;
+    return first;
+}
+
+// Moves one item between two places (any set variables).
+fn take(from, into, thing) {
+    from.* -= thing;
+    into.* += thing;
+}
+
+// Learning a clue also learns every clue before it in the chain.
+fn learn(clue) {
+    const chain = @all(clue);
+    known += @range(chain, @first(chain), clue);
+}
+
+fn knows(clue) {
+    return @has(known, clue);
+}
+
+fn knows_only_up_to(clue, not_yet) {
+    return @has(known, clue) and !@has(known, not_yet);
+}
+
+fn people_in(place) {
+    var found = .{};
+    if (mara_at == place) {
+        found += .Mara;
+    }
+    if (tobin_at == place) {
+        found += .Tobin;
+    }
+    return found;
+}
+
+// Prints "Mara", "Mara and Tobin", ... by recursion over a set.
+fn list_people(people) {
+    // Parameters are constants, as in Zig: pop works on a local copy.
+    var rest = people;
+    const first = pop(&rest);
+    \\{first}\
+    switch (@count(rest)) {
+        0 => return,
+        1 => {
+            \\ and \
+        },
+        else => {
+            \\, \
+        },
+    }
+    list_people(rest);
+}
+
+fn room_name(place) {
+    switch (place) {
+        .kitchen => {
+            \\kitchen
+        },
+        .stairs => {
+            \\stairwell
+        },
+        .lamp_room => {
+            \\lamp room
+        },
+        .gallery => {
+            \\gallery
+        },
+    }
+}
+
+fn advance_world() {
+    tide = @item(Tide, @mod(@value(tide), @count(@all(Tide))) + 1);
+    if (lamp == .dark) {
+        mara_at = .lamp_room;
+    } else {
+        mara_at = @randomItem(.{ .lamp_room, .gallery });
+    }
+    tobin_at = @randomItem(@all(Room) - .lamp_room);
+    if (tide == .high and knows(.saw_ship) and !knows(.ship_signalling)) {
+        learn(.ship_signalling);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The turn loop: advance the world, then enter the current room.
+// ---------------------------------------------------------------------------
+
+scene intro {
+    tag "scene: intro";
+    \\The storm had been building since noon. Mara had gone up to the lamp hours ago.
+    goto enter_room;
+}
+
+scene turn {
+    advance_world();
+    if (knows(.ship_drifting) and @has(told, .Mara) and lamp == .bright) {
+        goto rescue;
+    } else if (@turns() >= 24) {
+        goto dawn;
+    }
+    goto enter_room;
+}
+
+scene enter_room {
+    switch (here) {
+        .kitchen => goto kitchen,
+        .stairs => goto stairs,
+        .lamp_room => goto lamp_room,
+        .gallery => goto gallery,
+    }
+}
+
+// Each room's menu offers its own choices, plus those of the options it merges.
+scene kitchen {
+    tag "location: {here}";
+    \\The kitchen{if (tide >= .high) ", loud with rain against the shutters"}.
+    menu {
+        options people_present(.kitchen, @scene(turn));
+        options exits(.kitchen, @scene(turn));
+        if (@has(kitchen_holds, .oil_can)) choice "Take the oil can" {
+            take(&kitchen_holds, &carrying, .oil_can);
+            \\It sloshed, half full.
+            goto turn;
+        }
+        if (@has(kitchen_holds, .logbook)) sticky choice "Read the logbook" {
+            switch (@stopping(0, 1, 2)) {
+                0 => {
+                    \\Mara's hand: lamp lit at dusk, every night for eleven years.
+                },
+                1 => {
+                    \\Tonight's entry was blank.
+                },
+                else => {
+                    \\I closed the logbook.
+                },
+            }
+            goto turn;
+        }
+    }
+}
+
+scene stairs {
+    switch (@stopping(0, 1)) {
+        0 => {
+            tag "location: {here}";
+            \\The stairs wound up into the dark.
+        },
+        else => {
+            tag "location: {here}";
+            \\The stairs again. Eighty-one steps.
+        },
+    }
+    menu {
+        options people_present(.stairs, @scene(turn));
+        options exits(.stairs, @scene(turn));
+        listened: choice "Listen" {
+            \\Under the wind, faintly: a bell. Out at sea.
+            learn(.heard_bell);
+            goto turn;
+        }
+    }
+}
+
+scene lamp_room {
+    tag "location: {here}";
+    tag "lamp: {lamp}";
+    \\The lamp room.
+    switch (lamp) {
+        .dark => {
+            \\The great lens sat dark and cold.
+        },
+        .lit => {
+            \\The great lens turned, throwing a thin beam.
+        },
+        .bright => {
+            \\The great lens blazed out over the water.
+        },
+    }
+    menu {
+        options people_present(.lamp_room, @scene(turn));
+        options exits(.lamp_room, @scene(turn));
+        if (lamp == .dark and @has(carrying, .matches)) choice "Light the lamp" {
+            call light_lamp;
+            goto turn;
+        }
+        if (lamp == .lit and @has(carrying, .oil_can)) sticky choice "Fill the reservoir" {
+            call light_lamp;
+            goto turn;
+        }
+    }
+}
+
+scene gallery {
+    tag "location: {here}";
+    \\The gallery. The wind tried to peel me off the rail.
+    menu {
+        options people_present(.gallery, @scene(turn));
+        options exits(.gallery, @scene(turn));
+        if (@has(gallery_holds, .spyglass)) choice "Pick up the spyglass" {
+            take(&gallery_holds, &carrying, .spyglass);
+            goto turn;
+        }
+        if (@has(carrying, .spyglass)) {
+            // Inline logic inside a string can't hold another string, so the
+            // conditional part of the choice text is computed first.
+            const again = if (@turnsSince(look) == 0) " again" else "";
+            look: sticky choice "Look out to sea{again}" {
+                if (lamp < .lit) {
+                    \\Only darkness and spray.
+                } else if (knows(.ship_signalling)) {
+                    \\The ship was drifting toward the rocks.
+                    learn(.ship_drifting);
+                } else if (knows(.heard_bell)) {
+                    \\There: a ship, riding low. Its bell had carried this far.
+                    learn(.saw_ship);
+                } else {
+                    \\Black waves, catching the beam.
+                }
+                goto turn;
+            }
+        }
+    }
+}
+
+// Run with `call` (ink: a tunnel): the lamp advances one state, wherever it is
+// called from.
+scene light_lamp {
+    lamp = @item(Lamp, @value(lamp) + 1);
+    switch (lamp) {
+        .lit => {
+            \\The wick caught. The lens began to turn.
+        },
+        .bright => {
+            carrying -= .oil_can;
+            \\I poured in the oil. The beam doubled.
+        },
+        else => {},
+    }
+    return;
+}
+
+// ---------------------------------------------------------------------------
+// Options: choices gathered from whoever and whatever is here.
+// ---------------------------------------------------------------------------
+
+options exits(from, then) {
+    const up = @item(Room, @value(from) + 1);
+    const down = @item(Room, @value(from) - 1);
+    if (up != null) sticky choice "Go up to the {room_name(up)}" {
+        here = up;
+        goto (then);
+    }
+    if (down != null) sticky choice "Go down to the {room_name(down)}" {
+        here = down;
+        goto (then);
+    }
+}
+
+options people_present(place, then) {
+    const present = people_in(place);
+    if (@count(present) > 0) {
+        \\{list_people(present)} {if (@count(present) == 1) "was" else "were"} here.
+    }
+    if (@has(present, .Mara)) options talk_to_mara(then);
+    if (@has(present, .Tobin)) options talk_to_tobin(then);
+    // ink ended this thread with -> DONE; an options set ends by running out.
+}
+
+options talk_to_mara(then) {
+    if (knows_only_up_to(.saw_ship, .ship_drifting)) choice "Tell Mara about the ship" {
+        \\'A ship? In this?' She looked at the lamp. \
+        \\{if (lamp < .bright) "'Then it needs to be brighter.'" else "'Then they can see us.'"}
+        told += .Mara;
+        goto (then);
+    }
+    if (knows(.ship_drifting) and !@has(told, .Mara)) choice "Tell Mara the ship is drifting" {
+        \\'Then we keep the light burning,' she said. 'All night.'
+        told += .Mara;
+        goto (then);
+    }
+    sticky choice "Ask Mara what to do" {
+        switch (lamp) {
+            .dark => {
+                \\'Light it. Matches are in your pocket.'
+            },
+            .lit => {
+                \\'Oil. Kitchen.'
+            },
+            .bright => {
+                \\'Watch the sea.'
+            },
+        }
+        goto (then);
+    }
+}
+
+options talk_to_tobin(then) {
+    choice "Ask Tobin about the bell" {
+        \\'Wreck bell,' he said. 'Means someone's out there.' \
+        \\{if (@seen(stairs.listened)) "I'd heard it too."}
+        told += .Tobin;
+        goto (then);
+    }
+    const busy = @count(@intersect(carrying, .{ .oil_can, .spyglass })) > 0;
+    if (busy) choice "Show Tobin what I was carrying" {
+        \\He looked at the {carrying - .matches}. 'Busy night.'
+        goto (then);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+scene rescue {
+    tag "ending: rescue";
+    \\The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+    if (@count(told) == @count(@all(Person))) {
+        \\Everyone had known. Everyone had helped.
+    }
+    end;
+}
+
+scene dawn {
+    tag "ending: dawn";
+    const everything = known + told;
+    \\Dawn came grey over the water. The tide was {tide}. In my head: {everything}.
+    if (@count(known) > 0) {
+        \\The last thing I had learned: {@last(known)}.
+    }
+    if (@count(@invert(known)) > 0) {
+        \\I never found out about: {@invert(known)}.
+    }
+    end;
+}

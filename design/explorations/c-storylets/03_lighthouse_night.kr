@@ -1,0 +1,329 @@
+// 03_lighthouse_night.kr: level 3, a world model with item sets and storylets.
+//
+// A small simulation: rooms, two characters who move on their own, a tide
+// that cycles, items, and knowledge that builds up. Choices are not written
+// per scene: each turn the runtime offers every choice whose guard holds, from
+// the room, the people in it and the exits, and a beat advances the world.
+// Covers: enum (implicit and explicit values), item sets as state machine, as
+// set, as knowledge chain, items of several enums in one set; set operations
+// (+= -= + int, union across enums, has, not ... has, &, == < >=, empty set
+// []), count lowest highest all invert range random_item value item, rules
+// over sets (ref, recursion), decks and priorities in place of threads,
+// printing rules in place of tunnels, when chains on items, turns, `since` on
+// a choice, `seen` of a choice in another deck, dynamic tags.
+
+enum Room: kitchen, stairs, lamp_room, gallery end
+enum Person: Mara, Tobin end
+enum Item: matches, oil_can, logbook, spyglass end
+enum Lamp: dark, lit, bright end
+enum Tide: low = 1, rising = 2, high = 3, falling = 4 end
+enum Clue: heard_bell, saw_ship, ship_signalling, ship_drifting end
+
+var here = .kitchen
+var mara_at = .lamp_room
+var tobin_at = .kitchen
+var tide = .low
+// ink's `LIST Lamp = (dark)` is both the list and its variable. Here the enum
+// `Lamp` and the variable `lamp` are two names.
+var lamp = .dark
+var carrying = [.matches]
+var kitchen_holds = [.oil_can, .logbook]
+var gallery_holds = [.spyglass]
+var known = []
+var told = []
+
+// ---------------------------------------------------------------------------
+// The world model
+// ---------------------------------------------------------------------------
+
+rule pop(ref list):
+    let first = lowest(list)
+    list -= first
+    return first
+end
+
+// Moves one item between two places (any set variables).
+rule take(ref from, ref into, thing):
+    from -= thing
+    into += thing
+end
+
+// Learning a clue also learns every clue before it in the chain.
+rule learn(clue):
+    let chain = all(clue)
+    known += range(chain, lowest(chain), clue)
+end
+
+rule knows(clue):
+    return known has clue
+end
+
+rule knows_only_up_to(clue, not_yet):
+    return known has clue and not (known has not_yet)
+end
+
+rule people_in(place):
+    let found = []
+    when mara_at == place:
+        found += .Mara
+    end
+    when tobin_at == place:
+        found += .Tobin
+    end
+    return found
+end
+
+// Returns "Mara", "Mara and Tobin", ... by recursion over a set. ink printed
+// the names with glue; called inline, a rule returns the text instead.
+rule list_people(people):
+    let first = pop(ref people)
+    when count(people) == 0:
+        return text(first)
+    else when count(people) == 1:
+        return text(first) + " and " + list_people(people)
+    end
+    return text(first) + ", " + list_people(people)
+end
+
+rule room_name(place):
+    when place == .kitchen:
+        return "kitchen"
+    else when place == .stairs:
+        return "stairwell"
+    else when place == .lamp_room:
+        return "lamp room"
+    else when place == .gallery:
+        return "gallery"
+    end
+    return ""
+end
+
+// ink's `Room(LIST_VALUE(from) + 1)`: the room one value up, or [] if none.
+rule room_above(from):
+    return item(from, value(from) + 1)
+end
+
+rule room_below(from):
+    return item(from, value(from) - 1)
+end
+
+// `all(x)` is every item of x's enum: all(tide) is ink's LIST_ALL(Tide).
+rule advance_world():
+    tide = item(tide, value(tide) mod count(all(tide)) + 1)
+    when lamp == .dark:
+        mara_at = .lamp_room
+    else:
+        mara_at = random_item([.lamp_room, .gallery])
+    end
+    tobin_at = random_item(all(here) - .lamp_room)
+    when tide == .high and knows(.saw_ship) and not knows(.ship_signalling):
+        learn(.ship_signalling)
+    end
+end
+
+// ink's light_lamp tunnel: a printing rule. The lamp advances one state,
+// wherever it is called from.
+rule light_lamp():
+    lamp += 1
+    when lamp == .lit:
+        | The wick caught. The lens began to turn.
+    else when lamp == .bright:
+        carrying -= .oil_can
+        | I poured in the oil. The beam doubled.
+    end
+end
+
+// ---------------------------------------------------------------------------
+// The turn loop. ink's `turn` knot is three beats, ordered by priority: the
+// world moves first (2), then an ending may stop the story (1, at the end of
+// the file), then the room describes itself (0).
+// ---------------------------------------------------------------------------
+
+beat once:
+    seed_random(7)
+    | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+    # scene: intro
+end
+
+// Every choice ends a turn, and the next turn starts with this beat.
+beat tick priority 2 when turns() > 0:
+    advance_world()
+end
+
+// ---------------------------------------------------------------------------
+// Rooms: each deck plays while the player is there. ink had to name these
+// knots in_kitchen and so on; the deck `kitchen` and the item `.kitchen`
+// don't collide.
+// ---------------------------------------------------------------------------
+
+deck kitchen when here == .kitchen:
+    beat:
+        | The kitchen{when tide >= .high: ", loud with rain against the shutters"}.
+        # location: {here}
+    end
+
+    choice once when kitchen_holds has .oil_can ? Take the oil can
+        take(ref kitchen_holds, ref carrying, .oil_can)
+        | It sloshed, half full.
+    end
+
+    choice when kitchen_holds has .logbook ? Read the logbook
+        stopping:
+            | Mara's hand: lamp lit at dusk, every night for eleven years.
+        else:
+            | Tonight's entry was blank.
+        else:
+            | I closed the logbook.
+        end
+    end
+end
+
+deck stairs when here == .stairs:
+    beat:
+        stopping:
+            | The stairs wound up into the dark.
+            # location: {here}
+        else:
+            | The stairs again. Eighty-one steps.
+            # location: {here}
+        end
+    end
+
+    choice listened once ? Listen
+        | Under the wind, faintly: a bell. Out at sea.
+        learn(.heard_bell)
+    end
+end
+
+deck lamp_room when here == .lamp_room:
+    beat:
+        | The lamp room.
+        # location: {here}
+        # lamp: {lamp}
+        when lamp == .dark:
+            | The great lens sat dark and cold.
+        else when lamp == .lit:
+            | The great lens turned, throwing a thin beam.
+        else when lamp == .bright:
+            | The great lens blazed out over the water.
+        end
+    end
+
+    choice once when lamp == .dark and carrying has .matches ? Light the lamp
+        light_lamp()
+    end
+
+    choice when lamp == .lit and carrying has .oil_can ? Fill the reservoir
+        light_lamp()
+    end
+end
+
+deck gallery when here == .gallery:
+    beat:
+        | The gallery. The wind tried to peel me off the rail.
+        # location: {here}
+    end
+
+    choice once when gallery_holds has .spyglass ? Pick up the spyglass
+        take(ref gallery_holds, ref carrying, .spyglass)
+    end
+
+    choice look when carrying has .spyglass ? Look out to sea{when since look == 0: " again"}
+        when lamp < .lit:
+            | Only darkness and spray.
+        else when knows(.ship_signalling):
+            | The ship was drifting toward the rocks.
+            learn(.ship_drifting)
+        else when knows(.heard_bell):
+            | There: a ship, riding low. Its bell had carried this far.
+            learn(.saw_ship)
+        else:
+            | Black waves, catching the beam.
+        end
+    end
+end
+
+// ---------------------------------------------------------------------------
+// People and exits. ink gathered these choices with threads; here they are
+// decks like any other, offered whenever their guards hold. Their priority
+// lists their choices before the room's, in ink's order: people, exits, room.
+// ---------------------------------------------------------------------------
+
+// After the room's own beat (same priority, later in the file).
+beat company when people_in(here) != []:
+    let present = people_in(here)
+    | {list_people(present)} {when count(present) == 1: "was" else: "were"} here.
+end
+
+deck mara priority 2 when people_in(here) has .Mara:
+    choice once when knows_only_up_to(.saw_ship, .ship_drifting) ? Tell Mara about the ship
+        | 'A ship? In this?' She looked at the lamp. \
+        | {when lamp < .bright: "'Then it needs to be brighter.'" else: "'Then they can see us.'"}
+        told += .Mara
+    end
+
+    choice once when knows(.ship_drifting) and not (told has .Mara)
+        ? Tell Mara the ship is drifting
+        | 'Then we keep the light burning,' she said. 'All night.'
+        told += .Mara
+    end
+
+    choice ? Ask Mara what to do
+        when lamp == .dark:
+            | 'Light it. Matches are in your pocket.'
+        else when lamp == .lit:
+            | 'Oil. Kitchen.'
+        else when lamp == .bright:
+            | 'Watch the sea.'
+        end
+    end
+end
+
+deck tobin priority 2 when people_in(here) has .Tobin:
+    choice once ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' \
+        | {when seen stairs.listened > 0: "I'd heard it too."}
+        told += .Tobin
+    end
+
+    choice once when carrying & [.oil_can, .spyglass] != [] ? Show Tobin what I was carrying
+        | He looked at the {carrying - .matches}. 'Busy night.'
+    end
+end
+
+deck exits priority 1:
+    choice when room_above(here) != [] ? Go up to the {room_name(room_above(here))}
+        here = room_above(here)
+    end
+
+    choice when room_below(here) != [] ? Go down to the {room_name(room_below(here))}
+        here = room_below(here)
+    end
+end
+
+// ---------------------------------------------------------------------------
+// Endings: priority 1 puts them after the world tick and before the rooms,
+// wherever they are written.
+// ---------------------------------------------------------------------------
+
+beat rescue priority 1 when knows(.ship_drifting) and told has .Mara and lamp == .bright:
+    # ending: rescue
+    | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+    when count(told) == count(all(told)):
+        | Everyone had known. Everyone had helped.
+    end
+    finish
+end
+
+beat dawn priority 1 when turns() >= 24:
+    # ending: dawn
+    let everything = known + told
+    | Dawn came grey over the water. The tide was {tide}. In my head: {everything}.
+    when known != []:
+        | The last thing I had learned: {highest(known)}.
+    end
+    when invert(known) != []:
+        | I never found out about: {invert(known)}.
+    end
+    finish
+end
