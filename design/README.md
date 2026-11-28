@@ -1,5 +1,9 @@
 # Design samples
 
+> The chosen language design is [storylets.md](storylets.md). The three syntax experiments
+> that led to it, with these samples translated into each, are in
+> [explorations/](explorations/README.md).
+
 Three ink stories to compare and judge candidate designs of kreate's language: rewrite each
 one in a candidate syntax and compare the results. They go from simple to complex and are
 deliberately different in kind:
