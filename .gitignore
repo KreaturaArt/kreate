@@ -1,3 +1,8 @@
+# Repo specific
+dod-references
+inkz-reference
+
+# Zig
 .zig-cache/
 zig-out/
 zig-pkg/
