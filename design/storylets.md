@@ -3,8 +3,8 @@
 **Status:** chosen direction, 2026-11-28. It is direction C of the three syntax explorations
 (see [explorations/](explorations/README.md)), spelled out here as the reference design.
 [goals.md](../goals.md) is authoritative: where the two disagree, goals.md wins and this
-document is wrong. Points that need the maintainer's decision are collected under
-[Decisions needed](#14-decisions-needed).
+document is wrong. The decisions that touched goals.md are listed under
+[Decisions](#14-decisions).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
 **Note** marks a rationale or a consequence.
@@ -24,7 +24,7 @@ Normative wording: **must** and **error** are requirements on scripts and implem
 11. [Limits and errors](#11-limits-and-errors)
 12. [Grammar](#12-grammar)
 13. [Conformance with goals.md](#13-conformance-with-goalsmd)
-14. [Decisions needed](#14-decisions-needed)
+14. [Decisions](#14-decisions)
 15. [From ink](#15-from-ink)
 
 ---
@@ -431,7 +431,7 @@ a token that could continue an expression:
   which start a statement.
 - Blocks end at `end` or `else`.
 
-Every new statement form must keep this property (see [Decisions needed](#14-decisions-needed)).
+Every new statement form must keep this property (see [Decisions](#14-decisions)).
 
 ## 6. Expressions and values
 
@@ -807,7 +807,7 @@ sets no modes, and reads each token once.
 | §1.8 Identifiers | ASCII, never starting with a digit |
 | §2.1–2.3 Prefixed runs | Prose is a run of `\|` tokens joined by adjacency. A prompt is its own token kind, so it never joins the body's prose |
 | §2.4 First token decides | A line starting with `\|` `?` `#` `//` is that token; any other line is code, read by its first keyword or name |
-| §2.5 Keywords | 30 keywords, reserved everywhere, escaped with `@"..."`. Keyword-led code lines: see [Decisions needed](#14-decisions-needed) |
+| §2.5 Keywords | 30 keywords, reserved everywhere, escaped with `@"..."`. Code lines may start with a keyword, since prose always has its sigil |
 | §2.6 Special characters | In code, each character has one meaning. In line text, only `{ } \` are special, the same in prose, prompts and tags |
 | §2.7–2.8 Inline logic, literal prose | A second scanner inside the token, which can't cross the line end. URLs, `#`, `\|`, `[ ]`, arrows are literal |
 | Comments | `//` only; `///` and `//!` reserved errors; `////` plain |
@@ -816,9 +816,11 @@ sets no modes, and reads each token once.
 | §4.6 TigerStyle | Explicit stack with a nesting limit; every runtime structure has a limit (§11) |
 | §5 Small | 4 line sigils, 30 keywords, one block shape, one inline shape, no flow construct |
 
-## 14. Decisions needed
+## 14. Decisions
 
-These follow from the design but touch goals.md, so they need the maintainer's confirmation.
+These follow from the design and touch goals.md. The maintainer confirmed all of them on
+2026-11-28, and goals.md records items 1 to 5 (§2.5, §3.6, §4.7, the departures table, and
+"Decided questions").
 
 1. **Keyword-led code lines (goals §2.5).** Code lines start with keywords (`deck`, `beat`,
    `when`, ...). Every keyword is reserved everywhere and prose always has a sigil, so a code
@@ -839,7 +841,7 @@ These follow from the design but touch goals.md, so they need the maintainer's c
    - sigils: §2;
    - which ink features to keep: §1 and §15.
 6. **Details added while spelling out exploration C.** These aren't in its
-   [SPEC](explorations/c-storylets/SPEC.md); review them like any design change:
+   [SPEC](explorations/c-storylets/SPEC.md):
    - guards must be `bool`, with no truthiness (as in Zig);
    - a variable keeps its initial value's type;
    - `let` may not shadow a visible name;

@@ -41,8 +41,10 @@ rule out, with evidence.
    blank line or a comment between two lines of the run does not end it.
 3. Prose lines are such prefixed line tokens.
 4. A line's first token decides its kind. No line kind is found by trying parses.
-5. There are no line-start keywords. Keywords are reserved everywhere, and `@"name"` escapes
-   a keyword or any other string for use as a name.
+5. There are no line-start keywords, that is, no word that is a keyword only at the start of
+   a line (ink's `VAR`, `INCLUDE`). Keywords are reserved everywhere, and `@"name"` escapes
+   a keyword or any other string for use as a name. A code line may start with a keyword:
+   prose always carries its sigil, so the two can't collide.
 6. Every special character is special everywhere: no character is prose in one context and
    syntax in another.
 7. Inline logic in prose (`{ ... }`) is read the way Zig decodes string escapes. The
@@ -73,6 +75,10 @@ rule out, with evidence.
 4. Nesting depth can't jump: a nested block exists only inside its parent block.
 5. Where a declaration is written decides its scope. A declaration inside a block isn't
    global.
+6. A separator inside one block is allowed, such as `else` between the branches of a
+   conditional. It sits at the block's own depth, like Zig's `else`, and the block still
+   closes with its own token. A separator is not a shallower marker and closes nothing
+   outside its block.
 
 ## 4. Predictive parsing: LL(k), k ≤ 3, backtrack-free, context-free
 
@@ -90,6 +96,10 @@ rule out, with evidence.
 6. Implementation follows [TIGER_STYLE.md](TIGER_STYLE.md): no recursion. Where Zig uses
    recursive descent, kreate's parser uses an explicit stack with a fixed nesting limit, as
    inkz does. The grammar class is Zig's; the implementation is TigerStyle's.
+7. Statements need no terminator, unlike Zig's `;`, as long as no statement starts with a
+   token that can continue an expression. Then the next token always tells where a statement
+   ends. Every new statement form must keep this property, or the language needs a
+   terminator.
 
 ## 5. Small language, data-oriented implementation
 
@@ -110,16 +120,34 @@ rule out, with evidence.
 | `\\` line content is raw | Prose lines contain inline logic, read by a second scanner within the line token | Dialogue needs `{expr}` in text |
 | `//`, `///`, `//!` comments | `//` only; `///` and `//!` reserved as errors | No tooling reads doc comments yet; tags carry file metadata |
 | Recursive-descent parser | Explicit stack with a nesting limit | TigerStyle: no recursion, a limit on everything |
+| `!` binds tighter than comparisons | `not` binds looser than comparisons: `not x == y` is `not (x == y)` | Reads as English in guards, as in Python |
+| Static types | Dynamically typed values; each variable keeps the type of its initial value | ink's model; scripts declare no types |
+| No implicit conversions | `+` converts the other side to text when one side is a string | Building text from numbers and items is the common case in dialogue |
 
-## Open questions
+## Decided questions
 
-These are not decided yet. Answer them in the spirit of the rules above, and record each
-answer here, with confirmation.
+The open questions were answered on 2026-11-28 by choosing the storylet design (direction C of
+the [syntax explorations](design/explorations/README.md)). The reference design is
+[design/storylets.md](design/storylets.md).
 
-- **Namespaces.** ink puts knots, list items, variables and parameters in one namespace
-  (`kitchen` the knot collides with `kitchen` the list item). Separate namespaces, or one
-  namespace with syntax that marks the kind of each name?
-- **Sigils.** Which prefix for prose lines, which for logic lines and which for choices,
-  and which characters inside prose are special.
-- **Which ink features to keep.** For example tags, weave, threads, tunnels and lists, and
-  how each is expressed under these rules.
+- **Namespaces.** One tree of declarations, scoped by where they are written and addressed by
+  dotted paths (`customer.who`, `pier.gulls`). Each kind of reference has its own form: `a.b`
+  is a value, `a.b(...)` a call, `seen a.b` / `since a.b` a storylet, `.x` an enum item.
+  Enum items live under their enum, so a deck `kitchen` and an item `.kitchen` never collide.
+  See [storylets.md §3](design/storylets.md#3-files-scopes-and-names).
+- **Sigils.**
+  - Four line-token sigils, one per kind of text: `|` prose, `?` choice prompt, `#` tag, `//`
+    comment.
+  - Code is keyword-led, and blocks are `header:` … `end`, so braces mean only inline logic.
+  - Inside line tokens only `{`, `}` and `\` are special. A final `\` on a prose line is glue.
+  - See [storylets.md §2](design/storylets.md#2-lexical-structure).
+- **Which ink features to keep.** Every capability the design samples use, but none of ink's
+  flow constructs. The story is state plus storylets (beats and choices, grouped in guarded
+  decks), and four mechanisms replace ink's flow:
+  - assigning state replaces diverts;
+  - eligible decks replace threads;
+  - rules replace tunnels;
+  - `ask` replaces the nested weave.
+
+  See [storylets.md §1](design/storylets.md#1-core-idea) and
+  [§15](design/storylets.md#15-from-ink).
