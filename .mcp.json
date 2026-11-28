@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "git-issue": { "type": "stdio", "command": "git-issue", "args": ["mcp"] }
+  }
+}
