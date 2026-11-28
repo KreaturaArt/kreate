@@ -1,8 +1,9 @@
 # kreate: the storylet design
 
-**Status:** chosen direction, 2026-11-28. It is direction C of the three syntax explorations
-(see [explorations/](explorations/README.md)), spelled out here as the reference design.
-[goals.md](../goals.md) is authoritative: where the two disagree, goals.md wins and this
+**Status:** superseded on 2026-11-28 by the card design ([cards.md](../../cards.md)), and kept for
+reference. It is direction C of the first round of syntax explorations (see
+[explorations/](../README.md)), spelled out as the reference design it was then.
+[goals.md](../../../goals.md) is authoritative: where the two disagree, goals.md wins and this
 document is wrong. The decisions that touched goals.md are listed under
 [Decisions](#14-decisions).
 
@@ -62,7 +63,7 @@ now allows", so a debugger needs to show only state and eligibility.
 
 ## 2. Lexical structure
 
-The tokenizer follows Zig's model ([goals §1](../goals.md#1-line-independent-modal-lexing)):
+The tokenizer follows Zig's model ([goals §1](../../../goals.md#1-line-independent-modal-lexing)):
 every line can be tokenized on its own.
 
 ### 2.1 Source
@@ -841,7 +842,7 @@ These follow from the design and touch goals.md. The maintainer confirmed all of
    - sigils: §2;
    - which ink features to keep: §1 and §15.
 6. **Details added while spelling out exploration C.** These aren't in its
-   [SPEC](explorations/c-storylets/SPEC.md):
+   [SPEC](SPEC.md):
    - guards must be `bool`, with no truthiness (as in Zig);
    - a variable keeps its initial value's type;
    - `let` may not shadow a visible name;
@@ -897,6 +898,6 @@ Each ink capability that the design samples use, and what it becomes:
 | Threads `<-`, thread parameters, return points | Dropped: decks guarded by state, ordered by `priority` |
 
 The three design samples, written in this design, are
-[01_last_ferry.kr](explorations/c-storylets/01_last_ferry.kr),
-[02_market_days.kr](explorations/c-storylets/02_market_days.kr) and
-[03_lighthouse_night.kr](explorations/c-storylets/03_lighthouse_night.kr).
+[01_last_ferry.kr](01_last_ferry.kr),
+[02_market_days.kr](02_market_days.kr) and
+[03_lighthouse_night.kr](03_lighthouse_night.kr).

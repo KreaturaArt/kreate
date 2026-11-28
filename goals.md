@@ -27,7 +27,8 @@ rule out, with evidence.
    Only the characters read so far on that line decide a switch, never parser state or flags.
 6. Inside line tokens (comments, prose lines, strings), tabs, other control bytes and a `\r`
    not followed by `\n` are errors. Every byte of a line is visible and means one thing.
-7. Source is UTF-8. A line ends at `\n`; `\r\n` is accepted.
+7. Source is UTF-8. A line ends at `\n`; `\r\n` is accepted. Source files end in `.kreate`
+   or the short form `.krt`; both mean the same language.
 8. Identifiers are ASCII `[A-Za-z_][A-Za-z0-9_]*`, as in Zig, and can't start with a digit.
    A number is never an identifier.
 9. Whitespace and newlines are not part of the grammar. They only separate tokens, and a
@@ -46,7 +47,8 @@ rule out, with evidence.
    a keyword or any other string for use as a name. A code line may start with a keyword:
    prose always carries its sigil, so the two can't collide.
 6. Every special character is special everywhere: no character is prose in one context and
-   syntax in another.
+   syntax in another. The one exception is `/` between the text choices of inline logic: it is
+   literal everywhere else in prose, and `\/` escapes it.
 7. Inline logic in prose (`{ ... }`) is read the way Zig decodes string escapes. The
    tokenizer only finds where the prose token starts and ends, and a second scanner then reads
    the token's own bytes. A `{ ... }` can't cross the end of its line.
@@ -78,7 +80,9 @@ rule out, with evidence.
 6. A separator inside one block is allowed, such as `else` between the branches of a
    conditional. It sits at the block's own depth, like Zig's `else`, and the block still
    closes with its own token. A separator is not a shallower marker and closes nothing
-   outside its block.
+   outside its block. Option headers inside a card (`do`, `say`) are separators like `else`.
+   A one-row group (`if c: row`, `else: row`) is not a block: each branch holds one row, so it
+   needs no closer.
 
 ## 4. Predictive parsing: LL(k), k ≤ 3, backtrack-free, context-free
 
@@ -126,28 +130,38 @@ rule out, with evidence.
 
 ## Decided questions
 
-The open questions were answered on 2026-11-28 by choosing the storylet design (direction C of
-the [syntax explorations](design/explorations/README.md)). The reference design is
-[design/storylets.md](design/storylets.md).
+The open questions were answered on 2026-11-28 in two rounds of [syntax
+explorations](design/explorations/README.md): round one chose storylets (direction C), round
+two refined them for writers and chose cards (direction E). The reference design is
+[design/cards.md](design/cards.md).
 
 - **Namespaces.** One tree of declarations, scoped by where they are written and addressed by
-  dotted paths (`customer.who`, `pier.gulls`). Each kind of reference has its own form: `a.b`
-  is a value, `a.b(...)` a call, `seen a.b` / `since a.b` a storylet, `.x` an enum item.
-  Enum items live under their enum, so a deck `kitchen` and an item `.kitchen` never collide.
-  See [storylets.md §3](design/storylets.md#3-files-scopes-and-names).
+  dotted paths (`customer.who`, `pier.gulls`). Globals (qualities, fixed values, formulas,
+  routines, areas) share the file's scope; an area's qualities, cards and named options share
+  the area's. Each kind of reference has its own form: `a.b` is a value, `f(...)` a call,
+  `go a` an area, `then c` a card, `.x` an item and `.Kind` every item of a kind. A card or
+  option name read as a value is its play count, and `x.ago` the picks since it last played.
+  Kinds and items have their own namespace, so a card `kitchen` and an item `.kitchen` never
+  collide. See [cards.md §3](design/cards.md#3-files-scopes-and-names).
 - **Sigils.**
-  - Four line-token sigils, one per kind of text: `|` prose, `?` choice prompt, `#` tag, `//`
+  - Four line-token sigils, one per kind of text: `|` text, `?` option title, `#` tag, `//`
     comment.
-  - Code is keyword-led, and blocks are `header:` … `end`, so braces mean only inline logic.
-  - Inside line tokens only `{`, `}` and `\` are special. A final `\` on a prose line is glue.
-  - See [storylets.md §2](design/storylets.md#2-lexical-structure).
+  - Code is keyword-led. Areas, cards, formulas and routines open with a keyword line and
+    close with `end` plus that keyword (`end card`). Inside a card, conditionals and
+    variations are one-row groups (`if c: row`, `else: row`), not blocks.
+  - Inside line tokens only `{`, `}` and `\` are special, plus `/` between the text choices
+    of an inline form (`{shuffle: a / b}`). A final `\` on a text line is glue.
+  - See [cards.md §2](design/cards.md#2-lexical-structure).
 - **Which ink features to keep.** Every capability the design samples use, but none of ink's
-  flow constructs. The story is state plus storylets (beats and choices, grouped in guarded
-  decks), and four mechanisms replace ink's flow:
-  - assigning state replaces diverts;
-  - eligible decks replace threads;
-  - rules replace tunnels;
-  - `ask` replaces the nested weave.
+  flow constructs. A story is qualities plus areas, each a pile of cards drawn from the top; a
+  card plays once unless it says `again`. These replace ink's flow:
+  - the pile order replaces diverts within a scene;
+  - `go` (a change of area, which is state) replaces diverts between knots, and area
+    qualities replace knot parameters;
+  - `then` to a `followup` card replaces the nested weave;
+  - `side` cards replace threads;
+  - routines replace tunnels, and a move inside one ends its caller;
+  - formulas replace functions that return values.
 
-  See [storylets.md §1](design/storylets.md#1-core-idea) and
-  [§15](design/storylets.md#15-from-ink).
+  `ref` parameters and divert-target values are dropped. See
+  [cards.md §1](design/cards.md#1-core-idea) and [§16](design/cards.md#16-from-ink).

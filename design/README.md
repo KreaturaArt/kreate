@@ -1,6 +1,6 @@
 # Design samples
 
-> The chosen language design is [storylets.md](storylets.md). The three syntax experiments
+> The chosen language design is [cards.md](cards.md). The two rounds of syntax experiments
 > that led to it, with these samples translated into each, are in
 > [explorations/](explorations/README.md).
 
