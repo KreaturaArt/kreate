@@ -1,0 +1,161 @@
+^ title: The Last Ferry
+^ author: kreate design samples
+
+// 01_last_ferry.kr: level 1, content, choices and weave.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: story lines, comments, story/scene/line/choice tags, scenes as pages,
+// turning the page, glue, choices (once, again, said aloud, conditional,
+// fallback), a choice inside a choice (ink's nested weave), named choices and
+// scene counts as conditions, inline variation (sequence, cycle, once,
+// shuffle), inline conditional words, the end of the story.
+//
+// Every scene here is a page. The story is on one page at a time; `-> #x`
+// turns to page x. A choice that turns no page leaves the reader on the same
+// page, which is read again next turn (ink's loop back to a gather).
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+// The story starts on the first page of the file, so ink's `-> harbour`
+// needs no line.
+
+# harbour
+// ink reached the top of this knot once, and came back from the pier to
+// `harbour.booth`. Here the page is read on every visit, and its opening is
+// a first-time-only block.
+~ once
+    ^ scene: harbour
+    | The wind came off the water in long, cold breaths.
+    ^ mood: cold
+    | The last ferry of the day rocked at the end of the pier, \
+    | {shuffle: lamps swinging | horn sighing | ropes creaking}.
+---
+// ink's (booth) gather: this line is read every time the page is, so
+// `#harbour` counts what ink's `booth` counted.
+| A clerk sat behind the glass of the ticket booth{if #harbour > 1:, still}.
+
+? | Knock on the glass
+    | I knocked. The clerk looked up from {if #harbour > 1: the same | a} crossword.
+    ^ sfx: knock
+    -> #clerk
+---
+? #wander | Walk along the pier first
+    -> #pier
+---
+? | Ask the clerk about the gulls
+~ only if #pier.gulls > 0
+    | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+    // ink's `-> booth`: no page is turned, so the harbour is read again.
+---
+===
+
+// ink's only stitch, `pier.walk`, needs no page of its own.
+# pier
+| The planks were slick. Somewhere below, the sea talked to itself.
+// Above the dots: read when the page is turned to. Below: every time the
+// reader stays. ink's (look) gather is this point, so `#pier` counts it.
+...
+? #gulls | Watch the gulls
+    | Three gulls stood in a row, facing the boat.
+---
+? again | Listen to the sea
+~ only if #pier < 4
+    | {sequence: The water slapped the pilings. | Slap. Slap. | The rhythm never changed.}
+---
+// No words: taken by itself when nothing else is left to pick.
+?
+    | There was nothing more to see out here.
+    -> #harbour
+---
+===
+
+# clerk
+| 'One crossing?' she said, not quite a question.
+
+// ink printed `'One ticket,' I said, ...` after the menu showed `'One ticket.'`:
+// the words after `|` are the menu only, the lines below print what follows.
+// ink's (paid) gather is reached only through this choice, so `#clerk.ticket`
+// is its count.
+? #ticket | 'One ticket.'
+    | 'One ticket,' I said, 'to the island.'
+    | 'Return?'
+    // ink's nested weave: choices inside a choice are asked right here, and
+    // the story goes on below them, where ink's gather was.
+    ? say | 'No.' \
+        | I didn't explain.
+        | She raised an eyebrow, \
+    ---
+    ? say | 'I don't know yet.'
+        | 'Nobody does,' she said, and \
+    ---
+    | slid a paper ticket under the glass.
+    | The ticket was still warm from the printer.
+    ^ item: ticket
+    -> #boarding
+---
+? say | 'Is it always this empty?'
+    | 'Only in winter. And autumn. And most of spring.'
+---
+? say | 'The gulls seem restless.'
+~ only if #harbour.wander > 0
+    | 'They always are,' she said, 'before the last boat.'
+---
+===
+
+# boarding
+^ scene: boarding
+| {if #harbour.wander > 0: I had seen enough of the pier. | I hadn't even looked around.} \
+| The gangway {cycle: creaked | groaned} under my feet.
+| {if #pier.gulls > 0: Behind me, the gulls lifted off all at once.}
+-> #deck
+===
+
+// ink's `boarding.deck` stitch. `deck` is a free name here.
+// ink's (rail) gather is the top of this page, so `#deck` counts it.
+# deck
+? | Stand at the rail
+    | {once: The mainland shrank to a line of lights. | The lights were gone now.}
+---
+? again | Go below
+    -> #below
+---
+? | Watch the island come closer
+~ only if #deck > 1
+    | A lighthouse turned slowly in the dark ahead.
+    -> #arrive
+---
+===
+
+# below
+| The cabin smelled of diesel and wet wool. A few passengers dozed.
+
+? | Sit down
+    | I sat, and must have slept.
+    -> #arrive
+---
+// ink's `-> deck.rail`: turning back to the deck reads it, and counts it, again.
+? | Go back up
+    -> #deck
+---
+===
+
+# arrive
+| The engines dropped to a murmur. \
+~ if #clerk.ticket > 0 and #deck > 2
+    | I had watched the whole crossing.
+~ else
+    | I had missed most of the crossing.
+---
+| The ferry bumped against the island pier.
+
+? | Step ashore
+    -> END
+---
+? | Stay on board
+    | The crew didn't ask. Nobody ever did.
+    // NOTE: ink ends this branch with -> DONE and the other with -> END.
+    // At the top level both stop the story, so both are `-> END` here.
+    -> END
+---
+===

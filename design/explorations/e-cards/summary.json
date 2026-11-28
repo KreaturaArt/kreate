@@ -1,0 +1,70 @@
+{
+  "name": "E · Cards",
+  "tagline": "Every storylet is a card with the same few labelled lines, dealt from the pile of the area you are in; the story remembers qualities, and anything computed lives outside the cards.",
+  "pitch": "Your story is a set of places, and each place is a pile of cards that the story deals from the top: a card has a name, what it needs, its text and its options, always in that order. You track what matters with simple lines like `coins + 5` and `needs pier.gulls > 0`, and anything trickier gets a name and lives in a formula or routine outside your cards.",
+  "namespaces": "Globals (qualities, fixed values, formulas, routines, areas) share one scope, each area's cards, options and qualities form a scope reached as area.name (pier.gulls, customer.who), a card or option read as a value is its count with x.ago for picks since, and kinds and items (.kitchen, .Room for every room) have their own namespace.",
+  "sigils": "The four line sigils stay (| text, ? option title, # tag, // comment); code lines are keyword-led and every block closes with end plus its keyword (end card, end area); inside line tokens only { } \\ are special, plus / between unquoted inline choices.",
+  "features": "Every capability the samples use is kept except ref parameters and divert-target values: knots become areas holding piles of cards dealt top-down (once by default, again, arrival, followup, side), diverts become go (area) and then (follow-up card), which also give early exit, the nested weave becomes follow-up cards, threads become side cards, knot parameters become area qualities set by go, tunnels become routines, functions become formulas, lists become kinds with .Kind as the universe.",
+  "nesting": "Three fixed levels (area, card, option) plus one-row groups: areas, cards, formulas and routines close with end plus their keyword, do/say separate the options inside a card like else, and if/else-if/else and stopping/cycle/shuffle rows each guard exactly one row, so there are no blocks inside cards.",
+  "strengths": [
+    "Linear stories cost nothing: a card plays once and the pile deals the next, so 01 needs no stage enum and no flow conditions",
+    "Every card has the same shape (header, needs, rows, options, end card), so forms, boards and diffs work without parsing prose, and the host gets a card table",
+    "Order is always local: the current area's pile and the card's own option order; no priority, no file order across the story",
+    "Cards hold no programs: seven kinds of row, one-row conditions; computation lives in formulas and reuse in routines",
+    "go, then and finish end everything running, giving ink's tunnel override and readable decision tables (02's endings are a pile)",
+    "Scenes take values: go customer(who = \"Pip\", budget = 4) starts a visit; arrival cards play once per visit",
+    "Spoken choices are written once (say), and universes are named (.Room, .Clue - known)",
+    "LL(2), line-independent, same four line sigils as C"
+  ],
+  "weaknesses": [
+    "Logic moves away from the card: longer branches become routines and temps become formulas at the top of the file",
+    "Two rows under one condition repeat the condition, and text must come before an effect that changes it",
+    "A condition covers the whole run of text below it, so plain text right after guarded text needs a row in between",
+    "then is a small local divert; 01's boarding area is a little graph of follow-up cards",
+    "Simulations say again on nearly every card, since the default suits linear stories",
+    "Side cards add a second order to learn (side text after the card's, side options before its own)",
+    "31 reserved words, including end, area, card, side, kind, if, do",
+    "Inline choices are trimmed, so each carries whole words, and / needs escaping inside one",
+    "No ref, no divert-target values, no recursion in routines, no blocks: power removed on purpose"
+  ],
+  "line_sigils": [
+    {"sigil": "|", "meaning": "Text line: one output line, with inline {logic}; a final \\ glues it to the next printed text"},
+    {"sigil": "?", "meaning": "Option title after do (menu only) or say (also printed when picked; a final \\ glues the echo)"},
+    {"sigil": "#", "meaning": "Tag: belongs to the text line or title before it, otherwise to the next printed line; file-top tags are story tags"},
+    {"sigil": "//", "meaning": "Note to yourself; /// and //! are reserved errors"},
+    {"sigil": "keyword or name", "meaning": "Code line: a card part (card, needs, do, say, end card), a row (an effect like coins + 5, if, go, then, finish), or a declaration"}
+  ],
+  "cheatsheet": [
+    {"write": "area harbour … end area", "means": "A place. Its cards form a pile. The story starts in the first place written"},
+    {"write": "card booth … end card", "means": "A card. The story shows the top card in the pile that can be played; a card plays once, then the next one comes up"},
+    {"write": "card booth again", "means": "This card can come up again every time the story looks at the pile"},
+    {"write": "card paid followup", "means": "This card never comes up by itself, only when an option says then paid"},
+    {"write": "| The planks were slick.", "means": "A line the reader sees. A \\ at the very end joins the next line on"},
+    {"write": "# mood: cold", "means": "A tag for the game, attached to the line above (a // line is a note only you see)"},
+    {"write": "do ? Knock on the glass", "means": "An option the reader can pick. The title only shows in the menu"},
+    {"write": "say ? 'Is it always this empty?'", "means": "A spoken option: the title shows in the menu and is printed when picked"},
+    {"write": "do again ? Go below", "means": "An option that stays; without again, an option goes away once picked"},
+    {"write": "do   (with no ? and no title)", "means": "Taken by itself when nothing else is left to choose"},
+    {"write": "do wander ? Walk along the pier first", "means": "A named option; harbour.wander is how often it was picked"},
+    {"write": "needs pier.gulls > 0", "means": "Only offered if the reader has watched the gulls on the pier; every needs line must hold"},
+    {"write": "go clerk / then arrive / finish", "means": "Go to the clerk's place / show the card arrive next / the story ends. Each one ends the option there"},
+    {"write": "{if booth > 1: , still}   {if x: a / b}", "means": "Text that depends on a condition; booth is how many times the booth card has been shown"},
+    {"write": "{shuffle: a / b}  {cycle: a / b}  {stopping: a / b / c}", "means": "Varying text: at random / round and round / in turn, then the last one stays"},
+    {"write": "coins + 5   stock - 1   best_buyer = who", "means": "Change what the story remembers: add, take away, set"}
+  ],
+  "addresses": {
+    "linear_boilerplate": "A card plays once and the pile deals the next, and places are built in (go pier), so linear scenes need no stage enum, guards or assignments.",
+    "thinking_in_turns": "One card is shown at a time and the writer only asks which card is on top; once is the default, and arrival cards replace helper flags like 02's arrived.",
+    "echoed_choice_text": "say prints its title when picked, and a final \\ glues the echo to the next line, so only ink's mixed a[b]c text is written twice.",
+    "scene_parameters": "An area lists its own qualities with starting values, and go customer(who = \"Pip\", budget = 4) starts a visit with them.",
+    "early_exit": "go, then and finish end the card, option and routine at once, so check_stock() leaves its caller like ink's ->-> sold_out.",
+    "global_order": "Order is local: the current area's pile order, the card's option order and the area's side-card order; there is no priority and no cross-story file order.",
+    "inline_variation": "{shuffle: lamps swinging / horn sighing / ropes creaking}: unquoted, trimmed choices separated by /.",
+    "types_and_universes": ".Kind is every item of a kind, so universes are written where used (.Room - .lamp_room, .Clue - known, item(.Tide, n)); values stay dynamically typed.",
+    "reserved_words": "Partly: deck, once, seen and since are gone, but 31 words are reserved, end and area/card/side among them, with @\"…\" as the escape.",
+    "code_feel": "Cards have no header: lines, else blocks, ref, +=, let or return; closers name what they close (end card) and effects read like a ledger (coins + offer); formulas are still code.",
+    "since_zero": "x.ago is plainly 0 until the next pick, and duration is read from what started it: 02's patience line uses greet.ago > 2 and now shows (a NOTE marks the change).",
+    "beat_once_per_phase": "Drawing skips cards already played this step so piles end, but then can show any card again within a step, bounded by 64 cards per step."
+  },
+  "goals_changes": "No change to goals.md §1–§5; if E were chosen, the Decided questions would change (card names read as counts with .ago, end-plus-keyword closers and one-row groups, areas/then/side cards/routines/formulas as the mechanisms), plus one §3.6 sentence counting option headers as separators."
+}

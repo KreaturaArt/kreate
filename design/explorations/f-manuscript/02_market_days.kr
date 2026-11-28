@@ -1,0 +1,287 @@
+// 02_market_days.kr: level 2, state, logic and flow control.
+//
+// A small trading loop over several days: the story is driven by numbers and
+// by the host, not by a fixed branch structure.
+// Covers: var (int, float, bool, string, a page as a value), const, let,
+// arithmetic (+ - * / mod, int/float mixing), comparison and boolean logic,
+// string concatenation and the `has` substring test, += and -=, rules
+// (returning, printing, called inside a line, ref parameters, recursion),
+// built-ins (random, seed_random, min, max, int, floor, float, turns,
+// choice_count) and `since`, a host rule with a fallback, if / else if / else
+// blocks in place of if, else-if and switch, page parameters in place of knot
+// parameters, pages as values and parameters, printing rules in place of
+// tunnels, a page turn from inside a rule in place of `->->`, sequence /
+// cycle / shuffle / once blocks, dynamic tags.
+
+~ const DAYS = 3
+~ const START_COINS = 20
+~ const PEPPER = 1
+~ const SAFFRON = 2
+
+~ var day = 1
+~ var coins = START_COINS
+~ var stock = 3
+~ var reputation = 0
+~ var weather_mood = 0.5
+~ var stall_name = "Wren's Spice Stall"
+~ var sold_out_once = false
+~ var best_buyer = "nobody"
+~ var customers_today = 0
+// ink's divert-target value: `-> #page` is a page, kept to turn to later.
+~ var finale = -> #poor_ending
+
+// The host may bind play_sound. Fallback: used when the host has not bound
+// it. An empty body does nothing (ink's `~ return`).
+~ host rule play_sound(name)
+---
+
+// Lines above the first page are read once, when the story begins.
+~ seed_random(42)
+
+// ---------------------------------------------------------------------------
+// Rules
+// ---------------------------------------------------------------------------
+
+// Returns a value; reads globals.
+~ rule price_of(spice)
+    ~ let base = 0
+    ~ if spice == PEPPER
+        ~ base = 2
+    ~ else if spice == SAFFRON
+        ~ base = 6
+    ~ else
+        ~ base = 1
+    ---
+    ~ return base + day + int(weather_mood * 2)
+---
+
+// Changes its caller's variable: `ref` is written here only, not at the call.
+~ rule lower(ref amount, by)
+    ~ amount = max(amount - by, 1)
+---
+
+// Prints text instead of returning a value. Called inside a line,
+// `{coin_text(offer)}`, its words become part of that line.
+~ rule coin_text(n)
+    ~ if n == 0
+        | no coins
+    ~ else if n == 1
+        | one coin
+    ~ else
+        | {n} coins
+    ---
+---
+
+// Recursion: 1 + 2 + ... + n.
+~ rule triangle(n)
+    ~ if n <= 0
+        ~ return 0
+    ---
+    ~ return n + triangle(n - 1)
+---
+
+// ink returned the string "{spice == SAFFRON:saffron|pepper}"; a printing
+// rule says the same words without quotes.
+~ rule spice_name(spice)
+    | {if spice == SAFFRON: saffron | pepper}
+---
+
+// A tunnel with a parameter: a printing rule, called as a line of logic.
+~ rule weigh(measures)
+    ~ let ounces = measures * 1.5
+    | I weighed out {measures} {if measures == 1: measure | measures} \
+    | on the brass scale: {ounces} ounces.
+---
+
+// A tunnel that can refuse to return and divert elsewhere instead. Turning
+// the page inside a rule stops the choice that called it, as ink's
+// `->-> sold_out` did.
+~ rule check_stock()
+    ~ if stock <= 0
+        ~ sold_out_once = true
+        -> #sold_out
+    ---
+---
+
+// ---------------------------------------------------------------------------
+// The day loop
+// ---------------------------------------------------------------------------
+
+# morning
+~ play_sound("bell")
+~ customers_today = 0
+| The church bell rang{if day > 1: again}.
+^ scene: morning
+~ if day == 1
+    | The first morning of the fair. I hung the sign: {stall_name}.
+~ else if day == DAYS
+    | The last morning. The sign had faded in the sun.
+~ else
+    | Day {day}. The sign swung in the breeze.
+---
+~ sequence
+    | The square was still empty.
+~ or
+    | A few early stalls were already open.
+~ or
+    | The square was full before I had even unpacked.
+---
+~ if day mod 2 == 0 and not sold_out_once
+    ~ weather_mood = weather_mood + 0.25
+    | It was warm, and people were in a spending mood.
+---
+-> #next_customer
+===
+
+# next_customer
+~ let roll = random(1, 3)
+~ if roll == 1
+    -> #customer("Ned the sailor", 9, -> #after_customer)
+~ else if roll == 2
+    -> #customer("Pip", 4, -> #after_customer)
+~ else
+    -> #customer("Lady Ash", 15, -> #after_customer)
+---
+===
+
+# after_customer
+~ customers_today += 1
+~ if customers_today < 2
+    -> #next_customer
+---
+-> #evening
+===
+
+// ink's knot `customer(who, budget, -> when_done)`. Turning to the page sets
+// its parameters, and its `var`s start over, as ink's temps did on entry.
+// From elsewhere they read as `customer.who`, `customer.offer`.
+# customer(who, budget, then)
+~ var spice = PEPPER
+~ var offer = price_of(spice)
+~ shuffle
+    | {who} wandered up to the stall.
+    ^ customer: {who}
+~ or
+    | {who} drifted over from the next stall.
+    ^ customer: {who}
+~ or
+    | {who} marched straight up to me.
+    ^ customer: {who}
+---
+// ink's (talk) gather: below the dots is read every time the reader stays.
+...
+// NOTE: ink wrote TURNS_SINCE(-> customer.talk) > 2, which is 0 whenever
+// `talk` runs, so ink never prints this line. `since #customer` counts the
+// turns since this customer arrived, so the line shows after the third
+// wait, as the sample meant. Delete the block to match ink's output exactly.
+~ if since #customer > 2
+    | {who} was starting to lose patience.
+---
+
+? | Show the saffron
+    ~ spice = SAFFRON
+    ~ offer = price_of(spice)
+    ~ weigh(2)
+    ~ check_stock()
+    | 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+---
+? #haggled | Offer a discount
+~ only if offer > 2
+    ~ lower(offer, 2)
+    | 'For you? {coin_text(offer)}.'
+---
+? again | Sell the {spice_name(spice)} for {offer}
+~ only if offer <= budget
+    ~ check_stock()
+    ~ coins += offer
+    ~ stock -= 1
+    ~ reputation += 1
+    ~ if offer >= 8
+        ~ best_buyer = who
+    ---
+    | {who} paid and left.
+    ^ coins: {coins}
+    -> then
+---
+? | Wave {who} on
+~ only if choice_count() < 2
+    | {who} shrugged and walked off.
+    -> then
+---
+? again | Wait
+    ~ cycle
+        | I said nothing.
+    ~ or
+        | I rearranged the jars.
+    ---
+---
+===
+
+# sold_out
+| I reached for a jar and found the crate empty.
+~ once
+    | 'Come back tomorrow,' I said.
+---
+-> #evening
+===
+
+# evening
+~ let profit = coins - START_COINS
+~ let average = float(profit) / day
+~ let summary = "Day " + day + ": " + coins + " coins"
+| {summary}.
+^ scene: evening
+~ if profit > 10
+    | A good day's work.
+~ else if profit > 0
+    | Not bad.
+~ else if profit == 0
+    | I had broken even.
+~ else
+    | I had lost {coin_text(-profit)}.
+---
+~ if average > 0
+    | On average I had made {floor(average)} a day.
+~ else
+    | I tried not to think about the average.
+---
+~ if stall_name has "Spice" and stock < 3
+    ~ stock = min(stock + 1, 5)
+    | I bought more spices from the wholesaler.
+---
+~ day += 1
+~ if day > DAYS
+    ~ if reputation >= 3 or coins >= START_COINS * 2
+        ~ finale = -> #good_ending
+    ~ else if reputation >= 1
+        ~ finale = -> #fair_ending
+    ---
+    -> finale
+---
+-> #morning
+===
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+# good_ending
+| The fair closed with my name on everyone's lips. Best customer: {best_buyer}.
+| Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {turns()}.)
+~ if #customer.haggled > 1
+    | I had haggled {#customer.haggled} times.
+~ else
+    | I had barely haggled at all.
+---
+-> END
+===
+
+# fair_ending
+| I went home with {coin_text(coins)} and a sore back.
+-> END
+===
+
+# poor_ending
+| Nobody remembered {stall_name}.
+-> END
+===

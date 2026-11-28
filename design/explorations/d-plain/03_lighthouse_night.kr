@@ -1,0 +1,355 @@
+// 03_lighthouse_night.kr: level 3, a world model with lists and scenes in play.
+//
+// A small simulation: rooms, two characters who move on their own, a tide
+// that cycles, things to carry, and knowledge that builds up. Choices are not
+// written per scene: every turn the player is offered the choices of every
+// scene in play (the room, the people in it, the exits), and the world moves
+// one step after every choice.
+// Covers: lists (default and explicit numbers, a list as a state machine, as
+// a set, as a knowledge chain, things of several lists in one collection),
+// collection words (add, take, +, -, has, lacks, has any of, is, is less
+// than, is at least, nothing), count lowest highest any_of between
+// number_of item next previous text_of, a list's name as all its things,
+// rules over collections (changes, using themselves), `while` and `always`
+// scenes in place of threads, printing rules in place of tunnels, if chains
+// on things, turns_taken, `turns since` a choice, a choice of another scene
+// as a condition, after every choice, tags with values.
+
+rooms are kitchen, stairs, lamp_room and gallery
+people are Mara and Tobin
+things are matches, oil_can, logbook and spyglass
+lamp_states are dark, lit and bright
+tides are low as 1, rising as 2, high as 3 and falling as 4
+clues are heard_bell, saw_ship, ship_signalling and ship_drifting
+
+here starts as .kitchen
+mara_at starts as .lamp_room
+tobin_at starts as .kitchen
+tide starts as .low
+// ink's `LIST Lamp = (dark), ...` is both the list and the thing that
+// changes. Here the list is `lamp_states` and the thing is `lamp`.
+lamp starts as .dark
+carrying starts as [.matches]
+kitchen_holds starts as [.oil_can, .logbook]
+gallery_holds starts as [.spyglass]
+known starts as nothing
+told starts as nothing
+
+// The beginning.
+seed_random(7)
+| The storm had been building since noon. Mara had gone up to the lamp hours ago.
+# scene: intro
+
+// ---------------------------------------------------------------------------
+// The world model
+// ---------------------------------------------------------------------------
+
+rule pop(group) changes group
+    let first be lowest(group)
+    take first from group
+    answer first
+end
+
+// Moves one thing between two places (any collections). ink called it
+// `take(from, into, thing)`; `take` and `from` are words of the language.
+rule move_item(source, target, thing) changes source and target
+    take thing from source
+    add thing to target
+end
+
+// Learning a clue also learns every clue before it in the chain.
+rule learn(clue)
+    add between(clues, lowest(clues), clue) to known
+end
+
+rule knows(clue)
+    answer known has clue
+end
+
+rule knows_only_up_to(clue, not_yet)
+    answer known has clue and known lacks not_yet
+end
+
+rule people_in(place)
+    let found be nothing
+    if mara_at is place
+        add .Mara to found
+    end
+    if tobin_at is place
+        add .Tobin to found
+    end
+    answer found
+end
+
+// Answers "Mara", "Mara and Tobin", ... by using itself on what is left.
+// ink printed the names with glue; used inside { }, a rule answers instead.
+rule list_people(group)
+    let first be pop(group)
+    if count(group) is 0
+        answer text_of(first)
+    otherwise if count(group) is 1
+        answer text_of(first) + " and " + list_people(group)
+    end
+    answer text_of(first) + ", " + list_people(group)
+end
+
+rule room_name(place)
+    if place is .kitchen
+        answer "kitchen"
+    otherwise if place is .stairs
+        answer "stairwell"
+    otherwise if place is .lamp_room
+        answer "lamp room"
+    otherwise if place is .gallery
+        answer "gallery"
+    end
+    answer ""
+end
+
+// ink's people_present, the part that prints: called by every room.
+rule tell_who_is_here()
+    let present be people_in(here)
+    if present is not nothing
+        | {list_people(present)} {if count(present) is 1 {was} otherwise {were}} here.
+    end
+end
+
+// `tides` and `rooms` are every thing on those lists (ink's LIST_ALL).
+rule advance_world()
+    set tide to item(tides, number_of(tide) mod count(tides) + 1)
+    if lamp is .dark
+        set mara_at to .lamp_room
+    otherwise
+        set mara_at to any_of([.lamp_room, .gallery])
+    end
+    set tobin_at to any_of(rooms - .lamp_room)
+    if tide is .high and knows(.saw_ship) and not knows(.ship_signalling)
+        learn(.ship_signalling)
+    end
+end
+
+// ink's light_lamp tunnel: a rule that prints. The lamp moves one step along
+// its list, wherever this is used from.
+rule light_lamp()
+    add 1 to lamp
+    if lamp is .lit
+        | The wick caught. The lens began to turn.
+    otherwise if lamp is .bright
+        take .oil_can from carrying
+        | I poured in the oil. The beam doubled.
+    end
+end
+
+// ---------------------------------------------------------------------------
+// The turn: ink's `turn` knot. The world moves after every choice, then an
+// ending may take over, and otherwise the rooms below describe themselves.
+// ---------------------------------------------------------------------------
+
+after every choice
+    advance_world()
+    if knows(.ship_drifting) and told has .Mara and lamp is .bright
+        go to rescue
+    otherwise if turns_taken() is at least 24
+        go to dawn
+    end
+end
+
+// ---------------------------------------------------------------------------
+// People and exits. ink gathered these choices with threads; here they are
+// scenes in play while their condition holds. Choices are offered in the
+// order they are written, so these come before the rooms: people, exits,
+// then the room's own, as in ink.
+// ---------------------------------------------------------------------------
+
+scene mara while people_in(here) has .Mara
+    ? Tell Mara about the ship
+        only if knows_only_up_to(.saw_ship, .ship_drifting)
+        | 'A ship? In this?' She looked at the lamp. \
+        if lamp is less than .bright
+            | 'Then it needs to be brighter.'
+        otherwise
+            | 'Then they can see us.'
+        end
+        add .Mara to told
+    end
+
+    ? Tell Mara the ship is drifting
+        only if knows(.ship_drifting) and told lacks .Mara
+        | 'Then we keep the light burning,' she said. 'All night.'
+        add .Mara to told
+    end
+
+    ? Ask Mara what to do
+        repeatable
+        if lamp is .dark
+            | 'Light it. Matches are in your pocket.'
+        otherwise if lamp is .lit
+            | 'Oil. Kitchen.'
+        otherwise if lamp is .bright
+            | 'Watch the sea.'
+        end
+    end
+end
+
+scene tobin while people_in(here) has .Tobin
+    ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' \
+        | {if stairs.listened was chosen {I'd heard it too.}}
+        add .Tobin to told
+    end
+
+    ? Show Tobin what I was carrying
+        only if carrying has any of [.oil_can, .spyglass]
+        | He looked at the {carrying - .matches}. 'Busy night.'
+    end
+end
+
+// `next` and `previous` are the room one step up or down the list, or
+// nothing at the ends (ink's Room(LIST_VALUE(from) + 1)).
+scene exits always
+    ? Go up to the {room_name(next(here))}
+        only if next(here) is not nothing
+        repeatable
+        set here to next(here)
+    end
+
+    ? Go down to the {room_name(previous(here))}
+        only if previous(here) is not nothing
+        repeatable
+        set here to previous(here)
+    end
+end
+
+// ---------------------------------------------------------------------------
+// Rooms: each is in play while the player is there, and describes itself
+// every turn, as ink re-entered the room's knot every turn.
+// ---------------------------------------------------------------------------
+
+scene kitchen while here is .kitchen
+    every turn
+        | The kitchen{if tide is at least .high {, loud with rain against the shutters}}.
+        # location: {here}
+        tell_who_is_here()
+    end
+
+    ? Take the oil can
+        only if kitchen_holds has .oil_can
+        move_item(kitchen_holds, carrying, .oil_can)
+        | It sloshed, half full.
+    end
+
+    ? Read the logbook
+        only if kitchen_holds has .logbook
+        repeatable
+        in order
+            | Mara's hand: lamp lit at dusk, every night for eleven years.
+        then
+            | Tonight's entry was blank.
+        then
+            | I closed the logbook.
+        end
+    end
+end
+
+scene stairs while here is .stairs
+    every turn
+        in order
+            | The stairs wound up into the dark.
+            # location: {here}
+        then
+            | The stairs again. Eighty-one steps.
+            # location: {here}
+        end
+        tell_who_is_here()
+    end
+
+    ? Listen
+        called listened
+        | Under the wind, faintly: a bell. Out at sea.
+        learn(.heard_bell)
+    end
+end
+
+scene lamp_room while here is .lamp_room
+    every turn
+        | The lamp room.
+        # location: {here}
+        # lamp: {lamp}
+        if lamp is .dark
+            | The great lens sat dark and cold.
+        otherwise if lamp is .lit
+            | The great lens turned, throwing a thin beam.
+        otherwise if lamp is .bright
+            | The great lens blazed out over the water.
+        end
+        tell_who_is_here()
+    end
+
+    ? Light the lamp
+        only if lamp is .dark and carrying has .matches
+        light_lamp()
+    end
+
+    ? Fill the reservoir
+        only if lamp is .lit and carrying has .oil_can
+        repeatable
+        light_lamp()
+    end
+end
+
+scene gallery while here is .gallery
+    every turn
+        | The gallery. The wind tried to peel me off the rail.
+        # location: {here}
+        tell_who_is_here()
+    end
+
+    ? Pick up the spyglass
+        only if gallery_holds has .spyglass
+        move_item(gallery_holds, carrying, .spyglass)
+    end
+
+    ? Look out to sea{if turns since look was chosen is 0 { again}}
+        called look
+        only if carrying has .spyglass
+        repeatable
+        if lamp is less than .lit
+            | Only darkness and spray.
+        otherwise if knows(.ship_signalling)
+            | The ship was drifting toward the rocks.
+            learn(.ship_drifting)
+        otherwise if knows(.heard_bell)
+            | There: a ship, riding low. Its bell had carried this far.
+            learn(.saw_ship)
+        otherwise
+            | Black waves, catching the beam.
+        end
+    end
+end
+
+// ---------------------------------------------------------------------------
+// Endings: scenes the story goes to from `after every choice`.
+// ---------------------------------------------------------------------------
+
+scene rescue
+    # ending: rescue
+    | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+    if count(told) is count(people)
+        | Everyone had known. Everyone had helped.
+    end
+    the end
+end
+
+scene dawn
+    # ending: dawn
+    let everything be known + told
+    | Dawn came grey over the water. The tide was {tide}. In my head: {everything}.
+    if known is not nothing
+        | The last thing I had learned: {highest(known)}.
+    end
+    // ink's LIST_INVERT(known): every clue, without the known ones.
+    if clues - known is not nothing
+        | I never found out about: {clues - known}.
+    end
+    the end
+end

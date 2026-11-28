@@ -1,0 +1,170 @@
+// 01_last_ferry.kr: level 1, content, choices and weave.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: text lines, comments, story/card/line tags, areas (ink's knots) and
+// the pile of cards in each, glue, options (once, again, menu-only `do`,
+// echoed `say`, echo glued to the next line, conditional, fallback), a nested
+// weave written as follow-up cards, card and option counts used in
+// conditions, inline variation (stopping, cycle, shuffle, stopping with an
+// empty last choice for ink's once-only), inline conditional text, `finish`.
+//
+// How it runs: the story starts in the first area. Each step shows the top
+// card of the current area's pile that may be played. A card plays once
+// unless it says `again`. `go` moves to another area, `then` shows a
+// follow-up card next.
+
+# title: The Last Ferry
+# author: kreate design samples
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+area harbour
+
+card dusk
+    # scene: harbour
+    | The wind came off the water in long, cold breaths.
+    # mood: cold
+    | The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+end card
+
+// ink's (booth) gather. It comes up again every time the harbour is shown,
+// so `booth` counts the visits.
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+
+    do ? Knock on the glass
+        | I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+        # sfx: knock
+        go clerk
+
+    do wander ? Walk along the pier first
+        go pier
+
+    do ? Ask the clerk about the gulls
+        needs pier.gulls > 0
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        // ink's `-> booth`: nothing moves, so the booth card comes up again.
+end card
+
+end area
+
+area pier
+
+// ink's only stitch, `pier.walk`, is the first card of the pile.
+card walk
+    | The planks were slick. Somewhere below, the sea talked to itself.
+end card
+
+// ink's (look) gather: a card with no text of its own, kept for its count.
+card look again
+    do gulls ? Watch the gulls
+        | Three gulls stood in a row, facing the boat.
+
+    do again ? Listen to the sea
+        needs look < 4
+        | {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+
+    // No title: taken by itself when nothing else is left to offer.
+    do
+        | There was nothing more to see out here.
+        go harbour
+end card
+
+end area
+
+area clerk
+
+card counter again
+    | 'One crossing?' she said, not quite a question.
+
+    // The menu shows 'One ticket.'; the story prints a different line, so
+    // this is a `do` with its own text, not a `say`.
+    do ticket ? 'One ticket.'
+        | 'One ticket,' I said, 'to the island.'
+        | 'Return?'
+        // ink's nested weave: the answer is a follow-up card.
+        then return_ticket
+
+    say ? 'Is it always this empty?'
+        | 'Only in winter. And autumn. And most of spring.'
+
+    say ? 'The gulls seem restless.'
+        needs harbour.wander > 0
+        | 'They always are,' she said, 'before the last boat.'
+end card
+
+card return_ticket followup
+    // `say` prints its title too. The final `\` glues it to the next line:
+    // 'No.' I didn't explain.
+    say ? 'No.' \
+        | I didn't explain.
+        | She raised an eyebrow, \
+        then paid
+
+    say ? 'I don't know yet.'
+        | 'Nobody does,' she said, and \
+        then paid
+end card
+
+// ink's inner gather and its (paid) gather. Only the return_ticket options
+// lead here, so `clerk.paid` counts the tickets.
+card paid followup
+    | slid a paper ticket under the glass.
+    | The ticket was still warm from the printer.
+    # item: ticket
+    go boarding
+end card
+
+end area
+
+area boarding
+
+card gangway
+    # scene: boarding
+    | {if harbour.wander > 0: I had seen enough of the pier. / I hadn't even looked around.} The gangway {cycle: creaked / groaned} under my feet.
+    | {if pier.gulls > 0: Behind me, the gulls lifted off all at once.}
+end card
+
+// ink's stitch `deck` and its (rail) gather.
+card rail again
+    // ink's once-only `{!a|b}`: stopping with an empty last choice, so after
+    // the second time nothing prints.
+    do ? Stand at the rail
+        | {stopping: The mainland shrank to a line of lights. / The lights were gone now. / }
+
+    do again ? Go below
+        then below
+
+    do ? Watch the island come closer
+        needs rail > 1
+        | A lighthouse turned slowly in the dark ahead.
+        then arrive
+end card
+
+card below followup
+    | The cabin smelled of diesel and wet wool. A few passengers dozed.
+
+    do ? Sit down
+        | I sat, and must have slept.
+        then arrive
+
+    // ink's `-> deck.rail`: nothing to do; the rail card comes up next.
+    do ? Go back up
+end card
+
+card arrive followup
+    | The engines dropped to a murmur. {if clerk.paid > 0 and rail > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+    | The ferry bumped against the island pier.
+
+    do ? Step ashore
+        finish
+
+    do ? Stay on board
+        | The crew didn't ask. Nobody ever did.
+        // NOTE: ink ends this branch with -> DONE and the other with -> END.
+        // Outside a thread both stop the story, so both are `finish` here.
+        finish
+end card
+
+end area

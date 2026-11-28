@@ -1,0 +1,190 @@
+// 01_last_ferry.kr: level 1, content, choices and weave.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: prose lines, line comments, story/scene/line/choice tags, scenes
+// and `go to`, glue, choices (once by default, repeatable, spoken, named,
+// conditional, the `if nothing else` way out), choices asked inside a choice
+// with the story going on below them, scene visits and picked choices as
+// conditions, inline variation (in order, in turn, once, in any order),
+// inline conditional text, `the end`.
+//
+// A scene's lines play each time the story goes to it. ink's labels that the
+// story loops back to (booth, look, rail) are where a scene starts, so
+// counting visits to the scene counts them.
+
+# title: The Last Ferry
+# author: kreate design samples
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+go to harbour
+
+scene harbour
+    once
+        # scene: harbour
+        | The wind came off the water in long, cold breaths.
+        # mood: cold
+        | The last ferry of the day rocked at the end of the pier, \
+        | {in any order {lamps swinging} {horn sighing} {ropes creaking}}.
+    end
+    // ink's (booth) gather: every visit to the harbour starts here.
+    | A clerk sat behind the glass of the ticket booth\
+    | {if harbour was visited more than once {, still}}.
+
+    ? Knock on the glass
+        | I knocked. The clerk looked up from \
+        | {if harbour was visited more than once {the same} otherwise {a}} crossword.
+        # sfx: knock
+        go to clerk
+    end
+
+    ? Walk along the pier first
+        called wander
+        go to pier
+    end
+
+    ? Ask the clerk about the gulls
+        only if pier.gulls was chosen
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        go to harbour
+    end
+end
+
+// ink's only stitch, `pier.walk`, is the first visit; its (look) gather is
+// every visit, so "look < 4" counts visits to the pier.
+scene pier
+    once
+        | The planks were slick. Somewhere below, the sea talked to itself.
+    end
+
+    ? Watch the gulls
+        called gulls
+        | Three gulls stood in a row, facing the boat.
+        go to pier
+    end
+
+    ? Listen to the sea
+        only if pier was visited less than 4 times
+        repeatable
+        | {in order {The water slapped the pilings.} {Slap. Slap.} {The rhythm never changed.}}
+        go to pier
+    end
+
+    // Taken by itself when nothing above can be picked any more.
+    if nothing else
+        | There was nothing more to see out here.
+        go to harbour
+    end
+end
+
+scene clerk
+    | 'One crossing?' she said, not quite a question.
+
+    // The words after `?` are what the menu shows. ink printed a different
+    // line (`'One ticket,' I said, ...`), so the choice writes it out.
+    ? 'One ticket.'
+        called ticket
+        | 'One ticket,' I said, 'to the island.'
+        | 'Return?'
+        // ink's nested weave: choices inside a choice are asked right here,
+        // and the story goes on below them, where ink's gather was.
+        ? 'No.'
+            | 'No.' I didn't explain.
+            | She raised an eyebrow, \
+        end
+        ? 'I don't know yet.'
+            spoken
+            | 'Nobody does,' she said, and \
+        end
+        | slid a paper ticket under the glass.
+        // ink's (paid) gather is reached only through this choice, so
+        // `clerk.ticket was chosen` stands for it.
+        | The ticket was still warm from the printer.
+        # item: ticket
+        go to boarding
+    end
+
+    // `spoken`: the menu words are also the first line the reader sees.
+    ? 'Is it always this empty?'
+        spoken
+        | 'Only in winter. And autumn. And most of spring.'
+        go to clerk
+    end
+
+    ? 'The gulls seem restless.'
+        spoken
+        only if harbour.wander was chosen
+        | 'They always are,' she said, 'before the last boat.'
+        go to clerk
+    end
+end
+
+scene boarding
+    # scene: boarding
+    if harbour.wander was chosen
+        | I had seen enough of the pier. \
+    otherwise
+        | I hadn't even looked around. \
+    end
+    | The gangway {in turn {creaked} {groaned}} under my feet.
+    if pier.gulls was chosen
+        | Behind me, the gulls lifted off all at once.
+    end
+    go to deck
+end
+
+// ink's `boarding.deck` stitch. `deck` is an ordinary word here, not a
+// reserved one. Its (rail) gather is every visit, so "rail" counts visits.
+scene deck
+    ? Stand at the rail
+        | {once {The mainland shrank to a line of lights.} {The lights were gone now.}}
+        go to deck
+    end
+
+    ? Go below
+        repeatable
+        go to below
+    end
+
+    ? Watch the island come closer
+        only if deck was visited more than once
+        | A lighthouse turned slowly in the dark ahead.
+        go to arrive
+    end
+end
+
+scene below
+    | The cabin smelled of diesel and wet wool. A few passengers dozed.
+
+    ? Sit down
+        | I sat, and must have slept.
+        go to arrive
+    end
+
+    // ink's `-> deck.rail`: back on deck counts as another visit.
+    ? Go back up
+        go to deck
+    end
+end
+
+scene arrive
+    | The engines dropped to a murmur. \
+    if clerk.ticket was chosen and deck was visited more than 2 times
+        | I had watched the whole crossing.
+    otherwise
+        | I had missed most of the crossing.
+    end
+    | The ferry bumped against the island pier.
+
+    ? Step ashore
+        the end
+    end
+
+    ? Stay on board
+        | The crew didn't ask. Nobody ever did.
+        // NOTE: ink ends this branch with -> DONE and the other with -> END.
+        // Outside a thread both stop the story, so both are `the end` here.
+        the end
+    end
+end

@@ -1,0 +1,72 @@
+{
+  "name": "F · Manuscript",
+  "tagline": "The page looks like a manuscript: one Markdown-style mark per line (# scene, | line, ? choice, ^ note, ~ logic, -> turn the page), every part closed by a rule line, and storylets underneath.",
+  "pitch": "Write your story as pages: start a scene with # name, write each line after a bar, list the player's choices with ?, and turn to another page with -> #name. Notes about the world go on ~ lines you can skip while reading, and words that change are written right in the sentence, like {shuffle: lamps swinging | horn sighing}.",
+  "namespaces": "One tree scoped by position and addressed by dotted paths, with the kind shown by the form: a.b a value, a.b(...) a call (List() and List(n) included), #a.b how often a scene or choice has played, since #a.b its age, -> #a a page value, .x a list item; scenes and items never collide.",
+  "sigils": "Every line starts with a mark (| story line, ? choice, ^ tag, # scene, ~ logic, -> turn, --- and === closers, ... page split, // comment); a | after a choice's header starts its menu words; inside text only { } \\ are special, plus | between inline branches.",
+  "features": "C's storylet model with the current page built in: scenes are pages turned to with -> #p (which also ends the playing storylet, giving ink's early exit), pages take parameters and reset their vars on arrival, ... splits arrival text from staying text, ~ whenever scenes replace threads, choices inside a choice replace the nested weave, ? say echoes a choice, printing rules work inside a line, priorities are replaced by file order.",
+  "nesting": "Scenes open with # and close with ===; choices, ~ if / variation blocks and rules close with ---; ~ else, ~ or and ... are separators at their block's own depth; indentation means nothing and nothing closes implicitly.",
+  "strengths": [
+    "Linear stories need no stage enum, guards or assignments: pages, choices and -> lines (sample 01)",
+    "The left margin tells every line's kind; reading only the | lines reads only the story",
+    "Inline variation and conditions are quote-free prose: {if #harbour > 1: the same | a}",
+    "Direct forms for ink's hard cases: page parameters, said choices, early exit from a rule, page values",
+    "No priorities: play and listing order is the order of the file",
+    "No structural keywords; deck, end, seen and similar words are free names",
+    "LL(3) only for ~ else if; every runtime limit is sized"
+  ],
+  "weaknesses": [
+    "Two kinds of scene (pages and ~ whenever scenes); sample 03 must be laid out in file order to reproduce ink's listing order",
+    "--- closes every choice, block and rule, so deep bodies rely on the formatter's indentation",
+    "Page rules to learn: staying re-reads the page, ... splits it, page vars reset on arrival",
+    "PROSE and PROMPT are both |, told apart by whether the | is first on its line",
+    "A page turn inside a rule ends its caller: a non-local exit",
+    "A choice header mixes names and flags with its words (? #look again | Look out to sea)",
+    "Still dynamically typed; once, since, again, say, list are reserved"
+  ],
+  "line_sigils": [
+    {"sigil": "|", "meaning": "Story line: one printed line with inline {logic}; a final \\ glues it to the next. After a choice's ? header on the same line: the choice's menu words"},
+    {"sigil": "#", "meaning": "Scene heading: # name or # name(params), a page unless its next line is ~ whenever; closed by ==="},
+    {"sigil": "?", "meaning": "Choice: ? [#name] [again] [say] [| words]; no words makes a fallback; closed by ---; inside another choice it is asked right there"},
+    {"sigil": "^", "meaning": "Tag: belongs to the text line above it, else the next printed line; at the top of the file, the story's tags"},
+    {"sigil": "~", "meaning": "Logic line: var, const, list, rule, let, assignment, call, if / else / variation blocks, only if, whenever, return"},
+    {"sigil": "->", "meaning": "Turn the page: -> #page, -> #page(args), -> variable or -> END; ends the playing storylet"},
+    {"sigil": "---", "meaning": "Closes a choice, an ~ if or variation block, or a rule"},
+    {"sigil": "===", "meaning": "Closes a scene"},
+    {"sigil": "...", "meaning": "Page split: above, read on arrival; below, read every time the reader stays"},
+    {"sigil": "//", "meaning": "Comment; /// and //! are reserved errors"}
+  ],
+  "cheatsheet": [
+    {"write": "# harbour  …  ===", "means": "A scene, a page called harbour. === ends it. The story starts on the first page."},
+    {"write": "| The wind came off the water.", "means": "A line of the story, printed exactly as typed. A \\ at the end runs it on into the next line."},
+    {"write": "^ mood: cold", "means": "A note for the game about the line above. At the very top of the file: notes about the whole story (title, author)."},
+    {"write": "// The harbour at dusk.", "means": "A note for you. Nobody else sees it."},
+    {"write": "? | Knock on the glass  …  ---", "means": "A choice the player can pick once. The lines under it say what happens; --- ends it. Choices written inside a choice are asked right there."},
+    {"write": "? again | Go below", "means": "A choice that stays on the menu after it is picked."},
+    {"write": "? say | 'Is it always this empty?'", "means": "The player says these words: they are also printed when picked."},
+    {"write": "? #wander | Walk along the pier first", "means": "A choice with a name, so you can check later whether it was picked."},
+    {"write": "?", "means": "A choice with no words: taken by itself when nothing else is left to pick."},
+    {"write": "~ only if #pier.gulls > 0", "means": "Under a choice: offer it only when this is true (here: the player watched the gulls on the pier)."},
+    {"write": "-> #clerk     -> END", "means": "Turn to the clerk page; the rest of this page isn't read. -> END ends the story. A choice without -> stays on the page, which is read again."},
+    {"write": "#harbour > 1     #harbour.wander > 0", "means": "How many times the harbour page has been read, or the wander choice picked."},
+    {"write": "{if #harbour > 1: the same | a}", "means": "Words that depend on a condition: the first if it is true, otherwise the second (or nothing)."},
+    {"write": "{shuffle: a | b}  {cycle: …}  {once: …}  {sequence: …}", "means": "Words that change: at random; round and round; each once, then nothing; one after another, then the last forever."},
+    {"write": "~ if …  ~ else  …  ---      ~ once  …  ---", "means": "Whole passages that depend on a condition, or that are read the first time only."},
+    {"write": "...", "means": "Splits a page: above the dots is read when you arrive, below every time you stay."}
+  ],
+  "addresses": {
+    "linear_boilerplate": "The current page is built in: scenes are pages, -> #clerk turns to one, and the story starts on the first, so 01 has no enum, guards or stage assignments.",
+    "thinking_in_turns": "Writers think in pages: a page is read on arrival and again while the reader stays, ... splits the two and ~ once marks first-time text, so 02's arrived flag is gone; standing scenes (03) are still turn-based.",
+    "echoed_choice_text": "? say | words prints the menu words when picked, with glue allowed at the end; only ink's mixed a[b]c text is still written as menu words plus a line.",
+    "scene_parameters": "Pages take parameters, # customer(who, budget, then), set by -> #customer(\"Pip\", 4, -> #after_customer), and a page's vars reset on every arrival like ink's temps.",
+    "early_exit": "A page turn ends the playing storylet even from inside a rule, so check_stock turns to #sold_out exactly as ink's ->-> sold_out did.",
+    "global_order": "Priorities are gone and order is file order, local on a page; standing scenes are still ordered across the file, so 03 is laid out in ink's order.",
+    "inline_variation": "Branches are prose, not strings: {shuffle: lamps swinging | horn sighing} and {if #harbour > 1: the same | a}, with nesting allowed.",
+    "types_and_universes": "A list's universe is written by name (Room(), and Room(n) as ink's cast), so all(here) is gone; values stay dynamically typed.",
+    "reserved_words": "Structure is marks, so deck, end, seen, beat, choice, ask, finish, priority and when are free names; once, since, again, say, list and only stay reserved but never touch story text.",
+    "code_feel": "No header: … end and no keyword-led lines: blocks are typographic, logic is fenced into ~ side lines, and ref is written once in the rule; += and else stay.",
+    "since_zero": "For a page, since counts from the arrival, so 02's patience line (since #customer > 2) shows after the third wait; for a choice it is still 0 in the turn it was picked.",
+    "beat_once_per_phase": "A page turned to again within one reading pass is read again, bounded by 64 readings per pass instead of once per beat."
+  },
+  "goals_changes": "None to §1–§5; if F replaced C, the Decided-questions bullets on sigils, namespaces and flow would need rewording (proposed text in SPEC.md)."
+}

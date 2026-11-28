@@ -1,0 +1,67 @@
+{
+  "name": "D · Plain words",
+  "tagline": "A gamebook written as instructions to a stage manager: scenes you go to, choices marked with ?, and short English sentences for what is true and what changes, on top of C's storylet engine.",
+  "pitch": "Write scenes, put a ? before each thing the player can pick, and say go to when the story should move on, as in a choose-your-own-adventure book. When you need to keep track of things, you write plain sentences like add 1 to coins or if the harbour was visited more than once.",
+  "namespaces": "One tree scoped by position as in C (story, scene, rule, let), addressed by dotted paths (pier.gulls, customer.who), with the kind shown by the phrase around the name: x a value, x(...) a rule, x was chosen / x was visited / times x was chosen / turns since x was ... a storylet, go to x a scene, .x a thing from a list, and a list's own name standing for all its things.",
+  "sigils": "C's four line sigils (| line, ? choice, # tag, // comment) with only { } \\ special inside them; code has no : = == += or && and uses only ( ) [ ] , . + - * / and quotes, with a dot before a named thing (.lit) and braces inside braces holding words again, so inline variation needs no quotes.",
+  "features": "Every capability the samples use: go-to scenes are flow sugar over one hidden current-scene variable, and go to also ends the playing storylet through any rules (ink's divert and ->-> override); while and always scenes are C's decks in place of threads; choices inside a choice are ink's nested weave with the gather below; every turn and after every choice name the two per-turn moments; conditions and changes are fixed sentences; lists name their own universe; one kind of number.",
+  "nesting": "Every block opens with a keyword or a ? line and closes with end, with no colon; otherwise and then separate branches inside one block; braces close inline parts; indentation means nothing, and a menu is a run of adjacent choice blocks.",
+  "strengths": [
+    "A linear story is a gamebook: sample 01 needs no variables, no stage list and no conditions on scenes, just scene, ?, go to",
+    "Code reads aloud: if stock is at most 0, add offer to coins, harbour.wander was chosen; no : = == += anywhere and no quotes inside { }",
+    "Early exit and scene inputs are one phrase each: go to sold_out inside a rule, go to customer with who as \"Pip\", budget as 4",
+    "Arrival and every turn are separate and named, so no arrived flags, no once-per-phase surprise, and turns since counts from arrival",
+    "The storylet engine stays: while and always scenes are C's decks, and after every choice replaces numeric priorities in 03",
+    "Universes have names: count(people), rooms - .lamp_room, clues - known",
+    "Grammar is LL(2) except one k=3 decision (if nothing else); prose keeps only { } \\ special"
+  ],
+  "weaknesses": [
+    "60 reserved words, twice C's; they are grammar words, but turn, times, order, game, scene, from and to can still collide",
+    "Sentences are longer to type than symbols: is at least vs >=, was visited more than once vs seen x > 1",
+    "Two models in one language: go-to scenes act like a gamebook, while scenes like a storylet pool whose choice order is file order",
+    "Scenes are not values: ink's divert variables and divert parameters become if ... go to",
+    "Menus are runs of adjacent choice blocks with no closer of their own, and go to spells a divert; both stretch goals' decisions",
+    "Scenes are flat (stitches become sibling scenes), and mixed choice text is still written twice",
+    "Rule sections (02, 03) still look like code: name(...), answer, changes"
+  ],
+  "line_sigils": [
+    {"sigil": "|", "meaning": "A line the reader sees, with words that change in { }; a final \\ joins it to the next printed text"},
+    {"sigil": "?", "meaning": "A choice: the menu words; below it what happens when picked, then end"},
+    {"sigil": "#", "meaning": "A tag for the game: belongs to the line or choice before it, otherwise to the next line; at the top of the file, to the story"},
+    {"sigil": "//", "meaning": "A note to yourself; /// and //! are reserved errors"},
+    {"sigil": "word", "meaning": "Any other line is an instruction, led by a plain word: scene, go to, if, set, add, once, the end, ..."}
+  ],
+  "cheatsheet": [
+    {"write": "| The wind came off the water.", "means": "A line the reader sees."},
+    {"write": "# mood: cold   /   // a note", "means": "A note for the game, attached to the line above (at the top of the file: about the story). Lines starting with // are notes to yourself."},
+    {"write": "line ends with \\", "means": "Carry on: the next printed words join this line."},
+    {"write": "scene harbour ... end", "means": "A scene. Its lines play from the top each time the story goes there."},
+    {"write": "go to clerk", "means": "Go to that scene now; nothing after this line plays. At the top of the file it starts the story."},
+    {"write": "once ... end", "means": "Play these lines only the first time."},
+    {"write": "? Knock on the glass ... end", "means": "Something the player can pick. The words after ? are the menu; the lines below play when it is picked. A choice can be picked once."},
+    {"write": "called wander   /   only if pier.gulls was chosen", "means": "Written under a choice: give it a name; offer it only when the sentence is true."},
+    {"write": "repeatable   /   spoken", "means": "Written under a choice: it can be picked again and again; its menu words are also printed as the first line."},
+    {"write": "? ... inside a ? ... end", "means": "Choices inside a choice are asked right away; afterwards the story goes on with the lines below them."},
+    {"write": "if nothing else ... end", "means": "What happens by itself when nothing is left to pick."},
+    {"write": "if ... otherwise if ... otherwise ... end", "means": "Play only the part whose sentence is true."},
+    {"write": "harbour was visited more than once   /   wander was chosen   /   and", "means": "Sentences about what has happened: how often a scene was gone to, whether a choice was picked; join them with and, or, not."},
+    {"write": "{if harbour was visited more than once {the same} otherwise {a}}", "means": "Inside a line: pick the words that fit. Braces inside braces are words."},
+    {"write": "{in order {a} {b}}  {in turn {a} {b}}  {in any order {a} {b}}  {once {a} {b}}", "means": "Words that change each time: one after another then stay on the last; round and round; shuffled; each once then nothing."},
+    {"write": "the end", "means": "The story is over."}
+  ],
+  "addresses": {
+    "linear_boilerplate": "Solved: scene x ... end and go to x, with the hidden current scene owned by the compiler, so 01 has no stage list, no condition per scene and no state at all.",
+    "thinking_in_turns": "Mostly solved: a scene's lines play once per arrival and once ... end means first time only, so 02's arrived flag is gone; turns appear only in the named every turn and after every choice blocks.",
+    "echoed_choice_text": "Solved for exact echoes with spoken under the choice; mixed text like 'One ticket[.'],' I said is still written out because the printed line differs.",
+    "scene_parameters": "Solved: a scene keeps its own things and go to customer with who as \"Pip\", budget as 4 fills them in, with no meet rule; divert-target parameters have no counterpart.",
+    "early_exit": "Solved: go to ends the playing storylet through any rules in between, so 02's check_stock() says go to sold_out itself, as ink's ->-> sold_out did.",
+    "global_order": "Partly: order inside a scene is written order and a go-to story has one scene in play, priorities are gone (after every choice, go to endings), but several while scenes still order by position in the file.",
+    "inline_variation": "Solved for quoting: branches are words in braces, {in turn {creaked} {groaned}}, {if c {a} otherwise {b}}, and can hold { } themselves; still longer than ink's {&a|b}.",
+    "types_and_universes": "Mostly solved: a list's name is its universe (count(people), clues - known), one kind of number removes float()/int(), and kinds are inferred from starting values and checked but never written.",
+    "reserved_words": "Not solved, traded: 60 reserved grammar words instead of 30, so story nouns like deck, stage, seen and item are free (01 names a scene deck) but turn, times, order, game, from and to collide; @\"...\" escapes.",
+    "code_feel": "Mostly solved: no : = == += ref or else when, code lines are sentences (add offer to coins, if stock is at most 0), changes is written once at the rule; end and name(...) remain.",
+    "since_zero": "Solved where it mattered: a scene's visit is recorded once per arrival, so turns since customer was visited grows while the customer stays and 02's patience line shows.",
+    "beat_once_per_phase": "Solved: an opening plays once per go to however many happen before a pick (bounded at 64), and every turn plays once per turn by its name."
+  },
+  "goals_changes": "Five changes to the Decided questions only: allow go to as sugar over a hidden current scene that also ends the playing storylet; headers without ':' and words-in-braces inline branches; storylet references as a.b was chosen|visited and list names as universes; choices inside a choice instead of ask; one inferred, checked number kind in the departures table."
+}

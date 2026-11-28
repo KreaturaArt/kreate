@@ -1,0 +1,306 @@
+// 02_market_days.kr: level 2, state, logic and flow control.
+//
+// A small trading loop over several days: the story is driven by numbers and
+// by the game, not by a fixed branch structure.
+// Covers: things the story keeps (numbers whole and fractional, yes/no, text,
+// a thing from a list), fixed values (`is always`), `let`, arithmetic
+// (+ - * / mod, fractions), comparisons and and/or/not in words, joining text
+// with + and the `has` test on text, `add`/`take`/`set`, rules (answering,
+// printing, used inside text, changing the caller's things, using
+// themselves), built-ins (random, seed_random, smaller, larger, whole,
+// round_down, turns_taken, choices_listed), `turns since`, a game rule with a
+// fallback, if / otherwise if / otherwise in place of if, else-if and switch,
+// scenes that bring things along (`go to customer with ...`), a rule that
+// stops everything and goes elsewhere (ink's ->-> override), every turn,
+// in order / in turn / in any order / once blocks, tags with values.
+
+days is always 3
+start_coins is always 20
+
+// ink's PEPPER = 1 and SAFFRON = 2 were numbers standing for spices. Here
+// they are a list, so a spice can only ever be one of them.
+spices are pepper and saffron
+
+day starts as 1
+coins starts as start_coins
+stock starts as 3
+reputation starts as 0
+weather_mood starts as 0.5
+stall_name starts as "Wren's Spice Stall"
+sold_out_once starts as no
+best_buyer starts as "nobody"
+customers_today starts as 0
+// NOTE: ink kept the ending in a divert variable (`VAR finale = -> poor_ending`)
+// and diverted to it. Scenes are places, not values: the evening goes to the
+// right ending directly, with the same outcome.
+
+// The game may give its own play_sound. When it doesn't, this body is used.
+game rule play_sound(name)
+end
+
+// The beginning: what happens before the first scene.
+seed_random(42)
+go to morning
+
+// ---------------------------------------------------------------------------
+// Rules
+// ---------------------------------------------------------------------------
+
+// Answers with a number; reads the story's things.
+rule price_of(spice)
+    let base be 0
+    if spice is .pepper
+        set base to 2
+    otherwise if spice is .saffron
+        set base to 6
+    otherwise
+        set base to 1
+    end
+    answer base + day + whole(weather_mood * 2)
+end
+
+// Changes the thing it was given, in the caller.
+rule lower(amount, by) changes amount
+    set amount to larger(amount - by, 1)
+end
+
+// ink's version printed its text. Used inside { }, a rule answers with it.
+rule coin_text(n)
+    if n is 0
+        answer "no coins"
+    otherwise if n is 1
+        answer "one coin"
+    end
+    answer n + " coins"
+end
+
+// A rule that uses itself: 1 + 2 + ... + n.
+rule triangle(n)
+    if n is at most 0
+        answer 0
+    end
+    answer n + triangle(n - 1)
+end
+
+rule spice_name(spice)
+    if spice is .saffron
+        answer "saffron"
+    end
+    answer "pepper"
+end
+
+// ink's tunnel with a parameter: a rule that prints.
+rule weigh(measures)
+    let ounces be measures * 1.5
+    | I weighed out {measures} {if measures is 1 {measure} otherwise {measures}} \
+    | on the brass scale: {ounces} ounces.
+end
+
+// ink's tunnel that could refuse to return (`->-> sold_out`). `go to` stops
+// this rule and whatever called it, and the story goes to the sold-out scene.
+rule check_stock()
+    if stock is at most 0
+        set sold_out_once to yes
+        go to sold_out
+    end
+end
+
+// ---------------------------------------------------------------------------
+// The day loop
+// ---------------------------------------------------------------------------
+
+scene morning
+    play_sound("bell")
+    set customers_today to 0
+    | The church bell rang{if day is more than 1 { again}}.
+    # scene: morning
+    if day is 1
+        | The first morning of the fair. I hung the sign: {stall_name}.
+    otherwise if day is days
+        | The last morning. The sign had faded in the sun.
+    otherwise
+        | Day {day}. The sign swung in the breeze.
+    end
+    in order
+        | The square was still empty.
+    then
+        | A few early stalls were already open.
+    then
+        | The square was full before I had even unpacked.
+    end
+    if day mod 2 is 0 and not sold_out_once
+        add 0.25 to weather_mood
+        | It was warm, and people were in a spending mood.
+    end
+    go to next_customer
+end
+
+scene next_customer
+    let roll be random(1, 3)
+    // NOTE: ink also passed `-> after_customer` as the place to go when done.
+    // It was always the same scene, so the customer goes there directly.
+    if roll is 1
+        go to customer with who as "Ned the sailor", budget as 9
+    otherwise if roll is 2
+        go to customer with who as "Pip", budget as 4
+    otherwise
+        go to customer with who as "Lady Ash", budget as 15
+    end
+end
+
+scene after_customer
+    add 1 to customers_today
+    if customers_today is less than 2
+        go to next_customer
+    end
+    go to evening
+end
+
+// ink's knot `customer(who, budget, -> when_done)`. Its parameters and temps
+// are the scene's own things; `go to customer with ...` fills them in.
+scene customer
+    who starts as ""
+    budget starts as 0
+    spice starts as .pepper
+    offer starts as 0
+
+    // On arrival: once per customer.
+    set spice to .pepper
+    set offer to price_of(spice)
+    in any order
+        | {who} wandered up to the stall.
+        # customer: {who}
+    then
+        | {who} drifted over from the next stall.
+        # customer: {who}
+    then
+        | {who} marched straight up to me.
+        # customer: {who}
+    end
+
+    // ink's (talk) gather: each time the player is about to choose again.
+    every turn
+        // NOTE: ink tested TURNS_SINCE(-> customer.talk) at `talk` itself,
+        // where it is always 0, so the line never showed. Counting from the
+        // customer's arrival makes it show after the third pick, as meant.
+        if turns since customer was visited is more than 2
+            | {who} was starting to lose patience.
+        end
+    end
+
+    ? Show the saffron
+        set spice to .saffron
+        set offer to price_of(spice)
+        weigh(2)
+        check_stock()
+        | 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+    end
+
+    ? Offer a discount
+        called haggled
+        only if offer is more than 2
+        lower(offer, 2)
+        | 'For you? {coin_text(offer)}.'
+    end
+
+    ? Sell the {spice_name(spice)} for {offer}
+        only if offer is at most budget
+        repeatable
+        check_stock()
+        add offer to coins
+        take 1 from stock
+        add 1 to reputation
+        if offer is at least 8
+            set best_buyer to who
+        end
+        | {who} paid and left.
+        # coins: {coins}
+        go to after_customer
+    end
+
+    ? Wave {who} on
+        only if choices_listed() is less than 2
+        | {who} shrugged and walked off.
+        go to after_customer
+    end
+
+    ? Wait
+        repeatable
+        in turn
+            | I said nothing.
+        then
+            | I rearranged the jars.
+        end
+    end
+end
+
+scene sold_out
+    | I reached for a jar and found the crate empty.
+    once
+        | 'Come back tomorrow,' I said.
+    end
+    go to evening
+end
+
+scene evening
+    let profit be coins - start_coins
+    // One kind of number: profit / day keeps its fraction, as ink's
+    // FLOAT(profit) / day did.
+    let average be profit / day
+    let summary be "Day " + day + ": " + coins + " coins"
+    | {summary}.
+    # scene: evening
+    if profit is more than 10
+        | A good day's work.
+    otherwise if profit is more than 0
+        | Not bad.
+    otherwise if profit is 0
+        | I had broken even.
+    otherwise
+        | I had lost {coin_text(-profit)}.
+    end
+    if average is more than 0
+        | On average I had made {round_down(average)} a day.
+    otherwise
+        | I tried not to think about the average.
+    end
+    if stall_name has "Spice" and stock is less than 3
+        set stock to smaller(stock + 1, 5)
+        | I bought more spices from the wholesaler.
+    end
+    add 1 to day
+    if day is more than days
+        if reputation is at least 3 or coins is at least start_coins * 2
+            go to good_ending
+        otherwise if reputation is at least 1
+            go to fair_ending
+        end
+        go to poor_ending
+    end
+    go to morning
+end
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+scene good_ending
+    | The fair closed with my name on everyone's lips. Best customer: {best_buyer}.
+    | Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {turns_taken()}.)
+    if customer.haggled was chosen more than once
+        | I had haggled {times customer.haggled was chosen} times.
+    otherwise
+        | I had barely haggled at all.
+    end
+    the end
+end
+
+scene fair_ending
+    | I went home with {coin_text(coins)} and a sore back.
+    the end
+end
+
+scene poor_ending
+    | Nobody remembered {stall_name}.
+    the end
+end

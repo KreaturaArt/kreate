@@ -1,0 +1,336 @@
+// 03_lighthouse_night.kr: level 3, a world model with lists and storylets.
+//
+// A small simulation: rooms, two characters who move on their own, a tide
+// that cycles, items, and knowledge that builds up. Choices are not written
+// per scene: every turn, each scene whose `~ whenever` holds comes up, from
+// the room, the people in it and the exits, and the world advances one step.
+// Covers: lists (implicit and explicit values, as state machine, as set, as
+// knowledge chain, items of several lists in one variable), set operations
+// (+= -= + int, union across lists, has, not ... has, &, == < >=, empty set
+// []), count lowest highest range random_item value, a list's name as its
+// whole set (`Room()`) and as a cast (`Room(n)`), rules over sets (ref,
+// recursion, a printing rule called inside a line), scenes that come up by
+// themselves in place of threads, printing rules in place of tunnels, if
+// chains on items, turns, `since` on a choice, the count of a choice in
+// another scene, dynamic tags.
+//
+// There are no pages in this story, only scenes that come up whenever their
+// condition holds. They are read, and their choices listed, in the order of
+// this file, so the file is laid out in the order ink played things.
+
+~ list Room: kitchen, stairs, lamp_room, gallery
+~ list Person: Mara, Tobin
+~ list Item: matches, oil_can, logbook, spyglass
+~ list Lamp: dark, lit, bright
+~ list Tide: low = 1, rising = 2, high = 3, falling = 4
+~ list Clue: heard_bell, saw_ship, ship_signalling, ship_drifting
+
+~ var here = .kitchen
+~ var mara_at = .lamp_room
+~ var tobin_at = .kitchen
+~ var tide = .low
+// ink's `LIST Lamp = (dark)` is both the list and its variable. Here the list
+// `Lamp` and the variable `lamp` are two names.
+~ var lamp = .dark
+~ var carrying = [.matches]
+~ var kitchen_holds = [.oil_can, .logbook]
+~ var gallery_holds = [.spyglass]
+~ var known = []
+~ var told = []
+
+// Read once, when the story begins: ink's `intro` knot.
+~ seed_random(7)
+| The storm had been building since noon. Mara had gone up to the lamp hours ago.
+^ scene: intro
+
+// ---------------------------------------------------------------------------
+// The world model
+// ---------------------------------------------------------------------------
+
+~ rule pop(ref items)
+    ~ let first = lowest(items)
+    ~ items -= first
+    ~ return first
+---
+
+// Moves one item between two places (any set variables).
+~ rule take(ref from, ref into, thing)
+    ~ from -= thing
+    ~ into += thing
+---
+
+// Learning a clue also learns every clue before it in the chain.
+// `Clue()` is the whole Clue list: ink's LIST_ALL(clue).
+~ rule learn(clue)
+    ~ known += range(Clue(), lowest(Clue()), clue)
+---
+
+~ rule knows(clue)
+    ~ return known has clue
+---
+
+~ rule knows_only_up_to(clue, not_yet)
+    ~ return known has clue and not known has not_yet
+---
+
+~ rule people_in(place)
+    ~ let found = []
+    ~ if mara_at == place
+        ~ found += .Mara
+    ---
+    ~ if tobin_at == place
+        ~ found += .Tobin
+    ---
+    ~ return found
+---
+
+// Prints "Mara", "Mara and Tobin", ... by recursion over a set. Called inside
+// a line, its words run into that line, as ink's glue did.
+~ rule list_people(people)
+    ~ let first = pop(people)
+    ~ if count(people) == 0
+        | {first}
+    ~ else if count(people) == 1
+        | {first} and {list_people(people)}
+    ~ else
+        | {first}, {list_people(people)}
+    ---
+---
+
+~ rule room_name(place)
+    ~ if place == .kitchen
+        | kitchen
+    ~ else if place == .stairs
+        | stairwell
+    ~ else if place == .lamp_room
+        | lamp room
+    ~ else if place == .gallery
+        | gallery
+    ---
+---
+
+// ink's `Room(LIST_VALUE(from) + 1)`: the room one value up, or [] if none.
+~ rule room_above(place)
+    ~ return Room(value(place) + 1)
+---
+
+~ rule room_below(place)
+    ~ return Room(value(place) - 1)
+---
+
+~ rule advance_world()
+    ~ tide = Tide(value(tide) mod count(Tide()) + 1)
+    ~ if lamp == .dark
+        ~ mara_at = .lamp_room
+    ~ else
+        ~ mara_at = random_item([.lamp_room, .gallery])
+    ---
+    ~ tobin_at = random_item(Room() - .lamp_room)
+    ~ if tide == .high and knows(.saw_ship) and not knows(.ship_signalling)
+        ~ learn(.ship_signalling)
+    ---
+---
+
+// A tunnel: the lamp advances one state, wherever it is called from.
+~ rule light_lamp()
+    ~ lamp += 1
+    ~ if lamp == .lit
+        | The wick caught. The lens began to turn.
+    ~ else if lamp == .bright
+        ~ carrying -= .oil_can
+        | I poured in the oil. The beam doubled.
+    ---
+---
+
+// ---------------------------------------------------------------------------
+// The turn: ink's `turn` knot. After every pick the world moves first, then
+// an ending may stop the story, then the room describes itself. File order
+// is that order.
+// ---------------------------------------------------------------------------
+
+# tick
+~ whenever turns() > 0
+~ advance_world()
+===
+
+// ---------------------------------------------------------------------------
+// Endings
+// ---------------------------------------------------------------------------
+
+# rescue
+~ whenever knows(.ship_drifting) and told has .Mara and lamp == .bright
+^ ending: rescue
+| The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+| {if count(told) == count(Person()): Everyone had known. Everyone had helped.}
+-> END
+===
+
+# dawn
+~ whenever turns() >= 24
+^ ending: dawn
+~ let everything = known + told
+| Dawn came grey over the water. The tide was {tide}. In my head: {everything}.
+~ if known != []
+    | The last thing I had learned: {highest(known)}.
+---
+// ink's LIST_INVERT(known). While `known` is still (), ink knows no list for
+// it and the inverse is empty; `known != []` keeps that case silent.
+~ if known != [] and Clue() - known != []
+    | I never found out about: {Clue() - known}.
+---
+-> END
+===
+
+// ---------------------------------------------------------------------------
+// People and exits: ink gathered these choices with threads. They come
+// before the rooms in this file because ink listed them first. They print
+// nothing, so the room's own lines still come first.
+// ---------------------------------------------------------------------------
+
+# mara
+~ whenever people_in(here) has .Mara
+? | Tell Mara about the ship
+~ only if knows_only_up_to(.saw_ship, .ship_drifting)
+    | 'A ship? In this?' She looked at the lamp. \
+    | {if lamp < .bright: 'Then it needs to be brighter.' | 'Then they can see us.'}
+    ~ told += .Mara
+---
+? | Tell Mara the ship is drifting
+~ only if knows(.ship_drifting) and not told has .Mara
+    | 'Then we keep the light burning,' she said. 'All night.'
+    ~ told += .Mara
+---
+? again | Ask Mara what to do
+    ~ if lamp == .dark
+        | 'Light it. Matches are in your pocket.'
+    ~ else if lamp == .lit
+        | 'Oil. Kitchen.'
+    ~ else if lamp == .bright
+        | 'Watch the sea.'
+    ---
+---
+===
+
+# tobin
+~ whenever people_in(here) has .Tobin
+? | Ask Tobin about the bell
+    | 'Wreck bell,' he said. 'Means someone's out there.' \
+    | {if #stairs.listened > 0: I'd heard it too.}
+    ~ told += .Tobin
+---
+? | Show Tobin what I was carrying
+~ only if carrying & [.oil_can, .spyglass] != []
+    | He looked at the {carrying - .matches}. 'Busy night.'
+---
+===
+
+# exits
+~ whenever true
+? again | Go up to the {room_name(room_above(here))}
+~ only if room_above(here) != []
+    ~ here = room_above(here)
+---
+? again | Go down to the {room_name(room_below(here))}
+~ only if room_below(here) != []
+    ~ here = room_below(here)
+---
+===
+
+// ---------------------------------------------------------------------------
+// Rooms. ink had to name these knots in_kitchen and so on; the scene
+// `#kitchen` and the item `.kitchen` don't collide.
+// ---------------------------------------------------------------------------
+
+# kitchen
+~ whenever here == .kitchen
+| The kitchen{if tide >= .high:, loud with rain against the shutters}.
+^ location: {here}
+
+? | Take the oil can
+~ only if kitchen_holds has .oil_can
+    ~ take(kitchen_holds, carrying, .oil_can)
+    | It sloshed, half full.
+---
+? again | Read the logbook
+~ only if kitchen_holds has .logbook
+    ~ sequence
+        | Mara's hand: lamp lit at dusk, every night for eleven years.
+    ~ or
+        | Tonight's entry was blank.
+    ~ or
+        | I closed the logbook.
+    ---
+---
+===
+
+# stairs
+~ whenever here == .stairs
+~ sequence
+    | The stairs wound up into the dark.
+    ^ location: {here}
+~ or
+    | The stairs again. Eighty-one steps.
+    ^ location: {here}
+---
+
+? #listened | Listen
+    | Under the wind, faintly: a bell. Out at sea.
+    ~ learn(.heard_bell)
+---
+===
+
+# lamp_room
+~ whenever here == .lamp_room
+| The lamp room.
+^ location: {here}
+^ lamp: {lamp}
+~ if lamp == .dark
+    | The great lens sat dark and cold.
+~ else if lamp == .lit
+    | The great lens turned, throwing a thin beam.
+~ else if lamp == .bright
+    | The great lens blazed out over the water.
+---
+
+? | Light the lamp
+~ only if lamp == .dark and carrying has .matches
+    ~ light_lamp()
+---
+? again | Fill the reservoir
+~ only if lamp == .lit and carrying has .oil_can
+    ~ light_lamp()
+---
+===
+
+# gallery
+~ whenever here == .gallery
+| The gallery. The wind tried to peel me off the rail.
+^ location: {here}
+
+? | Pick up the spyglass
+~ only if gallery_holds has .spyglass
+    ~ take(gallery_holds, carrying, .spyglass)
+---
+? #look again | Look out to sea{if since #look == 0: again}
+~ only if carrying has .spyglass
+    ~ if lamp < .lit
+        | Only darkness and spray.
+    ~ else if knows(.ship_signalling)
+        | The ship was drifting toward the rocks.
+        ~ learn(.ship_drifting)
+    ~ else if knows(.heard_bell)
+        | There: a ship, riding low. Its bell had carried this far.
+        ~ learn(.saw_ship)
+    ~ else
+        | Black waves, catching the beam.
+    ---
+---
+===
+
+// ink's people_present line: after the rooms in the file, so it prints after
+// the room's own lines.
+# company
+~ whenever people_in(here) != []
+~ let present = people_in(here)
+| {list_people(present)} {if count(present) == 1: was | were} here.
+===
