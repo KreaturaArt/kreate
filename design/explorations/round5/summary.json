@@ -1,0 +1,560 @@
+{
+ "name": "Screenplay+ Stage",
+ "pitch": "Screenplay+ where a character names its Godot group (`actor \"Wren\"`), the game sends typed events and the story answers each with an `on` list in priority order, and the Kreate dock links nodes by setting groups and writes the missing `actor` line. Every .krt imports on its own into a unit and the story is linked in memory, so the file layout is free; the recommended one is a level folder with one level file, split by character when it grows.",
+ "parts": [
+  {
+   "from": "Screenplay+",
+   "what": "the whole language: characters, spoken lines, ask, with, quality, this_visit, the line catalog, folders as namespaces",
+   "example": "wren: (sharp) | Oskar! Your ice is melting into my saffron again.",
+   "why": "The maintainer's chosen base; nothing in it changes."
+  },
+  {
+   "from": "A",
+   "what": "a character names its node group",
+   "example": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"",
+   "why": "Scenes then hold only Godot groups, and renaming nodes, scenes, areas or files unlinks nothing."
+  },
+  {
+   "from": "new",
+   "what": "props: a non-character node declared with the same keyword at folder scope",
+   "example": "actor gate \"MarketGate\"",
+   "why": "One way to name a zone or sign, checked in every `on` line, handle written once, still only a group in the scene."
+  },
+  {
+   "from": "C",
+   "what": "typed events declared by the story",
+   "example": "event talk(actor)\nevent near(actor) bark\nevent use(actor, Goods)",
+   "why": "The compiler checks every answer against them without the host, and the dock lists them."
+  },
+  {
+   "from": "C",
+   "what": "`on` lists in priority order; the first area that would draw a card starts",
+   "example": "on talk: standoff, wren_stall",
+   "why": "One line answers what Wren says now, and a used-up beat steps aside by the pile rule, with no flag."
+  },
+  {
+   "from": "C",
+   "what": "item keys and the folder-scope fallback",
+   "example": "on use(.herring): wren_herring\non enter(gate): standoff, square",
+   "why": "Used items and zones go through the same dispatch, one line per key in the story."
+  },
+  {
+   "from": "C",
+   "what": "barks: one card, no options, may play while a run waits",
+   "example": "on near: oskar_calls",
+   "why": "Ambient lines fit the card model without disturbing a waiting question."
+  },
+  {
+   "from": "new",
+   "what": "the plugin's four built-in events (talk, near, enter, use), declared by the story",
+   "example": "event enter(actor)",
+   "why": "The plugin sends events from node types and groups alone, so no trigger node with properties is needed."
+  },
+  {
+   "from": "B",
+   "what": "the Kreate dock (Cast, Events, Problems), Link sets a group and writes the missing actor line",
+   "example": "",
+   "why": "Writers who never programmed link an NPC with one click."
+  },
+  {
+   "from": "B",
+   "what": "the inspector help box and the Debugger > Kreate log",
+   "example": "",
+   "why": "Designers see what a node answers and why, without opening a script."
+  },
+  {
+   "from": "new",
+   "what": "declaration rows and a move rule in lines.lock",
+   "example": "K72YX    market.wren          character  Wren          ok",
+   "why": "Handle changes are detected across git pulls, and a block moved to another owner keeps its line IDs."
+  },
+  {
+   "from": "new",
+   "what": "per-file import into units plus an in-memory link of the story",
+   "example": "",
+   "why": "No import depends on another file, so Godot needs no dependency tracking, import order or forced reimports."
+  }
+ ],
+ "dropped": [
+  {
+   "what": "`on EVENT TARGET` lines in areas and one area per (event, target)",
+   "from": "A",
+   "why": "C's `on` lists say the same with a priority order and several conversations per actor."
+  },
+  {
+   "what": "quoted handles inline in `on` lines (`on enter \"MarketGate\"`)",
+   "from": "A",
+   "why": "Unchecked and repeated per line; a declared prop replaces them."
+  },
+  {
+   "what": "plugin-written global groups in project.godot on every import",
+   "from": "A",
+   "why": "Generated diffs in a hand-edited file; kept only as an optional button."
+  },
+  {
+   "what": "`public`",
+   "from": "B",
+   "why": "Scenes name no area any more, so there is no engine-facing surface of areas to guard."
+  },
+  {
+   "what": "`# id:` tags in the source",
+   "from": "B",
+   "why": "Scenes store handles the writer chose, not paths; the IDs still useful live in lines.lock."
+  },
+  {
+   "what": "KreateActor, KreateTalk and KreateWatch nodes",
+   "from": "B",
+   "why": "A level holds only groups; actor settings become optional child-node conventions."
+  },
+  {
+   "what": "a character as a value",
+   "from": "B",
+   "why": "Not needed by the market; deferred until a host routine must act on a node."
+  },
+  {
+   "what": "KreateTrigger nodes and per-level `kind Spot` items for zones",
+   "from": "C",
+   "why": "Props and the plugin's built-in events do the same with groups only."
+  },
+  {
+   "what": "the `character` subject word",
+   "from": "C",
+   "why": "`actor` covers characters and props and is a keyword anyway."
+  }
+ ],
+ "keywords": {
+  "count": 40,
+  "added": [
+   "actor",
+   "on",
+   "event",
+   "bark"
+  ],
+  "removed": []
+ },
+ "goals_changes": [
+  {
+   "section": "Decided questions, Namespaces (Screenplay+ change 8)",
+   "change": "\"Globals (…, areas, characters) share the scope of the folder they are written in.\" → \"Globals (…, areas, characters, props, events) share the scope of the folder they are written in.\""
+  },
+  {
+   "section": "Decided questions, Namespaces (Screenplay+ change 9)",
+   "change": "\"… `with p` a side card, `mara:` before a text line its speaker,\" → \"… `with p` a side card, `on e(g): a, b` the areas that answer event `e` from actor `g`, `mara:` before a text line its speaker,\""
+  },
+  {
+   "section": "Decided questions, ink features (optional)",
+   "change": "append \"`on` lists replace a dispatcher knot.\""
+  },
+  {
+   "section": "Layouts",
+   "change": "The recommended layout needs no goals.md change beyond Screenplay+'s 13; only the rejected layout 3 (the file is the level) would rewrite Screenplay+'s changes 8 and 11 (DRAFT.md §7.3)."
+  }
+ ],
+ "flow": [
+  {
+   "step": "start",
+   "how": "On scene_changed the director finds each actor's group and connects zones; the game calls Kreate.talk(node) or Kreate.use(node, item), zones send enter and near, and the first area in the matching `on` lists that would draw a card starts."
+  },
+  {
+   "step": "speak",
+   "how": "The `line` signal carries the speaker's node (null when offstage or missing), cue, text and line ID; the default box puts a bubble at BubbleAnchor, plays the cue animation and the voice clip named by the line ID."
+  },
+  {
+   "step": "choose",
+   "how": "The `options` signal carries the titles; the UI calls Kreate.pick(i)."
+  },
+  {
+   "step": "act",
+   "how": "Host routines (give, leave_market) arrive as host_call with items as StringNames; engine facts go in as qualities the game sets before it sends an event."
+  },
+  {
+   "step": "state",
+   "how": "The director is an autoload, so state spans scenes; the game reads and writes qualities by path with get_value and set_value."
+  },
+  {
+   "step": "save",
+   "how": "save_state returns Screenplay+'s state, waiting asks and the run's event item as bytes for the game's save file; load_state applies Screenplay+'s patch rules; scenes hold no story state."
+  },
+  {
+   "step": "rename",
+   "how": "Nodes, scenes, areas, cards and files can be renamed freely because scenes hold only handles; a changed handle is found against lines.lock and the dock offers to rename the group."
+  },
+  {
+   "step": "hot reload",
+   "how": "Saving a .krt reimports that one unit, the plugin relinks in memory, and a running game gets the new story between steps, keeping its state and every waiting ask whose option still matches."
+  }
+ ],
+ "engine_parts": [
+  {
+   "name": "KreateUnitImporter (EditorImportPlugin)",
+   "role": "Imports one .krt into a KreateUnit (tokens, AST, per-file IR, diagnostics); threaded, no dependencies.",
+   "status": "needs spike"
+  },
+  {
+   "name": "KreateUnit (Resource)",
+   "role": "The bytes of one imported file.",
+   "status": "assumed"
+  },
+  {
+   "name": "Linker / KreateStory",
+   "role": "Resolves all units of the story into one program in memory, in the editor after each reimport and in the game at startup, walking the folder with ResourceLoader.list_directory.",
+   "status": "assumed"
+  },
+  {
+   "name": "KreateDirector (Node, autoload Kreate)",
+   "role": "Runtime and static state, actor table by group, zone connections, talk/use/send/pick/get_value/set_value/save_state/load_state, signals line, bark, options, host_call, run_finished, unanswered.",
+   "status": "assumed"
+  },
+  {
+   "name": "gdzig scene-level class registration",
+   "role": "createClass, addMethod, addProperty, addSignal, `.level`, as in gdzig's example.",
+   "status": "verified"
+  },
+  {
+   "name": "KreateEditorPlugin (EditorPlugin)",
+   "role": "Adds the importer, dock, inspector and debugger plugins and the autoload; a GDScript plugin.gd shell since gdzig wraps no editor_add_plugin.",
+   "status": "needs spike"
+  },
+  {
+   "name": "KreateDock (EditorDock)",
+   "role": "Cast, Events and Problems tabs; Link selected node, Write answer, Try.",
+   "status": "verified"
+  },
+  {
+   "name": "KreateInspector (EditorInspectorPlugin)",
+   "role": "A read-only box on nodes in a kreate group: who it is, what it answers, missing cue animations.",
+   "status": "verified"
+  },
+  {
+   "name": "KreateDebugger (EditorDebuggerPlugin)",
+   "role": "The Debugger > Kreate log tab and kreate:reload to running games via EngineDebugger message captures.",
+   "status": "verified"
+  },
+  {
+   "name": "Exported game loading units via list_directory and remaps",
+   "role": "The director links the exported units at startup.",
+   "status": "needs spike"
+  },
+  {
+   "name": "Editing an imported .krt in Godot's script editor",
+   "role": "Writers edit inside Godot; otherwise the external editor.",
+   "status": "needs spike"
+  }
+ ],
+ "writer_steps": [
+  "In market/market.krt write the character, its area and `on talk: wren_stall` inside the character; save, and Godot reimports.",
+  "Kreate dock > Events shows `talk market.wren wren_stall — no node`.",
+  "FileSystem dock: open levels/market.tscn and click Wren's sprite in the Scene dock or 2D viewport.",
+  "Kreate dock > Cast > Link selected node as Wren: sets the group (Ctrl+Z undoes it) and writes `actor \"Wren\"` if the line is missing; Ctrl+S.",
+  "Events > Try, or F6 and click Wren; Debugger > Kreate shows what answered and why others were skipped.",
+  "For a beat that cuts in, write its area and put it first in each character's `on talk` line (or Events > Write answer)."
+ ],
+ "designer_steps": [
+  "Instance actors/npc.tscn, place it, name it anything.",
+  "Node dock > Groups: add Wren, or Kreate dock > Cast > Link, which offers only the story's handles.",
+  "Add the entrance as an Area2D with a CollisionShape2D in group MarketGate; add an Area2D child in group kreate_near under Oskar for his barks.",
+  "Save; read Kreate dock > Problems and the Inspector box on each linked node; never open a .krt."
+ ],
+ "safety": [
+  {
+   "change": "designer renames or moves an NPC node",
+   "detected": "nothing breaks",
+   "shown": "the Inspector still says This node is Wren"
+  },
+  {
+   "change": "designer deletes the node or removes its group",
+   "detected": "editor at once (node_removed); a removed group on save or selection change",
+   "shown": "Problems row and Cast ✘; at run time lines show in the box without a bubble"
+  },
+  {
+   "change": "Ctrl+D duplicates the node with its group",
+   "detected": "editor at once (node_added)",
+   "shown": "Problems: 2 nodes are in group Wren [Select both]; run time uses the first and push_error once"
+  },
+  {
+   "change": "group typed in the wrong case",
+   "detected": "scene save and link",
+   "shown": "Problems: no line names Marketgate, did you mean MarketGate [Rename]"
+  },
+  {
+   "change": "writer renames a character",
+   "detected": "link",
+   "shown": "errors at its spoken lines; scenes unaffected because the handle is unchanged"
+  },
+  {
+   "change": "writer changes a handle",
+   "detected": "link, against lines.lock",
+   "shown": "Problems: 1 scene still has Wren [Rename group in market.tscn]"
+  },
+  {
+   "change": "writer deletes a character or prop",
+   "detected": "link",
+   "shown": "errors at each use; Problems offers to remove the unclaimed group"
+  },
+  {
+   "change": "writer renames or deletes an area",
+   "detected": "link",
+   "shown": "error at the `on` line naming it; scenes untouched"
+  },
+  {
+   "change": "two `on` lines for one key, or an unknown event, prop or item",
+   "detected": "link",
+   "shown": "error with file:line:col, both places for a duplicate"
+  },
+  {
+   "change": "a bark area gains an option or a move",
+   "detected": "link",
+   "shown": "error at that line"
+  },
+  {
+   "change": "an event the scene can send has no answer",
+   "detected": "link",
+   "shown": "Events tab: nothing answers [Write answer]"
+  },
+  {
+   "change": "nothing in the answer pile can draw, or an event arrives during a run",
+   "detected": "run time",
+   "shown": "unanswered or busy; Debugger > Kreate says why each area was skipped"
+  },
+  {
+   "change": "character moved between files of one folder",
+   "detected": "never: no line names a file",
+   "shown": "nothing"
+  },
+  {
+   "change": "character moved to another level",
+   "detected": "link",
+   "shown": "errors at bare names used from the old level; the lock's move rule keeps line IDs"
+  },
+  {
+   "change": "syntax error in one file",
+   "detected": "import of that unit",
+   "shown": "Problems and Output with file:line:col; the last good story stays in use"
+  },
+  {
+   "change": "scene renamed or moved",
+   "detected": "nothing breaks",
+   "shown": "the dock matches the level by its actors instead of its name"
+  }
+ ],
+ "layouts": [
+  {
+   "name": "file per character",
+   "tree": "story/market/\n  square.krt\n  wren.krt\n  oskar.krt\n  hilde.krt",
+   "verdict": "alternative",
+   "pros": [
+    "Fewest merge conflicts: writers own files.",
+    "Screenplay+'s convention; no rule change.",
+    "New characters are new files, so the dock never edits a file a writer has open."
+   ],
+   "cons": [
+    "A level's picture is spread over files; shared state, props and the standoff need a home (square.krt).",
+    "One scene maps to several files.",
+    "Diffs lack the level's context."
+   ]
+  },
+  {
+   "name": "one level file",
+   "tree": "story/market/\n  market.krt",
+   "verdict": "alternative",
+   "pros": [
+    "One scene, one file; the whole level reads in one place.",
+    "No rule change; can split later without renaming."
+   ],
+   "cons": [
+    "Two writers on one level share a file.",
+    "Long levels need outline and folding."
+   ]
+  },
+  {
+   "name": "file is the level",
+   "tree": "story/\n  story.krt\n  harbour.krt\n  market.krt",
+   "verdict": "rejected",
+   "pros": [
+    "Zig-like: a file is a namespace.",
+    "One scene, one file, no folders."
+   ],
+   "cons": [
+    "Without @import and pub a level can never be split without renaming its paths.",
+    "Renaming the file renames the namespace and orphans saved state.",
+    "Needs two goals.md changes to Screenplay+'s proposals."
+   ]
+  },
+  {
+   "name": "level file + splits",
+   "tree": "story/harbour/\n  harbour.krt\n  pip.krt\nstory/market/\n  market.krt",
+   "verdict": "recommended",
+   "pros": [
+    "One scene, one level file by default; the level's beats and `on` lists read in one place.",
+    "Split a character out when it grows, travels or gets its own writer, with no change to names, line IDs, groups or saves.",
+    "No goals.md change."
+   ],
+   "cons": [
+    "A convention to follow (when to split).",
+    "Before a split, two writers share the level file."
+   ]
+  }
+ ],
+ "layout_matrix": [
+  {
+   "aspect": "import unit",
+   "values": {
+    "file per character": "one small file per character",
+    "one level file": "the whole level file",
+    "file is the level": "the level file at the root",
+    "level file + splits": "the level file plus any split files"
+   }
+  },
+  {
+   "aspect": "story compile",
+   "values": {
+    "file per character": "per-file units linked in memory",
+    "one level file": "same",
+    "file is the level": "same, but the namespace comes from the file stem",
+    "level file + splits": "same"
+   }
+  },
+  {
+   "aspect": "scene ↔ file mapping",
+   "values": {
+    "file per character": "market.tscn maps to the folder market/, several files",
+    "one level file": "one to one: market.tscn ↔ market/market.krt",
+    "file is the level": "one to one: market.tscn ↔ market.krt",
+    "level file + splits": "one to one by default, split files listed under the level"
+   }
+  },
+  {
+   "aspect": "hot reload scope",
+   "values": {
+    "file per character": "the edited character's file, then the link",
+    "one level file": "the level file, then the link",
+    "file is the level": "the level file, then the link",
+    "level file + splits": "the level file or the split file, then the link"
+   }
+  },
+  {
+   "aspect": "where the dock writes",
+   "values": {
+    "file per character": "the character's file; a new character is a new file",
+    "one level file": "the level file",
+    "file is the level": "the level file",
+    "level file + splits": "the file that holds the block; new characters go into the level file"
+   }
+  },
+  {
+   "aspect": "cross-level references",
+   "values": {
+    "file per character": "harbour.pip.at_market and coins work",
+    "one level file": "same",
+    "file is the level": "same text, but renaming harbour.krt renames the path",
+    "level file + splits": "same as file per character"
+   }
+  },
+  {
+   "aspect": "merge conflicts",
+   "values": {
+    "file per character": "rare",
+    "one level file": "likely when two writers work on one level",
+    "file is the level": "as one level file",
+    "level file + splits": "as one level file until a split; split when a second writer comes"
+   }
+  },
+  {
+   "aspect": "navigation",
+   "values": {
+    "file per character": "the folder is the outline; the level is spread",
+    "one level file": "one file; outline and folding by declaration thanks to `end` closers",
+    "file is the level": "as one level file",
+    "level file + splits": "as one level file"
+   }
+  },
+  {
+   "aspect": "moving a character",
+   "values": {
+    "file per character": "between files of the folder: nothing changes",
+    "one level file": "only one file to move within",
+    "file is the level": "to another file is another namespace: paths change",
+    "level file + splits": "between level file and split file: nothing changes"
+   }
+  },
+  {
+   "aspect": "line IDs",
+   "values": {
+    "file per character": "kept: owners are paths",
+    "one level file": "kept",
+    "file is the level": "file moves change owners; the lock's move rule must catch them",
+    "level file + splits": "kept"
+   }
+  },
+  {
+   "aspect": "goals.md change",
+   "values": {
+    "file per character": "none beyond Screenplay+",
+    "one level file": "none",
+    "file is the level": "two changes to Screenplay+'s proposals 8 and 11",
+    "level file + splits": "none"
+   }
+  },
+  {
+   "aspect": "saved games",
+   "values": {
+    "file per character": "keyed by path, unaffected",
+    "one level file": "same",
+    "file is the level": "renaming a file loses that level's saved state",
+    "level file + splits": "same as file per character"
+   }
+  },
+  {
+   "aspect": "file length",
+   "values": {
+    "file per character": "small files",
+    "one level file": "a big level may reach thousands of lines; no cards.md limit bites (new 1 MiB per file)",
+    "file is the level": "as one level file, and it can never split",
+    "level file + splits": "split before it gets long"
+   }
+  }
+ ],
+ "layout_recommendation": "A level folder with one level file named after it (market/market.krt ↔ market.tscn), and a character split into its own file in that folder when it grows past about 200 lines, speaks in several levels or gets its own writer. It keeps Screenplay+'s rules with no goals.md change, keeps a level's cross-character beats and `on` lists in one place, and a later split changes no name, line ID, group or save. The Godot side is identical in every layout because each file is its own import unit and the story is linked in memory. I would switch to a file per character if several writers usually work on one level at once or writers' editors lack outline and folding, and to the file-is-the-level layout only if kreate gains re-exports like Zig's `pub const x = @import(...)`.",
+ "gdzig_implications": [
+  "gdzig wraps no editor_add_plugin, so the editor plugin starts as a GDScript plugin.gd shell that instantiates the Zig classes; calling editor_add_plugin through gdzig's raw dispatch table is a spike.",
+  "No gdzig example overrides an editor virtual (_import, _can_handle, _capture); its VTable mechanism looks generic, but if the spike fails the importer, inspector and debugger plugins become thin GDScript classes forwarding to plain Zig methods.",
+  "Godot imports per file, so each .krt imports alone into a unit (Zig's AstGen model) and the story is linked in memory; this avoids reimport_files chains, which the 4.7 docs warn against during import, and makes the file layout irrelevant to Godot.",
+  "The exported game links its units at startup through ResourceLoader.list_directory; that it lists remapped imported files in an export needs a spike.",
+  "Scenes hold only persistent groups, so no gdzig class has to be serialised into .tscn files, and scenes open without the plugin.",
+  "Node has no signal for group changes, so the dock rechecks on save, selection change and node_added/node_removed.",
+  "EditorDock is experimental in 4.7; the deprecated add_control_to_dock is the fallback.",
+  "Whether an imported .krt can still be edited in Godot's script editor is unknown; the fallback opens the external editor."
+ ],
+ "pros": [
+  "Scenes hold only groups, so renaming or moving nodes, scenes, areas, cards and files unlinks nothing.",
+  "A character's block says who it is and what it answers, in order; writers link NPCs themselves with one line and one click.",
+  "Cross-character beats rank themselves and step aside when used up; barks never disturb a waiting question.",
+  "The link knows every event, actor, answer and speaker, so the dock catches missing nodes, Ctrl+D copies and typos before play.",
+  "One file per import unit with no dependencies keeps the Godot side simple and the layout free."
+ ],
+ "cons": [
+  "40 keywords and two new concepts (the answer pile, bark areas).",
+  "Popular characters' `on` lines collect edits from every beat that cuts in.",
+  "Groups copy easily and Godot reports no group edits.",
+  "The editor side rests on an experimental EditorDock and unproven gdzig editor support, so a GDScript shell is likely.",
+  "Designers don't pick conversations; they read what plays in the dock or inspector.",
+  "With one level file, two writers on a level share a file until it is split."
+ ],
+ "unsure": [
+  "Whether props should share the `actor` keyword or get `prop` (41 keywords).",
+  "Whether the built-in events belong in the story (chosen) or in the plugin.",
+  "The kreate_near group as the near zone, against a radius setting.",
+  "Dropping busy events versus queueing a few.",
+  "Acting on a node needs characters as values; deferred.",
+  "Whether saves should key qualities by lock ID so renamed characters keep their state.",
+  "The lock's move-rule threshold of half the lines.",
+  "Editing imported .krt files in Godot's script editor, and the link cost at game start (estimates only)."
+ ],
+ "files": {
+  "story_main": "story/market/market.krt",
+  "alt_main": "story-alt/market/square.krt",
+  "tscn": "godot/market.tscn",
+  "ui": "godot/editor_ui.txt",
+  "zig": "godot/plugin_sketch.zig"
+ }
+}

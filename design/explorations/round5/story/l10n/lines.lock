@@ -1,0 +1,54 @@
+# lines.lock (excerpt, round 5): which ID each line and each engine-facing
+# declaration has, written by `kreate lines`; never edit it. Hand-written for
+# the draft: the IDs of unchanged lines are Screenplay+'s, new ones are made up.
+#
+# Owners are paths, never files. Moving a character or an area between files
+# of one folder (harbour.krt <-> pip.krt, market.krt -> market/wren.krt)
+# changes no owner, so every ID stays without any matching.
+#
+# New in round 5: an owner whose path is gone and a new owner that holds at
+# least half of its lines, by fingerprint, in the same run is a move. The new
+# owner keeps the IDs and the row says where they came from. This is how the
+# standoff kept its IDs when it left the square for an area of its own.
+#
+# id     owner                                    n  english   state
+B6H6R    market.standoff.face_off                 1  ba7315a2  ok   moved from market.square.standoff
+X7S9M    market.standoff.face_off                 2  a425aaa2  ok   moved from market.square.standoff
+MN31Z    market.standoff.face_off                 3  6a9fcc2b  ok   moved from market.square.standoff
+QMRQC    market.standoff.face_off                 4  899cdb0e  ok   moved from market.square.standoff
+YPEZD    market.standoff.face_off                 5  90c5991f  ok   moved from market.square.standoff
+AFYY8    market.standoff.take_sides               1  547dd33f  ok   moved from market.square.take_sides
+YE35P    market.square.around                     1  d28dacb7  ok
+T4WQ9    market.square.around                     2  1e0b6c55  new
+FKDQM    market.square.around                     3  c5f9831a  ok
+K72YX    market.wren                              1  c4dffe13  ok
+PJ0SM    market.wren_stall.hello                  1  a53c7532  ok
+H0D3A    market.wren_herring.shoo                 1  8c1f0e47  new
+VVBG0    market.oskar                             1  70237008  ok
+M9EFR    market.oskar_calls.fresh                 1  2b7d90a1  new
+Q2PZK    market.oskar_calls.cod                   1  5e44c3f8  new
+W1XBN    market.oskar_calls.sulk                  1  d0a7b512  new
+YR2Z6    market.hilde                             1  d6b571cb  ok
+AVJA2    harbour.mara                             1  c1d2dd35  ok
+EHSAV    harbour.pip                              1  cf648810  ok
+#
+# Declarations the engine sees. A character's ID is its name line's ID. The
+# handle is what a scene holds (a Godot group); the plugin compares it with
+# the last run's to tell a changed handle ("1 scene still has Wren").
+#
+# id     path                 kind       handle        state
+K72YX    market.wren          character  Wren          ok
+VVBG0    market.oskar         character  Oskar         ok
+YR2Z6    market.hilde         character  Hilde         ok
+AVJA2    harbour.mara         character  Mara          ok
+EHSAV    harbour.pip          character  Pip           ok
+F6N2C    market.gate          prop       MarketGate    ok
+E1TKQ    talk                 event      -             ok
+E2NR4    near                 event      -             ok
+E3ENT    enter                event      -             ok
+E4V5E    use                  event      -             ok
+#
+# retired (never given out again)
+KEXNG    market.wren.signpost                     -  70f95d6f  retired
+QX8BX    market.oskar.signpost                    -  f7151b4b  retired
+NBS5G    market.hilde.signpost                    -  9ab4e69d  retired

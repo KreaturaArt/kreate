@@ -1,0 +1,45 @@
+// story.krt: the root of the showcase story, round 5 (Screenplay+ with round 4's
+// ideas A, B and C combined). Checked by reading only; no parser exists.
+//
+// Layout (DRAFT.md §7, the recommended one): a folder per level, and in it one
+// level file named after the folder. A character moves into a file of its own
+// when it grows, travels between levels or gets a writer of its own. A folder
+// is a namespace; no line names a file, so a split changes no name.
+//
+//     story/
+//         story.krt            this file: shared state, the events, the goods
+//         harbour/             namespace `harbour`          scene harbour.tscn
+//             harbour.krt      Mara and her conversation
+//             pip.krt          Pip, split out: he speaks in two levels
+//         market/              namespace `market`           scene market.tscn
+//             market.krt       the square, the standoff, Wren, Oskar, Hilde
+//         l10n/                lines.lock, story.pot, de.po (not part of the story)
+//
+// The game never names an area. Its nodes are in Godot groups that characters
+// and props name (`actor "Wren"`), and it reports what happened as events. An
+// `on` line says which conversations answer, most important first; the first
+// one with a card to draw starts.
+
+quality coins = 7
+quality ticket = no
+
+// What the player carries. The goods are game-wide, so the kind is here.
+kind Goods: .pepper, .herring, .roll
+
+// The events the Godot plugin sends by itself (DRAFT.md §2.4). A story declares
+// the ones it answers; the plugin sends no others. `actor` means the event
+// comes from a node that is a character or a prop.
+//
+//     talk    the game calls Kreate.talk(node) when the player interacts
+//     near    the player's body enters an Area2D/3D child of a character's node
+//     enter   the player's body enters a prop that is an Area2D/3D
+//     use     the game calls Kreate.use(node, &"herring") from the inventory
+event talk(actor)
+event near(actor) bark
+event enter(actor)
+event use(actor, Goods)
+
+// The game puts the item in the player's bag. Without a game (a test run, the
+// stand-alone reader) the empty body runs and nothing happens.
+host routine give(what)
+end routine

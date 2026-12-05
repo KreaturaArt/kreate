@@ -1,0 +1,117 @@
+// story-alt/market/square.krt: the market square, round 5, in the alternative
+// layout: a file per character in the level folder (Screenplay+'s convention,
+// DRAFT.md §7, layout 1). Same text and behaviour as story/market/market.krt;
+// only the files differ. Read story/market/market.krt for the comments on
+// the design.
+//
+//     market/                namespace `market`, scene market.tscn
+//         square.krt         this file: shared state, the gate, square, standoff
+//         wren.krt           Wren, her stall and her herring answer
+//         oskar.krt          Oskar, his stall and his barks
+//         hilde.krt          Old Hilde and her bakery
+//
+// What has no character goes here: the shared state, the gate prop and its
+// `on` line, `leave_market`, the square and the standoff. The standoff's
+// place is a judgement call in this layout; it belongs to no one file.
+
+// The market's shared state. `feud` goes up whenever Wren and Oskar get at
+// each other, `sided` is what the player said when they made them choose.
+kind Side: .undecided, .wren, .oskar, .neither
+
+quality feud = 0
+quality sided = .undecided
+
+// The market's entrance: an Area2D in the scene, in the group "MarketGate".
+// A prop is an actor that is not a character; only `on` lines name it.
+actor gate "MarketGate"
+
+// Walking in through the gate: the standoff while it has a card to play, else
+// the square. Coming back through the gate is a new visit, so the noise plays
+// again.
+on enter(gate): standoff, square
+
+// Leaving the market is the game's business: it walks the player out to the
+// harbour road and loads the next scene.
+host routine leave_market
+end routine
+
+area square
+
+// A passage: once per visit. The crowd line is picked anew on every return.
+card noise
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only. Three characters talk across the aisle; each spoken
+// line reaches the node in that character's group (bubble, cue, voice).
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    wren: (sharp) | The fish were here first because nobody else could stand the smell.
+    oskar: (laughing) | Hear that? She counts my customers.
+    | At the bread stall, an old woman dusted the flour off her hands.
+    hilde: (dry) | Every morning. Like two gulls over one crust.
+    feud + 1
+end card
+
+// The menu: Pip from the harbour level, and two ways out. "Look around" hands
+// the player back to the game, in the square. Pip speaks here, so the market
+// scene needs a node in the group "Pip"; the dock finds that by following
+// `with`, `go` and `ask` from what this scene's events answer.
+card around
+    with harbour.pip.at_market
+
+    do again ? Look around
+        finish
+
+    do again ? Leave the market
+        | You slipped out past the bread carts.
+        leave_market()
+        finish
+end card
+
+end area
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// It is its own area so that three events reach it: the gate, and talking to
+// Wren or to Oskar (their `on talk` lines name it first). Once `face_off` has
+// played, a new visit here has nothing to draw, so the standoff stops
+// answering and the next area in each list does. No flag needed.
+area standoff
+
+// A card asks only from an option, and an option without a title runs by
+// itself when nothing else is offered, so the question comes at once.
+card face_off once
+    needs feud >= 3
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    wren: (sharp) | You've bought from both of us. So say it.
+    oskar: (booming) | Go on. Whose stall is the better one?
+
+    do
+        ask take_sides
+        // ink's gather: whatever the player said, Hilde steps in.
+        | Old Hilde pushed between them with a tray of buns.
+        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+        feud = 0
+        finish
+end card
+
+card take_sides followup
+    do ? Side with Wren
+        sided = .wren
+        oskar: (sulking) | Fine. See if she'll fillet your supper.
+
+    do ? Side with Oskar
+        sided = .oskar
+        wren: (hurt) | Herring over saffron. Remarkable.
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+end card
+
+end area

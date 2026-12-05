@@ -1,0 +1,130 @@
+godot/editor_ui.txt: the Kreate editor UI, round 5 (B's dock, inspector help and log, on
+A's groups and C's events). A sketch, by reading only: no plugin exists. Godot's own panels
+are named as in Godot 4.7. The scene open is levels/market.tscn; Wren's node is selected.
+
+1. The Kreate dock (an EditorDock, default slot left lower, under the Scene dock)
+------------------------------------------------------------------------------
+
++- Kreate ------------------------------------------------------------------+
+| story res://story/  linked 14:02 (market.krt changed)  0 errors           |
+| level market  (market.tscn <-> story/market/, by name)    [Open market.krt]|
+| Selected: Stalls/SpiceSeller (CharacterBody2D)                            |
+|   is Wren (group Wren)                          [Unlink] [Open in script] |
+| [Cast] [Events] [Problems 1]                                              |
+|---------------------------------------------------------------------------|
+| Cast: who can speak in this scene, and where they are                     |
+|   ok  Wren       market.wren   market.krt:137   node Stalls/SpiceSeller   |
+|   ok  Oskar      market.oskar  market.krt:201   node Stalls/Oskar         |
+|   ok  Old Hilde  market.hilde  market.krt:265   node Stalls/Hilde         |
+|   ok  Pip        harbour.pip   pip.krt:20       node Pip                  |
+|   -   Mara       harbour.mara  harbour.krt:13   (cannot speak here)       |
+|   Props                                                                   |
+|   ok  gate       market.gate   market.krt:35    node Gate (Area2D)        |
+|                                                                           |
+|   [Link selected node as v]   Wren / Oskar / Old Hilde / Pip / gate / ... |
++---------------------------------------------------------------------------+
+
+Link sets one persistent group on the selected node (Node.add_to_group(name, true)), as one
+EditorUndoRedoManager action: Ctrl+Z undoes it. Nothing else in the scene changes. If the
+character has no `actor` line yet, the button reads
+
+   [Add  actor "Wren"  to market.krt:139 and link]
+
+and writes that one line into the character block, after its name line, tags and notes,
+in whichever file holds the block (here market.krt; after a split, market/wren.krt). The
+writer's text editor reloads the file; the line is the only change.
+
+"Cannot speak here": no event this scene can send reaches a line of Mara's (the dock follows
+`on` lists, `go`, `ask` and `with` from the scene's actors and props, conditions ignored).
+
+2. Tab "Events": every event the story declares, what answers it, who sends it here
+----------------------------------------------------------------------------------
+
++- Kreate: Events ----------------------------------------------------------+
+| talk(actor)                                                               |
+|   market.wren    standoff, wren_stall       node SpiceSeller     [Try]    |
+|   market.oskar   standoff, oskar_stall      node Oskar           [Try]    |
+|   market.hilde   hilde_stall                node Hilde           [Try]    |
+|   harbour.pip    nothing answers            node Pip   [Write answer...]  |
+| near(actor) bark                                                          |
+|   market.oskar   oskar_calls                node Oskar/NearZone  [Try]    |
+| enter(actor)                                                              |
+|   market.gate    standoff, square           node Gate            [Try]    |
+| use(actor, Goods)                                                         |
+|   market.wren    .herring -> wren_herring   node SpiceSeller     [Try]    |
++---------------------------------------------------------------------------+
+
+[Try] runs the event in the editor's own runtime against a copy of the state (a State
+panel sets qualities first: feud = 3, sided = .wren), shows the run as the player would see
+it, and changes nothing. [Write answer...] picks an area from a list and writes
+`on talk: <area>` into the character block, as Link writes `actor`.
+
+3. Tab "Problems": everything the link or the scene check found (one row of each kind,
+   not the state of the scene above)
+---------------------------------------------------------------
+
++- Kreate: Problems --------------------------------------------------------+
+| ! market.tscn  Pip speaks in market.square (with harbour.pip.at_market);  |
+|                no node here is in group Pip          [Link selected as Pip]|
+| ! market.tscn  2 nodes are in group Wren: Stalls/SpiceSeller,             |
+|                Stalls/SpiceSeller2 (Ctrl+D copies groups)   [Select both] |
+| ! market.krt:35  prop gate: no scene has a node in group MarketGate;      |
+|                group Marketgate in market.tscn differs in case  [Rename]  |
+| x market.krt:141  on talk: standof, wren_stall: no area `standof`         |
+|                (the last good story stays in use)                         |
+| i  handle of market.wren changed Wren -> Saffron (lines.lock K72YX);      |
+|    1 scene still has group Wren         [Rename group in market.tscn]     |
++---------------------------------------------------------------------------+
+
+4. The Inspector, with Wren's node selected (an EditorInspectorPlugin: _can_handle is true
+   for a node in a kreate group; _parse_begin adds one read-only custom control on top)
+-------------------------------------------------------------------------------------------
+
++- Inspector ---------------------------------------------------------------+
+| SpiceSeller (CharacterBody2D)                                             |
+| .- Kreate (from the story, read-only) -------------------------------.    |
+| | This node is Wren (market.wren), group Wren       market.krt:137    |    |
+| | talk  -> standoff   (skipped now: face_off needs feud >= 3)         |    |
+| |          wren_stall  <- plays now                                   |    |
+| | use(.herring) -> wren_herring                                       |    |
+| | near  -> nothing answers                                            |    |
+| | cues: sharp ok  warm ok  hurt x (no animation "hurt")  disgusted ok |    |
+| |                  [Open in script]  [Try talk]  [Unlink]             |    |
+| '-------------------------------------------------------------------'    |
+| > CharacterBody2D                                                         |
+| > CollisionObject2D                                                       |
+|   ...                                                                     |
++---------------------------------------------------------------------------+
+
+No property is added to the node. The box reads the group and the linked story; the cue
+row reads the AnimationPlayer child the convention names.
+
+5. Debugger > Kreate (an EditorDebuggerPlugin session tab): the log of a running game
+------------------------------------------------------------------------------------
+
++- Debugger: Kreate --------------------------------------------------------+
+| 12:04:31  enter(market.gate)       -> square        standoff: no card     |
+| 12:04:40  near(market.oskar)       -> oskar_calls.cod   bark              |
+| 12:04:52  talk(market.oskar)       -> oskar_stall                         |
+| 12:05:20  talk(market.wren)        -> standoff      face_off (feud 3)     |
+| 12:05:21  near(market.oskar)       -> oskar_calls.fresh  bark, run waits  |
+| 12:05:30  talk(market.hilde)       busy: a run is waiting for a pick      |
+| 12:05:40  talk(harbour.pip)        unanswered                             |
+| 12:05:44  market.krt reimported    -> story reloaded between steps;       |
+|                                       1 waiting ask kept                  |
+| now: area market.standoff  card face_off  waiting ask take_sides (1 of 8) |
+| [Save state] [Load state] [Set quality...] [Clear]                        |
++---------------------------------------------------------------------------+
+
+6. In the game (the optional default dialog box; a game may use its own UI)
+--------------------------------------------------------------------------
+
+        Oskar: "Herring! Fresh herring!"      <- bark bubble at Oskar's BubbleAnchor, 3 s
+                                                 (doesn't stop the player)
+        +--------------------------------------------------------------+
+        | [portrait: Wren, sharp]                                      |
+        | Wren: You've bought from both of us. So say it.              |
+        |   1. Side with Wren                                          |
+        |   2. Side with Oskar                                         |
+        |   3. Stay out of it                                          |
+        +--------------------------------------------------------------+

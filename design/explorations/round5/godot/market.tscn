@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://b7mk4rket0sq1"]
+
+; Excerpt of res://levels/market.tscn, round 5, written by hand: nothing here was
+; saved by Godot. Format as of Godot 4.6+ (no load_steps, a unique_id per node);
+; uids, unique_ids and attribute order are made up. `;` comments are from memory.
+;
+; The level holds no kreate class, resource or property. Its only links to the
+; story are Godot groups (Node.add_to_group(name, true), "persistent", so they are
+; saved in the scene):
+;
+;   "Wren" "Oskar" "Hilde" "Pip"   a character's `actor "..."` line
+;   "MarketGate"                   a prop: `actor gate "MarketGate"` (market.krt)
+;   "player"                       the project setting kreate/player_group
+;   "kreate_near"                  the plugin's own group: an Area2D child of an
+;                                  actor's node that sends `near` for that actor
+;
+; Node names are free. Wren's node is called SpiceSeller and can be renamed or
+; moved at will. The scene names no file, no area, no card: by convention its
+; name matches the level folder (market.tscn <-> story/market/), which only
+; helps the dock pick the level to show first.
+
+[ext_resource type="PackedScene" uid="uid://c1npc0base0aa" path="res://actors/npc.tscn" id="1_npc"]
+[ext_resource type="PackedScene" uid="uid://d2player00xyz" path="res://actors/player.tscn" id="2_player"]
+[ext_resource type="Texture2D" uid="uid://e3wrensprite01" path="res://art/wren.png" id="3_wren"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(96, 160)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_near"]
+radius = 120.0
+
+[node name="Market" type="Node2D" unique_id=1204417781]
+
+; The player's body: `enter` and `near` react only to bodies in this group.
+[node name="Player" parent="." unique_id=880213345 groups=["player"] instance=ExtResource("2_player")]
+position = Vector2(64, 400)
+
+; `actor gate "MarketGate"`. An Area2D, so the director connects its
+; body_entered and sends enter(market.gate); `on enter(gate)` answers.
+[node name="Gate" type="Area2D" parent="." unique_id=301877432 groups=["MarketGate"]]
+position = Vector2(160, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gate" unique_id=1990345127]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Stalls" type="Node2D" parent="." unique_id=644112098]
+
+; `actor "Wren"` (market/market.krt). npc.tscn brings the conventions the
+; director looks for, all optional: an AnimationPlayer whose animations are named
+; after the cues (sharp, warm, hurt, disgusted), a Marker2D "BubbleAnchor", an
+; AudioStreamPlayer2D "Voice". The dock's [Link selected node] set this group.
+[node name="SpiceSeller" parent="Stalls" unique_id=1517790023 groups=["Wren"] instance=ExtResource("1_npc")]
+position = Vector2(420, 380)
+texture = ExtResource("3_wren")
+
+; `actor "Oskar"`, with a near zone for his barks (`on near: oskar_calls`).
+[node name="Oskar" parent="Stalls" unique_id=72550611 groups=["Oskar"] instance=ExtResource("1_npc")]
+position = Vector2(620, 380)
+
+; A near zone: an Area2D in the plugin's group kreate_near, a child of an actor's
+; node. The director sends near(market.oskar) when the player walks in. How often
+; Oskar may bark is a project setting (kreate/bark_cooldown_ms), not story state.
+[node name="NearZone" type="Area2D" parent="Stalls/Oskar" unique_id=1733920114 groups=["kreate_near"]]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stalls/Oskar/NearZone" unique_id=58123390]
+shape = SubResource("CircleShape2D_near")
+
+; `actor "Hilde"`.
+[node name="Hilde" parent="Stalls" unique_id=1309968874 groups=["Hilde"] instance=ExtResource("1_npc")]
+position = Vector2(820, 380)
+
+; `actor "Pip"` (harbour/pip.krt). Pip speaks in the market through
+; `with harbour.pip.at_market`, so the dock asks for a node here too. Nothing
+; answers talk(harbour.pip): clicking him starts nothing, and the dock says so.
+[node name="Pip" parent="." unique_id=455003219 groups=["Pip"] instance=ExtResource("1_npc")]
+position = Vector2(300, 460)

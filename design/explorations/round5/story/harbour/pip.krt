@@ -1,0 +1,41 @@
+// harbour/pip.krt: Pip, a kid at the harbour, and every line he has. Round 5.
+//
+// Pip lives in a file of his own because he speaks in two levels: the harbour
+// (Mara's menu) and the market (the square's menu). The file is in the harbour
+// folder, so his path stays `harbour.pip` whether he sits here or in
+// harbour.krt: moving him between the two files changes no name and no line
+// ID (lines.lock keys lines by path, not by file).
+//
+//     with pip.on_pier             Mara's conversation (same folder)
+//     with harbour.pip.at_market   the market square (another level)
+//
+// A side card is looked up where it is written: its `needs` and lines see
+// Pip's names, then the harbour folder, then the root.
+//
+// Pip has an actor but no `on talk` line: clicking him starts nothing, which
+// is allowed. The dock lists it under Events as "talk(harbour.pip): nothing
+// answers", so nobody wonders. Every scene where he can speak needs a node in
+// the group "Pip": the harbour and the market.
+
+character pip (cheerful)
+    | Pip
+    actor "Pip"
+
+    // At the dock, from the second conversation with Mara on.
+    card on_pier side
+        needs talk_mara.times > 1
+        | Pip is fishing off the pier.
+
+        do wave again ? Wave at Pip
+            pip: (cheerful) | {stopping: Hiya! / Hiya again! / …}
+    end card
+
+    // At the market, once the player has waved at him on the pier.
+    card at_market side
+        needs wave
+        | Pip was weaving through the crowd, his pockets bulging.
+
+        do ? Ask Pip for a tip
+            pip: (cheerful) | Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+    end card
+end character

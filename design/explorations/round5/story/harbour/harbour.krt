@@ -1,0 +1,83 @@
+// harbour/harbour.krt: the harbour level, namespace `harbour`, scene
+// harbour.tscn. Round 5. Text and behaviour as in Screenplay+'s mara.krt; new
+// are Mara's `actor` and `on talk` lines.
+//
+// The level file holds every character of the level that hasn't moved into a
+// file of its own. Pip has (pip.krt): he speaks in the market too.
+
+// The cues are the faces the game has for Mara. The text line is the name the
+// player sees; `trust` lives as long as the story: `mara.trust`.
+//
+// `actor "Mara"`: Mara's body in a scene is the one node in the Godot group
+// "Mara". `on talk`: talking to that node starts her conversation.
+character mara (stern, tired, warm)
+    | Captain Mara
+    actor "Mara"
+    quality trust = 0
+
+    on talk: talk_mara
+end character
+
+area talk_mara
+
+// `talk_mara.times` is the number of this conversation: the area counts its
+// visits, this one included.
+card greeting
+    if talk_mara.times == 1: mara: (stern) | You're late.
+    else if talk_mara.times <= 3: mara: | Back again?
+    else: mara: (tired) | You again. Every day, you.
+    | You count your purse: {coins} {plural coins: coin / coins}.
+end card
+
+// The menu. It has options, so it comes back after every pick.
+card chat
+    // Once per conversation: `ferry.this_visit` counts the picks of this
+    // option since the conversation started.
+    do ferry again ? Ask about the ferry
+        needs ferry.this_visit == 0
+        mara: | Leaves at dusk.
+        // Mara asks back. `ask` offers the options of the follow-up card
+        // below; once one is picked, this option carries on here.
+        ask come_along
+        mara: | Think on it.
+
+    // Plain options are picked once for good; this one also hides itself,
+    // since a ticket is bought only once.
+    do ? Pay the fare
+        needs coins >= 5
+        needs not ticket
+        coins - 5
+        ticket = yes
+        mara: | Aboard, then.
+        /// Nautical and curt; Mara is not friendly yet.
+        if mara.trust >= 1: mara: (warm) | Glad it's you.
+            also: mara.trust + 1
+
+    // Once in the whole story: a plain option is used up for good.
+    do ? Show the gull feather
+        needs mara.trust >= 2
+        mara: | My brother's. Keep it.
+
+    // Pip joins the menu here, from his own file (pip.krt, same folder).
+    with pip.on_pier
+
+    do again ? Leave
+        // `talk_mara.ago` counts the picks since this conversation started,
+        // the nested answer and this pick included.
+        if talk_mara.ago > 2: mara: | Finally.
+        else: mara: | Already?
+        finish
+end card
+
+// Mara's question back. Never drawn: only `ask` shows it, and it is written
+// below the card that asks it. Its options are `again` because the ferry
+// question comes back in every conversation.
+card come_along followup
+    do again ? Can I come along?
+        mara: (warm) | If you pay.
+        mara.trust + 1
+
+    do again ? Never mind.
+end card
+
+end area

@@ -1,0 +1,64 @@
+// story-alt/market/oskar.krt: Oskar, the fishmonger, his stall and his barks.
+// Round 5, layout 1.
+
+// Two events reach Oskar: talking to him starts a conversation; coming near
+// him (an Area2D child of his node) plays a bark, one line over his head that
+// doesn't stop the player.
+character oskar (booming, laughing, sulking)
+    | Oskar
+    actor "Oskar"
+
+    on talk: standoff, oskar_stall
+    on near: oskar_calls
+end character
+
+area oskar_stall
+
+// The outcome of the standoff, remembered for good.
+card hello
+    if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
+    else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
+    else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
+end card
+
+// Another character's history: Oskar smells Wren's pepper on the player.
+card pepper_nose once
+    needs wren_stall.pepper
+    oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+    feud + 1
+end card
+
+card counter
+    do herring again ? Buy a herring for 2 coins
+        needs coins >= 2
+        coins - 2
+        give(.herring)
+        oskar: | Wrapped in yesterday's news. Enjoy.
+
+    do again ? Back to the square
+        finish
+end card
+
+end area
+
+// A bark area: passages only, no options, `with`, `ask` or move. Each bark is
+// a new visit and plays one card; `shuffle` draws a random playable one. How
+// often the game asks is the scene's business, not the story's.
+area oskar_calls shuffle
+
+card fresh
+    needs sided != .wren
+    oskar: (booming) | Herring! Fresh herring!
+end card
+
+card cod
+    needs sided != .wren
+    oskar: (laughing) | Cod as long as your arm!
+end card
+
+card sulk
+    needs sided == .wren
+    oskar: (sulking) | Herring. For some people.
+end card
+
+end area
