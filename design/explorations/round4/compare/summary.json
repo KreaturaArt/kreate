@@ -1,0 +1,231 @@
+{
+  "rows": [
+    {
+      "topic": "Files and namespaces",
+      "status": "changed",
+      "cards_rule": "A story is one file, and the file is the root scope of every declaration.",
+      "plus_rule": "A story is a file or a folder marked by story.krt; files in a folder share its scope and each subfolder is a namespace, with no line naming a file.",
+      "cards_example": "// market.krt appended to harbour.krt\nneeds talk_mara.wave > 0",
+      "plus_example": "// showcase/market/square.krt\nwith harbour.pip.at_market",
+      "gain": "A level or a character is a file of its own that writers can split and move without editing a line.",
+      "cost": "A scope rule, a magic file name and a magic l10n folder, and one level's content can sit in another level's folder."
+    },
+    {
+      "topic": "Characters and speakers",
+      "status": "new",
+      "cards_rule": "There are no characters; a speaker can only be a tag after the line, which the compiler doesn't check.",
+      "plus_rule": "A character block declares the on-screen name, cues, qualities and side cards, and a spoken line is `path: (cue) | text`, checked.",
+      "cards_example": "| Oskar! Your ice is melting into my saffron again.\n# speaker: wren\n# cue: sharp",
+      "plus_example": "wren: (sharp) | Oskar! Your ice is melting into my saffron again.",
+      "gain": "The script reads like a screenplay, a misspelt speaker or cue is an error, and the market's spoken lines take 25 lines instead of 85.",
+      "cost": "One keyword, one block kind and closer, a name-clash rule (`talk_mara`, not `mara`), and tags lose their role as free-form speaker data."
+    },
+    {
+      "topic": "Declarations and effects",
+      "status": "changed",
+      "cards_rule": "`name = expr` declares at file scope and is an effect in a body; area qualities sit in the area header.",
+      "plus_rule": "`quality NAME = expr` declares everywhere, a line starting with a name is always an effect, use or speaker, and `x + v` takes one term.",
+      "cards_example": "feud = 0\narea wren_stall(haggles = 0)",
+      "plus_example": "quality feud = 0\narea wren_stall\n    quality haggles = 0",
+      "gain": "cards.md's open question 15.1 goes away, and `name:` in a body can only be a speaker.",
+      "cost": "One keyword, 8 bytes per declaration, a longer area header, and the one-term rule to learn."
+    },
+    {
+      "topic": "Counts and history",
+      "status": "changed",
+      "cards_rule": "A card or option name read as a value is its count and `x.ago` the picks since; areas are not values.",
+      "plus_rule": "A bare card, option or area name is yes once it happened, with `.times`, `.this_visit` and `.ago`, and areas count their visits.",
+      "cards_example": "card greeting arrival\n    if greeting == 1: | You're late.\nneeds asked_ferry == no",
+      "plus_example": "if talk_mara.times == 1: mara: (stern) | You're late.\nneeds ferry.this_visit == 0",
+      "gain": "Facts read as yes/no and once per conversation is one needs line, replacing three flags in the showcase.",
+      "cost": "Three blocked member names, two new errors, more saved state, and three ideas where cards.md has one number."
+    },
+    {
+      "topic": "How often a card plays",
+      "status": "changed",
+      "cards_rule": "The kind word says it on every card: none (once), again, arrival, followup, side.",
+      "plus_rule": "The shape says it: a passage plays once per visit, a card with options or `with` stays, and once, again, followup, side or side again override.",
+      "cards_example": "card noise arrival\ncard quarrel\ncard around again",
+      "plus_example": "card noise\ncard quarrel once\ncard around",
+      "gain": "Fewer kind words (8 on 16 market cards against 10 on 14), and 03 stops saying again everywhere.",
+      "cost": "The rule is implicit: a forgotten once replays an event quietly, where cards.md fails loud or safe."
+    },
+    {
+      "topic": "Options once and again",
+      "status": "unchanged",
+      "cards_rule": "An option is picked once unless it says again; a do without a title is a fallback.",
+      "plus_rule": "The same, plus again on a card with options is an error.",
+      "cards_example": "do again ? Back to the square",
+      "plus_example": "do again ? Back to the square",
+      "gain": "None; both write again on 12 of the market's options.",
+      "cost": "None."
+    },
+    {
+      "topic": "then vs ask, and saved state",
+      "status": "changed",
+      "cards_rule": "`then C` shows follow-up C next and ends the option, so a gather is a second follow-up card; saves hold no reading position.",
+      "plus_rule": "`ask C` offers C's options and the option carries on after the answer; asks point down, at most 8 wait, and saves keep option path plus ask ordinal.",
+      "cards_example": "    then come_along\ncard think_on_it followup\n    | Think on it.",
+      "plus_example": "    ask come_along\n    mara: | Think on it.",
+      "gain": "An option reads top to bottom with its gather, and asks can't loop.",
+      "cost": "A bounded reading position in saves that a patch can drop silently, and asking at once needs an untitled do, where cards.md's then is a card row."
+    },
+    {
+      "topic": "Side cards and with",
+      "status": "changed",
+      "cards_rule": "A side card joins every card with options in its own area, prints its text every step and puts its options first.",
+      "plus_rule": "A card names its side cards by path with `with`, where they go among its options; side text prints once per visit unless side again.",
+      "cards_example": "do ? Ask Pip for a tip\n    needs talk_mara.wave > 0",
+      "plus_example": "with wren.signpost, oskar.signpost, hilde.signpost\nwith harbour.pip.at_market",
+      "gain": "Signs and Pip's lines live in their owners' files, with no guard flags and a chosen option order.",
+      "cost": "A second lookup rule, per-side-card state, side again and cross-level content; cards.md's join-everything rule is the right one for 03's rooms."
+    },
+    {
+      "topic": "Conditionals and also",
+      "status": "changed",
+      "cards_rule": "A branch is one row; two rows under one condition repeat the if, with text before the effect.",
+      "plus_rule": "A branch is a row plus up to three `also:` rows under one condition worked out once.",
+      "cards_example": "if mara_trust >= 1: | Glad it's you.\nif mara_trust >= 1: mara_trust + 1",
+      "plus_example": "if mara.trust >= 1: mara: (warm) | Glad it's you.\n    also: mara.trust + 1",
+      "gain": "Effect-first branches keep ink's order and test once.",
+      "cost": "One keyword, a goals 3.6 rewording, and also after else can read as always."
+    },
+    {
+      "topic": "Inline choices and plural",
+      "status": "changed",
+      "cards_rule": "Trimmed choices, one nesting level, an empty last choice for once-only, plurals as an English if.",
+      "plus_rule": "Spacing rule S2, a once word, nesting 3 braces deep, `\\/` anywhere, and `{plural n: …}` with forms per language.",
+      "cards_example": "{coins} {if coins == 1: coin / coins}\n{stopping: a / b / }",
+      "plus_example": "{coins} {plural coins: coin / coins}\n{once: a / b}",
+      "gain": "Plurals a translation can give in its own forms, and lines typed as they read.",
+      "cost": "One keyword, a space rule to trust, and a second scanner with a 3-deep stack."
+    },
+    {
+      "topic": "Text, column limit, glue",
+      "status": "changed",
+      "cards_rule": "No column rule of its own (TigerStyle's 100 applies), so long sentences split with glue and long variations become rows.",
+      "plus_rule": "Code keeps 100 columns, lines ending in a text, title or note token have none, and glue between speakers is a run-time error.",
+      "cards_example": "stopping: | Good morning, young one. Mind the step.\n# speaker: hilde\n# cue: warm",
+      "plus_example": "hilde: (warm) | {stopping: Good morning, young one. Mind the step. / … / …}",
+      "gain": "A sentence is one line, one catalog entry and one voice take.",
+      "cost": "Long lines in diffs and a soft-wrapping editor."
+    },
+    {
+      "topic": "i18n and what a translation office gets",
+      "status": "new",
+      "cards_rule": "Nothing is specified: text is findable in line tokens, but there are no IDs, speakers, notes or plurals, and quoted strings print.",
+      "plus_rule": "A kit (text only in | and ? lines, plural, /// notes, tags are data) plus generated line IDs, a PO catalog per language, XLIFF/PO/CSV export and a read-only preview.",
+      "cards_example": "| You're late.\n# speaker: mara",
+      "plus_example": "msgctxt \"PKAC1\"\nmsgid \"You're late.\"\nmsgstr \"Du kommst spät.\"",
+      "gain": "Offices work in their own tools with stable IDs, speaker, cue, notes, conditions and per-line staleness.",
+      "cost": "A mandatory tool run before commits, two generated files that conflict, a reserved folder, and scenes only in a preview."
+    },
+    {
+      "topic": "Reserved words, dot names, @ built-ins",
+      "status": "changed",
+      "cards_rule": "31 keywords reserved everywhere, built-in names in an outer scope that can't be redeclared, and `.x` as two tokens.",
+      "plus_rule": "36 keywords, `.name` one token that is never a keyword, built-ins written `@name(…)`, and times, ago, this_visit blocked as names.",
+      "cards_example": "kind Side: undecided, wren, oskar, neither\nformula pepper_price = max(5 - 2 * wren_stall.haggles, 1)",
+      "plus_example": "kind Side: .undecided, .wren, .oskar, .neither\nformula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)",
+      "gain": "Items and built-in names never block a writer's word: 39 blocked names against 48.",
+      "cost": "Five more keywords, some of them common words, and an @ on 33 built-in calls."
+    },
+    {
+      "topic": "Ending a run and the host API",
+      "status": "changed",
+      "cards_rule": "finish ends the story; the host has start, step, pick and go(area) between steps.",
+      "plus_rule": "finish ends the run and the story idles with its state; the host has start(path, settings), stop, idle and peek.",
+      "cards_example": "go idle    // area idle holds a lone `do again`\nhost: go(talk_mara)",
+      "plus_example": "finish\nhost: start(\"harbour.talk_mara\")",
+      "gain": "A game's many conversations are the model, not an idle-area convention that costs a pick per return.",
+      "cost": "A run/idle state and four host calls to specify, and finish means two things depending on the host."
+    },
+    {
+      "topic": "Limits",
+      "status": "changed",
+      "cards_rule": "256 areas, 4096 variation sites, one file, one inline nesting level.",
+      "plus_rule": "1024 areas, 16384 variation sites, 1024 files at depth 8, 256 characters with 16 cues, 8 waiting asks, 3 also rows, 3 inline braces.",
+      "cards_example": "Areas per story: 256",
+      "plus_example": "Areas per story: 1024\nWaiting asks: 8",
+      "gain": "Room for a game-sized story split over files.",
+      "cost": "More limits to test; all stay bounded."
+    },
+    {
+      "topic": "Lexing and lookahead",
+      "status": "changed",
+      "cards_rule": "Four line sigils, line-independent, LL(2), every top-level line decided by its first token.",
+      "plus_rule": "Adds `///` note lines, DOT_NAME and BUILTIN tokens, all decided by bytes on the line; LL(2) stays and top-level lines are all keyword-led.",
+      "cards_example": "coins - 5\n| Aboard, then.\n# speaker: mara",
+      "plus_example": "coins - 5\nmara: | Aboard, then.\n/// Nautical and curt.",
+      "gain": "A name with `:` in a body is always a speaker, decided one token after the path.",
+      "cost": "Three new tokens and `///` stops being reserved, which needs goals changes."
+    },
+    {
+      "topic": "goals.md changes needed",
+      "status": "changed",
+      "cards_rule": "None: goals.md describes cards.md.",
+      "plus_rule": "13 changes: /// notes (3), names (2), row groups (2), namespaces (3), folders against @import (1), ink features (2); none in goals 1 or 4.",
+      "cards_example": "Decided questions: The reference design is design/cards.md.",
+      "plus_example": "§2 Comments 2: `///` starts a note attached to the line above; `//!` stays reserved.",
+      "gain": "goals.md would record the dialog model the game needs.",
+      "cost": "13 approvals, and refusing one (say `///`) removes the footing of other parts."
+    }
+  ],
+  "metrics": [
+    {"what": "Sample code lines 01 / 02 / 03 (total)", "cards": "99 / 162 / 185 (446)", "plus": "102 / 174 / 183 (459)"},
+    {"what": "Showcase harbour code lines", "cards": "76 (incl. 5 cast tags, 3 of them the market's)", "plus": "52 (story.krt 2, mara.krt 41, pip.krt harbour part 9)"},
+    {"what": "Market code lines", "cards": "186", "plus": "137 (131 in four files plus Pip's 6)"},
+    {"what": "Speaker and cue tag lines (harbour; market)", "cards": "17; 56", "plus": "0; 0"},
+    {"what": "Market code lines without speaker tags", "cards": "130", "plus": "137"},
+    {"what": "Spoken lines (harbour; market)", "cards": "12; 29", "plus": "12; 25"},
+    {"what": "then / ask rows in the showcase", "cards": "7", "plus": "2"},
+    {"what": "Kind words on cards (harbour; market)", "cards": "5 on 5 cards; 10 on 14", "plus": "2 on 4; 8 on 16"},
+    {"what": "Keywords", "cards": "31", "plus": "36"},
+    {"what": "Card kind words; derived behaviours", "cards": "4 (again, arrival, followup, side); 5", "plus": "4 (once, again, followup, side); 7"},
+    {"what": "Closers", "cards": "4 (end area, card, formula, routine)", "plus": "5 (adds end character)"},
+    {"what": "Built-in calls written with @", "cards": "0", "plus": "33"},
+    {"what": "Lines over 100 columns", "cards": "samples 6, rewrite 0", "plus": "samples 4, showcase 4 (allowed for text lines)"},
+    {"what": "Flags standing in for this_visit or side text", "cards": "5", "plus": "0"},
+    {"what": "// GAP comments in the rewrite (harbour; market)", "cards": "14 (8; 6)", "plus": "n/a"},
+    {"what": "// NOTE workarounds in the rewrite (harbour; market)", "cards": "13 (6; 7)", "plus": "n/a"}
+  ],
+  "risks": [
+    "Silent replays: a one-time passage without once repeats on every visit with no error.",
+    "Saved games hold a reading position for waiting asks, and a patch may drop one silently.",
+    "Tooling becomes mandatory: kreate lines before commits, and story.pot and lines.lock conflict on parallel edits.",
+    "Many small new rules at once (folder and character scopes, foreign side-card lookup, side text per visit, this_visit, also, S2, nesting, column exemption) to specify and test.",
+    "36 keywords including common words (with, once, also, quality, character) plus three blocked member names.",
+    "13 goals.md changes need approval, and refusing some (for example ///) undercuts character notes and translator context.",
+    "No parser exists for either design, Plus has the larger surface, and samples 01-03 don't exercise speakers."
+  ],
+  "migration": [
+    "Kept verbatim: line sigils | ? # //, inline { } and \\, glue, areas, cards, do/say options, titles, fallbacks, needs, effects, go with settings, formulas, routines, host routines, kinds and item sets, types, precedence, printing, the pile and steps, end-plus-keyword closers, fixed, @\"…\".",
+    "Declarations: `name = v` at file scope becomes `quality name = v`; area header settings become quality lines.",
+    "Card kinds: drop again on cards with options, arrival becomes no word, a passage that must not replay on a revisit gets once.",
+    "Counts: `x > 0` becomes `x`, other count uses `x.times`, arrival-card visit counts `area.times`, self-timing `.ago` the area's `.ago`.",
+    "Once-per-visit flags become `x.this_visit`; side-text guard flags disappear.",
+    "then becomes ask with the gather card's rows moved after the ask; then to a place becomes go to an area.",
+    "Side cards get with lines where they join; one that must print every step becomes side again.",
+    "Built-ins get an @; items are declared with their dot.",
+    "Speaker tags become `name: (cue) |`; translator comments become ///; English plural ifs become {plural}; printed quoted strings become | lines.",
+    "A one-file story stays valid; splitting into a folder with story.krt is optional."
+  ],
+  "gaps": [
+    "harbour.krt:8 A story is one file: no folders, story.krt or namespaces; harbour and market run only as one appended file, and paths lose their level.",
+    "harbour.krt:13 No characters: speaker and cue are unchecked tags, names and cues are story tags (the market's too), not translatable names.",
+    "harbour.krt:21 No line IDs, catalogs, plural or /// notes: a translation tool must extract lines itself and gets speakers only by convention.",
+    "harbour.krt:39 finish ends the story and there is no start(path): an idle area stands in, the story never finishes, and each return costs one pick.",
+    "harbour.krt:74 No plural in Mara's purse line: English's two forms only.",
+    "harbour.krt:81 Pip's harbour lines can't live in Pip's file or character; they are written into Mara's menu.",
+    "harbour.krt:107 The /// note on \"Aboard, then.\" is a comment no tool reads.",
+    "harbour.krt:138 Mara's Leave: finish becomes go idle.",
+    "market.krt:8 The market runs only appended to harbour.krt, with no market namespace and no file per merchant.",
+    "market.krt:13 Wren, Oskar and Hilde are not declarations; speakers are unchecked tags, two or three lines per spoken line.",
+    "market.krt:114 The signs can't live with their merchants nor Pip's market lines with Pip; they are options of the square's menu.",
+    "market.krt:144 Leave the market: finish becomes go idle.",
+    "market.krt:178 No plural, twice in Wren's counter: English's two forms only.",
+    "market.krt:244 Hilde's character note (\"Sie\") is a comment no tool reads."
+  ],
+  "cards_showcase": "cards/harbour.krt",
+  "cards_market": "cards/market.krt"
+}

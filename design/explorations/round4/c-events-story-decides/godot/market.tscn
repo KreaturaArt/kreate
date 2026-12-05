@@ -1,0 +1,160 @@
+[gd_scene format=3 uid="uid://c4mrkt0idea3c"]
+
+; Excerpt of res://levels/market/market.tscn, round 4 idea c. Hand-written,
+; never loaded by Godot: no plugin build exists. Sprites, shapes and the
+; player are cut down to what shows the kreate nodes.
+;
+; The scene names no area and no card. Each NPC holds a KreateActor that says
+; which character it is; each zone holds a KreateTrigger that says which event
+; it sends. What plays is decided by the `on` lines in the .krt files.
+;
+; `character` is the character's path in the story. `character_key` is the ID
+; `kreate lines` gave the character's name line (l10n/lines.lock); the plugin
+; uses it to find a character whose path changed and to offer the fix.
+
+[ext_resource type="Texture2D" uid="uid://b7wren0sprite" path="res://art/wren.png" id="1_wren"]
+[ext_resource type="Texture2D" uid="uid://b7oskr0sprite" path="res://art/oskar.png" id="2_oskar"]
+[ext_resource type="Texture2D" uid="uid://b7hild0sprite" path="res://art/hilde.png" id="3_hilde"]
+[ext_resource type="Texture2D" uid="uid://b7pip00sprite" path="res://art/pip.png" id="4_pip"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(320, 96)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_near"]
+radius = 140.0
+
+[node name="Market" type="Node2D"]
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(640, 980)
+
+; The market gate. Walking in sends market.enter(.square).
+[node name="Gate" type="Area2D" parent="."]
+position = Vector2(640, 900)
+
+[node name="Shape" type="CollisionShape2D" parent="Gate"]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="KreateTrigger" type="KreateTrigger" parent="Gate"]
+event = &"market.enter"
+item = &".square"
+fire_on = 0
+player_group = &"player"
+repeat_after_ms = 0
+
+; Wren. Clicking her (or pressing the interact key near her) sends
+; talk(market.wren); wren.krt's `on talk` line decides what starts.
+[node name="Wren" type="Area2D" parent="."]
+position = Vector2(420, 520)
+input_pickable = true
+
+[node name="Sprite" type="Sprite2D" parent="Wren"]
+texture = ExtResource("1_wren")
+
+[node name="Shape" type="CollisionShape2D" parent="Wren"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="BubbleAnchor" type="Marker2D" parent="Wren"]
+position = Vector2(0, -72)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Wren"]
+
+[node name="Voice" type="AudioStreamPlayer2D" parent="Wren"]
+
+[node name="KreateActor" type="KreateActor" parent="Wren"]
+character = &"market.wren"
+character_key = "K72YX"
+talk_on_click = true
+bubble_anchor = NodePath("../BubbleAnchor")
+animation_player = NodePath("../AnimationPlayer")
+voice_player = NodePath("../Voice")
+
+; Oskar, with a second zone around his stall for his bark.
+[node name="Oskar" type="Area2D" parent="."]
+position = Vector2(860, 520)
+input_pickable = true
+
+[node name="Sprite" type="Sprite2D" parent="Oskar"]
+texture = ExtResource("2_oskar")
+
+[node name="Shape" type="CollisionShape2D" parent="Oskar"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="BubbleAnchor" type="Marker2D" parent="Oskar"]
+position = Vector2(0, -80)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Oskar"]
+
+[node name="Voice" type="AudioStreamPlayer2D" parent="Oskar"]
+
+[node name="KreateActor" type="KreateActor" parent="Oskar"]
+character = &"market.oskar"
+character_key = "VVBG0"
+talk_on_click = true
+bubble_anchor = NodePath("../BubbleAnchor")
+animation_player = NodePath("../AnimationPlayer")
+voice_player = NodePath("../Voice")
+
+[node name="NearZone" type="Area2D" parent="Oskar"]
+
+[node name="Shape" type="CollisionShape2D" parent="Oskar/NearZone"]
+shape = SubResource("CircleShape2D_near")
+
+; `actor` points at the KreateActor whose character the event carries, so the
+; character is set once, on the actor. The event list in the inspector shows
+; only events that take a character when `actor` is set.
+[node name="KreateTrigger" type="KreateTrigger" parent="Oskar/NearZone"]
+event = &"near"
+actor = NodePath("../../KreateActor")
+fire_on = 0
+player_group = &"player"
+repeat_after_ms = 20000
+
+; Hilde: a conversation, no bark.
+[node name="Hilde" type="Area2D" parent="."]
+position = Vector2(640, 380)
+input_pickable = true
+
+[node name="Sprite" type="Sprite2D" parent="Hilde"]
+texture = ExtResource("3_hilde")
+
+[node name="Shape" type="CollisionShape2D" parent="Hilde"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="BubbleAnchor" type="Marker2D" parent="Hilde"]
+position = Vector2(0, -64)
+
+[node name="KreateActor" type="KreateActor" parent="Hilde"]
+character = &"market.hilde"
+character_key = "YR2Z6"
+talk_on_click = true
+bubble_anchor = NodePath("../BubbleAnchor")
+
+; Pip, from the harbour level. He speaks in the square's menu (his side card),
+; so the market needs a node that is Pip for his bubble. Nothing answers
+; talk(harbour.pip): clicking him does nothing, and the dock says so.
+[node name="Pip" type="Area2D" parent="."]
+position = Vector2(560, 700)
+input_pickable = true
+
+[node name="Sprite" type="Sprite2D" parent="Pip"]
+texture = ExtResource("4_pip")
+
+[node name="Shape" type="CollisionShape2D" parent="Pip"]
+shape = SubResource("CircleShape2D_npc")
+
+[node name="KreateActor" type="KreateActor" parent="Pip"]
+character = &"harbour.pip"
+character_key = "EHSAV"
+talk_on_click = false
+
+; The default dialog box: lines without a bubble, portraits, the option list.
+; A game may replace it with its own Control connected to the Kreate signals.
+[node name="DialogLayer" type="CanvasLayer" parent="."]
+
+[node name="KreateDialogBox" type="KreateDialogBox" parent="DialogLayer"]
+portraits_dir = "res://art/portraits/"
+bubbles = true

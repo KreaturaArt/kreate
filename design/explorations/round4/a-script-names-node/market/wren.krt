@@ -1,0 +1,54 @@
+// market/wren.krt: Wren, who sells spices, and her stall. The player comes
+// here from the square, by the sign below, or by clicking Wren in the scene.
+
+// `actor "Wren"`: Wren's body in a scene is the node in the group "Wren".
+// The level designer ticks that group on Wren's node (Node dock > Groups);
+// renaming or moving the node changes nothing. Her cues are the names of
+// her node's animations.
+character wren (sharp, warm, hurt, disgusted)
+    | Wren
+    actor "Wren"
+
+    // Wren's sign in the square's menu (`with wren.signpost`).
+    card signpost side
+        do again ? Go to Wren's spice stall
+            go wren_stall
+    end card
+end character
+
+// Haggling: every haggle in this visit takes 2 coins off, down to 1.
+formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)
+
+area wren_stall
+    // Talking to Wren's node starts this area (the player clicks her).
+    on talk wren
+
+// The outcome of the square's standoff, remembered for good.
+card hello
+    if sided == .wren: wren: (warm) | There's my champion. Pepper for you?
+    else if sided == .oskar: wren: (hurt) | Oh. Oskar's friend.
+    else: wren: | Pepper, saffron, cinnamon! Smell that.
+end card
+
+// Another character's history: Wren smells what was bought at Oskar's.
+card fish_smell once
+    needs oskar_stall.herring
+    wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
+    feud + 1
+end card
+
+card counter
+    do pepper again ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}
+        needs coins >= pepper_price
+        coins - pepper_price
+        wren: (warm) | Mind your nose on the way home.
+
+    do haggle again ? Haggle
+        needs pepper_price > 1
+        wren: (sharp) | {pepper_price} {plural pepper_price: coin / coins}, then. And I'm being generous.
+
+    do again ? Back to the square
+        go square
+end card
+
+end area

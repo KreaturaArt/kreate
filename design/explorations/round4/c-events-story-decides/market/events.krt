@@ -1,0 +1,26 @@
+// market/events.krt: what the market scene can tell the story, and what the
+// story can ask of the game. New in round 4, idea c.
+//
+// Events are declared like everything else: in a folder, so from outside this
+// one is `market.enter`, and the level designer's dropdown shows it as
+// "market.enter (Spot)". A kind types the event's item, so the designer picks
+// `.square` from a list and a misspelt zone can't exist.
+//
+// A level declares its own spots, so a 64-item kind is a limit per level, not
+// per game. A new zone is one item here and one trigger node in the scene.
+
+kind Spot: .square
+event enter(Spot)
+
+// The goods the stalls hand over. `give` is bound by the game, which puts the
+// item in the player's bag; without the game (a test run, the stand-alone
+// reader) its empty body runs and nothing happens.
+kind Goods: .pepper, .herring, .roll
+
+host routine give(what)
+end routine
+
+// Leaving the market is the game's business: it walks the player out to the
+// harbour road and loads the next scene.
+host routine leave_market
+end routine

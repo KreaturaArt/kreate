@@ -1,0 +1,58 @@
+; godot/wren.tscn: Wren's NPC scene, an excerpt as Godot 4.7 would save it.
+; The `;` comments are for the reader; Godot drops them on the next save.
+; Written by hand, not saved by Godot: no plugin or build exists.
+;
+; The actor lives in the NPC scene, not in the level: Wren is Wren in every
+; level she appears in. Which conversation clicking her starts is the
+; level's business (KreateTalk in market.tscn).
+
+[gd_scene format=3 uid="uid://b7wqen2npc4xa"]
+
+[ext_resource type="Texture2D" uid="uid://cq3wren5sheet" path="res://art/npc/wren.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://d1npc8script" path="res://npc/npc.gd" id="2_npc"]
+[ext_resource type="AnimationLibrary" uid="uid://bwren4anims7" path="res://art/npc/wren_anims.res" id="3_anim"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_click"]
+radius = 28.0
+
+[node name="Wren" type="CharacterBody2D" unique_id=1846203117]
+input_pickable = true
+script = ExtResource("2_npc")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=402215936]
+texture = ExtResource("1_tex")
+hframes = 8
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1190377502]
+libraries = {
+&"": ExtResource("3_anim")
+}
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=73021884]
+shape = SubResource("CircleShape2D_click")
+
+[node name="Bubble" type="Marker2D" parent="." unique_id=1600549213]
+position = Vector2(0, -76)
+
+[node name="Voice" type="AudioStreamPlayer2D" parent="." unique_id=954118340]
+bus = &"Voice"
+
+; The Kreate part. Set from the dock (drag "Wren" from Cast onto the node)
+; or in the inspector (Character: a list of the story's characters).
+; `character_id` is the stable ID from `character wren ... # id: 7AFEW`;
+; `character_path` is only the name it had at the last import, shown when
+; the ID is gone. The cue table has one row per cue the character declares.
+[node name="KreateActor" type="KreateActor" parent="." unique_id=1377840661]
+character_id = "7AFEW"
+character_path = "market.wren"
+bubble_anchor = NodePath("../Bubble")
+animation_player = NodePath("../AnimationPlayer")
+voice_player = NodePath("../Voice")
+idle_animation = &"idle"
+cue_animations = {
+&"sharp": &"talk_sharp",
+&"warm": &"talk_warm",
+&"hurt": &"talk_hurt",
+&"disgusted": &"talk_disgusted"
+}
+default_talk_animation = &"talk"

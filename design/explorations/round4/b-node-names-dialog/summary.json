@@ -1,0 +1,107 @@
+{
+  "slug": "b-node-names-dialog",
+  "name": "Node names the dialog",
+  "pitch": "Godot nodes point at the story: a KreateActor says which character a node is, a KreateTalk which conversation it starts, both picked from lists the plugin fills from the compiled story, or dragged from a Kreate dock onto the selected node. The script stays engine-free; it marks what the game may reach with `public` and carries a stable `# id:` on each public header and character, so renames and moves never unlink a node.",
+  "who_links": "The writer (or the level designer) in the Godot editor: select the NPC, then drag a character or conversation from the Kreate dock onto the 'Selected' bar or pick it in the inspector's Kreate section.",
+  "krt_changes": [
+    {
+      "change": "public declarations",
+      "example": "public area wren_stall  # id: 3HN0M\npublic quality sided = .undecided  # id: YA9Y7",
+      "cost": "1 keyword (`public`); the host may start only public areas and read or set only public (and host) qualities; characters are public by themselves"
+    },
+    {
+      "change": "stable ID tag on public headers and characters",
+      "example": "character wren (sharp, warm, hurt, disgusted)  # id: 7AFEW",
+      "cost": "no keyword; an optional header TAG in area, quality and character; required, unique, header-only; IDs share lines.lock with line IDs; `kreate lines` and the dock write them"
+    },
+    {
+      "change": "a character is a value",
+      "example": "walk_to(wren, .aisle)",
+      "cost": "no syntax; one typing rule: compare and pass to routines only; the host gets the node that is that character"
+    },
+    {
+      "change": "host qualities",
+      "example": "host quality is_raining = no",
+      "cost": "no keyword; the game sets it, the story only reads it (an effect on it is a compile error)"
+    },
+    {
+      "change": "speakers per entry",
+      "example": "(compiler output) market.square -> wren, oskar, hilde, pip",
+      "cost": "no syntax; a bounded worklist over go, ask, with and routines in the compiler"
+    }
+  ],
+  "engine_parts": [
+    {"name": "KreateStory (Resource)", "role": "The compiled story folder: program, ID table with names and cues, speakers per entry, diagnostics, last good program."},
+    {"name": "KreateActor (Node)", "role": "Child of an NPC that names its character by ID and maps bubble anchor, animation player, voice player and cue animations; emits spoke and acted."},
+    {"name": "KreateTalk (Node)", "role": "Child of an NPC, zone or sign that names a public area by ID and starts it on click, body entered, an interact action or from code."},
+    {"name": "KreateWatch (Node)", "role": "Names a public quality and sets a property of its parent per value, for level designers without code."},
+    {"name": "KreateRuntime (Engine singleton Kreate)", "role": "Runs the Zig runtime with static state, keeps one actor slot per character, emits line, options, acted and value_changed, and saves and loads state."},
+    {"name": "KreateImporter (EditorImportPlugin)", "role": "Imports story.krt by compiling its folder into a KreateStory; other .krt files import as stubs that trigger a reimport of story.krt."},
+    {"name": "KreateInspector (EditorInspectorPlugin) and KreatePicker (EditorProperty)", "role": "A Kreate section on any node and dropdowns of display names on Kreate nodes, which accept drops and show broken links."},
+    {"name": "KreateDock (EditorDock)", "role": "Cast, Conversations, State and Problems tabs, a 'Selected' drop bar, and a link index built by scanning the project's scenes."},
+    {"name": "KreateDebugger (EditorDebuggerPlugin)", "role": "Sends recompiled stories to the running game and shows the current area, card, line and unbound host routines."},
+    {"name": "KreateEditorPlugin (EditorPlugin)", "role": "Registered from the extension at the editor level through editor_add_plugin; adds the other editor parts."}
+  ],
+  "writer_steps": [
+    "Write the conversation in its .krt file and mark it `public area wren_stall`; save.",
+    "Switch to Godot; it reimports. If the Kreate dock asks for IDs, click [Add IDs] (or run `kreate lines`).",
+    "Open market.tscn from the FileSystem dock and click the Wren node in the Scene dock.",
+    "In the Kreate dock's Conversations tab, drag wren_stall onto 'Selected: Wren', or pick it under 'Starts the talk' in the inspector; save the scene.",
+    "Press F6 and click Wren in the running scene.",
+    "Fix anything listed red in the dock's Problems tab with [Relink...]."
+  ],
+  "designer_steps": [
+    "Once: set Project Settings > kreate > story (automatic with one story.krt).",
+    "In each NPC scene add a KreateActor, pick the character, point it at the bubble marker, AnimationPlayer and voice player, and fill the cue table from the animation lists.",
+    "In each level instance the NPCs, add trigger zones with a KreateTalk (entry, start on body entered, player group), the dialog box under a CanvasLayer, and KreateWatch nodes where the scene shows story state.",
+    "Read the dock's Problems tab: speakers of the scene's entries without an actor, entries linked nowhere.",
+    "With a programmer: implement host routines on the NPC script (walk_to) or bind them with Kreate.bind, and read public qualities for the HUD."
+  ],
+  "safety": [
+    {"change": "character, entry or public quality renamed or moved to another file or folder", "detected": "import", "shown": "nothing breaks (the ID holds); import log notes the rename and the nodes that follow"},
+    {"change": "`# id:` line deleted", "detected": "import (compile error)", "shown": "dock names the old ID with [Add IDs]; the last good program stays loaded"},
+    {"change": "ID copied with a file", "detected": "import (compile error)", "shown": "both places named; [Add IDs] renumbers the copy"},
+    {"change": "entry deleted, `public` dropped or character deleted", "detected": "import, scene open, run time", "shown": "Problems tab with scene, node and last known path and [Relink...]; red inspector field; warning triangle on the node; talk() returns false with one push_error"},
+    {"change": "cue renamed, removed or added", "detected": "import", "shown": "red or empty row in the actor's cue table; default talk animation at run time"},
+    {"change": "node renamed or moved in the scene tree", "detected": "never needed", "shown": "nothing: the link lives on the node"},
+    {"change": "NPC with a speaking character removed from a level", "detected": "scene open and save, import", "shown": "Problems: 'market.square can make hilde speak; no node is hilde'"},
+    {"change": "two actors for one character in a scene", "detected": "scene check, run time", "shown": "warning triangles; the first actor wins and push_error names the second"},
+    {"change": "story moved outside Godot (uid lost)", "detected": "editor start, game start", "shown": "dock 'story not found' with a file picker; Kreate.start fails with an error"},
+    {"change": "host routine or host quality renamed", "detected": "first bind or set_value", "shown": "the call returns an error with push_error; Debugger > Kreate lists unbound routines"},
+    {"change": "spoken line edited", "detected": "kreate lines", "shown": "line ID kept, marked changed; dock lists stale voice takes"}
+  ],
+  "pros": [
+    "Writers who never programmed link conversations and characters to NPCs themselves by selecting and dragging names they wrote; no paths, IDs or code, and no typos possible.",
+    "Renames and moves inside the story never unlink a node; deletions are shown at import with scene and node.",
+    "The script stays engine-free and runs unchanged in a plain reader or another engine.",
+    "`public` keeps the game's surface small and explicit; private names can change freely.",
+    "The speakers-per-entry check finds a missing NPC before anyone plays the level.",
+    "Actors live in NPC scenes, so a character like Pip is set up once for every level."
+  ],
+  "cons": [
+    "Generated `# id:` tags show in the script (14 in the showcase) and need tooling to write them.",
+    "Links live in .tscn files, so writers and level designers both edit level scenes and can meet in merge conflicts; what starts what is read in the dock, not the script.",
+    "One keyword and four rules more than Screenplay+.",
+    "Each node starts one fixed entry; quest-stage changes must be written in the story or in code.",
+    "A large editor side on young ground: EditorDock is experimental, gdzig has no editor-plugin wrapper, drops work only on the plugin's own controls, and a story folder needs an import workaround."
+  ],
+  "combines": "With c it fits well: KreateActor is c's identity node, the same `public` + `# id:` scheme gives c's events stable IDs, and a KreateTalk could name an event instead of an entry. With a it only shares a one-time 'link by name' button and the ID table, since two sources of truth for one link would conflict.",
+  "goals_changes": [
+    {"section": "Departures from Zig", "change": "Add a row: Zig's `pub` makes a declaration visible to other files; kreate's `public` makes an area or quality reachable by the game, while inside the story every name is reachable by path; `pub` reads as a tavern."},
+    {"section": "Decided questions, Namespaces", "change": "Append: a `public` area or quality, and every character, is reachable by the host, by path or by the stable ID of the `# id:` tag on its header; nothing else is."},
+    {"section": "Decided questions, Namespaces (Screenplay+ change 9)", "change": "'`mara:` before a text line its speaker,' becomes '`mara:` before a text line its speaker and `mara` alone the character,'."}
+  ],
+  "keywords_added": ["public"],
+  "unsure": [
+    "gdzig has no wrapper or example for editor_add_plugin (the GDExtension interface has it since 4.1) nor for overriding engine virtuals such as _import, _parse_property or _get_drag_data.",
+    "EditorDock is experimental in Godot 4.7; add_control_to_dock is deprecated but the fallback.",
+    "No documented hook to accept drops on the Scene dock or the viewport, or to badge a parent node there.",
+    "Importing a story folder as one resource via per-file stubs and a forced reimport of story.krt.",
+    "Whether GDScript sees an extension's Engine singleton as a global name.",
+    "`;` comments in .tscn, the text-file-extensions editor setting, and the exact EditorUndoRedoManager calls.",
+    "gdzig being a fork of godot-zig comes from the brief; its README doesn't say."
+  ],
+  "market_main": "market/square.krt",
+  "tscn": "godot/market.tscn",
+  "ui": "godot/editor_ui.txt"
+}

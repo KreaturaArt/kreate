@@ -1,0 +1,112 @@
+// market/square.krt: the market square, level `market`.
+// Idea b, "the node names the dialog": changes against Screenplay+ are marked `// b:`.
+//
+// The game no longer starts the square by a path written in code. In Godot, a
+// KreateTalk node at the market gate names this area, picked from a list in the
+// Kreate dock; the gate starts it when the player walks in. The script names
+// no node and no scene.
+//
+// b: `public` says the game may reach a declaration: start an area, read or
+// set a quality. Every character is public by itself. Everything else stays
+// private to the story, so renaming it never touches a scene.
+//
+// b: The `# id:` tag on a public header is its stable ID. Scenes store the
+// ID, not the name, so renaming `square` or moving this file to another
+// folder keeps every node linked. Kreate writes the tag; don't copy it to
+// another declaration (two equal IDs are an error).
+//
+// Three merchants have stalls here, each in a file of their own (wren.krt,
+// oskar.krt, hilde.krt). Their signs join the square's menu by `with`, and
+// walking over to a stall is a `go`. Coming back is a new visit to the
+// square, so its passage plays again.
+
+// The market's shared state. Every file in this folder reads and changes it:
+// `feud` goes up whenever Wren and Oskar get at each other, `sided` is what
+// the player said when they made them choose.
+kind Side: .undecided, .wren, .oskar, .neither
+
+// b: Both are public: the level shows a banner over the stall the player
+// sided with (a KreateWatch node on `sided`), and a debug overlay shows `feud`.
+public quality feud = 0  # id: MHBZ1
+public quality sided = .undecided  # id: YA9Y7
+
+// b: Acting. The game moves the two merchants out from behind their stalls.
+// A character's name is a value here: the game receives the node that is
+// Wren. The routine has no rows, so a reader without a game does nothing.
+kind Spot: .stall, .aisle
+
+host routine walk_to(who, spot)
+end routine
+
+public area square  # id: 189BN
+
+// A passage: once per visit. The crowd line is picked anew on every return.
+card noise
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only. Speakers from three files talk across the aisle.
+// b: each `wren:` reaches the node whose KreateActor names Wren: her bubble,
+// her `sharp` animation, her voice take by the line's ID.
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    wren: (sharp) | The fish were here first because nobody else could stand the smell.
+    oskar: (laughing) | Hear that? She counts my customers.
+    | At the bread stall, an old woman dusted the flour off her hands.
+    hilde: (dry) | Every morning. Like two gulls over one crust.
+    feud + 1
+end card
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// A card asks only from an option, and an option without a title runs by
+// itself when nothing else is offered, so the question comes at once.
+card standoff once
+    needs feud >= 3
+    // b: the only new rows in the market; the text is unchanged.
+    walk_to(wren, .aisle)
+    walk_to(oskar, .aisle)
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    wren: (sharp) | You've bought from both of us. So say it.
+    oskar: (booming) | Go on. Whose stall is the better one?
+
+    do
+        ask take_sides
+        // ink's gather: whatever the player said, Hilde steps in.
+        | Old Hilde pushed between them with a tray of buns.
+        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+        feud = 0
+        walk_to(wren, .stall)
+        walk_to(oskar, .stall)
+end card
+
+card take_sides followup
+    do ? Side with Wren
+        sided = .wren
+        oskar: (sulking) | Fine. See if she'll fillet your supper.
+
+    do ? Side with Oskar
+        sided = .oskar
+        wren: (hurt) | Herring over saffron. Remarkable.
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+end card
+
+// The menu: the three stalls' signs, Pip from the harbour level, and the
+// way out. A `with` line takes a path, so a side card can live anywhere.
+card around
+    with wren.signpost, oskar.signpost, hilde.signpost
+    with harbour.pip.at_market
+
+    do again ? Leave the market
+        | You slipped out past the bread carts.
+        finish
+end card
+
+end area

@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://b7mk4rket0sq1"]
+
+; Excerpt of res://levels/market.tscn, idea a-script-names-node, written by hand.
+; Format as of Godot 4.6+: no load_steps, a unique_id on every node. The uids,
+; unique_ids and the attribute order are made up; nothing here was saved by Godot.
+;
+; The level holds no kreate class and no kreate property. The only link to the
+; story is a group on a node: "Wren", "Oskar", "Hilde", "Pip" (characters'
+; `actor` lines) and "MarketGate" (the square's `on enter` line). Node names are
+; free: Wren's node is called SpiceSeller and can be renamed at will.
+
+[ext_resource type="PackedScene" uid="uid://c1npc0base0aa" path="res://actors/npc.tscn" id="1_npc"]
+[ext_resource type="PackedScene" uid="uid://d2player00xyz" path="res://actors/player.tscn" id="2_player"]
+[ext_resource type="Texture2D" uid="uid://e3wrensprite01" path="res://art/wren.png" id="3_wren"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(96, 160)
+
+[node name="Market" type="Node2D" unique_id=1204417781]
+
+; The player's body must be in the group named by the project setting
+; kreate/player_group (default "player"); `on enter` zones react only to it.
+[node name="Player" parent="." unique_id=880213345 groups=["player"] instance=ExtResource("2_player")]
+position = Vector2(64, 400)
+
+; `on enter "MarketGate"` (market/square.krt). Must be an Area2D or Area3D:
+; the plugin connects its body_entered signal.
+[node name="Gate" type="Area2D" parent="." unique_id=301877432 groups=["MarketGate"]]
+position = Vector2(160, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gate" unique_id=1990345127]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Stalls" type="Node2D" parent="." unique_id=644112098]
+
+; `actor "Wren"` (market/wren.krt). npc.tscn has an AnimationPlayer whose
+; animations are named after the cues (sharp, warm, hurt, disgusted), a
+; BubbleAnchor Marker2D and an AudioStreamPlayer2D for the voice.
+[node name="SpiceSeller" parent="Stalls" unique_id=1517790023 groups=["Wren"] instance=ExtResource("1_npc")]
+position = Vector2(420, 380)
+texture = ExtResource("3_wren")
+
+; `actor "Oskar"` (market/oskar.krt).
+[node name="Oskar" parent="Stalls" unique_id=72550611 groups=["Oskar"] instance=ExtResource("1_npc")]
+position = Vector2(620, 380)
+
+; `actor "Hilde"` (market/hilde.krt).
+[node name="Hilde" parent="Stalls" unique_id=1309968874 groups=["Hilde"] instance=ExtResource("1_npc")]
+position = Vector2(820, 380)
+
+; `actor "Pip"` (harbour/pip.krt): Pip speaks in the market through
+; `with harbour.pip.at_market`, so the plugin asks for him here too. He has no
+; `on` line: clicking him starts nothing.
+[node name="Pip" parent="." unique_id=455003219 groups=["Pip"] instance=ExtResource("1_npc")]
+position = Vector2(300, 460)

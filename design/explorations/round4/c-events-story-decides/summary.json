@@ -1,0 +1,113 @@
+{
+  "slug": "c-events-story-decides",
+  "name": "Engine sends events, story decides",
+  "pitch": "Scene nodes only say which character they are and report typed events (talk, near, market.enter(.square)); the script answers each event with one `on` line, a pile of conversations in priority order, and the first area with a card to draw starts. The engine never names an area or a card, so conversations can be renamed, split and re-ranked without touching a scene, and a story beat like the market standoff cuts in on several characters by being first in their lists.",
+  "who_links": "The writer links a conversation to an NPC with one line, `on talk: wren_stall`, inside the character's block in her own .krt file; the level designer only gives the NPC node its identity (KreateActor, character picked from a dropdown) and places KreateTrigger zones that pick an event from the story's declared events.",
+  "krt_changes": [
+    {
+      "change": "event declarations",
+      "example": "event talk(character)\nevent enter(Spot)",
+      "cost": "keyword `event`; `character` reused as a subject word; up to 2 subjects (a character, a kind); events live in folders like other declarations"
+    },
+    {
+      "change": "`on` answer lists",
+      "example": "on talk: standoff, wren_stall    // inside character wren\non enter(.square): standoff, square",
+      "cost": "keyword `on`; one list per (event, character or any, item or kind); entries are areas in priority order; at folder scope a character event's list is the any-character fallback"
+    },
+    {
+      "change": "dispatch by 'would draw'",
+      "example": "talk(market.wren): standoff is skipped once face_off has played, so wren_stall starts",
+      "cost": "no syntax; one rule: the first area in the answer pile (specific lists before kind-wide or any-character ones) whose new visit would draw a card starts the run; non-bark events only between runs"
+    },
+    {
+      "change": "barks",
+      "example": "event near(character) bark\non near: oskar_calls",
+      "cost": "keyword `bark`; bark areas have no options, with, ask or moves (compile error); a bark plays one card, never waits, and may play while a run waits for a pick"
+    },
+    {
+      "change": "the event's item in the run",
+      "example": "| {@event_item()} won't help here.",
+      "cost": "one built-in, no reserved name; saved with the run"
+    },
+    {
+      "change": "host interface",
+      "example": "send(event, character, item) -> started | barked | unanswered | busy | unknown_event",
+      "cost": "send and answering (peek over the answer pile) beside start(path), which stays for tests and tools"
+    }
+  ],
+  "engine_parts": [
+    {"name": "KreateImporter (EditorImportPlugin)", "role": "Compiles the story folder rooted at story.krt into a KreateStory resource; a change to any .krt reimports its root."},
+    {"name": "KreateStory (Resource)", "role": "Compiled story bytes plus the event, character and item tables the pickers and checks read."},
+    {"name": "KreateDirector (Node, autoload Kreate)", "role": "Owns the runtime and its statically allocated state across levels; send, answering, pick, get_value, set_value, save_state, load_state, bind_routine; emits line, bark, options, run_finished, host_call, unanswered."},
+    {"name": "KreateActor (Node)", "role": "Child of an NPC: which character it is (path plus name-line ID), bubble anchor, animation player and voice player; sends talk on click or interact() and receives its spoken lines."},
+    {"name": "KreateTrigger (Node)", "role": "Child of an Area2D: sends a declared event with its item or actor's character on enter, exit or click, with a player group and a repeat time."},
+    {"name": "KreateDialogBox (Control)", "role": "Default UI for lines, portraits and options; a game may replace it with its own Control on the director's signals."},
+    {"name": "KreateInspector (EditorInspectorPlugin)", "role": "Replaces the character, event and item properties with pickers filled from the story and shows what answers the node's event right now."},
+    {"name": "KreateDock (EditorDock)", "role": "Events tab (every event, its lists, the nodes sending it, Try), Cast tab (link the selected node to a character), Log tab (events from the running game and why each area answered or not)."},
+    {"name": "KreateDebugger (EditorDebuggerPlugin)", "role": "Carries the event log from the running game and pushes a recompiled story for a hot swap between steps."}
+  ],
+  "writer_steps": [
+    "Open market/wren.krt from the Kreate dock's Cast tab or any text editor.",
+    "Write the conversation area wren_stall.",
+    "Inside `character wren`, write `on talk: wren_stall` and save.",
+    "Check the dock's Events tab: `talk market.wren -> wren_stall, node Wren`.",
+    "Press Try on that row to play the conversation in the Log tab against a copy of the state.",
+    "If the row says there is no node, select Wren's sprite in the Scene dock and use Cast tab > This node is [market.wren] > Link.",
+    "For a beat that cuts into several characters (the standoff), write its area and put its name first in each character's `on talk` line."
+  ],
+  "designer_steps": [
+    "Add a KreateActor child to each NPC and pick its Character from the dropdown; set Bubble Anchor, Animation Player and Voice Player.",
+    "For a zone, add Area2D + CollisionShape2D + KreateTrigger, pick the Event (market.enter (Spot)) and the Item (.square), Fire On Enter.",
+    "For a bark, add an Area2D under the NPC with a KreateTrigger: Event near, Actor ../../KreateActor, Repeat After Ms.",
+    "For a new zone, add an item to `kind Spot` in the level's events.krt, then place its trigger.",
+    "Read the dock's Checks: every trigger names a declared event and item, every reachable speaker has a node in the scene."
+  ],
+  "safety": [
+    {"change": "area renamed, moved or deleted", "detected": "import (compile)", "shown": "unresolved name at the `on` line in the dock and Output; scenes are untouched"},
+    {"change": "card or option renamed", "detected": "never outside the script", "shown": "nothing to show: no node names one"},
+    {"change": "character renamed or moved", "detected": "import and scene load in the editor; run time send can't resolve it", "shown": "configuration warning on the KreateActor offering the character with the same name-line ID; project-wide scene check"},
+    {"change": "character deleted", "detected": "import (compile)", "shown": "errors at its spoken lines; actor warning"},
+    {"change": "event renamed or deleted", "detected": "import, scene load; run time unknown_event", "shown": "trigger warning, red entry in the Event picker, Log tab"},
+    {"change": "zone item renamed", "detected": "import, scene load", "shown": "trigger warning, red Item picker"},
+    {"change": "node renamed or moved", "detected": "nothing breaks", "shown": "identity is a property, not the node name"},
+    {"change": "NPC node deleted while its character speaks in a reachable answer", "detected": "scene save (dock checks)", "shown": "dock lists the speaker and the trigger that reaches it; at run time lines show without a bubble"},
+    {"change": ".krt moved within its folder", "detected": "never", "shown": "no line names a file"},
+    {"change": "nothing in the answer pile can draw", "detected": "run time", "shown": "send returns unanswered; the Log tab says why each area was skipped"},
+    {"change": "two `on` lines for one key, or an option in a bark area", "detected": "import (compile)", "shown": "error quoting the places"}
+  ],
+  "pros": [
+    "The scene never names a conversation: areas and cards can be renamed, split and re-ranked freely; the contract is a small set of declared, typed events, characters and items, all checked at import.",
+    "One line in the character's file answers 'what does Wren say now?', in order, with no priority numbers or ties; the Log tab explains every skip.",
+    "Writers who never programmed bind a conversation to an NPC with one `on` line and at most one Link click.",
+    "Story beats cut across characters and places (the standoff from three triggers) with the existing pile rule; a used-up beat steps aside by itself.",
+    "Barks fit the card model with one rule and can play beside a waiting conversation.",
+    "No new token or sigil; LL(2) stays."
+  ],
+  "cons": [
+    "Three keywords (39 in all) and a new concept between runs: the answer pile and 'would draw'.",
+    "A beat that cuts into many characters means editing each of their lists, and popular characters' `on` lines collect merge conflicts.",
+    "Designers pick an event, not a conversation, and need the editor runtime (inspector box, Try) to see what plays.",
+    "The market loses its menu walk between stalls; one new option title and three new bark lines.",
+    "Moving the standoff into its own area changes its lines' owner, which may cost their line IDs.",
+    "Busy events need a policy, and a fallback answer can't say who was clicked."
+  ],
+  "combines": "With idea a, the script's binding of a character to a node handle can replace the KreateActor's character property: a says who is who, c says what plays. With idea b, the importer, dock, pickers and actor component are shared, and a talk component can carry either an event (recommended) or a direct conversation link via start(path) for prototypes and cutscenes.",
+  "goals_changes": [
+    {"section": "Decided questions, Namespaces (extends Screenplay+ change 9)", "change": "add to the list of reference forms: \"`on e: a, b` the areas that answer event `e`\""},
+    {"section": "Decided questions, Which ink features to keep (optional)", "change": "add \"`on` lists replace a dispatcher knot\""}
+  ],
+  "keywords_added": ["event", "on", "bark"],
+  "unsure": [
+    "gdzig is not marked a fork of godot-zig on GitHub; it shares contributors, so 'fork' is lineage only.",
+    "gdzig has no wrapper for the GDExtension editor_add_plugin call; a tiny GDScript plugin.gd may be needed to instantiate the Zig EditorPlugin.",
+    "Whether gdzig dispatches editor virtuals (_parse_property, _import, _get_configuration_warnings) by name as it does _enterTree.",
+    "A folder-wide importer built from sibling .krt files is plausible but unverified; Godot imports per file.",
+    "EditorDock is experimental in Godot 4.7.",
+    ".tscn details (`;` comments, header without load_steps) are from memory.",
+    "Whether `kreate lines` keeps a character's name-line ID when its path changes, which the actor's character_key relies on.",
+    "Whether busy events should be dropped or queued, and whether areas should be allowed to declare `on` themselves for drop-in storylets."
+  ],
+  "market_main": "market/square.krt",
+  "tscn": "godot/market.tscn",
+  "ui": "godot/editor_ui.txt"
+}

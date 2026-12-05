@@ -1,0 +1,42 @@
+// market/hilde.krt: Old Hilde, the baker, and her bakery.
+
+// A note after the name line belongs to the character: the tools copy it
+// into every translation unit of a line she speaks. The `actor` line is not
+// text: translators never see it, and it is the same in every language.
+character hilde (dry, stern, warm)
+    | Old Hilde
+    /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    actor "Hilde"
+
+    // Hilde's sign in the square's menu (`with hilde.signpost`).
+    card signpost side
+        do again ? Go to Old Hilde's bakery
+            go hilde_stall
+    end card
+end character
+
+area hilde_stall
+    // Talking to Hilde's node starts this area.
+    on talk hilde
+
+// A passage, so once per visit; the variation moves on with every visit.
+card hello
+    hilde: (warm) | {stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
+end card
+
+card counter
+    // Once per visit: `gossip.this_visit` counts the picks in this visit.
+    do gossip again ? Ask Hilde what's new
+        needs gossip.this_visit == 0
+        hilde: (dry) | {cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
+
+    do again ? Buy a roll for 1 coin
+        needs coins >= 1
+        coins - 1
+        hilde: (warm) | Still warm. Eat it before the gulls do.
+
+    do again ? Back to the square
+        go square
+end card
+
+end area

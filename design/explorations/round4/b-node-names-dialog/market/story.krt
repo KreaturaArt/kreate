@@ -1,0 +1,34 @@
+// story.krt: the story file of one small game, draft "Screenplay+", idea b.
+//
+// A story is a folder. This file marks it; every other .krt file in it and
+// in its subfolders belongs to the story, except in `l10n/`, which holds the
+// translations. No line names a file, and no line names a Godot node.
+//
+//     showcase/
+//         story.krt          shared state                     the root scope
+//         harbour/           level 1                          namespace `harbour`
+//             mara.krt       Mara and her conversation        harbour.talk_mara
+//             pip.krt        Pip and every line he has        harbour.pip
+//         market/            level 2                          namespace `market`
+//             square.krt     the square, the market's state   market.square
+//             wren.krt       Wren and her spice stall         market.wren_stall
+//             oskar.krt      Oskar and his fish stall         market.oskar_stall
+//             hilde.krt      Old Hilde and her bakery         market.hilde_stall
+//         l10n/              story.pot, lines.lock, de.po, exports, previews
+//
+// b: In Godot, this file is the story. The importer compiles the whole folder
+// when this file or any file in it changes, into one KreateStory resource.
+// Project Settings > kreate > story names it once; nodes never name it.
+//
+// b: The game reaches only what is `public` (areas it starts, qualities it
+// reads or sets) and every character. Scenes link to these by the `# id:` tag
+// on their header, so a rename or a move inside the story breaks no link.
+// harbour/mara.krt changes the same way:
+//     character mara (stern, tired, warm)  # id: YEZE6
+//         public quality trust = 0  # id: QDR5K      (a quest log reads it)
+//     public area talk_mara  # id: WTTEF
+// and harbour/pip.krt gets `# id: 56RVX` (see pip.krt here).
+
+// b: public, the HUD shows the purse.
+public quality coins = 7  # id: T81RR
+quality ticket = no

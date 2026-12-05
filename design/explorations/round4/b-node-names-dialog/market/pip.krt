@@ -1,0 +1,41 @@
+// harbour/pip.krt, copied here because its header changed (idea b): Pip
+// gets an `# id:` tag like every character. His lines are unchanged and the
+// file stays in harbour/; this copy is only for reading.
+//
+// Pip has no conversation of his own; he turns up in other people's. His
+// side cards live in his character block, so all his lines are in this file,
+// and other cards bring them in by path:
+//     with pip.on_pier             Mara's conversation (same folder)
+//     with harbour.pip.at_market   the market square (another level)
+//
+// b: With no public area, Pip needs no KreateTalk. Both levels still need a
+// node that is Pip (a KreateActor in pip.tscn, instanced in each level), or
+// his lines have nowhere to show. The Kreate dock warns when an entry of a
+// scene can make Pip speak and the scene has no Pip.
+//
+// A side card here is looked up from here: its `needs` and lines see Pip's
+// names, then the harbour folder, then the root, whichever card it joins.
+// Its text prints the first time it joins during a visit to the joining
+// card's area; its options join on every step while its `needs` hold.
+
+character pip (cheerful)  # id: 56RVX
+    | Pip
+
+    // At the dock, from the second conversation with Mara on.
+    card on_pier side
+        needs talk_mara.times > 1
+        | Pip is fishing off the pier.
+
+        do wave again ? Wave at Pip
+            pip: (cheerful) | {stopping: Hiya! / Hiya again! / …}
+    end card
+
+    // At the market, once the player has waved at him on the pier.
+    card at_market side
+        needs wave
+        | Pip was weaving through the crowd, his pockets bulging.
+
+        do ? Ask Pip for a tip
+            pip: (cheerful) | Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+    end card
+end character

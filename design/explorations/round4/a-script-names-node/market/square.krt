@@ -1,0 +1,94 @@
+// market/square.krt: the market square, level `market`.
+//
+// Idea a-script-names-node: the script says what starts a conversation. The
+// `on` line below starts this area when the player walks into the node
+// whose group is "MarketGate" (an Area2D at the market's entrance). The level
+// designer only puts that zone in the group; nothing in the scene names this
+// file or this area. The game can still call start("market.square").
+//
+// Three merchants have stalls here, each in a file of their own (wren.krt,
+// oskar.krt, hilde.krt). Their signs join the square's menu by `with`, and
+// walking over to a stall is a `go`. Coming back is a new visit to the
+// square, so its passage plays again. Clicking a merchant in the scene starts
+// her stall directly (the `on talk` line in her file).
+
+// The market's shared state. Every file in this folder reads and changes it:
+// `feud` goes up whenever Wren and Oskar get at each other, `sided` is what
+// the player said when they made them choose.
+kind Side: .undecided, .wren, .oskar, .neither
+
+quality feud = 0
+quality sided = .undecided
+
+area square
+    // A handle in quotes is a node that is not a character: here the
+    // market's entrance zone. `enter` is one of the plugin's event words.
+    on enter "MarketGate"
+
+// A passage: once per visit. The crowd line is picked anew on every return.
+card noise
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only. Speakers from three files talk across the aisle.
+// Each spoken line reaches the node of its speaker's `actor` (bubble, cue
+// animation, voice clip); narration has no node.
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    wren: (sharp) | The fish were here first because nobody else could stand the smell.
+    oskar: (laughing) | Hear that? She counts my customers.
+    | At the bread stall, an old woman dusted the flour off her hands.
+    hilde: (dry) | Every morning. Like two gulls over one crust.
+    feud + 1
+end card
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// A card asks only from an option, and an option without a title runs by
+// itself when nothing else is offered, so the question comes at once.
+card standoff once
+    needs feud >= 3
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    wren: (sharp) | You've bought from both of us. So say it.
+    oskar: (booming) | Go on. Whose stall is the better one?
+
+    do
+        ask take_sides
+        // ink's gather: whatever the player said, Hilde steps in.
+        | Old Hilde pushed between them with a tray of buns.
+        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+        feud = 0
+end card
+
+card take_sides followup
+    do ? Side with Wren
+        sided = .wren
+        oskar: (sulking) | Fine. See if she'll fillet your supper.
+
+    do ? Side with Oskar
+        sided = .oskar
+        wren: (hurt) | Herring over saffron. Remarkable.
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+end card
+
+// The menu: the three stalls' signs, Pip from the harbour level, and the
+// way out. A `with` line takes a path, so a side card can live anywhere.
+// Pip speaks here, so the market scene needs a node for Pip's actor too;
+// the plugin finds that by following `with` and `go` from this area.
+card around
+    with wren.signpost, oskar.signpost, hilde.signpost
+    with harbour.pip.at_market
+
+    do again ? Leave the market
+        | You slipped out past the bread carts.
+        finish
+end card
+
+end area

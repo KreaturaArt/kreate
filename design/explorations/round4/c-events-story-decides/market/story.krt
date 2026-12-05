@@ -1,0 +1,29 @@
+// story.krt: the story file of the showcase, round 4 idea c ("the engine
+// sends events, the story decides"). This is `showcase/story.krt`, the root of
+// the story; it sits in market/ here only so the round-4 folder is complete.
+//
+// Changed against Screenplay+: the two events every level shares, and the
+// comment on how the game starts a conversation. Nothing else.
+//
+// The game never names an area or a card. Its nodes say who they are (a
+// KreateActor holds a character) and send events: the player talked to a
+// character, came near one, walked into a zone. An `on` line says which
+// conversations answer an event, most important first. The first one that
+// has a card to draw starts; if none has, nothing plays and the game is told.
+//
+//     on talk: standoff, wren_stall     inside `character wren`
+//
+// reads "when the player talks to Wren: the standoff if it has something to
+// play, else Wren's stall".
+
+quality coins = 7
+quality ticket = no
+
+// `character` means the event comes from a node that is a character. Inside
+// a character block, `on talk:` answers that character; at folder scope it
+// would answer every character that has no `on talk` of its own.
+event talk(character)
+
+// A bark: one card, lines only, no options; it never waits for the player and
+// may play while a conversation waits for a pick.
+event near(character) bark

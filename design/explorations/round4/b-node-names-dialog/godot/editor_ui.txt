@@ -1,0 +1,118 @@
+godot/editor_ui.txt: what writers and level designers see in the Godot editor (idea b).
+A sketch: no plugin exists. Godot's own panels are named as in Godot 4.7.
+
+1. The editor with market.tscn open and Wren selected
+-----------------------------------------------------
+
++- Scene ----------------+------------------------------------------+- Inspector --------------+
+| Market                 |                                          | Wren (CharacterBody2D)   |
+|  > Player              |           [ 2D viewport ]                |                          |
+|  v Gate                |                                          | v Kreate                 |
+|      Shape             |     (Wren)   [banner]   (Oskar)  (Hilde)  |   Is the character       |
+|      KreateTalk  [K]   |                                          |   [ Wren          v ] (1)|
+|  v Stalls              |              (Pip)                       |   Starts the talk        |
+|    > Wren  *selected*  |                                          |   [ wren_stall    v ] (2)|
+|    > Oskar             |                                          |   when [ clicked  v ]    |
+|    > Hilde             |                                          |   [ Open in script ]     |
+|      Banner            |                                          | > CharacterBody2D        |
+|  > Crowd               |                                          | > CollisionObject2D      |
+|  > Marks               |                                          |   ...                    |
+|  > UI                  |                                          |                          |
++- Kreate ---------------+                                          |                          |
+| story: res://story/story.krt   imported 14:02   0 errors          |                          |
+| +- Selected: Wren --------------------------------------------+   |                          |
+| | is Wren · starts wren_stall when clicked                     |   |                          |
+| | drop a character or a conversation here            [Unlink]  |   |                          |
+| +--------------------------------------------------------------+   |                          |
+| [Cast] [Conversations] [State] [Problems 1]                       |                          |
+|  Wren        sharp warm hurt disgusted     market.tscn: Wren      |                          |
+|  Oskar       booming laughing sulking      market.tscn: Oskar     |                          |
+|  Old Hilde   dry stern warm                market.tscn: Hilde     |                          |
+|  Pip         cheerful                      harbour, market        |                          |
+|  Captain Mara  stern tired warm            harbour.tscn: Mara     |                          |
++------------------------------------------------------------------+--------------------------+
+
+(1) Shown for any node by the Kreate inspector plugin. Picking "Wren" adds a KreateActor child
+    (one undo step); picking "none" removes it. A node inside an instanced NPC scene shows
+    "Wren (from wren.tscn)" read-only, with [Open wren.tscn].
+(2) Picking a conversation adds a KreateTalk child; "when" defaults from the node's type:
+    a CollisionObject2D/3D is "clicked", an Area2D/3D "player walks in".
+The Kreate dock sits in the left lower slot, under the Scene dock, so the writer sees the tree
+and the cast at once. [K] marks nodes with Kreate links in the Scene dock (an icon, set by the
+node class's icon; uncertain whether a child can badge its parent).
+
+2. Linking by dragging (the writer's way)
+-----------------------------------------
+
+  Scene dock: click "Hilde"              Kreate dock, Conversations tab
+                                          +----------------------------------------------+
+                                          |  square        market.tscn: Gate (walks in)  |
+                                          |  wren_stall    market.tscn: Wren (clicked)   |
+                                          |  oskar_stall   market.tscn: Oskar (clicked)  |
+                                          |  hilde_stall   not linked            <-- drag |
+                                          |  talk_mara     harbour.tscn: Mara (clicked)  |
+                                          +----------------------------------------------+
+                                                     |
+                                                     v  drop on "Selected: Hilde"
+                                                        or on the inspector's "Starts the talk"
+  +- Selected: Hilde ------------------------------------------+
+  | is Old Hilde · starts hilde_stall when clicked   [Undo ^Z] |
+  +-------------------------------------------------------------+
+
+  Double-clicking a row does the same for the selected node. Dropping on a node in the Scene dock
+  or in the viewport is not offered: Godot gives plugins no documented hook there (unsure).
+
+3. The KreateActor inspector (the level designer's way, in wren.tscn)
+---------------------------------------------------------------------
+
++- Inspector: KreateActor ---------------------------------+
+| Character        [ Wren                        v ]       |
+|                  market.wren · id 7AFEW                  |
+| Bubble Anchor    [ Bubble (Marker2D)           ]         |
+| Animation Player [ AnimationPlayer             ]         |
+| Voice Player     [ Voice (AudioStreamPlayer2D) ]         |
+| Idle Animation   [ idle                        v ]       |
+| Talk Animation   [ talk                        v ]       |
+| v Cues (from the story)                                  |
+|   sharp          [ talk_sharp                  v ]       |
+|   warm           [ talk_warm                   v ]       |
+|   hurt           [ talk_hurt                   v ]       |
+|   disgusted      [ talk_disgusted              v ]       |
+| v Speaks in                                              |
+|   market.square, market.wren_stall, market.oskar_stall   |
++----------------------------------------------------------+
+The animation lists come from the AnimationPlayer the actor points at.
+
+4. A broken link
+----------------
+
+The writer deleted `character hilde` (or dropped `public` from hilde_stall):
+
++- Inspector: KreateTalk ----------------------------------+
+| Entry   [ ! missing: market.hilde_stall (AAJYH) v ]      |
+|         No public area has this ID since the import at   |
+|         14:31. [Relink...] [Show in Problems]            |
+| Start On [ clicked v ]                                   |
++----------------------------------------------------------+
+Scene dock: the KreateTalk row shows Godot's yellow warning triangle (configuration warning).
+
++- Kreate: Problems 3 -----------------------------------------------------------------+
+| ! market.tscn  Stalls/Hilde/KreateTalk   links AAJYH (was market.hilde_stall): gone  |
+| ! hilde.tscn   KreateActor               links HW5YG (was market.hilde): gone        |
+| ! market.tscn  market.square can make hilde speak; no node in this scene is hilde    |
+|   [Relink...] picks from public areas new in this import: bakery (8KQ2D)             |
++---------------------------------------------------------------------------------------+
+
+A rename shows no problem, only a note in the import log:
+| i  renamed: market.wren_stall -> market.spice_stall (3HN0M); 1 node follows           |
+
+5. While the game runs (Debugger > Kreate tab)
+----------------------------------------------
+
++- Debugger: Kreate ---------------------------------------------------------+
+| area market.square (visit 2)   card around   picks 14                      |
+| last line: wren (sharp) "Oskar! Your ice ..."   -> Stalls/Wren   id P2QXE  |
+| offered: Go to Wren's spice stall / ... / Leave the market                 |
+| unbound host routines: none     reloaded story at 14:40 (wren.krt)         |
+| [Save state] [Load state] [Set quality...]                                 |
++----------------------------------------------------------------------------+

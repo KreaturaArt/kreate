@@ -1,0 +1,64 @@
+// market/oskar.krt: Oskar, the fishmonger, and his stall. Round 4, idea c.
+//
+// Two events reach Oskar: talking to him starts a conversation, coming near
+// his stall plays a bark, one line over his head that doesn't stop the
+// player.
+
+character oskar (booming, laughing, sulking)
+    | Oskar
+
+    on talk: standoff, oskar_stall
+    on near: oskar_calls
+end character
+
+area oskar_stall
+
+// The outcome of the square's standoff, remembered for good.
+card hello
+    if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
+    else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
+    else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
+end card
+
+// Another character's history: Oskar smells Wren's pepper on the player.
+card pepper_nose once
+    needs wren_stall.pepper
+    oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+    feud + 1
+end card
+
+card counter
+    do herring again ? Buy a herring for 2 coins
+        needs coins >= 2
+        coins - 2
+        give(.herring)
+        oskar: | Wrapped in yesterday's news. Enjoy.
+
+    do again ? Back to the square
+        finish
+end card
+
+end area
+
+// New in round 4: Oskar's bark. A bark plays one card of its area and never
+// offers options, so this area holds passages only. Each bark is a new visit,
+// so a passage can play in every bark; `shuffle` draws a random playable one.
+// The game decides how often it asks (the trigger's repeat time).
+area oskar_calls shuffle
+
+card fresh
+    needs sided != .wren
+    oskar: (booming) | Herring! Fresh herring!
+end card
+
+card cod
+    needs sided != .wren
+    oskar: (laughing) | Cod as long as your arm!
+end card
+
+card sulk
+    needs sided == .wren
+    oskar: (sulking) | Herring. For some people.
+end card
+
+end area

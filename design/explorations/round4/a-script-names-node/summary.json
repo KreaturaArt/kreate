@@ -1,0 +1,103 @@
+{
+  "slug": "a-script-names-node",
+  "name": "Script names the node",
+  "pitch": "Each character names its node group in its own file (`actor \"Wren\"`) and each conversation says what starts it (`on talk wren`, `on enter \"MarketGate\"`); the Godot plugin finds those groups in whatever scene is loaded and checks every open scene against the story. Level scenes hold nothing but Godot groups, so renaming or moving nodes, scenes, areas and cards breaks nothing.",
+  "who_links": "The writer, in the .krt (one `actor` line, one `on` line), plus one group on the node, which the writer adds with the Kreate dock's Link button or the level designer ticks in Godot's Groups tab.",
+  "krt_changes": [
+    {
+      "change": "actor line in a character",
+      "example": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"",
+      "cost": "keyword `actor`; rules: at most one per character, handle is 1-64 bytes of [A-Za-z0-9_], unique in the story; no actor means offstage"
+    },
+    {
+      "change": "on line opening an area",
+      "example": "area wren_stall\n    on talk wren",
+      "cost": "keyword `on`; event words (talk, enter) are host vocabulary, not keywords; rules: before quality lines, at most 8 per area, one area per (event, target) in the story, a character target needs an actor"
+    },
+    {
+      "change": "handle target for non-character nodes",
+      "example": "area square\n    on enter \"MarketGate\"",
+      "cost": "no keyword; rule: a quoted handle must not be a character's actor handle"
+    },
+    {
+      "change": "binding table in the host interface",
+      "example": "(compiled) market.wren -> \"Wren\"; talk wren -> market.wren_stall",
+      "cost": "cards.md §10 text; §2.4 strings also serve as host handles"
+    }
+  ],
+  "engine_parts": [
+    {"name": "KreateStory (Resource)", "role": "The compiled story with its binding table of actors and starts."},
+    {"name": "KreateImporter (EditorImportPlugin)", "role": "Compiles the story folder when any .krt changes and reports errors with file and line."},
+    {"name": "KreateDirector (Node, autoload Kreate)", "role": "Runs the story, resolves actor groups on scene_changed, connects enter zones, exposes talk/pick/state and emits line_spoken, options_offered, routine_called."},
+    {"name": "KreateDialogBox (Control)", "role": "Default UI with bubbles at the speaker node, cue animations and voice by line ID; replaceable by the game."},
+    {"name": "KreateEditorPlugin (EditorPlugin)", "role": "Registers the parts, syncs global groups, keeps a scene index and checks the edited scene live and on save."},
+    {"name": "KreateDock (EditorDock)", "role": "Cast, Starts and Problems tabs for the open scene, with Link selected node and Play from here."},
+    {"name": "KreateInspector (EditorInspectorPlugin)", "role": "Shows on a linked node who it is, what it starts and which cue animations are missing."},
+    {"name": "KreateDebugger (EditorDebuggerPlugin)", "role": "Hot-reloads the story into the running game and shows live bindings and qualities."}
+  ],
+  "writer_steps": [
+    "In market/wren.krt, under Wren's name line, type `actor \"Wren\"` (or let step 4 add it).",
+    "Under `area wren_stall`, type `on talk wren` and save; errors show in the editor or the Kreate dock's Problems tab.",
+    "Open levels/market.tscn from the FileSystem dock; the Kreate dock's Cast tab shows Wren as missing.",
+    "Click Wren's sprite in the 2D viewport, press Link selected node as Wren in the Kreate dock, save the scene.",
+    "In the Starts tab press Play from here on wren_stall, or press F6 and click Wren."
+  ],
+  "designer_steps": [
+    "Instance the NPC scene, place it and name it anything.",
+    "In the Node dock's Groups tab, tick Wren under Global Groups (or use the Kreate dock's Link as).",
+    "For a trigger zone, add an Area2D with a CollisionShape2D and tick MarketGate.",
+    "Name the NPC's AnimationPlayer animations after the cues; the Inspector lists missing ones.",
+    "Save; the Kreate dock shows no errors. Never open a .krt."
+  ],
+  "safety": [
+    {"change": "node renamed or moved", "detected": "never needed", "shown": "nothing breaks; the Inspector still says which character the node is"},
+    {"change": "node deleted or group unticked", "detected": "editor at once (node_removed) or on save; scene load", "shown": "toast and Problems row naming the character and the areas she speaks in; at run time push_error once and lines fall back to the dialog box"},
+    {"change": "node duplicated (Ctrl+D copies groups)", "detected": "editor at once (node_added); scene load", "shown": "Problems: 2 nodes are Wren, Select both; at run time the first in tree order plus push_error"},
+    {"change": "group typed by hand with a typo", "detected": "editor on save", "shown": "Problems: no line names group wren, did you mean Wren, with a Rename group button"},
+    {"change": "scene file moved or renamed", "detected": "never needed", "shown": "nothing breaks: no line names a scene"},
+    {"change": "character renamed in the script", "detected": "writing time", "shown": "compile errors on its spoken lines and `on` lines; scenes unaffected because the handle is unchanged"},
+    {"change": "actor handle changed in the script", "detected": "import (compared with the previous binding table)", "shown": "Problems: 1 scene still has Wren, with a Rename group in scenes button"},
+    {"change": "character deleted", "detected": "writing time; import", "shown": "compile errors; then the unclaimed group with a Remove group button"},
+    {"change": "area renamed or deleted", "detected": "import", "shown": "nothing in a scene breaks; the Starts tab updates"},
+    {"change": ".krt moved to another folder", "detected": "writing time or import", "shown": "compile errors on changed go/with paths; handles and scenes unaffected"},
+    {"change": "two areas start on the same event and target", "detected": "writing time", "shown": "compile error naming both lines"},
+    {"change": "cue without animation", "detected": "editor", "shown": "Inspector marks the cue; at run time the cue is ignored with one push_error"},
+    {"change": "speaker node freed mid-conversation", "detected": "run time", "shown": "ObjectId resolves to null; lines fall back to the dialog box; no crash"}
+  ],
+  "pros": [
+    "Level scenes hold no kreate class, resource or property, only Godot groups, so they open without the plugin and designers use Godot's own Groups UI.",
+    "Renaming or moving nodes, scenes, areas and cards breaks nothing; only a handle can go stale.",
+    "A writer's file says everything about a character, including its node and what starts its conversation, and a writer can link an NPC with one line and one click.",
+    "The story declares its needs statically, so the plugin checks which characters, cues and zones each scene needs and catches deleted nodes, Ctrl+D copies and typos.",
+    "`actor` and `on` are engine-neutral; only the event words and handle lookup are Godot's."
+  ],
+  "cons": [
+    "Two more keywords (38 in all), and an event vocabulary the compiler can't check alone.",
+    "One area per (event, target) in the whole story: per-level variants of a character's conversation must branch inside one area.",
+    "Groups copy easily by accident and Godot has no signal for group edits, so some problems show only on save.",
+    "Writers who link nodes edit .tscn files, which can conflict with the designer's edits.",
+    "Handles are a second, string namespace beside paths; outside Godot a typo can't be detected.",
+    "The plugin writes global groups into project.godot on import."
+  ],
+  "combines": "With B, B's actor component can become a dropdown over A's declared handles that just sets the group, and B's talk component can replace an `on` line where teams prefer scene-side starts, with a start defined on both sides being an error. With C, A's `on EVENT TARGET` becomes C's event binding with a dispatcher instead of the one-area-per-pair rule, and A's actor groups give C its node identities.",
+  "goals_changes": [
+    {
+      "section": "Decided questions, Namespaces (on top of Screenplay+'s change 9)",
+      "change": "\"…, `mara:` before a text line its speaker,\" → \"…, `mara:` before a text line its speaker, `on talk mara` the character whose node starts an area,\""
+    }
+  ],
+  "keywords_added": ["actor", "on"],
+  "unsure": [
+    "The project.godot format for global groups ([global_group] section) is a guess; global groups exist since Godot 4.3.",
+    "EditorDock and EditorPlugin.add_dock are in the 4.7 docs; older versions need the deprecated add_control_to_dock.",
+    "Node has no signal for group changes (none found in the 4.7 docs), so group edits are seen on save, on selection change or on refresh.",
+    "Whether reimporting story.krt from resources_reimported (deferred) is a clean chain; the docs forbid reimport_files during an import.",
+    "Godot 4.6+ writes unique_id per node in .tscn, but the 4.7 Node docs expose no script API for it, so it can't serve as a handle.",
+    "gdzig (Zig 0.17.1, Godot 4.7.2) shows class, method, property and signal registration in its examples, but no editor-plugin or importer virtual overrides; GitHub doesn't show it as a fork of godot-zig.",
+    "The .tscn excerpt's attribute order and ids are written by hand.",
+    "Adding `on talk` to the three stalls is a behaviour addition: merchants can be clicked directly."
+  ],
+  "market_main": "market/square.krt",
+  "tscn": "godot/market.tscn",
+  "ui": "godot/editor_ui.txt"
+}

@@ -1,0 +1,35 @@
+// story.krt: the story file of one small game, draft "Screenplay+",
+// with the adjustments of round 4 idea a-script-names-node.
+//
+// A story is a folder. This file marks it; every other .krt file in it and
+// in its subfolders belongs to the story, except in `l10n/`, which holds the
+// translations. No line names a file. Files in one folder share its names; a
+// subfolder is a namespace, and from outside its names start with the
+// folder's name.
+//
+//     showcase/
+//         story.krt          shared state                     the root scope
+//         harbour/           level 1                          namespace `harbour`
+//             mara.krt       Mara and her conversation        harbour.talk_mara
+//             pip.krt        Pip and every line he has        harbour.pip
+//         market/            level 2                          namespace `market`
+//             square.krt     the square, the market's state   market.square
+//             wren.krt       Wren and her spice stall         market.wren_stall
+//             oskar.krt      Oskar and his fish stall         market.oskar_stall
+//             hilde.krt      Old Hilde and her bakery         market.hilde_stall
+//         l10n/              story.pot, lines.lock, de.po, exports, previews
+//
+// A character is declared in the folder of the level it belongs to, in its
+// own file, next to its conversation. A character who speaks in the cards of
+// several levels would be declared here, at the root.
+//
+// The script names the engine's nodes; no line names a scene. Each
+// character with a body says which node group is its body (`actor "Mara"`),
+// and each conversation says what starts it (`on talk mara`,
+// `on enter "MarketGate"`). The Godot plugin finds those groups in
+// whatever scene is loaded. The game can still start any area by path,
+// start("market.square"); the story shows lines and options until a
+// `finish`, then idles and keeps everything.
+
+quality coins = 7
+quality ticket = no

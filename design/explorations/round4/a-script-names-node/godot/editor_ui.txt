@@ -1,0 +1,119 @@
+Editor UI sketch, idea a-script-names-node (text only; no editor exists).
+The market scene is open. Everything below is the plugin's, except (3), which is
+Godot's own Node dock with the plugin's global groups in it.
+
+
+(1) Kreate dock (EditorDock, right slot), tab "Cast". The rows are the story's
+    characters and starts; the status column is for the scene open right now.
+
++-- Kreate ------------------------------------------------------------------+
+| [Cast] [Starts] [Problems 1]          story: res://story/story.krt  [⟳]    |
+|----------------------------------------------------------------------------|
+| Character      Actor        In market.tscn             Speaks here           |
+|----------------------------------------------------------------------------|
+| ✔ Wren         "Wren"       Stalls/SpiceSeller         square, wren_stall    |
+| ✔ Oskar        "Oskar"      Stalls/Oskar               square, oskar_stall   |
+| ✘ Hilde        "Hilde"      missing                    square, hilde_stall   |
+|                             [Link selected node as Hilde]                    |
+| ✔ Pip          "Pip"        Pip                        square (at_market)    |
+| · Mara         "Mara"       not needed here            -                     |
+|----------------------------------------------------------------------------|
+| Selected: Stalls/Baker (Sprite2D)                                            |
+|   [Link as ▾ Hilde]   [Open hilde.krt]                                       |
++----------------------------------------------------------------------------+
+
+    "Speaks here" is the plugin's reachability walk: from the starts whose
+    handles are in this scene (MarketGate, Wren, Oskar, Hilde) along `go`,
+    `ask` and `with` to every speaker. "not needed here" means no reachable
+    card in this scene has Mara speak.
+
+    [Link selected node as Hilde] adds the group "Hilde" to the selected node
+    (persistent, through EditorUndoRedoManager, so Ctrl+Z takes it back). If
+    hilde.krt had no `actor` line yet, the button reads
+    [Add actor "Hilde" to hilde.krt and link] and writes that one line under
+    her name line; nothing else in the file changes.
+
+
+(2) Kreate dock, tab "Starts".
+
++-- Kreate ------------------------------------------------------------------+
+| [Cast] [Starts] [Problems 1]                                                 |
+|----------------------------------------------------------------------------|
+| Area                 On      Target          In market.tscn       Source     |
+|----------------------------------------------------------------------------|
+| ✔ market.square      enter   "MarketGate"    Gate (Area2D)        square:26  |
+| ✔ market.wren_stall  talk    wren            Stalls/SpiceSeller   wren:24    |
+| ✔ market.oskar_stall talk    oskar           Stalls/Oskar         oskar:17   |
+| ✘ market.hilde_stall talk    hilde           Hilde has no actor   hilde:20   |
+| · harbour.talk_mara  talk    mara            other scene          mara:25    |
+|----------------------------------------------------------------------------|
+| [▶ Play from here: market.square]  (runs the scene, starts the area)        |
++----------------------------------------------------------------------------+
+
+
+(3) Godot's Node dock, Groups tab, with Stalls/SpiceSeller selected. The
+    global groups come from project.godot, written by the plugin on import.
+
++-- Node -----------------------------------------+
+| [Signals] [Groups]                              |
+|-------------------------------------------------|
+| [+ Add group]   filter: [            ]          |
+| Global Groups                                   |
+|   [x] Wren        kreate: actor of market.wren  |
+|   [ ] Oskar       kreate: actor of market.oskar |
+|   [ ] Hilde       kreate: actor of market.hilde |
+|   [ ] Pip         kreate: actor of harbour.pip  |
+|   [ ] Mara        kreate: actor of harbour.mara |
+|   [ ] MarketGate  kreate: on enter, starts ...  |
+|   [ ] player                                    |
+| Scene Groups                                    |
+|   (none)                                        |
++-------------------------------------------------+
+
+
+(4) Inspector, top, for any node in a kreate group (EditorInspectorPlugin,
+    custom control added in _parse_begin). The rest is Godot's inspector.
+
++-- Inspector ----------------------------------------------------+
+| SpiceSeller (Sprite2D)                                          |
+| +-- kreate ---------------------------------------------------+ |
+| | This node is Wren (market/wren.krt:10).                     | |
+| | Talking to it starts market.wren_stall.                     | |
+| | Cues: sharp ✔  warm ✔  hurt ✔  disgusted ✘ no animation     | |
+| | [Open wren.krt]  [Unlink]                                   | |
+| +-------------------------------------------------------------+ |
+| Transform ...                                                   |
++-----------------------------------------------------------------+
+
+
+(5) What a level designer sees on a delete, the moment it happens (toast via
+    EditorInterface.get_editor_toaster().push_toast, severity error), and in
+    the Problems tab until it is fixed.
+
+  +----------------------------------------------------------------------+
+  | ✘ Deleted Stalls/Hilde: it was Hilde's actor (market/hilde.krt:9).   |
+  |   Hilde speaks in market.square and market.hilde_stall. Ctrl+Z, or   |
+  |   link another node in the Kreate dock.                              |
+  +----------------------------------------------------------------------+
+
++-- Kreate: Problems ---------------------------------------------------------+
+| ✘ market.tscn  Hilde has no actor here; she speaks in 2 reachable areas    |
+|                [Select a node and link]                                     |
+| ✘ market.tscn  Wren's actor has no animation "disgusted" (cue, wren.krt:8) |
+| ✘ market.tscn  2 nodes are "Oskar": Stalls/Oskar, Stalls/Oskar2            |
+|                [Select both]   (Ctrl+D copies groups)                       |
+| ? market.tscn  Node Baker is in group "hilde", which no line names.        |
+|                Did you mean "Hilde"?  [Rename group to Hilde]               |
++----------------------------------------------------------------------------+
+
+
+(6) Debugger, tab "Kreate" (EditorDebuggerPlugin), while the game runs.
+
++-- Debugger: Kreate ----------------------------------------------+
+| Run: market.wren_stall, card counter       story: reloaded 14:02 |
+| Bindings in current scene (resolved on scene_changed):           |
+|   Wren -> /root/Market/Stalls/SpiceSeller                        |
+|   Oskar -> /root/Market/Stalls/Oskar                             |
+|   Hilde -> (none)  ✘ lines fall back to the dialog box           |
+| Qualities: coins = 3   market.feud = 2   market.sided = .undecided |
++------------------------------------------------------------------+

@@ -1,0 +1,163 @@
+// harbour.krt: the Screenplay+ showcase's harbour level (story.krt,
+// harbour/mara.krt and harbour/pip.krt), written in today's design/cards.md.
+//
+// Same text and behaviour as far as cards.md allows. `// GAP:` marks what
+// cards.md can't express and what is lost. `// NOTE:` marks a workaround
+// that keeps the behaviour. Checked by reading only: no parser exists.
+//
+// GAP: a story is one file (cards.md §3.1): no folders, no story.krt, no
+// namespaces. This file and market.krt run only as one file, market.krt
+// appended after this one. Names must be unique across both, and paths
+// lose their level: `talk_mara.wave`, not `harbour.pip.wave`.
+//
+// GAP: there are no characters. A speaker is a tag convention between
+// writer and game (`# speaker: mara`, `# cue: stern` after the line). The
+// compiler can't check that `mara` exists or that `stern` is one of her
+// cues, so a typo reaches the game. Names and cues are the story tags below:
+// data for the game, not lines a translator gets as names. Story tags exist
+// only at the top of the one file, so the market's cast is here too, and
+// they also arrive with the first printed line (cards.md §9.3).
+//
+// GAP: no line IDs, catalogs, `{plural}` or `///` notes. A translation tool
+// has to find the `|` and `?` lines itself; an ID would come from position
+// or a hand-written tag, and a speaker only from the tag convention.
+
+# cast: mara / Captain Mara / stern, tired, warm
+# cast: pip / Pip / cheerful
+# cast: wren / Wren / sharp, warm, hurt, disgusted
+# cast: oskar / Oskar / booming, laughing, sulking
+# cast: hilde / Old Hilde / dry, stern, warm
+
+// story.krt's shared state.
+coins = 7
+ticket = no
+
+// Mara's `quality trust`. With no character scope it is a global named
+// after her: `mara_trust`, not `mara.trust`.
+mara_trust = 0
+
+// GAP: `finish` ends the story for good (cards.md §5.4), and the host has
+// no start(path). The workaround: the story starts here and comes back here
+// after each conversation. The game starts one with go(talk_mara) between
+// steps (cards.md §10) and stops calling step() once the current area is
+// `idle` again. The story never finishes, so a stand-alone reader never
+// ends, and each return here costs one pick (the fallback below), which
+// `turns()` and every `.ago` count.
+area idle
+
+card wait again
+    // A fallback: taken by itself, so the step ends without a menu.
+    do again
+end card
+
+end area
+
+// Mara's conversation. Its qualities start again on every visit, that is,
+// in every conversation.
+// NOTE: `asked_ferry` stands in for `ferry.this_visit`; `pip_seen` prints
+// Pip's text once per conversation, as Screenplay+ prints side text once per
+// visit.
+area talk_mara(asked_ferry = no, pip_seen = no)
+
+// An arrival card plays once per visit.
+// NOTE: areas don't count their visits, so this card's count stands in for
+// `talk_mara.times`: `greeting` is the number of this conversation.
+card greeting arrival
+    if greeting == 1: | You're late.
+    # speaker: mara
+    # cue: stern
+    else if greeting <= 3: | Back again?
+    # speaker: mara
+    else: | You again. Every day, you.
+    # speaker: mara
+    # cue: tired
+    // GAP: no `plural`: English's two forms only. A language with other
+    // forms can't give its own, and a translator sees an `if`, not a plural.
+    | You count your purse: {coins} {if coins == 1: coin / coins}.
+end card
+
+// The menu. A card plays once unless it says `again`.
+card chat again
+    // GAP: Pip's lines can't live in a Pip file or character. A side card
+    // joins only cards of its own area, every one with options (Mara's
+    // question back too), and its options come before the card's own. So
+    // Pip is written into Mara's menu, where `with pip.on_pier` stood.
+    if greeting > 1 and pip_seen == no: | Pip is fishing off the pier.
+    pip_seen = yes
+
+    // NOTE: once per conversation is a flag plus `again`: `asked_ferry` is
+    // an area quality, so each conversation starts it at `no`.
+    do again ? Ask about the ferry
+        needs asked_ferry == no
+        asked_ferry = yes
+        | Leaves at dusk.
+        # speaker: mara
+        // NOTE: `ask` becomes `then`. The answers can't come back into this
+        // option, so "Think on it." (ink's gather) is a follow-up card of its
+        // own, and each answer names it.
+        then come_along
+
+    do ? Pay the fare
+        needs coins >= 5
+        needs not ticket
+        coins - 5
+        ticket = yes
+        | Aboard, then.
+        # speaker: mara
+        // GAP: `///` is reserved as an error, so this note to translators and
+        // voice actors is a comment that every tool drops:
+        // Nautical and curt; Mara is not friendly yet.
+        // NOTE: no `also:`. Two rows test the condition twice; the text comes
+        // first, so the effect can't change what the second test sees.
+        if mara_trust >= 1: | Glad it's you.
+        # speaker: mara
+        # cue: warm
+        if mara_trust >= 1: mara_trust + 1
+
+    // Once in the whole story: a plain option is used up for good.
+    do ? Show the gull feather
+        needs mara_trust >= 2
+        | My brother's. Keep it.
+        # speaker: mara
+
+    // Pip, from the second conversation on.
+    do wave again ? Wave at Pip
+        needs greeting > 1
+        | {stopping: Hiya! / Hiya again! / …}
+        # speaker: pip
+        # cue: cheerful
+
+    do again ? Leave
+        // NOTE: `greeting.ago` stands in for `talk_mara.ago`: the greeting
+        // plays as the conversation starts, so it counts the picks since,
+        // the nested answer and this pick included.
+        if greeting.ago > 2: | Finally.
+        # speaker: mara
+        else: | Already?
+        # speaker: mara
+        // GAP: `finish` would end the story; `go idle` ends the run instead.
+        go idle
+end card
+
+// Mara's question back. Never drawn: only a `then` shows it. Its options are
+// `again` because the ferry question comes back in every conversation.
+card come_along followup
+    do again ? Can I come along?
+        | If you pay.
+        # speaker: mara
+        # cue: warm
+        mara_trust + 1
+        then think_on_it
+
+    do again ? Never mind.
+        then think_on_it
+end card
+
+// ink's gather after Mara's question. It has no options, so after it the
+// pile brings the menu back.
+card think_on_it followup
+    | Think on it.
+    # speaker: mara
+end card
+
+end area

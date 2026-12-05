@@ -1,0 +1,294 @@
+// market.krt: the Screenplay+ showcase's market level (market/square.krt,
+// wren.krt, oskar.krt, hilde.krt and Pip's market lines from
+// harbour/pip.krt), written in today's design/cards.md.
+//
+// Same text and behaviour as far as cards.md allows; `// GAP:` and
+// `// NOTE:` as in harbour.krt. Checked by reading only: no parser exists.
+//
+// GAP: a story is one file. This file runs only appended to harbour.krt: it
+// reads `coins` and `talk_mara.wave` from there, ends a run in its `idle`
+// area, and its cast sits in harbour.krt's story tags. The level's four
+// files become one, with no `market` namespace and no file per merchant.
+//
+// GAP: Wren, Oskar and Hilde are not declarations. A speaker is a tag, as in
+// harbour.krt: unchecked, and each spoken line takes two or three lines.
+
+// The market's shared state. `feud` goes up whenever Wren and Oskar get at
+// each other, `sided` is what the player said when they made them choose.
+kind Side: undecided, wren, oskar, neither
+
+feud = 0
+sided = .undecided
+
+// Haggling: every haggle in this visit takes 2 coins off, down to 1.
+// NOTE: no `this_visit`. `wren_stall.haggles` is an area quality, so each
+// visit to the stall starts it at 0, and the Haggle option adds one.
+formula pepper_price = max(5 - 2 * wren_stall.haggles, 1)
+
+// ---------------------------------------------------------------------------
+// The square. The game starts it with go(square) (see harbour.krt's `idle`).
+// Coming back from a stall is a new visit, so its arrival card plays again.
+// ---------------------------------------------------------------------------
+
+// NOTE: `pip_seen` prints Pip's text once per visit to the square.
+area square(pip_seen = no)
+
+// Once per visit. The crowd line is picked anew on every return.
+card noise arrival
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only: a plain card plays once in the whole story.
+card quarrel
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    | Oskar! Your ice is melting into my saffron again.
+    # speaker: wren
+    # cue: sharp
+    | Then move your saffron, Wren. The fish were here first.
+    # speaker: oskar
+    # cue: booming
+    | The fish were here first because nobody else could stand the smell.
+    # speaker: wren
+    # cue: sharp
+    | Hear that? She counts my customers.
+    # speaker: oskar
+    # cue: laughing
+    | At the bread stall, an old woman dusted the flour off her hands.
+    | Every morning. Like two gulls over one crust.
+    # speaker: hilde
+    # cue: dry
+    feud + 1
+end card
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// NOTE: `then` is a row of the card itself, so the question comes at once,
+// with no untitled `do`. The answers can't come back here, so Hilde's lines
+// after the question (ink's gather) are a follow-up card each answer names.
+card standoff
+    needs feud >= 3
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    | You've bought from both of us. So say it.
+    # speaker: wren
+    # cue: sharp
+    | Go on. Whose stall is the better one?
+    # speaker: oskar
+    # cue: booming
+    then take_sides
+end card
+
+card take_sides followup
+    do ? Side with Wren
+        sided = .wren
+        | Fine. See if she'll fillet your supper.
+        # speaker: oskar
+        # cue: sulking
+        then hilde_steps_in
+
+    do ? Side with Oskar
+        sided = .oskar
+        | Herring over saffron. Remarkable.
+        # speaker: wren
+        # cue: hurt
+        then hilde_steps_in
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+        then hilde_steps_in
+end card
+
+// ink's gather: whatever the player said, Hilde steps in. No options, so the
+// pile brings the menu next.
+card hilde_steps_in followup
+    | Old Hilde pushed between them with a tray of buns.
+    | Enough, the pair of you. Eat something. You too, child.
+    # speaker: hilde
+    # cue: stern
+    feud = 0
+end card
+
+// The menu: the three stalls, Pip from the harbour, and the way out.
+// GAP: the signs can't live with their merchants, nor Pip's lines with Pip.
+// A side card joins only cards of its own area, every one with options
+// (`take_sides` too), and its options come before the card's own. So the
+// signs and Pip are options of this card, written here in the square.
+card around again
+    // Pip, once the player has waved at him on the pier.
+    // NOTE: on one line this is 103 columns. cards.md §5.5 lets the row start
+    // on the line after the `:`, but §2.2 says the formatter keeps a guarded
+    // text line on one line; cards.md doesn't say which wins.
+    if talk_mara.wave > 0 and pip_seen == no:
+        | Pip was weaving through the crowd, his pockets bulging.
+    pip_seen = yes
+
+    do again ? Go to Wren's spice stall
+        go wren_stall
+
+    do again ? Go to Oskar's fish stall
+        go oskar_stall
+
+    do again ? Go to Old Hilde's bakery
+        go hilde_stall
+
+    do ? Ask Pip for a tip
+        needs talk_mara.wave > 0
+        | Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+        # speaker: pip
+        # cue: cheerful
+
+    do again ? Leave the market
+        | You slipped out past the bread carts.
+        // GAP: `finish` would end the story; `go idle` ends the run instead.
+        go idle
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// wren.krt: Wren, who sells spices, and her stall.
+// ---------------------------------------------------------------------------
+
+area wren_stall(haggles = 0)
+
+// The outcome of the square's standoff, remembered for good. Once per visit.
+card hello arrival
+    if sided == .wren: | There's my champion. Pepper for you?
+    # speaker: wren
+    # cue: warm
+    else if sided == .oskar: | Oh. Oskar's friend.
+    # speaker: wren
+    # cue: hurt
+    else: | Pepper, saffron, cinnamon! Smell that.
+    # speaker: wren
+end card
+
+// Another character's history: Wren smells what was bought at Oskar's.
+card fish_smell
+    needs oskar_stall.herring > 0
+    | Is that herring? You smell like Oskar's ice box.
+    # speaker: wren
+    # cue: disgusted
+    feud + 1
+end card
+
+card counter again
+    // GAP: no `plural` (twice in this card): English's two forms only.
+    do pepper again ? Buy pepper for {pepper_price} {if pepper_price == 1: coin / coins}
+        needs coins >= pepper_price
+        coins - pepper_price
+        | Mind your nose on the way home.
+        # speaker: wren
+        # cue: warm
+
+    do again ? Haggle
+        needs pepper_price > 1
+        haggles + 1
+        | {pepper_price} {if pepper_price == 1: coin / coins}, then. And I'm being generous.
+        # speaker: wren
+        # cue: sharp
+
+    do again ? Back to the square
+        go square
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// oskar.krt: Oskar, the fishmonger, and his stall.
+// ---------------------------------------------------------------------------
+
+area oskar_stall
+
+// The outcome of the square's standoff, remembered for good. Once per visit.
+card hello arrival
+    if sided == .oskar: | My friend! The fattest herring, just for you.
+    # speaker: oskar
+    # cue: booming
+    else if sided == .wren: | Wren's champion. What do you want?
+    # speaker: oskar
+    # cue: sulking
+    else: | Herring! Cod! Eel, if you're brave!
+    # speaker: oskar
+    # cue: booming
+end card
+
+// Another character's history: Oskar smells Wren's pepper on the player.
+card pepper_nose
+    needs wren_stall.pepper > 0
+    | Pepper! You've been at Wren's. Don't sneeze on my fish.
+    # speaker: oskar
+    # cue: laughing
+    feud + 1
+end card
+
+card counter again
+    do herring again ? Buy a herring for 2 coins
+        needs coins >= 2
+        coins - 2
+        | Wrapped in yesterday's news. Enjoy.
+        # speaker: oskar
+
+    do again ? Back to the square
+        go square
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// hilde.krt: Old Hilde, the baker, and her bakery.
+// ---------------------------------------------------------------------------
+
+// GAP: no character note. Screenplay+'s `///` after Hilde's name line goes
+// into every translation unit she speaks; here it is a comment no tool reads:
+// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+
+// NOTE: `gossiped` stands in for `gossip.this_visit`.
+area hilde_stall(gossiped = no)
+
+// Once per visit; the variation moves on with every visit.
+// NOTE: the inline `{stopping: …}` doesn't fit in 100 columns, and inline
+// logic can't cross a line end, so it is a variation row with the speaker
+// tags under each choice.
+card hello arrival
+    stopping: | Good morning, young one. Mind the step.
+    # speaker: hilde
+    # cue: warm
+    else: | Back again? The rye is still warm.
+    # speaker: hilde
+    # cue: warm
+    else: | Ah, my regular. Come in, come in.
+    # speaker: hilde
+    # cue: warm
+end card
+
+card counter again
+    // NOTE: once per visit is a flag plus `again`. A variation row again, for
+    // the column limit.
+    do again ? Ask Hilde what's new
+        needs gossiped == no
+        gossiped = yes
+        cycle: | The cooper's cat has had kittens again.
+        # speaker: hilde
+        # cue: dry
+        else: | Wren has raised her prices. Again.
+        # speaker: hilde
+        # cue: dry
+        else: | Nothing, dear. Nothing ever is.
+        # speaker: hilde
+        # cue: dry
+
+    do again ? Buy a roll for 1 coin
+        needs coins >= 1
+        coins - 1
+        | Still warm. Eat it before the gulls do.
+        # speaker: hilde
+        # cue: warm
+
+    do again ? Back to the square
+        go square
+end card
+
+end area

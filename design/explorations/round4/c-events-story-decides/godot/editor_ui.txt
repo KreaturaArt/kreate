@@ -1,0 +1,118 @@
+Kreate editor UI, round 4 idea c ("the engine sends events, the story decides").
+A sketch, by reading only: no plugin exists. The scene open is market.tscn.
+
+1. Inspector, the Wren node's KreateActor selected
+   (EditorInspectorPlugin: the two pickers are custom EditorProperty controls)
+
+   +- Inspector ------------------------------------------------------------+
+   | KreateActor                                                            |
+   |  Character        [ market.wren  - Wren                           v ]  |
+   |                     harbour.mara  - Captain Mara                       |
+   |                     harbour.pip   - Pip                                |
+   |                     market.hilde  - Old Hilde                          |
+   |                     market.oskar  - Oskar                              |
+   |                   > market.wren   - Wren                               |
+   |  Talk On Click    [x]                                                  |
+   |  Bubble Anchor    [ ../BubbleAnchor                                 ]  |
+   |  Animation Player [ ../AnimationPlayer                              ]  |
+   |  Voice Player     [ ../Voice                                        ]  |
+   |  .- What answers (read-only, from the story) ---------------------.  |
+   |  | talk  -> standoff (not now: face_off has played or feud < 3)    |  |
+   |  |          wren_stall              <- plays now                    |  |
+   |  | near  -> nothing                  (no `on near` line for Wren)   |  |
+   |  |                       [ Open wren.krt at `on talk` ] [ Try talk ]|  |
+   |  '----------------------------------------------------------------'  |
+   +------------------------------------------------------------------------+
+
+2. Inspector, the Gate's KreateTrigger selected
+
+   +- Inspector ------------------------------------------------------------+
+   | KreateTrigger                                                          |
+   |  Event            [ market.enter  (Spot)                          v ]  |
+   |                     talk          (character)                          |
+   |                     near          (character)  bark                    |
+   |                   > market.enter  (Spot)                               |
+   |  Actor            [                    ] (only for character events)   |
+   |  Item             [ .square                                       v ]  |
+   |  Fire On          [ Enter  v ]  Enter / Exit / Click                   |
+   |  Player Group     [ player                                          ]  |
+   |  Repeat After Ms  [ 0      ]  0: every time                            |
+   |  .- What answers ---------------------------------------------------.  |
+   |  | market.enter(.square) -> standoff, square      (square.krt:23)  |  |
+   |  '------------------------------------------------------------------'  |
+   +------------------------------------------------------------------------+
+
+3. The Kreate dock (an EditorDock, right slot). Tab "Events": every event the
+   story declares, who answers it, and which nodes of the open scene send it.
+
+   +- Kreate ---------------------------------------------------------------+
+   | [Events] [Cast] [Log]              story: res://story/story.krt  ok    |
+   |------------------------------------------------------------------------|
+   | talk(character)                                                        |
+   |   market.wren   standoff, wren_stall     node Wren          [Try]      |
+   |   market.oskar  standoff, oskar_stall    node Oskar         [Try]      |
+   |   market.hilde  hilde_stall              node Hilde         [Try]      |
+   |   harbour.pip   ! nothing answers        node Pip (click off)          |
+   | near(character) bark                                                   |
+   |   market.oskar  oskar_calls              node Oskar/NearZone [Try]     |
+   | market.enter(Spot)                                                     |
+   |   .square       standoff, square         node Gate          [Try]      |
+   |------------------------------------------------------------------------|
+   | Checks for this scene                                                  |
+   |   ok  every trigger names a declared event and item                    |
+   |   ok  every speaker the scene's events can reach has a node here:     |
+   |       wren, oskar, hilde, harbour.pip                                  |
+   |   !   talk(harbour.pip) has no answer (Pip only joins the square menu) |
+   +------------------------------------------------------------------------+
+
+   "Try" runs the event in the editor's own runtime, against a copy of the
+   state (a State panel sets qualities first: feud = 3, sided = .wren ...), and
+   shows the run in the Log tab as the player would see it. Nothing in the
+   scene or the story changes.
+
+4. Tab "Cast": a writer's way to link a node to a character without the
+   inspector. Select a node in the Scene dock first.
+
+   +- Kreate ---------------------------------------------------------------+
+   | [Events] [Cast] [Log]                                                  |
+   |------------------------------------------------------------------------|
+   | Selected: Market/Wren (Area2D)                                         |
+   |   This node is   [ market.wren - Wren                    v ] [ Link ]  |
+   |   (adds a KreateActor child, or changes the one it has; Ctrl+Z undoes) |
+   |------------------------------------------------------------------------|
+   | Characters                      node in this scene    talk     near    |
+   |   harbour.mara  Captain Mara    -                     yes      -       |
+   |   harbour.pip   Pip             Pip                   -        -       |
+   |   market.hilde  Old Hilde       Hilde                 yes      -       |
+   |   market.oskar  Oskar           Oskar                 yes      yes     |
+   |   market.wren   Wren            Wren                  yes      -       |
+   +------------------------------------------------------------------------+
+
+5. Tab "Log" while the game runs from the editor (EditorDebuggerPlugin):
+   every event the game sent, what answered and why the others didn't.
+
+   +- Kreate ---------------------------------------------------------------+
+   | [Events] [Cast] [Log]                          game running  [Clear]   |
+   |------------------------------------------------------------------------|
+   | 12:04:31  market.enter(.square)   -> square        (standoff: no card) |
+   | 12:04:40  near(market.oskar)      -> oskar_calls.cod   bark            |
+   | 12:04:52  talk(market.oskar)      -> oskar_stall                       |
+   | 12:05:20  talk(market.wren)       -> standoff      (face_off: feud 3)  |
+   | 12:05:21  near(market.oskar)      -> oskar_calls.fresh bark, run waits |
+   | 12:05:40  talk(harbour.pip)       -> nothing answers                   |
+   | 12:05:44  wren.krt changed        -> story reloaded between steps, ok  |
+   +------------------------------------------------------------------------+
+
+6. In the game (the default KreateDialogBox; a game may use its own UI)
+
+        Oskar: "Herring! Fresh herring!"      <- bark bubble over Oskar, 3 s
+                                                 (doesn't stop the player)
+
+        +--------------------------------------------------------------+
+        | [portrait: Wren, sharp]                                      |
+        | Wren: You've bought from both of us. So say it.              |
+        |                                                              |
+        |   1. Side with Wren                                          |
+        |   2. Side with Oskar                                         |
+        |   3. Stay out of it                                          |
+        +--------------------------------------------------------------+

@@ -1,0 +1,30 @@
+; Excerpt of project.godot, idea a-script-names-node, written by hand.
+;
+; [global_group]: the plugin writes one entry per handle the story uses, so the
+; Groups tab of the Node dock lists them under Global Groups with a description,
+; and a level designer ticks a box instead of typing a name. Entries whose
+; description starts with "kreate:" belong to the plugin; it adds, updates and
+; removes only those. The section name and format are UNVERIFIED (global groups
+; exist since Godot 4.3; the key layout here is a guess from the docs).
+;
+; [kreate]: the plugin's project settings (names are this design's).
+
+[autoload]
+
+Kreate="*res://addons/kreate/director.tscn"
+
+[global_group]
+
+Wren="kreate: actor of market.wren (market/wren.krt:10)"
+Oskar="kreate: actor of market.oskar (market/oskar.krt:6)"
+Hilde="kreate: actor of market.hilde (market/hilde.krt:9)"
+Pip="kreate: actor of harbour.pip (harbour/pip.krt:20)"
+Mara="kreate: actor of harbour.mara (harbour/mara.krt:20)"
+MarketGate="kreate: on enter, starts market.square (market/square.krt:26)"
+
+[kreate]
+
+story="res://story/story.krt"
+player_group="player"
+voice_folder="res://voice"
+ui/default_dialog_box=true

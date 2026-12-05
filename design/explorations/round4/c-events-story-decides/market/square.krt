@@ -1,0 +1,102 @@
+// market/square.krt: the market square, level `market`. Round 4, idea c.
+//
+// The game never names this area. A trigger zone at the market gate sends
+// `market.enter(.square)` when the player walks in, and the `on` line below
+// says what answers: the standoff while it has a card to play, else the
+// square. Coming back through the gate is a new visit, so the noise plays
+// again.
+//
+// The stalls are not reached from this menu any more: the player walks over
+// and talks to the keeper, and the keeper's `on talk` line (in her or his own
+// file) says which conversation that starts. Their signs are gone.
+
+// The market's shared state. Every file in this folder reads and changes it:
+// `feud` goes up whenever Wren and Oskar get at each other, `sided` is what
+// the player said when they made them choose.
+kind Side: .undecided, .wren, .oskar, .neither
+
+quality feud = 0
+quality sided = .undecided
+
+// Walking into the square. The standoff answers first; it has a card to draw
+// only once, when the feud has grown, so every other time the square answers.
+on enter(.square): standoff, square
+
+area square
+
+// A passage: once per visit. The crowd line is picked anew on every return.
+card noise
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only. Speakers from three files talk across the aisle.
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    wren: (sharp) | The fish were here first because nobody else could stand the smell.
+    oskar: (laughing) | Hear that? She counts my customers.
+    | At the bread stall, an old woman dusted the flour off her hands.
+    hilde: (dry) | Every morning. Like two gulls over one crust.
+    feud + 1
+end card
+
+// The menu: Pip from the harbour level, and two ways out of the conversation.
+// "Look around" hands the player back to the game, in the square; "Leave the
+// market" asks the game to walk them out.
+card around
+    with harbour.pip.at_market
+
+    do again ? Look around
+        finish
+
+    do again ? Leave the market
+        | You slipped out past the bread carts.
+        leave_market()
+        finish
+end card
+
+end area
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// It is its own area so that three events can reach it: walking into the
+// square, and talking to Wren or to Oskar (their `on talk` lines name it
+// first). Once `face_off` has played, a new visit here has nothing to draw,
+// so the standoff stops answering and the next area in each list does.
+area standoff
+
+// A card asks only from an option, and an option without a title runs by
+// itself when nothing else is offered, so the question comes at once.
+card face_off once
+    needs feud >= 3
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    wren: (sharp) | You've bought from both of us. So say it.
+    oskar: (booming) | Go on. Whose stall is the better one?
+
+    do
+        ask take_sides
+        // ink's gather: whatever the player said, Hilde steps in.
+        | Old Hilde pushed between them with a tray of buns.
+        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+        feud = 0
+        finish
+end card
+
+card take_sides followup
+    do ? Side with Wren
+        sided = .wren
+        oskar: (sulking) | Fine. See if she'll fillet your supper.
+
+    do ? Side with Oskar
+        sided = .oskar
+        wren: (hurt) | Herring over saffron. Remarkable.
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+end card
+
+end area

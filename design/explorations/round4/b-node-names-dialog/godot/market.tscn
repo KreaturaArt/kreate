@@ -1,0 +1,118 @@
+; godot/market.tscn: the market level, an excerpt as Godot 4.7 would save it.
+; The `;` comments are for the reader; Godot drops them on the next save.
+; Written by hand, not saved by Godot: no plugin or build exists.
+;
+; Kreate nodes in this scene:
+;   Gate/KreateTalk         starts market.square when the player walks in
+;   Stalls/*/KreateTalk     clicking a merchant starts their stall
+;   Stalls/Banner/KreateWatch  shows the banner of the side the player took
+; The KreateActors (who is Wren, Oskar, Hilde, Pip) come with the NPC scenes.
+; No node names the story file: Project Settings > kreate > story does.
+
+[gd_scene format=3 uid="uid://c5mkt7lvl2qd"]
+
+[ext_resource type="PackedScene" uid="uid://b7wqen2npc4xa" path="res://npc/wren.tscn" id="1_wren"]
+[ext_resource type="PackedScene" uid="uid://bq0skar6npc1" path="res://npc/oskar.tscn" id="2_oskar"]
+[ext_resource type="PackedScene" uid="uid://ch1lde3npc8r" path="res://npc/hilde.tscn" id="3_hilde"]
+[ext_resource type="PackedScene" uid="uid://dp1pnpc5kid0" path="res://npc/pip.tscn" id="4_pip"]
+[ext_resource type="PackedScene" uid="uid://b2plyr9hero3" path="res://player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://cdlg4box7ui0" path="res://ui/dialog_box.tscn" id="6_box"]
+[ext_resource type="Texture2D" uid="uid://bbnr2flags6m" path="res://art/market/banners.png" id="7_banner"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(96, 220)
+
+[node name="Market" type="Node2D" unique_id=2011468302]
+
+[node name="Player" parent="." unique_id=811207545 instance=ExtResource("5_player")]
+position = Vector2(64, 420)
+
+; The way in. start_on: 0 click, 1 body entered, 2 interact action, 3 code only.
+[node name="Gate" type="Area2D" parent="." unique_id=1288702264]
+position = Vector2(48, 400)
+
+[node name="Shape" type="CollisionShape2D" parent="Gate" unique_id=356608147]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="KreateTalk" type="KreateTalk" parent="Gate" unique_id=1923571880]
+entry_id = "189BN"
+entry_path = "market.square"
+start_on = 1
+player_group = &"player"
+
+[node name="Stalls" type="Node2D" parent="." unique_id=640021975]
+
+; Wren's instance: her KreateActor is inside wren.tscn; the level adds the
+; talk. `marks` belongs to the game's npc.gd: where `walk_to(wren, .aisle)`
+; sends her. Item names arrive as StringNames (&"aisle").
+[node name="Wren" parent="Stalls" unique_id=1735399021 instance=ExtResource("1_wren")]
+position = Vector2(360, 300)
+marks = {
+&"aisle": NodePath("../../Marks/WrenAisle"),
+&"stall": NodePath(".")
+}
+
+[node name="KreateTalk" type="KreateTalk" parent="Stalls/Wren" unique_id=505337212]
+entry_id = "3HN0M"
+entry_path = "market.wren_stall"
+start_on = 0
+
+[node name="Oskar" parent="Stalls" unique_id=1460982231 instance=ExtResource("2_oskar")]
+position = Vector2(620, 300)
+marks = {
+&"aisle": NodePath("../../Marks/OskarAisle"),
+&"stall": NodePath(".")
+}
+
+[node name="KreateTalk" type="KreateTalk" parent="Stalls/Oskar" unique_id=97125410]
+entry_id = "MKAPZ"
+entry_path = "market.oskar_stall"
+start_on = 0
+
+[node name="Hilde" parent="Stalls" unique_id=1102683905 instance=ExtResource("3_hilde")]
+position = Vector2(880, 320)
+
+[node name="KreateTalk" type="KreateTalk" parent="Stalls/Hilde" unique_id=1580237768]
+entry_id = "AAJYH"
+entry_path = "market.hilde_stall"
+start_on = 0
+
+; Shows frame 0..3 for .undecided, .wren, .oskar, .neither. `frames` maps
+; the kind's items to values of the parent's `target_property`.
+[node name="Banner" type="Sprite2D" parent="Stalls" unique_id=1219850064]
+position = Vector2(490, 180)
+texture = ExtResource("7_banner")
+hframes = 4
+
+[node name="KreateWatch" type="KreateWatch" parent="Stalls/Banner" unique_id=1719931320]
+quality_id = "YA9Y7"
+quality_path = "market.sided"
+target_property = &"frame"
+frames = {
+&"undecided": 0,
+&"wren": 1,
+&"oskar": 2,
+&"neither": 3
+}
+
+; Pip from the harbour: no talk of his own, only his actor (in pip.tscn),
+; so that `pip:` lines from `with harbour.pip.at_market` have a bubble.
+[node name="Crowd" type="Node2D" parent="." unique_id=1990318775]
+
+[node name="Pip" parent="Crowd" unique_id=1375502719 instance=ExtResource("4_pip")]
+position = Vector2(520, 460)
+
+[node name="Marks" type="Node2D" parent="." unique_id=301865203]
+
+[node name="WrenAisle" type="Marker2D" parent="Marks" unique_id=1764319036]
+position = Vector2(440, 380)
+
+[node name="OskarAisle" type="Marker2D" parent="Marks" unique_id=868457719]
+position = Vector2(540, 380)
+
+; The game's dialog box: a scene of the game's own whose root script
+; listens to the Kreate singleton (line, options, finished). Narration and
+; the menu show here; spoken lines show in the speaker's bubble.
+[node name="UI" type="CanvasLayer" parent="." unique_id=413300658]
+
+[node name="DialogBox" parent="UI" unique_id=1050836447 instance=ExtResource("6_box")]
