@@ -1,0 +1,139 @@
+{
+  "slug": "screenplay",
+  "name": "Screenplay",
+  "pitch": "Conversations read like a script: `mara: (stern) | You're late.`, one area per character per level, menus that stay by themselves and a nested question that carries on after its answer. Translators get the same script in their language, scene by scene, with speaker, cue and note on every line.",
+  "focus": "Make writing many small dialogs between characters the first priority, and pay for it in keywords and implicit defaults.",
+  "keywords": {
+    "count": 35,
+    "added": ["character", "plural", "ask", "once", "also", "with"],
+    "removed": ["then", "arrival"]
+  },
+  "choices": [
+    {
+      "topic": "dialogs",
+      "option": "speaker heads, characters, a folder per level, an area per character, finish ends the run",
+      "how": "The showcase is ferry/story.krt, ferry/cast.krt (`character mara (stern, tired, warm)` with `| Captain Mara` and `trust: 0`) and ferry/harbour/mara.krt with `area talk_mara`, whose lines read `mara: (warm) | If you pay.` and whose Leave option ends with `finish`.",
+      "upside": "Every one of Mara's and Pip's lines says on its own line who speaks and how, checked against the cast, and the game starts the talk as `harbour.talk_mara`.",
+      "downside": "Names collide across kinds, so the area is `talk_mara` and Pip's side card `pip_on_pier`, and Pip's only lines live in Mara's file because `with` reaches only side cards of the current area."
+    },
+    {
+      "topic": "i18n",
+      "option": "B mirror scripts with the shared kit",
+      "how": "showcase/l10n/de/harbour/mara.de.krt repeats the conversation card by card with `// en:`, `// note:` and `// when:` comments and German text after the unchanged `mara: (stern) |` heads; `{plural coins: coin / coins}` and `/// Nautical and curt…` come from the kit.",
+      "upside": "The translator reads the greeting's three cases, the nested question and Pip's lines in story order, each with its speaker, cue and condition, so 'Kapitänin' and the curt 'Dann an Bord.' follow from the page.",
+      "downside": "The mirror can't live in the story folder (it would join the story), CAT tools need the XLIFF export, and the translator edits beside code such as `if talk_mara.times == 1:`."
+    },
+    {
+      "topic": "decl-vs-effect",
+      "option": "D starting values `coins: 7`",
+      "how": "story.krt says `coins: 7` and `ticket: no`, the character `trust: 0`, the area `area talk_mara(asked_ferry: no)`, while bodies change them with `ticket = yes` and `coins - 5`.",
+      "upside": "A starting value never looks like the `ticket = yes` that changes it, with no new keyword, and 02's area header reads differently from its `go customer(who = .ned)` lines.",
+      "downside": "`coins: 7` and the spoken `mara: | …` are both a name and a colon, told apart only by where they stand, so `:` now has eight uses."
+    },
+    {
+      "topic": "counts-vs-qualities",
+      "option": "C a bare name is yes/no, `x.times` the count",
+      "how": "01 writes `needs pier.gulls` and `{if harbour.wander: …}`, 03 `{if listened: …}`, and counts are `booth.times > 1`, `rail.times > 1` and the showcase's `talk_mara.times == 1`.",
+      "upside": "Half the history reads in the samples lose their `> 0`, and the showcase's greeting reads as 'the first, second or third conversation'.",
+      "downside": "A bare card name inside its own card is always yes, a trap this draft has to turn into an extra compile error, and `pier.gulls` still looks like the quality `ticket`."
+    },
+    {
+      "topic": "then-jump",
+      "option": "D `ask C`, with the gather after it",
+      "how": "\"Ask about the ferry\" says `mara: | Leaves at dusk.`, `ask come_along`, `mara: | Think on it.`; 01's clerk asks `return_ticket` and carries on with the ticket lines, and its boat stitches become areas.",
+      "upside": "The nested question and its shared ending read top to bottom inside one option, with no `paid` card and no jump to name.",
+      "downside": "The saved state now holds a reading position (the waiting ask), and the inner options sit one card away from the question."
+    },
+    {
+      "topic": "again-default",
+      "option": "E shape decides, `once` replaces `arrival`",
+      "how": "The showcase's `chat` card stays because it has options, the `greeting` passage plays once per conversation, and 01 marks `dusk` and `gangway` with `once`, 03 only `tick` with `again`.",
+      "upside": "The showcase and 03's rooms carry no kind words at all, and the greeting needs no `arrival`.",
+      "downside": "The rule is implicit and splits passages from menus; 01's gangway would replay quietly without `once`, and a per-conversation option needs an area quality."
+    },
+    {
+      "topic": "reserved-words",
+      "option": "7 dot names",
+      "how": "03 declares `kind Person: .Mara, .Tobin` and `kind Room: .kitchen, …`, and path steps like `look.times` or `talk_mara.ago` are single dot-name tokens.",
+      "upside": "Items and member steps can use any word, so `.times` and `.ago` never clash with a keyword and future keywords can't break an item.",
+      "downside": "Card, area, option and quality names are still blocked by 35 keywords, now including `with`, `once` and `also`."
+    },
+    {
+      "topic": "ago-semantics",
+      "option": "B plus C: areas count, a card can't time itself",
+      "how": "The showcase's Leave option tests `talk_mara.ago > 2` and Pip's narration `talk_mara.ago == 0`; 02's patience line is `customer.ago > 2`.",
+      "upside": "\"More than 2 picks in this conversation\" and \"the start of this conversation\" are one plain expression each, with no counter quality.",
+      "downside": "The area's `ago` silently includes the nested answer and the Leave pick itself, which the writer has to know to get the threshold right."
+    },
+    {
+      "topic": "one-row-branches",
+      "option": "B `also:` lines",
+      "how": "Pay the fare writes `if mara.trust >= 1: mara: (warm) | Glad it's you.` and `also: mara.trust + 1`; 02's warm weather and restock and 03's gallery use `also` too.",
+      "upside": "The guarded line and its effect sit under one condition, worked out once, in the order the spec gives them.",
+      "downside": "One more keyword, and an `also` after an `else:` can be misread as 'in every case'."
+    },
+    {
+      "topic": "side-card-order",
+      "option": "C `with` line at the card",
+      "how": "The showcase's chat card writes `with pip_on_pier` just above Leave, and each of 03's rooms `with company, mara, tobin, exits` before its own options.",
+      "upside": "\"Wave at Pip\" shows up exactly where the card says, before Leave, and only in Mara's menu, not in her nested question.",
+      "downside": "Side text prints on every step it joins, so Pip's narration needs a `talk_mara.ago == 0` guard, and simulations repeat the `with` line in every room."
+    },
+    {
+      "topic": "inline-choices",
+      "option": "2 slash tidied",
+      "how": "02 writes `The church bell rang {if day > 1: again}.`, 03 `Look out to sea {if look.ago == 0: again}`, 01 `{once: … / …}` and 02's crate a `once:` row.",
+      "upside": "Lines are written as they read, and ink's once-only is a word, shared with the card kind `once`.",
+      "downside": "`/` is still special inside choices, and `once` meaning two things (a card kind and a variation) is one more thing to read in context."
+    }
+  ],
+  "deviations": [
+    "dialogs' arrival tweak is not taken: E removes `arrival`, so a greeting is one passage that branches on the area's visit count, and a separate first meeting needs `needs talk_mara.times > 1` on the later greeting.",
+    "dialogs reads an area's bare name as its visit count; counts C makes every bare history name yes/no, so here `talk_mara` is 'visited' and `talk_mara.times` the visit count.",
+    "Added to counts C: reading a card's, option's or area's bare name inside itself is a compile error (always yes there), extending ago-semantics C's self-timing error.",
+    "then-jump D's 'side cards don't join an asked card' becomes 'a follow-up gets only what its own `with` line names', since side cards join only by `with` (side-card C).",
+    "again-default E's 'has options' counts a `with` line too, because side-card C makes such a card wait for a pick.",
+    "A character's on-screen name line is required, not optional as in dialogs, because i18n K1 puts all visible text in text lines.",
+    "Mirror files live in a sibling `l10n/<code>/` tree, not beside the source, because every .krt in a story folder joins the story.",
+    "inline-choices 2's `once` and again-default E's `once` are one keyword."
+  ],
+  "goals_changes": [
+    {"section": "§2 Comments item 2", "change": "`///` becomes a note for translators and voice actors attached to the line above; `//!` stays reserved."},
+    {"section": "Departures from Zig (comments row)", "change": "Comments row lists `///` notes instead of a reserved error."},
+    {"section": "Decided questions, Sigils (first bullet)", "change": "Add that `///` marks a note."},
+    {"section": "§2.5", "change": "A word right after a `.` is part of that name's token and never a keyword."},
+    {"section": "Departures from Zig", "change": "Add a row for dot names as one token."},
+    {"section": "§3.6", "change": "A row group needs no closer because every row follows its own keyword (`if`, `also`, `else`), not because a branch is one row."},
+    {"section": "Decided questions, Sigils (second bullet)", "change": "Conditionals and variations are row groups with `also:` rows, not one-row groups."},
+    {"section": "Decided questions, Namespaces", "change": "Globals, characters included, share the scope of their folder; a story is a file or a folder, subfolders are namespaces, and no line names a file."},
+    {"section": "Decided questions, Namespaces", "change": "`then c` a card becomes `ask c` a follow-up card, and `mara:` before a text line is its speaker."},
+    {"section": "Decided questions, Namespaces", "change": "A card, option or area name read as a value is yes once it has happened; `x.times` is how often and `x.ago` the picks since, for areas since the latest visit began."},
+    {"section": "Departures from Zig", "change": "Add a row: a folder is a namespace and nothing is imported, where Zig imports files."},
+    {"section": "Decided questions, ink features", "change": "A card without options plays once per visit, a card with options comes back, and `once` or `again` says otherwise."},
+    {"section": "Decided questions, ink features", "change": "`ask` of a `followup` card replaces the nested weave, carrying on after the answer as ink's gather."}
+  ],
+  "pros": [
+    "Every spoken line says who speaks and how on the line itself, checked against a declared cast, which is what voice-over, UI portraits and translators need.",
+    "The writer types almost nothing that isn't the conversation: no `again` on menus, no `arrival`, no gather cards, no routine for a two-row branch, no `> 0` on 'has it happened'.",
+    "A folder per level with a file per character gives writers, voice directors and the game the same unit, addressed by one stable path such as `harbour.talk_mara`.",
+    "Translators get scenes in reading order with speaker, cue, condition and note on each line, and a scene never mixes two languages.",
+    "Several traps become compile errors: `ask` loops, self-timing, a bare self-name, an unnamed side card."
+  ],
+  "cons": [
+    "It has 35 keywords, four more than cards.md, and `with`, `once`, `also` and `character` are plausible names a writer loses.",
+    "How often a card plays is implicit in its shape, so adding an option or a `with` line changes it, and a one-time passage in a revisited area replays quietly unless it says `once`.",
+    "`ask` puts a reading position into the saved state, and the area's `ago` counts the nested answer, which the writer must know to set thresholds.",
+    "Translators work in copies of the script beside code, offices need an export, structural IDs shift on every inserted line and one changed word flags a whole card.",
+    "Some conversation needs still take workarounds: once-per-conversation options need an area quality, side text needs an `ago == 0` guard, and a side character's lines sit in another character's file."
+  ],
+  "showcase_main": "showcase/ferry/harbour/mara.krt",
+  "showcase_translation": "showcase/l10n/de/harbour/mara.de.krt",
+  "unsure": [
+    "Whether 'Ask about the ferry (once)' means once per conversation (as written here) or once in the story.",
+    "Whether 'more than 2 picks' should count the nested answer and the Leave pick itself, as `talk_mara.ago` does.",
+    "Whether the player's answers should be `say` options that print as the player's line, the screenplay habit, at the cost of extra output.",
+    "Whether to add the one-term rule for `+`/`-`, which decl-vs-effect D doesn't include.",
+    "Whether the extra bare-self-name error and the dot names' departure from Zig's tokenizer are worth their rules.",
+    "Whether mirror scripts scale beyond a handful of languages and survive voice-over ID churn."
+  ]
+}

@@ -1,0 +1,209 @@
+// 01_last_ferry.krt: level 1, content, choices and weave.
+//
+// Round 3, draft "screenplay". The card design (design/cards.md) with the
+// draft's changes; see DRAFT.md.
+//
+// A short, mostly linear conversation: the kind of script most ink is.
+// Covers: text lines, comments, story/card/line tags, areas (ink's knots and
+// the stitches that are places) and the pile of cards in each, glue, options
+// (once, again, menu-only `do`, echoed `say`, echo glued to the next line,
+// conditional, fallback), a nested weave written as an asked follow-up card
+// with its gather after the `ask` line, histories (`x` for "has it
+// happened", `x.times` for "how often") in conditions, inline variation
+// (stopping, cycle, shuffle, once), inline conditional text, `finish`.
+//
+// How it runs: the story starts in the first area. Each step shows the top
+// card of the current area's pile that may be played. A card without options
+// plays once per visit to its area (`once`: once in the whole story); a card
+// with options comes back after every pick until an option moves on. `go`
+// moves to another area. `ask` shows a follow-up card's options right there;
+// once the reader has answered, the option that asked carries on.
+//
+// The story is told in the first person, so its quoted speech is part of
+// narration and stays in `|` lines. Spoken lines (`clerk: | ...`) would hand
+// the game a speaker, which ink never did here.
+//
+// Lines are at most 100 columns. A text line can't wrap, so two long ones are
+// split with a final `\` (glue): they print as one line, as in ink.
+
+# title: The Last Ferry
+# author: kreate design samples
+
+// The harbour at dusk. The player wants to leave the mainland;
+// the clerk, the pier and the boat each get a scene.
+
+area harbour
+
+// The reader comes back to the harbour from the pier; `once` keeps this
+// passage from being read a second time (ink diverted to `harbour.booth`).
+card dusk once
+    # scene: harbour
+    | The wind came off the water in long, cold breaths.
+    # mood: cold
+    | The last ferry of the day rocked at the end of the pier, \
+    | {shuffle: lamps swinging / horn sighing / ropes creaking}.
+end card
+
+// ink's (booth) gather. It has options, so it comes back after every pick,
+// and `booth.times` counts how often it was shown. Inside its own card a bare
+// `booth` would always be yes; that is an error, so the count is spelled out.
+card booth
+    | A clerk sat behind the glass of the ticket booth{if booth.times > 1: , still}.
+
+    do ? Knock on the glass
+        | I knocked. The clerk looked up from {if booth.times > 1: the same / a} crossword.
+        # sfx: knock
+        go clerk
+
+    do wander ? Walk along the pier first
+        go pier
+
+    // `pier.gulls`: yes once the reader has watched the gulls.
+    do ? Ask the clerk about the gulls
+        needs pier.gulls
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        // ink's `-> booth`: nothing moves, so the booth card comes up again.
+end card
+
+end area
+
+area pier
+
+// ink's only stitch, `pier.walk`, is the first card of the pile.
+card walk
+    | The planks were slick. Somewhere below, the sea talked to itself.
+end card
+
+// ink's (look) gather: a card with no text of its own, kept for its count.
+card look
+    do gulls ? Watch the gulls
+        | Three gulls stood in a row, facing the boat.
+
+    do again ? Listen to the sea
+        needs look.times < 4
+        | {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+
+    // No title: taken by itself when nothing else is left to offer.
+    do
+        | There was nothing more to see out here.
+        go harbour
+end card
+
+end area
+
+area clerk
+
+card counter
+    | 'One crossing?' she said, not quite a question.
+
+    // The menu shows 'One ticket.'; the story prints a different line, so
+    // this is a `do` with its own text, not a `say`.
+    do ticket ? 'One ticket.'
+        | 'One ticket,' I said, 'to the island.'
+        | 'Return?'
+        // ink's nested weave: `ask` offers the options of the follow-up card
+        // below. Once one is picked, this option carries on here: the lines
+        // after `ask` are ink's inner gather and its (paid) gather. Only this
+        // option leads here, so `clerk.ticket` says a ticket was bought.
+        ask return_ticket
+        | slid a paper ticket under the glass.
+        | The ticket was still warm from the printer.
+        # item: ticket
+        go boarding
+
+    say ? 'Is it always this empty?'
+        | 'Only in winter. And autumn. And most of spring.'
+
+    say ? 'The gulls seem restless.'
+        needs harbour.wander
+        | 'They always are,' she said, 'before the last boat.'
+end card
+
+// Never drawn: it plays only when an option asks it. It is written below the
+// card that asks it, so the page reads in story order.
+card return_ticket followup
+    // `say` prints its title too. The final `\` glues it to the next line:
+    // 'No.' I didn't explain.
+    say ? 'No.' \
+        | I didn't explain.
+        // Glue works across the return: the next line printed is the
+        // gather's `slid a paper ticket under the glass.`
+        | She raised an eyebrow, \
+
+    say ? 'I don't know yet.'
+        | 'Nobody does,' she said, and \
+end card
+
+end area
+
+// ink's knot `boarding` has three stitches. `rail` is this area's pile; the
+// cabin below and the arrival are places of their own, so they are areas,
+// and `go` moves between them, as between ink's knots.
+area boarding
+
+// The reader comes back up from the cabin, which is a new visit: `once`
+// keeps the gangway from being walked twice.
+card gangway once
+    # scene: boarding
+    | {if harbour.wander: I had seen enough of the pier. / I hadn't even looked around.} \
+    | The gangway {cycle: creaked / groaned} under my feet.
+    | {if pier.gulls: Behind me, the gulls lifted off all at once.}
+end card
+
+// ink's stitch `deck` and its (rail) gather. Counts last the whole story, so
+// `rail.times` keeps counting across visits to the boarding area.
+card rail
+    // ink's once-only `{!a|b}`.
+    do ? Stand at the rail
+        | {once: The mainland shrank to a line of lights. / The lights were gone now.}
+
+    do again ? Go below
+        go below
+
+    do ? Watch the island come closer
+        needs rail.times > 1
+        | A lighthouse turned slowly in the dark ahead.
+        go arrive
+end card
+
+end area
+
+area below
+
+// It has options, so it plays on every visit to the cabin.
+card cabin
+    | The cabin smelled of diesel and wet wool. A few passengers dozed.
+
+    do ? Sit down
+        | I sat, and must have slept.
+        go arrive
+
+    // ink's `-> deck.rail`: back on deck, the gangway is used up, so the rail
+    // card comes up, and counts, again.
+    do ? Go back up
+        go boarding
+end card
+
+end area
+
+area arrive
+
+card docking
+    // ink's multiline conditional after glue: the branch's line continues
+    // the glued one.
+    | The engines dropped to a murmur. \
+    if clerk.ticket and boarding.rail.times > 2: | I had watched the whole crossing.
+    else: | I had missed most of the crossing.
+    | The ferry bumped against the island pier.
+
+    do ? Step ashore
+        finish
+
+    do ? Stay on board
+        | The crew didn't ask. Nobody ever did.
+        // ink ends this branch with -> DONE and the other with -> END. Here
+        // `finish` ends the run; a stand-alone reader ends the story there.
+        finish
+end card
+
+end area

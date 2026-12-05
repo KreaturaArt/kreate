@@ -1,0 +1,193 @@
+# l10n/de.po: the German catalog of the showcase. Lean draft.
+#
+# This file is what the translation office gets, and what it sends back.
+# `kreate lines` gives every text line, option title and translated tag an ID
+# and keeps them in story.pot (not shown); `kreate export de po` merges them
+# into this file with empty msgstr lines. Shown here filled in, as returned.
+# `kreate build --lang de` checks every line against its English and
+# compiles the German language pack. Lean has no XLIFF or CSV export: an
+# office whose tool doesn't read PO converts it itself.
+#
+# Where the context comes from: the `#.` lines are worked out from the
+# source. "Speaker" and "Mood" are the `# speaker:` and `# mood:` tags after
+# the line, the speaker's name is the story tag `name_<speaker>`, and "Note"
+# is a `# note:` tag. All three are conventions the tool knows; a line whose
+# speaker tag was forgotten arrives here as narration.
+#
+# `kreate-format` marks text in kreate's line syntax: {…} is code. Keep every
+# {stopping: …} with the same number of choices; give each {plural n: …} one
+# choice per German plural category (one / other).
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: kreate import\n"
+
+#. Story tag name_mara: the on-screen name of the speaker mara.
+#: story.krt:17
+msgctxt "N4MRA"
+msgid "Captain Mara"
+msgstr "Kapitänin Mara"
+
+#. Story tag name_pip: the on-screen name of the speaker pip.
+#: story.krt:18
+msgctxt "N7P1P"
+msgid "Pip"
+msgstr "Pip"
+
+#. harbour.mara › greet · plays at the start of every conversation
+#. Speaker: mara (Captain Mara) · Mood: stern
+#. Shown in the first conversation only (if greet.times == 1).
+#: harbour/mara.krt:22
+msgctxt "H2K9Q"
+msgid "You're late."
+msgstr "Du bist spät dran."
+
+#. harbour.mara › greet · plays at the start of every conversation
+#. Speaker: mara (Captain Mara)
+#. Shown in the second and third conversation (else if greet.times <= 3).
+#: harbour/mara.krt:25
+msgctxt "H3B7D"
+msgid "Back again?"
+msgstr "Schon wieder da?"
+
+#. harbour.mara › greet · plays at the start of every conversation
+#. Speaker: mara (Captain Mara) · Mood: tired
+#. Shown from the fourth conversation on (else).
+#: harbour/mara.krt:27
+msgctxt "H5V2X"
+msgid "You again. Every day, you."
+msgstr "Du schon wieder. Jeden Tag du."
+
+#. harbour.mara › greet · narration
+#. {coins} is a whole number. {plural coins: …} picks the form by the number:
+#. German has two forms, one / other.
+#: harbour/mara.krt:30
+#, kreate-format
+msgctxt "H6C4P"
+msgid "You count your purse: {coins} {plural coins: coin / coins}."
+msgstr "Du zählst dein Geld: {coins} {plural coins: Münze / Münzen}."
+
+#. harbour.mara › greet · narration
+#. Shown from the second conversation on (if greet.times > 1).
+#: harbour/mara.krt:33
+msgctxt "H8F3N"
+msgid "Pip is fishing off the pier."
+msgstr "Pip angelt vom Steg aus."
+
+#. harbour.mara › menu · option title (do: menu only) · once per conversation
+#: harbour/mara.krt:38
+msgctxt "M1A5F"
+msgid "Ask about the ferry"
+msgstr "Nach der Fähre fragen"
+
+#. harbour.mara › menu › Ask about the ferry
+#. Speaker: mara (Captain Mara)
+#: harbour/mara.krt:41
+msgctxt "M2D8K"
+msgid "Leaves at dusk."
+msgstr "Legt in der Dämmerung ab."
+
+#. harbour.mara › menu · option title (do: menu only)
+#. Offered while the player has at least 5 coins and no ticket.
+#: harbour/mara.krt:45
+msgctxt "M3P6T"
+msgid "Pay the fare"
+msgstr "Die Überfahrt bezahlen"
+
+#. harbour.mara › menu › Pay the fare
+#. Speaker: mara (Captain Mara)
+#. Note: Nautical and curt; Mara is not friendly yet.
+#: harbour/mara.krt:50
+msgctxt "M4R9B"
+msgid "Aboard, then."
+msgstr "Dann an Bord."
+
+#. harbour.mara › menu › Pay the fare
+#. Speaker: mara (Captain Mara) · Mood: warm
+#. Shown after "Aboard, then." when Mara's trust is at least 1.
+#: harbour/mara.krt:56
+msgctxt "M5G2W"
+msgid "Glad it's you."
+msgstr "Schön, dass du es bist."
+
+#. harbour.mara › menu · option title (do: menu only) · once in the story
+#. Offered when Mara's trust is at least 2.
+#: harbour/mara.krt:62
+msgctxt "M6F7H"
+msgid "Show the gull feather"
+msgstr "Die Möwenfeder zeigen"
+
+#. harbour.mara › menu › Show the gull feather
+#. Speaker: mara (Captain Mara)
+#: harbour/mara.krt:64
+msgctxt "M7B3S"
+msgid "My brother's. Keep it."
+msgstr "Die war von meinem Bruder. Behalt sie."
+
+#. harbour.mara › menu · option title (do: menu only) · ends the conversation
+#: harbour/mara.krt:67
+msgctxt "M8L4V"
+msgid "Leave"
+msgstr "Gehen"
+
+#. harbour.mara › menu › Leave
+#. Speaker: mara (Captain Mara)
+#. Shown when the player made more than 2 picks in this conversation.
+#: harbour/mara.krt:69
+msgctxt "M9Y6E"
+msgid "Finally."
+msgstr "Endlich."
+
+#. harbour.mara › menu › Leave
+#. Speaker: mara (Captain Mara)
+#. Shown when the player made 2 picks or fewer in this conversation.
+#: harbour/mara.krt:71
+msgctxt "MA2Z5"
+msgid "Already?"
+msgstr "Schon?"
+
+#. harbour.mara › ferry_question · option title (do: menu only)
+#. Comes after Mara's "Leaves at dusk."
+#: harbour/mara.krt:80
+msgctxt "Q1C8M"
+msgid "Can I come along?"
+msgstr "Kann ich mitkommen?"
+
+#. harbour.mara › ferry_question › Can I come along?
+#. Speaker: mara (Captain Mara) · Mood: warm
+#: harbour/mara.krt:81
+msgctxt "Q2W4J"
+msgid "If you pay."
+msgstr "Wenn du zahlst."
+
+#. harbour.mara › ferry_question · option title (do: menu only)
+#: harbour/mara.krt:87
+msgctxt "Q3H9R"
+msgid "Never mind."
+msgstr "Schon gut."
+
+#. harbour.mara › think_on_it · follows either answer to "Leaves at dusk."
+#. Speaker: mara (Captain Mara)
+#: harbour/mara.krt:94
+msgctxt "Q4T7G"
+msgid "Think on it."
+msgstr "Denk drüber nach."
+
+#. harbour.mara › pip (joins the menu from the second conversation on)
+#. Option title (do: menu only).
+#: harbour/mara.krt:107
+msgctxt "P1W2A"
+msgid "Wave at Pip"
+msgstr "Pip zuwinken"
+
+#. harbour.mara › pip › Wave at Pip
+#. Speaker: pip (Pip) · Mood: cheerful
+#. {stopping: …} shows the first choice the first time, the second the next
+#. time, then the last one for good. Keep all three choices.
+#: harbour/mara.krt:108
+#, kreate-format
+msgctxt "P2S5Y"
+msgid "{stopping: Hiya! / Hiya again! / …}"
+msgstr "{stopping: Hallo! / Hallo nochmal! / …}"

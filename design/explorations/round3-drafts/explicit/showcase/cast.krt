@@ -1,0 +1,27 @@
+// cast.krt: who speaks.
+//
+// A character is a speaker. The names in parentheses are its cues: the ways
+// its lines can be delivered (portraits, voice takes). A spoken line names
+// one with `mara: (stern) | …`, and the compiler checks that the character
+// has it.
+//
+// The text line is the name the player sees above the character's lines. It
+// is text like any other, so it goes to the translators.
+//
+// The `quality` lines are what the story remembers about the character. They
+// live as long as the story, across every conversation: `mara.trust` in a
+// file that imports this one.
+
+character mara (stern, warm, tired)
+    | Captain Mara
+    /// The ferry captain, a woman. Curt with the player; talks to them as to a
+    /// deckhand, informally.
+    # portrait: mara
+    quality trust = 0
+end character
+
+character pip (cheerful)
+    | Pip
+    /// A kid who fishes off the pier.
+    # portrait: pip
+end character

@@ -1,0 +1,27 @@
+// story.krt: the root file of the showcase story.
+//
+// A file is a namespace, as in Zig. The root file is the one the game loads;
+// every other file is part of the story only because some file imports it,
+// and its names are reached only through the name it is imported as:
+//
+//     story.krt      root: story tags, the imports      (the root scope)
+//     cast.krt       characters, their cues and state   cast.mara, cast.pip
+//     harbour.krt    level `harbour`: state, Mara talk  harbour.talk_mara
+//
+// A file imported from two places is one namespace, with one copy of its
+// state: `cast.mara.trust` is the same quality wherever it is read.
+//
+// The game drives the story. When the player clicks Mara, the game calls
+// start("harbour.talk_mara"). The story shows lines and options until a
+// `finish` hands control back; it then idles and keeps all its state.
+
+# title: The Harbour
+# author: kreate design samples
+# translated_tags: title
+# option_length_max: 48
+/// A small ferry harbour. The player is a traveller who wants to cross on
+/// Captain Mara's ferry and talks to her many times. Narration speaks to the
+/// player as "you".
+
+fixed cast = @import("cast.krt")
+fixed harbour = @import("harbour.krt")

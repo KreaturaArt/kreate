@@ -1,0 +1,306 @@
+// 02_market_days.krt: level 2, state, logic and flow control, in the explicit draft.
+//
+// Against e-cards/02_market_days.kr (see DRAFT.md for the rules):
+// - Every quality is declared with `quality`, the area's too, at the area's top.
+//   A line that starts with a name is always an effect, a use or a spoken line.
+// - Built-ins carry `@` (`@max`, `@turns()`, `@seed_random(42)`), items carry
+//   their dot where they are declared (`kind Customer: .nobody, …`).
+// - `card` plays once per visit, `menu` stays; `once` marks the one passage that
+//   must not come back (start). No `again` and no `arrival` on any card.
+// - Two rows under one condition are a `when … end when` block, in ink's order
+//   (effect, then text). The repeated conditions and the order comments are gone.
+// - Translation kit: text the reader sees is only ever in `|` or `?` lines.
+//   Customers are items shown through the text formula `name_of`, the stall's
+//   name is a text formula, and `stall_name has "Spice"` became the yes/no
+//   quality `sells_spice`. Counts use `{plural n: one}{else: other}`.
+//
+// Deliberate differences from ink, each marked NOTE below: the patience line
+// (ink never printed it), "one coin" where ink printed "1 coins", and the dead
+// `haggled` branch, kept as ink has it.
+
+# title: Market Days
+# author: kreate design samples
+# translated_tags: title
+/// A spice seller's three days at a country fair. First person ("I"), past tense.
+/// Coins are the only money.
+
+fixed DAYS = 3
+fixed START_COINS = 20
+fixed PEPPER = 1
+fixed SAFFRON = 2
+
+kind Customer: .nobody, .ned, .pip, .lady_ash
+
+quality day = 1
+quality coins = START_COINS
+quality stock = 3
+quality reputation = 0
+quality weather_mood = 0.5
+quality sells_spice = yes
+quality sold_out_once = no
+quality best_buyer = .nobody
+quality customers_today = 0
+// NOTE: ink's `VAR finale = -> poor_ending` is gone. Areas are places, not
+// values: the ending area below picks the ending with its cards' `needs`.
+
+// ---------------------------------------------------------------------------
+// Formulas: values worked out from the qualities. They change nothing.
+// ---------------------------------------------------------------------------
+
+formula base_price(spice)
+    if spice == PEPPER: 2
+    else if spice == SAFFRON: 6
+    else: 1
+end formula
+
+formula price_of(spice) = base_price(spice) + day + @int(weather_mood * 2)
+
+// ink's version printed its text; a formula gives back a text line instead.
+formula coin_text(n)
+    if n == 0: | no coins
+    else: | {plural n: one coin}{else: {n} coins}
+end formula
+
+// Recursion: 1 + 2 + ... + n.
+formula triangle(n)
+    if n <= 0: 0
+    else: n + triangle(n - 1)
+end formula
+
+formula spice_name(spice)
+    if spice == SAFFRON: | saffron
+    else: | pepper
+end formula
+
+formula name_of(customer)
+    if customer == .ned: | Ned the sailor
+    /// An old sailor, a man.
+    else if customer == .pip: | Pip
+    /// A boy of about ten.
+    else if customer == .lady_ash: | Lady Ash
+    /// A rich widow.
+    else: | nobody
+end formula
+
+formula stall_name = | Wren's Spice Stall
+
+// ink's temps in `evening`: worked out when they are read.
+formula profit = coins - START_COINS
+formula average = @float(profit) / day
+// Coins never drop below 20 here, so coin_text prints "25 coins" as ink did.
+formula summary = | Day {day}: {coin_text(coins)}
+
+// ---------------------------------------------------------------------------
+// Routines: rows used in more than one place.
+// ---------------------------------------------------------------------------
+
+// The host binds play_sound. The body is the fallback, used when it does not.
+host routine play_sound(name)
+end routine
+
+// NOTE: ink's `lower(ref amount, by)` is gone: there are no references. The
+// discount option changes `offer` with one effect line.
+
+// ink's tunnel with a parameter. One sentence in two lines: the line would be
+// longer than 100 columns, so the glue `\` joins it after the colon.
+routine weigh(measures)
+    | I weighed out {measures} {plural measures: measure}{else: measures} on the brass scale: \
+    | {measures * 1.5} {plural measures * 1.5: ounce}{else: ounces}.
+    /// Continues the line above: "… on the brass scale: 3 ounces."
+end routine
+
+// ink's tunnel that could refuse to return (`->-> sold_out`). `go` stops the
+// routine and the option that used it, so the caller's later rows never run.
+routine check_stock
+    when stock <= 0
+        sold_out_once = yes
+        go sold_out
+    end when
+end routine
+
+// ink's after_customer knot, reached through the `-> when_done` parameter.
+// NOTE: when_done was always after_customer, so the parameter is gone.
+routine customer_done
+    customers_today + 1
+    if customers_today < 2: go next_customer
+    go evening
+end routine
+
+// ---------------------------------------------------------------------------
+// The day loop
+// ---------------------------------------------------------------------------
+
+area morning
+
+// Seed the dice once in the story, not every morning.
+card start once
+    @seed_random(42)
+end card
+
+// A passage: once each morning, since every morning is a new visit.
+card bell
+    play_sound("bell")
+    customers_today = 0
+    | The church bell rang {if day > 1: again}.
+    # scene: morning
+    if day == 1: | The first morning of the fair. I hung the sign: {stall_name}.
+    else if day == DAYS: | The last morning. The sign had faded in the sun.
+    else: | Day {day}. The sign swung in the breeze.
+    stopping: | The square was still empty.
+    else: | A few early stalls were already open.
+    else: | The square was full before I had even unpacked.
+    when day mod 2 == 0 and sold_out_once == no
+        weather_mood + 0.25
+        | It was warm, and people were in a spending mood.
+    end when
+    go next_customer
+end card
+
+end area
+
+// ink's next_customer knot rolled RANDOM(1, 3). A shuffled area draws one of
+// its playable cards at random. Each card is a passage, fresh on every visit.
+area next_customer shuffle
+
+card ned
+    go customer(who = .ned, budget = 9)
+end card
+
+card pip
+    go customer(who = .pip, budget = 4)
+end card
+
+card lady_ash
+    go customer(who = .lady_ash, budget = 15)
+end card
+
+end area
+
+// ink's knot `customer(who, budget, -> when_done)` and its temps. Every `go
+// customer(...)` is a new visit: these qualities start again from the values
+// written here, then take the ones the `go` line gives.
+area customer
+    quality who = .nobody
+    quality budget = 0
+    quality spice = PEPPER
+    quality offer = price_of(PEPPER)
+
+// A passage plays once per visit: once per customer. The tag sends the plain
+// item name (`ned`), never the translated one.
+card greet
+    shuffle: | {name_of(who)} wandered up to the stall.
+    # customer: {who}
+    else: | {name_of(who)} drifted over from the next stall.
+    # customer: {who}
+    else: | {name_of(who)} marched straight up to me.
+    # customer: {who}
+end card
+
+// ink's (talk) gather: a menu, so it comes up every step while the customer stays.
+menu talk
+    // NOTE: ink tested TURNS_SINCE(-> customer.talk) > 2, which is 0 while talk
+    // plays, so ink never printed this line. `@ago(talk)` here would be a
+    // compile error for the same reason. The test is the intent: more than two
+    // picks since this customer's visit began.
+    if @ago(customer) > 2: | {name_of(who)} was starting to lose patience.
+
+    do ? Show the saffron
+        spice = SAFFRON
+        offer = price_of(spice)
+        weigh(2)
+        check_stock()
+        | 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+
+    do haggled ? Offer a discount
+        needs offer > 2
+        offer = @max(offer - 2, 1)
+        | 'For you? {coin_text(offer)}.'
+        /// Spoken to the customer. Informal "you".
+
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        check_stock()
+        coins + offer
+        stock - 1
+        reputation + 1
+        if offer >= 8: best_buyer = who
+        | {name_of(who)} paid and left.
+        # coins: {coins}
+        customer_done()
+
+    do ? Wave {name_of(who)} on
+        needs @choice_count() < 2
+        | {name_of(who)} shrugged and walked off.
+        customer_done()
+
+    do again ? Wait
+        cycle: | I said nothing.
+        else: | I rearranged the jars.
+end menu
+
+end area
+
+area sold_out
+
+card crate
+    | I reached for a jar and found the crate empty.
+    // ink's once-only `{once: ...}`: a `once` row shows its line the first time only.
+    once: | 'Come back tomorrow,' I said.
+    go evening
+end card
+
+end area
+
+area evening
+
+card tally
+    | {summary}.
+    # scene: evening
+    if profit > 10: | A good day's work.
+    else if profit > 0: | Not bad.
+    else if profit == 0: | I had broken even.
+    else: | I had lost {coin_text(-profit)}.
+    if average > 0: | On average I had made {@floor(average)} a day.
+    else: | I tried not to think about the average.
+    when sells_spice and stock < 3
+        stock = @min(stock + 1, 5)
+        | I bought more spices from the wholesaler.
+    end when
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Endings. ink chose `finale` with an if / else-if and diverted to it. Here
+// the pile does the choosing: the first card whose needs hold is shown.
+// ---------------------------------------------------------------------------
+
+area ending
+
+card good_ending
+    needs reputation >= 3 or coins >= START_COINS * 2
+    | The fair closed with my name on everyone's lips. Best customer: {name_of(best_buyer)}.
+    // NOTE: prints "one coin" where ink printed "1 coins" (reputation 1).
+    | Bonus for loyalty: {coin_text(triangle(reputation))}. (Turns taken: {@turns()}.)
+    // NOTE: dead branch, as in ink: `haggled` is a plain option, picked at most
+    // once in the story, so its count is never above 1. Kept to match ink.
+    if @times(customer.haggled) > 1: | I had haggled {@times(customer.haggled)} times.
+    else: | I had barely haggled at all.
+    finish
+end card
+
+card fair_ending
+    needs reputation >= 1
+    | I went home with {coin_text(coins)} and a sore back.
+    finish
+end card
+
+card poor_ending
+    | Nobody remembered {stall_name}.
+    finish
+end card
+
+end area

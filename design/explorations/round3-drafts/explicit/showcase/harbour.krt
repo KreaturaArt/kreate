@@ -1,0 +1,97 @@
+// harbour.krt: the level `harbour` and the conversation with Mara.
+//
+// Read top to bottom:
+// - the imports and the names this file uses from them;
+// - the level's state;
+// - the area `talk_mara`: the game starts it each time the player clicks
+//   Mara. Its header lists the side card that joins its menu (Pip).
+//
+// What the explicit draft makes you write, line by line:
+// - `fixed cast = @import(…)` and an alias per character: no name comes
+//   from another file unless this file says so.
+// - `quality` before every remembered value.
+// - `card` (no options: plays once per conversation) and `menu` (options:
+//   stays until a move), each with its own closer.
+// - `@times(talk_mara)`, the number of conversations so far, this one
+//   included; `@ago(talk_mara)`, the picks since this one began.
+// - `ask … end ask` for the nested question and `when … end when` for two
+//   rows under one condition.
+
+fixed cast = @import("cast.krt")
+fixed mara = cast.mara
+fixed pip = cast.pip
+
+quality coins = 7
+quality ticket = no
+
+area talk_mara with pip_at_dock
+/// The player talks to Mara at the dock. Each visit to this area is one
+/// conversation; there can be many.
+// Reset at the start of every conversation: "Ask about the ferry" is
+// offered once per conversation, so an `again` option hides behind it.
+quality asked_ferry = no
+
+// A passage: plays once at the start of every conversation.
+card greet
+    if @times(talk_mara) == 1: mara: (stern) | You're late.
+    else if @times(talk_mara) <= 3: mara: | Back again?
+    else: mara: (tired) | You again. Every day, you.
+    | You count your purse: {plural coins: {coins} coin}{else: {coins} coins}.
+    // Pip's side card can't hold this line: a side card's text would print
+    // again on every step it joins the menu.
+    if @times(talk_mara) > 1: | Pip is fishing off the pier.
+end card
+
+// The menu: comes back after every pick until an option moves on.
+menu chat
+    do again ? Ask about the ferry
+        needs asked_ferry == no
+        asked_ferry = yes
+        mara: | Leaves at dusk.
+        ask
+            say again ? Can I come along?
+                mara: (warm) | If you pay.
+                mara.trust + 1
+
+            say again ? Never mind.
+        end ask
+        // ink's gather: after either answer.
+        mara: | Think on it.
+
+    do ? Pay the fare
+        needs coins >= 5
+        needs ticket == no
+        coins - 5
+        ticket = yes
+        mara: | Aboard, then.
+        /// Nautical and curt; Mara is not friendly yet.
+        when mara.trust >= 1
+            mara: (warm) | Glad it's you.
+            mara.trust + 1
+        end when
+
+    // A plain option is used up for good: once in the whole story.
+    do ? Show the gull feather
+        needs mara.trust >= 2
+        mara: | My brother's. Keep it.
+
+    do again ? Leave
+        // The picks since this conversation began, Leave itself included.
+        if @ago(talk_mara) > 2: mara: | Finally.
+        else: mara: | Already?
+        // Ends the conversation, not the story: the game goes on, all state kept.
+        finish
+end menu
+
+// Joins the menu from the second conversation on. Its option comes after the
+// menu's own, as the header's `with` list says for every side card.
+menu pip_at_dock side
+    needs @times(talk_mara) > 1
+
+    do again ? Wave at Pip
+        stopping: pip: (cheerful) | Hiya!
+        else: pip: (cheerful) | Hiya again!
+        else: pip: (cheerful) | …
+end menu
+
+end area

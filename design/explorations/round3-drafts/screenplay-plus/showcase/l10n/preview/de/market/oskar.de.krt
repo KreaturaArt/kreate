@@ -1,0 +1,50 @@
+// oskar.de.krt: READ-ONLY German preview of market/oskar.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+character oskar (booming, laughing, sulking)
+    // VVBG0 en: Oskar
+    | Oskar
+
+    card signpost side
+        // QX8BX en: Go to Oskar's fish stall
+        do again ? Zu Oskars Fischstand gehen
+            go oskar_stall
+    end card
+end character
+
+area oskar_stall
+
+card hello
+    // J1RCM en: My friend! The fattest herring, just for you.
+    if sided == .oskar: oskar: (booming) | Na, wen haben wir denn da! Der fetteste Hering, nur für dich.
+    // XPHEY en: Wren's champion. What do you want?
+    else if sided == .wren: oskar: (sulking) | Ach, Wrens Anhang. Was willst du?
+    // K69GE en: Herring! Cod! Eel, if you're brave!
+    else: oskar: (booming) | Hering! Kabeljau! Aal, wenn du dich traust!
+end card
+
+card pepper_nose once
+    needs wren_stall.pepper
+    // TSA10 en: Pepper! You've been at Wren's. Don't sneeze on my fish.
+    oskar: (laughing) | Pfeffer! Du warst bei Wren. Nies mir bloß nicht auf den Fisch.
+    feud + 1
+end card
+
+card counter
+    // BWH3J en: Buy a herring for 2 coins
+    do herring again ? Einen Hering für 2 Münzen kaufen
+        needs coins >= 2
+        coins - 2
+        // GNCHN en: Wrapped in yesterday's news. Enjoy.
+        oskar: | In die Zeitung von gestern gewickelt. Guten Appetit.
+
+    // EXPHY en: Back to the square
+    do again ? Zurück zum Platz
+        go square
+end card
+
+end area

@@ -1,0 +1,86 @@
+// harbour.de.krt: READ-ONLY PREVIEW, made by `kreate preview de harbour.krt`.
+//
+// Don't edit this file. The German lives in l10n/de.po, which the office
+// fills through l10n/story.de.xlf; this file is rebuilt from it. It shows the
+// translation the way the player meets it: the same areas, cards, options,
+// guards and speakers as harbour.krt, with effects and moves left out.
+// Nothing imports it, so it is not part of the story.
+//
+// Above each line: `// en:` the English, `// id:` the line ID, `// note:` the
+// writer's note, `// when:` when an option is offered.
+
+# preview_of: harbour.krt
+# language: de
+
+area talk_mara with pip_at_dock
+
+card greet
+    // en: You're late.  ·  id: G2Y5N
+    if @times(talk_mara) == 1: mara: (stern) | Du bist spät dran.
+    // en: Back again?  ·  id: G6B4H
+    else if @times(talk_mara) <= 3: mara: | Schon wieder da?
+    // en: You again. Every day, you.  ·  id: G9D7W
+    else: mara: (tired) | Du schon wieder. Jeden Tag du.
+    // en: You count your purse: {plural coins: {coins} coin}{else: {coins} coins}.
+    // id: G3P8F.one, G3P8F.other
+    | Du zählst dein Geld: {plural coins: {coins} Münze}{else: {coins} Münzen}.
+    // en: Pip is fishing off the pier.  ·  id: G5V1S
+    if @times(talk_mara) > 1: | Pip angelt vom Steg aus.
+end card
+
+menu chat
+    // en: Ask about the ferry  ·  id: M1F6A  ·  once per conversation
+    do again ? Nach der Fähre fragen
+        // en: Leaves at dusk.  ·  id: M2R8E
+        mara: | Legt in der Dämmerung ab.
+        ask
+            // en: Can I come along?  ·  id: M3K5Z  ·  say: printed when picked
+            say again ? Kann ich mitkommen?
+                // en: If you pay.  ·  id: M4W2C
+                mara: (warm) | Wenn du zahlst.
+
+            // en: Never mind.  ·  id: M5N9T  ·  say: printed when picked
+            say again ? Schon gut.
+        end ask
+        // en: Think on it.  ·  id: M6Q3J
+        mara: | Denk drüber nach.
+
+    // en: Pay the fare  ·  id: M7H4B
+    // when: coins >= 5, ticket == no
+    do ? Die Überfahrt bezahlen
+        // en: Aboard, then.  ·  id: M8X7D
+        // note: Nautical and curt; Mara is not friendly yet.
+        mara: | Dann an Bord.
+        when mara.trust >= 1
+            // en: Glad it's you.  ·  id: M9S2G
+            mara: (warm) | Gut, dass du es bist.
+        end when
+
+    // en: Show the gull feather  ·  id: MA5T6  ·  once in the story
+    // when: mara.trust >= 2
+    do ? Die Möwenfeder zeigen
+        // en: My brother's. Keep it.  ·  id: MB3Y8
+        mara: | Die war von meinem Bruder. Behalt sie.
+
+    // en: Leave  ·  id: MC7E1
+    do again ? Gehen
+        // en: Finally.  ·  id: MD2V4
+        if @ago(talk_mara) > 2: mara: | Na endlich.
+        // en: Already?  ·  id: ME6K9
+        else: mara: | Schon?
+end menu
+
+menu pip_at_dock side
+    // when: @times(talk_mara) > 1
+
+    // en: Wave at Pip  ·  id: P1W5M
+    do again ? Pip zuwinken
+        // en: Hiya!  ·  id: P2H8R
+        stopping: pip: (cheerful) | Hallo!
+        // en: Hiya again!  ·  id: P3C6N
+        else: pip: (cheerful) | Schon wieder hallo!
+        // en: …  ·  id: P4Z2Y
+        else: pip: (cheerful) | …
+end menu
+
+end area

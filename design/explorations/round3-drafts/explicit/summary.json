@@ -1,0 +1,135 @@
+{
+  "slug": "explicit",
+  "name": "Explicit",
+  "pitch": "Every line says what it is: `quality coins = 7` declares, `mara: (stern) | You're late.` names its speaker, `@times(booth)` is a count, `menu` is a card that stays, `fixed cast = @import(\"cast.krt\")` brings in another file, and every block has its closer. Compilers, editors and translation offices get everything from the source, and writers pay for it in keywords, `@` calls and closers.",
+  "focus": "Zig-strict: nothing is implied by position, defaults or other files, so tools and translation offices can read every script without guessing.",
+  "keywords": {
+    "count": 36,
+    "added": ["character", "quality", "menu", "once", "ask", "when", "with", "plural"],
+    "removed": ["arrival", "followup", "then"]
+  },
+  "choices": [
+    {
+      "topic": "dialogs",
+      "option": "speaker head with character declarations, Zig-style @import, finish ends the run",
+      "how": "harbour.krt starts with `fixed cast = @import(\"cast.krt\")` and `fixed mara = cast.mara`, then writes `mara: (stern) | You're late.`; `finish` in Leave hands control back to the game.",
+      "upside": "The XLIFF gets speaker and cue for every line from the compiler, and a stray .krt file (like the German preview) can never join the story.",
+      "downside": "The showcase needs three import and alias lines before Mara can speak, and every file with dialogue repeats them."
+    },
+    {
+      "topic": "i18n",
+      "option": "line catalog with the full kit, mirror as a read-only preview",
+      "how": "`/// Nautical and curt; Mara is not friendly yet.` under the line, `{plural coins: {coins} coin}{else: {coins} coins}`, exported as story.de.xlf with one unit per line and per plural category, plus a generated preview/harbour.de.krt.",
+      "upside": "The office's XLIFF carries speaker, cue, card path, when each line shows and the length limit, and the purse line arrives as two German plural units.",
+      "downside": "02 had to turn customers into items, the stall name into a text formula and `has \"Spice\"` into a yes/no quality before it could be translated at all."
+    },
+    {
+      "topic": "decl-vs-effect",
+      "option": "B: `quality coins = 20` keyword",
+      "how": "`quality coins = 7` in harbour.krt, `quality trust = 0` inside `character mara`, and `quality who = .nobody` lines at the top of 02's customer area.",
+      "upside": "Searching `quality trust` finds Mara's trust in cast.krt at once, even though harbour.krt changes it through an alias.",
+      "downside": "02's one-line area header became four `quality` lines, and the word is jargon a writer has to learn."
+    },
+    {
+      "topic": "counts-vs-qualities",
+      "option": "E: `@times(x)`, `@ago(x)`",
+      "how": "`if @times(talk_mara) == 1: mara: (stern) | You're late.` and `needs @times(pier.gulls) > 0`; a card name alone is an error.",
+      "upside": "A count can never be mistaken for a quality: `@times(talk_mara)` and `coins` look nothing alike, even in a diff.",
+      "downside": "The greeting reads the visit count three times as a call, and 01's arrival line became `@times(clerk.ticket) > 0 and @times(boarding.rail) > 2`."
+    },
+    {
+      "topic": "then-jump",
+      "option": "C: inline `ask … end ask` block",
+      "how": "\"Ask about the ferry\" holds `ask` with two `say` options, and `mara: | Think on it.` after `end ask` is the gather; 01's clerk and cabin work the same way.",
+      "upside": "The whole ferry question, both answers and the gather sit in one option, in the order they are spoken, with no card names to follow.",
+      "downside": "The menu is now four levels deep (menu, option, ask, option), and the clerk's `paid` gather lost its card, so 01 counts the ticket option instead."
+    },
+    {
+      "topic": "again-default",
+      "option": "F: two card words `card` / `menu`, compiler-checked",
+      "how": "`card greet` plays once per conversation, `menu chat` stays until Leave, `card dusk once` and `card tick again` mark the exceptions.",
+      "upside": "No sample or showcase card needs `again` except 03's tick, and putting an option in the greeting card is a compile error, not a silent change.",
+      "downside": "Two templates with two closers (`end card`, `end menu`); turning a passage into a menu edits its first and last line."
+    },
+    {
+      "topic": "reserved-words",
+      "option": "7 dot names plus 8 `@` built-ins",
+      "how": "`kind Room: .kitchen, .stairs, …` and `@count`, `@turns()`, `@seed_random(7)`, alongside `@times`, `@ago` and `@import`.",
+      "upside": "No word is reserved for items or built-ins, so 36 words are blocked instead of 48, and `@import` needs no keyword.",
+      "downside": "47 `@` marks in the three samples (26 in 03), many in the writer's own `needs` and text lines."
+    },
+    {
+      "topic": "ago-semantics",
+      "option": "B plus C, written with `@`",
+      "how": "Leave tests `@ago(talk_mara) > 2` (picks since this conversation began) and 02's patience line tests `@ago(customer) > 2`; `@ago(talk)` inside talk would be a compile error.",
+      "upside": "\"Picks in this conversation\" is one built-in on the area, with no helper card, and ink's silent 02 bug can't be written.",
+      "downside": "Whether the Leave pick itself counts has to be learned; the showcase needs a comment to say it does."
+    },
+    {
+      "topic": "one-row-branches",
+      "option": "C: `when … end when` block",
+      "how": "Pay the fare ends with `when mara.trust >= 1` holding the warm line and `mara.trust + 1`, closed by `end when`; 02 and 03 use it four more times.",
+      "upside": "The two rows sit under one condition in the order the spec gives them, and 03's see_drifting and see_ship routines are gone.",
+      "downside": "Writers must pick between `if c: row` and a `when` block, and a branch that grows a second row changes form."
+    },
+    {
+      "topic": "side-card-order",
+      "option": "D: `with` list on the area header",
+      "how": "`area talk_mara with pip_at_dock` and `area lighthouse with company, mara, tobin, exits`; side options come after the menu's own.",
+      "upside": "One header line says who can join every menu of the area, and a forgotten side card is a compile error.",
+      "downside": "\"Wave at Pip\" lands after \"Leave\", Pip's narration can't live in his side card (it would repeat every step), and 03's menus change order against ink."
+    },
+    {
+      "topic": "inline-choices",
+      "option": "5: brace chains `{if c: a}{else: b}`",
+      "how": "`{plural coins: {coins} coin}{else: {coins} coins}`, `{if @times(booth) > 1: the same}{else: a}`, and `once:` / `{once: …}` for ink's once-only.",
+      "upside": "`/` is plain text everywhere, so goals §2.6 loses its one exception, and inline `else` reads like the row `else`.",
+      "downside": "Chains are long: with the 100-column limit, 01's dusk became three whole-sentence rows and 03's Mara and Tobin lines had to be glued across two lines."
+    }
+  ],
+  "deviations": [
+    "then-jump C: `ask` is allowed only in an option's rows (not in a card's or menu's own rows, nor in a routine), borrowed from then-jump D, so the saved continuation is one fixed place.",
+    "then-jump C with E's rule for places: 01's cabin is an `ask`, but `arrive`, reached from two places, is an area, as C's own example does.",
+    "again-default F's `followup` combination is dropped, since then-jump C removes `followup`; dialogs' arrival tweak is dropped, since F removes `arrival`.",
+    "again-default F's card kind `once` and inline-choices 5's `once` are one keyword with one meaning (used up, then never again).",
+    "dialogs E3: `@import` is a built-in (reserved-words 8), not a keyword, and `fixed mara = cast.mara` aliases a declaration, as Zig's `const` does.",
+    "side-card-order D: Pip's once-per-conversation narration is a guarded line in the greeting card, because a side card's text prints on every step; D's order changes 03's menus against ink (a NOTE in the file).",
+    "i18n: K1 is made a compile-time check where a value's type is known, and i18n G2 (invisible direction controls are errors) is included as part of the full kit."
+  ],
+  "goals_changes": [
+    {"section": "§1.6", "change": "Unicode's invisible direction controls join the bytes that are errors inside line tokens (i18n G2)."},
+    {"section": "§2.5", "change": "A word right after a `.` is part of a dot name and never a keyword; built-ins are written `@name(...)` and reserve no names."},
+    {"section": "§2.6", "change": "Drop the one exception for `/` between inline text choices; choices are brace chains."},
+    {"section": "§2 Comments", "change": "`///` becomes a note for translators and voice actors, kept by the parser and attached to the line above; `//!` stays reserved."},
+    {"section": "§3.6", "change": "Option headers are separators inside a menu or an ask; `when` and `ask` blocks are blocks with their own closers."},
+    {"section": "Departures from Zig", "change": "The comments row describes `///` notes, and a new row lists `.name` as one token that is never a keyword."},
+    {"section": "Decided questions: Namespaces", "change": "Characters join the file-scope globals, other files are reached only through `fixed x = @import(\"file.krt\")`, `@f(...)` is a built-in and `mara:` a speaker, `then c` goes, and counts become `@times(x)` / `@ago(x)` for cards, options and areas."},
+    {"section": "Decided questions: Sigils", "change": "`///` notes are added; menus, characters, `when` and `ask` blocks close with `end` plus their keyword; inline choices are brace chains, not `/`."},
+    {"section": "Decided questions: ink features", "change": "A `card` plays once per visit unless `once` or `again`, a `menu` stays; `ask … end ask` replaces `then` to a `followup`; side cards are listed on their area's header."}
+  ],
+  "pros": [
+    "Every line says what it is: a declaration starts with `quality`, a count with `@times`, a built-in with `@`, a card that stays with `menu`, a spoken line with its speaker, and another file's name with its import.",
+    "The translation office gets the richest context of any setup: speaker, cue, card path, when the line shows, the writer's `///` note, plural units per category and length limits, plus a read-only German preview of the scene.",
+    "The compiler catches what the other designs leave silent: an option in a `card`, an unlisted side card, `@ago(x)` inside `x`, a card name used as a number, a printed quoted string, a missing `end when`.",
+    "Branches and nested questions stay on the card in ink's order: no helper routines for two-row branches, no follow-up cards for a question with a gather.",
+    "It follows Zig closely: keyword-led declarations, `@` built-ins, `@import` and `const`-style aliases, explicit closers."
+  ],
+  "cons": [
+    "The most to learn for a writer who never programmed: 36 keywords, two card templates, two conditional forms, `@` calls in `needs` and text, and an import line before a character can speak.",
+    "Code noise in the writer's own lines: `if @ago(talk_mara) > 2: mara: | Finally.` has three colons and an `@`, and the samples carry 47 `@` marks.",
+    "Cards become trees again (menu, option, ask, option, when) with closers; 02 grew from 162 to 191 code lines and from 26 to 30 closers.",
+    "Brace chains and the 100-column limit cost lines and repeated words, and side options always come last, so the showcase's menu ends with \"Wave at Pip\" after \"Leave\" and 03's menus reorder.",
+    "goals.md needs nine changes, most of them to the decided questions."
+  ],
+  "showcase_main": "showcase/harbour.krt",
+  "showcase_translation": "showcase/l10n/story.de.xlf",
+  "unsure": [
+    "\"More than 2 picks in this conversation\" is read as `@ago(talk_mara) > 2` with the Leave pick included; without it the test is `> 3`.",
+    "Mara as a woman who says \"du\" to the player is a writer's note I added; German needs the choice (\"Kapitänin\", \"du\") and the brief doesn't make it.",
+    "`fixed` now binds values, imported files and aliases, as Zig's `const` does; a writer may not expect \"fixed cast\" to mean a file.",
+    "Whether `once` in three places (card kind, variation row, inline head) reads as one idea or as three rules.",
+    "D's side text repeats on every step; a real game may want a side card that speaks once per visit.",
+    "Dropping glue that is still pending before a menu is then-jump's suggestion; no sample needs it.",
+    "XLIFF details (size restriction, plural units per category) come from the i18n exploration and are untested in real CAT tools."
+  ]
+}

@@ -1,0 +1,742 @@
+# de.po: the German catalog, kept in the repository. The source of truth for
+# the German text.
+#
+# Merged from story.pot by `kreate lines`; filled by `kreate import de` from
+# what the office sends back (XLIFF, PO or CSV); compiled into the German
+# language pack by `kreate build --lang de`. The read-only preview
+# (`kreate preview de`, in preview/de/) is made from this file.
+#
+# Entry SJ1D2 ("Leaves at dusk.") shows staleness per line: the writer shortened
+# the English after it was translated. The entry is fuzzy, `#|` keeps the
+# English it was translated from, and the old German is shown in the game
+# until a translator confirms or fixes it. No other entry is affected.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: kreate import\n"
+
+#. harbour › mara · character name (shown above the line) 1 of 1
+#. when: shown above every line Mara speaks
+#: harbour/mara.krt:17
+msgctxt "AVJA2"
+msgid "Captain Mara"
+msgstr "Kapitänin Mara"
+
+#. harbour › talk_mara › greeting · text 1 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), cue: stern
+#. when: the first conversation
+#: harbour/mara.krt:26
+msgctxt "PKAC1"
+msgid "You're late."
+msgstr "Du kommst spät."
+
+#. harbour › talk_mara › greeting · text 2 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), no cue
+#. when: the second and third conversation
+#: harbour/mara.krt:27
+msgctxt "CY93F"
+msgid "Back again?"
+msgstr "Schon wieder da?"
+
+#. harbour › talk_mara › greeting · text 3 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), cue: tired
+#. when: the fourth conversation and later
+#: harbour/mara.krt:28
+msgctxt "P5V03"
+msgid "You again. Every day, you."
+msgstr "Du schon wieder. Jeden Tag du."
+
+#. harbour › talk_mara › greeting · text 4 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: none (narration)
+#. when: every conversation, after the greeting
+#. note: {coins} is the player's money; {plural coins: …} needs German's forms: one / other.
+#: harbour/mara.krt:29
+#, kreate-format
+msgctxt "HW0FZ"
+msgid "You count your purse: {coins} {plural coins: coin / coins}."
+msgstr "Du zählst dein Geld: {coins} {plural coins: Münze / Münzen}."
+
+#. harbour › talk_mara › chat › ferry · option title 1 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: once per conversation
+#: harbour/mara.krt:36
+msgctxt "P31V0"
+msgid "Ask about the ferry"
+msgstr "Nach der Fähre fragen"
+
+#. harbour › talk_mara › chat › ferry · text 2 of 3
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Ask about the ferry"; Mara then asks back (come_along)
+#: harbour/mara.krt:38
+#, fuzzy
+#| msgid "The ferry leaves at dusk."
+msgctxt "SJ1D2"
+msgid "Leaves at dusk."
+msgstr "Die Fähre legt in der Dämmerung ab."
+
+#. harbour › talk_mara › chat › ferry · text 3 of 3
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after the player answered "Can I come along?" or "Never mind."
+#: harbour/mara.krt:42
+msgctxt "NYVE2"
+msgid "Think on it."
+msgstr "Denk drüber nach."
+
+#. harbour › talk_mara › chat · option title 1 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: while the player has 5 coins or more and no ticket
+#: harbour/mara.krt:46
+msgctxt "AAVN5"
+msgid "Pay the fare"
+msgstr "Die Überfahrt bezahlen"
+
+#. harbour › talk_mara › chat · text 2 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Pay the fare"
+#. note: Nautical and curt; Mara is not friendly yet.
+#: harbour/mara.krt:51
+msgctxt "PHHH0"
+msgid "Aboard, then."
+msgstr "Dann an Bord."
+
+#. harbour › talk_mara › chat · text 3 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), cue: warm
+#. when: after "Aboard, then.", only if Mara's trust is 1 or more
+#: harbour/mara.krt:53
+msgctxt "Z3HN8"
+msgid "Glad it's you."
+msgstr "Gut, dass du es bist."
+
+#. harbour › talk_mara › chat · option title 4 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: once in the whole story, when Mara's trust is 2 or more
+#: harbour/mara.krt:57
+msgctxt "G1WMZ"
+msgid "Show the gull feather"
+msgstr "Die Möwenfeder zeigen"
+
+#. harbour › talk_mara › chat · text 5 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Show the gull feather"
+#: harbour/mara.krt:59
+msgctxt "FVDXE"
+msgid "My brother's. Keep it."
+msgstr "Die war von meinem Bruder. Behalt sie."
+
+#. harbour › talk_mara › chat · option title 6 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: always; ends the conversation
+#: harbour/mara.krt:64
+msgctxt "GK7TG"
+msgid "Leave"
+msgstr "Gehen"
+
+#. harbour › talk_mara › chat · text 7 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: on leaving, after more than 2 picks in this conversation
+#: harbour/mara.krt:67
+msgctxt "G0BPE"
+msgid "Finally."
+msgstr "Endlich."
+
+#. harbour › talk_mara › chat · text 8 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: on leaving, after 2 picks or fewer
+#: harbour/mara.krt:68
+msgctxt "YF2XM"
+msgid "Already?"
+msgstr "Schon?"
+
+#. harbour › talk_mara › come_along · option title 1 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by "Ask about the ferry"
+#. when: Mara's question back, right after "Leaves at dusk."
+#: harbour/mara.krt:76
+msgctxt "VNBJ1"
+msgid "Can I come along?"
+msgstr "Kann ich mitkommen?"
+
+#. harbour › talk_mara › come_along · text 2 of 3
+#. card: asked by "Ask about the ferry"
+#. speaker: Captain Mara (mara), cue: warm
+#. when: after "Can I come along?"
+#: harbour/mara.krt:77
+msgctxt "NZSMB"
+msgid "If you pay."
+msgstr "Wenn du zahlst."
+
+#. harbour › talk_mara › come_along · option title 3 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by "Ask about the ferry"
+#. when: Mara's question back, right after "Leaves at dusk."
+#: harbour/mara.krt:80
+msgctxt "GNVKB"
+msgid "Never mind."
+msgstr "Schon gut."
+
+#. harbour › pip · character name (shown above the line) 1 of 1
+#. when: shown above every line Pip speaks
+#: harbour/pip.krt:15
+msgctxt "EHSAV"
+msgid "Pip"
+msgstr "Pip"
+
+#. harbour › pip › on_pier · text 1 of 1
+#. card: joins Mara's menu (with pip.on_pier)
+#. speaker: none (narration)
+#. when: once per conversation with Mara, from the second one on, after the purse line
+#: harbour/pip.krt:20
+msgctxt "SR783"
+msgid "Pip is fishing off the pier."
+msgstr "Pip angelt vom Pier aus."
+
+#. harbour › pip › wave · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: joins Mara's menu (with pip.on_pier)
+#. when: from the second conversation with Mara on
+#: harbour/pip.krt:22
+msgctxt "JRKXN"
+msgid "Wave at Pip"
+msgstr "Pip zuwinken"
+
+#. harbour › pip › wave · text 2 of 2
+#. card: joins Mara's menu (with pip.on_pier)
+#. speaker: Pip (pip), cue: cheerful
+#. when: after "Wave at Pip": the first time, the second time, then always the last choice
+#: harbour/pip.krt:23
+#, kreate-format
+msgctxt "JJKJH"
+msgid "{stopping: Hiya! / Hiya again! / …}"
+msgstr "{stopping: Hallo! / Nochmal hallo! / …}"
+
+#. harbour › pip › at_market · text 1 of 3
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. speaker: none (narration)
+#. when: once per visit to the square, after the player waved at Pip on the pier
+#: harbour/pip.krt:29
+msgctxt "RKMV8"
+msgid "Pip was weaving through the crowd, his pockets bulging."
+msgstr "Pip schlängelte sich durch die Menge, die Taschen prall gefüllt."
+
+#. harbour › pip › at_market · option title 2 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. when: once in the whole story
+#: harbour/pip.krt:31
+msgctxt "A288X"
+msgid "Ask Pip for a tip"
+msgstr "Pip um einen Tipp bitten"
+
+#. harbour › pip › at_market · text 3 of 3
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. speaker: Pip (pip), cue: cheerful
+#. when: after "Ask Pip for a tip"
+#: harbour/pip.krt:32
+msgctxt "MXBHG"
+msgid "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
+msgstr "Hildes Brötchen sind vor Mittag am besten. Und feilsch nie nach dem Mittagessen mit Wren."
+
+#. market › square › noise · text 1 of 4
+#. card: plays on every visit to the square
+#. speaker: none (narration)
+#. when: every visit to the square
+#: market/square.krt:23
+msgctxt "Q8PVV"
+msgid "The market was all noise: carts, gulls and a hundred bargains at once."
+msgstr "Der Markt war nichts als Lärm: Karren, Möwen und hundert Geschäfte auf einmal."
+
+#. market › square › noise · text 2 of 4
+#. card: plays on every visit to the square
+#. speaker: none (narration)
+#. when: every visit, after the line above: one of three crowd lines (1 of 3), at random
+#: market/square.krt:24
+msgctxt "QWSB0"
+msgid "A boy ran past with a crate of onions."
+msgstr "Ein Junge rannte mit einer Kiste Zwiebeln vorbei."
+
+#. market › square › noise · text 3 of 4
+#. card: plays on every visit to the square
+#. speaker: none (narration)
+#. when: every visit, after the line above: one of three crowd lines (2 of 3), at random
+#: market/square.krt:25
+msgctxt "XAFJ0"
+msgid "Two women were arguing over the price of eggs."
+msgstr "Zwei Frauen stritten über den Preis der Eier."
+
+#. market › square › noise · text 4 of 4
+#. card: plays on every visit to the square
+#. speaker: none (narration)
+#. when: every visit, after the line above: one of three crowd lines (3 of 3), at random
+#: market/square.krt:26
+msgctxt "RE0YZ"
+msgid "Somebody's dog had stolen a sausage and looked very proud of it."
+msgstr "Irgendjemandes Hund hatte eine Wurst gestohlen und war sehr stolz darauf."
+
+#. market › square › quarrel · text 1 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: none (narration)
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#: market/square.krt:31
+msgctxt "YV8W1"
+msgid "Across the aisle, the spice seller and the fishmonger were at it already."
+msgstr "Quer über den Gang lagen sich die Gewürzhändlerin und der Fischhändler schon in den Haaren."
+
+#. market › square › quarrel · text 2 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: Wren (wren), cue: sharp
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#. note: To Oskar.
+#: market/square.krt:32
+msgctxt "P2QXE"
+msgid "Oskar! Your ice is melting into my saffron again."
+msgstr "Oskar! Dein Eis schmilzt schon wieder in meinen Safran."
+
+#. market › square › quarrel · text 3 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: Oskar (oskar), cue: booming
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#. note: To Wren.
+#: market/square.krt:33
+msgctxt "DGED0"
+msgid "Then move your saffron, Wren. The fish were here first."
+msgstr "Dann stell deinen Safran woanders hin, Wren. Die Fische waren zuerst da."
+
+#. market › square › quarrel · text 4 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: Wren (wren), cue: sharp
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#. note: To Oskar.
+#: market/square.krt:34
+msgctxt "HRBX9"
+msgid "The fish were here first because nobody else could stand the smell."
+msgstr "Die Fische waren zuerst da, weil sonst niemand den Gestank ausgehalten hat."
+
+#. market › square › quarrel · text 5 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: Oskar (oskar), cue: laughing
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#. note: To the crowd, about Wren.
+#: market/square.krt:35
+msgctxt "XESS2"
+msgid "Hear that? She counts my customers."
+msgstr "Habt ihr das gehört? Sie zählt meine Kunden."
+
+#. market › square › quarrel · text 6 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: none (narration)
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#: market/square.krt:36
+msgctxt "GRHY8"
+msgid "At the bread stall, an old woman dusted the flour off her hands."
+msgstr "Am Brotstand klopfte sich eine alte Frau das Mehl von den Händen."
+
+#. market › square › quarrel · text 7 of 7
+#. card: plays once, on the first visit to the market
+#. speaker: Old Hilde (hilde), cue: dry
+#. character note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. when: the quarrel on the first visit: Wren and Oskar shout across the aisle
+#. note: About Wren and Oskar, to nobody.
+#: market/square.krt:37
+msgctxt "R5205"
+msgid "Every morning. Like two gulls over one crust."
+msgstr "Jeden Morgen. Wie zwei Möwen um eine Brotkruste."
+
+#. market › square › standoff · text 1 of 5
+#. card: plays once in the whole story, when the feud has grown
+#. speaker: none (narration)
+#. when: the standoff: both merchants make the player choose
+#: market/square.krt:46
+msgctxt "B6H6R"
+msgid "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
+msgstr "Wren und Oskar kamen beide hinter ihren Ständen hervor und bauten sich vor dir auf."
+
+#. market › square › standoff · text 2 of 5
+#. card: plays once in the whole story, when the feud has grown
+#. speaker: Wren (wren), cue: sharp
+#. when: the standoff: both merchants make the player choose
+#. note: To the player.
+#: market/square.krt:47
+msgctxt "X7S9M"
+msgid "You've bought from both of us. So say it."
+msgstr "Du hast bei uns beiden gekauft. Also sag es."
+
+#. market › square › standoff · text 3 of 5
+#. card: plays once in the whole story, when the feud has grown
+#. speaker: Oskar (oskar), cue: booming
+#. when: the standoff: both merchants make the player choose
+#. note: To the player.
+#: market/square.krt:48
+msgctxt "MN31Z"
+msgid "Go on. Whose stall is the better one?"
+msgstr "Na los. Wessen Stand ist der bessere?"
+
+#. market › square › standoff · text 4 of 5
+#. card: plays once in the whole story, when the feud has grown
+#. speaker: none (narration)
+#. when: after the player picked a side (or none)
+#: market/square.krt:53
+msgctxt "QMRQC"
+msgid "Old Hilde pushed between them with a tray of buns."
+msgstr "Die alte Hilde schob sich mit einem Blech Rosinenbrötchen zwischen die beiden."
+
+#. market › square › standoff · text 5 of 5
+#. card: plays once in the whole story, when the feud has grown
+#. speaker: Old Hilde (hilde), cue: stern
+#. character note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. when: after the line above
+#. note: "The pair of you": Wren and Oskar; "child": the player.
+#: market/square.krt:54
+msgctxt "YPEZD"
+msgid "Enough, the pair of you. Eat something. You too, child."
+msgstr "Genug, alle beide. Esst etwas. Und Sie nehmen sich auch eins."
+
+#. market › square › take_sides · option title 1 of 6
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by the standoff
+#. when: the standoff's question
+#: market/square.krt:59
+msgctxt "AFYY8"
+msgid "Side with Wren"
+msgstr "Wren recht geben"
+
+#. market › square › take_sides · text 2 of 6
+#. card: asked by the standoff
+#. speaker: Oskar (oskar), cue: sulking
+#. when: after "Side with Wren"
+#. note: "She": Wren.
+#: market/square.krt:61
+msgctxt "C44FV"
+msgid "Fine. See if she'll fillet your supper."
+msgstr "Schön. Mal sehen, ob sie dir dein Abendessen filetiert."
+
+#. market › square › take_sides · option title 3 of 6
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by the standoff
+#. when: the standoff's question
+#: market/square.krt:63
+msgctxt "ZF1J6"
+msgid "Side with Oskar"
+msgstr "Oskar recht geben"
+
+#. market › square › take_sides · text 4 of 6
+#. card: asked by the standoff
+#. speaker: Wren (wren), cue: hurt
+#. when: after "Side with Oskar"
+#: market/square.krt:65
+msgctxt "DPBW0"
+msgid "Herring over saffron. Remarkable."
+msgstr "Hering statt Safran. Bemerkenswert."
+
+#. market › square › take_sides · option title 5 of 6
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by the standoff
+#. when: the standoff's question
+#: market/square.krt:67
+msgctxt "VZ7XE"
+msgid "Stay out of it"
+msgstr "Sich heraushalten"
+
+#. market › square › take_sides · text 6 of 6
+#. card: asked by the standoff
+#. speaker: none (narration)
+#. when: after "Stay out of it"
+#: market/square.krt:69
+msgctxt "PHW81"
+msgid "You held up both hands and said nothing."
+msgstr "Du hobst beide Hände und sagtest nichts."
+
+#. market › square › around · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: the square's menu, offered after every pick until the player leaves
+#. when: always; ends the visit to the market
+#: market/square.krt:78
+msgctxt "YE35P"
+msgid "Leave the market"
+msgstr "Den Markt verlassen"
+
+#. market › square › around · text 2 of 2
+#. card: the square's menu, offered after every pick until the player leaves
+#. speaker: none (narration)
+#. when: after "Leave the market"
+#: market/square.krt:79
+msgctxt "FKDQM"
+msgid "You slipped out past the bread carts."
+msgstr "Du schlüpftest an den Brotkarren vorbei hinaus."
+
+#. market › wren · character name (shown above the line) 1 of 1
+#. when: shown above every line Wren speaks
+#: market/wren.krt:5
+msgctxt "K72YX"
+msgid "Wren"
+msgstr "Wren"
+
+#. market › wren › signpost · option title 1 of 1
+#. menu only (do): never printed; at most 48 characters
+#. card: joins the square's menu (with wren.signpost)
+#. when: always
+#: market/wren.krt:9
+msgctxt "KEXNG"
+msgid "Go to Wren's spice stall"
+msgstr "Zu Wrens Gewürzstand gehen"
+
+#. market › wren_stall › hello · text 1 of 3
+#. card: Wren's stall: plays on every visit to it
+#. speaker: Wren (wren), cue: warm
+#. when: after the player sided with Wren in the standoff
+#. note: The player's gender is never known: keep the German neutral.
+#: market/wren.krt:21
+msgctxt "PJ0SM"
+msgid "There's my champion. Pepper for you?"
+msgstr "Da ist ja jemand, der zu mir hält. Pfeffer für dich?"
+
+#. market › wren_stall › hello · text 2 of 3
+#. card: Wren's stall: plays on every visit to it
+#. speaker: Wren (wren), cue: hurt
+#. when: after the player sided with Oskar in the standoff
+#. note: The player's gender is never known: keep the German neutral.
+#: market/wren.krt:22
+msgctxt "N2RV6"
+msgid "Oh. Oskar's friend."
+msgstr "Ach. Oskars Kundschaft."
+
+#. market › wren_stall › hello · text 3 of 3
+#. card: Wren's stall: plays on every visit to it
+#. speaker: Wren (wren), no cue
+#. when: before the standoff, or after the player stayed out of it
+#: market/wren.krt:23
+msgctxt "ARZ6M"
+msgid "Pepper, saffron, cinnamon! Smell that."
+msgstr "Pfeffer, Safran, Zimt! Riech mal."
+
+#. market › wren_stall › fish_smell · text 1 of 1
+#. card: plays once in the whole story
+#. speaker: Wren (wren), cue: disgusted
+#. when: the first visit after the player bought a herring at Oskar's
+#: market/wren.krt:29
+msgctxt "ZHBFQ"
+msgid "Is that herring? You smell like Oskar's ice box."
+msgstr "Ist das Hering? Du riechst wie Oskars Eiskiste."
+
+#. market › wren_stall › pepper · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: Wren's menu, offered after every pick until the player goes back
+#. when: while the player can pay
+#. note: {pepper_price} is 5, 3 or 1 (it drops when the player haggles). Give {plural …} German's
+#. forms: one / other.
+#: market/wren.krt:34
+#, kreate-format
+msgctxt "TMKA8"
+msgid "Buy pepper for {pepper_price} {plural pepper_price: coin / coins}"
+msgstr "Pfeffer für {pepper_price} {plural pepper_price: Münze / Münzen} kaufen"
+
+#. market › wren_stall › pepper · text 2 of 2
+#. card: Wren's menu, offered after every pick until the player goes back
+#. speaker: Wren (wren), cue: warm
+#. when: after buying pepper
+#: market/wren.krt:37
+msgctxt "SGZ9Q"
+msgid "Mind your nose on the way home."
+msgstr "Pass auf deine Nase auf, auf dem Heimweg."
+
+#. market › wren_stall › haggle · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: Wren's menu, offered after every pick until the player goes back
+#. when: while the price is above 1 coin
+#: market/wren.krt:39
+msgctxt "YBWJ1"
+msgid "Haggle"
+msgstr "Feilschen"
+
+#. market › wren_stall › haggle · text 2 of 2
+#. card: Wren's menu, offered after every pick until the player goes back
+#. speaker: Wren (wren), cue: sharp
+#. when: after "Haggle"; {pepper_price} is the new, lower price (3 or 1)
+#. note: Give {plural …} German's forms: one / other.
+#: market/wren.krt:41
+#, kreate-format
+msgctxt "D9C1V"
+msgid "{pepper_price} {plural pepper_price: coin / coins}, then. And I'm being generous."
+msgstr "Also {pepper_price} {plural pepper_price: Münze / Münzen}. Und das ist großzügig."
+
+#. market › wren_stall › counter · option title 1 of 1
+#. menu only (do): never printed; at most 48 characters
+#. card: Wren's menu, offered after every pick until the player goes back
+#. when: always
+#: market/wren.krt:43
+msgctxt "R1DBP"
+msgid "Back to the square"
+msgstr "Zurück zum Platz"
+
+#. market › oskar · character name (shown above the line) 1 of 1
+#. when: shown above every line Oskar speaks
+#: market/oskar.krt:4
+msgctxt "VVBG0"
+msgid "Oskar"
+msgstr "Oskar"
+
+#. market › oskar › signpost · option title 1 of 1
+#. menu only (do): never printed; at most 48 characters
+#. card: joins the square's menu (with oskar.signpost)
+#. when: always
+#: market/oskar.krt:8
+msgctxt "QX8BX"
+msgid "Go to Oskar's fish stall"
+msgstr "Zu Oskars Fischstand gehen"
+
+#. market › oskar_stall › hello · text 1 of 3
+#. card: Oskar's stall: plays on every visit to it
+#. speaker: Oskar (oskar), cue: booming
+#. when: after the player sided with Oskar in the standoff
+#. note: The player's gender is never known: keep the German neutral.
+#: market/oskar.krt:17
+msgctxt "J1RCM"
+msgid "My friend! The fattest herring, just for you."
+msgstr "Na, wen haben wir denn da! Der fetteste Hering, nur für dich."
+
+#. market › oskar_stall › hello · text 2 of 3
+#. card: Oskar's stall: plays on every visit to it
+#. speaker: Oskar (oskar), cue: sulking
+#. when: after the player sided with Wren in the standoff
+#. note: The player's gender is never known: keep the German neutral.
+#: market/oskar.krt:18
+msgctxt "XPHEY"
+msgid "Wren's champion. What do you want?"
+msgstr "Ach, Wrens Anhang. Was willst du?"
+
+#. market › oskar_stall › hello · text 3 of 3
+#. card: Oskar's stall: plays on every visit to it
+#. speaker: Oskar (oskar), cue: booming
+#. when: before the standoff, or after the player stayed out of it
+#: market/oskar.krt:19
+msgctxt "K69GE"
+msgid "Herring! Cod! Eel, if you're brave!"
+msgstr "Hering! Kabeljau! Aal, wenn du dich traust!"
+
+#. market › oskar_stall › pepper_nose · text 1 of 1
+#. card: plays once in the whole story
+#. speaker: Oskar (oskar), cue: laughing
+#. when: the first visit after the player bought pepper at Wren's
+#: market/oskar.krt:25
+msgctxt "TSA10"
+msgid "Pepper! You've been at Wren's. Don't sneeze on my fish."
+msgstr "Pfeffer! Du warst bei Wren. Nies mir bloß nicht auf den Fisch."
+
+#. market › oskar_stall › herring · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: Oskar's menu, offered after every pick until the player goes back
+#. when: while the player has 2 coins
+#: market/oskar.krt:30
+msgctxt "BWH3J"
+msgid "Buy a herring for 2 coins"
+msgstr "Einen Hering für 2 Münzen kaufen"
+
+#. market › oskar_stall › herring · text 2 of 2
+#. card: Oskar's menu, offered after every pick until the player goes back
+#. speaker: Oskar (oskar), no cue
+#. when: after buying a herring
+#: market/oskar.krt:33
+msgctxt "GNCHN"
+msgid "Wrapped in yesterday's news. Enjoy."
+msgstr "In die Zeitung von gestern gewickelt. Guten Appetit."
+
+#. market › oskar_stall › counter · option title 1 of 1
+#. menu only (do): never printed; at most 48 characters
+#. card: Oskar's menu, offered after every pick until the player goes back
+#. when: always
+#: market/oskar.krt:35
+msgctxt "EXPHY"
+msgid "Back to the square"
+msgstr "Zurück zum Platz"
+
+#. market › hilde · character name (shown above the line) 1 of 1
+#. when: shown above every line Hilde speaks
+#: market/hilde.krt:6
+msgctxt "YR2Z6"
+msgid "Old Hilde"
+msgstr "Die alte Hilde"
+
+#. market › hilde › signpost · option title 1 of 1
+#. menu only (do): never printed; at most 48 characters
+#. card: joins the square's menu (with hilde.signpost)
+#. when: always
+#: market/hilde.krt:11
+msgctxt "NBS5G"
+msgid "Go to Old Hilde's bakery"
+msgstr "Zur Bäckerei der alten Hilde gehen"
+
+#. market › hilde_stall › hello · text 1 of 1
+#. card: Hilde's bakery: plays on every visit to it
+#. speaker: Old Hilde (hilde), cue: warm
+#. character note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. when: every visit: the first, the second, then always the third choice
+#: market/hilde.krt:20
+#, kreate-format
+msgctxt "E8ZF6"
+msgid "{stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}"
+msgstr "{stopping: Guten Morgen, junger Mensch. Geben Sie acht auf die Stufe. / Schon wieder da? Das Roggenbrot ist noch warm. / Ah, meine Stammkundschaft. Treten Sie ein, treten Sie ein.}"
+
+#. market › hilde_stall › gossip · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: Hilde's menu, offered after every pick until the player goes back
+#. when: once per visit to the bakery
+#: market/hilde.krt:25
+msgctxt "KGBED"
+msgid "Ask Hilde what's new"
+msgstr "Hilde nach Neuigkeiten fragen"
+
+#. market › hilde_stall › gossip · text 2 of 2
+#. card: Hilde's menu, offered after every pick until the player goes back
+#. speaker: Old Hilde (hilde), cue: dry
+#. character note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. when: after "Ask Hilde what's new": the three choices in turn, round and round
+#. note: "Dear" is affectionate, not gendered: keep the German neutral.
+#: market/hilde.krt:27
+#, kreate-format
+msgctxt "EXN3K"
+msgid "{cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}"
+msgstr "{cycle: Die Katze vom Böttcher hat schon wieder Junge. / Wren hat ihre Preise erhöht. Schon wieder. / Nichts. Es gibt nie etwas Neues, glauben Sie mir.}"
+
+#. market › hilde_stall › counter · option title 1 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: Hilde's menu, offered after every pick until the player goes back
+#. when: while the player has a coin
+#: market/hilde.krt:29
+msgctxt "KDSHF"
+msgid "Buy a roll for 1 coin"
+msgstr "Ein Brötchen für 1 Münze kaufen"
+
+#. market › hilde_stall › counter · text 2 of 3
+#. card: Hilde's menu, offered after every pick until the player goes back
+#. speaker: Old Hilde (hilde), cue: warm
+#. character note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. when: after buying a roll
+#: market/hilde.krt:32
+msgctxt "QSE10"
+msgid "Still warm. Eat it before the gulls do."
+msgstr "Noch warm. Essen Sie es, bevor die Möwen es tun."
+
+#. market › hilde_stall › counter · option title 3 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: Hilde's menu, offered after every pick until the player goes back
+#. when: always
+#: market/hilde.krt:34
+msgctxt "WTN3Q"
+msgid "Back to the square"
+msgstr "Zurück zum Platz"

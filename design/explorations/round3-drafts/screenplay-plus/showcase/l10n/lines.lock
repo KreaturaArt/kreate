@@ -1,0 +1,90 @@
+# lines.lock: which ID each line has, written by `kreate lines`; never edit it.
+#
+# `kreate lines` aligns each owner's lines (card, option, character, formula,
+# routine) with the last run, as a line diff does: an unchanged or moved line
+# keeps its ID; a line edited in place keeps its ID and turns `changed` in
+# every catalog; anything else gets a new ID, and an ID never comes back.
+# `n` is the line's place among its owner's lines at the last run; the ID
+# does not depend on it. The fingerprint is of the English.
+#
+# id     owner                                    n  english   state
+AVJA2    harbour.mara                             1  c1d2dd35  ok
+PKAC1    harbour.talk_mara.greeting               1  9373e641  ok
+CY93F    harbour.talk_mara.greeting               2  ddf732bd  ok
+P5V03    harbour.talk_mara.greeting               3  193356a3  ok
+HW0FZ    harbour.talk_mara.greeting               4  e17eb17e  ok
+P31V0    harbour.talk_mara.chat.ferry             1  f6a6e1b6  ok
+SJ1D2    harbour.talk_mara.chat.ferry             2  2919cd26  changed
+NYVE2    harbour.talk_mara.chat.ferry             3  d217e9d0  ok
+AAVN5    harbour.talk_mara.chat                   1  dd5a913e  ok
+PHHH0    harbour.talk_mara.chat                   2  3ad57c5c  ok
+Z3HN8    harbour.talk_mara.chat                   3  a31354b8  ok
+G1WMZ    harbour.talk_mara.chat                   4  2f7a5d2e  ok
+FVDXE    harbour.talk_mara.chat                   5  91eb16d5  ok
+GK7TG    harbour.talk_mara.chat                   6  fc6e4a40  ok
+G0BPE    harbour.talk_mara.chat                   7  891e5912  ok
+YF2XM    harbour.talk_mara.chat                   8  578c1490  ok
+VNBJ1    harbour.talk_mara.come_along             1  b854fa95  ok
+NZSMB    harbour.talk_mara.come_along             2  81bde5e6  ok
+GNVKB    harbour.talk_mara.come_along             3  7bb81841  ok
+EHSAV    harbour.pip                              1  cf648810  ok
+SR783    harbour.pip.on_pier                      1  65e84acb  ok
+JRKXN    harbour.pip.wave                         1  3ebfae79  ok
+JJKJH    harbour.pip.wave                         2  be7af2d3  ok
+RKMV8    harbour.pip.at_market                    1  f60f3943  ok
+A288X    harbour.pip.at_market                    2  0ce11978  ok
+MXBHG    harbour.pip.at_market                    3  a145a998  ok
+Q8PVV    market.square.noise                      1  b4b5b6d1  ok
+QWSB0    market.square.noise                      2  ecab1e00  ok
+XAFJ0    market.square.noise                      3  96d8bdd5  ok
+RE0YZ    market.square.noise                      4  a9d7d6f7  ok
+YV8W1    market.square.quarrel                    1  cfc97ed8  ok
+P2QXE    market.square.quarrel                    2  9fdcf617  ok
+DGED0    market.square.quarrel                    3  eacbafd4  ok
+HRBX9    market.square.quarrel                    4  57be1f6b  ok
+XESS2    market.square.quarrel                    5  59f5ca8a  ok
+GRHY8    market.square.quarrel                    6  6e77a2f3  ok
+R5205    market.square.quarrel                    7  74f45ef2  ok
+B6H6R    market.square.standoff                   1  ba7315a2  ok
+X7S9M    market.square.standoff                   2  a425aaa2  ok
+MN31Z    market.square.standoff                   3  6a9fcc2b  ok
+QMRQC    market.square.standoff                   4  899cdb0e  ok
+YPEZD    market.square.standoff                   5  90c5991f  ok
+AFYY8    market.square.take_sides                 1  547dd33f  ok
+C44FV    market.square.take_sides                 2  715987ba  ok
+ZF1J6    market.square.take_sides                 3  67764040  ok
+DPBW0    market.square.take_sides                 4  74910fef  ok
+VZ7XE    market.square.take_sides                 5  6e1c04ec  ok
+PHW81    market.square.take_sides                 6  b6e2625d  ok
+YE35P    market.square.around                     1  d28dacb7  ok
+FKDQM    market.square.around                     2  c5f9831a  ok
+K72YX    market.wren                              1  c4dffe13  ok
+KEXNG    market.wren.signpost                     1  70f95d6f  ok
+PJ0SM    market.wren_stall.hello                  1  a53c7532  ok
+N2RV6    market.wren_stall.hello                  2  0335c3d8  ok
+ARZ6M    market.wren_stall.hello                  3  d2d31f0d  ok
+ZHBFQ    market.wren_stall.fish_smell             1  f5d7a1d8  ok
+TMKA8    market.wren_stall.pepper                 1  33a5f037  ok
+SGZ9Q    market.wren_stall.pepper                 2  6a338a4c  ok
+YBWJ1    market.wren_stall.haggle                 1  92491b89  ok
+D9C1V    market.wren_stall.haggle                 2  d75aaa34  ok
+R1DBP    market.wren_stall.counter                1  b48eb853  ok
+VVBG0    market.oskar                             1  70237008  ok
+QX8BX    market.oskar.signpost                    1  f7151b4b  ok
+J1RCM    market.oskar_stall.hello                 1  38c4e9d5  ok
+XPHEY    market.oskar_stall.hello                 2  e878295f  ok
+K69GE    market.oskar_stall.hello                 3  0f0e2d22  ok
+TSA10    market.oskar_stall.pepper_nose           1  11f6e472  ok
+BWH3J    market.oskar_stall.herring               1  b21e510e  ok
+GNCHN    market.oskar_stall.herring               2  6b11d390  ok
+EXPHY    market.oskar_stall.counter               1  b48eb853  ok
+YR2Z6    market.hilde                             1  d6b571cb  ok
+NBS5G    market.hilde.signpost                    1  9ab4e69d  ok
+E8ZF6    market.hilde_stall.hello                 1  45aab6f1  ok
+KGBED    market.hilde_stall.gossip                1  a3875af6  ok
+EXN3K    market.hilde_stall.gossip                2  3ddd4fff  ok
+KDSHF    market.hilde_stall.counter               1  d51ed413  ok
+QSE10    market.hilde_stall.counter               2  b3c43f9f  ok
+WTN3Q    market.hilde_stall.counter               3  b48eb853  ok
+# retired (never given out again)
+ACSFN    harbour.talk_mara.chat                   -  f3c01e89  retired

@@ -1,0 +1,98 @@
+// harbour/mara.de.krt: the German text of ferry/harbour/mara.krt.
+//
+// This is what the translator gets: the same conversation as the English,
+// card by card and option by option, in the same order, with only the text.
+// Written and kept up to date by `kreate translate de`. An office whose tool
+// can't read it gets the same text as XLIFF (`kreate translate de --xliff`).
+//
+// How to translate:
+// - Translate the text after `|` and `?`.
+// - Leave the code as it is: area, card, do, if, else, also, the names after
+//   them, the speaker and cue before the `|` (`mara: (stern) |`), and the part
+//   of each {...} up to its `:`. Keep every {stopping: ...} with the same
+//   number of choices.
+// - Give {plural ...} the forms German has (one / other). You may move a
+//   {...}, and add your own {if ...} or {plural ...}.
+// - `// en:` lines show the English, `// note:` the writer's notes, `// when:`
+//   when a line or option shows up. The tool rewrites them; don't edit them.
+// - `// CHANGED` above a card: the English changed after you translated it.
+
+# translation_of: harbour/mara.krt
+# language: de
+
+area talk_mara
+
+// when: at the start of every conversation with Mara
+card greeting
+    // en: You're late.
+    // when: the first conversation
+    if talk_mara.times == 1: mara: (stern) | Du kommst spät.
+    // en: Back again?
+    // when: the second and third conversation
+    else if talk_mara.times <= 3: mara: | Schon wieder da?
+    // en: You again. Every day, you.
+    // when: the fourth conversation and later
+    else: mara: (tired) | Du schon wieder. Jeden Tag du.
+    // en: You count your purse: {coins} {plural coins: coin / coins}.
+    | Du zählst dein Geld: {coins} {plural coins: Münze / Münzen}.
+end card
+
+card chat
+    // en: Ask about the ferry
+    // when: once per conversation
+    do again ? Nach der Fähre fragen
+        // en: Leaves at dusk.
+        mara: | Legt in der Dämmerung ab.
+        // Here Mara's question below (come_along) is asked.
+        // en: Think on it.
+        mara: | Denk drüber nach.
+
+    // en: Pay the fare
+    // when: while the player has 5 coins or more and no ticket
+    do ? Die Überfahrt bezahlen
+        // en: Aboard, then.
+        // note: Nautical and curt; Mara is not friendly yet.
+        mara: | Dann an Bord.
+        // en: Glad it's you.
+        // when: only if Mara's trust is 1 or more
+        if mara.trust >= 1: mara: (warm) | Gut, dass du es bist.
+
+    // en: Show the gull feather
+    // when: once in the whole story, when Mara's trust is 2 or more
+    do ? Die Möwenfeder zeigen
+        // en: My brother's. Keep it.
+        mara: | Die war von meinem Bruder. Behalt sie.
+
+    // en: Leave
+    do again ? Gehen
+        // en: Finally.
+        // when: after more than 2 picks in this conversation
+        if talk_mara.ago > 2: mara: | Endlich.
+        // en: Already?
+        else: mara: | Schon?
+end card
+
+// when: asked by "Ask about the ferry", right after "Leaves at dusk."
+card come_along followup
+    // en: Can I come along?
+    do again ? Kann ich mitkommen?
+        // en: If you pay.
+        mara: (warm) | Wenn du zahlst.
+
+    // en: Never mind.
+    do again ? Schon gut.
+end card
+
+// when: joins the menu above, from the second conversation on
+card pip_on_pier side
+    // en: Pip is fishing off the pier.
+    // when: once, at the start of the conversation, after the purse line
+    if talk_mara.ago == 0: | Pip angelt vom Pier aus.
+
+    // en: Wave at Pip
+    do again ? Pip zuwinken
+        // en: {stopping: Hiya! / Hiya again! / …}
+        pip: (cheerful) | {stopping: Hallo! / Nochmal hallo! / …}
+end card
+
+end area

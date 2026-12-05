@@ -1,0 +1,39 @@
+// market/oskar.krt: Oskar, the fishmonger, and his stall.
+
+character oskar (booming, laughing, sulking)
+    | Oskar
+
+    // Oskar's sign in the square's menu (`with oskar.signpost`).
+    card signpost side
+        do again ? Go to Oskar's fish stall
+            go oskar_stall
+    end card
+end character
+
+area oskar_stall
+
+// The outcome of the square's standoff, remembered for good.
+card hello
+    if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
+    else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
+    else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
+end card
+
+// Another character's history: Oskar smells Wren's pepper on the player.
+card pepper_nose once
+    needs wren_stall.pepper
+    oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+    feud + 1
+end card
+
+card counter
+    do herring again ? Buy a herring for 2 coins
+        needs coins >= 2
+        coins - 2
+        oskar: | Wrapped in yesterday's news. Enjoy.
+
+    do again ? Back to the square
+        go square
+end card
+
+end area

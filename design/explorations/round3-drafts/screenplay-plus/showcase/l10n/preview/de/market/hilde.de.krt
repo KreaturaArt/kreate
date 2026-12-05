@@ -1,0 +1,45 @@
+// hilde.de.krt: READ-ONLY German preview of market/hilde.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+character hilde (dry, stern, warm)
+    // YR2Z6 en: Old Hilde
+    | Die alte Hilde
+
+    card signpost side
+        // NBS5G en: Go to Old Hilde's bakery
+        do again ? Zur Bäckerei der alten Hilde gehen
+            go hilde_stall
+    end card
+end character
+
+area hilde_stall
+
+card hello
+    // E8ZF6 en: {stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
+    hilde: (warm) | {stopping: Guten Morgen, junger Mensch. Geben Sie acht auf die Stufe. / Schon wieder da? Das Roggenbrot ist noch warm. / Ah, meine Stammkundschaft. Treten Sie ein, treten Sie ein.}
+end card
+
+card counter
+    // KGBED en: Ask Hilde what's new
+    do gossip again ? Hilde nach Neuigkeiten fragen
+        needs gossip.this_visit == 0
+        // EXN3K en: {cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
+        hilde: (dry) | {cycle: Die Katze vom Böttcher hat schon wieder Junge. / Wren hat ihre Preise erhöht. Schon wieder. / Nichts. Es gibt nie etwas Neues, glauben Sie mir.}
+
+    // KDSHF en: Buy a roll for 1 coin
+    do again ? Ein Brötchen für 1 Münze kaufen
+        needs coins >= 1
+        coins - 1
+        // QSE10 en: Still warm. Eat it before the gulls do.
+        hilde: (warm) | Noch warm. Essen Sie es, bevor die Möwen es tun.
+
+    // WTN3Q en: Back to the square
+    do again ? Zurück zum Platz
+        go square
+end card
+
+end area

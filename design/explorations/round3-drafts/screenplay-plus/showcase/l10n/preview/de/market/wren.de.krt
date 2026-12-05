@@ -1,0 +1,58 @@
+// wren.de.krt: READ-ONLY German preview of market/wren.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+character wren (sharp, warm, hurt, disgusted)
+    // K72YX en: Wren
+    | Wren
+
+    card signpost side
+        // KEXNG en: Go to Wren's spice stall
+        do again ? Zu Wrens Gewürzstand gehen
+            go wren_stall
+    end card
+end character
+
+formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)
+
+area wren_stall
+
+card hello
+    // PJ0SM en: There's my champion. Pepper for you?
+    if sided == .wren: wren: (warm) | Da ist ja jemand, der zu mir hält. Pfeffer für dich?
+    // N2RV6 en: Oh. Oskar's friend.
+    else if sided == .oskar: wren: (hurt) | Ach. Oskars Kundschaft.
+    // ARZ6M en: Pepper, saffron, cinnamon! Smell that.
+    else: wren: | Pfeffer, Safran, Zimt! Riech mal.
+end card
+
+card fish_smell once
+    needs oskar_stall.herring
+    // ZHBFQ en: Is that herring? You smell like Oskar's ice box.
+    wren: (disgusted) | Ist das Hering? Du riechst wie Oskars Eiskiste.
+    feud + 1
+end card
+
+card counter
+    // TMKA8 en: Buy pepper for {pepper_price} {plural pepper_price: coin / coins}
+    do pepper again ? Pfeffer für {pepper_price} {plural pepper_price: Münze / Münzen} kaufen
+        needs coins >= pepper_price
+        coins - pepper_price
+        // SGZ9Q en: Mind your nose on the way home.
+        wren: (warm) | Pass auf deine Nase auf, auf dem Heimweg.
+
+    // YBWJ1 en: Haggle
+    do haggle again ? Feilschen
+        needs pepper_price > 1
+        // D9C1V en: {pepper_price} {plural pepper_price: coin / coins}, then. And I'm being generous.
+        wren: (sharp) | Also {pepper_price} {plural pepper_price: Münze / Münzen}. Und das ist großzügig.
+
+    // R1DBP en: Back to the square
+    do again ? Zurück zum Platz
+        go square
+end card
+
+end area

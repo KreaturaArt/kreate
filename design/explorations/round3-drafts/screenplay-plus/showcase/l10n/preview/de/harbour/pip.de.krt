@@ -1,0 +1,33 @@
+// pip.de.krt: READ-ONLY German preview of harbour/pip.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+character pip (cheerful)
+    // EHSAV en: Pip
+    | Pip
+
+    card on_pier side
+        needs talk_mara.times > 1
+        // SR783 en: Pip is fishing off the pier.
+        | Pip angelt vom Pier aus.
+
+        // JRKXN en: Wave at Pip
+        do wave again ? Pip zuwinken
+            // JJKJH en: {stopping: Hiya! / Hiya again! / …}
+            pip: (cheerful) | {stopping: Hallo! / Nochmal hallo! / …}
+    end card
+
+    card at_market side
+        needs wave
+        // RKMV8 en: Pip was weaving through the crowd, his pockets bulging.
+        | Pip schlängelte sich durch die Menge, die Taschen prall gefüllt.
+
+        // A288X en: Ask Pip for a tip
+        do ? Pip um einen Tipp bitten
+            // MXBHG en: Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+            pip: (cheerful) | Hildes Brötchen sind vor Mittag am besten. Und feilsch nie nach dem Mittagessen mit Wren.
+    end card
+end character

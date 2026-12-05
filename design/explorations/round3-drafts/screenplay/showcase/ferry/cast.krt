@@ -1,0 +1,21 @@
+// cast.krt: who speaks.
+//
+// A character is a speaker. The words in parentheses are its cues: the faces
+// or tones the game has for it. A line names one, `mara: (stern) | ...`, and
+// the compiler checks that it is one of these.
+//
+// The text line is the name the player sees above each line. Everything the
+// player sees is a text line, so this one is translated too; a character
+// without one is an error in this draft.
+//
+// `trust: 0` is something the story remembers about Mara. It lives as long as
+// the story, in every level and every conversation: `mara.trust`.
+
+character mara (stern, tired, warm)
+    | Captain Mara
+    trust: 0
+end character
+
+character pip (cheerful)
+    | Pip
+end character

@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  story.de.xlf: what the translation office receives for the showcase, and
+  what it sends back. Made by `kreate export de xliff`; shown here with the
+  German targets the office filled in (state="translated").
+
+  - One <file> per source file, one <group> per card or menu, one <unit> per
+    text line, option title or character name. The unit id is the line ID
+    from the registry story.pot; the writer never sees it. Voice-over takes
+    are named by it: vo/de/G2Y5N.ogg.
+  - Everything the compiler knows goes into notes: where the line is, who
+    speaks it and how (speaker and cue come from the spoken line
+    `mara: (stern) | …`), when it shows (worked out from the guards), the
+    writer's `///` note, the line before.
+  - Code is protected: `{coins}` is a placeholder the CAT tool shows as a tag.
+  - A line that is one `{plural}` becomes one unit per plural category of
+    the target language: German has two (one, other), Polish would get four.
+  - Option titles carry the length limit of the story tag option_length_max.
+  - Tags (`# portrait: mara`) are data and are not exported.
+-->
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0"
+       xmlns:slr="urn:oasis:names:tc:xliff:sizerestriction:2.0"
+       version="2.0" srcLang="en" trgLang="de">
+
+ <file id="f1" original="story.krt">
+  <slr:profiles generalProfile="xliff:codepoints"/>
+  <notes>
+   <note category="story">A small ferry harbour. The player is a traveller who wants to cross
+    on Captain Mara's ferry and talks to her many times. Narration speaks to the player as
+    "you".</note>
+  </notes>
+  <unit id="T7K2Q" name="story: title tag">
+   <notes><note category="kind">Story title, shown by the game.</note></notes>
+   <segment state="translated">
+    <source>The Harbour</source>
+    <target>Der Hafen</target>
+   </segment>
+  </unit>
+ </file>
+
+ <file id="f2" original="cast.krt">
+  <group id="cast.mara" name="character mara">
+   <unit id="C4M9R" name="cast.mara: name on screen">
+    <notes>
+     <note category="kind">Character name, shown above every line Mara speaks.</note>
+     <note category="writer">The ferry captain, a woman. Curt with the player; talks to them
+      as to a deckhand, informally.</note>
+    </notes>
+    <segment state="translated">
+     <source>Captain Mara</source>
+     <target>Kapitänin Mara</target>
+    </segment>
+   </unit>
+  </group>
+  <group id="cast.pip" name="character pip">
+   <unit id="C8P3X" name="cast.pip: name on screen">
+    <notes>
+     <note category="kind">Character name, shown above every line Pip speaks.</note>
+     <note category="writer">A kid who fishes off the pier.</note>
+    </notes>
+    <segment state="translated">
+     <source>Pip</source>
+     <target>Pip</target>
+    </segment>
+   </unit>
+  </group>
+ </file>
+
+ <file id="f3" original="harbour.krt">
+  <slr:profiles generalProfile="xliff:codepoints"/>
+  <notes>
+   <note category="area">harbour.talk_mara: one conversation with Mara at the dock. The game
+    starts it each time the player clicks her; it can happen many times.</note>
+  </notes>
+
+  <group id="harbour.talk_mara.greet" name="talk_mara › greet">
+   <notes>
+    <note category="card">Passage: plays once at the start of every conversation. Exactly one
+     of the three greetings shows, then the purse line.</note>
+   </notes>
+   <unit id="G2Y5N" name="greet: line 1 of 3 (choice 1)">
+    <notes>
+     <note category="speaker">Mara (Captain Mara), cue: stern.</note>
+     <note category="when">Only in the first conversation ever.</note>
+    </notes>
+    <segment state="translated">
+     <source>You're late.</source>
+     <target>Du bist spät dran.</target>
+    </segment>
+   </unit>
+   <unit id="G6B4H" name="greet: line 1 of 3 (choice 2)">
+    <notes>
+     <note category="speaker">Mara, no cue.</note>
+     <note category="when">In the second and third conversation.</note>
+    </notes>
+    <segment state="translated">
+     <source>Back again?</source>
+     <target>Schon wieder da?</target>
+    </segment>
+   </unit>
+   <unit id="G9D7W" name="greet: line 1 of 3 (choice 3)">
+    <notes>
+     <note category="speaker">Mara, cue: tired.</note>
+     <note category="when">From the fourth conversation on.</note>
+    </notes>
+    <segment state="translated">
+     <source>You again. Every day, you.</source>
+     <target>Du schon wieder. Jeden Tag du.</target>
+    </segment>
+   </unit>
+   <unit id="G3P8F.one" name="greet: line 2 of 3, plural form one">
+    <notes>
+     <note category="speaker">Narration.</note>
+     <note category="plural">German form "one": used for 1. [1] is the number of coins.</note>
+    </notes>
+    <originalData><data id="d1">{coins}</data></originalData>
+    <segment state="translated">
+     <source>You count your purse: <ph id="1" dataRef="d1"/> coin.</source>
+     <target>Du zählst dein Geld: <ph id="1" dataRef="d1"/> Münze.</target>
+    </segment>
+   </unit>
+   <unit id="G3P8F.other" name="greet: line 2 of 3, plural form other">
+    <notes>
+     <note category="speaker">Narration.</note>
+     <note category="plural">German form "other": used for 0, 2, 3 … [1] is the number of
+      coins.</note>
+    </notes>
+    <originalData><data id="d1">{coins}</data></originalData>
+    <segment state="translated">
+     <source>You count your purse: <ph id="1" dataRef="d1"/> coins.</source>
+     <target>Du zählst dein Geld: <ph id="1" dataRef="d1"/> Münzen.</target>
+    </segment>
+   </unit>
+   <unit id="G5V1S" name="greet: line 3 of 3">
+    <notes>
+     <note category="speaker">Narration.</note>
+     <note category="when">From the second conversation on. Pip can then be waved at in the
+      menu.</note>
+    </notes>
+    <segment state="translated">
+     <source>Pip is fishing off the pier.</source>
+     <target>Pip angelt vom Steg aus.</target>
+    </segment>
+   </unit>
+  </group>
+
+  <group id="harbour.talk_mara.chat" name="talk_mara › chat">
+   <notes>
+    <note category="card">Menu: offered again after every pick until the player leaves.</note>
+   </notes>
+   <unit id="M1F6A" name="chat: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only. Offered once in every
+      conversation.</note>
+    </notes>
+    <segment state="translated">
+     <source>Ask about the ferry</source>
+     <target>Nach der Fähre fragen</target>
+    </segment>
+   </unit>
+   <unit id="M2R8E" name="chat › Ask about the ferry: line 1">
+    <notes><note category="speaker">Mara, no cue.</note></notes>
+    <segment state="translated">
+     <source>Leaves at dusk.</source>
+     <target>Legt in der Dämmerung ab.</target>
+    </segment>
+   </unit>
+   <unit id="M3K5Z" name="chat › Ask about the ferry › ask: option title"
+         slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (say): shown in the menu, then printed as the
+      player's own line when picked.</note>
+     <note category="before">M2R8E: Leaves at dusk.</note>
+    </notes>
+    <segment state="translated">
+     <source>Can I come along?</source>
+     <target>Kann ich mitkommen?</target>
+    </segment>
+   </unit>
+   <unit id="M4W2C" name="chat › Ask about the ferry › Can I come along?: line 1">
+    <notes><note category="speaker">Mara, cue: warm.</note></notes>
+    <segment state="translated">
+     <source>If you pay.</source>
+     <target>Wenn du zahlst.</target>
+    </segment>
+   </unit>
+   <unit id="M5N9T" name="chat › Ask about the ferry › ask: option title"
+         slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (say): shown in the menu, then printed as the
+      player's own line when picked.</note>
+    </notes>
+    <segment state="translated">
+     <source>Never mind.</source>
+     <target>Schon gut.</target>
+    </segment>
+   </unit>
+   <unit id="M6Q3J" name="chat › Ask about the ferry: line 2">
+    <notes>
+     <note category="speaker">Mara, no cue.</note>
+     <note category="before">After either answer: M4W2C "If you pay." or M5N9T "Never
+      mind."</note>
+    </notes>
+    <segment state="translated">
+     <source>Think on it.</source>
+     <target>Denk drüber nach.</target>
+    </segment>
+   </unit>
+   <unit id="M7H4B" name="chat: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only.</note>
+     <note category="when">While the player has at least 5 coins and no ticket.</note>
+    </notes>
+    <segment state="translated">
+     <source>Pay the fare</source>
+     <target>Die Überfahrt bezahlen</target>
+    </segment>
+   </unit>
+   <unit id="M8X7D" name="chat › Pay the fare: line 1">
+    <notes>
+     <note category="speaker">Mara, no cue.</note>
+     <note category="writer">Nautical and curt; Mara is not friendly yet.</note>
+    </notes>
+    <segment state="translated">
+     <source>Aboard, then.</source>
+     <target>Dann an Bord.</target>
+    </segment>
+   </unit>
+   <unit id="M9S2G" name="chat › Pay the fare: line 2">
+    <notes>
+     <note category="speaker">Mara, cue: warm.</note>
+     <note category="when">Only if Mara already trusts the player a little (trust 1 or
+      more).</note>
+     <note category="before">M8X7D: Aboard, then.</note>
+    </notes>
+    <segment state="translated">
+     <source>Glad it's you.</source>
+     <target>Gut, dass du es bist.</target>
+    </segment>
+   </unit>
+   <unit id="MA5T6" name="chat: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only. Offered once in the
+      whole story.</note>
+     <note category="when">Only once Mara trusts the player (trust 2 or more).</note>
+    </notes>
+    <segment state="translated">
+     <source>Show the gull feather</source>
+     <target>Die Möwenfeder zeigen</target>
+    </segment>
+   </unit>
+   <unit id="MB3Y8" name="chat › Show the gull feather: line 1">
+    <notes><note category="speaker">Mara, no cue.</note></notes>
+    <segment state="translated">
+     <source>My brother's. Keep it.</source>
+     <target>Die war von meinem Bruder. Behalt sie.</target>
+    </segment>
+   </unit>
+   <unit id="MC7E1" name="chat: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only. Always offered; ends the
+      conversation.</note>
+    </notes>
+    <segment state="translated">
+     <source>Leave</source>
+     <target>Gehen</target>
+    </segment>
+   </unit>
+   <unit id="MD2V4" name="chat › Leave: line 1 (choice 1)">
+    <notes>
+     <note category="speaker">Mara, no cue.</note>
+     <note category="when">If the player picked more than two things in this conversation,
+      this pick included.</note>
+    </notes>
+    <segment state="translated">
+     <source>Finally.</source>
+     <target>Na endlich.</target>
+    </segment>
+   </unit>
+   <unit id="ME6K9" name="chat › Leave: line 1 (choice 2)">
+    <notes>
+     <note category="speaker">Mara, no cue.</note>
+     <note category="when">Otherwise: the player leaves early.</note>
+    </notes>
+    <segment state="translated">
+     <source>Already?</source>
+     <target>Schon?</target>
+    </segment>
+   </unit>
+  </group>
+
+  <group id="harbour.talk_mara.pip_at_dock" name="talk_mara › pip_at_dock">
+   <notes>
+    <note category="card">Side menu: from the second conversation on, its option joins the
+     chat menu, after the chat's own options.</note>
+   </notes>
+   <unit id="P1W5M" name="pip_at_dock: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only. Always offered.</note>
+    </notes>
+    <segment state="translated">
+     <source>Wave at Pip</source>
+     <target>Pip zuwinken</target>
+    </segment>
+   </unit>
+   <unit id="P2H8R" name="pip_at_dock › Wave at Pip: line 1 (choice 1 of 3, in turn)">
+    <notes>
+     <note category="speaker">Pip, cue: cheerful.</note>
+     <note category="when">The first time the player waves. The second time P3C6N, from then
+      on P4Z2Y.</note>
+    </notes>
+    <segment state="translated">
+     <source>Hiya!</source>
+     <target>Hallo!</target>
+    </segment>
+   </unit>
+   <unit id="P3C6N" name="pip_at_dock › Wave at Pip: line 1 (choice 2 of 3, in turn)">
+    <notes>
+     <note category="speaker">Pip, cue: cheerful.</note>
+     <note category="when">The second time the player waves.</note>
+    </notes>
+    <segment state="translated">
+     <source>Hiya again!</source>
+     <target>Schon wieder hallo!</target>
+    </segment>
+   </unit>
+   <unit id="P4Z2Y" name="pip_at_dock › Wave at Pip: line 1 (choice 3 of 3, in turn)">
+    <notes>
+     <note category="speaker">Pip, cue: cheerful.</note>
+     <note category="when">Every time after the second. Pip has run out of things to say.</note>
+    </notes>
+    <segment state="translated">
+     <source>…</source>
+     <target>…</target>
+    </segment>
+   </unit>
+  </group>
+ </file>
+</xliff>

@@ -1,0 +1,150 @@
+{
+  "slug": "screenplay-plus",
+  "name": "Screenplay+",
+  "pitch": "The screenplay draft with its downsides worked off: conversations still read like a script and each character lives in one file, but translators get a line catalog with stable IDs, declarations start with `quality`, side characters keep their own lines and `ask` is safe across patches. A market scene with three merchants shows it holding up in a multi-character level.",
+  "focus": "Keep writing conversations the first priority, and pay for the conveniences with tools and small rules rather than with translator pain or hidden traps.",
+  "keywords": {
+    "count": 36,
+    "added": ["character", "plural", "ask", "once", "also", "with", "quality"],
+    "removed": ["then", "arrival"]
+  },
+  "choices": [
+    {
+      "topic": "dialogs",
+      "option": "speaker heads, characters in their level's files, a folder per level, finish ends the run",
+      "how": "harbour/mara.krt holds `character mara (stern, tired, warm)` with `quality trust = 0` and the area `talk_mara`; the market's quarrel has Wren, Oskar and Hilde speaking from three files: `wren: (sharp) | Oskar! Your ice is melting into my saffron again.`",
+      "upside": "The market's seven-line quarrel names its speaker and cue on every line, and each merchant's file is the whole of that merchant.",
+      "downside": "Conversation areas still need names distinct from their characters (`talk_mara`, `wren_stall`), and Pip's market lines sit in the harbour folder."
+    },
+    {
+      "topic": "i18n",
+      "option": "A line catalog with the full kit, B's mirror as a read-only preview",
+      "how": "showcase/l10n/de.po holds every line under a generated ID with its path, card, speaker, cue, character note and condition; story.pot and lines.lock keep the IDs; `kreate preview de` writes the scenes in German, read-only.",
+      "upside": "Hilde's 'Sie' note reaches every unit she speaks, and shortening \"Leaves at dusk.\" flags that one line, not Mara's whole menu.",
+      "downside": "`kreate lines` must run before each commit that touches text, story.pot and lines.lock conflict on parallel edits, and translators see the scene only in a generated preview."
+    },
+    {
+      "topic": "decl-vs-effect",
+      "option": "B `quality` keyword, plus the one-term rule",
+      "how": "story.krt says `quality coins = 7`, the market `quality feud = 0`, Mara `quality trust = 0`, and 02's customer area starts with four `quality` lines; bodies write `feud + 1` and `coins - pepper_price`.",
+      "upside": "A name followed by `:` in a card is always a speaker, so `wren: (sharp) |` can never be mistaken for a declaration.",
+      "downside": "02's customer area loses its one-line header, and every declaration is 8 bytes longer."
+    },
+    {
+      "topic": "counts-vs-qualities",
+      "option": "C a bare name is yes/no, `x.times` the count, plus `x.this_visit`",
+      "how": "Pip's market card says `needs wave`, Wren's stall `needs oskar_stall.herring`, Mara's greeting `talk_mara.times == 1`, and Hilde's gossip `needs gossip.this_visit == 0`.",
+      "upside": "Cross-character facts read as plain yes/no (`oskar_stall.herring`), and once per conversation is one `needs` line.",
+      "downside": "`times`, `ago` and `this_visit` are three member names no card, option or area quality may use, and a bare self-name needs an extra error."
+    },
+    {
+      "topic": "then-jump",
+      "option": "D `ask C` with gather, saved as option path plus ask ordinal",
+      "how": "Mara's ferry option asks `come_along` and carries on with \"Think on it.\"; the market's standoff asks `take_sides` and Hilde's lines after the `ask` are the gather.",
+      "upside": "The standoff's three answers and Hilde's intervention read top to bottom, and a saved game survives a patch to the standoff.",
+      "downside": "`ask` only works from an option, so the standoff asks through an untitled fallback `do`, and a patch that removes the `ask` silently drops the waiting question."
+    },
+    {
+      "topic": "again-default",
+      "option": "E shape decides, `once` replaces `arrival`, derived kinds shown by tools",
+      "how": "The square's `noise` passage plays each visit, `quarrel` and `standoff` say `once`, the stall menus and `around` stay because they have options or a `with` line.",
+      "upside": "The market's five areas need a kind word only on the four cards that must never repeat.",
+      "downside": "The rule is still implicit; forgetting `once` on `quarrel` would replay the argument on every visit with no error."
+    },
+    {
+      "topic": "reserved-words",
+      "option": "7 dot names plus 8 `@` built-ins",
+      "how": "The market declares `kind Side: .undecided, .wren, .oskar, .neither` next to the characters `wren` and `oskar`, and Wren's price is `@max(5 - 2 * wren_stall.haggle.this_visit, 1)`.",
+      "upside": "Items named after characters and built-ins like `max` or `count` never block a name.",
+      "downside": "Every built-in carries an `@`, about 30 in the samples, and 36 keywords still block card and quality names."
+    },
+    {
+      "topic": "ago-semantics",
+      "option": "B plus C: areas count, a card can't time itself",
+      "how": "Mara's Leave option tests `talk_mara.ago > 2`; 02's patience line is `customer.ago > 2`.",
+      "upside": "\"More than 2 picks in this conversation\" is one expression with no counter quality.",
+      "downside": "The count silently includes the nested answer and the Leave pick, which the writer must know to set the threshold."
+    },
+    {
+      "topic": "one-row-branches",
+      "option": "B `also:` lines",
+      "how": "Pay the fare writes `if mara.trust >= 1: mara: (warm) | Glad it's you.` and `also: mara.trust + 1`; 02 and 03 use `also` for the effect-first branches.",
+      "upside": "The guarded line and its effect sit under one condition, in the spec's order.",
+      "downside": "One more keyword, and `also` after `else:` can be misread as 'always'."
+    },
+    {
+      "topic": "side-card-order",
+      "option": "C `with` line at the card, taking paths; side text once per visit",
+      "how": "The square's `around` writes `with wren.signpost, oskar.signpost, hilde.signpost` and `with harbour.pip.at_market`; Mara's menu `with pip.on_pier`; 03's people card is `side again`.",
+      "upside": "Each merchant's sign and Pip's appearance come from their own files, and Pip's narration prints once per conversation with no guard.",
+      "downside": "Side cards are looked up where they are written, not where they join, and 03 needs `side again` to keep ink's every-turn line."
+    },
+    {
+      "topic": "inline-choices",
+      "option": "2 slash tidied",
+      "how": "Hilde's greeting is `{stopping: … / … / …}`, her gossip `{cycle: …}`, 01 uses `{once: … / …}`, 02 `rang {if day > 1: again}`.",
+      "upside": "Hilde's greeting is one line in the catalog, so the translator keeps all three choices together.",
+      "downside": "Long variation lines are now unlimited in width and only readable with soft wrap."
+    }
+  ],
+  "deviations": [
+    "The market level is at showcase/market/, not screenplay-plus/market/: a level must sit inside its story's folder, and the brief makes the market and the harbour levels of one story (the story folder is showcase/).",
+    "Revision 3 needed one piece of syntax after all: `side again` keeps 03's people line printing every step, as ink did.",
+    "Revisions 4 and 10 are solved together by letting a character block hold side cards; `with` paths then read `pip.on_pier` and `harbour.pip.at_market`.",
+    "A subfolder named `l10n` is not part of the story; it holds story.pot, lines.lock, the catalogs, exports, previews and language files.",
+    "Kept from screenplay: no arrival tweak (a greeting branches on the visit count), a bare area name is yes/no, a bare self-name is an error, a follow-up gets side cards only through its own `with`, a character's name line is required, one `once` keyword for card kind and variation."
+  ],
+  "goals_changes": [
+    {"section": "§2 Comments item 2", "change": "`///` becomes a note for translators and voice actors attached to the line above; `//!` stays reserved."},
+    {"section": "Departures from Zig (comments row)", "change": "The comments row lists `///` notes instead of a reserved error."},
+    {"section": "Decided questions, Sigils (first bullet)", "change": "Add that `///` marks a note."},
+    {"section": "§2.5", "change": "A word right after a `.` is part of that name's token and never a keyword; built-ins are written `@name(...)` and reserve no names."},
+    {"section": "Departures from Zig", "change": "Add a row for dot names as one token."},
+    {"section": "§3.6", "change": "A row group needs no closer because every row follows its own keyword (`if`, `also`, `else`)."},
+    {"section": "Decided questions, Sigils (second bullet)", "change": "Conditionals and variations are row groups with `also:` rows."},
+    {"section": "Decided questions, Namespaces", "change": "Globals, characters included, share their folder's scope; subfolders are namespaces; a character's qualities, cues and side cards share its scope."},
+    {"section": "Decided questions, Namespaces", "change": "Reference forms add `@f(...)` a built-in, `ask c` a follow-up card, `with p` a side card and `mara:` a speaker, and drop `then c`."},
+    {"section": "Decided questions, Namespaces", "change": "A card, option or area name read as a value is yes once it happened; `x.times`, `x.this_visit` and `x.ago` give how often, how often this visit, and how long ago."},
+    {"section": "Departures from Zig", "change": "Add a row: a folder is a namespace and nothing is imported."},
+    {"section": "Decided questions, ink features", "change": "A card without options plays once per visit, a card with options comes back, and `once` or `again` says otherwise."},
+    {"section": "Decided questions, ink features", "change": "`ask` of a `followup` card replaces the nested weave, carrying on after the answer."}
+  ],
+  "revisions": [
+    {"downside": "Translators edit script copies; structural IDs shift on every inserted line; one changed word flags a whole card.", "fix": "i18n A as the source of truth: generated IDs in story.pot and lines.lock, a PO catalog per language, XLIFF/PO/CSV exports, staleness per line, speaker, cue, notes, path and condition in every unit, B's mirror as a read-only preview.", "cost": "A mandatory tool run, two committed registry files that conflict on parallel edits, a reserved `l10n` folder, and translators who see scenes only in a generated preview.", "effect": "removed"},
+    {"downside": "`coins: 7` and `coins = 7` differ by one character, and `:` had eight uses.", "fix": "decl-vs-effect B: `quality coins = 7` at folder scope, at the top of an area and in a character; the one-term rule for `+` and `-`.", "cost": "One keyword (36), 8 bytes per declaration, area headers lose their one-line form.", "effect": "removed"},
+    {"downside": "Side-card text repeats on every pick.", "fix": "A side card's text prints the first time it joins during a visit to the current area; its options join every step; `side again` prints on every step.", "cost": "One rule, one kind combination, a visit stamp per side card; 03 needs `side again`.", "effect": "removed"},
+    {"downside": "A side character's lines live in another character's file.", "fix": "`with` takes a path, and a character block may hold side cards: `with pip.on_pier`, `with harbour.pip.at_market`; side cards are looked up where they are written.", "cost": "A lookup rule for side cards joined from elsewhere; one level's content can sit in another level's folder.", "effect": "removed"},
+    {"downside": "Text lines split with glue to fit 100 columns give translators fragments.", "fix": "Lines ending in a text, title or note token have no column limit; code keeps 100; editors soft-wrap; four sentences rejoined. No goals.md change: it is a cards.md layout rule.", "cost": "Long lines in diffs and reviews; a soft-wrapping editor is needed.", "effect": "removed"},
+    {"downside": "48 words a writer can't use as names.", "fix": "reserved-words 8: built-ins are `@turns()`, `@count(s)` and reserve nothing; dot names kept.", "cost": "An `@` on every built-in, about 30 in the samples.", "effect": "reduced"},
+    {"downside": "Once per conversation needs an area flag plus `again`.", "fix": "`x.this_visit` counts plays or picks of `x` since the current visit of the current area began: `needs ferry.this_visit == 0`.", "cost": "One more reserved member name and a visit stamp plus count per card and option.", "effect": "removed"},
+    {"downside": "`ask` adds a saved reading position.", "fix": "At most 8 waiting asks, downward only; saved as the asking option's path (an unnamed option by its title's line ID) plus the ordinal of the `ask`; after a patch it resumes after the same `ask` if it still names the same card, else the ask is dropped and the pile draws; cards.md §1 reworded.", "cost": "A saved position remains, and a patch can drop a waiting question.", "effect": "reduced"},
+    {"downside": "How often a card plays is implicit in its shape.", "fix": "Tools show the derived kind next to each header and in the card table, `again` on a card with options stays an error, the guide says an event that must never repeat says `once`; no sound, cheap compile check was found, so the card table marks passages in re-entered areas.", "cost": "Nothing in the language.", "effect": "reduced"},
+    {"downside": "Character and area names clash (`talk_mara`, `pip_on_pier`).", "fix": "Characters hold their side cards, so side characters need no area or prefixed card name; conversation areas keep distinct names, since a shared name would need a second namespace or nested areas.", "cost": "Covered by revision 4.", "effect": "reduced"}
+  ],
+  "pros": [
+    "Conversations, the multi-character quarrel included, read as a script with a checked speaker and cue on every line.",
+    "A file per character holds the character, its conversation and everything it adds to other scenes, across levels.",
+    "Translation offices work in their own tools with stable IDs, per-line staleness and full context per unit, while writers never see an ID.",
+    "Writers type almost nothing that isn't the conversation: no `again` on menus, no gather cards, no per-visit flags, no guards against repeated side text.",
+    "Every declaration starts with its keyword, and loops, self-timing, self-naming and the `stock - price - 1` misreading are all compile errors."
+  ],
+  "cons": [
+    "It has 36 keywords, five more than cards.md, plus three reserved member names.",
+    "How often a card plays is still implicit, and a forgotten `once` replays an event quietly.",
+    "Saved games still hold a bounded reading position, and a patch may drop a waiting question.",
+    "The tooling is mandatory: `kreate lines` before commits, registry files that conflict, a reserved `l10n` folder, and translators who see scenes only in a preview.",
+    "Small workarounds remain: an untitled `do` to ask at once, a level's lines that can live in another level's folder, and conversation areas that need their own names."
+  ],
+  "showcase_main": "showcase/harbour/mara.krt",
+  "showcase_translation": "showcase/l10n/de.po",
+  "market_main": "showcase/market/square.krt",
+  "market_translation": "showcase/l10n/preview/de/market/square.de.krt",
+  "unsure": [
+    "Whether placing the market at showcase/market/ (inside the story folder) instead of screenplay-plus/market/ is acceptable.",
+    "Whether 'Ask about the ferry (once)' means once per conversation, and whether 'more than 2 picks' should count the nested answer and the Leave pick.",
+    "Whether a `///` after a character's name line should be the character's note, as here, or the name line's.",
+    "Whether `ask` should be allowed in a card's own rows, which would remove the untitled-`do` trick at the cost of a wider saved form.",
+    "Whether dropping a waiting ask after a patch is better than refusing the save.",
+    "The German is mine, not a translator's."
+  ]
+}

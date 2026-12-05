@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  story.de.xlf (excerpt): what a translation office gets, from
+  `kreate export de xliff`. One <file> per source file, one <group> per card,
+  one <unit> per line; the unit id is the line's ID. Speaker, cue, when the line
+  shows and the writer's notes are notes on every unit. Inline code becomes
+  protected tags: placeholders may move, plural choices and variations may not
+  be deleted.
+-->
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0"
+       srcLang="en" trgLang="de">
+ <file id="f1" original="market/square.krt">
+  <group id="market.square.quarrel" name="market › square › quarrel">
+   <notes>
+    <note category="card">Plays once, on the first visit to the market.</note>
+   </notes>
+   <unit id="YV8W1" name="market.square.quarrel: text 1 of 7">
+    <notes>
+     <note category="speaker">none (narration)</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+    </notes>
+    <segment state="translated">
+     <source>Across the aisle, the spice seller and the fishmonger were at it already.</source>
+     <target>Quer über den Gang lagen sich die Gewürzhändlerin und der Fischhändler schon in den Haaren.</target>
+    </segment>
+   </unit>
+   <unit id="P2QXE" name="market.square.quarrel: text 2 of 7">
+    <notes>
+     <note category="speaker">Wren (wren), cue: sharp</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+     <note category="writer">To Oskar.</note>
+    </notes>
+    <segment state="translated">
+     <source>Oskar! Your ice is melting into my saffron again.</source>
+     <target>Oskar! Dein Eis schmilzt schon wieder in meinen Safran.</target>
+    </segment>
+   </unit>
+   <unit id="DGED0" name="market.square.quarrel: text 3 of 7">
+    <notes>
+     <note category="speaker">Oskar (oskar), cue: booming</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+     <note category="writer">To Wren.</note>
+    </notes>
+    <segment state="translated">
+     <source>Then move your saffron, Wren. The fish were here first.</source>
+     <target>Dann stell deinen Safran woanders hin, Wren. Die Fische waren zuerst da.</target>
+    </segment>
+   </unit>
+   <unit id="HRBX9" name="market.square.quarrel: text 4 of 7">
+    <notes>
+     <note category="speaker">Wren (wren), cue: sharp</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+     <note category="writer">To Oskar.</note>
+    </notes>
+    <segment state="translated">
+     <source>The fish were here first because nobody else could stand the smell.</source>
+     <target>Die Fische waren zuerst da, weil sonst niemand den Gestank ausgehalten hat.</target>
+    </segment>
+   </unit>
+   <unit id="XESS2" name="market.square.quarrel: text 5 of 7">
+    <notes>
+     <note category="speaker">Oskar (oskar), cue: laughing</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+     <note category="writer">To the crowd, about Wren.</note>
+    </notes>
+    <segment state="translated">
+     <source>Hear that? She counts my customers.</source>
+     <target>Habt ihr das gehört? Sie zählt meine Kunden.</target>
+    </segment>
+   </unit>
+   <unit id="GRHY8" name="market.square.quarrel: text 6 of 7">
+    <notes>
+     <note category="speaker">none (narration)</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+    </notes>
+    <segment state="translated">
+     <source>At the bread stall, an old woman dusted the flour off her hands.</source>
+     <target>Am Brotstand klopfte sich eine alte Frau das Mehl von den Händen.</target>
+    </segment>
+   </unit>
+   <unit id="R5205" name="market.square.quarrel: text 7 of 7">
+    <notes>
+     <note category="speaker">Old Hilde (hilde), cue: dry</note>
+     <note category="character">Old-fashioned and polite, a little dry. In German she says "Sie" to the player.</note>
+     <note category="when">the quarrel on the first visit: Wren and Oskar shout across the aisle</note>
+     <note category="writer">About Wren and Oskar, to nobody.</note>
+    </notes>
+    <segment state="translated">
+     <source>Every morning. Like two gulls over one crust.</source>
+     <target>Jeden Morgen. Wie zwei Möwen um eine Brotkruste.</target>
+    </segment>
+   </unit>
+  </group>
+ </file>
+ <file id="f2" original="market/wren.krt">
+  <group id="market.wren_stall.counter" name="market › wren_stall › counter">
+   <unit id="TMKA8" name="market.wren_stall.pepper: option title">
+    <notes>
+     <note category="when">while the player can pay</note>
+     <note category="writer">{pepper_price} is 5, 3 or 1 (it drops when the player haggles). Give {plural …} German's forms: one / other.</note>
+    </notes>
+    <originalData>
+     <data id="d1">{pepper_price}</data>
+     <data id="d2">{plural pepper_price:</data>
+     <data id="d3">/</data>
+     <data id="d4">}</data>
+    </originalData>
+    <segment state="translated">
+     <source>Buy pepper for <ph id="1" dataRef="d1"/> <pc id="2" dataRefStart="d2" dataRefEnd="d4" canDelete="no">coin<ph id="3" dataRef="d3" canDelete="no"/>coins</pc></source>
+     <target>Pfeffer für <ph id="1" dataRef="d1"/> <pc id="2" dataRefStart="d2" dataRefEnd="d4" canDelete="no">Münze<ph id="3" dataRef="d3" canDelete="no"/>Münzen</pc> kaufen</target>
+    </segment>
+   </unit>
+  </group>
+ </file>
+</xliff>

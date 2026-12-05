@@ -1,0 +1,251 @@
+# story.pot: the line registry and template, written by `kreate lines`.
+#
+# One entry per line the reader sees: its ID (msgctxt), where it is, and the
+# context every translator needs: the card and how often it plays, the
+# speaker and cue, when the line shows, and the writer's notes. The writer
+# commits it with the source and never edits it. IDs are generated once and
+# kept by matching (see lines.lock), never derived from where a line stands.
+# Every catalog (de.po, ...) is merged from it.
+#
+# This is an excerpt: the harbour level. The market's entries look the same
+# (see de.po).
+msgid ""
+msgstr ""
+"Project-Id-Version: Showcase\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Source-Language: en\n"
+"X-Generator: kreate lines\n"
+
+#. harbour › mara · character name (shown above the line) 1 of 1
+#. when: shown above every line Mara speaks
+#: harbour/mara.krt:17
+msgctxt "AVJA2"
+msgid "Captain Mara"
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 1 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), cue: stern
+#. when: the first conversation
+#: harbour/mara.krt:26
+msgctxt "PKAC1"
+msgid "You're late."
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 2 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), no cue
+#. when: the second and third conversation
+#: harbour/mara.krt:27
+msgctxt "CY93F"
+msgid "Back again?"
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 3 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: Captain Mara (mara), cue: tired
+#. when: the fourth conversation and later
+#: harbour/mara.krt:28
+msgctxt "P5V03"
+msgid "You again. Every day, you."
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 4 of 4
+#. card: plays at the start of every conversation with Mara
+#. speaker: none (narration)
+#. when: every conversation, after the greeting
+#. note: {coins} is the player's money; {plural coins: …} needs German's forms: one / other.
+#: harbour/mara.krt:29
+#, kreate-format
+msgctxt "HW0FZ"
+msgid "You count your purse: {coins} {plural coins: coin / coins}."
+msgstr ""
+
+#. harbour › talk_mara › chat › ferry · option title 1 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: once per conversation
+#: harbour/mara.krt:36
+msgctxt "P31V0"
+msgid "Ask about the ferry"
+msgstr ""
+
+#. harbour › talk_mara › chat › ferry · text 2 of 3
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Ask about the ferry"; Mara then asks back (come_along)
+#: harbour/mara.krt:38
+msgctxt "SJ1D2"
+msgid "Leaves at dusk."
+msgstr ""
+
+#. harbour › talk_mara › chat › ferry · text 3 of 3
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after the player answered "Can I come along?" or "Never mind."
+#: harbour/mara.krt:42
+msgctxt "NYVE2"
+msgid "Think on it."
+msgstr ""
+
+#. harbour › talk_mara › chat · option title 1 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: while the player has 5 coins or more and no ticket
+#: harbour/mara.krt:46
+msgctxt "AAVN5"
+msgid "Pay the fare"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 2 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Pay the fare"
+#. note: Nautical and curt; Mara is not friendly yet.
+#: harbour/mara.krt:51
+msgctxt "PHHH0"
+msgid "Aboard, then."
+msgstr ""
+
+#. harbour › talk_mara › chat · text 3 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), cue: warm
+#. when: after "Aboard, then.", only if Mara's trust is 1 or more
+#: harbour/mara.krt:53
+msgctxt "Z3HN8"
+msgid "Glad it's you."
+msgstr ""
+
+#. harbour › talk_mara › chat · option title 4 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: once in the whole story, when Mara's trust is 2 or more
+#: harbour/mara.krt:57
+msgctxt "G1WMZ"
+msgid "Show the gull feather"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 5 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: after "Show the gull feather"
+#: harbour/mara.krt:59
+msgctxt "FVDXE"
+msgid "My brother's. Keep it."
+msgstr ""
+
+#. harbour › talk_mara › chat · option title 6 of 8
+#. menu only (do): never printed; at most 48 characters
+#. card: Mara's menu, offered after every pick until the player leaves
+#. when: always; ends the conversation
+#: harbour/mara.krt:64
+msgctxt "GK7TG"
+msgid "Leave"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 7 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: on leaving, after more than 2 picks in this conversation
+#: harbour/mara.krt:67
+msgctxt "G0BPE"
+msgid "Finally."
+msgstr ""
+
+#. harbour › talk_mara › chat · text 8 of 8
+#. card: Mara's menu, offered after every pick until the player leaves
+#. speaker: Captain Mara (mara), no cue
+#. when: on leaving, after 2 picks or fewer
+#: harbour/mara.krt:68
+msgctxt "YF2XM"
+msgid "Already?"
+msgstr ""
+
+#. harbour › talk_mara › come_along · option title 1 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by "Ask about the ferry"
+#. when: Mara's question back, right after "Leaves at dusk."
+#: harbour/mara.krt:76
+msgctxt "VNBJ1"
+msgid "Can I come along?"
+msgstr ""
+
+#. harbour › talk_mara › come_along · text 2 of 3
+#. card: asked by "Ask about the ferry"
+#. speaker: Captain Mara (mara), cue: warm
+#. when: after "Can I come along?"
+#: harbour/mara.krt:77
+msgctxt "NZSMB"
+msgid "If you pay."
+msgstr ""
+
+#. harbour › talk_mara › come_along · option title 3 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: asked by "Ask about the ferry"
+#. when: Mara's question back, right after "Leaves at dusk."
+#: harbour/mara.krt:80
+msgctxt "GNVKB"
+msgid "Never mind."
+msgstr ""
+
+#. harbour › pip · character name (shown above the line) 1 of 1
+#. when: shown above every line Pip speaks
+#: harbour/pip.krt:15
+msgctxt "EHSAV"
+msgid "Pip"
+msgstr ""
+
+#. harbour › pip › on_pier · text 1 of 1
+#. card: joins Mara's menu (with pip.on_pier)
+#. speaker: none (narration)
+#. when: once per conversation with Mara, from the second one on, after the purse line
+#: harbour/pip.krt:20
+msgctxt "SR783"
+msgid "Pip is fishing off the pier."
+msgstr ""
+
+#. harbour › pip › wave · option title 1 of 2
+#. menu only (do): never printed; at most 48 characters
+#. card: joins Mara's menu (with pip.on_pier)
+#. when: from the second conversation with Mara on
+#: harbour/pip.krt:22
+msgctxt "JRKXN"
+msgid "Wave at Pip"
+msgstr ""
+
+#. harbour › pip › wave · text 2 of 2
+#. card: joins Mara's menu (with pip.on_pier)
+#. speaker: Pip (pip), cue: cheerful
+#. when: after "Wave at Pip": the first time, the second time, then always the last choice
+#: harbour/pip.krt:23
+#, kreate-format
+msgctxt "JJKJH"
+msgid "{stopping: Hiya! / Hiya again! / …}"
+msgstr ""
+
+#. harbour › pip › at_market · text 1 of 3
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. speaker: none (narration)
+#. when: once per visit to the square, after the player waved at Pip on the pier
+#: harbour/pip.krt:29
+msgctxt "RKMV8"
+msgid "Pip was weaving through the crowd, his pockets bulging."
+msgstr ""
+
+#. harbour › pip › at_market · option title 2 of 3
+#. menu only (do): never printed; at most 48 characters
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. when: once in the whole story
+#: harbour/pip.krt:31
+msgctxt "A288X"
+msgid "Ask Pip for a tip"
+msgstr ""
+
+#. harbour › pip › at_market · text 3 of 3
+#. card: joins the market square's menu (with harbour.pip.at_market)
+#. speaker: Pip (pip), cue: cheerful
+#. when: after "Ask Pip for a tip"
+#: harbour/pip.krt:32
+msgctxt "MXBHG"
+msgid "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
+msgstr ""

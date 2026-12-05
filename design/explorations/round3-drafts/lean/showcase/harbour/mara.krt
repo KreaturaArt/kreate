@@ -1,0 +1,113 @@
+// harbour/mara.krt: a conversation with Mara, the ferry captain. Lean draft.
+//
+// The game starts it each time the player clicks Mara:
+//
+//     start("harbour.mara")
+//
+// Every start is a new visit to the area: its qualities start again and its
+// arrival card is fresh. `finish` ends the conversation and hands control
+// back to the game. Every quality, count and variation counter keeps its
+// state for the next one.
+//
+// A line with a `# speaker:` tag is spoken; a line without one is narration.
+
+// Options are used up for good, not per conversation. "Ask about the ferry"
+// is once per conversation, so it needs a flag that every visit resets.
+area mara(asked_ferry = no)
+
+// The top of the pile, once per visit: the start of every conversation.
+// An arrival card counts every visit, so `greet.times` is the number of
+// conversations so far, this one included.
+card greet arrival
+    if greet.times == 1: | You're late.
+    # speaker: mara
+    # mood: stern
+    else if greet.times <= 3: | Back again?
+    # speaker: mara
+    else: | You again. Every day, you.
+    # speaker: mara
+    # mood: tired
+    | You count your purse: {coins} {plural coins: coin / coins}.
+    // Pip's line sits here, not in Pip's side card: side text would print
+    // again after every pick.
+    if greet.times > 1: | Pip is fishing off the pier.
+end card
+
+// The menu. An `again` card comes up after every pick, until Leave.
+card menu again
+    do again ? Ask about the ferry
+        needs asked_ferry == no
+        asked_ferry = yes
+        | Leaves at dusk.
+        # speaker: mara
+        then ferry_question
+
+    do again ? Pay the fare
+        needs coins >= 5
+        needs ticket == no
+        coins - 5
+        ticket = yes
+        | Aboard, then.
+        # speaker: mara
+        # note: Nautical and curt; Mara is not friendly yet.
+        // Two rows under one condition: the condition is written, and worked
+        // out, twice. The order is free here only because raising mara_trust
+        // keeps it true; nothing would warn if it weren't.
+        if mara_trust >= 1: | Glad it's you.
+        # speaker: mara
+        # mood: warm
+        if mara_trust >= 1: mara_trust + 1
+
+    // A plain option is used up for good: once in the whole story.
+    do ? Show the gull feather
+        needs mara_trust >= 2
+        | My brother's. Keep it.
+        # speaker: mara
+
+    do again ? Leave
+        // greet.ago: the picks since this conversation began, Leave included.
+        if greet.ago > 2: | Finally.
+        # speaker: mara
+        else: | Already?
+        # speaker: mara
+        finish
+end card
+
+// The nested question. `then` names a follow-up card written further down.
+// Both answers must say `again`, or the second conversation's question
+// would offer only the answer not yet picked.
+card ferry_question followup
+    do again ? Can I come along?
+        | If you pay.
+        # speaker: mara
+        # mood: warm
+        mara_trust + 1
+        then think_on_it
+
+    do again ? Never mind.
+        then think_on_it
+end card
+
+// ink's gather: a card of its own that both answers name. It has no
+// options, so after it the pile is drawn and the menu comes back.
+card think_on_it followup
+    | Think on it.
+    # speaker: mara
+end card
+
+// Pip, from the second conversation on. A side card joins every card of
+// the area that has options, and its options come after the card's own:
+// "Wave at Pip" is offered below "Leave". It would also join the ferry
+// question, so it stays out while that card is on show: ferry_question.ago
+// is 0 then and only then (-1 before it ever played).
+card pip side
+    needs greet.times > 1
+    needs ferry_question.ago != 0
+
+    do again ? Wave at Pip
+        | {stopping: Hiya! / Hiya again! / …}
+        # speaker: pip
+        # mood: cheerful
+end card
+
+end area

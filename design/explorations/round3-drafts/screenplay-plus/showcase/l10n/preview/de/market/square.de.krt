@@ -1,0 +1,93 @@
+// square.de.krt: READ-ONLY German preview of market/square.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+kind Side: .undecided, .wren, .oskar, .neither
+
+quality feud = 0
+quality sided = .undecided
+
+area square
+
+card noise
+    // Q8PVV en: The market was all noise: carts, gulls and a hundred bargains at once.
+    | Der Markt war nichts als Lärm: Karren, Möwen und hundert Geschäfte auf einmal.
+    // QWSB0 en: A boy ran past with a crate of onions.
+    shuffle: | Ein Junge rannte mit einer Kiste Zwiebeln vorbei.
+    // XAFJ0 en: Two women were arguing over the price of eggs.
+    else: | Zwei Frauen stritten über den Preis der Eier.
+    // RE0YZ en: Somebody's dog had stolen a sausage and looked very proud of it.
+    else: | Irgendjemandes Hund hatte eine Wurst gestohlen und war sehr stolz darauf.
+end card
+
+card quarrel once
+    // YV8W1 en: Across the aisle, the spice seller and the fishmonger were at it already.
+    | Quer über den Gang lagen sich die Gewürzhändlerin und der Fischhändler schon in den Haaren.
+    // P2QXE en: Oskar! Your ice is melting into my saffron again.
+    wren: (sharp) | Oskar! Dein Eis schmilzt schon wieder in meinen Safran.
+    // DGED0 en: Then move your saffron, Wren. The fish were here first.
+    oskar: (booming) | Dann stell deinen Safran woanders hin, Wren. Die Fische waren zuerst da.
+    // HRBX9 en: The fish were here first because nobody else could stand the smell.
+    wren: (sharp) | Die Fische waren zuerst da, weil sonst niemand den Gestank ausgehalten hat.
+    // XESS2 en: Hear that? She counts my customers.
+    oskar: (laughing) | Habt ihr das gehört? Sie zählt meine Kunden.
+    // GRHY8 en: At the bread stall, an old woman dusted the flour off her hands.
+    | Am Brotstand klopfte sich eine alte Frau das Mehl von den Händen.
+    // R5205 en: Every morning. Like two gulls over one crust.
+    hilde: (dry) | Jeden Morgen. Wie zwei Möwen um eine Brotkruste.
+    feud + 1
+end card
+
+card standoff once
+    needs feud >= 3
+    // B6H6R en: Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    | Wren und Oskar kamen beide hinter ihren Ständen hervor und bauten sich vor dir auf.
+    // X7S9M en: You've bought from both of us. So say it.
+    wren: (sharp) | Du hast bei uns beiden gekauft. Also sag es.
+    // MN31Z en: Go on. Whose stall is the better one?
+    oskar: (booming) | Na los. Wessen Stand ist der bessere?
+
+    do
+        ask take_sides
+        // QMRQC en: Old Hilde pushed between them with a tray of buns.
+        | Die alte Hilde schob sich mit einem Blech Rosinenbrötchen zwischen die beiden.
+        // YPEZD en: Enough, the pair of you. Eat something. You too, child.
+        hilde: (stern) | Genug, alle beide. Esst etwas. Und Sie nehmen sich auch eins.
+        feud = 0
+end card
+
+card take_sides followup
+    // AFYY8 en: Side with Wren
+    do ? Wren recht geben
+        sided = .wren
+        // C44FV en: Fine. See if she'll fillet your supper.
+        oskar: (sulking) | Schön. Mal sehen, ob sie dir dein Abendessen filetiert.
+
+    // ZF1J6 en: Side with Oskar
+    do ? Oskar recht geben
+        sided = .oskar
+        // DPBW0 en: Herring over saffron. Remarkable.
+        wren: (hurt) | Hering statt Safran. Bemerkenswert.
+
+    // VZ7XE en: Stay out of it
+    do ? Sich heraushalten
+        sided = .neither
+        // PHW81 en: You held up both hands and said nothing.
+        | Du hobst beide Hände und sagtest nichts.
+end card
+
+card around
+    with wren.signpost, oskar.signpost, hilde.signpost
+    with harbour.pip.at_market
+
+    // YE35P en: Leave the market
+    do again ? Den Markt verlassen
+        // FKDQM en: You slipped out past the bread carts.
+        | Du schlüpftest an den Brotkarren vorbei hinaus.
+        finish
+end card
+
+end area

@@ -1,0 +1,120 @@
+{
+  "slug": "lean",
+  "name": "Lean",
+  "pitch": "The card design as it stands, with only the silent traps closed and the gaps a game can't work around filled: one new keyword, no new block, sigil or declaration form. It shows how far cards.md goes on its own, and what the writer still pays in boilerplate and unchecked conventions.",
+  "focus": "Fewest changes to cards.md, fewest keywords and rules.",
+  "keywords": {"count": 32, "added": ["plural"], "removed": []},
+  "choices": [
+    {
+      "topic": "dialogs",
+      "option": "Speaker tags, folder story with subfolder namespaces, finish ends the run",
+      "how": "Mara's lines carry `# speaker: mara` and `# mood: stern` tags, the conversation is `area mara` in `harbour/mara.krt` started as `start(\"harbour.mara\")`, and Leave's `finish` hands control back with all state kept.",
+      "upside": "No character declarations, so the area can simply be called `mara` and the folder gives the game the stable path `harbour.mara`.",
+      "downside": "The showcase needs 12 speaker tags after the lines they name, and a misspelt or forgotten tag silently turns a spoken line into narration."
+    },
+    {
+      "topic": "i18n",
+      "option": "A line catalog, minimal kit",
+      "how": "The purse line is `{coins} {plural coins: coin / coins}`, every text line and title gets a generated ID, and the office gets `l10n/de.po` with context comments built from the speaker, mood and note tags.",
+      "upside": "The office gets ordinary PO with gettext plurals and per-line change tracking, and the writer's source shows no IDs at all.",
+      "downside": "Quoted strings that print stay English (02's customer names, coin_text, 03's room names), and on-screen names need the extra translated_tags convention."
+    },
+    {
+      "topic": "decl-vs-effect",
+      "option": "A status quo, plus `+`/`-` take one term",
+      "how": "`coins = 7` declares in story.krt and `coins - 5` changes it in Pay the fare; `stock - price - 1` would be a syntax error.",
+      "upside": "The showcase's ledger effects (`coins - 5`, `mara_trust + 1`) read as written, with no keyword in front of the three qualities.",
+      "downside": "`ticket = yes` in story.krt and in Pay the fare look the same; only the position says one declares and one sets."
+    },
+    {
+      "topic": "counts-vs-qualities",
+      "option": "D `x.times` / `x.ago`, a bare name is never a value",
+      "how": "The greeting branches on `greet.times == 1` and `greet.times <= 3`; 01 reads `pier.gulls.times > 0`.",
+      "upside": "`greet.times` can't be mistaken for a quality like `mara_trust`, and it makes 02's dead `customer.haggled.times > 1` easier to spot.",
+      "downside": "History reads get longer (`clerk.paid.times > 0 and rail.times > 2`), and 'has it happened' is still a comparison with zero."
+    },
+    {
+      "topic": "then-jump",
+      "option": "B forward-only `then`",
+      "how": "Ask about the ferry ends with `then ferry_question`, whose answers both `then think_on_it`, each a follow-up card written further down.",
+      "upside": "01 compiles unchanged and no `then` loop can exist, with no reading position in the saved state.",
+      "downside": "The gather 'Think on it.' is a card of its own with a name, and the showcase needed a pinned step rule to come back to the menu after it."
+    },
+    {
+      "topic": "again-default",
+      "option": "A status quo (once unless `again`)",
+      "how": "The menu card and six of its options say `again`; 'Show the gull feather' is a plain `do`, once in the whole story.",
+      "upside": "'Once in the whole story' costs nothing: it is the default for options.",
+      "downside": "'Once per conversation' needs an area flag, and the ferry question's two answers need `again` or the second conversation offers only one."
+    },
+    {
+      "topic": "reserved-words",
+      "option": "1 status quo, fix the guide, better error",
+      "how": "The 31 keywords plus `plural` stay reserved everywhere with `@\"…\"` as the escape; the error for a keyword used as a name names it and suggests a fix.",
+      "upside": "Nothing in the samples or the showcase needs an escape, and a highlighter colours every keyword without a parser.",
+      "downside": "With `times` added, 50 words can't be names, and a future keyword would still break scripts that used it."
+    },
+    {
+      "topic": "ago-semantics",
+      "option": "A plus C (self-timing is a compile error)",
+      "how": "Leave reads `greet.ago > 2` for picks in this conversation, and `talk.ago` inside 02's talk card would be a compile error.",
+      "upside": "ink's silent 02 bug can't be written again, and 03's `look.ago == 0` in its own title stays legal.",
+      "downside": "Timing a conversation still depends on it having an arrival card to read, and a fallback still counts as a pick."
+    },
+    {
+      "topic": "one-row-branches",
+      "option": "A house techniques (formulas, effects at the destination)",
+      "how": "Pay the fare writes `if mara_trust >= 1:` twice, text first, then the effect; 02 names `warm_day` and `restock_due` and moves `sold_out_once = yes` into the crate card.",
+      "upside": "No new row form: every branch is still one line a form editor shows as one cell.",
+      "downside": "The condition is written twice, so editing one copy of `mara_trust >= 1` and not the other splits the two rows silently, and nothing checks the order rule either."
+    },
+    {
+      "topic": "side-card-order",
+      "option": "B one order, side parts after the card's own",
+      "how": "Pip's side card adds 'Wave at Pip' after the menu's own options, below Leave.",
+      "upside": "One rule for text and options, and the room's own key action comes first in 03's lamp room.",
+      "downside": "Pip's option also leaks into the ferry question unless guarded with `needs ferry_question.ago != 0`, and 03's menu order no longer matches ink."
+    },
+    {
+      "topic": "inline-choices",
+      "option": "1 status quo, plus `\\/` allowed anywhere",
+      "how": "Pip's reply is `{stopping: Hiya! / Hiya again! / …}`, and 02 keeps `{if day > 1: rang again / rang}`.",
+      "upside": "`{plural}` and the stopping line reuse the one inline shape, so translators see the same code everywhere.",
+      "downside": "Trimming still forces repeated words, and 01's once-only line keeps its cryptic empty last choice `/ }`."
+    }
+  ],
+  "deviations": [
+    "i18n: took the kit's tag rule K4 (`# translated_tags:`) beside the minimal kit, a convention without syntax, so on-screen names (`# name_mara: Captain Mara`) can be translated.",
+    "i18n: translator notes are a `# note:` tag convention, not `///`, so goals.md keeps `///` reserved.",
+    "then-jump with again-default: pinned cards.md §8.2 rule 4 to count from the last pick; without it the showcase's menu can't return after `then think_on_it`.",
+    "side-card-order B changes 03's menu order against ink; marked with a NOTE in the sample."
+  ],
+  "goals_changes": [
+    {"section": "Decided questions → Namespaces", "change": "Globals share the scope of their folder (a story is a file or a folder, subfolders are namespaces), and a card's or option's history is read as `x.times` / `x.ago`, its name alone never a value."},
+    {"section": "Departures from Zig", "change": "Add a row: a folder is a namespace whose files share its scope, nothing is imported, in place of Zig's file-as-struct with `@import`."}
+  ],
+  "pros": [
+    "One new keyword and no new block, sigil, row kind or declaration form, so a writer who knows cards.md learns lean from one page.",
+    "Every silent misreading the round found is closed: multi-term `-`, counts that look like qualities, a card timing itself, `then` loops, two side-card orders.",
+    "Games get many files, levels as namespaces and conversations that end without ending the story.",
+    "The translation office gets plain PO with plurals, notes and speakers from a source that looks unchanged.",
+    "cards.md needs edits, not a rewrite, and goals.md needs two."
+  ],
+  "cons": [
+    "Dialog boilerplate stays: the showcase writes 8 kind words, 12 speaker tags, a per-visit reset flag and a side-card guard.",
+    "Speakers, cues, on-screen names and notes are unchecked tag conventions, so typos and forgotten tags are silent in the game and in the catalog.",
+    "Traps remain: side cards join follow-ups, options are used up for good, the one-row order rule is invisible, and `x.ago` is -1 for never.",
+    "Translation is half done: printed strings and item names stay English, notes ship as tags, and only PO is exported.",
+    "Gathers are still named cards, and 03's menus change order against ink."
+  ],
+  "showcase_main": "showcase/harbour/mara.krt",
+  "showcase_translation": "showcase/l10n/de.po",
+  "unsure": [
+    "Whether 'Ask about the ferry (once)' means once per conversation (as written here, with an area flag) or once ever.",
+    "Whether 'more than 2 picks' counts Leave itself (`greet.ago > 2`, as here) or not (`greet.ago > 3`).",
+    "Whether the pinned step rule (rule 4 counts from the last pick) is what cards.md meant.",
+    "Whether on-screen names belong in translated story tags or in the game's own string table.",
+    "Whether the side-card guard `ferry_question.ago != 0` is acceptable, or Pip's option should simply sit in the menu card.",
+    "Whether 256 areas per story is enough once stories are folders, and whether `go` to another folder's area should be allowed."
+  ]
+}

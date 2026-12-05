@@ -1,0 +1,77 @@
+// mara.de.krt: READ-ONLY German preview of harbour/mara.krt.
+//
+// Made by `kreate preview de` from the source and l10n/de.po. Edit de.po
+// (or send the XLIFF export), never this file: the next preview overwrites it.
+// Each line shows its ID and the English above the German. Comments of the
+// source are left out.
+
+character mara (stern, tired, warm)
+    // AVJA2 en: Captain Mara
+    | Kapitänin Mara
+    quality trust = 0
+end character
+
+area talk_mara
+
+card greeting
+    // PKAC1 en: You're late.
+    if talk_mara.times == 1: mara: (stern) | Du kommst spät.
+    // CY93F en: Back again?
+    else if talk_mara.times <= 3: mara: | Schon wieder da?
+    // P5V03 en: You again. Every day, you.
+    else: mara: (tired) | Du schon wieder. Jeden Tag du.
+    // HW0FZ en: You count your purse: {coins} {plural coins: coin / coins}.
+    | Du zählst dein Geld: {coins} {plural coins: Münze / Münzen}.
+end card
+
+card chat
+    // P31V0 en: Ask about the ferry
+    do ferry again ? Nach der Fähre fragen
+        needs ferry.this_visit == 0
+        // CHANGED, SJ1D2 en: Leaves at dusk.
+        mara: | Die Fähre legt in der Dämmerung ab.
+        ask come_along
+        // NYVE2 en: Think on it.
+        mara: | Denk drüber nach.
+
+    // AAVN5 en: Pay the fare
+    do ? Die Überfahrt bezahlen
+        needs coins >= 5
+        needs not ticket
+        coins - 5
+        ticket = yes
+        // PHHH0 en: Aboard, then.
+        mara: | Dann an Bord.
+        // Z3HN8 en: Glad it's you.
+        if mara.trust >= 1: mara: (warm) | Gut, dass du es bist.
+            also: mara.trust + 1
+
+    // G1WMZ en: Show the gull feather
+    do ? Die Möwenfeder zeigen
+        needs mara.trust >= 2
+        // FVDXE en: My brother's. Keep it.
+        mara: | Die war von meinem Bruder. Behalt sie.
+
+    with pip.on_pier
+
+    // GK7TG en: Leave
+    do again ? Gehen
+        // G0BPE en: Finally.
+        if talk_mara.ago > 2: mara: | Endlich.
+        // YF2XM en: Already?
+        else: mara: | Schon?
+        finish
+end card
+
+card come_along followup
+    // VNBJ1 en: Can I come along?
+    do again ? Kann ich mitkommen?
+        // NZSMB en: If you pay.
+        mara: (warm) | Wenn du zahlst.
+        mara.trust + 1
+
+    // GNVKB en: Never mind.
+    do again ? Schon gut.
+end card
+
+end area

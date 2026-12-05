@@ -1,0 +1,27 @@
+// story.krt: the showcase's story file. Lean draft.
+//
+// The story is this folder. Files directly in it declare into the root
+// scope; each subfolder is a namespace named by the folder: harbour/ is the
+// level `harbour`, and its area `mara` is `harbour.mara`. No line names a
+// file. l10n/ holds no .krt file, so it is no namespace.
+//
+//     story.krt          story tags and what the whole game remembers
+//     harbour/mara.krt   the conversation with Mara (read this one first)
+//     l10n/de.po         the German catalog
+//
+// Lean has no character declarations. A speaker is a `# speaker:` tag on a
+// line and a cue a `# mood:` tag. The on-screen name is the story tag
+// `name_<speaker>`, which the game looks up. All three are conventions:
+// nothing checks a misspelt speaker, cue or name tag.
+
+# name_mara: Captain Mara
+# name_pip: Pip
+// Tags are data and are not translated, except the keys listed here.
+# translated_tags: name_mara, name_pip
+
+// What the story remembers, across conversations and levels.
+coins = 7
+ticket = no
+// Mara's trust. Lean has no character state, so it is a global with the
+// character's name as a prefix.
+mara_trust = 0

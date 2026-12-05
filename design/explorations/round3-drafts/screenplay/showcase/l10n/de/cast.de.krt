@@ -1,0 +1,18 @@
+// cast.de.krt: the German text of ferry/cast.krt.
+//
+// The names the player sees above each line. Leave the character lines and
+// the cues as they are; translate the text after `|`. Qualities (`trust`)
+// are left out: they hold no text.
+
+# translation_of: cast.krt
+# language: de
+
+character mara (stern, tired, warm)
+    // en: Captain Mara
+    | Kapitänin Mara
+end character
+
+character pip (cheerful)
+    // en: Pip
+    | Pip
+end character
