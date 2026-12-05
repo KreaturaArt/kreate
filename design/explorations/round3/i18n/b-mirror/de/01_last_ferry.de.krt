@@ -1,0 +1,111 @@
+// 01_last_ferry.de.krt (excerpt): what the translator receives in design B.
+//
+// The German text of 01_last_ferry.krt, as a script with the same areas, cards
+// and options in the same order. Made and kept up to date by
+// `kreate translate de`.
+//
+// How to translate:
+// - Translate the text after `|` and `?`, and the title tag.
+// - Leave the code as it is: area, card, do, say, if, the names after them,
+//   and the part of each {…} up to its `:`. Keep every `{shuffle: …}`,
+//   `{stopping: …}` and `{cycle: …}` with the same number of choices, and keep
+//   a final `\`.
+// - You may move a {…}, drop a {…} that shows a value, and add your own
+//   `{if …}` or `{plural …}` (see the guide).
+// - Lines starting with `// en:` show the English, `// note:` the writer's
+//   notes and `// when:` when an option is offered. The tool rewrites them;
+//   don't edit them.
+// - `// CHANGED` above a card: the English changed after you translated it.
+//   Fix the German; the marker goes away when you change the card, or run
+//   `kreate translate de --keep harbour.booth` if the German still fits.
+
+# translation_of: 01_last_ferry.krt
+# language: de
+# title: Die letzte Fähre
+// en: # title: The Last Ferry
+// note: Told in the first person ("I"). The narrator's gender is never stated.
+
+area harbour
+// note: Evening, late autumn, a small ferry harbour. The narrator wants to leave the mainland.
+
+card dusk
+    // en: The wind came off the water in long, cold breaths.
+    | Der Wind kam in langen, kalten Atemzügen vom Wasser.
+    // en: The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+    | Am Ende des Piers schaukelte die letzte Fähre des Tages, {shuffle: die Laternen schwankten / das Horn seufzte / die Taue knarrten}.
+end card
+
+// CHANGED on 2026-12-02. Text 1 was: A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+card booth again
+    // en: A clerk sat behind the rain-streaked glass of the ticket booth{if booth > 1: , still}.
+    // note: The clerk is a woman (later lines say "she said"). Tired, not unfriendly.
+    | Hinter der Scheibe des Fahrkartenschalters saß {if booth > 1: noch immer} eine Angestellte.
+
+    // en: Knock on the glass
+    do ? An die Scheibe klopfen
+        // en: I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+        | Ich klopfte. Die Angestellte sah von {if booth > 1: demselben / einem} Kreuzworträtsel auf.
+
+    // en: Walk along the pier first
+    do wander ? Erst den Pier entlanggehen
+
+    // en: Ask the clerk about the gulls
+    // when: after "Watch the gulls" on the pier (pier.gulls > 0)
+    do ? Die Angestellte nach den Möwen fragen
+        // en: 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        | „Die wissen, wann das Boot ablegt“, sagte sie. „Besser als der Fahrplan.“
+end card
+
+end area
+
+area clerk
+
+card counter again
+    // en: 'One crossing?' she said, not quite a question.
+    | „Einmal zur Insel?“, fragte sie, ohne dass es ganz wie eine Frage klang.
+
+    // en: 'One ticket.'
+    // note: Menu text only. The lines below are what the narrator actually says.
+    do ticket ? „Eine Fahrkarte.“
+        // en: 'One ticket,' I said, 'to the island.'
+        | „Eine Fahrkarte“, sagte ich, „zur Insel.“
+        // en: 'Return?'
+        | „Hin und zurück?“
+
+    // en: 'Is it always this empty?'
+    say ? „Ist es hier immer so leer?“
+        // en: 'Only in winter. And autumn. And most of spring.'
+        | „Nur im Winter. Und im Herbst. Und fast den ganzen Frühling.“
+
+    // en: 'The gulls seem restless.'
+    // when: after "Walk along the pier first" (harbour.wander > 0)
+    say ? „Die Möwen wirken unruhig.“
+        // en: 'They always are,' she said, 'before the last boat.'
+        | „Das sind sie immer“, sagte sie, „vor dem letzten Boot.“
+end card
+
+card return_ticket followup
+    // en: 'No.' \
+    say ? „Nein.“ \
+        // en: I didn't explain.
+        | Ich erklärte es nicht.
+        // en: She raised an eyebrow, \
+        // glue: continues in card paid, "slid a paper ticket under the glass."
+        | Sie hob eine Augenbraue und \
+
+    // en: 'I don't know yet.'
+    say ? „Ich weiß es noch nicht.“
+        // en: 'Nobody does,' she said, and \
+        // glue: continues in card paid, "slid a paper ticket under the glass."
+        | „Das weiß niemand“, sagte sie und \
+end card
+
+card paid followup
+    // en: slid a paper ticket under the glass.
+    // glue: comes after "She raised an eyebrow," or "'Nobody does,' she said, and"
+    | schob eine Fahrkarte aus Papier unter der Scheibe durch.
+    // en: The ticket was still warm from the printer.
+    | Die Fahrkarte war noch warm vom Drucker.
+end card
+
+end area

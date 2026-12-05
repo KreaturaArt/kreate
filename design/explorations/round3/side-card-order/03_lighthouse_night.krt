@@ -1,0 +1,299 @@
+// 03_lighthouse_night.krt: level 3, a world model with kinds and side cards.
+//
+// round3/side-card-order, option C (recommended): each card names the side
+// cards that join it in a `with` line, and their options stand where that
+// line stands. Everything else is e-cards/03_lighthouse_night.kr unchanged.
+//
+// A small simulation: rooms, two characters who move on their own, a tide
+// that cycles, items, and knowledge that builds up. Choices are not written
+// per scene: each room card names, in a `with` line, the side cards that add
+// the people in the room and the exits, and a card at the top of the pile
+// moves the world one step after every pick.
+// Covers: kinds (implicit and explicit values), item qualities as state
+// machine, as set, as knowledge chain, items of several kinds in one value;
+// item effects (+ - and + 1 to step a state), `.Kind` as every item of a
+// kind, has / lacks, == < >=, the empty set []; count lowest highest range
+// random_item value item; formulas over items (recursion), routines in place
+// of functions with side effects and of tunnels, side cards in place of
+// threads, if / else if lines on items, turns, `ago` on an option, an option
+// count read from another card, dynamic tags.
+
+kind Room: kitchen, stairs, lamp_room, gallery
+kind Person: Mara, Tobin
+kind Item: matches, oil_can, logbook, spyglass
+kind Lamp: dark, lit, bright
+kind Tide: low = 1, rising = 2, high = 3, falling = 4
+kind Clue: heard_bell, saw_ship, ship_signalling, ship_drifting
+
+here = .kitchen
+mara_at = .lamp_room
+tobin_at = .kitchen
+tide = .low
+// ink's `LIST Lamp = (dark)` is both the list and its variable. Here the
+// kind `Lamp` and the quality `lamp` are two names.
+lamp = .dark
+carrying = [.matches]
+kitchen_holds = [.oil_can, .logbook]
+gallery_holds = [.spyglass]
+known = []
+told = []
+
+// ---------------------------------------------------------------------------
+// The world model: formulas work things out, routines change things.
+// ---------------------------------------------------------------------------
+
+// NOTE: ink's `pop(ref list)` and `take(ref from, ref into, thing)` are gone:
+// there are no references. Moving an item is two effect lines where it
+// happens (`kitchen_holds - .oil_can`, `carrying + .oil_can`).
+
+// Learning a clue also learns every clue before it in the chain.
+routine learn(clue)
+    known + range(.Clue, lowest(.Clue), clue)
+end routine
+
+// ink's knows(clue) and knows_only_up_to(clue, not_yet) are needs lines
+// now: `needs known has .saw_ship`, `needs known lacks .ship_drifting`.
+
+formula people_in(place)
+    if mara_at == place and tobin_at == place: [.Mara, .Tobin]
+    else if mara_at == place: .Mara
+    else if tobin_at == place: .Tobin
+    else: []
+end formula
+
+formula people_here = people_in(here)
+
+// "Mara", "Mara and Tobin", ... by recursion over a set. ink printed the
+// names with glue; a formula gives the text back instead.
+formula list_people(people)
+    if count(people) == 1: people
+    else if count(people) == 2: lowest(people) + " and " + list_people(people - lowest(people))
+    else: lowest(people) + ", " + list_people(people - lowest(people))
+end formula
+
+formula room_name(place)
+    if place == .kitchen: "kitchen"
+    else if place == .stairs: "stairwell"
+    else if place == .lamp_room: "lamp room"
+    else if place == .gallery: "gallery"
+    else: ""
+end formula
+
+// ink's `Room(LIST_VALUE(from) + 1)`: the room one value up, or [] if none.
+formula room_above = item(.Room, value(here) + 1)
+formula room_below = item(.Room, value(here) - 1)
+
+// `.Tide` is every tide, `.Room` every room: ink's LIST_ALL(Tide).
+routine advance_world
+    tide = item(.Tide, value(tide) mod count(.Tide) + 1)
+    if lamp == .dark: mara_at = .lamp_room
+    else: mara_at = random_item([.lamp_room, .gallery])
+    tobin_at = random_item(.Room - .lamp_room)
+    // Newlines are not grammar, so a long condition may wrap.
+    if tide == .high and known has .saw_ship and known lacks .ship_signalling:
+        learn(.ship_signalling)
+end routine
+
+// ink's light_lamp tunnel: the lamp steps one state, wherever it is called
+// from.
+routine light_lamp
+    lamp + 1
+    if lamp == .lit: | The wick caught. The lens began to turn.
+    if lamp == .bright: carrying - .oil_can
+    if lamp == .bright: | I poured in the oil. The beam doubled.
+end routine
+
+// A line that needs more than one row in its branch is a routine: these two
+// are branches of the gallery's "Look out to sea".
+routine see_drifting
+    | The ship was drifting toward the rocks.
+    learn(.ship_drifting)
+end routine
+
+routine see_ship
+    | There: a ship, riding low. Its bell had carried this far.
+    learn(.saw_ship)
+end routine
+
+// ---------------------------------------------------------------------------
+// The lighthouse: one area, one pile. Order in the pile is the order of
+// ink's turn knot: first the world moves, then an ending may stop the story,
+// then the room the player is in is shown.
+// ---------------------------------------------------------------------------
+
+area lighthouse
+
+card intro
+    seed_random(7)
+    | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+    # scene: intro
+end card
+
+// ink's turn knot. It has no options, so after it the next card is drawn.
+card tick again
+    needs turns() > 0
+    advance_world()
+end card
+
+card rescue
+    needs known has .ship_drifting
+    needs told has .Mara
+    needs lamp == .bright
+    # ending: rescue
+    | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+    | {if count(told) == count(.Person): Everyone had known. Everyone had helped.}
+    finish
+end card
+
+card dawn
+    needs turns() >= 24
+    # ending: dawn
+    | Dawn came grey over the water. The tide was {tide}. In my head: {known + told}.
+    if known != []: | The last thing I had learned: {highest(known)}.
+    // NOTE: ink's LIST_INVERT(known) is empty while known is the empty list
+    // (it has no list to invert against). `.Clue - known` names the kind, so
+    // with nothing learned this line lists every clue.
+    if .Clue - known != []: | I never found out about: {.Clue - known}.
+    finish
+end card
+
+// Rooms: each comes up while the player is there. ink had to name these
+// knots in_kitchen and so on; the card `kitchen` and the item `.kitchen`
+// never collide.
+
+card kitchen again
+    needs here == .kitchen
+    | The kitchen{if tide >= .high: , loud with rain against the shutters}.
+    # location: {here}
+
+    with company, mara, tobin, exits
+
+    do ? Take the oil can
+        needs kitchen_holds has .oil_can
+        kitchen_holds - .oil_can
+        carrying + .oil_can
+        | It sloshed, half full.
+
+    do again ? Read the logbook
+        needs kitchen_holds has .logbook
+        stopping: | Mara's hand: lamp lit at dusk, every night for eleven years.
+        else: | Tonight's entry was blank.
+        else: | I closed the logbook.
+end card
+
+card stairs again
+    needs here == .stairs
+    stopping: | The stairs wound up into the dark.
+    # location: {here}
+    else: | The stairs again. Eighty-one steps.
+    # location: {here}
+
+    with company, mara, tobin, exits
+
+    do listened ? Listen
+        | Under the wind, faintly: a bell. Out at sea.
+        learn(.heard_bell)
+end card
+
+card lamp_room again
+    needs here == .lamp_room
+    | The lamp room.
+    # location: {here}
+    # lamp: {lamp}
+    if lamp == .dark: | The great lens sat dark and cold.
+    else if lamp == .lit: | The great lens turned, throwing a thin beam.
+    else if lamp == .bright: | The great lens blazed out over the water.
+
+    with company, mara, tobin, exits
+
+    do ? Light the lamp
+        needs lamp == .dark
+        needs carrying has .matches
+        light_lamp()
+
+    do again ? Fill the reservoir
+        needs lamp == .lit
+        needs carrying has .oil_can
+        light_lamp()
+end card
+
+card gallery again
+    needs here == .gallery
+    | The gallery. The wind tried to peel me off the rail.
+    # location: {here}
+
+    with company, mara, tobin, exits
+
+    do ? Pick up the spyglass
+        needs gallery_holds has .spyglass
+        gallery_holds - .spyglass
+        carrying + .spyglass
+
+    // `look.ago` is 0 right after the player looked: no pick since.
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: see_drifting()
+        else if known has .heard_bell: see_ship()
+        else: | Black waves, catching the beam.
+end card
+
+// ---------------------------------------------------------------------------
+// Side cards: never drawn. A card joins them with a `with` line. While a side
+// card's needs hold, its text follows the card's text and its options stand
+// where the `with` line stands: in the rooms above, before the room's own
+// options, as ink's `<-` lines stood before the room's choices. To list the
+// exits last instead, a room writes `with company, mara, tobin` there and a
+// second line, `with exits`, after its last option.
+// ---------------------------------------------------------------------------
+
+card company side
+    needs people_here != []
+    | {list_people(people_here)} {if count(people_here) == 1: was / were} here.
+end card
+
+card mara side
+    needs people_here has .Mara
+
+    do ? Tell Mara about the ship
+        needs known has .saw_ship
+        needs known lacks .ship_drifting
+        | 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+        told + .Mara
+
+    do ? Tell Mara the ship is drifting
+        needs known has .ship_drifting
+        needs told lacks .Mara
+        | 'Then we keep the light burning,' she said. 'All night.'
+        told + .Mara
+
+    do again ? Ask Mara what to do
+        if lamp == .dark: | 'Light it. Matches are in your pocket.'
+        else if lamp == .lit: | 'Oil. Kitchen.'
+        else if lamp == .bright: | 'Watch the sea.'
+end card
+
+card tobin side
+    needs people_here has .Tobin
+
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+        told + .Tobin
+
+    // ink's `carrying ^ (oil_can, spyglass)`: either one will do.
+    do ? Show Tobin what I was carrying
+        needs carrying has .oil_can or carrying has .spyglass
+        | He looked at the {carrying - .matches}. 'Busy night.'
+end card
+
+card exits side
+    do again ? Go up to the {room_name(room_above)}
+        needs room_above != []
+        here = room_above
+
+    do again ? Go down to the {room_name(room_below)}
+        needs room_below != []
+        here = room_below
+end card
+
+end area

@@ -1,0 +1,169 @@
+{
+  "slug": "reserved-words",
+  "title": "Reserved words",
+  "problem": "cards.md reserves 31 keywords everywhere, and the 16 built-ins and the member `ago` can't be redeclared either: 48 words a writer can't use as names. The keywords also block items, the namespace made for a story's people, places and things (`.@\"host\"`, `.@\"card\"`, `.@\"end\"`). The writer's guide itself writes `card arrival`, a syntax error. Every keyword or built-in added later breaks scripts that used the word as a name.",
+  "options": [
+    {
+      "name": "1. Status quo",
+      "idea": "Keep 31 keywords reserved everywhere with the `@\"…\"` escape; only fix §17 and the error message.",
+      "example": "kind Person: Wren, dealer, @\"host\"\ncard @\"arrival\" arrival\n    do ? Take a card\n        needs holding lacks .@\"card\"\n        holding + .@\"card\"",
+      "pros": [
+        "Nothing changes; one rule, Zig's rule",
+        "A regex highlighter colours every keyword"
+      ],
+      "cons": [
+        "48 names unusable, 17 of them unlisted",
+        "Items are blocked by keywords",
+        "Every future keyword or built-in breaks scripts",
+        "A 38-line tavern story needs 15 escapes and 2 renames"
+      ],
+      "goals_fit": "Exactly goals §2.5; lexing, LL(2) and the §4.7 boundary rule unchanged.",
+      "verdict": "viable"
+    },
+    {
+      "name": "2. Contextual words",
+      "idea": "Accept a keyword as a name wherever only a name can stand (`card end`, `go host`); only the 8 expression words stay reserved.",
+      "example": "card end                 // a card called end\n    do again             // sticky fallback, or a fallback named again?\n        | Nothing else to do.\nend card",
+      "pros": [
+        "Fewest escapes while names stay bare"
+      ],
+      "cons": [
+        "Breaks goals §2.5",
+        "`do again` is ambiguous at any k",
+        "Highlighters must parse; misspelled keywords read as names",
+        "`go go` and `then then` are legal"
+      ],
+      "goals_fit": "Bends §2.5 (reserved everywhere); LL(k) rises to 2 at many decisions and fails at `do again`; §4.7 survives only because the 8 expression words stay reserved.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "3. Mark the keywords (`~card`)",
+      "idea": "Structure words carry a sigil, as ChoiceScript's `*goto`; `*` is multiplication, so the mark is `~`. The 8 function words stay bare.",
+      "example": "~card booth ~again\n    ~do wander ? Walk along the pier first\n        ~go pier\n    ~do ? Ask the clerk about the gulls\n        ~needs pier.gulls > 0\n~end card",
+      "pros": [
+        "No noun reserved",
+        "New structure words never break scripts",
+        "Structure stands out from effects"
+      ],
+      "cons": [
+        "About one mark per code line (448 in the samples)",
+        "Marks inside inline logic too",
+        "Two kinds of word to learn",
+        "Unlike Zig; a fifth sigil"
+      ],
+      "goals_fit": "`~word` is one token decided by bytes read (§1.5); §2.5 trivially holds; LL(2) with `~word` deciding tokens; §4.7 as now. Needs a new entry in goals' decided Sigils.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "4. Mark the names (`$coins`)",
+      "idea": "Every declared name carries `$`, as Yarn Spinner's variables; bare words are kreate's alone, keywords and built-ins included.",
+      "example": "card $booth again\n    | A clerk sat behind the glass{if $booth > 1: , still}.\n    do $wander ? Walk along the pier first\n        go $pier\n    do ? Ask the clerk about the gulls\n        needs $pier.gulls > 0\nend card",
+      "pros": [
+        "Complete: no word reserved against names, now or later",
+        "Built-ins freed too"
+      ],
+      "cons": [
+        "About 400 marks in the samples, inside text too",
+        "`go pier`, `then paid`, `coins + offer` lose their plainness",
+        "Unlike Zig; one more sigil"
+      ],
+      "goals_fit": "`$name` is one NAME token (§1.5); §2.5 moot for names; LL(2) with NAME for IDENT; §4.7 as now. Rewords goals §2.5 and the Namespaces entry.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "5. Fewer, plainer words",
+      "idea": "Drop `fixed` (a constant formula does its job) and rename the noun keywords: `host` to `extern`, `arrival` to `arriving`, `side` to `beside`. 30 keywords.",
+      "example": "formula DAYS = 3\nextern routine play_sound(name)\nend routine\ncard greet arriving\ncard mara beside",
+      "pros": [
+        "No new mechanism",
+        "Frees `fixed`, `host`, `arrival`, `side`",
+        "One concept fewer"
+      ],
+      "cons": [
+        "Churn on a just-chosen design for four words",
+        "The new words read worse (`extern`, `beside`)",
+        "`end`, `card`, `kind`, built-ins and items stay blocked"
+      ],
+      "goals_fit": "Within goals.md; same token classes, so lexing, LL(2) and §4.7 unchanged; renaming `side` cards touches goals' Decided questions.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "6. New closers that free `end`",
+      "idea": "Replace `end card` by fused closers (`endcard`, as Yarn's `<<endif>>`) or by Zig's braces, so `end` is free.",
+      "example": "card booth again {\n    do ? Knock on the glass\n        go clerk\n}\n\n// or\ncard booth again\n    do ? Knock on the glass\n        go clerk\nendcard",
+      "pros": [
+        "Frees the most-wanted word",
+        "Braces are Zig's mechanism"
+      ],
+      "cons": [
+        "Frees one word that `the_end` handles",
+        "`endcard` looks like a typo; a lone `}` says nothing",
+        "Fused closers add 3 keywords"
+      ],
+      "goals_fit": "Explicit closers kept (§3); closer decided by one token (k = 1); `}` never continues an expression (§4.7). goals' Decided questions name `end card` and need rewording.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "7. Dot names",
+      "idea": "In code, `.name` is one token and the word in it is never a keyword. Items are declared with their dot (`kind Person: .Mara, .host`); path steps are free too (`inn.shuffle`).",
+      "example": "kind Person: .Wren, .dealer, .host\nkind Thing: .card, .dice, .lantern\nkind Seat: .window, .fire, .end\n\n    do ? Take a card\n        needs holding lacks .card\n        holding + .card\n    say ? 'Who keeps the score?'\n        needs inn.shuffle > 0",
+      "pros": [
+        "Every item name free: people, places, things",
+        "No new sigil; LL(2) and §4.7 untouched",
+        "New keywords can never break an item",
+        "Still highlightable by regex"
+      ],
+      "cons": [
+        "Departs from Zig's tokenizer (`.@\"error\"`)",
+        "Bare card, area, option and quality names still blocked",
+        "A dot per declared item (21 in 03)"
+      ],
+      "goals_fit": "DOT_NAME decided by the bytes read (`.` then a letter or `@\"`), line-independent; `.` keeps one meaning in code; deciding tokens are DOT_NAME where §12.7 has `.` IDENT, largest k stays 2; no row starts with a dot name, so §4.7 holds. Needs one sentence in goals §2.5 and a Departures row.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "8. Zig's `@` built-ins",
+      "idea": "Write the 16 built-ins with `@` as Zig does (`@turns()`, `@count(s)`), so they reserve no names; `ago` is freed too. Words unusable as names: 31, down from 48.",
+      "example": "count = 0                         // a quality, free now\n\ncard dawn\n    needs @turns() >= 24\n    if known != []: | Last: {@highest(known)}.\n\n    do haggled ? Offer a discount\n        offer = @max(offer - 2, 1)",
+      "pros": [
+        "Zig's own answer to this problem",
+        "Frees the unlisted 17 names",
+        "Future built-ins never break scripts",
+        "kreate's words become one table"
+      ],
+      "cons": [
+        "32 `@` in the samples, 13 inside cards",
+        "`@` has two meanings (as in Zig)",
+        "A quality `count` beside `@count(…)` can confuse a reader"
+      ],
+      "goals_fit": "BUILTIN is one token decided by bytes read; Zig's mechanism, no new character; deciding token BUILTIN for a primary or a row (k = 1); a built-in starts rows but never continues an expression (§4.7). Needs `@f(...)` in goals' Namespaces entry and one sentence in §2.5.",
+      "verdict": "recommended"
+    }
+  ],
+  "recommendation": "Keep the 31 keywords and goals §2.5's rule for words that stand as tokens of their own, and adopt dot names (option 7) and Zig's `@` built-ins (option 8): any word can name an item or a path step, built-ins and `ago` reserve nothing, the words a writer can't use bare drop from 48 to 31, and future keywords and built-ins can't break items or scripts. Add a case note (`.Host`, `End` are names), fix §17's `card arrival`, make the keyword-as-name error suggest `@\"word\"` or another name, and adopt a keyword policy: a new keyword is a function word or a declaration's opener, never a likely noun. The tavern sample goes from 15 escapes and 2 renames to 3 escapes and 1 rename; a card, area, option or quality named `end`, `arrival`, `host`, `fixed` or `finish` still needs `@\"…\"`.",
+  "cards_changes": [
+    "§2.4: add Dot name and Built-in tokens; drop `.` from punctuation; a `.` or `@` not directly followed by a name is an error",
+    "§2.5: keywords lowercase and case-sensitive; a word after `.` is never a keyword; built-ins carry `@` and reserve no names; `ago` is not reserved; keyword policy note",
+    "§3.1/§3.3: drop the outer scope of built-ins from the scope table and from lookup",
+    "§3.2: split the call row into `f(…)` and `@f(…)` (built-in)",
+    "§3.4, §4.2, §17: items declared with their dot (`kind Room: .kitchen, .stairs`)",
+    "§4.3, §5.3, §6.3, §6.4, §7, §8.1, §8.3, §16: every built-in written with `@`",
+    "§5.7: rows may start with a built-in; expressions continue with a dot name; no row starts with a dot name",
+    "§6.1: primary includes `@builtin(args)`",
+    "§11.2: replace 'redeclaring a built-in' with 'an `@` name that is not a built-in'; keyword-as-name error suggests `@\"word\"` or another name",
+    "§12.1: add DOT_NAME and BUILTIN; remove `.` from PUNCT",
+    "§12.3: kind_item = DOT_NAME [ \"=\" [ \"-\" ] INT ]",
+    "§12.5: change = path ( ( \"=\" | \"+\" | \"-\" ) expr | args ) | BUILTIN args",
+    "§12.6: primary adds BUILTIN args; path = IDENT { DOT_NAME }; item = DOT_NAME [ DOT_NAME ]",
+    "§12.7: BUILTIN in row kind and primary; DOT_NAME in option-name, path and item decisions",
+    "§13: §2.5 row mentions dot names and `@` built-ins",
+    "§15.5: replace with the resolution and the remaining cost",
+    "§17: `card arrival` becomes `card dusk`; add a 'Words kreate keeps' paragraph",
+    "Samples 02 and 03: `@` on 32 built-in calls; 03's kinds dotted"
+  ],
+  "goals_changes": [
+    "§2.5: after 'Keywords are reserved everywhere, and `@\"name\"` escapes a keyword or any other string for use as a name.' add 'A word written right after a `.` is part of that name's token, so it is never a keyword. Built-ins are written `@name(...)`, as in Zig, so they reserve no names.'",
+    "Departures from Zig: add the row '`.` and the name after it are two tokens; a keyword after `.` needs `@\"…\"` (`.@\"error\"`) | `.name` is one token, and the word in it is never a keyword | Items carry most of a story's nouns (people, rooms, objects); the dot already marks them as names'",
+    "Decided questions, Namespaces: '`f(...)` a call' becomes '`f(...)` a call, `@f(...)` a built-in'"
+  ]
+}

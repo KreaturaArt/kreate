@@ -1,0 +1,131 @@
+{
+  "slug": "one-row-branches",
+  "title": "One-row branches",
+  "problem": "A conditional or variation row holds exactly one row per branch (cards.md §5.5-5.6, goals §3.6). So a two-row branch becomes a routine away from the card (03's see_drifting, see_ship), two rows under one condition repeat it (02's warm weather, spice restock, check_stock; 03's light_lamp), and because every if row re-evaluates its condition, text must come before an effect that changes it, an invisible rule with no error.",
+  "options": [
+    {
+      "name": "A. Status quo with house techniques",
+      "idea": "Keep one row per branch; name a shared condition with a formula and write an effect that always comes with a move at its destination.",
+      "example": "formula restock_due = stall_name has \"Spice\" and stock < 3\n\n    if restock_due: | I bought more spices from the wholesaler.\n    if restock_due: stock = min(stock + 1, 5)\n\nroutine check_stock\n    if stock <= 0: go sold_out\nend routine\n// sold_out_once = yes moves into the crate card",
+      "pros": [
+        "No language or goals change",
+        "Named conditions read well",
+        "Effect-at-destination is good practice anyway"
+      ],
+      "cons": [
+        "Fixes repetition only partly; logic still leaves the card",
+        "One-use formula names pile up at the top of the file",
+        "The order rule stays invisible and unchecked"
+      ],
+      "goals_fit": "Meets goals.md as written; LL(2) (else if / else : decide the group); §4.7 by cards.md §5.7.",
+      "verdict": "viable"
+    },
+    {
+      "name": "B. also: lines",
+      "idea": "A branch holds up to 4 rows; each row after the first starts with its own keyword `also:`. The group stays a run of prefixed lines (goals §2.1), not a block, so it needs no closer. The condition is worked out once per branch.",
+      "example": "    if stall_name has \"Spice\" and stock < 3: stock = min(stock + 1, 5)\n        also: | I bought more spices from the wholesaler.\n\n        if lamp < .lit: | Only darkness and spray.\n        else if known has .ship_signalling: | The ship was drifting toward the rocks.\n            also: learn(.ship_drifting)\n        else if known has .heard_bell: | There: a ship, riding low.\n            also: learn(.saw_ship)\n        else: | Black waves, catching the beam.",
+      "pros": [
+        "Solves all three problems at every sample site; 03 loses two routines",
+        "No blocks, closers or nesting; card template and form editor stay flat",
+        "One keyword, one grammar rule, still LL(2)",
+        "Each line still says what it is in its first word"
+      ],
+      "cons": [
+        "`also` after `else:` may be misread as 'in every case'",
+        "32nd reserved word",
+        "The 4-row limit may feel arbitrary",
+        "Multi-line text in a branch needs `also: |` per line"
+      ],
+      "goals_fit": "Lexing and §2.4 unchanged (first token `also` decides). No new block. LL(2): after a branch row, `also` (k=1), `else if` / `else :` (k=2), else the group ends. §4.7: `also` is a keyword that can't continue an expression or start a row. Needs goals §3.6's last sentence (and one decided-questions bullet) reworded: no closer because every row carries its own keyword.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "C. when … end when block",
+      "idea": "Keep one-row `if`; add a real block for more rows: `when C`, `else when C`, `else`, `end when`, with no groups inside.",
+      "example": "        when lamp < .lit\n            | Only darkness and spray.\n        else when known has .ship_signalling\n            | The ship was drifting toward the rocks.\n            learn(.ship_drifting)\n        else\n            | Black waves, catching the beam.\n        end when",
+      "pros": [
+        "Fits goals.md as written: explicit opener, closer, else separators",
+        "Long branches stay on the card",
+        "Forgotten closer is reported clearly"
+      ],
+      "cons": [
+        "Brings back blocks and code feel inside cards",
+        "Two conditional forms; a growing branch forces rewriting the chain",
+        "Nested sections for form editors; +1 parser stack level"
+      ],
+      "goals_fit": "Meets goals.md unchanged: §3.1 closer, §3.6 else separator. LL(2): `when` (k=1), `else when` vs `else`, `end when` (k=2). §4.7: all keywords. Breaks only the card design's own 'no blocks in cards' principle.",
+      "verdict": "viable"
+    },
+    {
+      "name": "D. Bracketed branch",
+      "idea": "After a branch's `:`, `(` opens a list of rows and `)` closes it, Zig's braces in kreate.",
+      "example": "    if day mod 2 == 0 and sold_out_once == no: (\n        weather_mood + 0.25\n        | It was warm, and people were in a spending mood.\n    )",
+      "pros": [
+        "Closest to Zig's mechanism",
+        "No new keyword",
+        "One-row and many-row branches share a chain"
+      ],
+      "cons": [
+        "Maximum code feel: a lone `)` line",
+        "A third meaning for `(` in code",
+        "Same nesting costs as C"
+      ],
+      "goals_fit": "Explicit closer (§3.1); LL(1) since no row starts with `(`; §4.7 holds. Bends cards.md §13's one meaning per code character.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "E. Guarded sections",
+      "idea": "`when C` starts a section of a card's own rows that ends at the next `when`, `always`, `do`, `say` or `end card`, like options; no closer.",
+      "example": "    when stall_name has \"Spice\" and stock < 3\n        stock = min(stock + 1, 5)\n        | I bought more spices from the wholesaler.\n    always\n        day + 1\n        go morning",
+      "pros": [
+        "No closers or nesting",
+        "Maps to form sections"
+      ],
+      "cons": [
+        "Closed by a later header, which goals §3.3 forbids",
+        "A forgotten `always` silently guards the rest",
+        "Doesn't work inside options; no else chain"
+      ],
+      "goals_fit": "LL(1), §4.7 holds, but breaks §3.3 (no implicit close by a later header); `always` is not a separator between branches (§3.6). Two new keywords.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "F. Bold: the pile is the branch",
+      "idea": "No new syntax: a multi-row branch is a guarded passage card in the pile, or a `then` to a followup card inside an option. Boldest form drops `if` rows from cards entirely.",
+      "example": "card warm_day again\n    needs day mod 2 == 0 and sold_out_once == no\n    weather_mood + 0.25\n    | It was warm, and people were in a spending mood.\nend card\n\ncard open_stall again\n    go next_customer\nend card",
+      "pros": [
+        "Language stays the same size, or shrinks",
+        "Each branch is a named, countable card",
+        "needs is checked once, so effect-first works"
+      ],
+      "cons": [
+        "Header, closer and name per branch; tally becomes four cards",
+        "Can't reach routines or mid-option branches",
+        "Logic moves into pile order; relies on unpinned step semantics after a pick"
+      ],
+      "goals_fit": "Meets goals.md unchanged; no new tokens or decisions.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "B: `also:` lines, at most 4 rows per branch, the formatter indenting `also` one step, plus A's techniques as guidance (formula for a shared condition, effect at the move's destination). It fixes all three problems at every sample site while keeping cards free of blocks, closers and nesting, at the cost of one keyword and a reworded goals §3.6. C is the fallback if goals §3.6 must stay as it is.",
+  "cards_changes": [
+    "§1 note: a branch is at most four rows, each on a line that says it belongs (`also:`)",
+    "§2.5 and §12.1: add keyword `also` (32 keywords; also §13 and §15.5 counts)",
+    "§5 table: Conditional/Variation take BRANCH = a row plus up to three `also: ROW` lines",
+    "§5.1: a branch row holds one PROSE line; `also:` adds the next",
+    "§5.4: a move in a branch must be the branch's last row",
+    "§5.5: rewrite the one-row rule; condition worked out once per branch; replace the text-first advice with `if c: effect` / `also: | text`",
+    "§5.6: a variation choice is a branch; counter goes up once per reach",
+    "§5.7: `else` and `also` continue a group, start no row, continue no expression",
+    "§11.1: Rows per branch = 4; §11.2: stray `also`, row after a move in a branch",
+    "§12.5: branch = branch_row { \"also\" \":\" branch_row }",
+    "§12.7: lookahead row 'Branch goes on: also or not, k=1'",
+    "§13: §3.6 row reworded; §14: new decision 5 once confirmed",
+    "§16: if/else-if/switch row mentions `also`; §17 writer's guide paragraph on `also:`",
+    "Samples 02 and 03 as in 02_market_days.krt and 03_lighthouse_night.krt (see_drifting and see_ship removed)"
+  ],
+  "goals_changes": [
+    "§3.6 last sentence: replace 'A one-row group (`if c: row`, `else: row`) is not a block: each branch holds one row, so it needs no closer.' with 'A row group (`if c: row`, `also: row`, `else: row`) is not a block: each row in it follows a keyword of its own, as each line of a run carries its own prefix (§2.1), so it needs no closer.'",
+    "Decided questions, Sigils, second bullet: replace 'Inside a card, conditionals and variations are one-row groups (`if c: row`, `else: row`), not blocks.' with 'Inside a card, conditionals and variations are row groups, not blocks: each row follows its own keyword (`if c: row`, `also: row`, `else: row`).'"
+  ]
+}

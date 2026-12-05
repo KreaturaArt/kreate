@@ -1,0 +1,59 @@
+// tavern_recommended.krt: the same stress test, with the recommendation of NOTES.md.
+//
+// Two changes: a word after a dot is never a keyword (items are declared with
+// their dot), and built-ins carry Zig's `@` (`@count`), so they reserve no
+// names. The 31 keywords stay. What is left: a card, option or quality named
+// by a keyword still needs `@"…"`; 3 escapes and 1 forced rename in 38 lines.
+
+# title: The Dealer's Table
+
+kind Person: .Wren, .dealer, .host
+kind Thing: .card, .dice, .lantern
+kind Seat: .window, .fire, .end
+
+count = 0          // free now: the built-in is @count
+wobbly = yes       // still wanted: fixed = no (a keyword)
+holding = []
+seat = .window
+present = [.host, .dealer]
+
+area inn
+
+// Still a keyword as a card name; `card welcome arrival` would need no escape.
+card @"arrival" arrival
+    | The host waved me in from the rain and pointed at the table.
+    # mood: warm
+end card
+
+card table again
+    needs count < 3
+    | {if count == 0: A deck lay face down by the lantern. / The dealer gathered the cards again.}
+
+    // Declared with an escape; read through a path (`inn.shuffle`) it needs none.
+    do @"shuffle" again ? Shuffle the deck
+        | I shuffled. {shuffle: Clean. / Clumsy. / Showy.}
+        count + 1
+
+    do ? Take a card
+        needs holding lacks .card
+        holding + .card
+        | It was the queen of lamps.
+
+    do ? Move to the end seat
+        needs seat != .end
+        seat = .end
+        | The bench creaked{if wobbly: , and the table rocked with it}.
+
+    say ? 'Who keeps the score?'
+        needs inn.shuffle > 0
+        | 'The host does,' said the dealer{if seat == .end: , nodding down the table}.
+end card
+
+// The card `end` and the item `.end` never collide: items have their own namespace.
+card @"end"
+    | {if @count(holding) > 0: I kept the card. / I left with nothing.}
+    | {if present has .host: The host waved me out into the rain.}
+    finish
+end card
+
+end area

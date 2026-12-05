@@ -1,0 +1,79 @@
+// alt_level_area.krt: the layout the brief asked about, for comparison.
+//
+// One file per level and one area for the level, with the cards of every
+// character in its pile. Shown for Mara and Ned only; it is a story of one
+// file, so it declares its own cast. The game would start it with the
+// partner set:
+//     start("dock", partner = "mara")
+//
+// What this costs, compared with an area per character (ferry_town/dock/):
+// - every card needs `needs partner == "..."`, and a missing one shows the
+//   card to everyone; the partner is text, so a typo ("mra") isn't caught;
+// - all characters share one pile and one scope of names, so cards and
+//   named options need prefixes (`mara_meet`, `ned_doze`);
+// - `then`, counts and arrival cards are per area, so they mix characters:
+//   `dock` counts every conversation, not Mara's;
+// - the 256 cards of one area are shared by the whole level.
+// What it gains: one file to open for the level, and one entry point.
+
+# title: Ferry Town, one area per level
+
+kind Errand: not_started, asked, has_rope, done
+errand = .not_started
+
+character mara (calm, smiling, stern, tired)
+    | {if met: Mara / The ferrywoman}
+    met = no
+end character
+
+character ned (sleepy)
+    | Old Ned
+end character
+
+area dock(partner = "")
+
+card mara_meet
+    needs partner == "mara"
+    mara: (stern) | Ferry's not running.
+    mara: | Not until someone finds me a mooring rope that isn't rotten through.
+    mara.met = yes
+end card
+
+card mara_hello arrival
+    needs partner == "mara"
+    if errand == .asked: mara: | Any luck with that rope?
+    else: mara: (tired) | Still here? Still no ferry.
+end card
+
+card mara_chat again
+    needs partner == "mara"
+
+    say ? 'I'll find you a rope.'
+        needs errand == .not_started
+        errand = .asked
+        mara: (smiling) | Will you, now.
+
+    say mara_where again ? 'Where would I find rope out here?'
+        needs errand == .asked
+        if mara_where == 1: mara: | Tobin, at the net sheds.
+        else: mara: (tired) | Still Tobin. Still the net sheds.
+
+    do ? Leave her to it
+        finish
+end card
+
+card ned_news
+    needs partner == "ned"
+    needs errand == .done
+    ned: (sleepy) | Mara's sailing? Hah. About time.
+    finish
+end card
+
+card ned_doze again
+    needs partner == "ned"
+    shuffle: ned: (sleepy) | Mm. Tide's wrong.
+    else: ned: | In my day the ropes were hemp. Hemp!
+    finish
+end card
+
+end area

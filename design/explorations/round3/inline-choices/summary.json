@@ -1,0 +1,157 @@
+{
+  "slug": "inline-choices",
+  "title": "Inline text choices",
+  "problem": "Inline choices are trimmed, so a shared word must be repeated in every choice and spacing is hard to control; `/` is special only inside choices and `\\/` is an error elsewhere; `{shuffle: …}` is long next to ink's `{~a|b}`; a choice can't hold another inline form; once-only is a cryptic empty last choice (`/ }`). Plurals like `{if measures == 1: measure / measures}` hardcode English.",
+  "options": [
+    {
+      "name": "1 · Status quo",
+      "idea": "Keep cards.md §6.2: `/` separates unquoted, trimmed choices; a choice holds `{expr}` only; an empty last choice is once-only.",
+      "example": "| … the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.\n| … the ticket booth{if booth > 1: , still}.\n| The church bell {if day > 1: rang again / rang}.\n| {stopping: The mainland shrank. / The lights were gone now. / }\n| I weighed out {measures} {if measures == 1: measure / measures} …",
+      "pros": [
+        "No change",
+        "Short, unquoted, one shape for if and variations"
+      ],
+      "cons": [
+        "Trimming forces shared words into every choice (rang again / rang)",
+        "`/` special only inside choices; `\\/` an error elsewhere",
+        "No nesting",
+        "`/ }` for once-only looks like a typo"
+      ],
+      "goals_fit": "As cards.md §13: modes decided by bytes read; `/` is goals §2.6's named exception; flat two-level second scanner.",
+      "verdict": "viable"
+    },
+    {
+      "name": "2 · Slash, tidied",
+      "idea": "Keep `/` and the word heads; add spacing rule S2 (an inline form that prints nothing takes one neighbouring space along, so lines are written as they read), `once`, nesting up to 3 braces deep, and `\\/` valid anywhere in text.",
+      "example": "| … the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.\n| … the ticket booth{if booth > 1: , still}.\n| … looked up from {if booth > 1: the same / a} crossword.\n| The church bell rang {if day > 1: again}.\n| {once: The mainland shrank to a line of lights. / The lights were gone now.}\n| I weighed out {measures} {if measures == 1: measure / measures} …\n| The {if night: {shuffle: owls / wind} / gulls} kept me awake.",
+      "pros": [
+        "Fixes spacing and once-only with one-sentence rules",
+        "Samples get shorter (02:117, 03:221)",
+        "Keeps E's decision that `/` reads most naturally",
+        "No goals change; still LL(1) at the inline head"
+      ],
+      "cons": [
+        "`/` still special inside choices (`and/or` needs `\\/`)",
+        "`shuffle` stays longer than ink's `~`",
+        "One more keyword (`once`, 32)",
+        "Nesting adds a limit no sample needs"
+      ],
+      "goals_fit": "§1.5 unchanged (the brace stack is built from bytes read on the line); §2.6 exception as worded, with its escape no longer position-dependent; §2.7 one loop with an explicit 3-frame stack, no recursion (§4.6); §2.8 unchanged.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "3 · ink's `|`",
+      "idea": "Separate choices with `|` (escape `\\|`), as ink and direction F; spaces kept as typed and collapsed (S1).",
+      "example": "| … the pier, {shuffle: lamps swinging | horn sighing | ropes creaking}.\n| … the ticket booth{if booth > 1:, still}.\n| … looked up from {if booth > 1: the same | a} crossword.\n| The church bell rang{if day > 1: again}.\n| {once: The mainland shrank. | The lights were gone now.}\n| I weighed out {measures} {if measures == 1: measure | measures} …",
+      "pros": [
+        "Familiar to ink users",
+        "`/` literal everywhere"
+      ],
+      "cons": [
+        "`|` is also the text-line sigil on the same line",
+        "S1: the space after `:` counts, the one after `|` doesn't",
+        "Needs a goals change for no fewer rules"
+      ],
+      "goals_fit": "Bends §2.6 the same way with `|` as the exception; goals §2.6 and the Sigils bullet must name `|` instead of `/`.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "4 · Quoted choices",
+      "idea": "Round-1 C: after `{` everything is code; choices are strings separated by `else:`, values joined with `+`.",
+      "example": "| … the pier, {shuffle: \"lamps swinging\" else: \"horn sighing\" else: \"ropes creaking\"}.\n| … the ticket booth{if booth > 1: \", still\"}.\n| The church bell rang{if day > 1: \" again\"}.\n| {once: \"The mainland shrank.\" else: \"The lights were gone now.\"}\n| {if greet.ago > 2: who + \" was starting to lose patience.\"}",
+      "pros": [
+        "Exact spacing",
+        "No context-dependent character",
+        "Flattest second scanner"
+      ],
+      "cons": [
+        "Two kinds of text on one line",
+        "Double-quoted dialogue needs escapes",
+        "Values in choices need `+`",
+        "No nesting; longest form"
+      ],
+      "goals_fit": "Meets §1.5 (string mode on `\"`) and §2.6 with no exception; goals must delete §2.6's `/` exception and the Sigils bullet's `/` clause.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "5 · Brace chains",
+      "idea": "Each choice is its own brace group; `{else: …}` straight after a group adds the next choice, as `else:` does in rows; `{else if c: …}` too.",
+      "example": "| … the pier, {shuffle: lamps swinging}{else: horn sighing}{else: ropes creaking}.\n| … the ticket booth{if booth > 1: , still}.\n| … looked up from {if booth > 1: the same}{else: a} crossword.\n| The church bell rang {if day > 1: again}.\n| {once: The mainland shrank.}{else: The lights were gone now.}\n| It was the {if day == 1: first}{else if day == DAYS: last}{else: next} morning.",
+      "pros": [
+        "No separator character",
+        "Inline and row forms match word for word",
+        "Nesting is plain brace nesting"
+      ],
+      "cons": [
+        "Longer: `}{else:` per choice",
+        "`}{` adjacency is a whitespace rule in disguise",
+        "`shuffle … else` reads oddly"
+      ],
+      "goals_fit": "§1.5: continuation decided by the bytes `{else` after `}`; LL(1) in the inline token stream; removes the §2.6 exception (goals must delete it).",
+      "verdict": "viable"
+    },
+    {
+      "name": "6 · Choice lines (bold)",
+      "idea": "The text line keeps a slot (`{shuffle}`, `{if c}`); each choice is its own `/` line token right after it. One slot per line; longer lines split with glue.",
+      "example": "| The last ferry of the day rocked at the end of the pier, {shuffle}.\n/ lamps swinging\n/ horn sighing\n/ ropes creaking\n| A clerk sat behind the glass of the ticket booth{if booth > 1}.\n/ , still\n| The church bell rang {if day > 1}.\n/ again",
+      "pros": [
+        "No in-line separator or escape",
+        "One choice per line for diffs and translation tools",
+        "Purest reading of goals §2.1–2.2"
+      ],
+      "cons": [
+        "A fifth line sigil; `/ ` vs `// ` one keystroke apart",
+        "Three lines for one word (was / were)",
+        "One slot per line; no nesting",
+        "`/` gets two code meanings"
+      ],
+      "goals_fit": "New line token decided by the first non-space byte (§1.5 holds); removes the §2.6 prose exception but gives `/` a second code meaning; goals Sigils bullet must list a fifth sigil.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "7 · No inline choices (bold)",
+      "idea": "Only `{expr}` inside text; every choice is a conditional or variation row, mid-sentence ones split with glue, value-only words come from formulas.",
+      "example": "| The last ferry of the day rocked at the end of the pier, \\\nshuffle: | lamps swinging.\nelse: | horn sighing.\nelse: | ropes creaking.\nif day > 1: | The church bell rang again.\nelse: | The church bell rang.\n| I weighed out {measures} {measure_word(measures)} on the brass scale: …",
+      "pros": [
+        "Simplest scanner and rules",
+        "Whole-sentence variants suit translators"
+      ],
+      "cons": [
+        "Duplication or glue on 9 of 18 sites, formulas on 3 more",
+        "Glue before a failed condition joins the wrong text",
+        "Loses ink's signature feature"
+      ],
+      "goals_fit": "Removes the §2.6 exception and reduces §2.7 inline logic to `{expr}`; goals must delete the exception.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "8 · Short marks",
+      "idea": "ink's head marks: `{~ …}` shuffle, `{& …}` cycle, `{! …}` once; stopping keeps its word since `{a / b}` is division. Otherwise as option 2.",
+      "example": "| … the pier, {~ lamps swinging / horn sighing / ropes creaking}.\n| … The gangway {& creaked / groaned} under my feet.\n| {! The mainland shrank. / The lights were gone now.}\n| {stopping: The water slapped the pilings. / Slap. Slap.}",
+      "pros": [
+        "As short as ink for ink users"
+      ],
+      "cons": [
+        "Opaque symbols for writers",
+        "Two spellings (rows keep `shuffle:`)",
+        "Stopping still has no mark",
+        "`!` becomes a token"
+      ],
+      "goals_fit": "Marks are code tokens after `{`, so §2.6 holds and LL(1) stays; against Zig's one-obvious-way.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "Option 2: keep `/` and the word heads, and add (1) \"write it as it reads\": an inline form that prints nothing takes one neighbouring space along, so `The church bell rang {if day > 1: again}.` works; (2) `once` for once-only, inline and as a row; (3) nesting up to 3 braces deep with an explicit stack; (4) `\\/` valid anywhere in text. Nesting is the least certain part, since no sample needs it. Plurals are left to the i18n exploration.",
+  "cards_changes": [
+    "§2.3: escapes are `\\{ \\} \\\\ \\/`; `\\/` prints `/` anywhere in text",
+    "§2.3: a choice opens inline logic again (up to 3 braces deep), not only an expression",
+    "§2.5, §12.1, §13, §15.5: `once` becomes the 32nd keyword (Rows group)",
+    "§5 table, §5.6, §5.7, §12.7: `once` as a variation row word (choices in turn, then nothing)",
+    "§6.2: rewrite bullets: S2 spacing, nesting up to 3 deep with the innermost form owning `/`, `{once: a / b}` replaces the empty last choice, nested forms are their own sites",
+    "§9.1: new bullet: an inline form or `{expr}` that prints nothing takes one space along (before it, else after it)",
+    "§11.1: new limit, inline logic depth 3; §11.2: error 'inline form inside a text choice' becomes 'inline logic more than 3 braces deep'",
+    "§12.2: grammar: escape adds `\\/`, vary_kind adds `once`, choice holds `inline`, explicit-stack note",
+    "§14: new decision 5 (after confirmation); §16: once-only maps to `{once: a / b}`; §17: guide paragraph rewritten"
+  ],
+  "goals_changes": []
+}

@@ -1,0 +1,86 @@
+// Option 7 (bold): no inline choices. Inside text only `{expr}` remains. A choice is a
+// conditional or variation row; a choice in the middle of a sentence splits the
+// sentence with glue (a final `\` keeps the spaces before it and joins the next printed
+// text). Word-level picks that depend only on values become formulas. Needs `once` as a
+// row word. Only `{ } \` are special in text, with no exception.
+
+// 01:28
+| The last ferry of the day rocked at the end of the pier, \
+shuffle: | lamps swinging.
+else: | horn sighing.
+else: | ropes creaking.
+// 01:34
+if booth > 1: | A clerk sat behind the glass of the ticket booth, still.
+else: | A clerk sat behind the glass of the ticket booth.
+// 01:37
+| I knocked. The clerk looked up from \
+if booth > 1: | the same \
+else: | a \
+| crossword.
+# sfx: knock
+// 01:66
+stopping: | The water slapped the pilings.
+else: | Slap. Slap.
+else: | The rhythm never changed.
+// 01:125
+if harbour.wander > 0: | I had seen enough of the pier. \
+else: | I hadn't even looked around. \
+| The gangway \
+cycle: | creaked \
+else: | groaned \
+| under my feet.
+// 01:126
+if pier.gulls > 0: | Behind me, the gulls lifted off all at once.
+// 01:134
+once: | The mainland shrank to a line of lights.
+else: | The lights were gone now.
+// 01:157
+| The engines dropped to a murmur. \
+if clerk.paid > 0 and rail > 2: | I had watched the whole crossing.
+else: | I had missed most of the crossing.
+// 02:85, with a formula outside the areas
+| I weighed out {measures} {measure_word(measures)} on the brass scale: {measures * 1.5} ounces.
+// 02:117
+if day > 1: | The church bell rang again.
+else: | The church bell rang.
+// 02:171
+if greet.ago > 2: | {who} was starting to lose patience.
+// 02:251
+if customer.haggled > 1: | I had haggled {customer.haggled} times.
+else: | I had barely haggled at all.
+// 03:140
+if count(told) == count(.Person): | Everyone had known. Everyone had helped.
+// 03:162: the tag moves before the group, where it belongs to the next printed line
+# location: {here}
+if tide >= .high: | The kitchen, loud with rain against the shutters.
+else: | The kitchen.
+// 03:221: a title can't hold rows, so a formula words it
+do look again ? {look_title}
+// 03:237
+| {list_people(people_here)} {was_were(count(people_here))} here.
+// 03:246
+| 'A ship? In this?' She looked at the lamp. \
+if lamp < .bright: | 'Then it needs to be brighter.'
+else: | 'Then they can see us.'
+// 03:265
+| 'Wreck bell,' he said. 'Means someone's out there.' \
+if listened > 0: | I'd heard it too.
+// Trouble: when the condition fails, the glue joins whatever prints next, so the next
+// row's line (or the next card's) runs on after "there.'". The writer must repeat the
+// sentence in an `else:` branch instead of using glue.
+
+// The formulas these need, written outside the areas:
+formula measure_word(n)
+    if n == 1: "measure"
+    else: "measures"
+end formula
+
+formula was_were(n)
+    if n == 1: "was"
+    else: "were"
+end formula
+
+formula look_title
+    if lighthouse.look.ago == 0: "Look out to sea again"
+    else: "Look out to sea"
+end formula

@@ -1,0 +1,54 @@
+// Option 2: slash, tidied (recommended). Same shape as E, with four changes:
+//   1. "Write it as it reads": choices are still trimmed, and an inline form that prints
+//      nothing takes one space next to it along (the one before it, else the one after).
+//   2. `once` (a keyword, inline and as a row) replaces the empty last choice.
+//   3. A choice may hold inline logic again, up to 3 braces deep (explicit stack).
+//   4. `\/` prints a slash anywhere in text, not only inside choices.
+// Lines that don't change are kept, so the file shows every inline form of the samples.
+
+// 01:28 unchanged
+| The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+// 01:34 unchanged: written as it reads with the words in ("booth, still.")
+| A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+// 01:37 unchanged
+| I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+// 01:66 unchanged (the guide suggests a variation row for a whole-line choice, see below)
+| {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+// 01:125 unchanged
+| {if harbour.wander > 0: I had seen enough of the pier. / I hadn't even looked around.} The gangway {cycle: creaked / groaned} under my feet.
+// 01:126 unchanged
+| {if pier.gulls > 0: Behind me, the gulls lifted off all at once.}
+// 01:134 says what it means
+| {once: The mainland shrank to a line of lights. / The lights were gone now.}
+// 01:157 unchanged
+| The engines dropped to a murmur. {if clerk.paid > 0 and rail > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+// 02:85 unchanged; plurals are left to the i18n exploration
+| I weighed out {measures} {if measures == 1: measure / measures} on the brass scale: {measures * 1.5} ounces.
+// 02:117 the shared word is written once: prints "rang again." or "rang."
+| The church bell rang {if day > 1: again}.
+// 02:171 unchanged
+| {if greet.ago > 2: {who} was starting to lose patience.}
+// 02:251 unchanged
+| {if customer.haggled > 1: I had haggled {customer.haggled} times. / I had barely haggled at all.}
+// 03:140 unchanged
+| {if count(told) == count(.Person): Everyone had known. Everyone had helped.}
+// 03:162 unchanged
+| The kitchen{if tide >= .high: , loud with rain against the shutters}.
+// 03:221 prints "Look out to sea again" or "Look out to sea"
+do look again ? Look out to sea {if look.ago == 0: again}
+// 03:237 unchanged
+| {list_people(people_here)} {if count(people_here) == 1: was / were} here.
+// 03:246 unchanged
+| 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+// 03:265 unchanged
+| 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+
+// New: a variation inside a choice. The inner `/` belongs to the inner form.
+| The {if night: {shuffle: owls / wind} / gulls} kept me awake.
+// New: an empty form mid-sentence: "The drenched ferryman waved." or "The ferryman waved."
+| The {if storm: drenched} ferryman waved.
+// `\/` is the same escape everywhere in text.
+| The kiosk was {if open: open 24\/7 / shut}. Open 24\/7, said the sign.
+// Whole-line choices read best as rows; `once` works there too.
+once: | The mainland shrank to a line of lights.
+else: | The lights were gone now.

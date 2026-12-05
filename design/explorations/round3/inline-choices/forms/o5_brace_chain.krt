@@ -1,0 +1,49 @@
+// Option 5: brace chains. Each choice is its own brace group, and `{else: …}` straight
+// after a group adds the next choice, exactly as `else:` does in rows. No separator
+// character: inside a group only `{ } \` are special. Spacing as option 2 (trimmed;
+// an empty form takes one space along). `once`, `else if` and nesting (3 deep) included.
+
+// 01:28
+| The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging}{else: horn sighing}{else: ropes creaking}.
+// 01:34
+| A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+// 01:37
+| I knocked. The clerk looked up from {if booth > 1: the same}{else: a} crossword.
+// 01:66
+| {stopping: The water slapped the pilings.}{else: Slap. Slap.}{else: The rhythm never changed.}
+// 01:125
+| {if harbour.wander > 0: I had seen enough of the pier.}{else: I hadn't even looked around.} The gangway {cycle: creaked}{else: groaned} under my feet.
+// 01:126
+| {if pier.gulls > 0: Behind me, the gulls lifted off all at once.}
+// 01:134
+| {once: The mainland shrank to a line of lights.}{else: The lights were gone now.}
+// 01:157
+| The engines dropped to a murmur. {if clerk.paid > 0 and rail > 2: I had watched the whole crossing.}{else: I had missed most of the crossing.}
+// 02:85
+| I weighed out {measures} {if measures == 1: measure}{else: measures} on the brass scale: {measures * 1.5} ounces.
+// 02:117
+| The church bell rang {if day > 1: again}.
+// 02:171
+| {if greet.ago > 2: {who} was starting to lose patience.}
+// 02:251
+| {if customer.haggled > 1: I had haggled {customer.haggled} times.}{else: I had barely haggled at all.}
+// 03:140
+| {if count(told) == count(.Person): Everyone had known. Everyone had helped.}
+// 03:162
+| The kitchen{if tide >= .high: , loud with rain against the shutters}.
+// 03:221
+do look again ? Look out to sea {if look.ago == 0: again}
+// 03:237
+| {list_people(people_here)} {if count(people_here) == 1: was}{else: were} here.
+// 03:246
+| 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.'}{else: 'Then they can see us.'}
+// 03:265
+| 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+
+// Nesting falls out of the braces.
+| The {if night: {shuffle: owls}{else: wind}}{else: gulls} kept me awake.
+// `else if` inline, as in rows.
+| It was the {if day == 1: first}{else if day == DAYS: last}{else: next} morning.
+// A slash is plain text everywhere.
+| The kiosk was {if open: open 24/7}{else: shut}.
+// A space between groups starts a new form: `{if c: a} {else: b}` is an error.

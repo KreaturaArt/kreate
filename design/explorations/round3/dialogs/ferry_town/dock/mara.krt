@@ -1,0 +1,74 @@
+// dock/mara.krt: Mara, the ferrywoman, at the dock.
+//
+// The game starts this when the player talks to Mara:
+//     start("dock.talk_mara")
+//
+// The pile is read from the top, so it is a priority list: what matters most
+// right now comes first, the everyday chat last. A line that starts with a
+// name is spoken by that character; a `|` line on its own is narration.
+
+area talk_mara
+
+// The errand pays off the moment the player comes over with the rope.
+card rope_brought
+    needs carrying has .rope
+    mara: (stern) | Let's see it, then.
+    | She ran the rope through her hands, knot by knot.
+    mara: (smiling) | Tobin's. You must have charmed him.
+    mara: | It'll hold. We sail at the turn of the tide.
+    carrying - .rope
+    errand = .done
+    mara.trust + 2
+    finish
+end card
+
+// The very first talk. A plain card plays once, ever.
+card meet
+    mara: (stern) | Ferry's not running.
+    mara: | Not until someone finds me a mooring rope that isn't rotten through.
+    mara.met = yes
+end card
+
+// Every later talk opens here. An arrival card plays when the player comes
+// over, before any other card, so it never cuts into the first talk above.
+card hello arrival
+    if errand == .done: mara: (smiling) | Tide's nearly turned.
+    else if errand == .asked: mara: | Any luck with that rope?
+    else: mara: (tired) | Still here? Still no ferry.
+end card
+
+// Once the errand is done there is nothing left to discuss.
+card waiting again
+    needs errand == .done
+    mara: | Go on, say your goodbyes. I'll ring the bell when we leave.
+    finish
+end card
+
+// The everyday chat. It comes back after every pick, until the player leaves.
+// Once-only options disappear when asked: "already talked about this".
+card chat again
+    say ? 'I'll find you a rope.'
+        needs errand == .not_started
+        errand = .asked
+        mara.trust + 1
+        mara: (smiling) | Will you, now.
+
+    // Stays, but answers differently the second time.
+    say where again ? 'Where would I find rope out here?'
+        needs errand == .asked
+        if where == 1: mara: | Tobin, at the net sheds. He hoards the stuff.
+        else: mara: (tired) | Still Tobin. Still the net sheds.
+
+    say ? 'What happened to the old rope?'
+        mara: (tired) | Salt and time. Same as everything on this dock.
+
+    say about_ned ? 'Who's the old man on the bench?'
+        mara: | Ned. He was the ferryman before me.
+        mara: (smiling) | Don't wake him, or he'll tell you about it.
+
+    do ? Leave her to it
+        | {cycle: She nodded. / She was already looking at the water again.}
+        finish
+end card
+
+end area

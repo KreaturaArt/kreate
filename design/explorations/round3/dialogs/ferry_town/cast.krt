@@ -1,0 +1,38 @@
+// cast.krt: who speaks.
+//
+// A character is a speaker. The words in parentheses are its cues: the faces
+// and tones the game has for it (portraits, voice takes). A line names one
+// with `mara: (stern) | ...`, and the compiler checks it is one of these.
+//
+// The text line is the name the player sees above the line. It is text like
+// any other, so translators get it, and it may change with the story.
+//
+// The lines like `met = no` are what the story remembers about the
+// character, in every level: `mara.trust`, `pip.friend`. They never reset.
+
+character mara (calm, smiling, stern, tired)
+    | {if met: Mara / The ferrywoman}
+    # portrait: mara
+    # voice: mara
+    met = no
+    trust = 0
+end character
+
+character tobin (gruff, quiet, laughing)
+    | {if met: Tobin / The net mender}
+    # portrait: tobin
+    met = no
+    likes_you = no
+end character
+
+character pip (excited, sulking, whisper)
+    | {if met: Pip / A kid}
+    # portrait: pip
+    met = no
+    friend = 0
+end character
+
+// No text line: the name on screen is the identifier, so Ned needs one.
+character ned (sleepy)
+    | Old Ned
+end character

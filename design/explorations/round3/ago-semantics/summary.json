@@ -1,0 +1,143 @@
+{
+  "slug": "ago-semantics",
+  "title": "Time measures: counts, ago and fidelity to ink",
+  "problem": "ink's 02 tests TURNS_SINCE(-> customer.talk) > 2, which is 0 while talk plays (every -> talk re-visits the gather), so ink never prints the patience line; kreate's 02 writes the intent (greet.ago > 2) via an arrival card. Behind it: kreate has no equivalent of ink's knot read counts or TURNS_SINCE(-> knot), the self-timing mistake is silent, and kreate counts a fallback as a pick where ink leaves TURNS() alone. Writers need clear measures for 'ever', 'first/third time', 'picks since X', 'time in this place' and 'just now', with values that match ink exactly so a converter can translate.",
+  "options": [
+    {
+      "name": "A. Status quo",
+      "idea": "Cards and options count themselves; x.ago is picks since x last played, 0 while it plays, -1 if never. Time a visit by reading its arrival card.",
+      "example": "card talk again\n    | {if greet.ago > 2: {who} was starting to lose patience.}\n...\n    do look again ? Look out to {if look.ago == 0: sea again / sea}\n...\n    | A clerk sat behind the glass{if booth > 1: , still}.",
+      "pros": [
+        "No change",
+        "ink's numbers exactly: TURNS_SINCE(-> card/option) maps to x.ago one to one"
+      ],
+      "cons": [
+        "No equivalent for knot read counts or TURNS_SINCE(-> knot)",
+        "Timing a visit needs an arrival card",
+        "talk.ago inside talk is a silent 0",
+        "Fallback counts as a pick, unlike ink"
+      ],
+      "goals_fit": "Meets goals.md as is: a path value read, no new sigil or keyword.",
+      "verdict": "viable"
+    },
+    {
+      "name": "B. Areas count too",
+      "idea": "An area's name read as a value is its visit count (current visit included); area.ago is the picks since its latest visit began. These are ink's knot read count and TURNS_SINCE(-> knot).",
+      "example": "card talk again\n    | {if customer.ago > 2: {who} was starting to lose patience.}\n...\ncard crate again\n    if sold_out == 1: | 'Come back tomorrow,' I said.",
+      "pros": [
+        "The writer's spelling of 'how long in this scene' is the exact ink equivalent",
+        "Fills the converter gap for knots",
+        "No dependence on an arrival card",
+        "No new words; one pick number of state per area"
+      ],
+      "cons": [
+        "An area name now also means a count (adds to the counts-look-like-qualities issue)",
+        "'Since the latest visit began', not 'since I left', must be learned"
+      ],
+      "goals_fit": "Value read vs go move stay distinct (§4.4); no new keyword (§5.1). Needs one sentence in goals' Namespaces decision, which names only card and option counts.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "C. A card can't time itself",
+      "idea": "Reading x.ago where it can't change is a compile-time error: inside card x except its own needs lines, and inside option x's rows. The message names the fix.",
+      "example": "card talk again\n    // error: `talk.ago` is always 0 here: talk is the card\n    //        playing now. Read the `ago` of what started it,\n    //        such as the area: `customer.ago`.\n    | {if talk.ago > 2: {who} was starting to lose patience.}",
+      "pros": [
+        "Makes ink's silent 02 bug impossible",
+        "Teaches the fix where the mistake is made",
+        "No runtime cost; fits cards.md's placement errors"
+      ],
+      "cons": [
+        "One more error rule",
+        "Converter must fold self-timing to its constant",
+        "Only the lexical case is caught (side cards, routines still read a silent 0)"
+      ],
+      "goals_fit": "A name-resolution check after parsing; grammar and lookahead unchanged. An error, not a warning, per TigerStyle.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "D. Time words (bold)",
+      "idea": "Fixed phrases instead of numbers: first, seen x, just x, waited N picks.",
+      "example": "| A clerk sat behind the glass{if not first: , still}.\n    needs seen pier.gulls\n| {if waited 3 picks: {who} was starting to lose patience.}\n    do look again ? Look out to {if just look: sea again / sea}",
+      "pros": [
+        "Reads most like prose",
+        "'Never' disappears as a value"
+      ],
+      "cons": [
+        "Five new reserved words, lost as names",
+        "Can't express look < 4, rail > 2 or arithmetic, so the numbers stay too: two ways to say one thing",
+        "'first' is ambiguous (card, option, visit?)",
+        "No exact TURNS_SINCE translation"
+      ],
+      "goals_fit": "Bends §5.1 (fewest keywords) and, via §2.5, reserves common words everywhere; stays LL(2).",
+      "verdict": "rejected"
+    },
+    {
+      "name": "E. No hidden clocks (bold)",
+      "idea": "Remove x.ago; counts stay. Writers stamp turns() into a quality where something happens; area qualities worked out at visit start already allow this.",
+      "example": "area customer(who = \"\", budget = 0, arrived = turns())\n...\n    | {if turns() - arrived > 2: {who} was starting to lose patience.}\n...\nlooked_at = -1\n    do look again ? Look out to {if looked_at == turns(): sea again / sea}\n        looked_at = turns()",
+      "pros": [
+        "Smallest language; nothing hidden",
+        "No 0/-1 rules to explain",
+        "The area-quality stamp is a useful documented pattern"
+      ],
+      "cons": [
+        "Arithmetic and bookkeeping in cards",
+        "Easy to stamp in the wrong place",
+        "Noisy converter output: a quality, an effect and a formula per TURNS_SINCE target"
+      ],
+      "goals_fit": "Fits §5.1 best; bends cards.md's 'cards hold no programs'.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "F. ago counts from the start of a run",
+      "idea": "For something that played at every step in a row, x.ago counts from the first play of that unbroken run, so the literal ink line works.",
+      "example": "card talk again\n    | {if talk.ago > 2: {who} was starting to lose patience.}\n...\n    // after looking twice in a row, look.ago is 1: title says 'sea'\n    do look again ? Look out to {if look.ago == 0: sea again / sea}",
+      "pros": [
+        "02's literal translation shows the line"
+      ],
+      "cons": [
+        "Hard to explain",
+        "Breaks 03's 'Look out to sea again'",
+        "Not ink's semantics: the converter loses its one-to-one mapping",
+        "Extra hidden state"
+      ],
+      "goals_fit": "No syntax change; adds a hidden runtime rule.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "G. Never is an error, not -1",
+      "idea": "Reading x.ago before x ever played is a run-time error; 'did it happen' is asked with the count, guarded by short-circuit and.",
+      "example": "do look again ? Look out to {if look > 0 and look.ago == 0: sea again / sea}\n...\ncard gallery_echo again\n    needs look > 0 and look.ago < 3",
+      "pros": [
+        "No sentinel number",
+        "Removes the trap that look.ago < 3 is yes before the first look"
+      ],
+      "cons": [
+        "03's correct look.ago == 0 title stops the story on the first visit",
+        "Every converted TURNS_SINCE needs a guard",
+        "Run-time errors are hard on writers"
+      ],
+      "goals_fit": "Consistent with 'no truthiness' and TigerStyle asserts; bends no goals rule.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "B + C with A's numbers: cards and options keep counts and x.ago (play in progress counts; ago 0 until the next pick, -1 if never, as ink). Areas count too (harbour = visits, customer.ago = picks since the latest visit began), so 02 writes customer.ago > 2, both the intent and the exact translation of TURNS_SINCE(-> customer). Reading x.ago where it can't change (inside card x except its needs, inside option x's rows) is a compile-time error that names the fix. Pin time to reader picks: a fallback is not a pick (as ink), a host go is not a pick, at most 2^31 - 1 picks. Fidelity: the converter is exact through a mapping table; samples write intent with a NOTE.",
+  "cards_changes": [
+    "§3.2: the value row adds 'or area' and example `harbour`; the `x.ago` row reads 'picks since card or option x last played, or since area x's latest visit began', example `customer.ago`.",
+    "§3.3: '`x.ago` steps into a card, option or area.'",
+    "§6.5: rewrite as one table (card / option / area: count and ago), with 'the play in progress counts', -1 and the count-first advice, 'only picks move time', 'read the ago of what started it, usually the area', and the self-timing error.",
+    "§8.1: per area, also the pick number at which its latest visit began.",
+    "§8.3 step 5: a fallback runs as step 6 but is not a pick; step 6: the pick number goes up except for a fallback.",
+    "§8.4 go item 2: the visit starts at the current pick number.",
+    "§10: host can read area counts and ago; a host go is not a pick.",
+    "§11.1: add limit 'Picks per story: 2^31 - 1'.",
+    "§11.2 Placement: add '`x.ago` inside card x, other than in its needs lines, or inside the rows of option x: its value is fixed there'.",
+    "§15.6: resolved text (literal translation is an error; 02 writes customer.ago > 2, the exact translation of TURNS_SINCE(-> customer)); move to §14 once confirmed.",
+    "§16: read counts row covers knots as areas; TURNS_SINCE row maps to area/card/option ago with -1 and the self-timing constant; fallback row notes it is not a pick.",
+    "§17: guide paragraph on counts ('this time counts', == 1 first, == 3 third), place counts, ago (0 = this turn, -1 never, ask with the count).",
+    "Sample e-cards/02_market_days.kr card talk: `{if customer.ago > 2: ...}` with a NOTE naming the ink equivalent."
+  ],
+  "goals_changes": [
+    "Decided questions → Namespaces: replace 'A card or option name read as a value is its play count, and `x.ago` the picks since it last played.' with 'A card, option or area name read as a value is its count (plays, picks or visits), and `x.ago` the picks since it last played, or since the area's latest visit began.' (needs maintainer confirmation)"
+  ]
+}

@@ -1,0 +1,29 @@
+// Option E, a sheet block. Excerpts of 02. Starting values live in a
+// labelled block that opens with `sheet` and closes with `end sheet`, at file
+// scope and at the top of an area. Inside it, `name = expr` declares.
+
+sheet
+    day = 1
+    coins = START_COINS
+    stock = 3
+    best_buyer = "nobody"
+end sheet
+
+area customer
+    sheet
+        who = ""
+        budget = 0
+        spice = PEPPER
+        offer = price_of(PEPPER)
+    end sheet
+
+card talk again
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        coins + offer
+        stock - 1
+        if offer >= 8: best_buyer = who
+        customer_done()
+end card
+
+end area

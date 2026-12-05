@@ -1,0 +1,45 @@
+// Option A: the status quo (cards.md as of 2026-11-28).
+// Cards and named options count themselves; `x.ago` is the picks since x
+// last played: 0 while it plays and until the next pick, -1 if it never did.
+// Areas are not counted.
+
+// 01: counts as conditions. `booth` includes the play in progress, so
+// `booth > 1` is "every time after the first".
+area harbour
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+
+    do wander ? Walk along the pier first
+        go pier
+end card
+
+end area
+
+// 02: time with this customer is read off the arrival card that started it.
+area customer(who = "", budget = 0)
+
+card greet arrival
+    | {who} wandered up to the stall.
+end card
+
+card talk again
+    // The literal translation of ink, `talk.ago > 2`, is accepted and is
+    // always no: talk is the card playing now.
+    | {if greet.ago > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        | I said nothing.
+end card
+
+end area
+
+// 03: an option's own `ago` in its title. 0 means "picked at the last pick".
+area lighthouse
+
+card gallery again
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+end area

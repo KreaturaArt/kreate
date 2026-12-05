@@ -1,0 +1,173 @@
+{
+  "slug": "then-jump",
+  "title": "then is a named jump",
+  "problem": "`then C` names the card to show next, bypassing the pile: a local divert. 01 uses it for two jobs, a nested question with a gather (clerk: return_ticket, paid) and moving between a scene's parts (boarding: rail, below, arrive), which turns both areas back into small graphs of named follow-ups. It can point anywhere and loop (caught only by the 64-card limit), gathers must become named cards, and side cards join follow-ups.",
+  "options": [
+    {
+      "name": "A. Status quo: then to a followup card",
+      "idea": "Keep cards.md: `then C` ends the option and names the card of the current area to play next; `followup` cards are reached only that way.",
+      "example": "    do ticket ? 'One ticket.'\n        | 'Return?'\n        then return_ticket\ncard return_ticket followup\n    say ? 'No.' \\\n        | She raised an eyebrow, \\\n        then paid\nend card\ncard paid followup\n    | slid a paper ticket under the glass.\n    go boarding\nend card",
+      "pros": [
+        "Already specified",
+        "Flat cards, one card shape",
+        "No reading position in the saved state",
+        "A follow-up can be shared"
+      ],
+      "cons": [
+        "The named-jump graph of §15.3 (boarding: rail -> below -> arrive, rail -> arrive)",
+        "Gathers become cards that need names (paid)",
+        "then loops are caught only at run time by the 64-card limit",
+        "Side cards join follow-ups, so 03's exits would show inside a nested question"
+      ],
+      "goals_fit": "Full: `then` IDENT is a move row decided by `then` (k=1), a keyword, so §4.7 holds; no blocks, no new sigils.",
+      "verdict": "viable"
+    },
+    {
+      "name": "B. Forward-only then",
+      "idea": "Keep `then` but only to a `followup` card written below the current card; every followup must be named. Going back is the pile's job (again cards) or go's, as ink's weave only flows down to gathers.",
+      "example": "// 01 compiles unchanged: all five thens point down.\ncard below followup\n    do ? Go back up\n        then rail   // error: rail is above below;\n                    // the pile brings it back\nend card",
+      "pros": [
+        "Smallest change: three name checks, no grammar change",
+        "then loops become impossible; chains are bounded at compile time",
+        "Reading order is story order",
+        "No reading position in the saved state"
+      ],
+      "cons": [
+        "Still named jumps: boarding is still a graph, only drawn downwards",
+        "Gathers are still cards",
+        "Side cards still join follow-ups"
+      ],
+      "goals_fit": "Full; grammar unchanged, rules are compile-time name checks. No goals change.",
+      "verdict": "viable"
+    },
+    {
+      "name": "C. Inline ask ... end ask block",
+      "idea": "The inner options are written inside the asking option in a block closed by `end ask`; rows after `end ask` are the gather (as C, D and F did).",
+      "example": "    do ticket ? 'One ticket.'\n        | 'Return?'\n        ask\n            say ? 'No.' \\\n                | She raised an eyebrow, \\\n            say ? 'I don't know yet.'\n                | 'Nobody does,' she said, and \\\n        end ask\n        | slid a paper ticket under the glass.\n        go boarding",
+      "pros": [
+        "Best reading order: the whole exchange in one place",
+        "No names for gathers; no graph inside a conversation",
+        "Continuation is a fixed place in the script, so no stack",
+        "Side cards don't join the inner menu"
+      ],
+      "cons": [
+        "Cards stop being flat: card > option > ask > option > rows",
+        "Card forms and the card table become trees",
+        "A question can't be shared by two options",
+        "Brings back the block round 2 removed when E was chosen"
+      ],
+      "goals_fit": "`ask` opens a block closed by `end ask` (§3.1); inner do/say are separators at the ask's depth (§3.6); deciding tokens `ask` (k=1) and do/say vs `end` (k=1); keywords, so §4.7 holds. Needs Decided-questions wording (blocks inside cards).",
+      "verdict": "viable"
+    },
+    {
+      "name": "D. ask CARD: ask a follow-up card, then carry on",
+      "idea": "Replace the jump with a call: `ask C` plays followup card C, offers its options, and after the pick the asking option carries on with its next row (ink's gather). A move inside ends everything, as in routines. Asked cards are written below their askers, so asks form a downward tree and never loop.",
+      "example": "    do ticket ? 'One ticket.'\n        | 'Return?'\n        ask return_ticket\n        | slid a paper ticket under the glass.\n        | The ticket was still warm from the printer.\n        go boarding\ncard return_ticket followup\n    say ? 'No.' \\\n        | She raised an eyebrow, \\\n    say ? 'I don't know yet.'\n        | 'Nobody does,' she said, and \\\nend card",
+      "pros": [
+        "Flat cards and one card template stay",
+        "The gather reads in place, in the option that asked; the paid card disappears",
+        "No jump inside an area: asks always point down and always return",
+        "A question can be shared by two options",
+        "Same rule writers know from routines: it runs, then you carry on, unless it moves",
+        "Side cards no longer leak into nested questions; no then loops",
+        "Keyword swap only (31 stays); k stays 2"
+      ],
+      "cons": [
+        "Saved state gains the waiting asks (at most 8): a bounded reading position, against cards.md §1's current wording",
+        "Inner options sit one card away, not inline",
+        "`ask below` reads wrongly for places, hence E's rule for stitches"
+      ],
+      "goals_fit": "Full, no §1–§5 change: `ask` IDENT is a row decided by `ask` (k=1), a keyword that can't continue an expression (§4.7); no new block, closer or sigil. Decided questions: `then` -> `ask` in two bullets.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "E. Go only: no then, no followup",
+      "idea": "Drop follow-ups: every part of a scene that isn't the pile is an area reached with `go`; a shared gather is a routine ending in the move.",
+      "example": "card rail again\n    do again ? Go below\n        go below\nend card\nend area\narea below\ncard cabin again\n    | The cabin smelled of diesel and wet wool.\n    do ? Sit down\n        go arrive\n    do ? Go back up\n        go boarding\nend card\nend area",
+      "pros": [
+        "Smallest language: 29 keywords, one way to move",
+        "Places become a map an editor can draw",
+        "No reading position at all",
+        "Counts persist across visits, so rail keeps counting"
+      ],
+      "cons": [
+        "Every nested question becomes an area, every gather a routine at file scope",
+        "Routines can't hold options, so a gather followed by options needs another area",
+        "Moves the graph from cards to areas without shrinking it"
+      ],
+      "goals_fit": "Full; two keywords fewer; Decided questions lose the then bullets.",
+      "verdict": "viable"
+    },
+    {
+      "name": "F. Pile only: follow-ups drawn by needs",
+      "idea": "No then and no followup: a follow-up is an ordinary card whose needs say 'just picked' (`x.ago == 0`), written above the hub card so the pile draws it first.",
+      "example": "area boarding\ncard arrive\n    needs sat > 0 or watch > 0\nend card\ncard below again\n    needs down.ago == 0\n    do sat ? Sit down\n    do ? Go back up\nend card\ncard rail again\n    do down again ? Go below\nend card",
+      "pros": [
+        "One mechanism: state plus pile",
+        "No jumps, names or reading position"
+      ],
+      "cons": [
+        "The story reads backwards: follow-ups above their hub",
+        "`ago == 0` is opaque to writers",
+        "Moving a card changes the flow",
+        "Every inner option needs a name for its condition"
+      ],
+      "goals_fit": "Full; two keywords fewer.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "G. after: the follow-up names what it follows",
+      "idea": "Reverse the edge: `card paid after return_ticket` plays right after a pick in return_ticket; the source option has no jump row.",
+      "example": "    do ticket ? 'One ticket.'\n        | 'Return?'\ncard return_ticket after ticket\n    say ? 'No.' \\\nend card\ncard paid after return_ticket\n    | slid a paper ticket under the glass.\n    go boarding\nend card",
+      "pros": [
+        "No jump rows",
+        "Follow-ups declare their trigger like storylet needs; a board can draw it"
+      ],
+      "cons": [
+        "COMEFROM: the option that leads on shows nothing",
+        "Needs a rule when two cards follow one option",
+        "Still a graph"
+      ],
+      "goals_fit": "Full: `after` in the card-kind slot (k=1), paths after it; one new keyword.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "H. Stages: a gather separator inside a card",
+      "idea": "A separator `after` inside a card starts rows run after whichever option above was picked, possibly followed by more options: ink's flat weave of options and gathers.",
+      "example": "card return_ticket followup\n    say ? 'No.' \\\n        | She raised an eyebrow, \\\n    say ? 'I don't know yet.'\n        | 'Nobody does,' she said, and \\\nafter\n    | slid a paper ticket under the glass.\n    go boarding\nend card",
+      "pros": [
+        "Gathers need no names",
+        "Flat, top to bottom, matches ink's gathers"
+      ],
+      "cons": [
+        "Doesn't solve 01: entering return_ticket from inside one option still needs then or ask",
+        "Multi-stage cards need a reading position too",
+        "Cards lose their single shape"
+      ],
+      "goals_fit": "`after` is a separator at the card's depth like else (§3.6), k=1.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "D plus E's rule for places: replace the move `then C` by the row `ask C`, which plays the followup card C, asks its options, and carries on with the asking option's next row after the pick (ink's gather); a move inside ends everything, as in routines. Asked cards must be written below every card that asks them and must be asked somewhere, so asks form a downward tree and never loop; side cards don't join them. Parts of a scene that are places (01's below and arrive) become areas reached with `go`. Cards stay flat, the gather reads in place, there is no jump inside an area, and only a keyword is swapped. Cost: a bounded reading position (waiting asks, at most 8) in the saved state. Fallback: B (forward-only then) if that is unacceptable; strongest alternative: C (inline ask block) if inline reading outweighs flat cards.",
+  "cards_changes": [
+    "§1: drop 'nothing tracks a reading position inside a card'; say the only reading position is where an option asked (§5.8); two move rows (go, finish) plus ask; table rows for nested weave (ask x, rows after it are the gather) and divert to a stitch (go x)",
+    "§2.5, §12.1: keyword `then` replaced by `ask` (still 31)",
+    "§3.2, §3.3: reference form `ask C` for a followup card of the current area",
+    "§4.6: followup plays only when asked; no needs; written below every card that asks it; must be asked somewhere",
+    "§5 table and §5.4: move is go/finish only; new row kind Ask; a move also ends every waiting ask",
+    "§5.7, §12.7: row starts `go ask finish if stopping cycle shuffle`",
+    "New §5.8 Asks: placement (option rows only; not card rows, routines, side cards), plays C and collects only C's options, fallback or skip, carries on after the pick, moves end everything, downward rule, at most 8 waiting",
+    "§8.1: replace pending then target by the card on offer and the waiting asks",
+    "§8.3: remove then from steps 1 and 2; step 6 carries on the asking option; note: repeating is the pile's job, 64-card limit is a safety net",
+    "§9.2: glue example refers to the rows after `ask return_ticket`",
+    "§11.1: limit 'Asks waiting at once: 8'; §11.2: ask placement errors and unasked followup cards",
+    "§12.5: `simple` and `branch` gain `ask`; `move` loses then; `ask = \"ask\" IDENT .`",
+    "§13: 'eight rows'; §14: new decision 5; §15.3 marked resolved",
+    "§16: stitches that are places are areas; divert to a stitch is nothing (pile) or go; nested weave is ask; gathers are the rows after an ask",
+    "§17: 'Where to next' lists go and finish; new paragraph 'When someone asks back' teaching ask and places as areas"
+  ],
+  "goals_changes": [
+    "Decided questions, Namespaces: replace \"`go a` an area, `then c` a card,\" with \"`go a` an area, `ask c` a card,\"",
+    "Decided questions, Which ink features to keep: replace \"  - `then` to a `followup` card replaces the nested weave;\" with \"  - `ask` of a `followup` card replaces the nested weave: its options are asked there, and the option that asked carries on after the answer, as at ink's gather;\""
+  ]
+}

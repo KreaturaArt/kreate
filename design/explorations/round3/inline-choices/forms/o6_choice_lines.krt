@@ -1,0 +1,87 @@
+// Option 6 (bold): choice lines. The line keeps only a slot (`{shuffle}`, `{if c}`), and
+// each choice is a line token of its own, starting with `/`, right after the text line
+// (before its tags). A text line holds at most one slot; split longer lines with glue.
+// Inside a choice line only `{ } \` are special, so `/` needs no escape in any text.
+// Spacing as option 2. `{once}` included. A choice line may hold `{expr}`, no slot.
+
+// 01:28
+| The last ferry of the day rocked at the end of the pier, {shuffle}.
+/ lamps swinging
+/ horn sighing
+/ ropes creaking
+// 01:34
+| A clerk sat behind the glass of the ticket booth{if booth > 1}.
+/ , still
+// 01:37
+| I knocked. The clerk looked up from {if booth > 1} crossword.
+/ the same
+/ a
+# sfx: knock
+// 01:66
+| {stopping}
+/ The water slapped the pilings.
+/ Slap. Slap.
+/ The rhythm never changed.
+// 01:125: two slots, so two text lines glued together
+| {if harbour.wander > 0} \
+/ I had seen enough of the pier.
+/ I hadn't even looked around.
+| The gangway {cycle} under my feet.
+/ creaked
+/ groaned
+// 01:126
+| {if pier.gulls > 0}
+/ Behind me, the gulls lifted off all at once.
+// 01:134
+| {once}
+/ The mainland shrank to a line of lights.
+/ The lights were gone now.
+// 01:157
+| The engines dropped to a murmur. {if clerk.paid > 0 and rail > 2}
+/ I had watched the whole crossing.
+/ I had missed most of the crossing.
+// 02:85
+| I weighed out {measures} {if measures == 1} on the brass scale: {measures * 1.5} ounces.
+/ measure
+/ measures
+// 02:117
+| The church bell rang {if day > 1}.
+/ again
+// 02:171
+| {if greet.ago > 2}
+/ {who} was starting to lose patience.
+// 02:251
+| {if customer.haggled > 1}
+/ I had haggled {customer.haggled} times.
+/ I had barely haggled at all.
+// 03:140
+| {if count(told) == count(.Person)}
+/ Everyone had known. Everyone had helped.
+// 03:162
+| The kitchen{if tide >= .high}.
+/ , loud with rain against the shutters
+# location: {here}
+// 03:221
+do look again ? Look out to sea {if look.ago == 0}
+/ again
+// 03:237
+| {list_people(people_here)} {if count(people_here) == 1} here.
+/ was
+/ were
+// 03:246
+| 'A ship? In this?' She looked at the lamp. {if lamp < .bright}
+/ 'Then it needs to be brighter.'
+/ 'Then they can see us.'
+// 03:265
+| 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0}
+/ I'd heard it too.
+
+// Nesting is impossible: a choice line has no lines of its own. Rows instead.
+if night: | The {shuffle} kept me awake.
+/ owls
+/ wind
+else: | The gulls kept me awake.
+// A slash is plain text in every line token.
+| The kiosk was {if open}.
+/ open 24/7
+/ shut

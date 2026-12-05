@@ -1,0 +1,47 @@
+// Option 1: status quo (cards.md §6.2). Every inline form of the three samples, as E
+// writes them. Fragments: each line as it stands in its card, not a complete story.
+// Rules: `/` separates choices, `\/` escapes it; each choice is trimmed; a choice holds
+// `{expr}` but no other inline form; an empty last choice is ink's once-only.
+
+// 01:28
+| The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+// 01:34: works only because the choice starts with a comma
+| A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+// 01:37
+| I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+// 01:66
+| {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+// 01:125
+| {if harbour.wander > 0: I had seen enough of the pier. / I hadn't even looked around.} The gangway {cycle: creaked / groaned} under my feet.
+// 01:126
+| {if pier.gulls > 0: Behind me, the gulls lifted off all at once.}
+// 01:134: once-only is an empty last choice
+| {stopping: The mainland shrank to a line of lights. / The lights were gone now. / }
+// 01:157
+| The engines dropped to a murmur. {if clerk.paid > 0 and rail > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+// 02:85: plural by hand
+| I weighed out {measures} {if measures == 1: measure / measures} on the brass scale: {measures * 1.5} ounces.
+// 02:117: trimming forces "rang" into both choices
+| The church bell {if day > 1: rang again / rang}.
+// 02:171
+| {if greet.ago > 2: {who} was starting to lose patience.}
+// 02:251
+| {if customer.haggled > 1: I had haggled {customer.haggled} times. / I had barely haggled at all.}
+// 03:140
+| {if count(told) == count(.Person): Everyone had known. Everyone had helped.}
+// 03:162
+| The kitchen{if tide >= .high: , loud with rain against the shutters}.
+// 03:221: trimming forces "sea" into both choices
+do look again ? Look out to {if look.ago == 0: sea again / sea}
+// 03:237
+| {list_people(people_here)} {if count(people_here) == 1: was / were} here.
+// 03:246
+| 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+// 03:265
+| 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+
+// Not expressible: a variation inside a choice. Must become two rows.
+if night: | The {shuffle: owls / wind} kept me awake.
+else: | The gulls kept me awake.
+// A slash in a choice needs its escape; outside a choice `\/` is an error.
+| The kiosk was {if open: open 24\/7 / shut}. Open 24/7, said the sign.

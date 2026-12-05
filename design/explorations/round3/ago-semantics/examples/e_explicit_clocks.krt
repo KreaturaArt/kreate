@@ -1,0 +1,33 @@
+// Option E (bold): no hidden clocks.
+// `x.ago` is removed. Counts stay. A writer who wants to time something
+// writes down when it happened, with `turns()`, in a quality. This works in
+// cards.md today: area qualities are worked out at the start of each visit.
+
+// 02: the customer area remembers the pick at which this customer arrived.
+area customer(who = "", budget = 0, arrived = turns())
+
+card talk again
+    | {if turns() - arrived > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        | I said nothing.
+end card
+
+end area
+
+// 03: "looked at the last pick" is a stamp the option writes itself.
+// -1 means "never", as ink's TURNS_SINCE.
+looked_at = -1
+
+area lighthouse
+
+card gallery again
+    do look again ? Look out to {if looked_at == turns(): sea again / sea}
+        looked_at = turns()
+        | Black waves, catching the beam.
+end card
+
+end area
+
+// A converter turns every TURNS_SINCE(-> x) into such a stamp: one quality
+// per target, one effect line where x plays, and a formula for the reading.

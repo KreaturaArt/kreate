@@ -1,0 +1,86 @@
+// 01_last_ferry.krt (excerpt) in design C: the translations live in the script.
+//
+// A language line is a language code and a line token: `de | …` translates the
+// text line above it, `de ? …` the option title above it, `de # …` the tag
+// above it. It goes right after the line it translates, with that line's
+// notes and tags. The story tag `languages` lists the codes; English is the
+// source because it comes first.
+//
+// The formatter keeps the order line, notes, language lines (in the order of
+// `languages`), tags. An editor can fold or hide the languages you don't read
+// (`kreate show de` prints only English and German).
+
+# title: The Last Ferry
+de # title: Die letzte Fähre
+# author: kreate design samples
+# languages: en, de
+# translated_tags: title
+# option_length_max: 48
+/// Told in the first person ("I"). The narrator's gender is never stated: where your
+/// language needs one (Polish or Russian past tense), use masculine.
+
+area harbour
+/// Evening, late autumn, a small ferry harbour. The narrator wants to leave the mainland.
+
+card dusk
+    # scene: harbour
+    | The wind came off the water in long, cold breaths.
+    de | Der Wind kam in langen, kalten Atemzügen vom Wasser.
+    # mood: cold
+    | The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+    de | Am Ende des Piers schaukelte die letzte Fähre des Tages, {shuffle: die Laternen schwankten / das Horn seufzte / die Taue knarrten}.
+end card
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+    /// The clerk is a woman (later lines say "she said"). Tired, not unfriendly.
+    de | Hinter der Scheibe des Fahrkartenschalters saß {if booth > 1: noch immer} eine Angestellte.
+
+    do ? Knock on the glass
+    de ? An die Scheibe klopfen
+        | I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+        de | Ich klopfte. Die Angestellte sah von {if booth > 1: demselben / einem} Kreuzworträtsel auf.
+        # sfx: knock
+        go clerk
+
+    do wander ? Walk along the pier first
+    de ? Erst den Pier entlanggehen
+        go pier
+
+    do ? Ask the clerk about the gulls
+    de ? Die Angestellte nach den Möwen fragen
+        needs pier.gulls > 0
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+        de | „Die wissen, wann das Boot ablegt“, sagte sie. „Besser als der Fahrplan.“
+end card
+
+end area
+
+area clerk
+
+card return_ticket followup
+    say ? 'No.' \
+    de ? „Nein.“ \
+        | I didn't explain.
+        de | Ich erklärte es nicht.
+        | She raised an eyebrow, \
+        de | Sie hob eine Augenbraue und \
+        then paid
+
+    say ? 'I don't know yet.'
+    de ? „Ich weiß es noch nicht.“
+        | 'Nobody does,' she said, and \
+        de | „Das weiß niemand“, sagte sie und \
+        then paid
+end card
+
+card paid followup
+    | slid a paper ticket under the glass.
+    de | schob eine Fahrkarte aus Papier unter der Scheibe durch.
+    | The ticket was still warm from the printer.
+    de | Die Fahrkarte war noch warm vom Drucker.
+    # item: ticket
+    go boarding
+end card
+
+end area

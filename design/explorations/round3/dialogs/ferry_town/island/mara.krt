@@ -1,0 +1,36 @@
+// island/mara.krt: level 2, the island pier at dawn.
+//     start("island.talk_mara")
+//
+// The same Mara: `mara.trust` and `mara.met` belong to the character, so they
+// carry over from the dock. The area is new, and so are its counts:
+// `island.talk_mara` and `dock.talk_mara` are two areas in two folders, and
+// the same name in both is fine.
+
+area talk_mara
+
+card thanks
+    needs mara.trust >= 3
+    mara: (smiling) | You got us across. I won't forget that.
+    // A count from the other level, by its path through the dock folder.
+    if dock.talk_mara.where > 1: mara: (smiling) | Even if you did ask me the way to Tobin twice.
+    mara.trust + 1
+end card
+
+card hello arrival
+    mara: (tired) | {cycle: Morning. / Still morning, somehow. / Mm.}
+end card
+
+card chat again
+    say ? 'What happens now?'
+        mara: (tired) | Now I sleep. The ferry goes back at noon.
+
+    say ? 'Was Ned really the ferryman?'
+        needs dock.talk_mara.about_ned > 0
+        mara: | Forty years. He still reads the tide tables every morning.
+        mara: (smiling) | Then he goes back to sleep.
+
+    do ? Let her rest
+        finish
+end card
+
+end area

@@ -1,0 +1,78 @@
+// b_also_rows.krt: option B, `also:` lines (recommended).
+//
+// Snippets, not a story: the five sites of the brief. The full samples are
+// 02_market_days.krt and 03_lighthouse_night.krt in this directory.
+//
+// `also: ROW` adds a row to the branch just above it. Every line of a group
+// still starts with its own word (if, else if, else, also, stopping, cycle,
+// shuffle), so the group is a run of prefixed lines, not a block: no closer.
+// Indentation means nothing to the parser; the formatter indents `also` lines
+// one step under their branch, so a misplaced line shows. A branch's condition
+// is worked out once, at its `if`; its rows then run in order. A branch holds
+// at most 4 rows; more is a routine.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+// ink's order again: the effect, then the text.
+
+card bell again
+    // ...
+    if day mod 2 == 0 and sold_out_once == no: weather_mood + 0.25
+        also: | It was warm, and people were in a spending mood.
+    go next_customer
+end card
+
+// --- 02, check_stock ----------------------------------------------------------
+// A move may end a branch. Rows after it in the same branch would be an error.
+
+routine check_stock
+    if stock <= 0: sold_out_once = yes
+        also: go sold_out
+end routine
+
+// --- 02, evening: the spice restock -----------------------------------------
+// The condition is not worked out again for the `also` line, so the effect may
+// come first, as in ink, even though it changes `stock`.
+
+card tally again
+    // ...
+    if stall_name has "Spice" and stock < 3: stock = min(stock + 1, 5)
+        also: | I bought more spices from the wholesaler.
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+// --- 03, light_lamp -------------------------------------------------------------
+
+routine light_lamp
+    lamp + 1
+    if lamp == .lit: | The wick caught. The lens began to turn.
+    else if lamp == .bright: carrying - .oil_can
+        also: | I poured in the oil. The beam doubled.
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+// see_drifting and see_ship are gone: their rows stay on the card.
+
+card gallery again
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: | The ship was drifting toward the rocks.
+            also: learn(.ship_drifting)
+        else if known has .heard_bell: | There: a ship, riding low. Its bell had carried this far.
+            also: learn(.saw_ship)
+        else: | Black waves, catching the beam.
+end card
+
+// --- Variation rows take `also` the same way ------------------------------------
+// (not in the samples) Each choice may hold a few rows; the counter goes up
+// once per reach of the group.
+
+card bench again
+    stopping: | The bench was empty.
+    else: | Someone had left a newspaper on the bench.
+        also: found + .newspaper
+    else: | The bench again.
+end card

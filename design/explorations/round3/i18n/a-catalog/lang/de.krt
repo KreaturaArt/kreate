@@ -1,0 +1,19 @@
+// lang/de.krt: formulas that only the German text uses.
+//
+// A language file holds formulas whose values are text lines in that
+// language, and nothing else. Its lines are German already, so they are not
+// exported for translation. German lines may call these formulas; the source
+// and other languages can't see them. A name here must not clash with a name
+// of the story.
+//
+// Written by the German lead translator, or by a technical collaborator, when
+// a placeholder needs a grammatical case the story's own formulas don't give.
+
+# language: de
+
+// "mit einer Münze", "mit 5 Münzen", "ohne eine einzige Münze": coins after
+// "mit", in the dative. Used by MB4F7 (fair_ending).
+formula mit_muenzen(n)
+    if n == 0: | ohne eine einzige Münze
+    else: | mit {plural n: einer Münze / {n} Münzen}
+end formula

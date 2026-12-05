@@ -1,0 +1,143 @@
+# de.po (excerpt): design A's German catalog, kept in the repository.
+#
+# Merged from story.pot by `kreate export`, filled by `kreate import` from what
+# the translation office sends back (XLIFF, PO or CSV). The game never reads
+# this file: `kreate build --lang de` checks it and compiles it into the
+# German language pack.
+#
+# K7Q2M shows what happens when the writer edits a line after it was
+# translated: the entry turns fuzzy, `#|` keeps the English it was translated
+# from, and the old German stays until a translator looks at it.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: kreate import\n"
+
+#. Story title (tag "title").
+#: 01_last_ferry.krt:14
+msgctxt "K2T7Q"
+msgid "The Last Ferry"
+msgstr "Die letzte Fähre"
+
+#. harbour › dusk · text 2 of 2 · plays once
+#. {shuffle: …} picks one of the three endings at random. Keep all three choices.
+#: 01_last_ferry.krt:28
+#, kreate-format
+msgctxt "K4F2R"
+msgid "The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}."
+msgstr "Am Ende des Piers schaukelte die letzte Fähre des Tages, {shuffle: die Laternen schwankten / das Horn seufzte / die Taue knarrten}."
+
+#. harbour › booth · text 1 of 1 · comes up on every visit to the harbour
+#. The clerk is a woman (later lines say "she said"). Tired, not unfriendly.
+#. {if booth > 1: …} adds its text from the 2nd visit on.
+#: 01_last_ferry.krt:32
+#, fuzzy, kreate-format
+#| msgid "A clerk sat behind the glass of the ticket booth{if booth > 1: , still}."
+msgctxt "K7Q2M"
+msgid "A clerk sat behind the rain-streaked glass of the ticket booth{if booth > 1: , still}."
+msgstr "Hinter der Scheibe des Fahrkartenschalters saß {if booth > 1: noch immer} eine Angestellte."
+
+#. harbour › booth › Knock on the glass · text 1 of 1
+#: 01_last_ferry.krt:36
+#, kreate-format
+msgctxt "K9X3D"
+msgid "I knocked. The clerk looked up from {if booth > 1: the same / a} crossword."
+msgstr "Ich klopfte. Die Angestellte sah von {if booth > 1: demselben / einem} Kreuzworträtsel auf."
+
+#. clerk › return_ticket · option title (say: shown in the menu, then printed as
+#. the narrator's line) · at most 48 characters
+#. Glue: the game joins it to the next line: "'No.' I didn't explain."
+#: 01_last_ferry.krt:72
+#, kreate-format
+msgctxt "KM2V5"
+msgid "'No.' \\"
+msgstr "„Nein.“ \\"
+
+#. clerk › return_ticket › 'No.' · text 2 of 2
+#. Glue: ends mid-sentence. It always continues with KS7A9 (card "paid"):
+#. "She raised an eyebrow, slid a paper ticket under the glass."
+#: 01_last_ferry.krt:74
+#, kreate-format
+msgctxt "KP4X2"
+msgid "She raised an eyebrow, \\"
+msgstr "Sie hob eine Augenbraue und \\"
+
+#. clerk › return_ticket › 'I don't know yet.' · text 1 of 1
+#. Glue: ends mid-sentence. It always continues with KS7A9 (card "paid").
+#: 01_last_ferry.krt:78
+#, kreate-format
+msgctxt "KR6Z3"
+msgid "'Nobody does,' she said, and \\"
+msgstr "„Das weiß niemand“, sagte sie und \\"
+
+#. clerk › paid · text 1 of 2
+#. Glue: starts mid-sentence. It comes after KP4X2 or KR6Z3.
+#: 01_last_ferry.krt:83
+msgctxt "KS7A9"
+msgid "slid a paper ticket under the glass."
+msgstr "schob eine Fahrkarte aus Papier unter der Scheibe durch."
+
+#. Value of formula coin_text when n is 0. Used inside M7S5K, M8D4N, MA2L8, MB4F7.
+#: 02_market_days.krt:39
+msgctxt "M3K8D"
+msgid "no coins"
+msgstr "keine Münzen"
+
+#. Value of formula coin_text when n is not 0; {n} is the number of coins.
+#: 02_market_days.krt:40
+#, kreate-format
+msgctxt "M3K8F"
+msgid "one coin"
+msgid_plural "{n} coins"
+msgstr[0] "eine Münze"
+msgstr[1] "{n} Münzen"
+
+#. weigh(measures) · text 1 of 1 · measures is a whole number (1 to 3)
+#. German "Maß" has one form for every number, so the first {plural …} is gone.
+#: 02_market_days.krt:64
+#, kreate-format
+msgctxt "M6W3H"
+msgid "I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}."
+msgstr "Ich wog {measures} Maß auf der Messingwaage ab: {measures * 1.5} {plural measures * 1.5: Unze / Unzen}."
+
+#. customer › talk › Show the saffron · text 1 of 1
+#: 02_market_days.krt:104
+#, kreate-format
+msgctxt "M7S5K"
+msgid "'Saffron,' I said. 'Two measures for {coin_text(offer)}.'"
+msgstr "„Safran“, sagte ich. „Zwei Maß für {coin_text(offer)}.“"
+
+#. customer › talk › Offer a discount · text 1 of 1 · Spoken to the customer. Informal "you".
+#. {coin_text(offer)} starts the sentence; German needs a capital letter there,
+#. so this translation shows the number itself.
+#: 02_market_days.krt:109
+#, kreate-format
+msgctxt "M8D4N"
+msgid "'For you? {coin_text(offer)}.'"
+msgstr "„Für dich? {offer} {plural offer: Münze / Münzen}.“"
+
+#. customer › talk · option title (do: menu only) · at most 48 characters
+#. {offer} is a number of coins (1 to 15).
+#: 02_market_days.krt:112
+#, kreate-format
+msgctxt "M9T6P"
+msgid "Sell the {spice_name(spice)} for {offer}"
+msgstr "Den {spice_name(spice)} für {offer} verkaufen"
+
+#. evening › tally · text, branch "else" of 4
+#: 02_market_days.krt:139
+#, kreate-format
+msgctxt "MA2L8"
+msgid "I had lost {coin_text(-profit)}."
+msgstr "Ich hatte {coin_text(-profit)} verloren."
+
+#. ending › fair_ending · text 1 of 1
+#. After "mit" German needs the dative ("mit einer Münze"), which coin_text
+#. doesn't give, so this line uses the German formula mit_muenzen (lang/de.krt).
+#: 02_market_days.krt:162
+#, kreate-format
+msgctxt "MB4F7"
+msgid "I went home with {coin_text(coins)} and a sore back."
+msgstr "Ich ging {mit_muenzen(coins)} und mit schmerzendem Rücken nach Hause."

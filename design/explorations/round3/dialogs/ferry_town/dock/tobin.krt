@@ -1,0 +1,67 @@
+// dock/tobin.krt: Tobin, who mends nets, at the dock.
+//     start("dock.talk_tobin")
+//
+// Tobin says no to the rope until the player brings back his lucky shell.
+
+area talk_tobin
+
+card meet
+    | A man sat among the nets with a needle between his teeth.
+    tobin: (gruff) | Mm.
+    tobin.met = yes
+end card
+
+card hello arrival
+    if tobin.likes_you: tobin: (laughing) | Rope holding?
+    // `rope` is the count of the option of that name below: he said no before.
+    else if rope > 0: tobin: (gruff) | If it's about rope, still no.
+    else: tobin: (gruff) | Mm.
+end card
+
+card chat again
+    // The title changes once he has heard it. A title is worked out when the
+    // menu is built, before the pick, so `rope` is 0 the first time.
+    say rope again ? {if rope == 0: 'Mara needs a mooring rope.' / 'About that rope.'}
+        needs errand == .asked
+        needs carrying lacks .shell
+        if rope == 1: tobin: (gruff) | Does she. Everybody needs rope. Nobody brings me anything.
+        else: tobin: (gruff) | Still no.
+
+    do ? Hold out the shell
+        needs carrying has .shell
+        carrying - .shell
+        | Tobin went very still.
+        then shell
+
+    say ? 'What are you mending?'
+        tobin: | Nets.
+        | He held one up. It was mostly holes.
+
+    do ? Leave him to his nets
+        finish
+end card
+
+// ink's nested weave: a follow-up card holds the inner options.
+card shell followup
+    tobin: (quiet) | That's my lucky one. Lost it off the pier in the spring.
+    tobin: (quiet) | Where did you find it?
+
+    say ? 'Pip found it.'
+        tobin: (laughing) | That little gull. Of course he did.
+        then gift
+
+    say ? 'Does it matter?'
+        tobin: (gruff) | No. Suppose it doesn't.
+        then gift
+end card
+
+card gift followup
+    | He reached under the nets and came up with a coil of new rope.
+    tobin: | Tell Mara it's a loan.
+    carrying + .rope
+    errand = .has_rope
+    tobin.likes_you = yes
+    finish
+end card
+
+end area

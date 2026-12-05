@@ -1,0 +1,49 @@
+# pl.po (excerpt): design A's Polish catalog, the plural lines of 02.
+#
+# Polish has four plural categories (CLDR): one (1), few (2-4, 22-24, 32-34 …),
+# many (0, 5-21, 25-31 …) and other (fractions: 1,5). kreate picks the
+# category itself from CLDR's rules; the Plural-Forms line is for PO tools,
+# which only see whole numbers, so their formula never reaches msgstr[3].
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Generator: kreate import\n"
+
+#. Value of formula coin_text when n is 0. Used inside M7S5K, M8D4N, MA2L8, MB4F7.
+#: 02_market_days.krt:39
+msgctxt "M3K8D"
+msgid "no coins"
+msgstr "zero monet"
+
+#. Value of formula coin_text when n is not 0; {n} is the number of coins.
+#. Forms: [0] one · [1] few · [2] many · [3] other (fractions; coins never are).
+#: 02_market_days.krt:40
+#, kreate-format
+msgctxt "M3K8F"
+msgid "one coin"
+msgid_plural "{n} coins"
+msgstr[0] "jedna moneta"
+msgstr[1] "{n} monety"
+msgstr[2] "{n} monet"
+msgstr[3] "{n} monety"
+
+#. weigh(measures) · text 1 of 1 · measures is a whole number (1 to 3)
+#. Two different counts, so the forms stay inside the line. In Polish each
+#. {plural …} takes four choices: one / few / many / other.
+#. Narrator: masculine (see the story note).
+#: 02_market_days.krt:64
+#, kreate-format
+msgctxt "M6W3H"
+msgid "I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}."
+msgstr "Odważyłem na mosiężnej wadze {measures} {plural measures: miarkę / miarki / miarek / miarki}: {measures * 1.5} {plural measures * 1.5: uncję / uncje / uncji / uncji}."
+
+#. customer › talk · option title (do: menu only) · at most 48 characters
+#. {offer} is a number of coins (1 to 15). The English leaves "coins" out;
+#. Polish adds it, with its own plural.
+#: 02_market_days.krt:112
+#, kreate-format
+msgctxt "M9T6P"
+msgid "Sell the {spice_name(spice)} for {offer}"
+msgstr "Sprzedaj {spice_name(spice)} za {offer} {plural offer: monetę / monety / monet / monety}"

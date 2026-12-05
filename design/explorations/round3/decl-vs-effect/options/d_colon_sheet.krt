@@ -1,0 +1,37 @@
+// Option D, starting values with `:`, like a character sheet. Excerpts of 02
+// and 03. `name: value` writes down a starting value; `name = value` changes
+// it. No new keyword. Kind item values keep `=` (they are not qualities).
+
+fixed DAYS: 3
+fixed START_COINS: 20
+
+day: 1
+coins: START_COINS
+best_buyer: "nobody"
+
+area customer(who: "", budget: 0, spice: PEPPER, offer: price_of(PEPPER))
+
+card talk again
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        coins + offer
+        stock - 1
+        if offer >= 8: best_buyer = who
+        customer_done()
+end card
+
+end area
+
+area next_customer shuffle
+
+card pip again
+    go customer(who = "Pip", budget = 4)   // `=`: these set, after the reset
+end card
+
+end area
+
+// 03
+kind Tide: low = 1, rising = 2, high = 3, falling = 4
+here: .kitchen
+tide: .low
+lamp: .dark

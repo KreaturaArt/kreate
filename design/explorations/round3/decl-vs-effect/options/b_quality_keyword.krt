@@ -1,0 +1,55 @@
+// Option B, a declaration keyword (Zig's `var`). Excerpts of 02 and 03.
+// Every declaration starts with a keyword. A line that starts with a name is
+// always an effect or a use, and only bodies (cards, options, routines) hold
+// those. An area's qualities are `quality` lines at the top of the area.
+
+fixed DAYS = 3
+fixed START_COINS = 20
+
+quality day = 1
+quality coins = START_COINS
+quality best_buyer = "nobody"
+
+area customer
+    quality who = ""
+    quality budget = 0
+    quality spice = PEPPER
+    quality offer = price_of(PEPPER)
+
+card talk again
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        coins + offer
+        stock - 1
+        if offer >= 8: best_buyer = who
+        customer_done()
+end card
+
+end area
+
+area next_customer shuffle
+
+card pip again
+    go customer(who = "Pip", budget = 4)
+end card
+
+end area
+
+// 03
+quality here = .kitchen
+quality lamp = .dark
+
+card exits side
+    do again ? Go up to the {room_name(room_above)}
+        needs room_above != []
+        here = room_above
+end card
+
+// Errors the writer can now get, each at the line it is on:
+//
+//   coins = 20               (at file scope)
+//     error: a line at the top of the file starts with a keyword.
+//            To write down a starting value: quality coins = 20
+//
+//   stock - price - 1        (in a card)
+//     error: `stock - …` takes away one amount; write stock - (price + 1)

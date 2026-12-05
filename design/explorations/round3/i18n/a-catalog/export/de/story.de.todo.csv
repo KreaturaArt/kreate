@@ -1,0 +1,7 @@
+id,where,kind,max_chars,note,status,english,english_before,german
+K7Q2M,harbour › booth,text,,"The clerk is a woman. {if booth > 1: …} adds its text from the 2nd visit on; move it where German needs it.",changed,"A clerk sat behind the rain-streaked glass of the ticket booth{if booth > 1: , still}.","A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.","Hinter der Scheibe des Fahrkartenschalters saß {if booth > 1: noch immer} eine Angestellte."
+K8N4C,harbour › booth,option title (menu only),48,,new,Knock on the glass,,
+K9X3D,harbour › booth › Knock on the glass,text,,"{if booth > 1: a / b}: a from the 2nd visit on, else b.",new,"I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.",,
+KM2V5,clerk › return_ticket,option title (menu and printed),48,"Ends in \ (glue): joined to the next line, 'No.' I didn't explain. Keep the \.",new,'No.' \,,
+M3K8F.one,formula coin_text,plural form one (German: 1),,"Used inside other lines, e.g. 'Two measures for {coin_text(offer)}.'",new,one coin,,
+M3K8F.other,formula coin_text,plural form other (German: 0; 2; 3 …; 1.5),,{n} is the number.,new,{n} coins,,

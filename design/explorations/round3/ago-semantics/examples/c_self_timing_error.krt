@@ -1,0 +1,38 @@
+// Option C: a card can't time itself.
+// Reading `x.ago` where its value can't change is a compile-time error:
+// inside card x (except in its own `needs` lines), and inside the rows of
+// option x. This is the exact mistake in ink's 02.
+
+area customer(who = "", budget = 0)
+
+card talk again
+    // error: `talk.ago` is always 0 here: talk is the card playing now.
+    //        To time how long something has gone on, read the `ago` of
+    //        what started it, such as the area: `customer.ago`.
+    | {if talk.ago > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        // error: `talk.ago` is always 1 here: one pick since talk played.
+        if talk.ago > 2: | I tapped the counter.
+end card
+
+end area
+
+area lighthouse
+
+card gallery again
+    // Allowed: an option's `ago` in its own title or `needs` is the time
+    // since it was last picked, which changes from pick to pick.
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        // error: `look.ago` is always 0 here: look was just picked.
+        if look.ago == 0: | I raised the spyglass again.
+end card
+
+// Allowed: a card's own `needs` are worked out before it plays, so there
+// `gull_cry.ago` is the time since the previous showing.
+card gull_cry again
+    needs gull_cry == 0 or gull_cry.ago > 3
+    | A gull cried somewhere below the rail.
+end card
+
+end area

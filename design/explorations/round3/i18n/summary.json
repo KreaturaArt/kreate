@@ -1,0 +1,109 @@
+{
+  "slug": "i18n",
+  "title": "Internationalization: line catalog, mirror scripts, or languages in the script",
+  "problem": "kreate has no story for translation. Reader-facing text also lives in quoted strings (who = \"Ned the sailor\", coin_text returning \"no coins\"), English plurals are written as {if n == 1: … / …}, items print as identifiers, glue splits sentences across cards, tags mix data and visible text, and `///` is reserved but unused. Writers who never programmed must keep a simple script, and translation offices must get files their CAT tools (memoQ, Trados, Phrase, Crowdin, Lokalise) read, with stable IDs, change tracking, context, plurals, gender and case, length limits, voice-over IDs and right-to-left support.",
+  "options": [
+    {
+      "name": "A · Line catalog",
+      "idea": "Translation is data, like subtitles: every translatable line gets a generated ID kept in a gettext template (story.pot) next to the source; each language is a PO catalog in the repository, exchanged with offices as XLIFF 2.0, PO, CSV or ICU JSON with inline code protected and context worked out by the tool. The source stays one language and only gains the shared kit: text only in | and ? lines (also as formula values), {plural n: …} by CLDR category, /// notes, a tag rule, language files for case.",
+      "example": "formula coin_text(n)\n    if n == 0: | no coins\n    else: | {plural n: one coin / {n} coins}\nend formula\n\ncard booth again\n    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.\n    /// The clerk is a woman (later lines say \"she said\").\n    do ? Knock on the glass\n        | I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.",
+      "translator_view": "<unit id=\"K7Q2M\" name=\"harbour.booth: text 1 of 1\">\n <notes><note category=\"writer\">The clerk is a woman …</note>\n  <note category=\"changed\">Before: \"…glass of the ticket booth, still.\"</note></notes>\n <segment state=\"initial\">\n  <source>A clerk sat behind the rain-streaked glass of the ticket booth<pc id=\"1\" dataRefStart=\"d1\" dataRefEnd=\"d2\">, still</pc>.</source>\n  <target>Hinter der Scheibe des Fahrkartenschalters saß <pc id=\"1\" …>noch immer</pc> eine Angestellte.</target>\n </segment></unit>\n\nmsgctxt \"M3K8F\"\nmsgid \"one coin\"\nmsgid_plural \"{n} coins\"\nmsgstr[0] \"jedna moneta\"\nmsgstr[1] \"{n} monety\"\nmsgstr[2] \"{n} monet\"\nmsgstr[3] \"{n} monety\"",
+      "pros": [
+        "Every CAT tool and TMS reads XLIFF 2.0 or PO natively: translation memory, repetitions, QA and termbases work",
+        "Writers never see an ID or a translation; the script stays one readable language",
+        "Per-line change tracking with the old English shown (gettext fuzzy and #|), which translators already know",
+        "IDs survive edits, moves and reordering, so voice-over take names stay put",
+        "Scales to many languages: a language is one more catalog",
+        "Code is protected as XLIFF inline tags, which is also the safest way to edit right-to-left text"
+      ],
+      "cons": [
+        "A tool and a committed registry (story.pot) are needed; parallel edits to one card conflict in it until `kreate lines` reruns",
+        "ID matching is a line-diff heuristic; a big rewrite retires IDs",
+        "Translators see lines, not scenes; notes, card groups and the preview soften this",
+        "In PO and CSV the inline code isn't protected; the import check catches mistakes afterwards"
+      ],
+      "goals_fit": "Only the kit touches the language: `///` is a line token (`//` plus exactly one `/`, as Zig separates `///` from `////`), taken as { NOTE } after line tokens and headers (k = 1); `plural` joins the inline-head choice after `{` (k = 1); a formula value is PROSE or an expression start (k = 1). Catalog entries are single lines of line text read by the same second scanner, and the import refuses newlines, so line independence and one-line inline logic hold. Nesting unchanged, largest k stays 2. Needs goals change G1 (`///` as notes).",
+      "verdict": "recommended"
+    },
+    {
+      "name": "B · Mirror scripts",
+      "idea": "A translation is the same script in another language: one .krt per source file and language that mirrors its areas, cards, options and guards in the same order but holds only text, with the English, notes, offer conditions and glue neighbours as tool-written comments. IDs are structural (card path and row); staleness and fallback are per card; a shape check keeps the mirror aligned with its source.",
+      "example": "// The writer writes the same source as in A (the kit only).\ncard booth again\n    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.\n    /// The clerk is a woman (later lines say \"she said\").\n    do ? Ask the clerk about the gulls\n        needs pier.gulls > 0\n        | 'They know when the boat leaves,' she said. …",
+      "translator_view": "// CHANGED on 2026-12-02. Text 1 was: A clerk sat behind the glass …\ncard booth again\n    // en: A clerk sat behind the rain-streaked glass of the ticket booth{if booth > 1: , still}.\n    // note: The clerk is a woman (later lines say \"she said\").\n    | Hinter der Scheibe des Fahrkartenschalters saß {if booth > 1: noch immer} eine Angestellte.\n\n    // en: Ask the clerk about the gulls\n    // when: after \"Watch the gulls\" on the pier (pier.gulls > 0)\n    do ? Die Angestellte nach den Möwen fragen\n\nroutine weigh(measures)\n    | Я отвесил на медных весах {measures} {plural measures: меру / меры / мер / меры}: …\nend routine",
+      "pros": [
+        "Translators read scenes in reading order, with the conditions under which lines appear: the best context of the three",
+        "No registry for text: the structure is the ID, and translation diffs read like story diffs",
+        "In-house and community translators use the writers' editor, highlighting and checker",
+        "Per-card fallback never mixes two languages inside one scene"
+      ],
+      "cons": [
+        "CAT tools don't read it natively: offices need a regex filter or a conversion to XLIFF, which turns B into A with coarser IDs",
+        "Structural IDs shift when the writer inserts a line, so voice-over needs a frozen ID map",
+        "Per-card staleness is coarse: one changed word flags the whole card",
+        "Translators edit next to code, can't merge or split lines, and edit right-to-left text with code in a plain editor"
+      ],
+      "goals_fit": "A mirror is an ordinary .krt file read by the same tokenizer and grammar (cards.md §12.7 deciding tokens, LL(2)); the shape rule is a check after parsing, like name resolution, so the grammar stays context-free. The English is in comments, which the parser never sees. Nothing is bent beyond the kit's G1.",
+      "verdict": "viable"
+    },
+    {
+      "name": "C · Languages in the script",
+      "idea": "Translation is part of the language: a language line (a language code before a line token, `de | …`, `de ? …`, `de # …`) translates the line above it. All languages live in one script, are parsed and checked together and pair by adjacency, so text needs no IDs; a lock of hashes detects stale lines, and offices get an XLIFF export whose import writes the lines back.",
+      "example": "# languages: en, de, pl\n\n    do again ? Sell the {spice_name(spice)} for {offer}\n    de ? Den {spice_name(spice)} für {offer} verkaufen\n    pl ? Sprzedaj {spice_name(spice)} za {offer} {plural offer: monetę / monety / monet / monety}\n        needs offer <= budget\n        | {name_of(who)} paid and left.\n        de | {name_of(who)} zahlte und ging.\n        pl | {name_of(who)} {if who == .lady_ash: zapłaciła i odeszła / zapłacił i odszedł}.",
+      "translator_view": "// `kreate show pl 02_market_days.krt`: the script with only English and Polish\nformula coin_text(n)\n    if n == 0: | no coins\n    pl | zero monet\n    else: | {plural n: one coin / {n} coins}\n    pl | {plural n: jedna moneta / {n} monety / {n} monet / {n} monety}\nend formula\n\nroutine weigh(measures)\n    | I weighed out {measures} {plural measures: measure / measures} on the brass scale: …\n    pl | Odważyłem na mosiężnej wadze {measures} {plural measures: miarkę / miarki / miarek / miarki}: …\nend routine",
+      "pros": [
+        "One place: a bilingual writer sees and edits both languages together",
+        "Everything is checked in one pass, and no IDs are needed for text",
+        "An edit to the English sits right above the translation it makes stale",
+        "Ideal for one or two languages in a small team"
+      ],
+      "cons": [
+        "The script grows by one line per language for every text line (01 in eight languages is about nine times the text), against writers' readability",
+        "Offices still need an export, and the import edits the writers' files while they write them",
+        "Translators need write access to the story source; every language is in every commit",
+        "Right-to-left text inside the source; language codes clash with keywords (`no`, `or`); a lock file is needed anyway"
+      ],
+      "goals_fit": "No new sigil: a language line starts with a name, so it is a code line (goals §2.4), and IDENT followed by a line token vs IDENT followed by = + - ( . decides language line vs change row (k = 2); at file top IDENT TAG vs IDENT = also at k = 2. Codes aren't looked up while parsing (§4.4). Context-free, LL(2). Strains §5.1 (small language): every translated line is a construct in the writer's source.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "ICU MessageFormat in the source",
+      "idea": "Write plurals and selects as ICU messages directly in text lines: {n, plural, one {# coin} other {# coins}}.",
+      "example": "| I went home with {coins, plural, one {# coin} other {# coins}} and a sore back.",
+      "translator_view": "msgid \"I went home with {coins, plural, one {# coin} other {# coins}} and a sore back.\"",
+      "pros": [
+        "Crowdin, Lokalise and Phrase render ICU plural and select natively"
+      ],
+      "cons": [
+        "Nested braces, `#` and `{n, plural,` are code that writers don't read",
+        "Breaks kreate's one-level inline rule and adds `#` as special inside text",
+        "A can export ICU from {plural …} anyway, so nothing is gained in the source"
+      ],
+      "goals_fit": "Bends goals §2.7–2.8: needs nested inline logic and makes `#` special inside prose.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "Use A, the line catalog, with the shared language kit, and generate B's mirror as a read-only preview. The kit (text only in | and ? lines, also as formula values; {plural n: …} by CLDR category; /// notes attached to the line above; tags data except translated_tags; language files for case) costs writers one rule and one inline form. A's PO catalogs with XLIFF, PO, CSV and ICU exports meet translation offices in their own tools, track changes per line with the old English shown, and give stable IDs for voice-over. A's weak spot is context, which B's per-card mirror supplies as `kreate preview`, read-only, so there is a single source of truth. From C comes the rule that translations are compiled and checked by the same scanner as the source.",
+  "cards_changes": [
+    "§2.2: add the NOTE line token `///`; `//!` stays the only reserved error",
+    "New §2.6 Notes: a note belongs to the line or header just above it; story notes among the top tags; elsewhere an error; never shown, never changes the story",
+    "§2.5: add the keyword `plural` (32 keywords)",
+    "§4.3: a formula's value may be a text line (`if n == 0: | no coins`, `formula stall_name = | …`); text lines are translated, quoted strings never",
+    "§4.4: weigh example uses {plural measures: measure / measures}",
+    "§5.1: tags are not translated except keys listed in `# translated_tags:`",
+    "§6.2: new inline form {plural n: …} with one choice per CLDR category of the line's language, in CLDR order; wrong count is an error",
+    "§9.1: runs of spaces in an output line become one, as in ink",
+    "§9.4: in text, values print in the line's language (decimal sign, translated item names, list separator); untranslated tags print raw",
+    "§10: languages(), set_language(code) between steps keeping all state; lines carry line ID, variant key and direction",
+    "§11.2: lexical error list drops `///`; placement error for a stray note; translation errors (dropped variation or glue, wrong plural count, unresolved name, newline)",
+    "§12: NOTE token, `plural` keyword, inline_plural, value = expr | PROSE { NOTE }, { NOTE } after headers, titles, tags and text lines; lookahead rows for notes and formula values (all k = 1)",
+    "§13, §15.5: 32 keywords; notes in the conformance table",
+    "§15: new open questions 15.7 (case and gender of values) and 15.8 (voice-over for lines with values)",
+    "New §18 Translation: what is translated, line IDs in story.pot, PO catalogs and exports, what a translation may change, changes and fallback, runtime packs, language files, voice-over, length limits, right-to-left",
+    "§17 Writer's guide: a paragraph on writing for translation",
+    "Samples: 02's customers become items shown through name_of, stall_name and spice_name become text formulas, plural replaces if-plurals, sells_spice replaces `stall_name has \"Spice\"`"
+  ],
+  "goals_changes": [
+    "G1 (needed by every design): §2 Comments item 2 becomes: \"`///` (exactly three slashes) starts a note: a line token for translators and voice actors, like Zig's doc comments. It belongs to the line or header just above it, and the parser keeps it, but it never changes what the story does. `//!` stays reserved: a tokenizer error, so giving it a meaning later can't change existing scripts.\" The Departures row and the Sigils bullet of Decided questions are updated to match (exact wording in NOTES.md §10).",
+    "G2 (recommended): §1.6 also makes Unicode's invisible direction controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) errors inside line tokens; the runtime isolates values in right-to-left text itself."
+  ]
+}

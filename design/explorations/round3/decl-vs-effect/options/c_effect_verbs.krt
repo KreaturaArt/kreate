@@ -1,0 +1,41 @@
+// Option C, effect verbs. Excerpts of 02 and 03.
+// Declarations stay `name = expr`; effects never use `=`. Five new
+// keywords: set, add, take, to, from.
+
+day = 1
+coins = START_COINS
+best_buyer = "nobody"
+
+area customer(who = "", budget = 0, spice = PEPPER, offer = price_of(PEPPER))
+
+card talk again
+    do ? Show the saffron
+        set spice to SAFFRON
+        set offer to price_of(spice)
+        weigh(2)
+
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        add offer to coins
+        take 1 from stock
+        add 1 to reputation
+        if offer >= 8: set best_buyer to who
+        customer_done()
+end card
+
+end area
+
+// 03
+here = .kitchen
+lamp = .dark
+
+card kitchen again
+    do ? Take the oil can
+        needs kitchen_holds has .oil_can
+        take .oil_can from kitchen_holds
+        add .oil_can to carrying
+end card
+
+routine light_lamp
+    add 1 to lamp                          // steps .dark to .lit
+end routine

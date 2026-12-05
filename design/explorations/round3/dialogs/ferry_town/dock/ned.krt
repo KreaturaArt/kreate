@@ -1,0 +1,23 @@
+// dock/ned.krt: old Ned on the bench.
+//
+// Ned has no conversation, only a line when the player walks past or pokes
+// him. The game starts the same area for both: start("dock.bark_ned"). The
+// area is not called `ned`: that name is the character's.
+
+area bark_ned
+
+// Once, when the news is out.
+card news
+    needs errand == .done
+    ned: (sleepy) | Mara's sailing? Hah. About time.
+    finish
+end card
+
+card doze again
+    shuffle: ned: (sleepy) | Mm. Tide's wrong.
+    else: ned: | In my day the ropes were hemp. Hemp!
+    else: | Ned snored at the gulls.
+    finish
+end card
+
+end area

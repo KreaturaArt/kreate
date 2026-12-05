@@ -1,0 +1,69 @@
+// d_bracket_group.krt: option D, a bracketed branch: `if c: (` … `)`.
+//
+// Snippets, not a story. After the `:` of a branch, `(` opens a list of rows
+// and `)` closes it (Zig's `if (c) { … }`). No row starts with `(` (cards.md
+// §5.7), so `(` after `:` is decided with one token. A text line runs to the
+// end of its line, so `)` always stands on a line of its own.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+
+card bell again
+    // ...
+    if day mod 2 == 0 and sold_out_once == no: (
+        weather_mood + 0.25
+        | It was warm, and people were in a spending mood.
+    )
+    go next_customer
+end card
+
+// --- 02, check_stock ----------------------------------------------------------
+
+routine check_stock
+    if stock <= 0: (
+        sold_out_once = yes
+        go sold_out
+    )
+end routine
+
+// --- 02, evening: the spice restock -----------------------------------------
+
+card tally again
+    // ...
+    if stall_name has "Spice" and stock < 3: (
+        stock = min(stock + 1, 5)
+        | I bought more spices from the wholesaler.
+    )
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+// --- 03, light_lamp -------------------------------------------------------------
+// One-row and bracketed branches mix in one chain.
+
+routine light_lamp
+    lamp + 1
+    if lamp == .lit: | The wick caught. The lens began to turn.
+    else if lamp == .bright: (
+        carrying - .oil_can
+        | I poured in the oil. The beam doubled.
+    )
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+
+card gallery again
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: (
+            | The ship was drifting toward the rocks.
+            learn(.ship_drifting)
+        )
+        else if known has .heard_bell: (
+            | There: a ship, riding low. Its bell had carried this far.
+            learn(.saw_ship)
+        )
+        else: | Black waves, catching the beam.
+end card

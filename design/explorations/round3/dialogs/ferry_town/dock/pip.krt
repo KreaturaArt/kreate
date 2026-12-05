@@ -1,0 +1,73 @@
+// dock/pip.krt: Pip, who runs messages, at the dock.
+//     start("dock.talk_pip")
+//
+// Pip knows Tobin's secret but only tells it once Tobin has turned the player
+// down: a needs line reads a count from Tobin's conversation, another area of
+// the same folder.
+
+area talk_pip
+
+// The first talk. The display name is worked out when each line is shown:
+// the first line says "A kid", every later one "Pip".
+card meet
+    | A kid in a coat three sizes too big skidded to a stop in front of me.
+    pip: (excited) | Are you going on the ferry? Are you? Can I come?
+    pip.met = yes
+
+    say ? 'If it ever sails.'
+        pip: (sulking) | It never sails.
+
+    say ? 'Who are you?'
+        pip: (excited) | Pip! I run messages. For coins. Or shells.
+        pip.friend + 1
+end card
+
+card hello arrival
+    if pip.friend > 0: pip: (excited) | You came back!
+    else: pip: (sulking) | Oh. It's you.
+end card
+
+card chat again
+    say secret ? 'Tobin won't give me any rope.'
+        needs errand == .asked
+        needs talk_tobin.rope > 0
+        pip: (whisper) | He's only grumpy 'cause he lost his lucky shell.
+        pip: (whisper) | I found it. Under the pier.
+        then deal
+
+    // The player can come back to the deal until they have the shell.
+    say again ? 'About that shell...'
+        needs secret > 0
+        needs errand == .asked
+        needs carrying lacks .shell
+        then deal
+
+    say again ? 'Any messages for me?'
+        pip: | {stopping: Nope. / Still nope. / I'd tell you! I would!}
+
+    do ? Bye, Pip
+        pip: | {cycle: Bye! / See you! / Don't fall in!}
+        finish
+end card
+
+card deal followup
+    pip: | You can have it. For two coins.
+
+    say ? 'Here. Two coins.'
+        needs coins >= 2
+        coins - 2
+        carrying + .shell
+        pip: (excited) | Pleasure doing business!
+
+    say ? 'It's not yours to sell, Pip.'
+        pip: (sulking) | Finders keepers.
+        pip: (sulking) | ...Fine. Take it. But you owe me.
+        carrying + .shell
+        pip.friend + 1
+
+    // A `do` title is never printed; Pip answers the gesture.
+    do ? Not now
+        pip: (sulking) | Your loss.
+end card
+
+end area

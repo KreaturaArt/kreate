@@ -1,0 +1,23 @@
+// Option G: no -1. Reading `x.ago` before x ever played is a run-time
+// error, as reading a missing value would be in Zig without `orelse`.
+// "Did it ever happen" is asked with the count, and `and` short-circuits.
+
+area lighthouse
+
+card gallery again
+    // The status quo line stops the story on the first visit, before the
+    // reader has looked: look never played.
+    //   do look again ? Look out to {if look.ago == 0: sea again / sea}
+    // It must say first that look has happened:
+    do look again ? Look out to {if look > 0 and look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+// "Looked within the last three picks". With -1 the plain form is wrongly
+// yes before the first look; here it is an error until guarded.
+card gallery_echo again
+    needs look > 0 and look.ago < 3
+    | The afterimage of the beam still swam in my eyes.
+end card
+
+end area

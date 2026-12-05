@@ -1,0 +1,137 @@
+{
+  "slug": "side-card-order",
+  "title": "Side-card order: where joined text and options appear",
+  "problem": "A side card joins every card of its area that has options: its text prints after the card's text but its options come before the card's own, in the side cards' written order. Writers must learn two orders (pile order for drawing, side-card position for the menu), can't see at a card what will join it, get side options in unrelated cards, and an option-less room card silently becomes a passage with no exits.",
+  "options": [
+    {
+      "name": "A. Status quo",
+      "idea": "Keep cards.md: side cards join every card with options; side text after, side options before the card's own, in written order.",
+      "example": "card kitchen again\n    needs here == .kitchen\n    | The kitchen.\n    do ? Take the oil can\n        ...\nend card\n\ncard mara side\n    needs people_here has .Mara\n    do again ? Ask Mara what to do\n        ...\nend card",
+      "pros": [
+        "No new syntax",
+        "Room cards stay short",
+        "Same menu as ink"
+      ],
+      "cons": [
+        "Two orders inside a step, a third meaning of position in the area",
+        "Nothing at the card shows what joins",
+        "Joins area-wide, leaking into unrelated cards",
+        "An option-less room is a passage: no exits, story runs out",
+        "The room's own key action is offered last (03's lamp room)"
+      ],
+      "goals_fit": "Meets every goal as cards.md §13 states; k <= 2.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "B. One order: side cards come after",
+      "idea": "No syntax change; side text after the card's text and side options after the card's options.",
+      "example": "// same source as A; only the rule changes\n// menu: Take the oil can, Read the logbook,\n//       Ask Tobin about the bell, Go up to the stairwell",
+      "pros": [
+        "One rule instead of two",
+        "Room actions first, as most games want",
+        "Free to implement and write"
+      ],
+      "cons": [
+        "Side-card position in the area still orders the menu",
+        "Still invisible at the card and area-wide",
+        "Option-less room still a trap",
+        "No way to put side options first",
+        "Changes 03's menu order (a second behaviour change)"
+      ],
+      "goals_fit": "Meets every goal; the grammar doesn't change.",
+      "verdict": "viable"
+    },
+    {
+      "name": "C. A `with` line at the card",
+      "idea": "A card names the side cards that join it in `with` lines among its options; their options stand where the line stands, their text follows the card's text. Only named cards join.",
+      "example": "card lamp_room again\n    needs here == .lamp_room\n    | The lamp room.\n\n    with company, mara, tobin\n\n    do ? Light the lamp\n        needs lamp == .dark\n        light_lamp()\n\n    with exits\nend card",
+      "pros": [
+        "One order, the one on the page: text first, then the menu, both top to bottom",
+        "The card shows everything that can join it; editors and debuggers get a static list",
+        "Per-card control of menu order",
+        "No area-wide leak; follow-ups join only what they name",
+        "An option-less card with a `with` line waits for a pick",
+        "03 keeps ink's behaviour exactly; 01 and 02 unchanged"
+      ],
+      "cons": [
+        "One new keyword (32)",
+        "The same `with` line repeats in every room of a simulation (as ink's `<-` lines did)",
+        "Side text still prints before the menu even when the `with` line stands after the options"
+      ],
+      "goals_fit": "No lexing change, no sigil, no mode. `with` is a keyword reserved everywhere that decides its line (§2.4, §2.5). One line, not a block; inside a card a separator like do/say (§3.6); side cards can't contain `with`, so nesting can't grow. Deciding tokens in a card body: needs, a row start, do/say/with, end (k=1); the name list goes on on `,` (k=1); largest k stays 2. Names have a visible reference form like `then C` (§4.4).",
+      "verdict": "recommended"
+    },
+    {
+      "name": "D. Per-area layout: `with` on the area header",
+      "idea": "The area header lists, in order, the side cards that join its cards with options; side parts come after the card's parts.",
+      "example": "area lighthouse with company, mara, tobin, exits\n    card kitchen again\n        ...\n    end card\n    ...\nend area",
+      "pros": [
+        "One line per area, no repetition",
+        "Join order is an explicit list, not a pile position",
+        "One order"
+      ],
+      "cons": [
+        "Still invisible at the card",
+        "Still area-wide and only cards with options",
+        "No per-card menu control",
+        "Changes 03's menu order"
+      ],
+      "goals_fit": "`with` after the area's name, shuffle and settings decides at k=1; one keyword; names cards declared later, which parsing doesn't need (§4.4).",
+      "verdict": "viable"
+    },
+    {
+      "name": "E. Option groups instead of side cards",
+      "idea": "Shared text becomes a routine used in rows; shared options become an `options NAME ... end options` group offered where a card's `with` line stands; the `side` kind goes.",
+      "example": "card kitchen again\n    needs here == .kitchen\n    | The kitchen.\n    company()\n    with mara, tobin, exits\n    do ? Take the oil can\n        ...\nend card\n\noptions mara\n    needs people_here has .Mara\n    do again ? Ask Mara what to do\n        ...\nend options",
+      "pros": [
+        "Every line, text included, appears exactly where written",
+        "Per-card control of menu order"
+      ],
+      "cons": [
+        "A second kind of block in areas that is not a card",
+        "A character is split: text in a file-scope routine, options in an area group",
+        "Routines can't see area qualities",
+        "Needs a goals.md change"
+      ],
+      "goals_fit": "New block with explicit closer (§3.1); card vs options at k=1; +2 keywords (options, with), -1 (side). goals.md's decided questions name `side` cards: replace '- `side` cards replace threads;' with '- option groups (`options … end options`, offered by `with`) and routines replace threads;'.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "F. Characters as menus",
+      "idea": "A titled side card (`card mara side ? Talk to Mara`) joins as one menu entry; picking it opens its options as the next menu.",
+      "example": "card mara side ? Talk to Mara\n    needs people_here has .Mara\n    do again ? Ask Mara what to do\n        ...\n    do again ? Never mind\nend card",
+      "pros": [
+        "Short menus with many people around",
+        "A familiar pattern in conversation-heavy games"
+      ],
+      "cons": [
+        "Opening the menu is a pick: 03's tick runs and the person may leave before the menu shows",
+        "Making it not a pick adds a runtime concept",
+        "Untitled side cards (exits) keep B's order rule",
+        "Every character needs a 'Never mind'",
+        "Changes 03's behaviour"
+      ],
+      "goals_fit": "A PROMPT after a card header is a line token after code, as on option headers; k=1; no new keyword.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "Option C: cards name the side cards that join them in `with` lines placed among their options. Side text follows the card's text and side options stand where the line stands, so the reader sees the card top to bottom: one order, visible at the card, no area-wide leak, and an option-less card can wait for a pick. One keyword, no goals change, 03 behaviour unchanged. B is the fallback without a new word; D may later be added as an area-level shorthand if repetition hurts.",
+  "cards_changes": [
+    "§1: card parts list 'options, and `end card`' -> 'options and `with` lines, and `end card`'; thread row -> 'A `side` card, named by a card's `with` line: its text and options join that card'.",
+    "§2.5 and §12.1: add keyword `with` (31 -> 32 words), Structure group.",
+    "§4.6: Options part also holds `with` lines (§4.8); `side` kind 'joins the cards whose `with` lines name it, while its `needs` hold'.",
+    "§4.7: 'Each `do`, `say` or `with` ends the previous option'; `with` lines are separators like `else`.",
+    "New §4.8 Side cards and `with`: syntax, placement among options, join while needs hold, text after the card's text, options at the line, a `with` card waits for a pick, no `with` in side cards, no duplicates, unused side card is an error.",
+    "§8.3: passage = no options and no `with` line; side cards named by the card join in written order; options collected top to bottom with a `with` line standing for its joined side cards' options.",
+    "§10: the card table lists the side cards each card's `with` lines name.",
+    "§11.1: 'Side cards named per card | 16'. §11.2: errors for a bad `with` name, a duplicate, `with` in a side card, an unused side card.",
+    "§12.4: card = ... { option | join } ...; join = \"with\" IDENT { \",\" IDENT }. §12.7: `with` among body deciders (k=1); list continuation on `,` (k=1).",
+    "§13: 32 keywords; §3.6 row names `do`/`say`/`with`. §15.5: 32 words, `with` among them. New §15.7 '`with` lines repeat'.",
+    "§16: threads -> side cards named by a `with` line where the `<-` stood; choice order -> the card's written order.",
+    "§17: writer's guide paragraph 'Options many cards share' with `with mara, exits`.",
+    "§14 (on confirmation): decision 5, side cards join by `with`."
+  ],
+  "goals_changes": [
+    "None required. Optional clarification in §3.6: 'Option headers inside a card (`do`, `say`) are separators like `else`.' -> 'Option headers inside a card (`do`, `say`) and `with` lines are separators like `else`.' (needs the maintainer's explicit yes)."
+  ]
+}

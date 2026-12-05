@@ -1,0 +1,43 @@
+// Option D (bold): time words instead of numbers.
+// Cards say what they mean in short phrases; there is no `ago` and no
+// count comparison in cards. New keywords: first, seen, just, waited, picks.
+//
+//   first           this card (or option) plays for the first time
+//   seen x          x has played at least once
+//   just x          x played since the last pick (ink: TURNS_SINCE == 0)
+//   waited N picks  N or more picks since the current visit began
+
+area harbour
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if not first: , still}.
+
+    do ? Ask the clerk about the gulls
+        needs seen pier.gulls
+        | 'They know when the boat leaves,' she said.
+end card
+
+end area
+
+area customer(who = "", budget = 0)
+
+card talk again
+    | {if waited 3 picks: {who} was starting to lose patience.}
+
+    do again ? Wait
+        | I said nothing.
+end card
+
+end area
+
+area lighthouse
+
+card gallery again
+    do look again ? Look out to {if just look: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+end area
+
+// 01's `look < 4` ("the fourth time") and `rail > 2` have no phrase: they
+// need a number again, so the numeric forms stay beside the words.

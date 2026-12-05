@@ -1,0 +1,11 @@
+// 01_last_ferry.de.lock (excerpt): design B's bookkeeping, written by `kreate translate de`.
+// Per card: the fingerprint of the English card the German was made from, the
+// fingerprint of the German card at that time, and the state. Neither the
+// writer nor the translator edits it.
+//
+// card                    english  german   state
+harbour.dusk               5e1d0c   c08a41   ok
+harbour.booth              a91f22   77c0e1   changed  // English now 3b5e90; clears when the German changes
+clerk.counter              0f6b2d   9a1c3e   ok
+clerk.return_ticket        d4e7a8   21f0b9   ok
+clerk.paid                 6c2a5f   e88d14   ok

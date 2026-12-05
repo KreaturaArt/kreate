@@ -1,0 +1,136 @@
+{
+  "slug": "decl-vs-effect",
+  "title": "Declaration or effect: one line, two meanings",
+  "problem": "`name = expr` declares a quality at file scope and in an area header, sets one in `go` settings, and is an effect inside a card. The parser is fine (position decides), but a line doesn't say what it is, and no search term finds only the declaration: qualities are the one kind of name declared without a keyword. The effect `x - v` also takes a whole expression, so `stock - price - 1` silently means `stock - (price - 1)`.",
+  "options": [
+    {
+      "name": "A. Status quo: position decides",
+      "idea": "Keep `name = expr` for both; rely on the formatter, the editor and the writer's guide.",
+      "example": "day = 1\ncoins = START_COINS\narea customer(who = \"\", budget = 0)\n...\n        coins + offer\n        if offer >= 8: best_buyer = who",
+      "pros": [
+        "No change, no keyword",
+        "Short lines",
+        "The compiler already catches nearly every misplaced line"
+      ],
+      "cons": [
+        "A line doesn't say what it is",
+        "Searching `coins =` finds every effect too",
+        "The only declaration without a keyword",
+        "The area header looks like the `go` settings that fill it"
+      ],
+      "goals_fit": "Fully: top-level IDENT is a quality (k=1); rows decided after the path by = + - ( (k=1); §4.7 unchanged.",
+      "verdict": "viable"
+    },
+    {
+      "name": "B. Declaration keyword `quality` (Zig's `var`)",
+      "idea": "Every quality is declared by a `quality` line, at file scope or at the top of an area (replacing the header parentheses). A line that starts with a name is always an effect or a use, held only by bodies.",
+      "example": "fixed START_COINS = 20\nquality day = 1\nquality coins = START_COINS\n\narea customer\n    quality who = \"\"\n    quality budget = 0\n\ncard talk again\n    do again ? Sell the spice\n        coins + offer\n        if offer >= 8: best_buyer = who",
+      "pros": [
+        "The line says what it is anywhere",
+        "`quality coins` finds the declaration; every declaration is keyword + name",
+        "Follows Zig (var/const) and ink (VAR); completes E's keyword-led code",
+        "Area header no longer mirrors `go` settings",
+        "Clear errors for effects outside bodies",
+        "One keyword, no new token, mechanical migration (~20 lines per story)"
+      ],
+      "cons": [
+        "One more keyword (32)",
+        "8 more bytes on each declaration",
+        "Loses the one-line area header that looks like ink's knot parameters",
+        "cards.md's 'every card is also a quality' needs rewording"
+      ],
+      "goals_fit": "Keyword reserved everywhere (§2.5); scope by position (§3.5); top level decided by `quality fixed kind formula host routine area` (k=1), area body by `quality card end` (k=1), max k stays 2; §4.7 holds since no top- or area-level line starts with a token that continues an expression.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "C. Effect verbs",
+      "idea": "Leave declarations bare; effects become `set x to v`, `add v to x`, `take v from x`.",
+      "example": "coins = START_COINS\n...\n        add offer to coins\n        take 1 from stock\n        if offer >= 8: set best_buyer to who\n        take .oil_can from kitchen_holds\n        add .oil_can to carrying",
+      "pros": [
+        "Reads as English line by line",
+        "No `-` precedence trap",
+        "No = vs == in cards"
+      ],
+      "cons": [
+        "Five keywords (set add take to from)",
+        "Target position varies by verb",
+        "`add 1 to lamp` reads oddly",
+        "`go` settings still set with =",
+        "Declarations still unmarked and unsearchable",
+        "Longer cards; drifts towards round 2's D"
+      ],
+      "goals_fit": "Row kind by verb (k=1); the amount ends at `to`/`from`, which no expression continues with (§4.7). Costs the most keywords (§5.1).",
+      "verdict": "rejected"
+    },
+    {
+      "name": "D. Starting values with `:` (character sheet)",
+      "idea": "Write starting values `name: value`; `name = value` always changes something.",
+      "example": "fixed DAYS: 3\nday: 1\ncoins: START_COINS\narea customer(who: \"\", budget: 0)\n...\n        coins + offer\n...\ngo customer(who = \"Pip\", budget = 4)",
+      "pros": [
+        "Zero keywords, zero new tokens",
+        "Familiar from forms and stat blocks",
+        "Header differs from the `go` line"
+      ],
+      "cons": [
+        "`:` gets a fifth meaning (if c:, else:, stopping:, kind X:, inline)",
+        "One-character difference, like = vs ==",
+        "Declarations stay keyword-less, unlike Zig and the rest of kreate",
+        "`fixed DAYS: 3` beside `formula profit = ...`"
+      ],
+      "goals_fit": "Top-level IDENT then `:` (k=1; IDENT = at top is a k=2 diagnostic); `:` never continues an expression (§4.7).",
+      "verdict": "viable"
+    },
+    {
+      "name": "E. Sheet block",
+      "idea": "Starting values live in `sheet` ... `end sheet` at file scope and at an area's top; inside, `name = expr` declares.",
+      "example": "sheet\n    day = 1\n    coins = START_COINS\nend sheet\n\narea customer\n    sheet\n        who = \"\"\n    end sheet",
+      "pros": [
+        "Labelled, grouped declarations",
+        "One keyword",
+        "Explicit nesting"
+      ],
+      "cons": [
+        "The line is still identical to an effect; the reader must still know where they are",
+        "Two extra lines per scope, a nested block per area",
+        "Search still finds every effect"
+      ],
+      "goals_fit": "`sheet` decided at k=1; closes with `end sheet` (§3.1); §4.7 holds.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "F. Tops are start-up rows",
+      "idea": "No new syntax: the file top is rows run once at start, an area top rows run on every visit; a quality exists because a top sets it.",
+      "example": "day = 1\ncoins = START_COINS\nseed_random(42)\n\narea customer\n    who = \"\"\n    budget = 0\n\ncard greet arrival",
+      "pros": [
+        "No syntax added",
+        "One meaning (set) per line",
+        "Explains area resets"
+      ],
+      "cons": [
+        "Hides declarations; still no search term",
+        "Invites global resets at an area top, which must be errors",
+        "`coins + 5` at a top must be an error though it 'is an effect'",
+        "Unlike Zig"
+      ],
+      "goals_fit": "At a top, IDENT then path then = or ( (k=1 after the path); area body IDENT/card/end (k=1); §4.7 as today.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "B: declare every quality with `quality NAME = expr`, at file scope or as lines at the top of an area (replacing the header parentheses), so a line starting with a name is always an effect or use and `quality coins` finds the declaration. Keep the ledger effects `x = v`, `x + v`, `x - v`, but let `+`/`-` take one term (a product) so `stock - price - 1` is an error, not `stock - (price - 1)`. Have the card table list each scope's qualities with spans. Uncertain: the word (`quality` vs `keep`) and giving up the one-line area header.",
+  "cards_changes": [
+    "§1: quality bullet uses `quality coins = 20`; cards and options 'count themselves' instead of 'are also qualities'",
+    "§2.5, §12.1, §13, §15.5: add keyword `quality` (31 -> 32)",
+    "§4.1: `quality name = expr` declares (global at file scope, area's at an area top); effects only in bodies; Note replaced by the keyword-led rule",
+    "§4.2: `quality lamp = .dark`",
+    "§4.5: area qualities are `quality` lines before the first card, replacing `area customer(who = \"\", ...)`",
+    "§5.2: in `x + v` / `x - v`, v is one term (a product)",
+    "§10: card table lists each scope's qualities with starting value and span",
+    "§12.3: `quality = \"quality\" IDENT \"=\" expr`; `area = \"area\" IDENT [\"shuffle\"] {quality} {card} \"end\" \"area\"`; move `setting` to §12.5",
+    "§12.5: `change = path ( \"=\" expr | (\"+\" | \"-\") product | args )`",
+    "§12.7: top level decided by keywords only; area header loses `(`; new row 'Area body: quality, card, end' (k=1)",
+    "§14: add decision 5; §15.1 marked resolved, numbering kept",
+    "§16: `VAR` -> `quality name = value`; knot parameters -> area `quality` lines set by `go`",
+    "§17: writer's guide uses `quality` lines, area qualities under `area`, and 'search for `quality coins`'"
+  ],
+  "goals_changes": []
+}

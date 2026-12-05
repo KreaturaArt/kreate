@@ -1,0 +1,101 @@
+// 02_market_days.krt (excerpt) in design C: English, German and Polish in one script.
+//
+// Language lines sit under the line they translate, also inside formulas and
+// conditional rows. A formula only one language needs lives in that
+// language's file (lang/de.krt, as in design A), because a formula here would
+// be English text that every language has to translate. name_of, summary and
+// the other unchanged parts are left out.
+
+# title: Market Days
+de # title: Markttage
+pl # title: Dni targowe
+# languages: en, de, pl
+# translated_tags: title
+/// A spice seller's three days at a country fair. First person ("I"), past tense.
+/// Coins are the only money.
+
+formula coin_text(n)
+    if n == 0: | no coins
+    de | keine Münzen
+    pl | zero monet
+    else: | {plural n: one coin / {n} coins}
+    de | {plural n: eine Münze / {n} Münzen}
+    pl | {plural n: jedna moneta / {n} monety / {n} monet / {n} monety}
+end formula
+
+formula spice_name(spice)
+    if spice == SAFFRON: | saffron
+    de | Safran
+    pl | szafran
+    else: | pepper
+    de | Pfeffer
+    pl | pieprz
+end formula
+
+routine weigh(measures)
+    | I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}.
+    de | Ich wog {measures} Maß auf der Messingwaage ab: {measures * 1.5} {plural measures * 1.5: Unze / Unzen}.
+    pl | Odważyłem na mosiężnej wadze {measures} {plural measures: miarkę / miarki / miarek / miarki}: {measures * 1.5} {plural measures * 1.5: uncję / uncje / uncji / uncji}.
+end routine
+
+area customer(who = .nobody, budget = 0, spice = PEPPER, offer = price_of(PEPPER))
+
+card talk again
+    do ? Show the saffron
+    de ? Den Safran zeigen
+    pl ? Pokaż szafran
+        spice = SAFFRON
+        offer = price_of(spice)
+        weigh(2)
+        check_stock()
+        | 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+        de | „Safran“, sagte ich. „Zwei Maß für {coin_text(offer)}.“
+        pl | – Szafran – powiedziałem. – Dwie miarki za {offer} {plural offer: monetę / monety / monet / monety}.
+
+    do again ? Sell the {spice_name(spice)} for {offer}
+    de ? Den {spice_name(spice)} für {offer} verkaufen
+    pl ? Sprzedaj {spice_name(spice)} za {offer} {plural offer: monetę / monety / monet / monety}
+        needs offer <= budget
+        check_stock()
+        coins + offer
+        stock - 1
+        reputation + 1
+        if offer >= 8: best_buyer = who
+        | {name_of(who)} paid and left.
+        de | {name_of(who)} zahlte und ging.
+        pl | {name_of(who)} {if who == .lady_ash: zapłaciła i odeszła / zapłacił i odszedł}.
+        # coins: {coins}
+        customer_done()
+end card
+
+end area
+
+area evening
+
+card tally again
+    | {summary}.
+    # scene: evening
+    if profit > 10: | A good day's work.
+    de | Ein gutes Tagwerk.
+    pl | Dobry dzień pracy.
+    else if profit > 0: | Not bad.
+    de | Nicht schlecht.
+    pl | Nieźle.
+    else: | I had lost {coin_text(-profit)}.
+    de | Ich hatte {coin_text(-profit)} verloren.
+    pl | Straciłem {-profit} {plural -profit: monetę / monety / monet / monety}.
+end card
+
+end area
+
+area ending
+
+card fair_ending
+    needs reputation >= 1
+    | I went home with {coin_text(coins)} and a sore back.
+    de | Ich ging {mit_muenzen(coins)} und mit schmerzendem Rücken nach Hause.
+    pl | Wróciłem do domu z obolałymi plecami i {coins} {plural coins: monetą / monetami / monetami / monety}.
+    finish
+end card
+
+end area

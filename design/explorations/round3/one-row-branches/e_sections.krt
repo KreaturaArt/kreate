@@ -1,0 +1,68 @@
+// e_sections.krt: option E, guarded sections as separators, like `do`.
+//
+// Snippets, not a story. `when C` starts a section of rows that runs while C
+// holds; it ends at the next `when`, `always`, `do`, `say` or `end card`, the
+// way an option ends at the next option header. `always` starts a section with
+// no condition. There is no `end when`. Sections exist only in a card's own
+// rows: an option is already a section, and sections inside options would be a
+// second level of separators, ink's weave depth again.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+// The move after the section needs `always`, or it would belong to the section.
+
+card bell again
+    // ...
+    when day mod 2 == 0 and sold_out_once == no
+        weather_mood + 0.25
+        | It was warm, and people were in a spending mood.
+    always
+        go next_customer
+end card
+
+// --- 02, check_stock ----------------------------------------------------------
+// A routine is a list of rows like a card's, so it may have sections too.
+
+routine check_stock
+    when stock <= 0
+        sold_out_once = yes
+        go sold_out
+end routine
+
+// --- 02, evening: the spice restock -----------------------------------------
+
+card tally again
+    // ...
+    when stall_name has "Spice" and stock < 3
+        stock = min(stock + 1, 5)
+        | I bought more spices from the wholesaler.
+    always
+        day + 1
+        if day > DAYS: go ending
+        go morning
+end card
+
+// --- 03, light_lamp -------------------------------------------------------------
+// Sections are separate, not a chain: each `when` is worked out on its own, so
+// the second section reads the lamp after the first one ran (no `else when`).
+
+routine light_lamp
+    lamp + 1
+    when lamp == .lit
+        | The wick caught. The lens began to turn.
+    when lamp == .bright
+        carrying - .oil_can
+        | I poured in the oil. The beam doubled.
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+// Inside an option there are no sections: the branches stay routines.
+
+card gallery again
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: see_drifting()
+        else if known has .heard_bell: see_ship()
+        else: | Black waves, catching the beam.
+end card

@@ -1,0 +1,24 @@
+// 02_market_days.ru.krt (excerpt): Russian text of 02_market_days.krt in design B.
+//
+// Russian has four plural categories (CLDR): one (1, 21, 31 …), few (2-4,
+// 22-24 …), many (0, 5-20, 25-30 …) and other (fractions: 1,5). Every
+// {plural …} in this file takes four choices in that order. Note that "one"
+// is not only 1, so it needs {n} too.
+// The narrator is masculine (see the story note): "отвесил", not "отвесила".
+
+# translation_of: 02_market_days.krt
+# language: ru
+# title: Ярмарочные дни
+// en: # title: Market Days
+
+formula coin_text(n)
+    // en: no coins
+    if n == 0: | ни одной монеты
+    // en: {plural n: one coin / {n} coins}
+    else: | {plural n: {n} монета / {n} монеты / {n} монет / {n} монеты}
+end formula
+
+routine weigh(measures)
+    // en: I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}.
+    | Я отвесил на медных весах {measures} {plural measures: меру / меры / мер / меры}: {measures * 1.5} {plural measures * 1.5: унцию / унции / унций / унции}.
+end routine

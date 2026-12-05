@@ -1,0 +1,76 @@
+// c_yes_no_names.krt: option C, a name reads as yes/no, `.times` as a count.
+//
+// Excerpts of the e-cards samples, not a whole story. ink's own idiom: a card's
+// or option's name alone is yes once it has played (`{pier.gulls: ...}` in
+// ink). How often is `x.times`; how long ago stays `x.ago`.
+//
+//   pier.gulls        yes/no: the reader has picked it (this play included)
+//   booth.times       whole number: how often, this time included
+//   look.ago          picks since it last played
+
+area harbour
+
+card booth again
+    // `booth` alone is always yes in here: it is playing. Which time it is
+    // needs the count.
+    | A clerk sat behind the glass of the ticket booth{if booth.times > 1: , still}.
+
+    do ? Ask the clerk about the gulls
+        needs pier.gulls
+        | 'They know when the boat leaves,' she said.
+end card
+
+end area
+
+area pier
+
+card look again
+    do gulls ? Watch the gulls
+        | Three gulls stood in a row, facing the boat.
+
+    do again ? Listen to the sea
+        needs look.times < 4
+        | {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+end card
+
+end area
+
+area boarding
+
+card gangway
+    | {if harbour.wander: I had seen enough of the pier. / I hadn't even looked around.}
+    | {if pier.gulls: Behind me, the gulls lifted off all at once.}
+end card
+
+card arrive followup
+    | {if clerk.paid and rail.times > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+end card
+
+end area
+
+area sold_out
+
+card crate again
+    if crate.times == 1: | 'Come back tomorrow,' I said.
+end card
+
+end area
+
+area lighthouse
+
+card gallery again
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+card tobin side
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. {if listened: I'd heard it too.}
+end card
+
+end area
+
+// Sold-out flag next to a history fact: the two now read alike, as yes/no
+// values, and neither shows who sets it.
+//     needs sold_out_once
+//     needs pier.gulls

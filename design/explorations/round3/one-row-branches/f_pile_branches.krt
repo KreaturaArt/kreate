@@ -1,0 +1,108 @@
+// f_pile_branches.krt: option F (bold), the pile is the branch.
+//
+// Snippets, not a story. No new syntax. A card without options is a passage:
+// after it plays, the next playable card of the pile is drawn in the same step
+// (cards.md §8.3). So a branch of several rows is a card of its own, guarded by
+// `needs`, placed in the pile between the card before it and the card after
+// it. Inside an option, a branch is a `then` to a `followup` card written next
+// to the card. The bold end of this option drops `if` rows from cards
+// altogether: every condition is a `needs` line.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+// bell loses its `go`; two cards follow it in the pile.
+
+area morning
+
+card start
+    seed_random(42)
+end card
+
+card bell again
+    play_sound("bell")
+    customers_today = 0
+    | The church bell {if day > 1: rang again / rang}.
+    // ... the day and square lines ...
+end card
+
+card warm_day again
+    needs day mod 2 == 0 and sold_out_once == no
+    weather_mood + 0.25
+    | It was warm, and people were in a spending mood.
+end card
+
+card open_stall again
+    go next_customer
+end card
+
+end area
+
+// --- 02, check_stock ----------------------------------------------------------
+// It runs in the middle of an option, where no card can be drawn. The effect
+// moves to the destination instead (as in option A).
+
+routine check_stock
+    if stock <= 0: go sold_out
+end routine
+
+// --- 02, evening: the spice restock -----------------------------------------
+// Each `needs` is checked once, when the card is drawn, so effect-first works.
+
+area evening
+
+card tally again
+    | {summary}.
+    # scene: evening
+    // ... the profit and average lines ...
+end card
+
+card restock again
+    needs stall_name has "Spice" and stock < 3
+    stock = min(stock + 1, 5)
+    | I bought more spices from the wholesaler.
+end card
+
+card close_day again
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+end area
+
+// --- 03, light_lamp -------------------------------------------------------------
+// A routine used inside options can't draw cards: unchanged from option A.
+
+routine light_lamp
+    lamp + 1
+    if lamp == .lit: | The wick caught. The lens began to turn.
+    if lamp == .bright: carrying - .oil_can
+    if lamp == .bright: | I poured in the oil. The beam doubled.
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+// The branches are follow-up cards next to the gallery. `then` ends the option,
+// so this works only for a branch that is the option's last row.
+// NOTE: the pile is then drawn again in the step of the pick. That needs the
+// pick to start a new step (cards.md §8.3: "a step ends at a pick"), or
+// rule 4 of §8.2 skips `tick` and `gallery` and the story runs out.
+
+card gallery again
+    needs here == .gallery
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: then ship_drifts
+        else if known has .heard_bell: then ship_sighted
+        else: | Black waves, catching the beam.
+end card
+
+card ship_drifts followup
+    | The ship was drifting toward the rocks.
+    learn(.ship_drifting)
+end card
+
+card ship_sighted followup
+    | There: a ship, riding low. Its bell had carried this far.
+    learn(.saw_ship)
+end card

@@ -1,0 +1,89 @@
+// 01_last_ferry.krt (excerpt): the harbour and the clerk, written for translation.
+//
+// Against e-cards/01_last_ferry.kr only two things change, both from the shared
+// language kit (NOTES.md, "Shared language kit"):
+// - `///` notes for translators and voice actors, under the line they explain
+//   (proposed: goals.md reserves `///` for exactly this);
+// - two story tags for the tools: which tags are translated, and how long an
+//   option title may be.
+// Every `|` and `?` line is translated. Tags are not, except `title`. Quoted
+// strings never are. The tools add the rest of the context by themselves: the
+// card and area, how often the card plays, what an `{if …}` tests, and which
+// line a glued `\` line continues with.
+
+# title: The Last Ferry
+# author: kreate design samples
+# translated_tags: title
+# option_length_max: 48
+/// Told in the first person ("I"). The narrator's gender is never stated: where your
+/// language needs one (Polish or Russian past tense), use masculine.
+
+area harbour
+/// Evening, late autumn, a small ferry harbour. The narrator wants to leave the mainland.
+
+card dusk
+    # scene: harbour
+    | The wind came off the water in long, cold breaths.
+    # mood: cold
+    | The last ferry of the day rocked at the end of the pier, {shuffle: lamps swinging / horn sighing / ropes creaking}.
+end card
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+    /// The clerk is a woman (later lines say "she said"). Tired, not unfriendly.
+
+    do ? Knock on the glass
+        | I knocked. The clerk looked up from {if booth > 1: the same / a} crossword.
+        # sfx: knock
+        go clerk
+
+    do wander ? Walk along the pier first
+        go pier
+
+    do ? Ask the clerk about the gulls
+        needs pier.gulls > 0
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+end card
+
+end area
+
+area clerk
+
+card counter again
+    | 'One crossing?' she said, not quite a question.
+
+    do ticket ? 'One ticket.'
+    /// Menu text only. The lines below are what the narrator actually says.
+        | 'One ticket,' I said, 'to the island.'
+        | 'Return?'
+        /// The clerk asks whether the narrator wants a return ticket.
+        then return_ticket
+
+    say ? 'Is it always this empty?'
+        | 'Only in winter. And autumn. And most of spring.'
+        /// Dry humour: it is nearly always empty.
+
+    say ? 'The gulls seem restless.'
+        needs harbour.wander > 0
+        | 'They always are,' she said, 'before the last boat.'
+end card
+
+card return_ticket followup
+    say ? 'No.' \
+        | I didn't explain.
+        | She raised an eyebrow, \
+        then paid
+
+    say ? 'I don't know yet.'
+        | 'Nobody does,' she said, and \
+        then paid
+end card
+
+card paid followup
+    | slid a paper ticket under the glass.
+    | The ticket was still warm from the printer.
+    # item: ticket
+    go boarding
+end card
+
+end area

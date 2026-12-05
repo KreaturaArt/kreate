@@ -1,0 +1,171 @@
+// 02_market_days.krt (excerpt): the money and plural lines, written for translation.
+//
+// Against e-cards/02_market_days.kr, these change (NOTES.md, "Shared language kit"):
+// - Text the reader sees never sits in quotes. A formula that gives back text
+//   uses `|` value lines (coin_text, spice_name, name_of, stall_name, summary),
+//   and those lines are translated like any other text line.
+// - Counts use `{plural n: one / other}` instead of `{if n == 1: … / …}`, so
+//   each language can give as many forms as it has (Polish and Russian: four).
+// - Customers are items of a kind. `# customer: {who}` now sends the game the
+//   plain name `ned` (a tag is data, never translated), and the text shows
+//   `name_of(who)`, which is translated.
+// - `stall_name has "Spice"` tested text the reader sees, which a translation
+//   would break. A yes/no quality says the same thing.
+// Unchanged parts are left out ("...").
+
+# title: Market Days
+# translated_tags: title
+/// A spice seller's three days at a country fair. First person ("I"), past tense.
+/// Coins are the only money.
+
+fixed DAYS = 3
+fixed START_COINS = 20
+fixed PEPPER = 1
+fixed SAFFRON = 2
+
+kind Customer: nobody, ned, pip, lady_ash
+
+day = 1
+coins = START_COINS
+stock = 3
+reputation = 0
+weather_mood = 0.5
+sells_spice = yes
+sold_out_once = no
+best_buyer = .nobody
+customers_today = 0
+
+formula coin_text(n)
+    if n == 0: | no coins
+    else: | {plural n: one coin / {n} coins}
+end formula
+
+formula spice_name(spice)
+    if spice == SAFFRON: | saffron
+    else: | pepper
+end formula
+
+formula name_of(customer)
+    if customer == .ned: | Ned the sailor
+    /// An old sailor, a man.
+    else if customer == .pip: | Pip
+    /// A boy of about ten.
+    else if customer == .lady_ash: | Lady Ash
+    /// A rich widow.
+    else: | nobody
+end formula
+
+formula stall_name = | Wren's Spice Stall
+formula profit = coins - START_COINS
+formula average = float(profit) / day
+formula summary = | Day {day}: {coin_text(coins)}
+
+routine weigh(measures)
+    | I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}.
+end routine
+
+// ... check_stock and customer_done as before ...
+
+area next_customer shuffle
+
+card ned again
+    go customer(who = .ned, budget = 9)
+end card
+
+card pip again
+    go customer(who = .pip, budget = 4)
+end card
+
+card lady_ash again
+    go customer(who = .lady_ash, budget = 15)
+end card
+
+end area
+
+area customer(who = .nobody, budget = 0, spice = PEPPER, offer = price_of(PEPPER))
+
+card greet arrival
+    shuffle: | {name_of(who)} wandered up to the stall.
+    # customer: {who}
+    else: | {name_of(who)} drifted over from the next stall.
+    # customer: {who}
+    else: | {name_of(who)} marched straight up to me.
+    # customer: {who}
+end card
+
+card talk again
+    | {if greet.ago > 2: {name_of(who)} was starting to lose patience.}
+
+    do ? Show the saffron
+        spice = SAFFRON
+        offer = price_of(spice)
+        weigh(2)
+        check_stock()
+        | 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+
+    do haggled ? Offer a discount
+        needs offer > 2
+        offer = max(offer - 2, 1)
+        | 'For you? {coin_text(offer)}.'
+        /// Spoken to the customer. Informal "you".
+
+    do again ? Sell the {spice_name(spice)} for {offer}
+        needs offer <= budget
+        check_stock()
+        coins + offer
+        stock - 1
+        reputation + 1
+        if offer >= 8: best_buyer = who
+        | {name_of(who)} paid and left.
+        # coins: {coins}
+        customer_done()
+
+    do ? Wave {name_of(who)} on
+        needs choice_count() < 2
+        | {name_of(who)} shrugged and walked off.
+        customer_done()
+end card
+
+end area
+
+area evening
+
+card tally again
+    | {summary}.
+    # scene: evening
+    if profit > 10: | A good day's work.
+    else if profit > 0: | Not bad.
+    else if profit == 0: | I had broken even.
+    else: | I had lost {coin_text(-profit)}.
+    if average > 0: | On average I had made {floor(average)} a day.
+    else: | I tried not to think about the average.
+    if sells_spice and stock < 3: | I bought more spices from the wholesaler.
+    if sells_spice and stock < 3: stock = min(stock + 1, 5)
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+end area
+
+area ending
+
+card good_ending
+    needs reputation >= 3 or coins >= START_COINS * 2
+    | The fair closed with my name on everyone's lips. Best customer: {name_of(best_buyer)}.
+    | Bonus for loyalty: {coin_text(triangle(reputation))}. (Turns taken: {turns()}.)
+    finish
+end card
+
+card fair_ending
+    needs reputation >= 1
+    | I went home with {coin_text(coins)} and a sore back.
+    finish
+end card
+
+card poor_ending
+    | Nobody remembered {stall_name}.
+    finish
+end card
+
+end area

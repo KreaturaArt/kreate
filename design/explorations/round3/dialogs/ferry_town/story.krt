@@ -1,0 +1,42 @@
+// story.krt: the story file of Ferry Town, two small levels of a game.
+//
+// A story is a folder. This file, story.krt, marks the folder and holds the
+// story's tags. Every other .krt file in the folder and in its subfolders
+// belongs to the story too; no line names another file.
+//
+//     ferry_town/
+//         story.krt      tags, shared state       the root scope
+//         cast.krt       the characters           the root scope
+//         dock/          level 1                  namespace `dock`
+//             mara.krt   area talk_mara           dock.talk_mara
+//             tobin.krt  area talk_tobin          dock.talk_tobin
+//             pip.krt    area talk_pip            dock.talk_pip
+//             ned.krt    area bark_ned            dock.bark_ned
+//         island/        level 2                  namespace `island`
+//             mara.krt   area talk_mara           island.talk_mara
+//
+// Files in one folder share its names, as if they were one file. A subfolder
+// sees everything above it; from outside, its names start with the folder's
+// name (`dock.talk_mara`). File names mean nothing to the story: move a card
+// to another file of the same folder and no name changes.
+//
+// The game drives the story. When the player talks to someone, the game
+// starts that person's area by its path, start("dock.talk_mara"), and shows
+// lines and options until a `finish` hands control back. The story is then
+// idle and remembers everything for the next conversation.
+//
+// The errand that ties the dock together: Mara won't sail without a new
+// mooring rope; Tobin has rope but won't part with it; Pip found the lucky
+// shell Tobin lost. Ned on the bench only ever mumbles.
+
+# title: Ferry Town
+# author: kreate design samples
+
+kind Errand: not_started, asked, has_rope, done
+kind Thing: rope, shell
+
+// Shared state. Every conversation in every level reads and changes these,
+// and the game can read them by the same names.
+errand = .not_started
+carrying = []
+coins = 2

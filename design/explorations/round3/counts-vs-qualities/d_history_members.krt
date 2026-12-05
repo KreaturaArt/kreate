@@ -1,0 +1,156 @@
+// d_history_members.krt: option D (recommended), history members.
+//
+// Excerpts of the three e-cards samples, not a whole story. Every history read
+// of the samples is here; everything else is cut. A card's or option's history
+// is read through two members of its path:
+//
+//   x.times   how many times x has played (an option: been picked), this time
+//             included, so inside the booth card `booth.times` is 1 the first time
+//   x.ago     picks since x last played: 0 until the next pick, -1 if never
+//
+// A card's or option's name alone is never a value: `booth > 1` is an error
+// ("booth is a card: write booth.times"). The name still follows `then`, and it
+// starts the paths `booth.times` and `booth.ago`.
+
+// ---------------------------------------------------------------------------
+// 01_last_ferry
+// ---------------------------------------------------------------------------
+
+area harbour
+
+// `booth.times` counts the visits to the harbour, this one included.
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth.times > 1: , still}.
+
+    do ? Knock on the glass
+        // The booth card's play is still in progress while this option runs.
+        | I knocked. The clerk looked up from {if booth.times > 1: the same / a} crossword.
+        go clerk
+
+    do wander ? Walk along the pier first
+        go pier
+
+    do ? Ask the clerk about the gulls
+        needs pier.gulls.times > 0
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+end card
+
+end area
+
+area pier
+
+card look again
+    do gulls ? Watch the gulls
+        | Three gulls stood in a row, facing the boat.
+
+    do again ? Listen to the sea
+        needs look.times < 4
+        | {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+
+    do
+        | There was nothing more to see out here.
+        go harbour
+end card
+
+end area
+
+area clerk
+
+card counter again
+    say ? 'The gulls seem restless.'
+        needs harbour.wander.times > 0
+        | 'They always are,' she said, 'before the last boat.'
+end card
+
+card paid followup
+    | slid a paper ticket under the glass.
+    go boarding
+end card
+
+end area
+
+area boarding
+
+card gangway
+    | {if harbour.wander.times > 0: I had seen enough of the pier. / I hadn't even looked around.}
+    | {if pier.gulls.times > 0: Behind me, the gulls lifted off all at once.}
+end card
+
+card rail again
+    do ? Watch the island come closer
+        needs rail.times > 1
+        then arrive
+end card
+
+card arrive followup
+    | {if clerk.paid.times > 0 and rail.times > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+    do ? Step ashore
+        finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// 02_market_days
+// ---------------------------------------------------------------------------
+
+area customer(who = "")
+
+card greet arrival
+    | {who} wandered up to the stall.
+end card
+
+card talk again
+    | {if greet.ago > 2: {who} was starting to lose patience.}
+
+    // NOTE: a plain option is picked at most once, so `haggled.times` is 0 or
+    // 1 and the ending's `> 1` branch below never shows (nor does ink's).
+    do haggled ? Offer a discount
+        | 'For you? A little less.'
+end card
+
+end area
+
+area sold_out
+
+// ink's `{once: ...}`: the first time this card plays.
+card crate again
+    | I reached for a jar and found the crate empty.
+    if crate.times == 1: | 'Come back tomorrow,' I said.
+    go ending
+end card
+
+end area
+
+area ending
+
+card good_ending
+    | {if customer.haggled.times > 1: I had haggled {customer.haggled.times} times. / I had barely haggled at all.}
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// 03_lighthouse_night
+// ---------------------------------------------------------------------------
+
+area lighthouse
+
+card stairs again
+    do listened ? Listen
+        | Under the wind, faintly: a bell. Out at sea.
+end card
+
+card gallery again
+    // `look.ago` is 0 right after the player looked: no pick since.
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+card tobin side
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' {if listened.times > 0: I'd heard it too.}
+end card
+
+end area

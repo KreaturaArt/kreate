@@ -1,0 +1,110 @@
+// Option E, option groups: no side cards at all. Shared text is a routine
+// used in the card's rows; shared options are a named group, offered where
+// a card's `with` line stands. New: the `options ... end options` block and
+// the word `with`; gone: the card kind `side`.
+//
+// Reader, turn 0, in the kitchen with Tobin:
+//   The kitchen.
+//   Tobin was here.                    <- `company()`, where it is written
+//   1. Ask Tobin about the bell        <- `with mara, tobin, exits`
+//   2. Go up to the stairwell
+//   3. Take the oil can                <- the card's own options
+//   4. Read the logbook
+
+// At file scope, with the other routines: the people who are here.
+routine company
+    if people_here != []: | {list_people(people_here)} {if count(people_here) == 1: was / were} here.
+end routine
+
+area lighthouse
+
+// intro, tick, rescue, dawn: as in e-cards/03_lighthouse_night.kr.
+
+card kitchen again
+    needs here == .kitchen
+    | The kitchen{if tide >= .high: , loud with rain against the shutters}.
+    # location: {here}
+    company()
+
+    with mara, tobin, exits
+
+    do ? Take the oil can
+        needs kitchen_holds has .oil_can
+        kitchen_holds - .oil_can
+        carrying + .oil_can
+        | It sloshed, half full.
+
+    do again ? Read the logbook
+        needs kitchen_holds has .logbook
+        stopping: | Mara's hand: lamp lit at dusk, every night for eleven years.
+        else: | Tonight's entry was blank.
+        else: | I closed the logbook.
+end card
+
+card stairs again
+    needs here == .stairs
+    stopping: | The stairs wound up into the dark.
+    # location: {here}
+    else: | The stairs again. Eighty-one steps.
+    # location: {here}
+    company()
+
+    with mara, tobin, exits
+
+    do listened ? Listen
+        | Under the wind, faintly: a bell. Out at sea.
+        learn(.heard_bell)
+end card
+
+// lamp_room and gallery: likewise, `company()` after their text and
+// `with mara, tobin, exits` before their options.
+
+// ---------------------------------------------------------------------------
+// Option groups: never drawn, no text, no count. A card offers a group's
+// options where its `with` line stands, while the group's needs hold.
+// ---------------------------------------------------------------------------
+
+options mara
+    needs people_here has .Mara
+
+    do ? Tell Mara about the ship
+        needs known has .saw_ship
+        needs known lacks .ship_drifting
+        | 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+        told + .Mara
+
+    do ? Tell Mara the ship is drifting
+        needs known has .ship_drifting
+        needs told lacks .Mara
+        | 'Then we keep the light burning,' she said. 'All night.'
+        told + .Mara
+
+    do again ? Ask Mara what to do
+        if lamp == .dark: | 'Light it. Matches are in your pocket.'
+        else if lamp == .lit: | 'Oil. Kitchen.'
+        else if lamp == .bright: | 'Watch the sea.'
+end options
+
+options tobin
+    needs people_here has .Tobin
+
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+        told + .Tobin
+
+    do ? Show Tobin what I was carrying
+        needs carrying has .oil_can or carrying has .spyglass
+        | He looked at the {carrying - .matches}. 'Busy night.'
+end options
+
+options exits
+    do again ? Go up to the {room_name(room_above)}
+        needs room_above != []
+        here = room_above
+
+    do again ? Go down to the {room_name(room_below)}
+        needs room_below != []
+        here = room_below
+end options
+
+end area

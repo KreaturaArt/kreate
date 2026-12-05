@@ -1,0 +1,121 @@
+// f_explicit_qualities.krt: option F, no automatic history.
+//
+// Excerpts of the e-cards samples, not a whole story. Cards and options keep
+// no readable count and no `ago`; option names are gone. Whatever the story
+// must remember is a quality the writer declares and sets, as in Fallen
+// London. Whether a card or option is used up is still tracked, but can't be
+// read. "The first time" in text is a `stopping` variation.
+
+watched_gulls = no
+wandered = no
+booth_visits = 0
+look_visits = 0
+heard_bell = no
+paid = no
+rail_visits = 0
+looked_at = -1
+
+area harbour
+
+card booth again
+    booth_visits + 1
+    | A clerk sat behind the glass of the ticket booth{if booth_visits > 1: , still}.
+
+    do ? Walk along the pier first
+        wandered = yes
+        go pier
+
+    do ? Ask the clerk about the gulls
+        needs watched_gulls
+        | 'They know when the boat leaves,' she said.
+end card
+
+end area
+
+area pier
+
+card look again
+    look_visits + 1
+
+    do ? Watch the gulls
+        watched_gulls = yes
+        | Three gulls stood in a row, facing the boat.
+
+    do again ? Listen to the sea
+        needs look_visits < 4
+        | {stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
+end card
+
+end area
+
+area clerk
+
+card paid followup
+    paid = yes
+    | slid a paper ticket under the glass.
+    go boarding
+end card
+
+end area
+
+area boarding
+
+card gangway
+    | {if wandered: I had seen enough of the pier. / I hadn't even looked around.}
+    | {if watched_gulls: Behind me, the gulls lifted off all at once.}
+end card
+
+card rail again
+    rail_visits + 1
+    do ? Watch the island come closer
+        needs rail_visits > 1
+        then arrive
+end card
+
+card arrive followup
+    | {if paid and rail_visits > 2: I had watched the whole crossing. / I had missed most of the crossing.}
+end card
+
+end area
+
+// 02's patience: an area quality counts the waits of this customer.
+area customer(who = "", waited = 0)
+
+card talk again
+    | {if waited > 2: {who} was starting to lose patience.}
+    waited + 1
+end card
+
+end area
+
+area sold_out
+
+// ink's `{once: ...}` is a stopping variation with an empty last choice.
+card crate again
+    | I reached for a jar and found the crate empty.
+    | {stopping: 'Come back tomorrow,' I said. / }
+end card
+
+end area
+
+area lighthouse
+
+card stairs again
+    do ? Listen
+        heard_bell = yes
+        | Under the wind, faintly: a bell. Out at sea.
+end card
+
+card gallery again
+    // 03's "again": remember the pick number, compare it with turns().
+    do again ? Look out to {if looked_at == turns(): sea again / sea}
+        looked_at = turns()
+        | Black waves, catching the beam.
+end card
+
+card tobin side
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. {if heard_bell: I'd heard it too.}
+end card
+
+end area

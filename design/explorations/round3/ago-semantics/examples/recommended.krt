@@ -1,0 +1,63 @@
+// Recommended: B (areas count too) + C (a card can't time itself), with
+// ink's numbers kept (0 while it plays, -1 if never) and a fallback that is
+// not a pick. The three sample snippets as they would stand. Fragments:
+// names the samples declare elsewhere (pier, here, carrying) are not
+// declared here.
+
+// 01: counts, unchanged. The play in progress counts: 1 the first time.
+area harbour
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+
+    do wander ? Walk along the pier first
+        go pier
+
+    do ? Ask the clerk about the gulls
+        needs pier.gulls > 0
+        | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+end card
+
+end area
+
+// 02: the patience line times the visit. It is the exact translation of
+// the ink its author meant, TURNS_SINCE(-> customer) > 2.
+area customer(who = "", budget = 0)
+
+card greet arrival
+    shuffle: | {who} wandered up to the stall.
+    # customer: {who}
+    else: | {who} drifted over from the next stall.
+    # customer: {who}
+    else: | {who} marched straight up to me.
+    # customer: {who}
+end card
+
+card talk again
+    // NOTE: ink tested TURNS_SINCE(-> customer.talk) > 2, which is 0 while
+    // talk plays, so ink never printed this line; `talk.ago` is an error
+    // here. The test is the intent, ink's TURNS_SINCE(-> customer): more
+    // than two picks since this customer arrived.
+    | {if customer.ago > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        cycle: | I said nothing.
+        else: | I rearranged the jars.
+end card
+
+end area
+
+// 03: unchanged. An option's `ago` in its own title is the time since it
+// was last picked: 0 means "at the last pick".
+area lighthouse
+
+card gallery again
+    needs here == .gallery
+    | The gallery. The wind tried to peel me off the rail.
+
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        | Black waves, catching the beam.
+end card
+
+end area

@@ -1,0 +1,158 @@
+{
+  "slug": "again-default",
+  "title": "Which cards come back by default",
+  "problem": "A card plays once unless it says again. The samples write 27 kind words (again 6 / 9 / 11, plus one arrival), 16 on cards. Every card with options carries again (9 of 9), and 6 of the other 7 again cards are passages in areas visited again and again: the kind word is predictable from the card's own shape, so it is boilerplate. Options are different: 27 of 37 are once, ink's * default.",
+  "options": [
+    {
+      "name": "A. Status quo: once unless again",
+      "idea": "Keep cards.md: a card is used up for good after it plays; again never; arrival once per visit. Options once unless again.",
+      "example": "card dusk\n    | The wind came off the water in long, cold breaths.\nend card\n\ncard booth again\n    | A clerk sat behind the glass{if booth > 1: , still}.\n    do ? Knock on the glass\n        go clerk\nend card",
+      "pros": [
+        "One sentence to learn",
+        "A missing again fails loudly (the area runs out)",
+        "Linear stories write nothing"
+      ],
+      "cons": [
+        "27 kind words in the samples (again 6 / 9 / 11), 16 on cards",
+        "again is boilerplate on every card with options (9 of 9), so it carries no information there",
+        "02 writes again on passages that mean once per visit"
+      ],
+      "goals_fit": "Meets goals.md as cards.md §13 shows: card_kind is one keyword after the name (k = 1); keywords start no row (§4.7).",
+      "verdict": "viable"
+    },
+    {
+      "name": "B. Area default (area lighthouse again), or scene/place areas",
+      "idea": "An area header sets its cards' default; a new kind word once marks exceptions. Variant: two kinds of area (scene: cards once, place: cards stay). B2 also flips the area's options.",
+      "example": "area lighthouse again\n\ncard intro once\n    seed_random(7)\n    | The storm had been building since noon.\nend card\n\ncard kitchen\n    needs here == .kitchen",
+      "pros": [
+        "Fixes 03's card headers",
+        "Small grammar change",
+        "Reads well on a deck: area next_customer shuffle again"
+      ],
+      "cons": [
+        "Saves 5 of 27 words (again 6 / 7 / 7, plus once and arrival): every 01 area and two 02 areas mix a once passage with a card with options",
+        "A card's behaviour depends on a header far away; card intro means different things in different areas",
+        "Adds once as the opposite word; B2 makes the area header change every option too"
+      ],
+      "goals_fit": "Lexing, sigils, nesting unchanged. area IDENT [shuffle] [again] [( ... )]: optional keywords after the name, k = 1; §4.7 holds. The area-kind variant adds two keywords and closers.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "C. Flip the default: cards stay unless once",
+      "idea": "Every card comes back unless it says once (arrival stays); options unchanged. C' flips options too.",
+      "example": "card dusk once\n    | The wind came off the water in long, cold breaths.\nend card\n\ncard walk once\n    | The planks were slick.\nend card\n\ncard look\n    do gulls ? Watch the gulls",
+      "pros": [
+        "Simple to state",
+        "16 words (again 2 / 2 / 6, plus 5 once and 1 arrival)",
+        "Simulations nearly free"
+      ],
+      "cons": [
+        "Every opening passage of a linear scene needs once, the most common script pays",
+        "Forgetting once fails quietly: passage text repeats after every pick",
+        "Cards and options get opposite defaults with opposite words; C' raises 01 to 10 words"
+      ],
+      "goals_fit": "Same grammar as A with once in place of again in card_kind (k = 1); no rule bent.",
+      "verdict": "viable"
+    },
+    {
+      "name": "D. Always say it: a kind word on every drawn card",
+      "idea": "No default, Zig-style explicitness: every drawn card says once, again or arrival (a rename such as always/each_visit changes neither count nor rule).",
+      "example": "card dusk once\ncard booth again\ncard bell arrival\ncard good_ending once",
+      "pros": [
+        "Fully explicit",
+        "No default to misunderstand"
+      ],
+      "cons": [
+        "37 words, the most of all options (again 6 / 9 / 11 plus 10 once, 1 arrival)",
+        "Boilerplate even where it means nothing (endings)"
+      ],
+      "goals_fit": "card IDENT card_kind with the kind required; k = 1. Strains goals §5.1's smallness for writers, breaks no rule.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "E. Shape decides, passages once per visit (ink's defaults)",
+      "idea": "A card with options comes back after every pick; a card without options (a passage) plays once per visit to its area; once (once in the story) and again (every draw, passages only) override. Options unchanged: once unless again. arrival is dropped, once takes its keyword slot.",
+      "example": "card dusk once      // harbour is visited again\n    | The wind came off the water in long, cold breaths.\nend card\n\ncard booth          // has options: comes back\n    | A clerk sat behind the glass{if booth > 1: , still}.\n    do ? Knock on the glass\n        go clerk\nend card\n\ncard tick again     // a passage on every step\n    needs turns() > 0\n    advance_world()\nend card",
+      "pros": [
+        "13 words (again 2 / 2 / 7, plus once on dusk and start); card words 17 -> 3, each meaningful",
+        "Fixes 02 as well as 03; samples' behaviour unchanged (full rewrites in this directory)",
+        "Rule is local to the card and matches ink: knot text on entry, gather loops, * once",
+        "Keyword count unchanged (once for arrival); card arrival in the guide becomes valid",
+        "Cards and options form one picture: the menu stays, its items get used up"
+      ],
+      "cons": [
+        "Two cases to learn; adding the first option to a passage changes how it plays",
+        "A one-time event passage in a revisited area replays quietly unless it says once (today's mirror mistake fails loudly)",
+        "A per-visit card with options can't be written directly (needs an area quality); unused in samples"
+      ],
+      "goals_fit": "No lexing, sigil or nesting change; once is a keyword reserved everywhere. card_kind = once | again | followup | side, decided by one token after the name (k = 1); kind words start no row and continue no expression (§4.7). The default is worked out after parsing from the parsed card, like Zig's inferred error sets; the parser sets no modes. Needs one sentence of goals.md's Decided questions changed.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "E'. Shape decides, passages once for good",
+      "idea": "As E, but a passage plays once in the whole story; arrival stays for per-visit passages; no once.",
+      "example": "card dusk\n    | The wind came off the water in long, cold breaths.\nend card\n\ncard bell arrival\n    play_sound(\"bell\")\n    go next_customer\nend card",
+      "pros": [
+        "Fixes 01 and 03 completely; once means the same for passages and options",
+        "A missing arrival fails loudly"
+      ],
+      "cons": [
+        "Leaves 02 almost as is: 7 arrival words (18 in all: again 2 / 2 / 7)",
+        "Loses ink's knot-entry behaviour"
+      ],
+      "goals_fit": "As E with card_kind = again | arrival | followup | side; k = 1; same one-sentence goals.md change, worded for arrival.",
+      "verdict": "viable"
+    },
+    {
+      "name": "F. Two card words: card and menu",
+      "idea": "The explicit form of E: a card has no options and plays once per visit; a menu has options and stays; the compiler checks the shape.",
+      "example": "card dusk once\n    | The wind came off the water in long, cold breaths.\nend card\n\nmenu booth\n    | A clerk sat behind the glass{if booth > 1: , still}.\n    do ? Knock on the glass\n        go clerk\nend menu",
+      "pros": [
+        "E's counts (13 words) with no hidden rule",
+        "An option added to a passage is a compile error, not a silent change"
+      ],
+      "cons": [
+        "Two templates break the one-card template and the pile metaphor",
+        "Turning a passage into a menu edits two lines; 15 sample headers change",
+        "One more keyword and closer (32)"
+      ],
+      "goals_fit": "Context-free, k = 1: an area holds card or menu, decided by the first token, closed by end card / end menu; options in a card are a syntax error.",
+      "verdict": "viable"
+    },
+    {
+      "name": "G. No kinds: everything stays, counts in needs",
+      "idea": "Drop once/again/arrival for cards; every card comes back and one-time cards say needs dusk == 0; per-visit uses an area quality.",
+      "example": "card dusk\n    needs dusk == 0\n    | The wind came off the water in long, cold breaths.\nend card",
+      "pros": [
+        "Fewest keywords; one mechanism"
+      ],
+      "cons": [
+        "Beginners write a condition on a counter for the most basic behaviour: cards would hold programs",
+        "Per-visit needs three lines (area quality, needs, effect); 8 extra lines in the samples"
+      ],
+      "goals_fit": "Smallest grammar (card_kind = followup | side); fits goals but cuts against cards.md's 'cards hold no programs'.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "E: the card's shape decides. A card with options comes back after every pick; a passage plays once per visit; once and again override; options stay once unless again; arrival is dropped and once takes its keyword slot. It cuts the samples from 27 kind words to 13 (17 on cards to 3) with unchanged behaviour, keeps the rule on the card, matches ink, and changes no lexing, sigil, nesting or lookahead rule. Make again on a card with options an error and show each card's derived kind in tools. Fallback if quiet replays of one-time events in revisited areas worry more than 02's words: E' (passages once for good, keep arrival).",
+  "cards_changes": [
+    "§1: 'A card plays once unless it says again' becomes 'A card without options plays once each time the reader comes to its area, and a card with options comes back after every pick until an option moves on'",
+    "§2.5 and §12.1: once replaces arrival among the 31 keywords",
+    "§4.6: new kind table (passage: once per visit; with options: every draw; once; again only on a passage; followup; side), the shape is read as written, again on a card with options is an error, note on ink's defaults; example card booth without again",
+    "§4.7: options don't follow their card's rule; an option is used up for good",
+    "§6.5: greet is 'the passage that opens the current customer's visit'",
+    "§8.1: per card, the visit number at which it last played replaces the per-arrival-card flag",
+    "§8.2 rule 3: once used up for good; passage used up until the next visit; card with options and again never used up",
+    "§8.4: playing sets the card's last visit; step 5 'A's passages are fresh again'",
+    "§11.2: placement error for again on a card with options",
+    "§12.4 and §12.7: card_kind = once | again | followup | side, k = 1",
+    "§14: new decision 5 recording the choice and the rejected area default and flip",
+    "§15.4: replaced by a new open question 'Options are used up for good' (02's Show the saffron and Wave on reach the first customer only; customer.haggled > 1 can never hold)",
+    "§16: gathers row becomes 'a card with options (card booth)'; rows added for knot text (passage once per visit) and first-entry-only text (card dusk once)",
+    "§17: guide paragraph rewritten for the two shapes, once and again; the example card arrival becomes valid",
+    "e-cards samples: once on dusk and start, nine card agains and arrival removed (as in this directory's .krt files)"
+  ],
+  "goals_changes": [
+    "Decided questions, 'Which ink features to keep': replace 'a card plays once unless it says `again`.' with 'a card without options plays once per visit to its area, a card with options comes back after every pick, and `once` or `again` on a card says otherwise.'"
+  ]
+}

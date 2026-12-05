@@ -1,0 +1,149 @@
+{
+  "slug": "dialogs",
+  "title": "Dialogs: many small conversations in a game",
+  "problem": "A game has levels with several characters and many short conversations (2-15 exchanges) that the game starts, that are revisited, and that depend on shared state. cards.md has no speaker attribution beyond tag conventions, `finish` ends the whole story, the host has no real entry points, and a story is one file. Lines need speakers and cues for UI, portraits, voice-over and translators; conversations must hand control back to the game while state lives on; a game's dialog needs many files without ink's INCLUDE (goals 2.5).",
+  "options": [
+    {
+      "name": "Speaker: spoken line with a head before the sigil",
+      "idea": "A row form `NAME: [(CUE)] | text`: the speaker (a declared character) and an optional cue sit in code before the PROSE token, one text line per head; a `|` line without a head is narration. Characters are declared once with their cues, on-screen name (a text line) and persistent qualities.",
+      "example": "character mara (calm, smiling, stern, tired)\n    | {if met: Mara / The ferrywoman}\n    met = no\n    trust = 0\nend character\n\ncard meet\n    mara: (stern) | Ferry's not running.\n    mara: | Not until someone finds me a rope.\n    | She looked back at the water.\n    mara.met = yes\nend card",
+      "pros": [
+        "Prose stays fully literal: `| Note: the ferry was late.` is narration",
+        "Speakers and cues are checked against the cast; the display name lives in one place",
+        "Translators and VO tools get speaker, cue and path per line from the compiler",
+        "Reads like a screenplay column; works as a branch: `if met: mara: | Back again?`",
+        "No new tokens or sigils; one keyword (`character`)"
+      ],
+      "cons": [
+        "Every spoken line repeats the name",
+        "Two colons in guarded lines (`else: mara: | ...`)",
+        "`say` titles (the player's lines) have no speaker",
+        "A character and an area visible from the same place can't share a name (`talk_mara`)"
+      ],
+      "goals_fit": "Lexing: IDENT `:` `(` IDENT `)` then a PROSE token, as `if c: | x` today. No new sigil; text keeps only `{ } \\` and inline `/` special (2.6, 2.8). Not a block (3). LL: after the shared path one token decides `=`/`+`/`-` effect, `(` use, `:` spoken line; after `:` it is `(` or PROSE; `do IDENT :` is a fallback's spoken row (k=2). 4.7: starts with an identifier, already a row start; neither IDENT nor `:` continues an expression.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "Speaker: tag after the line (status quo)",
+      "idea": "Attribute lines with a `# speaker: mara` tag by convention, cues with `# mood: angry`.",
+      "example": "| Ferry's not running.\n# speaker: mara\n# mood: stern",
+      "pros": [
+        "Works today, no language change",
+        "Free-form, also for crowds and one-off voices"
+      ],
+      "cons": [
+        "Unchecked: typos are silent and a forgotten tag makes the line narration",
+        "The speaker comes after the words; dialog doubles in length",
+        "Tools must know the convention"
+      ],
+      "goals_fit": "Nothing new; fits every rule.",
+      "verdict": "viable"
+    },
+    {
+      "name": "Speaker: screenplay line `mara: text` or a prefix inside the text",
+      "idea": "Either the host splits `| Mara: text` at the first colon (Yarn Spinner), or a line starting with `IDENT :` switches the tokenizer to text.",
+      "example": "| Mara: Ferry's not running.\n\n// or, without a sigil:\nmara: Ferry's not running.",
+      "pros": [
+        "The most familiar look",
+        "Shortest to type"
+      ],
+      "cons": [
+        "Prefix: `:` becomes syntax inside prose, so `| Note: ...` is misattributed",
+        "Sigil-less: `:` opens text in one place and is punctuation in `if c:` elsewhere",
+        "Guarded lines need a different form; names unchecked (prefix)"
+      ],
+      "goals_fit": "Prefix bends 2.8 (prose can't say `Name:` literally). Sigil-less breaks 2.6 (one character, two meanings) and needs keyword awareness in the tokenizer to keep `else:` code.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "Conversation: an area per character per level",
+      "idea": "The game starts the character's area; its pile is the priority list of what the character has to say now: quest beats on top, a plain `meet` card (first talk), an `arrival` greeting for later talks, an `again` topic menu whose once-only options vanish, and bark areas with a `shuffle:` row. Arrival cards play only at the start of a visit; an area's name read as a value is its visit count.",
+      "example": "area talk_mara\ncard rope_brought\n    needs carrying has .rope\n    mara: (smiling) | Tobin's. You must have charmed him.\n    finish\nend card\ncard meet ... end card          // first talk, once ever\ncard hello arrival ... end card // start of every later talk\ncard chat again\n    say where again ? 'Where would I find rope?'\n        if where == 1: mara: | Tobin, at the net sheds.\n        else: mara: (tired) | Still Tobin.\n    do ? Leave\n        finish\nend card",
+      "pros": [
+        "State picks the right conversation, not game code",
+        "One entry point per NPC per level; readable cross-conversation counts (`talk_tobin.rope > 0`)",
+        "One file shows everything a character says in a level",
+        "No syntax beyond spoken lines"
+      ],
+      "cons": [
+        "Needs the arrival tweak, which changes a decided rule",
+        "Area and character need different names (`talk_mara` vs `mara`)"
+      ],
+      "goals_fit": "No new syntax. The arrival tweak and visit counts are semantics; an area read as a value is a value path (4.4).",
+      "verdict": "recommended"
+    },
+    {
+      "name": "Ending: `finish` ends the run, the story idles",
+      "idea": "A run lasts from the host's `start(path, settings)` to `finish`; then the story is idle with all its state and the host starts the next run in any area. `stop()` ends a run from outside; `peek(path)` tells the game what an area would show (quest markers). A stand-alone reader treats the first `finish` as the end.",
+      "example": "do ? Leave her to it\n    | She was already looking at the water again.\n    finish\n\n// host:\n// start(\"dock.talk_mara\"); step(); pick(i); ... idle()\n// peek(\"dock.talk_tobin\") -> card `meet`, tags",
+      "pros": [
+        "One word; merges ink's END and DONE and their classic confusion",
+        "The samples don't change",
+        "Peek is free because needs lines can't change anything"
+      ],
+      "cons": [
+        "Ending the whole game is a quality the host reads, not a word",
+        "Changes the meaning of a decided keyword"
+      ],
+      "goals_fit": "No syntax change; runtime and host interface only.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "Files: a folder is a story, subfolders are namespaces",
+      "idea": "A story is a file, or a folder with a story file `story.krt`. Files directly in the folder share the root scope; each subfolder is a namespace named by the folder (`dock.talk_mara`); file names mean nothing; lookup goes outward through the folders; no line names a file. Each file is parsed alone, names resolved afterwards; starting values in dependency order.",
+      "example": "ferry_town/\n    story.krt     story tags, quest state   (root)\n    cast.krt      characters                (root)\n    dock/         level 1                   (dock)\n        mara.krt  area talk_mara  -> dock.talk_mara\n        pip.krt   area talk_pip   -> dock.talk_pip\n    island/       level 2                   (island)\n        mara.krt  area talk_mara  -> island.talk_mara",
+      "pros": [
+        "No ceremony: no import or include lines",
+        "Split, merge or move files within a folder without renaming anything",
+        "Level folders give the game stable, grouped paths",
+        "Per-level and per-character files both work"
+      ],
+      "cons": [
+        "Departs from Zig (file + @import): needs a goals.md wording change and a Departures row",
+        "A file can't be read in isolation; a stray .krt joins the story",
+        "A magic file name (story.krt)"
+      ],
+      "goals_fit": "No syntax, so no line-start keyword (2.5). Each file lexed and parsed alone (1, 4.4). 'Where written decides scope' becomes the folder (3.5). Departs from Zig's file-as-struct; goals Namespaces text says 'the file's scope' and must change.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "Files: Zig-style import, a file is a namespace",
+      "idea": "Each file is a namespace reached only through an explicit `import` (Zig's @import); nothing is global.",
+      "example": "cast = import(\"../cast.krt\")\nquest = import(\"../story.krt\")\n\narea talk_mara\ncard meet\n    cast.mara: (stern) | Ferry's not running.\nend card\nend area",
+      "pros": [
+        "Follows Zig exactly; every dependency is written down",
+        "A file can be understood alone"
+      ],
+      "cons": [
+        "An import line per dependency in every writer's file",
+        "`cast.mara:` on every spoken line, or alias lines",
+        "Renaming a file renames its namespace"
+      ],
+      "goals_fit": "`import` reserved everywhere, so 2.5 holds; one keyword; LL(1). No goals change.",
+      "verdict": "viable"
+    }
+  ],
+  "recommendation": "Not one file per level with cards per character, but a folder per level with an area per character. Spoken lines `mara: (stern) | text` with speakers and cues checked against `character` declarations (which also hold the on-screen name and persistent qualities like `mara.trust`); `finish` ends the run and the story idles with its state, while the host starts any area by path, can stop a run and peek at what an area would show; an area per character per level whose pile is the priority list (quest beats, meet, arrival greeting, topic menu, barks), with arrival cards only at the start of a visit and area visit counts; a story is a file or a folder with story.krt, files in a folder share its scope and subfolders are namespaces. Cost: one keyword, no sigils, one row form, two semantic tweaks, and a goals.md wording change for multi-file stories.",
+  "cards_changes": [
+    "§1, §5.4: `finish` ends the run and hands control back to the host; state is kept",
+    "§2.5, §12.1: add the keyword `character` (32 keywords)",
+    "§3.1, §3.3: folders are scopes; lookup goes outward through folders to the root; characters are a scope",
+    "§3.2: `go PATH`; an area read as a value is its visit count; `NAME:` before a text line is its speaker",
+    "New §3.5: stories of several files (story folder, story.krt, subfolders as namespaces, story tags only in the story file, per-file parsing)",
+    "§4.1: starting values in dependency order, cycles are errors; character qualities",
+    "§4.5: the host starts a run in any area; default is the story file's first area",
+    "§4.6: `arrival` plays only at the start of a visit, until a card of another kind has played",
+    "New §4.8: `character NAME (cues)` with optional display-name text line, tags and persistent qualities, closed by `end character`",
+    "§5 table, §5.7, new §5.8: spoken lines `NAME: [(CUE)] | text`, one PROSE line per head, narration otherwise; `say` titles have no speaker",
+    "§8.1, §8.3, new §8.5: runs, idle state, `start`, `stop`, restart semantics",
+    "§9.1: each line carries speaker, speaker name and cue",
+    "§10: start/step/pick/stop/idle/ran_out, peek(area), option counts, character table; drop host `go(area)`",
+    "§11: limits (areas 1024, variation sites 16384, files 1024, folder depth 8, characters 256, cues 16) and new errors",
+    "§12, §12.7: grammar for `character`, `path_row` with `spoken`, `go path`; lookahead rows",
+    "§13, §15.7-15.8, §16, §17: conformance, open questions (player's voice, stable line ids), ink mapping, writer's guide"
+  ],
+  "goals_changes": [
+    "Decided questions, Namespaces: replace 'Globals (qualities, fixed values, formulas, routines, areas) share the file's scope; an area's qualities, cards and named options share the area's.' with 'Globals (qualities, fixed values, formulas, routines, areas, characters) share the scope of the folder they are written in. A story is one file, or a folder whose files share its scope; each subfolder is a namespace of its own (`dock.talk_mara`), and no line names another file. An area's qualities, cards and named options share the area's; a character's qualities and cues share the character's.' and add '`mara:` before a text line its speaker' to the list of reference forms",
+    "Departures from Zig: add the row '| A file is a struct, reached with `@import` | A folder is a namespace; every file in it shares its scope, and nothing is imported | Writers split and move files without renaming anything, and no line names a file (§2.5 rules out ink's `INCLUDE`) |'"
+  ]
+}

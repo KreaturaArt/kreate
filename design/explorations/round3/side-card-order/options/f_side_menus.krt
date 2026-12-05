@@ -1,0 +1,60 @@
+// Option F, characters as menus: a side card with a title is one entry in
+// the menu; picking it opens the side card's own options as the next menu.
+// Side cards without a title (company, exits) join as in option B.
+//
+// Reader, turn 0, in the kitchen with Tobin:
+//   The kitchen.
+//   Tobin was here.
+//   1. Take the oil can                <- the card's own options
+//   2. Read the logbook
+//   3. Talk to Tobin                   <- one entry per titled side card
+//   4. Go up to the stairwell          <- untitled side cards, flat
+// After "Talk to Tobin" (a pick: the tick card runs and the world moves,
+// so Tobin may have left the kitchen before his menu is shown):
+//   1. Ask Tobin about the bell
+//   2. Never mind
+
+area lighthouse
+
+// intro, tick, rescue, dawn, and the four rooms: as in option A.
+
+card mara side ? Talk to Mara
+    needs people_here has .Mara
+
+    do ? Tell Mara about the ship
+        needs known has .saw_ship
+        needs known lacks .ship_drifting
+        | 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+        told + .Mara
+
+    do ? Tell Mara the ship is drifting
+        needs known has .ship_drifting
+        needs told lacks .Mara
+        | 'Then we keep the light burning,' she said. 'All night.'
+        told + .Mara
+
+    do again ? Ask Mara what to do
+        if lamp == .dark: | 'Light it. Matches are in your pocket.'
+        else if lamp == .lit: | 'Oil. Kitchen.'
+        else if lamp == .bright: | 'Watch the sea.'
+
+    do again ? Never mind
+end card
+
+card tobin side ? Talk to Tobin
+    needs people_here has .Tobin
+
+    do ? Ask Tobin about the bell
+        | 'Wreck bell,' he said. 'Means someone's out there.' {if listened > 0: I'd heard it too.}
+        told + .Tobin
+
+    do ? Show Tobin what I was carrying
+        needs carrying has .oil_can or carrying has .spyglass
+        | He looked at the {carrying - .matches}. 'Busy night.'
+
+    do again ? Never mind
+end card
+
+// company and exits: as in option A, without a title.
+
+end area

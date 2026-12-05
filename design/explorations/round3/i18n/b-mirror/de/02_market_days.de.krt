@@ -1,0 +1,106 @@
+// 02_market_days.de.krt (excerpt): German text of 02_market_days.krt in design B.
+//
+// Same rules as 01_last_ferry.de.krt. A formula that gives back text appears
+// with its conditions (read-only) and its text values; a routine with its text
+// lines. Lines without text (effects, moves, needs) are left out.
+// A mirror may start with formulas of its own (here mit_muenzen): German
+// lines can call them, the English can't.
+
+# translation_of: 02_market_days.krt
+# language: de
+# title: Markttage
+// en: # title: Market Days
+
+// "mit einer Münze", "mit 5 Münzen", "ohne eine einzige Münze": coins after
+// "mit", in the dative. Only the German uses it.
+formula mit_muenzen(n)
+    if n == 0: | ohne eine einzige Münze
+    else: | mit {plural n: einer Münze / {n} Münzen}
+end formula
+
+formula coin_text(n)
+    // en: no coins
+    // note: used after "für", "verloren", … see the lines that call coin_text
+    if n == 0: | keine Münzen
+    // en: {plural n: one coin / {n} coins}
+    else: | {plural n: eine Münze / {n} Münzen}
+end formula
+
+formula spice_name(spice)
+    // en: saffron
+    if spice == SAFFRON: | Safran
+    // en: pepper
+    else: | Pfeffer
+end formula
+
+formula name_of(customer)
+    // en: Ned the sailor
+    if customer == .ned: | Ned der Seemann
+    // en: Pip
+    else if customer == .pip: | Pip
+    // en: Lady Ash
+    else if customer == .lady_ash: | Lady Ash
+    // en: nobody
+    else: | niemand
+end formula
+
+// en: Wren's Spice Stall
+formula stall_name = | Wrens Gewürzstand
+// en: Day {day}: {coin_text(coins)}
+formula summary = | Tag {day}: {coin_text(coins)}
+
+routine weigh(measures)
+    // en: I weighed out {measures} {plural measures: measure / measures} on the brass scale: {measures * 1.5} {plural measures * 1.5: ounce / ounces}.
+    | Ich wog {measures} Maß auf der Messingwaage ab: {measures * 1.5} {plural measures * 1.5: Unze / Unzen}.
+end routine
+
+area customer
+
+card talk again
+    // en: {if greet.ago > 2: {name_of(who)} was starting to lose patience.}
+    | {if greet.ago > 2: {name_of(who)} wurde langsam ungeduldig.}
+
+    // en: Show the saffron
+    do ? Den Safran zeigen
+        // en: 'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+        | „Safran“, sagte ich. „Zwei Maß für {coin_text(offer)}.“
+
+    // en: Offer a discount
+    do haggled ? Einen Rabatt anbieten
+        // en: 'For you? {coin_text(offer)}.'
+        // note: Spoken to the customer. Informal "you".
+        | „Für dich? {offer} {plural offer: Münze / Münzen}.“
+
+    // en: Sell the {spice_name(spice)} for {offer}
+    do again ? Den {spice_name(spice)} für {offer} verkaufen
+        // en: {name_of(who)} paid and left.
+        | {name_of(who)} zahlte und ging.
+end card
+
+end area
+
+area evening
+
+card tally again
+    // en: {summary}.
+    | {summary}.
+    // en: A good day's work.
+    if profit > 10: | Ein gutes Tagwerk.
+    // en: Not bad.
+    else if profit > 0: | Nicht schlecht.
+    // en: I had broken even.
+    else if profit == 0: | Ich hatte weder gewonnen noch verloren.
+    // en: I had lost {coin_text(-profit)}.
+    else: | Ich hatte {coin_text(-profit)} verloren.
+end card
+
+end area
+
+area ending
+
+card fair_ending
+    // en: I went home with {coin_text(coins)} and a sore back.
+    | Ich ging {mit_muenzen(coins)} und mit schmerzendem Rücken nach Hause.
+end card
+
+end area

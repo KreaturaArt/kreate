@@ -1,0 +1,77 @@
+// c_when_block.krt: option C, a `when` … `end when` block next to the
+// one-row `if`.
+//
+// Snippets, not a story. `when C` opens a block of rows; `else when C` and
+// `else` are separators inside it (goals §3.6); `end when` closes it. The
+// one-row `if c: row` stays for single rows. Rows inside a `when` must not be
+// groups (no `if`, no `stopping`, no nested `when`), which keeps `else`
+// unambiguous and the nesting one level deep.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+
+card bell again
+    // ...
+    when day mod 2 == 0 and sold_out_once == no
+        weather_mood + 0.25
+        | It was warm, and people were in a spending mood.
+    end when
+    go next_customer
+end card
+
+// --- 02, check_stock ----------------------------------------------------------
+
+routine check_stock
+    when stock <= 0
+        sold_out_once = yes
+        go sold_out
+    end when
+end routine
+
+// --- 02, evening: the spice restock -----------------------------------------
+// A block's text lines form a run, as everywhere outside a group (goals §2.2).
+
+card tally again
+    // ...
+    when stall_name has "Spice" and stock < 3
+        stock = min(stock + 1, 5)
+        | I bought more spices from the wholesaler.
+    end when
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+// --- 03, light_lamp -------------------------------------------------------------
+// One branch needs two rows, so the whole chain becomes a block: a writer has
+// to switch from `if` to `when` when a branch grows.
+
+routine light_lamp
+    lamp + 1
+    when lamp == .lit
+        | The wick caught. The lens began to turn.
+    else when lamp == .bright
+        carrying - .oil_can
+        | I poured in the oil. The beam doubled.
+    end when
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+// The option now has a block inside a separator section inside a card: three
+// levels a form editor has to draw.
+
+card gallery again
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        when lamp < .lit
+            | Only darkness and spray.
+        else when known has .ship_signalling
+            | The ship was drifting toward the rocks.
+            learn(.ship_drifting)
+        else when known has .heard_bell
+            | There: a ship, riding low. Its bell had carried this far.
+            learn(.saw_ship)
+        else
+            | Black waves, catching the beam.
+        end when
+end card

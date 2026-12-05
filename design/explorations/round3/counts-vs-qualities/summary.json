@@ -1,0 +1,150 @@
+{
+  "slug": "counts-vs-qualities",
+  "title": "Counts read like qualities",
+  "problem": "A card's or option's name read as a value is its play count, so booth (a card) and coins (a quality) look the same, in plain text and diffs as well as in the editor. Behind the form: 'has it happened' must be written > 0, 'which time is this' counts the play in progress (first time == 1, before > 1, an off-by-one trap), x.ago is -1 for never, and nothing shows that a plain card's or option's count is only 0 or 1 (02's 'haggled {n} times' branch is dead). The samples' 14 history reads ask three questions: has another card or option happened (half), which time is this card playing, and how long ago.",
+  "options": [
+    {
+      "name": "A · Status quo: the name is the count",
+      "idea": "Keep cards.md: a card's or option's name read as a value is its play count, x.ago the picks since; rely on editor colouring and the guide.",
+      "example": "card booth again\n    | A clerk sat behind the glass{if booth > 1: , still}.\n    do ? Ask the clerk about the gulls\n        needs pier.gulls > 0\n    if crate == 1: | 'Come back tomorrow,' I said.",
+      "pros": [
+        "No change; ink's read counts 1:1",
+        "Shortest text",
+        "One idea: everything is a quality"
+      ],
+      "cons": [
+        "booth and coins look the same outside an editor (diffs, review, paper)",
+        "'Has it happened' is written > 0",
+        "Off-by-one trap: 'been here before' inside the card is > 1, not > 0",
+        "Hides who sets the value and that plain counts are only 0 or 1 (02's dead haggled branch)"
+      ],
+      "goals_fit": "Meets goals.md as cards.md §13 says; §4.4 met to the letter (both are value reads) but not in spirit. Lexing, sigils, nesting, LL(2) and the §4.7 boundary rule untouched.",
+      "verdict": "viable"
+    },
+    {
+      "name": "B · Prefix history words (C's seen / since)",
+      "idea": "Two keywords before a path, as in the storylet design: seen x is the count, since x the picks since it last played.",
+      "example": "| A clerk sat behind the glass{if seen booth > 1: , still}.\n    needs seen pier.gulls > 0\ndo look again ? Look out to {if since look == 0: sea again / sea}",
+      "pros": [
+        "History reads fully visible by a leading keyword",
+        "Reads acceptably for cards ('seen booth more than once')",
+        "Already designed and parsed in round 1"
+      ],
+      "cons": [
+        "Two more reserved words (33); since is a likely story word",
+        "Wrong verb for options: the reader picked, not saw, 'Offer a discount'",
+        "since look == 0 reads backwards",
+        "Still > 0 and the same off-by-one; turns the existing .ago member back into a prefix"
+      ],
+      "goals_fit": "primary = (seen | since) path, k = 1; keywords reserved everywhere (§2.5); §4.4 fully met; §4.7 holds (neither starts a row nor continues an expression). Lexing, sigils, nesting untouched.",
+      "verdict": "viable"
+    },
+    {
+      "name": "C · The name is yes/no, .times is the count",
+      "idea": "ink's idiom: a bare card or option name is yes once it has played; how often is x.times; x.ago stays.",
+      "example": "    needs pier.gulls\n| {if harbour.wander: I had seen enough. / I hadn't looked around.}\n| A clerk sat behind the glass{if booth.times > 1: , still}.\n    if crate.times == 1: | 'Come back tomorrow,' I said.",
+      "pros": [
+        "The most common read (half of them) gets shortest and plainest: needs pier.gulls",
+        "Counts become visible as .times",
+        "Matches ink habits"
+      ],
+      "cons": [
+        "pier.gulls and the yes/no quality sold_out_once still look alike",
+        "A card name means two things (yes/no in an expression, a card after then)",
+        "New trap: a card's own bare name is always yes inside it, so {if booth: , still} is wrong",
+        "{customer.haggled} prints yes"
+      ],
+      "goals_fit": "Lexing, sigils, nesting, LL(2) and §4.7 untouched; x.times is a path, k = 1. Not truthiness: the value is yes/no. §4.4 half met: counts visible, history facts still look like qualities.",
+      "verdict": "viable"
+    },
+    {
+      "name": "D · History members x.times and x.ago; the name alone is never a value",
+      "idea": "A card's or option's history is read only through members of its path, as x.ago already is: x.times (how often, this time included) joins it, and a bare card or option name in an expression is an error with a fix-it.",
+      "example": "card booth again\n    | A clerk sat behind the glass{if booth.times > 1: , still}.\n    do ? Ask the clerk about the gulls\n        needs pier.gulls.times > 0\nend card\n\n    if crate.times == 1: | 'Come back tomorrow,' I said.\n    | {if greet.ago > 2: {who} was starting to lose patience.}\n    | I had haggled {customer.haggled.times} times.",
+      "pros": [
+        "History reads always end in .times or .ago, so they can't be mistaken for qualities, even in plain text",
+        "One family with the existing .ago; editors complete both after booth.",
+        "No new keyword, sigil, token or grammar rule; LL(2) and §4.7 unchanged",
+        "A card name has one meaning everywhere: it names the card",
+        "'times' makes 'this time included' read as an ordinal (second time = times == 2), defusing the off-by-one",
+        "Diagnostics can say exactly what to write; host paths stay uniform (pier.gulls.times, look.ago)"
+      ],
+      "cons": [
+        "A few characters longer per read (pier.gulls.times > 0)",
+        "'Has it happened' is still a comparison with zero",
+        "times becomes unavailable as a name",
+        "x.ago's -1 for 'never' remains a small trap, covered by the phrasebook"
+      ],
+      "goals_fit": "Lexing (§1), sigils (§2) and nesting (§3) untouched. path = IDENT {. IDENT} unchanged, k = 1 per step, largest k stays 2; the resolver sees the times/ago member as it does ago today. §4.4 met better than today: every history read has a visible form. §4.7: . already continues an expression and no row starts with it.",
+      "verdict": "recommended"
+    },
+    {
+      "name": "E · Zig built-ins @times(x), @ago(x) (bold)",
+      "idea": "Follow Zig literally: every language-provided name takes @ (BUILTIN token = @ plus a letter; @\"...\" stays an identifier), so history is @times(x) and @ago(x), and @turns(), @random(1, 3), @seed_random(7) too.",
+      "example": "| A clerk sat behind the glass{if @times(booth) > 1: , still}.\n    needs @times(pier.gulls) > 0\ndo look again ? Look out to {if @ago(look) == 0: sea again / sea}\ncard tick again\n    needs @turns() > 0",
+      "pros": [
+        "Most Zig-faithful mechanism",
+        "Strongest §4.4 fit: provided things never look like user names",
+        "Frees every built-in name (a quality may be called count, range or value)"
+      ],
+      "cons": [
+        "@ looks like code or e-mail in the lines writers read most",
+        "Touches every built-in use, not only history",
+        "A call form for what writers think of as a fact"
+      ],
+      "goals_fit": "One new code token decided by the two bytes read (§1.5), line-independent, no new text sigil; primary = BUILTIN args, k = 1; §4.4 fully met (the fixed built-in, not a declaration, says its argument is a card); §4.7 holds (a BUILTIN may start a use row, never continues an expression).",
+      "verdict": "rejected"
+    },
+    {
+      "name": "F · No automatic history: the writer keeps every count (bold)",
+      "idea": "Drop counts, ago and option names; whatever the story must remember is a quality the writer declares and sets; 'first time' text is a stopping variation.",
+      "example": "watched_gulls = no\nbooth_visits = 0\n\ncard booth again\n    booth_visits + 1\n    | A clerk sat behind the glass{if booth_visits > 1: , still}.\n    do ? Ask the clerk about the gulls\n        needs watched_gulls",
+      "pros": [
+        "No hidden state; names say what happened in the writer's words",
+        "Smallest language; the option-name k = 2 decision disappears",
+        "The card table lists every effect"
+      ],
+      "cons": [
+        "Drops a capability the samples use (read counts, TURNS_SINCE)",
+        "01 alone gains six declarations and six effect rows",
+        "Forgotten or misplaced updates are silent bugs",
+        "ago becomes arithmetic on turns()"
+      ],
+      "goals_fit": "Lexing, sigils, nesting and §4.7 untouched; one k = 2 decision removed (others keep LL(2)); §4.4 trivially met; best §5.1 fit, but it gives up a sample capability.",
+      "verdict": "rejected"
+    },
+    {
+      "name": "G · Question words x.first, x.done (sugar on D)",
+      "idea": "Yes/no members for the common questions: booth.first (its first play), pier.gulls.done (it has played).",
+      "example": "| A clerk sat behind the glass{if not booth.first: , still}.\n    needs pier.gulls.done",
+      "pros": [
+        "Shortest yes/no reads; no > 0"
+      ],
+      "cons": [
+        "Several member words, each a disguised .times comparison",
+        "'first' shifts meaning from outside the card (played exactly once)",
+        "Not needed: .times covers every case (goals §5.1)"
+      ],
+      "goals_fit": "As D: no lexer, sigil, nesting or grammar change; members resolved like ago.",
+      "verdict": "rejected"
+    }
+  ],
+  "recommendation": "Option D: read a card's or option's history only through x.times (how often, this time included) and x.ago; its name alone is never a value, and the error proposes the fix. It removes the ambiguity in plain text at no cost in keywords, sigils, tokens or grammar (LL(2) and the §4.7 boundary rule unchanged), grows from the existing .ago, and 'times' makes the ordinal count read naturally; a writer's-guide phrasebook covers first time, been here before, never and just now. Uncertain: whether writers want a yes/no form for 'has it happened' (C or G), and whether .times is the best word.",
+  "cards_changes": [
+    "§1: every card and named option remembers its history: booth.times, look.ago (not 'is also a quality')",
+    "§2.5: the members times and ago are not keywords",
+    "§3.2: value row no longer includes counts; new row x.times, x.ago; a card's or option's name alone is never a value",
+    "§3.3: x.times and x.ago step into a card or option; booth without .times/.ago and coins.times are form errors",
+    "§4.6, §4.7, §5.5, §6.4, §16, §17 examples: booth > 1 -> booth.times > 1, pier.gulls > 0 -> pier.gulls.times > 0, look < 4 -> look.times < 4, harbour.wander > 0 -> harbour.wander.times > 0",
+    "§4.7: a named option lets the story ask harbour.wander.times and harbour.wander.ago",
+    "§5.2, §11.2: effects on x.times or x.ago are errors; no declaration may be called times or ago",
+    "§6.5 rewritten as 'History: times and ago', with 'this time included', the bare-name error, and a phrasebook table",
+    "§10: history by path (pier.gulls.times, look.ago); fix the option path example customer.talk.haggled -> customer.haggled",
+    "§13: a history read always ends in .times or .ago",
+    "§14: new decision item 5 (history members); §15.2 marked decided",
+    "Follow-up: twelve expressions and three comments in the e-cards samples; note or fix 02's dead haggled > 1 branch"
+  ],
+  "goals_changes": [
+    "Decided questions -> Namespaces, lines 142-143: replace 'A card or option name read as a value is its play count, and `x.ago` the picks since it last played.' with 'A card's or option's history has its own form too: `x.times` is how often it has played, this time included, and `x.ago` the picks since it last played; its name alone is never a value.' No numbered goal (§1-§5) changes."
+  ]
+}

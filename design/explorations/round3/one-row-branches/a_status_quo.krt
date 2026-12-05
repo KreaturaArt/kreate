@@ -1,0 +1,85 @@
+// a_status_quo.krt: option A, the card design as it is (cards.md §5.5).
+//
+// Snippets, not a story: the five sites of the brief, written with what the
+// design already has. Two house techniques cut the repetition without new
+// syntax:
+//   - a formula names a condition that two rows share (warm_day, restock_due);
+//   - an effect that always goes with a move is written at the destination
+//     (sold_out_once moves into the crate card).
+// Neither removes the ordering rule: a condition is worked out again on every
+// row, so text must come before an effect that changes what the condition reads.
+
+// --- 02, morning: the warm-weather lines -----------------------------------
+
+formula warm_day = day mod 2 == 0 and sold_out_once == no
+
+card bell again
+    // ...
+    // Text first: the effect changes weather_mood, not the condition, so the
+    // order is free here; it is kept text-first by habit.
+    if warm_day: | It was warm, and people were in a spending mood.
+    if warm_day: weather_mood + 0.25
+    go next_customer
+end card
+
+// --- 02, check_stock ----------------------------------------------------------
+// The effect moves to the card that `go sold_out` always reaches. The routine
+// is one row; it stays a routine because two options use it.
+
+routine check_stock
+    if stock <= 0: go sold_out
+end routine
+
+card crate again
+    sold_out_once = yes
+    | I reached for a jar and found the crate empty.
+    if crate == 1: | 'Come back tomorrow,' I said.
+    go evening
+end card
+
+// --- 02, evening: the spice restock -----------------------------------------
+// Still text-first: the effect raises stock, which the condition reads, so the
+// second row would not run if the effect came first.
+
+formula restock_due = stall_name has "Spice" and stock < 3
+
+card tally again
+    // ...
+    if restock_due: | I bought more spices from the wholesaler.
+    if restock_due: stock = min(stock + 1, 5)
+    day + 1
+    if day > DAYS: go ending
+    go morning
+end card
+
+// --- 03, light_lamp -------------------------------------------------------------
+
+routine light_lamp
+    lamp + 1
+    if lamp == .lit: | The wick caught. The lens began to turn.
+    if lamp == .bright: carrying - .oil_can
+    if lamp == .bright: | I poured in the oil. The beam doubled.
+end routine
+
+// --- 03, the gallery's "Look out to sea" ---------------------------------------
+// A two-row branch is a routine at the top of the file, away from the card.
+
+routine see_drifting
+    | The ship was drifting toward the rocks.
+    learn(.ship_drifting)
+end routine
+
+routine see_ship
+    | There: a ship, riding low. Its bell had carried this far.
+    learn(.saw_ship)
+end routine
+
+card gallery again
+    // ...
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        needs carrying has .spyglass
+        if lamp < .lit: | Only darkness and spray.
+        else if known has .ship_signalling: see_drifting()
+        else if known has .heard_bell: see_ship()
+        else: | Black waves, catching the beam.
+end card

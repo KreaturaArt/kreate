@@ -1,0 +1,28 @@
+// Option F: `ago` counts from the start of an unbroken run.
+// For a card or option that plays at every step in a row, `x.ago` is the
+// picks since the first play of that run, not the latest one. The literal
+// ink line then shows what its author meant.
+
+area customer(who = "", budget = 0)
+
+card talk again
+    // talk plays at every step while the customer stays, so this is the
+    // picks since the customer's first talk.
+    | {if talk.ago > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        | I said nothing.
+end card
+
+end area
+
+area lighthouse
+
+card gallery again
+    // Breaks: after looking twice in a row, the run began two picks ago,
+    // so `look.ago` is 1 and the title says "sea", not "sea again".
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+end area

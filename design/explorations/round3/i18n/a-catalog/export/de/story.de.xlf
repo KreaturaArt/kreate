@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  story.de.xlf (excerpt): what the translation office receives in design A.
+  Made by `kreate export de xliff` from story.pot and de.po; one <file> per source file.
+
+  One <group> per card, one <unit> per line, the unit id is the line ID.
+  Code is protected: {…} becomes an inline code the CAT tool shows as a tag.
+  Placeholders ({offer}) may be moved or deleted; variations ({shuffle: …})
+  and glue (\ at the end) may be moved but not deleted (canDelete="no").
+  A plural line becomes one unit per plural category of the target language.
+  state="initial" means: to do. A unit that already has a <target> but is
+  "initial" was translated before the English changed; its "changed" note
+  says how.
+-->
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0"
+       xmlns:slr="urn:oasis:names:tc:xliff:sizerestriction:2.0"
+       version="2.0" srcLang="en" trgLang="de">
+ <file id="f1" original="01_last_ferry.krt">
+  <slr:profiles generalProfile="xliff:codepoints"/>
+  <notes>
+   <note category="story">The Last Ferry. Told in the first person ("I"). The narrator's gender
+    is never stated: where your language needs one, use masculine.</note>
+  </notes>
+
+  <group id="harbour.dusk" name="harbour › dusk">
+   <notes>
+    <note category="card">Area "harbour" (evening, late autumn, a small ferry harbour; the
+     narrator wants to leave the mainland), card "dusk": plays once, at the start.</note>
+   </notes>
+   <unit id="K4F2R" name="harbour.dusk: text 2 of 2">
+    <notes>
+     <note category="code">[1]: picks one of the three endings at random, a different one each
+      time until all three were used. Keep all three and the two [/] between them.</note>
+     <note category="before">K3W9M: The wind came off the water in long, cold breaths.</note>
+    </notes>
+    <originalData>
+     <data id="d1">{shuffle:</data>
+     <data id="d2">}</data>
+     <data id="d3">/</data>
+    </originalData>
+    <segment state="translated">
+     <source>The last ferry of the day rocked at the end of the pier, <pc id="1" dataRefStart="d1" dataRefEnd="d2" canDelete="no">lamps swinging<ph id="2" dataRef="d3" canDelete="no"/>horn sighing<ph id="3" dataRef="d3" canDelete="no"/>ropes creaking</pc>.</source>
+     <target>Am Ende des Piers schaukelte die letzte Fähre des Tages, <pc id="1" dataRefStart="d1" dataRefEnd="d2" canDelete="no">die Laternen schwankten<ph id="2" dataRef="d3" canDelete="no"/>das Horn seufzte<ph id="3" dataRef="d3" canDelete="no"/>die Taue knarrten</pc>.</target>
+    </segment>
+   </unit>
+  </group>
+
+  <group id="harbour.booth" name="harbour › booth">
+   <notes>
+    <note category="card">Card "booth": comes up on every visit to the harbour.</note>
+   </notes>
+   <unit id="K7Q2M" name="harbour.booth: text 1 of 1">
+    <notes>
+     <note category="writer">The clerk is a woman (later lines say "she said"). Tired, not
+      unfriendly.</note>
+     <note category="code">[1]: its text is added from the 2nd visit on (if booth &gt; 1). Move
+      it where your sentence needs it.</note>
+     <note category="changed">The English changed after translation. Before: "A clerk sat behind
+      the glass of the ticket booth, still." Now: "rain-streaked" was added.</note>
+    </notes>
+    <originalData>
+     <data id="d1">{if booth &gt; 1:</data>
+     <data id="d2">}</data>
+    </originalData>
+    <segment state="initial">
+     <source>A clerk sat behind the rain-streaked glass of the ticket booth<pc id="1" dataRefStart="d1" dataRefEnd="d2">, still</pc>.</source>
+     <target>Hinter der Scheibe des Fahrkartenschalters saß <pc id="1" dataRefStart="d1" dataRefEnd="d2">noch immer</pc> eine Angestellte.</target>
+    </segment>
+   </unit>
+   <unit id="K8N4C" name="harbour.booth: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (do): shown in the menu only. At most 48 characters.</note>
+    </notes>
+    <segment state="initial">
+     <source>Knock on the glass</source>
+    </segment>
+   </unit>
+  </group>
+
+  <group id="clerk.return_ticket" name="clerk › return_ticket">
+   <notes>
+    <note category="card">Card "return_ticket": the answer to the clerk's 'Return?'.</note>
+   </notes>
+   <unit id="KM2V5" name="clerk.return_ticket: option title" slr:sizeRestriction="48">
+    <notes>
+     <note category="kind">Option title (say): shown in the menu, then printed as the narrator's
+      line when picked. At most 48 characters.</note>
+     <note category="glue">[1]: the game joins this to the next line: "'No.' I didn't
+      explain."</note>
+    </notes>
+    <originalData>
+     <data id="d1">\</data>
+    </originalData>
+    <segment state="translated">
+     <source xml:space="preserve">'No.' <ph id="1" dataRef="d1" canDelete="no"/></source>
+     <target xml:space="preserve">„Nein.“ <ph id="1" dataRef="d1" canDelete="no"/></target>
+    </segment>
+   </unit>
+   <unit id="KP4X2" name="clerk.return_ticket › 'No.': text 2 of 2">
+    <notes>
+     <note category="glue">[1]: ends mid-sentence. It always continues with KS7A9 (card
+      "paid"): "She raised an eyebrow, slid a paper ticket under the glass."</note>
+     <note category="before">KN3W8: I didn't explain.</note>
+    </notes>
+    <originalData>
+     <data id="d1">\</data>
+    </originalData>
+    <segment state="translated">
+     <source xml:space="preserve">She raised an eyebrow, <ph id="1" dataRef="d1" canDelete="no"/></source>
+     <target xml:space="preserve">Sie hob eine Augenbraue und <ph id="1" dataRef="d1" canDelete="no"/></target>
+    </segment>
+   </unit>
+  </group>
+
+  <group id="clerk.paid" name="clerk › paid">
+   <unit id="KS7A9" name="clerk.paid: text 1 of 2">
+    <notes>
+     <note category="glue">Starts mid-sentence. It comes after KP4X2 "She raised an eyebrow, "
+      or after KR6Z3 "'Nobody does,' she said, and ".</note>
+    </notes>
+    <segment state="translated">
+     <source>slid a paper ticket under the glass.</source>
+     <target>schob eine Fahrkarte aus Papier unter der Scheibe durch.</target>
+    </segment>
+   </unit>
+  </group>
+ </file>
+
+ <file id="f2" original="02_market_days.krt">
+  <group id="coin_text" name="formula coin_text(n)">
+   <notes>
+    <note category="formula">Text the formula gives back, used inside other lines: M7S5K
+     'Two measures for {coin_text(offer)}.', M8D4N 'For you? {coin_text(offer)}.', MA2L8
+     'I had lost {coin_text(-profit)}.', MB4F7 'I went home with {coin_text(coins)} and a sore
+     back.'</note>
+   </notes>
+   <group id="M3K8F" name="coin_text: n is not 0 (plural)">
+    <unit id="M3K8F.one" name="plural form: one (German: 1)">
+     <segment state="translated">
+      <source>one coin</source>
+      <target>eine Münze</target>
+     </segment>
+    </unit>
+    <unit id="M3K8F.other" name="plural form: other (German: 0, 2, 3 …, 1,5)">
+     <originalData>
+      <data id="d1">{n}</data>
+     </originalData>
+     <segment state="translated">
+      <source><ph id="1" dataRef="d1"/> coins</source>
+      <target><ph id="1" dataRef="d1"/> Münzen</target>
+     </segment>
+    </unit>
+   </group>
+  </group>
+ </file>
+</xliff>

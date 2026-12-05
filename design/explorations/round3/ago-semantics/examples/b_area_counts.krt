@@ -1,0 +1,57 @@
+// Option B: areas count too.
+// An area's name read as a value is its visit count, including the current
+// visit; `area.ago` is the picks since its latest visit began. These are
+// ink's knot read count and TURNS_SINCE(-> knot).
+
+// 01: unchanged. `booth` still counts the booth card, which also comes up
+// again inside one visit (after "Ask the clerk about the gulls").
+area harbour
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if booth > 1: , still}.
+    // New: the place itself. 1 on the first visit to the harbour.
+    if harbour > 1: | The booth light was still on.
+
+    do wander ? Walk along the pier first
+        go pier
+end card
+
+end area
+
+// 02: the patience line reads the area: picks since this customer arrived.
+// No arrival card is needed for it; greet stays for its text only.
+area customer(who = "", budget = 0)
+
+card greet arrival
+    | {who} wandered up to the stall.
+end card
+
+card talk again
+    | {if customer.ago > 2: {who} was starting to lose patience.}
+
+    do again ? Wait
+        | I said nothing.
+end card
+
+end area
+
+// 02's sold_out area: ink's `{once: ...}`, written as "the first visit".
+area sold_out
+
+card crate again
+    | I reached for a jar and found the crate empty.
+    if sold_out == 1: | 'Come back tomorrow,' I said.
+    go evening
+end card
+
+end area
+
+// 03: unchanged.
+area lighthouse
+
+card gallery again
+    do look again ? Look out to {if look.ago == 0: sea again / sea}
+        | Black waves, catching the beam.
+end card
+
+end area
