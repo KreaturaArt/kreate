@@ -85,11 +85,14 @@ mise run helix         # Helix with this checkout's grammar (see Editors)
   last [example/two_errors.krt](example/two_errors.krt), a scene with two mistakes. Each keeps
   its edits while another is shown. "Syntax tree" shows the tree beside the text.
 - **Syntax tree:** it scrolls with the editor; each line lists the nodes that start on the
-  source line beside it (`field: type`), indented by depth, with errors in red.
-- **Footer:** the number of parse errors (including `unclosed_inline` and `unclosed_block`; an
-  error inside another counts once), and a "Go to line:column" button for each of the first
-  four, which moves the cursor there; on the right, the cursor's line and column and the
-  number of lines.
+  source line beside it (`field: type`), indented by depth, with errors in red. It follows
+  the editor's cursor: the cursor's line is banded, and the smallest node under the cursor
+  is highlighted.
+- **Footer:** one row per parse error, up to four (including `unclosed_inline` and
+  `unclosed_block`; an error inside another counts once): a "Go to" button that moves the
+  cursor there, the line and column, and what went wrong (an unclosed `{`, a block without
+  its `end` line, a missing token, or the unexpected text). On the right of the first row,
+  the cursor's line and column and the number of lines.
 
 ```shell
 mise run run-zig-dvui                       # the samples, the showcase first
@@ -104,8 +107,8 @@ A file is read relative to where `mise` was called. From the repository root, th
 The sample's tests check that the highlight query compiles, that every capture has a colour
 and every colour is used, that the dropdown lists every sample (a given file first) and each
 opens without errors, that the tree view has a line beside each source line, that the cursor
-position counts lines and characters, and that the footer finds each error of
-`two_errors.krt`.
+position counts lines and characters, that the footer finds and describes each error of
+`two_errors.krt`, and that the tree view finds the node under the cursor.
 
 ## Editors
 

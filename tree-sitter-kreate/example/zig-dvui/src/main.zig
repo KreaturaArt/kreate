@@ -99,18 +99,36 @@ const Status = struct {
     }
 };
 
-/// Where an error starts: row and column from 0, as tree-sitter counts, and its byte.
+/// An error: where it starts (row and column from 0, as tree-sitter counts), the bytes it
+/// covers, and what kind it is.
 const Location = struct {
     row: u32,
     column: u32,
     byte: u32,
+    end_byte: u32,
+    kind: ErrorKind,
+    /// For `.missing`: the node type tree-sitter would have inserted.
+    missing_type: [*:0]const u8 = "",
 };
 
-/// Where the editor's cursor stands, for the footer; rows and columns count from 1.
+const ErrorKind = enum { syntax, missing, unclosed_inline, unclosed_block };
+
+/// Where the editor's cursor stands, for the footer (rows and columns count from 1) and for
+/// the tree view (the byte).
 const Cursor = struct {
     row: u32 = 1,
     column: u32 = 1,
     rows: u32 = 1,
+    byte: u32 = 0,
+};
+
+/// A node's word in the tree text: the node (its bytes and symbol) and where its type stands.
+const TreeEntry = struct {
+    start_byte: u32,
+    end_byte: u32,
+    symbol: u16,
+    text_start: u32,
+    text_end: u32,
 };
 
 /// The colours of the chrome around the editor.
@@ -120,6 +138,10 @@ const colors = struct {
     const dim = rgb(0x7f848e);
     const node = rgb(0x61afef);
     const field = rgb(0x5c6370);
+    /// The tree view: the cursor's row, and the node under the cursor.
+    const cursor_row = rgb(0x2c313a);
+    const cursor_node = rgb(0x3e4451);
+    const cursor_node_text = rgb(0xe5c07b);
 };
 
 /// Space around and between the panes.
@@ -145,6 +167,9 @@ var jump_to_error: ?u32 = null;
 /// bottom-aligned widgets first), so it shows the value of the frame before.
 var editor_cursor: Cursor = .{};
 var tree_text: []u8 = &.{};
+var tree_entries: std.ArrayList(TreeEntry) = .empty;
+/// The latest parse, kept to find the node under the cursor.
+var parse_tree: ?*c.TSTree = null;
 /// The tree view's scroll position, set to the editor's each frame.
 var tree_scroll: dvui.ScrollInfo = .{ .vertical = .auto, .horizontal = .auto };
 var status_parser: ?*c.TSParser = null;
@@ -212,6 +237,8 @@ fn app_deinit(_: *dvui.Window) void {
         if (document.text) |text| init.gpa.free(text);
     }
     init.gpa.free(tree_text);
+    tree_entries.deinit(init.gpa);
+    if (parse_tree) |tree| c.ts_tree_delete(tree);
     if (status_parser) |parser| c.ts_parser_delete(parser);
 }
 
@@ -328,6 +355,10 @@ fn pane_options(extra: dvui.Options) dvui.Options {
 /// and font are the editor's, so each line stands beside the source line it describes.
 fn tree_pane(viewport_y: f32) void {
     tree_scroll.viewport.y = viewport_y;
+    const under_cursor = if (parse_tree) |tree|
+        entry_at(c.ts_tree_root_node(tree), tree_entries.items, editor_cursor.byte)
+    else
+        null;
     var scroll = dvui.scrollArea(@src(), .{
         .scroll_info = &tree_scroll,
         .vertical_bar = .hide,
@@ -340,28 +371,74 @@ fn tree_pane(viewport_y: f32) void {
         .expand = .both,
     });
     defer layout.deinit();
-    add_tree_text(layout, tree_text);
+    add_tree_text(layout, tree_text, editor_cursor.row - 1, under_cursor);
 }
 
-/// Adds the tree text word by word: node types, field names (dim) and errors (red).
-fn add_tree_text(layout: *dvui.TextLayoutWidget, text: []const u8) void {
+/// Adds the tree text word by word: node types, field names (dim) and errors (red). The
+/// cursor's row gets a band, and the node under the cursor a stronger one.
+fn add_tree_text(
+    layout: *dvui.TextLayoutWidget,
+    text: []const u8,
+    cursor_row: u32,
+    under_cursor: ?TreeEntry,
+) void {
     var start: usize = 0;
+    var row: u32 = 0;
     var words: u32 = 0;
     while (start < text.len and words < tree_text_bytes_max) : (words += 1) {
-        var end = start;
-        while (end < text.len and text[end] != ' ' and text[end] != '\n') end += 1;
+        var word_end = start;
+        while (word_end < text.len and text[word_end] != ' ' and text[word_end] != '\n') {
+            word_end += 1;
+        }
+        var end = word_end;
         while (end < text.len and (text[end] == ' ' or text[end] == '\n')) end += 1;
-        const word = std.mem.trimEnd(u8, text[start..end], " \n");
-        const color = if (std.mem.endsWith(u8, word, ":"))
-            colors.field
-        else if (is_error_word(word))
-            colors.fail
-        else
-            colors.node;
-        layout.addText(text[start..end], .{ .color_text = .{ .color = color } });
+        const word = text[start..word_end];
+        const on_cursor_row = row == cursor_row;
+        const is_under_cursor = if (under_cursor) |entry| entry.text_start == start else false;
+        var options: dvui.Options = .{ .color_text = .{ .color = word_color(word) } };
+        if (is_under_cursor) {
+            options.color_text = .{ .color = colors.cursor_node_text };
+            options.color_fill = .{ .color = colors.cursor_node };
+        } else if (on_cursor_row) {
+            options.color_fill = .{ .color = colors.cursor_row };
+        }
+        if (word.len > 0) layout.addText(word, options);
+
+        const space = text[word_end..end];
+        const line_breaks: u32 = @intCast(std.mem.count(u8, space, "\n"));
+        const band = on_cursor_row and line_breaks == 0;
+        if (space.len > 0) layout.addText(space, .{
+            .color_fill = if (band) .{ .color = colors.cursor_row } else null,
+        });
+        row += line_breaks;
         start = end;
     }
     std.debug.assert(start == text.len);
+}
+
+fn word_color(word: []const u8) dvui.Color {
+    if (std.mem.endsWith(u8, word, ":")) return colors.field;
+    if (is_error_word(word)) return colors.fail;
+    return colors.node;
+}
+
+/// The tree entry of the smallest named node at `byte`, or of the nearest ancestor that has
+/// one (the root has none).
+fn entry_at(root: c.TSNode, entries: []const TreeEntry, byte: u32) ?TreeEntry {
+    var node = c.ts_node_named_descendant_for_byte_range(root, byte, byte);
+    var depth: u32 = 0;
+    while (!c.ts_node_is_null(node) and depth < nodes_visited_max) : (depth += 1) {
+        const start = c.ts_node_start_byte(node);
+        const end = c.ts_node_end_byte(node);
+        const symbol = c.ts_node_symbol(node);
+        for (entries) |entry| {
+            if (entry.start_byte == start and entry.end_byte == end and entry.symbol == symbol) {
+                return entry;
+            }
+        }
+        node = c.ts_node_parent(node);
+    }
+    return null;
 }
 
 fn is_error_word(word: []const u8) bool {
@@ -369,33 +446,57 @@ fn is_error_word(word: []const u8) bool {
         std.mem.startsWith(u8, word, "unclosed_");
 }
 
-/// Errors on the left, with a button to the first one; the cursor position on the right.
+/// One row per error (up to `errors_shown_max`), each with a Go to button, or "No errors";
+/// the cursor position on the right of the first row.
 fn footer() void {
-    var bar = dvui.box(@src(), .{ .dir = .horizontal }, .{
+    var bar = dvui.box(@src(), .{ .dir = .vertical }, .{
         .expand = .horizontal,
         .gravity_y = 1.0,
         .padding = .{ .x = pane_gap, .y = 0, .w = pane_gap, .h = pane_gap / 2 },
     });
     defer bar.deinit();
-    const color = if (status.errors == 0) colors.ok else colors.fail;
+    if (status.errors == 0) footer_row(0, null);
+    for (status.shown(), 0..) |location, index| footer_row(@intCast(index), location);
+    if (status.errors > errors_shown_max) {
+        dvui.label(@src(), "+{d} more", .{status.errors - errors_shown_max}, .{
+            .color_text = .{ .color = colors.dim },
+            .padding = .{ .x = 22 },
+        });
+    }
+}
+
+fn footer_row(index: u32, location: ?Location) void {
+    var row = dvui.box(@src(), .{ .dir = .horizontal }, .{
+        .expand = .horizontal,
+        .id_extra = index,
+    });
+    defer row.deinit();
+    const color = if (location == null) colors.ok else colors.fail;
     const dot: dvui.IconRenderOptions = .{ .fill_color = .{ .color = color } };
     dvui.icon(@src(), "status", dvui.entypo.controller_record, dot, .{
         .gravity_y = 0.5,
         .min_size_content = .{ .h = 10 },
         .margin = .{ .w = 6 },
     });
-    if (status.errors == 0) {
+    if (location) |found| {
+        if (dvui.button(@src(), "Go to", .{}, .{ .gravity_y = 0.5 })) jump_to_error = index;
+        dvui.label(@src(), "Line {d}, column {d}", .{ found.row + 1, found.column + 1 }, .{
+            .gravity_y = 0.5,
+            .color_text = .{ .color = color },
+        });
+        var buffer: [96]u8 = undefined;
+        const text = documents[selected].text orelse "";
+        dvui.labelNoFmt(@src(), describe(found, text, &buffer), .{}, .{
+            .gravity_y = 0.5,
+            .color_text = .{ .color = colors.dim },
+        });
+    } else {
         dvui.label(@src(), "No errors", .{}, .{
             .gravity_y = 0.5,
             .color_text = .{ .color = color },
         });
-    } else {
-        dvui.label(@src(), "{d} error{s}", .{
-            status.errors,
-            if (status.errors == 1) "" else "s",
-        }, .{ .gravity_y = 0.5, .color_text = .{ .color = color } });
-        error_buttons();
     }
+    if (index != 0) return;
     _ = dvui.spacer(@src(), .{ .expand = .horizontal });
     dvui.label(@src(), "Ln {d}, Col {d}  \u{00b7}  {d} lines", .{
         editor_cursor.row,
@@ -404,26 +505,29 @@ fn footer() void {
     }, .{ .gravity_y = 0.5, .color_text = .{ .color = colors.dim } });
 }
 
-/// A "Go to" button per error, up to `errors_shown_max`, labelled with its position.
-fn error_buttons() void {
-    for (status.shown(), 0..) |location, index| {
-        var buffer: [32]u8 = undefined;
-        const label = std.fmt.bufPrint(&buffer, "Go to {d}:{d}", .{
-            location.row + 1,
-            location.column + 1,
-        }) catch unreachable;
-        const pressed = dvui.button(@src(), label, .{}, .{
-            .gravity_y = 0.5,
-            .id_extra = index,
-        });
-        if (pressed) jump_to_error = @intCast(index);
-    }
-    if (status.errors > errors_shown_max) {
-        dvui.label(@src(), "+{d} more", .{status.errors - errors_shown_max}, .{
-            .gravity_y = 0.5,
-            .color_text = .{ .color = colors.dim },
-        });
-    }
+/// What went wrong at `location`, in words, written into `buffer`.
+fn describe(location: Location, text: []const u8, buffer: []u8) []const u8 {
+    std.debug.assert(buffer.len >= 64);
+    const snippet_bytes_max = 24;
+    return switch (location.kind) {
+        .unclosed_inline => "the `{` is not closed on its line",
+        .unclosed_block => "a block is missing its `end` line",
+        .missing => std.fmt.bufPrint(buffer, "missing `{s}`", .{
+            std.mem.span(location.missing_type),
+        }) catch "missing a token",
+        .syntax => blk: {
+            const start = @min(location.byte, text.len);
+            const end = @min(location.end_byte, text.len);
+            var snippet = std.mem.trim(u8, text[start..end], " \t\r\n");
+            if (std.mem.indexOfScalar(u8, snippet, '\n')) |line_end| snippet = snippet[0..line_end];
+            if (snippet.len == 0) break :blk "unexpected input";
+            const cut = snippet.len > snippet_bytes_max;
+            break :blk std.fmt.bufPrint(buffer, "unexpected `{s}{s}`", .{
+                snippet[0..@min(snippet.len, snippet_bytes_max)],
+                if (cut) "\u{2026}" else "",
+            }) catch "unexpected input";
+        },
+    };
 }
 
 /// The row and column (in characters) of byte `offset` in `text`, and its number of rows.
@@ -443,6 +547,7 @@ fn cursor_position(text: []const u8, offset: usize) Cursor {
         }
     }
     std.debug.assert(result.row <= result.rows);
+    result.byte = @intCast(at);
     return result;
 }
 
@@ -452,19 +557,26 @@ fn refresh(gpa: std.mem.Allocator, text: []const u8) !void {
     const parser = status_parser.?;
     const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
         return error.ParseFailed;
-    defer c.ts_tree_delete(tree);
     const root = c.ts_tree_root_node(tree);
     status = find_errors(root);
 
     const lines: u32 = @intCast(std.mem.count(u8, text, "\n") + 1);
-    const next = try build_tree_text(gpa, root, lines);
+    tree_entries.clearRetainingCapacity();
+    const next = try build_tree_text(gpa, root, lines, &tree_entries);
     gpa.free(tree_text);
     tree_text = next;
+    if (parse_tree) |previous| c.ts_tree_delete(previous);
+    parse_tree = tree;
 }
 
 /// One line per source line: the named nodes that start on it, in tree order, as
 /// `field: type`. The first is indented by its depth.
-fn build_tree_text(gpa: std.mem.Allocator, root: c.TSNode, lines: u32) ![]u8 {
+fn build_tree_text(
+    gpa: std.mem.Allocator,
+    root: c.TSNode,
+    lines: u32,
+    entries: *std.ArrayList(TreeEntry),
+) ![]u8 {
     std.debug.assert(lines > 0);
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(gpa);
@@ -475,7 +587,7 @@ fn build_tree_text(gpa: std.mem.Allocator, root: c.TSNode, lines: u32) ![]u8 {
     walk: while (visited < nodes_visited_max) : (visited += 1) {
         const node = c.ts_tree_cursor_current_node(&cursor);
         const shown = (c.ts_node_is_named(node) or c.ts_node_is_missing(node)) and visited > 0;
-        if (shown) try append_node(gpa, &out, &line, &cursor, node);
+        if (shown) try append_node(gpa, &out, entries, &line, &cursor, node);
         if (c.ts_tree_cursor_goto_first_child(&cursor)) continue;
         if (c.ts_tree_cursor_goto_next_sibling(&cursor)) continue;
         while (true) {
@@ -499,6 +611,7 @@ const Line = struct {
 fn append_node(
     gpa: std.mem.Allocator,
     out: *std.ArrayList(u8),
+    entries: *std.ArrayList(TreeEntry),
     line: *Line,
     cursor: *const c.TSTreeCursor,
     node: c.TSNode,
@@ -523,8 +636,16 @@ fn append_node(
         try out.appendSlice(gpa, std.mem.span(field));
         try out.appendSlice(gpa, ": ");
     }
+    const text_start: u32 = @intCast(out.items.len);
     if (c.ts_node_is_missing(node)) try out.appendSlice(gpa, "MISSING ");
     try out.appendSlice(gpa, std.mem.span(c.ts_node_type(node)));
+    try entries.append(gpa, .{
+        .start_byte = c.ts_node_start_byte(node),
+        .end_byte = c.ts_node_end_byte(node),
+        .symbol = c.ts_node_symbol(node),
+        .text_start = text_start,
+        .text_end = @intCast(out.items.len),
+    });
     line.used = true;
 }
 
@@ -541,10 +662,14 @@ fn find_errors(root: c.TSNode) Status {
         if (found) {
             if (result.errors < errors_shown_max) {
                 const point = c.ts_node_start_point(node);
+                const missing = c.ts_node_is_missing(node);
                 result.locations[result.errors] = .{
                     .row = point.row,
                     .column = point.column,
                     .byte = c.ts_node_start_byte(node),
+                    .end_byte = c.ts_node_end_byte(node),
+                    .kind = error_kind(node),
+                    .missing_type = if (missing) c.ts_node_type(node) else "",
                 };
             }
             result.errors += 1;
@@ -559,6 +684,15 @@ fn find_errors(root: c.TSNode) Status {
     }
     std.debug.assert(visited == nodes_visited_max);
     return result;
+}
+
+fn error_kind(node: c.TSNode) ErrorKind {
+    std.debug.assert(is_error(node));
+    if (c.ts_node_is_missing(node)) return .missing;
+    const kind = std.mem.span(c.ts_node_type(node));
+    if (std.mem.eql(u8, kind, "unclosed_inline")) return .unclosed_inline;
+    if (std.mem.eql(u8, kind, "unclosed_block")) return .unclosed_block;
+    return .syntax;
 }
 
 fn is_error(node: c.TSNode) bool {
@@ -688,7 +822,10 @@ test "the tree view has a line beside each source line" {
     const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
         return error.ParseFailed;
     defer c.ts_tree_delete(tree);
-    const tree_lines = try build_tree_text(testing.allocator, c.ts_tree_root_node(tree), 6);
+    var entries: std.ArrayList(TreeEntry) = .empty;
+    defer entries.deinit(testing.allocator);
+    const tree_lines =
+        try build_tree_text(testing.allocator, c.ts_tree_root_node(tree), 6, &entries);
     defer testing.allocator.free(tree_lines);
 
     var lines = std.mem.splitScalar(u8, tree_lines, '\n');
@@ -706,11 +843,12 @@ test "the tree view has a line beside each source line" {
 
 test "the cursor position counts rows and characters" {
     const text = "ab\nc\u{00e9}d\n";
-    try testing.expectEqual(Cursor{ .row = 1, .column = 1, .rows = 3 }, cursor_position(text, 0));
-    try testing.expectEqual(Cursor{ .row = 1, .column = 3, .rows = 3 }, cursor_position(text, 2));
+    const expect = testing.expectEqual;
+    try expect(Cursor{ .row = 1, .column = 1, .rows = 3, .byte = 0 }, cursor_position(text, 0));
+    try expect(Cursor{ .row = 1, .column = 3, .rows = 3, .byte = 2 }, cursor_position(text, 2));
     // After "c" and the two bytes of "é": column 3.
-    try testing.expectEqual(Cursor{ .row = 2, .column = 3, .rows = 3 }, cursor_position(text, 6));
-    try testing.expectEqual(Cursor{ .row = 3, .column = 1, .rows = 3 }, cursor_position(text, 8));
+    try expect(Cursor{ .row = 2, .column = 3, .rows = 3, .byte = 6 }, cursor_position(text, 6));
+    try expect(Cursor{ .row = 3, .column = 1, .rows = 3, .byte = 8 }, cursor_position(text, 8));
 }
 
 test "the footer finds an error" {
@@ -718,12 +856,49 @@ test "the footer finds an error" {
     const result = try parse_status(text);
     try testing.expectEqual(@as(u32, 1), result.errors);
     // An unclosed `{` is reported where its line ends.
-    try testing.expectEqual(Location{ .row = 3, .column = 15, .byte = 40 }, result.locations[0]);
+    const found = result.locations[0];
+    try testing.expectEqual(@as(u32, 3), found.row);
+    try testing.expectEqual(@as(u32, 15), found.column);
+    try testing.expectEqual(@as(u32, 40), found.byte);
+    try testing.expectEqual(ErrorKind.unclosed_inline, found.kind);
 }
 
-test "the two-error example has two errors, on lines 8 and 13" {
-    const result = try parse_status(examples[0].original);
+test "the two-error example has two errors, on lines 8 and 13, described" {
+    const text = examples[0].original;
+    const result = try parse_status(text);
     try testing.expectEqual(@as(u32, 2), result.errors);
     try testing.expectEqual(@as(u32, 7), result.locations[0].row);
     try testing.expectEqual(@as(u32, 12), result.locations[1].row);
+    var buffer: [96]u8 = undefined;
+    try testing.expectEqualStrings(
+        "the `{` is not closed on its line",
+        describe(result.locations[0], text, &buffer),
+    );
+    try testing.expectEqualStrings(
+        "unexpected `(bark)`",
+        describe(result.locations[1], text, &buffer),
+    );
+}
+
+test "the tree view finds the node under the cursor" {
+    const text = "area harbour\ncard dusk\nend card\nend area\n";
+    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
+    defer c.ts_parser_delete(parser);
+    try testing.expect(c.ts_parser_set_language(parser, language()));
+    const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
+        return error.ParseFailed;
+    defer c.ts_tree_delete(tree);
+    const root = c.ts_tree_root_node(tree);
+    var entries: std.ArrayList(TreeEntry) = .empty;
+    defer entries.deinit(testing.allocator);
+    const tree_lines = try build_tree_text(testing.allocator, root, 5, &entries);
+    defer testing.allocator.free(tree_lines);
+
+    // The cursor inside "dusk": the card's name.
+    const entry = entry_at(root, entries.items, 20).?;
+    try testing.expectEqualStrings("identifier", tree_lines[entry.text_start..entry.text_end]);
+    try testing.expectEqual(@as(u32, 18), entry.start_byte);
+    // The cursor on `end card`'s `end`: no node of its own, so the card.
+    const card = entry_at(root, entries.items, 23).?;
+    try testing.expectEqualStrings("card", tree_lines[card.text_start..card.text_end]);
 }
