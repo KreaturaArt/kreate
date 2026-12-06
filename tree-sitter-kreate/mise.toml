@@ -88,6 +88,12 @@ zig build
 zig build test
 '''
 
+[tasks.helix]
+description = "Start Helix with this checkout's kreate grammar; arguments go to hx"
+dir = "{{cwd}}"
+raw_args = true
+run = "{{config_root}}/scripts/helix.sh"
+
 [tasks.ci]
 description = "Run every check, one after another"
 # In order, not as `depends`: check-generated rewrites src/ while the others compile and load

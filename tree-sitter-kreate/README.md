@@ -71,6 +71,7 @@ mise run test-corpus   # test/corpus
 mise run test-c        # C library, with make and CMake
 mise run test-zig      # Zig package and its tests
 mise run test-zig-dvui # the dvui editor sample
+mise run helix         # Helix with this checkout's grammar (see Editors)
 ```
 
 ## The dvui editor sample
@@ -107,8 +108,22 @@ repository.
 
 ### Helix
 
-Tried with Helix 25.07: the grammar builds and every query compiles. Add to
-`~/.config/helix/languages.toml`:
+To try this checkout's grammar without setting anything up:
+
+```shell
+mise //tree-sitter-kreate:helix samples/story/fair/fair.krt   # from the repository root
+mise run helix ../samples/00_showcase.krt                     # from tree-sitter-kreate/
+```
+
+[scripts/helix.sh](scripts/helix.sh) builds a Helix config under `target/helix/`: links to
+your config files and runtime files, your `languages.toml` with kreate added, the grammar built
+from `src/`, and a link to `queries/`, so query edits show the next time Helix starts. It runs
+`hx` with `XDG_CONFIG_HOME` pointing there; programs Helix starts, such as language servers,
+see that directory too. Your own config is not changed. Every argument goes to `hx`
+(`mise run helix --health kreate`).
+
+To install the grammar for good, tried with Helix 25.07 (the grammar builds and every query
+compiles), add to `~/.config/helix/languages.toml`:
 
 ```toml
 [[language]]
