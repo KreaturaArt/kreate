@@ -148,9 +148,10 @@ scanner then reads the token's bytes, as Zig decodes string escapes after tokeni
 1. Only `{`, `}` and `\` are special. Everything else is literal, including `#`, `|`, `?`, `[`,
    `]`, `->`, `<-`, `//`, quotes and URLs. A NOTE holds no inline logic; its bytes are literal.
 2. Escapes: `\{`, `\}`, `\\` and `\/`, valid anywhere in text. Any other byte after `\` is an
-   error, except at the end of the token.
+   error, except at the end of the token (trailing spaces aside, rule 3).
 3. A `\` as the last byte of a PROSE token, or of the PROMPT of a `say` option, is **glue**
-   (§9.3). Glue at the end of a TAG or a `do` option's PROMPT is an error.
+   (§9.3). Trailing spaces are dropped first (§2.2.1), so a `\` followed only by spaces is glue
+   too. Glue at the end of a TAG or a `do` option's PROMPT is an error.
 4. `{` opens **inline logic** (§6.2). Its head, up to the `:` of a text form, is code (§2.4).
    After that `:` come **text choices**: unquoted text separated by `/`, in which `{` opens
    inline logic again, up to 3 braces deep. Inline logic can't cross the end of the line.
@@ -794,7 +795,8 @@ Inside `{ }` in a PROSE, PROMPT or TAG token:
    and is an expression: `{@times(booth)}`. A **text form** takes `:` and the text choices
    after it, and `( )` only when it has inputs: `{@em: tragedy}`, `{@plural(n): … / …}`. A
    **marker** takes `( )` and no `:`, and prints nothing: `{@pause(0.5)}`. After `{` and a
-   built-in with its arguments, `:` decides that it is a text form.
+   built-in with its arguments, `:` decides that it is a text form. A built-in in inline
+   logic always has `( )`, `:` or both: `{@em}` is a syntax error.
 2. Text choices are unquoted and trimmed at both ends. Write the line as it reads; the spacing
    rule of §9.2 removes the space an empty form leaves.
 3. A choice may hold inline logic again, up to 3 braces deep: `{if c: {name_of(who)} waved}`.
@@ -1517,7 +1519,7 @@ error, at compile or link time where it can be known.
       area's draw word stands.
 4. **Placement:**
    1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
-      `wants`;
+      `wants`; story tags or notes at the top of a file other than `story.krt`;
    2. a function used as a row, or a routine used inside an expression or function;
    3. a routine that uses itself, directly or through others;
    4. an effect on a constant, a parameter, a function or a history; an effect `x - a - b`;
@@ -1591,9 +1593,9 @@ Over the bytes of one PROSE, PROMPT or TAG token:
 ```ebnf
 line_text = { text_byte | escape | inline } [ glue ] .
 escape    = "\{" | "\}" | "\\" | "\/" .
-glue      = "\" .                    (* last byte; PROSE, or the PROMPT of a say option *)
+glue      = "\" .            (* last byte but trailing spaces; PROSE, or a say option's PROMPT *)
 inline    = "{" ( "if" expr ":" choices
-                | BUILTIN [ args ] ( ":" choices | expr_tail )
+                | BUILTIN [ args ] ( ":" choices | expr_tail )   (* args, ":" or both *)
                 | expr ) "}" .
 choices   = choice { "/" choice } .
 choice    = { choice_byte | escape | inline } .   (* ends at "/" or "}"; trimmed; depth <= 3 *)
@@ -1608,7 +1610,7 @@ checked by name (§7).
 ### 14.3 Declarations
 
 ```ebnf
-story     = { TAG | NOTE } { top } .                 (* story.krt; other files: { top } *)
+story     = { TAG | NOTE } { top } .     (* story.krt; other files: { top }, checked at the link *)
 top       = var | const | enum | function | routine | area | character | prop | answer .
 var       = "var" IDENT "=" expr .
 const     = "const" IDENT "=" expr .
