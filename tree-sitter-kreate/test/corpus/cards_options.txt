@@ -136,8 +136,8 @@ end area
           (inline_expression
             (path
               (identifier)))
-          (text_fragment))
-        (note)
+          (text_fragment)
+          (note))
         (wants_line
           (comparison
             (path
@@ -305,3 +305,53 @@ end area
               (dot_name)))))
       (prose
         (text_fragment)))))
+
+================================================================================
+A say title may end in glue, a do title may not
+================================================================================
+
+area a
+card b
+    say ? Hello\
+    do ? Knock\
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (option
+        title: (prompt
+          (text_fragment)
+          (glue)))
+      (option
+        title: (prompt
+          (text_fragment)))
+      (ERROR
+        (UNEXPECTED '\')))))
+
+================================================================================
+Glue at the end of a tag is an error
+================================================================================
+
+area a
+card b
+    # sfx: knock\
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (tag
+        (text_fragment))
+      (ERROR
+        (UNEXPECTED '\')))))

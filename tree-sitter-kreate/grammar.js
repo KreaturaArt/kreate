@@ -49,6 +49,15 @@ function closer($, word) {
   return choice(seq("end", word), alias($[`_unclosed_${word}`], $.unclosed_block));
 }
 
+/** An option's name, lifetime and title, after `do` or `say`. */
+function optionHeader($, title) {
+  return [
+    optional(field("name", $._name)),
+    optional(field("lifetime", choice("once", "again"))),
+    optional(field("title", title)),
+  ];
+}
+
 /** `rule { "," rule }` */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(",", rule)));
@@ -63,7 +72,8 @@ export default grammar({
     global: _ => KEYWORDS,
   },
 
-  extras: $ => [/[ \t\r\n]/, $.comment],
+  // A `\r` only before `\n`: a bare one is an error (spec §2.1.2).
+  extras: $ => [/[ \t]/, /\r?\n/, $.comment],
 
   externals: $ => [
     $.comment,
@@ -78,6 +88,13 @@ export default grammar({
     $._unclosed_character,
     $._unclosed_card,
     $._unclosed_ask,
+    // `{` and `}` of inline logic: the scanner counts them, and reads `{` only within a line.
+    $._inline_open,
+    $._inline_close_brace,
+    // Never in a rule: a `\r` not followed by `\n`, which the parser reports as an error.
+    $._bare_carriage_return,
+    // A string whose line ends before its closing quote (an error, like `unclosed_inline`).
+    $._unclosed_string,
     // Never in a rule: valid only while the parser recovers from an error.
     $._error_sentinel,
   ],
@@ -115,7 +132,8 @@ export default grammar({
     dot_name: _ => token(seq(".", choice(NAME, ESCAPED_NAME))),
     builtin: _ => token(seq("@", NAME)),
 
-    note: _ => token(seq("///", optional(/[^/\n][^\n]*/))),
+    // A line token: no tab or other control byte (spec §2.1.4).
+    note: _ => token(seq("///", optional(/[^\/\x00-\x1f\x7f][^\x00-\x1f\x7f]*/))),
 
     _end_function: $ => closer($, "function"),
     _end_routine: $ => closer($, "routine"),
@@ -183,12 +201,11 @@ export default grammar({
       optional(field("parameters", $.parameters)),
       repeat($.note),
       optional(seq(
-        alias($._routine_body, $.body),
+        $._routine_first_row,
+        repeat($._routine_row),
         $._end_routine,
-      ),
-    )),
-
-    _routine_body: $ => seq($._routine_first_row, repeat($._routine_row)),
+      )),
+    ),
 
     // No ask in a routine (spec §5.8.1).
     _routine_row: $ => choice($._simple_row, $.if_group, $.variation_group),
@@ -223,7 +240,7 @@ export default grammar({
 
     answer: $ => seq(
       "on",
-      field("event", $.identifier),
+      field("event", $._name),
       optional(seq("(", field("key", $.answer_key), ")")),
       ":",
       field("target", $.path),
@@ -253,11 +270,12 @@ export default grammar({
 
     join: $ => seq("with", commaSep1(field("card", $.path))),
 
+    // A `do` title ends in no glue (spec §2.3.3); a `say` title may.
     option: $ => seq(
-      field("kind", choice("do", "say")),
-      optional(field("name", $._name)),
-      optional(field("lifetime", choice("once", "again"))),
-      optional(field("title", $.prompt)),
+      choice(
+        seq(field("kind", "do"), ...optionHeader($, alias($._do_prompt, $.prompt))),
+        seq(field("kind", "say"), ...optionHeader($, $.prompt)),
+      ),
       repeat(choice($.needs_line, $.wants_line, $.refusal, $._row)),
     ),
 
@@ -291,12 +309,14 @@ export default grammar({
       field("value", $._product_operand),
     ),
 
-    spoken_line: $ => seq(
+    // The tags and notes after the text line are the spoken line's (spec §5.2.1).
+    spoken_line: $ => prec.right(seq(
       field("speaker", $.path),
       ":",
       optional(seq("(", field("cue", $._name), ")")),
       field("text", $.prose),
-    ),
+      repeat(choice($.tag, $.note)),
+    )),
 
     go: $ => seq(
       "go",
@@ -326,55 +346,63 @@ export default grammar({
       repeat($.else_branch),
     )),
 
-    // One row, its tags and notes, and up to three `also:` rows (spec §5.6).
-    _branch: $ => seq($._branch_row, repeat($.also_row)),
+    // One row and up to three `also:` rows (spec §5.6.1).
+    _branch: $ => seq(
+      $._branch_row,
+      optional(seq($.also_row, optional(seq($.also_row, optional($.also_row))))),
+    ),
 
     also_row: $ => seq("also", ":", $._branch_row),
 
-    // prec.right: the tags and notes after a branch's row belong to it (spec §5.1.2), and
-    // a branch can end the routine or card the next note would belong to.
-    _branch_row: $ => prec.right(seq(
-      choice(
-        $.prose,
-        $.tag,
-        $.assignment,
-        $.change,
-        $.call,
-        $.spoken_line,
-        $.builtin_call,
-        $.go,
-        $.finish,
-      ),
-      repeat(choice($.tag, $.note)),
-    )),
+    // A text line keeps its tags and notes in the branch (spec §14.5); a spoken line holds
+    // its own. After any other row, a tag belongs to the next printed line (spec §5.1.2).
+    // prec.right: the tags and notes after a text line belong to it.
+    _branch_row: $ => choice(
+      prec.right(seq($.prose, repeat(choice($.tag, $.note)))),
+      $.tag,
+      $.assignment,
+      $.change,
+      $.call,
+      $.spoken_line,
+      $.builtin_call,
+      $.go,
+      $.finish,
+    ),
 
     ask: $ => seq("ask", repeat1($.option), $._end_ask),
 
     // ------------------------------------------------------------------ line tokens
 
     prose: $ => seq("|", optional($._line_text)),
-    prompt: $ => seq("?", optional($._line_text)),
-    tag: $ => seq("#", optional($._line_text)),
+    // A title holds its tags and notes (spec §14.4). prec.right: they belong to it.
+    prompt: $ => prec.right(seq("?", optional($._line_text), repeat(choice($.tag, $.note)))),
+    _do_prompt: $ => prec.right(seq(
+      "?", optional($._text_without_glue), repeat(choice($.tag, $.note)),
+    )),
+    // Glue at the end of a tag is an error (spec §2.3.3).
+    tag: $ => seq("#", optional($._text_without_glue)),
 
     _line_text: $ => choice(
       seq(repeat1($._text_piece), optional($.glue)),
       $.glue,
     ),
+    _text_without_glue: $ => repeat1($._text_piece),
 
     _text_piece: $ => choice($.text_fragment, $.escape_sequence, $._inline),
 
     _inline: $ => choice($.inline_expression, $.inline_if, $.inline_form),
 
-    _inline_close: $ => choice("}", $.unclosed_inline),
+    _open: $ => alias($._inline_open, "{"),
+    _inline_close: $ => choice(alias($._inline_close_brace, "}"), $.unclosed_inline),
 
-    inline_expression: $ => seq("{", field("value", $._expression), $._inline_close),
+    inline_expression: $ => seq($._open, field("value", $._expression), $._inline_close),
 
     inline_if: $ => seq(
-      "{", "if", field("condition", $._expression), ":", optional($.choices), $._inline_close,
+      $._open, "if", field("condition", $._expression), ":", optional($.choices), $._inline_close,
     ),
 
     inline_form: $ => seq(
-      "{",
+      $._open,
       field("kind", $.builtin),
       optional(field("arguments", $.arguments)),
       ":",
@@ -453,6 +481,7 @@ export default grammar({
       $.integer,
       $.decimal,
       $.string,
+      alias($._unclosed_string, $.unclosed_string),
       $.boolean,
       $.item,
       $.set,
@@ -464,7 +493,8 @@ export default grammar({
 
     integer: _ => /[0-9]+/,
     decimal: _ => /[0-9]+\.[0-9]+/,
-    string: _ => token(seq('"', repeat(choice(/[^"\\\n]/, /\\["\\]/)), '"')),
+    // No tab or other control byte (spec §2.1.4).
+    string: _ => token(seq('"', repeat(choice(/[^"\\\x00-\x1f\x7f]/, /\\["\\]/)), '"')),
     boolean: _ => choice("true", "false"),
 
     // `.x`, `.Enum`, `.Enum.x`

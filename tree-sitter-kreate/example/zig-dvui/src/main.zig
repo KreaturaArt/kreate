@@ -111,7 +111,7 @@ const Location = struct {
     missing_type: [*:0]const u8 = "",
 };
 
-const ErrorKind = enum { syntax, missing, unclosed_inline, unclosed_block };
+const ErrorKind = enum { syntax, missing, unclosed_inline, unclosed_block, unclosed_string };
 
 /// Where the editor's cursor stands, for the footer (rows and columns count from 1) and for
 /// the tree view (the byte).
@@ -570,6 +570,7 @@ fn describe(location: Location, text: []const u8, buffer: []u8) []const u8 {
     return switch (location.kind) {
         .unclosed_inline => "the `{` is not closed on its line",
         .unclosed_block => "a block is missing its `end` line",
+        .unclosed_string => "the string is not closed on its line",
         .missing => std.fmt.bufPrint(buffer, "missing `{s}`", .{
             std.mem.span(location.missing_type),
         }) catch "missing a token",
@@ -750,6 +751,7 @@ fn error_kind(node: c.TSNode) ErrorKind {
     const kind = std.mem.span(c.ts_node_type(node));
     if (std.mem.eql(u8, kind, "unclosed_inline")) return .unclosed_inline;
     if (std.mem.eql(u8, kind, "unclosed_block")) return .unclosed_block;
+    if (std.mem.eql(u8, kind, "unclosed_string")) return .unclosed_string;
     return .syntax;
 }
 

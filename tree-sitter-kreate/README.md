@@ -29,13 +29,17 @@ The text a reader sees stays uncaptured, in the editor's default colour.
 
 A writer's file is mostly unfinished while they type, so the grammar keeps its structure:
 
-- An unclosed `{` ends at the end of its line, as inline logic does (spec §2.3): the scanner
-  emits a zero-width `unclosed_inline` node there.
+- An unclosed `{` ends at the end of its line, as inline logic does (spec §2.3.4), wherever the
+  line ends inside it, even in the middle of an expression: the scanner counts the inline forms
+  open on the current line (its one byte of state) and emits a zero-width `unclosed_inline`
+  node at the line break for each.
+- A string whose line ends before its closing quote becomes an `unclosed_string` node, which
+  stands in for the value, so the next line stays a row of its own.
 - A missing closer (`end card`, `end ask`, …) ends its block before the first word that can't
   go on in it: another block's `end`, a new `card`, a declaration, or the end of the file. The
   scanner emits a zero-width `unclosed_block` node there.
 
-Both nodes are errors: editors should mark them as `ERROR` and `MISSING` nodes are marked.
+These nodes are errors: editors should mark them as `ERROR` and `MISSING` nodes are marked.
 
 ## What the grammar leaves to the linker
 
@@ -46,15 +50,21 @@ would make half-written files parse worse. These are not checked here:
   option's `needs`, `wants`, refusal and rows. Spec §4.7 and §4.8 fix the order.
 - **A refusal without `wants`.** `else:` in an option is parsed as a refusal wherever it can't
   go on with an `if` or variation row.
+- **Story tags in other files.** Tags and notes before the first declaration are accepted in
+  every file; only `story.krt` may have them (spec §14.3), which the linker knows.
 - **Names.** Whether a name exists, what it is (variable, card, routine, …), and whether a
   speaker is a character.
-- **`true` and `false`.** They are a `boolean` node, not names looked up in scope (spec §2.5),
-  so editors can highlight them. Declaring a name `true` is an error in both readings.
-- **Limits** (spec §13.1): inline nesting deeper than 3, more than 3 `also:` rows, more than
-  16 options, token and line lengths, the 100-column rule.
-- **Text rules.** Glue on a tag or a `do` title, a text form's number of choices
-  (`@plural` takes two), which built-ins exist and which class each is.
+- **`true` and `false`.** Where a value stands, they are a `boolean` node, so editors can
+  highlight them without predicates; elsewhere they are names (`var true = 1` parses, and the
+  linker reports it, spec §13.2). The spec reads them as paths, so `true.y` and `true(1)` are
+  name errors there and syntax errors here.
+- **Limits** (spec §13.1): inline nesting deeper than 3, more than 16 options, line tokens
+  longer than 1024 bytes (text and comments of any length parse), the 100-column rule.
+- **Text rules.** A text form's number of choices (`@plural` takes two), which built-ins exist
+  and which class each is.
 
+Glue on a tag or a `do` title, a fourth `also:` row, tabs and control bytes in line tokens
+and strings, and a `\r` not followed by `\n` are syntax errors here, as in the spec.
 
 ## Building and testing
 

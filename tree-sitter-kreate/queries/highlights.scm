@@ -107,6 +107,10 @@
 
 (prompt (text_fragment) @markup.heading)
 (tag (text_fragment) @attribute)
+
+; The choices of a title's or a tag's inline forms are part of the title or the tag.
+(prompt (_ (choices (choice (choice_fragment) @markup.heading))))
+(tag (_ (choices (choice (choice_fragment) @attribute))))
 (note) @comment.documentation
 (comment) @comment
 (escape_sequence) @string.escape
@@ -154,3 +158,4 @@
 
 (unclosed_inline) @error
 (unclosed_block) @error
+(unclosed_string) @error

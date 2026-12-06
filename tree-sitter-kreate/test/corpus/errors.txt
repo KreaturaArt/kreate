@@ -108,3 +108,30 @@ end area
           (text_fragment)))
       (prose
         (text_fragment)))))
+
+================================================================================
+An unclosed string ends at its line
+================================================================================
+
+area a
+card c
+    x = "abc
+    y = 1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (assignment
+        (path
+          (identifier))
+        (unclosed_string))
+      (assignment
+        (path
+          (identifier))
+        (integer)))))

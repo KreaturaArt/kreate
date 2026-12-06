@@ -108,6 +108,10 @@
       {
         "type": "unary_expression",
         "named": true
+      },
+      {
+        "type": "unclosed_string",
+        "named": true
       }
     ]
   },
@@ -244,6 +248,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "escaped_identifier",
+            "named": true
+          },
           {
             "type": "identifier",
             "named": true
@@ -419,6 +427,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       },
@@ -494,6 +506,10 @@
           },
           {
             "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unclosed_string",
             "named": true
           }
         ]
@@ -583,65 +599,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "body",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "assignment",
-          "named": true
-        },
-        {
-          "type": "builtin_call",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "change",
-          "named": true
-        },
-        {
-          "type": "finish",
-          "named": true
-        },
-        {
-          "type": "go",
-          "named": true
-        },
-        {
-          "type": "if_group",
-          "named": true
-        },
-        {
-          "type": "note",
-          "named": true
-        },
-        {
-          "type": "prose",
-          "named": true
-        },
-        {
-          "type": "spoken_line",
-          "named": true
-        },
-        {
-          "type": "tag",
-          "named": true
-        },
-        {
-          "type": "variation_group",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -841,6 +798,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       }
@@ -1011,6 +972,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       },
@@ -1103,6 +1068,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       }
@@ -1144,7 +1113,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "also_row",
@@ -1210,7 +1179,7 @@
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "also_row",
@@ -1353,7 +1322,31 @@
       "required": false,
       "types": [
         {
-          "type": "body",
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "builtin_call",
+          "named": true
+        },
+        {
+          "type": "call",
+          "named": true
+        },
+        {
+          "type": "change",
+          "named": true
+        },
+        {
+          "type": "finish",
+          "named": true
+        },
+        {
+          "type": "go",
+          "named": true
+        },
+        {
+          "type": "if_group",
           "named": true
         },
         {
@@ -1361,7 +1354,23 @@
           "named": true
         },
         {
+          "type": "prose",
+          "named": true
+        },
+        {
+          "type": "spoken_line",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
           "type": "unclosed_block",
+          "named": true
+        },
+        {
+          "type": "variation_group",
           "named": true
         }
       ]
@@ -1504,7 +1513,7 @@
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "also_row",
@@ -1782,6 +1791,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       }
@@ -1953,6 +1966,14 @@
           "named": true
         },
         {
+          "type": "note",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
           "type": "text_fragment",
           "named": true
         }
@@ -2030,7 +2051,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "also_row",
@@ -2274,6 +2295,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "note",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2316,10 +2351,6 @@
       "types": [
         {
           "type": "escape_sequence",
-          "named": true
-        },
-        {
-          "type": "glue",
           "named": true
         },
         {
@@ -2411,6 +2442,10 @@
           {
             "type": "unary_expression",
             "named": true
+          },
+          {
+            "type": "unclosed_string",
+            "named": true
           }
         ]
       },
@@ -2483,7 +2518,7 @@
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "also_row",
@@ -2811,6 +2846,10 @@
   },
   {
     "type": "unclosed_inline",
+    "named": true
+  },
+  {
+    "type": "unclosed_string",
     "named": true
   },
   {

@@ -197,6 +197,18 @@ test "a reserved //! line is an error" {
     try std.testing.expect(try has_error("//! reserved\n"));
 }
 
+test "a CRLF line end is a line end" {
+    try std.testing.expect(!try has_error("var x = 1\r\n// a comment\r\nvar y = 2\r\n"));
+}
+
+test "a bare carriage return is an error" {
+    try std.testing.expect(try has_error("var x\r= 1\n"));
+}
+
+test "a tab inside text is an error" {
+    try std.testing.expect(try has_error("function f = | a\tb\n"));
+}
+
 test "a missing closer is an error" {
     try std.testing.expect(try has_error("area a\ncard b\n| text\nend area\n"));
 }

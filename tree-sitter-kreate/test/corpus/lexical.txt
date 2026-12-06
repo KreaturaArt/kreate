@@ -157,3 +157,92 @@ var day = 1
   (var_declaration
     (identifier)
     (integer)))
+
+================================================================================
+A tab inside text is an error
+================================================================================
+
+area a
+card b
+    | a	b
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment))
+      (ERROR
+        (identifier)))))
+
+================================================================================
+A tab inside a string is an error
+================================================================================
+
+var x = "a	b"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    name: (identifier)
+    (ERROR
+      (UNEXPECTED '\t'))
+    value: (path
+      (identifier)))
+  (ERROR
+    (UNEXPECTED '\n')))
+
+================================================================================
+A tab inside a comment is an error
+================================================================================
+
+// a	b
+var x = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (identifier)
+    (identifier))
+  (var_declaration
+    name: (identifier)
+    value: (integer)))
+
+================================================================================
+A tab inside a note is an error
+================================================================================
+
+/// a	b
+var x = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (note)
+  (ERROR
+    (identifier))
+  (var_declaration
+    name: (identifier)
+    value: (integer)))
+
+================================================================================
+A comment longer than 1024 bytes parses
+================================================================================
+
+// xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+var y = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (var_declaration
+    (identifier)
+    (integer)))

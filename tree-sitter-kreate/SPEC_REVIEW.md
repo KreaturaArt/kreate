@@ -7,6 +7,31 @@ separately from the grammar and spec only. Every row was checked by parsing a sm
 `tree-sitter parse` unless it says *reasoned* or *reported*. Probe IDs (L1, A2, …) name the
 inputs in [Probes](#probes).
 
+## Resolution
+
+All open points below were settled with the maintainer on 2026-12-06 and fixed under issue
+`a499e5f`. The tables keep the state found by the review.
+
+| Point | Decision and fix |
+|---|---|
+| 1, 2 | The scanner keeps one byte of state, the inline forms open on the current line, and reads `{` and `}` itself: inline logic ends at its line wherever it stands, and a `{` on the next line no longer joins the text above (reverses the plan's "stateless scanner" decision, for the editor only) |
+| 3 | Only a text line keeps trailing tags and notes in a branch; a spoken line holds its own |
+| 4 | `on @"talk": …` parses |
+| 5, 6 | Tabs and control bytes in line tokens and strings, and a bare `\r`, are errors |
+| 7 | Glue on a tag or a `do` title and a fourth `also:` row are grammar errors |
+| 8 | Line token length is the linker's: long comments parse, as long text does |
+| 9 | `indents.scm` indents under `function_declaration` |
+| 10 | A title and a spoken line hold their tags and notes |
+| 11 | Choice fragments in titles and tags are coloured; fragments are trimmed |
+| 12 | `true`/`false` stay a `boolean` node; the README describes it |
+| 13 | `//` in inline code is an error, not a comment |
+| 14 | An unclosed string becomes `unclosed_string` and stays on its line |
+| 15 | No `body` node in `extern_routine` |
+| 16, 17 | More scanner assertions; README corrected |
+| Q-a | `\` followed only by trailing spaces is glue (spec §2.3.3) |
+| Q-b | `{@em}` without `( )` or `:` is a syntax error (spec §6.2.1) |
+| Q-c | Tags at the top of a file other than `story.krt` are a linker error (spec §13.2.4.1) |
+
 Status:
 
 - **✓** the grammar does what the spec says;

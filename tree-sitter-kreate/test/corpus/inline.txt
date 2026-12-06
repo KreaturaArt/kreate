@@ -355,7 +355,7 @@ end area
         (text_fragment)))))
 
 ================================================================================
-A lone brace is an error on its line only
+A lone brace closes at its line
 ================================================================================
 
 area a
@@ -373,8 +373,11 @@ end area
     (card
       name: (identifier)
       (prose
-        (text_fragment))
-      (ERROR)
+        (text_fragment)
+        (inline_expression
+          value: (path
+            (MISSING identifier))
+          (unclosed_inline)))
       (prose
         (text_fragment)))))
 
@@ -396,3 +399,106 @@ function f = | a \q b
       (identifier))
     value: (path
       (identifier))))
+
+================================================================================
+An inline form ends at its line even mid-expression
+================================================================================
+
+area a
+card b
+    | Hello {name +
+    coins + 1
+    | next
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment)
+        (inline_expression
+          value: (path
+            (identifier))
+          (ERROR)
+          (unclosed_inline)))
+      (change
+        target: (path
+          (identifier))
+        value: (integer))
+      (prose
+        (text_fragment)))))
+
+================================================================================
+A brace on the next line does not join the text above
+================================================================================
+
+area a
+card b
+    | a
+    {x} b
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment)
+        (ERROR
+          (UNEXPECTED '{'))
+        (text_fragment)
+        (ERROR
+          (UNEXPECTED '}'))
+        (text_fragment)))))
+
+================================================================================
+// inside inline code is no comment
+================================================================================
+
+area a
+card b
+    | a {x // c}
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment)
+        (inline_expression
+          value: (arithmetic_expression
+            left: (path
+              (identifier))
+            (ERROR)
+            right: (path
+              (identifier))))))))
+
+================================================================================
+Glue followed by trailing spaces
+================================================================================
+
+function f = | Hello, \   
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (glue)))))

@@ -207,12 +207,11 @@ var after = 1
     (identifier)
     (parameters
       (identifier))
-    (body
-      (change
-        (path
-          (identifier))
-        (path
-          (identifier)))))
+    (change
+      (path
+        (identifier))
+      (path
+        (identifier))))
   (var_declaration
     (identifier)
     (integer)))

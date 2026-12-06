@@ -6,7 +6,7 @@
   (area)
   (card)
   (character)
-  (function_table)
+  (function_declaration)
   (routine_declaration)
   (extern_routine)
   (option)

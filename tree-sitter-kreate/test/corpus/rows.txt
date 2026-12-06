@@ -341,3 +341,152 @@ end area
           (path
             (identifier))
           (integer))))))
+
+================================================================================
+A tag after a branch's effect is a row of its own
+================================================================================
+
+area a
+card b
+    if a: x = 1
+    # t
+    | next
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (if_group
+        (if_branch
+          (path
+            (identifier))
+          (assignment
+            (path
+              (identifier))
+            (integer))))
+      (tag
+        (text_fragment))
+      (prose
+        (text_fragment)))))
+
+================================================================================
+also: after such a tag is an error
+================================================================================
+
+area a
+card b
+    if a: x = 1
+    # t
+    also: y + 1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (if_group
+        (if_branch
+          condition: (path
+            (identifier))
+          (assignment
+            target: (path
+              (identifier))
+            value: (integer))))
+      (tag
+        (text_fragment))
+      (ERROR)
+      (change
+        target: (path
+          (identifier))
+        value: (integer)))))
+
+================================================================================
+A spoken line holds its tags and notes
+================================================================================
+
+area a
+card b
+    mara: (stern) | You're late.
+    # mood: cold
+    /// Dry.
+    | Narration.
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (spoken_line
+        (path
+          (identifier))
+        (identifier)
+        (prose
+          (text_fragment))
+        (tag
+          (text_fragment))
+        (note))
+      (prose
+        (text_fragment)))))
+
+================================================================================
+At most three also rows
+================================================================================
+
+area a
+card b
+    if a: x = 1
+        also: x = 2
+        also: x = 3
+        also: x = 4
+        also: x = 5
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (if_group
+        (if_branch
+          condition: (path
+            (identifier))
+          (assignment
+            target: (path
+              (identifier))
+            value: (integer))
+          (also_row
+            (assignment
+              target: (path
+                (identifier))
+              value: (integer)))
+          (also_row
+            (assignment
+              target: (path
+                (identifier))
+              value: (integer)))
+          (also_row
+            (assignment
+              target: (path
+                (identifier))
+              value: (integer)))))
+      (ERROR)
+      (assignment
+        target: (path
+          (identifier))
+        value: (integer)))))
