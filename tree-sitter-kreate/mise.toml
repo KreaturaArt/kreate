@@ -89,14 +89,17 @@ zig build test
 '''
 
 [tasks.ci]
-description = "Run every check"
-depends = [
-  "check-generated",
-  "test-corpus",
-  "parse-samples",
-  "check-spec",
-  "fuzz",
-  "test-c",
-  "test-zig",
-  "test-zig-dvui",
+description = "Run every check, one after another"
+# In order, not as `depends`: check-generated rewrites src/ while the others compile and load
+# the parser, and the tree-sitter CLI builds it into one shared cache. Run together, they
+# crash each other (SIGBUS on a truncated file).
+run = [
+  { task = "check-generated" },
+  { task = "test-corpus" },
+  { task = "parse-samples" },
+  { task = "check-spec" },
+  { task = "fuzz" },
+  { task = "test-c" },
+  { task = "test-zig" },
+  { task = "test-zig-dvui" },
 ]
