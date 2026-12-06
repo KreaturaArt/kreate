@@ -45,7 +45,9 @@ rule out, with evidence.
 5. There are no line-start keywords, that is, no word that is a keyword only at the start of
    a line (ink's `VAR`, `INCLUDE`). Keywords are reserved everywhere, and `@"name"` escapes
    a keyword or any other string for use as a name. A code line may start with a keyword:
-   prose always carries its sigil, so the two can't collide.
+   prose always carries its sigil, so the two can't collide. A word written right after a `.`
+   is part of that name's token, so it is never a keyword. Built-ins start with `@`, as in Zig
+   (`@max(a, b)`, an `@shuffle:` row, `{@plural(n): one / other}`), so they reserve no names.
 6. Every special character is special everywhere: no character is prose in one context and
    syntax in another. The one exception is `/` between the text choices of inline logic: it is
    literal everywhere else in prose, and `\/` escapes it.
@@ -60,9 +62,9 @@ rule out, with evidence.
 
 1. `//` is the only comment. It runs to the end of the line, and the tokenizer skips it, so
    the parser never sees it.
-2. `///` (exactly three slashes) and `//!` are reserved. They are tokenizer errors, not
-   comments, so giving them a meaning later can't change existing scripts. A possible later
-   use of `///` is notes for translators and voice actors attached to a line.
+2. `///` (exactly three slashes) starts a note for translators and voice actors, attached to
+   the line or header above it. `//!` is reserved: a tokenizer error, not a comment, so giving
+   it a meaning later can't change existing scripts.
 3. `////` and longer runs of slashes are plain comments, as in Zig.
 4. File metadata (title, author) uses tags, which the runtime can read, not `//!`.
 
@@ -80,9 +82,10 @@ rule out, with evidence.
 6. A separator inside one block is allowed, such as `else` between the branches of a
    conditional. It sits at the block's own depth, like Zig's `else`, and the block still
    closes with its own token. A separator is not a shallower marker and closes nothing
-   outside its block. Option headers inside a card (`do`, `say`) are separators like `else`.
-   A one-row group (`if c: row`, `else: row`) is not a block: each branch holds one row, so it
-   needs no closer.
+   outside its block. Option headers inside a card (`do`, `say`) and `with` lines are
+   separators like `else`. A row group (`if c: row`, `also: row`, `else: row`, or a variation
+   such as `@shuffle: row`) is not a block: each row in it follows a keyword or built-in of
+   its own, so it needs no closer.
 
 ## 4. Predictive parsing: LL(k), k ≤ 3, backtrack-free, context-free
 
@@ -111,57 +114,78 @@ rule out, with evidence.
    then with the fewest new sigils and keywords.
 2. The front end is data-oriented, as in Zig and inkz: tokens and nodes are
    struct-of-arrays, references between them are `u32` indices, and every size has a limit.
-3. Candidate designs are judged by rewriting the three samples in [design/](design/), which
-   cover about 85% of ink's features:
+3. Candidate designs are judged by rewriting the four samples in [design/](design/). The
+   first three cover about 85% of ink's features:
    [01_last_ferry.ink](design/01_last_ferry.ink),
    [02_market_days.ink](design/02_market_days.ink) and
-   [03_lighthouse_night.ink](design/03_lighthouse_night.ink).
+   [03_lighthouse_night.ink](design/03_lighthouse_night.ink). The fourth,
+   [04_lantern_fair.ink](design/04_lantern_fair.ink), is a game-driven level: runs started by
+   game events, several characters, barks, and the weak spots found in review.
 
 ## Departures from Zig
 
 | Zig | kreate | Why |
 |---|---|---|
 | `\\` line content is raw | Prose lines contain inline logic, read by a second scanner within the line token | Dialogue needs `{expr}` in text |
-| `//`, `///`, `//!` comments | `//` only; `///` and `//!` reserved as errors | No tooling reads doc comments yet; tags carry file metadata |
+| `//`, `///`, `//!` comments | `//` comments; `///` notes for translators and voice actors, attached to the line above; `//!` reserved as an error | Notes travel with their line into the translation catalog; tags carry file metadata |
 | Recursive-descent parser | Explicit stack with a nesting limit | TigerStyle: no recursion, a limit on everything |
 | `!` binds tighter than comparisons | `not` binds looser than comparisons: `not x == y` is `not (x == y)` | Reads as English in guards, as in Python |
 | Static types | Dynamically typed values; each variable keeps the type of its initial value | ink's model; scripts declare no types |
 | No implicit conversions | `+` converts the other side to text when one side is a string | Building text from numbers and items is the common case in dialogue |
+| `.` and the name after it are two tokens | `.name` is one token, never a keyword | Items carry most of a story's nouns |
+| A file is a struct, reached with `@import` | A folder is a namespace; nothing is imported | Writers split and move files freely; no line names a file |
+| `fn` for every function | `function` gives back a value and changes nothing; `routine` prints, changes state or moves | The declaration shows what is safe inside a condition, and a text line means one thing: a function's value or a routine's output |
+| `true`, `false` | `yes`, `no` | Writers say a thing happened or not; `needs not ticket` and `= yes` read as English |
+| Built-ins in camelCase (`@intCast`) | Built-ins in snake_case (`@picks_since`, `@random_item`) | One naming style for everything a writer types, as TigerStyle names functions |
 
 ## Decided questions
 
 The open questions were answered on 2026-11-28 in two rounds of [syntax
 explorations](design/explorations/README.md): round one chose storylets (direction C), round
-two refined them for writers and chose cards (direction E). The reference design is
-[design/cards.md](design/cards.md).
+two refined them for writers and chose cards (direction E). Rounds three to eight
+(2026-11-29 to 2026-12-06) turned cards into a screenplay form, added characters, game events
+and barks, reviewed the result and settled the final design. The reference design is
+[design/spec.md](design/spec.md).
 
 - **Namespaces.** One tree of declarations, scoped by where they are written and addressed by
-  dotted paths (`customer.who`, `pier.gulls`). Globals (qualities, fixed values, formulas,
-  routines, areas) share the file's scope; an area's qualities, cards and named options share
-  the area's. Each kind of reference has its own form: `a.b` is a value, `f(...)` a call,
-  `go a` an area, `then c` a card, `.x` an item and `.Kind` every item of a kind. A card or
-  option name read as a value is its play count, and `x.ago` the picks since it last played.
-  Kinds and items have their own namespace, so a card `kitchen` and an item `.kitchen` never
-  collide. See [cards.md §3](design/cards.md#3-files-scopes-and-names).
+  dotted paths (`market.wren`, `pier.gulls`). A story is a folder, or a single file; each
+  subfolder is a namespace (`market.square`), and no line names another file. Globals
+  (variables, constants, functions, routines, areas, characters, props) share the scope of
+  the folder they are written in; an area's variables, cards and named options share the
+  area's, and a character's variables and side cards share the character's. Each kind of
+  reference has its own form: `a.b` is a value, `f(...)` a call, `@f(...)` a built-in, `go a`
+  an area, `with p` a side card, `on e(k): a or b` the areas that answer an event, `mara:`
+  before a text line its speaker, `.x` an item and `.Enum` every item of an enum. A card,
+  option or area name read as a value is `yes` once it has played, been picked or been
+  visited; `@times(x)`, `@this_visit(x)` and `@picks_since(x)` count it. Enums and items have
+  their own namespace, and item names are unique in the whole story, so a card `kitchen` and
+  an item `.kitchen` never collide. See
+  [spec.md §3](design/spec.md#3-stories-files-scopes-and-names).
 - **Sigils.**
   - Four line-token sigils, one per kind of text: `|` text, `?` option title, `#` tag, `//`
-    comment.
-  - Code is keyword-led. Areas, cards, formulas and routines open with a keyword line and
-    close with `end` plus that keyword (`end card`). Inside a card, conditionals and
-    variations are one-row groups (`if c: row`, `else: row`), not blocks.
+    comment; `///` marks a note for translators and voice actors.
+  - Code is keyword-led. Areas, cards, characters, functions, routines and `ask` open with a
+    keyword line and close with `end` plus that keyword (`end card`, `end ask`). Inside a
+    card, conditionals and variations are row groups, not blocks (`if c: row`, `also: row`,
+    `else: row`, `@shuffle: row`).
   - Inside line tokens only `{`, `}` and `\` are special, plus `/` between the text choices
-    of an inline form (`{shuffle: a / b}`). A final `\` on a text line is glue.
-  - See [cards.md §2](design/cards.md#2-lexical-structure).
+    of an inline form (`{@shuffle: a / b}`). A final `\` on a text line is glue.
+  - See [spec.md §2](design/spec.md#2-lexical-structure).
 - **Which ink features to keep.** Every capability the design samples use, but none of ink's
-  flow constructs. A story is qualities plus areas, each a pile of cards drawn from the top; a
-  card plays once unless it says `again`. These replace ink's flow:
+  flow constructs. A story is variables plus areas, each a pile of cards drawn from the top. A
+  card's text and each option show once per visit to their area; `once` makes either once in
+  the story, `again` every time. A run ends when nothing is left to show, and `finish` cuts it
+  short. These replace ink's flow:
   - the pile order replaces diverts within a scene;
   - `go` (a change of area, which is state) replaces diverts between knots, and area
-    qualities replace knot parameters;
-  - `then` to a `followup` card replaces the nested weave;
-  - `side` cards replace threads;
+    variables replace knot parameters;
+  - `ask … end ask` replaces the nested weave: its options are asked where it is written, and
+    play goes on after `end ask`, as at ink's gather;
+  - `side` cards and `with` replace threads;
   - routines replace tunnels, and a move inside one ends its caller;
-  - formulas replace functions that return values.
+  - functions replace ink functions that return values;
+  - events the game sends, answered by `on` lines, replace the host choosing a knot, and
+    barks play while a conversation waits, where ink needs a second flow.
 
   `ref` parameters and divert-target values are dropped. See
-  [cards.md §1](design/cards.md#1-core-idea) and [§16](design/cards.md#16-from-ink).
+  [spec.md §1](design/spec.md#1-core-idea) and [§17](design/spec.md#17-from-ink).
