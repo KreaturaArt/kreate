@@ -1,0 +1,337 @@
+{
+  "lens": "minimal",
+  "verdict": "Stage Mini tells the whole showcase with 35 keywords (the showcase alone needs 26) and 31 concepts against Stage's 40 and 35, with identical text and one edge-case behaviour change. As a package it is shorter, not better: dropping `ask` and `also` moves work and hidden sequencing onto writers. Without those two, the rest (options stay unless `once`, fixed host events, one `on` form, group = path, no `@event_item`) is a better Stage at 38 keywords.",
+  "proposals": [
+    {
+      "id": "options-stay-once-marks",
+      "title": "Options stay by default; `once` marks a one-time option (as on cards)",
+      "kind": "collapse",
+      "before": "do pepper again ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}\ndo again ? Back to the square\ndo ? Show the gull feather",
+      "after": "do pepper ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}\ndo ? Back to the square\ndo once ? Show the gull feather",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "option used up for good unless `again`"
+        ],
+        "rules": [
+          "`again` on an option"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "an option stays unless it says `once`"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "high",
+      "risk": "A one-time option written without `once` repeats; visible in a playtest, milder than Stage's vanished exit (soft lock).",
+      "goals_change": "none (optional: Screenplay+ change 12 appends 'An option stays unless it says `once`.')"
+    },
+    {
+      "id": "fixed-host-events",
+      "title": "The plugin's four events (talk, near, enter, use) are known, not declared: drop `event`",
+      "kind": "remove-keyword",
+      "before": "event talk(actor)\nevent near(actor) bark\nevent enter(actor)\nevent use(actor, Goods)",
+      "after": "// nothing: `on` names one of talk, near, enter, use",
+      "removes": {
+        "keywords": [
+          "event"
+        ],
+        "concepts": [
+          "event declaration",
+          "event subjects (actor, kind)"
+        ],
+        "rules": [
+          "the plugin checks declared shapes after each link",
+          "an item of the wrong kind in an `on` key"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [
+          "a fixed table of four events"
+        ],
+        "rules": [
+          "the word after `on` is looked up in the event table only"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "0",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "The first game that needs an event of its own (a bell, a trigger) must call start(path) from code or bring `event` back.",
+      "goals_change": "Decided questions, Namespaces (Stage change 1): '(…, areas, characters, props, events)' → '(…, areas, characters, props)'"
+    },
+    {
+      "id": "on-one-form-folder-scope",
+      "title": "One `on` form at folder scope with the actor in parentheses; no fallback, kind keys or join",
+      "kind": "collapse",
+      "before": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"\n    on talk: standoff, wren_stall\n    on use(.herring): wren_herring\nend character",
+      "after": "on talk(wren): standoff, wren_stall\non use(wren, .herring): wren_herring\ncharacter wren (sharp, warm, hurt, disgusted)\n    | Wren\nend character",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "answer pile joined by specificity",
+          "any-actor fallback answer"
+        ],
+        "rules": [
+          "a folder-scope `on` naming a character is an error",
+          "join order actor+item, actor+kind, any+item, any+kind",
+          "kind keys (.Goods)"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "every `on` line names its actor"
+        ]
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "+",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "What a character answers leaves her block; a character split into its own file doesn't carry its `on` lines along by itself.",
+      "goals_change": "none"
+    },
+    {
+      "id": "drop-event-item",
+      "title": "Drop `@event_item()`: the `on` line's item key already says which item",
+      "kind": "collapse",
+      "before": "// C6: @event_item() is the item of the event that started the run",
+      "after": "on use(wren, .herring): wren_herring",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "event item saved with the run"
+        ],
+        "rules": [
+          "@event_item() and its saved field"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "0",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "high",
+      "risk": "An area answering a kind key could no longer tell which item it got; no story does that.",
+      "goals_change": "none"
+    },
+    {
+      "id": "standoff-without-ask",
+      "title": "Write the standoff with titled options and a gather card (story change, works in Stage today)",
+      "kind": "restructure",
+      "before": "    do\n        ask take_sides\n        | Old Hilde pushed between them with a tray of buns.\n        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.\n        feud = 0\n        finish\nend card\n\ncard take_sides followup\n    do ? Side with Wren\n        sided = .wren\n        oskar: (sulking) | Fine. See if she'll fillet your supper.",
+      "after": "    do ? Side with Wren\n        sided = .wren\n        oskar: (sulking) | Fine. See if she'll fillet your supper.\n    …\nend card\n\ncard hilde_steps_in once\n    needs face_off\n    | Old Hilde pushed between them with a tray of buns.\n    hilde: (stern) | Enough, the pair of you. Eat something. You too, child.\n    feud = 0\n    finish\nend card",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "the untitled-`do` trick to ask at once (Screenplay+ I7)"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "high",
+      "risk": "The gather card needs two guards (`once`, `needs face_off`); forgetting `once` replays Hilde at every later gate visit; lines change owners in lines.lock.",
+      "goals_change": "none"
+    },
+    {
+      "id": "bark-is-near",
+      "title": "Drop `bark`: `near` is the bark event (needs fixed-host-events)",
+      "kind": "remove-keyword",
+      "before": "event near(actor) bark\non near: oskar_calls",
+      "after": "on near(oskar): oskar_calls",
+      "removes": {
+        "keywords": [
+          "bark"
+        ],
+        "concepts": [],
+        "rules": [
+          "bark flag on an event declaration"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "`near` always barks"
+        ]
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "0",
+        "locality": "-",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Nothing in the story says `near` barks; a reader must know the event. Alternative: `area oskar_calls shuffle bark`.",
+      "goals_change": "none"
+    },
+    {
+      "id": "group-is-path",
+      "title": "A character's or prop's Godot group is its path; drop handle strings; `actor IDENT STRING` becomes `prop IDENT`",
+      "kind": "restructure",
+      "before": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"\n…\nactor gate \"MarketGate\"",
+      "after": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n…\nprop gate                // group market.gate",
+      "removes": {
+        "keywords": [
+          "actor"
+        ],
+        "concepts": [
+          "handle",
+          "offstage character"
+        ],
+        "rules": [
+          "handle bytes, length and uniqueness",
+          "at most one `actor` line after the name line"
+        ]
+      },
+      "adds": {
+        "keywords": [
+          "prop"
+        ],
+        "concepts": [],
+        "rules": [
+          "the group of a character or prop is its path"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Renaming a character or moving it to another level changes its group, so scenes need [Rename group]; '.' in Godot group names is unverified.",
+      "goals_change": "none"
+    },
+    {
+      "id": "drop-ask-followup",
+      "title": "Drop `ask` and `followup`: a follow-up menu is a card above the menu guarded by `needs x.ago == 0`",
+      "kind": "remove-keyword",
+      "before": "    do ferry again ? Ask about the ferry\n        needs ferry.this_visit == 0\n        mara: | Leaves at dusk.\n        ask come_along\n        mara: | Think on it.\n…\ncard come_along followup\n    do again ? Can I come along?\n        mara: (warm) | If you pay.\n        mara.trust + 1\n    do again ? Never mind.\nend card",
+      "after": "card come_along\n    needs ferry.ago == 0\n    do ? Can I come along?\n        mara: (warm) | If you pay.\n        mara.trust + 1\n        mara: | Think on it.\n    do ? Never mind.\n        mara: | Think on it.\nend card\n\ncard chat\n    do ferry ? Ask about the ferry\n        needs ferry.this_visit == 0\n        mara: | Leaves at dusk.",
+      "removes": {
+        "keywords": [
+          "ask",
+          "followup"
+        ],
+        "concepts": [
+          "the waiting question (a reading position in saves)"
+        ],
+        "rules": [
+          "at most 8 waiting asks",
+          "saved form: option path + ask ordinal",
+          "patch fallback on load",
+          "followup written below its asker",
+          "bark never touches waiting asks"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "a follow-up card must sit above its menu in the pile"
+        ]
+      },
+      "scores": {
+        "ergonomics": "-",
+        "readability": "-",
+        "locality": "-",
+        "learnability": "+"
+      },
+      "confidence": "low",
+      "risk": "A follow-up written below its menu is never drawn, silently; gathers are copied into each answer or need a routine (01's ticket); a run stopped mid-question re-asks it next time.",
+      "goals_change": "Decided questions, ink features: '`then` to a `followup` card replaces the nested weave;' → 'the pile replaces the nested weave: a card that needs `x.ago == 0` offers its options right after option `x`;' (instead of Screenplay+ change 13); Screenplay+ change 9 drops '`ask c` a follow-up card,'"
+    },
+    {
+      "id": "drop-also",
+      "title": "Drop `also`: write a second `if` with the same condition",
+      "kind": "remove-keyword",
+      "before": "if mara.trust >= 1: mara: (warm) | Glad it's you.\n    also: mara.trust + 1",
+      "after": "if mara.trust >= 1: mara: (warm) | Glad it's you.\nif mara.trust >= 1: mara.trust + 1",
+      "removes": {
+        "keywords": [
+          "also"
+        ],
+        "concepts": [
+          "row groups under one condition"
+        ],
+        "rules": [
+          "up to three `also:` rows per branch"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "-",
+        "readability": "0",
+        "locality": "-",
+        "learnability": "+"
+      },
+      "confidence": "low",
+      "risk": "The second `if` sees a condition the first row changed (02's tally); `also` in an `else if` chain (03's look) needs a routine per branch.",
+      "goals_change": "none; Screenplay+ changes 6 and 7 become unnecessary (goals §3.6 and Decided/Sigils stay as they are)"
+    }
+  ],
+  "keep": [
+    {
+      "what": "would-draw dispatch over `on` lists",
+      "why": "the standoff steps aside by having nothing to draw, with no flag"
+    },
+    {
+      "what": "scenes hold only groups; one import unit per file; the story is a link",
+      "why": "no layout, rename or import order reaches the scene or the importer"
+    },
+    {
+      "what": "the shape rule and `with` paths",
+      "why": "the market's menus need no kind words, and Pip's lines live in his file"
+    },
+    {
+      "what": "`host routine`",
+      "why": "without it a reader can't tell an empty routine is the game's"
+    }
+  ],
+  "questions": [
+    "Does any game planned before 1.0 need an event of its own? If not, drop `event` and `bark`.",
+    "Handle or path: is 'renaming wren touches no scene' worth a second name per character and a handle rule?",
+    "Bark: implied by `near`, or a word on the area (`area oskar_calls shuffle bark`)?",
+    "Do `on` lines belong in the character's block or on the level's cue sheet?",
+    "Options: is a one-time option that repeats better than an exit that vanishes?",
+    "Keep `ask` for nested weaves, or accept guard cards and lose the only reading position in saves?",
+    "Should lines.lock's move rule also match lines into an existing owner?"
+  ]
+}

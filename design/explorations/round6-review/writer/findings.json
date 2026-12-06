@@ -1,0 +1,167 @@
+{
+  "lens": "writer",
+  "verdict": "Screenplay+ Stage reads like a script: in a cold read I made no wrong guess about who says what, and the tavern's argument was easy to write. Its cost is in when things play and end. Eight wrong guesses and 31 look-ups came mostly from defaults that no line shows: options used up for good, `finish` required in conversations but forbidden in barks, cues declared far from the line, and `on` lists that read as sequences. Fix those defaults and a writer's first level stops depending on the manual.",
+  "proposals": [
+    {
+      "id": "options-once-per-visit",
+      "title": "Options play once per visit like passages; `again` repeats within a visit, `once` is once in the story",
+      "kind": "restructure",
+      "before": "    do ferry again ? Ask about the ferry\n        needs ferry.this_visit == 0\n    do ? Show the gull feather\n        needs mara.trust >= 2\n    do again ? Leave",
+      "after": "    do ? Ask about the ferry\n    do once ? Show the gull feather\n        needs mara.trust >= 2\n    do ? Leave",
+      "removes": {
+        "keywords": [],
+        "concepts": ["two defaults (passages per visit, options for good)", "this_visit in writers' code"],
+        "rules": ["a plain option is used up for good", "a menu's way out needs `again`"]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["`once` on an option makes it once in the whole story"]
+      },
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "Exploration stories (01, 03) need `once` on about 4 to 8 options in re-entered rooms, and 02's discount becomes once per customer.",
+      "goals_change": "none"
+    },
+    {
+      "id": "end-without-finish",
+      "title": "A run ends when nothing is left to draw; `finish` only cuts a run short",
+      "kind": "remove-keyword",
+      "before": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\n    finish\nend card",
+      "after": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\nend card",
+      "removes": {
+        "keywords": [],
+        "concepts": ["the story ran out (a run-time error)"],
+        "rules": ["end every answer area without a menu with `finish`", "barks and conversations end differently"]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["nothing playable ends the run, as `finish` does"]
+      },
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "high",
+      "risk": "A card whose `needs` fail by mistake ends a conversation quietly instead of raising an error; the debugger log must say why.",
+      "goals_change": "none"
+    },
+    {
+      "id": "free-cues",
+      "title": "A cue is any name after the speaker; the dock lists each character's cues instead of a header list",
+      "kind": "remove-keyword",
+      "before": "character wren (sharp, warm, hurt, disgusted)\n    | Wren",
+      "after": "character wren\n    | Wren",
+      "removes": {
+        "keywords": [],
+        "concepts": ["the character's cue list"],
+        "rules": ["a cue must be declared in the character header"]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["the link collects each character's cues, at most 16"]
+      },
+      "scores": {"ergonomics": "+", "readability": "0", "locality": "+", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "A misspelt cue is a new cue instead of a compile error; only the dock and the Inspector show it.",
+      "goals_change": "none"
+    },
+    {
+      "id": "ask-in-card",
+      "title": "`ask` may be a row of a card, so a question with a shared continuation needs no untitled `do`",
+      "kind": "collapse",
+      "before": "    oskar: (booming) | Go on. Whose stall is the better one?\n\n    do\n        ask take_sides\n        | Old Hilde pushed between them with a tray of buns.\n        feud = 0\n        finish\nend card",
+      "after": "    oskar: (booming) | Go on. Whose stall is the better one?\n    ask take_sides\n    | Old Hilde pushed between them with a tray of buns.\n    feud = 0\nend card",
+      "removes": {
+        "keywords": [],
+        "concepts": ["the fallback used as a wrapper"],
+        "rules": ["`ask` only in options"]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["a waiting ask may belong to a card: its path and the ordinal of its `ask` row"]
+      },
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "0", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "The saved form widens to cards, and a patched card can drop a waiting question just as a patched option can.",
+      "goals_change": "Decided questions, ink features (Screenplay+ change 13, pending): 'the option that asked carries on after the answer' → 'the card or option that asked carries on after the answer'"
+    },
+    {
+      "id": "on-or",
+      "title": "Write `or` between the areas of an `on` line, so the priority is visible",
+      "kind": "clarify",
+      "before": "on enter(gate): standoff, square\n    on talk: standoff, wren_stall",
+      "after": "on enter(gate): standoff or square\n    on talk: standoff or wren_stall",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["the comma in an `on` line means 'the first that has a card'"]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["`or` also separates areas in an `on` line"]
+      },
+      "scores": {"ergonomics": "0", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "`or` gets a second place; a writer may read `a or b` as a random choice.",
+      "goals_change": "Decided questions, Namespaces (round-5 change 2 to pending Screenplay+ change 9): '`on e(g): a, b` the areas that answer' → '`on e(g): a or b` the areas that answer, the first that has a card'"
+    },
+    {
+      "id": "name-what-happened",
+      "title": "Guide rule: name an option for what the player did (`bought_herring`), not for a noun",
+      "kind": "clarify",
+      "before": "    needs oskar_stall.herring\n    do herring again ? Buy a herring for 2 coins",
+      "after": "    needs oskar_stall.bought_herring\n    do bought_herring again ? Buy a herring for 2 coins",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["guide: option names are past-tense verbs"]
+      },
+      "scores": {"ergonomics": "0", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "high",
+      "risk": "Names get longer, and nothing enforces the rule.",
+      "goals_change": "none"
+    },
+    {
+      "id": "areas-in-character",
+      "title": "A character block may hold its conversation areas (`wren.stall`), ending the `wren_stall` naming workaround",
+      "kind": "restructure",
+      "before": "character wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"\n    on talk: standoff, wren_stall\nend character\narea wren_stall",
+      "after": "character wren\n    | Wren\n    actor \"Wren\"\n    on talk: standoff or stall\n    area stall\n    …\n    end area\nend character",
+      "removes": {
+        "keywords": [],
+        "concepts": ["conversation names distinct from character names"],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": ["a character's scope holds areas"]
+      },
+      "scores": {"ergonomics": "+", "readability": "0", "locality": "+", "learnability": "0"},
+      "confidence": "low",
+      "risk": "One more nesting level, and Screenplay+ rejected nesting areas in characters; shared beats such as the standoff stay outside.",
+      "goals_change": "Decided questions, Namespaces (Screenplay+ change 8, pending): 'A character's qualities, cues and side cards share the character's scope' → 'A character's qualities, cues, side cards and areas share the character's scope'"
+    }
+  ],
+  "keep": [
+    {"what": "Spoken lines `wren: (sharp) | …`, `|` narration, `?` titles", "why": "In the cold read I made no wrong guess about who speaks; a voice director can follow a scene without the manual."},
+    {"what": "`on` lines inside the character block", "why": "What a character answers is in its own block."},
+    {"what": "`needs` lines and one-row `if …: speaker: | …`", "why": "Both read as English and were guessed right cold."},
+    {"what": "`end card` / `end area` / `end character`", "why": "They give a long level file an outline and folding."},
+    {"what": "Root and cross-level names resolving by path (`coins`, `harbour.pip.wave`, `taproom.times`)", "why": "The cross-level parts of the tavern took no friction."}
+  ],
+  "questions": [
+    "May options change from 'once for good' to 'once per visit, `once` for good'? It changes 02's discount to once per customer and needs `once` on a few options in 01 and 03.",
+    "Should cues stay compile-checked against a header list, become free words that the dock lists, or stay checked with a language-server quick-fix?",
+    "Should running out of cards end a run quietly, with a log line, or stay a run-time error that catches bugs?",
+    "May a level add its own items (`.cider`) to the kind that `use` takes, and should the story root ship `take` beside `give`?",
+    "Is an area still 'a place'? In round 5 most areas are conversations; if not, the writer's guide needs new words."
+  ]
+}

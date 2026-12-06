@@ -1,0 +1,34 @@
+// harbour/pip.krt: Pip, a kid at the harbour, and every line he has. Stage Mini.
+//
+// Pip lives in a file of his own because he speaks in two levels: the harbour
+// (Mara's menu) and the market (the square's menu). The file is in the harbour
+// folder, so his path stays `harbour.pip` whether he sits here or in
+// harbour.krt.
+//
+//     with pip.on_pier             Mara's conversation (same folder)
+//     with harbour.pip.at_market   the market square (another level)
+//
+// His node, in every scene where he speaks, is the one in the Godot group
+// `harbour.pip`. Nothing answers `talk(pip)`: clicking him starts nothing.
+
+character pip (cheerful)
+    | Pip
+
+    // At the dock, from the second conversation with Mara on.
+    card on_pier side
+        needs talk_mara.times > 1
+        | Pip is fishing off the pier.
+
+        do wave ? Wave at Pip
+            pip: (cheerful) | {stopping: Hiya! / Hiya again! / …}
+    end card
+
+    // At the market, once the player has waved at him on the pier.
+    card at_market side
+        needs wave
+        | Pip was weaving through the crowd, his pockets bulging.
+
+        do once ? Ask Pip for a tip
+            pip: (cheerful) | Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+    end card
+end character

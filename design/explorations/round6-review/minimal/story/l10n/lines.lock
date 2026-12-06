@@ -1,0 +1,34 @@
+# lines.lock (excerpt, Stage Mini): which ID each line and each engine-facing
+# declaration has, written by `kreate lines`; never edit it. Hand-written for
+# the review: IDs of unchanged lines are round 5's, new ones are made up.
+#
+# Owners are paths, never files. Against round 5:
+# - take_sides is gone: its three titles and lines now belong to face_off, and
+#   Hilde's gather to hilde_steps_in. Round 5's move rule matches only a gone
+#   owner to a NEW owner; face_off is not new, so the rule must also match
+#   lines into an existing owner, or these keep no IDs (shown here as kept).
+# - "Think on it." is written in both answers of come_along: two lines, two
+#   IDs, two voice takes (it was one line after `ask`).
+#
+# id     owner                                    n  english   state
+B6H6R    market.standoff.face_off                 1  ba7315a2  ok
+X7S9M    market.standoff.face_off                 2  a425aaa2  ok
+MN31Z    market.standoff.face_off                 3  6a9fcc2b  ok
+AFYY8    market.standoff.face_off                 4  547dd33f  ok   moved from take_sides
+QMRQC    market.standoff.hilde_steps_in           1  899cdb0e  ok   moved from face_off
+YPEZD    market.standoff.hilde_steps_in           2  90c5991f  ok   moved from face_off
+R8KT2    harbour.talk_mara.come_along             2  3c1e77d0  ok   moved from chat
+R9WQ4    harbour.talk_mara.come_along             3  3c1e77d0  new
+#
+# Declarations the engine sees. A character's ID is its name line's ID. The
+# group is the path: a scene holds `market.wren`. When a path changes and the
+# ID stays (a rename, a move to another level), the plugin offers [Rename
+# group] in each scene that still has the old one.
+#
+# id     path                 kind       state
+K72YX    market.wren          character  ok
+VVBG0    market.oskar         character  ok
+YR2Z6    market.hilde         character  ok
+AVJA2    harbour.mara         character  ok
+EHSAV    harbour.pip          character  ok
+F6N2C    market.gate          prop       ok

@@ -1,0 +1,99 @@
+{
+  "lens": "keywords",
+  "verdict": "Most of the 40 keywords earn their reservation: each carries a meaning that a sigil, a magic name or a rule derived from elsewhere would hide. Two can go (fixed, mod) for 38, one sits in the wrong place (bark binds an area from an event declaration in another file), and the most-typed modifier in the game story (again, 15 times, all on options) points to an option default that fits prose IF rather than game dialog. The real name cost is concentrated in kind (a likely cue), host (a likely character) and event; with, also, again and on block nothing plausible.",
+  "proposals": [
+    {
+      "id": "bark-on-area",
+      "title": "Move bark from the event declaration to the area it restricts",
+      "kind": "restructure",
+      "before": "event near(actor) bark\n    on near: oskar_calls\narea oskar_calls shuffle",
+      "after": "event near(actor)\n    on near: oskar_calls\narea oskar_calls bark shuffle",
+      "removes": {"keywords": [], "concepts": ["bark event"], "rules": ["every area in a bark event's on line is a bark area", "a bark area appears in no non-bark on line", "the plugin's shape check of the bark flag"]},
+      "adds": {"keywords": [], "concepts": [], "rules": ["dispatch: a bark area barks, any other area starts a run; during a run non-bark areas are skipped"]},
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "high",
+      "risk": "Letting near start a conversation and talk answer with a bark widens what designers can do, and the dispatch rule during a run must be stated exactly.",
+      "goals_change": "none"
+    },
+    {
+      "id": "mod-to-builtin",
+      "title": "Replace the mod operator with the built-in @mod(a, b), as in Zig",
+      "kind": "remove-keyword",
+      "before": "    if day mod 2 == 0 and not sold_out_once: weather_mood + 0.25\n    tide = @item(.Tide, @value(tide) mod @count(.Tide) + 1)",
+      "after": "    if @mod(day, 2) == 0 and not sold_out_once: weather_mood + 0.25\n    tide = @item(.Tide, @mod(@value(tide), @count(.Tide)) + 1)",
+      "removes": {"keywords": ["mod"], "concepts": ["word operator at product precedence"], "rules": ["mod takes the sign of the left operand"]},
+      "adds": {"keywords": [], "concepts": [], "rules": ["@mod takes the sign of the right operand (Zig); @rem if truncation is ever needed"]},
+      "scores": {"ergonomics": "0", "readability": "0", "locality": "0", "learnability": "+"},
+      "confidence": "high",
+      "risk": "A writer who meets remainders in a formula types four more characters; nothing else.",
+      "goals_change": "none"
+    },
+    {
+      "id": "fixed-to-formula",
+      "title": "Drop fixed: a constant is a formula without inputs, an enum is a kind",
+      "kind": "remove-keyword",
+      "before": "fixed DAYS = 3\nfixed START_COINS = 20\nfixed PEPPER = 1\nfixed SAFFRON = 2\n    quality spice = PEPPER\n    if spice == PEPPER: 2",
+      "after": "formula DAYS = 3\nformula START_COINS = 20\nkind Spice: .pepper, .saffron\n    quality spice = .pepper\n    if spice == .pepper: 2",
+      "removes": {"keywords": ["fixed"], "concepts": ["fixed value"], "rules": ["a fixed value must be computable at start from literals and other fixed values"]},
+      "adds": {"keywords": [], "concepts": [], "rules": []},
+      "scores": {"ergonomics": "0", "readability": "-", "locality": "0", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "formula DAYS = 3 reads heavier than fixed, and a 'constant' may now read a quality without an error.",
+      "goals_change": "Decided questions, Namespaces: \"Globals (qualities, fixed values, formulas, routines, areas)\" → \"Globals (qualities, formulas, routines, areas)\" (folds into Screenplay+ change 8)"
+    },
+    {
+      "id": "options-stay-by-default",
+      "title": "Options stay by default; once marks a one-time option; again stays only on cards",
+      "kind": "collapse",
+      "before": "    do haggle again ? Haggle\n    do again ? Back to the square\n    do ? Show the gull feather",
+      "after": "    do haggle ? Haggle\n    do ? Back to the square\n    do once ? Show the gull feather",
+      "removes": {"keywords": [], "concepts": [], "rules": ["an option is used up for good unless it says again (a second rule beside 'a card with options stays')"]},
+      "adds": {"keywords": [], "concepts": [], "rules": ["once on an option uses it up for good"]},
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "0", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "Prose IF goes the other way (01-03 lose 10 again and gain 13 once), and an option missing its once repeats silently until tested.",
+      "goals_change": "Decided questions, ink features (Screenplay+ change 12 text): append \"An option stays until a move ends the card; `once` on an option uses it up for good.\""
+    },
+    {
+      "id": "on-else-fallback",
+      "title": "The story-wide fallback answer is written on talk(else), never a bare folder-scope on talk",
+      "kind": "clarify",
+      "before": "    on talk: standoff, wren_stall          // in character wren: Wren only\non talk: wren_stall                        // at folder scope: every actor in the story",
+      "after": "    on talk: standoff, wren_stall\non talk(else): square",
+      "removes": {"keywords": [], "concepts": [], "rules": ["the same on line means 'this character' or 'any actor in the story' by position"]},
+      "adds": {"keywords": [], "concepts": [], "rules": ["else as an on key means any actor without its own line; a bare folder-scope on with no key is an error"]},
+      "scores": {"ergonomics": "0", "readability": "+", "locality": "+", "learnability": "+"},
+      "confidence": "medium",
+      "risk": "No line in the corpus uses the fallback yet, so the misread is predicted, not observed.",
+      "goals_change": "none"
+    },
+    {
+      "id": "host-routine-one-line",
+      "title": "A host routine is a one-line declaration with no fallback body",
+      "kind": "collapse",
+      "before": "host routine leave_market\nend routine",
+      "after": "host routine leave_market",
+      "removes": {"keywords": [], "concepts": ["host routine fallback body"], "rules": ["an unbound host routine runs its rows"]},
+      "adds": {"keywords": [], "concepts": [], "rules": ["an unbound host routine does nothing; Try and the stand-alone reader log the call"]},
+      "scores": {"ergonomics": "+", "readability": "+", "locality": "0", "learnability": "+"},
+      "confidence": "low",
+      "risk": "Loses stand-in rows for tests, which no story uses yet but a team may want.",
+      "goals_change": "none"
+    }
+  ],
+  "keep": [
+    {"what": "formula and routine as two keywords", "why": "02's coin_text body (if n == 0: | no coins) returns text as a formula and prints it as a routine; only the keyword tells which."},
+    {"what": "followup and side as card kinds", "why": "Deriving them from ask or with would let a line elsewhere decide whether a card is drawn, its needs checked and its text printed once per visit."},
+    {"what": "host", "why": "It marks at the declaration which routines the game may replace; binding any routine by name would be action at a distance."},
+    {"what": "lacks", "why": "needs not known has .ship_drifting reads as 'not known'; lacks reads right and blocks no name."},
+    {"what": "actor for props as well as characters", "why": "event talk(actor) already treats characters and props as one concept; prop would split it and cost a keyword."},
+    {"what": "plural and the variation words as keywords", "why": "As @ built-ins they would be call-shaped forms followed by prose choices; as words they read plainly and block no wanted names."},
+    {"what": "on and event", "why": "on removes the hidden dispatcher and blocks no plausible name; event lets the compiler check on lines without the host."}
+  ],
+  "questions": [
+    "Which genre sets the option default: game menus that repeat (15 again vs 2 once-for-good in the round 5 story) or ink-style prose (01-03 would gain 13 once for 10 again)?",
+    "With bark on the area, may a near answer start a full conversation (a guard stopping the player) and may talk answer with a bark?",
+    "kind and host block likely names (a cue kind, a character host): accept the @\"kind\" escape, or rename (enum from Zig; game routine)? The review keeps both words.",
+    "Are fallback bodies for host routines wanted for tests? If yes, keep the block form."
+  ]
+}

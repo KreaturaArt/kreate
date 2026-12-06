@@ -1,0 +1,331 @@
+{
+ "lens": "concepts",
+ "verdict": "A writer must learn 58 concepts to read and write the showcase, and the costliest are hidden: eight overlapping rules with four defaults answer 'how often does this show?', the visit carries seven rules yet is never written, and a bark's restrictions live two files away from the bark. Nine proposals bring it to 45, which group into a 20-concept model learnable in 12 lessons with no forward references.",
+ "proposals": [
+  {
+   "id": "one-how-often-rule",
+   "title": "One rule for how often: text and options once per visit, `once` once in the story, `again` every time",
+   "kind": "collapse",
+   "before": "do ferry again ? Ask about the ferry\n    needs ferry.this_visit == 0\ndo again ? Leave\ndo gossip again ? Ask Hilde what's new\n    needs gossip.this_visit == 0\ndo ? Ask Pip for a tip\ncard company side again",
+   "after": "do ferry ? Ask about the ferry\ndo ? Leave\ndo gossip ? Ask Hilde what's new\ndo once ? Ask Pip for a tip\ncard company side again",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     "passage vs menu card (shape rule)",
+     "option default once in the story",
+     "x.this_visit == 0 idiom",
+     "side text once per visit / side again as a special rule",
+     "again on cards for passages only"
+    ],
+    "rules": [
+     "Screenplay+ 1.6 shape table",
+     "I5: a with line counts as options",
+     "again on a card with options is an error",
+     "1.10 side text once per visit"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "a card shows its text and offers each option once per visit; once = once in the story, again = every time; an area draws the top card that still has something to show"
+    ]
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "+",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "Menu text no longer reprints after each pick by default (01 booth, 03's four rooms need `again`) and plain options stop matching ink's once-ever `*`, so 01 needs `once` on options in re-entered areas.",
+   "goals_change": "Decided questions, ink features: \"a card plays once unless it says `again`.\" → \"a card's text and each option show once per visit to their area; `once` makes it once in the story, `again` every time.\" (replaces Screenplay+ change 12)"
+  },
+  {
+   "id": "ask-block",
+   "title": "`ask … end ask` holds the question's options where it is asked; drop `followup` cards",
+   "kind": "collapse",
+   "before": "card face_off once\n    needs feud >= 3\n    oskar: (booming) | Go on. Whose stall is the better one?\n\n    do\n        ask take_sides\n        | Old Hilde pushed between them with a tray of buns.\n        feud = 0\n        finish\nend card\n\ncard take_sides followup\n    do ? Side with Wren\n        sided = .wren\n        oskar: (sulking) | Fine. See if she'll fillet your supper.\n    do ? Stay out of it\n        sided = .neither\nend card",
+   "after": "card face_off once\n    needs feud >= 3\n    oskar: (booming) | Go on. Whose stall is the better one?\n    ask\n        do ? Side with Wren\n            sided = .wren\n            oskar: (sulking) | Fine. See if she'll fillet your supper.\n        do ? Stay out of it\n            sided = .neither\n    end ask\n    | Old Hilde pushed between them with a tray of buns.\n    feud = 0\n    finish\nend card",
+   "removes": {
+    "keywords": [
+     "followup"
+    ],
+    "concepts": [
+     "followup card",
+     "untitled do used to ask at once"
+    ],
+    "rules": [
+     "a follow-up is written below every card that asks it",
+     "a followup card has no needs",
+     "I6 (side cards stay out of asked menus)",
+     "I7 (ask only from an option)"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [
+     "ask block"
+    ],
+    "rules": [
+     "options inside `ask … end ask`; the rows after `end ask` are the gather"
+    ]
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "+",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "Options nest inside cards and options again (indent 12, ink's weave look that cards.md avoided), and one question can no longer be asked from two places.",
+   "goals_change": "Decided questions, ink features: \"`then` to a `followup` card replaces the nested weave;\" → \"an `ask … end ask` block in a card or option replaces the nested weave; the rows after `end ask` are its gather;\". §3.6: \"Option headers inside a card (`do`, `say`)\" → \"Option headers inside a card or an `ask` block (`do`, `say`)\"."
+  },
+  {
+   "id": "bark-on-the-pile",
+   "title": "A bark is declared where its cards are (`bark … end bark`), not by a flag on the event",
+   "kind": "restructure",
+   "before": "event near(actor) bark\n    on near: oskar_calls\narea oskar_calls shuffle\nend area",
+   "after": "event near(actor)\n    on near: oskar_calls\nbark oskar_calls shuffle\nend bark",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     "bark event"
+    ],
+    "rules": [
+     "every area in a bark event's lines is a bark area (DRAFT C4, first sentence)"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "a bark holds passages only and plays one card; an `on` line holds barks only or areas only"
+    ]
+   },
+   "scores": {
+    "ergonomics": "0",
+    "readability": "+",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "high",
+   "risk": "A second pile kind and closer (`end bark`) next to `area`; the no-mixing check moves from the event to each `on` line.",
+   "goals_change": "none"
+  },
+  {
+   "id": "builtin-events",
+   "title": "The Godot plugin's four events (talk, near, enter, use) are built in; `event` only for a game's own",
+   "kind": "restructure",
+   "before": "event talk(actor)\nevent near(actor) bark\nevent enter(actor)\nevent use(actor, Goods)",
+   "after": "// nothing: talk, near, enter and use exist, as @max does",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     "event declaration with subject shapes"
+    ],
+    "rules": [
+     "subject is `actor` or a kind, at most one of each, actor first (for the built-ins)"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "four event names are predeclared in the root scope"
+    ]
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "0",
+    "locality": "-",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "The compiler knows one host's vocabulary, `use` accepts any item instead of only Goods, and the predeclared names can shadow a writer's `talk` unless spelled `@talk`.",
+   "goals_change": "none (edits round 5's proposed change 1: built-in events live in the root scope)"
+  },
+  {
+   "id": "prop-is-a-character",
+   "title": "A prop is a character without a name line; the handle string goes on the header; drop `actor`",
+   "kind": "collapse",
+   "before": "actor gate \"MarketGate\"\non enter(gate): standoff, square\ncharacter wren (sharp, warm, hurt, disgusted)\n    | Wren\n    actor \"Wren\"\n    on talk: standoff, wren_stall",
+   "after": "character gate \"MarketGate\"\n    on enter: standoff, square\nend character\ncharacter wren \"Wren\" (sharp, warm, hurt, disgusted)\n    | Wren\n    on talk: standoff, wren_stall",
+   "removes": {
+    "keywords": [
+     "actor"
+    ],
+    "concepts": [
+     "prop"
+    ],
+    "rules": [
+     "folder-scope keys naming a prop: (gate), (gate, .roll)",
+     "a folder-scope `on` naming a character is an error",
+     "`actor` has two arities (in a character, at folder scope)"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "a character without a `|` name line can't speak"
+    ]
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "-",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "\"character gate\" reads as if the gate talks, and the dock's Cast lists doors and signs among the people.",
+   "goals_change": "none (edits round 5's proposed changes 1 and 2: no props; `on e(g)` becomes `on e`)"
+  },
+  {
+   "id": "nothing-left-ends-run",
+   "title": "An area with nothing left to show is done: skipped at the start of an `on` list, ends the run mid-run",
+   "kind": "collapse",
+   "before": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\n    finish\nend card",
+   "after": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\nend card",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     "running out is a run-time error"
+    ],
+    "rules": [
+     "cards.md 8.3 step 1: nothing playable is an error"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": []
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "+",
+    "locality": "0",
+    "learnability": "+"
+   },
+   "confidence": "high",
+   "risk": "A forgotten exit ends the conversation silently instead of raising an error; the debugger must log why a run ended.",
+   "goals_change": "none"
+  },
+  {
+   "id": "one-on-line-answers",
+   "title": "The most specific `on` line answers alone; no join of actor/any and item/kind lines",
+   "kind": "collapse",
+   "before": "on use(.herring): wren_herring        // in character wren\non use(.Goods): no_thanks             // folder scope (hypothetical): joined after",
+   "after": "on use(.herring): wren_herring, no_thanks",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     "answer pile joined by specificity"
+    ],
+    "rules": [
+     "DRAFT C3: lines joined most specific first, duplicates dropped"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": []
+   },
+   "scores": {
+    "ergonomics": "-",
+    "readability": "+",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "A game-wide fallback must be repeated in every character's line.",
+   "goals_change": "none"
+  },
+  {
+   "id": "drop-this-visit",
+   "title": "Per-visit counts are area qualities; drop the member name `this_visit`",
+   "kind": "collapse",
+   "before": "formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)\narea wren_stall\n    do haggle again ? Haggle\n        needs pepper_price > 1",
+   "after": "formula pepper_price = @max(5 - 2 * wren_stall.haggles, 1)\narea wren_stall\nquality haggles = 0\n    do again ? Haggle\n        needs pepper_price > 1\n        haggles + 1",
+   "removes": {
+    "keywords": [],
+    "concepts": [
+     ".this_visit"
+    ],
+    "rules": [
+     "card, option and area-quality names can't be `this_visit`"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": []
+   },
+   "scores": {
+    "ergonomics": "0",
+    "readability": "+",
+    "locality": "+",
+    "learnability": "+"
+   },
+   "confidence": "medium",
+   "risk": "Only sound after the once-per-visit option default; without it the two once-per-conversation guards need area-quality flags.",
+   "goals_change": "none (drops `x.this_visit` from Screenplay+ change 10, not yet in goals.md)"
+  },
+  {
+   "id": "areas-in-characters",
+   "title": "A character may hold its own areas, ending the `talk_mara` / `wren_stall` naming workaround",
+   "kind": "restructure",
+   "before": "character hilde (dry, stern, warm)\n    | Old Hilde\n    actor \"Hilde\"\n    on talk: hilde_stall\nend character\narea hilde_stall",
+   "after": "character hilde \"Hilde\" (dry, stern, warm)\n    | Old Hilde\n    on talk: stall\n    area stall\n    end area\nend character",
+   "removes": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "conversation areas need names distinct from their characters (Screenplay+ 8)"
+    ]
+   },
+   "adds": {
+    "keywords": [],
+    "concepts": [],
+    "rules": [
+     "areas may be declared in a character's scope"
+    ]
+   },
+   "scores": {
+    "ergonomics": "+",
+    "readability": "0",
+    "locality": "+",
+    "learnability": "0"
+   },
+   "confidence": "low",
+   "risk": "Deeper nesting, and areas living in two kinds of scope make paths (`market.hilde.stall`) and the dock's outline harder to read.",
+   "goals_change": "Decided questions, Namespaces (Screenplay+ change 8): \"A character's qualities, cues and side cards share the character's scope.\" → \"A character's qualities, cues, side cards and areas share the character's scope.\""
+  }
+ ],
+ "keep": [
+  {
+   "what": "The spoken line `wren: (sharp) | …`",
+   "why": "One line says who speaks, how, and what: the screenplay read the design exists for."
+  },
+  {
+   "what": "\"The first area that would draw a card\" in `on` lists",
+   "why": "It reuses the pile rule for answers, so priority needs no new concept and used-up beats step aside without flags."
+  },
+  {
+   "what": "Folders as namespaces, no line names a file",
+   "why": "Splitting and moving files changes no name, ID or saved game."
+  },
+  {
+   "what": "Side cards and `with`",
+   "why": "They answer who owns the lines (Pip's file), a question options don't answer."
+  }
+ ],
+ "questions": [
+  "Is a once-per-visit default for options acceptable, given that ink's `*` is once in the story?",
+  "Are cards.md's flat follow-up cards a principle or a means? The ask block nests options again.",
+  "One word for everything on stage: `character` for a gate, or `actor` for Wren?",
+  "Built-in events: plain `talk` from a root prelude, or `@talk` like the other built-ins?",
+  "Should `area` be renamed now that the game reaches areas only as conversations (the showcase's comments say 'conversation' 15 times)? Not `scene`, which is Godot's.",
+  "Is a run that ends silently when nothing is left acceptable for debugging, given the dock's log?"
+ ]
+}

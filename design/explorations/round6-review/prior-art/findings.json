@@ -1,0 +1,261 @@
+{
+  "lens": "prior-art",
+  "verdict": "Against Ink, Yarn Spinner, Dialogic, Twine, ChoiceScript, Ren'Py and Fountain, kreate is already the simplest at effects, once-only options, localization and engine linking, and ties on spoken lines, choices and multi-speaker scenes. It is clearly worse at nested choices (every other tool asks in place; kreate needs a named followup card) and at the first step (12 lines and 8 keywords for a talkable NPC against Yarn's 4 lines), and its bark pattern is four times longer than Yarn's line groups. The cheapest gains are an ask … end ask block, writing barks as a variation row, and ending a run when nothing is left to draw.",
+  "proposals": [
+    {
+      "id": "ask-block",
+      "title": "ask … end ask: write the nested question where it is asked (Ink, Yarn, ChoiceScript, Ren'Py)",
+      "kind": "collapse",
+      "before": "card face_off once\n    needs feud >= 3\n    oskar: (booming) | Go on. Whose stall is the better one?\n    do\n        ask take_sides\n        | Old Hilde pushed between them with a tray of buns.\n        feud = 0\n        finish\nend card\ncard take_sides followup\n    do ? Side with Wren\n        sided = .wren\n        oskar: (sulking) | Fine. See if she'll fillet your supper.\n    // … two more options …\nend card",
+      "after": "card face_off once\n    needs feud >= 3\n    oskar: (booming) | Go on. Whose stall is the better one?\n    ask\n        do ? Side with Wren\n            sided = .wren\n            oskar: (sulking) | Fine. See if she'll fillet your supper.\n        // … two more options …\n    end ask\n    | Old Hilde pushed between them with a tray of buns.\n    feud = 0\n    finish\nend card",
+      "removes": {
+        "keywords": [
+          "followup"
+        ],
+        "concepts": [
+          "follow-up card",
+          "untitled do used to ask at once (I7)"
+        ],
+        "rules": [
+          "a follow-up card is written below every card that asks it",
+          "ask only inside options"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [
+          "options nested inside an ask block"
+        ],
+        "rules": [
+          "ask … end ask block, nesting up to the existing depth 8"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Cards become nested and long like ink weaves; a question asked from two places must be written twice.",
+      "goals_change": "§3.6: 'Option headers inside a card (`do`, `say`) are separators like `else`.' → 'Option headers inside a card or an `ask … end ask` block (`do`, `say`) are separators like `else`.'; Screenplay+ change 13: '`ask` of a `followup` card replaces the nested weave' → 'an `ask … end ask` block replaces the nested weave; the rows after `end ask` are ink's gather'"
+    },
+    {
+      "id": "bark-as-line-group",
+      "title": "Write a bark as one card with a shuffle: row (Yarn line groups), not a shuffled area of cards",
+      "kind": "clarify",
+      "before": "area oskar_calls shuffle\ncard fresh\n    needs sided != .wren\n    oskar: (booming) | Herring! Fresh herring!\nend card\ncard cod\n    needs sided != .wren\n    oskar: (laughing) | Cod as long as your arm!\nend card\ncard sulk\n    needs sided == .wren\n    oskar: (sulking) | Herring. For some people.\nend card\nend area",
+      "after": "area oskar_calls\ncard sulk\n    needs sided == .wren\n    oskar: (sulking) | Herring. For some people.\nend card\ncard calls\n    shuffle: oskar: (booming) | Herring! Fresh herring!\n    else: oskar: (laughing) | Cod as long as your arm!\nend card\nend area",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "shuffled area in the bark pattern"
+        ],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "guide: a bark is a card with a variation row"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "0"
+      },
+      "confidence": "high",
+      "risk": "Writers who want per-line conditions inside one variation still need several cards.",
+      "goals_change": "none"
+    },
+    {
+      "id": "shuffle-least-recent",
+      "title": "One meaning for shuffle: a shuffled area draws the least recently played playable card (Yarn default saliency)",
+      "kind": "clarify",
+      "before": "area next_customer shuffle   // a uniformly random playable card (cards.md §4.5)",
+      "after": "area next_customer shuffle   // the playable card played least recently, ties at random",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "shuffle means uniform random for areas but once per round for rows"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "per-card play stamp from a global play counter"
+        ]
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "0",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Two u32 of state per card, and a draw that depends on history is harder to test by hand.",
+      "goals_change": "none"
+    },
+    {
+      "id": "run-out-ends-run",
+      "title": "When nothing is left to draw, the run ends (Yarn ===, Dialogic timeline end, Ren'Py menu fall-through)",
+      "kind": "remove-keyword",
+      "before": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\n    finish\nend card",
+      "after": "card shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\nend card",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "running out is a run-time error (cards.md §8.3)"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "a run with nothing left to draw ends as finish does"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "0",
+        "locality": "0",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "A forgotten exit silently ends the conversation instead of raising an error; the debugger log must show it.",
+      "goals_change": "none (cards.md rule)"
+    },
+    {
+      "id": "unavailable-options-flagged",
+      "title": "Options whose needs fail reach the host flagged unavailable; a project setting greys them (Yarn, ChoiceScript *selectable_if, Dialogic else=disable)",
+      "kind": "add",
+      "before": "do pepper again ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}\n    needs coins >= pepper_price",
+      "after": "do pepper again ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}\n    needs coins >= pepper_price\n// unchanged; the options signal carries it with available = false",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [
+          "unavailable option (host side)"
+        ],
+        "rules": [
+          "options with failing needs, never used-up ones, are sent flagged"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "0",
+        "locality": "0",
+        "learnability": "0"
+      },
+      "confidence": "medium",
+      "risk": "Project-wide, so a hiding needs (needs not ticket) greys too; per-option control would need a word.",
+      "goals_change": "none"
+    },
+    {
+      "id": "plugin-ships-events",
+      "title": "The Godot plugin ships its four event declarations as a read-only unit; writers stop writing them",
+      "kind": "restructure",
+      "before": "event talk(actor)\nevent near(actor) bark\nevent enter(actor)\nevent use(actor, Goods)",
+      "after": "// story.krt: nothing; addons/kreate/kreate_events.krt holds them, linked like any unit",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "declaring host events in the first step"
+        ],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [
+          "a host-supplied unit"
+        ],
+        "rules": [
+          "the linker adds the plugin's unit"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "0",
+        "locality": "-",
+        "learnability": "+"
+      },
+      "confidence": "low",
+      "risk": "Declarations live outside the story folder, and use(actor, Goods) names a story kind the plugin can't know.",
+      "goals_change": "none"
+    },
+    {
+      "id": "fountain-export",
+      "title": "kreate export fountain: conversations as a screenplay for table reads and voice sessions",
+      "kind": "add",
+      "before": "wren: (sharp) | Oskar! Your ice is melting into my saffron again.",
+      "after": "WREN\n(sharp)\nOskar! Your ice is melting into my saffron again.",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [
+          "a Fountain export (tooling)"
+        ],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "+",
+        "locality": "0",
+        "learnability": "0"
+      },
+      "confidence": "high",
+      "risk": "Conditions and options flatten into notes, so a branching conversation reads less well than a linear one.",
+      "goals_change": "none"
+    }
+  ],
+  "keep": [
+    {
+      "what": "wren: (sharp) | text",
+      "why": "Fountain's order on one line, with speaker and cue checked; Yarn and Ink check neither"
+    },
+    {
+      "what": "effect lines feud + 1 and needs feud >= 3",
+      "why": "shorter than every other tool's set and if forms"
+    },
+    {
+      "what": "options once by default, again to keep",
+      "why": "Ink's */+ with no brackets; Dialogic has no such default, Yarn gained <<once>> only in 3.0"
+    },
+    {
+      "what": "line IDs outside the source (lines.lock, PO)",
+      "why": "Yarn #line: and Dialogic #id: clutter the script; Ren'Py's hashed IDs change on edit"
+    },
+    {
+      "what": "explicit rank in on lines, one area answering several events",
+      "why": "Yarn node groups rank by a hidden complexity score and a node belongs to one group"
+    },
+    {
+      "what": "explicit closers, no indentation grammar",
+      "why": "five of eight prior-art tools make whitespace grammar"
+    },
+    {
+      "what": "actor \"Wren\" checked against scenes",
+      "why": "prior art finds a misspelt node name only at run time"
+    }
+  ],
+  "questions": [
+    "P1: inline questions only (drop followup), or keep ask NAME for a question asked from two places?",
+    "P5: is a project-wide setting for greying unavailable options enough, or should each option choose (hide vs grey) with one more word?",
+    "Text effects inside a line (pause, speed, emphasis), which Yarn, Dialogic and Ren'Py all have: a language form such as {@pause(0.5)} with host-supplied @ names, or whole-line tags only?",
+    "P4: should a run with nothing left to draw end quietly or stay a run-time error?",
+    "P6: should writers declare engine events (Ink's EXTERNAL, round 5's choice) or should the host (Yarn, Dialogic)?"
+  ]
+}

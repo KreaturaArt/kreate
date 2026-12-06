@@ -1,0 +1,210 @@
+// tavern/tavern_proposed.krt: the same tavern as tavern.krt, written under this
+// review's proposals (REVIEW.md): options once per visit unless `again` or `once`
+// (P1), a conversation ends when it has nothing left to show (P2), cues need no
+// list in the header (P3), options named for what the player did (P6). Not a
+// second level: a comparison file. Checked by reading only; no parser exists.
+
+kind Mood: .none, .grateful, .sour
+
+host routine take(what)
+end routine
+
+// ------------------------------------------------------------------ the door
+
+actor door "TavernDoor"
+
+on enter(door): taproom
+
+area taproom
+
+card quarrel once
+    | The door stuck, then gave. Inside, two regulars were half out of their chairs.
+    ida: (smug) | Three knaves. Read them and weep, Fenn.
+    fenn: (gruff) | There were two knaves in that deck when I dealt it.
+    ida: (smug) | Then you dealt badly.
+    fenn: (angry) | I dealt honestly! Which is more than I'd say for your sleeve.
+    bruna: (stern) | Sit. Down. Both of you. Or drink outside with the gulls.
+    | They sat. Neither looked at the other.
+end card
+
+card regular
+    needs taproom.times == 2
+    bruna: (warm) | Back again? Careful, they'll start calling you a regular.
+end card
+
+// P2: the last card needs no `finish`; nothing is left, so the conversation ends.
+card smoke
+    | Pipe smoke hung under the beams, and a fiddle somewhere was losing a fight with itself.
+end card
+
+end area
+
+// --------------------------------------------------------------- the cellar
+
+actor hatch "CellarHatch"
+
+on enter(hatch): cellar
+
+area cellar
+
+// `finish` stays here: it cuts the visit short, so `dark` doesn't follow.
+card bottle once
+    needs fenn_table.asked_for_bottle
+    | Behind the potato sacks, wrapped in a sack of its own: a bottle of cider.
+    give(.cider)
+    finish
+end card
+
+card dark
+    | The cellar was cold and smelled of earth. Nothing down here for you.
+end card
+
+end area
+
+// -------------------------------------------------------------------- Bruna
+
+// P3: no cue list; the dock lists the cues her lines use.
+character bruna
+    | Bruna
+    actor "Bruna"
+
+    on talk: bar
+end character
+
+area bar
+
+card hello
+    if bar.times == 1: bruna: (stern) | New face. Ale's two coins. Trouble's free.
+    else: bruna: | What'll it be?
+end card
+
+// P1: plain options come back on the next visit; `again` stays within the visit.
+card counter
+    do again ? Buy an ale for 2 coins
+        needs coins >= 2
+        coins - 2
+        bruna: | There. Don't spill it on Fenn.
+
+    do once ? Ask about Fenn
+        bruna: (tired) | Fenn's had his share. If he sends you to my cellar, I didn't see you.
+
+    do ? Ask if she knows Pip
+        needs harbour.pip.wave
+        bruna: (warm) | The harbour boy? He was in this morning, telling everyone you wave back.
+
+    do ? That's all
+        finish
+end card
+
+end area
+
+// --------------------------------------------------------------------- Fenn
+
+character fenn
+    | Old Fenn
+    /// A retired fisherman: slow, gravelly, fond of his own jokes.
+    actor "Fenn"
+    quality mood = .none
+
+    on talk: fenn_table
+    on use(.cider): fenn_cider
+end character
+
+area fenn_table
+
+card hello
+    if fenn.mood == .grateful: fenn: (warm) | There's my cellar rat! Sit, sit.
+    else if fenn.mood == .sour: fenn: (gruff) | Two coins for my own bottle. Hmph.
+    else: fenn: (gruff) | {stopping: Mm. / Mm-hm. / You again.}
+end card
+
+card counter
+    do asked_for_bottle once ? What's the matter, Fenn?
+        fenn: (gruff) | Bruna won't pour me another. Says I've had my share.
+        fenn: (sly) | But there's a bottle of my own behind the potatoes in her cellar. Fetch it?
+
+    do heard_secret ? Ask how Ida always wins
+        needs fenn.mood == .grateful
+        fenn: (sly) | Watch her left hand, not the cards. That's all I'll say.
+
+    do ? Leave him to his thoughts
+        finish
+end card
+
+end area
+
+area fenn_cider
+
+card hand_over once
+    fenn: (warm) | My bottle! You found it. That cellar's a killer on the knees.
+
+    do ? Give it to him
+        take(.cider)
+        fenn.mood = .grateful
+        fenn: (warm) | A friend. A true friend. I'll remember this.
+
+    do ? Ask two coins for the trouble
+        take(.cider)
+        coins + 2
+        fenn.mood = .sour
+        fenn: (gruff) | Two coins. For my own bottle. I'll remember this too.
+end card
+
+end area
+
+// ---------------------------------------------------------------------- Ida
+
+character ida
+    | Ida
+    actor "Ida"
+
+    on talk: ida_table
+    on near: ida_calls
+end character
+
+area ida_table
+
+card hello
+    if caught_ida: ida: (flustered) | You. Sit somewhere else.
+    else: ida: (smug) | {stopping: Fresh money! Sit down. / Back for more? / My favourite customer.}
+end card
+
+card table
+    do again ? Play a hand for 1 coin
+        needs coins >= 1
+        needs not caught_ida
+        coins - 1
+        ida: (smug) | {cycle: Three knaves. Pay up. / Bad luck, love. / The cards just like me.}
+
+    do caught_ida once ? Watch her left hand
+        needs fenn_table.heard_secret
+        | You watched her left hand. A knave slid out of her cuff.
+        ida: (flustered) | That was already on the table.
+        | It was not. She pushed three coins across without a word.
+        coins + 3
+
+    do ? Leave the table
+        finish
+end card
+
+end area
+
+// A bark looks like any other conversation now: no `finish` in either.
+area ida_calls shuffle
+
+card deal
+    needs not ida_table.caught_ida
+    ida: (smug) | Cards? One coin a hand.
+end card
+
+card jab
+    needs not ida_table.caught_ida
+    ida: (smug) | Don't mind Fenn. He loses with dignity.
+end card
+
+card sore
+    needs ida_table.caught_ida
+    ida: (flustered) | Go and watch somebody else's hands.
+end card
+
+end area

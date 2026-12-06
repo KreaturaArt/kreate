@@ -1,0 +1,37 @@
+// story.krt: the root of the showcase story, in Stage Mini (round 6, minimal
+// lens: Screenplay+ Stage with every construct the story can do without cut).
+// Checked by reading only; no parser exists.
+//
+// Layout as in round 5 (DRAFT.md §7, layout 4):
+//
+//     story/
+//         story.krt            this file: shared state, the goods, give()
+//         harbour/             namespace `harbour`          scene harbour.tscn
+//             harbour.krt      Mara and her conversation
+//             pip.krt          Pip, split out: he speaks in two levels
+//         market/              namespace `market`           scene market.tscn
+//             market.krt       the square, the standoff, Wren, Oskar, Hilde
+//         l10n/                lines.lock, story.pot, de.po (not part of the story)
+//
+// What Stage Mini drops here, against round 5's story.krt:
+//
+// - No `event` lines. The game sends four events of its own, and a story
+//   answers them without declaring them:
+//       talk    the player interacts with a node        on talk(wren): ...
+//       near    the player comes near a character       on near(oskar): ...
+//               (always a bark: one card, never waits)
+//       enter   the player walks into a prop            on enter(gate): ...
+//       use     the player holds an item out to a node  on use(wren, .herring): ...
+// - No handles. A character's or prop's Godot group is its path:
+//   `market.wren`, `harbour.pip`, `market.gate`.
+
+quality coins = 7
+quality ticket = no
+
+// What the player carries. The goods are game-wide, so the kind is here.
+kind Goods: .pepper, .herring, .roll
+
+// The game puts the item in the player's bag. Without a game (a test run, the
+// stand-alone reader) the empty body runs and nothing happens.
+host routine give(what)
+end routine

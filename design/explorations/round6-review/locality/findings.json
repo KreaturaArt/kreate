@@ -1,0 +1,285 @@
+{
+  "lens": "locality",
+  "verdict": "Inside a card or a character block Screenplay+ Stage is mostly local: keyword-led lines, `with` standing where its options appear, answers in the character's block, lexical lookup with no shadowing. The non-local behaviour sits in round 5's dispatch layer (any-actor `on` lines, `bark` declared on the event, the would-draw dry-run, barks that may change state under a waiting menu) and in two defaults that the story's own comments keep explaining: options used up for good, and `this_visit`/'visit' measured against whatever area is current. Seventeen of the story's comments exist only to explain a rule the line doesn't show.",
+  "proposals": [
+    {
+      "id": "drop-any-actor-answers",
+      "title": "Answers live with their actor: drop folder-scope `on` lines that name no actor",
+      "kind": "collapse",
+      "before": "// market/market.krt, folder scope\non talk: square                // answers Pip in the harbour too, and maybe joins Wren's",
+      "after": "// error: \"name a prop, or write it in the character\"\ncharacter pip (cheerful)\n    | Pip\n    actor \"Pip\"\n    on talk: pip_chat",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "any-actor answer (fallback)"
+        ],
+        "rules": [
+          "C3's any+item and any+kind pile levels",
+          "C2's fallback sentence, which contradicts C3"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "high",
+      "risk": "A game that wants a catch-all answer must handle `unanswered` in code, or a later `event talk(actor): x` default must be added.",
+      "goals_change": "none"
+    },
+    {
+      "id": "bark-on-area",
+      "title": "`bark` is a word of the area, not the event; a bark area only speaks (no effects or uses)",
+      "kind": "restructure",
+      "before": "event near(actor) bark         // story.krt\n    on near: oskar_calls       // market.krt, character oskar\narea oskar_calls shuffle       // market.krt",
+      "after": "event near(actor)\n    on near: oskar_calls\narea oskar_calls bark shuffle",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "an area becomes a bark area because some `on` line of a bark event names it",
+          "barks may change qualities while a run waits"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "an `on` line names bark areas only or none",
+          "bark areas hold no effects or uses"
+        ]
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "A bark can no longer count anything into a quality (only its own histories), and the plugin's shape check loses the bark flag on the event.",
+      "goals_change": "none"
+    },
+    {
+      "id": "ask-as-card-row",
+      "title": "Allow `ask` as a row of a card, removing the untitled-`do` trick for asking at once",
+      "kind": "collapse",
+      "before": "card face_off once\n    oskar: (booming) | Go on. Whose stall is the better one?\n    do\n        ask take_sides\n        | Old Hilde pushed between them with a tray of buns.\n        finish\nend card",
+      "after": "card face_off once\n    oskar: (booming) | Go on. Whose stall is the better one?\n    ask take_sides\n    | Old Hilde pushed between them with a tray of buns.\n    finish\nend card",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "asking at once depends on no titled option (side cards' included) being collected"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "a waiting ask may be saved as a card path plus ask ordinal"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "high",
+      "risk": "The saved form of a waiting ask widens to cards, so a card gains a reading position.",
+      "goals_change": "Screenplay+ change 13 (proposed): 'the option that asked carries on after the answer' → 'the card or option that asked carries on after the answer'"
+    },
+    {
+      "id": "option-default-per-visit",
+      "title": "Options: no word = once per visit, `once` = once in the story, `again` = every time",
+      "kind": "clarify",
+      "before": "    do ferry again ? Ask about the ferry\n        needs ferry.this_visit == 0\n    do ? Show the gull feather\n    do again ? Leave",
+      "after": "    do ? Ask about the ferry\n    do once ? Show the gull feather\n    do ? Leave",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "a plain option is used up for the whole story"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "`once` is also an option word"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Ink-style stories with once-only choices in re-entered areas need `once` (about 3 in 01), and a forgotten `once` re-offers a choice on the next visit.",
+      "goals_change": "Screenplay+ change 12 (proposed), append: 'An option is offered once per visit unless it says `once` (once in the story) or `again`.'"
+    },
+    {
+      "id": "link-error-run-out",
+      "title": "Link error for a non-bark area with no option, `with`, `ask` or move: it can only run out",
+      "kind": "add",
+      "before": "area wren_herring\ncard shoo\n    wren: (disgusted) | Get that fish away from my saffron!\n    feud + 1\nend card\nend area",
+      "after": "// link error at `area wren_herring`: \"nothing here offers a choice or moves,\n// so the run would run out; end a card with `finish`\"",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "an area that can only run out is a link error"
+        ]
+      },
+      "scores": {
+        "ergonomics": "+",
+        "readability": "0",
+        "locality": "+",
+        "learnability": "0"
+      },
+      "confidence": "high",
+      "risk": "Catches only the area that can never offer a choice; menus that run out through `needs` still fail at run time.",
+      "goals_change": "none"
+    },
+    {
+      "id": "define-visit-anchor-this-visit",
+      "title": "Define a visit in one sentence and count `x.this_visit` in the latest visit of x's own area",
+      "kind": "clarify",
+      "before": "formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)\noskar: | Wren's asking {pepper_price} for pepper today.   (always 5 today)",
+      "after": "formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)\noskar: | Wren's asking {pepper_price} for pepper today.   (the price of Wren's latest visit)",
+      "removes": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "`this_visit` depends on which area is current where it is read"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "a visit begins with an answered event, a bark, `start` or `go`",
+          "`this_visit` on a character side card's option is an error"
+        ]
+      },
+      "scores": {
+        "ergonomics": "0",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "medium",
+      "risk": "Outside its area, `x.this_visit` reports the last visit's count, which a writer may read as 'right now'.",
+      "goals_change": "Screenplay+ change 10 (proposed): '`x.this_visit` how often in the current visit' → '`x.this_visit` how often in the latest visit of its area'"
+    },
+    {
+      "id": "area-needs-replace-dry-run",
+      "title": "An area states when it answers (`needs` on an area) instead of C3's would-draw dry-run",
+      "kind": "restructure",
+      "before": "area standoff\ncard face_off once\n    needs feud >= 3",
+      "after": "area standoff\n    needs feud >= 3\n    needs not face_off\ncard face_off once",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "dispatch dry-run"
+        ],
+        "rules": [
+          "dry-run state: qualities reset, per-visit cards fresh, this_visit 0",
+          "an area with nothing to draw is silently skipped"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": [
+          "area `needs`, checked when any visit begins"
+        ]
+      },
+      "scores": {
+        "ergonomics": "-",
+        "readability": "+",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "low",
+      "risk": "Loses round 5's 'steps aside by itself'; a forgotten `needs not face_off` answers, draws nothing and fails at run time.",
+      "goals_change": "none"
+    },
+    {
+      "id": "drop-side-again",
+      "title": "Drop `side again`; text that must print every step is a row (or routine call) of the card",
+      "kind": "collapse",
+      "before": "card kitchen\n    with company, mara, tobin, exits\ncard company side again\n    needs people_here != []\n    | {list_people(people_here)} {plural @count(people_here): was / were} here.",
+      "after": "card kitchen\n    show_company()\n    with mara, tobin, exits\nroutine show_company\n    if people_here != []: | {list_people(people_here)} {plural @count(people_here): was / were} here.\nend routine",
+      "removes": {
+        "keywords": [],
+        "concepts": [
+          "side again"
+        ],
+        "rules": [
+          "side text every step when `side again`"
+        ]
+      },
+      "adds": {
+        "keywords": [],
+        "concepts": [],
+        "rules": []
+      },
+      "scores": {
+        "ergonomics": "-",
+        "readability": "0",
+        "locality": "+",
+        "learnability": "+"
+      },
+      "confidence": "low",
+      "risk": "Each of 03's four rooms gains a row, and the per-step text no longer joins through the same `with` line as its people.",
+      "goals_change": "none"
+    }
+  ],
+  "keep": [
+    {
+      "what": "`on` lines inside the character block; a folder `on` naming a character is an error",
+      "why": "everything that answers a character is in that character's block"
+    },
+    {
+      "what": "A `with` line stands where its options appear and names exactly what joins",
+      "why": "menu order is the written order, seen at the card"
+    },
+    {
+      "what": "Side cards looked up where they are written; shadowing is an error",
+      "why": "a name means one thing, whichever card joins or reads it"
+    },
+    {
+      "what": "`followup` and `side` on the card header",
+      "why": "the card itself says it is never drawn"
+    },
+    {
+      "what": "No line names a file",
+      "why": "blocks move between files without changing meaning"
+    },
+    {
+      "what": "Repeated `do again ? Back to the square` + `finish` in each stall",
+      "why": "local repetition beats a shared side card that moves each exit out of its block"
+    }
+  ],
+  "questions": [
+    "If any-actor `on` lines stay: does one join every actor's pile (C3) or answer only actors without a line of their own (C2)? The draft says both.",
+    "May a character bark while it speaks in the current run (Oskar shouting during the standoff)?",
+    "Which style sets the option default: event-driven stalls (round 5: 15 of 21 options `again`) or ink's once choices (01: 16 of 18 plain)?",
+    "Is 'the standoff steps aside by itself' worth a dispatch rule the writer can't see?",
+    "`.ago` counts picks; in a walking game most time passes without one. Is the pick still the right clock?",
+    "One `on talk` per actor in the whole story: should a character in two levels (Pip) answer per level only through `needs` on a game-set quality?"
+  ]
+}

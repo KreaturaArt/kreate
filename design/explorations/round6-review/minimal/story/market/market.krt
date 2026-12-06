@@ -1,0 +1,286 @@
+// market/market.krt: the market level, namespace `market`, scene market.tscn.
+// Stage Mini (round 6, minimal lens). Text and player-visible behaviour as in
+// round 5's market.krt.
+//
+// Against round 5:
+//
+// - The level's `on` lines stand together under the state, as a cue sheet:
+//   every way into a conversation, in one place. A character's block holds no
+//   `on` line; each line names its actor in parentheses.
+// - No `actor` lines. A character's node is the one in the Godot group named
+//   by its path (`market.wren`); the gate is `prop gate`, group `market.gate`.
+// - Options stay unless they say `once`: no `again` on any option here.
+// - The standoff asks its question straight from `face_off`, and Hilde's
+//   gather is the card below it: no `ask`, `followup` or untitled `do`.
+//
+// Every declaration starts with its keyword and ends with its `end` line, so
+// editors fold and outline the file by declaration. Any character block can
+// move, with its areas and formula, into `market/<name>.krt`: same paths,
+// same line IDs, same groups in the scene.
+
+// The market's shared state. `feud` goes up whenever Wren and Oskar get at
+// each other, `sided` is what the player said when they made them choose.
+kind Side: .undecided, .wren, .oskar, .neither
+
+quality feud = 0
+quality sided = .undecided
+
+// The market's entrance: an Area2D in the scene, in the group `market.gate`.
+// A prop is a node the story names that never speaks.
+prop gate
+
+// ------------------------------------------------------------ the cue sheet
+
+// What answers, most important first. The first conversation in a list that
+// has a card to draw starts. The standoff comes first at the gate and at both
+// merchants; once it has played it has nothing to draw, so the next one in
+// each list answers. Coming back through the gate is a new visit, so the
+// square's noise plays again.
+on enter(gate): standoff, square
+on talk(wren): standoff, wren_stall
+on talk(oskar): standoff, oskar_stall
+on talk(hilde): hilde_stall
+
+// The player holds a herring out to Wren (the game's inventory sends `use`).
+on use(wren, .herring): wren_herring
+
+// `near` is always a bark: one card over Oskar's head; it never stops the
+// player and plays even during a conversation.
+on near(oskar): oskar_calls
+
+// Leaving the market is the game's business: it walks the player out to the
+// harbour road and loads the next scene.
+host routine leave_market
+end routine
+
+// ---------------------------------------------------------------- the square
+
+area square
+
+// A passage: once per visit. The crowd line is picked anew on every return.
+card noise
+    | The market was all noise: carts, gulls and a hundred bargains at once.
+    shuffle: | A boy ran past with a crate of onions.
+    else: | Two women were arguing over the price of eggs.
+    else: | Somebody's dog had stolen a sausage and looked very proud of it.
+end card
+
+// The first visit only. Three characters talk across the aisle; each spoken
+// line reaches the node in that character's group (bubble, cue, voice).
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    wren: (sharp) | The fish were here first because nobody else could stand the smell.
+    oskar: (laughing) | Hear that? She counts my customers.
+    | At the bread stall, an old woman dusted the flour off her hands.
+    hilde: (dry) | Every morning. Like two gulls over one crust.
+    feud + 1
+end card
+
+// The menu: Pip from the harbour level, and two ways out. "Look around" hands
+// the player back to the game, in the square. Pip speaks here, so the market
+// scene needs a node in the group `harbour.pip`.
+card around
+    with harbour.pip.at_market
+
+    do ? Look around
+        finish
+
+    do ? Leave the market
+        | You slipped out past the bread carts.
+        leave_market()
+        finish
+end card
+
+end area
+
+// -------------------------------------------------------------- the standoff
+
+// Once in the story, when the feud has grown: both merchants at the player.
+// It is its own area so that three events reach it (the cue sheet). Once it
+// has played, a new visit here has nothing to draw, so the standoff stops
+// answering and the next area in each list does. No flag needed.
+area standoff
+
+card face_off once
+    needs feud >= 3
+    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    wren: (sharp) | You've bought from both of us. So say it.
+    oskar: (booming) | Go on. Whose stall is the better one?
+
+    do ? Side with Wren
+        sided = .wren
+        oskar: (sulking) | Fine. See if she'll fillet your supper.
+
+    do ? Side with Oskar
+        sided = .oskar
+        wren: (hurt) | Herring over saffron. Remarkable.
+
+    do ? Stay out of it
+        sided = .neither
+        | You held up both hands and said nothing.
+end card
+
+// ink's gather: whatever the player said, the pile moves on to this card, and
+// Hilde steps in. `once` and `needs face_off`: right after the face-off, and
+// never on a later visit.
+card hilde_steps_in once
+    needs face_off
+    | Old Hilde pushed between them with a tray of buns.
+    hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+    feud = 0
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------- Wren
+
+// Wren's body in a scene is the node in the group `market.wren`. Her cues are
+// the names of that node's animations.
+character wren (sharp, warm, hurt, disgusted)
+    | Wren
+end character
+
+// Haggling: every haggle in this visit takes 2 coins off, down to 1.
+formula pepper_price = @max(5 - 2 * wren_stall.haggle.this_visit, 1)
+
+area wren_stall
+
+// The outcome of the standoff, remembered for good.
+card hello
+    if sided == .wren: wren: (warm) | There's my champion. Pepper for you?
+    else if sided == .oskar: wren: (hurt) | Oh. Oskar's friend.
+    else: wren: | Pepper, saffron, cinnamon! Smell that.
+end card
+
+// Another character's history: Wren smells what was bought at Oskar's.
+card fish_smell once
+    needs oskar_stall.herring
+    wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
+    feud + 1
+end card
+
+card counter
+    do pepper ? Buy pepper for {pepper_price} {plural pepper_price: coin / coins}
+        needs coins >= pepper_price
+        coins - pepper_price
+        give(.pepper)
+        wren: (warm) | Mind your nose on the way home.
+
+    do haggle ? Haggle
+        needs pepper_price > 1
+        wren: (sharp) | {pepper_price} {plural pepper_price: coin / coins}, then. And I'm being generous.
+
+    // The player is standing in the square already; ending the conversation
+    // hands them back to the game there.
+    do ? Back to the square
+        finish
+end card
+
+end area
+
+// A passage plays once per visit and every `use` is a new visit, so she says
+// it every time.
+area wren_herring
+
+card shoo
+    wren: (disgusted) | Get that fish away from my saffron!
+    feud + 1
+    finish
+end card
+
+end area
+
+// --------------------------------------------------------------------- Oskar
+
+character oskar (booming, laughing, sulking)
+    | Oskar
+end character
+
+area oskar_stall
+
+// The outcome of the standoff, remembered for good.
+card hello
+    if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
+    else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
+    else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
+end card
+
+// Another character's history: Oskar smells Wren's pepper on the player.
+card pepper_nose once
+    needs wren_stall.pepper
+    oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+    feud + 1
+end card
+
+card counter
+    do herring ? Buy a herring for 2 coins
+        needs coins >= 2
+        coins - 2
+        give(.herring)
+        oskar: | Wrapped in yesterday's news. Enjoy.
+
+    do ? Back to the square
+        finish
+end card
+
+end area
+
+// A bark area, since `near` answers it: passages only, no options, `with` or
+// move. Each bark is a new visit and plays one card; `shuffle` draws a random
+// playable one. How often the game asks is the scene's business.
+area oskar_calls shuffle
+
+card fresh
+    needs sided != .wren
+    oskar: (booming) | Herring! Fresh herring!
+end card
+
+card cod
+    needs sided != .wren
+    oskar: (laughing) | Cod as long as your arm!
+end card
+
+card sulk
+    needs sided == .wren
+    oskar: (sulking) | Herring. For some people.
+end card
+
+end area
+
+// --------------------------------------------------------------------- Hilde
+
+// A note after the name line belongs to the character: the tools copy it into
+// every translation unit of a line she speaks. Hilde is in no standoff list,
+// so talking to her always starts her bakery.
+character hilde (dry, stern, warm)
+    | Old Hilde
+    /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+end character
+
+area hilde_stall
+
+// A passage, so once per visit; the variation moves on with every visit.
+card hello
+    hilde: (warm) | {stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
+end card
+
+card counter
+    // Once per visit: `gossip.this_visit` counts the picks in this visit.
+    do gossip ? Ask Hilde what's new
+        needs gossip.this_visit == 0
+        hilde: (dry) | {cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
+
+    do ? Buy a roll for 1 coin
+        needs coins >= 1
+        coins - 1
+        give(.roll)
+        hilde: (warm) | Still warm. Eat it before the gulls do.
+
+    do ? Back to the square
+        finish
+end card
+
+end area

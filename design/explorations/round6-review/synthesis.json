@@ -1,0 +1,227 @@
+{
+  "title": "Round 6: review of Screenplay+ Stage",
+  "summary": [
+    "Six reviewers read Screenplay+ Stage through six lenses: keywords, concepts, a writer who never programmed, locality of behavior, prior art, and a minimal rewrite of the whole story.",
+    "They agree that what a line says is clear; the costs are in when things play and end. A writer simulation made 8 wrong guesses and 31 look-ups, and 17 comments in the story explain a rule the line under them doesn't show.",
+    "Ten changes converge across lenses and need no goals.md change beyond pending Screenplay+ changes. They bring the keywords from 40 to 37 (36 if games never declare events of their own).",
+    "The biggest open choice is how often an option is offered: five of six lenses want to change today's default, but they split on the new one."
+  ],
+  "counts": [
+    {"what": "Keywords", "before": "40", "after": "37 (36 without `event`)", "source": "adopt list"},
+    {"what": "Concepts a writer meets in the showcase", "before": "58", "after": "45", "source": "concepts lens"},
+    {"what": "`again` in the round-5 story", "before": "15", "after": "4 to 5", "source": "D1, option (b)"},
+    {"what": "Wrong guesses on a cold read", "before": "8", "after": "3 left (W2 area, W4 naming, W8 `.ago`)", "source": "writer lens"},
+    {"what": "Smallest talkable NPC", "before": "12 lines, 8 keywords", "after": "10 lines, 6 keywords", "source": "A2 + A5"}
+  ],
+  "convergence": [
+    {"topic": "How often an option is offered", "lenses": {"keywords": "stay unless `once`", "concepts": "once per visit", "writer": "once per visit", "locality": "once per visit", "prior-art": "keep: once for good", "minimal": "stay unless `once`"}},
+    {"topic": "Running out of cards ends the run", "lenses": {"concepts": "yes", "writer": "yes", "prior-art": "yes", "locality": "link error instead"}},
+    {"topic": "Ask a nested question in place", "lenses": {"concepts": "`ask … end ask`", "writer": "`ask` as card row", "locality": "`ask` as card row", "prior-art": "`ask … end ask`", "minimal": "keep `ask`, rewrite standoff"}},
+    {"topic": "`bark` belongs on the area", "lenses": {"keywords": "yes", "concepts": "yes", "locality": "yes, and barks only speak", "prior-art": "bark = variation row", "minimal": "bark = `near`"}},
+    {"topic": "Plugin events are built in", "lenses": {"concepts": "yes, `event` for own", "minimal": "yes, drop `event`", "prior-art": "yes (low)"}},
+    {"topic": "Every `on` line names its actor", "lenses": {"keywords": "`on talk(else)`", "concepts": "most specific answers alone", "locality": "drop actor-less lines", "minimal": "one form at level scope"}},
+    {"topic": "Visit and `.this_visit`", "lenses": {"concepts": "drop `.this_visit`", "locality": "define visit, anchor count", "writer": "removed by option rule"}},
+    {"topic": "Priority in `on` lists", "lenses": {"writer": "`or` between areas", "locality": "keep dry-run (low: `needs` on area)", "minimal": "keep dry-run"}},
+    {"topic": "Props", "lenses": {"keywords": "keep `actor`", "concepts": "a character without a name line", "minimal": "`prop`, group = path"}},
+    {"topic": "Cues", "lenses": {"writer": "free words, dock lists them"}},
+    {"topic": "Areas inside characters", "lenses": {"concepts": "yes (low)", "writer": "yes (low)"}}
+  ],
+  "adopt": [
+    {
+      "id": "A1",
+      "title": "`bark` marks the area, and a bark only speaks",
+      "why": "Today a flag on `event near` in story.krt decides what an area in market.krt may hold. On the area, the rule is visible where the cards are, and `near` may also start a real conversation (a guard stopping the player). A bark that changes qualities under a waiting menu can make that menu wrong, so bark areas get no effects and no routine calls.",
+      "refs": [["keywords", "bark-on-area"], ["locality", "bark-on-area"], ["concepts", "bark-on-the-pile"]],
+      "saves": "two rules and one cross-file dependency; keyword count unchanged",
+      "goals": "none",
+      "note": "Guide rule from prior art: write a bark as one card with a `shuffle:` row (Yarn line groups); Oskar's barks go from 14 lines to 10."
+    },
+    {
+      "id": "A2",
+      "title": "A run ends when nothing is left to draw; `finish` only cuts a run short",
+      "why": "Writer W5: `finish` looks optional, yet without it the story 'runs out', a run-time error, while in a bark it is a compile error. Yarn, Dialogic and Ren'Py end a conversation when it falls off the end. The debugger log says which area ran out, so the bug stays findable.",
+      "refs": [["writer", "end-without-finish"], ["prior-art", "run-out-ends-run"], ["concepts", "nothing-left-ends-run"]],
+      "saves": "one run-time error, one rule, `finish` in every conversation that just ends; barks and conversations end alike",
+      "goals": "none (cards.md §8.3 changes)"
+    },
+    {
+      "id": "A3",
+      "title": "`ask … end ask` holds the nested question where it is asked; drop `followup`",
+      "why": "Every prior-art tool asks in place. Today a nested question is a named `followup` card written below, plus an untitled `do` trick when the question comes straight after a line; in 01 a glued line sits 22 lines from the line it joins. The corpus never asks one follow-up from two places (`ask take_sides`, `ask return_ticket`, `ask come_along` are each used once).",
+      "refs": [["concepts", "ask-block"], ["prior-art", "ask-block"], ["writer", "ask-in-card"], ["locality", "ask-as-card-row"]],
+      "saves": "`followup` keyword, the untitled-`do` trick, rules I6 and I7; the standoff goes from 28 to 21 lines",
+      "goals": "Decided questions, ink features: the `followup` sentence is reworded (exact text in concepts/REVIEW.md)",
+      "note": "Cost: options nest inside cards again (cards.md avoided ink's weave look). The depth limit of 8 stays. A question asked from two places is written twice or becomes a side card."
+    },
+    {
+      "id": "A4",
+      "title": "Every `on` line names its actor",
+      "why": "A folder-scope `on talk: square` answers actors anywhere in the story and may join Wren's own list; the draft states two different join rules (C2, C3). Answers then live in the actor's block, or on a prop's line `on enter(gate): …`. A story-wide fallback, if a game needs one, is spelled `on talk(else): …`.",
+      "refs": [["locality", "drop-any-actor-answers"], ["minimal", "on-one-form-folder-scope"], ["keywords", "on-else-fallback"]],
+      "saves": "the any-actor lookup, the join rule, a two-meaning `on talk:`",
+      "goals": "none"
+    },
+    {
+      "id": "A5",
+      "title": "The plugin's four events (`talk`, `near`, `enter`, `use`) are built in",
+      "why": "No line of the showcase or samples declares an event of its own; the four declarations in story.krt are boilerplate every story copies. Built-in events take event declarations and subject shapes out of the writer's first lesson.",
+      "refs": [["minimal", "fixed-host-events"], ["concepts", "builtin-events"], ["prior-art", "plugin-ships-events"]],
+      "saves": "four declarations per story, one concept in lesson 1; `event` stays only if games need their own (D6)",
+      "goals": "edits round-5 change 1 (pending)"
+    },
+    {
+      "id": "A6",
+      "title": "Define a visit in one sentence; anchor `.this_visit` to its own area",
+      "why": "'Visit' carries seven rules and is never defined in one place. `pepper_price` reads `wren_stall.haggle.this_visit`, which is always 0 outside Wren's stall because the count is taken against whatever area is current. If D1 picks once per visit, `.this_visit` can go entirely (concepts).",
+      "refs": [["locality", "define-visit-anchor-this-visit"], ["concepts", "drop-this-visit"]],
+      "saves": "a hidden dependency on the current area",
+      "goals": "rewords Screenplay+ change 10 (pending)"
+    },
+    {
+      "id": "A7",
+      "title": "Small cuts: drop `fixed`, `mod` becomes `@mod`, drop `@event_item()`",
+      "why": "`fixed` is a formula with no inputs, and two of its four uses should be a `kind`. `mod` appears twice in 1272 lines and today behaves like Zig's `@rem`; `@mod(a, b)` settles the sign as Zig does. Nothing uses `@event_item()`; the `on` line already names the item.",
+      "refs": [["keywords", "fixed-to-formula"], ["keywords", "mod-to-builtin"], ["minimal", "drop-event-item"]],
+      "saves": "two keywords, one built-in",
+      "goals": "Decided questions, Namespaces: 'fixed values' leaves the list of globals (inside Screenplay+ change 8)"
+    },
+    {
+      "id": "A8",
+      "title": "Options whose `needs` fail reach the game flagged unavailable",
+      "why": "Yarn, ChoiceScript (`*selectable_if`) and Dialogic let the UI grey out what the player can't afford yet. No syntax: the options signal carries `available = false`, and a project setting chooses hide or grey.",
+      "refs": [["prior-art", "unavailable-options-flagged"]],
+      "saves": "nothing in the language; a common UI request answered without a workaround",
+      "goals": "none"
+    },
+    {
+      "id": "A9",
+      "title": "`shuffle` has one meaning: least recently played first",
+      "why": "A shuffled area draws uniformly at random while a `shuffle:` row plays each line once per round. One meaning, Yarn's default, stops back-to-back repeats in barks.",
+      "refs": [["prior-art", "shuffle-least-recent"]],
+      "saves": "one of two shuffle meanings",
+      "goals": "none"
+    },
+    {
+      "id": "A10",
+      "title": "Guide rule: name an option for what the player did",
+      "why": "Writer W4: `needs oskar_stall.herring` reads as 'the player has a herring'. It means the option was picked, and stays true after the fish is gone. `bought_herring` says that.",
+      "refs": [["writer", "name-what-happened"]],
+      "saves": "a common misread, no language change",
+      "goals": "none"
+    }
+  ],
+  "decide": [
+    {
+      "id": "D1",
+      "question": "How often is an option offered when it says nothing?",
+      "options": [
+        {"label": "(a) once in the story (today)", "who": "prior-art keeps it", "pro": "ink's `*`; prose samples 01-03 need it (16 of 18 options in 01 say nothing)", "con": "15 of 21 game options in round 5 say `again`; a forgotten `again` on an exit makes the menu lose its way out (writer W6)"},
+        {"label": "(b) once per visit; `once` = once in the story; `again` = every time", "who": "concepts, writer, locality", "pro": "one rule for card text and options; 11 of 15 `again` and both `this_visit == 0` guards go; fixes 02's saffron bug", "con": "01 and 03 need `once` on about 4 to 8 options; menu text no longer reprints after each pick by default"},
+        {"label": "(c) options stay; `once` marks a one-time option", "who": "keywords, minimal", "pro": "removes all 15 `again`; a forgotten word repeats an option instead of trapping the player", "con": "prose samples gain 13 `once`; two rules again (cards vs options)"}
+      ],
+      "recommend": "(b)",
+      "why": "It is the only option that gives cards and options the same rule and the same two words, which three lenses reached independently; its failure mode is mild.",
+      "refs": [["concepts", "one-how-often-rule"], ["locality", "option-default-per-visit"], ["minimal", "options-stay-once-marks"]]
+    },
+    {
+      "id": "D2",
+      "question": "Are cues checked against a list in the character header, or free words?",
+      "options": [
+        {"label": "declared (today)", "who": "", "pro": "a typo is a compile error", "con": "writer W3: `(sharp)` looks free; the list sits far from the line"},
+        {"label": "free words; the dock lists each character's cues", "who": "writer", "pro": "nothing to declare; the dock flags a cue with no animation, which also catches typos", "con": "a typo becomes a new cue until someone looks at the dock"}
+      ],
+      "recommend": "free words",
+      "why": "The engine check (cue without an animation) catches the same typos, and the header list is the most-looked-up thing in the writer simulation.",
+      "refs": [["writer", "free-cues"]]
+    },
+    {
+      "id": "D3",
+      "question": "How is the priority of an `on` list shown?",
+      "options": [
+        {"label": "comma (today)", "who": "minimal, locality keep", "pro": "short", "con": "writer W1: reads as a sequence"},
+        {"label": "`or` between areas", "who": "writer", "pro": "'standoff or wren_stall' reads as 'whichever can'", "con": "`or` gets a second place; may read as random"}
+      ],
+      "recommend": "`or`",
+      "why": "W1 was a wrong guess about the most important line of the dispatch design, and `or` costs no keyword.",
+      "refs": [["writer", "on-or"]]
+    },
+    {
+      "id": "D4",
+      "question": "How is a prop (a gate, a sign) declared?",
+      "options": [
+        {"label": "keep `actor`: `actor gate \"MarketGate\"` (today)", "who": "keywords", "pro": "one word for everything on stage, matches `event talk(actor)`", "con": "`actor` has two arities"},
+        {"label": "a character without a name line", "who": "concepts", "pro": "drops `actor`", "con": "'character gate' reads as if the gate talks"},
+        {"label": "`prop gate`, the group is the path", "who": "minimal", "pro": "no handle strings", "con": "renaming a character renames its Godot group in every scene"}
+      ],
+      "recommend": "keep `actor`",
+      "why": "Rename safety (handles) was a deliberate round-5 choice and the other options trade readability for one keyword.",
+      "refs": [["concepts", "prop-is-a-character"], ["minimal", "group-is-path"]]
+    },
+    {
+      "id": "D5",
+      "question": "A running out of cards: end quietly (A2) or keep it an error?",
+      "options": [
+        {"label": "end quietly, log it", "who": "concepts, writer, prior-art", "pro": "no `finish` boilerplate", "con": "a wrong `needs` ends a conversation silently"},
+        {"label": "error, plus a link check for areas that can only run out", "who": "locality", "pro": "catches mistakes at link time", "con": "keeps `finish` everywhere"}
+      ],
+      "recommend": "end quietly, log it",
+      "why": "Writers hit the boilerplate on every conversation; the debugger log and the dock show the rare bug.",
+      "refs": [["locality", "link-error-run-out"]]
+    },
+    {
+      "id": "D6",
+      "question": "Will any game before 1.0 need an event of its own?",
+      "options": [
+        {"label": "no: drop `event`", "who": "minimal", "pro": "36 keywords", "con": "a custom trigger needs a language change later"},
+        {"label": "yes: keep `event` for a game's own events", "who": "concepts", "pro": "custom triggers stay checked", "con": "one keyword for a rare case"}
+      ],
+      "recommend": "your call",
+      "why": "It depends on the games planned, which only you know.",
+      "refs": []
+    },
+    {
+      "id": "D7",
+      "question": "Should `area` be renamed now that the game reaches areas as conversations?",
+      "options": [
+        {"label": "keep `area`", "who": "", "pro": "cards.md's pile model still holds for places", "con": "writer W2: `wren_herring` is 'Wren reacts to a fish', not a place; the showcase comments say 'conversation' 15 times"},
+        {"label": "rename (`talk`? `conversation`?)", "who": "concepts, writer ask", "pro": "matches what writers call it", "con": "`scene` clashes with Godot; `talk` is an event name"}
+      ],
+      "recommend": "your call",
+      "why": "A naming choice for the guide; no other proposal depends on it.",
+      "refs": []
+    },
+    {
+      "id": "D8",
+      "question": "Text effects inside a line (pause, speed, emphasis)?",
+      "options": [
+        {"label": "whole-line tags only (today)", "who": "", "pro": "nothing new", "con": "Yarn, Dialogic and Ren'Py all have in-line effects"},
+        {"label": "an inline built-in, e.g. `{@pause(0.5)}`", "who": "prior-art asks", "pro": "fits the `{…}` inline forms", "con": "translators see markup inside text"}
+      ],
+      "recommend": "your call",
+      "why": "A real gap against prior art, but no reviewer had enough evidence to push it.",
+      "refs": []
+    }
+  ],
+  "reject": [
+    {"what": "Drop `ask` and `followup`; guard cards with `needs x.ago == 0`", "from": "minimal", "why": "Its own author advises against it: it hides the sequence and loses the reading position in saves."},
+    {"what": "Drop `also:` rows", "from": "minimal", "why": "Writers repeat a condition, which drifts."},
+    {"what": "Group = path (no handle strings)", "from": "minimal", "why": "Renaming a character would rename its group in every scene."},
+    {"what": "`near` is the bark event", "from": "minimal", "why": "Couples an event to a behavior; A1 is more local."},
+    {"what": "`needs` on an area instead of the would-draw dry-run", "from": "locality (low)", "why": "Loses the standoff stepping aside by itself; A3 and D3 make the dry-run readable enough."},
+    {"what": "Drop `side again`", "from": "locality (low)", "why": "Folds into D1 (b) anyway."},
+    {"what": "Areas inside characters (`wren.stall`)", "from": "concepts, writer (both low)", "why": "Not now: revisit after D1 and A3, which remove most of the naming pressure."},
+    {"what": "One-line host routines without a fallback body", "from": "keywords (low)", "why": "Fallback bodies may be wanted for tests; decide when the test runner exists."}
+  ],
+  "later": [
+    {"what": "Fountain export of conversations for table reads and voice sessions", "from": "prior-art"}
+  ],
+  "keep": [
+    "The spoken line `wren: (sharp) | text`, `|` narration, `?` titles: no lens found a wrong guess about who says what.",
+    "Effect lines (`feud + 1`) and `needs` lines: simpler than every prior-art tool.",
+    "Line IDs outside the source (`lines.lock`, PO).",
+    "Folders as namespaces; no line names a file.",
+    "Explicit closers (`end card`), no indentation grammar.",
+    "`with` standing where its options appear.",
+    "`on` lines inside the character block; the `actor` handle checked against scenes."
+  ]
+}
