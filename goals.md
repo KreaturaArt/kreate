@@ -135,7 +135,6 @@ rule out, with evidence.
 | `.` and the name after it are two tokens | `.name` is one token, never a keyword | Items carry most of a story's nouns |
 | A file is a struct, reached with `@import` | A folder is a namespace; nothing is imported | Writers split and move files freely; no line names a file |
 | `fn` for every function | `function` gives back a value and changes nothing; `routine` prints, changes state or moves | The declaration shows what is safe inside a condition, and a text line means one thing: a function's value or a routine's output |
-| `true`, `false` | `yes`, `no` | Writers say a thing happened or not; `needs not ticket` and `= yes` read as English |
 | Built-ins in camelCase (`@intCast`) | Built-ins in snake_case (`@picks_since`, `@random_item`) | One naming style for everything a writer types, as TigerStyle names functions |
 
 ## Decided questions
@@ -156,7 +155,7 @@ and barks, reviewed the result and settled the final design. The reference desig
   reference has its own form: `a.b` is a value, `f(...)` a call, `@f(...)` a built-in, `go a`
   an area, `with p` a side card, `on e(k): a or b` the areas that answer an event, `mara:`
   before a text line its speaker, `.x` an item and `.Enum` every item of an enum. A card,
-  option or area name read as a value is `yes` once it has played, been picked or been
+  option or area name read as a value is `true` once it has played, been picked or been
   visited; `@times(x)`, `@this_visit(x)` and `@picks_since(x)` count it. Enums and items have
   their own namespace, and item names are unique in the whole story, so a card `kitchen` and
   an item `.kitchen` never collide. See
