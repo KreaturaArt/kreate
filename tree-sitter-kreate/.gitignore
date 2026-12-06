@@ -1,0 +1,19 @@
+# Zig artifacts
+.zig-cache/
+zig-out/
+zig-pkg/
+
+# C artifacts
+target/
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.pc
+*.o
+*.obj
+
+# Grammar volatiles
+*.wasm
+log.html

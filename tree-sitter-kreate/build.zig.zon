@@ -1,0 +1,23 @@
+.{
+    .name = .tree_sitter_kreate,
+    .fingerprint = 0xaaaa4c08740d8c68,
+    .minimum_zig_version = "0.17.1",
+    .version = "0.1.0",
+    .dependencies = .{
+        // The tree-sitter runtime for this package's own tests only (`-Dtest`). It is the
+        // revision dvui uses on Zig 0.17: upstream's build.zig does not build on 0.17 yet.
+        .tree_sitter = .{
+            .url = "git+https://github.com/Yinameah/tree-sitter#67d4d7e3a9c2c0b155b13642b9d6b3ed177325e1",
+            .hash = "tree_sitter-0.28.0-Tw2sRznODQDCEzlat-s1Bb2lQeOuggNKJT_TLNaXDRZs",
+            .lazy = true,
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "bindings",
+        "src",
+        "queries",
+        "README.md",
+    },
+}

@@ -1,0 +1,42 @@
+[tools]
+cmake = "3.31.12"
+tree-sitter = "0.27.2"
+zig = "0.17.1"
+
+[env]
+# grammar.js runs in the CLI's own QuickJS: no Node.js needed.
+TREE_SITTER_JS_RUNTIME = "native"
+
+[tasks.generate]
+description = "Generate the parser from grammar.js"
+run = "tree-sitter generate"
+
+[tasks.check-generated]
+description = "Fail when the committed parser differs from grammar.js"
+run = '''
+tree-sitter generate
+git diff --exit-code -- src
+'''
+
+[tasks.test-corpus]
+description = "Run the corpus tests"
+run = "tree-sitter test"
+
+[tasks.test-c]
+description = "Build the C library with make and with CMake"
+run = '''
+make
+cmake -S . -B target/cmake -DBUILD_SHARED_LIBS=ON -DTREE_SITTER_CLI="$(mise which tree-sitter)"
+cmake --build target/cmake
+'''
+
+[tasks.test-zig]
+description = "Build the Zig package and run its tests"
+run = '''
+zig build
+zig build test -Dtest
+'''
+
+[tasks.ci]
+description = "Run every check"
+depends = ["check-generated", "test-corpus", "test-c", "test-zig"]
