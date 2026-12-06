@@ -84,15 +84,18 @@ the parse errors (including `unclosed_inline` and `unclosed_block`) and shows wh
 one is; "Syntax tree" shows the tree beside the text.
 
 ```shell
-mise run run-zig-dvui                                    # the showcase and the samples
-mise run run-zig-dvui ../../../samples/story/fair/fair.krt
+mise run run-zig-dvui                       # the showcase and the samples
+mise run run-zig-dvui ../samples/story/fair/fair.krt
 mise run test-zig-dvui                                   # build and test
 ```
 
-Paths are relative to `example/zig-dvui`. Its tests check that the highlight query compiles,
-that every capture has a colour and every colour is used, that the dropdown lists every
-sample (a given file first) and each opens without errors, and that the status line finds the
-first error.
+A file is read relative to where `mise` was called. From the repository root, the tasks are
+`mise //tree-sitter-kreate:<task>`, as in
+`mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt`.
+
+The sample's tests check that the highlight query compiles, that every capture has a colour
+and every colour is used, that the dropdown lists every sample (a given file first) and each
+opens without errors, and that the status line finds the first error.
 
 ## Editors
 

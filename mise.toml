@@ -1,0 +1,9 @@
+# The repository root of a mise monorepo: run any project's task from anywhere in the repo,
+# with that project's tools, as `mise //<project>:<task>`. `mise tasks --all` lists them.
+#
+#   mise //tree-sitter-kreate:ci
+#   mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt
+monorepo_root = true
+
+[monorepo]
+config_roots = ["tree-sitter-kreate"]

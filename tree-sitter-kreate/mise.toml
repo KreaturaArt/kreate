@@ -70,7 +70,15 @@ zig build test -Dtest
 [tasks.run-zig-dvui]
 description = "Run the dvui editor sample, with an optional .krt file"
 dir = "example/zig-dvui"
-run = "zig build run --"
+usage = 'arg "[file]" help="A .krt or .kreate file, relative to where mise was called"'
+run = '''
+if [ -n "${usage_file:-}" ]; then
+  file=$(cd "$MISE_ORIGINAL_CWD" && realpath "$usage_file")
+  zig build run -- "$file"
+else
+  zig build run
+fi
+'''
 
 [tasks.test-zig-dvui]
 description = "Build and test the dvui editor sample"
