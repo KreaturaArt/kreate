@@ -10,7 +10,7 @@ var coins = START_COINS
 var carrying = []
 var asked = false
 
-function price_of(spice) = 3 + @int(1.5 * 2)
+function price_of(spice) = 3 + @value(spice) * @int(1.5 * 2)
 
 function coin_text(n)
     if n == 0: | no coins
