@@ -1,10 +1,11 @@
 # Design samples
 
-> The chosen language design is [cards.md](cards.md). The two rounds of syntax experiments
-> that led to it, with these samples translated into each, are in
-> [explorations/](explorations/README.md).
+> The language reference is [spec.md](spec.md). The eight rounds of experiments that led to
+> it, with these samples translated into each, are in [explorations/](explorations/README.md).
+> [report-final.html](explorations/report-final.html) shows every sample as ink, as round 2's
+> cards design and in the final design, side by side.
 
-Three ink stories to compare and judge candidate designs of kreate's language: rewrite each
+Four ink stories to compare and judge candidate designs of kreate's language: rewrite each
 one in a candidate syntax and compare the results. They go from simple to complex and are
 deliberately different in kind:
 
@@ -13,57 +14,76 @@ deliberately different in kind:
 | [01_last_ferry.ink](01_last_ferry.ink) | Linear conversation | ~100 | Prose, choices, weave, glue, inline alternatives |
 | [02_market_days.ink](02_market_days.ink) | Numeric game loop | ~225 | Variables, logic, functions, tunnels, divert targets, host calls |
 | [03_lighthouse_night.ink](03_lighthouse_night.ink) | World simulation | ~280 | Lists as state, threads assembling choices, world ticks |
+| [04_lantern_fair.ink](04_lantern_fair.ink) | Game-driven level | ~380 | Runs started by game events, several characters, barks, the weak spots of Screenplay+ Stage |
 
-All three compile without errors or warnings with ink v1.2.1 (inklecate's compiler, via
+All four compile without errors or warnings with ink v1.2.1 (inklecate's compiler, via
 `inkz-reference/tools/ink_harness`), and every ending has been played. Sample 2 calls the
 external `play_sound`, so the host must bind it or allow ink fallbacks.
+
+Sample 4 is not read from the top: the game starts every run. ink has no events, so each
+event and target is a knot the host starts with `ChoosePathString`. Barks and the fireworks
+run in flows of their own while a conversation waits.
+[04_lantern_fair.actions](04_lantern_fair.actions) plays the level the way a game would,
+including a save and load while a menu waits. Every run is played in it, but not every
+branch: siding with Fenn or Ada, clapping, the stall selling out, the ribbon and the pinned
+wish are left unplayed.
+
+Sample 4 was written for the round-6 review
+([explorations/round6-review/REVIEW.md](explorations/round6-review/REVIEW.md)). Its header
+lists 18 weak spots of Screenplay+ Stage, `S1` to `S18`, each with the review item it
+tests. The text marks each one with `// S<n>`. A candidate design should be judged by how
+plainly it writes each of them.
 
 ## Feature coverage
 
 `●` main focus, `○` also used.
 
-| Feature | 01 | 02 | 03 |
-|---|:-:|:-:|:-:|
-| Plain text, line and block comments | ● | ○ | ○ |
-| Tags: global, knot, line, choice | ● | ○ | ○ |
-| Dynamic tags (`# coins: {coins}`) | | ● | ● |
-| Knots, stitches, first stitch as default | ● | ○ | ○ |
-| Diverts: local, dotted, same-line | ● | ○ | ○ |
-| `-> END`, `-> DONE` | ● | ○ | ● |
-| Glue `<>` | ● | | ○ |
-| Choices: once-only `*`, sticky `+` | ● | ● | ● |
-| Choice text `[]` suppressed or mixed | ● | ○ | ○ |
-| Conditional choices | ● | ● | ● |
-| Fallback choice `* ->` | ● | | |
-| Nested weave, gathers | ● | | |
-| Labelled choices and gathers, read counts | ● | ○ | ● |
-| Inline alternatives `{a\|b}` `{&}` `{!}` `{~}` | ● | | |
-| Multiline alternatives: stopping, cycle, shuffle, once | | ● | ○ |
-| Inline conditional text `{x: a\|b}` | ● | ● | ● |
-| `VAR` (int, float, bool, string, divert target), `CONST`, `temp` | | ● | ○ |
-| Arithmetic, `mod`, int/float mixing, `++` `+=` | | ● | ○ |
-| Strings: concatenation, `?` substring | | ● | |
-| Boolean logic `and` `or` `not` `&&` | | ● | ○ |
-| if, if/else, else-if chain, switch with `else` | | ● | ● |
-| Functions: return value, prints text, inline call | | ● | ● |
-| `ref` parameters, recursion | | ● | ● |
-| Knot parameters, divert-target parameters | | ● | ● |
-| Tunnels: plain, with parameters, chained, `->-> target` | | ● | ○ |
-| `EXTERNAL` with ink fallback | | ● | |
-| Built-ins: `RANDOM`, `SEED_RANDOM`, `MIN`, `MAX`, `INT`, `FLOOR`, `FLOAT` | | ● | ○ |
-| `TURNS`, `TURNS_SINCE`, `CHOICE_COUNT` | ○ | ● | ● |
-| `LIST`: initial and explicit values, as state machine, set, knowledge chain | | | ● |
-| List operators: `+=` `-=` `++` `+ 1` `?` `!?` `has` `hasnt` `^` `<` `>=` | | | ● |
-| `LIST_COUNT/MIN/MAX/ALL/INVERT/RANGE/RANDOM/VALUE`, `Room(n)` | | | ● |
-| Items from several lists in one value | | | ○ |
-| Threads `<-`: with parameters, return-point diverts, inside conditionals | | | ● |
-| Tunnels called from thread choices | | | ● |
+| Feature | 01 | 02 | 03 | 04 |
+|---|:-:|:-:|:-:|:-:|
+| Plain text, line and block comments | ● | ○ | ○ | ○ |
+| Tags: global, knot, line, choice | ● | ○ | ○ | ● |
+| Dynamic tags (`# coins: {coins}`) | | ● | ● | ● |
+| Knots, stitches, first stitch as default | ● | ○ | ○ | ○ |
+| Diverts: local, dotted, same-line | ● | ○ | ○ | ○ |
+| `-> END`, `-> DONE` | ● | ○ | ● | ● |
+| Glue `<>` | ● | | ○ | ○ |
+| Choices: once-only `*`, sticky `+` | ● | ● | ● | ● |
+| Choice text `[]` suppressed or mixed | ● | ○ | ○ | ● |
+| Conditional choices | ● | ● | ● | ● |
+| Fallback choice `* ->` | ● | | | ● |
+| Nested weave, gathers | ● | | | ● |
+| Labelled choices and gathers, read counts | ● | ○ | ● | ● |
+| Inline alternatives `{a\|b}` `{&}` `{!}` `{~}` | ● | | | ● |
+| Multiline alternatives: stopping, cycle, shuffle, once | | ● | ○ | |
+| Inline conditional text `{x: a\|b}` | ● | ● | ● | ● |
+| `VAR` (int, float, bool, string, divert target), `CONST`, `temp` | | ● | ○ | ○ |
+| Arithmetic, `mod`, int/float mixing, `++` `+=` | | ● | ○ | ○ |
+| Strings: concatenation, `?` substring | | ● | | |
+| Boolean logic `and` `or` `not` `&&` | | ● | ○ | ○ |
+| if, if/else, else-if chain, switch with `else` | | ● | ● | ● |
+| Functions: return value, prints text, inline call | | ● | ● | ○ |
+| `ref` parameters, recursion | | ● | ● | |
+| Knot parameters, divert-target parameters | | ● | ● | ○ |
+| Tunnels: plain, with parameters, chained, `->-> target` | | ● | ○ | ○ |
+| `EXTERNAL` with ink fallback | | ● | | ● |
+| Built-ins: `RANDOM`, `SEED_RANDOM`, `MIN`, `MAX`, `INT`, `FLOOR`, `FLOAT` | | ● | ○ | ○ |
+| `TURNS`, `TURNS_SINCE`, `CHOICE_COUNT` | ○ | ● | ● | |
+| `LIST`: initial and explicit values, as state machine, set, knowledge chain | | | ● | ○ |
+| List operators: `+=` `-=` `++` `+ 1` `?` `!?` `has` `hasnt` `^` `<` `>=` | | | ● | ○ |
+| `LIST_COUNT/MIN/MAX/ALL/INVERT/RANGE/RANDOM/VALUE`, `Room(n)` | | | ● | |
+| Items from several lists in one value | | | ○ | ○ |
+| Threads `<-`: with parameters, return-point diverts, inside conditionals | | | ● | |
+| Tunnels called from thread choices | | | ● | |
+| Runs started by the host (`ChoosePathString`) as game events | | | | ● |
+| Several flows: barks and events while a choice waits | | | | ● |
+| Save and load while a choice waits | | | | ● |
 
 **Left out on purpose (about 10-15% of ink):**
 
 - `INCLUDE`: it needs several files.
-- Runtime API features: multiple flows, save/load, variable observers, evaluating functions
-  from the game.
+- Runtime API features in 01-03: multiple flows, save/load, variable observers, evaluating
+  functions from the game. Sample 4 uses `ChoosePathString`, flows and save/load, from
+  its actions file.
 - Unicode identifiers.
 - Edge cases of whitespace and newline trimming.
 - Compiler diagnostics.
@@ -89,6 +109,10 @@ These are worth deciding on deliberately in kreate:
   the sentence into separate lines.
 - **`TURNS_SINCE(-> label)`** is 0 for the rest of the turn in which the label was visited.
   Inside a choice's own body it is always 0.
+- **A choice with no text of its own prints an empty line.** `+ [Leave]` followed only by
+  `-> DONE`, a choice whose body starts with a tunnel call, and a knot that starts with a
+  false one-line conditional each emit `""` (sample 4: Ada's Leave, Coll's lantern
+  question, Tam's show).
 - **List items print as their identifier** (`oil_can`), so readable names need a mapping
   function.
 

@@ -1,0 +1,150 @@
+# 04_lantern_fair.actions: 04_lantern_fair.ink played the way a game would drive it.
+# Each "choose_path" is an event the engine sends; barks and the fireworks run in flows of
+# their own while a conversation waits. The host would bind give_item and take_item; here
+# ink's fallbacks stand in for it. Replay (from inkz-reference/):
+#   dotnet reference/ink_harness_build/ink_harness.dll compile ../design/04_lantern_fair.ink fair.ink.json
+#   dotnet reference/ink_harness_build/ink_harness.dll run fair.ink.json ../design/04_lantern_fair.actions fair
+fallbacks on
+continue_maximally
+# The player walks through the gate (S11).
+choose_path enter_gate
+continue_maximally
+# First talk to Fenn: the intro, then the stall (S6, S18).
+choose_path talk_fenn
+continue_maximally
+choices
+# Buy a lantern (S1: every time).
+choose 0
+continue_maximally
+choices
+# Haggle (S9: counted per visit).
+choose 1
+continue_maximally
+choices
+# Tam barks while Fenn's menu waits (S8).
+switch_flow bark
+choose_path near_tam
+continue_maximally
+default_flow
+# The game saves and loads while the menu waits.
+save
+load_fresh
+fallbacks on
+choices
+# Ask what's on tonight (S1: once per visit).
+choose 2
+continue_maximally
+choices
+# Ask about her brother, three deep, then the shared question (S3, S4).
+choose 2
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+# Leave (S5: cut short).
+choose 2
+continue_maximally
+# Second visit: a new greeting; the once-per-visit option is back (S1, S2).
+choose_path talk_fenn
+continue_maximally
+choices
+choose 1
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 3
+continue_maximally
+# The feud is ready: walking through the gate starts the quarrel (S6, S7).
+choose_path enter_gate
+continue_maximally
+choices
+choose 2
+continue_maximally
+# Ada at the gate.
+choose_path talk_ada
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 0
+continue_maximally
+# Pip from the harbour gets the lantern (S10, S12).
+choose_path talk_pip
+continue_maximally
+choices
+choose 0
+continue_maximally
+# Ada knows what was bought, not what is carried (S12).
+choose_path talk_ada
+continue_maximally
+choices
+choose 0
+continue_maximally
+# The board shows a price from the last stall visit (S9, S11).
+choose_path use_lantern_on_board
+continue_maximally
+choices
+choose 0
+continue_maximally
+# Mother Coll, three visits; the shared question runs out (S2, S4, S16).
+choose_path talk_coll
+continue_maximally
+choices
+choose 0
+continue_maximally
+choose_path talk_coll
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 0
+continue_maximally
+choose_path talk_coll
+continue_maximally
+choices
+choose 0
+continue_maximally
+# Tam's show; laughing changes his barks (S8).
+choose_path talk_tam
+continue_maximally
+choices
+choose 0
+continue_maximally
+choices
+choose 0
+continue_maximally
+switch_flow bark
+choose_path near_tam
+continue_maximally
+default_flow
+# Third visit to Fenn: the lantern can't be afforded (S13); the fireworks start while the
+# menu waits (S15).
+choose_path talk_fenn
+continue_maximally
+choices
+choose 0
+continue_maximally
+switch_flow event
+choose_path fireworks
+continue_maximally
+default_flow
+choices
+choose 3
+continue_maximally
+# Wren from the market (S10); the gate after the fireworks.
+choose_path talk_wren
+continue_maximally
+choose_path enter_gate
+continue_maximally
+globals
