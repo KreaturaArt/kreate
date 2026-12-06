@@ -1,6 +1,6 @@
 // harbour/pip.krt: Pip, a kid at the harbour, and every line he has outside
-// the fair. Round 8, the final design (DESIGN.md). Checked by reading only; no
-// parser exists.
+// the fair. Round 8, the final design (DESIGN.md). Parsed by tree-sitter-kreate;
+// its behaviour is checked by reading only, as no runtime exists yet.
 //
 // Covers: a character in a file of its own, side cards that join menus in two
 // levels, a variation inline (`{@stopping: …}`), an option named for what the

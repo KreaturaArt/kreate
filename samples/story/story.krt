@@ -1,7 +1,8 @@
 // story.krt: the root of the showcase story, round 8, the final design
 // (round8-final/DESIGN.md). Three levels: the harbour and the market from
-// round 5, the lantern fair from round 7 (`revised/`). Checked by reading
-// only; no parser exists.
+// round 5, the lantern fair from round 7 (`revised/`). Parsed by
+// tree-sitter-kreate; its behaviour is checked by reading only, as no runtime
+// exists yet.
 //
 // Covers: story-wide state read from every level, the goods and the bag, extern
 // routines, and the layout. The built-in events and how the game sends them

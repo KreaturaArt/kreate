@@ -1,6 +1,7 @@
 // market/market.krt: the market level, namespace `market`, scene market.tscn.
 // Round 8, the final design (DESIGN.md): round 5's market with its text and
-// behaviour. Checked by reading only; no parser exists.
+// behaviour. Parsed by tree-sitter-kreate; its behaviour is checked by reading
+// only, as no runtime exists yet.
 //
 // Covers: a prop and its `on` line, an `on` line that names a standoff first
 // (`standoff or square`), a scene of three speakers, a group decision asked in

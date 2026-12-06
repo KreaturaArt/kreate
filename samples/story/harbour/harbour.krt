@@ -1,6 +1,7 @@
 // harbour/harbour.krt: the harbour level, namespace `harbour`, scene
 // harbour.tscn. Round 8, the final design (DESIGN.md). Text and behaviour as
-// in round 5. Checked by reading only; no parser exists.
+// in round 5. Parsed by tree-sitter-kreate; its behaviour is checked by
+// reading only, as no runtime exists yet.
 //
 // Covers: a character with a story-long variable and an `on talk` line, a
 // greeting by visit count, a menu with three option lifetimes, a question

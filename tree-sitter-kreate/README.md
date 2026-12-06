@@ -8,9 +8,10 @@ and grammar (§14). Files end in `.krt` or `.kreate`.
 
 The grammar parses every construct of spec §14: declarations, areas, characters, cards,
 options, rows, expressions, and the text of `|`, `?` and `#` lines with their inline logic.
-Every sample in [samples/](../samples/) parses without errors. The plan lives in
-the repository's issues (`git issue`), under "tree-sitter-kreate: grammar, queries and dvui
-sample".
+Every sample in [samples/](../samples/) parses without errors.
+[SPEC_REVIEW.md](SPEC_REVIEW.md) compares the grammar with the spec rule by rule, and records
+how its findings were settled. The plan lives in the repository's issues (`git issue`), under
+"tree-sitter-kreate: grammar, queries and dvui sample".
 
 ## Queries
 

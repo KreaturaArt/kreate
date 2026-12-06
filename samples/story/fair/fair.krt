@@ -1,6 +1,7 @@
 // fair/fair.krt: the lantern fair, namespace `fair`, scene fair.tscn. Round 8,
-// the final design (DESIGN.md), from round 7's `revised/` fair. Checked by
-// reading only; no parser exists. `// S<n>` marks the weak spots of
+// the final design (DESIGN.md), from round 7's `revised/` fair. Parsed by
+// tree-sitter-kreate; its behaviour is checked by reading only, as no runtime
+// exists yet. `// S<n>` marks the weak spots of
 // 04_lantern_fair.ink; a marker never sits on a text line, where it would be text.
 //
 // Covers: a level's own items and its own event (`happen`), props, three

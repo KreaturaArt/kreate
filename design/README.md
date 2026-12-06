@@ -3,7 +3,8 @@
 > The language reference is [spec.md](spec.md). The eight rounds of experiments that led to
 > it, with these samples translated into each, are in [explorations/](explorations/README.md).
 > [report-final.html](explorations/report-final.html) shows every sample as ink, as round 2's
-> cards design and in the final design, side by side.
+> cards design and in the final design, side by side. The samples in the final design are in
+> [samples/](../samples/README.md).
 
 Four ink stories to compare and judge candidate designs of kreate's language: rewrite each
 one in a candidate syntax and compare the results. They go from simple to complex and are

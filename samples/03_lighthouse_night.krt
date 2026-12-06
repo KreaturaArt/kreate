@@ -1,7 +1,8 @@
 // 03_lighthouse_night.krt: level 3, a world model with enums and side cards.
 //
 // Round 8, the final design (round8-final/DESIGN.md), rewritten from the
-// round-3 Screenplay+ version. Checked by reading only: no parser exists.
+// round-3 Screenplay+ version. Parsed by tree-sitter-kreate; its behaviour is
+// checked by reading only, as no runtime exists yet.
 //
 // A small simulation: rooms, two characters who move on their own, a tide
 // that cycles, items, and knowledge that builds up. Choices are not written

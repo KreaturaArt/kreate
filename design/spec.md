@@ -3,9 +3,10 @@
 **Status:** the reference design, 2026-12-06. It replaces cards.md (direction E,
 2026-11-28), which it extends: areas are still piles of cards, and most of cards.md's rules
 hold unchanged. [goals.md](../goals.md) is authoritative: where the two disagree, goals.md wins
-and this document is wrong. Nothing here has been parsed or run: no parser exists, and every
-rule and example is checked by reading only. Details settled while writing this spec are
-listed in [§20](#20-decided-while-writing-the-spec).
+and this document is wrong. No compiler or runtime exists yet. The syntax is checked by
+[tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every sample and every
+```` ```krt ```` block of this document; everything else is checked by reading only. Details
+settled while writing this spec are listed in [§20](#20-decided-while-writing-the-spec).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
 **Note** marks a rationale or a consequence. Rule numbers (§8.4.2) are stable for citation.
@@ -1561,6 +1562,10 @@ A run that runs out of cards is not an error (§8.10).
 
 EBNF: `{ x }` means zero or more, `[ x ]` optional, `|` alternation. Newlines and spaces only
 separate tokens.
+
+[tree-sitter-kreate](../tree-sitter-kreate/README.md) implements this grammar for editors. Its
+README lists where it accepts more than these rules, so that a half-written file still
+parses; the linker reports those cases.
 
 ### 14.1 Tokens
 

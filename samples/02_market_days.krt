@@ -1,7 +1,8 @@
 // 02_market_days.krt: level 2, state, logic and flow control.
 //
 // Round 8, the final design (round8-final/DESIGN.md), rewritten from the
-// round-3 Screenplay+ version. Checked by reading only: no parser exists.
+// round-3 Screenplay+ version. Parsed by tree-sitter-kreate; its behaviour is
+// checked by reading only, as no runtime exists yet.
 //
 // A small trading loop over several days: the story is driven by numbers and
 // by the host, not by a fixed branch structure.

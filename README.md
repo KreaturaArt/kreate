@@ -1,2 +1,179 @@
 # kreate
-An Ink-inspired dialogue scripting engine shaped by Zig's philosophy: small language, line-independent lexing, and data-oriented design.
+
+An ink-inspired dialogue language for games, shaped by Zig's philosophy: a small language,
+line-independent lexing and data-oriented design. Writers keep a story as plain text files;
+the game sends events, and kreate answers with lines, options and barks.
+
+- **Made for writers:** every line says what it is with its first character (`|` text,
+  `?` an option's title, `#` a tag, `//` a comment), and text needs no quotes.
+- **A story is a pile of cards:** each area holds cards drawn from the top; options are asked
+  in place, and the game's events (`talk`, `use`, `enter`, …) start conversations.
+- **Readable for tools:** every line lexes on its own, blocks close with `end card`, and the
+  grammar decides with at most two tokens of lookahead, never backtracking.
+- **Editor support today:** a [tree-sitter grammar](tree-sitter-kreate/README.md) with
+  highlighting, folds, indents and recovery for half-written files, for Helix, Neovim, Zed
+  and Zig programs.
+- **A Zig runtime and a Godot plugin** are designed in the spec and not built yet.
+
+![The dvui editor: the showcase with its syntax tree beside it](docs/kreate-editor-tree.png)
+
+![The dvui editor: two errors in the footer, each with a Go to button, and the node under the cursor highlighted in the tree](docs/kreate-editor-errors.png)
+
+> [!WARNING]
+> Generative AI was used to edit and/or produce large portions of this repository.
+
+## Contents
+
+- [Status](#status)
+- [A taste of kreate](#a-taste-of-kreate)
+- [Quick start](#quick-start)
+- [Features](#features)
+  - [The language](#the-language)
+  - [Samples](#samples)
+  - [tree-sitter grammar](#tree-sitter-grammar)
+  - [The dvui editor sample](#the-dvui-editor-sample)
+  - [Editors](#editors)
+- [Docs](#docs)
+- [Development](#development)
+- [License](#license)
+
+## Status
+
+| Part | State |
+|---|---|
+| Language design | Settled: [design/spec.md](design/spec.md), checked against [goals.md](goals.md) |
+| Samples | Four ink stories rewritten in kreate, in [samples/](samples/README.md) |
+| tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
+| Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
+| Compiler and runtime (Zig) | Not started |
+| Godot plugin | Designed (spec §12), not started |
+
+## A taste of kreate
+
+From [samples/01_last_ferry.krt](samples/01_last_ferry.krt), the opening of ink's first sample:
+
+```krt
+area harbour
+
+card dusk once
+    # scene: harbour
+    | The wind came off the water in long, cold breaths.
+    | The last ferry rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing}.
+end card
+
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
+
+    do ? Knock on the glass
+        | I knocked. The clerk looked up from {if @times(booth) > 1: the same / a} crossword.
+        # sfx: knock
+        go clerk
+
+    do wander once ? Walk along the pier first
+        go pier
+end card
+
+end area
+```
+
+An area is a pile of cards; each step shows the top card that still has something to show. A
+card's text and each option show once per visit; `once` makes them once in the story, `again`
+every time. `{…}` is inline logic: a variation, a condition, a value.
+
+## Quick start
+
+Tools are pinned with [mise](https://mise.jdx.dev); the repository is a mise monorepo, so
+every task runs from anywhere as `mise //<project>:<task>`.
+
+```sh
+mise //tree-sitter-kreate:run-zig-dvui                                # the editor, samples first
+mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt    # or any .krt file
+mise //tree-sitter-kreate:helix samples/00_showcase.krt               # Helix with the grammar
+mise //tree-sitter-kreate:ci                                          # every check
+mise tasks --all                                                      # every task
+```
+
+mise installs the pinned tools (Zig 0.17.1, tree-sitter, …) the first time a task needs them.
+
+## Features
+
+### The language
+
+[design/spec.md](design/spec.md) is the reference: lexical structure (§2), names and scopes
+(§3), declarations (§4), rows (§5), expressions and inline logic (§6), built-ins (§7), the
+runtime model (§8), translation (§10), the host interface and story tests (§11), the Godot
+plugin (§12), the grammar (§14) and a writer's guide (§19). [goals.md](goals.md) states the
+design choices every part must satisfy: line-independent modal lexing, sigil-prefixed lines,
+explicit block nesting, and a backtrack-free LL(k) grammar with k ≤ 3.
+
+- 32 keywords, reserved everywhere; built-ins start with `@` and reserve no names.
+- Areas, cards and options instead of ink's knots, diverts and weave; `ask … end ask` for a
+  question asked in place; `side` cards and `with` for threads.
+- Characters, props and game events (`on enter(gate): standoff or square`), barks that play
+  while a conversation waits, and levels in folders.
+- Translation built in: every line has an ID, and `///` notes travel with it to translators
+  and voice actors.
+
+### Samples
+
+[samples/](samples/README.md) holds the language's samples, written in the final design: the
+showcase, and four ink stories from [design/](design/README.md) rewritten in kreate, the last
+one a story of three levels. The rounds of design that led to the spec, with these samples in
+each candidate syntax, are in [design/explorations/](design/explorations/README.md).
+
+### tree-sitter grammar
+
+[tree-sitter-kreate/](tree-sitter-kreate/README.md) parses every construct of spec §14, with
+an external scanner for the text of line tokens and their inline logic.
+
+- **Recovery:** an unclosed `{`, an unclosed string and a missing `end card` each close where
+  they must, as a marked error, so the rest of a half-written file keeps its structure.
+- **Queries:** highlights, locals, tags, folds, indents and text objects. The highlight query
+  uses no predicates and no nested captures, so every editor shows the same colours.
+- **Bindings:** a C library and a Zig package with the queries embedded.
+- **Kept in step with the spec:** CI fails when the grammar's keywords and spec §2.5 disagree,
+  or when a ```` ```krt ```` block of the spec or a sample stops parsing.
+  [SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) compares the two rule by rule.
+
+### The dvui editor sample
+
+[tree-sitter-kreate/example/zig-dvui](tree-sitter-kreate/example/zig-dvui) is a small editor
+on dvui's text widget: a dropdown of every sample, syntax highlighting, the syntax tree beside
+the text (scrolled with it, the node under the cursor highlighted), and a footer that lists
+the errors with a Go to button each.
+
+### Editors
+
+Helix, Neovim and Zed setups are in the
+[grammar's README](tree-sitter-kreate/README.md#editors). `mise //tree-sitter-kreate:helix`
+starts Helix with this checkout's grammar without touching your Helix config.
+
+## Docs
+
+| Document | What it holds |
+|---|---|
+| [goals.md](goals.md) | The design choices every proposal must satisfy, and the departures from Zig |
+| [design/spec.md](design/spec.md) | The language reference |
+| [design/README.md](design/README.md) | The ink samples the design is judged by |
+| [design/ink-shortcomings.md](design/ink-shortcomings.md) | The ink features the goals rule out, with evidence |
+| [design/explorations/](design/explorations/README.md) | The eight rounds of design, with reports |
+| [samples/README.md](samples/README.md) | The kreate samples |
+| [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries, editors and the dvui sample |
+| [tree-sitter-kreate/SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) | The grammar compared with the spec |
+
+## Development
+
+- **Tools:** each project pins its tools in its own `mise.toml`; the root
+  [mise.toml](mise.toml) lists the projects and keeps Zig's caches in `~/.cache`.
+- **Checks:** `mise //tree-sitter-kreate:ci` runs what CI runs: the generated parser is up to
+  date, the corpus and highlight tests, the samples, the spec check, fuzzing, the C and Zig
+  builds, and the dvui sample's tests.
+- **Issues:** work is tracked with [git-native-issuez](https://github.com/EuroZig/git-native-issuez):
+  issues live in the repository's `refs/issues/*` (`git issue ls`, `git issue tui`) and are
+  shared with `git issue sync origin`.
+- **Style:** all code follows [TIGER_STYLE.md](TIGER_STYLE.md). Agents follow
+  [AGENTS.md](AGENTS.md); goals.md changes only with the maintainer's confirmation.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
