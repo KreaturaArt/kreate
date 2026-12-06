@@ -1,0 +1,120 @@
+{
+  "spec": [
+    {
+      "id": "G1",
+      "gap": "`again` on a card with options",
+      "choice": "Allowed. It changes only the card's text, which then prints on every draw; each option keeps its own lifetime.",
+      "from": "prose-a 1, prose-b 2"
+    },
+    {
+      "id": "G2",
+      "gap": "What counts as 'something to show'",
+      "choice": "Any of the card's rows not yet used up in this visit, rows without text included (`@seed_random(42)`, a `go`, a world tick).",
+      "from": "prose-a 2, prose-b 1"
+    },
+    {
+      "id": "G3",
+      "gap": "What `@times(card)` counts",
+      "choice": "Every draw, also a draw only for the card's options, as cards.md §8.4 and ink's gather do. The other reading traps the player on 01's pier.",
+      "from": "prose-a 3"
+    },
+    {
+      "id": "G4",
+      "gap": "At most one draw per card per step",
+      "choice": "cards.md §8.2 rule 4 still holds; the spec restates it.",
+      "from": "prose-b 3"
+    },
+    {
+      "id": "G5",
+      "gap": "Starting a run without an event",
+      "choice": "The host's `start(path)`; a stand-alone reader starts the first area written.",
+      "from": "prose-a 6, prose-b 4"
+    },
+    {
+      "id": "G6",
+      "gap": "`@picks_since` details",
+      "choice": "-1 when never picked; `@picks_since(x)` in `x`'s own rows is an error, in its title it is fine.",
+      "from": "prose-a 4, prose-b 6"
+    },
+    {
+      "id": "G7",
+      "gap": "What `@once` does",
+      "choice": "As Screenplay+ §1.11: `{@once: a / b}` prints a, then b, then nothing; counters are per site and story-wide.",
+      "from": "prose-a 7"
+    },
+    {
+      "id": "G8",
+      "gap": "Built-ins inside built-in arguments",
+      "choice": "Arguments are any expression: `{@plural(@count(people_here)): was / were}`.",
+      "from": "prose-b 9"
+    },
+    {
+      "id": "G10",
+      "gap": "How the dock finds areas that can run out",
+      "choice": "Areas with an `again` card never run out; the mark is a note the writer can dismiss.",
+      "from": "prose-a 5, prose-b 7"
+    },
+    {
+      "id": "G11",
+      "gap": "Which visit a side card's options count",
+      "choice": "The side card's own area, as `ask` options belong to theirs.",
+      "from": "prose-b 8"
+    },
+    {
+      "id": "G12",
+      "gap": "Names in per-level answers",
+      "choice": "By path, as everywhere: `on talk(harbour.pip)`, `harbour.pip: (eager) | …`. DESIGN.md's bare `pip` example is wrong.",
+      "from": "story 1, 2"
+    },
+    {
+      "id": "G13",
+      "gap": "How the runtime knows a level is loaded",
+      "choice": "The scene named after the folder: `fair.tscn` ↔ `fair/`.",
+      "from": "story 3"
+    },
+    {
+      "id": "G14",
+      "gap": "`wants` details",
+      "choice": "One `else:` right after the last `wants`. A refused pick is not a pick of the option (its count and lifetime stay) but advances the story's pick clock; the menu comes back. A greyed option counts as shown.",
+      "from": "story 5, 6, 7"
+    },
+    {
+      "id": "G15",
+      "gap": "lines.lock rows",
+      "choice": "A row per story item answered by `happen`; lines of an unnamed option inside `ask` belong to the card holding the `ask`; built-in events have no rows.",
+      "from": "story 10"
+    },
+    {
+      "id": "G16",
+      "gap": "Glue across `end ask`",
+      "choice": "cards.md §9.2 holds: glue works across rows, routines, moves and cards.",
+      "from": "prose-a 8"
+    }
+  ],
+  "you": [
+    {
+      "id": "Y1",
+      "gap": "Does a level's answer for a visiting character come before the character's own lines, or replace them?",
+      "why": "At the fair, a herring held out to Wren plays the market's saffron scene (`feud + 1`), because only `talk` is answered by the fair.",
+      "recommend": "Replace: a level that answers a character answers it alone, for every event, while that level is loaded."
+    },
+    {
+      "id": "Y2",
+      "gap": "Does `@shuffle` keep one order after the first round?",
+      "why": "'Least recently played, ties at random' becomes a fixed cycle once every choice has played (the market crowd, Coll's fortune, Tam's calls).",
+      "recommend": "A new random order each round, never the same choice twice in a row."
+    },
+    {
+      "id": "Y3",
+      "gap": "Are item names story-wide or per folder?",
+      "why": "cards.md has one item namespace (a bare `.x` names one item), but `Kreate.happen(&\"fair.fireworks\")` suggests per folder.",
+      "recommend": "Story-wide: a level declares its own enums, but item names are unique in the story, and the host sends `&\"fireworks\"`."
+    },
+    {
+      "id": "Y4",
+      "gap": "Should `once` be written where a story's shape already makes it true?",
+      "why": "In 03 the whole story is one visit, so options need no `once`; the intent then lives in a fact far from the line, and splitting a room into an area would change it silently.",
+      "recommend": "Yes, as a guide rule: write `once` wherever the option must never come back."
+    }
+  ]
+}

@@ -5,8 +5,9 @@ separate subagent from the same brief: satisfy [goals.md](../../goals.md), avoid
 [ink's shortcomings](../ink-shortcomings.md), and translate the three
 [design samples](../README.md) while keeping their behaviour.
 
-**Outcome:** direction E was chosen. It is spelled out in [../cards.md](../cards.md). The other
-designs are kept for reference.
+**Outcome:** direction E was chosen and spelled out as `design/cards.md` (now in git history).
+Rounds 3 to 8 refined it into the reference, [../spec.md](../spec.md). The other designs are
+kept for reference.
 
 ## Round 1: answering goals.md's open questions
 
@@ -34,6 +35,17 @@ beats playing once per phase). E won.
 | E · Cards (chosen) | Areas are piles of cards with one fixed template (header, `needs`, rows, options, `end card`); a card plays once unless `again`; qualities as state; computation lives in formulas and routines outside the cards | [e-cards/SPEC.md](e-cards/SPEC.md) |
 | F · Manuscript | One Markdown-style mark per line (`#` scene, `\|` line, `?` choice, `~` logic, `->` turn the page), every part closed by a rule line | [f-manuscript/SPEC.md](f-manuscript/SPEC.md) |
 
+## Rounds 3 to 8: from cards to the final design (2026-11-29 to 2026-12-06)
+
+| Round | Folder | Report | What it did |
+|---|---|---|---|
+| 3 | [round3/](round3/), [round3-drafts/](round3-drafts/) | [report-round3.html](report-round3.html), [report-drafts.html](report-drafts.html) | 11 explorations of cards' weak spots; three drafts; Screenplay+ chosen, with a market level |
+| 4 | [round4/](round4/) | [report-round4.html](report-round4.html) | cards vs Screenplay+; three ideas for linking dialog to Godot nodes |
+| 5 | [round5/](round5/) | [report-round5.html](report-round5.html) | Screenplay+ Stage: actors, events, barks, the editor; file layout per level |
+| 6 | [round6-review/](round6-review/) | [report-round6.html](report-round6.html) | six-lens review: keywords, concepts, writer, locality, prior art, minimal |
+| 7 | [round7-lantern-fair/](round7-lantern-fair/) | [report-round7.html](report-round7.html) | sample 04 written in Stage and in Stage with the review's changes |
+| 8 | [round8-final/](round8-final/) | [report-final.html](report-final.html) | the final design, every sample rewritten in it, the decisions behind [../spec.md](../spec.md) |
+
 ## Contents of each directory
 
 - `SPEC.md`: philosophy, sigils, the answers to the open questions (round 1) or the addressed
@@ -58,7 +70,14 @@ Open them in a browser. To rebuild them after changing a design, run this from t
 ```sh
 python3 -I design/explorations/build_report.py "$PWD"
 python3 -I design/explorations/build_report_storylets.py "$PWD"
+python3 -I design/explorations/build_report_round3.py "$PWD"
+python3 -I design/explorations/build_report_drafts.py "$PWD"
+python3 -I design/explorations/build_report_round4.py "$PWD"
+python3 -I design/explorations/build_report_round5.py "$PWD"
+python3 -I design/explorations/build_report_round6.py "$PWD"
+python3 -I design/explorations/build_report_round7.py "$PWD"
+python3 -I design/explorations/build_report_final.py "$PWD"
 ```
 
-Both scripts also take `--t3 <out.html>` to write a variant for an embedded viewer that
-supplies its own theme.
+All but the last three also take `--t3 <out.html>` to write a variant for an embedded viewer
+that supplies its own theme.

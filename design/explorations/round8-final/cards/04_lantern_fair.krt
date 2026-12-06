@@ -1,0 +1,550 @@
+// 04_lantern_fair.krt: level 4, a game-driven level with several characters, written in
+// the card design as cards.md states it on 2026-12-06 (not the final design). The ink
+// original is design/04_lantern_fair.ink; 04_lantern_fair.actions plays it as a game would.
+// Checked by reading only; no parser exists.
+//
+// Samples 01-03 are stories the reader reads from the top. This one is a level of a game:
+// the engine starts every run when something happens (the player talks to someone, walks
+// near someone, walks through the gate, uses an item on the notice board, the fireworks
+// start), and several characters share one square.
+// Covers: areas started by the host in place of events, router areas whose pile is a
+// priority list, a place that is also a conversation, once / every time / once-per-visit
+// options in one menu, a nested question as follow-up cards, one question shared by two
+// characters as an area with qualities, a gather as the next card of the pile, barks,
+// cross-level state, two item kinds in one set, a per-visit quality read from outside the
+// visit, an option shown but not affordable, cues as line tags, glue, fallbacks.
+//
+// How the host drives it. cards.md has no events and no flows, so:
+// - Each event is an area of the same name, as each is a knot in the ink. The host starts
+//   a run with go(area) (cards.md §10) and steps until a menu waits or the run finishes.
+// - `finish` ends the run, not the level: the host starts the next run with go(). ink's
+//   `-> DONE` becomes `finish` everywhere.
+// - A bark or an event that arrives while a menu waits: the host notes the current area,
+//   runs the event's area to its `finish`, then go()es back to the noted area. That is
+//   lossless only for an area with no qualities and no arrival cards, so the stall's menu
+//   has an area of its own (fenn_menu). A follow-up card that was showing is lost.
+// - The story starts in the first area written, so the first area says nothing (ink's
+//   `-> DONE` at the top: nothing plays at load).
+//
+// `// S<n>` marks the weak spots listed in the ink's header. A marker never sits on a text
+// or title line, where it would be text.
+
+# title: The Lantern Fair
+# author: kreate design samples
+
+// Story-wide state, shared with the harbour (01) and the market (02). One file is one
+// story here, so these are plain globals; the other levels would set them.         S10
+coins = 8
+pip_tip_taken = no
+sided_with_wren = no
+
+// The fair's own state.
+kind Goods: herring, ribbon             // the story-wide item kind
+kind FairGoods: lantern                 // S12: the fair adds an item of its own
+carrying = .ribbon                      // the host mirrors the inventory
+lanterns_bought = 0
+permit_feud = 0
+laughed_at_tam = no
+promised_wave = no
+fireworks_seen = no
+wish_pinned = no
+// NOTE: ink's asked_tonight_this_visit and haggles_this_visit are qualities of the
+// fenn_stall area: every visit resets them (S1, S9).
+
+// ---------------------------------------------------------------------------
+// Host routines, formulas and routines
+// ---------------------------------------------------------------------------
+
+// The host binds these. The rows are the fallback, used when it doesn't.
+// ink's parameter `item` is the built-in item(), which a name can't shadow.
+host routine give_item(goods)
+    carrying + goods
+end routine
+
+host routine take_item(goods)
+    carrying - goods
+end routine
+
+// S9: the price depends on the stall's haggling. An area's qualities outlive the visit,
+// so from anywhere this reads the last visit's count.
+formula lantern_price = max(3 - fenn_stall.haggles, 1)
+
+// S6: the standoff steps aside once the quarrel has played.
+formula quarrel_ready = permit_feud >= 2 and quarrel.argument == 0
+
+// A branch holds one row, so buying is a routine the option's `else` uses (S13).
+routine buy_lantern
+    coins - lantern_price
+    lanterns_bought + 1
+    give_item(.lantern)
+    // S17: a sentence built from parts. A continued line can't start with a space,
+    // so the " and kept" part gets its space from a string.
+    | You paid {lantern_price} {if lantern_price == 1: coin / coins}\
+    if coins == 0: | , your last.
+    else: | {" "}and kept {coins}.
+    if lanterns_bought == 3: | Fenn: Three! That's the last of the white ones. Stall's closed.
+    # cue: bright
+    if lanterns_bought == 3: finish     // S5: the conversation ends by itself
+end routine
+
+// ---------------------------------------------------------------------------
+// Load: nothing plays until the game starts a run
+// ---------------------------------------------------------------------------
+
+area waiting
+
+card load again
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Events that pick a conversation (S6): the pile is the priority list
+// ---------------------------------------------------------------------------
+
+// S6: talking to Fenn or to Ada, or walking through the gate, can start the quarrel.
+// Each of the three areas has its own standoff card on top.
+area talk_fenn
+
+card standoff again
+    needs quarrel_ready
+    go quarrel
+end card
+
+card stall again
+    go fenn_stall
+end card
+
+end area
+
+// Ada's conversation is an area of its own: a standoff card in it would be drawn again
+// after every pick and could start the quarrel mid-conversation.
+area talk_ada
+
+card standoff again
+    needs quarrel_ready
+    go quarrel
+end card
+
+card gate again
+    go ada_gate
+end card
+
+end area
+
+// S11: the gate never speaks; the game reports the player walking through.
+area enter_gate
+
+card standoff again
+    needs quarrel_ready
+    go quarrel
+end card
+
+card first_walk
+    | The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
+    finish
+end card
+
+card emptying again
+    needs fireworks_seen
+    | The fair was emptying toward the harbour.
+    finish
+end card
+
+// S16: later walks through the gate have nothing to say. Without this card the
+// pile would run out, which is an error.
+card nothing again
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Fenn's lantern stall (S18: a place and a conversation at once)
+// ---------------------------------------------------------------------------
+
+// S18: the stall is two areas. fenn_stall is the visit: its qualities start again on
+// every visit, and its cards greet. fenn_menu is the menu, with nothing to reset, so the
+// host can go() back to it after a bark or the fireworks (S15).
+area fenn_stall(haggles = 0, asked_tonight = no)
+
+card intro
+    | Fenn: Lanterns! Paper lanterns, one wish each!
+    # cue: bright
+    | Fenn: You're new. Everyone's new at the fair, I suppose.
+    # cue: warm
+end card
+
+// S2: the greeting plays once per visit; the second visit greets differently.
+card greeting again
+    stopping: | Fenn: Take your time. Every lantern is different, if you look closely.
+    # cue: warm
+    else: | Fenn: Back again? The good ones are going.
+    # cue: sly
+    go fenn_menu
+end card
+
+end area
+
+// S2: the menu card has no text, so coming back to it repeats nothing.
+area fenn_menu
+
+card menu again
+    // S1, S13: every time, shown even when the player can't pay.
+    do again ? Buy a lantern for {lantern_price} {if lantern_price == 1: coin / coins}
+    # available: {coins >= lantern_price}
+        if coins < lantern_price: | Fenn: You're short, love. Haggle, or come back richer.
+        # cue: kind
+        else: buy_lantern()
+
+    // S1, S9: every time while it works, counted per visit.
+    do again ? Haggle
+        needs fenn_stall.haggles < 2
+        fenn_stall.haggles + 1
+        | Fenn: {if fenn_stall.haggles == 1: Fine. {lantern_price} coins. / [em]Fine.[\/em] {lantern_price}, and not a copper less.}
+        # cue: sly
+        permit_feud + 1     // S6: haggling makes Fenn grumble about the permit later
+
+    // S1: once per visit, through a quality of the visit.
+    do again ? Ask what's on tonight
+        needs fenn_stall.asked_tonight == no
+        fenn_stall.asked_tonight = yes
+        | Fenn: Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night.
+        # cue: dry
+
+    // S1, S3: once in the story; the question goes three deep in follow-up cards.
+    do ? Ask about her brother
+        | Fenn: Tobin? He keeps the lighthouse. Or the lighthouse keeps him.
+        # cue: hurt
+        then brother
+
+    // S1: the exit must never vanish.
+    do again ? Leave
+        | Fenn: Mind the candles.
+        # cue: warm
+        finish      // S5: cut short
+end card
+
+// S3: ink's second level.
+card brother followup
+    do ? Ask if he'll come tonight
+        | Fenn: He never comes. He watches the lanterns go up from the gallery.
+        then wave
+
+    // ink's `- -` gather: the shared question.
+    do ? Change the subject
+        go lights(who = "Fenn", back_to_stall = yes)        // S4
+end card
+
+// S3: ink's third level.
+card wave followup
+    // S14: a cue on the line and a pause inside it.
+    do ? Say you'll wave to him
+        promised_wave = yes
+        | Fenn: ...[pause=0.5] He'd like that. Don't tell him I said so.
+        # cue: warm
+        then anyway
+
+    do ? Say nothing
+        | Fenn: Mm.
+        then anyway
+end card
+
+// ink's `- - -` gather, then its `- -` gather.
+card anyway followup
+    | Fenn: Anyway.
+    go lights(who = "Fenn", back_to_stall = yes)            // S4: Coll asks it too
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Asked from two places (S4)
+// ---------------------------------------------------------------------------
+
+// S4: ink's tunnel lights_question(who). A routine can't hold options, so the question
+// is an area; its qualities say who answers and where the run goes afterwards.
+area lights(who = "", back_to_stall = no)
+
+card question arrival
+    do ? Ask why the lanterns are all white
+        | {who}: So the sky can colour them.
+        # cue: knowing
+
+    do ? Ask where the lanterns go
+        | {who}: Out to sea. Sailors count them for luck.
+        # cue: knowing
+
+    // S16: nothing left to ask; the run goes on without a question.
+    do
+        | You had nothing more to ask about the lanterns.
+end card
+
+// ink's `->->`: the question is used up for this visit, so the pile brings this card.
+card back again
+    if back_to_stall: go fenn_menu
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// The permit quarrel (S6, S7)
+// ---------------------------------------------------------------------------
+
+area quarrel
+
+card argument
+    # scene: quarrel
+    | Ada stepped in front of Fenn's stall, a rolled permit in her fist.
+    | Ada: Your permit says six lanterns. I count forty.
+    # cue: stern
+    | Fenn: The permit says "six rows". Read it again.
+    # cue: sly
+    | Ada: Rows. Of course it does.
+    # cue: cold
+
+    do ? Side with Fenn
+        | Fenn: See? Even the newcomer can read.
+        # cue: bright
+        | Ada: Stay out of it.
+        # cue: cold
+
+    do ? Side with Ada
+        | Ada: Thank you. Someone here respects paper.
+        # cue: stern
+        | Fenn: Traitor. And I gave you the good wick, too.
+        # cue: hurt
+
+    do ? Watch
+        | You kept quiet. They kept going.
+        | Fenn: Rows.
+        # cue: sly
+        | Ada: Lanterns.
+        # cue: stern
+end card
+
+// S7: ink's gather, the one shared continuation. The argument is used up, so the pile
+// brings this card after any pick.
+card coll_interrupts
+    | Mother Coll's voice came from the tent behind them, low and amused.
+    | Coll: The sky doesn't read permits, children.
+    # cue: amused
+    permit_feud = 0
+    finish      // S5: the conversation ends by itself
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Ada at the gate
+// ---------------------------------------------------------------------------
+
+area ada_gate
+
+// Once per visit; the options come back without it.
+card greet arrival
+    if greet == 1: | Ada: Gate closes at the last firework. Not a minute after.
+    # cue: stern
+    else: | Ada: Still here?
+    # cue: dry
+    // S12: she knows what was bought, not what is carried.
+    if lanterns_bought > 0 and carrying lacks .lantern:
+        | Ada: You bought a lantern. Where is it?
+    # cue: suspicious
+end card
+
+card menu again
+    do ? Ask about the permit
+        | Ada: Fenn's permit is a work of fiction.
+        # cue: cold
+        permit_feud + 1
+
+    do again ? Ask if the gate is closing
+        needs fireworks_seen
+        | Ada: Soon. Say your goodbyes.
+        # cue: dry
+
+    do again ? Leave
+        finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Tam the puppeteer: barks (S8) and a show
+// ---------------------------------------------------------------------------
+
+// S8: the host plays a bark while a conversation waits by leaving the conversation's
+// area and coming back (see the header). A bark only speaks: nothing here changes a
+// quality, but nothing in the language says so. {shuffle:} keeps it from repeating back
+// to back. `/` separates choices, so the markup's `[/em]` needs `\/`.
+area near_tam
+
+card bark again
+    if laughed_at_tam: | Tam: {shuffle: Oh. The critic. / Back for more laughs? / The dragon is [em]not[\/em] funny.}
+    # cue: sulky
+    else: | Tam: {shuffle: Puppets! Two coins a show! / The dragon bites at nine! / Come and see the moon fall in love!}
+    # cue: booming
+    finish
+end card
+
+end area
+
+area talk_tam
+
+card show again
+    if show > 1: | Tam: The show's the same as last time. That's what makes it a classic.
+    # cue: proud
+
+    do again ? Pay two coins for the show
+        needs coins >= 2
+        coins - 2
+        | The paper moon rose on a stick. The dragon, made of a sock, swallowed it.
+        then reaction
+
+    do again ? Not now
+        finish
+end card
+
+card reaction followup
+    do ? Laugh
+        laughed_at_tam = yes
+        | Tam: It's a [em]tragedy[/em].
+        # cue: sulky
+        finish
+
+    do ? Clap
+        | Tam: Thank you. Thank you. Someone understands.
+        # cue: proud
+        finish
+
+    // ink's `- - -> DONE` gather once both are used: without it the show card would
+    // come up again.
+    do
+        finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Mother Coll's tent: visit counts (S2) and the shared question (S4)
+// ---------------------------------------------------------------------------
+
+area talk_coll
+
+card tent again
+    stopping: | Coll: Sit. Don't touch the cards.
+    # cue: amused
+    else: | Coll: Twice in one night. The cards remember you.
+    # cue: knowing
+    else: | Coll: Again? The cards are tired, child.
+    # cue: tired
+
+    do ? Ask for your fortune
+        | Coll: {shuffle: You will cross water. / Someone you helped will help you. / A light will answer yours.}
+        # cue: knowing
+        if promised_wave: | Coll: And keep your promises. The sky is watching.
+        # cue: amused
+        finish      // S5: every path ends by itself
+
+    do again ? Ask about the lanterns
+        go lights(who = "Coll")                             // S4
+
+    do again ? Leave
+        finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// Visitors from other levels (S10)
+// ---------------------------------------------------------------------------
+
+// S10: Pip belongs to the harbour (01). There is one story-wide name space, so the
+// harbour's Pip is another area there; the host picks the area by level.
+area talk_pip
+
+card pip again
+    if pip_tip_taken: | Pip: You took my tip about the ferry! Did it work?
+    # cue: eager
+    else: | Pip: Lanterns! Have you got one? I haven't got one.
+    # cue: eager
+
+    do ? Give Pip your lantern
+        needs carrying has .lantern
+        take_item(.lantern)
+        | Pip: For [em]me[/em]? I'll make the biggest wish. Bigger than the boat.
+        # cue: thrilled
+        finish
+
+    do ? Give Pip your ribbon
+        needs carrying has .ribbon
+        take_item(.ribbon)
+        | Pip: It's not a lantern. But it's red.
+        # cue: shy
+        finish
+
+    do again ? Say goodbye
+        finish
+end card
+
+end area
+
+// S10: Wren belongs to the market (02). She only remembers whose side you took there.
+area talk_wren
+
+card wren again
+    if sided_with_wren: | Wren: My friend from the market. Buy me a lantern and we're even.
+    # cue: warm
+    else: | Wren: I'm not selling tonight. I'm [em]looking[/em].
+    # cue: sharp
+    finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// The notice board (S9, S11, S12)
+// ---------------------------------------------------------------------------
+
+// S11, S12: the game reports an item used on a prop; the pair is the area's name.
+area use_lantern_on_board
+
+card board again
+    // S9: lantern_price reads the stall's last visit.
+    | The notice board read: LANTERNS, {lantern_price} {if lantern_price == 1: COIN / COINS}. NO OPEN FLAMES.
+
+    do ? Pin a wish to the board
+        needs carrying has .lantern
+        take_item(.lantern)
+        wish_pinned = yes
+        | You tied the lantern to a nail. It turned slowly in the wind.
+        finish
+
+    do again ? Leave it
+        finish
+end card
+
+end area
+
+// ---------------------------------------------------------------------------
+// The fireworks (S15)
+// ---------------------------------------------------------------------------
+
+// S15: a game event of this level only. It can arrive while a conversation waits; the
+// host then leaves the conversation's area and comes back (see the header).
+area fireworks
+
+card rockets again
+    fireworks_seen = yes
+    | The first rocket went up over the harbour with a thump you felt in your teeth.
+    if promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
+    if fenn_stall.greeting > 0: | Fenn: There they go. Every year I think I'll be tired of it.
+    # cue: warm
+    if wish_pinned: | Your lantern on the board flared once[pause=1.0] and went out.
+    finish
+end card
+
+end area

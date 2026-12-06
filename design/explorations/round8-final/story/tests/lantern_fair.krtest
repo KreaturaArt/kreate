@@ -1,0 +1,189 @@
+// lantern_fair.krtest: design/04_lantern_fair.actions as a story test (spec §11.2).
+// It plays the fair the way the game would: events while menus wait, a bark and the
+// fireworks during Fenn's menu, a save and load mid-menu. Expected lines are the ink
+// playthrough's, for this story's 7 starting coins (the ink starts with 8): "kept 4"
+// for "kept 5", "kept 2" for "kept 3", and Tam's show leaves 0 coins, not 1. Lines
+// from @shuffle are checked by speaker and cue only. Checked by reading only: no
+// runtime exists yet.
+
+seed 7
+level fair
+
+// The player walks through the gate (S11).
+send enter(fair.gate)
+expect | The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
+expect ended
+
+// First talk to Fenn: the intro, then the stall (S6, S18).
+send talk(fair.fenn)
+expect fair.fenn: (bright) | Lanterns! Paper lanterns, one wish each!
+expect fair.fenn: (warm) | You're new. Everyone's new at the fair, I suppose.
+expect fair.fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+expect options: "Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+
+// Buy a lantern (S1: every time).
+pick "Buy a lantern for 3 coins"
+expect | You paid 3 coins and kept 4.
+expect options: "Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+
+// Haggle (S9: counted per visit).
+pick "Haggle"
+expect fair.fenn: (sly) | Fine. 2 coins.
+expect options: "Buy a lantern for 2 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+
+// Tam barks while Fenn's menu waits (S8); the menu is untouched.
+send near(fair.tam)
+expect fair.tam: (booming)
+expect options: "Buy a lantern for 2 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+
+// The game saves and loads while the menu waits.
+save
+load
+expect options: "Buy a lantern for 2 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+
+// Ask what's on tonight (S1: once per visit).
+pick "Ask what's on tonight"
+expect fair.fenn: (dry) | Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night.
+expect options: "Buy a lantern for 2 coins", "Haggle", "Ask about her brother", "Leave"
+
+// Ask about her brother, three deep, then the shared question (S3, S4, S14).
+pick "Ask about her brother"
+expect fair.fenn: (hurt) | Tobin? He keeps the lighthouse. Or the lighthouse keeps him.
+expect options: "Ask if he'll come tonight", "Change the subject"
+pick "Ask if he'll come tonight"
+expect fair.fenn: | He never comes. He watches the lanterns go up from the gallery.
+expect options: "Say you'll wave to him", "Say nothing"
+pick "Say you'll wave to him"
+expect fair.fenn: (warm) | ... He'd like that. Don't tell him I said so.
+expect fair.fenn: | Anyway.
+expect options: "Ask why the lanterns are all white", "Ask where the lanterns go"
+pick "Ask why the lanterns are all white"
+expect fair.fenn: (knowing) | So the sky can colour them.
+expect options: "Buy a lantern for 2 coins", "Haggle", "Leave"
+
+// Leave (S5: cut short).
+pick "Leave"
+expect fair.fenn: (warm) | Mind the candles.
+expect ended
+
+// Second visit: a new greeting; the once-per-visit option is back (S1, S2).
+send talk(fair.fenn)
+expect fair.fenn: (sly) | Back again? The good ones are going.
+expect options: "Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight", "Leave"
+pick "Haggle"
+expect fair.fenn: (sly) | Fine. 2 coins.
+pick "Buy a lantern for 2 coins"
+expect | You paid 2 coins and kept 2.
+expect options: "Buy a lantern for 2 coins", "Haggle", "Ask what's on tonight", "Leave"
+pick "Leave"
+expect fair.fenn: (warm) | Mind the candles.
+expect ended
+expect var fair.permit_feud == 2
+
+// The feud is ready: walking through the gate starts the quarrel (S6, S7).
+send enter(fair.gate)
+expect | Ada stepped in front of Fenn's stall, a rolled permit in her fist.
+expect fair.ada: (stern) | Your permit says six lanterns. I count forty.
+expect fair.fenn: (sly) | The permit says "six rows". Read it again.
+expect fair.ada: (cold) | Rows. Of course it does.
+expect options: "Side with Fenn", "Side with Ada", "Watch"
+pick "Watch"
+expect | You kept quiet. They kept going.
+expect fair.fenn: (sly) | Rows.
+expect fair.ada: (stern) | Lanterns.
+expect | Mother Coll's voice came from the tent behind them, low and amused.
+expect fair.coll: (amused) | The sky doesn't read permits, children.
+expect ended
+
+// Ada at the gate.
+send talk(fair.ada)
+expect fair.ada: (stern) | Gate closes at the last firework. Not a minute after.
+expect options: "Ask about the permit", "Leave"
+pick "Ask about the permit"
+expect fair.ada: (cold) | Fenn's permit is a work of fiction.
+expect options: "Leave"
+pick "Leave"
+expect ended
+
+// From here on, fewer lines are checked; the path is the same as the ink's.
+
+// Pip from the harbour gets the lantern (S10, S12).
+send talk(harbour.pip)
+expect harbour.pip: (eager) | Lanterns! Have you got one? I haven't got one.
+pick "Give Pip your lantern"
+expect harbour.pip: (thrilled) | For me? I'll make the biggest wish. Bigger than the boat.
+expect ended
+
+// Ada knows what was bought, not what is carried (S12).
+send talk(fair.ada)
+expect fair.ada: (dry) | Still here?
+expect fair.ada: (suspicious) | You bought a lantern. Where is it?
+pick "Leave"
+
+// The board shows a price from the last stall visit (S9, S11).
+send use(fair.board, .lantern)
+expect | The notice board read: LANTERNS, 2 COINS. NO OPEN FLAMES.
+expect options: "Leave it"
+pick "Leave it"
+
+// Mother Coll, three visits; the shared question runs out (S2, S4, S16).
+send talk(fair.coll)
+expect fair.coll: (amused) | Sit. Don't touch the cards.
+pick "Ask for your fortune"
+expect fair.coll: (knowing)
+expect fair.coll: (amused) | And keep your promises. The sky is watching.
+send talk(fair.coll)
+expect fair.coll: (knowing) | Twice in one night. The cards remember you.
+pick "Ask about the lanterns"
+expect options: "Ask where the lanterns go"
+pick "Ask where the lanterns go"
+expect fair.coll: (knowing) | Out to sea. Sailors count them for luck.
+send talk(fair.coll)
+expect fair.coll: (tired) | Again? The cards are tired, child.
+pick "Ask about the lanterns"
+expect | You had nothing more to ask about the lanterns.
+expect ended
+
+// Tam's show; laughing changes his barks (S8).
+send talk(fair.tam)
+pick "Pay two coins for the show"
+expect | The paper moon rose on a stick. The dragon, made of a sock, swallowed it.
+pick "Laugh"
+expect fair.tam: (sulky) | It's a tragedy.
+send near(fair.tam)
+expect fair.tam: (sulky)
+expect var coins == 0
+
+// Third visit to Fenn: the lantern is greyed (S13); a pick plays the refusal and the
+// menu comes back. The fireworks start while it waits (S15).
+send talk(fair.fenn)
+expect fair.fenn: (sly) | Back again? The good ones are going.
+expect options: ~"Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight", "Leave"
+pick "Buy a lantern for 3 coins"
+expect fair.fenn: (gentle) | You're short, love. Haggle, or come back richer.
+expect options: ~"Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight", "Leave"
+send happen(.fireworks)
+expect | The first rocket went up over the harbour with a thump you felt in your teeth.
+expect | You waved at the lighthouse. Far off, a lamp blinked twice.
+expect fair.fenn: (warm) | There they go. Every year I think I'll be tired of it.
+pick "Leave"
+expect fair.fenn: (warm) | Mind the candles.
+expect ended
+
+// Wren from the market (S10); the gate after the fireworks.
+send talk(market.wren)
+expect market.wren: (sharp) | I'm not selling tonight. I'm looking.
+expect ended
+send enter(fair.gate)
+expect | The fair was emptying toward the harbour.
+expect ended
+
+expect var coins == 0
+expect var fair.permit_feud == 1
+expect var carrying == .ribbon
+expect var fair.fenn_stall.bought_lantern == yes

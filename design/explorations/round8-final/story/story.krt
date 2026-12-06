@@ -1,0 +1,66 @@
+// story.krt: the root of the showcase story, round 8, the final design
+// (round8-final/DESIGN.md). Three levels: the harbour and the market from
+// round 5, the lantern fair from round 7 (`revised/`). Checked by reading
+// only; no parser exists.
+//
+// Covers: story-wide state read from every level, the goods and the bag, extern
+// routines, and the layout. The built-in events and how the game sends them
+// are listed below; nothing here declares them.
+//
+// Layout (round 5's layout 4): a folder per level, and in it one level file
+// named after the folder. A character moves into a file of its own when it
+// grows, travels between levels or gets a writer of its own. A folder is a
+// namespace; no line names a file, so a split changes no name.
+//
+//     story/
+//         story.krt            this file: shared state, the goods, give and take
+//         harbour/             namespace `harbour`          scene harbour.tscn
+//             harbour.krt      Mara and her conversation
+//             pip.krt          Pip, split out: he speaks in all three levels
+//         market/              namespace `market`           scene market.tscn
+//             market.krt       the square, the standoff, Wren, Oskar, Hilde
+//         fair/                namespace `fair`             scene fair.tscn
+//             fair.krt         the fair: props, Fenn, Ada, Tam, Coll, the fireworks,
+//                              and the fair's own answers for Pip and Wren
+//         l10n/                lines.lock, story.pot, de.po (not part of the story)
+//         tests/               lantern_fair.krtest (not part of the story)
+//
+// The game never names an area. Its nodes are in Godot groups that characters
+// and props name (`actor "Wren"`), and it reports what happened as events. An
+// `on` line names the areas that may answer, most important first; the first
+// one with something to show starts. A level folder may answer for a
+// character declared in another level (`on talk(harbour.pip)` in fair.krt);
+// while the level's scene is loaded, the level answers that character alone.
+// `on happen(.x)` is per level too: a level's line while its scene is loaded,
+// else a line here in the root.
+//
+// The built-in events, never declared (DESIGN.md §4.6):
+//
+//     talk(actor)        the game calls Kreate.talk(node) when the player interacts
+//     near(actor)        the player's body enters an Area2D/3D child of a character's node
+//     enter(actor)       the player's body enters a prop that is an Area2D/3D
+//     use(actor, item)   the game calls Kreate.use(node, &"herring") from the inventory
+//     happen(item)       the game calls Kreate.happen(&"fireworks"): a story's own event
+//
+// A non-bark event that arrives during a run waits until the run ends.
+
+var coins = 7
+var ticket = no
+
+// What the player carries. The goods are game-wide, so the enum is here; a
+// level adds its own (`enum FairGoods: .lantern` in the fair). The game keeps
+// `carrying` in step with its bag (set_value); without a game, the rows of
+// give and take do it. The player starts with a ribbon.
+enum Goods: .pepper, .herring, .roll, .ribbon
+var carrying = .ribbon
+
+// The game puts the item in the player's bag, or takes it out. Bound by the
+// game, these rows don't run; unbound (a test run, the stand-alone reader),
+// they keep `carrying` right.
+extern routine give(what)
+    carrying + what
+end routine
+
+extern routine take(what)
+    carrying - what
+end routine
