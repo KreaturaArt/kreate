@@ -164,7 +164,7 @@ export default grammar({
 
     // A function's value: an expression, or a text line with its notes.
     _value: $ => choice($._expression, $.text_value),
-    text_value: $ => prec.right(seq($.prose, repeat($.note))),
+    text_value: $ => seq($.prose, repeat($.note)),
 
     parameters: $ => seq("(", optional(commaSep1($._name)), ")"),
 
@@ -177,7 +177,7 @@ export default grammar({
     ),
 
     // The header alone has no fallback. A row start after it opens a body (spec §4.5.5).
-    extern_routine: $ => prec.right(seq(
+    extern_routine: $ => seq(
       "extern", "routine",
       field("name", $._name),
       optional(field("parameters", $.parameters)),
@@ -185,7 +185,7 @@ export default grammar({
       optional(seq(
         alias($._routine_body, $.body),
         $._end_routine,
-      )),
+      ),
     )),
 
     _routine_body: $ => seq($._routine_first_row, repeat($._routine_row)),
@@ -253,13 +253,13 @@ export default grammar({
 
     join: $ => seq("with", commaSep1(field("card", $.path))),
 
-    option: $ => prec.right(seq(
+    option: $ => seq(
       field("kind", choice("do", "say")),
       optional(field("name", $._name)),
       optional(field("lifetime", choice("once", "again"))),
       optional(field("title", $.prompt)),
       repeat(choice($.needs_line, $.wants_line, $.refusal, $._row)),
-    )),
+    ),
 
     // Only right after the needs and wants lines; the linter checks the order.
     refusal: $ => seq("else", ":", $._branch),
@@ -308,6 +308,8 @@ export default grammar({
 
     finish: _ => "finish",
 
+    // prec.right: an `else` after a branch goes on with the group. In an option it could
+    // also start a refusal, but a refusal stands only right after the wants lines.
     if_group: $ => prec.right(seq(
       $.if_branch,
       repeat($.else_if_branch),
@@ -318,16 +320,19 @@ export default grammar({
     else_if_branch: $ => seq("else", "if", field("condition", $._expression), ":", $._branch),
     else_branch: $ => seq("else", ":", $._branch),
 
+    // prec.right: as `if_group`, an `else` goes on with the group.
     variation_group: $ => prec.right(seq(
       field("kind", $.builtin), ":", $._branch,
       repeat($.else_branch),
     )),
 
     // One row, its tags and notes, and up to three `also:` rows (spec §5.6).
-    _branch: $ => prec.right(seq($._branch_row, repeat($.also_row))),
+    _branch: $ => seq($._branch_row, repeat($.also_row)),
 
     also_row: $ => seq("also", ":", $._branch_row),
 
+    // prec.right: the tags and notes after a branch's row belong to it (spec §5.1.2), and
+    // a branch can end the routine or card the next note would belong to.
     _branch_row: $ => prec.right(seq(
       choice(
         $.prose,
@@ -463,13 +468,13 @@ export default grammar({
     boolean: _ => choice("true", "false"),
 
     // `.x`, `.Enum`, `.Enum.x`
-    item: $ => prec.right(seq($.dot_name, optional($.dot_name))),
+    item: $ => seq($.dot_name, optional($.dot_name)),
 
     set: $ => seq("[", optional(commaSep1($._expression)), "]"),
 
     parenthesized_expression: $ => seq("(", $._expression, ")"),
 
-    path: $ => prec.right(seq($._name, repeat($.dot_name))),
+    path: $ => seq($._name, repeat($.dot_name)),
 
     call: $ => seq(field("function", $.path), field("arguments", $.arguments)),
 

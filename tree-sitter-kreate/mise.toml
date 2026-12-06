@@ -22,6 +22,28 @@ git diff --exit-code -- src
 description = "Run the corpus tests"
 run = "tree-sitter test"
 
+[tasks.parse-samples]
+description = "Parse the design samples: no ERROR, MISSING or unclosed nodes"
+run = '''
+status=0
+samples=../design/explorations/round8-final
+for file in "$samples"/samples/*.krt $(find "$samples/story" -name '*.krt' | sort); do
+  # The CLI warns on stderr that no parser directories are configured; the grammar here
+  # is found anyway. A tree must come back, without error nodes.
+  tree=$(tree-sitter parse "$file" 2>/dev/null)
+  if ! printf '%s\n' "$tree" | grep -q '^(source_file' ||
+    printf '%s\n' "$tree" | grep -q 'ERROR\|MISSING\|unclosed_'; then
+    echo "error: $file"
+    status=1
+  fi
+done
+exit $status
+'''
+
+[tasks.fuzz]
+description = "Fuzz the parser with random edits of the corpus"
+run = "tree-sitter fuzz --iterations 200 --edits 6"
+
 [tasks.test-c]
 description = "Build the C library with make and with CMake"
 run = '''
@@ -39,4 +61,4 @@ zig build test -Dtest
 
 [tasks.ci]
 description = "Run every check"
-depends = ["check-generated", "test-corpus", "test-c", "test-zig"]
+depends = ["check-generated", "test-corpus", "parse-samples", "fuzz", "test-c", "test-zig"]
