@@ -11,7 +11,10 @@
         "kreate"
       ],
       "injection-regex": "^(kreate|krt)$",
-      "class-name": "TreeSitterKreate"
+      "class-name": "TreeSitterKreate",
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm",
+      "tags": "queries/tags.scm"
     }
   ],
   "metadata": {

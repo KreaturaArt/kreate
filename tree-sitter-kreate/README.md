@@ -91,6 +91,93 @@ Paths are relative to `example/zig-dvui`. Its tests check that the highlight que
 that every capture has a colour and every colour is used, and that the status line finds the
 first error.
 
+## Editors
+
+The grammar lives in the `tree-sitter-kreate/` folder of the kreate repository, so editors
+that fetch grammars from git need that subfolder. Replace `<revision>` with a commit of the
+repository.
+
+### Helix
+
+Tried with Helix 25.07: the grammar builds and every query compiles. Add to
+`~/.config/helix/languages.toml`:
+
+```toml
+[[language]]
+name = "kreate"
+scope = "source.kreate"
+injection-regex = "^(kreate|krt)$"
+file-types = ["krt", "kreate"]
+comment-token = "//"
+indent = { tab-width = 4, unit = "    " }
+soft-wrap = { enable = true }
+grammar = "kreate"
+
+[[grammar]]
+name = "kreate"
+source = { git = "https://github.com/KreaturaArt/kreate", rev = "<revision>", subpath = "tree-sitter-kreate" }
+```
+
+Then copy the queries and build the grammar:
+
+```shell
+mkdir -p ~/.config/helix/runtime/queries/kreate
+cp queries/*.scm ~/.config/helix/runtime/queries/kreate/
+hx --grammar fetch && hx --grammar build
+hx --health kreate
+```
+
+Soft wrap is on because text lines have no column limit (spec §2.6). The capture names follow
+Neovim's, which Helix themes mostly cover through parent scopes (`keyword.conditional` falls
+back to `keyword`); numbers (`@number`) stay uncoloured in Helix themes, which use
+`constant.numeric`.
+
+### Neovim
+
+Not tried. With nvim-treesitter's `main` branch, register the parser and the file types:
+
+```lua
+vim.filetype.add({ extension = { krt = "kreate", kreate = "kreate" } })
+vim.api.nvim_create_autocmd("User", {
+  pattern = "TSUpdate",
+  callback = function()
+    require("nvim-treesitter.parsers").kreate = {
+      install_info = {
+        url = "https://github.com/KreaturaArt/kreate",
+        revision = "<revision>",
+        location = "tree-sitter-kreate",
+        queries = "tree-sitter-kreate/queries",
+      },
+    }
+  end,
+})
+```
+
+Then `:TSInstall kreate`. `indents.scm` uses Helix's capture names (`@indent`, `@outdent`);
+Neovim reads `@indent.begin` and `@indent.end`, so indentation needs its own query there.
+
+### Zed
+
+Not tried. A Zed extension names the grammar's folder with `path`:
+
+```toml
+# extension.toml
+[grammars.kreate]
+repository = "https://github.com/KreaturaArt/kreate"
+rev = "<revision>"
+path = "tree-sitter-kreate"
+```
+
+```toml
+# languages/kreate/config.toml
+name = "kreate"
+grammar = "kreate"
+path_suffixes = ["krt", "kreate"]
+line_comments = ["// "]
+```
+
+Copy `queries/highlights.scm` to `languages/kreate/highlights.scm`.
+
 ## Using it from Zig
 
 `build.zig` builds the parser as a static library and exports the module
