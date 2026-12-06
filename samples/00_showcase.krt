@@ -1,5 +1,5 @@
-// showcase.krt: one short scene that uses every highlight capture of tree-sitter-kreate.
-// The dvui sample opens it, and the highlight tests read the same constructs.
+// 00_showcase.krt: one short scene that uses every highlight capture of tree-sitter-kreate.
+// The dvui editor opens it first, and the highlight tests read the same constructs.
 
 # title: Saffron at Dusk
 /// A two-minute scene for the syntax highlighting sample.

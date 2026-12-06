@@ -22,9 +22,6 @@ pub fn build(b: *std.Build) void {
     });
     app.addImport("dvui", dvui_dep.module("dvui_sdl3"));
     app.addImport("tree-sitter-kreate", kreate_dep.module("tree-sitter-kreate"));
-    app.addAnonymousImport("showcase", .{
-        .root_source_file = b.path("../showcase.krt"),
-    });
     app.addImport("samples", b.createModule(.{
         .root_source_file = b.path("../../../samples/samples.zig"),
     }));

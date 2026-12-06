@@ -73,7 +73,7 @@ extern fn ts_query_cursor_next_capture(
 /// Nodes that mark an error without being an ERROR or MISSING node.
 const unclosed_query = "[(unclosed_inline) (unclosed_block)] @unclosed";
 
-/// At most this many captures are checked per source; the showcase has about 300.
+/// At most this many captures are checked per source; 00_showcase.krt has about 300.
 const captures_max: u32 = 100_000;
 
 /// A parsed source. `deinit` frees the tree and the parser.
@@ -201,10 +201,6 @@ test "a missing closer is an error" {
     try std.testing.expect(try has_error("area a\ncard b\n| text\nend area\n"));
 }
 
-test "the showcase parses without errors" {
-    try std.testing.expect(!try has_error(@embedFile("showcase")));
-}
-
 test "the design samples parse without errors" {
     for (samples.all) |sample| {
         if (try has_error(sample.text)) {
@@ -215,6 +211,5 @@ test "the design samples parse without errors" {
 }
 
 test "highlight captures don't overlap" {
-    try expect_flat_captures(@embedFile("showcase"));
     for (samples.all) |sample| try expect_flat_captures(sample.text);
 }

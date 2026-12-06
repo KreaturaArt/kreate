@@ -1,11 +1,12 @@
 # Samples
 
 The kreate samples the language was evaluated with, written in the final design
-([design/spec.md](../design/spec.md)). Each rewrites an ink original from
+([design/spec.md](../design/spec.md)). Each but the showcase rewrites an ink original from
 [design/](../design/README.md) and keeps its text and the behaviour a player sees.
 
 | Sample | ink original | Covers |
 |---|---|---|
+| [00_showcase.krt](00_showcase.krt) | none | one short scene with every construct tree-sitter-kreate highlights |
 | [01_last_ferry.krt](01_last_ferry.krt) | [01_last_ferry.ink](../design/01_last_ferry.ink) | text, tags, glue, options and their lifetimes, `ask`, histories, inline variations |
 | [02_market_days.krt](02_market_days.krt) | [02_market_days.ink](../design/02_market_days.ink) | variables and constants, arithmetic, effects, functions, routines |
 | [03_lighthouse_night.krt](03_lighthouse_night.krt) | [03_lighthouse_night.ink](../design/03_lighthouse_night.ink) | enums and item sets, set operations, the `@` built-ins over items |

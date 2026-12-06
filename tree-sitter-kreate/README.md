@@ -23,7 +23,7 @@ shows the same colours, dvui's included:
 - general patterns first, specific ones after: for one node, the last pattern wins.
 
 The text a reader sees stays uncaptured, in the editor's default colour.
-[example/showcase.krt](example/showcase.krt) uses every capture.
+[samples/00_showcase.krt](../samples/00_showcase.krt) uses every capture.
 
 ## Recovering from half-written files
 
@@ -77,15 +77,15 @@ mise run test-zig-dvui # the dvui editor sample
 
 [example/zig-dvui](example/zig-dvui) is a kreate editor built with
 [dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar. Its
-dropdown lists a `.krt` or `.kreate` file given on the command line first, then
-[example/showcase.krt](example/showcase.krt) and every sample of [samples/](../samples/) (from
-`samples/samples.zig`); each keeps its edits while another is shown. The status line counts
+dropdown lists a `.krt` or `.kreate` file given on the command line first, then every sample
+of [samples/](../samples/) (from `samples/samples.zig`), starting with
+[00_showcase.krt](../samples/00_showcase.krt); each keeps its edits while another is shown. The status line counts
 the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the first
 one is. "Syntax tree" shows the tree beside the text and scrolls with it: each line lists the
 nodes that start on the source line beside it (`field: type`), indented by depth.
 
 ```shell
-mise run run-zig-dvui                       # the showcase and the samples
+mise run run-zig-dvui                       # the samples, the showcase first
 mise run run-zig-dvui ../samples/story/fair/fair.krt
 mise run test-zig-dvui                                   # build and test
 ```
@@ -194,7 +194,7 @@ Copy `queries/highlights.scm` to `languages/kreate/highlights.scm`.
 brings no tree-sitter runtime: pass the language to the runtime your application links.
 
 Its tests (`zig build test -Dtest`) use the runtime dvui uses on Zig 0.17. They compile every
-query, parse the showcase and the design samples without errors, and check that no highlight
+query, parse every sample of `samples/` without errors, and check that no highlight
 capture lies inside another, which dvui's editor would drop.
 
 ```zig

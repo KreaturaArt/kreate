@@ -59,9 +59,6 @@ pub fn build(b: *std.Build) void {
     });
     test_module.addImport("tree-sitter-kreate", module);
     test_module.linkLibrary(runtime.artifact("tree-sitter"));
-    test_module.addAnonymousImport("showcase", .{
-        .root_source_file = b.path("example/showcase.krt"),
-    });
     test_module.addImport("samples", b.createModule(.{
         .root_source_file = b.path("../samples/samples.zig"),
     }));

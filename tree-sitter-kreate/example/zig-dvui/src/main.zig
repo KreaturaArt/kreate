@@ -1,7 +1,7 @@
 //! A kreate editor with syntax highlighting: dvui's TextEntryWidget and tree-sitter-kreate.
 //!
 //! `kreate-editor [file.krt]` opens a `.krt` or `.kreate` file. The dropdown lists it first,
-//! then the showcase and every sample of the repository's `samples/` folder; each keeps its
+//! then every sample of the repository's `samples/` folder, the showcase first; each keeps its
 //! edits while another is shown. The status line counts the parse errors and shows where the
 //! first one is. "Syntax tree" shows the tree beside the text, scrolled with it: each line
 //! lists the nodes that start on the source line beside it.
@@ -21,8 +21,8 @@ const tree_text_bytes_max: u32 = 8 * 1024 * 1024;
 const tree_indent: u32 = 2;
 /// The error walk visits at most this many nodes; a 1 MiB file has fewer.
 const nodes_visited_max: u32 = 4 * 1024 * 1024;
-/// A file from the command line, the showcase, and the samples.
-const documents_max: u32 = 2 + samples.all.len;
+/// A file from the command line, and the samples.
+const documents_max: u32 = 1 + samples.all.len;
 
 pub const dvui_app: dvui.App = .{
     .config = .{ .options = .{
@@ -129,11 +129,10 @@ fn app_init(_: *dvui.Window) !void {
     try refresh(init.gpa, try document_text(init.gpa, selected));
 }
 
-/// Lists `file` first when there is one, then the showcase and the samples.
+/// Lists `file` first when there is one, then the samples.
 fn fill_documents(file: ?Document) void {
     document_count = 0;
     if (file) |document| add_document(document);
-    add_document(.{ .name = "showcase.krt", .original = @embedFile("showcase") });
     inline for (samples.all) |sample| {
         add_document(.{ .name = "samples/" ++ sample.path, .original = sample.text });
     }
@@ -438,8 +437,9 @@ test "every capture name has a colour" {
 }
 
 test "every colour is used by the showcase or an unclosed form" {
+    try testing.expectEqualStrings("00_showcase.krt", samples.all[0].path);
     var used: [highlights.len]bool = @splat(false);
-    const sources = [_][]const u8{ @embedFile("showcase"), "function f = | a {x\n" };
+    const sources = [_][]const u8{ samples.all[0].text, "function f = | a {x\n" };
     for (sources) |text| try mark_used(text, &used);
     for (used, 0..) |is_used, index| {
         if (!is_used) std.debug.print("unused colour {s}\n", .{highlights[index].name});
@@ -470,10 +470,10 @@ fn mark_used(text: []const u8, used: *[highlights.len]bool) !void {
     }
 }
 
-test "the dropdown lists the showcase and every sample" {
+test "the dropdown lists every sample, the showcase first" {
     fill_documents(null);
-    try testing.expectEqual(@as(u32, 1 + samples.all.len), document_count);
-    try testing.expectEqualStrings("showcase.krt", document_names[0]);
+    try testing.expectEqual(@as(u32, samples.all.len), document_count);
+    try testing.expectEqualStrings("samples/00_showcase.krt", document_names[0]);
     try testing.expectEqualStrings("samples/01_last_ferry.krt", document_names[1]);
 }
 
@@ -481,7 +481,7 @@ test "a file from the command line comes first" {
     fill_documents(.{ .name = "mine.krt", .original = "var x = 1\n" });
     try testing.expectEqual(@as(u32, documents_max), document_count);
     try testing.expectEqualStrings("mine.krt", document_names[0]);
-    try testing.expectEqualStrings("showcase.krt", document_names[1]);
+    try testing.expectEqualStrings("samples/00_showcase.krt", document_names[1]);
     try testing.expectEqual(@as(usize, 0), selected);
 }
 
