@@ -81,13 +81,15 @@ mise run helix         # Helix with this checkout's grammar (see Editors)
 
 - **Toolbar:** a dropdown lists a `.krt` or `.kreate` file given on the command line first
   (by its file name), then every sample of [samples/](../samples/) (from
-  `samples/samples.zig`), starting with [00_showcase.krt](../samples/00_showcase.krt). Each
-  keeps its edits while another is shown. "Syntax tree" shows the tree beside the text.
+  `samples/samples.zig`), starting with [00_showcase.krt](../samples/00_showcase.krt), and
+  last [example/two_errors.krt](example/two_errors.krt), a scene with two mistakes. Each keeps
+  its edits while another is shown. "Syntax tree" shows the tree beside the text.
 - **Syntax tree:** it scrolls with the editor; each line lists the nodes that start on the
   source line beside it (`field: type`), indented by depth, with errors in red.
-- **Footer:** the parse errors (including `unclosed_inline` and `unclosed_block`), where the
-  first one is, and a "Go to" button that moves the cursor there; on the right, the cursor's
-  line and column and the number of lines.
+- **Footer:** the number of parse errors (including `unclosed_inline` and `unclosed_block`; an
+  error inside another counts once), and a "Go to line:column" button for each of the first
+  four, which moves the cursor there; on the right, the cursor's line and column and the
+  number of lines.
 
 ```shell
 mise run run-zig-dvui                       # the samples, the showcase first
@@ -102,7 +104,8 @@ A file is read relative to where `mise` was called. From the repository root, th
 The sample's tests check that the highlight query compiles, that every capture has a colour
 and every colour is used, that the dropdown lists every sample (a given file first) and each
 opens without errors, that the tree view has a line beside each source line, that the cursor
-position counts lines and characters, and that the error count finds the first error.
+position counts lines and characters, and that the footer finds each error of
+`two_errors.krt`.
 
 ## Editors
 

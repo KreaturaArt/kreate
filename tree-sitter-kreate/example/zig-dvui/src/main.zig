@@ -21,8 +21,15 @@ const tree_text_bytes_max: u32 = 8 * 1024 * 1024;
 const tree_indent: u32 = 2;
 /// The error walk visits at most this many nodes; a 1 MiB file has fewer.
 const nodes_visited_max: u32 = 4 * 1024 * 1024;
-/// A file from the command line, and the samples.
-const documents_max: u32 = 1 + samples.all.len;
+/// Files with mistakes in them, to try the footer's error list. Listed after the samples,
+/// which all parse without errors.
+const examples = [_]Document{
+    .{ .name = "example/two_errors.krt", .original = @embedFile("two_errors") },
+};
+/// A file from the command line, the samples and the examples.
+const documents_max: u32 = 1 + samples.all.len + examples.len;
+/// The footer offers a Go to button for at most this many errors.
+const errors_shown_max: u32 = 4;
 
 pub const dvui_app: dvui.App = .{
     .config = .{ .options = .{
@@ -74,12 +81,29 @@ fn rgb(value: u24) dvui.Color {
     return .{ .r = @truncate(value >> 16), .g = @truncate(value >> 8), .b = @truncate(value) };
 }
 
-/// What the footer shows: the error nodes and where the first one starts.
+/// What the footer shows: the number of errors and where the first few start.
 const Status = struct {
     errors: u32 = 0,
-    first_row: u32 = 0,
-    first_column: u32 = 0,
-    first_byte: u32 = 0,
+    locations: [errors_shown_max]Location = undefined,
+
+    fn shown(self: *const Status) []const Location {
+        return self.locations[0..@min(self.errors, errors_shown_max)];
+    }
+
+    fn eql(a: Status, b: Status) bool {
+        if (a.errors != b.errors) return false;
+        for (a.shown(), b.shown()) |location_a, location_b| {
+            if (!std.meta.eql(location_a, location_b)) return false;
+        }
+        return true;
+    }
+};
+
+/// Where an error starts: row and column from 0, as tree-sitter counts, and its byte.
+const Location = struct {
+    row: u32,
+    column: u32,
+    byte: u32,
 };
 
 /// Where the editor's cursor stands, for the footer; rows and columns count from 1.
@@ -115,8 +139,8 @@ var document_count: u32 = 0;
 var selected: usize = 0;
 var status: Status = .{};
 var show_tree: bool = false;
-/// Set by the footer's "Go to" button; the next frame moves the cursor to the first error.
-var jump_to_error: bool = false;
+/// Set by a footer "Go to" button: the next frame moves the cursor to that error.
+var jump_to_error: ?u32 = null;
 /// The editor's cursor, for the footer. The footer is laid out before the editor (dvui puts
 /// bottom-aligned widgets first), so it shows the value of the frame before.
 var editor_cursor: Cursor = .{};
@@ -161,6 +185,7 @@ fn fill_documents(file: ?Document) void {
     inline for (samples.all) |sample| {
         add_document(.{ .name = "samples/" ++ sample.path, .original = sample.text });
     }
+    for (examples) |example| add_document(example);
     selected = 0;
     std.debug.assert(document_count == documents_max - @intFromBool(file == null));
 }
@@ -200,7 +225,8 @@ fn app_frame() !dvui.App.Result {
     defer column.deinit();
 
     if (toolbar()) try refresh(init.gpa, try document_text(init.gpa, selected));
-    const shown = .{ editor_cursor, status };
+    const cursor_shown = editor_cursor;
+    const status_shown = status;
     footer();
     {
         var panes = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = show_tree }, .{
@@ -212,7 +238,8 @@ fn app_frame() !dvui.App.Result {
         if (show_tree) tree_pane(viewport_y);
     }
     // The footer showed last frame's cursor and errors; draw once more when they changed.
-    if (!std.meta.eql(shown, .{ editor_cursor, status })) dvui.refresh(null, @src(), null);
+    const changed = !std.meta.eql(cursor_shown, editor_cursor) or !status_shown.eql(status);
+    if (changed) dvui.refresh(null, @src(), null);
     return .ok;
 }
 
@@ -267,9 +294,10 @@ fn editor_pane(gpa: std.mem.Allocator, cursor: *Cursor) !f32 {
         // One widget per document, so dvui keeps a parse tree for each.
         .id_extra = selected,
     }));
-    if (jump_to_error) {
-        jump_to_error = false;
-        editor.textLayout.selection.moveCursor(status.first_byte, false);
+    if (jump_to_error) |index| {
+        jump_to_error = null;
+        std.debug.assert(index < status.shown().len);
+        editor.textLayout.selection.moveCursor(status.locations[index].byte, false);
         editor.textLayout.scroll_to_cursor = true;
         dvui.focusWidget(editor.data().id, null, null);
     }
@@ -362,13 +390,11 @@ fn footer() void {
             .color_text = .{ .color = color },
         });
     } else {
-        dvui.label(@src(), "{d} error{s} \u{00b7} first at line {d}, column {d}", .{
+        dvui.label(@src(), "{d} error{s}", .{
             status.errors,
             if (status.errors == 1) "" else "s",
-            status.first_row + 1,
-            status.first_column + 1,
         }, .{ .gravity_y = 0.5, .color_text = .{ .color = color } });
-        if (dvui.button(@src(), "Go to", .{}, .{ .gravity_y = 0.5 })) jump_to_error = true;
+        error_buttons();
     }
     _ = dvui.spacer(@src(), .{ .expand = .horizontal });
     dvui.label(@src(), "Ln {d}, Col {d}  \u{00b7}  {d} lines", .{
@@ -376,6 +402,28 @@ fn footer() void {
         editor_cursor.column,
         editor_cursor.rows,
     }, .{ .gravity_y = 0.5, .color_text = .{ .color = colors.dim } });
+}
+
+/// A "Go to" button per error, up to `errors_shown_max`, labelled with its position.
+fn error_buttons() void {
+    for (status.shown(), 0..) |location, index| {
+        var buffer: [32]u8 = undefined;
+        const label = std.fmt.bufPrint(&buffer, "Go to {d}:{d}", .{
+            location.row + 1,
+            location.column + 1,
+        }) catch unreachable;
+        const pressed = dvui.button(@src(), label, .{}, .{
+            .gravity_y = 0.5,
+            .id_extra = index,
+        });
+        if (pressed) jump_to_error = @intCast(index);
+    }
+    if (status.errors > errors_shown_max) {
+        dvui.label(@src(), "+{d} more", .{status.errors - errors_shown_max}, .{
+            .gravity_y = 0.5,
+            .color_text = .{ .color = colors.dim },
+        });
+    }
 }
 
 /// The row and column (in characters) of byte `offset` in `text`, and its number of rows.
@@ -480,7 +528,8 @@ fn append_node(
     line.used = true;
 }
 
-/// Counts the ERROR, MISSING, `unclosed_inline` and `unclosed_block` nodes, depth first.
+/// Counts the ERROR, MISSING, `unclosed_inline` and `unclosed_block` nodes, depth first, and
+/// records where the first ones start. An error inside another one is not counted again.
 fn find_errors(root: c.TSNode) Status {
     var result: Status = .{};
     var cursor = c.ts_tree_cursor_new(root);
@@ -488,16 +537,19 @@ fn find_errors(root: c.TSNode) Status {
     var visited: u32 = 0;
     while (visited < nodes_visited_max) : (visited += 1) {
         const node = c.ts_tree_cursor_current_node(&cursor);
-        if (is_error(node)) {
-            if (result.errors == 0) {
+        const found = is_error(node);
+        if (found) {
+            if (result.errors < errors_shown_max) {
                 const point = c.ts_node_start_point(node);
-                result.first_row = point.row;
-                result.first_column = point.column;
-                result.first_byte = c.ts_node_start_byte(node);
+                result.locations[result.errors] = .{
+                    .row = point.row,
+                    .column = point.column,
+                    .byte = c.ts_node_start_byte(node),
+                };
             }
             result.errors += 1;
         }
-        if (c.ts_tree_cursor_goto_first_child(&cursor)) continue;
+        if (!found and c.ts_tree_cursor_goto_first_child(&cursor)) continue;
         if (c.ts_tree_cursor_goto_next_sibling(&cursor)) continue;
         // Climb until a parent has a next sibling, or the walk is back at the root.
         while (true) {
@@ -606,7 +658,7 @@ fn mark_used(text: []const u8, used: *[highlights.len]bool) !void {
 
 test "the dropdown lists every sample, the showcase first" {
     fill_documents(null);
-    try testing.expectEqual(@as(u32, samples.all.len), document_count);
+    try testing.expectEqual(@as(u32, samples.all.len + examples.len), document_count);
     try testing.expectEqualStrings("samples/00_showcase.krt", document_names[0]);
     try testing.expectEqualStrings("samples/01_last_ferry.krt", document_names[1]);
 }
@@ -619,9 +671,9 @@ test "a file from the command line comes first" {
     try testing.expectEqual(@as(usize, 0), selected);
 }
 
-test "every listed document opens without errors" {
+test "every listed sample opens without errors" {
     fill_documents(null);
-    for (documents[0..document_count]) |document| {
+    for (documents[0..samples.all.len]) |document| {
         const result = try parse_status(document.original);
         if (result.errors != 0) std.debug.print("{s} has errors\n", .{document.name});
         try testing.expectEqual(@as(u32, 0), result.errors);
@@ -661,11 +713,17 @@ test "the cursor position counts rows and characters" {
     try testing.expectEqual(Cursor{ .row = 3, .column = 1, .rows = 3 }, cursor_position(text, 8));
 }
 
-test "the status line finds the first error" {
+test "the footer finds an error" {
     const text = "area a\ncard b\n    | fine\n    | broken {x\nend card\nend area\n";
     const result = try parse_status(text);
     try testing.expectEqual(@as(u32, 1), result.errors);
-    try testing.expectEqual(@as(u32, 3), result.first_row);
     // An unclosed `{` is reported where its line ends.
-    try testing.expectEqual(@as(u32, 15), result.first_column);
+    try testing.expectEqual(Location{ .row = 3, .column = 15, .byte = 40 }, result.locations[0]);
+}
+
+test "the two-error example has two errors, on lines 8 and 13" {
+    const result = try parse_status(examples[0].original);
+    try testing.expectEqual(@as(u32, 2), result.errors);
+    try testing.expectEqual(@as(u32, 7), result.locations[0].row);
+    try testing.expectEqual(@as(u32, 12), result.locations[1].row);
 }
