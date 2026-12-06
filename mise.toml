@@ -8,3 +8,9 @@ monorepo_root = true
 
 [monorepo]
 config_roots = ["tree-sitter-kreate"]
+
+[env]
+# Zig's local cache and packages go to the home cache, as the maintainer's shell sets them,
+# not into .zig-cache/ and zig-pkg/ beside each build.zig.
+ZIG_LOCAL_CACHE_DIR = "{{env.HOME}}/.cache/.zig-cache"
+ZIG_LOCAL_PKG_DIR = "{{env.HOME}}/.cache/zig-pkg"
