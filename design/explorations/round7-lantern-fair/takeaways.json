@@ -1,0 +1,96 @@
+{
+  "title": "Round 7: the lantern fair, Stage vs revised",
+  "summary": [
+    "The lantern fair (design/04_lantern_fair.ink) was written twice: in Screenplay+ Stage as it is today, and in Stage with the round-6 adopt list and recommended decisions. Two agents wrote one version each and scored the 18 weak spots. Checked by reading only; each version was walked by hand against the ink harness playthrough.",
+    "Stage today: 6 clean, 6 awkward, 6 workaround. Revised: 14 clean, 2 awkward, 2 workaround. Neither has a spot it can't write.",
+    "The round-6 changes did what they promised on S1, S3, S5, S7, S8, S9 and S12. Four spots stay weak in both, and they point to gaps round 6 did not cover: a question asked from two places, a character answering differently per level, an option shown but refused, and an event arriving mid-conversation."
+  ],
+  "metrics": [
+    {"what": "Code lines (both files, no blanks or comments)", "stage": "282", "revised": "256"},
+    {"what": "Code lines with no text", "stage": "180", "revised": "147"},
+    {"what": "`finish`", "stage": "17", "revised": "3"},
+    {"what": "`again` / `once`", "stage": "12 / 3", "revised": "3 / 15"},
+    {"what": "`followup` cards", "stage": "6", "revised": "0"},
+    {"what": "Keywords used", "stage": "30", "revised": "30"},
+    {"what": "Differences from the ink", "stage": "10", "revised": "8"},
+    {"what": "Clean / awkward / workaround", "stage": "6 / 6 / 6", "revised": "14 / 2 / 2"}
+  ],
+  "observations": [
+    "D1 (b) did not reduce typing here: the fair is ink-like, so `once` replaced `again` (15 against 3). It still removed the failure mode: no exit can vanish, and the per-visit option needs no guard.",
+    "A2 with A3 did the most visible work: `finish` from 17 to 3, and a conversation reads top to bottom with its nested question in place.",
+    "A6 fixed a silent bug: under Stage's rule the board shows 3 coins, because `haggle.this_visit` reads 0 outside the stall. Stage's writer avoided it only by using an area quality instead of the obvious idiom.",
+    "S17 is the same text in both versions (whole sentences, no glue); the verdicts differ by grader, not by design.",
+    "The ink sample had a bug that both rewrites caught: Fenn's copy of the lantern question said 'Coll' once Coll had been visited. Fixed in the ink with a speaker parameter; the playthrough output is unchanged."
+  ],
+  "gaps": [
+    {
+      "id": "N1",
+      "spot": "S4",
+      "title": "A question asked from two places",
+      "problem": "Stage's `ask` names only a follow-up card of its own area, and a spoken line's speaker is fixed. The revised rules remove named follow-ups entirely (A3). Both versions write the question twice, with cross guards so the copies share 'once in the story'; translators get the lines twice.",
+      "options": [
+        "(a) Keep A3's in-place `ask … end ask` and also allow `ask NAME` for a question card at folder scope; the speaker of a reused line can be the actor whose `on` line started the run.",
+        "(b) Let `ask … end ask` live in a routine, so one question is called from two places (revised's open question).",
+        "(c) Accept the copy: shared questions are rare."
+      ],
+      "recommend": "(a)",
+      "why": "In-place stays the common case, which A3 was about; reuse is opt-in and named. It needs a way to say 'whoever is talking': a built-in speaker, which is itself a decision."
+    },
+    {
+      "id": "N2",
+      "spot": "S10",
+      "title": "A character answering differently per level",
+      "problem": "Every actor has one `on talk` line in the whole story, in its own block. Pip lives at the root or in the harbour, so the fair's answer for Pip sits outside the fair, and both versions need a `level` quality the game sets on every scene change. Merged with round 5, Wren's market stall would always answer first.",
+      "options": [
+        "(a) A level folder may hold `on talk(pip): pip_chat` for a character declared elsewhere; it answers only while that level's scene is loaded, before the character's own line.",
+        "(b) A built-in `@level` (the folder of the loaded scene) that `needs` lines can test.",
+        "(c) Keep the game-set quality."
+      ],
+      "recommend": "(a)",
+      "why": "The fair's behaviour then lives in the fair. It reverses the locality lens's 'a folder `on` naming a character is an error', for a reason that lens didn't have: travelling characters."
+    },
+    {
+      "id": "N3",
+      "spot": "S13",
+      "title": "An option shown but refused",
+      "problem": "Stage hides any option whose `needs` fail; showing it means an `# available:` tag the game must know plus an `if` refusal, and the purchase leaves the card for a routine. A8's project-wide grey setting greys every guard (options the ink hides show up greyed) and a greyed option can't answer 'You're short, love'.",
+      "options": [
+        "(a) Keep A8 project-wide; write a refusal as an `if` row in the option, as Stage does.",
+        "(b) A per-option form: `needs` hides, a second guard word greys and lets the option answer the pick.",
+        "(c) Grey by default, hide with a word."
+      ],
+      "recommend": "(b)",
+      "why": "Hide and grey answer different writer questions ('is this possible here?' against 'can you afford it?'); one setting for both lost a line in the first level that used it. Costs one keyword."
+    },
+    {
+      "id": "N4",
+      "spot": "S15",
+      "title": "An event arriving mid-conversation",
+      "problem": "A non-bark event during a run is dropped as busy, so the fireworks must be a bark. Under A1 a bark may not set state, so 'fireworks seen' becomes a read of the bark area's history, and 'bark' now names narration.",
+      "options": [
+        "(a) Keep it: a level event that must play at once is a bark; state comes from its history (what revised did).",
+        "(b) Queue non-bark events until the run ends.",
+        "(c) A third kind of area that plays while a run waits and may set state; the waiting menu is checked again after it."
+      ],
+      "recommend": "(a) plus (b)",
+      "why": "Revised's solution works and adds nothing; queuing covers events that can wait. (c) brings back the stale-menu risk A1 removed."
+    }
+  ],
+  "invented": [
+    {"what": "Options inside an `ask` belong to the area (`fenn_stall.promised_wave`).", "adopt": "yes"},
+    {"what": "An `ask` with nothing available and no fallback is skipped; play goes on after `end ask`.", "adopt": "yes"},
+    {"what": "A greyed option can't be picked and counts as absent for fallbacks.", "adopt": "decide with N3"},
+    {"what": "An event without an actor is answered by one folder-scope `on` line with no key.", "adopt": "yes"},
+    {"what": "The host sends a level's own event by its path (`fair.fireworks`).", "adopt": "yes"},
+    {"what": "Other cards may read a bark's history; a character may bark while it speaks in the waiting run.", "adopt": "yes"},
+    {"what": "Pattern: a card whose only choice is an `ask` plays once per visit; a card with options keeps its menu until `finish`.", "adopt": "yes, as a guide example"}
+  ],
+  "open": [
+    "Where does a character of several levels live: the root (Screenplay+) or its first level's folder (round 5's harbour/pip.krt)? N2 (a) makes this matter less.",
+    "May a level add items to the kind `use` carries? Revised says yes (A5: `use` takes any item); Stage forces one root kind.",
+    "May a bound host routine set a quality (`carrying`) during the step, before the next row reads it?",
+    "How does the plugin show a bark with no speaker (the fireworks narration)?",
+    "Should options inside `ask … end ask` default to once in the story, as ink's nested choices do? It would save most of revised's 15 `once`, at the price of a second default.",
+    "Do D8's inline effects reach translators as markup to keep, or as placeholders?"
+  ]
+}

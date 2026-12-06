@@ -1,0 +1,49 @@
+# title: The Lantern Fair
+# author: kreate design samples
+
+// story.krt: the root of the lantern-fair story. Round 7, `revised/`: Screenplay+
+// Stage plus the round-6 adopt list and recommended decisions (NOTES.md, rule
+// sheet). Checked by reading only; no parser exists.
+//
+//     story/
+//         story.krt        this file: story-wide state, goods, give/take, Pip, Wren
+//         fair/            namespace `fair`                 scene fair.tscn
+//             fair.krt     the fair: props, Fenn, Ada, Tam, Coll, the fireworks
+//
+// The harbour and the market (round 5) are not here. Pip and Wren are declared
+// minimally as stand-ins for round 5's `harbour.pip` and `market.wren`; they
+// travel between levels, so they sit at the root. The two qualities they set
+// in their own levels are root qualities here (NOTES.md, S10).
+//
+// Project setting assumed: kreate/unavailable_options = grey (A8).
+
+quality coins = 8
+quality pip_tip_taken = no          // set at the harbour
+quality sided_with_wren = no        // set at the market
+
+// What the player carries. The game keeps `carrying` in step with its bag
+// (set_value); without a game the fallback rows of give and take do it.
+kind Goods: .herring, .ribbon
+quality carrying = .ribbon
+
+host routine give(what)
+    carrying + what
+end routine
+
+host routine take(what)
+    carrying - what
+end routine
+
+// One `on talk` line per actor in the whole story, written in the actor's
+// block: so the fair's answer for Pip and Wren is written here.
+character pip
+    | Pip
+    actor "Pip"
+    on talk: fair.pip_chat
+end character
+
+character wren
+    | Wren
+    actor "Wren"
+    on talk: fair.wren_chat
+end character

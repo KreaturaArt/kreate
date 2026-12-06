@@ -1,0 +1,79 @@
+// story.krt: the root of the lantern-fair story, round 7. Screenplay+ Stage exactly as
+// round 5 defines it (round5/DRAFT.md on top of Screenplay+), with no round-6 change.
+// Checked by reading only; no parser exists.
+//
+// Layout (round 5's recommended one): a folder per level, one level file named after it.
+//
+//     story/
+//         story.krt        this file: story-wide state, the goods, the events, Pip and Wren
+//         fair/            namespace `fair`                     scene fair.tscn
+//             fair.krt     the fair: Fenn, Ada, Tam, Coll, the gate and the notice board
+//
+// Round 5's harbour/ and market/ are not copied. The names the fair reads from them
+// (`pip_tip_taken`, `sided_with_wren`) stand here as qualities; NOTES.md says what they
+// are in the full story.
+
+# title: The Lantern Fair
+# author: kreate design samples
+
+quality coins = 8
+
+// Stand-ins for the harbour's and the market's state, which the fair reads.
+quality pip_tip_taken = no
+quality sided_with_wren = no
+
+// What the player carries. The goods are story-wide, so the kind is here. The lantern is
+// the fair's own item, but it is here too: `use` carries an item of one kind only, and the
+// notice board answers a lantern (fair.krt).
+kind Goods: .herring, .ribbon, .lantern
+
+// The story's copy of the game's inventory, as in the ink. Kept by the two routines below.
+quality carrying = .ribbon
+
+// Which level the player is in. The game sets it on every scene change (set_value). An
+// `on` line answers an actor in every level, so the fair's answers to Pip and Wren check it.
+kind Level: .harbour, .market, .fair
+quality level = .harbour
+
+// The events the Godot plugin sends by itself (round 5, DRAFT.md §2.4). `near` is a bark:
+// every area that answers it plays one card, even while a conversation waits.
+event talk(actor)
+event near(actor) bark
+event enter(actor)
+event use(actor, Goods)
+
+// The game puts an item in the player's bag or takes one out. The rows run only when the
+// game doesn't bind the routine (a test, the stand-alone reader); a game that binds it must
+// set `carrying` itself.
+host routine give_item(what)
+    carrying + what
+end routine
+
+host routine take_item(what)
+    carrying - what
+end routine
+
+// ------------------------------------------------------------- characters of several levels
+
+// Pip belongs to the harbour and Wren to the market; both come to the fair. A character
+// who speaks in several levels goes to the root (Screenplay+ §1.1). Their round-5 lines
+// (Pip's side cards, Wren's stall and her `on use`) would sit in these blocks too.
+//
+// A character's answers live in its block, one `on` line per event in the whole story, so
+// the fair's answer to talking to Pip is written here, not in fair.krt. The cues the fair
+// gives Pip (eager, thrilled, shy) are added here too.
+character pip (cheerful, eager, thrilled, shy)
+    | Pip
+    actor "Pip"
+
+    on talk: fair.pip_at_fair
+end character
+
+// With the market, Wren's line would be `on talk: fair.wren_at_fair, market.standoff,
+// market.wren_stall`: the fair first, because only it checks the level.
+character wren (sharp, warm, hurt, disgusted)
+    | Wren
+    actor "Wren"
+
+    on talk: fair.wren_at_fair
+end character

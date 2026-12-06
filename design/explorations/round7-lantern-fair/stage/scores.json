@@ -1,0 +1,259 @@
+{
+ "rules": "stage",
+ "lines": {
+  "fair_krt": 253,
+  "story_krt": 29,
+  "code_lines_without_text": 180
+ },
+ "lines_definition": "code lines: non-blank lines that are not comments (round 5's count); without text: code lines with no | or ? line token (tags count as code). All lines: fair.krt 404, story.krt 79.",
+ "keywords_used": [
+  "actor",
+  "again",
+  "also",
+  "and",
+  "area",
+  "ask",
+  "bark",
+  "card",
+  "character",
+  "do",
+  "else",
+  "end",
+  "event",
+  "finish",
+  "followup",
+  "formula",
+  "has",
+  "host",
+  "if",
+  "kind",
+  "lacks",
+  "needs",
+  "no",
+  "not",
+  "on",
+  "once",
+  "plural",
+  "quality",
+  "routine",
+  "shuffle"
+ ],
+ "spots": [
+  {
+   "id": "S1",
+   "verdict": "awkward",
+   "lines": "do buy again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}\ndo haggle again ? Haggle\n    needs haggles < 2\ndo tonight again ? Ask what's on tonight\n    needs tonight.this_visit == 0\ndo brother ? Ask about her brother\ndo again ? Leave",
+   "hidden_rules": [
+    "an option without `again` is used up for good after one pick",
+    "once per visit has no word: `again` plus a `this_visit == 0` guard naming the option itself",
+    "`this_visit` counts against the current area's visit"
+   ],
+   "note": "All four lifetimes are expressible, but four of five options say `again`, and a Leave without it vanishes with no error."
+  },
+  {
+   "id": "S2",
+   "verdict": "clean",
+   "lines": "card greeting\n    if fenn_stall.times > 1: fenn: (sly) | Back again? The good ones are going.\n    else: fenn: (warm) | Take your time. Every lantern is different, if you look closely.\nend card\ncard menu\n    do buy again ? ...",
+   "hidden_rules": [
+    "the shape rule: a card without options plays once per visit, a card with options stays",
+    "`fenn_stall.times` counts the visit in progress",
+    "every talk dispatch is a new visit"
+   ],
+   "note": "The menu loop and the second-visit greeting fall out of the pile and the shape rule; nothing on the lines says so."
+  },
+  {
+   "id": "S3",
+   "verdict": "awkward",
+   "lines": "do brother ? Ask about her brother\n    fenn: (hurt) | Tobin? ...\n    ask about_tobin\n    ask lights\ncard about_tobin followup\n    do ? Ask if he'll come tonight\n        fenn: | He never comes. ...\n        ask wave_or_not\n        fenn: | Anyway.\n    do ? Change the subject\nend card\ncard wave_or_not followup\n    do wave ? Say you'll wave to him ...",
+   "hidden_rules": [
+    "a followup card must be written below every card that asks it, in the same area",
+    "rows after `ask` run once an answer is picked (ink's gather)",
+    "at most 8 asks wait at once"
+   ],
+   "note": "Works, with gathers as rows after each `ask`, but one exchange is spread over three cards."
+  },
+  {
+   "id": "S4",
+   "verdict": "workaround",
+   "lines": "card lights followup  // in fenn_stall\n    do white ? Ask why the lanterns are all white\n        needs not coll_tent.white\n        fenn: (knowing) | So the sky can colour them.\ncard lights followup  // in coll_tent\n    do white ? Ask why the lanterns are all white\n        needs not fenn_stall.white\n        coll: (knowing) | So the sky can colour them.",
+   "hidden_rules": [
+    "`ask` can only name a followup card of its own area",
+    "a speaker is a fixed path; it can't vary with who asked",
+    "the two copies' histories are separate, so each must hide what the other was asked"
+   ],
+   "note": "The question is written twice with cross guards; the copies can drift and translators get the lines twice."
+  },
+  {
+   "id": "S5",
+   "verdict": "awkward",
+   "lines": "card wren_at_fair ... \n    finish\nend card\ndo again ? Leave\n    fenn: (warm) | Mind the candles.\n    finish\nif lanterns_bought == 3: fenn: (bright) | Three! ... Stall's closed.\n    also: finish",
+   "hidden_rules": [
+    "a run that draws nothing more runs out, a run-time error",
+    "`finish` is forbidden in barks",
+    "a move inside a routine ends the option that used it"
+   ],
+   "note": "Ending by itself and being cut short are both `finish` (17 in the level); forgetting one is a run-time error."
+  },
+  {
+   "id": "S6",
+   "verdict": "clean",
+   "lines": "on talk: quarrel, fenn_stall\non talk: quarrel, ada_gate\non enter(gate): quarrel, gate_walk\ncard argue once\n    needs permit_feud >= 2",
+   "hidden_rules": [
+    "the first area in the list that would draw a card starts (a dry run)",
+    "`once` makes the quarrel step aside after it played",
+    "one `on` line per event and actor in the whole story"
+   ],
+   "note": "Priority lists, a standoff that steps aside, and one area answering three events, with no flag."
+  },
+  {
+   "id": "S7",
+   "verdict": "workaround",
+   "lines": "card argue once\n    needs permit_feud >= 2\n    ada: (stern) | Your permit says six lanterns. I count forty.\n    fenn: (sly) | The permit says \"six rows\". Read it again.\n    do\n        ask take_sides\n        | Mother Coll's voice came from the tent behind them, low and amused.\n        coll: (amused) | The sky doesn't read permits, children.\n        permit_feud = 0\n        finish",
+   "hidden_rules": [
+    "`ask` is only allowed in an option, so asking at once needs an untitled `do` taken by itself",
+    "the followup card is written below"
+   ],
+   "note": "The argument reads as a script; the question after it needs Screenplay+'s I7 trick."
+  },
+  {
+   "id": "S8",
+   "verdict": "awkward",
+   "lines": "on near: tam_bark\nevent near(actor) bark   // story.krt\ncard call\n    if tam_show.laugh: tam: (sulky) | {shuffle: Oh. The critic. / Back for more laughs? / ...}\n    else: tam: (booming) | {shuffle: Puppets! Two coins a show! / ...}\nend card",
+   "hidden_rules": [
+    "`bark` is on the event declaration in another file, not on the area",
+    "nothing forbids effects in a bark; 'only speaks' is a convention",
+    "a shuffle avoids repeats only within a round",
+    "a bark is a new visit and one draw; it may play while a run waits"
+   ],
+   "note": "Short lines, but the bark rules live two files away and the never-changes-state rule is unchecked."
+  },
+  {
+   "id": "S9",
+   "verdict": "clean",
+   "lines": "area fenn_stall\nquality haggles = 0\n...\n    do haggle again ? Haggle\n        needs haggles < 2\n        haggles + 1\nformula lantern_price = @max(3 - fenn_stall.haggles, 1)",
+   "hidden_rules": [
+    "an area quality resets at the start of a visit and keeps its value after it",
+    "`haggle.this_visit`, Stage's idiom for per-visit counts, would read 0 at the board"
+   ],
+   "note": "Clean with an area quality; the obvious Stage idiom (`this_visit`) gives a silently wrong price."
+  },
+  {
+   "id": "S10",
+   "verdict": "workaround",
+   "lines": "character pip (cheerful, eager, thrilled, shy)   // story.krt\n    | Pip\n    actor \"Pip\"\n    on talk: fair.pip_at_fair\nend character\nkind Level: .harbour, .market, .fair\nquality level = .harbour\ncard hello   // fair.krt, pip_at_fair\n    needs level == .fair",
+   "hidden_rules": [
+    "a character's `on` lines must be in its own block, one per event in the whole story",
+    "an `on` line answers in every level; the game must set `level` on each scene change",
+    "cues are declared in the header, in another file",
+    "`coins` and other root names are read bare from the level"
+   ],
+   "note": "Story-wide state is clean; a travelling character's fair entry point and cues live outside the fair, and a game-set level guard is needed."
+  },
+  {
+   "id": "S11",
+   "verdict": "clean",
+   "lines": "actor gate \"FairGate\"\non enter(gate): quarrel, gate_walk\nactor board \"NoticeBoard\"\non use(board, .lantern): notice",
+   "hidden_rules": [
+    "a prop's node must be an Area2D/3D to send `enter`",
+    "a prop is not a value; only `on` lines name it",
+    "a prop's name shares the folder scope with areas (the area can't be called `board`)"
+   ],
+   "note": "Props declare and answer in two lines each; `actor gate` reads oddly."
+  },
+  {
+   "id": "S12",
+   "verdict": "workaround",
+   "lines": "kind Goods: .herring, .ribbon, .lantern   // story.krt\nquality carrying = .ribbon\nhost routine give_item(what)\n    carrying + what\nend routine\nif lanterns_bought > 0 and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?",
+   "hidden_rules": [
+    "`use` carries one kind, so a level can't add a usable kind of its own",
+    "a bound host routine skips its rows; the game must set `carrying` itself",
+    "an option's name is 'was picked', not 'has'"
+   ],
+   "note": "Bought vs has is clean; the fair's item must live in the root kind, and the inventory copy depends on the host."
+  },
+  {
+   "id": "S13",
+   "verdict": "workaround",
+   "lines": "do buy again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}\n    # available: {coins >= lantern_price}\n    if coins < lantern_price: fenn: (kind) | You're short, love. Haggle, or come back richer.\n    else: buy_lantern()\nroutine buy_lantern\n    coins - lantern_price\n    lanterns_bought + 1\n    ...",
+   "hidden_rules": [
+    "`needs` hides an option; nothing shows it greyed out",
+    "the `available` tag is a convention between writer and game",
+    "a branch holds one row and up to three `also:` rows, so the purchase moves to a routine"
+   ],
+   "note": "Written as the ink does it (a tag plus a refusal branch), and the purchase leaves the card for a routine."
+  },
+  {
+   "id": "S14",
+   "verdict": "workaround",
+   "lines": "character fenn (bright, warm, sly, kind, hurt, dry, knowing)\nfenn: (warm) | ...[pause=0.5] He'd like that. Don't tell him I said so.\ntam: (sulky) | It's a [em]tragedy[/em].",
+   "hidden_rules": [
+    "cues must be in the character's header list",
+    "`[pause=0.5]` and `[em]` are plain text the host parses; kreate doesn't check them",
+    "translators see the markup inside the text"
+   ],
+   "note": "Cues are clean; in-line effects have no form and stay host markup."
+  },
+  {
+   "id": "S15",
+   "verdict": "awkward",
+   "lines": "event fireworks bark\non fireworks: fireworks_show\narea fireworks_show\ncard show\n    | The first rocket went up over the harbour ...\n    if fenn_stall: fenn: (warm) | There they go. ...\nend card",
+   "hidden_rules": [
+    "a non-bark event during a run is dropped as `busy`",
+    "so the event must be a bark: no options, no move, shown through the bark signal",
+    "the area's visit stands for 'the fireworks have started'"
+   ],
+   "note": "A level's own event is easy to declare, but arriving mid-conversation forces bark rules and presentation on narration."
+  },
+  {
+   "id": "S16",
+   "verdict": "clean",
+   "lines": "    do\n        | You had nothing more to ask about the lanterns.\ncard first once\n    | The gate was two poles ...\n    finish\nend card\ncard emptying\n    needs fireworks_show\n    ...",
+   "hidden_rules": [
+    "an untitled `do` is a fallback, taken only when nothing titled is offered",
+    "an area with nothing to draw is skipped; with none left the event is `unanswered`"
+   ],
+   "note": "Both fall out of existing rules; the untitled `do` is the same form as S7's trick."
+  },
+  {
+   "id": "S17",
+   "verdict": "awkward",
+   "lines": "if coins == 0: | You paid {lantern_price} {plural lantern_price: coin / coins}, your last.\nelse: | You paid {lantern_price} {plural lantern_price: coin / coins} and kept {coins}.",
+   "hidden_rules": [
+    "lines are trimmed, so glue can't give one stem a space before one ending and none before the other",
+    "`{plural n: …}` picks by CLDR category"
+   ],
+   "note": "Plurals are clean; the sentence from parts is written whole twice, better for translators but repeating the price and plural."
+  },
+  {
+   "id": "S18",
+   "verdict": "clean",
+   "lines": "area fenn_stall\nquality haggles = 0\n...\nformula lantern_price = @max(3 - fenn_stall.haggles, 1)\nif fenn_stall: fenn: (warm) | There they go. ...",
+   "hidden_rules": [
+    "an area is both the conversation and the namespace of its state",
+    "the area needs a name other than its character's"
+   ],
+   "note": "The stall is an area; its state and its visits are read from elsewhere by path."
+  }
+ ],
+ "differences_from_ink": [
+  "The game must set the root quality `level` to .fair on loading the fair; otherwise Pip and Wren answer nothing.",
+  "`.lantern` is an item of the root kind Goods, not of a fair kind.",
+  "Flags became histories and an area quality: fenn_stall.wave, tam_show.laugh, notice.pin, fireworks_show (visited), tonight.this_visit, fenn_stall.haggles; the saved state differs in shape.",
+  "The `# available:` tag prints yes/no, not true/false.",
+  "The fireworks reach the game as a bark (bark signal), not a separate flow.",
+  "The gate's first line plays on the first walk that doesn't start the quarrel, not only on the very first walk.",
+  "A non-bark event during a run is dropped as busy.",
+  "The lantern question exists twice, so its lines have two IDs each in the catalog.",
+  "The 'You paid' sentence is two whole lines instead of glued parts; same output.",
+  "A bound give_item/take_item must set `carrying`, or Ada's 'Where is it?' never plays."
+ ],
+ "open": [
+  "Does a character who speaks in several levels live at the root (Screenplay+) or in its first level's folder (round 5's harbour/pip.krt)?",
+  "How should a level answer an actor only in that level? An `on` line answers everywhere; I used a game-set `level` quality.",
+  "How does the game send a level's own event: by path (`fair.fireworks`)?",
+  "Can a level add items to the kind `use` carries, or must every usable item be in one root kind?",
+  "May a bound host routine set qualities (`carrying`) during the step, before the next row reads them?",
+  "What does `ask` do when its follow-up has no option left and no fallback?",
+  "How does the plugin show a bark with no speaker (the fireworks narration)?"
+ ]
+}

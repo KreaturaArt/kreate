@@ -1,0 +1,230 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lantern Fair Comparison</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mute:#6a675f;--line:#e2ded4;--card:#fff;
+--acc:#2f6f5e;--accbg:#e6f1ec;--code:#f3f1ec;--warn:#8a5a14;--warnbg:#f7ecd9;
+--bad:#9b3b2e;--badbg:#f6e1dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;
+--fg:#e9e6df;--mute:#a19d93;--line:#34322e;--card:#1f1f1d;--acc:#7cc7ae;
+--accbg:#1d2e28;--code:#262522;--warn:#e0b065;--warnbg:#33291a;--bad:#e8907f;
+--badbg:#3a221d}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#e9e6df;--mute:#a19d93;--line:#34322e;
+--card:#1f1f1d;--acc:#7cc7ae;--accbg:#1d2e28;--code:#262522;--warn:#e0b065;
+--warnbg:#33291a;--bad:#e8907f;--badbg:#3a221d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:1.9rem;margin:0 0 .4rem}h2{margin:2.4rem 0 .8rem;font-size:1.35rem;
+border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0 0 .5rem;display:flex;gap:.6rem;align-items:baseline;
+flex-wrap:wrap}
+.id{font:600 .8rem ui-monospace,monospace;color:var(--acc);background:var(--accbg);
+padding:1px 7px;border-radius:4px;flex:none;margin-right:.4rem}
+.lead{color:var(--mute)}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);
+padding:0 4px;border-radius:3px}
+pre{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);
+padding:10px 12px;border-radius:6px;overflow-x:auto;margin:0}
+.tw{overflow-x:auto;margin:.6rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.v{font-size:.75rem;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.v-clean{color:var(--acc);background:var(--accbg)}
+.v-awkward{color:var(--warn);background:var(--warnbg)}
+.v-workaround,.v-impossible{color:var(--bad);background:var(--badbg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:16px 18px;margin:14px 0}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:10px;padding:0 6px;
+color:var(--mute);text-decoration:none}
+details.spot{border-top:1px solid var(--line);padding:8px 0}
+details.spot summary{cursor:pointer}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:.7rem}
+.side p{font-size:.9rem;margin:.5rem 0}
+.lbl{font-size:.75rem;color:var(--mute);margin:.3rem 0;text-transform:uppercase;
+letter-spacing:.05em}
+ul.hid{font-size:.85rem;color:var(--mute);margin:.2rem 0;padding-left:1.2rem}
+@media (max-width:760px){.ba{grid-template-columns:1fr}}
+</style></head><body><main><h1>Round 7: the lantern fair, Stage vs revised</h1><p class="lead">Sources: <code>design/04_lantern_fair.ink</code> and <code>design/explorations/round7-lantern-fair/</code>. Checked by reading only.</p><p>The lantern fair (design/04_lantern_fair.ink) was written twice: in Screenplay+ Stage as it is today, and in Stage with the round-6 adopt list and recommended decisions. Two agents wrote one version each and scored the 18 weak spots. Checked by reading only; each version was walked by hand against the ink harness playthrough.</p><p>Stage today: 6 clean, 6 awkward, 6 workaround. Revised: 14 clean, 2 awkward, 2 workaround. Neither has a spot it can't write.</p><p>The round-6 changes did what they promised on S1, S3, S5, S7, S8, S9 and S12. Four spots stay weak in both, and they point to gaps round 6 did not cover: a question asked from two places, a character answering differently per level, an option shown but refused, and an event arriving mid-conversation.</p><div class="tw"><table class=""><tr><th>What</th><th>Stage</th><th>Revised</th></tr><tr><td>Code lines (both files, no blanks or comments)</td><td>282</td><td>256</td></tr><tr><td>Code lines with no text</td><td>180</td><td>147</td></tr><tr><td><code>finish</code></td><td>17</td><td>3</td></tr><tr><td><code>again</code> / <code>once</code></td><td>12 / 3</td><td>3 / 15</td></tr><tr><td><code>followup</code> cards</td><td>6</td><td>0</td></tr><tr><td>Keywords used</td><td>30</td><td>30</td></tr><tr><td>Differences from the ink</td><td>10</td><td>8</td></tr><tr><td>Clean / awkward / workaround</td><td>6 / 6 / 6</td><td>14 / 2 / 2</td></tr></table></div><h2>The 18 spots</h2><p class="lead">Open a spot to see both versions, and what a reader must know that the lines don't show.</p><details class="spot" id="S1"><summary><span class="id">S1</span>three option lifetimes in one menu: once in the story, once per visit, every time, plus an exit that must never vanish (review D1) <span class="v v-awkward">awkward</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>do buy again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}
+do haggle again ? Haggle
+    needs haggles &lt; 2
+do tonight again ? Ask what's on tonight
+    needs tonight.this_visit == 0
+do brother ? Ask about her brother
+do again ? Leave</pre><p>All four lifetimes are expressible, but four of five options say <code>again</code>, and a Leave without it vanishes with no error.</p><div class="lbl">Not on the line</div><ul class="hid"><li>an option without <code>again</code> is used up for good after one pick</li><li>once per visit has no word: <code>again</code> plus a <code>this_visit == 0</code> guard naming the option itself</li><li><code>this_visit</code> counts against the current area's visit</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>    do bought_lantern again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}
+    do haggled again ? Haggle
+        needs haggled.this_visit &lt; 2
+    do ? Ask what's on tonight
+    do once ? Ask about her brother
+    do ? Leave
+        fenn: (warm) | Mind the candles.
+        finish                                          // S5: cut short</pre><p>Three lifetimes are three words (again, none, once) and the exit needs no word. D1 (b) does what it promised here.</p><div class="lbl">Not on the line</div><ul class="hid"><li>no word on an option means once per visit; a visit is one conversation here</li><li>the exit stays because it is offered every visit and ends the run</li></ul></div></div></details><details class="spot" id="S2"><summary><span class="id">S2</span>a menu loop that doesn't repeat the greeting, and a second-visit greeting (D1) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>card greeting
+    if fenn_stall.times &gt; 1: fenn: (sly) | Back again? The good ones are going.
+    else: fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+end card
+card menu
+    do buy again ? ...</pre><p>The menu loop and the second-visit greeting fall out of the pile and the shape rule; nothing on the lines says so.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the shape rule: a card without options plays once per visit, a card with options stays</li><li><code>fenn_stall.times</code> counts the visit in progress</li><li>every talk dispatch is a new visit</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>card intro once
+card hello                                              // S2
+    if fenn_stall.times == 1: fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+    else: fenn: (sly) | Back again? The good ones are going.
+card counter</pre><p>The greeting is a passage above the menu card; the menu card has no text, so nothing repeats.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a passage plays once per visit, so the menu loop never repeats it</li><li>an area's .times counts the visit in progress</li><li>the area draws the top card that still has something to show after every pick</li></ul></div></div></details><details class="spot" id="S3"><summary><span class="id">S3</span>a question nested three deep where it is asked, with gathers (A3) <span class="v v-awkward">awkward</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>do brother ? Ask about her brother
+    fenn: (hurt) | Tobin? ...
+    ask about_tobin
+    ask lights
+card about_tobin followup
+    do ? Ask if he'll come tonight
+        fenn: | He never comes. ...
+        ask wave_or_not
+        fenn: | Anyway.
+    do ? Change the subject
+end card
+card wave_or_not followup
+    do wave ? Say you'll wave to him ...</pre><p>Works, with gathers as rows after each <code>ask</code>, but one exchange is spread over three cards.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a followup card must be written below every card that asks it, in the same area</li><li>rows after <code>ask</code> run once an answer is picked (ink's gather)</li><li>at most 8 asks wait at once</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>    do once ? Ask about her brother
+        ask
+            do ? Ask if he'll come tonight
+                ask
+                    do promised_wave ? Say you'll wave to him
+                    do ? Say nothing
+                end ask
+                fenn: | Anyway.
+            do ? Change the subject
+        end ask</pre><p>Reads in the order it plays. The cost is depth: rows of the third level sit at 24 columns.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the rows after end ask play whichever option was picked (ink's gather)</li><li>options inside an ask are members of the area (fenn_stall.promised_wave), a detail I chose</li></ul></div></div></details><details class="spot" id="S4"><summary><span class="id">S4</span>one question asked from two places, by two characters (A3's cost) <span class="v v-workaround">workaround</span> → <span class="v v-workaround">workaround</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>card lights followup  // in fenn_stall
+    do white ? Ask why the lanterns are all white
+        needs not coll_tent.white
+        fenn: (knowing) | So the sky can colour them.
+card lights followup  // in coll_tent
+    do white ? Ask why the lanterns are all white
+        needs not fenn_stall.white
+        coll: (knowing) | So the sky can colour them.</pre><p>The question is written twice with cross guards; the copies can drift and translators get the lines twice.</p><div class="lbl">Not on the line</div><ul class="hid"><li><code>ask</code> can only name a followup card of its own area</li><li>a speaker is a fixed path; it can't vary with who asked</li><li>the two copies' histories are separate, so each must hide what the other was asked</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-workaround">workaround</span></div><pre>            do asked_white once ? Ask why the lanterns are all white
+                needs not coll_tent.asked_white
+            do asked_where once ? Ask where the lanterns go
+                needs not coll_tent.asked_where
+                do asked_white once ? Ask why the lanterns are all white
+                    needs not fenn_stall.asked_white
+                do asked_where once ? Ask where the lanterns go
+                    needs not fenn_stall.asked_where</pre><p>Written twice with four guard lines; two copies to keep in step. Worse than a named question.</p><div class="lbl">Not on the line</div><ul class="hid"><li>A3 removed named follow-ups, so a question can't be asked from two places</li><li>the two copies share 'once in the story' only through cross-guards</li><li>with A8's grey setting a cross-guard shows the other copy's option greyed</li></ul></div></div></details><details class="spot" id="S5"><summary><span class="id">S5</span>conversations that just end, next to one cut short (A2, D5) <span class="v v-awkward">awkward</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>card wren_at_fair ... 
+    finish
+end card
+do again ? Leave
+    fenn: (warm) | Mind the candles.
+    finish
+if lanterns_bought == 3: fenn: (bright) | Three! ... Stall's closed.
+    also: finish</pre><p>Ending by itself and being cut short are both <code>finish</code> (17 in the level); forgetting one is a run-time error.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a run that draws nothing more runs out, a run-time error</li><li><code>finish</code> is forbidden in barks</li><li>a move inside a routine ends the option that used it</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>        if bought_lantern.times == 3: fenn: (bright) | Three! That's the last of the white ones. Stall's closed.
+        also: finish                                    // S5: cut short
+    | Mother Coll's voice came from the tent behind them, low and amused.
+    coll: (amused) | The sky doesn't read permits, children.
+    permit_feud = 0
+end card</pre><p>Conversations that end need no line; finish marks only the cut-short ones. Which kind of menu loops is a rule the line doesn't show.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a run with nothing left to draw ends quietly (A2)</li><li>a card with options keeps its menu until finish; a passage whose choice is an ask ends after the answer</li></ul></div></div></details><details class="spot" id="S6"><summary><span class="id">S6</span>the game picks a conversation: priority lists, a standoff that steps aside once played, one conversation answering three different events (A4, D3) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>on talk: quarrel, fenn_stall
+on talk: quarrel, ada_gate
+on enter(gate): quarrel, gate_walk
+card argue once
+    needs permit_feud &gt;= 2</pre><p>Priority lists, a standoff that steps aside, and one area answering three events, with no flag.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the first area in the list that would draw a card starts (a dry run)</li><li><code>once</code> makes the quarrel step aside after it played</li><li>one <code>on</code> line per event and actor in the whole story</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>on enter(gate): quarrel or gate_walk                    // S6
+    on talk: quarrel or fenn_stall                      // S6
+    on talk: quarrel or ada_gate                        // S6
+card argument once
+    needs permit_feud &gt;= 2</pre><p>Three events, one conversation, priority readable as 'or'. Stepping aside is still the dry-run rule.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the first area that would draw a card answers, worked out as a dry run with fresh per-visit state</li><li>the once card is what makes the quarrel step aside</li></ul></div></div></details><details class="spot" id="S7"><summary><span class="id">S7</span>an argument between two characters while the player watches, a third interrupts, one shared continuation after the pick <span class="v v-workaround">workaround</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>card argue once
+    needs permit_feud &gt;= 2
+    ada: (stern) | Your permit says six lanterns. I count forty.
+    fenn: (sly) | The permit says "six rows". Read it again.
+    do
+        ask take_sides
+        | Mother Coll's voice came from the tent behind them, low and amused.
+        coll: (amused) | The sky doesn't read permits, children.
+        permit_feud = 0
+        finish</pre><p>The argument reads as a script; the question after it needs Screenplay+'s I7 trick.</p><div class="lbl">Not on the line</div><ul class="hid"><li><code>ask</code> is only allowed in an option, so asking at once needs an untitled <code>do</code> taken by itself</li><li>the followup card is written below</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>    ada: (cold) | Rows. Of course it does.
+    ask
+        do ? Side with Fenn
+        do ? Side with Ada
+        do ? Watch
+            | You kept quiet. They kept going.
+    end ask
+    | Mother Coll's voice came from the tent behind them, low and amused.
+    coll: (amused) | The sky doesn't read permits, children.</pre><p>The screenplay form at its best: who speaks, how, and one continuation after the pick, in one card.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the rows after end ask are the shared continuation</li></ul></div></div></details><details class="spot" id="S8"><summary><span class="id">S8</span>barks: shuffled, chosen by state, never changing state, played while a conversation waits (A1, A9) <span class="v v-awkward">awkward</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>on near: tam_bark
+event near(actor) bark   // story.krt
+card call
+    if tam_show.laugh: tam: (sulky) | {shuffle: Oh. The critic. / Back for more laughs? / ...}
+    else: tam: (booming) | {shuffle: Puppets! Two coins a show! / ...}
+end card</pre><p>Short lines, but the bark rules live two files away and the never-changes-state rule is unchecked.</p><div class="lbl">Not on the line</div><ul class="hid"><li><code>bark</code> is on the event declaration in another file, not on the area</li><li>nothing forbids effects in a bark; 'only speaks' is a convention</li><li>a shuffle avoids repeats only within a round</li><li>a bark is a new visit and one draw; it may play while a run waits</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>    on near: tam_calls
+area tam_calls bark
+card sulky
+    needs tam_show.laughed
+    shuffle: tam: (sulky) | Oh. The critic.
+card calls
+    shuffle: tam: (booming) | Puppets! Two coins a show!</pre><p>A1 puts the bark rule on the area, A9 stops back-to-back repeats; state picks the card.</p><div class="lbl">Not on the line</div><ul class="hid"><li>each bark is a new visit, so a passage plays again</li><li>shuffle plays the least recently played line (A9)</li><li>a bark area may not change state; the link checks it</li></ul></div></div></details><details class="spot" id="S9"><summary><span class="id">S9</span>a per-visit count read outside the visit: the board shows a price that depends on haggling at the stall (A6) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>area fenn_stall
+quality haggles = 0
+...
+    do haggle again ? Haggle
+        needs haggles &lt; 2
+        haggles + 1
+formula lantern_price = @max(3 - fenn_stall.haggles, 1)</pre><p>Clean with an area quality; the obvious Stage idiom (<code>this_visit</code>) gives a silently wrong price.</p><div class="lbl">Not on the line</div><ul class="hid"><li>an area quality resets at the start of a visit and keeps its value after it</li><li><code>haggle.this_visit</code>, Stage's idiom for per-visit counts, would read 0 at the board</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>formula lantern_price = @max(3 - fenn_stall.haggled.this_visit, 1)
+    | The notice board read: LANTERNS, {lantern_price} {plural lantern_price: COIN / COINS}. NO OPEN FLAMES.</pre><p>With A6 the board shows the last stall visit's price, as the ink does; under round 5's rule it would show 3.</p><div class="lbl">Not on the line</div><ul class="hid"><li>this_visit counts in the latest visit of the option's own area (A6), not the current one</li></ul></div></div></details><details class="spot" id="S10"><summary><span class="id">S10</span>cross-level characters and state: Pip from the harbour, Wren from the market, story-wide coins; Pip answers differently here than at the harbour <span class="v v-workaround">workaround</span> → <span class="v v-workaround">workaround</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>character pip (cheerful, eager, thrilled, shy)   // story.krt
+    | Pip
+    actor "Pip"
+    on talk: fair.pip_at_fair
+end character
+kind Level: .harbour, .market, .fair
+quality level = .harbour
+card hello   // fair.krt, pip_at_fair
+    needs level == .fair</pre><p>Story-wide state is clean; a travelling character's fair entry point and cues live outside the fair, and a game-set level guard is needed.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a character's <code>on</code> lines must be in its own block, one per event in the whole story</li><li>an <code>on</code> line answers in every level; the game must set <code>level</code> on each scene change</li><li>cues are declared in the header, in another file</li><li><code>coins</code> and other root names are read bare from the level</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-workaround">workaround</span></div><pre>character pip
+    | Pip
+    actor "Pip"
+    on talk: fair.pip_chat
+end character
+    if pip_tip_taken: pip: (eager) | You took my tip about the ferry! Did it work?
+    if sided_with_wren: wren: (warm) | My friend from the market. Buy me a lantern and we're even.</pre><p>Works here only because the stand-ins have no other answer. Merged with round 5, Wren's stall would always answer first.</p><div class="lbl">Not on the line</div><ul class="hid"><li>one on talk line per actor in the whole story, written in the actor's block</li><li>the fair's answer for Pip and Wren therefore sits in the root (or another level's file)</li><li>per-level answers need a quality the game sets; no rule provides one</li></ul></div></div></details><details class="spot" id="S11"><summary><span class="id">S11</span>props: a gate and a notice board that never speak but answer events (D4) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>actor gate "FairGate"
+on enter(gate): quarrel, gate_walk
+actor board "NoticeBoard"
+on use(board, .lantern): notice</pre><p>Props declare and answer in two lines each; <code>actor gate</code> reads oddly.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a prop's node must be an Area2D/3D to send <code>enter</code></li><li>a prop is not a value; only <code>on</code> lines name it</li><li>a prop's name shares the folder scope with areas (the area can't be called <code>board</code>)</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>actor gate "FairGate"
+actor board "NoticeBoard"
+on enter(gate): quarrel or gate_walk                    // S6
+on use(board, .lantern): board_read                     // S12</pre><p>Unchanged from Stage (D4). 'actor board' reads like a person.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a prop's on lines sit at folder scope with the prop as key</li><li>the handle string is the Godot group</li></ul></div></div></details><details class="spot" id="S12"><summary><span class="id">S12</span>items: the fair adds its own item kind; "bought a lantern" is not "has a lantern" (A10, writer Q4) <span class="v v-workaround">workaround</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>kind Goods: .herring, .ribbon, .lantern   // story.krt
+quality carrying = .ribbon
+host routine give_item(what)
+    carrying + what
+end routine
+if lanterns_bought &gt; 0 and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?</pre><p>Bought vs has is clean; the fair's item must live in the root kind, and the inventory copy depends on the host.</p><div class="lbl">Not on the line</div><ul class="hid"><li><code>use</code> carries one kind, so a level can't add a usable kind of its own</li><li>a bound host routine skips its rows; the game must set <code>carrying</code> itself</li><li>an option's name is 'was picked', not 'has'</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>kind FairGoods: .lantern                                // S12: the fair's own item
+on use(board, .lantern): board_read                     // S12
+        give(.lantern)
+    if fenn_stall.bought_lantern and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?</pre><p>A10's naming makes bought-versus-carried read right; A5 lets the fair add its own item.</p><div class="lbl">Not on the line</div><ul class="hid"><li>built-in use takes any item, so a level's kind needs no root edit (A5)</li><li>carrying is kept in step with the bag by the game; give and take only fall back to it</li><li>an option's name read as a value is 'picked at least once'</li></ul></div></div></details><details class="spot" id="S13"><summary><span class="id">S13</span>an option the player can see but not afford yet (A8) <span class="v v-workaround">workaround</span> → <span class="v v-awkward">awkward</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>do buy again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}
+    # available: {coins &gt;= lantern_price}
+    if coins &lt; lantern_price: fenn: (kind) | You're short, love. Haggle, or come back richer.
+    else: buy_lantern()
+routine buy_lantern
+    coins - lantern_price
+    lanterns_bought + 1
+    ...</pre><p>Written as the ink does it (a tag plus a refusal branch), and the purchase leaves the card for a routine.</p><div class="lbl">Not on the line</div><ul class="hid"><li><code>needs</code> hides an option; nothing shows it greyed out</li><li>the <code>available</code> tag is a convention between writer and game</li><li>a branch holds one row and up to three <code>also:</code> rows, so the purchase moves to a routine</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-awkward">awkward</span></div><pre>    do bought_lantern again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}
+        needs coins &gt;= lantern_price</pre><p>The line is clean, but the setting greys every guard, and Fenn's 'You're short' reply is lost.</p><div class="lbl">Not on the line</div><ul class="hid"><li>the grey or hide choice is one project setting for every option</li><li>a greyed option can't be picked (a detail I chose), so it can't answer 'you're short'</li></ul></div></div></details><details class="spot" id="S14"><summary><span class="id">S14</span>cues on spoken lines, and text effects inside a line: a pause, emphasis (D2, D8) <span class="v v-workaround">workaround</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-workaround">workaround</span></div><pre>character fenn (bright, warm, sly, kind, hurt, dry, knowing)
+fenn: (warm) | ...[pause=0.5] He'd like that. Don't tell him I said so.
+tam: (sulky) | It's a [em]tragedy[/em].</pre><p>Cues are clean; in-line effects have no form and stay host markup.</p><div class="lbl">Not on the line</div><ul class="hid"><li>cues must be in the character's header list</li><li><code>[pause=0.5]</code> and <code>[em]</code> are plain text the host parses; kreate doesn't check them</li><li>translators see the markup inside the text</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>                    do promised_wave ? Say you'll wave to him
+                        fenn: (warm) | ...{@pause(0.5)} He'd like that. Don't tell him I said so.
+        else: fenn: (sly) | {@em: Fine.} {lantern_price}, and not a copper less.</pre><p>Clean as written, but D8 is a proposal, not an adopted rule.</p><div class="lbl">Not on the line</div><ul class="hid"><li>cues are free words collected by the link (D2); a typo is only a dock entry</li><li>@pause and @em are a D8 proposal; the host gives them meaning</li></ul></div></div></details><details class="spot" id="S15"><summary><span class="id">S15</span>a game event of this level only, which can arrive mid-conversation (D6) <span class="v v-awkward">awkward</span> → <span class="v v-awkward">awkward</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>event fireworks bark
+on fireworks: fireworks_show
+area fireworks_show
+card show
+    | The first rocket went up over the harbour ...
+    if fenn_stall: fenn: (warm) | There they go. ...
+end card</pre><p>A level's own event is easy to declare, but arriving mid-conversation forces bark rules and presentation on narration.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a non-bark event during a run is dropped as <code>busy</code></li><li>so the event must be a bark: no options, no move, shown through the bark signal</li><li>the area's visit stands for 'the fireworks have started'</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-awkward">awkward</span></div><pre>event fireworks
+on fireworks: fireworks_show
+area fireworks_show bark
+    if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
+        needs fireworks_show
+card emptying</pre><p>Works, but 'bark' now names narration, and A1 forces the flag to become a history read.</p><div class="lbl">Not on the line</div><ul class="hid"><li>a non-bark event during a run is busy and dropped, so it must be a bark to play mid-conversation</li><li>a bark may not set state (A1), so 'seen' is the bark area's history</li><li>an event without actor is answered by a folder line with no key (a detail I chose)</li></ul></div></div></details><details class="spot" id="S16"><summary><span class="id">S16</span>a fallback when nothing is left to ask, and an event with nothing to say (A2, D5) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>    do
+        | You had nothing more to ask about the lanterns.
+card first once
+    | The gate was two poles ...
+    finish
+end card
+card emptying
+    needs fireworks_show
+    ...</pre><p>Both fall out of existing rules; the untitled <code>do</code> is the same form as S7's trick.</p><div class="lbl">Not on the line</div><ul class="hid"><li>an untitled <code>do</code> is a fallback, taken only when nothing titled is offered</li><li>an area with nothing to draw is skipped; with none left the event is <code>unanswered</code></li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>            do                                          // S16: nothing left to ask
+                | You had nothing more to ask about the lanterns.
+card emptying
+    needs fireworks_show</pre><p>The fallback reads as in ink; the empty gate walk is quiet by D5.</p><div class="lbl">Not on the line</div><ul class="hid"><li>an untitled do is a fallback, taken when no titled option is available</li><li>a greyed option doesn't block the fallback (a detail I chose)</li><li>an event whose areas can't draw returns unanswered</li></ul></div></div></details><details class="spot" id="S17"><summary><span class="id">S17</span>translation: plurals, a sentence built from parts (glue) <span class="v v-awkward">awkward</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-awkward">awkward</span></div><pre>if coins == 0: | You paid {lantern_price} {plural lantern_price: coin / coins}, your last.
+else: | You paid {lantern_price} {plural lantern_price: coin / coins} and kept {coins}.</pre><p>Plurals are clean; the sentence from parts is written whole twice, better for translators but repeating the price and plural.</p><div class="lbl">Not on the line</div><ul class="hid"><li>lines are trimmed, so glue can't give one stem a space before one ending and none before the other</li><li><code>{plural n: …}</code> picks by CLDR category</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>        if coins == 0: | You paid {lantern_price} {plural lantern_price: coin / coins}, your last.
+        else: | You paid {lantern_price} {plural lantern_price: coin / coins} and kept {coins}.
+    | The notice board read: LANTERNS, {lantern_price} {plural lantern_price: COIN / COINS}. NO OPEN FLAMES.</pre><p>Whole sentences instead of glued parts: one unit each for translators. Same in Stage.</p><div class="lbl">Not on the line</div><ul class="hid"><li>plural forms are the translator's per language</li><li>glue keeps the spaces before the backslash, so one glued line can't serve both branches</li></ul></div></div></details><details class="spot" id="S18"><summary><span class="id">S18</span>a place that is also a conversation: the stall (D7) <span class="v v-clean">clean</span> → <span class="v v-clean">clean</span></summary><div class="ba"><div class="side"><div class="lbl">Stage <span class="v v-clean">clean</span></div><pre>area fenn_stall
+quality haggles = 0
+...
+formula lantern_price = @max(3 - fenn_stall.haggles, 1)
+if fenn_stall: fenn: (warm) | There they go. ...</pre><p>The stall is an area; its state and its visits are read from elsewhere by path.</p><div class="lbl">Not on the line</div><ul class="hid"><li>an area is both the conversation and the namespace of its state</li><li>the area needs a name other than its character's</li></ul></div><div class="side"><div class="lbl">Revised <span class="v v-clean">clean</span></div><pre>    on talk: quarrel or fenn_stall                      // S6
+area fenn_stall
+formula lantern_price = @max(3 - fenn_stall.haggled.this_visit, 1)</pre><p>The area model fits a stall that is a place and a talk; only the word 'area' still says place (D7).</p><div class="lbl">Not on the line</div><ul class="hid"><li>a visit of the area is one conversation; per-visit state lives with it</li></ul></div></div></details><h2>What the rewrites showed</h2><ul><li>D1 (b) did not reduce typing here: the fair is ink-like, so <code>once</code> replaced <code>again</code> (15 against 3). It still removed the failure mode: no exit can vanish, and the per-visit option needs no guard.</li><li>A2 with A3 did the most visible work: <code>finish</code> from 17 to 3, and a conversation reads top to bottom with its nested question in place.</li><li>A6 fixed a silent bug: under Stage's rule the board shows 3 coins, because <code>haggle.this_visit</code> reads 0 outside the stall. Stage's writer avoided it only by using an area quality instead of the obvious idiom.</li><li>S17 is the same text in both versions (whole sentences, no glue); the verdicts differ by grader, not by design.</li><li>The ink sample had a bug that both rewrites caught: Fenn's copy of the lantern question said 'Coll' once Coll had been visited. Fixed in the ink with a speaker parameter; the playthrough output is unchanged.</li></ul><h2>Gaps round 6 did not cover</h2><section class="card"><h3><span class="id">N1</span>A question asked from two places <a href="#S4" class="tag">S4</a></h3><p>Stage's <code>ask</code> names only a follow-up card of its own area, and a spoken line's speaker is fixed. The revised rules remove named follow-ups entirely (A3). Both versions write the question twice, with cross guards so the copies share 'once in the story'; translators get the lines twice.</p><ul><li>(a) Keep A3's in-place <code>ask … end ask</code> and also allow <code>ask NAME</code> for a question card at folder scope; the speaker of a reused line can be the actor whose <code>on</code> line started the run.</li><li>(b) Let <code>ask … end ask</code> live in a routine, so one question is called from two places (revised's open question).</li><li>(c) Accept the copy: shared questions are rare.</li></ul><p class="recline"><b>Recommended: (a).</b> In-place stays the common case, which A3 was about; reuse is opt-in and named. It needs a way to say 'whoever is talking': a built-in speaker, which is itself a decision.</p></section><section class="card"><h3><span class="id">N2</span>A character answering differently per level <a href="#S10" class="tag">S10</a></h3><p>Every actor has one <code>on talk</code> line in the whole story, in its own block. Pip lives at the root or in the harbour, so the fair's answer for Pip sits outside the fair, and both versions need a <code>level</code> quality the game sets on every scene change. Merged with round 5, Wren's market stall would always answer first.</p><ul><li>(a) A level folder may hold <code>on talk(pip): pip_chat</code> for a character declared elsewhere; it answers only while that level's scene is loaded, before the character's own line.</li><li>(b) A built-in <code>@level</code> (the folder of the loaded scene) that <code>needs</code> lines can test.</li><li>(c) Keep the game-set quality.</li></ul><p class="recline"><b>Recommended: (a).</b> The fair's behaviour then lives in the fair. It reverses the locality lens's 'a folder <code>on</code> naming a character is an error', for a reason that lens didn't have: travelling characters.</p></section><section class="card"><h3><span class="id">N3</span>An option shown but refused <a href="#S13" class="tag">S13</a></h3><p>Stage hides any option whose <code>needs</code> fail; showing it means an <code># available:</code> tag the game must know plus an <code>if</code> refusal, and the purchase leaves the card for a routine. A8's project-wide grey setting greys every guard (options the ink hides show up greyed) and a greyed option can't answer 'You're short, love'.</p><ul><li>(a) Keep A8 project-wide; write a refusal as an <code>if</code> row in the option, as Stage does.</li><li>(b) A per-option form: <code>needs</code> hides, a second guard word greys and lets the option answer the pick.</li><li>(c) Grey by default, hide with a word.</li></ul><p class="recline"><b>Recommended: (b).</b> Hide and grey answer different writer questions ('is this possible here?' against 'can you afford it?'); one setting for both lost a line in the first level that used it. Costs one keyword.</p></section><section class="card"><h3><span class="id">N4</span>An event arriving mid-conversation <a href="#S15" class="tag">S15</a></h3><p>A non-bark event during a run is dropped as busy, so the fireworks must be a bark. Under A1 a bark may not set state, so 'fireworks seen' becomes a read of the bark area's history, and 'bark' now names narration.</p><ul><li>(a) Keep it: a level event that must play at once is a bark; state comes from its history (what revised did).</li><li>(b) Queue non-bark events until the run ends.</li><li>(c) A third kind of area that plays while a run waits and may set state; the waiting menu is checked again after it.</li></ul><p class="recline"><b>Recommended: (a) plus (b).</b> Revised's solution works and adds nothing; queuing covers events that can wait. (c) brings back the stale-menu risk A1 removed.</p></section><h2>Details the revised rewrite had to invent</h2><div class="tw"><table class=""><tr><th>Detail</th><th>Adopt?</th></tr><tr><td>Options inside an <code>ask</code> belong to the area (<code>fenn_stall.promised_wave</code>).</td><td>yes</td></tr><tr><td>An <code>ask</code> with nothing available and no fallback is skipped; play goes on after <code>end ask</code>.</td><td>yes</td></tr><tr><td>A greyed option can't be picked and counts as absent for fallbacks.</td><td>decide with N3</td></tr><tr><td>An event without an actor is answered by one folder-scope <code>on</code> line with no key.</td><td>yes</td></tr><tr><td>The host sends a level's own event by its path (<code>fair.fireworks</code>).</td><td>yes</td></tr><tr><td>Other cards may read a bark's history; a character may bark while it speaks in the waiting run.</td><td>yes</td></tr><tr><td>Pattern: a card whose only choice is an <code>ask</code> plays once per visit; a card with options keeps its menu until <code>finish</code>.</td><td>yes, as a guide example</td></tr></table></div><h2>Open questions</h2><ul><li>Where does a character of several levels live: the root (Screenplay+) or its first level's folder (round 5's harbour/pip.krt)? N2 (a) makes this matter less.</li><li>May a level add items to the kind <code>use</code> carries? Revised says yes (A5: <code>use</code> takes any item); Stage forces one root kind.</li><li>May a bound host routine set a quality (<code>carrying</code>) during the step, before the next row reads it?</li><li>How does the plugin show a bark with no speaker (the fireworks narration)?</li><li>Should options inside <code>ask … end ask</code> default to once in the story, as ink's nested choices do? It would save most of revised's 15 <code>once</code>, at the price of a second default.</li><li>Do D8's inline effects reach translators as markup to keep, or as placeholders?</li></ul></main></body></html>

@@ -1,0 +1,244 @@
+{
+  "rules": "revised",
+  "lines": {
+    "fair_krt": 326,
+    "story_krt": 49,
+    "code_lines_without_text": 147
+  },
+  "keywords_used": [
+    "area",
+    "card",
+    "end",
+    "do",
+    "needs",
+    "ask",
+    "once",
+    "again",
+    "if",
+    "else",
+    "also",
+    "finish",
+    "shuffle",
+    "plural",
+    "quality",
+    "kind",
+    "formula",
+    "host",
+    "routine",
+    "character",
+    "actor",
+    "on",
+    "or",
+    "event",
+    "bark",
+    "and",
+    "not",
+    "has",
+    "lacks",
+    "no"
+  ],
+  "spots": [
+    {
+      "id": "S1",
+      "verdict": "clean",
+      "lines": "    do bought_lantern again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}\n    do haggled again ? Haggle\n        needs haggled.this_visit < 2\n    do ? Ask what's on tonight\n    do once ? Ask about her brother\n    do ? Leave\n        fenn: (warm) | Mind the candles.\n        finish                                          // S5: cut short",
+      "hidden_rules": [
+        "no word on an option means once per visit; a visit is one conversation here",
+        "the exit stays because it is offered every visit and ends the run"
+      ],
+      "note": "Three lifetimes are three words (again, none, once) and the exit needs no word. D1 (b) does what it promised here."
+    },
+    {
+      "id": "S2",
+      "verdict": "clean",
+      "lines": "card intro once\ncard hello                                              // S2\n    if fenn_stall.times == 1: fenn: (warm) | Take your time. Every lantern is different, if you look closely.\n    else: fenn: (sly) | Back again? The good ones are going.\ncard counter",
+      "hidden_rules": [
+        "a passage plays once per visit, so the menu loop never repeats it",
+        "an area's .times counts the visit in progress",
+        "the area draws the top card that still has something to show after every pick"
+      ],
+      "note": "The greeting is a passage above the menu card; the menu card has no text, so nothing repeats."
+    },
+    {
+      "id": "S3",
+      "verdict": "clean",
+      "lines": "    do once ? Ask about her brother\n        ask\n            do ? Ask if he'll come tonight\n                ask\n                    do promised_wave ? Say you'll wave to him\n                    do ? Say nothing\n                end ask\n                fenn: | Anyway.\n            do ? Change the subject\n        end ask",
+      "hidden_rules": [
+        "the rows after end ask play whichever option was picked (ink's gather)",
+        "options inside an ask are members of the area (fenn_stall.promised_wave), a detail I chose"
+      ],
+      "note": "Reads in the order it plays. The cost is depth: rows of the third level sit at 24 columns."
+    },
+    {
+      "id": "S4",
+      "verdict": "workaround",
+      "lines": "            do asked_white once ? Ask why the lanterns are all white\n                needs not coll_tent.asked_white\n            do asked_where once ? Ask where the lanterns go\n                needs not coll_tent.asked_where\n                do asked_white once ? Ask why the lanterns are all white\n                    needs not fenn_stall.asked_white\n                do asked_where once ? Ask where the lanterns go\n                    needs not fenn_stall.asked_where",
+      "hidden_rules": [
+        "A3 removed named follow-ups, so a question can't be asked from two places",
+        "the two copies share 'once in the story' only through cross-guards",
+        "with A8's grey setting a cross-guard shows the other copy's option greyed"
+      ],
+      "note": "Written twice with four guard lines; two copies to keep in step. Worse than a named question."
+    },
+    {
+      "id": "S5",
+      "verdict": "clean",
+      "lines": "        if bought_lantern.times == 3: fenn: (bright) | Three! That's the last of the white ones. Stall's closed.\n        also: finish                                    // S5: cut short\n    | Mother Coll's voice came from the tent behind them, low and amused.\n    coll: (amused) | The sky doesn't read permits, children.\n    permit_feud = 0\nend card",
+      "hidden_rules": [
+        "a run with nothing left to draw ends quietly (A2)",
+        "a card with options keeps its menu until finish; a passage whose choice is an ask ends after the answer"
+      ],
+      "note": "Conversations that end need no line; finish marks only the cut-short ones. Which kind of menu loops is a rule the line doesn't show."
+    },
+    {
+      "id": "S6",
+      "verdict": "clean",
+      "lines": "on enter(gate): quarrel or gate_walk                    // S6\n    on talk: quarrel or fenn_stall                      // S6\n    on talk: quarrel or ada_gate                        // S6\ncard argument once\n    needs permit_feud >= 2",
+      "hidden_rules": [
+        "the first area that would draw a card answers, worked out as a dry run with fresh per-visit state",
+        "the once card is what makes the quarrel step aside"
+      ],
+      "note": "Three events, one conversation, priority readable as 'or'. Stepping aside is still the dry-run rule."
+    },
+    {
+      "id": "S7",
+      "verdict": "clean",
+      "lines": "    ada: (cold) | Rows. Of course it does.\n    ask\n        do ? Side with Fenn\n        do ? Side with Ada\n        do ? Watch\n            | You kept quiet. They kept going.\n    end ask\n    | Mother Coll's voice came from the tent behind them, low and amused.\n    coll: (amused) | The sky doesn't read permits, children.",
+      "hidden_rules": [
+        "the rows after end ask are the shared continuation"
+      ],
+      "note": "The screenplay form at its best: who speaks, how, and one continuation after the pick, in one card."
+    },
+    {
+      "id": "S8",
+      "verdict": "clean",
+      "lines": "    on near: tam_calls\narea tam_calls bark\ncard sulky\n    needs tam_show.laughed\n    shuffle: tam: (sulky) | Oh. The critic.\ncard calls\n    shuffle: tam: (booming) | Puppets! Two coins a show!",
+      "hidden_rules": [
+        "each bark is a new visit, so a passage plays again",
+        "shuffle plays the least recently played line (A9)",
+        "a bark area may not change state; the link checks it"
+      ],
+      "note": "A1 puts the bark rule on the area, A9 stops back-to-back repeats; state picks the card."
+    },
+    {
+      "id": "S9",
+      "verdict": "clean",
+      "lines": "formula lantern_price = @max(3 - fenn_stall.haggled.this_visit, 1)\n    | The notice board read: LANTERNS, {lantern_price} {plural lantern_price: COIN / COINS}. NO OPEN FLAMES.",
+      "hidden_rules": [
+        "this_visit counts in the latest visit of the option's own area (A6), not the current one"
+      ],
+      "note": "With A6 the board shows the last stall visit's price, as the ink does; under round 5's rule it would show 3."
+    },
+    {
+      "id": "S10",
+      "verdict": "workaround",
+      "lines": "character pip\n    | Pip\n    actor \"Pip\"\n    on talk: fair.pip_chat\nend character\n    if pip_tip_taken: pip: (eager) | You took my tip about the ferry! Did it work?\n    if sided_with_wren: wren: (warm) | My friend from the market. Buy me a lantern and we're even.",
+      "hidden_rules": [
+        "one on talk line per actor in the whole story, written in the actor's block",
+        "the fair's answer for Pip and Wren therefore sits in the root (or another level's file)",
+        "per-level answers need a quality the game sets; no rule provides one"
+      ],
+      "note": "Works here only because the stand-ins have no other answer. Merged with round 5, Wren's stall would always answer first."
+    },
+    {
+      "id": "S11",
+      "verdict": "clean",
+      "lines": "actor gate \"FairGate\"\nactor board \"NoticeBoard\"\non enter(gate): quarrel or gate_walk                    // S6\non use(board, .lantern): board_read                     // S12",
+      "hidden_rules": [
+        "a prop's on lines sit at folder scope with the prop as key",
+        "the handle string is the Godot group"
+      ],
+      "note": "Unchanged from Stage (D4). 'actor board' reads like a person."
+    },
+    {
+      "id": "S12",
+      "verdict": "clean",
+      "lines": "kind FairGoods: .lantern                                // S12: the fair's own item\non use(board, .lantern): board_read                     // S12\n        give(.lantern)\n    if fenn_stall.bought_lantern and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?",
+      "hidden_rules": [
+        "built-in use takes any item, so a level's kind needs no root edit (A5)",
+        "carrying is kept in step with the bag by the game; give and take only fall back to it",
+        "an option's name read as a value is 'picked at least once'"
+      ],
+      "note": "A10's naming makes bought-versus-carried read right; A5 lets the fair add its own item."
+    },
+    {
+      "id": "S13",
+      "verdict": "awkward",
+      "lines": "    do bought_lantern again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}\n        needs coins >= lantern_price",
+      "hidden_rules": [
+        "the grey or hide choice is one project setting for every option",
+        "a greyed option can't be picked (a detail I chose), so it can't answer 'you're short'"
+      ],
+      "note": "The line is clean, but the setting greys every guard, and Fenn's 'You're short' reply is lost."
+    },
+    {
+      "id": "S14",
+      "verdict": "clean",
+      "lines": "                    do promised_wave ? Say you'll wave to him\n                        fenn: (warm) | ...{@pause(0.5)} He'd like that. Don't tell him I said so.\n        else: fenn: (sly) | {@em: Fine.} {lantern_price}, and not a copper less.",
+      "hidden_rules": [
+        "cues are free words collected by the link (D2); a typo is only a dock entry",
+        "@pause and @em are a D8 proposal; the host gives them meaning"
+      ],
+      "note": "Clean as written, but D8 is a proposal, not an adopted rule."
+    },
+    {
+      "id": "S15",
+      "verdict": "awkward",
+      "lines": "event fireworks\non fireworks: fireworks_show\narea fireworks_show bark\n    if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.\n        needs fireworks_show\ncard emptying",
+      "hidden_rules": [
+        "a non-bark event during a run is busy and dropped, so it must be a bark to play mid-conversation",
+        "a bark may not set state (A1), so 'seen' is the bark area's history",
+        "an event without actor is answered by a folder line with no key (a detail I chose)"
+      ],
+      "note": "Works, but 'bark' now names narration, and A1 forces the flag to become a history read."
+    },
+    {
+      "id": "S16",
+      "verdict": "clean",
+      "lines": "            do                                          // S16: nothing left to ask\n                | You had nothing more to ask about the lanterns.\ncard emptying\n    needs fireworks_show",
+      "hidden_rules": [
+        "an untitled do is a fallback, taken when no titled option is available",
+        "a greyed option doesn't block the fallback (a detail I chose)",
+        "an event whose areas can't draw returns unanswered"
+      ],
+      "note": "The fallback reads as in ink; the empty gate walk is quiet by D5."
+    },
+    {
+      "id": "S17",
+      "verdict": "clean",
+      "lines": "        if coins == 0: | You paid {lantern_price} {plural lantern_price: coin / coins}, your last.\n        else: | You paid {lantern_price} {plural lantern_price: coin / coins} and kept {coins}.\n    | The notice board read: LANTERNS, {lantern_price} {plural lantern_price: COIN / COINS}. NO OPEN FLAMES.",
+      "hidden_rules": [
+        "plural forms are the translator's per language",
+        "glue keeps the spaces before the backslash, so one glued line can't serve both branches"
+      ],
+      "note": "Whole sentences instead of glued parts: one unit each for translators. Same in Stage."
+    },
+    {
+      "id": "S18",
+      "verdict": "clean",
+      "lines": "    on talk: quarrel or fenn_stall                      // S6\narea fenn_stall\nformula lantern_price = @max(3 - fenn_stall.haggled.this_visit, 1)",
+      "hidden_rules": [
+        "a visit of the area is one conversation; per-visit state lives with it"
+      ],
+      "note": "The area model fits a stall that is a place and a talk; only the word 'area' still says place (D7)."
+    }
+  ],
+  "differences_from_ink": [
+    "Fenn's 'You're short, love' line is gone: the Buy option is greyed (A8) and a greyed option can't be picked; the third visit's pick of Buy is refused.",
+    "With the grey setting, options the ink hides show greyed: Ada's 'Ask if the gate is closing' before the fireworks, the board's 'Pin a wish' without a lantern, Coll's 'Ask why the lanterns are all white' after Fenn answered it (off the walk: Tam's show when poor, a third haggle, Pip's gifts).",
+    "The lantern question's speaker is its own copy's character; the ink's {talk_coll: Coll|Fenn} says Coll at Fenn's once Coll was ever visited.",
+    "Tam's barks and the fireworks arrive as bark output, not as lines of the waiting run (the ink used flows).",
+    "Random picks (Tam's barks, Coll's fortune) need not match the ink's seed; A9 never repeats a bark back to back.",
+    "A gate walk with nothing to say returns 'unanswered' instead of an empty run.",
+    "The ink's flags are histories: bought_lantern.times, haggled.this_visit, promised_wave, laughed, pinned_wish, fireworks_show; asked_tonight is the per-visit default.",
+    "pip_tip_taken and sided_with_wren are root qualities standing in for round 5's harbour and market state."
+  ],
+  "open": [
+    "Should a greyed option be able to answer a pick, and should an option choose hide or grey itself?",
+    "May an ask live in a routine, so one question can be asked from two places?",
+    "How does a story know which level the player is in, so one actor answers per level?",
+    "Is 'bark' the right word for every area that plays while a run waits, and may such an area set state?",
+    "Do D8's inline effects reach translators as markup to keep, or as placeholders?",
+    "Should options inside ask blocks default to once in the story, as ink's nested choices do?"
+  ]
+}

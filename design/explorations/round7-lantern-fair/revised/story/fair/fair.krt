@@ -1,0 +1,326 @@
+// fair/fair.krt: the lantern fair, namespace `fair`, scene fair.tscn. Round 7,
+// `revised/`: Screenplay+ Stage plus the round-6 changes (NOTES.md, rule sheet).
+// Checked by reading only; no parser exists. `// S<n>` marks the weak spots of
+// 04_lantern_fair.ink; a marker never sits on a text line, where it would be text.
+
+kind FairGoods: .lantern                                // S12: the fair's own item
+
+quality permit_feud = 0
+
+// S9: `.this_visit` counts in the latest visit of the option's own area, so the
+// board reads the price of the last stall visit.
+formula lantern_price = @max(3 - fenn_stall.haggled.this_visit, 1)
+
+// --------------------------------------------------------------- the props: S11
+
+actor gate "FairGate"
+actor board "NoticeBoard"
+
+on enter(gate): quarrel or gate_walk                    // S6
+on use(board, .lantern): board_read                     // S12
+
+area gate_walk
+
+card first once
+    | The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
+end card
+
+card emptying
+    needs fireworks_show
+    | The fair was emptying toward the harbour.
+end card
+
+end area
+
+area board_read
+
+card notice
+    | The notice board read: LANTERNS, {lantern_price} {plural lantern_price: COIN / COINS}. NO OPEN FLAMES.
+    ask
+        do pinned_wish once ? Pin a wish to the board
+            needs carrying has .lantern
+            take(.lantern)
+            | You tied the lantern to a nail. It turned slowly in the wind.
+        do ? Leave it
+    end ask
+end card
+
+end area
+
+// ----------------------------------------------------------- the fireworks: S15
+
+// A game event of this level only. It must play while a conversation waits, so
+// its area is a bark: it only speaks, and "seen" is the area's own history.
+event fireworks
+
+on fireworks: fireworks_show
+
+area fireworks_show bark
+
+card rockets
+    | The first rocket went up over the harbour with a thump you felt in your teeth.
+    if fenn_stall.promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
+    if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
+    if board_read.pinned_wish: | Your lantern on the board flared once{@pause(1.0)} and went out.
+end card
+
+end area
+
+// ------------------------------------------------------------- Fenn's stall: S18
+
+character fenn
+    | Fenn
+    actor "Fenn"
+    on talk: quarrel or fenn_stall                      // S6
+end character
+
+area fenn_stall
+
+card intro once
+    fenn: (bright) | Lanterns! Paper lanterns, one wish each!
+    fenn: (warm) | You're new. Everyone's new at the fair, I suppose.
+end card
+
+card hello                                              // S2
+    if fenn_stall.times == 1: fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+    else: fenn: (sly) | Back again? The good ones are going.
+end card
+
+// S1: `again` every time, no word once per visit, `once` once in the story.
+card counter
+    // S13: greyed, not hidden, while the player can't pay. S17: whole sentences.
+    do bought_lantern again ? Buy a lantern for {lantern_price} {plural lantern_price: coin / coins}
+        needs coins >= lantern_price
+        coins - lantern_price
+        give(.lantern)
+        if coins == 0: | You paid {lantern_price} {plural lantern_price: coin / coins}, your last.
+        else: | You paid {lantern_price} {plural lantern_price: coin / coins} and kept {coins}.
+        if bought_lantern.times == 3: fenn: (bright) | Three! That's the last of the white ones. Stall's closed.
+        also: finish                                    // S5: cut short
+
+    // S9: counted per visit.
+    do haggled again ? Haggle
+        needs haggled.this_visit < 2
+        if haggled.this_visit == 1: fenn: (sly) | Fine. {lantern_price} coins.
+        else: fenn: (sly) | {@em: Fine.} {lantern_price}, and not a copper less.
+        permit_feud + 1
+
+    do ? Ask what's on tonight
+        fenn: (dry) | Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night.
+
+    // S3: three deep where it is asked; the rows after `end ask` are the gather.
+    do once ? Ask about her brother
+        fenn: (hurt) | Tobin? He keeps the lighthouse. Or the lighthouse keeps him.
+        ask
+            do ? Ask if he'll come tonight
+                fenn: | He never comes. He watches the lanterns go up from the gallery.
+                ask
+                    // S14: a cue on the line, a pause inside it.
+                    do promised_wave ? Say you'll wave to him
+                        fenn: (warm) | ...{@pause(0.5)} He'd like that. Don't tell him I said so.
+                    do ? Say nothing
+                        fenn: | Mm.
+                end ask
+                fenn: | Anyway.
+            do ? Change the subject
+        end ask
+        // S4: Coll asks the same question; it is written twice, and each copy
+        // steps aside for what the other already answered.
+        ask
+            do asked_white once ? Ask why the lanterns are all white
+                needs not coll_tent.asked_white
+                fenn: (knowing) | So the sky can colour them.
+            do asked_where once ? Ask where the lanterns go
+                needs not coll_tent.asked_where
+                fenn: (knowing) | Out to sea. Sailors count them for luck.
+            do                                          // S16: nothing left to ask
+                | You had nothing more to ask about the lanterns.
+        end ask
+
+    do ? Leave
+        fenn: (warm) | Mind the candles.
+        finish                                          // S5: cut short
+end card
+
+end area
+
+// --------------------------------------------------------- the quarrel: S6, S7
+
+// Fenn, Ada and the gate name it first. Once it has played it has nothing to
+// draw, so the next area in each list answers.
+area quarrel
+
+card argument once
+    needs permit_feud >= 2
+    # scene: quarrel
+    | Ada stepped in front of Fenn's stall, a rolled permit in her fist.
+    ada: (stern) | Your permit says six lanterns. I count forty.
+    fenn: (sly) | The permit says "six rows". Read it again.
+    ada: (cold) | Rows. Of course it does.
+    ask
+        do ? Side with Fenn
+            fenn: (bright) | See? Even the newcomer can read.
+            ada: (cold) | Stay out of it.
+        do ? Side with Ada
+            ada: (stern) | Thank you. Someone here respects paper.
+            fenn: (hurt) | Traitor. And I gave you the good wick, too.
+        do ? Watch
+            | You kept quiet. They kept going.
+            fenn: (sly) | Rows.
+            ada: (stern) | Lanterns.
+    end ask
+    | Mother Coll's voice came from the tent behind them, low and amused.
+    coll: (amused) | The sky doesn't read permits, children.
+    permit_feud = 0
+end card
+
+end area
+
+// --------------------------------------------------------------------- Ada
+
+character ada
+    | Ada
+    actor "Ada"
+    on talk: quarrel or ada_gate                        // S6
+end character
+
+area ada_gate
+
+card hello
+    if ada_gate.times == 1: ada: (stern) | Gate closes at the last firework. Not a minute after.
+    else: ada: (dry) | Still here?
+    // S12: what was bought is not what is carried.
+    if fenn_stall.bought_lantern and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?
+end card
+
+card questions
+    do once ? Ask about the permit
+        ada: (cold) | Fenn's permit is a work of fiction.
+        permit_feud + 1
+
+    do again ? Ask if the gate is closing
+        needs fireworks_show
+        ada: (dry) | Soon. Say your goodbyes.
+
+    do ? Leave
+        finish
+end card
+
+end area
+
+// ----------------------------------------------------------- Tam: S8 and a show
+
+character tam
+    | Tam
+    actor "Tam"
+    on talk: tam_show
+    on near: tam_calls
+end character
+
+area tam_show
+
+card show
+    if tam_show.times > 1: tam: (proud) | The show's the same as last time. That's what makes it a classic.
+    ask
+        do ? Pay two coins for the show
+            needs coins >= 2
+            coins - 2
+            | The paper moon rose on a stick. The dragon, made of a sock, swallowed it.
+            ask
+                do laughed once ? Laugh
+                    tam: (sulky) | It's a {@em: tragedy}.
+                do once ? Clap
+                    tam: (proud) | Thank you. Thank you. Someone understands.
+            end ask
+        do ? Not now
+    end ask
+end card
+
+end area
+
+// A bark plays one card, even while a conversation waits, and only speaks.
+// `shuffle:` plays the line heard least recently, so no line repeats back to back.
+area tam_calls bark
+
+card sulky
+    needs tam_show.laughed
+    shuffle: tam: (sulky) | Oh. The critic.
+    else: tam: (sulky) | Back for more laughs?
+    else: tam: (sulky) | The dragon is {@em: not} funny.
+end card
+
+card calls
+    shuffle: tam: (booming) | Puppets! Two coins a show!
+    else: tam: (booming) | The dragon bites at nine!
+    else: tam: (booming) | Come and see the moon fall in love!
+end card
+
+end area
+
+// ------------------------------------------------------- Mother Coll: S2, S4, S16
+
+character coll
+    | Coll
+    actor "Coll"
+    on talk: coll_tent
+end character
+
+area coll_tent
+
+// One card, one question: after the answer nothing is left, so the run ends (S5).
+card hello
+    if coll_tent.times == 1: coll: (amused) | Sit. Don't touch the cards.
+    else if coll_tent.times == 2: coll: (knowing) | Twice in one night. The cards remember you.
+    else: coll: (tired) | Again? The cards are tired, child.
+    ask
+        do once ? Ask for your fortune
+            coll: (knowing) | {shuffle: You will cross water. / Someone you helped will help you. / A light will answer yours.}
+            if fenn_stall.promised_wave: coll: (amused) | And keep your promises. The sky is watching.
+        do ? Ask about the lanterns
+            ask
+                do asked_white once ? Ask why the lanterns are all white
+                    needs not fenn_stall.asked_white
+                    coll: (knowing) | So the sky can colour them.
+                do asked_where once ? Ask where the lanterns go
+                    needs not fenn_stall.asked_where
+                    coll: (knowing) | Out to sea. Sailors count them for luck.
+                do
+                    | You had nothing more to ask about the lanterns.
+            end ask
+        do ? Leave
+    end ask
+end card
+
+end area
+
+// --------------------------------------------------- visitors from other levels: S10
+
+// Pip and Wren are declared in story.krt, with their `on talk` lines.
+area pip_chat
+
+card hello
+    if pip_tip_taken: pip: (eager) | You took my tip about the ferry! Did it work?
+    else: pip: (eager) | Lanterns! Have you got one? I haven't got one.
+    ask
+        do once ? Give Pip your lantern
+            needs carrying has .lantern
+            take(.lantern)
+            pip: (thrilled) | For {@em: me}? I'll make the biggest wish. Bigger than the boat.
+        do once ? Give Pip your ribbon
+            needs carrying has .ribbon
+            take(.ribbon)
+            pip: (shy) | It's not a lantern. But it's red.
+        do ? Say goodbye
+    end ask
+end card
+
+end area
+
+area wren_chat
+
+card hello
+    if sided_with_wren: wren: (warm) | My friend from the market. Buy me a lantern and we're even.
+    else: wren: (sharp) | I'm not selling tonight. I'm {@em: looking}.
+end card
+
+end area
