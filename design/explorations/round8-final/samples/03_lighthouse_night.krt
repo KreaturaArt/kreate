@@ -288,7 +288,7 @@ end card
 card tobin side
     needs people_here has .Tobin
 
-    // `listened`: yes once the reader has picked Listen on the stairs.
+    // `listened`: true once the reader has picked Listen on the stairs.
     do once ? Ask Tobin about the bell
         | 'Wreck bell,' he said. 'Means someone's out there.' {if listened: I'd heard it too.}
         told + .Tobin

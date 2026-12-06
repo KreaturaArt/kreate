@@ -186,4 +186,4 @@ expect ended
 expect var coins == 0
 expect var fair.permit_feud == 1
 expect var carrying == .ribbon
-expect var fair.fenn_stall.bought_lantern == yes
+expect var fair.fenn_stall.bought_lantern == true

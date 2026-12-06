@@ -5,7 +5,7 @@
 //
 // A small trading loop over several days: the story is driven by numbers and
 // by the host, not by a fixed branch structure.
-// Covers: `var` declarations (whole number, decimal, yes/no, item),
+// Covers: `var` declarations (whole number, decimal, true/false, item),
 // `const` declarations, an enum in place of numbered
 // constants, arithmetic (+ - * / @mod, whole/decimal mixing), comparisons
 // and and/or/not, effect lines (= + -), functions (one-line and table, called
@@ -21,7 +21,7 @@
 // Written for translation: everything the reader sees is a `|` or `?` line,
 // also where a function gives back text; quoted strings are code only. So the
 // customers are items, shown through `name_of`, and `stall_name has "Spice"`
-// became the yes/no variable `sells_spice`.
+// became the true/false variable `sells_spice`.
 //
 // Where the work lives: cards hold what the reader sees and simple effect
 // lines. Anything computed is a function; anything reused is a routine.
@@ -42,8 +42,8 @@ var coins = START_COINS
 var stock = 3
 var reputation = 0
 var weather_mood = 0.5
-var sells_spice = yes
-var sold_out_once = no
+var sells_spice = true
+var sold_out_once = false
 var best_buyer = .nobody
 var customers_today = 0
 // NOTE: ink's `VAR finale = -> poor_ending` is gone. Areas are places, not
@@ -102,9 +102,9 @@ function summary = | Day {day}: {coins} coins
 // Routines: effect lines used in more than one place.
 // ---------------------------------------------------------------------------
 
-// The host binds play_sound. The body is the fallback, used when it does not.
+// The host binds play_sound. Declared without a body, it does nothing when
+// the host doesn't bind it (ink's fallback was empty too).
 extern routine play_sound(name)
-end routine
 
 // NOTE: ink's `lower(ref amount, by)` is gone: there are no references. The
 // discount option changes `offer` with one effect line.
@@ -118,7 +118,7 @@ end routine
 // the routine and the option that used it, so the caller's later lines
 // never run.
 routine check_stock
-    if stock <= 0: sold_out_once = yes
+    if stock <= 0: sold_out_once = true
         also: go sold_out
 end routine
 

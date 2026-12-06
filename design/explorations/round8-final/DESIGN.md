@@ -21,7 +21,7 @@ an area marked `bark` that only speaks and may play while a conversation waits. 
 variables (`var`) and the history of cards and options, read by path from anywhere and counted with
 built-ins (`@times(bought_lantern)`).
 
-## 2. Keywords: 34 (Stage: 40)
+## 2. Keywords: 32 (Stage: 40)
 
 | Group | Words |
 |---|---|
@@ -30,12 +30,13 @@ built-ins (`@times(bought_lantern)`).
 | Dispatch | `on` `bark` |
 | How often | `once` `again` `side` |
 | Rows | `if` `else` `also` `go` `finish` |
-| Conditions and values | `and` `or` `not` `has` `lacks` `yes` `no` |
+| Conditions | `and` `or` `not` `has` `lacks` |
 
-**Removed (7), added (1), renamed (5):**
+**Removed (9), added (1), renamed (5):**
 
 | Keyword | Uses in the corpus (1086 code lines) | Now | From |
 |---|---|---|---|
+| `yes`, `no` | 7 | `true`, `false`: Zig's predeclared names, not keywords; `@"true"` escapes | Q19 |
 | `mod` | 2 | `@mod(a, b)`, Zig's sign rule | A7 |
 | `followup` | 9 | `ask … end ask` in place | A3, Q3 |
 | `event` | 9, all built-in events | built-in events; a story's own are items of an enum | A5, Q2 |
@@ -251,3 +252,10 @@ project-wide grey setting; renaming `area`.
 | Q16 | Fold `function` into `const` or `routine` | no: `const`, `var`, `function`, `routine` stay four words |
 | Q17 | Zig's words for two more keywords | `host` → `extern`, `kind` → `enum`; still 34 keywords |
 | Q18 | How samples are checked | story tests: `tests/<name>.krtest`, a tool file format run by `kreate test`, no keyword (spec §11.2) |
+| Q19 | Booleans | `true`/`false`, predeclared names as in Zig; `yes`/`no` are no longer keywords (32); guide: prefer a history (`bought_ticket`) to a flag variable |
+| Q20 | Keep `wants` | yes, unchanged |
+| Q21 | What a constant may compute | anything reaching only constants, literals and parameters (functions and value built-ins included), worked out at link time with step and depth limits; folder and character variables' starting values alike |
+| Q22 | An extern routine without a fallback | `extern routine NAME(params)` alone does nothing when unbound; the block form keeps its fallback rows; one token decides |
+| Q23 | Greyed options and the fallback | greyed options are shown; the fallback is taken only when no option is shown; a card that can show only greyed options needs a titled exit, or the dock warns |
+| Q24 | Extern routines and state | a bound one may `set_value` during the call; the next row reads it; never run in a trial run |
+| Q25 | Enum keys and specificity | confirmed: enum keys in `on` lines; the most specific matching line answers alone, no fall-through |

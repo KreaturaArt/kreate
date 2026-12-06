@@ -34,9 +34,8 @@ actor gate "MarketGate"
 on enter(gate): standoff or square
 
 // Leaving the market is the game's business: it walks the player out to the
-// harbour road and loads the next scene.
+// harbour road and loads the next scene. No body: unbound, it does nothing.
 extern routine leave_market
-end routine
 
 // ---------------------------------------------------------------- the square
 

@@ -45,7 +45,6 @@
 // A non-bark event that arrives during a run waits until the run ends.
 
 var coins = 7
-var ticket = no
 
 // What the player carries. The goods are game-wide, so the enum is here; a
 // level adds its own (`enum FairGoods: .lantern` in the fair). The game keeps

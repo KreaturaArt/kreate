@@ -48,8 +48,8 @@ and or not has lacks yes no followup fixed mod plural stopping cycle shuffle eve
 arrival""".split())
 
 FINAL_KEYWORDS = set("""area card end do say with needs wants ask const var function routine
-extern enum character actor on bark once again side if else also go finish and or not has lacks
-yes no""".split())
+extern enum character actor on bark once again side if else also go finish and or not has
+lacks""".split())
 
 
 def read(rel):
@@ -304,7 +304,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 def build():
     nav = "".join(f'<a href="#{s[0]}">{esc(s[1])}</a>' for s in SAMPLES)
     kw = " ".join(f"<code>{w}</code>" for w in sorted(FINAL_KEYWORDS))
-    assert len(FINAL_KEYWORDS) == 34
+    assert len(FINAL_KEYWORDS) == 32
     parts = [
         '<div class="narrow">',
         "<h1>kreate samples: ink, cards.md, final design</h1>",
@@ -313,7 +313,7 @@ def build():
         "<code>design/explorations/round8-final/DESIGN.md</code> (round 8). The harbour, "
         "market and fair are one story in the final design. Checked by reading only: no "
         "parser exists.</p>",
-        f"<p><b>The final design's 34 keywords:</b> {kw}. Rare forms are <code>@</code> "
+        f"<p><b>The final design's 32 keywords:</b> {kw}. Rare forms are <code>@</code> "
         "built-ins: variations, counts, <code>@plural</code>, <code>@pause</code>, "
         "<code>@em</code>, <code>@mod</code>.</p>",
         f"<nav>{nav}<a href='#spots'>Weak spots</a><a href='#gaps'>Gaps</a></nav>",

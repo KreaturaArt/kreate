@@ -67,7 +67,7 @@ end card
    options. A card's text and each option show **once per visit** to their area. `once` makes
    either once in the whole story; `again` makes it every time.
 4. **State** is variables (`var coins = 7`) and the **history** of every card, option and area:
-   `pier.gulls` is yes once the reader watched the gulls; `@times(booth)` is how often the
+   `pier.gulls` is `true` once the reader watched the gulls; `@times(booth)` is how often the
    booth card was drawn.
 5. The game starts a **run** by sending an **event**: the player talks to someone (`talk`),
    comes near someone (`near`), walks through a gate (`enter`), uses an item on someone
@@ -183,7 +183,7 @@ as its one exception.
 
 ### 2.5 Keywords
 
-These 34 words are reserved everywhere, not only at line start. Use `@"word"` to name something
+These 32 words are reserved everywhere, not only at line start. Use `@"word"` to name something
 with one of them.
 
 | Group | Words |
@@ -193,11 +193,16 @@ with one of them.
 | Dispatch | `on` `bark` |
 | How often | `once` `again` `side` |
 | Rows | `if` `else` `also` `go` `finish` |
-| Conditions and values | `and` `or` `not` `has` `lacks` `yes` `no` |
+| Conditions | `and` `or` `not` `has` `lacks` |
 
 Event names (`talk`, `near`, `enter`, `use`, `happen`) are not keywords. They form a namespace
 of their own, read only right after `on` (§8.7), as built-in names are read only after `@`. So
 `card talk` is a legal name.
+
+`true` and `false` are not keywords either. As in Zig, they are predeclared names in the outer
+scope (§3.2): any name may be read where they are, and declaring a name `true` or `false` is
+an error; `@"true"` escapes them. Parsing never depends on this: `true` is read as a path like
+any other name, and only name resolution makes it a truth value (goals §4.4).
 
 ### 2.6 Line length
 
@@ -241,7 +246,7 @@ story/
 
 | Scope | Holds |
 |---|---|
-| Outer | built-ins (§7), read only after `@` |
+| Outer | `true` and `false`; the built-ins (§7), read only after `@` |
 | Events | the five event names (§8.7), read only after `on` |
 | Story-wide items | enums and their items (§3.5), one namespace for the whole story |
 | Folder | variables, constants, functions, routines, areas, characters, props, subfolders |
@@ -312,8 +317,8 @@ area customer
 
 1. `var NAME = expr` declares a variable with its starting value. A line that starts with a
    name is never a declaration: it is an effect, a use or a spoken line.
-2. At folder scope, a variable lives for the whole story. Its starting value must be computable
-   at start: literals, items, sets and constants.
+2. At folder scope, a variable lives for the whole story. Its starting value is worked out at
+   link time, under the same rules as a constant's (§4.2).
 3. At the top of an area (before its first card), a variable belongs to the area. Every visit
    resets it to its starting value, worked out in written order at the visit's start, after
    the `go` settings are worked out (§8.2). Its starting value may be any expression.
@@ -328,12 +333,27 @@ const DAYS = 3
 const START_COINS = 20
 ```
 
-1. `const NAME = expr` declares a value that never changes. It must be computable at start,
-   from literals, items, sets and other constants. A cycle between constants is an error.
-2. Assigning to a constant is an error.
-3. Note: a value that changes over time, such as `profit`, is a function (§4.4), not a
-   constant. Constants replace cards.md's rule that a formula without inputs could give a
-   variable its starting value: starting values are literals, items, sets and constants.
+1. `const NAME = expr` declares a value that is worked out once, when the story is linked,
+   and never changes. Assigning to a constant is an error.
+2. Its expression may use literals, items, sets, other constants, and calls of functions and
+   value built-ins, as long as everything it reaches reads only constants, literals and
+   parameters. It may not reach a variable, a history, or a built-in that reads the run:
+   `@turns()`, `@times`, `@this_visit`, `@picks_since`, `@choice_count()`, `@random` and
+   `@random_item`.
+
+   ```
+   const START_COINS = 20
+   const START_PRICE = base_price(.saffron) * 2     // base_price reads only its parameter
+   ```
+
+3. Link-time evaluation is bounded: at most 65 536 evaluation steps per constant and the
+   function depth limit (§13.1). A cycle between constants is an error.
+4. An error names what wasn't constant and where it was reached: "`START_PRICE` calls
+   `price_of`, which reads the variable `day` (02_market_days.krt:59)".
+5. Variables at folder scope and in characters take their starting values under the same
+   rules (§4.1). An area's variables don't: they are worked out at each visit's start.
+6. Note: a value that changes over time, such as `profit`, is a function (§4.4), not a
+   constant.
 
 ### 4.3 Enums
 
@@ -384,6 +404,8 @@ end routine
 extern routine give(what)
     carrying + what
 end routine
+
+extern routine play_sound(name)
 ```
 
 1. A routine is a named list of rows (§5), closed by `end routine`. It is always used with
@@ -394,9 +416,22 @@ end routine
 3. Routines may use other routines, up to a depth of 8, but never themselves, directly or
    through others.
 4. Parameters are values: assigning to one is an error.
-5. An **extern routine** is bound by the game (§11). Its rows are the fallback, run when the
-   host doesn't bind it. A bound extern routine receives its arguments and returns nothing;
-   it changes the story only through variables the host sets (`set_value`).
+5. An **extern routine** is bound by the game (§11). It has two forms:
+   1. the header alone, `extern routine play_sound(name)`, declares it with no fallback: when
+      the host doesn't bind it, using it does nothing;
+   2. the header with rows and `end routine` gives it a fallback: when the host doesn't bind
+      it, its rows run.
+
+   After the header (and its notes), the next token decides: a row start (PROSE, TAG, an
+   identifier, a built-in, `go`, `finish`, `if`) means a body; a declaration keyword (`var`,
+   `const`, `enum`, `function`, `extern`, `routine`, `area`, `character`, `actor`, `on`) or
+   the end of the file means none. No row starts with a declaration keyword, so the two sets
+   are disjoint and one token decides (§15). An `end routine` right after the header (a body
+   with no rows) is an error: write the header alone.
+6. A bound extern routine receives its arguments and returns nothing. It may change variables
+   during the call (`set_value`, §11.1); the next row reads the new value. Extern routines
+   never run during a trial run (§8.7.3), since functions can't use routines, so a trial run
+   stays free of side effects.
 
 ### 4.6 Areas
 
@@ -490,8 +525,9 @@ optional refusal after them, and its rows.
    `available = false`. A pick of a greyed option plays only its **refusal**, the one
    `else: ROW` (with its `also:` rows) right after the `needs` and `wants` lines; with no
    refusal the game refuses the pick (§8.5.6). An `else:` there without a `wants` is an error.
-7. A `do` option without a title is a **fallback**: never offered, taken by itself when nothing
-   titled can be picked (§8.5.5.2). A fallback can't have `wants`.
+7. A `do` option without a title is a **fallback**: never offered, taken by itself only when no
+   option is shown at all; greyed options count as shown (§8.5.5.2). A fallback can't have
+   `wants`.
 8. Each `do`, `say` or `with` line at the card's level ends the previous option, and
    `end card` closes the last one. Option headers are separators like `else` (goals §3.6).
    Inside an `ask` block (§5.8), `do` and `say` end the previous option of that block, and
@@ -601,7 +637,7 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
    is narration.
 2. A cue is any name. The link collects the cues each character uses, at most 16 per character;
    the dock lists them and marks a cue whose node has no animation of that name (§12.5). A cue
-   is an identifier, so it can't be one of the 34 keywords: `(bark)` is a syntax error, and
+   is an identifier, so it can't be one of the 32 keywords: `(bark)` is a syntax error, and
    its diagnostic suggests `(@"bark")` or another word.
 3. A `|` line after a spoken line is narration again; each spoken line names its speaker.
 4. A spoken line may be a branch (`if c: mara: | …`) or a variation choice.
@@ -702,8 +738,8 @@ end card
    holds one or more options (§4.8) and nothing else; no `with` line.
 2. When the row is reached, its options are collected as in §8.5.5 and offered at once. After
    the picked option's rows, play goes on after `end ask`: the gather, as in ink.
-3. When no titled option can be picked, a fallback is taken; with none, the `ask` is skipped
-   if nothing titled was collected, and play goes on after `end ask` (§8.5.5).
+3. With no titled option collected (greyed ones count), a fallback is taken; with none, the
+   `ask` is skipped and play goes on after `end ask` (§8.5.5).
 4. A move inside ends everything, the `ask` and what holds it included.
 5. Options inside an `ask` belong to the scope that holds the card (`fenn_stall.promised_wave`),
    and their lifetimes count visits of that area (§8.3).
@@ -772,7 +808,7 @@ Values are dynamically typed at run time. Each variable keeps its starting value
 |---|---|
 | whole number | 32-bit signed integers, as in ink |
 | decimal | 32-bit floats, as in ink |
-| `yes`/`no` | the two truth values |
+| truth value | `true`, `false` |
 | text | immutable text |
 | item set | a set of items, of one enum or several: `.x`, `.Enum` (all its items), `[]` |
 
@@ -789,32 +825,32 @@ The universe of a set operation is always written where it is used (`.Clue - kno
 | `+` | set, set | union |
 | `-` | set, set | difference |
 | `+` `-` | set, whole | each item moved by n within its enum; no neighbour, dropped |
-| `== !=` | same types; numbers compare numerically | yes/no |
-| `< <= > >=` | numbers; or sets, as in ink (below) | yes/no |
-| `has` | set, set | yes if the left set holds every item of the right |
-| `has` | text, text | yes if the left contains the right |
+| `== !=` | same types; numbers compare numerically | truth value |
+| `< <= > >=` | numbers; or sets, as in ink (below) | truth value |
+| `has` | set, set | `true` if the left set holds every item of the right |
+| `has` | text, text | `true` if the left contains the right |
 | `lacks` | as `has` | `not (a has b)` |
-| `and or not` | yes/no | yes/no; `and` and `or` short-circuit |
+| `and or not` | truth values | truth value; `and` and `or` short-circuit |
 | `-` (prefix) | number | negation |
 
 Sets compare by item values, as ink's lists: `a < b` when every item of `a` is below every item
 of `b`; `a <= b` when `@highest(a) <= @highest(b)` and `@lowest(a) <= @lowest(b)`; `>` and `>=`
-mirror them. A comparison with an empty set is `no`.
+mirror them. A comparison with an empty set is `false`.
 
 Errors: any other combination of types, division by zero, and a condition or operand of `and`,
-`or` or `not` that isn't yes/no. There is no truthiness: write `known != []`.
+`or` or `not` that isn't a truth value. There is no truthiness: write `known != []`.
 
 ### 6.5 Histories and counts
 
 ```
-    needs pier.gulls                        // yes once the reader watched the gulls
+    needs pier.gulls                        // true once the reader watched the gulls
     needs @times(rail) > 1                  // the rail card was drawn twice or more
     needs @this_visit(haggled) < 2          // haggled at most once in this visit
     if @picks_since(talk_mara) > 2: …       // more than two picks since this conversation began
 ```
 
-1. A card's, option's or area's name, read as a value, is `yes` once it has been drawn,
-   picked or visited, else `no`.
+1. A card's, option's or area's name, read as a value, is `true` once it has been drawn,
+   picked or visited, else `false`.
 2. `@times(x)`: for a card, how often it was drawn, every draw counted, a draw only for its
    options included, and the draw in progress included; for an option, how often it was
    picked; for an area, how many visits it had, the current one included.
@@ -824,7 +860,7 @@ Errors: any other combination of types, division by zero, and a condition or ope
 4. `@picks_since(x)`: for a card or option, the number of picks since it last played: 0 while it
    plays and until the next pick, -1 if it never played; for an area, the picks since its
    latest visit began.
-5. Reading a card's, option's or area's bare name inside itself is an error (it is always yes
+5. Reading a card's, option's or area's bare name inside itself is an error (it is always `true`
    there). `@picks_since(x)` inside card `x` (except in its `needs`) or in the rows of option
    `x` is an error; in `x`'s title it is allowed.
 6. A refused pick of a greyed option (§8.5.6) is no pick of that option: its history doesn't
@@ -971,13 +1007,14 @@ A run runs in **steps**. A step ends at a pick, or when the run ends.
    line stands. An option is collected when its `needs` hold and it is not used up (§8.3.2); it
    is collected greyed when a `wants` line fails. Each title is worked out once, here.
    `@choice_count()` is the number collected before the current one.
-   1. If at least one collected titled option can be picked (is not greyed), offer every
-      collected titled option, available and greyed, and wait for a pick.
+   1. If at least one titled option was collected, available or greyed, offer them all and
+      wait for a pick. Greyed options are shown.
    2. Otherwise, if a fallback was collected, take the first one as if picked: a fallback is
-      taken whenever no shown option can be picked.
-   3. Otherwise, if greyed options were collected, offer them; the dock warns that such a card
-      can trap the player (§12.5.2).
-   4. Otherwise go to step 1; the card counts as drawn.
+      taken only when no option is shown at all.
+   3. Otherwise go to step 1; the card counts as drawn.
+
+   A card (or `ask`) whose titled options can all be greyed at once must have a titled option
+   without `wants`, an exit; otherwise the dock warns that it can trap the player (§12.5.2).
 6. **Pick.**
    1. A pick of a greyed option without a refusal is refused by the host before it reaches the
       story: nothing happens, and the menu keeps waiting.
@@ -1024,12 +1061,14 @@ on talk: standoff or wren_stall
    level's line for a visiting character (§8.9), else the character's or prop's own line, else
    the folder line for an item (§8.9.3). If the loaded level has any line for the character,
    only the level's lines count. A line keyed with an item matches before a line keyed with
-   its enum, which matches before a line with no item. The most specific matching line
-   answers alone; lines are never joined.
+   its enum (enum keys, §4.11), which matches before a line with no item. The most specific
+   matching line answers alone: lines are never joined, and when none of its areas would
+   draw, the event is unanswered; no less specific line is tried.
 3. **Dispatch.** The first area of the line that **would draw a card** starts a run there, as
-   `start` does. "Would draw" is worked out as if a visit started: the area's variables at
-   their starting values, its per-visit counts fresh, and §8.4 applied without playing
-   anything. An area with nothing to show is skipped: that is how a standoff steps aside once
+   `start` does. "Would draw" is worked out by a **trial run**, as if a visit started: the
+   area's variables at their starting values, its per-visit counts fresh, and §8.4 applied
+   without playing anything. A trial run evaluates only `needs`, `wants` and functions, so it
+   changes nothing. An area with nothing to show is skipped: that is how a standoff steps aside once
    it has played, with no flag.
 4. If no area of the line would draw, or no line matches, the event is **unanswered**.
 5. **During a run**, a bark event plays at once (§8.8). Any other event **waits** in a queue
@@ -1147,7 +1186,7 @@ the one just before it, or if there is none, the one just after it. A marker
 |---|---|
 | whole number | decimal |
 | decimal | the shortest form that round-trips, no trailing `.0`, the language's decimal sign |
-| `yes`/`no` | `yes` or `no` |
+| truth value | `true` or `false` |
 | text | its text |
 | item set | its items' names, by value (ties by enum name), with the list separator; `[]` nothing |
 
@@ -1267,8 +1306,10 @@ diagnostic can always quote it.
 4. **State by path.** Read and write variables (`coins`, `customer.who`); read histories
    (`pier.gulls`, and the counts of §6.5); read the current area. A host that wants the story
    to see an engine fact sets a variable before it sends an event.
-5. **Extern routines.** The host binds `extern routine` names by path. A bound routine receives its
-   arguments and returns nothing. An unbound one runs its rows.
+5. **Extern routines.** The host binds `extern routine` names by path. A bound routine
+   receives its arguments and returns nothing; during the call it may set variables with
+   `set_value`, and the next row reads the new value. An unbound one runs its rows, or does
+   nothing if it has none (§4.5). Extern routines never run during a trial run (§8.7.3).
 6. **The card table.** The compiled story exposes, per area, its cards in pile order, each with
    its word, its `needs` lines as source text, its options with their `needs` and `wants`, the
    answer lines, and source spans. An editor can draw a board or a form from it, and a
@@ -1397,8 +1438,9 @@ shows lines, bubbles, portraits and menus; a game may use its own.
    file that holds the character (undoable). *Events*: every answer line and what each event
    reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
    nodes in groups no line names, duplicate groups, unanswered events (information), areas
-   that can end by running out (dismissable notes), cards whose menu can hold only greyed
-   options with no fallback (they can trap the player, §8.5.5.3), cues with no animation.
+   that can end by running out (dismissable notes), cards and asks whose titled options
+   can all be greyed with no exit among them (they can trap the player, §8.5.5), cues with
+   no animation.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
    what its events reach.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were
@@ -1447,6 +1489,7 @@ error, at compile or link time where it can be known.
 | Variation sites; choices per site | 16384; 16 |
 | Inline nesting | 3 braces |
 | Routine depth; function depth | 8; 32 |
+| Link-time evaluation steps per constant or starting value | 65 536 |
 | Characters; cues per character | 256; 16 |
 | Actors (characters and props); handle length | 256; 64 bytes |
 | `on` lines; areas per line; queued events | 2048; 16; 16 |
@@ -1467,7 +1510,7 @@ error, at compile or link time where it can be known.
    2. an unresolved name or path;
    3. a reference whose form doesn't match the declaration's kind (§3.4.4);
    4. an ambiguous bare `.x`, or an item name used twice in the story;
-   5. shadowing a visible name;
+   5. shadowing a visible name; declaring a name `true` or `false`;
    6. a bare self-name (§6.5.5), a self-timing `@picks_since` (§6.5.5);
    7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`,
       a text form without it, a marker outside inline logic, anything but `@shuffle` where an
@@ -1482,9 +1525,11 @@ error, at compile or link time where it can be known.
    6. a non-side card in a character; a side card no `with` names; `with` naming a card that
       isn't a side card;
    7. a `go` setting that doesn't name a variable of the target area;
-   8. a constant or folder variable whose starting value isn't computable at start; a cycle of
-      constants;
-   9. an `ask` in a routine.
+   8. a constant, or a starting value of a folder or character variable, that reaches a
+      variable, a history or a run built-in (§4.2); the error names what it reached and where;
+      a cycle of constants; link-time evaluation over its step or depth limit;
+   9. an `ask` in a routine;
+   10. an `extern routine` block with no rows (write the header alone).
 5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an
    `on` line; a key the event doesn't take; a folder-scope line naming a character of the same
    folder, or a root line naming any character; two lines for one event and key in one
@@ -1500,7 +1545,7 @@ these as information (§12.5.2).
 
 ### 13.3 Run-time errors
 
-1. A type error (§6.4), including a condition that isn't yes/no.
+1. A type error (§6.4), including a condition that isn't a truth value.
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cards per step, depth, sizes).
@@ -1533,11 +1578,11 @@ PUNCT    = "(" | ")" | "[" | "]" | "," | ":" | "=" | "==" | "!=" | "<" | "<=" | 
          | "+" | "-" | "*" | "/" .
 KEYWORD  = "actor" | "again" | "also" | "and" | "area" | "ask" | "bark" | "card"
          | "character" | "const" | "do" | "else" | "end" | "finish" | "function" | "go"
-         | "has" | "extern" | "if" | "enum" | "lacks" | "needs" | "no" | "not" | "on" | "once"
-         | "or" | "routine" | "say" | "side" | "var" | "wants" | "with" | "yes" .
+         | "has" | "extern" | "if" | "enum" | "lacks" | "needs" | "not" | "on" | "once"
+         | "or" | "routine" | "say" | "side" | "var" | "wants" | "with" .
 ```
 
-The 34 keywords. An IDENT is never a KEYWORD; `@"word"` makes any word an IDENT.
+The 32 keywords. An IDENT is never a KEYWORD; `@"word"` makes any word an IDENT.
 
 ### 14.2 Line text (second scanner)
 
@@ -1573,7 +1618,9 @@ function  = "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
 params    = "(" [ IDENT { "," IDENT } ] ")" .
-routine   = [ "extern" ] "routine" IDENT [ params ] { routine_row } "end" "routine" .
+routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
+          | "extern" "routine" IDENT [ params ] { NOTE }
+            [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
 routine_row = simple | if_group | vary_group .              (* no ask in a routine *)
 area      = "area" IDENT [ "bark" ] [ BUILTIN ] { var } { card } "end" "area" .
 character = "character" IDENT PROSE { TAG | NOTE } [ "actor" STRING ]
@@ -1625,13 +1672,16 @@ comparison = sum [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" | "has" | "lacks" ) s
 sum        = product { ( "+" | "-" ) product } .
 product    = unary { ( "*" | "/" ) unary } .
 unary      = { "-" } primary .
-primary    = INT | FLOAT | STRING | "yes" | "no" | item | set | "(" expr ")"
+primary    = INT | FLOAT | STRING | item | set | "(" expr ")"
            | path [ args ] | BUILTIN args .
 path       = IDENT { DOT_NAME } .
 args       = "(" [ expr { "," expr } ] ")" .
 item       = DOT_NAME [ DOT_NAME ] .                  (* .x, .Enum, .Enum.x *)
 set        = "[" [ expr { "," expr } ] "]" .
 ```
+
+`true` and `false` are paths: the parser reads them as any name, and name resolution finds the
+predeclared truth values (§2.5).
 
 ---
 
@@ -1656,6 +1706,7 @@ set        = "[" [ expr { "," expr } ] "]" .
 | Variation group goes on | `else` or not | 1 |
 | `ask` goes on | `do`/`say` or `end` | 1 |
 | Function: one line or table | `=` vs `if` | 1 |
+| Extern routine: body or not | a row start, or a declaration keyword or end of file | 1 |
 | Function value: expression or text line | PROSE or an expression start | 1 |
 | Table line | `else` `if` vs `else` `:` | 2 |
 | Answer: key or not; list goes on | `(` or `:`; `or` or not | 1 |
@@ -1696,7 +1747,7 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
   token kinds of their own, so neither joins a text run.
 - 2.4: a line starting with a line sigil is that token; any other line is code, read by its
   first keyword, name or built-in (§15).
-- 2.5: 34 keywords, reserved everywhere, escaped with `@"..."` (§2.5). A dot name is one token
+- 2.5: 32 keywords, reserved everywhere, escaped with `@"..."` (§2.5). A dot name is one token
   and never a keyword; built-ins start with `@` and reserve no names (§2.4).
 - 2.6: in code each character has one meaning (`/` is division, `.` starts a dot name). In line
   text `{ } \` are special everywhere, and `/` between text choices is the one exception.
@@ -1733,7 +1784,7 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 
 **§5 Small language, data-oriented implementation.**
 
-- 5.1: 5 line sigils, 34 keywords, one card template, the rows of §5, one inline shape with a
+- 5.1: 5 line sigils, 32 keywords, one card template, the rows of §5, one inline shape with a
   built-in head. Rare forms are built-ins, not keywords.
 - 5.2: tokens and nodes as struct-of-arrays with `u32` indices, every size limited (§13.1).
 - 5.3: the four samples are written in this design (see the top of this document).
@@ -1742,19 +1793,19 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 explicit parser stack; `not` binding looser than comparisons; dynamic types with each
 variable keeping its starting type; `+` converting to text; `.name` as one token; a folder as
 a namespace with nothing imported; `function` and `routine` instead of one `fn`. All hold
-here, and so do the two newest rows:
+here, and so does the newest row:
 
-- `true`, `false` → `yes`, `no`: "Writers say a thing happened or not; `needs not ticket` and
-  `= yes` read as English" (§6.3; `yes` and `no` are keywords, §2.5).
 - built-ins in camelCase → snake_case (`@picks_since`, `@random_item`): "One naming style for
   everything a writer types, as TigerStyle names functions" (§7: every built-in is
   snake_case, as every keyword and every name in the samples).
 
 Zig's own words are kept where kreate has the same idea: `const`, `var`, `enum` and `extern`
-(§2.5).
+(§2.5). Truth values match Zig with no departure: `true` and `false`, predeclared names, not
+keywords (§2.5, §6.3).
 
-**Decided questions** (goals): the namespaces (§3), with "`.Enum` every item of an enum" and
-"Enums and items have their own namespace" (§3.3, §3.5); the sigils (§2); and the ink
+**Decided questions** (goals): the namespaces (§3), with "`.Enum` every item of an enum",
+"read as a value is `true` once it has played, been picked or been visited" and "Enums and
+items have their own namespace" (§3.3, §3.5, §6.5); the sigils (§2); and the ink
 features (§17) are this spec's.
 
 ---
@@ -1766,6 +1817,7 @@ Each ink capability the design samples use, and what it becomes:
 | ink | kreate |
 |---|---|
 | Plain text | `\|` text line, one output line each |
+| `true`, `false` | `true`, `false`, the same predeclared names |
 | `//`, `/* */` | `//` only; a block comment becomes a run of `//` lines |
 | Global tags | `#` lines at the top of `story.krt`: story tags, also given to the first line |
 | Knot tags | `#` lines at the top of the area's first card |
@@ -1835,21 +1887,26 @@ Not grammar: rules for writing that the tools and reviewers check.
 
 1. **Name an option for what the player did:** `bought_lantern`, `haggled`, `promised_wave`,
    not `lantern`. `needs oskar_stall.herring` would read as "has a herring"; it would mean
-   "bought one once", and stay yes after the fish is gone. Write `oskar_stall.bought_herring`.
-2. **Write `once` wherever an option must never come back,** even where the story's shape
+   "bought one once", and stay `true` after the fish is gone. Write `oskar_stall.bought_herring`.
+2. **Prefer a history to a flag variable.** `do bought_ticket once ? Pay the fare` and
+   `needs not bought_ticket` say what happened, where it happened; a `var ticket = false` set
+   in one option and read in another says the same thing in three places. Any name is fine
+   for an option, even a word like `yes`: `do yes ? Yes, I'll help` is read later as
+   `talk_mara.yes`.
+3. **Write `once` wherever an option must never come back,** even where the story's shape
    already makes it so (a story that is one visit long). The intent then stands at the line,
    and splitting a room into its own area later changes nothing.
-3. **Write whole sentences, not glued parts.** Each sentence is one unit for translators. Write
+4. **Write whole sentences, not glued parts.** Each sentence is one unit for translators. Write
    `| You paid {n} {@plural(n): coin / coins}, your last.` and the other case as a second
    line under a condition, rather than one head glued to two tails.
-4. **Call an area that answers `talk` a conversation;** the dock does. Name conversations
+5. **Call an area that answers `talk` a conversation;** the dock does. Name conversations
    apart from their characters (`talk_mara`, `wren_stall`).
-5. **One level, one file to start with:** `market/market.krt` next to `market.tscn`. Move a
+6. **One level, one file to start with:** `market/market.krt` next to `market.tscn`. Move a
    character into its own file when it grows past about 200 lines, speaks in several levels or
    gets its own writer.
-6. **A question asked from two places** is written twice, each copy guarded with the other's
+7. **A question asked from two places** is written twice, each copy guarded with the other's
    history (§5.8.7).
-7. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 34
+8. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 32
    keywords; the diagnostic suggests `(@"bark")`, but another word reads better.
 
 ---
@@ -1873,7 +1930,7 @@ something to show.
 **A card** has a name and ends with `end card`. A line starting with `|` is narration; a line
 starting with a name and `:` is spoken by that character, with an optional cue for the actor.
 A `|` line right after a spoken line is narration again: every spoken line names its speaker.
-A cue is any word except the 34 keywords (`(barking)`, not `(bark)`):
+A cue is any word except the 32 keywords (`(barking)`, not `(bark)`):
 
 ```
 card greeting
@@ -1908,8 +1965,9 @@ offering its options after its text has played.
   always there.
 - `needs coins >= 5` under an option hides it until it holds. `wants coins >= 5` shows it
   greyed out instead; an `else:` line under it says what happens if the player picks it anyway.
-- An option with nothing after `do` is the way out: it is taken by itself when nothing else
-  can be picked, also when every option left is greyed out.
+- An option with nothing after `do` is the way out: it is taken by itself when no other
+  option is shown. Greyed-out options are shown, so a menu that can grey out every option
+  needs a plain way out, such as `do ? Leave`.
 - Give an option a name to ask about it later: `do wander ? Walk along the pier`.
 
 **A question inside an answer** goes right where it is asked:
@@ -1948,16 +2006,16 @@ The first one that has something to show plays. `actor "Wren"` links Wren to her
 game: the Kreate dock writes it for you when you link the node.
 
 **What the story remembers.** List what you want to keep track of, with its starting value:
-`var coins = 7`, `var ticket = no`. Change it inside cards and options:
+`var coins = 7`, `var feud = 0`. Change it inside cards and options:
 
 ```
         coins - 5
-        ticket = yes
+        feud + 1
         mara.trust + 1
 ```
 
-Every card, option and conversation also remembers itself: `pier.gulls` is yes once the player
-picked "Watch the gulls"; `@times(booth)` is how often the booth card came up;
+Every card, option and conversation also remembers itself: `pier.gulls` is `true` once the
+player picked "Watch the gulls"; `@times(booth)` is how often the booth card came up;
 `@picks_since(talk_mara)` is how many choices ago this conversation began.
 
 **Lines that depend on something.** Put `if …:` in front of a line. `else if` and `else` lines
@@ -2017,15 +2075,19 @@ Details the round-8 decisions didn't spell out, settled while writing this spec.
 4. Queued events are part of the saved state (§8.1.8).
 5. A stand-alone reader of a folder story starts at the first area of `story.krt` (§8.2.1).
 6. A character's side card counts the visits of the area it joins (§8.3.3).
-7. Greyed options keep a card drawable; the fallback is taken whenever no shown option can be
-   picked; without one, the dock warns that the card can trap the player (§8.5.5).
-8. Enum keys in `on` lines; the most specific matching line answers alone (§8.7.2).
-9. The event queue holds 16 events; one more is refused as `busy` (§8.7.5).
-10. `on happen(.x)` is per level: the loaded level's line, else the root's (§8.9.3).
-11. A bark without a speaker is shown as the game chooses (§12.2.3).
-12. Constants replace cards.md's starting-value formulas: starting values are literals,
-    items, sets and constants (§4.2).
-13. Built-ins come in three classes: values, text forms and markers (§6.2).
+7. Greyed options are shown and keep a card drawable; the fallback is taken only when no
+   option is shown; a card that can show only greyed options needs a titled exit without
+   `wants`, or the dock warns (§8.5.5).
+8. The event queue holds 16 events; one more is refused as `busy` (§8.7.5).
+9. `on happen(.x)` is per level: the loaded level's line, else the root's (§8.9.3).
+10. A bark without a speaker is shown as the game chooses (§12.2.3).
+11. Constants are worked out at link time and may call functions and value built-ins that
+    read only constants, literals and parameters; folder and character variables' starting
+    values follow the same rules (§4.2).
+12. Built-ins come in three classes: values, text forms and markers (§6.2).
+13. `true` and `false` are predeclared names, not keywords (§2.5).
+14. An extern routine may be declared without a body: it then does nothing when unbound
+    (§4.5).
 
 ---
 

@@ -51,7 +51,7 @@ th{color:var(--mute);font-weight:600}
 padding:12px 16px;margin:10px 0}.card h3{margin:0 0 .3rem}.card p{margin:.3rem 0}
 .id{font:600 .8rem ui-monospace,monospace;color:var(--acc);background:var(--accbg);
 padding:1px 7px;border-radius:4px;flex:none}
-</style></head><body><main><div class="narrow"><h1>kreate samples: ink, cards.md, final design</h1><p class="lead">Every sample in the three versions, side by side. ink is the reference; <b>cards.md</b> is today's design document; <b>final</b> is <code>design/explorations/round8-final/DESIGN.md</code> (round 8). The harbour, market and fair are one story in the final design. Checked by reading only: no parser exists.</p><p><b>The final design's 34 keywords:</b> <code>actor</code> <code>again</code> <code>also</code> <code>and</code> <code>area</code> <code>ask</code> <code>bark</code> <code>card</code> <code>character</code> <code>const</code> <code>do</code> <code>else</code> <code>end</code> <code>enum</code> <code>extern</code> <code>finish</code> <code>function</code> <code>go</code> <code>has</code> <code>if</code> <code>lacks</code> <code>needs</code> <code>no</code> <code>not</code> <code>on</code> <code>once</code> <code>or</code> <code>routine</code> <code>say</code> <code>side</code> <code>var</code> <code>wants</code> <code>with</code> <code>yes</code>. Rare forms are <code>@</code> built-ins: variations, counts, <code>@plural</code>, <code>@pause</code>, <code>@em</code>, <code>@mod</code>.</p><nav><a href="#s01">01 Last ferry</a><a href="#s02">02 Market days</a><a href="#s03">03 Lighthouse night</a><a href="#s04">04 Lantern fair</a><a href="#sh">Harbour level</a><a href="#sm">Market level</a><a href='#spots'>Weak spots</a><a href='#gaps'>Gaps</a></nav></div><section class="sample" id="s01"><h2>01 Last ferry <span class="kind">Linear conversation</span></h2><ul class="stats"><li><b>ink</b>: 100 lines, 76 code</li><li><b>cards.md</b>: 170 lines, 99 code, 89 keyword uses</li><li><b>final</b>: 217 lines, 101 code, 95 keyword uses</li></ul><div class="grid g3"><div class="col"><div class="lbl">ink</div><div class="file">01_last_ferry.ink</div><pre><span class="n">1</span><span class="c">// 01_last_ferry.ink: level 1, content, choices and weave.</span>
+</style></head><body><main><div class="narrow"><h1>kreate samples: ink, cards.md, final design</h1><p class="lead">Every sample in the three versions, side by side. ink is the reference; <b>cards.md</b> is today's design document; <b>final</b> is <code>design/explorations/round8-final/DESIGN.md</code> (round 8). The harbour, market and fair are one story in the final design. Checked by reading only: no parser exists.</p><p><b>The final design's 32 keywords:</b> <code>actor</code> <code>again</code> <code>also</code> <code>and</code> <code>area</code> <code>ask</code> <code>bark</code> <code>card</code> <code>character</code> <code>const</code> <code>do</code> <code>else</code> <code>end</code> <code>enum</code> <code>extern</code> <code>finish</code> <code>function</code> <code>go</code> <code>has</code> <code>if</code> <code>lacks</code> <code>needs</code> <code>not</code> <code>on</code> <code>once</code> <code>or</code> <code>routine</code> <code>say</code> <code>side</code> <code>var</code> <code>wants</code> <code>with</code>. Rare forms are <code>@</code> built-ins: variations, counts, <code>@plural</code>, <code>@pause</code>, <code>@em</code>, <code>@mod</code>.</p><nav><a href="#s01">01 Last ferry</a><a href="#s02">02 Market days</a><a href="#s03">03 Lighthouse night</a><a href="#s04">04 Lantern fair</a><a href="#sh">Harbour level</a><a href="#sm">Market level</a><a href='#spots'>Weak spots</a><a href='#gaps'>Gaps</a></nav></div><section class="sample" id="s01"><h2>01 Last ferry <span class="kind">Linear conversation</span></h2><ul class="stats"><li><b>ink</b>: 100 lines, 76 code</li><li><b>cards.md</b>: 170 lines, 99 code, 89 keyword uses</li><li><b>final</b>: 217 lines, 101 code, 95 keyword uses</li></ul><div class="grid g3"><div class="col"><div class="lbl">ink</div><div class="file">01_last_ferry.ink</div><pre><span class="n">1</span><span class="c">// 01_last_ferry.ink: level 1, content, choices and weave.</span>
 <span class="n">2</span><span class="c">//</span>
 <span class="n">3</span><span class="c">// A short, mostly linear conversation: the kind of script most ink is.</span>
 <span class="n">4</span><span class="c">// Covers: text, line and block comments, global/knot/line/choice tags, knots,</span>
@@ -380,7 +380,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">59</span>    <b class="k">do</b> wander <b class="k">once</b> <span class="t">? Walk along the pier first</span>
 <span class="n">60</span>        <b class="k">go</b> pier
 <span class="n">61</span>
-<span class="n">62</span><span class="c">    // `pier.gulls`: yes once the reader has watched the gulls. ink's `*`:</span>
+<span class="n">62</span><span class="c">    // `pier.gulls`: true once the reader has watched the gulls. ink's `*`:</span>
 <span class="n">63</span><span class="c">    // only the second visit can offer it, so it would be once anyway; `once`</span>
 <span class="n">64</span><span class="c">    // says so at the line (guide rule: write `once` where it must not return).</span>
 <span class="n">65</span>    <b class="k">do</b> <b class="k">once</b> <span class="t">? Ask the clerk about the gulls</span>
@@ -535,7 +535,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">214</span>        <b class="k">finish</b>
 <span class="n">215</span><b class="k">end</b> <b class="k">card</b>
 <span class="n">216</span>
-<span class="n">217</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><section class="sample" id="s02"><h2>02 Market days <span class="kind">Numeric game loop</span></h2><ul class="stats"><li><b>ink</b>: 224 lines, 171 code</li><li><b>cards.md</b>: 266 lines, 162 code, 177 keyword uses</li><li><b>final</b>: 320 lines, 172 code, 188 keyword uses</li></ul><div class="grid g3"><div class="col"><div class="lbl">ink</div><div class="file">02_market_days.ink</div><pre><span class="n">1</span><span class="c">// 02_market_days.ink: level 2, state, logic and flow control.</span>
+<span class="n">217</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><section class="sample" id="s02"><h2>02 Market days <span class="kind">Numeric game loop</span></h2><ul class="stats"><li><b>ink</b>: 224 lines, 171 code</li><li><b>cards.md</b>: 266 lines, 162 code, 177 keyword uses</li><li><b>final</b>: 320 lines, 171 code, 183 keyword uses</li></ul><div class="grid g3"><div class="col"><div class="lbl">ink</div><div class="file">02_market_days.ink</div><pre><span class="n">1</span><span class="c">// 02_market_days.ink: level 2, state, logic and flow control.</span>
 <span class="n">2</span><span class="c">//</span>
 <span class="n">3</span><span class="c">// A small trading loop over several days: the story is driven by numbers and</span>
 <span class="n">4</span><span class="c">// by the host, not by a fixed branch structure.</span>
@@ -1030,7 +1030,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">5</span><span class="c">//</span>
 <span class="n">6</span><span class="c">// A small trading loop over several days: the story is driven by numbers and</span>
 <span class="n">7</span><span class="c">// by the host, not by a fixed branch structure.</span>
-<span class="n">8</span><span class="c">// Covers: `var` declarations (whole number, decimal, yes/no, item),</span>
+<span class="n">8</span><span class="c">// Covers: `var` declarations (whole number, decimal, true/false, item),</span>
 <span class="n">9</span><span class="c">// `const` declarations, an enum in place of numbered</span>
 <span class="n">10</span><span class="c">// constants, arithmetic (+ - * / @mod, whole/decimal mixing), comparisons</span>
 <span class="n">11</span><span class="c">// and and/or/not, effect lines (= + -), functions (one-line and table, called</span>
@@ -1046,7 +1046,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">21</span><span class="c">// Written for translation: everything the reader sees is a `|` or `?` line,</span>
 <span class="n">22</span><span class="c">// also where a function gives back text; quoted strings are code only. So the</span>
 <span class="n">23</span><span class="c">// customers are items, shown through `name_of`, and `stall_name has "Spice"`</span>
-<span class="n">24</span><span class="c">// became the yes/no variable `sells_spice`.</span>
+<span class="n">24</span><span class="c">// became the true/false variable `sells_spice`.</span>
 <span class="n">25</span><span class="c">//</span>
 <span class="n">26</span><span class="c">// Where the work lives: cards hold what the reader sees and simple effect</span>
 <span class="n">27</span><span class="c">// lines. Anything computed is a function; anything reused is a routine.</span>
@@ -1067,8 +1067,8 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">42</span><b class="k">var</b> stock = 3
 <span class="n">43</span><b class="k">var</b> reputation = 0
 <span class="n">44</span><b class="k">var</b> weather_mood = 0.5
-<span class="n">45</span><b class="k">var</b> sells_spice = <b class="k">yes</b>
-<span class="n">46</span><b class="k">var</b> sold_out_once = <b class="k">no</b>
+<span class="n">45</span><b class="k">var</b> sells_spice = true
+<span class="n">46</span><b class="k">var</b> sold_out_once = false
 <span class="n">47</span><b class="k">var</b> best_buyer = .nobody
 <span class="n">48</span><b class="k">var</b> customers_today = 0
 <span class="n">49</span><span class="c">// NOTE: ink's `VAR finale = -&gt; poor_ending` is gone. Areas are places, not</span>
@@ -1127,9 +1127,9 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">102</span><span class="c">// Routines: effect lines used in more than one place.</span>
 <span class="n">103</span><span class="c">// ---------------------------------------------------------------------------</span>
 <span class="n">104</span>
-<span class="n">105</span><span class="c">// The host binds play_sound. The body is the fallback, used when it does not.</span>
-<span class="n">106</span><b class="k">extern</b> <b class="k">routine</b> play_sound(name)
-<span class="n">107</span><b class="k">end</b> <b class="k">routine</b>
+<span class="n">105</span><span class="c">// The host binds play_sound. Declared without a body, it does nothing when</span>
+<span class="n">106</span><span class="c">// the host doesn't bind it (ink's fallback was empty too).</span>
+<span class="n">107</span><b class="k">extern</b> <b class="k">routine</b> play_sound(name)
 <span class="n">108</span>
 <span class="n">109</span><span class="c">// NOTE: ink's `lower(ref amount, by)` is gone: there are no references. The</span>
 <span class="n">110</span><span class="c">// discount option changes `offer` with one effect line.</span>
@@ -1143,7 +1143,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">118</span><span class="c">// the routine and the option that used it, so the caller's later lines</span>
 <span class="n">119</span><span class="c">// never run.</span>
 <span class="n">120</span><b class="k">routine</b> check_stock
-<span class="n">121</span>    <b class="k">if</b> stock &lt;= 0: sold_out_once = <b class="k">yes</b>
+<span class="n">121</span>    <b class="k">if</b> stock &lt;= 0: sold_out_once = true
 <span class="n">122</span>        <b class="k">also</b>: <b class="k">go</b> sold_out
 <span class="n">123</span><b class="k">end</b> <b class="k">routine</b>
 <span class="n">124</span>
@@ -2193,7 +2193,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">288</span><b class="k">card</b> tobin <b class="k">side</b>
 <span class="n">289</span>    <b class="k">needs</b> people_here <b class="k">has</b> .Tobin
 <span class="n">290</span>
-<span class="n">291</span><span class="c">    // `listened`: yes once the reader has picked Listen on the stairs.</span>
+<span class="n">291</span><span class="c">    // `listened`: true once the reader has picked Listen on the stairs.</span>
 <span class="n">292</span>    <b class="k">do</b> <b class="k">once</b> <span class="t">? Ask Tobin about the bell</span>
 <span class="n">293</span>        <span class="t">| 'Wreck bell,' he said. 'Means someone's out there.' {if listened: I'd heard it too.}</span>
 <span class="n">294</span>        told + .Tobin
@@ -3491,7 +3491,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">343</span>    <b class="k">else</b>: market.wren: (sharp) <span class="t">| I'm not selling tonight. I'm {@em: looking}.</span>
 <span class="n">344</span><b class="k">end</b> <b class="k">card</b>
 <span class="n">345</span>
-<span class="n">346</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><section class="sample" id="sh"><h2>Harbour level <span class="kind">Showcase, no ink</span></h2><ul class="stats"><li><b>cards.md</b>: 163 lines, 76 code, 68 keyword uses</li><li><b>final</b>: 200 lines, 67 code, 71 keyword uses</li></ul><div class="grid g2"><div class="col"><div class="lbl">cards.md</div><div class="file">harbour.krt</div><pre><span class="n">1</span><span class="c">// harbour.krt: the Screenplay+ showcase's harbour level (story.krt,</span>
+<span class="n">346</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><section class="sample" id="sh"><h2>Harbour level <span class="kind">Showcase, no ink</span></h2><ul class="stats"><li><b>cards.md</b>: 163 lines, 76 code, 68 keyword uses</li><li><b>final</b>: 197 lines, 64 code, 67 keyword uses</li></ul><div class="grid g2"><div class="col"><div class="lbl">cards.md</div><div class="file">harbour.krt</div><pre><span class="n">1</span><span class="c">// harbour.krt: the Screenplay+ showcase's harbour level (story.krt,</span>
 <span class="n">2</span><span class="c">// harbour/mara.krt and harbour/pip.krt), written in today's design/cards.md.</span>
 <span class="n">3</span><span class="c">//</span>
 <span class="n">4</span><span class="c">// Same text and behaviour as far as cards.md allows. `// GAP:` marks what</span>
@@ -3700,25 +3700,24 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">45</span><span class="c">// A non-bark event that arrives during a run waits until the run ends.</span>
 <span class="n">46</span>
 <span class="n">47</span><b class="k">var</b> coins = 7
-<span class="n">48</span><b class="k">var</b> ticket = <b class="k">no</b>
-<span class="n">49</span>
-<span class="n">50</span><span class="c">// What the player carries. The goods are game-wide, so the enum is here; a</span>
-<span class="n">51</span><span class="c">// level adds its own (`enum FairGoods: .lantern` in the fair). The game keeps</span>
-<span class="n">52</span><span class="c">// `carrying` in step with its bag (set_value); without a game, the rows of</span>
-<span class="n">53</span><span class="c">// give and take do it. The player starts with a ribbon.</span>
-<span class="n">54</span><b class="k">enum</b> Goods: .pepper, .herring, .roll, .ribbon
-<span class="n">55</span><b class="k">var</b> carrying = .ribbon
-<span class="n">56</span>
-<span class="n">57</span><span class="c">// The game puts the item in the player's bag, or takes it out. Bound by the</span>
-<span class="n">58</span><span class="c">// game, these rows don't run; unbound (a test run, the stand-alone reader),</span>
-<span class="n">59</span><span class="c">// they keep `carrying` right.</span>
-<span class="n">60</span><b class="k">extern</b> <b class="k">routine</b> give(what)
-<span class="n">61</span>    carrying + what
-<span class="n">62</span><b class="k">end</b> <b class="k">routine</b>
-<span class="n">63</span>
-<span class="n">64</span><b class="k">extern</b> <b class="k">routine</b> take(what)
-<span class="n">65</span>    carrying - what
-<span class="n">66</span><b class="k">end</b> <b class="k">routine</b></pre><div class="file">harbour.krt</div><pre><span class="n">1</span><span class="c">// harbour/harbour.krt: the harbour level, namespace `harbour`, scene</span>
+<span class="n">48</span>
+<span class="n">49</span><span class="c">// What the player carries. The goods are game-wide, so the enum is here; a</span>
+<span class="n">50</span><span class="c">// level adds its own (`enum FairGoods: .lantern` in the fair). The game keeps</span>
+<span class="n">51</span><span class="c">// `carrying` in step with its bag (set_value); without a game, the rows of</span>
+<span class="n">52</span><span class="c">// give and take do it. The player starts with a ribbon.</span>
+<span class="n">53</span><b class="k">enum</b> Goods: .pepper, .herring, .roll, .ribbon
+<span class="n">54</span><b class="k">var</b> carrying = .ribbon
+<span class="n">55</span>
+<span class="n">56</span><span class="c">// The game puts the item in the player's bag, or takes it out. Bound by the</span>
+<span class="n">57</span><span class="c">// game, these rows don't run; unbound (a test run, the stand-alone reader),</span>
+<span class="n">58</span><span class="c">// they keep `carrying` right.</span>
+<span class="n">59</span><b class="k">extern</b> <b class="k">routine</b> give(what)
+<span class="n">60</span>    carrying + what
+<span class="n">61</span><b class="k">end</b> <b class="k">routine</b>
+<span class="n">62</span>
+<span class="n">63</span><b class="k">extern</b> <b class="k">routine</b> take(what)
+<span class="n">64</span>    carrying - what
+<span class="n">65</span><b class="k">end</b> <b class="k">routine</b></pre><div class="file">harbour.krt</div><pre><span class="n">1</span><span class="c">// harbour/harbour.krt: the harbour level, namespace `harbour`, scene</span>
 <span class="n">2</span><span class="c">// harbour.tscn. Round 8, the final design (DESIGN.md). Text and behaviour as</span>
 <span class="n">3</span><span class="c">// in round 5. Checked by reading only; no parser exists.</span>
 <span class="n">4</span><span class="c">//</span>
@@ -3772,35 +3771,33 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">52</span>        <b class="k">end</b> <b class="k">ask</b>
 <span class="n">53</span>        mara: <span class="t">| Think on it.</span>
 <span class="n">54</span>
-<span class="n">55</span><span class="c">    // Once per conversation, but `needs not ticket` hides it for good once</span>
-<span class="n">56</span><span class="c">    // the ticket is bought.</span>
-<span class="n">57</span>    <b class="k">do</b> <span class="t">? Pay the fare</span>
+<span class="n">55</span><span class="c">    // Once in the story: the option's history is the ticket. Elsewhere,</span>
+<span class="n">56</span><span class="c">    // `harbour.talk_mara.bought_ticket` says the fare was paid; no flag needed.</span>
+<span class="n">57</span>    <b class="k">do</b> bought_ticket <b class="k">once</b> <span class="t">? Pay the fare</span>
 <span class="n">58</span>        <b class="k">needs</b> coins &gt;= 5
-<span class="n">59</span>        <b class="k">needs</b> <b class="k">not</b> ticket
-<span class="n">60</span>        coins - 5
-<span class="n">61</span>        ticket = <b class="k">yes</b>
-<span class="n">62</span>        mara: <span class="t">| Aboard, then.</span>
-<span class="n">63</span><span class="c">        /// Nautical and curt; Mara is not friendly yet.</span>
-<span class="n">64</span>        <b class="k">if</b> mara.trust &gt;= 1: mara: (warm) <span class="t">| Glad it's you.</span>
-<span class="n">65</span>            <b class="k">also</b>: mara.trust + 1
-<span class="n">66</span>
-<span class="n">67</span><span class="c">    // Once in the whole story.</span>
-<span class="n">68</span>    <b class="k">do</b> <b class="k">once</b> <span class="t">? Show the gull feather</span>
-<span class="n">69</span>        <b class="k">needs</b> mara.trust &gt;= 2
-<span class="n">70</span>        mara: <span class="t">| My brother's. Keep it.</span>
-<span class="n">71</span>
-<span class="n">72</span><span class="c">    // Pip joins the menu here, from his own file (pip.krt, same folder).</span>
-<span class="n">73</span>    <b class="k">with</b> pip.on_pier
-<span class="n">74</span>
-<span class="n">75</span>    <b class="k">do</b> <span class="t">? Leave</span>
-<span class="n">76</span><span class="c">        // `@picks_since(talk_mara)` counts the picks since this conversation</span>
-<span class="n">77</span><span class="c">        // started, the nested answer and this pick included.</span>
-<span class="n">78</span>        <b class="k">if</b> <span class="b">@picks_since</span>(talk_mara) &gt; 2: mara: <span class="t">| Finally.</span>
-<span class="n">79</span>        <b class="k">else</b>: mara: <span class="t">| Already?</span>
-<span class="n">80</span>        <b class="k">finish</b>
-<span class="n">81</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">82</span>
-<span class="n">83</span><b class="k">end</b> <b class="k">area</b></pre><div class="file">pip.krt</div><pre><span class="n">1</span><span class="c">// harbour/pip.krt: Pip, a kid at the harbour, and every line he has outside</span>
+<span class="n">59</span>        coins - 5
+<span class="n">60</span>        mara: <span class="t">| Aboard, then.</span>
+<span class="n">61</span><span class="c">        /// Nautical and curt; Mara is not friendly yet.</span>
+<span class="n">62</span>        <b class="k">if</b> mara.trust &gt;= 1: mara: (warm) <span class="t">| Glad it's you.</span>
+<span class="n">63</span>            <b class="k">also</b>: mara.trust + 1
+<span class="n">64</span>
+<span class="n">65</span><span class="c">    // Once in the whole story.</span>
+<span class="n">66</span>    <b class="k">do</b> <b class="k">once</b> <span class="t">? Show the gull feather</span>
+<span class="n">67</span>        <b class="k">needs</b> mara.trust &gt;= 2
+<span class="n">68</span>        mara: <span class="t">| My brother's. Keep it.</span>
+<span class="n">69</span>
+<span class="n">70</span><span class="c">    // Pip joins the menu here, from his own file (pip.krt, same folder).</span>
+<span class="n">71</span>    <b class="k">with</b> pip.on_pier
+<span class="n">72</span>
+<span class="n">73</span>    <b class="k">do</b> <span class="t">? Leave</span>
+<span class="n">74</span><span class="c">        // `@picks_since(talk_mara)` counts the picks since this conversation</span>
+<span class="n">75</span><span class="c">        // started, the nested answer and this pick included.</span>
+<span class="n">76</span>        <b class="k">if</b> <span class="b">@picks_since</span>(talk_mara) &gt; 2: mara: <span class="t">| Finally.</span>
+<span class="n">77</span>        <b class="k">else</b>: mara: <span class="t">| Already?</span>
+<span class="n">78</span>        <b class="k">finish</b>
+<span class="n">79</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">80</span>
+<span class="n">81</span><b class="k">end</b> <b class="k">area</b></pre><div class="file">pip.krt</div><pre><span class="n">1</span><span class="c">// harbour/pip.krt: Pip, a kid at the harbour, and every line he has outside</span>
 <span class="n">2</span><span class="c">// the fair. Round 8, the final design (DESIGN.md). Checked by reading only; no</span>
 <span class="n">3</span><span class="c">// parser exists.</span>
 <span class="n">4</span><span class="c">//</span>
@@ -3850,7 +3847,7 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">48</span>        <b class="k">do</b> asked_tip <b class="k">once</b> <span class="t">? Ask Pip for a tip</span>
 <span class="n">49</span>            pip: (cheerful) <span class="t">| Hilde's rolls are best before noon. And never haggle with Wren after lunch.</span>
 <span class="n">50</span>    <b class="k">end</b> <b class="k">card</b>
-<span class="n">51</span><b class="k">end</b> <b class="k">character</b></pre></div></div></section><section class="sample" id="sm"><h2>Market level <span class="kind">Showcase, no ink</span></h2><ul class="stats"><li><b>cards.md</b>: 294 lines, 186 code, 139 keyword uses</li><li><b>final</b>: 288 lines, 155 code, 152 keyword uses</li></ul><div class="grid g2"><div class="col"><div class="lbl">cards.md</div><div class="file">market.krt</div><pre><span class="n">1</span><span class="c">// market.krt: the Screenplay+ showcase's market level (market/square.krt,</span>
+<span class="n">51</span><b class="k">end</b> <b class="k">character</b></pre></div></div></section><section class="sample" id="sm"><h2>Market level <span class="kind">Showcase, no ink</span></h2><ul class="stats"><li><b>cards.md</b>: 294 lines, 186 code, 139 keyword uses</li><li><b>final</b>: 287 lines, 154 code, 150 keyword uses</li></ul><div class="grid g2"><div class="col"><div class="lbl">cards.md</div><div class="file">market.krt</div><pre><span class="n">1</span><span class="c">// market.krt: the Screenplay+ showcase's market level (market/square.krt,</span>
 <span class="n">2</span><span class="c">// wren.krt, oskar.krt, hilde.krt and Pip's market lines from</span>
 <span class="n">3</span><span class="c">// harbour/pip.krt), written in today's design/cards.md.</span>
 <span class="n">4</span><span class="c">//</span>
@@ -4179,255 +4176,254 @@ padding:1px 7px;border-radius:4px;flex:none}
 <span class="n">34</span><b class="k">on</b> enter(gate): standoff <b class="k">or</b> square
 <span class="n">35</span>
 <span class="n">36</span><span class="c">// Leaving the market is the game's business: it walks the player out to the</span>
-<span class="n">37</span><span class="c">// harbour road and loads the next scene.</span>
+<span class="n">37</span><span class="c">// harbour road and loads the next scene. No body: unbound, it does nothing.</span>
 <span class="n">38</span><b class="k">extern</b> <b class="k">routine</b> leave_market
-<span class="n">39</span><b class="k">end</b> <b class="k">routine</b>
-<span class="n">40</span>
-<span class="n">41</span><span class="c">// ---------------------------------------------------------------- the square</span>
-<span class="n">42</span>
-<span class="n">43</span><b class="k">area</b> square
-<span class="n">44</span>
-<span class="n">45</span><span class="c">// Text shows once per visit. The crowd line is picked anew on every return:</span>
-<span class="n">46</span><span class="c">// each line once per round, in a new order each round, never twice in a row.</span>
-<span class="n">47</span><b class="k">card</b> noise
-<span class="n">48</span>    <span class="t">| The market was all noise: carts, gulls and a hundred bargains at once.</span>
-<span class="n">49</span>    <span class="b">@shuffle</span>: <span class="t">| A boy ran past with a crate of onions.</span>
-<span class="n">50</span>    <b class="k">else</b>: <span class="t">| Two women were arguing over the price of eggs.</span>
-<span class="n">51</span>    <b class="k">else</b>: <span class="t">| Somebody's dog had stolen a sausage and looked very proud of it.</span>
-<span class="n">52</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">53</span>
-<span class="n">54</span><span class="c">// The first visit only. Three characters talk across the aisle; each spoken</span>
-<span class="n">55</span><span class="c">// line reaches the node in that character's group (bubble, cue, voice).</span>
-<span class="n">56</span><b class="k">card</b> quarrel <b class="k">once</b>
-<span class="n">57</span>    <span class="t">| Across the aisle, the spice seller and the fishmonger were at it already.</span>
-<span class="n">58</span>    wren: (sharp) <span class="t">| Oskar! Your ice is melting into my saffron again.</span>
-<span class="n">59</span>    oskar: (booming) <span class="t">| Then move your saffron, Wren. The fish were here first.</span>
-<span class="n">60</span>    wren: (sharp) <span class="t">| The fish were here first because nobody else could stand the smell.</span>
-<span class="n">61</span>    oskar: (laughing) <span class="t">| Hear that? She counts my customers.</span>
-<span class="n">62</span>    <span class="t">| At the bread stall, an old woman dusted the flour off her hands.</span>
-<span class="n">63</span>    hilde: (dry) <span class="t">| Every morning. Like two gulls over one crust.</span>
-<span class="n">64</span>    feud + 1
-<span class="n">65</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">66</span>
-<span class="n">67</span><span class="c">// The menu: Pip from the harbour level, and two ways out. "Look around" hands</span>
-<span class="n">68</span><span class="c">// the player back to the game, in the square. Pip speaks here, so the market</span>
-<span class="n">69</span><span class="c">// scene needs a node in the group "Pip"; the dock finds that by following</span>
-<span class="n">70</span><span class="c">// `with`, `go` and `ask` from what this scene's events answer.</span>
-<span class="n">71</span><b class="k">card</b> around
-<span class="n">72</span>    <b class="k">with</b> harbour.pip.at_market
-<span class="n">73</span>
-<span class="n">74</span>    <b class="k">do</b> <span class="t">? Look around</span>
-<span class="n">75</span>        <b class="k">finish</b>
-<span class="n">76</span>
-<span class="n">77</span>    <b class="k">do</b> <span class="t">? Leave the market</span>
-<span class="n">78</span>        <span class="t">| You slipped out past the bread carts.</span>
-<span class="n">79</span>        leave_market()
-<span class="n">80</span>        <b class="k">finish</b>
-<span class="n">81</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">82</span>
-<span class="n">83</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">84</span>
-<span class="n">85</span><span class="c">// -------------------------------------------------------------- the standoff</span>
-<span class="n">86</span>
-<span class="n">87</span><span class="c">// Once in the story, when the feud has grown: both merchants at the player.</span>
-<span class="n">88</span><span class="c">// It is its own area so that three events reach it: the gate, and talking to</span>
-<span class="n">89</span><span class="c">// Wren or to Oskar (their `on talk` lines name it first). Once `face_off` has</span>
-<span class="n">90</span><span class="c">// played, a new visit here has nothing to show, so the standoff stops</span>
-<span class="n">91</span><span class="c">// answering and the next area in each line does. No flag needed.</span>
-<span class="n">92</span><b class="k">area</b> standoff
-<span class="n">93</span>
-<span class="n">94</span><span class="c">// The question comes at once, in the card's own rows; the rows after</span>
-<span class="n">95</span><span class="c">// `end ask` are ink's gather. Then nothing is left, so the run ends.</span>
-<span class="n">96</span><b class="k">card</b> face_off <b class="k">once</b>
-<span class="n">97</span>    <b class="k">needs</b> feud &gt;= 3
-<span class="n">98</span>    <span class="t">| Wren and Oskar both came out from behind their stalls and planted themselves in front of you.</span>
-<span class="n">99</span>    wren: (sharp) <span class="t">| You've bought from both of us. So say it.</span>
-<span class="n">100</span>    oskar: (booming) <span class="t">| Go on. Whose stall is the better one?</span>
-<span class="n">101</span>    <b class="k">ask</b>
-<span class="n">102</span>        <b class="k">do</b> <span class="t">? Side with Wren</span>
-<span class="n">103</span>            sided = .wren
-<span class="n">104</span>            oskar: (sulking) <span class="t">| Fine. See if she'll fillet your supper.</span>
-<span class="n">105</span>
-<span class="n">106</span>        <b class="k">do</b> <span class="t">? Side with Oskar</span>
-<span class="n">107</span>            sided = .oskar
-<span class="n">108</span>            wren: (hurt) <span class="t">| Herring over saffron. Remarkable.</span>
-<span class="n">109</span>
-<span class="n">110</span>        <b class="k">do</b> <span class="t">? Stay out of it</span>
-<span class="n">111</span>            sided = .neither
-<span class="n">112</span>            <span class="t">| You held up both hands and said nothing.</span>
-<span class="n">113</span>    <b class="k">end</b> <b class="k">ask</b>
-<span class="n">114</span><span class="c">    // Whatever the player said, Hilde steps in.</span>
-<span class="n">115</span>    <span class="t">| Old Hilde pushed between them with a tray of buns.</span>
-<span class="n">116</span>    hilde: (stern) <span class="t">| Enough, the pair of you. Eat something. You too, child.</span>
-<span class="n">117</span>    feud = 0
-<span class="n">118</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">119</span>
-<span class="n">120</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">121</span>
-<span class="n">122</span><span class="c">// ---------------------------------------------------------------------- Wren</span>
-<span class="n">123</span>
-<span class="n">124</span><span class="c">// Wren's body in a scene is the node in the group "Wren"; a cue plays the</span>
-<span class="n">125</span><span class="c">// node's animation of that name. To give her a new conversation, write its</span>
-<span class="n">126</span><span class="c">// area and put its name in her `on talk` line, where it should rank. The fair</span>
-<span class="n">127</span><span class="c">// answers for her with a line of its own (fair.krt), which replaces her own</span>
-<span class="n">128</span><span class="c">// lines while the fair's scene is loaded.</span>
-<span class="n">129</span><b class="k">character</b> wren
-<span class="n">130</span>    <span class="t">| Wren</span>
-<span class="n">131</span>    <b class="k">actor</b> "Wren"
-<span class="n">132</span>
-<span class="n">133</span>    <b class="k">on</b> talk: standoff <b class="k">or</b> wren_stall
-<span class="n">134</span>    <b class="k">on</b> use(.herring): wren_herring
-<span class="n">135</span><b class="k">end</b> <b class="k">character</b>
-<span class="n">136</span>
-<span class="n">137</span><span class="c">// Haggling: every haggle in this visit takes 2 coins off, down to 1.</span>
-<span class="n">138</span><b class="k">function</b> pepper_price = <span class="b">@max</span>(5 - 2 * <span class="b">@this_visit</span>(wren_stall.haggle), 1)
-<span class="n">139</span>
-<span class="n">140</span><b class="k">area</b> wren_stall
-<span class="n">141</span>
-<span class="n">142</span><span class="c">// The outcome of the standoff, remembered for good.</span>
-<span class="n">143</span><b class="k">card</b> hello
-<span class="n">144</span>    <b class="k">if</b> sided == .wren: wren: (warm) <span class="t">| There's my champion. Pepper for you?</span>
-<span class="n">145</span>    <b class="k">else</b> <b class="k">if</b> sided == .oskar: wren: (hurt) <span class="t">| Oh. Oskar's friend.</span>
-<span class="n">146</span>    <b class="k">else</b>: wren: <span class="t">| Pepper, saffron, cinnamon! Smell that.</span>
-<span class="n">147</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">148</span>
-<span class="n">149</span><span class="c">// Another character's history: Wren smells what was bought at Oskar's.</span>
-<span class="n">150</span><b class="k">card</b> fish_smell <b class="k">once</b>
-<span class="n">151</span>    <b class="k">needs</b> oskar_stall.bought_herring
-<span class="n">152</span>    wren: (disgusted) <span class="t">| Is that herring? You smell like Oskar's ice box.</span>
-<span class="n">153</span>    feud + 1
-<span class="n">154</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">155</span>
-<span class="n">156</span><b class="k">card</b> counter
-<span class="n">157</span>    <b class="k">do</b> bought_pepper <b class="k">again</b> <span class="t">? Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}</span>
-<span class="n">158</span>        <b class="k">needs</b> coins &gt;= pepper_price
-<span class="n">159</span>        coins - pepper_price
-<span class="n">160</span>        give(.pepper)
-<span class="n">161</span>        wren: (warm) <span class="t">| Mind your nose on the way home.</span>
-<span class="n">162</span>
-<span class="n">163</span>    <b class="k">do</b> haggle <b class="k">again</b> <span class="t">? Haggle</span>
-<span class="n">164</span>        <b class="k">needs</b> pepper_price &gt; 1
-<span class="n">165</span>        wren: (sharp) <span class="t">| {pepper_price} {@plural(pepper_price): coin / coins}, then. And I'm being generous.</span>
-<span class="n">166</span>
-<span class="n">167</span><span class="c">    // The player is standing in the square already; ending the conversation</span>
-<span class="n">168</span><span class="c">    // hands them back to the game there.</span>
-<span class="n">169</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
-<span class="n">170</span>        <b class="k">finish</b>
-<span class="n">171</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">172</span>
-<span class="n">173</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">174</span>
-<span class="n">175</span><span class="c">// The player holds a herring out to Wren (the game's inventory sends `use`).</span>
-<span class="n">176</span><span class="c">// Every `use` is a new visit and the text shows once per visit, so she says</span>
-<span class="n">177</span><span class="c">// it every time; then nothing is left and the run ends.</span>
-<span class="n">178</span><b class="k">area</b> wren_herring
-<span class="n">179</span>
-<span class="n">180</span><b class="k">card</b> shoo
-<span class="n">181</span>    wren: (disgusted) <span class="t">| Get that fish away from my saffron!</span>
-<span class="n">182</span>    feud + 1
-<span class="n">183</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">184</span>
-<span class="n">185</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">186</span>
-<span class="n">187</span><span class="c">// --------------------------------------------------------------------- Oskar</span>
-<span class="n">188</span>
-<span class="n">189</span><span class="c">// Two events reach Oskar: talking to him starts a conversation; coming near</span>
-<span class="n">190</span><span class="c">// him (an Area2D child of his node) plays a bark, one line over his head that</span>
-<span class="n">191</span><span class="c">// doesn't stop the player.</span>
-<span class="n">192</span><b class="k">character</b> oskar
-<span class="n">193</span>    <span class="t">| Oskar</span>
-<span class="n">194</span>    <b class="k">actor</b> "Oskar"
-<span class="n">195</span>
-<span class="n">196</span>    <b class="k">on</b> talk: standoff <b class="k">or</b> oskar_stall
-<span class="n">197</span>    <b class="k">on</b> near: oskar_calls
-<span class="n">198</span><b class="k">end</b> <b class="k">character</b>
-<span class="n">199</span>
-<span class="n">200</span><b class="k">area</b> oskar_stall
-<span class="n">201</span>
-<span class="n">202</span><span class="c">// The outcome of the standoff, remembered for good.</span>
-<span class="n">203</span><b class="k">card</b> hello
-<span class="n">204</span>    <b class="k">if</b> sided == .oskar: oskar: (booming) <span class="t">| My friend! The fattest herring, just for you.</span>
-<span class="n">205</span>    <b class="k">else</b> <b class="k">if</b> sided == .wren: oskar: (sulking) <span class="t">| Wren's champion. What do you want?</span>
-<span class="n">206</span>    <b class="k">else</b>: oskar: (booming) <span class="t">| Herring! Cod! Eel, if you're brave!</span>
-<span class="n">207</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">208</span>
-<span class="n">209</span><span class="c">// Another character's history: Oskar smells Wren's pepper on the player.</span>
-<span class="n">210</span><b class="k">card</b> pepper_nose <b class="k">once</b>
-<span class="n">211</span>    <b class="k">needs</b> wren_stall.bought_pepper
-<span class="n">212</span>    oskar: (laughing) <span class="t">| Pepper! You've been at Wren's. Don't sneeze on my fish.</span>
-<span class="n">213</span>    feud + 1
-<span class="n">214</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">215</span>
-<span class="n">216</span><b class="k">card</b> counter
-<span class="n">217</span>    <b class="k">do</b> bought_herring <b class="k">again</b> <span class="t">? Buy a herring for 2 coins</span>
-<span class="n">218</span>        <b class="k">needs</b> coins &gt;= 2
-<span class="n">219</span>        coins - 2
-<span class="n">220</span>        give(.herring)
-<span class="n">221</span>        oskar: <span class="t">| Wrapped in yesterday's news. Enjoy.</span>
-<span class="n">222</span>
-<span class="n">223</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
-<span class="n">224</span>        <b class="k">finish</b>
-<span class="n">225</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">226</span>
-<span class="n">227</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">228</span>
-<span class="n">229</span><span class="c">// A bark area: it only speaks, so no effects, options, `with`, `ask` or move.</span>
-<span class="n">230</span><span class="c">// Each bark is a new visit and plays one card, also while a conversation</span>
-<span class="n">231</span><span class="c">// waits; `@shuffle` takes each playable card once per round, in a new order</span>
-<span class="n">232</span><span class="c">// each round, never the same card twice in a row. How often</span>
-<span class="n">233</span><span class="c">// the game asks is the scene's business, not the story's.</span>
-<span class="n">234</span><b class="k">area</b> oskar_calls <b class="k">bark</b> <span class="b">@shuffle</span>
-<span class="n">235</span>
-<span class="n">236</span><b class="k">card</b> fresh
-<span class="n">237</span>    <b class="k">needs</b> sided != .wren
-<span class="n">238</span>    oskar: (booming) <span class="t">| Herring! Fresh herring!</span>
-<span class="n">239</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">240</span>
-<span class="n">241</span><b class="k">card</b> cod
-<span class="n">242</span>    <b class="k">needs</b> sided != .wren
-<span class="n">243</span>    oskar: (laughing) <span class="t">| Cod as long as your arm!</span>
-<span class="n">244</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">245</span>
-<span class="n">246</span><b class="k">card</b> sulk
-<span class="n">247</span>    <b class="k">needs</b> sided == .wren
-<span class="n">248</span>    oskar: (sulking) <span class="t">| Herring. For some people.</span>
-<span class="n">249</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">250</span>
-<span class="n">251</span><b class="k">end</b> <b class="k">area</b>
-<span class="n">252</span>
-<span class="n">253</span><span class="c">// --------------------------------------------------------------------- Hilde</span>
-<span class="n">254</span>
-<span class="n">255</span><span class="c">// A note after the name line belongs to the character: the tools copy it into</span>
-<span class="n">256</span><span class="c">// every translation unit of a line she speaks. Hilde is in no standoff line,</span>
-<span class="n">257</span><span class="c">// so talking to her always starts her bakery.</span>
-<span class="n">258</span><b class="k">character</b> hilde
-<span class="n">259</span>    <span class="t">| Old Hilde</span>
-<span class="n">260</span><span class="c">    /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.</span>
-<span class="n">261</span>    <b class="k">actor</b> "Hilde"
-<span class="n">262</span>
-<span class="n">263</span>    <b class="k">on</b> talk: hilde_stall
-<span class="n">264</span><b class="k">end</b> <b class="k">character</b>
-<span class="n">265</span>
-<span class="n">266</span><b class="k">area</b> hilde_stall
-<span class="n">267</span>
-<span class="n">268</span><span class="c">// Text shows once per visit; the variation moves on with every visit.</span>
-<span class="n">269</span><b class="k">card</b> hello
-<span class="n">270</span>    hilde: (warm) <span class="t">| {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}</span>
-<span class="n">271</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">272</span>
-<span class="n">273</span><b class="k">card</b> counter
-<span class="n">274</span><span class="c">    // Once per visit: the default.</span>
-<span class="n">275</span>    <b class="k">do</b> gossip <span class="t">? Ask Hilde what's new</span>
-<span class="n">276</span>        hilde: (dry) <span class="t">| {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}</span>
-<span class="n">277</span>
-<span class="n">278</span>    <b class="k">do</b> <b class="k">again</b> <span class="t">? Buy a roll for 1 coin</span>
-<span class="n">279</span>        <b class="k">needs</b> coins &gt;= 1
-<span class="n">280</span>        coins - 1
-<span class="n">281</span>        give(.roll)
-<span class="n">282</span>        hilde: (warm) <span class="t">| Still warm. Eat it before the gulls do.</span>
-<span class="n">283</span>
-<span class="n">284</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
-<span class="n">285</span>        <b class="k">finish</b>
-<span class="n">286</span><b class="k">end</b> <b class="k">card</b>
-<span class="n">287</span>
-<span class="n">288</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><div class="narrow"><h2 id="spots">The 18 weak spots of the lantern fair</h2><p class="lead">Verdicts from the agents that wrote each version (cards.md and round 7). The final column says what changed from round 7's revised rules; the final fair was not scored again.</p><div class="tw"><table><tr><th></th><th>Weak spot (04)</th><th>cards.md</th><th>Stage</th><th>Round 7 revised</th><th>Final design</th></tr><tr><td>S1</td><td>three option lifetimes + an exit that never vanishes</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td>once per visit is the default (Q1)</td></tr><tr><td>S2</td><td>menu loop without the greeting; second-visit greeting</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S3</td><td>a question nested three deep, in place</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>ask … end ask</code></td></tr><tr><td>S4</td><td>one question asked from two places</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td>written twice, by decision (Q3)</td></tr><tr><td>S5</td><td>conversations that end vs cut short</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>finish</code> only cuts short</td></tr><tr><td>S6</td><td>the game picks a conversation by priority</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><code>or</code> in <code>on</code> lines</td></tr><tr><td>S7</td><td>an argument, a third interrupts, one continuation</td><td><span class="v v-clean">clean</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S8</td><td>barks while a conversation waits</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>area x bark</code></td></tr><tr><td>S9</td><td>a per-visit count read outside the visit</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><code>@this_visit(x)</code> anchored to x's area</td></tr><tr><td>S10</td><td>cross-level characters and state</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td>per-level <code>on talk(harbour.pip)</code> (Q5); Y1 open</td></tr><tr><td>S11</td><td>props that answer events</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S12</td><td>a level's own items; bought vs has</td><td><span class="v v-clean">clean</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S13</td><td>an option shown but not affordable</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><code>wants</code> + <code>else:</code> (Q4): Fenn's reply is back</td></tr><tr><td>S14</td><td>cues and in-line effects</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td>free cues (Q7), <code>{@pause}</code> <code>{@em}</code> (Q9)</td></tr><tr><td>S15</td><td>a level event mid-conversation</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td>a bark answered by <code>happen</code> (Q2, Q6)</td></tr><tr><td>S16</td><td>nothing left to ask; an event with nothing to say</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S17</td><td>plurals, sentences from parts</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>{@plural(n): …}</code>, whole sentences</td></tr><tr><td>S18</td><td>a place that is also a conversation</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr></table></div><h2 id="gaps">What the rewrites found</h2><p class="lead">Places DESIGN.md didn't say what to write. Full notes: <code>round8-final/notes/</code>.</p><h3>For you to decide before the spec</h3><section class="card"><h3><span class="id">Y1</span>Does a level's answer for a visiting character come before the character's own lines, or replace them?</h3><p>At the fair, a herring held out to Wren plays the market's saffron scene (<code>feud + 1</code>), because only <code>talk</code> is answered by the fair.</p><p><b>Recommended:</b> Replace: a level that answers a character answers it alone, for every event, while that level is loaded.</p></section><section class="card"><h3><span class="id">Y2</span>Does <code>@shuffle</code> keep one order after the first round?</h3><p>'Least recently played, ties at random' becomes a fixed cycle once every choice has played (the market crowd, Coll's fortune, Tam's calls).</p><p><b>Recommended:</b> A new random order each round, never the same choice twice in a row.</p></section><section class="card"><h3><span class="id">Y3</span>Are item names story-wide or per folder?</h3><p>cards.md has one item namespace (a bare <code>.x</code> names one item), but <code>Kreate.happen(&amp;"fair.fireworks")</code> suggests per folder.</p><p><b>Recommended:</b> Story-wide: a level declares its own enums, but item names are unique in the story, and the host sends <code>&amp;"fireworks"</code>.</p></section><section class="card"><h3><span class="id">Y4</span>Should <code>once</code> be written where a story's shape already makes it true?</h3><p>In 03 the whole story is one visit, so options need no <code>once</code>; the intent then lives in a fact far from the line, and splitting a room into an area would change it silently.</p><p><b>Recommended:</b> Yes, as a guide rule: write <code>once</code> wherever the option must never come back.</p></section><h3>For the spec to state (the rewrites' choices)</h3><div class="tw"><table><tr><th></th><th>Gap</th><th>Choice</th><th>Found by</th></tr><tr><td>G1</td><td><code>again</code> on a card with options</td><td>Allowed. It changes only the card's text, which then prints on every draw; each option keeps its own lifetime.</td><td>prose-a 1, prose-b 2</td></tr><tr><td>G2</td><td>What counts as 'something to show'</td><td>Any of the card's rows not yet used up in this visit, rows without text included (<code>@seed_random(42)</code>, a <code>go</code>, a world tick).</td><td>prose-a 2, prose-b 1</td></tr><tr><td>G3</td><td>What <code>@times(card)</code> counts</td><td>Every draw, also a draw only for the card's options, as cards.md §8.4 and ink's gather do. The other reading traps the player on 01's pier.</td><td>prose-a 3</td></tr><tr><td>G4</td><td>At most one draw per card per step</td><td>cards.md §8.2 rule 4 still holds; the spec restates it.</td><td>prose-b 3</td></tr><tr><td>G5</td><td>Starting a run without an event</td><td>The host's <code>start(path)</code>; a stand-alone reader starts the first area written.</td><td>prose-a 6, prose-b 4</td></tr><tr><td>G6</td><td><code>@picks_since</code> details</td><td>-1 when never picked; <code>@picks_since(x)</code> in <code>x</code>'s own rows is an error, in its title it is fine.</td><td>prose-a 4, prose-b 6</td></tr><tr><td>G7</td><td>What <code>@once</code> does</td><td>As Screenplay+ §1.11: <code>{@once: a / b}</code> prints a, then b, then nothing; counters are per site and story-wide.</td><td>prose-a 7</td></tr><tr><td>G8</td><td>Built-ins inside built-in arguments</td><td>Arguments are any expression: <code>{@plural(@count(people_here)): was / were}</code>.</td><td>prose-b 9</td></tr><tr><td>G10</td><td>How the dock finds areas that can run out</td><td>Areas with an <code>again</code> card never run out; the mark is a note the writer can dismiss.</td><td>prose-a 5, prose-b 7</td></tr><tr><td>G11</td><td>Which visit a side card's options count</td><td>The side card's own area, as <code>ask</code> options belong to theirs.</td><td>prose-b 8</td></tr><tr><td>G12</td><td>Names in per-level answers</td><td>By path, as everywhere: <code>on talk(harbour.pip)</code>, <code>harbour.pip: (eager) | …</code>. DESIGN.md's bare <code>pip</code> example is wrong.</td><td>story 1, 2</td></tr><tr><td>G13</td><td>How the runtime knows a level is loaded</td><td>The scene named after the folder: <code>fair.tscn</code> ↔ <code>fair/</code>.</td><td>story 3</td></tr><tr><td>G14</td><td><code>wants</code> details</td><td>One <code>else:</code> right after the last <code>wants</code>. A refused pick is not a pick of the option (its count and lifetime stay) but advances the story's pick clock; the menu comes back. A greyed option counts as shown.</td><td>story 5, 6, 7</td></tr><tr><td>G15</td><td>lines.lock rows</td><td>A row per story item answered by <code>happen</code>; lines of an unnamed option inside <code>ask</code> belong to the card holding the <code>ask</code>; built-in events have no rows.</td><td>story 10</td></tr><tr><td>G16</td><td>Glue across <code>end ask</code></td><td>cards.md §9.2 holds: glue works across rows, routines, moves and cards.</td><td>prose-a 8</td></tr></table></div></div></main></body></html>
+<span class="n">39</span>
+<span class="n">40</span><span class="c">// ---------------------------------------------------------------- the square</span>
+<span class="n">41</span>
+<span class="n">42</span><b class="k">area</b> square
+<span class="n">43</span>
+<span class="n">44</span><span class="c">// Text shows once per visit. The crowd line is picked anew on every return:</span>
+<span class="n">45</span><span class="c">// each line once per round, in a new order each round, never twice in a row.</span>
+<span class="n">46</span><b class="k">card</b> noise
+<span class="n">47</span>    <span class="t">| The market was all noise: carts, gulls and a hundred bargains at once.</span>
+<span class="n">48</span>    <span class="b">@shuffle</span>: <span class="t">| A boy ran past with a crate of onions.</span>
+<span class="n">49</span>    <b class="k">else</b>: <span class="t">| Two women were arguing over the price of eggs.</span>
+<span class="n">50</span>    <b class="k">else</b>: <span class="t">| Somebody's dog had stolen a sausage and looked very proud of it.</span>
+<span class="n">51</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">52</span>
+<span class="n">53</span><span class="c">// The first visit only. Three characters talk across the aisle; each spoken</span>
+<span class="n">54</span><span class="c">// line reaches the node in that character's group (bubble, cue, voice).</span>
+<span class="n">55</span><b class="k">card</b> quarrel <b class="k">once</b>
+<span class="n">56</span>    <span class="t">| Across the aisle, the spice seller and the fishmonger were at it already.</span>
+<span class="n">57</span>    wren: (sharp) <span class="t">| Oskar! Your ice is melting into my saffron again.</span>
+<span class="n">58</span>    oskar: (booming) <span class="t">| Then move your saffron, Wren. The fish were here first.</span>
+<span class="n">59</span>    wren: (sharp) <span class="t">| The fish were here first because nobody else could stand the smell.</span>
+<span class="n">60</span>    oskar: (laughing) <span class="t">| Hear that? She counts my customers.</span>
+<span class="n">61</span>    <span class="t">| At the bread stall, an old woman dusted the flour off her hands.</span>
+<span class="n">62</span>    hilde: (dry) <span class="t">| Every morning. Like two gulls over one crust.</span>
+<span class="n">63</span>    feud + 1
+<span class="n">64</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">65</span>
+<span class="n">66</span><span class="c">// The menu: Pip from the harbour level, and two ways out. "Look around" hands</span>
+<span class="n">67</span><span class="c">// the player back to the game, in the square. Pip speaks here, so the market</span>
+<span class="n">68</span><span class="c">// scene needs a node in the group "Pip"; the dock finds that by following</span>
+<span class="n">69</span><span class="c">// `with`, `go` and `ask` from what this scene's events answer.</span>
+<span class="n">70</span><b class="k">card</b> around
+<span class="n">71</span>    <b class="k">with</b> harbour.pip.at_market
+<span class="n">72</span>
+<span class="n">73</span>    <b class="k">do</b> <span class="t">? Look around</span>
+<span class="n">74</span>        <b class="k">finish</b>
+<span class="n">75</span>
+<span class="n">76</span>    <b class="k">do</b> <span class="t">? Leave the market</span>
+<span class="n">77</span>        <span class="t">| You slipped out past the bread carts.</span>
+<span class="n">78</span>        leave_market()
+<span class="n">79</span>        <b class="k">finish</b>
+<span class="n">80</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">81</span>
+<span class="n">82</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">83</span>
+<span class="n">84</span><span class="c">// -------------------------------------------------------------- the standoff</span>
+<span class="n">85</span>
+<span class="n">86</span><span class="c">// Once in the story, when the feud has grown: both merchants at the player.</span>
+<span class="n">87</span><span class="c">// It is its own area so that three events reach it: the gate, and talking to</span>
+<span class="n">88</span><span class="c">// Wren or to Oskar (their `on talk` lines name it first). Once `face_off` has</span>
+<span class="n">89</span><span class="c">// played, a new visit here has nothing to show, so the standoff stops</span>
+<span class="n">90</span><span class="c">// answering and the next area in each line does. No flag needed.</span>
+<span class="n">91</span><b class="k">area</b> standoff
+<span class="n">92</span>
+<span class="n">93</span><span class="c">// The question comes at once, in the card's own rows; the rows after</span>
+<span class="n">94</span><span class="c">// `end ask` are ink's gather. Then nothing is left, so the run ends.</span>
+<span class="n">95</span><b class="k">card</b> face_off <b class="k">once</b>
+<span class="n">96</span>    <b class="k">needs</b> feud &gt;= 3
+<span class="n">97</span>    <span class="t">| Wren and Oskar both came out from behind their stalls and planted themselves in front of you.</span>
+<span class="n">98</span>    wren: (sharp) <span class="t">| You've bought from both of us. So say it.</span>
+<span class="n">99</span>    oskar: (booming) <span class="t">| Go on. Whose stall is the better one?</span>
+<span class="n">100</span>    <b class="k">ask</b>
+<span class="n">101</span>        <b class="k">do</b> <span class="t">? Side with Wren</span>
+<span class="n">102</span>            sided = .wren
+<span class="n">103</span>            oskar: (sulking) <span class="t">| Fine. See if she'll fillet your supper.</span>
+<span class="n">104</span>
+<span class="n">105</span>        <b class="k">do</b> <span class="t">? Side with Oskar</span>
+<span class="n">106</span>            sided = .oskar
+<span class="n">107</span>            wren: (hurt) <span class="t">| Herring over saffron. Remarkable.</span>
+<span class="n">108</span>
+<span class="n">109</span>        <b class="k">do</b> <span class="t">? Stay out of it</span>
+<span class="n">110</span>            sided = .neither
+<span class="n">111</span>            <span class="t">| You held up both hands and said nothing.</span>
+<span class="n">112</span>    <b class="k">end</b> <b class="k">ask</b>
+<span class="n">113</span><span class="c">    // Whatever the player said, Hilde steps in.</span>
+<span class="n">114</span>    <span class="t">| Old Hilde pushed between them with a tray of buns.</span>
+<span class="n">115</span>    hilde: (stern) <span class="t">| Enough, the pair of you. Eat something. You too, child.</span>
+<span class="n">116</span>    feud = 0
+<span class="n">117</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">118</span>
+<span class="n">119</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">120</span>
+<span class="n">121</span><span class="c">// ---------------------------------------------------------------------- Wren</span>
+<span class="n">122</span>
+<span class="n">123</span><span class="c">// Wren's body in a scene is the node in the group "Wren"; a cue plays the</span>
+<span class="n">124</span><span class="c">// node's animation of that name. To give her a new conversation, write its</span>
+<span class="n">125</span><span class="c">// area and put its name in her `on talk` line, where it should rank. The fair</span>
+<span class="n">126</span><span class="c">// answers for her with a line of its own (fair.krt), which replaces her own</span>
+<span class="n">127</span><span class="c">// lines while the fair's scene is loaded.</span>
+<span class="n">128</span><b class="k">character</b> wren
+<span class="n">129</span>    <span class="t">| Wren</span>
+<span class="n">130</span>    <b class="k">actor</b> "Wren"
+<span class="n">131</span>
+<span class="n">132</span>    <b class="k">on</b> talk: standoff <b class="k">or</b> wren_stall
+<span class="n">133</span>    <b class="k">on</b> use(.herring): wren_herring
+<span class="n">134</span><b class="k">end</b> <b class="k">character</b>
+<span class="n">135</span>
+<span class="n">136</span><span class="c">// Haggling: every haggle in this visit takes 2 coins off, down to 1.</span>
+<span class="n">137</span><b class="k">function</b> pepper_price = <span class="b">@max</span>(5 - 2 * <span class="b">@this_visit</span>(wren_stall.haggle), 1)
+<span class="n">138</span>
+<span class="n">139</span><b class="k">area</b> wren_stall
+<span class="n">140</span>
+<span class="n">141</span><span class="c">// The outcome of the standoff, remembered for good.</span>
+<span class="n">142</span><b class="k">card</b> hello
+<span class="n">143</span>    <b class="k">if</b> sided == .wren: wren: (warm) <span class="t">| There's my champion. Pepper for you?</span>
+<span class="n">144</span>    <b class="k">else</b> <b class="k">if</b> sided == .oskar: wren: (hurt) <span class="t">| Oh. Oskar's friend.</span>
+<span class="n">145</span>    <b class="k">else</b>: wren: <span class="t">| Pepper, saffron, cinnamon! Smell that.</span>
+<span class="n">146</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">147</span>
+<span class="n">148</span><span class="c">// Another character's history: Wren smells what was bought at Oskar's.</span>
+<span class="n">149</span><b class="k">card</b> fish_smell <b class="k">once</b>
+<span class="n">150</span>    <b class="k">needs</b> oskar_stall.bought_herring
+<span class="n">151</span>    wren: (disgusted) <span class="t">| Is that herring? You smell like Oskar's ice box.</span>
+<span class="n">152</span>    feud + 1
+<span class="n">153</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">154</span>
+<span class="n">155</span><b class="k">card</b> counter
+<span class="n">156</span>    <b class="k">do</b> bought_pepper <b class="k">again</b> <span class="t">? Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}</span>
+<span class="n">157</span>        <b class="k">needs</b> coins &gt;= pepper_price
+<span class="n">158</span>        coins - pepper_price
+<span class="n">159</span>        give(.pepper)
+<span class="n">160</span>        wren: (warm) <span class="t">| Mind your nose on the way home.</span>
+<span class="n">161</span>
+<span class="n">162</span>    <b class="k">do</b> haggle <b class="k">again</b> <span class="t">? Haggle</span>
+<span class="n">163</span>        <b class="k">needs</b> pepper_price &gt; 1
+<span class="n">164</span>        wren: (sharp) <span class="t">| {pepper_price} {@plural(pepper_price): coin / coins}, then. And I'm being generous.</span>
+<span class="n">165</span>
+<span class="n">166</span><span class="c">    // The player is standing in the square already; ending the conversation</span>
+<span class="n">167</span><span class="c">    // hands them back to the game there.</span>
+<span class="n">168</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
+<span class="n">169</span>        <b class="k">finish</b>
+<span class="n">170</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">171</span>
+<span class="n">172</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">173</span>
+<span class="n">174</span><span class="c">// The player holds a herring out to Wren (the game's inventory sends `use`).</span>
+<span class="n">175</span><span class="c">// Every `use` is a new visit and the text shows once per visit, so she says</span>
+<span class="n">176</span><span class="c">// it every time; then nothing is left and the run ends.</span>
+<span class="n">177</span><b class="k">area</b> wren_herring
+<span class="n">178</span>
+<span class="n">179</span><b class="k">card</b> shoo
+<span class="n">180</span>    wren: (disgusted) <span class="t">| Get that fish away from my saffron!</span>
+<span class="n">181</span>    feud + 1
+<span class="n">182</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">183</span>
+<span class="n">184</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">185</span>
+<span class="n">186</span><span class="c">// --------------------------------------------------------------------- Oskar</span>
+<span class="n">187</span>
+<span class="n">188</span><span class="c">// Two events reach Oskar: talking to him starts a conversation; coming near</span>
+<span class="n">189</span><span class="c">// him (an Area2D child of his node) plays a bark, one line over his head that</span>
+<span class="n">190</span><span class="c">// doesn't stop the player.</span>
+<span class="n">191</span><b class="k">character</b> oskar
+<span class="n">192</span>    <span class="t">| Oskar</span>
+<span class="n">193</span>    <b class="k">actor</b> "Oskar"
+<span class="n">194</span>
+<span class="n">195</span>    <b class="k">on</b> talk: standoff <b class="k">or</b> oskar_stall
+<span class="n">196</span>    <b class="k">on</b> near: oskar_calls
+<span class="n">197</span><b class="k">end</b> <b class="k">character</b>
+<span class="n">198</span>
+<span class="n">199</span><b class="k">area</b> oskar_stall
+<span class="n">200</span>
+<span class="n">201</span><span class="c">// The outcome of the standoff, remembered for good.</span>
+<span class="n">202</span><b class="k">card</b> hello
+<span class="n">203</span>    <b class="k">if</b> sided == .oskar: oskar: (booming) <span class="t">| My friend! The fattest herring, just for you.</span>
+<span class="n">204</span>    <b class="k">else</b> <b class="k">if</b> sided == .wren: oskar: (sulking) <span class="t">| Wren's champion. What do you want?</span>
+<span class="n">205</span>    <b class="k">else</b>: oskar: (booming) <span class="t">| Herring! Cod! Eel, if you're brave!</span>
+<span class="n">206</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">207</span>
+<span class="n">208</span><span class="c">// Another character's history: Oskar smells Wren's pepper on the player.</span>
+<span class="n">209</span><b class="k">card</b> pepper_nose <b class="k">once</b>
+<span class="n">210</span>    <b class="k">needs</b> wren_stall.bought_pepper
+<span class="n">211</span>    oskar: (laughing) <span class="t">| Pepper! You've been at Wren's. Don't sneeze on my fish.</span>
+<span class="n">212</span>    feud + 1
+<span class="n">213</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">214</span>
+<span class="n">215</span><b class="k">card</b> counter
+<span class="n">216</span>    <b class="k">do</b> bought_herring <b class="k">again</b> <span class="t">? Buy a herring for 2 coins</span>
+<span class="n">217</span>        <b class="k">needs</b> coins &gt;= 2
+<span class="n">218</span>        coins - 2
+<span class="n">219</span>        give(.herring)
+<span class="n">220</span>        oskar: <span class="t">| Wrapped in yesterday's news. Enjoy.</span>
+<span class="n">221</span>
+<span class="n">222</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
+<span class="n">223</span>        <b class="k">finish</b>
+<span class="n">224</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">225</span>
+<span class="n">226</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">227</span>
+<span class="n">228</span><span class="c">// A bark area: it only speaks, so no effects, options, `with`, `ask` or move.</span>
+<span class="n">229</span><span class="c">// Each bark is a new visit and plays one card, also while a conversation</span>
+<span class="n">230</span><span class="c">// waits; `@shuffle` takes each playable card once per round, in a new order</span>
+<span class="n">231</span><span class="c">// each round, never the same card twice in a row. How often</span>
+<span class="n">232</span><span class="c">// the game asks is the scene's business, not the story's.</span>
+<span class="n">233</span><b class="k">area</b> oskar_calls <b class="k">bark</b> <span class="b">@shuffle</span>
+<span class="n">234</span>
+<span class="n">235</span><b class="k">card</b> fresh
+<span class="n">236</span>    <b class="k">needs</b> sided != .wren
+<span class="n">237</span>    oskar: (booming) <span class="t">| Herring! Fresh herring!</span>
+<span class="n">238</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">239</span>
+<span class="n">240</span><b class="k">card</b> cod
+<span class="n">241</span>    <b class="k">needs</b> sided != .wren
+<span class="n">242</span>    oskar: (laughing) <span class="t">| Cod as long as your arm!</span>
+<span class="n">243</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">244</span>
+<span class="n">245</span><b class="k">card</b> sulk
+<span class="n">246</span>    <b class="k">needs</b> sided == .wren
+<span class="n">247</span>    oskar: (sulking) <span class="t">| Herring. For some people.</span>
+<span class="n">248</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">249</span>
+<span class="n">250</span><b class="k">end</b> <b class="k">area</b>
+<span class="n">251</span>
+<span class="n">252</span><span class="c">// --------------------------------------------------------------------- Hilde</span>
+<span class="n">253</span>
+<span class="n">254</span><span class="c">// A note after the name line belongs to the character: the tools copy it into</span>
+<span class="n">255</span><span class="c">// every translation unit of a line she speaks. Hilde is in no standoff line,</span>
+<span class="n">256</span><span class="c">// so talking to her always starts her bakery.</span>
+<span class="n">257</span><b class="k">character</b> hilde
+<span class="n">258</span>    <span class="t">| Old Hilde</span>
+<span class="n">259</span><span class="c">    /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.</span>
+<span class="n">260</span>    <b class="k">actor</b> "Hilde"
+<span class="n">261</span>
+<span class="n">262</span>    <b class="k">on</b> talk: hilde_stall
+<span class="n">263</span><b class="k">end</b> <b class="k">character</b>
+<span class="n">264</span>
+<span class="n">265</span><b class="k">area</b> hilde_stall
+<span class="n">266</span>
+<span class="n">267</span><span class="c">// Text shows once per visit; the variation moves on with every visit.</span>
+<span class="n">268</span><b class="k">card</b> hello
+<span class="n">269</span>    hilde: (warm) <span class="t">| {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}</span>
+<span class="n">270</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">271</span>
+<span class="n">272</span><b class="k">card</b> counter
+<span class="n">273</span><span class="c">    // Once per visit: the default.</span>
+<span class="n">274</span>    <b class="k">do</b> gossip <span class="t">? Ask Hilde what's new</span>
+<span class="n">275</span>        hilde: (dry) <span class="t">| {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}</span>
+<span class="n">276</span>
+<span class="n">277</span>    <b class="k">do</b> <b class="k">again</b> <span class="t">? Buy a roll for 1 coin</span>
+<span class="n">278</span>        <b class="k">needs</b> coins &gt;= 1
+<span class="n">279</span>        coins - 1
+<span class="n">280</span>        give(.roll)
+<span class="n">281</span>        hilde: (warm) <span class="t">| Still warm. Eat it before the gulls do.</span>
+<span class="n">282</span>
+<span class="n">283</span>    <b class="k">do</b> <span class="t">? Back to the square</span>
+<span class="n">284</span>        <b class="k">finish</b>
+<span class="n">285</span><b class="k">end</b> <b class="k">card</b>
+<span class="n">286</span>
+<span class="n">287</span><b class="k">end</b> <b class="k">area</b></pre></div></div></section><div class="narrow"><h2 id="spots">The 18 weak spots of the lantern fair</h2><p class="lead">Verdicts from the agents that wrote each version (cards.md and round 7). The final column says what changed from round 7's revised rules; the final fair was not scored again.</p><div class="tw"><table><tr><th></th><th>Weak spot (04)</th><th>cards.md</th><th>Stage</th><th>Round 7 revised</th><th>Final design</th></tr><tr><td>S1</td><td>three option lifetimes + an exit that never vanishes</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td>once per visit is the default (Q1)</td></tr><tr><td>S2</td><td>menu loop without the greeting; second-visit greeting</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S3</td><td>a question nested three deep, in place</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>ask … end ask</code></td></tr><tr><td>S4</td><td>one question asked from two places</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td>written twice, by decision (Q3)</td></tr><tr><td>S5</td><td>conversations that end vs cut short</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>finish</code> only cuts short</td></tr><tr><td>S6</td><td>the game picks a conversation by priority</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><code>or</code> in <code>on</code> lines</td></tr><tr><td>S7</td><td>an argument, a third interrupts, one continuation</td><td><span class="v v-clean">clean</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S8</td><td>barks while a conversation waits</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>area x bark</code></td></tr><tr><td>S9</td><td>a per-visit count read outside the visit</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><code>@this_visit(x)</code> anchored to x's area</td></tr><tr><td>S10</td><td>cross-level characters and state</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td>per-level <code>on talk(harbour.pip)</code> (Q5); Y1 open</td></tr><tr><td>S11</td><td>props that answer events</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S12</td><td>a level's own items; bought vs has</td><td><span class="v v-clean">clean</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S13</td><td>an option shown but not affordable</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><code>wants</code> + <code>else:</code> (Q4): Fenn's reply is back</td></tr><tr><td>S14</td><td>cues and in-line effects</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td>free cues (Q7), <code>{@pause}</code> <code>{@em}</code> (Q9)</td></tr><tr><td>S15</td><td>a level event mid-conversation</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td>a bark answered by <code>happen</code> (Q2, Q6)</td></tr><tr><td>S16</td><td>nothing left to ask; an event with nothing to say</td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr><tr><td>S17</td><td>plurals, sentences from parts</td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-awkward">awkward</span></td><td><span class="v v-clean">clean</span></td><td><code>{@plural(n): …}</code>, whole sentences</td></tr><tr><td>S18</td><td>a place that is also a conversation</td><td><span class="v v-workaround">workaround</span></td><td><span class="v v-clean">clean</span></td><td><span class="v v-clean">clean</span></td><td></td></tr></table></div><h2 id="gaps">What the rewrites found</h2><p class="lead">Places DESIGN.md didn't say what to write. Full notes: <code>round8-final/notes/</code>.</p><h3>For you to decide before the spec</h3><section class="card"><h3><span class="id">Y1</span>Does a level's answer for a visiting character come before the character's own lines, or replace them?</h3><p>At the fair, a herring held out to Wren plays the market's saffron scene (<code>feud + 1</code>), because only <code>talk</code> is answered by the fair.</p><p><b>Recommended:</b> Replace: a level that answers a character answers it alone, for every event, while that level is loaded.</p></section><section class="card"><h3><span class="id">Y2</span>Does <code>@shuffle</code> keep one order after the first round?</h3><p>'Least recently played, ties at random' becomes a fixed cycle once every choice has played (the market crowd, Coll's fortune, Tam's calls).</p><p><b>Recommended:</b> A new random order each round, never the same choice twice in a row.</p></section><section class="card"><h3><span class="id">Y3</span>Are item names story-wide or per folder?</h3><p>cards.md has one item namespace (a bare <code>.x</code> names one item), but <code>Kreate.happen(&amp;"fair.fireworks")</code> suggests per folder.</p><p><b>Recommended:</b> Story-wide: a level declares its own enums, but item names are unique in the story, and the host sends <code>&amp;"fireworks"</code>.</p></section><section class="card"><h3><span class="id">Y4</span>Should <code>once</code> be written where a story's shape already makes it true?</h3><p>In 03 the whole story is one visit, so options need no <code>once</code>; the intent then lives in a fact far from the line, and splitting a room into an area would change it silently.</p><p><b>Recommended:</b> Yes, as a guide rule: write <code>once</code> wherever the option must never come back.</p></section><h3>For the spec to state (the rewrites' choices)</h3><div class="tw"><table><tr><th></th><th>Gap</th><th>Choice</th><th>Found by</th></tr><tr><td>G1</td><td><code>again</code> on a card with options</td><td>Allowed. It changes only the card's text, which then prints on every draw; each option keeps its own lifetime.</td><td>prose-a 1, prose-b 2</td></tr><tr><td>G2</td><td>What counts as 'something to show'</td><td>Any of the card's rows not yet used up in this visit, rows without text included (<code>@seed_random(42)</code>, a <code>go</code>, a world tick).</td><td>prose-a 2, prose-b 1</td></tr><tr><td>G3</td><td>What <code>@times(card)</code> counts</td><td>Every draw, also a draw only for the card's options, as cards.md §8.4 and ink's gather do. The other reading traps the player on 01's pier.</td><td>prose-a 3</td></tr><tr><td>G4</td><td>At most one draw per card per step</td><td>cards.md §8.2 rule 4 still holds; the spec restates it.</td><td>prose-b 3</td></tr><tr><td>G5</td><td>Starting a run without an event</td><td>The host's <code>start(path)</code>; a stand-alone reader starts the first area written.</td><td>prose-a 6, prose-b 4</td></tr><tr><td>G6</td><td><code>@picks_since</code> details</td><td>-1 when never picked; <code>@picks_since(x)</code> in <code>x</code>'s own rows is an error, in its title it is fine.</td><td>prose-a 4, prose-b 6</td></tr><tr><td>G7</td><td>What <code>@once</code> does</td><td>As Screenplay+ §1.11: <code>{@once: a / b}</code> prints a, then b, then nothing; counters are per site and story-wide.</td><td>prose-a 7</td></tr><tr><td>G8</td><td>Built-ins inside built-in arguments</td><td>Arguments are any expression: <code>{@plural(@count(people_here)): was / were}</code>.</td><td>prose-b 9</td></tr><tr><td>G10</td><td>How the dock finds areas that can run out</td><td>Areas with an <code>again</code> card never run out; the mark is a note the writer can dismiss.</td><td>prose-a 5, prose-b 7</td></tr><tr><td>G11</td><td>Which visit a side card's options count</td><td>The side card's own area, as <code>ask</code> options belong to theirs.</td><td>prose-b 8</td></tr><tr><td>G12</td><td>Names in per-level answers</td><td>By path, as everywhere: <code>on talk(harbour.pip)</code>, <code>harbour.pip: (eager) | …</code>. DESIGN.md's bare <code>pip</code> example is wrong.</td><td>story 1, 2</td></tr><tr><td>G13</td><td>How the runtime knows a level is loaded</td><td>The scene named after the folder: <code>fair.tscn</code> ↔ <code>fair/</code>.</td><td>story 3</td></tr><tr><td>G14</td><td><code>wants</code> details</td><td>One <code>else:</code> right after the last <code>wants</code>. A refused pick is not a pick of the option (its count and lifetime stay) but advances the story's pick clock; the menu comes back. A greyed option counts as shown.</td><td>story 5, 6, 7</td></tr><tr><td>G15</td><td>lines.lock rows</td><td>A row per story item answered by <code>happen</code>; lines of an unnamed option inside <code>ask</code> belong to the card holding the <code>ask</code>; built-in events have no rows.</td><td>story 10</td></tr><tr><td>G16</td><td>Glue across <code>end ask</code></td><td>cards.md §9.2 holds: glue works across rows, routines, moves and cards.</td><td>prose-a 8</td></tr></table></div></div></main></body></html>

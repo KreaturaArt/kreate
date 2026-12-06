@@ -59,7 +59,7 @@ card booth again
     do wander once ? Walk along the pier first
         go pier
 
-    // `pier.gulls`: yes once the reader has watched the gulls. ink's `*`:
+    // `pier.gulls`: true once the reader has watched the gulls. ink's `*`:
     // only the second visit can offer it, so it would be once anyway; `once`
     // says so at the line (guide rule: write `once` where it must not return).
     do once ? Ask the clerk about the gulls

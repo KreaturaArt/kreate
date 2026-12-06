@@ -52,13 +52,11 @@ card chat
         end ask
         mara: | Think on it.
 
-    // Once per conversation, but `needs not ticket` hides it for good once
-    // the ticket is bought.
-    do ? Pay the fare
+    // Once in the story: the option's history is the ticket. Elsewhere,
+    // `harbour.talk_mara.bought_ticket` says the fare was paid; no flag needed.
+    do bought_ticket once ? Pay the fare
         needs coins >= 5
-        needs not ticket
         coins - 5
-        ticket = yes
         mara: | Aboard, then.
         /// Nautical and curt; Mara is not friendly yet.
         if mara.trust >= 1: mara: (warm) | Glad it's you.
