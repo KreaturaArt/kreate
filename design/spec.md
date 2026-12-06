@@ -34,12 +34,12 @@ Normative wording: **must** and **error** are requirements on scripts and implem
 20. [Decided while writing the spec](#20-decided-while-writing-the-spec)
 21. [History](#21-history)
 
-The samples written in this design are
-[01_last_ferry.krt](explorations/round8-final/samples/01_last_ferry.krt),
-[02_market_days.krt](explorations/round8-final/samples/02_market_days.krt),
-[03_lighthouse_night.krt](explorations/round8-final/samples/03_lighthouse_night.krt) and the
-three-level story [story/](explorations/round8-final/story/) (the harbour, the market, and the
-lantern fair of [04_lantern_fair.ink](04_lantern_fair.ink)).
+The samples written in this design are in [samples/](../samples/):
+[01_last_ferry.krt](../samples/01_last_ferry.krt),
+[02_market_days.krt](../samples/02_market_days.krt),
+[03_lighthouse_night.krt](../samples/03_lighthouse_night.krt) and the three-level story
+[story/](../samples/story/) (the harbour, the market, and the lantern fair of
+[04_lantern_fair.ink](04_lantern_fair.ink)).
 
 ---
 

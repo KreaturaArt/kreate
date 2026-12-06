@@ -1,5 +1,8 @@
 # Round 8 brief: every sample in the final design
 
+> On 2026-12-06 the rewritten samples (`samples/`) and the story (`story/`) moved to
+> [samples/](../../../samples/) at the repository root, where every tool reads them.
+
 Made on 2026-12-06. The maintainer settled the final design:
 [DESIGN.md](DESIGN.md) (33 keywords, §8 has the 13 answers). Before it becomes the reference
 spec, every sample is rewritten in it, and the lantern fair also in today's cards.md design,

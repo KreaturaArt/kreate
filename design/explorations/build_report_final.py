@@ -19,27 +19,27 @@ SAMPLES = [
     ("s01", "01 Last ferry", "Linear conversation", [
         ("ink", ["01_last_ferry.ink"]),
         ("cards.md", ["explorations/e-cards/01_last_ferry.kr"]),
-        ("final", ["explorations/round8-final/samples/01_last_ferry.krt"])]),
+        ("final", ["../samples/01_last_ferry.krt"])]),
     ("s02", "02 Market days", "Numeric game loop", [
         ("ink", ["02_market_days.ink"]),
         ("cards.md", ["explorations/e-cards/02_market_days.kr"]),
-        ("final", ["explorations/round8-final/samples/02_market_days.krt"])]),
+        ("final", ["../samples/02_market_days.krt"])]),
     ("s03", "03 Lighthouse night", "World simulation", [
         ("ink", ["03_lighthouse_night.ink"]),
         ("cards.md", ["explorations/e-cards/03_lighthouse_night.kr"]),
-        ("final", ["explorations/round8-final/samples/03_lighthouse_night.krt"])]),
+        ("final", ["../samples/03_lighthouse_night.krt"])]),
     ("s04", "04 Lantern fair", "Game-driven level", [
         ("ink", ["04_lantern_fair.ink"]),
         ("cards.md", ["explorations/round8-final/cards/04_lantern_fair.krt"]),
-        ("final", ["explorations/round8-final/story/fair/fair.krt"])]),
+        ("final", ["../samples/story/fair/fair.krt"])]),
     ("sh", "Harbour level", "Showcase, no ink", [
         ("cards.md", ["explorations/round4/compare/cards/harbour.krt"]),
-        ("final", ["explorations/round8-final/story/story.krt",
-                   "explorations/round8-final/story/harbour/harbour.krt",
-                   "explorations/round8-final/story/harbour/pip.krt"])]),
+        ("final", ["../samples/story/story.krt",
+                   "../samples/story/harbour/harbour.krt",
+                   "../samples/story/harbour/pip.krt"])]),
     ("sm", "Market level", "Showcase, no ink", [
         ("cards.md", ["explorations/round4/compare/cards/market.krt"]),
-        ("final", ["explorations/round8-final/story/market/market.krt"])]),
+        ("final", ["../samples/story/market/market.krt"])]),
 ]
 
 KEYWORDS = set("""area card end do say with needs wants ask quality const var function extern

@@ -5,6 +5,7 @@
 
 const std = @import("std");
 const kreate = @import("tree-sitter-kreate");
+const samples = @import("samples");
 
 const Parser = opaque {};
 const Tree = opaque {};
@@ -74,11 +75,6 @@ const unclosed_query = "[(unclosed_inline) (unclosed_block)] @unclosed";
 
 /// At most this many captures are checked per source; the showcase has about 300.
 const captures_max: u32 = 100_000;
-
-const samples = [_][]const u8{
-    @embedFile("sample_0"), @embedFile("sample_1"), @embedFile("sample_2"), @embedFile("sample_3"),
-    @embedFile("sample_4"), @embedFile("sample_5"), @embedFile("sample_6"), @embedFile("sample_7"),
-};
 
 /// A parsed source. `deinit` frees the tree and the parser.
 const Parsed = struct {
@@ -210,10 +206,15 @@ test "the showcase parses without errors" {
 }
 
 test "the design samples parse without errors" {
-    for (samples) |sample| try std.testing.expect(!try has_error(sample));
+    for (samples.all) |sample| {
+        if (try has_error(sample.text)) {
+            std.debug.print("{s} has errors\n", .{sample.path});
+            return error.SampleHasErrors;
+        }
+    }
 }
 
 test "highlight captures don't overlap" {
     try expect_flat_captures(@embedFile("showcase"));
-    for (samples) |sample| try expect_flat_captures(sample);
+    for (samples.all) |sample| try expect_flat_captures(sample.text);
 }

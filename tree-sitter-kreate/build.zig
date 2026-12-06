@@ -8,17 +8,6 @@ const std = @import("std");
 /// The query files the module embeds, by import name.
 const queries = [_][]const u8{ "highlights", "locals", "tags", "folds", "indents", "textobjects" };
 
-/// Design samples the tests parse (`mise run parse-samples` checks every sample).
-const samples = [_][]const u8{
-    "samples/01_last_ferry.krt",
-    "samples/02_market_days.krt",
-    "samples/03_lighthouse_night.krt",
-    "story/story.krt",
-    "story/harbour/harbour.krt",
-    "story/harbour/pip.krt",
-    "story/market/market.krt",
-    "story/fair/fair.krt",
-};
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
@@ -73,11 +62,9 @@ pub fn build(b: *std.Build) void {
     test_module.addAnonymousImport("showcase", .{
         .root_source_file = b.path("example/showcase.krt"),
     });
-    for (samples, 0..) |sample, index| {
-        test_module.addAnonymousImport(b.fmt("sample_{d}", .{index}), .{
-            .root_source_file = b.path(b.fmt("../design/explorations/round8-final/{s}", .{sample})),
-        });
-    }
+    test_module.addImport("samples", b.createModule(.{
+        .root_source_file = b.path("../samples/samples.zig"),
+    }));
 
     const tests = b.addTest(.{ .root_module = test_module });
     test_step.dependOn(&b.addRunArtifact(tests).step);

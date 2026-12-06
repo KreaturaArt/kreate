@@ -44,7 +44,7 @@ beats playing once per phase). E won.
 | 5 | [round5/](round5/) | [report-round5.html](report-round5.html) | Screenplay+ Stage: actors, events, barks, the editor; file layout per level |
 | 6 | [round6-review/](round6-review/) | [report-round6.html](report-round6.html) | six-lens review: keywords, concepts, writer, locality, prior art, minimal |
 | 7 | [round7-lantern-fair/](round7-lantern-fair/) | [report-round7.html](report-round7.html) | sample 04 written in Stage and in Stage with the review's changes |
-| 8 | [round8-final/](round8-final/) | [report-final.html](report-final.html) | the final design, every sample rewritten in it, the decisions behind [../spec.md](../spec.md) |
+| 8 | [round8-final/](round8-final/) | [report-final.html](report-final.html) | the final design, every sample rewritten in it (now in [samples/](../../samples/)), the decisions behind [../spec.md](../spec.md) |
 
 ## Contents of each directory
 
