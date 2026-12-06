@@ -59,6 +59,19 @@ zig build
 zig build test -Dtest
 '''
 
+[tasks.run-zig-dvui]
+description = "Run the dvui editor sample, with an optional .krt file"
+dir = "example/zig-dvui"
+run = "zig build run --"
+
+[tasks.test-zig-dvui]
+description = "Build and test the dvui editor sample"
+dir = "example/zig-dvui"
+run = '''
+zig build
+zig build test
+'''
+
 [tasks.ci]
 description = "Run every check"
-depends = ["check-generated", "test-corpus", "parse-samples", "fuzz", "test-c", "test-zig"]
+depends = ["check-generated", "test-corpus", "parse-samples", "fuzz", "test-c", "test-zig", "test-zig-dvui"]

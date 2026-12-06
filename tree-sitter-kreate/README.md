@@ -69,7 +69,26 @@ mise run generate      # regenerate src/ from grammar.js
 mise run test-corpus   # test/corpus
 mise run test-c        # C library, with make and CMake
 mise run test-zig      # Zig package and its tests
+mise run test-zig-dvui # the dvui editor sample
 ```
+
+## The dvui editor sample
+
+[example/zig-dvui](example/zig-dvui) is a kreate editor built with
+[dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar. It opens
+a `.krt` or `.kreate` file, or [example/showcase.krt](example/showcase.krt). Its status line
+counts the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the
+first one is; "Syntax tree" shows the tree beside the text.
+
+```shell
+mise run run-zig-dvui                                    # the showcase
+mise run run-zig-dvui ../../../design/explorations/round8-final/story/fair/fair.krt
+mise run test-zig-dvui                                   # build and test
+```
+
+Paths are relative to `example/zig-dvui`. Its tests check that the highlight query compiles,
+that every capture has a colour and every colour is used, and that the status line finds the
+first error.
 
 ## Using it from Zig
 

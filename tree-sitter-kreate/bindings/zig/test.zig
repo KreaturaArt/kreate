@@ -32,7 +32,10 @@ const QueryMatch = extern struct {
 extern fn ts_language_abi_version(language: *const kreate.Language) callconv(.c) u32;
 extern fn ts_parser_new() callconv(.c) ?*Parser;
 extern fn ts_parser_delete(parser: *Parser) callconv(.c) void;
-extern fn ts_parser_set_language(parser: *Parser, language: *const kreate.Language) callconv(.c) bool;
+extern fn ts_parser_set_language(
+    parser: *Parser,
+    language: *const kreate.Language,
+) callconv(.c) bool;
 extern fn ts_parser_parse_string(
     parser: *Parser,
     old_tree: ?*const Tree,
@@ -55,7 +58,11 @@ extern fn ts_query_delete(query: *Query) callconv(.c) void;
 extern fn ts_query_capture_count(query: *const Query) callconv(.c) u32;
 extern fn ts_query_cursor_new() callconv(.c) ?*QueryCursor;
 extern fn ts_query_cursor_delete(cursor: *QueryCursor) callconv(.c) void;
-extern fn ts_query_cursor_exec(cursor: *QueryCursor, query: *const Query, node: Node) callconv(.c) void;
+extern fn ts_query_cursor_exec(
+    cursor: *QueryCursor,
+    query: *const Query,
+    node: Node,
+) callconv(.c) void;
 extern fn ts_query_cursor_next_capture(
     cursor: *QueryCursor,
     match: *QueryMatch,

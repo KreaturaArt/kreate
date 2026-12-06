@@ -1,0 +1,22 @@
+.{
+    .name = .kreate_dvui,
+    .version = "0.0.1",
+    .fingerprint = 0x983883c9d9da6244,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        // A dvui revision that builds on Zig 0.17. It bundles the tree-sitter runtime the
+        // grammar's own tests use (Yinameah/tree-sitter#67d4d7e, 0.28, ABI 13 to 15).
+        .dvui = .{
+            .url = "git+https://github.com/david-vanderson/dvui#59d8d35a9381d33ab6f3b9ffcde9352c8f6ea03a",
+            .hash = "dvui-0.6.0-dev-AQFJmUamAwGHBvTtfCU2hAdrED6WDS0vSBXzVL3IG3We",
+        },
+        .tree_sitter_kreate = .{
+            .path = "../..",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
