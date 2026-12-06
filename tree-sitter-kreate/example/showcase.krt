@@ -1,0 +1,72 @@
+// showcase.krt: one short scene that uses every highlight capture of tree-sitter-kreate.
+// The dvui sample opens it, and the highlight tests read the same constructs.
+
+# title: Saffron at Dusk
+/// A two-minute scene for the syntax highlighting sample.
+
+enum Spice: .saffron, .pepper = 2, .clove = -1
+const START_COINS = 20
+var coins = START_COINS
+var carrying = []
+var asked = false
+
+function price_of(spice) = 3 + @int(1.5 * 2)
+
+function coin_text(n)
+    if n == 0: | no coins
+    else: | {@plural(n): one coin / {n} coins}
+end function
+
+routine weigh(measures)
+    | She weighed out {measures} {@plural(measures): measure / measures}.
+end routine
+
+extern routine play_sound(name)
+/// The host binds it; there is no fallback.
+
+actor gate "MarketGate"
+on enter(gate): stall or square
+
+character wren
+    | Wren
+    /// Sharp and quick; she sells spices.
+    actor "Wren"
+    on use(.Spice): stall
+    card aside side again
+        wren: | Mind the scale.
+    end card
+end character
+
+area stall
+    var offer = price_of(.saffron)
+
+    card greet once
+        # scene: market
+        wren: (sharp) | You're late. {@shuffle: Fish? / Spices? / Gossip?}
+        @stopping: | The stall smelled of saffron.
+        else: | Saffron again\
+        if coins >= offer and not asked: | You had {coin_text(coins)}.
+            also: asked = true
+        else if carrying has .pepper: finish
+        weigh(2)
+        play_sound("bell")
+        ask
+            say ? Saffron, please\
+                coins - offer
+                carrying + .saffron
+            do haggle again ? Haggle {if asked: again / }
+                wants coins > 1
+                else: wren: | Not with empty pockets.
+                offer = offer - 1
+        end ask
+        do ? Walk on \{quietly\}
+            go square(who = .pepper)
+        with aside
+    end card
+end area
+
+area square bark @shuffle
+    card noise
+        | The crowd swirled past.
+    end card
+end area

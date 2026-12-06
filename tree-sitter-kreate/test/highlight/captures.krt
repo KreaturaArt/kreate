@@ -1,0 +1,130 @@
+// Highlight tests: each line, then what its tokens are captured as.
+
+enum Spice: .saffron, .pepper = -1
+// <- keyword.declaration
+//   ^ type
+//          ^ constant
+//                            ^ operator
+//                               ^ number
+
+const START = 20
+//    ^ constant
+//            ^ number
+
+var asked = false
+//  ^ variable
+//          ^ constant.builtin
+
+var name = "bell"
+//         ^ string
+
+var x = 1.5 * a.b
+//      ^ number.float
+//          ^ operator
+//            ^ variable
+
+var y = not a and b has .c or c lacks [.d]
+//      ^ keyword.operator
+//            ^ keyword.operator
+//                  ^ keyword.operator
+//                      ^ constant
+//                         ^ keyword.operator
+//                              ^ keyword.operator
+//                                    ^ punctuation.bracket
+
+function price_of(spice) = @max(spice, 1) / 2
+// <- keyword.declaration
+//       ^ function
+//                ^ variable.parameter
+//                         ^ function.builtin
+//                                        ^ operator
+
+routine weigh(n)
+// <- keyword.declaration
+//      ^ function
+
+end routine
+// <- keyword
+//  ^ keyword.declaration
+
+extern routine play(sound)
+// <- keyword.declaration
+//             ^ function
+
+/// A note for translators.
+// <- comment.documentation
+
+actor gate "Gate"
+// <- keyword.declaration
+//    ^ type
+//         ^ string
+
+on enter(gate): stall or square
+// <- keyword.declaration
+// ^ function.macro
+//              ^ type
+//                    ^ keyword.operator
+//                       ^ type
+
+area stall bark @shuffle
+// <- keyword
+//   ^ type
+//         ^ keyword.declaration
+//              ^ function.builtin
+
+card greet once
+// <- keyword
+//   ^ type
+//         ^ keyword.repeat
+
+# scene: market
+// <- punctuation.special
+//^ attribute
+
+wren: (sharp) | Late. {@shuffle: a / b} \{x\} {n}\
+// <- variable.member
+//     ^ attribute
+//            ^ punctuation.special
+//                    ^ punctuation.bracket
+//                     ^ function.builtin
+//                                 ^ punctuation.delimiter
+//                                      ^ string.escape
+//                                             ^ variable
+//                                               ^ operator
+
+@stopping: | Quiet.
+// <- function.builtin
+
+else: go square(who = .pepper)
+// <- keyword.conditional
+//    ^ keyword.return
+//       ^ type
+//              ^ variable.member
+//                    ^ constant
+
+if coins >= 1: weigh(2)
+// <- keyword.conditional
+//       ^ operator
+//             ^ function.call
+
+also: finish
+// <- keyword.conditional
+//    ^ keyword.return
+
+do haggle again ? Haggle {n}
+// <- keyword
+// ^ label
+//        ^ keyword.repeat
+//              ^ punctuation.special
+//                ^ markup.heading
+
+wants coins > 1
+// <- keyword
+
+with aside, market.gossip
+// <- keyword
+//   ^ type
+//          ^ type
+end card
+// <- keyword
+end area
