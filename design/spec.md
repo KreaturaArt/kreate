@@ -1,0 +1,2049 @@
+# kreate: language reference
+
+**Status:** the reference design, 2026-12-06. It replaces cards.md (direction E,
+2026-11-28), which it extends: areas are still piles of cards, and most of cards.md's rules
+hold unchanged. [goals.md](../goals.md) is authoritative: where the two disagree, goals.md wins
+and this document is wrong. Nothing here has been parsed or run: no parser exists, and every
+rule and example is checked by reading only. Details settled while writing this spec are
+listed in [§20](#20-decided-while-writing-the-spec).
+
+Normative wording: **must** and **error** are requirements on scripts and implementations.
+**Note** marks a rationale or a consequence. Rule numbers (§8.4.2) are stable for citation.
+
+## Contents
+
+1. [Core idea](#1-core-idea)
+2. [Lexical structure](#2-lexical-structure)
+3. [Stories, files, scopes and names](#3-stories-files-scopes-and-names)
+4. [Declarations](#4-declarations)
+5. [Rows](#5-rows)
+6. [Expressions and values](#6-expressions-and-values)
+7. [Built-ins](#7-built-ins)
+8. [Runtime model](#8-runtime-model)
+9. [Output](#9-output)
+10. [Translation](#10-translation)
+11. [Host interface and story tests](#11-host-interface-and-story-tests)
+12. [The Godot plugin](#12-the-godot-plugin)
+13. [Limits and errors](#13-limits-and-errors)
+14. [Grammar](#14-grammar)
+15. [Lookahead](#15-lookahead)
+16. [Conformance with goals.md](#16-conformance-with-goalsmd)
+17. [From ink](#17-from-ink)
+18. [Guide rules](#18-guide-rules)
+19. [Writer's guide](#19-writers-guide)
+20. [Decided while writing the spec](#20-decided-while-writing-the-spec)
+21. [History](#21-history)
+
+The samples written in this design are
+[01_last_ferry.krt](explorations/round8-final/samples/01_last_ferry.krt),
+[02_market_days.krt](explorations/round8-final/samples/02_market_days.krt),
+[03_lighthouse_night.krt](explorations/round8-final/samples/03_lighthouse_night.krt) and the
+three-level story [story/](explorations/round8-final/story/) (the harbour, the market, and the
+lantern fair of [04_lantern_fair.ink](04_lantern_fair.ink)).
+
+---
+
+## 1. Core idea
+
+A script reads like a screenplay:
+
+```
+card quarrel once
+    | Across the aisle, the spice seller and the fishmonger were at it already.
+    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+    feud + 1
+end card
+```
+
+`| text` is narration, `wren: (sharp) | text` is a line Wren speaks with the cue `sharp`,
+`do ? Title` is an option, and `say ? 'Line'` is an option the player speaks.
+
+1. A **story** is a folder of `.krt` files (or one file). Each subfolder is a **level** and a
+   namespace: `market.wren` is Wren in the market.
+2. An **area** is a pile of **cards**. When the story is in an area, it shows the top card that
+   still has something to show. Most areas are conversations; some are places.
+3. A **card** has a header, `needs` lines, rows (text, spoken lines, tags, effects, moves) and
+   options. A card's text and each option show **once per visit** to their area. `once` makes
+   either once in the whole story; `again` makes it every time.
+4. **State** is variables (`var coins = 7`) and the **history** of every card, option and area:
+   `pier.gulls` is yes once the reader watched the gulls; `@times(booth)` is how often the
+   booth card was drawn.
+5. The game starts a **run** by sending an **event**: the player talks to someone (`talk`),
+   comes near someone (`near`), walks through a gate (`enter`), uses an item on someone
+   (`use`), or something of the story's own happens (`happen`). An `on` line names the areas
+   that may answer, most important first: `on talk: standoff or wren_stall`. The first one that
+   has something to show starts.
+6. A question nested inside an option is written where it is asked (`ask … end ask`). A run
+   ends when nothing is left to show; `finish` cuts it short.
+7. A **bark** is an area marked `bark`: one line over someone's head, which may play while a
+   conversation waits, and which only speaks.
+8. A **character** is a speaker with an on-screen name; `actor "Wren"` names the Godot group
+   of the node that is Wren. A **prop** (`actor gate "MarketGate"`) is a node that never
+   speaks but answers events.
+
+ink's flow constructs come back as uses of these mechanisms:
+
+| ink | kreate |
+|---|---|
+| Linear diverts between stitches | The pile: the next card with something to show comes up |
+| Divert between knots `-> x` | `go x`: a new visit to another area |
+| Nested weave, gathers | `ask … end ask`; the rows after `end ask` are the gather |
+| Thread `<- x` | `side` cards, joined where a `with` line stands |
+| Tunnel `-> t ->`, override `->-> x` | A routine; a move inside it ends the caller too |
+| Function returning a value | A `function` |
+| The host choosing a knot | An event, answered by `on` lines |
+| A second flow for interruptions | A bark area |
+
+Note: a card is the unit of everything. An editor can show it as a form, a board can show an
+area's pile, and a debugger can say for every card why it was or wasn't drawn. Cards hold no
+programs: a condition is one expression, an effect is a ledger entry (`coins + offer`), and a
+branch is one row plus up to three `also:` rows. Anything longer gets a name and moves into a
+routine or function, where a technical collaborator can own it.
+
+---
+
+## 2. Lexical structure
+
+The tokenizer follows Zig's model ([goals §1](../goals.md#1-line-independent-modal-lexing)):
+every line can be tokenized on its own.
+
+### 2.1 Source
+
+1. A source file ends in `.kreate` or the short form `.krt` (goals §1.7). Both mean the same
+   language; tools must accept both.
+2. Source is UTF-8. A line ends at `\n`; `\r\n` is accepted, and a `\r` anywhere else is an
+   error.
+3. Between tokens, spaces, tabs and newlines only separate tokens. They are not grammar.
+4. Inside line tokens and strings, tabs and other control bytes are errors.
+5. After an invalid token, the tokenizer resumes at the next newline. Every line starts in code
+   mode.
+
+### 2.2 Line tokens
+
+A line token runs from its sigil to the end of its line. It never contains the `\n`.
+
+| Sigil | Token | Holds |
+|---|---|---|
+| `\|` | PROSE | one output line, with inline logic |
+| `?` | PROMPT | an option's title, with inline logic |
+| `#` | TAG | one tag, with inline logic |
+| `///` | NOTE | a note for translators and voice actors |
+| `//` | comment | ignored; the tokenizer skips it, so the parser never sees it |
+
+1. A line token's text starts after the sigil and the spaces that follow it. Trailing spaces
+   are dropped, except before a final glue `\`.
+2. `///` (exactly three slashes) starts a NOTE. `//!` is an error, reserved. `////` and longer
+   runs of slashes are plain comments, as in Zig.
+3. In code, `|`, `?` and `#` have no other meaning.
+4. A line token may follow code on the same line: a PROMPT ends an option header
+   (`do ? Knock`), and a PROSE ends a guarded row (`if day == 1: | The first morning.`) or a
+   spoken line (`mara: (stern) | You're late.`). The formatter keeps these on one line.
+
+### 2.3 Text inside line tokens
+
+The tokenizer only finds where a PROSE, PROMPT, TAG or NOTE token starts and ends. A second
+scanner then reads the token's bytes, as Zig decodes string escapes after tokenizing.
+
+1. Only `{`, `}` and `\` are special. Everything else is literal, including `#`, `|`, `?`, `[`,
+   `]`, `->`, `<-`, `//`, quotes and URLs. A NOTE holds no inline logic; its bytes are literal.
+2. Escapes: `\{`, `\}`, `\\` and `\/`, valid anywhere in text. Any other byte after `\` is an
+   error, except at the end of the token.
+3. A `\` as the last byte of a PROSE token, or of the PROMPT of a `say` option, is **glue**
+   (§9.3). Glue at the end of a TAG or a `do` option's PROMPT is an error.
+4. `{` opens **inline logic** (§6.2). Its head, up to the `:` of a text form, is code (§2.4).
+   After that `:` come **text choices**: unquoted text separated by `/`, in which `{` opens
+   inline logic again, up to 3 braces deep. Inline logic can't cross the end of the line.
+   Inside its code parts, `|`, `?`, `#` and `//` are errors.
+
+Note: `/` between the text choices of an inline form is the one character whose meaning depends
+on where it stands in a line token; it is literal everywhere else in text. goals §2.6 names it
+as its one exception.
+
+### 2.4 Code tokens
+
+| Token | Form |
+|---|---|
+| Identifier | `[A-Za-z_][A-Za-z0-9_]*`, or `@"..."` for any string, keywords included |
+| Dot name | `.` then an identifier, as one token: `.kitchen`, `.wren`, `.@"end"` |
+| Built-in | `@` then `[A-Za-z_][A-Za-z0-9_]*`: `@times`, `@shuffle` |
+| Integer | `[0-9]+` |
+| Decimal | `[0-9]+ "." [0-9]+` |
+| String | `"..."` closed on the same line; escapes `\"` and `\\`; no interpolation |
+| Punctuation | `( ) [ ] , : = == != < <= > >= + - * /` |
+
+1. An identifier never starts with a digit, so `1e3` is never a name.
+2. A word written right after a `.` is part of the dot name's token, so it is never a keyword
+   (goals §2.5). Paths step with dot names: `market.wren` is IDENT, DOT_NAME.
+3. `@` followed by `"` starts an escaped identifier; `@` followed by a letter starts a
+   built-in. Built-ins reserve no names.
+4. Strings exist for code: comparisons, sound names, tag data, and the handles that name Godot
+   groups (`actor "Wren"`). Text the reader sees never needs quotes and is never a string.
+5. `!` on its own is not a token. `&&`, `||` and `!` are not operators.
+
+### 2.5 Keywords
+
+These 34 words are reserved everywhere, not only at line start. Use `@"word"` to name something
+with one of them.
+
+| Group | Words |
+|---|---|
+| Structure | `area` `card` `end` `do` `say` `with` `needs` `wants` `ask` |
+| Declarations | `const` `var` `function` `routine` `extern` `enum` `character` `actor` |
+| Dispatch | `on` `bark` |
+| How often | `once` `again` `side` |
+| Rows | `if` `else` `also` `go` `finish` |
+| Conditions and values | `and` `or` `not` `has` `lacks` `yes` `no` |
+
+Event names (`talk`, `near`, `enter`, `use`, `happen`) are not keywords. They form a namespace
+of their own, read only right after `on` (§8.7), as built-in names are read only after `@`. So
+`card talk` is a legal name.
+
+### 2.6 Line length
+
+Code lines stay within 100 columns. A line that ends in a PROSE, PROMPT or NOTE token, with
+whatever code precedes it on the line, has no column limit; editors soft-wrap it. The 1024-byte
+token limit (§13.1) holds. Generated files (catalogs, previews) are exempt. This is layout, not
+grammar: the parser never counts columns.
+
+---
+
+## 3. Stories, files, scopes and names
+
+### 3.1 A story is a folder
+
+```
+story/
+    story.krt            the root: shared state, the goods, give and take
+    harbour/             namespace `harbour`, scene harbour.tscn
+        harbour.krt      Mara and her conversation
+        pip.krt          Pip, split out: he speaks in all three levels
+    market/              namespace `market`, scene market.tscn
+        market.krt
+    fair/                namespace `fair`, scene fair.tscn
+        fair.krt
+    l10n/                lines.lock, story.pot, de.po (not part of the story)
+```
+
+1. A story is one `.krt` file, or a folder whose root holds `story.krt`.
+2. Every `.krt` file in a folder shares that folder's scope. Each subfolder is a namespace
+   named after it (`market.square`). No line names a file, so splitting a file or moving a
+   declaration between files of one folder changes no name.
+3. A subfolder of the root is a **level** (§8.9). A level's folder name matches its scene's
+   file name: `fair/` and `fair.tscn`.
+4. A subfolder named `l10n` is not part of the story: it holds the translation files (§10).
+   Neither is a subfolder named `tests`: it holds the story tests (§11.2).
+5. Layout convention (not a rule): a folder per level, and in it one file named after the
+   folder. A character moves into a file of its own when it grows past about 200 lines, speaks
+   in several levels, or gets a writer of its own.
+
+### 3.2 The declaration tree
+
+| Scope | Holds |
+|---|---|
+| Outer | built-ins (§7), read only after `@` |
+| Events | the five event names (§8.7), read only after `on` |
+| Story-wide items | enums and their items (§3.5), one namespace for the whole story |
+| Folder | variables, constants, functions, routines, areas, characters, props, subfolders |
+| Area | the area's variables, its cards, and every named option of its cards and asks |
+| Character | the character's variables, its side cards and their named options |
+| Function, routine | its parameters |
+
+1. A name is unique within its scope. Shadowing a visible name is an error: a level variable
+   can't be called like a root variable, and a parameter can't be called like a variable.
+2. Cards and named options share their area's scope, so two cards of one area can't both have
+   an option called `look`, and neither can two `ask` blocks of one area.
+3. Where a declaration is written decides its scope (goals §3.5): an area's variables belong to
+   the area.
+
+### 3.3 References
+
+Each kind of reference has its own form, so parsing never needs declarations (goals §4.4).
+
+| Form | Means | Example |
+|---|---|---|
+| `name`, `a.b` | a value: variable, constant, input-less function, history | `pier.gulls` |
+| `f(…)` | a call: a function with inputs, or a routine | `price_of(spice)`, `give(.lantern)` |
+| `@f(…)` | a built-in | `@times(booth)`, `@max(a, b)` |
+| `go a` | an area | `go pier`, `go market.square` |
+| `with p` | a side card | `with pip.on_pier` |
+| `on e(k): a or b` | the areas that answer an event | `on talk: standoff or wren_stall` |
+| `mara:` before a text line | its speaker | `mara: (stern) \| You're late.` |
+| `.x`, `.Enum`, `.Enum.x` | an item, all items of an enum, a qualified item | `.kitchen`, `.Room` |
+
+### 3.4 Lookup
+
+1. A bare name is looked up from the inside out: parameters; the enclosing area or character;
+   the folder; each enclosing folder up to the root; then the outer scope. Lookup is lexical.
+   A routine sees its folder and its parameters, never the area it is used from.
+2. A path `a.b` starts at a name visible from here and steps into its scope: `customer.who` is
+   the variable `who` of the area `customer`; `harbour.pip.wave` is the option `wave` of Pip's
+   side card in the harbour.
+3. A side card is looked up where it is written: its `needs`, rows and options see its area's
+   or character's names, then its folders, never the card it joins.
+4. A reference whose form doesn't match the declaration's kind is an error: `go coins`,
+   `with pier`, `price_of` without `(…)`, `profit()` for a function without inputs.
+
+### 3.5 Enums and items
+
+1. `enum Room: .kitchen, .stairs` declares an enum and its items. An item is written with its
+   dot where it is declared too.
+2. Enums and items share one namespace for the whole story, separate from every other name, so
+   the card `kitchen` and the item `.kitchen` never collide. A level may declare its own enums
+   (`enum FairGoods: .lantern` in `fair/`); its item names must still be unique in the story. A
+   clash is a link error naming both places.
+3. A bare `.x` must name exactly one item or enum. An item name used by two enums of one
+   folder is an error; across folders it is the clash of rule 2.
+
+---
+
+## 4. Declarations
+
+### 4.1 Variables
+
+```
+var coins = 7
+var carrying = .ribbon
+
+area customer
+    var who = .nobody
+    var budget = 0
+```
+
+1. `var NAME = expr` declares a variable with its starting value. A line that starts with a
+   name is never a declaration: it is an effect, a use or a spoken line.
+2. At folder scope, a variable lives for the whole story. Its starting value must be computable
+   at start: literals, items, sets and constants.
+3. At the top of an area (before its first card), a variable belongs to the area. Every visit
+   resets it to its starting value, worked out in written order at the visit's start, after
+   the `go` settings are worked out (§8.2). Its starting value may be any expression.
+4. In a character, a variable lives for the whole story (`mara.trust`). Its starting value
+   follows rule 2.
+5. A variable keeps the type of its starting value (§6.3).
+
+### 4.2 Constants
+
+```
+const DAYS = 3
+const START_COINS = 20
+```
+
+1. `const NAME = expr` declares a value that never changes. It must be computable at start,
+   from literals, items, sets and other constants. A cycle between constants is an error.
+2. Assigning to a constant is an error.
+3. Note: a value that changes over time, such as `profit`, is a function (§4.4), not a
+   constant. Constants replace cards.md's rule that a formula without inputs could give a
+   variable its starting value: starting values are literals, items, sets and constants.
+
+### 4.3 Enums
+
+```
+enum Lamp: .dark, .lit, .bright
+enum Tide: .low = 1, .rising = 2, .high = 3, .falling = 4
+```
+
+1. Items without a value are numbered 1, 2, 3 … in written order, as in ink. A written value
+   may be negative.
+2. Duplicate values or item names in one enum are an error. An enum has at most 64 items.
+3. An enum is not a variable. `var lamp = .dark` declares the variable separately.
+4. An enum's items can be a story's own events: `enum Moment: .fireworks` is answered with
+   `on happen(.fireworks): …` (§8.7).
+
+### 4.4 Functions
+
+```
+function price_of(spice) = base_price(spice) + day + @int(weather_mood * 2)
+
+function coin_text(n)
+    if n == 0: | no coins
+    else: | {@plural(n): one coin / {n} coins}
+end function
+
+function stall_name = | Wren's Spice Stall
+```
+
+1. A **one-line function** is `function NAME [params] = VALUE`.
+2. A **table function** is a list of `if C: VALUE` / `else if C: VALUE` lines that must end in
+   `else: VALUE`, closed by `end function`. Its value is the first line whose condition holds.
+3. A VALUE is an expression or a **text line** (`| …`). A text line is worked out like a
+   printed line, inline logic included, and translated like one (§10.1).
+4. A function gives back a value and changes nothing: it prints nothing, calls no routine and
+   sets no variable. Using a routine inside a function is an error. So a function is safe
+   inside `needs`, `wants`, conditions and dispatch (§8.7).
+5. A function declared without `( … )` has no inputs and is read like a variable (`profit`),
+   worked out each time it is read. One declared with `( … )` is called with `( … )`.
+6. Functions may call themselves (`triangle`), up to the depth limit (§13.1).
+
+### 4.5 Routines
+
+```
+routine weigh(measures)
+    | I weighed out {measures} {@plural(measures): measure / measures} on the brass scale.
+end routine
+
+extern routine give(what)
+    carrying + what
+end routine
+```
+
+1. A routine is a named list of rows (§5), closed by `end routine`. It is always used with
+   `( … )`, as a row: `weigh(2)`, `check_stock()`. Its parentheses may be left out where it is
+   declared, when it has no parameters.
+2. Its rows run as if they were written where it is used. A move row in it ends the routine
+   **and** the card or option that used it (ink's `->-> sold_out`).
+3. Routines may use other routines, up to a depth of 8, but never themselves, directly or
+   through others.
+4. Parameters are values: assigning to one is an error.
+5. An **extern routine** is bound by the game (§11). Its rows are the fallback, run when the
+   host doesn't bind it. A bound extern routine receives its arguments and returns nothing;
+   it changes the story only through variables the host sets (`set_value`).
+
+### 4.6 Areas
+
+```
+area customer
+    var who = .nobody
+    var offer = price_of(.pepper)
+    card greet
+        ...
+    end card
+end area
+
+area next_customer @shuffle
+area oskar_calls bark @shuffle
+```
+
+1. An area holds its variables, then its cards in pile order. It closes with `end area`.
+2. `bark` after the name makes a **bark area** (§8.8).
+3. `@shuffle` after the name (and after `bark`) makes a **shuffled area**: drawing goes through
+   the drawable cards in a shuffled order (§8.4.4). No other built-in may stand there.
+4. An area is reached by `go` (§5.5), by an `on` line (§8.7), or by the host's `start` (§11).
+
+### 4.7 Cards
+
+```
+card booth again
+    | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
+    do ? Knock on the glass
+        ...
+end card
+```
+
+A card has this shape, in this order. Every part but the first and the last line may be left
+out.
+
+| Part | Form |
+|---|---|
+| Header | `card NAME [once \| again \| side [again]]` |
+| Requirements | `needs CONDITION`, one per line; all must hold |
+| Rows | text, spoken lines, tags, effects, uses, moves, row groups, `ask` (§5) |
+| Options and joins | `do` or `say` options (§4.8) and `with` lines (rule 5) |
+| Closer | `end card` |
+
+1. The word after the name says how often the card's **rows** run (its text): none, once per
+   visit; `once`, once in the story; `again`, every time it is drawn. Its options keep their
+   own words (§8.3), so a `once` card with options keeps offering its options after its rows
+   have run. A card with no rows has none due.
+2. `side` makes a **side card**: never drawn; it joins the cards whose `with` lines name it
+   (§8.5). A side card's rows run once per visit; `side again` runs them on every step.
+3. A card's name, read as a value, is its history (§6.5).
+4. A card in a character block must be a `side` card.
+5. `with PATH { , PATH }` names side cards that join this card. It stands among the options:
+   the joined options are offered where the `with` line stands, and the joined text follows the
+   card's own text. A `with` line ends the option before it, as `do` and `say` do. A side card
+   that no `with` names is an error.
+
+### 4.8 Options
+
+```
+    do wander once ? Walk along the pier first
+        go pier
+
+    say ? 'The gulls seem restless.'
+        needs harbour.wander
+        | 'They always are,' she said, 'before the last boat.'
+
+    do bought_lantern again ? Buy a lantern for {lantern_price} {@plural(lantern_price): coin / coins}
+        wants coins >= lantern_price
+        else: fenn: (gentle) | You're short, love. Haggle, or come back richer.
+        coins - lantern_price
+        give(.lantern)
+
+    do
+        | There was nothing more to see out here.
+        go harbour
+```
+
+An option is `do` or `say`, then an optional name, an optional `once` or `again`, a title (a
+PROMPT and the TAG and NOTE lines after it), its `needs` and `wants` lines in any order, an
+optional refusal after them, and its rows.
+
+1. `do`: the title shows in the menu only. Use it for actions.
+2. `say`: the title shows in the menu and is printed when picked, as the player's line. A
+   final `\` on the title glues it to the next text. A `say` without a title is an error.
+3. How often it is offered: no word, once per visit to its area; `once`, once in the story;
+   `again`, every time (§8.3).
+4. A name (`do wander ?`) makes the option part of its area's (or character's) scope:
+   `harbour.wander` is its history.
+5. `needs C` hides the option while `C` doesn't hold.
+6. `wants C` shows the option **greyed** while `C` doesn't hold: the game receives it with
+   `available = false`. A pick of a greyed option plays only its **refusal**, the one
+   `else: ROW` (with its `also:` rows) right after the `needs` and `wants` lines; with no
+   refusal the game refuses the pick (§8.5.6). An `else:` there without a `wants` is an error.
+7. A `do` option without a title is a **fallback**: never offered, taken by itself when nothing
+   titled can be picked (§8.5.5.2). A fallback can't have `wants`.
+8. Each `do`, `say` or `with` line at the card's level ends the previous option, and
+   `end card` closes the last one. Option headers are separators like `else` (goals §3.6).
+   Inside an `ask` block (§5.8), `do` and `say` end the previous option of that block, and
+   `end ask` closes the last one.
+
+### 4.9 Characters
+
+```
+character hilde
+    | Old Hilde
+    /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    actor "Hilde"
+    on talk: hilde_stall
+end character
+```
+
+1. `character NAME` at folder scope, then a required **name line** (`| Old Hilde`: the
+   on-screen name, translated like any line), its tags and notes, an optional `actor` line,
+   then `var` lines and answers (`on`), then side cards, then `end character`.
+2. A NOTE right after the name line is the character's note: the tools copy it into every
+   translation unit of a line the character speaks (§10.4).
+3. `actor STRING` names the Godot group whose one node is this character's body (§12.2). At
+   most one. A character without it is **offstage**: its lines show in the dialog box, with no
+   bubble, animation or positional voice.
+4. `mara` alone is not a value. A character is named in spoken lines (`mara:`), paths
+   (`mara.trust`, `pip.on_pier`) and answer keys (`on talk(harbour.pip)`).
+5. Cues are free names (§5.2); the character declares none.
+6. A character is declared in the folder of the level it belongs to. One that speaks in several
+   levels may stay there or go to the root; other levels name it by path (`harbour.pip`).
+
+### 4.10 Props
+
+```
+actor gate "MarketGate"
+on enter(gate): standoff or square
+```
+
+1. `actor NAME STRING` at folder scope declares a **prop**: a node the story can name that
+   never speaks (a gate, a sign, a notice board). Its name lives in the folder's scope.
+2. A prop is not a value; only `on` keys name it.
+3. A handle (the STRING of a character's or a prop's `actor`) is 1 to 64 bytes of
+   `[A-Za-z0-9_]`, unique among all actors of the story, compared byte for byte, never
+   translated.
+
+### 4.11 Answers
+
+```
+character wren
+    | Wren
+    actor "Wren"
+    on talk: standoff or wren_stall
+    on use(.herring): wren_herring
+end character
+
+on enter(gate): standoff or square              // a prop, at folder scope
+on happen(.fireworks): fireworks_show           // a story's own event, at folder scope
+on talk(harbour.pip): pip_at_fair               // a visiting character, in fair/
+```
+
+`on EVENT [ "(" KEY ")" ] ":" AREA { or AREA }` names the areas that may answer an event, in
+priority order (§8.7).
+
+1. Inside a character block, the subject is that character. The key may name an item
+   (`.herring`) or an enum (`.Goods`: any of its items).
+2. At folder scope, the key names a prop (`(gate)`, `(board, .lantern)`), an item for `happen`
+   (`(.fireworks)`), or a character declared in another level (`(harbour.pip)`, §8.9). A
+   folder-scope line naming a character of the same folder is an error ("write it in character
+   wren"). At the root, a line naming a character is an error.
+3. One line per event and key per folder. At most 16 areas per line, each once.
+4. An `on` line names only bark areas or only other areas.
+
+---
+
+## 5. Rows
+
+Rows are the body of a card, an option, an `ask` option and a routine. They run top to bottom.
+
+| Row | Form | Example |
+|---|---|---|
+| Text | a run of PROSE lines, each with its TAG and NOTE lines | `\| The planks were slick.` |
+| Spoken | `PATH ":" [ "(" CUE ")" ] PROSE` | `wren: (sharp) \| So say it.` |
+| Tag | a TAG not after text | `# scene: morning` |
+| Effect | `path = expr`, `path + term`, `path - term` | `coins + offer` |
+| Use | `path(args)`, `@builtin(args)` | `weigh(2)`, `@seed_random(7)` |
+| Move | `go PATH[(name = expr, …)]`, `finish` | `go customer(who = .ned)` |
+| Conditional | `if C: ROW` { `else if C: ROW` } [ `else: ROW` ] | `if offer >= 8: x = who` |
+| Variation | `@stopping: ROW` { `else: ROW` }, likewise `@cycle` `@shuffle` `@once` | §5.7 |
+| Ask | `ask` OPTION { OPTION } `end ask` | §5.8 |
+
+### 5.1 Text, tags and notes
+
+1. Each PROSE line prints one output line (§9.1). Adjacent PROSE lines form one text row
+   (goals §2.2); a blank line or comment between them doesn't end it. A branch of a
+   conditional or variation row is the exception: it holds one PROSE line (§5.6).
+2. A TAG after a PROSE line or spoken line belongs to that line. A TAG after a title belongs to
+   the option. A TAG anywhere else belongs to the next printed line. The `#` lines at the top
+   of `story.krt` (or the single file) are the story's tags.
+3. One tag per line: ink's `# a # b` becomes two lines.
+4. A NOTE belongs to the line or header just above it: a text line, a spoken line, a title, a
+   function's value, a character's name line, a card header. NOTE lines among the story tags
+   belong to the story.
+
+### 5.2 Spoken lines
+
+1. A spoken line is a path to a character, `:`, an optional cue in parentheses, and one PROSE
+   line with its tags and notes: `mara: (stern) | You're late.`. A PROSE line without a head
+   is narration.
+2. A cue is any name. The link collects the cues each character uses, at most 16 per character;
+   the dock lists them and marks a cue whose node has no animation of that name (§12.5). A cue
+   is an identifier, so it can't be one of the 34 keywords: `(bark)` is a syntax error, and
+   its diagnostic suggests `(@"bark")` or another word.
+3. A `|` line after a spoken line is narration again; each spoken line names its speaker.
+4. A spoken line may be a branch (`if c: mara: | …`) or a variation choice.
+5. The speaker is a path like any other: in the fair, Pip is `harbour.pip: (eager) | …`.
+6. A `say` title is the player's line and has no speaker.
+7. Glue between two speakers' lines is a run-time error.
+
+### 5.3 Effects
+
+1. `x = v` sets the variable `x`. `x + v` and `x - v` mean `x = x + v` and `x = x - v`, with the
+   operators of §6.4 (a number, a text, or a set of items: `carrying + .oil_can`).
+2. In `x + v` and `x - v`, `v` is one term (a product): `stock - price - 1` is an error;
+   write `stock = stock - price - 1`.
+3. The target must be a variable: of the folder, the current area, a character, or another
+   area by path. Assigning to a constant, a parameter, a function or a history is an error.
+4. The new value must have the variable's type (§6.3).
+
+### 5.4 Uses
+
+`name(args)` as a row runs a routine; `@name(args)` runs a built-in routine (`@seed_random`).
+Using a function as a row is an error: it would change nothing.
+
+### 5.5 Moves
+
+1. `go A` makes `A` the current area and starts a new visit there (§8.2). Settings in
+   parentheses name `A`'s variables and set them after the reset:
+   `go customer(who = .pip, budget = 4)`. Their values are worked out before the move, in the
+   area being left. `go` to the current area is a new visit too.
+2. `finish` ends the run (§8.10).
+3. A move ends the card, the option, every `ask` waiting in it, and every routine that is
+   running. Rows after it in the same body are unreachable; a move that isn't the last row of
+   its body is an error unless it is inside a conditional or variation row.
+4. There is no jump to a card: a card that only one option leads to is written in that
+   option, or in an `ask`.
+
+### 5.6 Conditional rows and `also:`
+
+```
+    if day == 1: | The first morning of the fair.
+    else if day == DAYS: | The last morning.
+    else: | Day {day}. The sign swung in the breeze.
+
+    if mara.trust >= 1: mara: (warm) | Glad it's you.
+        also: mara.trust + 1
+```
+
+1. A branch holds one row plus up to three `also: ROW` lines, all under one condition worked
+   out once. A branch never holds another conditional, variation or `ask`. A branch that needs
+   more is a routine.
+2. A text branch is **one** PROSE line (or one spoken line), with its TAG and NOTE lines. The
+   next PROSE line is a row of its own and always runs.
+3. The conditions are worked out when the row is reached, in order; only the first branch whose
+   condition holds runs.
+4. Two separate `if` rows are separate: each works out its condition.
+5. Newlines are not grammar, so a long condition may wrap, and the row may start on the next
+   line after the `:`.
+
+### 5.7 Variation rows
+
+```
+    @stopping: | The square was still empty.
+    else: | A few early stalls were already open.
+    else: | The square was full before I had even unpacked.
+```
+
+Each `else:` adds the next choice. Each variation site keeps a counter for the whole story,
+shared by all languages; it goes up each time the row is reached.
+
+| Built-in | Shows |
+|---|---|
+| `@stopping` | the choices in turn, then the last one forever |
+| `@cycle` | the choices in turn, round and round |
+| `@shuffle` | every choice once per round, a new order each round, never twice in a row |
+| `@once` | the choices in turn, then nothing |
+
+A variation row holds one branch per choice (§5.6), and a text choice is one PROSE line with
+its tags.
+
+### 5.8 Ask
+
+```
+card face_off once
+    needs feud >= 3
+    oskar: (booming) | Go on. Whose stall is the better one?
+    ask
+        do ? Side with Wren
+            sided = .wren
+            oskar: (sulking) | Fine. See if she'll fillet your supper.
+        do ? Stay out of it
+            sided = .neither
+    end ask
+    | Old Hilde pushed between them with a tray of buns.
+    feud = 0
+end card
+```
+
+1. `ask … end ask` is a row of a card, an option or an `ask` option, never of a routine. It
+   holds one or more options (§4.8) and nothing else; no `with` line.
+2. When the row is reached, its options are collected as in §8.5.5 and offered at once. After
+   the picked option's rows, play goes on after `end ask`: the gather, as in ink.
+3. When no titled option can be picked, a fallback is taken; with none, the `ask` is skipped
+   if nothing titled was collected, and play goes on after `end ask` (§8.5.5).
+4. A move inside ends everything, the `ask` and what holds it included.
+5. Options inside an `ask` belong to the scope that holds the card (`fenn_stall.promised_wave`),
+   and their lifetimes count visits of that area (§8.3).
+6. Asks nest up to 8 deep.
+7. A question asked from two places is written twice, each copy guarded against the other's
+   history (`needs not coll_tent.asked_white`).
+
+### 5.9 Row boundaries
+
+No terminator ends a row (goals §4.7). Rows start with PROSE, TAG, NOTE, an identifier, a
+built-in, or one of `go finish if ask`; inside a card body also `do say with`, and `end`.
+Expressions continue only with an operator, `(`, a dot name, `and`, `or`, `has` or `lacks`. No
+row starts with `-`, `(`, a dot name or `[`, so `coins + offer` followed by `stock - 1` splits
+in one place only. `else` and `also` continue a group; they can't start a row of their own.
+
+---
+
+## 6. Expressions and values
+
+### 6.1 Precedence
+
+From loosest to tightest. All binary operators are left-associative.
+
+| Level | Operators |
+|---|---|
+| 1 | `or` |
+| 2 | `and` |
+| 3 | `not` (prefix) |
+| 4 | `==` `!=` `<` `<=` `>` `>=` `has` `lacks` (non-associative: `a < b < c` is an error) |
+| 5 | `+` `-` |
+| 6 | `*` `/` |
+| 7 | `-` (prefix) |
+| 8 | primary: literal, item, set, `(expr)`, `path`, `path(args)`, `@builtin(args)` |
+
+Note: `not` binds looser than comparisons, as in Python, so `not x == y` means
+`not (x == y)`. Remainder is the built-in `@mod(a, b)`.
+
+### 6.2 Inline logic
+
+Inside `{ }` in a PROSE, PROMPT or TAG token:
+
+| Form | Prints |
+|---|---|
+| `{expr}` | the value of `expr` (§9.5) |
+| `{if c: a / b}` | text `a` if `c` holds, else `b`; with no `/ b`, nothing |
+| `{@stopping: a / b / c}` | as the variation rows of §5.7; likewise the other three |
+| `{@plural(n): one / other}` | the form for the number `n` (§10.1) |
+| `{@em: text}` | `text`, marked for emphasis for the host |
+| `{@pause(seconds)}` | nothing; a pause for the host at that place |
+
+1. Built-ins come in three classes. A **value** built-in always takes `( )`, even when empty,
+   and is an expression: `{@times(booth)}`. A **text form** takes `:` and the text choices
+   after it, and `( )` only when it has inputs: `{@em: tragedy}`, `{@plural(n): … / …}`. A
+   **marker** takes `( )` and no `:`, and prints nothing: `{@pause(0.5)}`. After `{` and a
+   built-in with its arguments, `:` decides that it is a text form.
+2. Text choices are unquoted and trimmed at both ends. Write the line as it reads; the spacing
+   rule of §9.2 removes the space an empty form leaves.
+3. A choice may hold inline logic again, up to 3 braces deep: `{if c: {name_of(who)} waved}`.
+4. Each inline form is its own site, with its own counter.
+
+### 6.3 Types
+
+Values are dynamically typed at run time. Each variable keeps its starting value's type.
+
+| Type | Values |
+|---|---|
+| whole number | 32-bit signed integers, as in ink |
+| decimal | 32-bit floats, as in ink |
+| `yes`/`no` | the two truth values |
+| text | immutable text |
+| item set | a set of items, of one enum or several: `.x`, `.Enum` (all its items), `[]` |
+
+The universe of a set operation is always written where it is used (`.Clue - known`,
+`@item(.Tide, n)`), never taken from a value.
+
+### 6.4 Operators
+
+| Operator | Operands | Result |
+|---|---|---|
+| `+ - * /` | whole, whole | whole; `/` truncates toward zero, as in ink |
+| `+ - * /` | numbers, at least one decimal | decimal |
+| `+` | text with anything | text; the other side converts to text (§9.5) |
+| `+` | set, set | union |
+| `-` | set, set | difference |
+| `+` `-` | set, whole | each item moved by n within its enum; no neighbour, dropped |
+| `== !=` | same types; numbers compare numerically | yes/no |
+| `< <= > >=` | numbers; or sets, as in ink (below) | yes/no |
+| `has` | set, set | yes if the left set holds every item of the right |
+| `has` | text, text | yes if the left contains the right |
+| `lacks` | as `has` | `not (a has b)` |
+| `and or not` | yes/no | yes/no; `and` and `or` short-circuit |
+| `-` (prefix) | number | negation |
+
+Sets compare by item values, as ink's lists: `a < b` when every item of `a` is below every item
+of `b`; `a <= b` when `@highest(a) <= @highest(b)` and `@lowest(a) <= @lowest(b)`; `>` and `>=`
+mirror them. A comparison with an empty set is `no`.
+
+Errors: any other combination of types, division by zero, and a condition or operand of `and`,
+`or` or `not` that isn't yes/no. There is no truthiness: write `known != []`.
+
+### 6.5 Histories and counts
+
+```
+    needs pier.gulls                        // yes once the reader watched the gulls
+    needs @times(rail) > 1                  // the rail card was drawn twice or more
+    needs @this_visit(haggled) < 2          // haggled at most once in this visit
+    if @picks_since(talk_mara) > 2: …       // more than two picks since this conversation began
+```
+
+1. A card's, option's or area's name, read as a value, is `yes` once it has been drawn,
+   picked or visited, else `no`.
+2. `@times(x)`: for a card, how often it was drawn, every draw counted, a draw only for its
+   options included, and the draw in progress included; for an option, how often it was
+   picked; for an area, how many visits it had, the current one included.
+3. `@this_visit(x)`: for a card or option, how often it was drawn or picked in the latest visit
+   of its own area (the area it is written in; for an `ask` option, the area of its card).
+   `@this_visit` of an area is an error: it would always be 1.
+4. `@picks_since(x)`: for a card or option, the number of picks since it last played: 0 while it
+   plays and until the next pick, -1 if it never played; for an area, the picks since its
+   latest visit began.
+5. Reading a card's, option's or area's bare name inside itself is an error (it is always yes
+   there). `@picks_since(x)` inside card `x` (except in its `needs`) or in the rows of option
+   `x` is an error; in `x`'s title it is allowed.
+6. A refused pick of a greyed option (§8.5.6) is no pick of that option: its history doesn't
+   change. It is a pick of the story: `@turns()` and every `@picks_since` count it.
+7. Histories are read-only.
+
+---
+
+## 7. Built-ins
+
+Every `@name` is a built-in. None reserves a name. There are three classes (§6.2): values
+take `( )`, even when empty; text forms take `:` and `( )` only with inputs; markers take
+`( )`, no `:`, and print nothing.
+
+Values:
+
+| Name | Result |
+|---|---|
+| `@turns()` | the number of picks so far |
+| `@choice_count()` | the number of options collected before this one (§8.5.5) |
+| `@random(lo, hi)` | a uniform whole number in `lo..hi`, inclusive |
+| `@min(a, b)`, `@max(a, b)` | the smaller or larger number |
+| `@mod(a, b)` | the remainder of whole numbers, as Zig's `@mod`; `b` must be positive |
+| `@int(x)` | decimal to whole, truncating |
+| `@floor(x)` | decimal rounded down, as a decimal |
+| `@float(x)` | whole to decimal |
+| `@count(s)` | the number of items in `s` |
+| `@lowest(s)`, `@highest(s)` | the lowest or highest item of `s`, as a set (`[]` if empty) |
+| `@range(s, lo, hi)` | the items of `s` with values in `lo..hi` (numbers or one-item sets) |
+| `@random_item(s)` | a uniformly chosen one-item subset of `s` (`[]` if `s` is empty) |
+| `@value(x)` | the value of a one-item set; an error otherwise |
+| `@item(.Enum, n)` | the item of that enum with value `n`, or `[]` if there is none |
+| `@times(x)`, `@this_visit(x)`, `@picks_since(x)` | histories (§6.5) |
+
+Routines (used as rows):
+
+| Name | Does |
+|---|---|
+| `@seed_random(n)` | reseeds the random number generator |
+
+Text forms (inline, and the variation words also as rows):
+
+| Name | Form |
+|---|---|
+| `@stopping`, `@cycle`, `@shuffle`, `@once` | variations (§5.7, §6.2) |
+| `@plural(n)` | `{@plural(n): one / other}` (§10.1) |
+| `@em` | `{@em: text}` |
+
+Markers (inline only):
+
+| Name | Form |
+|---|---|
+| `@pause(seconds)` | `{@pause(0.5)}`: a pause for the host there; prints nothing |
+
+Note: ink's `LIST_ALL(x)` and `LIST_INVERT(x)` are `.Enum` and `.Enum - x`.
+
+---
+
+## 8. Runtime model
+
+### 8.1 State
+
+The story's state is exactly this, and saving a story saves exactly this:
+
+1. every variable: of folders, of areas, of characters;
+2. the current area, whether a run is active, and per area its visit number;
+3. per card: its count, the pick number at which it last played, and the visit (area and visit
+   number) of its last draw with its count in that visit, and whether its rows have run in
+   that visit;
+4. per option: its count, its last pick number, and the visit of its last pick with its count
+   in that visit;
+5. per side card: the visit in which its rows last ran;
+6. per variation site (row or inline form): its counter and its shuffle order;
+7. the waiting asks of the run, at most 8, in the saved form of §8.11;
+8. the queue of events waiting for the run to end (§8.7);
+9. the pick number (`@turns()`) and the RNG state.
+
+The current level (§8.9) is not state: the host sets it again after a load.
+
+### 8.2 Runs and visits
+
+1. The story **idles** until the host starts a **run**: by an event (§8.7), by `start(area,
+   settings)` (§11), or, in a stand-alone reader, at the first area written. In a folder story
+   that is the first area of `story.krt`; with none there, a stand-alone reader needs a start
+   area named.
+2. A **visit** is one stay in one area. It begins when an answered event, a bark, `start` or
+   `go` enters the area, and ends when the run leaves it. Starting a visit:
+   1. `go`'s or `start`'s settings are worked out, in the area being left;
+   2. the area becomes the current area (not for a bark, §8.8), and its visit number goes up
+      by one;
+   3. its variables are reset to their starting values, worked out in written order;
+   4. the settings are applied.
+3. A run ends at `finish`, when nothing is left to show (§8.10), or when the host stops it.
+   The story then idles with all its state.
+
+### 8.3 How often
+
+1. A card's rows run **once per visit** to its area, unless the card says `once` (once in the
+   story) or `again` (every time it is drawn).
+2. An option is offered **once per visit** to its area, unless it says `once` (once in the
+   story) or `again` (every time). "Once" means until it is picked: an option offered and not
+   picked stays.
+3. A side card's rows run once per visit, or on every step with `side again`. Its options
+   follow rule 2. A side card in an area counts that area's visits; a side card in a
+   character has no area, so it counts the visits of the area it joins.
+4. The visit an option counts is the latest visit of the area it belongs to (§5.8 rule 5).
+
+### 8.4 Drawable cards and drawing
+
+1. A card is **drawable** when all of these hold:
+   1. it is in the area being drawn from (the current area, or the bark area, §8.8) and is
+      not a `side` card;
+   2. every `needs` line holds;
+   3. it has **something to show**: its rows are due (rule 8.3.1), or at least one of its
+      options or joined options would be collected (§8.5.5), a fallback or a greyed option
+      included: a greyed option counts as shown;
+   4. it has not been drawn yet in the current step.
+2. Rows count as something to show whatever they hold: a card of only rows, such as
+   `@seed_random(42)` or a world tick, has something to show while its rows are due. A card
+   with no rows has none due.
+3. **Drawing** takes the first drawable card in pile order, the order the cards are written.
+4. In a shuffled area (`@shuffle`), drawing goes through the cards in a shuffled order: each
+   round takes every drawable card once in a new random order, skipping cards that are not
+   drawable when their turn comes, and never takes the same card twice in a row across rounds.
+5. `needs` and `wants` lines are worked out when needed, in written order, and must not print
+   or change anything; functions guarantee that (§4.4).
+
+### 8.5 A step
+
+A run runs in **steps**. A step ends at a pick, or when the run ends.
+
+1. **Draw** (§8.4). If nothing is drawable, the run has **run out**: it ends quietly, and the
+   debugger log names the area (§8.10).
+2. **Play the card.** Its count goes up by one and its last pick is set to the current pick
+   number. If its rows are due, they run top to bottom; an `ask` among them waits for a pick
+   (§8.6). A move row ends the card: after `go`, go to step 1 in the new area; after `finish`,
+   the run ends.
+3. **Passage.** If the card has no options and no `with` line, go to step 1: the card is read
+   and the run moves on, with no pick.
+4. **Side cards join.** Each side card named by the card's `with` lines whose `needs` hold
+   joins: its rows run if due (§8.3.3), after the card's own text, in the order the `with`
+   lines name them. A move in it works as in step 2.
+5. **Collect options** in written order, a joined side card's options standing where its `with`
+   line stands. An option is collected when its `needs` hold and it is not used up (§8.3.2); it
+   is collected greyed when a `wants` line fails. Each title is worked out once, here.
+   `@choice_count()` is the number collected before the current one.
+   1. If at least one collected titled option can be picked (is not greyed), offer every
+      collected titled option, available and greyed, and wait for a pick.
+   2. Otherwise, if a fallback was collected, take the first one as if picked: a fallback is
+      taken whenever no shown option can be picked.
+   3. Otherwise, if greyed options were collected, offer them; the dock warns that such a card
+      can trap the player (§12.5.2).
+   4. Otherwise go to step 1; the card counts as drawn.
+6. **Pick.**
+   1. A pick of a greyed option without a refusal is refused by the host before it reaches the
+      story: nothing happens, and the menu keeps waiting.
+   2. A pick of a greyed option with a refusal: the pick number goes up by one and the refusal
+      row plays; the option's history doesn't change. Then the step ends and the same menu is
+      offered again; an `ask` stays waiting.
+   3. Otherwise the pick number goes up by one, the option's count goes up and its last pick
+      and visit are set. A `say` option prints its title first. Then its rows run, with moves
+      as in step 2. When its rows end without a move, the step ends, and the next step starts
+      at step 1 in the same area.
+
+Note: a card is drawn at most once per step (rule 8.4.1.4), so a pile always runs out of
+passages. At most 64 cards play per step (§13.1).
+
+### 8.6 Asks
+
+1. An `ask` row collects its options as in §8.5.5 and waits for a pick; the pick ends the step.
+2. The next step resumes there: the picked option's rows run, then the rows after `end ask`,
+   then the rest of the body that held the `ask`. When that body ends without a move: for a
+   card's own rows, play goes on at §8.5.3 (passage, side cards, options) for that card; for
+   an option's rows, the step ends as in §8.5.6.3.
+3. While an `ask` waits, it is part of the run's state (§8.11). At most 8 wait at once, one
+   inside the other.
+
+### 8.7 Events and dispatch
+
+```
+on talk: standoff or wren_stall
+```
+
+1. **Built-in events**, never declared:
+
+   | Event | Subject | Sent when |
+   |---|---|---|
+   | `talk(actor)` | an actor | the player interacts with the actor |
+   | `near(actor)` | a character | the player comes near the character |
+   | `enter(actor)` | a prop | the player enters the prop's zone |
+   | `use(actor, item)` | an actor and an item | the player uses an item on the actor |
+   | `happen(item)` | an item | something of the story's own happens |
+
+   `use` and `happen` take an item of any enum. A story's own events are items of an enum it
+   declares (`enum Moment: .fireworks`), so every `on` line is checked against the enums.
+2. **The answer list.** For an event, the runtime finds the `on` line that matches it: the
+   level's line for a visiting character (§8.9), else the character's or prop's own line, else
+   the folder line for an item (§8.9.3). If the loaded level has any line for the character,
+   only the level's lines count. A line keyed with an item matches before a line keyed with
+   its enum, which matches before a line with no item. The most specific matching line
+   answers alone; lines are never joined.
+3. **Dispatch.** The first area of the line that **would draw a card** starts a run there, as
+   `start` does. "Would draw" is worked out as if a visit started: the area's variables at
+   their starting values, its per-visit counts fresh, and §8.4 applied without playing
+   anything. An area with nothing to show is skipped: that is how a standoff steps aside once
+   it has played, with no flag.
+4. If no area of the line would draw, or no line matches, the event is **unanswered**.
+5. **During a run**, a bark event plays at once (§8.8). Any other event **waits** in a queue
+   until the run ends, then is answered in arrival order. The queue holds at most 16 events;
+   one more is refused as `busy`.
+6. The result of sending an event is one of `started`, `barked`, `queued`, `unanswered`,
+   `busy` or `unknown`.
+
+### 8.8 Barks
+
+```
+character oskar
+    | Oskar
+    actor "Oskar"
+    on near: oskar_calls
+end character
+
+area oskar_calls bark @shuffle
+card fresh
+    needs sided != .wren
+    oskar: (booming) | Herring! Fresh herring!
+end card
+end area
+```
+
+1. A bark area plays **one card per bark**: a new visit, one draw, its rows, done. It may play
+   while the story idles or while a run waits for a pick; it never touches the current area or
+   waiting asks.
+2. Its cards hold only text, spoken lines, tags, notes, `if`/`also` rows and variation rows: no
+   effects, uses, moves, options, `with` or `ask`. Anything else is a link error.
+3. Other cards may read a bark area's history (`needs fireworks_show`). A character may bark
+   while it speaks in the waiting run.
+4. A moment that must play at once, even mid-conversation (the fireworks), is a bark answered
+   by `happen`; what it changes is its history.
+5. How often an actor may bark is the host's business, not story state.
+
+### 8.9 Levels
+
+1. The host tells the runtime which level is loaded (§11); the Godot plugin does it from the
+   scene's name (`fair.tscn` is the level `fair/`).
+2. A level folder may answer a character declared elsewhere: `on talk(harbour.pip):
+   pip_at_fair` in `fair/fair.krt`. While that level is loaded, the level answers the
+   character **alone**: the character's own `on` lines don't apply there, for any event. An
+   event with no matching line in the level is unanswered.
+3. `on happen(.x)` is per level too: a level folder's line applies while that level's scene
+   is loaded, and a line in the root (`story.krt`) applies when no loaded level answers the
+   item. Lines keyed with props apply whatever level is loaded; props only send events from
+   their own scene.
+
+### 8.10 Ending a run
+
+1. `finish` ends the run at once.
+2. A run with nothing left to show ends as at `finish`; the debugger log says "run ended:
+   nothing left in AREA". This is not an error.
+3. The dock marks each area that can end by running out, as a note the writer can dismiss, so
+   an unintended end is visible before play. The dock doesn't mark an area that has an
+   `again` card.
+4. A stand-alone reader treats the first end of a run as the end of the story.
+
+### 8.11 Saves and patches
+
+1. A save holds exactly the state of §8.1, keyed by paths, never by files.
+2. Each waiting ask is saved as the path of the card or option that holds it and the ordinal
+   of the `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row
+   index. An unnamed option's path uses its title's line ID (§10.2); a fallback uses its card's
+   path and its place among the card's fallbacks. The offered menu is rebuilt, not saved.
+3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th
+   `ask` is still there. Otherwise that ask and every ask inside it are dropped, and the run
+   draws from the pile as if the body had ended without a move.
+
+---
+
+## 9. Output
+
+### 9.1 Lines
+
+1. Each PROSE line produces one output line, after its inline logic is worked out.
+2. Lines are trimmed at both ends, as in ink, and runs of spaces become one.
+3. A line that renders empty is dropped, with its tags.
+
+### 9.2 Spacing: write it as it reads
+
+Text choices are trimmed. When an inline form prints nothing, one space next to it goes too:
+the one just before it, or if there is none, the one just after it. A marker
+(`{@pause(0.5)}`) is not such a form: the spaces around it stay as written.
+
+| Source | Prints |
+|---|---|
+| `The church bell rang {if day > 1: again}.` | `… rang again.` / `… rang.` |
+| `The {if storm: drenched} ferryman waved.` | `The drenched ferryman …` / `The ferryman …` |
+| `booth{if @times(booth) > 1: , still}.` | `booth, still.` / `booth.` |
+
+### 9.3 Glue
+
+1. A final `\` on a PROSE line, or on a `say` title, glues it to the next printed text. The
+   next line continues the current one, and the spaces before the `\` are kept:
+   `say ? 'No.' \` then `| I didn't explain.` prints `'No.' I didn't explain.`
+2. Glue is an output instruction, not syntax, so it works across rows, routines, moves, cards
+   and `end ask`.
+3. Glue between two speakers' lines is a run-time error (§5.2).
+
+### 9.4 Tags and notes
+
+1. Each tag is delivered with the line it belongs to (§5.1). An option's tags are delivered
+   with the option when it is offered.
+2. The story's tags are available to the host before any run. They are also delivered with
+   the first printed line, as in ink.
+3. Inline logic in a tag is worked out when the tag is delivered: `# coins: {coins}`. Values in
+   a tag print raw: `# customer: {who}` sends `ned`, in every language.
+4. Notes are not output. They go to the translation catalog and the voice scripts (§10).
+
+### 9.5 Printing values
+
+| Type | Prints as |
+|---|---|
+| whole number | decimal |
+| decimal | the shortest form that round-trips, no trailing `.0`, the language's decimal sign |
+| `yes`/`no` | `yes` or `no` |
+| text | its text |
+| item set | its items' names, by value (ties by enum name), with the list separator; `[]` nothing |
+
+An item's English name is its identifier (`.lady_ash` prints `lady_ash`); a story that shows
+items to the reader gives them names through a text function (`name_of(who)`).
+
+---
+
+## 10. Translation
+
+Writers write English (or the story's source language). Translators never edit `.krt` files:
+they work in catalogs with stable line IDs, made by the `kreate` tools.
+
+### 10.1 The translation kit
+
+1. **Text the reader sees starts with `|` or `?`**, and a character's name line is such a line.
+   Quoted strings are never translated. A function that gives back text uses a text line as
+   its value (`function stall_name = | Wren's Spice Stall`).
+2. **`{@plural(n): one / other}`** picks a form by the CLDR plural category of `n` as it
+   prints. The writer writes the source language's forms; a translation gives its language's
+   forms in CLDR order (zero, one, two, few, many, other), leaving out the categories the
+   language doesn't have.
+3. **Notes.** A `///` NOTE belongs to the line or header above it (§5.1.4) and goes into the
+   unit, as do a character's note and a card's note.
+4. **Tags are data** and are not translated, except the keys listed in the story tag
+   `# translated_tags: title`; of those only the text after the key is translated. Values in
+   an untranslated tag always print raw (§9.4.3).
+5. **Values print in the line's language** inside text: the decimal sign, item names (an item's
+   ID is `item.Enum.name`), list separators.
+6. **What a translation may change.** A translated line is line text, read by the same second
+   scanner:
+   1. keep every variation (`@stopping`, `@cycle`, `@shuffle`, `@once`) with the same number of
+      choices; its counter is shared by all languages; it may move;
+   2. keep a final glue `\`;
+   3. `{if …}`: translate the choices, move it, drop it, or add one; a condition changes
+      nothing;
+   4. `{expr}`: move it freely; dropping one is reported, not refused;
+   5. `{@plural …}`: give the language's forms; add one where the language counts and the
+      source doesn't, or drop one where the language has one form;
+   6. `{@pause …}` and `{@em: …}` are placeholders to keep; the words inside `{@em: …}` are
+      translated.
+7. **Language files.** A language may have files in `l10n/<code>/` with functions whose values
+   are text lines in that language (for case and gender). Only that language's lines may call
+   them.
+8. **Context conventions,** no new syntax: `# length_max: 24` after a line and
+   `# option_length_max: 48` among the story tags set length limits in code points.
+
+### 10.2 Line IDs
+
+1. `kreate lines` gives every text line, title and character name line a generated ID of five
+   base-32 characters (`K7Q2M`), kept in `l10n/lines.lock` (ID, owner path, place,
+   fingerprint, state) and `l10n/story.pot` (the gettext template with context). IDs never
+   appear in the source and never come from position.
+2. Matching is a line diff per owner (card, option, character, function, routine): an
+   unchanged or moved line keeps its ID; a line edited in place keeps its ID and turns
+   *changed*; anything else is new; a retired ID never returns.
+3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
+   owner whose path is gone, and a new owner holding at least half of its lines (by
+   fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
+4. The lines of an unnamed option inside an `ask` belong to the card holding the `ask`.
+5. `lines.lock` also holds a row per character, prop and story item answered by `happen`: ID,
+   path, kind, handle (or the item name the game sends). The tools compare handles with the
+   last run's rows, so a changed handle is reported against the scenes that still use it.
+   Built-in events have no rows.
+6. `kreate lines` must run before every commit that touches text. It prints what it did
+   (`K7Q2M changed · KX4R2 new · K1X9Z retired`). An edit can be marked as needing no new
+   translation (`kreate lines --minor K7Q2M`).
+
+### 10.3 Catalogs
+
+1. One `l10n/<code>.po` per language is the source of truth for that language.
+   `kreate export` writes XLIFF 2.0, PO or CSV; `kreate import` checks a translation
+   (§10.1.6) and merges it.
+2. Staleness is per line: a changed line is fuzzy with the old source text and keeps showing
+   its old translation until fixed; a release build with `--strict` refuses it.
+3. Fallback is per line: `de_AT`, then `de`, then the source.
+4. `kreate preview de` writes the story with the German in place, and the ID and source text
+   above each line, to `l10n/preview/de/`. It is read-only and overwritten on each run.
+
+### 10.4 What a unit carries
+
+Every translation unit carries its path and kind (`market › square › quarrel · text 4 of 7`),
+how often its card plays, the speaker with on-screen name and cue, the character's note, when
+it shows (conditions in words), the writer's notes, length limits, and the line ID, which is
+also the voice-over take name (`res://voice/de/K7Q2M.ogg`). A line with inline choices has a
+take per variant. A line that shows a free value (`{offer}`) is flagged as not recordable in
+one take. Per-character voice scripts are generated from the catalog in any file layout.
+
+### 10.5 At run time
+
+The compiled story has a message table, one entry per line. A language pack is a table of the
+same length with the language's plural rules, decimal sign, list separator, direction and
+language-file functions. `set_language(code)` switches between steps; all state stays the
+source's. A line that fails its checks never goes into the pack and falls back to the source.
+
+---
+
+## 11. Host interface and story tests
+
+### 11.1 The interface
+
+The host is the game, or a stand-alone reader. This is the engine-neutral interface; §12 is
+the Godot plugin built on it. Every name the host uses is a path the script uses, so a
+diagnostic can always quote it.
+
+1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a
+   stand-alone reader); `step()` returns the printed lines (text, speaker, cue, tags, glue,
+   line ID) and the offered options (title, tags, the option's path such as
+   `customer.haggled`, and `available`); `pick(i)`; `stop()` ends the run; `idle()` tells
+   whether a run is active.
+2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,
+   `happen(item)`, each returning `started`, `barked`, `queued`, `unanswered`, `busy` or
+   `unknown` (§8.7). Actors are given by path or by handle; items by name (`fireworks`).
+   A bark delivers its line at once, apart from `step()`.
+3. **Levels.** `set_level(path)` names the loaded level (§8.9); the host calls it on every
+   scene change and after a load.
+4. **State by path.** Read and write variables (`coins`, `customer.who`); read histories
+   (`pier.gulls`, and the counts of §6.5); read the current area. A host that wants the story
+   to see an engine fact sets a variable before it sends an event.
+5. **Extern routines.** The host binds `extern routine` names by path. A bound routine receives its
+   arguments and returns nothing. An unbound one runs its rows.
+6. **The card table.** The compiled story exposes, per area, its cards in pile order, each with
+   its word, its `needs` lines as source text, its options with their `needs` and `wants`, the
+   answer lines, and source spans. An editor can draw a board or a form from it, and a
+   debugger can show why each card was or wasn't drawable and why each area of an answer list
+   was skipped.
+7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11. Story tags are
+   readable before any run.
+8. **Language.** `set_language(code)` between steps (§10.5).
+
+### 11.2 Story tests
+
+```
+// tests/lantern_fair.krtest
+seed 7
+level fair
+send talk(fair.fenn)
+expect fair.fenn: (bright) | Lanterns! Paper lanterns, one wish each!
+expect options: "Buy a lantern for 3 coins", "Haggle", "Ask what's on tonight",
+    "Ask about her brother", "Leave"
+pick "Haggle"
+send near(fair.tam)
+expect fair.tam: (booming)
+```
+
+A story test drives the story through the host interface, as a game would, and checks what
+it prints and offers. It is a tool file format, not part of the language: it adds no keyword.
+Story tests are how the four samples are checked once a runtime exists, and they replace the
+ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
+
+1. **Files.** A story's tests are `tests/<name>.krtest` in the story folder; `kreate test` runs
+   them all, or the files it is given (for a one-file story: `kreate test story.krt
+   tests/x.krtest`). Each file starts from a fresh story: every variable at its starting
+   value, no history, no level loaded, the RNG unseeded.
+2. **Lines.** One command per line; a list of options may wrap after a comma. Blank lines
+   and `//` comments are skipped. Names are paths
+   from the story's root (`fair.fenn`, `harbour.pip`, `coins`); text after `|` is compared as
+   printed (§9), with markers removed and emphasis shown as plain text.
+3. **Commands that act:**
+   - `seed N` reseeds the RNG, as `@seed_random(N)`;
+   - `level PATH` acts as if that level's scene were loaded (`set_level`, §8.9);
+   - `start PATH` starts a run in an area, with optional settings as in `go`;
+   - `send talk(P)`, `send near(P)`, `send enter(P)`, `send use(P, .item)`,
+     `send happen(.item)` send an event (§8.7); a bark it answers prints at once;
+   - `pick "TITLE"` picks the offered option with exactly that title (greyed ones too, to test
+     a refusal); `pick N` picks the N-th offered option, counting from 1;
+   - `save` saves the state; `load` loads the last save, as a game would (§8.11).
+4. **Commands that check:**
+   - `expect SPEAKER: (CUE) | TEXT` and `expect | TEXT`: the next printed line since the last
+     command that acted. `expect SPEAKER: (CUE)` without text accepts any text of that speaker
+     and cue (for `@shuffle` lines). Lines not expected before the next acting command are
+     skipped, so a test may check only the first lines of a step.
+   - `expect options: "A", ~"B"`: the exact menu now waiting, in order; `~` marks a greyed
+     option.
+   - `expect var PATH == VALUE`: a variable, or a history by path, has that value (VALUE is a
+     literal, an item or a set).
+   - `expect ended`: no run is active, and every printed line has been read.
+5. **Results.** `kreate test` prints each failure with its file and line, what was expected
+   and what came; it exits with a failure status if any test failed. Tags and notes are not
+   checked.
+
+---
+
+## 12. The Godot plugin
+
+This chapter is the plugin's contract: what a scene, a level designer and game code may rely
+on. The plugin is a GDExtension written in Zig with gdzig, for Godot 4.7. Implementation
+details, and which Godot and gdzig facts are verified, are in the round-5 exploration
+([round5/DRAFT.md §4](explorations/round5/DRAFT.md)); they are not part of the language.
+
+### 12.1 What a scene holds
+
+A level scene holds nothing of kreate's but **Godot groups**: no kreate node class, property,
+path or ID. A character's or prop's node is the one node in the group its handle names
+(`actor "Wren"` → group `Wren`). Renaming or moving nodes, scenes, areas, cards and files
+unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
+
+### 12.2 Actors
+
+1. At each scene change the plugin finds each actor's group and keeps the first node of it.
+   Two nodes in one group are reported; the first in tree order is used.
+2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the
+   animation named after the cue on its `AnimationPlayer`, the voice clip
+   `res://voice/<locale>/<line_id>.ogg` on its `Voice` child. These child names are
+   conventions, all optional. A missing node or a freed one makes the line show in the dialog
+   box only.
+3. Barks show over the speaker's node. A bark without a speaker is narration; how it is shown
+   is the game's choice (the default box shows it as a line).
+
+### 12.3 Events the plugin sends
+
+| Event | Sent when |
+|---|---|
+| `talk(actor)` | game code calls `Kreate.talk(node)`, or the actor is clicked (rule 1) |
+| `near(actor)` | the player's body enters a `kreate_near` zone of a character (rule 2) |
+| `enter(actor)` | the player's body enters a prop that is an Area2D/3D |
+| `use(actor, item)` | game code calls `Kreate.use(node, &"herring")` |
+| `happen(item)` | game code calls `Kreate.happen(&"fireworks")` |
+
+"The player's body" is a body in the group named by `kreate/player_group`. How often an actor
+may bark is `kreate/bark_cooldown_ms`. `kreate_near` is the plugin's own group, so the scene
+still holds only groups.
+
+1. `talk`: the node passed, or one of its 16 nearest ancestors, is in an actor's group. With
+   the setting `kreate/talk_on_click`, a click on the actor's collision object sends it too.
+2. `near`: the zone is an Area2D/3D child of the character's node, in the group
+   `kreate_near`.
+
+### 12.4 The director
+
+The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
+`talk`, `use`, `happen`, `start`, `pick`, `get_value`, `set_value`, `save_state`, `load_state`
+and emits the signals `run_started`, `line` (speaker node, character, cue, text, line ID),
+`bark`, `options` (titles with `available`), `host_call(routine, arguments)`, `run_finished`
+and `unanswered`. The level is the loaded scene's name (§8.9). An optional `KreateDialogBox`
+shows lines, bubbles, portraits and menus; a game may use its own.
+
+### 12.5 The editor
+
+1. **Import.** Every `.krt` file is imported on its own into a unit (tokens, syntax tree,
+   per-file code, diagnostics). No import reads another file, so there is no import order and
+   no dependency to track. The story is **linked** from its units in memory, in the editor after
+   each import and at game start. Cross-file errors are link errors. A unit with errors is
+   still saved, and the last good story stays in use.
+2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and
+   [Link selected node], which sets the group and, if missing, writes the `actor` line into the
+   file that holds the character (undoable). *Events*: every answer line and what each event
+   reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
+   nodes in groups no line names, duplicate groups, unanswered events (information), areas
+   that can end by running out (dismissable notes), cards whose menu can hold only greyed
+   options with no fallback (they can trap the player, §8.5.5.3), cues with no animation.
+3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
+   what its events reach.
+4. **Debugger > Kreate** logs every event, which area answered and why the others were
+   skipped, every run's end ("run ended: nothing left in fair.coll_tent"), and host calls.
+5. **Hot reload.** Saving a `.krt` reimports that one file and relinks. A game running from the
+   editor swaps to the new story between steps: it saves its state, loads the new story, loads
+   the state with the patch rules (§8.11) and finds the actors again. A failed link keeps the
+   old story running. Exported games don't reload.
+
+### 12.6 Who does what
+
+- **Writer** (works in the `.krt` files, the Kreate dock and F6): writes the character, its
+  conversation area and its `on talk` line; opens the level scene, selects the node and uses
+  *Cast > Link selected node*; plays it with *Events > Try* or F6.
+- **Level designer** (works in the scene; never opens a `.krt`): places the node and gives it
+  the group (or uses *Link*); adds Area2D zones for props and `kreate_near`; reads *Problems*.
+- **Programmer, once:** enables the plugin, sets `kreate/story` and `kreate/player_group`,
+  calls `Kreate.talk` from the interact code and `Kreate.use` from the inventory, connects
+  `host_call`.
+
+---
+
+## 13. Limits and errors
+
+### 13.1 Limits
+
+Every size is fixed, per TigerStyle ("put a limit on everything"). An exceeded limit is an
+error, at compile or link time where it can be known.
+
+| Limit | Value |
+|---|---|
+| Files per story; folder depth | 1024; 8 |
+| File size | 1 MiB |
+| Areas per story | 1024 |
+| Cards per area | 256 |
+| Options per card or `ask` | 16 |
+| Side cards joined per card | 16 |
+| Options offered per step | 32 |
+| Cards played per step | 64 |
+| `needs` and `wants` lines per card or option | 16 |
+| `also:` rows per branch | 3 |
+| Rows per card, option or routine | 256 |
+| Waiting asks (nesting of `ask`) | 8 |
+| Variables (all scopes) | 4096 |
+| Enums; items per enum | 64; 64 (a set is one 64-bit mask per enum) |
+| Variation sites; choices per site | 16384; 16 |
+| Inline nesting | 3 braces |
+| Routine depth; function depth | 8; 32 |
+| Characters; cues per character | 256; 16 |
+| Actors (characters and props); handle length | 256; 64 bytes |
+| `on` lines; areas per line; queued events | 2048; 16; 16 |
+| Line token length; tags per line | 1024 bytes; 8 |
+| Text value length | 1024 bytes |
+| Picks per story | 2^31 − 1 |
+| Parser nesting (explicit stack) | 32 |
+
+### 13.2 Compile and link errors
+
+1. **Lexical:** `//!`; a tab or control byte in a line token or string; an unclosed string; a
+   bad escape; glue on a TAG or a `do` title; a line sigil inside inline code; inline
+   logic deeper than 3 braces; a stray `\r`.
+2. **Syntax:** anything the grammar of §14 rejects. A keyword where a cue stands (`(bark)`)
+   gets a diagnostic that suggests `(@"bark")`.
+3. **Names:**
+   1. a duplicate name in one scope, including two options of one area;
+   2. an unresolved name or path;
+   3. a reference whose form doesn't match the declaration's kind (§3.4.4);
+   4. an ambiguous bare `.x`, or an item name used twice in the story;
+   5. shadowing a visible name;
+   6. a bare self-name (§6.5.5), a self-timing `@picks_since` (§6.5.5);
+   7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`,
+      a text form without it, a marker outside inline logic, anything but `@shuffle` where an
+      area's draw word stands.
+4. **Placement:**
+   1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
+      `wants`;
+   2. a function used as a row, or a routine used inside an expression or function;
+   3. a routine that uses itself, directly or through others;
+   4. an effect on a constant, a parameter, a function or a history; an effect `x - a - b`;
+   5. a row after a move in the same body;
+   6. a non-side card in a character; a side card no `with` names; `with` naming a card that
+      isn't a side card;
+   7. a `go` setting that doesn't name a variable of the target area;
+   8. a constant or folder variable whose starting value isn't computable at start; a cycle of
+      constants;
+   9. an `ask` in a routine.
+5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an
+   `on` line; a key the event doesn't take; a folder-scope line naming a character of the same
+   folder, or a root line naming any character; two lines for one event and key in one
+   folder; an area
+   twice in a line; a line mixing bark areas and other areas; a bark card with an effect, use,
+   move, option, `with` or `ask`; two actors with one handle; a bad handle byte.
+6. **Enums:** more than 64 items; duplicate values or item names in one enum.
+7. **Limits:** any limit of §13.1 that is known at compile or link time.
+
+**Not errors:** an event nothing answers, an actor with no `on` line, a character without
+`actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
+these as information (§12.5.2).
+
+### 13.3 Run-time errors
+
+1. A type error (§6.4), including a condition that isn't yes/no.
+2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
+3. A variable assigned a value of a different type.
+4. A limit exceeded (cards per step, depth, sizes).
+5. Glue between two speakers' lines.
+
+A run that runs out of cards is not an error (§8.10).
+
+---
+
+## 14. Grammar
+
+EBNF: `{ x }` means zero or more, `[ x ]` optional, `|` alternation. Newlines and spaces only
+separate tokens.
+
+### 14.1 Tokens
+
+```ebnf
+PROSE    = "|" line_text .
+PROMPT   = "?" line_text .
+TAG      = "#" line_text .
+NOTE     = "///" { byte } .                 (* exactly three slashes; literal bytes *)
+comment  = "//" { byte } .                  (* skipped; "//!" is an error; "////"+ is a comment *)
+STRING   = '"' { char | '\"' | "\\" } '"' . (* closes on its line *)
+IDENT    = letter { letter | digit } | '@"' { char } '"' .   (* letter = A-Z a-z _ *)
+DOT_NAME = "." ( letter { letter | digit } | '@"' { char } '"' ) .
+BUILTIN  = "@" letter { letter | digit } .
+INT      = digit { digit } .
+FLOAT    = digit { digit } "." digit { digit } .
+PUNCT    = "(" | ")" | "[" | "]" | "," | ":" | "=" | "==" | "!=" | "<" | "<=" | ">" | ">="
+         | "+" | "-" | "*" | "/" .
+KEYWORD  = "actor" | "again" | "also" | "and" | "area" | "ask" | "bark" | "card"
+         | "character" | "const" | "do" | "else" | "end" | "finish" | "function" | "go"
+         | "has" | "extern" | "if" | "enum" | "lacks" | "needs" | "no" | "not" | "on" | "once"
+         | "or" | "routine" | "say" | "side" | "var" | "wants" | "with" | "yes" .
+```
+
+The 34 keywords. An IDENT is never a KEYWORD; `@"word"` makes any word an IDENT.
+
+### 14.2 Line text (second scanner)
+
+Over the bytes of one PROSE, PROMPT or TAG token:
+
+```ebnf
+line_text = { text_byte | escape | inline } [ glue ] .
+escape    = "\{" | "\}" | "\\" | "\/" .
+glue      = "\" .                    (* last byte; PROSE, or the PROMPT of a say option *)
+inline    = "{" ( "if" expr ":" choices
+                | BUILTIN [ args ] ( ":" choices | expr_tail )
+                | expr ) "}" .
+choices   = choice { "/" choice } .
+choice    = { choice_byte | escape | inline } .   (* ends at "/" or "}"; trimmed; depth <= 3 *)
+```
+
+The head of an inline form (up to its `:`) and every expression are read with the code tokens.
+`expr_tail` is the rest of an expression whose first primary is the built-in call already
+read (`{@times(booth) + 1}`), so the text form and the expression share their prefix and the
+`:` decides (§15). `{if c: a}` takes one or two choices; a text-form built-in's choices are
+checked by name (§7).
+
+### 14.3 Declarations
+
+```ebnf
+story     = { TAG | NOTE } { top } .                 (* story.krt; other files: { top } *)
+top       = var | const | enum | function | routine | area | character | prop | answer .
+var       = "var" IDENT "=" expr .
+const     = "const" IDENT "=" expr .
+enum      = "enum" IDENT ":" enum_item { "," enum_item } .
+enum_item = DOT_NAME [ "=" [ "-" ] INT ] .
+function  = "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
+table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
+value     = expr | PROSE { NOTE } .
+params    = "(" [ IDENT { "," IDENT } ] ")" .
+routine   = [ "extern" ] "routine" IDENT [ params ] { routine_row } "end" "routine" .
+routine_row = simple | if_group | vary_group .              (* no ask in a routine *)
+area      = "area" IDENT [ "bark" ] [ BUILTIN ] { var } { card } "end" "area" .
+character = "character" IDENT PROSE { TAG | NOTE } [ "actor" STRING ]
+            { var | answer } { card } "end" "character" .
+prop      = "actor" IDENT STRING .
+answer    = "on" IDENT [ "(" key ")" ] ":" path { "or" path } .
+key       = path [ "," item ] | item .
+setting   = IDENT "=" expr .
+```
+
+### 14.4 Cards and options
+
+```ebnf
+card      = "card" IDENT [ card_word ] { NOTE } { needs } { row } { option | join }
+            "end" "card" .
+card_word = "once" | "again" | "side" [ "again" ] .
+needs     = "needs" expr .
+wants     = "wants" expr .
+join      = "with" path { "," path } .
+option    = ( "do" | "say" ) [ IDENT ] [ "once" | "again" ] [ PROMPT { TAG | NOTE } ]
+            { needs | wants } [ refusal ] { row } .
+refusal   = "else" ":" branch .               (* only when the option has a wants line *)
+```
+
+### 14.5 Rows
+
+```ebnf
+row        = simple | if_group | vary_group | ask .
+simple     = text_run | TAG | NOTE | path_row | builtin_use | move .  (* NOTE: to the line above *)
+text_run   = PROSE { TAG | NOTE } { PROSE { TAG | NOTE } } .  (* adjacent text lines, one run *)
+path_row   = path ( "=" expr | ( "+" | "-" ) product | args | spoken ) .
+spoken     = ":" [ "(" IDENT ")" ] PROSE { TAG | NOTE } .
+builtin_use = BUILTIN args .
+move       = "go" path [ "(" setting { "," setting } ")" ] | "finish" .
+if_group   = "if" expr ":" branch { "else" "if" expr ":" branch } [ "else" ":" branch ] .
+vary_group = BUILTIN ":" branch { "else" ":" branch } .
+branch     = branch_row { "also" ":" branch_row } .   (* at most 3 also rows *)
+branch_row = PROSE { TAG | NOTE } | TAG | path_row | builtin_use | move .  (* one line *)
+ask        = "ask" option { option } "end" "ask" .
+```
+
+### 14.6 Expressions
+
+```ebnf
+expr       = and_expr { "or" and_expr } .
+and_expr   = not_expr { "and" not_expr } .
+not_expr   = { "not" } comparison .
+comparison = sum [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" | "has" | "lacks" ) sum ] .
+sum        = product { ( "+" | "-" ) product } .
+product    = unary { ( "*" | "/" ) unary } .
+unary      = { "-" } primary .
+primary    = INT | FLOAT | STRING | "yes" | "no" | item | set | "(" expr ")"
+           | path [ args ] | BUILTIN args .
+path       = IDENT { DOT_NAME } .
+args       = "(" [ expr { "," expr } ] ")" .
+item       = DOT_NAME [ DOT_NAME ] .                  (* .x, .Enum, .Enum.x *)
+set        = "[" [ expr { "," expr } ] "]" .
+```
+
+---
+
+## 15. Lookahead
+
+| Decision | Deciding tokens | k |
+|---|---|---|
+| Top-level declaration | its keyword (`var` … `on`, `extern` before `routine`) | 1 |
+| Area: bark, draw word, variables, cards | `bark`, BUILTIN, `var`, `card`, `end` | 1 |
+| Character body | `actor`, `var`, `on`, `card`, `end` | 1 |
+| Card word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
+| Card or option body | `needs`, `wants`, a row start, `do`/`say`, `with`, `end` | 1 |
+| Refusal | `else` right after the `wants` lines | 1 |
+| Option name, or a fallback's first row | IDENT, then `= + - ( :` or DOT_NAME (a row) | 2 |
+| Option: titled or fallback | PROMPT or not | 1 |
+| Row kind | PROSE, TAG, NOTE, IDENT, BUILTIN, `go`, `finish`, `if`, `ask` | 1 |
+| Built-in row: use or variation | BUILTIN, then `(` or `:` | 2 |
+| Path row: set, add, take away, use, spoken | after the shared `path`: `=` `+` `-` `(` `:` | 1 |
+| Spoken: cue or not | `(` or PROSE | 1 |
+| `if` group goes on | `else` `if`, `else` `:`, or anything else (the group has ended) | 2 |
+| Branch goes on | `also` or not | 1 |
+| Variation group goes on | `else` or not | 1 |
+| `ask` goes on | `do`/`say` or `end` | 1 |
+| Function: one line or table | `=` vs `if` | 1 |
+| Function value: expression or text line | PROSE or an expression start | 1 |
+| Table line | `else` `if` vs `else` `:` | 2 |
+| Answer: key or not; list goes on | `(` or `:`; `or` or not | 1 |
+| Key: prop or character path, or item | IDENT or DOT_NAME | 1 |
+| `go` with settings | `(` or not | 1 |
+| Inline form head | after `{`: `if`, BUILTIN, or an expression start | 1 |
+| Inline built-in: text form or expression | after BUILTIN and its optional args: `:` or not | 1 |
+| Item plain or qualified, path goes on | DOT_NAME again, or not | 1 |
+| Text run goes on | PROSE, TAG or NOTE next (in a branch: TAG or NOTE only) | 1 |
+| Closer | `end`, then the expected word of the open block | 1 |
+
+The largest k is 2; goals §4.1 allows 3. The parser never backtracks, sets no modes, reads
+each token once, and keeps an explicit stack (area, character, card, option, `ask`, row group,
+expressions, inline forms) with a limit of 32.
+
+Note: the inline built-in decision reads a shared prefix (the built-in and its arguments) once
+and then looks at one token, as Zig's parser does for a labelled block; nothing is read twice.
+
+---
+
+## 16. Conformance with goals.md
+
+Each rule of [goals.md](../goals.md) and where this spec meets it.
+
+**§1 Line-independent modal lexing.**
+
+- 1.1–1.4: every line starts in code mode; line tokens and strings end on their line (§2.2,
+  §2.4); there are no block comments; recovery at the next newline (§2.1.5).
+- 1.5 Modes: code switches to a line token on `|` `?` `#` `///` `//`, and to a string on `"`.
+  In line text, `{` switches to code, the `:` of a text form to choice text, and `{` in a
+  choice to code again. Only the bytes already read on the line decide (§2.3).
+- 1.6–1.9: tabs and control bytes in line tokens and strings are errors; `\r\n` is accepted;
+  identifiers are ASCII and never start with a digit; whitespace is not grammar (§2.1, §2.4).
+
+**§2 Sigil-prefixed lines.**
+
+- 2.1–2.3: text is a run of `|` lines joined by adjacency (§5.1.1). A title and a note are
+  token kinds of their own, so neither joins a text run.
+- 2.4: a line starting with a line sigil is that token; any other line is code, read by its
+  first keyword, name or built-in (§15).
+- 2.5: 34 keywords, reserved everywhere, escaped with `@"..."` (§2.5). A dot name is one token
+  and never a keyword; built-ins start with `@` and reserve no names (§2.4).
+- 2.6: in code each character has one meaning (`/` is division, `.` starts a dot name). In line
+  text `{ } \` are special everywhere, and `/` between text choices is the one exception.
+- 2.7–2.8: inline logic is read by a second scanner inside the token and can't cross the line
+  end; URLs, `#`, `|`, `[ ]` and arrows are literal (§2.3).
+- Comments: `//` comments; `///` notes attached to the line above (§5.1.4); `//!` reserved as
+  an error; `////` and longer plain comments (§2.2.2).
+
+**§3 Explicit block nesting.**
+
+- 3.1–3.4: areas, cards, characters, functions, routines and `ask` open with a keyword line and
+  close with `end` plus that keyword. Nothing closes implicitly: an area doesn't end at the next
+  area, a card not at the next card. Options exist only in cards and asks, cards only in areas
+  and characters.
+- 3.5: scope follows position: an area's variables belong to the area, a character's to the
+  character (§3.2).
+- 3.6: option headers (`do`, `say`) and `with` lines inside a card are separators like
+  `else`, as goals §3.6 says; so are `do`/`say` inside an `ask`, and `else`/`also` inside a
+  row group. Each sits at its block's own depth. A row group (`if c: row`, `also: row`,
+  `else: row`, `@shuffle: row`) is not a block: each row follows a keyword or built-in of its
+  own (§5.6, §5.7).
+
+**§4 Predictive parsing.**
+
+- 4.1–4.3: LL(2), no backtracking, no modes (§15).
+- 4.4: every reference's kind is visible in the syntax (§3.3): a move (`go a`), a call
+  (`f(…)`), a built-in (`@f(…)`), a value read (`a.b`), an item (`.x`), a number.
+- 4.5: each token is read once; the inline built-in decision shares a prefix (§15).
+- 4.6: an explicit stack with a nesting limit of 32; every runtime structure has a limit
+  (§13.1).
+- 4.7: no terminator; the boundary rule of §5.9 holds for every row and declaration: no row
+  or declaration starts with a token that can continue an expression, and an `on` line's list
+  ends at the first token that isn't `or`.
+
+**§5 Small language, data-oriented implementation.**
+
+- 5.1: 5 line sigils, 34 keywords, one card template, the rows of §5, one inline shape with a
+  built-in head. Rare forms are built-ins, not keywords.
+- 5.2: tokens and nodes as struct-of-arrays with `u32` indices, every size limited (§13.1).
+- 5.3: the four samples are written in this design (see the top of this document).
+
+**Departures from Zig** (goals' table): prose lines with inline logic; `///` notes; an
+explicit parser stack; `not` binding looser than comparisons; dynamic types with each
+variable keeping its starting type; `+` converting to text; `.name` as one token; a folder as
+a namespace with nothing imported; `function` and `routine` instead of one `fn`. All hold
+here, and so do the two newest rows:
+
+- `true`, `false` → `yes`, `no`: "Writers say a thing happened or not; `needs not ticket` and
+  `= yes` read as English" (§6.3; `yes` and `no` are keywords, §2.5).
+- built-ins in camelCase → snake_case (`@picks_since`, `@random_item`): "One naming style for
+  everything a writer types, as TigerStyle names functions" (§7: every built-in is
+  snake_case, as every keyword and every name in the samples).
+
+Zig's own words are kept where kreate has the same idea: `const`, `var`, `enum` and `extern`
+(§2.5).
+
+**Decided questions** (goals): the namespaces (§3), with "`.Enum` every item of an enum" and
+"Enums and items have their own namespace" (§3.3, §3.5); the sigils (§2); and the ink
+features (§17) are this spec's.
+
+---
+
+## 17. From ink
+
+Each ink capability the design samples use, and what it becomes:
+
+| ink | kreate |
+|---|---|
+| Plain text | `\|` text line, one output line each |
+| `//`, `/* */` | `//` only; a block comment becomes a run of `//` lines |
+| Global tags | `#` lines at the top of `story.krt`: story tags, also given to the first line |
+| Knot tags | `#` lines at the top of the area's first card |
+| Line tags; `# a # b` | A `#` line after the text line; two lines |
+| Choice tags | `#` lines after the option title |
+| Dynamic tags | `{expr}` inside a tag |
+| Knots | Areas (`area pier` … `end area`) |
+| Stitches | Cards in the area's pile; a stitch that is a place is an area |
+| First stitch as default | The pile's order: the first card with something to show comes up |
+| Divert to a knot `-> x` | `go x`; it ends the card or option at once |
+| Divert to a stitch or label in the knot | Nothing: the pile brings the card back, or an `ask` |
+| Same-line divert | The move row as the option's only row |
+| `-> END`, `-> DONE` | `finish`, or nothing: a run ends when nothing is left |
+| Glue `<>` | A final `\` on a text line, or on a `say` title |
+| Once-only `*`, sticky `+` | `do once ?`, `do again ?` |
+| Suppressed `[text]` | `do ? text`: the title is never printed |
+| Echoed choice text | `say ? text`: printed when picked |
+| Mixed `a[b]c` | `do ? menu text` plus a text line with the printed version |
+| Conditional choice | `needs` lines after the title |
+| Fallback choice `* ->` | An option without a title |
+| Nested weave, gathers | `ask … end ask`; the rows after `end ask` are the gather |
+| Labels, read counts | Named options and cards: `pier.gulls`, `@times(look)` |
+| `TURNS_SINCE(-> x)` | `@picks_since(x)` |
+| `TURNS()`, `CHOICE_COUNT()` | `@turns()`, `@choice_count()` |
+| Sequence `{a\|b}`, cycle `{&}`, shuffle `{~}` | `{@stopping: a / b}`, `@cycle`, `@shuffle` |
+| Once-only `{!a\|b}` | `{@once: a / b}` |
+| Multiline sequences | Variation rows: `@stopping: ROW`, then `else: ROW` lines |
+| Inline conditional `{x: a\|b}` | `{if x: a / b}` |
+| if, else-if, switch | `if C: ROW` / `else if C: ROW` / `else: ROW`, with `also:` rows |
+| `VAR`, `CONST` | `var name = value`, `const NAME = value` |
+| `temp` | A function without inputs, or an area variable when it must outlive a pick |
+| Arithmetic, comparisons, `and or not` | The same; `mod` is `@mod(a, b)` |
+| `&& \|\| !` | Dropped |
+| `++`, `+=`, `-=` | Effect rows `x + 1`, `x + n`, `x - n` |
+| String `?` substring | `has` |
+| Function returning a value | `function` (one line, or a table of `if` lines) |
+| Function printing text | A function returning a text line, or a routine |
+| `ref` parameters | Dropped: two effect rows where the change happens |
+| Recursion | Functions only, up to the depth limit |
+| Knot parameters | Area variables: `go customer(who = .pip, budget = 4)` |
+| Divert-target values and parameters | Dropped: an ending area's `needs` pick the ending |
+| Tunnels, chained tunnels | Routines, used one after the other |
+| Tunnel override `->-> x` | `go x` inside the routine: it ends the caller too |
+| `EXTERNAL` with fallback | `extern routine` with the fallback as its rows |
+| `RANDOM`, `SEED_RANDOM`, `MIN`, `MAX` | `@random`, `@seed_random`, `@min`, `@max` |
+| `INT`, `FLOOR`, `FLOAT` | `@int`, `@floor`, `@float` |
+| `LIST`, explicit values | `enum Tide: .low = 1, …`; the variable is separate |
+| List as state machine, set, knowledge chain | Item sets with `+ -`, `has`, `lacks`, `@range` |
+| `? has`, `!? hasnt`, `^` | `has`, `lacks`; intersection is `has` joined with `or` |
+| `LIST_COUNT MIN MAX RANDOM VALUE RANGE` | `@count @lowest @highest @random_item @value @range` |
+| `LIST_ALL(x)`, `LIST_INVERT(x)` | `.Enum`, `.Enum - x` |
+| `Room(n)` cast | `@item(.Room, n)` |
+| Threads `<-` with parameters | `side` cards joined by `with`, whose `needs` read the state |
+| Thread return points, `-> DONE` in threads | Dropped: every pick ends the step |
+| Choice order across threads | Joined options stand where their `with` line stands |
+| `ChoosePathString` from the game | An event answered by `on` lines, or `start(area)` |
+| A second flow for interruptions | A bark area |
+
+ink capabilities kreate adds no counterpart for: `ref` parameters, divert targets as values,
+`INCLUDE` (a story is a folder; nothing is included).
+
+---
+
+## 18. Guide rules
+
+Not grammar: rules for writing that the tools and reviewers check.
+
+1. **Name an option for what the player did:** `bought_lantern`, `haggled`, `promised_wave`,
+   not `lantern`. `needs oskar_stall.herring` would read as "has a herring"; it would mean
+   "bought one once", and stay yes after the fish is gone. Write `oskar_stall.bought_herring`.
+2. **Write `once` wherever an option must never come back,** even where the story's shape
+   already makes it so (a story that is one visit long). The intent then stands at the line,
+   and splitting a room into its own area later changes nothing.
+3. **Write whole sentences, not glued parts.** Each sentence is one unit for translators. Write
+   `| You paid {n} {@plural(n): coin / coins}, your last.` and the other case as a second
+   line under a condition, rather than one head glued to two tails.
+4. **Call an area that answers `talk` a conversation;** the dock does. Name conversations
+   apart from their characters (`talk_mara`, `wren_stall`).
+5. **One level, one file to start with:** `market/market.krt` next to `market.tscn`. Move a
+   character into its own file when it grows past about 200 lines, speaks in several levels or
+   gets its own writer.
+6. **A question asked from two places** is written twice, each copy guarded with the other's
+   history (§5.8.7).
+7. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 34
+   keywords; the diagnostic suggests `(@"bark")`, but another word reads better.
+
+---
+
+## 19. Writer's guide
+
+*This page is for writers. You don't need to have programmed before.*
+
+**Your story is made of places and conversations, and each is a pile of cards.**
+
+```
+area talk_mara
+    ...cards...
+end area
+```
+
+The game starts a conversation when the player talks to someone. The story then looks through
+that conversation's cards **from the top down** and shows the first one that still has
+something to show.
+
+**A card** has a name and ends with `end card`. A line starting with `|` is narration; a line
+starting with a name and `:` is spoken by that character, with an optional cue for the actor.
+A `|` line right after a spoken line is narration again: every spoken line names its speaker.
+A cue is any word except the 34 keywords (`(barking)`, not `(bark)`):
+
+```
+card greeting
+    mara: (stern) | You're late.
+    | You count your purse: {coins} {@plural(coins): coin / coins}.
+end card
+```
+
+A `#` line is a **tag**, a note for the game (a sound, a mood, a picture); it belongs to the
+line just above it, or, at the top of a card before any line, to the line below it. A `///`
+line is a note for translators and voice actors. A `//` line is a note to yourself.
+
+**How often.** A card's text shows **once each time the story comes into its area** (a
+visit). Write `once` after the name for once in the whole story, `again` for every time:
+`card booth again`. The word is about the card's text: a `card x once` with options keeps
+offering its options after its text has played.
+
+**Options** are what the player can choose. Write them at the end of a card:
+
+```
+    do ferry ? Ask about the ferry
+        mara: | Leaves at dusk.
+
+    say ? 'Is it always this empty?'
+        | 'Only in winter.'
+```
+
+- `do ? title`: the title shows in the menu only. Use it for actions.
+- `say ? title`: the player says the title out loud when picked.
+- An option is offered **once each time the story comes into its area** (a visit), until it
+  is picked. Write `do once ?` for once in the whole story, `do again ?` for one that is
+  always there.
+- `needs coins >= 5` under an option hides it until it holds. `wants coins >= 5` shows it
+  greyed out instead; an `else:` line under it says what happens if the player picks it anyway.
+- An option with nothing after `do` is the way out: it is taken by itself when nothing else
+  can be picked, also when every option left is greyed out.
+- Give an option a name to ask about it later: `do wander ? Walk along the pier`.
+
+**A question inside an answer** goes right where it is asked:
+
+```
+    do ferry ? Ask about the ferry
+        mara: | Leaves at dusk.
+        ask
+            do ? Can I come along?
+                mara: (warm) | If you pay.
+            do ? Never mind.
+        end ask
+        mara: | Think on it.
+```
+
+After the player answers, the lines after `end ask` play.
+
+**Where to next.** A conversation ends by itself when nothing is left to show. Two lines move
+the story on, and each one ends the option right there:
+
+- `go pier`: go to another place;
+- `finish`: end the conversation now.
+
+**Who answers whom.** In a character, an `on` line says which conversations answer when the
+player talks to them, most important first:
+
+```
+character wren
+    | Wren
+    actor "Wren"
+    on talk: standoff or wren_stall
+end character
+```
+
+The first one that has something to show plays. `actor "Wren"` links Wren to her body in the
+game: the Kreate dock writes it for you when you link the node.
+
+**What the story remembers.** List what you want to keep track of, with its starting value:
+`var coins = 7`, `var ticket = no`. Change it inside cards and options:
+
+```
+        coins - 5
+        ticket = yes
+        mara.trust + 1
+```
+
+Every card, option and conversation also remembers itself: `pier.gulls` is yes once the player
+picked "Watch the gulls"; `@times(booth)` is how often the booth card came up;
+`@picks_since(talk_mara)` is how many choices ago this conversation began.
+
+**Lines that depend on something.** Put `if …:` in front of a line. `else if` and `else` lines
+right after it are the other cases; only the first case that holds is used. `also:` adds a
+line to the case above it:
+
+```
+    if day == 1: | The first morning of the fair.
+    else: | Day {day}. The sign swung in the breeze.
+```
+
+**Small variations inside a line** go in curly braces, with the choices separated by `/`:
+
+```
+| A clerk sat behind the glass{if @times(booth) > 1: , still}.
+| The ferry rocked, {@shuffle: lamps swinging / horn sighing / ropes creaking}.
+| It's a {@em: tragedy}. ...{@pause(0.5)} He'd like that.
+```
+
+`{if …: a / b}` picks `a` or `b`. `{@stopping: a / b / c}` shows them in turn and then keeps
+the last one. `{@cycle: a / b}` goes round and round. `{@shuffle: a / b}` picks in a new order
+each round. `{@once: a / b}` shows each once, then nothing. `{coins}` prints a value. A `\` at
+the very end of a text line joins the next line to it.
+
+**Barks** are short lines over someone's head as the player walks by. They never stop the
+player and never change anything:
+
+```
+character oskar
+    | Oskar
+    actor "Oskar"
+    on near: oskar_calls
+end character
+
+area oskar_calls bark
+card fresh
+    oskar: (booming) | Herring! Fresh herring!
+end card
+end area
+```
+
+**What you can leave to someone else.** Numbers that have to be worked out (`function`),
+lists of effects used in many places (`routine`), sets of named things (`enum Room: .kitchen,
+.stairs`) and the game's own events (`enum Moment: .fireworks`) are written outside the
+conversations, by you or by a technical collaborator. In a card you just use their names.
+
+---
+
+## 20. Decided while writing the spec
+
+Details the round-8 decisions didn't spell out, settled while writing this spec.
+
+1. `once` on a card with options governs only its rows, as `again` does (G1); its options
+   stay offered after its rows ran (§4.7.1).
+2. `@this_visit` of an area is an error; it would always be 1 (§6.5.3).
+3. `@random(lo, hi)` is kept from cards.md (§7).
+4. Queued events are part of the saved state (§8.1.8).
+5. A stand-alone reader of a folder story starts at the first area of `story.krt` (§8.2.1).
+6. A character's side card counts the visits of the area it joins (§8.3.3).
+7. Greyed options keep a card drawable; the fallback is taken whenever no shown option can be
+   picked; without one, the dock warns that the card can trap the player (§8.5.5).
+8. Enum keys in `on` lines; the most specific matching line answers alone (§8.7.2).
+9. The event queue holds 16 events; one more is refused as `busy` (§8.7.5).
+10. `on happen(.x)` is per level: the loaded level's line, else the root's (§8.9.3).
+11. A bark without a speaker is shown as the game chooses (§12.2.3).
+12. Constants replace cards.md's starting-value formulas: starting values are literals,
+    items, sets and constants (§4.2).
+13. Built-ins come in three classes: values, text forms and markers (§6.2).
+
+---
+
+## 21. History
+
+How this design was reached, for readers who want the reasons. None of these documents is
+needed to read this spec.
+
+- [explorations/README.md](explorations/README.md): rounds 1 and 2 (syntax directions,
+  storylets), which chose cards (cards.md, direction E, 2026-11-28; now in git history).
+- Round 3: [round3/](explorations/round3/) and the drafts in
+  [round3-drafts/](explorations/round3-drafts/), among them Screenplay+.
+- Round 4: Godot integration ideas, [round4/](explorations/round4/).
+- Round 5: Screenplay+ Stage and the file layout study, [round5/](explorations/round5/).
+- Round 6: the review, [round6-review/REVIEW.md](explorations/round6-review/REVIEW.md).
+- Round 7: the lantern fair in Stage and revised,
+  [round7-lantern-fair/](explorations/round7-lantern-fair/).
+- Round 8: the final design and its decisions,
+  [round8-final/DESIGN.md](explorations/round8-final/DESIGN.md), the spec details
+  [gaps.json](explorations/round8-final/gaps.json), and the side-by-side report
+  [report-final.html](explorations/report-final.html).
