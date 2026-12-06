@@ -2,9 +2,9 @@
 //!
 //! `kreate-editor [file.krt]` opens a `.krt` or `.kreate` file. The dropdown lists it first,
 //! then every sample of the repository's `samples/` folder, the showcase first; each keeps its
-//! edits while another is shown. The status line counts the parse errors and shows where the
-//! first one is. "Syntax tree" shows the tree beside the text, scrolled with it: each line
-//! lists the nodes that start on the source line beside it.
+//! edits while another is shown. "Syntax tree" shows the tree beside the text, scrolled with
+//! it: each line lists the nodes that start on the source line beside it. The footer counts
+//! the parse errors, with a button to the first one, and shows the cursor's line and column.
 
 const std = @import("std");
 const dvui = @import("dvui");
@@ -66,21 +66,40 @@ const highlights = [_]dvui.SyntaxHighlight{
     highlight("error", 0xff5555),
 };
 
-fn highlight(name: []const u8, rgb: u24) dvui.SyntaxHighlight {
-    const color: dvui.Color = .{
-        .r = @truncate(rgb >> 16),
-        .g = @truncate(rgb >> 8),
-        .b = @truncate(rgb),
-    };
-    return .{ .name = name, .opts = .{ .color_text = .{ .color = color } } };
+fn highlight(name: []const u8, value: u24) dvui.SyntaxHighlight {
+    return .{ .name = name, .opts = .{ .color_text = .{ .color = rgb(value) } } };
 }
 
-/// What the status line shows: the error nodes and where the first one starts.
+fn rgb(value: u24) dvui.Color {
+    return .{ .r = @truncate(value >> 16), .g = @truncate(value >> 8), .b = @truncate(value) };
+}
+
+/// What the footer shows: the error nodes and where the first one starts.
 const Status = struct {
     errors: u32 = 0,
     first_row: u32 = 0,
     first_column: u32 = 0,
+    first_byte: u32 = 0,
 };
+
+/// Where the editor's cursor stands, for the footer; rows and columns count from 1.
+const Cursor = struct {
+    row: u32 = 1,
+    column: u32 = 1,
+    rows: u32 = 1,
+};
+
+/// The colours of the chrome around the editor.
+const colors = struct {
+    const ok = rgb(0x98c379);
+    const fail = rgb(0xe06c75);
+    const dim = rgb(0x7f848e);
+    const node = rgb(0x61afef);
+    const field = rgb(0x5c6370);
+};
+
+/// Space around and between the panes.
+const pane_gap: f32 = 8;
 
 /// A file the dropdown offers: its name, its text as loaded, and the text being edited,
 /// copied from `original` when the file is first shown.
@@ -96,6 +115,11 @@ var document_count: u32 = 0;
 var selected: usize = 0;
 var status: Status = .{};
 var show_tree: bool = false;
+/// Set by the footer's "Go to" button; the next frame moves the cursor to the first error.
+var jump_to_error: bool = false;
+/// The editor's cursor, for the footer. The footer is laid out before the editor (dvui puts
+/// bottom-aligned widgets first), so it shows the value of the frame before.
+var editor_cursor: Cursor = .{};
 var tree_text: []u8 = &.{};
 /// The tree view's scroll position, set to the editor's each frame.
 var tree_scroll: dvui.ScrollInfo = .{ .vertical = .auto, .horizontal = .auto };
@@ -120,7 +144,8 @@ fn app_init(_: *dvui.Window) !void {
             init.arena.allocator(),
             .limited(source_bytes_max),
         );
-        file = .{ .name = args[1], .original = text };
+        // The dropdown shows the file name only, so a long path leaves room for the toolbar.
+        file = .{ .name = std.fs.path.basename(args[1]), .original = text };
     }
     fill_documents(file);
 
@@ -167,15 +192,61 @@ fn app_deinit(_: *dvui.Window) void {
 
 fn app_frame() !dvui.App.Result {
     const init = dvui.App.main_init.?;
-    var column = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .both });
+    var column = dvui.box(@src(), .{ .dir = .vertical }, .{
+        .expand = .both,
+        .background = true,
+        .style = .window,
+    });
     defer column.deinit();
 
-    if (status_bar()) try refresh(init.gpa, try document_text(init.gpa, selected));
-    var row = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = show_tree }, .{
-        .expand = .both,
-    });
-    defer row.deinit();
+    if (toolbar()) try refresh(init.gpa, try document_text(init.gpa, selected));
+    const shown = .{ editor_cursor, status };
+    footer();
+    {
+        var panes = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = show_tree }, .{
+            .expand = .both,
+            .padding = .{ .x = pane_gap / 2, .w = pane_gap / 2 },
+        });
+        defer panes.deinit();
+        const viewport_y = try editor_pane(init.gpa, &editor_cursor);
+        if (show_tree) tree_pane(viewport_y);
+    }
+    // The footer showed last frame's cursor and errors; draw once more when they changed.
+    if (!std.meta.eql(shown, .{ editor_cursor, status })) dvui.refresh(null, @src(), null);
+    return .ok;
+}
 
+/// The file dropdown and the tree toggle. Returns whether another document was chosen.
+fn toolbar() bool {
+    var bar = dvui.box(@src(), .{ .dir = .horizontal }, .{
+        .expand = .horizontal,
+        .padding = .{ .x = pane_gap, .y = pane_gap, .w = pane_gap, .h = 0 },
+    });
+    defer bar.deinit();
+    dvui.label(@src(), "kreate", .{}, .{
+        .font = .theme(.heading),
+        .gravity_y = 0.5,
+        .padding = .{ .x = 0, .w = pane_gap * 2 },
+    });
+    const chosen = dvui.dropdown(
+        @src(),
+        document_names[0..document_count],
+        .{ .choice = &selected },
+        .{},
+        .{
+            .min_size_content = .{ .w = 320 },
+            .max_size_content = .width(320),
+            .gravity_y = 0.5,
+        },
+    );
+    std.debug.assert(selected < document_count);
+    _ = dvui.spacer(@src(), .{ .expand = .horizontal });
+    _ = dvui.checkbox(@src(), &show_tree, "Syntax tree", .{ .gravity_y = 0.5 });
+    return chosen;
+}
+
+/// The editor. Returns its scroll position, for the tree pane, and fills in the cursor.
+fn editor_pane(gpa: std.mem.Allocator, cursor: *Cursor) !f32 {
     var editor: dvui.TextEntryWidget = undefined;
     editor.init(@src(), .{
         .placeholder = "Write kreate here...",
@@ -183,7 +254,7 @@ fn app_frame() !dvui.App.Result {
         .cache_layout = false,
         .scroll_horizontal = true,
         .text = .{ .buffer_dynamic = .{
-            .allocator = init.gpa,
+            .allocator = gpa,
             .backing = &documents[selected].text.?,
             .limit = source_bytes_max,
         } },
@@ -192,39 +263,47 @@ fn app_frame() !dvui.App.Result {
             .queries = kreate.queries.highlights,
             .highlights = &highlights,
         },
-    }, .{
-        .expand = .both,
-        .font = .theme(.mono),
-        .margin = .all(12),
+    }, pane_options(.{
         // One widget per document, so dvui keeps a parse tree for each.
         .id_extra = selected,
-    });
+    }));
+    if (jump_to_error) {
+        jump_to_error = false;
+        editor.textLayout.selection.moveCursor(status.first_byte, false);
+        editor.textLayout.scroll_to_cursor = true;
+        dvui.focusWidget(editor.data().id, null, null);
+    }
     editor.processEvents();
     editor.draw();
     const changed = editor.text_changed;
     const text = editor.textGet();
+    cursor.* = cursor_position(text, editor.textLayout.selection.cursor);
     const viewport_y = editor.scroll.si.viewport.y;
     editor.deinit();
-    if (changed) try refresh(init.gpa, text);
-    if (show_tree) tree_view(viewport_y);
-    return .ok;
+    if (changed) try refresh(gpa, text);
+    return viewport_y;
+}
+
+/// The frame both panes share, so their lines stand side by side.
+fn pane_options(extra: dvui.Options) dvui.Options {
+    const base: dvui.Options = .{
+        .expand = .both,
+        .font = .theme(.mono),
+        .margin = .all(pane_gap / 2),
+        .border = dvui.TextEntryWidget.defaults.border,
+        .corners = dvui.TextEntryWidget.defaults.corners,
+    };
+    return base.override(extra);
 }
 
 /// The syntax tree beside the editor, at the editor's scroll position. Its frame, padding
 /// and font are the editor's, so each line stands beside the source line it describes.
-fn tree_view(viewport_y: f32) void {
+fn tree_pane(viewport_y: f32) void {
     tree_scroll.viewport.y = viewport_y;
     var scroll = dvui.scrollArea(@src(), .{
         .scroll_info = &tree_scroll,
         .vertical_bar = .hide,
-    }, .{
-        .expand = .both,
-        .margin = .all(12),
-        .border = dvui.TextEntryWidget.defaults.border,
-        .corners = dvui.TextEntryWidget.defaults.corners,
-        .background = true,
-        .style = .content,
-    });
+    }, pane_options(.{ .background = true, .style = .content }));
     defer scroll.deinit();
     var layout = dvui.textLayout(@src(), .{ .break_lines = false }, .{
         .font = .theme(.mono),
@@ -233,36 +312,90 @@ fn tree_view(viewport_y: f32) void {
         .expand = .both,
     });
     defer layout.deinit();
-    layout.addText(tree_text, .{
-        .color_text = highlights[palette_index("comment").?].opts.color_text,
-    });
+    add_tree_text(layout, tree_text);
 }
 
-/// The dropdown, the tree toggle and the error count. Returns whether another document was
-/// chosen.
-fn status_bar() bool {
-    var bar = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal });
+/// Adds the tree text word by word: node types, field names (dim) and errors (red).
+fn add_tree_text(layout: *dvui.TextLayoutWidget, text: []const u8) void {
+    var start: usize = 0;
+    var words: u32 = 0;
+    while (start < text.len and words < tree_text_bytes_max) : (words += 1) {
+        var end = start;
+        while (end < text.len and text[end] != ' ' and text[end] != '\n') end += 1;
+        while (end < text.len and (text[end] == ' ' or text[end] == '\n')) end += 1;
+        const word = std.mem.trimEnd(u8, text[start..end], " \n");
+        const color = if (std.mem.endsWith(u8, word, ":"))
+            colors.field
+        else if (is_error_word(word))
+            colors.fail
+        else
+            colors.node;
+        layout.addText(text[start..end], .{ .color_text = .{ .color = color } });
+        start = end;
+    }
+    std.debug.assert(start == text.len);
+}
+
+fn is_error_word(word: []const u8) bool {
+    return std.mem.eql(u8, word, "ERROR") or std.mem.eql(u8, word, "MISSING") or
+        std.mem.startsWith(u8, word, "unclosed_");
+}
+
+/// Errors on the left, with a button to the first one; the cursor position on the right.
+fn footer() void {
+    var bar = dvui.box(@src(), .{ .dir = .horizontal }, .{
+        .expand = .horizontal,
+        .gravity_y = 1.0,
+        .padding = .{ .x = pane_gap, .y = 0, .w = pane_gap, .h = pane_gap / 2 },
+    });
     defer bar.deinit();
-    const chosen = dvui.dropdown(
-        @src(),
-        document_names[0..document_count],
-        .{ .choice = &selected },
-        .{},
-        .{ .min_size_content = .{ .w = 280 } },
-    );
-    std.debug.assert(selected < document_count);
-    _ = dvui.checkbox(@src(), &show_tree, "Syntax tree", .{});
+    const color = if (status.errors == 0) colors.ok else colors.fail;
+    const dot: dvui.IconRenderOptions = .{ .fill_color = .{ .color = color } };
+    dvui.icon(@src(), "status", dvui.entypo.controller_record, dot, .{
+        .gravity_y = 0.5,
+        .min_size_content = .{ .h = 10 },
+        .margin = .{ .w = 6 },
+    });
     if (status.errors == 0) {
-        dvui.label(@src(), "No errors", .{}, .{ .gravity_y = 0.5 });
+        dvui.label(@src(), "No errors", .{}, .{
+            .gravity_y = 0.5,
+            .color_text = .{ .color = color },
+        });
     } else {
-        dvui.label(@src(), "{d} error{s}, the first at line {d}, column {d}", .{
+        dvui.label(@src(), "{d} error{s} \u{00b7} first at line {d}, column {d}", .{
             status.errors,
             if (status.errors == 1) "" else "s",
             status.first_row + 1,
             status.first_column + 1,
-        }, .{ .gravity_y = 0.5, .color_text = highlights[highlights.len - 1].opts.color_text });
+        }, .{ .gravity_y = 0.5, .color_text = .{ .color = color } });
+        if (dvui.button(@src(), "Go to", .{}, .{ .gravity_y = 0.5 })) jump_to_error = true;
     }
-    return chosen;
+    _ = dvui.spacer(@src(), .{ .expand = .horizontal });
+    dvui.label(@src(), "Ln {d}, Col {d}  \u{00b7}  {d} lines", .{
+        editor_cursor.row,
+        editor_cursor.column,
+        editor_cursor.rows,
+    }, .{ .gravity_y = 0.5, .color_text = .{ .color = colors.dim } });
+}
+
+/// The row and column (in characters) of byte `offset` in `text`, and its number of rows.
+fn cursor_position(text: []const u8, offset: usize) Cursor {
+    std.debug.assert(text.len <= source_bytes_max);
+    const at = @min(offset, text.len);
+    var result: Cursor = .{};
+    for (text, 0..) |byte, index| {
+        if (byte == '\n') {
+            result.rows += 1;
+            if (index < at) {
+                result.row += 1;
+                result.column = 1;
+            }
+        } else if (index < at and byte & 0xc0 != 0x80) {
+            result.column += 1;
+        }
+    }
+    std.debug.assert(result.row <= result.rows);
+    return result;
 }
 
 /// Reparses `text` for the status line and the syntax tree view.
@@ -360,6 +493,7 @@ fn find_errors(root: c.TSNode) Status {
                 const point = c.ts_node_start_point(node);
                 result.first_row = point.row;
                 result.first_column = point.column;
+                result.first_byte = c.ts_node_start_byte(node);
             }
             result.errors += 1;
         }
@@ -516,6 +650,15 @@ test "the tree view has a line beside each source line" {
     try testing.expectEqualStrings("", lines.next().?);
     try testing.expectEqualStrings("", lines.next().?);
     try testing.expect(lines.next() == null);
+}
+
+test "the cursor position counts rows and characters" {
+    const text = "ab\nc\u{00e9}d\n";
+    try testing.expectEqual(Cursor{ .row = 1, .column = 1, .rows = 3 }, cursor_position(text, 0));
+    try testing.expectEqual(Cursor{ .row = 1, .column = 3, .rows = 3 }, cursor_position(text, 2));
+    // After "c" and the two bytes of "é": column 3.
+    try testing.expectEqual(Cursor{ .row = 2, .column = 3, .rows = 3 }, cursor_position(text, 6));
+    try testing.expectEqual(Cursor{ .row = 3, .column = 1, .rows = 3 }, cursor_position(text, 8));
 }
 
 test "the status line finds the first error" {

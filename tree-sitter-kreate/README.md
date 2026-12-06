@@ -77,18 +77,22 @@ mise run helix         # Helix with this checkout's grammar (see Editors)
 ## The dvui editor sample
 
 [example/zig-dvui](example/zig-dvui) is a kreate editor built with
-[dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar. Its
-dropdown lists a `.krt` or `.kreate` file given on the command line first, then every sample
-of [samples/](../samples/) (from `samples/samples.zig`), starting with
-[00_showcase.krt](../samples/00_showcase.krt); each keeps its edits while another is shown. The status line counts
-the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the first
-one is. "Syntax tree" shows the tree beside the text and scrolls with it: each line lists the
-nodes that start on the source line beside it (`field: type`), indented by depth.
+[dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar.
+
+- **Toolbar:** a dropdown lists a `.krt` or `.kreate` file given on the command line first
+  (by its file name), then every sample of [samples/](../samples/) (from
+  `samples/samples.zig`), starting with [00_showcase.krt](../samples/00_showcase.krt). Each
+  keeps its edits while another is shown. "Syntax tree" shows the tree beside the text.
+- **Syntax tree:** it scrolls with the editor; each line lists the nodes that start on the
+  source line beside it (`field: type`), indented by depth, with errors in red.
+- **Footer:** the parse errors (including `unclosed_inline` and `unclosed_block`), where the
+  first one is, and a "Go to" button that moves the cursor there; on the right, the cursor's
+  line and column and the number of lines.
 
 ```shell
 mise run run-zig-dvui                       # the samples, the showcase first
 mise run run-zig-dvui ../samples/story/fair/fair.krt
-mise run test-zig-dvui                                   # build and test
+mise run test-zig-dvui                      # build and test
 ```
 
 A file is read relative to where `mise` was called. From the repository root, the tasks are
@@ -97,8 +101,8 @@ A file is read relative to where `mise` was called. From the repository root, th
 
 The sample's tests check that the highlight query compiles, that every capture has a colour
 and every colour is used, that the dropdown lists every sample (a given file first) and each
-opens without errors, that the tree view has a line beside each source line, and that the
-status line finds the first error.
+opens without errors, that the tree view has a line beside each source line, that the cursor
+position counts lines and characters, and that the error count finds the first error.
 
 ## Editors
 
