@@ -8,7 +8,7 @@ and grammar (§14). Files end in `.krt` or `.kreate`.
 
 The grammar parses every construct of spec §14: declarations, areas, characters, cards,
 options, rows, expressions, and the text of `|`, `?` and `#` lines with their inline logic.
-Every sample in `design/explorations/round8-final/` parses without errors. The plan lives in
+Every sample in [samples/](../samples/) parses without errors. The plan lives in
 the repository's issues (`git issue`), under "tree-sitter-kreate: grammar, queries and dvui
 sample".
 
@@ -63,7 +63,7 @@ own QuickJS runtime (`TREE_SITTER_JS_RUNTIME=native`), so Node.js is not needed.
 
 ```shell
 mise run ci            # every check below
-mise run parse-samples # the design samples parse without errors
+mise run parse-samples # ../samples parse without errors, and samples.zig lists them all
 mise run check-spec    # keywords and ```krt blocks agree with design/spec.md
 mise run fuzz          # random edits of the corpus, reparsed incrementally
 mise run generate      # regenerate src/ from grammar.js
@@ -76,19 +76,22 @@ mise run test-zig-dvui # the dvui editor sample
 ## The dvui editor sample
 
 [example/zig-dvui](example/zig-dvui) is a kreate editor built with
-[dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar. It opens
-a `.krt` or `.kreate` file, or [example/showcase.krt](example/showcase.krt). Its status line
-counts the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the
-first one is; "Syntax tree" shows the tree beside the text.
+[dvui](https://github.com/david-vanderson/dvui)'s `TextEntryWidget` and this grammar. Its
+dropdown lists a `.krt` or `.kreate` file given on the command line first, then
+[example/showcase.krt](example/showcase.krt) and every sample of [samples/](../samples/) (from
+`samples/samples.zig`); each keeps its edits while another is shown. The status line counts
+the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the first
+one is; "Syntax tree" shows the tree beside the text.
 
 ```shell
-mise run run-zig-dvui                                    # the showcase
-mise run run-zig-dvui ../../../design/explorations/round8-final/story/fair/fair.krt
+mise run run-zig-dvui                                    # the showcase and the samples
+mise run run-zig-dvui ../../../samples/story/fair/fair.krt
 mise run test-zig-dvui                                   # build and test
 ```
 
 Paths are relative to `example/zig-dvui`. Its tests check that the highlight query compiles,
-that every capture has a colour and every colour is used, and that the status line finds the
+that every capture has a colour and every colour is used, that the dropdown lists every
+sample (a given file first) and each opens without errors, and that the status line finds the
 first error.
 
 ## Editors

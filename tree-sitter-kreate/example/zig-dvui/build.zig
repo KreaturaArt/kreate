@@ -25,6 +25,9 @@ pub fn build(b: *std.Build) void {
     app.addAnonymousImport("showcase", .{
         .root_source_file = b.path("../showcase.krt"),
     });
+    app.addImport("samples", b.createModule(.{
+        .root_source_file = b.path("../../../samples/samples.zig"),
+    }));
 
     const exe = b.addExecutable(.{
         .name = "kreate-editor",

@@ -1,12 +1,14 @@
 //! A kreate editor with syntax highlighting: dvui's TextEntryWidget and tree-sitter-kreate.
 //!
-//! `kreate-editor [file.krt]` opens a `.krt` or `.kreate` file, or the showcase. The status
-//! line counts the parse errors and shows where the first one is; "Syntax tree" shows the
-//! tree beside the text.
+//! `kreate-editor [file.krt]` opens a `.krt` or `.kreate` file. The dropdown lists it first,
+//! then the showcase and every sample of the repository's `samples/` folder; each keeps its
+//! edits while another is shown. The status line counts the parse errors and shows where the
+//! first one is; "Syntax tree" shows the tree beside the text.
 
 const std = @import("std");
 const dvui = @import("dvui");
 const kreate = @import("tree-sitter-kreate");
+const samples = @import("samples");
 
 const c = dvui.c;
 
@@ -16,6 +18,8 @@ const source_bytes_max: u32 = 1024 * 1024;
 const tree_text_bytes_max: u32 = 64 * 1024;
 /// The error walk visits at most this many nodes; a 1 MiB file has fewer.
 const nodes_visited_max: u32 = 4 * 1024 * 1024;
+/// A file from the command line, the showcase, and the samples.
+const documents_max: u32 = 2 + samples.all.len;
 
 pub const dvui_app: dvui.App = .{
     .config = .{ .options = .{
@@ -75,7 +79,18 @@ const Status = struct {
     first_column: u32 = 0,
 };
 
-var source: []u8 = &.{};
+/// A file the dropdown offers: its name, its text as loaded, and the text being edited,
+/// copied from `original` when the file is first shown.
+const Document = struct {
+    name: []const u8,
+    original: []const u8,
+    text: ?[]u8 = null,
+};
+
+var documents: [documents_max]Document = undefined;
+var document_names: [documents_max][]const u8 = undefined;
+var document_count: u32 = 0;
+var selected: usize = 0;
 var status: Status = .{};
 var show_tree: bool = false;
 var tree_text: []u8 = &.{};
@@ -92,20 +107,56 @@ fn app_init(_: *dvui.Window) !void {
         std.log.err("usage: {s} [file.krt]", .{args[0]});
         return error.InvalidArguments;
     }
-    source = if (args.len == 2)
-        try std.Io.Dir.cwd().readFileAlloc(init.io, args[1], init.gpa, .limited(source_bytes_max))
-    else
-        try init.gpa.dupe(u8, @embedFile("showcase"));
-    std.debug.assert(source.len <= source_bytes_max);
+    var file: ?Document = null;
+    if (args.len == 2) {
+        const text = try std.Io.Dir.cwd().readFileAlloc(
+            init.io,
+            args[1],
+            init.arena.allocator(),
+            .limited(source_bytes_max),
+        );
+        file = .{ .name = args[1], .original = text };
+    }
+    fill_documents(file);
 
     status_parser = c.ts_parser_new() orelse return error.OutOfMemory;
     if (!c.ts_parser_set_language(status_parser, language())) return error.IncompatibleLanguage;
-    try refresh(init.gpa, source);
+    try refresh(init.gpa, try document_text(init.gpa, selected));
+}
+
+/// Lists `file` first when there is one, then the showcase and the samples.
+fn fill_documents(file: ?Document) void {
+    document_count = 0;
+    if (file) |document| add_document(document);
+    add_document(.{ .name = "showcase.krt", .original = @embedFile("showcase") });
+    inline for (samples.all) |sample| {
+        add_document(.{ .name = "samples/" ++ sample.path, .original = sample.text });
+    }
+    selected = 0;
+    std.debug.assert(document_count == documents_max - @intFromBool(file == null));
+}
+
+fn add_document(document: Document) void {
+    std.debug.assert(document_count < documents_max);
+    std.debug.assert(document.original.len <= source_bytes_max);
+    documents[document_count] = document;
+    document_names[document_count] = document.name;
+    document_count += 1;
+}
+
+/// The text being edited for a document, copied from its original on first use.
+fn document_text(gpa: std.mem.Allocator, index: usize) ![]u8 {
+    std.debug.assert(index < document_count);
+    const document = &documents[index];
+    if (document.text == null) document.text = try gpa.dupe(u8, document.original);
+    return document.text.?;
 }
 
 fn app_deinit(_: *dvui.Window) void {
     const init = dvui.App.main_init orelse return;
-    init.gpa.free(source);
+    for (documents[0..document_count]) |document| {
+        if (document.text) |text| init.gpa.free(text);
+    }
     init.gpa.free(tree_text);
     if (status_parser) |parser| c.ts_parser_delete(parser);
 }
@@ -115,7 +166,7 @@ fn app_frame() !dvui.App.Result {
     var column = dvui.box(@src(), .{ .dir = .vertical }, .{ .expand = .both });
     defer column.deinit();
 
-    status_bar();
+    if (status_bar()) try refresh(init.gpa, try document_text(init.gpa, selected));
     var row = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .both });
     defer row.deinit();
 
@@ -127,7 +178,7 @@ fn app_frame() !dvui.App.Result {
         .scroll_horizontal = true,
         .text = .{ .buffer_dynamic = .{
             .allocator = init.gpa,
-            .backing = &source,
+            .backing = &documents[selected].text.?,
             .limit = source_bytes_max,
         } },
         .tree_sitter = .{
@@ -139,6 +190,8 @@ fn app_frame() !dvui.App.Result {
         .expand = .both,
         .font = .theme(.mono),
         .margin = .all(12),
+        // One widget per document, so dvui keeps a parse tree for each.
+        .id_extra = selected,
     });
     editor.processEvents();
     editor.draw();
@@ -158,9 +211,19 @@ fn app_frame() !dvui.App.Result {
     return .ok;
 }
 
-fn status_bar() void {
+/// The dropdown, the tree toggle and the error count. Returns whether another document was
+/// chosen.
+fn status_bar() bool {
     var bar = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal });
     defer bar.deinit();
+    const chosen = dvui.dropdown(
+        @src(),
+        document_names[0..document_count],
+        .{ .choice = &selected },
+        .{},
+        .{ .min_size_content = .{ .w = 280 } },
+    );
+    std.debug.assert(selected < document_count);
     _ = dvui.checkbox(@src(), &show_tree, "Syntax tree", .{});
     if (status.errors == 0) {
         dvui.label(@src(), "No errors", .{}, .{ .gravity_y = 0.5 });
@@ -172,6 +235,7 @@ fn status_bar() void {
             status.first_column + 1,
         }, .{ .gravity_y = 0.5, .color_text = highlights[highlights.len - 1].opts.color_text });
     }
+    return chosen;
 }
 
 /// Reparses `text` for the status line and the syntax tree view.
@@ -314,9 +378,28 @@ fn mark_used(text: []const u8, used: *[highlights.len]bool) !void {
     }
 }
 
-test "the status line finds no error in the showcase" {
-    const result = try parse_status(@embedFile("showcase"));
-    try testing.expectEqual(@as(u32, 0), result.errors);
+test "the dropdown lists the showcase and every sample" {
+    fill_documents(null);
+    try testing.expectEqual(@as(u32, 1 + samples.all.len), document_count);
+    try testing.expectEqualStrings("showcase.krt", document_names[0]);
+    try testing.expectEqualStrings("samples/01_last_ferry.krt", document_names[1]);
+}
+
+test "a file from the command line comes first" {
+    fill_documents(.{ .name = "mine.krt", .original = "var x = 1\n" });
+    try testing.expectEqual(@as(u32, documents_max), document_count);
+    try testing.expectEqualStrings("mine.krt", document_names[0]);
+    try testing.expectEqualStrings("showcase.krt", document_names[1]);
+    try testing.expectEqual(@as(usize, 0), selected);
+}
+
+test "every listed document opens without errors" {
+    fill_documents(null);
+    for (documents[0..document_count]) |document| {
+        const result = try parse_status(document.original);
+        if (result.errors != 0) std.debug.print("{s} has errors\n", .{document.name});
+        try testing.expectEqual(@as(u32, 0), result.errors);
+    }
 }
 
 test "the status line finds the first error" {
