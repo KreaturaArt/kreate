@@ -47,7 +47,7 @@ lantern fair of [04_lantern_fair.ink](04_lantern_fair.ink)).
 
 A script reads like a screenplay:
 
-```
+```krt fragment
 card quarrel once
     | Across the aisle, the spice seller and the fishmonger were at it already.
     wren: (sharp) | Oskar! Your ice is melting into my saffron again.
@@ -217,7 +217,7 @@ grammar: the parser never counts columns.
 
 ### 3.1 A story is a folder
 
-```
+```text
 story/
     story.krt            the root: shared state, the goods, give and take
     harbour/             namespace `harbour`, scene harbour.tscn
@@ -306,7 +306,7 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 
 ### 4.1 Variables
 
-```
+```krt fragment
 var coins = 7
 var carrying = .ribbon
 
@@ -328,7 +328,7 @@ area customer
 
 ### 4.2 Constants
 
-```
+```krt
 const DAYS = 3
 const START_COINS = 20
 ```
@@ -341,7 +341,7 @@ const START_COINS = 20
    `@turns()`, `@times`, `@this_visit`, `@picks_since`, `@choice_count()`, `@random` and
    `@random_item`.
 
-   ```
+   ```krt
    const START_COINS = 20
    const START_PRICE = base_price(.saffron) * 2     // base_price reads only its parameter
    ```
@@ -357,7 +357,7 @@ const START_COINS = 20
 
 ### 4.3 Enums
 
-```
+```krt
 enum Lamp: .dark, .lit, .bright
 enum Tide: .low = 1, .rising = 2, .high = 3, .falling = 4
 ```
@@ -371,7 +371,7 @@ enum Tide: .low = 1, .rising = 2, .high = 3, .falling = 4
 
 ### 4.4 Functions
 
-```
+```krt
 function price_of(spice) = base_price(spice) + day + @int(weather_mood * 2)
 
 function coin_text(n)
@@ -396,7 +396,7 @@ function stall_name = | Wren's Spice Stall
 
 ### 4.5 Routines
 
-```
+```krt
 routine weigh(measures)
     | I weighed out {measures} {@plural(measures): measure / measures} on the brass scale.
 end routine
@@ -435,7 +435,7 @@ extern routine play_sound(name)
 
 ### 4.6 Areas
 
-```
+```krt fragment
 area customer
     var who = .nobody
     var offer = price_of(.pepper)
@@ -456,7 +456,7 @@ area oskar_calls bark @shuffle
 
 ### 4.7 Cards
 
-```
+```krt fragment
 card booth again
     | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
     do ? Knock on the glass
@@ -490,7 +490,7 @@ out.
 
 ### 4.8 Options
 
-```
+```krt fragment
     do wander once ? Walk along the pier first
         go pier
 
@@ -535,7 +535,7 @@ optional refusal after them, and its rows.
 
 ### 4.9 Characters
 
-```
+```krt
 character hilde
     | Old Hilde
     /// Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
@@ -560,7 +560,7 @@ end character
 
 ### 4.10 Props
 
-```
+```krt
 actor gate "MarketGate"
 on enter(gate): standoff or square
 ```
@@ -574,7 +574,7 @@ on enter(gate): standoff or square
 
 ### 4.11 Answers
 
-```
+```krt
 character wren
     | Wren
     actor "Wren"
@@ -675,7 +675,7 @@ Using a function as a row is an error: it would change nothing.
 
 ### 5.6 Conditional rows and `also:`
 
-```
+```krt fragment
     if day == 1: | The first morning of the fair.
     else if day == DAYS: | The last morning.
     else: | Day {day}. The sign swung in the breeze.
@@ -697,7 +697,7 @@ Using a function as a row is an error: it would change nothing.
 
 ### 5.7 Variation rows
 
-```
+```krt fragment
     @stopping: | The square was still empty.
     else: | A few early stalls were already open.
     else: | The square was full before I had even unpacked.
@@ -718,7 +718,7 @@ its tags.
 
 ### 5.8 Ask
 
-```
+```krt fragment
 card face_off once
     needs feud >= 3
     oskar: (booming) | Go on. Whose stall is the better one?
@@ -842,7 +842,7 @@ Errors: any other combination of types, division by zero, and a condition or ope
 
 ### 6.5 Histories and counts
 
-```
+```krt fragment
     needs pier.gulls                        // true once the reader watched the gulls
     needs @times(rail) > 1                  // the rail card was drawn twice or more
     needs @this_visit(haggled) < 2          // haggled at most once in this visit
@@ -1041,7 +1041,7 @@ passages. At most 64 cards play per step (§13.1).
 
 ### 8.7 Events and dispatch
 
-```
+```krt
 on talk: standoff or wren_stall
 ```
 
@@ -1079,7 +1079,7 @@ on talk: standoff or wren_stall
 
 ### 8.8 Barks
 
-```
+```krt
 character oskar
     | Oskar
     actor "Oskar"
@@ -1321,7 +1321,7 @@ diagnostic can always quote it.
 
 ### 11.2 Story tests
 
-```
+```text
 // tests/lantern_fair.krtest
 seed 7
 level fair
@@ -1917,7 +1917,7 @@ Not grammar: rules for writing that the tools and reviewers check.
 
 **Your story is made of places and conversations, and each is a pile of cards.**
 
-```
+```krt fragment
 area talk_mara
     ...cards...
 end area
@@ -1932,7 +1932,7 @@ starting with a name and `:` is spoken by that character, with an optional cue f
 A `|` line right after a spoken line is narration again: every spoken line names its speaker.
 A cue is any word except the 32 keywords (`(barking)`, not `(bark)`):
 
-```
+```krt fragment
 card greeting
     mara: (stern) | You're late.
     | You count your purse: {coins} {@plural(coins): coin / coins}.
@@ -1950,7 +1950,7 @@ offering its options after its text has played.
 
 **Options** are what the player can choose. Write them at the end of a card:
 
-```
+```krt fragment
     do ferry ? Ask about the ferry
         mara: | Leaves at dusk.
 
@@ -1972,7 +1972,7 @@ offering its options after its text has played.
 
 **A question inside an answer** goes right where it is asked:
 
-```
+```krt fragment
     do ferry ? Ask about the ferry
         mara: | Leaves at dusk.
         ask
@@ -1994,7 +1994,7 @@ the story on, and each one ends the option right there:
 **Who answers whom.** In a character, an `on` line says which conversations answer when the
 player talks to them, most important first:
 
-```
+```krt
 character wren
     | Wren
     actor "Wren"
@@ -2008,7 +2008,7 @@ game: the Kreate dock writes it for you when you link the node.
 **What the story remembers.** List what you want to keep track of, with its starting value:
 `var coins = 7`, `var feud = 0`. Change it inside cards and options:
 
-```
+```krt fragment
         coins - 5
         feud + 1
         mara.trust + 1
@@ -2022,14 +2022,14 @@ player picked "Watch the gulls"; `@times(booth)` is how often the booth card cam
 right after it are the other cases; only the first case that holds is used. `also:` adds a
 line to the case above it:
 
-```
+```krt fragment
     if day == 1: | The first morning of the fair.
     else: | Day {day}. The sign swung in the breeze.
 ```
 
 **Small variations inside a line** go in curly braces, with the choices separated by `/`:
 
-```
+```krt fragment
 | A clerk sat behind the glass{if @times(booth) > 1: , still}.
 | The ferry rocked, {@shuffle: lamps swinging / horn sighing / ropes creaking}.
 | It's a {@em: tragedy}. ...{@pause(0.5)} He'd like that.
@@ -2043,7 +2043,7 @@ the very end of a text line joins the next line to it.
 **Barks** are short lines over someone's head as the player walks by. They never stop the
 player and never change anything:
 
-```
+```krt
 character oskar
     | Oskar
     actor "Oskar"

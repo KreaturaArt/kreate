@@ -64,6 +64,7 @@ own QuickJS runtime (`TREE_SITTER_JS_RUNTIME=native`), so Node.js is not needed.
 ```shell
 mise run ci            # every check below
 mise run parse-samples # the design samples parse without errors
+mise run check-spec    # keywords and ```krt blocks agree with design/spec.md
 mise run fuzz          # random edits of the corpus, reparsed incrementally
 mise run generate      # regenerate src/ from grammar.js
 mise run test-corpus   # test/corpus
@@ -106,6 +107,16 @@ capture lies inside another, which dvui's editor would drop.
 const kreate = b.dependency("tree_sitter_kreate", .{ .target = target, .optimize = optimize });
 module.addImport("tree-sitter-kreate", kreate.module("tree-sitter-kreate"));
 ```
+
+## Keeping the grammar and the spec in step
+
+[scripts/check_spec.py](scripts/check_spec.py) fails when the keywords of `grammar.js` differ
+from spec §2.5 or §14.1, or when a ```` ```krt ```` block of the spec doesn't parse. Blocks
+that are pieces of a file (a card without its area, rows) are tagged ```` ```krt fragment ````
+and are not parsed.
+
+A change to spec §2 (lexical structure) or §14 (grammar) updates `grammar.js`, the corpus and
+the queries in the same commit.
 
 ## License
 

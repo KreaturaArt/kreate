@@ -1,5 +1,6 @@
 [tools]
 cmake = "3.31.12"
+python = "3.13.7"
 tree-sitter = "0.27.2"
 zig = "0.17.1"
 
@@ -40,6 +41,10 @@ done
 exit $status
 '''
 
+[tasks.check-spec]
+description = "Check the keywords and the krt blocks of design/spec.md"
+run = "python3 scripts/check_spec.py"
+
 [tasks.fuzz]
 description = "Fuzz the parser with random edits of the corpus"
 run = "tree-sitter fuzz --iterations 200 --edits 6"
@@ -74,4 +79,13 @@ zig build test
 
 [tasks.ci]
 description = "Run every check"
-depends = ["check-generated", "test-corpus", "parse-samples", "fuzz", "test-c", "test-zig", "test-zig-dvui"]
+depends = [
+  "check-generated",
+  "test-corpus",
+  "parse-samples",
+  "check-spec",
+  "fuzz",
+  "test-c",
+  "test-zig",
+  "test-zig-dvui",
+]
