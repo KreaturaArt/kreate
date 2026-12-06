@@ -12,6 +12,19 @@ Every sample in `design/explorations/round8-final/` parses without errors. The p
 the repository's issues (`git issue`), under "tree-sitter-kreate: grammar, queries and dvui
 sample".
 
+## Queries
+
+`queries/` holds `highlights.scm`, `locals.scm`, `tags.scm`, `folds.scm`, and Helix's
+`indents.scm` and `textobjects.scm`. The highlight query follows three rules, so every editor
+shows the same colours, dvui's included:
+
+- no predicates (`#eq?`, `#match?`): dvui evaluates none;
+- leaf captures, or a path as a whole: a capture inside another one is dropped by dvui;
+- general patterns first, specific ones after: for one node, the last pattern wins.
+
+The text a reader sees stays uncaptured, in the editor's default colour.
+[example/showcase.krt](example/showcase.krt) uses every capture.
+
 ## Recovering from half-written files
 
 A writer's file is mostly unfinished while they type, so the grammar keeps its structure:
@@ -61,8 +74,13 @@ mise run test-zig      # Zig package and its tests
 ## Using it from Zig
 
 `build.zig` builds the parser as a static library and exports the module
-`tree-sitter-kreate`, whose `language()` returns the `TSLanguage`. The package brings no
-tree-sitter runtime: pass the language to the runtime your application links.
+`tree-sitter-kreate`: `language()` returns the `TSLanguage`, and `queries.highlights` (and
+`locals`, `tags`, `folds`, `indents`, `textobjects`) hold the query files. The package
+brings no tree-sitter runtime: pass the language to the runtime your application links.
+
+Its tests (`zig build test -Dtest`) use the runtime dvui uses on Zig 0.17. They compile every
+query, parse the showcase and the design samples without errors, and check that no highlight
+capture lies inside another, which dvui's editor would drop.
 
 ```zig
 // build.zig.zon: .tree_sitter_kreate = .{ .path = "path/to/tree-sitter-kreate" },

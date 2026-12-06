@@ -1,4 +1,5 @@
-//! Package tests: load the language and parse sources with the tree-sitter runtime.
+//! Package tests: load the language, compile the queries and parse sources with the
+//! tree-sitter runtime.
 //!
 //! The runtime's C API is declared by hand: only the few calls the tests need.
 
@@ -7,11 +8,25 @@ const kreate = @import("tree-sitter-kreate");
 
 const Parser = opaque {};
 const Tree = opaque {};
+const Query = opaque {};
+const QueryCursor = opaque {};
 
 const Node = extern struct {
     context: [4]u32,
     id: ?*const anyopaque,
     tree: ?*const Tree,
+};
+
+const QueryCapture = extern struct {
+    node: Node,
+    index: u32,
+};
+
+const QueryMatch = extern struct {
+    id: u32,
+    pattern_index: u16,
+    capture_count: u16,
+    captures: [*]const QueryCapture,
 };
 
 extern fn ts_language_abi_version(language: *const kreate.Language) callconv(.c) u32;
@@ -27,31 +42,171 @@ extern fn ts_parser_parse_string(
 extern fn ts_tree_delete(tree: *Tree) callconv(.c) void;
 extern fn ts_tree_root_node(tree: *const Tree) callconv(.c) Node;
 extern fn ts_node_has_error(node: Node) callconv(.c) bool;
-extern fn ts_node_child_count(node: Node) callconv(.c) u32;
+extern fn ts_node_start_byte(node: Node) callconv(.c) u32;
+extern fn ts_node_end_byte(node: Node) callconv(.c) u32;
+extern fn ts_query_new(
+    language: *const kreate.Language,
+    source: [*]const u8,
+    length: u32,
+    error_offset: *u32,
+    error_type: *u32,
+) callconv(.c) ?*Query;
+extern fn ts_query_delete(query: *Query) callconv(.c) void;
+extern fn ts_query_capture_count(query: *const Query) callconv(.c) u32;
+extern fn ts_query_cursor_new() callconv(.c) ?*QueryCursor;
+extern fn ts_query_cursor_delete(cursor: *QueryCursor) callconv(.c) void;
+extern fn ts_query_cursor_exec(cursor: *QueryCursor, query: *const Query, node: Node) callconv(.c) void;
+extern fn ts_query_cursor_next_capture(
+    cursor: *QueryCursor,
+    match: *QueryMatch,
+    capture_index: *u32,
+) callconv(.c) bool;
 
-/// Parses `source` and reports whether the tree holds an ERROR or MISSING node.
-fn parse_has_error(source: []const u8) !bool {
+/// Nodes that mark an error without being an ERROR or MISSING node.
+const unclosed_query = "[(unclosed_inline) (unclosed_block)] @unclosed";
+
+/// At most this many captures are checked per source; the showcase has about 300.
+const captures_max: u32 = 100_000;
+
+const samples = [_][]const u8{
+    @embedFile("sample_0"), @embedFile("sample_1"), @embedFile("sample_2"), @embedFile("sample_3"),
+    @embedFile("sample_4"), @embedFile("sample_5"), @embedFile("sample_6"), @embedFile("sample_7"),
+};
+
+/// A parsed source. `deinit` frees the tree and the parser.
+const Parsed = struct {
+    parser: *Parser,
+    tree: *Tree,
+
+    fn init(source: []const u8) !Parsed {
+        std.debug.assert(source.len <= std.math.maxInt(u32));
+        const parser = ts_parser_new() orelse return error.OutOfMemory;
+        errdefer ts_parser_delete(parser);
+        if (!ts_parser_set_language(parser, kreate.language())) return error.IncompatibleLanguage;
+        const tree = ts_parser_parse_string(parser, null, source.ptr, @intCast(source.len)) orelse
+            return error.ParseFailed;
+        return .{ .parser = parser, .tree = tree };
+    }
+
+    fn deinit(parsed: Parsed) void {
+        ts_tree_delete(parsed.tree);
+        ts_parser_delete(parsed.parser);
+    }
+
+    fn root(parsed: Parsed) Node {
+        const node = ts_tree_root_node(parsed.tree);
+        std.debug.assert(node.tree == parsed.tree);
+        return node;
+    }
+};
+
+fn query_new(source: []const u8) !*Query {
     std.debug.assert(source.len <= std.math.maxInt(u32));
-    const parser = ts_parser_new() orelse return error.OutOfMemory;
-    defer ts_parser_delete(parser);
-    if (!ts_parser_set_language(parser, kreate.language())) return error.IncompatibleLanguage;
+    var error_offset: u32 = 0;
+    var error_type: u32 = 0;
+    const query = ts_query_new(
+        kreate.language(),
+        source.ptr,
+        @intCast(source.len),
+        &error_offset,
+        &error_type,
+    ) orelse {
+        std.debug.print("query error {d} at byte {d}\n", .{ error_type, error_offset });
+        return error.InvalidQuery;
+    };
+    std.debug.assert(error_type == 0);
+    return query;
+}
 
-    const tree = ts_parser_parse_string(parser, null, source.ptr, @intCast(source.len)) orelse
-        return error.ParseFailed;
-    defer ts_tree_delete(tree);
-    const root = ts_tree_root_node(tree);
-    std.debug.assert(root.tree == tree);
-    return ts_node_has_error(root);
+/// Whether `source` parses with an ERROR, MISSING, `unclosed_inline` or `unclosed_block` node.
+fn has_error(source: []const u8) !bool {
+    const parsed = try Parsed.init(source);
+    defer parsed.deinit();
+    if (ts_node_has_error(parsed.root())) return true;
+
+    const query = try query_new(unclosed_query);
+    defer ts_query_delete(query);
+    const cursor = ts_query_cursor_new() orelse return error.OutOfMemory;
+    defer ts_query_cursor_delete(cursor);
+    ts_query_cursor_exec(cursor, query, parsed.root());
+    var match: QueryMatch = undefined;
+    var capture_index: u32 = 0;
+    return ts_query_cursor_next_capture(cursor, &match, &capture_index);
+}
+
+/// Fails when a highlight capture lies inside or across another one (dvui drops those).
+/// Several captures of one node are fine: the last pattern wins.
+fn expect_flat_captures(source: []const u8) !void {
+    const parsed = try Parsed.init(source);
+    defer parsed.deinit();
+    const query = try query_new(kreate.queries.highlights);
+    defer ts_query_delete(query);
+    const cursor = ts_query_cursor_new() orelse return error.OutOfMemory;
+    defer ts_query_cursor_delete(cursor);
+    ts_query_cursor_exec(cursor, query, parsed.root());
+
+    var previous_start: u32 = 0;
+    var previous_end: u32 = 0;
+    var captures: u32 = 0;
+    var match: QueryMatch = undefined;
+    var capture_index: u32 = 0;
+    while (ts_query_cursor_next_capture(cursor, &match, &capture_index)) {
+        captures += 1;
+        if (captures > captures_max) return error.TooManyCaptures;
+        const node = match.captures[capture_index].node;
+        const start = ts_node_start_byte(node);
+        const end = ts_node_end_byte(node);
+        std.debug.assert(start <= end);
+        if (start == previous_start and end == previous_end) continue;
+        if (start < previous_end) {
+            std.debug.print("capture {d}..{d} overlaps {d}..{d}\n", .{
+                start, end, previous_start, previous_end,
+            });
+            return error.OverlappingCaptures;
+        }
+        previous_start = start;
+        previous_end = end;
+    }
+    try std.testing.expect(captures > 0);
 }
 
 test "the language has the expected ABI" {
     try std.testing.expectEqual(kreate.abi_version, ts_language_abi_version(kreate.language()));
 }
 
+test "every query compiles" {
+    const sources = [_][]const u8{
+        kreate.queries.highlights, kreate.queries.locals,  kreate.queries.tags,
+        kreate.queries.folds,      kreate.queries.indents, kreate.queries.textobjects,
+    };
+    for (sources) |source| {
+        const query = try query_new(source);
+        defer ts_query_delete(query);
+        try std.testing.expect(ts_query_capture_count(query) > 0);
+    }
+}
+
 test "comments and notes parse without errors" {
-    try std.testing.expect(!try parse_has_error("// a comment\n/// a note\n//// also a comment\n"));
+    try std.testing.expect(!try has_error("// a comment\n/// a note\n//// also a comment\n"));
 }
 
 test "a reserved //! line is an error" {
-    try std.testing.expect(try parse_has_error("//! reserved\n"));
+    try std.testing.expect(try has_error("//! reserved\n"));
+}
+
+test "a missing closer is an error" {
+    try std.testing.expect(try has_error("area a\ncard b\n| text\nend area\n"));
+}
+
+test "the showcase parses without errors" {
+    try std.testing.expect(!try has_error(@embedFile("showcase")));
+}
+
+test "the design samples parse without errors" {
+    for (samples) |sample| try std.testing.expect(!try has_error(sample));
+}
+
+test "highlight captures don't overlap" {
+    try expect_flat_captures(@embedFile("showcase"));
+    for (samples) |sample| try expect_flat_captures(sample);
 }

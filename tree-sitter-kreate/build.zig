@@ -3,7 +3,22 @@ const std = @import("std");
 /// Builds the kreate parser as a C library and a Zig module.
 ///
 /// Consumers bring their own tree-sitter runtime (dvui's, or upstream's): the module only
-/// exposes the language. `zig build test -Dtest` fetches a runtime for the package's own tests.
+/// exposes the language and the query files. `zig build test -Dtest` fetches a runtime for
+/// the package's own tests.
+/// The query files the module embeds, by import name.
+const queries = [_][]const u8{ "highlights", "locals", "tags", "folds", "indents", "textobjects" };
+
+/// Design samples the tests parse (`mise run parse-samples` checks every sample).
+const samples = [_][]const u8{
+    "samples/01_last_ferry.krt",
+    "samples/02_market_days.krt",
+    "samples/03_lighthouse_night.krt",
+    "story/story.krt",
+    "story/harbour/harbour.krt",
+    "story/harbour/pip.krt",
+    "story/market/market.krt",
+    "story/fair/fair.krt",
+};
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
@@ -34,6 +49,11 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     module.linkLibrary(library);
+    for (queries) |name| {
+        module.addAnonymousImport(name, .{
+            .root_source_file = b.path(b.fmt("queries/{s}.scm", .{name})),
+        });
+    }
 
     const test_step = b.step("test", "Run the package tests (needs -Dtest)");
     if (!with_tests) return;
@@ -50,6 +70,14 @@ pub fn build(b: *std.Build) void {
     });
     test_module.addImport("tree-sitter-kreate", module);
     test_module.linkLibrary(runtime.artifact("tree-sitter"));
+    test_module.addAnonymousImport("showcase", .{
+        .root_source_file = b.path("example/showcase.krt"),
+    });
+    for (samples, 0..) |sample, index| {
+        test_module.addAnonymousImport(b.fmt("sample_{d}", .{index}), .{
+            .root_source_file = b.path(b.fmt("../design/explorations/round8-final/{s}", .{sample})),
+        });
+    }
 
     const tests = b.addTest(.{ .root_module = test_module });
     test_step.dependOn(&b.addRunArtifact(tests).step);
