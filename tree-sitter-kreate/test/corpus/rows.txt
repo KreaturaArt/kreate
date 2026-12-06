@@ -1,0 +1,343 @@
+================================================================================
+Text runs with tags and notes
+================================================================================
+
+area a
+card b
+    # scene: harbour
+    | The wind came off the water.
+    # mood: cold
+    /// Read slowly.
+    | The last ferry rocked at the pier.
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (tag
+        (text_fragment))
+      (prose
+        (text_fragment))
+      (tag
+        (text_fragment))
+      (note)
+      (prose
+        (text_fragment)))))
+
+================================================================================
+Spoken lines
+================================================================================
+
+area a
+card b
+    mara: (stern) | You're late.
+    harbour.pip: | Hello!
+    @"bark": (@"once") | Escaped.
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (spoken_line
+        (path
+          (identifier))
+        (identifier)
+        (prose
+          (text_fragment)))
+      (spoken_line
+        (path
+          (identifier)
+          (dot_name))
+        (prose
+          (text_fragment)))
+      (spoken_line
+        (path
+          (escaped_identifier))
+        (escaped_identifier)
+        (prose
+          (text_fragment))))))
+
+================================================================================
+Effects and uses
+================================================================================
+
+area a
+card b
+    coins = 7
+    coins + offer
+    stock - price * 2
+    carrying + .oil_can
+    weigh(2)
+    @seed_random(42)
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (assignment
+        (path
+          (identifier))
+        (integer))
+      (change
+        (path
+          (identifier))
+        (path
+          (identifier)))
+      (change
+        (path
+          (identifier))
+        (arithmetic_expression
+          (path
+            (identifier))
+          (integer)))
+      (change
+        (path
+          (identifier))
+        (item
+          (dot_name)))
+      (call
+        (path
+          (identifier))
+        (arguments
+          (integer)))
+      (builtin_call
+        (builtin)
+        (arguments
+          (integer))))))
+
+================================================================================
+Moves
+================================================================================
+
+area a
+card b
+    go customer(who = .ned, budget = 4)
+    go market.square
+    finish
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (go
+        (path
+          (identifier))
+        (setting
+          (identifier)
+          (item
+            (dot_name)))
+        (setting
+          (identifier)
+          (integer)))
+      (go
+        (path
+          (identifier)
+          (dot_name)))
+      (finish))))
+
+================================================================================
+Conditional rows with also
+================================================================================
+
+area a
+card b
+    if day == 1: | The first morning of the fair.
+    else if day == DAYS: | The last morning.
+        # mood: wistful
+    else: | Day {day}.
+    if mara.trust >= 1: mara: (warm) | Glad it's you.
+        also: mara.trust + 1
+        also: go square
+    if done:
+        finish
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (if_group
+        (if_branch
+          (comparison
+            (path
+              (identifier))
+            (integer))
+          (prose
+            (text_fragment)))
+        (else_if_branch
+          (comparison
+            (path
+              (identifier))
+            (path
+              (identifier)))
+          (prose
+            (text_fragment))
+          (tag
+            (text_fragment)))
+        (else_branch
+          (prose
+            (text_fragment)
+            (inline_expression
+              (path
+                (identifier)))
+            (text_fragment))))
+      (if_group
+        (if_branch
+          (comparison
+            (path
+              (identifier)
+              (dot_name))
+            (integer))
+          (spoken_line
+            (path
+              (identifier))
+            (identifier)
+            (prose
+              (text_fragment)))
+          (also_row
+            (change
+              (path
+                (identifier)
+                (dot_name))
+              (integer)))
+          (also_row
+            (go
+              (path
+                (identifier))))))
+      (if_group
+        (if_branch
+          (path
+            (identifier))
+          (finish))))))
+
+================================================================================
+A text line after a branch is its own row
+================================================================================
+
+area a
+card b
+    if late: | It was late.
+    | This always prints.
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (if_group
+        (if_branch
+          (path
+            (identifier))
+          (prose
+            (text_fragment))))
+      (prose
+        (text_fragment)))))
+
+================================================================================
+Variation rows
+================================================================================
+
+area a
+card b
+    @stopping: | The square was still empty.
+    else: | A few early stalls were open.
+    else: | The square was full.
+    @shuffle: wren: | Fish!
+    else: coins + 1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (variation_group
+        (builtin)
+        (prose
+          (text_fragment))
+        (else_branch
+          (prose
+            (text_fragment)))
+        (else_branch
+          (prose
+            (text_fragment))))
+      (variation_group
+        (builtin)
+        (spoken_line
+          (path
+            (identifier))
+          (prose
+            (text_fragment)))
+        (else_branch
+          (change
+            (path
+              (identifier))
+            (integer)))))))
+
+================================================================================
+Rows end without a terminator; a minus continues an expression
+================================================================================
+
+area a
+card b
+    coins + offer
+    stock - 1
+    x = a
+    -1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (change
+        (path
+          (identifier))
+        (path
+          (identifier)))
+      (change
+        (path
+          (identifier))
+        (integer))
+      (assignment
+        (path
+          (identifier))
+        (arithmetic_expression
+          (path
+            (identifier))
+          (integer))))))

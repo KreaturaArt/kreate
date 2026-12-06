@@ -1,0 +1,398 @@
+================================================================================
+Inline expression
+================================================================================
+
+function f = | You have {coins} coins.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (inline_expression
+          (path
+            (identifier)))
+        (text_fragment)))))
+
+================================================================================
+Inline if with one and two choices
+================================================================================
+
+function f = | A clerk{if @times(booth) > 1: , still} sat {if late: late / early}.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (inline_if
+          (comparison
+            (builtin_call
+              (builtin)
+              (arguments
+                (path
+                  (identifier))))
+            (integer))
+          (choices
+            (choice
+              (choice_fragment))))
+        (text_fragment)
+        (inline_if
+          (path
+            (identifier))
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))))
+        (text_fragment)))))
+
+================================================================================
+Text forms with and without inputs
+================================================================================
+
+function f = | {@shuffle: lamps / horn / ropes} {@em: tragedy} {@plural(n): coin / coins}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (inline_form
+          (builtin)
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))))
+        (inline_form
+          (builtin)
+          (choices
+            (choice
+              (choice_fragment))))
+        (inline_form
+          (builtin)
+          (arguments
+            (path
+              (identifier)))
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))))))))
+
+================================================================================
+Marker built-in
+================================================================================
+
+function f = | Wait{@pause(0.5)} there.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (inline_expression
+          (builtin_call
+            (builtin)
+            (arguments
+              (decimal))))
+        (text_fragment)))))
+
+================================================================================
+Built-in value inside an inline expression
+================================================================================
+
+function f = | Visit {@times(booth) + 1}.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (inline_expression
+          (arithmetic_expression
+            (builtin_call
+              (builtin)
+              (arguments
+                (path
+                  (identifier))))
+            (integer)))
+        (text_fragment)))))
+
+================================================================================
+Nested inline logic
+================================================================================
+
+function f = | {if c: {name_of(who)} waved / {@once: a / {x}}}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (inline_if
+          (path
+            (identifier))
+          (choices
+            (choice
+              (inline_expression
+                (call
+                  (path
+                    (identifier))
+                  (arguments
+                    (path
+                      (identifier)))))
+              (choice_fragment))
+            (choice
+              (inline_form
+                (builtin)
+                (choices
+                  (choice
+                    (choice_fragment))
+                  (choice
+                    (inline_expression
+                      (path
+                        (identifier)))))))))))))
+
+================================================================================
+Empty choices
+================================================================================
+
+function f = | {@once: a / / b} {if c:} {@em:}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (inline_form
+          (builtin)
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))))
+        (inline_if
+          (path
+            (identifier)))
+        (inline_form
+          (builtin))))))
+
+================================================================================
+Escapes
+================================================================================
+
+function f = | Braces \{ and \} and a backslash \\ and a slash \/ here.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (escape_sequence)
+        (text_fragment)
+        (escape_sequence)
+        (text_fragment)
+        (escape_sequence)
+        (text_fragment)
+        (escape_sequence)
+        (text_fragment)))))
+
+================================================================================
+Special characters are literal in text
+================================================================================
+
+function f = | See http://x.org/#a | b ? [c] -> d <- e // not a comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)))))
+
+================================================================================
+Slash is literal outside choices
+================================================================================
+
+function f = | either/or {if c: and/or}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (inline_if
+          (path
+            (identifier))
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment))))))))
+
+================================================================================
+Glue at the end of a line
+================================================================================
+
+function f = | Hello, \
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment)
+        (glue)))))
+
+================================================================================
+Glue alone
+================================================================================
+
+function f = | \
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (glue)))))
+
+================================================================================
+Unclosed inline logic ends at the line
+================================================================================
+
+area a
+card b
+    | a {x
+    | next line
+    coins + 1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (prose
+        (text_fragment)
+        (inline_expression
+          (path
+            (identifier))
+          (unclosed_inline)))
+      (prose
+        (text_fragment))
+      (change
+        (path
+          (identifier))
+        (integer)))))
+
+================================================================================
+Unclosed text form ends at the line
+================================================================================
+
+area a
+card b
+    | a {@shuffle: b / c
+    | next line
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (prose
+        (text_fragment)
+        (inline_form
+          (builtin)
+          (choices
+            (choice
+              (choice_fragment))
+            (choice
+              (choice_fragment)))
+          (unclosed_inline)))
+      (prose
+        (text_fragment)))))
+
+================================================================================
+A lone brace is an error on its line only
+================================================================================
+
+area a
+card b
+    | a {
+    | next line
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment))
+      (ERROR)
+      (prose
+        (text_fragment)))))
+
+================================================================================
+Bad escape
+================================================================================
+
+function f = | a \q b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (ERROR
+      (prose
+        (text_fragment))
+      (UNEXPECTED '\')
+      (identifier))
+    value: (path
+      (identifier))))

@@ -1,0 +1,250 @@
+================================================================================
+Precedence: or, and, not, comparison
+================================================================================
+
+var x = a or b and not c == d
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (binary_expression
+      (path
+        (identifier))
+      (binary_expression
+        (path
+          (identifier))
+        (not_expression
+          (comparison
+            (path
+              (identifier))
+            (path
+              (identifier))))))))
+
+================================================================================
+not binds looser than comparisons
+================================================================================
+
+var x = not a == b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (not_expression
+      (comparison
+        (path
+          (identifier))
+        (path
+          (identifier))))))
+
+================================================================================
+not not
+================================================================================
+
+var x = not not a
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (not_expression
+      (not_expression
+        (path
+          (identifier))))))
+
+================================================================================
+Arithmetic is left-associative
+================================================================================
+
+var x = a - b - c * d / e
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (arithmetic_expression
+      (arithmetic_expression
+        (path
+          (identifier))
+        (path
+          (identifier)))
+      (arithmetic_expression
+        (arithmetic_expression
+          (path
+            (identifier))
+          (path
+            (identifier)))
+        (path
+          (identifier))))))
+
+================================================================================
+Prefix minus
+================================================================================
+
+var x = -1 - -a
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (arithmetic_expression
+      (unary_expression
+        (integer))
+      (unary_expression
+        (path
+          (identifier))))))
+
+================================================================================
+has and lacks
+================================================================================
+
+var x = carrying has .ribbon and known lacks .Clue
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (binary_expression
+      (comparison
+        (path
+          (identifier))
+        (item
+          (dot_name)))
+      (comparison
+        (path
+          (identifier))
+        (item
+          (dot_name))))))
+
+================================================================================
+Items: plain, enum, qualified
+================================================================================
+
+var x = [.kitchen, .Clue, .Tide.high]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (set
+      (item
+        (dot_name))
+      (item
+        (dot_name))
+      (item
+        (dot_name)
+        (dot_name)))))
+
+================================================================================
+Empty set
+================================================================================
+
+var x = []
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (set)))
+
+================================================================================
+Calls and built-in calls
+================================================================================
+
+var x = price_of(.pepper, day + 1) + @max(3 - @this_visit(stall.haggled), 1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (arithmetic_expression
+      (call
+        (path
+          (identifier))
+        (arguments
+          (item
+            (dot_name))
+          (arithmetic_expression
+            (path
+              (identifier))
+            (integer))))
+      (builtin_call
+        (builtin)
+        (arguments
+          (arithmetic_expression
+            (integer)
+            (builtin_call
+              (builtin)
+              (arguments
+                (path
+                  (identifier)
+                  (dot_name)))))
+          (integer))))))
+
+================================================================================
+Parentheses
+================================================================================
+
+var x = (a + b) * c
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (arithmetic_expression
+      (parenthesized_expression
+        (arithmetic_expression
+          (path
+            (identifier))
+          (path
+            (identifier))))
+      (path
+        (identifier)))))
+
+================================================================================
+Chained comparison is an error
+================================================================================
+
+var x = a < b < c
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    name: (identifier)
+    value: (comparison
+      left: (path
+        (identifier))
+      (ERROR
+        (path
+          (identifier)))
+      right: (path
+        (identifier)))))
+
+================================================================================
+&& is not an operator
+================================================================================
+
+var x = a && b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    name: (identifier)
+    (ERROR
+      (identifier)
+      (UNEXPECTED '&'))
+    value: (path
+      (identifier))))

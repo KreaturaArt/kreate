@@ -37,5 +37,123 @@ A reserved //! line is an error
 
 (source_file
   (ERROR
-    (UNEXPECTED '!'))
+    (UNEXPECTED ' ')
+    (identifier))
   (comment))
+
+================================================================================
+Names: plain, escaped, dot names, built-ins
+================================================================================
+
+var @"card" = .@"end"
+var talk = market.wren.trust
+var x_1 = @times(booth)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (escaped_identifier)
+    (item
+      (dot_name)))
+  (var_declaration
+    (identifier)
+    (path
+      (identifier)
+      (dot_name)
+      (dot_name)))
+  (var_declaration
+    (identifier)
+    (builtin_call
+      (builtin)
+      (arguments
+        (path
+          (identifier))))))
+
+================================================================================
+A keyword is not a name
+================================================================================
+
+var card = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (integer)))
+
+================================================================================
+Event names are not keywords
+================================================================================
+
+area talk
+card near
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier))))
+
+================================================================================
+Numbers and strings
+================================================================================
+
+var a = 42
+var b = 0.5
+var c = "a \"quoted\" \\ string"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (integer))
+  (var_declaration
+    (identifier)
+    (decimal))
+  (var_declaration
+    (identifier)
+    (string)))
+
+================================================================================
+true and false
+================================================================================
+
+var on_pier = true
+var asked = false
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (boolean))
+  (var_declaration
+    (identifier)
+    (boolean)))
+
+================================================================================
+Story tags and notes
+================================================================================
+
+# title: The Last Ferry
+# author: kreate design samples
+/// A note on the story.
+var day = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tag
+    (text_fragment))
+  (tag
+    (text_fragment))
+  (note)
+  (var_declaration
+    (identifier)
+    (integer)))

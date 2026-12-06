@@ -1,0 +1,110 @@
+================================================================================
+Missing end card
+================================================================================
+
+area a
+card b
+    | text
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (prose
+        (text_fragment))
+      (unclosed_block))))
+
+================================================================================
+Wrong closer
+================================================================================
+
+area a
+card b
+    | text
+end area
+end card
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment))
+      (unclosed_block)))
+  (ERROR
+    (identifier)))
+
+================================================================================
+A do outside a card
+================================================================================
+
+do ? Knock
+var x = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (identifier)
+    (identifier))
+  (var_declaration
+    name: (identifier)
+    value: (integer)))
+
+================================================================================
+A stray else
+================================================================================
+
+area a
+card b
+    | text
+    else: | other
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (prose
+        (text_fragment))
+      (ERROR)
+      (prose
+        (text_fragment)))))
+
+================================================================================
+A keyword as a cue
+================================================================================
+
+area a
+card b
+    mara: (bark) | Woof.
+    | fine
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (card
+      name: (identifier)
+      (spoken_line
+        speaker: (path
+          (identifier))
+        (ERROR)
+        text: (prose
+          (text_fragment)))
+      (prose
+        (text_fragment)))))

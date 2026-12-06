@@ -1,0 +1,79 @@
+================================================================================
+Answers at folder scope
+================================================================================
+
+on enter(gate): standoff or square
+on happen(.fireworks): fireworks_show
+on talk(harbour.pip): pip_at_fair
+on use(board, .lantern): board_read
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (answer
+    (identifier)
+    (answer_key
+      (path
+        (identifier)))
+    (path
+      (identifier))
+    (path
+      (identifier)))
+  (answer
+    (identifier)
+    (answer_key
+      (item
+        (dot_name)))
+    (path
+      (identifier)))
+  (answer
+    (identifier)
+    (answer_key
+      (path
+        (identifier)
+        (dot_name)))
+    (path
+      (identifier)))
+  (answer
+    (identifier)
+    (answer_key
+      (path
+        (identifier))
+      (item
+        (dot_name)))
+    (path
+      (identifier))))
+
+================================================================================
+Answers in a character
+================================================================================
+
+character wren
+    | Wren
+    actor "Wren"
+    on talk: standoff or wren_stall
+    on use(.herring): wren_herring
+end character
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (character
+    (identifier)
+    (prose
+      (text_fragment))
+    (actor_handle
+      (string))
+    (answer
+      (identifier)
+      (path
+        (identifier))
+      (path
+        (identifier)))
+    (answer
+      (identifier)
+      (answer_key
+        (item
+          (dot_name)))
+      (path
+        (identifier)))))

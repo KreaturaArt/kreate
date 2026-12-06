@@ -1,0 +1,315 @@
+================================================================================
+Variables and constants
+================================================================================
+
+var coins = 7
+var carrying = .ribbon
+const DAYS = 3
+const START_PRICE = base_price(.saffron) * 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (var_declaration
+    (identifier)
+    (integer))
+  (var_declaration
+    (identifier)
+    (item
+      (dot_name)))
+  (const_declaration
+    (identifier)
+    (integer))
+  (const_declaration
+    (identifier)
+    (arithmetic_expression
+      (call
+        (path
+          (identifier))
+        (arguments
+          (item
+            (dot_name))))
+      (integer))))
+
+================================================================================
+Enums
+================================================================================
+
+enum Lamp: .dark, .lit, .bright
+enum Tide: .low = 1, .rising = 2, .high = -3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_item
+      (dot_name))
+    (enum_item
+      (dot_name))
+    (enum_item
+      (dot_name)))
+  (enum_declaration
+    (identifier)
+    (enum_item
+      (dot_name)
+      (integer))
+    (enum_item
+      (dot_name)
+      (integer))
+    (enum_item
+      (dot_name)
+      (unary_expression
+        (integer)))))
+
+================================================================================
+One-line functions
+================================================================================
+
+function price_of(spice) = base_price(spice) + day
+function profit = coins - START_COINS
+function stall_name = | Wren's Spice Stall
+/// The sign above the stall.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (identifier))
+    (arithmetic_expression
+      (call
+        (path
+          (identifier))
+        (arguments
+          (path
+            (identifier))))
+      (path
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (arithmetic_expression
+      (path
+        (identifier))
+      (path
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (text_value
+      (prose
+        (text_fragment))
+      (note))))
+
+================================================================================
+Table function
+================================================================================
+
+function coin_text(n)
+    if n == 0: | no coins
+    else if n == 1: | one coin
+    else: | {n} coins
+end function
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (identifier))
+    (function_table
+      (table_arm
+        (comparison
+          (path
+            (identifier))
+          (integer))
+        (text_value
+          (prose
+            (text_fragment))))
+      (table_arm
+        (comparison
+          (path
+            (identifier))
+          (integer))
+        (text_value
+          (prose
+            (text_fragment))))
+      (text_value
+        (prose
+          (inline_expression
+            (path
+              (identifier)))
+          (text_fragment))))))
+
+================================================================================
+Routines
+================================================================================
+
+routine weigh(measures)
+    | I weighed out {measures} measures.
+    @seed_random(7)
+end routine
+
+routine check_stock
+    if stock == 0: go sold_out
+end routine
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (routine_declaration
+    (identifier)
+    (parameters
+      (identifier))
+    (prose
+      (text_fragment)
+      (inline_expression
+        (path
+          (identifier)))
+      (text_fragment))
+    (builtin_call
+      (builtin)
+      (arguments
+        (integer))))
+  (routine_declaration
+    (identifier)
+    (if_group
+      (if_branch
+        (comparison
+          (path
+            (identifier))
+          (integer))
+        (go
+          (path
+            (identifier)))))))
+
+================================================================================
+Extern routines with and without a fallback
+================================================================================
+
+extern routine play_sound(name)
+/// The host binds it.
+extern routine give(what)
+    carrying + what
+end routine
+var after = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (extern_routine
+    (identifier)
+    (parameters
+      (identifier))
+    (note))
+  (extern_routine
+    (identifier)
+    (parameters
+      (identifier))
+    (body
+      (change
+        (path
+          (identifier))
+        (path
+          (identifier)))))
+  (var_declaration
+    (identifier)
+    (integer)))
+
+================================================================================
+Areas
+================================================================================
+
+area customer
+    var who = .nobody
+    var offer = price_of(.pepper)
+    card greet
+    end card
+end area
+
+area next_customer @shuffle
+end area
+
+area oskar_calls bark @shuffle
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (var_declaration
+      (identifier)
+      (item
+        (dot_name)))
+    (var_declaration
+      (identifier)
+      (call
+        (path
+          (identifier))
+        (arguments
+          (item
+            (dot_name)))))
+    (card
+      (identifier)))
+  (area
+    (identifier)
+    (builtin))
+  (area
+    (identifier)
+    (builtin)))
+
+================================================================================
+Characters
+================================================================================
+
+character hilde
+    | Old Hilde
+    /// Old-fashioned and polite, a little dry.
+    # voice: alto
+    actor "Hilde"
+    var trust = 0
+    on talk: hilde_stall
+    card aside side
+        | Hilde sniffed.
+    end card
+end character
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (character
+    (identifier)
+    (prose
+      (text_fragment))
+    (note)
+    (tag
+      (text_fragment))
+    (actor_handle
+      (string))
+    (var_declaration
+      (identifier)
+      (integer))
+    (answer
+      (identifier)
+      (path
+        (identifier)))
+    (card
+      (identifier)
+      (card_word)
+      (prose
+        (text_fragment)))))
+
+================================================================================
+Props
+================================================================================
+
+actor gate "MarketGate"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (prop
+    (identifier)
+    (string)))

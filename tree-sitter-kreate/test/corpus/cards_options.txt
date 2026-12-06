@@ -1,0 +1,307 @@
+================================================================================
+Card words
+================================================================================
+
+area a
+card plain
+end card
+card first once
+end card
+card booth again
+end card
+card aside side
+end card
+card chatter side again
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier))
+    (card
+      (identifier)
+      (card_word))
+    (card
+      (identifier)
+      (card_word))
+    (card
+      (identifier)
+      (card_word))
+    (card
+      (identifier)
+      (card_word))))
+
+================================================================================
+Card with needs, rows and options
+================================================================================
+
+area harbour
+card booth again
+    needs not harbour.left
+    | A clerk sat behind the glass.
+    do ? Knock on the glass
+        | I knocked.
+        # sfx: knock
+        go clerk
+    do wander once ? Walk along the pier first
+        go pier
+    say ? 'The gulls seem restless.'
+        needs harbour.wander
+        | 'They always are,' she said.
+    do
+        | There was nothing more to see out here.
+        go harbour
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (card_word)
+      (needs_line
+        (not_expression
+          (path
+            (identifier)
+            (dot_name))))
+      (prose
+        (text_fragment))
+      (option
+        (prompt
+          (text_fragment))
+        (prose
+          (text_fragment))
+        (tag
+          (text_fragment))
+        (go
+          (path
+            (identifier))))
+      (option
+        (identifier)
+        (prompt
+          (text_fragment))
+        (go
+          (path
+            (identifier))))
+      (option
+        (prompt
+          (text_fragment))
+        (needs_line
+          (path
+            (identifier)
+            (dot_name)))
+        (prose
+          (text_fragment)))
+      (option
+        (prose
+          (text_fragment))
+        (go
+          (path
+            (identifier)))))))
+
+================================================================================
+Option with wants and a refusal
+================================================================================
+
+area fair
+card stall
+    do bought_lantern again ? Buy a lantern for {lantern_price} coins
+        /// The price changes with haggling.
+        wants coins >= lantern_price
+        else: fenn: (gentle) | You're short, love.
+            also: feud + 1
+        coins - lantern_price
+        give(.lantern)
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (option
+        (identifier)
+        (prompt
+          (text_fragment)
+          (inline_expression
+            (path
+              (identifier)))
+          (text_fragment))
+        (note)
+        (wants_line
+          (comparison
+            (path
+              (identifier))
+            (path
+              (identifier))))
+        (refusal
+          (spoken_line
+            (path
+              (identifier))
+            (identifier)
+            (prose
+              (text_fragment)))
+          (also_row
+            (change
+              (path
+                (identifier))
+              (integer))))
+        (change
+          (path
+            (identifier))
+          (path
+            (identifier)))
+        (call
+          (path
+            (identifier))
+          (arguments
+            (item
+              (dot_name))))))))
+
+================================================================================
+Named fallback and a fallback starting with a row
+================================================================================
+
+area a
+card b
+    do pier_left
+        | Nothing left.
+    do
+        coins = 0
+    do
+        market.wren.trust + 1
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (option
+        (identifier)
+        (prose
+          (text_fragment)))
+      (option
+        (assignment
+          (path
+            (identifier))
+          (integer)))
+      (option
+        (change
+          (path
+            (identifier)
+            (dot_name)
+            (dot_name))
+          (integer))))))
+
+================================================================================
+With lines among the options
+================================================================================
+
+area square
+card centre
+    do ? Look around
+        | Stalls everywhere.
+    with chatter, market.gossip
+    do ? Leave
+        finish
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (option
+        (prompt
+          (text_fragment))
+        (prose
+          (text_fragment)))
+      (join
+        (path
+          (identifier))
+        (path
+          (identifier)
+          (dot_name)))
+      (option
+        (prompt
+          (text_fragment))
+        (finish)))))
+
+================================================================================
+Ask in place, nested
+================================================================================
+
+area fair
+card face_off once
+    oskar: (booming) | Whose stall is the better one?
+    ask
+        do ? Side with Wren
+            sided = .wren
+            ask
+                say ? Truly.
+                say ? Mostly.
+            end ask
+        do ? Stay out of it
+            sided = .neither
+    end ask
+    | Old Hilde pushed between them.
+end card
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    (identifier)
+    (card
+      (identifier)
+      (card_word)
+      (spoken_line
+        (path
+          (identifier))
+        (identifier)
+        (prose
+          (text_fragment)))
+      (ask
+        (option
+          (prompt
+            (text_fragment))
+          (assignment
+            (path
+              (identifier))
+            (item
+              (dot_name)))
+          (ask
+            (option
+              (prompt
+                (text_fragment)))
+            (option
+              (prompt
+                (text_fragment)))))
+        (option
+          (prompt
+            (text_fragment))
+          (assignment
+            (path
+              (identifier))
+            (item
+              (dot_name)))))
+      (prose
+        (text_fragment)))))
