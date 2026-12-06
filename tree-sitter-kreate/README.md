@@ -81,7 +81,8 @@ dropdown lists a `.krt` or `.kreate` file given on the command line first, then
 [example/showcase.krt](example/showcase.krt) and every sample of [samples/](../samples/) (from
 `samples/samples.zig`); each keeps its edits while another is shown. The status line counts
 the parse errors (including `unclosed_inline` and `unclosed_block`) and shows where the first
-one is; "Syntax tree" shows the tree beside the text.
+one is. "Syntax tree" shows the tree beside the text and scrolls with it: each line lists the
+nodes that start on the source line beside it (`field: type`), indented by depth.
 
 ```shell
 mise run run-zig-dvui                       # the showcase and the samples
@@ -95,7 +96,8 @@ A file is read relative to where `mise` was called. From the repository root, th
 
 The sample's tests check that the highlight query compiles, that every capture has a colour
 and every colour is used, that the dropdown lists every sample (a given file first) and each
-opens without errors, and that the status line finds the first error.
+opens without errors, that the tree view has a line beside each source line, and that the
+status line finds the first error.
 
 ## Editors
 

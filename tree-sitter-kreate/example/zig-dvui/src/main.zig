@@ -3,7 +3,8 @@
 //! `kreate-editor [file.krt]` opens a `.krt` or `.kreate` file. The dropdown lists it first,
 //! then the showcase and every sample of the repository's `samples/` folder; each keeps its
 //! edits while another is shown. The status line counts the parse errors and shows where the
-//! first one is; "Syntax tree" shows the tree beside the text.
+//! first one is. "Syntax tree" shows the tree beside the text, scrolled with it: each line
+//! lists the nodes that start on the source line beside it.
 
 const std = @import("std");
 const dvui = @import("dvui");
@@ -14,8 +15,10 @@ const c = dvui.c;
 
 /// spec §13.1: a source file holds at most 1 MiB.
 const source_bytes_max: u32 = 1024 * 1024;
-/// The syntax tree view shows at most this much of the tree's text.
-const tree_text_bytes_max: u32 = 64 * 1024;
+/// The syntax tree view holds at most this much text; past it, lines stay empty.
+const tree_text_bytes_max: u32 = 8 * 1024 * 1024;
+/// Spaces per level of depth in the syntax tree view.
+const tree_indent: u32 = 2;
 /// The error walk visits at most this many nodes; a 1 MiB file has fewer.
 const nodes_visited_max: u32 = 4 * 1024 * 1024;
 /// A file from the command line, the showcase, and the samples.
@@ -94,6 +97,8 @@ var selected: usize = 0;
 var status: Status = .{};
 var show_tree: bool = false;
 var tree_text: []u8 = &.{};
+/// The tree view's scroll position, set to the editor's each frame.
+var tree_scroll: dvui.ScrollInfo = .{ .vertical = .auto, .horizontal = .auto };
 var status_parser: ?*c.TSParser = null;
 
 fn language() *c.TSLanguage {
@@ -167,7 +172,9 @@ fn app_frame() !dvui.App.Result {
     defer column.deinit();
 
     if (status_bar()) try refresh(init.gpa, try document_text(init.gpa, selected));
-    var row = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .both });
+    var row = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = show_tree }, .{
+        .expand = .both,
+    });
     defer row.deinit();
 
     var editor: dvui.TextEntryWidget = undefined;
@@ -197,18 +204,39 @@ fn app_frame() !dvui.App.Result {
     editor.draw();
     const changed = editor.text_changed;
     const text = editor.textGet();
+    const viewport_y = editor.scroll.si.viewport.y;
     editor.deinit();
     if (changed) try refresh(init.gpa, text);
-
-    if (show_tree) {
-        var scroll = dvui.scrollArea(@src(), .{}, .{
-            .expand = .both,
-            .min_size_content = .{ .w = 360 },
-        });
-        defer scroll.deinit();
-        dvui.labelNoFmt(@src(), tree_text, .{}, .{ .font = .theme(.mono) });
-    }
+    if (show_tree) tree_view(viewport_y);
     return .ok;
+}
+
+/// The syntax tree beside the editor, at the editor's scroll position. Its frame, padding
+/// and font are the editor's, so each line stands beside the source line it describes.
+fn tree_view(viewport_y: f32) void {
+    tree_scroll.viewport.y = viewport_y;
+    var scroll = dvui.scrollArea(@src(), .{
+        .scroll_info = &tree_scroll,
+        .vertical_bar = .hide,
+    }, .{
+        .expand = .both,
+        .margin = .all(12),
+        .border = dvui.TextEntryWidget.defaults.border,
+        .corners = dvui.TextEntryWidget.defaults.corners,
+        .background = true,
+        .style = .content,
+    });
+    defer scroll.deinit();
+    var layout = dvui.textLayout(@src(), .{ .break_lines = false }, .{
+        .font = .theme(.mono),
+        .padding = dvui.TextEntryWidget.defaults.padding,
+        .background = false,
+        .expand = .both,
+    });
+    defer layout.deinit();
+    layout.addText(tree_text, .{
+        .color_text = highlights[palette_index("comment").?].opts.color_text,
+    });
 }
 
 /// The dropdown, the tree toggle and the error count. Returns whether another document was
@@ -248,12 +276,76 @@ fn refresh(gpa: std.mem.Allocator, text: []const u8) !void {
     const root = c.ts_tree_root_node(tree);
     status = find_errors(root);
 
-    const string = c.ts_node_string(root);
-    defer std.c.free(string);
-    const full = std.mem.span(string);
-    const shown = full[0..@min(full.len, tree_text_bytes_max)];
+    const lines: u32 = @intCast(std.mem.count(u8, text, "\n") + 1);
+    const next = try build_tree_text(gpa, root, lines);
     gpa.free(tree_text);
-    tree_text = try gpa.dupe(u8, shown);
+    tree_text = next;
+}
+
+/// One line per source line: the named nodes that start on it, in tree order, as
+/// `field: type`. The first is indented by its depth.
+fn build_tree_text(gpa: std.mem.Allocator, root: c.TSNode, lines: u32) ![]u8 {
+    std.debug.assert(lines > 0);
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(gpa);
+    var line: Line = .{};
+    var cursor = c.ts_tree_cursor_new(root);
+    defer c.ts_tree_cursor_delete(&cursor);
+    var visited: u32 = 0;
+    walk: while (visited < nodes_visited_max) : (visited += 1) {
+        const node = c.ts_tree_cursor_current_node(&cursor);
+        const shown = (c.ts_node_is_named(node) or c.ts_node_is_missing(node)) and visited > 0;
+        if (shown) try append_node(gpa, &out, &line, &cursor, node);
+        if (c.ts_tree_cursor_goto_first_child(&cursor)) continue;
+        if (c.ts_tree_cursor_goto_next_sibling(&cursor)) continue;
+        while (true) {
+            if (!c.ts_tree_cursor_goto_parent(&cursor)) break :walk;
+            if (c.ts_tree_cursor_goto_next_sibling(&cursor)) break;
+        }
+    }
+    // As many lines as the source, so both panes scroll the same height.
+    while (line.row + 1 < lines) : (line.row += 1) try out.append(gpa, '\n');
+    std.debug.assert(std.mem.count(u8, out.items, "\n") + 1 >= lines);
+    return out.toOwnedSlice(gpa);
+}
+
+/// Where `build_tree_text` is: the source row of its current line, and whether that line
+/// holds a node yet.
+const Line = struct {
+    row: u32 = 0,
+    used: bool = false,
+};
+
+fn append_node(
+    gpa: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    line: *Line,
+    cursor: *const c.TSTreeCursor,
+    node: c.TSNode,
+) !void {
+    const row = c.ts_node_start_point(node).row;
+    std.debug.assert(row >= line.row);
+    while (line.row < row) : (line.row += 1) {
+        try out.append(gpa, '\n');
+        line.used = false;
+    }
+    if (out.items.len > tree_text_bytes_max) return;
+
+    if (line.used) {
+        try out.append(gpa, ' ');
+    } else {
+        const depth = c.ts_tree_cursor_current_depth(cursor);
+        std.debug.assert(depth > 0);
+        var spaces: u32 = 0;
+        while (spaces < (depth - 1) * tree_indent) : (spaces += 1) try out.append(gpa, ' ');
+    }
+    if (c.ts_tree_cursor_current_field_name(cursor)) |field| {
+        try out.appendSlice(gpa, std.mem.span(field));
+        try out.appendSlice(gpa, ": ");
+    }
+    if (c.ts_node_is_missing(node)) try out.appendSlice(gpa, "MISSING ");
+    try out.appendSlice(gpa, std.mem.span(c.ts_node_type(node)));
+    line.used = true;
 }
 
 /// Counts the ERROR, MISSING, `unclosed_inline` and `unclosed_block` nodes, depth first.
@@ -400,6 +492,30 @@ test "every listed document opens without errors" {
         if (result.errors != 0) std.debug.print("{s} has errors\n", .{document.name});
         try testing.expectEqual(@as(u32, 0), result.errors);
     }
+}
+
+test "the tree view has a line beside each source line" {
+    const text = "area a\n\ncard b\n    | hi {x}\nend card\nend area";
+    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
+    defer c.ts_parser_delete(parser);
+    try testing.expect(c.ts_parser_set_language(parser, language()));
+    const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
+        return error.ParseFailed;
+    defer c.ts_tree_delete(tree);
+    const tree_lines = try build_tree_text(testing.allocator, c.ts_tree_root_node(tree), 6);
+    defer testing.allocator.free(tree_lines);
+
+    var lines = std.mem.splitScalar(u8, tree_lines, '\n');
+    try testing.expectEqualStrings("area name: identifier", lines.next().?);
+    try testing.expectEqualStrings("", lines.next().?);
+    try testing.expectEqualStrings("  card name: identifier", lines.next().?);
+    try testing.expectEqualStrings(
+        "    prose text_fragment inline_expression value: path identifier",
+        lines.next().?,
+    );
+    try testing.expectEqualStrings("", lines.next().?);
+    try testing.expectEqualStrings("", lines.next().?);
+    try testing.expect(lines.next() == null);
 }
 
 test "the status line finds the first error" {
