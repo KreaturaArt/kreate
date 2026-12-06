@@ -138,8 +138,7 @@ const colors = struct {
     const dim = rgb(0x7f848e);
     const node = rgb(0x61afef);
     const field = rgb(0x5c6370);
-    /// The tree view: the cursor's row, and the node under the cursor.
-    const cursor_row = rgb(0x2c313a);
+    /// The tree view: the node under the cursor.
     const cursor_node = rgb(0x3e4451);
     const cursor_node_text = rgb(0xe5c07b);
 };
@@ -170,6 +169,12 @@ var tree_text: []u8 = &.{};
 var tree_entries: std.ArrayList(TreeEntry) = .empty;
 /// The latest parse, kept to find the node under the cursor.
 var parse_tree: ?*c.TSTree = null;
+/// Where the highlighted node's word starts in the tree text, so the view scrolls to it only
+/// when the cursor reaches another node, and otherwise leaves sideways scrolling to the user.
+var tree_highlight_start: ?u32 = null;
+/// Set when the highlighted node changes; cleared once the view could scroll to it (its width
+/// is known only after it was laid out once).
+var tree_reveal_pending: bool = false;
 /// The tree view's scroll position, set to the editor's each frame.
 var tree_scroll: dvui.ScrollInfo = .{ .vertical = .auto, .horizontal = .auto };
 var status_parser: ?*c.TSParser = null;
@@ -355,10 +360,29 @@ fn pane_options(extra: dvui.Options) dvui.Options {
 /// and font are the editor's, so each line stands beside the source line it describes.
 fn tree_pane(viewport_y: f32) void {
     tree_scroll.viewport.y = viewport_y;
+    const text = documents[selected].text orelse "";
+    const byte = token_byte(text, editor_cursor.byte);
     const under_cursor = if (parse_tree) |tree|
-        entry_at(c.ts_tree_root_node(tree), tree_entries.items, editor_cursor.byte)
+        entry_at(c.ts_tree_root_node(tree), tree_entries.items, byte)
     else
         null;
+    if (under_cursor) |entry| {
+        if (tree_highlight_start != entry.text_start) {
+            tree_highlight_start = entry.text_start;
+            tree_reveal_pending = true;
+        }
+        if (tree_reveal_pending) {
+            if (tree_scroll.viewport.w > 0) {
+                reveal(entry);
+                tree_reveal_pending = false;
+            } else {
+                dvui.refresh(null, @src(), null);
+            }
+        }
+    } else {
+        tree_highlight_start = null;
+        tree_reveal_pending = false;
+    }
     var scroll = dvui.scrollArea(@src(), .{
         .scroll_info = &tree_scroll,
         .vertical_bar = .hide,
@@ -371,19 +395,52 @@ fn tree_pane(viewport_y: f32) void {
         .expand = .both,
     });
     defer layout.deinit();
-    add_tree_text(layout, tree_text, editor_cursor.row - 1, under_cursor);
+    add_tree_text(layout, tree_text, under_cursor);
 }
 
-/// Adds the tree text word by word: node types, field names (dim) and errors (red). The
-/// cursor's row gets a band, and the node under the cursor a stronger one.
-fn add_tree_text(
-    layout: *dvui.TextLayoutWidget,
-    text: []const u8,
-    cursor_row: u32,
-    under_cursor: ?TreeEntry,
-) void {
+/// Scrolls the tree view sideways so the word of `entry` is visible.
+fn reveal(entry: TreeEntry) void {
+    std.debug.assert(entry.text_start <= entry.text_end);
+    std.debug.assert(entry.text_end <= tree_text.len);
+    const before = tree_text[0..entry.text_start];
+    const line_start = if (std.mem.lastIndexOfScalar(u8, before, '\n')) |index| index + 1 else 0;
+    const font = (dvui.Options{ .font = .theme(.mono) }).fontGet();
+    const character_width = font.textSize("M").w;
+    const padding = dvui.TextEntryWidget.defaults.padding.?.x;
+    const left = padding + character_width * @as(f32, @floatFromInt(entry.text_start - line_start));
+    const width = character_width * @as(f32, @floatFromInt(entry.text_end - entry.text_start));
+    const view = tree_scroll.viewport;
+    const scroll_max = @max(0, tree_scroll.virtual_size.w - view.w);
+    tree_scroll.viewport.x =
+        reveal_offset(view.x, view.w, left, left + width, character_width * 4, scroll_max);
+}
+
+/// The scroll offset that shows `left..right` in a view of width `view_width` scrolled to
+/// `view_x`, moving as little as possible, with `margin` to spare and within `0..scroll_max`.
+fn reveal_offset(
+    view_x: f32,
+    view_width: f32,
+    left: f32,
+    right: f32,
+    margin: f32,
+    scroll_max: f32,
+) f32 {
+    std.debug.assert(left <= right);
+    std.debug.assert(scroll_max >= 0);
+    if (view_width <= 0) return view_x;
+    var x = view_x;
+    if (left < view_x) {
+        x = left - margin;
+    } else if (right > view_x + view_width) {
+        x = right + margin - view_width;
+    }
+    return std.math.clamp(x, 0, scroll_max);
+}
+
+/// Adds the tree text word by word: node types, field names (dim) and errors (red), and
+/// the node under the cursor highlighted.
+fn add_tree_text(layout: *dvui.TextLayoutWidget, text: []const u8, under_cursor: ?TreeEntry) void {
     var start: usize = 0;
-    var row: u32 = 0;
     var words: u32 = 0;
     while (start < text.len and words < tree_text_bytes_max) : (words += 1) {
         var word_end = start;
@@ -393,24 +450,14 @@ fn add_tree_text(
         var end = word_end;
         while (end < text.len and (text[end] == ' ' or text[end] == '\n')) end += 1;
         const word = text[start..word_end];
-        const on_cursor_row = row == cursor_row;
-        const is_under_cursor = if (under_cursor) |entry| entry.text_start == start else false;
-        var options: dvui.Options = .{ .color_text = .{ .color = word_color(word) } };
-        if (is_under_cursor) {
-            options.color_text = .{ .color = colors.cursor_node_text };
-            options.color_fill = .{ .color = colors.cursor_node };
-        } else if (on_cursor_row) {
-            options.color_fill = .{ .color = colors.cursor_row };
-        }
-        if (word.len > 0) layout.addText(word, options);
-
-        const space = text[word_end..end];
-        const line_breaks: u32 = @intCast(std.mem.count(u8, space, "\n"));
-        const band = on_cursor_row and line_breaks == 0;
-        if (space.len > 0) layout.addText(space, .{
-            .color_fill = if (band) .{ .color = colors.cursor_row } else null,
+        const highlighted = if (under_cursor) |entry| entry.text_start == start else false;
+        if (word.len > 0) layout.addText(word, if (highlighted) .{
+            .color_text = .{ .color = colors.cursor_node_text },
+            .color_fill = .{ .color = colors.cursor_node },
+        } else .{
+            .color_text = .{ .color = word_color(word) },
         });
-        row += line_breaks;
+        if (end > word_end) layout.addText(text[word_end..end], .{});
         start = end;
     }
     std.debug.assert(start == text.len);
@@ -420,6 +467,17 @@ fn word_color(word: []const u8) dvui.Color {
     if (std.mem.endsWith(u8, word, ":")) return colors.field;
     if (is_error_word(word)) return colors.fail;
     return colors.node;
+}
+
+/// The byte whose token the cursor at `cursor` stands on. A cursor right after a token (before
+/// a space, a line end or the end of the text) stands on that token, as in most editors.
+fn token_byte(text: []const u8, cursor: u32) u32 {
+    std.debug.assert(text.len <= source_bytes_max);
+    const at = @min(cursor, text.len);
+    if (at == 0) return @intCast(at);
+    const after_is_space = at == text.len or std.ascii.isWhitespace(text[at]);
+    const before_is_space = std.ascii.isWhitespace(text[at - 1]);
+    return @intCast(if (after_is_space and !before_is_space) at - 1 else at);
 }
 
 /// The tree entry of the smallest named node at `byte`, or of the nearest ancestor that has
@@ -849,6 +907,27 @@ test "the cursor position counts rows and characters" {
     // After "c" and the two bytes of "é": column 3.
     try expect(Cursor{ .row = 2, .column = 3, .rows = 3, .byte = 6 }, cursor_position(text, 6));
     try expect(Cursor{ .row = 3, .column = 1, .rows = 3, .byte = 8 }, cursor_position(text, 8));
+}
+
+test "a cursor right after a token stands on it" {
+    const text = "go harbour\nx";
+    try testing.expectEqual(@as(u32, 0), token_byte(text, 0));
+    try testing.expectEqual(@as(u32, 1), token_byte(text, 2)); // after `go`
+    try testing.expectEqual(@as(u32, 3), token_byte(text, 3)); // on `harbour`
+    try testing.expectEqual(@as(u32, 9), token_byte(text, 10)); // at the line end
+    try testing.expectEqual(@as(u32, 11), token_byte(text, 12)); // at the end of the text
+}
+
+test "the tree view scrolls sideways as little as needed" {
+    // Already visible: no change.
+    try testing.expectEqual(@as(f32, 0), reveal_offset(0, 100, 10, 20, 5, 500));
+    // Right of the view: scroll so it ends `margin` inside the right edge.
+    try testing.expectEqual(@as(f32, 125), reveal_offset(0, 100, 200, 220, 5, 500));
+    // Left of the view: scroll back to `margin` before it.
+    try testing.expectEqual(@as(f32, 45), reveal_offset(300, 100, 50, 60, 5, 500));
+    // Never past either end.
+    try testing.expectEqual(@as(f32, 0), reveal_offset(300, 100, 2, 6, 5, 500));
+    try testing.expectEqual(@as(f32, 150), reveal_offset(0, 100, 240, 260, 5, 150));
 }
 
 test "the footer finds an error" {

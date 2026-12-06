@@ -86,8 +86,8 @@ mise run helix         # Helix with this checkout's grammar (see Editors)
   its edits while another is shown. "Syntax tree" shows the tree beside the text.
 - **Syntax tree:** it scrolls with the editor; each line lists the nodes that start on the
   source line beside it (`field: type`), indented by depth, with errors in red. It follows
-  the editor's cursor: the cursor's line is banded, and the smallest node under the cursor
-  is highlighted.
+  the editor's cursor: the smallest node under the cursor (or the token just before it, at
+  the end of a word) is highlighted, and the view scrolls sideways to show it.
 - **Footer:** one row per parse error, up to four (including `unclosed_inline` and
   `unclosed_block`; an error inside another counts once): a "Go to" button that moves the
   cursor there, the line and column, and what went wrong (an unclosed `{`, a block without
@@ -108,7 +108,8 @@ The sample's tests check that the highlight query compiles, that every capture h
 and every colour is used, that the dropdown lists every sample (a given file first) and each
 opens without errors, that the tree view has a line beside each source line, that the cursor
 position counts lines and characters, that the footer finds and describes each error of
-`two_errors.krt`, and that the tree view finds the node under the cursor.
+`two_errors.krt`, that the tree view finds the node under the cursor, and that it scrolls
+sideways as little as needed.
 
 ## Editors
 
