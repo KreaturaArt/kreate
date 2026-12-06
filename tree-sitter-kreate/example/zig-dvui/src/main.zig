@@ -505,7 +505,7 @@ fn is_error_word(word: []const u8) bool {
 }
 
 /// One row per error (up to `errors_shown_max`), each with a Go to button, or "No errors";
-/// the cursor position on the right of the first row.
+/// the cursor position at the right of the last row, the window's bottom right corner.
 fn footer() void {
     var bar = dvui.box(@src(), .{ .dir = .vertical }, .{
         .expand = .horizontal,
@@ -513,17 +513,35 @@ fn footer() void {
         .padding = .{ .x = pane_gap, .y = 0, .w = pane_gap, .h = pane_gap / 2 },
     });
     defer bar.deinit();
-    if (status.errors == 0) footer_row(0, null);
-    for (status.shown(), 0..) |location, index| footer_row(@intCast(index), location);
-    if (status.errors > errors_shown_max) {
+    const more = status.errors > errors_shown_max;
+    if (status.errors == 0) footer_row(0, null, true);
+    const shown = status.shown();
+    for (shown, 0..) |location, index| {
+        footer_row(@intCast(index), location, !more and index + 1 == shown.len);
+    }
+    if (more) {
+        var row = dvui.box(@src(), .{ .dir = .horizontal }, .{ .expand = .horizontal });
+        defer row.deinit();
         dvui.label(@src(), "+{d} more", .{status.errors - errors_shown_max}, .{
+            .gravity_y = 0.5,
             .color_text = .{ .color = colors.dim },
             .padding = .{ .x = 22 },
         });
+        cursor_label();
     }
 }
 
-fn footer_row(index: u32, location: ?Location) void {
+/// The cursor's line and column and the number of lines, right-aligned in its row.
+fn cursor_label() void {
+    _ = dvui.spacer(@src(), .{ .expand = .horizontal });
+    dvui.label(@src(), "Ln {d}, Col {d}  \u{00b7}  {d} lines", .{
+        editor_cursor.row,
+        editor_cursor.column,
+        editor_cursor.rows,
+    }, .{ .gravity_y = 0.5, .color_text = .{ .color = colors.dim } });
+}
+
+fn footer_row(index: u32, location: ?Location, last: bool) void {
     var row = dvui.box(@src(), .{ .dir = .horizontal }, .{
         .expand = .horizontal,
         .id_extra = index,
@@ -554,13 +572,7 @@ fn footer_row(index: u32, location: ?Location) void {
             .color_text = .{ .color = color },
         });
     }
-    if (index != 0) return;
-    _ = dvui.spacer(@src(), .{ .expand = .horizontal });
-    dvui.label(@src(), "Ln {d}, Col {d}  \u{00b7}  {d} lines", .{
-        editor_cursor.row,
-        editor_cursor.column,
-        editor_cursor.rows,
-    }, .{ .gravity_y = 0.5, .color_text = .{ .color = colors.dim } });
+    if (last) cursor_label();
 }
 
 /// What went wrong at `location`, in words, written into `buffer`.

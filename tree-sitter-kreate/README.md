@@ -101,7 +101,7 @@ mise run helix         # Helix with this checkout's grammar (see Editors)
 - **Footer:** one row per parse error, up to four (including `unclosed_inline` and
   `unclosed_block`; an error inside another counts once): a "Go to" button that moves the
   cursor there, the line and column, and what went wrong (an unclosed `{`, a block without
-  its `end` line, a missing token, or the unexpected text). On the right of the first row,
+  its `end` line, a missing token, or the unexpected text). At the right of the last row,
   the cursor's line and column and the number of lines.
 
 ```shell
