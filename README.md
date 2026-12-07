@@ -114,6 +114,10 @@ explicit block nesting, and a backtrack-free LL(k) grammar with k ≤ 3.
 - Translation built in: every line has an ID, and `///` notes travel with it to translators
   and voice actors.
 
+[docs/concepts.md](docs/concepts.md) follows one evening at the fair through the Godot plugin:
+which events the game sends, what kreate answers, and why a bark may cut in where nothing
+else may.
+
 ### Samples
 
 [samples/](samples/README.md) holds the language's samples, written in the final design: the
@@ -152,6 +156,7 @@ starts Helix with this checkout's grammar without touching your Helix config.
 
 | Document | What it holds |
 |---|---|
+| [docs/concepts.md](docs/concepts.md) | How a game talks to a story: events, runs, the queue and barks, step by step |
 | [goals.md](goals.md) | The design choices every proposal must satisfy, and the departures from Zig |
 | [design/spec.md](design/spec.md) | The language reference |
 | [design/README.md](design/README.md) | The ink samples the design is judged by |
