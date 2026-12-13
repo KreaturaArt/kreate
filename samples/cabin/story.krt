@@ -3,16 +3,19 @@
 // back, and the Keeper remembers. Parsed by tree-sitter-kreate; its behaviour is
 // checked by reading only, as no runtime exists yet.
 //
-// Covers: Ziggy data (cards.ziggy, spec §3.6), a profile that outlives every
-// attempt and a level that `@reset` sets back (§8.12), commentary barks keyed by
-// event settings (§8.7.7), tutorial lines that play once per profile, a talking
-// card, waiting extern routines for staging and for the game's own screens
-// (§4.5.7), extern functions (§4.4.7), and text styles (§6.2).
+// Covers: Ziggy data (cards.ziggy, spec §3.6), a cast and a tag schema
+// (§3.7), a profile that outlives every attempt and a level that `@reset`
+// sets back (§8.12), commentary barks keyed by event settings (§8.7.7),
+// tutorial lines that play once per profile, a talking card, waiting extern
+// routines for staging and for the game's own screens (§4.5.7), extern
+// functions (§4.4.7), and text styles (§6.2).
 //
 //     cabin/
 //         story.krt              this file: the profile, the Keeper, Wick, losses
 //         cards.ziggy            the cards: names, flavour text, power, health, voice
 //         cards.ziggy-schema     their schema; `union CardKind`, marked `/// kreate: enum`
+//         cast.ziggy             how the Keeper and Wick look and sound; their cues
+//         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
 //         table/                 namespace `table`, scene table.tscn: one attempt
 //             table.krt          the board's openings, the embers, Wick at the table
 //         tests/cabin.krtest     two attempts, a loss between them
@@ -126,6 +129,7 @@ area keeper_after_loss
 card loss again
     deaths + 1
     keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
+    # mood: dark
     name_keepsake()
     keeper: | {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
     add_keepsake(keepsake_name)

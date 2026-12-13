@@ -14,7 +14,8 @@
 // enums in one value; item effects (+ - and + 1 to step a state), `.Enum` as
 // every item of an enum, has / lacks, == < >=, the empty set []; the `@`
 // built-ins count lowest highest range random_item value item mod; functions
-// over items (recursion, text-line values), routines in place of functions
+// over items (recursion, text-line values), the rooms' names as Ziggy data
+// read by `@field` (rooms.ziggy), routines in place of functions
 // with side effects and of tunnels, side cards joined by `with` in place of
 // threads (one printing every step with `side again`), if / else if lines on
 // items with `also` lines, turns, `@picks_since` on an option, an option's
@@ -86,13 +87,9 @@ function list_people(people)
     else: | {@lowest(people)}, {list_people(people - @lowest(people))}
 end function
 
-function room_name(place)
-    if place == .kitchen: | kitchen
-    else if place == .stairs: | stairwell
-    else if place == .lamp_room: | lamp room
-    else if place == .gallery: | gallery
-    else: |
-end function
+// The rooms' names are data: rooms.ziggy, beside this file (guide rule 18.12).
+// A room must exist: the exits ask only for a room above or below that does.
+function room_name(place) = @field(rooms, place, "name")
 
 // ink's `Room(LIST_VALUE(from) + 1)`: the room one value up, or [] if none.
 function room_above = @item(.Room, @value(here) + 1)

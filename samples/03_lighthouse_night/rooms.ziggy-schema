@@ -1,0 +1,16 @@
+$ = Rooms
+
+/// What the reader sees of each room of the lighthouse, one field per item of the
+/// story's enum Room. The story reads it as `rooms` (spec §3.6).
+struct Rooms {
+    kitchen: Room,
+    stairs: Room,
+    lamp_room: Room,
+    gallery: Room,
+
+    struct Room {
+        /// kreate: text
+        /// The room's name after "the": "Go up to the lamp room".
+        name: bytes,
+    }
+}

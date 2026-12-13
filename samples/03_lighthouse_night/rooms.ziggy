@@ -1,0 +1,6 @@
+// rooms.ziggy: the rooms' names of 03_lighthouse_night.krt, beside it.
+.kitchen = .{ .name = "kitchen" },
+.stairs = .{ .name = "stairwell" },
+.lamp_room = .{ .name = "lamp room" },
+.gallery = .{ .name = "gallery" },
+

@@ -1,0 +1,14 @@
+// market.ziggy: the tuning and the lookup tables of 02_market_days.krt, beside it.
+.days = 3,
+.start_coins = 20,
+.spices = .{
+    .pepper = .{ .name = "pepper", .base_price = 2 },
+    .saffron = .{ .name = "saffron", .base_price = 6 },
+},
+.customers = .{
+    .nobody = .{ .name = "nobody" },
+    .ned = .{ .name = "Ned the sailor" },
+    .pip = .{ .name = "Pip" },
+    .lady_ash = .{ .name = "Lady Ash" },
+},
+

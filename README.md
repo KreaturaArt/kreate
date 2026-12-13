@@ -106,7 +106,7 @@ plugin (§12), the grammar (§14) and a writer's guide (§19). [goals.md](goals.
 design choices every part must satisfy: line-independent modal lexing, sigil-prefixed lines,
 explicit block nesting, and a backtrack-free LL(k) grammar with k ≤ 3.
 
-- 32 keywords, reserved everywhere; built-ins start with `@` and reserve no names.
+- 31 keywords, reserved everywhere; built-ins start with `@` and reserve no names.
 - Areas, cards and options instead of ink's knots, diverts and weave; `ask … end ask` for a
   question asked in place; `side` cards and `with` for threads.
 - Characters, props and game events (`on enter(gate): standoff or square`), barks that play

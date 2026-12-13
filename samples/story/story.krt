@@ -23,7 +23,7 @@
 //         fair/                namespace `fair`             scene fair.tscn
 //             fair.krt         the fair: props, Fenn, Ada, Tam, Coll, the fireworks,
 //                              and the fair's own answers for Pip and Wren
-//         l10n/                lines.lock, story.pot, de.po (not part of the story)
+//         l10n/                lines.ziggy, story.pot, de.po (not part of the story)
 //         tests/               lantern_fair.krtest (not part of the story)
 //
 // The game never names an area. Its nodes are in Godot groups that characters

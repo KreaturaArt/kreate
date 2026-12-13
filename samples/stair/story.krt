@@ -16,6 +16,7 @@
 //         relics.ziggy-schema    `union RelicId` is marked `/// kreate: enum`; `Rarity` is data
 //         events.ziggy           the rooms: their area, flight and weight, for the game
 //         events.ziggy-schema    `/// kreate: area` fields, checked by the linker
+//         story.ziggy            the manifest: start area, languages, option length
 //         shallows/              namespace `shallows`: the first flight's rooms
 //             shallows.krt
 //         depths/                namespace `depths`: the second flight's rooms

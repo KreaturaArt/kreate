@@ -1,0 +1,20 @@
+// cast.ziggy: how the cabin's characters look and sound (spec §3.7.2), under the
+// schema the plugin ships (design/schemas/cast.ziggy-schema). Artists own it; the
+// linker checks that every cue the scripts use is listed here.
+.members = [
+    .{
+        .character = "keeper",
+        .portrait = "res://cast/keeper.png",
+        .color = "#c8a46e",
+        .voice = "low_gravel",
+        .cues = ["leaning", "dry"],
+    },
+    .{
+        .character = "wick",
+        .portrait = "res://cast/wick.png",
+        .color = "#f2e3a0",
+        .voice = "small_fast",
+        .cues = ["nervous", "pleading", "warm", "hurt"],
+    },
+],
+

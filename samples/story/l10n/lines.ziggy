@@ -1,0 +1,65 @@
+// lines.ziggy (excerpt, round 8): the lock file, which ID each line and each
+// engine-facing declaration has (spec §3.7.4, §10.2), written by `kreate lines`;
+// never edit it. Its schema ships with kreate (design/schemas/lines.ziggy-schema).
+// Hand-written for the draft: the IDs of unchanged lines are round 5's, new ones
+// are made up.
+//
+// Owners are paths, never files. Moving a character or an area between files of
+// one folder (harbour.krt <-> pip.krt, market.krt -> market/wren.krt) changes no
+// owner, so every ID stays without any matching.
+//
+// An owner whose path is gone and a new owner that holds at least half of its
+// lines, by fingerprint, in the same run is a move: the new owner keeps the IDs,
+// and `moved_from` says where they came from. Round 8 has two such moves, both
+// from `followup` cards whose questions are now asked in place: the standoff's
+// `take_sides` went into `face_off` (below), and Mara's `come_along` into
+// `harbour.talk_mara.chat` (not in this excerpt). Retired IDs are never given out
+// again; the built-in events are no longer declared, so their IDs are retired.
+.lines = [
+    .{ .id = "B6H6R", .owner = "market.standoff.face_off", .place = 1, .fingerprint = "ba7315a2", .state = .ok, .moved_from = null },
+    .{ .id = "X7S9M", .owner = "market.standoff.face_off", .place = 2, .fingerprint = "a425aaa2", .state = .ok, .moved_from = null },
+    .{ .id = "MN31Z", .owner = "market.standoff.face_off", .place = 3, .fingerprint = "6a9fcc2b", .state = .ok, .moved_from = null },
+    .{ .id = "AFYY8", .owner = "market.standoff.face_off", .place = 4, .fingerprint = "547dd33f", .state = .ok, .moved_from = "market.standoff.take_sides" },
+    .{ .id = "QMRQC", .owner = "market.standoff.face_off", .place = 10, .fingerprint = "899cdb0e", .state = .ok, .moved_from = null },
+    .{ .id = "YPEZD", .owner = "market.standoff.face_off", .place = 11, .fingerprint = "90c5991f", .state = .ok, .moved_from = null },
+    .{ .id = "YE35P", .owner = "market.square.around", .place = 1, .fingerprint = "d28dacb7", .state = .ok, .moved_from = null },
+    .{ .id = "T4WQ9", .owner = "market.square.around", .place = 2, .fingerprint = "1e0b6c55", .state = .ok, .moved_from = null },
+    .{ .id = "FKDQM", .owner = "market.square.around", .place = 3, .fingerprint = "c5f9831a", .state = .ok, .moved_from = null },
+    .{ .id = "K72YX", .owner = "market.wren", .place = 1, .fingerprint = "c4dffe13", .state = .ok, .moved_from = null },
+    .{ .id = "PJ0SM", .owner = "market.wren_stall.hello", .place = 1, .fingerprint = "a53c7532", .state = .ok, .moved_from = null },
+    .{ .id = "H0D3A", .owner = "market.wren_herring.shoo", .place = 1, .fingerprint = "8c1f0e47", .state = .ok, .moved_from = null },
+    .{ .id = "VVBG0", .owner = "market.oskar", .place = 1, .fingerprint = "70237008", .state = .ok, .moved_from = null },
+    .{ .id = "M9EFR", .owner = "market.oskar_calls.fresh", .place = 1, .fingerprint = "2b7d90a1", .state = .ok, .moved_from = null },
+    .{ .id = "Q2PZK", .owner = "market.oskar_calls.cod", .place = 1, .fingerprint = "5e44c3f8", .state = .ok, .moved_from = null },
+    .{ .id = "W1XBN", .owner = "market.oskar_calls.sulk", .place = 1, .fingerprint = "d0a7b512", .state = .ok, .moved_from = null },
+    .{ .id = "YR2Z6", .owner = "market.hilde", .place = 1, .fingerprint = "d6b571cb", .state = .ok, .moved_from = null },
+    .{ .id = "AVJA2", .owner = "harbour.mara", .place = 1, .fingerprint = "c1d2dd35", .state = .ok, .moved_from = null },
+    .{ .id = "EHSAV", .owner = "harbour.pip", .place = 1, .fingerprint = "cf648810", .state = .ok, .moved_from = null },
+    .{ .id = "KEXNG", .owner = "market.wren.signpost", .place = null, .fingerprint = "70f95d6f", .state = .retired, .moved_from = null },
+    .{ .id = "QX8BX", .owner = "market.oskar.signpost", .place = null, .fingerprint = "f7151b4b", .state = .retired, .moved_from = null },
+    .{ .id = "NBS5G", .owner = "market.hilde.signpost", .place = null, .fingerprint = "9ab4e69d", .state = .retired, .moved_from = null },
+    .{ .id = "E1TKQ", .owner = "talk", .place = null, .fingerprint = null, .state = .retired, .moved_from = null },
+    .{ .id = "E2NR4", .owner = "near", .place = null, .fingerprint = null, .state = .retired, .moved_from = null },
+    .{ .id = "E3ENT", .owner = "enter", .place = null, .fingerprint = null, .state = .retired, .moved_from = null },
+    .{ .id = "E4V5E", .owner = "use", .place = null, .fingerprint = null, .state = .retired, .moved_from = null },
+],
+// Declarations the engine sees. A character's ID is its name line's ID. The
+// handle is what a scene holds (a Godot group), or for a `happen` item of a .krt
+// enum the name the game sends (`Kreate.happen(&"fireworks")`); the plugin compares
+// it with the last run's to tell a changed handle ("1 scene still has Wren").
+.declarations = [
+    .{ .id = "K72YX", .path = "market.wren", .kind = .character, .handle = "Wren", .state = .ok },
+    .{ .id = "VVBG0", .path = "market.oskar", .kind = .character, .handle = "Oskar", .state = .ok },
+    .{ .id = "YR2Z6", .path = "market.hilde", .kind = .character, .handle = "Hilde", .state = .ok },
+    .{ .id = "AVJA2", .path = "harbour.mara", .kind = .character, .handle = "Mara", .state = .ok },
+    .{ .id = "EHSAV", .path = "harbour.pip", .kind = .character, .handle = "Pip", .state = .ok },
+    .{ .id = "F6N2C", .path = "market.gate", .kind = .prop, .handle = "MarketGate", .state = .ok },
+    .{ .id = "R8F3N", .path = "fair.fenn", .kind = .character, .handle = "Fenn", .state = .new },
+    .{ .id = "R8A4D", .path = "fair.ada", .kind = .character, .handle = "Ada", .state = .new },
+    .{ .id = "R8T5M", .path = "fair.tam", .kind = .character, .handle = "Tam", .state = .new },
+    .{ .id = "R8C6P", .path = "fair.coll", .kind = .character, .handle = "Coll", .state = .new },
+    .{ .id = "R8G7T", .path = "fair.gate", .kind = .prop, .handle = "FairGate", .state = .new },
+    .{ .id = "R8B8D", .path = "fair.board", .kind = .prop, .handle = "NoticeBoard", .state = .new },
+    .{ .id = "R8W9K", .path = "item.Moment.fireworks", .kind = .item, .handle = "fireworks", .state = .new },
+],
+

@@ -38,6 +38,8 @@ area embers
 
 card warm
     | Three strangers sit around the embers. They eye your deck.
+    # sound: embers_crackle
+    # mood: dim
     if embers_rests == 0: | They seem friendly enough.
     else if embers_rests == 1: | They seem hungrier than before.
     else: | {@style(.shake): They are starving.}

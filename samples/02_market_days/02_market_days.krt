@@ -7,7 +7,8 @@
 // A small trading loop over several days: the story is driven by numbers and
 // by the host, not by a fixed branch structure.
 // Covers: `var` declarations (whole number, decimal, true/false, item),
-// `const` declarations, an enum in place of numbered
+// tuning and lookup tables as Ziggy data beside the story (market.ziggy, read
+// by path and by `@field`), an enum in place of numbered
 // constants, arithmetic (+ - * / @mod, whole/decimal mixing), comparisons
 // and and/or/not, effect lines (= + -), functions (one-line and table, called
 // inline, recursive, with text-line values), routines (printing, leaving
@@ -21,8 +22,9 @@
 //
 // Written for translation: everything the reader sees is a `|` or `?` line,
 // also where a function gives back text; quoted strings are code only. So the
-// customers are items, shown through `name_of`, and `stall_name has "Spice"`
-// became the true/false variable `sells_spice`.
+// customers are items, shown through `name_of`, whose names are text fields of
+// market.ziggy, and `stall_name has "Spice"` became the true/false variable
+// `sells_spice`.
 //
 // Where the work lives: cards hold what the reader sees and simple effect
 // lines. Anything computed is a function; anything reused is a routine.
@@ -31,15 +33,14 @@
 // starts the first area). Every `go` starts a new visit, so each morning,
 // each customer and each evening is a visit of its own.
 
-// Constants are known at story start. ink's numbered spices are an enum.
-const DAYS = 3
-const START_COINS = 20
-
+// ink's constants are data: market.ziggy, beside this file, holds the number
+// of days, the starting coins, and per spice and per customer what the reader
+// sees (spec §3.6, guide rule 18.12). ink's numbered spices are an enum.
 enum Spice: .pepper, .saffron
 enum Customer: .nobody, .ned, .pip, .lady_ash
 
 var day = 1
-var coins = START_COINS
+var coins = market.start_coins
 var stock = 3
 var reputation = 0
 var weather_mood = 0.5
@@ -54,11 +55,8 @@ var customers_today = 0
 // Functions: values worked out from the variables. They change nothing.
 // ---------------------------------------------------------------------------
 
-// ink's `else: 1` caught any other number; an enum has no other item.
-function base_price(spice)
-    if spice == .saffron: 6
-    else: 2
-end function
+// Lookups by item read the data: one line each (guide rule 18.12).
+function base_price(spice) = @field(market.spices, spice, "base_price")
 
 function price_of(spice) = base_price(spice) + day + @int(weather_mood * 2)
 
@@ -76,24 +74,16 @@ function triangle(n)
     else: n + triangle(n - 1)
 end function
 
-function spice_name(spice)
-    if spice == .saffron: | saffron
-    else: | pepper
-end function
+function spice_name(spice) = @field(market.spices, spice, "name")
 
 // The customers' names, as the reader sees them. `# customer: {who}` below
 // sends the game the item (`ned`), never the shown name.
-function name_of(person)
-    if person == .ned: | Ned the sailor
-    else if person == .pip: | Pip
-    else if person == .lady_ash: | Lady Ash
-    else: | nobody
-end function
+function name_of(person) = @field(market.customers, person, "name")
 
 function stall_name = | Wren's Spice Stall
 
 // ink's temps in `evening`: worked out when they are read.
-function profit = coins - START_COINS
+function profit = coins - market.start_coins
 function average = @float(profit) / day
 // Kept as ink prints it ("1 coins" when coins is 1); a translation may add
 // a {@plural(n): …} of its own.
@@ -149,7 +139,7 @@ card bell
     | The church bell rang {if day > 1: again}.
     # scene: morning
     if day == 1: | The first morning of the fair. I hung the sign: {stall_name}.
-    else if day == DAYS: | The last morning. The sign had faded in the sun.
+    else if day == market.days: | The last morning. The sign had faded in the sun.
     else: | Day {day}. The sign swung in the breeze.
     @stopping: | The square was still empty.
     else: | A few early stalls were already open.
@@ -281,7 +271,7 @@ card tally
     if sells_spice and stock < 3: stock = @min(stock + 1, 5)
         also: | I bought more spices from the wholesaler.
     day + 1
-    if day > DAYS: go ending
+    if day > market.days: go ending
     go morning
 end card
 
@@ -297,7 +287,7 @@ end area
 area ending
 
 card good_ending
-    needs reputation >= 3 or coins >= START_COINS * 2
+    needs reputation >= 3 or coins >= market.start_coins * 2
     | The fair closed with my name on everyone's lips. Best customer: {name_of(best_buyer)}.
     | Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {@turns()}.)
     // NOTE: dead, as in ink. `haggled` is `once`, picked once in the story,

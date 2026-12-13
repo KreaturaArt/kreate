@@ -11,7 +11,7 @@
 // conversation there, written in fair.krt). The file is in the harbour
 // folder, so his path stays `harbour.pip` whether he sits here or in
 // harbour.krt: moving him between the two files changes no name and no line
-// ID (lines.lock keys lines by path, not by file).
+// ID (lines.ziggy keys lines by path, not by file).
 //
 //     with pip.on_pier                     Mara's conversation (same folder)
 //     with harbour.pip.at_market           the market square (another level)

@@ -10,8 +10,8 @@ pub const Sample = struct {
 pub const all = [_]Sample{
     sample("00_showcase.krt"),
     sample("01_last_ferry.krt"),
-    sample("02_market_days.krt"),
-    sample("03_lighthouse_night.krt"),
+    sample("02_market_days/02_market_days.krt"),
+    sample("03_lighthouse_night/03_lighthouse_night.krt"),
     sample("story/story.krt"),
     sample("story/harbour/harbour.krt"),
     sample("story/harbour/pip.krt"),

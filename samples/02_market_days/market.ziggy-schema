@@ -1,0 +1,41 @@
+$ = Market
+
+/// The market's tuning and what the reader sees of its spices and customers. The
+/// story reads it as `market` (spec §3.6). A designer may change any number here
+/// without opening the script.
+struct Market {
+    /// How many days the fair lasts.
+    days: int,
+    /// The coins the player starts with.
+    start_coins: int,
+    spices: Spices,
+    customers: Customers,
+
+    /// One entry per item of the story's enum Spice.
+    struct Spices {
+        pepper: Spice,
+        saffron: Spice,
+
+        struct Spice {
+            /// kreate: text
+            /// The spice's name inside a sentence: "Sell the saffron for 8".
+            name: bytes,
+            /// Its price on the first day, before the weather.
+            base_price: int,
+        }
+    }
+
+    /// One entry per item of the story's enum Customer.
+    struct Customers {
+        nobody: Customer,
+        ned: Customer,
+        pip: Customer,
+        lady_ash: Customer,
+
+        struct Customer {
+            /// kreate: text
+            /// The customer's name at the start of a sentence: "Ned the sailor paid".
+            name: bytes,
+        }
+    }
+}

@@ -1,0 +1,23 @@
+$ = Tags
+
+/// The tags the cabin story may use, `# KEY: VALUE` (spec §3.7.3). Each field is a
+/// key; a tag with another key, or a value of another type, is a link error.
+struct Tags {
+    /// kreate: text
+    /// The story's title, a story tag. Translated.
+    title: bytes,
+    /// The story's author, a story tag.
+    author: bytes,
+    /// A sound the game plays with the line, by its name in the game's sound bank.
+    sound: bytes,
+    /// How the candles light the table from this line on.
+    mood: Mood,
+    /// The longest the line may be in any language, in code points.
+    length_max: int,
+
+    union Mood {
+        warm,
+        dim,
+        dark,
+    }
+}

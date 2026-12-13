@@ -8,19 +8,23 @@ The kreate samples the language was evaluated with, written in the final design
 |---|---|---|
 | [00_showcase.krt](00_showcase.krt) | none | one short scene with every construct tree-sitter-kreate highlights |
 | [01_last_ferry.krt](01_last_ferry.krt) | [01_last_ferry.ink](../design/01_last_ferry.ink) | text, tags, glue, options and their lifetimes, `ask`, histories, inline variations |
-| [02_market_days.krt](02_market_days.krt) | [02_market_days.ink](../design/02_market_days.ink) | variables and constants, arithmetic, effects, functions, routines |
-| [03_lighthouse_night.krt](03_lighthouse_night.krt) | [03_lighthouse_night.ink](../design/03_lighthouse_night.ink) | enums and item sets, set operations, the `@` built-ins over items |
+| [02_market_days/](02_market_days/02_market_days.krt) | [02_market_days.ink](../design/02_market_days.ink) | variables, tuning and lookup tables as Ziggy data beside the story, arithmetic, effects, functions, routines |
+| [03_lighthouse_night/](03_lighthouse_night/03_lighthouse_night.krt) | [03_lighthouse_night.ink](../design/03_lighthouse_night.ink) | enums and item sets, set operations, the `@` built-ins over items, room names as data |
 | [story/](story/) | [04_lantern_fair.ink](../design/04_lantern_fair.ink) | a story in three levels (harbour, market, fair): characters, props, game events, barks |
 | [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles |
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,
-with its translation lock file ([l10n/lines.lock](story/l10n/lines.lock)) and a story test
+with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)) and a story test
 ([tests/lantern_fair.krtest](story/tests/lantern_fair.krtest)).
 
-`cabin/` and `stair/` are story folders too, with Ziggy data files beside their scripts
-(spec §3.6) and a story test each. Their schemas are plain Ziggy, with `/// kreate:` markers
-for text, references and story enums, so `ziggy fmt` and `ziggy check` accept every file.
+`02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
+with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy
+data files beside their scripts (spec §3.6) and a story test each; cabin/ also has a cast and
+a tag schema, stair/ a manifest (§3.7). Every schema is plain Ziggy, with `/// kreate:`
+markers for text, references and story enums, so `ziggy fmt` and `ziggy check` accept every
+file. The schemas kreate ships for its tool files are in
+[design/schemas/](../design/schemas/).
 
 [samples.zig](samples.zig) embeds every `.krt` file here, for the tools that check them:
 tree-sitter-kreate's tests and its dvui editor's sample list. A new sample goes into that
