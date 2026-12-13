@@ -28,7 +28,9 @@ rule out, with evidence.
 6. Inside line tokens (comments, prose lines, strings), tabs, other control bytes and a `\r`
    not followed by `\n` are errors. Every byte of a line is visible and means one thing.
 7. Source is UTF-8. A line ends at `\n`; `\r\n` is accepted. Source files end in `.kreate`
-   or the short form `.krt`; both mean the same language.
+   or the short form `.krt`; both mean the same language. A story may also hold Ziggy data
+   files (`.ziggy`, with their `.ziggy-schema`). They are data, not kreate source: Ziggy's own
+   tokenizer and parser read them, and §§1–4 apply to kreate source only.
 8. Identifiers are ASCII `[A-Za-z_][A-Za-z0-9_]*`, as in Zig, and can't start with a digit.
    A number is never an identifier.
 9. Whitespace and newlines are not part of the grammar. They only separate tokens, and a
@@ -122,6 +124,18 @@ rule out, with evidence.
    [04_lantern_fair.ink](design/04_lantern_fair.ink), is a game-driven level: runs started by
    game events, several characters, barks, and the weak spots found in review.
 
+## 6. Data in Ziggy
+
+1. A `.ziggy` file joins the folder it is in, as a `.krt` file does, and no line names it. Its
+   document is a read-only value named after the file's stem, as a subfolder is named after
+   its folder: `cards.ziggy` is `cards`, read as `cards.stoat.attack`.
+2. A schema's unions marked `/// kreate: enum` are story enums. Their items share the
+   story-wide item namespace (`.stoat`).
+3. Reading Ziggy data changes nothing, so it is allowed in conditions and trial runs.
+4. The host may replace a document between steps, checked against its schema. A replacement
+   is configuration, not story state: saves don't hold it, and the host supplies it again
+   after a load.
+
 ## Departures from Zig
 
 | Zig | kreate | Why |
@@ -133,7 +147,7 @@ rule out, with evidence.
 | Static types | Dynamically typed values; each variable keeps the type of its initial value | ink's model; scripts declare no types |
 | No implicit conversions | `+` converts the other side to text when one side is a string | Building text from numbers and items is the common case in dialogue |
 | `.` and the name after it are two tokens | `.name` is one token, never a keyword | Items carry most of a story's nouns |
-| A file is a struct, reached with `@import` | A folder is a namespace; nothing is imported | Writers split and move files freely; no line names a file |
+| A file is a struct, reached with `@import` | A folder is a namespace; nothing is imported. A `.ziggy` file is a value named after its file | Writers split and move `.krt` files freely; no line names a file. Data is named by where it lives, as a folder is |
 | `fn` for every function | `function` gives back a value and changes nothing; `routine` prints, changes state or moves | The declaration shows what is safe inside a condition, and a text line means one thing: a function's value or a routine's output |
 | Built-ins in camelCase (`@intCast`) | Built-ins in snake_case (`@picks_since`, `@random_item`) | One naming style for everything a writer types, as TigerStyle names functions |
 
@@ -148,7 +162,8 @@ and barks, reviewed the result and settled the final design. The reference desig
 
 - **Namespaces.** One tree of declarations, scoped by where they are written and addressed by
   dotted paths (`market.wren`, `pier.gulls`). A story is a folder, or a single file; each
-  subfolder is a namespace (`market.square`), and no line names another file. Globals
+  subfolder is a namespace (`market.square`) and each `.ziggy` file a value named after it
+  (`cards`), and no line names another file. Globals
   (variables, constants, functions, routines, areas, characters, props) share the scope of
   the folder they are written in; an area's variables, cards and named options share the
   area's, and a character's variables and side cards share the character's. Each kind of

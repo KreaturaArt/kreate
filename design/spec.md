@@ -1,12 +1,14 @@
 # kreate: language reference
 
-**Status:** the reference design, 2026-12-06. It replaces cards.md (direction E,
-2026-11-28), which it extends: areas are still piles of cards, and most of cards.md's rules
-hold unchanged. [goals.md](../goals.md) is authoritative: where the two disagree, goals.md wins
-and this document is wrong. No compiler or runtime exists yet. The syntax is checked by
-[tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every sample and every
-```` ```krt ```` block of this document; everything else is checked by reading only. Details
-settled while writing this spec are listed in [§20](#20-decided-while-writing-the-spec).
+**Status:** the reference design, 2026-12-06, extended on 2026-12-13 for card games: Ziggy data
+(§3.6), resets (§8.12), random streams (§8.13), waiting routines and extern functions. It
+replaces cards.md (direction E, 2026-11-28), which it extends: areas are still piles of cards,
+and most of cards.md's rules hold unchanged. [goals.md](../goals.md) is authoritative: where the
+two disagree, goals.md wins and this document is wrong. No compiler or runtime exists yet. The
+syntax is checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every
+sample and every ```` ```krt ```` block of this document; everything else is checked by reading
+only. Details settled while writing this spec are listed in
+[§20](#20-decided-while-writing-the-spec).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
 **Note** marks a rationale or a consequence. Rule numbers (§8.4.2) are stable for citation.
@@ -40,7 +42,9 @@ The samples written in this design are in [samples/](../samples/):
 [02_market_days.krt](../samples/02_market_days.krt),
 [03_lighthouse_night.krt](../samples/03_lighthouse_night.krt) and the three-level story
 [story/](../samples/story/) (the harbour, the market, and the lantern fair of
-[04_lantern_fair.ink](04_lantern_fair.ink)).
+[04_lantern_fair.ink](04_lantern_fair.ink)). Two card-game stories use Ziggy data:
+[cabin/](../samples/cabin/), a card game against a game master at a table, and
+[stair/](../samples/stair/), a descent through event rooms that is played many times.
 
 ---
 
@@ -82,6 +86,10 @@ end card
 8. A **character** is a speaker with an on-screen name; `actor "Wren"` names the Godot group
    of the node that is Wren. A **prop** (`actor gate "MarketGate"`) is a node that never
    speaks but answers events.
+9. **Data** lives in Ziggy files beside the scripts: `cards.ziggy` is the value `cards`, read as
+   `cards.moth.power`. The story only reads it; the host may replace it (§3.6). The game is
+   asked through **extern functions** (`hp`), and a **waiting** extern routine (marked
+   `@wait`) lets the game play a fight or a screen before the story goes on.
 
 ink's flow constructs come back as uses of these mechanisms:
 
@@ -119,6 +127,9 @@ every line can be tokenized on its own.
 4. Inside line tokens and strings, tabs and other control bytes are errors.
 5. After an invalid token, the tokenizer resumes at the next newline. Every line starts in code
    mode.
+6. A story's data files end in `.ziggy`, their schemas in `.ziggy-schema` (§3.6). They are
+   Ziggy, read by kreate's Ziggy reader; the rules of §§2, 14 and 15 apply to kreate source
+   only (goals §1.7).
 
 ### 2.2 Line tokens
 
@@ -239,8 +250,11 @@ story/
 3. A subfolder of the root is a **level** (§8.9). A level's folder name matches its scene's
    file name: `fair/` and `fair.tscn`.
 4. A subfolder named `l10n` is not part of the story: it holds the translation files (§10).
-   Neither is a subfolder named `tests`: it holds the story tests (§11.2).
-5. Layout convention (not a rule): a folder per level, and in it one file named after the
+   Neither is a subfolder named `tests`: it holds the story tests (§11.2) and the data files
+   they load.
+5. A `.ziggy` file with its `.ziggy-schema` in a folder is a **data file** of that folder
+   (§3.6). Unlike a `.krt` file, its stem is a name: `cards.ziggy` is `cards`.
+6. Layout convention (not a rule): a folder per level, and in it one file named after the
    folder. A character moves into a file of its own when it grows past about 200 lines, speaks
    in several levels, or gets a writer of its own.
 
@@ -251,7 +265,7 @@ story/
 | Outer | `true` and `false`; the built-ins (§7), read only after `@` |
 | Events | the five event names (§8.7), read only after `on` |
 | Story-wide items | enums and their items (§3.5), one namespace for the whole story |
-| Folder | variables, constants, functions, routines, areas, characters, props, subfolders |
+| Folder | variables, constants, functions, routines, areas, characters, props, data files, subfolders |
 | Area | the area's variables, its cards, and every named option of its cards and asks |
 | Character | the character's variables, its side cards and their named options |
 | Function, routine | its parameters |
@@ -269,7 +283,7 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 
 | Form | Means | Example |
 |---|---|---|
-| `name`, `a.b` | a value: variable, constant, input-less function, history | `pier.gulls` |
+| `name`, `a.b` | a value: variable, constant, input-less function, history, data | `pier.gulls`, `cards.moth.power` |
 | `f(…)` | a call: a function with inputs, or a routine | `price_of(spice)`, `give(.lantern)` |
 | `@f(…)` | a built-in | `@times(booth)`, `@max(a, b)` |
 | `go a` | an area | `go pier`, `go market.square` |
@@ -301,6 +315,121 @@ Each kind of reference has its own form, so parsing never needs declarations (go
    clash is a link error naming both places.
 3. A bare `.x` must name exactly one item or enum. An item name used by two enums of one
    folder is an error; across folders it is the clash of rule 2.
+
+### 3.6 Data files
+
+Cards, relics and other game data are written in [Ziggy](https://ziggy-lang.io), next to the
+scripts that use them (goals §6). The schemas are plain Ziggy: what kreate needs to know is
+said by **markers**, doc comments that start with `kreate:`, so stock Ziggy tools read, format
+and check every file:
+
+```ziggy-schema
+$ = Cards
+
+/// The cards of the table.
+struct Cards {
+    moth: Card,
+    adder: Card,
+
+    /// One card of the table.
+    struct Card {
+        /// kreate: text
+        /// The name printed on the card.
+        name: bytes,
+        power: int,
+        health: int,
+        kind: CardKind,
+        /// kreate: character
+        voice: ?bytes,
+    }
+
+    /// kreate: enum
+    union CardKind {
+        moth,
+        adder,
+    }
+}
+```
+
+```ziggy
+.moth = .{ .name = "Wick", .power = 1, .health = 1, .kind = .moth, .voice = "wick" },
+.adder = .{ .name = "Adder", .power = 1, .health = 2, .kind = .adder, .voice = null },
+```
+
+```krt fragment
+    | {cards.moth.name} fluttered against the candle.
+    if @field(cards, kind, "power") > 1: keeper: | A strong one.
+```
+
+1. A file `NAME.ziggy` in a story folder is a **data file**. Its schema `NAME.ziggy-schema` must
+   stand beside it. `NAME` must be an identifier and not a keyword. It is a name of the folder's
+   scope (§3.2), so it can't clash with another name there. No line names the file (goals
+   §6.1).
+2. The data file is a read-only value. A path steps into it with dot names: into a struct's
+   field, or a map's entry whose key is an identifier (`cards.moth.power`). `@field(value,
+   key, …)` steps by keys worked out at run time, one step per key: an item (by its name), a
+   text, or a whole number for an array, counted from 0 (§7).
+3. **Markers.** A marker is the first doc comment line of a field or a union, exactly
+   `/// kreate: KIND`. There are four kinds:
+
+   | Marker | Stands on | Means |
+   |---|---|---|
+   | `kreate: text` | a `bytes` or `?bytes` field | text the reader sees, translated (rule 7) |
+   | `kreate: area` | a `bytes` or `?bytes` field | a kreate path to an area (rule 8) |
+   | `kreate: character` | a `bytes` or `?bytes` field | a kreate path to a character (rule 8) |
+   | `kreate: enum` | a union whose cases have no payload | a story enum (rule 5) |
+
+   A marker on any other type, an unknown kind, a second marker, or a doc line that comes close
+   to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
+   marker line is not part of the doc comment kreate uses as a note (rule 7).
+
+   Note: Ziggy reads a doc comment on the first declaration after `$ = …` and on declarations
+   nested in a struct, but not on a later top-level one. A schema with markers therefore
+   declares its types inside the root struct, as above.
+4. Ziggy values read as kreate values:
+
+   | Ziggy | kreate |
+   |---|---|
+   | `int` | whole number; out of range is an error when the file is read |
+   | `float` | decimal |
+   | `bool` | truth value |
+   | `bytes` | text, at most 1024 bytes, never translated |
+   | `bytes` marked `text` | text in the line's language (rule 7) |
+   | a case of a union marked `enum` | a one-item set: an item (rule 5) |
+   | a case of an unmarked union | not a value: an error where it is reached |
+   | struct, map (`{:}T`), array (`[]T`) | a data value: read with paths, `@field` and `@count` |
+   | `bytes` marked `area` or `character` | not a value: a reference for the host (rule 8) |
+   | `null` of a `?T` field | reading it is a run-time error |
+   | `any` | not readable: an error where it is reached |
+
+5. **Enums.** A union marked `kreate: enum` is a story enum: its cases are its items, numbered
+   1, 2, 3 … in written order, in the story-wide namespace of §3.5. In a document a case is
+   written `.moth`, as in kreate. A field typed with a marked union holds an item, and needs no
+   marker of its own. An unmarked union (`union Rarity { common, rare }`) is plain data: its
+   cases are not items, so they can't clash with the story's. An enum that data uses is
+   declared once, in the schema; `.krt` files use it by name.
+6. **Reading changes nothing.** Data may be read in `needs`, `wants`, functions, trial runs
+   and dispatch. A constant, or a starting value of a folder or character variable, may not
+   reach data: the host can replace it (rule 9).
+7. **Translation.** A field marked `kreate: text` holds text the reader sees. `kreate lines`
+   gives it a line ID (§10.2) with the data path as its owner (`cards.moth.name`) and the rest
+   of the field's doc comment as its note. Its bytes are literal: no inline logic, no glue. An
+   unmarked `bytes` field is data and never translated, like a quoted string (§2.4.4).
+8. **References.** A field marked `kreate: area` or `kreate: character` holds a kreate path as a
+   string (`"table.moth_dies"`). The linker resolves it from the story's root and reports a
+   broken one at both places. Only the host reads such fields: to start an area, to find a
+   card's voice.
+9. **Host replacement.** Between steps, or while the story idles, the host may replace a data
+   file with `set_data(path, bytes)` (§11.1): a balance patch, a mod, the rules of a daily
+   attempt. The new document is checked against the file's schema; a document that fails is
+   refused and the old one stays. A replacement is configuration, not state (§8.1): saves don't
+   hold it, and after a load the host supplies it again. Schemas are never replaced. A marked
+   `text` field whose replacement text differs from the shipped one prints untranslated.
+10. **Editors.** The language server completes the kind after `/// kreate: `, offering only
+    the kinds that fit the field or union below, reports the errors of rule 3 as they are
+    typed, and offers a marked enum's items in `.krt` files. It runs next to Ziggy's own
+    language server on `.ziggy-schema` files. The linker reports the same errors, so a story
+    is checked without it.
 
 ---
 
@@ -339,9 +468,9 @@ const START_COINS = 20
    and never changes. Assigning to a constant is an error.
 2. Its expression may use literals, items, sets, other constants, and calls of functions and
    value built-ins, as long as everything it reaches reads only constants, literals and
-   parameters. It may not reach a variable, a history, or a built-in that reads the run:
-   `@turns()`, `@times`, `@this_visit`, `@picks_since`, `@choice_count()`, `@random` and
-   `@random_item`.
+   parameters. It may not reach a variable, a history, an extern function (§4.4.7), data
+   (§3.6), or a built-in that reads the run: `@turns()`, `@times`, `@this_visit`,
+   `@picks_since`, `@choice_count()`, `@random` and `@random_item`.
 
    ```krt
    const START_COINS = 20
@@ -366,10 +495,11 @@ enum Tide: .low = 1, .rising = 2, .high = 3, .falling = 4
 
 1. Items without a value are numbered 1, 2, 3 … in written order, as in ink. A written value
    may be negative.
-2. Duplicate values or item names in one enum are an error. An enum has at most 64 items.
+2. Duplicate values or item names in one enum are an error. An enum has at most 1024 items.
 3. An enum is not a variable. `var lamp = .dark` declares the variable separately.
 4. An enum's items can be a story's own events: `enum Moment: .fireworks` is answered with
    `on happen(.fireworks): …` (§8.7).
+5. A union of a data file's schema marked `/// kreate: enum` is an enum too (§3.6.5).
 
 ### 4.4 Functions
 
@@ -395,6 +525,20 @@ function stall_name = | Wren's Spice Stall
 5. A function declared without `( … )` has no inputs and is read like a variable (`profit`),
    worked out each time it is read. One declared with `( … )` is called with `( … )`.
 6. Functions may call themselves (`triangle`), up to the depth limit (§13.1).
+7. An **extern function** is bound by the game (§11.1): `extern function hp = 80`,
+   `extern function has_relic(relic) = false`, or the table form closed by `end function`. Its
+   written value is the **fallback**, worked out when the host doesn't bind it.
+   1. A bound extern function receives its arguments and returns a value. The host promises
+      that it changes nothing, so it is allowed wherever a function is: in `needs`, `wants`,
+      conditions, trial runs and dispatch.
+   2. A returned value of another type than the fallback's is a run-time error (§13.3).
+   3. It is worked out each time it is read, never cached: a condition reads the game as it
+      is now.
+
+   ```krt
+   extern function hp = 80
+   extern function has_relic(relic) = false
+   ```
 
 ### 4.5 Routines
 
@@ -424,16 +568,30 @@ extern routine play_sound(name)
    2. the header with rows and `end routine` gives it a fallback: when the host doesn't bind
       it, its rows run.
 
-   After the header (and its notes), the next token decides: a row start (PROSE, TAG, an
-   identifier, a built-in, `go`, `finish`, `if`) means a body; a declaration keyword (`var`,
-   `const`, `enum`, `function`, `extern`, `routine`, `area`, `character`, `actor`, `on`) or
-   the end of the file means none. No row starts with a declaration keyword, so the two sets
-   are disjoint and one token decides (§15). An `end routine` right after the header (a body
-   with no rows) is an error: write the header alone.
+   After the header (its `@wait` word, rule 7, and its notes), the next token decides: a row
+   start (PROSE, TAG, an identifier, a built-in, `go`, `finish`, `if`) means a body; a
+   declaration keyword (`var`, `const`, `enum`, `function`, `extern`, `routine`, `area`,
+   `character`, `actor`, `on`) or the end of the file means none. No row starts with a
+   declaration keyword, so the two sets are disjoint and one token decides (§15). An `end
+   routine` right after the header (a body with no rows) is an error: write the header alone.
 6. A bound extern routine receives its arguments and returns nothing. It may change variables
    during the call (`set_value`, §11.1); the next row reads the new value. Extern routines
    never run during a trial run (§8.7.3), since functions can't use routines, so a trial run
    stays free of side effects.
+7. A **waiting** extern routine has the word `@wait` after its parameters:
+   `extern routine fight(foe) @wait`. When the host binds it, a use delivers the host call and
+   the run **waits** until the host calls `resume()` (§8.6.4), as an `ask` waits for a pick.
+   Meanwhile the host may play a fight, show a screen or finish an animation, and set variables
+   with `set_value`. Unbound, it runs its rows, if any, and doesn't wait.
+   1. After the parameters, a built-in that isn't followed by `(` or `:` is the header word; one
+      followed by `(` or `:` starts the body (§15). Only `@wait` may stand there.
+   2. A waiting use stands as a row of a card, an option or an `ask` option, as `ask` does: never
+      in a routine, never in a branch of a row group (§5.4).
+
+   ```krt
+   extern routine fight(foe) @wait
+   extern routine choose_card(purpose) @wait
+   ```
 
 ### 4.6 Areas
 
@@ -659,8 +817,12 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
 
 ### 5.4 Uses
 
-`name(args)` as a row runs a routine; `@name(args)` runs a built-in routine (`@seed_random`).
-Using a function as a row is an error: it would change nothing.
+`name(args)` as a row runs a routine; `@name(args)` runs a built-in routine (`@seed_random`,
+`@reset`). Using a function as a row is an error: it would change nothing.
+
+A use of a bound waiting extern routine (§4.5.7) makes the run wait for the host (§8.6.4). Such
+a **waiting use** is a row of a card, an option or an `ask` option, never a row of a routine or
+a branch of a row group: the run can only wait where a save can name the place (§8.11).
 
 ### 5.5 Moves
 
@@ -790,6 +952,7 @@ Inside `{ }` in a PROSE, PROMPT or TAG token:
 | `{@stopping: a / b / c}` | as the variation rows of §5.7; likewise the other three |
 | `{@plural(n): one / other}` | the form for the number `n` (§10.1) |
 | `{@em: text}` | `text`, marked for emphasis for the host |
+| `{@style(.x): text}` | `text`, marked with the style `.x` for the host (§9.1.4) |
 | `{@pause(seconds)}` | nothing; a pause for the host at that place |
 
 1. Built-ins come in three classes. A **value** built-in always takes `( )`, even when empty,
@@ -814,6 +977,7 @@ Values are dynamically typed at run time. Each variable keeps its starting value
 | truth value | `true`, `false` |
 | text | immutable text |
 | item set | a set of items, of one enum or several: `.x`, `.Enum` (all its items), `[]` |
+| data | a struct, map or array of a data file (§3.6), read with paths, `@field` and `@count` |
 
 The universe of a set operation is always written where it is used (`.Clue - known`,
 `@item(.Tide, n)`), never taken from a value.
@@ -890,19 +1054,21 @@ Values:
 | `@int(x)` | decimal to whole, truncating |
 | `@floor(x)` | decimal rounded down, as a decimal |
 | `@float(x)` | whole to decimal |
-| `@count(s)` | the number of items in `s` |
+| `@count(s)` | the number of items in `s`; of a data map or array, its entries |
 | `@lowest(s)`, `@highest(s)` | the lowest or highest item of `s`, as a set (`[]` if empty) |
 | `@range(s, lo, hi)` | the items of `s` with values in `lo..hi` (numbers or one-item sets) |
 | `@random_item(s)` | a uniformly chosen one-item subset of `s` (`[]` if `s` is empty) |
 | `@value(x)` | the value of a one-item set; an error otherwise |
 | `@item(.Enum, n)` | the item of that enum with value `n`, or `[]` if there is none |
 | `@times(x)`, `@this_visit(x)`, `@picks_since(x)` | histories (§6.5) |
+| `@field(v, key, …)` | the entry of the data value `v` for each key in turn: a struct field or map entry by an item's name or a text, an array element by a whole number from 0 (§3.6.2); a missing one is a run-time error |
 
 Routines (used as rows):
 
 | Name | Does |
 |---|---|
-| `@seed_random(n)` | reseeds the random number generator |
+| `@seed_random(n)` | reseeds every random stream (§8.13) |
+| `@reset(folder, …)` | resets the state under the named folders (§8.12) |
 
 Text forms (inline, and the variation words also as rows):
 
@@ -911,6 +1077,7 @@ Text forms (inline, and the variation words also as rows):
 | `@stopping`, `@cycle`, `@shuffle`, `@once` | variations (§5.7, §6.2) |
 | `@plural(n)` | `{@plural(n): one / other}` (§10.1) |
 | `@em` | `{@em: text}` |
+| `@style(.x)` | `{@style(.shake): text}`: the item names the style, from any enum |
 
 Markers (inline only):
 
@@ -937,11 +1104,13 @@ The story's state is exactly this, and saving a story saves exactly this:
    in that visit;
 5. per side card: the visit in which its rows last ran;
 6. per variation site (row or inline form): its counter and its shuffle order;
-7. the waiting asks of the run, at most 8, in the saved form of §8.11;
-8. the queue of events waiting for the run to end (§8.7);
-9. the pick number (`@turns()`) and the RNG state.
+7. the waiting asks of the run, at most 8, and its waiting use, if any, in the saved form of
+   §8.11;
+8. the queue of events waiting for the run to end, each with its settings (§8.7);
+9. the pick number (`@turns()`) and one random stream per area (§8.13).
 
-The current level (§8.9) is not state: the host sets it again after a load.
+The current level (§8.9) and the host's data replacements (§3.6.9) are not state: the host
+sets them again after a load.
 
 ### 8.2 Runs and visits
 
@@ -985,8 +1154,9 @@ The current level (§8.9) is not state: the host sets it again after a load.
    `@seed_random(42)` or a world tick, has something to show while its rows are due. A card
    with no rows has none due.
 3. **Drawing** takes the first drawable card in pile order, the order the cards are written.
-4. In a shuffled area (`@shuffle`), drawing goes through the cards in a shuffled order: each
-   round takes every drawable card once in a new random order, skipping cards that are not
+4. In a shuffled area (`@shuffle`), drawing goes through the cards in a shuffled order, drawn
+   from the area's own random stream (§8.13): each round takes every drawable card once in a
+   new random order, skipping cards that are not
    drawable when their turn comes, and never takes the same card twice in a row across rounds.
 5. `needs` and `wants` lines are worked out when needed, in written order, and must not print
    or change anything; functions guarantee that (§4.4).
@@ -998,9 +1168,9 @@ A run runs in **steps**. A step ends at a pick, or when the run ends.
 1. **Draw** (§8.4). If nothing is drawable, the run has **run out**: it ends quietly, and the
    debugger log names the area (§8.10).
 2. **Play the card.** Its count goes up by one and its last pick is set to the current pick
-   number. If its rows are due, they run top to bottom; an `ask` among them waits for a pick
-   (§8.6). A move row ends the card: after `go`, go to step 1 in the new area; after `finish`,
-   the run ends.
+   number. If its rows are due, they run top to bottom; an `ask` among them waits for a pick,
+   a waiting use for the host (§8.6). A move row ends the card: after `go`, go to step 1 in
+   the new area; after `finish`, the run ends.
 3. **Passage.** If the card has no options and no `with` line, go to step 1: the card is read
    and the run moves on, with no pick.
 4. **Side cards join.** Each side card named by the card's `with` lines whose `needs` hold
@@ -1041,6 +1211,14 @@ passages. At most 64 cards play per step (§13.1).
    an option's rows, the step ends as in §8.5.6.3.
 3. While an `ask` waits, it is part of the run's state (§8.11). At most 8 wait at once, one
    inside the other.
+4. A **waiting use** (§5.4) delivers its host call, then the step ends with no options: `step()`
+   reports the waiting routine's path and arguments (§11.1). The run stays active, and no pick
+   is taken. When the host calls `resume()`, the next step goes on with the row after the use,
+   as after an `ask`'s pick. `resume()` while nothing waits, and `pick(i)` while a use waits, are
+   refused.
+5. While a use waits, barks play and other events queue, as while an `ask` waits. At most one use
+   waits at a time; the asks around it may wait too.
+6. Extern routines never run in a trial run (rule 8.7.3), so a trial run never waits.
 
 ### 8.7 Events and dispatch
 
@@ -1076,9 +1254,17 @@ on talk: standoff or wren_stall
 4. If no area of the line would draw, or no line matches, the event is **unanswered**.
 5. **During a run**, a bark event plays at once (§8.8). Any other event **waits** in a queue
    until the run ends, then is answered in arrival order. The queue holds at most 16 events;
-   one more is refused as `busy`.
-6. The result of sending an event is one of `started`, `barked`, `queued`, `unanswered`,
-   `busy` or `unknown`.
+   one more is refused as `busy`. An event sent with `drop_if_busy` (§11.1) is not queued
+   during a run: it is **dropped**, for commentary that would be stale by the time the run
+   ends.
+6. The result of sending an event is one of `started`, `barked`, `queued`, `dropped`,
+   `unanswered`, `busy` or `unknown`.
+7. **Settings.** An event may carry settings for the area that answers it:
+   `happen(.sacrificed, card = .moth)`. They work as `go`'s settings do (§5.5.1): after the
+   area's variables are reset, the settings set them, in the trial run of each area of the
+   answer line and in the visit that starts. Every area of the line must declare each variable
+   the event sets, with a value of its type; otherwise the event is refused as `unknown`, and
+   the debugger log names the area and the variable. A queued event keeps its own settings.
 
 ### 8.8 Barks
 
@@ -1107,6 +1293,8 @@ end area
 4. A moment that must play at once, even mid-conversation (the fireworks), is a bark answered
    by `happen`; what it changes is its history.
 5. How often an actor may bark is the host's business, not story state.
+6. A bark area may declare variables, and an event's settings set them (§8.7.7): a bark card can
+   say which card was sacrificed (`needs card == .moth`).
 
 ### 8.9 Levels
 
@@ -1141,6 +1329,51 @@ end area
 3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th
    `ask` is still there. Otherwise that ask and every ask inside it are dropped, and the run
    draws from the pile as if the body had ended without a move.
+4. A waiting use is saved as the path of the card or option whose rows hold it and the ordinal of
+   the use among that body's waiting uses (`stair.shallows.wager.accept, wait 1`). On load it
+   still waits, and the host shows its fight or screen again from the routine and arguments.
+   If that body or its n-th waiting use is gone, the use is dropped as an ask is (rule 3).
+
+### 8.12 Resets
+
+A story that is played many times, as a roguelike is, keeps what lasts a profile and resets
+what lasts one **attempt**. Note: an attempt is not a run; a run is one conversation (§8.2).
+
+```krt
+var attempts = 0
+
+on happen(.attempt_begins): new_attempt
+
+area new_attempt
+card begin again
+    @reset(table)
+    attempts + 1
+end card
+end area
+```
+
+1. `@reset(folder, …)` names up to 16 folders by path; none may be the root. For every
+   declaration under each folder, its subfolders included, it sets back:
+   1. every variable (of the folder, its areas and its characters) to its starting value;
+   2. every history: the counts, last picks and visits of its cards, options and areas, and the
+      visit numbers of its areas;
+   3. the state of its side cards and of its variation sites (counters and shuffle orders).
+2. It changes nothing outside the named folders. The pick number, the random streams, the
+   event queue and the host's data replacements stay.
+3. A `@reset` row written inside a folder it names is a link error, and so is one in a routine
+   (it would reset the place that runs it). Resetting the folder of the current area is a
+   run-time error.
+4. The host may reset while the story idles: `reset(paths)` (§11.1), under the same rules.
+
+### 8.13 Random streams
+
+1. Each area has its own random stream. `@random`, `@random_item` and the `@shuffle` variation
+   use the stream of the current area; a bark uses its bark area's; a shuffled area draws from
+   its own (§8.4.4).
+2. `@seed_random(n)`, and the host's seed, seed every stream at once: each from `n` and the
+   area's path. So the rolls of one area never depend on how often another area rolled, or on
+   which barks played: an attempt with the same seed and the same picks plays the same.
+3. Adding, removing or renaming an area changes no other area's rolls.
 
 ---
 
@@ -1151,6 +1384,9 @@ end area
 1. Each PROSE line produces one output line, after its inline logic is worked out.
 2. Lines are trimmed at both ends, as in ink, and runs of spaces become one.
 3. A line that renders empty is dropped, with its tags.
+4. `{@em: …}` and `{@style(.x): …}` are delivered as spans of the printed line: where each
+   starts and ends, and for a style the item's name (`shake`). The host draws them; a host that
+   doesn't know a style prints the text plain.
 
 ### 9.2 Spacing: write it as it reads
 
@@ -1229,23 +1465,28 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    4. `{expr}`: move it freely; dropping one is reported, not refused;
    5. `{@plural …}`: give the language's forms; add one where the language counts and the
       source doesn't, or drop one where the language has one form;
-   6. `{@pause …}` and `{@em: …}` are placeholders to keep; the words inside `{@em: …}` are
-      translated.
+   6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep; the words inside
+      `{@em: …}` and `{@style(…): …}` are translated.
 7. **Language files.** A language may have files in `l10n/<code>/` with functions whose values
    are text lines in that language (for case and gender). Only that language's lines may call
    them.
 8. **Context conventions,** no new syntax: `# length_max: 24` after a line and
    `# option_length_max: 48` among the story tags set length limits in code points.
+9. **Data text.** A data field marked `kreate: text` (§3.6.7) is a unit like a line, with the
+   data path as its owner and the rest of the field's doc comment as its note. Its bytes are
+   literal, so a translation is free text, with no placeholders to keep.
 
 ### 10.2 Line IDs
 
-1. `kreate lines` gives every text line, title and character name line a generated ID of five
-   base-32 characters (`K7Q2M`), kept in `l10n/lines.lock` (ID, owner path, place,
-   fingerprint, state) and `l10n/story.pot` (the gettext template with context). IDs never
-   appear in the source and never come from position.
-2. Matching is a line diff per owner (card, option, character, function, routine): an
-   unchanged or moved line keeps its ID; a line edited in place keeps its ID and turns
-   *changed*; anything else is new; a retired ID never returns.
+1. `kreate lines` gives every text line, title, character name line and data field marked
+   `kreate: text` a generated ID of five base-32 characters (`K7Q2M`), kept in
+   `l10n/lines.lock` (ID, owner path, place, fingerprint, state) and `l10n/story.pot` (the
+   gettext template with context). IDs never appear in the source and never come from
+   position.
+2. Matching is a line diff per owner (card, option, character, function, routine; for data,
+   the struct or map entry that holds the field): an unchanged or moved line keeps its ID; a
+   line edited in place keeps its ID and turns *changed*; anything else is new; a retired ID
+   never returns.
 3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
    owner whose path is gone, and a new owner holding at least half of its lines (by
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
@@ -1297,22 +1538,31 @@ diagnostic can always quote it.
 
 1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a
    stand-alone reader); `step()` returns the printed lines (text, speaker, cue, tags, glue,
-   line ID) and the offered options (title, tags, the option's path such as
-   `customer.haggled`, and `available`); `pick(i)`; `stop()` ends the run; `idle()` tells
-   whether a run is active.
+   line ID, emphasis and style spans) and either the offered options (title, tags, the
+   option's path such as `customer.haggled`, and `available`) or the waiting use (the extern
+   routine's path and its arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use;
+   `stop()` ends the run; `idle()` tells whether a run is active.
+   `would_draw(area, settings)` works out a trial run (§8.7.3) and tells whether the area would
+   draw a card: a game that picks events itself, by weights in its data, starts only an area
+   that would draw.
 2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,
-   `happen(item)`, each returning `started`, `barked`, `queued`, `unanswered`, `busy` or
-   `unknown` (§8.7). Actors are given by path or by handle; items by name (`fireworks`).
-   A bark delivers its line at once, apart from `step()`.
+   `happen(item)`, each with optional settings (§8.7.7) and an optional `drop_if_busy`
+   (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
+   `unknown` (§8.7). Actors are given by path or by handle; items by name (`fireworks`). The
+   node that sent the event may be given too (§12.2.4). A bark delivers its line at once,
+   apart from `step()`.
 3. **Levels.** `set_level(path)` names the loaded level (§8.9); the host calls it on every
    scene change and after a load.
 4. **State by path.** Read and write variables (`coins`, `customer.who`); read histories
    (`pier.gulls`, and the counts of §6.5); read the current area. A host that wants the story
    to see an engine fact sets a variable before it sends an event.
-5. **Extern routines.** The host binds `extern routine` names by path. A bound routine
-   receives its arguments and returns nothing; during the call it may set variables with
-   `set_value`, and the next row reads the new value. An unbound one runs its rows, or does
-   nothing if it has none (§4.5). Extern routines never run during a trial run (§8.7.3).
+5. **Extern routines and functions.** The host binds `extern routine` and `extern function`
+   names by path. A bound routine receives its arguments and returns nothing; during the call
+   it may set variables with `set_value`, and the next row reads the new value. A bound waiting
+   routine makes the run wait until `resume()` (§4.5.7). An unbound one runs its rows, or does
+   nothing if it has none (§4.5). Extern routines never run during a trial run (§8.7.3). A bound
+   function receives its arguments and returns a value, and must change nothing (§4.4.7); an
+   unbound one gives its fallback.
 6. **The card table.** The compiled story exposes, per area, its cards in pile order, each with
    its word, its `needs` lines as source text, its options with their `needs` and `wants`, the
    answer lines, and source spans. An editor can draw a board or a form from it, and a
@@ -1321,6 +1571,10 @@ diagnostic can always quote it.
 7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11. Story tags are
    readable before any run.
 8. **Language.** `set_language(code)` between steps (§10.5).
+9. **Data.** `set_data(path, bytes)` replaces a data file between steps or while idle, checked
+   against its schema (§3.6.9); it returns whether the document was taken. `clear_data(path)`
+   goes back to the shipped file. Data is read by path as variables are.
+10. **Resets.** `reset(paths)` while idle (§8.12). `seed(n)` seeds every random stream (§8.13).
 
 ### 11.2 Story tests
 
@@ -1345,17 +1599,26 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
 1. **Files.** A story's tests are `tests/<name>.krtest` in the story folder; `kreate test` runs
    them all, or the files it is given (for a one-file story: `kreate test story.krt
    tests/x.krtest`). Each file starts from a fresh story: every variable at its starting
-   value, no history, no level loaded, the RNG unseeded.
+   value, no history, no level loaded, the random streams unseeded, no data replaced. Extern
+   routines and functions are unbound, so their fallbacks run, until a test fixes a function's
+   result with `set`.
 2. **Lines.** One command per line; a list of options may wrap after a comma. Blank lines
    and `//` comments are skipped. Names are paths
    from the story's root (`fair.fenn`, `harbour.pip`, `coins`); text after `|` is compared as
-   printed (§9), with markers removed and emphasis shown as plain text.
+   printed (§9), with markers removed and emphasis and styles shown as plain text.
 3. **Commands that act:**
    - `seed N` reseeds the RNG, as `@seed_random(N)`;
    - `level PATH` acts as if that level's scene were loaded (`set_level`, §8.9);
    - `start PATH` starts a run in an area, with optional settings as in `go`;
    - `send talk(P)`, `send near(P)`, `send enter(P)`, `send use(P, .item)`,
-     `send happen(.item)` send an event (§8.7); a bark it answers prints at once;
+     `send happen(.item)` send an event (§8.7); a bark it answers prints at once; settings
+     follow the event's arguments (`send happen(.sacrificed, card = .moth)`);
+   - `set PATH = VALUE` sets a variable, as the host's `set_value`; `set F = VALUE` and
+     `set F(ARGS) = VALUE` fix what an extern function returns, for those arguments, as a
+     bound host would;
+   - `resume` ends the waiting use, as the host's `resume()`;
+   - `data PATH "FILE"` replaces a data file with a file from the story's `tests/` folder, as
+     `set_data`; a document that fails its schema fails the test;
    - `pick "TITLE"` picks the offered option with exactly that title (greyed ones too, to test
      a refusal); `pick N` picks the N-th offered option, counting from 1;
    - `save` saves the state; `load` loads the last save, as a game would (§8.11).
@@ -1369,6 +1632,9 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `expect var PATH == VALUE`: a variable, or a history by path, has that value (VALUE is a
      literal, an item or a set).
    - `expect ended`: no run is active, and every printed line has been read.
+   - `expect call NAME(ARGS)`: the next host call since the last command that acted was that
+     extern routine with those arguments (literals or items); `expect wait NAME(ARGS)` also
+     checks that the run waits on it.
 5. **Results.** `kreate test` prints each failure with its file and line, what was expected
    and what came; it exits with a failure status if any test failed. Tags and notes are not
    checked.
@@ -1391,8 +1657,10 @@ unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
 
 ### 12.2 Actors
 
-1. At each scene change the plugin finds each actor's group and keeps the first node of it.
-   Two nodes in one group are reported; the first in tree order is used.
+1. At each scene change the plugin finds each actor's group and keeps its nodes. A
+   character's group may hold several nodes, its copies (three of one enemy, talking cards
+   dealt during play); the first in tree order is its body. A prop's group holds one node; two
+   are reported, and the first in tree order is used.
 2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the
    animation named after the cue on its `AnimationPlayer`, the voice clip
    `res://voice/<locale>/<line_id>.ogg` on its `Voice` child. These child names are
@@ -1400,7 +1668,9 @@ unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
    box only.
 3. Barks show over the speaker's node. A bark without a speaker is narration; how it is shown
    is the game's choice (the default box shows it as a line).
-
+4. **The sender speaks.** In a run or bark started by an event whose sending node is in the
+   group of a line's speaker, that line plays on the sending node. Every other line plays on
+   the speaker's body. So the copy that was hit is the one that complains.
 ### 12.3 Events the plugin sends
 
 | Event | Sent when |
@@ -1423,11 +1693,15 @@ still holds only groups.
 ### 12.4 The director
 
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
-`talk`, `use`, `happen`, `start`, `pick`, `get_value`, `set_value`, `save_state`, `load_state`
-and emits the signals `run_started`, `line` (speaker node, character, cue, text, line ID),
-`bark`, `options` (titles with `available`), `host_call(routine, arguments)`, `run_finished`
-and `unanswered`. The level is the loaded scene's name (§8.9). An optional `KreateDialogBox`
-shows lines, bubbles, portraits and menus; a game may use its own.
+`talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
+`would_draw`, `pick`, `resume`, `get_value`, `set_value`, `set_data`, `clear_data`, `reset`,
+`save_state`, `load_state`, and binds extern functions with `bind_function(path, callable)`. It
+emits the signals `run_started`, `line` (speaker node, character, cue, text, line ID, spans),
+`bark`, `options` (titles with `available`), `host_call(routine, arguments, waits)`,
+`run_finished` and `unanswered`. After a `host_call` with `waits`, the game calls
+`Kreate.resume()` when its fight, screen or animation is done. The level is the loaded
+scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles, portraits and menus;
+a game may use its own.
 
 ### 12.5 The editor
 
@@ -1440,7 +1714,7 @@ shows lines, bubbles, portraits and menus; a game may use its own.
    [Link selected node], which sets the group and, if missing, writes the `actor` line into the
    file that holds the character (undoable). *Events*: every answer line and what each event
    reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
-   nodes in groups no line names, duplicate groups, unanswered events (information), areas
+   nodes in groups no line names, props with several nodes, unanswered events (information), areas
    that can end by running out (dismissable notes), cards and asks whose titled options
    can all be greyed with no exit among them (they can trap the player, §8.5.5), cues with
    no animation.
@@ -1486,9 +1760,9 @@ error, at compile or link time where it can be known.
 | `needs` and `wants` lines per card or option | 16 |
 | `also:` rows per branch | 3 |
 | Rows per card, option or routine | 256 |
-| Waiting asks (nesting of `ask`) | 8 |
+| Waiting asks (nesting of `ask`); waiting uses | 8; 1 |
 | Variables (all scopes) | 4096 |
-| Enums; items per enum | 64; 64 (a set is one 64-bit mask per enum) |
+| Enums; items per enum | 64; 1024 (a set is a bitmap of 1 to 16 64-bit words, by its enum) |
 | Variation sites; choices per site | 16384; 16 |
 | Inline nesting | 3 braces |
 | Routine depth; function depth | 8; 32 |
@@ -1499,6 +1773,11 @@ error, at compile or link time where it can be known.
 | Line token length; tags per line | 1024 bytes; 8 |
 | Text value length | 1024 bytes |
 | Picks per story | 2^31 − 1 |
+| Data files per story; data file size; nesting of data values | 256; 1 MiB; 32 |
+| Entries per data map or array | 4096 |
+| Random streams | one per area (1024) |
+| Folders per `@reset`; settings per event | 16; 16 |
+| Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 
 ### 13.2 Compile and link errors
@@ -1532,15 +1811,27 @@ error, at compile or link time where it can be known.
       variable, a history or a run built-in (§4.2); the error names what it reached and where;
       a cycle of constants; link-time evaluation over its step or depth limit;
    9. an `ask` in a routine;
-   10. an `extern routine` block with no rows (write the header alone).
+   10. an `extern routine` block with no rows (write the header alone);
+   11. a waiting use in a routine or in a branch of a row group; a header word other than
+       `@wait`; `@wait` on a routine that isn't extern;
+   12. a `@reset` that names the root, something other than a folder, or a folder it is written
+       in; a `@reset` in a routine.
 5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an
    `on` line; a key the event doesn't take; a folder-scope line naming a character of the same
    folder, or a root line naming any character; two lines for one event and key in one
    folder; an area
    twice in a line; a line mixing bark areas and other areas; a bark card with an effect, use,
    move, option, `with` or `ask`; two actors with one handle; a bad handle byte.
-6. **Enums:** more than 64 items; duplicate values or item names in one enum.
-7. **Limits:** any limit of §13.1 that is known at compile or link time.
+6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
+7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
+   is a keyword, or clashes with a name of its folder; a document that fails its schema; an
+   `int` out of range; a marker on a type it doesn't fit, an unknown marker kind, two markers
+   on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a `bytes` value
+   over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
+   the declaration it should name); a path into data that the schema doesn't have, or that
+   reaches `any`, a reference field or a case of an unmarked union; a constant or starting
+   value that reaches data or an extern function.
+8. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
 `actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
@@ -1553,6 +1844,9 @@ these as information (§12.5.2).
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cards per step, depth, sizes).
 5. Glue between two speakers' lines.
+6. An extern function's returned value of another type than its fallback's.
+7. `@field` with a key the data value doesn't have; reading a `null`.
+8. A `@reset` of the folder that holds the current area.
 
 A run that runs out of cards is not an error (§8.10).
 
@@ -1621,13 +1915,14 @@ var       = "var" IDENT "=" expr .
 const     = "const" IDENT "=" expr .
 enum      = "enum" IDENT ":" enum_item { "," enum_item } .
 enum_item = DOT_NAME [ "=" [ "-" ] INT ] .
-function  = "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
+function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
 params    = "(" [ IDENT { "," IDENT } ] ")" .
 routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
-          | "extern" "routine" IDENT [ params ] { NOTE }
+          | "extern" "routine" IDENT [ params ] [ BUILTIN ] { NOTE }
             [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
+                          (* the BUILTIN is the header word @wait: not followed by "(" or ":" *)
 routine_row = simple | if_group | vary_group .              (* no ask in a routine *)
 area      = "area" IDENT [ "bark" ] [ BUILTIN ] { var } { card } "end" "area" .
 character = "character" IDENT PROSE { TAG | NOTE } [ "actor" STRING ]
@@ -1696,7 +1991,9 @@ predeclared truth values (§2.5).
 
 | Decision | Deciding tokens | k |
 |---|---|---|
-| Top-level declaration | its keyword (`var` … `on`, `extern` before `routine`) | 1 |
+| Top-level declaration | its keyword (`var` … `on`) | 1 |
+| Extern: function or routine | `extern`, then `function` or `routine` | 2 |
+| Extern routine: header word or a body's first built-in row | BUILTIN, then `(` or `:` (a row) or anything else (the word) | 2 |
 | Area: bark, draw word, variables, cards | `bark`, BUILTIN, `var`, `card`, `end` | 1 |
 | Character body | `actor`, `var`, `on`, `card`, `end` | 1 |
 | Card word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
@@ -1794,13 +2091,22 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 - 5.1: 5 line sigils, 32 keywords, one card template, the rows of §5, one inline shape with a
   built-in head. Rare forms are built-ins, not keywords.
 - 5.2: tokens and nodes as struct-of-arrays with `u32` indices, every size limited (§13.1).
-- 5.3: the four samples are written in this design (see the top of this document).
+- 5.3: the four samples are written in this design (see the top of this document), and two
+  card-game stories besides.
+
+**§6 Data in Ziggy.**
+
+- 6.1: a `.ziggy` file joins its folder and is named after its stem; no line names it (§3.6.1).
+- 6.2: a schema's unions marked `/// kreate: enum` are story enums (§3.6.5).
+- 6.3: data is read-only, and reading it is allowed in conditions and trial runs (§3.6.6).
+- 6.4: the host replaces documents between steps; replacements are configuration, not state
+  (§3.6.9, §8.1).
 
 **Departures from Zig** (goals' table): prose lines with inline logic; `///` notes; an
 explicit parser stack; `not` binding looser than comparisons; dynamic types with each
 variable keeping its starting type; `+` converting to text; `.name` as one token; a folder as
-a namespace with nothing imported; `function` and `routine` instead of one `fn`. All hold
-here, and so does the newest row:
+a namespace with nothing imported, and a `.ziggy` file as a value named after its file;
+`function` and `routine` instead of one `fn`. All hold here, and so does the newest row:
 
 - built-ins in camelCase → snake_case (`@picks_since`, `@random_item`): "One naming style for
   everything a writer types, as TigerStyle names functions" (§7: every built-in is
@@ -1915,6 +2221,31 @@ Not grammar: rules for writing that the tools and reviewers check.
    history (§5.8.7).
 8. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 32
    keywords; the diagnostic suggests `(@"bark")`, but another word reads better.
+9. **An event pool is a pile of moves.** Each event is an area of its own, its pages that area's
+   cards. The pool is a shuffled area whose cards are `once` and only move. When the event's
+   area has nothing left, the run ends, so one draw plays one event:
+
+   ```krt
+   area shallows_events @shuffle
+   card to_chapel once
+       go sunken_chapel
+   end card
+   card to_pool once
+       go mirror_pool
+   end card
+   end area
+   ```
+
+   A card of an event area that ends without a move would let the pile draw on, so an event
+   is never a card of the pool itself. A game that picks events by weights in its data starts
+   the event's area directly, after `would_draw` (§11.1).
+10. **A choice among game objects is the game's picker.** "Take one of three cards" or "remove a
+    card from the deck" is a waiting extern routine (`choose_card(.remove) @wait`): the game
+    shows its own picker, sets a variable with `set_value` and resumes; the story reads the
+    variable. Options are for what the player says or does, not for the game's objects.
+11. **Profile or attempt.** Put what lasts one attempt in a folder that `@reset` names; keep what
+    the profile remembers (deaths, tutorial lines, the last attempt's depth) outside it. A
+    tutorial line that plays once per profile is a `once` card outside the reset folders.
 
 ---
 
@@ -2096,6 +2427,25 @@ Details the round-8 decisions didn't spell out, settled while writing this spec.
 14. An extern routine may be declared without a body: it then does nothing when unbound
     (§4.5).
 
+Settled on 2026-12-13 while writing the card-game additions (issue 1472d6b), for review:
+
+15. Schemas stay plain Ziggy: `/// kreate:` markers say which `bytes` fields are text, areas or
+    characters and which unions are story enums (§3.6.3). Only marked unions are enums, so a
+    helper union's cases don't take story-wide item names. Decided by the maintainer; it
+    replaces predeclared schema types, which stock Ziggy tools reported as undeclared.
+16. A data file needs its schema beside it, with the same stem (§3.6.1).
+17. `@field(v, key, …)` steps into data by run-time keys; static paths step by dot names
+    (§3.6.2). Array indexes count from 0, as in Zig and Ziggy.
+18. Marked `text` fields hold literal text, without inline logic (§3.6.7).
+19. A waiting use stands where an `ask` may stand, and never in a routine (§4.5.7), so a save
+    names it as it names an `ask` (§8.11.4). At most one waits at a time.
+20. `@reset` may not reset the root, the folder it is written in, or the current area's folder;
+    it leaves the pick number, the random streams and the event queue alone (§8.12).
+21. One random stream per area, seeded from the seed and the area's path (§8.13).
+22. The roguelike's playthrough is an **attempt**, so that **run** keeps meaning one
+    conversation (§8.12).
+23. Event settings must name variables every area of the answer line declares (§8.7.7).
+
 ---
 
 ## 21. History
@@ -2116,3 +2466,8 @@ needed to read this spec.
   [round8-final/DESIGN.md](explorations/round8-final/DESIGN.md), the spec details
   [gaps.json](explorations/round8-final/gaps.json), and the side-by-side report
   [report-final.html](explorations/report-final.html).
+- Card games, 2026-12-13: a study of a deck-building roguelike and of a card game played
+  against a game master found 15 gaps; the maintainer chose a solution for each (issue
+  1472d6b and its sub-issues). Ziggy data, extern functions, waiting routines, resets, random
+  streams, event settings and styles came from it, with the samples
+  [cabin/](../samples/cabin/) and [stair/](../samples/stair/).
