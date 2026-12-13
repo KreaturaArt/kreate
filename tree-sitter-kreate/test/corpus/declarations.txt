@@ -217,6 +217,65 @@ var after = 1
     (integer)))
 
 ================================================================================
+Extern functions and waiting extern routines
+================================================================================
+
+extern function hp = 80
+extern function has_relic(relic)
+    if relic == .bell: true
+    else: false
+end function
+extern routine fight(foe) @wait
+/// The game plays the fight, then resumes.
+extern routine seed_all() @wait
+    @seed_random(7)
+end routine
+extern routine reseed()
+    @seed_random(7)
+end routine
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    value: (integer))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (identifier))
+    table: (function_table
+      (table_arm
+        condition: (comparison
+          left: (path
+            (identifier))
+          right: (item
+            (dot_name)))
+        value: (boolean))
+      default: (boolean)))
+  (extern_routine
+    name: (identifier)
+    parameters: (parameters
+      (identifier))
+    word: (builtin)
+    (note))
+  (extern_routine
+    name: (identifier)
+    parameters: (parameters)
+    word: (builtin)
+    (builtin_call
+      name: (builtin)
+      arguments: (arguments
+        (integer))))
+  (extern_routine
+    name: (identifier)
+    parameters: (parameters)
+    (builtin_call
+      name: (builtin)
+      arguments: (arguments
+        (integer)))))
+
+================================================================================
 Areas
 ================================================================================
 

@@ -63,6 +63,9 @@ would make half-written files parse worse. These are not checked here:
   longer than 1024 bytes (text and comments of any length parse), the 100-column rule.
 - **Text rules.** A text form's number of choices (`@plural` takes two), which built-ins exist
   and which class each is.
+- **Header words.** Any built-in parses as an area's draw word or an extern routine's header
+  word; only `@shuffle` and `@wait` are valid there (spec §4.6, §4.5.7). Where a waiting use
+  may stand (spec §5.4) is the linker's.
 
 Glue on a tag or a `do` title, a fourth `also:` row, tabs and control bytes in line tokens
 and strings, and a `\r` not followed by `\n` are syntax errors here, as in the spec.

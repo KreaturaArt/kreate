@@ -162,7 +162,9 @@ export default grammar({
     _enum_value: $ => choice($.integer, alias($._negative_integer, $.unary_expression)),
     _negative_integer: $ => seq("-", $.integer),
 
+    // An extern function's value or table is its fallback (spec §4.4.7).
     function_declaration: $ => seq(
+      optional("extern"),
       "function",
       field("name", $._name),
       optional(field("parameters", $.parameters)),
@@ -194,11 +196,13 @@ export default grammar({
       $._end_routine,
     ),
 
-    // The header alone has no fallback. A row start after it opens a body (spec §4.5.5).
+    // The header alone has no fallback. A row start after it opens a body (spec §4.5.5). A
+    // built-in not followed by `(` or `:` is the header word `@wait` (spec §4.5.7).
     extern_routine: $ => seq(
       "extern", "routine",
       field("name", $._name),
       optional(field("parameters", $.parameters)),
+      optional(field("word", $.builtin)),
       repeat($.note),
       optional(seq(
         $._routine_first_row,

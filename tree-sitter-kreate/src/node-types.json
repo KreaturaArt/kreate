@@ -1315,6 +1315,16 @@
             "named": true
           }
         ]
+      },
+      "word": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "builtin",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
