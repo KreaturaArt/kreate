@@ -1,8 +1,9 @@
 # Samples
 
 The kreate samples the language was evaluated with, written in the final design
-([design/spec.md](../design/spec.md)). Each but the showcase rewrites an ink original from
-[design/](../design/README.md) and keeps its text and the behaviour a player sees.
+([design/spec.md](../design/spec.md)). Each but the showcase, cabin/ and stair/ rewrites an
+ink original from [design/](../design/README.md) and keeps its text and the behaviour a player
+sees.
 
 | Sample | ink original | Covers |
 |---|---|---|

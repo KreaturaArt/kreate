@@ -4,7 +4,7 @@
 // this folder at the start of every attempt (`@reset(shallows, depths)`).
 //
 // Covers: a price in an option's title and a greyed option with a refusal, a
-// random relic named from Ziggy data by `@field`, odds that grow each time in
+// random relic named from Ziggy data (`relic_name`), odds that grow each time in
 // one attempt, a fight inside a room (`fight`, a waiting extern routine), and
 // barks from several copies of one character: the brute that was clicked is the
 // one that speaks (§12.2.4).
@@ -29,7 +29,7 @@ card altar
         lose_hp(chapel_cost)
         found = @random_item(.RelicId - .lantern_glass)
         give_relic(found)
-        | You come up with the {@field(relics, found, "name")}, cold and dripping.
+        | You come up with the {relic_name(found)}, cold and dripping.
         finish
     do ? Pray, and leave the altar alone
         heal(5)

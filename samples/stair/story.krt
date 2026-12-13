@@ -46,6 +46,10 @@ var deepest_last = 0
 // The attempt: set back by Morrow's first card, as `@reset` sets back the flights.
 var flight = 1
 
+// A relic's name, as the player reads it: data, read in one line (guide rule
+// 18.12), so the lines say `{relic_name(found)}`.
+function relic_name(relic) = @field(relics, relic, "name")
+
 // What the story asks the game. The values are the fallbacks for a test or a
 // reader without a game.
 extern function hp = 60

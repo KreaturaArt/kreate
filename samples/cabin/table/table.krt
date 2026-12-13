@@ -5,7 +5,7 @@
 // Covers: staging that waits for the game (`keeper_places`, a waiting extern
 // routine), the game's own card picker (`choose_card`), a rest site whose risk
 // grows with each visit in one attempt, random rolls from the area's own stream
-// (§8.13), and card data read by a run-time key (`@field`).
+// (§8.13), and card names read from data (`card_name`).
 
 // How often the player rested by the embers in this attempt.
 var embers_rests = 0
@@ -47,9 +47,9 @@ card warm
     do rest ? Let a card warm itself by the fire
         embers_rests + 1
         choose_card(.warm)
-        if @random(1, 100) <= (embers_rests - 1) * 40: | The strangers eat {@field(cards, chosen, "name")}. Only the bones are left.
+        if @random(1, 100) <= (embers_rests - 1) * 40: | The strangers eat {card_name(chosen)}. Only the bones are left.
             also: lose_card(chosen)
-        else: | {@field(cards, chosen, "name")} comes back stronger.
+        else: | {card_name(chosen)} comes back stronger.
             also: strengthen(chosen)
 
     do ? Walk on

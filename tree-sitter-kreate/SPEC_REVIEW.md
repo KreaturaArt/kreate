@@ -183,7 +183,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| The 32 keywords are reserved everywhere | ✓ | `reserved` set; `scripts/check_spec.py` compares it with §2.5 and §14.1 |
+| The 31 keywords are reserved everywhere | ✓ | `reserved` set; `scripts/check_spec.py` compares it with §2.5 and §14.1 |
 | Event names are not keywords (`card talk` is legal) | ✓ | L21 |
 | `true`/`false` are predeclared names, not keywords; declaring one is a *name* error | ✓ / ✗ | the grammar gives them a `boolean` node where a value stands, and `var true = 1` still parses (S1), leaving the error to the linker as §13.2.3.5 says. But `true.y` and `true(1)` are syntax errors (A9), not name errors. Open point 12 |
 
@@ -205,7 +205,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | Rule | Status | Evidence |
 |---|---|---|
 | `story = { TAG \| NOTE } { top }` | ✓ / ≈ | tags and notes only before the first declaration (D2); accepted at the top of every file, not only `story.krt` (spec question Q-c) |
-| `var IDENT = expr`, `const IDENT = expr` | ✓ | declarations.txt |
+| `var IDENT = expr` (`const` was dropped later, spec §4.2) | ✓ | declarations.txt |
 | `enum IDENT : item { , item }`, `item = DOT_NAME [ = [-] INT ]` | ✓ | declarations.txt |
 | `function` one-line `= value`, or a table ending in `else:` closed by `end function`; `( )` optional and may be empty | ✓ | declarations.txt, D3 |
 | A function's value is an expression or a text line with its notes | ✓ | S2 |

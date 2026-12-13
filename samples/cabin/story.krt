@@ -55,6 +55,10 @@ extern routine lose_card(kind)
 extern routine strengthen(kind)
 extern routine add_keepsake(name)
 
+// A card's name, as the player reads it: data, read in one line (guide rule
+// 18.12), so the lines say `{card_name(spent)}`.
+function card_name(kind) = @field(cards, kind, "name")
+
 // What the story asks the game. The values are the fallbacks for a test or a
 // reader without a game.
 extern function candles_left = 2
@@ -114,7 +118,7 @@ end card
 
 card remark
     @shuffle: keeper: (dry) | A fair price.
-    else: keeper: (dry) | {@field(cards, spent, "name")} goes quietly.
+    else: keeper: (dry) | {card_name(spent)} goes quietly.
     else: keeper: (dry) | The board drinks.
 end card
 

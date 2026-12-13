@@ -13,7 +13,7 @@ interface (§11) and the Godot plugin (§12).
 
 | Direction | What |
 |---|---|
-| Game → kreate | events: `talk`, `near`, `enter`, `use`, `happen`; `pick(i)`; `set_level`; `set_value` |
+| Game → kreate | events: `talk`, `near`, `enter`, `use`, `happen`, each with optional settings; `start`; `pick(i)`; `resume`; `set_level`; `set_value`; `set_data`; `reset` |
 | kreate → game | signals of the `Kreate` autoload: `run_started`, `line`, `options`, `bark`, `host_call`, `run_finished`, `unanswered` |
 
 Sending an event returns at once, with one of these results:
@@ -23,6 +23,7 @@ Sending an event returns at once, with one of these results:
 | `started` | an area answered, and a run (a conversation) started there |
 | `barked` | a bark area answered, and its line was delivered at once |
 | `queued` | a run is active, so the event waits until it ends |
+| `dropped` | a run is active and the event was sent with `drop_if_busy`, so it is dropped |
 | `unanswered` | no answer line matches, or none of its areas has anything to show |
 | `busy` | the queue already holds 16 events |
 | `unknown` | the actor or item is not in the story |
@@ -153,9 +154,12 @@ that: an area with nothing to show steps aside.
 
 `take(.lantern)`, in the notice board's area, is an `extern routine` declared in
 [story.krt](../samples/story/story.krt). The game receives it as the signal
-`host_call("take", [.lantern])` and removes the lantern from its inventory. During the call it
-may `set_value`; the row after the call reads the new value. In the other direction, a game
-that wants the story to see an engine fact sets a variable before it sends an event.
+`host_call("take", [.lantern], false)` and removes the lantern from its inventory. During the
+call it may `set_value`; the row after the call reads the new value. A routine declared with
+`@wait` arrives with `waits` set: the run waits until the game calls `Kreate.resume()`, after
+a fight or a screen of its own. In the other direction, the story asks the game through
+extern functions (`hp`, `has_relic(.x)`), and the game can still set a variable before it
+sends an event.
 
 ## Why barks work this way
 

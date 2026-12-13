@@ -6,7 +6,7 @@ struct Lines {
     lines: []Line,
     declarations: []Declaration,
 
-    /// One line ID: a text line, title, name line or data text field.
+    /// One line ID: a text line, title, name line, data text field or translated tag.
     struct Line {
         id: bytes,
         /// The path of the card, option, character, function, routine or data entry

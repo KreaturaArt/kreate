@@ -42,7 +42,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Part | State |
 |---|---|
 | Language design | Settled: [design/spec.md](design/spec.md), checked against [goals.md](goals.md) |
-| Samples | Four ink stories rewritten in kreate, in [samples/](samples/README.md) |
+| Samples | Four ink stories rewritten in kreate and two card-game stories with Ziggy data, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Not started |
@@ -113,6 +113,9 @@ explicit block nesting, and a backtrack-free LL(k) grammar with k ≤ 3.
   while a conversation waits, and levels in folders.
 - Translation built in: every line has an ID, and `///` notes travel with it to translators
   and voice actors.
+- Data in [Ziggy](https://ziggy-lang.io) files beside the scripts: cards, prices, names and
+  tuning that designers change without touching a script, plus an optional cast, tag schema
+  and manifest. Schemas stay plain Ziggy, with `/// kreate:` markers.
 
 [docs/concepts.md](docs/concepts.md) follows one evening at the fair through the Godot plugin:
 which events the game sends, what kreate answers, and why a bark may cut in where nothing
@@ -121,8 +124,9 @@ else may.
 ### Samples
 
 [samples/](samples/README.md) holds the language's samples, written in the final design: the
-showcase, and four ink stories from [design/](design/README.md) rewritten in kreate, the last
-one a story of three levels. The rounds of design that led to the spec, with these samples in
+showcase, four ink stories from [design/](design/README.md) rewritten in kreate (the last one
+a story of three levels), and two card-game stories, cabin/ and stair/, with their data in
+Ziggy. The rounds of design that led to the spec, with these samples in
 each candidate syntax, are in [design/explorations/](design/explorations/README.md).
 
 ### tree-sitter grammar
