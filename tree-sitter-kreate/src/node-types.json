@@ -16,10 +16,6 @@
         "named": true
       },
       {
-        "type": "const_declaration",
-        "named": true
-      },
-      {
         "type": "enum_declaration",
         "named": true
       },
@@ -1071,36 +1067,6 @@
           },
           {
             "type": "unclosed_string",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "const_declaration",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "escaped_identifier",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_expression",
             "named": true
           }
         ]
@@ -2721,10 +2687,6 @@
     "type": "comment",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "const",
-    "named": false
   },
   {
     "type": "decimal",

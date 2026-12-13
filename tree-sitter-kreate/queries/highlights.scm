@@ -25,7 +25,6 @@
 ] @keyword
 
 [
-  "const"
   "var"
   "function"
   "routine"
@@ -68,7 +67,6 @@
 (prop name: (_) @type)
 (enum_declaration name: (_) @type)
 (enum_item name: (dot_name) @constant)
-(const_declaration name: (_) @constant)
 (var_declaration name: (_) @variable)
 (function_declaration name: (_) @function)
 (routine_declaration name: (_) @function)

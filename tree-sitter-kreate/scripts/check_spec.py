@@ -15,7 +15,7 @@ import tempfile
 
 GRAMMAR = pathlib.Path("grammar.js")
 SPEC = pathlib.Path("../design/spec.md")
-KEYWORD_COUNT = 32
+KEYWORD_COUNT = 31
 BLOCKS_MAX = 256
 
 

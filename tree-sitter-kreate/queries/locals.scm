@@ -11,7 +11,6 @@
 
 (parameters (identifier) @local.definition.parameter)
 (var_declaration name: (_) @local.definition.var)
-(const_declaration name: (_) @local.definition.constant)
 (option name: (_) @local.definition)
 (card name: (_) @local.definition)
 

@@ -7,7 +7,6 @@
 (routine_declaration name: (_) @name) @definition.function
 (extern_routine name: (_) @name) @definition.function
 (enum_declaration name: (_) @name) @definition.type
-(const_declaration name: (_) @name) @definition.constant
 (prop name: (_) @name) @definition.constant
 
 (call function: (path) @name) @reference.call

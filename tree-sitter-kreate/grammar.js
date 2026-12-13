@@ -14,7 +14,7 @@ const KEYWORDS = [
   // structure
   "area", "card", "end", "do", "say", "with", "needs", "wants", "ask",
   // declarations
-  "const", "var", "function", "routine", "extern", "enum", "character", "actor",
+  "var", "function", "routine", "extern", "enum", "character", "actor",
   // dispatch
   "on", "bark",
   // how often
@@ -112,7 +112,6 @@ export default grammar({
 
     _declaration: $ => choice(
       $.var_declaration,
-      $.const_declaration,
       $.enum_declaration,
       $.function_declaration,
       $.routine_declaration,
@@ -145,10 +144,6 @@ export default grammar({
     // ------------------------------------------------------------------ declarations
 
     var_declaration: $ => seq("var", field("name", $._name), "=", field("value", $._expression)),
-
-    const_declaration: $ => seq(
-      "const", field("name", $._name), "=", field("value", $._expression),
-    ),
 
     enum_declaration: $ => seq(
       "enum", field("name", $._name), ":", commaSep1($.enum_item),
