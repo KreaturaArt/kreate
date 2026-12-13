@@ -1,0 +1,39 @@
+$ = Cards
+
+/// The cards of the Keeper's table, one field per card. Each card's `kind` is its
+/// case of CardKind, and its field has the same name, so `@field(cards, kind)`
+/// finds it. The types it uses are declared inside it: Ziggy reads a doc comment
+/// on a nested declaration, and markers are doc comments.
+struct Cards {
+    moth: Card,
+    adder: Card,
+    hare: Card,
+    raven: Card,
+
+    /// One card of the table.
+    struct Card {
+        /// kreate: text
+        /// The name printed on the card's banner. At most 16 characters.
+        name: bytes,
+        /// kreate: text
+        /// One line under the picture, in the Keeper's voice.
+        flavor: bytes,
+        kind: CardKind,
+        power: int,
+        health: int,
+        /// The candle wax it costs to play.
+        wax: int,
+        /// kreate: character
+        /// The character who speaks for the card, if it talks.
+        voice: ?bytes,
+    }
+
+    /// kreate: enum
+    /// The cards' kinds: a story enum, so `.moth` is an item in the scripts too.
+    union CardKind {
+        moth,
+        adder,
+        hare,
+        raven,
+    }
+}

@@ -1,0 +1,8 @@
+// events.ziggy: the rooms of the stair, for the game's picker (spec §3.6.8).
+{
+    "sunken_chapel": .{ .area = "shallows.sunken_chapel", .flight = 1, .weight = 3 },
+    "mirror_pool": .{ .area = "shallows.mirror_pool", .flight = 1, .weight = 2 },
+    "wager_pit": .{ .area = "shallows.wager_pit", .flight = 1, .weight = 1 },
+    "bell_room": .{ .area = "depths.bell_room", .flight = 2, .weight = 2 },
+}
+

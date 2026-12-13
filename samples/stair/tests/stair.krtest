@@ -1,0 +1,78 @@
+// stair.krtest: two attempts down the drowned stair (spec §11.2). It plays the
+// game's part: it fixes what extern functions return (`set hp = 5`), resumes after
+// a fight, starts rooms as the game's picker would, and loads a daily attempt's
+// relics (`data`). Lines from @shuffle are checked by speaker and cue only.
+// Checked by reading only: no runtime exists yet.
+
+seed 11
+
+// The first attempt: Old Morrow's boons.
+send happen(.attempt_begins)
+expect morrow: (kind) | Mind the steps. The water rises every night.
+expect options: "Take the Lantern Glass", "Take the Salt Charm"
+pick "Take the Lantern Glass"
+expect call give_relic(.lantern_glass)
+expect ended
+
+// The game goes down to the first flight and picks the chapel.
+level shallows
+set hp = 5
+start shallows.sunken_chapel
+expect | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+expect options: ~"Reach into the water (lose 7 HP)", "Pray, and leave the altar alone"
+pick "Reach into the water (lose 7 HP)"
+expect | Your hands shake. You are too weak to reach that deep.
+expect options: ~"Reach into the water (lose 7 HP)", "Pray, and leave the altar alone"
+pick "Pray, and leave the altar alone"
+expect call heal(5)
+expect | The water stills. You feel a little warmer.
+expect ended
+
+// The wager pit, too poor to stake: the option is greyed, so decline.
+set gold = 10
+start shallows.wager_pit
+expect | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+expect options: "'What's the wager?'", "Walk past"
+pick "'What's the wager?'"
+expect | 'What's the wager?'
+expect | 'Fight my brutes. Win, and I double your stake.'
+expect options: ~"Stake 35 gold and climb down", "Decline"
+pick "Decline"
+expect | 'Cowards are welcome to watch.'
+expect ended
+
+// Back with coin: the fight inside the room waits for the game.
+set gold = 99
+start shallows.wager_pit
+expect | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+pick "'What's the wager?'"
+expect options: "Stake 35 gold and climb down", "Decline"
+pick "Stake 35 gold and climb down"
+expect call pay_gold(35)
+expect wait fight(.pit_brutes)
+set won_fight = true
+resume
+expect | The crowd roars. She counts out 70 gold without a smile.
+expect call gain_gold(70)
+expect ended
+expect var shallows.wager_pit.accept == true
+
+// A brute taunts when clicked; the clicked copy speaks.
+send talk(shallows.brute)
+expect shallows.brute: (grinning)
+
+// The attempt ends on the second flight.
+send happen(.attempt_ended, reached = 2)
+expect ended
+expect var deepest_last == 2
+
+// The second attempt, a daily one with its own relics.
+data relics "tests/daily_relics.ziggy"
+send happen(.attempt_begins)
+expect morrow: (proud) | You reached the second flight last time. Take more light.
+expect options: "Take the Lantern Glass", "Take the Charm of Brine", "Take a purse of 100 gold"
+pick "Take a purse of 100 gold"
+expect call gain_gold(100)
+expect ended
+expect var attempts == 2
+expect var shallows.wager_pit.accept == false

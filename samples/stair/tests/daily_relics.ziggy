@@ -1,0 +1,27 @@
+// daily_relics.ziggy: the relics of a daily attempt, loaded by the story test
+// with `data relics "tests/daily_relics.ziggy"`.
+.lantern_glass = .{
+    .name = "Lantern Glass",
+    .effect = "Start each fight with 1 more light.",
+    .id = .lantern_glass,
+    .rarity = .common,
+},
+.salt_charm = .{
+    .name = "Charm of Brine",
+    .effect = "Curses cost you 3 less HP, today only.",
+    .id = .salt_charm,
+    .rarity = .common,
+},
+.drowned_bell = .{
+    .name = "Drowned Bell",
+    .effect = "Opens what the water hides.",
+    .id = .drowned_bell,
+    .rarity = .rare,
+},
+.tide_ring = .{
+    .name = "Tide Ring",
+    .effect = "Heal 3 HP after each fight.",
+    .id = .tide_ring,
+    .rarity = .uncommon,
+},
+

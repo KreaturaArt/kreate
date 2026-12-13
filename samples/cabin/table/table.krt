@@ -1,0 +1,57 @@
+// table/table.krt: one attempt at the Keeper's table, namespace `table`, scene
+// table.tscn. Everything declared here lasts one attempt: the root's
+// `new_attempt` resets this folder (`@reset(table)`, spec §8.12).
+//
+// Covers: staging that waits for the game (`keeper_places`, a waiting extern
+// routine), the game's own card picker (`choose_card`), a rest site whose risk
+// grows with each visit in one attempt, random rolls from the area's own stream
+// (§8.13), and card data read by a run-time key (`@field`).
+
+// How often the player rested by the embers in this attempt.
+var embers_rests = 0
+
+on happen(.round_begins): board_opening
+on happen(.reached_embers): embers
+
+// --------------------------------------------------------------- a round begins
+
+// The Keeper lays his card while he speaks: each line after `keeper_places`
+// waits until his hand is back. One card per round, so the round's words come
+// in turn, and the last one stays.
+area board_opening
+
+card opening again
+    @stopping: keeper: (leaning) | My turn first. Always.
+    else: keeper: (dry) | My turn. You know the rules by now.
+    keeper_places(.adder)
+    keeper: (dry) | {cards.adder.name}. {@style(.shake): Mind its bite.}
+    if candles_left == 1: keeper: (leaning) | One candle left. I'd play carefully.
+end card
+
+end area
+
+// --------------------------------------------------------------- the embers
+
+// A rest site. The first rest is safe; each one after it is riskier, and the
+// risk lasts the attempt, so leaving and coming back doesn't help.
+area embers
+
+card warm
+    | Three strangers sit around the embers. They eye your deck.
+    if embers_rests == 0: | They seem friendly enough.
+    else if embers_rests == 1: | They seem hungrier than before.
+    else: | {@style(.shake): They are starving.}
+
+    do rest ? Let a card warm itself by the fire
+        embers_rests + 1
+        choose_card(.warm)
+        if @random(1, 100) <= (embers_rests - 1) * 40: | The strangers eat {@field(cards, chosen, "name")}. Only the bones are left.
+            also: lose_card(chosen)
+        else: | {@field(cards, chosen, "name")} comes back stronger.
+            also: strengthen(chosen)
+
+    do ? Walk on
+        finish
+end card
+
+end area

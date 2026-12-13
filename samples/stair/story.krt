@@ -1,0 +1,115 @@
+// story.krt: the root of the stair sample. A descent down the drowned stair
+// under a lighthouse, flight by flight, through rooms of events between fights.
+// It is played many times: each descent is an attempt, and the lamplighter at the
+// top remembers the last one. Parsed by tree-sitter-kreate; its behaviour is
+// checked by reading only, as no runtime exists yet.
+//
+// Covers: an attempt that begins with `@reset` (spec §8.12) and ends with event
+// settings (§8.7.7), extern functions the story asks the game (`hp`, `gold`,
+// `has_relic`, §4.4.7), waiting extern routines for fights and the game's card
+// picker (§4.5.7), relic data in Ziggy read by path and by `@field` (§3.6), and
+// an event table in Ziggy from which the game picks rooms by weight.
+//
+//     stair/
+//         story.krt              this file: the profile, the attempt, Old Morrow
+//         relics.ziggy           the relics: names, effects, rarity
+//         relics.ziggy-schema    `union RelicId` is marked `/// kreate: enum`; `Rarity` is data
+//         events.ziggy           the rooms: their area, flight and weight, for the game
+//         events.ziggy-schema    `/// kreate: area` fields, checked by the linker
+//         shallows/              namespace `shallows`: the first flight's rooms
+//             shallows.krt
+//         depths/                namespace `depths`: the second flight's rooms
+//             depths.krt
+//         tests/stair.krtest     two attempts; a refused stake; a fight inside a room
+//         tests/daily_relics.ziggy   the relics of a daily attempt, for `data`
+//
+// The game, not the story, picks the next room: it reads events.ziggy, keeps the
+// rooms of the current flight whose area would draw (`would_draw`), picks one by
+// weight with its own random numbers, and starts it (`start(shallows.wager_pit)`).
+// A room is an area; when it has nothing left to show, the run ends.
+//
+// The game calls `set_level` when the player goes down a flight, and sets
+// `flight` with set_value. Every rule that costs or pays scales with it.
+
+# title: The Drowned Stair
+# author: kreate samples
+
+enum Moment: .attempt_begins, .attempt_ended
+enum Foe: .pit_brutes
+enum Purpose: .remove
+
+// The profile: what Old Morrow remembers across attempts.
+var attempts = 0
+var deepest_last = 0
+
+// The attempt: set back by Morrow's first card, as `@reset` sets back the flights.
+var flight = 1
+
+// What the story asks the game. The values are the fallbacks for a test or a
+// reader without a game.
+extern function hp = 60
+extern function gold = 99
+extern function has_relic(relic) = false
+extern function won_fight = true
+
+// What the story tells the game.
+extern routine lose_hp(amount)
+extern routine heal(amount)
+extern routine pay_gold(amount)
+extern routine gain_gold(amount)
+extern routine give_relic(relic)
+
+// The game plays a fight, or shows its own picker, and resumes the story after.
+extern routine fight(foe) @wait
+/// The game plays the fight; `won_fight` tells the story how it went.
+extern routine choose_card(purpose) @wait
+/// The game shows the deck and removes the card the player picks.
+
+character morrow
+    | Old Morrow
+    /// The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+    /// seen many go down and few come back.
+    actor "Morrow"
+end character
+
+// --------------------------------------------------------------- an attempt begins
+
+on happen(.attempt_begins): morrow_greets
+
+area morrow_greets
+
+card greets
+    @reset(shallows, depths)
+    attempts + 1
+    flight = 1
+    if attempts == 1: morrow: (kind) | Mind the steps. The water rises every night.
+    else if deepest_last >= 2: morrow: (proud) | You reached the second flight last time. Take more light.
+    else: morrow: (tired) | Down again. Take what you need.
+
+    do ? Take the {relics.lantern_glass.name}
+        give_relic(.lantern_glass)
+        finish
+    do ? Take the {relics.salt_charm.name}
+        give_relic(.salt_charm)
+        finish
+    do ? Take a purse of 100 gold
+        needs deepest_last >= 2
+        gain_gold(100)
+        finish
+end card
+
+end area
+
+// --------------------------------------------------------------- an attempt ends
+
+// The game says how deep the attempt went: `happen(.attempt_ended, reached = 2)`.
+on happen(.attempt_ended): attempt_over
+
+area attempt_over
+    var reached = 1
+
+card record again
+    deepest_last = reached
+end card
+
+end area

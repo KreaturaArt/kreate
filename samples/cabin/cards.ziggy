@@ -1,0 +1,39 @@
+// cards.ziggy: the cards of the cabin sample, read by the story as `cards`
+// (spec §3.6). The game reads the same file for play.
+.moth = .{
+    .name = "Wick",
+    .flavor = "It loves the candle more than it fears it.",
+    .kind = .moth,
+    .power = 0,
+    .health = 1,
+    .wax = 0,
+    .voice = "wick",
+},
+.adder = .{
+    .name = "Adder",
+    .flavor = "Patient. Then not.",
+    .kind = .adder,
+    .power = 1,
+    .health = 1,
+    .wax = 2,
+    .voice = null,
+},
+.hare = .{
+    .name = "Hare",
+    .flavor = "Gone before you count it.",
+    .kind = .hare,
+    .power = 1,
+    .health = 2,
+    .wax = 1,
+    .voice = null,
+},
+.raven = .{
+    .name = "Raven",
+    .flavor = "It keeps what the others drop.",
+    .kind = .raven,
+    .power = 2,
+    .health = 2,
+    .wax = 3,
+    .voice = null,
+},
+

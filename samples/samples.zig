@@ -17,6 +17,11 @@ pub const all = [_]Sample{
     sample("story/harbour/pip.krt"),
     sample("story/market/market.krt"),
     sample("story/fair/fair.krt"),
+    sample("cabin/story.krt"),
+    sample("cabin/table/table.krt"),
+    sample("stair/story.krt"),
+    sample("stair/shallows/shallows.krt"),
+    sample("stair/depths/depths.krt"),
 };
 
 fn sample(comptime path: []const u8) Sample {

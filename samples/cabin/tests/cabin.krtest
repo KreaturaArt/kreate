@@ -1,0 +1,81 @@
+// cabin.krtest: two attempts at the Keeper's table with a loss between them
+// (spec §11.2). It checks that the profile outlives an attempt (deaths, the
+// tutorial line, the keepsake, Wick's trust) and that `@reset(table)` sets the
+// attempt back. Lines from @shuffle are checked by speaker and cue only. Checked
+// by reading only: no runtime exists yet.
+
+seed 3
+level table
+
+// The first attempt.
+send happen(.attempt_begins)
+expect keeper: (leaning) | Sit. We'll play a game of cards.
+expect ended
+
+// The Keeper lays his card and waits for his hand (a waiting extern routine).
+send happen(.round_begins)
+expect keeper: (leaning) | My turn first. Always.
+expect wait keeper_places(.adder)
+resume
+expect keeper: (dry) | Adder. Mind its bite.
+expect ended
+
+// The first sacrifice ever: the tutorial line, once per profile. Then Wick.
+send happen(.sacrificed, spent = .hare)
+expect keeper: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+send happen(.sacrificed, spent = .moth)
+expect wick: (pleading) | Not me! Not again!
+
+// Wick, clicked for the first time.
+send talk(wick)
+expect wick: (nervous) | You picked me up. Most don't. Most burn me first.
+expect options: "'I'll keep you away from the candle.'", "'You're a card. Cards burn.'"
+pick 1
+expect | 'I'll keep you away from the candle.'
+expect wick: (warm) | Promise? No. Don't promise. He listens.
+expect ended
+expect var wick.trust == 1
+
+// The embers: the first rest is safe, so the roll can't eat the card.
+send happen(.reached_embers)
+expect | Three strangers sit around the embers. They eye your deck.
+expect | They seem friendly enough.
+expect options: "Let a card warm itself by the fire", "Walk on"
+pick "Let a card warm itself by the fire"
+expect wait choose_card(.warm)
+set chosen = .hare
+resume
+expect | Hare comes back stronger.
+expect call strengthen(.hare)
+expect options: "Walk on"
+pick "Walk on"
+expect ended
+expect var table.embers_rests == 1
+
+// A loss: the game asks for a keepsake's name.
+send happen(.player_lost)
+expect keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
+expect wait name_keepsake()
+set keepsake_name = "Old Tom"
+resume
+expect keeper: | Old Tom. A fine name for a card that remembers you.
+expect call add_keepsake("Old Tom")
+expect ended
+expect var deaths == 1
+
+// The second attempt: the profile stays, the table is set back.
+send happen(.attempt_begins)
+expect keeper: (dry) | Back again. They always come back.
+expect keeper: | Your keepsake waits in the deck: Old Tom.
+expect ended
+expect var table.embers_rests == 0
+expect var wick.trust == 1
+
+// The tutorial line doesn't come back: a remark instead.
+send happen(.sacrificed, spent = .raven)
+expect keeper: (dry)
+
+// Wick remembers the last attempt.
+send talk(wick)
+expect wick: (warm) | You came back. I remember the last time. You kept your word.
+expect ended

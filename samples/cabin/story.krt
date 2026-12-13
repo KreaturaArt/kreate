@@ -1,0 +1,159 @@
+// story.krt: the root of the cabin sample. A card game played against a game
+// master, the Keeper, at a candle-lit table in a cabin. The player loses, comes
+// back, and the Keeper remembers. Parsed by tree-sitter-kreate; its behaviour is
+// checked by reading only, as no runtime exists yet.
+//
+// Covers: Ziggy data (cards.ziggy, spec §3.6), a profile that outlives every
+// attempt and a level that `@reset` sets back (§8.12), commentary barks keyed by
+// event settings (§8.7.7), tutorial lines that play once per profile, a talking
+// card, waiting extern routines for staging and for the game's own screens
+// (§4.5.7), extern functions (§4.4.7), and text styles (§6.2).
+//
+//     cabin/
+//         story.krt              this file: the profile, the Keeper, Wick, losses
+//         cards.ziggy            the cards: names, flavour text, power, health, voice
+//         cards.ziggy-schema     their schema; `union CardKind`, marked `/// kreate: enum`
+//         table/                 namespace `table`, scene table.tscn: one attempt
+//             table.krt          the board's openings, the embers, Wick at the table
+//         tests/cabin.krtest     two attempts, a loss between them
+//
+// The root is the profile: what the Keeper remembers across attempts. The level
+// `table` is one attempt: `@reset(table)` sets it back when a new one begins. A
+// tutorial line is a `once` card here in the root, so it plays once per profile.
+//
+// The game sends its moments as items of `Moment`, with settings for the area
+// that answers (`happen(.sacrificed, spent = .moth)`). The node that sent the
+// event speaks for its character (§12.2.4): when the moth card on the board is
+// sacrificed, that card's node says Wick's line.
+
+# title: The Cabin Table
+# author: kreate samples
+
+enum Moment: .attempt_begins, .round_begins, .sacrificed, .player_lost, .reached_embers
+enum Style: .shake, .ember, .slow
+enum Purpose: .warm, .feed
+
+var deaths = 0
+var keepsake_name = ""
+
+// The card the player chose in the game's own picker (choose_card). The game
+// sets it with set_value before it resumes.
+var chosen = .moth
+
+// The game's own screens and animations. Each waits until the game resumes.
+extern routine keeper_places(kind) @wait
+/// The Keeper's hand lays a card on his side of the board; the line after it waits.
+extern routine choose_card(purpose) @wait
+/// The game shows the player's deck and sets `chosen`.
+extern routine name_keepsake() @wait
+/// The game asks the player to name a keepsake card and sets `keepsake_name`.
+
+extern routine lose_card(kind)
+extern routine strengthen(kind)
+extern routine add_keepsake(name)
+
+// What the story asks the game. The values are the fallbacks for a test or a
+// reader without a game.
+extern function candles_left = 2
+
+character keeper
+    | The Keeper
+    /// A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    /// little too much, and says so.
+    actor "Keeper"
+end character
+
+// A talking card: the moth card's node is in the group "Wick". Its trust lives
+// in the root, so Wick remembers the player from one attempt to the next.
+character wick
+    | Wick
+    /// A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    actor "Wick"
+    var trust = 0
+    on talk: wick_talks
+end character
+
+// --------------------------------------------------------------- an attempt begins
+
+on happen(.attempt_begins): new_attempt
+
+area new_attempt
+
+card begin again
+    @reset(table)
+    if deaths == 0: keeper: (leaning) | Sit. We'll play a game of cards.
+    else if deaths == 1: keeper: (dry) | Back again. They always come back.
+    else: keeper: (dry) | Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}
+    if keepsake_name != "": keeper: | Your keepsake waits in the deck: {keepsake_name}.
+end card
+
+end area
+
+// --------------------------------------------------------------- the Keeper's commentary
+
+// A bark, so it never waits for a conversation to end. `spent` is set by the
+// event: `happen(.sacrificed, spent = .hare)`. The first card plays once per
+// profile; the others every time they draw.
+on happen(.sacrificed): keeper_on_sacrifice
+
+area keeper_on_sacrifice bark
+    var spent = .moth
+
+card first_sacrifice once
+    keeper: (leaning) | Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one.
+    /// The first sacrifice the player ever makes, in any attempt.
+end card
+
+card wick_spent
+    needs spent == .moth
+    wick: (pleading) | Not me! Not again!
+end card
+
+card remark
+    @shuffle: keeper: (dry) | A fair price.
+    else: keeper: (dry) | {@field(cards, spent, "name")} goes quietly.
+    else: keeper: (dry) | The board drinks.
+end card
+
+end area
+
+// --------------------------------------------------------------- a loss
+
+on happen(.player_lost): keeper_after_loss
+
+area keeper_after_loss
+
+card loss again
+    deaths + 1
+    keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
+    name_keepsake()
+    keeper: | {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
+    add_keepsake(keepsake_name)
+end card
+
+end area
+
+// --------------------------------------------------------------- Wick, when clicked
+
+area wick_talks
+
+card hello once
+    wick: (nervous) | You picked me up. Most don't. Most burn me first.
+    ask
+        say ? 'I'll keep you away from the candle.'
+            wick.trust + 1
+            wick: (warm) | Promise? No. Don't promise. He listens.
+        say ? 'You're a card. Cards burn.'
+            wick: (hurt) | So are you, here. Ask him.
+    end ask
+end card
+
+// From the second click on: the first visit belongs to `hello`.
+card chat again
+    needs @times(wick_talks) > 1
+    if deaths > 0 and wick.trust > 0: wick: (warm) | You came back. I remember the last time. You kept your word.
+    else if deaths > 0: wick: (nervous) | You came back. I remember the last time.
+    else: wick: (nervous) | Is it my turn? It isn't my turn. Good.
+end card
+
+end area

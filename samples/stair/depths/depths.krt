@@ -1,0 +1,37 @@
+// depths/depths.krt: the second flight's rooms, namespace `depths`, scene
+// depths.tscn. Reset with the shallows at the start of every attempt.
+//
+// Covers: an option that needs a relic the game holds (`has_relic`, an extern
+// function), the game's card picker for "lose a card" (`choose_card`), a hidden
+// room behind a relic, and a character of the root speaking down here.
+
+area bell_room
+
+card bell
+    | Deep under the water a bell tolls, though nothing rings it.
+    if has_relic(.drowned_bell): | The {relics.drowned_bell.name} at your belt answers it.
+
+    do ? Ring your own bell back
+        needs has_relic(.drowned_bell)
+        | The tolling stops. A door you hadn't seen swings open.
+        go hidden_door
+    do ? Let the bell take something from you
+        choose_card(.remove)
+        | The sound fades, and so does one of your cards.
+        finish
+    do ? Cover your ears and hurry past (lose 3 HP)
+        lose_hp(3)
+        finish
+end card
+
+end area
+
+// A room only the bell opens. Its one card is read, and the run ends.
+area hidden_door
+
+card below once
+    | Beyond the door the stair goes on, dry, down into a place the water never reached.
+    morrow: (far) | So you found it. Few do.
+end card
+
+end area

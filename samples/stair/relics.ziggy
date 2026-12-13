@@ -1,0 +1,27 @@
+// relics.ziggy: the relics of the stair sample, read by the story as `relics`
+// (spec §3.6). The game reads the same file for play.
+.lantern_glass = .{
+    .name = "Lantern Glass",
+    .effect = "Start each fight with 1 more light.",
+    .id = .lantern_glass,
+    .rarity = .common,
+},
+.salt_charm = .{
+    .name = "Salt Charm",
+    .effect = "Curses cost you 2 less HP.",
+    .id = .salt_charm,
+    .rarity = .common,
+},
+.drowned_bell = .{
+    .name = "Drowned Bell",
+    .effect = "Opens what the water hides.",
+    .id = .drowned_bell,
+    .rarity = .rare,
+},
+.tide_ring = .{
+    .name = "Tide Ring",
+    .effect = "Heal 3 HP after each fight.",
+    .id = .tide_ring,
+    .rarity = .uncommon,
+},
+
