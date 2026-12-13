@@ -39,8 +39,9 @@ Normative wording: **must** and **error** are requirements on scripts and implem
 
 The samples written in this design are in [samples/](../samples/):
 [01_last_ferry.krt](../samples/01_last_ferry.krt),
-[02_market_days.krt](../samples/02_market_days.krt),
-[03_lighthouse_night.krt](../samples/03_lighthouse_night.krt) and the three-level story
+[02_market_days/](../samples/02_market_days/02_market_days.krt),
+[03_lighthouse_night/](../samples/03_lighthouse_night/03_lighthouse_night.krt) (single-file
+stories with their data beside them) and the three-level story
 [story/](../samples/story/) (the harbour, the market, and the lantern fair of
 [04_lantern_fair.ink](04_lantern_fair.ink)). Two card-game stories use Ziggy data:
 [cabin/](../samples/cabin/), a card game against a game master at a table, and
@@ -196,13 +197,13 @@ as its one exception.
 
 ### 2.5 Keywords
 
-These 32 words are reserved everywhere, not only at line start. Use `@"word"` to name something
+These 31 words are reserved everywhere, not only at line start. Use `@"word"` to name something
 with one of them.
 
 | Group | Words |
 |---|---|
 | Structure | `area` `card` `end` `do` `say` `with` `needs` `wants` `ask` |
-| Declarations | `const` `var` `function` `routine` `extern` `enum` `character` `actor` |
+| Declarations | `var` `function` `routine` `extern` `enum` `character` `actor` |
 | Dispatch | `on` `bark` |
 | How often | `once` `again` `side` |
 | Rows | `if` `else` `also` `go` `finish` |
@@ -240,10 +241,15 @@ story/
         market.krt
     fair/                namespace `fair`, scene fair.tscn
         fair.krt
-    l10n/                lines.lock, story.pot, de.po (not part of the story)
+    story.ziggy          optional: the manifest (§3.7)
+    cast.ziggy           optional: how the characters look and sound (§3.7)
+    tags.ziggy-schema    optional: the tags the story may use (§3.7)
+    l10n/                lines.ziggy, story.pot, de.po (not part of the story)
 ```
 
-1. A story is one `.krt` file, or a folder whose root holds `story.krt`.
+1. A story is one `.krt` file, or a folder whose root holds `story.krt`. A single-file story's
+   data files (§3.6) are the `.ziggy` files in its folder, so a folder with data files holds
+   that one `.krt` file only (goals §6.1).
 2. Every `.krt` file in a folder shares that folder's scope. Each subfolder is a namespace
    named after it (`market.square`). No line names a file, so splitting a file or moving a
    declaration between files of one folder changes no name.
@@ -253,7 +259,8 @@ story/
    Neither is a subfolder named `tests`: it holds the story tests (§11.2) and the data files
    they load.
 5. A `.ziggy` file with its `.ziggy-schema` in a folder is a **data file** of that folder
-   (§3.6). Unlike a `.krt` file, its stem is a name: `cards.ziggy` is `cards`.
+   (§3.6). Unlike a `.krt` file, its stem is a name: `cards.ziggy` is `cards`. The tool files
+   of §3.7 are not data files.
 6. Layout convention (not a rule): a folder per level, and in it one file named after the
    folder. A character moves into a file of its own when it grows past about 200 lines, speaks
    in several levels, or gets a writer of its own.
@@ -265,7 +272,7 @@ story/
 | Outer | `true` and `false`; the built-ins (§7), read only after `@` |
 | Events | the five event names (§8.7), read only after `on` |
 | Story-wide items | enums and their items (§3.5), one namespace for the whole story |
-| Folder | variables, constants, functions, routines, areas, characters, props, data files, subfolders |
+| Folder | variables, functions, routines, areas, characters, props, data files, subfolders |
 | Area | the area's variables, its cards, and every named option of its cards and asks |
 | Character | the character's variables, its side cards and their named options |
 | Function, routine | its parameters |
@@ -283,7 +290,7 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 
 | Form | Means | Example |
 |---|---|---|
-| `name`, `a.b` | a value: variable, constant, input-less function, history, data | `pier.gulls`, `cards.moth.power` |
+| `name`, `a.b` | a value: variable, input-less function, history, data | `pier.gulls`, `cards.moth.power` |
 | `f(…)` | a call: a function with inputs, or a routine | `price_of(spice)`, `give(.lantern)` |
 | `@f(…)` | a built-in | `@times(booth)`, `@max(a, b)` |
 | `go a` | an area | `go pier`, `go market.square` |
@@ -361,7 +368,8 @@ struct Cards {
     if @field(cards, kind, "power") > 1: keeper: | A strong one.
 ```
 
-1. A file `NAME.ziggy` in a story folder is a **data file**. Its schema `NAME.ziggy-schema` must
+1. A file `NAME.ziggy` in a story folder, or beside a single-file story (§3.1.1), is a **data
+   file**, unless it is a tool file (§3.7). Its schema `NAME.ziggy-schema` must
    stand beside it. `NAME` must be an identifier and not a keyword. It is a name of the folder's
    scope (§3.2), so it can't clash with another name there. No line names the file (goals
    §6.1).
@@ -408,9 +416,8 @@ struct Cards {
    marker of its own. An unmarked union (`union Rarity { common, rare }`) is plain data: its
    cases are not items, so they can't clash with the story's. An enum that data uses is
    declared once, in the schema; `.krt` files use it by name.
-6. **Reading changes nothing.** Data may be read in `needs`, `wants`, functions, trial runs
-   and dispatch. A constant, or a starting value of a folder or character variable, may not
-   reach data: the host can replace it (rule 9).
+6. **Reading changes nothing.** Data may be read in `needs`, `wants`, functions, trial runs,
+   dispatch and starting values (§4.2.4).
 7. **Translation.** A field marked `kreate: text` holds text the reader sees. `kreate lines`
    gives it a line ID (§10.2) with the data path as its owner (`cards.moth.name`) and the rest
    of the field's doc comment as its note. Its bytes are literal: no inline logic, no glue. An
@@ -431,6 +438,33 @@ struct Cards {
     language server on `.ziggy-schema` files. The linker reports the same errors, so a story
     is checked without it.
 
+### 3.7 Tool files
+
+Some files at the root of a story folder are read by kreate's tools and by the host, never by
+scripts. Each is optional, and each follows a schema kreate ships, in
+[design/schemas/](schemas/), so no schema stands beside it.
+
+| File | Holds | Schema |
+|---|---|---|
+| `story.ziggy` | the **manifest**: the start area for a stand-alone reader, the languages, the option length limit | [story.ziggy-schema](schemas/story.ziggy-schema) |
+| `cast.ziggy` | the **cast**: each character's portrait, colour, voice and cues | [cast.ziggy-schema](schemas/cast.ziggy-schema) |
+| `tags.ziggy-schema` | the **tag schema**: the tag keys the story may use, with their value types | the story's own |
+| `l10n/lines.ziggy` | the **lock file** of line IDs (§10.2) | [lines.ziggy-schema](schemas/lines.ziggy-schema) |
+
+1. **The manifest** names no story data: its `start` is a `kreate: area` reference (§3.6.8),
+   `languages` lists language codes, and `option_length_max` limits every option title in code
+   points. Story tags stay where they are (goals §2): title and author are tags at the top of
+   `story.krt`.
+2. **The cast** is the artists' file. An entry names its character (`kreate: character`) and
+   lists its cues; the plugin reads the portrait, colour and voice (§12.2.5). When the cast
+   exists, a cue that a script uses and the character's entry doesn't list is a link error, and
+   so is a character without an entry.
+3. **The tag schema** is a schema without a document: one struct whose fields are the tag keys.
+   When it exists, every tag must read `KEY: VALUE` with a declared key and a value of the
+   field's type, inline logic worked out (§9.4.5). A `bytes` field marked `kreate: text`
+   is translated (§10.1.4). Without it, tags are free text.
+4. **The lock file** is written by `kreate lines` and never edited by hand (§10.2).
+
 ---
 
 ## 4. Declarations
@@ -448,8 +482,8 @@ area customer
 
 1. `var NAME = expr` declares a variable with its starting value. A line that starts with a
    name is never a declaration: it is an effect, a use or a spoken line.
-2. At folder scope, a variable lives for the whole story. Its starting value is worked out at
-   link time, under the same rules as a constant's (§4.2).
+2. At folder scope, a variable lives for the whole story. Its starting value is worked out
+   when a new story state is made (§4.2).
 3. At the top of an area (before its first card), a variable belongs to the area. Every visit
    resets it to its starting value, worked out in written order at the visit's start, after
    the `go` settings are worked out (§8.2). Its starting value may be any expression.
@@ -457,34 +491,31 @@ area customer
    follows rule 2.
 5. A variable keeps the type of its starting value (§6.3).
 
-### 4.2 Constants
+### 4.2 Starting values
 
 ```krt
-const DAYS = 3
-const START_COINS = 20
+var coins = tuning.start_coins          // a number designers tune: data (§3.6)
+function DAYS = 3                       // a name that never changes: a function
+function START_PRICE = base_price(.saffron) * 2
 ```
 
-1. `const NAME = expr` declares a value that is worked out once, when the story is linked,
-   and never changes. Assigning to a constant is an error.
-2. Its expression may use literals, items, sets, other constants, and calls of functions and
-   value built-ins, as long as everything it reaches reads only constants, literals and
-   parameters. It may not reach a variable, a history, an extern function (§4.4.7), data
-   (§3.6), or a built-in that reads the run: `@turns()`, `@times`, `@this_visit`,
-   `@picks_since`, `@choice_count()`, `@random` and `@random_item`.
-
-   ```krt
-   const START_COINS = 20
-   const START_PRICE = base_price(.saffron) * 2     // base_price reads only its parameter
-   ```
-
-3. Link-time evaluation is bounded: at most 65 536 evaluation steps per constant and the
-   function depth limit (§13.1). A cycle between constants is an error.
-4. An error names what wasn't constant and where it was reached: "`START_PRICE` calls
-   `price_of`, which reads the variable `day` (02_market_days.krt:59)".
-5. Variables at folder scope and in characters take their starting values under the same
-   rules (§4.1). An area's variables don't: they are worked out at each visit's start.
-6. Note: a value that changes over time, such as `profit`, is a function (§4.4), not a
-   constant.
+1. A folder's or a character's variable gets its starting value when a **new story state** is
+   made: a new game, a fresh story test (§11.2), or a `@reset` of its folder (§8.12).
+2. A starting value may read literals, items, sets, data (§3.6) and functions. It may not reach
+   a variable, a history, an extern function (§4.4.7), or a built-in that reads the run:
+   `@turns()`, `@times`, `@this_visit`, `@picks_since`, `@choice_count()`, `@random` and
+   `@random_item`. The linker checks what each starting value can reach; an error names what
+   it reached and where: "`coins` calls `price_of`, which reads the variable `day`
+   (02_market_days.krt:59)".
+3. Working out a starting value is bounded: at most 65 536 evaluation steps and the function
+   depth limit (§13.1).
+4. A starting value reads the data in place when the state is made: a data file the host
+   replaces later (§3.6.9) changes no variable.
+5. An area's variables are worked out at each visit's start instead, and may read anything
+   (§4.1.3).
+6. kreate has no constants. A name whose value never changes is a function without inputs
+   (`function DAYS = 3`, §4.4.5), written in capitals by convention (§18.14). A number that
+   designers or the game should change is data.
 
 ### 4.3 Enums
 
@@ -570,7 +601,7 @@ extern routine play_sound(name)
 
    After the header (its `@wait` word, rule 7, and its notes), the next token decides: a row
    start (PROSE, TAG, an identifier, a built-in, `go`, `finish`, `if`) means a body; a
-   declaration keyword (`var`, `const`, `enum`, `function`, `extern`, `routine`, `area`,
+   declaration keyword (`var`, `enum`, `function`, `extern`, `routine`, `area`,
    `character`, `actor`, `on`) or the end of the file means none. No row starts with a
    declaration keyword, so the two sets are disjoint and one token decides (§15). An `end
    routine` right after the header (a body with no rows) is an error: write the header alone.
@@ -796,8 +827,9 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
    line with its tags and notes: `mara: (stern) | You're late.`. A PROSE line without a head
    is narration.
 2. A cue is any name. The link collects the cues each character uses, at most 16 per character;
-   the dock lists them and marks a cue whose node has no animation of that name (§12.5). A cue
-   is an identifier, so it can't be one of the 32 keywords: `(bark)` is a syntax error, and
+   with a cast file (§3.7.2), each must be one of the character's cues there. The dock lists
+   them and marks a cue whose node has no animation of that name (§12.5). A cue
+   is an identifier, so it can't be one of the 31 keywords: `(bark)` is a syntax error, and
    its diagnostic suggests `(@"bark")` or another word.
 3. A `|` line after a spoken line is narration again; each spoken line names its speaker.
 4. A spoken line may be a branch (`if c: mara: | …`) or a variation choice.
@@ -812,7 +844,7 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
 2. In `x + v` and `x - v`, `v` is one term (a product): `stock - price - 1` is an error;
    write `stock = stock - price - 1`.
 3. The target must be a variable: of the folder, the current area, a character, or another
-   area by path. Assigning to a constant, a parameter, a function or a history is an error.
+   area by path. Assigning to a parameter, a function or a history is an error.
 4. The new value must have the variable's type (§6.3).
 
 ### 5.4 Uses
@@ -1115,9 +1147,9 @@ sets them again after a load.
 ### 8.2 Runs and visits
 
 1. The story **idles** until the host starts a **run**: by an event (§8.7), by `start(area,
-   settings)` (§11), or, in a stand-alone reader, at the first area written. In a folder story
-   that is the first area of `story.krt`; with none there, a stand-alone reader needs a start
-   area named.
+   settings)` (§11), or, in a stand-alone reader, at the manifest's `start` (§3.7.1), else at
+   the first area written. In a folder story that is the first area of `story.krt`; with none
+   there, a stand-alone reader needs a start area named.
 2. A **visit** is one stay in one area. It begins when an answered event, a bark, `start` or
    `go` enters the area, and ends when the run leaves it. Starting a visit:
    1. `go`'s or `start`'s settings are worked out, in the area being left;
@@ -1354,7 +1386,8 @@ end area
 
 1. `@reset(folder, …)` names up to 16 folders by path; none may be the root. For every
    declaration under each folder, its subfolders included, it sets back:
-   1. every variable (of the folder, its areas and its characters) to its starting value;
+   1. every variable (of the folder, its areas and its characters) to its starting value,
+      worked out again (§4.2);
    2. every history: the counts, last picks and visits of its cards, options and areas, and the
       visit numbers of its areas;
    3. the state of its side cards and of its variation sites (counters and shuffle orders).
@@ -1418,6 +1451,10 @@ the one just before it, or if there is none, the one just after it. A marker
 3. Inline logic in a tag is worked out when the tag is delivered: `# coins: {coins}`. Values in
    a tag print raw: `# customer: {who}` sends `ned`, in every language.
 4. Notes are not output. They go to the translation catalog and the voice scripts (§10).
+5. With a tag schema (§3.7.3), the linker checks every tag: its key must be a field of the
+   schema, and its value, as written, must read as the field's type: a number, a case of the
+   field's union by its name (`# mood: dim`), or text. A value with inline logic is checked when it is delivered; one that
+   fails is a run-time error. Story tags are checked the same way.
 
 ### 9.5 Printing values
 
@@ -1450,9 +1487,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    language doesn't have.
 3. **Notes.** A `///` NOTE belongs to the line or header above it (§5.1.4) and goes into the
    unit, as do a character's note and a card's note.
-4. **Tags are data** and are not translated, except the keys listed in the story tag
-   `# translated_tags: title`; of those only the text after the key is translated. Values in
-   an untranslated tag always print raw (§9.4.3).
+4. **Tags are data** and are not translated, except the keys whose field in the tag schema is
+   marked `kreate: text` (§3.7.3); of those only the text after the key is translated. Values
+   in an untranslated tag always print raw (§9.4.3).
 5. **Values print in the line's language** inside text: the decimal sign, item names (an item's
    ID is `item.Enum.name`), list separators.
 6. **What a translation may change.** A translated line is line text, read by the same second
@@ -1467,11 +1504,20 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
       source doesn't, or drop one where the language has one form;
    6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep; the words inside
       `{@em: …}` and `{@style(…): …}` are translated.
-7. **Language files.** A language may have files in `l10n/<code>/` with functions whose values
-   are text lines in that language (for case and gender). Only that language's lines may call
-   them.
-8. **Context conventions,** no new syntax: `# length_max: 24` after a line and
-   `# option_length_max: 48` among the story tags set length limits in code points.
+7. **Language data.** A language's grammar is data, never code. A file `l10n/<code>/NAME.ziggy`
+   **overlays** the story's data file `NAME` while that language is set: it is checked against
+   the same schema, and every read of `NAME` reads it instead. Translators fill in tables (a
+   noun's gender, its cases, its article), and the story's functions read them as any data:
+
+   ```krt fragment
+   function the(noun) = @field(nouns, noun, "definite")    // "the lantern", "die Laterne"
+   ```
+
+   A `text` field of an overlay is the language's own text, with no line ID: the overlay is
+   already in that language.
+8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
+   when the story has a tag schema), and the manifest's `option_length_max` limits every option
+   title (§3.7.1).
 9. **Data text.** A data field marked `kreate: text` (§3.6.7) is a unit like a line, with the
    data path as its owner and the rest of the field's doc comment as its note. Its bytes are
    literal, so a translation is free text, with no placeholders to keep.
@@ -1479,8 +1525,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 ### 10.2 Line IDs
 
 1. `kreate lines` gives every text line, title, character name line and data field marked
-   `kreate: text` a generated ID of five base-32 characters (`K7Q2M`), kept in
-   `l10n/lines.lock` (ID, owner path, place, fingerprint, state) and `l10n/story.pot` (the
+   `kreate: text` a generated ID of five base-32 characters (`K7Q2M`), kept in the lock file
+   `l10n/lines.ziggy` (ID, owner path, place, fingerprint, state; §3.7.4) and `l10n/story.pot` (the
    gettext template with context). IDs never appear in the source and never come from
    position.
 2. Matching is a line diff per owner (card, option, character, function, routine; for data,
@@ -1491,10 +1537,11 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    owner whose path is gone, and a new owner holding at least half of its lines (by
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
 4. The lines of an unnamed option inside an `ask` belong to the card holding the `ask`.
-5. `lines.lock` also holds a row per character, prop and story item answered by `happen`: ID,
-   path, kind, handle (or the item name the game sends). The tools compare handles with the
-   last run's rows, so a changed handle is reported against the scenes that still use it.
-   Built-in events have no rows.
+5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum:
+   ID, path, kind, handle (or the item name the game sends). The tools compare handles with
+   the last run's entries, so a changed handle is reported against the scenes that still use
+   it. An item of a Ziggy enum has no entry: the game reads its name from the same schema.
+   Built-in events have no entries.
 6. `kreate lines` must run before every commit that touches text. It prints what it did
    (`K7Q2M changed · KX4R2 new · K1X9Z retired`). An edit can be marked as needing no new
    translation (`kreate lines --minor K7Q2M`).
@@ -1523,7 +1570,7 @@ one take. Per-character voice scripts are generated from the catalog in any file
 
 The compiled story has a message table, one entry per line. A language pack is a table of the
 same length with the language's plural rules, decimal sign, list separator, direction and
-language-file functions. `set_language(code)` switches between steps; all state stays the
+data overlays (§10.1.7). `set_language(code)` switches between steps; all state stays the
 source's. A line that fails its checks never goes into the pack and falls back to the source.
 
 ---
@@ -1671,6 +1718,9 @@ unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
 4. **The sender speaks.** In a run or bark started by an event whose sending node is in the
    group of a line's speaker, that line plays on the sending node. Every other line plays on
    the speaker's body. So the copy that was hit is the one that complains.
+5. **The cast.** With a cast file (§3.7.2), the plugin shows a character's portrait in the
+   dialog box, draws its bubble and name in its colour, and plays its voice through its voice
+   setting. A cast entry's cues name the animations of the character's `AnimationPlayer`.
 ### 12.3 Events the plugin sends
 
 | Event | Sent when |
@@ -1766,7 +1816,7 @@ error, at compile or link time where it can be known.
 | Variation sites; choices per site | 16384; 16 |
 | Inline nesting | 3 braces |
 | Routine depth; function depth | 8; 32 |
-| Link-time evaluation steps per constant or starting value | 65 536 |
+| Evaluation steps per starting value | 65 536 |
 | Characters; cues per character | 256; 16 |
 | Actors (characters and props); handle length | 256; 64 bytes |
 | `on` lines; areas per line; queued events | 2048; 16; 16 |
@@ -1802,14 +1852,14 @@ error, at compile or link time where it can be known.
       `wants`; story tags or notes at the top of a file other than `story.krt`;
    2. a function used as a row, or a routine used inside an expression or function;
    3. a routine that uses itself, directly or through others;
-   4. an effect on a constant, a parameter, a function or a history; an effect `x - a - b`;
+   4. an effect on a parameter, a function or a history; an effect `x - a - b`;
    5. a row after a move in the same body;
    6. a non-side card in a character; a side card no `with` names; `with` naming a card that
       isn't a side card;
    7. a `go` setting that doesn't name a variable of the target area;
-   8. a constant, or a starting value of a folder or character variable, that reaches a
-      variable, a history or a run built-in (§4.2); the error names what it reached and where;
-      a cycle of constants; link-time evaluation over its step or depth limit;
+   8. a starting value of a folder or character variable that reaches a variable, a history,
+      an extern function or a run built-in (§4.2); the error names what it reached and where;
+      working out a starting value over its step or depth limit;
    9. an `ask` in a routine;
    10. an `extern routine` block with no rows (write the header alone);
    11. a waiting use in a routine or in a branch of a row group; a header word other than
@@ -1829,9 +1879,13 @@ error, at compile or link time where it can be known.
    on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a `bytes` value
    over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
    the declaration it should name); a path into data that the schema doesn't have, or that
-   reaches `any`, a reference field or a case of an unmarked union; a constant or starting
-   value that reaches data or an extern function.
-8. **Limits:** any limit of §13.1 that is known at compile or link time.
+   reaches `any`, a reference field or a case of an unmarked union.
+8. **Tool files (at the link):** a tool file that fails its schema; a manifest `start` that
+   names no area; with a cast, a cue a script uses that the character's entry doesn't list, a
+   character without an entry, or an entry for no character; with a tag schema, a tag whose key
+   isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/`
+   with no data file of its stem.
+9. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
 `actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
@@ -1878,12 +1932,12 @@ FLOAT    = digit { digit } "." digit { digit } .
 PUNCT    = "(" | ")" | "[" | "]" | "," | ":" | "=" | "==" | "!=" | "<" | "<=" | ">" | ">="
          | "+" | "-" | "*" | "/" .
 KEYWORD  = "actor" | "again" | "also" | "and" | "area" | "ask" | "bark" | "card"
-         | "character" | "const" | "do" | "else" | "end" | "finish" | "function" | "go"
+         | "character" | "do" | "else" | "end" | "finish" | "function" | "go"
          | "has" | "extern" | "if" | "enum" | "lacks" | "needs" | "not" | "on" | "once"
          | "or" | "routine" | "say" | "side" | "var" | "wants" | "with" .
 ```
 
-The 32 keywords. An IDENT is never a KEYWORD; `@"word"` makes any word an IDENT.
+The 31 keywords. An IDENT is never a KEYWORD; `@"word"` makes any word an IDENT.
 
 ### 14.2 Line text (second scanner)
 
@@ -1910,9 +1964,8 @@ checked by name (§7).
 
 ```ebnf
 story     = { TAG | NOTE } { top } .     (* story.krt; other files: { top }, checked at the link *)
-top       = var | const | enum | function | routine | area | character | prop | answer .
+top       = var | enum | function | routine | area | character | prop | answer .
 var       = "var" IDENT "=" expr .
-const     = "const" IDENT "=" expr .
 enum      = "enum" IDENT ":" enum_item { "," enum_item } .
 enum_item = DOT_NAME [ "=" [ "-" ] INT ] .
 function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
@@ -2051,7 +2104,7 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
   token kinds of their own, so neither joins a text run.
 - 2.4: a line starting with a line sigil is that token; any other line is code, read by its
   first keyword, name or built-in (§15).
-- 2.5: 32 keywords, reserved everywhere, escaped with `@"..."` (§2.5). A dot name is one token
+- 2.5: 31 keywords, reserved everywhere, escaped with `@"..."` (§2.5). A dot name is one token
   and never a keyword; built-ins start with `@` and reserve no names (§2.4).
 - 2.6: in code each character has one meaning (`/` is division, `.` starts a dot name). In line
   text `{ } \` are special everywhere, and `/` between text choices is the one exception.
@@ -2088,7 +2141,7 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 
 **§5 Small language, data-oriented implementation.**
 
-- 5.1: 5 line sigils, 32 keywords, one card template, the rows of §5, one inline shape with a
+- 5.1: 5 line sigils, 31 keywords, one card template, the rows of §5, one inline shape with a
   built-in head. Rare forms are built-ins, not keywords.
 - 5.2: tokens and nodes as struct-of-arrays with `u32` indices, every size limited (§13.1).
 - 5.3: the four samples are written in this design (see the top of this document), and two
@@ -2112,7 +2165,7 @@ a namespace with nothing imported, and a `.ziggy` file as a value named after it
   everything a writer types, as TigerStyle names functions" (§7: every built-in is
   snake_case, as every keyword and every name in the samples).
 
-Zig's own words are kept where kreate has the same idea: `const`, `var`, `enum` and `extern`
+Zig's own words are kept where kreate has the same idea: `var`, `enum` and `extern`
 (§2.5). Truth values match Zig with no departure: `true` and `false`, predeclared names, not
 keywords (§2.5, §6.3).
 
@@ -2160,7 +2213,7 @@ Each ink capability the design samples use, and what it becomes:
 | Multiline sequences | Variation rows: `@stopping: ROW`, then `else: ROW` lines |
 | Inline conditional `{x: a\|b}` | `{if x: a / b}` |
 | if, else-if, switch | `if C: ROW` / `else if C: ROW` / `else: ROW`, with `also:` rows |
-| `VAR`, `CONST` | `var name = value`, `const NAME = value` |
+| `VAR`, `CONST` | `var name = value`; a constant is `function NAME = value`, or data |
 | `temp` | A function without inputs, or an area variable when it must outlive a pick |
 | Arithmetic, comparisons, `and or not` | The same; `mod` is `@mod(a, b)` |
 | `&& \|\| !` | Dropped |
@@ -2219,7 +2272,7 @@ Not grammar: rules for writing that the tools and reviewers check.
    gets its own writer.
 7. **A question asked from two places** is written twice, each copy guarded with the other's
    history (§5.8.7).
-8. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 32
+8. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 31
    keywords; the diagnostic suggests `(@"bark")`, but another word reads better.
 9. **An event pool is a pile of moves.** Each event is an area of its own, its pages that area's
    cards. The pool is a shuffled area whose cards are `once` and only move. When the event's
@@ -2246,6 +2299,16 @@ Not grammar: rules for writing that the tools and reviewers check.
 11. **Profile or attempt.** Put what lasts one attempt in a folder that `@reset` names; keep what
     the profile remembers (deaths, tutorial lines, the last attempt's depth) outside it. A
     tutorial line that plays once per profile is a `once` card outside the reset folders.
+12. **A lookup by item is data.** A function that only maps each item to a value or a display
+    name (a price per spice, a name per customer) is a table: write it as data and read it in
+    one line, `function name_of(who) = @field(customers, who, "name")`. Table functions are for
+    real conditions (`if n == 0: | no coins`).
+13. **An enum the game shares is Ziggy.** Story events the game sends (`happen`), styles it
+    draws and kinds of things it holds are unions marked `/// kreate: enum` in a schema, so the
+    game's own Ziggy reader knows the same names. Enums only the story uses stay in `.krt`,
+    with explicit values where they count (`.low = 1`).
+14. **A name that never changes is a function in capitals:** `function DAYS = 3`. A number
+    that designers or the game should change is data (`tuning.start_coins`).
 
 ---
 
@@ -2268,7 +2331,7 @@ something to show.
 **A card** has a name and ends with `end card`. A line starting with `|` is narration; a line
 starting with a name and `:` is spoken by that character, with an optional cue for the actor.
 A `|` line right after a spoken line is narration again: every spoken line names its speaker.
-A cue is any word except the 32 keywords (`(barking)`, not `(bark)`):
+A cue is any word except the 31 keywords (`(barking)`, not `(bark)`):
 
 ```krt fragment
 card greeting
@@ -2419,9 +2482,9 @@ Details the round-8 decisions didn't spell out, settled while writing this spec.
 8. The event queue holds 16 events; one more is refused as `busy` (§8.7.5).
 9. `on happen(.x)` is per level: the loaded level's line, else the root's (§8.9.3).
 10. A bark without a speaker is shown as the game chooses (§12.2.3).
-11. Constants are worked out at link time and may call functions and value built-ins that
-    read only constants, literals and parameters; folder and character variables' starting
-    values follow the same rules (§4.2).
+11. Starting values of folder and character variables are worked out when a new story state
+    is made, and may read data and functions but no state (§4.2). This replaced constants on
+    2026-12-13 (issue f572066).
 12. Built-ins come in three classes: values, text forms and markers (§6.2).
 13. `true` and `false` are predeclared names, not keywords (§2.5).
 14. An extern routine may be declared without a body: it then does nothing when unbound
@@ -2445,6 +2508,15 @@ Settled on 2026-12-13 while writing the card-game additions (issue 1472d6b), for
 22. The roguelike's playthrough is an **attempt**, so that **run** keeps meaning one
     conversation (§8.12).
 23. Event settings must name variables every area of the answer line declares (§8.7.7).
+
+Decided on 2026-12-13 in the review of Ziggy as kreate's data language (issue f572066):
+
+24. No inline Ziggy in `.krt` files; a single-file story's data stands beside it, alone in its
+    folder (§3.1.1).
+25. `const` is dropped; starting values are worked out with each new story state (§4.2).
+26. Language files hold data overlays, never code (§10.1.7).
+27. The tool files `story.ziggy`, `cast.ziggy`, `tags.ziggy-schema` and `l10n/lines.ziggy`
+    follow schemas kreate ships (§3.7); story tags stay for title and author.
 
 ---
 
@@ -2471,3 +2543,6 @@ needed to read this spec.
   1472d6b and its sub-issues). Ziggy data, extern functions, waiting routines, resets, random
   streams, event settings and styles came from it, with the samples
   [cabin/](../samples/cabin/) and [stair/](../samples/stair/).
+- Ziggy as the data language, 2026-12-13: a review of the whole design moved what is data
+  out of the scripts (issue f572066): constants, lookup tables, language files, tag
+  conventions, presentation and the lock file.

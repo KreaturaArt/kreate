@@ -1,0 +1,47 @@
+$ = Lines
+
+/// The lock file, l10n/lines.ziggy (spec §3.7.4, §10.2), written by `kreate lines`.
+/// Never edit it by hand.
+struct Lines {
+    lines: []Line,
+    declarations: []Declaration,
+
+    /// One line ID: a text line, title, name line or data text field.
+    struct Line {
+        id: bytes,
+        /// The path of the card, option, character, function, routine or data entry
+        /// that holds the line.
+        owner: bytes,
+        /// The line's place within its owner, from 1; null once retired.
+        place: ?int,
+        /// The source text's fingerprint; null once retired.
+        fingerprint: ?bytes,
+        state: State,
+        /// The owner the ID moved from, when its owner was moved (spec §10.2.3).
+        moved_from: ?bytes,
+    }
+
+    /// A declaration the engine sees: a character, a prop or a `happen` item of a
+    /// .krt enum. A character's ID is its name line's ID.
+    struct Declaration {
+        id: bytes,
+        path: bytes,
+        kind: Kind,
+        /// What a scene holds (a Godot group), or the name the game sends.
+        handle: bytes,
+        state: State,
+    }
+
+    union State {
+        ok,
+        changed,
+        new,
+        retired,
+    }
+
+    union Kind {
+        character,
+        prop,
+        item,
+    }
+}

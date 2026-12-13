@@ -126,7 +126,8 @@ rule out, with evidence.
 
 ## 6. Data in Ziggy
 
-1. A `.ziggy` file joins the folder it is in, as a `.krt` file does, and no line names it. Its
+1. A `.ziggy` file joins the folder it is in, as a `.krt` file does; a single-file story's data
+   files stand beside it and join its scope. No line names a data file. Its
    document is a read-only value named after the file's stem, as a subfolder is named after
    its folder: `cards.ziggy` is `cards`, read as `cards.stoat.attack`.
 2. A schema's unions marked `/// kreate: enum` are story enums. Their items share the
@@ -164,7 +165,7 @@ and barks, reviewed the result and settled the final design. The reference desig
   dotted paths (`market.wren`, `pier.gulls`). A story is a folder, or a single file; each
   subfolder is a namespace (`market.square`) and each `.ziggy` file a value named after it
   (`cards`), and no line names another file. Globals
-  (variables, constants, functions, routines, areas, characters, props) share the scope of
+  (variables, functions, routines, areas, characters, props, data files) share the scope of
   the folder they are written in; an area's variables, cards and named options share the
   area's, and a character's variables and side cards share the character's. Each kind of
   reference has its own form: `a.b` is a value, `f(...)` a call, `@f(...)` a built-in, `go a`
