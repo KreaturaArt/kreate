@@ -73,7 +73,7 @@ done
 for test in $(find samples -name '*.krtest' | sort); do
   story=$(dirname "$(dirname "$test")")
   grep -E '^data [A-Za-z_.]+ "[^"]+"' "$test" | while read -r _ path file; do
-    file=${file//\"/}
+    file=$(printf '%s' "$file" | tr -d '"')
     schema="$story/$(echo "$path" | tr . /).ziggy-schema"
     "$ziggy" check --schema="$schema" "$story/$file" || { echo "error: $test: $file"; exit 1; }
   done || status=1
