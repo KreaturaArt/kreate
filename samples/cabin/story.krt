@@ -14,6 +14,7 @@
 //         story.krt              this file: the profile, the Keeper, Wick, losses
 //         cards.ziggy            the cards: names, flavour text, power, health, voice
 //         cards.ziggy-schema     their schema; `union CardKind`, marked `/// kreate: enum`
+//         game.ziggy-schema      the names shared with the game: Moment, Style, Purpose
 //         cast.ziggy             how the Keeper and Wick look and sound; their cues
 //         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
 //         table/                 namespace `table`, scene table.tscn: one attempt
@@ -32,9 +33,8 @@
 # title: The Cabin Table
 # author: kreate samples
 
-enum Moment: .attempt_begins, .round_begins, .sacrificed, .player_lost, .reached_embers
-enum Style: .shake, .ember, .slow
-enum Purpose: .warm, .feed
+// Moment, Style and Purpose are shared with the game: they are declared in
+// game.ziggy-schema (guide rule 18.13).
 
 var deaths = 0
 var keepsake_name = ""

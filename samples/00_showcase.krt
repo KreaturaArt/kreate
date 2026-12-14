@@ -5,8 +5,8 @@
 /// A two-minute scene for the syntax highlighting sample.
 
 enum Spice: .saffron, .pepper = 2, .clove = -1
-function START_COINS = 20
-var coins = START_COINS
+function start_coins = 20
+var coins = start_coins
 var carrying = []
 var asked = false
 

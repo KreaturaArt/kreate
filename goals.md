@@ -127,9 +127,10 @@ rule out, with evidence.
 ## 6. Data in Ziggy
 
 1. A `.ziggy` file joins the folder it is in, as a `.krt` file does; a single-file story's data
-   files stand beside it and join its scope. No line names a data file. Its
-   document is a read-only value named after the file's stem, as a subfolder is named after
-   its folder: `cards.ziggy` is `cards`, read as `cards.stoat.attack`.
+   files stand beside it and join its scope. No line names a data file. Its document is a
+   read-only value named after the file's stem, as a subfolder is named after its folder:
+   `cards.ziggy` is `cards`, read as `cards.stoat.attack`. The tool files of spec §3.7 and the
+   files under `l10n/` and `tests/` are not data files.
 2. A schema's unions marked `/// kreate: enum` are story enums. Their items share the
    story-wide item namespace (`.stoat`).
 3. Reading Ziggy data changes nothing, so it is allowed in conditions and trial runs.

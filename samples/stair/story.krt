@@ -16,6 +16,7 @@
 //         relics.ziggy-schema    `union RelicId` is marked `/// kreate: enum`; `Rarity` is data
 //         events.ziggy           the rooms: their area, flight and weight, for the game
 //         events.ziggy-schema    `/// kreate: area` fields, checked by the linker
+//         game.ziggy-schema      the names shared with the game: Moment, Foe, Purpose
 //         story.ziggy            the manifest: start area, languages, option length
 //         shallows/              namespace `shallows`: the first flight's rooms
 //             shallows.krt
@@ -35,9 +36,8 @@
 # title: The Drowned Stair
 # author: kreate samples
 
-enum Moment: .attempt_begins, .attempt_ended
-enum Foe: .pit_brutes
-enum Purpose: .remove
+// Moment, Foe and Purpose are shared with the game: they are declared in
+// game.ziggy-schema (guide rule 18.13).
 
 // The profile: what Old Morrow remembers across attempts.
 var attempts = 0

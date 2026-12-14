@@ -7,7 +7,7 @@ enum Spice: .saffron, .pepper = -1
 //                            ^ operator
 //                               ^ number
 
-function START = 20
+function start = 20
 //       ^ function
 //               ^ number
 

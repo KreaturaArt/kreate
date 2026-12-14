@@ -380,6 +380,13 @@ struct Cards {
    field, or a map's entry whose key is an identifier (`cards.moth.power`). `@field(value,
    key, …)` steps by keys worked out at run time, one step per key: an item (by its name), a
    text, or a whole number for an array, counted from 0 (§7).
+
+   The linker checks `@field` against the schema wherever it can: a literal key (a string, a
+   whole number, an item) must name a field, entry or element the schema has; a key whose
+   type is an enum is proven to always find one when the struct has a field for every case
+   of the enum (`@field(cards, kind)`, with a field per case of `CardKind`). Only a key it
+   can't prove, such as a whole number into an array or a text from a variable, is checked
+   at run time (§13.3.7).
 3. **Markers.** A marker is the first doc comment line of a field or a union, exactly
    `/// kreate: KIND`. There are four kinds:
 
@@ -418,7 +425,30 @@ struct Cards {
    written `.moth`, as in kreate. A field typed with a marked union holds an item, and needs no
    marker of its own. An unmarked union (`union Rarity { common, rare }`) is plain data: its
    cases are not items, so they can't clash with the story's. An enum that data uses is
-   declared once, in the schema; `.krt` files use it by name.
+   declared in a schema; `.krt` files use it by name.
+
+   A marked union may stand in several schemas, as Ziggy schemas can't import one another,
+   when its cases are the same, in the same order: the linker merges the declarations into one
+   enum and reports any difference at each place.
+
+   An **enum schema** is a `NAME.ziggy-schema` with no document beside it (other than the tag
+   schema, §3.7.3): its root struct has no fields and declares only marked unions. It adds
+   their enums to the story and names no value. It holds the names the game and the story
+   share (§18.13):
+
+   ```ziggy-schema
+   $ = Game
+
+   /// The names the game and the story share.
+   struct Game {
+       /// kreate: enum
+       /// The story's own events, sent with `happen`.
+       union Moment {
+           attempt_begins,
+           attempt_ended,
+       }
+   }
+   ```
 6. **Reading changes nothing.** Data may be read in `needs`, `wants`, functions, trial runs,
    dispatch and starting values (§4.2.2).
 7. **Translation.** A field marked `kreate: text` holds text the reader sees. `kreate lines`
@@ -501,8 +531,8 @@ area customer
 
 ```krt
 var coins = market.start_coins          // a number designers tune: data (§3.6)
-function DAYS = 3                       // a name that never changes: a function
-function START_PRICE = base_price(.saffron) * 2
+function days = 3                       // a name that never changes: a function
+function start_price = base_price(.saffron) * 2
 ```
 
 1. A folder's or a character's variable gets its starting value when a **new story state** is
@@ -523,7 +553,7 @@ function START_PRICE = base_price(.saffron) * 2
 5. An area's variables are worked out at each visit's start instead, and may read anything
    (§4.1.3).
 6. kreate has no constants. A name whose value never changes is a function without inputs
-   (`function DAYS = 3`, §4.4.5), written in capitals by convention (§18.14). A number that
+   (`function days = 3`, §4.4.5), named like every other name (§18.14). A number that
    designers or the game should change is data (`market.start_coins` in
    [02_market_days/](../samples/02_market_days/02_market_days.krt)).
 
@@ -883,7 +913,7 @@ a branch of a row group: the run can only wait where a save can name the place (
 
 ```krt fragment
     if day == 1: | The first morning of the fair.
-    else if day == DAYS: | The last morning.
+    else if day == days: | The last morning.
     else: | Day {day}. The sign swung in the breeze.
 
     if mara.trust >= 1: mara: (warm) | Glad it's you.
@@ -1516,17 +1546,19 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
       source doesn't, or drop one where the language has one form;
    6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep; the words inside
       `{@em: …}` and `{@style(…): …}` are translated.
-7. **Language data.** A language's grammar is data, never code. A file `l10n/<code>/NAME.ziggy`
-   **overlays** the story's data file `NAME` while that language is set: it is checked against
-   the same schema, and every read of `NAME` reads it instead. Translators fill in tables (a
+7. **Language data.** A language's grammar is data, never code. A file under `l10n/<code>/`
+   **overlays** the story's data file at the same path while that language is set
+   (`l10n/de/table/nouns.ziggy` overlays `table/nouns.ziggy`): it is checked against the same
+   schema, and every read of that data file reads it instead. Translators fill in tables (a
    noun's gender, its cases, its article), and the story's functions read them as any data:
 
    ```krt fragment
    function the(noun) = @field(nouns, noun, "definite")    // "the lantern", "die Laterne"
    ```
 
-   A `text` field of an overlay is the language's own text, with no line ID: the overlay is
-   already in that language.
+   Text the reader sees is translated in the catalog, never in an overlay: a data file that has
+   an overlay may hold no field marked `kreate: text` (§13.2.8). Keep grammar tables (gender,
+   cases, articles) in data files of their own.
 8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
    when the story has a tag schema), and the manifest's `option_length_max` limits every option
    title (§3.7.1).
@@ -1538,10 +1570,10 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 
 1. `kreate lines` gives every text line, title, character name line, data field marked
    `kreate: text`, and the text of a tag whose key is marked `kreate: text` in the tag schema
-   (owned by the line's owner) a generated ID of five base-32 characters (`K7Q2M`), kept in the lock file
-   `l10n/lines.ziggy` (ID, owner path, place, fingerprint, state; §3.7.4) and `l10n/story.pot`
-   (the gettext template with context). IDs never appear in the source and never come from
-   position.
+   (owned by the line's owner) a generated ID of five base-32 characters (`K7Q2M`), kept in
+   the lock file `l10n/lines.ziggy` (ID, owner path, place, fingerprint, state; §3.7.4) and
+   `l10n/story.pot` (the gettext template with context). IDs never appear in the source and
+   never come from position.
 2. Matching is a line diff per owner (card, option, character, function, routine; for data,
    the struct or map entry that holds the field): an unchanged or moved line keeps its ID; a
    line edited in place keeps its ID and turns *changed*; anything else is new; a retired ID
@@ -1903,12 +1935,14 @@ error, at compile or link time where it can be known.
    over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
    the declaration it should name); a path into data that the schema doesn't have, or that
    reaches `any`, a reference field or a case of an unmarked union; a single-file story's
-   folder that holds data files and a second `.krt` file (§3.1.1).
+   folder that holds data files and a second `.krt` file (§3.1.1); a marked union declared in
+   two schemas with different cases or order; an enum schema with a field or an unmarked
+   union; a `@field` key the schema shows can't be found (§3.6.2).
 8. **Tool files (at the link):** a tool file that fails its schema; a manifest `start` that
    names no area; with a cast, a cue a script uses that the character's entry doesn't list, a
    character without an entry, or an entry for no character; with a tag schema, a tag whose key
    isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/`
-   with no data file of its stem.
+   with no data file at its path, or overlaying a data file that has a `kreate: text` field.
 9. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
@@ -1923,8 +1957,9 @@ these as information (§12.5.2).
 4. A limit exceeded (cards per step, depth, sizes).
 5. Glue between two speakers' lines.
 6. An extern function's returned value of another type than its fallback's.
-7. `@field` with a key the data value doesn't have, or reaching a case of an unmarked union,
-   `any` or a reference field (§3.6.4); reading a `null`; printing a data value.
+7. `@field` with a key the data value doesn't have, where the linker couldn't prove it (§3.6.2),
+   or reaching a case of an unmarked union, `any` or a reference field (§3.6.4); reading a
+   `null`; printing a data value.
 8. A `@reset` of the folder that holds the current area.
 9. A tag value with inline logic that fails the tag schema when it is delivered (§9.4.5).
 10. Working out a starting value over its step or depth limit (§4.2.3).
@@ -2333,11 +2368,13 @@ Not grammar: rules for writing that the tools and reviewers check.
     one line, `function name_of(who) = @field(customers, who, "name")`. Table functions are for
     real conditions (`if n == 0: | no coins`).
 13. **An enum the game shares is Ziggy.** Story events the game sends (`happen`), styles it
-    draws and kinds of things it holds are unions marked `/// kreate: enum` in a schema, so the
-    game's own Ziggy reader knows the same names. Enums only the story uses stay in `.krt`,
+    draws and kinds of things it holds are unions marked `/// kreate: enum` in a schema, often
+    an enum schema of their own (`game.ziggy-schema`, §3.6.5), so the game's own Ziggy reader
+    knows the same names. Enums only the story uses stay in `.krt`,
     with explicit values where they count (`.low = 1`).
-14. **A name that never changes is a function in capitals:** `function DAYS = 3`. A number
-    that designers or the game should change is data (`tuning.start_coins`).
+14. **A name that never changes is a function without inputs,** in snake_case like every other
+    name: `function days = 3`. A number that designers or the game should change is data
+    (`market.start_coins`).
 
 ---
 
@@ -2551,6 +2588,16 @@ Decided on 2026-12-13 in the review of Ziggy as kreate's data language (issue f5
 26. Language files hold data overlays, never code (§10.1.7).
 27. The tool files `story.ziggy`, `cast.ziggy`, `tags.ziggy-schema` and `l10n/lines.ziggy`
     follow schemas kreate ships (§3.7); story tags stay for title and author.
+
+Decided on 2026-12-14 in the review of the Ziggy route (issue 236b2c6):
+
+28. Tool files and the files under `l10n/` and `tests/` are not data files (goals §6.1).
+29. Names that never change are snake_case like every other name (§18.14).
+30. Enums the game shares live in enum schemas (§3.6.5); a marked union may be declared in
+    several schemas when the declarations agree.
+31. Overlays match their data file by path; marked text is translated only in the catalog
+    (§10.1.7).
+32. The linker checks `@field` against the schemas and proves enum keys total (§3.6.2).
 
 ---
 

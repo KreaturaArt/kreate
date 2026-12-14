@@ -4,8 +4,8 @@ Variables, and names that never change as functions without inputs
 
 var coins = 7
 var carrying = .ribbon
-function DAYS = 3
-function START_PRICE = base_price(.saffron) * 2
+function days = 3
+function start_price = base_price(.saffron) * 2
 
 --------------------------------------------------------------------------------
 
@@ -67,7 +67,7 @@ One-line functions
 ================================================================================
 
 function price_of(spice) = base_price(spice) + day
-function profit = coins - START_COINS
+function profit = coins - start_coins
 function stall_name = | Wren's Spice Stall
 /// The sign above the stall.
 

@@ -1,0 +1,24 @@
+$ = Game
+
+/// The names the game and the story share (spec §3.6.5, guide rule 18.13): an enum
+/// schema, with no document. The game's own Ziggy reader reads the same names.
+struct Game {
+    /// kreate: enum
+    /// The game's moments, sent with `happen`.
+    union Moment {
+        attempt_begins,
+        attempt_ended,
+    }
+
+    /// kreate: enum
+    /// The fights the game plays, as `fight(.pit_brutes)`.
+    union Foe {
+        pit_brutes,
+    }
+
+    /// kreate: enum
+    /// Why the game shows its card picker, as `choose_card(.remove)`.
+    union Purpose {
+        remove,
+    }
+}
