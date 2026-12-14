@@ -1,0 +1,127 @@
+// story.krt: the root of the road sample. A run along the salt road: a map of
+// stops drawn as you walk it, card games at a table between them, and a
+// Cartographer who comments on everything. Parsed by tree-sitter-kreate; its
+// behaviour is checked by reading only, as no runtime exists yet.
+//
+// The Zig core owns every rule: the map, the deck, the fights, rewards, gold
+// and HP, which event comes next (events.ziggy), and what each choice does
+// (outcomes.ziggy). The story only speaks. A choice names its outcome,
+// `apply(.pay_toll)`, and the core applies it, shows its own screens if the
+// outcome needs them, and resumes the story. Writers never do arithmetic.
+//
+//     road/
+//         story.krt              this file: the profile, the Cartographer, the moments
+//         game.ziggy-schema      the names shared with the core: Moment, NodeKind
+//         cards.ziggy            the cards' names, for lines that name a card
+//         outcomes.ziggy         what each choice costs and gives; the core applies it
+//         events.ziggy           which event areas the core may start, by node and weight
+//         cast.ziggy             how the Cartographer looks and sounds
+//         trail/                 namespace `trail`, scene trail.tscn: one run's events
+//             trail.krt
+//         tests/road.krtest      a run, an event, a sacrifice, a loss and the next run
+//
+// The core sends its moments with settings: `happen(.node_entered, kind = .rest)`,
+// `happen(.card_sacrificed, spent = .eel)`. The story answers with barks, which
+// never stop play, so the Cartographer can talk during a fight.
+
+# title: The Salt Road
+# author: kreate samples
+
+var runs = 0
+
+// What a line needs to know, in one line each: names and numbers come from data.
+function card_name(kind) = @field(cards, kind, "name")
+function gold_cost(outcome) = -@field(outcomes, outcome, "gold")
+function hp_cost(outcome) = -@field(outcomes, outcome, "hp")
+function hp_gain(outcome) = @field(outcomes, outcome, "hp")
+
+// What the story asks the core. The values are the fallbacks for a test.
+extern function gold = 50
+
+// The one thing the story tells the core: apply this outcome. The core changes gold
+// and HP, shows its reward or card picker if the outcome has one, and resumes.
+extern routine apply(outcome) @wait
+/// The core applies the outcome from outcomes.ziggy and calls resume() when done.
+
+character cartographer
+    | The Cartographer
+    /// Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    actor "Cartographer"
+end character
+
+// --------------------------------------------------------------- a run begins
+
+on happen(.run_begins): run_begins
+
+area run_begins
+
+card begin again
+    @reset(trail)
+    runs + 1
+    if runs == 1: cartographer: (warm) | A blank map. My favourite kind.
+    else: cartographer: (dry) | Again? I'll sharpen the pencil.
+end card
+
+end area
+
+// --------------------------------------------------------------- on the map
+
+// The core says which kind of stop the player reached. The first rest ever gets
+// its own line, once per profile; every other stop gets a short remark.
+on happen(.node_entered): arrival
+
+area arrival bark
+    var kind = .fight
+
+card first_rest once
+    needs kind == .rest
+    cartographer: (warm) | A fire. Rest here, and the road forgets a little of what it took.
+    /// Plays once per profile: the first rest site the player ever reaches.
+end card
+
+card fight
+    needs kind == .fight
+    @shuffle: cartographer: (intrigued) | Someone waits at the table.
+    else: cartographer: (intrigued) | Cards out. Let's see what you drew.
+end card
+
+card boss
+    needs kind == .boss
+    cartographer: (dry) | The edge of the map. Nobody draws past it.
+end card
+
+card elsewhere
+    @shuffle: cartographer: (dry) | Mm.
+    else: cartographer: (dry) | I'll ink that in later.
+end card
+
+end area
+
+// --------------------------------------------------------------- at the table
+
+on happen(.card_sacrificed): sacrifice
+
+area sacrifice bark
+    var spent = .gull
+
+card first once
+    cartographer: (intrigued) | You gave one up to play another. I'll draw it as a tiny grave.
+end card
+
+card any
+    cartographer: (dry) | Farewell, {card_name(spent)}.
+end card
+
+end area
+
+// --------------------------------------------------------------- a run ends
+
+on happen(.run_lost): run_lost
+
+area run_lost
+
+card lost again
+    cartographer: (warm) | The road ends here, this time. I'll keep the map.
+end card
+
+end area

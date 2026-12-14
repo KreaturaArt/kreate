@@ -1,0 +1,5 @@
+// cards.ziggy: the cards' names, read by the story as `cards`.
+.gull = .{ .name = "Gull" },
+.crab = .{ .name = "Crab" },
+.eel = .{ .name = "Eel" },
+

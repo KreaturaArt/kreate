@@ -1,0 +1,8 @@
+// events.ziggy: the events of the road, for the core's picker.
+{
+    "toll_bridge": .{ .area = "trail.toll_bridge", .kind = .event, .weight = 3 },
+    "drowned_shrine": .{ .area = "trail.drowned_shrine", .kind = .event, .weight = 2 },
+    "card_reader": .{ .area = "trail.card_reader", .kind = .event, .weight = 1 },
+    "campfire": .{ .area = "trail.campfire", .kind = .rest, .weight = 1 },
+}
+

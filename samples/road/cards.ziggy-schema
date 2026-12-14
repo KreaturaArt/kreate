@@ -1,0 +1,23 @@
+$ = Cards
+
+/// The cards, as far as the story needs them: their names. The Zig core keeps
+/// their power, cost and rules in its own data.
+struct Cards {
+    gull: Card,
+    crab: Card,
+    eel: Card,
+
+    struct Card {
+        /// kreate: text 16
+        /// The name on the card's banner.
+        name: bytes,
+    }
+
+    /// kreate: enum
+    /// The cards' kinds, sent as `happen(.card_sacrificed, spent = .eel)`.
+    union CardKind {
+        gull,
+        crab,
+        eel,
+    }
+}

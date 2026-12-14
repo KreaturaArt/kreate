@@ -22,6 +22,8 @@ pub const all = [_]Sample{
     sample("stair/story.krt"),
     sample("stair/shallows/shallows.krt"),
     sample("stair/depths/depths.krt"),
+    sample("road/story.krt"),
+    sample("road/trail/trail.krt"),
 };
 
 fn sample(comptime path: []const u8) Sample {

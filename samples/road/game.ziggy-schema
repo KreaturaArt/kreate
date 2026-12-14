@@ -1,0 +1,24 @@
+$ = Game
+
+/// The names the Zig core and the story share (spec §3.6.5): an enum schema, with
+/// no document. The core's own Ziggy reader reads the same names.
+struct Game {
+    /// kreate: enum
+    /// The core's moments, sent with `happen`.
+    union Moment {
+        run_begins,
+        node_entered,
+        card_sacrificed,
+        run_lost,
+    }
+
+    /// kreate: enum
+    /// The kinds of stop on the map, sent as `happen(.node_entered, kind = .rest)`.
+    union NodeKind {
+        fight,
+        event,
+        rest,
+        shop,
+        boss,
+    }
+}

@@ -1,7 +1,7 @@
 # Samples
 
 The kreate samples the language was evaluated with, written in the final design
-([design/spec.md](../design/spec.md)). Each but the showcase, cabin/ and stair/ rewrites an
+([design/spec.md](../design/spec.md)). Each but the showcase, cabin/, stair/ and road/ rewrites an
 ink original from [design/](../design/README.md) and keeps its text and the behaviour a player
 sees.
 
@@ -13,6 +13,7 @@ sees.
 | [03_lighthouse_night/](03_lighthouse_night/03_lighthouse_night.krt) | [03_lighthouse_night.ink](../design/03_lighthouse_night.ink) | enums and item sets, set operations, the `@` built-ins over items, room names as data |
 | [story/](story/) | [04_lantern_fair.ink](../design/04_lantern_fair.ink) | a story in three levels (harbour, market, fair): characters, props, game events, barks |
 | [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles |
+| [road/](road/) | none | a run along a map of stops with a narrator at the card table, the rules all in a Zig core: one `apply(outcome)` per choice, numbers from `outcomes.ziggy`, moments with settings answered by barks |
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,

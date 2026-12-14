@@ -1,0 +1,7 @@
+// outcomes.ziggy: what each event choice does, applied by the Zig core.
+.pay_toll = .{ .gold = -15, .hp = 0, .reward = .nothing },
+.wade_across = .{ .gold = 0, .hp = -6, .reward = .nothing },
+.take_coin = .{ .gold = 25, .hp = 0, .reward = .curse },
+.offer_card = .{ .gold = 0, .hp = 0, .reward = .relic_for_a_card },
+.rest_by_fire = .{ .gold = 0, .hp = 12, .reward = .nothing },
+

@@ -1,0 +1,39 @@
+// road.krtest: one run of the salt road and the start of the next (spec §11.2).
+// The test runner stands in for the Zig core: it records `apply`, which waits
+// until `resume`. Lines from @shuffle are checked by speaker and cue only.
+// Checked by reading only: no runtime exists yet.
+
+seed 5
+level trail
+
+// A run begins; the core reaches an event stop.
+send happen(.run_begins)
+expect cartographer: (warm) | A blank map. My favourite kind.
+expect ended
+send happen(.node_entered, kind = .event)
+expect cartographer: (dry)
+
+// The core picked the toll bridge and starts it.
+start trail.toll_bridge
+expect | A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
+expect options: "Pay the toll (15 gold)", "Climb down and wade across (lose 6 HP)"
+pick "Pay the toll (15 gold)"
+expect wait apply(.pay_toll)
+resume
+expect | She nods you across without looking up.
+expect ended
+
+// At the table: the first sacrifice ever, then another.
+send happen(.card_sacrificed, spent = .eel)
+expect cartographer: (intrigued) | You gave one up to play another. I'll draw it as a tiny grave.
+send happen(.card_sacrificed, spent = .crab)
+expect cartographer: (dry) | Farewell, Crab.
+
+// The run is lost; the next one begins, and the Cartographer remembers.
+send happen(.run_lost)
+expect cartographer: (warm) | The road ends here, this time. I'll keep the map.
+expect ended
+send happen(.run_begins)
+expect cartographer: (dry) | Again? I'll sharpen the pencil.
+expect ended
+expect var runs == 2

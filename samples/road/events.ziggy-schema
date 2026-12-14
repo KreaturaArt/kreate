@@ -1,0 +1,25 @@
+$ = {:}Event
+
+/// An event the core may start. At an event stop, the core keeps the events of the
+/// stop's kind whose area would draw (`would_draw`), picks one by weight, and
+/// starts its area. The story never reads this file.
+struct Event {
+    /// kreate: area
+    /// The area the core starts; the linker checks that it exists.
+    area: bytes,
+    /// The kind of stop it appears at.
+    kind: NodeKind,
+    /// How often it comes up, against the other events of its kind.
+    weight: int,
+
+    /// kreate: enum
+    /// The kinds of stop: declared again as in game.ziggy-schema, which the linker
+    /// merges into one enum (spec §3.6.5).
+    union NodeKind {
+        fight,
+        event,
+        rest,
+        shop,
+        boss,
+    }
+}

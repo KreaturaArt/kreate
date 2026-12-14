@@ -1,0 +1,38 @@
+$ = Outcomes
+
+/// What each choice of an event does. The Zig core applies an outcome when the
+/// story says `apply(.pay_toll)`; the story reads its numbers only for titles.
+/// A designer tunes the numbers here and never opens a script.
+struct Outcomes {
+    pay_toll: Outcome,
+    wade_across: Outcome,
+    take_coin: Outcome,
+    offer_card: Outcome,
+    rest_by_fire: Outcome,
+
+    struct Outcome {
+        /// Gold gained; negative when paid.
+        gold: int,
+        /// HP gained; negative when lost.
+        hp: int,
+        /// What the core does beyond gold and HP. Plain data: the story never reads it.
+        reward: Reward,
+    }
+
+    union Reward {
+        nothing,
+        curse,
+        relic_for_a_card,
+        upgrade_card,
+    }
+
+    /// kreate: enum
+    /// The outcomes by name, as the story writes them.
+    union OutcomeId {
+        pay_toll,
+        wade_across,
+        take_coin,
+        offer_card,
+        rest_by_fire,
+    }
+}
