@@ -8,7 +8,8 @@
 // sets back (§8.12), commentary barks keyed by event settings (§8.7.7),
 // tutorial lines that play once per profile, a talking card, waiting extern
 // routines for staging and for the game's own screens (§4.5.7), extern
-// functions (§4.4.7), and text styles (§6.2).
+// functions (§4.4.7), text styles (§6.2), and counted card names from data
+// (`kreate: plural`, `@plural_of`, §3.6.7).
 //
 //     cabin/
 //         story.krt              this file: the profile, the Keeper, Wick, losses
@@ -58,10 +59,13 @@ extern routine add_keepsake(name)
 // A card's name, as the player reads it: data, read in one line (guide rule
 // 18.12), so the lines say `{card_name(spent)}`.
 function card_name(kind) = @field(cards, kind, "name")
+// A card counted: "1 hare", "3 hares", in every language's own plural forms.
+function card_count(kind, n) = | {n} {@plural_of(n, @field(cards, kind, "plural"))}
 
 // What the story asks the game. The values are the fallbacks for a test or a
 // reader without a game.
 extern function candles_left = 2
+extern function deck_count(kind) = 1
 
 character keeper
     | The Keeper

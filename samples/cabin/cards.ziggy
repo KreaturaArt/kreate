@@ -3,6 +3,7 @@
 .moth = .{
     .name = "Wick",
     .flavor = "It loves the candle more than it fears it.",
+    .plural = ["Wick", "Wicks"],
     .kind = .moth,
     .power = 0,
     .health = 1,
@@ -12,6 +13,7 @@
 .adder = .{
     .name = "Adder",
     .flavor = "Patient. Then not.",
+    .plural = ["adder", "adders"],
     .kind = .adder,
     .power = 1,
     .health = 1,
@@ -21,6 +23,7 @@
 .hare = .{
     .name = "Hare",
     .flavor = "Gone before you count it.",
+    .plural = ["hare", "hares"],
     .kind = .hare,
     .power = 1,
     .health = 2,
@@ -30,6 +33,7 @@
 .raven = .{
     .name = "Raven",
     .flavor = "It keeps what the others drop.",
+    .plural = ["raven", "ravens"],
     .kind = .raven,
     .power = 2,
     .health = 2,

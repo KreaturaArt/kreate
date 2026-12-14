@@ -51,6 +51,7 @@ card warm
             also: lose_card(chosen)
         else: | {card_name(chosen)} comes back stronger.
             also: strengthen(chosen)
+        | You hold {card_count(chosen, deck_count(chosen))} now.
 
     do ? Walk on
         finish

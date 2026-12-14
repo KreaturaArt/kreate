@@ -390,13 +390,14 @@ struct Cards {
    can't prove, such as a whole number into an array or a text from a variable, is checked
    at run time (§13.3.7).
 3. **Markers.** A marker is the first doc comment line of a field or a union, exactly
-   `/// kreate: KIND`. There are four kinds:
+   `/// kreate: KIND`. There are five kinds:
 
    | Marker | Stands on | Means |
    |---|---|---|
    | `kreate: text` | a `bytes` or `?bytes` field | text the reader sees, translated (rule 7) |
    | `kreate: area` | a `bytes` or `?bytes` field | a kreate path to an area (rule 8) |
    | `kreate: character` | a `bytes` or `?bytes` field | a kreate path to a character (rule 8) |
+   | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
    | `kreate: enum` | a union whose cases have no payload | a story enum (rule 5) |
 
    A marker on any other type, an unknown kind, a second marker, or a doc line that comes close
@@ -415,6 +416,7 @@ struct Cards {
    | `bool` | truth value |
    | `bytes` | text, at most 1024 bytes, never translated |
    | `bytes` marked `text` | text in the line's language (rule 7) |
+   | `[]bytes` marked `plural` | a **plural text**: printed only through `@plural_of(n, forms)` (rule 7) |
    | a case of a union marked `enum` | a one-item set: an item (rule 5) |
    | a case of an unmarked union | not a value: an error where it is reached |
    | struct, map (`{:}T`), array (`[]T`) | a data value: read with paths and `@field`; a map's or array's entries counted with `@count` |
@@ -459,6 +461,13 @@ struct Cards {
    newline in it (a Ziggy `\\` multiline string) is a **line break** inside one printed line,
    which the host draws (§9.1.5); the translation may break its lines elsewhere. An unmarked
    `bytes` field is data and never translated, like a quoted string (§2.4.4).
+
+   A field marked `kreate: plural` holds a name that is counted: the source language's forms
+   in CLDR order (§10.1.2), for English one and other, `.plural = ["hare", "hares"]`. It is one
+   unit with one line ID, a gettext plural, and a translation gives its language's forms. A
+   line prints it with `@plural_of(n, forms)`, which picks the form for the number `n` in the
+   line's language: `{n} {@plural_of(n, cards.hare.plural)}` prints "2 hares", "2 Hasen",
+   "2 zające". The forms are literal text, as for `kreate: text`.
 8. **References.** A field marked `kreate: area` or `kreate: character` holds a kreate path as a
    string (`"table.moth_dies"`). The linker resolves it from the story's root and reports a
    broken one at both places. Only the host reads such fields: to start an area, to find a
@@ -1062,6 +1071,7 @@ Values are dynamically typed at run time. Each variable keeps its starting value
 | truth value | `true`, `false` |
 | text | immutable text |
 | item set | a set of items, of one enum or several: `.x`, `.Enum` (all its items), `[]` |
+| plural text | a data field marked `kreate: plural` (§3.6.7), printed only by `@plural_of` |
 | data | a struct, map or array of a data file (§3.6), read with paths and `@field`; maps and arrays also with `@count` |
 
 The universe of a set operation is always written where it is used (`.Clue - known`,
@@ -1146,6 +1156,7 @@ Values:
 | `@value(x)` | the value of a one-item set; an error otherwise |
 | `@item(.Enum, n)` | the item of that enum with value `n`, or `[]` if there is none |
 | `@times(x)`, `@this_visit(x)`, `@picks_since(x)` | histories (§6.5) |
+| `@plural_of(n, forms)` | the form of the plural text `forms` (§3.6.7) for the number `n`, in the line's language |
 | `@field(v, key, …)` | the entry of the data value `v` for each key in turn: a struct field or map entry by an item's name or a text, an array element by a whole number from 0 (§3.6.2); a missing one is a run-time error |
 
 Routines (used as rows):
@@ -1526,6 +1537,7 @@ the one just before it, or if there is none, the one just after it. A marker
 | text | its text |
 | item set | its items' names, by value (ties by enum name), with the list separator; `[]` nothing |
 | data | not printable: a run-time error; print one of its fields |
+| plural text | not printable on its own: print it with `@plural_of(n, forms)` |
 
 An item's English name is its identifier (`.lady_ash` prints `lady_ash`); a story that shows
 items to the reader keeps their names as data and reads them with a one-line function
@@ -1546,7 +1558,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 2. **`{@plural(n): one / other}`** picks a form by the CLDR plural category of `n` as it
    prints. The writer writes the source language's forms; a translation gives its language's
    forms in CLDR order (zero, one, two, few, many, other), leaving out the categories the
-   language doesn't have.
+   language doesn't have. A counted name from data is a `kreate: plural` field, translated the
+   same way in the catalog and printed with `@plural_of(n, forms)` (§3.6.7).
 3. **Notes.** A `///` NOTE belongs to the line or header above it (§5.1.4) and goes into the
    unit, as do a character's note and a card's note.
 4. **Tags are data** and are not translated, except the keys whose field in the tag schema is
@@ -1589,11 +1602,11 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 ### 10.2 Line IDs
 
 1. `kreate lines` gives every text line, title, character name line, data field marked
-   `kreate: text`, and the text of a tag whose key is marked `kreate: text` in the tag schema
-   (owned by the line's owner) a generated ID of five base-32 characters (`K7Q2M`), kept in
-   the lock file `l10n/lines.ziggy` (ID, owner path, place, fingerprint, state; §3.7.4) and
-   `l10n/story.pot` (the gettext template with context). IDs never appear in the source and
-   never come from position.
+   `kreate: text` or `kreate: plural`, and the text of a tag whose key is marked
+   `kreate: text` in the tag schema (owned by the line's owner) a generated ID of five base-32
+   characters (`K7Q2M`), kept in the lock file `l10n/lines.ziggy` (ID, owner path, place,
+   fingerprint, state; §3.7.4) and `l10n/story.pot` (the gettext template with context). IDs
+   never appear in the source and never come from position.
 2. Matching is a line diff per owner (card, option, character, function, routine; for data,
    the struct or map entry that holds the field): an unchanged or moved line keeps its ID; a
    line edited in place keeps its ID and turns *changed*; anything else is new; a retired ID
@@ -1954,7 +1967,9 @@ error, at compile or link time where it can be known.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
    is a keyword, or clashes with a name of its folder; a document that fails its schema; an
    `int` out of range; a marker on a type it doesn't fit, an unknown marker kind, two markers
-   on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a `bytes` value
+   on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a
+   `kreate: plural` field whose forms don't match the source language's plural categories; a
+   plural text printed or compared other than through `@plural_of`; a `bytes` value
    over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
    the declaration it should name); a path into data that the schema doesn't have, or that
    reaches `any`, a reference field or a case of an unmarked union; a single-file story's
@@ -2634,6 +2649,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     run counts the visit it would start (§8.7.3).
 36. Story tests record every extern routine use as a host call and still run its fallback
     rows (§11.2.1).
+37. A counted name from data is a `kreate: plural` field, one gettext plural unit, printed with
+    `@plural_of(n, forms)`; `@plural` stays for words written in a line (§3.6.7, issue
+    0956c0c).
 
 ---
 

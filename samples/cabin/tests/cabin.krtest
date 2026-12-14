@@ -47,6 +47,7 @@ set chosen = .hare
 resume
 expect | Hare comes back stronger.
 expect call strengthen(.hare)
+expect | You hold 1 hare now.
 expect options: "Walk on"
 pick "Walk on"
 expect ended

@@ -18,6 +18,9 @@ struct Cards {
         /// kreate: text
         /// One line under the picture, in the Keeper's voice.
         flavor: bytes,
+        /// kreate: plural
+        /// The card counted inside a sentence, one and other: "1 hare", "2 hares".
+        plural: []bytes,
         kind: CardKind,
         power: int,
         health: int,
