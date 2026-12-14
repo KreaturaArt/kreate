@@ -18,7 +18,7 @@
 //         cast.ziggy             how the Keeper and Wick look and sound; their cues
 //         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
 //         table/                 namespace `table`, scene table.tscn: one attempt
-//             table.krt          the board's openings, the embers, Wick at the table
+//             table.krt          the board's openings and the embers
 //         tests/cabin.krtest     two attempts, a loss between them
 //
 // The root is the profile: what the Keeper remembers across attempts. The level

@@ -1,5 +1,5 @@
-// story.ziggy: the stair's manifest (spec §3.7.1), under the schema kreate ships
-// (design/schemas/story.ziggy-schema). Title and author stay story tags.
+// story.ziggy: the stair's manifest (spec §3.7.1). Its schema stands beside it
+// (story.ziggy-schema, from kreate's template). Title and author stay story tags.
 .start = "morrow_greets",
 .languages = ["en", "de"],
 .option_length_max = 48,

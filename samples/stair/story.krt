@@ -22,7 +22,7 @@
 //             shallows.krt
 //         depths/                namespace `depths`: the second flight's rooms
 //             depths.krt
-//         tests/stair.krtest     two attempts; a refused stake; a fight inside a room
+//         tests/stair.krtest     two attempts; a refused reach, a declined stake, a fight
 //         tests/daily_relics.ziggy   the relics of a daily attempt, for `data`
 //
 // The game, not the story, picks the next room: it reads events.ziggy, keeps the

@@ -3,6 +3,8 @@ cmake = "3.31.12"
 python = "3.13.7"
 tree-sitter = "0.27.2"
 zig = "0.17.1"
+# Ziggy checks the samples' data files (check-data).
+"github:kristoff-it/ziggy" = "0.3.0"
 
 [env]
 # grammar.js runs in the CLI's own QuickJS: no Node.js needed.
@@ -41,6 +43,42 @@ for file in $(cd ../samples && find . -name '*.krt' | sed 's|^\./||' | sort); do
     status=1
   fi
 done
+exit $status
+'''
+
+[tasks.check-data]
+description = "Check every Ziggy file of ../samples and ../design/schemas with stock ziggy"
+run = '''
+# mise's ziggy, not one that comes first on a developer's PATH.
+ziggy=$(mise which ziggy)
+empty=$(mktemp)
+status=0
+cd ..
+# A document finds its schema beside it (foo.ziggy -> foo.ziggy-schema), tool files too
+# (spec §3.6.1, §3.7). Test replacements and language overlays use their data file's.
+for doc in $(find samples -name '*.ziggy' ! -path '*/tests/*' ! -path '*/l10n/*/*' | sort); do
+  "$ziggy" check "$doc" || { echo "error: $doc"; status=1; }
+done
+# A schema without a document (enum schemas, tag schemas, templates) must still parse.
+# Checked against an empty document: missing fields are expected, a fatal error is not.
+for schema in $(find samples design/schemas -name '*.ziggy-schema' | sort); do
+  [ -f "${schema%-schema}" ] && continue
+  if "$ziggy" check --schema="$schema" "$empty" 2>&1 | grep -q 'fatal error'; then
+    "$ziggy" check --schema="$schema" "$empty" || true
+    echo "error: $schema"
+    status=1
+  fi
+done
+# `data PATH "FILE"` in a story test: FILE must fit PATH's schema (spec §11.2.3).
+for test in $(find samples -name '*.krtest' | sort); do
+  story=$(dirname "$(dirname "$test")")
+  grep -E '^data [A-Za-z_.]+ "[^"]+"' "$test" | while read -r _ path file; do
+    file=${file//\"/}
+    schema="$story/$(echo "$path" | tr . /).ziggy-schema"
+    "$ziggy" check --schema="$schema" "$story/$file" || { echo "error: $test: $file"; exit 1; }
+  done || status=1
+done
+rm -f "$empty"
 exit $status
 '''
 
@@ -104,6 +142,7 @@ run = [
   { task = "test-corpus" },
   { task = "parse-samples" },
   { task = "check-spec" },
+  { task = "check-data" },
   { task = "fuzz" },
   { task = "test-c" },
   { task = "test-zig" },

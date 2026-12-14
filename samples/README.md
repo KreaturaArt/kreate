@@ -24,8 +24,9 @@ with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders 
 data files beside their scripts (spec §3.6) and a story test each; cabin/ also has a cast and
 a tag schema, stair/ a manifest (§3.7). Every schema is plain Ziggy, with `/// kreate:`
 markers for text, references and story enums, so `ziggy fmt` and `ziggy check` accept every
-file. The schemas kreate ships for its tool files are in
-[design/schemas/](../design/schemas/).
+file, tool files included: each schema stands beside its document, written from kreate's
+templates in [design/schemas/](../design/schemas/). `mise run check-data` in
+tree-sitter-kreate checks them all with stock Ziggy.
 
 [samples.zig](samples.zig) embeds every `.krt` file here, for the tools that check them:
 tree-sitter-kreate's tests and its dvui editor's sample list. A new sample goes into that

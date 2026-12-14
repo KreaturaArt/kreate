@@ -1,6 +1,6 @@
 // lines.ziggy (excerpt, round 8): the lock file, which ID each line and each
 // engine-facing declaration has (spec §3.7.4, §10.2), written by `kreate lines`;
-// never edit it. Its schema ships with kreate (design/schemas/lines.ziggy-schema).
+// never edit it. Its schema stands beside it (lines.ziggy-schema).
 // Hand-written for the draft: the IDs of unchanged lines are round 5's, new ones
 // are made up.
 //

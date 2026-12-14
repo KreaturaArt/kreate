@@ -32,6 +32,7 @@ character wren
     /// Sharp and quick; she sells spices.
     actor "Wren"
     on use(.Spice): stall
+    on near: crowd
     card aside side again
         wren: | Mind the scale.
     end card
@@ -61,12 +62,19 @@ area stall
         end ask
         do ? Walk on \{quietly\}
             go square(who = .pepper)
-        with aside
+        with wren.aside
     end card
 end area
 
-area square bark @shuffle
+area square @shuffle
+    var who = .saffron
     card noise
-        | The crowd swirled past.
+        | The crowd swirled past{if who == .pepper: , smelling of pepper}.
+    end card
+end area
+
+area crowd bark
+    card call
+        wren: | Fresh saffron!
     end card
 end area

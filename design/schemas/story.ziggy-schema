@@ -4,7 +4,8 @@ $ = Story
 /// badly. Title and author stay story tags at the top of story.krt.
 struct Story {
     /// kreate: area
-    /// Where a stand-alone reader starts. Without it, the first area of story.krt.
+    /// Where a stand-alone reader starts. Without it, the first area of story.krt, or
+    /// of the single file.
     start: ?bytes,
     /// The languages the story ships, as codes: "en", "de", "de_AT". The first is the
     /// source language.

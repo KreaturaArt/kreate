@@ -52,7 +52,8 @@ would make half-written files parse worse. These are not checked here:
 - **A refusal without `wants`.** `else:` in an option is parsed as a refusal wherever it can't
   go on with an `if` or variation row.
 - **Story tags in other files.** Tags and notes before the first declaration are accepted in
-  every file; only `story.krt` may have them (spec §14.3), which the linker knows.
+  every file; only `story.krt` or a single-file story may have them (spec §14.3), which the
+  linker knows.
 - **Names.** Whether a name exists, what it is (variable, card, routine, …), and whether a
   speaker is a character.
 - **`true` and `false`.** Where a value stands, they are a `boolean` node, so editors can

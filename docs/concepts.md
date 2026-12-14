@@ -26,7 +26,7 @@ Sending an event returns at once, with one of these results:
 | `dropped` | a run is active and the event was sent with `drop_if_busy`, so it is dropped |
 | `unanswered` | no answer line matches, or none of its areas has anything to show |
 | `busy` | the queue already holds 16 events |
-| `unknown` | the actor or item is not in the story |
+| `unknown` | the actor or item is not in the story, or a setting names a variable the answering areas don't declare |
 
 A level scene holds nothing of kreate's but Godot groups. The node in the group `Ada` is the
 character `ada`, because `ada` says `actor "Ada"`.

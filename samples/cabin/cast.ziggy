@@ -1,6 +1,6 @@
-// cast.ziggy: how the cabin's characters look and sound (spec §3.7.2), under the
-// schema the plugin ships (design/schemas/cast.ziggy-schema). Artists own it; the
-// linker checks that every cue the scripts use is listed here.
+// cast.ziggy: how the cabin's characters look and sound (spec §3.7.2). Its schema
+// stands beside it (cast.ziggy-schema, from kreate's template). Artists own it;
+// the linker checks that every cue the scripts use is listed here.
 .members = [
     .{
         .character = "keeper",
