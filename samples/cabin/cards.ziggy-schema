@@ -12,8 +12,8 @@ struct Cards {
 
     /// One card of the table.
     struct Card {
-        /// kreate: text
-        /// The name printed on the card's banner. At most 16 characters.
+        /// kreate: text 16
+        /// The name printed on the card's banner, 16 code points at most.
         name: bytes,
         /// kreate: text
         /// One line under the picture, in the Keeper's voice.

@@ -62,4 +62,5 @@
     .{ .id = "R8B8D", .path = "fair.board", .kind = .prop, .handle = "NoticeBoard", .state = .new },
     .{ .id = "R8W9K", .path = "item.Moment.fireworks", .kind = .item, .handle = "fireworks", .state = .new },
 ],
-
+// No data file of this story has a language overlay yet.
+.sources = [],

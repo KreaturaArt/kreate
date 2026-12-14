@@ -5,6 +5,9 @@ $ = Lines
 struct Lines {
     lines: []Line,
     declarations: []Declaration,
+    /// A fingerprint per entry of every data file that has a language overlay, so the
+    /// overlay's grammar units turn fuzzy when their source changes (spec §10.1.7).
+    sources: []Source,
 
     /// One line ID: a text line, title, name line, data text or plural field, or a
     /// translated tag.
@@ -31,6 +34,12 @@ struct Lines {
         /// What a scene holds (a Godot group), or the name the game sends.
         handle: bytes,
         state: State,
+    }
+
+    /// One entry of an overlaid data file, by its data path ("table.nouns.lantern").
+    struct Source {
+        path: bytes,
+        fingerprint: bytes,
     }
 
     union State {

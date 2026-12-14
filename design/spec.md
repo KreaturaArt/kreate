@@ -390,7 +390,9 @@ struct Cards {
    can't prove, such as a whole number into an array or a text from a variable, is checked
    at run time (§13.3.7).
 3. **Markers.** A marker is the first doc comment line of a field or a union, exactly
-   `/// kreate: KIND`. There are five kinds:
+   `/// kreate: KIND`, or `/// kreate: KIND LIMIT` for `text` and `plural`, where LIMIT is a
+   whole number: the longest the text may be, in code points, in every language
+   (`/// kreate: text 16` for a card's banner; §10.1.8). There are five kinds:
 
    | Marker | Stands on | Means |
    |---|---|---|
@@ -400,7 +402,8 @@ struct Cards {
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
    | `kreate: enum` | a union whose cases have no payload | a story enum (rule 5) |
 
-   A marker on any other type, an unknown kind, a second marker, or a doc line that comes close
+   A marker on any other type, an unknown kind, a limit on a kind other than `text` and
+   `plural`, a second marker, or a doc line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
    marker line is not part of the doc comment kreate uses as a note (rule 7).
 
@@ -476,8 +479,11 @@ struct Cards {
    file with `set_data(path, bytes)` (§11.1): a balance patch, a mod, the rules of a daily
    attempt. The new document is checked against the file's schema; a document that fails is
    refused and the old one stays. A replacement is configuration, not state (§8.1): saves don't
-   hold it, and after a load the host supplies it again. Schemas are never replaced. A marked
-   `text` field whose replacement text differs from the shipped one prints untranslated.
+   hold it, and after a load the host supplies it again. Schemas are never replaced. A
+   replacement may bring its own catalogs, one per language
+   (`set_data(path, bytes, catalogs)`, §11.1.9), made by `kreate lines --mod DIR` (§10.2.8);
+   without one, a marked field whose replacement text differs from the shipped one prints
+   untranslated.
 10. **Editors.** The language server completes the kind after `/// kreate: `, offering only
     the kinds that fit the field or union below, reports the errors of rule 3 as they are
     typed, and offers a marked enum's items in `.krt` files. It runs next to Ziggy's own
@@ -501,7 +507,9 @@ from kreate's template in [design/schemas/](schemas/).
 
 A tool file's schema must hold every field of kreate's template, with the same types and
 markers; it may add fields of the game's own (a cast entry's `name_plate`, a bark cooldown),
-which kreate ignores and the game reads. A schema that lacks a template field, or gives it
+which kreate ignores and the game reads; such a field marked `kreate: text` or `kreate: plural`
+is translated like any data text (§3.6.7), owned by its entry. A schema that lacks a template
+field, or gives it
 another type or marker, is a link error (§13.2.8). The lock file's schema is written by
 `kreate lines` and holds the template's fields only.
 
@@ -1574,7 +1582,13 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    2. keep a final glue `\`;
    3. `{if …}`: translate the choices, move it, drop it, or add one; a condition changes
       nothing;
-   4. `{expr}`: move it freely; dropping one is reported, not refused;
+   4. `{expr}`: move it freely; dropping one is reported, not refused; replace it with another
+      expression that changes nothing (§4.4.4) and reads only the names the source expression
+      reads. `kreate import` checks the replacement as it checks a condition. So a German line
+      may print a card in the accusative where the English prints its name:
+      `{card_name(spent)} goes quietly` → `Der Tisch frisst {akk(spent)}`, with
+      `function akk(kind) = @field(grammar, kind, "akkusativ")` reading the German overlay
+      (rule 7);
    5. `{@plural …}`: give the language's forms; add one where the language counts and the
       source doesn't, or drop one where the language has one form;
    6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep; the words inside
@@ -1592,9 +1606,17 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    Text the reader sees is translated in the catalog, never in an overlay: a data file that has
    an overlay may hold no field marked `kreate: text` (§13.2.8). Keep grammar tables (gender,
    cases, articles) in data files of their own.
+
+   Translators never edit overlay files either: `kreate export` writes every field of an
+   overlaid data file as a **grammar unit** (its data path and field, the source value, the
+   schema's doc comment as its note), and `kreate import` writes the overlay files from the
+   returned units. The lock file keeps a fingerprint of each source entry (§10.2.5), so when a
+   source entry changes, its grammar units turn fuzzy like lines, and a new entry shows up as
+   untranslated.
 8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
-   when the story has a tag schema), and the manifest's `option_length_max` limits every option
-   title (§3.7.1).
+   when the story has a tag schema), the manifest's `option_length_max` limits every option
+   title (§3.7.1), and a marker's LIMIT limits a data field (§3.6.3). `kreate import` refuses a
+   translation over its limit.
 9. **Data text.** A data field marked `kreate: text` (§3.6.7) is a unit like a line, with the
    entry that holds it as its owner and the rest of the field's doc comment as its note. Its
    bytes are literal, so a translation is free text, with no placeholders to keep.
@@ -1619,30 +1641,49 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    ID, path, kind, handle (or the item name the game sends). The tools compare handles with
    the last run's entries, so a changed handle is reported against the scenes that still use
    it. An item of a Ziggy enum has no entry: the game reads its name from the same schema.
-   Built-in events have no entries.
+   Built-in events have no entries. For every data file that has a language overlay, it keeps
+   a fingerprint per source entry (`sources`), which marks grammar units fuzzy (§10.1.7).
 6. `kreate lines` must run before every commit that touches text. It prints what it did
    (`K7Q2M changed · KX4R2 new · K1X9Z retired`). An edit can be marked as needing no new
    translation (`kreate lines --minor K7Q2M`).
+7. **Branches.** The lock file's entries are sorted by owner path, then place, one per line, so
+   two branches that add lines merge without a conflict. Where git still reports one,
+   `kreate lines --merge` resolves it by matching both sides again (rule 2).
+8. **Mods.** `kreate lines --mod DIR` gives the data files and scripts of a mod folder IDs
+   scoped to the mod (`mymod:K7Q2M`) and writes its own `.pot`; the mod's translations travel
+   with it as catalogs (§3.6.9).
 
 ### 10.3 Catalogs
 
 1. One `l10n/<code>.po` per language is the source of truth for that language.
    `kreate export` writes XLIFF 2.0, PO or CSV; `kreate import` checks a translation
-   (§10.1.6) and merges it.
+   (§10.1.6) and merges it. Plurals, inline `{@plural}` and `kreate: plural` fields alike, are
+   `msgid_plural` in PO and ICU MessageFormat in XLIFF and CSV (`{n, plural, one {# hare}
+   other {# hares}}`), which translation tools understand.
 2. Staleness is per line: a changed line is fuzzy with the old source text and keeps showing
    its old translation until fixed; a release build with `--strict` refuses it.
 3. Fallback is per line: `de_AT`, then `de`, then the source.
 4. `kreate preview de` writes the story with the German in place, and the ID and source text
-   above each line, to `l10n/preview/de/`. It is read-only and overwritten on each run.
+   above each line, to `l10n/preview/de/`, data files included, each data unit with the places
+   that print it. It is read-only and overwritten on each run.
+5. **Who runs what.** Writers and designers never run a translation tool: a pre-commit hook
+   runs `kreate lines`, and CI runs `kreate lines --check` and `kreate import --check`, so a
+   missing ID or a translation that breaks a rule fails the build. A localisation lead runs
+   `kreate export` for the translation office and `kreate import` for what comes back; the
+   build makes the language packs (§10.5).
 
 ### 10.4 What a unit carries
 
 Every translation unit carries its path and kind (`market › square › quarrel · text 4 of 7`),
 how often its card plays, the speaker with on-screen name and cue, the character's note, when
-it shows (conditions in words), the writer's notes, length limits, and the line ID, which is
+it shows (conditions in words), the writer's notes, length limits (a data field's marker limit
+included), and the line ID, which is
 also the voice-over take name (`res://voice/de/K7Q2M.ogg`). A line with inline choices has a
 take per variant. A line that shows a free value (`{offer}`) is flagged as not recordable in
-one take. Per-character voice scripts are generated from the catalog in any file layout.
+one take, unless the value is data keyed by an enum, whose cases the linker knows (§3.6.2): such
+a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with inline choices
+has a take per variant, and the voice script lists them. Per-character voice scripts are
+generated from the catalog in any file layout.
 
 ### 10.5 At run time
 
@@ -1696,9 +1737,14 @@ diagnostic can always quote it.
 7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11. Story tags are
    readable before any run.
 8. **Language.** `set_language(code)` between steps (§10.5).
-9. **Data.** `set_data(path, bytes)` replaces a data file between steps or while idle, checked
-   against its schema (§3.6.9); it returns whether the document was taken. `clear_data(path)`
-   goes back to the shipped file. Data is read by path as variables are.
+9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
+   idle, checked against its schema (§3.6.9), with optional catalogs for its text; it returns
+   whether the document was taken. `clear_data(path)` goes back to the shipped file. Data is
+   read by path as variables are, and a marked field reads in the current language:
+   `get_value("cards.moth.name")` gives the German name while German is set, and
+   `plural_of(n, "cards.hare.plural")` gives the form for `n`. So the game's UI shows the same
+   translated names as the story, and the game's own UI strings can live in a marked data file
+   (`ui.ziggy`) and use the same catalogs (§18.15).
 10. **Resets.** `reset(paths)` while idle (§8.12). `seed(n)` seeds every random stream (§8.13).
 
 ### 11.2 Story tests
@@ -1828,15 +1874,15 @@ still holds only groups.
 
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
 `talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
-`would_draw`, `pick`, `resume`, `get_value`, `set_value`, `set_data`, `clear_data`, `reset`,
-`save_state`, `load_state`, and binds extern routines with `bind_routine(path)` and extern
-functions with `bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
-emits the signals `run_started`, `line` (speaker node, character, cue, text, line ID, spans),
-`bark`, `options` (titles with `available`), `host_call(routine, arguments, waits)`,
-`run_finished` and `unanswered`. After a `host_call` with `waits`, the game calls
-`Kreate.resume()` when its fight, screen or animation is done. The level is the loaded
-scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles, portraits and menus;
-a game may use its own.
+`would_draw`, `pick`, `resume`, `get_value`, `plural_of`, `set_value`, `set_data`, `clear_data`,
+`reset`, `save_state`, `load_state`, and binds extern routines with `bind_routine(path)` and
+extern functions with `bind_function(path, callable)`; a bound routine's uses arrive as
+`host_call`. It emits the signals `run_started`, `line` (speaker node, character, cue, text,
+line ID, spans), `bark`, `options` (titles with `available`),
+`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call`
+with `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The
+level is the loaded scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles,
+portraits and menus; a game may use its own.
 
 ### 12.5 The editor
 
@@ -2415,6 +2461,10 @@ Not grammar: rules for writing that the tools and reviewers check.
 14. **A name that never changes is a function without inputs,** in snake_case like every other
     name: `function days = 3`. A number that designers or the game should change is data
     (`market.start_coins`).
+15. **The game's own strings are data too.** Menu labels, tooltips and card banners the game
+    shows go in a data file with marked fields (`ui.ziggy`); the game reads them through the
+    host interface in the current language (§11.1.9), and the translation office gets them in
+    the same catalogs as the story.
 
 ---
 
@@ -2652,6 +2702,13 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 37. A counted name from data is a `kreate: plural` field, one gettext plural unit, printed with
     `@plural_of(n, forms)`; `@plural` stays for words written in a line (§3.6.7, issue
     0956c0c).
+38. Decided on 2026-12-14 in the review of the translation workflow (issue 65f3579):
+    translations may replace an expression with a pure one over the same names; grammar
+    overlays go through export, import and fuzzy tracking; the game reads translated data
+    through the host interface; enum-keyed data gets a voice take per case; markers take a
+    length limit; replacements bring catalogs and mods their own IDs; plurals are ICU in
+    XLIFF; the lock file is sorted to merge; tool files' extra marked fields are translated;
+    the preview shows data.
 
 ---
 
