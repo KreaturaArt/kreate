@@ -10,11 +10,16 @@ struct Outcomes {
     offer_card: Outcome,
     rest_by_fire: Outcome,
 
+    /// Every number is positive: a title reads it as written ("Pay the toll (15 gold)").
     struct Outcome {
-        /// Gold gained; negative when paid.
-        gold: int,
-        /// HP gained; negative when lost.
-        hp: int,
+        /// Gold the choice costs.
+        cost_gold: int,
+        /// HP the choice costs.
+        cost_hp: int,
+        /// Gold the choice gives.
+        gain_gold: int,
+        /// HP the choice gives back.
+        gain_hp: int,
         /// What the core does beyond gold and HP. Plain data: the story never reads it.
         reward: Reward,
     }

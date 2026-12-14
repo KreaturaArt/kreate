@@ -276,6 +276,32 @@ end routine
         (integer)))))
 
 ================================================================================
+Typed parameters of extern routines and functions
+================================================================================
+
+extern routine apply(outcome: .OutcomeId, n) @wait
+extern function cost(o: .OutcomeId) = 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (extern_routine
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        name: (identifier)
+        type: (dot_name))
+      (identifier))
+    word: (builtin))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        name: (identifier)
+        type: (dot_name)))
+    value: (integer)))
+
+================================================================================
 Areas
 ================================================================================
 

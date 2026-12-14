@@ -29,18 +29,17 @@
 
 var runs = 0
 
-// What a line needs to know, in one line each: names and numbers come from data.
+// A card's name, as a line says it. Prices are read from outcomes.ziggy by path.
 function card_name(kind) = @field(cards, kind, "name")
-function gold_cost(outcome) = -@field(outcomes, outcome, "gold")
-function hp_cost(outcome) = -@field(outcomes, outcome, "hp")
-function hp_gain(outcome) = @field(outcomes, outcome, "hp")
 
 // What the story asks the core. The values are the fallbacks for a test.
 extern function gold = 50
 
 // The one thing the story tells the core: apply this outcome. The core changes gold
-// and HP, shows its reward or card picker if the outcome has one, and resumes.
-extern routine apply(outcome) @wait
+// and HP, shows its reward or card picker if the outcome has one, and resumes. The
+// parameter takes an OutcomeId only (spec §4.5.8); `kreate bind --zig` gives the core
+// the same enum and this routine's signature (§11.3).
+extern routine apply(outcome: .OutcomeId) @wait
 /// The core applies the outcome from outcomes.ziggy and calls resume() when done.
 
 character cartographer

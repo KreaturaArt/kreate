@@ -692,6 +692,13 @@ extern routine play_sound(name)
    extern routine fight(foe) @wait
    extern routine choose_card(purpose) @wait
    ```
+8. **Typed parameters.** A parameter of an extern routine or an extern function may name the
+   enum it takes: `extern routine apply(outcome: .OutcomeId) @wait`. An argument must then be
+   an item of that enum: the linker checks a literal (`apply(.pay_tol)` is an error) and the
+   type of a variable, and an item from elsewhere is a run-time error. The enum is the
+   contract with the host: the generated bindings (§11.3) give the host a Zig enum of the same
+   items. A typed parameter anywhere else is an error; kreate's own functions and routines
+   stay untyped.
 
 ### 4.6 Areas
 
@@ -711,7 +718,10 @@ area oskar_calls bark @shuffle
 1. An area holds its variables, then its cards in pile order. It closes with `end area`.
 2. `bark` after the name makes a **bark area** (§8.8).
 3. `@shuffle` after the name (and after `bark`) makes a **shuffled area**: drawing goes through
-   the drawable cards in a shuffled order (§8.4.4). No other built-in may stand there.
+   the drawable cards in a shuffled order (§8.4.4). `@event` makes an **event area**: once a
+   pick's rows end without a move, the run ends, as at `finish` (§8.5.6.3), so no choice of an
+   event needs a `finish` of its own. `@event` stands alone: not with `bark`, not with
+   `@shuffle`. No other built-in may stand there.
 4. An area is reached by `go` (§5.5), by an `on` line (§8.7), or by the host's `start` (§11).
 
 ### 4.7 Cards
@@ -1304,7 +1314,7 @@ A run runs in **steps**. A step ends at a pick, or when the run ends.
    3. Otherwise the pick number goes up by one, the option's count goes up and its last pick
       and visit are set. A `say` option prints its title first. Then its rows run, with moves
       as in step 2. When its rows end without a move, the step ends, and the next step starts
-      at step 1 in the same area.
+      at step 1 in the same area; in an event area (§4.6.3), the run ends instead.
 
 Note: a card is drawn at most once per step (rule 8.4.1.4), also across an `ask` or a waiting
 use inside it, so a pile always runs out of passages, `again` cards included. At most 64 cards
@@ -1815,6 +1825,33 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    and what came; it exits with a failure status if any test failed. Tags and notes are not
    checked.
 
+### 11.3 Embedding in a Zig core
+
+A game whose rules live in a Zig core embeds kreate as a Zig package. The core owns the game;
+kreate owns the story and the data. The Godot plugin (§12) is built on the same API.
+
+1. **Allocation.** `kreate.Story.init` takes the linked story and fixed buffers sized by the
+   limits of §13.1; nothing allocates after it, as TigerStyle asks.
+2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five
+   events with settings and `drop_if_busy`, `would_draw`, `set_level`, `set_language`,
+   `reset`, `seed`, `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and
+   `load_state`.
+3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
+   as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, and a
+   `Host` interface with one function per extern routine and extern function, typed by their
+   parameters (§4.5.8). The core implements `Host`; a story that renames a routine or adds a
+   case breaks the core's build, not the running game.
+4. **Data.** kreate loads every data file once. The core reads the same parsed documents
+   through kreate (`story.data(.outcomes)` gives a `*const Outcomes` of the generated type), so
+   a `set_data` or a hot reload reaches the story and the core at once; the core never parses
+   a story's data itself.
+5. **Seeds.** The core owns the game's random numbers. Before it sends the event that begins
+   an attempt, it calls `seed(attempt_seed)`, so the story's streams (§8.13) follow the
+   attempt's seed.
+6. **Saves.** The core writes one save: its own state and the bytes of `save_state()`. On load
+   it calls `load_state` and then, if the story waits on a use (§8.11.4), shows that screen
+   again from the routine and arguments `step()` reports.
+
 ---
 
 ## 12. The Godot plugin
@@ -1897,7 +1934,9 @@ portraits and menus; a game may use its own.
    [Link selected node], which sets the group and, if missing, writes the `actor` line into the
    file that holds the character (undoable). *Events*: every answer line and what each event
    reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
-   nodes in groups no line names, props with several nodes, unanswered events (information), areas
+   nodes in groups no line names, props with several nodes, unanswered events (information),
+   event areas (`@event`) that no `kreate: area` field of any data file names ("event area not
+   in any table", information), areas
    that can end by running out (dismissable notes), cards and asks whose titled options
    can all be greyed with no exit among them (they can trap the player, §8.5.5), cues with
    no animation.
@@ -1981,8 +2020,10 @@ error, at compile or link time where it can be known.
    5. shadowing a visible name; declaring a name `true` or `false`;
    6. a bare self-name (§6.5.5), a self-timing `@picks_since` (§6.5.5);
    7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`,
-      a text form without it, a marker outside inline logic, anything but `@shuffle` where an
-      area's draw word stands.
+      a text form without it, a marker outside inline logic, anything but `@shuffle` or `@event`
+      where an area's draw word stands, `@event` with `bark`;
+   8. a typed parameter (§4.5.8) on anything but an extern routine or function, a type that
+      names no enum, or a literal argument that isn't an item of the parameter's enum.
 4. **Placement:**
    1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
       `wants`; story tags or notes at the top of a file other than `story.krt` or a
@@ -2119,7 +2160,8 @@ enum_item = DOT_NAME [ "=" [ "-" ] INT ] .
 function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "function" ) .
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
-params    = "(" [ IDENT { "," IDENT } ] ")" .
+params    = "(" [ param { "," param } ] ")" .
+param     = IDENT [ ":" DOT_NAME ] .                       (* typed: extern only, §4.5.8 *)
 routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
           | "extern" "routine" IDENT [ params ] [ BUILTIN ] { NOTE }
             [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
@@ -2196,6 +2238,7 @@ predeclared truth values (§2.5).
 | Extern: function or routine | `extern`, then `function` or `routine` | 2 |
 | Extern routine: header word or a body's first built-in row | BUILTIN, then `(` or `:` (a row) or anything else (the word) | 2 |
 | Area: bark, draw word, variables, cards | `bark`, BUILTIN, `var`, `card`, `end` | 1 |
+| Parameter: typed or not | after IDENT: `:` or `,` or `)` | 1 |
 | Character body | `actor`, `var`, `on`, `card`, `end` | 1 |
 | Card word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
 | Card or option body | `needs`, `wants`, a row start, `do`/`say`, `with`, `end` | 1 |
@@ -2441,7 +2484,8 @@ Not grammar: rules for writing that the tools and reviewers check.
 
    A card of an event area that ends without a move would let the pile draw on, so an event
    is never a card of the pool itself. A game that picks events by weights in its data starts
-   the event's area directly, after `would_draw` (§11.1).
+   the event's area directly, after `would_draw` (§11.1). Mark each event's own area
+   `@event` (§4.6.3): its choices then end the event by themselves, with no `finish`.
 10. **A choice among game objects is the game's picker.** "Take one of three cards" or "remove a
     card from the deck" is a waiting extern routine (`choose_card(.remove) @wait`): the game
     shows its own picker, sets a variable with `set_value` and resumes; the story reads the
@@ -2709,6 +2753,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     length limit; replacements bring catalogs and mods their own IDs; plurals are ICU in
     XLIFF; the lock file is sorted to merge; tool files' extra marked fields are translated;
     the preview shows data.
+39. Decided on 2026-12-14 for a game whose rules live in a Zig core (issue af94a36): typed
+    parameters on extern routines and functions (§4.5.8); `kreate bind --zig` and a Zig
+    embedding API where kreate owns the data (§11.3); event areas (`@event`, §4.6.3); seeds
+    and saves (§11.3.5–6); event areas no table names are listed by the dock.
 
 ---
 

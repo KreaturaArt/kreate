@@ -4,28 +4,26 @@
 // The core picks each event from events.ziggy and starts its area. An event is a
 // card with its choices; each choice names its outcome, and its title reads the
 // outcome's numbers, so a designer who changes a price changes the title too.
-// Every choice ends with `finish`: the event is over.
+// Each event's area is `@event` (spec §4.6.3): a choice ends the event by itself.
 
-area toll_bridge
+area toll_bridge @event
 
 card bridge
     | A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
 
-    do ? Pay the toll ({gold_cost(.pay_toll)} gold)
-        wants gold >= gold_cost(.pay_toll)
+    do ? Pay the toll ({outcomes.pay_toll.cost_gold} gold)
+        wants gold >= outcomes.pay_toll.cost_gold
         else: | You turn out your pockets. The bowl stays empty.
         apply(.pay_toll)
         | She nods you across without looking up.
-        finish
-    do ? Climb down and wade across (lose {hp_cost(.wade_across)} HP)
+    do ? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)
         apply(.wade_across)
         | The water is colder than it looked.
-        finish
 end card
 
 end area
 
-area drowned_shrine
+area drowned_shrine @event
 
 card altar
     | A shrine stands knee-deep in the tide. A single coin rests on the altar.
@@ -33,15 +31,13 @@ card altar
     do ? Take the coin
         apply(.take_coin)
         | It is warm, as if someone had just held it.
-        finish
     do ? Leave it
-        finish
 end card
 
 end area
 
 // The core's card picker opens inside `apply(.offer_card)`: the story waits.
-area card_reader
+area card_reader @event
 
 card stranger
     | A stranger at a fold-out table asks to see your deck.
@@ -50,23 +46,19 @@ card stranger
     do ? Let her take one card
         apply(.offer_card)
         | She slips it into her sleeve. Something heavier lands in your pack.
-        finish
     do ? Keep your deck closed
-        finish
 end card
 
 end area
 
-area campfire
+area campfire @event
 
 card fire
     | Embers glow under a ring of stones.
 
-    do ? Rest by the fire (heal {hp_gain(.rest_by_fire)} HP)
+    do ? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)
         apply(.rest_by_fire)
-        finish
     do ? Walk on
-        finish
 end card
 
 end area

@@ -73,6 +73,8 @@
 (extern_routine name: (_) @function)
 (parameters (identifier) @variable.parameter)
 (parameters (escaped_identifier) @variable.parameter)
+(typed_parameter name: (_) @variable.parameter)
+(typed_parameter type: (dot_name) @type)
 (option name: (_) @label)
 (setting name: (_) @variable.member)
 

@@ -181,7 +181,11 @@ export default grammar({
     _value: $ => choice($._expression, $.text_value),
     text_value: $ => seq($.prose, repeat($.note)),
 
-    parameters: $ => seq("(", optional(commaSep1($._name)), ")"),
+    // A parameter may name an enum it takes (`outcome: .OutcomeId`); the linker allows that
+    // on extern routines and functions only (spec §4.5.8).
+    parameters: $ => seq("(", optional(commaSep1(choice($._name, $.typed_parameter))), ")"),
+
+    typed_parameter: $ => seq(field("name", $._name), ":", field("type", $.dot_name)),
 
     routine_declaration: $ => seq(
       "routine",

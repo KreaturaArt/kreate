@@ -1,7 +1,7 @@
 // outcomes.ziggy: what each event choice does, applied by the Zig core.
-.pay_toll = .{ .gold = -15, .hp = 0, .reward = .nothing },
-.wade_across = .{ .gold = 0, .hp = -6, .reward = .nothing },
-.take_coin = .{ .gold = 25, .hp = 0, .reward = .curse },
-.offer_card = .{ .gold = 0, .hp = 0, .reward = .relic_for_a_card },
-.rest_by_fire = .{ .gold = 0, .hp = 12, .reward = .nothing },
+.pay_toll = .{ .cost_gold = 15, .cost_hp = 0, .gain_gold = 0, .gain_hp = 0, .reward = .nothing },
+.wade_across = .{ .cost_gold = 0, .cost_hp = 6, .gain_gold = 0, .gain_hp = 0, .reward = .nothing },
+.take_coin = .{ .cost_gold = 0, .cost_hp = 0, .gain_gold = 25, .gain_hp = 0, .reward = .curse },
+.offer_card = .{ .cost_gold = 0, .cost_hp = 0, .gain_gold = 0, .gain_hp = 0, .reward = .relic_for_a_card },
+.rest_by_fire = .{ .cost_gold = 0, .cost_hp = 0, .gain_gold = 0, .gain_hp = 12, .reward = .nothing },
 
