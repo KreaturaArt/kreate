@@ -512,7 +512,7 @@ issue 485ac7a4-7c2a-4a1f-8123-983c3d1a9368 51 7138794686
 issue e3c298ed-422a-4bcc-a7de-91031ff1899d 52 7138795394
  title 659b743b2a1e1957f2b08a7610c7bc39
  body ea83dc359535af7f773808729bf3098a
- state open
+ state closed completed
  labels compiler spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
