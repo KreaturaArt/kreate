@@ -18,7 +18,7 @@ issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
 issue bf2d2958-da8f-4a7a-a4be-39cf7df49e1e 2 7138679890
  title 467d28b34f6be15bdadc8aff3bbbd075
  body 2313fd16cc64574ce808a3b4d3a1815b
- state open
+ state closed completed
  labels status:in-progress tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
