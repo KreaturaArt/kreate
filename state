@@ -656,7 +656,7 @@ issue c60c0bb1-a305-4000-bc6c-768f217e250e 69 7138821798
 issue 16f00e63-f63c-45cc-9851-ba7fb892bd87 70 7138822490
  title 8265a8d5e0e080186e8f7db2fe04a1dc
  body 4e978e02efde521fec94a54a0966b6ba
- state open
+ state closed completed
  labels spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
