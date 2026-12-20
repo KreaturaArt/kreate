@@ -1,0 +1,6 @@
+# The forges this repository's issues are mirrored to (git-native-issuez,
+# docs/config.md). .github/workflows/issuez.yml keeps them the same with
+# issuez-sync.
+[mirror "github"]
+	url = github:KreaturaArt/kreate
+	alias = gh
