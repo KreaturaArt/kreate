@@ -336,7 +336,7 @@ issue 232f55ee-26b4-43e5-9d70-6dc6257efca8 38 7138727522
 issue 32f554d2-3fe2-4b07-90f3-0207c79f523b 39 7138729976
  title a953a08238ca39f9b6eab213e7afc8a5
  body 106f6ac75a4cfce7c003273ff345f3ae
- state open
+ state closed completed
  labels runtime spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
