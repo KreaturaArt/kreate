@@ -6,7 +6,6 @@ cursor 0
 lastrun 1797780124
 listed 1797780124
 full 1797780124
-pending 9656ed1e-c992-4ce2-8bf3-f74ded72e63f 1797780370 JanBeelte 114063253
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -212,3 +211,11 @@ issue 1d2938b1-4a92-4f95-8f7e-1406e0cec7df 23 7138721896
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1797780368 0
+issue 9656ed1e-c992-4ce2-8bf3-f74ded72e63f 24 7138722201
+ title 3cc6e031a75ee3df134a4c188ea5ffcd
+ body 914fbb2193743ae297ec5306343e0077
+ state open
+ labels runtime status:backlog
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1797780370 0
