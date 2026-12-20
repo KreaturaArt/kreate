@@ -704,7 +704,7 @@ issue 00ef1d12-4a0d-4fd2-8a96-ff7daf8e3ebc 75 7138826780
 issue 3822b9ba-e995-4230-9856-12ae24bdf7a1 76 7138827465
  title 8befec0dcf40593358edbd4258f2832c
  body 539d7ae72c739f8f5e5b57bb2f51a2eb
- state open
+ state closed completed
  labels compiler spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
