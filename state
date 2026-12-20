@@ -480,7 +480,7 @@ issue b9676676-85b9-4b19-91bf-0c3e02e2192b 47 7138791973
 issue ed0b45c5-2bf8-450b-a5dd-7a41778e26ef 48 7138792519
  title b32cf4cb64d0828dbef31acd47e7ac46
  body b60a73da1f9b615a601c10de0278335d
- state open
+ state closed completed
  labels runtime spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
