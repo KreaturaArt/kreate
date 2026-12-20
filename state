@@ -6,7 +6,6 @@ cursor 1797780441
 lastrun 1797780561
 listed 1797780561
 full 1797780124
-pending f572066c-f1d2-4235-8189-6bead41b7ecf 1797780744 JanBeelte 114063253
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -542,3 +541,11 @@ issue 71901e6c-2abe-4b1e-b0f0-4f9b2e217c17 55 7138797499
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1797780742 0
+issue f572066c-f1d2-4235-8189-6bead41b7ecf 56 7138798169
+ title c44a843fff2fdeec18db414462c59922
+ body c20d27b05510e8ab1838cc3cbd6df3c6
+ state open
+ labels kreate spec status:review
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1797780746 0
