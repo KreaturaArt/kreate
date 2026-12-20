@@ -560,7 +560,7 @@ issue 1a1647de-df03-411d-9ffc-cacde08b4268 57 7138801321
 issue 4dfd9d83-602b-4f3d-953f-b3b53f8ee809 58 7138804082
  title c3c2584ff9a9e945ef4b60f26ed7b4a5
  body 07fcbe401ffa4d3b6cc0f7a2738af873
- state open
+ state closed completed
  labels compiler spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
