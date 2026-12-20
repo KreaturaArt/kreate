@@ -664,7 +664,7 @@ issue 16f00e63-f63c-45cc-9851-ba7fb892bd87 70 7138822490
 issue 1e7622ef-d43b-465c-8dae-99f73e070b07 71 7138824284
  title 18f560290a036a56037d90a3c8f25dd1
  body 7ec8de20eb3e3457bec2337e292108c3
- state open
+ state closed completed
  labels spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
