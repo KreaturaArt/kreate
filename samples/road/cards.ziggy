@@ -1,5 +1,6 @@
-// cards.ziggy: the cards' names, read by the story as `cards`.
-.gull = .{ .name = "Gull" },
-.crab = .{ .name = "Crab" },
-.eel = .{ .name = "Eel" },
-
+// cards.ziggy: every card of the road. The keys are the items of CardKind.
+{
+    "gull": .{ .name = "Gull", .cost = 1, .power = 1, .health = 1, .ability = .flying },
+    "crab": .{ .name = "Crab", .cost = 1, .power = 1, .health = 3, .ability = .thorns },
+    "eel": .{ .name = "Eel", .cost = 2, .power = 3, .health = 1, .ability = .many_lives },
+}

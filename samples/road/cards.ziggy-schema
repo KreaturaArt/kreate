@@ -1,23 +1,26 @@
-$ = Cards
+/// kreate: enum CardKind
+/// Every card of the road, keyed by its kind: a new card is one new key in
+/// cards.ziggy, and its key is its item (`happen(.card_sacrificed, spent = .eel)`,
+/// spec §3.6.5). The Zig core reads all of it through kreate (`story.data(.cards)`,
+/// §11.3.4); the story reads only the names.
+$ = {:}Card
 
-/// The cards, as far as the story needs them: their names. The Zig core keeps
-/// their power, cost and rules in its own data.
-struct Cards {
-    gull: Card,
-    crab: Card,
-    eel: Card,
+/// One card. The core plays it by these numbers; a designer tunes them here.
+struct Card {
+    /// kreate: text 16
+    /// The name on the card's banner.
+    name: bytes,
+    /// Blood the card costs: how many cards the player sacrifices to play it.
+    cost: int,
+    power: int,
+    health: int,
+    /// What the card does beyond its attack. Plain data: the core's rules.
+    ability: Ability,
 
-    struct Card {
-        /// kreate: text 16
-        /// The name on the card's banner.
-        name: bytes,
-    }
-
-    /// kreate: enum
-    /// The cards' kinds, sent as `happen(.card_sacrificed, spent = .eel)`.
-    union CardKind {
-        gull,
-        crab,
-        eel,
+    union Ability {
+        none,
+        flying,
+        thorns,
+        many_lives,
     }
 }

@@ -9,11 +9,16 @@
 // `apply(.pay_toll)`, and the core applies it, shows its own screens if the
 // outcome needs them, and resumes the story. Writers never do arithmetic.
 //
+// The cards and outcomes are Ziggy maps marked `/// kreate: enum`: each is written
+// once, as a key, and its key is its item (spec §3.6.5). kreate loads them; the
+// core reads the same documents through kreate (§11.3.4), so a designer's change
+// reaches the story and the core at once.
+//
 //     road/
 //         story.krt              this file: the profile, the Cartographer, the moments
 //         game.ziggy-schema      the names shared with the core: Moment, NodeKind
-//         cards.ziggy            the cards' names, for lines that name a card
-//         outcomes.ziggy         what each choice costs and gives; the core applies it
+//         cards.ziggy            every card: name, cost, power, health, ability; keyed by CardKind
+//         outcomes.ziggy         what each choice costs and gives, keyed by OutcomeId
 //         events.ziggy           which event areas the core may start, by node and weight
 //         cast.ziggy             how the Cartographer looks and sounds
 //         trail/                 namespace `trail`, scene trail.tscn: one run's events

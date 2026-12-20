@@ -131,7 +131,8 @@ rule out, with evidence.
    read-only value named after the file's stem, as a subfolder is named after its folder:
    `cards.ziggy` is `cards`, read as `cards.moth.power`. The tool files of spec §3.7 and the
    files under `l10n/` and `tests/` are not data files.
-2. A schema's unions marked `/// kreate: enum` are story enums. Their items share the
+2. A schema's unions marked `/// kreate: enum` are story enums, and so is a map field marked
+   `/// kreate: enum Name`, whose document keys are the items of `Name`. Their items share the
    story-wide item namespace (`.moth`).
 3. Reading Ziggy data changes nothing, so it is allowed in conditions and trial runs.
 4. The host may replace a document between steps, checked against its schema. A replacement

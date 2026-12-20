@@ -334,37 +334,33 @@ said by **markers**, doc comments that start with `kreate:`, so stock Ziggy tool
 and check every file:
 
 ```ziggy-schema
-$ = Cards
+/// kreate: enum CardKind
+/// The cards of the table, by their kind.
+$ = {:}Card
 
-/// The cards of the table.
-struct Cards {
-    moth: Card,
-    adder: Card,
-
-    /// One card of the table.
-    struct Card {
-        /// kreate: text
-        /// The name printed on the card.
-        name: bytes,
-        power: int,
-        health: int,
-        kind: CardKind,
-        /// kreate: character
-        voice: ?bytes,
-    }
-
-    /// kreate: enum
-    union CardKind {
-        moth,
-        adder,
-    }
+/// One card of the table.
+struct Card {
+    /// kreate: text
+    /// The name printed on the card.
+    name: bytes,
+    power: int,
+    health: int,
+    /// kreate: item CardKind
+    /// The card it grows into.
+    grows_into: any,
+    /// kreate: character
+    voice: ?bytes,
 }
 ```
 
 ```ziggy
-.moth = .{ .name = "Wick", .power = 1, .health = 1, .kind = .moth, .voice = "wick" },
-.adder = .{ .name = "Adder", .power = 1, .health = 2, .kind = .adder, .voice = null },
+{
+    "moth": .{ .name = "Wick", .power = 1, .health = 1, .grows_into = .adder, .voice = "wick" },
+    "adder": .{ .name = "Adder", .power = 1, .health = 2, .grows_into = .adder, .voice = null },
+}
 ```
+
+Each card is written once, as a key: the keys are the items of `CardKind` (rule 5).
 
 ```krt fragment
     | {cards.moth.name} fluttered against the candle.
@@ -384,15 +380,17 @@ struct Cards {
    text, or a whole number for an array, counted from 0 (§7).
 
    The linker checks `@field` against the schema wherever it can: a literal key (a string, a
-   whole number, an item) must name a field, entry or element the schema has; a key whose
+   whole number, an item) must name a field, entry or element the schema has. A key whose
    type is an enum is proven to always find one when the struct has a field for every case
-   of the enum (`@field(cards, kind)`, with a field per case of `CardKind`). Only a key it
-   can't prove, such as a whole number into an array or a text from a variable, is checked
-   at run time (§13.3.7).
-3. **Markers.** A marker is the first doc comment line of a field or a union, exactly
-   `/// kreate: KIND`, or `/// kreate: KIND LIMIT` for `text` and `plural`, where LIMIT is a
-   whole number: the longest the text may be, in code points, in every language
-   (`/// kreate: text 16` for a card's banner; §10.1.8). There are five kinds:
+   of the enum, when the map's keys are the enum's items (`@field(cards, kind)`, rule 5), or
+   when another map's shipped keys cover every item of the enum; a replacement must keep that
+   coverage (rule 9). Only a key it can't prove, such as a whole number into an array or a
+   text from a variable, is checked at run time (§13.3.7).
+3. **Markers.** A marker is the first doc comment line of a field, a union or the root
+   (`$ = …`), exactly `/// kreate: KIND`; `/// kreate: KIND LIMIT` for `text` and `plural`,
+   where LIMIT is a whole number: the longest the text may be, in code points, in every
+   language (`/// kreate: text 16` for a card's banner; §10.1.8); or `/// kreate: KIND NAME`
+   for `enum` on a map and for `item`, where NAME is an enum's name. There are six kinds:
 
    | Marker | Stands on | Means |
    |---|---|---|
@@ -400,10 +398,13 @@ struct Cards {
    | `kreate: area` | a `bytes` or `?bytes` field | a kreate path to an area (rule 8) |
    | `kreate: character` | a `bytes` or `?bytes` field | a kreate path to a character (rule 8) |
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
-   | `kreate: enum` | a union whose cases have no payload | a story enum (rule 5) |
+   | `kreate: enum` | a union whose cases have no payload | a story enum: its cases (rule 5) |
+   | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
+   | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
 
    A marker on any other type, an unknown kind, a limit on a kind other than `text` and
-   `plural`, a second marker, or a doc line that comes close
+   `plural`, a NAME on a union or missing on a map or an `item`, a second marker, or a doc
+   line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
    marker line is not part of the doc comment kreate uses as a note (rule 7).
 
@@ -420,7 +421,8 @@ struct Cards {
    | `bytes` | text, at most 1024 bytes, never translated |
    | `bytes` marked `text` | text in the line's language (rule 7) |
    | `[]bytes` marked `plural` | a **plural text**: printed only through `@plural_of(n, forms)` (rule 7) |
-   | a case of a union marked `enum` | a one-item set: an item (rule 5) |
+   | a case of a union marked `enum`; an `any` marked `item` | a one-item set: an item (rule 5) |
+   | `[]any` marked `item` | a set of those items |
    | a case of an unmarked union | not a value: an error where it is reached |
    | struct, map (`{:}T`), array (`[]T`) | a data value: read with paths and `@field`; a map's or array's entries counted with `@count` |
    | `bytes` marked `area` or `character` | not a value: a reference for the host (rule 8) |
@@ -433,6 +435,19 @@ struct Cards {
    marker of its own. An unmarked union (`union Rarity { common, rare }`) is plain data: its
    cases are not items, so they can't clash with the story's. An enum that data uses is
    declared in a schema; `.krt` files use it by name.
+
+   A map marked `kreate: enum NAME` declares the enum `NAME` from its document: each key is
+   an item, in written order, so a card is written once, as its key (the example above). A
+   key must be an identifier and not a keyword; its entry is read by path
+   (`cards.moth.power`). The enum has no other declaration: a marked union or a `.krt` enum
+   of the same name is a clash (§3.5.2). A field elsewhere that holds such an item is an `any`
+   field marked `kreate: item NAME`, which stock Ziggy accepts for an enum literal and the
+   linker checks against the enum; a keyed map may refer to its own items
+   (`.grows_into = .adder`).
+
+   The numbers of items never leave the running story: a save holds items by name (§8.11.5),
+   and the Zig bindings are written anew by every build (§11.3.3). So items may be added,
+   removed and sorted between releases.
 
    A marked union may stand in several schemas, as Ziggy schemas can't import one another,
    when its cases are the same, in the same order: the linker merges the declarations into one
@@ -478,17 +493,24 @@ struct Cards {
 9. **Host replacement.** Between steps, or while the story idles, the host may replace a data
    file with `set_data(path, bytes)` (§11.1): a balance patch, a mod, the rules of a daily
    attempt. The new document is checked against the file's schema; a document that fails is
-   refused and the old one stays. A replacement is configuration, not state (§8.1): saves don't
-   hold it, and after a load the host supplies it again. Schemas are never replaced. A
+   refused and the old one stays. A replacement of a map marked `kreate: enum NAME` must have
+   the same keys, in any order, and a map whose shipped keys cover an enum must still cover
+   it (rule 2); otherwise it is refused, as items are fixed at link time. A replacement is
+   configuration, not state (§8.1): saves don't hold it, and after a load the host supplies it
+   again. Schemas are never replaced. A
    replacement may bring its own catalogs, one per language
    (`set_data(path, bytes, catalogs)`, §11.1.9), made by `kreate lines --mod DIR` (§10.2.8);
    without one, a marked field whose replacement text differs from the shipped one prints
    untranslated.
-10. **Editors.** The language server completes the kind after `/// kreate: `, offering only
-    the kinds that fit the field or union below, reports the errors of rule 3 as they are
-    typed, and offers a marked enum's items in `.krt` files. It runs next to Ziggy's own
-    language server on `.ziggy-schema` files. The linker reports the same errors, so a story
-    is checked without it.
+10. **Editors.** kreate's language server serves `.ziggy` and `.ziggy-schema` files as well
+    as `.krt` files, and forwards plain Ziggy requests (formatting, schema completion) to
+    Ziggy's own server, so an editor runs one server per story. It completes the kind after
+    `/// kreate: `, offering only the kinds that fit the field, union or root below, and
+    reports the errors of rule 3 as they are typed. It completes and goes to the path in a
+    `kreate: area` or `kreate: character` string and the item in a `kreate: item` field;
+    hovering an item, in any file, shows its entry's data; find references and rename work
+    across `.krt` and `.ziggy` files (renaming `.moth` renames the key `"moth"`). The linker
+    reports the same errors, so a story is checked without it.
 
 ### 3.7 Tool files
 
@@ -599,7 +621,8 @@ enum Tide: .low = 1, .rising = 2, .high = 3, .falling = 4
 3. An enum is not a variable. `var lamp = .dark` declares the variable separately.
 4. An enum's items can be a story's own events: `enum Moment: .fireworks` is answered with
    `on happen(.fireworks): …` (§8.7).
-5. A union of a data file's schema marked `/// kreate: enum` is an enum too (§3.6.5).
+5. A union of a data file's schema marked `/// kreate: enum` is an enum too, and so is a map
+   marked `/// kreate: enum NAME`, whose keys are its items (§3.6.5).
 
 ### 4.4 Functions
 
@@ -1452,6 +1475,11 @@ end area
    the use among that body's waiting uses (`shallows.wager_pit.accept, wait 1`). On load it
    still waits, and the host shows its fight or screen again from the routine and arguments.
    If that body or its n-th waiting use is gone, the use is dropped as an ask is (rule 3).
+5. **Items by name.** A variable, a setting or a queued event that holds an item, and every
+   set, is saved with the items' names (`.moth`), never their numbers, so a patch may add,
+   remove or sort items. On load, a name that no longer exists is dropped: a variable that
+   held it takes its starting value, a set loses it, a queued event that names it is dropped.
+   `load_state` returns what it dropped, each with its path (§11.1.7).
 
 ### 8.12 Resets
 
@@ -1744,8 +1772,9 @@ diagnostic can always quote it.
    answer lines, and source spans. An editor can draw a board or a form from it, and a
    debugger can show why each card was or wasn't drawable and why each area of an answer list
    was skipped.
-7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11. Story tags are
-   readable before any run.
+7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11; `load_state`
+   returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
+   before any run.
 8. **Language.** `set_language(code)` between steps (§10.5).
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
    idle, checked against its schema (§3.6.9), with optional catalogs for its text; it returns
@@ -1839,8 +1868,13 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, and a
    `Host` interface with one function per extern routine and extern function, typed by their
-   parameters (§4.5.8). The core implements `Host`; a story that renames a routine or adds a
-   case breaks the core's build, not the running game.
+   parameters (§4.5.8). Every function of `Host` is optional: the core declares those it
+   implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the dock and
+   `kreate check` list it as unbound. A declared function whose name or parameters no longer
+   match the story fails at comptime, so a story that renames a routine or changes its
+   parameters breaks the core's build, not the running game, and so does an enum case the
+   core switches on exhaustively. A release build with `kreate build --strict` refuses an
+   unbound extern (§11.4).
 4. **Data.** kreate loads every data file once. The core reads the same parsed documents
    through kreate (`story.data(.outcomes)` gives a `*const Outcomes` of the generated type), so
    a `set_data` or a hot reload reaches the story and the core at once; the core never parses
@@ -1851,6 +1885,45 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
 6. **Saves.** The core writes one save: its own state and the bytes of `save_state()`. On load
    it calls `load_state` and then, if the story waits on a use (§8.11.4), shows that screen
    again from the routine and arguments `step()` reports.
+7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
+   between steps, with the patch rules of §8.11: it links into a second fixed arena of the
+   same size, so a dev build reserves twice the memory, moves the state across and frees
+   the first arena only after the swap; a failed link keeps the old story running. It waits
+   while a waiting use is pending, and runs after `resume`. The core keeps no pointer into
+   the story's data across a step (`story.data` is asked again). `kreate watch` relinks on
+   every save of a `.krt`, data, schema or tool file and hands the result to the running
+   game. A release build compiles reload out.
+8. **The console.** A dev build may open the console of §11.4.3 over a local socket, so a
+   writer sends moments, sets variables and records a test while the real core plays.
+
+### 11.4 The command line
+
+1. **Commands.**
+
+   | Command | Does |
+   |---|---|
+   | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) and a pre-commit hook that runs `kreate lines` |
+   | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story and its language packs (§10.5); `--strict` also refuses fuzzy lines (§10.3.2), unbound externs (§11.3.3) and event areas that no `kreate: area` field names |
+   | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3) |
+   | `kreate test [FILES]` | runs story tests (§11.2) |
+   | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
+   | `kreate watch [DIR]` | relinks on every save and hands the story to a running dev build (§11.3.7) |
+   | `kreate lines`, `export`, `import`, `preview` | the translation kit (§10) |
+
+   Every command exits with a failure status on an error, so CI runs `kreate check`,
+   `kreate test` and `kreate lines --check` as they are.
+2. **Zig builds.** The kreate package gives `build.zig` one step,
+   `kreate.addStory(b, .{ .root = "story", .strict = optimize != .Debug })`: it runs
+   `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
+   with the linked story and the bindings. The bindings are never checked in, so they can't
+   go stale.
+3. **The console** speaks the commands of §11.2.3 (`send`, `start`, `pick`, `set`,
+   `resume`, `level`, `language`, `data`, `seed`, `save`, `load`) and prints what the story
+   prints, as a test would see it. `save-test NAME` writes the commands typed since the last
+   fresh state, with an `expect` line for every printed line, menu and host call, as
+   `tests/NAME.krtest`. In `kreate play` extern functions give their fallbacks and extern
+   routines are recorded, as in a test; in a dev build (§11.3.8) the core answers them.
 
 ---
 
@@ -1936,7 +2009,8 @@ portraits and menus; a game may use its own.
    reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
    nodes in groups no line names, props with several nodes, unanswered events (information),
    event areas (`@event`) that no `kreate: area` field of any data file names ("event area not
-   in any table", information), areas
+   in any table", information), extern routines and functions no host binds ("unbound",
+   information; `--strict` refuses them, §11.4), areas
    that can end by running out (dismissable notes), cards and asks whose titled options
    can all be greyed with no exit among them (they can trap the player, §8.5.5), cues with
    no animation.
@@ -2059,7 +2133,10 @@ error, at compile or link time where it can be known.
    plural text printed or compared other than through `@plural_of`; a `bytes` value
    over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
    the declaration it should name); a path into data that the schema doesn't have, or that
-   reaches `any`, a reference field or a case of an unmarked union; a single-file story's
+   reaches `any` (other than one marked `kreate: item`), a reference field or a case of an
+   unmarked union; a key of a map marked `kreate: enum NAME` that isn't an identifier or is a
+   keyword; an enum `NAME` declared both by a map and elsewhere; a `kreate: item NAME`
+   value that isn't an item of `NAME`, or a NAME that names no enum; a single-file story's
    folder that holds data files and a second `.krt` file (§3.1.1); a marked union declared in
    two schemas with different cases or order; an enum schema with a field or an unmarked
    union; a `@field` key the schema shows can't be found (§3.6.2).
@@ -2343,7 +2420,8 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 **§6 Data in Ziggy.**
 
 - 6.1: a `.ziggy` file joins its folder and is named after its stem; no line names it (§3.6.1).
-- 6.2: a schema's unions marked `/// kreate: enum` are story enums (§3.6.5).
+- 6.2: a schema's unions marked `/// kreate: enum` are story enums, and so is a map marked
+  `/// kreate: enum NAME`, its keys the items (§3.6.5).
 - 6.3: data is read-only, and reading it is allowed in conditions and trial runs (§3.6.6).
 - 6.4: the host replaces documents between steps; replacements are configuration, not state
   (§3.6.9, §8.1).
@@ -2500,8 +2578,9 @@ Not grammar: rules for writing that the tools and reviewers check.
 13. **An enum the game shares is Ziggy.** Story events the game sends (`happen`), styles it
     draws and kinds of things it holds are unions marked `/// kreate: enum` in a schema, often
     an enum schema of their own (`game.ziggy-schema`, §3.6.5), so the game's own Ziggy reader
-    knows the same names. Enums only the story uses stay in `.krt`,
-    with explicit values where they count (`.low = 1`).
+    knows the same names. A list of things that each carry data, such as cards or outcomes,
+    is a map marked `/// kreate: enum NAME`: each is written once, as its key. Enums only the
+    story uses stay in `.krt`, with explicit values where they count (`.low = 1`).
 14. **A name that never changes is a function without inputs,** in snake_case like every other
     name: `function days = 3`. A number that designers or the game should change is data
     (`market.start_coins`).
@@ -2757,6 +2836,16 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     parameters on extern routines and functions (§4.5.8); `kreate bind --zig` and a Zig
     embedding API where kreate owns the data (§11.3); event areas (`@event`, §4.6.3); seeds
     and saves (§11.3.5–6); event areas no table names are listed by the dock.
+40. Decided on 2026-12-20 in the review of the authoring workflow for a Zig core (issue
+    a91d331): the schemas are the contract and programmers own them; a map marked
+    `kreate: enum NAME` declares an enum from its keys, and `kreate: item NAME` refers to
+    its items (§3.6.3, §3.6.5; goals §6.2); saves hold items by name (§8.11.5); every `Host`
+    function is optional, and a missing one runs its fallback (§11.3.3); hot reload and a
+    console for Zig dev builds (§11.3.7–8); the command line with `check`, `build --strict`,
+    `play`, `watch` and the `build.zig` step (§11.4); `@field` is proven over keyed maps
+    (§3.6.2); kreate's language server serves Ziggy files (§3.6.10). Ziggy schema import and
+    doc comments on later top-level declarations are proposed upstream; until they land,
+    identical redeclaration and nested types stay.
 
 ---
 
@@ -2786,3 +2875,7 @@ needed to read this spec.
 - Ziggy as the data language, 2026-12-13: a review of the whole design moved what is data
   out of the scripts (issue f572066): constants, lookup tables, language files, tag
   conventions, presentation and the lock file.
+- Authoring for a Zig core, 2026-12-20: three workflows were compared, schema-first,
+  story-first and card-centric in the running game (issue a91d331). The schema-first
+  contract was chosen, with optional host functions from the second and hot reload and a
+  console from the third.

@@ -1,43 +1,27 @@
-$ = Outcomes
+/// kreate: enum OutcomeId
+/// What each choice of an event does, keyed by its name: the keys are the items of
+/// OutcomeId (spec §3.6.5). The Zig core applies an outcome when the story says
+/// `apply(.pay_toll)`; the story reads its numbers only for titles. A designer
+/// tunes the numbers here and never opens a script.
+$ = {:}Outcome
 
-/// What each choice of an event does. The Zig core applies an outcome when the
-/// story says `apply(.pay_toll)`; the story reads its numbers only for titles.
-/// A designer tunes the numbers here and never opens a script.
-struct Outcomes {
-    pay_toll: Outcome,
-    wade_across: Outcome,
-    take_coin: Outcome,
-    offer_card: Outcome,
-    rest_by_fire: Outcome,
-
-    /// Every number is positive: a title reads it as written ("Pay the toll (15 gold)").
-    struct Outcome {
-        /// Gold the choice costs.
-        cost_gold: int,
-        /// HP the choice costs.
-        cost_hp: int,
-        /// Gold the choice gives.
-        gain_gold: int,
-        /// HP the choice gives back.
-        gain_hp: int,
-        /// What the core does beyond gold and HP. Plain data: the story never reads it.
-        reward: Reward,
-    }
+/// Every number is positive: a title reads it as written ("Pay the toll (15 gold)").
+struct Outcome {
+    /// Gold the choice costs.
+    cost_gold: int,
+    /// HP the choice costs.
+    cost_hp: int,
+    /// Gold the choice gives.
+    gain_gold: int,
+    /// HP the choice gives back.
+    gain_hp: int,
+    /// What the core does beyond gold and HP. Plain data: the story never reads it.
+    reward: Reward,
 
     union Reward {
         nothing,
         curse,
         relic_for_a_card,
         upgrade_card,
-    }
-
-    /// kreate: enum
-    /// The outcomes by name, as the story writes them.
-    union OutcomeId {
-        pay_toll,
-        wade_across,
-        take_coin,
-        offer_card,
-        rest_by_fire,
     }
 }
