@@ -762,7 +762,7 @@ issue 6b21c44a-dfb3-4c87-97cb-91d0407c5570 82 7138843342
 issue a65d1077-8c17-4554-86b0-d95c4e7d3fcd 83 7138846054
  title 9016e6617b6b7788fe2d4c098a63ee9c
  body 3e27c2064d1bb38bdf06cb73a3bbb52e
- state open
+ state closed completed
  labels spec status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
