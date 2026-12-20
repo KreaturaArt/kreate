@@ -528,7 +528,7 @@ issue 593bebad-7618-4ba3-9833-ff4f342c63a4 53 7138796212
 issue 71f91e0b-4635-42a7-9a49-9bd95dcfa312 54 7138796702
  title 10b4148d0599dc664d5f0a390673018e
  body 24acd62693a535432659869cc456e099
- state open
+ state closed completed
  labels status:review tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
