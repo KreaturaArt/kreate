@@ -592,7 +592,7 @@ issue bc2fc69d-9b1c-4b5c-baa4-c8cac35cc6c1 61 7138811124
 issue 7f5bb772-a822-44d3-83bc-e360d5b309ce 62 7138812046
  title bd616ee69587d52aa38ec29f148b4416
  body a40a6b9bc1497eb0363c8b9a25e86a43
- state open
+ state closed completed
  labels godot spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
