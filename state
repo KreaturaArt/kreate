@@ -568,7 +568,7 @@ issue 4dfd9d83-602b-4f3d-953f-b3b53f8ee809 58 7138804082
 issue 5765667f-4c99-4f30-bd05-b8e09ed60a84 59 7138807364
  title 5e291cbb376aec78d7da83c1d6a93e1b
  body 0218928f7b74a9e5212e9c1a292b0f80
- state open
+ state closed completed
  labels spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
