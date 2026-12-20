@@ -632,7 +632,7 @@ issue 2d7f96da-b191-47c0-9589-adbc07b403ac 66 7138818472
 issue e7c0359c-7c7f-4374-b31b-bea4397c0620 67 7138819542
  title e9d96bcf30405522c3f9efe0728ee52d
  body a856e6c53a66bb309109550e063297cb
- state open
+ state closed completed
  labels spec status:review tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
