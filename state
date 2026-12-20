@@ -6,7 +6,6 @@ cursor 0
 lastrun 1797780124
 listed 1797780124
 full 1797780124
-pending f46cf81e-6df4-4dc8-bc8a-d4aedd6ef0e1 1797780389 JanBeelte 114063253
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -309,3 +308,11 @@ issue 1905b847-0a88-42d6-b261-3ad43c82c7d9 35 7138726064
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1797780389 0
+issue f46cf81e-6df4-4dc8-bc8a-d4aedd6ef0e1 36 7138726213
+ title bbc325241c54fe5d3424998f112fcbc4
+ body 613948c38296448377b533515af60e95
+ state open
+ labels compiler status:backlog tree-sitter
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1797780390 0
