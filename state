@@ -827,7 +827,7 @@ issue af94a366-e224-4c55-b130-d23178e2d058 90 7138855186
 issue a91d331a-5a89-4354-9ee7-943a9c4baa4a 91 7138859083
  title 6159e51569e54b01b6633b80e6524017
  body 5a52715aa00d532060fac54061ea9806
- state open
+ state closed completed
  labels samples spec
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
