@@ -544,7 +544,7 @@ issue 71901e6c-2abe-4b1e-b0f0-4f9b2e217c17 55 7138797499
 issue f572066c-f1d2-4235-8189-6bead41b7ecf 56 7138798169
  title c44a843fff2fdeec18db414462c59922
  body c20d27b05510e8ab1838cc3cbd6df3c6
- state open
+ state closed completed
  labels kreate spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
