@@ -754,7 +754,7 @@ issue 305e1eee-8284-407a-8ef9-2f38d7d711e0 81 7138840237
 issue 6b21c44a-dfb3-4c87-97cb-91d0407c5570 82 7138843342
  title e9a7baae3f1cd266f97901d560a5ff69
  body 57ad385b07edf081c0d773a7fc5bca87
- state open
+ state closed completed
  labels runtime spec status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
