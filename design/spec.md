@@ -2843,9 +2843,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     function is optional, and a missing one runs its fallback (§11.3.3); hot reload and a
     console for Zig dev builds (§11.3.7–8); the command line with `check`, `build --strict`,
     `play`, `watch` and the `build.zig` step (§11.4); `@field` is proven over keyed maps
-    (§3.6.2); kreate's language server serves Ziggy files (§3.6.10). Ziggy schema import and
-    doc comments on later top-level declarations are proposed upstream; until they land,
-    identical redeclaration and nested types stay.
+    (§3.6.2); kreate's language server serves Ziggy files (§3.6.10). Ziggy schema import,
+    doc comments on later top-level declarations and `?any` are to be proposed upstream
+    ([ziggy-proposals.md](ziggy-proposals.md)); until they land, identical redeclaration and
+    nested types stay.
 
 ---
 
