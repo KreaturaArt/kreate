@@ -6,7 +6,6 @@ cursor 0
 lastrun 1797780124
 listed 1797780124
 full 1797780124
-pending 2fe526e5-64f7-43ed-a6bd-de1e2f1216cb 1797780380 JanBeelte 114063253
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -245,3 +244,11 @@ issue b39461cc-e082-4f68-b725-18583b937537 27 7138724016
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1797780379 0
+issue 2fe526e5-64f7-43ed-a6bd-de1e2f1216cb 28 7138724346
+ title 64830aef2368cb1186f0dd770f8ce01f
+ body 4caf37312ae9cd35ea551605da4944bb
+ state open
+ labels godot status:backlog
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1797780380 0
