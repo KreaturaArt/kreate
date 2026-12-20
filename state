@@ -6,7 +6,6 @@ cursor 0
 lastrun 1797780124
 listed 1797780124
 full 1797780124
-pending 24a27cf7-0ab1-4cff-9cf8-6967256594d1 1797780413 JanBeelte 114063253
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -350,3 +349,11 @@ issue 88e9c6f6-e76c-4410-a68b-234efe05a5a4 40 7138730576
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1797780411 0
+issue 24a27cf7-0ab1-4cff-9cf8-6967256594d1 41 7138730995
+ title 4a893f8fd71c649db6eb398225923a86
+ body 3babf55b8a5c5e3fadc2b1c0d2ac832e
+ state open
+ labels runtime spec status:review
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1797780414 0
