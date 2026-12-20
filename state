@@ -344,7 +344,7 @@ issue 32f554d2-3fe2-4b07-90f3-0207c79f523b 39 7138729976
 issue 88e9c6f6-e76c-4410-a68b-234efe05a5a4 40 7138730576
  title 1f4f083e011e9c4788ac861ad1e37790
  body 0ed0a945728aa7af92bad50fafaa59cb
- state open
+ state closed completed
  labels godot runtime spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
