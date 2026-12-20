@@ -680,7 +680,7 @@ issue 5d9df306-dcc2-4644-83f5-7b34e92b9d8c 72 7138824985
 issue ebc1c5a8-e147-488b-900a-e35d412882f0 73 7138825525
  title f999e7fd527e987a032efb9f57e3c355
  body 543cbf7a7efb166b38678c1612da0183
- state open
+ state closed completed
  labels spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
