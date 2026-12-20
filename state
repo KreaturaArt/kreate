@@ -504,7 +504,7 @@ issue cfde07f5-0305-43c1-8646-cf27bff34808 50 7138793824
 issue 485ac7a4-7c2a-4a1f-8123-983c3d1a9368 51 7138794686
  title 5ecf31e3238cfa237ceb5f1cb1578299
  body c69435a2a0c7abcd7109ca1c8ac45dae
- state open
+ state closed completed
  labels runtime spec status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
