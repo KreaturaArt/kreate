@@ -99,7 +99,7 @@ issue 82fd93cf-7a50-4690-92c9-7bea78fe1765 10 7138699677
 issue 037a6076-29c9-49d4-a86f-153f1b9a0953 11 7138700936
  title bc018ede2d361f5b102456645668c6de
  body 2ff87896e377701fac253e51695e1171
- state open
+ state closed completed
  labels status:backlog tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
