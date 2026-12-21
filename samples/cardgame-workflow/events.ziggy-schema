@@ -1,13 +1,13 @@
+/// kreate: area
+/// The events the core may start at a stop, keyed by their `@event` area (spec
+/// §3.6.8): the key is the event, so a new event is one new key. The core keeps the
+/// events of the stop's kind whose area would draw (`would_draw`, §11.1.1), picks
+/// one by weight with its own random numbers, and starts its area. The story never
+/// reads this file; the linker checks every key.
 $ = {:}Event
 
-/// An event the core may start at a stop. The core keeps the events of the stop's
-/// kind whose area would draw (`would_draw`, spec §11.1.1), picks one by weight
-/// with its own random numbers, and starts its area. The story never reads this
-/// file; the linker checks every area it names.
+/// One event.
 struct Event {
-    /// kreate: area
-    /// The `@event` area the core starts.
-    area: bytes,
     /// kreate: item NodeKind
     /// The kind of stop it appears at: an item of NodeKind from game.ziggy-schema,
     /// referred to without declaring the union again (§3.6.5).

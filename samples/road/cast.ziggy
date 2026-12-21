@@ -1,11 +1,10 @@
-// cast.ziggy: how the Cartographer looks and sounds (spec §3.7.2).
-.members = [
-    .{
-        .character = "cartographer",
+// cast.ziggy: how the Cartographer looks and sounds (spec §3.7.2), keyed by
+// character.
+{
+    "cartographer": .{
         .portrait = "res://cast/cartographer.png",
         .color = "#7aa6c2",
         .voice = "dry_warm",
         .cues = ["warm", "dry", "intrigued"],
     },
-],
-
+}

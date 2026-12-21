@@ -181,8 +181,8 @@ export default grammar({
     _value: $ => choice($._expression, $.text_value),
     text_value: $ => seq($.prose, repeat($.note)),
 
-    // A parameter may name an enum it takes (`outcome: .OutcomeId`); the linker allows that
-    // on extern routines and functions only (spec §4.5.8).
+    // A parameter may name an enum it takes (`outcome: .OutcomeId`), on any routine or
+    // function (spec §4.5.8).
     parameters: $ => seq("(", optional(commaSep1(choice($._name, $.typed_parameter))), ")"),
 
     typed_parameter: $ => seq(field("name", $._name), ":", field("type", $.dot_name)),
@@ -500,8 +500,8 @@ export default grammar({
     string: _ => token(seq('"', repeat(choice(/[^"\\\x00-\x1f\x7f]/, /\\["\\]/)), '"')),
     boolean: _ => choice("true", "false"),
 
-    // `.x`, `.Enum`, `.Enum.x`
-    item: $ => seq($.dot_name, optional($.dot_name)),
+    // `.x`, `.Enum`, `.Enum.x`, then the item's entry: `.moth.power` (spec §3.6.2)
+    item: $ => seq($.dot_name, repeat($.dot_name)),
 
     set: $ => seq("[", optional(commaSep1($._expression)), "]"),
 

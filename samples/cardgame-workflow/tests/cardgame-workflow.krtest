@@ -1,7 +1,8 @@
 // cardgame-workflow.krtest: one attempt and the start of the next (spec §11.2). Written by
 // hand. The test runner stands in for the Zig core: it records `apply` and
 // `hollis_places`, which wait until `resume`, and extern functions give their
-// fallbacks (host.krt) until `set` fixes them. Lines from @shuffle are checked by
+// fallbacks (host.krt) until `set` fixes them. Every `send` is checked against the
+// moment's event data in game.ziggy-schema. Lines from @shuffle are checked by
 // speaker and cue only. Checked by reading only: no runtime exists yet.
 
 seed 11
@@ -24,8 +25,9 @@ resume
 expect | He rows without a word.
 expect ended
 
-// Not enough gold: the choice is greyed, and picking it is refused.
-set gold = 5
+// The core says the player can't pay: the choice is greyed, and picking it is
+// refused.
+set affords(.pay_ferryman) = false
 start map.ferry
 expect options: ~"Pay the ferryman (10 gold)", "Swim across (lose 1 candle)"
 pick "Pay the ferryman (10 gold)"
@@ -36,11 +38,11 @@ resume
 expect | The cold takes your breath, and one of your candles.
 expect ended
 
-// A fight: the core loads the table, and Hollis lays his card.
+// A fight: the core loads the table, chooses Hollis's card and sends it.
 level table
-send happen(.fight_begins)
+send happen(.fight_begins, opening = .stoat)
 expect hollis: (leaning) | My turn first. Always.
-expect wait hollis_places(.stoat)
+expect wait hollis_places()
 resume
 expect hollis: (amused) | Stoat. Mind its teeth.
 expect ended

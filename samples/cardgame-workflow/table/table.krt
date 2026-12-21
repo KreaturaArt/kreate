@@ -1,22 +1,25 @@
 // table/table.krt: Hollis at the card table, namespace `table`, level `table` (the
-// core calls set_level("table") for a fight). Owned by the writers. Nothing resets
+// core calls set_level(.table) for a fight). Owned by the writers. Nothing resets
 // this folder, so what Hollis says once, he says once per profile.
 //
 // The core plays the fight. The story only comments, with barks that never stop
 // play: the core sends `happen(.card_sacrificed, spent = .owl)`, and the first
-// card of `sacrifice` that can play, plays.
+// card of `sacrifice` that can play, plays. What each moment carries is declared
+// in game.ziggy-schema (spec §3.6.5); each area here declares it with a starting
+// value of its type, and the linker checks both.
 
 // --------------------------------------------------------------- a fight begins
 
-on happen(.fight_begins): opening
+on happen(.fight_begins): fight_begins
 
-area opening
+area fight_begins
+    var opening = .stoat
 
 card deal again
     @stopping: hollis: (leaning) | My turn first. Always.
     else: hollis: (dry) | You know the rules by now.
-    hollis_places(.stoat)
-    hollis: (amused) | {card_name(.stoat)}. Mind its teeth.
+    hollis_places()
+    hollis: (amused) | {opening.name}. Mind its teeth.
     if candles == 1: hollis: (hushed) | One candle left. I'd play carefully.
 end card
 
@@ -44,7 +47,7 @@ end card
 
 card remark
     @shuffle: hollis: (dry) | A fair price.
-    else: hollis: (dry) | {card_name(spent)} goes quietly.
+    else: hollis: (dry) | {spent.name} goes quietly.
     else: hollis: (dry) | The board drinks.
 end card
 

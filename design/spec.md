@@ -360,11 +360,12 @@ struct Card {
 }
 ```
 
-Each card is written once, as a key: the keys are the items of `CardKind` (rule 5).
+Each card is written once, as a key: the keys are the items of `CardKind` (rule 5), and
+an item reads its own entry (rule 2).
 
 ```krt fragment
-    | {cards.moth.name} fluttered against the candle.
-    if @field(cards, kind, "power") > 1: keeper: | A strong one.
+    | {.moth.name} fluttered against the candle.
+    if kind.power > 1: keeper: | A strong one.
 ```
 
 1. A file `NAME.ziggy` in a story folder, or beside a single-file story (§3.1.1), is a **data
@@ -378,6 +379,13 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
    field, or a map's entry whose key is an identifier (`cards.moth.power`). `@field(value,
    key, …)` steps by keys worked out at run time, one step per key: an item (by its name), a
    text, or a whole number for an array, counted from 0 (§7).
+
+   An item of an enum declared by a keyed map (rule 5) steps into its own entry the same
+   way: `.moth.power` is `cards.moth.power`, and `kind.power` reads the entry of the item
+   `kind` holds. The entry is always found, as the map's keys are the enum's items; the
+   linker checks the field against the schema. A step into an item of any other enum, or
+   into a value that isn't one item, is an error: at the link where the linker can tell,
+   else at run time (§13.3.7).
 
    The linker checks `@field` against the schema wherever it can: a literal key (a string, a
    whole number, an item) must name a field, entry or element the schema has. A key whose
@@ -395,15 +403,16 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
    | Marker | Stands on | Means |
    |---|---|---|
    | `kreate: text` | a `bytes` or `?bytes` field | text the reader sees, translated (rule 7) |
-   | `kreate: area` | a `bytes` or `?bytes` field | a kreate path to an area (rule 8) |
-   | `kreate: character` | a `bytes` or `?bytes` field | a kreate path to a character (rule 8) |
+   | `kreate: area` | a `bytes` or `?bytes` field, or a map (`{:}T`, a field or the root) | a kreate path to an area; on a map, each key is one (rule 8) |
+   | `kreate: character` | a `bytes` or `?bytes` field, or a map (`{:}T`, a field or the root) | a kreate path to a character; on a map, each key is one (rule 8) |
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
-   | `kreate: enum` | a union whose cases have no payload | a story enum: its cases (rule 5) |
+   | `kreate: enum` | a union whose cases have no payload, or, in an enum schema, a struct payload | a story enum: its cases (rule 5); a payload is its case's event data |
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
    | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
 
    A marker on any other type, an unknown kind, a limit on a kind other than `text` and
-   `plural`, a NAME on a union or missing on a map or an `item`, a second marker, or a doc
+   `plural`, a NAME on a union or missing on a map or an `item`, a payload on a marked
+   union's case outside an enum schema or one that isn't a struct, a second marker, or a doc
    line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
    marker line is not part of the doc comment kreate uses as a note (rule 7).
@@ -456,9 +465,9 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
    enum and reports any difference at each place.
 
    An **enum schema** is a `NAME.ziggy-schema` with no document beside it (other than the tag
-   schema, §3.7.3): its root struct has no fields and declares only marked unions. It adds
-   their enums to the story and names no value. It holds the names the game and the story
-   share (§18.13):
+   schema, §3.7.3): its root struct has no fields and declares only marked unions and the
+   structs their cases carry. It adds their enums to the story and names no value. It holds the
+   names the game and the story share (§18.13):
 
    ```ziggy-schema
    $ = Game
@@ -470,6 +479,32 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
        union Moment {
            attempt_begins,
            attempt_ended,
+       }
+   }
+   ```
+
+   **Event data.** In an enum schema, a case of a marked union may carry a struct declared
+   in the root struct. The case is still an item, written `.card_sacrificed`; the struct's
+   fields are the **settings** an event sent with that item carries (§8.7.7), typed by the
+   schema and its markers. So the data of each moment is declared once, beside the moment:
+   the linker checks every send and every answering area against it, and the Zig bindings
+   type the core's `happen` with it (§11.3.3).
+
+   ```ziggy-schema
+   $ = Game
+
+   struct Game {
+       /// kreate: enum
+       union Moment {
+           attempt_begins,
+           card_sacrificed: CardSacrificed,
+       }
+
+       /// What `happen(.card_sacrificed, spent = .moth)` carries.
+       struct CardSacrificed {
+           /// kreate: item CardKind
+           /// The card the player spent.
+           spent: any,
        }
    }
    ```
@@ -489,8 +524,10 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
    line's language: `{n} {@plural_of(n, cards.hare.plural)}` prints "2 hares", "2 Hasen",
    "2 zające". The forms are literal text, as for `kreate: text`.
 8. **References.** A field marked `kreate: area` or `kreate: character` holds a kreate path as a
-   string (`"table.moth_dies"`). The linker resolves it from the story's root and reports a
-   broken one at both places. Only the host reads such fields: to start an area, to find a
+   string (`"table.moth_dies"`). On a map, the marker makes each key such a path:
+   `"map.ferry": .{ .weight = 3 }` in a table of events, `"hollis": .{ … }` in the cast
+   (§3.7.2). The linker resolves it from the story's root and reports a broken one at both
+   places. Only the host reads such fields: to start an area, to find a
    card's voice.
 9. **Host replacement.** Between steps, or while the story idles, the host may replace a data
    file with `set_data(path, bytes)` (§11.1): a balance patch, a mod, the rules of a daily
@@ -541,8 +578,9 @@ another type or marker, is a link error (§13.2.8). The lock file's schema is wr
    `languages` lists language codes, and `option_length_max` limits every option title in code
    points. Story tags stay where they are (goals §2): title and author are tags at the top of
    `story.krt`.
-2. **The cast** is the artists' file. An entry names its character (`kreate: character`) and
-   lists its cues; the plugin reads the portrait, colour and voice (§12.2.5). When the cast
+2. **The cast** is the artists' file: a map keyed by character, as the template marks its
+   root `kreate: character` (§3.6.8), so an entry is written `"hollis": .{ … }`. It lists the
+   character's cues; the plugin reads the portrait, colour and voice (§12.2.5). When the cast
    exists, a cue that a script uses and the character's entry doesn't list is a link error, and
    so is a character without an entry.
 3. **The tag schema** is a schema without a document: one struct whose fields are the tag keys.
@@ -717,13 +755,13 @@ extern routine play_sound(name)
    extern routine fight(foe) @wait
    extern routine choose_card(purpose) @wait
    ```
-8. **Typed parameters.** A parameter of an extern routine or an extern function may name the
-   enum it takes: `extern routine apply(outcome: .OutcomeId) @wait`. An argument must then be
-   an item of that enum: the linker checks a literal (`apply(.pay_tol)` is an error) and the
-   type of a variable, and an item from elsewhere is a run-time error. The enum is the
-   contract with the host: the generated bindings (§11.3) give the host a Zig enum of the same
-   items. A typed parameter anywhere else is an error; kreate's own functions and routines
-   stay untyped.
+8. **Typed parameters.** A parameter of a routine or a function, extern or not, may name the
+   enum it takes: `function card_count(kind: .CardKind, n)`,
+   `extern routine apply(outcome: .OutcomeId) @wait`. An argument must then be an item of that
+   enum: the linker checks a literal (`apply(.pay_tol)` is an error) and the type of a
+   variable, and an item from elsewhere is a run-time error. It is the only type a script
+   declares (goals, Departures from Zig). On an extern, the enum is the contract with the
+   host: the generated bindings (§11.3) give the host a Zig enum of the same items.
 
 ### 4.6 Areas
 
@@ -1105,7 +1143,8 @@ Inside `{ }` in a PROSE, PROMPT or TAG token:
 
 ### 6.3 Types
 
-Values are dynamically typed at run time. Each variable keeps its starting value's type.
+Values are dynamically typed at run time. Each variable keeps its starting value's type. A
+parameter may name the enum it takes (§4.5.8); a script declares no other type.
 
 | Type | Values |
 |---|---|
@@ -1409,6 +1448,12 @@ on talk: standoff or wren_stall
    answer line and in the visit that starts. Every area of the line must declare each variable
    the event sets, with a value of its type; otherwise the event is refused as `unknown`, and
    the debugger log names the area and the variable. A queued event keeps its own settings.
+
+   When the item's case carries event data (§3.6.5), its fields are the settings the event
+   may carry, and the check moves to the link: a setting the data doesn't have, or a value of
+   another type, is a link error in a `.krt` file or a story test, and a compile error in a
+   Zig core (§11.3.3). Every area of the line must declare a variable for each field, with a
+   starting value of its type. A setting the sender leaves out keeps that starting value.
 
 ### 8.8 Barks
 
@@ -1830,6 +1875,9 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `set PATH = VALUE` sets a variable, as the host's `set_value`; `set F = VALUE` and
      `set F(ARGS) = VALUE` fix what an extern function returns, for those arguments, as a
      bound host would;
+   - `seen PATH` marks a card, option or area that never played as played once, as if it had
+     been drawn, picked or visited (§6.5), so a test of a later card doesn't replay the
+     earlier ones (`seen table.sacrifice.first` passes a `once` tutorial card);
    - `resume` ends the waiting use, as the host's `resume()`;
    - `language CODE` switches the language, as `set_language` (§10.5): lines are then compared
      as printed in that language, and data overlays apply;
@@ -1868,15 +1916,20 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    `reset`, `seed`, `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and
    `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
-   as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, and a
-   `Host` interface with one function per extern routine and extern function, typed by their
-   parameters (§4.5.8). Every function of `Host` is optional: the core declares those it
-   implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the dock and
-   `kreate check` list it as unbound. A declared function whose name or parameters no longer
-   match the story fails at comptime, so a story that renames a routine or changes its
-   parameters breaks the core's build, not the running game, and so does an enum case the
-   core switches on exhaustively. A release build with `kreate build --strict` refuses an
-   unbound extern (§11.4).
+   as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
+   `Level` enum with one item per level folder (`story.set_level(.map)`), `happen` typed by
+   each item's event data (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), typed
+   reads of marked data text (`story.text(.cards, .lantern_moth, .name)` reads
+   `get_value("cards.lantern_moth.name")`), and a `Host` interface with one function per extern
+   routine and extern function, typed by their parameters (§4.5.8). So a renamed level folder,
+   data field or setting fails at `zig build`; the string forms of §11.1 stay for hosts without
+   bindings, such as the Godot plugin. Every function of `Host` is optional: the core declares
+   those it implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the
+   dock and `kreate check` list it as unbound. A declared function whose name or parameters no
+   longer match the story fails at comptime, so a story that renames a routine or changes its
+   parameters breaks the core's build, not the running game, and so does an enum case the core
+   switches on exhaustively. A release build with `kreate build --strict` refuses an unbound
+   extern (§11.4).
 4. **Data.** kreate loads every data file once. The core reads the same parsed documents
    through kreate (`story.data(.outcomes)` gives a `*const Outcomes` of the generated type), so
    a `set_data` or a hot reload reaches the story and the core at once; the core never parses
@@ -1906,7 +1959,7 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) and a pre-commit hook that runs `kreate lines` |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story and its language packs (§10.5); `--strict` also refuses fuzzy lines (§10.3.2), unbound externs (§11.3.3) and event areas that no `kreate: area` field names |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story and its language packs (§10.5); `--strict` also refuses fuzzy lines (§10.3.2), unbound externs (§11.3.3) and event areas that no `kreate: area` field or key names |
    | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3) |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
@@ -1920,7 +1973,7 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
    with the linked story and the bindings. The bindings are never checked in, so they can't
    go stale.
-3. **The console** speaks the commands of §11.2.3 (`send`, `start`, `pick`, `set`,
+3. **The console** speaks the commands of §11.2.3 (`send`, `start`, `pick`, `set`, `seen`,
    `resume`, `level`, `language`, `data`, `seed`, `save`, `load`) and prints what the story
    prints, as a test would see it. `save-test NAME` writes the commands typed since the last
    fresh state, with an `expect` line for every printed line, menu and host call, as
@@ -2008,14 +2061,13 @@ portraits and menus; a game may use its own.
 2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and
    [Link selected node], which sets the group and, if missing, writes the `actor` line into the
    file that holds the character (undoable). *Events*: every answer line and what each event
-   reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node,
-   nodes in groups no line names, props with several nodes, unanswered events (information),
-   event areas (`@event`) that no `kreate: area` field of any data file names ("event area not
+   reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node, nodes
+   in groups no line names, props with several nodes, unanswered events (information), event
+   areas (`@event`) that no `kreate: area` field or key of any data file names ("event area not
    in any table", information), extern routines and functions no host binds ("unbound",
-   information; `--strict` refuses them, §11.4), areas
-   that can end by running out (dismissable notes), cards and asks whose titled options
-   can all be greyed with no exit among them (they can trap the player, §8.5.5), cues with
-   no animation.
+   information; `--strict` refuses them, §11.4), areas that can end by running out (dismissable
+   notes), cards and asks whose titled options can all be greyed with no exit among them (they
+   can trap the player, §8.5.5), cues with no animation.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
    what its events reach.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were
@@ -2098,8 +2150,8 @@ error, at compile or link time where it can be known.
    7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`,
       a text form without it, a marker outside inline logic, anything but `@shuffle` or `@event`
       where an area's draw word stands, `@event` with `bark`;
-   8. a typed parameter (§4.5.8) on anything but an extern routine or function, a type that
-      names no enum, or a literal argument that isn't an item of the parameter's enum.
+   8. a typed parameter (§4.5.8) whose type names no enum, or a literal argument that isn't an
+      item of the parameter's enum.
 4. **Placement:**
    1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
       `wants`; story tags or notes at the top of a file other than `story.krt` or a
@@ -2121,11 +2173,13 @@ error, at compile or link time where it can be known.
    12. a `@reset` that names the root, something other than a folder, or a folder it is written
        in; a `@reset` in a routine.
 5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an
-   `on` line; a key the event doesn't take; a folder-scope line naming a character of the same
-   folder, or a root line naming any character; two lines for one event and key in one
-   folder; an area
-   twice in a line; a line mixing bark areas and other areas; a bark card with an effect, use,
-   move, option, `with` or `ask`; two actors with one handle; a bad handle byte.
+   `on` line; a key the event doesn't take; a setting the item's event data (§3.6.5) doesn't
+   have, or of another type; an answering area without a variable for a field of the event
+   data, or with a starting value of another type; a folder-scope line naming a character of
+   the same folder, or a root line naming any character; two lines for one event and key in one
+   folder; an area twice in a line; a line mixing bark areas and other areas; a bark card with
+   an effect, use, move, option, `with` or `ask`; two actors with one handle; a bad handle
+   byte.
 6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
    is a keyword, or clashes with a name of its folder; a document that fails its schema; an
@@ -2141,7 +2195,9 @@ error, at compile or link time where it can be known.
    value that isn't an item of `NAME`, or a NAME that names no enum; a single-file story's
    folder that holds data files and a second `.krt` file (§3.1.1); a marked union declared in
    two schemas with different cases or order; an enum schema with a field or an unmarked
-   union; a `@field` key the schema shows can't be found (§3.6.2).
+   union; a `@field` key the schema shows can't be found (§3.6.2); a step into an item whose
+   enum isn't a keyed map, or into a field its entry doesn't have (§3.6.2); a payload on a
+   marked union's case outside an enum schema, or one that isn't a struct (§3.6.5).
 8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that
    lacks a field of kreate's template or gives it another type or marker (§3.7); a manifest
    `start` that names no area; with a cast, a cue a script uses that the character's entry
@@ -2163,9 +2219,10 @@ these as information (§12.5.2).
 4. A limit exceeded (cards per step, depth, sizes).
 5. Glue between two speakers' lines.
 6. An extern function's returned value of another type than its fallback's.
-7. `@field` with a key the data value doesn't have, where the linker couldn't prove it (§3.6.2),
-   or reaching a case of an unmarked union, `any` or a reference field (§3.6.4); reading a
-   `null`; printing a data value.
+7. `@field` with a key the data value doesn't have, where the linker couldn't prove it
+   (§3.6.2), a step into a value that isn't one item of a keyed map's enum, or reaching a case
+   of an unmarked union, `any` or a reference field (§3.6.4); reading a `null`; printing a data
+   value.
 8. A `@reset` of the folder that holds the current area.
 9. A tag value with inline logic that fails the tag schema when it is delivered (§9.4.5).
 10. Working out a starting value over its step or depth limit (§4.2.3).
@@ -2240,7 +2297,7 @@ function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
 params    = "(" [ param { "," param } ] ")" .
-param     = IDENT [ ":" DOT_NAME ] .                       (* typed: extern only, §4.5.8 *)
+param     = IDENT [ ":" DOT_NAME ] .                       (* typed, §4.5.8 *)
 routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
           | "extern" "routine" IDENT [ params ] [ BUILTIN ] { NOTE }
             [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
@@ -2300,7 +2357,7 @@ primary    = INT | FLOAT | STRING | item | set | "(" expr ")"
            | path [ args ] | BUILTIN args .
 path       = IDENT { DOT_NAME } .
 args       = "(" [ expr { "," expr } ] ")" .
-item       = DOT_NAME [ DOT_NAME ] .                  (* .x, .Enum, .Enum.x *)
+item       = DOT_NAME { DOT_NAME } .            (* .x, .Enum, .Enum.x, then fields: .moth.power *)
 set        = "[" [ expr { "," expr } ] "]" .
 ```
 
@@ -2428,11 +2485,12 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 - 6.4: the host replaces documents between steps; replacements are configuration, not state
   (§3.6.9, §8.1).
 
-**Departures from Zig** (goals' table): prose lines with inline logic; `///` notes; an
-explicit parser stack; `not` binding looser than comparisons; dynamic types with each
-variable keeping its starting type; `+` converting to text; `.name` as one token; a folder as
-a namespace with nothing imported, and a `.ziggy` file as a value named after its file;
-`function` and `routine` instead of one `fn`. All hold here, and so does the newest row:
+**Departures from Zig** (goals' table): prose lines with inline logic; `///` notes; an explicit
+parser stack; `not` binding looser than comparisons; dynamic types with each variable keeping
+its starting type, a parameter's enum the only type a script declares; `+` converting to text;
+`.name` as one token; a folder as a namespace with nothing imported, and a `.ziggy` file as a
+value named after its file; `function` and `routine` instead of one `fn`. All hold here, and so
+does the newest row:
 
 - built-ins in camelCase → snake_case (`@picks_since`, `@random_item`): "One naming style for
   everything a writer types, as TigerStyle names functions" (§7: every built-in is
@@ -2575,14 +2633,17 @@ Not grammar: rules for writing that the tools and reviewers check.
     tutorial line that plays once per profile is a `once` card outside the reset folders.
 12. **A lookup by item is data.** A function that only maps each item to a value or a display
     name (a price per spice, a name per customer) is a table: write it as data and read it in
-    one line, `function name_of(who) = @field(market.customers, who, "name")`. Table functions
-    are for real conditions (`if n == 0: | no coins`).
+    one line, `function name_of(who) = @field(market.customers, who, "name")`. When the items
+    are the keys of a map marked `kreate: enum NAME`, an item reads its entry itself
+    (`{spent.name}`, §3.6.2), with no function. Table functions are for real conditions
+    (`if n == 0: | no coins`).
 13. **An enum the game shares is Ziggy.** Story events the game sends (`happen`), styles it
     draws and kinds of things it holds are unions marked `/// kreate: enum` in a schema, often
     an enum schema of their own (`game.ziggy-schema`, §3.6.5), so the game's own Ziggy reader
     knows the same names. A list of things that each carry data, such as cards or outcomes,
-    is a map marked `/// kreate: enum NAME`: each is written once, as its key. Enums only the
-    story uses stay in `.krt`, with explicit values where they count (`.low = 1`).
+    is a map marked `/// kreate: enum NAME`: each is written once, as its key. What a moment
+    carries is its case's event data, declared beside it (§3.6.5). Enums only the story uses
+    stay in `.krt`, with explicit values where they count (`.low = 1`).
 14. **A name that never changes is a function without inputs,** in snake_case like every other
     name: `function days = 3`. A number that designers or the game should change is data
     (`market.start_coins`).
@@ -2849,6 +2910,17 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     doc comments on later top-level declarations and `?any` are to be proposed upstream
     ([ziggy-proposals.md](ziggy-proposals.md)); until they land, identical redeclaration and
     nested types stay.
+41. Decided on 2026-12-21 in the review of the cardgame-workflow sample (issue c5ddf33): an
+    item of an enum declared by a keyed map reads its entry with dot names (`spent.name`,
+    `.pay_ferryman.cost_gold`, §3.6.2); a moment's event data is a struct its case carries in
+    an enum schema, checked at the link and typed for a Zig core, while answering areas keep
+    their starting values (§3.6.5, §8.7.7); every routine and function may type its
+    parameters (§4.5.8; goals, Departures from Zig); `kreate: area` and `kreate: character`
+    on a map make its keys references, and the cast is keyed by character (§3.6.8, §3.7.2);
+    the Zig bindings add a `Level` enum and typed text reads (§11.3.3); story tests and the
+    console gain `seen` (§11.2.3). A choice bound to an outcome, and a shorter way to answer
+    an event, were turned down. Field defaults are proposed to Ziggy upstream
+    ([ziggy-proposals.md](ziggy-proposals.md), proposal 4).
 
 ---
 
@@ -2882,3 +2954,7 @@ needed to read this spec.
   story-first and card-centric in the running game (issue a91d331). The schema-first
   contract was chosen, with optional host functions from the second and hot reload and a
   console from the third.
+- The cardgame-workflow sample, 2026-12-21: a review of
+  [cardgame-workflow/](../samples/cardgame-workflow/) found what the sample wrote twice or
+  had to work around (issue c5ddf33 and its sub-issues), and the maintainer decided each
+  finding (decision 41).

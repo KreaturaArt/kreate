@@ -20,7 +20,7 @@ Owner means who changes the file. Everyone reads every file.
 
 | File | Owner | What it is |
 |---|---|---|
-| `game.ziggy-schema` | programmer | the moments the core sends, the kinds of stop (an enum schema, spec §3.6.5) |
+| `game.ziggy-schema` | programmer | the moments the core sends and the data each carries, the kinds of stop (an enum schema, spec §3.6.5) |
 | `cards.ziggy-schema`, `outcomes.ziggy-schema`, `events.ziggy-schema` | programmer | what a card, an outcome, an event holds |
 | `host.krt` | programmer | every `extern` the core implements, typed (§4.4.7, §4.5.7–8) |
 | `cards.ziggy`, `outcomes.ziggy`, `events.ziggy` | card designer | the cards, what each choice does, which events the core may start |
@@ -85,7 +85,8 @@ game/
 ## 4. The Zig side
 
 The core sends moments, starts events and implements `Host`. The bindings give it
-the story's enums and the schemas' types (§11.3.3):
+the story's enums, the schemas' types, a `Level` enum, typed text reads and a
+`happen` typed by each moment's data (§11.3.3):
 
 ```zig
 const story = @import("story");
@@ -96,6 +97,11 @@ const story = @import("story");
 pub const Host = struct {
     pub fn gold(game: *Game) i64 {
         return game.gold;
+    }
+
+    pub fn affords(game: *Game, outcome: story.OutcomeId) bool {
+        const entry = game.story.data(.outcomes).get(outcome);
+        return game.gold >= entry.cost_gold and game.candles > entry.cost_candles;
     }
 
     pub fn apply(game: *Game, outcome: story.OutcomeId) void {
@@ -116,8 +122,13 @@ The core never parses the data itself. It reads the documents kreate loaded, so 
 `set_data` balance patch, or a hot reload, reaches the core and the story at once
 (§11.3.4). The core also does these things:
 
-- It sends its moments with settings: `story.happen(.card_sacrificed, .{ .spent = .owl })`.
-- It names the loaded level with `set_level("map")` or `set_level("table")` (§8.9).
+- It sends its moments with their data: `story.happen(.card_sacrificed, .{ .spent = .owl })`.
+  The struct is the moment's type from `game.ziggy-schema`, so a misspelled or missing
+  setting fails at `zig build`.
+- It chooses Hollis's opening card and sends it:
+  `story.happen(.fight_begins, .{ .opening = .stoat })`.
+- It names the loaded level with `story.set_level(.map)` or `story.set_level(.table)`
+  (§8.9).
 - It picks an event from `events.ziggy`. It keeps those whose area
   `would_draw`, picks one by weight with its own random numbers, and starts the
   area (§11.1.1).
@@ -144,20 +155,21 @@ key is its item.
 
 The editor completes the fields from the schema. `.light_candle` already exists,
 so the programmers have nothing to do. The card is now in the game: the core
-plays it, and Hollis's generic remark covers it (`{card_name(spent)} goes
-quietly.`). A new card never needs a writer to ship.
+plays it, and Hollis's generic remark covers it (`{spent.name} goes quietly.`: the
+item reads its own entry, §3.6.2). A new card never needs a writer to ship.
 
 **2. The designer adds an event that gives it.** That is an outcome in
 `outcomes.ziggy`:
 
 ```ziggy
-"take_lantern_moth": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0, .cards_given = [.lantern_moth] },
+"take_lantern_moth": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0,
+                        .cards_given = [.lantern_moth] },
 ```
 
-And an event in `events.ziggy`:
+And an event in `events.ziggy`, keyed by the area it starts (§3.6.8):
 
 ```ziggy
-"moth_glade": .{ .area = "map.moth_glade", .kind = .event, .weight = 1 },
+"map.moth_glade": .{ .kind = .event, .weight = 1 },
 ```
 
 The link now reports `map.moth_glade` as missing, in `events.ziggy` and as you
@@ -182,7 +194,8 @@ end area
 ```
 
 The file has one more choice, which sells the lantern. The editor completes
-`apply(.` with the items of `OutcomeId` only, because the parameter is typed. Hovering `.lantern_moth` shows the card's data.
+`apply(.` with the items of `OutcomeId` only, because the parameter is typed.
+Hovering `.lantern_moth` shows the card's data.
 
 **4. The writer gives the card its own line** at the table, in `table/table.krt`,
 above the generic remark:
@@ -204,15 +217,15 @@ functions give their fallbacks. Pick the choice, type `resume` for the waiting
 
 ```text
 > level table
-> send happen(.card_sacrificed, spent = .lantern_moth)
+> seen table.sacrifice.first
 > send happen(.card_sacrificed, spent = .lantern_moth)
 > save-test lantern_moth
 ```
 
 `save-test` writes [tests/lantern_moth.krtest](tests/lantern_moth.krtest): the
 commands as typed, and an `expect` for every line, menu and host call (§11.4.3).
-On a fresh profile the first sacrifice is the tutorial line, so the test sends
-the event twice.
+On a fresh profile the first sacrifice is the tutorial line, so `seen` passes it
+first (§11.2.3).
 
 **6. Commit.** The pre-commit hook gives the new texts line IDs (`kreate lines`):
 the card's name and plural, the event's lines and titles, Hollis's line. CI checks
@@ -221,7 +234,8 @@ the rest.
 **When the programmers are needed:**
 
 - a new **ability**: a case of `union Ability` in the schema, and its rule in Zig;
-- a new **moment** the core sends: a case of `Moment` in `game.ziggy-schema`;
+- a new **moment** the core sends, or new data it carries: a case of `Moment` in
+  `game.ziggy-schema`, or a field of its struct;
 - a new **hook**: a line in `host.krt`, and an implementation in `host.zig`.
 
 These steps wait for a programmer's review, because the core has to implement
@@ -246,8 +260,10 @@ them anyway. A new card, outcome, event or line never does.
 | a schema renames a field or a case | link errors in `.krt` and `.ziggy` files, Zig compile errors | `zig build`, CI |
 | a new ability without its rule | the core's exhaustive `switch` | `zig build` |
 | a hook renamed or retyped in `host.krt` | the bound `Host` function fails at comptime | `zig build` |
+| a moment's setting misspelled, of the wrong type, or missing from an answering area | link errors in `.krt` and `.krtest` files, a Zig compile error in `happen` | as you type; `zig build` |
+| a level folder or a text field renamed | Zig compile errors (`story.Level`, `story.text`) | `zig build` |
 | a hook the core doesn't implement yet | listed as unbound; its fallback runs | `kreate check`; refused by `kreate build --strict` |
-| an event area no `events.ziggy` entry names | listed by the dock and `kreate check` | `kreate check`; refused by `--strict` |
+| an event area no `events.ziggy` key names | listed by the dock and `kreate check` | `kreate check`; refused by `--strict` |
 | text without a line ID, a broken translation | `kreate lines --check`, `kreate import --check` | pre-commit, CI |
 | a test whose lines changed | `kreate test` | CI |
 
@@ -259,8 +275,8 @@ lead runs `kreate export de` for the translation office, and `kreate import` for
 what comes back. Each card's name and plural arrive as units, with the 16
 code-point limit of `/// kreate: text 16` and their owner (`cards.lantern_moth`).
 The core's UI reads the same translated name with
-`get_value("cards.lantern_moth.name")`, so the card's banner and Hollis's line
-agree (§11.1.9).
+`story.text(.cards, .lantern_moth, .name)`, so the card's banner and Hollis's line
+agree (§11.1.9, §11.3.3).
 
 ## 9. Release and patches
 
@@ -277,9 +293,13 @@ agree (§11.1.9).
 - keyed maps as enums (`/// kreate: enum CardKind` on `$ = {:}Card`), and items
   in data (`/// kreate: item CardKind` on `cards_given: []any`; `item NodeKind`
   on an event's `kind`), §3.6.3 and §3.6.5;
-- an enum schema shared with the core (`game.ziggy-schema`);
-- typed extern routines that wait (`apply`, `hollis_places`) and extern functions
-  with fallbacks (`gold`, `candles`, `deck_count`);
+- items that read their own entry (`spent.name`, `.pay_ferryman.cost_gold`), §3.6.2;
+- maps keyed by area and by character (`events.ziggy`, `cast.ziggy`), §3.6.8;
+- an enum schema shared with the core (`game.ziggy-schema`), whose moments declare
+  the data they carry (§3.6.5);
+- waiting extern routines (`apply`, `hollis_places`), extern functions with
+  fallbacks (`gold`, `candles`, `deck_count`, `affords`), and typed parameters on
+  externs and the story's own functions (`card_count`, `lost`), §4.5.8;
 - `@event` areas whose titles read prices from data;
 - barks with event settings, a once-per-profile tutorial line, and a per-card line
   above a generic one;
@@ -287,5 +307,7 @@ agree (§11.1.9).
 - marked text and plurals in data (`kreate: text 16`, `kreate: plural`,
   `@plural_of`);
 - the cast and the manifest beside their schemas;
-- a test typed by hand ([tests/cardgame-workflow.krtest](tests/cardgame-workflow.krtest)) and one
-  recorded with `save-test` ([tests/lantern_moth.krtest](tests/lantern_moth.krtest)).
+- a test typed by hand
+  ([tests/cardgame-workflow.krtest](tests/cardgame-workflow.krtest)) and one recorded
+  with `save-test` ([tests/lantern_moth.krtest](tests/lantern_moth.krtest)), which
+  uses `seen`.

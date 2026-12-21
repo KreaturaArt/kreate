@@ -1,11 +1,14 @@
 # Ziggy proposals
 
 Changes kreate would like to propose to [Ziggy](https://ziggy-lang.io) upstream. Until they
-land, kreate works around each one (spec §3.6). Nothing here has been sent upstream yet.
+land, kreate works around each one (spec §3.6). Proposals 1 and 3 are open upstream; 2 and
+4 have not been sent yet.
 
 Each finding was checked with stock `ziggy` 0.3.0, the version the repository pins.
 
 ## 1. Doc comments on every top-level declaration
+
+Upstream: [kristoff-it/ziggy#96](https://github.com/kristoff-it/ziggy/issues/96).
 
 **Today.** A schema may put a doc comment on the first declaration after `$ = …` and on
 declarations nested in a struct. A doc comment on any later top-level declaration fails:
@@ -71,29 +74,74 @@ error. The exact syntax is upstream's call; this one follows Zig.
 **Once it lands,** drop the redeclaration rule of spec §3.6.5 and the duplicate unions in
 the samples.
 
-## 3. Optional `any`
+## 3. Omitting an `any` field
 
-**Today.** `?any` is a syntax error:
+Upstream: [kristoff-it/ziggy#95](https://github.com/kristoff-it/ziggy/issues/95).
+
+**Today.** An `any` field accepts `null`, but it can't be left out, and `?any` is a syntax
+error:
 
 ```ziggy-schema
 $ = Root
 
-/// first
 struct Root {
-    kind: ?any,
+    kind: any,
+    n: int,
 }
 ```
 
 ```text
-g.ziggy-schema:5:11 unexpected token
+k2.ziggy:3:1 schema: missing field 'kind'
 ```
+
+for the document `.{ .n = 1 }`; with `.kind = null` it passes. `kind: ?any` fails with
+`unexpected token`.
 
 **Why kreate cares.** A field that refers to an item of an enum made from a map's keys is an
 `any` field marked `/// kreate: item NAME` (spec §3.6.3, §3.6.5), because Ziggy has no type
-for "a key of that map". Such a field can't be left empty: a card that grows into nothing
-can't say `.grows_into = null`.
+for "a key of that map". Such a field can't be left out: a card that grows into nothing must
+still write `.grows_into`.
 
-**Proposal.** Allow `?any`, as `?T` is allowed for every other type.
+**Proposal.** A missing `any` field reads as `null`, as a missing `?T` field does. `?any`
+stays disallowed, like `??`, since it would add nothing (upstream #80 argues the same for
+`?[]`).
 
-**Once it lands,** allow `?any` with the `item` marker in spec §3.6.3. Until then, a schema
-uses an unmarked union with a `none` case, or an array (`[]any`) that may be empty.
+**Once it lands,** decide in spec §3.6.3 what an omitted field marked `item` means. Until
+then, a schema uses an unmarked union with a `none` case, or an array (`[]any`) that may be
+empty.
+
+## 4. Field defaults
+
+**Today.** A schema field has no default value. A `?T` field may be left out and reads as
+`null`; any other field must be written in every document:
+
+```ziggy-schema
+$ = Root
+
+struct Root {
+    cost_gold: int,
+    gain_gold: ?int,
+}
+```
+
+```text
+o.ziggy:1:20 schema: missing field 'cost_gold'
+```
+
+for the document `.{ .gain_gold = 15 }`; `.{ .cost_gold = 10 }` passes. A default,
+`cost_gold: int = 0`, fails with `unexpected token`.
+
+**Why kreate cares.** Designers write tables of entries that mostly share a value:
+`samples/cardgame-workflow/outcomes.ziggy` writes `.cost_gold = 0, .cost_candles = 0,
+.gain_gold = 0, .cards_given = []` on every outcome, so the one number that matters is hard
+to see. Making the fields `?int` lets them be left out, but then every reader, the story's
+titles and the Zig core alike, must handle `null` where the game means 0.
+
+**Proposal.** A schema field may give a default after `=`, a literal of the field's type
+(`cost_gold: int = 0`, `cards_given: []any = []`). A document may leave such a field out,
+and it reads as the default. A field without one keeps today's rules. This only accepts
+more: no schema or document that parses today changes meaning.
+
+**Once it lands,** decide in spec §3.6.4 that a left-out field reads as its default, let the
+Zig bindings (§11.3.3) give the default to the generated struct field, and drop the zeros
+from the samples' data.

@@ -3,20 +3,44 @@ $ = Game
 /// The names the Zig core and the story share: an enum schema, with no document
 /// (spec §3.6.5). Owned by the programmers: the core sends these moments, so a new
 /// one is a change to the core too. `kreate bind --zig` gives the core the same
-/// enums (§11.3.3).
+/// enums, and a `happen` typed by each moment's data (§11.3.3).
 struct Game {
     /// kreate: enum
-    /// The core's moments, sent with `happen` and answered in the scripts.
+    /// The core's moments, sent with `happen` and answered in the scripts. A case
+    /// with a struct carries that struct as its event data (§3.6.5): the settings
+    /// the core sends with it, checked in every script that answers it.
     union Moment {
         attempt_begins,
-        node_entered,
-        fight_begins,
-        card_sacrificed,
+        node_entered: NodeEntered,
+        fight_begins: FightBegins,
+        card_sacrificed: CardSacrificed,
         attempt_lost,
     }
 
+    /// `happen(.node_entered, kind = .rest)`: the player reached a stop.
+    struct NodeEntered {
+        /// kreate: item NodeKind
+        /// The kind of stop.
+        kind: any,
+    }
+
+    /// `happen(.fight_begins, opening = .stoat)`: a fight begins, and Hollis has
+    /// chosen the card he opens with. The core chooses it; the story only says it.
+    struct FightBegins {
+        /// kreate: item CardKind
+        /// The card Hollis lays first.
+        opening: any,
+    }
+
+    /// `happen(.card_sacrificed, spent = .owl)`: the player spent a card.
+    struct CardSacrificed {
+        /// kreate: item CardKind
+        /// The card spent.
+        spent: any,
+    }
+
     /// kreate: enum
-    /// The kinds of stop on the map: `happen(.node_entered, kind = .rest)`.
+    /// The kinds of stop on the map.
     union NodeKind {
         fight,
         event,

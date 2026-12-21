@@ -12,12 +12,15 @@
 extern function gold = 40
 extern function candles = 3
 extern function deck_count(kind: .CardKind) = 1
+// Whether the player can pay for an outcome: the core knows its own rules, so the
+// story never restates a price as a formula.
+extern function affords(outcome: .OutcomeId) = true
 
 // What the story tells the core. A typed parameter takes an item of that enum only
 // (§4.5.8): `apply(.pay_ferryman)` links, `apply(.owl)` doesn't.
 extern routine apply(outcome: .OutcomeId) @wait
 /// The core applies the outcome from outcomes.ziggy: gold, candles, cards. It shows
 /// its own screens if the outcome needs them and calls resume() when done.
-extern routine hollis_places(kind: .CardKind) @wait
-/// Hollis's hand lays a card on his side of the board; the line after it waits for
-/// the animation.
+extern routine hollis_places @wait
+/// Hollis's hand lays the card the core chose (`fight_begins` carries it); the line
+/// after it waits for the animation.

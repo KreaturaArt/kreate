@@ -32,10 +32,10 @@
 // the map level is set back when the next one begins (spec §8.12).
 var attempts = 0
 
-// A card's name, as a line says it: data, read in one line (guide rule 18.12).
-function card_name(kind) = @field(cards, kind, "name")
-// A card counted: "1 owl", "3 owls", in each language's own plural forms (§3.6.7).
-function card_count(kind, n) = | {n} {@plural_of(n, @field(cards, kind, "plural"))}
+// A card counted: "1 owl", "3 owls", in each language's own plural forms (§3.6.7). A
+// card's item reads its own entry (`kind.plural`, `spent.name`, spec §3.6.2), so no
+// line needs a lookup function; the typed parameter (§4.5.8) takes cards only.
+function card_count(kind: .CardKind, n) = | {n} {@plural_of(n, kind.plural)}
 
 character hollis
     | Hollis

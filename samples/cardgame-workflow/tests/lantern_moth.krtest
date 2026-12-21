@@ -17,10 +17,9 @@ expect | The glowing moth settles on your deck.
 expect | You hold 1 lantern moth now.
 expect ended
 
-// At the table, the first sacrifice of a fresh profile is the tutorial line; the
-// second time the lantern moth is spent, its own line plays.
+// At the table, the first sacrifice of a fresh profile is the tutorial line.
+// `seen` passes it (spec §11.2.3), so the lantern moth's own line plays at once.
 level table
-send happen(.card_sacrificed, spent = .lantern_moth)
-expect hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+seen table.sacrifice.first
 send happen(.card_sacrificed, spent = .lantern_moth)
 expect hollis: (hushed) | Put out the light, then. See how you play in the dark.

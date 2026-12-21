@@ -1,24 +1,19 @@
-$ = Cast
-
+/// kreate: character
 /// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks
-/// and sounds. Artists own it; the Godot plugin reads it, and the linker checks
-/// the scripts' cues against it.
-struct Cast {
-    members: []Member,
+/// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists
+/// own it; the Godot plugin reads it, and the linker checks the scripts' cues
+/// against it.
+$ = {:}Member
 
-    /// One character's presentation.
-    struct Member {
-        /// kreate: character
-        /// The character, by its path from the story's root.
-        character: bytes,
-        /// The portrait the dialog box shows, as a res:// path.
-        portrait: ?bytes,
-        /// The colour of the character's bubble and name, as "#rrggbb".
-        color: ?bytes,
-        /// The voice setting the game plays the character's lines with.
-        voice: ?bytes,
-        /// The cues the scripts may give the character; each names an animation of
-        /// the character's AnimationPlayer.
-        cues: []bytes,
-    }
+/// One character's presentation.
+struct Member {
+    /// The portrait the dialog box shows, as a res:// path.
+    portrait: ?bytes,
+    /// The colour of the character's bubble and name, as "#rrggbb".
+    color: ?bytes,
+    /// The voice setting the game plays the character's lines with.
+    voice: ?bytes,
+    /// The cues the scripts may give the character; each names an animation of
+    /// the character's AnimationPlayer.
+    cues: []bytes,
 }

@@ -1,20 +1,27 @@
 // map/map.krt: the events of one attempt, namespace `map`, level `map` (the core
-// calls set_level("map") while the player walks). Owned by the writers. The root's
+// calls set_level(.map) while the player walks). Owned by the writers. The root's
 // `attempt_begins` sets this folder back for each attempt (`@reset(map)`).
 //
 // The core picks the next event from events.ziggy and starts its area. Each event
 // is an `@event` area (spec §4.6.3): its first card is the event, its choices name
 // an outcome, and a choice whose rows end, ends the event. No `finish`, no
-// arithmetic: titles read the numbers from outcomes.ziggy, and `apply` hands the
-// rest to the core.
+// arithmetic: titles read the numbers from outcomes.ziggy through the outcome's
+// item (`.pay_ferryman.cost_gold`, spec §3.6.2), `affords` asks the core whether
+// the player can pay, and `apply` hands the rest to the core.
 
 // How often the player rested by a fire in this attempt.
 var fires_rested = 0
 
+// An outcome's candle cost, counted: "1 candle", "2 candles". The parameter is typed
+// (spec §4.5.8), so `lost(.owl)` is a link error.
+function lost(it: .OutcomeId) = | {it.cost_candles} {@plural(it.cost_candles): candle / candles}
+
 // --------------------------------------------------------------- arriving at a stop
 
 // A bark, so it never waits for a conversation to end. The core says what kind of
-// stop it is: `happen(.node_entered, kind = .rest)`.
+// stop it is: `happen(.node_entered, kind = .rest)`. `kind` is the moment's event
+// data, declared in game.ziggy-schema (spec §3.6.5); the linker checks that this
+// area declares it, with an item of NodeKind.
 on happen(.node_entered): arrival
 
 area arrival bark
@@ -45,12 +52,12 @@ area ferry @event
 card crossing
     | A ferryman waits at a black river, his lantern hung from the prow.
 
-    do ? Pay the ferryman ({outcomes.pay_ferryman.cost_gold} gold)
-        wants gold >= outcomes.pay_ferryman.cost_gold
+    do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
+        wants affords(.pay_ferryman)
         else: | You count your coins twice. Not enough.
         apply(.pay_ferryman)
         | He rows without a word.
-    do ? Swim across (lose {outcomes.swim_across.cost_candles} candle)
+    do ? Swim across (lose {lost(.swim_across)})
         apply(.swim_across)
         | The cold takes your breath, and one of your candles.
 end card
@@ -58,7 +65,7 @@ end card
 end area
 
 // The walk-through's new event (README.md, "A new card from data to line"). The
-// designer added "moth_glade" to events.ziggy and the outcomes; the link then
+// designer added "map.moth_glade" to events.ziggy and the outcomes; the link then
 // reported `map.moth_glade` as missing, and this area is the writer's answer.
 area moth_glade @event
 
@@ -69,7 +76,7 @@ card glade
         apply(.take_lantern_moth)
         | The glowing moth settles on your deck.
         | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now.
-    do ? Sell the lantern to a passer-by ({outcomes.sell_the_lantern.gain_gold} gold)
+    do ? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
         apply(.sell_the_lantern)
     do ? Leave it burning
 end card

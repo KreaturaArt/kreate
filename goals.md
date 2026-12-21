@@ -147,7 +147,7 @@ rule out, with evidence.
 | `//`, `///`, `//!` comments | `//` comments; `///` notes for translators and voice actors, attached to the line above; `//!` reserved as an error | Notes travel with their line into the translation catalog; tags carry file metadata |
 | Recursive-descent parser | Explicit stack with a nesting limit | TigerStyle: no recursion, a limit on everything |
 | `!` binds tighter than comparisons | `not` binds looser than comparisons: `not x == y` is `not (x == y)` | Reads as English in guards, as in Python |
-| Static types | Dynamically typed values; each variable keeps the type of its initial value | ink's model; scripts declare no types |
+| Static types | Dynamically typed values; each variable keeps the type of its initial value; a parameter may name the enum it takes (`kind: .CardKind`) | ink's model; the only type a script declares is a parameter's enum, so a wrong item is a link error at the call |
 | No implicit conversions | `+` converts the other side to text when one side is a string | Building text from numbers and items is the common case in dialogue |
 | `.` and the name after it are two tokens | `.name` is one token, never a keyword | Items carry most of a story's nouns |
 | A file is a struct, reached with `@import` | A folder is a namespace; nothing is imported. A `.ziggy` file is a value named after its file | Writers split and move `.krt` files freely; no line names a file. Data is named by where it lives, as a folder is |
