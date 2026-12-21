@@ -443,7 +443,9 @@ Each card is written once, as a key: the keys are the items of `CardKind` (rule 
    of the same name is a clash (§3.5.2). A field elsewhere that holds such an item is an `any`
    field marked `kreate: item NAME`, which stock Ziggy accepts for an enum literal and the
    linker checks against the enum; a keyed map may refer to its own items
-   (`.grows_into = .adder`).
+   (`.grows_into = .adder`). The marker names any story enum, so a schema may also refer to a
+   marked union of another schema without declaring it again (`kind: any` marked
+   `kreate: item NodeKind`); stock Ziggy then checks only that the value is an enum literal.
 
    The numbers of items never leave the running story: a save holds items by name (§8.11.5),
    and the Zig bindings are written anew by every build (§11.3.3). So items may be added,

@@ -1,0 +1,32 @@
+/// kreate: enum CardKind
+/// Every card of the game, keyed by its kind (spec §3.6.5): the keys of cards.ziggy
+/// are the items of CardKind, so a new card is one new key and nothing else. The
+/// programmers own this schema; the card designers own cards.ziggy. The Zig core
+/// reads the cards through kreate (`story.data(.cards)`, §11.3.4); the story reads
+/// only the names.
+$ = {:}Card
+
+/// One card. The core plays it by these numbers.
+struct Card {
+    /// kreate: text 16
+    /// The name on the card's banner, 16 code points at most in every language.
+    name: bytes,
+    /// kreate: plural
+    /// The card counted inside a sentence, English one and other: "1 owl", "3 owls".
+    plural: []bytes,
+    /// Blood: how many cards the player sacrifices to play it.
+    cost: int,
+    power: int,
+    health: int,
+    /// What the card does beyond its attack.
+    ability: Ability,
+
+    /// The core's rules, plain data: the story never reads it. A new case is a Zig
+    /// change, and the core's exhaustive switch refuses to build until it exists.
+    union Ability {
+        none,
+        flying,
+        burrow,
+        light_candle,
+    }
+}

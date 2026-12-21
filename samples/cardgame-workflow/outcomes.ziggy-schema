@@ -1,0 +1,18 @@
+/// kreate: enum OutcomeId
+/// What each choice of an event does, keyed by its name (spec §3.6.5): the keys of
+/// outcomes.ziggy are the items of OutcomeId, which `apply` takes (host.krt). The
+/// core applies an outcome; the story reads its numbers only for titles.
+$ = {:}Outcome
+
+/// Every number is positive, so a title reads it as written ("Pay 10 gold").
+struct Outcome {
+    /// Gold the choice costs.
+    cost_gold: int,
+    /// Candles the choice costs: the player's lives.
+    cost_candles: int,
+    /// Gold the choice gives.
+    gain_gold: int,
+    /// kreate: item CardKind
+    /// The cards the choice adds to the deck, by their kind (`[.lantern_moth]`).
+    cards_given: []any,
+}

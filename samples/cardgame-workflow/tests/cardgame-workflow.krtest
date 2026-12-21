@@ -1,0 +1,62 @@
+// cardgame-workflow.krtest: one attempt and the start of the next (spec §11.2). Written by
+// hand. The test runner stands in for the Zig core: it records `apply` and
+// `hollis_places`, which wait until `resume`, and extern functions give their
+// fallbacks (host.krt) until `set` fixes them. Lines from @shuffle are checked by
+// speaker and cue only. Checked by reading only: no runtime exists yet.
+
+seed 11
+level map
+
+// The first attempt.
+send happen(.attempt_begins)
+expect hollis: (leaning) | Sit. Three candles, one road. Let's see how far you get.
+expect ended
+
+// The core reaches an event stop and picks the ferry.
+send happen(.node_entered, kind = .event)
+expect hollis: (dry)
+start map.ferry
+expect | A ferryman waits at a black river, his lantern hung from the prow.
+expect options: "Pay the ferryman (10 gold)", "Swim across (lose 1 candle)"
+pick "Pay the ferryman (10 gold)"
+expect wait apply(.pay_ferryman)
+resume
+expect | He rows without a word.
+expect ended
+
+// Not enough gold: the choice is greyed, and picking it is refused.
+set gold = 5
+start map.ferry
+expect options: ~"Pay the ferryman (10 gold)", "Swim across (lose 1 candle)"
+pick "Pay the ferryman (10 gold)"
+expect | You count your coins twice. Not enough.
+pick "Swim across (lose 1 candle)"
+expect wait apply(.swim_across)
+resume
+expect | The cold takes your breath, and one of your candles.
+expect ended
+
+// A fight: the core loads the table, and Hollis lays his card.
+level table
+send happen(.fight_begins)
+expect hollis: (leaning) | My turn first. Always.
+expect wait hollis_places(.stoat)
+resume
+expect hollis: (amused) | Stoat. Mind its teeth.
+expect ended
+
+// The first sacrifice ever, then a remark.
+send happen(.card_sacrificed, spent = .owl)
+expect hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+send happen(.card_sacrificed, spent = .moth)
+expect hollis: (dry)
+
+// The attempt is lost; the next begins, and the map is set back.
+send happen(.attempt_lost)
+expect hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
+expect ended
+send happen(.attempt_begins)
+expect hollis: (amused) | Back again. Attempt number 2. The wax remembers you.
+expect ended
+expect var attempts == 2
+expect var map.fires_rested == 0

@@ -1,0 +1,11 @@
+// cards.ziggy: every card of the game. Owned by the card designers. Each key is an
+// item of CardKind; the story writes it `.owl`. The schema beside it says what a
+// card holds, and the editor completes the fields from it.
+//
+// `lantern_moth` is the card the README's walk-through adds.
+{
+    "moth": .{ .name = "Moth", .plural = ["moth", "moths"], .cost = 0, .power = 0, .health = 1, .ability = .flying },
+    "stoat": .{ .name = "Stoat", .plural = ["stoat", "stoats"], .cost = 1, .power = 1, .health = 3, .ability = .none },
+    "owl": .{ .name = "Owl", .plural = ["owl", "owls"], .cost = 2, .power = 2, .health = 2, .ability = .flying },
+    "lantern_moth": .{ .name = "Lantern Moth", .plural = ["lantern moth", "lantern moths"], .cost = 1, .power = 1, .health = 1, .ability = .light_candle },
+}

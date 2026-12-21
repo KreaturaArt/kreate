@@ -1,0 +1,17 @@
+$ = {:}Event
+
+/// An event the core may start at a stop. The core keeps the events of the stop's
+/// kind whose area would draw (`would_draw`, spec §11.1.1), picks one by weight
+/// with its own random numbers, and starts its area. The story never reads this
+/// file; the linker checks every area it names.
+struct Event {
+    /// kreate: area
+    /// The `@event` area the core starts.
+    area: bytes,
+    /// kreate: item NodeKind
+    /// The kind of stop it appears at: an item of NodeKind from game.ziggy-schema,
+    /// referred to without declaring the union again (§3.6.5).
+    kind: any,
+    /// How often it comes up, against the other events of its kind.
+    weight: int,
+}

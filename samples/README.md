@@ -1,9 +1,9 @@
 # Samples
 
 The kreate samples the language was evaluated with, written in the final design
-([design/spec.md](../design/spec.md)). Each but the showcase, cabin/, stair/ and road/ rewrites an
-ink original from [design/](../design/README.md) and keeps its text and the behaviour a player
-sees.
+([design/spec.md](../design/spec.md)). Each but the showcase, cabin/, stair/, road/ and
+cardgame-workflow/ rewrites an ink original from [design/](../design/README.md) and keeps
+its text and the behaviour a player sees.
 
 | Sample | ink original | Covers |
 |---|---|---|
@@ -14,6 +14,7 @@ sees.
 | [story/](story/) | [04_lantern_fair.ink](../design/04_lantern_fair.ink) | a story in three levels (harbour, market, fair): characters, props, game events, barks |
 | [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles |
 | [road/](road/) | none | a run along a map of stops with a narrator at the card table, the rules all in a Zig core: `@event` areas, one typed `apply(outcome)` per choice, cards and outcomes as Ziggy maps whose keys are their enum's items, prices read from `outcomes.ziggy`, moments with settings answered by barks |
+| [cardgame-workflow/](cardgame-workflow/) | none | the authoring workflow for a game whose rules live in a Zig core, documented in its [README](cardgame-workflow/README.md): who owns which file, setup, a new card from data to line, the checks, translation and release; cards and outcomes keyed by their enum, `kreate: item`, typed waiting externs, `@event` areas, a recorded test |
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,

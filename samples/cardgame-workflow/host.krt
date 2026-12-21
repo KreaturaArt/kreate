@@ -1,0 +1,23 @@
+// host.krt: every hook between the story and the Zig core. Owned by the programmers
+// (CODEOWNERS): each line here is a function the core implements, so a writer who
+// needs a new one asks for it. `kreate bind --zig` turns this file into the `Host`
+// interface the core implements (spec §11.3.3). Every `Host` function is optional:
+// until the core has it, the fallback below runs, in the game, in `kreate play` and
+// in the tests, and `kreate check` lists it as unbound.
+//
+// Writers read this file, never change it: it is the list of what the story may
+// ask the core and tell it.
+
+// What the story asks the core (spec §4.4.7). The values are the fallbacks.
+extern function gold = 40
+extern function candles = 3
+extern function deck_count(kind: .CardKind) = 1
+
+// What the story tells the core. A typed parameter takes an item of that enum only
+// (§4.5.8): `apply(.pay_ferryman)` links, `apply(.owl)` doesn't.
+extern routine apply(outcome: .OutcomeId) @wait
+/// The core applies the outcome from outcomes.ziggy: gold, candles, cards. It shows
+/// its own screens if the outcome needs them and calls resume() when done.
+extern routine hollis_places(kind: .CardKind) @wait
+/// Hollis's hand lays a card on his side of the board; the line after it waits for
+/// the animation.

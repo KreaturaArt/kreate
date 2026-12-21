@@ -1,0 +1,26 @@
+// lantern_moth.krtest: the walk-through's new card (README.md). Recorded in
+// `kreate play` with the console's `save-test lantern_moth` (spec §11.4.3): the
+// commands as typed, an `expect` line for every printed line, menu and host call.
+// The comments were added by hand afterwards. Checked by reading only: no runtime
+// exists yet.
+
+level map
+start map.moth_glade
+expect | Moths circle a lantern hung from a dead branch. One of them glows.
+expect options: "Take the lantern down", "Sell the lantern to a passer-by (15 gold)",
+    "Leave it burning"
+pick "Take the lantern down"
+expect wait apply(.take_lantern_moth)
+// The core would add the card here; the fallback of deck_count says 1.
+resume
+expect | The glowing moth settles on your deck.
+expect | You hold 1 lantern moth now.
+expect ended
+
+// At the table, the first sacrifice of a fresh profile is the tutorial line; the
+// second time the lantern moth is spent, its own line plays.
+level table
+send happen(.card_sacrificed, spent = .lantern_moth)
+expect hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+send happen(.card_sacrificed, spent = .lantern_moth)
+expect hollis: (hushed) | Put out the light, then. See how you play in the dark.

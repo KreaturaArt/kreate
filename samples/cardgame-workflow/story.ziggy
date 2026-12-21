@@ -1,0 +1,5 @@
+// story.ziggy: the manifest (spec §3.7.1). Where `kreate play` starts, the
+// languages the story ships, and the longest option title.
+.start = "attempt_begins",
+.languages = ["en", "de"],
+.option_length_max = 48,

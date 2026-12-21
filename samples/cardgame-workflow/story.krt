@@ -1,0 +1,72 @@
+// story.krt: the root of the cardgame-workflow sample. A walk along a dark road with a deck
+// of animal cards, played against Hollis, a chandler who keeps the table and the
+// score. The Zig core owns every rule: the map, the fights, the deck, gold and
+// candles. Cards, outcomes and events are Ziggy data, read by the core and the
+// story alike. The scripts only speak.
+//
+// This sample shows the authoring workflow from start to finish: who owns which
+// file, and how a new card goes from data to a line Hollis says. Read README.md
+// first. Parsed by tree-sitter-kreate; its behaviour is checked by reading only, as
+// no runtime exists yet.
+//
+//     cardgame-workflow/
+//         README.md              the workflow: roles, setup, a new card, checks, release
+//         story.krt              writer: this file. The profile, Hollis, an attempt
+//         host.krt               programmer: every extern the core implements
+//         game.ziggy-schema      programmer: the moments and stops the core sends
+//         cards.ziggy(-schema)   designer (data) and programmer (schema): every card
+//         outcomes.ziggy(-schema) designer and programmer: what each choice does
+//         events.ziggy(-schema)  designer and programmer: which event the core starts
+//         cast.ziggy(-schema)    artist: how Hollis looks and sounds
+//         story.ziggy(-schema)   the manifest: start area, languages
+//         map/map.krt            writer: level `map`, the events of one attempt
+//         table/table.krt        writer: level `table`, Hollis at the card table
+//         tests/                 writer: story tests, one recorded with save-test
+//
+// Owner here means who changes the file; everyone reads every file.
+
+# title: The Wax Road
+# author: kreate samples
+
+// The profile: what lasts across attempts. An attempt is one walk down the road;
+// the map level is set back when the next one begins (spec §8.12).
+var attempts = 0
+
+// A card's name, as a line says it: data, read in one line (guide rule 18.12).
+function card_name(kind) = @field(cards, kind, "name")
+// A card counted: "1 owl", "3 owls", in each language's own plural forms (§3.6.7).
+function card_count(kind, n) = | {n} {@plural_of(n, @field(cards, kind, "plural"))}
+
+character hollis
+    | Hollis
+    /// The chandler who keeps the table. Patient, amused, a little too fond of the
+    /// player's losses. Speaks softly; never wastes a word.
+    actor "Hollis"
+end character
+
+// --------------------------------------------------------------- an attempt begins
+
+on happen(.attempt_begins): attempt_begins
+
+area attempt_begins
+
+card begin again
+    @reset(map)
+    attempts + 1
+    if attempts == 1: hollis: (leaning) | Sit. Three candles, one road. Let's see how far you get.
+    else: hollis: (amused) | Back again. Attempt number {attempts}. The wax remembers you.
+end card
+
+end area
+
+// --------------------------------------------------------------- an attempt ends
+
+on happen(.attempt_lost): attempt_lost
+
+area attempt_lost
+
+card lost again
+    hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
+end card
+
+end area

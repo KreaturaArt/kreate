@@ -48,7 +48,9 @@ must be declared in both.
 spec §3.6.5). A data file whose fields hold one of them redeclares the union:
 `samples/road/events.ziggy-schema` repeats `NodeKind` from `samples/road/game.ziggy-schema`.
 kreate merges identical redeclarations and reports any difference (§3.6.5), but the copies
-still have to be kept in step by hand.
+still have to be kept in step by hand. The other workaround, an `any` field marked
+`/// kreate: item NodeKind` (`samples/cardgame-workflow/events.ziggy-schema`), avoids the copy but
+leaves stock `ziggy check` checking only that the value is an enum literal.
 
 **Proposal.** An import at the top of a schema, resolved relative to the file:
 

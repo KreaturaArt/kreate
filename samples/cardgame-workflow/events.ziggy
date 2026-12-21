@@ -1,0 +1,8 @@
+// events.ziggy: the events of the map, for the core's picker. Owned by the card
+// designers. A new event is an entry here and an `@event` area in map/map.krt; the
+// linker reports whichever is missing.
+{
+    "ferry": .{ .area = "map.ferry", .kind = .event, .weight = 3 },
+    "moth_glade": .{ .area = "map.moth_glade", .kind = .event, .weight = 1 },
+    "campfire": .{ .area = "map.campfire", .kind = .rest, .weight = 1 },
+}

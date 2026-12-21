@@ -24,6 +24,10 @@ pub const all = [_]Sample{
     sample("stair/depths/depths.krt"),
     sample("road/story.krt"),
     sample("road/trail/trail.krt"),
+    sample("cardgame-workflow/story.krt"),
+    sample("cardgame-workflow/host.krt"),
+    sample("cardgame-workflow/map/map.krt"),
+    sample("cardgame-workflow/table/table.krt"),
 };
 
 fn sample(comptime path: []const u8) Sample {

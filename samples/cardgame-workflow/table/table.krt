@@ -1,0 +1,51 @@
+// table/table.krt: Hollis at the card table, namespace `table`, level `table` (the
+// core calls set_level("table") for a fight). Owned by the writers. Nothing resets
+// this folder, so what Hollis says once, he says once per profile.
+//
+// The core plays the fight. The story only comments, with barks that never stop
+// play: the core sends `happen(.card_sacrificed, spent = .owl)`, and the first
+// card of `sacrifice` that can play, plays.
+
+// --------------------------------------------------------------- a fight begins
+
+on happen(.fight_begins): opening
+
+area opening
+
+card deal again
+    @stopping: hollis: (leaning) | My turn first. Always.
+    else: hollis: (dry) | You know the rules by now.
+    hollis_places(.stoat)
+    hollis: (amused) | {card_name(.stoat)}. Mind its teeth.
+    if candles == 1: hollis: (hushed) | One candle left. I'd play carefully.
+end card
+
+end area
+
+// --------------------------------------------------------------- a card is sacrificed
+
+on happen(.card_sacrificed): sacrifice
+
+area sacrifice bark
+    var spent = .moth
+
+// The first sacrifice the player ever makes: a tutorial line, once per profile.
+card first once
+    hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+    /// The first sacrifice of the profile, whatever the card.
+end card
+
+// The walk-through's line for the new card. Without it, the generic remark below
+// already covers the lantern moth: a new card never needs a writer to ship.
+card lantern_moth_spent
+    needs spent == .lantern_moth
+    hollis: (hushed) | Put out the light, then. See how you play in the dark.
+end card
+
+card remark
+    @shuffle: hollis: (dry) | A fair price.
+    else: hollis: (dry) | {card_name(spent)} goes quietly.
+    else: hollis: (dry) | The board drinks.
+end card
+
+end area

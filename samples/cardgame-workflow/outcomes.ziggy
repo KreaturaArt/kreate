@@ -1,0 +1,10 @@
+// outcomes.ziggy: what each event choice does, applied by the Zig core. Owned by
+// the card designers: tuning a number here changes the game and the title that
+// shows it, and no script.
+{
+    "pay_ferryman": .{ .cost_gold = 10, .cost_candles = 0, .gain_gold = 0, .cards_given = [] },
+    "swim_across": .{ .cost_gold = 0, .cost_candles = 1, .gain_gold = 0, .cards_given = [] },
+    "rest_by_fire": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0, .cards_given = [] },
+    "take_lantern_moth": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0, .cards_given = [.lantern_moth] },
+    "sell_the_lantern": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 15, .cards_given = [] },
+}
