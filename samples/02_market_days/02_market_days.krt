@@ -16,7 +16,7 @@
 // @float, @turns, @choice_count, @times, @picks_since), an extern routine with a
 // fallback, if / else if / else lines with `also` lines for a branch of two
 // rows, an area with its own variables in place of knot parameters, a
-// shuffled area, an ending area whose cards act as a decision table,
+// shuffled area, an ending area whose cues act as a decision table,
 // `@stopping:` / `@cycle:` / `@shuffle:` / `@once:` rows, `{@plural(n): …}`,
 // dynamic tags; how often things show: once per visit, `once`, `again`.
 //
@@ -26,7 +26,7 @@
 // market.ziggy, and `stall_name has "Spice"` became the true/false variable
 // `sells_spice`.
 //
-// Where the work lives: cards hold what the reader sees and simple effect
+// Where the work lives: cues hold what the reader sees and simple effect
 // lines. Anything computed is a function; anything reused is a routine.
 //
 // How it runs: the host starts the area `morning` (a stand-alone reader
@@ -49,7 +49,7 @@ var sold_out_once = false
 var best_buyer = .nobody
 var customers_today = 0
 // NOTE: ink's `VAR finale = -> poor_ending` is gone. Areas are places, not
-// values: the ending area below picks the ending with its cards' `needs`.
+// values: the ending area below picks the ending with its cues' `needs`.
 
 // ---------------------------------------------------------------------------
 // Functions: values worked out from the variables. They change nothing.
@@ -128,12 +128,12 @@ end routine
 area morning
 
 // Every morning is a new visit; `once` keeps the dice from being reseeded.
-card start once
+cue start once
     @seed_random(42)
-end card
+end cue
 
 // A passage: once each morning.
-card bell
+cue bell
     play_sound("bell")
     customers_today = 0
     | The church bell rang {if day > 1: again}.
@@ -148,26 +148,26 @@ card bell
     if @mod(day, 2) == 0 and not sold_out_once: weather_mood + 0.25
         also: | It was warm, and people were in a spending mood.
     go next_customer
-end card
+end cue
 
 end area
 
 // ink's next_customer knot rolled RANDOM(1, 3). A shuffled area takes each
-// drawable card once per round, in a new random order each round, never the
-// same card twice in a row.
+// playable cue once per round, in a new random order each round, never the
+// same cue twice in a row.
 area next_customer @shuffle
 
-card ned
+cue ned
     go customer(who = .ned, budget = 9)
-end card
+end cue
 
-card pip
+cue pip
     go customer(who = .pip, budget = 4)
-end card
+end cue
 
-card lady_ash
+cue lady_ash
     go customer(who = .lady_ash, budget = 15)
-end card
+end cue
 
 end area
 
@@ -182,20 +182,20 @@ area customer
 
 // A passage plays once per visit: once per customer.
 // NOTE: the tag sends the item, `ned`, where ink sent "Ned the sailor".
-card greet
+cue greet
     @shuffle: | {name_of(who)} wandered up to the stall.
     # customer: {who}
     else: | {name_of(who)} drifted over from the next stall.
     # customer: {who}
     else: | {name_of(who)} marched straight up to me.
     # customer: {who}
-end card
+end cue
 
 // ink's (talk) gather. Its text is worked out again on every step, as ink
-// passes the gather after every pick, so the card says `again`: without it
+// passes the gather after every pick, so the cue says `again`: without it
 // the text would show once per customer, before any pick, and the line
 // below could never print.
-card talk again
+cue talk again
     // NOTE: ink tested TURNS_SINCE(-> customer.talk) > 2, which is 0 while
     // talk plays, so ink never printed this line; `@picks_since(talk)` is an
     // error here. The test is the intent, ink's TURNS_SINCE(-> customer):
@@ -240,24 +240,24 @@ card talk again
     do again ? Wait
         @cycle: | I said nothing.
         else: | I rearranged the jars.
-end card
+end cue
 
 end area
 
 area sold_out
 
-card crate
+cue crate
     | I reached for a jar and found the crate empty.
     // ink's `{once: …}` block: the first time in the story only.
     @once: | 'Come back tomorrow,' I said.
     go evening
-end card
+end cue
 
 end area
 
 area evening
 
-card tally
+cue tally
     | {summary}.
     # scene: evening
     if profit > 10: | A good day's work.
@@ -273,20 +273,20 @@ card tally
     day + 1
     if day > market.days: go ending
     go morning
-end card
+end cue
 
 end area
 
 // ---------------------------------------------------------------------------
 // Endings. ink chose `finale` with an if / else-if and diverted to it. Here
-// the pile does the choosing: the first card whose needs hold is shown.
-// Each ending says `finish`: without it the next card whose needs hold
+// the area's cues do the choosing: the first cue whose needs hold is shown.
+// Each ending says `finish`: without it the next cue whose needs hold
 // would play too (a good ending also passes the fair ending's `needs`).
 // ---------------------------------------------------------------------------
 
 area ending
 
-card good_ending
+cue good_ending
     needs reputation >= 3 or coins >= market.start_coins * 2
     | The fair closed with my name on everyone's lips. Best customer: {name_of(best_buyer)}.
     | Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {@turns()}.)
@@ -295,17 +295,17 @@ card good_ending
     if @times(customer.haggled) > 1: | I had haggled {@times(customer.haggled)} times.
     else: | I had barely haggled at all.
     finish
-end card
+end cue
 
-card fair_ending
+cue fair_ending
     needs reputation >= 1
     | I went home with {coin_text(coins)} and a sore back.
     finish
-end card
+end cue
 
-card poor_ending
+cue poor_ending
     | Nobody remembered {stall_name}.
     finish
-end card
+end cue
 
 end area

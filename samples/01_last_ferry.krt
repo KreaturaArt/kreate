@@ -5,8 +5,8 @@
 // checked by reading only, as no runtime exists yet.
 //
 // A short, mostly linear conversation: the kind of script most ink is.
-// Covers: text lines, comments, story/card/line tags, areas (ink's knots and
-// the stitches that are places) and the pile of cards in each, glue, options
+// Covers: text lines, comments, story/cue/line tags, areas (ink's knots and
+// the stitches that are places) and the cues in each, glue, options
 // (once per visit, `once`, `again`, menu-only `do`, echoed `say`, echo glued
 // to the next line, conditional, fallback), a nested weave asked in place
 // with `ask … end ask` and its gather after `end ask`, histories (`x` for
@@ -15,8 +15,8 @@
 // text, `finish`.
 //
 // How it runs: the host starts the area `harbour` (a stand-alone reader
-// starts the first area). Each step shows the top card of the current area
-// that still has something to show. A card's text and each option show once
+// starts the first area). Each step shows the first cue of the current area
+// that still has something to show. A cue's text and each option show once
 // per visit to their area; `once` makes either once in the story, `again`
 // every time. `go` moves to an area and starts a new visit there, also when
 // the reader comes back. `ask` offers its options right where it stands;
@@ -37,17 +37,17 @@ area harbour
 // The reader comes back to the harbour from the pier, a new visit; `once`
 // keeps this passage from being read a second time (ink diverted to
 // `harbour.booth`).
-card dusk once
+cue dusk once
     # scene: harbour
     | The wind came off the water in long, cold breaths.
     # mood: cold
     | The last ferry of the day rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing / ropes creaking}.
-end card
+end cue
 
 // ink's (booth) gather. ink prints it again after every pick that comes
 // back here, so its text says `again`; its options keep their own words.
-// `@times(booth)` counts every time it was drawn.
-card booth again
+// `@times(booth)` counts every time it was played.
+cue booth again
     | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
 
     do ? Knock on the glass
@@ -66,8 +66,8 @@ card booth again
     do once ? Ask the clerk about the gulls
         needs pier.gulls
         | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
-        // ink's `-> booth`: nothing moves, so the booth card comes up again.
-end card
+        // ink's `-> booth`: nothing moves, so the booth cue comes up again.
+end cue
 
 end area
 
@@ -76,13 +76,13 @@ end area
 // at the line even if the pier is visited again one day.
 area pier
 
-// ink's only stitch, `pier.walk`, is the first card of the pile.
-card walk
+// ink's only stitch, `pier.walk`, is the area's first cue.
+cue walk
     | The planks were slick. Somewhere below, the sea talked to itself.
-end card
+end cue
 
-// ink's (look) gather: a card with no text of its own, kept for its count.
-card look
+// ink's (look) gather: a cue with no text of its own, kept for its count.
+cue look
     do gulls once ? Watch the gulls
         | Three gulls stood in a row, facing the boat.
 
@@ -94,14 +94,14 @@ card look
     do
         | There was nothing more to see out here.
         go harbour
-end card
+end cue
 
 end area
 
 area clerk
 
 // Her question comes again after each answer, as in ink's `-> clerk`.
-card counter again
+cue counter again
     | 'One crossing?' she said, not quite a question.
 
     // The menu shows 'One ticket.'; the story prints a different line, so
@@ -136,26 +136,26 @@ card counter again
     say once ? 'The gulls seem restless.'
         needs harbour.wander
         | 'They always are,' she said, 'before the last boat.'
-end card
+end cue
 
 end area
 
-// ink's knot `boarding` has three stitches. `rail` is this area's pile; the
+// ink's knot `boarding` has three stitches. `rail` is one of this area's cues; the
 // cabin below and the arrival are places of their own, so they are areas,
 // and `go` moves between them, as between ink's knots.
 area boarding
 
 // The reader comes back up from the cabin, which is a new visit: `once`
 // keeps the gangway from being walked twice.
-card gangway once
+cue gangway once
     # scene: boarding
     | {if harbour.wander: I had seen enough of the pier. / I hadn't even looked around.} The gangway {@cycle: creaked / groaned} under my feet.
     | {if pier.gulls: Behind me, the gulls lifted off all at once.}
-end card
+end cue
 
 // ink's stitch `deck` and its (rail) gather. Counts last the whole story, so
 // `@times(rail)` keeps counting across visits to the boarding area.
-card rail
+cue rail
     // ink's `*` and its once-only `{!a|b}`. The cabin's "Go back up" is a
     // new visit here, so the option needs `once` to stay used up.
     do once ? Stand at the rail
@@ -170,14 +170,14 @@ card rail
         needs @times(rail) > 1
         | A lighthouse turned slowly in the dark ahead.
         go arrive
-end card
+end cue
 
 end area
 
 area below
 
 // Every `go below` is a new visit, so the cabin's text shows each time.
-card cabin
+cue cabin
     | The cabin smelled of diesel and wet wool. A few passengers dozed.
 
     do ? Sit down
@@ -185,17 +185,17 @@ card cabin
         go arrive
 
     // ink's `-> deck.rail`: back on deck, the gangway is used up, so the rail
-    // card comes up, and counts, again. ink's `*`: a second trip below
+    // cue comes up, and counts, again. ink's `*`: a second trip below
     // offers only "Sit down", so this says `once`.
     do once ? Go back up
         go boarding
-end card
+end cue
 
 end area
 
 area arrive
 
-card docking
+cue docking
     // ink's multiline conditional after glue: the branch's line continues
     // the glued one.
     | The engines dropped to a murmur. \
@@ -213,6 +213,6 @@ card docking
         // ink ends this branch with -> DONE and the other with -> END. Here
         // `finish` ends the run; a stand-alone reader ends the story there.
         finish
-end card
+end cue
 
 end area

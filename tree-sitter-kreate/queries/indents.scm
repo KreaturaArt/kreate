@@ -4,7 +4,7 @@
 
 [
   (area)
-  (card)
+  (cue)
   (character)
   (function_declaration)
   (routine_declaration)

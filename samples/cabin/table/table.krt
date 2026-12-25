@@ -20,13 +20,13 @@ on happen(.reached_embers): embers
 // in turn, and the last one stays.
 area board_opening
 
-card opening again
+cue opening again
     @stopping: keeper: (leaning) | My turn first. Always.
     else: keeper: (dry) | My turn. You know the rules by now.
     keeper_places(.adder)
     keeper: (dry) | {cards.adder.name}. {@style(.shake): Mind its bite.}
     if candles_left == 1: keeper: (leaning) | One candle left. I'd play carefully.
-end card
+end cue
 
 end area
 
@@ -36,7 +36,7 @@ end area
 // risk lasts the attempt, so leaving and coming back doesn't help.
 area embers
 
-card warm
+cue warm
     | Three strangers sit around the embers. They eye your deck.
     # sound: embers_crackle
     # mood: dim
@@ -55,6 +55,6 @@ card warm
 
     do ? Walk on
         finish
-end card
+end cue
 
 end area

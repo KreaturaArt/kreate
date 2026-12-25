@@ -2,7 +2,7 @@
 
 1. The keywords of grammar.js equal spec §2.5 (the table) and §14.1 (the KEYWORD rule).
 2. Every ```krt block of the spec parses without ERROR, MISSING or unclosed nodes.
-   ```krt fragment blocks (a card without its area, rows, `...`) are not parsed.
+   ```krt fragment blocks (a cue without its area, rows, `...`) are not parsed.
 
 Run from tree-sitter-kreate/: `python3 scripts/check_spec.py`. Exits 1 on any mismatch.
 """

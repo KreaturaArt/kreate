@@ -1,6 +1,6 @@
 // shallows/shallows.krt: the first flight's rooms, namespace `shallows`, scene
-// shallows.tscn. Each room is an area and its pages are cards (spec §18.9); the
-// game starts a room from the weights in events.ziggy. Morrow's first card resets
+// shallows.tscn. Each room is an area and its pages are cues (spec §18.9); the
+// game starts a room from the weights in events.ziggy. Morrow's first cue resets
 // this folder at the start of every attempt (`@reset(shallows, depths)`).
 //
 // Covers: a price in an option's title and a greyed option with a refusal, a
@@ -20,7 +20,7 @@ function stake = 25 + 10 * flight
 area sunken_chapel
     var found = .salt_charm
 
-card altar
+cue altar
     | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
 
     do ? Reach into the water (lose {chapel_cost} HP)
@@ -35,7 +35,7 @@ card altar
         heal(5)
         | The water stills. You feel a little warmer.
         finish
-end card
+end cue
 
 end area
 
@@ -45,7 +45,7 @@ end area
 // later in the same attempt keeps them.
 area mirror_pool
 
-card surface
+cue surface
     | A still pool reflects a ceiling that isn't there.
 
     do again ? Look closer
@@ -56,7 +56,7 @@ card surface
         else: | Your reflection only stares back. {if pool_looks >= 2: It looks hungrier.}
     do ? Leave the pool
         finish
-end card
+end cue
 
 end area
 
@@ -64,7 +64,7 @@ end area
 
 area wager_pit
 
-card pit
+cue pit
     | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
 
     say ? 'What's the wager?'
@@ -84,7 +84,7 @@ card pit
         finish
     do ? Walk past
         finish
-end card
+end cue
 
 end area
 
@@ -101,10 +101,10 @@ end character
 
 area brute_taunts bark @shuffle
 
-card taunt
+cue taunt
     @shuffle: brute: (grinning) | Come down here, little lamp.
     else: brute: (grinning) | Bet on me next time.
     else: brute: (grinning) | The water's warm down here.
-end card
+end cue
 
 end area

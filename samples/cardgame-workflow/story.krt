@@ -50,12 +50,12 @@ on happen(.attempt_begins): attempt_begins
 
 area attempt_begins
 
-card begin again
+cue begin again
     @reset(map)
     attempts + 1
     if attempts == 1: hollis: (leaning) | Sit. Three candles, one road. Let's see how far you get.
     else: hollis: (amused) | Back again. Attempt number {attempts}. The wax remembers you.
-end card
+end cue
 
 end area
 
@@ -65,8 +65,8 @@ on happen(.attempt_lost): attempt_lost
 
 area attempt_lost
 
-card lost again
+cue lost again
     hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
-end card
+end cue
 
 end area

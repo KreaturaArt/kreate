@@ -296,11 +296,11 @@ Unclosed inline logic ends at the line
 ================================================================================
 
 area a
-card b
+cue b
     | a {x
     | next line
     coins + 1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -308,7 +308,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (prose
         (text_fragment)
@@ -328,10 +328,10 @@ Unclosed text form ends at the line
 ================================================================================
 
 area a
-card b
+cue b
     | a {@shuffle: b / c
     | next line
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -339,7 +339,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (prose
         (text_fragment)
@@ -359,10 +359,10 @@ A lone brace closes at its line
 ================================================================================
 
 area a
-card b
+cue b
     | a {
     | next line
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -370,7 +370,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment)
@@ -405,11 +405,11 @@ An inline form ends at its line even mid-expression
 ================================================================================
 
 area a
-card b
+cue b
     | Hello {name +
     coins + 1
     | next
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -417,7 +417,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment)
@@ -438,10 +438,10 @@ A brace on the next line does not join the text above
 ================================================================================
 
 area a
-card b
+cue b
     | a
     {x} b
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -449,7 +449,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment)
@@ -465,9 +465,9 @@ end area
 ================================================================================
 
 area a
-card b
+cue b
     | a {x // c}
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -475,7 +475,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment)

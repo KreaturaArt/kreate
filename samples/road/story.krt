@@ -59,12 +59,12 @@ on happen(.run_begins): run_begins
 
 area run_begins
 
-card begin again
+cue begin again
     @reset(trail)
     runs + 1
     if runs == 1: cartographer: (warm) | A blank map. My favourite kind.
     else: cartographer: (dry) | Again? I'll sharpen the pencil.
-end card
+end cue
 
 end area
 
@@ -77,27 +77,27 @@ on happen(.node_entered): arrival
 area arrival bark
     var kind = .fight
 
-card first_rest once
+cue first_rest once
     needs kind == .rest
     cartographer: (warm) | A fire. Rest here, and the road forgets a little of what it took.
     /// Plays once per profile: the first rest site the player ever reaches.
-end card
+end cue
 
-card fight
+cue fight
     needs kind == .fight
     @shuffle: cartographer: (intrigued) | Someone waits at the table.
     else: cartographer: (intrigued) | Cards out. Let's see what you drew.
-end card
+end cue
 
-card boss
+cue boss
     needs kind == .boss
     cartographer: (dry) | The edge of the map. Nobody draws past it.
-end card
+end cue
 
-card elsewhere
+cue elsewhere
     @shuffle: cartographer: (dry) | Mm.
     else: cartographer: (dry) | I'll ink that in later.
-end card
+end cue
 
 end area
 
@@ -108,13 +108,13 @@ on happen(.card_sacrificed): sacrifice
 area sacrifice bark
     var spent = .gull
 
-card first once
+cue first once
     cartographer: (intrigued) | You gave one up to play another. I'll draw it as a tiny grave.
-end card
+end cue
 
-card any
+cue any
     cartographer: (dry) | Farewell, {card_name(spent)}.
-end card
+end cue
 
 end area
 
@@ -124,8 +124,8 @@ on happen(.run_lost): run_lost
 
 area run_lost
 
-card lost again
+cue lost again
     cartographer: (warm) | The road ends here, this time. I'll keep the map.
-end card
+end cue
 
 end area

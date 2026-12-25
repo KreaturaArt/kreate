@@ -1,10 +1,10 @@
 // two_errors.krt: a short scene with two separate mistakes, for the dvui editor's error
 // list and its Go to buttons. Line 8 never closes its `{`; line 13 uses the keyword `bark`
-// as a cue, which needs `@"bark"`.
+// as a tone, which needs `@"bark"`.
 
 area harbour
 
-card dusk
+cue dusk
     | The ferry rocked at the pier, {@shuffle: lamps swinging / horn sighing
     | The clerk looked up from her crossword.
 
@@ -12,6 +12,6 @@ card dusk
         | I knocked twice.
         clerk: (bark) | We're closed!
         go harbour
-end card
+end cue
 
 end area

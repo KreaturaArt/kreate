@@ -1,11 +1,11 @@
 // cast.ziggy: how Hollis looks and sounds (spec §3.7.2), keyed by character. Owned
-// by the artists. The linker checks every cue the scripts give Hollis against this
+// by the artists. The linker checks every tone the scripts give Hollis against this
 // list.
 {
     "hollis": .{
         .portrait = "res://cast/hollis.png",
         .color = "#d9a441",
         .voice = "low_amused",
-        .cues = ["amused", "dry", "leaning", "hushed"],
+        .tones = ["amused", "dry", "leaning", "hushed"],
     },
 }

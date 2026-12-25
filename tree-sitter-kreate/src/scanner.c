@@ -17,7 +17,7 @@
 // - GLUE: a `\` followed by nothing but spaces up to the end of the line (spec §2.3.3).
 // - UNCLOSED_INLINE: zero width, at the end of a line where an inline form is still open.
 // - UNCLOSED_FUNCTION … UNCLOSED_ASK: zero width, where a block's closer is missing: before a
-//   word that can't go on in that block (another block's `end`, a new card, a declaration,
+//   word that can't go on in that block (another block's `end`, a new cue, a declaration,
 //   the end of the file). The grammar accepts it in place of the closer and names it
 //   `unclosed_block`; it marks an error, so the rest of the file still parses.
 // - UNCLOSED_STRING: a `"` whose line ends before the closing `"`, up to the line end. The
@@ -51,7 +51,7 @@ enum TokenType {
     UNCLOSED_ROUTINE,
     UNCLOSED_AREA,
     UNCLOSED_CHARACTER,
-    UNCLOSED_CARD,
+    UNCLOSED_CUE,
     UNCLOSED_ASK,
     INLINE_OPEN,
     INLINE_CLOSE,
@@ -64,7 +64,7 @@ enum { block_kind_count = UNCLOSED_ASK - UNCLOSED_FUNCTION + 1 };
 
 // The block words, in the order of the UNCLOSED_* tokens.
 static const char *const block_words[block_kind_count] = {
-    "function", "routine", "area", "character", "card", "ask",
+    "function", "routine", "area", "character", "cue", "ask",
 };
 
 // Keywords that open a declaration at folder scope: they can't go on in any block.
@@ -309,10 +309,10 @@ static bool ends_block(uint32_t kind, const char *word) {
     if (is_declaration_word(word)) return true;
     const uint32_t area = UNCLOSED_AREA - UNCLOSED_FUNCTION;
     const uint32_t character = UNCLOSED_CHARACTER - UNCLOSED_FUNCTION;
-    if (kind == character) return false;  // var, on, actor and card go on in a character
+    if (kind == character) return false;  // var, on, actor and cue go on in a character
     const bool outer = word_equals(word, "on") || word_equals(word, "actor");
-    if (kind == area) return outer;  // var and card go on in an area
-    return outer || word_equals(word, "var") || word_equals(word, "card");
+    if (kind == area) return outer;  // var and cue go on in an area
+    return outer || word_equals(word, "var") || word_equals(word, "cue");
 }
 
 // Emits the zero-width UNCLOSED_* token of the innermost open block whose closer is missing.

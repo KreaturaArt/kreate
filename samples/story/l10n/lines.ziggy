@@ -11,7 +11,7 @@
 // An owner whose path is gone and a new owner that holds at least half of its
 // lines, by fingerprint, in the same run is a move: the new owner keeps the IDs,
 // and `moved_from` says where they came from. Round 8 has two such moves, both
-// from `followup` cards whose questions are now asked in place: the standoff's
+// from `followup` cues whose questions are now asked in place: the standoff's
 // `take_sides` went into `face_off` (below), and Mara's `come_along` into
 // `harbour.talk_mara.chat` (not in this excerpt). Retired IDs are never given out
 // again; the built-in events are no longer declared, so their IDs are retired.

@@ -1,7 +1,7 @@
 $ = {:}Event
 
 /// A room of the stair. The game picks the next room by weight among those of the
-/// current flight whose area would draw (`would_draw`), and starts its area. The
+/// current flight whose area would play (`would_play`), and starts its area. The
 /// story never reads this file.
 struct Event {
     /// kreate: area

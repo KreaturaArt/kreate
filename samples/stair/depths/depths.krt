@@ -7,7 +7,7 @@
 
 area bell_room
 
-card bell
+cue bell
     | Deep under the water a bell tolls, though nothing rings it.
     if has_relic(.drowned_bell): | The {relics.drowned_bell.name} at your belt answers it.
 
@@ -22,16 +22,16 @@ card bell
     do ? Cover your ears and hurry past (lose 3 HP)
         lose_hp(3)
         finish
-end card
+end cue
 
 end area
 
-// A room only the bell opens. Its one card is read, and the run ends.
+// A room only the bell opens. Its one cue plays, and the run ends.
 area hidden_door
 
-card below once
+cue below once
     | Beyond the door the stair goes on, dry, down into a place the water never reached.
     morrow: (far) | So you found it. Few do.
-end card
+end cue
 
 end area

@@ -45,7 +45,7 @@ A reserved //! line is an error
 Names: plain, escaped, dot names, built-ins
 ================================================================================
 
-var @"card" = .@"end"
+var @"cue" = .@"end"
 var talk = market.wren.trust
 var x_1 = @times(booth)
 
@@ -74,7 +74,7 @@ var x_1 = @times(booth)
 A keyword is not a name
 ================================================================================
 
-var card = 1
+var cue = 1
 
 --------------------------------------------------------------------------------
 
@@ -87,8 +87,8 @@ Event names are not keywords
 ================================================================================
 
 area talk
-card near
-end card
+cue near
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -96,7 +96,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier))))
 
 ================================================================================
@@ -163,9 +163,9 @@ A tab inside text is an error
 ================================================================================
 
 area a
-card b
+cue b
     | a	b
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -173,7 +173,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment))

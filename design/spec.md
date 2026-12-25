@@ -2,13 +2,14 @@
 
 **Status:** the reference design, 2026-12-06, extended on 2026-12-13 for card games: Ziggy data
 (§3.6), tool files (§3.7), resets (§8.12), random streams (§8.13), waiting routines, extern
-functions and language data overlays (§10.1.7); `const` is dropped (§4.2). It
-replaces cards.md (direction E, 2026-11-28), which it extends: areas are still piles of cards,
-and most of cards.md's rules hold unchanged. [goals.md](../goals.md) is authoritative: where the
-two disagree, goals.md wins and this document is wrong. No compiler or runtime exists yet. The
-syntax is checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every
-sample and every ```` ```krt ```` block of this document; everything else is checked by reading
-only. Details settled while writing this spec are listed in
+functions and language data overlays (§10.1.7); `const` is dropped (§4.2). On 2026-12-25 the story
+unit `card` became the `cue`, and the speaker's cue the tone (decision 42). It replaces cards.md
+(direction E, 2026-11-28), which it extends: an area still holds its cues, cards.md's cards, in
+written order, and most of cards.md's rules hold unchanged. [goals.md](../goals.md) is
+authoritative: where the two disagree, goals.md wins and this document is wrong. No compiler or
+runtime exists yet. The syntax is checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md),
+which parses every sample and every ```` ```krt ```` block of this document; everything else is
+checked by reading only. Details settled while writing this spec are listed in
 [§20](#20-decided-while-writing-the-spec).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
@@ -55,27 +56,27 @@ stories with their data beside them) and the three-level story
 A script reads like a screenplay:
 
 ```krt fragment
-card quarrel once
+cue quarrel once
     | Across the aisle, the spice seller and the fishmonger were at it already.
     wren: (sharp) | Oskar! Your ice is melting into my saffron again.
     oskar: (booming) | Then move your saffron, Wren. The fish were here first.
     feud + 1
-end card
+end cue
 ```
 
-`| text` is narration, `wren: (sharp) | text` is a line Wren speaks with the cue `sharp`,
-`do ? Title` is an option, and `say ? 'Line'` is an option the player speaks.
+`| text` is narration, `wren: (sharp) | text` is a line Wren speaks with the tone `sharp`, `do ?
+Title` is an option, and `say ? 'Line'` is an option the player speaks.
 
 1. A **story** is a folder of `.krt` files (or one file). Each subfolder is a **level** and a
    namespace: `market.wren` is Wren in the market.
-2. An **area** is a pile of **cards**. When the story is in an area, it shows the top card that
-   still has something to show. Most areas are conversations; some are places.
-3. A **card** has a header, `needs` lines, rows (text, spoken lines, tags, effects, moves) and
-   options. A card's text and each option show **once per visit** to their area. `once` makes
-   either once in the whole story; `again` makes it every time.
-4. **State** is variables (`var coins = 7`) and the **history** of every card, option and area:
-   `pier.gulls` is `true` once the reader watched the gulls; `@times(booth)` is how often the
-   booth card was drawn.
+2. An **area** holds **cues**, in order. When the story is in an area, the first cue that still has
+   something to show plays. Most areas are conversations; some are places.
+3. A **cue** has a header, `needs` lines, rows (text, spoken lines, tags, effects, moves) and
+   options. A cue's text and each option show **once per visit** to their area. `once` makes either
+   once in the whole story; `again` makes it every time.
+4. **State** is variables (`var coins = 7`) and the **history** of every cue, option and area:
+   `pier.gulls` is `true` once the reader watched the gulls; `@times(booth)` is how often the booth
+   cue played.
 5. The game starts a **run** by sending an **event**: the player talks to someone (`talk`),
    comes near someone (`near`), walks through a gate (`enter`), uses an item on someone
    (`use`), or something of the story's own happens (`happen`). An `on` line names the areas
@@ -97,20 +98,20 @@ ink's flow constructs come back as uses of these mechanisms:
 
 | ink | kreate |
 |---|---|
-| Linear diverts between stitches | The pile: the next card with something to show comes up |
+| Linear diverts between stitches | The area's cues in order: the next cue with something to show plays |
 | Divert between knots `-> x` | `go x`: a new visit to another area |
 | Nested weave, gathers | `ask … end ask`; the rows after `end ask` are the gather |
-| Thread `<- x` | `side` cards, joined where a `with` line stands |
+| Thread `<- x` | `side` cues, joined where a `with` line stands |
 | Tunnel `-> t ->`, override `->-> x` | A routine; a move inside it ends the caller too |
 | Function returning a value | A `function` |
 | The host choosing a knot | An event, answered by `on` lines |
 | A second flow for interruptions | A bark area |
 
-Note: a card is the unit of everything. An editor can show it as a form, a board can show an
-area's pile, and a debugger can say for every card why it was or wasn't drawn. Cards hold no
-programs: a condition is one expression, an effect is a ledger entry (`coins + offer`), and a
-branch is one row plus up to three `also:` rows. Anything longer gets a name and moves into a
-routine or function, where a technical collaborator can own it.
+Note: a cue is the unit of everything. An editor can show it as a form, a board can show an area's
+cues in order, and a debugger can say for every cue why it did or didn't play. Cues hold no
+programs: a condition is one expression, an effect is a ledger entry (`coins + offer`), and a branch
+is one row plus up to three `also:` rows. Anything longer gets a name and moves into a routine or
+function, where a technical collaborator can own it.
 
 ---
 
@@ -203,16 +204,16 @@ with one of them.
 
 | Group | Words |
 |---|---|
-| Structure | `area` `card` `end` `do` `say` `with` `needs` `wants` `ask` |
+| Structure | `area` `cue` `end` `do` `say` `with` `needs` `wants` `ask` |
 | Declarations | `var` `function` `routine` `extern` `enum` `character` `actor` |
 | Dispatch | `on` `bark` |
 | How often | `once` `again` `side` |
 | Rows | `if` `else` `also` `go` `finish` |
 | Conditions | `and` `or` `not` `has` `lacks` |
 
-Event names (`talk`, `near`, `enter`, `use`, `happen`) are not keywords. They form a namespace
-of their own, read only right after `on` (§8.7), as built-in names are read only after `@`. So
-`card talk` is a legal name.
+Event names (`talk`, `near`, `enter`, `use`, `happen`) are not keywords. They form a namespace of
+their own, read only right after `on` (§8.7), as built-in names are read only after `@`. So `cue
+talk` is a legal name.
 
 `true` and `false` are not keywords either. As in Zig, they are predeclared names in the outer
 scope (§3.2): any name may be read where they are, and declaring a name `true` or `false` is
@@ -276,14 +277,14 @@ story/
 | Events | the five event names (§8.7), read only after `on` |
 | Story-wide items | enums and their items (§3.5), one namespace for the whole story |
 | Folder | variables, functions, routines, areas, characters, props, data files, subfolders |
-| Area | the area's variables, its cards, and every named option of its cards and asks |
-| Character | the character's variables, its side cards and their named options |
+| Area | the area's variables, its cues, and every named option of its cues and asks |
+| Character | the character's variables, its side cues and their named options |
 | Function, routine | its parameters |
 
 1. A name is unique within its scope. Shadowing a visible name is an error: a level variable
    can't be called like a root variable, and a parameter can't be called like a variable.
-2. Cards and named options share their area's scope, so two cards of one area can't both have
-   an option called `look`, and neither can two `ask` blocks of one area.
+2. Cues and named options share their area's scope, so two cues of one area can't both have an
+   option called `look`, and neither can two `ask` blocks of one area.
 3. Where a declaration is written decides its scope (goals §3.5): an area's variables belong to
    the area.
 
@@ -297,7 +298,7 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 | `f(…)` | a call: a function with inputs, or a routine | `price_of(spice)`, `give(.lantern)` |
 | `@f(…)` | a built-in; `@reset` takes folders by path | `@times(booth)`, `@reset(table)` |
 | `go a` | an area | `go pier`, `go market.square` |
-| `with p` | a side card | `with pip.on_pier` |
+| `with p` | a side cue | `with pip.on_pier` |
 | `on e(k): a or b` | the areas that answer an event | `on talk: standoff or wren_stall` |
 | `mara:` before a text line | its speaker | `mara: (stern) \| You're late.` |
 | `.x`, `.Enum`, `.Enum.x` | an item, all items of an enum, a qualified item | `.kitchen`, `.Room` |
@@ -307,11 +308,11 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 1. A bare name is looked up from the inside out: parameters; the enclosing area or character;
    the folder; each enclosing folder up to the root; then the outer scope. Lookup is lexical.
    A routine sees its folder and its parameters, never the area it is used from.
-2. A path `a.b` starts at a name visible from here and steps into its scope: `customer.who` is
-   the variable `who` of the area `customer`; `harbour.pip.wave` is the option `wave` of Pip's
-   side card in the harbour.
-3. A side card is looked up where it is written: its `needs`, rows and options see its area's
-   or character's names, then its folders, never the card it joins.
+2. A path `a.b` starts at a name visible from here and steps into its scope: `customer.who` is the
+   variable `who` of the area `customer`; `harbour.pip.wave` is the option `wave` of Pip's side cue
+   in the harbour.
+3. A side cue is looked up where it is written: its `needs`, rows and options see its area's or
+   character's names, then its folders, never the cue it joins.
 4. A reference whose form doesn't match the declaration's kind is an error: `go coins`,
    `with pier`, `price_of` without `(…)`, `profit()` for a function without inputs.
 
@@ -319,10 +320,10 @@ Each kind of reference has its own form, so parsing never needs declarations (go
 
 1. `enum Room: .kitchen, .stairs` declares an enum and its items. An item is written with its
    dot where it is declared too.
-2. Enums and items share one namespace for the whole story, separate from every other name, so
-   the card `kitchen` and the item `.kitchen` never collide. A level may declare its own enums
-   (`enum FairGoods: .lantern` in `fair/`); its item names must still be unique in the story. A
-   clash is a link error naming both places.
+2. Enums and items share one namespace for the whole story, separate from every other name, so the
+   cue `kitchen` and the item `.kitchen` never collide. A level may declare its own enums (`enum
+   FairGoods: .lantern` in `fair/`); its item names must still be unique in the story. A clash is a
+   link error naming both places.
 3. A bare `.x` must name exactly one item or enum. An item name used by two enums of one
    folder is an error; across folders it is the clash of rule 2.
 
@@ -562,7 +563,7 @@ from kreate's template in [design/schemas/](schemas/).
 | File | Holds | Template |
 |---|---|---|
 | `story.ziggy` | the **manifest**: the start area for a stand-alone reader, the languages, the option length limit | [story.ziggy-schema](schemas/story.ziggy-schema) |
-| `cast.ziggy` | the **cast**: each character's portrait, colour, voice and cues | [cast.ziggy-schema](schemas/cast.ziggy-schema) |
+| `cast.ziggy` | the **cast**: each character's portrait, colour, voice and tones | [cast.ziggy-schema](schemas/cast.ziggy-schema) |
 | `tags.ziggy-schema` | the **tag schema**: the tag keys the story may use, with their value types | none: the story's own |
 | `l10n/lines.ziggy` | the **lock file** of line IDs (§10.2) | [lines.ziggy-schema](schemas/lines.ziggy-schema) |
 
@@ -578,19 +579,19 @@ another type or marker, is a link error (§13.2.8). The lock file's schema is wr
    `languages` lists language codes, and `option_length_max` limits every option title in code
    points. Story tags stay where they are (goals §2): title and author are tags at the top of
    `story.krt`.
-2. **The cast** is the artists' file: a map keyed by character, as the template marks its
-   root `kreate: character` (§3.6.8), so an entry is written `"hollis": .{ … }`. It lists the
-   character's cues; the plugin reads the portrait, colour and voice (§12.2.5). When the cast
-   exists, a cue that a script uses and the character's entry doesn't list is a link error, and
-   so is a character without an entry.
+2. **The cast** is the artists' file: a map keyed by character, as the template marks its root
+   `kreate: character` (§3.6.8), so an entry is written `"hollis": .{ … }`. It lists the character's
+   tones; the plugin reads the portrait, colour and voice (§12.2.5). When the cast exists, a tone
+   that a script uses and the character's entry doesn't list is a link error, and so is a character
+   without an entry.
 3. **The tag schema** is a schema without a document: one struct whose fields are the tag keys.
    When it exists, every tag must read `KEY: VALUE` with a declared key and a value of the
    field's type, inline logic worked out (§9.4.5). A `bytes` field marked `kreate: text`
    is translated (§10.1.4). Without it, tags are free text.
 4. **The lock file** is written by `kreate lines` and never edited by hand (§10.2).
-5. **Editors.** With a cast, the language server completes a speaker's cues after `(`; with a
-   tag schema, it completes tag keys after `#` and a union's cases after the key. It reports
-   the link errors of rules 2 and 3 as they are typed (§3.6.10).
+5. **Editors.** With a cast, the language server completes a speaker's tones after `(`; with a tag
+   schema, it completes tag keys after `#` and a union's cases after the key. It reports the link
+   errors of rules 2 and 3 as they are typed (§3.6.10).
 
 ---
 
@@ -611,9 +612,9 @@ area customer
    name is never a declaration: it is an effect, a use or a spoken line.
 2. At folder scope, a variable lives for the whole story. Its starting value is worked out
    when a new story state is made (§4.2).
-3. At the top of an area (before its first card), a variable belongs to the area. Every visit
-   resets it to its starting value, worked out in written order at the visit's start, after
-   the `go` settings are worked out (§8.2). Its starting value may be any expression.
+3. At the top of an area (before its first cue), a variable belongs to the area. Every visit resets
+   it to its starting value, worked out in written order at the visit's start, after the `go`
+   settings are worked out (§8.2). Its starting value may be any expression.
 4. In a character, a variable lives for the whole story (`mara.trust`). Its starting value
    follows rule 2.
 5. A variable keeps the type of its starting value (§6.3).
@@ -720,8 +721,8 @@ extern routine play_sound(name)
 1. A routine is a named list of rows (§5), closed by `end routine`. It is always used with
    `( … )`, as a row: `weigh(2)`, `check_stock()`. Its parentheses may be left out where it is
    declared, when it has no parameters.
-2. Its rows run as if they were written where it is used. A move row in it ends the routine
-   **and** the card or option that used it (ink's `->-> sold_out`).
+2. Its rows run as if they were written where it is used. A move row in it ends the routine **and**
+   the cue or option that used it (ink's `->-> sold_out`).
 3. Routines may use other routines, up to a depth of 8, but never themselves, directly or
    through others.
 4. Parameters are values: assigning to one is an error.
@@ -748,8 +749,8 @@ extern routine play_sound(name)
    with `set_value`. Unbound, it runs its rows, if any, and doesn't wait.
    1. After the parameters, a built-in that isn't followed by `(` or `:` is the header word; one
       followed by `(` or `:` starts the body (§15). Only `@wait` may stand there.
-   2. A waiting use stands as a row of a card, an option or an `ask` option, as `ask` does: never
-      in a routine, never in a branch of a row group (§5.4).
+   2. A waiting use stands as a row of a cue, an option or an `ask` option, as `ask` does: never in
+      a routine, never in a branch of a row group (§5.4).
 
    ```krt
    extern routine fight(foe) @wait
@@ -769,57 +770,56 @@ extern routine play_sound(name)
 area customer
     var who = .nobody
     var offer = price_of(.pepper)
-    card greet
+    cue greet
         ...
-    end card
+    end cue
 end area
 
 area next_customer @shuffle
 area oskar_calls bark @shuffle
 ```
 
-1. An area holds its variables, then its cards in pile order. It closes with `end area`.
+1. An area holds its variables, then its cues, in order (§8.4.3). It closes with `end area`.
 2. `bark` after the name makes a **bark area** (§8.8).
-3. `@shuffle` after the name (and after `bark`) makes a **shuffled area**: drawing goes through
-   the drawable cards in a shuffled order (§8.4.4). `@event` makes an **event area**: once a
-   pick's rows end without a move, the run ends, as at `finish` (§8.5.6.3), so no choice of an
-   event needs a `finish` of its own. `@event` stands alone: not with `bark`, not with
-   `@shuffle`. No other built-in may stand there.
+3. `@shuffle` after the name (and after `bark`) makes a **shuffled area**: its playable cues play in
+   a shuffled order (§8.4.4). `@event` makes an **event area**: once a pick's rows end without a
+   move, the run ends, as at `finish` (§8.5.6.3), so no choice of an event needs a `finish` of its
+   own. `@event` stands alone: not with `bark`, not with `@shuffle`. No other built-in may stand
+   there.
 4. An area is reached by `go` (§5.5), by an `on` line (§8.7), or by the host's `start` (§11).
 
-### 4.7 Cards
+### 4.7 Cues
 
 ```krt fragment
-card booth again
+cue booth again
     | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
     do ? Knock on the glass
         ...
-end card
+end cue
 ```
 
-A card has this shape, in this order. Every part but the first and the last line may be left
-out.
+A cue has this shape, in this order. Every part but the first and the last line may be left out.
 
 | Part | Form |
 |---|---|
-| Header | `card NAME [once \| again \| side [again]]` |
+| Header | `cue NAME [once \| again \| side [again]]` |
 | Requirements | `needs CONDITION`, one per line; all must hold |
 | Rows | text, spoken lines, tags, effects, uses, moves, row groups, `ask` (§5) |
 | Options and joins | `do` or `say` options (§4.8) and `with` lines (rule 5) |
-| Closer | `end card` |
+| Closer | `end cue` |
 
-1. The word after the name says how often the card's **rows** run (its text): none, once per
-   visit; `once`, once in the story; `again`, every time it is drawn. Its options keep their
-   own words (§8.3), so a `once` card with options keeps offering its options after its rows
-   have run. A card with no rows has none due.
-2. `side` makes a **side card**: never drawn; it joins the cards whose `with` lines name it
-   (§8.5). A side card's rows run once per visit; `side again` runs them on every step.
-3. A card's name, read as a value, is its history (§6.5).
-4. A card in a character block must be a `side` card.
-5. `with PATH { , PATH }` names side cards that join this card. It stands among the options:
-   the joined options are offered where the `with` line stands, and the joined text follows the
-   card's own text. A `with` line ends the option before it, as `do` and `say` do. A side card
-   that no `with` names is an error.
+1. The word after the name says how often the cue's **rows** run (its text): none, once per visit;
+   `once`, once in the story; `again`, every time it plays. Its options keep their own words (§8.3),
+   so a `once` cue with options keeps offering its options after its rows have run. A cue with no
+   rows has none due.
+2. `side` makes a **side cue**: it never plays on its own; it joins the cues whose `with` lines name
+   it (§8.5). A side cue's rows run once per visit; `side again` runs them on every step.
+3. A cue's name, read as a value, is its history (§6.5).
+4. A cue in a character block must be a `side` cue.
+5. `with PATH { , PATH }` names side cues that join this cue. It stands among the options: the
+   joined options are offered where the `with` line stands, and the joined text follows the cue's
+   own text. A `with` line ends the option before it, as `do` and `say` do. A side cue that no
+   `with` names is an error.
 
 ### 4.8 Options
 
@@ -861,10 +861,9 @@ optional refusal after them, and its rows.
 7. A `do` option without a title is a **fallback**: never offered, taken by itself only when no
    option is shown at all; greyed options count as shown (§8.5.5.2). A fallback can't have
    `wants`.
-8. Each `do`, `say` or `with` line at the card's level ends the previous option, and
-   `end card` closes the last one. Option headers are separators like `else` (goals §3.6).
-   Inside an `ask` block (§5.8), `do` and `say` end the previous option of that block, and
-   `end ask` closes the last one.
+8. Each `do`, `say` or `with` line at the cue's level ends the previous option, and `end cue` closes
+   the last one. Option headers are separators like `else` (goals §3.6). Inside an `ask` block
+   (§5.8), `do` and `say` end the previous option of that block, and `end ask` closes the last one.
 
 ### 4.9 Characters
 
@@ -877,9 +876,9 @@ character hilde
 end character
 ```
 
-1. `character NAME` at folder scope, then a required **name line** (`| Old Hilde`: the
-   on-screen name, translated like any line), its tags and notes, an optional `actor` line,
-   then `var` lines and answers (`on`), then side cards, then `end character`.
+1. `character NAME` at folder scope, then a required **name line** (`| Old Hilde`: the on-screen
+   name, translated like any line), its tags and notes, an optional `actor` line, then `var` lines
+   and answers (`on`), then side cues, then `end character`.
 2. A NOTE right after the name line is the character's note: the tools copy it into every
    translation unit of a line the character speaks (§10.4).
 3. `actor STRING` names the Godot group whose one node is this character's body (§12.2). At
@@ -887,7 +886,7 @@ end character
    bubble, animation or positional voice.
 4. `mara` alone is not a value. A character is named in spoken lines (`mara:`), paths
    (`mara.trust`, `pip.on_pier`) and answer keys (`on talk(harbour.pip)`).
-5. Cues are free names (§5.2); the character declares none.
+5. Tones are free names (§5.2); the character declares none.
 6. A character is declared in the folder of the level it belongs to. One that speaks in several
    levels may stay there or go to the root; other levels name it by path (`harbour.pip`).
 
@@ -936,12 +935,12 @@ priority order (§8.7).
 
 ## 5. Rows
 
-Rows are the body of a card, an option, an `ask` option and a routine. They run top to bottom.
+Rows are the body of a cue, an option, an `ask` option and a routine. They run top to bottom.
 
 | Row | Form | Example |
 |---|---|---|
 | Text | a run of PROSE lines, each with its TAG and NOTE lines | `\| The planks were slick.` |
-| Spoken | `PATH ":" [ "(" CUE ")" ] PROSE` | `wren: (sharp) \| So say it.` |
+| Spoken | `PATH ":" [ "(" TONE ")" ] PROSE` | `wren: (sharp) \| So say it.` |
 | Tag | a TAG not after text | `# scene: morning` |
 | Effect | `path = expr`, `path + term`, `path - term` | `coins + offer` |
 | Use | `path(args)`, `@builtin(args)` | `weigh(2)`, `@seed_random(7)` |
@@ -960,20 +959,19 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
    of `story.krt` (or the single file) are the story's tags.
 3. One tag per line: ink's `# a # b` becomes two lines.
 4. A NOTE belongs to the line or header just above it: a text line, a spoken line, a title, a
-   function's value, a character's name line, a card header, an extern routine's header. NOTE
-   lines among the story tags
-   belong to the story.
+   function's value, a character's name line, a cue header, an extern routine's header. NOTE lines
+   among the story tags belong to the story.
 
 ### 5.2 Spoken lines
 
-1. A spoken line is a path to a character, `:`, an optional cue in parentheses, and one PROSE
-   line with its tags and notes: `mara: (stern) | You're late.`. A PROSE line without a head
-   is narration.
-2. A cue is any name. The link collects the cues each character uses, at most 16 per character;
-   with a cast file (§3.7.2), each must be one of the character's cues there. The dock lists
-   them and marks a cue whose node has no animation of that name (§12.5). A cue
-   is an identifier, so it can't be one of the 31 keywords: `(bark)` is a syntax error, and
-   its diagnostic suggests `(@"bark")` or another word.
+1. A spoken line is a path to a character, `:`, an optional tone in parentheses, and one PROSE line
+   with its tags and notes: `mara: (stern) | You're late.`. A PROSE line without a head is
+   narration.
+2. A tone is any name. The link collects the tones each character uses, at most 16 per character;
+   with a cast file (§3.7.2), each must be one of the character's tones there. The dock lists them
+   and marks a tone whose node has no animation of that name (§12.5). A tone is an identifier, so it
+   can't be one of the 31 keywords: `(bark)` is a syntax error, and its diagnostic suggests
+   `(@"bark")` or another word.
 3. A `|` line after a spoken line is narration again; each spoken line names its speaker.
 4. A spoken line may be a branch (`if c: mara: | …`) or a variation choice.
 5. The speaker is a path like any other: in the fair, Pip is `harbour.pip: (eager) | …`.
@@ -995,9 +993,9 @@ Rows are the body of a card, an option, an `ask` option and a routine. They run 
 `name(args)` as a row runs a routine; `@name(args)` runs a built-in routine (`@seed_random`,
 `@reset`). Using a function as a row is an error: it would change nothing.
 
-A use of a bound waiting extern routine (§4.5.7) makes the run wait for the host (§8.6.4). Such
-a **waiting use** is a row of a card, an option or an `ask` option, never a row of a routine or
-a branch of a row group: the run can only wait where a save can name the place (§8.11).
+A use of a bound waiting extern routine (§4.5.7) makes the run wait for the host (§8.6.4). Such a
+**waiting use** is a row of a cue, an option or an `ask` option, never a row of a routine or a
+branch of a row group: the run can only wait where a save can name the place (§8.11).
 
 ### 5.5 Moves
 
@@ -1006,11 +1004,11 @@ a branch of a row group: the run can only wait where a save can name the place (
    `go customer(who = .pip, budget = 4)`. Their values are worked out before the move, in the
    area being left. `go` to the current area is a new visit too.
 2. `finish` ends the run (§8.10).
-3. A move ends the card, the option, every `ask` waiting in it, and every routine that is
-   running. Rows after it in the same body are unreachable; a move that isn't the last row of
-   its body is an error unless it is inside a conditional or variation row.
-4. There is no jump to a card: a card that only one option leads to is written in that
-   option, or in an `ask`.
+3. A move ends the cue, the option, every `ask` waiting in it, and every routine that is running.
+   Rows after it in the same body are unreachable; a move that isn't the last row of its body is an
+   error unless it is inside a conditional or variation row.
+4. There is no jump to a cue: a cue that only one option leads to is written in that option, or in
+   an `ask`.
 
 ### 5.6 Conditional rows and `also:`
 
@@ -1058,7 +1056,7 @@ its tags.
 ### 5.8 Ask
 
 ```krt fragment
-card face_off once
+cue face_off once
     needs feud >= 3
     oskar: (booming) | Go on. Whose stall is the better one?
     ask
@@ -1070,29 +1068,29 @@ card face_off once
     end ask
     | Old Hilde pushed between them with a tray of buns.
     feud = 0
-end card
+end cue
 ```
 
-1. `ask … end ask` is a row of a card, an option or an `ask` option, never of a routine. It
-   holds one or more options (§4.8) and nothing else; no `with` line.
+1. `ask … end ask` is a row of a cue, an option or an `ask` option, never of a routine. It holds one
+   or more options (§4.8) and nothing else; no `with` line.
 2. When the row is reached, its options are collected as in §8.5.5 and offered at once. After
    the picked option's rows, play goes on after `end ask`: the gather, as in ink.
 3. With no titled option collected (greyed ones count), a fallback is taken; with none, the
    `ask` is skipped and play goes on after `end ask` (§8.5.5).
 4. A move inside ends everything, the `ask` and what holds it included.
-5. Options inside an `ask` belong to the scope that holds the card (`fenn_stall.promised_wave`),
-   and their lifetimes count visits of that area (§8.3).
+5. Options inside an `ask` belong to the scope that holds the cue (`fenn_stall.promised_wave`), and
+   their lifetimes count visits of that area (§8.3).
 6. Asks nest up to 8 deep.
 7. A question asked from two places is written twice, each copy guarded against the other's
    history (`needs not coll_tent.asked_white`).
 
 ### 5.9 Row boundaries
 
-No terminator ends a row (goals §4.7). Rows start with PROSE, TAG, NOTE, an identifier, a
-built-in, or one of `go finish if ask`; inside a card body also `do say with`, and `end`.
-Expressions continue only with an operator, `(`, a dot name, `and`, `or`, `has` or `lacks`. No
-row starts with `-`, `(`, a dot name or `[`, so `coins + offer` followed by `stock - 1` splits
-in one place only. `else` and `also` continue a group; they can't start a row of their own.
+No terminator ends a row (goals §4.7). Rows start with PROSE, TAG, NOTE, an identifier, a built-in,
+or one of `go finish if ask`; inside a cue body also `do say with`, and `end`. Expressions continue
+only with an operator, `(`, a dot name, `and`, `or`, `has` or `lacks`. No row starts with `-`, `(`,
+a dot name or `[`, so `coins + offer` followed by `stock - 1` splits in one place only. `else` and
+`also` continue a group; they can't start a row of their own.
 
 ---
 
@@ -1188,25 +1186,25 @@ Errors: any other combination of types, division by zero, and a condition or ope
 
 ```krt fragment
     needs pier.gulls                        // true once the reader watched the gulls
-    needs @times(rail) > 1                  // the rail card was drawn twice or more
+    needs @times(rail) > 1                  // the rail cue played twice or more
     needs @this_visit(haggled) < 2          // haggled at most once in this visit
     if @picks_since(talk_mara) > 2: …       // more than two picks since this conversation began
 ```
 
-1. A card's, option's or area's name, read as a value, is `true` once it has been drawn,
-   picked or visited, else `false`.
-2. `@times(x)`: for a card, how often it was drawn, every draw counted, a draw only for its
-   options included, and the draw in progress included; for an option, how often it was
-   picked; for an area, how many visits it had, the current one included.
-3. `@this_visit(x)`: for a card or option, how often it was drawn or picked in the latest visit
-   of its own area (the area it is written in; for an `ask` option, the area of its card).
-   `@this_visit` of an area is an error: it would always be 1.
-4. `@picks_since(x)`: for a card or option, the number of picks since it last played: 0 while it
-   plays and until the next pick, -1 if it never played; for an area, the picks since its
-   latest visit began.
-5. Reading a card's, option's or area's bare name inside itself is an error (it is always `true`
-   there). `@picks_since(x)` inside card `x` (except in its `needs`) or in the rows of option
-   `x` is an error; in `x`'s title it is allowed.
+1. A cue's, option's or area's name, read as a value, is `true` once it has played, been picked or
+   been visited, else `false`.
+2. `@times(x)`: for a cue, how often it played, every time counted, including a time it only offered
+   its options and the time in progress; for an option, how often it was picked; for an area, how
+   many visits it had, the current one included.
+3. `@this_visit(x)`: for a cue or option, how often it played or was picked in the latest visit of
+   its own area (the area it is written in; for an `ask` option, the area of its cue). `@this_visit`
+   of an area is an error: it would always be 1.
+4. `@picks_since(x)`: for a cue or option, the number of picks since it last played: 0 while it
+   plays and until the next pick, -1 if it never played; for an area, the picks since its latest
+   visit began.
+5. Reading a cue's, option's or area's bare name inside itself is an error (it is always `true`
+   there). `@picks_since(x)` inside cue `x` (except in its `needs`) or in the rows of option `x` is
+   an error; in `x`'s title it is allowed.
 6. A refused pick of a greyed option (§8.5.6) is no pick of that option: its history doesn't
    change. It is a pick of the story: `@turns()` and every `@picks_since` count it.
 7. Histories are read-only.
@@ -1275,12 +1273,12 @@ The story's state is exactly this, and saving a story saves exactly this:
 
 1. every variable: of folders, of areas, of characters;
 2. the current area, whether a run is active, and per area its visit number;
-3. per card: its count, the pick number at which it last played, and the visit (area and visit
-   number) of its last draw with its count in that visit, and whether its rows have run in
+3. per cue: its count, the pick number at which it last played, and the visit (area and visit
+   number) in which it last played, with its count in that visit, and whether its rows have run in
    that visit;
 4. per option: its count, its last pick number, and the visit of its last pick with its count
    in that visit;
-5. per side card: the visit in which its rows last ran;
+5. per side cue: the visit in which its rows last ran;
 6. per variation site (row or inline form): its counter and its shuffle order;
 7. the waiting asks of the run, at most 8, and its waiting use, if any, in the saved form of
    §8.11;
@@ -1308,36 +1306,35 @@ sets them again after a load.
 
 ### 8.3 How often
 
-1. A card's rows run **once per visit** to its area, unless the card says `once` (once in the
-   story) or `again` (every time it is drawn).
+1. A cue's rows run **once per visit** to its area, unless the cue says `once` (once in the story)
+   or `again` (every time it plays).
 2. An option is offered **once per visit** to its area, unless it says `once` (once in the
    story) or `again` (every time). "Once" means until it is picked: an option offered and not
    picked stays.
-3. A side card's rows run once per visit, or on every step with `side again`. Its options
-   follow rule 2. A side card in an area counts that area's visits; a side card in a
-   character has no area, so it counts the visits of the area it joins.
+3. A side cue's rows run once per visit, or on every step with `side again`. Its options follow
+   rule 2. A side cue in an area counts that area's visits; a side cue in a character has no area,
+   so it counts the visits of the area it joins.
 4. The visit an option counts is the latest visit of the area it belongs to (§5.8 rule 5).
 
-### 8.4 Drawable cards and drawing
+### 8.4 Playable cues and playing
 
-1. A card is **drawable** when all of these hold:
-   1. it is in the area being drawn from (the current area, or the bark area, §8.8) and is
-      not a `side` card;
+1. A cue is **playable** when all of these hold:
+   1. it is in the area that plays (the current area, or the bark area, §8.8) and is not a `side`
+      cue;
    2. every `needs` line holds;
    3. it has **something to show**: its rows are due (rule 8.3.1), or at least one of its
       options or joined options would be collected (§8.5.5), a fallback or a greyed option
       included: a greyed option counts as shown;
-   4. it has not been drawn yet in the current step. A step that an `ask` or a waiting use
-      interrupts goes on after the pick or `resume` (§8.6): the cards drawn before it stay
-      drawn.
-2. Rows count as something to show whatever they hold: a card of only rows, such as
-   `@seed_random(42)` or a world tick, has something to show while its rows are due. A card
-   with no rows has none due.
-3. **Drawing** takes the first drawable card in pile order, the order the cards are written.
-4. In a shuffled area (`@shuffle`), drawing goes through the cards in a shuffled order, drawn
-   from the area's own random stream (§8.13): each round takes every drawable card once in a
-   new random order, skipping cards that are not
-   drawable when their turn comes, and never takes the same card twice in a row across rounds.
+   4. it has not played yet in the current step. A step that an `ask` or a waiting use interrupts
+      goes on after the pick or `resume` (§8.6): the cues that played before it stay played.
+2. Rows count as something to show whatever they hold: a cue of only rows, such as
+   `@seed_random(42)` or a world tick, has something to show while its rows are due. A cue with no
+   rows has none due.
+3. **Playing** takes the first playable cue, in the order the cues are written.
+4. In a shuffled area (`@shuffle`), the cues play in a shuffled order, from the area's own random
+   stream (§8.13): each round takes every playable cue once in a new random order, skipping cues
+   that are not playable when their turn comes, and never takes the same cue twice in a row across
+   rounds.
 5. `needs` and `wants` lines are worked out when needed, in written order, and must not print
    or change anything; functions guarantee that (§4.4).
 
@@ -1345,30 +1342,29 @@ sets them again after a load.
 
 A run runs in **steps**. A step ends at a pick, or when the run ends.
 
-1. **Draw** (§8.4). If nothing is drawable, the run has **run out**: it ends quietly, and the
+1. **Find the cue** (§8.4). If no cue is playable, the run has **run out**: it ends quietly, and the
    debugger log names the area (§8.10).
-2. **Play the card.** Its count goes up by one and its last pick is set to the current pick
-   number. If its rows are due, they run top to bottom; an `ask` among them waits for a pick,
-   a waiting use for the host (§8.6). A move row ends the card: after `go`, go to step 1 in
-   the new area; after `finish`, the run ends.
-3. **Passage.** If the card has no options and no `with` line, go to step 1: the card is read
-   and the run moves on, with no pick.
-4. **Side cards join.** Each side card named by the card's `with` lines whose `needs` hold
-   joins: its rows run if due (§8.3.3), after the card's own text, in the order the `with`
-   lines name them. A move in it works as in step 2.
-5. **Collect options** in written order, a joined side card's options standing where its `with`
-   line stands. An option is collected when its `needs` hold and it is not used up (§8.3.2); it
-   is collected greyed when a `wants` line fails. Each title is worked out once, here.
+2. **Play the cue.** Its count goes up by one and its last pick is set to the current pick number.
+   If its rows are due, they run top to bottom; an `ask` among them waits for a pick, a waiting use
+   for the host (§8.6). A move row ends the cue: after `go`, go to step 1 in the new area; after
+   `finish`, the run ends.
+3. **Passage.** If the cue has no options and no `with` line, go to step 1: the cue is read and the
+   run moves on, with no pick.
+4. **Side cues join.** Each side cue named by the cue's `with` lines whose `needs` hold joins: its
+   rows run if due (§8.3.3), after the cue's own text, in the order the `with` lines name them. A
+   move in it works as in step 2.
+5. **Collect options** in written order, a joined side cue's options standing where its `with` line
+   stands. An option is collected when its `needs` hold and it is not used up (§8.3.2); it is
+   collected greyed when a `wants` line fails. Each title is worked out once, here.
    `@choice_count()` is the number collected before the current one.
    1. If at least one titled option was collected, available or greyed, offer them all and
       wait for a pick. Greyed options are shown.
    2. Otherwise, if a fallback was collected, take the first one as if picked: a fallback is
       taken only when no option is shown at all.
-   3. Otherwise go to step 1; the card counts as drawn.
+   3. Otherwise go to step 1; the cue counts as played.
 
-   A card (or `ask`) whose titled options can all be greyed at once must have a titled option
-   without `wants`, an exit; otherwise the dock lists it as a problem: it can trap the player
-   (§12.5.2).
+   A cue (or `ask`) whose titled options can all be greyed at once must have a titled option without
+   `wants`, an exit; otherwise the dock lists it as a problem: it can trap the player (§12.5.2).
 6. **Pick.**
    1. A pick of a greyed option without a refusal is refused by the host before it reaches the
       story: nothing happens, and the menu keeps waiting.
@@ -1380,24 +1376,24 @@ A run runs in **steps**. A step ends at a pick, or when the run ends.
       as in step 2. When its rows end without a move, the step ends, and the next step starts
       at step 1 in the same area; in an event area (§4.6.3), the run ends instead.
 
-Note: a card is drawn at most once per step (rule 8.4.1.4), also across an `ask` or a waiting
-use inside it, so a pile always runs out of passages, `again` cards included. At most 64 cards
-play per step (§13.1).
+Note: a cue plays at most once per step (rule 8.4.1.4), also across an `ask` or a waiting use inside
+it, so an area always runs out of passages, `again` cues included. At most 64 cues play per step
+(§13.1).
 
 ### 8.6 Asks
 
 1. An `ask` row collects its options as in §8.5.5 and waits for a pick; the pick ends the step.
-2. The next step resumes there: the picked option's rows run, then the rows after `end ask`,
-   then the rest of the body that held the `ask`. When that body ends without a move: for a
-   card's own rows, play goes on at §8.5.3 (passage, side cards, options) for that card; for
-   an option's rows, the step ends as in §8.5.6.3.
+2. The next step resumes there: the picked option's rows run, then the rows after `end ask`, then
+   the rest of the body that held the `ask`. When that body ends without a move: for a cue's own
+   rows, play goes on at §8.5.3 (passage, side cues, options) for that cue; for an option's rows,
+   the step ends as in §8.5.6.3.
 3. While an `ask` waits, it is part of the run's state (§8.11). At most 8 wait at once, one
    inside the other.
 4. A **waiting use** (§5.4) delivers its host call, then the step ends with no options: `step()`
-   reports the waiting routine's path and arguments (§11.1). The run stays active, and no pick
-   is taken. When the host calls `resume()`, the step goes on with the row after the use, as
-   after an `ask`'s pick, and keeps the cards it has drawn (§8.4.1.4). `resume()` while nothing
-   waits, and `pick(i)` while a use waits, are refused.
+   reports the waiting routine's path and arguments (§11.1). The run stays active, and no pick is
+   taken. When the host calls `resume()`, the step goes on with the row after the use, as after an
+   `ask`'s pick, and the cues it has played stay played (§8.4.1.4). `resume()` while nothing waits,
+   and `pick(i)` while a use waits, are refused.
 5. While a use waits, barks play and other events queue, as while an `ask` waits. At most one use
    waits at a time; the asks around it may wait too.
 6. Extern routines never run in a trial run (rule 8.7.3), so a trial run never waits.
@@ -1420,21 +1416,20 @@ on talk: standoff or wren_stall
 
    `use` and `happen` take an item of any enum. A story's own events are items of an enum it
    declares (`enum Moment: .fireworks`), so every `on` line is checked against the enums.
-2. **The answer list.** For an event, the runtime finds the `on` line that matches it: the
-   level's line for a visiting character (§8.9), else the character's or prop's own line, else
-   the folder line for an item (§8.9.3). If the loaded level has any line for the character,
-   only the level's lines count. A line keyed with an item matches before a line keyed with
-   its enum (enum keys, §4.11), which matches before a line with no item. The most specific
-   matching line answers alone: lines are never joined, and when none of its areas would
-   draw, the event is unanswered; no less specific line is tried.
-3. **Dispatch.** The first area of the line that **would draw a card** starts a run there, as
-   `start` does. "Would draw" is worked out by a **trial run**, as if a visit started: the
-   area's variables at their starting values, its per-visit counts fresh, its visit number
-   counting the visit it would start (`@times(area)`), and §8.4 applied
-   without playing anything. A trial run evaluates only `needs`, `wants` and functions, so it
-   changes nothing. An area with nothing to show is skipped: that is how a standoff steps aside once
-   it has played, with no flag.
-4. If no area of the line would draw, or no line matches, the event is **unanswered**.
+2. **The answer list.** For an event, the runtime finds the `on` line that matches it: the level's
+   line for a visiting character (§8.9), else the character's or prop's own line, else the folder
+   line for an item (§8.9.3). If the loaded level has any line for the character, only the level's
+   lines count. A line keyed with an item matches before a line keyed with its enum (enum keys,
+   §4.11), which matches before a line with no item. The most specific matching line answers alone:
+   lines are never joined, and when none of its areas would play, the event is unanswered; no less
+   specific line is tried.
+3. **Dispatch.** The first area of the line that **would play a cue** starts a run there, as `start`
+   does. "Would play" is worked out by a **trial run**, as if a visit started: the area's variables
+   at their starting values, its per-visit counts fresh, its visit number counting the visit it
+   would start (`@times(area)`), and §8.4 applied, but no row runs. A trial run evaluates only
+   `needs`, `wants` and functions, so it changes nothing. An area with nothing to show is skipped:
+   that is how a standoff steps aside once it has played, with no flag.
+4. If no area of the line would play, or no line matches, the event is **unanswered**.
 5. **During a run**, a bark event plays at once (§8.8). Any other event **waits** in a queue
    until the run ends, then is answered in arrival order. The queue holds at most 16 events;
    one more is refused as `busy`. An event sent with `drop_if_busy` (§11.1) is not queued
@@ -1465,25 +1460,25 @@ character oskar
 end character
 
 area oskar_calls bark @shuffle
-card fresh
+cue fresh
     needs sided != .wren
     oskar: (booming) | Herring! Fresh herring!
-end card
+end cue
 end area
 ```
 
-1. A bark area plays **one card per bark**: a new visit, one draw, its rows, done. It may play
-   while the story idles or while a run waits for a pick or for the host (§8.6.5); it never
-   touches the current area or waiting asks.
-2. Its cards hold only text, spoken lines, tags, notes, `if`/`also` rows and variation rows: no
+1. A bark area plays **one cue per bark**: a new visit, one cue (§8.4), its rows, done. It may play
+   while the story idles or while a run waits for a pick or for the host (§8.6.5); it never touches
+   the current area or waiting asks.
+2. Its cues hold only text, spoken lines, tags, notes, `if`/`also` rows and variation rows: no
    effects, uses, moves, options, `with` or `ask`. Anything else is a link error.
-3. Other cards may read a bark area's history (`needs fireworks_show`). A character may bark
-   while it speaks in the waiting run.
+3. Other cues may read a bark area's history (`needs fireworks_show`). A character may bark while it
+   speaks in the waiting run.
 4. A moment that must play at once, even mid-conversation (the fireworks), is a bark answered
    by `happen`; what it changes is its history.
 5. How often an actor may bark is the host's business, not story state.
-6. A bark area may declare variables, and an event's settings set them (§8.7.7): a bark card can
-   say which card was sacrificed (`needs spent == .moth`).
+6. A bark area may declare variables, and an event's settings set them (§8.7.7): a bark cue can say
+   which card was sacrificed (`needs spent == .moth`).
 
 ### 8.9 Levels
 
@@ -1503,25 +1498,24 @@ end area
 1. `finish` ends the run at once.
 2. A run with nothing left to show ends as at `finish`; the debugger log says "run ended:
    nothing left in AREA". This is not an error.
-3. The dock marks each area that can end by running out, as a note the writer can dismiss, so
-   an unintended end is visible before play. The dock doesn't mark an area that has an
-   `again` card.
+3. The dock marks each area that can end by running out, as a note the writer can dismiss, so an
+   unintended end is visible before play. The dock doesn't mark an area that has an `again` cue.
 4. A stand-alone reader treats the first end of a run as the end of the story.
 
 ### 8.11 Saves and patches
 
 1. A save holds exactly the state of §8.1, keyed by paths, never by files.
-2. Each waiting ask is saved as the path of the card or option that holds it and the ordinal
-   of the `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row
-   index. An unnamed option's path uses its title's line ID (§10.2); a fallback uses its card's
-   path and its place among the card's fallbacks. The offered menu is rebuilt, not saved.
-3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th
-   `ask` is still there. Otherwise that ask and every ask inside it are dropped, and the run
-   draws from the pile as if the body had ended without a move.
-4. A waiting use is saved as the path of the card or option whose rows hold it and the ordinal of
-   the use among that body's waiting uses (`shallows.wager_pit.accept, wait 1`). On load it
-   still waits, and the host shows its fight or screen again from the routine and arguments.
-   If that body or its n-th waiting use is gone, the use is dropped as an ask is (rule 3).
+2. Each waiting ask is saved as the path of the cue or option that holds it and the ordinal of the
+   `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row index. An
+   unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
+   place among the cue's fallbacks. The offered menu is rebuilt, not saved.
+3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th `ask` is
+   still there. Otherwise that ask and every ask inside it are dropped, and the run goes on with the
+   area's next playable cue (§8.5.1), as if the body had ended without a move.
+4. A waiting use is saved as the path of the cue or option whose rows hold it and the ordinal of the
+   use among that body's waiting uses (`shallows.wager_pit.accept, wait 1`). On load it still waits,
+   and the host shows its fight or screen again from the routine and arguments. If that body or its
+   n-th waiting use is gone, the use is dropped as an ask is (rule 3).
 5. **Items by name.** A variable, a setting or a queued event that holds an item, and every
    set, is saved with the items' names (`.moth`), never their numbers, so a patch may add,
    remove or sort items. On load, a name that no longer exists is dropped: a variable that
@@ -1539,10 +1533,10 @@ var attempts = 0
 on happen(.attempt_begins): new_attempt
 
 area new_attempt
-card begin again
+cue begin again
     @reset(table)
     attempts + 1
-end card
+end cue
 end area
 ```
 
@@ -1550,9 +1544,9 @@ end area
    declaration under each folder, its subfolders included, it sets back:
    1. every variable (of the folder, its areas and its characters) to its starting value,
       worked out again (§4.2);
-   2. every history: the counts, last picks and visits of its cards, options and areas, and the
-      visit numbers of its areas;
-   3. the state of its side cards and of its variation sites (counters and shuffle orders).
+   2. every history: the counts, last picks and visits of its cues, options and areas, and the visit
+      numbers of its areas;
+   3. the state of its side cues and of its variation sites (counters and shuffle orders).
 2. It changes nothing outside the named folders. The pick number, the random streams, the
    event queue and the host's data replacements stay.
 3. A `@reset` row written inside a folder it names is a link error, and so is one in a routine
@@ -1562,9 +1556,9 @@ end area
 
 ### 8.13 Random streams
 
-1. Each area has its own random stream. `@random`, `@random_item` and the `@shuffle` variation
-   use the stream of the current area; a bark uses its bark area's; a shuffled area draws from
-   its own (§8.4.4).
+1. Each area has its own random stream. `@random`, `@random_item` and the `@shuffle` variation use
+   the stream of the current area; a bark uses its bark area's; a shuffled area shuffles with its
+   own (§8.4.4).
 2. `@seed_random(n)`, and the host's seed, seed every stream at once: each from `n` and the
    area's path. So the rolls of one area never depend on how often another area rolled, or on
    which barks played: an attempt with the same seed and the same picks plays the same.
@@ -1602,8 +1596,8 @@ the one just before it, or if there is none, the one just after it. A marker
 1. A final `\` on a PROSE line, or on a `say` title, glues it to the next printed text. The
    next line continues the current one, and the spaces before the `\` are kept:
    `say ? 'No.' \` then `| I didn't explain.` prints `'No.' I didn't explain.`
-2. Glue is an output instruction, not syntax, so it works across rows, routines, moves, cards
-   and `end ask`.
+2. Glue is an output instruction, not syntax, so it works across rows, routines, moves, cues and
+   `end ask`.
 3. Glue between two speakers' lines is a run-time error (§5.2).
 
 ### 9.4 Tags and notes
@@ -1653,8 +1647,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    forms in CLDR order (zero, one, two, few, many, other), leaving out the categories the
    language doesn't have. A counted name from data is a `kreate: plural` field, translated the
    same way in the catalog and printed with `@plural_of(n, forms)` (§3.6.7).
-3. **Notes.** A `///` NOTE belongs to the line or header above it (§5.1.4) and goes into the
-   unit, as do a character's note and a card's note.
+3. **Notes.** A `///` NOTE belongs to the line or header above it (§5.1.4) and goes into the unit,
+   as do a character's note and a cue's note.
 4. **Tags are data** and are not translated, except the keys whose field in the tag schema is
    marked `kreate: text` (§3.7.3); of those only the text after the key is translated. Values
    in an untranslated tag always print raw (§9.4.3).
@@ -1714,14 +1708,13 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    characters (`K7Q2M`), kept in the lock file `l10n/lines.ziggy` (ID, owner path, place,
    fingerprint, state; §3.7.4) and `l10n/story.pot` (the gettext template with context). IDs
    never appear in the source and never come from position.
-2. Matching is a line diff per owner (card, option, character, function, routine; for data,
-   the struct or map entry that holds the field): an unchanged or moved line keeps its ID; a
-   line edited in place keeps its ID and turns *changed*; anything else is new; a retired ID
-   never returns.
+2. Matching is a line diff per owner (cue, option, character, function, routine; for data, the
+   struct or map entry that holds the field): an unchanged or moved line keeps its ID; a line edited
+   in place keeps its ID and turns *changed*; anything else is new; a retired ID never returns.
 3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
    owner whose path is gone, and a new owner holding at least half of its lines (by
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
-4. The lines of an unnamed option inside an `ask` belong to the card holding the `ask`.
+4. The lines of an unnamed option inside an `ask` belong to the cue holding the `ask`.
 5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum:
    ID, path, kind, handle (or the item name the game sends). The tools compare handles with
    the last run's entries, so a changed handle is reported against the scenes that still use
@@ -1759,16 +1752,15 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 
 ### 10.4 What a unit carries
 
-Every translation unit carries its path and kind (`market › square › quarrel · text 4 of 7`),
-how often its card plays, the speaker with on-screen name and cue, the character's note, when
-it shows (conditions in words), the writer's notes, length limits (a data field's marker limit
-included), and the line ID, which is
-also the voice-over take name (`res://voice/de/K7Q2M.ogg`). A line with inline choices has a
-take per variant. A line that shows a free value (`{offer}`) is flagged as not recordable in
-one take, unless the value is data keyed by an enum, whose cases the linker knows (§3.6.2): such
-a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with inline choices
-has a take per variant, and the voice script lists them. Per-character voice scripts are
-generated from the catalog in any file layout.
+Every translation unit carries its path and kind (`market › square › quarrel · text 4 of 7`), how
+often its cue plays, the speaker with on-screen name and tone, the character's note, when it shows
+(conditions in words), the writer's notes, length limits (a data field's marker limit included), and
+the line ID, which is also the voice-over take name (`res://voice/de/K7Q2M.ogg`). A line with inline
+choices has a take per variant. A line that shows a free value (`{offer}`) is flagged as not
+recordable in one take, unless the value is data keyed by an enum, whose cases the linker knows
+(§3.6.2): such a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with
+inline choices has a take per variant, and the voice script lists them. Per-character voice scripts
+are generated from the catalog in any file layout.
 
 ### 10.5 At run time
 
@@ -1787,15 +1779,14 @@ The host is the game, or a stand-alone reader. This is the engine-neutral interf
 the Godot plugin built on it. Every name the host uses is a path the script uses, so a
 diagnostic can always quote it.
 
-1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a
-   stand-alone reader); `step()` returns the printed lines (text, speaker, cue, tags, glue,
-   line ID, emphasis and style spans) and either the offered options (title, tags, the
-   option's path such as `customer.haggled`, and `available`) or the waiting use (the extern
-   routine's path and its arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use;
-   `stop()` ends the run; `idle()` tells whether a run is active.
-   `would_draw(area, settings)` works out a trial run (§8.7.3) and tells whether the area would
-   draw a card: a game that picks events itself, by weights in its data, starts only an area
-   that would draw.
+1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a stand-alone
+   reader); `step()` returns the printed lines (text, speaker, tone, tags, glue, line ID, emphasis
+   and style spans) and either the offered options (title, tags, the option's path such as
+   `customer.haggled`, and `available`) or the waiting use (the extern routine's path and its
+   arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use; `stop()` ends the run; `idle()`
+   tells whether a run is active. `would_play(area, settings)` works out a trial run (§8.7.3) and
+   tells whether the area would play a cue: a game that picks events itself, by weights in its data,
+   starts only an area that would play.
 2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,
    `happen(item)`, each with optional settings (§8.7.7) and an optional `drop_if_busy`
    (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
@@ -1814,11 +1805,10 @@ diagnostic can always quote it.
    nothing if it has none (§4.5). Extern routines never run during a trial run (§8.7.3). A bound
    function receives its arguments and returns a value, and must change nothing (§4.4.7); an
    unbound one gives its fallback.
-6. **The card table.** The compiled story exposes, per area, its cards in pile order, each with
-   its word, its `needs` lines as source text, its options with their `needs` and `wants`, the
-   answer lines, and source spans. An editor can draw a board or a form from it, and a
-   debugger can show why each card was or wasn't drawable and why each area of an answer list
-   was skipped.
+6. **The cue table.** The compiled story exposes, per area, its cues in written order, each with its
+   word, its `needs` lines as source text, its options with their `needs` and `wants`, the answer
+   lines, and source spans. An editor can show a board or a form from it, and a debugger can show
+   why each cue was or wasn't playable and why each area of an answer list was skipped.
 7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11; `load_state`
    returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
    before any run.
@@ -1875,9 +1865,9 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `set PATH = VALUE` sets a variable, as the host's `set_value`; `set F = VALUE` and
      `set F(ARGS) = VALUE` fix what an extern function returns, for those arguments, as a
      bound host would;
-   - `seen PATH` marks a card, option or area that never played as played once, as if it had
-     been drawn, picked or visited (§6.5), so a test of a later card doesn't replay the
-     earlier ones (`seen table.sacrifice.first` passes a `once` tutorial card);
+   - `seen PATH` marks a cue, option or area that never played as played once, as if it had played,
+     been picked or been visited (§6.5), so a test of a later cue doesn't replay the earlier ones
+     (`seen table.sacrifice.first` passes a `once` tutorial cue);
    - `resume` ends the waiting use, as the host's `resume()`;
    - `language CODE` switches the language, as `set_language` (§10.5): lines are then compared
      as printed in that language, and data overlays apply;
@@ -1888,10 +1878,10 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
      a refusal); `pick N` picks the N-th offered option, counting from 1;
    - `save` saves the state; `load` loads the last save, as a game would (§8.11).
 4. **Commands that check:**
-   - `expect SPEAKER: (CUE) | TEXT` and `expect | TEXT`: the next printed line since the last
-     command that acted. `expect SPEAKER: (CUE)` without text accepts any text of that speaker
-     and cue (for `@shuffle` lines). Lines not expected before the next acting command are
-     skipped, so a test may check only the first lines of a step.
+   - `expect SPEAKER: (TONE) | TEXT` and `expect | TEXT`: the next printed line since the last
+     command that acted. `expect SPEAKER: (TONE)` without text accepts any text of that speaker and
+     tone (for `@shuffle` lines). Lines not expected before the next acting command are skipped, so
+     a test may check only the first lines of a step.
    - `expect options: "A", ~"B"`: the exact menu now waiting, in order; `~` marks a greyed
      option.
    - `expect var PATH == VALUE`: a variable, or a history by path, has that value (VALUE is a
@@ -1911,10 +1901,9 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
 
 1. **Allocation.** `kreate.Story.init` takes the linked story and fixed buffers sized by the
    limits of §13.1; nothing allocates after it, as TigerStyle asks.
-2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five
-   events with settings and `drop_if_busy`, `would_draw`, `set_level`, `set_language`,
-   `reset`, `seed`, `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and
-   `load_state`.
+2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five events
+   with settings and `drop_if_busy`, `would_play`, `set_level`, `set_language`, `reset`, `seed`,
+   `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
    `Level` enum with one item per level folder (`story.set_level(.map)`), `happen` typed by
@@ -1991,10 +1980,10 @@ details, and which Godot and gdzig facts are verified, are in the round-5 explor
 
 ### 12.1 What a scene holds
 
-A level scene holds nothing of kreate's but **Godot groups**: no kreate node class, property,
-path or ID. A character's or prop's node is the one node in the group its handle names
-(`actor "Wren"` → group `Wren`). Renaming or moving nodes, scenes, areas, cards and files
-unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
+A level scene holds nothing of kreate's but **Godot groups**: no kreate node class, property, path
+or ID. A character's or prop's node is the one node in the group its handle names (`actor "Wren"` →
+group `Wren`). Renaming or moving nodes, scenes, areas, cues and files unlinks nothing; only a
+handle can go stale, and the lock reports it (§10.2.5).
 
 ### 12.2 Actors
 
@@ -2002,19 +1991,18 @@ unlinks nothing; only a handle can go stale, and the lock reports it (§10.2.5).
    character's group may hold several nodes, its copies (three of one enemy, talking cards
    dealt during play); the first in tree order is its body. A prop's group holds one node; two
    are reported, and the first in tree order is used.
-2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the
-   animation named after the cue on its `AnimationPlayer`, the voice clip
-   `res://voice/<locale>/<line_id>.ogg` on its `Voice` child. These child names are
-   conventions, all optional. A missing node or a freed one makes the line show in the dialog
-   box only.
+2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the animation
+   named after the tone on its `AnimationPlayer`, the voice clip
+   `res://voice/<locale>/<line_id>.ogg` on its `Voice` child. These child names are conventions, all
+   optional. A missing node or a freed one makes the line show in the dialog box only.
 3. Barks show over the speaker's node. A bark without a speaker is narration; how it is shown
    is the game's choice (the default box shows it as a line).
 4. **The sender speaks.** In a run or bark started by an event whose sending node is in the
    group of a line's speaker, that line plays on the sending node. Every other line plays on
    the speaker's body. So the copy that was hit is the one that complains.
-5. **The cast.** With a cast file (§3.7.2), the plugin shows a character's portrait in the
-   dialog box, draws its bubble and name in its colour, and plays its voice through its voice
-   setting. A cast entry's cues name the animations of the character's `AnimationPlayer`.
+5. **The cast.** With a cast file (§3.7.2), the plugin shows a character's portrait in the dialog
+   box, draws its bubble and name in its colour, and plays its voice through its voice setting. A
+   cast entry's tones name the animations of the character's `AnimationPlayer`.
 
 ### 12.3 Events the plugin sends
 
@@ -2039,15 +2027,14 @@ still holds only groups.
 
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
 `talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
-`would_draw`, `pick`, `resume`, `get_value`, `plural_of`, `set_value`, `set_data`, `clear_data`,
-`reset`, `save_state`, `load_state`, and binds extern routines with `bind_routine(path)` and
-extern functions with `bind_function(path, callable)`; a bound routine's uses arrive as
-`host_call`. It emits the signals `run_started`, `line` (speaker node, character, cue, text,
-line ID, spans), `bark`, `options` (titles with `available`),
-`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call`
-with `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The
-level is the loaded scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles,
-portraits and menus; a game may use its own.
+`would_play`, `pick`, `resume`, `get_value`, `plural_of`, `set_value`, `set_data`, `clear_data`,
+`reset`, `save_state`, `load_state`, and binds extern routines with `bind_routine(path)` and extern
+functions with `bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
+emits the signals `run_started`, `line` (speaker node, character, tone, text, line ID, spans),
+`bark`, `options` (titles with `available`), `host_call(routine, arguments, waits)`, `run_finished`
+and `unanswered`. After a `host_call` with `waits`, the game calls `Kreate.resume()` when its fight,
+screen or animation is done. The level is the loaded scene's name (§8.9). An optional
+`KreateDialogBox` shows lines, bubbles, portraits and menus; a game may use its own.
 
 ### 12.5 The editor
 
@@ -2058,16 +2045,16 @@ portraits and menus; a game may use its own.
    still saved, and the last good story stays in use. A `.ziggy` or `.ziggy-schema` file, a
    tool file and a data overlay are imported the same way, each on its own, and checked
    against its schema at the link.
-2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and
-   [Link selected node], which sets the group and, if missing, writes the `actor` line into the
-   file that holds the character (undoable). *Events*: every answer line and what each event
-   reaches; [Try] plays an event on a copy of the state. *Problems*: actors with no node, nodes
-   in groups no line names, props with several nodes, unanswered events (information), event
-   areas (`@event`) that no `kreate: area` field or key of any data file names ("event area not
-   in any table", information), extern routines and functions no host binds ("unbound",
-   information; `--strict` refuses them, §11.4), areas that can end by running out (dismissable
-   notes), cards and asks whose titled options can all be greyed with no exit among them (they
-   can trap the player, §8.5.5), cues with no animation.
+2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and [Link
+   selected node], which sets the group and, if missing, writes the `actor` line into the file that
+   holds the character (undoable). *Events*: every answer line and what each event reaches; [Try]
+   plays an event on a copy of the state. *Problems*: actors with no node, nodes in groups no line
+   names, props with several nodes, unanswered events (information), event areas (`@event`) that no
+   `kreate: area` field or key of any data file names ("event area not in any table", information),
+   extern routines and functions no host binds ("unbound", information; `--strict` refuses them,
+   §11.4), areas that can end by running out (dismissable notes), cues and asks whose titled options
+   can all be greyed with no exit among them (they can trap the player, §8.5.5), tones with no
+   animation.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
    what its events reach.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were
@@ -2103,14 +2090,14 @@ error, at compile or link time where it can be known.
 | Files per story; folder depth | 1024; 8 |
 | File size | 1 MiB |
 | Areas per story | 1024 |
-| Cards per area | 256 |
-| Options per card or `ask` | 16 |
-| Side cards joined per card | 16 |
+| Cues per area | 256 |
+| Options per cue or `ask` | 16 |
+| Side cues joined per cue | 16 |
 | Options offered per step | 32 |
-| Cards played per step | 64 |
-| `needs` and `wants` lines per card or option | 16 |
+| Cues played per step | 64 |
+| `needs` and `wants` lines per cue or option | 16 |
 | `also:` rows per branch | 3 |
-| Rows per card, option or routine | 256 |
+| Rows per cue, option or routine | 256 |
 | Waiting asks (nesting of `ask`); waiting uses | 8; 1 |
 | Variables (all scopes) | 4096 |
 | Enums; items per enum | 64; 1024 (a set is a bitmap of 1 to 16 64-bit words, by its enum) |
@@ -2118,7 +2105,7 @@ error, at compile or link time where it can be known.
 | Inline nesting | 3 braces |
 | Routine depth; function depth | 8; 32 |
 | Evaluation steps per starting value | 65 536 |
-| Characters; cues per character | 256; 16 |
+| Characters; tones per character | 256; 16 |
 | Actors (characters and props); handle length | 256; 64 bytes |
 | `on` lines; areas per line; queued events | 2048; 16; 16 |
 | Line token length; tags per line | 1024 bytes; 8 |
@@ -2126,7 +2113,7 @@ error, at compile or link time where it can be known.
 | Picks per story | 2^31 − 1 |
 | Data files per story; data file size; nesting of data values | 256; 1 MiB; 32 |
 | Languages; data overlays per language | 64; 256 |
-| Cast members; cues per member; tag keys | 256; 16; 256 |
+| Cast members; tones per member; tag keys | 256; 16; 256 |
 | Entries per data map or array | 4096 |
 | Random streams | one per area (1024) |
 | Folders per `@reset`; settings per event | 16; 16 |
@@ -2138,8 +2125,8 @@ error, at compile or link time where it can be known.
 1. **Lexical:** `//!`; a tab or control byte in a line token or string; an unclosed string; a
    bad escape; glue on a TAG or a `do` title; a line sigil inside inline code; inline
    logic deeper than 3 braces; a stray `\r`.
-2. **Syntax:** anything the grammar of §14 rejects. A keyword where a cue stands (`(bark)`)
-   gets a diagnostic that suggests `(@"bark")`.
+2. **Syntax:** anything the grammar of §14 rejects. A keyword where a tone stands (`(bark)`) gets a
+   diagnostic that suggests `(@"bark")`.
 3. **Names:**
    1. a duplicate name in one scope, including two options of one area;
    2. an unresolved name or path;
@@ -2147,9 +2134,9 @@ error, at compile or link time where it can be known.
    4. an ambiguous bare `.x`, or an item name used twice in the story;
    5. shadowing a visible name; declaring a name `true` or `false`;
    6. a bare self-name (§6.5.5), a self-timing `@picks_since` (§6.5.5);
-   7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`,
-      a text form without it, a marker outside inline logic, anything but `@shuffle` or `@event`
-      where an area's draw word stands, `@event` with `bark`;
+   7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`, a
+      text form without it, a marker outside inline logic, anything but `@shuffle` or `@event` where
+      an area's play word stands, `@event` with `bark`;
    8. a typed parameter (§4.5.8) whose type names no enum, or a literal argument that isn't an
       item of the parameter's enum.
 4. **Placement:**
@@ -2160,8 +2147,8 @@ error, at compile or link time where it can be known.
    3. a routine that uses itself, directly or through others;
    4. an effect on a parameter, a function or a history; an effect `x - a - b`;
    5. a row after a move in the same body;
-   6. a non-side card in a character; a side card no `with` names; `with` naming a card that
-      isn't a side card;
+   6. a non-side cue in a character; a side cue no `with` names; `with` naming a cue that isn't a
+      side cue;
    7. a `go` setting that doesn't name a variable of the target area;
    8. a starting value of a folder or character variable that reaches a variable, a history,
       an extern function, a variation or a run built-in (§4.2.2); the error names what it
@@ -2172,14 +2159,13 @@ error, at compile or link time where it can be known.
        `@wait`; `@wait` on a routine that isn't extern;
    12. a `@reset` that names the root, something other than a folder, or a folder it is written
        in; a `@reset` in a routine.
-5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an
-   `on` line; a key the event doesn't take; a setting the item's event data (§3.6.5) doesn't
-   have, or of another type; an answering area without a variable for a field of the event
-   data, or with a starting value of another type; a folder-scope line naming a character of
-   the same folder, or a root line naming any character; two lines for one event and key in one
-   folder; an area twice in a line; a line mixing bark areas and other areas; a bark card with
-   an effect, use, move, option, `with` or `ask`; two actors with one handle; a bad handle
-   byte.
+5. **Answers and barks (at the link):** an unknown event, prop, character, item or area in an `on`
+   line; a key the event doesn't take; a setting the item's event data (§3.6.5) doesn't have, or of
+   another type; an answering area without a variable for a field of the event data, or with a
+   starting value of another type; a folder-scope line naming a character of the same folder, or a
+   root line naming any character; two lines for one event and key in one folder; an area twice in a
+   line; a line mixing bark areas and other areas; a bark cue with an effect, use, move, option,
+   `with` or `ask`; two actors with one handle; a bad handle byte.
 6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
    is a keyword, or clashes with a name of its folder; a document that fails its schema; an
@@ -2198,13 +2184,12 @@ error, at compile or link time where it can be known.
    union; a `@field` key the schema shows can't be found (§3.6.2); a step into an item whose
    enum isn't a keyed map, or into a field its entry doesn't have (§3.6.2); a payload on a
    marked union's case outside an enum schema, or one that isn't a struct (§3.6.5).
-8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that
-   lacks a field of kreate's template or gives it another type or marker (§3.7); a manifest
-   `start` that names no area; with a cast, a cue a script uses that the character's entry
-   doesn't list, a character without an entry, or an entry for no character; with a tag schema,
-   a tag whose key isn't declared or whose value doesn't read as its type; a data overlay in
-   `l10n/<code>/` with no data file at its path, or overlaying a data file that has a
-   `kreate: text` field.
+8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that lacks
+   a field of kreate's template or gives it another type or marker (§3.7); a manifest `start` that
+   names no area; with a cast, a tone a script uses that the character's entry doesn't list, a
+   character without an entry, or an entry for no character; with a tag schema, a tag whose key
+   isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/` with no
+   data file at its path, or overlaying a data file that has a `kreate: text` field.
 9. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
@@ -2216,7 +2201,7 @@ these as information (§12.5.2).
 1. A type error (§6.4), including a condition that isn't a truth value.
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
-4. A limit exceeded (cards per step, depth, sizes).
+4. A limit exceeded (cues per step, depth, sizes).
 5. Glue between two speakers' lines.
 6. An extern function's returned value of another type than its fallback's.
 7. `@field` with a key the data value doesn't have, where the linker couldn't prove it
@@ -2227,7 +2212,7 @@ these as information (§12.5.2).
 9. A tag value with inline logic that fails the tag schema when it is delivered (§9.4.5).
 10. Working out a starting value over its step or depth limit (§4.2.3).
 
-A run that runs out of cards is not an error (§8.10).
+A run that runs out of cues is not an error (§8.10).
 
 ---
 
@@ -2256,7 +2241,7 @@ INT      = digit { digit } .
 FLOAT    = digit { digit } "." digit { digit } .
 PUNCT    = "(" | ")" | "[" | "]" | "," | ":" | "=" | "==" | "!=" | "<" | "<=" | ">" | ">="
          | "+" | "-" | "*" | "/" .
-KEYWORD  = "actor" | "again" | "also" | "and" | "area" | "ask" | "bark" | "card" | "character"
+KEYWORD  = "actor" | "again" | "also" | "and" | "area" | "ask" | "bark" | "character" | "cue"
          | "do" | "else" | "end" | "enum" | "extern" | "finish" | "function" | "go" | "has"
          | "if" | "lacks" | "needs" | "not" | "on" | "once" | "or" | "routine" | "say" | "side"
          | "var" | "wants" | "with" .
@@ -2303,21 +2288,21 @@ routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
             [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
                           (* the BUILTIN is the header word @wait: not followed by "(" or ":" *)
 routine_row = simple | if_group | vary_group .              (* no ask in a routine *)
-area      = "area" IDENT [ "bark" ] [ BUILTIN ] { var } { card } "end" "area" .
+area      = "area" IDENT [ "bark" ] [ BUILTIN ] { var } { cue } "end" "area" .
 character = "character" IDENT PROSE { TAG | NOTE } [ "actor" STRING ]
-            { var | answer } { card } "end" "character" .
+            { var | answer } { cue } "end" "character" .
 prop      = "actor" IDENT STRING .
 answer    = "on" IDENT [ "(" key ")" ] ":" path { "or" path } .
 key       = path [ "," item ] | item .
 setting   = IDENT "=" expr .
 ```
 
-### 14.4 Cards and options
+### 14.4 Cues and options
 
 ```ebnf
-card      = "card" IDENT [ card_word ] { NOTE } { needs } { row } { option | join }
-            "end" "card" .
-card_word = "once" | "again" | "side" [ "again" ] .
+cue       = "cue" IDENT [ cue_word ] { NOTE } { needs } { row } { option | join }
+            "end" "cue" .
+cue_word  = "once" | "again" | "side" [ "again" ] .
 needs     = "needs" expr .
 wants     = "wants" expr .
 join      = "with" path { "," path } .
@@ -2373,18 +2358,18 @@ predeclared truth values (§2.5).
 | Top-level declaration | its keyword (`var` … `on`) | 1 |
 | Extern: function or routine | `extern`, then `function` or `routine` | 2 |
 | Extern routine: header word or a body's first built-in row | BUILTIN, then `(` or `:` (a row) or anything else (the word) | 2 |
-| Area: bark, draw word, variables, cards | `bark`, BUILTIN, `var`, `card`, `end` | 1 |
+| Area: bark, play word, variables, cues | `bark`, BUILTIN, `var`, `cue`, `end` | 1 |
 | Parameter: typed or not | after IDENT: `:` or `,` or `)` | 1 |
-| Character body | `actor`, `var`, `on`, `card`, `end` | 1 |
-| Card word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
-| Card or option body | `needs`, `wants`, a row start, `do`/`say`, `with`, `end` | 1 |
+| Character body | `actor`, `var`, `on`, `cue`, `end` | 1 |
+| Cue word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
+| Cue or option body | `needs`, `wants`, a row start, `do`/`say`, `with`, `end` | 1 |
 | Refusal | `else` right after the `wants` lines | 1 |
 | Option name, or a fallback's first row | IDENT, then `= + - ( :` or DOT_NAME (a row) | 2 |
 | Option: titled or fallback | PROMPT or not | 1 |
 | Row kind | PROSE, TAG, NOTE, IDENT, BUILTIN, `go`, `finish`, `if`, `ask` | 1 |
 | Built-in row: use or variation | BUILTIN, then `(` or `:` | 2 |
 | Path row: set, add, take away, use, spoken | after the shared `path`: `=` `+` `-` `(` `:` | 1 |
-| Spoken: cue or not | `(` or PROSE | 1 |
+| Spoken: tone or not | `(` or PROSE | 1 |
 | `if` group goes on | `else` `if`, `else` `:`, or anything else (the group has ended) | 2 |
 | Branch goes on | `also` or not | 1 |
 | Variation group goes on | `else` or not | 1 |
@@ -2402,8 +2387,8 @@ predeclared truth values (§2.5).
 | Text run goes on | PROSE, TAG or NOTE next (in a branch: TAG or NOTE only) | 1 |
 | Closer | `end`, then the expected word of the open block | 1 |
 
-The largest k is 2; goals §4.1 allows 3. The parser never backtracks, sets no modes, reads
-each token once, and keeps an explicit stack (area, character, card, option, `ask`, row group,
+The largest k is 2; goals §4.1 allows 3. The parser never backtracks, sets no modes, reads each
+token once, and keeps an explicit stack (area, character, cue, option, `ask`, row group,
 expressions, inline forms) with a limit of 32.
 
 Note: the inline built-in decision reads a shared prefix (the built-in and its arguments) once
@@ -2444,17 +2429,15 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 
 **§3 Explicit block nesting.**
 
-- 3.1–3.4: areas, cards, characters, functions, routines and `ask` open with a keyword line and
-  close with `end` plus that keyword. Nothing closes implicitly: an area doesn't end at the next
-  area, a card not at the next card. Options exist only in cards and asks, cards only in areas
-  and characters.
+- 3.1–3.4: areas, cues, characters, functions, routines and `ask` open with a keyword line and close
+  with `end` plus that keyword. Nothing closes implicitly: an area doesn't end at the next area, a
+  cue not at the next cue. Options exist only in cues and asks, cues only in areas and characters.
 - 3.5: scope follows position: an area's variables belong to the area, a character's to the
   character (§3.2).
-- 3.6: option headers (`do`, `say`) and `with` lines inside a card are separators like
-  `else`, as goals §3.6 says; so are `do`/`say` inside an `ask`, and `else`/`also` inside a
-  row group. Each sits at its block's own depth. A row group (`if c: row`, `also: row`,
-  `else: row`, `@shuffle: row`) is not a block: each row follows a keyword or built-in of its
-  own (§5.6, §5.7).
+- 3.6: option headers (`do`, `say`) and `with` lines inside a cue are separators like `else`, as
+  goals §3.6 says; so are `do`/`say` inside an `ask`, and `else`/`also` inside a row group. Each
+  sits at its block's own depth. A row group (`if c: row`, `also: row`, `else: row`, `@shuffle:
+  row`) is not a block: each row follows a keyword or built-in of its own (§5.6, §5.7).
 
 **§4 Predictive parsing.**
 
@@ -2470,8 +2453,8 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 
 **§5 Small language, data-oriented implementation.**
 
-- 5.1: 4 line sigils and `///`, 31 keywords, one card template, the rows of §5, one inline shape
-  with a built-in head. Rare forms are built-ins, not keywords.
+- 5.1: 4 line sigils and `///`, 31 keywords, one cue template, the rows of §5, one inline shape with
+  a built-in head. Rare forms are built-ins, not keywords.
 - 5.2: tokens and nodes as struct-of-arrays with `u32` indices, every size limited (§13.1).
 - 5.3: the four samples are written in this design (see the top of this document), and two
   card-game stories besides.
@@ -2517,15 +2500,15 @@ Each ink capability the design samples use, and what it becomes:
 | `true`, `false` | `true`, `false`, the same predeclared names |
 | `//`, `/* */` | `//` only; a block comment becomes a run of `//` lines |
 | Global tags | `#` lines at the top of `story.krt`: story tags, also given to the first line |
-| Knot tags | `#` lines at the top of the area's first card |
+| Knot tags | `#` lines at the top of the area's first cue |
 | Line tags; `# a # b` | A `#` line after the text line; two lines |
 | Choice tags | `#` lines after the option title |
 | Dynamic tags | `{expr}` inside a tag |
 | Knots | Areas (`area pier` … `end area`) |
-| Stitches | Cards in the area's pile; a stitch that is a place is an area |
-| First stitch as default | The pile's order: the first card with something to show comes up |
-| Divert to a knot `-> x` | `go x`; it ends the card or option at once |
-| Divert to a stitch or label in the knot | Nothing: the pile brings the card back, or an `ask` |
+| Stitches | The area's cues; a stitch that is a place is an area |
+| First stitch as default | The written order: the first cue with something to show plays |
+| Divert to a knot `-> x` | `go x`; it ends the cue or option at once |
+| Divert to a stitch or label in the knot | Nothing: the area plays the cue again, or an `ask` |
 | Same-line divert | The move row as the option's only row |
 | `-> END`, `-> DONE` | `finish`, or nothing: a run ends when nothing is left |
 | Glue `<>` | A final `\` on a text line, or on a `say` title |
@@ -2536,7 +2519,7 @@ Each ink capability the design samples use, and what it becomes:
 | Conditional choice | `needs` lines after the title |
 | Fallback choice `* ->` | An option without a title |
 | Nested weave, gathers | `ask … end ask`; the rows after `end ask` are the gather |
-| Labels, read counts | Named options and cards: `pier.gulls`, `@times(look)` |
+| Labels, read counts | Named options and cues: `pier.gulls`, `@times(look)` |
 | `TURNS_SINCE(-> x)` | `@picks_since(x)` |
 | `TURNS()`, `CHOICE_COUNT()` | `@turns()`, `@choice_count()` |
 | Sequence `{a\|b}`, cycle `{&}`, shuffle `{~}` | `{@stopping: a / b}`, `@cycle`, `@shuffle` |
@@ -2567,7 +2550,7 @@ Each ink capability the design samples use, and what it becomes:
 | `LIST_COUNT MIN MAX RANDOM VALUE RANGE` | `@count @lowest @highest @random_item @value @range` |
 | `LIST_ALL(x)`, `LIST_INVERT(x)` | `.Enum`, `.Enum - x` |
 | `Room(n)` cast | `@item(.Room, n)` |
-| Threads `<-` with parameters | `side` cards joined by `with`, whose `needs` read the state |
+| Threads `<-` with parameters | `side` cues joined by `with`, whose `needs` read the state |
 | Thread return points, `-> DONE` in threads | Dropped: every pick ends the step |
 | Choice order across threads | Joined options stand where their `with` line stands |
 | `ChoosePathString` from the game | An event answered by `on` lines, or `start(area)` |
@@ -2603,34 +2586,34 @@ Not grammar: rules for writing that the tools and reviewers check.
    gets its own writer.
 7. **A question asked from two places** is written twice, each copy guarded with the other's
    history (§5.8.7).
-8. **A cue is a word, not a keyword:** `(barking)`, not `(bark)`. A cue can't be one of the 31
+8. **A tone is a word, not a keyword:** `(barking)`, not `(bark)`. A tone can't be one of the 31
    keywords; the diagnostic suggests `(@"bark")`, but another word reads better.
-9. **An event pool is a pile of moves.** Each event is an area of its own, its pages that area's
-   cards. The pool is a shuffled area whose cards are `once` and only move. When the event's
-   area has nothing left, the run ends, so one draw plays one event:
+9. **An event pool is an area of moves.** Each event is an area of its own, its pages that area's
+   cues. The pool is a shuffled area whose cues are `once` and only move. When the event's area has
+   nothing left, the run ends, so one cue of the pool starts one event:
 
    ```krt
    area shallows_events @shuffle
-   card to_chapel once
+   cue to_chapel once
        go sunken_chapel
-   end card
-   card to_pool once
+   end cue
+   cue to_pool once
        go mirror_pool
-   end card
+   end cue
    end area
    ```
 
-   A card of an event area that ends without a move would let the pile draw on, so an event
-   is never a card of the pool itself. A game that picks events by weights in its data starts
-   the event's area directly, after `would_draw` (§11.1). Mark each event's own area
-   `@event` (§4.6.3): its choices then end the event by themselves, with no `finish`.
+   A cue of an event area that ends without a move would let the area play its next cue, so an event
+   is never a cue of the pool itself. A game that picks events by weights in its data starts the
+   event's area directly, after `would_play` (§11.1). Mark each event's own area `@event` (§4.6.3):
+   its choices then end the event by themselves, with no `finish`.
 10. **A choice among game objects is the game's picker.** "Take one of three cards" or "remove a
     card from the deck" is a waiting extern routine (`choose_card(.remove) @wait`): the game
     shows its own picker, sets a variable with `set_value` and resumes; the story reads the
     variable. Options are for what the player says or does, not for the game's objects.
 11. **Profile or attempt.** Put what lasts one attempt in a folder that `@reset` names; keep what
-    the profile remembers (deaths, tutorial lines, the last attempt's depth) outside it. A
-    tutorial line that plays once per profile is a `once` card outside the reset folders.
+    the profile remembers (deaths, tutorial lines, the last attempt's depth) outside it. A tutorial
+    line that plays once per profile is a `once` cue outside the reset folders.
 12. **A lookup by item is data.** A function that only maps each item to a value or a display
     name (a price per spice, a name per customer) is a table: write it as data and read it in
     one line, `function name_of(who) = @field(market.customers, who, "name")`. When the items
@@ -2658,40 +2641,39 @@ Not grammar: rules for writing that the tools and reviewers check.
 
 *This page is for writers. You don't need to have programmed before.*
 
-**Your story is made of places and conversations, and each is a pile of cards.**
+**Your story is made of places and conversations, and each holds its cues in order.**
 
 ```krt fragment
 area talk_mara
-    ...cards...
+    ...cues...
 end area
 ```
 
-The game starts a conversation when the player talks to someone. The story then looks through
-that conversation's cards **from the top down** and shows the first one that still has
-something to show.
+The game starts a conversation when the player talks to someone. The story then goes through that
+conversation's cues **from the top down**, and the first one that still has something to show plays.
 
-**A card** has a name and ends with `end card`. A line starting with `|` is narration; a line
-starting with a name and `:` is spoken by that character, with an optional cue for the actor.
-A `|` line right after a spoken line is narration again: every spoken line names its speaker.
-A cue is any word except the 31 keywords (`(barking)`, not `(bark)`):
+**A cue** has a name and ends with `end cue`. A line starting with `|` is narration; a line starting
+with a name and `:` is spoken by that character, with an optional tone: how the actor says it. A `|`
+line right after a spoken line is narration again: every spoken line names its speaker. A tone is
+any word except the 31 keywords (`(barking)`, not `(bark)`):
 
 ```krt fragment
-card greeting
+cue greeting
     mara: (stern) | You're late.
     | You count your purse: {coins} {@plural(coins): coin / coins}.
-end card
+end cue
 ```
 
-A `#` line is a **tag**, a note for the game (a sound, a mood, a picture); it belongs to the
-line just above it, or, at the top of a card before any line, to the line below it. A `///`
-line is a note for translators and voice actors. A `//` line is a note to yourself.
+A `#` line is a **tag**, a note for the game (a sound, a mood, a picture); it belongs to the line
+just above it, or, at the top of a cue before any line, to the line below it. A `///` line is a note
+for translators and voice actors. A `//` line is a note to yourself.
 
-**How often.** A card's text shows **once each time the story comes into its area** (a
-visit). Write `once` after the name for once in the whole story, `again` for every time:
-`card booth again`. The word is about the card's text: a `card x once` with options keeps
-offering its options after its text has played.
+**How often.** A cue's text shows **once each time the story comes into its area** (a visit). Write
+`once` after the name for once in the whole story, `again` for every time: `cue booth again`. The
+word is about the cue's text: a `cue x once` with options keeps offering its options after its text
+has played.
 
-**Options** are what the player can choose. Write them at the end of a card:
+**Options** are what the player can choose. Write them at the end of a cue:
 
 ```krt fragment
     do ferry ? Ask about the ferry
@@ -2748,8 +2730,8 @@ end character
 The first one that has something to show plays. `actor "Wren"` links Wren to her body in the
 game: the Kreate dock writes it for you when you link the node.
 
-**What the story remembers.** List what you want to keep track of, with its starting value:
-`var coins = 7`, `var feud = 0`. Change it inside cards and options:
+**What the story remembers.** List what you want to keep track of, with its starting value: `var
+coins = 7`, `var feud = 0`. Change it inside cues and options:
 
 ```krt fragment
         coins - 5
@@ -2757,8 +2739,8 @@ game: the Kreate dock writes it for you when you link the node.
         mara.trust + 1
 ```
 
-Every card, option and conversation also remembers itself: `pier.gulls` is `true` once the
-player picked "Watch the gulls"; `@times(booth)` is how often the booth card came up;
+Every cue, option and conversation also remembers itself: `pier.gulls` is `true` once the player
+picked "Watch the gulls"; `@times(booth)` is how often the booth cue played;
 `@picks_since(talk_mara)` is how many choices ago this conversation began.
 
 **Lines that depend on something.** Put `if …:` in front of a line. `else if` and `else` lines
@@ -2794,16 +2776,16 @@ character oskar
 end character
 
 area oskar_calls bark
-card fresh
+cue fresh
     oskar: (booming) | Herring! Fresh herring!
-end card
+end cue
 end area
 ```
 
-**What you can leave to someone else.** Numbers that have to be worked out (`function`),
-lists of effects used in many places (`routine`), sets of named things (`enum Room: .kitchen,
-.stairs`) and the game's own events are written outside the conversations, by you or by a
-technical collaborator. In a card you just use their names.
+**What you can leave to someone else.** Numbers that have to be worked out (`function`), lists of
+effects used in many places (`routine`), sets of named things (`enum Room: .kitchen, .stairs`) and
+the game's own events are written outside the conversations, by you or by a technical collaborator.
+In a cue you just use their names.
 
 **Numbers and names that others tune** (prices, how many days, what a card is called) live in
 data files beside your script, such as `market.ziggy`. You read them by name, as
@@ -2815,17 +2797,17 @@ data files beside your script, such as `market.ziggy`. You read them by name, as
 
 Details the round-8 decisions didn't spell out, settled while writing this spec.
 
-1. `once` on a card with options governs only its rows, as `again` does (G1); its options
-   stay offered after its rows ran (§4.7.1).
+1. `once` on a cue with options governs only its rows, as `again` does (G1); its options stay
+   offered after its rows ran (§4.7.1).
 2. `@this_visit` of an area is an error; it would always be 1 (§6.5.3).
 3. `@random(lo, hi)` is kept from cards.md (§7).
 4. Queued events are part of the saved state (§8.1.8).
 5. A stand-alone reader of a folder story starts at the first area of `story.krt`, unless the
    manifest names its `start` (§3.7.1, §8.2.1).
-6. A character's side card counts the visits of the area it joins (§8.3.3).
-7. Greyed options are shown and keep a card drawable; the fallback is taken only when no
-   option is shown; a card that can show only greyed options needs a titled exit without
-   `wants`, or the dock lists it as a problem (§8.5.5).
+6. A character's side cue counts the visits of the area it joins (§8.3.3).
+7. Greyed options are shown and keep a cue playable; the fallback is taken only when no option is
+   shown; a cue that can show only greyed options needs a titled exit without `wants`, or the dock
+   lists it as a problem (§8.5.5).
 8. The event queue holds 16 events; one more is refused as `busy` (§8.7.5).
 9. `on happen(.x)` is per level: the loaded level's line, else the root's (§8.9.3).
 10. A bark without a speaker is shown as the game chooses (§12.2.3).
@@ -2881,8 +2863,8 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 33. Every Ziggy file's schema stands beside it and is the ground truth, tool files included;
     kreate's schemas are templates, and a tool file's schema may add the game's fields (§3.7).
 34. A newline in marked data text is a line break the host draws (§3.6.7, §9.1.5).
-35. A step interrupted by an `ask` or a waiting use keeps its drawn cards (§8.4.1.4); a trial
-    run counts the visit it would start (§8.7.3).
+35. A step interrupted by an `ask` or a waiting use keeps its played cues (§8.4.1.4); a trial run
+    counts the visit it would start (§8.7.3).
 36. Story tests record every extern routine use as a host call and still run its fallback
     rows (§11.2.1).
 37. A counted name from data is a `kreate: plural` field, one gettext plural unit, printed with
@@ -2921,6 +2903,17 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     console gain `seen` (§11.2.3). A choice bound to an outcome, and a shorter way to answer
     an event, were turned down. Field defaults are proposed to Ziggy upstream
     ([ziggy-proposals.md](ziggy-proposals.md), proposal 4).
+42. Decided on 2026-12-25 by the maintainer: the story unit `card` is now the **cue** (`cue NAME`,
+    `end cue`, side cues), as a card game, kreate's first user, has cards of its own (`cards.ziggy`,
+    `CardKind`): a reserved `card` kept such a game from naming a variable or a parameter `card`,
+    and every error and README line read two ways. The speaker's cue (`wren: (sharp) | …`) is now
+    the **tone**, as `cue` was taken and a tone is one line's delivery; the cast's `cues` are its
+    `tones` (§3.7.2, §5.2). `mood` was turned down, as `# mood:` tags already mean a scene's
+    atmosphere and a mood sounds like lasting state, and so was `beat`, as screenwriters write
+    `(beat)` in a line and a keyword `beat` would make it a syntax error; `slip` and `page` were
+    considered. The pile image gives way to cues that play: an area's cues stand in order, and the
+    first cue that still has something to show plays (§8.4); `would_draw` is now `would_play`
+    (§11.1.1).
 
 ---
 
@@ -2958,3 +2951,6 @@ needed to read this spec.
   [cardgame-workflow/](../samples/cardgame-workflow/) found what the sample wrote twice or
   had to work around (issue c5ddf33 and its sub-issues), and the maintainer decided each
   finding (decision 41).
+- The cue, 2026-12-25: a card game's own cards and kreate's cards read two ways in every card-game
+  sample, so the story unit became the cue and the speaker's cue the tone, and the pile image gave
+  way to cues that play (decision 42).

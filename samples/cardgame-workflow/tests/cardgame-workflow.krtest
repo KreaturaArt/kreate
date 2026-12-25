@@ -3,7 +3,7 @@
 // `hollis_places`, which wait until `resume`, and extern functions give their
 // fallbacks (host.krt) until `set` fixes them. Every `send` is checked against the
 // moment's event data in game.ziggy-schema. Lines from @shuffle are checked by
-// speaker and cue only. Checked by reading only: no runtime exists yet.
+// speaker and tone only. Checked by reading only: no runtime exists yet.
 
 seed 11
 level map

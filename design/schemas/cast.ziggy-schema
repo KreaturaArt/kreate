@@ -1,7 +1,7 @@
 /// kreate: character
 /// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks
 /// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists
-/// own it; the Godot plugin reads it, and the linker checks the scripts' cues
+/// own it; the Godot plugin reads it, and the linker checks the scripts' tones
 /// against it.
 $ = {:}Member
 
@@ -13,7 +13,7 @@ struct Member {
     color: ?bytes,
     /// The voice setting the game plays the character's lines with.
     voice: ?bytes,
-    /// The cues the scripts may give the character; each names an animation of
+    /// The tones the scripts may give the character; each names an animation of
     /// the character's AnimationPlayer.
-    cues: []bytes,
+    tones: []bytes,
 }

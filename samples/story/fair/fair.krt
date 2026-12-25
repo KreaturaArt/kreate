@@ -30,22 +30,22 @@ on use(board, .lantern): board_read                     // S12
 
 area gate_walk
 
-card first once
+cue first once
     | The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
-end card
+end cue
 
 // S16: after the first walk and before the fireworks, with no quarrel ready,
 // nothing is left to show, so a walk through the gate is unanswered.
-card emptying
+cue emptying
     needs fireworks_show
     | The fair was emptying toward the harbour.
-end card
+end cue
 
 end area
 
 area board_read
 
-card notice
+cue notice
     | The notice board read: LANTERNS, {lantern_price} {@plural(lantern_price): COIN / COINS}. NO OPEN FLAMES.
     ask
         do pinned_wish once ? Pin a wish to the board
@@ -54,7 +54,7 @@ card notice
             | You tied the lantern to a nail. It turned slowly in the wind.
         do ? Leave it
     end ask
-end card
+end cue
 
 end area
 
@@ -68,12 +68,12 @@ on happen(.fireworks): fireworks_show
 
 area fireworks_show bark
 
-card rockets
+cue rockets
     | The first rocket went up over the harbour with a thump you felt in your teeth.
     if fenn_stall.promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
     if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
     if board_read.pinned_wish: | Your lantern on the board flared once{@pause(1.0)} and went out.
-end card
+end cue
 
 end area
 
@@ -87,18 +87,18 @@ end character
 
 area fenn_stall
 
-card intro once
+cue intro once
     fenn: (bright) | Lanterns! Paper lanterns, one wish each!
     fenn: (warm) | You're new. Everyone's new at the fair, I suppose.
-end card
+end cue
 
-card hello                                              // S2
+cue hello                                              // S2
     if @times(fenn_stall) == 1: fenn: (warm) | Take your time. Every lantern is different, if you look closely.
     else: fenn: (sly) | Back again? The good ones are going.
-end card
+end cue
 
 // S1: `again` every time, no word once per visit, `once` once in the story.
-card counter
+cue counter
     // S13: greyed while the player can't pay; a pick then plays only the
     // `else:` row. S17: whole sentences, not glued parts.
     do bought_lantern again ? Buy a lantern for {lantern_price} {@plural(lantern_price): coin / coins}
@@ -128,7 +128,7 @@ card counter
             do ? Ask if he'll come tonight
                 fenn: | He never comes. He watches the lanterns go up from the gallery.
                 ask
-                    // S14: a cue on the line, a pause inside it.
+                    // S14: a tone on the line, a pause inside it.
                     do promised_wave ? Say you'll wave to him
                         fenn: (warm) | ...{@pause(0.5)} He'd like that. Don't tell him I said so.
                     do ? Say nothing
@@ -153,7 +153,7 @@ card counter
     do ? Leave
         fenn: (warm) | Mind the candles.
         finish                                          // S5: cut short
-end card
+end cue
 
 end area
 
@@ -163,7 +163,7 @@ end area
 // show, so the next area in each line answers.
 area quarrel
 
-card argument once
+cue argument once
     needs permit_feud >= 2
     # scene: quarrel
     | Ada stepped in front of Fenn's stall, a rolled permit in her fist.
@@ -185,7 +185,7 @@ card argument once
     | Mother Coll's voice came from the tent behind them, low and amused.
     coll: (amused) | The sky doesn't read permits, children.
     permit_feud = 0
-end card
+end cue
 
 end area
 
@@ -199,14 +199,14 @@ end character
 
 area ada_gate
 
-card hello
+cue hello
     if @times(ada_gate) == 1: ada: (stern) | Gate closes at the last firework. Not a minute after.
     else: ada: (dry) | Still here?
     // S12: what was bought is not what is carried.
     if fenn_stall.bought_lantern and carrying lacks .lantern: ada: (suspicious) | You bought a lantern. Where is it?
-end card
+end cue
 
-card questions
+cue questions
     do once ? Ask about the permit
         ada: (cold) | Fenn's permit is a work of fiction.
         permit_feud + 1
@@ -217,7 +217,7 @@ card questions
 
     do ? Leave
         finish
-end card
+end cue
 
 end area
 
@@ -232,7 +232,7 @@ end character
 
 area tam_show
 
-card show
+cue show
     if @times(tam_show) > 1: tam: (proud) | The show's the same as last time. That's what makes it a classic.
     ask
         do ? Pay two coins for the show
@@ -247,26 +247,26 @@ card show
             end ask
         do ? Not now
     end ask
-end card
+end cue
 
 end area
 
-// A bark plays one card, even while a conversation waits, and only speaks.
+// A bark plays one cue, even while a conversation waits, and only speaks.
 // `@shuffle:` plays each line once per round, in a new order, never twice in a row.
 area tam_calls bark
 
-card sulky
+cue sulky
     needs tam_show.laughed
     @shuffle: tam: (sulky) | Oh. The critic.
     else: tam: (sulky) | Back for more laughs?
     else: tam: (sulky) | The dragon is {@em: not} funny.
-end card
+end cue
 
-card calls
+cue calls
     @shuffle: tam: (booming) | Puppets! Two coins a show!
     else: tam: (booming) | The dragon bites at nine!
     else: tam: (booming) | Come and see the moon fall in love!
-end card
+end cue
 
 end area
 
@@ -280,8 +280,8 @@ end character
 
 area coll_tent
 
-// One card, one question: after the answer nothing is left, so the run ends (S5).
-card hello
+// One cue, one question: after the answer nothing is left, so the run ends (S5).
+cue hello
     if @times(coll_tent) == 1: coll: (amused) | Sit. Don't touch the cards.
     else if @times(coll_tent) == 2: coll: (knowing) | Twice in one night. The cards remember you.
     else: coll: (tired) | Again? The cards are tired, child.
@@ -302,7 +302,7 @@ card hello
             end ask
         do ? Leave
     end ask
-end card
+end cue
 
 end area
 
@@ -318,7 +318,7 @@ on talk(market.wren): wren_at_fair
 // Pip remembers the tip he gave at the market (`harbour.pip.asked_tip`).
 area pip_at_fair
 
-card hello
+cue hello
     if harbour.pip.asked_tip: harbour.pip: (eager) | You took my tip about Hilde's rolls! Were they good?
     else: harbour.pip: (eager) | Lanterns! Have you got one? I haven't got one.
     ask
@@ -332,16 +332,16 @@ card hello
             harbour.pip: (shy) | It's not a lantern. But it's red.
         do ? Say goodbye
     end ask
-end card
+end cue
 
 end area
 
 // Wren remembers whose side the player took at the market (`market.sided`).
 area wren_at_fair
 
-card hello
+cue hello
     if market.sided == .wren: market.wren: (warm) | My friend from the market. Buy me a lantern and we're even.
     else: market.wren: (sharp) | I'm not selling tonight. I'm {@em: looking}.
-end card
+end cue
 
 end area

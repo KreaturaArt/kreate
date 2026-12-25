@@ -1,9 +1,9 @@
 ================================================================================
-Missing end card
+Missing end cue
 ================================================================================
 
 area a
-card b
+cue b
     | text
 end area
 
@@ -12,7 +12,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (prose
         (text_fragment))
@@ -23,17 +23,17 @@ Wrong closer
 ================================================================================
 
 area a
-card b
+cue b
     | text
 end area
-end card
+end cue
 
 --------------------------------------------------------------------------------
 
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment))
@@ -42,7 +42,7 @@ end card
     (identifier)))
 
 ================================================================================
-A do outside a card
+A do outside a cue
 ================================================================================
 
 do ? Knock
@@ -63,10 +63,10 @@ A stray else
 ================================================================================
 
 area a
-card b
+cue b
     | text
     else: | other
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -74,7 +74,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (prose
         (text_fragment))
@@ -83,14 +83,14 @@ end area
         (text_fragment)))))
 
 ================================================================================
-A keyword as a cue
+A keyword as a tone
 ================================================================================
 
 area a
-card b
+cue b
     mara: (bark) | Woof.
     | fine
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -98,7 +98,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (spoken_line
         speaker: (path
@@ -114,10 +114,10 @@ An unclosed string ends at its line
 ================================================================================
 
 area a
-card c
+cue c
     x = "abc
     y = 1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -125,7 +125,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (assignment
         (path

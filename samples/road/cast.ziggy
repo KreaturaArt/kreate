@@ -5,6 +5,6 @@
         .portrait = "res://cast/cartographer.png",
         .color = "#7aa6c2",
         .voice = "dry_warm",
-        .cues = ["warm", "dry", "intrigued"],
+        .tones = ["warm", "dry", "intrigued"],
     },
 }

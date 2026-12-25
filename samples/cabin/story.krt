@@ -16,7 +16,7 @@
 //         cards.ziggy            the cards: names, flavour text, power, health, voice
 //         cards.ziggy-schema     their schema; `union CardKind`, marked `/// kreate: enum`
 //         game.ziggy-schema      the names shared with the game: Moment, Style, Purpose
-//         cast.ziggy             how the Keeper and Wick look and sound; their cues
+//         cast.ziggy             how the Keeper and Wick look and sound; their tones
 //         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
 //         table/                 namespace `table`, scene table.tscn: one attempt
 //             table.krt          the board's openings and the embers
@@ -24,7 +24,7 @@
 //
 // The root is the profile: what the Keeper remembers across attempts. The level
 // `table` is one attempt: `@reset(table)` sets it back when a new one begins. A
-// tutorial line is a `once` card here in the root, so it plays once per profile.
+// tutorial line is a `once` cue here in the root, so it plays once per profile.
 //
 // The game sends its moments as items of `Moment`, with settings for the area
 // that answers (`happen(.sacrificed, spent = .moth)`). The node that sent the
@@ -90,41 +90,41 @@ on happen(.attempt_begins): new_attempt
 
 area new_attempt
 
-card begin again
+cue begin again
     @reset(table)
     if deaths == 0: keeper: (leaning) | Sit. We'll play a game of cards.
     else if deaths == 1: keeper: (dry) | Back again. They always come back.
     else: keeper: (dry) | Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}
     if keepsake_name != "": keeper: | Your keepsake waits in the deck: {keepsake_name}.
-end card
+end cue
 
 end area
 
 // --------------------------------------------------------------- the Keeper's commentary
 
 // A bark, so it never waits for a conversation to end. `spent` is set by the
-// event: `happen(.sacrificed, spent = .hare)`. The first card plays once per
-// profile; the others every time they draw.
+// event: `happen(.sacrificed, spent = .hare)`. The first cue plays once per
+// profile; the others every time they play.
 on happen(.sacrificed): keeper_on_sacrifice
 
 area keeper_on_sacrifice bark
     var spent = .moth
 
-card first_sacrifice once
+cue first_sacrifice once
     keeper: (leaning) | Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one.
     /// The first sacrifice the player ever makes, in any attempt.
-end card
+end cue
 
-card wick_spent
+cue wick_spent
     needs spent == .moth
     wick: (pleading) | Not me! Not again!
-end card
+end cue
 
-card remark
+cue remark
     @shuffle: keeper: (dry) | A fair price.
     else: keeper: (dry) | {card_name(spent)} goes quietly.
     else: keeper: (dry) | The board drinks.
-end card
+end cue
 
 end area
 
@@ -134,14 +134,14 @@ on happen(.player_lost): keeper_after_loss
 
 area keeper_after_loss
 
-card loss again
+cue loss again
     deaths + 1
     keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
     # mood: dark
     name_keepsake()
     keeper: | {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
     add_keepsake(keepsake_name)
-end card
+end cue
 
 end area
 
@@ -149,7 +149,7 @@ end area
 
 area wick_talks
 
-card hello once
+cue hello once
     wick: (nervous) | You picked me up. Most don't. Most burn me first.
     ask
         say ? 'I'll keep you away from the candle.'
@@ -158,14 +158,14 @@ card hello once
         say ? 'You're a card. Cards burn.'
             wick: (hurt) | So are you, here. Ask him.
     end ask
-end card
+end cue
 
 // From the second click on: the first visit belongs to `hello`.
-card chat again
+cue chat again
     needs @times(wick_talks) > 1
     if deaths > 0 and wick.trust > 0: wick: (warm) | You came back. I remember the last time. You kept your word.
     else if deaths > 0: wick: (nervous) | You came back. I remember the last time.
     else: wick: (nervous) | Is it my turn? It isn't my turn. Good.
-end card
+end cue
 
 end area

@@ -1,7 +1,7 @@
 $ = {:}Event
 
 /// An event the core may start. At an event stop, the core keeps the events of the
-/// stop's kind whose area would draw (`would_draw`), picks one by weight, and
+/// stop's kind whose area would play (`would_play`), picks one by weight, and
 /// starts its area. The story never reads this file.
 struct Event {
     /// kreate: area

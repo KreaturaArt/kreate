@@ -5,13 +5,13 @@
 //
 // Covers: a character with a story-long variable and an `on talk` line, a
 // greeting by visit count, a menu with three option lifetimes, a question
-// asked in place (`ask … end ask`), a side card from another file, `finish`.
+// asked in place (`ask … end ask`), a side cue from another file, `finish`.
 //
 // The level file holds every character of the level that hasn't moved into a
 // file of its own. Pip has (pip.krt): he speaks in the market and the fair too.
 
 // The text line is the name the player sees; `trust` lives as long as the
-// story: `mara.trust`. Cues are free words after the speaker (`(stern)`); the
+// story: `mara.trust`. Tones are free words after the speaker (`(stern)`); the
 // dock lists the ones Mara uses and warns about one her node can't play.
 //
 // `actor "Mara"`: Mara's body in a scene is the one node in the Godot group
@@ -27,17 +27,17 @@ end character
 area talk_mara
 
 // `@times(talk_mara)` is the number of this conversation: the area counts its
-// visits, this one included. A card's text shows once per visit.
-card greeting
+// visits, this one included. A cue's text shows once per visit.
+cue greeting
     if @times(talk_mara) == 1: mara: (stern) | You're late.
     else if @times(talk_mara) <= 3: mara: | Back again?
     else: mara: (tired) | You again. Every day, you.
     | You count your purse: {coins} {@plural(coins): coin / coins}.
-end card
+end cue
 
 // The menu. Each option shows once per visit unless it says otherwise, and
-// the card is drawn while it has an option left; Leave ends the conversation.
-card chat
+// the cue plays while it has an option left; Leave ends the conversation.
+cue chat
     // Once per conversation: the default.
     do ferry ? Ask about the ferry
         mara: | Leaves at dusk.
@@ -77,6 +77,6 @@ card chat
         if @picks_since(talk_mara) > 2: mara: | Finally.
         else: mara: | Already?
         finish
-end card
+end cue
 
 end area

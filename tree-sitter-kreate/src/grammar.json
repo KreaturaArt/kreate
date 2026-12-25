@@ -266,7 +266,7 @@
         }
       ]
     },
-    "_end_card": {
+    "_end_cue": {
       "type": "CHOICE",
       "members": [
         {
@@ -278,7 +278,7 @@
             },
             {
               "type": "STRING",
-              "value": "card"
+              "value": "cue"
             }
           ]
         },
@@ -286,7 +286,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_unclosed_card"
+            "name": "_unclosed_cue"
           },
           "named": true,
           "value": "unclosed_block"
@@ -960,7 +960,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "card"
+            "name": "cue"
           }
         },
         {
@@ -1040,7 +1040,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "card"
+            "name": "cue"
           }
         },
         {
@@ -1208,12 +1208,12 @@
         }
       ]
     },
-    "card": {
+    "cue": {
       "type": "SEQ",
       "members": [
         {
           "type": "STRING",
-          "value": "card"
+          "value": "cue"
         },
         {
           "type": "FIELD",
@@ -1231,7 +1231,7 @@
               "name": "word",
               "content": {
                 "type": "SYMBOL",
-                "name": "card_word"
+                "name": "cue_word"
               }
             },
             {
@@ -1273,11 +1273,11 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_end_card"
+          "name": "_end_cue"
         }
       ]
     },
-    "card_word": {
+    "cue_word": {
       "type": "CHOICE",
       "members": [
         {
@@ -1357,7 +1357,7 @@
           "members": [
             {
               "type": "FIELD",
-              "name": "card",
+              "name": "cue",
               "content": {
                 "type": "SYMBOL",
                 "name": "path"
@@ -1374,7 +1374,7 @@
                   },
                   {
                     "type": "FIELD",
-                    "name": "card",
+                    "name": "cue",
                     "content": {
                       "type": "SYMBOL",
                       "name": "path"
@@ -1751,7 +1751,7 @@
                   },
                   {
                     "type": "FIELD",
-                    "name": "cue",
+                    "name": "tone",
                     "content": {
                       "type": "SYMBOL",
                       "name": "_name"
@@ -3310,7 +3310,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_unclosed_card"
+      "name": "_unclosed_cue"
     },
     {
       "type": "SYMBOL",
@@ -3351,7 +3351,7 @@
       },
       {
         "type": "STRING",
-        "value": "card"
+        "value": "cue"
       },
       {
         "type": "STRING",

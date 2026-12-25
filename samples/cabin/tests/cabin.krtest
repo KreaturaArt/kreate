@@ -1,7 +1,7 @@
 // cabin.krtest: two attempts at the Keeper's table with a loss between them
 // (spec §11.2). It checks that the profile outlives an attempt (deaths, the
 // tutorial line, the keepsake, Wick's trust) and that `@reset(table)` sets the
-// attempt back. Lines from @shuffle are checked by speaker and cue only. Checked
+// attempt back. Lines from @shuffle are checked by speaker and tone only. Checked
 // by reading only: no runtime exists yet.
 
 seed 3

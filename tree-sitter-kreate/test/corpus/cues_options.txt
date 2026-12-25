@@ -1,18 +1,18 @@
 ================================================================================
-Card words
+Cue words
 ================================================================================
 
 area a
-card plain
-end card
-card first once
-end card
-card booth again
-end card
-card aside side
-end card
-card chatter side again
-end card
+cue plain
+end cue
+cue first once
+end cue
+cue booth again
+end cue
+cue aside side
+end cue
+cue chatter side again
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -20,27 +20,27 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier))
-    (card
+    (cue
       (identifier)
-      (card_word))
-    (card
+      (cue_word))
+    (cue
       (identifier)
-      (card_word))
-    (card
+      (cue_word))
+    (cue
       (identifier)
-      (card_word))
-    (card
+      (cue_word))
+    (cue
       (identifier)
-      (card_word))))
+      (cue_word))))
 
 ================================================================================
-Card with needs, rows and options
+Cue with needs, rows and options
 ================================================================================
 
 area harbour
-card booth again
+cue booth again
     needs not harbour.left
     | A clerk sat behind the glass.
     do ? Knock on the glass
@@ -55,7 +55,7 @@ card booth again
     do
         | There was nothing more to see out here.
         go harbour
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -63,9 +63,9 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
-      (card_word)
+      (cue_word)
       (needs_line
         (not_expression
           (path
@@ -111,7 +111,7 @@ Option with wants and a refusal
 ================================================================================
 
 area fair
-card stall
+cue stall
     do bought_lantern again ? Buy a lantern for {lantern_price} coins
         /// The price changes with haggling.
         wants coins >= lantern_price
@@ -119,7 +119,7 @@ card stall
             also: feud + 1
         coins - lantern_price
         give(.lantern)
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (option
         (identifier)
@@ -173,14 +173,14 @@ Named fallback and a fallback starting with a row
 ================================================================================
 
 area a
-card b
+cue b
     do pier_left
         | Nothing left.
     do
         coins = 0
     do
         market.wren.trust + 1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -188,7 +188,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (option
         (identifier)
@@ -212,13 +212,13 @@ With lines among the options
 ================================================================================
 
 area square
-card centre
+cue centre
     do ? Look around
         | Stalls everywhere.
     with chatter, market.gossip
     do ? Leave
         finish
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (option
         (prompt
@@ -249,7 +249,7 @@ Ask in place, nested
 ================================================================================
 
 area fair
-card face_off once
+cue face_off once
     oskar: (booming) | Whose stall is the better one?
     ask
         do ? Side with Wren
@@ -262,7 +262,7 @@ card face_off once
             sided = .neither
     end ask
     | Old Hilde pushed between them.
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -270,9 +270,9 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
-      (card_word)
+      (cue_word)
       (spoken_line
         (path
           (identifier))
@@ -311,10 +311,10 @@ A say title may end in glue, a do title may not
 ================================================================================
 
 area a
-card b
+cue b
     say ? Hello\
     do ? Knock\
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -322,7 +322,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (option
         title: (prompt
@@ -339,9 +339,9 @@ Glue at the end of a tag is an error
 ================================================================================
 
 area a
-card b
+cue b
     # sfx: knock\
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -349,7 +349,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (tag
         (text_fragment))

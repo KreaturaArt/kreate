@@ -1,18 +1,18 @@
 // cast.ziggy: how the cabin's characters look and sound (spec §3.7.2), keyed by
 // character. Its schema stands beside it (cast.ziggy-schema, from kreate's
-// template). Artists own it; the linker checks that every cue the scripts use is
+// template). Artists own it; the linker checks that every tone the scripts use is
 // listed here.
 {
     "keeper": .{
         .portrait = "res://cast/keeper.png",
         .color = "#c8a46e",
         .voice = "low_gravel",
-        .cues = ["leaning", "dry"],
+        .tones = ["leaning", "dry"],
     },
     "wick": .{
         .portrait = "res://cast/wick.png",
         .color = "#f2e3a0",
         .voice = "small_fast",
-        .cues = ["nervous", "pleading", "warm", "hurt"],
+        .tones = ["nervous", "pleading", "warm", "hurt"],
     },
 }

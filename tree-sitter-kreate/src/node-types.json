@@ -339,7 +339,7 @@
       "required": false,
       "types": [
         {
-          "type": "card",
+          "type": "cue",
           "named": true
         },
         {
@@ -655,67 +655,6 @@
     }
   },
   {
-    "type": "card",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "escaped_identifier",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "word": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "card_word",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "_row",
-          "named": true
-        },
-        {
-          "type": "join",
-          "named": true
-        },
-        {
-          "type": "needs_line",
-          "named": true
-        },
-        {
-          "type": "option",
-          "named": true
-        },
-        {
-          "type": "unclosed_block",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "card_word",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "change",
     "named": true,
     "fields": {
@@ -845,7 +784,7 @@
           "named": true
         },
         {
-          "type": "card",
+          "type": "cue",
           "named": true
         },
         {
@@ -1072,6 +1011,67 @@
         ]
       }
     }
+  },
+  {
+    "type": "cue",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "escaped_identifier",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "word": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "cue_word",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_row",
+          "named": true
+        },
+        {
+          "type": "join",
+          "named": true
+        },
+        {
+          "type": "needs_line",
+          "named": true
+        },
+        {
+          "type": "option",
+          "named": true
+        },
+        {
+          "type": "unclosed_block",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "cue_word",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "else_branch",
@@ -1676,7 +1676,7 @@
     "type": "join",
     "named": true,
     "fields": {
-      "card": {
+      "cue": {
         "multiple": true,
         "required": true,
         "types": [
@@ -2241,20 +2241,6 @@
     "type": "spoken_line",
     "named": true,
     "fields": {
-      "cue": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "escaped_identifier",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "speaker": {
         "multiple": false,
         "required": true,
@@ -2271,6 +2257,20 @@
         "types": [
           {
             "type": "prose",
+            "named": true
+          }
+        ]
+      },
+      "tone": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "escaped_identifier",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -2706,10 +2706,6 @@
     "named": true
   },
   {
-    "type": "card",
-    "named": false
-  },
-  {
     "type": "character",
     "named": false
   },
@@ -2721,6 +2717,10 @@
     "type": "comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "cue",
+    "named": false
   },
   {
     "type": "decimal",

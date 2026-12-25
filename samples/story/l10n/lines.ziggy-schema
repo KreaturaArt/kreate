@@ -13,7 +13,7 @@ struct Lines {
     /// translated tag.
     struct Line {
         id: bytes,
-        /// The path of the card, option, character, function, routine or data entry
+        /// The path of the cue, option, character, function, routine or data entry
         /// that holds the line.
         owner: bytes,
         /// The line's place within its owner, from 1; null once retired.

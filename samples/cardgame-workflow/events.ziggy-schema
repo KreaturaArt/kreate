@@ -1,7 +1,7 @@
 /// kreate: area
 /// The events the core may start at a stop, keyed by their `@event` area (spec
 /// §3.6.8): the key is the event, so a new event is one new key. The core keeps the
-/// events of the stop's kind whose area would draw (`would_draw`, §11.1.1), picks
+/// events of the stop's kind whose area would play (`would_play`, §11.1.1), picks
 /// one by weight with its own random numbers, and starts its area. The story never
 /// reads this file; the linker checks every key.
 $ = {:}Event

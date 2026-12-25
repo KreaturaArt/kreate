@@ -12,7 +12,7 @@
 // spec §2.5: reserved everywhere; `@"word"` escapes them.
 const KEYWORDS = [
   // structure
-  "area", "card", "end", "do", "say", "with", "needs", "wants", "ask",
+  "area", "cue", "end", "do", "say", "with", "needs", "wants", "ask",
   // declarations
   "var", "function", "routine", "extern", "enum", "character", "actor",
   // dispatch
@@ -42,7 +42,7 @@ const ESCAPED_NAME = /@"[^"\n]*"/;
 /**
  * `end` and the block's word. Where the closer is missing, the scanner emits a zero-width
  * `unclosed_block` before the first word that can't go on in the block (an `end` of another
- * block, a new card, a declaration, the end of the file), so the rest of the file still
+ * block, a new cue, a declaration, the end of the file), so the rest of the file still
  * parses. Like `unclosed_inline`, it marks an error; nothing closes a block silently.
  */
 function closer($, word) {
@@ -86,7 +86,7 @@ export default grammar({
     $._unclosed_routine,
     $._unclosed_area,
     $._unclosed_character,
-    $._unclosed_card,
+    $._unclosed_cue,
     $._unclosed_ask,
     // `{` and `}` of inline logic: the scanner counts them, and reads `{` only within a line.
     $._inline_open,
@@ -138,7 +138,7 @@ export default grammar({
     _end_routine: $ => closer($, "routine"),
     _end_area: $ => closer($, "area"),
     _end_character: $ => closer($, "character"),
-    _end_card: $ => closer($, "card"),
+    _end_cue: $ => closer($, "cue"),
     _end_ask: $ => closer($, "ask"),
 
     // ------------------------------------------------------------------ declarations
@@ -222,7 +222,7 @@ export default grammar({
       optional(field("bark", "bark")),
       optional(field("order", $.builtin)),
       repeat($.var_declaration),
-      repeat($.card),
+      repeat($.cue),
       $._end_area,
     ),
 
@@ -233,7 +233,7 @@ export default grammar({
       repeat(choice($.tag, $.note)),
       optional($.actor_handle),
       repeat(choice($.var_declaration, $.answer)),
-      repeat($.card),
+      repeat($.cue),
       $._end_character,
     ),
 
@@ -255,23 +255,23 @@ export default grammar({
       $.item,
     ),
 
-    // ------------------------------------------------------------------ cards and options
+    // ------------------------------------------------------------------ cues and options
 
-    card: $ => seq(
-      "card",
+    cue: $ => seq(
+      "cue",
       field("name", $._name),
-      optional(field("word", $.card_word)),
+      optional(field("word", $.cue_word)),
       repeat(choice($.needs_line, $._row)),
       repeat(choice($.option, $.join)),
-      $._end_card,
+      $._end_cue,
     ),
 
-    card_word: _ => choice("once", "again", seq("side", optional("again"))),
+    cue_word: _ => choice("once", "again", seq("side", optional("again"))),
 
     needs_line: $ => seq("needs", field("condition", $._expression)),
     wants_line: $ => seq("wants", field("condition", $._expression)),
 
-    join: $ => seq("with", commaSep1(field("card", $.path))),
+    join: $ => seq("with", commaSep1(field("cue", $.path))),
 
     // A `do` title ends in no glue (spec §2.3.3); a `say` title may.
     option: $ => seq(
@@ -316,7 +316,7 @@ export default grammar({
     spoken_line: $ => prec.right(seq(
       field("speaker", $.path),
       ":",
-      optional(seq("(", field("cue", $._name), ")")),
+      optional(seq("(", field("tone", $._name), ")")),
       field("text", $.prose),
       repeat(choice($.tag, $.note)),
     )),

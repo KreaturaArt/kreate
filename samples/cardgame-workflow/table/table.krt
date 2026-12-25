@@ -4,7 +4,7 @@
 //
 // The core plays the fight. The story only comments, with barks that never stop
 // play: the core sends `happen(.card_sacrificed, spent = .owl)`, and the first
-// card of `sacrifice` that can play, plays. What each moment carries is declared
+// cue of `sacrifice` that can play, plays. What each moment carries is declared
 // in game.ziggy-schema (spec §3.6.5); each area here declares it with a starting
 // value of its type, and the linker checks both.
 
@@ -15,13 +15,13 @@ on happen(.fight_begins): fight_begins
 area fight_begins
     var opening = .stoat
 
-card deal again
+cue deal again
     @stopping: hollis: (leaning) | My turn first. Always.
     else: hollis: (dry) | You know the rules by now.
     hollis_places()
     hollis: (amused) | {opening.name}. Mind its teeth.
     if candles == 1: hollis: (hushed) | One candle left. I'd play carefully.
-end card
+end cue
 
 end area
 
@@ -33,22 +33,22 @@ area sacrifice bark
     var spent = .moth
 
 // The first sacrifice the player ever makes: a tutorial line, once per profile.
-card first once
+cue first once
     hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
     /// The first sacrifice of the profile, whatever the card.
-end card
+end cue
 
 // The walk-through's line for the new card. Without it, the generic remark below
 // already covers the lantern moth: a new card never needs a writer to ship.
-card lantern_moth_spent
+cue lantern_moth_spent
     needs spent == .lantern_moth
     hollis: (hushed) | Put out the light, then. See how you play in the dark.
-end card
+end cue
 
-card remark
+cue remark
     @shuffle: hollis: (dry) | A fair price.
     else: hollis: (dry) | {spent.name} goes quietly.
     else: hollis: (dry) | The board drinks.
-end card
+end cue
 
 end area

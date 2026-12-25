@@ -1,6 +1,6 @@
 // road.krtest: one run of the salt road and the start of the next (spec §11.2).
 // The test runner stands in for the Zig core: it records `apply`, which waits
-// until `resume`. Lines from @shuffle are checked by speaker and cue only.
+// until `resume`. Lines from @shuffle are checked by speaker and tone only.
 // Checked by reading only: no runtime exists yet.
 
 seed 5

@@ -308,8 +308,8 @@ Areas
 area customer
     var who = .nobody
     var offer = price_of(.pepper)
-    card greet
-    end card
+    cue greet
+    end cue
 end area
 
 area next_customer @shuffle
@@ -335,7 +335,7 @@ end area
         (arguments
           (item
             (dot_name)))))
-    (card
+    (cue
       (identifier)))
   (area
     (identifier)
@@ -355,9 +355,9 @@ character hilde
     actor "Hilde"
     var trust = 0
     on talk: hilde_stall
-    card aside side
+    cue aside side
         | Hilde sniffed.
-    end card
+    end cue
 end character
 
 --------------------------------------------------------------------------------
@@ -379,9 +379,9 @@ end character
       (identifier)
       (path
         (identifier)))
-    (card
+    (cue
       (identifier)
-      (card_word)
+      (cue_word)
       (prose
         (text_fragment)))))
 

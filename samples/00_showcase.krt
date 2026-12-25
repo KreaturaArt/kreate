@@ -33,15 +33,15 @@ character wren
     actor "Wren"
     on use(.Spice): stall
     on near: crowd
-    card aside side again
+    cue aside side again
         wren: | Mind the scale.
-    end card
+    end cue
 end character
 
 area stall
     var offer = price_of(.saffron)
 
-    card greet once
+    cue greet once
         # scene: market
         wren: (sharp) | You're late. {@shuffle: Fish? / Spices? / Gossip?}
         @stopping: | The stall smelled of saffron.
@@ -63,18 +63,18 @@ area stall
         do ? Walk on \{quietly\}
             go square(who = .pepper)
         with wren.aside
-    end card
+    end cue
 end area
 
 area square @shuffle
     var who = .saffron
-    card noise
+    cue noise
         | The crowd swirled past{if who == .pepper: , smelling of pepper}.
-    end card
+    end cue
 end area
 
 area crowd bark
-    card call
+    cue call
         wren: | Fresh saffron!
-    end card
+    end cue
 end area

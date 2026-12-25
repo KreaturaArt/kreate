@@ -26,7 +26,7 @@ Owner means who changes the file. Everyone reads every file.
 | `cards.ziggy`, `outcomes.ziggy`, `events.ziggy` | card designer | the cards, what each choice does, which events the core may start |
 | `story.krt`, `map/map.krt`, `table/table.krt` | writer | everything the player reads and hears |
 | `tests/*.krtest` | writer | story tests (§11.2), typed or recorded |
-| `cast.ziggy` | artist | portraits, colours, voices, the cues a character has |
+| `cast.ziggy` | artist | portraits, colours, voices, the tones a character has |
 | `story.ziggy` | lead | the manifest: start area, languages, option length |
 | `l10n/` | `kreate lines`, the localisation lead | line IDs, catalogs (§10); not in this sample |
 
@@ -130,7 +130,7 @@ The core never parses the data itself. It reads the documents kreate loaded, so 
 - It names the loaded level with `story.set_level(.map)` or `story.set_level(.table)`
   (§8.9).
 - It picks an event from `events.ziggy`. It keeps those whose area
-  `would_draw`, picks one by weight with its own random numbers, and starts the
+  `would_play`, picks one by weight with its own random numbers, and starts the
   area (§11.1.1).
 - Before the event that begins an attempt, it calls `seed(attempt_seed)`
   (§11.3.5).
@@ -180,7 +180,7 @@ type. That error is the writer's to-do.
 ```krt
 area moth_glade @event
 
-card glade
+cue glade
     | Moths circle a lantern hung from a dead branch. One of them glows.
 
     do ? Take the lantern down
@@ -188,7 +188,7 @@ card glade
         | The glowing moth settles on your deck.
         | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now.
     do ? Leave it burning
-end card
+end cue
 
 end area
 ```
@@ -201,13 +201,13 @@ Hovering `.lantern_moth` shows the card's data.
 above the generic remark:
 
 ```krt
-card lantern_moth_spent
+cue lantern_moth_spent
     needs spent == .lantern_moth
     hollis: (hushed) | Put out the light, then. See how you play in the dark.
-end card
+end cue
 ```
 
-The cue `(hushed)` must be listed in `cast.ziggy`. The editor completes the cues
+The tone `(hushed)` must be listed in `cast.ziggy`. The editor completes the tones
 from it.
 
 **5. The writer plays it and records a test.** Run
@@ -256,7 +256,7 @@ them anyway. A new card, outcome, event or line never does.
 
 | What breaks | Caught by | When |
 |---|---|---|
-| an item, path, cue or area that doesn't exist | link errors, shown by the language server | as you type; `kreate check` in CI |
+| an item, path, tone or area that doesn't exist | link errors, shown by the language server | as you type; `kreate check` in CI |
 | a schema renames a field or a case | link errors in `.krt` and `.ziggy` files, Zig compile errors | `zig build`, CI |
 | a new ability without its rule | the core's exhaustive `switch` | `zig build` |
 | a hook renamed or retyped in `host.krt` | the bound `Host` function fails at comptime | `zig build` |

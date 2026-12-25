@@ -147,7 +147,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | Text starts after the sigil and its spaces; trailing spaces dropped except before glue | ✓ | the scanner skips leading spaces; trailing spaces stay in the fragment, which only matters to the compiler |
 | `///` exactly three slashes is a NOTE; `//!` is an error; `////`+ is a comment | ✓ | lexical.txt; the scanner refuses `//!` |
 | In code, `\|`, `?`, `#` have no other meaning | ✓ | L15 (a sigil inside inline code is an error) |
-| A line token may follow code on the same line (`do ? Knock`, `if c: \| …`, `mara: \| …`) | ✓ | rows.txt, cards_options.txt |
+| A line token may follow code on the same line (`do ? Knock`, `if c: \| …`, `mara: \| …`) | ✓ | rows.txt, cues_options.txt |
 | A line token never contains the `\n` | ✗ | a `{` at the start of the next line joins the text line above (A2). Open point 1 |
 
 ### §2.3 Text inside line tokens
@@ -157,7 +157,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | Only `{`, `}`, `\` are special; `#`, `\|`, `?`, `[`, `]`, `->`, `<-`, `//`, quotes, URLs are literal | ✓ | L19, inline.txt "Special characters are literal in text" |
 | A NOTE holds no inline logic | ✓ | `note` is one regex token |
 | Escapes `\{` `\}` `\\` `\/` anywhere in text; any other byte after `\` is an error | ✓ | inline.txt "Escapes", "Bad escape" |
-| A final `\` on PROSE or a `say` title is glue | ✓ | inline.txt "Glue at the end of a line"; cards_options.txt |
+| A final `\` on PROSE or a `say` title is glue | ✓ | inline.txt "Glue at the end of a line"; cues_options.txt |
 | Glue on a TAG or a `do` title is an error | ≈ | accepted; README lists it |
 | `\` followed only by trailing spaces | open | L18 is an error here; spec question Q-a |
 | `{@builtin}` with neither arguments nor `:` | open | rejected as syntax (A6); spec question Q-b |
@@ -184,7 +184,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | Requirement | Status | Evidence |
 |---|---|---|
 | The 31 keywords are reserved everywhere | ✓ | `reserved` set; `scripts/check_spec.py` compares it with §2.5 and §14.1 |
-| Event names are not keywords (`card talk` is legal) | ✓ | L21 |
+| Event names are not keywords (`cue talk` is legal) | ✓ | L21 |
 | `true`/`false` are predeclared names, not keywords; declaring one is a *name* error | ✓ / ✗ | the grammar gives them a `boolean` node where a value stands, and `var true = 1` still parses (S1), leaving the error to the linker as §13.2.3.5 says. But `true.y` and `true(1)` are syntax errors (A9), not name errors. Open point 12 |
 
 ### §2.6 Line length
@@ -211,20 +211,20 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | A function's value is an expression or a text line with its notes | ✓ | S2 |
 | `routine … end routine`, parameters optional, no `ask` inside | ✓ | declarations.txt, D5 |
 | `extern routine` header alone, or with rows and `end routine`; `end routine` right after the header is an error | ✓ | declarations.txt, D4 |
-| `area NAME [bark] [BUILTIN] { var } { card } end area` | ✓ | declarations.txt, D6 |
-| `character NAME PROSE { TAG \| NOTE } [ actor STRING ] { var \| answer } { card } end character` | ✓ | declarations.txt, D7, D8 |
+| `area NAME [bark] [BUILTIN] { var } { cue } end area` | ✓ | declarations.txt, D6 |
+| `character NAME PROSE { TAG \| NOTE } [ actor STRING ] { var \| answer } { cue } end character` | ✓ | declarations.txt, D7, D8 |
 | `actor NAME STRING` (prop) | ✓ | declarations.txt |
 | `on IDENT [ ( key ) ] : path { or path }`; key `path [, item] \| item` | ✗ (small) | answers.txt, D9. The event is an IDENT, which includes `@"…"`; the grammar takes only a plain identifier, so `on @"talk": a` is rejected (D1) |
 
-## §4.7–4.8 Cards, options and §14.4
+## §4.7–4.8 Cues, options and §14.4
 
 | Rule | Status | Evidence |
 |---|---|---|
-| `card NAME [once \| again \| side [again]] { NOTE }` | ✓ | cards_options.txt, C1, C2 |
-| Card order: `needs` lines, then rows, then options and `with` lines | ≈ | `needs` and rows may mix; README lists it |
-| `with path { , path }` among the options; not inside `ask` | ✓ | cards_options.txt, C6 |
-| Option: `do`/`say`, [name], [`once`/`again`], [title with its tags and notes], `needs`/`wants`, [refusal], rows | ✓ / ≈ | cards_options.txt, S3, C3; the order of `needs`, `wants`, refusal and rows is not enforced (README); the title's tags and notes are the option's children, not the title's (open point 10) |
-| Option name or a fallback's first row, decided by the token after the IDENT (§15, k = 2) | ✓ | C4, C5, cards_options.txt |
+| `cue NAME [once \| again \| side [again]] { NOTE }` | ✓ | cues_options.txt, C1, C2 |
+| Cue order: `needs` lines, then rows, then options and `with` lines | ≈ | `needs` and rows may mix; README lists it |
+| `with path { , path }` among the options; not inside `ask` | ✓ | cues_options.txt, C6 |
+| Option: `do`/`say`, [name], [`once`/`again`], [title with its tags and notes], `needs`/`wants`, [refusal], rows | ✓ / ≈ | cues_options.txt, S3, C3; the order of `needs`, `wants`, refusal and rows is not enforced (README); the title's tags and notes are the option's children, not the title's (open point 10) |
+| Option name or a fallback's first row, decided by the token after the IDENT (§15, k = 2) | ✓ | C4, C5, cues_options.txt |
 | `say` without a title; fallback with `wants`; refusal without `wants` | ≈ | placement errors (§13.2.4.1), left to the linker |
 | `ask` holds one or more options and nothing else | ✓ | C6, C7 |
 
@@ -233,7 +233,7 @@ highlighting and housekeeping. Three questions belong to the spec, not the gramm
 | Rule | Status | Evidence |
 |---|---|---|
 | Text runs: PROSE with its TAG and NOTE lines | ✓ | flat siblings; runs are left to the compiler (README) |
-| Spoken line `path : [ ( cue ) ] PROSE { TAG \| NOTE }`; a cue can't be a keyword, `(@"bark")` works | ✓ | rows.txt, R8, errors.txt; its tags are siblings, not children (open point 10) |
+| Spoken line `path : [ ( tone ) ] PROSE { TAG \| NOTE }`; a tone can't be a keyword, `(@"bark")` works | ✓ | rows.txt, R8, errors.txt; its tags are siblings, not children (open point 10) |
 | Effects `=`, `+ product`, `- product`; `x - a - b` is an error | ✓ | rows.txt, R1 |
 | Uses `path(args)`, `@builtin(args)`; a built-in without `( )` is no row | ✓ | rows.txt, R6 |
 | Moves `go path [ ( name = expr, … ) ]`, `finish` | ✓ | rows.txt |
@@ -312,14 +312,14 @@ branch. The `k = 2` decisions (option name or fallback row, built-in use or vari
 | L17 | `\| a {f(x,`⏎` y)}` | parses (should be an error) |
 | L18 | `\| a \<spaces>` | error (spec unclear) |
 | L19, L20 | URL and `#` in text; `and/or` outside choices | parse |
-| L21 | `area talk` / `card happen` | parses |
+| L21 | `area talk` / `cue happen` | parses |
 | S1 | `var true = 1` | parses; a name error for the linker |
 | D1 | `on @"talk": a` | error (should parse) |
 | D2 | a tag after a declaration | error |
 | D3 | `function f()` with a table | parses |
 | D4 | `extern routine p(x)` ⏎ `end routine` | error |
 | D5 | `ask` in a routine | error |
-| D6 | `var` after a card in an area | error |
+| D6 | `var` after a cue in an area | error |
 | D7, D8 | character without name line; two `actor` lines | errors |
 | D9 | `on use(board, .lantern): a or b` | parses |
 | C1, C2 | `side again`; `again side` | parses; error |
@@ -336,7 +336,7 @@ branch. The `k = 2` decisions (option name or fallback row, built-in use or vari
 | I4, I5 | `{@times(x) + 1}`; inline logic in a tag and a title | parse |
 | E1–E3 | `a == not b`, `.a.b.c`, `[a, ]` | errors |
 | E4 | `a * -b` | parses |
-| S2, S3 | notes and tags after a function value, a card header, a title, a refusal | attach as the spec says |
+| S2, S3 | notes and tags after a function value, a cue header, a title, a refusal | attach as the spec says |
 | S4 | `var x = "abc`⏎`var y = 1` | error on line 1 only |
 | A1 | `\| Hello {name +`⏎`coins + 1`⏎`\| next` | the next line joins the inline expression (should end at the line) |
 | A2 | `\| a`⏎`{x} b` | one `prose` across two lines (should be an error) |

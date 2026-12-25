@@ -3,13 +3,13 @@ Text runs with tags and notes
 ================================================================================
 
 area a
-card b
+cue b
     # scene: harbour
     | The wind came off the water.
     # mood: cold
     /// Read slowly.
     | The last ferry rocked at the pier.
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -17,7 +17,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (tag
         (text_fragment))
@@ -34,11 +34,11 @@ Spoken lines
 ================================================================================
 
 area a
-card b
+cue b
     mara: (stern) | You're late.
     harbour.pip: | Hello!
     @"bark": (@"once") | Escaped.
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (spoken_line
         (path
@@ -72,14 +72,14 @@ Effects and uses
 ================================================================================
 
 area a
-card b
+cue b
     coins = 7
     coins + offer
     stock - price * 2
     carrying + .oil_can
     weigh(2)
     @seed_random(42)
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -87,7 +87,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (assignment
         (path
@@ -125,11 +125,11 @@ Moves
 ================================================================================
 
 area a
-card b
+cue b
     go customer(who = .ned, budget = 4)
     go market.square
     finish
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -137,7 +137,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (go
         (path
@@ -160,7 +160,7 @@ Conditional rows with also
 ================================================================================
 
 area a
-card b
+cue b
     if day == 1: | The first morning of the fair.
     else if day == DAYS: | The last morning.
         # mood: wistful
@@ -170,7 +170,7 @@ card b
         also: go square
     if done:
         finish
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -178,7 +178,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (if_group
         (if_branch
@@ -239,10 +239,10 @@ A text line after a branch is its own row
 ================================================================================
 
 area a
-card b
+cue b
     if late: | It was late.
     | This always prints.
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -250,7 +250,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (if_group
         (if_branch
@@ -266,13 +266,13 @@ Variation rows
 ================================================================================
 
 area a
-card b
+cue b
     @stopping: | The square was still empty.
     else: | A few early stalls were open.
     else: | The square was full.
     @shuffle: wren: | Fish!
     else: coins + 1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -280,7 +280,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (variation_group
         (builtin)
@@ -310,12 +310,12 @@ Rows end without a terminator; a minus continues an expression
 ================================================================================
 
 area a
-card b
+cue b
     coins + offer
     stock - 1
     x = a
     -1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -323,7 +323,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (change
         (path
@@ -347,11 +347,11 @@ A tag after a branch's effect is a row of its own
 ================================================================================
 
 area a
-card b
+cue b
     if a: x = 1
     # t
     | next
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -359,7 +359,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (if_group
         (if_branch
@@ -379,11 +379,11 @@ also: after such a tag is an error
 ================================================================================
 
 area a
-card b
+cue b
     if a: x = 1
     # t
     also: y + 1
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -391,7 +391,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (if_group
         (if_branch
@@ -414,12 +414,12 @@ A spoken line holds its tags and notes
 ================================================================================
 
 area a
-card b
+cue b
     mara: (stern) | You're late.
     # mood: cold
     /// Dry.
     | Narration.
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -427,7 +427,7 @@ end area
 (source_file
   (area
     (identifier)
-    (card
+    (cue
       (identifier)
       (spoken_line
         (path
@@ -446,13 +446,13 @@ At most three also rows
 ================================================================================
 
 area a
-card b
+cue b
     if a: x = 1
         also: x = 2
         also: x = 3
         also: x = 4
         also: x = 5
-end card
+end cue
 end area
 
 --------------------------------------------------------------------------------
@@ -460,7 +460,7 @@ end area
 (source_file
   (area
     name: (identifier)
-    (card
+    (cue
       name: (identifier)
       (if_group
         (if_branch

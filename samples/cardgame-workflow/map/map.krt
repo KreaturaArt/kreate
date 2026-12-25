@@ -3,7 +3,7 @@
 // `attempt_begins` sets this folder back for each attempt (`@reset(map)`).
 //
 // The core picks the next event from events.ziggy and starts its area. Each event
-// is an `@event` area (spec §4.6.3): its first card is the event, its choices name
+// is an `@event` area (spec §4.6.3): its first cue is the event, its choices name
 // an outcome, and a choice whose rows end, ends the event. No `finish`, no
 // arithmetic: titles read the numbers from outcomes.ziggy through the outcome's
 // item (`.pay_ferryman.cost_gold`, spec §3.6.2), `affords` asks the core whether
@@ -27,21 +27,21 @@ on happen(.node_entered): arrival
 area arrival bark
     var kind = .fight
 
-card fight
+cue fight
     needs kind == .fight
     @shuffle: hollis: (amused) | Cards out.
     else: hollis: (amused) | Someone waits at my table.
-end card
+end cue
 
-card boss
+cue boss
     needs kind == .boss
     hollis: (leaning) | The end of the road. I deal this one myself.
-end card
+end cue
 
-card elsewhere
+cue elsewhere
     @shuffle: hollis: (dry) | Mm.
     else: hollis: (dry) | Walk on, walk on.
-end card
+end cue
 
 end area
 
@@ -49,7 +49,7 @@ end area
 
 area ferry @event
 
-card crossing
+cue crossing
     | A ferryman waits at a black river, his lantern hung from the prow.
 
     do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
@@ -60,7 +60,7 @@ card crossing
     do ? Swim across (lose {lost(.swim_across)})
         apply(.swim_across)
         | The cold takes your breath, and one of your candles.
-end card
+end cue
 
 end area
 
@@ -69,7 +69,7 @@ end area
 // reported `map.moth_glade` as missing, and this area is the writer's answer.
 area moth_glade @event
 
-card glade
+cue glade
     | Moths circle a lantern hung from a dead branch. One of them glows.
 
     do ? Take the lantern down
@@ -79,13 +79,13 @@ card glade
     do ? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
         apply(.sell_the_lantern)
     do ? Leave it burning
-end card
+end cue
 
 end area
 
 area campfire @event
 
-card fire
+cue fire
     | Embers glow under a ring of stones.
     if fires_rested > 0: | The ash of your last fire is still warm.
 
@@ -93,6 +93,6 @@ card fire
         fires_rested + 1
         apply(.rest_by_fire)
     do ? Walk on
-end card
+end cue
 
 end area

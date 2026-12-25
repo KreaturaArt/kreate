@@ -1,6 +1,6 @@
-; Text objects (Helix): a card is a class, an option a function.
+; Text objects (Helix): a cue is a class, an option a function.
 
-(card) @class.around
+(cue) @class.around
 (character) @class.around
 (area) @class.around
 (option) @function.around

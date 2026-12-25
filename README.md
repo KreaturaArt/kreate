@@ -6,10 +6,11 @@ the game sends events, and kreate answers with lines, options and barks.
 
 - **Made for writers:** every line says what it is with its first character (`|` text,
   `?` an option's title, `#` a tag, `//` a comment), and text needs no quotes.
-- **A story is a pile of cards:** each area holds cards drawn from the top; options are asked
-  in place, and the game's events (`talk`, `use`, `enter`, …) start conversations.
-- **Readable for tools:** every line lexes on its own, blocks close with `end card`, and the
-  grammar decides with at most two tokens of lookahead, never backtracking.
+- **A story is made of cues:** each area holds cues in order, and the first one with something to
+  show plays; options are asked in place, and the game's events (`talk`, `use`, `enter`, …) start
+  conversations.
+- **Readable for tools:** every line lexes on its own, blocks close with `end cue`, and the grammar
+  decides with at most two tokens of lookahead, never backtracking.
 - **Editor support today:** a [tree-sitter grammar](tree-sitter-kreate/README.md) with
   highlighting, folds, indents and recovery for half-written files, for Helix, Neovim, Zed
   and Zig programs.
@@ -55,13 +56,13 @@ From [samples/01_last_ferry.krt](samples/01_last_ferry.krt), the opening of ink'
 ```krt
 area harbour
 
-card dusk once
+cue dusk once
     # scene: harbour
     | The wind came off the water in long, cold breaths.
     | The last ferry rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing}.
-end card
+end cue
 
-card booth again
+cue booth again
     | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
 
     do ? Knock on the glass
@@ -71,14 +72,14 @@ card booth again
 
     do wander once ? Walk along the pier first
         go pier
-end card
+end cue
 
 end area
 ```
 
-An area is a pile of cards; each step shows the top card that still has something to show. A
-card's text and each option show once per visit; `once` makes them once in the story, `again`
-every time. `{…}` is inline logic: a variation, a condition, a value.
+An area holds cues in order; each step plays the first cue that still has something to show. A cue's
+text and each option show once per visit; `once` makes them once in the story, `again` every time.
+`{…}` is inline logic: a variation, a condition, a value.
 
 ## Quick start
 
@@ -107,8 +108,8 @@ design choices every part must satisfy: line-independent modal lexing, sigil-pre
 explicit block nesting, and a backtrack-free LL(k) grammar with k ≤ 3.
 
 - 31 keywords, reserved everywhere; built-ins start with `@` and reserve no names.
-- Areas, cards and options instead of ink's knots, diverts and weave; `ask … end ask` for a
-  question asked in place; `side` cards and `with` for threads.
+- Areas, cues and options instead of ink's knots, diverts and weave; `ask … end ask` for a question
+  asked in place; `side` cues and `with` for threads.
 - Characters, props and game events (`on enter(gate): standoff or square`), barks that play
   while a conversation waits, and levels in folders.
 - Translation built in: every line has an ID, and `///` notes travel with it to translators
@@ -134,8 +135,8 @@ each candidate syntax, are in [design/explorations/](design/explorations/README.
 [tree-sitter-kreate/](tree-sitter-kreate/README.md) parses every construct of spec §14, with
 an external scanner for the text of line tokens and their inline logic.
 
-- **Recovery:** an unclosed `{`, an unclosed string and a missing `end card` each close where
-  they must, as a marked error, so the rest of a half-written file keeps its structure.
+- **Recovery:** an unclosed `{`, an unclosed string and a missing `end cue` each close where they
+  must, as a marked error, so the rest of a half-written file keeps its structure.
 - **Queries:** highlights, locals, tags, folds, indents and text objects. The highlight query
   uses no predicates and no nested captures, so every editor shows the same colours.
 - **Bindings:** a C library and a Zig package with the queries embedded.

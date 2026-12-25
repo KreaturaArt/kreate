@@ -6,7 +6,7 @@ and grammar (§14). Files end in `.krt` or `.kreate`.
 
 ## State
 
-The grammar parses every construct of spec §14: declarations, areas, characters, cards,
+The grammar parses every construct of spec §14: declarations, areas, characters, cues,
 options, rows, expressions, and the text of `|`, `?` and `#` lines with their inline logic.
 Every sample in [samples/](../samples/) parses without errors.
 [SPEC_REVIEW.md](SPEC_REVIEW.md) compares the grammar with the spec rule by rule, and records
@@ -36,8 +36,8 @@ A writer's file is mostly unfinished while they type, so the grammar keeps its s
   node at the line break for each.
 - A string whose line ends before its closing quote becomes an `unclosed_string` node, which
   stands in for the value, so the next line stays a row of its own.
-- A missing closer (`end card`, `end ask`, …) ends its block before the first word that can't
-  go on in it: another block's `end`, a new `card`, a declaration, or the end of the file. The
+- A missing closer (`end cue`, `end ask`, …) ends its block before the first word that can't
+  go on in it: another block's `end`, a new `cue`, a declaration, or the end of the file. The
   scanner emits a zero-width `unclosed_block` node there.
 
 These nodes are errors: editors should mark them as `ERROR` and `MISSING` nodes are marked.
@@ -47,14 +47,14 @@ These nodes are errors: editors should mark them as `ERROR` and `MISSING` nodes 
 The grammar is as strict as spec §14 where that costs nothing, and looser where strictness
 would make half-written files parse worse. These are not checked here:
 
-- **Order inside cards and options.** A card's `needs` lines and rows may mix, and so may an
+- **Order inside cues and options.** A cue's `needs` lines and rows may mix, and so may an
   option's `needs`, `wants`, refusal and rows. Spec §4.7 and §4.8 fix the order.
 - **A refusal without `wants`.** `else:` in an option is parsed as a refusal wherever it can't
   go on with an `if` or variation row.
 - **Story tags in other files.** Tags and notes before the first declaration are accepted in
   every file; only `story.krt` or a single-file story may have them (spec §14.3), which the
   linker knows.
-- **Names.** Whether a name exists, what it is (variable, card, routine, …), and whether a
+- **Names.** Whether a name exists, what it is (variable, cue, routine, …), and whether a
   speaker is a character.
 - **`true` and `false`.** Where a value stands, they are a `boolean` node, so editors can
   highlight them without predicates; elsewhere they are names (`var true = 1` parses, and the
@@ -64,7 +64,7 @@ would make half-written files parse worse. These are not checked here:
   longer than 1024 bytes (text and comments of any length parse), the 100-column rule.
 - **Text rules.** A text form's number of choices (`@plural` takes two), which built-ins exist
   and which class each is.
-- **Header words.** Any built-in parses as an area's draw word or an extern routine's header
+- **Header words.** Any built-in parses as an area's play word or an extern routine's header
   word; only `@shuffle` and `@wait` are valid there (spec §4.6, §4.5.7). Where a waiting use
   may stand (spec §5.4) is the linker's.
 
@@ -248,7 +248,7 @@ module.addImport("tree-sitter-kreate", kreate.module("tree-sitter-kreate"));
 
 [scripts/check_spec.py](scripts/check_spec.py) fails when the keywords of `grammar.js` differ
 from spec §2.5 or §14.1, or when a ```` ```krt ```` block of the spec doesn't parse. Blocks
-that are pieces of a file (a card without its area, rows) are tagged ```` ```krt fragment ````
+that are pieces of a file (a cue without its area, rows) are tagged ```` ```krt fragment ````
 and are not parsed.
 
 A change to spec §2 (lexical structure) or §14 (grammar) updates `grammar.js`, the corpus and

@@ -11,7 +11,7 @@
 //
 // A long file stays easy to move around in: every declaration starts with its
 // keyword and ends with its `end` line, so editors fold it and outline it by
-// declaration (character, area, card) without guessing from indentation.
+// declaration (character, area, cue) without guessing from indentation.
 //
 // If the level grows, any character block below can move, with its areas and
 // function, into `market/<name>.krt`. Nothing else changes: same paths, same
@@ -29,7 +29,7 @@ var sided = .undecided
 // A prop is an actor that is not a character; only `on` lines name it.
 actor gate "MarketGate"
 
-// Walking in through the gate: the standoff while it has a card to play, else
+// Walking in through the gate: the standoff while it has a cue to play, else
 // the square. Coming back through the gate is a new visit, so the noise plays
 // again.
 on enter(gate): standoff or square
@@ -44,16 +44,16 @@ area square
 
 // Text shows once per visit. The crowd line is picked anew on every return:
 // each line once per round, in a new order each round, never twice in a row.
-card noise
+cue noise
     | The market was all noise: carts, gulls and a hundred bargains at once.
     @shuffle: | A boy ran past with a crate of onions.
     else: | Two women were arguing over the price of eggs.
     else: | Somebody's dog had stolen a sausage and looked very proud of it.
-end card
+end cue
 
 // The first visit only. Three characters talk across the aisle; each spoken
-// line reaches the node in that character's group (bubble, cue, voice).
-card quarrel once
+// line reaches the node in that character's group (bubble, tone, voice).
+cue quarrel once
     | Across the aisle, the spice seller and the fishmonger were at it already.
     wren: (sharp) | Oskar! Your ice is melting into my saffron again.
     oskar: (booming) | Then move your saffron, Wren. The fish were here first.
@@ -62,13 +62,13 @@ card quarrel once
     | At the bread stall, an old woman dusted the flour off her hands.
     hilde: (dry) | Every morning. Like two gulls over one crust.
     feud + 1
-end card
+end cue
 
 // The menu: Pip from the harbour level, and two ways out. "Look around" hands
 // the player back to the game, in the square. Pip speaks here, so the market
 // scene needs a node in the group "Pip"; the dock finds that by following
 // `with`, `go` and `ask` from what this scene's events answer.
-card around
+cue around
     with harbour.pip.at_market
 
     do ? Look around
@@ -78,7 +78,7 @@ card around
         | You slipped out past the bread carts.
         leave_market()
         finish
-end card
+end cue
 
 end area
 
@@ -91,9 +91,9 @@ end area
 // answering and the next area in each line does. No flag needed.
 area standoff
 
-// The question comes at once, in the card's own rows; the rows after
+// The question comes at once, in the cue's own rows; the rows after
 // `end ask` are ink's gather. Then nothing is left, so the run ends.
-card face_off once
+cue face_off once
     needs feud >= 3
     | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
     wren: (sharp) | You've bought from both of us. So say it.
@@ -115,13 +115,13 @@ card face_off once
     | Old Hilde pushed between them with a tray of buns.
     hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
     feud = 0
-end card
+end cue
 
 end area
 
 // ---------------------------------------------------------------------- Wren
 
-// Wren's body in a scene is the node in the group "Wren"; a cue plays the
+// Wren's body in a scene is the node in the group "Wren"; a tone plays the
 // node's animation of that name. To give her a new conversation, write its
 // area and put its name in her `on talk` line, where it should rank. The fair
 // answers for her with a line of its own (fair.krt), which replaces her own
@@ -140,20 +140,20 @@ function pepper_price = @max(5 - 2 * @this_visit(wren_stall.haggle), 1)
 area wren_stall
 
 // The outcome of the standoff, remembered for good.
-card hello
+cue hello
     if sided == .wren: wren: (warm) | There's my champion. Pepper for you?
     else if sided == .oskar: wren: (hurt) | Oh. Oskar's friend.
     else: wren: | Pepper, saffron, cinnamon! Smell that.
-end card
+end cue
 
 // Another character's history: Wren smells what was bought at Oskar's.
-card fish_smell once
+cue fish_smell once
     needs oskar_stall.bought_herring
     wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
     feud + 1
-end card
+end cue
 
-card counter
+cue counter
     do bought_pepper again ? Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}
         needs coins >= pepper_price
         coins - pepper_price
@@ -168,7 +168,7 @@ card counter
     // hands them back to the game there.
     do ? Back to the square
         finish
-end card
+end cue
 
 end area
 
@@ -177,10 +177,10 @@ end area
 // it every time; then nothing is left and the run ends.
 area wren_herring
 
-card shoo
+cue shoo
     wren: (disgusted) | Get that fish away from my saffron!
     feud + 1
-end card
+end cue
 
 end area
 
@@ -200,20 +200,20 @@ end character
 area oskar_stall
 
 // The outcome of the standoff, remembered for good.
-card hello
+cue hello
     if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
     else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
     else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
-end card
+end cue
 
 // Another character's history: Oskar smells Wren's pepper on the player.
-card pepper_nose once
+cue pepper_nose once
     needs wren_stall.bought_pepper
     oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
     feud + 1
-end card
+end cue
 
-card counter
+cue counter
     do bought_herring again ? Buy a herring for 2 coins
         needs coins >= 2
         coins - 2
@@ -222,31 +222,31 @@ card counter
 
     do ? Back to the square
         finish
-end card
+end cue
 
 end area
 
 // A bark area: it only speaks, so no effects, options, `with`, `ask` or move.
-// Each bark is a new visit and plays one card, also while a conversation
-// waits; `@shuffle` takes each playable card once per round, in a new order
-// each round, never the same card twice in a row. How often
+// Each bark is a new visit and plays one cue, also while a conversation
+// waits; `@shuffle` takes each playable cue once per round, in a new order
+// each round, never the same cue twice in a row. How often
 // the game asks is the scene's business, not the story's.
 area oskar_calls bark @shuffle
 
-card fresh
+cue fresh
     needs sided != .wren
     oskar: (booming) | Herring! Fresh herring!
-end card
+end cue
 
-card cod
+cue cod
     needs sided != .wren
     oskar: (laughing) | Cod as long as your arm!
-end card
+end cue
 
-card sulk
+cue sulk
     needs sided == .wren
     oskar: (sulking) | Herring. For some people.
-end card
+end cue
 
 end area
 
@@ -266,11 +266,11 @@ end character
 area hilde_stall
 
 // Text shows once per visit; the variation moves on with every visit.
-card hello
+cue hello
     hilde: (warm) | {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
-end card
+end cue
 
-card counter
+cue counter
     // Once per visit: the default.
     do gossip ? Ask Hilde what's new
         hilde: (dry) | {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
@@ -283,6 +283,6 @@ card counter
 
     do ? Back to the square
         finish
-end card
+end cue
 
 end area

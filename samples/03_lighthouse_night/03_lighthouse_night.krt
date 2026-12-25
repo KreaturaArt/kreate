@@ -1,4 +1,4 @@
-// 03_lighthouse_night.krt: level 3, a world model with enums and side cards.
+// 03_lighthouse_night.krt: level 3, a world model with enums and side cues.
 //
 // Round 8, the final design (round8-final/DESIGN.md), rewritten from the
 // round-3 Screenplay+ version. Parsed by tree-sitter-kreate; its behaviour is
@@ -6,8 +6,8 @@
 //
 // A small simulation: rooms, two characters who move on their own, a tide
 // that cycles, items, and knowledge that builds up. Choices are not written
-// per scene: each room card names, in a `with` line, the side cards that add
-// the people in the room and the exits, and a card at the top of the pile
+// per scene: each room cue names, in a `with` line, the side cues that add
+// the people in the room and the exits, and the area's first cue
 // moves the world one step after every pick.
 // Covers: enums (implicit and explicit values) with dotted items, item
 // variables as state machine, as set, as knowledge chain, items of several
@@ -16,11 +16,11 @@
 // built-ins count lowest highest range random_item value item mod; functions
 // over items (recursion, text-line values), the rooms' names as Ziggy data
 // read by `@field` (rooms.ziggy), routines in place of functions
-// with side effects and of tunnels, side cards joined by `with` in place of
+// with side effects and of tunnels, side cues joined by `with` in place of
 // threads (one printing every step with `side again`), if / else if lines on
 // items with `also` lines, turns, `@picks_since` on an option, an option's
-// history read from another card, `@stopping:` rows, `{@plural(n): …}`,
-// dynamic tags; how often things show: a card's text and each option once
+// history read from another cue, `@stopping:` rows, `{@plural(n): …}`,
+// dynamic tags; how often things show: a cue's text and each option once
 // per visit, `again` for every time.
 //
 // How it runs: the host starts the area `lighthouse` (a stand-alone reader
@@ -116,29 +116,29 @@ routine light_lamp
 end routine
 
 // ---------------------------------------------------------------------------
-// The lighthouse: one area, one pile. Order in the pile is the order of
+// The lighthouse: one area. The order of its cues is the order of
 // ink's turn knot: first the world moves, then an ending may stop the story,
-// then the room the player is in is shown. Each step draws the top card that
-// still has something to show, each card at most once per step.
+// then the room the player is in is shown. Each step plays the first cue that
+// still has something to show, each cue at most once per step.
 // ---------------------------------------------------------------------------
 
 area lighthouse
 
 // A passage: its text shows once per visit, and the lighthouse is visited once.
-card intro
+cue intro
     @seed_random(7)
     | The storm had been building since noon. Mara had gone up to the lamp hours ago.
     # scene: intro
-end card
+end cue
 
 // ink's turn knot. It has no text, only rows, and plays on every step: `again`.
-card tick again
+cue tick again
     needs @turns() > 0
     advance_world()
-end card
+end cue
 
-// The endings cut the run short: the room cards always have something left.
-card rescue
+// The endings cut the run short: the room cues always have something left.
+cue rescue
     needs known has .ship_drifting
     needs told has .Mara
     needs lamp == .bright
@@ -146,9 +146,9 @@ card rescue
     | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
     | {if @count(told) == @count(.Person): Everyone had known. Everyone had helped.}
     finish
-end card
+end cue
 
-card dawn
+cue dawn
     needs @turns() >= 24
     # ending: dawn
     | Dawn came grey over the water. The tide was {tide}. In my head: {known + told}.
@@ -158,16 +158,16 @@ card dawn
     // with nothing learned this line lists every clue.
     if .Clue - known != []: | I never found out about: {.Clue - known}.
     finish
-end card
+end cue
 
 // Rooms: each comes up while the player is there. ink printed a room's text
-// after every pick, so its card says `again`; without it the text would
+// after every pick, so its cue says `again`; without it the text would
 // show once per visit and only the menu would come back. `again` is about
-// the card's text: each option keeps its own word. ink had to name these
-// knots in_kitchen and so on; the card `kitchen` and the item `.kitchen`
+// the cue's text: each option keeps its own word. ink had to name these
+// knots in_kitchen and so on; the cue `kitchen` and the item `.kitchen`
 // never collide.
 
-card kitchen again
+cue kitchen again
     needs here == .kitchen
     | The kitchen{if tide >= .high: , loud with rain against the shutters}.
     # location: {here}
@@ -185,9 +185,9 @@ card kitchen again
         @stopping: | Mara's hand: lamp lit at dusk, every night for eleven years.
         else: | Tonight's entry was blank.
         else: | I closed the logbook.
-end card
+end cue
 
-card stairs again
+cue stairs again
     needs here == .stairs
     @stopping: | The stairs wound up into the dark.
     # location: {here}
@@ -199,9 +199,9 @@ card stairs again
     do listened once ? Listen
         | Under the wind, faintly: a bell. Out at sea.
         learn(.heard_bell)
-end card
+end cue
 
-card lamp_room again
+cue lamp_room again
     needs here == .lamp_room
     | The lamp room.
     # location: {here}
@@ -221,9 +221,9 @@ card lamp_room again
         needs lamp == .lit
         needs carrying has .oil_can
         light_lamp()
-end card
+end cue
 
-card gallery again
+cue gallery again
     needs here == .gallery
     | The gallery. The wind tried to peel me off the rail.
     # location: {here}
@@ -246,23 +246,23 @@ card gallery again
         else if known has .heard_bell: | There: a ship, riding low. Its bell had carried this far.
             also: learn(.saw_ship)
         else: | Black waves, catching the beam.
-end card
+end cue
 
 // ---------------------------------------------------------------------------
-// Side cards: never drawn. A card joins them with a `with` line. While a side
-// card's needs hold, its text follows the card's text and its options stand
+// Side cues: never played. A cue joins them with a `with` line. While a side
+// cue's needs hold, its text follows the cue's text and its options stand
 // where the `with` line stands: in the rooms above, before the room's own
 // options, as ink's `<-` lines stood before the room's choices.
 // ---------------------------------------------------------------------------
 
 // People move without a new visit, so the line must print on every step, as
 // ink's thread did each turn: `again`. Without it, once per visit.
-card company side again
+cue company side again
     needs people_here != []
     | {list_people(people_here)} {@plural(@count(people_here)): was / were} here.
-end card
+end cue
 
-card mara side
+cue mara side
     needs people_here has .Mara
 
     do once ? Tell Mara about the ship
@@ -281,9 +281,9 @@ card mara side
         if lamp == .dark: | 'Light it. Matches are in your pocket.'
         else if lamp == .lit: | 'Oil. Kitchen.'
         else if lamp == .bright: | 'Watch the sea.'
-end card
+end cue
 
-card tobin side
+cue tobin side
     needs people_here has .Tobin
 
     // `listened`: true once the reader has picked Listen on the stairs.
@@ -295,9 +295,9 @@ card tobin side
     do once ? Show Tobin what I was carrying
         needs carrying has .oil_can or carrying has .spyglass
         | He looked at the {carrying - .matches}. 'Busy night.'
-end card
+end cue
 
-card exits side
+cue exits side
     do again ? Go up to the {room_name(room_above)}
         needs room_above != []
         here = room_above
@@ -305,6 +305,6 @@ card exits side
     do again ? Go down to the {room_name(room_below)}
         needs room_below != []
         here = room_below
-end card
+end cue
 
 end area

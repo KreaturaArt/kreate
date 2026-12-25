@@ -210,7 +210,7 @@ test "a tab inside text is an error" {
 }
 
 test "a missing closer is an error" {
-    try std.testing.expect(try has_error("area a\ncard b\n| text\nend area\n"));
+    try std.testing.expect(try has_error("area a\ncue b\n| text\nend area\n"));
 }
 
 test "the design samples parse without errors" {

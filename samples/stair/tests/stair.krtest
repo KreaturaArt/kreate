@@ -1,7 +1,7 @@
 // stair.krtest: two attempts down the drowned stair (spec §11.2). It plays the
 // game's part: it fixes what extern functions return (`set hp = 5`), resumes after
 // a fight, starts rooms as the game's picker would, and loads a daily attempt's
-// relics (`data`). Lines from @shuffle are checked by speaker and cue only.
+// relics (`data`). Lines from @shuffle are checked by speaker and tone only.
 // Checked by reading only: no runtime exists yet.
 
 seed 11

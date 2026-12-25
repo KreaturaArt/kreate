@@ -887,7 +887,7 @@ test "every listed sample opens without errors" {
 }
 
 test "the tree view has a line beside each source line" {
-    const text = "area a\n\ncard b\n    | hi {x}\nend card\nend area";
+    const text = "area a\n\ncue b\n    | hi {x}\nend cue\nend area";
     const parser = c.ts_parser_new() orelse return error.OutOfMemory;
     defer c.ts_parser_delete(parser);
     try testing.expect(c.ts_parser_set_language(parser, language()));
@@ -903,7 +903,7 @@ test "the tree view has a line beside each source line" {
     var lines = std.mem.splitScalar(u8, tree_lines, '\n');
     try testing.expectEqualStrings("area name: identifier", lines.next().?);
     try testing.expectEqualStrings("", lines.next().?);
-    try testing.expectEqualStrings("  card name: identifier", lines.next().?);
+    try testing.expectEqualStrings("  cue name: identifier", lines.next().?);
     try testing.expectEqualStrings(
         "    prose text_fragment inline_expression value: path identifier",
         lines.next().?,
@@ -945,14 +945,14 @@ test "the tree view scrolls sideways as little as needed" {
 }
 
 test "the footer finds an error" {
-    const text = "area a\ncard b\n    | fine\n    | broken {x\nend card\nend area\n";
+    const text = "area a\ncue b\n    | fine\n    | broken {x\nend cue\nend area\n";
     const result = try parse_status(text);
     try testing.expectEqual(@as(u32, 1), result.errors);
     // An unclosed `{` is reported where its line ends.
     const found = result.locations[0];
     try testing.expectEqual(@as(u32, 3), found.row);
     try testing.expectEqual(@as(u32, 15), found.column);
-    try testing.expectEqual(@as(u32, 40), found.byte);
+    try testing.expectEqual(@as(u32, 39), found.byte);
     try testing.expectEqual(ErrorKind.unclosed_inline, found.kind);
 }
 
@@ -974,7 +974,7 @@ test "the two-error example has two errors, on lines 8 and 13, described" {
 }
 
 test "the tree view finds the node under the cursor" {
-    const text = "area harbour\ncard dusk\nend card\nend area\n";
+    const text = "area harbour\ncue dusk\nend cue\nend area\n";
     const parser = c.ts_parser_new() orelse return error.OutOfMemory;
     defer c.ts_parser_delete(parser);
     try testing.expect(c.ts_parser_set_language(parser, language()));
@@ -987,11 +987,11 @@ test "the tree view finds the node under the cursor" {
     const tree_lines = try build_tree_text(testing.allocator, root, 5, &entries);
     defer testing.allocator.free(tree_lines);
 
-    // The cursor inside "dusk": the card's name.
-    const entry = entry_at(root, entries.items, 20).?;
+    // The cursor inside "dusk": the cue's name.
+    const entry = entry_at(root, entries.items, 19).?;
     try testing.expectEqualStrings("identifier", tree_lines[entry.text_start..entry.text_end]);
-    try testing.expectEqual(@as(u32, 18), entry.start_byte);
-    // The cursor on `end card`'s `end`: no node of its own, so the card.
-    const card = entry_at(root, entries.items, 23).?;
-    try testing.expectEqualStrings("card", tree_lines[card.text_start..card.text_end]);
+    try testing.expectEqual(@as(u32, 17), entry.start_byte);
+    // The cursor on `end cue`'s `end`: no node of its own, so the cue.
+    const cue = entry_at(root, entries.items, 22).?;
+    try testing.expectEqualStrings("cue", tree_lines[cue.text_start..cue.text_end]);
 }

@@ -51,35 +51,35 @@ on happen(.fireworks): fireworks_show
 on enter(gate): quarrel or gate_walk
 ```
 
-An `on` line lists the areas that may answer an event, in priority order. The first area that
-would draw a card answers; an area with nothing left to show is skipped.
+An `on` line lists the areas that may answer an event, in priority order. The first area that would
+play a cue answers; an area with nothing left to show is skipped.
 
 ```krt
 area tam_calls bark
 
-card sulky
+cue sulky
     needs tam_show.laughed
     @shuffle: tam: (sulky) | Oh. The critic.
     else: tam: (sulky) | Back for more laughs?
     else: tam: (sulky) | The dragon is {@em: not} funny.
-end card
+end cue
 
-card calls
+cue calls
     @shuffle: tam: (booming) | Puppets! Two coins a show!
     else: tam: (booming) | The dragon bites at nine!
     else: tam: (booming) | Come and see the moon fall in love!
-end card
+end cue
 
 end area
 
 area fireworks_show bark
 
-card rockets
+cue rockets
     | The first rocket went up over the harbour with a thump you felt in your teeth.
     if fenn_stall.promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
     if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
     if board_read.pinned_wish: | Your lantern on the board flared once{@pause(1.0)} and went out.
-end card
+end cue
 
 end area
 ```
@@ -97,8 +97,8 @@ The player's body enters the Area2D in the `kreate_near` group under Tam's node,
 sends `near(tam)`.
 
 - Tam's line `on near: tam_calls` answers. `tam_calls` is a bark area.
-- A bark area plays exactly one card. `sulky` needs `tam_show.laughed`, which hasn't happened,
-  so the draw takes `calls`, and its `@shuffle` picks "Puppets! Two coins a show!".
+- A bark area plays exactly one cue. `sulky` needs `tam_show.laughed`, which hasn't happened, so
+  `calls` plays, and its `@shuffle` picks "Puppets! Two coins a show!".
 - The result is `barked`. The `bark` signal shows a bubble at Tam's `BubbleAnchor` and plays
   the `booming` animation on Tam's `AnimationPlayer`, if there is one.
 - The player keeps walking: no run starts, and the story stays idle.
@@ -109,12 +109,11 @@ sends `near(tam)`.
 
 Game code calls `Kreate.talk(ada_node)`, and the plugin sends `talk(ada)`.
 
-- The answer line is `on talk: quarrel or ada_gate`. A trial run, which changes nothing,
-  finds nothing to show in `quarrel` (say no quarrel is ready yet), so it is skipped.
-  `ada_gate` would draw a card, so it answers, and the result is `started`.
-- Card `hello` plays. Each spoken line arrives as a `line` signal: speaker node, character,
-  cue `stern`, text and line ID. The voice clip, if any, is
-  `res://voice/<locale>/<line_id>.ogg`.
+- The answer line is `on talk: quarrel or ada_gate`. A trial run, which changes nothing, finds
+  nothing to show in `quarrel` (say no quarrel is ready yet), so it is skipped. `ada_gate` would
+  play a cue, so it answers, and the result is `started`.
+- Cue `hello` plays. Each spoken line arrives as a `line` signal: speaker node, character, tone
+  `stern`, text and line ID. The voice clip, if any, is `res://voice/<locale>/<line_id>.ogg`.
 - `hello` has no options, so the run moves on to `questions`. The `options` signal offers "Ask
   about the permit" and "Leave". "Ask if the gate is closing" `needs fireworks_show`, which
   hasn't played, so it is not offered.
@@ -130,8 +129,8 @@ The game's clock calls `Kreate.happen(&"fireworks")`.
   chooses how to show it. Fenn's line plays only if the player has been to Fenn's stall, and
   shows over Fenn's node.
 - Ada's menu and the run's place are untouched.
-- What changed is the bark area's history: `fireworks_show` has played. On the next step,
-  Ada offers "Ask if the gate is closing", and the gate's `emptying` card can be drawn.
+- What changed is the bark area's history: `fireworks_show` has played. On the next step, Ada offers
+  "Ask if the gate is closing", and the gate's `emptying` cue can play.
 
 ### 4. The player clicks Tam while Ada still waits: the queue
 
@@ -145,10 +144,10 @@ order they came: `talk(tam)` starts a run in `tam_show`, and Tam's menu appears.
 
 ### 6. Later, the player walks through the gate: unanswered
 
-`enter(gate)` checks `quarrel`, then `gate_walk`. If the walk through the gate has already
-played its `once` card and the fireworks haven't gone off, neither area has anything to show,
-the result is `unanswered`, and the `unanswered` signal fires. The story needs no flag for
-that: an area with nothing to show steps aside.
+`enter(gate)` checks `quarrel`, then `gate_walk`. If the walk through the gate has already played
+its `once` cue and the fireworks haven't gone off, neither area has anything to show, the result is
+`unanswered`, and the `unanswered` signal fires. The story needs no flag for that: an area with
+nothing to show steps aside.
 
 ## Routines the game runs
 
@@ -165,13 +164,13 @@ sends an event.
 
 - **One conversation at a time.** A run owns the current area and any `ask` that waits for a
   pick. kreate has no parallel threads, unlike ink.
-- **A bark only speaks.** Its cards may hold text, spoken lines, tags, notes, `if`/`also` rows
-  and variations. An effect, a use, a move, an option, `with` or `ask` in a bark card is a link
-  error (spec §8.8). As a bark can't change the story, it can play during a waiting run
-  without getting in its way.
-- **Its trace is its own history.** That a bark area played is the one thing a bark leaves
-  behind, and other cards read it: `needs fireworks_show`. A moment that must happen at once,
-  even mid-conversation, is a bark answered by `happen`, and needs no flag variable.
+- **A bark only speaks.** Its cues may hold text, spoken lines, tags, notes, `if`/`also` rows and
+  variations. An effect, a use, a move, an option, `with` or `ask` in a bark cue is a link error
+  (spec §8.8). As a bark can't change the story, it can play during a waiting run without getting in
+  its way.
+- **Its trace is its own history.** That a bark area played is the one thing a bark leaves behind,
+  and other cues read it: `needs fireworks_show`. A moment that must happen at once, even
+  mid-conversation, is a bark answered by `happen`, and needs no flag variable.
 - **Any other event waits.** It is queued until the run ends, so the game can send events
   whenever it likes.
 - **An `on` line names only bark areas or only other areas** (spec §4.11), so whether an event

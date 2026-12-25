@@ -72,7 +72,7 @@ area stall bark @shuffle
 //         ^ keyword.declaration
 //              ^ function.builtin
 
-card greet once
+cue greet once
 // <- keyword
 //   ^ type
 //         ^ keyword.repeat
@@ -125,6 +125,6 @@ with aside, market.gossip
 // <- keyword
 //   ^ type
 //          ^ type
-end card
+end cue
 // <- keyword
 end area

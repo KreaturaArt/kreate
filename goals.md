@@ -84,7 +84,7 @@ rule out, with evidence.
 6. A separator inside one block is allowed, such as `else` between the branches of a
    conditional. It sits at the block's own depth, like Zig's `else`, and the block still
    closes with its own token. A separator is not a shallower marker and closes nothing
-   outside its block. Option headers inside a card (`do`, `say`) and `with` lines are
+   outside its block. Option headers inside a cue (`do`, `say`) and `with` lines are
    separators like `else`. A row group (`if c: row`, `also: row`, `else: row`, or a variation
    such as `@shuffle: row`) is not a block: each row in it follows a keyword or built-in of
    its own, so it needs no closer.
@@ -168,37 +168,37 @@ and barks, reviewed the result and settled the final design. The reference desig
   subfolder is a namespace (`market.square`) and each `.ziggy` file a value named after it
   (`cards`), and no line names another file. Globals
   (variables, functions, routines, areas, characters, props, data files) share the scope of
-  the folder they are written in; an area's variables, cards and named options share the
-  area's, and a character's variables and side cards share the character's. Each kind of
+  the folder they are written in; an area's variables, cues and named options share the
+  area's, and a character's variables and side cues share the character's. Each kind of
   reference has its own form: `a.b` is a value, `f(...)` a call, `@f(...)` a built-in, `go a`
-  an area, `with p` a side card, `on e(k): a or b` the areas that answer an event, `mara:`
-  before a text line its speaker, `.x` an item and `.Enum` every item of an enum. A card,
+  an area, `with p` a side cue, `on e(k): a or b` the areas that answer an event, `mara:`
+  before a text line its speaker, `.x` an item and `.Enum` every item of an enum. A cue,
   option or area name read as a value is `true` once it has played, been picked or been
   visited; `@times(x)`, `@this_visit(x)` and `@picks_since(x)` count it. Enums and items have
-  their own namespace, and item names are unique in the whole story, so a card `kitchen` and
+  their own namespace, and item names are unique in the whole story, so a cue `kitchen` and
   an item `.kitchen` never collide. See
   [spec.md §3](design/spec.md#3-stories-files-scopes-and-names).
 - **Sigils.**
   - Four line-token sigils, one per kind of text: `|` text, `?` option title, `#` tag, `//`
     comment; `///` marks a note for translators and voice actors.
-  - Code is keyword-led. Areas, cards, characters, functions, routines and `ask` open with a
-    keyword line and close with `end` plus that keyword (`end card`, `end ask`). Inside a
-    card, conditionals and variations are row groups, not blocks (`if c: row`, `also: row`,
+  - Code is keyword-led. Areas, cues, characters, functions, routines and `ask` open with a
+    keyword line and close with `end` plus that keyword (`end cue`, `end ask`). Inside a
+    cue, conditionals and variations are row groups, not blocks (`if c: row`, `also: row`,
     `else: row`, `@shuffle: row`).
   - Inside line tokens only `{`, `}` and `\` are special, plus `/` between the text choices
     of an inline form (`{@shuffle: a / b}`). A final `\` on a text line is glue.
   - See [spec.md §2](design/spec.md#2-lexical-structure).
 - **Which ink features to keep.** Every capability the design samples use, but none of ink's
-  flow constructs. A story is variables plus areas, each a pile of cards drawn from the top. A
-  card's text and each option show once per visit to their area; `once` makes either once in
-  the story, `again` every time. A run ends when nothing is left to show, and `finish` cuts it
-  short. These replace ink's flow:
-  - the pile order replaces diverts within a scene;
+  flow constructs. A story is variables plus areas, each holding its cues in order; the first
+  cue that still has something to show plays. A cue's text and each option show once per visit
+  to their area; `once` makes either once in the story, `again` every time. A run ends when
+  nothing is left to show, and `finish` cuts it short. These replace ink's flow:
+  - the order of an area's cues replaces diverts within a scene;
   - `go` (a change of area, which is state) replaces diverts between knots, and area
     variables replace knot parameters;
   - `ask … end ask` replaces the nested weave: its options are asked where it is written, and
     play goes on after `end ask`, as at ink's gather;
-  - `side` cards and `with` replace threads;
+  - `side` cues and `with` replace threads;
   - routines replace tunnels, and a move inside one ends its caller;
   - functions replace ink functions that return values;
   - events the game sends, answered by `on` lines, replace the host choosing a knot, and

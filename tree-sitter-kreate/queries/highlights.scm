@@ -14,7 +14,7 @@
 
 [
   "area"
-  "card"
+  "cue"
   "end"
   "do"
   "say"
@@ -62,7 +62,7 @@
 ; ------------------------------------------------------------------ declarations
 
 (area name: (_) @type)
-(card name: (_) @type)
+(cue name: (_) @type)
 (character name: (_) @type)
 (prop name: (_) @type)
 (enum_declaration name: (_) @type)
@@ -82,11 +82,11 @@
 
 (call function: (path) @function.call)
 (go target: (path) @type)
-(join card: (path) @type)
+(join cue: (path) @type)
 (answer target: (path) @type)
 (answer event: (identifier) @function.macro)
 (spoken_line speaker: (path) @variable.member)
-(spoken_line cue: (_) @attribute)
+(spoken_line tone: (_) @attribute)
 (builtin) @function.builtin
 
 ; ------------------------------------------------------------------ values

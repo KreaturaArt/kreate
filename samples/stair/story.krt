@@ -26,7 +26,7 @@
 //         tests/daily_relics.ziggy   the relics of a daily attempt, for `data`
 //
 // The game, not the story, picks the next room: it reads events.ziggy, keeps the
-// rooms of the current flight whose area would draw (`would_draw`), picks one by
+// rooms of the current flight whose area would play (`would_play`), picks one by
 // weight with its own random numbers, and starts it (`start(shallows.wager_pit)`).
 // A room is an area; when it has nothing left to show, the run ends.
 //
@@ -43,7 +43,7 @@
 var attempts = 0
 var deepest_last = 0
 
-// The attempt: set back by Morrow's first card, as `@reset` sets back the flights.
+// The attempt: set back by Morrow's first cue, as `@reset` sets back the flights.
 var flight = 1
 
 // A relic's name, as the player reads it: data, read in one line (guide rule
@@ -83,7 +83,7 @@ on happen(.attempt_begins): morrow_greets
 
 area morrow_greets
 
-card greets
+cue greets
     @reset(shallows, depths)
     attempts + 1
     flight = 1
@@ -101,7 +101,7 @@ card greets
         needs deepest_last >= 2
         gain_gold(100)
         finish
-end card
+end cue
 
 end area
 
@@ -113,8 +113,8 @@ on happen(.attempt_ended): attempt_over
 area attempt_over
     var reached = 1
 
-card record again
+cue record again
     deepest_last = reached
-end card
+end cue
 
 end area

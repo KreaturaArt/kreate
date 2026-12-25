@@ -1,7 +1,7 @@
 ; Symbols for code navigation.
 
 (area name: (_) @name) @definition.module
-(card name: (_) @name) @definition.class
+(cue name: (_) @name) @definition.class
 (character name: (_) @name) @definition.class
 (function_declaration name: (_) @name) @definition.function
 (routine_declaration name: (_) @name) @definition.function
