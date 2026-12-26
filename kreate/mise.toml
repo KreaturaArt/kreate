@@ -1,0 +1,14 @@
+[tools]
+zig = "0.17.1"
+
+[tasks.build]
+description = "Build the kreate command"
+run = "zig build"
+
+[tasks.test]
+description = "Run every module's tests"
+run = "zig build test"
+
+[tasks.ci]
+description = "Run formatting, lint, the build and every test"
+run = "zig build ci"

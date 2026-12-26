@@ -1,13 +1,14 @@
 # The repository root of a mise monorepo: run any project's task from anywhere in the repo,
 # with that project's tools, as `mise //<project>:<task>`. `mise tasks --all` lists them.
 #
+#   mise //kreate:ci
 #   mise //tree-sitter-kreate:ci
 #   mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt
 #   mise //tree-sitter-kreate:helix samples/story/fair/fair.krt
 monorepo_root = true
 
 [monorepo]
-config_roots = ["tree-sitter-kreate"]
+config_roots = ["kreate", "tree-sitter-kreate"]
 
 [env]
 # Zig's local cache and packages go to the home cache, as the maintainer's shell sets them,
