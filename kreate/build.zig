@@ -137,5 +137,9 @@ fn add_test(
         }
     }
     const tests = b.addTest(.{ .name = part.name, .root_module = module, .filters = filters });
-    return &b.addRunArtifact(tests).step;
+    const run = b.addRunArtifact(tests);
+    // Tests read the repository's samples/, which the build cache doesn't track.
+    run.setCwd(b.path("."));
+    run.has_side_effects = true;
+    return &run.step;
 }

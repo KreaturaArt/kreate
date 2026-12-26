@@ -1,0 +1,396 @@
+//! A Ziggy 0.3.0 document as a flat tree of nodes in a buffer the caller gives: a braceless
+//! top-level struct (`.a = 1, .b = 2`) or one value. The parser keeps an explicit stack of
+//! open containers, at most `limits.data_nesting_max` deep, so it never recurses.
+//!
+//! A container's children are linked by `next_sibling`. A struct's children are `field` nodes
+//! and a map's are `entry` nodes, each with its value as its one child; a union has its payload
+//! as its one child. Values keep their source span: their bytes are read when they are checked
+//! or decoded.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const limits = core.limits;
+const tokenizer_module = @import("tokenizer.zig");
+const Tokenizer = tokenizer_module.Tokenizer;
+const Token = tokenizer_module.Token;
+const Diagnostic = @import("diagnostic.zig").Diagnostic;
+
+pub const none: u32 = std.math.maxInt(u32);
+
+pub const NodeTag = enum(u8) {
+    @"struct",
+    map,
+    array,
+    /// A struct's field: its span is `.name`, its child the value.
+    field,
+    /// A map's entry: its span is the key's string, its child the value.
+    entry,
+    /// `.case(payload)`: its span runs from `.case(` to `)`, its child is the payload.
+    @"union",
+    /// `.name`: an enum literal.
+    @"enum",
+    string,
+    string_escaped,
+    /// One or more `\\` lines: its span runs from the first to the end of the last.
+    string_lines,
+    integer,
+    float,
+    true,
+    false,
+    null,
+
+    pub fn is_container(tag: NodeTag) bool {
+        return tag == .@"struct" or tag == .map or tag == .array;
+    }
+};
+
+pub const Node = struct {
+    tag: NodeTag,
+    start: u32,
+    end: u32,
+    first_child: u32 = none,
+    last_child: u32 = none,
+    next_sibling: u32 = none,
+    child_count: u32 = 0,
+};
+
+pub const Error = error{
+    /// The document doesn't parse, or is over a limit; the diagnostic says where.
+    DocumentInvalid,
+    /// The caller's node buffer is too small for the document.
+    NodeBufferFull,
+};
+
+pub const Document = struct {
+    source: []const u8,
+    nodes: []const Node,
+
+    pub const root: u32 = 0;
+
+    pub fn node(document: *const Document, index: u32) Node {
+        assert(index < document.nodes.len);
+        return document.nodes[index];
+    }
+
+    /// The bytes of a node's span.
+    pub fn text(document: *const Document, index: u32) []const u8 {
+        const found = document.node(index);
+        assert(found.start <= found.end and found.end <= document.source.len);
+        return document.source[found.start..found.end];
+    }
+
+    /// A field's name, an enum literal's or a union case's, without its `.` and `(`.
+    pub fn name(document: *const Document, index: u32) []const u8 {
+        const found = document.node(index);
+        assert(found.tag == .field or found.tag == .@"enum" or found.tag == .@"union");
+        const span = document.text(index);
+        assert(span.len >= 2 and span[0] == '.');
+        // A union's span runs to its `)`; its name ends at the `(`.
+        const is_union = found.tag == .@"union";
+        const end = if (is_union) std.mem.indexOfScalar(u8, span, '(').? else span.len;
+        return span[1..end];
+    }
+
+    /// The one child of a field, an entry or a union.
+    pub fn value(document: *const Document, index: u32) u32 {
+        const found = document.node(index);
+        assert(found.tag == .field or found.tag == .entry or found.tag == .@"union");
+        assert(found.child_count == 1);
+        return found.first_child;
+    }
+};
+
+/// Parses `source` into `nodes`. On `error.DocumentInvalid`, `diagnostic` says where and why.
+pub fn parse(
+    source: []const u8,
+    nodes: []Node,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+) Error!Document {
+    if (source.len > limits.data_file_bytes_max) {
+        diagnostic.set(path, "", 0, "larger than {d} bytes", .{limits.data_file_bytes_max});
+        return error.DocumentInvalid;
+    }
+    var parser: Parser = .{
+        .source = source,
+        .tokenizer = .init(source),
+        .nodes = nodes,
+        .path = path,
+        .diagnostic = diagnostic,
+    };
+    try parser.parse_document();
+    assert(parser.stack.is_empty());
+    assert(parser.count > 0);
+    return .{ .source = source, .nodes = nodes[0..parser.count] };
+}
+
+const Parser = struct {
+    source: []const u8,
+    tokenizer: Tokenizer,
+    nodes: []Node,
+    count: u32 = 0,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    /// The open containers and unions, innermost on top.
+    stack: core.BoundedStack(u32, limits.data_nesting_max) = .{},
+    /// The root is a braceless struct, closed by the end of the file.
+    braceless: bool = false,
+
+    fn parse_document(parser: *Parser) Error!void {
+        const first = parser.tokenizer.next();
+        if (first.tag == .identifier and parser.peek().tag == .equal) {
+            parser.braceless = true;
+            const root = try parser.add(.@"struct", first.start, none);
+            try parser.open(root);
+            try parser.start_field(first, root);
+        } else if (first.tag == .end_of_file) {
+            return parser.fail(first.start, "the document is empty", .{});
+        } else {
+            try parser.start_value(first, none);
+        }
+        while (parser.stack.top()) |top| try parser.continue_container(top.*);
+        const last = parser.tokenizer.next();
+        if (last.tag != .end_of_file) {
+            return parser.fail(last.start, "expected the end of the document", .{});
+        }
+    }
+
+    fn peek(parser: *const Parser) Token {
+        var copy = parser.tokenizer;
+        return copy.next();
+    }
+
+    /// One step inside the open container on top of the stack: close it, or start its next
+    /// element.
+    fn continue_container(parser: *Parser, container: u32) Error!void {
+        const found = parser.nodes[container];
+        if (found.tag == .@"union") return parser.continue_union(container, found);
+        assert(found.tag.is_container());
+        const is_root = parser.braceless and container == 0;
+        const close: tokenizer_module.Tag = switch (found.tag) {
+            .array => .bracket_right,
+            else => if (is_root) .end_of_file else .brace_right,
+        };
+        var token = if (is_root) parser.peek() else parser.tokenizer.next();
+        if (found.child_count > 0 and token.tag != close) {
+            if (is_root) _ = parser.tokenizer.next();
+            if (token.tag != .comma) {
+                return parser.fail(token.start, "expected ',' or the end", .{});
+            }
+            token = if (is_root) parser.peek() else parser.tokenizer.next();
+        }
+        if (token.tag == close) {
+            parser.nodes[container].end = token.end;
+            _ = parser.stack.pop();
+            return;
+        }
+        if (is_root) token = parser.tokenizer.next();
+        switch (found.tag) {
+            .array => try parser.start_value(token, container),
+            .@"struct" => try parser.start_field(token, container),
+            .map => try parser.start_entry(token, container),
+            else => unreachable,
+        }
+    }
+
+    /// A union reads its payload right after `.case(`, then its `)`.
+    fn continue_union(parser: *Parser, container: u32, found: Node) Error!void {
+        assert(found.tag == .@"union");
+        const token = parser.tokenizer.next();
+        if (found.child_count == 0) return parser.start_value(token, container);
+        assert(found.child_count == 1);
+        if (token.tag != .paren_right) return parser.fail(token.start, "expected ')'", .{});
+        parser.nodes[container].end = token.end;
+        _ = parser.stack.pop();
+    }
+
+    fn start_field(parser: *Parser, key: Token, container: u32) Error!void {
+        if (key.tag != .identifier) {
+            return parser.fail(key.start, "expected a field name ('.name')", .{});
+        }
+        const field = try parser.add(.field, key.start, key.end);
+        try parser.link(container, field);
+        const equal = parser.tokenizer.next();
+        if (equal.tag != .equal) return parser.fail(equal.start, "expected '='", .{});
+        try parser.start_value(parser.tokenizer.next(), field);
+    }
+
+    fn start_entry(parser: *Parser, key: Token, container: u32) Error!void {
+        if (key.tag != .string and key.tag != .string_escaped) {
+            return parser.fail(key.start, "expected a key (a string)", .{});
+        }
+        const entry = try parser.add(.entry, key.start, key.end);
+        try parser.link(container, entry);
+        const colon = parser.tokenizer.next();
+        if (colon.tag != .colon) return parser.fail(colon.start, "expected ':'", .{});
+        try parser.start_value(parser.tokenizer.next(), entry);
+    }
+
+    /// Adds the value that starts with `token` as `parent`'s child; a container or a union is
+    /// opened, to be filled by `continue_container`.
+    fn start_value(parser: *Parser, token: Token, parent: u32) Error!void {
+        const tag: NodeTag = switch (token.tag) {
+            .dot_brace_left => .@"struct",
+            .brace_left => .map,
+            .bracket_left => .array,
+            .union_case => .@"union",
+            .identifier => .@"enum",
+            .string => .string,
+            .string_escaped => .string_escaped,
+            .string_line => .string_lines,
+            .integer => .integer,
+            .float => .float,
+            .true => .true,
+            .false => .false,
+            .null => .null,
+            .invalid => return parser.fail(token.start, "invalid token", .{}),
+            else => return parser.fail(token.start, "expected a value", .{}),
+        };
+        var end = token.end;
+        if (tag == .string_lines) {
+            while (parser.peek().tag == .string_line) end = parser.tokenizer.next().end;
+        }
+        const index = try parser.add(tag, token.start, end);
+        try parser.link(parent, index);
+        if (tag.is_container() or tag == .@"union") try parser.open(index);
+    }
+
+    fn open(parser: *Parser, index: u32) Error!void {
+        assert(parser.nodes[index].tag.is_container() or parser.nodes[index].tag == .@"union");
+        parser.stack.push(index) catch return parser.fail(
+            parser.nodes[index].start,
+            "nested deeper than {d}",
+            .{limits.data_nesting_max},
+        );
+    }
+
+    fn add(parser: *Parser, tag: NodeTag, start: u32, end: u32) Error!u32 {
+        if (parser.count == parser.nodes.len) return error.NodeBufferFull;
+        const index = parser.count;
+        parser.nodes[index] = .{ .tag = tag, .start = start, .end = end };
+        parser.count += 1;
+        assert(parser.count <= parser.nodes.len);
+        return index;
+    }
+
+    /// Appends `child` to `parent`'s children; `none` as the parent makes it the root.
+    fn link(parser: *Parser, parent: u32, child: u32) Error!void {
+        if (parent == none) {
+            assert(child == 0);
+            return;
+        }
+        const nodes = parser.nodes;
+        assert(parent < child);
+        if (nodes[parent].child_count == limits.data_entries_per_container_max) {
+            return parser.fail(
+                nodes[child].start,
+                "more than {d} entries",
+                .{limits.data_entries_per_container_max},
+            );
+        }
+        if (nodes[parent].last_child == none) {
+            nodes[parent].first_child = child;
+        } else {
+            nodes[nodes[parent].last_child].next_sibling = child;
+        }
+        nodes[parent].last_child = child;
+        nodes[parent].child_count += 1;
+    }
+
+    fn fail(
+        parser: *Parser,
+        offset: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) error{DocumentInvalid} {
+        parser.diagnostic.set(parser.path, parser.source, offset, format, arguments);
+        return error.DocumentInvalid;
+    }
+};
+
+const testing = std.testing;
+
+fn parse_test(source: []const u8, nodes: []Node, diagnostic: *Diagnostic) Error!Document {
+    return parse(source, nodes, "test.ziggy", diagnostic);
+}
+
+test "a braceless struct with nested values" {
+    var nodes: [64]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const document = try parse_test(
+        \\.cards = [
+        \\    .{ .id = "strike", .ops = [.damage(6)], .upgraded = null },
+        \\],
+        \\.names = { "moth": .moth, "adder": 2.5 },
+    , &nodes, &diagnostic);
+    const root = document.node(Document.root);
+    try testing.expectEqual(NodeTag.@"struct", root.tag);
+    try testing.expectEqual(@as(u32, 2), root.child_count);
+    const cards_field = root.first_child;
+    try testing.expectEqualStrings("cards", document.name(cards_field));
+    const cards = document.value(cards_field);
+    const card = document.node(cards).first_child;
+    const id_field = document.node(card).first_child;
+    try testing.expectEqualStrings("\"strike\"", document.text(document.value(id_field)));
+    const ops = document.value(document.node(id_field).next_sibling);
+    const damage = document.node(ops).first_child;
+    try testing.expectEqualStrings("damage", document.name(damage));
+    try testing.expectEqual(NodeTag.integer, document.node(document.value(damage)).tag);
+    const names = document.value(document.node(cards_field).next_sibling);
+    try testing.expectEqual(NodeTag.map, document.node(names).tag);
+    try testing.expectEqual(@as(u32, 2), document.node(names).child_count);
+}
+
+test "one value, multiline strings, trailing commas and empty containers" {
+    var nodes: [16]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const source = ".{ .a = \\\\one\n \\\\two\n, .b = [], .c = .{}, }";
+    const document = try parse_test(source, &nodes, &diagnostic);
+    const a = document.value(document.node(Document.root).first_child);
+    try testing.expectEqual(NodeTag.string_lines, document.node(a).tag);
+    try testing.expectEqualStrings("\\\\one\n \\\\two", document.text(a));
+    _ = try parse_test(".moth", &nodes, &diagnostic);
+    _ = try parse_test("[1, 2, 3,]", &nodes, &diagnostic);
+}
+
+test "errors carry the place" {
+    var nodes: [64]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const cases = [_]struct { []const u8, u32, u32 }{
+        .{ ".a = 1\n.b = 2", 2, 1 },
+        .{ ".{ .a 1 }", 1, 7 },
+        .{ "{ .a: 1 }", 1, 3 },
+        .{ ".{ .a = }", 1, 9 },
+        .{ "[1, 2", 1, 6 },
+        .{ ".damage(1", 1, 10 },
+        .{ "", 1, 1 },
+        .{ "1 2", 1, 3 },
+        .{ "\"open", 1, 1 },
+    };
+    for (cases) |case| {
+        try testing.expectError(error.DocumentInvalid, parse_test(case[0], &nodes, &diagnostic));
+        try testing.expectEqual(case[1], diagnostic.line);
+        try testing.expectEqual(case[2], diagnostic.column);
+    }
+}
+
+/// `depth` arrays, each inside the last: `[[…]]`.
+fn nested_arrays(comptime depth: u32) [2 * depth]u8 {
+    var bytes: [2 * depth]u8 = undefined;
+    @memset(bytes[0..depth], '[');
+    @memset(bytes[depth..], ']');
+    return bytes;
+}
+
+test "limits: nesting and the node buffer" {
+    var nodes: [64]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const deep = nested_arrays(limits.data_nesting_max + 1);
+    try testing.expectError(error.DocumentInvalid, parse_test(&deep, &nodes, &diagnostic));
+    try testing.expectEqualStrings("nested deeper than 32", diagnostic.message());
+    const fits = nested_arrays(limits.data_nesting_max);
+    _ = try parse_test(&fits, &nodes, &diagnostic);
+    var small: [2]Node = undefined;
+    try testing.expectError(error.NodeBufferFull, parse_test("[1, 2]", &small, &diagnostic));
+}
