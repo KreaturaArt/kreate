@@ -3,10 +3,10 @@ url github:KreaturaArt/kreate
 host github.com
 account github-actions[bot] 41898282
 trusted JanBeelte 114063253
-cursor 1798317492
-lastrun 1798317417
-listed 1798317417
-full 1798317417
+cursor 1798319448
+lastrun 1798319381
+listed 1798319381
+full 1798319381
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -1343,42 +1343,52 @@ issue e0afb8a3-7eff-4d0c-bac5-0dcde5ab3103 126 7297479066
 issue da867968-4da8-43b5-9a4d-0de3667eb7ae 127 7297552684
  title aadfcf5a86006ead188fdd5099931a79
  body 1fd353c9e94bbaaae2b639433046b9f7
- state open
+ state closed completed
  labels status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
+ rtotal 0
+ hubreact e3b0c44298fc1c149afbf4c8996fb924
  seen 1798317489 0
 issue 40099e63-c6f1-41af-95ac-d1176255466b 128 7297552807
  title 50f72d311cde9fd914d7dde16d9a1e73
  body cda4efa1bd61f639b563241775945291
- state open
+ state closed completed
  labels status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
+ rtotal 0
+ hubreact e3b0c44298fc1c149afbf4c8996fb924
  seen 1798317490 0
 issue daf351db-6a18-4a0f-a31d-5ffe0eb89eef 129 7297552940
  title 3eeb9a9b31703ef7cbd9725876e39f64
  body f848cbcc7b052ab819bc845d3c598f3e
- state open
+ state closed completed
  labels status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
+ rtotal 0
+ hubreact e3b0c44298fc1c149afbf4c8996fb924
  seen 1798317491 0
 issue 2bccc9ba-a19b-4aca-b92f-08111df9b094 130 7297553069
  title 72d42304d9a349aa5394f9072087b126
  body ae5981b35035f0f6a819a851f628e20b
- state open
+ state closed completed
  labels status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
+ rtotal 0
+ hubreact e3b0c44298fc1c149afbf4c8996fb924
  seen 1798317491 0
 issue 3027c340-37ff-4b1d-a6ca-843907d9a589 131 7297553219
  title 9bfb809b42df77123612f543a0c3d24f
  body c3627e986811da3e196584fdfe6d1bf9
- state open
+ state closed completed
  labels status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
+ rtotal 0
+ hubreact e3b0c44298fc1c149afbf4c8996fb924
  seen 1798317492 0
 rel 1 1798294940 14 - 2,3,4,5,6,7,8,9,10,11,12,13,14,15
 rel 2 1797780176 0 - -
@@ -1506,4 +1516,8 @@ rel 123 1798317177 0 - -
 rel 124 1798317179 0 123 -
 rel 125 1798317181 0 124 -
 rel 126 1798317182 0 125 -
-rel 127 0 - - 128,129,130,131
+rel 127 1798317489 4 - 128,129,130,131
+rel 128 1798317490 0 - -
+rel 129 1798317491 0 - -
+rel 130 1798317491 0 - -
+rel 131 1798317492 0 - -
