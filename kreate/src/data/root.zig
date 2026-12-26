@@ -28,6 +28,7 @@ test {
     _ = @import("values.zig");
     _ = @import("type_table.zig");
     _ = @import("decode_test.zig");
+    _ = @import("fuzz_test.zig");
     _ = @import("schema_tokenizer.zig");
     _ = @import("schema_markers.zig");
     _ = @import("diagnostic.zig");
