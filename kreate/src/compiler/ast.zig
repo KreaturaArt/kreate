@@ -36,7 +36,7 @@ pub const Node = struct {
     };
 
     /// Each tag says what its main token is and what `lhs` and `rhs` hold; an unused word is
-    /// `none`. Later steps add the tags of declarations, cues, options, `ask` and rows.
+    /// `none`.
     pub const Tag = enum(u8) {
         /// Node 0, the file. `lhs` is the list of its top-level nodes (`Parser.parse_file`):
         /// the story's `tag` and `note` nodes at the top, then its declarations; `none`
@@ -132,7 +132,7 @@ pub const Node = struct {
         effect_set,
         effect_add,
         effect_subtract,
-        /// A use is a `call` or `builtin_call` node standing as a row.
+        // A use is a `call` or `builtin_call` node standing as a row.
         /// `go path [(settings)]`: main token `go`, `lhs` the path, `rhs` the list of
         /// `setting` nodes, or `none` without `( )`.
         go,
@@ -189,8 +189,8 @@ pub const Node = struct {
         @"and",
         @"or",
 
-        // Inline text-form heads (spec §6.2): the code up to the form's `:`. The choices after
-        // it are added with the rows (M1.4.2).
+        // Inline text-form heads (spec §6.2): the code up to the form's `:`. The text choices
+        // after it are no nodes: line_text.scan finds them again from the line token.
         /// `if c`: main token `if`, `lhs` the condition.
         form_if,
         /// `@em` or `@plural(n)`: main token the BUILTIN, `lhs` the list of arguments, or

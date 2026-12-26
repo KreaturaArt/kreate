@@ -108,7 +108,8 @@ pub const Phase = enum(u8) {
 
 pub const Block = struct {
     kind: BlockKind,
-    /// `cue`, `do`, `say` or `ask`.
+    /// Its opening keyword: `area`, `character`, `routine`, `function`, `cue`, `do`, `say`
+    /// or `ask`.
     token: TokenIndex,
     /// The block's finished children wait on the scratch from here.
     scratch_base: u32,
@@ -329,8 +330,6 @@ pub const Parser = struct {
         try parser.report(tag, opener);
         parser.buffers.errors[parser.error_count - 1].closer = parser.token_index;
     }
-
-    // Cues, options, asks and rows (§14.4, §14.5).
 
     pub fn block_open(parser: *const Parser, kind: BlockKind) bool {
         for (parser.blocks.items[0..parser.blocks.count]) |block| {

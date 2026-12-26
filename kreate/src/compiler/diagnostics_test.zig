@@ -68,3 +68,23 @@ test "an error at a line token that isn't in its text stands at the token" {
     try testing.expectEqualStrings("pip.krt:4:5: a character holds 'actor', 'var' and 'on' " ++
         "lines, then cues, then 'end character'\n", writer.buffered());
 }
+
+test "a say title's error is placed as a say title is scanned" {
+    // Glue is fine on a `say` title, so the unclosed `{` is the error, at its own column.
+    const source =
+        \\area a
+        \\    cue b
+        \\        say ? {if c: a \
+        \\    end cue
+        \\end area
+    ;
+    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    _ = try parser.parse_file();
+    var buffer: [512]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try diagnostics.write_errors(&writer, &parser.tree(), "story.krt");
+    try testing.expectEqualStrings(
+        \\story.krt:3:15: inline logic isn't closed with '}' on its line
+        \\
+    , writer.buffered());
+}
