@@ -188,7 +188,8 @@ as its one exception.
 | String | `"..."` closed on the same line; escapes `\"` and `\\`; no interpolation |
 | Punctuation | `( ) [ ] , : = == != < <= > >= + - * /` |
 
-1. An identifier never starts with a digit, so `1e3` is never a name.
+1. An identifier never starts with a digit, so `1e3` is never a name. A number that runs into a
+   letter or `_` is an error, as in Zig: `1e3` and `1var` are neither a number nor a name.
 2. A word written right after a `.` is part of the dot name's token, so it is never a keyword
    (goals §2.5). Paths step with dot names: `market.wren` is IDENT, DOT_NAME.
 3. `@` followed by `"` starts an escaped identifier; `@` followed by a letter starts a
@@ -2159,7 +2160,7 @@ error, at compile or link time where it can be known.
 
 1. **Lexical:** `//!`; a tab or control byte in a line token or string; an unclosed string; a
    bad escape; glue on a TAG or a `do` title; a line sigil inside inline code; inline
-   logic deeper than 3 braces; a stray `\r`.
+   logic deeper than 3 braces; a stray `\r`; a number that runs into a letter (`1var`).
 2. **Syntax:** anything the grammar of §14 rejects. A keyword where a tone stands (`(bark)`) gets a
    diagnostic that suggests `(@"bark")`.
 3. **Names:**
