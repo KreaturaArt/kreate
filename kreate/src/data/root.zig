@@ -5,6 +5,7 @@ const core = @import("core");
 
 pub const tokenizer = @import("tokenizer.zig");
 pub const document = @import("document.zig");
+pub const schema = @import("schema.zig");
 pub const Diagnostic = @import("diagnostic.zig").Diagnostic;
 
 comptime {
@@ -14,6 +15,9 @@ comptime {
 test {
     _ = tokenizer;
     _ = document;
+    _ = schema;
+    _ = @import("schema_tokenizer.zig");
+    _ = @import("schema_markers.zig");
     _ = @import("diagnostic.zig");
     _ = @import("samples_test.zig");
 }

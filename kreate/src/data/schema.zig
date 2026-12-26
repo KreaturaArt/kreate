@@ -1,0 +1,561 @@
+//! A Ziggy 0.3.0 schema as flat tables in buffers the caller gives: the root type (`$ = T`),
+//! the `struct` and `union` declarations, their members (fields and cases), and the type
+//! expressions they use. Declarations nest inside structs, after the fields; a name resolves
+//! upwards through the scopes. The parser keeps an explicit stack of open declarations.
+//!
+//! kreate's markers (spec §3.6.3) are read from each doc comment's first line into `Marker`s
+//! and checked by schema_markers.zig.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const limits = core.limits;
+const tokenizer_module = @import("schema_tokenizer.zig");
+const Tokenizer = tokenizer_module.Tokenizer;
+const Token = tokenizer_module.Token;
+const Diagnostic = @import("diagnostic.zig").Diagnostic;
+const markers = @import("schema_markers.zig");
+const resolve = @import("schema_resolve.zig");
+
+pub const none: u32 = std.math.maxInt(u32);
+
+pub const TypeTag = enum(u8) { bytes, int, float, bool, any, slice, map, named };
+
+pub const Type = struct {
+    tag: TypeTag,
+    optional: bool,
+    /// `slice` and `map`: the element's type. `named`: the declaration, once resolved.
+    child: u32 = none,
+    /// The declaration whose body holds the expression, or `none` for the root's and the top
+    /// level's.
+    scope: u32,
+    /// The expression's span; for `named`, the name.
+    start: u32,
+    end: u32,
+};
+
+pub const DeclarationKind = enum(u8) { @"struct", @"union" };
+
+pub const MarkerKind = enum(u8) { none, text, area, character, plural, @"enum", item };
+
+pub const Marker = struct {
+    kind: MarkerKind = .none,
+    /// `text` and `plural`: the longest text in code points, or 0 for no limit.
+    limit: u32 = 0,
+    /// `enum NAME` and `item NAME`: the enum's name.
+    name: []const u8 = "",
+    /// The marker's doc line, for errors.
+    start: u32 = 0,
+};
+
+/// The doc comment's lines, without the marker line: a source span, `start == end` if none.
+pub const Doc = struct { start: u32 = 0, end: u32 = 0 };
+
+pub const Declaration = struct {
+    kind: DeclarationKind,
+    name_start: u32,
+    name_end: u32,
+    /// The declaration whose body holds this one, or `none` at the top level.
+    parent: u32,
+    first_member: u32,
+    member_count: u32 = 0,
+    marker: Marker = .{},
+    doc: Doc = .{},
+    /// Set by schema_resolve.zig: a value of this type can be written down.
+    finite: bool = false,
+};
+
+pub const Member = struct {
+    name_start: u32,
+    name_end: u32,
+    /// A field's type, a case's payload, or `none` for a case without one.
+    type: u32,
+    marker: Marker = .{},
+    doc: Doc = .{},
+};
+
+pub const Buffers = struct {
+    declarations: []Declaration,
+    members: []Member,
+    types: []Type,
+};
+
+pub const Error = error{
+    /// The schema doesn't parse, or breaks a rule; the diagnostic says where.
+    SchemaInvalid,
+    /// One of the caller's buffers is too small for the schema.
+    SchemaBufferFull,
+};
+
+pub const Schema = struct {
+    source: []const u8,
+    root_type: u32,
+    root_marker: Marker,
+    root_doc: Doc,
+    declarations: []const Declaration,
+    members: []const Member,
+    types: []const Type,
+
+    pub fn declaration_name(schema: *const Schema, index: u32) []const u8 {
+        const declaration = schema.declarations[index];
+        assert(declaration.name_start < declaration.name_end);
+        return schema.source[declaration.name_start..declaration.name_end];
+    }
+
+    pub fn member_name(schema: *const Schema, index: u32) []const u8 {
+        const member = schema.members[index];
+        assert(member.name_start < member.name_end);
+        return schema.source[member.name_start..member.name_end];
+    }
+
+    /// The members of a declaration, in written order.
+    pub fn members_of(schema: *const Schema, index: u32) []const Member {
+        const declaration = schema.declarations[index];
+        assert(declaration.first_member + declaration.member_count <= schema.members.len);
+        return schema.members[declaration.first_member..][0..declaration.member_count];
+    }
+
+    /// The member of a declaration with this name, as an index into `members`.
+    pub fn find_member(schema: *const Schema, declaration: u32, name: []const u8) ?u32 {
+        const first = schema.declarations[declaration].first_member;
+        for (schema.members_of(declaration), first..) |_, index| {
+            if (std.mem.eql(u8, schema.member_name(@intCast(index)), name)) {
+                return @intCast(index);
+            }
+        }
+        return null;
+    }
+};
+
+/// Parses and checks `source`: names, duplicates, infinite types (as stock ziggy does), and
+/// kreate's markers. `has_document`: a document stands beside the schema, so it is not an
+/// enum schema (§3.6.5).
+pub fn parse(
+    source: []const u8,
+    buffers: Buffers,
+    path: []const u8,
+    has_document: bool,
+    diagnostic: *Diagnostic,
+) Error!Schema {
+    if (source.len > limits.file_bytes_max) {
+        diagnostic.set(path, "", 0, "larger than {d} bytes", .{limits.file_bytes_max});
+        return error.SchemaInvalid;
+    }
+    var parser: Parser = .{
+        .source = source,
+        .tokenizer = .init(source),
+        .buffers = buffers,
+        .path = path,
+        .diagnostic = diagnostic,
+    };
+    try parser.parse_schema();
+    assert(parser.stack.is_empty());
+    const schema: Schema = .{
+        .source = source,
+        .root_type = 0,
+        .root_marker = parser.root_marker,
+        .root_doc = parser.root_doc,
+        .declarations = buffers.declarations[0..parser.declaration_count],
+        .members = buffers.members[0..parser.member_count],
+        .types = buffers.types[0..parser.type_count],
+    };
+    try resolve.check(&schema, buffers, path, diagnostic);
+    try markers.check(&schema, path, has_document, diagnostic);
+    return schema;
+}
+
+const Frame = struct { declaration: u32, fields_done: bool };
+
+const Parser = struct {
+    source: []const u8,
+    tokenizer: Tokenizer,
+    buffers: Buffers,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    declaration_count: u32 = 0,
+    member_count: u32 = 0,
+    type_count: u32 = 0,
+    root_marker: Marker = .{},
+    root_doc: Doc = .{},
+    /// The declarations whose bodies are open, innermost on top.
+    stack: core.BoundedStack(Frame, limits.parser_nesting_max) = .{},
+
+    fn parse_schema(parser: *Parser) Error!void {
+        const docs = try parser.read_docs();
+        parser.root_marker = docs.marker;
+        parser.root_doc = docs.doc;
+        const root = docs.next;
+        if (root.tag != .root) return parser.fail(root.start, "expected '$ = …'", .{});
+        try parser.expect(.equal, "'='");
+        const root_type = try parser.parse_type(none);
+        assert(root_type == 0);
+        while (true) {
+            const before = try parser.read_docs();
+            if (before.next.tag == .end_of_file) {
+                if (before.lines > 0) return parser.fail(
+                    before.next.start,
+                    "doc comment on nothing",
+                    .{},
+                );
+                return;
+            }
+            try parser.open_declaration(before, none);
+            while (parser.stack.top()) |top| try parser.continue_body(top);
+        }
+    }
+
+    const Docs = struct { marker: Marker, doc: Doc, lines: u32, next: Token };
+
+    /// The `///` lines before the next token, its marker read from the first line.
+    fn read_docs(parser: *Parser) Error!Docs {
+        var docs: Docs = .{
+            .marker = .{},
+            .doc = .{},
+            .lines = 0,
+            .next = parser.tokenizer.next(),
+        };
+        while (docs.next.tag == .doc_comment) : (docs.next = parser.tokenizer.next()) {
+            const line = parser.source[docs.next.start..docs.next.end];
+            const found = markers.read_line(line, docs.next.start) catch |err| {
+                return parser.fail(docs.next.start, "{s}", .{markers.message(err)});
+            };
+            if (found) |marker| {
+                if (docs.lines > 0 or docs.marker.kind != .none) {
+                    return parser.fail(docs.next.start, "a marker must be the first doc line", .{});
+                }
+                docs.marker = marker;
+            } else {
+                if (docs.doc.start == docs.doc.end) docs.doc.start = docs.next.start;
+                docs.doc.end = docs.next.end;
+            }
+            docs.lines += 1;
+        }
+        return docs;
+    }
+
+    fn open_declaration(parser: *Parser, docs: Docs, parent: u32) Error!void {
+        const kind: DeclarationKind = switch (docs.next.tag) {
+            .keyword_struct => .@"struct",
+            .keyword_union => .@"union",
+            else => return parser.fail(docs.next.start, "expected 'struct' or 'union'", .{}),
+        };
+        const name = parser.tokenizer.next();
+        if (name.tag != .identifier) return parser.fail(name.start, "expected a type name", .{});
+        try parser.expect(.brace_left, "'{'");
+        if (parser.declaration_count == parser.buffers.declarations.len) {
+            return error.SchemaBufferFull;
+        }
+        const index = parser.declaration_count;
+        parser.buffers.declarations[index] = .{
+            .kind = kind,
+            .name_start = name.start,
+            .name_end = name.end,
+            .parent = parent,
+            .first_member = parser.member_count,
+            .marker = docs.marker,
+            .doc = docs.doc,
+        };
+        parser.declaration_count += 1;
+        parser.stack.push(.{ .declaration = index, .fields_done = false }) catch
+            return parser.fail(name.start, "nested deeper than {d}", .{limits.parser_nesting_max});
+    }
+
+    /// One step in the body on top of the stack: its `}`, a nested declaration, or a member.
+    fn continue_body(parser: *Parser, top: *Frame) Error!void {
+        const docs = try parser.read_docs();
+        const declaration = top.declaration;
+        switch (docs.next.tag) {
+            .brace_right => {
+                if (docs.lines > 0) return parser.fail(
+                    docs.next.start,
+                    "doc comment on nothing",
+                    .{},
+                );
+                if (parser.buffers.declarations[declaration].member_count == 0 and
+                    parser.buffers.declarations[declaration].kind == .@"union")
+                {
+                    return parser.fail(docs.next.start, "a union needs at least one case", .{});
+                }
+                _ = parser.stack.pop();
+            },
+            .keyword_struct, .keyword_union => {
+                if (parser.buffers.declarations[declaration].kind != .@"struct") {
+                    return parser.fail(docs.next.start, "only a struct holds declarations", .{});
+                }
+                top.fields_done = true;
+                try parser.open_declaration(docs, declaration);
+            },
+            .identifier => {
+                if (top.fields_done) {
+                    return parser.fail(
+                        docs.next.start,
+                        "fields must come before declarations",
+                        .{},
+                    );
+                }
+                try parser.add_member(declaration, docs);
+            },
+            else => return parser.fail(docs.next.start, "expected a field, a case or '}}'", .{}),
+        }
+    }
+
+    fn add_member(parser: *Parser, declaration: u32, docs: Docs) Error!void {
+        const name = docs.next;
+        assert(name.tag == .identifier);
+        const kind = parser.buffers.declarations[declaration].kind;
+        var member_type: u32 = none;
+        const after_name = parser.tokenizer.next();
+        var separator = after_name;
+        if (after_name.tag == .colon) {
+            member_type = try parser.parse_type(declaration);
+            separator = parser.tokenizer.next();
+        } else if (kind == .@"struct") {
+            return parser.fail(after_name.start, "expected ':' and the field's type", .{});
+        }
+        if (parser.member_count == parser.buffers.members.len) return error.SchemaBufferFull;
+        parser.buffers.members[parser.member_count] = .{
+            .name_start = name.start,
+            .name_end = name.end,
+            .type = member_type,
+            .marker = docs.marker,
+            .doc = docs.doc,
+        };
+        parser.member_count += 1;
+        parser.buffers.declarations[declaration].member_count += 1;
+        switch (separator.tag) {
+            .comma => {},
+            // The `}` is read again by `continue_body`.
+            .brace_right => parser.tokenizer.index = separator.start,
+            else => return parser.fail(separator.start, "expected ',' or '}}'", .{}),
+        }
+    }
+
+    /// A type expression: prefixes `?`, `[]` and `{:}`, then a keyword or a name. Each prefix
+    /// is a type whose child is the next one, so the expression is one run of types.
+    fn parse_type(parser: *Parser, scope: u32) Error!u32 {
+        const first = parser.type_count;
+        var depth: u32 = 0;
+        while (depth < limits.data_nesting_max) : (depth += 1) {
+            var token = parser.tokenizer.next();
+            var optional = false;
+            if (token.tag == .question) {
+                const after = parser.tokenizer.next();
+                if (after.start != token.end) return parser.fail(
+                    after.start,
+                    "'?' must touch its type",
+                    .{},
+                );
+                optional = true;
+                token = after;
+            }
+            const tag: TypeTag = switch (token.tag) {
+                .slice => .slice,
+                .map => .map,
+                .keyword_bytes => .bytes,
+                .keyword_int => .int,
+                .keyword_float => .float,
+                .keyword_bool => .bool,
+                .keyword_any => .any,
+                .identifier => .named,
+                else => return parser.fail(token.start, "expected a type", .{}),
+            };
+            if (optional and tag == .any) return parser.fail(
+                token.start,
+                "'any' can't be optional",
+                .{},
+            );
+            const index = try parser.add_type(tag, optional, scope, token);
+            if (tag != .slice and tag != .map) return first;
+            parser.buffers.types[index].child = index + 1;
+        }
+        return parser.fail(
+            parser.tokenizer.index,
+            "a type nested deeper than {d}",
+            .{limits.data_nesting_max},
+        );
+    }
+
+    fn add_type(parser: *Parser, tag: TypeTag, optional: bool, scope: u32, token: Token) Error!u32 {
+        if (parser.type_count == parser.buffers.types.len) return error.SchemaBufferFull;
+        const index = parser.type_count;
+        parser.buffers.types[index] = .{
+            .tag = tag,
+            .optional = optional,
+            .scope = scope,
+            .start = token.start,
+            .end = token.end,
+        };
+        parser.type_count += 1;
+        assert(parser.type_count <= parser.buffers.types.len);
+        return index;
+    }
+
+    fn expect(parser: *Parser, tag: tokenizer_module.Tag, comptime what: []const u8) Error!void {
+        const token = parser.tokenizer.next();
+        if (token.tag != tag) return parser.fail(token.start, "expected {s}", .{what});
+    }
+
+    fn fail(
+        parser: *Parser,
+        offset: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) error{SchemaInvalid} {
+        parser.diagnostic.set(parser.path, parser.source, offset, format, arguments);
+        return error.SchemaInvalid;
+    }
+};
+
+const testing = std.testing;
+
+const TestBuffers = struct {
+    declarations: [32]Declaration = undefined,
+    members: [64]Member = undefined,
+    types: [64]Type = undefined,
+
+    fn get(buffers: *TestBuffers) Buffers {
+        return .{
+            .declarations = &buffers.declarations,
+            .members = &buffers.members,
+            .types = &buffers.types,
+        };
+    }
+};
+
+fn parse_test(source: []const u8, buffers: *TestBuffers, diagnostic: *Diagnostic) Error!Schema {
+    return parse(source, buffers.get(), "test.ziggy-schema", true, diagnostic);
+}
+
+test "a keyed map of structs with markers and nested types" {
+    var buffers: TestBuffers = .{};
+    var diagnostic: Diagnostic = .{};
+    const schema = try parse_test(
+        \\/// kreate: enum CardKind
+        \\/// The cards of the table.
+        \\$ = {:}Card
+        \\
+        \\/// One card.
+        \\struct Card {
+        \\    /// kreate: text 16
+        \\    /// The name printed on the card.
+        \\    name: bytes,
+        \\    power: int,
+        \\    /// kreate: item CardKind
+        \\    grows_into: any,
+        \\    /// kreate: plural
+        \\    plural: []bytes,
+        \\    ability: Ability,
+        \\    upgraded: ?Card,
+        \\
+        \\    union Ability { none, burrow, light: int }
+        \\}
+    , &buffers, &diagnostic);
+    try testing.expectEqual(MarkerKind.@"enum", schema.root_marker.kind);
+    try testing.expectEqualStrings("CardKind", schema.root_marker.name);
+    const root = schema.types[schema.root_type];
+    try testing.expectEqual(TypeTag.map, root.tag);
+    const card = schema.types[root.child].child;
+    try testing.expectEqualStrings("Card", schema.declaration_name(card));
+    const name = schema.find_member(card, "name").?;
+    try testing.expectEqual(@as(u32, 16), schema.members[name].marker.limit);
+    try testing.expectEqualStrings(
+        "/// The name printed on the card.",
+        schema.source[schema.members[name].doc.start..schema.members[name].doc.end],
+    );
+    const ability = schema.types[schema.members[schema.find_member(card, "ability").?].type];
+    try testing.expectEqual(DeclarationKind.@"union", schema.declarations[ability.child].kind);
+    try testing.expectEqual(@as(u32, 3), schema.declarations[ability.child].member_count);
+}
+
+test "top-level declarations and an enum schema's event data" {
+    var buffers: TestBuffers = .{};
+    var diagnostic: Diagnostic = .{};
+    _ = try parse_test(
+        \\$ = CardsFile
+        \\struct CardsFile { cards: []Card }
+        \\struct Card { id: bytes, kind: Kind, ops: ?[]Op }
+        \\union Kind { attack, skill }
+        \\union Op { damage: int, add: Add }
+        \\struct Add { card: bytes, times: ?int }
+    , &buffers, &diagnostic);
+    const enum_schema =
+        \\$ = Game
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Moment { begins, sacrificed: Sacrificed }
+        \\    struct Sacrificed {
+        \\        /// kreate: item CardKind
+        \\        spent: any,
+        \\    }
+        \\}
+    ;
+    _ = try parse(enum_schema, buffers.get(), "game.ziggy-schema", false, &diagnostic);
+    try testing.expectError(error.SchemaInvalid, parse_test(enum_schema, &buffers, &diagnostic));
+}
+
+test "schema errors carry the place" {
+    var buffers: TestBuffers = .{};
+    var diagnostic: Diagnostic = .{};
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ "$ = Missing", "undeclared identifier 'Missing'" },
+        .{ "$ = A struct A { a: int, a: int }", "duplicate field name" },
+        .{ "$ = A struct A { b: int } struct A { c: int }", "duplicate type definition" },
+        .{
+            "$ = A struct A { b: B, struct A { c: int } struct B { d: int } }",
+            "type name collides with one in an outer scope",
+        },
+        .{ "$ = A struct A { b: int, struct B { c: int } }", "" },
+        .{ "$ = A struct A { b: A }", "this struct is part of an infinite loop" },
+        .{ "$ = A struct A { b: ?A }", "" },
+        .{ "$ = U union U { }", "a union needs at least one case" },
+        .{ "$ = A struct A { struct B { c: int } b: B }", "fields must come before declarations" },
+        .{ "$ = ? int", "'?' must touch its type" },
+        .{ "$ = ?any", "'any' can't be optional" },
+        .{
+            "$ = A struct A { /// kreate: text\n n: int }",
+            "'kreate: text' can't stand on this field",
+        },
+        .{
+            "$ = A struct A { /// kreate: item CardKind\n n: bytes }",
+            "'kreate: item' can't stand on this field",
+        },
+        .{ "/// kreate: text\n$ = bytes", "'kreate: text' can't stand on the root" },
+        .{
+            "/// kreate: enum E\n$ = A struct A { a: int }",
+            "'kreate: enum' can't stand on the root",
+        },
+        .{
+            "$ = A /// kreate: enum\nstruct A { a: int }",
+            "a marker stands on a field, a union or the root",
+        },
+        .{
+            "$ = A struct A { u: U } /// kreate: enum Name\nunion U { a }",
+            "a union is its own enum: write 'kreate: enum'",
+        },
+        .{
+            "$ = A struct A { /// x\n/// kreate: text\n n: bytes }",
+            "a marker must be the first doc line",
+        },
+        .{
+            "$ = A struct A { /// kraete: text\n n: bytes }",
+            "this doc line comes close to a marker: write '/// kreate: KIND'",
+        },
+        .{ "$ = A // no\nstruct A { a: int }", "expected 'struct' or 'union'" },
+    };
+    for (cases) |case| {
+        const result = parse_test(case[0], &buffers, &diagnostic);
+        if (case[1].len == 0) {
+            _ = try result;
+            continue;
+        }
+        _ = result catch {
+            if (!std.mem.eql(u8, case[1], diagnostic.message())) {
+                std.debug.print("{s}\n  got: {s}\n", .{ case[0], diagnostic.message() });
+                return error.TestUnexpectedMessage;
+            }
+            continue;
+        };
+        std.debug.print("{s}\n  parsed\n", .{case[0]});
+        return error.TestExpectedError;
+    }
+}

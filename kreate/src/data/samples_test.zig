@@ -1,10 +1,12 @@
-//! Every `.ziggy` and `.ziggy-schema` file under the repository's samples/ reads with
+//! Every `.ziggy` and `.ziggy-schema` file under the repository's samples/ and design/schemas/
+//! reads with
 //! kreate_data, as stock ziggy reads them (tree-sitter-kreate's check-data runs `ziggy check`
 //! on the same files). The test runs from the package folder.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const document = @import("document.zig");
+const schema = @import("schema.zig");
 const Diagnostic = @import("diagnostic.zig").Diagnostic;
 const limits = @import("core").limits;
 
@@ -41,6 +43,53 @@ test "every sample document parses" {
             return err;
         };
         count += 1;
+    }
+    assert(count > 0);
+}
+
+test "every sample schema parses" {
+    const io = std.testing.io;
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const buffers: schema.Buffers = .{
+        .declarations = try arena.alloc(schema.Declaration, 1024),
+        .members = try arena.alloc(schema.Member, 4096),
+        .types = try arena.alloc(schema.Type, 8192),
+    };
+    var count: u32 = 0;
+    for ([_][]const u8{ samples_path, "../design/schemas" }) |folder| {
+        var directory = try std.Io.Dir.cwd().openDir(io, folder, .{ .iterate = true });
+        defer directory.close(io);
+        var walker = try directory.walk(arena);
+        defer walker.deinit();
+        while (try walker.next(io)) |entry| {
+            const extension = ".ziggy-schema";
+            if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, extension)) continue;
+            const source = try directory.readFileAlloc(
+                io,
+                entry.path,
+                arena,
+                .limited(limits.file_bytes_max),
+            );
+            const stem = entry.path[0 .. entry.path.len - extension.len];
+            const document_path = try std.fmt.allocPrint(arena, "{s}.ziggy", .{stem});
+            const stat = directory.statFile(io, document_path, .{});
+            const has_document = if (stat) |_| true else |_| false;
+            var diagnostic: Diagnostic = .{};
+            _ = schema.parse(source, buffers, entry.path, has_document, &diagnostic) catch |err| {
+                std.debug.print("{s}/{s}:{d}:{d}: {s} ({t})\n", .{
+                    folder,
+                    diagnostic.path,
+                    diagnostic.line,
+                    diagnostic.column,
+                    diagnostic.message(),
+                    err,
+                });
+                return err;
+            };
+            count += 1;
+        }
     }
     assert(count > 0);
 }
