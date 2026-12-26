@@ -1,0 +1,117 @@
+//! The values of a document's scalar nodes: strings with their escapes and `\\` lines worked
+//! out, integers in their four bases, and floats. The tokenizer has already checked their
+//! syntax, so these only compute.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const document_module = @import("document.zig");
+const NodeTag = document_module.NodeTag;
+
+/// The string's bytes, written into `buffer`; error.NoSpaceLeft if they don't fit.
+pub fn decode_string(tag: NodeTag, span: []const u8, buffer: []u8) error{NoSpaceLeft}![]u8 {
+    var writer: std.Io.Writer = .fixed(buffer);
+    switch (tag) {
+        .string, .string_escaped => {
+            assert(span.len >= 2 and span[0] == '"' and span[span.len - 1] == '"');
+            write_escaped(&writer, span[1 .. span.len - 1]) catch return error.NoSpaceLeft;
+        },
+        .string_lines => write_lines(&writer, span) catch return error.NoSpaceLeft,
+        else => unreachable,
+    }
+    return writer.buffered();
+}
+
+/// `\\` lines joined by newlines, each without its `\\`.
+fn write_lines(writer: *std.Io.Writer, span: []const u8) std.Io.Writer.Error!void {
+    var lines = std.mem.splitScalar(u8, span, '\n');
+    var first = true;
+    while (lines.next()) |raw| {
+        const line = std.mem.trimStart(u8, raw, " \t\r");
+        if (line.len == 0) continue;
+        assert(std.mem.startsWith(u8, line, "\\\\"));
+        if (!first) try writer.writeByte('\n');
+        try writer.writeAll(std.mem.trimEnd(u8, line[2..], "\r"));
+        first = false;
+    }
+}
+
+fn write_escaped(writer: *std.Io.Writer, body: []const u8) std.Io.Writer.Error!void {
+    var index: usize = 0;
+    while (index < body.len) {
+        const byte = body[index];
+        index += 1;
+        if (byte != '\\') {
+            try writer.writeByte(byte);
+            continue;
+        }
+        const escape = body[index];
+        index += 1;
+        switch (escape) {
+            'n' => try writer.writeByte('\n'),
+            't' => try writer.writeByte('\t'),
+            'r' => try writer.writeByte('\r'),
+            'b' => try writer.writeByte(0x08),
+            'f' => try writer.writeByte(0x0c),
+            '"', '\\', '/' => try writer.writeByte(escape),
+            'x' => {
+                try writer.writeByte(
+                    std.fmt.parseInt(u8, body[index..][0..2], 16) catch unreachable,
+                );
+                index += 2;
+            },
+            'u' => {
+                const close = std.mem.indexOfScalarPos(u8, body, index, '}').?;
+                const value = std.fmt.parseInt(u21, body[index + 1 .. close], 16) catch unreachable;
+                var bytes: [4]u8 = undefined;
+                const length = std.unicode.utf8Encode(value, &bytes) catch unreachable;
+                try writer.writeAll(bytes[0..length]);
+                index = close + 1;
+            },
+            else => unreachable,
+        }
+    }
+}
+
+/// An integer's value, or null if it doesn't fit an i64. `_` and the `0x`, `0o`, `0b`
+/// prefixes are read as Zig reads them.
+pub fn parse_integer(span: []const u8) ?i64 {
+    assert(span.len > 0);
+    return std.fmt.parseInt(i64, span, 0) catch null;
+}
+
+/// A float's value: decimal digits with a fraction or exponent, an integer, `nan`, `inf` or
+/// `-inf`.
+pub fn parse_float(span: []const u8) f64 {
+    assert(span.len > 0);
+    if (std.mem.eql(u8, span, "nan")) return std.math.nan(f64);
+    if (std.mem.eql(u8, span, "inf")) return std.math.inf(f64);
+    if (std.mem.eql(u8, span, "-inf")) return -std.math.inf(f64);
+    if (parse_integer(span)) |integer| return @floatFromInt(integer);
+    return std.fmt.parseFloat(f64, span) catch unreachable;
+}
+
+test "strings decode their escapes and lines" {
+    var buffer: [64]u8 = undefined;
+    const escaped = "\"a\\n\\x41\\u{e9}\\\"\"";
+    try std.testing.expectEqualStrings(
+        "a\nAé\"",
+        try decode_string(.string_escaped, escaped, &buffer),
+    );
+    const lines = "\\\\one\n    \\\\two";
+    try std.testing.expectEqualStrings(
+        "one\ntwo",
+        try decode_string(.string_lines, lines, &buffer),
+    );
+    var small: [2]u8 = undefined;
+    try std.testing.expectError(error.NoSpaceLeft, decode_string(.string, "\"abc\"", &small));
+}
+
+test "numbers in every base" {
+    try std.testing.expectEqual(@as(?i64, 1000), parse_integer("1_000"));
+    try std.testing.expectEqual(@as(?i64, -31), parse_integer("-0x1F"));
+    try std.testing.expectEqual(@as(?i64, 5), parse_integer("0b101"));
+    try std.testing.expectEqual(@as(?i64, null), parse_integer("99999999999999999999"));
+    try std.testing.expectEqual(@as(f64, -0.03), parse_float("-3.0e-2"));
+    try std.testing.expect(std.math.isNan(parse_float("nan")));
+    try std.testing.expectEqual(@as(f64, 2), parse_float("2"));
+}

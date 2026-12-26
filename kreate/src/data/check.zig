@@ -1,0 +1,506 @@
+//! A document against its schema: every value against its type, as stock ziggy checks it
+//! (missing and unknown fields, `?T` fields that may be left out, union cases, map keys), then
+//! kreate's rules (spec §3.6.4): an `int` is a 32-bit whole number, `bytes` at most
+//! `limits.text_value_bytes_max` bytes of UTF-8, `kreate: text N` and `plural N` at most N
+//! code points, an `item` an enum literal, and the keys of a `kreate: enum NAME` map
+//! identifiers that aren't keywords.
+//!
+//! The walk keeps an explicit stack of frames: each node with the type it must have, and
+//! whether its next siblings follow with the same rule.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const limits = core.limits;
+const document_module = @import("document.zig");
+const Document = document_module.Document;
+const Node = document_module.Node;
+const schema_module = @import("schema.zig");
+const Schema = schema_module.Schema;
+const Marker = schema_module.Marker;
+const values = @import("values.zig");
+const Diagnostic = @import("diagnostic.zig").Diagnostic;
+
+const none = schema_module.none;
+const no_node = document_module.none;
+
+const Frame = struct {
+    node: u32,
+    /// The type the node must have; for a struct's field, the struct's declaration instead.
+    type: u32,
+    /// The marker of the field or root the value stands for, passed on to an array's elements
+    /// and a map's keys.
+    marker: Marker = .{},
+    /// The node's next sibling is checked by the same rule.
+    siblings: bool = false,
+};
+
+pub fn check(
+    document: *const Document,
+    schema: *const Schema,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+) error{DocumentInvalid}!void {
+    var checker: Checker = .{
+        .document = document,
+        .schema = schema,
+        .path = path,
+        .diagnostic = diagnostic,
+    };
+    try checker.push(.{
+        .node = Document.root,
+        .type = schema.root_type,
+        .marker = schema.root_marker,
+    });
+    var steps: u32 = 0;
+    while (checker.stack.pop()) |frame| : (steps += 1) {
+        assert(steps <= document.nodes.len);
+        const found = document.node(frame.node);
+        if (frame.siblings and found.next_sibling != no_node) {
+            var next = frame;
+            next.node = found.next_sibling;
+            try checker.push(next);
+        }
+        try checker.check_frame(frame);
+    }
+}
+
+/// Two frames per level of nesting: a node's next sibling and its first child.
+const stack_capacity = 2 * limits.data_nesting_max + 2;
+
+const Checker = struct {
+    document: *const Document,
+    schema: *const Schema,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    stack: core.BoundedStack(Frame, stack_capacity) = .{},
+
+    fn push(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        assert(frame.node < checker.document.nodes.len);
+        // The parser allows no deeper nesting than the stack holds.
+        checker.stack.push(frame) catch unreachable;
+    }
+
+    fn check_frame(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const found = checker.document.node(frame.node);
+        switch (found.tag) {
+            .field => return checker.check_field(frame),
+            .entry => return checker.check_entry(frame),
+            else => {},
+        }
+        const expected = checker.schema.types[frame.type];
+        if (found.tag == .null) {
+            if (!expected.optional) {
+                return checker.fail(found, "null for a type that isn't optional", .{});
+            }
+            return;
+        }
+        switch (expected.tag) {
+            .bytes => try checker.check_bytes(frame),
+            .int => try checker.check_int(frame.node),
+            .float => if (found.tag != .float and found.tag != .integer) {
+                return checker.mismatch(found, "a float");
+            },
+            .bool => if (found.tag != .true and found.tag != .false) {
+                return checker.mismatch(found, "a bool");
+            },
+            .any => if (frame.marker.kind == .item and found.tag != .@"enum") {
+                return checker.fail(
+                    found,
+                    "expected an item ('.name') of {s}",
+                    .{frame.marker.name},
+                );
+            },
+            .slice => {
+                if (found.tag != .array) return checker.mismatch(found, "an array");
+                try checker.push_children(found, expected.child, frame.marker);
+            },
+            .map => {
+                if (found.tag != .map) return checker.mismatch(found, "a map");
+                try checker.check_keys_unique(found);
+                try checker.push_children(found, expected.child, frame.marker);
+            },
+            .named => try checker.check_named(expected.child, frame.node),
+        }
+    }
+
+    fn push_children(
+        checker: *Checker,
+        found: Node,
+        child_type: u32,
+        marker: Marker,
+    ) error{DocumentInvalid}!void {
+        if (found.first_child == no_node) return;
+        try checker.push(.{
+            .node = found.first_child,
+            .type = child_type,
+            .marker = marker,
+            .siblings = true,
+        });
+    }
+
+    fn check_named(checker: *Checker, declaration: u32, index: u32) error{DocumentInvalid}!void {
+        const schema = checker.schema;
+        assert(declaration < schema.declarations.len);
+        const found = checker.document.node(index);
+        const name = schema.declaration_name(declaration);
+        switch (schema.declarations[declaration].kind) {
+            .@"struct" => {
+                if (found.tag != .@"struct") {
+                    return checker.fail(
+                        found,
+                        "expected a struct ({s}), found {s}",
+                        .{ name, describe(found) },
+                    );
+                }
+                try checker.check_fields_present(declaration, found);
+                if (found.first_child == no_node) return;
+                try checker.push(
+                    .{ .node = found.first_child, .type = declaration, .siblings = true },
+                );
+            },
+            .@"union" => {
+                const case_name = switch (found.tag) {
+                    .@"enum", .@"union" => checker.document.name(index),
+                    else => return checker.fail(
+                        found,
+                        "expected a case of {s}, found {s}",
+                        .{ name, describe(found) },
+                    ),
+                };
+                const member = schema.find_member(declaration, case_name) orelse
+                    return checker.fail(found, "{s} has no case '{s}'", .{ name, case_name });
+                const payload = schema.members[member].type;
+                if (found.tag == .@"enum" and payload != none) {
+                    return checker.fail(
+                        found,
+                        "the case '{s}' carries a value: '.{s}(…)'",
+                        .{ case_name, case_name },
+                    );
+                }
+                if (found.tag == .@"union" and payload == none) {
+                    return checker.fail(
+                        found,
+                        "the case '{s}' carries nothing: '.{s}'",
+                        .{ case_name, case_name },
+                    );
+                }
+                if (payload != none) try checker.push(
+                    .{ .node = found.first_child, .type = payload },
+                );
+            },
+        }
+    }
+
+    /// Every field the struct's schema doesn't mark optional is written, and none twice.
+    fn check_fields_present(
+        checker: *Checker,
+        declaration: u32,
+        found: Node,
+    ) error{DocumentInvalid}!void {
+        const schema = checker.schema;
+        const document = checker.document;
+        const nodes = document.nodes;
+        const first = schema.declarations[declaration].first_member;
+        for (schema.members_of(declaration), first..) |member, member_index| {
+            if (schema.types[member.type].optional) continue;
+            const name = schema.member_name(@intCast(member_index));
+            var child = found.first_child;
+            const written = while (child != no_node) : (child = nodes[child].next_sibling) {
+                if (std.mem.eql(u8, document.name(child), name)) break true;
+            } else false;
+            if (!written) return checker.fail(found, "missing field '{s}'", .{name});
+        }
+        var child = found.first_child;
+        while (child != no_node) : (child = nodes[child].next_sibling) {
+            var later = nodes[child].next_sibling;
+            while (later != no_node) : (later = nodes[later].next_sibling) {
+                if (std.mem.eql(u8, document.name(child), document.name(later))) {
+                    return checker.fail(
+                        document.node(later),
+                        "field '{s}' written twice",
+                        .{document.name(later)},
+                    );
+                }
+            }
+        }
+    }
+
+    /// shortcut: keys compare by their written bytes, so `"a"` and `"\x61"` count as two;
+    /// decode them first if a story ever writes such keys.
+    fn check_keys_unique(checker: *Checker, found: Node) error{DocumentInvalid}!void {
+        assert(found.tag == .map);
+        const document = checker.document;
+        const nodes = document.nodes;
+        var child = found.first_child;
+        while (child != no_node) : (child = nodes[child].next_sibling) {
+            var later = nodes[child].next_sibling;
+            while (later != no_node) : (later = nodes[later].next_sibling) {
+                if (std.mem.eql(u8, document.text(child), document.text(later))) {
+                    return checker.fail(
+                        document.node(later),
+                        "key {s} written twice",
+                        .{document.text(later)},
+                    );
+                }
+            }
+        }
+    }
+
+    fn check_field(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const schema = checker.schema;
+        const index = frame.node;
+        const found = checker.document.node(index);
+        assert(found.tag == .field);
+        const name = checker.document.name(index);
+        const member = schema.find_member(frame.type, name) orelse return checker.fail(
+            found,
+            "{s} has no field '{s}'",
+            .{ schema.declaration_name(frame.type), name },
+        );
+        const value = checker.document.value(index);
+        try checker.push(
+            .{
+                .node = value,
+                .type = schema.members[member].type,
+                .marker = schema.members[member].marker,
+            },
+        );
+    }
+
+    fn check_entry(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const index = frame.node;
+        const found = checker.document.node(index);
+        assert(found.tag == .entry);
+        if (frame.marker.kind == .@"enum") {
+            const span = checker.document.text(index);
+            const key = span[1 .. span.len - 1];
+            if (found.tag != .entry or !is_identifier(key) or core.keywords.is_keyword(key)) {
+                return checker.fail(
+                    found,
+                    "a key of {s} names an item: an identifier, not a keyword",
+                    .{frame.marker.name},
+                );
+            }
+        }
+        try checker.push(.{ .node = checker.document.value(index), .type = frame.type });
+    }
+
+    fn check_bytes(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const found = checker.document.node(frame.node);
+        assert(checker.schema.types[frame.type].tag == .bytes);
+        switch (found.tag) {
+            .string, .string_escaped, .string_lines => {},
+            else => return checker.mismatch(found, "a string"),
+        }
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        const text = values.decode_string(
+            found.tag,
+            checker.document.text(frame.node),
+            &buffer,
+        ) catch
+            return checker.fail(found, "longer than {d} bytes", .{limits.text_value_bytes_max});
+        const code_points = std.unicode.utf8CountCodepoints(text) catch
+            return checker.fail(found, "not valid UTF-8", .{});
+        const limited = frame.marker.kind == .text or frame.marker.kind == .plural;
+        if (limited and frame.marker.limit > 0 and code_points > frame.marker.limit) {
+            return checker.fail(
+                found,
+                "{d} code points, the limit is {d}",
+                .{ code_points, frame.marker.limit },
+            );
+        }
+    }
+
+    fn check_int(checker: *Checker, index: u32) error{DocumentInvalid}!void {
+        const found = checker.document.node(index);
+        if (found.tag != .integer) return checker.mismatch(found, "an int");
+        const value = values.parse_integer(checker.document.text(index));
+        const fits = if (value) |integer|
+            integer >= std.math.minInt(i32) and integer <= std.math.maxInt(i32)
+        else
+            false;
+        if (!fits) {
+            return checker.fail(found, "out of range for a whole number (32-bit signed)", .{});
+        }
+    }
+
+    fn mismatch(
+        checker: *Checker,
+        found: Node,
+        comptime expected: []const u8,
+    ) error{DocumentInvalid} {
+        return checker.fail(found, "expected " ++ expected ++ ", found {s}", .{describe(found)});
+    }
+
+    fn fail(
+        checker: *Checker,
+        found: Node,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) error{DocumentInvalid} {
+        checker.diagnostic.set(
+            checker.path,
+            checker.document.source,
+            found.start,
+            format,
+            arguments,
+        );
+        return error.DocumentInvalid;
+    }
+};
+
+fn describe(found: Node) []const u8 {
+    return switch (found.tag) {
+        .@"struct" => "a struct",
+        .map => "a map",
+        .array => "an array",
+        .field, .entry => unreachable,
+        .@"union" => "a union case",
+        .@"enum" => "an enum literal",
+        .string, .string_escaped, .string_lines => "a string",
+        .integer => "an int",
+        .float => "a float",
+        .true, .false => "a bool",
+        .null => "null",
+    };
+}
+
+fn is_identifier(word: []const u8) bool {
+    assert(word.len <= limits.data_file_bytes_max);
+    if (word.len == 0 or std.ascii.isDigit(word[0])) return false;
+    for (word) |byte| {
+        if (!std.ascii.isAlphanumeric(byte) and byte != '_') return false;
+    }
+    return true;
+}
+
+const testing = std.testing;
+
+const TestReader = struct {
+    nodes: [256]Node = undefined,
+    declarations: [32]schema_module.Declaration = undefined,
+    members: [64]schema_module.Member = undefined,
+    types: [64]schema_module.Type = undefined,
+    diagnostic: Diagnostic = .{},
+
+    /// Parses both and checks; on an error, the diagnostic's message is the result.
+    fn run(
+        reader: *TestReader,
+        schema_source: []const u8,
+        document_source: []const u8,
+    ) ![]const u8 {
+        const schema = try schema_module.parse(schema_source, .{
+            .declarations = &reader.declarations,
+            .members = &reader.members,
+            .types = &reader.types,
+        }, "test.ziggy-schema", true, &reader.diagnostic);
+        const document = try document_module.parse(
+            document_source,
+            &reader.nodes,
+            "test.ziggy",
+            &reader.diagnostic,
+        );
+        check(&document, &schema, "test.ziggy", &reader.diagnostic) catch {
+            return reader.diagnostic.message();
+        };
+        return "";
+    }
+};
+
+const cards_schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\
+    \\struct Card {
+    \\    /// kreate: text 8
+    \\    name: bytes,
+    \\    power: int,
+    \\    /// kreate: item CardKind
+    \\    grows_into: any,
+    \\    /// kreate: plural
+    \\    plural: ?[]bytes,
+    \\    ability: Ability,
+    \\    weight: ?float,
+    \\
+    \\    union Ability { none, burrow: int }
+    \\}
+;
+
+test "a valid document checks" {
+    var reader: TestReader = .{};
+    try testing.expectEqualStrings("", try reader.run(cards_schema,
+        \\{
+        \\    "moth": .{ .name = "Wick", .power = 1, .grows_into = .adder, .ability = .none },
+        \\    "adder": .{ .name = "Adder", .power = 0x7fff_ffff, .grows_into = .adder,
+        \\                .plural = ["adder", "adders"], .ability = .burrow(2), .weight = 3 },
+        \\}
+    ));
+}
+
+test "every rule reports its own error" {
+    var reader: TestReader = .{};
+    const card = ".name = \"Wick\", .power = 1, .grows_into = .adder, .ability = .none";
+    const moth = "{ \"moth\": .{ ";
+    const end = " } }";
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{
+            moth ++ ".power = 1, .grows_into = .adder, .ability = .none" ++ end,
+            "missing field 'name'",
+        },
+        .{ "{ \"moth\": .{ " ++ card ++ ", .cost = 1 } }", "Card has no field 'cost'" },
+        .{ "{ \"moth\": .{ " ++ card ++ ", .power = 2 } }", "field 'power' written twice" },
+        .{
+            moth ++ "" ++ card ++ " }, \"moth\": .{ " ++ card ++ "" ++ end,
+            "key \"moth\" written twice",
+        },
+        .{
+            "{ \"if\": .{ " ++ card ++ " } }",
+            "a key of CardKind names an item: an identifier, not a keyword",
+        },
+        .{
+            moth ++ ".name = \"Wick the Moth\", .power = 1, .grows_into = .adder, " ++
+                ".ability = .none" ++ end,
+            "13 code points, the limit is 8",
+        },
+        .{
+            moth ++ ".name = 1, .power = 1, .grows_into = .adder, .ability = .none" ++ end,
+            "expected a string, found an int",
+        },
+        .{
+            moth ++ ".name = \"W\", .power = 2147483648, .grows_into = .adder, " ++
+                ".ability = .none" ++ end,
+            "out of range for a whole number (32-bit signed)",
+        },
+        .{
+            moth ++ ".name = \"W\", .power = 1, .grows_into = \"adder\", .ability = .none" ++ end,
+            "expected an item ('.name') of CardKind",
+        },
+        .{
+            moth ++ ".name = \"W\", .power = 1, .grows_into = .adder, .ability = .fly" ++ end,
+            "Ability has no case 'fly'",
+        },
+        .{
+            moth ++ ".name = \"W\", .power = 1, .grows_into = .adder, .ability = .burrow" ++ end,
+            "the case 'burrow' carries a value: '.burrow(…)'",
+        },
+        .{
+            moth ++ ".name = \"W\", .power = 1, .grows_into = .adder, .ability = .none(1)" ++ end,
+            "the case 'none' carries nothing: '.none'",
+        },
+        .{
+            moth ++ ".name = null, .power = 1, .grows_into = .adder, .ability = .none" ++ end,
+            "null for a type that isn't optional",
+        },
+        .{ "{ \"moth\": .{ " ++ card ++ ", .weight = true } }", "expected a float, found a bool" },
+        .{ "[1]", "expected a map, found an array" },
+        .{ "{ \"moth\": 1 }", "expected a struct (Card), found an int" },
+    };
+    for (cases) |case| {
+        const message = try reader.run(cards_schema, case[0]);
+        if (!std.mem.eql(u8, case[1], message)) {
+            std.debug.print("{s}\n  got: '{s}'\n", .{ case[0], message });
+            return error.TestUnexpectedMessage;
+        }
+    }
+}
