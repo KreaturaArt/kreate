@@ -2,7 +2,7 @@
 /// Every card of the game, keyed by its kind (spec §3.6.5): the keys of cards.ziggy
 /// are the items of CardKind, so a new card is one new key and nothing else. The
 /// programmers own this schema; the card designers own cards.ziggy. The Zig core
-/// reads the cards through kreate (`story.data(.cards)`, §11.3.4); the story reads
+/// decodes the cards into its own types with kreate_data (§11.3.4); the story reads
 /// only the names.
 $ = {:}Card
 

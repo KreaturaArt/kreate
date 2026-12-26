@@ -118,9 +118,11 @@ pub const Host = struct {
 };
 ```
 
-The core never parses the data itself. It reads the documents kreate loaded, so a
-`set_data` balance patch, or a hot reload, reaches the core and the story at once
-(§11.3.4). The core also does these things:
+The core reads data in two ways, both with kreate's own Ziggy reader, so the core
+and the story never read the same bytes differently (§11.3.4). The `Host` above reads
+the documents kreate loaded (`story.data(.outcomes)`), so a `set_data` balance patch
+or a hot reload reaches the core and the story at once. Its rules engine decodes
+`cards.ziggy` into its own types instead (below). The core also does these things:
 
 - It sends its moments with their data: `story.happen(.card_sacrificed, .{ .spent = .owl })`.
   The struct is the moment's type from `game.ziggy-schema`, so a misspelled or missing
@@ -139,6 +141,72 @@ The core never parses the data itself. It reads the documents kreate loaded, so 
 The abilities in `cards.ziggy-schema` (`union Ability`) are the core's rules. The
 core switches on them exhaustively, so a new ability doesn't build until the core
 implements it.
+
+### The core's own types
+
+The rules engine keeps its own `Card`, with narrower integers and without the fields
+only the story reads (`name`, `plural`). The package's module `kreate_data` decodes
+`cards.ziggy` into it and checks both against `cards.ziggy-schema` (§11.3.4):
+
+```zig
+const kreate_data = @import("kreate_data");
+
+/// The fields the rules use. A schema field the core doesn't need is left out.
+const Card = struct {
+    cost: u8, // the schema's `int`, checked by range
+    power: u8,
+    health: u8,
+    ability: enum { none, flying, burrow, light_candle },
+};
+const Cards = std.EnumArray(story.CardKind, Card); // the keys are CardKind's items
+
+fn decode_cards(game: *Game, bytes: []const u8) !void {
+    var diagnostic: kreate_data.Diagnostic = .{};
+    game.cards = kreate_data.decode(Cards, .{
+        .document_path = "cards.ziggy",
+        .document = bytes,
+        .schema_path = "cards.ziggy-schema",
+        .schema = game.files.get("cards.ziggy-schema"),
+    }, game.data_scratch, &game.cards_output, &diagnostic) catch |err| {
+        game.report(diagnostic); // file, line, column and message
+        return err;
+    };
+}
+```
+
+The scratch and the output are reserved once at startup, so nothing allocates while
+the game runs. A Zig field the schema no longer has, or of another type, fails the
+first decode with an error that names the Zig field and the schema's place. So does
+an ability the schema has and the core's enum lacks, before any card plays. A cost
+of 300 is a decode error at its line in `cards.ziggy`: it doesn't fit a `u8`.
+
+### Dev builds and release builds
+
+A dev build links the story itself, from the files' bytes in memory, as the editor
+does (§11.3.7): `kreate.link(files, buffers)`. When a designer saves `cards.ziggy`
+mid-run, `kreate watch` hands the new files over, and the core reloads between two
+steps:
+
+```zig
+const linked = try kreate.link(new_files, &game.link_buffers);
+const reloaded = try game.story.reload(linked); // a save and a load (§11.3.7.2)
+for (reloaded.changed_data) |path| {
+    if (std.mem.eql(u8, path, "cards.ziggy")) {
+        try game.decode_cards(new_files.get(path)); // before the next step
+        game.patch_cards_in_play(); // the core's own rules: clamp, drop, keep
+    }
+}
+game.replay.record_reload(game.step_count, new_files, reloaded.dropped);
+```
+
+The story drops the items the new data no longer has (§8.11.5) and returns what it
+dropped, so the replay plays the run again, reload included (§11.3.7.2). The exact
+names of `reload`'s result come with the runtime (M5); what it returns is spec'd.
+
+A release build compiles `kreate.link` and reload out and embeds `kreate.addStory`'s
+output instead. That is byte for byte what `kreate.link` gives a dev build, and the
+package's tests check equal state hashes after the same picks for every sample
+(§11.4.2). So a release plays as the dev build did.
 
 ## 5. A new card, from data to line
 
@@ -248,7 +316,9 @@ them anyway. A new card, outcome, event or line never does.
   file into it (§11.3.7). The dev build's console takes the same commands as
   `kreate play`, and the core answers the externs (§11.3.8).
 - **Card designers** tune numbers in the running game. A saved `cards.ziggy` or
-  `outcomes.ziggy` reloads, and titles that read a price update with it.
+  `outcomes.ziggy` reloads mid-run, and titles that read a price update with it.
+  The core decodes its own `Card`s again from the paths `reload` returns and
+  patches the run (§11.3.7.1).
 - **Programmers** run `zig build test`. It runs the core's tests and
   `kreate test`.
 
@@ -258,7 +328,9 @@ them anyway. A new card, outcome, event or line never does.
 |---|---|---|
 | an item, path, tone or area that doesn't exist | link errors, shown by the language server | as you type; `kreate check` in CI |
 | a schema renames a field or a case | link errors in `.krt` and `.ziggy` files, Zig compile errors | `zig build`, CI |
-| a new ability without its rule | the core's exhaustive `switch` | `zig build` |
+| a new ability without its rule | the core's exhaustive `switch`; for the core's own enum, `kreate_data`'s agreement check | `zig build`; the first decode |
+| a Zig field the schema no longer has, or of another type | `kreate_data`'s agreement check, naming the Zig field and the schema's place | the first decode, in `zig build test` |
+| a card value the core's type can't hold (a cost of 300 in a `u8`) | a decode error with the file, line and column | the first decode, or the reload that brings it |
 | a hook renamed or retyped in `host.krt` | the bound `Host` function fails at comptime | `zig build` |
 | a moment's setting misspelled, of the wrong type, or missing from an answering area | link errors in `.krt` and `.krtest` files, a Zig compile error in `happen` | as you type; `zig build` |
 | a level folder or a text field renamed | Zig compile errors (`story.Level`, `story.text`) | `zig build` |
@@ -287,6 +359,8 @@ agree (§11.1.9, §11.3.3).
   must keep the same keys, as the keys are items (§3.6.9).
 - A new card is a new build. Saves hold items by name, so old saves still load. A
   name a patch removed is dropped and reported by `load_state` (§8.11.5).
+- The release embeds `kreate.addStory`'s output, which equals what `kreate.link`
+  gives the dev build (§11.4.2).
 
 ## 10. What the sample covers
 
@@ -307,6 +381,9 @@ agree (§11.1.9, §11.3.3).
 - marked text and plurals in data (`kreate: text 16`, `kreate: plural`,
   `@plural_of`);
 - the cast and the manifest beside their schemas;
+- a core decoding data into its own types with `kreate_data` (§11.3.4), linking
+  itself in a dev build and reloading data mid-run (§11.3.7), and a release that
+  embeds `addStory`'s output (§11.4.2);
 - a test typed by hand
   ([tests/cardgame-workflow.krtest](tests/cardgame-workflow.krtest)) and one recorded
   with `save-test` ([tests/lantern_moth.krtest](tests/lantern_moth.krtest)), which
