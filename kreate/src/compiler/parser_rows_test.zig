@@ -457,3 +457,38 @@ test "recovery: each bad row is one error, and the rows after it parse" {
         rendered,
     );
 }
+
+test "a line out of order is reported and read on, so the next error is found too" {
+    // Found by the oracle (M1.5): after a misplaced `needs`, recovery skipped the next line.
+    const source =
+        \\cue bell
+        \\    | Deep under the water a bell tolls.
+        \\    needs has_relic(.drowned_bell)
+        \\    ? The tolling stops.
+        \\    do ? Ring
+        \\        | Rung.
+        \\        needs rung
+        \\        else: | Late refusal.
+        \\    with aside
+        \\    | After the options.
+        \\end cue
+    ;
+    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    _ = try parser.parse_file();
+    const tree = parser.tree();
+    const expected = [_]ast.Error.Tag{
+        .misplaced_needs,
+        .expected_body_line,
+        .misplaced_needs,
+        .continuation_without_group,
+        .row_after_options,
+    };
+    if (tree.errors.len != expected.len) print_errors(&tree);
+    try testing.expectEqual(expected.len, tree.errors.len);
+    for (tree.errors, expected) |failure, tag| try testing.expectEqual(tag, failure.tag);
+    var buffer: [512]u8 = undefined;
+    const rendered = try testing_support.render(&tree, 0, &buffer);
+    try testing.expectEqualStrings("(root (area test (cue bell (text |) " ++
+        "(needs (call has_relic .drowned_bell)) (do ? (text |) (needs rung) (else (text |))) " ++
+        "(with aside) (text |))))", rendered);
+}

@@ -175,7 +175,7 @@ pub fn step_table(parser: *Parser, table: *Block) ParseError!void {
             return parser_blocks.close_at_end(parser);
         },
         else => if (parser_blocks.closes_unended(.function_table, tag)) {
-            try parser.report(.missing_end_function, table.token);
+            try parser.report_missing_end(.missing_end_function, table.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -277,7 +277,7 @@ pub fn step_routine(parser: *Parser, routine: *Block) ParseError!void {
         },
         .keyword_else, .keyword_also => return parser.fail(.continuation_without_group, token),
         else => if (parser_blocks.closes_unended(.routine, tag)) {
-            try parser.report(.missing_end_routine, routine.token);
+            try parser.report_missing_end(.missing_end_routine, routine.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -301,7 +301,8 @@ pub fn step_area(parser: *Parser, area: *Block) ParseError!void {
     const tag = parser.peek();
     switch (tag) {
         .keyword_var => {
-            if (area.phase == .rows) return parser.fail(.misplaced_var, token);
+            // Reported and still read, so the lines after it are too.
+            if (area.phase == .rows) try parser.report(.misplaced_var, token);
             return parser.push_operand(try parse_var(parser));
         },
         .keyword_cue => {
@@ -310,7 +311,7 @@ pub fn step_area(parser: *Parser, area: *Block) ParseError!void {
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
         else => if (parser_blocks.closes_unended(.area, tag)) {
-            try parser.report(.missing_end_area, area.token);
+            try parser.report_missing_end(.missing_end_area, area.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -334,22 +335,23 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
     const token = parser.token_index;
     const tag = parser.peek();
     switch (tag) {
+        // A line out of order is reported and still read, so the lines after it are too.
         .keyword_actor => {
-            if (character.phase != .header) return parser.fail(.misplaced_actor, token);
-            character.phase = .conditions;
+            if (character.phase != .header) try parser.report(.misplaced_actor, token);
+            if (character.phase == .header) character.phase = .conditions;
             const keyword = parser.consume();
             try expect(parser, .string, .expected_string);
             const node = try parser.add_node(.actor, keyword, .{ .lhs = none, .rhs = none });
             return parser.push_operand(node);
         },
         .keyword_var => {
-            if (character.phase == .rows) return parser.fail(.misplaced_var, token);
-            character.phase = .conditions;
+            if (character.phase == .rows) try parser.report(.misplaced_var, token);
+            if (character.phase != .rows) character.phase = .conditions;
             return parser.push_operand(try parse_var(parser));
         },
         .keyword_on => {
-            if (character.phase == .rows) return parser.fail(.misplaced_answer, token);
-            character.phase = .conditions;
+            if (character.phase == .rows) try parser.report(.misplaced_answer, token);
+            if (character.phase != .rows) character.phase = .conditions;
             return parser.push_operand(try parse_answer(parser));
         },
         .keyword_cue => {
@@ -358,7 +360,7 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
         else => if (parser_blocks.closes_unended(.character, tag)) {
-            try parser.report(.missing_end_character, character.token);
+            try parser.report_missing_end(.missing_end_character, character.token);
             return parser_blocks.close_block(parser);
         },
     }

@@ -162,14 +162,17 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
         .note => if (cue.phase == .header) {
             return parser.push_operand(try parser.add_leaf(.note));
         },
+        // A line out of order is reported and still read, so the lines after it are too.
         .keyword_needs => {
             if (cue.phase == .rows or cue.phase == .options) {
-                return parser.fail(.misplaced_needs, token);
-            }
-            cue.phase = .conditions;
+                try parser.report(.misplaced_needs, token);
+            } else cue.phase = .conditions;
             return push_condition(parser, .needs);
         },
-        .keyword_wants => return parser.fail(.misplaced_wants, token),
+        .keyword_wants => {
+            try parser.report(.misplaced_wants, token);
+            return push_condition(parser, .wants);
+        },
         .keyword_do, .keyword_say => {
             cue.phase = .options;
             return open_option(parser);
@@ -180,12 +183,16 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
         },
         .keyword_end => return close_at_end(parser),
         else => if (closes_unended(.cue, tag)) {
-            try parser.report(.missing_end_cue, cue.token);
+            try parser.report_missing_end(.missing_end_cue, cue.token);
             return close_block(parser);
         },
     }
     const row = tag == .keyword_ask or parser_rows.is_row_start(tag);
-    if (row and cue.phase == .options) return parser.fail(.row_after_options, token);
+    if (row and cue.phase == .options) {
+        // A row is reported and still read; an `ask` would bring its own lines with it.
+        if (tag == .keyword_ask) return parser.fail(.row_after_options, token);
+        try parser.report(.row_after_options, token);
+    }
     return step_body_row(parser, cue);
 }
 
@@ -196,16 +203,21 @@ fn step_option(parser: *Parser, option: *Block) ParseError!void {
     const token = parser.token_index;
     const tag = parser.peek();
     switch (tag) {
+        // A line out of order is reported and still read, so the lines after it are too.
         .keyword_needs => {
-            if (option.phase != .conditions) return parser.fail(.misplaced_needs, token);
+            if (option.phase != .conditions) try parser.report(.misplaced_needs, token);
             return push_condition(parser, .needs);
         },
         .keyword_wants => {
-            if (option.phase != .conditions) return parser.fail(.misplaced_wants, token);
+            if (option.phase != .conditions) try parser.report(.misplaced_wants, token);
             return push_condition(parser, .wants);
         },
         .keyword_else => if (option.phase == .conditions) {
             option.phase = .rows;
+            return push_refusal(parser);
+        } else if (parser.peek_next() == .colon) {
+            // `else:` among the rows continues no group; it reads as a late refusal.
+            try parser.report(.continuation_without_group, token);
             return push_refusal(parser);
         },
         else => {},
@@ -225,7 +237,7 @@ fn step_ask(parser: *Parser, ask: *Block) ParseError!void {
         .keyword_end => return close_at_end(parser),
         .keyword_with => return parser.fail(.join_in_ask, token),
         else => if (closes_unended(.ask, tag)) {
-            try parser.report(.missing_end_ask, ask.token);
+            try parser.report_missing_end(.missing_end_ask, ask.token);
             return close_block(parser);
         },
     }
@@ -273,7 +285,7 @@ pub fn close_at_end(parser: *Parser) ParseError!void {
         return close_block(parser);
     }
     if (target != null and parser.block_open(target.?)) {
-        try parser.report(missing_end(block.kind), block.token);
+        try parser.report_missing_end(missing_end(block.kind), block.token);
         return close_block(parser);
     }
     return parser.fail(.unmatched_end, word);

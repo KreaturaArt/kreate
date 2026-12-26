@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "kreate/**"
+      - "tree-sitter-kreate/**"
       - "samples/**"
       - "design/spec.md"
       - ".github/workflows/kreate.yml"
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "kreate/**"
+      - "tree-sitter-kreate/**"
       - "samples/**"
       - "design/spec.md"
       - ".github/workflows/kreate.yml"

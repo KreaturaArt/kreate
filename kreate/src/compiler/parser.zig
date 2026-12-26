@@ -319,6 +319,17 @@ pub const Parser = struct {
         parser.error_count += 1;
     }
 
+    /// Records a block that no `end` closes: at its opener, ending before the next token.
+    pub fn report_missing_end(
+        parser: *Parser,
+        tag: ast.Error.Tag,
+        opener: TokenIndex,
+    ) ParseError!void {
+        assert(opener < parser.token_index);
+        try parser.report(tag, opener);
+        parser.buffers.errors[parser.error_count - 1].closer = parser.token_index;
+    }
+
     // Cues, options, asks and rows (§14.4, §14.5).
 
     pub fn block_open(parser: *const Parser, kind: BlockKind) bool {

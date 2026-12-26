@@ -85,6 +85,18 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Run the kreate command").dependOn(&run.step);
 
+    add_checks(b, test_step, modules[part_index("compiler")], target, optimize, test_filters);
+}
+
+/// The steps `ci` runs besides the build and the tests: formatting, lint and the oracle.
+fn add_checks(
+    b: *std.Build,
+    test_step: *std.Build.Step,
+    compiler: *std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    test_filters: []const []const u8,
+) void {
     const lint = b.addRunArtifact(b.addExecutable(.{
         .name = "lint",
         .root_module = b.createModule(.{
@@ -94,20 +106,61 @@ pub fn build(b: *std.Build) void {
     }));
     lint.setCwd(b.path("."));
     lint.has_side_effects = true;
-    lint.addArgs(&.{ "src", "tools", "build.zig" });
+    lint.addArgs(&.{ "src", "test", "tools", "build.zig" });
     b.step("lint", "Check TigerStyle rules").dependOn(&lint.step);
 
     const fmt = b.addFmt(.{
-        .paths = &.{ b.path("build.zig"), b.path("build.zig.zon"), b.path("src"), b.path("tools") },
+        .paths = &.{
+            b.path("build.zig"),
+            b.path("build.zig.zon"),
+            b.path("src"),
+            b.path("test"),
+            b.path("tools"),
+        },
         .check = true,
     });
     b.step("fmt", "Check that the Zig sources are formatted").dependOn(&fmt.step);
 
-    const ci = b.step("ci", "Run formatting, lint, the build and every test");
+    const oracle = b.step("oracle", "Check the parser against tree-sitter-kreate's");
+    if (add_oracle(b, compiler, target, optimize, test_filters)) |oracle_run| {
+        oracle.dependOn(oracle_run);
+    }
+
+    const ci = b.step("ci", "Run formatting, lint, the build, every test and the oracle");
     ci.dependOn(&fmt.step);
     ci.dependOn(&lint.step);
     ci.dependOn(b.getInstallStep());
     ci.dependOn(test_step);
+    ci.dependOn(oracle);
+}
+
+/// The differential oracle (test/oracle.zig): the compiler's parser and tree-sitter-kreate's
+/// grammar, with the tree-sitter runtime, read the same inputs and must agree. Null while the
+/// lazy dependencies are being fetched (the build runs again once they are).
+fn add_oracle(
+    b: *std.Build,
+    compiler: *std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    filters: []const []const u8,
+) ?*std.Build.Step {
+    const options = .{ .target = target, .optimize = optimize };
+    const grammar = b.lazyDependency("tree_sitter_kreate", options) orelse return null;
+    const runtime = b.lazyDependency("tree_sitter", options) orelse return null;
+    const module = b.createModule(.{
+        .root_source_file = b.path("test/oracle.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    module.addImport("compiler", compiler);
+    module.addImport("tree-sitter-kreate", grammar.module("tree-sitter-kreate"));
+    module.linkLibrary(runtime.artifact("tree-sitter"));
+    const tests = b.addTest(.{ .name = "oracle", .root_module = module, .filters = filters });
+    const run = b.addRunArtifact(tests);
+    // The oracle reads ../samples, ../design/spec.md and tree-sitter-kreate's test corpus.
+    run.setCwd(b.path("."));
+    run.has_side_effects = true;
+    return &run.step;
 }
 
 fn part_index(name: []const u8) usize {

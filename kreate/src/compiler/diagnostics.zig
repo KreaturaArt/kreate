@@ -1,7 +1,8 @@
 //! A tree's syntax errors for people: one `path:line:column: message` line each, the line
 //! and column counted from 1, the column in code points. An error in a line token's text is
 //! placed at its byte (line_text.scan reads the token again), an invalid token says why it
-//! is invalid, a keyword as a tone names its escape, and a missing `end` names its block.
+//! is invalid, a keyword as a tone names its escape, and a missing `end` stands at its
+//! block's opener and names where the block ends.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,8 +20,11 @@ pub const place_of = source_place.place_of;
 pub fn offset_of(tree: *const ast.Ast, failure: ast.Error) u32 {
     assert(failure.token < tree.token_tags.len);
     const start = tree.token_starts[failure.token];
+    // Only an error in the token's text has a byte of its own; any other at a line token
+    // (an `expected_…` at a misplaced tag line) stands at the token.
+    if (!failure.tag.is_line_text()) return start;
     const tag = tree.token_tags[failure.token];
-    if (!tag.is_line_token() or tag == .note) return start;
+    assert(tag.is_line_token() and tag != .note);
     const kind: line_text.Kind = switch (tag) {
         .prose => .prose,
         .tag => .tag,
@@ -86,6 +90,11 @@ fn write_error(
             try writer.print(hint, .{word});
         },
         else => try writer.writeAll(failure.tag.message()),
+    }
+    if (failure.closer != ast.none) {
+        // A missing `end`: the place names the opener, the message where the block ends.
+        const end = place_of(tree.source, tree.token_starts[failure.closer]);
+        try writer.print("; it ends at {d}:{d}", .{ end.line, end.column });
     }
     try writer.writeByte('\n');
 }

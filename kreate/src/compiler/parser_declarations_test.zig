@@ -634,3 +634,14 @@ test "fuzz: mutated samples parse, or recover, into a well-formed tree" {
     try load_samples();
     try testing.fuzz({}, parse_mutated_sample, .{ .corpus = &.{ "", "\x05\x00\x01", "abcdefgh" } });
 }
+
+test "a missing end records where its block ends" {
+    var parser = try Parser.init("area a\ncue b\n    | text\nend area\n", static_storage.buffers());
+    _ = try parser.parse_file();
+    const tree = parser.tree();
+    try testing.expectEqual(@as(usize, 1), tree.errors.len);
+    const failure = tree.errors[0];
+    try testing.expectEqual(ast.Error.Tag.missing_end_cue, failure.tag);
+    try testing.expectEqualStrings("cue", tree.token_text(failure.token));
+    try testing.expectEqualStrings("end", tree.token_text(failure.closer));
+}

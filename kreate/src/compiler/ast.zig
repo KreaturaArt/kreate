@@ -213,6 +213,9 @@ pub const Node = struct {
 pub const Error = struct {
     tag: Tag,
     token: TokenIndex,
+    /// For a block that no `end` closes (`missing_end_*`, at its opener): the token before
+    /// which the block ends, where the parser found it unclosed. Else `none`.
+    closer: TokenIndex = none,
 
     pub const Tag = enum(u8) {
         /// The tokenizer's invalid token stands where the parser needed another token;
@@ -318,6 +321,13 @@ pub const Error = struct {
         line_empty_inline,
         line_builtin_without_form,
         line_invalid_code,
+
+        /// An error in a line token's text, found by line_text.scan.
+        pub fn is_line_text(tag: Tag) bool {
+            const first = @backingInt(Tag.line_bad_escape);
+            const last = @backingInt(Tag.line_invalid_code);
+            return @backingInt(tag) >= first and @backingInt(tag) <= last;
+        }
 
         pub fn from_line_text(kind: line_text.ErrorKind) Tag {
             return switch (kind) {
