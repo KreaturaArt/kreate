@@ -81,7 +81,15 @@ pub fn children_of(tree: *const ast.Ast, index: ast.NodeIndex) []const u32 {
     }
     switch (node.tag) {
         .negate, .not, .grouped, .form_if, .needs, .wants, .setting => children.add(data.lhs),
-        .effect_set, .effect_add, .effect_subtract => {
+        .@"var" => children.add(data.lhs),
+        .function => children.add(data.rhs),
+        .function_table, .routine => children.add_list(tree, data.rhs),
+        .@"enum", .area, .character => children.add_list(tree, data.lhs),
+        .answer => {
+            children.add(data.lhs);
+            children.add_list(tree, data.rhs);
+        },
+        .effect_set, .effect_add, .effect_subtract, .table_arm, .answer_key => {
             children.add(data.lhs);
             children.add(data.rhs);
         },
@@ -116,6 +124,13 @@ fn write_leaf(writer: *std.Io.Writer, tree: *const ast.Ast, node: ast.Node) !boo
         },
         .integer, .float, .string, .finish => try writer.writeAll(tree.token_text(node.main_token)),
         .note => try writer.writeAll("///"),
+        .enum_item => {
+            try writer.writeAll(tree.token_text(node.main_token));
+            if (node.data.lhs == none) return true;
+            try writer.writeByte('=');
+            if (node.data.rhs != none) try writer.writeByte('-');
+            try writer.writeAll(tree.token_text(node.data.lhs));
+        },
         .form_builtin => {
             if (node.data.lhs != none) return false;
             try writer.writeAll(tree.token_text(node.main_token));
@@ -159,6 +174,23 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
             if (header.name != none) try writer.print(" {s}", .{tree.token_text(header.name)});
             if (header.word != none) try writer.print(" {s}", .{tree.token_text(header.word)});
         },
+        .@"var", .@"enum", .area, .character => {
+            try writer.print("{s} {s}", .{ tree.token_text(main), tree.token_text(main + 1) });
+            const bark = node.tag == .area and tree.token_tags[main + 2] == .keyword_bark;
+            if (bark) try writer.writeAll(" bark");
+            if (node.tag == .area and node.data.rhs != none) {
+                try writer.print(" {s}", .{tree.token_text(node.data.rhs)});
+            }
+        },
+        .function, .function_table, .routine => try write_callable(writer, tree, index),
+        .table_arm => try writer.writeAll("arm"),
+        .actor => try writer.print("actor {s}", .{tree.token_text(main + 1)}),
+        .prop => try writer.print(
+            "prop {s} {s}",
+            .{ tree.token_text(main + 1), tree.token_text(main + 2) },
+        ),
+        .answer => try writer.print("on {s}", .{tree.token_text(main + 1)}),
+        .answer_key => try writer.writeAll("key"),
         .spoken => {
             try writer.writeAll("spoken");
             if (tree.token_tags[main + 1] == .paren_left) {
@@ -166,6 +198,30 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
             }
         },
         else => try writer.writeAll(tree.token_text(main)),
+    }
+}
+
+/// `[extern] function NAME(params)` or `[extern] routine NAME(params) [@wait]`.
+fn write_callable(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeIndex) !void {
+    const node = tree.node(index);
+    const main = node.main_token;
+    if (main > 0 and tree.token_tags[main - 1] == .keyword_extern) try writer.writeAll("extern ");
+    try writer.print("{s} {s}", .{ tree.token_text(main), tree.token_text(main + 1) });
+    const routine = node.tag == .routine;
+    const parameters = if (routine) tree.routine_header(index).parameters else node.data.lhs;
+    if (parameters != none) {
+        try writer.writeByte('(');
+        for (tree.list(parameters), 0..) |parameter, position| {
+            if (position > 0) try writer.writeAll(", ");
+            const found = tree.node(parameter);
+            try writer.writeAll(tree.token_text(found.main_token));
+            const enum_type = found.data.lhs;
+            if (enum_type != none) try writer.print(": {s}", .{tree.token_text(enum_type)});
+        }
+        try writer.writeByte(')');
+    }
+    if (routine and tree.routine_header(index).word != none) {
+        try writer.print(" {s}", .{tree.token_text(tree.routine_header(index).word)});
     }
 }
 

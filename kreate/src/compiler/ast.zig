@@ -38,9 +38,56 @@ pub const Node = struct {
     /// Each tag says what its main token is and what `lhs` and `rhs` hold; an unused word is
     /// `none`. Later steps add the tags of declarations, cues, options, `ask` and rows.
     pub const Tag = enum(u8) {
-        /// Node 0, the file. `lhs` is the list of its top-level nodes, `none` until they
-        /// are parsed: for now its cues (`Parser.parse_cues`); declarations come in M1.4.3.
+        /// Node 0, the file. `lhs` is the list of its top-level nodes (`Parser.parse_file`):
+        /// the story's `tag` and `note` nodes at the top, then its declarations; `none`
+        /// until the file is parsed.
         root,
+
+        // Declarations (spec §4, §14.3). A declaration's name is the token after its main
+        // token. A `function` or `routine` is extern when the token before its main token
+        // is `extern`.
+        /// `var NAME = expr`: main token `var`, `lhs` the starting value.
+        @"var",
+        /// `enum NAME: items`: main token `enum`, `lhs` the list of `enum_item` nodes.
+        @"enum",
+        /// `.item [= [-] INT]`: main token the DOT_NAME, `lhs` the INT token or `none`, `rhs`
+        /// the `-` token or `none`.
+        enum_item,
+        /// `function NAME [params] = value`: main token `function`, `lhs` the list of
+        /// `parameter` nodes or `none`, `rhs` the value: an expression, or a `text_run` of one
+        /// `prose` and its `note` nodes.
+        function,
+        /// `function NAME [params]` with a table: as `function`, `rhs` the list of its
+        /// `table_arm` nodes, the last one the `else:` arm.
+        function_table,
+        /// `if C: value`, `else if C: value`, `else: value`: main token its `:`, `lhs` the
+        /// condition or `none`, `rhs` the value.
+        table_arm,
+        /// `name [: .Enum]`: main token the name, `lhs` the DOT_NAME token or `none`.
+        parameter,
+        /// `[extern] routine NAME [params] [@wait]`: main token `routine`, `lhs` the index of
+        /// its header in `extra_data` (`RoutineHeader`), `rhs` the list of its rows. An extern
+        /// routine's list starts with the `note` nodes of its header; it has a body when
+        /// anything else follows them.
+        routine,
+        /// `area NAME [bark] [BUILTIN]`: main token `area` (`bark` is the token after the
+        /// name, when it is there), `lhs` the list of its `var` and `cue` nodes, `rhs` its
+        /// play word (the BUILTIN) or `none`.
+        area,
+        /// `character NAME`: main token `character`, `lhs` the list of its name line's
+        /// `prose`, that line's `tag` and `note` nodes, its `actor`, `var` and `answer` nodes
+        /// and its cues.
+        character,
+        /// `actor "handle"` in a character: main token `actor`; the STRING is the next token.
+        actor,
+        /// `actor NAME "handle"`: main token `actor`; the STRING follows the name.
+        prop,
+        /// `on EVENT [(key)]: a or b`: main token `on` (the event is the next token), `lhs`
+        /// the `answer_key` or `none`, `rhs` the list of the areas' paths.
+        answer,
+        /// `(path [, .item])` or `(.item)`: main token `(`, `lhs` the path or item, `rhs`
+        /// the item after a path, or `none`.
+        answer_key,
 
         // Cues, options and `ask` (spec §4.7, §4.8, §5.8, §14.4). Their lists keep the
         // source order, which the parser checked: a cue's notes, needs, rows, then its
@@ -189,8 +236,42 @@ pub const Error = struct {
         expected_colon,
         /// A text form's head is neither `if` nor a built-in: `{coins: …}`.
         expected_form_head,
-        /// Not `cue` where a cue must start.
-        expected_cue,
+        /// A token that starts no declaration at the file's level.
+        expected_declaration,
+        /// `extern` followed by neither `function` nor `routine`.
+        expected_function_or_routine,
+        /// A function's header followed by neither `=` nor a table's `if`.
+        expected_function_value,
+        /// A token that starts no line of an area: a `var`, a cue or `end area`.
+        expected_area_line,
+        /// A token that starts no line of a character.
+        expected_character_line,
+        /// A token that starts no line of a function table.
+        expected_table_line,
+        /// A `var` after an area's or character's first cue.
+        misplaced_var,
+        /// An `on` line after a character's first cue.
+        misplaced_answer,
+        /// An `actor` line not right after a character's name line, or a second one.
+        misplaced_actor,
+        /// An area, character, routine or table function that no `end` closes: its opener.
+        missing_end_area,
+        missing_end_character,
+        missing_end_routine,
+        missing_end_function,
+        expected_string,
+        expected_dot_name,
+        expected_integer,
+        /// An `ask` in a routine (§5.8.1).
+        ask_in_routine,
+        /// `end routine` right after an extern routine's header (§4.5.5).
+        empty_routine_body,
+        /// A table that ends without its `else:` arm: the `end`.
+        expected_else_arm,
+        /// A character without its name line.
+        expected_name_line,
+        /// An answer's key that is neither a path nor an item.
+        expected_answer_key,
         expected_name,
         /// A token that starts nothing where a cue's, option's or ask's next line stands.
         expected_body_line,
@@ -266,7 +347,30 @@ pub const Error = struct {
                 .expected_brace_right => "expected '}' after the expression",
                 .expected_colon => "expected ':'",
                 .expected_form_head => "a text form starts with 'if' or a built-in",
-                .expected_cue => "expected 'cue'",
+                .expected_declaration => "expected a declaration: var, enum, function, " ++
+                    "routine, area, character, actor or on",
+                .expected_function_or_routine => "expected 'function' or 'routine'",
+                .expected_function_value => "expected '=' and a value, or a table's 'if'",
+                .expected_area_line => "an area holds 'var' lines, then cues, then 'end area'",
+                .expected_character_line => "a character holds 'actor', 'var' and 'on' " ++
+                    "lines, then cues, then 'end character'",
+                .expected_table_line => "a table holds 'if C: value' lines, then " ++
+                    "'else: value', then 'end function'",
+                .misplaced_var => "'var' lines come before the first cue",
+                .misplaced_answer => "'on' lines come before the first cue",
+                .misplaced_actor => "the one 'actor' line comes right after the name line",
+                .missing_end_area => "no 'end area' closes this area",
+                .missing_end_character => "no 'end character' closes this character",
+                .missing_end_routine => "no 'end routine' closes this routine",
+                .missing_end_function => "no 'end function' closes this function",
+                .expected_string => "expected a string",
+                .expected_dot_name => "expected a dot name: '.name'",
+                .expected_integer => "expected a whole number",
+                .ask_in_routine => "a routine holds no 'ask'",
+                .empty_routine_body => "an extern routine without rows has no 'end routine'",
+                .expected_else_arm => "a table ends with its 'else: value' line",
+                .expected_name_line => "a character's name line, '| Name', follows its header",
+                .expected_answer_key => "an answer's key is a path or an item",
                 .expected_name => "expected a name",
                 .expected_body_line => "expected a row, an option, a 'with' line or 'end'",
                 .misplaced_needs => "'needs' lines come right after the header",
@@ -315,6 +419,16 @@ pub const OptionHeader = struct {
     pub const words: u32 = 3;
 };
 
+/// A routine's header in `extra_data`, at the routine node's `lhs`.
+pub const RoutineHeader = struct {
+    /// The list of its `parameter` nodes, or `none` without `( )`.
+    parameters: ExtraIndex,
+    /// An extern routine's `@wait`, or `none`.
+    word: TokenIndex,
+
+    pub const words: u32 = 2;
+};
+
 pub const Ast = struct {
     source: []const u8,
     token_tags: []const tokenizer.Tag,
@@ -354,6 +468,14 @@ pub const Ast = struct {
             .word = tree.extra_data[index + 1],
             .title = tree.extra_data[index + 2],
         };
+    }
+
+    pub fn routine_header(tree: *const Ast, routine: NodeIndex) RoutineHeader {
+        const found = tree.node(routine);
+        assert(found.tag == .routine);
+        const index = found.data.lhs;
+        assert(index + RoutineHeader.words <= tree.extra_data.len);
+        return .{ .parameters = tree.extra_data[index], .word = tree.extra_data[index + 1] };
     }
 
     /// The node indices of the list at `index` in `extra_data`.

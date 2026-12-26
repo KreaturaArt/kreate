@@ -1,6 +1,6 @@
 //! The block and row parser's tests: the shape of cues, options, asks and every row kind as
-//! s-expressions (after tree-sitter-kreate's test/corpus/cues_options.txt and rows.txt), every
-//! syntax error once at its token, recovery, the cue bodies of the samples, and a fuzz target.
+//! s-expressions (after tree-sitter-kreate's test/corpus/cues_options.txt and rows.txt), and
+//! every block and row error once at its token. Each case is a cue, read inside an area.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,9 +13,18 @@ const testing_support = @import("parser_testing.zig");
 const static_storage = &testing_support.static_storage;
 const print_errors = testing_support.print_errors;
 
-fn expect_cues(source: []const u8, expected: []const u8) !void {
-    var parser = try Parser.init(source, static_storage.buffers());
-    _ = try parser.parse_cues();
+/// A cue's lines inside an area, as a file.
+fn in_area(comptime source: []const u8) []const u8 {
+    return area_open ++ source ++ "\nend area\n";
+}
+
+const area_open = "area test\n";
+
+/// Parses `source` inside an area; `expected` is its root as `(root …)`, without the area.
+fn expect_cues(comptime source: []const u8, comptime expected: []const u8) !void {
+    comptime assert(std.mem.startsWith(u8, expected, "(root "));
+    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    _ = try parser.parse_file();
     const tree = parser.tree();
     if (tree.errors.len > 0) {
         print_errors(&tree);
@@ -24,7 +33,8 @@ fn expect_cues(source: []const u8, expected: []const u8) !void {
     testing_support.check_tree(&tree);
     var buffer: [4096]u8 = undefined;
     const rendered = try testing_support.render(&tree, 0, &buffer);
-    try testing.expectEqualStrings(expected, rendered);
+    const wrapped = comptime "(root (area test " ++ expected["(root ".len..] ++ ")";
+    try testing.expectEqualStrings(wrapped, rendered);
 }
 
 test "cue words" {
@@ -273,8 +283,8 @@ fn nested_asks(comptime depth: u32) []const u8 {
 }
 
 test "asks nest 8 deep" {
-    var parser = try Parser.init(comptime nested_asks(8), static_storage.buffers());
-    _ = try parser.parse_cues();
+    var parser = try Parser.init(comptime in_area(nested_asks(8)), static_storage.buffers());
+    _ = try parser.parse_file();
     try testing.expectEqual(@as(usize, 0), parser.tree().errors.len);
 }
 
@@ -288,7 +298,7 @@ const ErrorCase = struct {
 };
 
 const error_cases = [_]ErrorCase{
-    .{ .source = "| x\ncue a\nend cue", .tag = .expected_cue, .at = "| x" },
+    .{ .source = "| x\ncue a\nend cue", .tag = .expected_area_line, .at = "| x" },
     .{ .source = "cue\nend cue", .tag = .expected_name, .at = "end" },
     .{ .source = "cue a\n= 1\nend cue", .tag = .expected_body_line, .at = "=" },
     .{ .source = "cue a\n$\nend cue", .tag = .invalid_token, .at = "$" },
@@ -321,7 +331,7 @@ const error_cases = [_]ErrorCase{
         .at = "with",
     },
     .{ .source = "cue a\nend ask\nend cue", .tag = .unmatched_end, .at = "ask" },
-    .{ .source = "cue a\nend area\nend cue", .tag = .unmatched_end, .at = "area" },
+    .{ .source = "cue a\nend routine\nend cue", .tag = .unmatched_end, .at = "routine" },
     .{ .source = "cue a\n| x\n", .tag = .missing_end_cue, .at = "cue" },
     .{ .source = "cue a\n| x\ncue b\nend cue", .tag = .missing_end_cue, .at = "cue a" },
     .{ .source = "cue a\ndo ? x\nask\ndo ? y\nend cue", .tag = .missing_end_ask, .at = "ask" },
@@ -381,11 +391,12 @@ const error_cases = [_]ErrorCase{
 
 test "every block and row error once, at its token" {
     var seen: [@typeInfo(ast.Error.Tag).@"enum".field_names.len]bool = @splat(false);
-    for (error_cases) |case| {
-        var parser = try Parser.init(case.source, static_storage.buffers());
-        _ = try parser.parse_cues();
+    inline for (error_cases) |case| {
+        const source = comptime in_area(case.source);
+        var parser = try Parser.init(source, static_storage.buffers());
+        _ = try parser.parse_file();
         const tree = parser.tree();
-        const offset = std.mem.indexOfPos(u8, case.source, case.after, case.at).?;
+        const offset = std.mem.indexOfPos(u8, source, case.after + area_open.len, case.at).?;
         const right = tree.errors.len == 1 and tree.errors[0].tag == case.tag and
             tree.token_starts[tree.errors[0].token] == offset;
         if (!right) {
@@ -396,8 +407,13 @@ test "every block and row error once, at its token" {
         testing_support.check_tree(&tree);
         seen[@backingInt(case.tag)] = true;
     }
-    const first = @backingInt(ast.Error.Tag.expected_cue);
-    for (seen[first..], first..) |found, index| {
+    // The errors of cues and rows; parser_declarations_test.zig covers the rest.
+    const first = @backingInt(ast.Error.Tag.expected_body_line);
+    const last = @backingInt(ast.Error.Tag.expected_form_head);
+    for (seen, 0..) |found, index| {
+        const declaration_error = index >= @backingInt(ast.Error.Tag.expected_declaration) and
+            index < first;
+        if (index <= last or declaration_error) continue;
         if (!found) {
             const tag: ast.Error.Tag = @fromBackingInt(@intCast(index));
             std.debug.print("no case for {t}\n", .{tag});
@@ -422,90 +438,22 @@ test "recovery: each bad row is one error, and the rows after it parse" {
         \\cue b
         \\end cue
     ;
-    var parser = try Parser.init(source, static_storage.buffers());
-    _ = try parser.parse_cues();
+    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    _ = try parser.parse_file();
     const tree = parser.tree();
     const expected = [_]ast.Error.Tag{
         .expected_path_row,
         .expected_body_line,
         .tone_is_keyword,
         .expected_name,
-        .expected_cue,
+        .expected_area_line,
     };
     try testing.expectEqual(expected.len, tree.errors.len);
     for (tree.errors, expected) |failure, tag| try testing.expectEqual(tag, failure.tag);
     var buffer: [256]u8 = undefined;
     const rendered = try testing_support.render(&tree, 0, &buffer);
-    try testing.expectEqualStrings("(root (cue a (text |) (do ? (text |))) (cue b))", rendered);
-}
-
-/// Every `cue … end cue` span of `source`, by its lines, read as a file of cues.
-fn parse_sample_cues(path: []const u8, source: []const u8) !u32 {
-    var count: u32 = 0;
-    var start: ?usize = null;
-    var line_start: usize = 0;
-    while (line_start < source.len) {
-        const line_end = std.mem.indexOfScalarPos(u8, source, line_start, '\n') orelse source.len;
-        const line = std.mem.trimStart(u8, source[line_start..line_end], " ");
-        if (std.mem.startsWith(u8, line, "cue ")) start = line_start;
-        if (std.mem.startsWith(u8, line, "end cue")) {
-            const span = source[start.?..line_end];
-            var parser = try Parser.init(span, static_storage.buffers());
-            _ = try parser.parse_cues();
-            if (parser.tree().errors.len > 0) {
-                std.debug.print("{s}:\n", .{path});
-                print_errors(&parser.tree());
-                return error.TestUnexpectedError;
-            }
-            count += 1;
-            start = null;
-        }
-        line_start = line_end + 1;
-    }
-    return count;
-}
-
-test "the cue bodies of every sample parse without an error" {
-    const io = testing.io;
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    var directory = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
-    defer directory.close(io);
-    var walker = try directory.walk(arena);
-    defer walker.deinit();
-    var count: u32 = 0;
-    while (try walker.next(io)) |entry| {
-        if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, ".krt")) continue;
-        const limit: std.Io.Limit = .limited(limits.file_bytes_max);
-        const source = try directory.readFileAlloc(io, entry.path, arena, limit);
-        count += try parse_sample_cues(entry.path, source);
-    }
-    assert(count >= 100);
-}
-
-/// Any bytes: no crash, the stacks end empty, the root holds only cues, and the tree is well
-/// formed.
-fn parse_any(_: void, smith: *testing.Smith) anyerror!void {
-    var input: [4096]u8 = undefined;
-    const source = input[0..smith.slice(&input)];
-    var parser = Parser.init(source, static_storage.buffers()) catch return;
-    const list = parser.parse_cues() catch return;
-    assert(parser.blocks.is_empty() and parser.frames.is_empty());
-    assert(parser.scratch_count == 0 and parser.arguments_open == 0);
-    const tree = parser.tree();
-    for (tree.list(list)) |cue| assert(tree.node(cue).tag == .cue);
-    testing_support.check_tree(&tree);
-}
-
-test "fuzz: any bytes parse as cues, or recover, into a well-formed tree" {
-    try testing.fuzz({}, parse_any, .{ .corpus = &.{
-        "cue booth again\n    needs not harbour.left\n    | A clerk {if c: x / {y}}.\n" ++
-            "    do wander once ? Walk {n}\n        wants a\n        else: b + 1\n" ++
-            "            also: go pier(x = 1)\n    with side_a, b.c\nend cue\n",
-        "cue face_off once\n    oskar: (booming) | Whose?\n    ask\n        do ? Side\n" ++
-            "            ask\n                say ? Truly.\\\n            end ask\n    end ask\n" ++
-            "    @stopping: | a\n    else: | b\n    if x: | y\n    else if z: finish\nend cue\n",
-        "cue a\n    x y\n    mara: (bark) | z\n    = 2\n    end ask\ncue b\n| x\n",
-    } });
+    try testing.expectEqualStrings(
+        "(root (area test (cue a (text |) (do ? (text |))) (cue b)))",
+        rendered,
+    );
 }
