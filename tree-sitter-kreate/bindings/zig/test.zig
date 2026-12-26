@@ -209,6 +209,26 @@ test "a tab inside text is an error" {
     try std.testing.expect(try has_error("function f = | a\tb\n"));
 }
 
+// Here, not in test/corpus: the tree-sitter CLI reads corpus files as UTF-8.
+test "invalid UTF-8 is an error everywhere" {
+    const sources = [_][]const u8{
+        "// a\xffb\nvar x = 1\n",
+        "/// a\xffb\nvar x = 1\n",
+        "var x = \"a\xffb\"\n",
+        "var @\"a\xffb\" = 1\n",
+        "var x = .@\"a\xffb\"\n",
+        "function f = | a\xffb\n",
+        "function f = | {a\xff}\n",
+        "# a\xffb\n",
+        "area a\ncue b\ndo ? a\xffb\nend cue\nend area\n",
+        "var x\xff = 1\n",
+    };
+    for (sources) |source| try std.testing.expect(try has_error(source));
+    // Valid UTF-8 beyond ASCII stays text.
+    const valid = "// café\n/// café\nvar x = \"café\"\nfunction f = | café {x}\n";
+    try std.testing.expect(!try has_error(valid));
+}
+
 test "a missing closer is an error" {
     try std.testing.expect(try has_error("area a\ncue b\n| text\nend area\n"));
 }

@@ -69,7 +69,10 @@ would make half-written files parse worse. These are not checked here:
   may stand (spec §5.4) is the linker's.
 
 Glue on a tag or a `do` title, a fourth `also:` row, tabs and control bytes in line tokens
-and strings, and a `\r` not followed by `\n` are syntax errors here, as in the spec.
+(inline code included) and strings, bytes that aren't valid UTF-8, a number that runs into a
+letter (`1var`), and a `\r` not followed by `\n` are syntax errors here, as in the spec. As
+in kreate's tokenizer, such an invalid token runs to the end of its line. `///` is a note
+wherever it stands, even where the parser expects `/`.
 
 ## Building and testing
 

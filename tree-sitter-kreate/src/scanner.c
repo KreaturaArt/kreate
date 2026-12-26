@@ -5,11 +5,13 @@
 // the middle of an expression. Every other decision comes from the input and from
 // `valid_symbols`, the tokens the parser accepts at this point. The state changes only when a
 // token is emitted: tree-sitter restores the state of the last token before each scan.
+// Comments, notes and invalid tokens never depend on `valid_symbols` (goals §1.5): the
+// parser state doesn't decide whether `///` is a note.
 //
 // Tokens:
-// - COMMENT: `//` to the end of the line. `//!` is reserved and never a comment (spec §2.2);
-//   `///` followed by anything but `/` is a note, lexed by the grammar. Inside inline code,
-//   `//` is no comment either (spec §2.3.4): the parser sees an error.
+// - COMMENT: `//` to the end of the line, and `////` and longer runs of slashes. Inside inline
+//   code, `//` is no comment (spec §2.3.4): the parser sees an error.
+// - NOTE: `///` (exactly three slashes) to the end of the line, wherever it stands (spec §2.2).
 // - TEXT_FRAGMENT: literal text of a PROSE, PROMPT or TAG line (spec §2.3), up to `{`, `}`,
 //   `\`, a control byte or the end of the line; trailing spaces at the line end are left out.
 // - CHOICE_FRAGMENT: literal text of a choice in an inline form; also stops at `/`.
@@ -26,11 +28,15 @@
 // - INLINE_OPEN, INLINE_CLOSE: `{` and `}` of inline logic. The scanner reads them so that a
 //   `{` is only ever read within a text line, never after a line break, and to count them.
 //
-// A line ends at `\n`, at `\r\n`, or at the end of the file. A `\r` before anything else is
-// emitted as BARE_CARRIAGE_RETURN, a token no rule accepts, so the parser reports an error
-// (spec §2.1.2); tree-sitter's own lexer would skip it as the start of a `\r\n`. Tabs and
-// other control bytes end a text fragment, so inside line tokens they are errors too
-// (spec §2.1.4).
+// - INVALID: a token no rule accepts, so the parser reports an error. As in kreate's tokenizer,
+//   it runs to the end of its line (goals §1.4): `//!` (reserved, spec §2.2); a comment or
+//   note holding a control byte, invalid UTF-8 or a bare `\r`; the rest of a text line or of
+//   inline code from a tab, control byte or invalid UTF-8 (spec §2.1.2, §2.1.4); a number that
+//   runs into a letter or `_` (`1var`, spec §2.4.1). A bare `\r` in code is INVALID alone.
+//
+// A line ends at `\n`, at `\r\n`, or at the end of the file. tree-sitter's own lexer would
+// skip a bare `\r` as the start of a `\r\n`, so the scanner emits it as INVALID (spec §2.1.2).
+// tree-sitter reads a byte that isn't valid UTF-8 as a negative lookahead.
 
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -55,8 +61,9 @@ enum TokenType {
     UNCLOSED_ASK,
     INLINE_OPEN,
     INLINE_CLOSE,
-    BARE_CARRIAGE_RETURN,
+    INVALID,
     UNCLOSED_STRING,
+    NOTE,
     ERROR_SENTINEL,
 };
 
@@ -98,8 +105,18 @@ static void advance(TSLexer *lexer) {
     lexer->advance(lexer, false);
 }
 
+// A control byte, or a byte that isn't valid UTF-8 (tree-sitter decodes it as negative).
 static bool is_control(int32_t character) {
-    return (character >= 0 && character < 0x20) || character == 0x7f;
+    return character < 0x20 || character == 0x7f;
+}
+
+static bool is_digit(int32_t character) {
+    return character >= '0' && character <= '9';
+}
+
+static bool is_word_byte(int32_t character) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
+           is_digit(character) || character == '_';
 }
 
 // Whether the line ends here. At a `\r`, it is read to see whether `\n` follows; callers mark
@@ -142,7 +159,8 @@ static bool skip_whitespace(TSLexer *lexer) {
     return true;
 }
 
-// Consumes the rest of a comment's line, without the line break. A control byte is an error.
+// Consumes the rest of a comment's line, without the line break. A control byte, invalid
+// UTF-8 or a bare `\r` is an error; the lexer stops there.
 static bool advance_to_line_end(TSLexer *lexer) {
     uint32_t bytes_read = 0;
     while (bytes_read < file_bytes_max) {
@@ -158,20 +176,62 @@ static bool advance_to_line_end(TSLexer *lexer) {
     return true;
 }
 
+// INVALID from here to the end of the line; a bare `\r` on the way is part of it.
+static bool scan_invalid(TSLexer *lexer) {
+    uint32_t bytes_read = 0;
+    while (bytes_read < file_bytes_max) {
+        lexer->mark_end(lexer);
+        const LineEnd end = line_end(lexer);
+        if (end == LINE_ENDS) break;
+        if (end == LINE_GOES_ON) advance(lexer);
+        bytes_read += 1;
+    }
+    assert(bytes_read <= file_bytes_max);
+    lexer->result_symbol = INVALID;
+    return true;
+}
+
 // After the first `/`: `//` starts a comment, `////` and longer too; `///` plus anything
-// else is a note (the grammar's token), and `//!` is reserved.
-static bool scan_comment(TSLexer *lexer) {
+// else is a note, and `//!` is reserved. A lone `/` is the grammar's token.
+static bool scan_slash(TSLexer *lexer) {
     assert(lexer->lookahead == '/');
     advance(lexer);
     if (lexer->lookahead != '/') return false;
     advance(lexer);
-    if (lexer->lookahead == '!') return false;
+    if (lexer->lookahead == '!') return scan_invalid(lexer);
+    lexer->result_symbol = COMMENT;
     if (lexer->lookahead == '/') {
         advance(lexer);
-        if (lexer->lookahead != '/') return false;
+        if (lexer->lookahead != '/') lexer->result_symbol = NOTE;
     }
-    lexer->result_symbol = COMMENT;
-    return advance_to_line_end(lexer);
+    assert(lexer->result_symbol == COMMENT || lexer->result_symbol == NOTE);
+    if (advance_to_line_end(lexer)) return true;
+    return scan_invalid(lexer);
+}
+
+// At a digit in code: INVALID when the number runs into a letter or `_` (`1var`, `1e3`), or a
+// decimal into a `.` (`1.5.`), as in kreate's tokenizer and Zig's. A number is the grammar's.
+static bool scan_number(TSLexer *lexer) {
+    assert(is_digit(lexer->lookahead));
+    uint32_t bytes_read = 0;
+    while (is_digit(lexer->lookahead) && bytes_read < file_bytes_max) {
+        advance(lexer);
+        bytes_read += 1;
+    }
+    bool decimal = false;
+    if (lexer->lookahead == '.') {
+        advance(lexer);
+        if (!is_digit(lexer->lookahead)) return false;
+        while (is_digit(lexer->lookahead) && bytes_read < file_bytes_max) {
+            advance(lexer);
+            bytes_read += 1;
+        }
+        decimal = true;
+    }
+    assert(bytes_read > 0);
+    const bool runs_on = is_word_byte(lexer->lookahead) || (decimal && lexer->lookahead == '.');
+    if (!runs_on) return false;
+    return scan_invalid(lexer);
 }
 
 // At a `\`: an escape, glue (only spaces follow up to the line end), or nothing, an error.
@@ -274,10 +334,7 @@ static uint32_t read_word(TSLexer *lexer, char word[word_bytes_max + 1]) {
     uint32_t length = 0;
     while (length <= word_bytes_max) {
         const int32_t character = lexer->lookahead;
-        const bool is_word_byte = (character >= 'a' && character <= 'z') ||
-                                  (character >= 'A' && character <= 'Z') ||
-                                  (character >= '0' && character <= '9') || character == '_';
-        if (!is_word_byte) break;
+        if (!is_word_byte(character)) break;
         if (length == word_bytes_max) return 0;
         word[length] = (char)character;
         length += 1;
@@ -394,17 +451,20 @@ bool tree_sitter_kreate_external_scanner_scan(void *payload, TSLexer *lexer,
     Scanner *scanner = payload;
     const bool recovering = valid_symbols[ERROR_SENTINEL];
     const bool in_text = valid_symbols[TEXT_FRAGMENT] || valid_symbols[CHOICE_FRAGMENT];
+    // Inline code is inside its line token (spec §2.3), whatever the parser expects.
+    const bool in_line_token = (in_text && !recovering) || scanner->inline_depth > 0;
 
-    // In text, a tab is no separator but an error; in code it only separates tokens.
-    skip_spaces(lexer, !(in_text && !recovering));
+    // In a line token, a tab is no separator but an error; in code it only separates tokens.
+    skip_spaces(lexer, !in_line_token);
     lexer->mark_end(lexer);
     const LineEnd end = line_end(lexer);
     if (end == LINE_BARE_CR) {
         lexer->mark_end(lexer);
-        lexer->result_symbol = BARE_CARRIAGE_RETURN;
+        lexer->result_symbol = INVALID;
         return true;
     }
     if (end == LINE_GOES_ON) {
+        if (in_line_token && is_control(lexer->lookahead)) return scan_invalid(lexer);
         if (in_text && !recovering) return scan_line_text(scanner, lexer, valid_symbols);
         if (lexer->lookahead == '}' && valid_symbols[INLINE_CLOSE] && !recovering) {
             return scan_inline_close(scanner, lexer);
@@ -421,9 +481,8 @@ bool tree_sitter_kreate_external_scanner_scan(void *payload, TSLexer *lexer,
         return true;
     }
     if (!skip_whitespace(lexer)) return false;
-    if (lexer->lookahead == '/' && valid_symbols[COMMENT] && scanner->inline_depth == 0) {
-        return scan_comment(lexer);
-    }
+    if (lexer->lookahead == '/' && scanner->inline_depth == 0) return scan_slash(lexer);
+    if (is_digit(lexer->lookahead)) return scan_number(lexer);
     if (recovering) return false;
     return scan_unclosed_block(lexer, valid_symbols);
 }

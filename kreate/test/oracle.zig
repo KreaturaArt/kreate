@@ -76,8 +76,6 @@ const Finding = struct {
     end: u32 = 0,
     /// tree-sitter's error is an ERROR that starts with `true` or `false` (difference 8).
     boolean: bool = false,
-    /// kreate's error is at a NOTE token (difference 6).
-    note: bool = false,
     /// What stands there: tree-sitter's node type, or the parser's error tag.
     what: []const u8,
 };
@@ -199,9 +197,9 @@ const Storage = struct {
 
 var parser_storage: Storage = .{};
 
-/// The errors of kreate that tree-sitter may or may not see as errors (known differences 5
-/// and 6); a reading of kreate's errors leaves out a set of these classes.
-const Doubtful = enum(u8) { order, note };
+/// The errors of kreate that tree-sitter may or may not see as errors (known difference 5); a
+/// reading of kreate's errors leaves out a set of these classes.
+const Doubtful = enum(u8) { order };
 
 /// The readings the comparison tries: every set of `Doubtful` classes, as a bit mask.
 const readings: u8 = 1 << @typeInfo(Doubtful).@"enum".field_names.len;
@@ -209,19 +207,7 @@ const readings: u8 = 1 << @typeInfo(Doubtful).@"enum".field_names.len;
 fn doubtful(tree: *const ast.Ast, failure: ast.Error) ?Doubtful {
     if (failure.tag == .misplaced_needs or failure.tag == .misplaced_wants) return .order;
     if (refusal_in_option(tree, failure)) return .order;
-    if (tree.token_tags[failure.token] == .note) return .note;
     return null;
-}
-
-/// Known difference 4: a number that runs into a letter, one invalid token for kreate.
-fn number_into_letter(tree: *const ast.Ast) bool {
-    for (tree.errors) |failure| {
-        if (failure.tag != .invalid_token) continue;
-        const start = tree.token_starts[failure.token];
-        const reason = compiler.tokenizer.invalid_reason(tree.source, start);
-        if (reason == .number_then_letter) return true;
-    }
-    return false;
 }
 
 /// Known difference 9: an error for a limit of spec §13.1, which tree-sitter doesn't check.
@@ -236,25 +222,6 @@ fn over_a_limit(tree: *const ast.Ast) bool {
             },
             else => {},
         }
-    }
-    return false;
-}
-
-/// Known difference 7: a line token or comment that is invalid for its tabs alone.
-fn tab_in_line_token(tree: *const ast.Ast) bool {
-    for (tree.errors) |failure| {
-        if (failure.tag != .invalid_token) continue;
-        const start = tree.token_starts[failure.token];
-        if (compiler.tokenizer.invalid_reason(tree.source, start) != .control_byte) continue;
-        const text = tree.source[start..compiler.tokenizer.token_end(tree.source, start)];
-        const line_token = text[0] == '|' or text[0] == '?' or text[0] == '#' or
-            std.mem.startsWith(u8, text, "//");
-        if (!line_token) continue;
-        var tabs_only = true;
-        for (text) |byte| {
-            if (byte < 0x20 and byte != '\t') tabs_only = false;
-        }
-        if (tabs_only) return true;
     }
     return false;
 }
@@ -284,7 +251,6 @@ fn kreate_finding(tree: *const ast.Ast, leaving: u8) Finding {
             .start = offset,
             .end = @max(offset, token_end),
             .what = @tagName(failure.tag),
-            .note = tree.token_tags[failure.token] == .note,
         };
     }
     return finding;
@@ -309,58 +275,12 @@ const known_differences = [_]Difference{
     },
     .{
         .input = "",
-        .reason = "2. Invalid UTF-8 in a comment, a string, an `@\"…\"` name or a text, title " ++
-            "or " ++
-            "tag line: kreate reports the token (spec §2.1.2, goals §1.7: source is UTF-8; " ++
-            "InvalidReason.not_utf8); tree-sitter accepts it (in a note and in code it reports " ++
-            "it), and the two recover differently after it. Reported to the maintainer as a " ++
-            "tree-sitter departure, minimal input `// a\\xffb`; until it is decided, the oracle " ++
-            "doesn't compare an input that isn't UTF-8.",
-    },
-    .{
-        .input = "",
         .reason = "3. tree-sitter's recovery may wrap valid tokens before the one it failed " ++
             "at into its ERROR node (`on near: crowd` then `cuø aside`: the ERROR starts at " ++
             "`crowd`), or blame the token before the one kreate blames (`candles = 3` then " ++
-            "`etern function`: tree-sitter's ERROR is the `3`, kreate's error the `etern`; " ++
-            "a stray `///` after `var coins = 7`, which tree-sitter's recovery lexes as `/` " ++
-            "and a comment, its MISSING operand after the comments that follow). " ++
+            "`etern function`: tree-sitter's ERROR is the `3`, kreate's error the `etern`). " ++
             "kreate's first error agrees when it lies on a line of tree-sitter's first error " ++
             "node, or on the token right before or right after that node.",
-    },
-    .{
-        .input = "",
-        .reason = "4. A number that runs into a letter (`1var`, `1e3`): kreate's tokenizer " ++
-            "makes it one invalid token (goals §1.8 and spec §2.4.1: a number is never a name; " ++
-            "Zig rejects `1var` too); tree-sitter reads INT `1` then IDENT `var`. §13.2.1 " ++
-            "doesn't list the error, so the spec is ambiguous; reported to the maintainer. " ++
-            "Its invalid token runs to the end of the line, so the two recover differently: " ++
-            "until it is decided, the oracle doesn't compare an input with one.",
-    },
-    .{
-        .input = "",
-        .reason = "6. `///` where a NOTE can't stand but `/` can: kreate reads a NOTE, as " ++
-            "everywhere " ++
-            "(spec §2.2: exactly three slashes start a NOTE; goals §1.5: no parser state " ++
-            "decides how a line lexes), and reports it there; tree-sitter's lexer, which only " ++
-            "tries the tokens the parse state allows, reads `/` and a `//` comment, so " ++
-            "`var x = f(a` / `/// note` / `2)` parses as `a / 2` without an error. Reported to " ++
-            "the maintainer as a tree-sitter departure; until it is decided, the oracle also " ++
-            "compares kreate's errors without those at a NOTE token, and a NOTE error of " ++
-            "kreate agrees with a tree-sitter error up to the end of the next code line, " ++
-            "which tree-sitter takes as the `/`'s operand.",
-    },
-    .{
-        .input = "",
-        .reason = "7. A tab in a text, title, tag or note line or a comment: kreate reports " ++
-            "the token (spec " ++
-            "§2.1.4, goals §1.2 and §1.6: a line token runs to the end of its line, and a tab " ++
-            "in it is an error; inline code is inside its line token, §2.3). tree-sitter ends " ++
-            "the text at the tab and reads the rest of the line as code, so `| x\\tend cue` " ++
-            "closes its cue without an error, and reads a tab in inline code (`| {a\\t+ b}`) " ++
-            "as space; its README says tabs in line tokens are errors. Reported to the " ++
-            "maintainer as a tree-sitter departure; until it is decided, the oracle doesn't " ++
-            "compare an input with such a line token.",
     },
     .{
         .input = "",
@@ -438,13 +358,7 @@ fn same_place(source: []const u8, kreate: Finding, tree_sitter: Finding) bool {
     if (line >= tree_sitter.line.? and line <= tree_sitter.last_line) return true;
     // Adjacent: only spaces, newlines and comments between the two.
     if (skip_gap(source, kreate.start) == skip_gap(source, tree_sitter.end)) return true;
-    if (skip_gap(source, kreate.end) == skip_gap(source, tree_sitter.start)) return true;
-    // Known difference 6: tree-sitter reads a stray NOTE as `/` with the next code as its
-    // operand, so its error comes after that, on the line where the code goes on.
-    if (!kreate.note or tree_sitter.start < kreate.start) return false;
-    const next = skip_gap(source, kreate.end);
-    const line_end = std.mem.indexOfScalarPos(u8, source, next, '\n') orelse source.len;
-    return tree_sitter.start <= line_end;
+    return skip_gap(source, kreate.end) == skip_gap(source, tree_sitter.start);
 }
 
 /// The first byte at or after `index` that isn't a space, a newline or a plain comment.
@@ -479,22 +393,17 @@ fn print_details(source: []const u8, tree: *const ast.Ast, tree_sitter: Finding)
 /// Reads `source` with both parsers; prints and counts a disagreement.
 fn compare(input: []const u8, source: []const u8, tally: *Tally) !void {
     tally.inputs += 1;
-    if (!std.unicode.utf8ValidateSlice(source)) {
-        tally.known += 1;
-        return;
-    }
     const tree_sitter_both = try tree_sitter_findings(source);
     const tree_sitter = tree_sitter_both.all;
     var parser = try Parser.init(source, parser_storage.buffers());
     _ = try parser.parse_file();
     const tree = parser.tree();
-    const skipped = tab_in_line_token(&tree) or number_into_letter(&tree) or over_a_limit(&tree);
-    if (skipped) {
+    if (over_a_limit(&tree)) {
         tally.known += 1;
         return;
     }
-    // Known differences 5 and 6 are errors tree-sitter may or may not see: each reading of
-    // kreate's errors, with and without them, may agree.
+    // Known difference 5 is errors tree-sitter may or may not see: each reading of kreate's
+    // errors, with and without them, may agree.
     const kreate = kreate_finding(&tree, 0);
     if (kreate.line != null or tree_sitter.line != null) tally.with_errors += 1;
     var agree = false;

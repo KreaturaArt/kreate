@@ -36,9 +36,7 @@ A reserved //! line is an error
 --------------------------------------------------------------------------------
 
 (source_file
-  (ERROR
-    (UNEXPECTED ' ')
-    (identifier))
+  (ERROR)
   (comment))
 
 ================================================================================
@@ -177,8 +175,7 @@ end area
       name: (identifier)
       (prose
         (text_fragment))
-      (ERROR
-        (identifier)))))
+      (ERROR))))
 
 ================================================================================
 A tab inside a string is an error
@@ -208,9 +205,7 @@ var x = 1
 --------------------------------------------------------------------------------
 
 (source_file
-  (ERROR
-    (identifier)
-    (identifier))
+  (ERROR)
   (var_declaration
     name: (identifier)
     value: (integer)))
@@ -225,12 +220,84 @@ var x = 1
 --------------------------------------------------------------------------------
 
 (source_file
-  (note)
-  (ERROR
-    (identifier))
+  (ERROR)
   (var_declaration
     name: (identifier)
     value: (integer)))
+
+================================================================================
+Three slashes are a note wherever they stand
+================================================================================
+
+var x = f(a
+/// note
+2)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (identifier)
+    (path
+      (identifier))
+    (identifier))
+  (note)
+  (ERROR
+    (integer)))
+
+================================================================================
+A tab ends no text line
+================================================================================
+
+area a
+cue b
+    | x	end cue
+end area
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (area
+    name: (identifier)
+    (cue
+      name: (identifier)
+      (prose
+        (text_fragment))
+      (ERROR)
+      (unclosed_block))))
+
+================================================================================
+A tab inside inline code is an error
+================================================================================
+
+function f = | {a	+ b}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    value: (text_value
+      (prose
+        (inline_expression
+          value: (path
+            (identifier))
+          (ERROR)
+          (unclosed_inline))))))
+
+================================================================================
+A number that runs into a letter is an error
+================================================================================
+
+var day = 1var coins = 2
+var e = 1e3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ERROR
+    (identifier)
+    (identifier)))
 
 ================================================================================
 A comment longer than 1024 bytes parses

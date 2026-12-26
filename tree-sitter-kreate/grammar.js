@@ -37,7 +37,8 @@ const PREC = {
 };
 
 const NAME = /[A-Za-z_][A-Za-z0-9_]*/;
-const ESCAPED_NAME = /@"[^"\n]*"/;
+// As a string: no control byte, tab or invalid UTF-8 (spec §2.1.4); escapes `\"` and `\\`.
+const ESCAPED_NAME = /@"([^"\\\x00-\x1f\x7f]|\\["\\])*"/;
 
 /**
  * `end` and the block's word. Where the closer is missing, the scanner emits a zero-width
@@ -91,10 +92,15 @@ export default grammar({
     // `{` and `}` of inline logic: the scanner counts them, and reads `{` only within a line.
     $._inline_open,
     $._inline_close_brace,
-    // Never in a rule: a `\r` not followed by `\n`, which the parser reports as an error.
-    $._bare_carriage_return,
+    // Never in a rule: an invalid token, which the parser reports as an error. It runs to the
+    // end of its line, as kreate's does: `//!`, a comment or note with a control byte or
+    // invalid UTF-8, a tab in a line token, a number that runs into a letter; or a `\r` not
+    // followed by `\n`.
+    $._invalid,
     // A string whose line ends before its closing quote (an error, like `unclosed_inline`).
     $._unclosed_string,
+    // `///` to the end of the line, wherever it stands (spec §2.2, goals §1.5).
+    $.note,
     // Never in a rule: valid only while the parser recovers from an error.
     $._error_sentinel,
   ],
@@ -130,9 +136,6 @@ export default grammar({
 
     dot_name: _ => token(seq(".", choice(NAME, ESCAPED_NAME))),
     builtin: _ => token(seq("@", NAME)),
-
-    // A line token: no tab or other control byte (spec §2.1.4).
-    note: _ => token(seq("///", optional(/[^\/\x00-\x1f\x7f][^\x00-\x1f\x7f]*/))),
 
     _end_function: $ => closer($, "function"),
     _end_routine: $ => closer($, "routine"),

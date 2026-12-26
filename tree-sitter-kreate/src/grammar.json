@@ -78,7 +78,7 @@
     },
     "escaped_identifier": {
       "type": "PATTERN",
-      "value": "@\"[^\"\\n]*\""
+      "value": "@\"([^\"\\\\\\x00-\\x1f\\x7f]|\\\\[\"\\\\])*\""
     },
     "_name": {
       "type": "CHOICE",
@@ -111,7 +111,7 @@
               },
               {
                 "type": "PATTERN",
-                "value": "@\"[^\"\\n]*\""
+                "value": "@\"([^\"\\\\\\x00-\\x1f\\x7f]|\\\\[\"\\\\])*\""
               }
             ]
           }
@@ -130,30 +130,6 @@
           {
             "type": "PATTERN",
             "value": "[A-Za-z_][A-Za-z0-9_]*"
-          }
-        ]
-      }
-    },
-    "note": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "///"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[^\\/\\x00-\\x1f\\x7f][^\\x00-\\x1f\\x7f]*"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -3326,11 +3302,15 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_bare_carriage_return"
+      "name": "_invalid"
     },
     {
       "type": "SYMBOL",
       "name": "_unclosed_string"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "note"
     },
     {
       "type": "SYMBOL",
