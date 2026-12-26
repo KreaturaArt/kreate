@@ -1504,7 +1504,11 @@ end area
 
 ### 8.11 Saves and patches
 
-1. A save holds exactly the state of §8.1, keyed by paths, never by files.
+1. A save holds exactly the state of §8.1, keyed by paths, never by files. Its entries are
+   sorted by their paths' bytes, so its bytes are **canonical**: the same state gives the same
+   bytes whatever order the declarations are written in, whichever files hold them, and
+   whether the story was linked by `kreate.link` or embedded by `addStory`. The link works the
+   order out once, so a save sorts nothing.
 2. Each waiting ask is saved as the path of the cue or option that holds it and the ordinal of the
    `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row index. An
    unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
@@ -1939,8 +1943,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 6. **Saves.** The core writes one save: its own state and the bytes of `save_state()`. On load
    it calls `load_state` and then, if the story waits on a use (§8.11.4), shows that screen
    again from the routine and arguments `step()` reports. `state_hash()` gives a 64-bit hash
-   of the bytes `save_state()` would write, which are canonical (by path, in declaration
-   order, §8.11.1), so the core makes it a part of its own state hash without writing a save.
+   of the bytes `save_state()` would write, which are canonical (sorted by path, §8.11.1), so
+   the core makes it a part of its own state hash without writing a save. The hash is Zig's
+   `std.hash.Wyhash` with seed 0; the package's tests pin known outputs, so a Zig release that
+   changed it would fail kreate's build instead of every hash a core has recorded.
 7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
    between steps, with the patch rules of §8.11: it links into a second fixed arena of the
    same size, so a dev build reserves twice the memory, moves the state across and frees
@@ -2952,6 +2958,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     story `kreate.addStory` embeds equals the one a dev build links (§11.4.2). Generating Zig
     code from a story, instead of embedding the linked story, was turned down: it would be a
     second way to run a story, and a release build could play differently from a dev build.
+    Settled the same day: a save's entries are sorted by path, not by declaration order, so
+    moving a declaration changes no hash (§8.11.1), and the hash is `std.hash.Wyhash` with
+    seed 0, pinned by the package's tests (§11.3.6).
 
 ---
 
