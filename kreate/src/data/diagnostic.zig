@@ -4,6 +4,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const source_place = @import("core").source_place;
 
 pub const message_bytes_max = 256;
 
@@ -40,23 +41,10 @@ pub const Diagnostic = struct {
     }
 };
 
-pub const Place = struct { line: u32, column: u32 };
+pub const Place = source_place.Place;
 
 /// The line and the column, in code points, of byte `offset`; both count from 1.
-pub fn line_and_column(source: []const u8, offset: u32) Place {
-    assert(offset <= source.len);
-    var line: u32 = 1;
-    var line_start: u32 = 0;
-    for (source[0..offset], 0..) |byte, index| {
-        if (byte == '\n') {
-            line += 1;
-            line_start = @intCast(index + 1);
-        }
-    }
-    const before = source[line_start..offset];
-    const column = std.unicode.utf8CountCodepoints(before) catch before.len;
-    return .{ .line = line, .column = @as(u32, @intCast(column)) + 1 };
-}
+pub const line_and_column = source_place.place_of;
 
 test "line and column count lines and code points from 1" {
     const source = "ab\nçd\n";

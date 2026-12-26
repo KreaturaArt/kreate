@@ -3,10 +3,12 @@
 
 pub const limits = @import("limits.zig");
 pub const keywords = @import("keywords.zig");
+pub const source_place = @import("source_place.zig");
 pub const BoundedStack = @import("bounded_stack.zig").BoundedStack;
 
 test {
     _ = limits;
     _ = keywords;
+    _ = source_place;
     _ = @import("bounded_stack.zig");
 }

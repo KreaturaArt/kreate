@@ -13,6 +13,7 @@ const limits = @import("core").limits;
 const testing_support = @import("parser_testing.zig");
 const static_storage = &testing_support.static_storage;
 const print_errors = testing_support.print_errors;
+const diagnostics = @import("diagnostics.zig");
 
 fn expect_file(source: []const u8, expected: []const u8) !void {
     var parser = try Parser.init(source, static_storage.buffers());
@@ -189,6 +190,83 @@ test "lexical: story tags and notes, comments, names, numbers, strings" {
         "(var x_1 (@times booth)) (var a 42) (var b 0.5) " ++
         "(var c \"a \\\"quoted\\\" \\\\ string\") (var on_pier true))");
     try expect_file(comptime "// " ++ long_comment() ++ "\nvar y = 1", "(root (var y 1))");
+}
+
+test "expressions.txt: expressions as starting values" {
+    const cases = [_][2][]const u8{
+        .{ "var x = a or b and not c == d", "(var x (or a (and b (not (== c d)))))" },
+        .{ "var x = not a == b", "(var x (not (== a b)))" },
+        .{ "var x = not not a", "(var x (not (not a)))" },
+        .{ "var x = a - b - c * d / e", "(var x (- (- a b) (/ (* c d) e)))" },
+        .{ "var x = -1 - -a", "(var x (- (- 1) (- a)))" },
+        .{
+            "var x = carrying has .ribbon and known lacks .Clue",
+            "(var x (and (has carrying .ribbon) (lacks known .Clue)))",
+        },
+        .{ "var x = [.kitchen, .Clue, .Tide.high]", "(var x (set .kitchen .Clue .Tide.high))" },
+        .{
+            "var x = .moth.power + .CardKind.moth.power",
+            "(var x (+ .moth.power .CardKind.moth.power))",
+        },
+        .{ "var x = []", "(var x (set))" },
+        .{
+            "var x = price_of(.pepper, day + 1) + @max(3 - @this_visit(stall.haggled), 1)",
+            "(var x (+ (call price_of .pepper (+ day 1)) " ++
+                "(@max (- 3 (@this_visit stall.haggled)) 1)))",
+        },
+        .{ "var x = (a + b) * c", "(var x (* (paren (+ a b)) c))" },
+    };
+    try expect_cases(&cases);
+}
+
+test "inline.txt: inline heads of a function's text value" {
+    const cases = [_][2][]const u8{
+        .{ "function f = | You have {coins} coins.", "(function f (text (| coins)))" },
+        .{
+            "function f = | A clerk{if @times(booth) > 1: , still} sat {if late: late / early}.",
+            "(function f (text (| (if (> (@times booth) 1)) (if late))))",
+        },
+        .{
+            "function f = | {@shuffle: lamps / horn / ropes} {@em: tragedy} " ++
+                "{@plural(n): coin / coins}",
+            "(function f (text (| @shuffle @em (@plural n))))",
+        },
+        .{ "function f = | Wait{@pause(0.5)} there.", "(function f (text (| (@pause 0.5))))" },
+        .{
+            "function f = | Visit {@times(booth) + 1}.",
+            "(function f (text (| (+ (@times booth) 1))))",
+        },
+        .{
+            "function f = | {if c: {name_of(who)} waved / {@once: a / {x}}}",
+            "(function f (text (| (if c) (call name_of who) @once x)))",
+        },
+        .{
+            "function f = | {@once: a / / b} {if c:} {@em:}",
+            "(function f (text (| @once (if c) @em)))",
+        },
+        .{
+            "function f = | Braces \\{ and \\} and a backslash \\\\ and a slash \\/ here.",
+            "(function f (text |))",
+        },
+        .{
+            "function f = | See http://x.org/#a | b ? [c] -> d <- e // not a comment",
+            "(function f (text |))",
+        },
+        .{ "function f = | either/or {if c: and/or}", "(function f (text (| (if c))))" },
+        .{ "function f = | Hello, \\", "(function f (text |))" },
+        .{ "function f = | \\", "(function f (text |))" },
+        .{ "function f = | Hello, \\   ", "(function f (text |))" },
+    };
+    try expect_cases(&cases);
+}
+
+/// Each source parses without an error to `(root …)` around its expected declaration.
+fn expect_cases(cases: []const [2][]const u8) !void {
+    for (cases) |case| {
+        var expected: [512]u8 = undefined;
+        const root = try std.fmt.bufPrint(&expected, "(root {s})", .{case[1]});
+        try expect_file(case[0], root);
+    }
 }
 
 fn long_comment() []const u8 {
@@ -483,4 +561,76 @@ test "fuzz: any file parses, or recovers, into a well-formed tree" {
         "area a\ncue b\n    | text\nend area\nend cue\nroutine r\nask\nfunction f\n" ++
             "if a: 1\nextern var\ncharacter c\nactor \"C\"\n",
     } });
+}
+
+/// The sample files, read once by the test below for the fuzz target that mutates them.
+var samples_text: [256 * 1024]u8 = undefined;
+var samples: [64][]const u8 = undefined;
+var samples_count: u32 = 0;
+
+fn load_samples() !void {
+    const io = testing.io;
+    var directory = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
+    defer directory.close(io);
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var walker = try directory.walk(arena_state.allocator());
+    defer walker.deinit();
+    var used: usize = 0;
+    samples_count = 0;
+    while (try walker.next(io)) |entry| {
+        if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, ".krt")) continue;
+        const free = samples_text[used..];
+        const text = try directory.readFile(io, entry.path, free);
+        samples[samples_count] = text;
+        samples_count += 1;
+        used += text.len;
+    }
+    assert(samples_count >= 20);
+}
+
+/// A sample with a few bytes flipped, inserted or deleted: no crash, a well-formed tree,
+/// every error at a token, and its diagnostics written.
+fn parse_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
+    assert(samples_count > 0);
+    const sample = samples[smith.index(samples_count)];
+    var buffer: [16 * 1024]u8 = undefined;
+    assert(sample.len + 8 <= buffer.len);
+    @memcpy(buffer[0..sample.len], sample);
+    var length: usize = sample.len;
+    const mutations = smith.valueRangeAtMost(u8, 1, 8);
+    for (0..mutations) |_| {
+        const position = smith.index(length + 1);
+        const byte = smith.value(u8);
+        switch (smith.valueRangeAtMost(u8, 0, 2)) {
+            0 => if (position < length) {
+                buffer[position] = byte;
+            },
+            1 => {
+                const tail = buffer[position..length];
+                std.mem.copyBackwards(u8, buffer[position + 1 .. length + 1], tail);
+                buffer[position] = byte;
+                length += 1;
+            },
+            else => if (position < length) {
+                const tail = buffer[position + 1 .. length];
+                std.mem.copyForwards(u8, buffer[position .. length - 1], tail);
+                length -= 1;
+            },
+        }
+    }
+    const source = buffer[0..length];
+    var parser = Parser.init(source, static_storage.buffers()) catch return;
+    _ = parser.parse_file() catch return;
+    assert(parser.blocks.is_empty() and parser.scratch_count == 0);
+    const tree = parser.tree();
+    testing_support.check_tree(&tree);
+    var discard_buffer: [256]u8 = undefined;
+    var discarding: std.Io.Writer.Discarding = .init(&discard_buffer);
+    try diagnostics.write_errors(&discarding.writer, &tree, "mutated.krt");
+}
+
+test "fuzz: mutated samples parse, or recover, into a well-formed tree" {
+    try load_samples();
+    try testing.fuzz({}, parse_mutated_sample, .{ .corpus = &.{ "", "\x05\x00\x01", "abcdefgh" } });
 }

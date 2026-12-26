@@ -10,6 +10,7 @@ pub const tokenizer = @import("tokenizer.zig");
 pub const line_text = @import("line_text.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
+pub const diagnostics = @import("diagnostics.zig");
 
 comptime {
     _ = core.limits;
@@ -26,4 +27,7 @@ test {
     _ = @import("parser_test.zig");
     _ = @import("parser_rows_test.zig");
     _ = @import("parser_declarations_test.zig");
+    _ = @import("parser_corpus_test.zig");
+    _ = diagnostics;
+    _ = @import("diagnostics_test.zig");
 }
