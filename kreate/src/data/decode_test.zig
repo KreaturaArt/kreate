@@ -1,0 +1,208 @@
+//! decode.zig's tests: a core's own types shaped like mad-circus's (`Card` with defaults
+//! where the schema has `?T`, `u8` for `int`, fields the core doesn't need left out), keyed
+//! maps into `std.EnumArray` and `Entry` slices, items, and every agreement error.
+
+const std = @import("std");
+const testing = std.testing;
+const decode_module = @import("decode.zig");
+const decode = decode_module.decode;
+const Entry = @import("type_table.zig").Entry;
+const document_module = @import("document.zig");
+const schema_module = @import("schema.zig");
+const Diagnostic = @import("diagnostic.zig").Diagnostic;
+
+const Fixture = struct {
+    nodes: [512]document_module.Node = undefined,
+    declarations: [32]schema_module.Declaration = undefined,
+    members: [128]schema_module.Member = undefined,
+    types: [128]schema_module.Type = undefined,
+    output: [4096]u8 = undefined,
+    diagnostic: Diagnostic = .{},
+
+    fn run(fixture: *Fixture, comptime T: type, schema: []const u8, document: []const u8) !T {
+        return decode(T, .{
+            .document_path = "test.ziggy",
+            .document = document,
+            .schema_path = "test.ziggy-schema",
+            .schema = schema,
+        }, .{
+            .nodes = &fixture.nodes,
+            .declarations = &fixture.declarations,
+            .members = &fixture.members,
+            .types = &fixture.types,
+        }, &fixture.output, &fixture.diagnostic);
+    }
+
+    /// The decode's error message, or "" if it decoded.
+    fn message(
+        fixture: *Fixture,
+        comptime T: type,
+        schema: []const u8,
+        document: []const u8,
+    ) []const u8 {
+        _ = fixture.run(T, schema, document) catch return fixture.diagnostic.message();
+        return "";
+    }
+};
+
+const cards_schema =
+    \\$ = CardsFile
+    \\struct CardsFile { cards: []Card }
+    \\struct Card {
+    \\    id: bytes,
+    \\    cost: int,
+    \\    kind: CardKind,
+    \\    ops: []Op,
+    \\    upgraded: ?Upgrade,
+    \\    text: ?bytes,
+    \\    exhaust: ?bool,
+    \\    weight: ?float,
+    \\}
+    \\struct Upgrade { cost: ?int, ops: ?[]Op }
+    \\union CardKind { attack, skill }
+    \\union Op { damage: int, block: int, repeat: Repeat, discard_all }
+    \\struct Repeat { times: int, ops: []Op }
+;
+
+const Op = union(enum) {
+    damage: u16,
+    block: u16,
+    repeat: Repeat,
+    discard_all,
+    // A tag the schema doesn't have yet is fine: no document can hold it.
+    scry: u8,
+};
+const Repeat = struct { times: u8, ops: []const Op };
+const Card = struct {
+    id: []const u8,
+    cost: u8,
+    kind: enum { attack, skill, power },
+    ops: []const Op,
+    upgraded: ?struct { cost: ?u8 = null, ops: ?[]const Op = null } = null,
+    exhaust: bool = false,
+    weight: f32 = 1,
+};
+const CardsFile = struct { cards: []const Card };
+
+test "a core's own types: subset, defaults, narrower integers, recursive unions" {
+    var fixture: Fixture = .{};
+    const file = try fixture.run(CardsFile, cards_schema,
+        \\.cards = [
+        \\    .{ .id = "strike", .cost = 1, .kind = .attack, .ops = [.damage(6)],
+        \\       .upgraded = .{ .ops = [.damage(9)] }, .text = "Hit." },
+        \\    .{ .id = "flurry", .cost = 2, .kind = .skill, .exhaust = true, .weight = 2.5,
+        \\       .ops = [.repeat(.{ .times = 3, .ops = [.block(1), .discard_all] })] },
+        \\],
+    );
+    try testing.expectEqual(@as(usize, 2), file.cards.len);
+    const strike = file.cards[0];
+    try testing.expectEqualStrings("strike", strike.id);
+    try testing.expectEqual(@as(u16, 6), strike.ops[0].damage);
+    try testing.expectEqual(@as(?u8, null), strike.upgraded.?.cost);
+    try testing.expectEqual(@as(u16, 9), strike.upgraded.?.ops.?[0].damage);
+    try testing.expect(!strike.exhaust);
+    try testing.expectEqual(@as(f32, 1), strike.weight);
+    const flurry = file.cards[1];
+    try testing.expect(flurry.exhaust);
+    try testing.expectEqual(@as(f32, 2.5), flurry.weight);
+    try testing.expectEqual(null, flurry.upgraded);
+    const repeat = flurry.ops[0].repeat;
+    try testing.expectEqual(@as(u8, 3), repeat.times);
+    try testing.expectEqual(Op.discard_all, repeat.ops[1]);
+}
+
+const keyed_schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\struct Card {
+    \\    /// kreate: text 16
+    \\    name: bytes,
+    \\    power: int,
+    \\    /// kreate: item CardKind
+    \\    grows_into: any,
+    \\    /// kreate: item CardKind
+    \\    eats: []any,
+    \\}
+;
+
+const keyed_document =
+    \\{
+    \\    "moth": .{ .name = "Wick", .power = 1, .grows_into = .adder, .eats = [] },
+    \\    "adder": .{ .name = "Adder", .power = 2, .grows_into = .adder, .eats = [.moth] },
+    \\}
+;
+
+test "keyed maps into an EnumArray or Entry slices, items into enums or names" {
+    var fixture: Fixture = .{};
+    const CardKind = enum { moth, adder };
+    const Keyed = struct { power: i32, grows_into: CardKind, eats: []const CardKind };
+    const by_kind = try fixture.run(std.EnumArray(CardKind, Keyed), keyed_schema, keyed_document);
+    try testing.expectEqual(@as(i32, 2), by_kind.get(.adder).power);
+    try testing.expectEqual(CardKind.adder, by_kind.get(.moth).grows_into);
+    try testing.expectEqual(CardKind.moth, by_kind.get(.adder).eats[0]);
+    const Named = struct { name: []const u8, grows_into: []const u8 };
+    const ordered = try fixture.run([]const Entry(Named), keyed_schema, keyed_document);
+    try testing.expectEqualStrings("moth", ordered[0].key);
+    try testing.expectEqualStrings("Adder", ordered[1].value.name);
+    try testing.expectEqualStrings("adder", ordered[0].value.grows_into);
+}
+
+/// `damage` without the payload the schema gives it.
+const PlainDamage = union(enum) { damage, block: u8, repeat: Repeat, discard_all };
+
+test "every disagreement names the Zig type and the schema's place" {
+    var fixture: Fixture = .{};
+    const document = ".cards = []";
+    const cases = .{
+        .{ struct { cards: []const struct { id: []const u8, price: u8 } }, "the Zig field " },
+        .{ struct { cards: []const struct { exhaust: bool } }, "needs a default or a `?`" },
+        .{ struct { cards: []const struct { cost: []const u8 } }, "doesn't fit the schema's int" },
+        .{ struct { cards: []const struct { kind: enum { attack } } }, "has no case 'skill'" },
+        .{
+            struct { cards: []const struct { ops: []const union(enum) { damage: u16 } } },
+            "has no case 'block'",
+        },
+        .{
+            struct { cards: []const struct { ops: []const PlainDamage } },
+            "has no case 'damage'",
+        },
+        .{ struct { cards: u8 }, "doesn't fit the schema's []Card" },
+    };
+    inline for (cases) |case| {
+        const message = fixture.message(case[0], cards_schema, document);
+        if (std.mem.indexOf(u8, message, case[1]) == null) {
+            std.debug.print("expected '{s}' in: '{s}'\n", .{ case[1], message });
+            return error.TestUnexpectedMessage;
+        }
+    }
+}
+
+test "values the Zig type can't hold, and a full output buffer" {
+    var fixture: Fixture = .{};
+    const Small = struct { cards: []const struct { cost: u4 } };
+    const card = ".id = \"x\", .kind = .attack, .ops = []";
+    try testing.expectEqualStrings(
+        "20 is out of range for the Zig type u4",
+        fixture.message(Small, cards_schema, ".cards = [.{ " ++ card ++ ", .cost = 20 }]"),
+    );
+    const CardKind = enum { moth };
+    const Keyed = struct { power: i32 };
+    try testing.expectEqualStrings(
+        "the Zig enum decode_test.test.values the Zig type can't hold, and a full output " ++
+            "buffer.CardKind has no tag 'adder'",
+        fixture.message(std.EnumArray(CardKind, Keyed), keyed_schema, keyed_document),
+    );
+    var tiny: Fixture = .{};
+    const result = decode(CardsFile, .{
+        .document_path = "test.ziggy",
+        .document = ".cards = [.{ " ++ card ++ ", .cost = 1 }]",
+        .schema_path = "test.ziggy-schema",
+        .schema = cards_schema,
+    }, .{
+        .nodes = &tiny.nodes,
+        .declarations = &tiny.declarations,
+        .members = &tiny.members,
+        .types = &tiny.types,
+    }, tiny.output[0..8], &tiny.diagnostic);
+    try testing.expectError(error.OutputBufferFull, result);
+}

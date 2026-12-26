@@ -7,6 +7,13 @@ pub const tokenizer = @import("tokenizer.zig");
 pub const document = @import("document.zig");
 pub const schema = @import("schema.zig");
 pub const check = @import("check.zig").check;
+
+const decode_module = @import("decode.zig");
+pub const decode = decode_module.decode;
+pub const Input = decode_module.Input;
+pub const Scratch = decode_module.Scratch;
+pub const Error = decode_module.Error;
+pub const Entry = @import("type_table.zig").Entry;
 pub const Diagnostic = @import("diagnostic.zig").Diagnostic;
 
 comptime {
@@ -19,6 +26,8 @@ test {
     _ = schema;
     _ = @import("check.zig");
     _ = @import("values.zig");
+    _ = @import("type_table.zig");
+    _ = @import("decode_test.zig");
     _ = @import("schema_tokenizer.zig");
     _ = @import("schema_markers.zig");
     _ = @import("diagnostic.zig");

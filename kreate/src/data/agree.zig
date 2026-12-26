@@ -1,0 +1,251 @@
+//! Whether a Zig type agrees with a schema type (decided 2026-12-26, f24739d): every Zig field
+//! is a schema field of a matching type, and the Zig type may leave schema fields out; a Zig
+//! field with a default may stand for a `?T` schema field; any Zig integer stands for `int`,
+//! any float for `float`; every case of a schema union is a tag of the Zig enum or union.
+//! A disagreement is an error naming both: the Zig type and field, and the schema's place.
+//!
+//! The walk is a stack of (Zig type, schema type) pairs; a pair already checked is skipped, so
+//! recursive types end.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const schema_module = @import("schema.zig");
+const Schema = schema_module.Schema;
+const MarkerKind = schema_module.MarkerKind;
+const type_table = @import("type_table.zig");
+const Kind = type_table.Kind;
+const Diagnostic = @import("diagnostic.zig").Diagnostic;
+
+const Pair = struct {
+    type_id: u16,
+    schema_type: u32,
+    /// The marker of the field the pair stands for: an `item` decides what `any` holds.
+    marker: MarkerKind = .none,
+};
+
+/// At most this many distinct pairs are checked; more is an error.
+const pairs_max = 1024;
+
+pub fn agree(
+    comptime Root: type,
+    schema: *const Schema,
+    schema_path: []const u8,
+    diagnostic: *Diagnostic,
+) error{TypeMismatch}!void {
+    const table = comptime type_table.reachable(Root);
+    var walk: Walk = .{ .schema = schema, .path = schema_path, .diagnostic = diagnostic };
+    try walk.add(
+        .{ .type_id = 0, .schema_type = schema.root_type, .marker = schema.root_marker.kind },
+    );
+    while (walk.pending > 0) {
+        walk.pending -= 1;
+        const pair = walk.stack[walk.pending];
+        inline for (table, 0..) |T, id| {
+            if (pair.type_id == id) try agree_one(table, T, &walk, pair);
+        }
+    }
+    assert(walk.seen_count <= pairs_max);
+}
+
+const Walk = struct {
+    schema: *const Schema,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    seen: [pairs_max]Pair = undefined,
+    seen_count: u32 = 0,
+    stack: [pairs_max]Pair = undefined,
+    pending: u32 = 0,
+
+    /// Queues a pair unless it was queued before.
+    fn add(walk: *Walk, pair: Pair) error{TypeMismatch}!void {
+        for (walk.seen[0..walk.seen_count]) |seen| {
+            if (std.meta.eql(seen, pair)) return;
+        }
+        if (walk.seen_count == pairs_max) {
+            return walk.fail(pair.schema_type, "more than {d} type pairs to check", .{pairs_max});
+        }
+        walk.seen[walk.seen_count] = pair;
+        walk.seen_count += 1;
+        assert(walk.pending < pairs_max);
+        walk.stack[walk.pending] = pair;
+        walk.pending += 1;
+    }
+
+    fn fail(
+        walk: *Walk,
+        schema_type: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) error{TypeMismatch} {
+        const offset = walk.schema.types[schema_type].start;
+        walk.diagnostic.set(walk.path, walk.schema.source, offset, format, arguments);
+        return error.TypeMismatch;
+    }
+
+    /// The schema type's text as written: `?[]Op`, `int`.
+    fn written(walk: *const Walk, schema_type: u32) []const u8 {
+        const types = walk.schema.types;
+        var last = schema_type;
+        while (types[last].tag == .slice or types[last].tag == .map) last = types[last].child;
+        return walk.schema.source[types[schema_type].start..types[last].end];
+    }
+};
+
+fn agree_one(
+    comptime table: []const type,
+    comptime T: type,
+    walk: *Walk,
+    pair: Pair,
+) error{TypeMismatch}!void {
+    const schema = walk.schema;
+    assert(pair.schema_type < schema.types.len);
+    const expected = schema.types[pair.schema_type];
+    const kind = comptime type_table.kind_of(T);
+    if (kind == .optional) {
+        const Child = @typeInfo(T).optional.child;
+        const child = comptime type_table.id_of(table, Child);
+        return walk.add(
+            .{ .type_id = child, .schema_type = pair.schema_type, .marker = pair.marker },
+        );
+    }
+    const fits = switch (expected.tag) {
+        .bytes => kind == .string,
+        .int => kind == .int,
+        .float => kind == .float,
+        .bool => kind == .bool,
+        .any => pair.marker == .item and (kind == .@"enum" or kind == .string),
+        .slice => kind == .slice,
+        .map => kind == .enum_array or kind == .entries,
+        .named => kind == .@"struct" or kind == .@"enum" or kind == .tagged_union,
+    };
+    if (!fits) return mismatch(T, walk, pair.schema_type);
+    switch (kind) {
+        .slice => {
+            const Element = @typeInfo(T).pointer.child;
+            const element = comptime type_table.id_of(table, Element);
+            try walk.add(
+                .{ .type_id = element, .schema_type = expected.child, .marker = pair.marker },
+            );
+        },
+        .enum_array, .entries => {
+            const Value = if (kind == .enum_array) T.Value else @FieldType(
+                @typeInfo(T).pointer.child,
+                "value",
+            );
+            const value = comptime type_table.id_of(table, Value);
+            try walk.add(.{ .type_id = value, .schema_type = expected.child });
+        },
+        .@"struct" => try agree_struct(table, T, walk, pair.schema_type),
+        .@"enum", .tagged_union => if (expected.tag == .named) {
+            try agree_union(table, T, walk, pair.schema_type);
+        },
+        else => {},
+    }
+}
+
+fn mismatch(comptime T: type, walk: *Walk, schema_type: u32) error{TypeMismatch} {
+    return walk.fail(schema_type, "the Zig type {s} doesn't fit the schema's {s}", .{
+        @typeName(T),
+        walk.written(schema_type),
+    });
+}
+
+fn agree_struct(
+    comptime table: []const type,
+    comptime T: type,
+    walk: *Walk,
+    schema_type: u32,
+) error{TypeMismatch}!void {
+    const schema = walk.schema;
+    assert(schema.types[schema_type].tag == .named);
+    const declaration = schema.types[schema_type].child;
+    if (schema.declarations[declaration].kind != .@"struct") return mismatch(T, walk, schema_type);
+    const info = @typeInfo(T).@"struct";
+    inline for (info.field_names, info.field_types, info.field_attrs) |name, Field, attrs| {
+        const member = schema.find_member(declaration, name) orelse return walk.fail(
+            schema_type,
+            "the Zig field {s}.{s} has no field in the schema's {s}",
+            .{ @typeName(T), name, schema.declaration_name(declaration) },
+        );
+        const member_type = schema.members[member].type;
+        const optional_in_zig = @typeInfo(Field) == .optional or attrs.default_value_ptr != null;
+        if (schema.types[member_type].optional and !optional_in_zig) {
+            return walk.fail(member_type, "the Zig field {s}.{s} needs a default or a `?`: the " ++
+                "schema's {s}.{s} is optional", .{
+                @typeName(T),
+                name,
+                schema.declaration_name(declaration),
+                name,
+            });
+        }
+        try walk.add(.{
+            .type_id = comptime type_table.id_of(table, Field),
+            .schema_type = member_type,
+            .marker = schema.members[member].marker.kind,
+        });
+    }
+}
+
+/// Every case of the schema's union is a tag of the Zig enum or a field of the Zig union, with
+/// a payload exactly where the schema has one.
+fn agree_union(
+    comptime table: []const type,
+    comptime T: type,
+    walk: *Walk,
+    schema_type: u32,
+) error{TypeMismatch}!void {
+    const schema = walk.schema;
+    assert(schema.types[schema_type].tag == .named);
+    const declaration = schema.types[schema_type].child;
+    if (schema.declarations[declaration].kind != .@"union") return mismatch(T, walk, schema_type);
+    const first = schema.declarations[declaration].first_member;
+    for (schema.members_of(declaration), first..) |member, member_index| {
+        const case = schema.member_name(@intCast(member_index));
+        if (comptime type_table.kind_of(T) == .@"enum") {
+            if (member.type != schema_module.none or std.meta.stringToEnum(T, case) == null) {
+                return missing_case(T, walk, schema_type, case);
+            }
+        } else {
+            try agree_case(table, T, walk, schema_type, case, member.type);
+        }
+    }
+}
+
+/// One case of the schema's union against the Zig union's field of the same name.
+fn agree_case(
+    comptime table: []const type,
+    comptime T: type,
+    walk: *Walk,
+    schema_type: u32,
+    case: []const u8,
+    payload: u32,
+) error{TypeMismatch}!void {
+    const info = @typeInfo(T).@"union";
+    inline for (info.field_names, info.field_types) |name, Field| {
+        if (std.mem.eql(u8, name, case)) {
+            if ((Field == void) != (payload == schema_module.none)) {
+                return missing_case(T, walk, schema_type, case);
+            }
+            if (Field == void) return;
+            return walk.add(.{
+                .type_id = comptime type_table.id_of(table, Field),
+                .schema_type = payload,
+            });
+        }
+    }
+    return missing_case(T, walk, schema_type, case);
+}
+
+fn missing_case(
+    comptime T: type,
+    walk: *Walk,
+    schema_type: u32,
+    case: []const u8,
+) error{TypeMismatch} {
+    const format = "the Zig type {s} has no case '{s}' as the schema's {s} has it";
+    return walk.fail(schema_type, format, .{
+        @typeName(T),
+        case,
+        walk.written(schema_type),
+    });
+}
