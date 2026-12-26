@@ -16,6 +16,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const tokenizer = @import("tokenizer.zig");
+const line_text = @import("line_text.zig");
 
 pub const TokenIndex = u32;
 pub const NodeIndex = u32;
@@ -37,9 +38,70 @@ pub const Node = struct {
     /// Each tag says what its main token is and what `lhs` and `rhs` hold; an unused word is
     /// `none`. Later steps add the tags of declarations, cues, options, `ask` and rows.
     pub const Tag = enum(u8) {
-        /// Node 0, the file. `lhs` is the list of its declarations, `none` until the
-        /// declaration parser (M1.4.3) fills it.
+        /// Node 0, the file. `lhs` is the list of its top-level nodes, `none` until they
+        /// are parsed: for now its cues (`Parser.parse_cues`); declarations come in M1.4.3.
         root,
+
+        // Cues, options and `ask` (spec §4.7, §4.8, §5.8, §14.4). Their lists keep the
+        // source order, which the parser checked: a cue's notes, needs, rows, then its
+        // options and joins; an option's needs and wants, its refusal, then its rows.
+        /// `cue NAME [word]`: main token `cue` (its name is the next token), `lhs` the list of
+        /// its notes, `needs`, rows, options and joins, `rhs` its word (`once`, `again` or
+        /// `side`, which an `again` may follow) or `none`.
+        cue,
+        /// `do` or `say`: main token the keyword, `lhs` the index of its header in
+        /// `extra_data` (`OptionHeader`), `rhs` the list of its `needs`, `wants`, refusal and
+        /// rows.
+        option,
+        /// `ask … end ask`: main token `ask`, `lhs` the list of its options.
+        ask,
+        /// `with a, b`: main token `with`, `lhs` the list of path nodes.
+        join,
+        /// `needs C` and `wants C`: main token the keyword, `lhs` the condition.
+        needs,
+        wants,
+        /// `else: ROW` after an option's `needs` and `wants`: main token `else`, `lhs` the
+        /// list of its branch rows (the row, then its `also:` rows).
+        refusal,
+
+        // Rows (spec §5, §14.5).
+        /// Adjacent text lines: main token the first PROSE, `lhs` the list of its `prose`,
+        /// `tag` and `note` nodes, in order; a TAG or NOTE belongs to the PROSE before it.
+        text_run,
+        /// A PROSE, PROMPT or TAG token: main token the token, `lhs` the list of the nodes of
+        /// its inline heads, in the order line_text.scan finds their pieces. As a row, a
+        /// `tag` is a TAG not after text.
+        prose,
+        prompt,
+        tag,
+        /// A NOTE token; as a row, a note not after text.
+        note,
+        /// `path: [(tone)] | text`: main token the `:` (when the token after it is `(`, the
+        /// tone is the one after that), `lhs` the speaker's path, `rhs` the list of its
+        /// `prose` and the `tag` and `note` nodes after it.
+        spoken,
+        /// `path = expr`, `path + product`, `path - product`: main token the operator, `lhs`
+        /// the path, `rhs` the value.
+        effect_set,
+        effect_add,
+        effect_subtract,
+        /// A use is a `call` or `builtin_call` node standing as a row.
+        /// `go path [(settings)]`: main token `go`, `lhs` the path, `rhs` the list of
+        /// `setting` nodes, or `none` without `( )`.
+        go,
+        /// `name = expr` in a `go`: main token the name, `lhs` the value.
+        setting,
+        /// The `finish` token.
+        finish,
+        /// `if c: … {else if c: …} [else: …]`: main token the first `if`, `lhs` the list
+        /// of its `branch` nodes.
+        if_group,
+        /// `@stopping: … {else: …}`: main token the BUILTIN, `lhs` the list of its `branch`
+        /// nodes.
+        variation,
+        /// One branch of a row group: main token its `:`, `lhs` its condition or `none`
+        /// (`else:`, a variation's choice), `rhs` the list of its row and its `also:` rows.
+        branch,
 
         // Expressions (spec §6.1, §14.6).
         /// The INT token.
@@ -122,10 +184,74 @@ pub const Error = struct {
         nesting_too_deep,
         /// An inline expression goes on after its expression: `{a b}`.
         expected_brace_right,
-        /// A text form's head goes on after its condition or arguments: `{@plural(n) + 1: …}`.
+        /// A row group's `:`, or a text form's head that goes on after its condition or
+        /// arguments: `{@plural(n) + 1: …}`.
         expected_colon,
         /// A text form's head is neither `if` nor a built-in: `{coins: …}`.
         expected_form_head,
+        /// Not `cue` where a cue must start.
+        expected_cue,
+        expected_name,
+        /// A token that starts nothing where a cue's, option's or ask's next line stands.
+        expected_body_line,
+        misplaced_needs,
+        misplaced_wants,
+        /// `else` or `also` that continues no row group or refusal.
+        continuation_without_group,
+        /// A row after a cue's `with` line, where only options, joins and `end cue` stand.
+        row_after_options,
+        /// Something other than an option inside an `ask`, or an `ask` with none.
+        expected_option,
+        join_in_ask,
+        /// `end` and a word that closes no open block.
+        unmatched_end,
+        /// A cue or `ask` that no `end` closes: its opening token.
+        missing_end_cue,
+        missing_end_ask,
+        /// A path at the start of a row followed by none of `= + - ( :`.
+        expected_path_row,
+        /// A built-in at the start of a row followed by neither `(` nor `:`.
+        expected_builtin_row,
+        /// What follows a branch's `:` isn't one text line, tag, effect, use or move.
+        expected_branch_row,
+        /// `else` in an `if` group followed by neither `if` nor `:`.
+        expected_if_or_colon,
+        /// A keyword where a spoken line's tone stands: `(bark)`.
+        tone_is_keyword,
+        /// A spoken line without its PROSE.
+        expected_prose,
+        expected_equal,
+        /// A fourth `also:` row in one branch: the `also` token.
+        too_many_also_rows,
+        /// A ninth nested `ask`: its token.
+        ask_too_deep,
+        // A line token's text (line_text.zig's `ErrorKind`): the PROSE, PROMPT or TAG token,
+        // whose bytes line_text.scan reads again for the offset.
+        line_bad_escape,
+        line_unclosed_inline,
+        line_too_deep,
+        line_glue_not_allowed,
+        line_sigil_in_code,
+        line_brace_in_code,
+        line_stray_close,
+        line_empty_inline,
+        line_builtin_without_form,
+        line_invalid_code,
+
+        pub fn from_line_text(kind: line_text.ErrorKind) Tag {
+            return switch (kind) {
+                .bad_escape => .line_bad_escape,
+                .unclosed_inline => .line_unclosed_inline,
+                .too_deep => .line_too_deep,
+                .glue_not_allowed => .line_glue_not_allowed,
+                .sigil_in_code => .line_sigil_in_code,
+                .brace_in_code => .line_brace_in_code,
+                .stray_close => .line_stray_close,
+                .empty_inline => .line_empty_inline,
+                .builtin_without_form => .line_builtin_without_form,
+                .invalid_code => .line_invalid_code,
+            };
+        }
 
         pub fn message(tag: Tag) []const u8 {
             return switch (tag) {
@@ -138,11 +264,55 @@ pub const Error = struct {
                 .chained_comparison => "comparisons don't chain: write 'a < b and b < c'",
                 .nesting_too_deep => "nested deeper than 32",
                 .expected_brace_right => "expected '}' after the expression",
-                .expected_colon => "expected ':' after the text form's head",
+                .expected_colon => "expected ':'",
                 .expected_form_head => "a text form starts with 'if' or a built-in",
+                .expected_cue => "expected 'cue'",
+                .expected_name => "expected a name",
+                .expected_body_line => "expected a row, an option, a 'with' line or 'end'",
+                .misplaced_needs => "'needs' lines come right after the header",
+                .misplaced_wants => "'wants' lines come right after an option's title",
+                .continuation_without_group => "'else' and 'also' continue a row group",
+                .row_after_options => "a cue's rows come before its options and 'with' lines",
+                .expected_option => "an 'ask' holds one or more options and nothing else",
+                .join_in_ask => "an 'ask' holds no 'with' line",
+                .unmatched_end => "this 'end' closes nothing that is open",
+                .missing_end_cue => "no 'end cue' closes this cue",
+                .missing_end_ask => "no 'end ask' closes this ask",
+                .expected_path_row => "after a path, a row takes '=', '+', '-', '( )' or ':'",
+                .expected_builtin_row => "a built-in row takes '( )' (a use) or ':' (a variation)",
+                .expected_branch_row => "a branch holds one text line, tag, effect, use or move",
+                .expected_if_or_colon => "expected 'if' or ':' after 'else'",
+                .tone_is_keyword => "a tone can't be a keyword: write (@\"word\") or another word",
+                .expected_prose => "a spoken line takes its '|' text line",
+                .expected_equal => "expected '='",
+                .too_many_also_rows => "a branch holds at most 3 'also:' rows",
+                .ask_too_deep => "asks nest at most 8 deep",
+                .line_bad_escape => line_text.ErrorKind.bad_escape.message(),
+                .line_unclosed_inline => line_text.ErrorKind.unclosed_inline.message(),
+                .line_too_deep => line_text.ErrorKind.too_deep.message(),
+                .line_glue_not_allowed => line_text.ErrorKind.glue_not_allowed.message(),
+                .line_sigil_in_code => line_text.ErrorKind.sigil_in_code.message(),
+                .line_brace_in_code => line_text.ErrorKind.brace_in_code.message(),
+                .line_stray_close => line_text.ErrorKind.stray_close.message(),
+                .line_empty_inline => line_text.ErrorKind.empty_inline.message(),
+                .line_builtin_without_form => line_text.ErrorKind.builtin_without_form.message(),
+                .line_invalid_code => line_text.ErrorKind.invalid_code.message(),
             };
         }
     };
+};
+
+/// An option's header in `extra_data`, at the option node's `lhs`.
+pub const OptionHeader = struct {
+    /// The option's name token, or `none`.
+    name: TokenIndex,
+    /// `once` or `again`, or `none`.
+    word: TokenIndex,
+    /// The list of its title's `prompt` and the `tag` and `note` nodes after it, or `none`
+    /// for a fallback.
+    title: ExtraIndex,
+
+    pub const words: u32 = 3;
 };
 
 pub const Ast = struct {
@@ -172,6 +342,18 @@ pub const Ast = struct {
         assert(tree.token_tags[token] != .end_of_file);
         const start = tree.token_starts[token];
         return tree.source[start..tokenizer.token_end(tree.source, start)];
+    }
+
+    pub fn option_header(tree: *const Ast, option: NodeIndex) OptionHeader {
+        const found = tree.node(option);
+        assert(found.tag == .option);
+        const index = found.data.lhs;
+        assert(index + OptionHeader.words <= tree.extra_data.len);
+        return .{
+            .name = tree.extra_data[index],
+            .word = tree.extra_data[index + 1],
+            .title = tree.extra_data[index + 2],
+        };
     }
 
     /// The node indices of the list at `index` in `extra_data`.

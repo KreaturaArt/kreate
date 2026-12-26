@@ -1,6 +1,6 @@
 //! kreate's compiler: imports a story's files and links them (spec §13.2). So far the front
 //! end's tokenizer (M1.2), line-text scanner (M1.3), and the syntax tree and parser of
-//! expressions (M1.4.1).
+//! expressions (M1.4.1), and cues, options, asks and rows (M1.4.2).
 
 const core = @import("core");
 const kreate_data = @import("kreate_data");
@@ -23,4 +23,5 @@ test {
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");
+    _ = @import("parser_rows_test.zig");
 }

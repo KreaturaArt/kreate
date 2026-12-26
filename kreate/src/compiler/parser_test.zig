@@ -12,137 +12,14 @@ const Parser = parser_module.Parser;
 const line_text = @import("line_text.zig");
 const tokenizer = @import("tokenizer.zig");
 const limits = core.limits;
-const none = ast.none;
 
-const tokens_max = 8192;
+const testing_support = @import("parser_testing.zig");
+const static_storage = &testing_support.static_storage;
+const render = testing_support.render;
+const next_tag = testing_support.next_tag;
+const print_errors = testing_support.print_errors;
 
-const Storage = struct {
-    token_tags: [tokens_max]tokenizer.Tag = undefined,
-    token_starts: [tokens_max]u32 = undefined,
-    node_tags: [tokens_max]ast.Node.Tag = undefined,
-    node_main_tokens: [tokens_max]u32 = undefined,
-    node_data: [tokens_max]ast.Node.Data = undefined,
-    extra_data: [2 * tokens_max]u32 = undefined,
-    errors: [tokens_max]ast.Error = undefined,
-    scratch: [tokens_max]u32 = undefined,
-
-    fn buffers(storage: *Storage) parser_module.Buffers {
-        return .{
-            .token_tags = &storage.token_tags,
-            .token_starts = &storage.token_starts,
-            .node_tags = &storage.node_tags,
-            .node_main_tokens = &storage.node_main_tokens,
-            .node_data = &storage.node_data,
-            .extra_data = &storage.extra_data,
-            .errors = &storage.errors,
-            .scratch = &storage.scratch,
-        };
-    }
-};
-
-var static_storage: Storage = .{};
 var pieces_buffer: [limits.line_token_bytes_max]line_text.Piece = undefined;
-var children_buffer: [tokens_max]u32 = undefined;
-
-/// A node's child nodes, in order.
-fn children(tree: *const ast.Ast, index: ast.NodeIndex) []const u32 {
-    const node = tree.node(index);
-    const data = node.data;
-    var count: u32 = 0;
-    if (node.tag.is_binary()) {
-        children_buffer[0] = data.lhs;
-        children_buffer[1] = data.rhs;
-        count = 2;
-    }
-    switch (node.tag) {
-        .negate, .not, .grouped, .form_if, .call => {
-            children_buffer[0] = data.lhs;
-            count = 1;
-        },
-        else => {},
-    }
-    const list: u32 = switch (node.tag) {
-        .call => data.rhs,
-        .builtin_call, .set, .form_builtin => data.lhs,
-        else => none,
-    };
-    if (list != none) {
-        for (tree.list(list)) |item| {
-            children_buffer[count] = item;
-            count += 1;
-        }
-    }
-    return children_buffer[0..count];
-}
-
-const Entry = union(enum) { node: ast.NodeIndex, close };
-
-/// The subtree at `root` as an s-expression: `(+ a (* b c))`. Leaves are their text; paths
-/// and items join their tokens.
-fn render(tree: *const ast.Ast, root: ast.NodeIndex, buffer: []u8) ![]const u8 {
-    var writer: std.Io.Writer = .fixed(buffer);
-    var stack: core.BoundedStack(Entry, 1024) = .{};
-    try stack.push(.{ .node = root });
-    var first = true;
-    while (stack.pop()) |entry| {
-        const index = switch (entry) {
-            .close => {
-                try writer.writeByte(')');
-                continue;
-            },
-            .node => |index| index,
-        };
-        if (!first) try writer.writeByte(' ');
-        first = false;
-        const node = tree.node(index);
-        switch (node.tag) {
-            .path, .item => {
-                for (node.main_token..node.data.lhs + 1) |token| {
-                    try writer.writeAll(tree.token_text(@intCast(token)));
-                }
-                continue;
-            },
-            .integer, .float, .string => {
-                try writer.writeAll(tree.token_text(node.main_token));
-                continue;
-            },
-            .form_builtin => if (node.data.lhs == none) {
-                try writer.writeAll(tree.token_text(node.main_token));
-                continue;
-            },
-            else => {},
-        }
-        const label = switch (node.tag) {
-            .grouped => "paren",
-            .call => "call",
-            .set => "set",
-            .form_if => "if",
-            .root => "root",
-            else => tree.token_text(node.main_token),
-        };
-        try writer.print("({s}", .{label});
-        try stack.push(.close);
-        const items = children(tree, index);
-        var position = items.len;
-        while (position > 0) {
-            position -= 1;
-            try stack.push(.{ .node = items[position] });
-        }
-    }
-    return writer.buffered();
-}
-
-/// The tag of the token the parser stands at.
-fn next_tag(parser: *const Parser) tokenizer.Tag {
-    return static_storage.token_tags[parser.token_index];
-}
-
-fn print_errors(tree: *const ast.Ast) void {
-    for (tree.errors) |failure| {
-        const start = tree.token_starts[failure.token];
-        std.debug.print("{s}: {t} at {d}\n", .{ tree.source, failure.tag, start });
-    }
-}
 
 fn expect_expression(source: []const u8, expected: []const u8) !void {
     var parser = try Parser.init(source, static_storage.buffers());
@@ -386,7 +263,9 @@ test "every syntax error once, at its token" {
         }
         seen[@backingInt(case.tag)] = true;
     }
-    for (seen, 0..) |found, index| {
+    // The expression errors; parser_rows_test.zig covers those of blocks and rows.
+    const expression_tags = @backingInt(ast.Error.Tag.expected_form_head) + 1;
+    for (seen[0..expression_tags], 0..) |found, index| {
         if (!found) {
             const tag: ast.Error.Tag = @fromBackingInt(@intCast(index));
             std.debug.print("no case for {t}\n", .{tag});
@@ -429,21 +308,6 @@ test "a full buffer is an error" {
     buffers.errors = static_storage.errors[0..1];
     parser.buffers = buffers;
     try testing.expectError(error.SyntaxError, parser.parse_expression());
-}
-
-/// Each node's children come before it, each token index is in range, and each error is at
-/// a token.
-fn check_tree(tree: *const ast.Ast) void {
-    assert(tree.node_tags.len >= 1 and tree.node_tags[0] == .root);
-    for (1..tree.node_tags.len) |index| {
-        const node = tree.node(@intCast(index));
-        assert(node.main_token < tree.token_tags.len);
-        if (node.tag == .path or node.tag == .item) {
-            assert(node.data.lhs >= node.main_token and node.data.lhs < tree.token_tags.len);
-        }
-        for (children(tree, @intCast(index))) |child| assert(child < index);
-    }
-    for (tree.errors) |failure| assert(failure.token < tree.token_tags.len);
 }
 
 /// Reads expression after expression from the file's tokens; after an error, skips a token.
@@ -508,7 +372,7 @@ fn parse_any(_: void, smith: *testing.Smith) anyerror!void {
     assert(tree.errors.len == expression_errors + head_errors);
     assert(parser.frames.is_empty() and parser.operators.is_empty());
     assert(parser.scratch_count == 0 and parser.prefix_pending == 0);
-    check_tree(&tree);
+    testing_support.check_tree(&tree);
 }
 
 test "fuzz: any bytes parse, or fail once per error, into a well-formed tree" {
