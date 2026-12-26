@@ -1897,10 +1897,12 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
 ### 11.3 Embedding in a Zig core
 
 A game whose rules live in a Zig core embeds kreate as a Zig package. The core owns the game;
-kreate owns the story and the data. The Godot plugin (§12) is built on the same API.
+kreate owns the story and its copy of the data. The Godot plugin (§12) is built on the same API.
 
-1. **Allocation.** `kreate.Story.init` takes the linked story and fixed buffers sized by the
-   limits of §13.1; nothing allocates after it, as TigerStyle asks.
+1. **Allocation.** `kreate.Story.init` takes the linked story and fixed buffers sized by it:
+   `linked.sizes()` gives the story's own counts (variables, areas, cues, streams, data
+   bytes), each at most the limits of §13.1, so a small story reserves little. Nothing
+   allocates after it, as TigerStyle asks.
 2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five events
    with settings and `drop_if_busy`, `would_play`, `set_level`, `set_language`, `reset`, `seed`,
    `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and `load_state`.
@@ -1919,16 +1921,26 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    parameters breaks the core's build, not the running game, and so does an enum case the core
    switches on exhaustively. A release build with `kreate build --strict` refuses an unbound
    extern (§11.4).
-4. **Data.** kreate loads every data file once. The core reads the same parsed documents
-   through kreate (`story.data(.outcomes)` gives a `*const Outcomes` of the generated type), so
-   a `set_data` or a hot reload reaches the story and the core at once; the core never parses
-   a story's data itself.
+4. **Data.** kreate loads every data file once. A core reads the data in one of two ways, both
+   with kreate's own Ziggy reader, so the story and the core never read the same bytes
+   differently:
+   1. **Through the story.** `story.data(.outcomes)` gives a `*const Outcomes` of the generated
+      type, so a `set_data` or a hot reload reaches the story and the core at once.
+   2. **Into its own types.** The package's module `kreate_data` decodes one document into a
+      Zig type the core declares, with the value rules of §3.6.4 and the markers of §3.6.3,
+      into fixed buffers, and checks it against its schema: a field the schema and the type
+      don't agree on is a decode error naming both. It needs no story, so a core loads and
+      tests its content without one. Such a core decodes the same bytes it gives the story,
+      and decodes them again on every reload that changes them (rule 7).
 5. **Seeds.** The core owns the game's random numbers. Before it sends the event that begins
    an attempt, it calls `seed(attempt_seed)`, so the story's streams (§8.13) follow the
-   attempt's seed.
+   attempt's seed. A core may also seed before each conversation it starts, from a stream of
+   its own, so one conversation's rolls never depend on how many the last one made.
 6. **Saves.** The core writes one save: its own state and the bytes of `save_state()`. On load
    it calls `load_state` and then, if the story waits on a use (§8.11.4), shows that screen
-   again from the routine and arguments `step()` reports.
+   again from the routine and arguments `step()` reports. `state_hash()` gives a 64-bit hash
+   of the bytes `save_state()` would write, which are canonical (by path, in declaration
+   order, §8.11.1), so the core makes it a part of its own state hash without writing a save.
 7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
    between steps, with the patch rules of §8.11: it links into a second fixed arena of the
    same size, so a dev build reserves twice the memory, moves the state across and frees
@@ -1936,7 +1948,21 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    while a waiting use is pending, and runs after `resume`. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again). `kreate watch` relinks on
    every save of a `.krt`, data, schema or tool file and hands the result to the running
-   game. A release build compiles reload out.
+   game. A dev build may also link itself: `kreate.link(files, buffers)` imports and links a
+   story from its files' bytes in memory, as the editor does (§12.5.1), with the errors of
+   §13.2. A release build compiles reload and `kreate.link` out.
+   1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
+      run as well as while idle. `reload` returns the paths of the data files whose bytes
+      changed, so a core that decodes into its own types (rule 4.2) decodes them in the same
+      step and patches its own state by its own rules, before the next step. Items the new
+      data no longer has are dropped from the story's state by §8.11.5. A host replacement
+      (`set_data`) stays over the reloaded file and is checked again against the new schema;
+      one that no longer fits is dropped and reported.
+   2. **Replayable.** A reload is a save and a load (§8.11): what it keeps and drops depends
+      only on the story's state and the new linked story, never on time or on which files were
+      saved first. It returns what it dropped, as `load_state` does. So a host that records the
+      reload in its replay, at the step where it happened and with the new files' bytes, plays
+      the same run again, reload included.
 8. **The console.** A dev build may open the console of §11.4.3 over a local socket, so a
    writer sends moments, sets variables and records a test while the real core plays.
 
@@ -1961,7 +1987,10 @@ kreate owns the story and the data. The Godot plugin (§12) is built on the same
    `kreate.addStory(b, .{ .root = "story", .strict = optimize != .Debug })`: it runs
    `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
    with the linked story and the bindings. The bindings are never checked in, so they can't
-   go stale.
+   go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
+   files (§11.3.7), so a release build that embeds it plays as a dev build that links at run
+   time; the package's own tests check that for every sample, with equal state hashes after
+   the same picks.
 3. **The console** speaks the commands of §11.2.3 (`send`, `start`, `pick`, `set`, `seen`,
    `resume`, `level`, `language`, `data`, `seed`, `save`, `load`) and prints what the story
    prints, as a test would see it. `save-test NAME` writes the commands typed since the last
@@ -2914,6 +2943,15 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     considered. The pile image gives way to cues that play: an area's cues stand in order, and the
     first cue that still has something to show plays (§8.4); `would_draw` is now `would_play`
     (§11.1.1).
+43. Decided on 2026-12-26 by the maintainer, for mad-circus, a roguelike deckbuilder whose Zig
+    core runs its event conversations: the package's module `kreate_data` decodes data into a
+    core's own types with kreate's reader, as a second way beside `story.data` (§11.3.4); the
+    story's buffers are sized by the linked story (§11.3.1); a core may seed before each
+    conversation (§11.3.5); `state_hash()` hashes the canonical save (§11.3.6); a dev build
+    may link itself, data reloads mid-run, and a reload is replayable (§11.3.7); the linked
+    story `kreate.addStory` embeds equals the one a dev build links (§11.4.2). Generating Zig
+    code from a story, instead of embedding the linked story, was turned down: it would be a
+    second way to run a story, and a release build could play differently from a dev build.
 
 ---
 
@@ -2954,3 +2992,6 @@ needed to read this spec.
 - The cue, 2026-12-25: a card game's own cards and kreate's cards read two ways in every card-game
   sample, so the story unit became the cue and the speaker's cue the tone, and the pile image gave
   way to cues that play (decision 42).
+- mad-circus, 2026-12-26: planning the embedding for a roguelike deckbuilder whose rules,
+  replays and swarm tests live in a Zig core settled how that core reads data, reloads stories
+  and data during a run, and builds for release (decision 43).
