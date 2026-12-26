@@ -1,6 +1,8 @@
-# Repo specific
+# Repo specific: the reference repositories (docs/references.md)
 dod-references
 inkz-reference
+tree-sitter-ink-reference
+ziggy-lsp-reference
 
 # Zig
 .zig-cache/
