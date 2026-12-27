@@ -1,0 +1,22 @@
+folders 1
+  0 .
+declarations 18
+  0 area 'harbour' in folder 0 at 01_last_ferry.krt:35:6
+  1 cue 'dusk' in 0 at 01_last_ferry.krt:40:5
+  2 cue 'booth' in 0 at 01_last_ferry.krt:50:5
+  3 option 'wander' in 0 at 01_last_ferry.krt:60:8
+  4 area 'pier' in folder 0 at 01_last_ferry.krt:77:6
+  5 cue 'walk' in 4 at 01_last_ferry.krt:80:5
+  6 cue 'look' in 4 at 01_last_ferry.krt:85:5
+  7 option 'gulls' in 4 at 01_last_ferry.krt:86:8
+  8 area 'clerk' in folder 0 at 01_last_ferry.krt:101:6
+  9 cue 'counter' in 8 at 01_last_ferry.krt:104:5
+  10 option 'ticket' in 8 at 01_last_ferry.krt:109:8
+  11 area 'boarding' in folder 0 at 01_last_ferry.krt:146:6
+  12 cue 'gangway' in 11 at 01_last_ferry.krt:150:5
+  13 cue 'rail' in 11 at 01_last_ferry.krt:158:5
+  14 area 'below' in folder 0 at 01_last_ferry.krt:177:6
+  15 cue 'cabin' in 14 at 01_last_ferry.krt:180:5
+  16 area 'arrive' in folder 0 at 01_last_ferry.krt:196:6
+  17 cue 'docking' in 16 at 01_last_ferry.krt:198:5
+strings 90

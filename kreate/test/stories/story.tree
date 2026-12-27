@@ -1,0 +1,144 @@
+folders 4
+  0 .
+  1 fair in 0
+  2 harbour in 0
+  3 market in 0
+declarations 137
+  0 enum 'FairGoods' in folder 1 at fair/fair.krt:14:6
+  1 item 'lantern' in 0 at fair/fair.krt:14:17
+  2 enum 'Moment' in folder 1 at fair/fair.krt:15:6
+  3 item 'fireworks' in 2 at fair/fair.krt:15:14
+  4 variable 'permit_feud' in folder 1 at fair/fair.krt:17:5
+  5 function 'lantern_price' in folder 1 at fair/fair.krt:21:10
+  6 prop 'gate' in folder 1 at fair/fair.krt:25:7
+  7 prop 'board' in folder 1 at fair/fair.krt:26:7
+  8 answer 'enter' in folder 1 at fair/fair.krt:28:4
+  9 answer 'use' in folder 1 at fair/fair.krt:29:4
+  10 area 'gate_walk' in folder 1 at fair/fair.krt:31:6
+  11 cue 'first' in 10 at fair/fair.krt:33:5
+  12 cue 'emptying' in 10 at fair/fair.krt:39:5
+  13 area 'board_read' in folder 1 at fair/fair.krt:46:6
+  14 cue 'notice' in 13 at fair/fair.krt:48:5
+  15 option 'pinned_wish' in 13 at fair/fair.krt:51:12
+  16 answer 'happen' in folder 1 at fair/fair.krt:67:4
+  17 area 'fireworks_show' in folder 1 at fair/fair.krt:69:6
+  18 cue 'rockets' in 17 at fair/fair.krt:71:5
+  19 character 'fenn' in folder 1 at fair/fair.krt:82:11
+  20 actor 'Fenn' in 19 at fair/fair.krt:84:11
+  21 answer 'talk' in 19 at fair/fair.krt:85:8
+  22 area 'fenn_stall' in folder 1 at fair/fair.krt:88:6
+  23 cue 'intro' in 22 at fair/fair.krt:90:5
+  24 cue 'hello' in 22 at fair/fair.krt:95:5
+  25 cue 'counter' in 22 at fair/fair.krt:101:5
+  26 option 'bought_lantern' in 22 at fair/fair.krt:104:8
+  27 option 'haggled' in 22 at fair/fair.krt:115:8
+  28 option 'promised_wave' in 22 at fair/fair.krt:132:24
+  29 option 'asked_white' in 22 at fair/fair.krt:143:16
+  30 option 'asked_where' in 22 at fair/fair.krt:146:16
+  31 area 'quarrel' in folder 1 at fair/fair.krt:164:6
+  32 cue 'argument' in 31 at fair/fair.krt:166:5
+  33 character 'ada' in folder 1 at fair/fair.krt:194:11
+  34 actor 'Ada' in 33 at fair/fair.krt:196:11
+  35 answer 'talk' in 33 at fair/fair.krt:197:8
+  36 area 'ada_gate' in folder 1 at fair/fair.krt:200:6
+  37 cue 'hello' in 36 at fair/fair.krt:202:5
+  38 cue 'questions' in 36 at fair/fair.krt:209:5
+  39 character 'tam' in folder 1 at fair/fair.krt:226:11
+  40 actor 'Tam' in 39 at fair/fair.krt:228:11
+  41 answer 'talk' in 39 at fair/fair.krt:229:8
+  42 answer 'near' in 39 at fair/fair.krt:230:8
+  43 area 'tam_show' in folder 1 at fair/fair.krt:233:6
+  44 cue 'show' in 43 at fair/fair.krt:235:5
+  45 option 'laughed' in 43 at fair/fair.krt:243:20
+  46 area 'tam_calls' in folder 1 at fair/fair.krt:256:6
+  47 cue 'sulky' in 46 at fair/fair.krt:258:5
+  48 cue 'calls' in 46 at fair/fair.krt:265:5
+  49 character 'coll' in folder 1 at fair/fair.krt:275:11
+  50 actor 'Coll' in 49 at fair/fair.krt:277:11
+  51 answer 'talk' in 49 at fair/fair.krt:278:8
+  52 area 'coll_tent' in folder 1 at fair/fair.krt:281:6
+  53 cue 'hello' in 52 at fair/fair.krt:284:5
+  54 option 'asked_white' in 52 at fair/fair.krt:294:20
+  55 option 'asked_where' in 52 at fair/fair.krt:297:20
+  56 answer 'talk' in folder 1 at fair/fair.krt:315:4
+  57 answer 'talk' in folder 1 at fair/fair.krt:316:4
+  58 area 'pip_at_fair' in folder 1 at fair/fair.krt:319:6
+  59 cue 'hello' in 58 at fair/fair.krt:321:5
+  60 area 'wren_at_fair' in folder 1 at fair/fair.krt:340:6
+  61 cue 'hello' in 60 at fair/fair.krt:342:5
+  62 character 'mara' in folder 2 at harbour/harbour.krt:19:11
+  63 actor 'Mara' in 62 at harbour/harbour.krt:21:11
+  64 variable 'trust' in 62 at harbour/harbour.krt:22:9
+  65 answer 'talk' in 62 at harbour/harbour.krt:24:8
+  66 area 'talk_mara' in folder 2 at harbour/harbour.krt:27:6
+  67 cue 'greeting' in 66 at harbour/harbour.krt:31:5
+  68 cue 'chat' in 66 at harbour/harbour.krt:40:5
+  69 option 'ferry' in 66 at harbour/harbour.krt:42:8
+  70 option 'bought_ticket' in 66 at harbour/harbour.krt:58:8
+  71 character 'pip' in folder 2 at harbour/pip.krt:28:11
+  72 actor 'Pip' in 71 at harbour/pip.krt:30:11
+  73 cue 'on_pier' in 71 at harbour/pip.krt:34:9
+  74 option 'wave' in 71 at harbour/pip.krt:38:12
+  75 cue 'at_market' in 71 at harbour/pip.krt:44:9
+  76 option 'asked_tip' in 71 at harbour/pip.krt:48:12
+  77 enum 'Side' in folder 3 at market/market.krt:23:6
+  78 item 'undecided' in 77 at market/market.krt:23:12
+  79 item 'wren' in 77 at market/market.krt:23:24
+  80 item 'oskar' in 77 at market/market.krt:23:31
+  81 item 'neither' in 77 at market/market.krt:23:39
+  82 variable 'feud' in folder 3 at market/market.krt:25:5
+  83 variable 'sided' in folder 3 at market/market.krt:26:5
+  84 prop 'gate' in folder 3 at market/market.krt:30:7
+  85 answer 'enter' in folder 3 at market/market.krt:35:4
+  86 routine 'leave_market' in folder 3 at market/market.krt:39:16
+  87 area 'square' in folder 3 at market/market.krt:43:6
+  88 cue 'noise' in 87 at market/market.krt:47:5
+  89 cue 'quarrel' in 87 at market/market.krt:56:5
+  90 cue 'around' in 87 at market/market.krt:71:5
+  91 area 'standoff' in folder 3 at market/market.krt:92:6
+  92 cue 'face_off' in 91 at market/market.krt:96:5
+  93 character 'wren' in folder 3 at market/market.krt:129:11
+  94 actor 'Wren' in 93 at market/market.krt:131:11
+  95 answer 'talk' in 93 at market/market.krt:133:8
+  96 answer 'use' in 93 at market/market.krt:134:8
+  97 function 'pepper_price' in folder 3 at market/market.krt:138:10
+  98 area 'wren_stall' in folder 3 at market/market.krt:140:6
+  99 cue 'hello' in 98 at market/market.krt:143:5
+  100 cue 'fish_smell' in 98 at market/market.krt:150:5
+  101 cue 'counter' in 98 at market/market.krt:156:5
+  102 option 'bought_pepper' in 98 at market/market.krt:157:8
+  103 option 'haggle' in 98 at market/market.krt:163:8
+  104 area 'wren_herring' in folder 3 at market/market.krt:178:6
+  105 cue 'shoo' in 104 at market/market.krt:180:5
+  106 character 'oskar' in folder 3 at market/market.krt:192:11
+  107 actor 'Oskar' in 106 at market/market.krt:194:11
+  108 answer 'talk' in 106 at market/market.krt:196:8
+  109 answer 'near' in 106 at market/market.krt:197:8
+  110 area 'oskar_stall' in folder 3 at market/market.krt:200:6
+  111 cue 'hello' in 110 at market/market.krt:203:5
+  112 cue 'pepper_nose' in 110 at market/market.krt:210:5
+  113 cue 'counter' in 110 at market/market.krt:216:5
+  114 option 'bought_herring' in 110 at market/market.krt:217:8
+  115 area 'oskar_calls' in folder 3 at market/market.krt:234:6
+  116 cue 'fresh' in 115 at market/market.krt:236:5
+  117 cue 'cod' in 115 at market/market.krt:241:5
+  118 cue 'sulk' in 115 at market/market.krt:246:5
+  119 character 'hilde' in folder 3 at market/market.krt:258:11
+  120 actor 'Hilde' in 119 at market/market.krt:261:11
+  121 answer 'talk' in 119 at market/market.krt:263:8
+  122 area 'hilde_stall' in folder 3 at market/market.krt:266:6
+  123 cue 'hello' in 122 at market/market.krt:269:5
+  124 cue 'counter' in 122 at market/market.krt:273:5
+  125 option 'gossip' in 122 at market/market.krt:275:8
+  126 variable 'coins' in folder 0 at story.krt:48:5
+  127 enum 'Goods' in folder 0 at story.krt:54:6
+  128 item 'pepper' in 127 at story.krt:54:13
+  129 item 'herring' in 127 at story.krt:54:22
+  130 item 'roll' in 127 at story.krt:54:32
+  131 item 'ribbon' in 127 at story.krt:54:39
+  132 variable 'carrying' in folder 0 at story.krt:55:5
+  133 routine 'give' in folder 0 at story.krt:60:16
+  134 parameter 'what' in 133 at story.krt:60:21
+  135 routine 'take' in folder 0 at story.krt:64:16
+  136 parameter 'what' in 135 at story.krt:64:21
+strings 337

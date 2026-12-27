@@ -1,0 +1,36 @@
+folders 1
+  0 .
+declarations 32
+  0 enum 'Spice' in folder 0 at 00_showcase.krt:7:6
+  1 item 'saffron' in 0 at 00_showcase.krt:7:13
+  2 item 'pepper' in 0 at 00_showcase.krt:7:23
+  3 item 'clove' in 0 at 00_showcase.krt:7:36
+  4 function 'start_coins' in folder 0 at 00_showcase.krt:8:10
+  5 variable 'coins' in folder 0 at 00_showcase.krt:9:5
+  6 variable 'carrying' in folder 0 at 00_showcase.krt:10:5
+  7 variable 'asked' in folder 0 at 00_showcase.krt:11:5
+  8 function 'price_of' in folder 0 at 00_showcase.krt:13:10
+  9 parameter 'spice' in 8 at 00_showcase.krt:13:19
+  10 function 'coin_text' in folder 0 at 00_showcase.krt:15:10
+  11 parameter 'n' in 10 at 00_showcase.krt:15:20
+  12 routine 'weigh' in folder 0 at 00_showcase.krt:20:9
+  13 parameter 'measures' in 12 at 00_showcase.krt:20:15
+  14 routine 'play_sound' in folder 0 at 00_showcase.krt:24:16
+  15 parameter 'name' in 14 at 00_showcase.krt:24:27
+  16 prop 'gate' in folder 0 at 00_showcase.krt:27:7
+  17 answer 'enter' in folder 0 at 00_showcase.krt:28:4
+  18 character 'wren' in folder 0 at 00_showcase.krt:30:11
+  19 actor 'Wren' in 18 at 00_showcase.krt:33:11
+  20 answer 'use' in 18 at 00_showcase.krt:34:8
+  21 answer 'near' in 18 at 00_showcase.krt:35:8
+  22 cue 'aside' in 18 at 00_showcase.krt:36:9
+  23 area 'stall' in folder 0 at 00_showcase.krt:41:6
+  24 variable 'offer' in 23 at 00_showcase.krt:42:9
+  25 cue 'greet' in 23 at 00_showcase.krt:44:9
+  26 option 'haggle' in 23 at 00_showcase.krt:58:16
+  27 area 'square' in folder 0 at 00_showcase.krt:69:6
+  28 variable 'who' in 27 at 00_showcase.krt:70:9
+  29 cue 'noise' in 27 at 00_showcase.krt:71:9
+  30 area 'crowd' in folder 0 at 00_showcase.krt:76:6
+  31 cue 'call' in 30 at 00_showcase.krt:77:9
+strings 64

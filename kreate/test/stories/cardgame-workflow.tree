@@ -1,0 +1,52 @@
+folders 3
+  0 .
+  1 map in 0
+  2 table in 0
+declarations 46
+  0 function 'gold' in folder 0 at host.krt:12:17
+  1 function 'candles' in folder 0 at host.krt:13:17
+  2 function 'deck_count' in folder 0 at host.krt:14:17
+  3 parameter 'kind' in 2 at host.krt:14:28
+  4 function 'affords' in folder 0 at host.krt:17:17
+  5 parameter 'outcome' in 4 at host.krt:17:25
+  6 routine 'apply' in folder 0 at host.krt:21:16
+  7 parameter 'outcome' in 6 at host.krt:21:22
+  8 routine 'hollis_places' in folder 0 at host.krt:24:16
+  9 variable 'fires_rested' in folder 1 at map/map.krt:13:5
+  10 function 'lost' in folder 1 at map/map.krt:17:10
+  11 parameter 'it' in 10 at map/map.krt:17:15
+  12 answer 'happen' in folder 1 at map/map.krt:25:4
+  13 area 'arrival' in folder 1 at map/map.krt:27:6
+  14 variable 'kind' in 13 at map/map.krt:28:9
+  15 cue 'fight' in 13 at map/map.krt:30:5
+  16 cue 'boss' in 13 at map/map.krt:36:5
+  17 cue 'elsewhere' in 13 at map/map.krt:41:5
+  18 area 'ferry' in folder 1 at map/map.krt:50:6
+  19 cue 'crossing' in 18 at map/map.krt:52:5
+  20 area 'moth_glade' in folder 1 at map/map.krt:70:6
+  21 cue 'glade' in 20 at map/map.krt:72:5
+  22 area 'campfire' in folder 1 at map/map.krt:86:6
+  23 cue 'fire' in 22 at map/map.krt:88:5
+  24 variable 'attempts' in folder 0 at story.krt:33:5
+  25 function 'card_count' in folder 0 at story.krt:38:10
+  26 parameter 'kind' in 25 at story.krt:38:21
+  27 parameter 'n' in 25 at story.krt:38:38
+  28 character 'hollis' in folder 0 at story.krt:40:11
+  29 actor 'Hollis' in 28 at story.krt:44:11
+  30 answer 'happen' in folder 0 at story.krt:49:4
+  31 area 'attempt_begins' in folder 0 at story.krt:51:6
+  32 cue 'begin' in 31 at story.krt:53:5
+  33 answer 'happen' in folder 0 at story.krt:64:4
+  34 area 'attempt_lost' in folder 0 at story.krt:66:6
+  35 cue 'lost' in 34 at story.krt:68:5
+  36 answer 'happen' in folder 2 at table/table.krt:13:4
+  37 area 'fight_begins' in folder 2 at table/table.krt:15:6
+  38 variable 'opening' in 37 at table/table.krt:16:9
+  39 cue 'deal' in 37 at table/table.krt:18:5
+  40 answer 'happen' in folder 2 at table/table.krt:30:4
+  41 area 'sacrifice' in folder 2 at table/table.krt:32:6
+  42 variable 'spent' in 41 at table/table.krt:33:9
+  43 cue 'first' in 41 at table/table.krt:36:5
+  44 cue 'lantern_moth_spent' in 41 at table/table.krt:43:5
+  45 cue 'remark' in 41 at table/table.krt:48:5
+strings 110

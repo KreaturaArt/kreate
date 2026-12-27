@@ -1,0 +1,59 @@
+folders 3
+  0 .
+  1 depths in 0
+  2 shallows in 0
+declarations 53
+  0 area 'bell_room' in folder 1 at depths/depths.krt:8:6
+  1 cue 'bell' in 0 at depths/depths.krt:10:5
+  2 area 'hidden_door' in folder 1 at depths/depths.krt:30:6
+  3 cue 'below' in 2 at depths/depths.krt:32:5
+  4 variable 'pool_looks' in folder 2 at shallows/shallows.krt:13:5
+  5 function 'chapel_cost' in folder 2 at shallows/shallows.krt:15:10
+  6 function 'stake' in folder 2 at shallows/shallows.krt:16:10
+  7 area 'sunken_chapel' in folder 2 at shallows/shallows.krt:20:6
+  8 variable 'found' in 7 at shallows/shallows.krt:21:9
+  9 cue 'altar' in 7 at shallows/shallows.krt:23:5
+  10 area 'mirror_pool' in folder 2 at shallows/shallows.krt:46:6
+  11 cue 'surface' in 10 at shallows/shallows.krt:48:5
+  12 area 'wager_pit' in folder 2 at shallows/shallows.krt:65:6
+  13 cue 'pit' in 12 at shallows/shallows.krt:67:5
+  14 option 'accept' in 12 at shallows/shallows.krt:73:16
+  15 character 'brute' in folder 2 at shallows/shallows.krt:95:11
+  16 actor 'Brute' in 15 at shallows/shallows.krt:98:11
+  17 answer 'talk' in 15 at shallows/shallows.krt:99:8
+  18 area 'brute_taunts' in folder 2 at shallows/shallows.krt:102:6
+  19 cue 'taunt' in 18 at shallows/shallows.krt:104:5
+  20 variable 'attempts' in folder 0 at story.krt:43:5
+  21 variable 'deepest_last' in folder 0 at story.krt:44:5
+  22 variable 'flight' in folder 0 at story.krt:47:5
+  23 function 'relic_name' in folder 0 at story.krt:51:10
+  24 parameter 'relic' in 23 at story.krt:51:21
+  25 function 'hp' in folder 0 at story.krt:55:17
+  26 function 'gold' in folder 0 at story.krt:56:17
+  27 function 'has_relic' in folder 0 at story.krt:57:17
+  28 parameter 'relic' in 27 at story.krt:57:27
+  29 function 'won_fight' in folder 0 at story.krt:58:17
+  30 routine 'lose_hp' in folder 0 at story.krt:61:16
+  31 parameter 'amount' in 30 at story.krt:61:24
+  32 routine 'heal' in folder 0 at story.krt:62:16
+  33 parameter 'amount' in 32 at story.krt:62:21
+  34 routine 'pay_gold' in folder 0 at story.krt:63:16
+  35 parameter 'amount' in 34 at story.krt:63:25
+  36 routine 'gain_gold' in folder 0 at story.krt:64:16
+  37 parameter 'amount' in 36 at story.krt:64:26
+  38 routine 'give_relic' in folder 0 at story.krt:65:16
+  39 parameter 'relic' in 38 at story.krt:65:27
+  40 routine 'fight' in folder 0 at story.krt:68:16
+  41 parameter 'foe' in 40 at story.krt:68:22
+  42 routine 'choose_card' in folder 0 at story.krt:70:16
+  43 parameter 'purpose' in 42 at story.krt:70:28
+  44 character 'morrow' in folder 0 at story.krt:73:11
+  45 actor 'Morrow' in 44 at story.krt:77:11
+  46 answer 'happen' in folder 0 at story.krt:82:4
+  47 area 'morrow_greets' in folder 0 at story.krt:84:6
+  48 cue 'greets' in 47 at story.krt:86:5
+  49 answer 'happen' in folder 0 at story.krt:111:4
+  50 area 'attempt_over' in folder 0 at story.krt:113:6
+  51 variable 'reached' in 50 at story.krt:114:9
+  52 cue 'record' in 50 at story.krt:116:5
+strings 119

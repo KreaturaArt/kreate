@@ -1,0 +1,69 @@
+folders 1
+  0 .
+declarations 65
+  0 enum 'Room' in folder 0 at 03_lighthouse_night.krt:36:6
+  1 item 'kitchen' in 0 at 03_lighthouse_night.krt:36:12
+  2 item 'stairs' in 0 at 03_lighthouse_night.krt:36:22
+  3 item 'lamp_room' in 0 at 03_lighthouse_night.krt:36:31
+  4 item 'gallery' in 0 at 03_lighthouse_night.krt:36:43
+  5 enum 'Person' in folder 0 at 03_lighthouse_night.krt:37:6
+  6 item 'Mara' in 5 at 03_lighthouse_night.krt:37:14
+  7 item 'Tobin' in 5 at 03_lighthouse_night.krt:37:21
+  8 enum 'Item' in folder 0 at 03_lighthouse_night.krt:38:6
+  9 item 'matches' in 8 at 03_lighthouse_night.krt:38:12
+  10 item 'oil_can' in 8 at 03_lighthouse_night.krt:38:22
+  11 item 'logbook' in 8 at 03_lighthouse_night.krt:38:32
+  12 item 'spyglass' in 8 at 03_lighthouse_night.krt:38:42
+  13 enum 'Lamp' in folder 0 at 03_lighthouse_night.krt:39:6
+  14 item 'dark' in 13 at 03_lighthouse_night.krt:39:12
+  15 item 'lit' in 13 at 03_lighthouse_night.krt:39:19
+  16 item 'bright' in 13 at 03_lighthouse_night.krt:39:25
+  17 enum 'Tide' in folder 0 at 03_lighthouse_night.krt:40:6
+  18 item 'low' in 17 at 03_lighthouse_night.krt:40:12
+  19 item 'rising' in 17 at 03_lighthouse_night.krt:40:22
+  20 item 'high' in 17 at 03_lighthouse_night.krt:40:35
+  21 item 'falling' in 17 at 03_lighthouse_night.krt:40:46
+  22 enum 'Clue' in folder 0 at 03_lighthouse_night.krt:41:6
+  23 item 'heard_bell' in 22 at 03_lighthouse_night.krt:41:12
+  24 item 'saw_ship' in 22 at 03_lighthouse_night.krt:41:25
+  25 item 'ship_signalling' in 22 at 03_lighthouse_night.krt:41:36
+  26 item 'ship_drifting' in 22 at 03_lighthouse_night.krt:41:54
+  27 variable 'here' in folder 0 at 03_lighthouse_night.krt:43:5
+  28 variable 'mara_at' in folder 0 at 03_lighthouse_night.krt:44:5
+  29 variable 'tobin_at' in folder 0 at 03_lighthouse_night.krt:45:5
+  30 variable 'tide' in folder 0 at 03_lighthouse_night.krt:46:5
+  31 variable 'lamp' in folder 0 at 03_lighthouse_night.krt:49:5
+  32 variable 'carrying' in folder 0 at 03_lighthouse_night.krt:50:5
+  33 variable 'kitchen_holds' in folder 0 at 03_lighthouse_night.krt:51:5
+  34 variable 'gallery_holds' in folder 0 at 03_lighthouse_night.krt:52:5
+  35 variable 'known' in folder 0 at 03_lighthouse_night.krt:53:5
+  36 variable 'told' in folder 0 at 03_lighthouse_night.krt:54:5
+  37 routine 'learn' in folder 0 at 03_lighthouse_night.krt:65:9
+  38 parameter 'clue' in 37 at 03_lighthouse_night.krt:65:15
+  39 function 'people_in' in folder 0 at 03_lighthouse_night.krt:72:10
+  40 parameter 'place' in 39 at 03_lighthouse_night.krt:72:20
+  41 function 'people_here' in folder 0 at 03_lighthouse_night.krt:79:10
+  42 function 'list_people' in folder 0 at 03_lighthouse_night.krt:84:10
+  43 parameter 'people' in 42 at 03_lighthouse_night.krt:84:22
+  44 function 'room_name' in folder 0 at 03_lighthouse_night.krt:92:10
+  45 parameter 'place' in 44 at 03_lighthouse_night.krt:92:20
+  46 function 'room_above' in folder 0 at 03_lighthouse_night.krt:95:10
+  47 function 'room_below' in folder 0 at 03_lighthouse_night.krt:96:10
+  48 routine 'advance_world' in folder 0 at 03_lighthouse_night.krt:99:9
+  49 routine 'light_lamp' in folder 0 at 03_lighthouse_night.krt:111:9
+  50 area 'lighthouse' in folder 0 at 03_lighthouse_night.krt:125:6
+  51 cue 'intro' in 50 at 03_lighthouse_night.krt:128:5
+  52 cue 'tick' in 50 at 03_lighthouse_night.krt:135:5
+  53 cue 'rescue' in 50 at 03_lighthouse_night.krt:141:5
+  54 cue 'dawn' in 50 at 03_lighthouse_night.krt:151:5
+  55 cue 'kitchen' in 50 at 03_lighthouse_night.krt:170:5
+  56 cue 'stairs' in 50 at 03_lighthouse_night.krt:190:5
+  57 option 'listened' in 50 at 03_lighthouse_night.krt:199:8
+  58 cue 'lamp_room' in 50 at 03_lighthouse_night.krt:204:5
+  59 cue 'gallery' in 50 at 03_lighthouse_night.krt:226:5
+  60 option 'look' in 50 at 03_lighthouse_night.krt:241:8
+  61 cue 'company' in 50 at 03_lighthouse_night.krt:260:5
+  62 cue 'mara' in 50 at 03_lighthouse_night.krt:265:5
+  63 cue 'tobin' in 50 at 03_lighthouse_night.krt:286:5
+  64 cue 'exits' in 50 at 03_lighthouse_night.krt:300:5
+strings 129

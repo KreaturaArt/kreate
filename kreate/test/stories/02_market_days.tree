@@ -1,0 +1,66 @@
+folders 1
+  0 .
+declarations 62
+  0 enum 'Spice' in folder 0 at 02_market_days.krt:39:6
+  1 item 'pepper' in 0 at 02_market_days.krt:39:13
+  2 item 'saffron' in 0 at 02_market_days.krt:39:22
+  3 enum 'Customer' in folder 0 at 02_market_days.krt:40:6
+  4 item 'nobody' in 3 at 02_market_days.krt:40:16
+  5 item 'ned' in 3 at 02_market_days.krt:40:25
+  6 item 'pip' in 3 at 02_market_days.krt:40:31
+  7 item 'lady_ash' in 3 at 02_market_days.krt:40:37
+  8 variable 'day' in folder 0 at 02_market_days.krt:42:5
+  9 variable 'coins' in folder 0 at 02_market_days.krt:43:5
+  10 variable 'stock' in folder 0 at 02_market_days.krt:44:5
+  11 variable 'reputation' in folder 0 at 02_market_days.krt:45:5
+  12 variable 'weather_mood' in folder 0 at 02_market_days.krt:46:5
+  13 variable 'sells_spice' in folder 0 at 02_market_days.krt:47:5
+  14 variable 'sold_out_once' in folder 0 at 02_market_days.krt:48:5
+  15 variable 'best_buyer' in folder 0 at 02_market_days.krt:49:5
+  16 variable 'customers_today' in folder 0 at 02_market_days.krt:50:5
+  17 function 'base_price' in folder 0 at 02_market_days.krt:59:10
+  18 parameter 'spice' in 17 at 02_market_days.krt:59:21
+  19 function 'price_of' in folder 0 at 02_market_days.krt:61:10
+  20 parameter 'spice' in 19 at 02_market_days.krt:61:19
+  21 function 'coin_text' in folder 0 at 02_market_days.krt:66:10
+  22 parameter 'n' in 21 at 02_market_days.krt:66:20
+  23 function 'triangle' in folder 0 at 02_market_days.krt:72:10
+  24 parameter 'n' in 23 at 02_market_days.krt:72:19
+  25 function 'spice_name' in folder 0 at 02_market_days.krt:77:10
+  26 parameter 'spice' in 25 at 02_market_days.krt:77:21
+  27 function 'name_of' in folder 0 at 02_market_days.krt:81:10
+  28 parameter 'person' in 27 at 02_market_days.krt:81:18
+  29 function 'stall_name' in folder 0 at 02_market_days.krt:83:10
+  30 function 'profit' in folder 0 at 02_market_days.krt:86:10
+  31 function 'average' in folder 0 at 02_market_days.krt:87:10
+  32 function 'summary' in folder 0 at 02_market_days.krt:90:10
+  33 routine 'play_sound' in folder 0 at 02_market_days.krt:98:16
+  34 parameter 'name' in 33 at 02_market_days.krt:98:27
+  35 routine 'weigh' in folder 0 at 02_market_days.krt:104:9
+  36 parameter 'measures' in 35 at 02_market_days.krt:104:15
+  37 routine 'check_stock' in folder 0 at 02_market_days.krt:111:9
+  38 routine 'customer_done' in folder 0 at 02_market_days.krt:118:9
+  39 area 'morning' in folder 0 at 02_market_days.krt:128:6
+  40 cue 'start' in 39 at 02_market_days.krt:131:5
+  41 cue 'bell' in 39 at 02_market_days.krt:136:5
+  42 area 'next_customer' in folder 0 at 02_market_days.krt:158:6
+  43 cue 'ned' in 42 at 02_market_days.krt:160:5
+  44 cue 'pip' in 42 at 02_market_days.krt:164:5
+  45 cue 'lady_ash' in 42 at 02_market_days.krt:168:5
+  46 area 'customer' in folder 0 at 02_market_days.krt:177:6
+  47 variable 'who' in 46 at 02_market_days.krt:178:9
+  48 variable 'budget' in 46 at 02_market_days.krt:179:9
+  49 variable 'spice' in 46 at 02_market_days.krt:180:9
+  50 variable 'offer' in 46 at 02_market_days.krt:181:9
+  51 cue 'greet' in 46 at 02_market_days.krt:185:5
+  52 cue 'talk' in 46 at 02_market_days.krt:198:5
+  53 option 'haggled' in 46 at 02_market_days.krt:215:8
+  54 area 'sold_out' in folder 0 at 02_market_days.krt:247:6
+  55 cue 'crate' in 54 at 02_market_days.krt:249:5
+  56 area 'evening' in folder 0 at 02_market_days.krt:258:6
+  57 cue 'tally' in 56 at 02_market_days.krt:260:5
+  58 area 'ending' in folder 0 at 02_market_days.krt:287:6
+  59 cue 'good_ending' in 58 at 02_market_days.krt:289:5
+  60 cue 'fair_ending' in 58 at 02_market_days.krt:300:5
+  61 cue 'poor_ending' in 58 at 02_market_days.krt:306:5
+strings 126

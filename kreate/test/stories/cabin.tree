@@ -1,0 +1,56 @@
+folders 2
+  0 .
+  1 table in 0
+declarations 51
+  0 variable 'deaths' in folder 0 at story.krt:40:5
+  1 variable 'keepsake_name' in folder 0 at story.krt:41:5
+  2 variable 'chosen' in folder 0 at story.krt:45:5
+  3 routine 'keeper_places' in folder 0 at story.krt:48:16
+  4 parameter 'kind' in 3 at story.krt:48:30
+  5 routine 'choose_card' in folder 0 at story.krt:50:16
+  6 parameter 'purpose' in 5 at story.krt:50:28
+  7 routine 'name_keepsake' in folder 0 at story.krt:52:16
+  8 routine 'lose_card' in folder 0 at story.krt:55:16
+  9 parameter 'kind' in 8 at story.krt:55:26
+  10 routine 'strengthen' in folder 0 at story.krt:56:16
+  11 parameter 'kind' in 10 at story.krt:56:27
+  12 routine 'add_keepsake' in folder 0 at story.krt:57:16
+  13 parameter 'name' in 12 at story.krt:57:29
+  14 function 'card_name' in folder 0 at story.krt:61:10
+  15 parameter 'kind' in 14 at story.krt:61:20
+  16 function 'card_count' in folder 0 at story.krt:63:10
+  17 parameter 'kind' in 16 at story.krt:63:21
+  18 parameter 'n' in 16 at story.krt:63:27
+  19 function 'candles_left' in folder 0 at story.krt:67:17
+  20 function 'deck_count' in folder 0 at story.krt:68:17
+  21 parameter 'kind' in 20 at story.krt:68:28
+  22 character 'keeper' in folder 0 at story.krt:70:11
+  23 actor 'Keeper' in 22 at story.krt:74:11
+  24 character 'wick' in folder 0 at story.krt:79:11
+  25 actor 'Wick' in 24 at story.krt:82:11
+  26 variable 'trust' in 24 at story.krt:83:9
+  27 answer 'talk' in 24 at story.krt:84:8
+  28 answer 'happen' in folder 0 at story.krt:89:4
+  29 area 'new_attempt' in folder 0 at story.krt:91:6
+  30 cue 'begin' in 29 at story.krt:93:5
+  31 answer 'happen' in folder 0 at story.krt:108:4
+  32 area 'keeper_on_sacrifice' in folder 0 at story.krt:110:6
+  33 variable 'spent' in 32 at story.krt:111:9
+  34 cue 'first_sacrifice' in 32 at story.krt:113:5
+  35 cue 'wick_spent' in 32 at story.krt:118:5
+  36 cue 'remark' in 32 at story.krt:123:5
+  37 answer 'happen' in folder 0 at story.krt:133:4
+  38 area 'keeper_after_loss' in folder 0 at story.krt:135:6
+  39 cue 'loss' in 38 at story.krt:137:5
+  40 area 'wick_talks' in folder 0 at story.krt:150:6
+  41 cue 'hello' in 40 at story.krt:152:5
+  42 cue 'chat' in 40 at story.krt:164:5
+  43 variable 'embers_rests' in folder 1 at table/table.krt:11:5
+  44 answer 'happen' in folder 1 at table/table.krt:13:4
+  45 answer 'happen' in folder 1 at table/table.krt:14:4
+  46 area 'board_opening' in folder 1 at table/table.krt:21:6
+  47 cue 'opening' in 46 at table/table.krt:23:5
+  48 area 'embers' in folder 1 at table/table.krt:37:6
+  49 cue 'warm' in 48 at table/table.krt:39:5
+  50 option 'rest' in 48 at table/table.krt:47:8
+strings 115
