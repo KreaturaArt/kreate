@@ -20,7 +20,7 @@ pub const golden_path = "test/stories";
 var text_buffer: [256 * 1024]u8 = undefined;
 
 /// Imports `entries` and builds their tree: its dump, then the diagnostics.
-fn tree_text(entries: []const Entry) ![]const u8 {
+pub fn tree_text(entries: []const Entry) ![]const u8 {
     const import_memory = try testing.allocator.alignedAlloc(
         u8,
         alignment,
@@ -47,14 +47,14 @@ fn tree_text(entries: []const Entry) ![]const u8 {
 }
 
 /// The diagnostics after the dump: the lines after `strings N`.
-fn diagnostics_of(text: []const u8) []const u8 {
+pub fn diagnostics_of(text: []const u8) []const u8 {
     const marker = "\nstrings ";
     const at = std.mem.indexOf(u8, text, marker) orelse return text;
     const end = std.mem.indexOfScalarPos(u8, text, at + 1, '\n') orelse return "";
     return text[end + 1 ..];
 }
 
-fn expect_diagnostics(entries: []const Entry, expected: []const u8) !void {
+pub fn expect_diagnostics(entries: []const Entry, expected: []const u8) !void {
     try testing.expectEqualStrings(expected, diagnostics_of(try tree_text(entries)));
 }
 

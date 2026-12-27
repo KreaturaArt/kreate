@@ -3,7 +3,8 @@
 //! expressions (M1.4.1), cues, options, asks and rows (M1.4.2), and declarations
 //! (M1.4.3); of the per-file units (M2), the unit, its byte image and its dump (M2.1),
 //! and a unit built from a file, with its diagnostics (M2.2 to M2.9); and of the linker
-//! (M3.1), a story's files and their units (M3.1.1), and its declaration tree (M3.1.2).
+//! (M3.1), a story's files and their units (M3.1.1), its declaration tree (M3.1.2) and its
+//! data files' names and enums (M3.1.3).
 
 const core = @import("core");
 const kreate_data = @import("kreate_data");
@@ -74,4 +75,6 @@ test {
     _ = @import("story_tree.zig");
     _ = @import("story_dump.zig");
     _ = @import("story_tree_test.zig");
+    _ = @import("story_data.zig");
+    _ = @import("story_data_test.zig");
 }

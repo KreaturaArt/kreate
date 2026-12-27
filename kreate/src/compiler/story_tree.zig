@@ -19,6 +19,8 @@ const unit_names = @import("unit_names.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
+const story_files = @import("story_files.zig");
+const story_data = @import("story_data.zig");
 
 const Carver = memory_carver.Carver;
 const Sink = story_diagnostics.Sink;
@@ -38,20 +40,42 @@ pub const Folder = struct {
     path: []const u8,
 };
 
+pub const Origin = enum(u8) {
+    script,
+    /// A union marked `kreate: enum` and its cases (spec §3.6.5).
+    data_union,
+    /// A map marked `kreate: enum NAME` and its keys.
+    data_map,
+};
+
 pub const Declaration = struct {
     kind: DeclarationKind,
     name: StringId,
     /// The declaration it stands in, before it, or `none` for its folder.
     scope: u32,
     folder: u32,
-    /// Its unit, in `Imported.units`.
+    /// Its file, in `Imported.listing.files`.
+    file: u32,
+    /// Its unit, in `Imported.units`, or `none` for data's.
     unit: u32,
     place: Place,
+    origin: Origin = .script,
+};
+
+/// A `.ziggy` file with its schema beside it (spec §3.6.1): a name of its folder.
+pub const DataFile = struct {
+    name: StringId,
+    folder: u32,
+    /// The document's and the schema's files, in `Imported.listing.files`.
+    document: u32,
+    schema: u32,
+    /// Whether its schema and document read and checked: else it said why.
+    read: bool = false,
 };
 
 /// What a name finds in a scope.
 pub const Target = struct {
-    kind: enum(u32) { declaration, folder },
+    kind: enum(u32) { declaration, folder, data_file },
     index: u32,
 };
 
@@ -79,6 +103,7 @@ pub const Tree = struct {
     file_folders: []const u32,
     declarations: []const Declaration,
     unit_declaration_starts: []const u32,
+    data_files: []const DataFile,
     slots: []const Slot,
     /// Whether a rule of the tree broke: such a story doesn't link.
     failed: bool,
@@ -107,11 +132,11 @@ pub const Tree = struct {
 
     /// What `name` names in `namespace`, if anything.
     pub fn find(tree: *const Tree, namespace: Namespace, name: StringId) ?Target {
-        return find_slot(tree.slots, @backingInt(namespace), name);
+        return find_in(tree.slots, @backingInt(namespace), name);
     }
 };
 
-fn find_slot(slots: []const Slot, namespace: u32, name: StringId) ?Target {
+pub fn find_in(slots: []const Slot, namespace: u32, name: StringId) ?Target {
     assert(std.math.isPowerOfTwo(slots.len));
     assert(namespace != empty_namespace);
     const mask: u32 = @intCast(slots.len - 1);
@@ -140,6 +165,9 @@ const Lengths = struct {
     declarations: u32,
     /// A folder for each file at most, and the root.
     folders: u32,
+    data_files: u32,
+    /// The longest Ziggy file: the data step's buffers hold it.
+    ziggy_bytes_max: u32,
 
     fn of(imported: *const Imported) Lengths {
         var lengths: Lengths = .{
@@ -149,6 +177,8 @@ const Lengths = struct {
             .string_bytes = 0,
             .declarations = 0,
             .folders = @intCast(imported.listing.files.len + 1),
+            .data_files = 0,
+            .ziggy_bytes_max = 0,
         };
         for (0..imported.units.len) |index| {
             const unit = imported.unit(@intCast(index));
@@ -157,14 +187,24 @@ const Lengths = struct {
             lengths.declarations += @intCast(unit.declarations.len);
         }
         // A folder's name is a piece of a file's path.
-        for (imported.listing.files) |file| lengths.string_bytes += @intCast(file.path.len);
+        for (imported.listing.files) |file| {
+            lengths.string_bytes += @intCast(file.path.len);
+            if (file.kind == .script) continue;
+            // A data name is a piece of its file, and takes two bytes at least: `a,`.
+            const bytes: u32 = @intCast(file.bytes.len);
+            lengths.string_bytes += bytes;
+            lengths.strings += bytes / 2 + 1;
+            lengths.declarations += bytes / 2 + 1;
+            lengths.data_files += @intFromBool(file.kind == .document);
+            lengths.ziggy_bytes_max = @max(lengths.ziggy_bytes_max, bytes);
+        }
         lengths.strings += lengths.folders;
         assert(lengths.strings >= lengths.folders);
         return lengths;
     }
 
     fn slots(lengths: Lengths) u32 {
-        return unit_names.slots_for(lengths.declarations + lengths.folders);
+        return unit_names.slots_for(lengths.declarations + lengths.folders + lengths.data_files);
     }
 };
 
@@ -176,7 +216,9 @@ const Buffers = struct {
     file_folders: []u32,
     declarations: []Declaration,
     unit_declaration_starts: []u32,
+    data_files: []DataFile,
     slots: []Slot,
+    data: story_data.Buffers,
 
     fn carve(carver: *Carver, lengths: Lengths) Buffers {
         const buffers: Buffers = .{
@@ -191,7 +233,9 @@ const Buffers = struct {
             .file_folders = carver.take(u32, lengths.files),
             .declarations = carver.take(Declaration, lengths.declarations),
             .unit_declaration_starts = carver.take(u32, lengths.units + 1),
+            .data_files = carver.take(DataFile, lengths.data_files),
             .slots = carver.take(Slot, lengths.slots()),
+            .data = .carve(carver, lengths.ziggy_bytes_max),
         };
         assert(carver.counting or buffers.folders.len == lengths.folders);
         assert(carver.counting or buffers.slots.len == lengths.slots());
@@ -208,16 +252,36 @@ pub fn memory_bytes(imported: *const Imported) u64 {
 }
 
 /// A tree being filled.
-const State = struct {
+pub const State = struct {
     imported: *const Imported,
     buffers: Buffers,
     strings: unit_strings.Builder,
     folders_count: u32 = 0,
     declarations_count: u32 = 0,
+    data_files_count: u32 = 0,
     sink: *Sink,
     total_before: u32,
 
-    fn insert(state: *State, namespace: u32, name: StringId, target: Target) ?Target {
+    pub fn intern(state: *State, text: []const u8) StringId {
+        // The buffers hold every unit's strings and a name for each two bytes of data.
+        return state.strings.intern(text) catch unreachable;
+    }
+
+    /// Adds `declaration` and finds it in its namespace: the declaration of that name the
+    /// namespace had, if any. Then it is reported, and the new one stays out of the table.
+    pub fn add_declaration(state: *State, declaration: Declaration) ?Target {
+        const index = state.declarations_count;
+        assert(declaration.scope == none or declaration.scope < index);
+        state.buffers.declarations[index] = declaration;
+        state.declarations_count += 1;
+        const namespace = namespace_of(state, declaration) orelse return null;
+        const target: Target = .{ .kind = .declaration, .index = index };
+        const found = state.insert(namespace, declaration.name, target) orelse return null;
+        add_duplicate(state, index, found);
+        return found;
+    }
+
+    pub fn insert(state: *State, namespace: u32, name: StringId, target: Target) ?Target {
         const slots = state.buffers.slots;
         assert(std.math.isPowerOfTwo(slots.len));
         const mask: u32 = @intCast(slots.len - 1);
@@ -258,6 +322,7 @@ pub fn build(
     add_folders(&state);
     for (0..imported.units.len) |unit| add_unit_declarations(&state, @intCast(unit));
     state.buffers.unit_declaration_starts[imported.units.len] = state.declarations_count;
+    story_data.add(&state);
     check_limits(&state);
     const buffers = state.buffers;
     return .{
@@ -268,6 +333,7 @@ pub fn build(
         .file_folders = buffers.file_folders,
         .declarations = buffers.declarations[0..state.declarations_count],
         .unit_declaration_starts = buffers.unit_declaration_starts,
+        .data_files = buffers.data_files[0..state.data_files_count],
         .slots = buffers.slots,
         .failed = sink.total() > state.total_before,
     };
@@ -336,22 +402,15 @@ fn add_unit_declarations(state: *State, unit_index: u32) void {
     const string_start = state.buffers.unit_string_starts[unit_index];
     for (unit.declarations) |local| {
         const position = unit.position(local.position);
-        const index = state.declarations_count;
-        const declaration: Declaration = .{
+        _ = state.add_declaration(.{
             .kind = local.kind_of(),
             .name = state.buffers.string_map[string_start + local.name.to_int()],
             .scope = if (local.scope.is_none()) none else start + local.scope.to_int(),
             .folder = folder,
+            .file = file,
             .unit = unit_index,
             .place = .{ .line = position.line, .column = position.column },
-        };
-        assert(declaration.scope == none or declaration.scope < index);
-        state.buffers.declarations[index] = declaration;
-        state.declarations_count += 1;
-        const namespace = namespace_of(state, declaration) orelse continue;
-        const target: Target = .{ .kind = .declaration, .index = index };
-        const found = state.insert(namespace, declaration.name, target) orelse continue;
-        add_duplicate(state, index, found);
+        });
     }
 }
 
@@ -369,9 +428,9 @@ fn namespace_of(state: *const State, declaration: Declaration) ?u32 {
 /// `'a' is already declared in this folder, at b.krt:1:5`, `'market' is already a folder
 /// in this folder`, `'.lit' is already an item of enum 'Lamp', at fair.krt:1:13` or
 /// `'.Lamp' is already an enum, at …`.
-fn add_duplicate(state: *State, index: u32, found: Target) void {
+pub fn add_duplicate(state: *State, index: u32, found: Target) void {
     const declaration = state.buffers.declarations[index];
-    const path = state.imported.listing.files[state.imported.units[declaration.unit].file].path;
+    const path = state.imported.listing.files[declaration.file].path;
     var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
     // Every message fits: two names and a path, each cut.
@@ -387,9 +446,18 @@ fn write_duplicate(
 ) std.Io.Writer.Error!void {
     const strings = state.strings.strings();
     const name = strings.get(declaration.name);
-    if (found.kind == .folder) {
-        try unit_names.write_quoted(writer, "", name);
-        return writer.writeAll(" is already a folder in this folder");
+    switch (found.kind) {
+        .declaration => {},
+        .folder => {
+            try unit_names.write_quoted(writer, "", name);
+            return writer.writeAll(" is already a folder in this folder");
+        },
+        .data_file => {
+            try unit_names.write_quoted(writer, "", name);
+            try writer.writeAll(" is already a data file in this folder, ");
+            const data_file = state.buffers.data_files[found.index];
+            return write_path(writer, state.imported.listing.files[data_file.document].path);
+        },
     }
     const first = state.buffers.declarations[found.index];
     if (declaration.kind == .@"enum" or declaration.kind == .item) {
@@ -405,8 +473,7 @@ fn write_duplicate(
         try unit_names.write_quoted(writer, "", name);
         try writer.writeAll(" is already declared in this folder");
     }
-    const first_file = state.imported.units[first.unit].file;
-    const path = state.imported.listing.files[first_file].path;
+    const path = state.imported.listing.files[first.file].path;
     try writer.writeAll(", at ");
     try write_path(writer, path);
     try writer.print(":{d}:{d}", .{ first.place.line, first.place.column });
@@ -415,7 +482,7 @@ fn write_duplicate(
 /// The longest path a message holds: a longer one is cut to its end, after `...`.
 const quoted_path_bytes_max = 96;
 
-fn write_path(writer: *std.Io.Writer, path: []const u8) std.Io.Writer.Error!void {
+pub fn write_path(writer: *std.Io.Writer, path: []const u8) std.Io.Writer.Error!void {
     assert(path.len > 0);
     if (path.len <= quoted_path_bytes_max) return writer.writeAll(path);
     var cut = path.len - (quoted_path_bytes_max - 3);

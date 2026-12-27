@@ -19,4 +19,5 @@ declarations 18
   15 cue 'cabin' in 14 at 01_last_ferry.krt:180:5
   16 area 'arrive' in folder 0 at 01_last_ferry.krt:196:6
   17 cue 'docking' in 16 at 01_last_ferry.krt:198:5
+data files 0
 strings 90

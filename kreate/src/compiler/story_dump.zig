@@ -30,10 +30,20 @@ pub fn write_tree(
         } else {
             try writer.print(" in {d}", .{declaration.scope});
         }
-        const file = imported.units[declaration.unit].file;
-        const path = imported.listing.files[file].path;
+        const path = imported.listing.files[declaration.file].path;
         const place = declaration.place;
         try writer.print(" at {s}:{d}:{d}\n", .{ path, place.line, place.column });
+    }
+    try writer.print("data files {d}\n", .{tree.data_files.len});
+    for (tree.data_files, 0..) |data_file, index| {
+        const name = tree.strings.get(data_file.name);
+        const path = imported.listing.files[data_file.document].path;
+        try writer.print("  {d} '{s}' in folder {d} at {s}\n", .{
+            index,
+            name,
+            data_file.folder,
+            path,
+        });
     }
     try writer.print("strings {d}\n", .{tree.strings.count()});
 }

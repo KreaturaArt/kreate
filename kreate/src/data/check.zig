@@ -46,7 +46,7 @@ pub const ItemName = struct {
     node: u32,
 
     /// The item's name: the key without its quotes, or the literal without its dot.
-    pub fn name(item: ItemName, document: *const Document) []const u8 {
+    pub fn spelled(item: ItemName, document: *const Document) []const u8 {
         const found = document.node(item.node);
         if (found.tag == .@"enum") return document.name(item.node);
         assert(found.tag == .entry);
@@ -594,7 +594,7 @@ test "a check finds the items a keyed map declares and the values that use them"
     try testing.expectEqual(expected.len, found.count);
     for (expected, found.list()) |want, item| {
         try testing.expectEqual(want[0], item.kind);
-        try testing.expectEqualStrings(want[1], item.name(&document));
+        try testing.expectEqualStrings(want[1], item.spelled(&document));
         try testing.expectEqualStrings("CardKind", item.enum_name);
     }
 }

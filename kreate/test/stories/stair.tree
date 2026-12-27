@@ -2,7 +2,7 @@ folders 3
   0 .
   1 depths in 0
   2 shallows in 0
-declarations 53
+declarations 65
   0 area 'bell_room' in folder 1 at depths/depths.krt:8:6
   1 cue 'bell' in 0 at depths/depths.krt:10:5
   2 area 'hidden_door' in folder 1 at depths/depths.krt:30:6
@@ -56,4 +56,19 @@ declarations 53
   50 area 'attempt_over' in folder 0 at story.krt:113:6
   51 variable 'reached' in 50 at story.krt:114:9
   52 cue 'record' in 50 at story.krt:116:5
-strings 119
+  53 enum 'RelicId' in folder 0 at relics.ziggy-schema:27:11
+  54 item 'lantern_glass' in 53 at relics.ziggy-schema:28:9
+  55 item 'salt_charm' in 53 at relics.ziggy-schema:29:9
+  56 item 'drowned_bell' in 53 at relics.ziggy-schema:30:9
+  57 item 'tide_ring' in 53 at relics.ziggy-schema:31:9
+  58 enum 'Moment' in folder 0 at game.ziggy-schema:8:11
+  59 item 'attempt_begins' in 58 at game.ziggy-schema:9:9
+  60 item 'attempt_ended' in 58 at game.ziggy-schema:10:9
+  61 enum 'Foe' in folder 0 at game.ziggy-schema:15:11
+  62 item 'pit_brutes' in 61 at game.ziggy-schema:16:9
+  63 enum 'Purpose' in folder 0 at game.ziggy-schema:21:11
+  64 item 'remove' in 63 at game.ziggy-schema:22:9
+data files 2
+  0 'events' in folder 0 at events.ziggy
+  1 'relics' in folder 0 at relics.ziggy
+strings 124

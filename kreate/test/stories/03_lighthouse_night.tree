@@ -66,4 +66,6 @@ declarations 65
   62 cue 'mara' in 50 at 03_lighthouse_night.krt:265:5
   63 cue 'tobin' in 50 at 03_lighthouse_night.krt:286:5
   64 cue 'exits' in 50 at 03_lighthouse_night.krt:300:5
+data files 1
+  0 'rooms' in folder 0 at rooms.ziggy
 strings 129

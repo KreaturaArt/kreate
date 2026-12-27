@@ -31,6 +31,8 @@ pub const Code = enum(u32) {
     limit,
     /// A file or folder outside the rules of a story's layout (spec §3.1).
     layout,
+    /// A data file or schema that breaks a rule (spec §13.2.7).
+    data,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {
         return switch (code) {

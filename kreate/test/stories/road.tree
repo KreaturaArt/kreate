@@ -1,7 +1,7 @@
 folders 2
   0 .
   1 trail in 0
-declarations 34
+declarations 55
   0 variable 'runs' in folder 0 at story.krt:35:5
   1 function 'card_name' in folder 0 at story.krt:38:10
   2 parameter 'kind' in 1 at story.krt:38:20
@@ -36,4 +36,29 @@ declarations 34
   31 cue 'stranger' in 30 at trail/trail.krt:42:5
   32 area 'campfire' in folder 1 at trail/trail.krt:54:6
   33 cue 'fire' in 32 at trail/trail.krt:56:5
-strings 90
+  34 enum 'CardKind' in folder 0 at cards.ziggy:3:5
+  35 item 'gull' in 34 at cards.ziggy:3:5
+  36 item 'crab' in 34 at cards.ziggy:4:5
+  37 item 'eel' in 34 at cards.ziggy:5:5
+  38 enum 'NodeKind' in folder 0 at events.ziggy-schema:18:11
+  39 item 'fight' in 38 at events.ziggy-schema:19:9
+  40 item 'event' in 38 at events.ziggy-schema:20:9
+  41 item 'rest' in 38 at events.ziggy-schema:21:9
+  42 item 'shop' in 38 at events.ziggy-schema:22:9
+  43 item 'boss' in 38 at events.ziggy-schema:23:9
+  44 enum 'OutcomeId' in folder 0 at outcomes.ziggy:4:5
+  45 item 'pay_toll' in 44 at outcomes.ziggy:4:5
+  46 item 'wade_across' in 44 at outcomes.ziggy:5:5
+  47 item 'take_coin' in 44 at outcomes.ziggy:6:5
+  48 item 'offer_card' in 44 at outcomes.ziggy:7:5
+  49 item 'rest_by_fire' in 44 at outcomes.ziggy:8:5
+  50 enum 'Moment' in folder 0 at game.ziggy-schema:8:11
+  51 item 'run_begins' in 50 at game.ziggy-schema:9:9
+  52 item 'node_entered' in 50 at game.ziggy-schema:10:9
+  53 item 'card_sacrificed' in 50 at game.ziggy-schema:11:9
+  54 item 'run_lost' in 50 at game.ziggy-schema:12:9
+data files 3
+  0 'cards' in folder 0 at cards.ziggy
+  1 'events' in folder 0 at events.ziggy
+  2 'outcomes' in folder 0 at outcomes.ziggy
+strings 98
