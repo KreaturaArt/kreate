@@ -161,9 +161,19 @@ pub fn add_diagnostic(
     code: unit_module.DiagnosticCode,
     message: []const u8,
 ) unit_module.Error!void {
-    const tree = context.tree;
+    assert(token < context.tree.token_starts.len);
+    return add_diagnostic_at(context, context.tree.token_starts[token], code, message);
+}
+
+/// As `add_diagnostic`, at the byte at `offset`.
+pub fn add_diagnostic_at(
+    context: *const Context,
+    offset: u32,
+    code: unit_module.DiagnosticCode,
+    message: []const u8,
+) unit_module.Error!void {
     assert(message.len > 0 and message.len <= unit_module.message_bytes_max);
-    const offset = tree.token_starts[token];
+    assert(offset <= context.tree.source.len);
     const place = context.line_starts.place(offset);
     const position = try context.builder.add_position(.{
         .offset = offset,

@@ -26,8 +26,8 @@ const Buffers = unit_module.Buffers;
 pub const magic = "KREATEUN";
 /// Goes up with every change to the header, a section or a record. 1: strings, positions.
 /// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes. 5: references. 6: the
-/// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement.
-pub const format_version: u32 = 8;
+/// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
+pub const format_version: u32 = 9;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
