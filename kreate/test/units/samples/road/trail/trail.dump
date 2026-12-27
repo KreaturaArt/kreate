@@ -115,4 +115,14 @@ offers 8
   7 option 7
 conditions 1
   0 wants at 15:9
+areas 4
+  0 decl 0 "toll_bridge" event variables 0+0 cues 0+1
+  1 decl 2 "drowned_shrine" event variables 0+0 cues 1+1
+  2 decl 4 "card_reader" event variables 0+0 cues 2+1
+  3 decl 6 "campfire" event variables 0+0 cues 3+1
+characters 0
+actors 0
+answers 0
+answer areas 0
+story tags 0
 routines 0

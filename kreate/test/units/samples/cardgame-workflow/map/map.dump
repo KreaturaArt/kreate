@@ -190,4 +190,16 @@ conditions 3
   0 needs at 31:5
   1 needs at 37:5
   2 wants at 56:9
+areas 4
+  0 decl 4 "arrival" bark variables 1+1 cues 0+3
+  1 decl 9 "ferry" event variables 0+0 cues 3+1
+  2 decl 11 "moth_glade" event variables 0+0 cues 4+1
+  3 decl 13 "campfire" event variables 0+0 cues 5+1
+characters 0
+actors 0
+answers 1
+  0 decl 3 "happen" event 5 key 3 areas 0+1
+answer areas 1
+  0 reference 4
+story tags 0
 routines 0

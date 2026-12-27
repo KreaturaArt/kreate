@@ -40,7 +40,7 @@ strings 39
   36 "name"
   37 "salt_charm"
   38 "attempt_ended"
-positions 66
+positions 68
   0 43:5 @2472
   1 44:5 @2489
   2 47:5 @2594
@@ -103,10 +103,12 @@ positions 66
   59 111:4 @4671
   60 117:5 @4769
   61 117:20 @4784
-  62 94:5 @4196
-  63 97:5 @4292
-  64 100:5 @4382
-  65 101:9 @4420
+  62 36:1 @2240
+  63 37:1 @2267
+  64 94:5 @4196
+  65 97:5 @4292
+  66 100:5 @4382
+  67 101:9 @4420
 diagnostics 0, 0 dropped
 declarations 33
   0 variable "attempts" in folder at 43:5
@@ -200,6 +202,22 @@ offers 3
   2 option 2
 conditions 1
   0 needs at 101:9
+areas 2
+  0 decl 27 "morrow_greets" variables 0+0 cues 0+1
+  1 decl 30 "attempt_over" variables 3+1 cues 1+1
+characters 1
+  0 decl 24 "morrow" actor 0 variables 0+0 answers 0+0 cues 0+0
+actors 1
+  0 decl 25 "Morrow" handle "Morrow" of character 0
+answers 2
+  0 decl 26 "happen" event 6 key 4 areas 0+1
+  1 decl 29 "happen" event 26 key 24 areas 1+1
+answer areas 2
+  0 reference 5
+  1 reference 25
+story tags 2
+  0 at 36:1
+  1 at 37:1
 routines 7
   0 decl 10 "lose_hp" extern parameters 1
   1 decl 12 "heal" extern parameters 1

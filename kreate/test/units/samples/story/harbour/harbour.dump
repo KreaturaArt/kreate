@@ -125,4 +125,15 @@ offers 7
 conditions 2
   0 needs at 59:9
   1 needs at 68:9
+areas 1
+  0 decl 4 "talk_mara" variables 0+0 cues 0+2
+characters 1
+  0 decl 0 "mara" actor 0 variables 0+1 answers 0+1 cues 0+0
+actors 1
+  0 decl 1 "Mara" handle "Mara" of character 0
+answers 1
+  0 decl 3 "talk" event 1 areas 0+1
+answer areas 1
+  0 reference 0
+story tags 0
 routines 0

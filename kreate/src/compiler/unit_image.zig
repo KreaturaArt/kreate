@@ -32,8 +32,9 @@ pub const magic = "KREATEUN";
 /// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes. 5: references. 6: the
 /// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
-/// 12: cues, options, asks, offers, conditions.
-pub const format_version: u32 = 12;
+/// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
+/// tags.
+pub const format_version: u32 = 13;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -190,6 +191,29 @@ const record_layouts = .{
     .{ unit_tables.Ask, 12, .{ .{ "position", 0 }, .{ "offers", 4 } } },
     .{ unit_tables.Offer, 8, .{ .{ "kind", 0 }, .{ "index", 4 } } },
     .{ unit_tables.Condition, 16, .{ .{ "position", 0 }, .{ "kind", 4 }, .{ "code", 8 } } },
+    .{ unit_tables.Area, 24, .{
+        .{ "declaration", 0 },
+        .{ "flags", 4 },
+        .{ "variables", 8 },
+        .{ "cues", 16 },
+    } },
+    .{ unit_tables.Character, 40, .{
+        .{ "declaration", 0 },
+        .{ "name", 4 },
+        .{ "actor", 12 },
+        .{ "variables", 16 },
+        .{ "answers", 24 },
+        .{ "cues", 32 },
+    } },
+    .{ unit_tables.Actor, 12, .{ .{ "declaration", 0 }, .{ "handle", 4 }, .{ "character", 8 } } },
+    .{ unit_tables.Answer, 24, .{
+        .{ "declaration", 0 },
+        .{ "event", 4 },
+        .{ "key", 8 },
+        .{ "key_item", 12 },
+        .{ "areas", 16 },
+    } },
+    .{ unit_tables.StoryTag, 12, .{ .{ "position", 0 }, .{ "text", 4 } } },
     .{ unit_tables.Routine, 20, .{
         .{ "declaration", 0 },
         .{ "flags", 4 },

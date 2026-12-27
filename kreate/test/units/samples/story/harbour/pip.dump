@@ -56,4 +56,12 @@ offers 2
 conditions 2
   0 needs at 35:9
   1 needs at 45:9
+areas 0
+characters 1
+  0 decl 0 "pip" actor 0 variables 0+0 answers 0+0 cues 0+2
+actors 1
+  0 decl 1 "Pip" handle "Pip" of character 0
+answers 0
+answer areas 0
+story tags 0
 routines 0

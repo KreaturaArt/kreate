@@ -13,10 +13,9 @@ const unit_references = @import("unit_references.zig");
 const Error = unit_module.Error;
 const Context = unit_references.Context;
 const PositionIndex = unit_module.PositionIndex;
-const Range = unit_module.unit_tables.Range;
-
-/// A node's word in `node_records` when it has no record.
-pub const no_record: u32 = std.math.maxInt(u32);
+const unit_tables = unit_module.unit_tables;
+const Range = unit_tables.Range;
+const no_record = unit_tables.no_record;
 
 pub fn build(context: *const Context) Error!void {
     const tree = context.tree;
@@ -32,8 +31,19 @@ pub fn build(context: *const Context) Error!void {
                 .declaration = context.node_declarations[index],
                 .value = .empty,
             }),
-            .cue => try add_cue(context, index),
             .ask => try add_ask(context, index),
+            .area => try add_area(context, index),
+            .character => try add_character(context, index),
+            // A character's actor is written with it.
+            .prop => context.node_records[index] = try add_actor(context, index, no_record),
+            .answer => try add_answer(context, index),
+            // A tag of the file's own is a story tag; one elsewhere is a row's.
+            .tag => if (context.node_parents[index] == 0) {
+                context.node_records[index] = try context.builder.add_record(.story_tags, .{
+                    .position = try token_position(context, tree.node_main_tokens[index]),
+                    .text = .empty,
+                });
+            },
             .@"enum" => try add_enum(context, index),
             .function, .function_table => try add_function(context, index),
             .routine => try add_routine(context, index),
@@ -111,6 +121,130 @@ fn add_routine(context: *const Context, index: ast.NodeIndex) Error!void {
         .flags = .{ .@"extern" = external, .wait = wait, .body = body },
         .parameters_count = parameters_count(context, index, parameters),
         .body = .empty,
+    });
+}
+
+/// The records of the `tag` nodes among `items`, which must be contiguous.
+fn records_of(context: *const Context, items: []const ast.NodeIndex, tag: ast.Node.Tag) Range {
+    var range: Range = .empty;
+    for (items) |item| {
+        if (context.tree.node_tags[item] != tag) continue;
+        const record = context.node_records[item];
+        if (record == no_record) continue;
+        if (range.count == 0) range.start = record;
+        assert(record == range.start + range.count);
+        range.count += 1;
+    }
+    if (range.count == 0) range.start = 0;
+    return range;
+}
+
+/// The cues among `items`, of an area or a character: each cue's record is written here.
+fn add_cues(context: *const Context, items: []const ast.NodeIndex) Error!Range {
+    const builder = context.builder;
+    const start = builder.records_count(.cues);
+    for (items) |item| {
+        if (context.node_blocks[item] == unit_references.skipped) continue;
+        if (context.tree.node_tags[item] == .cue) try add_cue(context, item);
+    }
+    const count = builder.records_count(.cues) - start;
+    return if (count == 0) .empty else .{ .start = start, .count = count };
+}
+
+fn add_area(context: *const Context, index: ast.NodeIndex) Error!void {
+    const tree = context.tree;
+    const node = tree.node(index);
+    assert(node.tag == .area);
+    const items = tree.list(node.data.lhs);
+    const named = tree.token_tags[node.main_token + 1] == .identifier;
+    const bark = named and tree.token_tags[node.main_token + 2] == .keyword_bark;
+    const word = if (node.data.rhs == ast.none) "" else tree.token_text(node.data.rhs);
+    const cues = try add_cues(context, items);
+    context.node_records[index] = try context.builder.add_record(.areas, .{
+        .declaration = context.node_declarations[index],
+        .flags = .{
+            .bark = bark,
+            .shuffle = std.mem.eql(u8, word, "@shuffle"),
+            // `@event` with `bark` is an error (unit_builtins.zig).
+            .event = !bark and std.mem.eql(u8, word, "@event"),
+        },
+        .variables = records_of(context, items, .@"var"),
+        .cues = cues,
+    });
+}
+
+fn add_character(context: *const Context, index: ast.NodeIndex) Error!void {
+    const tree = context.tree;
+    const builder = context.builder;
+    const items = tree.list(tree.node_data[index].lhs);
+    const character = builder.records_count(.characters);
+    var actor = no_record;
+    for (items) |item| {
+        if (context.node_blocks[item] == unit_references.skipped) continue;
+        // A second `actor` line is a syntax error.
+        if (tree.node_tags[item] == .actor and actor == no_record) {
+            actor = try add_actor(context, item, character);
+            context.node_records[item] = actor;
+        }
+    }
+    const cues = try add_cues(context, items);
+    const added = try builder.add_record(.characters, .{
+        .declaration = context.node_declarations[index],
+        .name = .empty,
+        .actor = actor,
+        .variables = records_of(context, items, .@"var"),
+        .answers = records_of(context, items, .answer),
+        .cues = cues,
+    });
+    assert(added == character);
+    context.node_records[index] = character;
+}
+
+/// A prop, whose handle follows its name, or the actor of the character that gets record
+/// `character`, whose handle follows its keyword.
+fn add_actor(context: *const Context, index: ast.NodeIndex, character: u32) Error!u32 {
+    const tree = context.tree;
+    const node = tree.node(index);
+    const token = node.main_token + @as(u32, if (node.tag == .prop) 2 else 1);
+    var handle = unit_module.empty_string;
+    if (token < tree.token_tags.len and tree.token_tags[token] == .string) {
+        const text = tree.token_text(token);
+        assert(text.len >= 2);
+        handle = try context.builder.strings.intern(text[1 .. text.len - 1]);
+    }
+    assert((node.tag == .prop) == (character == no_record));
+    return context.builder.add_record(.actors, .{
+        .declaration = context.node_declarations[index],
+        .handle = handle,
+        .character = character,
+    });
+}
+
+fn add_answer(context: *const Context, index: ast.NodeIndex) Error!void {
+    const tree = context.tree;
+    const builder = context.builder;
+    const node = tree.node(index);
+    assert(node.tag == .answer);
+    var key: unit_module.ReferenceIndex = .none;
+    var key_item: unit_module.ReferenceIndex = .none;
+    if (node.data.lhs != ast.none and tree.node_tags[node.data.lhs] == .answer_key) {
+        const answer_key = tree.node(node.data.lhs);
+        key = context.node_references[answer_key.data.lhs];
+        if (answer_key.data.rhs != ast.none) {
+            key_item = context.node_references[answer_key.data.rhs];
+        }
+    }
+    const start = builder.records_count(.answer_areas);
+    for (tree.list(node.data.rhs)) |path| {
+        const reference = context.node_references[path];
+        if (!reference.is_none()) _ = try builder.add_record(.answer_areas, reference);
+    }
+    context.node_records[index] = try builder.add_record(.answers, .{
+        .declaration = context.node_declarations[index],
+        .event = context.node_references[index],
+        .key = key,
+        .key_item = key_item,
+        .areas = .{ .start = start, .count = builder.records_count(.answer_areas) - start },
     });
 }
 

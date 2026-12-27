@@ -819,6 +819,13 @@ conditions 27
   24 needs at 296:9
   25 needs at 302:9
   26 needs at 306:9
+areas 1
+  0 decl 50 "lighthouse" variables 0+0 cues 0+12
+characters 0
+actors 0
+answers 0
+answer areas 0
+story tags 0
 routines 3
   0 decl 37 "learn" body parameters 1
   1 decl 48 "advance_world" body parameters 0

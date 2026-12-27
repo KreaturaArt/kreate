@@ -17,6 +17,11 @@ const unit_module = @import("unit.zig");
 
 const DeclarationIndex = unit_module.DeclarationIndex;
 const PositionIndex = unit_module.PositionIndex;
+const ReferenceIndex = unit_module.ReferenceIndex;
+const StringId = unit_module.StringId;
+
+/// A record index's word where there is no record.
+pub const no_record: u32 = std.math.maxInt(u32);
 
 /// Records `start` to `start + count` of another table.
 pub const Range = extern struct {
@@ -193,6 +198,61 @@ pub const Condition = extern struct {
     }
 };
 
+pub const AreaFlags = packed struct(u32) {
+    /// A bark area (spec §8.8).
+    bark: bool,
+    /// Its play word: `@shuffle` or `@event` (spec §4.6).
+    shuffle: bool,
+    event: bool,
+    unused: u29 = 0,
+};
+
+/// `area NAME [bark] [@shuffle | @event]` (spec §4.6). Its cues' records are written with it.
+pub const Area = extern struct {
+    declaration: DeclarationIndex,
+    flags: AreaFlags,
+    variables: Range,
+    cues: Range,
+};
+
+/// `character NAME` (spec §4.9). Its cues' records are written with it.
+pub const Character = extern struct {
+    declaration: DeclarationIndex,
+    /// The name line, `| Old Hilde`.
+    name: CodeRange,
+    /// Its `actor` line's record, or `no_record` for an offstage character.
+    actor: u32,
+    variables: Range,
+    answers: Range,
+    cues: Range,
+};
+
+/// A prop, `actor NAME "handle"`, or a character's `actor "handle"` (spec §4.9, §4.10).
+pub const Actor = extern struct {
+    declaration: DeclarationIndex,
+    handle: StringId,
+    /// The character whose actor it is, or `no_record` for a prop.
+    character: u32,
+};
+
+/// `on EVENT [(key)]: a or b` (spec §4.11). Its areas follow the areas of the answer before.
+pub const Answer = extern struct {
+    declaration: DeclarationIndex,
+    event: ReferenceIndex,
+    /// The key's path or item, or `none` without a key.
+    key: ReferenceIndex,
+    /// The item after a key's path, `(board, .lantern)`, or `none`.
+    key_item: ReferenceIndex,
+    /// In `answer_areas`.
+    areas: Range,
+};
+
+/// A tag at the top of `story.krt` (spec §3.7).
+pub const StoryTag = extern struct {
+    position: PositionIndex,
+    text: CodeRange,
+};
+
 pub const Table = enum {
     variables,
     enums,
@@ -205,6 +265,13 @@ pub const Table = enum {
     asks,
     offers,
     conditions,
+    areas,
+    characters,
+    actors,
+    answers,
+    /// Each answer's areas, in priority order: their references.
+    answer_areas,
+    story_tags,
 
     pub fn Element(comptime table: Table) type {
         return switch (table) {
@@ -219,19 +286,27 @@ pub const Table = enum {
             .asks => Ask,
             .offers => Offer,
             .conditions => Condition,
+            .areas => Area,
+            .characters => Character,
+            .actors => Actor,
+            .answers => Answer,
+            .answer_areas => ReferenceIndex,
+            .story_tags => StoryTag,
         };
     }
 
     /// The fewest source bytes a record of the table stands for, with what separates it
     /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`, `function a=1`,
     /// `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` with `end ask`,
-    /// `,a` in a `with` line, `needs a`.
+    /// `,a` in a `with` line, `needs a`, `area a` with `end area`, `character a` with its
+    /// name line, `actor a "b"`, `on a:b`, `|a` and ` or a` in an `on` line, `#a`.
     fn record_bytes_min(table: Table) u32 {
         return switch (table) {
             .variables, .enums, .functions, .routines, .cues, .asks => 8,
+            .areas, .characters, .actors => 8,
             .items, .options => 3,
-            .arms, .conditions => 4,
-            .offers => 2,
+            .arms, .conditions, .answers => 4,
+            .offers, .answer_areas, .story_tags => 2,
         };
     }
 };
@@ -307,7 +382,11 @@ pub fn buffers_of(storage: anytype, lengths: Lengths) Buffers {
 comptime {
     for (tables) |table| {
         const Record = table.Element();
-        assert(@typeInfo(Record).@"struct".layout == .@"extern");
         assert(@sizeOf(Record) % 4 == 0);
+        switch (@typeInfo(Record)) {
+            .@"struct" => |info| assert(info.layout == .@"extern"),
+            .@"enum" => |info| assert(info.tag_type == u32),
+            else => unreachable,
+        }
     }
 }

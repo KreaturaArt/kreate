@@ -571,6 +571,18 @@ conditions 5
   2 needs at 235:9
   3 needs at 290:5
   4 needs at 301:5
+areas 6
+  0 decl 39 "morning" variables 0+0 cues 0+2
+  1 decl 42 "next_customer" shuffle variables 0+0 cues 2+3
+  2 decl 46 "customer" variables 9+4 cues 5+2
+  3 decl 54 "sold_out" variables 0+0 cues 7+1
+  4 decl 56 "evening" variables 0+0 cues 8+1
+  5 decl 58 "ending" variables 0+0 cues 9+3
+characters 0
+actors 0
+answers 0
+answer areas 0
+story tags 0
 routines 4
   0 decl 33 "play_sound" extern parameters 1
   1 decl 35 "weigh" body parameters 1

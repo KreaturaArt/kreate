@@ -133,4 +133,16 @@ offers 2
   0 option 0
   1 option 1
 conditions 0
+areas 2
+  0 decl 3 "board_opening" variables 0+0 cues 0+1
+  1 decl 5 "embers" variables 0+0 cues 1+1
+characters 0
+actors 0
+answers 2
+  0 decl 1 "happen" event 2 key 0 areas 0+1
+  1 decl 2 "happen" event 5 key 3 areas 1+1
+answer areas 2
+  0 reference 1
+  1 reference 4
+story tags 0
 routines 0

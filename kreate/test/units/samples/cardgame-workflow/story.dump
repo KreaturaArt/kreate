@@ -17,7 +17,7 @@ strings 16
   13 "CardKind"
   14 "plural"
   15 "map"
-positions 29
+positions 31
   0 33:5 @1934
   1 38:10 @2211
   2 38:21 @2222
@@ -47,6 +47,8 @@ positions 29
   26 64:27 @3008
   27 64:4 @2985
   28 69:5 @3060
+  29 28:1 @1731
+  30 29:1 @1753
 diagnostics 0, 0 dropped
 declarations 12
   0 variable "attempts" in folder at 33:5
@@ -93,4 +95,20 @@ options 0
 asks 0
 offers 0
 conditions 0
+areas 2
+  0 decl 7 "attempt_begins" variables 0+0 cues 0+1
+  1 decl 10 "attempt_lost" variables 0+0 cues 1+1
+characters 1
+  0 decl 4 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0
+actors 1
+  0 decl 5 "Hollis" handle "Hollis" of character 0
+answers 2
+  0 decl 6 "happen" event 6 key 4 areas 0+1
+  1 decl 9 "happen" event 15 key 13 areas 1+1
+answer areas 2
+  0 reference 5
+  1 reference 14
+story tags 2
+  0 at 28:1
+  1 at 29:1
 routines 0

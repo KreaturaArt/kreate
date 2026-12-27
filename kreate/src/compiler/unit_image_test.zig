@@ -386,6 +386,91 @@ test "the cues', options', asks', offers' and conditions' faults" {
     }, error.InvalidCondition);
 }
 
+test "the areas', characters', actors', answers' and story tags' faults" {
+    const tables_source =
+        \\# title: T
+        \\actor gate "Gate"
+        \\on enter(gate, .x): a or b
+        \\area a bark @shuffle
+        \\    var v = 1
+        \\    cue c
+        \\    end cue
+        \\end area
+        \\character m
+        \\    | M
+        \\    actor "M"
+        \\    var w = 2
+        \\    on talk: a
+        \\    cue s side
+        \\    end cue
+        \\end character
+        \\
+    ;
+    // Declarations: 0 gate, 1 enter, 2 a, 3 v, 4 c, 5 m, 6 M, 7 w, 8 talk, 9 s.
+    const unit = try build_testing.build("a.krt", tables_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    // An area's words: declaration, flags, variables, cues.
+    try expect_table_faults(image, &.{
+        .{ .table = .areas, .record = 0, .word = 0, .value = 5 }, // a character
+        .{ .table = .areas, .record = 0, .word = 1, .value = 5 }, // bark and @event
+        .{ .table = .areas, .record = 0, .word = 1, .value = 8 }, // an unknown flag
+        .{ .table = .areas, .record = 0, .word = 2, .value = 1 }, // the character's variable
+        .{ .table = .areas, .record = 0, .word = 5, .value = 2 }, // the character's cue
+    }, error.InvalidArea);
+    // A character's: declaration, name, actor, variables, answers, cues.
+    try expect_table_faults(image, &.{
+        .{ .table = .characters, .record = 0, .word = 0, .value = 2 }, // an area
+        .{ .table = .characters, .record = 0, .word = 2, .value = 1 }, // code
+        .{ .table = .characters, .record = 0, .word = 3, .value = 0 }, // the prop
+        .{ .table = .characters, .record = 0, .word = 3, .value = 5 }, // past the actors
+        .{ .table = .characters, .record = 0, .word = 6, .value = 0 }, // the folder's answer
+        .{ .table = .characters, .record = 0, .word = 8, .value = 0 }, // the area's cue
+        .{ .table = .areas, .record = 0, .word = 5, .value = 0 }, // a cue no owner holds
+    }, error.InvalidCharacter);
+    // An actor's: declaration, handle, character.
+    try expect_table_faults(image, &.{
+        .{ .table = .actors, .record = 0, .word = 0, .value = 6 }, // a character's actor
+        .{ .table = .actors, .record = 0, .word = 1, .value = 999 }, // past the strings
+        .{ .table = .actors, .record = 0, .word = 2, .value = 0 }, // not the character's
+        .{ .table = .actors, .record = 1, .word = 0, .value = 0 }, // the prop
+    }, error.InvalidActor);
+    const answer = unit.tables.answers[0];
+    const event = @backingInt(answer.event);
+    const key = @backingInt(answer.key);
+    const key_item = @backingInt(answer.key_item);
+    // An answer's: declaration, event, key, key item, areas.
+    try expect_table_faults(image, &.{
+        .{ .table = .answers, .record = 0, .word = 0, .value = 2 }, // an area
+        .{ .table = .answers, .record = 0, .word = 1, .value = key }, // a key, not an event
+        .{ .table = .answers, .record = 0, .word = 2, .value = event }, // an event, not a key
+        .{ .table = .answers, .record = 0, .word = 3, .value = event }, // nor an item
+        .{ .table = .answers, .record = 1, .word = 3, .value = key_item }, // an item, no key
+        .{ .table = .answers, .record = 0, .word = 4, .value = 1 }, // not where areas start
+        .{ .table = .answers, .record = 1, .word = 5, .value = 0 }, // an area no answer holds
+        .{ .table = .answer_areas, .record = 0, .word = 0, .value = event }, // no area
+    }, error.InvalidAnswer);
+    // A story tag's: position, text.
+    try expect_table_faults(image, &.{
+        .{ .table = .story_tags, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
+        .{ .table = .story_tags, .record = 0, .word = 2, .value = 1 }, // code
+    }, error.InvalidStoryTag);
+}
+
+test "a unit with errors in its structure loads: an actor line twice, or outside a character" {
+    const sources = [_][]const u8{
+        "character m\n    | M\n    actor \"A\"\n    actor \"B\"\nend character\n",
+        "actor \"W\"\ncue c\nend cue\ndo ? Go\n",
+    };
+    for (sources) |text| {
+        const unit = try build_testing.build("a.krt", text);
+        try testing.expect(unit.diagnostics.len > 0);
+        const loaded = try load(try image_of(&unit));
+        try unit_testing.expect_equal_units(&unit, &loaded);
+    }
+}
+
 test "the references' faults: form, path, scope, detail, position" {
     const unit = try hand_built();
     const image = try image_of(&unit);

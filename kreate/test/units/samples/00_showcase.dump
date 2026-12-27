@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 36
+strings 37
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -37,7 +37,8 @@ strings 36
   33 "call"
   34 "false"
   35 "true"
-positions 88
+  36 "MarketGate"
+positions 89
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -119,13 +120,14 @@ positions 88
   78 72:37 @1985
   79 72:44 @1992
   80 78:9 @2083
-  81 16:5 @486
-  82 17:5 @512
-  83 54:9 @1476
-  84 55:13 @1492
-  85 58:13 @1593
-  86 59:17 @1655
-  87 63:9 @1783
+  81 4:1 @179
+  82 16:5 @486
+  83 17:5 @512
+  84 54:9 @1476
+  85 55:13 @1492
+  86 58:13 @1593
+  87 59:17 @1655
+  88 63:9 @1783
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -247,6 +249,26 @@ offers 4
   3 join 44
 conditions 1
   0 wants at 59:17
+areas 3
+  0 decl 23 "stall" variables 3+1 cues 1+1
+  1 decl 27 "square" shuffle variables 4+1 cues 2+1
+  2 decl 30 "crowd" bark variables 0+0 cues 3+1
+characters 1
+  0 decl 18 "wren" actor 1 variables 0+0 answers 1+2 cues 0+1
+actors 2
+  0 decl 16 "gate" handle "MarketGate"
+  1 decl 19 "Wren" handle "Wren" of character 0
+answers 3
+  0 decl 17 "enter" event 11 key 8 areas 0+2
+  1 decl 20 "use" event 14 key 12 areas 2+1
+  2 decl 21 "near" event 16 areas 3+1
+answer areas 4
+  0 reference 9
+  1 reference 10
+  2 reference 13
+  3 reference 15
+story tags 1
+  0 at 4:1
 routines 2
   0 decl 12 "weigh" body parameters 1
   1 decl 14 "play_sound" extern parameters 1

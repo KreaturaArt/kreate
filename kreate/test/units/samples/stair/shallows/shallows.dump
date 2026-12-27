@@ -190,4 +190,18 @@ offers 8
 conditions 2
   0 wants at 27:9
   1 wants at 74:17
+areas 4
+  0 decl 3 "sunken_chapel" variables 1+1 cues 0+1
+  1 decl 6 "mirror_pool" variables 0+0 cues 1+1
+  2 decl 8 "wager_pit" variables 0+0 cues 2+1
+  3 decl 14 "brute_taunts" bark shuffle variables 0+0 cues 3+1
+characters 1
+  0 decl 11 "brute" actor 0 variables 0+0 answers 0+1 cues 0+0
+actors 1
+  0 decl 12 "Brute" handle "Brute" of character 0
+answers 1
+  0 decl 13 "talk" event 32 areas 0+1
+answer areas 1
+  0 reference 31
+story tags 0
 routines 0

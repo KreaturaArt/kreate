@@ -38,6 +38,21 @@ pub const Fault = error{
     /// A position out of range, an unknown kind, code, or ranges that don't tile the
     /// conditions.
     InvalidCondition,
+    /// A declaration that isn't an area, unknown or clashing flags, or variables or cues
+    /// out of range or of another owner.
+    InvalidArea,
+    /// A declaration that isn't a character, code, an actor that isn't its own, or
+    /// variables, answers or cues out of range or of another owner; or cues the areas and
+    /// characters don't tile.
+    InvalidCharacter,
+    /// A declaration of another kind than its character says, a handle out of range, or a
+    /// character whose actor it isn't.
+    InvalidActor,
+    /// A declaration that isn't an answer, a reference out of range or of another form, or
+    /// areas that don't follow the answer before.
+    InvalidAnswer,
+    /// A position out of range, or code.
+    InvalidStoryTag,
 };
 
 pub fn check(unit: *const Unit) Fault!void {
@@ -50,6 +65,14 @@ pub fn check(unit: *const Unit) Fault!void {
     try check_functions(unit);
     try check_cues(unit);
     try check_offers(unit);
+    try check_areas(unit);
+    try check_characters(unit);
+    try check_answers(unit);
+    for (unit.tables.story_tags) |tag| {
+        if (!has_position(unit, tag.position) or !tag.text.is_empty()) {
+            return error.InvalidStoryTag;
+        }
+    }
     for (unit.tables.routines) |routine| {
         const flags = routine.flags;
         if (!declares(unit, routine.declaration, .routine)) return error.InvalidRoutine;
@@ -96,6 +119,113 @@ fn check_functions(unit: *const Unit) Fault!void {
         next += function.arms.count;
     }
     if (next != arms.len) return error.InvalidFunction;
+}
+
+/// Whether `range` is inside `records` and each record's declaration stands in `owner`.
+fn owns(
+    unit: *const Unit,
+    owner: DeclarationIndex,
+    comptime Record: type,
+    records: []const Record,
+    range: unit_tables.Range,
+) bool {
+    if (!range.fits(records.len)) return false;
+    for (records[range.start..][0..range.count]) |record| {
+        if (!stands_in(unit, record.declaration, owner)) return false;
+    }
+    return true;
+}
+
+fn check_areas(unit: *const Unit) Fault!void {
+    const tables = &unit.tables;
+    for (tables.areas) |area| {
+        const flags = area.flags;
+        if (!declares(unit, area.declaration, .area)) return error.InvalidArea;
+        if (flags.unused != 0) return error.InvalidArea;
+        if (flags.event and (flags.bark or flags.shuffle)) return error.InvalidArea;
+        const owner = area.declaration;
+        const Variable = unit_tables.Variable;
+        if (!owns(unit, owner, Variable, tables.variables, area.variables)) {
+            return error.InvalidArea;
+        }
+        if (!owns(unit, owner, unit_tables.Cue, tables.cues, area.cues)) return error.InvalidArea;
+    }
+    const Area = unit_tables.Area;
+    const Character = unit_tables.Character;
+    if (!tiles(Area, tables.areas, "cues", Character, tables.characters, tables.cues.len)) {
+        return error.InvalidCharacter;
+    }
+}
+
+/// Characters and actors, each character's actor naming it back.
+fn check_characters(unit: *const Unit) Fault!void {
+    const tables = &unit.tables;
+    for (tables.characters, 0..) |character, index| {
+        const owner = character.declaration;
+        if (!declares(unit, owner, .character)) return error.InvalidCharacter;
+        if (!character.name.is_empty()) return error.InvalidCharacter;
+        if (character.actor != unit_tables.no_record) {
+            if (character.actor >= tables.actors.len) return error.InvalidCharacter;
+            const actor = tables.actors[character.actor];
+            if (actor.character != index) return error.InvalidCharacter;
+        }
+        const variables = tables.variables;
+        const fits = owns(unit, owner, unit_tables.Variable, variables, character.variables) and
+            owns(unit, owner, unit_tables.Answer, tables.answers, character.answers) and
+            owns(unit, owner, unit_tables.Cue, tables.cues, character.cues);
+        if (!fits) return error.InvalidCharacter;
+    }
+    for (tables.actors, 0..) |actor, index| {
+        if (actor.handle.is_none() or actor.handle.to_int() >= unit.strings.count()) {
+            return error.InvalidActor;
+        }
+        if (actor.character == unit_tables.no_record) {
+            if (!declares(unit, actor.declaration, .prop)) return error.InvalidActor;
+            continue;
+        }
+        if (actor.character >= tables.characters.len) return error.InvalidActor;
+        const character = tables.characters[actor.character];
+        if (character.actor != index) return error.InvalidActor;
+        if (!declares(unit, actor.declaration, .actor)) return error.InvalidActor;
+        if (!stands_in(unit, actor.declaration, character.declaration)) return error.InvalidActor;
+    }
+}
+
+/// Whether `reference` is one of the unit's, of one of `forms`, or `none` when `optional`.
+fn refers(
+    unit: *const Unit,
+    reference: unit_module.ReferenceIndex,
+    forms: []const unit_module.ReferenceForm,
+    optional: bool,
+) bool {
+    assert(forms.len > 0);
+    if (reference.is_none()) return optional;
+    if (reference.to_int() >= unit.references.len) return false;
+    const form = unit.references[reference.to_int()].form_of();
+    for (forms) |allowed| {
+        if (form == allowed) return true;
+    }
+    return false;
+}
+
+fn check_answers(unit: *const Unit) Fault!void {
+    const tables = &unit.tables;
+    for (tables.answer_areas) |area| {
+        if (!refers(unit, area, &.{.answer_area}, false)) return error.InvalidAnswer;
+    }
+    var next: u32 = 0;
+    for (tables.answers) |answer| {
+        if (!declares(unit, answer.declaration, .answer)) return error.InvalidAnswer;
+        if (!refers(unit, answer.event, &.{.event}, false)) return error.InvalidAnswer;
+        if (!refers(unit, answer.key, &.{ .answer_key, .item }, true)) return error.InvalidAnswer;
+        if (!refers(unit, answer.key_item, &.{.item}, true)) return error.InvalidAnswer;
+        if (answer.key.is_none() and !answer.key_item.is_none()) return error.InvalidAnswer;
+        if (answer.areas.start != next or !answer.areas.fits(tables.answer_areas.len)) {
+            return error.InvalidAnswer;
+        }
+        next += answer.areas.count;
+    }
+    if (next != tables.answer_areas.len) return error.InvalidAnswer;
 }
 
 fn has_position(unit: *const Unit, position: unit_module.PositionIndex) bool {

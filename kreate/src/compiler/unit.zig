@@ -20,6 +20,7 @@ pub const unit_tables = @import("unit_tables.zig");
 pub const Table = unit_tables.Table;
 
 pub const StringId = unit_strings.StringId;
+pub const empty_string = unit_strings.empty;
 pub const Strings = unit_strings.Strings;
 pub const PositionIndex = core.Index("position");
 pub const DeclarationIndex = core.Index("declaration");

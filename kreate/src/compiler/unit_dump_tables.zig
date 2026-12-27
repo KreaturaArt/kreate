@@ -35,6 +35,8 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
     }
     try write_functions(unit, writer);
     try write_cues(unit, writer);
+    try write_areas(unit, writer);
+    try write_answers(unit, writer);
     try writer.print("routines {d}\n", .{tables.routines.len});
     for (tables.routines, 0..) |routine, index| {
         try writer.print("  {d} ", .{index});
@@ -116,6 +118,70 @@ fn write_offers(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try writer.print("  {d} {t}", .{ index, condition.kind_of() });
         try write_position(unit, writer, condition.position);
         try write_code(writer, " code", condition.code);
+        try writer.writeAll("\n");
+    }
+}
+
+fn write_areas(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.areas.len <= std.math.maxInt(u32));
+    try writer.print("areas {d}\n", .{tables.areas.len});
+    for (tables.areas, 0..) |area, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, area.declaration);
+        try write_flags(writer, area.flags);
+        try write_range(writer, " variables", area.variables);
+        try write_range(writer, " cues", area.cues);
+        try writer.writeAll("\n");
+    }
+    try writer.print("characters {d}\n", .{tables.characters.len});
+    for (tables.characters, 0..) |character, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, character.declaration);
+        if (character.actor != unit_tables.no_record) {
+            try writer.print(" actor {d}", .{character.actor});
+        }
+        try write_range(writer, " variables", character.variables);
+        try write_range(writer, " answers", character.answers);
+        try write_range(writer, " cues", character.cues);
+        try write_code(writer, " name", character.name);
+        try writer.writeAll("\n");
+    }
+    try writer.print("actors {d}\n", .{tables.actors.len});
+    for (tables.actors, 0..) |actor, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, actor.declaration);
+        const handle = unit.strings.get(actor.handle);
+        try writer.print(" handle \"{f}\"", .{std.zig.fmtString(handle)});
+        if (actor.character != unit_tables.no_record) {
+            try writer.print(" of character {d}", .{actor.character});
+        }
+        try writer.writeAll("\n");
+    }
+}
+
+fn write_answers(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.answers.len <= std.math.maxInt(u32));
+    try writer.print("answers {d}\n", .{tables.answers.len});
+    for (tables.answers, 0..) |answer, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, answer.declaration);
+        try writer.print(" event {d}", .{answer.event.to_int()});
+        if (!answer.key.is_none()) try writer.print(" key {d}", .{answer.key.to_int()});
+        if (!answer.key_item.is_none()) try writer.print(", {d}", .{answer.key_item.to_int()});
+        try write_range(writer, " areas", answer.areas);
+        try writer.writeAll("\n");
+    }
+    try writer.print("answer areas {d}\n", .{tables.answer_areas.len});
+    for (tables.answer_areas, 0..) |area, index| {
+        try writer.print("  {d} reference {d}\n", .{ index, area.to_int() });
+    }
+    try writer.print("story tags {d}\n", .{tables.story_tags.len});
+    for (tables.story_tags, 0..) |tag, index| {
+        try writer.print("  {d}", .{index});
+        try write_position(unit, writer, tag.position);
+        try write_code(writer, " text", tag.text);
         try writer.writeAll("\n");
     }
 }

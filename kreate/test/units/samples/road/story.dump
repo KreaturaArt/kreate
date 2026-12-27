@@ -32,7 +32,7 @@ strings 31
   28 "rest"
   29 "card_sacrificed"
   30 "gull"
-positions 68
+positions 70
   0 35:5 @1998
   1 38:10 @2099
   2 38:20 @2109
@@ -98,9 +98,11 @@ positions 68
   62 123:23 @4632
   63 123:4 @4613
   64 128:5 @4676
-  65 81:5 @3538
-  66 87:5 @3751
-  67 93:5 @3938
+  65 32:1 @1945
+  66 33:1 @1968
+  67 81:5 @3538
+  68 87:5 @3751
+  69 93:5 @3938
 diagnostics 0, 0 dropped
 declarations 26
   0 variable "runs" in folder at 35:5
@@ -195,5 +197,27 @@ conditions 3
   0 needs at 81:5
   1 needs at 87:5
   2 needs at 93:5
+areas 4
+  0 decl 9 "run_begins" variables 0+0 cues 0+1
+  1 decl 12 "arrival" bark variables 1+1 cues 1+4
+  2 decl 19 "sacrifice" bark variables 2+1 cues 5+2
+  3 decl 24 "run_lost" variables 0+0 cues 7+1
+characters 1
+  0 decl 6 "cartographer" actor 0 variables 0+0 answers 0+0 cues 0+0
+actors 1
+  0 decl 7 "Cartographer" handle "Cartographer" of character 0
+answers 4
+  0 decl 8 "happen" event 5 key 3 areas 0+1
+  1 decl 11 "happen" event 13 key 11 areas 1+1
+  2 decl 18 "happen" event 29 key 27 areas 2+1
+  3 decl 23 "happen" event 37 key 35 areas 3+1
+answer areas 4
+  0 reference 4
+  1 reference 12
+  2 reference 28
+  3 reference 36
+story tags 2
+  0 at 32:1
+  1 at 33:1
 routines 1
   0 decl 4 "apply" extern wait parameters 1

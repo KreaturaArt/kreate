@@ -48,7 +48,7 @@ strings 47
   44 "ember"
   45 "player_lost"
   46 "shake"
-positions 107
+positions 109
   0 40:5 @2269
   1 41:5 @2284
   2 45:5 @2431
@@ -151,11 +151,13 @@ positions 107
   99 167:13 @6581
   100 167:25 @6593
   101 168:11 @6662
-  102 119:5 @5183
-  103 154:5 @6074
-  104 155:9 @6086
-  105 158:9 @6232
-  106 165:5 @6426
+  102 34:1 @2096
+  103 35:1 @2121
+  104 119:5 @5183
+  105 154:5 @6074
+  106 155:9 @6086
+  107 158:9 @6232
+  108 165:5 @6426
 diagnostics 0, 0 dropped
 declarations 43
   0 variable "deaths" in folder at 40:5
@@ -294,6 +296,30 @@ offers 2
 conditions 2
   0 needs at 119:5
   1 needs at 165:5
+areas 4
+  0 decl 29 "new_attempt" variables 0+0 cues 0+1
+  1 decl 32 "keeper_on_sacrifice" bark variables 4+1 cues 1+3
+  2 decl 38 "keeper_after_loss" variables 0+0 cues 4+1
+  3 decl 40 "wick_talks" variables 0+0 cues 5+2
+characters 2
+  0 decl 22 "keeper" actor 0 variables 0+0 answers 0+0 cues 0+0
+  1 decl 24 "wick" actor 1 variables 3+1 answers 0+1 cues 0+0
+actors 2
+  0 decl 23 "Keeper" handle "Keeper" of character 0
+  1 decl 25 "Wick" handle "Wick" of character 1
+answers 4
+  0 decl 27 "talk" event 8 areas 0+1
+  1 decl 28 "happen" event 11 key 9 areas 1+1
+  2 decl 31 "happen" event 25 key 23 areas 2+1
+  3 decl 37 "happen" event 39 key 37 areas 3+1
+answer areas 4
+  0 reference 7
+  1 reference 10
+  2 reference 24
+  3 reference 38
+story tags 2
+  0 at 34:1
+  1 at 35:1
 routines 6
   0 decl 3 "keeper_places" extern wait parameters 1
   1 decl 5 "choose_card" extern wait parameters 1
