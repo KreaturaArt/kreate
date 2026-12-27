@@ -30,7 +30,7 @@ buffer's length: twice what the densest inputs measured need. `unit_buffers_test
 that the densest inputs use at most half of every buffer. A denser file fills a buffer and
 gets a diagnostic, never a crash.
 
-## Format, version 16
+## Format, version 17
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -39,12 +39,12 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 16 |
+| 8 | format version | 17 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
 | 28 | path | the string id of the file's path in the story |
-| 32 | sections count | 29 |
+| 32 | sections count | 30 |
 | 36 | diagnostics dropped | the diagnostics past the 256 kept, counted |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -94,11 +94,12 @@ and whose unused bits are zero.
 | 21 | answers | declaration, event, key, key item (references), areas (range of answer areas) | 24 |
 | 22 | answer areas | reference | 4 |
 | 23 | story tags | position, message | 8 |
-| 24 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes | 40 |
-| 25 | message pieces | kind, text (string), code, built-in | 20 |
-| 26 | notes | string | 4 |
-| 27 | code opcodes | u8 | 1 |
-| 28 | code operands | u32 | 4 |
+| 24 | story notes | position, text (string) | 8 |
+| 25 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes | 40 |
+| 26 | message pieces | kind, text (string), code, built-in | 20 |
+| 27 | notes | string | 4 |
+| 28 | code opcodes | u8 | 1 |
+| 29 | code operands | u32 | 4 |
 
 Records are written in node order, children before their parents, so a record's parts exist
 when it is written, and the parts of one owner are contiguous. A part listed by its owner is
@@ -217,34 +218,34 @@ image longer, so a story keeps only the diagnostics of a unit that has any.
 
 ## Sizes
 
-Image bytes per source byte, for every sample (format 16):
+Image bytes per source byte, for every sample (format 17):
 
 | Sample | Source | Image | Per byte |
 |---|---:|---:|---:|
-| `00_showcase.krt` | 2,127 | 7,096 | 3.3 |
-| `01_last_ferry.krt` | 8,357 | 10,664 | 1.3 |
-| `02_market_days/02_market_days.krt` | 11,744 | 18,872 | 1.6 |
-| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 23,840 | 1.9 |
-| `cabin/story.krt` | 6,737 | 9,488 | 1.4 |
-| `cabin/table/table.krt` | 2,307 | 4,656 | 2.0 |
-| `cardgame-workflow/host.krt` | 1,473 | 960 | 0.7 |
-| `cardgame-workflow/map/map.krt` | 3,372 | 6,504 | 1.9 |
-| `cardgame-workflow/story.krt` | 3,168 | 2,952 | 0.9 |
-| `cardgame-workflow/table/table.krt` | 1,981 | 3,224 | 1.6 |
-| `road/story.krt` | 4,767 | 5,624 | 1.2 |
-| `road/trail/trail.krt` | 1,944 | 4,576 | 2.4 |
-| `stair/depths/depths.krt` | 1,231 | 2,544 | 2.1 |
-| `stair/shallows/shallows.krt` | 3,769 | 7,192 | 1.9 |
-| `stair/story.krt` | 4,810 | 4,944 | 1.0 |
-| `story/fair/fair.krt` | 12,796 | 26,736 | 2.1 |
-| `story/harbour/harbour.krt` | 3,142 | 4,632 | 1.5 |
-| `story/harbour/pip.krt` | 2,320 | 1,928 | 0.8 |
-| `story/market/market.krt` | 10,292 | 15,880 | 1.5 |
-| `story/story.krt` | 3,511 | 1,064 | 0.3 |
-| all | 102,155 | 163,376 | 1.6 |
+| `00_showcase.krt` | 2,127 | 7,176 | 3.4 |
+| `01_last_ferry.krt` | 8,357 | 10,672 | 1.3 |
+| `02_market_days/02_market_days.krt` | 11,744 | 18,880 | 1.6 |
+| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 23,848 | 1.9 |
+| `cabin/story.krt` | 6,737 | 9,496 | 1.4 |
+| `cabin/table/table.krt` | 2,307 | 4,664 | 2.0 |
+| `cardgame-workflow/host.krt` | 1,473 | 968 | 0.7 |
+| `cardgame-workflow/map/map.krt` | 3,372 | 6,512 | 1.9 |
+| `cardgame-workflow/story.krt` | 3,168 | 2,960 | 0.9 |
+| `cardgame-workflow/table/table.krt` | 1,981 | 3,232 | 1.6 |
+| `road/story.krt` | 4,767 | 5,632 | 1.2 |
+| `road/trail/trail.krt` | 1,944 | 4,584 | 2.4 |
+| `stair/depths/depths.krt` | 1,231 | 2,552 | 2.1 |
+| `stair/shallows/shallows.krt` | 3,769 | 7,200 | 1.9 |
+| `stair/story.krt` | 4,810 | 4,952 | 1.0 |
+| `story/fair/fair.krt` | 12,796 | 26,744 | 2.1 |
+| `story/harbour/harbour.krt` | 3,142 | 4,640 | 1.5 |
+| `story/harbour/pip.krt` | 2,320 | 1,936 | 0.8 |
+| `story/market/market.krt` | 10,292 | 15,888 | 1.5 |
+| `story/story.krt` | 3,511 | 1,072 | 0.3 |
+| all | 102,155 | 163,608 | 1.6 |
 
 A file of comments and prose costs least. `00_showcase.krt` uses every construct in 2 KiB and
-costs most. The fixed part is the 40-byte header and the 232-byte section table.
+costs most. The fixed part is the 40-byte header and the 240-byte section table.
 
 ## Changing the format
 

@@ -381,9 +381,10 @@ test "the cues', options', asks', offers' and conditions' faults" {
     }, error.InvalidCondition);
 }
 
-test "the areas', characters', actors', answers' and story tags' faults" {
+test "the areas', characters', actors', answers', story tags' and notes' faults" {
     const tables_source =
         \\# title: T
+        \\/// A note.
         \\actor gate "Gate"
         \\on enter(gate, .x): a or b
         \\area a bark @shuffle
@@ -451,6 +452,12 @@ test "the areas', characters', actors', answers' and story tags' faults" {
         .{ .table = .story_tags, .record = 0, .word = 1, .value = 1 }, // the name line
         .{ .table = .story_tags, .record = 0, .word = 1, .value = 9 }, // past the messages
     }, error.InvalidStoryTag);
+    // A story note's: position, text.
+    try testing.expectEqual(1, unit.tables.story_notes.len);
+    try expect_table_faults(image, &.{
+        .{ .table = .story_notes, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
+        .{ .table = .story_notes, .record = 0, .word = 1, .value = 999 }, // past the strings
+    }, error.InvalidStoryNote);
 }
 
 test "a unit with errors in its structure loads: an actor line twice, or outside a character" {

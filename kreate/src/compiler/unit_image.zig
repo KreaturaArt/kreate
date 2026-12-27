@@ -34,8 +34,8 @@ pub const magic = "KREATEUN";
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
-/// 16: rows.
-pub const format_version: u32 = 16;
+/// 16: rows. 17: story notes.
+pub const format_version: u32 = 17;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -216,6 +216,7 @@ const record_layouts = .{
         .{ "areas", 16 },
     } },
     .{ unit_tables.StoryTag, 8, .{ .{ "position", 0 }, .{ "message", 4 } } },
+    .{ unit_tables.StoryNote, 8, .{ .{ "position", 0 }, .{ "text", 4 } } },
     .{ unit_tables.Message, 40, .{
         .{ "kind", 0 },
         .{ "position", 4 },

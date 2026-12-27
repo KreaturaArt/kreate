@@ -169,12 +169,23 @@ test "story tags stand at the top of story.krt, or of a single-file story" {
     try expect_summary(&.{
         .{ .path = "story.krt", .bytes = "# title: A\n" },
         .{ .path = "more.krt", .bytes = "# author: B\nvar a = 1\n" },
+        .{ .path = "noted.krt", .bytes = "/// Who wrote it.\n# author: B\n" },
     },
         \\folder
         \\script more.krt
+        \\script noted.krt
         \\script story.krt
         \\unit story.krt
         \\more.krt:1:1: story tags and notes stand at the top of 'story.krt' only
+        \\noted.krt:1:1: story tags and notes stand at the top of 'story.krt' only
+        \\
+    );
+    try expect_summary(&.{
+        .{ .path = "alone.krt", .bytes = "/// Who wrote it.\n# author: B\n" },
+    },
+        \\single_file
+        \\script alone.krt
+        \\unit alone.krt
         \\
     );
 }

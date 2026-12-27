@@ -56,6 +56,7 @@ pub const Fault = error{
     InvalidAnswer,
     /// A position out of range, or a message that isn't a tag.
     InvalidStoryTag,
+    InvalidStoryNote,
     /// An unknown kind, a position, speaker or tone out of range or where its kind has none,
     /// tags that aren't the tag messages after it, pieces or notes that don't follow the
     /// message before, or pieces that don't nest: a choice outside a form, a `}` that closes
@@ -85,6 +86,10 @@ pub fn check(unit: *const Unit) Fault!void {
     for (unit.tables.story_tags) |tag| {
         if (!has_position(unit, tag.position)) return error.InvalidStoryTag;
         if (!is_message(unit, tag.message, .tag, false)) return error.InvalidStoryTag;
+    }
+    for (unit.tables.story_notes) |note| {
+        if (!has_position(unit, note.position)) return error.InvalidStoryNote;
+        if (note.text.to_int() >= unit.strings.count()) return error.InvalidStoryNote;
     }
     for (unit.tables.options) |option| {
         if (!is_message(unit, option.title, .title, !option.flags.title)) {

@@ -256,6 +256,13 @@ pub const StoryTag = extern struct {
     message: u32,
 };
 
+/// A NOTE among the story tags at the top of `story.krt` (spec §5.1.4): the story's own.
+pub const StoryNote = extern struct {
+    position: PositionIndex,
+    /// Its text after `///`.
+    text: StringId,
+};
+
 pub const MessageKind = enum(u32) {
     /// A PROSE line: narration, a spoken line, a character's name line or a function's value.
     text,
@@ -348,6 +355,7 @@ pub const Table = enum {
     /// Each answer's areas, in priority order: their references.
     answer_areas,
     story_tags,
+    story_notes,
     messages,
     message_pieces,
     /// Each message's notes: their text after `///`.
@@ -376,6 +384,7 @@ pub const Table = enum {
             .answers => Answer,
             .answer_areas => ReferenceIndex,
             .story_tags => StoryTag,
+            .story_notes => StoryNote,
             .messages => Message,
             .message_pieces => MessagePiece,
             .notes => StringId,
@@ -407,7 +416,7 @@ pub const Table = enum {
             .actors => 10,
             .offers, .messages => 2,
             .answer_areas => 5,
-            .notes => 4,
+            .notes, .story_notes => 4,
             .message_pieces, .code_opcodes, .code_operands => 1,
         };
     }

@@ -239,6 +239,13 @@ fn write_answers(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_message(writer, " text", tag.message);
         try writer.writeAll("\n");
     }
+    try writer.print("story notes {d}\n", .{tables.story_notes.len});
+    for (tables.story_notes, 0..) |note, index| {
+        try writer.print("  {d}", .{index});
+        try write_position(unit, writer, note.position);
+        const text = unit.strings.get(note.text);
+        try writer.print(" \"{f}\"\n", .{std.zig.fmtString(text)});
+    }
 }
 
 /// ` label message N`, unless there is no message.

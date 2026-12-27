@@ -221,19 +221,26 @@ fn add_diagnostics(sink: *Sink, unit: *const Unit) void {
     sink.add_dropped(unit.diagnostics_dropped);
 }
 
-/// In a folder story, story tags stand at the top of `story.krt` only (spec §13.2.4.1): a unit
-/// can't tell whether a file at the root is a single-file story, so the import says. Whether
-/// it said so.
+/// In a folder story, story tags and notes stand at the top of `story.krt` only (spec
+/// §13.2.4.1): a unit can't tell whether a file at the root is a single-file story, so the
+/// import says, at the first of them. Whether it said so.
 fn check_story_tags(sink: *Sink, file: File, unit: *const Unit) bool {
     assert(file.kind == .script);
     const tags = unit.tables.story_tags;
-    if (tags.len == 0) return false;
+    const notes = unit.tables.story_notes;
+    if (tags.len == 0 and notes.len == 0) return false;
     // A unit in a subfolder says so itself (unit_placement.zig).
     if (story_files.depth_of(file.path) > 0) return false;
     if (std.mem.eql(u8, file.path, "story.krt") or std.mem.eql(u8, file.path, "story.kreate")) {
         return false;
     }
-    const position = unit.position(tags[0].position);
+    var first: ?unit_module.Position = null;
+    if (tags.len > 0) first = unit.position(tags[0].position);
+    if (notes.len > 0) {
+        const note = unit.position(notes[0].position);
+        if (first == null or note.offset < first.?.offset) first = note;
+    }
+    const position = first.?;
     const message = "story tags and notes stand at the top of 'story.krt' only";
     sink.add(file.path, .placement, .{ .line = position.line, .column = position.column }, message);
     return true;

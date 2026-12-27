@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 63
+strings 64
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -64,7 +64,8 @@ strings 63
   60 "The crowd swirled past"
   61 ", smelling of pepper"
   62 "Fresh saffron!"
-positions 104
+  63 "A two-minute scene for the syntax highlighting sample."
+positions 105
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -169,6 +170,7 @@ positions 104
   101 63:9 @1783
   102 72:9 @1957
   103 78:15 @2089
+  104 5:1 @204
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -311,6 +313,8 @@ answer areas 4
   3 reference 14
 story tags 1
   0 at 4:1 text message 0
+story notes 1
+  0 at 5:1 "A two-minute scene for the syntax highlighting sample."
 messages 17
   0 tag at 4:1 pieces 0+1 tags 0+0 notes 0+0
   1 text at 16:16 pieces 1+1 tags 0+0 notes 0+0

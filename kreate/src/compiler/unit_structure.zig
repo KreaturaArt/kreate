@@ -51,6 +51,28 @@ pub fn build(context: *const Context) Error!void {
             else => {},
         }
     }
+    try add_story_notes(context);
+}
+
+/// The notes among the tags at the top of the file: the story's (spec §5.1.4). Whether the
+/// file may hold them is unit_placement.zig's to say, and the import's.
+fn add_story_notes(context: *const Context) Error!void {
+    const tree = context.tree;
+    assert(context.builder.records_count(.story_notes) == 0);
+    if (tree.node_data[0].lhs == ast.none) return;
+    for (tree.list(tree.node_data[0].lhs)) |item| {
+        const tag = tree.node_tags[item];
+        if (tag != .tag and tag != .note) break;
+        if (tag == .tag) continue;
+        const token = tree.node_main_tokens[item];
+        const text = tree.token_text(token);
+        assert(std.mem.startsWith(u8, text, "///"));
+        const trimmed = std.mem.trim(u8, text[3..], " ");
+        _ = try context.builder.add_record(.story_notes, .{
+            .position = try token_position(context, token),
+            .text = try context.builder.strings.intern(trimmed),
+        });
+    }
 }
 
 /// A tag that follows no line, whose message is its node's record: a tag of the file's own
