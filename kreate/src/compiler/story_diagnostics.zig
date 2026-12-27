@@ -1,0 +1,146 @@
+//! A story's diagnostics (spec §13.2): those of its files' layout and limits, and its units',
+//! each on the path in the story it is about. A story keeps the first `diagnostics_max` and
+//! counts the rest, as a unit does, and prints them as `diagnostics.write_unit` prints a
+//! unit's.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const unit_module = @import("unit.zig");
+const diagnostics = @import("diagnostics.zig");
+const memory_carver = @import("memory_carver.zig");
+
+pub const diagnostics_max = unit_module.diagnostics_max;
+pub const message_bytes_max = unit_module.message_bytes_max;
+
+/// The path of a diagnostic about the whole story: its folder.
+pub const story_path = ".";
+
+/// What kind of problem a diagnostic is: a unit's codes, and the story's own.
+pub const Code = enum(u32) {
+    syntax,
+    too_dense,
+    duplicate_name,
+    reserved_name,
+    duplicate_item_value,
+    too_many_items,
+    unknown_builtin,
+    builtin_form,
+    self_name,
+    self_timing,
+    placement,
+    limit,
+    /// A file or folder outside the rules of a story's layout (spec §3.1).
+    layout,
+
+    pub fn of_unit(code: unit_module.DiagnosticCode) Code {
+        return switch (code) {
+            inline else => |unit_code| @field(Code, @tagName(unit_code)),
+        };
+    }
+};
+
+comptime {
+    // Every unit code has a story code of its name.
+    for (std.meta.fieldNames(unit_module.DiagnosticCode)) |name| assert(@hasField(Code, name));
+}
+
+pub const Place = diagnostics.Place;
+
+pub const Diagnostic = struct {
+    /// A file's or folder's path in the story, or `story_path`: a slice of a path the
+    /// story was given, which must outlive it.
+    path: []const u8,
+    code: Code,
+    /// None for the whole file, folder or story.
+    place: ?Place,
+    message: []const u8,
+};
+
+pub const Buffers = struct {
+    diagnostics: []Diagnostic,
+    message_bytes: []u8,
+
+    pub const message_bytes_length = diagnostics_max * message_bytes_max;
+
+    pub fn carve(carver: *memory_carver.Carver) Buffers {
+        const buffers: Buffers = .{
+            .diagnostics = carver.take(Diagnostic, diagnostics_max),
+            .message_bytes = carver.take(u8, message_bytes_length),
+        };
+        assert(carver.counting or buffers.diagnostics.len == diagnostics_max);
+        return buffers;
+    }
+};
+
+/// Collects diagnostics into the caller's buffers; adding never fails.
+pub const Sink = struct {
+    buffers: Buffers,
+    count: u32 = 0,
+    message_bytes_used: u32 = 0,
+    /// Those past `diagnostics_max`, and those a unit counted but didn't keep.
+    dropped: u32 = 0,
+
+    pub fn init(buffers: Buffers) Sink {
+        assert(buffers.diagnostics.len >= diagnostics_max);
+        assert(buffers.message_bytes.len >= Buffers.message_bytes_length);
+        return .{ .buffers = buffers };
+    }
+
+    pub fn add(sink: *Sink, path: []const u8, code: Code, place: ?Place, message: []const u8) void {
+        assert(path.len > 0);
+        assert(message.len > 0 and message.len <= message_bytes_max);
+        if (sink.count == diagnostics_max) {
+            sink.dropped += 1;
+            return;
+        }
+        const copy = sink.buffers.message_bytes[sink.message_bytes_used..][0..message.len];
+        @memcpy(copy, message);
+        sink.message_bytes_used += @intCast(message.len);
+        sink.buffers.diagnostics[sink.count] = .{
+            .path = path,
+            .code = code,
+            .place = place,
+            .message = copy,
+        };
+        sink.count += 1;
+        assert(sink.message_bytes_used <= sink.count * message_bytes_max);
+    }
+
+    pub fn add_dropped(sink: *Sink, count: u32) void {
+        sink.dropped += count;
+    }
+
+    pub fn total(sink: *const Sink) u32 {
+        return sink.count + sink.dropped;
+    }
+
+    pub fn list(sink: *const Sink) []const Diagnostic {
+        assert(sink.count <= diagnostics_max);
+        return sink.buffers.diagnostics[0..sink.count];
+    }
+
+    /// One line each, `path:line:column: message` or `path: message`, and a last line for
+    /// those dropped.
+    pub fn write(sink: *const Sink, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+        for (sink.list()) |item| {
+            try diagnostics.write_line(writer, item.path, item.place, item.message);
+        }
+        try diagnostics.write_dropped(writer, story_path, sink.dropped);
+    }
+};
+
+test "a sink keeps the first diagnostics and counts the rest" {
+    var memory: [Buffers.message_bytes_length + 64 * 1024]u8 align(8) = undefined;
+    var carver: memory_carver.Carver = .init(&memory);
+    var sink: Sink = .init(.carve(&carver));
+    sink.add("a.krt", .layout, null, "one");
+    sink.add("b/c.krt", .syntax, .{ .line = 2, .column = 3 }, "two");
+    for (0..diagnostics_max) |_| sink.add(story_path, .limit, null, "more");
+    try std.testing.expectEqual(diagnostics_max, sink.count);
+    try std.testing.expectEqual(2, sink.dropped);
+    var buffer: [64]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try diagnostics.write_line(&writer, "x", null, sink.list()[1].message);
+    try std.testing.expectEqualStrings("x: two\n", writer.buffered());
+    try std.testing.expectEqual(Code.too_dense, Code.of_unit(.too_dense));
+}
