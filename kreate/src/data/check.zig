@@ -6,7 +6,8 @@
 //! identifiers that aren't keywords.
 //!
 //! The walk keeps an explicit stack of frames: each node with the type it must have, and
-//! whether its next siblings follow with the same rule.
+//! whether its next siblings follow with the same rule. `check_finding` also gives what names
+//! the story's enums, for the linker to check against them.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -35,17 +36,67 @@ const Frame = struct {
     siblings: bool = false,
 };
 
+/// A node that names an item: a key of a map marked `kreate: enum NAME`, which declares the
+/// item, or a value marked `kreate: item NAME`, which uses one.
+pub const ItemName = struct {
+    kind: enum(u8) { declared, used },
+    /// The enum's name, from the marker.
+    enum_name: []const u8,
+    /// The entry, or the enum literal.
+    node: u32,
+
+    /// The item's name: the key without its quotes, or the literal without its dot.
+    pub fn name(item: ItemName, document: *const Document) []const u8 {
+        const found = document.node(item.node);
+        if (found.tag == .@"enum") return document.name(item.node);
+        assert(found.tag == .entry);
+        const span = document.text(item.node);
+        assert(span.len >= 2);
+        return span[1 .. span.len - 1];
+    }
+};
+
+/// The item names a check finds, in document order, in the caller's buffer: as long as the
+/// document's nodes, so it can't fill.
+pub const Found = struct {
+    items: []ItemName,
+    count: u32 = 0,
+
+    pub fn list(found: *const Found) []const ItemName {
+        return found.items[0..found.count];
+    }
+
+    fn add(found: *Found, item: ItemName) void {
+        assert(found.count < found.items.len);
+        found.items[found.count] = item;
+        found.count += 1;
+    }
+};
+
 pub fn check(
     document: *const Document,
     schema: *const Schema,
     path: []const u8,
     diagnostic: *Diagnostic,
 ) error{DocumentInvalid}!void {
+    return check_finding(document, schema, path, diagnostic, null);
+}
+
+/// As `check`, and gives each item name to `found`, whose buffer is as long as the nodes.
+pub fn check_finding(
+    document: *const Document,
+    schema: *const Schema,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    found_items: ?*Found,
+) error{DocumentInvalid}!void {
+    if (found_items) |found| assert(found.items.len >= document.nodes.len);
     var checker: Checker = .{
         .document = document,
         .schema = schema,
         .path = path,
         .diagnostic = diagnostic,
+        .found = found_items,
     };
     try checker.push(.{
         .node = Document.root,
@@ -73,6 +124,7 @@ const Checker = struct {
     schema: *const Schema,
     path: []const u8,
     diagnostic: *Diagnostic,
+    found: ?*Found = null,
     stack: core.BoundedStack(Frame, stack_capacity) = .{},
 
     fn push(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
@@ -104,12 +156,19 @@ const Checker = struct {
             .bool => if (found.tag != .true and found.tag != .false) {
                 return checker.mismatch(found, "a bool");
             },
-            .any => if (frame.marker.kind == .item and found.tag != .@"enum") {
-                return checker.fail(
-                    found,
-                    "expected an item ('.name') of {s}",
-                    .{frame.marker.name},
-                );
+            .any => if (frame.marker.kind == .item) {
+                if (found.tag != .@"enum") {
+                    return checker.fail(
+                        found,
+                        "expected an item ('.name') of {s}",
+                        .{frame.marker.name},
+                    );
+                }
+                if (checker.found) |items| items.add(.{
+                    .kind = .used,
+                    .enum_name = frame.marker.name,
+                    .node = frame.node,
+                });
             },
             .slice => {
                 if (found.tag != .array) return checker.mismatch(found, "an array");
@@ -282,6 +341,11 @@ const Checker = struct {
                     .{frame.marker.name},
                 );
             }
+            if (checker.found) |items| items.add(.{
+                .kind = .declared,
+                .enum_name = frame.marker.name,
+                .node = index,
+            });
         }
         try checker.push(.{ .node = checker.document.value(index), .type = frame.type });
     }
@@ -502,5 +566,35 @@ test "every rule reports its own error" {
             std.debug.print("{s}\n  got: '{s}'\n", .{ case[0], message });
             return error.TestUnexpectedMessage;
         }
+    }
+}
+
+test "a check finds the items a keyed map declares and the values that use them" {
+    var reader: TestReader = .{};
+    const schema = try schema_module.parse(cards_schema, .{
+        .declarations = &reader.declarations,
+        .members = &reader.members,
+        .types = &reader.types,
+    }, "test.ziggy-schema", true, &reader.diagnostic);
+    const document = try document_module.parse(
+        \\{
+        \\    "moth": .{ .name = "Wick", .power = 1, .grows_into = .adder, .ability = .none },
+        \\    "adder": .{ .name = "Adder", .power = 2, .grows_into = .moth, .ability = .none },
+        \\}
+    , &reader.nodes, "test.ziggy", &reader.diagnostic);
+    var items: [256]ItemName = undefined;
+    var found: Found = .{ .items = &items };
+    try check_finding(&document, &schema, "test.ziggy", &reader.diagnostic, &found);
+    const expected = [_]struct { @FieldType(ItemName, "kind"), []const u8 }{
+        .{ .declared, "moth" },
+        .{ .used, "adder" },
+        .{ .declared, "adder" },
+        .{ .used, "moth" },
+    };
+    try testing.expectEqual(expected.len, found.count);
+    for (expected, found.list()) |want, item| {
+        try testing.expectEqual(want[0], item.kind);
+        try testing.expectEqualStrings(want[1], item.name(&document));
+        try testing.expectEqualStrings("CardKind", item.enum_name);
     }
 }
