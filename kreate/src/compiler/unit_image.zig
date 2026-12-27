@@ -33,8 +33,8 @@ pub const magic = "KREATEUN";
 /// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
-/// tags. 14: code; true and false are literals.
-pub const format_version: u32 = 14;
+/// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
+pub const format_version: u32 = 15;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -179,14 +179,14 @@ const record_layouts = .{
         .{ "rows", 16 },
         .{ "offers", 24 },
     } },
-    .{ unit_tables.Option, 44, .{
+    .{ unit_tables.Option, 40, .{
         .{ "declaration", 0 },
         .{ "position", 4 },
         .{ "flags", 8 },
         .{ "title", 12 },
-        .{ "conditions", 20 },
-        .{ "refusal", 28 },
-        .{ "rows", 36 },
+        .{ "conditions", 16 },
+        .{ "refusal", 24 },
+        .{ "rows", 32 },
     } },
     .{ unit_tables.Ask, 12, .{ .{ "position", 0 }, .{ "offers", 4 } } },
     .{ unit_tables.Offer, 8, .{ .{ "kind", 0 }, .{ "index", 4 } } },
@@ -197,13 +197,13 @@ const record_layouts = .{
         .{ "variables", 8 },
         .{ "cues", 16 },
     } },
-    .{ unit_tables.Character, 40, .{
+    .{ unit_tables.Character, 36, .{
         .{ "declaration", 0 },
         .{ "name", 4 },
-        .{ "actor", 12 },
-        .{ "variables", 16 },
-        .{ "answers", 24 },
-        .{ "cues", 32 },
+        .{ "actor", 8 },
+        .{ "variables", 12 },
+        .{ "answers", 20 },
+        .{ "cues", 28 },
     } },
     .{ unit_tables.Actor, 12, .{ .{ "declaration", 0 }, .{ "handle", 4 }, .{ "character", 8 } } },
     .{ unit_tables.Answer, 24, .{
@@ -213,7 +213,22 @@ const record_layouts = .{
         .{ "key_item", 12 },
         .{ "areas", 16 },
     } },
-    .{ unit_tables.StoryTag, 12, .{ .{ "position", 0 }, .{ "text", 4 } } },
+    .{ unit_tables.StoryTag, 8, .{ .{ "position", 0 }, .{ "message", 4 } } },
+    .{ unit_tables.Message, 40, .{
+        .{ "kind", 0 },
+        .{ "position", 4 },
+        .{ "speaker", 8 },
+        .{ "tone", 12 },
+        .{ "pieces", 16 },
+        .{ "tags", 24 },
+        .{ "notes", 32 },
+    } },
+    .{ unit_tables.MessagePiece, 20, .{
+        .{ "kind", 0 },
+        .{ "text", 4 },
+        .{ "code", 8 },
+        .{ "builtin", 16 },
+    } },
     .{ unit_tables.Routine, 20, .{
         .{ "declaration", 0 },
         .{ "flags", 4 },
@@ -223,6 +238,7 @@ const record_layouts = .{
 };
 
 comptime {
+    @setEvalBranchQuota(4000);
     for (record_layouts) |record| {
         const Record = record[0];
         assert(@sizeOf(Record) == record[1]);

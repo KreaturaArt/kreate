@@ -1,6 +1,6 @@
 unit "map/map.krt"
 source 3372 bytes, hash 0x804245af06cf8e1a
-strings 33
+strings 63
   0 ""
   1 "map/map.krt"
   2 "fires_rested"
@@ -34,7 +34,37 @@ strings 33
   30 "sell_the_lantern"
   31 "gain_gold"
   32 "rest_by_fire"
-positions 63
+  33 " "
+  34 "candle"
+  35 "candles"
+  36 "amused"
+  37 "Cards out."
+  38 "Someone waits at my table."
+  39 "leaning"
+  40 "The end of the road. I deal this one myself."
+  41 "dry"
+  42 "Mm."
+  43 "Walk on, walk on."
+  44 "A ferryman waits at a black river, his lantern hung from the prow."
+  45 "Pay the ferryman ("
+  46 " gold)"
+  47 "You count your coins twice. Not enough."
+  48 "He rows without a word."
+  49 "Swim across (lose "
+  50 ")"
+  51 "The cold takes your breath, and one of your candles."
+  52 "Moths circle a lantern hung from a dead branch. One of them glows."
+  53 "Take the lantern down"
+  54 "The glowing moth settles on your deck."
+  55 "You hold "
+  56 " now."
+  57 "Sell the lantern to a passer-by ("
+  58 "Leave it burning"
+  59 "Embers glow under a ring of stones."
+  60 "The ash of your last fire is still warm."
+  61 "Rest by the fire"
+  62 "Walk on"
+positions 85
   0 13:5 @777
   1 17:10 @942
   2 17:15 @947
@@ -88,16 +118,38 @@ positions 63
   50 93:9 @3291
   51 94:9 @3316
   52 94:15 @3322
-  53 31:5 @1504
-  54 37:5 @1647
-  55 55:5 @2045
-  56 56:9 @2108
-  57 60:5 @2260
-  58 75:5 @2770
-  59 79:5 @2963
-  60 81:5 @3074
-  61 92:5 @3261
-  62 95:5 @3341
+  53 17:33 @965
+  54 32:32 @1556
+  55 33:28 @1596
+  56 38:23 @1689
+  57 42:29 @1787
+  58 43:25 @1817
+  59 31:5 @1504
+  60 37:5 @1647
+  61 53:5 @1971
+  62 55:8 @2048
+  63 57:15 @2151
+  64 59:9 @2230
+  65 60:8 @2263
+  66 62:9 @2341
+  67 55:5 @2045
+  68 56:9 @2108
+  69 60:5 @2260
+  70 73:5 @2696
+  71 75:8 @2773
+  72 77:9 @2839
+  73 78:9 @2888
+  74 79:8 @2966
+  75 81:8 @3077
+  76 75:5 @2770
+  77 79:5 @2963
+  78 81:5 @3074
+  79 89:5 @3150
+  80 90:26 @3213
+  81 92:8 @3264
+  82 95:8 @3344
+  83 92:5 @3261
+  84 95:5 @3341
 diagnostics 0, 0 dropped
 declarations 15
   0 variable "fires_rested" in folder at 13:5
@@ -156,11 +208,11 @@ references 38
   37 item "rest_by_fire" from 13 at 94:15
 variables 2
   0 decl 0 "fires_rested" value code 0+1
-  1 decl 5 "kind" value code 1+1
+  1 decl 5 "kind" value code 4+1
 enums 0
 items 0
 functions 1
-  0 decl 1 "lost" parameters 1
+  0 decl 1 "lost" parameters 1 value code 3+1
 arms 0
 routines 0
 cues 6
@@ -171,13 +223,13 @@ cues 6
   4 decl 12 "glade" conditions 0+0 offers 2+3
   5 decl 14 "fire" conditions 0+0 offers 5+2
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1
-  1 unnamed at 60:5 title conditions 0+0
-  2 unnamed at 75:5 title conditions 0+0
-  3 unnamed at 79:5 title conditions 0+0
-  4 unnamed at 81:5 title conditions 0+0
-  5 unnamed at 92:5 title conditions 0+0
-  6 unnamed at 95:5 title conditions 0+0
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7
+  1 unnamed at 60:5 title conditions 0+0 title message 10
+  2 unnamed at 75:5 title conditions 0+0 title message 13
+  3 unnamed at 79:5 title conditions 0+0 title message 16
+  4 unnamed at 81:5 title conditions 0+0 title message 17
+  5 unnamed at 92:5 title conditions 0+0 title message 20
+  6 unnamed at 95:5 title conditions 0+0 title message 21
 asks 0
 offers 7
   0 option 0
@@ -188,9 +240,9 @@ offers 7
   5 option 5
   6 option 6
 conditions 3
-  0 needs at 31:5 expression code 2+3
-  1 needs at 37:5 expression code 5+3
-  2 wants at 56:9 expression code 8+2
+  0 needs at 31:5 expression code 5+3
+  1 needs at 37:5 expression code 8+3
+  2 wants at 56:9 expression code 14+2
 areas 4
   0 decl 4 "arrival" bark variables 1+1 cues 0+3
   1 decl 9 "ferry" event variables 0+0 cues 3+1
@@ -203,14 +255,91 @@ answers 1
 answer areas 1
   0 reference 4
 story tags 0
-code 10
+messages 22
+  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0
+  1 text at 32:32 speaker 9 tone "amused" pieces 8+1 tags 0+0 notes 0+0
+  2 text at 33:28 speaker 10 tone "amused" pieces 9+1 tags 0+0 notes 0+0
+  3 text at 38:23 speaker 13 tone "leaning" pieces 10+1 tags 0+0 notes 0+0
+  4 text at 42:29 speaker 14 tone "dry" pieces 11+1 tags 0+0 notes 0+0
+  5 text at 43:25 speaker 15 tone "dry" pieces 12+1 tags 0+0 notes 0+0
+  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0
+  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0
+  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0
+  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0
+  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0
+  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0
+  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0
+  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0
+  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0
+  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0
+  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0
+  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0
+  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0
+  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0
+  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0
+  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0
+message pieces 41
+  0 value code 1+1
+  1 close
+  2 text " "
+  3 form_builtin @plural 1 code 2+1
+  4 text "candle"
+  5 separator
+  6 text "candles"
+  7 close
+  8 text "Cards out."
+  9 text "Someone waits at my table."
+  10 text "The end of the road. I deal this one myself."
+  11 text "Mm."
+  12 text "Walk on, walk on."
+  13 text "A ferryman waits at a black river, his lantern hung from the prow."
+  14 text "Pay the ferryman ("
+  15 value code 11+1
+  16 close
+  17 text " gold)"
+  18 text "You count your coins twice. Not enough."
+  19 text "He rows without a word."
+  20 text "Swim across (lose "
+  21 value code 12+2
+  22 close
+  23 text ")"
+  24 text "The cold takes your breath, and one of your candles."
+  25 text "Moths circle a lantern hung from a dead branch. One of them glows."
+  26 text "Take the lantern down"
+  27 text "The glowing moth settles on your deck."
+  28 text "You hold "
+  29 value code 16+4
+  30 close
+  31 text " now."
+  32 text "Sell the lantern to a passer-by ("
+  33 value code 20+1
+  34 close
+  35 text " gold)"
+  36 text "Leave it burning"
+  37 text "Embers glow under a ring of stones."
+  38 text "The ash of your last fire is still warm."
+  39 text "Rest by the fire"
+  40 text "Walk on"
+notes 0
+code 21
   0 integer 0
-  1 load 6 fight
-  2 load 7 kind
-  3 load 8 fight
-  4 equal
-  5 load 11 kind
-  6 load 12 boss
+  1 load 1 it.cost_candles
+  2 load 2 it.cost_candles
+  3 message 0
+  4 load 6 fight
+  5 load 7 kind
+  6 load 8 fight
   7 equal
-  8 load 18 pay_ferryman
-  9 call 17 affords
+  8 load 11 kind
+  9 load 12 boss
+  10 equal
+  11 load 16 pay_ferryman.cost_gold
+  12 load 22 swim_across
+  13 call 21 lost
+  14 load 18 pay_ferryman
+  15 call 17 affords
+  16 load 28 lantern_moth
+  17 load 30 lantern_moth
+  18 call 29 deck_count
+  19 call 27 card_count
+  20 load 31 sell_the_lantern.gain_gold

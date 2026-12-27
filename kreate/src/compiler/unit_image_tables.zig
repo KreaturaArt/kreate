@@ -1,9 +1,10 @@
 //! `unit_image.load`'s checks of the structure tables (unit_tables.zig): every index in range
-//! and of the kind its slot takes, every range inside its table, each part in its owner, and
-//! every code range empty until the code section exists.
+//! and of the kind its slot takes, every range inside its table, each part in its owner, every
+//! instruction and code range, and every message's pieces.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
 const unit_tables = @import("unit_tables.zig");
 const Unit = unit_module.Unit;
@@ -53,8 +54,14 @@ pub const Fault = error{
     /// A declaration that isn't an answer, a reference out of range or of another form, or
     /// areas that don't follow the answer before.
     InvalidAnswer,
-    /// A position out of range.
+    /// A position out of range, or a message that isn't a tag.
     InvalidStoryTag,
+    /// An unknown kind, a position, speaker or tone out of range or where its kind has none,
+    /// tags that aren't the tag messages after it, pieces or notes that don't follow the
+    /// message before, or pieces that don't nest: a choice outside a form, a `}` that closes
+    /// nothing, glue before the end, or forms more than 3 deep. Or a title, name line or
+    /// story tag that isn't a message of its kind.
+    InvalidMessage,
     /// Opcodes and operands of different lengths, an unknown opcode, an operand its kind
     /// doesn't allow, or a code range out of the code or with a jump out of it.
     InvalidCode,
@@ -73,9 +80,21 @@ pub fn check(unit: *const Unit) Fault!void {
     try check_areas(unit);
     try check_characters(unit);
     try check_answers(unit);
+    try check_messages(unit);
     for (unit.tables.story_tags) |tag| {
-        if (!has_position(unit, tag.position)) {
-            return error.InvalidStoryTag;
+        if (!has_position(unit, tag.position)) return error.InvalidStoryTag;
+        if (!is_message(unit, tag.message, .tag, false)) return error.InvalidStoryTag;
+    }
+    for (unit.tables.options) |option| {
+        if (!is_message(unit, option.title, .title, !option.flags.title)) {
+            return error.InvalidMessage;
+        }
+        if (option.flags.title and option.title == unit_tables.no_record and
+            unit.diagnostics.len == 0) return error.InvalidMessage;
+    }
+    for (unit.tables.characters) |character| {
+        if (!is_message(unit, character.name, .text, unit.diagnostics.len > 0)) {
+            return error.InvalidMessage;
         }
     }
     for (unit.tables.routines) |routine| {
@@ -159,6 +178,7 @@ fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize
             break :builtin call.builtin < unit_builtins.builtins.len;
         },
         .target => word <= code_length,
+        .message => word < unit.tables.messages.len,
     };
 }
 
@@ -390,6 +410,110 @@ fn tiles(
     }
     assert(first_at == first.len and second_at == second.len);
     return next == length;
+}
+
+/// Whether `message` is a message of `kind`, or `no_record` when `optional`.
+fn is_message(unit: *const Unit, message: u32, kind: unit_tables.MessageKind, optional: bool) bool {
+    if (message == unit_tables.no_record) return optional;
+    if (message >= unit.tables.messages.len) return false;
+    return unit.tables.messages[message].kind_of() == kind;
+}
+
+/// Whether each record's range `field`, an empty one `Range.empty`, follows the one before
+/// it, from 0 to `length`.
+fn follow(
+    comptime Record: type,
+    records: []const Record,
+    comptime field: []const u8,
+    length: usize,
+) bool {
+    var next: u64 = 0;
+    for (records) |record| {
+        const range: unit_tables.Range = @field(record, field);
+        if (range.count == 0) {
+            if (range.start != 0) return false;
+            continue;
+        }
+        if (range.start != next) return false;
+        next += range.count;
+    }
+    return next == length;
+}
+
+fn check_messages(unit: *const Unit) Fault!void {
+    const tables = &unit.tables;
+    const strings = unit.strings.count();
+    for (tables.notes) |note| {
+        if (note.to_int() >= strings) return error.InvalidMessage;
+    }
+    for (tables.messages) |message| {
+        _ = std.enums.fromInt(unit_tables.MessageKind, message.kind) orelse {
+            return error.InvalidMessage;
+        };
+    }
+    for (tables.messages, 0..) |message, index| {
+        if (!has_position(unit, message.position)) return error.InvalidMessage;
+        if (message.tone.to_int() >= strings) return error.InvalidMessage;
+        const spoken = !message.speaker.is_none();
+        if (spoken and message.kind_of() != .text) return error.InvalidMessage;
+        if (!refers(unit, message.speaker, &.{.speaker}, true)) return error.InvalidMessage;
+        if (!spoken and message.tone != unit_module.empty_string) return error.InvalidMessage;
+        const tags = message.tags;
+        if (tags.count > 0) {
+            if (message.kind_of() == .tag or tags.start != index + 1) return error.InvalidMessage;
+            if (!tags.fits(tables.messages.len)) return error.InvalidMessage;
+            for (tables.messages[tags.start..][0..tags.count]) |tag| {
+                if (tag.kind_of() != .tag) return error.InvalidMessage;
+            }
+        } else if (tags.start != 0) return error.InvalidMessage;
+        if (!message.pieces.fits(tables.message_pieces.len)) return error.InvalidMessage;
+        const pieces = tables.message_pieces[message.pieces.start..][0..message.pieces.count];
+        try check_pieces(unit, pieces);
+    }
+    const Message = unit_tables.Message;
+    if (!follow(Message, tables.messages, "pieces", tables.message_pieces.len)) {
+        return error.InvalidMessage;
+    }
+    if (!follow(Message, tables.messages, "notes", tables.notes.len)) return error.InvalidMessage;
+}
+
+/// One message's pieces: each one's fields, and their nesting.
+fn check_pieces(unit: *const Unit, pieces: []const unit_tables.MessagePiece) Fault!void {
+    const depth_max = limits.inline_nesting_max;
+    // Whether each open piece is a form, whose choices a separator divides.
+    var forms: [depth_max]bool = undefined;
+    var depth: u32 = 0;
+    for (pieces, 0..) |piece, index| {
+        const kind = std.enums.fromInt(unit_tables.PieceKind, piece.kind) orelse {
+            return error.InvalidMessage;
+        };
+        if ((kind == .text) != (piece.text != unit_module.empty_string)) {
+            return error.InvalidMessage;
+        }
+        if (piece.text.to_int() >= unit.strings.count()) return error.InvalidMessage;
+        const coded = kind == .value or kind == .form_if or kind == .form_builtin;
+        if (!coded and !piece.code.is_empty()) return error.InvalidMessage;
+        if (kind == .form_builtin) {
+            const call: unit_instructions.BuiltinCall = @bitCast(piece.builtin);
+            if (call.builtin >= unit_builtins.builtins.len) return error.InvalidMessage;
+        } else if (piece.builtin != 0) return error.InvalidMessage;
+        switch (kind) {
+            .text => {},
+            .value, .form_if, .form_builtin, .broken => {
+                if (depth == depth_max) return error.InvalidMessage;
+                if (kind == .broken and unit.diagnostics.len == 0) return error.InvalidMessage;
+                forms[depth] = kind != .value;
+                depth += 1;
+            },
+            .separator => if (depth == 0 or !forms[depth - 1]) return error.InvalidMessage,
+            .close => {
+                if (depth == 0) return error.InvalidMessage;
+                depth -= 1;
+            },
+            .glue => if (index + 1 != pieces.len) return error.InvalidMessage,
+        }
+    }
+    if (depth != 0) return error.InvalidMessage;
 }
 
 /// Whether `declaration` is a declaration of `kind`. Only a unit with diagnostics has

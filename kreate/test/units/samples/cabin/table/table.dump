@@ -1,6 +1,6 @@
 unit "table/table.krt"
 source 2307 bytes, hash 0x98158ad6a22e9889
-strings 25
+strings 45
   0 ""
   1 "table/table.krt"
   2 "embers_rests"
@@ -26,7 +26,27 @@ strings 25
   22 "strengthen"
   23 "card_count"
   24 "deck_count"
-positions 44
+  25 "leaning"
+  26 "My turn first. Always."
+  27 "dry"
+  28 "My turn. You know the rules by now."
+  29 ". "
+  30 "Mind its bite."
+  31 "One candle left. I'd play carefully."
+  32 "Three strangers sit around the embers. They eye your deck."
+  33 "sound: embers_crackle"
+  34 "mood: dim"
+  35 "They seem friendly enough."
+  36 "They seem hungrier than before."
+  37 "They are starving."
+  38 "Let a card warm itself by the fire"
+  39 "The strangers eat "
+  40 ". Only the bones are left."
+  41 " comes back stronger."
+  42 "You hold "
+  43 " now."
+  44 "Walk on"
+positions 59
   0 11:5 @585
   1 13:4 @606
   2 14:4 @646
@@ -69,8 +89,23 @@ positions 44
   39 54:32 @2222
   40 54:40 @2230
   41 54:51 @2241
-  42 47:5 @1843
-  43 56:5 @2261
+  42 24:34 @1025
+  43 25:25 @1074
+  44 27:19 @1156
+  45 28:45 @1255
+  46 40:5 @1564
+  47 41:5 @1629
+  48 42:5 @1657
+  49 43:27 @1695
+  50 44:32 @1755
+  51 45:11 @1799
+  52 47:13 @1851
+  53 50:56 @1995
+  54 52:15 @2111
+  55 54:9 @2199
+  56 56:8 @2264
+  57 47:5 @1843
+  58 56:5 @2261
 diagnostics 0, 0 dropped
 declarations 8
   0 variable "embers_rests" in folder at 11:5
@@ -127,8 +162,8 @@ cues 2
   0 decl 4 "opening" again conditions 0+0 offers 0+0
   1 decl 6 "warm" conditions 0+0 offers 0+2
 options 2
-  0 decl 7 "rest" at 47:5 title conditions 0+0
-  1 unnamed at 56:5 title conditions 0+0
+  0 decl 7 "rest" at 47:5 title conditions 0+0 title message 10
+  1 unnamed at 56:5 title conditions 0+0 title message 14
 asks 0
 offers 2
   0 option 0
@@ -146,5 +181,64 @@ answer areas 2
   0 reference 1
   1 reference 4
 story tags 0
-code 1
+messages 15
+  0 text at 24:34 speaker 6 tone "leaning" pieces 0+1 tags 0+0 notes 0+0
+  1 text at 25:25 speaker 7 tone "dry" pieces 1+1 tags 0+0 notes 0+0
+  2 text at 27:19 speaker 10 tone "dry" pieces 2+6 tags 0+0 notes 0+0
+  3 text at 28:45 speaker 14 tone "leaning" pieces 8+1 tags 0+0 notes 0+0
+  4 text at 40:5 pieces 9+1 tags 5+2 notes 0+0
+  5 tag at 41:5 pieces 10+1 tags 0+0 notes 0+0
+  6 tag at 42:5 pieces 11+1 tags 0+0 notes 0+0
+  7 text at 43:27 pieces 12+1 tags 0+0 notes 0+0
+  8 text at 44:32 pieces 13+1 tags 0+0 notes 0+0
+  9 text at 45:11 pieces 14+3 tags 0+0 notes 0+0
+  10 title at 47:13 pieces 17+1 tags 0+0 notes 0+0
+  11 text at 50:56 pieces 18+4 tags 0+0 notes 0+0
+  12 text at 52:15 pieces 22+3 tags 0+0 notes 0+0
+  13 text at 54:9 pieces 25+4 tags 0+0 notes 0+0
+  14 title at 56:8 pieces 29+1 tags 0+0 notes 0+0
+message pieces 30
+  0 text "My turn first. Always."
+  1 text "My turn. You know the rules by now."
+  2 value code 1+1
+  3 close
+  4 text ". "
+  5 form_builtin @style 1 code 2+1
+  6 text "Mind its bite."
+  7 close
+  8 text "One candle left. I'd play carefully."
+  9 text "Three strangers sit around the embers. They eye your deck."
+  10 text "sound: embers_crackle"
+  11 text "mood: dim"
+  12 text "They seem friendly enough."
+  13 text "They seem hungrier than before."
+  14 form_builtin @style 1 code 3+1
+  15 text "They are starving."
+  16 close
+  17 text "Let a card warm itself by the fire"
+  18 text "The strangers eat "
+  19 value code 4+2
+  20 close
+  21 text ". Only the bones are left."
+  22 value code 6+2
+  23 close
+  24 text " comes back stronger."
+  25 text "You hold "
+  26 value code 8+4
+  27 close
+  28 text " now."
+  29 text "Walk on"
+notes 0
+code 12
   0 integer 0
+  1 load 11 cards.adder.name
+  2 load 12 shake
+  3 load 17 shake
+  4 load 23 chosen
+  5 call 22 card_name
+  6 load 27 chosen
+  7 call 26 card_name
+  8 load 31 chosen
+  9 load 33 chosen
+  10 call 32 deck_count
+  11 call 30 card_count

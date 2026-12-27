@@ -1,6 +1,6 @@
 unit "shallows/shallows.krt"
 source 3769 bytes, hash 0xd51ea1920177da16
-strings 33
+strings 65
   0 ""
   1 "shallows/shallows.krt"
   2 "pool_looks"
@@ -34,7 +34,39 @@ strings 33
   30 "fight"
   31 "pit_brutes"
   32 "won_fight"
-positions 63
+  33 "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
+  34 "Reach into the water (lose "
+  35 " HP)"
+  36 "Your hands shake. You are too weak to reach that deep."
+  37 "You come up with the "
+  38 ", cold and dripping."
+  39 "Pray, and leave the altar alone"
+  40 "The water stills. You feel a little warmer."
+  41 "A still pool reflects a ceiling that isn't there."
+  42 "Look closer"
+  43 "Your reflection reaches out and hands you a purse."
+  44 "Your reflection only stares back. "
+  45 "It looks hungrier."
+  46 "Leave the pool"
+  47 "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+  48 "'What's the wager?'"
+  49 "'Fight my brutes. Win, and I double your stake.'"
+  50 "Stake "
+  51 " gold and climb down"
+  52 "'Come back with coin,' she says, and closes the ledger."
+  53 "The crowd roars. She counts out "
+  54 " gold without a smile."
+  55 "You crawl out of the pit. She keeps the stake."
+  56 "Decline"
+  57 "'Cowards are welcome to watch.'"
+  58 "Walk past"
+  59 "One of the wager pit's fighters. There are always three of them, and they all talk."
+  60 "Pit Brute"
+  61 "grinning"
+  62 "Come down here, little lamp."
+  63 "Bet on me next time."
+  64 "The water's warm down here."
+positions 88
   0 13:5 @746
   1 15:10 @771
   2 16:10 @805
@@ -87,17 +119,42 @@ positions 63
   49 105:15 @3593
   50 106:11 @3652
   51 107:11 @3703
-  52 26:5 @1079
-  53 27:9 @1137
-  54 34:5 @1432
-  55 51:5 @1867
-  56 57:5 @2165
-  57 72:9 @2521
-  58 73:13 @2537
-  59 74:17 @2599
-  60 81:13 @2994
-  61 70:5 @2428
-  62 85:5 @3092
+  52 24:5 @979
+  53 26:8 @1082
+  54 28:15 @1174
+  55 32:9 @1350
+  56 34:8 @1435
+  57 36:9 @1493
+  58 26:5 @1079
+  59 27:9 @1137
+  60 34:5 @1432
+  61 49:5 @1810
+  62 51:14 @1876
+  63 53:48 @1960
+  64 56:15 @2084
+  65 57:8 @2168
+  66 51:5 @1867
+  67 57:5 @2165
+  68 68:5 @2329
+  69 70:9 @2432
+  70 71:9 @2462
+  71 73:23 @2547
+  72 75:23 @2641
+  73 78:31 @2796
+  74 80:23 @2933
+  75 81:16 @2997
+  76 82:17 @3023
+  77 72:9 @2521
+  78 73:13 @2537
+  79 74:17 @2599
+  80 81:13 @2994
+  81 85:8 @3095
+  82 70:5 @2428
+  83 85:5 @3092
+  84 96:5 @3373
+  85 105:33 @3611
+  86 106:29 @3670
+  87 107:29 @3721
 diagnostics 0, 0 dropped
 declarations 16
   0 variable "pool_looks" in folder at 13:5
@@ -169,14 +226,14 @@ cues 4
   2 decl 9 "pit" conditions 0+0 offers 6+2
   3 decl 15 "taunt" conditions 0+0 offers 0+0
 options 8
-  0 unnamed at 26:5 title refusal conditions 0+1
-  1 unnamed at 34:5 title conditions 0+0
-  2 unnamed at 51:5 again title conditions 0+0
-  3 unnamed at 57:5 title conditions 0+0
-  4 decl 10 "accept" at 73:13 title refusal conditions 1+1
-  5 unnamed at 81:13 title conditions 0+0
-  6 unnamed at 70:5 say title conditions 0+0
-  7 unnamed at 85:5 title conditions 0+0
+  0 unnamed at 26:5 title refusal conditions 0+1 title message 1
+  1 unnamed at 34:5 title conditions 0+0 title message 4
+  2 unnamed at 51:5 again title conditions 0+0 title message 7
+  3 unnamed at 57:5 title conditions 0+0 title message 10
+  4 decl 10 "accept" at 73:13 title refusal conditions 1+1 title message 14
+  5 unnamed at 81:13 title conditions 0+0 title message 18
+  6 unnamed at 70:5 say title conditions 0+0 title message 12
+  7 unnamed at 85:5 title conditions 0+0 title message 20
 asks 1
   0 at 72:9 offers 4+2
 offers 8
@@ -189,15 +246,15 @@ offers 8
   6 option 6
   7 option 7
 conditions 2
-  0 wants at 27:9 expression code 10+3
-  1 wants at 74:17 expression code 13+3
+  0 wants at 27:9 expression code 13+3
+  1 wants at 74:17 expression code 23+3
 areas 4
   0 decl 3 "sunken_chapel" variables 1+1 cues 0+1
   1 decl 6 "mirror_pool" variables 0+0 cues 1+1
   2 decl 8 "wager_pit" variables 0+0 cues 2+1
   3 decl 14 "brute_taunts" bark shuffle variables 0+0 cues 3+1
 characters 1
-  0 decl 11 "brute" actor 0 variables 0+0 answers 0+1 cues 0+0
+  0 decl 11 "brute" actor 0 variables 0+0 answers 0+1 cues 0+0 name message 21
 actors 1
   0 decl 12 "Brute" handle "Brute" of character 0
 answers 1
@@ -205,7 +262,76 @@ answers 1
 answer areas 1
   0 reference 31
 story tags 0
-code 16
+messages 25
+  0 text at 24:5 pieces 0+1 tags 0+0 notes 0+0
+  1 title at 26:8 pieces 1+4 tags 0+0 notes 0+0
+  2 text at 28:15 pieces 5+1 tags 0+0 notes 0+0
+  3 text at 32:9 pieces 6+4 tags 0+0 notes 0+0
+  4 title at 34:8 pieces 10+1 tags 0+0 notes 0+0
+  5 text at 36:9 pieces 11+1 tags 0+0 notes 0+0
+  6 text at 49:5 pieces 12+1 tags 0+0 notes 0+0
+  7 title at 51:14 pieces 13+1 tags 0+0 notes 0+0
+  8 text at 53:48 pieces 14+1 tags 0+0 notes 0+0
+  9 text at 56:15 pieces 15+4 tags 0+0 notes 0+0
+  10 title at 57:8 pieces 19+1 tags 0+0 notes 0+0
+  11 text at 68:5 pieces 20+1 tags 0+0 notes 0+0
+  12 title at 70:9 pieces 21+1 tags 0+0 notes 0+0
+  13 text at 71:9 pieces 22+1 tags 0+0 notes 0+0
+  14 title at 73:23 pieces 23+4 tags 0+0 notes 0+0
+  15 text at 75:23 pieces 27+1 tags 0+0 notes 0+0
+  16 text at 78:31 pieces 28+4 tags 0+0 notes 0+0
+  17 text at 80:23 pieces 32+1 tags 0+0 notes 0+0
+  18 title at 81:16 pieces 33+1 tags 0+0 notes 0+0
+  19 text at 82:17 pieces 34+1 tags 0+0 notes 0+0
+  20 title at 85:8 pieces 35+1 tags 0+0 notes 0+0
+  21 text at 96:5 pieces 36+1 tags 0+0 notes 0+1
+  22 text at 105:33 speaker 33 tone "grinning" pieces 37+1 tags 0+0 notes 0+0
+  23 text at 106:29 speaker 34 tone "grinning" pieces 38+1 tags 0+0 notes 0+0
+  24 text at 107:29 speaker 35 tone "grinning" pieces 39+1 tags 0+0 notes 0+0
+message pieces 40
+  0 text "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
+  1 text "Reach into the water (lose "
+  2 value code 10+1
+  3 close
+  4 text " HP)"
+  5 text "Your hands shake. You are too weak to reach that deep."
+  6 text "You come up with the "
+  7 value code 11+2
+  8 close
+  9 text ", cold and dripping."
+  10 text "Pray, and leave the altar alone"
+  11 text "The water stills. You feel a little warmer."
+  12 text "A still pool reflects a ceiling that isn't there."
+  13 text "Look closer"
+  14 text "Your reflection reaches out and hands you a purse."
+  15 text "Your reflection only stares back. "
+  16 form_if code 16+3
+  17 text "It looks hungrier."
+  18 close
+  19 text "Leave the pool"
+  20 text "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+  21 text "'What's the wager?'"
+  22 text "'Fight my brutes. Win, and I double your stake.'"
+  23 text "Stake "
+  24 value code 19+1
+  25 close
+  26 text " gold and climb down"
+  27 text "'Come back with coin,' she says, and closes the ledger."
+  28 text "The crowd roars. She counts out "
+  29 value code 20+3
+  30 close
+  31 text " gold without a smile."
+  32 text "You crawl out of the pit. She keeps the stake."
+  33 text "Decline"
+  34 text "'Cowards are welcome to watch.'"
+  35 text "Walk past"
+  36 text "Pit Brute"
+  37 text "Come down here, little lamp."
+  38 text "Bet on me next time."
+  39 text "The water's warm down here."
+notes 1
+  0 "One of the wager pit's fighters. There are always three of them, and they all talk."
+code 26
   0 integer 0
   1 integer 6
   2 load 0 flight
@@ -216,9 +342,19 @@ code 16
   7 multiply
   8 add
   9 load 2 salt_charm
-  10 load 4 hp
-  11 load 5 chapel_cost
-  12 greater
-  13 load 21 gold
-  14 load 22 stake
-  15 greater_equal
+  10 load 3 chapel_cost
+  11 load 14 found
+  12 call 13 relic_name
+  13 load 4 hp
+  14 load 5 chapel_cost
+  15 greater
+  16 load 19 pool_looks
+  17 integer 2
+  18 greater_equal
+  19 load 20 stake
+  20 load 28 stake
+  21 integer 2
+  22 multiply
+  23 load 21 gold
+  24 load 22 stake
+  25 greater_equal

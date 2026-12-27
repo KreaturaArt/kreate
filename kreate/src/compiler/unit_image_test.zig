@@ -377,7 +377,7 @@ test "the cues', options', asks', offers' and conditions' faults" {
         .{ .table = .conditions, .record = 0, .word = 1, .value = 5 }, // an unknown kind
         .{ .table = .conditions, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
         .{ .table = .cues, .record = 0, .word = 2, .value = 0 }, // the option's condition
-        .{ .table = .options, .record = 0, .word = 6, .value = 2 }, // the cue's condition
+        .{ .table = .options, .record = 0, .word = 5, .value = 2 }, // the cue's condition
     }, error.InvalidCondition);
 }
 
@@ -417,10 +417,10 @@ test "the areas', characters', actors', answers' and story tags' faults" {
     // A character's: declaration, name, actor, variables, answers, cues.
     try expect_table_faults(image, &.{
         .{ .table = .characters, .record = 0, .word = 0, .value = 2 }, // an area
-        .{ .table = .characters, .record = 0, .word = 3, .value = 0 }, // the prop
-        .{ .table = .characters, .record = 0, .word = 3, .value = 5 }, // past the actors
-        .{ .table = .characters, .record = 0, .word = 6, .value = 0 }, // the folder's answer
-        .{ .table = .characters, .record = 0, .word = 8, .value = 0 }, // the area's cue
+        .{ .table = .characters, .record = 0, .word = 2, .value = 0 }, // the prop
+        .{ .table = .characters, .record = 0, .word = 2, .value = 5 }, // past the actors
+        .{ .table = .characters, .record = 0, .word = 5, .value = 0 }, // the folder's answer
+        .{ .table = .characters, .record = 0, .word = 7, .value = 0 }, // the area's cue
         .{ .table = .areas, .record = 0, .word = 5, .value = 0 }, // a cue no owner holds
     }, error.InvalidCharacter);
     // An actor's: declaration, handle, character.
@@ -445,9 +445,11 @@ test "the areas', characters', actors', answers' and story tags' faults" {
         .{ .table = .answers, .record = 1, .word = 5, .value = 0 }, // an area no answer holds
         .{ .table = .answer_areas, .record = 0, .word = 0, .value = event }, // no area
     }, error.InvalidAnswer);
-    // A story tag's: position, text.
+    // A story tag's: position, message.
     try expect_table_faults(image, &.{
         .{ .table = .story_tags, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
+        .{ .table = .story_tags, .record = 0, .word = 1, .value = 1 }, // the name line
+        .{ .table = .story_tags, .record = 0, .word = 1, .value = 9 }, // past the messages
     }, error.InvalidStoryTag);
 }
 
@@ -564,4 +566,62 @@ fn load_any(_: void, smith: *testing.Smith) anyerror!void {
 
 test "fuzz: any bytes load as a named fault or a unit whose image they are" {
     try testing.fuzz({}, load_any, .{ .corpus = &.{ "", "KREATEUN", "KREATEUN\x01\x00\x00\x00" } });
+}
+
+test "the messages' faults: kinds, speakers, tones, tags, notes and pieces" {
+    const messages_source =
+        \\character m
+        \\    | M
+        \\end character
+        \\area a
+        \\    cue c
+        \\        m: (warm) | Hi {1} {if true: a / b}\
+        \\        # t: {2}
+        \\        /// n
+        \\        do ? Go {@em: x}
+        \\    end cue
+        \\end area
+        \\
+    ;
+    // Messages: 0 the name line, 1 the spoken line, 2 its tag, 3 the title. The spoken line's
+    // pieces: 1 "Hi ", 2 {1}, 3 its }, 4 " ", 5 {if true:, 6 a, 7 /, 8 b, 9 its }, 10 glue;
+    // the tag's 11 to 13; the title's 14 "Go ", 15 {@em:, 16 x, 17 its }.
+    const unit = try build_testing.build("a.krt", messages_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const spoken = unit.tables.messages[1];
+    const glue: u32 = @backingInt(unit_module.unit_tables.PieceKind.glue);
+    try testing.expectEqual(glue, unit.tables.message_pieces[spoken.pieces.start + 9].kind);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    const speaker = @backingInt(spoken.speaker);
+    const tone = @backingInt(spoken.tone);
+    // A message's words: kind, position, speaker, tone, pieces, tags, notes; a piece's:
+    // kind, text, code, built-in.
+    try expect_table_faults(image, &.{
+        .{ .table = .messages, .record = 0, .word = 0, .value = 3 }, // an unknown kind
+        .{ .table = .messages, .record = 0, .word = 1, .value = 0xffff_ffff }, // no position
+        .{ .table = .messages, .record = 3, .word = 2, .value = speaker }, // a spoken title
+        .{ .table = .messages, .record = 1, .word = 2, .value = 999 }, // past the references
+        .{ .table = .messages, .record = 0, .word = 3, .value = tone }, // a tone, no speaker
+        .{ .table = .messages, .record = 1, .word = 3, .value = 9999 }, // past the strings
+        .{ .table = .messages, .record = 1, .word = 6, .value = 3 }, // tags not right after
+        .{ .table = .messages, .record = 1, .word = 7, .value = 2 }, // a title as a tag
+        .{ .table = .messages, .record = 1, .word = 4, .value = 2 }, // pieces not following
+        .{ .table = .messages, .record = 1, .word = 8, .value = 1 }, // notes not following
+        .{ .table = .message_pieces, .record = 7, .word = 0, .value = 8 }, // an unknown kind
+        .{ .table = .message_pieces, .record = 3, .word = 0, .value = 5 }, // a choice in {1}
+        .{ .table = .message_pieces, .record = 3, .word = 0, .value = 7 }, // glue before the end
+        .{ .table = .message_pieces, .record = 9, .word = 0, .value = 5 }, // a form left open
+        .{ .table = .message_pieces, .record = 7, .word = 0, .value = 6 }, // a } too many
+        .{ .table = .message_pieces, .record = 1, .word = 1, .value = 0 }, // text without text
+        .{ .table = .message_pieces, .record = 3, .word = 1, .value = 1 }, // a } with text
+        .{ .table = .message_pieces, .record = 3, .word = 3, .value = 1 }, // a } with code
+        .{ .table = .message_pieces, .record = 15, .word = 4, .value = 0xff }, // no built-in
+        .{ .table = .message_pieces, .record = 2, .word = 4, .value = 1 }, // a value's built-in
+        .{ .table = .message_pieces, .record = 2, .word = 0, .value = 4 }, // broken, no errors
+        .{ .table = .notes, .record = 0, .word = 0, .value = 9999 }, // past the strings
+        .{ .table = .options, .record = 0, .word = 3, .value = 0 }, // a text line as a title
+        .{ .table = .options, .record = 0, .word = 3, .value = 0xffff_ffff }, // a title lost
+        .{ .table = .characters, .record = 0, .word = 1, .value = 3 }, // a title as a name
+    }, error.InvalidMessage);
 }

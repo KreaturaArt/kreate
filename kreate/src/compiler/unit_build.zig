@@ -127,12 +127,13 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
         .node_records = buffers.node_records,
         .declaration_nodes = buffers.declaration_nodes,
         .name_buffer = buffers.name_buffer,
+        .line_pieces = buffers.parse.pieces,
     };
     unit_references.place_nodes(&references);
     try unit_references.record(&references);
     try unit_builtins.check(&references);
     try unit_placement.check(&references, buffers.declaration_slots);
-    try unit_limits.check(&references, buffers.parse.pieces);
+    try unit_limits.check(&references);
     try unit_structure.build(&references);
     const unit = builder.unit();
     assert(unit.diagnostics.len + unit.diagnostics_dropped >= tree.errors.len);

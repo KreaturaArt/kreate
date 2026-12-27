@@ -136,3 +136,13 @@ test "a number past its type is a limit diagnostic" {
         \\
     );
 }
+
+test "a function's text line is its message" {
+    try expect_code("function f = | hi\nvar a = 1\n", "  1 integer 1\n");
+    const unit = try unit_build_testing.build("a.krt", "function f = | hi {1}\n");
+    const value = unit.tables.functions[0].value;
+    var buffer: [256]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try unit_dump_tables.write_instructions(&unit, &writer, value);
+    try std.testing.expectEqualStrings("  1 message 0\n", writer.buffered());
+}

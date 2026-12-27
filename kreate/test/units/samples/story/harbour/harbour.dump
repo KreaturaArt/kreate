@@ -1,6 +1,6 @@
 unit "harbour/harbour.krt"
 source 3142 bytes, hash 0x915699f6f0f4bd23
-strings 14
+strings 40
   0 ""
   1 "harbour/harbour.krt"
   2 "mara"
@@ -15,7 +15,33 @@ strings 14
   11 "coins"
   12 "pip"
   13 "on_pier"
-positions 43
+  14 "Captain Mara"
+  15 "stern"
+  16 "You're late."
+  17 "Back again?"
+  18 "tired"
+  19 "You again. Every day, you."
+  20 "You count your purse: "
+  21 " "
+  22 "coin"
+  23 "."
+  24 "Ask about the ferry"
+  25 "Leaves at dusk."
+  26 "Can I come along?"
+  27 "warm"
+  28 "If you pay."
+  29 "Never mind."
+  30 "Think on it."
+  31 "Pay the fare"
+  32 "Nautical and curt; Mara is not friendly yet."
+  33 "Aboard, then."
+  34 "Glad it's you."
+  35 "Show the gull feather"
+  36 "My brother's. Keep it."
+  37 "Leave"
+  38 "Finally."
+  39 "Already?"
+positions 62
   0 19:11 @1046
   1 21:11 @1080
   2 22:9 @1095
@@ -50,15 +76,34 @@ positions 43
   31 77:25 @3045
   32 77:41 @3061
   33 78:15 @3092
-  34 47:9 @2026
-  35 48:13 @2042
-  36 52:13 @2152
-  37 42:5 @1770
-  38 58:5 @2373
-  39 59:9 @2418
-  40 67:5 @2668
-  41 68:9 @2708
-  42 74:5 @2870
+  34 20:5 @1055
+  35 32:46 @1362
+  36 33:43 @1419
+  37 34:25 @1457
+  38 35:5 @1490
+  39 42:14 @1779
+  40 43:15 @1815
+  41 48:16 @2045
+  42 49:30 @2094
+  43 52:16 @2155
+  44 47:9 @2026
+  45 48:13 @2042
+  46 52:13 @2152
+  47 54:15 @2199
+  48 58:27 @2395
+  49 61:15 @2467
+  50 63:42 @2581
+  51 67:13 @2676
+  52 69:15 @2744
+  53 74:8 @2873
+  54 77:47 @3067
+  55 78:21 @3098
+  56 42:5 @1770
+  57 58:5 @2373
+  58 59:9 @2418
+  59 67:5 @2668
+  60 68:9 @2708
+  61 74:5 @2870
 diagnostics 0, 0 dropped
 declarations 9
   0 character "mara" in folder at 19:11
@@ -107,12 +152,12 @@ cues 2
   0 decl 5 "greeting" conditions 0+0 offers 0+0
   1 decl 6 "chat" conditions 0+0 offers 2+5
 options 6
-  0 unnamed at 48:13 title conditions 0+0
-  1 unnamed at 52:13 title conditions 0+0
-  2 decl 7 "ferry" at 42:5 title conditions 0+0
-  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1
-  4 unnamed at 67:5 once title conditions 1+1
-  5 unnamed at 74:5 title conditions 0+0
+  0 unnamed at 48:13 title conditions 0+0 title message 7
+  1 unnamed at 52:13 title conditions 0+0 title message 9
+  2 decl 7 "ferry" at 42:5 title conditions 0+0 title message 5
+  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1 title message 11
+  4 unnamed at 67:5 once title conditions 1+1 title message 14
+  5 unnamed at 74:5 title conditions 0+0 title message 16
 asks 1
   0 at 47:9 offers 0+2
 offers 7
@@ -124,12 +169,12 @@ offers 7
   5 join 21
   6 option 5
 conditions 2
-  0 needs at 59:9 expression code 1+3
-  1 needs at 68:9 expression code 4+3
+  0 needs at 59:9 expression code 3+3
+  1 needs at 68:9 expression code 6+3
 areas 1
   0 decl 4 "talk_mara" variables 0+0 cues 0+2
 characters 1
-  0 decl 0 "mara" actor 0 variables 0+1 answers 0+1 cues 0+0
+  0 decl 0 "mara" actor 0 variables 0+1 answers 0+1 cues 0+0 name message 0
 actors 1
   0 decl 1 "Mara" handle "Mara" of character 0
 answers 1
@@ -137,11 +182,64 @@ answers 1
 answer areas 1
   0 reference 0
 story tags 0
-code 7
+messages 19
+  0 text at 20:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 32:46 speaker 3 tone "stern" pieces 1+1 tags 0+0 notes 0+0
+  2 text at 33:43 speaker 5 pieces 2+1 tags 0+0 notes 0+0
+  3 text at 34:25 speaker 6 tone "tired" pieces 3+1 tags 0+0 notes 0+0
+  4 text at 35:5 pieces 4+10 tags 0+0 notes 0+0
+  5 title at 42:14 pieces 14+1 tags 0+0 notes 0+0
+  6 text at 43:15 speaker 9 pieces 15+1 tags 0+0 notes 0+0
+  7 title at 48:16 pieces 16+1 tags 0+0 notes 0+0
+  8 text at 49:30 speaker 10 tone "warm" pieces 17+1 tags 0+0 notes 0+0
+  9 title at 52:16 pieces 18+1 tags 0+0 notes 0+0
+  10 text at 54:15 speaker 12 pieces 19+1 tags 0+0 notes 0+0
+  11 title at 58:27 pieces 20+1 tags 0+0 notes 0+0
+  12 text at 61:15 speaker 15 pieces 21+1 tags 0+0 notes 0+1
+  13 text at 63:42 speaker 17 tone "warm" pieces 22+1 tags 0+0 notes 0+0
+  14 title at 67:13 pieces 23+1 tags 0+0 notes 0+0
+  15 text at 69:15 speaker 20 pieces 24+1 tags 0+0 notes 0+0
+  16 title at 74:8 pieces 25+1 tags 0+0 notes 0+0
+  17 text at 77:47 speaker 23 pieces 26+1 tags 0+0 notes 0+0
+  18 text at 78:21 speaker 24 pieces 27+1 tags 0+0 notes 0+0
+message pieces 28
+  0 text "Captain Mara"
+  1 text "You're late."
+  2 text "Back again?"
+  3 text "You again. Every day, you."
+  4 text "You count your purse: "
+  5 value code 1+1
+  6 close
+  7 text " "
+  8 form_builtin @plural 1 code 2+1
+  9 text "coin"
+  10 separator
+  11 text "coins"
+  12 close
+  13 text "."
+  14 text "Ask about the ferry"
+  15 text "Leaves at dusk."
+  16 text "Can I come along?"
+  17 text "If you pay."
+  18 text "Never mind."
+  19 text "Think on it."
+  20 text "Pay the fare"
+  21 text "Aboard, then."
+  22 text "Glad it's you."
+  23 text "Show the gull feather"
+  24 text "My brother's. Keep it."
+  25 text "Leave"
+  26 text "Finally."
+  27 text "Already?"
+notes 1
+  0 "Nautical and curt; Mara is not friendly yet."
+code 9
   0 integer 0
-  1 load 13 coins
-  2 integer 5
-  3 greater_equal
-  4 load 19 mara.trust
-  5 integer 2
-  6 greater_equal
+  1 load 7 coins
+  2 load 8 coins
+  3 load 13 coins
+  4 integer 5
+  5 greater_equal
+  6 load 19 mara.trust
+  7 integer 2
+  8 greater_equal

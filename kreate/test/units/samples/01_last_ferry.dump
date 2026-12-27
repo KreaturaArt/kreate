@@ -1,6 +1,6 @@
 unit "01_last_ferry.krt"
 source 8357 bytes, hash 0x1e5c5d80957fbf9a
-strings 20
+strings 90
   0 ""
   1 "01_last_ferry.krt"
   2 "harbour"
@@ -21,7 +21,77 @@ strings 20
   17 "cabin"
   18 "arrive"
   19 "docking"
-positions 61
+  20 "title: The Last Ferry"
+  21 "author: kreate design samples"
+  22 "scene: harbour"
+  23 "The wind came off the water in long, cold breaths."
+  24 "mood: cold"
+  25 "The last ferry of the day rocked at the end of the pier, "
+  26 "lamps swinging"
+  27 "horn sighing"
+  28 "ropes creaking"
+  29 "."
+  30 "A clerk sat behind the glass of the ticket booth"
+  31 ", still"
+  32 "Knock on the glass"
+  33 "I knocked. The clerk looked up from "
+  34 "the same"
+  35 "a"
+  36 " crossword."
+  37 "sfx: knock"
+  38 "Walk along the pier first"
+  39 "Ask the clerk about the gulls"
+  40 "'They know when the boat leaves,' she said. 'Better than the timetable does.'"
+  41 "The planks were slick. Somewhere below, the sea talked to itself."
+  42 "Watch the gulls"
+  43 "Three gulls stood in a row, facing the boat."
+  44 "Listen to the sea"
+  45 "The water slapped the pilings."
+  46 "Slap. Slap."
+  47 "The rhythm never changed."
+  48 "There was nothing more to see out here."
+  49 "'One crossing?' she said, not quite a question."
+  50 "'One ticket.'"
+  51 "'One ticket,' I said, 'to the island.'"
+  52 "'Return?'"
+  53 "'No.' "
+  54 "I didn't explain."
+  55 "She raised an eyebrow, "
+  56 "'I don't know yet.'"
+  57 "'Nobody does,' she said, and "
+  58 "slid a paper ticket under the glass."
+  59 "The ticket was still warm from the printer."
+  60 "item: ticket"
+  61 "'Is it always this empty?'"
+  62 "'Only in winter. And autumn. And most of spring.'"
+  63 "'The gulls seem restless.'"
+  64 "'They always are,' she said, 'before the last boat.'"
+  65 "scene: boarding"
+  66 "I had seen enough of the pier."
+  67 "I hadn't even looked around."
+  68 " The gangway "
+  69 "creaked"
+  70 "groaned"
+  71 " under my feet."
+  72 "Behind me, the gulls lifted off all at once."
+  73 "Stand at the rail"
+  74 "The mainland shrank to a line of lights."
+  75 "The lights were gone now."
+  76 "Go below"
+  77 "Watch the island come closer"
+  78 "A lighthouse turned slowly in the dark ahead."
+  79 "The cabin smelled of diesel and wet wool. A few passengers dozed."
+  80 "Sit down"
+  81 "I sat, and must have slept."
+  82 "Go back up"
+  83 "The engines dropped to a murmur. "
+  84 "I had watched the whole crossing."
+  85 "I had missed most of the crossing."
+  86 "The ferry bumped against the island pier."
+  87 "Step ashore"
+  88 "Stay on board"
+  89 "The crew didn't ask. Nobody ever did."
+positions 115
   0 35:6 @1783
   1 40:5 @1961
   2 50:5 @2401
@@ -59,30 +129,84 @@ positions 61
   34 202:8 @7762
   35 202:32 @7786
   36 29:1 @1602
-  37 30:1 @1626
-  38 53:5 @2505
-  39 60:5 @2814
-  40 66:5 @3112
-  41 67:9 @3160
-  42 86:5 @3817
-  43 89:5 @3909
-  44 90:9 @3946
-  45 94:5 @4139
-  46 116:9 @4873
-  47 119:13 @5012
-  48 125:13 @5249
-  49 109:5 @4519
-  50 133:5 @5489
-  51 136:5 @5592
-  52 137:9 @5638
-  53 161:5 @6652
-  54 166:5 @6889
-  55 169:5 @6925
-  56 170:9 @6967
-  57 183:5 @7255
-  58 190:5 @7532
-  59 208:5 @8066
-  60 211:5 @8103
+  37 29:1 @1602
+  38 30:1 @1626
+  39 30:1 @1626
+  40 41:5 @1975
+  41 42:5 @1996
+  42 43:5 @2053
+  43 44:5 @2070
+  44 51:5 @2417
+  45 53:8 @2508
+  46 54:9 @2537
+  47 55:9 @2631
+  48 60:20 @2829
+  49 66:13 @3120
+  50 68:9 @3185
+  51 53:5 @2505
+  52 60:5 @2814
+  53 66:5 @3112
+  54 67:9 @3160
+  55 81:5 @3652
+  56 86:19 @3831
+  57 87:9 @3857
+  58 89:14 @3918
+  59 91:9 @3977
+  60 95:9 @4150
+  61 86:5 @3817
+  62 89:5 @3909
+  63 90:9 @3946
+  64 94:5 @4139
+  65 105:5 @4335
+  66 109:15 @4529
+  67 110:9 @4553
+  68 111:9 @4602
+  69 119:17 @5016
+  70 120:17 @5042
+  71 123:17 @5209
+  72 125:17 @5253
+  73 126:17 @5291
+  74 116:9 @4873
+  75 119:13 @5012
+  76 125:13 @5249
+  77 128:9 @5348
+  78 129:9 @5395
+  79 130:9 @5449
+  80 133:14 @5498
+  81 134:9 @5535
+  82 136:14 @5601
+  83 138:9 @5667
+  84 109:5 @4519
+  85 133:5 @5489
+  86 136:5 @5592
+  87 137:9 @5638
+  88 151:5 @6111
+  89 152:5 @6133
+  90 153:5 @6277
+  91 161:13 @6660
+  92 162:9 @6688
+  93 166:8 @6892
+  94 169:8 @6928
+  95 171:9 @6998
+  96 161:5 @6652
+  97 166:5 @6889
+  98 169:5 @6925
+  99 170:9 @6967
+  100 181:5 @7182
+  101 183:8 @7258
+  102 184:9 @7277
+  103 190:13 @7540
+  104 183:5 @7255
+  105 190:5 @7532
+  106 201:5 @7718
+  107 202:52 @7806
+  108 203:11 @7852
+  109 204:5 @7893
+  110 208:8 @8069
+  111 211:8 @8106
+  112 212:9 @8130
+  113 208:5 @8066
+  114 211:5 @8103
 diagnostics 0, 0 dropped
 declarations 18
   0 area "harbour" in folder at 35:6
@@ -139,24 +263,24 @@ cues 9
   7 decl 15 "cabin" conditions 0+0 offers 14+2
   8 decl 17 "docking" conditions 0+0 offers 16+2
 options 18
-  0 unnamed at 53:5 title conditions 0+0
-  1 decl 3 "wander" at 60:5 once title conditions 0+0
-  2 unnamed at 66:5 once title conditions 0+1
-  3 decl 7 "gulls" at 86:5 once title conditions 0+0
-  4 unnamed at 89:5 again title conditions 1+1
+  0 unnamed at 53:5 title conditions 0+0 title message 7
+  1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10
+  2 unnamed at 66:5 once title conditions 0+1 title message 11
+  3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14
+  4 unnamed at 89:5 again title conditions 1+1 title message 16
   5 unnamed at 94:5 conditions 0+0
-  6 unnamed at 119:13 say title conditions 0+0
-  7 unnamed at 125:13 say title conditions 0+0
-  8 decl 10 "ticket" at 109:5 title conditions 0+0
-  9 unnamed at 133:5 say once title conditions 0+0
-  10 unnamed at 136:5 say once title conditions 2+1
-  11 unnamed at 161:5 once title conditions 0+0
-  12 unnamed at 166:5 title conditions 0+0
-  13 unnamed at 169:5 title conditions 3+1
-  14 unnamed at 183:5 title conditions 0+0
-  15 unnamed at 190:5 once title conditions 0+0
-  16 unnamed at 208:5 title conditions 0+0
-  17 unnamed at 211:5 title conditions 0+0
+  6 unnamed at 119:13 say title conditions 0+0 title message 23
+  7 unnamed at 125:13 say title conditions 0+0 title message 26
+  8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20
+  9 unnamed at 133:5 say once title conditions 0+0 title message 31
+  10 unnamed at 136:5 say once title conditions 2+1 title message 33
+  11 unnamed at 161:5 once title conditions 0+0 title message 38
+  12 unnamed at 166:5 title conditions 0+0 title message 40
+  13 unnamed at 169:5 title conditions 3+1 title message 41
+  14 unnamed at 183:5 title conditions 0+0 title message 44
+  15 unnamed at 190:5 once title conditions 0+0 title message 46
+  16 unnamed at 208:5 title conditions 0+0 title message 51
+  17 unnamed at 211:5 title conditions 0+0 title message 52
 asks 1
   0 at 116:9 offers 6+2
 offers 18
@@ -179,10 +303,10 @@ offers 18
   16 option 16
   17 option 17
 conditions 4
-  0 needs at 67:9 expression code 0+1
-  1 needs at 90:9 expression code 1+4
-  2 needs at 137:9 expression code 5+1
-  3 needs at 170:9 expression code 6+4
+  0 needs at 67:9 expression code 8+1
+  1 needs at 90:9 expression code 9+4
+  2 needs at 137:9 expression code 13+1
+  3 needs at 170:9 expression code 16+4
 areas 6
   0 decl 0 "harbour" variables 0+0 cues 0+2
   1 decl 4 "pier" variables 0+0 cues 2+2
@@ -195,16 +319,182 @@ actors 0
 answers 0
 answer areas 0
 story tags 2
-  0 at 29:1
-  1 at 30:1
-code 10
-  0 load 4 pier.gulls
-  1 reference 5 look
-  2 builtin @times 1
-  3 integer 4
-  4 less
-  5 load 8 harbour.wander
-  6 reference 12 rail
-  7 builtin @times 1
-  8 integer 1
-  9 greater
+  0 at 29:1 text message 0
+  1 at 30:1 text message 1
+messages 54
+  0 tag at 29:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 30:1 pieces 1+1 tags 0+0 notes 0+0
+  2 tag at 41:5 pieces 2+1 tags 0+0 notes 0+0
+  3 text at 42:5 pieces 3+1 tags 4+1 notes 0+0
+  4 tag at 43:5 pieces 4+1 tags 0+0 notes 0+0
+  5 text at 44:5 pieces 5+9 tags 0+0 notes 0+0
+  6 text at 51:5 pieces 14+5 tags 0+0 notes 0+0
+  7 title at 53:8 pieces 19+1 tags 0+0 notes 0+0
+  8 text at 54:9 pieces 20+7 tags 9+1 notes 0+0
+  9 tag at 55:9 pieces 27+1 tags 0+0 notes 0+0
+  10 title at 60:20 pieces 28+1 tags 0+0 notes 0+0
+  11 title at 66:13 pieces 29+1 tags 0+0 notes 0+0
+  12 text at 68:9 pieces 30+1 tags 0+0 notes 0+0
+  13 text at 81:5 pieces 31+1 tags 0+0 notes 0+0
+  14 title at 86:19 pieces 32+1 tags 0+0 notes 0+0
+  15 text at 87:9 pieces 33+1 tags 0+0 notes 0+0
+  16 title at 89:14 pieces 34+1 tags 0+0 notes 0+0
+  17 text at 91:9 pieces 35+7 tags 0+0 notes 0+0
+  18 text at 95:9 pieces 42+1 tags 0+0 notes 0+0
+  19 text at 105:5 pieces 43+1 tags 0+0 notes 0+0
+  20 title at 109:15 pieces 44+1 tags 0+0 notes 0+0
+  21 text at 110:9 pieces 45+1 tags 0+0 notes 0+0
+  22 text at 111:9 pieces 46+1 tags 0+0 notes 0+0
+  23 title at 119:17 pieces 47+2 tags 0+0 notes 0+0
+  24 text at 120:17 pieces 49+1 tags 0+0 notes 0+0
+  25 text at 123:17 pieces 50+2 tags 0+0 notes 0+0
+  26 title at 125:17 pieces 52+1 tags 0+0 notes 0+0
+  27 text at 126:17 pieces 53+2 tags 0+0 notes 0+0
+  28 text at 128:9 pieces 55+1 tags 0+0 notes 0+0
+  29 text at 129:9 pieces 56+1 tags 30+1 notes 0+0
+  30 tag at 130:9 pieces 57+1 tags 0+0 notes 0+0
+  31 title at 133:14 pieces 58+1 tags 0+0 notes 0+0
+  32 text at 134:9 pieces 59+1 tags 0+0 notes 0+0
+  33 title at 136:14 pieces 60+1 tags 0+0 notes 0+0
+  34 text at 138:9 pieces 61+1 tags 0+0 notes 0+0
+  35 tag at 151:5 pieces 62+1 tags 0+0 notes 0+0
+  36 text at 152:5 pieces 63+12 tags 0+0 notes 0+0
+  37 text at 153:5 pieces 75+3 tags 0+0 notes 0+0
+  38 title at 161:13 pieces 78+1 tags 0+0 notes 0+0
+  39 text at 162:9 pieces 79+5 tags 0+0 notes 0+0
+  40 title at 166:8 pieces 84+1 tags 0+0 notes 0+0
+  41 title at 169:8 pieces 85+1 tags 0+0 notes 0+0
+  42 text at 171:9 pieces 86+1 tags 0+0 notes 0+0
+  43 text at 181:5 pieces 87+1 tags 0+0 notes 0+0
+  44 title at 183:8 pieces 88+1 tags 0+0 notes 0+0
+  45 text at 184:9 pieces 89+1 tags 0+0 notes 0+0
+  46 title at 190:13 pieces 90+1 tags 0+0 notes 0+0
+  47 text at 201:5 pieces 91+2 tags 0+0 notes 0+0
+  48 text at 202:52 pieces 93+1 tags 0+0 notes 0+0
+  49 text at 203:11 pieces 94+1 tags 0+0 notes 0+0
+  50 text at 204:5 pieces 95+1 tags 0+0 notes 0+0
+  51 title at 208:8 pieces 96+1 tags 0+0 notes 0+0
+  52 title at 211:8 pieces 97+1 tags 0+0 notes 0+0
+  53 text at 212:9 pieces 98+1 tags 0+0 notes 0+0
+message pieces 99
+  0 text "title: The Last Ferry"
+  1 text "author: kreate design samples"
+  2 text "scene: harbour"
+  3 text "The wind came off the water in long, cold breaths."
+  4 text "mood: cold"
+  5 text "The last ferry of the day rocked at the end of the pier, "
+  6 form_builtin @shuffle 0
+  7 text "lamps swinging"
+  8 separator
+  9 text "horn sighing"
+  10 separator
+  11 text "ropes creaking"
+  12 close
+  13 text "."
+  14 text "A clerk sat behind the glass of the ticket booth"
+  15 form_if code 0+4
+  16 text ", still"
+  17 close
+  18 text "."
+  19 text "Knock on the glass"
+  20 text "I knocked. The clerk looked up from "
+  21 form_if code 4+4
+  22 text "the same"
+  23 separator
+  24 text "a"
+  25 close
+  26 text " crossword."
+  27 text "sfx: knock"
+  28 text "Walk along the pier first"
+  29 text "Ask the clerk about the gulls"
+  30 text "'They know when the boat leaves,' she said. 'Better than the timetable does.'"
+  31 text "The planks were slick. Somewhere below, the sea talked to itself."
+  32 text "Watch the gulls"
+  33 text "Three gulls stood in a row, facing the boat."
+  34 text "Listen to the sea"
+  35 form_builtin @stopping 0
+  36 text "The water slapped the pilings."
+  37 separator
+  38 text "Slap. Slap."
+  39 separator
+  40 text "The rhythm never changed."
+  41 close
+  42 text "There was nothing more to see out here."
+  43 text "'One crossing?' she said, not quite a question."
+  44 text "'One ticket.'"
+  45 text "'One ticket,' I said, 'to the island.'"
+  46 text "'Return?'"
+  47 text "'No.' "
+  48 glue
+  49 text "I didn't explain."
+  50 text "She raised an eyebrow, "
+  51 glue
+  52 text "'I don't know yet.'"
+  53 text "'Nobody does,' she said, and "
+  54 glue
+  55 text "slid a paper ticket under the glass."
+  56 text "The ticket was still warm from the printer."
+  57 text "item: ticket"
+  58 text "'Is it always this empty?'"
+  59 text "'Only in winter. And autumn. And most of spring.'"
+  60 text "'The gulls seem restless.'"
+  61 text "'They always are,' she said, 'before the last boat.'"
+  62 text "scene: boarding"
+  63 form_if code 14+1
+  64 text "I had seen enough of the pier."
+  65 separator
+  66 text "I hadn't even looked around."
+  67 close
+  68 text " The gangway "
+  69 form_builtin @cycle 0
+  70 text "creaked"
+  71 separator
+  72 text "groaned"
+  73 close
+  74 text " under my feet."
+  75 form_if code 15+1
+  76 text "Behind me, the gulls lifted off all at once."
+  77 close
+  78 text "Stand at the rail"
+  79 form_builtin @once 0
+  80 text "The mainland shrank to a line of lights."
+  81 separator
+  82 text "The lights were gone now."
+  83 close
+  84 text "Go below"
+  85 text "Watch the island come closer"
+  86 text "A lighthouse turned slowly in the dark ahead."
+  87 text "The cabin smelled of diesel and wet wool. A few passengers dozed."
+  88 text "Sit down"
+  89 text "I sat, and must have slept."
+  90 text "Go back up"
+  91 text "The engines dropped to a murmur. "
+  92 glue
+  93 text "I had watched the whole crossing."
+  94 text "I had missed most of the crossing."
+  95 text "The ferry bumped against the island pier."
+  96 text "Step ashore"
+  97 text "Stay on board"
+  98 text "The crew didn't ask. Nobody ever did."
+notes 0
+code 20
+  0 reference 0 booth
+  1 builtin @times 1
+  2 integer 1
+  3 greater
+  4 reference 1 booth
+  5 builtin @times 1
+  6 integer 1
+  7 greater
+  8 load 4 pier.gulls
+  9 reference 5 look
+  10 builtin @times 1
+  11 integer 4
+  12 less
+  13 load 8 harbour.wander
+  14 load 9 harbour.wander
+  15 load 10 pier.gulls
+  16 reference 12 rail
+  17 builtin @times 1
+  18 integer 1
+  19 greater

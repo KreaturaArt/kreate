@@ -1,6 +1,6 @@
 unit "fair/fair.krt"
 source 12796 bytes, hash 0x45182401a217d993
-strings 66
+strings 198
   0 ""
   1 "fair/fair.krt"
   2 "FairGoods"
@@ -67,7 +67,139 @@ strings 66
   63 "sided"
   64 "FairGate"
   65 "NoticeBoard"
-positions 265
+  66 "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
+  67 "The fair was emptying toward the harbour."
+  68 "The notice board read: LANTERNS, "
+  69 " "
+  70 "COIN"
+  71 "COINS"
+  72 ". NO OPEN FLAMES."
+  73 "Pin a wish to the board"
+  74 "You tied the lantern to a nail. It turned slowly in the wind."
+  75 "Leave it"
+  76 "The first rocket went up over the harbour with a thump you felt in your teeth."
+  77 "You waved at the lighthouse. Far off, a lamp blinked twice."
+  78 "warm"
+  79 "There they go. Every year I think I'll be tired of it."
+  80 "Your lantern on the board flared once"
+  81 " and went out."
+  82 "bright"
+  83 "Lanterns! Paper lanterns, one wish each!"
+  84 "You're new. Everyone's new at the fair, I suppose."
+  85 "Take your time. Every lantern is different, if you look closely."
+  86 "sly"
+  87 "Back again? The good ones are going."
+  88 "Buy a lantern for "
+  89 "coin"
+  90 "gentle"
+  91 "You're short, love. Haggle, or come back richer."
+  92 "You paid "
+  93 ", your last."
+  94 " and kept "
+  95 "."
+  96 "Three! That's the last of the white ones. Stall's closed."
+  97 "Haggle"
+  98 "Fine. "
+  99 " coins."
+  100 "Fine."
+  101 ", and not a copper less."
+  102 "Ask what's on tonight"
+  103 "dry"
+  104 "Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night."
+  105 "Ask about her brother"
+  106 "hurt"
+  107 "Tobin? He keeps the lighthouse. Or the lighthouse keeps him."
+  108 "Ask if he'll come tonight"
+  109 "He never comes. He watches the lanterns go up from the gallery."
+  110 "Say you'll wave to him"
+  111 "..."
+  112 " He'd like that. Don't tell him I said so."
+  113 "Say nothing"
+  114 "Mm."
+  115 "Anyway."
+  116 "Change the subject"
+  117 "Ask why the lanterns are all white"
+  118 "knowing"
+  119 "So the sky can colour them."
+  120 "Ask where the lanterns go"
+  121 "Out to sea. Sailors count them for luck."
+  122 "You had nothing more to ask about the lanterns."
+  123 "Leave"
+  124 "Mind the candles."
+  125 "scene: quarrel"
+  126 "Ada stepped in front of Fenn's stall, a rolled permit in her fist."
+  127 "stern"
+  128 "Your permit says six lanterns. I count forty."
+  129 "The permit says \"six rows\". Read it again."
+  130 "cold"
+  131 "Rows. Of course it does."
+  132 "Side with Fenn"
+  133 "See? Even the newcomer can read."
+  134 "Stay out of it."
+  135 "Side with Ada"
+  136 "Thank you. Someone here respects paper."
+  137 "Traitor. And I gave you the good wick, too."
+  138 "Watch"
+  139 "You kept quiet. They kept going."
+  140 "Rows."
+  141 "Lanterns."
+  142 "Mother Coll's voice came from the tent behind them, low and amused."
+  143 "amused"
+  144 "The sky doesn't read permits, children."
+  145 "Gate closes at the last firework. Not a minute after."
+  146 "Still here?"
+  147 "suspicious"
+  148 "You bought a lantern. Where is it?"
+  149 "Ask about the permit"
+  150 "Fenn's permit is a work of fiction."
+  151 "Ask if the gate is closing"
+  152 "Soon. Say your goodbyes."
+  153 "proud"
+  154 "The show's the same as last time. That's what makes it a classic."
+  155 "Pay two coins for the show"
+  156 "The paper moon rose on a stick. The dragon, made of a sock, swallowed it."
+  157 "Laugh"
+  158 "It's a "
+  159 "tragedy"
+  160 "Clap"
+  161 "Thank you. Thank you. Someone understands."
+  162 "Not now"
+  163 "Oh. The critic."
+  164 "Back for more laughs?"
+  165 "The dragon is "
+  166 "not"
+  167 " funny."
+  168 "booming"
+  169 "Puppets! Two coins a show!"
+  170 "The dragon bites at nine!"
+  171 "Come and see the moon fall in love!"
+  172 "Sit. Don't touch the cards."
+  173 "Twice in one night. The cards remember you."
+  174 "tired"
+  175 "Again? The cards are tired, child."
+  176 "Ask for your fortune"
+  177 "You will cross water."
+  178 "Someone you helped will help you."
+  179 "A light will answer yours."
+  180 "And keep your promises. The sky is watching."
+  181 "Ask about the lanterns"
+  182 "eager"
+  183 "You took my tip about Hilde's rolls! Were they good?"
+  184 "Lanterns! Have you got one? I haven't got one."
+  185 "Give Pip your lantern"
+  186 "thrilled"
+  187 "For "
+  188 "me"
+  189 "? I'll make the biggest wish. Bigger than the boat."
+  190 "Give Pip your ribbon"
+  191 "shy"
+  192 "It's not a lantern. But it's red."
+  193 "Say goodbye"
+  194 "My friend from the market. Buy me a lantern and we're even."
+  195 "sharp"
+  196 "I'm not selling tonight. I'm "
+  197 "looking"
+positions 371
   0 14:6 @802
   1 14:17 @813
   2 15:6 @886
@@ -276,63 +408,169 @@ positions 265
   205 343:24 @12611
   206 343:31 @12618
   207 344:11 @12710
-  208 40:5 @1736
-  209 50:5 @1967
-  210 51:9 @1979
-  211 52:13 @2037
-  212 55:9 @2176
-  213 130:17 @5322
-  214 132:21 @5413
-  215 134:21 @5573
-  216 127:9 @5171
-  217 128:13 @5187
-  218 138:13 @5694
-  219 142:9 @5881
-  220 143:13 @5897
-  221 144:17 @5970
-  222 146:13 @6076
-  223 147:17 @6140
-  224 149:13 @6259
-  225 104:5 @3876
-  226 105:9 @3983
-  227 115:5 @4567
-  228 116:9 @4601
-  229 121:5 @4823
-  230 125:5 @5047
-  231 153:5 @6418
-  232 173:5 @7096
-  233 174:9 @7108
-  234 177:9 @7240
-  235 180:9 @7405
-  236 167:5 @6806
-  237 210:5 @8268
-  238 214:5 @8386
-  239 215:9 @8432
-  240 218:5 @8504
-  241 242:13 @9065
-  242 243:17 @9085
-  243 245:17 @9183
-  244 237:5 @8870
-  245 238:9 @8882
-  246 239:13 @8926
-  247 248:9 @9304
-  248 259:5 @9543
-  249 293:13 @10763
-  250 294:17 @10783
-  251 295:21 @10860
-  252 297:17 @10975
-  253 298:21 @11043
-  254 300:17 @11171
-  255 288:5 @10440
-  256 289:9 @10452
-  257 292:9 @10723
-  258 303:9 @11272
-  259 324:5 @12041
-  260 325:9 @12053
-  261 326:13 @12097
-  262 329:9 @12263
-  263 330:13 @12306
-  264 333:9 @12434
+  208 34:5 @1477
+  209 41:5 @1761
+  210 40:5 @1736
+  211 49:5 @1856
+  212 51:29 @1999
+  213 54:13 @2104
+  214 55:12 @2179
+  215 50:5 @1967
+  216 51:9 @1979
+  217 52:13 @2037
+  218 55:9 @2176
+  219 72:5 @2648
+  220 73:34 @2762
+  221 74:33 @2856
+  222 75:32 @2944
+  223 83:5 @3133
+  224 91:20 @3285
+  225 92:18 @3345
+  226 96:46 @3513
+  227 97:23 @3602
+  228 104:29 @3900
+  229 106:30 @4041
+  230 109:24 @4168
+  231 110:15 @4260
+  232 111:56 @4399
+  233 115:22 @4584
+  234 117:51 @4682
+  235 118:27 @4739
+  236 121:8 @4826
+  237 122:21 @4870
+  238 125:13 @5055
+  239 126:22 @5100
+  240 128:16 @5190
+  241 129:23 @5240
+  242 132:38 @5430
+  243 133:38 @5492
+  244 134:24 @5576
+  245 135:31 @5620
+  246 130:17 @5322
+  247 132:21 @5413
+  248 134:21 @5573
+  249 137:23 @5672
+  250 138:16 @5697
+  251 127:9 @5171
+  252 128:13 @5187
+  253 138:13 @5694
+  254 143:33 @5917
+  255 145:33 @6034
+  256 146:33 @6096
+  257 148:33 @6204
+  258 150:17 @6347
+  259 142:9 @5881
+  260 143:13 @5897
+  261 144:17 @5970
+  262 146:13 @6076
+  263 147:17 @6140
+  264 149:13 @6259
+  265 153:8 @6421
+  266 154:22 @6450
+  267 104:5 @3876
+  268 105:9 @3983
+  269 115:5 @4567
+  270 116:9 @4601
+  271 121:5 @4823
+  272 125:5 @5047
+  273 153:5 @6418
+  274 168:5 @6833
+  275 169:5 @6854
+  276 170:18 @6940
+  277 171:17 @7004
+  278 172:17 @7065
+  279 174:12 @7111
+  280 175:28 @7155
+  281 176:25 @7214
+  282 177:12 @7243
+  283 178:26 @7284
+  284 179:26 @7351
+  285 180:12 @7408
+  286 181:13 @7428
+  287 182:25 @7487
+  288 183:26 @7520
+  289 173:5 @7096
+  290 174:9 @7108
+  291 177:9 @7240
+  292 180:9 @7405
+  293 185:5 @7548
+  294 186:20 @7637
+  295 167:5 @6806
+  296 195:5 @7814
+  297 203:44 @7981
+  298 204:22 @8058
+  299 206:81 @8204
+  300 210:13 @8276
+  301 211:21 @8319
+  302 214:14 @8395
+  303 216:20 @8472
+  304 218:8 @8507
+  305 210:5 @8268
+  306 214:5 @8386
+  307 215:9 @8432
+  308 218:5 @8504
+  309 227:5 @8650
+  310 236:43 @8798
+  311 238:12 @8885
+  312 241:13 @8977
+  313 243:33 @9101
+  314 244:34 @9142
+  315 245:25 @9191
+  316 246:34 @9231
+  317 242:13 @9065
+  318 243:17 @9085
+  319 245:17 @9183
+  320 248:12 @9307
+  321 237:5 @8870
+  322 238:9 @8882
+  323 239:13 @8926
+  324 248:9 @9304
+  325 260:28 @9593
+  326 261:24 @9634
+  327 262:24 @9681
+  328 266:30 @9763
+  329 267:26 @9817
+  330 268:26 @9870
+  331 259:5 @9543
+  332 276:5 @10031
+  333 285:47 @10247
+  334 286:53 @10329
+  335 287:25 @10399
+  336 289:17 @10460
+  337 290:29 @10511
+  338 291:57 @10668
+  339 292:12 @10726
+  340 294:37 @10803
+  341 296:37 @10929
+  342 297:37 @10995
+  343 299:37 @11112
+  344 301:21 @11194
+  345 293:13 @10763
+  346 294:17 @10783
+  347 295:21 @10860
+  348 297:17 @10975
+  349 298:21 @11043
+  350 300:17 @11171
+  351 303:12 @11275
+  352 288:5 @10440
+  353 289:9 @10452
+  354 292:9 @10723
+  355 303:9 @11272
+  356 322:52 @11902
+  357 323:32 @11988
+  358 325:17 @12061
+  359 328:37 @12188
+  360 329:17 @12271
+  361 332:32 @12390
+  362 333:12 @12437
+  363 324:5 @12041
+  364 325:9 @12053
+  365 326:13 @12097
+  366 329:9 @12263
+  367 330:13 @12306
+  368 333:9 @12434
+  369 343:51 @12638
+  370 344:32 @12731
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "FairGoods" in folder at 14:6
@@ -574,39 +812,39 @@ cues 16
   14 decl 59 "hello" conditions 0+0 offers 0+0
   15 decl 61 "hello" conditions 0+0 offers 0+0
 options 33
-  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1
-  1 unnamed at 55:9 title conditions 0+0
-  2 decl 28 "promised_wave" at 132:21 title conditions 0+0
-  3 unnamed at 134:21 title conditions 0+0
-  4 unnamed at 128:13 title conditions 0+0
-  5 unnamed at 138:13 title conditions 0+0
-  6 decl 29 "asked_white" at 143:13 once title conditions 2+1
-  7 decl 30 "asked_where" at 146:13 once title conditions 3+1
+  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3
+  1 unnamed at 55:9 title conditions 0+0 title message 5
+  2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29
+  3 unnamed at 134:21 title conditions 0+0 title message 31
+  4 unnamed at 128:13 title conditions 0+0 title message 27
+  5 unnamed at 138:13 title conditions 0+0 title message 34
+  6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35
+  7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37
   8 unnamed at 149:13 conditions 0+0
-  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1
-  10 decl 27 "haggled" at 115:5 again title conditions 5+1
-  11 unnamed at 121:5 title conditions 0+0
-  12 unnamed at 125:5 once title conditions 0+0
-  13 unnamed at 153:5 title conditions 0+0
-  14 unnamed at 174:9 title conditions 0+0
-  15 unnamed at 177:9 title conditions 0+0
-  16 unnamed at 180:9 title conditions 0+0
-  17 unnamed at 210:5 once title conditions 0+0
-  18 unnamed at 214:5 again title conditions 7+1
-  19 unnamed at 218:5 title conditions 0+0
-  20 decl 45 "laughed" at 243:17 once title conditions 0+0
-  21 unnamed at 245:17 once title conditions 0+0
-  22 unnamed at 238:9 title conditions 8+1
-  23 unnamed at 248:9 title conditions 0+0
-  24 decl 54 "asked_white" at 294:17 once title conditions 10+1
-  25 decl 55 "asked_where" at 297:17 once title conditions 11+1
+  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15
+  10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20
+  11 unnamed at 121:5 title conditions 0+0 title message 23
+  12 unnamed at 125:5 once title conditions 0+0 title message 25
+  13 unnamed at 153:5 title conditions 0+0 title message 40
+  14 unnamed at 174:9 title conditions 0+0 title message 47
+  15 unnamed at 177:9 title conditions 0+0 title message 50
+  16 unnamed at 180:9 title conditions 0+0 title message 53
+  17 unnamed at 210:5 once title conditions 0+0 title message 63
+  18 unnamed at 214:5 again title conditions 7+1 title message 65
+  19 unnamed at 218:5 title conditions 0+0 title message 67
+  20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72
+  21 unnamed at 245:17 once title conditions 0+0 title message 74
+  22 unnamed at 238:9 title conditions 8+1 title message 70
+  23 unnamed at 248:9 title conditions 0+0 title message 76
+  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91
+  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93
   26 unnamed at 300:17 conditions 0+0
-  27 unnamed at 289:9 once title conditions 0+0
-  28 unnamed at 292:9 title conditions 0+0
-  29 unnamed at 303:9 title conditions 0+0
-  30 unnamed at 325:9 once title conditions 12+1
-  31 unnamed at 329:9 once title conditions 13+1
-  32 unnamed at 333:9 title conditions 0+0
+  27 unnamed at 289:9 once title conditions 0+0 title message 87
+  28 unnamed at 292:9 title conditions 0+0 title message 90
+  29 unnamed at 303:9 title conditions 0+0 title message 96
+  30 unnamed at 325:9 once title conditions 12+1 title message 99
+  31 unnamed at 329:9 once title conditions 13+1 title message 101
+  32 unnamed at 333:9 title conditions 0+0 title message 103
 asks 10
   0 at 50:5 offers 0+2
   1 at 130:17 offers 2+2
@@ -654,19 +892,19 @@ offers 33
   32 option 32
 conditions 14
   0 needs at 40:5 expression code 7+1
-  1 needs at 52:13 expression code 8+3
-  2 needs at 144:17 expression code 11+2
-  3 needs at 147:17 expression code 13+2
-  4 wants at 105:9 expression code 15+3
-  5 needs at 116:9 expression code 18+4
-  6 needs at 167:5 expression code 22+3
-  7 needs at 215:9 expression code 25+1
-  8 needs at 239:13 expression code 26+3
-  9 needs at 259:5 expression code 29+1
-  10 needs at 295:21 expression code 30+2
-  11 needs at 298:21 expression code 32+2
-  12 needs at 326:13 expression code 34+3
-  13 needs at 330:13 expression code 37+3
+  1 needs at 52:13 expression code 10+3
+  2 needs at 144:17 expression code 26+2
+  3 needs at 147:17 expression code 28+2
+  4 wants at 105:9 expression code 30+3
+  5 needs at 116:9 expression code 33+4
+  6 needs at 167:5 expression code 37+3
+  7 needs at 215:9 expression code 40+1
+  8 needs at 239:13 expression code 41+3
+  9 needs at 259:5 expression code 44+1
+  10 needs at 295:21 expression code 45+2
+  11 needs at 298:21 expression code 47+2
+  12 needs at 326:13 expression code 49+3
+  13 needs at 330:13 expression code 52+3
 areas 11
   0 decl 10 "gate_walk" variables 0+0 cues 0+2
   1 decl 13 "board_read" variables 0+0 cues 2+1
@@ -680,10 +918,10 @@ areas 11
   9 decl 58 "pip_at_fair" variables 0+0 cues 14+1
   10 decl 60 "wren_at_fair" variables 0+0 cues 15+1
 characters 4
-  0 decl 19 "fenn" actor 2 variables 0+0 answers 3+1 cues 0+0
-  1 decl 33 "ada" actor 3 variables 0+0 answers 4+1 cues 0+0
-  2 decl 39 "tam" actor 4 variables 0+0 answers 5+2 cues 0+0
-  3 decl 49 "coll" actor 5 variables 0+0 answers 7+1 cues 0+0
+  0 decl 19 "fenn" actor 2 variables 0+0 answers 3+1 cues 0+0 name message 10
+  1 decl 33 "ada" actor 3 variables 0+0 answers 4+1 cues 0+0 name message 59
+  2 decl 39 "tam" actor 4 variables 0+0 answers 5+2 cues 0+0 name message 68
+  3 decl 49 "coll" actor 5 variables 0+0 answers 7+1 cues 0+0 name message 83
 actors 6
   0 decl 6 "gate" handle "FairGate"
   1 decl 7 "board" handle "NoticeBoard"
@@ -717,7 +955,297 @@ answer areas 13
   11 reference 124
   12 reference 127
 story tags 0
-code 40
+messages 106
+  0 text at 34:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 41:5 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 49:5 pieces 2+10 tags 0+0 notes 0+0
+  3 title at 51:29 pieces 12+1 tags 0+0 notes 0+0
+  4 text at 54:13 pieces 13+1 tags 0+0 notes 0+0
+  5 title at 55:12 pieces 14+1 tags 0+0 notes 0+0
+  6 text at 72:5 pieces 15+1 tags 0+0 notes 0+0
+  7 text at 73:34 pieces 16+1 tags 0+0 notes 0+0
+  8 text at 74:33 speaker 21 tone "warm" pieces 17+1 tags 0+0 notes 0+0
+  9 text at 75:32 pieces 18+4 tags 0+0 notes 0+0
+  10 text at 83:5 pieces 22+1 tags 0+0 notes 0+0
+  11 text at 91:20 speaker 26 tone "bright" pieces 23+1 tags 0+0 notes 0+0
+  12 text at 92:18 speaker 27 tone "warm" pieces 24+1 tags 0+0 notes 0+0
+  13 text at 96:46 speaker 29 tone "warm" pieces 25+1 tags 0+0 notes 0+0
+  14 text at 97:23 speaker 30 tone "sly" pieces 26+1 tags 0+0 notes 0+0
+  15 title at 104:29 pieces 27+9 tags 0+0 notes 0+0
+  16 text at 106:30 speaker 35 tone "gentle" pieces 36+1 tags 0+0 notes 0+0
+  17 text at 109:24 pieces 37+10 tags 0+0 notes 0+0
+  18 text at 110:15 pieces 47+13 tags 0+0 notes 0+0
+  19 text at 111:56 speaker 47 tone "bright" pieces 60+1 tags 0+0 notes 0+0
+  20 title at 115:22 pieces 61+1 tags 0+0 notes 0+0
+  21 text at 117:51 speaker 50 tone "sly" pieces 62+4 tags 0+0 notes 0+0
+  22 text at 118:27 speaker 52 tone "sly" pieces 66+7 tags 0+0 notes 0+0
+  23 title at 121:8 pieces 73+1 tags 0+0 notes 0+0
+  24 text at 122:21 speaker 55 tone "dry" pieces 74+1 tags 0+0 notes 0+0
+  25 title at 125:13 pieces 75+1 tags 0+0 notes 0+0
+  26 text at 126:22 speaker 56 tone "hurt" pieces 76+1 tags 0+0 notes 0+0
+  27 title at 128:16 pieces 77+1 tags 0+0 notes 0+0
+  28 text at 129:23 speaker 57 pieces 78+1 tags 0+0 notes 0+0
+  29 title at 132:38 pieces 79+1 tags 0+0 notes 0+0
+  30 text at 133:38 speaker 58 tone "warm" pieces 80+4 tags 0+0 notes 0+0
+  31 title at 134:24 pieces 84+1 tags 0+0 notes 0+0
+  32 text at 135:31 speaker 59 pieces 85+1 tags 0+0 notes 0+0
+  33 text at 137:23 speaker 60 pieces 86+1 tags 0+0 notes 0+0
+  34 title at 138:16 pieces 87+1 tags 0+0 notes 0+0
+  35 title at 143:33 pieces 88+1 tags 0+0 notes 0+0
+  36 text at 145:33 speaker 62 tone "knowing" pieces 89+1 tags 0+0 notes 0+0
+  37 title at 146:33 pieces 90+1 tags 0+0 notes 0+0
+  38 text at 148:33 speaker 64 tone "knowing" pieces 91+1 tags 0+0 notes 0+0
+  39 text at 150:17 pieces 92+1 tags 0+0 notes 0+0
+  40 title at 153:8 pieces 93+1 tags 0+0 notes 0+0
+  41 text at 154:22 speaker 65 tone "warm" pieces 94+1 tags 0+0 notes 0+0
+  42 tag at 168:5 pieces 95+1 tags 0+0 notes 0+0
+  43 text at 169:5 pieces 96+1 tags 0+0 notes 0+0
+  44 text at 170:18 speaker 67 tone "stern" pieces 97+1 tags 0+0 notes 0+0
+  45 text at 171:17 speaker 68 tone "sly" pieces 98+1 tags 0+0 notes 0+0
+  46 text at 172:17 speaker 69 tone "cold" pieces 99+1 tags 0+0 notes 0+0
+  47 title at 174:12 pieces 100+1 tags 0+0 notes 0+0
+  48 text at 175:28 speaker 70 tone "bright" pieces 101+1 tags 0+0 notes 0+0
+  49 text at 176:25 speaker 71 tone "cold" pieces 102+1 tags 0+0 notes 0+0
+  50 title at 177:12 pieces 103+1 tags 0+0 notes 0+0
+  51 text at 178:26 speaker 72 tone "stern" pieces 104+1 tags 0+0 notes 0+0
+  52 text at 179:26 speaker 73 tone "hurt" pieces 105+1 tags 0+0 notes 0+0
+  53 title at 180:12 pieces 106+1 tags 0+0 notes 0+0
+  54 text at 181:13 pieces 107+1 tags 0+0 notes 0+0
+  55 text at 182:25 speaker 74 tone "sly" pieces 108+1 tags 0+0 notes 0+0
+  56 text at 183:26 speaker 75 tone "stern" pieces 109+1 tags 0+0 notes 0+0
+  57 text at 185:5 pieces 110+1 tags 0+0 notes 0+0
+  58 text at 186:20 speaker 76 tone "amused" pieces 111+1 tags 0+0 notes 0+0
+  59 text at 195:5 pieces 112+1 tags 0+0 notes 0+0
+  60 text at 203:44 speaker 82 tone "stern" pieces 113+1 tags 0+0 notes 0+0
+  61 text at 204:22 speaker 83 tone "dry" pieces 114+1 tags 0+0 notes 0+0
+  62 text at 206:81 speaker 87 tone "suspicious" pieces 115+1 tags 0+0 notes 0+0
+  63 title at 210:13 pieces 116+1 tags 0+0 notes 0+0
+  64 text at 211:21 speaker 88 tone "cold" pieces 117+1 tags 0+0 notes 0+0
+  65 title at 214:14 pieces 118+1 tags 0+0 notes 0+0
+  66 text at 216:20 speaker 91 tone "dry" pieces 119+1 tags 0+0 notes 0+0
+  67 title at 218:8 pieces 120+1 tags 0+0 notes 0+0
+  68 text at 227:5 pieces 121+1 tags 0+0 notes 0+0
+  69 text at 236:43 speaker 97 tone "proud" pieces 122+1 tags 0+0 notes 0+0
+  70 title at 238:12 pieces 123+1 tags 0+0 notes 0+0
+  71 text at 241:13 pieces 124+1 tags 0+0 notes 0+0
+  72 title at 243:33 pieces 125+1 tags 0+0 notes 0+0
+  73 text at 244:34 speaker 100 tone "sulky" pieces 126+5 tags 0+0 notes 0+0
+  74 title at 245:25 pieces 131+1 tags 0+0 notes 0+0
+  75 text at 246:34 speaker 101 tone "proud" pieces 132+1 tags 0+0 notes 0+0
+  76 title at 248:12 pieces 133+1 tags 0+0 notes 0+0
+  77 text at 260:28 speaker 103 tone "sulky" pieces 134+1 tags 0+0 notes 0+0
+  78 text at 261:24 speaker 104 tone "sulky" pieces 135+1 tags 0+0 notes 0+0
+  79 text at 262:24 speaker 105 tone "sulky" pieces 136+5 tags 0+0 notes 0+0
+  80 text at 266:30 speaker 106 tone "booming" pieces 141+1 tags 0+0 notes 0+0
+  81 text at 267:26 speaker 107 tone "booming" pieces 142+1 tags 0+0 notes 0+0
+  82 text at 268:26 speaker 108 tone "booming" pieces 143+1 tags 0+0 notes 0+0
+  83 text at 276:5 pieces 144+1 tags 0+0 notes 0+0
+  84 text at 285:47 speaker 112 tone "amused" pieces 145+1 tags 0+0 notes 0+0
+  85 text at 286:53 speaker 114 tone "knowing" pieces 146+1 tags 0+0 notes 0+0
+  86 text at 287:25 speaker 115 tone "tired" pieces 147+1 tags 0+0 notes 0+0
+  87 title at 289:17 pieces 148+1 tags 0+0 notes 0+0
+  88 text at 290:29 speaker 116 tone "knowing" pieces 149+7 tags 0+0 notes 0+0
+  89 text at 291:57 speaker 118 tone "amused" pieces 156+1 tags 0+0 notes 0+0
+  90 title at 292:12 pieces 157+1 tags 0+0 notes 0+0
+  91 title at 294:37 pieces 158+1 tags 0+0 notes 0+0
+  92 text at 296:37 speaker 120 tone "knowing" pieces 159+1 tags 0+0 notes 0+0
+  93 title at 297:37 pieces 160+1 tags 0+0 notes 0+0
+  94 text at 299:37 speaker 122 tone "knowing" pieces 161+1 tags 0+0 notes 0+0
+  95 text at 301:21 pieces 162+1 tags 0+0 notes 0+0
+  96 title at 303:12 pieces 163+1 tags 0+0 notes 0+0
+  97 text at 322:52 speaker 130 tone "eager" pieces 164+1 tags 0+0 notes 0+0
+  98 text at 323:32 speaker 131 tone "eager" pieces 165+1 tags 0+0 notes 0+0
+  99 title at 325:17 pieces 166+1 tags 0+0 notes 0+0
+  100 text at 328:37 speaker 136 tone "thrilled" pieces 167+5 tags 0+0 notes 0+0
+  101 title at 329:17 pieces 172+1 tags 0+0 notes 0+0
+  102 text at 332:32 speaker 141 tone "shy" pieces 173+1 tags 0+0 notes 0+0
+  103 title at 333:12 pieces 174+1 tags 0+0 notes 0+0
+  104 text at 343:51 speaker 144 tone "warm" pieces 175+1 tags 0+0 notes 0+0
+  105 text at 344:32 speaker 145 tone "sharp" pieces 176+5 tags 0+0 notes 0+0
+message pieces 181
+  0 text "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
+  1 text "The fair was emptying toward the harbour."
+  2 text "The notice board read: LANTERNS, "
+  3 value code 8+1
+  4 close
+  5 text " "
+  6 form_builtin @plural 1 code 9+1
+  7 text "COIN"
+  8 separator
+  9 text "COINS"
+  10 close
+  11 text ". NO OPEN FLAMES."
+  12 text "Pin a wish to the board"
+  13 text "You tied the lantern to a nail. It turned slowly in the wind."
+  14 text "Leave it"
+  15 text "The first rocket went up over the harbour with a thump you felt in your teeth."
+  16 text "You waved at the lighthouse. Far off, a lamp blinked twice."
+  17 text "There they go. Every year I think I'll be tired of it."
+  18 text "Your lantern on the board flared once"
+  19 value code 13+2
+  20 close
+  21 text " and went out."
+  22 text "Fenn"
+  23 text "Lanterns! Paper lanterns, one wish each!"
+  24 text "You're new. Everyone's new at the fair, I suppose."
+  25 text "Take your time. Every lantern is different, if you look closely."
+  26 text "Back again? The good ones are going."
+  27 text "Buy a lantern for "
+  28 value code 15+1
+  29 close
+  30 text " "
+  31 form_builtin @plural 1 code 16+1
+  32 text "coin"
+  33 separator
+  34 text "coins"
+  35 close
+  36 text "You're short, love. Haggle, or come back richer."
+  37 text "You paid "
+  38 value code 17+1
+  39 close
+  40 text " "
+  41 form_builtin @plural 1 code 18+1
+  42 text "coin"
+  43 separator
+  44 text "coins"
+  45 close
+  46 text ", your last."
+  47 text "You paid "
+  48 value code 19+1
+  49 close
+  50 text " "
+  51 form_builtin @plural 1 code 20+1
+  52 text "coin"
+  53 separator
+  54 text "coins"
+  55 close
+  56 text " and kept "
+  57 value code 21+1
+  58 close
+  59 text "."
+  60 text "Three! That's the last of the white ones. Stall's closed."
+  61 text "Haggle"
+  62 text "Fine. "
+  63 value code 22+1
+  64 close
+  65 text " coins."
+  66 form_builtin @em 0
+  67 text "Fine."
+  68 close
+  69 text " "
+  70 value code 23+1
+  71 close
+  72 text ", and not a copper less."
+  73 text "Ask what's on tonight"
+  74 text "Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night."
+  75 text "Ask about her brother"
+  76 text "Tobin? He keeps the lighthouse. Or the lighthouse keeps him."
+  77 text "Ask if he'll come tonight"
+  78 text "He never comes. He watches the lanterns go up from the gallery."
+  79 text "Say you'll wave to him"
+  80 text "..."
+  81 value code 24+2
+  82 close
+  83 text " He'd like that. Don't tell him I said so."
+  84 text "Say nothing"
+  85 text "Mm."
+  86 text "Anyway."
+  87 text "Change the subject"
+  88 text "Ask why the lanterns are all white"
+  89 text "So the sky can colour them."
+  90 text "Ask where the lanterns go"
+  91 text "Out to sea. Sailors count them for luck."
+  92 text "You had nothing more to ask about the lanterns."
+  93 text "Leave"
+  94 text "Mind the candles."
+  95 text "scene: quarrel"
+  96 text "Ada stepped in front of Fenn's stall, a rolled permit in her fist."
+  97 text "Your permit says six lanterns. I count forty."
+  98 text "The permit says \"six rows\". Read it again."
+  99 text "Rows. Of course it does."
+  100 text "Side with Fenn"
+  101 text "See? Even the newcomer can read."
+  102 text "Stay out of it."
+  103 text "Side with Ada"
+  104 text "Thank you. Someone here respects paper."
+  105 text "Traitor. And I gave you the good wick, too."
+  106 text "Watch"
+  107 text "You kept quiet. They kept going."
+  108 text "Rows."
+  109 text "Lanterns."
+  110 text "Mother Coll's voice came from the tent behind them, low and amused."
+  111 text "The sky doesn't read permits, children."
+  112 text "Ada"
+  113 text "Gate closes at the last firework. Not a minute after."
+  114 text "Still here?"
+  115 text "You bought a lantern. Where is it?"
+  116 text "Ask about the permit"
+  117 text "Fenn's permit is a work of fiction."
+  118 text "Ask if the gate is closing"
+  119 text "Soon. Say your goodbyes."
+  120 text "Leave"
+  121 text "Tam"
+  122 text "The show's the same as last time. That's what makes it a classic."
+  123 text "Pay two coins for the show"
+  124 text "The paper moon rose on a stick. The dragon, made of a sock, swallowed it."
+  125 text "Laugh"
+  126 text "It's a "
+  127 form_builtin @em 0
+  128 text "tragedy"
+  129 close
+  130 text "."
+  131 text "Clap"
+  132 text "Thank you. Thank you. Someone understands."
+  133 text "Not now"
+  134 text "Oh. The critic."
+  135 text "Back for more laughs?"
+  136 text "The dragon is "
+  137 form_builtin @em 0
+  138 text "not"
+  139 close
+  140 text " funny."
+  141 text "Puppets! Two coins a show!"
+  142 text "The dragon bites at nine!"
+  143 text "Come and see the moon fall in love!"
+  144 text "Coll"
+  145 text "Sit. Don't touch the cards."
+  146 text "Twice in one night. The cards remember you."
+  147 text "Again? The cards are tired, child."
+  148 text "Ask for your fortune"
+  149 form_builtin @shuffle 0
+  150 text "You will cross water."
+  151 separator
+  152 text "Someone you helped will help you."
+  153 separator
+  154 text "A light will answer yours."
+  155 close
+  156 text "And keep your promises. The sky is watching."
+  157 text "Ask about the lanterns"
+  158 text "Ask why the lanterns are all white"
+  159 text "So the sky can colour them."
+  160 text "Ask where the lanterns go"
+  161 text "Out to sea. Sailors count them for luck."
+  162 text "You had nothing more to ask about the lanterns."
+  163 text "Leave"
+  164 text "You took my tip about Hilde's rolls! Were they good?"
+  165 text "Lanterns! Have you got one? I haven't got one."
+  166 text "Give Pip your lantern"
+  167 text "For "
+  168 form_builtin @em 0
+  169 text "me"
+  170 close
+  171 text "? I'll make the biggest wish. Bigger than the boat."
+  172 text "Give Pip your ribbon"
+  173 text "It's not a lantern. But it's red."
+  174 text "Say goodbye"
+  175 text "My friend from the market. Buy me a lantern and we're even."
+  176 text "I'm not selling tonight. I'm "
+  177 form_builtin @em 0
+  178 text "looking"
+  179 close
+  180 text "."
+notes 0
+code 55
   0 integer 0
   1 integer 3
   2 reference 0 fenn_stall.haggled
@@ -726,35 +1254,50 @@ code 40
   5 integer 1
   6 builtin @max 2
   7 load 9 fireworks_show
-  8 load 12 carrying
-  9 load 13 lantern
-  10 has
-  11 load 61 coll_tent.asked_white
-  12 not
-  13 load 63 coll_tent.asked_where
-  14 not
-  15 load 33 coins
-  16 load 34 lantern_price
-  17 greater_equal
-  18 reference 48 haggled
-  19 builtin @this_visit 1
-  20 integer 2
-  21 less
-  22 load 66 permit_feud
-  23 integer 2
-  24 greater_equal
-  25 load 90 fireworks_show
-  26 load 98 coins
-  27 integer 2
-  28 greater_equal
-  29 load 102 tam_show.laughed
-  30 load 119 fenn_stall.asked_white
-  31 not
-  32 load 121 fenn_stall.asked_where
-  33 not
-  34 load 132 carrying
-  35 load 133 lantern
-  36 has
-  37 load 137 carrying
-  38 load 138 ribbon
-  39 has
+  8 load 10 lantern_price
+  9 load 11 lantern_price
+  10 load 12 carrying
+  11 load 13 lantern
+  12 has
+  13 decimal 1
+  14 builtin @pause 1
+  15 load 31 lantern_price
+  16 load 32 lantern_price
+  17 load 41 lantern_price
+  18 load 42 lantern_price
+  19 load 43 lantern_price
+  20 load 44 lantern_price
+  21 load 45 coins
+  22 load 51 lantern_price
+  23 load 53 lantern_price
+  24 decimal 0.5
+  25 builtin @pause 1
+  26 load 61 coll_tent.asked_white
+  27 not
+  28 load 63 coll_tent.asked_where
+  29 not
+  30 load 33 coins
+  31 load 34 lantern_price
+  32 greater_equal
+  33 reference 48 haggled
+  34 builtin @this_visit 1
+  35 integer 2
+  36 less
+  37 load 66 permit_feud
+  38 integer 2
+  39 greater_equal
+  40 load 90 fireworks_show
+  41 load 98 coins
+  42 integer 2
+  43 greater_equal
+  44 load 102 tam_show.laughed
+  45 load 119 fenn_stall.asked_white
+  46 not
+  47 load 121 fenn_stall.asked_where
+  48 not
+  49 load 132 carrying
+  50 load 133 lantern
+  51 has
+  52 load 137 carrying
+  53 load 138 ribbon
+  54 has

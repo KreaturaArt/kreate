@@ -1,6 +1,6 @@
 unit "depths/depths.krt"
 source 1231 bytes, hash 0x961d6dcb734c7349
-strings 14
+strings 25
   0 ""
   1 "depths/depths.krt"
   2 "bell_room"
@@ -15,7 +15,18 @@ strings 14
   11 "remove"
   12 "lose_hp"
   13 "morrow"
-positions 18
+  14 "Deep under the water a bell tolls, though nothing rings it."
+  15 "The "
+  16 " at your belt answers it."
+  17 "Ring your own bell back"
+  18 "The tolling stops. A door you hadn't seen swings open."
+  19 "Let the bell take something from you"
+  20 "The sound fades, and so does one of your cards."
+  21 "Cover your ears and hurry past (lose 3 HP)"
+  22 "Beyond the door the stair goes on, dry, down into a place the water never reached."
+  23 "far"
+  24 "So you found it. Few do."
+positions 27
   0 8:6 @387
   1 10:5 @402
   2 30:6 @1051
@@ -30,10 +41,19 @@ positions 18
   11 19:21 @791
   12 23:9 @933
   13 34:5 @1172
-  14 14:5 @569
-  15 15:9 @606
-  16 18:5 @729
-  17 22:5 @877
+  14 11:5 @411
+  15 12:34 @506
+  16 14:8 @572
+  17 16:9 @645
+  18 18:8 @732
+  19 20:9 @808
+  20 22:8 @880
+  21 14:5 @569
+  22 15:9 @606
+  23 18:5 @729
+  24 22:5 @877
+  25 33:5 @1083
+  26 34:19 @1186
 diagnostics 0, 0 dropped
 declarations 4
   0 area "bell_room" in folder at 8:6
@@ -61,16 +81,16 @@ cues 2
   0 decl 1 "bell" conditions 0+0 offers 0+3
   1 decl 3 "below" once conditions 0+0 offers 0+0
 options 3
-  0 unnamed at 14:5 title conditions 0+1
-  1 unnamed at 18:5 title conditions 0+0
-  2 unnamed at 22:5 title conditions 0+0
+  0 unnamed at 14:5 title conditions 0+1 title message 2
+  1 unnamed at 18:5 title conditions 0+0 title message 4
+  2 unnamed at 22:5 title conditions 0+0 title message 6
 asks 0
 offers 3
   0 option 0
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 15:9 expression code 0+2
+  0 needs at 15:9 expression code 1+2
 areas 2
   0 decl 0 "bell_room" variables 0+0 cues 0+1
   1 decl 2 "hidden_door" variables 0+0 cues 1+1
@@ -79,6 +99,31 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-code 2
-  0 load 4 drowned_bell
-  1 call 3 has_relic
+messages 9
+  0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 12:34 pieces 1+4 tags 0+0 notes 0+0
+  2 title at 14:8 pieces 5+1 tags 0+0 notes 0+0
+  3 text at 16:9 pieces 6+1 tags 0+0 notes 0+0
+  4 title at 18:8 pieces 7+1 tags 0+0 notes 0+0
+  5 text at 20:9 pieces 8+1 tags 0+0 notes 0+0
+  6 title at 22:8 pieces 9+1 tags 0+0 notes 0+0
+  7 text at 33:5 pieces 10+1 tags 0+0 notes 0+0
+  8 text at 34:19 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0
+message pieces 12
+  0 text "Deep under the water a bell tolls, though nothing rings it."
+  1 text "The "
+  2 value code 0+1
+  3 close
+  4 text " at your belt answers it."
+  5 text "Ring your own bell back"
+  6 text "The tolling stops. A door you hadn't seen swings open."
+  7 text "Let the bell take something from you"
+  8 text "The sound fades, and so does one of your cards."
+  9 text "Cover your ears and hurry past (lose 3 HP)"
+  10 text "Beyond the door the stair goes on, dry, down into a place the water never reached."
+  11 text "So you found it. Few do."
+notes 0
+code 3
+  0 load 2 relics.drowned_bell.name
+  1 load 4 drowned_bell
+  2 call 3 has_relic

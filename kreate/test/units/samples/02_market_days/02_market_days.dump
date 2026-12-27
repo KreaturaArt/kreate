@@ -1,6 +1,6 @@
 unit "02_market_days.krt"
 source 11744 bytes, hash 0x1825f45ad8867ffc
-strings 62
+strings 126
   0 ""
   1 "02_market_days.krt"
   2 "Spice"
@@ -63,7 +63,71 @@ strings 62
   59 "spices"
   60 "customers"
   61 "days"
-positions 219
+  62 "no coins"
+  63 "one coin"
+  64 " coins"
+  65 "Wren's Spice Stall"
+  66 "Day "
+  67 ": "
+  68 "I weighed out "
+  69 " "
+  70 "measure"
+  71 " on the brass scale: "
+  72 "ounce"
+  73 "ounces"
+  74 "."
+  75 "The church bell rang "
+  76 "again"
+  77 "scene: morning"
+  78 "The first morning of the fair. I hung the sign: "
+  79 "The last morning. The sign had faded in the sun."
+  80 ". The sign swung in the breeze."
+  81 "The square was still empty."
+  82 "A few early stalls were already open."
+  83 "The square was full before I had even unpacked."
+  84 "It was warm, and people were in a spending mood."
+  85 " wandered up to the stall."
+  86 "customer: "
+  87 " drifted over from the next stall."
+  88 " marched straight up to me."
+  89 " was starting to lose patience."
+  90 "Show the saffron"
+  91 "'Saffron,' I said. 'Two measures for "
+  92 ".'"
+  93 "Offer a discount"
+  94 "'For you? "
+  95 "Sell the "
+  96 " for "
+  97 " paid and left."
+  98 "coins: "
+  99 "Wave "
+  100 " on"
+  101 " shrugged and walked off."
+  102 "Wait"
+  103 "I said nothing."
+  104 "I rearranged the jars."
+  105 "I reached for a jar and found the crate empty."
+  106 "'Come back tomorrow,' I said."
+  107 "scene: evening"
+  108 "A good day's work."
+  109 "Not bad."
+  110 "I had broken even."
+  111 "I had lost "
+  112 "On average I had made "
+  113 " a day."
+  114 "I tried not to think about the average."
+  115 "I bought more spices from the wholesaler."
+  116 "The fair closed with my name on everyone's lips. Best customer: "
+  117 "Bonus for loyalty: "
+  118 " coins. (Turns taken: "
+  119 ".)"
+  120 "I had haggled "
+  121 " times."
+  122 "I had barely haggled at all."
+  123 "I went home with "
+  124 " and a sore back."
+  125 "Nobody remembered "
+positions 269
   0 39:6 @2299
   1 39:13 @2306
   2 39:22 @2315
@@ -269,20 +333,70 @@ positions 219
   202 302:25 @11606
   203 302:35 @11616
   204 307:26 @11702
-  205 67:5 @3371
-  206 68:5 @3397
-  207 73:5 @3510
-  208 74:5 @3527
-  209 207:5 @8426
-  210 215:5 @8669
-  211 216:9 @8712
-  212 222:5 @8944
-  213 223:9 @8998
-  214 234:5 @9286
-  215 235:9 @9327
-  216 240:5 @9493
-  217 290:5 @11012
-  218 301:5 @11560
+  205 67:16 @3382
+  206 68:11 @3403
+  207 67:5 @3371
+  208 68:5 @3397
+  209 73:5 @3510
+  210 74:5 @3527
+  211 83:23 @3859
+  212 90:20 @4156
+  213 105:5 @4764
+  214 139:5 @5853
+  215 140:5 @5901
+  216 141:18 @5935
+  217 142:33 @6031
+  218 143:11 @6092
+  219 144:16 @6150
+  220 145:11 @6190
+  221 146:11 @6240
+  222 149:15 @6440
+  223 186:15 @7408
+  224 187:5 @7455
+  225 188:11 @7483
+  226 189:5 @7538
+  227 190:11 @7566
+  228 191:5 @7614
+  229 203:5 @8195
+  230 207:13 @8434
+  231 212:9 @8557
+  232 215:21 @8685
+  233 218:9 @8771
+  234 222:8 @8947
+  235 229:9 @9153
+  236 230:9 @9193
+  237 234:13 @9294
+  238 236:9 @9361
+  239 240:14 @9502
+  240 241:17 @9525
+  241 242:15 @9557
+  242 207:5 @8426
+  243 215:5 @8669
+  244 216:9 @8712
+  245 222:5 @8944
+  246 223:9 @8998
+  247 234:5 @9286
+  248 235:9 @9327
+  249 240:5 @9493
+  250 250:5 @9630
+  251 252:12 @9758
+  252 261:5 @9852
+  253 262:5 @9869
+  254 263:21 @9906
+  255 264:25 @9951
+  256 265:26 @9987
+  257 266:11 @10018
+  258 267:21 @10073
+  259 268:11 @10132
+  260 272:15 @10396
+  261 291:5 @11073
+  262 292:5 @11166
+  263 295:38 @11429
+  264 296:11 @11489
+  265 302:5 @11586
+  266 307:5 @11681
+  267 290:5 @11012
+  268 301:5 @11560
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "Spice" in folder at 39:6
@@ -501,10 +615,10 @@ variables 13
   6 decl 14 "sold_out_once" value code 6+1
   7 decl 15 "best_buyer" value code 7+1
   8 decl 16 "customers_today" value code 8+1
-  9 decl 47 "who" value code 50+1
-  10 decl 48 "budget" value code 51+1
-  11 decl 49 "spice" value code 52+1
-  12 decl 50 "offer" value code 53+2
+  9 decl 47 "who" value code 71+1
+  10 decl 48 "budget" value code 72+1
+  11 decl 49 "spice" value code 73+1
+  12 decl 50 "offer" value code 74+2
 enums 2
   0 decl 0 "Spice" items 0+2
   1 decl 3 "Customer" items 2+4
@@ -520,17 +634,17 @@ functions 10
   1 decl 19 "price_of" parameters 1 value code 13+9
   2 decl 21 "coin_text" table parameters 1 arms 0+2
   3 decl 23 "triangle" table parameters 1 arms 2+2
-  4 decl 25 "spice_name" parameters 1 value code 35+4
-  5 decl 27 "name_of" parameters 1 value code 39+4
-  6 decl 29 "stall_name" parameters 0
-  7 decl 30 "profit" parameters 0 value code 43+3
-  8 decl 31 "average" parameters 0 value code 46+4
-  9 decl 32 "summary" parameters 0
+  4 decl 25 "spice_name" parameters 1 value code 39+4
+  5 decl 27 "name_of" parameters 1 value code 43+4
+  6 decl 29 "stall_name" parameters 0 value code 47+1
+  7 decl 30 "profit" parameters 0 value code 48+3
+  8 decl 31 "average" parameters 0 value code 51+4
+  9 decl 32 "summary" parameters 0 value code 57+1
 arms 4
-  0 at 67:5 condition code 22+3
-  1 at 68:5
-  2 at 73:5 condition code 25+3 value code 28+1
-  3 at 74:5 value code 29+6
+  0 at 67:5 condition code 24+3 value code 27+1
+  1 at 68:5 value code 28+1
+  2 at 73:5 condition code 29+3 value code 32+1
+  3 at 74:5 value code 33+6
 routines 4
   0 decl 33 "play_sound" extern parameters 1
   1 decl 35 "weigh" body parameters 1
@@ -550,11 +664,11 @@ cues 12
   10 decl 60 "fair_ending" conditions 4+1 offers 0+0
   11 decl 61 "poor_ending" conditions 0+0 offers 0+0
 options 5
-  0 unnamed at 207:5 once title conditions 0+0
-  1 decl 53 "haggled" at 215:5 once title conditions 0+1
-  2 unnamed at 222:5 title conditions 1+1
-  3 unnamed at 234:5 once title conditions 2+1
-  4 unnamed at 240:5 again title conditions 0+0
+  0 unnamed at 207:5 once title conditions 0+0 title message 21
+  1 decl 53 "haggled" at 215:5 once title conditions 0+1 title message 23
+  2 unnamed at 222:5 title conditions 1+1 title message 25
+  3 unnamed at 234:5 once title conditions 2+1 title message 28
+  4 unnamed at 240:5 again title conditions 0+0 title message 30
 asks 0
 offers 5
   0 option 0
@@ -563,11 +677,11 @@ offers 5
   3 option 3
   4 option 4
 conditions 5
-  0 needs at 216:9 expression code 55+3
-  1 needs at 223:9 expression code 58+3
-  2 needs at 235:9 expression code 61+3
-  3 needs at 290:5 expression code 64+9
-  4 needs at 301:5 expression code 73+3
+  0 needs at 216:9 expression code 105+3
+  1 needs at 223:9 expression code 108+3
+  2 needs at 235:9 expression code 111+3
+  3 needs at 290:5 expression code 130+9
+  4 needs at 301:5 expression code 139+3
 areas 6
   0 decl 39 "morning" variables 0+0 cues 0+2
   1 decl 42 "next_customer" shuffle variables 0+0 cues 2+3
@@ -580,7 +694,212 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-code 76
+messages 50
+  0 text at 67:16 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 68:11 pieces 1+7 tags 0+0 notes 0+0
+  2 text at 83:23 pieces 8+1 tags 0+0 notes 0+0
+  3 text at 90:20 pieces 9+7 tags 0+0 notes 0+0
+  4 text at 105:5 pieces 16+19 tags 0+0 notes 0+0
+  5 text at 139:5 pieces 35+5 tags 6+1 notes 0+0
+  6 tag at 140:5 pieces 40+1 tags 0+0 notes 0+0
+  7 text at 141:18 pieces 41+4 tags 0+0 notes 0+0
+  8 text at 142:33 pieces 45+1 tags 0+0 notes 0+0
+  9 text at 143:11 pieces 46+4 tags 0+0 notes 0+0
+  10 text at 144:16 pieces 50+1 tags 0+0 notes 0+0
+  11 text at 145:11 pieces 51+1 tags 0+0 notes 0+0
+  12 text at 146:11 pieces 52+1 tags 0+0 notes 0+0
+  13 text at 149:15 pieces 53+1 tags 0+0 notes 0+0
+  14 text at 186:15 pieces 54+3 tags 15+1 notes 0+0
+  15 tag at 187:5 pieces 57+3 tags 0+0 notes 0+0
+  16 text at 188:11 pieces 60+3 tags 17+1 notes 0+0
+  17 tag at 189:5 pieces 63+3 tags 0+0 notes 0+0
+  18 text at 190:11 pieces 66+3 tags 19+1 notes 0+0
+  19 tag at 191:5 pieces 69+3 tags 0+0 notes 0+0
+  20 text at 203:5 pieces 72+5 tags 0+0 notes 0+0
+  21 title at 207:13 pieces 77+1 tags 0+0 notes 0+0
+  22 text at 212:9 pieces 78+4 tags 0+0 notes 0+0
+  23 title at 215:21 pieces 82+1 tags 0+0 notes 0+0
+  24 text at 218:9 pieces 83+4 tags 0+0 notes 0+0
+  25 title at 222:8 pieces 87+6 tags 0+0 notes 0+0
+  26 text at 229:9 pieces 93+3 tags 27+1 notes 0+0
+  27 tag at 230:9 pieces 96+3 tags 0+0 notes 0+0
+  28 title at 234:13 pieces 99+4 tags 0+0 notes 0+0
+  29 text at 236:9 pieces 103+3 tags 0+0 notes 0+0
+  30 title at 240:14 pieces 106+1 tags 0+0 notes 0+0
+  31 text at 241:17 pieces 107+1 tags 0+0 notes 0+0
+  32 text at 242:15 pieces 108+1 tags 0+0 notes 0+0
+  33 text at 250:5 pieces 109+1 tags 0+0 notes 0+0
+  34 text at 252:12 pieces 110+1 tags 0+0 notes 0+0
+  35 text at 261:5 pieces 111+3 tags 36+1 notes 0+0
+  36 tag at 262:5 pieces 114+1 tags 0+0 notes 0+0
+  37 text at 263:21 pieces 115+1 tags 0+0 notes 0+0
+  38 text at 264:25 pieces 116+1 tags 0+0 notes 0+0
+  39 text at 265:26 pieces 117+1 tags 0+0 notes 0+0
+  40 text at 266:11 pieces 118+4 tags 0+0 notes 0+0
+  41 text at 267:21 pieces 122+4 tags 0+0 notes 0+0
+  42 text at 268:11 pieces 126+1 tags 0+0 notes 0+0
+  43 text at 272:15 pieces 127+1 tags 0+0 notes 0+0
+  44 text at 291:5 pieces 128+4 tags 0+0 notes 0+0
+  45 text at 292:5 pieces 132+7 tags 0+0 notes 0+0
+  46 text at 295:38 pieces 139+4 tags 0+0 notes 0+0
+  47 text at 296:11 pieces 143+1 tags 0+0 notes 0+0
+  48 text at 302:5 pieces 144+4 tags 0+0 notes 0+0
+  49 text at 307:5 pieces 148+4 tags 0+0 notes 0+0
+message pieces 152
+  0 text "no coins"
+  1 form_builtin @plural 1 code 22+1
+  2 text "one coin"
+  3 separator
+  4 value code 23+1
+  5 close
+  6 text " coins"
+  7 close
+  8 text "Wren's Spice Stall"
+  9 text "Day "
+  10 value code 55+1
+  11 close
+  12 text ": "
+  13 value code 56+1
+  14 close
+  15 text " coins"
+  16 text "I weighed out "
+  17 value code 58+1
+  18 close
+  19 text " "
+  20 form_builtin @plural 1 code 59+1
+  21 text "measure"
+  22 separator
+  23 text "measures"
+  24 close
+  25 text " on the brass scale: "
+  26 value code 60+3
+  27 close
+  28 text " "
+  29 form_builtin @plural 1 code 63+3
+  30 text "ounce"
+  31 separator
+  32 text "ounces"
+  33 close
+  34 text "."
+  35 text "The church bell rang "
+  36 form_if code 66+3
+  37 text "again"
+  38 close
+  39 text "."
+  40 text "scene: morning"
+  41 text "The first morning of the fair. I hung the sign: "
+  42 value code 69+1
+  43 close
+  44 text "."
+  45 text "The last morning. The sign had faded in the sun."
+  46 text "Day "
+  47 value code 70+1
+  48 close
+  49 text ". The sign swung in the breeze."
+  50 text "The square was still empty."
+  51 text "A few early stalls were already open."
+  52 text "The square was full before I had even unpacked."
+  53 text "It was warm, and people were in a spending mood."
+  54 value code 76+2
+  55 close
+  56 text " wandered up to the stall."
+  57 text "customer: "
+  58 value code 78+1
+  59 close
+  60 value code 79+2
+  61 close
+  62 text " drifted over from the next stall."
+  63 text "customer: "
+  64 value code 81+1
+  65 close
+  66 value code 82+2
+  67 close
+  68 text " marched straight up to me."
+  69 text "customer: "
+  70 value code 84+1
+  71 close
+  72 form_if code 85+4
+  73 value code 89+2
+  74 close
+  75 text " was starting to lose patience."
+  76 close
+  77 text "Show the saffron"
+  78 text "'Saffron,' I said. 'Two measures for "
+  79 value code 91+2
+  80 close
+  81 text ".'"
+  82 text "Offer a discount"
+  83 text "'For you? "
+  84 value code 93+2
+  85 close
+  86 text ".'"
+  87 text "Sell the "
+  88 value code 95+2
+  89 close
+  90 text " for "
+  91 value code 97+1
+  92 close
+  93 value code 98+2
+  94 close
+  95 text " paid and left."
+  96 text "coins: "
+  97 value code 100+1
+  98 close
+  99 text "Wave "
+  100 value code 101+2
+  101 close
+  102 text " on"
+  103 value code 103+2
+  104 close
+  105 text " shrugged and walked off."
+  106 text "Wait"
+  107 text "I said nothing."
+  108 text "I rearranged the jars."
+  109 text "I reached for a jar and found the crate empty."
+  110 text "'Come back tomorrow,' I said."
+  111 value code 114+1
+  112 close
+  113 text "."
+  114 text "scene: evening"
+  115 text "A good day's work."
+  116 text "Not bad."
+  117 text "I had broken even."
+  118 text "I had lost "
+  119 value code 115+3
+  120 close
+  121 text "."
+  122 text "On average I had made "
+  123 value code 118+2
+  124 close
+  125 text " a day."
+  126 text "I tried not to think about the average."
+  127 text "I bought more spices from the wholesaler."
+  128 text "The fair closed with my name on everyone's lips. Best customer: "
+  129 value code 120+2
+  130 close
+  131 text "."
+  132 text "Bonus for loyalty: "
+  133 value code 122+2
+  134 close
+  135 text " coins. (Turns taken: "
+  136 value code 124+1
+  137 close
+  138 text ".)"
+  139 text "I had haggled "
+  140 value code 125+2
+  141 close
+  142 text " times."
+  143 text "I had barely haggled at all."
+  144 text "I went home with "
+  145 value code 127+2
+  146 close
+  147 text " and a sore back."
+  148 text "Nobody remembered "
+  149 value code 129+1
+  150 close
+  151 text "."
+notes 0
+code 142
   0 integer 1
   1 load 0 market.start_coins
   2 integer 3
@@ -603,57 +922,123 @@ code 76
   19 multiply
   20 builtin @int 1
   21 add
-  22 load 8 n
-  23 integer 0
-  24 equal
-  25 load 11 n
-  26 integer 0
-  27 less_equal
-  28 integer 0
-  29 load 12 n
-  30 load 14 n
-  31 integer 1
-  32 subtract
-  33 call 13 triangle
-  34 add
-  35 load 15 market.spices
-  36 load 16 spice
-  37 text "name"
-  38 builtin @field 3
-  39 load 17 market.customers
-  40 load 18 person
+  22 load 9 n
+  23 load 10 n
+  24 load 8 n
+  25 integer 0
+  26 equal
+  27 message 0
+  28 message 1
+  29 load 11 n
+  30 integer 0
+  31 less_equal
+  32 integer 0
+  33 load 12 n
+  34 load 14 n
+  35 integer 1
+  36 subtract
+  37 call 13 triangle
+  38 add
+  39 load 15 market.spices
+  40 load 16 spice
   41 text "name"
   42 builtin @field 3
-  43 load 19 coins
-  44 load 20 market.start_coins
-  45 subtract
-  46 load 21 profit
-  47 builtin @float 1
-  48 load 22 day
-  49 divide
-  50 load 60 nobody
-  51 integer 0
-  52 load 61 pepper
-  53 load 63 pepper
-  54 call 62 price_of
-  55 load 85 offer
-  56 integer 2
-  57 greater
-  58 load 93 offer
-  59 load 94 budget
-  60 less_equal
-  61 builtin @choice_count 0
-  62 integer 2
-  63 less
-  64 load 130 reputation
-  65 integer 3
-  66 greater_equal
-  67 jump_if_true_or_pop to 73
-  68 load 131 coins
-  69 load 132 market.start_coins
-  70 integer 2
-  71 multiply
-  72 greater_equal
-  73 load 139 reputation
-  74 integer 1
-  75 greater_equal
+  43 load 17 market.customers
+  44 load 18 person
+  45 text "name"
+  46 builtin @field 3
+  47 message 2
+  48 load 19 coins
+  49 load 20 market.start_coins
+  50 subtract
+  51 load 21 profit
+  52 builtin @float 1
+  53 load 22 day
+  54 divide
+  55 load 23 day
+  56 load 24 coins
+  57 message 3
+  58 load 25 measures
+  59 load 26 measures
+  60 load 27 measures
+  61 decimal 1.5
+  62 multiply
+  63 load 28 measures
+  64 decimal 1.5
+  65 multiply
+  66 load 38 day
+  67 integer 1
+  68 greater
+  69 load 40 stall_name
+  70 load 43 day
+  71 load 60 nobody
+  72 integer 0
+  73 load 61 pepper
+  74 load 63 pepper
+  75 call 62 price_of
+  76 load 65 who
+  77 call 64 name_of
+  78 load 66 who
+  79 load 68 who
+  80 call 67 name_of
+  81 load 69 who
+  82 load 71 who
+  83 call 70 name_of
+  84 load 72 who
+  85 reference 73 customer
+  86 builtin @picks_since 1
+  87 integer 2
+  88 greater
+  89 load 75 who
+  90 call 74 name_of
+  91 load 84 offer
+  92 call 83 coin_text
+  93 load 89 offer
+  94 call 88 coin_text
+  95 load 91 spice
+  96 call 90 spice_name
+  97 load 92 offer
+  98 load 104 who
+  99 call 103 name_of
+  100 load 105 coins
+  101 load 108 who
+  102 call 107 name_of
+  103 load 110 who
+  104 call 109 name_of
+  105 load 85 offer
+  106 integer 2
+  107 greater
+  108 load 93 offer
+  109 load 94 budget
+  110 less_equal
+  111 builtin @choice_count 0
+  112 integer 2
+  113 less
+  114 load 113 summary
+  115 load 118 profit
+  116 negate
+  117 call 117 coin_text
+  118 load 120 average
+  119 builtin @floor 1
+  120 load 134 best_buyer
+  121 call 133 name_of
+  122 load 136 reputation
+  123 call 135 triangle
+  124 builtin @turns 0
+  125 reference 138 customer.haggled
+  126 builtin @times 1
+  127 load 141 coins
+  128 call 140 coin_text
+  129 load 142 stall_name
+  130 load 130 reputation
+  131 integer 3
+  132 greater_equal
+  133 jump_if_true_or_pop to 139
+  134 load 131 coins
+  135 load 132 market.start_coins
+  136 integer 2
+  137 multiply
+  138 greater_equal
+  139 load 139 reputation
+  140 integer 1
+  141 greater_equal

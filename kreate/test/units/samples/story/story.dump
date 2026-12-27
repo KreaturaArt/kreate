@@ -75,6 +75,9 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
+messages 0
+message pieces 0
+notes 0
 code 2
   0 integer 7
   1 load 0 ribbon

@@ -1,6 +1,6 @@
 unit "table/table.krt"
 source 1981 bytes, hash 0xbd83762005c41732
-strings 19
+strings 33
   0 ""
   1 "table/table.krt"
   2 "happen"
@@ -20,7 +20,21 @@ strings 19
   16 "card_sacrificed"
   17 "moth"
   18 "lantern_moth"
-positions 34
+  19 "leaning"
+  20 "My turn first. Always."
+  21 "dry"
+  22 "You know the rules by now."
+  23 "amused"
+  24 ". Mind its teeth."
+  25 "hushed"
+  26 "One candle left. I'd play carefully."
+  27 "The first sacrifice of the profile, whatever the card."
+  28 "Blood for the board. Every card you spend pays for a stronger one."
+  29 "Put out the light, then. See how you play in the dark."
+  30 "A fair price."
+  31 " goes quietly."
+  32 "The board drinks."
+positions 43
   0 13:4 @700
   1 15:6 @742
   2 16:9 @763
@@ -54,7 +68,16 @@ positions 34
   30 50:11 @1876
   31 50:28 @1893
   32 51:11 @1929
-  33 44:5 @1695
+  33 19:34 @829
+  34 20:25 @878
+  35 22:22 @948
+  36 23:39 @1020
+  37 37:23 @1368
+  38 45:22 @1745
+  39 49:29 @1850
+  40 50:25 @1890
+  41 51:25 @1943
+  42 44:5 @1695
 diagnostics 0, 0 dropped
 declarations 10
   0 answer "happen" in folder at 13:4
@@ -93,7 +116,7 @@ references 23
   22 speaker "hollis" from 5 at 51:11
 variables 2
   0 decl 2 "opening" value code 0+1
-  1 decl 6 "spent" value code 1+1
+  1 decl 6 "spent" value code 2+1
 enums 0
 items 0
 functions 0
@@ -108,7 +131,7 @@ options 0
 asks 0
 offers 0
 conditions 1
-  0 needs at 44:5 expression code 2+3
+  0 needs at 44:5 expression code 4+3
 areas 2
   0 decl 1 "fight_begins" variables 0+1 cues 0+1
   1 decl 5 "sacrifice" bark variables 1+1 cues 1+3
@@ -121,9 +144,37 @@ answer areas 2
   0 reference 1
   1 reference 12
 story tags 0
-code 5
+messages 9
+  0 text at 19:34 speaker 4 tone "leaning" pieces 0+1 tags 0+0 notes 0+0
+  1 text at 20:25 speaker 5 tone "dry" pieces 1+1 tags 0+0 notes 0+0
+  2 text at 22:22 speaker 7 tone "amused" pieces 2+3 tags 0+0 notes 0+0
+  3 text at 23:39 speaker 10 tone "hushed" pieces 5+1 tags 0+0 notes 0+0
+  4 text at 37:23 speaker 15 tone "leaning" pieces 6+1 tags 0+0 notes 0+1
+  5 text at 45:22 speaker 18 tone "hushed" pieces 7+1 tags 0+0 notes 0+0
+  6 text at 49:29 speaker 19 tone "dry" pieces 8+1 tags 0+0 notes 0+0
+  7 text at 50:25 speaker 20 tone "dry" pieces 9+3 tags 0+0 notes 0+0
+  8 text at 51:25 speaker 22 tone "dry" pieces 12+1 tags 0+0 notes 0+0
+message pieces 13
+  0 text "My turn first. Always."
+  1 text "You know the rules by now."
+  2 value code 1+1
+  3 close
+  4 text ". Mind its teeth."
+  5 text "One candle left. I'd play carefully."
+  6 text "Blood for the board. Every card you spend pays for a stronger one."
+  7 text "Put out the light, then. See how you play in the dark."
+  8 text "A fair price."
+  9 value code 3+1
+  10 close
+  11 text " goes quietly."
+  12 text "The board drinks."
+notes 1
+  0 "The first sacrifice of the profile, whatever the card."
+code 7
   0 load 3 stoat
-  1 load 14 moth
-  2 load 16 spent
-  3 load 17 lantern_moth
-  4 equal
+  1 load 8 opening.name
+  2 load 14 moth
+  3 load 21 spent.name
+  4 load 16 spent
+  5 load 17 lantern_moth
+  6 equal

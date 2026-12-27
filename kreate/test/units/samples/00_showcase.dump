@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 35
+strings 62
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -35,8 +35,35 @@ strings 35
   31 "noise"
   32 "crowd"
   33 "call"
-  34 "MarketGate"
-positions 87
+  34 "title: Saffron at Dusk"
+  35 "no coins"
+  36 "one coin"
+  37 " coins"
+  38 "She weighed out "
+  39 " "
+  40 "measure"
+  41 "."
+  42 "MarketGate"
+  43 "Sharp and quick; she sells spices."
+  44 "Mind the scale."
+  45 "scene: market"
+  46 "sharp"
+  47 "You're late. "
+  48 "Fish?"
+  49 "Spices?"
+  50 "Gossip?"
+  51 "The stall smelled of saffron."
+  52 "Saffron again"
+  53 "You had "
+  54 "Saffron, please"
+  55 "Haggle "
+  56 "again"
+  57 "Not with empty pockets."
+  58 "Walk on {quietly}"
+  59 "The crowd swirled past"
+  60 ", smelling of pepper"
+  61 "Fresh saffron!"
+positions 104
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -117,13 +144,30 @@ positions 87
   77 72:44 @1992
   78 78:9 @2083
   79 4:1 @179
-  80 16:5 @486
-  81 17:5 @512
-  82 54:9 @1476
-  83 55:13 @1492
-  84 58:13 @1593
-  85 59:17 @1655
-  86 63:9 @1783
+  80 4:1 @179
+  81 16:16 @497
+  82 17:11 @518
+  83 16:5 @486
+  84 17:5 @512
+  85 21:5 @597
+  86 31:5 @834
+  87 37:15 @985
+  88 45:9 @1104
+  89 46:23 @1142
+  90 47:20 @1214
+  91 48:15 @1260
+  92 49:42 @1318
+  93 55:17 @1496
+  94 58:29 @1609
+  95 60:29 @1699
+  96 54:9 @1476
+  97 55:13 @1492
+  98 58:13 @1593
+  99 59:17 @1655
+  100 63:12 @1786
+  101 63:9 @1783
+  102 72:9 @1957
+  103 78:15 @2089
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -210,8 +254,8 @@ variables 5
   0 decl 5 "coins" value code 1+1
   1 decl 6 "carrying" value code 2+1
   2 decl 7 "asked" value code 3+1
-  3 decl 24 "offer" value code 16+2
-  4 decl 28 "who" value code 21+1
+  3 decl 24 "offer" value code 22+2
+  4 decl 28 "who" value code 30+1
 enums 1
   0 decl 0 "Spice" items 0+3
 items 3
@@ -223,8 +267,8 @@ functions 3
   1 decl 8 "price_of" parameters 1 value code 4+9
   2 decl 10 "coin_text" table parameters 1 arms 0+2
 arms 2
-  0 at 16:5 condition code 13+3
-  1 at 17:5
+  0 at 16:5 condition code 15+3 value code 18+1
+  1 at 17:5 value code 19+1
 routines 2
   0 decl 12 "weigh" body parameters 1
   1 decl 14 "play_sound" extern parameters 1
@@ -234,9 +278,9 @@ cues 4
   2 decl 29 "noise" conditions 0+0 offers 0+0
   3 decl 31 "call" conditions 0+0 offers 0+0
 options 3
-  0 unnamed at 55:13 say title conditions 0+0
-  1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1
-  2 unnamed at 63:9 title conditions 0+0
+  0 unnamed at 55:13 say title conditions 0+0 title message 11
+  1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12
+  2 unnamed at 63:9 title conditions 0+0 title message 14
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -245,13 +289,13 @@ offers 4
   2 option 2
   3 join 42
 conditions 1
-  0 wants at 59:17 expression code 18+3
+  0 wants at 59:17 expression code 27+3
 areas 3
   0 decl 23 "stall" variables 3+1 cues 1+1
   1 decl 27 "square" shuffle variables 4+1 cues 2+1
   2 decl 30 "crowd" bark variables 0+0 cues 3+1
 characters 1
-  0 decl 18 "wren" actor 1 variables 0+0 answers 1+2 cues 0+1
+  0 decl 18 "wren" actor 1 variables 0+0 answers 1+2 cues 0+1 name message 4
 actors 2
   0 decl 16 "gate" handle "MarketGate"
   1 decl 19 "Wren" handle "Wren" of character 0
@@ -265,8 +309,81 @@ answer areas 4
   2 reference 12
   3 reference 14
 story tags 1
-  0 at 4:1
-code 22
+  0 at 4:1 text message 0
+messages 17
+  0 tag at 4:1 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 16:16 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 17:11 pieces 2+7 tags 0+0 notes 0+0
+  3 text at 21:5 pieces 9+10 tags 0+0 notes 0+0
+  4 text at 31:5 pieces 19+1 tags 0+0 notes 0+1
+  5 text at 37:15 speaker 16 pieces 20+1 tags 0+0 notes 0+0
+  6 tag at 45:9 pieces 21+1 tags 0+0 notes 0+0
+  7 text at 46:23 speaker 19 tone "sharp" pieces 22+8 tags 0+0 notes 0+0
+  8 text at 47:20 pieces 30+1 tags 0+0 notes 0+0
+  9 text at 48:15 pieces 31+2 tags 0+0 notes 0+0
+  10 text at 49:42 pieces 33+4 tags 0+0 notes 0+0
+  11 title at 55:17 pieces 37+2 tags 0+0 notes 0+0
+  12 title at 58:29 pieces 39+5 tags 0+0 notes 0+0
+  13 text at 60:29 speaker 36 pieces 44+1 tags 0+0 notes 0+0
+  14 title at 63:12 pieces 45+1 tags 0+0 notes 0+0
+  15 text at 72:9 pieces 46+5 tags 0+0 notes 0+0
+  16 text at 78:15 speaker 46 pieces 51+1 tags 0+0 notes 0+0
+message pieces 52
+  0 text "title: Saffron at Dusk"
+  1 text "no coins"
+  2 form_builtin @plural 1 code 13+1
+  3 text "one coin"
+  4 separator
+  5 value code 14+1
+  6 close
+  7 text " coins"
+  8 close
+  9 text "She weighed out "
+  10 value code 20+1
+  11 close
+  12 text " "
+  13 form_builtin @plural 1 code 21+1
+  14 text "measure"
+  15 separator
+  16 text "measures"
+  17 close
+  18 text "."
+  19 text "Wren"
+  20 text "Mind the scale."
+  21 text "scene: market"
+  22 text "You're late. "
+  23 form_builtin @shuffle 0
+  24 text "Fish?"
+  25 separator
+  26 text "Spices?"
+  27 separator
+  28 text "Gossip?"
+  29 close
+  30 text "The stall smelled of saffron."
+  31 text "Saffron again"
+  32 glue
+  33 text "You had "
+  34 value code 24+2
+  35 close
+  36 text "."
+  37 text "Saffron, please"
+  38 glue
+  39 text "Haggle "
+  40 form_if code 26+1
+  41 text "again"
+  42 separator
+  43 close
+  44 text "Not with empty pockets."
+  45 text "Walk on {quietly}"
+  46 text "The crowd swirled past"
+  47 form_if code 31+3
+  48 text ", smelling of pepper"
+  49 close
+  50 text "."
+  51 text "Fresh saffron!"
+notes 1
+  0 "Sharp and quick; she sells spices."
+code 34
   0 integer 20
   1 load 0 start_coins
   2 set 0
@@ -280,12 +397,24 @@ code 22
   10 builtin @int 1
   11 multiply
   12 add
-  13 load 2 n
-  14 integer 0
-  15 equal
-  16 load 18 saffron
-  17 call 17 price_of
-  18 load 35 coins
-  19 integer 1
-  20 greater
-  21 load 43 saffron
+  13 load 3 n
+  14 load 4 n
+  15 load 2 n
+  16 integer 0
+  17 equal
+  18 message 1
+  19 message 2
+  20 load 5 measures
+  21 load 6 measures
+  22 load 18 saffron
+  23 call 17 price_of
+  24 load 24 coins
+  25 call 23 coin_text
+  26 load 34 asked
+  27 load 35 coins
+  28 integer 1
+  29 greater
+  30 load 43 saffron
+  31 load 44 who
+  32 load 45 pepper
+  33 equal

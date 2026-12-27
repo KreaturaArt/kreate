@@ -1,6 +1,6 @@
 unit "story.krt"
 source 3168 bytes, hash 0x8c5083593d8c23c9
-strings 16
+strings 28
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -17,7 +17,19 @@ strings 16
   13 "CardKind"
   14 "plural"
   15 "map"
-positions 31
+  16 "title: The Wax Road"
+  17 "author: kreate samples"
+  18 " "
+  19 "The chandler who keeps the table. Patient, amused, a little too fond of the"
+  20 "player's losses. Speaks softly; never wastes a word."
+  21 "leaning"
+  22 "Sit. Three candles, one road. Let's see how far you get."
+  23 "amused"
+  24 "Back again. Attempt number "
+  25 ". The wax remembers you."
+  26 "hushed"
+  27 "The last candle is out. Sit a while. We start again when you're ready."
+positions 38
   0 33:5 @1934
   1 38:10 @2211
   2 38:21 @2222
@@ -48,7 +60,14 @@ positions 31
   27 64:4 @2985
   28 69:5 @3060
   29 28:1 @1731
-  30 29:1 @1753
+  30 28:1 @1731
+  31 29:1 @1753
+  32 29:1 @1753
+  33 38:43 @2244
+  34 41:5 @2301
+  35 56:41 @2729
+  36 57:28 @2815
+  37 69:22 @3077
 diagnostics 0, 0 dropped
 declarations 12
   0 variable "attempts" in folder at 33:5
@@ -86,7 +105,7 @@ variables 1
 enums 0
 items 0
 functions 1
-  0 decl 1 "card_count" parameters 2
+  0 decl 1 "card_count" parameters 2 value code 5+1
 arms 0
 routines 0
 cues 2
@@ -100,7 +119,7 @@ areas 2
   0 decl 7 "attempt_begins" variables 0+0 cues 0+1
   1 decl 10 "attempt_lost" variables 0+0 cues 1+1
 characters 1
-  0 decl 4 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0
+  0 decl 4 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 3
 actors 1
   0 decl 5 "Hollis" handle "Hollis" of character 0
 answers 2
@@ -110,7 +129,39 @@ answer areas 2
   0 reference 5
   1 reference 14
 story tags 2
-  0 at 28:1
-  1 at 29:1
-code 1
+  0 at 28:1 text message 0
+  1 at 29:1 text message 1
+messages 7
+  0 tag at 28:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 29:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 38:43 pieces 2+5 tags 0+0 notes 0+0
+  3 text at 41:5 pieces 7+1 tags 0+0 notes 0+2
+  4 text at 56:41 speaker 10 tone "leaning" pieces 8+1 tags 0+0 notes 0+0
+  5 text at 57:28 speaker 11 tone "amused" pieces 9+4 tags 0+0 notes 0+0
+  6 text at 69:22 speaker 16 tone "hushed" pieces 13+1 tags 0+0 notes 0+0
+message pieces 14
+  0 text "title: The Wax Road"
+  1 text "author: kreate samples"
+  2 value code 1+1
+  3 close
+  4 text " "
+  5 value code 2+3
+  6 close
+  7 text "Hollis"
+  8 text "Sit. Three candles, one road. Let's see how far you get."
+  9 text "Back again. Attempt number "
+  10 value code 6+1
+  11 close
+  12 text ". The wax remembers you."
+  13 text "The last candle is out. Sit a while. We start again when you're ready."
+notes 2
+  0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
+  1 "player's losses. Speaks softly; never wastes a word."
+code 7
   0 integer 0
+  1 load 1 n
+  2 load 2 n
+  3 load 3 kind.plural
+  4 builtin @plural_of 2
+  5 message 2
+  6 load 12 attempts

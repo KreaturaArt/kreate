@@ -1,7 +1,7 @@
 //! A unit's structure tables (M2.6): the flat records the runtime and the card table (spec
 //! §11.6) read, one table per construct, for the whole language. A record names the
 //! declaration of its construct (unit.zig), the records of its parts by index ranges, and its
-//! code by a `CodeRange`, which stays empty until the bytecode steps (M2.7, M2.8) fill it.
+//! code by a `CodeRange`, and its lines by their messages.
 //!
 //! `Table` lists them: the unit's `tables`, its buffers, their lengths, the image's sections and
 //! the tests' storage all follow from it, so a table is its record type, the pass that fills it
@@ -35,7 +35,7 @@ pub const Range = extern struct {
     }
 };
 
-/// A piece of the unit's code. Until the code section exists (M2.7) every one is empty.
+/// A piece of the unit's code (unit_instructions.zig); empty is `{0, 0}`.
 pub const CodeRange = extern struct {
     start: u32,
     count: u32,
@@ -151,7 +151,8 @@ pub const Option = extern struct {
     /// Where its `do` or `say` stands.
     position: PositionIndex,
     flags: OptionFlags,
-    title: CodeRange,
+    /// Its title's message, or `no_record` for a fallback.
+    title: u32,
     /// Its `needs` and `wants` lines, in source order.
     conditions: Range,
     refusal: CodeRange,
@@ -218,8 +219,8 @@ pub const Area = extern struct {
 /// `character NAME` (spec §4.9). Its cues' records are written with it.
 pub const Character = extern struct {
     declaration: DeclarationIndex,
-    /// The name line, `| Old Hilde`.
-    name: CodeRange,
+    /// The name line's message, `| Old Hilde`, or `no_record` when a syntax error left none.
+    name: u32,
     /// Its `actor` line's record, or `no_record` for an offstage character.
     actor: u32,
     variables: Range,
@@ -250,7 +251,81 @@ pub const Answer = extern struct {
 /// A tag at the top of `story.krt` (spec §3.7).
 pub const StoryTag = extern struct {
     position: PositionIndex,
-    text: CodeRange,
+    /// Its text, a message.
+    message: u32,
+};
+
+pub const MessageKind = enum(u32) {
+    /// A PROSE line: narration, a spoken line, a character's name line or a function's value.
+    text,
+    /// An option's PROMPT.
+    title,
+    /// A TAG.
+    tag,
+};
+
+/// One line of output (spec §9.1), the unit a translation replaces (§10.5): a PROSE, PROMPT or
+/// TAG token's text, as pieces. A line's tags follow its own message, and its slots' code comes
+/// before it, so the code of the rows that print it is never interrupted.
+pub const Message = extern struct {
+    /// A `MessageKind`, kept as a word (`kind_of`).
+    kind: u32,
+    position: PositionIndex,
+    /// A spoken line's speaker (§5.2), or `none` for narration and anything not PROSE.
+    speaker: ReferenceIndex,
+    /// A spoken line's tone, or the empty string.
+    tone: StringId,
+    /// In `message_pieces`.
+    pieces: Range,
+    /// The messages of its tags (§5.1.2): the ones right after its own.
+    tags: Range,
+    /// Its NOTE lines (§5.1.4), in `notes`.
+    notes: Range,
+
+    pub fn kind_of(message: Message) MessageKind {
+        const kind = std.enums.fromInt(MessageKind, message.kind);
+        assert(kind != null);
+        return kind.?;
+    }
+};
+
+/// What a piece of a message is, as line_text.zig's pieces (spec §2.3, §6.2).
+pub const PieceKind = enum(u32) {
+    /// Literal text, its escapes decoded.
+    text,
+    /// `{expr}`: its code leaves the value to print (§9.5). A marker, `{@pause(1)}`, too.
+    value,
+    /// `{if c: …`: its code leaves the condition; the choices follow.
+    form_if,
+    /// `{@plural(n): …`, `{@em: …`: its code leaves the arguments, `builtin` says which
+    /// built-in and how many; the choices follow.
+    form_builtin,
+    /// A value or a form whose head a syntax error broke, or whose built-in is unknown: no
+    /// code.
+    broken,
+    /// A `/` between two choices.
+    separator,
+    /// The `}` that closes a value or a form.
+    close,
+    /// A final `\` (§9.3).
+    glue,
+};
+
+pub const MessagePiece = extern struct {
+    /// A `PieceKind`, kept as a word (`kind_of`).
+    kind: u32,
+    /// A text piece's text, else the empty string.
+    text: StringId,
+    /// A value's or a form's code, else empty.
+    code: CodeRange,
+    /// A `form_builtin`'s `unit_instructions.BuiltinCall`, else 0.
+    builtin: u32,
+
+    pub fn kind_of(piece: MessagePiece) PieceKind {
+        const kind = std.enums.fromInt(PieceKind, piece.kind);
+        assert(kind != null);
+        return kind.?;
+    }
 };
 
 pub const Table = enum {
@@ -272,6 +347,10 @@ pub const Table = enum {
     /// Each answer's areas, in priority order: their references.
     answer_areas,
     story_tags,
+    messages,
+    message_pieces,
+    /// Each message's notes: their text after `///`.
+    notes,
     /// The code (unit_instructions.zig): an opcode's byte, checked when loaded before it is
     /// read as an `Opcode`, and its operand, at the same index.
     code_opcodes,
@@ -296,6 +375,9 @@ pub const Table = enum {
             .answers => Answer,
             .answer_areas => ReferenceIndex,
             .story_tags => StoryTag,
+            .messages => Message,
+            .message_pieces => MessagePiece,
+            .notes => StringId,
             .code_opcodes => u8,
             .code_operands => u32,
         };
@@ -305,15 +387,19 @@ pub const Table = enum {
     /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`, `function a=1`,
     /// `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` with `end ask`,
     /// `,a` in a `with` line, `needs a`, `area a` with `end area`, `character a` with its
-    /// name line, `actor a "b"`, `on a:b`, `|a` and ` or a` in an `on` line, `#a`.
+    /// name line, `actor a "b"`, `on a:b`, `|a` and ` or a` in an `on` line, `#a`, `|` for
+    /// a message, a byte for a piece, `///` for a note.
     fn record_bytes_min(table: Table) u32 {
         return switch (table) {
             .variables, .enums, .functions, .routines, .cues, .asks => 8,
             .areas, .characters, .actors => 8,
             .items, .options => 3,
             .arms, .conditions, .answers => 4,
-            .offers, .answer_areas, .story_tags => 2,
-            // An instruction stands for a token at least, and `-1` is two.
+            .offers, .answer_areas, .story_tags, .messages => 2,
+            .notes => 4,
+            .message_pieces => 1,
+            // An instruction stands for a byte at least: `a+1` and its newline are four,
+            // `load`, `integer`, `add` and `store`.
             .code_opcodes, .code_operands => 1,
         };
     }

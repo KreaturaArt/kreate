@@ -48,6 +48,7 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
     try write_cues(unit, writer);
     try write_areas(unit, writer);
     try write_answers(unit, writer);
+    try write_messages(unit, writer);
     const code: unit_tables.CodeRange = .{
         .start = 0,
         .count = @intCast(unit.tables.code_opcodes.len),
@@ -84,6 +85,7 @@ pub fn write_instructions(
                 try writer.print(" {s} {d}", .{ name, call.arguments });
             },
             .target => try writer.print(" to {d}", .{word}),
+            .message => try writer.print(" {d}", .{word}),
         }
         try writer.writeAll("\n");
     }
@@ -144,7 +146,7 @@ fn write_cues(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_position(unit, writer, option.position);
         try write_flags(writer, option.flags);
         try write_range(writer, " conditions", option.conditions);
-        try write_code(writer, " title", option.title);
+        try write_message(writer, " title", option.title);
         try write_code(writer, " refusal", option.refusal);
         try write_code(writer, " rows", option.rows);
         try writer.writeAll("\n");
@@ -197,7 +199,7 @@ fn write_areas(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_range(writer, " variables", character.variables);
         try write_range(writer, " answers", character.answers);
         try write_range(writer, " cues", character.cues);
-        try write_code(writer, " name", character.name);
+        try write_message(writer, " name", character.name);
         try writer.writeAll("\n");
     }
     try writer.print("actors {d}\n", .{tables.actors.len});
@@ -234,8 +236,54 @@ fn write_answers(unit: *const Unit, writer: *Writer) Writer.Error!void {
     for (tables.story_tags, 0..) |tag, index| {
         try writer.print("  {d}", .{index});
         try write_position(unit, writer, tag.position);
-        try write_code(writer, " text", tag.text);
+        try write_message(writer, " text", tag.message);
         try writer.writeAll("\n");
+    }
+}
+
+/// ` label message N`, unless there is no message.
+fn write_message(writer: *Writer, label: []const u8, message: u32) Writer.Error!void {
+    assert(label.len > 0);
+    if (message == unit_tables.no_record) return;
+    try writer.print("{s} message {d}", .{ label, message });
+}
+
+pub fn write_messages(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.messages.len <= std.math.maxInt(u32));
+    try writer.print("messages {d}\n", .{tables.messages.len});
+    for (tables.messages, 0..) |message, index| {
+        try writer.print("  {d} {t}", .{ index, message.kind_of() });
+        try write_position(unit, writer, message.position);
+        if (!message.speaker.is_none()) {
+            try writer.print(" speaker {d}", .{message.speaker.to_int()});
+        }
+        if (message.tone != unit_module.empty_string) {
+            try writer.print(" tone \"{s}\"", .{unit.strings.get(message.tone)});
+        }
+        try write_range(writer, " pieces", message.pieces);
+        try write_range(writer, " tags", message.tags);
+        try write_range(writer, " notes", message.notes);
+        try writer.writeAll("\n");
+    }
+    try writer.print("message pieces {d}\n", .{tables.message_pieces.len});
+    for (tables.message_pieces, 0..) |piece, index| {
+        try writer.print("  {d} {t}", .{ index, piece.kind_of() });
+        if (piece.text != unit_module.empty_string) {
+            const text = unit.strings.get(piece.text);
+            try writer.print(" \"{f}\"", .{std.zig.fmtString(text)});
+        }
+        if (piece.kind_of() == .form_builtin) {
+            const call: unit_instructions.BuiltinCall = @bitCast(piece.builtin);
+            const name = unit_builtins.builtins[call.builtin].name;
+            try writer.print(" {s} {d}", .{ name, call.arguments });
+        }
+        try write_code(writer, "", piece.code);
+        try writer.writeAll("\n");
+    }
+    try writer.print("notes {d}\n", .{tables.notes.len});
+    for (tables.notes, 0..) |note, index| {
+        try writer.print("  {d} \"{f}\"\n", .{ index, std.zig.fmtString(unit.strings.get(note)) });
     }
 }
 
@@ -283,7 +331,7 @@ fn write_code(
     label: []const u8,
     range: unit_tables.CodeRange,
 ) Writer.Error!void {
-    assert(label.len > 0);
+    assert(label.len == 0 or label[0] == ' ');
     if (range.is_empty()) return;
     try writer.print("{s} code {d}+{d}", .{ label, range.start, range.count });
 }

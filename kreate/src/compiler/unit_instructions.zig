@@ -22,6 +22,8 @@ pub const Opcode = enum(u8) {
     false,
     /// `[a, b]`: pops its items, as many as the operand says, and pushes their set.
     set,
+    /// A message's text, its slots worked out: a function's text line (spec §4.4).
+    message,
 
     // Names.
     /// The value a reference names: a variable, a history, data, an item or an enum's set.
@@ -66,6 +68,8 @@ pub const OperandKind = enum {
     builtin,
     /// An instruction's index in the code.
     target,
+    /// A record of the unit's `messages`.
+    message,
 };
 
 /// A built-in's id (unit_builtins.builtins) and how many arguments it pops.
@@ -80,6 +84,7 @@ pub fn operand_kind(opcode: Opcode) OperandKind {
         .decimal => .decimal,
         .text => .string,
         .set => .count,
+        .message => .message,
         .load, .reference, .call => .reference,
         .builtin => .builtin,
         .jump_if_false_or_pop, .jump_if_true_or_pop => .target,
@@ -97,7 +102,7 @@ pub fn Operand(comptime kind: OperandKind) type {
         .decimal => f32,
         .string => unit_module.StringId,
         .reference => unit_module.ReferenceIndex,
-        .count, .target => u32,
+        .count, .target, .message => u32,
         .builtin => BuiltinCall,
     };
 }
@@ -107,7 +112,7 @@ pub fn word_of(comptime opcode: Opcode, operand: Operand(operand_kind(opcode))) 
     return switch (comptime operand_kind(opcode)) {
         .none => 0,
         .integer, .decimal, .builtin => @bitCast(operand),
-        .count, .target => operand,
+        .count, .target, .message => operand,
         .string, .reference => @backingInt(operand),
     };
 }
@@ -117,7 +122,7 @@ pub fn operand_of(comptime opcode: Opcode, word: u32) Operand(operand_kind(opcod
     return switch (comptime operand_kind(opcode)) {
         .none => assert(word == 0),
         .integer, .decimal, .builtin => @bitCast(word),
-        .count, .target => word,
+        .count, .target, .message => word,
         .string, .reference => @fromBackingInt(word),
     };
 }
@@ -141,7 +146,7 @@ test "every opcode's operand round-trips through its word" {
             .integer => std.math.minInt(i32),
             .decimal => -2.5,
             .string, .reference => @fromBackingInt(7),
-            .count, .target => 42,
+            .count, .target, .message => 42,
             .builtin => .{ .builtin = 16, .arguments = 3 },
         };
         const word = word_of(opcode, sample);

@@ -10,6 +10,7 @@ const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
 const unit_code = @import("unit_code.zig");
+const unit_messages = @import("unit_messages.zig");
 
 const Error = unit_module.Error;
 const Context = unit_references.Context;
@@ -41,13 +42,8 @@ pub fn build(context: *const Context) Error!void {
             // A character's actor is written with it.
             .prop => context.node_records[index] = try add_actor(context, index, no_record),
             .answer => try add_answer(context, index),
-            // A tag of the file's own is a story tag; one elsewhere is a row's.
-            .tag => if (context.node_parents[index] == 0) {
-                context.node_records[index] = try context.builder.add_record(.story_tags, .{
-                    .position = try token_position(context, tree.node_main_tokens[index]),
-                    .text = .empty,
-                });
-            },
+            .prose, .prompt => try unit_messages.add_line(context, index),
+            .tag => try add_tag(context, index),
             .@"enum" => try add_enum(context, index),
             .function, .function_table => try add_function(context, index),
             .routine => try add_routine(context, index),
@@ -56,11 +52,31 @@ pub fn build(context: *const Context) Error!void {
     }
 }
 
-/// A function's or an arm's value: an expression, or a text line, whose code is the rows'
-/// (M2.8).
+/// A tag that follows no line, whose message is its node's record: a tag of the file's own
+/// is a story tag too, and one elsewhere is a row's. A line's tags are written with it.
+fn add_tag(context: *const Context, index: ast.NodeIndex) Error!void {
+    if (context.node_records[index] != no_record) return;
+    const message = try unit_messages.add_message(context, index, .{ .kind = .tag });
+    context.node_records[index] = message;
+    if (context.node_parents[index] != 0) return;
+    const tree = context.tree;
+    _ = try context.builder.add_record(.story_tags, .{
+        .position = try token_position(context, tree.node_main_tokens[index]),
+        .message = message,
+    });
+}
+
+/// A function's or an arm's value: an expression, or a text line's message.
 fn lower_value(context: *const Context, value: ast.NodeIndex) Error!unit_tables.CodeRange {
-    if (value == ast.none or context.tree.node_tags[value] == .text_run) return .empty;
-    return unit_code.lower_expression(context, value);
+    if (value == ast.none) return .empty;
+    if (context.tree.node_tags[value] != .text_run) {
+        return unit_code.lower_expression(context, value);
+    }
+    const message = unit_messages.text_value(context, value);
+    if (message == no_record) return .empty;
+    const start = context.builder.records_count(.code_opcodes);
+    _ = try unit_code.emit(context, .message, message);
+    return unit_code.range_since(context, start);
 }
 
 /// Whether the declaration at `index` is written `extern`.
@@ -206,7 +222,12 @@ fn add_character(context: *const Context, index: ast.NodeIndex) Error!void {
     const cues = try add_cues(context, items);
     const added = try builder.add_record(.characters, .{
         .declaration = context.node_declarations[index],
-        .name = .empty,
+        .name = name: {
+            for (items) |item| {
+                if (tree.node_tags[item] == .prose) break :name context.node_records[item];
+            }
+            break :name no_record;
+        },
         .actor = actor,
         .variables = records_of(context, items, .@"var"),
         .answers = records_of(context, items, .answer),
@@ -376,7 +397,10 @@ fn add_option(context: *const Context, index: ast.NodeIndex) Error!u32 {
             .title = header.title != ast.none,
             .refusal = refusal,
         },
-        .title = .empty,
+        .title = if (header.title == ast.none) no_record else title: {
+            const prompt = tree.list(header.title)[0];
+            break :title context.node_records[prompt];
+        },
         .conditions = conditions,
         .refusal = .empty,
         .rows = .empty,

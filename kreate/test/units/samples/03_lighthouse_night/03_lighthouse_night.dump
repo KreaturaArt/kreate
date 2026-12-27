@@ -1,6 +1,6 @@
 unit "03_lighthouse_night.krt"
 source 12307 bytes, hash 0xc3ee4e93d5b49899
-strings 64
+strings 129
   0 ""
   1 "03_lighthouse_night.krt"
   2 "Room"
@@ -64,8 +64,73 @@ strings 64
   60 "tobin"
   61 "exits"
   62 "rooms"
-  63 "name"
-positions 328
+  63 " and "
+  64 ", "
+  65 "name"
+  66 "The wick caught. The lens began to turn."
+  67 "I poured in the oil. The beam doubled."
+  68 "The storm had been building since noon. Mara had gone up to the lamp hours ago."
+  69 "scene: intro"
+  70 "ending: rescue"
+  71 "The beam swept the rocks, and the ship turned away from them, slowly, just in time."
+  72 "Everyone had known. Everyone had helped."
+  73 "ending: dawn"
+  74 "Dawn came grey over the water. The tide was "
+  75 ". In my head: "
+  76 "."
+  77 "The last thing I had learned: "
+  78 "I never found out about: "
+  79 "The kitchen"
+  80 ", loud with rain against the shutters"
+  81 "location: "
+  82 "Take the oil can"
+  83 "It sloshed, half full."
+  84 "Read the logbook"
+  85 "Mara's hand: lamp lit at dusk, every night for eleven years."
+  86 "Tonight's entry was blank."
+  87 "I closed the logbook."
+  88 "The stairs wound up into the dark."
+  89 "The stairs again. Eighty-one steps."
+  90 "Listen"
+  91 "Under the wind, faintly: a bell. Out at sea."
+  92 "The lamp room."
+  93 "lamp: "
+  94 "The great lens sat dark and cold."
+  95 "The great lens turned, throwing a thin beam."
+  96 "The great lens blazed out over the water."
+  97 "Light the lamp"
+  98 "Fill the reservoir"
+  99 "The gallery. The wind tried to peel me off the rail."
+  100 "Pick up the spyglass"
+  101 "Look out to sea "
+  102 "again"
+  103 "Only darkness and spray."
+  104 "The ship was drifting toward the rocks."
+  105 "There: a ship, riding low. Its bell had carried this far."
+  106 "Black waves, catching the beam."
+  107 " "
+  108 "was"
+  109 "were"
+  110 " here."
+  111 "Tell Mara about the ship"
+  112 "'A ship? In this?' She looked at the lamp. "
+  113 "'Then it needs to be brighter.'"
+  114 "'Then they can see us.'"
+  115 "Tell Mara the ship is drifting"
+  116 "'Then we keep the light burning,' she said. 'All night.'"
+  117 "Ask Mara what to do"
+  118 "'Light it. Matches are in your pocket.'"
+  119 "'Oil. Kitchen.'"
+  120 "'Watch the sea.'"
+  121 "Ask Tobin about the bell"
+  122 "'Wreck bell,' he said. 'Means someone's out there.' "
+  123 "I'd heard it too."
+  124 "Show Tobin what I was carrying"
+  125 "He looked at the "
+  126 ". 'Busy night.'"
+  127 "Go up to the "
+  128 "Go down to the "
+positions 387
   0 36:6 @2131
   1 36:12 @2137
   2 36:22 @2147
@@ -350,50 +415,109 @@ positions 328
   281 74:5 @3606
   282 75:5 @3642
   283 76:5 @3680
-  284 85:5 @3954
-  285 86:5 @3993
-  286 87:5 @4090
-  287 136:5 @6205
-  288 142:5 @6344
-  289 143:5 @6379
-  290 144:5 @6404
-  291 152:5 @6655
-  292 171:5 @7566
-  293 177:5 @7731
-  294 178:9 @7761
-  295 183:5 @7893
-  296 184:9 @7929
-  297 191:5 @8155
-  298 199:5 @8366
-  299 205:5 @8507
-  300 215:5 @8842
-  301 216:9 @8870
-  302 217:9 @8898
-  303 220:5 @8952
-  304 221:9 @8990
-  305 222:9 @9017
-  306 227:5 @9097
-  307 233:5 @9245
-  308 234:9 @9279
-  309 241:5 @9589
-  310 242:9 @9665
-  311 261:5 @10686
-  312 266:5 @10819
-  313 268:5 @10852
-  314 269:9 @10895
-  315 270:9 @10929
-  316 274:5 @11120
-  317 275:9 @11164
-  318 276:9 @11203
-  319 280:5 @11319
-  320 287:5 @11546
-  321 290:5 @11653
-  322 295:5 @11877
-  323 296:9 @11926
-  324 301:5 @12072
-  325 302:9 @12128
-  326 305:5 @12182
-  327 306:9 @12240
+  284 85:29 @3978
+  285 86:34 @4022
+  286 87:11 @4096
+  287 85:5 @3954
+  288 86:5 @3993
+  289 87:5 @4090
+  290 113:22 @5256
+  291 115:15 @5362
+  292 130:5 @5995
+  293 131:5 @6081
+  294 145:5 @6430
+  295 146:5 @6451
+  296 147:5 @6541
+  297 153:5 @6680
+  298 154:5 @6699
+  299 155:21 @6801
+  300 159:29 @7091
+  301 172:5 @7593
+  302 173:5 @7669
+  303 177:8 @7734
+  304 181:9 @7863
+  305 183:14 @7902
+  306 185:20 @7981
+  307 186:15 @8058
+  308 187:15 @8101
+  309 192:16 @8192
+  310 193:5 @8233
+  311 194:11 @8262
+  312 195:5 @8304
+  313 199:22 @8383
+  314 200:9 @8400
+  315 206:5 @8536
+  316 207:5 @8557
+  317 208:5 @8580
+  318 209:23 @8617
+  319 210:27 @8679
+  320 211:30 @8755
+  321 215:8 @8845
+  322 220:14 @8961
+  323 228:5 @9124
+  324 229:5 @9183
+  325 233:8 @9248
+  326 241:19 @9603
+  327 243:25 @9718
+  328 244:45 @9789
+  329 246:40 @9910
+  330 248:15 @10019
+  331 262:5 @10714
+  332 268:13 @10860
+  333 271:9 @10970
+  334 274:8 @11123
+  335 277:9 @11234
+  336 280:14 @11328
+  337 281:27 @11376
+  338 282:31 @11448
+  339 283:34 @11499
+  340 290:13 @11661
+  341 291:9 @11696
+  342 295:13 @11885
+  343 297:9 @11988
+  344 301:14 @12081
+  345 305:14 @12191
+  346 136:5 @6205
+  347 142:5 @6344
+  348 143:5 @6379
+  349 144:5 @6404
+  350 152:5 @6655
+  351 171:5 @7566
+  352 177:5 @7731
+  353 178:9 @7761
+  354 183:5 @7893
+  355 184:9 @7929
+  356 191:5 @8155
+  357 199:5 @8366
+  358 205:5 @8507
+  359 215:5 @8842
+  360 216:9 @8870
+  361 217:9 @8898
+  362 220:5 @8952
+  363 221:9 @8990
+  364 222:9 @9017
+  365 227:5 @9097
+  366 233:5 @9245
+  367 234:9 @9279
+  368 241:5 @9589
+  369 242:9 @9665
+  370 261:5 @10686
+  371 266:5 @10819
+  372 268:5 @10852
+  373 269:9 @10895
+  374 270:9 @10929
+  375 274:5 @11120
+  376 275:9 @11164
+  377 276:9 @11203
+  378 280:5 @11319
+  379 287:5 @11546
+  380 290:5 @11653
+  381 295:5 @11877
+  382 296:9 @11926
+  383 301:5 @12072
+  384 302:9 @12128
+  385 305:5 @12182
+  386 306:9 @12240
 diagnostics 0, 0 dropped
 declarations 65
   0 enum "Room" in folder at 36:6
@@ -721,17 +845,17 @@ functions 6
   0 decl 39 "people_in" table parameters 1 arms 0+4
   1 decl 41 "people_here" parameters 0 value code 33+2
   2 decl 42 "list_people" table parameters 1 arms 4+3
-  3 decl 44 "room_name" parameters 1 value code 43+4
-  4 decl 46 "room_above" parameters 0 value code 47+6
-  5 decl 47 "room_below" parameters 0 value code 53+6
+  3 decl 44 "room_name" parameters 1 value code 61+4
+  4 decl 46 "room_above" parameters 0 value code 65+6
+  5 decl 47 "room_below" parameters 0 value code 71+6
 arms 7
   0 at 73:5 condition code 14+7 value code 21+3
   1 at 74:5 condition code 24+3 value code 27+1
   2 at 75:5 condition code 28+3 value code 31+1
   3 at 76:5 value code 32+1
-  4 at 85:5 condition code 35+4
-  5 at 86:5 condition code 39+4
-  6 at 87:5
+  4 at 85:5 condition code 50+4 value code 54+1
+  5 at 86:5 condition code 55+4 value code 59+1
+  6 at 87:5 value code 60+1
 routines 3
   0 decl 37 "learn" body parameters 1
   1 decl 48 "advance_world" body parameters 0
@@ -750,20 +874,20 @@ cues 12
   10 decl 63 "tobin" side conditions 23+1 offers 26+2
   11 decl 64 "exits" side conditions 0+0 offers 28+2
 options 14
-  0 unnamed at 177:5 title conditions 6+1
-  1 unnamed at 183:5 again title conditions 7+1
-  2 decl 57 "listened" at 199:5 once title conditions 0+0
-  3 unnamed at 215:5 title conditions 10+2
-  4 unnamed at 220:5 again title conditions 12+2
-  5 unnamed at 233:5 title conditions 15+1
-  6 decl 60 "look" at 241:5 again title conditions 16+1
-  7 unnamed at 268:5 once title conditions 19+2
-  8 unnamed at 274:5 title conditions 21+2
-  9 unnamed at 280:5 again title conditions 0+0
-  10 unnamed at 290:5 once title conditions 0+0
-  11 unnamed at 295:5 once title conditions 24+1
-  12 unnamed at 301:5 again title conditions 25+1
-  13 unnamed at 305:5 again title conditions 26+1
+  0 unnamed at 177:5 title conditions 6+1 title message 16
+  1 unnamed at 183:5 again title conditions 7+1 title message 18
+  2 decl 57 "listened" at 199:5 once title conditions 0+0 title message 26
+  3 unnamed at 215:5 title conditions 10+2 title message 34
+  4 unnamed at 220:5 again title conditions 12+2 title message 35
+  5 unnamed at 233:5 title conditions 15+1 title message 38
+  6 decl 60 "look" at 241:5 again title conditions 16+1 title message 39
+  7 unnamed at 268:5 once title conditions 19+2 title message 45
+  8 unnamed at 274:5 title conditions 21+2 title message 47
+  9 unnamed at 280:5 again title conditions 0+0 title message 49
+  10 unnamed at 290:5 once title conditions 0+0 title message 53
+  11 unnamed at 295:5 once title conditions 24+1 title message 55
+  12 unnamed at 301:5 again title conditions 25+1 title message 57
+  13 unnamed at 305:5 again title conditions 26+1 title message 58
 asks 0
 offers 30
   0 join 96
@@ -797,33 +921,33 @@ offers 30
   28 option 12
   29 option 13
 conditions 27
-  0 needs at 136:5 expression code 59+3
-  1 needs at 142:5 expression code 62+3
-  2 needs at 143:5 expression code 65+3
-  3 needs at 144:5 expression code 68+3
-  4 needs at 152:5 expression code 71+3
-  5 needs at 171:5 expression code 74+3
-  6 needs at 178:9 expression code 77+3
-  7 needs at 184:9 expression code 80+3
-  8 needs at 191:5 expression code 83+3
-  9 needs at 205:5 expression code 86+3
-  10 needs at 216:9 expression code 89+3
-  11 needs at 217:9 expression code 92+3
-  12 needs at 221:9 expression code 95+3
-  13 needs at 222:9 expression code 98+3
-  14 needs at 227:5 expression code 101+3
-  15 needs at 234:9 expression code 104+3
-  16 needs at 242:9 expression code 107+3
-  17 needs at 261:5 expression code 110+3
-  18 needs at 266:5 expression code 113+3
-  19 needs at 269:9 expression code 116+3
-  20 needs at 270:9 expression code 119+3
-  21 needs at 275:9 expression code 122+3
-  22 needs at 276:9 expression code 125+3
-  23 needs at 287:5 expression code 128+3
-  24 needs at 296:9 expression code 131+7
-  25 needs at 302:9 expression code 138+3
-  26 needs at 306:9 expression code 141+3
+  0 needs at 136:5 expression code 119+3
+  1 needs at 142:5 expression code 122+3
+  2 needs at 143:5 expression code 125+3
+  3 needs at 144:5 expression code 128+3
+  4 needs at 152:5 expression code 131+3
+  5 needs at 171:5 expression code 134+3
+  6 needs at 178:9 expression code 137+3
+  7 needs at 184:9 expression code 140+3
+  8 needs at 191:5 expression code 143+3
+  9 needs at 205:5 expression code 146+3
+  10 needs at 216:9 expression code 149+3
+  11 needs at 217:9 expression code 152+3
+  12 needs at 221:9 expression code 155+3
+  13 needs at 222:9 expression code 158+3
+  14 needs at 227:5 expression code 161+3
+  15 needs at 234:9 expression code 164+3
+  16 needs at 242:9 expression code 167+3
+  17 needs at 261:5 expression code 170+3
+  18 needs at 266:5 expression code 173+3
+  19 needs at 269:9 expression code 176+3
+  20 needs at 270:9 expression code 179+3
+  21 needs at 275:9 expression code 182+3
+  22 needs at 276:9 expression code 185+3
+  23 needs at 287:5 expression code 188+3
+  24 needs at 296:9 expression code 191+7
+  25 needs at 302:9 expression code 198+3
+  26 needs at 306:9 expression code 201+3
 areas 1
   0 decl 50 "lighthouse" variables 0+0 cues 0+12
 characters 0
@@ -831,7 +955,193 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-code 144
+messages 59
+  0 text at 85:29 pieces 0+2 tags 0+0 notes 0+0
+  1 text at 86:34 pieces 2+5 tags 0+0 notes 0+0
+  2 text at 87:11 pieces 7+5 tags 0+0 notes 0+0
+  3 text at 113:22 pieces 12+1 tags 0+0 notes 0+0
+  4 text at 115:15 pieces 13+1 tags 0+0 notes 0+0
+  5 text at 130:5 pieces 14+1 tags 6+1 notes 0+0
+  6 tag at 131:5 pieces 15+1 tags 0+0 notes 0+0
+  7 tag at 145:5 pieces 16+1 tags 0+0 notes 0+0
+  8 text at 146:5 pieces 17+1 tags 0+0 notes 0+0
+  9 text at 147:5 pieces 18+3 tags 0+0 notes 0+0
+  10 tag at 153:5 pieces 21+1 tags 0+0 notes 0+0
+  11 text at 154:5 pieces 22+7 tags 0+0 notes 0+0
+  12 text at 155:21 pieces 29+4 tags 0+0 notes 0+0
+  13 text at 159:29 pieces 33+4 tags 0+0 notes 0+0
+  14 text at 172:5 pieces 37+5 tags 15+1 notes 0+0
+  15 tag at 173:5 pieces 42+3 tags 0+0 notes 0+0
+  16 title at 177:8 pieces 45+1 tags 0+0 notes 0+0
+  17 text at 181:9 pieces 46+1 tags 0+0 notes 0+0
+  18 title at 183:14 pieces 47+1 tags 0+0 notes 0+0
+  19 text at 185:20 pieces 48+1 tags 0+0 notes 0+0
+  20 text at 186:15 pieces 49+1 tags 0+0 notes 0+0
+  21 text at 187:15 pieces 50+1 tags 0+0 notes 0+0
+  22 text at 192:16 pieces 51+1 tags 23+1 notes 0+0
+  23 tag at 193:5 pieces 52+3 tags 0+0 notes 0+0
+  24 text at 194:11 pieces 55+1 tags 25+1 notes 0+0
+  25 tag at 195:5 pieces 56+3 tags 0+0 notes 0+0
+  26 title at 199:22 pieces 59+1 tags 0+0 notes 0+0
+  27 text at 200:9 pieces 60+1 tags 0+0 notes 0+0
+  28 text at 206:5 pieces 61+1 tags 29+2 notes 0+0
+  29 tag at 207:5 pieces 62+3 tags 0+0 notes 0+0
+  30 tag at 208:5 pieces 65+3 tags 0+0 notes 0+0
+  31 text at 209:23 pieces 68+1 tags 0+0 notes 0+0
+  32 text at 210:27 pieces 69+1 tags 0+0 notes 0+0
+  33 text at 211:30 pieces 70+1 tags 0+0 notes 0+0
+  34 title at 215:8 pieces 71+1 tags 0+0 notes 0+0
+  35 title at 220:14 pieces 72+1 tags 0+0 notes 0+0
+  36 text at 228:5 pieces 73+1 tags 37+1 notes 0+0
+  37 tag at 229:5 pieces 74+3 tags 0+0 notes 0+0
+  38 title at 233:8 pieces 77+1 tags 0+0 notes 0+0
+  39 title at 241:19 pieces 78+4 tags 0+0 notes 0+0
+  40 text at 243:25 pieces 82+1 tags 0+0 notes 0+0
+  41 text at 244:45 pieces 83+1 tags 0+0 notes 0+0
+  42 text at 246:40 pieces 84+1 tags 0+0 notes 0+0
+  43 text at 248:15 pieces 85+1 tags 0+0 notes 0+0
+  44 text at 262:5 pieces 86+9 tags 0+0 notes 0+0
+  45 title at 268:13 pieces 95+1 tags 0+0 notes 0+0
+  46 text at 271:9 pieces 96+6 tags 0+0 notes 0+0
+  47 title at 274:8 pieces 102+1 tags 0+0 notes 0+0
+  48 text at 277:9 pieces 103+1 tags 0+0 notes 0+0
+  49 title at 280:14 pieces 104+1 tags 0+0 notes 0+0
+  50 text at 281:27 pieces 105+1 tags 0+0 notes 0+0
+  51 text at 282:31 pieces 106+1 tags 0+0 notes 0+0
+  52 text at 283:34 pieces 107+1 tags 0+0 notes 0+0
+  53 title at 290:13 pieces 108+1 tags 0+0 notes 0+0
+  54 text at 291:9 pieces 109+4 tags 0+0 notes 0+0
+  55 title at 295:13 pieces 113+1 tags 0+0 notes 0+0
+  56 text at 297:9 pieces 114+4 tags 0+0 notes 0+0
+  57 title at 301:14 pieces 118+3 tags 0+0 notes 0+0
+  58 title at 305:14 pieces 121+3 tags 0+0 notes 0+0
+message pieces 124
+  0 value code 35+1
+  1 close
+  2 value code 36+2
+  3 close
+  4 text " and "
+  5 value code 38+5
+  6 close
+  7 value code 43+2
+  8 close
+  9 text ", "
+  10 value code 45+5
+  11 close
+  12 text "The wick caught. The lens began to turn."
+  13 text "I poured in the oil. The beam doubled."
+  14 text "The storm had been building since noon. Mara had gone up to the lamp hours ago."
+  15 text "scene: intro"
+  16 text "ending: rescue"
+  17 text "The beam swept the rocks, and the ship turned away from them, slowly, just in time."
+  18 form_if code 77+5
+  19 text "Everyone had known. Everyone had helped."
+  20 close
+  21 text "ending: dawn"
+  22 text "Dawn came grey over the water. The tide was "
+  23 value code 82+1
+  24 close
+  25 text ". In my head: "
+  26 value code 83+3
+  27 close
+  28 text "."
+  29 text "The last thing I had learned: "
+  30 value code 86+2
+  31 close
+  32 text "."
+  33 text "I never found out about: "
+  34 value code 88+3
+  35 close
+  36 text "."
+  37 text "The kitchen"
+  38 form_if code 91+3
+  39 text ", loud with rain against the shutters"
+  40 close
+  41 text "."
+  42 text "location: "
+  43 value code 94+1
+  44 close
+  45 text "Take the oil can"
+  46 text "It sloshed, half full."
+  47 text "Read the logbook"
+  48 text "Mara's hand: lamp lit at dusk, every night for eleven years."
+  49 text "Tonight's entry was blank."
+  50 text "I closed the logbook."
+  51 text "The stairs wound up into the dark."
+  52 text "location: "
+  53 value code 95+1
+  54 close
+  55 text "The stairs again. Eighty-one steps."
+  56 text "location: "
+  57 value code 96+1
+  58 close
+  59 text "Listen"
+  60 text "Under the wind, faintly: a bell. Out at sea."
+  61 text "The lamp room."
+  62 text "location: "
+  63 value code 97+1
+  64 close
+  65 text "lamp: "
+  66 value code 98+1
+  67 close
+  68 text "The great lens sat dark and cold."
+  69 text "The great lens turned, throwing a thin beam."
+  70 text "The great lens blazed out over the water."
+  71 text "Light the lamp"
+  72 text "Fill the reservoir"
+  73 text "The gallery. The wind tried to peel me off the rail."
+  74 text "location: "
+  75 value code 99+1
+  76 close
+  77 text "Pick up the spyglass"
+  78 text "Look out to sea "
+  79 form_if code 100+4
+  80 text "again"
+  81 close
+  82 text "Only darkness and spray."
+  83 text "The ship was drifting toward the rocks."
+  84 text "There: a ship, riding low. Its bell had carried this far."
+  85 text "Black waves, catching the beam."
+  86 value code 104+2
+  87 close
+  88 text " "
+  89 form_builtin @plural 1 code 106+2
+  90 text "was"
+  91 separator
+  92 text "were"
+  93 close
+  94 text " here."
+  95 text "Tell Mara about the ship"
+  96 text "'A ship? In this?' She looked at the lamp. "
+  97 form_if code 108+3
+  98 text "'Then it needs to be brighter.'"
+  99 separator
+  100 text "'Then they can see us.'"
+  101 close
+  102 text "Tell Mara the ship is drifting"
+  103 text "'Then we keep the light burning,' she said. 'All night.'"
+  104 text "Ask Mara what to do"
+  105 text "'Light it. Matches are in your pocket.'"
+  106 text "'Oil. Kitchen.'"
+  107 text "'Watch the sea.'"
+  108 text "Ask Tobin about the bell"
+  109 text "'Wreck bell,' he said. 'Means someone's out there.' "
+  110 form_if code 111+1
+  111 text "I'd heard it too."
+  112 close
+  113 text "Show Tobin what I was carrying"
+  114 text "He looked at the "
+  115 value code 112+3
+  116 close
+  117 text ". 'Busy night.'"
+  118 text "Go up to the "
+  119 value code 115+2
+  120 close
+  121 text "Go down to the "
+  122 value code 117+2
+  123 close
+notes 0
+code 204
   0 load 0 kitchen
   1 load 1 lamp_room
   2 load 2 kitchen
@@ -867,112 +1177,172 @@ code 144
   32 set 0
   33 load 26 here
   34 call 25 people_in
-  35 load 27 people
-  36 builtin @count 1
-  37 integer 1
-  38 equal
-  39 load 29 people
-  40 builtin @count 1
-  41 integer 2
-  42 equal
-  43 load 38 rooms
-  44 load 39 place
-  45 text "name"
-  46 builtin @field 3
-  47 load 40 Room
-  48 load 41 here
-  49 builtin @value 1
-  50 integer 1
-  51 add
-  52 builtin @item 2
-  53 load 42 Room
-  54 load 43 here
-  55 builtin @value 1
-  56 integer 1
-  57 subtract
-  58 builtin @item 2
-  59 builtin @turns 0
-  60 integer 0
-  61 greater
-  62 load 74 known
-  63 load 75 ship_drifting
-  64 has
-  65 load 76 told
-  66 load 77 Mara
-  67 has
-  68 load 78 lamp
-  69 load 79 bright
-  70 equal
-  71 builtin @turns 0
-  72 integer 24
-  73 greater_equal
-  74 load 91 here
-  75 load 92 kitchen
-  76 equal
-  77 load 100 kitchen_holds
-  78 load 101 oil_can
-  79 has
-  80 load 106 kitchen_holds
-  81 load 107 logbook
-  82 has
-  83 load 108 here
-  84 load 109 stairs
-  85 equal
-  86 load 118 here
-  87 load 119 lamp_room
-  88 equal
-  89 load 132 lamp
-  90 load 133 dark
-  91 equal
-  92 load 134 carrying
-  93 load 135 matches
-  94 has
-  95 load 137 lamp
-  96 load 138 lit
-  97 equal
-  98 load 139 carrying
-  99 load 140 oil_can
-  100 has
-  101 load 142 here
-  102 load 143 gallery
+  35 load 28 people
+  36 load 30 people
+  37 builtin @lowest 1
+  38 load 32 people
+  39 load 33 people
+  40 builtin @lowest 1
+  41 subtract
+  42 call 31 list_people
+  43 load 34 people
+  44 builtin @lowest 1
+  45 load 36 people
+  46 load 37 people
+  47 builtin @lowest 1
+  48 subtract
+  49 call 35 list_people
+  50 load 27 people
+  51 builtin @count 1
+  52 integer 1
+  53 equal
+  54 message 0
+  55 load 29 people
+  56 builtin @count 1
+  57 integer 2
+  58 equal
+  59 message 1
+  60 message 2
+  61 load 38 rooms
+  62 load 39 place
+  63 text "name"
+  64 builtin @field 3
+  65 load 40 Room
+  66 load 41 here
+  67 builtin @value 1
+  68 integer 1
+  69 add
+  70 builtin @item 2
+  71 load 42 Room
+  72 load 43 here
+  73 builtin @value 1
+  74 integer 1
+  75 subtract
+  76 builtin @item 2
+  77 load 80 told
+  78 builtin @count 1
+  79 load 81 Person
+  80 builtin @count 1
+  81 equal
+  82 load 82 tide
+  83 load 83 known
+  84 load 84 told
+  85 add
+  86 load 86 known
+  87 builtin @highest 1
+  88 load 89 Clue
+  89 load 90 known
+  90 subtract
+  91 load 93 tide
+  92 load 94 high
+  93 greater_equal
+  94 load 95 here
+  95 load 110 here
+  96 load 111 here
+  97 load 120 here
+  98 load 121 lamp
+  99 load 144 here
+  100 reference 155 look
+  101 builtin @picks_since 1
+  102 integer 0
   103 equal
-  104 load 149 gallery_holds
-  105 load 150 spyglass
-  106 has
-  107 load 156 carrying
-  108 load 157 spyglass
-  109 has
-  110 load 168 people_here
-  111 set 0
-  112 not_equal
-  113 load 172 people_here
-  114 load 173 Mara
-  115 has
-  116 load 174 known
-  117 load 175 saw_ship
-  118 has
-  119 load 176 known
-  120 load 177 ship_drifting
-  121 lacks
-  122 load 182 known
-  123 load 183 ship_drifting
+  104 load 170 people_here
+  105 call 169 list_people
+  106 load 171 people_here
+  107 builtin @count 1
+  108 load 178 lamp
+  109 load 179 bright
+  110 less
+  111 load 196 listened
+  112 load 203 carrying
+  113 load 204 matches
+  114 subtract
+  115 load 206 room_above
+  116 call 205 room_name
+  117 load 211 room_below
+  118 call 210 room_name
+  119 builtin @turns 0
+  120 integer 0
+  121 greater
+  122 load 74 known
+  123 load 75 ship_drifting
   124 has
-  125 load 184 told
-  126 load 185 Mara
-  127 lacks
-  128 load 194 people_here
-  129 load 195 Tobin
-  130 has
-  131 load 199 carrying
-  132 load 200 oil_can
-  133 has
-  134 jump_if_true_or_pop to 138
-  135 load 201 carrying
-  136 load 202 spyglass
-  137 has
-  138 load 207 room_above
-  139 set 0
-  140 not_equal
-  141 load 212 room_below
-  142 set 0
-  143 not_equal
+  125 load 76 told
+  126 load 77 Mara
+  127 has
+  128 load 78 lamp
+  129 load 79 bright
+  130 equal
+  131 builtin @turns 0
+  132 integer 24
+  133 greater_equal
+  134 load 91 here
+  135 load 92 kitchen
+  136 equal
+  137 load 100 kitchen_holds
+  138 load 101 oil_can
+  139 has
+  140 load 106 kitchen_holds
+  141 load 107 logbook
+  142 has
+  143 load 108 here
+  144 load 109 stairs
+  145 equal
+  146 load 118 here
+  147 load 119 lamp_room
+  148 equal
+  149 load 132 lamp
+  150 load 133 dark
+  151 equal
+  152 load 134 carrying
+  153 load 135 matches
+  154 has
+  155 load 137 lamp
+  156 load 138 lit
+  157 equal
+  158 load 139 carrying
+  159 load 140 oil_can
+  160 has
+  161 load 142 here
+  162 load 143 gallery
+  163 equal
+  164 load 149 gallery_holds
+  165 load 150 spyglass
+  166 has
+  167 load 156 carrying
+  168 load 157 spyglass
+  169 has
+  170 load 168 people_here
+  171 set 0
+  172 not_equal
+  173 load 172 people_here
+  174 load 173 Mara
+  175 has
+  176 load 174 known
+  177 load 175 saw_ship
+  178 has
+  179 load 176 known
+  180 load 177 ship_drifting
+  181 lacks
+  182 load 182 known
+  183 load 183 ship_drifting
+  184 has
+  185 load 184 told
+  186 load 185 Mara
+  187 lacks
+  188 load 194 people_here
+  189 load 195 Tobin
+  190 has
+  191 load 199 carrying
+  192 load 200 oil_can
+  193 has
+  194 jump_if_true_or_pop to 198
+  195 load 201 carrying
+  196 load 202 spyglass
+  197 has
+  198 load 207 room_above
+  199 set 0
+  200 not_equal
+  201 load 212 room_below
+  202 set 0
+  203 not_equal

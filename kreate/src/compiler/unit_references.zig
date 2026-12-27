@@ -12,6 +12,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const core = @import("core");
 const ast = @import("ast.zig");
+const line_text = @import("line_text.zig");
 const parser = @import("parser.zig");
 const unit_module = @import("unit.zig");
 const unit_declare = @import("unit_declare.zig");
@@ -60,6 +61,9 @@ pub const Context = struct {
     /// From unit_declare.zig: each declaration's node.
     declaration_nodes: []const u32,
     name_buffer: []u8,
+    /// The parse's buffer of line_text pieces, free once the tree is built: a pass that
+    /// reads a line token's text scans it again into this.
+    line_pieces: []line_text.Piece,
 };
 
 /// Fills each node's parent, block and part (the first two passes).

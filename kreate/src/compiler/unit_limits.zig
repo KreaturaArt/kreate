@@ -27,9 +27,9 @@ const choices_message = "a variation holds at most 16 choices";
 const text_message = "a text holds at most 1024 bytes";
 const folders_message = "'@reset' names at most 16 folders";
 
-/// A diagnostic for each list, line or text past its limit. `pieces` is the parse's buffer
-/// of line_text pieces, free once the tree is built.
-pub fn check(context: *const Context, pieces: []line_text.Piece) Error!void {
+/// A diagnostic for each list, line or text past its limit.
+pub fn check(context: *const Context) Error!void {
+    const pieces = context.line_pieces;
     const tree = context.tree;
     assert(context.node_blocks.len >= tree.node_tags.len);
     assert(pieces.len >= limits.line_token_bytes_max);

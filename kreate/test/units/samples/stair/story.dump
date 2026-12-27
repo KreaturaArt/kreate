@@ -1,6 +1,6 @@
 unit "story.krt"
 source 4810 bytes, hash 0xe460c14ea38e882a
-strings 37
+strings 50
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -38,7 +38,20 @@ strings 37
   34 "name"
   35 "salt_charm"
   36 "attempt_ended"
-positions 66
+  37 "title: The Drowned Stair"
+  38 "author: kreate samples"
+  39 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
+  40 "seen many go down and few come back."
+  41 "Old Morrow"
+  42 "kind"
+  43 "Mind the steps. The water rises every night."
+  44 "proud"
+  45 "You reached the second flight last time. Take more light."
+  46 "tired"
+  47 "Down again. Take what you need."
+  48 "Take the "
+  49 "Take a purse of 100 gold"
+positions 75
   0 43:5 @2472
   1 44:5 @2489
   2 47:5 @2594
@@ -100,11 +113,20 @@ positions 66
   58 117:5 @4769
   59 117:20 @4784
   60 36:1 @2240
-  61 37:1 @2267
-  62 94:5 @4196
-  63 97:5 @4292
-  64 100:5 @4382
-  65 101:9 @4420
+  61 36:1 @2240
+  62 37:1 @2267
+  63 37:1 @2267
+  64 74:5 @3531
+  65 90:38 @3977
+  66 91:48 @4071
+  67 92:27 @4157
+  68 94:8 @4199
+  69 97:8 @4295
+  70 100:8 @4385
+  71 94:5 @4196
+  72 97:5 @4292
+  73 100:5 @4382
+  74 101:9 @4420
 diagnostics 0, 0 dropped
 declarations 33
   0 variable "attempts" in folder at 43:5
@@ -172,7 +194,7 @@ variables 4
   0 decl 0 "attempts" value code 0+1
   1 decl 1 "deepest_last" value code 1+1
   2 decl 2 "flight" value code 2+1
-  3 decl 31 "reached" value code 14+1
+  3 decl 31 "reached" value code 16+1
 enums 0
 items 0
 functions 5
@@ -194,21 +216,21 @@ cues 2
   0 decl 28 "greets" conditions 0+0 offers 0+3
   1 decl 32 "record" again conditions 0+0 offers 0+0
 options 3
-  0 unnamed at 94:5 title conditions 0+0
-  1 unnamed at 97:5 title conditions 0+0
-  2 unnamed at 100:5 title conditions 0+1
+  0 unnamed at 94:5 title conditions 0+0 title message 6
+  1 unnamed at 97:5 title conditions 0+0 title message 7
+  2 unnamed at 100:5 title conditions 0+1 title message 8
 asks 0
 offers 3
   0 option 0
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 101:9 expression code 11+3
+  0 needs at 101:9 expression code 13+3
 areas 2
   0 decl 27 "morrow_greets" variables 0+0 cues 0+1
   1 decl 30 "attempt_over" variables 3+1 cues 1+1
 characters 1
-  0 decl 24 "morrow" actor 0 variables 0+0 answers 0+0 cues 0+0
+  0 decl 24 "morrow" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 2
 actors 1
   0 decl 25 "Morrow" handle "Morrow" of character 0
 answers 2
@@ -218,9 +240,36 @@ answer areas 2
   0 reference 3
   1 reference 23
 story tags 2
-  0 at 36:1
-  1 at 37:1
-code 15
+  0 at 36:1 text message 0
+  1 at 37:1 text message 1
+messages 9
+  0 tag at 36:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 37:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 74:5 pieces 2+1 tags 0+0 notes 0+2
+  3 text at 90:38 speaker 10 tone "kind" pieces 3+1 tags 0+0 notes 0+0
+  4 text at 91:48 speaker 12 tone "proud" pieces 4+1 tags 0+0 notes 0+0
+  5 text at 92:27 speaker 13 tone "tired" pieces 5+1 tags 0+0 notes 0+0
+  6 title at 94:8 pieces 6+3 tags 0+0 notes 0+0
+  7 title at 97:8 pieces 9+3 tags 0+0 notes 0+0
+  8 title at 100:8 pieces 12+1 tags 0+0 notes 0+0
+message pieces 13
+  0 text "title: The Drowned Stair"
+  1 text "author: kreate samples"
+  2 text "Old Morrow"
+  3 text "Mind the steps. The water rises every night."
+  4 text "You reached the second flight last time. Take more light."
+  5 text "Down again. Take what you need."
+  6 text "Take the "
+  7 value code 11+1
+  8 close
+  9 text "Take the "
+  10 value code 12+1
+  11 close
+  12 text "Take a purse of 100 gold"
+notes 2
+  0 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
+  1 "seen many go down and few come back."
+code 17
   0 integer 0
   1 integer 0
   2 integer 1
@@ -232,7 +281,9 @@ code 15
   8 integer 99
   9 false
   10 true
-  11 load 20 deepest_last
-  12 integer 2
-  13 greater_equal
-  14 integer 1
+  11 load 14 relics.lantern_glass.name
+  12 load 17 relics.salt_charm.name
+  13 load 20 deepest_last
+  14 integer 2
+  15 greater_equal
+  16 integer 1

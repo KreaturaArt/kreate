@@ -1,6 +1,6 @@
 unit "harbour/pip.krt"
 source 2320 bytes, hash 0x1e2a2fc9e7995500
-strings 9
+strings 18
   0 ""
   1 "harbour/pip.krt"
   2 "pip"
@@ -10,7 +10,16 @@ strings 9
   6 "at_market"
   7 "asked_tip"
   8 "talk_mara"
-positions 14
+  9 "Pip is fishing off the pier."
+  10 "Wave at Pip"
+  11 "cheerful"
+  12 "Hiya!"
+  13 "Hiya again!"
+  14 "…"
+  15 "Pip was weaving through the crowd, his pockets bulging."
+  16 "Ask Pip for a tip"
+  17 "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
+positions 21
   0 28:11 @1548
   1 30:11 @1572
   2 34:9 @1711
@@ -21,10 +30,17 @@ positions 14
   7 39:13 @1848
   8 45:15 @2070
   9 49:13 @2200
-  10 35:9 @1732
-  11 38:9 @1808
-  12 45:9 @2064
-  13 48:9 @2150
+  10 29:5 @1556
+  11 36:9 @1768
+  12 38:23 @1822
+  13 39:29 @1864
+  14 46:9 @2083
+  15 48:27 @2168
+  16 49:29 @2216
+  17 35:9 @1732
+  18 38:9 @1808
+  19 45:9 @2064
+  20 48:9 @2150
 diagnostics 0, 0 dropped
 declarations 6
   0 character "pip" in folder at 28:11
@@ -48,8 +64,8 @@ cues 2
   0 decl 2 "on_pier" side conditions 0+1 offers 0+1
   1 decl 4 "at_market" side conditions 1+1 offers 1+1
 options 2
-  0 decl 3 "wave" at 38:9 again title conditions 0+0
-  1 decl 5 "asked_tip" at 48:9 once title conditions 0+0
+  0 decl 3 "wave" at 38:9 again title conditions 0+0 title message 2
+  1 decl 5 "asked_tip" at 48:9 once title conditions 0+0 title message 5
 asks 0
 offers 2
   0 option 0
@@ -59,12 +75,35 @@ conditions 2
   1 needs at 45:9 expression code 4+1
 areas 0
 characters 1
-  0 decl 0 "pip" actor 0 variables 0+0 answers 0+0 cues 0+2
+  0 decl 0 "pip" actor 0 variables 0+0 answers 0+0 cues 0+2 name message 0
 actors 1
   0 decl 1 "Pip" handle "Pip" of character 0
 answers 0
 answer areas 0
 story tags 0
+messages 7
+  0 text at 29:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 36:9 pieces 1+1 tags 0+0 notes 0+0
+  2 title at 38:23 pieces 2+1 tags 0+0 notes 0+0
+  3 text at 39:29 speaker 1 tone "cheerful" pieces 3+7 tags 0+0 notes 0+0
+  4 text at 46:9 pieces 10+1 tags 0+0 notes 0+0
+  5 title at 48:27 pieces 11+1 tags 0+0 notes 0+0
+  6 text at 49:29 speaker 3 tone "cheerful" pieces 12+1 tags 0+0 notes 0+0
+message pieces 13
+  0 text "Pip"
+  1 text "Pip is fishing off the pier."
+  2 text "Wave at Pip"
+  3 form_builtin @stopping 0
+  4 text "Hiya!"
+  5 separator
+  6 text "Hiya again!"
+  7 separator
+  8 text "…"
+  9 close
+  10 text "Pip was weaving through the crowd, his pockets bulging."
+  11 text "Ask Pip for a tip"
+  12 text "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
+notes 0
 code 5
   0 reference 0 talk_mara
   1 builtin @times 1

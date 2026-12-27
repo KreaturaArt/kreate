@@ -1,6 +1,6 @@
 unit "market/market.krt"
 source 10292 bytes, hash 0x4714e9e9dda80e49
-strings 52
+strings 118
   0 ""
   1 "market/market.krt"
   2 "Side"
@@ -53,7 +53,73 @@ strings 52
   49 "pepper"
   50 "roll"
   51 "MarketGate"
-positions 169
+  52 "The market was all noise: carts, gulls and a hundred bargains at once."
+  53 "A boy ran past with a crate of onions."
+  54 "Two women were arguing over the price of eggs."
+  55 "Somebody's dog had stolen a sausage and looked very proud of it."
+  56 "Across the aisle, the spice seller and the fishmonger were at it already."
+  57 "sharp"
+  58 "Oskar! Your ice is melting into my saffron again."
+  59 "booming"
+  60 "Then move your saffron, Wren. The fish were here first."
+  61 "The fish were here first because nobody else could stand the smell."
+  62 "laughing"
+  63 "Hear that? She counts my customers."
+  64 "At the bread stall, an old woman dusted the flour off her hands."
+  65 "dry"
+  66 "Every morning. Like two gulls over one crust."
+  67 "Look around"
+  68 "Leave the market"
+  69 "You slipped out past the bread carts."
+  70 "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
+  71 "You've bought from both of us. So say it."
+  72 "Go on. Whose stall is the better one?"
+  73 "Side with Wren"
+  74 "sulking"
+  75 "Fine. See if she'll fillet your supper."
+  76 "Side with Oskar"
+  77 "hurt"
+  78 "Herring over saffron. Remarkable."
+  79 "Stay out of it"
+  80 "You held up both hands and said nothing."
+  81 "Old Hilde pushed between them with a tray of buns."
+  82 "stern"
+  83 "Enough, the pair of you. Eat something. You too, child."
+  84 "warm"
+  85 "There's my champion. Pepper for you?"
+  86 "Oh. Oskar's friend."
+  87 "Pepper, saffron, cinnamon! Smell that."
+  88 "disgusted"
+  89 "Is that herring? You smell like Oskar's ice box."
+  90 "Buy pepper for "
+  91 " "
+  92 "coin"
+  93 "Mind your nose on the way home."
+  94 "Haggle"
+  95 ", then. And I'm being generous."
+  96 "Back to the square"
+  97 "Get that fish away from my saffron!"
+  98 "My friend! The fattest herring, just for you."
+  99 "Wren's champion. What do you want?"
+  100 "Herring! Cod! Eel, if you're brave!"
+  101 "Pepper! You've been at Wren's. Don't sneeze on my fish."
+  102 "Buy a herring for 2 coins"
+  103 "Wrapped in yesterday's news. Enjoy."
+  104 "Herring! Fresh herring!"
+  105 "Cod as long as your arm!"
+  106 "Herring. For some people."
+  107 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
+  108 "Old Hilde"
+  109 "Good morning, young one. Mind the step."
+  110 "Back again? The rye is still warm."
+  111 "Ah, my regular. Come in, come in."
+  112 "Ask Hilde what's new"
+  113 "The cooper's cat has had kittens again."
+  114 "Wren has raised her prices. Again."
+  115 "Nothing, dear. Nothing ever is."
+  116 "Buy a roll for 1 coin"
+  117 "Still warm. Eat it before the gulls do."
+positions 223
   0 23:6 @1271
   1 23:12 @1277
   2 23:24 @1289
@@ -199,30 +265,84 @@ positions 169
   142 281:9 @10154
   143 281:14 @10159
   144 282:9 @10174
-  145 74:5 @3492
-  146 77:5 @3529
-  147 101:5 @4526
-  148 102:9 @4538
-  149 106:9 @4664
-  150 110:9 @4782
-  151 97:5 @4283
-  152 151:5 @6198
-  153 157:5 @6342
-  154 158:9 @6443
-  155 163:5 @6582
-  156 164:9 @6615
-  157 169:5 @6870
-  158 211:5 @8073
-  159 217:5 @8222
-  160 218:9 @8282
-  161 223:5 @8398
-  162 237:5 @8849
-  163 242:5 @8938
-  164 247:5 @9030
-  165 275:5 @9888
-  166 278:5 @10070
-  167 279:9 @10111
-  168 284:5 @10235
+  145 48:5 @2173
+  146 49:15 @2260
+  147 50:11 @2311
+  148 51:11 @2370
+  149 57:5 @2618
+  150 58:19 @2712
+  151 59:22 @2785
+  152 60:19 @2861
+  153 61:23 @2953
+  154 62:5 @2995
+  155 63:18 @3079
+  156 74:8 @3495
+  157 77:8 @3532
+  158 78:9 @3559
+  159 74:5 @3492
+  160 77:5 @3529
+  161 98:5 @4303
+  162 99:19 @4417
+  163 100:22 @4482
+  164 102:12 @4541
+  165 104:30 @4613
+  166 106:12 @4667
+  167 108:26 @4737
+  168 110:12 @4785
+  169 112:13 @4843
+  170 101:5 @4526
+  171 102:9 @4538
+  172 106:9 @4664
+  173 110:9 @4782
+  174 115:5 @4951
+  175 116:20 @5023
+  176 97:5 @4283
+  177 130:5 @5563
+  178 144:37 @5933
+  179 145:43 @6014
+  180 146:17 @6052
+  181 152:23 @6253
+  182 157:28 @6365
+  183 161:22 @6543
+  184 163:21 @6598
+  185 165:23 @6660
+  186 169:8 @6873
+  187 151:5 @6198
+  188 157:5 @6342
+  189 158:9 @6443
+  190 163:5 @6582
+  191 164:9 @6615
+  192 169:5 @6870
+  193 181:23 @7190
+  194 193:5 @7544
+  195 204:42 @7770
+  196 205:46 @7863
+  197 206:28 @7927
+  198 212:23 @8126
+  199 217:29 @8246
+  200 221:16 @8355
+  201 223:8 @8401
+  202 211:5 @8073
+  203 217:5 @8222
+  204 218:9 @8282
+  205 223:5 @8398
+  206 238:22 @8891
+  207 243:23 @8981
+  208 248:22 @9072
+  209 237:5 @8849
+  210 242:5 @8938
+  211 247:5 @9030
+  212 259:5 @9423
+  213 270:19 @9699
+  214 275:15 @9898
+  215 276:22 @9942
+  216 278:14 @10079
+  217 282:23 @10188
+  218 284:8 @10238
+  219 275:5 @9888
+  220 278:5 @10070
+  221 279:9 @10111
+  222 284:5 @10235
 diagnostics 0, 0 dropped
 declarations 49
   0 enum "Side" in folder at 23:6
@@ -404,19 +524,19 @@ cues 16
   14 decl 46 "hello" conditions 0+0 offers 0+0
   15 decl 47 "counter" conditions 0+0 offers 11+3
 options 13
-  0 unnamed at 74:5 title conditions 0+0
-  1 unnamed at 77:5 title conditions 0+0
-  2 unnamed at 102:9 title conditions 0+0
-  3 unnamed at 106:9 title conditions 0+0
-  4 unnamed at 110:9 title conditions 0+0
-  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1
-  6 decl 26 "haggle" at 163:5 again title conditions 3+1
-  7 unnamed at 169:5 title conditions 0+0
-  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1
-  9 unnamed at 223:5 title conditions 0+0
-  10 decl 48 "gossip" at 275:5 title conditions 0+0
-  11 unnamed at 278:5 again title conditions 9+1
-  12 unnamed at 284:5 title conditions 0+0
+  0 unnamed at 74:5 title conditions 0+0 title message 11
+  1 unnamed at 77:5 title conditions 0+0 title message 12
+  2 unnamed at 102:9 title conditions 0+0 title message 17
+  3 unnamed at 106:9 title conditions 0+0 title message 19
+  4 unnamed at 110:9 title conditions 0+0 title message 21
+  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1 title message 30
+  6 decl 26 "haggle" at 163:5 again title conditions 3+1 title message 32
+  7 unnamed at 169:5 title conditions 0+0 title message 34
+  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1 title message 41
+  9 unnamed at 223:5 title conditions 0+0 title message 43
+  10 decl 48 "gossip" at 275:5 title conditions 0+0 title message 49
+  11 unnamed at 278:5 again title conditions 9+1 title message 51
+  12 unnamed at 284:5 title conditions 0+0 title message 53
 asks 1
   0 at 101:5 offers 3+3
 offers 14
@@ -436,15 +556,15 @@ offers 14
   13 option 12
 conditions 10
   0 needs at 97:5 expression code 2+3
-  1 needs at 151:5 expression code 13+1
-  2 needs at 158:9 expression code 14+3
-  3 needs at 164:9 expression code 17+3
-  4 needs at 211:5 expression code 20+1
-  5 needs at 218:9 expression code 21+3
-  6 needs at 237:5 expression code 24+3
-  7 needs at 242:5 expression code 27+3
-  8 needs at 247:5 expression code 30+3
-  9 needs at 279:9 expression code 33+3
+  1 needs at 151:5 expression code 17+1
+  2 needs at 158:9 expression code 18+3
+  3 needs at 164:9 expression code 21+3
+  4 needs at 211:5 expression code 24+1
+  5 needs at 218:9 expression code 25+3
+  6 needs at 237:5 expression code 28+3
+  7 needs at 242:5 expression code 31+3
+  8 needs at 247:5 expression code 34+3
+  9 needs at 279:9 expression code 37+3
 areas 7
   0 decl 10 "square" variables 0+0 cues 0+3
   1 decl 14 "standoff" variables 0+0 cues 3+1
@@ -454,9 +574,9 @@ areas 7
   5 decl 38 "oskar_calls" bark shuffle variables 0+0 cues 11+3
   6 decl 45 "hilde_stall" variables 0+0 cues 14+2
 characters 3
-  0 decl 16 "wren" actor 1 variables 0+0 answers 1+2 cues 0+0
-  1 decl 29 "oskar" actor 2 variables 0+0 answers 3+2 cues 0+0
-  2 decl 42 "hilde" actor 3 variables 0+0 answers 5+1 cues 0+0
+  0 decl 16 "wren" actor 1 variables 0+0 answers 1+2 cues 0+0 name message 25
+  1 decl 29 "oskar" actor 2 variables 0+0 answers 3+2 cues 0+0 name message 36
+  2 decl 42 "hilde" actor 3 variables 0+0 answers 5+1 cues 0+0 name message 47
 actors 4
   0 decl 7 "gate" handle "MarketGate"
   1 decl 17 "Wren" handle "Wren" of character 0
@@ -480,7 +600,147 @@ answer areas 9
   7 reference 61
   8 reference 87
 story tags 0
-code 36
+messages 54
+  0 text at 48:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 49:15 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 50:11 pieces 2+1 tags 0+0 notes 0+0
+  3 text at 51:11 pieces 3+1 tags 0+0 notes 0+0
+  4 text at 57:5 pieces 4+1 tags 0+0 notes 0+0
+  5 text at 58:19 speaker 5 tone "sharp" pieces 5+1 tags 0+0 notes 0+0
+  6 text at 59:22 speaker 6 tone "booming" pieces 6+1 tags 0+0 notes 0+0
+  7 text at 60:19 speaker 7 tone "sharp" pieces 7+1 tags 0+0 notes 0+0
+  8 text at 61:23 speaker 8 tone "laughing" pieces 8+1 tags 0+0 notes 0+0
+  9 text at 62:5 pieces 9+1 tags 0+0 notes 0+0
+  10 text at 63:18 speaker 9 tone "dry" pieces 10+1 tags 0+0 notes 0+0
+  11 title at 74:8 pieces 11+1 tags 0+0 notes 0+0
+  12 title at 77:8 pieces 12+1 tags 0+0 notes 0+0
+  13 text at 78:9 pieces 13+1 tags 0+0 notes 0+0
+  14 text at 98:5 pieces 14+1 tags 0+0 notes 0+0
+  15 text at 99:19 speaker 14 tone "sharp" pieces 15+1 tags 0+0 notes 0+0
+  16 text at 100:22 speaker 15 tone "booming" pieces 16+1 tags 0+0 notes 0+0
+  17 title at 102:12 pieces 17+1 tags 0+0 notes 0+0
+  18 text at 104:30 speaker 18 tone "sulking" pieces 18+1 tags 0+0 notes 0+0
+  19 title at 106:12 pieces 19+1 tags 0+0 notes 0+0
+  20 text at 108:26 speaker 21 tone "hurt" pieces 20+1 tags 0+0 notes 0+0
+  21 title at 110:12 pieces 21+1 tags 0+0 notes 0+0
+  22 text at 112:13 pieces 22+1 tags 0+0 notes 0+0
+  23 text at 115:5 pieces 23+1 tags 0+0 notes 0+0
+  24 text at 116:20 speaker 24 tone "stern" pieces 24+1 tags 0+0 notes 0+0
+  25 text at 130:5 pieces 25+1 tags 0+0 notes 0+0
+  26 text at 144:37 speaker 35 tone "warm" pieces 26+1 tags 0+0 notes 0+0
+  27 text at 145:43 speaker 38 tone "hurt" pieces 27+1 tags 0+0 notes 0+0
+  28 text at 146:17 speaker 39 pieces 28+1 tags 0+0 notes 0+0
+  29 text at 152:23 speaker 41 tone "disgusted" pieces 29+1 tags 0+0 notes 0+0
+  30 title at 157:28 pieces 30+9 tags 0+0 notes 0+0
+  31 text at 161:22 speaker 51 tone "warm" pieces 39+1 tags 0+0 notes 0+0
+  32 title at 163:21 pieces 40+1 tags 0+0 notes 0+0
+  33 text at 165:23 speaker 53 tone "sharp" pieces 41+9 tags 0+0 notes 0+0
+  34 title at 169:8 pieces 50+1 tags 0+0 notes 0+0
+  35 text at 181:23 speaker 56 tone "disgusted" pieces 51+1 tags 0+0 notes 0+0
+  36 text at 193:5 pieces 52+1 tags 0+0 notes 0+0
+  37 text at 204:42 speaker 65 tone "booming" pieces 53+1 tags 0+0 notes 0+0
+  38 text at 205:46 speaker 68 tone "sulking" pieces 54+1 tags 0+0 notes 0+0
+  39 text at 206:28 speaker 69 tone "booming" pieces 55+1 tags 0+0 notes 0+0
+  40 text at 212:23 speaker 71 tone "laughing" pieces 56+1 tags 0+0 notes 0+0
+  41 title at 217:29 pieces 57+1 tags 0+0 notes 0+0
+  42 text at 221:16 speaker 77 pieces 58+1 tags 0+0 notes 0+0
+  43 title at 223:8 pieces 59+1 tags 0+0 notes 0+0
+  44 text at 238:22 speaker 80 tone "booming" pieces 60+1 tags 0+0 notes 0+0
+  45 text at 243:23 speaker 83 tone "laughing" pieces 61+1 tags 0+0 notes 0+0
+  46 text at 248:22 speaker 86 tone "sulking" pieces 62+1 tags 0+0 notes 0+0
+  47 text at 259:5 pieces 63+1 tags 0+0 notes 0+1
+  48 text at 270:19 speaker 89 tone "warm" pieces 64+7 tags 0+0 notes 0+0
+  49 title at 275:15 pieces 71+1 tags 0+0 notes 0+0
+  50 text at 276:22 speaker 90 tone "dry" pieces 72+7 tags 0+0 notes 0+0
+  51 title at 278:14 pieces 79+1 tags 0+0 notes 0+0
+  52 text at 282:23 speaker 95 tone "warm" pieces 80+1 tags 0+0 notes 0+0
+  53 title at 284:8 pieces 81+1 tags 0+0 notes 0+0
+message pieces 82
+  0 text "The market was all noise: carts, gulls and a hundred bargains at once."
+  1 text "A boy ran past with a crate of onions."
+  2 text "Two women were arguing over the price of eggs."
+  3 text "Somebody's dog had stolen a sausage and looked very proud of it."
+  4 text "Across the aisle, the spice seller and the fishmonger were at it already."
+  5 text "Oskar! Your ice is melting into my saffron again."
+  6 text "Then move your saffron, Wren. The fish were here first."
+  7 text "The fish were here first because nobody else could stand the smell."
+  8 text "Hear that? She counts my customers."
+  9 text "At the bread stall, an old woman dusted the flour off her hands."
+  10 text "Every morning. Like two gulls over one crust."
+  11 text "Look around"
+  12 text "Leave the market"
+  13 text "You slipped out past the bread carts."
+  14 text "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
+  15 text "You've bought from both of us. So say it."
+  16 text "Go on. Whose stall is the better one?"
+  17 text "Side with Wren"
+  18 text "Fine. See if she'll fillet your supper."
+  19 text "Side with Oskar"
+  20 text "Herring over saffron. Remarkable."
+  21 text "Stay out of it"
+  22 text "You held up both hands and said nothing."
+  23 text "Old Hilde pushed between them with a tray of buns."
+  24 text "Enough, the pair of you. Eat something. You too, child."
+  25 text "Wren"
+  26 text "There's my champion. Pepper for you?"
+  27 text "Oh. Oskar's friend."
+  28 text "Pepper, saffron, cinnamon! Smell that."
+  29 text "Is that herring? You smell like Oskar's ice box."
+  30 text "Buy pepper for "
+  31 value code 13+1
+  32 close
+  33 text " "
+  34 form_builtin @plural 1 code 14+1
+  35 text "coin"
+  36 separator
+  37 text "coins"
+  38 close
+  39 text "Mind your nose on the way home."
+  40 text "Haggle"
+  41 value code 15+1
+  42 close
+  43 text " "
+  44 form_builtin @plural 1 code 16+1
+  45 text "coin"
+  46 separator
+  47 text "coins"
+  48 close
+  49 text ", then. And I'm being generous."
+  50 text "Back to the square"
+  51 text "Get that fish away from my saffron!"
+  52 text "Oskar"
+  53 text "My friend! The fattest herring, just for you."
+  54 text "Wren's champion. What do you want?"
+  55 text "Herring! Cod! Eel, if you're brave!"
+  56 text "Pepper! You've been at Wren's. Don't sneeze on my fish."
+  57 text "Buy a herring for 2 coins"
+  58 text "Wrapped in yesterday's news. Enjoy."
+  59 text "Back to the square"
+  60 text "Herring! Fresh herring!"
+  61 text "Cod as long as your arm!"
+  62 text "Herring. For some people."
+  63 text "Old Hilde"
+  64 form_builtin @stopping 0
+  65 text "Good morning, young one. Mind the step."
+  66 separator
+  67 text "Back again? The rye is still warm."
+  68 separator
+  69 text "Ah, my regular. Come in, come in."
+  70 close
+  71 text "Ask Hilde what's new"
+  72 form_builtin @cycle 0
+  73 text "The cooper's cat has had kittens again."
+  74 separator
+  75 text "Wren has raised her prices. Again."
+  76 separator
+  77 text "Nothing, dear. Nothing ever is."
+  78 close
+  79 text "Buy a roll for 1 coin"
+  80 text "Still warm. Eat it before the gulls do."
+  81 text "Back to the square"
+notes 1
+  0 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
+code 40
   0 integer 0
   1 load 0 undecided
   2 load 13 feud
@@ -494,26 +754,30 @@ code 36
   10 subtract
   11 integer 1
   12 builtin @max 2
-  13 load 40 oskar_stall.bought_herring
-  14 load 45 coins
-  15 load 46 pepper_price
-  16 greater_equal
-  17 load 52 pepper_price
-  18 integer 1
-  19 greater
-  20 load 70 wren_stall.bought_pepper
-  21 load 73 coins
-  22 integer 2
-  23 greater_equal
-  24 load 78 sided
-  25 load 79 wren
-  26 not_equal
-  27 load 81 sided
-  28 load 82 wren
-  29 not_equal
-  30 load 84 sided
-  31 load 85 wren
-  32 equal
-  33 load 91 coins
-  34 integer 1
-  35 greater_equal
+  13 load 43 pepper_price
+  14 load 44 pepper_price
+  15 load 54 pepper_price
+  16 load 55 pepper_price
+  17 load 40 oskar_stall.bought_herring
+  18 load 45 coins
+  19 load 46 pepper_price
+  20 greater_equal
+  21 load 52 pepper_price
+  22 integer 1
+  23 greater
+  24 load 70 wren_stall.bought_pepper
+  25 load 73 coins
+  26 integer 2
+  27 greater_equal
+  28 load 78 sided
+  29 load 79 wren
+  30 not_equal
+  31 load 81 sided
+  32 load 82 wren
+  33 not_equal
+  34 load 84 sided
+  35 load 85 wren
+  36 equal
+  37 load 91 coins
+  38 integer 1
+  39 greater_equal
