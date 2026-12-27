@@ -2950,7 +2950,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     considered. The pile image gives way to cues that play: an area's cues stand in order, and the
     first cue that still has something to show plays (§8.4); `would_draw` is now `would_play`
     (§11.1.1).
-43. Decided on 2026-12-26 by the maintainer, for mad-circus, a roguelike deckbuilder whose Zig
+43. Decided on 2026-12-26 by the maintainer, for card-game, a roguelike deckbuilder whose Zig
     core runs its event conversations: the package's module `kreate_data` decodes data into a
     core's own types with kreate's reader, as a second way beside `story.data` (§11.3.4); the
     story's buffers are sized by the linked story (§11.3.1); a core may seed before each
@@ -3002,6 +3002,6 @@ needed to read this spec.
 - The cue, 2026-12-25: a card game's own cards and kreate's cards read two ways in every card-game
   sample, so the story unit became the cue and the speaker's cue the tone, and the pile image gave
   way to cues that play (decision 42).
-- mad-circus, 2026-12-26: planning the embedding for a roguelike deckbuilder whose rules,
+- card-game, 2026-12-26: planning the embedding for a roguelike deckbuilder whose rules,
   replays and swarm tests live in a Zig core settled how that core reads data, reloads stories
   and data during a run, and builds for release (decision 43).

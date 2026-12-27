@@ -1,4 +1,4 @@
-//! decode.zig's tests: a core's own types shaped like mad-circus's (`Card` with defaults
+//! decode.zig's tests: a core's own types shaped like card-game's (`Card` with defaults
 //! where the schema has `?T`, `u8` for `int`, fields the core doesn't need left out), keyed
 //! maps into `std.EnumArray` and `Entry` slices, items, and every agreement error.
 
