@@ -61,18 +61,18 @@ functions 0
 arms 0
 routines 0
 cues 2
-  0 decl 2 "on_pier" side conditions 0+1 offers 0+1
-  1 decl 4 "at_market" side conditions 1+1 offers 1+1
+  0 decl 2 "on_pier" side conditions 0+1 offers 0+1 rows code 4+1
+  1 decl 4 "at_market" side conditions 1+1 offers 1+1 rows code 7+1
 options 2
-  0 decl 3 "wave" at 38:9 again title conditions 0+0 title message 2
-  1 decl 5 "asked_tip" at 48:9 once title conditions 0+0 title message 5
+  0 decl 3 "wave" at 38:9 again title conditions 0+0 title message 2 rows code 5+1
+  1 decl 5 "asked_tip" at 48:9 once title conditions 0+0 title message 5 rows code 8+1
 asks 0
 offers 2
   0 option 0
   1 option 1
 conditions 2
   0 needs at 35:9 expression code 0+4
-  1 needs at 45:9 expression code 4+1
+  1 needs at 45:9 expression code 6+1
 areas 0
 characters 1
   0 decl 0 "pip" actor 0 variables 0+0 answers 0+0 cues 0+2 name message 0
@@ -104,9 +104,13 @@ message pieces 13
   11 text "Ask Pip for a tip"
   12 text "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
 notes 0
-code 5
+code 9
   0 reference 0 talk_mara
   1 builtin @times 1
   2 integer 1
   3 greater
-  4 load 2 wave
+  4 say 1
+  5 say 3
+  6 load 2 wave
+  7 say 4
+  8 say 6

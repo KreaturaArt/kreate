@@ -149,15 +149,15 @@ functions 0
 arms 0
 routines 0
 cues 2
-  0 decl 5 "greeting" conditions 0+0 offers 0+0
+  0 decl 5 "greeting" conditions 0+0 offers 0+0 rows code 8+16
   1 decl 6 "chat" conditions 0+0 offers 2+5
 options 6
-  0 unnamed at 48:13 title conditions 0+0 title message 7
+  0 unnamed at 48:13 title conditions 0+0 title message 7 rows code 3+5
   1 unnamed at 52:13 title conditions 0+0 title message 9
-  2 decl 7 "ferry" at 42:5 title conditions 0+0 title message 5
-  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1 title message 11
-  4 unnamed at 67:5 once title conditions 1+1 title message 14
-  5 unnamed at 74:5 title conditions 0+0 title message 16
+  2 decl 7 "ferry" at 42:5 title conditions 0+0 title message 5 rows code 24+3
+  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1 title message 11 rows code 30+14
+  4 unnamed at 67:5 once title conditions 1+1 title message 14 rows code 47+1
+  5 unnamed at 74:5 title conditions 0+0 title message 16 rows code 48+9
 asks 1
   0 at 47:9 offers 0+2
 offers 7
@@ -169,8 +169,8 @@ offers 7
   5 join 21
   6 option 5
 conditions 2
-  0 needs at 59:9 expression code 3+3
-  1 needs at 68:9 expression code 6+3
+  0 needs at 59:9 expression code 27+3
+  1 needs at 68:9 expression code 44+3
 areas 1
   0 decl 4 "talk_mara" variables 0+0 cues 0+2
 characters 1
@@ -233,13 +233,61 @@ message pieces 28
   27 text "Already?"
 notes 1
   0 "Nautical and curt; Mara is not friendly yet."
-code 9
+code 57
   0 integer 0
   1 load 7 coins
   2 load 8 coins
-  3 load 13 coins
-  4 integer 5
-  5 greater_equal
-  6 load 19 mara.trust
-  7 integer 2
-  8 greater_equal
+  3 say 8
+  4 load 11 mara.trust
+  5 integer 1
+  6 add
+  7 store 11 mara.trust
+  8 reference 2 talk_mara
+  9 builtin @times 1
+  10 integer 1
+  11 equal
+  12 jump_if_false to 15
+  13 say 1
+  14 jump to 23
+  15 reference 4 talk_mara
+  16 builtin @times 1
+  17 integer 3
+  18 less_equal
+  19 jump_if_false to 22
+  20 say 2
+  21 jump to 23
+  22 say 3
+  23 say 4
+  24 say 6
+  25 ask 0
+  26 say 10
+  27 load 13 coins
+  28 integer 5
+  29 greater_equal
+  30 load 14 coins
+  31 integer 5
+  32 subtract
+  33 store 14 coins
+  34 say 12
+  35 load 16 mara.trust
+  36 integer 1
+  37 greater_equal
+  38 jump_if_false to 44
+  39 say 13
+  40 load 18 mara.trust
+  41 integer 1
+  42 add
+  43 store 18 mara.trust
+  44 load 19 mara.trust
+  45 integer 2
+  46 greater_equal
+  47 say 15
+  48 reference 22 talk_mara
+  49 builtin @picks_since 1
+  50 integer 2
+  51 greater
+  52 jump_if_false to 55
+  53 say 17
+  54 jump to 56
+  55 say 18
+  56 finish

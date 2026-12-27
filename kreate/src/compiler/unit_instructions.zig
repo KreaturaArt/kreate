@@ -1,7 +1,8 @@
 //! A unit's instructions (M2.7), after inkz `src/core/instruction.zig`: a one-byte opcode and
 //! a 32-bit operand, kept as two tables (`code_opcodes`, `code_operands`). A comptime table
 //! gives each opcode its operand's kind, so building an instruction with the wrong operand is a
-//! compile error. The code is stack code: an expression leaves its value on the stack.
+//! compile error. The code is stack code: an expression leaves its value on the stack, and a
+//! row leaves the stack as it found it (M2.8).
 //!
 //! An operand that names something is a reference of the unit (unit.zig), which the linker
 //! resolves, as it patches a relocation. No types are checked: values are dynamically typed
@@ -56,6 +57,31 @@ pub const Opcode = enum(u8) {
     jump_if_false_or_pop,
     /// `or`: on true, jump and keep it; else pop it.
     jump_if_true_or_pop,
+    /// After a branch of a row group: to the group's end.
+    jump,
+    /// A branch's condition: pops it, and jumps on false.
+    jump_if_false,
+
+    // Rows (spec §5).
+    /// Prints a text line or a spoken line (§5.1, §5.2).
+    say,
+    /// A tag that follows no line, for the next printed line (§5.1.2).
+    tag,
+    /// Pops the value into the variable an effect sets (§5.3).
+    store,
+    /// Pops the arguments, as many as the reference's detail says, and runs the routine (§5.4).
+    run,
+    /// Pops the arguments and runs the built-in routine.
+    run_builtin,
+    /// Pops a value for a setting of the `go` that follows (§5.5).
+    setting,
+    /// Moves to the area, then sets its settings: the run's cue, options, asks and routines
+    /// end.
+    go,
+    /// Ends the run (§8.10).
+    finish,
+    /// Offers the ask's menu (§5.8), then goes on after it.
+    ask,
 };
 
 pub const OperandKind = enum {
@@ -70,6 +96,8 @@ pub const OperandKind = enum {
     target,
     /// A record of the unit's `messages`.
     message,
+    /// A record of the unit's `asks`.
+    ask,
 };
 
 /// A built-in's id (unit_builtins.builtins) and how many arguments it pops.
@@ -84,11 +112,12 @@ pub fn operand_kind(opcode: Opcode) OperandKind {
         .decimal => .decimal,
         .text => .string,
         .set => .count,
-        .message => .message,
-        .load, .reference, .call => .reference,
-        .builtin => .builtin,
-        .jump_if_false_or_pop, .jump_if_true_or_pop => .target,
-        .true, .false, .negate, .not => .none,
+        .message, .say, .tag => .message,
+        .load, .reference, .call, .store, .run, .setting, .go => .reference,
+        .builtin, .run_builtin => .builtin,
+        .jump_if_false_or_pop, .jump_if_true_or_pop, .jump, .jump_if_false => .target,
+        .ask => .ask,
+        .true, .false, .negate, .not, .finish => .none,
         .multiply, .divide, .add, .subtract => .none,
         .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => .none,
     };
@@ -102,7 +131,7 @@ pub fn Operand(comptime kind: OperandKind) type {
         .decimal => f32,
         .string => unit_module.StringId,
         .reference => unit_module.ReferenceIndex,
-        .count, .target, .message => u32,
+        .count, .target, .message, .ask => u32,
         .builtin => BuiltinCall,
     };
 }
@@ -112,7 +141,7 @@ pub fn word_of(comptime opcode: Opcode, operand: Operand(operand_kind(opcode))) 
     return switch (comptime operand_kind(opcode)) {
         .none => 0,
         .integer, .decimal, .builtin => @bitCast(operand),
-        .count, .target, .message => operand,
+        .count, .target, .message, .ask => operand,
         .string, .reference => @backingInt(operand),
     };
 }
@@ -122,7 +151,7 @@ pub fn operand_of(comptime opcode: Opcode, word: u32) Operand(operand_kind(opcod
     return switch (comptime operand_kind(opcode)) {
         .none => assert(word == 0),
         .integer, .decimal, .builtin => @bitCast(word),
-        .count, .target, .message => word,
+        .count, .target, .message, .ask => word,
         .string, .reference => @fromBackingInt(word),
     };
 }
@@ -131,9 +160,14 @@ pub fn operand_of(comptime opcode: Opcode, word: u32) Operand(operand_kind(opcod
 pub fn takes_form(opcode: Opcode, form: unit_module.ReferenceForm) bool {
     assert(operand_kind(opcode) == .reference);
     return switch (opcode) {
-        .load => form == .value or form == .item,
+        // An effect's `+` and `-` load the variable they set.
+        .load => form == .value or form == .item or form == .target,
         .reference => form == .history or form == .folder,
         .call => form == .call,
+        .store => form == .target,
+        .run => form == .use,
+        .setting => form == .setting,
+        .go => form == .go,
         else => unreachable,
     };
 }
@@ -146,7 +180,7 @@ test "every opcode's operand round-trips through its word" {
             .integer => std.math.minInt(i32),
             .decimal => -2.5,
             .string, .reference => @fromBackingInt(7),
-            .count, .target, .message => 42,
+            .count, .target, .message, .ask => 42,
             .builtin => .{ .builtin = 16, .arguments = 3 },
         };
         const word = word_of(opcode, sample);

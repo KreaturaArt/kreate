@@ -116,22 +116,22 @@ references 23
   22 speaker "hollis" from 5 at 51:11
 variables 2
   0 decl 2 "opening" value code 0+1
-  1 decl 6 "spent" value code 2+1
+  1 decl 6 "spent" value code 9+1
 enums 0
 items 0
 functions 0
 arms 0
 routines 0
 cues 4
-  0 decl 3 "deal" again conditions 0+0 offers 0+0
-  1 decl 7 "first" once conditions 0+0 offers 0+0
-  2 decl 8 "lantern_moth_spent" conditions 0+1 offers 0+0
+  0 decl 3 "deal" again conditions 0+0 offers 0+0 rows code 2+7
+  1 decl 7 "first" once conditions 0+0 offers 0+0 rows code 11+1
+  2 decl 8 "lantern_moth_spent" conditions 0+1 offers 0+0 rows code 15+1
   3 decl 9 "remark" conditions 0+0 offers 0+0
 options 0
 asks 0
 offers 0
 conditions 1
-  0 needs at 44:5 expression code 4+3
+  0 needs at 44:5 expression code 12+3
 areas 2
   0 decl 1 "fight_begins" variables 0+1 cues 0+1
   1 decl 5 "sacrifice" bark variables 1+1 cues 1+3
@@ -164,17 +164,26 @@ message pieces 13
   6 text "Blood for the board. Every card you spend pays for a stronger one."
   7 text "Put out the light, then. See how you play in the dark."
   8 text "A fair price."
-  9 value code 3+1
+  9 value code 10+1
   10 close
   11 text " goes quietly."
   12 text "The board drinks."
 notes 1
   0 "The first sacrifice of the profile, whatever the card."
-code 7
+code 16
   0 load 3 stoat
   1 load 8 opening.name
-  2 load 14 moth
-  3 load 21 spent.name
-  4 load 16 spent
-  5 load 17 lantern_moth
+  2 run 6 hollis_places
+  3 say 2
+  4 load 9 candles
+  5 integer 1
   6 equal
+  7 jump_if_false to 9
+  8 say 3
+  9 load 14 moth
+  10 load 21 spent.name
+  11 say 4
+  12 load 16 spent
+  13 load 17 lantern_moth
+  14 equal
+  15 say 5

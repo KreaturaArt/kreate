@@ -130,18 +130,18 @@ functions 0
 arms 0
 routines 0
 cues 4
-  0 decl 1 "bridge" conditions 0+0 offers 0+2
-  1 decl 3 "altar" conditions 0+0 offers 2+2
-  2 decl 5 "stranger" conditions 0+0 offers 4+2
-  3 decl 7 "fire" conditions 0+0 offers 6+2
+  0 decl 1 "bridge" conditions 0+0 offers 0+2 rows code 2+1
+  1 decl 3 "altar" conditions 0+0 offers 2+2 rows code 13+1
+  2 decl 5 "stranger" conditions 0+0 offers 4+2 rows code 17+2
+  3 decl 7 "fire" conditions 0+0 offers 6+2 rows code 23+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 0+1 title message 1
-  1 unnamed at 19:5 title conditions 0+0 title message 4
-  2 unnamed at 31:5 title conditions 0+0 title message 7
+  0 unnamed at 14:5 title refusal conditions 0+1 title message 1 refusal code 6+1 rows code 7+3
+  1 unnamed at 19:5 title conditions 0+0 title message 4 rows code 10+3
+  2 unnamed at 31:5 title conditions 0+0 title message 7 rows code 14+3
   3 unnamed at 34:5 title conditions 0+0 title message 9
-  4 unnamed at 46:5 title conditions 0+0 title message 12
+  4 unnamed at 46:5 title conditions 0+0 title message 12 rows code 19+3
   5 unnamed at 49:5 title conditions 0+0 title message 14
-  6 unnamed at 59:5 title conditions 0+0 title message 16
+  6 unnamed at 59:5 title conditions 0+0 title message 16 rows code 24+2
   7 unnamed at 61:5 title conditions 0+0 title message 17
 asks 0
 offers 8
@@ -154,7 +154,7 @@ offers 8
   6 option 6
   7 option 7
 conditions 1
-  0 wants at 15:9 expression code 2+3
+  0 wants at 15:9 expression code 3+3
 areas 4
   0 decl 0 "toll_bridge" event variables 0+0 cues 0+1
   1 decl 2 "drowned_shrine" event variables 0+0 cues 1+1
@@ -208,15 +208,35 @@ message pieces 27
   20 text "Keep your deck closed"
   21 text "Embers glow under a ring of stones."
   22 text "Rest by the fire (heal "
-  23 value code 5+1
+  23 value code 22+1
   24 close
   25 text " HP)"
   26 text "Walk on"
 notes 0
-code 6
+code 26
   0 load 0 outcomes.pay_toll.cost_gold
   1 load 5 outcomes.wade_across.cost_hp
-  2 load 1 gold
-  3 load 2 outcomes.pay_toll.cost_gold
-  4 greater_equal
-  5 load 13 outcomes.rest_by_fire.gain_hp
+  2 say 0
+  3 load 1 gold
+  4 load 2 outcomes.pay_toll.cost_gold
+  5 greater_equal
+  6 say 2
+  7 load 4 pay_toll
+  8 run 3 apply
+  9 say 3
+  10 load 7 wade_across
+  11 run 6 apply
+  12 say 5
+  13 say 6
+  14 load 9 take_coin
+  15 run 8 apply
+  16 say 8
+  17 say 10
+  18 say 11
+  19 load 12 offer_card
+  20 run 11 apply
+  21 say 13
+  22 load 13 outcomes.rest_by_fire.gain_hp
+  23 say 15
+  24 load 15 rest_by_fire
+  25 run 14 apply

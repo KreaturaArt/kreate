@@ -159,11 +159,11 @@ functions 0
 arms 0
 routines 0
 cues 2
-  0 decl 4 "opening" again conditions 0+0 offers 0+0
-  1 decl 6 "warm" conditions 0+0 offers 0+2
+  0 decl 4 "opening" again conditions 0+0 offers 0+0 rows code 3+8
+  1 decl 6 "warm" conditions 0+0 offers 0+2 rows code 20+14
 options 2
-  0 decl 7 "rest" at 47:5 title conditions 0+0 title message 10
-  1 unnamed at 56:5 title conditions 0+0 title message 14
+  0 decl 7 "rest" at 47:5 title conditions 0+0 title message 10 rows code 34+24
+  1 unnamed at 56:5 title conditions 0+0 title message 14 rows code 58+1
 asks 0
 offers 2
   0 option 0
@@ -212,33 +212,80 @@ message pieces 30
   11 text "mood: dim"
   12 text "They seem friendly enough."
   13 text "They seem hungrier than before."
-  14 form_builtin @style 1 code 3+1
+  14 form_builtin @style 1 code 11+1
   15 text "They are starving."
   16 close
   17 text "Let a card warm itself by the fire"
   18 text "The strangers eat "
-  19 value code 4+2
+  19 value code 12+2
   20 close
   21 text ". Only the bones are left."
-  22 value code 6+2
+  22 value code 14+2
   23 close
   24 text " comes back stronger."
   25 text "You hold "
-  26 value code 8+4
+  26 value code 16+4
   27 close
   28 text " now."
   29 text "Walk on"
 notes 0
-code 12
+code 59
   0 integer 0
   1 load 11 cards.adder.name
   2 load 12 shake
-  3 load 17 shake
-  4 load 23 chosen
-  5 call 22 card_name
-  6 load 27 chosen
-  7 call 26 card_name
-  8 load 31 chosen
-  9 load 33 chosen
-  10 call 32 deck_count
-  11 call 30 card_count
+  3 load 9 adder
+  4 run 8 keeper_places
+  5 say 2
+  6 load 13 candles_left
+  7 integer 1
+  8 equal
+  9 jump_if_false to 11
+  10 say 3
+  11 load 17 shake
+  12 load 23 chosen
+  13 call 22 card_name
+  14 load 27 chosen
+  15 call 26 card_name
+  16 load 31 chosen
+  17 load 33 chosen
+  18 call 32 deck_count
+  19 call 30 card_count
+  20 say 4
+  21 load 15 embers_rests
+  22 integer 0
+  23 equal
+  24 jump_if_false to 27
+  25 say 7
+  26 jump to 34
+  27 load 16 embers_rests
+  28 integer 1
+  29 equal
+  30 jump_if_false to 33
+  31 say 8
+  32 jump to 34
+  33 say 9
+  34 load 18 embers_rests
+  35 integer 1
+  36 add
+  37 store 18 embers_rests
+  38 load 20 warm
+  39 run 19 choose_card
+  40 integer 1
+  41 integer 100
+  42 builtin @random 2
+  43 load 21 embers_rests
+  44 integer 1
+  45 subtract
+  46 integer 40
+  47 multiply
+  48 less_equal
+  49 jump_if_false to 54
+  50 say 11
+  51 load 25 chosen
+  52 run 24 lose_card
+  53 jump to 57
+  54 say 12
+  55 load 29 chosen
+  56 run 28 strengthen
+  57 say 13
+  58 finish

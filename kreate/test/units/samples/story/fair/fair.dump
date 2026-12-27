@@ -795,55 +795,55 @@ functions 1
 arms 0
 routines 0
 cues 16
-  0 decl 11 "first" once conditions 0+0 offers 0+0
-  1 decl 12 "emptying" conditions 0+1 offers 0+0
-  2 decl 14 "notice" conditions 0+0 offers 0+0
-  3 decl 18 "rockets" conditions 0+0 offers 0+0
-  4 decl 23 "intro" once conditions 0+0 offers 0+0
-  5 decl 24 "hello" conditions 0+0 offers 0+0
+  0 decl 11 "first" once conditions 0+0 offers 0+0 rows code 7+1
+  1 decl 12 "emptying" conditions 0+1 offers 0+0 rows code 9+1
+  2 decl 14 "notice" conditions 0+0 offers 0+0 rows code 18+2
+  3 decl 18 "rockets" conditions 0+0 offers 0+0 rows code 22+10
+  4 decl 23 "intro" once conditions 0+0 offers 0+0 rows code 55+2
+  5 decl 24 "hello" conditions 0+0 offers 0+0 rows code 57+8
   6 decl 25 "counter" conditions 0+0 offers 9+5
-  7 decl 32 "argument" once conditions 6+1 offers 0+0
-  8 decl 37 "hello" conditions 0+0 offers 0+0
+  7 decl 32 "argument" once conditions 6+1 offers 0+0 rows code 121+10
+  8 decl 37 "hello" conditions 0+0 offers 0+0 rows code 131+15
   9 decl 38 "questions" conditions 0+0 offers 17+3
-  10 decl 44 "show" conditions 0+0 offers 0+0
+  10 decl 44 "show" conditions 0+0 offers 0+0 rows code 165+7
   11 decl 47 "sulky" conditions 9+1 offers 0+0
   12 decl 48 "calls" conditions 0+0 offers 0+0
-  13 decl 53 "hello" conditions 0+0 offers 0+0
-  14 decl 59 "hello" conditions 0+0 offers 0+0
-  15 decl 61 "hello" conditions 0+0 offers 0+0
+  13 decl 53 "hello" conditions 0+0 offers 0+0 rows code 185+16
+  14 decl 59 "hello" conditions 0+0 offers 0+0 rows code 213+6
+  15 decl 61 "hello" conditions 0+0 offers 0+0 rows code 219+7
 options 33
-  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3
+  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3 rows code 15+3
   1 unnamed at 55:9 title conditions 0+0 title message 5
-  2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29
-  3 unnamed at 134:21 title conditions 0+0 title message 31
-  4 unnamed at 128:13 title conditions 0+0 title message 27
+  2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29 rows code 43+1
+  3 unnamed at 134:21 title conditions 0+0 title message 31 rows code 44+1
+  4 unnamed at 128:13 title conditions 0+0 title message 27 rows code 45+3
   5 unnamed at 138:13 title conditions 0+0 title message 34
-  6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35
-  7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37
-  8 unnamed at 149:13 conditions 0+0
-  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15
-  10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20
-  11 unnamed at 121:5 title conditions 0+0 title message 23
-  12 unnamed at 125:5 once title conditions 0+0 title message 25
-  13 unnamed at 153:5 title conditions 0+0 title message 40
-  14 unnamed at 174:9 title conditions 0+0 title message 47
-  15 unnamed at 177:9 title conditions 0+0 title message 50
-  16 unnamed at 180:9 title conditions 0+0 title message 53
-  17 unnamed at 210:5 once title conditions 0+0 title message 63
-  18 unnamed at 214:5 again title conditions 7+1 title message 65
-  19 unnamed at 218:5 title conditions 0+0 title message 67
-  20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72
-  21 unnamed at 245:17 once title conditions 0+0 title message 74
-  22 unnamed at 238:9 title conditions 8+1 title message 70
+  6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35 rows code 50+1
+  7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37 rows code 53+1
+  8 unnamed at 149:13 conditions 0+0 rows code 54+1
+  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15 refusal code 68+1 rows code 69+20
+  10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20 rows code 93+12
+  11 unnamed at 121:5 title conditions 0+0 title message 23 rows code 105+1
+  12 unnamed at 125:5 once title conditions 0+0 title message 25 rows code 106+3
+  13 unnamed at 153:5 title conditions 0+0 title message 40 rows code 109+2
+  14 unnamed at 174:9 title conditions 0+0 title message 47 rows code 111+2
+  15 unnamed at 177:9 title conditions 0+0 title message 50 rows code 113+2
+  16 unnamed at 180:9 title conditions 0+0 title message 53 rows code 115+3
+  17 unnamed at 210:5 once title conditions 0+0 title message 63 rows code 146+5
+  18 unnamed at 214:5 again title conditions 7+1 title message 65 rows code 152+1
+  19 unnamed at 218:5 title conditions 0+0 title message 67 rows code 153+1
+  20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72 rows code 154+1
+  21 unnamed at 245:17 once title conditions 0+0 title message 74 rows code 155+1
+  22 unnamed at 238:9 title conditions 8+1 title message 70 rows code 159+6
   23 unnamed at 248:9 title conditions 0+0 title message 76
-  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91
-  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93
-  26 unnamed at 300:17 conditions 0+0
-  27 unnamed at 289:9 once title conditions 0+0 title message 87
-  28 unnamed at 292:9 title conditions 0+0 title message 90
+  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 175+1
+  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 178+1
+  26 unnamed at 300:17 conditions 0+0 rows code 179+1
+  27 unnamed at 289:9 once title conditions 0+0 title message 87 rows code 180+4
+  28 unnamed at 292:9 title conditions 0+0 title message 90 rows code 184+1
   29 unnamed at 303:9 title conditions 0+0 title message 96
-  30 unnamed at 325:9 once title conditions 12+1 title message 99
-  31 unnamed at 329:9 once title conditions 13+1 title message 101
+  30 unnamed at 325:9 once title conditions 12+1 title message 99 rows code 204+3
+  31 unnamed at 329:9 once title conditions 13+1 title message 101 rows code 210+3
   32 unnamed at 333:9 title conditions 0+0 title message 103
 asks 10
   0 at 50:5 offers 0+2
@@ -891,20 +891,20 @@ offers 33
   31 option 31
   32 option 32
 conditions 14
-  0 needs at 40:5 expression code 7+1
-  1 needs at 52:13 expression code 10+3
-  2 needs at 144:17 expression code 26+2
-  3 needs at 147:17 expression code 28+2
-  4 wants at 105:9 expression code 30+3
-  5 needs at 116:9 expression code 33+4
-  6 needs at 167:5 expression code 37+3
-  7 needs at 215:9 expression code 40+1
-  8 needs at 239:13 expression code 41+3
-  9 needs at 259:5 expression code 44+1
-  10 needs at 295:21 expression code 45+2
-  11 needs at 298:21 expression code 47+2
-  12 needs at 326:13 expression code 49+3
-  13 needs at 330:13 expression code 52+3
+  0 needs at 40:5 expression code 8+1
+  1 needs at 52:13 expression code 12+3
+  2 needs at 144:17 expression code 48+2
+  3 needs at 147:17 expression code 51+2
+  4 wants at 105:9 expression code 65+3
+  5 needs at 116:9 expression code 89+4
+  6 needs at 167:5 expression code 118+3
+  7 needs at 215:9 expression code 151+1
+  8 needs at 239:13 expression code 156+3
+  9 needs at 259:5 expression code 172+1
+  10 needs at 295:21 expression code 173+2
+  11 needs at 298:21 expression code 176+2
+  12 needs at 326:13 expression code 201+3
+  13 needs at 330:13 expression code 207+3
 areas 11
   0 decl 10 "gate_walk" variables 0+0 cues 0+2
   1 decl 13 "board_read" variables 0+0 cues 2+1
@@ -1066,10 +1066,10 @@ message pieces 181
   0 text "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
   1 text "The fair was emptying toward the harbour."
   2 text "The notice board read: LANTERNS, "
-  3 value code 8+1
+  3 value code 10+1
   4 close
   5 text " "
-  6 form_builtin @plural 1 code 9+1
+  6 form_builtin @plural 1 code 11+1
   7 text "COIN"
   8 separator
   9 text "COINS"
@@ -1082,7 +1082,7 @@ message pieces 181
   16 text "You waved at the lighthouse. Far off, a lamp blinked twice."
   17 text "There they go. Every year I think I'll be tired of it."
   18 text "Your lantern on the board flared once"
-  19 value code 13+2
+  19 value code 20+2
   20 close
   21 text " and went out."
   22 text "Fenn"
@@ -1091,49 +1091,49 @@ message pieces 181
   25 text "Take your time. Every lantern is different, if you look closely."
   26 text "Back again? The good ones are going."
   27 text "Buy a lantern for "
-  28 value code 15+1
+  28 value code 32+1
   29 close
   30 text " "
-  31 form_builtin @plural 1 code 16+1
+  31 form_builtin @plural 1 code 33+1
   32 text "coin"
   33 separator
   34 text "coins"
   35 close
   36 text "You're short, love. Haggle, or come back richer."
   37 text "You paid "
-  38 value code 17+1
+  38 value code 34+1
   39 close
   40 text " "
-  41 form_builtin @plural 1 code 18+1
+  41 form_builtin @plural 1 code 35+1
   42 text "coin"
   43 separator
   44 text "coins"
   45 close
   46 text ", your last."
   47 text "You paid "
-  48 value code 19+1
+  48 value code 36+1
   49 close
   50 text " "
-  51 form_builtin @plural 1 code 20+1
+  51 form_builtin @plural 1 code 37+1
   52 text "coin"
   53 separator
   54 text "coins"
   55 close
   56 text " and kept "
-  57 value code 21+1
+  57 value code 38+1
   58 close
   59 text "."
   60 text "Three! That's the last of the white ones. Stall's closed."
   61 text "Haggle"
   62 text "Fine. "
-  63 value code 22+1
+  63 value code 39+1
   64 close
   65 text " coins."
   66 form_builtin @em 0
   67 text "Fine."
   68 close
   69 text " "
-  70 value code 23+1
+  70 value code 40+1
   71 close
   72 text ", and not a copper less."
   73 text "Ask what's on tonight"
@@ -1144,7 +1144,7 @@ message pieces 181
   78 text "He never comes. He watches the lanterns go up from the gallery."
   79 text "Say you'll wave to him"
   80 text "..."
-  81 value code 24+2
+  81 value code 41+2
   82 close
   83 text " He'd like that. Don't tell him I said so."
   84 text "Say nothing"
@@ -1245,7 +1245,7 @@ message pieces 181
   179 close
   180 text "."
 notes 0
-code 55
+code 226
   0 integer 0
   1 integer 3
   2 reference 0 fenn_stall.haggled
@@ -1253,51 +1253,222 @@ code 55
   4 subtract
   5 integer 1
   6 builtin @max 2
-  7 load 9 fireworks_show
-  8 load 10 lantern_price
-  9 load 11 lantern_price
-  10 load 12 carrying
-  11 load 13 lantern
-  12 has
-  13 decimal 1
-  14 builtin @pause 1
-  15 load 31 lantern_price
-  16 load 32 lantern_price
-  17 load 41 lantern_price
-  18 load 42 lantern_price
-  19 load 43 lantern_price
-  20 load 44 lantern_price
-  21 load 45 coins
-  22 load 51 lantern_price
-  23 load 53 lantern_price
-  24 decimal 0.5
-  25 builtin @pause 1
-  26 load 61 coll_tent.asked_white
-  27 not
-  28 load 63 coll_tent.asked_where
-  29 not
-  30 load 33 coins
-  31 load 34 lantern_price
-  32 greater_equal
-  33 reference 48 haggled
-  34 builtin @this_visit 1
-  35 integer 2
-  36 less
-  37 load 66 permit_feud
-  38 integer 2
-  39 greater_equal
-  40 load 90 fireworks_show
-  41 load 98 coins
-  42 integer 2
-  43 greater_equal
-  44 load 102 tam_show.laughed
-  45 load 119 fenn_stall.asked_white
-  46 not
-  47 load 121 fenn_stall.asked_where
-  48 not
-  49 load 132 carrying
-  50 load 133 lantern
-  51 has
-  52 load 137 carrying
-  53 load 138 ribbon
-  54 has
+  7 say 0
+  8 load 9 fireworks_show
+  9 say 1
+  10 load 10 lantern_price
+  11 load 11 lantern_price
+  12 load 12 carrying
+  13 load 13 lantern
+  14 has
+  15 load 15 lantern
+  16 run 14 take
+  17 say 4
+  18 say 2
+  19 ask 0
+  20 decimal 1
+  21 builtin @pause 1
+  22 say 6
+  23 load 19 fenn_stall.promised_wave
+  24 jump_if_false to 26
+  25 say 7
+  26 load 20 fenn_stall
+  27 jump_if_false to 29
+  28 say 8
+  29 load 22 board_read.pinned_wish
+  30 jump_if_false to 32
+  31 say 9
+  32 load 31 lantern_price
+  33 load 32 lantern_price
+  34 load 41 lantern_price
+  35 load 42 lantern_price
+  36 load 43 lantern_price
+  37 load 44 lantern_price
+  38 load 45 coins
+  39 load 51 lantern_price
+  40 load 53 lantern_price
+  41 decimal 0.5
+  42 builtin @pause 1
+  43 say 30
+  44 say 32
+  45 say 28
+  46 ask 1
+  47 say 33
+  48 load 61 coll_tent.asked_white
+  49 not
+  50 say 36
+  51 load 63 coll_tent.asked_where
+  52 not
+  53 say 38
+  54 say 39
+  55 say 11
+  56 say 12
+  57 reference 28 fenn_stall
+  58 builtin @times 1
+  59 integer 1
+  60 equal
+  61 jump_if_false to 64
+  62 say 13
+  63 jump to 65
+  64 say 14
+  65 load 33 coins
+  66 load 34 lantern_price
+  67 greater_equal
+  68 say 16
+  69 load 36 coins
+  70 load 37 lantern_price
+  71 subtract
+  72 store 36 coins
+  73 load 39 lantern
+  74 run 38 give
+  75 load 40 coins
+  76 integer 0
+  77 equal
+  78 jump_if_false to 81
+  79 say 17
+  80 jump to 82
+  81 say 18
+  82 reference 46 bought_lantern
+  83 builtin @times 1
+  84 integer 3
+  85 equal
+  86 jump_if_false to 89
+  87 say 19
+  88 finish
+  89 reference 48 haggled
+  90 builtin @this_visit 1
+  91 integer 2
+  92 less
+  93 reference 49 haggled
+  94 builtin @this_visit 1
+  95 integer 1
+  96 equal
+  97 jump_if_false to 100
+  98 say 21
+  99 jump to 101
+  100 say 22
+  101 load 54 permit_feud
+  102 integer 1
+  103 add
+  104 store 54 permit_feud
+  105 say 24
+  106 say 26
+  107 ask 2
+  108 ask 3
+  109 say 41
+  110 finish
+  111 say 48
+  112 say 49
+  113 say 51
+  114 say 52
+  115 say 54
+  116 say 55
+  117 say 56
+  118 load 66 permit_feud
+  119 integer 2
+  120 greater_equal
+  121 tag 42
+  122 say 43
+  123 say 44
+  124 say 45
+  125 say 46
+  126 ask 4
+  127 say 57
+  128 say 58
+  129 integer 0
+  130 store 77 permit_feud
+  131 reference 81 ada_gate
+  132 builtin @times 1
+  133 integer 1
+  134 equal
+  135 jump_if_false to 138
+  136 say 60
+  137 jump to 139
+  138 say 61
+  139 load 84 fenn_stall.bought_lantern
+  140 jump_if_false_or_pop to 144
+  141 load 85 carrying
+  142 load 86 lantern
+  143 lacks
+  144 jump_if_false to 146
+  145 say 62
+  146 say 64
+  147 load 89 permit_feud
+  148 integer 1
+  149 add
+  150 store 89 permit_feud
+  151 load 90 fireworks_show
+  152 say 66
+  153 finish
+  154 say 73
+  155 say 75
+  156 load 98 coins
+  157 integer 2
+  158 greater_equal
+  159 load 99 coins
+  160 integer 2
+  161 subtract
+  162 store 99 coins
+  163 say 71
+  164 ask 5
+  165 reference 96 tam_show
+  166 builtin @times 1
+  167 integer 1
+  168 greater
+  169 jump_if_false to 171
+  170 say 69
+  171 ask 6
+  172 load 102 tam_show.laughed
+  173 load 119 fenn_stall.asked_white
+  174 not
+  175 say 92
+  176 load 121 fenn_stall.asked_where
+  177 not
+  178 say 94
+  179 say 95
+  180 say 88
+  181 load 117 fenn_stall.promised_wave
+  182 jump_if_false to 184
+  183 say 89
+  184 ask 7
+  185 reference 111 coll_tent
+  186 builtin @times 1
+  187 integer 1
+  188 equal
+  189 jump_if_false to 192
+  190 say 84
+  191 jump to 200
+  192 reference 113 coll_tent
+  193 builtin @times 1
+  194 integer 2
+  195 equal
+  196 jump_if_false to 199
+  197 say 85
+  198 jump to 200
+  199 say 86
+  200 ask 8
+  201 load 132 carrying
+  202 load 133 lantern
+  203 has
+  204 load 135 lantern
+  205 run 134 take
+  206 say 100
+  207 load 137 carrying
+  208 load 138 ribbon
+  209 has
+  210 load 140 ribbon
+  211 run 139 take
+  212 say 102
+  213 load 129 harbour.pip.asked_tip
+  214 jump_if_false to 217
+  215 say 97
+  216 jump to 218
+  217 say 98
+  218 ask 9
+  219 load 142 market.sided
+  220 load 143 wren
+  221 equal
+  222 jump_if_false to 225
+  223 say 104
+  224 jump to 226
+  225 say 105

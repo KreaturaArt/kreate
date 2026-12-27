@@ -221,19 +221,19 @@ functions 2
 arms 0
 routines 0
 cues 4
-  0 decl 5 "altar" conditions 0+0 offers 0+2
-  1 decl 7 "surface" conditions 0+0 offers 2+2
-  2 decl 9 "pit" conditions 0+0 offers 6+2
+  0 decl 5 "altar" conditions 0+0 offers 0+2 rows code 13+1
+  1 decl 7 "surface" conditions 0+0 offers 2+2 rows code 36+1
+  2 decl 9 "pit" conditions 0+0 offers 6+2 rows code 78+1
   3 decl 15 "taunt" conditions 0+0 offers 0+0
 options 8
-  0 unnamed at 26:5 title refusal conditions 0+1 title message 1
-  1 unnamed at 34:5 title conditions 0+0 title message 4
-  2 unnamed at 51:5 again title conditions 0+0 title message 7
-  3 unnamed at 57:5 title conditions 0+0 title message 10
-  4 decl 10 "accept" at 73:13 title refusal conditions 1+1 title message 14
-  5 unnamed at 81:13 title conditions 0+0 title message 18
-  6 unnamed at 70:5 say title conditions 0+0 title message 12
-  7 unnamed at 85:5 title conditions 0+0 title message 20
+  0 unnamed at 26:5 title refusal conditions 0+1 title message 1 refusal code 17+1 rows code 18+11
+  1 unnamed at 34:5 title conditions 0+0 title message 4 rows code 29+4
+  2 unnamed at 51:5 again title conditions 0+0 title message 7 rows code 37+18
+  3 unnamed at 57:5 title conditions 0+0 title message 10 rows code 55+1
+  4 decl 10 "accept" at 73:13 title refusal conditions 1+1 title message 14 refusal code 63+1 rows code 64+13
+  5 unnamed at 81:13 title conditions 0+0 title message 18 rows code 77+1
+  6 unnamed at 70:5 say title conditions 0+0 title message 12 rows code 79+3
+  7 unnamed at 85:5 title conditions 0+0 title message 20 rows code 82+1
 asks 1
   0 at 72:9 offers 4+2
 offers 8
@@ -246,8 +246,8 @@ offers 8
   6 option 6
   7 option 7
 conditions 2
-  0 wants at 27:9 expression code 13+3
-  1 wants at 74:17 expression code 23+3
+  0 wants at 27:9 expression code 14+3
+  1 wants at 74:17 expression code 60+3
 areas 4
   0 decl 3 "sunken_chapel" variables 1+1 cues 0+1
   1 decl 6 "mirror_pool" variables 0+0 cues 1+1
@@ -305,7 +305,7 @@ message pieces 40
   13 text "Look closer"
   14 text "Your reflection reaches out and hands you a purse."
   15 text "Your reflection only stares back. "
-  16 form_if code 16+3
+  16 form_if code 33+3
   17 text "It looks hungrier."
   18 close
   19 text "Leave the pool"
@@ -313,12 +313,12 @@ message pieces 40
   21 text "'What's the wager?'"
   22 text "'Fight my brutes. Win, and I double your stake.'"
   23 text "Stake "
-  24 value code 19+1
+  24 value code 56+1
   25 close
   26 text " gold and climb down"
   27 text "'Come back with coin,' she says, and closes the ledger."
   28 text "The crowd roars. She counts out "
-  29 value code 20+3
+  29 value code 57+3
   30 close
   31 text " gold without a smile."
   32 text "You crawl out of the pit. She keeps the stake."
@@ -331,7 +331,7 @@ message pieces 40
   39 text "The water's warm down here."
 notes 1
   0 "One of the wager pit's fighters. There are always three of them, and they all talk."
-code 26
+code 83
   0 integer 0
   1 integer 6
   2 load 0 flight
@@ -345,16 +345,73 @@ code 26
   10 load 3 chapel_cost
   11 load 14 found
   12 call 13 relic_name
-  13 load 4 hp
-  14 load 5 chapel_cost
-  15 greater
-  16 load 19 pool_looks
-  17 integer 2
-  18 greater_equal
-  19 load 20 stake
-  20 load 28 stake
-  21 integer 2
-  22 multiply
-  23 load 21 gold
-  24 load 22 stake
-  25 greater_equal
+  13 say 0
+  14 load 4 hp
+  15 load 5 chapel_cost
+  16 greater
+  17 say 2
+  18 load 7 chapel_cost
+  19 run 6 lose_hp
+  20 load 9 RelicId
+  21 load 10 lantern_glass
+  22 subtract
+  23 builtin @random_item 1
+  24 store 8 found
+  25 load 12 found
+  26 run 11 give_relic
+  27 say 3
+  28 finish
+  29 integer 5
+  30 run 15 heal
+  31 say 5
+  32 finish
+  33 load 19 pool_looks
+  34 integer 2
+  35 greater_equal
+  36 say 6
+  37 load 16 pool_looks
+  38 integer 1
+  39 add
+  40 store 16 pool_looks
+  41 integer 1
+  42 integer 100
+  43 builtin @random 2
+  44 load 17 pool_looks
+  45 integer 25
+  46 multiply
+  47 less_equal
+  48 jump_if_false to 54
+  49 say 8
+  50 integer 50
+  51 run 18 gain_gold
+  52 finish
+  53 jump to 55
+  54 say 9
+  55 finish
+  56 load 20 stake
+  57 load 28 stake
+  58 integer 2
+  59 multiply
+  60 load 21 gold
+  61 load 22 stake
+  62 greater_equal
+  63 say 15
+  64 load 24 stake
+  65 run 23 pay_gold
+  66 load 26 pit_brutes
+  67 run 25 fight
+  68 load 27 won_fight
+  69 jump_if_false to 76
+  70 say 16
+  71 load 30 stake
+  72 integer 2
+  73 multiply
+  74 run 29 gain_gold
+  75 jump to 77
+  76 say 17
+  77 say 19
+  78 say 11
+  79 say 13
+  80 ask 0
+  81 finish
+  82 finish

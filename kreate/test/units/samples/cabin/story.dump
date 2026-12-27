@@ -335,7 +335,7 @@ variables 5
   1 decl 1 "keepsake_name" value code 1+1
   2 decl 2 "chosen" value code 2+1
   3 decl 26 "trust" value code 17+1
-  4 decl 33 "spent" value code 23+1
+  4 decl 33 "spent" value code 43+1
 enums 0
 items 0
 functions 4
@@ -352,24 +352,24 @@ routines 6
   4 decl 10 "strengthen" extern parameters 1
   5 decl 12 "add_keepsake" extern parameters 1
 cues 7
-  0 decl 30 "begin" again conditions 0+0 offers 0+0
-  1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0
-  2 decl 35 "wick_spent" conditions 0+1 offers 0+0
+  0 decl 30 "begin" again conditions 0+0 offers 0+0 rows code 23+20
+  1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0 rows code 47+1
+  2 decl 35 "wick_spent" conditions 0+1 offers 0+0 rows code 51+1
   3 decl 36 "remark" conditions 0+0 offers 0+0
-  4 decl 39 "loss" again conditions 0+0 offers 0+0
-  5 decl 41 "hello" once conditions 0+0 offers 0+0
-  6 decl 42 "chat" again conditions 1+1 offers 0+0
+  4 decl 39 "loss" again conditions 0+0 offers 0+0 rows code 54+9
+  5 decl 41 "hello" once conditions 0+0 offers 0+0 rows code 69+2
+  6 decl 42 "chat" again conditions 1+1 offers 0+0 rows code 75+17
 options 2
-  0 unnamed at 155:9 say title conditions 0+0 title message 18
-  1 unnamed at 158:9 say title conditions 0+0 title message 20
+  0 unnamed at 155:9 say title conditions 0+0 title message 18 rows code 63+5
+  1 unnamed at 158:9 say title conditions 0+0 title message 20 rows code 68+1
 asks 1
   0 at 154:5 offers 0+2
 offers 2
   0 option 0
   1 option 1
 conditions 2
-  0 needs at 119:5 expression code 27+3
-  1 needs at 165:5 expression code 32+4
+  0 needs at 119:5 expression code 48+3
+  1 needs at 165:5 expression code 71+4
 areas 4
   0 decl 29 "new_attempt" variables 0+0 cues 0+1
   1 decl 32 "keeper_on_sacrifice" bark variables 4+1 cues 1+3
@@ -444,22 +444,22 @@ message pieces 50
   20 close
   21 text "."
   22 text "Blood for the board. "
-  23 form_builtin @style 1 code 24+1
+  23 form_builtin @style 1 code 44+1
   24 text "Every card you spend"
   25 close
   26 text " pays for a stronger one."
   27 text "Not me! Not again!"
   28 text "A fair price."
-  29 value code 25+2
+  29 value code 45+2
   30 close
   31 text " goes quietly."
   32 text "The board drinks."
   33 text "Your candles are out. But you may leave something of yourself behind."
   34 text "mood: dark"
-  35 value code 30+1
+  35 value code 52+1
   36 close
   37 text ". "
-  38 form_builtin @style 1 code 31+1
+  38 form_builtin @style 1 code 53+1
   39 text "A fine name"
   40 close
   41 text " for a card that remembers you."
@@ -476,7 +476,7 @@ notes 4
   1 "little too much, and says so."
   2 "A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast."
   3 "The first sacrifice the player ever makes, in any attempt."
-code 36
+code 92
   0 integer 0
   1 text ""
   2 load 0 moth
@@ -500,16 +500,72 @@ code 36
   20 add
   21 load 19 slow
   22 load 22 keepsake_name
-  23 load 26 moth
-  24 load 28 ember
-  25 load 35 spent
-  26 call 34 card_name
-  27 load 29 spent
-  28 load 30 moth
-  29 equal
-  30 load 44 keepsake_name
-  31 load 45 shake
-  32 reference 52 wick_talks
-  33 builtin @times 1
-  34 integer 1
-  35 greater
+  23 reference 12 table
+  24 run_builtin @reset 1
+  25 load 13 deaths
+  26 integer 0
+  27 equal
+  28 jump_if_false to 31
+  29 say 5
+  30 jump to 38
+  31 load 15 deaths
+  32 integer 1
+  33 equal
+  34 jump_if_false to 37
+  35 say 6
+  36 jump to 38
+  37 say 7
+  38 load 20 keepsake_name
+  39 text ""
+  40 not_equal
+  41 jump_if_false to 43
+  42 say 8
+  43 load 26 moth
+  44 load 28 ember
+  45 load 35 spent
+  46 call 34 card_name
+  47 say 9
+  48 load 29 spent
+  49 load 30 moth
+  50 equal
+  51 say 10
+  52 load 44 keepsake_name
+  53 load 45 shake
+  54 load 40 deaths
+  55 integer 1
+  56 add
+  57 store 40 deaths
+  58 say 14
+  59 run 42 name_keepsake
+  60 say 16
+  61 load 47 keepsake_name
+  62 run 46 add_keepsake
+  63 load 49 wick.trust
+  64 integer 1
+  65 add
+  66 store 49 wick.trust
+  67 say 19
+  68 say 21
+  69 say 17
+  70 ask 0
+  71 reference 52 wick_talks
+  72 builtin @times 1
+  73 integer 1
+  74 greater
+  75 load 53 deaths
+  76 integer 0
+  77 greater
+  78 jump_if_false_or_pop to 82
+  79 load 54 wick.trust
+  80 integer 0
+  81 greater
+  82 jump_if_false to 85
+  83 say 22
+  84 jump to 92
+  85 load 56 deaths
+  86 integer 0
+  87 greater
+  88 jump_if_false to 91
+  89 say 23
+  90 jump to 92
+  91 say 24

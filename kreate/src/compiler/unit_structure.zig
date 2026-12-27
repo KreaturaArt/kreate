@@ -11,6 +11,7 @@ const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
 const unit_code = @import("unit_code.zig");
 const unit_messages = @import("unit_messages.zig");
+const unit_rows = @import("unit_rows.zig");
 
 const Error = unit_module.Error;
 const Context = unit_references.Context;
@@ -148,11 +149,12 @@ fn add_routine(context: *const Context, index: ast.NodeIndex) Error!void {
     // A word on a routine that isn't extern is a syntax error, and only `@wait` is a word.
     const wait = external and header.word != ast.none and
         std.mem.eql(u8, tree.token_text(header.word), "@wait");
+    const code = try unit_rows.lower_body(context, tree.list(tree.node_data[index].rhs));
     _ = try context.builder.add_record(.routines, .{
         .declaration = context.node_declarations[index],
         .flags = .{ .@"extern" = external, .wait = wait, .body = body },
         .parameters_count = parameters_count(context, index, parameters),
-        .body = .empty,
+        .body = code,
     });
 }
 
@@ -295,6 +297,7 @@ fn add_cue(context: *const Context, index: ast.NodeIndex) Error!void {
         (side and tree.token_tags[word + 1] == .keyword_again));
     const items = tree.list(node.data.lhs);
     const conditions = try add_conditions(context, items);
+    const rows = try unit_rows.lower_body(context, items);
     const offers = try add_menu(context, items);
     context.node_records[index] = try context.builder.add_record(.cues, .{
         .declaration = context.node_declarations[index],
@@ -304,7 +307,7 @@ fn add_cue(context: *const Context, index: ast.NodeIndex) Error!void {
             .side = side,
         },
         .conditions = conditions,
-        .rows = .empty,
+        .rows = rows,
         .offers = offers,
     });
 }
@@ -380,13 +383,18 @@ fn add_option(context: *const Context, index: ast.NodeIndex) Error!u32 {
     const tree = context.tree;
     const header = tree.option_header(index);
     const items = tree.list(tree.node_data[index].rhs);
-    var refusal = false;
+    var refusal: ?ast.NodeIndex = null;
     for (items) |item| {
-        if (tree.node_tags[item] == .refusal) refusal = true;
+        if (tree.node_tags[item] == .refusal) refusal = item;
     }
     const word = if (header.word == ast.none) null else tree.token_tags[header.word];
     const position = try token_position(context, tree.node_main_tokens[index]);
     const conditions = try add_conditions(context, items);
+    const refusal_code: unit_tables.CodeRange = if (refusal) |node| refusal: {
+        if (context.node_blocks[node] == unit_references.skipped) break :refusal .empty;
+        break :refusal try unit_rows.lower_branch(context, tree.list(tree.node_data[node].lhs));
+    } else .empty;
+    const rows = try unit_rows.lower_body(context, items);
     const option = try context.builder.add_record(.options, .{
         .declaration = context.node_declarations[index],
         .position = position,
@@ -395,15 +403,15 @@ fn add_option(context: *const Context, index: ast.NodeIndex) Error!u32 {
             .once = word == .keyword_once,
             .again = word == .keyword_again,
             .title = header.title != ast.none,
-            .refusal = refusal,
+            .refusal = refusal != null,
         },
         .title = if (header.title == ast.none) no_record else title: {
             const prompt = tree.list(header.title)[0];
             break :title context.node_records[prompt];
         },
         .conditions = conditions,
-        .refusal = .empty,
-        .rows = .empty,
+        .refusal = refusal_code,
+        .rows = rows,
     });
     context.node_records[index] = option;
     return option;

@@ -69,6 +69,8 @@ pub const Fault = error{
 
 pub fn check(unit: *const Unit) Fault!void {
     assert(unit.declarations.len <= std.math.maxInt(u32));
+    // The code names messages by kind, so their kinds are checked first.
+    try check_messages(unit);
     try check_code(unit);
     for (unit.tables.variables) |variable| {
         if (!declares(unit, variable.declaration, .variable)) return error.InvalidVariable;
@@ -80,7 +82,6 @@ pub fn check(unit: *const Unit) Fault!void {
     try check_areas(unit);
     try check_characters(unit);
     try check_answers(unit);
-    try check_messages(unit);
     for (unit.tables.story_tags) |tag| {
         if (!has_position(unit, tag.position)) return error.InvalidStoryTag;
         if (!is_message(unit, tag.message, .tag, false)) return error.InvalidStoryTag;
@@ -178,7 +179,19 @@ fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize
             break :builtin call.builtin < unit_builtins.builtins.len;
         },
         .target => word <= code_length,
-        .message => word < unit.tables.messages.len,
+        .message => word < unit.tables.messages.len and
+            unit.tables.messages[word].kind_of() == message_kind_of(opcode),
+        .ask => word < unit.tables.asks.len,
+    };
+}
+
+/// The kind of message an opcode's operand names.
+fn message_kind_of(opcode: Opcode) unit_tables.MessageKind {
+    assert(unit_instructions.operand_kind(opcode) == .message);
+    return switch (opcode) {
+        .message, .say => .text,
+        .tag => .tag,
+        else => unreachable,
     };
 }
 

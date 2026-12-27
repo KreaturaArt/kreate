@@ -208,8 +208,8 @@ references 39
   38 speaker "cartographer" from 24 at 128:5
 variables 3
   0 decl 0 "runs" value code 0+1
-  1 decl 13 "kind" value code 6+1
-  2 decl 20 "spent" value code 16+1
+  1 decl 13 "kind" value code 19+1
+  2 decl 20 "spent" value code 31+1
 enums 0
 items 0
 functions 2
@@ -219,21 +219,21 @@ arms 0
 routines 1
   0 decl 4 "apply" extern wait parameters 1
 cues 8
-  0 decl 10 "begin" again conditions 0+0 offers 0+0
-  1 decl 14 "first_rest" once conditions 0+1 offers 0+0
+  0 decl 10 "begin" again conditions 0+0 offers 0+0 rows code 6+13
+  1 decl 14 "first_rest" once conditions 0+1 offers 0+0 rows code 23+1
   2 decl 15 "fight" conditions 1+1 offers 0+0
-  3 decl 16 "boss" conditions 2+1 offers 0+0
+  3 decl 16 "boss" conditions 2+1 offers 0+0 rows code 30+1
   4 decl 17 "elsewhere" conditions 0+0 offers 0+0
-  5 decl 21 "first" once conditions 0+0 offers 0+0
-  6 decl 22 "any" conditions 0+0 offers 0+0
-  7 decl 25 "lost" again conditions 0+0 offers 0+0
+  5 decl 21 "first" once conditions 0+0 offers 0+0 rows code 34+1
+  6 decl 22 "any" conditions 0+0 offers 0+0 rows code 35+1
+  7 decl 25 "lost" again conditions 0+0 offers 0+0 rows code 36+1
 options 0
 asks 0
 offers 0
 conditions 3
-  0 needs at 81:5 expression code 7+3
-  1 needs at 87:5 expression code 10+3
-  2 needs at 93:5 expression code 13+3
+  0 needs at 81:5 expression code 20+3
+  1 needs at 87:5 expression code 24+3
+  2 needs at 93:5 expression code 27+3
 areas 4
   0 decl 9 "run_begins" variables 0+0 cues 0+1
   1 decl 12 "arrival" bark variables 1+1 cues 1+4
@@ -285,30 +285,48 @@ message pieces 17
   10 text "I'll ink that in later."
   11 text "You gave one up to play another. I'll draw it as a tiny grave."
   12 text "Farewell, "
-  13 value code 17+2
+  13 value code 32+2
   14 close
   15 text "."
   16 text "The road ends here, this time. I'll keep the map."
 notes 2
   0 "Draws the map as the player walks it. Curious, a little smug, fond of the player."
   1 "Plays once per profile: the first rest site the player ever reaches."
-code 19
+code 37
   0 integer 0
   1 load 0 cards
   2 load 1 kind
   3 text "name"
   4 builtin @field 3
   5 integer 50
-  6 load 14 fight
-  7 load 15 kind
-  8 load 16 rest
-  9 equal
-  10 load 18 kind
-  11 load 19 fight
-  12 equal
-  13 load 22 kind
-  14 load 23 boss
-  15 equal
-  16 load 30 gull
-  17 load 34 spent
-  18 call 33 card_name
+  6 reference 6 trail
+  7 run_builtin @reset 1
+  8 load 7 runs
+  9 integer 1
+  10 add
+  11 store 7 runs
+  12 load 8 runs
+  13 integer 1
+  14 equal
+  15 jump_if_false to 18
+  16 say 3
+  17 jump to 19
+  18 say 4
+  19 load 14 fight
+  20 load 15 kind
+  21 load 16 rest
+  22 equal
+  23 say 5
+  24 load 18 kind
+  25 load 19 fight
+  26 equal
+  27 load 22 kind
+  28 load 23 boss
+  29 equal
+  30 say 8
+  31 load 30 gull
+  32 load 34 spent
+  33 call 33 card_name
+  34 say 11
+  35 say 12
+  36 say 13

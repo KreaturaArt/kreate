@@ -109,8 +109,8 @@ functions 1
 arms 0
 routines 0
 cues 2
-  0 decl 8 "begin" again conditions 0+0 offers 0+0
-  1 decl 11 "lost" again conditions 0+0 offers 0+0
+  0 decl 8 "begin" again conditions 0+0 offers 0+0 rows code 7+13
+  1 decl 11 "lost" again conditions 0+0 offers 0+0 rows code 20+1
 options 0
 asks 0
 offers 0
@@ -157,7 +157,7 @@ message pieces 14
 notes 2
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
-code 7
+code 21
   0 integer 0
   1 load 1 n
   2 load 2 n
@@ -165,3 +165,17 @@ code 7
   4 builtin @plural_of 2
   5 message 2
   6 load 12 attempts
+  7 reference 7 map
+  8 run_builtin @reset 1
+  9 load 8 attempts
+  10 integer 1
+  11 add
+  12 store 8 attempts
+  13 load 9 attempts
+  14 integer 1
+  15 equal
+  16 jump_if_false to 19
+  17 say 4
+  18 jump to 20
+  19 say 5
+  20 say 6

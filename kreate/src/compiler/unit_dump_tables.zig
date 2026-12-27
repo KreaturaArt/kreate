@@ -85,7 +85,7 @@ pub fn write_instructions(
                 try writer.print(" {s} {d}", .{ name, call.arguments });
             },
             .target => try writer.print(" to {d}", .{word}),
-            .message => try writer.print(" {d}", .{word}),
+            .message, .ask => try writer.print(" {d}", .{word}),
         }
         try writer.writeAll("\n");
     }

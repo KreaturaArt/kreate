@@ -253,34 +253,34 @@ functions 0
 arms 0
 routines 0
 cues 9
-  0 decl 1 "dusk" once conditions 0+0 offers 0+0
-  1 decl 2 "booth" again conditions 0+0 offers 0+3
-  2 decl 5 "walk" conditions 0+0 offers 0+0
+  0 decl 1 "dusk" once conditions 0+0 offers 0+0 rows code 8+3
+  1 decl 2 "booth" again conditions 0+0 offers 0+3 rows code 11+1
+  2 decl 5 "walk" conditions 0+0 offers 0+0 rows code 17+1
   3 decl 6 "look" conditions 0+0 offers 3+3
-  4 decl 9 "counter" again conditions 0+0 offers 8+3
-  5 decl 12 "gangway" once conditions 0+0 offers 0+0
+  4 decl 9 "counter" again conditions 0+0 offers 8+3 rows code 29+1
+  5 decl 12 "gangway" once conditions 0+0 offers 0+0 rows code 41+3
   6 decl 13 "rail" conditions 0+0 offers 11+3
-  7 decl 15 "cabin" conditions 0+0 offers 14+2
-  8 decl 17 "docking" conditions 0+0 offers 16+2
+  7 decl 15 "cabin" conditions 0+0 offers 14+2 rows code 52+1
+  8 decl 17 "docking" conditions 0+0 offers 16+2 rows code 56+12
 options 18
-  0 unnamed at 53:5 title conditions 0+0 title message 7
-  1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10
-  2 unnamed at 66:5 once title conditions 0+1 title message 11
-  3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14
-  4 unnamed at 89:5 again title conditions 1+1 title message 16
-  5 unnamed at 94:5 conditions 0+0
-  6 unnamed at 119:13 say title conditions 0+0 title message 23
-  7 unnamed at 125:13 say title conditions 0+0 title message 26
-  8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20
-  9 unnamed at 133:5 say once title conditions 0+0 title message 31
-  10 unnamed at 136:5 say once title conditions 2+1 title message 33
-  11 unnamed at 161:5 once title conditions 0+0 title message 38
-  12 unnamed at 166:5 title conditions 0+0 title message 40
-  13 unnamed at 169:5 title conditions 3+1 title message 41
-  14 unnamed at 183:5 title conditions 0+0 title message 44
-  15 unnamed at 190:5 once title conditions 0+0 title message 46
-  16 unnamed at 208:5 title conditions 0+0 title message 51
-  17 unnamed at 211:5 title conditions 0+0 title message 52
+  0 unnamed at 53:5 title conditions 0+0 title message 7 rows code 12+2
+  1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10 rows code 14+1
+  2 unnamed at 66:5 once title conditions 0+1 title message 11 rows code 16+1
+  3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14 rows code 18+1
+  4 unnamed at 89:5 again title conditions 1+1 title message 16 rows code 23+1
+  5 unnamed at 94:5 conditions 0+0 rows code 24+2
+  6 unnamed at 119:13 say title conditions 0+0 title message 23 rows code 26+2
+  7 unnamed at 125:13 say title conditions 0+0 title message 26 rows code 28+1
+  8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20 rows code 30+6
+  9 unnamed at 133:5 say once title conditions 0+0 title message 31 rows code 36+1
+  10 unnamed at 136:5 say once title conditions 2+1 title message 33 rows code 38+1
+  11 unnamed at 161:5 once title conditions 0+0 title message 38 rows code 44+1
+  12 unnamed at 166:5 title conditions 0+0 title message 40 rows code 45+1
+  13 unnamed at 169:5 title conditions 3+1 title message 41 rows code 50+2
+  14 unnamed at 183:5 title conditions 0+0 title message 44 rows code 53+2
+  15 unnamed at 190:5 once title conditions 0+0 title message 46 rows code 55+1
+  16 unnamed at 208:5 title conditions 0+0 title message 51 rows code 68+1
+  17 unnamed at 211:5 title conditions 0+0 title message 52 rows code 69+2
 asks 1
   0 at 116:9 offers 6+2
 offers 18
@@ -303,10 +303,10 @@ offers 18
   16 option 16
   17 option 17
 conditions 4
-  0 needs at 67:9 expression code 8+1
-  1 needs at 90:9 expression code 9+4
-  2 needs at 137:9 expression code 13+1
-  3 needs at 170:9 expression code 16+4
+  0 needs at 67:9 expression code 15+1
+  1 needs at 90:9 expression code 19+4
+  2 needs at 137:9 expression code 37+1
+  3 needs at 170:9 expression code 46+4
 areas 6
   0 decl 0 "harbour" variables 0+0 cues 0+2
   1 decl 4 "pier" variables 0+0 cues 2+2
@@ -440,7 +440,7 @@ message pieces 99
   60 text "'The gulls seem restless.'"
   61 text "'They always are,' she said, 'before the last boat.'"
   62 text "scene: boarding"
-  63 form_if code 14+1
+  63 form_if code 39+1
   64 text "I had seen enough of the pier."
   65 separator
   66 text "I hadn't even looked around."
@@ -452,7 +452,7 @@ message pieces 99
   72 text "groaned"
   73 close
   74 text " under my feet."
-  75 form_if code 15+1
+  75 form_if code 40+1
   76 text "Behind me, the gulls lifted off all at once."
   77 close
   78 text "Stand at the rail"
@@ -477,7 +477,7 @@ message pieces 99
   97 text "Stay on board"
   98 text "The crew didn't ask. Nobody ever did."
 notes 0
-code 20
+code 71
   0 reference 0 booth
   1 builtin @times 1
   2 integer 1
@@ -486,15 +486,66 @@ code 20
   5 builtin @times 1
   6 integer 1
   7 greater
-  8 load 4 pier.gulls
-  9 reference 5 look
-  10 builtin @times 1
-  11 integer 4
-  12 less
-  13 load 8 harbour.wander
-  14 load 9 harbour.wander
-  15 load 10 pier.gulls
-  16 reference 12 rail
-  17 builtin @times 1
-  18 integer 1
-  19 greater
+  8 tag 2
+  9 say 3
+  10 say 5
+  11 say 6
+  12 say 8
+  13 go 2 clerk
+  14 go 3 pier
+  15 load 4 pier.gulls
+  16 say 12
+  17 say 13
+  18 say 15
+  19 reference 5 look
+  20 builtin @times 1
+  21 integer 4
+  22 less
+  23 say 17
+  24 say 18
+  25 go 6 harbour
+  26 say 24
+  27 say 25
+  28 say 27
+  29 say 19
+  30 say 21
+  31 say 22
+  32 ask 0
+  33 say 28
+  34 say 29
+  35 go 7 boarding
+  36 say 32
+  37 load 8 harbour.wander
+  38 say 34
+  39 load 9 harbour.wander
+  40 load 10 pier.gulls
+  41 tag 35
+  42 say 36
+  43 say 37
+  44 say 39
+  45 go 11 below
+  46 reference 12 rail
+  47 builtin @times 1
+  48 integer 1
+  49 greater
+  50 say 42
+  51 go 13 arrive
+  52 say 43
+  53 say 45
+  54 go 14 arrive
+  55 go 15 boarding
+  56 say 47
+  57 load 16 clerk.ticket
+  58 jump_if_false_or_pop to 63
+  59 reference 17 boarding.rail
+  60 builtin @times 1
+  61 integer 2
+  62 greater
+  63 jump_if_false to 66
+  64 say 48
+  65 jump to 67
+  66 say 49
+  67 say 50
+  68 finish
+  69 say 53
+  70 finish

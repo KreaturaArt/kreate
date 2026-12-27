@@ -34,7 +34,8 @@ pub const magic = "KREATEUN";
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
-pub const format_version: u32 = 15;
+/// 16: rows.
+pub const format_version: u32 = 16;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 

@@ -62,8 +62,8 @@ items 4
 functions 0
 arms 0
 routines 2
-  0 decl 7 "give" extern body parameters 1
-  1 decl 9 "take" extern body parameters 1
+  0 decl 7 "give" extern body parameters 1 body code 2+4
+  1 decl 9 "take" extern body parameters 1 body code 6+4
 cues 0
 options 0
 asks 0
@@ -78,6 +78,14 @@ story tags 0
 messages 0
 message pieces 0
 notes 0
-code 2
+code 10
   0 integer 7
   1 load 0 ribbon
+  2 load 1 carrying
+  3 load 2 what
+  4 add
+  5 store 1 carrying
+  6 load 3 carrying
+  7 load 4 what
+  8 subtract
+  9 store 3 carrying

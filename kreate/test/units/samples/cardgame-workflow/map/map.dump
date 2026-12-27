@@ -217,18 +217,18 @@ arms 0
 routines 0
 cues 6
   0 decl 6 "fight" conditions 0+1 offers 0+0
-  1 decl 7 "boss" conditions 1+1 offers 0+0
+  1 decl 7 "boss" conditions 1+1 offers 0+0 rows code 11+1
   2 decl 8 "elsewhere" conditions 0+0 offers 0+0
-  3 decl 10 "crossing" conditions 0+0 offers 0+2
-  4 decl 12 "glade" conditions 0+0 offers 2+3
-  5 decl 14 "fire" conditions 0+0 offers 5+2
+  3 decl 10 "crossing" conditions 0+0 offers 0+2 rows code 15+1
+  4 decl 12 "glade" conditions 0+0 offers 2+3 rows code 30+1
+  5 decl 14 "fire" conditions 0+0 offers 5+2 rows code 37+6
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1 title message 7
-  1 unnamed at 60:5 title conditions 0+0 title message 10
-  2 unnamed at 75:5 title conditions 0+0 title message 13
-  3 unnamed at 79:5 title conditions 0+0 title message 16
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 18+1 rows code 19+3
+  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 22+3
+  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 31+4
+  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 35+2
   4 unnamed at 81:5 title conditions 0+0 title message 17
-  5 unnamed at 92:5 title conditions 0+0 title message 20
+  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 43+6
   6 unnamed at 95:5 title conditions 0+0 title message 21
 asks 0
 offers 7
@@ -242,7 +242,7 @@ offers 7
 conditions 3
   0 needs at 31:5 expression code 5+3
   1 needs at 37:5 expression code 8+3
-  2 wants at 56:9 expression code 14+2
+  2 wants at 56:9 expression code 16+2
 areas 4
   0 decl 4 "arrival" bark variables 1+1 cues 0+3
   1 decl 9 "ferry" event variables 0+0 cues 3+1
@@ -294,13 +294,13 @@ message pieces 41
   12 text "Walk on, walk on."
   13 text "A ferryman waits at a black river, his lantern hung from the prow."
   14 text "Pay the ferryman ("
-  15 value code 11+1
+  15 value code 12+1
   16 close
   17 text " gold)"
   18 text "You count your coins twice. Not enough."
   19 text "He rows without a word."
   20 text "Swim across (lose "
-  21 value code 12+2
+  21 value code 13+2
   22 close
   23 text ")"
   24 text "The cold takes your breath, and one of your candles."
@@ -308,11 +308,11 @@ message pieces 41
   26 text "Take the lantern down"
   27 text "The glowing moth settles on your deck."
   28 text "You hold "
-  29 value code 16+4
+  29 value code 25+4
   30 close
   31 text " now."
   32 text "Sell the lantern to a passer-by ("
-  33 value code 20+1
+  33 value code 29+1
   34 close
   35 text " gold)"
   36 text "Leave it burning"
@@ -321,7 +321,7 @@ message pieces 41
   39 text "Rest by the fire"
   40 text "Walk on"
 notes 0
-code 21
+code 49
   0 integer 0
   1 load 1 it.cost_candles
   2 load 2 it.cost_candles
@@ -333,13 +333,41 @@ code 21
   8 load 11 kind
   9 load 12 boss
   10 equal
-  11 load 16 pay_ferryman.cost_gold
-  12 load 22 swim_across
-  13 call 21 lost
-  14 load 18 pay_ferryman
-  15 call 17 affords
-  16 load 28 lantern_moth
-  17 load 30 lantern_moth
-  18 call 29 deck_count
-  19 call 27 card_count
-  20 load 31 sell_the_lantern.gain_gold
+  11 say 3
+  12 load 16 pay_ferryman.cost_gold
+  13 load 22 swim_across
+  14 call 21 lost
+  15 say 6
+  16 load 18 pay_ferryman
+  17 call 17 affords
+  18 say 8
+  19 load 20 pay_ferryman
+  20 run 19 apply
+  21 say 9
+  22 load 24 swim_across
+  23 run 23 apply
+  24 say 11
+  25 load 28 lantern_moth
+  26 load 30 lantern_moth
+  27 call 29 deck_count
+  28 call 27 card_count
+  29 load 31 sell_the_lantern.gain_gold
+  30 say 12
+  31 load 26 take_lantern_moth
+  32 run 25 apply
+  33 say 14
+  34 say 15
+  35 load 33 sell_the_lantern
+  36 run 32 apply
+  37 say 18
+  38 load 34 fires_rested
+  39 integer 0
+  40 greater
+  41 jump_if_false to 43
+  42 say 19
+  43 load 35 fires_rested
+  44 integer 1
+  45 add
+  46 store 35 fires_rested
+  47 load 37 rest_by_fire
+  48 run 36 apply

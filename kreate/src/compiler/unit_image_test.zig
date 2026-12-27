@@ -500,6 +500,60 @@ test "the code's faults: opcode, operand, range, jump" {
     }
 }
 
+/// The index of the first instruction of `opcode`.
+fn first_of(unit: *const unit_module.Unit, opcode: unit_instructions.Opcode) u32 {
+    for (unit.tables.code_opcodes, 0..) |byte, index| {
+        if (byte == @backingInt(opcode)) return @intCast(index);
+    }
+    unreachable;
+}
+
+test "the rows' code faults: references of other forms, messages of other kinds, jumps" {
+    const rows_source =
+        \\area a
+        \\    cue c
+        \\        # t
+        \\        | Hi.
+        \\        x = 1
+        \\        x + 1
+        \\        weigh(1)
+        \\        if true: go b(n = 1)
+        \\        else: finish
+        \\        ask
+        \\            do ? Go
+        \\        end ask
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const unit = try build_testing.build("a.krt", rows_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    const operands = unit.tables.code_operands;
+    const store = first_of(&unit, .store);
+    const run = first_of(&unit, .run);
+    const setting = first_of(&unit, .setting);
+    const go = first_of(&unit, .go);
+    const condition = first_of(&unit, .jump_if_false);
+    const jump = first_of(&unit, .jump);
+    const end = unit.tables.cues[0].rows.start + unit.tables.cues[0].rows.count;
+    const Opcode = unit_instructions.Opcode;
+    try testing.expectEqual(@backingInt(Opcode.load), unit.tables.code_opcodes[store + 1]);
+    try expect_table_faults(image, &.{
+        .{ .table = .code_operands, .record = store, .word = 0, .value = operands[run] },
+        .{ .table = .code_operands, .record = run, .word = 0, .value = operands[store] },
+        .{ .table = .code_operands, .record = store + 1, .word = 0, .value = operands[run] },
+        .{ .table = .code_operands, .record = setting, .word = 0, .value = operands[go] },
+        .{ .table = .code_operands, .record = go, .word = 0, .value = operands[setting] },
+        .{ .table = .code_operands, .record = first_of(&unit, .say), .word = 0, .value = 0 },
+        .{ .table = .code_operands, .record = first_of(&unit, .tag), .word = 0, .value = 1 },
+        .{ .table = .code_operands, .record = first_of(&unit, .ask), .word = 0, .value = 1 },
+        .{ .table = .code_operands, .record = condition, .word = 0, .value = condition },
+        .{ .table = .code_operands, .record = jump, .word = 0, .value = end + 1 },
+    }, error.InvalidCode);
+}
+
 test "the references' faults: form, path, scope, detail, position" {
     const unit = try hand_built();
     const image = try image_of(&unit);
