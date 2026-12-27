@@ -1442,7 +1442,7 @@ issue 5ba533af-0c41-495a-bf9b-cc342a468e7c 135 7308213586
 issue 38501f22-d560-473f-9860-238c9f19d560 136 7308214057
  title 9adea34361a550b370e25c596acf9709
  body a5176af432a4e6d2243840da9387aec9
- state open
+ state closed completed
  labels compiler spec tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
