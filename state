@@ -214,8 +214,8 @@ issue 4387df3b-80c0-41a2-9afc-a5b3a01665a5 18 7138717150
 issue b1cb66e9-0653-477c-a0ec-67fcd04f0907 19 7138717517
  title bf572fa1f8c9be2f531ea787406ebe70
  body bd8d0637ce78900835d40607a30e6898
- state open
- labels compiler status:backlog
+ state closed completed
+ labels compiler
  assignees
  milestone card-game%20embedded%20path
  header bc497212d5ced81d537a9e4f2d2eee6a
