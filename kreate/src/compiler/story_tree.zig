@@ -492,7 +492,7 @@ pub fn write_path(writer: *std.Io.Writer, path: []const u8) std.Io.Writer.Error!
     try writer.print("...{s}", .{path[cut..]});
 }
 
-/// The story-wide limits of spec §13.1 that the declarations show.
+/// The story-wide limits of spec §13.1 that the declarations and data files show.
 fn check_limits(state: *State) void {
     assert(state.declarations_count <= state.buffers.declarations.len);
     var counts: std.EnumArray(DeclarationKind, u32) = .initFill(0);
@@ -505,6 +505,7 @@ fn check_limits(state: *State) void {
         .{ counts.get(.area), limits.areas_per_story_max, "areas" },
         .{ counts.get(.character), limits.characters_max, "characters" },
         .{ counts.get(.character) + counts.get(.prop), limits.actors_max, "characters and props" },
+        .{ state.data_files_count, limits.data_files_per_story_max, "data files" },
     };
     for (checks) |check| {
         const count, const limit, const noun = check;

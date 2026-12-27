@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const testing = std.testing;
+const limits = @import("core").limits;
 const story_files = @import("story_files.zig");
 const story_tree_test = @import("story_tree_test.zig");
 
@@ -166,4 +167,28 @@ test "the tool files' schemas are no enum schemas" {
         .{ .path = "tags.ziggy-schema", .bytes = "$ = Tags\n\nstruct Tags { title: bytes }\n" },
         .{ .path = "cast.ziggy", .bytes = "{}" },
     }, "");
+}
+
+var data_entries: [1 + 2 * (limits.data_files_per_story_max + 1)]Entry = undefined;
+var data_paths: [2 * (limits.data_files_per_story_max + 1)][32]u8 = undefined;
+
+test "a story holds 256 data files at most" {
+    data_entries[0] = .{ .path = "story.krt", .bytes = "var coins = 1\n" };
+    for (0..limits.data_files_per_story_max + 1) |index| {
+        const document = &data_paths[2 * index];
+        const schema = &data_paths[2 * index + 1];
+        data_entries[1 + 2 * index] = .{
+            .path = try std.fmt.bufPrint(document, "d{d}.ziggy", .{index}),
+            .bytes = "{}\n",
+        };
+        data_entries[2 + 2 * index] = .{
+            .path = try std.fmt.bufPrint(schema, "d{d}.ziggy-schema", .{index}),
+            .bytes = "$ = {:}int\n",
+        };
+    }
+    try expect_diagnostics(&data_entries,
+        \\.: a story declares at most 256 data files
+        \\
+    );
+    try expect_diagnostics(data_entries[0 .. data_entries.len - 2], "");
 }
