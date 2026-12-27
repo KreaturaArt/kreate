@@ -254,3 +254,11 @@ test "fuzz: any bytes lex, and the tokens cover every byte" {
         "x = 1.5.2\ny = .5\n\"a\\q\" \"b\rc\" \xc3\xa9 \xff ! @5\n",
     } });
 }
+
+test "an end_of_file token ends where it starts, an inline head's too" {
+    // `{name +}`: the head's run ends in an end_of_file at the `}`, where the full source
+    // lexes an invalid token; found by the oracle over the resilience corpus.
+    const source = "| Hello {name +} there.";
+    try testing.expectEqual(@as(u32, 15), tokenizer_module.token_end(source, 15, .end_of_file));
+    try testing.expectEqual(@as(u32, 23), tokenizer_module.token_end(source, 23, .end_of_file));
+}

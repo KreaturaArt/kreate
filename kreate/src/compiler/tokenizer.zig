@@ -471,11 +471,14 @@ pub fn tokenize(source: []const u8, tags: []Tag, starts: []u32) error{TokenBuffe
     return .{ .tags = tags[0..count], .starts = starts[0..count] };
 }
 
-/// The end of the token with tag `tag` that starts at `start`. A line token or an invalid
-/// token ends where its line does, which is found without checking its text again (up to
-/// 1024 bytes of UTF-8); any other token is lexed again from its start.
+/// The end of the token with tag `tag` that starts at `start`. An `end_of_file` token holds
+/// no bytes: an inline head's starts at the head's end, where the full source goes on (`}`).
+/// A line token or an invalid token ends where its line does, which is found without
+/// checking its text again (up to 1024 bytes of UTF-8); any other token is lexed again from
+/// its start.
 pub fn token_end(source: []const u8, start: u32, tag: Tag) u32 {
     assert(start <= source.len);
+    if (tag == .end_of_file) return start;
     if (!tag.is_line_token() and tag != .invalid) return token_end_lexed(source, start, tag);
     assert(start < source.len);
     var tokenizer: Tokenizer = .init_at(source, start);

@@ -589,6 +589,24 @@ test "oracle: every case of tree-sitter-kreate's corpus" {
     try testing.expectEqual(@as(u32, 0), tally.disagreements);
 }
 
+test "oracle: every broken script of the resilience corpus" {
+    const io = testing.io;
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var directory = try std.Io.Dir.cwd().openDir(io, "test/resilience", .{ .iterate = true });
+    defer directory.close(io);
+    var iterator = directory.iterate();
+    var tally: Tally = .{};
+    while (try iterator.next(io)) |entry| {
+        if (entry.kind != .file or !std.mem.endsWith(u8, entry.name, ".krt")) continue;
+        const text = try directory.readFileAlloc(io, entry.name, arena, .limited(1024 * 1024));
+        try compare(entry.name, text, &tally);
+    }
+    assert(tally.inputs >= 6);
+    try testing.expectEqual(@as(u32, 0), tally.disagreements);
+}
+
 /// A sample with a few bytes flipped, inserted or deleted, read by both parsers.
 fn compare_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
     assert(samples_count > 0);
