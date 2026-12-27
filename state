@@ -1433,7 +1433,7 @@ issue a686f2ef-eae1-4e12-9047-00387042d858 134 7308213102
 issue 5ba533af-0c41-495a-bf9b-cc342a468e7c 135 7308213586
  title e0e4d11c680968500b623094267548d4
  body 4dee46d21ee48c46dce05b88600f07db
- state open
+ state closed completed
  labels compiler
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
