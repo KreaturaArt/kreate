@@ -10,6 +10,7 @@ const ast = @import("ast.zig");
 const tokenizer = @import("tokenizer.zig");
 const line_text = @import("line_text.zig");
 const parser = @import("parser.zig");
+const unit_module = @import("unit.zig");
 const limits = @import("core").limits;
 const source_place = @import("core").source_place;
 
@@ -54,7 +55,8 @@ fn title_kind(tree: *const ast.Ast, prompt: ast.TokenIndex) line_text.Kind {
     unreachable;
 }
 
-/// Writes one line per error, in source order, at most `error_lines_max`.
+/// Writes one line per error, in source order, at most `error_lines_max`, then how many
+/// more there are.
 pub fn write_errors(
     writer: *std.Io.Writer,
     tree: *const ast.Ast,
@@ -76,9 +78,57 @@ pub fn write_errors(
             std.mem.swap(u32, &order[cursor], &order[cursor - 1]);
         }
     }
+    var message_buffer: [unit_module.message_bytes_max]u8 = undefined;
     for (order[0..count]) |index| {
-        try write_error(writer, tree, path, tree.errors[index], offsets[index]);
+        const message = message_of(tree, tree.errors[index], &message_buffer);
+        const place = place_of(tree.source, offsets[index]);
+        try write_line(writer, path, place, message);
     }
+    try write_dropped(writer, path, @intCast(tree.errors.len - count));
+}
+
+/// A unit's diagnostics (unit.zig), as `write_errors` writes a tree's: the same lines for
+/// the same file.
+pub fn write_unit(writer: *std.Io.Writer, unit: *const unit_module.Unit) std.Io.Writer.Error!void {
+    const path = unit.path_text();
+    assert(unit.diagnostics.len <= error_lines_max);
+    for (unit.diagnostics) |diagnostic| {
+        const message = unit.strings.get(diagnostic.message);
+        const place: ?Place = if (diagnostic.position.is_none()) null else place: {
+            const position = unit.position(diagnostic.position);
+            break :place .{ .line = position.line, .column = position.column };
+        };
+        try write_line(writer, path, place, message);
+    }
+    try write_dropped(writer, path, unit.diagnostics_dropped);
+}
+
+/// One diagnostic: `path:line:column: message`, or `path: message` for the whole file.
+pub fn write_line(
+    writer: *std.Io.Writer,
+    path: []const u8,
+    place: ?Place,
+    message: []const u8,
+) std.Io.Writer.Error!void {
+    assert(path.len > 0 and message.len > 0);
+    if (place) |at| {
+        assert(at.line >= 1 and at.column >= 1);
+        try writer.print("{s}:{d}:{d}: {s}\n", .{ path, at.line, at.column, message });
+    } else {
+        try writer.print("{s}: {s}\n", .{ path, message });
+    }
+}
+
+/// The line past the cap: how many diagnostics weren't written. Nothing when none.
+pub fn write_dropped(
+    writer: *std.Io.Writer,
+    path: []const u8,
+    dropped: u32,
+) std.Io.Writer.Error!void {
+    assert(path.len > 0);
+    if (dropped == 0) return;
+    const noun = if (dropped == 1) "error" else "errors";
+    try writer.print("{s}: and {d} more {s}\n", .{ path, dropped, noun });
 }
 
 /// A parse that a full buffer stopped (parser.zig's `BufferLengths`): one `path: message`
@@ -89,34 +139,45 @@ pub fn write_buffer_full(
     path: []const u8,
     failure: parser.ParseError,
 ) std.Io.Writer.Error!void {
-    assert(failure != error.SyntaxError);
-    assert(path.len > 0);
-    const what = switch (failure) {
-        error.SyntaxError => unreachable,
-        error.TokenBufferFull => "tokens",
-        error.NodeBufferFull => "syntax nodes",
-        error.ExtraBufferFull => "lists",
-        error.ErrorBufferFull => "errors",
-    };
-    try writer.print("{s}: too dense to read: it has more {s} than a file of its size may\n", .{
-        path,
-        what,
-    });
+    try write_line(writer, path, null, buffer_full_message(failure));
 }
 
-/// At most this many errors are written; a file with more stops there.
-pub const error_lines_max: u32 = 256;
+pub fn buffer_full_message(failure: parser.ParseError) []const u8 {
+    assert(failure != error.SyntaxError);
+    const prefix = "too dense to read: it has more ";
+    const suffix = " than a file of its size may";
+    return switch (failure) {
+        error.SyntaxError => unreachable,
+        error.TokenBufferFull => prefix ++ "tokens" ++ suffix,
+        error.NodeBufferFull => prefix ++ "syntax nodes" ++ suffix,
+        error.ExtraBufferFull => prefix ++ "lists" ++ suffix,
+        error.ErrorBufferFull => prefix ++ "errors" ++ suffix,
+    };
+}
 
-fn write_error(
+/// At most this many errors are written; past it they are counted.
+pub const error_lines_max: u32 = unit_module.diagnostics_max;
+
+/// A syntax error's message, without its place, written into `buffer`: every message fits
+/// (`message_bytes_max`; a test checks the longest).
+pub fn message_of(tree: *const ast.Ast, failure: ast.Error, buffer: []u8) []const u8 {
+    assert(buffer.len >= unit_module.message_bytes_max);
+    var writer: std.Io.Writer = .fixed(buffer);
+    write_message(&writer, tree, failure) catch {
+        // A message that doesn't fit is cut where it is full; none does today.
+        assert(writer.buffered().len == buffer.len);
+    };
+    const message = writer.buffered();
+    assert(message.len > 0);
+    return message;
+}
+
+fn write_message(
     writer: *std.Io.Writer,
     tree: *const ast.Ast,
-    path: []const u8,
     failure: ast.Error,
-    offset: u32,
 ) std.Io.Writer.Error!void {
-    assert(offset <= tree.source.len);
-    const place = place_of(tree.source, offset);
-    try writer.print("{s}:{d}:{d}: ", .{ path, place.line, place.column });
+    assert(failure.token < tree.token_tags.len);
     const start = tree.token_starts[failure.token];
     switch (failure.tag) {
         .invalid_token => {
@@ -135,5 +196,4 @@ fn write_error(
         const end = place_of(tree.source, tree.token_starts[failure.closer]);
         try writer.print("; it ends at {d}:{d}", .{ end.line, end.column });
     }
-    try writer.writeByte('\n');
 }

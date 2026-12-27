@@ -118,3 +118,23 @@ test "a full buffer is one line for the file, naming what didn't fit" {
         writer.buffered(),
     );
 }
+
+test "every message fits a unit's message length, with the longest closer place" {
+    const unit_module = @import("unit.zig");
+    const ast = @import("ast.zig");
+    const tokenizer = @import("tokenizer.zig");
+    const closer = "; it ends at 1048576:1048576";
+    var longest: usize = 0;
+    for (std.enums.values(ast.Error.Tag)) |tag| longest = @max(longest, tag.message().len);
+    for (std.enums.values(tokenizer.InvalidReason)) |reason| {
+        longest = @max(longest, reason.message().len);
+    }
+    // The tone hint names a keyword.
+    var keyword_longest: usize = 0;
+    for (@import("core").keywords.keywords) |word| {
+        keyword_longest = @max(keyword_longest, word.len);
+    }
+    const hint = "a tone can't be a keyword: write (@\"\") or another word";
+    longest = @max(longest, hint.len + keyword_longest);
+    try testing.expect(longest + closer.len <= unit_module.message_bytes_max);
+}
