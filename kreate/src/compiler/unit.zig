@@ -7,8 +7,8 @@
 //! whole unit. It holds no source, tokens or tree: whatever must be reported later carries a
 //! position (line, column and byte offset), so a unit's errors print without the source.
 //!
-//! The sections so far: the string table (unit_strings.zig), the positions and the
-//! diagnostics. Each later step of M2 adds its own.
+//! The sections so far: the string table (unit_strings.zig), the positions, the diagnostics
+//! and the declarations. Each later step of M2 adds its own.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,6 +19,7 @@ const unit_strings = @import("unit_strings.zig");
 pub const StringId = unit_strings.StringId;
 pub const Strings = unit_strings.Strings;
 pub const PositionIndex = core.Index("position");
+pub const DeclarationIndex = core.Index("declaration");
 
 /// The longest path a unit takes: a story's folders (at most `limits.folder_depth_max`) and
 /// the file's name, joined by `/`.
@@ -71,6 +72,65 @@ pub const Diagnostic = extern struct {
     }
 };
 
+/// What a declaration declares (spec §4). Its scope (spec §3.2) is the file's folder or
+/// another declaration, as `may_stand_in` says.
+pub const DeclarationKind = enum(u32) {
+    variable,
+    @"enum",
+    /// An enum's item, without its dot; its scope is its enum.
+    item,
+    function,
+    routine,
+    parameter,
+    area,
+    character,
+    /// `actor NAME "handle"` at folder scope.
+    prop,
+    /// A character's `actor "handle"`: its name is the handle, and it names nothing.
+    actor,
+    cue,
+    /// A named option, of a cue or an `ask`: its scope is its area or character.
+    option,
+    /// An `on` line: its name is the event, and it names nothing.
+    answer,
+
+    /// Whether a declaration of this kind stands in the file's folder (`scope` null) or in a
+    /// declaration of kind `scope`.
+    pub fn may_stand_in(kind: DeclarationKind, scope: ?DeclarationKind) bool {
+        const outer = scope orelse return switch (kind) {
+            .variable, .@"enum", .function, .routine, .area, .character, .prop => true,
+            .answer => true,
+            .item, .parameter, .actor, .cue, .option => false,
+        };
+        return switch (kind) {
+            .variable, .cue, .option => outer == .area or outer == .character,
+            .@"enum", .function, .routine, .area, .character, .prop => false,
+            .item => outer == .@"enum",
+            .parameter => outer == .function or outer == .routine,
+            .actor, .answer => outer == .character,
+        };
+    }
+};
+
+/// A name the file declares, unresolved: the linker joins the declarations of a folder's
+/// files into its scope.
+pub const Declaration = extern struct {
+    /// A `DeclarationKind`, kept as a word so a loaded image's bytes are checked before they
+    /// are read as one (`kind_of`).
+    kind: u32,
+    name: StringId,
+    /// The declaration it stands in, before it in the section, or `none` for the folder.
+    scope: DeclarationIndex,
+    /// Where its name stands.
+    position: PositionIndex,
+
+    pub fn kind_of(declaration: Declaration) DeclarationKind {
+        const kind = std.enums.fromInt(DeclarationKind, declaration.kind);
+        assert(kind != null);
+        return kind.?;
+    }
+};
+
 pub const Unit = struct {
     /// The file's path in the story, as `story.krt` or `market/square.krt`.
     path: StringId,
@@ -83,6 +143,8 @@ pub const Unit = struct {
     diagnostics: []const Diagnostic,
     /// The diagnostics past `diagnostics_max`, counted but not kept.
     diagnostics_dropped: u32,
+    /// In source order: each after the declaration it stands in.
+    declarations: []const Declaration,
 
     pub fn path_text(unit: *const Unit) []const u8 {
         assert(unit.path.to_int() < unit.strings.count());
@@ -104,6 +166,7 @@ pub const UnitLengths = struct {
     string_bytes: u32,
     strings: u32,
     positions: u32,
+    declarations: u32,
 
     pub const base = 64;
 
@@ -113,6 +176,8 @@ pub const UnitLengths = struct {
             .string_bytes = source_bytes + path_bytes_max + base,
             .strings = source_bytes + base,
             .positions = 2 * source_bytes + base,
+            // The shortest declaration is a parameter, `a,`: two bytes.
+            .declarations = source_bytes / 2 + base,
         };
         lengths.string_bytes += diagnostics_max * message_bytes_max;
         lengths.strings += diagnostics_max;
@@ -132,17 +197,20 @@ pub const Buffers = struct {
     string_slots: []u32,
     positions: []Position,
     diagnostics: []Diagnostic,
+    declarations: []Declaration,
 
     pub fn fit(buffers: *const Buffers, lengths: UnitLengths) bool {
         return buffers.string_bytes.len >= lengths.string_bytes and
             buffers.string_ends.len >= lengths.strings and
             buffers.string_slots.len >= lengths.string_slots() and
             buffers.positions.len >= lengths.positions and
+            buffers.declarations.len >= lengths.declarations and
             buffers.diagnostics.len >= diagnostics_max;
     }
 };
 
-pub const Error = unit_strings.Builder.Error || error{ PathTooLong, PositionBufferFull };
+pub const Error = unit_strings.Builder.Error ||
+    error{ PathTooLong, PositionBufferFull, DeclarationBufferFull };
 
 /// Fills a unit's sections; nothing is allocated.
 pub const Builder = struct {
@@ -152,6 +220,7 @@ pub const Builder = struct {
     source_hash: u64,
     source_bytes: u32,
     positions_count: u32 = 0,
+    declarations_count: u32 = 0,
     diagnostics_count: u32 = 0,
     diagnostics_dropped: u32 = 0,
 
@@ -215,6 +284,32 @@ pub const Builder = struct {
         builder.diagnostics_count += 1;
     }
 
+    /// Adds a declaration after those before it in the source. Its scope is `none` (the
+    /// folder) or a declaration added before it.
+    pub fn add_declaration(
+        builder: *Builder,
+        kind: DeclarationKind,
+        name: []const u8,
+        scope: DeclarationIndex,
+        position: PositionIndex,
+    ) Error!DeclarationIndex {
+        assert(scope.is_none() or scope.to_int() < builder.declarations_count);
+        assert(position.to_int() < builder.positions_count);
+        const declarations = builder.buffers.declarations;
+        const scope_kind: ?DeclarationKind =
+            if (scope.is_none()) null else declarations[scope.to_int()].kind_of();
+        assert(kind.may_stand_in(scope_kind));
+        if (builder.declarations_count == declarations.len) return error.DeclarationBufferFull;
+        declarations[builder.declarations_count] = .{
+            .kind = @backingInt(kind),
+            .name = try builder.strings.intern(name),
+            .scope = scope,
+            .position = position,
+        };
+        builder.declarations_count += 1;
+        return .from_int(builder.declarations_count - 1);
+    }
+
     /// Counts `count` diagnostics past the cap, which were not added: kept, they would only
     /// be counted (`add_diagnostic`).
     pub fn add_dropped(builder: *Builder, count: u32) void {
@@ -245,6 +340,7 @@ pub const Builder = struct {
             .positions = builder.buffers.positions[0..builder.positions_count],
             .diagnostics = builder.buffers.diagnostics[0..builder.diagnostics_count],
             .diagnostics_dropped = builder.diagnostics_dropped,
+            .declarations = builder.buffers.declarations[0..builder.declarations_count],
         };
     }
 };
@@ -261,6 +357,7 @@ const TestStorage = struct {
     string_slots: [lengths.string_slots()]u32 = undefined,
     positions: [lengths.positions]Position = undefined,
     diagnostics: [diagnostics_max]Diagnostic = undefined,
+    declarations: [lengths.declarations]Declaration = undefined,
 
     fn buffers(storage: *TestStorage) Buffers {
         return .{
@@ -269,6 +366,7 @@ const TestStorage = struct {
             .string_slots = &storage.string_slots,
             .positions = &storage.positions,
             .diagnostics = &storage.diagnostics,
+            .declarations = &storage.declarations,
         };
     }
 };
@@ -327,4 +425,28 @@ test "a position fits a source when its line and column can stand at its offset"
     try testing.expect(!(Position{ .offset = 1, .line = 1, .column = 1 }).fits(0));
     try testing.expect(!(Position{ .offset = 0, .line = 0, .column = 1 }).fits(5));
     try testing.expect(!(Position{ .offset = 2, .line = 4, .column = 1 }).fits(5));
+}
+
+test "a declaration stands in the folder or in one before it that holds its kind" {
+    const source = "area a\n    cue b\nend area\n";
+    var buffers = test_storage.buffers();
+    buffers.declarations = test_storage.declarations[0..2];
+    var builder: Builder = try .init(buffers, "a.krt", source);
+    const at = try builder.add_position(.{ .offset = 5, .line = 1, .column = 6 });
+    const area = try builder.add_declaration(.area, "a", .none, at);
+    const cue = try builder.add_declaration(.cue, "b", area, at);
+    try testing.expectEqual(@as(u32, 1), cue.to_int());
+    const third = builder.add_declaration(.variable, "c", area, at);
+    try testing.expectError(error.DeclarationBufferFull, third);
+    const unit = builder.unit();
+    try testing.expectEqual(DeclarationKind.cue, unit.declarations[1].kind_of());
+    try testing.expectEqualStrings("b", unit.strings.get(unit.declarations[1].name));
+
+    try testing.expect(DeclarationKind.variable.may_stand_in(null));
+    try testing.expect(DeclarationKind.variable.may_stand_in(.character));
+    try testing.expect(!DeclarationKind.variable.may_stand_in(.cue));
+    try testing.expect(DeclarationKind.option.may_stand_in(.area));
+    try testing.expect(!DeclarationKind.option.may_stand_in(.cue));
+    try testing.expect(!DeclarationKind.item.may_stand_in(null));
+    try testing.expect(DeclarationKind.parameter.may_stand_in(.routine));
 }

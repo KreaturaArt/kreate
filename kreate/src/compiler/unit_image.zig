@@ -25,8 +25,8 @@ const Buffers = unit_module.Buffers;
 
 pub const magic = "KREATEUN";
 /// Goes up with every change to the header, a section or a record. 1: strings, positions.
-/// 2: diagnostics.
-pub const format_version: u32 = 2;
+/// 2: diagnostics. 3: declarations.
+pub const format_version: u32 = 3;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -53,6 +53,9 @@ pub const Fault = error{
     /// An unknown code, a position or message out of range, diagnostics out of source
     /// order, or a dropped count without a full section.
     InvalidDiagnostic,
+    /// An unknown kind, a name or position out of range, or a scope that isn't before it or
+    /// can't hold its kind.
+    InvalidDeclaration,
 };
 
 const Header = extern struct {
@@ -74,6 +77,7 @@ const Section = enum {
     string_ends,
     positions,
     diagnostics,
+    declarations,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
@@ -81,6 +85,7 @@ const Section = enum {
             .string_ends => u32,
             .positions => Position,
             .diagnostics => unit_module.Diagnostic,
+            .declarations => unit_module.Declaration,
         };
     }
 };
@@ -109,6 +114,12 @@ comptime {
 const record_layouts = .{
     .{ Position, 12, .{ .{ "offset", 0 }, .{ "line", 4 }, .{ "column", 8 } } },
     .{ unit_module.Diagnostic, 12, .{ .{ "code", 0 }, .{ "position", 4 }, .{ "message", 8 } } },
+    .{ unit_module.Declaration, 16, .{
+        .{ "kind", 0 },
+        .{ "name", 4 },
+        .{ "scope", 8 },
+        .{ "position", 12 },
+    } },
 };
 
 comptime {
@@ -129,6 +140,7 @@ fn section_bytes(unit: *const Unit, comptime section: Section) []const u8 {
         .string_ends => unit.strings.ends,
         .positions => unit.positions,
         .diagnostics => unit.diagnostics,
+        .declarations => unit.declarations,
     };
     return std.mem.sliceAsBytes(items);
 }
@@ -262,6 +274,7 @@ pub fn load(bytes: []const u8, buffers: Buffers) Fault!Unit {
         if (!position.fits(unit.source_bytes)) return error.InvalidPosition;
     }
     try check_diagnostics(&unit);
+    try check_declarations(&unit);
     return unit;
 }
 
@@ -275,6 +288,7 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
         check_strings(unit.strings, buffers) catch @panic("a trusted unit image is bad");
         check_path(&unit) catch @panic("a trusted unit image is bad");
         check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
+        check_declarations(&unit) catch @panic("a trusted unit image is bad");
     }
     return unit;
 }
@@ -288,6 +302,7 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
     if (layout.count(.string_ends) > lengths.strings) return error.InvalidSize;
     if (layout.count(.positions) > lengths.positions) return error.InvalidSize;
     if (layout.count(.diagnostics) > unit_module.diagnostics_max) return error.InvalidSize;
+    if (layout.count(.declarations) > lengths.declarations) return error.InvalidSize;
     return .{
         // Any word: `check_path` refuses `none` and anything past the strings.
         .path = @fromBackingInt(header.path),
@@ -300,6 +315,7 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
         .positions = layout.copy(.positions, buffers.positions),
         .diagnostics = layout.copy(.diagnostics, buffers.diagnostics),
         .diagnostics_dropped = header.diagnostics_dropped,
+        .declarations = layout.copy(.declarations, buffers.declarations),
     };
 }
 
@@ -363,5 +379,29 @@ fn check_diagnostics(unit: *const Unit) Fault!void {
         if (previous != null and offset < previous.?) return error.InvalidDiagnostic;
         previous = offset;
         previous_was_file = false;
+    }
+}
+
+/// Each declaration has a known kind, a name and a position in range, and stands in the
+/// folder or in a declaration before it that can hold its kind.
+fn check_declarations(unit: *const Unit) Fault!void {
+    const declarations = unit.declarations;
+    assert(declarations.len <= std.math.maxInt(u32));
+    for (declarations, 0..) |declaration, index| {
+        const kind = std.enums.fromInt(unit_module.DeclarationKind, declaration.kind) orelse {
+            return error.InvalidDeclaration;
+        };
+        if (declaration.name.is_none()) return error.InvalidDeclaration;
+        if (declaration.name.to_int() >= unit.strings.count()) return error.InvalidDeclaration;
+        if (declaration.position.is_none()) return error.InvalidDeclaration;
+        if (declaration.position.to_int() >= unit.positions.len) return error.InvalidDeclaration;
+        var scope_kind: ?unit_module.DeclarationKind = null;
+        if (!declaration.scope.is_none()) {
+            const scope = declaration.scope.to_int();
+            if (scope >= index) return error.InvalidDeclaration;
+            // Checked already: every declaration before this one has a known kind.
+            scope_kind = declarations[scope].kind_of();
+        }
+        if (!kind.may_stand_in(scope_kind)) return error.InvalidDeclaration;
     }
 }

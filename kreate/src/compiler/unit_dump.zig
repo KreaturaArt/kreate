@@ -18,6 +18,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
     try write_strings(unit, writer);
     try write_positions(unit, writer);
     try write_diagnostics(unit, writer);
+    try write_declarations(unit, writer);
 }
 
 fn write_strings(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
@@ -59,5 +60,27 @@ fn write_diagnostics(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Er
             try writer.print("position {d}", .{diagnostic.position.to_int()});
         }
         try writer.print(" \"{f}\"\n", .{std.zig.fmtString(message)});
+    }
+}
+
+/// One line each: kind, name, scope (`folder`, or the declaration's index) and place.
+fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(unit.declarations.len <= std.math.maxInt(u32));
+    try writer.print("declarations {d}\n", .{unit.declarations.len});
+    for (unit.declarations, 0..) |declaration, index| {
+        const name = unit.strings.get(declaration.name);
+        try writer.print("  {d} {t} \"{f}\" in ", .{
+            index,
+            declaration.kind_of(),
+            std.zig.fmtString(name),
+        });
+        if (declaration.scope.is_none()) {
+            try writer.writeAll("folder");
+        } else {
+            assert(declaration.scope.to_int() < index);
+            try writer.print("{d}", .{declaration.scope.to_int()});
+        }
+        const position = unit.position(declaration.position);
+        try writer.print(" at {d}:{d}\n", .{ position.line, position.column });
     }
 }

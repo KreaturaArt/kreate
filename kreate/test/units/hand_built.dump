@@ -11,10 +11,14 @@ strings 10
   7 "expected a name"
   8 "a \"quoted\" message"
   9 "too dense to read"
-positions 2
+positions 3
   0 1:1 @0
   1 2:5 @16
+  2 1:6 @5
 diagnostics 3, 0 dropped
   0 too_dense file "too dense to read"
   1 syntax position 0 "a \"quoted\" message"
   2 syntax position 1 "expected a name"
+declarations 2
+  0 area "market" in folder at 1:6
+  1 cue "greet" in 0 at 2:5

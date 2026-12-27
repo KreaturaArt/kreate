@@ -17,6 +17,7 @@ pub const Storage = struct {
     string_slots: [lengths_max.string_slots()]u32 = undefined,
     positions: [lengths_max.positions]unit_module.Position = undefined,
     diagnostics: [unit_module.diagnostics_max]unit_module.Diagnostic = undefined,
+    declarations: [lengths_max.declarations]unit_module.Declaration = undefined,
 
     pub fn buffers(storage: *Storage, source_bytes: usize) unit_module.Buffers {
         assert(source_bytes <= source_bytes_max);
@@ -28,6 +29,7 @@ pub const Storage = struct {
             .string_slots = storage.string_slots[0..lengths.string_slots()],
             .positions = storage.positions[0..lengths.positions],
             .diagnostics = &storage.diagnostics,
+            .declarations = storage.declarations[0..lengths.declarations],
         };
     }
 };
@@ -51,6 +53,8 @@ pub fn expect_equal_units(
     const Diagnostic = unit_module.Diagnostic;
     try testing.expectEqualSlices(Diagnostic, expected.diagnostics, actual.diagnostics);
     try testing.expectEqual(expected.diagnostics_dropped, actual.diagnostics_dropped);
+    const Declaration = unit_module.Declaration;
+    try testing.expectEqualSlices(Declaration, expected.declarations, actual.declarations);
 }
 
 pub const hand_built_source =
@@ -73,6 +77,9 @@ pub fn hand_built() !unit_module.Unit {
     try builder.add_diagnostic(.syntax, cue, "expected a name");
     try builder.add_diagnostic(.syntax, first, "a \"quoted\" message");
     try builder.add_diagnostic(.too_dense, .none, "too dense to read");
+    const market = try builder.add_position(.{ .offset = 5, .line = 1, .column = 6 });
+    const area = try builder.add_declaration(.area, "market", .none, market);
+    _ = try builder.add_declaration(.cue, "greet", area, cue);
     const unit = builder.unit();
     assert(unit.strings.count() == 10);
     return unit;

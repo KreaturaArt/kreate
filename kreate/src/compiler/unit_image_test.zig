@@ -57,7 +57,7 @@ const offset_sections_count = 32;
 const offset_diagnostics_dropped = 36;
 const header_bytes = 40;
 const entry_bytes = 8;
-const sections = 4;
+const sections = 5;
 
 fn put_word(image: []u8, offset: usize, word: u32) void {
     std.mem.writeInt(u32, image[offset..][0..4], word, .little);
@@ -209,6 +209,31 @@ test "the diagnostics' faults: code, position, message, order, dropped count" {
     put_word(fresh, at + 12 + 4, 1);
     put_word(fresh, at + 24 + 4, 0);
     try testing.expectError(error.InvalidDiagnostic, load(fresh));
+}
+
+test "the declarations' faults: kind, name, position, scope" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+    // Two declarations, 16 bytes each: the area in the folder, then its cue.
+    const at: u32 = @intCast(section_start(image, 4));
+    try testing.expectEqual(@as(u32, 2), get_word(image, header_bytes + 4 * entry_bytes + 4));
+    const cases = [_]struct { offset: u32, word: u32 }{
+        .{ .offset = at, .word = 99 }, // an unknown kind
+        .{ .offset = at + 4, .word = 99 }, // a name past the strings
+        .{ .offset = at + 4, .word = 0xffff_ffff }, // no name
+        .{ .offset = at + 12, .word = 99 }, // a position past the positions
+        .{ .offset = at + 12, .word = 0xffff_ffff }, // no position
+        .{ .offset = at + 16 + 8, .word = 1 }, // the cue in itself
+        .{ .offset = at + 16 + 8, .word = 0xffff_ffff }, // a cue in the folder
+        .{ .offset = at + 8, .word = 0 }, // the area in itself, and before it
+        .{ .offset = at, .word = 2 }, // an item, not an area: no scope for the cue
+    };
+    for (cases) |case| {
+        @memcpy(fresh, image);
+        put_word(fresh, case.offset, case.word);
+        try testing.expectError(error.InvalidDeclaration, load(fresh));
+    }
 }
 
 /// Loads `image`: a named fault, or a unit whose image is `image` again.
