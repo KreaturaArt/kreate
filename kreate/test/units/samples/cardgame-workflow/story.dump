@@ -79,3 +79,7 @@ references 17
   14 answer_area "attempt_lost" from folder at 64:27
   15 event "happen" from folder at 64:4
   16 speaker "hollis" from 10 at 69:5
+variables 1
+  0 decl 0 "attempts"
+enums 0
+items 0

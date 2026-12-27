@@ -6,7 +6,9 @@
 //! - the header: `magic`, `format_version`, an endianness word, the unit's scalars and
 //!   `sections_count`;
 //! - the section table: for each section, its element size in bytes and its element count;
-//! - the sections, in table order, each padded with zeros to a multiple of 8 bytes.
+//! - the sections, in table order, each padded with zeros to a multiple of 8 bytes: the
+//!   strings, positions, diagnostics, declarations and references (`Section`), then the
+//!   structure tables in `unit_tables.Table` order.
 //!
 //! A reader takes only its own `format_version`: a unit is rebuilt from its file, never
 //! converted. `load` trusts nothing and names what is wrong (`Fault`); `load_trusted` is for
@@ -18,6 +20,8 @@ const builtin = @import("builtin");
 const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
 const unit_strings = @import("unit_strings.zig");
+const unit_tables = @import("unit_tables.zig");
+const unit_image_tables = @import("unit_image_tables.zig");
 const Unit = unit_module.Unit;
 const Position = unit_module.Position;
 const UnitLengths = unit_module.UnitLengths;
@@ -27,11 +31,12 @@ pub const magic = "KREATEUN";
 /// Goes up with every change to the header, a section or a record. 1: strings, positions.
 /// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes. 5: references. 6: the
 /// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
-pub const format_version: u32 = 9;
+/// 10: the structure tables, with variables, enums and items.
+pub const format_version: u32 = 10;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
-pub const Fault = error{
+pub const Fault = unit_image_tables.Fault || error{
     /// Not a unit image: too short for a header, or another magic.
     NotAUnitImage,
     UnsupportedFormatVersion,
@@ -98,7 +103,24 @@ const Section = enum {
     }
 };
 
-const sections_count = @typeInfo(Section).@"enum".field_names.len;
+const base_sections_count = @typeInfo(Section).@"enum".field_names.len;
+const sections_count = base_sections_count + unit_tables.tables.len;
+
+/// Each section's element type, in image order.
+const element_types: [sections_count]type = types: {
+    var types: [sections_count]type = undefined;
+    for (std.enums.values(Section), 0..) |section, index| types[index] = section.Element();
+    for (unit_tables.tables, base_sections_count..) |table, index| {
+        types[index] = table.Element();
+    }
+    break :types types;
+};
+
+const element_sizes: [sections_count]u32 = sizes: {
+    var sizes: [sections_count]u32 = undefined;
+    for (element_types, &sizes) |Element, *size| size.* = @sizeOf(Element);
+    break :sizes sizes;
+};
 
 comptime {
     assert(@sizeOf(Header) == 40);
@@ -106,8 +128,7 @@ comptime {
     assert(@sizeOf(SectionEntry) == 8);
     // Elements are copied as bytes, so they must have no padding, and a record's field order
     // must be fixed: an auto-layout struct may be reordered by any build.
-    for (std.enums.values(Section)) |section| {
-        const Element = section.Element();
+    for (element_types) |Element| {
         assert(std.meta.hasUniqueRepresentation(Element));
         switch (@typeInfo(Element)) {
             .int, .@"enum" => {},
@@ -136,6 +157,11 @@ const record_layouts = .{
         .{ "detail", 16 },
         .{ "position", 20 },
     } },
+    .{ unit_tables.Range, 8, .{ .{ "start", 0 }, .{ "count", 4 } } },
+    .{ unit_tables.CodeRange, 8, .{ .{ "start", 0 }, .{ "count", 4 } } },
+    .{ unit_tables.Variable, 12, .{ .{ "declaration", 0 }, .{ "value", 4 } } },
+    .{ unit_tables.Enum, 12, .{ .{ "declaration", 0 }, .{ "items", 4 } } },
+    .{ unit_tables.Item, 8, .{ .{ "declaration", 0 }, .{ "value", 4 } } },
 };
 
 comptime {
@@ -150,17 +176,25 @@ comptime {
     }
 }
 
-fn section_bytes(unit: *const Unit, comptime section: Section) []const u8 {
-    const items: []const section.Element() = switch (section) {
-        .string_bytes => unit.strings.bytes,
-        .string_ends => unit.strings.ends,
-        .positions => unit.positions,
-        .diagnostics => unit.diagnostics,
-        .declarations => unit.declarations,
-        .references => unit.references,
-        .reference_names => unit.reference_names,
-    };
-    return std.mem.sliceAsBytes(items);
+/// Each section's bytes, in image order.
+fn sections_bytes(unit: *const Unit) [sections_count][]const u8 {
+    var result: [sections_count][]const u8 = undefined;
+    inline for (comptime std.enums.values(Section), 0..) |section, index| {
+        const items: []const section.Element() = switch (section) {
+            .string_bytes => unit.strings.bytes,
+            .string_ends => unit.strings.ends,
+            .positions => unit.positions,
+            .diagnostics => unit.diagnostics,
+            .declarations => unit.declarations,
+            .references => unit.references,
+            .reference_names => unit.reference_names,
+        };
+        result[index] = std.mem.sliceAsBytes(items);
+    }
+    inline for (unit_tables.tables, base_sections_count..) |table, index| {
+        result[index] = std.mem.sliceAsBytes(@field(unit.tables, @tagName(table)));
+    }
+    return result;
 }
 
 fn padding_of(length: usize) usize {
@@ -182,17 +216,17 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
         .diagnostics_dropped = unit.diagnostics_dropped,
     };
     try writer.writeAll(std.mem.asBytes(&header));
-    inline for (comptime std.enums.values(Section)) |section| {
-        const bytes = section_bytes(unit, section);
+    const sections = sections_bytes(unit);
+    for (sections, element_sizes) |bytes, element_bytes| {
+        assert(bytes.len % element_bytes == 0);
         const entry: SectionEntry = .{
-            .element_bytes = @sizeOf(section.Element()),
-            .count = @intCast(bytes.len / @sizeOf(section.Element())),
+            .element_bytes = element_bytes,
+            .count = @intCast(bytes.len / element_bytes),
         };
         try writer.writeAll(std.mem.asBytes(&entry));
     }
     const zeros: [section_alignment]u8 = @splat(0);
-    inline for (comptime std.enums.values(Section)) |section| {
-        const bytes = section_bytes(unit, section);
+    for (sections) |bytes| {
         try writer.writeAll(bytes);
         try writer.writeAll(zeros[0..padding_of(bytes.len)]);
     }
@@ -201,10 +235,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
 /// The image's size in bytes, as `write` writes it.
 pub fn image_bytes(unit: *const Unit) u64 {
     var total: u64 = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
-    inline for (comptime std.enums.values(Section)) |section| {
-        const length = section_bytes(unit, section).len;
-        total += length + padding_of(length);
-    }
+    for (sections_bytes(unit)) |bytes| total += bytes.len + padding_of(bytes.len);
     assert(total % section_alignment == 0);
     return total;
 }
@@ -219,13 +250,11 @@ const Layout = struct {
         const table_end = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
         if (bytes.len < table_end) return error.ImageTruncated;
         var at: u64 = table_end;
-        inline for (comptime std.enums.values(Section), 0..) |section, position| {
+        for (element_sizes, 0..) |element_bytes, position| {
             var entry: SectionEntry = undefined;
             const entry_at = @sizeOf(Header) + position * @sizeOf(SectionEntry);
             @memcpy(std.mem.asBytes(&entry), bytes[entry_at..][0..@sizeOf(SectionEntry)]);
-            if (entry.element_bytes != @sizeOf(section.Element())) {
-                return error.SectionLayoutMismatch;
-            }
+            if (entry.element_bytes != element_bytes) return error.SectionLayoutMismatch;
             const length = @as(u64, entry.count) * entry.element_bytes;
             if (at + length > bytes.len) return error.ImageTruncated;
             layout.sections[position] = bytes[@intCast(at)..][0..@intCast(length)];
@@ -242,9 +271,13 @@ const Layout = struct {
     }
 
     fn count(layout: *const Layout, comptime section: Section) u32 {
-        const bytes = layout.sections[@backingInt(section)];
-        assert(bytes.len % @sizeOf(section.Element()) == 0);
-        return @intCast(bytes.len / @sizeOf(section.Element()));
+        return layout.count_at(@backingInt(section));
+    }
+
+    fn count_at(layout: *const Layout, position: u32) u32 {
+        const bytes = layout.sections[position];
+        assert(bytes.len % element_sizes[position] == 0);
+        return @intCast(bytes.len / element_sizes[position]);
     }
 
     /// Copies a section into `items`, which must hold it: sections may sit at any alignment
@@ -254,11 +287,36 @@ const Layout = struct {
         comptime section: Section,
         items: []section.Element(),
     ) []section.Element() {
-        const bytes = layout.sections[@backingInt(section)];
-        const length = layout.count(section);
+        return layout.copy_at(@backingInt(section), section.Element(), items);
+    }
+
+    fn copy_at(
+        layout: *const Layout,
+        comptime position: u32,
+        comptime Element: type,
+        items: []Element,
+    ) []Element {
+        comptime assert(element_types[position] == Element);
+        const bytes = layout.sections[position];
+        const length = layout.count_at(position);
         assert(length <= items.len);
         @memcpy(std.mem.sliceAsBytes(items[0..length]), bytes);
         return items[0..length];
+    }
+
+    /// Copies the tables into `buffers`, each no longer than `lengths` allows.
+    fn copy_tables(
+        layout: *const Layout,
+        buffers: *const unit_tables.Buffers,
+        lengths: unit_tables.Lengths,
+    ) Fault!unit_tables.Tables {
+        var result: unit_tables.Tables = undefined;
+        inline for (unit_tables.tables, base_sections_count..) |table, position| {
+            if (layout.count_at(position) > lengths.get(table)) return error.InvalidSize;
+            const buffer = @field(buffers, @tagName(table));
+            @field(result, @tagName(table)) = layout.copy_at(position, table.Element(), buffer);
+        }
+        return result;
     }
 };
 
@@ -294,6 +352,7 @@ pub fn load(bytes: []const u8, buffers: Buffers) Fault!Unit {
     try check_diagnostics(&unit);
     try check_declarations(&unit);
     try check_references(&unit);
+    try unit_image_tables.check(&unit);
     return unit;
 }
 
@@ -309,6 +368,7 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
         check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
         check_declarations(&unit) catch @panic("a trusted unit image is bad");
         check_references(&unit) catch @panic("a trusted unit image is bad");
+        unit_image_tables.check(&unit) catch @panic("a trusted unit image is bad");
     }
     return unit;
 }
@@ -340,6 +400,7 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
         .declarations = layout.copy(.declarations, buffers.declarations),
         .references = layout.copy(.references, buffers.references),
         .reference_names = layout.copy(.reference_names, buffers.reference_names),
+        .tables = try layout.copy_tables(&buffers.tables, lengths.tables),
     };
 }
 

@@ -222,21 +222,21 @@ fn check_values(
     builder: *Builder,
     items: []const ast.NodeIndex,
 ) Error!void {
-    const Slot = struct { value: i64, item: DeclarationIndex };
+    const Slot = struct { value: i32, item: DeclarationIndex };
     const slots_count = 2 * limits.items_per_enum_max;
     var slots: [slots_count]Slot = @splat(.{ .value = 0, .item = .none });
-    // A value too large to read stops the count until the next written value.
-    var value: ?i64 = 0;
+    var value: ?i32 = 0;
     for (items[0..@min(items.len, limits.items_per_enum_max)]) |item| {
-        const node = tree.node(item);
-        assert(node.tag == .enum_item);
-        value = if (node.data.lhs == ast.none)
-            (if (value) |previous| std.math.add(i64, previous, 1) catch null else null)
-        else
-            written_value(tree, node);
+        const counted = value != null;
+        value = item_value(tree, item, value);
         const declared = node_declarations[item];
-        const known = value orelse continue;
         if (declared.is_none()) continue;
+        const known = value orelse {
+            // A value out of range stops the count until the next written value.
+            const written = tree.node_data[item].lhs != ast.none;
+            if (written or counted) try add_out_of_range(builder, declared);
+            continue;
+        };
         var slot: u32 = @truncate(std.hash.Wyhash.hash(0, std.mem.asBytes(&known)));
         slot %= slots_count;
         var probes: u32 = 0;
@@ -253,19 +253,37 @@ fn check_values(
     }
 }
 
-/// `= [-] INT`, or null when it doesn't fit an `i64`.
-fn written_value(tree: *const ast.Ast, node: ast.Node) ?i64 {
-    assert(node.tag == .enum_item and node.data.lhs != ast.none);
+/// An item's value: `= [-] INT`, or the one before it (`previous`) plus one, the first item
+/// counting from 0. Null when it isn't a whole number (32 bits, spec §6.3) or `previous`
+/// wasn't.
+pub fn item_value(tree: *const ast.Ast, item: ast.NodeIndex, previous: ?i32) ?i32 {
+    const node = tree.node(item);
+    assert(node.tag == .enum_item);
+    if (node.data.lhs == ast.none) {
+        const before = previous orelse return null;
+        return std.math.add(i32, before, 1) catch null;
+    }
     const digits = tree.token_text(node.data.lhs);
     const magnitude = std.fmt.parseInt(i64, digits, 10) catch return null;
-    return if (node.data.rhs == ast.none) magnitude else -magnitude;
+    const value = if (node.data.rhs == ast.none) magnitude else -magnitude;
+    return std.math.cast(i32, value);
+}
+
+fn add_out_of_range(builder: *Builder, item: DeclarationIndex) Error!void {
+    const declaration = builder.buffers.declarations[item.to_int()];
+    assert(declaration.kind_of() == .item);
+    const message = std.fmt.comptimePrint("an item's value is a whole number, from {d} to {d}", .{
+        std.math.minInt(i32),
+        std.math.maxInt(i32),
+    });
+    try builder.add_diagnostic(.limit, declaration.position, message);
 }
 
 fn add_repeated_value(
     builder: *Builder,
     item: DeclarationIndex,
     first: DeclarationIndex,
-    value: i64,
+    value: i32,
 ) Error!void {
     assert(first.to_int() < item.to_int());
     const declarations = builder.buffers.declarations;
@@ -284,7 +302,7 @@ fn write_repeated(
     writer: *std.Io.Writer,
     name: []const u8,
     earlier: []const u8,
-    value: i64,
+    value: i32,
     place: unit_module.Position,
 ) std.Io.Writer.Error!void {
     try write_quoted(writer, ".", name);

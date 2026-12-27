@@ -8,13 +8,16 @@
 //! position (line, column and byte offset), so a unit's errors print without the source.
 //!
 //! The sections so far: the string table (unit_strings.zig), the positions, the diagnostics,
-//! the declarations and the references. Each later step of M2 adds its own.
+//! the declarations, the references and the structure tables (unit_tables.zig). Each later
+//! step of M2 adds its own.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const core = @import("core");
 const limits = core.limits;
 const unit_strings = @import("unit_strings.zig");
+pub const unit_tables = @import("unit_tables.zig");
+pub const Table = unit_tables.Table;
 
 pub const StringId = unit_strings.StringId;
 pub const Strings = unit_strings.Strings;
@@ -239,6 +242,7 @@ pub const Unit = struct {
     references: []const Reference,
     /// The references' paths, one after the other.
     reference_names: []const StringId,
+    tables: unit_tables.Tables,
 
     pub fn path_text(unit: *const Unit) []const u8 {
         assert(unit.path.to_int() < unit.strings.count());
@@ -263,6 +267,7 @@ pub const UnitLengths = struct {
     declarations: u32,
     references: u32,
     reference_names: u32,
+    tables: unit_tables.Lengths,
 
     pub const base = 64;
 
@@ -277,6 +282,7 @@ pub const UnitLengths = struct {
             .declarations = source_bytes / 2 + base,
             .references = source_bytes / 2 + base,
             .reference_names = source_bytes / 2 + base,
+            .tables = unit_tables.lengths_of(source_bytes),
         };
         // A declaration, a reference and a diagnostic have one position each.
         lengths.positions = lengths.declarations + lengths.references + diagnostics_max;
@@ -301,6 +307,7 @@ pub const Buffers = struct {
     declarations: []Declaration,
     references: []Reference,
     reference_names: []StringId,
+    tables: unit_tables.Buffers,
 
     pub fn fit(buffers: *const Buffers, lengths: UnitLengths) bool {
         return buffers.string_bytes.len >= lengths.string_bytes and
@@ -310,12 +317,19 @@ pub const Buffers = struct {
             buffers.declarations.len >= lengths.declarations and
             buffers.references.len >= lengths.references and
             buffers.reference_names.len >= lengths.reference_names and
-            buffers.diagnostics.len >= diagnostics_max;
+            buffers.diagnostics.len >= diagnostics_max and
+            unit_tables.fit(&buffers.tables, lengths.tables);
     }
 };
 
 pub const Error = unit_strings.Builder.Error ||
-    error{ PathTooLong, PositionBufferFull, DeclarationBufferFull, ReferenceBufferFull };
+    error{
+        PathTooLong,
+        PositionBufferFull,
+        DeclarationBufferFull,
+        ReferenceBufferFull,
+        TableBufferFull,
+    };
 
 /// Fills a unit's sections; nothing is allocated.
 pub const Builder = struct {
@@ -331,6 +345,7 @@ pub const Builder = struct {
     reference_names_count: u32 = 0,
     diagnostics_count: u32 = 0,
     diagnostics_dropped: u32 = 0,
+    table_counts: unit_tables.Lengths = .initFill(0),
 
     pub fn init(buffers: Buffers, path: []const u8, source: []const u8) Error!Builder {
         assert(source.len <= limits.file_bytes_max);
@@ -457,6 +472,29 @@ pub const Builder = struct {
         return .from_int(builder.references_count - 1);
     }
 
+    /// Adds `record` to `table`, after the records before it, and gives its index.
+    pub fn add_record(
+        builder: *Builder,
+        comptime table: Table,
+        record: table.Element(),
+    ) Error!u32 {
+        const buffer = @field(builder.buffers.tables, @tagName(table));
+        const count = builder.table_counts.get(table);
+        assert(count <= buffer.len);
+        if (count == buffer.len) return error.TableBufferFull;
+        buffer[count] = record;
+        builder.table_counts.set(table, count + 1);
+        assert(builder.table_counts.get(table) <= buffer.len);
+        return count;
+    }
+
+    /// How many records `table` holds so far: the index the next one gets.
+    pub fn records_count(builder: *const Builder, comptime table: Table) u32 {
+        const count = builder.table_counts.get(table);
+        assert(count <= @field(builder.buffers.tables, @tagName(table)).len);
+        return count;
+    }
+
     /// Counts `count` diagnostics past the cap, which were not added: kept, they would only
     /// be counted (`add_diagnostic`).
     pub fn add_dropped(builder: *Builder, count: u32) void {
@@ -494,6 +532,7 @@ pub const Builder = struct {
             .declarations = builder.buffers.declarations[0..builder.declarations_count],
             .references = builder.buffers.references[0..builder.references_count],
             .reference_names = builder.buffers.reference_names[0..names_used],
+            .tables = unit_tables.slice(&builder.buffers.tables, builder.table_counts),
         };
     }
 };
@@ -513,6 +552,7 @@ const TestStorage = struct {
     declarations: [lengths.declarations]Declaration = undefined,
     references: [lengths.references]Reference = undefined,
     reference_names: [lengths.reference_names]StringId = undefined,
+    tables: unit_tables.Storage(lengths.tables) = undefined,
 
     fn buffers(storage: *TestStorage) Buffers {
         return .{
@@ -524,6 +564,7 @@ const TestStorage = struct {
             .declarations = &storage.declarations,
             .references = &storage.references,
             .reference_names = &storage.reference_names,
+            .tables = unit_tables.buffers_of(&storage.tables, lengths.tables),
         };
     }
 };

@@ -114,3 +114,7 @@ references 34
   31 value "chosen" from 5 at 54:32
   32 call "deck_count" from 5, 1 arguments at 54:40
   33 value "chosen" from 5 at 54:51
+variables 1
+  0 decl 0 "embers_rests"
+enums 0
+items 0

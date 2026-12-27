@@ -87,3 +87,7 @@ references 25
   22 history "talk_mara" from 4 at 77:25
   23 speaker "mara" from 4 at 77:41
   24 speaker "mara" from 4 at 78:15
+variables 1
+  0 decl 2 "trust"
+enums 0
+items 0

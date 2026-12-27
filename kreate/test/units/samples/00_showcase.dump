@@ -203,3 +203,15 @@ references 49
   46 value "who" from 27 at 72:37
   47 item "pepper" from 27 at 72:44
   48 speaker "wren" from 30 at 78:9
+variables 5
+  0 decl 5 "coins"
+  1 decl 6 "carrying"
+  2 decl 7 "asked"
+  3 decl 24 "offer"
+  4 decl 28 "who"
+enums 1
+  0 decl 0 "Spice" items 0+3
+items 3
+  0 decl 1 "saffron" = 1
+  1 decl 2 "pepper" = 2
+  2 decl 3 "clove" = -1

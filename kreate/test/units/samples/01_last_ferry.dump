@@ -97,3 +97,6 @@ references 18
   15 go "boarding" from 14 at 191:12
   16 value "clerk"."ticket" from 16 at 202:8
   17 history "boarding"."rail" from 16 at 202:32
+variables 0
+enums 0
+items 0

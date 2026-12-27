@@ -6,6 +6,7 @@ const assert = std.debug.assert;
 const unit_module = @import("unit.zig");
 const unit_dump = @import("unit_dump.zig");
 const UnitLengths = unit_module.UnitLengths;
+const unit_tables = unit_module.unit_tables;
 
 /// The longest source the unit tests build from: the samples, the fuzz inputs.
 pub const source_bytes_max = 16 * 1024;
@@ -20,6 +21,7 @@ pub const Storage = struct {
     declarations: [lengths_max.declarations]unit_module.Declaration = undefined,
     references: [lengths_max.references]unit_module.Reference = undefined,
     reference_names: [lengths_max.reference_names]unit_module.StringId = undefined,
+    tables: unit_tables.Storage(lengths_max.tables) = undefined,
 
     pub fn buffers(storage: *Storage, source_bytes: usize) unit_module.Buffers {
         assert(source_bytes <= source_bytes_max);
@@ -34,6 +36,7 @@ pub const Storage = struct {
             .declarations = storage.declarations[0..lengths.declarations],
             .references = storage.references[0..lengths.references],
             .reference_names = storage.reference_names[0..lengths.reference_names],
+            .tables = unit_tables.buffers_of(&storage.tables, lengths.tables),
         };
     }
 };
@@ -63,6 +66,12 @@ pub fn expect_equal_units(
     try testing.expectEqualSlices(Reference, expected.references, actual.references);
     const StringId = unit_module.StringId;
     try testing.expectEqualSlices(StringId, expected.reference_names, actual.reference_names);
+    inline for (unit_tables.tables) |table| {
+        const name = @tagName(table);
+        const Record = table.Element();
+        const records = @field(expected.tables, name);
+        try testing.expectEqualSlices(Record, records, @field(actual.tables, name));
+    }
 }
 
 pub const hand_built_source =

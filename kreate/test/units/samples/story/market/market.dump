@@ -346,3 +346,13 @@ references 96
   93 use "give" from 45, 1 arguments at 281:9
   94 item "roll" from 45 at 281:14
   95 speaker "hilde" from 45 at 282:9
+variables 2
+  0 decl 5 "feud"
+  1 decl 6 "sided"
+enums 1
+  0 decl 0 "Side" items 0+4
+items 4
+  0 decl 1 "undecided" = 1
+  1 decl 2 "wren" = 2
+  2 decl 3 "oskar" = 3
+  3 decl 4 "neither" = 4

@@ -6,6 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const unit_module = @import("unit.zig");
 const Unit = unit_module.Unit;
+const unit_dump_tables = @import("unit_dump_tables.zig");
 
 pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
     assert(unit.strings.count() >= 1);
@@ -20,6 +21,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
     try write_diagnostics(unit, writer);
     try write_declarations(unit, writer);
     try write_references(unit, writer);
+    try unit_dump_tables.write(unit, writer);
 }
 
 fn write_strings(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {

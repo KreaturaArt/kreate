@@ -256,3 +256,11 @@ references 59
   56 value "deaths" from 40 at 167:13
   57 speaker "wick" from 40 at 167:25
   58 speaker "wick" from 40 at 168:11
+variables 5
+  0 decl 0 "deaths"
+  1 decl 1 "keepsake_name"
+  2 decl 2 "chosen"
+  3 decl 26 "trust"
+  4 decl 33 "spent"
+enums 0
+items 0

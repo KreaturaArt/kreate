@@ -8,6 +8,7 @@ const unit_module = @import("unit.zig");
 const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
 const sample_testing = @import("sample_testing.zig");
+const build_testing = @import("unit_build_testing.zig");
 const Unit = unit_module.Unit;
 
 const source = unit_testing.hand_built_source;
@@ -57,7 +58,6 @@ const offset_sections_count = 32;
 const offset_diagnostics_dropped = 36;
 const header_bytes = 40;
 const entry_bytes = 8;
-const sections = 7;
 
 fn put_word(image: []u8, offset: usize, word: u32) void {
     std.mem.writeInt(u32, image[offset..][0..4], word, .little);
@@ -70,7 +70,7 @@ fn get_word(image: []const u8, offset: usize) u32 {
 /// Where section `index`'s first byte is: after the header, the table and the sections
 /// before it, each padded to 8.
 fn section_start(image: []const u8, index: usize) usize {
-    var at: usize = header_bytes + sections * entry_bytes;
+    var at: usize = header_bytes + get_word(image, offset_sections_count) * entry_bytes;
     for (0..index) |before| {
         const entry = header_bytes + before * entry_bytes;
         const length = get_word(image, entry) * get_word(image, entry + 4);
@@ -234,6 +234,58 @@ test "the declarations' faults: kind, name, position, scope" {
         put_word(fresh, case.offset, case.word);
         try testing.expectError(error.InvalidDeclaration, load(fresh));
     }
+}
+
+/// The sections before the tables (unit_image.Section).
+const base_sections = 7;
+
+/// Where record `index` of `table` starts in `image`.
+fn record_start(image: []const u8, table: unit_module.Table, index: u32) u32 {
+    const position = base_sections + @as(u32, @backingInt(table));
+    const entry = header_bytes + position * entry_bytes;
+    assert(index < get_word(image, entry + 4));
+    return @intCast(section_start(image, position) + index * get_word(image, entry));
+}
+
+const Case = struct { table: unit_module.Table, record: u32, word: u32, value: u32 };
+
+/// Each case's word of its record, set to its value, is `fault`.
+fn expect_table_faults(image: []const u8, cases: []const Case, fault: unit_image.Fault) !void {
+    const fresh = image_buffer[image.len..][0..image.len];
+    for (cases) |case| {
+        @memcpy(fresh, image);
+        put_word(fresh, record_start(image, case.table, case.record) + case.word * 4, case.value);
+        testing.expectError(fault, load(fresh)) catch |failure| {
+            std.debug.print("case {any}\n", .{case});
+            return failure;
+        };
+    }
+}
+
+test "the variables', enums' and items' faults" {
+    const tables_source = "enum Tide: .low = 1, .high\nenum Lamp: .dark\nvar t = .low\n";
+    // Declarations: 0 Tide, 1 low, 2 high, 3 Lamp, 4 dark, 5 t.
+    const unit = try build_testing.build("a.krt", tables_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    try expect_table_faults(image, &.{
+        .{ .table = .variables, .record = 0, .word = 0, .value = 0 }, // an enum
+        .{ .table = .variables, .record = 0, .word = 0, .value = 99 }, // past the declarations
+        .{ .table = .variables, .record = 0, .word = 0, .value = 0xffff_ffff }, // none
+        .{ .table = .variables, .record = 0, .word = 2, .value = 1 }, // code
+    }, error.InvalidVariable);
+    try expect_table_faults(image, &.{
+        .{ .table = .enums, .record = 0, .word = 0, .value = 5 }, // a variable
+        .{ .table = .enums, .record = 0, .word = 1, .value = 1 }, // not where the items start
+        .{ .table = .enums, .record = 1, .word = 2, .value = 2 }, // past the items
+        .{ .table = .enums, .record = 1, .word = 2, .value = 0 }, // an item no enum holds
+    }, error.InvalidEnum);
+    try expect_table_faults(image, &.{
+        .{ .table = .items, .record = 0, .word = 0, .value = 3 }, // an enum
+        .{ .table = .items, .record = 0, .word = 0, .value = 4 }, // an item of another enum
+        .{ .table = .items, .record = 2, .word = 0, .value = 0xffff_ffff }, // none
+    }, error.InvalidItem);
 }
 
 test "the references' faults: form, path, scope, detail, position" {

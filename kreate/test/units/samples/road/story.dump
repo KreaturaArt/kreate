@@ -166,3 +166,9 @@ references 39
   36 answer_area "run_lost" from folder at 123:23
   37 event "happen" from folder at 123:4
   38 speaker "cartographer" from 24 at 128:5
+variables 3
+  0 decl 0 "runs"
+  1 decl 13 "kind"
+  2 decl 20 "spent"
+enums 0
+items 0

@@ -98,6 +98,22 @@ test "items count on from the item before, and a repeated value is an error" {
     );
 }
 
+test "an item's value is a 32-bit whole number, written or counted" {
+    try expect_diagnostics("enum A: .a = 2147483647, .b = -2147483648\n", "");
+    try expect_diagnostics("enum A: .a = 2147483648, .b, .c = 1, .d\n",
+        \\a.krt:1:9: an item's value is a whole number, from -2147483648 to 2147483647
+        \\
+    );
+    try expect_diagnostics("enum A: .a = 2147483647, .b, .c\n",
+        \\a.krt:1:26: an item's value is a whole number, from -2147483648 to 2147483647
+        \\
+    );
+    try expect_diagnostics("enum A: .a = -2147483649\n",
+        \\a.krt:1:9: an item's value is a whole number, from -2147483648 to 2147483647
+        \\
+    );
+}
+
 test "an enum holds at most 1024 items" {
     const head = "enum Many: ";
     var buffer: [head.len + 8 * (limits.items_per_enum_max + 1)]u8 = undefined;

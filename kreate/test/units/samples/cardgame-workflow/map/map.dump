@@ -144,3 +144,8 @@ references 38
   35 target "fires_rested" from 13 at 93:9
   36 use "apply" from 13, 1 arguments at 94:9
   37 item "rest_by_fire" from 13 at 94:15
+variables 2
+  0 decl 0 "fires_rested"
+  1 decl 5 "kind"
+enums 0
+items 0

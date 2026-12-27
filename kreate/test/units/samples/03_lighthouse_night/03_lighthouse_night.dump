@@ -628,3 +628,43 @@ references 215
   212 value "room_below" from 50 at 306:15
   213 target "here" from 50 at 307:9
   214 value "room_below" from 50 at 307:16
+variables 10
+  0 decl 27 "here"
+  1 decl 28 "mara_at"
+  2 decl 29 "tobin_at"
+  3 decl 30 "tide"
+  4 decl 31 "lamp"
+  5 decl 32 "carrying"
+  6 decl 33 "kitchen_holds"
+  7 decl 34 "gallery_holds"
+  8 decl 35 "known"
+  9 decl 36 "told"
+enums 6
+  0 decl 0 "Room" items 0+4
+  1 decl 5 "Person" items 4+2
+  2 decl 8 "Item" items 6+4
+  3 decl 13 "Lamp" items 10+3
+  4 decl 17 "Tide" items 13+4
+  5 decl 22 "Clue" items 17+4
+items 21
+  0 decl 1 "kitchen" = 1
+  1 decl 2 "stairs" = 2
+  2 decl 3 "lamp_room" = 3
+  3 decl 4 "gallery" = 4
+  4 decl 6 "Mara" = 1
+  5 decl 7 "Tobin" = 2
+  6 decl 9 "matches" = 1
+  7 decl 10 "oil_can" = 2
+  8 decl 11 "logbook" = 3
+  9 decl 12 "spyglass" = 4
+  10 decl 14 "dark" = 1
+  11 decl 15 "lit" = 2
+  12 decl 16 "bright" = 3
+  13 decl 18 "low" = 1
+  14 decl 19 "rising" = 2
+  15 decl 20 "high" = 3
+  16 decl 21 "falling" = 4
+  17 decl 23 "heard_bell" = 1
+  18 decl 24 "saw_ship" = 2
+  19 decl 25 "ship_signalling" = 3
+  20 decl 26 "ship_drifting" = 4

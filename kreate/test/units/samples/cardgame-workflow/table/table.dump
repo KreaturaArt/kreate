@@ -90,3 +90,8 @@ references 23
   20 speaker "hollis" from 5 at 50:11
   21 value "spent"."name" from 5 at 50:28
   22 speaker "hollis" from 5 at 51:11
+variables 2
+  0 decl 2 "opening"
+  1 decl 6 "spent"
+enums 0
+items 0

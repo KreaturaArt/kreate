@@ -142,3 +142,8 @@ references 36
   33 speaker "brute" from 14 at 105:15
   34 speaker "brute" from 14 at 106:11
   35 speaker "brute" from 14 at 107:11
+variables 2
+  0 decl 0 "pool_looks"
+  1 decl 4 "found"
+enums 0
+items 0

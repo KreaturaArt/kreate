@@ -485,3 +485,27 @@ references 146
   143 call "coin_text" from 58, 1 arguments at 302:25
   144 value "coins" from 58 at 302:35
   145 value "stall_name" from 58 at 307:26
+variables 13
+  0 decl 8 "day"
+  1 decl 9 "coins"
+  2 decl 10 "stock"
+  3 decl 11 "reputation"
+  4 decl 12 "weather_mood"
+  5 decl 13 "sells_spice"
+  6 decl 14 "sold_out_once"
+  7 decl 15 "best_buyer"
+  8 decl 16 "customers_today"
+  9 decl 47 "who"
+  10 decl 48 "budget"
+  11 decl 49 "spice"
+  12 decl 50 "offer"
+enums 2
+  0 decl 0 "Spice" items 0+2
+  1 decl 3 "Customer" items 2+4
+items 6
+  0 decl 1 "pepper" = 1
+  1 decl 2 "saffron" = 2
+  2 decl 4 "nobody" = 1
+  3 decl 5 "ned" = 2
+  4 decl 6 "pip" = 3
+  5 decl 7 "lady_ash" = 4

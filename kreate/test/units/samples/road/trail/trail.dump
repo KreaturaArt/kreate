@@ -75,3 +75,6 @@ references 16
   13 value "outcomes"."rest_by_fire"."gain_hp" from 6 at 59:34
   14 use "apply" from 6, 1 arguments at 60:9
   15 item "rest_by_fire" from 6 at 60:15
+variables 0
+enums 0
+items 0
