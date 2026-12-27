@@ -11,6 +11,8 @@ pub const line_text = @import("line_text.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
 pub const diagnostics = @import("diagnostics.zig");
+pub const unit = @import("unit.zig");
+pub const unit_image = @import("unit_image.zig");
 
 comptime {
     _ = core.limits;
@@ -33,4 +35,6 @@ test {
     _ = @import("diagnostics_test.zig");
     _ = @import("unit_strings.zig");
     _ = @import("unit.zig");
+    _ = @import("unit_image.zig");
+    _ = @import("unit_image_test.zig");
 }

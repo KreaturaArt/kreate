@@ -1,0 +1,312 @@
+//! A unit as bytes, after inkz `src/core/program_image.zig`: what the Godot importer stores
+//! per file. A unit holds only indices into its own sections, so its sections are the whole
+//! unit, and loading is copying and checking, without parsing.
+//!
+//! Layout, all little-endian:
+//! - the header: `magic`, `format_version`, an endianness word, the unit's scalars and
+//!   `sections_count`;
+//! - the section table: for each section, its element size in bytes and its element count;
+//! - the sections, in table order, each padded with zeros to a multiple of 8 bytes.
+//!
+//! A reader takes only its own `format_version`: a unit is rebuilt from its file, never
+//! converted. `load` trusts nothing and names what is wrong (`Fault`); `load_trusted` is for
+//! images this build wrote itself.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const builtin = @import("builtin");
+const limits = @import("core").limits;
+const unit_module = @import("unit.zig");
+const unit_strings = @import("unit_strings.zig");
+const Unit = unit_module.Unit;
+const Position = unit_module.Position;
+const UnitLengths = unit_module.UnitLengths;
+const Buffers = unit_module.Buffers;
+
+pub const magic = "KREATEUN";
+/// Goes up with every change to the header, a section or a record. 1: strings, positions.
+pub const format_version: u32 = 1;
+const endianness_word: u32 = 0x0102_0304;
+const section_alignment = 8;
+
+pub const Fault = error{
+    /// Not a unit image: too short for a header, or another magic.
+    NotAUnitImage,
+    UnsupportedFormatVersion,
+    UnsupportedEndianness,
+    /// A section count or element size differs from this build's.
+    SectionLayoutMismatch,
+    /// The image is shorter than its sections say, or longer.
+    ImageTruncated,
+    /// A source size over the file limit, or a section longer than such a source can need.
+    InvalidSize,
+    /// String ends out of order or past the bytes, bytes that aren't UTF-8, or a duplicate.
+    InvalidStrings,
+    /// The path is no string of the table, empty, or too long.
+    InvalidPath,
+    /// A position that can't stand in a source of the unit's size.
+    InvalidPosition,
+};
+
+const Header = extern struct {
+    magic: [8]u8,
+    format_version: u32,
+    endianness: u32,
+    source_hash: u64,
+    source_bytes: u32,
+    path: u32,
+    sections_count: u32,
+    reserved: u32 = 0,
+};
+
+const SectionEntry = extern struct { element_bytes: u32, count: u32 };
+
+/// Every section, in image order.
+const Section = enum {
+    string_bytes,
+    string_ends,
+    positions,
+
+    fn Element(comptime section: Section) type {
+        return switch (section) {
+            .string_bytes => u8,
+            .string_ends => u32,
+            .positions => Position,
+        };
+    }
+};
+
+const sections_count = @typeInfo(Section).@"enum".field_names.len;
+
+comptime {
+    assert(@sizeOf(Header) == 40);
+    assert(@offsetOf(Header, "source_hash") == 16);
+    assert(@sizeOf(SectionEntry) == 8);
+    // Elements are copied as bytes, so they must have no padding, and a record's field order
+    // must be fixed: an auto-layout struct may be reordered by any build.
+    for (std.enums.values(Section)) |section| {
+        const Element = section.Element();
+        assert(std.meta.hasUniqueRepresentation(Element));
+        switch (@typeInfo(Element)) {
+            .int => {},
+            .@"struct" => |info| assert(info.layout == .@"extern"),
+            else => unreachable,
+        }
+    }
+}
+
+/// Each record's fields, in order, with their byte offsets. Changing one changes the format,
+/// and `format_version`.
+const record_layouts = .{
+    .{ Position, 12, .{ .{ "offset", 0 }, .{ "line", 4 }, .{ "column", 8 } } },
+};
+
+comptime {
+    for (record_layouts) |record| {
+        const Record = record[0];
+        assert(@sizeOf(Record) == record[1]);
+        assert(std.meta.fieldNames(Record).len == record[2].len);
+        for (record[2], std.meta.fieldNames(Record)) |field, name| {
+            assert(std.mem.eql(u8, field[0], name));
+            assert(@offsetOf(Record, field[0]) == field[1]);
+        }
+    }
+}
+
+fn section_bytes(unit: *const Unit, comptime section: Section) []const u8 {
+    const items: []const section.Element() = switch (section) {
+        .string_bytes => unit.strings.bytes,
+        .string_ends => unit.strings.ends,
+        .positions => unit.positions,
+    };
+    return std.mem.sliceAsBytes(items);
+}
+
+fn padding_of(length: usize) usize {
+    return std.mem.alignForward(usize, length, section_alignment) - length;
+}
+
+/// Writes `unit` as an image. The same unit always gives the same bytes.
+pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    comptime assert(builtin.cpu.arch.endian() == .little);
+    assert(unit.path.to_int() < unit.strings.count());
+    const header: Header = .{
+        .magic = magic.*,
+        .format_version = format_version,
+        .endianness = endianness_word,
+        .source_hash = unit.source_hash,
+        .source_bytes = unit.source_bytes,
+        .path = unit.path.to_int(),
+        .sections_count = sections_count,
+    };
+    try writer.writeAll(std.mem.asBytes(&header));
+    inline for (comptime std.enums.values(Section)) |section| {
+        const bytes = section_bytes(unit, section);
+        const entry: SectionEntry = .{
+            .element_bytes = @sizeOf(section.Element()),
+            .count = @intCast(bytes.len / @sizeOf(section.Element())),
+        };
+        try writer.writeAll(std.mem.asBytes(&entry));
+    }
+    const zeros: [section_alignment]u8 = @splat(0);
+    inline for (comptime std.enums.values(Section)) |section| {
+        const bytes = section_bytes(unit, section);
+        try writer.writeAll(bytes);
+        try writer.writeAll(zeros[0..padding_of(bytes.len)]);
+    }
+}
+
+/// The image's size in bytes, as `write` writes it.
+pub fn image_bytes(unit: *const Unit) u64 {
+    var total: u64 = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
+    inline for (comptime std.enums.values(Section)) |section| {
+        const length = section_bytes(unit, section).len;
+        total += length + padding_of(length);
+    }
+    assert(total % section_alignment == 0);
+    return total;
+}
+
+/// Where each section's bytes are in an image, once its header and table were checked.
+const Layout = struct {
+    header: Header,
+    sections: [sections_count][]const u8,
+
+    fn of(bytes: []const u8) Fault!Layout {
+        var layout: Layout = .{ .header = try read_header(bytes), .sections = undefined };
+        const table_end = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
+        if (bytes.len < table_end) return error.ImageTruncated;
+        var at: u64 = table_end;
+        inline for (comptime std.enums.values(Section), 0..) |section, position| {
+            var entry: SectionEntry = undefined;
+            const entry_at = @sizeOf(Header) + position * @sizeOf(SectionEntry);
+            @memcpy(std.mem.asBytes(&entry), bytes[entry_at..][0..@sizeOf(SectionEntry)]);
+            if (entry.element_bytes != @sizeOf(section.Element())) {
+                return error.SectionLayoutMismatch;
+            }
+            const length = @as(u64, entry.count) * entry.element_bytes;
+            if (at + length > bytes.len) return error.ImageTruncated;
+            layout.sections[position] = bytes[@intCast(at)..][0..@intCast(length)];
+            at += length + padding_of(@intCast(length));
+        }
+        if (at != bytes.len) return error.ImageTruncated;
+        return layout;
+    }
+
+    fn count(layout: *const Layout, comptime section: Section) u32 {
+        const bytes = layout.sections[@backingInt(section)];
+        assert(bytes.len % @sizeOf(section.Element()) == 0);
+        return @intCast(bytes.len / @sizeOf(section.Element()));
+    }
+
+    /// Copies a section into `items`, which must hold it: sections may sit at any alignment
+    /// in the caller's bytes, so they are copied as bytes.
+    fn copy(
+        layout: *const Layout,
+        comptime section: Section,
+        items: []section.Element(),
+    ) []section.Element() {
+        const bytes = layout.sections[@backingInt(section)];
+        const length = layout.count(section);
+        assert(length <= items.len);
+        @memcpy(std.mem.sliceAsBytes(items[0..length]), bytes);
+        return items[0..length];
+    }
+};
+
+fn read_header(bytes: []const u8) Fault!Header {
+    if (bytes.len < @sizeOf(Header)) return error.NotAUnitImage;
+    var header: Header = undefined;
+    @memcpy(std.mem.asBytes(&header), bytes[0..@sizeOf(Header)]);
+    if (!std.mem.eql(u8, &header.magic, magic)) return error.NotAUnitImage;
+    if (header.endianness != endianness_word) return error.UnsupportedEndianness;
+    if (header.format_version != format_version) return error.UnsupportedFormatVersion;
+    if (header.sections_count != sections_count) return error.SectionLayoutMismatch;
+    return header;
+}
+
+/// The size of the source an image was built from, so a caller sizes its buffers
+/// (`UnitLengths.of`) before `load`.
+pub fn source_bytes_of(bytes: []const u8) Fault!u32 {
+    const header = try read_header(bytes);
+    if (header.source_bytes > limits.file_bytes_max) return error.InvalidSize;
+    return header.source_bytes;
+}
+
+/// Loads a unit from an image into `buffers`, which hold `UnitLengths.of` its source size.
+/// Everything is checked; the unit's slices point into `buffers`.
+pub fn load(bytes: []const u8, buffers: Buffers) Fault!Unit {
+    const layout = try Layout.of(bytes);
+    const unit = try copy_sections(&layout, buffers);
+    try check_strings(unit.strings, buffers);
+    try check_path(&unit);
+    for (unit.positions) |position| {
+        if (!position.fits(unit.source_bytes)) return error.InvalidPosition;
+    }
+    return unit;
+}
+
+/// Loads an image this build wrote itself: the header and section table are checked as
+/// `load` checks them, the contents are trusted. Safe builds still check them and panic on
+/// a bad one. Use `load` for anything read from outside the build.
+pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
+    const layout = try Layout.of(bytes);
+    const unit = try copy_sections(&layout, buffers);
+    if (std.debug.runtime_safety) {
+        check_strings(unit.strings, buffers) catch @panic("a trusted unit image is bad");
+        check_path(&unit) catch @panic("a trusted unit image is bad");
+    }
+    return unit;
+}
+
+fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
+    const header = layout.header;
+    if (header.source_bytes > limits.file_bytes_max) return error.InvalidSize;
+    const lengths: UnitLengths = .of(header.source_bytes);
+    assert(buffers.fit(lengths));
+    if (layout.count(.string_bytes) > lengths.string_bytes) return error.InvalidSize;
+    if (layout.count(.string_ends) > lengths.strings) return error.InvalidSize;
+    if (layout.count(.positions) > lengths.positions) return error.InvalidSize;
+    return .{
+        // Any word: `check_path` refuses `none` and anything past the strings.
+        .path = @fromBackingInt(header.path),
+        .source_hash = header.source_hash,
+        .source_bytes = header.source_bytes,
+        .strings = .{
+            .bytes = layout.copy(.string_bytes, buffers.string_bytes),
+            .ends = layout.copy(.string_ends, buffers.string_ends),
+        },
+        .positions = layout.copy(.positions, buffers.positions),
+    };
+}
+
+/// String 0 is empty, ends never decrease, the last is the byte count, the bytes are UTF-8,
+/// and no string is there twice.
+fn check_strings(strings: unit_module.Strings, buffers: Buffers) Fault!void {
+    const ends = strings.ends;
+    if (ends.len == 0 or ends[0] != 0) return error.InvalidStrings;
+    var previous: u32 = 0;
+    for (ends) |end| {
+        if (end < previous) return error.InvalidStrings;
+        previous = end;
+    }
+    if (previous != strings.bytes.len) return error.InvalidStrings;
+    if (!std.unicode.utf8ValidateSlice(strings.bytes)) return error.InvalidStrings;
+    // The strings are already in `buffers`; the slots index them, at most half full.
+    const table: unit_strings.Buffers = .{
+        .bytes = buffers.string_bytes,
+        .ends = buffers.string_ends[0..ends.len],
+        .slots = buffers.string_slots[0..unit_strings.slots_for(@intCast(ends.len))],
+    };
+    _ = unit_strings.Builder.init_loaded(table, @intCast(ends.len)) catch {
+        return error.InvalidStrings;
+    };
+}
+
+fn check_path(unit: *const Unit) Fault!void {
+    assert(unit.strings.ends.len >= 1);
+    if (unit.path.is_none()) return error.InvalidPath;
+    if (unit.path.to_int() >= unit.strings.count()) return error.InvalidPath;
+    const path = unit.strings.get(unit.path);
+    if (path.len == 0 or path.len > unit_module.path_bytes_max) return error.InvalidPath;
+}

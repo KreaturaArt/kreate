@@ -1,0 +1,178 @@
+//! unit_image.zig's tests: a unit round-trips through its bytes, and each `Fault` has a case.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const testing = std.testing;
+const unit_module = @import("unit.zig");
+const unit_image = @import("unit_image.zig");
+const unit_testing = @import("unit_testing.zig");
+const Unit = unit_module.Unit;
+
+const source = "area market\n    cue greet\n        | Morning.\n    end cue\nend area\n";
+
+/// A unit built by hand: a few strings and positions, as the later steps will add them.
+fn hand_built() !Unit {
+    const buffers = unit_testing.built.buffers(source.len);
+    var builder: unit_module.Builder = try .init(buffers, "market/market.krt", source);
+    _ = try builder.strings.intern("market");
+    _ = try builder.strings.intern("greet");
+    _ = try builder.strings.intern("moth");
+    _ = try builder.strings.intern("hare");
+    _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
+    _ = try builder.add_position(.{ .offset = 16, .line = 2, .column = 5 });
+    return builder.unit();
+}
+
+var image_buffer: [64 * 1024]u8 = undefined;
+
+fn image_of(unit: *const Unit) ![]u8 {
+    var writer: std.Io.Writer = .fixed(&image_buffer);
+    try unit_image.write(unit, &writer);
+    const image = writer.buffered();
+    assert(image.len == unit_image.image_bytes(unit));
+    return image;
+}
+
+fn load(image: []const u8) unit_image.Fault!Unit {
+    const source_bytes = try unit_image.source_bytes_of(image);
+    return unit_image.load(image, unit_testing.loaded.buffers(source_bytes));
+}
+
+test "a unit round-trips through its image, which is the same bytes each time" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    try testing.expectEqual(@as(usize, 0), image.len % 8);
+    const loaded = try load(image);
+    try unit_testing.expect_equal_units(&unit, &loaded);
+    try testing.expectEqualStrings("market/market.krt", loaded.path_text());
+    const trusted = try unit_image.load_trusted(image, unit_testing.loaded.buffers(source.len));
+    try unit_testing.expect_equal_units(&unit, &trusted);
+
+    var again: [64 * 1024]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&again);
+    try unit_image.write(&loaded, &writer);
+    try testing.expectEqualSlices(u8, image, writer.buffered());
+}
+
+/// The header's fields, at their offsets (unit_image.Header).
+const offset_magic = 0;
+const offset_version = 8;
+const offset_endianness = 12;
+const offset_source_bytes = 24;
+const offset_path = 28;
+const offset_sections_count = 32;
+const header_bytes = 40;
+const entry_bytes = 8;
+
+fn put_word(image: []u8, offset: usize, word: u32) void {
+    std.mem.writeInt(u32, image[offset..][0..4], word, .little);
+}
+
+fn get_word(image: []const u8, offset: usize) u32 {
+    return std.mem.readInt(u32, image[offset..][0..4], .little);
+}
+
+/// Where section `index`'s first byte is: after the header, the table and the sections
+/// before it, each padded to 8.
+fn section_start(image: []const u8, index: usize) usize {
+    var at: usize = header_bytes + 3 * entry_bytes;
+    for (0..index) |before| {
+        const entry = header_bytes + before * entry_bytes;
+        const length = get_word(image, entry) * get_word(image, entry + 4);
+        at += std.mem.alignForward(usize, length, 8);
+    }
+    return at;
+}
+
+test "the header's faults: magic, version, endianness, layout, size" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+
+    try testing.expectError(error.NotAUnitImage, load(image[0..10]));
+    @memcpy(fresh, image);
+    fresh[offset_magic] = 'X';
+    try testing.expectError(error.NotAUnitImage, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_version, unit_image.format_version + 1);
+    try testing.expectError(error.UnsupportedFormatVersion, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_endianness, 0x0403_0201);
+    try testing.expectError(error.UnsupportedEndianness, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_sections_count, 2);
+    try testing.expectError(error.SectionLayoutMismatch, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, header_bytes + 2 * entry_bytes, 13);
+    try testing.expectError(error.SectionLayoutMismatch, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_source_bytes, 2 * 1024 * 1024);
+    try testing.expectError(error.InvalidSize, load(fresh));
+}
+
+test "a short or long image is truncated" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    try testing.expectError(error.ImageTruncated, load(image[0 .. header_bytes + 4]));
+    try testing.expectError(error.ImageTruncated, load(image[0 .. image.len - 8]));
+    const longer = image_buffer[0 .. image.len + 8];
+    @memset(longer[image.len..], 0);
+    try testing.expectError(error.ImageTruncated, load(longer));
+}
+
+test "a section longer than the source's size can need is an invalid size" {
+    // 100 positions are fine for a 100-byte source, not for an empty one.
+    const long_source: [100]u8 = @splat('x');
+    const buffers = unit_testing.built.buffers(long_source.len);
+    var builder: unit_module.Builder = try .init(buffers, "a.krt", &long_source);
+    for (0..100) |_| _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
+    const unit = builder.unit();
+    const image = try image_of(&unit);
+    try testing.expect(100 > unit_module.UnitLengths.of(0).positions);
+    put_word(image, offset_source_bytes, 0);
+    try testing.expectError(error.InvalidSize, load(image));
+}
+
+test "the strings' faults: ends, UTF-8, a duplicate" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+    const bytes_at = section_start(image, 0);
+    const ends_at = section_start(image, 1);
+
+    @memcpy(fresh, image);
+    put_word(fresh, ends_at, 1);
+    try testing.expectError(error.InvalidStrings, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, ends_at + 8, 0);
+    try testing.expectError(error.InvalidStrings, load(fresh));
+    @memcpy(fresh, image);
+    fresh[bytes_at] = 0xff;
+    try testing.expectError(error.InvalidStrings, load(fresh));
+    // "hare" spelled "moth": two equal strings.
+    @memcpy(fresh, image);
+    const hare = std.mem.indexOf(u8, fresh[bytes_at..], "hare").?;
+    @memcpy(fresh[bytes_at + hare ..][0..4], "moth");
+    try testing.expectError(error.InvalidStrings, load(fresh));
+}
+
+test "the path's and positions' faults" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+
+    @memcpy(fresh, image);
+    put_word(fresh, offset_path, 0xffff_ffff);
+    try testing.expectError(error.InvalidPath, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_path, 99);
+    try testing.expectError(error.InvalidPath, load(fresh));
+    @memcpy(fresh, image);
+    put_word(fresh, offset_path, 0);
+    try testing.expectError(error.InvalidPath, load(fresh));
+
+    const positions_at = section_start(image, 2);
+    @memcpy(fresh, image);
+    put_word(fresh, positions_at + 4, 0);
+    try testing.expectError(error.InvalidPosition, load(fresh));
+}
