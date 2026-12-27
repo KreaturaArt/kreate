@@ -12,6 +12,7 @@ const testing_support = @import("parser_testing.zig");
 const static_storage = &testing_support.static_storage;
 const print_errors = testing_support.print_errors;
 const diagnostics = @import("diagnostics.zig");
+const sample_testing = @import("sample_testing.zig");
 
 fn expect_file(source: []const u8, expected: []const u8) !void {
     var parser = try testing_support.parser_for(source);
@@ -561,62 +562,15 @@ test "fuzz: any file parses, or recovers, into a well-formed tree" {
     } });
 }
 
-/// The sample files, read once by the test below for the fuzz target that mutates them.
-var samples_text: [256 * 1024]u8 = undefined;
-var samples: [64][]const u8 = undefined;
-var samples_count: u32 = 0;
-
-fn load_samples() !void {
-    const io = testing.io;
-    var directory = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
-    defer directory.close(io);
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    var walker = try directory.walk(arena_state.allocator());
-    defer walker.deinit();
-    var used: usize = 0;
-    samples_count = 0;
-    while (try walker.next(io)) |entry| {
-        if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, ".krt")) continue;
-        const free = samples_text[used..];
-        const text = try directory.readFile(io, entry.path, free);
-        samples[samples_count] = text;
-        samples_count += 1;
-        used += text.len;
-    }
-    assert(samples_count >= 20);
-}
-
 /// A sample with a few bytes flipped, inserted or deleted: no crash, no buffer full at
 /// `BufferLengths`, a well-formed tree, every error at a token, and its diagnostics written.
-fn parse_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
-    assert(samples_count > 0);
-    const sample = samples[smith.index(samples_count)];
+fn parse_mutated_sample(samples: []const sample_testing.Sample, smith: *testing.Smith) !void {
+    assert(samples.len > 0);
+    const sample = samples[smith.index(samples.len)].text;
     var buffer: [16 * 1024]u8 = undefined;
-    assert(sample.len + 8 <= buffer.len);
+    assert(sample.len + sample_testing.mutations_max <= buffer.len);
     @memcpy(buffer[0..sample.len], sample);
-    var length: usize = sample.len;
-    const mutations = smith.valueRangeAtMost(u8, 1, 8);
-    for (0..mutations) |_| {
-        const position = smith.index(length + 1);
-        const byte = smith.value(u8);
-        switch (smith.valueRangeAtMost(u8, 0, 2)) {
-            0 => if (position < length) {
-                buffer[position] = byte;
-            },
-            1 => {
-                const tail = buffer[position..length];
-                std.mem.copyBackwards(u8, buffer[position + 1 .. length + 1], tail);
-                buffer[position] = byte;
-                length += 1;
-            },
-            else => if (position < length) {
-                const tail = buffer[position + 1 .. length];
-                std.mem.copyForwards(u8, buffer[position .. length - 1], tail);
-                length -= 1;
-            },
-        }
-    }
+    const length = sample_testing.mutate(smith, &buffer, sample.len);
     const source = buffer[0..length];
     var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
@@ -629,8 +583,9 @@ fn parse_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
 }
 
 test "fuzz: mutated samples parse, or recover, into a well-formed tree" {
-    try load_samples();
-    try testing.fuzz({}, parse_mutated_sample, .{ .corpus = &.{ "", "\x05\x00\x01", "abcdefgh" } });
+    const samples = try sample_testing.load_samples();
+    const corpus: []const []const u8 = &.{ "", "\x05\x00\x01", "abcdefgh" };
+    try testing.fuzz(samples, parse_mutated_sample, .{ .corpus = corpus });
 }
 
 test "a missing end records where its block ends" {

@@ -7,6 +7,7 @@ const core = @import("core");
 const unit_module = @import("unit.zig");
 const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
+const sample_testing = @import("sample_testing.zig");
 const Unit = unit_module.Unit;
 
 const source = unit_testing.hand_built_source;
@@ -228,30 +229,9 @@ fn load_mutated(_: void, smith: *testing.Smith) anyerror!void {
     const unit = try hand_built();
     const image = try image_of(&unit);
     var buffer: [4096]u8 = undefined;
-    assert(image.len + 8 <= buffer.len);
+    assert(image.len + sample_testing.mutations_max <= buffer.len);
     @memcpy(buffer[0..image.len], image);
-    var length: usize = image.len;
-    const mutations = smith.valueRangeAtMost(u8, 1, 8);
-    for (0..mutations) |_| {
-        const position = smith.index(length + 1);
-        const byte = smith.value(u8);
-        switch (smith.valueRangeAtMost(u8, 0, 2)) {
-            0 => if (position < length) {
-                buffer[position] = byte;
-            },
-            1 => {
-                const tail = buffer[position..length];
-                std.mem.copyBackwards(u8, buffer[position + 1 .. length + 1], tail);
-                buffer[position] = byte;
-                length += 1;
-            },
-            else => if (position < length) {
-                const tail = buffer[position + 1 .. length];
-                std.mem.copyForwards(u8, buffer[position .. length - 1], tail);
-                length -= 1;
-            },
-        }
-    }
+    const length = sample_testing.mutate(smith, &buffer, image.len);
     try expect_fault_or_same(buffer[0..length]);
 }
 
