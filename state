@@ -273,6 +273,7 @@ issue 1d2938b1-4a92-4f95-8f7e-1406e0cec7df 23 7138721896
  state open
  labels godot status:backlog
  assignees
+ milestone Godot%20plugin
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
  hubreact e3b0c44298fc1c149afbf4c8996fb924
