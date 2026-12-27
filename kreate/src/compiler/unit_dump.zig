@@ -17,6 +17,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
     });
     try write_strings(unit, writer);
     try write_positions(unit, writer);
+    try write_diagnostics(unit, writer);
 }
 
 fn write_strings(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
@@ -40,5 +41,23 @@ fn write_positions(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Erro
             position.column,
             position.offset,
         });
+    }
+}
+
+fn write_diagnostics(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(unit.diagnostics.len <= unit_module.diagnostics_max);
+    try writer.print("diagnostics {d}, {d} dropped\n", .{
+        unit.diagnostics.len,
+        unit.diagnostics_dropped,
+    });
+    for (unit.diagnostics, 0..) |diagnostic, index| {
+        const message = unit.strings.get(diagnostic.message);
+        try writer.print("  {d} {t} ", .{ index, diagnostic.code_of() });
+        if (diagnostic.position.is_none()) {
+            try writer.writeAll("file");
+        } else {
+            try writer.print("position {d}", .{diagnostic.position.to_int()});
+        }
+        try writer.print(" \"{f}\"\n", .{std.zig.fmtString(message)});
     }
 }

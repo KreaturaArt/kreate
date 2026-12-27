@@ -25,7 +25,8 @@ const Buffers = unit_module.Buffers;
 
 pub const magic = "KREATEUN";
 /// Goes up with every change to the header, a section or a record. 1: strings, positions.
-pub const format_version: u32 = 1;
+/// 2: diagnostics.
+pub const format_version: u32 = 2;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -38,8 +39,8 @@ pub const Fault = error{
     SectionLayoutMismatch,
     /// The image is shorter than its sections say, or longer.
     ImageTruncated,
-    /// Padding or the header's reserved word isn't zero: an image has one form only, so
-    /// writing a loaded unit gives its image back.
+    /// Padding isn't zero: an image has one form only, so writing a loaded unit gives its
+    /// image back.
     InvalidPadding,
     /// A source size over the file limit, or a section longer than such a source can need.
     InvalidSize,
@@ -49,6 +50,9 @@ pub const Fault = error{
     InvalidPath,
     /// A position that can't stand in a source of the unit's size.
     InvalidPosition,
+    /// An unknown code, a position or message out of range, diagnostics out of source
+    /// order, or a dropped count without a full section.
+    InvalidDiagnostic,
 };
 
 const Header = extern struct {
@@ -59,7 +63,7 @@ const Header = extern struct {
     source_bytes: u32,
     path: u32,
     sections_count: u32,
-    reserved: u32 = 0,
+    diagnostics_dropped: u32,
 };
 
 const SectionEntry = extern struct { element_bytes: u32, count: u32 };
@@ -69,12 +73,14 @@ const Section = enum {
     string_bytes,
     string_ends,
     positions,
+    diagnostics,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
             .string_bytes => u8,
             .string_ends => u32,
             .positions => Position,
+            .diagnostics => unit_module.Diagnostic,
         };
     }
 };
@@ -102,6 +108,7 @@ comptime {
 /// and `format_version`.
 const record_layouts = .{
     .{ Position, 12, .{ .{ "offset", 0 }, .{ "line", 4 }, .{ "column", 8 } } },
+    .{ unit_module.Diagnostic, 12, .{ .{ "code", 0 }, .{ "position", 4 }, .{ "message", 8 } } },
 };
 
 comptime {
@@ -121,6 +128,7 @@ fn section_bytes(unit: *const Unit, comptime section: Section) []const u8 {
         .string_bytes => unit.strings.bytes,
         .string_ends => unit.strings.ends,
         .positions => unit.positions,
+        .diagnostics => unit.diagnostics,
     };
     return std.mem.sliceAsBytes(items);
 }
@@ -141,6 +149,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
         .source_bytes = unit.source_bytes,
         .path = unit.path.to_int(),
         .sections_count = sections_count,
+        .diagnostics_dropped = unit.diagnostics_dropped,
     };
     try writer.writeAll(std.mem.asBytes(&header));
     inline for (comptime std.enums.values(Section)) |section| {
@@ -231,7 +240,6 @@ fn read_header(bytes: []const u8) Fault!Header {
     if (header.endianness != endianness_word) return error.UnsupportedEndianness;
     if (header.format_version != format_version) return error.UnsupportedFormatVersion;
     if (header.sections_count != sections_count) return error.SectionLayoutMismatch;
-    if (header.reserved != 0) return error.InvalidPadding;
     return header;
 }
 
@@ -253,6 +261,7 @@ pub fn load(bytes: []const u8, buffers: Buffers) Fault!Unit {
     for (unit.positions) |position| {
         if (!position.fits(unit.source_bytes)) return error.InvalidPosition;
     }
+    try check_diagnostics(&unit);
     return unit;
 }
 
@@ -265,6 +274,7 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
     if (std.debug.runtime_safety) {
         check_strings(unit.strings, buffers) catch @panic("a trusted unit image is bad");
         check_path(&unit) catch @panic("a trusted unit image is bad");
+        check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
     }
     return unit;
 }
@@ -277,6 +287,7 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
     if (layout.count(.string_bytes) > lengths.string_bytes) return error.InvalidSize;
     if (layout.count(.string_ends) > lengths.strings) return error.InvalidSize;
     if (layout.count(.positions) > lengths.positions) return error.InvalidSize;
+    if (layout.count(.diagnostics) > unit_module.diagnostics_max) return error.InvalidSize;
     return .{
         // Any word: `check_path` refuses `none` and anything past the strings.
         .path = @fromBackingInt(header.path),
@@ -287,6 +298,8 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
             .ends = layout.copy(.string_ends, buffers.string_ends),
         },
         .positions = layout.copy(.positions, buffers.positions),
+        .diagnostics = layout.copy(.diagnostics, buffers.diagnostics),
+        .diagnostics_dropped = header.diagnostics_dropped,
     };
 }
 
@@ -319,4 +332,36 @@ fn check_path(unit: *const Unit) Fault!void {
     if (unit.path.to_int() >= unit.strings.count()) return error.InvalidPath;
     const path = unit.strings.get(unit.path);
     if (path.len == 0 or path.len > unit_module.path_bytes_max) return error.InvalidPath;
+}
+
+/// Each diagnostic has a known code, a position (or none) and a message in range, and they
+/// are in source order, the whole file's first, as `Builder.add_diagnostic` keeps them.
+/// Diagnostics are only dropped past a full section.
+fn check_diagnostics(unit: *const Unit) Fault!void {
+    const diagnostics = unit.diagnostics;
+    assert(diagnostics.len <= unit_module.diagnostics_max);
+    if (unit.diagnostics_dropped != 0 and diagnostics.len != unit_module.diagnostics_max) {
+        return error.InvalidDiagnostic;
+    }
+    var previous: ?u32 = null;
+    var previous_was_file = true;
+    for (diagnostics) |diagnostic| {
+        if (std.enums.fromInt(unit_module.DiagnosticCode, diagnostic.code) == null) {
+            return error.InvalidDiagnostic;
+        }
+        if (diagnostic.message.is_none()) return error.InvalidDiagnostic;
+        const message = diagnostic.message.to_int();
+        if (message == 0 or message >= unit.strings.count()) return error.InvalidDiagnostic;
+        const text = unit.strings.get(diagnostic.message);
+        if (text.len > unit_module.message_bytes_max) return error.InvalidDiagnostic;
+        if (diagnostic.position.is_none()) {
+            if (!previous_was_file) return error.InvalidDiagnostic;
+            continue;
+        }
+        if (diagnostic.position.to_int() >= unit.positions.len) return error.InvalidDiagnostic;
+        const offset = unit.positions[diagnostic.position.to_int()].offset;
+        if (previous != null and offset < previous.?) return error.InvalidDiagnostic;
+        previous = offset;
+        previous_was_file = false;
+    }
 }

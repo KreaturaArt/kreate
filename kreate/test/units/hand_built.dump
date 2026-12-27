@@ -1,6 +1,6 @@
 unit "market/market.krt"
 source 86 bytes, hash 0xdec39c97310e9e9f
-strings 7
+strings 10
   0 ""
   1 "market/market.krt"
   2 "market"
@@ -8,6 +8,13 @@ strings 7
   4 "moth"
   5 "hare"
   6 "\"Morning,\" said Wren. Café"
+  7 "expected a name"
+  8 "a \"quoted\" message"
+  9 "too dense to read"
 positions 2
   0 1:1 @0
   1 2:5 @16
+diagnostics 3, 0 dropped
+  0 too_dense file "too dense to read"
+  1 syntax position 0 "a \"quoted\" message"
+  2 syntax position 1 "expected a name"

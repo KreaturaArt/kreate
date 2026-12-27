@@ -53,8 +53,10 @@ const offset_endianness = 12;
 const offset_source_bytes = 24;
 const offset_path = 28;
 const offset_sections_count = 32;
+const offset_diagnostics_dropped = 36;
 const header_bytes = 40;
 const entry_bytes = 8;
+const sections = 4;
 
 fn put_word(image: []u8, offset: usize, word: u32) void {
     std.mem.writeInt(u32, image[offset..][0..4], word, .little);
@@ -67,7 +69,7 @@ fn get_word(image: []const u8, offset: usize) u32 {
 /// Where section `index`'s first byte is: after the header, the table and the sections
 /// before it, each padded to 8.
 fn section_start(image: []const u8, index: usize) usize {
-    var at: usize = header_bytes + 3 * entry_bytes;
+    var at: usize = header_bytes + sections * entry_bytes;
     for (0..index) |before| {
         const entry = header_bytes + before * entry_bytes;
         const length = get_word(image, entry) * get_word(image, entry + 4);
@@ -169,21 +171,43 @@ test "the path's and positions' faults" {
     try testing.expectError(error.InvalidPosition, load(fresh));
 }
 
-test "padding and the reserved word must be zero" {
+test "padding must be zero" {
     const unit = try hand_built();
     const image = try image_of(&unit);
     const fresh = image_buffer[image.len..][0..image.len];
-    const offset_reserved = 36;
-    @memcpy(fresh, image);
-    put_word(fresh, offset_reserved, 1);
-    try testing.expectError(error.InvalidPadding, load(fresh));
-
     // The string bytes end before their section's padding.
     const string_bytes = get_word(image, header_bytes + 4);
     try testing.expect(string_bytes % 8 != 0);
     @memcpy(fresh, image);
     fresh[section_start(image, 0) + string_bytes] = 1;
     try testing.expectError(error.InvalidPadding, load(fresh));
+}
+
+test "the diagnostics' faults: code, position, message, order, dropped count" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+    // Three diagnostics, 12 bytes each: the whole file's, then at offsets 0 and 16.
+    const at: u32 = @intCast(section_start(image, 3));
+    try testing.expectEqual(@as(u32, 3), get_word(image, header_bytes + 3 * entry_bytes + 4));
+    const cases = [_]struct { offset: u32, word: u32 }{
+        .{ .offset = at, .word = 99 }, // an unknown code
+        .{ .offset = at + 12 + 4, .word = 7 }, // a position past the positions
+        .{ .offset = at + 12 + 8, .word = 0 }, // the empty message
+        .{ .offset = at + 12 + 8, .word = 99 }, // a message past the strings
+        .{ .offset = at + 24 + 4, .word = 0xffff_ffff }, // the whole file's, after others
+        .{ .offset = offset_diagnostics_dropped, .word = 1 }, // dropped, the section not full
+    };
+    for (cases) |case| {
+        @memcpy(fresh, image);
+        put_word(fresh, case.offset, case.word);
+        try testing.expectError(error.InvalidDiagnostic, load(fresh));
+    }
+    // Out of source order: offset 16, then offset 0.
+    @memcpy(fresh, image);
+    put_word(fresh, at + 12 + 4, 1);
+    put_word(fresh, at + 24 + 4, 0);
+    try testing.expectError(error.InvalidDiagnostic, load(fresh));
 }
 
 /// Loads `image`: a named fault, or a unit whose image is `image` again.
