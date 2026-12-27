@@ -283,6 +283,13 @@ pub const Parser = struct {
         assert(main < parser.token_count);
         if (parser.node_count == parser.buffers.node_tags.len) return error.NodeBufferFull;
         const index = parser.node_count;
+        const bounds: ast.Bounds = .{
+            .node = index,
+            .tokens = parser.token_count,
+            .extra = parser.extra_count,
+        };
+        assert(ast.word_fits(tag.shape().lhs, data.lhs, bounds));
+        assert(ast.word_fits(tag.shape().rhs, data.rhs, bounds));
         parser.buffers.node_tags[index] = tag;
         parser.buffers.node_main_tokens[index] = main;
         parser.buffers.node_data[index] = data;

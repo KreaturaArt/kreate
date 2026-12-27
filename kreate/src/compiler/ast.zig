@@ -36,7 +36,7 @@ pub const Node = struct {
     };
 
     /// Each tag says what its main token is and what `lhs` and `rhs` hold; an unused word is
-    /// `none`.
+    /// `none`. `Tag.shape` says the same for code, and `Ast.children` walks it.
     pub const Tag = enum(u8) {
         /// Node 0, the file. `lhs` is the list of its top-level nodes (`Parser.parse_file`):
         /// the story's `tag` and `note` nodes at the top, then its declarations; `none`
@@ -206,8 +206,107 @@ pub const Node = struct {
         pub fn is_prefix(tag: Tag) bool {
             return tag == .negate or tag == .not;
         }
+
+        /// What `lhs` and `rhs` hold, as the comments above say. Everything that walks a
+        /// node's data goes through this.
+        pub fn shape(tag: Tag) Shape {
+            if (tag.is_binary()) return .{ .lhs = .node, .rhs = .node };
+            return switch (tag) {
+                .root => .{ .lhs = .list_or_none, .rhs = .unused },
+                .@"var", .needs, .wants, .setting, .negate, .not, .form_if => .{
+                    .lhs = .node,
+                    .rhs = .unused,
+                },
+                .@"enum", .ask, .join, .refusal, .text_run, .if_group, .variation => .{
+                    .lhs = .list,
+                    .rhs = .unused,
+                },
+                .character, .prose, .prompt, .tag, .set, .builtin_call => .{
+                    .lhs = .list,
+                    .rhs = .unused,
+                },
+                .enum_item => .{ .lhs = .token_or_none, .rhs = .token_or_none },
+                .function => .{ .lhs = .list_or_none, .rhs = .node },
+                .function_table => .{ .lhs = .list_or_none, .rhs = .list },
+                .table_arm, .branch => .{
+                    .lhs = .node_or_none,
+                    .rhs = if (tag == .branch) .list else .node,
+                },
+                .parameter => .{ .lhs = .token_or_none, .rhs = .unused },
+                .routine => .{ .lhs = .routine_header, .rhs = .list },
+                .area, .cue => .{ .lhs = .list, .rhs = .token_or_none },
+                .answer => .{ .lhs = .node_or_none, .rhs = .list },
+                .answer_key => .{ .lhs = .node, .rhs = .node_or_none },
+                .option => .{ .lhs = .option_header, .rhs = .list },
+                .spoken, .call => .{ .lhs = .node, .rhs = .list },
+                .effect_set, .effect_add, .effect_subtract => .{ .lhs = .node, .rhs = .node },
+                .go => .{ .lhs = .node, .rhs = .list_or_none },
+                .path, .item => .{ .lhs = .token, .rhs = .unused },
+                .grouped => .{ .lhs = .node, .rhs = .token },
+                .form_builtin => .{ .lhs = .list_or_none, .rhs = .unused },
+                .actor, .prop, .note, .finish, .integer, .float, .string => .{
+                    .lhs = .unused,
+                    .rhs = .unused,
+                },
+                else => unreachable,
+            };
+        }
     };
 };
+
+/// What one of a node's two words holds.
+pub const Word = enum {
+    /// Always `none`.
+    unused,
+    /// A node, added before the node that holds it.
+    node,
+    node_or_none,
+    token,
+    token_or_none,
+    /// A list of nodes in `extra_data`.
+    list,
+    list_or_none,
+    /// An `OptionHeader` in `extra_data`; its title list holds the option's first children.
+    option_header,
+    /// A `RoutineHeader` in `extra_data`; its parameter list holds the routine's first
+    /// children.
+    routine_header,
+};
+
+pub const Shape = struct { lhs: Word, rhs: Word };
+
+/// What a node's words must stay below: the node's own index (its children come before it),
+/// the number of tokens, and the number of `extra_data` words.
+pub const Bounds = struct { node: NodeIndex, tokens: u32, extra: u32 };
+
+/// Whether `value` is what `word` says it holds, within `bounds`.
+pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
+    assert(bounds.node < none and bounds.tokens < none);
+    if (value == none) {
+        return switch (word) {
+            .unused, .node_or_none, .token_or_none, .list_or_none => true,
+            .node, .token, .list, .option_header, .routine_header => false,
+        };
+    }
+    return switch (word) {
+        .unused => false,
+        .node, .node_or_none => value < bounds.node,
+        .token, .token_or_none => value < bounds.tokens,
+        .list, .list_or_none => value < bounds.extra,
+        .option_header => value + OptionHeader.words <= bounds.extra,
+        .routine_header => value + RoutineHeader.words <= bounds.extra,
+    };
+}
+
+comptime {
+    for (@typeInfo(Node.Tag).@"enum".field_names) |name| {
+        const shape = @field(Node.Tag, name).shape();
+        // A header can only be the first word, so a node's children keep the source order.
+        if (shape.rhs == .option_header or shape.rhs == .routine_header) {
+            @compileError("a header in rhs: " ++ name);
+        }
+    }
+}
 
 /// A syntax error: what was wrong and the token where it was found, as Zig's `Ast.Error`.
 pub const Error = struct {
@@ -494,5 +593,73 @@ pub const Ast = struct {
         const count = tree.extra_data[index];
         assert(index + 1 + count <= tree.extra_data.len);
         return tree.extra_data[index + 1 ..][0..count];
+    }
+
+    /// A node's child nodes in source order, as its tag's shape says: those its `lhs` holds,
+    /// then those its `rhs` holds.
+    pub fn children(tree: *const Ast, index: NodeIndex) Children {
+        const found = tree.node(index);
+        const shape = found.tag.shape();
+        return .{ .parts = .{
+            tree.part_of(index, shape.lhs, found.data.lhs),
+            tree.part_of(index, shape.rhs, found.data.rhs),
+        } };
+    }
+
+    /// The child nodes one word holds.
+    fn part_of(tree: *const Ast, index: NodeIndex, word: Word, value: u32) Children.Part {
+        assert(index < tree.node_tags.len);
+        if (value == none) {
+            assert(word == .unused or word == .node_or_none or word == .token_or_none or
+                word == .list_or_none);
+            return .empty;
+        }
+        return switch (word) {
+            .unused => unreachable,
+            .token, .token_or_none => .empty,
+            .node, .node_or_none => .{ .node = value },
+            .list, .list_or_none => .{ .list = tree.list(value) },
+            .option_header => part_of_list(tree, tree.option_header(index).title),
+            .routine_header => part_of_list(tree, tree.routine_header(index).parameters),
+        };
+    }
+
+    fn part_of_list(tree: *const Ast, list_index: ExtraIndex) Children.Part {
+        assert(list_index == none or list_index < tree.extra_data.len);
+        return if (list_index == none) .empty else .{ .list = tree.list(list_index) };
+    }
+};
+
+/// The child nodes of one node, in order (`Ast.children`).
+pub const Children = struct {
+    parts: [2]Part,
+    part: u32 = 0,
+    position: u32 = 0,
+
+    pub const Part = union(enum) {
+        empty,
+        node: NodeIndex,
+        list: []const NodeIndex,
+    };
+
+    pub fn next(children: *Children) ?NodeIndex {
+        assert(children.part <= children.parts.len);
+        while (children.part < children.parts.len) {
+            const position = children.position;
+            switch (children.parts[children.part]) {
+                .empty => {},
+                .node => |child| if (position == 0) {
+                    children.position = 1;
+                    return child;
+                },
+                .list => |items| if (position < items.len) {
+                    children.position += 1;
+                    return items[position];
+                },
+            }
+            children.part += 1;
+            children.position = 0;
+        }
+        return null;
     }
 };

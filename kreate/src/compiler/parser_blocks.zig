@@ -55,6 +55,13 @@ pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
     assert(parser.blocks.is_empty() and parser.asks_open == 0);
     const list = try parser.add_list(parser.buffers.scratch[0..parser.scratch_count]);
     parser.scratch_count = 0;
+    // The root is added first, so its list is the one word written after its node.
+    assert(parser.buffers.node_tags[0] == .root);
+    assert(ast.word_fits(ast.Node.Tag.root.shape().lhs, list, .{
+        .node = parser.node_count,
+        .tokens = parser.token_count,
+        .extra = parser.extra_count,
+    }));
     parser.buffers.node_data[0].lhs = list;
     return list;
 }

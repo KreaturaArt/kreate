@@ -645,3 +645,33 @@ test "a missing end records where its block ends" {
     try testing.expectEqualStrings("cue", tree.token_text(failure.token));
     try testing.expectEqualStrings("end", tree.token_text(failure.closer));
 }
+
+test "a function's and a routine's parameters are among their children" {
+    const source =
+        \\function cost(o: .OutcomeId, n) = n
+        \\extern routine apply(a, b) @wait
+        \\function bare = 1
+    ;
+    var parser = try Parser.init(source, static_storage.buffers());
+    _ = try parser.parse_file();
+    const tree = parser.tree();
+    try testing.expectEqual(@as(usize, 0), tree.errors.len);
+    testing_support.check_tree(&tree);
+    const declarations = tree.list(tree.node(0).data.lhs);
+    try testing.expectEqual(@as(usize, 3), declarations.len);
+    const expected = [_][]const []const u8{ &.{ "o", "n" }, &.{ "a", "b" }, &.{} };
+    for (declarations, expected) |declaration, names| {
+        const children = testing_support.children_of(&tree, declaration);
+        var parameters: u32 = 0;
+        for (children) |child| {
+            if (tree.node_tags[child] != .parameter) continue;
+            const name = tree.token_text(tree.node_main_tokens[child]);
+            try testing.expectEqualStrings(names[parameters], name);
+            parameters += 1;
+        }
+        try testing.expectEqual(names.len, parameters);
+    }
+    // `cost`'s value follows its parameters.
+    const cost_children = testing_support.children_of(&tree, declarations[0]);
+    try testing.expectEqual(ast.Node.Tag.path, tree.node_tags[cost_children[2]]);
+}
