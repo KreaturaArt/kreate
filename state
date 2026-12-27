@@ -7,7 +7,6 @@ cursor 1798319448
 lastrun 1798368067
 listed 1798368067
 full 1798368067
-pending af771aa1-7247-48d2-8323-74a711a0f47a 1798368184 github-actions[bot] 41898282
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -1525,6 +1524,15 @@ issue 78810848-3b04-49b6-a83b-9e87030a66ba 145 7308217076
  state open
  labels compiler priority:low status:backlog
  assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1798368184 0
+issue af771aa1-7247-48d2-8323-74a711a0f47a 146 7308217194
+ title 22957a5d69ff5069bde7f1eae77db189
+ body 009bfb663d9de5138ff2cfbd827b57cf
+ state open
+ labels runtime status:backlog
+ assignees
+ milestone card-game%20embedded%20path
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798368184 0
 ms 265486ac-a921-44a7-b2a6-1aa34c5104fb 6 Translation 12357d832e7933ca4269dd0f377f59f4 - open
