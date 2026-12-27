@@ -33,6 +33,10 @@ pub const Code = enum(u32) {
     layout,
     /// A data file or schema that breaks a rule (spec §13.2.7).
     data,
+    /// A name or path that names nothing visible from where it stands (spec §13.2.3.2).
+    unresolved_name,
+    /// A name that a scope around its own has too (spec §13.2.3.5).
+    shadowed_name,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {
         return switch (code) {

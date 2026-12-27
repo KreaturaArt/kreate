@@ -1,0 +1,86 @@
+references 81
+  host.krt
+    14:34 parameter_type .CardKind -> enum 46
+    17:34 parameter_type .OutcomeId -> enum 51
+    21:31 parameter_type .OutcomeId -> enum 51
+  map/map.krt
+    17:19 parameter_type .OutcomeId -> enum 51
+    17:36 value it.cost_candles -> parameter 11, fields cost_candles
+    17:62 value it.cost_candles -> parameter 11, fields cost_candles
+    25:11 item .node_entered -> item 59
+    25:27 answer_area arrival -> area 13
+    25:4 event happen -> event happen
+    28:16 item .fight -> item 64
+    31:11 value kind -> variable 14
+    31:19 item .fight -> item 64
+    32:15 speaker hollis -> character 28
+    33:11 speaker hollis -> character 28
+    37:11 value kind -> variable 14
+    37:19 item .boss -> item 67
+    38:5 speaker hollis -> character 28
+    42:15 speaker hollis -> character 28
+    43:11 speaker hollis -> character 28
+    55:29 item .pay_ferryman.cost_gold -> item 52, fields cost_gold
+    56:15 call affords -> function 4
+    56:23 item .pay_ferryman -> item 52
+    58:9 use apply -> routine 6
+    58:15 item .pay_ferryman -> item 52
+    60:29 call lost -> function 10
+    60:34 item .swim_across -> item 53
+    61:9 use apply -> routine 6
+    61:15 item .swim_across -> item 53
+    76:9 use apply -> routine 6
+    76:15 item .take_lantern_moth -> item 55
+    78:21 call card_count -> function 25
+    78:32 item .lantern_moth -> item 50
+    78:47 call deck_count -> function 2
+    78:58 item .lantern_moth -> item 50
+    79:44 item .sell_the_lantern.gain_gold -> item 56, fields gain_gold
+    80:9 use apply -> routine 6
+    80:15 item .sell_the_lantern -> item 56
+    90:8 value fires_rested -> variable 9
+    93:9 target fires_rested -> variable 9
+    94:9 use apply -> routine 6
+    94:15 item .rest_by_fire -> item 54
+  story.krt
+    38:27 parameter_type .CardKind -> enum 46
+    38:46 value n -> parameter 27
+    38:61 value n -> parameter 27
+    38:64 value kind.plural -> parameter 26, fields plural
+    49:11 item .attempt_begins -> item 58
+    49:29 answer_area attempt_begins -> area 31
+    49:4 event happen -> event happen
+    54:12 folder map -> folder 1
+    55:5 target attempts -> variable 24
+    56:8 value attempts -> variable 24
+    56:23 speaker hollis -> character 28
+    57:11 speaker hollis -> character 28
+    57:58 value attempts -> variable 24
+    64:11 item .attempt_lost -> item 62
+    64:27 answer_area attempt_lost -> area 34
+    64:4 event happen -> event happen
+    69:5 speaker hollis -> character 28
+  table/table.krt
+    13:11 item .fight_begins -> item 60
+    13:27 answer_area fight_begins -> area 37
+    13:4 event happen -> event happen
+    16:19 item .stoat -> item 48
+    19:16 speaker hollis -> character 28
+    20:11 speaker hollis -> character 28
+    21:5 use hollis_places -> routine 8
+    22:5 speaker hollis -> character 28
+    22:25 value opening.name -> variable 38, fields name
+    23:8 value candles -> function 1
+    23:22 speaker hollis -> character 28
+    30:11 item .card_sacrificed -> item 61
+    30:30 answer_area sacrifice -> area 41
+    30:4 event happen -> event happen
+    33:17 item .moth -> item 47
+    37:5 speaker hollis -> character 28
+    44:11 value spent -> variable 42
+    44:20 item .lantern_moth -> item 50
+    45:5 speaker hollis -> character 28
+    49:15 speaker hollis -> character 28
+    50:11 speaker hollis -> character 28
+    50:28 value spent.name -> variable 42, fields name
+    51:11 speaker hollis -> character 28

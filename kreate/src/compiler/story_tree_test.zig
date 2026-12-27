@@ -155,22 +155,26 @@ test "the story-wide limits on declarations: enums" {
     try expect_diagnostics(enum_entries[0..limits.enums_max], "");
 }
 
-/// Each sample story, by the path the walk takes, and its golden file's name.
-const sample_stories = [_]struct { []const u8, []const u8 }{
-    .{ "00_showcase.krt", "00_showcase.tree" },
-    .{ "01_last_ferry.krt", "01_last_ferry.tree" },
-    .{ "02_market_days/02_market_days.krt", "02_market_days.tree" },
-    .{ "03_lighthouse_night/03_lighthouse_night.krt", "03_lighthouse_night.tree" },
-    .{ "story", "story.tree" },
-    .{ "cabin", "cabin.tree" },
-    .{ "stair", "stair.tree" },
-    .{ "road", "road.tree" },
-    .{ "cardgame-workflow", "cardgame-workflow.tree" },
+/// Each sample story, by the path the walk takes, and its golden files' stem.
+pub const sample_stories = [_]struct { []const u8, []const u8 }{
+    .{ "00_showcase.krt", "00_showcase" },
+    .{ "01_last_ferry.krt", "01_last_ferry" },
+    .{ "02_market_days/02_market_days.krt", "02_market_days" },
+    .{ "03_lighthouse_night/03_lighthouse_night.krt", "03_lighthouse_night" },
+    .{ "story", "story" },
+    .{ "cabin", "cabin" },
+    .{ "stair", "stair" },
+    .{ "road", "road" },
+    .{ "cardgame-workflow", "cardgame-workflow" },
 };
 
 var golden_buffer: [256 * 1024]u8 = undefined;
 
-test "every sample story's tree is its golden dump, without diagnostics" {
+/// Checks each sample story's `text_of` against its golden file `test/stories/STEM.extension`.
+pub fn expect_golden_dumps(
+    comptime extension: []const u8,
+    comptime text_of: fn ([]const Entry) anyerror![]const u8,
+) !void {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const io = testing.io;
@@ -179,11 +183,13 @@ test "every sample story's tree is its golden dump, without diagnostics" {
     var goldens = try std.Io.Dir.cwd().openDir(io, golden_path, .{});
     defer goldens.close(io);
     for (sample_stories) |sample| {
-        const path, const golden = sample;
+        const path, const stem = sample;
+        var golden_name_buffer: [64]u8 = undefined;
+        const golden = try std.fmt.bufPrint(&golden_name_buffer, "{s}.{s}", .{ stem, extension });
         const entries = try story_walk.walk(io, arena_state.allocator(), samples, path);
-        const actual = try tree_text(entries);
+        const actual = try text_of(entries);
         const expected = goldens.readFile(io, golden, &golden_buffer) catch |failure| {
-            std.debug.print("{s}/{s}: {t}; the tree gave:\n{s}", .{
+            std.debug.print("{s}/{s}: {t}; the dump is:\n{s}", .{
                 golden_path,
                 golden,
                 failure,
@@ -192,9 +198,13 @@ test "every sample story's tree is its golden dump, without diagnostics" {
             return failure;
         };
         if (!std.mem.eql(u8, expected, actual)) {
-            const format = "{s}/{s} differs; the tree gave:\n{s}";
+            const format = "{s}/{s} differs; the dump is:\n{s}";
             std.debug.print(format, .{ golden_path, golden, actual });
             return error.TestExpectedEqual;
         }
     }
+}
+
+test "every sample story's tree is its golden dump, without diagnostics" {
+    try expect_golden_dumps("tree", tree_text);
 }
