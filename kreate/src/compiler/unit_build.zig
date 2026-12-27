@@ -40,6 +40,10 @@ pub const Buffers = struct {
     node_parents: []u32,
     node_blocks: []u32,
     node_parts: []unit_references.Part,
+    /// Each path's reference (unit_references.zig) and each node's record in its table
+    /// (unit_structure.zig): as long as the node buffers.
+    node_references: []unit_module.ReferenceIndex,
+    node_records: []u32,
     /// Each declaration's node: as long as the unit's declarations buffer.
     declaration_nodes: []u32,
 };
@@ -51,7 +55,8 @@ pub const Lengths = struct {
     node_declarations: u32,
     name_buffer: u32,
     declaration_slots: u32,
-    /// The length of `node_parents`, `node_blocks` and `node_parts`.
+    /// The length of `node_parents`, `node_blocks`, `node_parts`, `node_references` and
+    /// `node_records`.
     node_places: u32,
 
     pub fn of(source_bytes: u32) Lengths {
@@ -81,6 +86,8 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     assert(buffers.node_declarations.len >= buffers.parse.node_tags.len);
     assert(buffers.name_buffer.len >= source.len);
     assert(buffers.node_parents.len >= buffers.parse.node_tags.len);
+    assert(buffers.node_references.len >= buffers.parse.node_tags.len);
+    assert(buffers.node_records.len >= buffers.parse.node_tags.len);
     assert(buffers.declaration_nodes.len >= buffers.unit.declarations.len);
     assert(buffers.declaration_slots.len >= unit_names.slots_for(
         @intCast(buffers.unit.declarations.len),
@@ -116,6 +123,8 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
         .node_parents = buffers.node_parents,
         .node_blocks = buffers.node_blocks,
         .node_parts = buffers.node_parts,
+        .node_references = buffers.node_references,
+        .node_records = buffers.node_records,
         .declaration_nodes = buffers.declaration_nodes,
         .name_buffer = buffers.name_buffer,
     };

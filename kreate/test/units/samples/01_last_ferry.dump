@@ -21,7 +21,7 @@ strings 20
   17 "cabin"
   18 "arrive"
   19 "docking"
-positions 36
+positions 59
   0 35:6 @1783
   1 40:5 @1961
   2 50:5 @2401
@@ -58,6 +58,29 @@ positions 36
   33 191:12 @7564
   34 202:8 @7762
   35 202:32 @7786
+  36 53:5 @2505
+  37 60:5 @2814
+  38 66:5 @3112
+  39 67:9 @3160
+  40 86:5 @3817
+  41 89:5 @3909
+  42 90:9 @3946
+  43 94:5 @4139
+  44 116:9 @4873
+  45 119:13 @5012
+  46 125:13 @5249
+  47 109:5 @4519
+  48 133:5 @5489
+  49 136:5 @5592
+  50 137:9 @5638
+  51 161:5 @6652
+  52 166:5 @6889
+  53 169:5 @6925
+  54 170:9 @6967
+  55 183:5 @7255
+  56 190:5 @7532
+  57 208:5 @8066
+  58 211:5 @8103
 diagnostics 0, 0 dropped
 declarations 18
   0 area "harbour" in folder at 35:6
@@ -102,4 +125,59 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 9
+  0 decl 1 "dusk" once conditions 0+0 offers 0+0
+  1 decl 2 "booth" again conditions 0+0 offers 0+3
+  2 decl 5 "walk" conditions 0+0 offers 0+0
+  3 decl 6 "look" conditions 0+0 offers 3+3
+  4 decl 9 "counter" again conditions 0+0 offers 8+3
+  5 decl 12 "gangway" once conditions 0+0 offers 0+0
+  6 decl 13 "rail" conditions 0+0 offers 11+3
+  7 decl 15 "cabin" conditions 0+0 offers 14+2
+  8 decl 17 "docking" conditions 0+0 offers 16+2
+options 18
+  0 unnamed at 53:5 title conditions 0+0
+  1 decl 3 "wander" at 60:5 once title conditions 0+0
+  2 unnamed at 66:5 once title conditions 0+1
+  3 decl 7 "gulls" at 86:5 once title conditions 0+0
+  4 unnamed at 89:5 again title conditions 1+1
+  5 unnamed at 94:5 conditions 0+0
+  6 unnamed at 119:13 say title conditions 0+0
+  7 unnamed at 125:13 say title conditions 0+0
+  8 decl 10 "ticket" at 109:5 title conditions 0+0
+  9 unnamed at 133:5 say once title conditions 0+0
+  10 unnamed at 136:5 say once title conditions 2+1
+  11 unnamed at 161:5 once title conditions 0+0
+  12 unnamed at 166:5 title conditions 0+0
+  13 unnamed at 169:5 title conditions 3+1
+  14 unnamed at 183:5 title conditions 0+0
+  15 unnamed at 190:5 once title conditions 0+0
+  16 unnamed at 208:5 title conditions 0+0
+  17 unnamed at 211:5 title conditions 0+0
+asks 1
+  0 at 116:9 offers 6+2
+offers 18
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+  7 option 7
+  8 option 8
+  9 option 9
+  10 option 10
+  11 option 11
+  12 option 12
+  13 option 13
+  14 option 14
+  15 option 15
+  16 option 16
+  17 option 17
+conditions 4
+  0 needs at 67:9
+  1 needs at 90:9
+  2 needs at 137:9
+  3 needs at 170:9
 routines 0

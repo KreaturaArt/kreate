@@ -65,7 +65,7 @@ strings 64
   61 "asked_tip"
   62 "ribbon"
   63 "sided"
-positions 208
+positions 265
   0 14:6 @802
   1 14:17 @813
   2 15:6 @886
@@ -274,6 +274,63 @@ positions 208
   205 343:24 @12611
   206 343:31 @12618
   207 344:11 @12710
+  208 40:5 @1736
+  209 50:5 @1967
+  210 51:9 @1979
+  211 52:13 @2037
+  212 55:9 @2176
+  213 130:17 @5322
+  214 132:21 @5413
+  215 134:21 @5573
+  216 127:9 @5171
+  217 128:13 @5187
+  218 138:13 @5694
+  219 142:9 @5881
+  220 143:13 @5897
+  221 144:17 @5970
+  222 146:13 @6076
+  223 147:17 @6140
+  224 149:13 @6259
+  225 104:5 @3876
+  226 105:9 @3983
+  227 115:5 @4567
+  228 116:9 @4601
+  229 121:5 @4823
+  230 125:5 @5047
+  231 153:5 @6418
+  232 173:5 @7096
+  233 174:9 @7108
+  234 177:9 @7240
+  235 180:9 @7405
+  236 167:5 @6806
+  237 210:5 @8268
+  238 214:5 @8386
+  239 215:9 @8432
+  240 218:5 @8504
+  241 242:13 @9065
+  242 243:17 @9085
+  243 245:17 @9183
+  244 237:5 @8870
+  245 238:9 @8882
+  246 239:13 @8926
+  247 248:9 @9304
+  248 259:5 @9543
+  249 293:13 @10763
+  250 294:17 @10783
+  251 295:21 @10860
+  252 297:17 @10975
+  253 298:21 @11043
+  254 300:17 @11171
+  255 288:5 @10440
+  256 289:9 @10452
+  257 292:9 @10723
+  258 303:9 @11272
+  259 324:5 @12041
+  260 325:9 @12053
+  261 326:13 @12097
+  262 329:9 @12263
+  263 330:13 @12306
+  264 333:9 @12434
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "FairGoods" in folder at 14:6
@@ -496,4 +553,115 @@ items 2
 functions 1
   0 decl 5 "lantern_price" parameters 0
 arms 0
+cues 16
+  0 decl 11 "first" once conditions 0+0 offers 0+0
+  1 decl 12 "emptying" conditions 0+1 offers 0+0
+  2 decl 14 "notice" conditions 0+0 offers 0+0
+  3 decl 18 "rockets" conditions 0+0 offers 0+0
+  4 decl 23 "intro" once conditions 0+0 offers 0+0
+  5 decl 24 "hello" conditions 0+0 offers 0+0
+  6 decl 25 "counter" conditions 0+0 offers 9+5
+  7 decl 32 "argument" once conditions 6+1 offers 0+0
+  8 decl 37 "hello" conditions 0+0 offers 0+0
+  9 decl 38 "questions" conditions 0+0 offers 17+3
+  10 decl 44 "show" conditions 0+0 offers 0+0
+  11 decl 47 "sulky" conditions 9+1 offers 0+0
+  12 decl 48 "calls" conditions 0+0 offers 0+0
+  13 decl 53 "hello" conditions 0+0 offers 0+0
+  14 decl 59 "hello" conditions 0+0 offers 0+0
+  15 decl 61 "hello" conditions 0+0 offers 0+0
+options 33
+  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1
+  1 unnamed at 55:9 title conditions 0+0
+  2 decl 28 "promised_wave" at 132:21 title conditions 0+0
+  3 unnamed at 134:21 title conditions 0+0
+  4 unnamed at 128:13 title conditions 0+0
+  5 unnamed at 138:13 title conditions 0+0
+  6 decl 29 "asked_white" at 143:13 once title conditions 2+1
+  7 decl 30 "asked_where" at 146:13 once title conditions 3+1
+  8 unnamed at 149:13 conditions 0+0
+  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1
+  10 decl 27 "haggled" at 115:5 again title conditions 5+1
+  11 unnamed at 121:5 title conditions 0+0
+  12 unnamed at 125:5 once title conditions 0+0
+  13 unnamed at 153:5 title conditions 0+0
+  14 unnamed at 174:9 title conditions 0+0
+  15 unnamed at 177:9 title conditions 0+0
+  16 unnamed at 180:9 title conditions 0+0
+  17 unnamed at 210:5 once title conditions 0+0
+  18 unnamed at 214:5 again title conditions 7+1
+  19 unnamed at 218:5 title conditions 0+0
+  20 decl 45 "laughed" at 243:17 once title conditions 0+0
+  21 unnamed at 245:17 once title conditions 0+0
+  22 unnamed at 238:9 title conditions 8+1
+  23 unnamed at 248:9 title conditions 0+0
+  24 decl 54 "asked_white" at 294:17 once title conditions 10+1
+  25 decl 55 "asked_where" at 297:17 once title conditions 11+1
+  26 unnamed at 300:17 conditions 0+0
+  27 unnamed at 289:9 once title conditions 0+0
+  28 unnamed at 292:9 title conditions 0+0
+  29 unnamed at 303:9 title conditions 0+0
+  30 unnamed at 325:9 once title conditions 12+1
+  31 unnamed at 329:9 once title conditions 13+1
+  32 unnamed at 333:9 title conditions 0+0
+asks 10
+  0 at 50:5 offers 0+2
+  1 at 130:17 offers 2+2
+  2 at 127:9 offers 4+2
+  3 at 142:9 offers 6+3
+  4 at 173:5 offers 14+3
+  5 at 242:13 offers 20+2
+  6 at 237:5 offers 22+2
+  7 at 293:13 offers 24+3
+  8 at 288:5 offers 27+3
+  9 at 324:5 offers 30+3
+offers 33
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+  7 option 7
+  8 option 8
+  9 option 9
+  10 option 10
+  11 option 11
+  12 option 12
+  13 option 13
+  14 option 14
+  15 option 15
+  16 option 16
+  17 option 17
+  18 option 18
+  19 option 19
+  20 option 20
+  21 option 21
+  22 option 22
+  23 option 23
+  24 option 24
+  25 option 25
+  26 option 26
+  27 option 27
+  28 option 28
+  29 option 29
+  30 option 30
+  31 option 31
+  32 option 32
+conditions 14
+  0 needs at 40:5
+  1 needs at 52:13
+  2 needs at 144:17
+  3 needs at 147:17
+  4 wants at 105:9
+  5 needs at 116:9
+  6 needs at 167:5
+  7 needs at 215:9
+  8 needs at 239:13
+  9 needs at 259:5
+  10 needs at 295:21
+  11 needs at 298:21
+  12 needs at 326:13
+  13 needs at 330:13
 routines 0

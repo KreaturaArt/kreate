@@ -23,7 +23,7 @@ strings 22
   19 "offer_card"
   20 "rest_by_fire"
   21 "gain_hp"
-positions 24
+positions 33
   0 9:6 @484
   1 11:5 @508
   2 26:6 @1039
@@ -48,6 +48,15 @@ positions 24
   21 59:34 @1845
   22 60:9 @1888
   23 60:15 @1894
+  24 14:5 @619
+  25 15:9 @682
+  26 19:5 @868
+  27 31:5 @1156
+  28 34:5 @1259
+  29 46:5 @1556
+  30 49:5 @1692
+  31 59:5 @1816
+  32 61:5 @1913
 diagnostics 0, 0 dropped
 declarations 8
   0 area "toll_bridge" in folder at 9:6
@@ -80,4 +89,30 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 4
+  0 decl 1 "bridge" conditions 0+0 offers 0+2
+  1 decl 3 "altar" conditions 0+0 offers 2+2
+  2 decl 5 "stranger" conditions 0+0 offers 4+2
+  3 decl 7 "fire" conditions 0+0 offers 6+2
+options 8
+  0 unnamed at 14:5 title refusal conditions 0+1
+  1 unnamed at 19:5 title conditions 0+0
+  2 unnamed at 31:5 title conditions 0+0
+  3 unnamed at 34:5 title conditions 0+0
+  4 unnamed at 46:5 title conditions 0+0
+  5 unnamed at 49:5 title conditions 0+0
+  6 unnamed at 59:5 title conditions 0+0
+  7 unnamed at 61:5 title conditions 0+0
+asks 0
+offers 8
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+  7 option 7
+conditions 1
+  0 wants at 15:9
 routines 0

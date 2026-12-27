@@ -52,7 +52,7 @@ strings 51
   48 "give"
   49 "pepper"
   50 "roll"
-positions 145
+positions 169
   0 23:6 @1271
   1 23:12 @1277
   2 23:24 @1289
@@ -198,6 +198,30 @@ positions 145
   142 281:9 @10154
   143 281:14 @10159
   144 282:9 @10174
+  145 74:5 @3492
+  146 77:5 @3529
+  147 101:5 @4526
+  148 102:9 @4538
+  149 106:9 @4664
+  150 110:9 @4782
+  151 97:5 @4283
+  152 151:5 @6198
+  153 157:5 @6342
+  154 158:9 @6443
+  155 163:5 @6582
+  156 164:9 @6615
+  157 169:5 @6870
+  158 211:5 @8073
+  159 217:5 @8222
+  160 218:9 @8282
+  161 223:5 @8398
+  162 237:5 @8849
+  163 242:5 @8938
+  164 247:5 @9030
+  165 275:5 @9888
+  166 278:5 @10070
+  167 279:9 @10111
+  168 284:5 @10235
 diagnostics 0, 0 dropped
 declarations 49
   0 enum "Side" in folder at 23:6
@@ -359,5 +383,64 @@ items 4
 functions 1
   0 decl 20 "pepper_price" parameters 0
 arms 0
+cues 16
+  0 decl 11 "noise" conditions 0+0 offers 0+0
+  1 decl 12 "quarrel" once conditions 0+0 offers 0+0
+  2 decl 13 "around" conditions 0+0 offers 0+3
+  3 decl 15 "face_off" once conditions 0+1 offers 0+0
+  4 decl 22 "hello" conditions 0+0 offers 0+0
+  5 decl 23 "fish_smell" once conditions 1+1 offers 0+0
+  6 decl 24 "counter" conditions 0+0 offers 6+3
+  7 decl 28 "shoo" conditions 0+0 offers 0+0
+  8 decl 34 "hello" conditions 0+0 offers 0+0
+  9 decl 35 "pepper_nose" once conditions 4+1 offers 0+0
+  10 decl 36 "counter" conditions 0+0 offers 9+2
+  11 decl 39 "fresh" conditions 6+1 offers 0+0
+  12 decl 40 "cod" conditions 7+1 offers 0+0
+  13 decl 41 "sulk" conditions 8+1 offers 0+0
+  14 decl 46 "hello" conditions 0+0 offers 0+0
+  15 decl 47 "counter" conditions 0+0 offers 11+3
+options 13
+  0 unnamed at 74:5 title conditions 0+0
+  1 unnamed at 77:5 title conditions 0+0
+  2 unnamed at 102:9 title conditions 0+0
+  3 unnamed at 106:9 title conditions 0+0
+  4 unnamed at 110:9 title conditions 0+0
+  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1
+  6 decl 26 "haggle" at 163:5 again title conditions 3+1
+  7 unnamed at 169:5 title conditions 0+0
+  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1
+  9 unnamed at 223:5 title conditions 0+0
+  10 decl 48 "gossip" at 275:5 title conditions 0+0
+  11 unnamed at 278:5 again title conditions 9+1
+  12 unnamed at 284:5 title conditions 0+0
+asks 1
+  0 at 101:5 offers 3+3
+offers 14
+  0 join 11
+  1 option 0
+  2 option 1
+  3 option 2
+  4 option 3
+  5 option 4
+  6 option 5
+  7 option 6
+  8 option 7
+  9 option 8
+  10 option 9
+  11 option 10
+  12 option 11
+  13 option 12
+conditions 10
+  0 needs at 97:5
+  1 needs at 151:5
+  2 needs at 158:9
+  3 needs at 164:9
+  4 needs at 211:5
+  5 needs at 218:9
+  6 needs at 237:5
+  7 needs at 242:5
+  8 needs at 247:5
+  9 needs at 279:9
 routines 1
   0 decl 9 "leave_market" extern parameters 0

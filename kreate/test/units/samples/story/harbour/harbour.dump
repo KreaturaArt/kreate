@@ -15,7 +15,7 @@ strings 14
   11 "coins"
   12 "pip"
   13 "on_pier"
-positions 34
+positions 43
   0 19:11 @1046
   1 21:11 @1080
   2 22:9 @1095
@@ -50,6 +50,15 @@ positions 34
   31 77:25 @3045
   32 77:41 @3061
   33 78:15 @3092
+  34 47:9 @2026
+  35 48:13 @2042
+  36 52:13 @2152
+  37 42:5 @1770
+  38 58:5 @2373
+  39 59:9 @2418
+  40 67:5 @2668
+  41 68:9 @2708
+  42 74:5 @2870
 diagnostics 0, 0 dropped
 declarations 9
   0 character "mara" in folder at 19:11
@@ -93,4 +102,27 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 2
+  0 decl 5 "greeting" conditions 0+0 offers 0+0
+  1 decl 6 "chat" conditions 0+0 offers 2+5
+options 6
+  0 unnamed at 48:13 title conditions 0+0
+  1 unnamed at 52:13 title conditions 0+0
+  2 decl 7 "ferry" at 42:5 title conditions 0+0
+  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1
+  4 unnamed at 67:5 once title conditions 1+1
+  5 unnamed at 74:5 title conditions 0+0
+asks 1
+  0 at 47:9 offers 0+2
+offers 7
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 join 21
+  6 option 5
+conditions 2
+  0 needs at 59:9
+  1 needs at 68:9
 routines 0

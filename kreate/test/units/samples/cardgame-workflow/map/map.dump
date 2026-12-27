@@ -34,7 +34,7 @@ strings 33
   30 "sell_the_lantern"
   31 "gain_gold"
   32 "rest_by_fire"
-positions 53
+positions 63
   0 13:5 @777
   1 17:10 @942
   2 17:15 @947
@@ -88,6 +88,16 @@ positions 53
   50 93:9 @3291
   51 94:9 @3316
   52 94:15 @3322
+  53 31:5 @1504
+  54 37:5 @1647
+  55 55:5 @2045
+  56 56:9 @2108
+  57 60:5 @2260
+  58 75:5 @2770
+  59 79:5 @2963
+  60 81:5 @3074
+  61 92:5 @3261
+  62 95:5 @3341
 diagnostics 0, 0 dropped
 declarations 15
   0 variable "fires_rested" in folder at 13:5
@@ -152,4 +162,32 @@ items 0
 functions 1
   0 decl 1 "lost" parameters 1
 arms 0
+cues 6
+  0 decl 6 "fight" conditions 0+1 offers 0+0
+  1 decl 7 "boss" conditions 1+1 offers 0+0
+  2 decl 8 "elsewhere" conditions 0+0 offers 0+0
+  3 decl 10 "crossing" conditions 0+0 offers 0+2
+  4 decl 12 "glade" conditions 0+0 offers 2+3
+  5 decl 14 "fire" conditions 0+0 offers 5+2
+options 7
+  0 unnamed at 55:5 title refusal conditions 2+1
+  1 unnamed at 60:5 title conditions 0+0
+  2 unnamed at 75:5 title conditions 0+0
+  3 unnamed at 79:5 title conditions 0+0
+  4 unnamed at 81:5 title conditions 0+0
+  5 unnamed at 92:5 title conditions 0+0
+  6 unnamed at 95:5 title conditions 0+0
+asks 0
+offers 7
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+conditions 3
+  0 needs at 31:5
+  1 needs at 37:5
+  2 wants at 56:9
 routines 0

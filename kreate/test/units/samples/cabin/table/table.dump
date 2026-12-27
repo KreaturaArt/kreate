@@ -26,7 +26,7 @@ strings 25
   22 "strengthen"
   23 "card_count"
   24 "deck_count"
-positions 42
+positions 44
   0 11:5 @585
   1 13:4 @606
   2 14:4 @646
@@ -69,6 +69,8 @@ positions 42
   39 54:32 @2222
   40 54:40 @2230
   41 54:51 @2241
+  42 47:5 @1843
+  43 56:5 @2261
 diagnostics 0, 0 dropped
 declarations 8
   0 variable "embers_rests" in folder at 11:5
@@ -120,4 +122,15 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 2
+  0 decl 4 "opening" again conditions 0+0 offers 0+0
+  1 decl 6 "warm" conditions 0+0 offers 0+2
+options 2
+  0 decl 7 "rest" at 47:5 title conditions 0+0
+  1 unnamed at 56:5 title conditions 0+0
+asks 0
+offers 2
+  0 option 0
+  1 option 1
+conditions 0
 routines 0

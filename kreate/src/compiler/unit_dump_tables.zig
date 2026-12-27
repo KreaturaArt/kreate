@@ -34,13 +34,12 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try writer.print(" = {d}\n", .{item.value});
     }
     try write_functions(unit, writer);
+    try write_cues(unit, writer);
     try writer.print("routines {d}\n", .{tables.routines.len});
     for (tables.routines, 0..) |routine, index| {
         try writer.print("  {d} ", .{index});
         try write_declaration(unit, writer, routine.declaration);
-        if (routine.flags.@"extern") try writer.writeAll(" extern");
-        if (routine.flags.wait) try writer.writeAll(" @wait");
-        if (routine.flags.body) try writer.writeAll(" body");
+        try write_flags(writer, routine.flags);
         try writer.print(" parameters {d}", .{routine.parameters_count});
         try write_code(writer, " body", routine.body);
         try writer.writeAll("\n");
@@ -54,7 +53,7 @@ fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
     for (tables.functions, 0..) |function, index| {
         try writer.print("  {d} ", .{index});
         try write_declaration(unit, writer, function.declaration);
-        if (function.flags.@"extern") try writer.writeAll(" extern");
+        try write_flags(writer, function.flags);
         try writer.print(" parameters {d}", .{function.parameters_count});
         if (function.flags.table) try write_range(writer, " arms", function.arms);
         try write_code(writer, " value", function.value);
@@ -67,6 +66,68 @@ fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_code(writer, " condition", arm.condition);
         try write_code(writer, " value", arm.value);
         try writer.writeAll("\n");
+    }
+}
+
+fn write_cues(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.cues.len <= std.math.maxInt(u32));
+    try writer.print("cues {d}\n", .{tables.cues.len});
+    for (tables.cues, 0..) |cue, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, cue.declaration);
+        try write_flags(writer, cue.flags);
+        try write_range(writer, " conditions", cue.conditions);
+        try write_range(writer, " offers", cue.offers);
+        try write_code(writer, " rows", cue.rows);
+        try writer.writeAll("\n");
+    }
+    try writer.print("options {d}\n", .{tables.options.len});
+    for (tables.options, 0..) |option, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, option.declaration);
+        try write_position(unit, writer, option.position);
+        try write_flags(writer, option.flags);
+        try write_range(writer, " conditions", option.conditions);
+        try write_code(writer, " title", option.title);
+        try write_code(writer, " refusal", option.refusal);
+        try write_code(writer, " rows", option.rows);
+        try writer.writeAll("\n");
+    }
+    try writer.print("asks {d}\n", .{tables.asks.len});
+    for (tables.asks, 0..) |ask, index| {
+        try writer.print("  {d}", .{index});
+        try write_position(unit, writer, ask.position);
+        try write_range(writer, " offers", ask.offers);
+        try writer.writeAll("\n");
+    }
+    try write_offers(unit, writer);
+}
+
+fn write_offers(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.offers.len <= std.math.maxInt(u32));
+    try writer.print("offers {d}\n", .{tables.offers.len});
+    for (tables.offers, 0..) |offer, index| {
+        try writer.print("  {d} {t} {d}\n", .{ index, offer.kind_of(), offer.index });
+    }
+    try writer.print("conditions {d}\n", .{tables.conditions.len});
+    for (tables.conditions, 0..) |condition, index| {
+        try writer.print("  {d} {t}", .{ index, condition.kind_of() });
+        try write_position(unit, writer, condition.position);
+        try write_code(writer, " code", condition.code);
+        try writer.writeAll("\n");
+    }
+}
+
+/// The names of the flags that are set, each after a space.
+fn write_flags(writer: *Writer, flags: anytype) Writer.Error!void {
+    const Flags = @TypeOf(flags);
+    comptime assert(@typeInfo(Flags).@"struct".layout == .@"packed");
+    inline for (@typeInfo(Flags).@"struct".field_names) |name| {
+        if (comptime !std.mem.eql(u8, name, "unused")) {
+            if (@field(flags, name)) try writer.print(" {s}", .{name});
+        }
     }
 }
 

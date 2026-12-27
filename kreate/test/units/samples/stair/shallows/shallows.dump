@@ -34,7 +34,7 @@ strings 33
   30 "fight"
   31 "pit_brutes"
   32 "won_fight"
-positions 52
+positions 63
   0 13:5 @746
   1 15:10 @771
   2 16:10 @805
@@ -87,6 +87,17 @@ positions 52
   49 105:15 @3593
   50 106:11 @3652
   51 107:11 @3703
+  52 26:5 @1079
+  53 27:9 @1137
+  54 34:5 @1432
+  55 51:5 @1867
+  56 57:5 @2165
+  57 72:9 @2521
+  58 73:13 @2537
+  59 74:17 @2599
+  60 81:13 @2994
+  61 70:5 @2428
+  62 85:5 @3092
 diagnostics 0, 0 dropped
 declarations 16
   0 variable "pool_looks" in folder at 13:5
@@ -151,4 +162,32 @@ functions 2
   0 decl 1 "chapel_cost" parameters 0
   1 decl 2 "stake" parameters 0
 arms 0
+cues 4
+  0 decl 5 "altar" conditions 0+0 offers 0+2
+  1 decl 7 "surface" conditions 0+0 offers 2+2
+  2 decl 9 "pit" conditions 0+0 offers 6+2
+  3 decl 15 "taunt" conditions 0+0 offers 0+0
+options 8
+  0 unnamed at 26:5 title refusal conditions 0+1
+  1 unnamed at 34:5 title conditions 0+0
+  2 unnamed at 51:5 again title conditions 0+0
+  3 unnamed at 57:5 title conditions 0+0
+  4 decl 10 "accept" at 73:13 title refusal conditions 1+1
+  5 unnamed at 81:13 title conditions 0+0
+  6 unnamed at 70:5 say title conditions 0+0
+  7 unnamed at 85:5 title conditions 0+0
+asks 1
+  0 at 72:9 offers 4+2
+offers 8
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+  7 option 7
+conditions 2
+  0 wants at 27:9
+  1 wants at 74:17
 routines 0

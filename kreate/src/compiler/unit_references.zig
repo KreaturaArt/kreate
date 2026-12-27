@@ -52,6 +52,11 @@ pub const Context = struct {
     /// Each node's innermost enclosing block, `none` at the file's level, or `skipped`.
     node_blocks: []u32,
     node_parts: []Part,
+    /// Each path's, item's, setting's, answer's and typed parameter's reference, from
+    /// `record`; `none` for any other node.
+    node_references: []unit_module.ReferenceIndex,
+    /// Each node's record in its structure table (unit_structure.zig).
+    node_records: []u32,
     /// From unit_declare.zig: each declaration's node.
     declaration_nodes: []const u32,
     name_buffer: []u8,
@@ -194,6 +199,8 @@ pub fn add_position(context: *const Context, offset: u32) unit_module.Error!Posi
 pub fn record(context: *const Context) unit_module.Error!void {
     const tree = context.tree;
     assert(context.node_blocks.len >= tree.node_tags.len);
+    assert(context.node_references.len >= tree.node_tags.len);
+    @memset(context.node_references[0..tree.node_tags.len], .none);
     var last_go: ?unit_module.ReferenceIndex = null;
     for (1..tree.node_tags.len) |position| {
         const index: u32 = @intCast(position);
@@ -332,7 +339,10 @@ fn add_names(
         .column = place.column,
     });
     const scope = lookup_scope(context, context.node_blocks[index]);
-    return builder.add_reference(detail.form, scope, detail.detail, position);
+    const reference = try builder.add_reference(detail.form, scope, detail.detail, position);
+    assert(context.node_references[index].is_none());
+    context.node_references[index] = reference;
+    return reference;
 }
 
 /// A bare name read inside the cue, option or area it names is always true there, and

@@ -48,7 +48,7 @@ strings 47
   44 "ember"
   45 "player_lost"
   46 "shake"
-positions 102
+positions 107
   0 40:5 @2269
   1 41:5 @2284
   2 45:5 @2431
@@ -151,6 +151,11 @@ positions 102
   99 167:13 @6581
   100 167:25 @6593
   101 168:11 @6662
+  102 119:5 @5183
+  103 154:5 @6074
+  104 155:9 @6086
+  105 158:9 @6232
+  106 165:5 @6426
 diagnostics 0, 0 dropped
 declarations 43
   0 variable "deaths" in folder at 40:5
@@ -270,10 +275,29 @@ functions 4
   2 decl 19 "candles_left" extern parameters 0
   3 decl 20 "deck_count" extern parameters 1
 arms 0
+cues 7
+  0 decl 30 "begin" again conditions 0+0 offers 0+0
+  1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0
+  2 decl 35 "wick_spent" conditions 0+1 offers 0+0
+  3 decl 36 "remark" conditions 0+0 offers 0+0
+  4 decl 39 "loss" again conditions 0+0 offers 0+0
+  5 decl 41 "hello" once conditions 0+0 offers 0+0
+  6 decl 42 "chat" again conditions 1+1 offers 0+0
+options 2
+  0 unnamed at 155:9 say title conditions 0+0
+  1 unnamed at 158:9 say title conditions 0+0
+asks 1
+  0 at 154:5 offers 0+2
+offers 2
+  0 option 0
+  1 option 1
+conditions 2
+  0 needs at 119:5
+  1 needs at 165:5
 routines 6
-  0 decl 3 "keeper_places" extern @wait parameters 1
-  1 decl 5 "choose_card" extern @wait parameters 1
-  2 decl 7 "name_keepsake" extern @wait parameters 0
+  0 decl 3 "keeper_places" extern wait parameters 1
+  1 decl 5 "choose_card" extern wait parameters 1
+  2 decl 7 "name_keepsake" extern wait parameters 0
   3 decl 8 "lose_card" extern parameters 1
   4 decl 10 "strengthen" extern parameters 1
   5 decl 12 "add_keepsake" extern parameters 1

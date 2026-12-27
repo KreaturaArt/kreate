@@ -40,7 +40,7 @@ strings 39
   36 "name"
   37 "salt_charm"
   38 "attempt_ended"
-positions 62
+positions 66
   0 43:5 @2472
   1 44:5 @2489
   2 47:5 @2594
@@ -103,6 +103,10 @@ positions 62
   59 111:4 @4671
   60 117:5 @4769
   61 117:20 @4784
+  62 94:5 @4196
+  63 97:5 @4292
+  64 100:5 @4382
+  65 101:9 @4420
 diagnostics 0, 0 dropped
 declarations 33
   0 variable "attempts" in folder at 43:5
@@ -182,11 +186,25 @@ functions 5
   3 decl 7 "has_relic" extern parameters 1
   4 decl 9 "won_fight" extern parameters 0
 arms 0
+cues 2
+  0 decl 28 "greets" conditions 0+0 offers 0+3
+  1 decl 32 "record" again conditions 0+0 offers 0+0
+options 3
+  0 unnamed at 94:5 title conditions 0+0
+  1 unnamed at 97:5 title conditions 0+0
+  2 unnamed at 100:5 title conditions 0+1
+asks 0
+offers 3
+  0 option 0
+  1 option 1
+  2 option 2
+conditions 1
+  0 needs at 101:9
 routines 7
   0 decl 10 "lose_hp" extern parameters 1
   1 decl 12 "heal" extern parameters 1
   2 decl 14 "pay_gold" extern parameters 1
   3 decl 16 "gain_gold" extern parameters 1
   4 decl 18 "give_relic" extern parameters 1
-  5 decl 20 "fight" extern @wait parameters 1
-  6 decl 22 "choose_card" extern @wait parameters 1
+  5 decl 20 "fight" extern wait parameters 1
+  6 decl 22 "choose_card" extern wait parameters 1

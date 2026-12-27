@@ -32,7 +32,8 @@ pub const magic = "KREATEUN";
 /// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes. 5: references. 6: the
 /// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
-pub const format_version: u32 = 11;
+/// 12: cues, options, asks, offers, conditions.
+pub const format_version: u32 = 12;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -170,6 +171,25 @@ const record_layouts = .{
         .{ "arms", 20 },
     } },
     .{ unit_tables.Arm, 20, .{ .{ "position", 0 }, .{ "condition", 4 }, .{ "value", 12 } } },
+    .{ unit_tables.Cue, 32, .{
+        .{ "declaration", 0 },
+        .{ "flags", 4 },
+        .{ "conditions", 8 },
+        .{ "rows", 16 },
+        .{ "offers", 24 },
+    } },
+    .{ unit_tables.Option, 44, .{
+        .{ "declaration", 0 },
+        .{ "position", 4 },
+        .{ "flags", 8 },
+        .{ "title", 12 },
+        .{ "conditions", 20 },
+        .{ "refusal", 28 },
+        .{ "rows", 36 },
+    } },
+    .{ unit_tables.Ask, 12, .{ .{ "position", 0 }, .{ "offers", 4 } } },
+    .{ unit_tables.Offer, 8, .{ .{ "kind", 0 }, .{ "index", 4 } } },
+    .{ unit_tables.Condition, 16, .{ .{ "position", 0 }, .{ "kind", 4 }, .{ "code", 8 } } },
     .{ unit_tables.Routine, 20, .{
         .{ "declaration", 0 },
         .{ "flags", 4 },

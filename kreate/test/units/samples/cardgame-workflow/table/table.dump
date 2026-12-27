@@ -20,7 +20,7 @@ strings 19
   16 "card_sacrificed"
   17 "moth"
   18 "lantern_moth"
-positions 33
+positions 34
   0 13:4 @700
   1 15:6 @742
   2 16:9 @763
@@ -54,6 +54,7 @@ positions 33
   30 50:11 @1876
   31 50:28 @1893
   32 51:11 @1929
+  33 44:5 @1695
 diagnostics 0, 0 dropped
 declarations 10
   0 answer "happen" in folder at 13:4
@@ -97,4 +98,14 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 4
+  0 decl 3 "deal" again conditions 0+0 offers 0+0
+  1 decl 7 "first" once conditions 0+0 offers 0+0
+  2 decl 8 "lantern_moth_spent" conditions 0+1 offers 0+0
+  3 decl 9 "remark" conditions 0+0 offers 0+0
+options 0
+asks 0
+offers 0
+conditions 1
+  0 needs at 44:5
 routines 0

@@ -37,7 +37,7 @@ strings 36
   33 "call"
   34 "false"
   35 "true"
-positions 83
+positions 88
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -121,6 +121,11 @@ positions 83
   80 78:9 @2083
   81 16:5 @486
   82 17:5 @512
+  83 54:9 @1476
+  84 55:13 @1492
+  85 58:13 @1593
+  86 59:17 @1655
+  87 63:9 @1783
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -220,10 +225,28 @@ items 3
 functions 3
   0 decl 4 "start_coins" parameters 0
   1 decl 8 "price_of" parameters 1
-  2 decl 10 "coin_text" parameters 1 arms 0+2
+  2 decl 10 "coin_text" table parameters 1 arms 0+2
 arms 2
   0 at 16:5
   1 at 17:5
+cues 4
+  0 decl 22 "aside" again side conditions 0+0 offers 0+0
+  1 decl 25 "greet" once conditions 0+0 offers 2+2
+  2 decl 29 "noise" conditions 0+0 offers 0+0
+  3 decl 31 "call" conditions 0+0 offers 0+0
+options 3
+  0 unnamed at 55:13 say title conditions 0+0
+  1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1
+  2 unnamed at 63:9 title conditions 0+0
+asks 1
+  0 at 54:9 offers 0+2
+offers 4
+  0 option 0
+  1 option 1
+  2 option 2
+  3 join 44
+conditions 1
+  0 wants at 59:17
 routines 2
   0 decl 12 "weigh" body parameters 1
   1 decl 14 "play_sound" extern parameters 1

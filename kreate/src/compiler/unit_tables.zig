@@ -106,6 +106,93 @@ pub const Routine = extern struct {
     body: CodeRange,
 };
 
+pub const CueFlags = packed struct(u32) {
+    /// How often its rows run (spec §4.7): no word, once per visit.
+    once: bool,
+    again: bool,
+    side: bool,
+    unused: u29 = 0,
+};
+
+/// `cue NAME [once | again | side [again]]` in an area or a character (spec §4.7).
+pub const Cue = extern struct {
+    declaration: DeclarationIndex,
+    flags: CueFlags,
+    /// Its `needs` lines.
+    conditions: Range,
+    rows: CodeRange,
+    /// Its options and joins, in source order.
+    offers: Range,
+};
+
+pub const OptionFlags = packed struct(u32) {
+    /// `say`, else `do`.
+    say: bool,
+    /// How often it is offered (spec §4.8): no word, once per visit.
+    once: bool,
+    again: bool,
+    /// It has a title: a `do` without one is a fallback.
+    title: bool,
+    /// It has a refusal, `else: ROW`.
+    refusal: bool,
+    unused: u27 = 0,
+};
+
+/// `do` or `say` in a cue or an `ask` (spec §4.8). An option's record is written with its
+/// cue's or ask's, so the options of one menu are contiguous and in the order offered.
+pub const Option = extern struct {
+    /// The option's name, or `none` for one without.
+    declaration: DeclarationIndex,
+    /// Where its `do` or `say` stands.
+    position: PositionIndex,
+    flags: OptionFlags,
+    title: CodeRange,
+    /// Its `needs` and `wants` lines, in source order.
+    conditions: Range,
+    refusal: CodeRange,
+    rows: CodeRange,
+};
+
+/// `ask … end ask` (spec §5.8): a row, which the row code names by its index.
+pub const Ask = extern struct {
+    position: PositionIndex,
+    offers: Range,
+};
+
+pub const OfferKind = enum(u32) { option, join };
+
+/// One entry of a cue's or an ask's menu: an option, or one side cue a `with` line joins
+/// there (`with a, b` gives two).
+pub const Offer = extern struct {
+    /// An `OfferKind`, kept as a word so a loaded image's bytes are checked before they are
+    /// read as one (`kind_of`).
+    kind: u32,
+    /// The option's record, or the `with` path's reference.
+    index: u32,
+
+    pub fn kind_of(offer: Offer) OfferKind {
+        const kind = std.enums.fromInt(OfferKind, offer.kind);
+        assert(kind != null);
+        return kind.?;
+    }
+};
+
+pub const ConditionKind = enum(u32) { needs, wants };
+
+/// A `needs` or `wants` line of a cue or an option.
+pub const Condition = extern struct {
+    position: PositionIndex,
+    /// A `ConditionKind`, kept as a word (`kind_of`).
+    kind: u32,
+    code: CodeRange,
+
+    pub fn kind_of(condition: Condition) ConditionKind {
+        const kind = std.enums.fromInt(ConditionKind, condition.kind);
+        assert(kind != null);
+        return kind.?;
+    }
+};
+
 pub const Table = enum {
     variables,
     enums,
@@ -113,6 +200,11 @@ pub const Table = enum {
     functions,
     arms,
     routines,
+    cues,
+    options,
+    asks,
+    offers,
+    conditions,
 
     pub fn Element(comptime table: Table) type {
         return switch (table) {
@@ -122,17 +214,24 @@ pub const Table = enum {
             .functions => Function,
             .arms => Arm,
             .routines => Routine,
+            .cues => Cue,
+            .options => Option,
+            .asks => Ask,
+            .offers => Offer,
+            .conditions => Condition,
         };
     }
 
     /// The fewest source bytes a record of the table stands for, with what separates it
     /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`, `function a=1`,
-    /// `else:1`, `extern routine a`.
+    /// `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` with `end ask`,
+    /// `,a` in a `with` line, `needs a`.
     fn record_bytes_min(table: Table) u32 {
         return switch (table) {
-            .variables, .enums, .functions, .routines => 8,
-            .items => 3,
-            .arms => 4,
+            .variables, .enums, .functions, .routines, .cues, .asks => 8,
+            .items, .options => 3,
+            .arms, .conditions => 4,
+            .offers => 2,
         };
     }
 };

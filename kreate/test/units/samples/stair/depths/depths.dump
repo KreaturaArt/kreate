@@ -15,7 +15,7 @@ strings 14
   11 "remove"
   12 "lose_hp"
   13 "morrow"
-positions 14
+positions 18
   0 8:6 @387
   1 10:5 @402
   2 30:6 @1051
@@ -30,6 +30,10 @@ positions 14
   11 19:21 @791
   12 23:9 @933
   13 34:5 @1172
+  14 14:5 @569
+  15 15:9 @606
+  16 18:5 @729
+  17 22:5 @877
 diagnostics 0, 0 dropped
 declarations 4
   0 area "bell_room" in folder at 8:6
@@ -52,4 +56,18 @@ enums 0
 items 0
 functions 0
 arms 0
+cues 2
+  0 decl 1 "bell" conditions 0+0 offers 0+3
+  1 decl 3 "below" once conditions 0+0 offers 0+0
+options 3
+  0 unnamed at 14:5 title conditions 0+1
+  1 unnamed at 18:5 title conditions 0+0
+  2 unnamed at 22:5 title conditions 0+0
+asks 0
+offers 3
+  0 option 0
+  1 option 1
+  2 option 2
+conditions 1
+  0 needs at 15:9
 routines 0

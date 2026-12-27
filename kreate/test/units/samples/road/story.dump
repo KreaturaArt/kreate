@@ -32,7 +32,7 @@ strings 31
   28 "rest"
   29 "card_sacrificed"
   30 "gull"
-positions 65
+positions 68
   0 35:5 @1998
   1 38:10 @2099
   2 38:20 @2109
@@ -98,6 +98,9 @@ positions 65
   62 123:23 @4632
   63 123:4 @4613
   64 128:5 @4676
+  65 81:5 @3538
+  66 87:5 @3751
+  67 93:5 @3938
 diagnostics 0, 0 dropped
 declarations 26
   0 variable "runs" in folder at 35:5
@@ -176,5 +179,21 @@ functions 2
   0 decl 1 "card_name" parameters 1
   1 decl 3 "gold" extern parameters 0
 arms 0
+cues 8
+  0 decl 10 "begin" again conditions 0+0 offers 0+0
+  1 decl 14 "first_rest" once conditions 0+1 offers 0+0
+  2 decl 15 "fight" conditions 1+1 offers 0+0
+  3 decl 16 "boss" conditions 2+1 offers 0+0
+  4 decl 17 "elsewhere" conditions 0+0 offers 0+0
+  5 decl 21 "first" once conditions 0+0 offers 0+0
+  6 decl 22 "any" conditions 0+0 offers 0+0
+  7 decl 25 "lost" again conditions 0+0 offers 0+0
+options 0
+asks 0
+offers 0
+conditions 3
+  0 needs at 81:5
+  1 needs at 87:5
+  2 needs at 93:5
 routines 1
-  0 decl 4 "apply" extern @wait parameters 1
+  0 decl 4 "apply" extern wait parameters 1

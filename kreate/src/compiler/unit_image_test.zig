@@ -326,6 +326,66 @@ test "the functions', arms' and routines' faults" {
     }, error.InvalidRoutine);
 }
 
+test "the cues', options', asks', offers' and conditions' faults" {
+    const tables_source =
+        \\var x = true
+        \\area a
+        \\    cue c once
+        \\        needs x
+        \\        ask
+        \\            do ? A
+        \\                wants x
+        \\        end ask
+        \\        do d ? D
+        \\        with s
+        \\    end cue
+        \\    cue s side
+        \\    end cue
+        \\end area
+        \\
+    ;
+    // Declarations: 0 x, 1 a, 2 c, 3 d, 4 s. The ask is written first: option 0, condition
+    // 0 and offer 0 are its; then the cue's needs, its option and its join.
+    const unit = try build_testing.build("a.krt", tables_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    try testing.expectEqual(unit_module.ReferenceForm.with, unit.references[3].form_of());
+    const image = try image_of(&unit);
+    _ = try load(image);
+    // A cue's words: declaration, flags, conditions, rows, offers.
+    try expect_table_faults(image, &.{
+        .{ .table = .cues, .record = 0, .word = 0, .value = 0 }, // a variable
+        .{ .table = .cues, .record = 0, .word = 1, .value = 3 }, // once and again
+        .{ .table = .cues, .record = 0, .word = 1, .value = 8 }, // an unknown flag
+        .{ .table = .cues, .record = 0, .word = 5, .value = 1 }, // code
+    }, error.InvalidCue);
+    // An option's: declaration, position, flags, title, conditions, refusal, rows.
+    try expect_table_faults(image, &.{
+        .{ .table = .options, .record = 1, .word = 0, .value = 2 }, // a cue
+        .{ .table = .options, .record = 0, .word = 1, .value = 999 }, // past the positions
+        .{ .table = .options, .record = 0, .word = 2, .value = 6 }, // once and again
+        .{ .table = .options, .record = 0, .word = 10, .value = 1 }, // code
+    }, error.InvalidOption);
+    try expect_table_faults(image, &.{
+        .{ .table = .asks, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
+    }, error.InvalidAsk);
+    try expect_table_faults(image, &.{
+        .{ .table = .offers, .record = 0, .word = 0, .value = 7 }, // an unknown kind
+        .{ .table = .offers, .record = 0, .word = 1, .value = 1 }, // an option out of order
+        .{ .table = .offers, .record = 2, .word = 1, .value = 0 }, // a join of no `with`
+        .{ .table = .offers, .record = 2, .word = 0, .value = 0 }, // an option too many
+        .{ .table = .cues, .record = 0, .word = 6, .value = 0 }, // the ask's offers
+        .{ .table = .asks, .record = 0, .word = 2, .value = 2 }, // the cue's offers
+    }, error.InvalidOffer);
+    // A condition's: position, kind, code.
+    try expect_table_faults(image, &.{
+        .{ .table = .conditions, .record = 0, .word = 1, .value = 5 }, // an unknown kind
+        .{ .table = .conditions, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
+        .{ .table = .conditions, .record = 1, .word = 3, .value = 1 }, // code
+        .{ .table = .cues, .record = 0, .word = 2, .value = 0 }, // the option's condition
+        .{ .table = .options, .record = 0, .word = 6, .value = 2 }, // the cue's condition
+    }, error.InvalidCondition);
+}
+
 test "the references' faults: form, path, scope, detail, position" {
     const unit = try hand_built();
     const image = try image_of(&unit);
