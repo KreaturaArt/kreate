@@ -3,6 +3,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
+const core = @import("core");
 const unit_module = @import("unit.zig");
 const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
@@ -33,8 +34,11 @@ fn image_of(unit: *const Unit) ![]u8 {
     return image;
 }
 
-fn load(image: []const u8) unit_image.Fault!Unit {
+/// Loads `image` into the test storage. A source larger than the storage holds (a
+/// mutated header) can't be loaded here: it is skipped, not a fault.
+fn load(image: []const u8) (unit_image.Fault || error{SourceTooLargeForTest})!Unit {
     const source_bytes = try unit_image.source_bytes_of(image);
+    if (source_bytes > unit_testing.source_bytes_max) return error.SourceTooLargeForTest;
     return unit_image.load(image, unit_testing.loaded.buffers(source_bytes));
 }
 
@@ -175,4 +179,81 @@ test "the path's and positions' faults" {
     @memcpy(fresh, image);
     put_word(fresh, positions_at + 4, 0);
     try testing.expectError(error.InvalidPosition, load(fresh));
+}
+
+test "padding and the reserved word must be zero" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+    const offset_reserved = 36;
+    @memcpy(fresh, image);
+    put_word(fresh, offset_reserved, 1);
+    try testing.expectError(error.InvalidPadding, load(fresh));
+
+    // The string bytes end before their section's padding.
+    const string_bytes = get_word(image, header_bytes + 4);
+    try testing.expect(string_bytes % 8 != 0);
+    @memcpy(fresh, image);
+    fresh[section_start(image, 0) + string_bytes] = 1;
+    try testing.expectError(error.InvalidPadding, load(fresh));
+}
+
+/// Loads `image`: a named fault, or a unit whose image is `image` again.
+fn expect_fault_or_same(image: []const u8) !void {
+    const unit = load(image) catch |fault| {
+        // Any fault is fine; a crash or a wrong unit is not.
+        core.maybe(fault == error.InvalidStrings);
+        return;
+    };
+    var again: [64 * 1024]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&again);
+    try unit_image.write(&unit, &writer);
+    try testing.expectEqualSlices(u8, image, writer.buffered());
+}
+
+/// A valid image with a few bytes flipped, inserted or deleted.
+fn load_mutated(_: void, smith: *testing.Smith) anyerror!void {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    var buffer: [4096]u8 = undefined;
+    assert(image.len + 8 <= buffer.len);
+    @memcpy(buffer[0..image.len], image);
+    var length: usize = image.len;
+    const mutations = smith.valueRangeAtMost(u8, 1, 8);
+    for (0..mutations) |_| {
+        const position = smith.index(length + 1);
+        const byte = smith.value(u8);
+        switch (smith.valueRangeAtMost(u8, 0, 2)) {
+            0 => if (position < length) {
+                buffer[position] = byte;
+            },
+            1 => {
+                const tail = buffer[position..length];
+                std.mem.copyBackwards(u8, buffer[position + 1 .. length + 1], tail);
+                buffer[position] = byte;
+                length += 1;
+            },
+            else => if (position < length) {
+                const tail = buffer[position + 1 .. length];
+                std.mem.copyForwards(u8, buffer[position .. length - 1], tail);
+                length -= 1;
+            },
+        }
+    }
+    try expect_fault_or_same(buffer[0..length]);
+}
+
+test "fuzz: a mutated image loads as a named fault or as the unit it now holds" {
+    try testing.fuzz({}, load_mutated, .{ .corpus = &.{ "", "\x05\x00\x01", "abcdefgh" } });
+}
+
+/// Any bytes, a valid magic or not.
+fn load_any(_: void, smith: *testing.Smith) anyerror!void {
+    var input: [4096]u8 = undefined;
+    const bytes = input[0..smith.slice(&input)];
+    try expect_fault_or_same(bytes);
+}
+
+test "fuzz: any bytes load as a named fault or a unit whose image they are" {
+    try testing.fuzz({}, load_any, .{ .corpus = &.{ "", "KREATEUN", "KREATEUN\x01\x00\x00\x00" } });
 }

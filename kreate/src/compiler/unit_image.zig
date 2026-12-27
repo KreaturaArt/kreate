@@ -38,6 +38,9 @@ pub const Fault = error{
     SectionLayoutMismatch,
     /// The image is shorter than its sections say, or longer.
     ImageTruncated,
+    /// Padding or the header's reserved word isn't zero: an image has one form only, so
+    /// writing a loaded unit gives its image back.
+    InvalidPadding,
     /// A source size over the file limit, or a section longer than such a source can need.
     InvalidSize,
     /// String ends out of order or past the bytes, bytes that aren't UTF-8, or a duplicate.
@@ -187,7 +190,13 @@ const Layout = struct {
             const length = @as(u64, entry.count) * entry.element_bytes;
             if (at + length > bytes.len) return error.ImageTruncated;
             layout.sections[position] = bytes[@intCast(at)..][0..@intCast(length)];
-            at += length + padding_of(@intCast(length));
+            at += length;
+            const padding = padding_of(@intCast(length));
+            if (at + padding > bytes.len) return error.ImageTruncated;
+            for (bytes[@intCast(at)..][0..padding]) |byte| {
+                if (byte != 0) return error.InvalidPadding;
+            }
+            at += padding;
         }
         if (at != bytes.len) return error.ImageTruncated;
         return layout;
@@ -222,6 +231,7 @@ fn read_header(bytes: []const u8) Fault!Header {
     if (header.endianness != endianness_word) return error.UnsupportedEndianness;
     if (header.format_version != format_version) return error.UnsupportedFormatVersion;
     if (header.sections_count != sections_count) return error.SectionLayoutMismatch;
+    if (header.reserved != 0) return error.InvalidPadding;
     return header;
 }
 
