@@ -16,8 +16,10 @@
 //! The parser reads each token once. A syntax error is recorded once, at its token, and stops
 //! what was being read with `error.SyntaxError`. The parser then recovers at the next line
 //! that starts a line of the block on top, or a declaration (`recover`), so each bad line is
-//! one error. Errors in a line token's text don't stop anything: the token is recorded with
-//! the heads read before the error.
+//! one error. The bad line stays in the tree as a `broken` node that holds the complete
+//! subtrees it read (`add_broken`), so later passes skip it and an editor still sees them.
+//! Errors in a line token's text don't stop anything: the token is recorded with the heads
+//! read before the error, and a head that a syntax error stopped is a `broken` node too.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -122,6 +124,23 @@ pub const Block = struct {
     /// A routine's or table function's parameter list.
     parameters: ast.ExtraIndex = none,
 };
+
+/// The lowest node index in the subtree at `root`: down the lowest child, then its lowest,
+/// as each child's subtree lies below the subtrees of the children above it.
+fn lowest_in_subtree(tree: *const ast.Ast, root: NodeIndex) NodeIndex {
+    assert(root < tree.node_tags.len);
+    var lowest = root;
+    var depth: u32 = 0;
+    while (true) : (depth += 1) {
+        assert(depth < tree.node_tags.len);
+        var children = tree.children(lowest);
+        var least: NodeIndex = none;
+        while (children.next()) |child| least = @min(least, child);
+        if (least == none) return lowest;
+        assert(least < lowest);
+        lowest = least;
+    }
+}
 
 /// The parser of one file. The tokens come first: `init` lexes the file into the buffers.
 ///
@@ -287,6 +306,7 @@ pub const Parser = struct {
             .node = index,
             .tokens = parser.token_count,
             .extra = parser.extra_count,
+            .errors = parser.error_count,
         };
         assert(ast.word_fits(tag.shape().lhs, data.lhs, bounds));
         assert(ast.word_fits(tag.shape().rhs, data.rhs, bounds));
@@ -295,6 +315,38 @@ pub const Parser = struct {
         parser.buffers.node_data[index] = data;
         parser.node_count += 1;
         return index;
+    }
+
+    /// After a syntax error stopped a line (or an inline head) that started at `main`: a
+    /// `broken` node for the error just recorded, holding the complete subtrees the line
+    /// added from node `first_node` on. A subtree spans a run of indices ending at its root
+    /// (children come before their parent, and a node's subtree is read in one go), so the
+    /// roots are found from the newest node down, each one below the lowest node of the
+    /// subtree above it. Nodes inside a subtree that it doesn't hold (a failed inline head's)
+    /// are skipped with it.
+    pub fn add_broken(
+        parser: *Parser,
+        first_node: NodeIndex,
+        main: TokenIndex,
+    ) ParseError!NodeIndex {
+        assert(first_node >= 1 and first_node <= parser.node_count);
+        assert(parser.error_count > 0 and main < parser.token_count);
+        const base = parser.scratch_count;
+        const tree_so_far = parser.tree();
+        var below = parser.node_count;
+        var steps: u32 = 0;
+        while (below > first_node) : (steps += 1) {
+            assert(steps < parser.node_count - first_node);
+            const root = below - 1;
+            parser.push_operand(root);
+            below = lowest_in_subtree(&tree_so_far, root);
+        }
+        const roots = parser.buffers.scratch[base..parser.scratch_count];
+        std.mem.reverse(NodeIndex, roots);
+        const list = try parser.add_list(roots);
+        parser.scratch_count = base;
+        const data: Node.Data = .{ .lhs = list, .rhs = parser.error_count - 1 };
+        return parser.add_node(.broken, main, data);
     }
 
     /// Writes a list to `extra_data`: its length, then its items.

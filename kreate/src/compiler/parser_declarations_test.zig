@@ -290,7 +290,7 @@ test "the wrong closer: a missing end cue, then a stray end" {
     try testing.expectEqual(ast.Error.Tag.expected_declaration, tree.errors[1].tag);
     var buffer: [256]u8 = undefined;
     const rendered = try testing_support.render(&tree, 0, &buffer);
-    try testing.expectEqualStrings("(root (area a (cue b (text |))) (var x 1))", rendered);
+    try testing.expectEqualStrings("(root (area a (cue b (text |))) (broken) (var x 1))", rendered);
 }
 
 const ErrorCase = struct {

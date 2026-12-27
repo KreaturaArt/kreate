@@ -453,7 +453,8 @@ test "recovery: each bad row is one error, and the rows after it parse" {
     var buffer: [256]u8 = undefined;
     const rendered = try testing_support.render(&tree, 0, &buffer);
     try testing.expectEqualStrings(
-        "(root (area test (cue a (text |) (do ? (text |))) (cue b)))",
+        "(root (area test (cue a (broken x) (text |) (broken) (broken mara) " ++
+            "(do ? (broken) (text |))) (broken) (cue b)))",
         rendered,
     );
 }
@@ -489,6 +490,45 @@ test "a line out of order is reported and read on, so the next error is found to
     var buffer: [512]u8 = undefined;
     const rendered = try testing_support.render(&tree, 0, &buffer);
     try testing.expectEqualStrings("(root (area test (cue bell (text |) " ++
-        "(needs (call has_relic .drowned_bell)) (do ? (text |) (needs rung) (else (text |))) " ++
+        "(needs (call has_relic .drowned_bell)) (broken) " ++
+        "(do ? (text |) (needs rung) (else (text |))) " ++
         "(with aside) (text |))))", rendered);
+}
+
+test "a broken line stays as a broken node with what it read, where it stood" {
+    const source =
+        \\var x = 1 +
+        \\area market
+        \\    var y = (2
+        \\    cue c
+        \\        z = f(a,
+        \\        | Hello {name +} there
+        \\        do ? Go
+        \\            w = .
+        \\    end cue
+        \\end area
+    ;
+    var parser = try Parser.init(source, static_storage.buffers());
+    _ = try parser.parse_file();
+    const tree = parser.tree();
+    try testing.expectEqual(@as(usize, 5), tree.errors.len);
+    testing_support.check_tree(&tree);
+    var buffer: [512]u8 = undefined;
+    const rendered = try testing_support.render(&tree, 0, &buffer);
+    try testing.expectEqualStrings("(root (broken 1) (area market (broken 2) " ++
+        "(cue c (broken z f a) (text (| (broken name))) (do ? (broken w)))))", rendered);
+    // Each broken node has an error of its own, at or after its first token: newlines
+    // aren't grammar, so `var x = 1 +` is reported at the next line's `area`.
+    var errors_seen: [5]bool = @splat(false);
+    var broken_count: u32 = 0;
+    for (tree.node_tags, 0..) |tag, index| {
+        if (tag != .broken) continue;
+        broken_count += 1;
+        const node = tree.node(@intCast(index));
+        try testing.expect(!errors_seen[node.data.rhs]);
+        errors_seen[node.data.rhs] = true;
+        const failure = tree.errors[node.data.rhs];
+        try testing.expect(tree.token_starts[failure.token] >= tree.token_starts[node.main_token]);
+    }
+    try testing.expectEqual(@as(u32, 5), broken_count);
 }

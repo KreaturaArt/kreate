@@ -197,6 +197,12 @@ pub const Node = struct {
         /// `none` without `( )`.
         form_builtin,
 
+        /// A line, or an inline head, that a syntax error stopped (`Parser.add_broken`): main
+        /// token its first token, `lhs` the list of the complete subtrees it read before the
+        /// error, in source order, `rhs` the index of its error in `errors`. It stands where
+        /// the line would have: in its block's list, the file's, or its line token's.
+        broken,
+
         pub fn is_binary(tag: Tag) bool {
             const first = @backingInt(Tag.multiply);
             const last = @backingInt(Tag.@"or");
@@ -244,6 +250,7 @@ pub const Node = struct {
                 .path, .item => .{ .lhs = .token, .rhs = .unused },
                 .grouped => .{ .lhs = .node, .rhs = .token },
                 .form_builtin => .{ .lhs = .list_or_none, .rhs = .unused },
+                .broken => .{ .lhs = .list, .rhs = .error_index },
                 .actor, .prop, .note, .finish, .integer, .float, .string => .{
                     .lhs = .unused,
                     .rhs = .unused,
@@ -271,13 +278,15 @@ pub const Word = enum {
     /// A `RoutineHeader` in `extra_data`; its parameter list holds the routine's first
     /// children.
     routine_header,
+    /// An index into the tree's `errors`.
+    error_index,
 };
 
 pub const Shape = struct { lhs: Word, rhs: Word };
 
 /// What a node's words must stay below: the node's own index (its children come before it),
-/// the number of tokens, and the number of `extra_data` words.
-pub const Bounds = struct { node: NodeIndex, tokens: u32, extra: u32 };
+/// and the numbers of tokens, `extra_data` words and errors.
+pub const Bounds = struct { node: NodeIndex, tokens: u32, extra: u32, errors: u32 };
 
 /// Whether `value` is what `word` says it holds, within `bounds`.
 pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
@@ -285,7 +294,7 @@ pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
     if (value == none) {
         return switch (word) {
             .unused, .node_or_none, .token_or_none, .list_or_none => true,
-            .node, .token, .list, .option_header, .routine_header => false,
+            .node, .token, .list, .option_header, .routine_header, .error_index => false,
         };
     }
     return switch (word) {
@@ -295,6 +304,7 @@ pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
         .list, .list_or_none => value < bounds.extra,
         .option_header => value + OptionHeader.words <= bounds.extra,
         .routine_header => value + RoutineHeader.words <= bounds.extra,
+        .error_index => value < bounds.errors,
     };
 }
 
@@ -616,7 +626,7 @@ pub const Ast = struct {
         }
         return switch (word) {
             .unused => unreachable,
-            .token, .token_or_none => .empty,
+            .token, .token_or_none, .error_index => .empty,
             .node, .node_or_none => .{ .node = value },
             .list, .list_or_none => .{ .list = tree.list(value) },
             .option_header => part_of_list(tree, tree.option_header(index).title),

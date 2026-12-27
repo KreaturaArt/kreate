@@ -24,8 +24,8 @@ const TokenIndex = ast.TokenIndex;
 const none = ast.none;
 
 /// Reads the file: its story tags and notes, then declarations until the end of the file,
-/// and makes them the root's list. A syntax error is recorded and the parser recovers
-/// (`recover`); only a full buffer stops it.
+/// and makes them the root's list. A syntax error is recorded, the line it stopped stays as
+/// a `broken` node, and the parser recovers (`recover`); only a full buffer stops it.
 pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
     assert(parser.token_index == 0 and parser.blocks.is_empty());
     assert(parser.scratch_count == 0);
@@ -44,9 +44,12 @@ pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
         assert(steps < steps_max);
         const start = parser.token_index;
         const base = parser.scratch_count;
+        const first_node = parser.node_count;
         const done = step_block(parser) catch |failure| {
             if (failure != error.SyntaxError) return failure;
+            // The line stays as a `broken` node where it stood, with what it read.
             parser.scratch_count = base;
+            parser.push_operand(try parser.add_broken(first_node, start));
             recover(parser, start);
             continue;
         };
@@ -61,6 +64,7 @@ pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
         .node = parser.node_count,
         .tokens = parser.token_count,
         .extra = parser.extra_count,
+        .errors = parser.error_count,
     }));
     parser.buffers.node_data[0].lhs = list;
     return list;

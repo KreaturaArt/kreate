@@ -110,6 +110,7 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
         .set => try writer.writeAll("set"),
         .form_if, .if_group => try writer.writeAll("if"),
         .root => try writer.writeAll("root"),
+        .broken => try writer.writeAll("broken"),
         .text_run => try writer.writeAll("text"),
         .branch => try writer.writeAll("branch"),
         .effect_set => try writer.writeAll("="),
@@ -230,6 +231,7 @@ pub fn check_tree(tree: *const ast.Ast) void {
             .node = if (index == 0) @intCast(tree.node_tags.len) else index,
             .tokens = @intCast(tree.token_tags.len),
             .extra = @intCast(tree.extra_data.len),
+            .errors = @intCast(tree.errors.len),
         };
         const shape = node.tag.shape();
         assert(ast.word_fits(shape.lhs, node.data.lhs, bounds));

@@ -109,7 +109,8 @@ pub fn add_line(parser: *Parser, tag: Node.Tag, kind: line_text.Kind) ParseError
     return parser.add_node(tag, token, .{ .lhs = list, .rhs = none });
 }
 
-/// The nodes of a line token's inline heads, up to the first that has an error.
+/// The nodes of a line token's inline heads, up to the first that has an error, which
+/// stays as a `broken` node.
 fn push_heads(parser: *Parser, pieces: []const line_text.Piece) ParseError!void {
     for (pieces) |piece| {
         const kind: InlineHeadKind = switch (piece.tag) {
@@ -117,9 +118,14 @@ fn push_heads(parser: *Parser, pieces: []const line_text.Piece) ParseError!void 
             .form_head => .form,
             else => continue,
         };
+        const first_node = parser.node_count;
+        const first_token = parser.token_count;
         const head = parser.parse_inline_head(kind, piece.start, piece.end) catch |failure| {
-            if (failure == error.SyntaxError) return;
-            return failure;
+            if (failure != error.SyntaxError) return failure;
+            // The head's tokens were appended before its error.
+            assert(first_token < parser.token_count);
+            parser.push_operand(try parser.add_broken(first_node, first_token));
+            return;
         };
         parser.push_operand(head);
     }
