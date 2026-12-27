@@ -32,4 +32,5 @@ test {
     _ = diagnostics;
     _ = @import("diagnostics_test.zig");
     _ = @import("unit_strings.zig");
+    _ = @import("unit.zig");
 }
