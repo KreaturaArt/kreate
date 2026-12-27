@@ -155,8 +155,8 @@ references 38
   36 use "apply" from 13, 1 arguments at 94:9
   37 item "rest_by_fire" from 13 at 94:15
 variables 2
-  0 decl 0 "fires_rested"
-  1 decl 5 "kind"
+  0 decl 0 "fires_rested" value code 0+1
+  1 decl 5 "kind" value code 1+1
 enums 0
 items 0
 functions 1
@@ -188,9 +188,9 @@ offers 7
   5 option 5
   6 option 6
 conditions 3
-  0 needs at 31:5
-  1 needs at 37:5
-  2 wants at 56:9
+  0 needs at 31:5 expression code 2+3
+  1 needs at 37:5 expression code 5+3
+  2 wants at 56:9 expression code 8+2
 areas 4
   0 decl 4 "arrival" bark variables 1+1 cues 0+3
   1 decl 9 "ferry" event variables 0+0 cues 3+1
@@ -203,3 +203,14 @@ answers 1
 answer areas 1
   0 reference 4
 story tags 0
+code 10
+  0 integer 0
+  1 load 6 fight
+  2 load 7 kind
+  3 load 8 fight
+  4 equal
+  5 load 11 kind
+  6 load 12 boss
+  7 equal
+  8 load 18 pay_ferryman
+  9 call 17 affords

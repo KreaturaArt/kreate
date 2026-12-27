@@ -372,8 +372,8 @@ references 96
   94 item "roll" from 45 at 281:14
   95 speaker "hilde" from 45 at 282:9
 variables 2
-  0 decl 5 "feud"
-  1 decl 6 "sided"
+  0 decl 5 "feud" value code 0+1
+  1 decl 6 "sided" value code 1+1
 enums 1
   0 decl 0 "Side" items 0+4
 items 4
@@ -382,7 +382,7 @@ items 4
   2 decl 3 "oskar" = 3
   3 decl 4 "neither" = 4
 functions 1
-  0 decl 20 "pepper_price" parameters 0
+  0 decl 20 "pepper_price" parameters 0 value code 5+8
 arms 0
 routines 1
   0 decl 9 "leave_market" extern parameters 0
@@ -435,16 +435,16 @@ offers 14
   12 option 11
   13 option 12
 conditions 10
-  0 needs at 97:5
-  1 needs at 151:5
-  2 needs at 158:9
-  3 needs at 164:9
-  4 needs at 211:5
-  5 needs at 218:9
-  6 needs at 237:5
-  7 needs at 242:5
-  8 needs at 247:5
-  9 needs at 279:9
+  0 needs at 97:5 expression code 2+3
+  1 needs at 151:5 expression code 13+1
+  2 needs at 158:9 expression code 14+3
+  3 needs at 164:9 expression code 17+3
+  4 needs at 211:5 expression code 20+1
+  5 needs at 218:9 expression code 21+3
+  6 needs at 237:5 expression code 24+3
+  7 needs at 242:5 expression code 27+3
+  8 needs at 247:5 expression code 30+3
+  9 needs at 279:9 expression code 33+3
 areas 7
   0 decl 10 "square" variables 0+0 cues 0+3
   1 decl 14 "standoff" variables 0+0 cues 3+1
@@ -480,3 +480,40 @@ answer areas 9
   7 reference 61
   8 reference 87
 story tags 0
+code 36
+  0 integer 0
+  1 load 0 undecided
+  2 load 13 feud
+  3 integer 3
+  4 greater_equal
+  5 integer 5
+  6 integer 2
+  7 reference 32 wren_stall.haggle
+  8 builtin @this_visit 1
+  9 multiply
+  10 subtract
+  11 integer 1
+  12 builtin @max 2
+  13 load 40 oskar_stall.bought_herring
+  14 load 45 coins
+  15 load 46 pepper_price
+  16 greater_equal
+  17 load 52 pepper_price
+  18 integer 1
+  19 greater
+  20 load 70 wren_stall.bought_pepper
+  21 load 73 coins
+  22 integer 2
+  23 greater_equal
+  24 load 78 sided
+  25 load 79 wren
+  26 not_equal
+  27 load 81 sided
+  28 load 82 wren
+  29 not_equal
+  30 load 84 sided
+  31 load 85 wren
+  32 equal
+  33 load 91 coins
+  34 integer 1
+  35 greater_equal

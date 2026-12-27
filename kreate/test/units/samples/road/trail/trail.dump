@@ -115,7 +115,7 @@ offers 8
   6 option 6
   7 option 7
 conditions 1
-  0 wants at 15:9
+  0 wants at 15:9 expression code 0+3
 areas 4
   0 decl 0 "toll_bridge" event variables 0+0 cues 0+1
   1 decl 2 "drowned_shrine" event variables 0+0 cues 1+1
@@ -126,3 +126,7 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
+code 3
+  0 load 1 gold
+  1 load 2 outcomes.pay_toll.cost_gold
+  2 greater_equal

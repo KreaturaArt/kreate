@@ -9,6 +9,7 @@ const ast = @import("ast.zig");
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
+const unit_code = @import("unit_code.zig");
 
 const Error = unit_module.Error;
 const Context = unit_references.Context;
@@ -27,10 +28,13 @@ pub fn build(context: *const Context) Error!void {
         const index: u32 = @intCast(position);
         if (context.node_blocks[index] == unit_references.skipped) continue;
         switch (tree.node_tags[index]) {
-            .@"var" => context.node_records[index] = try context.builder.add_record(.variables, .{
-                .declaration = context.node_declarations[index],
-                .value = .empty,
-            }),
+            .@"var" => {
+                const value = try unit_code.lower_expression(context, tree.node_data[index].lhs);
+                context.node_records[index] = try context.builder.add_record(.variables, .{
+                    .declaration = context.node_declarations[index],
+                    .value = value,
+                });
+            },
             .ask => try add_ask(context, index),
             .area => try add_area(context, index),
             .character => try add_character(context, index),
@@ -50,6 +54,13 @@ pub fn build(context: *const Context) Error!void {
             else => {},
         }
     }
+}
+
+/// A function's or an arm's value: an expression, or a text line, whose code is the rows'
+/// (M2.8).
+fn lower_value(context: *const Context, value: ast.NodeIndex) Error!unit_tables.CodeRange {
+    if (value == ast.none or context.tree.node_tags[value] == .text_run) return .empty;
+    return unit_code.lower_expression(context, value);
 }
 
 /// Whether the declaration at `index` is written `extern`.
@@ -88,18 +99,23 @@ fn add_function(context: *const Context, index: ast.NodeIndex) Error!void {
         for (tree.list(node.data.rhs)) |arm| {
             if (context.node_blocks[arm] == unit_references.skipped) continue;
             if (tree.node_tags[arm] != .table_arm) continue;
+            const position = try line_position(context, tree.node_main_tokens[arm]);
+            const condition = try unit_code.lower_expression(context, tree.node_data[arm].lhs);
+            const value = try lower_value(context, tree.node_data[arm].rhs);
             _ = try builder.add_record(.arms, .{
-                .position = try line_position(context, tree.node_main_tokens[arm]),
-                .condition = .empty,
-                .value = .empty,
+                .position = position,
+                .condition = condition,
+                .value = value,
             });
         }
     }
+    const value: unit_tables.CodeRange =
+        if (table) .empty else try lower_value(context, node.data.rhs);
     _ = try builder.add_record(.functions, .{
         .declaration = context.node_declarations[index],
         .flags = .{ .@"extern" = is_extern(tree, index), .table = table },
         .parameters_count = parameters_count(context, index, parameters),
-        .value = .empty,
+        .value = value,
         .arms = .{ .start = start, .count = builder.records_count(.arms) - start },
     });
 }
@@ -296,10 +312,12 @@ fn add_conditions(context: *const Context, items: []const ast.NodeIndex) Error!R
             .wants => .wants,
             else => continue,
         };
+        const position = try token_position(context, tree.node_main_tokens[item]);
+        const code = try unit_code.lower_expression(context, tree.node_data[item].lhs);
         context.node_records[item] = try builder.add_record(.conditions, .{
-            .position = try token_position(context, tree.node_main_tokens[item]),
+            .position = position,
             .kind = @backingInt(kind),
-            .code = .empty,
+            .code = code,
         });
     }
     const count = builder.records_count(.conditions) - start;

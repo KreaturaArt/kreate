@@ -9,6 +9,7 @@ const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
 const sample_testing = @import("sample_testing.zig");
 const build_testing = @import("unit_build_testing.zig");
+const unit_instructions = @import("unit_instructions.zig");
 const Unit = unit_module.Unit;
 
 const source = unit_testing.hand_built_source;
@@ -273,7 +274,6 @@ test "the variables', enums' and items' faults" {
         .{ .table = .variables, .record = 0, .word = 0, .value = 0 }, // an enum
         .{ .table = .variables, .record = 0, .word = 0, .value = 99 }, // past the declarations
         .{ .table = .variables, .record = 0, .word = 0, .value = 0xffff_ffff }, // none
-        .{ .table = .variables, .record = 0, .word = 2, .value = 1 }, // code
     }, error.InvalidVariable);
     try expect_table_faults(image, &.{
         .{ .table = .enums, .record = 0, .word = 0, .value = 5 }, // a variable
@@ -308,7 +308,6 @@ test "the functions', arms' and routines' faults" {
         .{ .table = .functions, .record = 0, .word = 0, .value = 5 }, // a routine
         .{ .table = .functions, .record = 0, .word = 1, .value = 4 }, // an unknown flag
         .{ .table = .functions, .record = 0, .word = 2, .value = 3 }, // `g` as a parameter
-        .{ .table = .functions, .record = 0, .word = 4, .value = 1 }, // code
         .{ .table = .functions, .record = 0, .word = 6, .value = 1 }, // arms without a table
         .{ .table = .functions, .record = 1, .word = 5, .value = 1 }, // not where arms start
         .{ .table = .functions, .record = 1, .word = 6, .value = 1 }, // an arm no table holds
@@ -316,13 +315,11 @@ test "the functions', arms' and routines' faults" {
     }, error.InvalidFunction);
     try expect_table_faults(image, &.{
         .{ .table = .arms, .record = 0, .word = 0, .value = 999 }, // past the positions
-        .{ .table = .arms, .record = 1, .word = 2, .value = 1 }, // code
     }, error.InvalidArm);
     try expect_table_faults(image, &.{
         .{ .table = .routines, .record = 0, .word = 0, .value = 0 }, // a function
         .{ .table = .routines, .record = 0, .word = 1, .value = 2 }, // `@wait` without `extern`
         .{ .table = .routines, .record = 0, .word = 2, .value = 2 }, // past the declarations
-        .{ .table = .routines, .record = 0, .word = 4, .value = 1 }, // code
     }, error.InvalidRoutine);
 }
 
@@ -348,7 +345,8 @@ test "the cues', options', asks', offers' and conditions' faults" {
     // 0 and offer 0 are its; then the cue's needs, its option and its join.
     const unit = try build_testing.build("a.krt", tables_source);
     try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
-    try testing.expectEqual(unit_module.ReferenceForm.with, unit.references[3].form_of());
+    const join = unit.tables.offers[2];
+    try testing.expectEqual(unit_module.ReferenceForm.with, unit.references[join.index].form_of());
     const image = try image_of(&unit);
     _ = try load(image);
     // A cue's words: declaration, flags, conditions, rows, offers.
@@ -356,14 +354,12 @@ test "the cues', options', asks', offers' and conditions' faults" {
         .{ .table = .cues, .record = 0, .word = 0, .value = 0 }, // a variable
         .{ .table = .cues, .record = 0, .word = 1, .value = 3 }, // once and again
         .{ .table = .cues, .record = 0, .word = 1, .value = 8 }, // an unknown flag
-        .{ .table = .cues, .record = 0, .word = 5, .value = 1 }, // code
     }, error.InvalidCue);
     // An option's: declaration, position, flags, title, conditions, refusal, rows.
     try expect_table_faults(image, &.{
         .{ .table = .options, .record = 1, .word = 0, .value = 2 }, // a cue
         .{ .table = .options, .record = 0, .word = 1, .value = 999 }, // past the positions
         .{ .table = .options, .record = 0, .word = 2, .value = 6 }, // once and again
-        .{ .table = .options, .record = 0, .word = 10, .value = 1 }, // code
     }, error.InvalidOption);
     try expect_table_faults(image, &.{
         .{ .table = .asks, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
@@ -380,7 +376,6 @@ test "the cues', options', asks', offers' and conditions' faults" {
     try expect_table_faults(image, &.{
         .{ .table = .conditions, .record = 0, .word = 1, .value = 5 }, // an unknown kind
         .{ .table = .conditions, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
-        .{ .table = .conditions, .record = 1, .word = 3, .value = 1 }, // code
         .{ .table = .cues, .record = 0, .word = 2, .value = 0 }, // the option's condition
         .{ .table = .options, .record = 0, .word = 6, .value = 2 }, // the cue's condition
     }, error.InvalidCondition);
@@ -422,7 +417,6 @@ test "the areas', characters', actors', answers' and story tags' faults" {
     // A character's: declaration, name, actor, variables, answers, cues.
     try expect_table_faults(image, &.{
         .{ .table = .characters, .record = 0, .word = 0, .value = 2 }, // an area
-        .{ .table = .characters, .record = 0, .word = 2, .value = 1 }, // code
         .{ .table = .characters, .record = 0, .word = 3, .value = 0 }, // the prop
         .{ .table = .characters, .record = 0, .word = 3, .value = 5 }, // past the actors
         .{ .table = .characters, .record = 0, .word = 6, .value = 0 }, // the folder's answer
@@ -454,7 +448,6 @@ test "the areas', characters', actors', answers' and story tags' faults" {
     // A story tag's: position, text.
     try expect_table_faults(image, &.{
         .{ .table = .story_tags, .record = 0, .word = 0, .value = 0xffff_ffff }, // no position
-        .{ .table = .story_tags, .record = 0, .word = 2, .value = 1 }, // code
     }, error.InvalidStoryTag);
 }
 
@@ -468,6 +461,40 @@ test "a unit with errors in its structure loads: an actor line twice, or outside
         try testing.expect(unit.diagnostics.len > 0);
         const loaded = try load(try image_of(&unit));
         try unit_testing.expect_equal_units(&unit, &loaded);
+    }
+}
+
+test "the code's faults: opcode, operand, range, jump" {
+    const code_source = "var a = 1\nvar b = a and \"x\" or @min(1, 2)\nvar c = @times(b)\n";
+    const unit = try build_testing.build("a.krt", code_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    // b: load a, jump_if_false_or_pop 4, text "x", (4) jump_if_true_or_pop 8, 1, 2, @min.
+    const b = unit.tables.variables[1].value;
+    const jump = b.start + 1;
+    const jump_opcode: u8 = @backingInt(unit_instructions.Opcode.jump_if_false_or_pop);
+    try testing.expectEqual(jump_opcode, unit.tables.code_opcodes[jump]);
+    const text = b.start + 2;
+    const builtin = b.start + b.count - 1;
+    const end = b.start + b.count;
+    const times = unit.tables.variables[2].value.start;
+    try expect_table_faults(image, &.{
+        .{ .table = .code_operands, .record = jump, .word = 0, .value = jump }, // backward
+        .{ .table = .code_operands, .record = jump, .word = 0, .value = end + 1 }, // past b
+        .{ .table = .code_operands, .record = text, .word = 0, .value = 999 }, // past strings
+        .{ .table = .code_operands, .record = b.start, .word = 0, .value = 99 }, // a reference
+        .{ .table = .code_operands, .record = builtin, .word = 0, .value = 200 }, // a built-in
+        .{ .table = .code_operands, .record = times, .word = 0, .value = 0 }, // `b`'s form
+        .{ .table = .variables, .record = 0, .word = 2, .value = 999 }, // a range past the code
+        .{ .table = .variables, .record = 1, .word = 2, .value = 0 }, // an empty range at 1
+    }, error.InvalidCode);
+    // An opcode is a byte: unknown ones, and an operand where its opcode takes none.
+    const fresh = image_buffer[image.len..][0..image.len];
+    for ([_]u8{ 0xff, @backingInt(unit_instructions.Opcode.not) }) |byte| {
+        @memcpy(fresh, image);
+        fresh[record_start(image, .code_opcodes, text)] = byte;
+        try testing.expectError(error.InvalidCode, load(fresh));
     }
 }
 

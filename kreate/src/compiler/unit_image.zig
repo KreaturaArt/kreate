@@ -33,8 +33,8 @@ pub const magic = "KREATEUN";
 /// built-in diagnostics' codes. 7: the self-name diagnostics' codes. 8: placement. 9: limits.
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
-/// tags.
-pub const format_version: u32 = 13;
+/// tags. 14: code; true and false are literals.
+pub const format_version: u32 = 14;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 

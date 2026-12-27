@@ -7,6 +7,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 const unit_module = @import("unit.zig");
 const unit_tables = @import("unit_tables.zig");
+const unit_instructions = @import("unit_instructions.zig");
+const unit_builtins = @import("unit_builtins.zig");
 const Unit = unit_module.Unit;
 const Writer = std.Io.Writer;
 
@@ -46,6 +48,57 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
     try write_cues(unit, writer);
     try write_areas(unit, writer);
     try write_answers(unit, writer);
+    const code: unit_tables.CodeRange = .{
+        .start = 0,
+        .count = @intCast(unit.tables.code_opcodes.len),
+    };
+    try writer.print("code {d}\n", .{code.count});
+    try write_instructions(unit, writer, code);
+}
+
+/// The instructions of `range`, one a line with its index: its opcode, then its operand.
+pub fn write_instructions(
+    unit: *const Unit,
+    writer: *Writer,
+    range: unit_tables.CodeRange,
+) Writer.Error!void {
+    assert(range.start + range.count <= unit.tables.code_opcodes.len);
+    for (range.start..range.start + range.count) |index| {
+        const byte = unit.tables.code_opcodes[index];
+        const opcode = std.enums.fromInt(unit_instructions.Opcode, byte).?;
+        const word = unit.tables.code_operands[index];
+        try writer.print("  {d} {t}", .{ index, opcode });
+        switch (unit_instructions.operand_kind(opcode)) {
+            .none => assert(word == 0),
+            .integer => try writer.print(" {d}", .{@as(i32, @bitCast(word))}),
+            .decimal => try writer.print(" {d}", .{@as(f32, @bitCast(word))}),
+            .string => {
+                const text = unit.strings.get(@fromBackingInt(word));
+                try writer.print(" \"{f}\"", .{std.zig.fmtString(text)});
+            },
+            .reference => try write_reference(unit, writer, word),
+            .count => try writer.print(" {d}", .{word}),
+            .builtin => {
+                const call: unit_instructions.BuiltinCall = @bitCast(word);
+                const name = unit_builtins.builtins[call.builtin].name;
+                try writer.print(" {s} {d}", .{ name, call.arguments });
+            },
+            .target => try writer.print(" to {d}", .{word}),
+        }
+        try writer.writeAll("\n");
+    }
+}
+
+/// ` N a.b`: the reference and its path.
+fn write_reference(unit: *const Unit, writer: *Writer, index: u32) Writer.Error!void {
+    assert(index < unit.references.len);
+    const reference = unit.references[index];
+    try writer.print(" {d} ", .{index});
+    const names = unit.reference_names[reference.names_start..][0..reference.names_count];
+    for (names, 0..) |name, position| {
+        if (position > 0) try writer.writeAll(".");
+        try writer.writeAll(unit.strings.get(name));
+    }
 }
 
 fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
@@ -117,7 +170,7 @@ fn write_offers(unit: *const Unit, writer: *Writer) Writer.Error!void {
     for (tables.conditions, 0..) |condition, index| {
         try writer.print("  {d} {t}", .{ index, condition.kind_of() });
         try write_position(unit, writer, condition.position);
-        try write_code(writer, " code", condition.code);
+        try write_code(writer, " expression", condition.code);
         try writer.writeAll("\n");
     }
 }

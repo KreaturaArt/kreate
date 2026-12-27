@@ -209,6 +209,7 @@ pub fn record(context: *const Context) unit_module.Error!void {
         switch (node.tag) {
             .path => {
                 const form = path_form(context, index);
+                if (form == .value and is_truth_value(tree, node)) continue;
                 const reference = try add_path(context, index, form);
                 if (form == .go) last_go = reference;
                 if (form == .value or form == .history) {
@@ -238,6 +239,14 @@ pub fn record(context: *const Context) unit_module.Error!void {
             else => {},
         }
     }
+}
+
+/// Whether a path is `true` or `false`, unquoted and alone: a literal (spec §3.5), not a name.
+pub fn is_truth_value(tree: *const ast.Ast, path: Node) bool {
+    assert(path.tag == .path);
+    if (path.data.lhs != path.main_token) return false;
+    const text = tree.token_text(path.main_token);
+    return std.mem.eql(u8, text, "true") or std.mem.eql(u8, text, "false");
 }
 
 /// The form of a path from where it stands: the slot of its parent it fills.

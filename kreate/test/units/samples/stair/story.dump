@@ -1,6 +1,6 @@
 unit "story.krt"
 source 4810 bytes, hash 0xe460c14ea38e882a
-strings 39
+strings 37
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -31,16 +31,14 @@ strings 39
   27 "reached"
   28 "record"
   29 "relics"
-  30 "false"
-  31 "true"
-  32 "attempt_begins"
-  33 "shallows"
-  34 "depths"
-  35 "lantern_glass"
-  36 "name"
-  37 "salt_charm"
-  38 "attempt_ended"
-positions 68
+  30 "attempt_begins"
+  31 "shallows"
+  32 "depths"
+  33 "lantern_glass"
+  34 "name"
+  35 "salt_charm"
+  36 "attempt_ended"
+positions 66
   0 43:5 @2472
   1 44:5 @2489
   2 47:5 @2594
@@ -76,39 +74,37 @@ positions 68
   32 116:5 @4752
   33 51:37 @2771
   34 51:45 @2779
-  35 57:36 @2984
-  36 58:29 @3018
-  37 82:11 @3815
-  38 82:29 @3833
-  39 82:4 @3808
-  40 87:12 @3890
-  41 87:22 @3900
-  42 88:5 @3912
-  43 89:5 @3929
-  44 90:8 @3947
-  45 90:23 @3962
-  46 91:13 @4036
-  47 91:32 @4055
-  48 92:11 @4141
-  49 94:20 @4211
-  50 95:9 @4246
-  51 95:20 @4257
-  52 97:20 @4307
-  53 98:9 @4339
-  54 98:20 @4350
-  55 101:15 @4426
-  56 102:9 @4452
-  57 111:11 @4678
-  58 111:28 @4695
-  59 111:4 @4671
-  60 117:5 @4769
-  61 117:20 @4784
-  62 36:1 @2240
-  63 37:1 @2267
-  64 94:5 @4196
-  65 97:5 @4292
-  66 100:5 @4382
-  67 101:9 @4420
+  35 82:11 @3815
+  36 82:29 @3833
+  37 82:4 @3808
+  38 87:12 @3890
+  39 87:22 @3900
+  40 88:5 @3912
+  41 89:5 @3929
+  42 90:8 @3947
+  43 90:23 @3962
+  44 91:13 @4036
+  45 91:32 @4055
+  46 92:11 @4141
+  47 94:20 @4211
+  48 95:9 @4246
+  49 95:20 @4257
+  50 97:20 @4307
+  51 98:9 @4339
+  52 98:20 @4350
+  53 101:15 @4426
+  54 102:9 @4452
+  55 111:11 @4678
+  56 111:28 @4695
+  57 111:4 @4671
+  58 117:5 @4769
+  59 117:20 @4784
+  60 36:1 @2240
+  61 37:1 @2267
+  62 94:5 @4196
+  63 97:5 @4292
+  64 100:5 @4382
+  65 101:9 @4420
 diagnostics 0, 0 dropped
 declarations 33
   0 variable "attempts" in folder at 43:5
@@ -144,49 +140,47 @@ declarations 33
   30 area "attempt_over" in folder at 113:6
   31 variable "reached" in 30 at 114:9
   32 cue "record" in 30 at 116:5
-references 29
+references 27
   0 value "relics" from 3 at 51:37
   1 value "relic" from 3 at 51:45
-  2 value "false" from 7 at 57:36
-  3 value "true" from 9 at 58:29
-  4 item "attempt_begins" from folder at 82:11
-  5 answer_area "morrow_greets" from folder at 82:29
-  6 event "happen" from folder at 82:4
-  7 folder "shallows" from 27 at 87:12
-  8 folder "depths" from 27 at 87:22
-  9 target "attempts" from 27 at 88:5
-  10 target "flight" from 27 at 89:5
-  11 value "attempts" from 27 at 90:8
-  12 speaker "morrow" from 27 at 90:23
-  13 value "deepest_last" from 27 at 91:13
-  14 speaker "morrow" from 27 at 91:32
-  15 speaker "morrow" from 27 at 92:11
-  16 value "relics"."lantern_glass"."name" from 27 at 94:20
-  17 use "give_relic" from 27, 1 arguments at 95:9
-  18 item "lantern_glass" from 27 at 95:20
-  19 value "relics"."salt_charm"."name" from 27 at 97:20
-  20 use "give_relic" from 27, 1 arguments at 98:9
-  21 item "salt_charm" from 27 at 98:20
-  22 value "deepest_last" from 27 at 101:15
-  23 use "gain_gold" from 27, 1 arguments at 102:9
-  24 item "attempt_ended" from folder at 111:11
-  25 answer_area "attempt_over" from folder at 111:28
-  26 event "happen" from folder at 111:4
-  27 target "deepest_last" from 30 at 117:5
-  28 value "reached" from 30 at 117:20
+  2 item "attempt_begins" from folder at 82:11
+  3 answer_area "morrow_greets" from folder at 82:29
+  4 event "happen" from folder at 82:4
+  5 folder "shallows" from 27 at 87:12
+  6 folder "depths" from 27 at 87:22
+  7 target "attempts" from 27 at 88:5
+  8 target "flight" from 27 at 89:5
+  9 value "attempts" from 27 at 90:8
+  10 speaker "morrow" from 27 at 90:23
+  11 value "deepest_last" from 27 at 91:13
+  12 speaker "morrow" from 27 at 91:32
+  13 speaker "morrow" from 27 at 92:11
+  14 value "relics"."lantern_glass"."name" from 27 at 94:20
+  15 use "give_relic" from 27, 1 arguments at 95:9
+  16 item "lantern_glass" from 27 at 95:20
+  17 value "relics"."salt_charm"."name" from 27 at 97:20
+  18 use "give_relic" from 27, 1 arguments at 98:9
+  19 item "salt_charm" from 27 at 98:20
+  20 value "deepest_last" from 27 at 101:15
+  21 use "gain_gold" from 27, 1 arguments at 102:9
+  22 item "attempt_ended" from folder at 111:11
+  23 answer_area "attempt_over" from folder at 111:28
+  24 event "happen" from folder at 111:4
+  25 target "deepest_last" from 30 at 117:5
+  26 value "reached" from 30 at 117:20
 variables 4
-  0 decl 0 "attempts"
-  1 decl 1 "deepest_last"
-  2 decl 2 "flight"
-  3 decl 31 "reached"
+  0 decl 0 "attempts" value code 0+1
+  1 decl 1 "deepest_last" value code 1+1
+  2 decl 2 "flight" value code 2+1
+  3 decl 31 "reached" value code 14+1
 enums 0
 items 0
 functions 5
-  0 decl 3 "relic_name" parameters 1
-  1 decl 5 "hp" extern parameters 0
-  2 decl 6 "gold" extern parameters 0
-  3 decl 7 "has_relic" extern parameters 1
-  4 decl 9 "won_fight" extern parameters 0
+  0 decl 3 "relic_name" parameters 1 value code 3+4
+  1 decl 5 "hp" extern parameters 0 value code 7+1
+  2 decl 6 "gold" extern parameters 0 value code 8+1
+  3 decl 7 "has_relic" extern parameters 1 value code 9+1
+  4 decl 9 "won_fight" extern parameters 0 value code 10+1
 arms 0
 routines 7
   0 decl 10 "lose_hp" extern parameters 1
@@ -209,7 +203,7 @@ offers 3
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 101:9
+  0 needs at 101:9 expression code 11+3
 areas 2
   0 decl 27 "morrow_greets" variables 0+0 cues 0+1
   1 decl 30 "attempt_over" variables 3+1 cues 1+1
@@ -218,11 +212,27 @@ characters 1
 actors 1
   0 decl 25 "Morrow" handle "Morrow" of character 0
 answers 2
-  0 decl 26 "happen" event 6 key 4 areas 0+1
-  1 decl 29 "happen" event 26 key 24 areas 1+1
+  0 decl 26 "happen" event 4 key 2 areas 0+1
+  1 decl 29 "happen" event 24 key 22 areas 1+1
 answer areas 2
-  0 reference 5
-  1 reference 25
+  0 reference 3
+  1 reference 23
 story tags 2
   0 at 36:1
   1 at 37:1
+code 15
+  0 integer 0
+  1 integer 0
+  2 integer 1
+  3 load 0 relics
+  4 load 1 relic
+  5 text "name"
+  6 builtin @field 3
+  7 integer 60
+  8 integer 99
+  9 false
+  10 true
+  11 load 20 deepest_last
+  12 integer 2
+  13 greater_equal
+  14 integer 1

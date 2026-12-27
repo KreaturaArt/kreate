@@ -50,8 +50,8 @@ references 5
   3 target "carrying" from 9 at 65:5
   4 value "what" from 9 at 65:16
 variables 2
-  0 decl 0 "coins"
-  1 decl 6 "carrying"
+  0 decl 0 "coins" value code 0+1
+  1 decl 6 "carrying" value code 1+1
 enums 1
   0 decl 1 "Goods" items 0+4
 items 4
@@ -75,3 +75,6 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
+code 2
+  0 integer 7
+  1 load 0 ribbon

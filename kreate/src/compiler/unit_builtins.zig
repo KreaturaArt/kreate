@@ -27,18 +27,57 @@ pub const Class = enum {
     header_word,
 };
 
-pub const classes = std.StaticStringMap(Class).initComptime(.{
-    .{ "@turns", .value },         .{ "@choice_count", .value }, .{ "@random", .value },
-    .{ "@min", .value },           .{ "@max", .value },          .{ "@mod", .value },
-    .{ "@int", .value },           .{ "@floor", .value },        .{ "@float", .value },
-    .{ "@count", .value },         .{ "@lowest", .value },       .{ "@highest", .value },
-    .{ "@range", .value },         .{ "@random_item", .value },  .{ "@value", .value },
-    .{ "@item", .value },          .{ "@times", .value },        .{ "@this_visit", .value },
-    .{ "@picks_since", .value },   .{ "@plural_of", .value },    .{ "@field", .value },
-    .{ "@seed_random", .routine }, .{ "@reset", .routine },      .{ "@stopping", .variation },
-    .{ "@cycle", .variation },     .{ "@shuffle", .variation },  .{ "@once", .variation },
-    .{ "@plural", .text_form },    .{ "@em", .text_form },       .{ "@style", .text_form },
-    .{ "@pause", .marker },        .{ "@event", .play_word },    .{ "@wait", .header_word },
+pub const Builtin = struct { name: []const u8, class: Class };
+
+/// Every built-in (spec §7). A built-in's id, which code names it by, is its place here.
+pub const builtins = [_]Builtin{
+    .{ .name = "@turns", .class = .value },
+    .{ .name = "@choice_count", .class = .value },
+    .{ .name = "@random", .class = .value },
+    .{ .name = "@min", .class = .value },
+    .{ .name = "@max", .class = .value },
+    .{ .name = "@mod", .class = .value },
+    .{ .name = "@int", .class = .value },
+    .{ .name = "@floor", .class = .value },
+    .{ .name = "@float", .class = .value },
+    .{ .name = "@count", .class = .value },
+    .{ .name = "@lowest", .class = .value },
+    .{ .name = "@highest", .class = .value },
+    .{ .name = "@range", .class = .value },
+    .{ .name = "@random_item", .class = .value },
+    .{ .name = "@value", .class = .value },
+    .{ .name = "@item", .class = .value },
+    .{ .name = "@times", .class = .value },
+    .{ .name = "@this_visit", .class = .value },
+    .{ .name = "@picks_since", .class = .value },
+    .{ .name = "@plural_of", .class = .value },
+    .{ .name = "@field", .class = .value },
+    .{ .name = "@seed_random", .class = .routine },
+    .{ .name = "@reset", .class = .routine },
+    .{ .name = "@stopping", .class = .variation },
+    .{ .name = "@cycle", .class = .variation },
+    .{ .name = "@shuffle", .class = .variation },
+    .{ .name = "@once", .class = .variation },
+    .{ .name = "@plural", .class = .text_form },
+    .{ .name = "@em", .class = .text_form },
+    .{ .name = "@style", .class = .text_form },
+    .{ .name = "@pause", .class = .marker },
+    .{ .name = "@event", .class = .play_word },
+    .{ .name = "@wait", .class = .header_word },
+};
+
+/// Each built-in's id, by its name.
+pub const ids = std.StaticStringMap(u8).initComptime(entries: {
+    var result: [builtins.len]struct { []const u8, u8 } = undefined;
+    for (builtins, &result, 0..) |builtin, *entry, id| entry.* = .{ builtin.name, id };
+    break :entries result;
+});
+
+/// Each built-in's class, by its name.
+pub const classes = std.StaticStringMap(Class).initComptime(entries: {
+    var result: [builtins.len]struct { []const u8, Class } = undefined;
+    for (builtins, &result) |builtin, *entry| entry.* = .{ builtin.name, builtin.class };
+    break :entries result;
 });
 
 /// Where a built-in stands, which decides the classes it may have.
@@ -157,5 +196,5 @@ fn problem_of(class: Class, place: Place) ?[]const u8 {
 
 comptime {
     // Every built-in of spec §7, the play word and the header word.
-    assert(classes.keys().len == 33);
+    assert(classes.keys().len == 33 and ids.keys().len == builtins.len);
 }

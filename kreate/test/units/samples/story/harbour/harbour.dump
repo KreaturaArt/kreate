@@ -97,7 +97,7 @@ references 25
   23 speaker "mara" from 4 at 77:41
   24 speaker "mara" from 4 at 78:15
 variables 1
-  0 decl 2 "trust"
+  0 decl 2 "trust" value code 0+1
 enums 0
 items 0
 functions 0
@@ -124,8 +124,8 @@ offers 7
   5 join 21
   6 option 5
 conditions 2
-  0 needs at 59:9
-  1 needs at 68:9
+  0 needs at 59:9 expression code 1+3
+  1 needs at 68:9 expression code 4+3
 areas 1
   0 decl 4 "talk_mara" variables 0+0 cues 0+2
 characters 1
@@ -137,3 +137,11 @@ answers 1
 answer areas 1
   0 reference 0
 story tags 0
+code 7
+  0 integer 0
+  1 load 13 coins
+  2 integer 5
+  3 greater_equal
+  4 load 19 mara.trust
+  5 integer 2
+  6 greater_equal

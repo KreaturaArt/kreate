@@ -272,6 +272,10 @@ pub const Table = enum {
     /// Each answer's areas, in priority order: their references.
     answer_areas,
     story_tags,
+    /// The code (unit_instructions.zig): an opcode's byte, checked when loaded before it is
+    /// read as an `Opcode`, and its operand, at the same index.
+    code_opcodes,
+    code_operands,
 
     pub fn Element(comptime table: Table) type {
         return switch (table) {
@@ -292,6 +296,8 @@ pub const Table = enum {
             .answers => Answer,
             .answer_areas => ReferenceIndex,
             .story_tags => StoryTag,
+            .code_opcodes => u8,
+            .code_operands => u32,
         };
     }
 
@@ -307,6 +313,8 @@ pub const Table = enum {
             .items, .options => 3,
             .arms, .conditions, .answers => 4,
             .offers, .answer_areas, .story_tags => 2,
+            // An instruction stands for a token at least, and `-1` is two.
+            .code_opcodes, .code_operands => 1,
         };
     }
 };
@@ -382,10 +390,10 @@ pub fn buffers_of(storage: anytype, lengths: Lengths) Buffers {
 comptime {
     for (tables) |table| {
         const Record = table.Element();
-        assert(@sizeOf(Record) % 4 == 0);
         switch (@typeInfo(Record)) {
-            .@"struct" => |info| assert(info.layout == .@"extern"),
+            .@"struct" => |info| assert(info.layout == .@"extern" and @sizeOf(Record) % 4 == 0),
             .@"enum" => |info| assert(info.tag_type == u32),
+            .int => |info| assert(info.signedness == .unsigned),
             else => unreachable,
         }
     }

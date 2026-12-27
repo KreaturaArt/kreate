@@ -70,7 +70,7 @@ offers 3
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 15:9
+  0 needs at 15:9 expression code 0+2
 areas 2
   0 decl 0 "bell_room" variables 0+0 cues 0+1
   1 decl 2 "hidden_door" variables 0+0 cues 1+1
@@ -79,3 +79,6 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
+code 2
+  0 load 4 drowned_bell
+  1 call 3 has_relic

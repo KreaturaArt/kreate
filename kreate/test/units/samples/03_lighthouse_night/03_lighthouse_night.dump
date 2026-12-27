@@ -1,6 +1,6 @@
 unit "03_lighthouse_night.krt"
 source 12307 bytes, hash 0xc3ee4e93d5b49899
-strings 63
+strings 64
   0 ""
   1 "03_lighthouse_night.krt"
   2 "Room"
@@ -64,6 +64,7 @@ strings 63
   60 "tobin"
   61 "exits"
   62 "rooms"
+  63 "name"
 positions 328
   0 36:6 @2131
   1 36:12 @2137
@@ -677,16 +678,16 @@ references 215
   213 target "here" from 50 at 307:9
   214 value "room_below" from 50 at 307:16
 variables 10
-  0 decl 27 "here"
-  1 decl 28 "mara_at"
-  2 decl 29 "tobin_at"
-  3 decl 30 "tide"
-  4 decl 31 "lamp"
-  5 decl 32 "carrying"
-  6 decl 33 "kitchen_holds"
-  7 decl 34 "gallery_holds"
-  8 decl 35 "known"
-  9 decl 36 "told"
+  0 decl 27 "here" value code 0+1
+  1 decl 28 "mara_at" value code 1+1
+  2 decl 29 "tobin_at" value code 2+1
+  3 decl 30 "tide" value code 3+1
+  4 decl 31 "lamp" value code 4+1
+  5 decl 32 "carrying" value code 5+2
+  6 decl 33 "kitchen_holds" value code 7+3
+  7 decl 34 "gallery_holds" value code 10+2
+  8 decl 35 "known" value code 12+1
+  9 decl 36 "told" value code 13+1
 enums 6
   0 decl 0 "Room" items 0+4
   1 decl 5 "Person" items 4+2
@@ -718,18 +719,18 @@ items 21
   20 decl 26 "ship_drifting" = 4
 functions 6
   0 decl 39 "people_in" table parameters 1 arms 0+4
-  1 decl 41 "people_here" parameters 0
+  1 decl 41 "people_here" parameters 0 value code 33+2
   2 decl 42 "list_people" table parameters 1 arms 4+3
-  3 decl 44 "room_name" parameters 1
-  4 decl 46 "room_above" parameters 0
-  5 decl 47 "room_below" parameters 0
+  3 decl 44 "room_name" parameters 1 value code 43+4
+  4 decl 46 "room_above" parameters 0 value code 47+6
+  5 decl 47 "room_below" parameters 0 value code 53+6
 arms 7
-  0 at 73:5
-  1 at 74:5
-  2 at 75:5
-  3 at 76:5
-  4 at 85:5
-  5 at 86:5
+  0 at 73:5 condition code 14+7 value code 21+3
+  1 at 74:5 condition code 24+3 value code 27+1
+  2 at 75:5 condition code 28+3 value code 31+1
+  3 at 76:5 value code 32+1
+  4 at 85:5 condition code 35+4
+  5 at 86:5 condition code 39+4
   6 at 87:5
 routines 3
   0 decl 37 "learn" body parameters 1
@@ -796,33 +797,33 @@ offers 30
   28 option 12
   29 option 13
 conditions 27
-  0 needs at 136:5
-  1 needs at 142:5
-  2 needs at 143:5
-  3 needs at 144:5
-  4 needs at 152:5
-  5 needs at 171:5
-  6 needs at 178:9
-  7 needs at 184:9
-  8 needs at 191:5
-  9 needs at 205:5
-  10 needs at 216:9
-  11 needs at 217:9
-  12 needs at 221:9
-  13 needs at 222:9
-  14 needs at 227:5
-  15 needs at 234:9
-  16 needs at 242:9
-  17 needs at 261:5
-  18 needs at 266:5
-  19 needs at 269:9
-  20 needs at 270:9
-  21 needs at 275:9
-  22 needs at 276:9
-  23 needs at 287:5
-  24 needs at 296:9
-  25 needs at 302:9
-  26 needs at 306:9
+  0 needs at 136:5 expression code 59+3
+  1 needs at 142:5 expression code 62+3
+  2 needs at 143:5 expression code 65+3
+  3 needs at 144:5 expression code 68+3
+  4 needs at 152:5 expression code 71+3
+  5 needs at 171:5 expression code 74+3
+  6 needs at 178:9 expression code 77+3
+  7 needs at 184:9 expression code 80+3
+  8 needs at 191:5 expression code 83+3
+  9 needs at 205:5 expression code 86+3
+  10 needs at 216:9 expression code 89+3
+  11 needs at 217:9 expression code 92+3
+  12 needs at 221:9 expression code 95+3
+  13 needs at 222:9 expression code 98+3
+  14 needs at 227:5 expression code 101+3
+  15 needs at 234:9 expression code 104+3
+  16 needs at 242:9 expression code 107+3
+  17 needs at 261:5 expression code 110+3
+  18 needs at 266:5 expression code 113+3
+  19 needs at 269:9 expression code 116+3
+  20 needs at 270:9 expression code 119+3
+  21 needs at 275:9 expression code 122+3
+  22 needs at 276:9 expression code 125+3
+  23 needs at 287:5 expression code 128+3
+  24 needs at 296:9 expression code 131+7
+  25 needs at 302:9 expression code 138+3
+  26 needs at 306:9 expression code 141+3
 areas 1
   0 decl 50 "lighthouse" variables 0+0 cues 0+12
 characters 0
@@ -830,3 +831,148 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
+code 144
+  0 load 0 kitchen
+  1 load 1 lamp_room
+  2 load 2 kitchen
+  3 load 3 low
+  4 load 4 dark
+  5 load 5 matches
+  6 set 1
+  7 load 6 oil_can
+  8 load 7 logbook
+  9 set 2
+  10 load 8 spyglass
+  11 set 1
+  12 set 0
+  13 set 0
+  14 load 13 mara_at
+  15 load 14 place
+  16 equal
+  17 jump_if_false_or_pop to 21
+  18 load 15 tobin_at
+  19 load 16 place
+  20 equal
+  21 load 17 Mara
+  22 load 18 Tobin
+  23 set 2
+  24 load 19 mara_at
+  25 load 20 place
+  26 equal
+  27 load 21 Mara
+  28 load 22 tobin_at
+  29 load 23 place
+  30 equal
+  31 load 24 Tobin
+  32 set 0
+  33 load 26 here
+  34 call 25 people_in
+  35 load 27 people
+  36 builtin @count 1
+  37 integer 1
+  38 equal
+  39 load 29 people
+  40 builtin @count 1
+  41 integer 2
+  42 equal
+  43 load 38 rooms
+  44 load 39 place
+  45 text "name"
+  46 builtin @field 3
+  47 load 40 Room
+  48 load 41 here
+  49 builtin @value 1
+  50 integer 1
+  51 add
+  52 builtin @item 2
+  53 load 42 Room
+  54 load 43 here
+  55 builtin @value 1
+  56 integer 1
+  57 subtract
+  58 builtin @item 2
+  59 builtin @turns 0
+  60 integer 0
+  61 greater
+  62 load 74 known
+  63 load 75 ship_drifting
+  64 has
+  65 load 76 told
+  66 load 77 Mara
+  67 has
+  68 load 78 lamp
+  69 load 79 bright
+  70 equal
+  71 builtin @turns 0
+  72 integer 24
+  73 greater_equal
+  74 load 91 here
+  75 load 92 kitchen
+  76 equal
+  77 load 100 kitchen_holds
+  78 load 101 oil_can
+  79 has
+  80 load 106 kitchen_holds
+  81 load 107 logbook
+  82 has
+  83 load 108 here
+  84 load 109 stairs
+  85 equal
+  86 load 118 here
+  87 load 119 lamp_room
+  88 equal
+  89 load 132 lamp
+  90 load 133 dark
+  91 equal
+  92 load 134 carrying
+  93 load 135 matches
+  94 has
+  95 load 137 lamp
+  96 load 138 lit
+  97 equal
+  98 load 139 carrying
+  99 load 140 oil_can
+  100 has
+  101 load 142 here
+  102 load 143 gallery
+  103 equal
+  104 load 149 gallery_holds
+  105 load 150 spyglass
+  106 has
+  107 load 156 carrying
+  108 load 157 spyglass
+  109 has
+  110 load 168 people_here
+  111 set 0
+  112 not_equal
+  113 load 172 people_here
+  114 load 173 Mara
+  115 has
+  116 load 174 known
+  117 load 175 saw_ship
+  118 has
+  119 load 176 known
+  120 load 177 ship_drifting
+  121 lacks
+  122 load 182 known
+  123 load 183 ship_drifting
+  124 has
+  125 load 184 told
+  126 load 185 Mara
+  127 lacks
+  128 load 194 people_here
+  129 load 195 Tobin
+  130 has
+  131 load 199 carrying
+  132 load 200 oil_can
+  133 has
+  134 jump_if_true_or_pop to 138
+  135 load 201 carrying
+  136 load 202 spyglass
+  137 has
+  138 load 207 room_above
+  139 set 0
+  140 not_equal
+  141 load 212 room_below
+  142 set 0
+  143 not_equal

@@ -545,7 +545,7 @@ references 146
   144 speaker "market"."wren" from 60 at 343:31
   145 speaker "market"."wren" from 60 at 344:11
 variables 1
-  0 decl 4 "permit_feud"
+  0 decl 4 "permit_feud" value code 0+1
 enums 2
   0 decl 0 "FairGoods" items 0+1
   1 decl 2 "Moment" items 1+1
@@ -553,7 +553,7 @@ items 2
   0 decl 1 "lantern" = 1
   1 decl 3 "fireworks" = 1
 functions 1
-  0 decl 5 "lantern_price" parameters 0
+  0 decl 5 "lantern_price" parameters 0 value code 1+6
 arms 0
 routines 0
 cues 16
@@ -653,20 +653,20 @@ offers 33
   31 option 31
   32 option 32
 conditions 14
-  0 needs at 40:5
-  1 needs at 52:13
-  2 needs at 144:17
-  3 needs at 147:17
-  4 wants at 105:9
-  5 needs at 116:9
-  6 needs at 167:5
-  7 needs at 215:9
-  8 needs at 239:13
-  9 needs at 259:5
-  10 needs at 295:21
-  11 needs at 298:21
-  12 needs at 326:13
-  13 needs at 330:13
+  0 needs at 40:5 expression code 7+1
+  1 needs at 52:13 expression code 8+3
+  2 needs at 144:17 expression code 11+2
+  3 needs at 147:17 expression code 13+2
+  4 wants at 105:9 expression code 15+3
+  5 needs at 116:9 expression code 18+4
+  6 needs at 167:5 expression code 22+3
+  7 needs at 215:9 expression code 25+1
+  8 needs at 239:13 expression code 26+3
+  9 needs at 259:5 expression code 29+1
+  10 needs at 295:21 expression code 30+2
+  11 needs at 298:21 expression code 32+2
+  12 needs at 326:13 expression code 34+3
+  13 needs at 330:13 expression code 37+3
 areas 11
   0 decl 10 "gate_walk" variables 0+0 cues 0+2
   1 decl 13 "board_read" variables 0+0 cues 2+1
@@ -717,3 +717,44 @@ answer areas 13
   11 reference 124
   12 reference 127
 story tags 0
+code 40
+  0 integer 0
+  1 integer 3
+  2 reference 0 fenn_stall.haggled
+  3 builtin @this_visit 1
+  4 subtract
+  5 integer 1
+  6 builtin @max 2
+  7 load 9 fireworks_show
+  8 load 12 carrying
+  9 load 13 lantern
+  10 has
+  11 load 61 coll_tent.asked_white
+  12 not
+  13 load 63 coll_tent.asked_where
+  14 not
+  15 load 33 coins
+  16 load 34 lantern_price
+  17 greater_equal
+  18 reference 48 haggled
+  19 builtin @this_visit 1
+  20 integer 2
+  21 less
+  22 load 66 permit_feud
+  23 integer 2
+  24 greater_equal
+  25 load 90 fireworks_show
+  26 load 98 coins
+  27 integer 2
+  28 greater_equal
+  29 load 102 tam_show.laughed
+  30 load 119 fenn_stall.asked_white
+  31 not
+  32 load 121 fenn_stall.asked_where
+  33 not
+  34 load 132 carrying
+  35 load 133 lantern
+  36 has
+  37 load 137 carrying
+  38 load 138 ribbon
+  39 has

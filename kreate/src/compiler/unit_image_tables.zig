@@ -9,39 +9,41 @@ const unit_tables = @import("unit_tables.zig");
 const Unit = unit_module.Unit;
 const DeclarationIndex = unit_module.DeclarationIndex;
 const DeclarationKind = unit_module.DeclarationKind;
+const unit_instructions = @import("unit_instructions.zig");
+const unit_builtins = @import("unit_builtins.zig");
+const Opcode = unit_instructions.Opcode;
 
 pub const Fault = error{
-    /// A declaration that isn't a variable, or a starting value's code out of range.
+    /// A declaration that isn't a variable.
     InvalidVariable,
     /// A declaration that isn't an enum, or items that don't follow the enum before.
     InvalidEnum,
     /// A declaration that isn't an item of its enum.
     InvalidItem,
     /// A declaration that isn't a function, unknown flags, parameters that don't follow it,
-    /// arms without a table or that don't follow the function before, or code.
+    /// or arms without a table or that don't follow the function before.
     InvalidFunction,
-    /// A position out of range, or code.
+    /// A position out of range.
     InvalidArm,
     /// A declaration that isn't a routine, unknown flags, `@wait` without `extern`,
-    /// parameters that don't follow it, or code.
+    /// or parameters that don't follow it.
     InvalidRoutine,
-    /// A declaration that isn't a cue, unknown or clashing flags, or code.
+    /// A declaration that isn't a cue, or unknown or clashing flags.
     InvalidCue,
-    /// A declaration that isn't an option, a position out of range, unknown or clashing
-    /// flags, or code.
+    /// A declaration that isn't an option, a position out of range, or unknown or clashing
+    /// flags.
     InvalidOption,
     /// A position out of range.
     InvalidAsk,
     /// An unknown kind, options not offered once each in order, a join that isn't a `with`
     /// reference, or menus that don't tile the offers.
     InvalidOffer,
-    /// A position out of range, an unknown kind, code, or ranges that don't tile the
-    /// conditions.
+    /// A position out of range, an unknown kind, or ranges that don't tile the conditions.
     InvalidCondition,
     /// A declaration that isn't an area, unknown or clashing flags, or variables or cues
     /// out of range or of another owner.
     InvalidArea,
-    /// A declaration that isn't a character, code, an actor that isn't its own, or
+    /// A declaration that isn't a character, an actor that isn't its own, or
     /// variables, answers or cues out of range or of another owner; or cues the areas and
     /// characters don't tile.
     InvalidCharacter,
@@ -51,15 +53,18 @@ pub const Fault = error{
     /// A declaration that isn't an answer, a reference out of range or of another form, or
     /// areas that don't follow the answer before.
     InvalidAnswer,
-    /// A position out of range, or code.
+    /// A position out of range.
     InvalidStoryTag,
+    /// Opcodes and operands of different lengths, an unknown opcode, an operand its kind
+    /// doesn't allow, or a code range out of the code or with a jump out of it.
+    InvalidCode,
 };
 
 pub fn check(unit: *const Unit) Fault!void {
     assert(unit.declarations.len <= std.math.maxInt(u32));
+    try check_code(unit);
     for (unit.tables.variables) |variable| {
         if (!declares(unit, variable.declaration, .variable)) return error.InvalidVariable;
-        if (!variable.value.is_empty()) return error.InvalidVariable;
     }
     try check_enums(unit);
     try check_functions(unit);
@@ -69,7 +74,7 @@ pub fn check(unit: *const Unit) Fault!void {
     try check_characters(unit);
     try check_answers(unit);
     for (unit.tables.story_tags) |tag| {
-        if (!has_position(unit, tag.position) or !tag.text.is_empty()) {
+        if (!has_position(unit, tag.position)) {
             return error.InvalidStoryTag;
         }
     }
@@ -80,7 +85,6 @@ pub fn check(unit: *const Unit) Fault!void {
         if (!has_parameters(unit, routine.declaration, routine.parameters_count)) {
             return error.InvalidRoutine;
         }
-        if (!routine.body.is_empty()) return error.InvalidRoutine;
     }
 }
 
@@ -102,7 +106,6 @@ fn check_functions(unit: *const Unit) Fault!void {
         if (arm.position.is_none() or arm.position.to_int() >= unit.positions.len) {
             return error.InvalidArm;
         }
-        if (!arm.condition.is_empty() or !arm.value.is_empty()) return error.InvalidArm;
     }
     var next: u32 = 0;
     for (unit.tables.functions) |function| {
@@ -111,7 +114,6 @@ fn check_functions(unit: *const Unit) Fault!void {
         if (!has_parameters(unit, function.declaration, function.parameters_count)) {
             return error.InvalidFunction;
         }
-        if (!function.value.is_empty()) return error.InvalidFunction;
         if (function.arms.start != next or !function.arms.fits(arms.len)) {
             return error.InvalidFunction;
         }
@@ -119,6 +121,64 @@ fn check_functions(unit: *const Unit) Fault!void {
         next += function.arms.count;
     }
     if (next != arms.len) return error.InvalidFunction;
+}
+
+/// Every instruction, then every code range of every table.
+fn check_code(unit: *const Unit) Fault!void {
+    const opcodes = unit.tables.code_opcodes;
+    const operands = unit.tables.code_operands;
+    if (opcodes.len != operands.len) return error.InvalidCode;
+    for (opcodes, operands) |byte, word| {
+        const opcode = std.enums.fromInt(Opcode, byte) orelse return error.InvalidCode;
+        if (!operand_fits(unit, opcode, word, opcodes.len)) return error.InvalidCode;
+    }
+    inline for (unit_tables.tables) |table| {
+        const Record = table.Element();
+        if (@typeInfo(Record) == .@"struct") {
+            for (@field(unit.tables, @tagName(table))) |record| {
+                inline for (@typeInfo(Record).@"struct".field_names) |name| {
+                    if (@FieldType(Record, name) == unit_tables.CodeRange) {
+                        try check_code_range(unit, @field(record, name));
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize) bool {
+    assert(code_length <= std.math.maxInt(u32));
+    return switch (unit_instructions.operand_kind(opcode)) {
+        .none => word == 0,
+        .integer, .decimal, .count => true,
+        .string => word < unit.strings.count(),
+        .reference => word < unit.references.len and
+            unit_instructions.takes_form(opcode, unit.references[word].form_of()),
+        .builtin => builtin: {
+            const call: unit_instructions.BuiltinCall = @bitCast(word);
+            break :builtin call.builtin < unit_builtins.builtins.len;
+        },
+        .target => word <= code_length,
+    };
+}
+
+/// A range inside the code, whose jumps go forward and stay inside it: to its end at most.
+fn check_code_range(unit: *const Unit, range: unit_tables.CodeRange) Fault!void {
+    const opcodes = unit.tables.code_opcodes;
+    if (range.count == 0) {
+        if (range.start != 0) return error.InvalidCode;
+        return;
+    }
+    if (range.start > opcodes.len or range.count > opcodes.len - range.start) {
+        return error.InvalidCode;
+    }
+    const end = range.start + range.count;
+    for (range.start..end) |index| {
+        const opcode = std.enums.fromInt(Opcode, opcodes[index]).?;
+        if (unit_instructions.operand_kind(opcode) != .target) continue;
+        const target = unit.tables.code_operands[index];
+        if (target <= index or target > end) return error.InvalidCode;
+    }
 }
 
 /// Whether `range` is inside `records` and each record's declaration stands in `owner`.
@@ -163,7 +223,6 @@ fn check_characters(unit: *const Unit) Fault!void {
     for (tables.characters, 0..) |character, index| {
         const owner = character.declaration;
         if (!declares(unit, owner, .character)) return error.InvalidCharacter;
-        if (!character.name.is_empty()) return error.InvalidCharacter;
         if (character.actor != unit_tables.no_record) {
             if (character.actor >= tables.actors.len) return error.InvalidCharacter;
             const actor = tables.actors[character.actor];
@@ -241,7 +300,6 @@ fn check_cues(unit: *const Unit) Fault!void {
         if (std.enums.fromInt(unit_tables.ConditionKind, condition.kind) == null) {
             return error.InvalidCondition;
         }
-        if (!condition.code.is_empty()) return error.InvalidCondition;
     }
     for (tables.cues) |cue| {
         const flags = cue.flags;
@@ -249,7 +307,6 @@ fn check_cues(unit: *const Unit) Fault!void {
         if (flags.unused != 0 or (flags.once and (flags.again or flags.side))) {
             return error.InvalidCue;
         }
-        if (!cue.rows.is_empty()) return error.InvalidCue;
     }
     for (tables.options) |option| {
         const flags = option.flags;
@@ -258,9 +315,6 @@ fn check_cues(unit: *const Unit) Fault!void {
         }
         if (!has_position(unit, option.position)) return error.InvalidOption;
         if (flags.unused != 0 or (flags.once and flags.again)) return error.InvalidOption;
-        const code_empty = option.title.is_empty() and option.refusal.is_empty() and
-            option.rows.is_empty();
-        if (!code_empty) return error.InvalidOption;
     }
     for (tables.asks) |ask| {
         if (!has_position(unit, ask.position)) return error.InvalidAsk;

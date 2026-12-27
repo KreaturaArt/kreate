@@ -82,7 +82,7 @@ references 17
   15 event "happen" from folder at 64:4
   16 speaker "hollis" from 10 at 69:5
 variables 1
-  0 decl 0 "attempts"
+  0 decl 0 "attempts" value code 0+1
 enums 0
 items 0
 functions 1
@@ -112,3 +112,5 @@ answer areas 2
 story tags 2
   0 at 28:1
   1 at 29:1
+code 1
+  0 integer 0

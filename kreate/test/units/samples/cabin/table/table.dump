@@ -117,7 +117,7 @@ references 34
   32 call "deck_count" from 5, 1 arguments at 54:40
   33 value "chosen" from 5 at 54:51
 variables 1
-  0 decl 0 "embers_rests"
+  0 decl 0 "embers_rests" value code 0+1
 enums 0
 items 0
 functions 0
@@ -146,3 +146,5 @@ answer areas 2
   0 reference 1
   1 reference 4
 story tags 0
+code 1
+  0 integer 0
