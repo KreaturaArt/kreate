@@ -1,6 +1,7 @@
 //! The unit's buffer lengths (`UnitLengths`) against the densest inputs measured: each needs
 //! at most half of every buffer, so the lengths keep their margin of two, as
-//! parser_buffers_test.zig checks for the parser's. The tests build with exactly these lengths.
+//! parser_buffers_test.zig checks for the parser's, and so does the image of each unit without
+//! diagnostics (`unit_image.image_bytes_max`). The tests build with exactly these lengths.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -8,6 +9,7 @@ const testing = std.testing;
 const unit_module = @import("unit.zig");
 const unit_tables = unit_module.unit_tables;
 const unit_build_testing = @import("unit_build_testing.zig");
+const unit_image = @import("unit_image.zig");
 
 /// Lines that make the most records per byte of some buffer.
 const dense_lines = [_][]const u8{
@@ -160,6 +162,13 @@ fn expect_half_used(source: []const u8) !void {
             std.debug.print("{t}: {d} of {d}\n", .{ table, count, length });
             ok = false;
         }
+    }
+    // A story keeps only the images of units without diagnostics (story_import.zig).
+    const image_bytes = unit_image.image_bytes(&unit);
+    const image_bytes_max = unit_image.image_bytes_max(@intCast(source.len));
+    if (unit.diagnostics.len == 0 and 2 * image_bytes > image_bytes_max) {
+        std.debug.print("image bytes: {d} of {d}\n", .{ image_bytes, image_bytes_max });
+        ok = false;
     }
     if (!ok) {
         std.debug.print("more than half used, {d} bytes:\n{s}\n", .{

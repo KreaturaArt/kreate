@@ -26,6 +26,7 @@ const assert = std.debug.assert;
 const core = @import("core");
 const limits = core.limits;
 const tokenizer = @import("tokenizer.zig");
+const memory_carver = @import("memory_carver.zig");
 const line_text = @import("line_text.zig");
 const ast = @import("ast.zig");
 const parser_expressions = @import("parser_expressions.zig");
@@ -55,6 +56,24 @@ pub const Buffers = struct {
     scratch: []NodeIndex,
     /// The pieces of one line token: at least `limits.line_token_bytes_max` long.
     pieces: []line_text.Piece,
+
+    /// Buffers of exactly `lengths`, cut from `carver`.
+    pub fn carve(carver: *memory_carver.Carver, lengths: BufferLengths) Buffers {
+        assert(lengths.tokens > 0 and lengths.nodes > 0);
+        const buffers: Buffers = .{
+            .token_tags = carver.take(tokenizer.Tag, lengths.tokens),
+            .token_starts = carver.take(u32, lengths.tokens),
+            .node_tags = carver.take(Node.Tag, lengths.nodes),
+            .node_main_tokens = carver.take(TokenIndex, lengths.nodes),
+            .node_data = carver.take(Node.Data, lengths.nodes),
+            .extra_data = carver.take(u32, lengths.extra),
+            .errors = carver.take(ast.Error, lengths.errors),
+            .scratch = carver.take(NodeIndex, lengths.tokens),
+            .pieces = carver.take(line_text.Piece, limits.line_token_bytes_max),
+        };
+        assert(carver.counting or buffers.node_tags.len == lengths.nodes);
+        return buffers;
+    }
 };
 
 /// How long the buffers of a file of `source_bytes` bytes are: each at about twice the most

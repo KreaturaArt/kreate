@@ -14,6 +14,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
+const memory_carver = @import("memory_carver.zig");
 
 const DeclarationIndex = unit_module.DeclarationIndex;
 const PositionIndex = unit_module.PositionIndex;
@@ -474,6 +475,17 @@ pub fn Storage(comptime lengths: Lengths) type {
 }
 
 /// `storage`'s arrays, each cut to `lengths`.
+/// Each table's buffer at exactly its length, cut from `carver`.
+pub fn carve(carver: *memory_carver.Carver, lengths: Lengths) Buffers {
+    var result: Buffers = undefined;
+    inline for (tables) |table| {
+        const buffer = carver.take(table.Element(), lengths.get(table));
+        assert(carver.counting or buffer.len == lengths.get(table));
+        @field(result, @tagName(table)) = buffer;
+    }
+    return result;
+}
+
 pub fn buffers_of(storage: anytype, lengths: Lengths) Buffers {
     var result: Buffers = undefined;
     inline for (tables) |table| {

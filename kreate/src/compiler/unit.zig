@@ -17,6 +17,7 @@ const core = @import("core");
 const limits = core.limits;
 const unit_strings = @import("unit_strings.zig");
 pub const unit_tables = @import("unit_tables.zig");
+const memory_carver = @import("memory_carver.zig");
 pub const Table = unit_tables.Table;
 
 pub const StringId = unit_strings.StringId;
@@ -320,6 +321,23 @@ pub const Buffers = struct {
             buffers.reference_names.len >= lengths.reference_names and
             buffers.diagnostics.len >= diagnostics_max and
             unit_tables.fit(&buffers.tables, lengths.tables);
+    }
+
+    /// Buffers of exactly `lengths`, cut from `carver`.
+    pub fn carve(carver: *memory_carver.Carver, lengths: UnitLengths) Buffers {
+        const buffers: Buffers = .{
+            .string_bytes = carver.take(u8, lengths.string_bytes),
+            .string_ends = carver.take(u32, lengths.strings),
+            .string_slots = carver.take(u32, lengths.string_slots()),
+            .positions = carver.take(Position, lengths.positions),
+            .diagnostics = carver.take(Diagnostic, diagnostics_max),
+            .declarations = carver.take(Declaration, lengths.declarations),
+            .references = carver.take(Reference, lengths.references),
+            .reference_names = carver.take(StringId, lengths.reference_names),
+            .tables = unit_tables.carve(carver, lengths.tables),
+        };
+        assert(carver.counting or buffers.fit(lengths));
+        return buffers;
     }
 };
 

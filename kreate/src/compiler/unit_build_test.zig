@@ -127,7 +127,7 @@ test "every sample builds a unit without diagnostics, whose dump is its golden f
     }
 }
 
-var image_buffer: [256 * 1024]u8 = undefined;
+var image_buffer: [256 * 1024]u8 align(unit_image.section_alignment) = undefined;
 var again_buffer: [256 * 1024]u8 = undefined;
 
 /// The hash of `source`'s image, built at `path`.
@@ -156,8 +156,8 @@ test "every sample builds the same image each time, and round-trips through it" 
     }
 }
 
-/// Builds the unit of `source` at `path`, and loads it from its image: the same unit, whose
-/// image is the same bytes.
+/// Builds the unit of `source` at `path`, and loads and views it from its image: the same
+/// unit, whose image is the same bytes.
 fn expect_round_trip(path: []const u8, source: []const u8) !void {
     const unit = try build(path, source);
     assert(unit_image.image_bytes(&unit) <= image_buffer.len);
@@ -166,6 +166,9 @@ fn expect_round_trip(path: []const u8, source: []const u8) !void {
     const image = writer.buffered();
     const loaded = try unit_image.load(image, unit_testing.loaded.buffers(source.len));
     try unit_testing.expect_equal_units(&unit, &loaded);
+    // A view of the image, without a copy, holds the same unit too.
+    const viewed = try unit_image.view_trusted(@alignCast(image));
+    try unit_testing.expect_equal_units(&unit, &viewed);
     var again: std.Io.Writer = .fixed(&again_buffer);
     try unit_image.write(&loaded, &again);
     try testing.expectEqualSlices(u8, image, again.buffered());

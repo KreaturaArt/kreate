@@ -13,6 +13,8 @@ unit_image.image_bytes(&unit)                       // the size write produces
 unit_image.source_bytes_of(bytes) !u32              // to size the buffers before a load
 unit_image.load(bytes, buffers) !Unit               // everything checked
 unit_image.load_trusted(bytes, buffers) !Unit       // header and layout checked
+unit_image.view_trusted(aligned_bytes) !Unit        // as load_trusted, without a copy
+unit_image.image_bytes_max(source_bytes)            // a unit without diagnostics fits
 unit_dump.write(&unit, writer)                      // the text form the golden files hold
 ```
 
@@ -204,6 +206,14 @@ round-trip each through its image. `zig build ci` runs them on their corpus, and
 
 `load_trusted` is for images this build wrote itself. It checks the header and the layout as
 `load` does, and trusts the contents. Safe builds still check them, and panic on a bad one.
+`view_trusted` does the same without a copy: the unit's slices point into the image, whose
+start must be 8-aligned, as each section is. A story keeps its units this way (M3.1.1).
+
+`image_bytes_max(source_bytes)` bounds the image of a unit without diagnostics: twice the
+densest input measured, 31 bytes per source byte (`#a` repeated: a story tag, its message,
+its piece and their positions), besides the header, the table, the path and the padding.
+`unit_buffers_test.zig` checks it with the other buffers. Diagnostics' messages can make an
+image longer, so a story keeps only the diagnostics of a unit that has any.
 
 ## Sizes
 

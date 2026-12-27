@@ -37,7 +37,8 @@ pub const magic = "KREATEUN";
 /// 16: rows.
 pub const format_version: u32 = 16;
 const endianness_word: u32 = 0x0102_0304;
-const section_alignment = 8;
+/// Where each section starts in an image, and so where an image to view must start.
+pub const section_alignment = 8;
 
 pub const Fault = unit_image_tables.Fault || error{
     /// Not a unit image: too short for a header, or another magic.
@@ -379,6 +380,24 @@ const Layout = struct {
         return items[0..length];
     }
 
+    /// A section's elements, in place: the image's start and each section are aligned.
+    fn view(layout: *const Layout, comptime section: Section) []const section.Element() {
+        return layout.view_at(@backingInt(section), section.Element());
+    }
+
+    fn view_at(
+        layout: *const Layout,
+        comptime position: u32,
+        comptime Element: type,
+    ) []const Element {
+        comptime assert(element_types[position] == Element);
+        comptime assert(@alignOf(Element) <= section_alignment);
+        const bytes: []align(@alignOf(Element)) const u8 = @alignCast(layout.sections[position]);
+        const result = std.mem.bytesAsSlice(Element, bytes);
+        assert(result.len == layout.count_at(position));
+        return result;
+    }
+
     /// Copies the tables into `buffers`, each no longer than `lengths` allows.
     fn copy_tables(
         layout: *const Layout,
@@ -404,6 +423,23 @@ fn read_header(bytes: []const u8) Fault!Header {
     if (header.format_version != format_version) return error.UnsupportedFormatVersion;
     if (header.sections_count != sections_count) return error.SectionLayoutMismatch;
     return header;
+}
+
+/// The most image bytes per source byte that a unit without diagnostics measured: `#a`
+/// repeated, each a story tag with its message, piece and positions (unit_buffers_test.zig).
+pub const image_bytes_per_source_byte_densest = 31;
+
+/// How long the image of a unit without diagnostics may be, for a source of `source_bytes`
+/// bytes: twice the densest input measured, as `UnitLengths`, besides the header, the
+/// section table, the path and the padding. Diagnostics' messages can make an image longer.
+pub fn image_bytes_max(source_bytes: u32) u64 {
+    assert(source_bytes <= limits.file_bytes_max);
+    const fixed = @sizeOf(Header) + sections_count * (@sizeOf(SectionEntry) + section_alignment) +
+        unit_module.path_bytes_max + UnitLengths.base;
+    const bytes = fixed + 2 * image_bytes_per_source_byte_densest * @as(u64, source_bytes);
+    const result = std.mem.alignForward(u64, bytes, section_alignment);
+    assert(result >= bytes and result % section_alignment == 0);
+    return result;
 }
 
 /// The size of the source an image was built from, so a caller sizes its buffers
@@ -448,6 +484,44 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
     return unit;
 }
 
+/// A unit over an image this build wrote, without a copy: its slices point into `bytes`,
+/// whose start the sections' alignment needs. Safe builds check it as `load_trusted` does,
+/// but for the strings' uniqueness, which needs a table.
+pub fn view_trusted(bytes: []align(section_alignment) const u8) Fault!Unit {
+    const layout = try Layout.of(bytes);
+    const header = layout.header;
+    if (header.source_bytes > limits.file_bytes_max) return error.InvalidSize;
+    var unit: Unit = .{
+        .path = @fromBackingInt(header.path),
+        .source_hash = header.source_hash,
+        .source_bytes = header.source_bytes,
+        .strings = .{
+            .bytes = layout.view(.string_bytes),
+            .ends = layout.view(.string_ends),
+        },
+        .positions = layout.view(.positions),
+        .diagnostics = layout.view(.diagnostics),
+        .diagnostics_dropped = header.diagnostics_dropped,
+        .declarations = layout.view(.declarations),
+        .references = layout.view(.references),
+        .reference_names = layout.view(.reference_names),
+        .tables = undefined,
+    };
+    inline for (unit_tables.tables, base_sections_count..) |table, position| {
+        @field(unit.tables, @tagName(table)) = layout.view_at(position, table.Element());
+    }
+    if (std.debug.runtime_safety) {
+        check_string_ends(unit.strings) catch @panic("a trusted unit image is bad");
+        check_path(&unit) catch @panic("a trusted unit image is bad");
+        check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
+        check_declarations(&unit) catch @panic("a trusted unit image is bad");
+        check_references(&unit) catch @panic("a trusted unit image is bad");
+        unit_image_tables.check(&unit) catch @panic("a trusted unit image is bad");
+    }
+    assert(unit.strings.ends.len >= 1);
+    return unit;
+}
+
 fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
     const header = layout.header;
     if (header.source_bytes > limits.file_bytes_max) return error.InvalidSize;
@@ -482,15 +556,8 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
 /// String 0 is empty, ends never decrease, the last is the byte count, the bytes are UTF-8,
 /// and no string is there twice.
 fn check_strings(strings: unit_module.Strings, buffers: Buffers) Fault!void {
+    try check_string_ends(strings);
     const ends = strings.ends;
-    if (ends.len == 0 or ends[0] != 0) return error.InvalidStrings;
-    var previous: u32 = 0;
-    for (ends) |end| {
-        if (end < previous) return error.InvalidStrings;
-        previous = end;
-    }
-    if (previous != strings.bytes.len) return error.InvalidStrings;
-    if (!std.unicode.utf8ValidateSlice(strings.bytes)) return error.InvalidStrings;
     // The strings are already in `buffers`; the slots index them, at most half full.
     const table: unit_strings.Buffers = .{
         .bytes = buffers.string_bytes,
@@ -500,6 +567,19 @@ fn check_strings(strings: unit_module.Strings, buffers: Buffers) Fault!void {
     _ = unit_strings.Builder.init_loaded(table, @intCast(ends.len)) catch {
         return error.InvalidStrings;
     };
+}
+
+/// String 0 is empty, ends never decrease, the last is the byte count, the bytes are UTF-8.
+fn check_string_ends(strings: unit_module.Strings) Fault!void {
+    const ends = strings.ends;
+    if (ends.len == 0 or ends[0] != 0) return error.InvalidStrings;
+    var previous: u32 = 0;
+    for (ends) |end| {
+        if (end < previous) return error.InvalidStrings;
+        previous = end;
+    }
+    if (previous != strings.bytes.len) return error.InvalidStrings;
+    if (!std.unicode.utf8ValidateSlice(strings.bytes)) return error.InvalidStrings;
 }
 
 fn check_path(unit: *const Unit) Fault!void {

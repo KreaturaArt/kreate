@@ -20,6 +20,7 @@ const unit_builtins = @import("unit_builtins.zig");
 const unit_placement = @import("unit_placement.zig");
 const unit_limits = @import("unit_limits.zig");
 const unit_structure = @import("unit_structure.zig");
+const memory_carver = @import("memory_carver.zig");
 
 const Unit = unit_module.Unit;
 
@@ -46,6 +47,30 @@ pub const Buffers = struct {
     node_records: []u32,
     /// Each declaration's node: as long as the unit's declarations buffer.
     declaration_nodes: []u32,
+
+    /// Buffers of exactly `lengths`, cut from `carver`.
+    pub fn carve(carver: *memory_carver.Carver, lengths: Lengths) Buffers {
+        assert(lengths.node_places == lengths.parse.nodes);
+        const buffers: Buffers = .{
+            .parse = .carve(carver, lengths.parse),
+            .unit = .carve(carver, lengths.unit),
+            .line_starts = carver.take(u32, lengths.line_starts),
+            .node_declarations = carver.take(
+                unit_module.DeclarationIndex,
+                lengths.node_declarations,
+            ),
+            .name_buffer = carver.take(u8, lengths.name_buffer),
+            .declaration_slots = carver.take(u32, lengths.declaration_slots),
+            .node_parents = carver.take(u32, lengths.node_places),
+            .node_blocks = carver.take(u32, lengths.node_places),
+            .node_parts = carver.take(unit_references.Part, lengths.node_places),
+            .node_references = carver.take(unit_module.ReferenceIndex, lengths.node_places),
+            .node_records = carver.take(u32, lengths.node_places),
+            .declaration_nodes = carver.take(u32, lengths.unit.declarations),
+        };
+        assert(carver.counting or buffers.line_starts.len == lengths.line_starts);
+        return buffers;
+    }
 };
 
 pub const Lengths = struct {
