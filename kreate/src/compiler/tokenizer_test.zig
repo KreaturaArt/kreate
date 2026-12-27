@@ -223,7 +223,7 @@ fn lex_any(_: void, smith: *testing.Smith) anyerror!void {
         if (token.tag == .end_of_file) break;
         assert(token.end > token.start);
         assert(std.mem.indexOfScalar(u8, source[token.start..token.end], '\n') == null);
-        assert(tokenizer_module.token_end(source, token.start) == token.end);
+        assert(tokenizer_module.token_end(source, token.start, token.tag) == token.end);
         // Lexing the token again records the same reason (and asserts there is one).
         if (token.tag == .invalid) {
             const reason = tokenizer_module.invalid_reason(source, token.start);

@@ -244,7 +244,11 @@ fn kreate_finding(tree: *const ast.Ast, leaving: u8) Finding {
         least = offset;
         const line = compiler.diagnostics.place_of(tree.source, offset).line;
         const start = tree.token_starts[failure.token];
-        const token_end = compiler.tokenizer.token_end(tree.source, start);
+        const token_end = compiler.tokenizer.token_end(
+            tree.source,
+            start,
+            tree.token_tags[failure.token],
+        );
         finding = .{
             .line = line,
             .last_line = line,

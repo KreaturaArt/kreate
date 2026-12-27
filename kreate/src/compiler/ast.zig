@@ -465,7 +465,7 @@ pub const Ast = struct {
         assert(token < tree.token_tags.len);
         assert(tree.token_tags[token] != .end_of_file);
         const start = tree.token_starts[token];
-        return tree.source[start..tokenizer.token_end(tree.source, start)];
+        return tree.source[start..tokenizer.token_end(tree.source, start, tree.token_tags[token])];
     }
 
     pub fn option_header(tree: *const Ast, option: NodeIndex) OptionHeader {

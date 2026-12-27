@@ -96,7 +96,7 @@ pub fn add_line(parser: *Parser, tag: Node.Tag, kind: line_text.Kind) ParseError
     assert(tag == .prose or tag == .prompt or tag == .tag);
     const token = parser.consume();
     const start = parser.buffers.token_starts[token];
-    const end = tokenizer.token_end(parser.source, start);
+    const end = tokenizer.token_end(parser.source, start, parser.buffers.token_tags[token]);
     const result = line_text.scan(parser.source, start, end, kind, parser.buffers.pieces);
     const base = parser.scratch_count;
     if (result.@"error") |failure| {

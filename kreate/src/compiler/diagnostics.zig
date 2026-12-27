@@ -31,7 +31,7 @@ pub fn offset_of(tree: *const ast.Ast, failure: ast.Error) u32 {
         else => title_kind(tree, failure.token),
     };
     var pieces: [limits.line_token_bytes_max]line_text.Piece = undefined;
-    const end = tokenizer.token_end(tree.source, start);
+    const end = tokenizer.token_end(tree.source, start, tag);
     const result = line_text.scan(tree.source, start, end, kind, &pieces);
     const found = result.@"error" orelse return start;
     return found.offset;

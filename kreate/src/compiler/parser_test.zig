@@ -340,7 +340,7 @@ fn parse_file_heads(parser: *Parser) parser_module.ParseError!u32 {
             else => continue,
         };
         const start = static_storage.token_starts[token];
-        const end = tokenizer.token_end(parser.source, start);
+        const end = tokenizer.token_end(parser.source, start, static_storage.token_tags[token]);
         const result = line_text.scan(parser.source, start, end, kind, &pieces_buffer);
         if (result.@"error" != null) continue;
         for (result.pieces) |piece| {

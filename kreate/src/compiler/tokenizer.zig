@@ -12,6 +12,7 @@
 //! decides it.
 
 const std = @import("std");
+const builtin = @import("builtin");
 const assert = std.debug.assert;
 const limits = @import("core").limits;
 
@@ -470,11 +471,26 @@ pub fn tokenize(source: []const u8, tags: []Tag, starts: []u32) error{TokenBuffe
     return .{ .tags = tags[0..count], .starts = starts[0..count] };
 }
 
-/// The end of the token that starts at `start`.
-pub fn token_end(source: []const u8, start: u32) u32 {
+/// The end of the token with tag `tag` that starts at `start`. A line token or an invalid
+/// token ends where its line does, which is found without checking its text again (up to
+/// 1024 bytes of UTF-8); any other token is lexed again from its start.
+pub fn token_end(source: []const u8, start: u32, tag: Tag) u32 {
+    assert(start <= source.len);
+    if (!tag.is_line_token() and tag != .invalid) return token_end_lexed(source, start, tag);
+    assert(start < source.len);
+    var tokenizer: Tokenizer = .init_at(source, start);
+    tokenizer.skip_line();
+    assert(tokenizer.index > start);
+    if (builtin.mode == .debug) assert(tokenizer.index == token_end_lexed(source, start, tag));
+    return tokenizer.index;
+}
+
+/// The end of the token that starts at `start`, found by lexing it again.
+fn token_end_lexed(source: []const u8, start: u32, tag: Tag) u32 {
     var tokenizer: Tokenizer = .init_at(source, start);
     const token = tokenizer.next();
     assert(token.start == start);
+    assert(token.tag == tag);
     return token.end;
 }
 
