@@ -176,19 +176,28 @@ test "a text holds at most 1024 bytes, an escape counted as one" {
     try expect_diagnostics(writer.buffered(), "a.krt:1:9: a text holds at most 1024 bytes\n");
 }
 
-test "a handle holds 1 to 64 bytes" {
+test "a handle is 1 to 64 bytes of letters, digits and underscores" {
     const handle_max: [64]u8 = @splat('h');
     try expect_diagnostics("actor gate \"" ++ handle_max ++ "\"\n", "");
     try expect_diagnostics("actor gate \"" ++ handle_max ++ "h\"\n",
-        \\a.krt:1:12: a handle holds 1 to 64 bytes
+        \\a.krt:1:12: a handle is 1 to 64 bytes of [A-Za-z0-9_]
+        \\
+    );
+    try expect_diagnostics("actor gate \"Market_Gate_2\"\n", "");
+    try expect_diagnostics("actor gate \"Market Gate\"\n",
+        \\a.krt:1:12: a handle is 1 to 64 bytes of [A-Za-z0-9_]
+        \\
+    );
+    try expect_diagnostics("actor gate \"Tor\u{e9}\"\n",
+        \\a.krt:1:12: a handle is 1 to 64 bytes of [A-Za-z0-9_]
         \\
     );
     try expect_diagnostics("actor gate \"\"\n",
-        \\a.krt:1:12: a handle holds 1 to 64 bytes
+        \\a.krt:1:12: a handle is 1 to 64 bytes of [A-Za-z0-9_]
         \\
     );
     try expect_diagnostics("character mara\n    | Mara\n    actor \"\"\nend character\n",
-        \\a.krt:3:11: a handle holds 1 to 64 bytes
+        \\a.krt:3:11: a handle is 1 to 64 bytes of [A-Za-z0-9_]
         \\
     );
 }

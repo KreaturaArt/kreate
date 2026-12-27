@@ -248,14 +248,19 @@ fn check_tags(context: *const Context, items: []const ast.NodeIndex) Error!void 
     }
 }
 
-/// A handle of 1 to `limits.handle_bytes_max` bytes; its bytes are the linker's (§13.2.5).
+/// A handle: 1 to `limits.handle_bytes_max` bytes of `[A-Za-z0-9_]`, the linker's to make
+/// unique (spec §4.10.3).
 fn check_handle(context: *const Context, token: ast.TokenIndex) Error!void {
     assert(token < context.tree.token_tags.len);
     if (context.tree.token_tags[token] != .string) return;
-    const length = text_length(context.tree.token_text(token));
-    if (length == 0 or length > limits.handle_bytes_max) {
-        try add(context, token, .limit, "a handle holds 1 to 64 bytes");
+    const text = context.tree.token_text(token);
+    assert(text.len >= 2);
+    const bytes = text[1 .. text.len - 1];
+    var valid = bytes.len >= 1 and bytes.len <= limits.handle_bytes_max;
+    for (bytes) |byte| {
+        if (!std.ascii.isAlphanumeric(byte) and byte != '_') valid = false;
     }
+    if (!valid) try add(context, token, .limit, "a handle is 1 to 64 bytes of [A-Za-z0-9_]");
 }
 
 /// The bytes of a STRING between its quotes, an escape counted as the byte it stands for.
