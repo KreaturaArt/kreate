@@ -68,26 +68,63 @@ test "line tokens run to the end of their line" {
     try expect_tags("| line one\r\n| line two\r\n", &.{ .prose, .prose });
 }
 
+const InvalidReason = tokenizer_module.InvalidReason;
+
+/// Each source holds one invalid token, with the reason its scan gives.
+const invalid_cases = [_]struct { []const u8, InvalidReason }{
+    .{ "//! reserved", .reserved_comment },
+    .{ "| a\ttab", .control_byte },
+    .{ "// a\ttab in a comment", .control_byte },
+    .{ "//// \x01 in a long comment", .control_byte },
+    .{ "\"a \x01 in a string\"", .control_byte },
+    .{ "x = 1\x01", .control_byte },
+    .{ "| \t\xff the first problem on the line", .control_byte },
+    .{ "\"open string", .unclosed_string },
+    .{ "\"open string\r\nvar", .unclosed_string },
+    .{ "\"open escape\\", .unclosed_string },
+    .{ "\"open escape\\\nvar", .unclosed_string },
+    .{ ".@\"open name", .unclosed_string },
+    .{ "\"bad \\n escape\"", .bad_string_escape },
+    .{ "@\"bad \\q escape\"", .bad_string_escape },
+    .{ "var x\r= 1", .stray_carriage_return },
+    .{ "\"a\rb\"", .stray_carriage_return },
+    .{ "/// a\rb", .stray_carriage_return },
+    .{ "| \xff\xfe", .not_utf8 },
+    .{ "| \xff\t the first problem on the line", .not_utf8 },
+    .{ "// \xc3", .not_utf8 },
+    .{ "\"\xed\xa0\x80\"", .not_utf8 },
+    .{ "x = \xff", .not_utf8 },
+    .{ "1e3", .number_then_letter },
+    .{ "1var", .number_then_letter },
+    .{ "1_000", .number_then_letter },
+    .{ "1.5e3", .number_then_letter },
+    .{ "1.5.", .decimal_then_dot },
+    .{ "x = 1.5.2", .decimal_then_dot },
+    .{ ".5", .dot_then_digit },
+    .{ "x = .5", .dot_then_digit },
+    .{ "!", .unexpected_byte },
+    .{ "$", .unexpected_byte },
+    .{ "@5", .unexpected_byte },
+    .{ ". x", .unexpected_byte },
+    .{ "x = \xc3\xa9", .unexpected_byte },
+};
+
 test "lexical errors, and lexing resumes at the next line" {
-    const cases = [_]struct { []const u8, tokenizer_module.InvalidReason }{
-        .{ "//! reserved", .reserved_comment },
-        .{ "| a\ttab", .control_byte },
-        .{ "// a\ttab in a comment", .control_byte },
-        .{ "\"open string", .unclosed_string },
-        .{ "\"bad \\n escape\"", .bad_string_escape },
-        .{ "var x\r= 1", .stray_carriage_return },
-        .{ "| \xff\xfe", .not_utf8 },
-        .{ "1e3", .number_then_letter },
-        .{ "!", .unexpected_byte },
-        .{ "$", .unexpected_byte },
-    };
-    for (cases) |case| {
+    for (invalid_cases) |case| {
         const source = case[0];
         var tokenizer: Tokenizer = .init(source);
         var token = tokenizer.next();
         while (token.tag != .invalid and token.tag != .end_of_file) token = tokenizer.next();
-        try testing.expectEqual(Tag.invalid, token.tag);
-        try testing.expectEqual(case[1], tokenizer_module.invalid_reason(source, token.start));
+        if (token.tag != .invalid) {
+            std.debug.print("in {s}: no invalid token\n", .{source});
+            return error.TestExpectedInvalidToken;
+        }
+        const reason = tokenizer_module.invalid_reason(source, token.start);
+        if (reason != case[1]) {
+            std.debug.print("in {s}: expected {t}, found {t}\n", .{ source, case[1], reason });
+            return error.TestUnexpectedReason;
+        }
+        try testing.expectEqual(reason, tokenizer.invalid_reason.?);
     }
     try expect_tags(
         "var x = $ 1 2\nvar",
@@ -105,6 +142,20 @@ test "a line token over 1024 bytes is invalid" {
         tokenizer_module.invalid_reason(&source, 0),
     );
     try expect_tags(source[0..limits.line_token_bytes_max], &.{.prose});
+}
+
+test "every invalid reason has a case" {
+    inline for (@typeInfo(InvalidReason).@"enum".field_names) |name| {
+        const reason = @field(InvalidReason, name);
+        // The 1024-byte case has a test of its own, above.
+        var found = reason == .line_token_too_long;
+        for (invalid_cases) |case| found = found or case[1] == reason;
+        if (!found) {
+            std.debug.print("no case for {t}\n", .{reason});
+            return error.TestMissingCase;
+        }
+        try testing.expect(reason.message().len > 0);
+    }
 }
 
 /// Every line of `source`, lexed alone, gives the tokens of the whole file on that line.
@@ -173,6 +224,11 @@ fn lex_any(_: void, smith: *testing.Smith) anyerror!void {
         assert(token.end > token.start);
         assert(std.mem.indexOfScalar(u8, source[token.start..token.end], '\n') == null);
         assert(tokenizer_module.token_end(source, token.start) == token.end);
+        // Lexing the token again records the same reason (and asserts there is one).
+        if (token.tag == .invalid) {
+            const reason = tokenizer_module.invalid_reason(source, token.start);
+            assert(reason == tokenizer.invalid_reason.?);
+        }
         previous_end = token.end;
     }
 }
@@ -195,5 +251,6 @@ test "fuzz: any bytes lex, and the tokens cover every byte" {
         "var coins = 7\n| Hello {name}\\\ndo ? Knock\n",
         "cue greet once\n    wren: (sharp) | Oskar!\nend cue\n// comment\n/// note\n",
         "\"open\n//!x\r\n1e3 @\"end\" .@\"x\" @times(a) # tag",
+        "x = 1.5.2\ny = .5\n\"a\\q\" \"b\rc\" \xc3\xa9 \xff ! @5\n",
     } });
 }

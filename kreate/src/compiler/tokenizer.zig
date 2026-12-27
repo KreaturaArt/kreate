@@ -1,11 +1,15 @@
-//! The tokens of a `.krt` file (spec §2, §14.1), as a state machine in the style of Zig's
-//! `std.zig.Tokenizer`. Lexing is line-independent (goals §1): every line starts in code mode,
-//! no token holds a newline, and an invalid token runs to the end of its line, where lexing
-//! resumes. Only the bytes read so far on a line switch the mode: `|`, `?`, `#` and `///`
-//! start a line token that runs to the end of the line, `"` a string.
+//! The tokens of a `.krt` file (spec §2, §14.1). Like Zig's `std.zig.Tokenizer`, it switches
+//! on a token's first byte, but each kind of token is then scanned by a function of its own,
+//! not by states of one labeled switch, which would outgrow the 70-line limit. Lexing is
+//! line-independent (goals §1): every line starts in code mode, no token holds a newline, and
+//! an invalid token runs to the end of its line, where lexing resumes. Only the bytes read so
+//! far on a line switch the mode: `|`, `?`, `#` and `///` start a line token that runs to the
+//! end of the line, `"` a string.
 //!
 //! A token is its tag and its start; its end is found by lexing again from the start
-//! (`token_end`), as Zig's Ast does. `invalid_reason` says why an invalid token is invalid.
+//! (`token_end`), as Zig's Ast does. The scan that rejects a token records why, and
+//! `invalid_reason` lexes the token again to read that reason, so no second set of rules
+//! decides it.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -120,19 +124,22 @@ comptime {
 pub const Tokenizer = struct {
     source: []const u8,
     index: u32,
+    /// Why the token `next` returned last is invalid; null when it is valid.
+    invalid_reason: ?InvalidReason,
 
     pub fn init(source: []const u8) Tokenizer {
         assert(source.len <= limits.file_bytes_max);
-        return .{ .source = source, .index = 0 };
+        return .{ .source = source, .index = 0, .invalid_reason = null };
     }
 
     /// A tokenizer that starts at `index`, a token's start or a line's.
     pub fn init_at(source: []const u8, index: u32) Tokenizer {
         assert(index <= source.len);
-        return .{ .source = source, .index = index };
+        return .{ .source = source, .index = index, .invalid_reason = null };
     }
 
     pub fn next(tokenizer: *Tokenizer) Token {
+        tokenizer.invalid_reason = null;
         tokenizer.skip_space_and_comments();
         const start = tokenizer.index;
         if (start == tokenizer.source.len) {
@@ -140,11 +147,20 @@ pub const Tokenizer = struct {
         }
         var tag = tokenizer.scan();
         assert(tokenizer.index > start);
+        assert((tag == .invalid) == (tokenizer.invalid_reason != null));
         if (tag == .invalid) tokenizer.skip_line();
         if (tag.is_line_token() and tokenizer.index - start > limits.line_token_bytes_max) {
-            tag = .invalid;
+            tag = tokenizer.reject(.line_token_too_long);
         }
         return .{ .tag = tag, .start = start, .end = tokenizer.index };
+    }
+
+    /// Ends the scan of an invalid token, recording why it is invalid.
+    fn reject(tokenizer: *Tokenizer, reason: InvalidReason) Tag {
+        assert(tokenizer.invalid_reason == null);
+        assert(tokenizer.index <= tokenizer.source.len);
+        tokenizer.invalid_reason = reason;
+        return .invalid;
     }
 
     fn peek(tokenizer: *const Tokenizer, offset: u32) u8 {
@@ -177,7 +193,7 @@ pub const Tokenizer = struct {
         const third = tokenizer.peek(2);
         if (third == '!') return false;
         if (third == '/' and tokenizer.peek(3) != '/') return false;
-        return line_text_is_valid(tokenizer.source, tokenizer.index + 2);
+        return line_text_problem(tokenizer.source, tokenizer.index + 2) == null;
     }
 
     /// Moves to the line's `\n` (or `\r\n`), which isn't part of any token.
@@ -213,9 +229,31 @@ pub const Tokenizer = struct {
             '=' => tokenizer.scan_pair('=', .equal_equal, .equal),
             '<' => tokenizer.scan_pair('=', .less_equal, .less),
             '>' => tokenizer.scan_pair('=', .greater_equal, .greater),
-            '!' => tokenizer.scan_pair('=', .bang_equal, .invalid),
-            else => .invalid,
+            '!' => tokenizer.scan_bang(),
+            else => tokenizer.scan_stray(first),
         };
+    }
+
+    /// After `!`: only `!=` is a token (§2.4.5).
+    fn scan_bang(tokenizer: *Tokenizer) Tag {
+        assert(tokenizer.source[tokenizer.index - 1] == '!');
+        if (tokenizer.peek(0) != '=') return tokenizer.reject(.unexpected_byte);
+        tokenizer.index += 1;
+        return .bang_equal;
+    }
+
+    /// A byte that starts no token, and why: a control byte, a stray `\r`, bad UTF-8, or a
+    /// byte (a valid UTF-8 character included) that code has no use for.
+    fn scan_stray(tokenizer: *Tokenizer, first: u8) Tag {
+        assert(tokenizer.source[tokenizer.index - 1] == first);
+        // Space and line ends, `\r\n` included, were skipped before the token.
+        assert(first != '\n' and !(first == '\r' and tokenizer.peek(0) == '\n'));
+        if (first == '\r') return tokenizer.reject(.stray_carriage_return);
+        if (is_control(first)) return tokenizer.reject(.control_byte);
+        if (first >= 0x80 and !tokenizer.skip_utf8_sequence(first)) {
+            return tokenizer.reject(.not_utf8);
+        }
+        return tokenizer.reject(.unexpected_byte);
     }
 
     fn scan_pair(tokenizer: *Tokenizer, second: u8, paired: Tag, single: Tag) Tag {
@@ -228,9 +266,9 @@ pub const Tokenizer = struct {
     /// After the sigil: the rest of the line, every byte visible (goals §1.6).
     fn scan_line_token(tokenizer: *Tokenizer, tag: Tag) Tag {
         assert(tag.is_line_token());
-        const valid = line_text_is_valid(tokenizer.source, tokenizer.index);
+        const problem = line_text_problem(tokenizer.source, tokenizer.index);
         tokenizer.skip_line();
-        return if (valid) tag else .invalid;
+        return if (problem) |reason| tokenizer.reject(reason) else tag;
     }
 
     /// After `/`: `///` a note, `//!` reserved, else a lone `/`. Plain comments were skipped.
@@ -240,36 +278,50 @@ pub const Tokenizer = struct {
             tokenizer.index += 2;
             return tokenizer.scan_line_token(.note);
         }
-        // `//!`, or a comment with a control byte in it.
-        return .invalid;
+        if (tokenizer.peek(1) == '!') return tokenizer.reject(.reserved_comment);
+        // A comment that wasn't skipped: its text after `//` is invalid.
+        const problem = line_text_problem(tokenizer.source, tokenizer.index + 1);
+        assert(problem != null);
+        return tokenizer.reject(problem.?);
     }
 
     /// After `"`: to the closing quote on this line; escapes `\"` and `\\` only.
     fn scan_quoted(tokenizer: *Tokenizer, tag: Tag) Tag {
         assert(tag == .string or tag == .identifier);
-        while (!tokenizer.at_end()) {
+        while (!tokenizer.at_line_end()) {
             const byte = tokenizer.peek(0);
-            if (byte == '\n' or is_control(byte)) return .invalid;
+            if (byte == '\r') return tokenizer.reject(.stray_carriage_return);
+            if (is_control(byte)) return tokenizer.reject(.control_byte);
             tokenizer.index += 1;
             if (byte == '"') return tag;
             if (byte == '\\') {
+                if (tokenizer.at_line_end()) return tokenizer.reject(.unclosed_string);
                 const escaped = tokenizer.peek(0);
-                if (escaped != '"' and escaped != '\\') return .invalid;
+                if (escaped != '"' and escaped != '\\') {
+                    return tokenizer.reject(.bad_string_escape);
+                }
                 tokenizer.index += 1;
             } else if (byte >= 0x80) {
-                if (!tokenizer.skip_utf8_sequence(byte)) return .invalid;
+                if (!tokenizer.skip_utf8_sequence(byte)) return tokenizer.reject(.not_utf8);
             }
         }
-        return .invalid;
+        return tokenizer.reject(.unclosed_string);
+    }
+
+    /// At the end of the source, or at a `\n` or `\r\n` line end.
+    fn at_line_end(tokenizer: *const Tokenizer) bool {
+        if (tokenizer.at_end()) return true;
+        const byte = tokenizer.peek(0);
+        return byte == '\n' or (byte == '\r' and tokenizer.peek(1) == '\n');
     }
 
     /// After the first byte of a multi-byte UTF-8 sequence, its continuation bytes.
     fn skip_utf8_sequence(tokenizer: *Tokenizer, first: u8) bool {
-        const length = std.unicode.utf8ByteSequenceLength(first) catch return false;
         const start = tokenizer.index - 1;
-        if (start + length > tokenizer.source.len) return false;
-        _ = std.unicode.utf8Decode(tokenizer.source[start..][0..length]) catch return false;
+        assert(tokenizer.source[start] == first);
+        const length = utf8_sequence_length(tokenizer.source, start) orelse return false;
         tokenizer.index = start + length;
+        assert(tokenizer.index <= tokenizer.source.len);
         return true;
     }
 
@@ -281,27 +333,31 @@ pub const Tokenizer = struct {
             tokenizer.index += 1;
             return tokenizer.scan_quoted(.identifier);
         }
-        if (!is_identifier_start(first)) return .invalid;
+        if (!is_identifier_start(first)) return tokenizer.reject(.unexpected_byte);
         tokenizer.skip_identifier();
         return .builtin;
     }
 
-    /// After `.`: `.name` or `.@"…"`.
+    /// After `.`: `.name` or `.@"…"`. A digit after the `.` starts neither (`.5`).
     fn scan_dot(tokenizer: *Tokenizer) Tag {
         assert(tokenizer.source[tokenizer.index - 1] == '.');
         const first = tokenizer.peek(0);
         if (first == '@' and tokenizer.peek(1) == '"') {
             tokenizer.index += 2;
+            // An invalid name has its reason from `scan_quoted`.
             return if (tokenizer.scan_quoted(.identifier) == .identifier) .dot_name else .invalid;
         }
-        if (!is_identifier_start(first)) return .invalid;
+        if (is_digit(first)) return tokenizer.reject(.dot_then_digit);
+        if (!is_identifier_start(first)) return tokenizer.reject(.unexpected_byte);
         tokenizer.skip_identifier();
         return .dot_name;
     }
 
-    /// After the first digit: `123` or `1.5`. A letter right after a number is invalid, so
-    /// `1e3` is neither a number nor a name.
+    /// After the first digit: `123` or `1.5`. A letter or `_` right after a number is
+    /// invalid, so `1e3` is neither a number nor a name, and so is a `.` after a decimal
+    /// (`1.5.2`).
     fn scan_number(tokenizer: *Tokenizer) Tag {
+        assert(is_digit(tokenizer.source[tokenizer.index - 1]));
         while (is_digit(tokenizer.peek(0))) tokenizer.index += 1;
         var tag: Tag = .integer;
         if (tokenizer.peek(0) == '.' and is_digit(tokenizer.peek(1))) {
@@ -310,7 +366,9 @@ pub const Tokenizer = struct {
             tag = .float;
         }
         const after = tokenizer.peek(0);
-        if (is_identifier_byte(after) or (after == '.' and tag == .float)) return .invalid;
+        assert(!is_digit(after));
+        if (is_identifier_byte(after)) return tokenizer.reject(.number_then_letter);
+        if (after == '.' and tag == .float) return tokenizer.reject(.decimal_then_dot);
         return tag;
     }
 
@@ -326,21 +384,35 @@ pub const Tokenizer = struct {
     }
 };
 
-/// The bytes from `start` to the end of the line are valid line text: UTF-8 without tabs,
-/// control bytes or a stray `\r` (goals §1.6). A `\r` right before the `\n` ends the line.
-fn line_text_is_valid(source: []const u8, start: u32) bool {
+/// What makes the bytes from `start` to the end of the line invalid line text, or null if
+/// they are valid: UTF-8 without tabs, control bytes or a stray `\r` (goals §1.6). The first
+/// problem on the line is the one named. A `\r` right before the `\n` ends the line.
+fn line_text_problem(source: []const u8, start: u32) ?InvalidReason {
     assert(start <= source.len);
     var index = start;
-    while (index < source.len) : (index += 1) {
+    while (index < source.len) {
         const byte = source[index];
-        if (byte == '\n') break;
+        if (byte == '\n') return null;
         if (byte == '\r') {
-            if (index + 1 < source.len and source[index + 1] == '\n') break;
-            return false;
+            if (index + 1 < source.len and source[index + 1] == '\n') return null;
+            return .stray_carriage_return;
         }
-        if (is_control(byte)) return false;
+        if (is_control(byte)) return .control_byte;
+        const length = utf8_sequence_length(source, index) orelse return .not_utf8;
+        assert(length >= 1 and index + length <= source.len);
+        index += length;
     }
-    return std.unicode.utf8ValidateSlice(source[start..index]);
+    return null;
+}
+
+/// The length of the valid UTF-8 sequence that starts at `index`, or null if none does.
+fn utf8_sequence_length(source: []const u8, index: u32) ?u32 {
+    assert(index < source.len);
+    const length = std.unicode.utf8ByteSequenceLength(source[index]) catch return null;
+    if (length == 1) return 1;
+    if (index + length > source.len) return null;
+    _ = std.unicode.utf8Decode(source[index..][0..length]) catch return null;
+    return length;
 }
 
 fn is_control(byte: u8) bool {
@@ -405,52 +477,33 @@ pub const InvalidReason = enum {
     bad_string_escape,
     line_token_too_long,
     number_then_letter,
+    decimal_then_dot,
+    dot_then_digit,
     unexpected_byte,
 
     pub fn message(reason: InvalidReason) []const u8 {
         return switch (reason) {
             .reserved_comment => "'//!' is reserved: write '//' for a comment",
-            .control_byte => "a tab or control byte in a line token, string or comment",
+            .control_byte => "a control byte, or a tab in a line token, string or comment",
             .stray_carriage_return => "a '\\r' that isn't part of a '\\r\\n' line end",
             .not_utf8 => "not valid UTF-8",
             .unclosed_string => "the string isn't closed on its line",
             .bad_string_escape => "a string's only escapes are '\\\"' and '\\\\'",
             .line_token_too_long => "a line token longer than 1024 bytes",
             .number_then_letter => "a number runs into a letter",
+            .decimal_then_dot => "a decimal can't be followed by '.'",
+            .dot_then_digit => "a '.' then a digit: a dot name starts with a letter, " ++
+                "and a decimal has a digit before its '.' (0.5)",
             .unexpected_byte => "this byte starts no token",
         };
     }
 };
 
-/// Why the invalid token at `start` is invalid.
+/// Why the invalid token at `start` is invalid: the reason its scan recorded.
 pub fn invalid_reason(source: []const u8, start: u32) InvalidReason {
-    const end = token_end(source, start);
-    const text = source[start..end];
-    assert(text.len > 0);
-    if (std.mem.startsWith(u8, text, "//!")) return .reserved_comment;
-    if (std.mem.indexOfScalar(u8, text, '\r') != null) return .stray_carriage_return;
-    const line_token = text[0] == '|' or text[0] == '?' or text[0] == '#' or text[0] == '/';
-    if (line_token and text.len > limits.line_token_bytes_max) return .line_token_too_long;
-    for (text) |byte| {
-        if (is_control(byte)) return .control_byte;
-    }
-    if (!std.unicode.utf8ValidateSlice(text)) return .not_utf8;
-    if (line_token) return .unexpected_byte;
-    const quoted = text[0] == '"' or std.mem.startsWith(u8, text, "@\"") or
-        std.mem.startsWith(u8, text, ".@\"");
-    if (quoted) {
-        const body = text[std.mem.indexOfScalar(u8, text, '"').? + 1 ..];
-        var index: usize = 0;
-        while (index < body.len) : (index += 1) {
-            if (body[index] == '"') return .unexpected_byte;
-            if (body[index] == '\\') {
-                if (index + 1 >= body.len) return .unclosed_string;
-                if (body[index + 1] != '"' and body[index + 1] != '\\') return .bad_string_escape;
-                index += 1;
-            }
-        }
-        return .unclosed_string;
-    }
-    if (is_digit(text[0])) return .number_then_letter;
-    return .unexpected_byte;
+    var tokenizer: Tokenizer = .init_at(source, start);
+    const token = tokenizer.next();
+    assert(token.start == start);
+    assert(token.tag == .invalid);
+    return tokenizer.invalid_reason.?;
 }
