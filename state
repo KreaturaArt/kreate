@@ -1415,7 +1415,7 @@ issue 560f538a-9cf3-4797-9c96-54dcd49891e6 132 7308212446
 issue e9ef5485-958b-4f12-947e-8a8bc140e916 133 7308212675
  title 5d198e3fc9acca0daf73bf92a7b51409
  body 7906d944172f3d93e69ebdaa29c59aa1
- state open
+ state closed completed
  labels compiler priority:high
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
