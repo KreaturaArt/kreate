@@ -11,6 +11,7 @@ const core = @import("core");
 const ast = @import("ast.zig");
 const parser = @import("parser.zig");
 const unit_module = @import("unit.zig");
+const unit_names = @import("unit_names.zig");
 
 const DeclarationIndex = unit_module.DeclarationIndex;
 const DeclarationKind = unit_module.DeclarationKind;
@@ -58,8 +59,8 @@ pub fn declare(context: *const Context) unit_module.Error!void {
         context.node_declarations[child] = declared;
         const tag = tree.node_tags[child];
         if (!holds_declarations(tag)) continue;
-        // A cue's options stand in its area or character, as the cue does.
-        const inner = if (tag == .cue or declared.is_none()) scope else declared;
+        // A cue's and an option's own options stand in their area or character.
+        const inner = if (opens_scope(tag) and !declared.is_none()) declared else scope;
         // A block nests at most `parser.nesting_max` deep, so its frames fit.
         stack.push(.{ .children = tree.children(child), .scope = inner }) catch unreachable;
     }
@@ -71,6 +72,14 @@ fn holds_declarations(tag: Node.Tag) bool {
     return switch (tag) {
         .root, .@"enum", .function, .function_table, .routine, .area, .character => true,
         .cue, .option, .ask => true,
+        else => false,
+    };
+}
+
+/// Whether the declaration a node makes is the scope of the declarations in it (spec §3.2).
+fn opens_scope(tag: Node.Tag) bool {
+    return switch (tag) {
+        .@"enum", .function, .function_table, .routine, .area, .character => true,
         else => false,
     };
 }
@@ -134,8 +143,12 @@ fn add(
         .line = place.line,
         .column = place.column,
     });
-    const name = name_of(tree.token_text(token), context.name_buffer);
-    return builder.add_declaration(kind, name, scope, position);
+    const text = tree.token_text(token);
+    // An item's dot name, an actor's handle and an answer's event name no value.
+    if (kind != .item and kind != .actor and kind != .answer) {
+        try unit_names.check_reserved(builder, text, position);
+    }
+    return builder.add_declaration(kind, name_of(text, context.name_buffer), scope, position);
 }
 
 /// A name token's name: an identifier as written, a dot name after its dot, and a quoted

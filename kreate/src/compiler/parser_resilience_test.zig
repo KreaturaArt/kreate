@@ -1,13 +1,15 @@
 //! The resilience corpus (after zirp's corpus/resilience): broken scripts in
 //! `test/resilience/`, each `NAME.krt` with a `NAME.expected` beside it that holds what the
-//! parser must make of it: its diagnostics as `kreate` writes them (`NAME.krt:line:column:
-//! message`), then the tree as an s-expression (`parser_testing.render`). A case fails when
-//! either differs, and prints what the parser gave, so a new case is written by running it.
+//! front end must make of it: its unit's diagnostics as `kreate` writes them
+//! (`NAME.krt:line:column: message`), then the tree as an s-expression
+//! (`parser_testing.render`). A case fails when either differs, and prints what it gave, so a
+//! new case is written by running it.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const diagnostics = @import("diagnostics.zig");
+const build_testing = @import("unit_build_testing.zig");
 const testing_support = @import("parser_testing.zig");
 const limits = @import("core").limits;
 
@@ -46,17 +48,20 @@ test "the resilience corpus: each broken script's errors and tree" {
     try testing.expectEqual(@as(u32, 0), failed);
 }
 
-/// The diagnostics of `source`, then its tree, each line ending in a newline but the last.
+/// The diagnostics of `source`'s unit, then its tree, each line ending in a newline but the
+/// last.
 fn parse_case(source: []const u8, name: []const u8, buffer: []u8) ![]const u8 {
     assert(buffer.len == output_bytes_max);
+    var writer: std.Io.Writer = .fixed(buffer);
+    // A broken script without a diagnostic belongs among the other tests.
+    const unit = try build_testing.build(name, source);
+    assert(unit.diagnostics.len > 0);
+    try diagnostics.write_unit(&writer, &unit);
+    // The unit's build used the parser's storage: the tree is parsed again.
     var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     testing_support.check_tree(&tree);
-    // A broken script without an error belongs among the parser's other tests.
-    assert(tree.errors.len > 0);
-    var writer: std.Io.Writer = .fixed(buffer);
-    try diagnostics.write_errors(&writer, &tree, name);
     const rendered = try testing_support.render(&tree, 0, buffer[writer.end..]);
     return buffer[0 .. writer.end + rendered.len];
 }

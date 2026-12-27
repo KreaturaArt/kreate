@@ -14,6 +14,7 @@ const parser_module = @import("parser.zig");
 const diagnostics = @import("diagnostics.zig");
 const unit_module = @import("unit.zig");
 const unit_declare = @import("unit_declare.zig");
+const unit_names = @import("unit_names.zig");
 
 const Unit = unit_module.Unit;
 
@@ -28,6 +29,8 @@ pub const Buffers = struct {
     node_declarations: []unit_module.DeclarationIndex,
     /// A quoted name without its escapes: `source.len` long.
     name_buffer: []u8,
+    /// The table that finds a name twice in one scope (unit_names.zig).
+    declaration_slots: []u32,
 };
 
 pub const Lengths = struct {
@@ -36,13 +39,16 @@ pub const Lengths = struct {
     line_starts: u32,
     node_declarations: u32,
     name_buffer: u32,
+    declaration_slots: u32,
 
     pub fn of(source_bytes: u32) Lengths {
         assert(source_bytes <= limits.file_bytes_max);
         const parse: parser_module.BufferLengths = .of(source_bytes);
+        const unit: unit_module.UnitLengths = .of(source_bytes);
         return .{
             .parse = parse,
-            .unit = .of(source_bytes),
+            .unit = unit,
+            .declaration_slots = unit_names.slots_for(unit.declarations),
             .line_starts = source_bytes + 1,
             .node_declarations = parse.nodes,
             .name_buffer = source_bytes,
@@ -60,6 +66,9 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     assert(buffers.line_starts.len > source.len);
     assert(buffers.node_declarations.len >= buffers.parse.node_tags.len);
     assert(buffers.name_buffer.len >= source.len);
+    assert(buffers.declaration_slots.len >= unit_names.slots_for(
+        @intCast(buffers.unit.declarations.len),
+    ));
     var builder: unit_module.Builder = try .init(buffers.unit, path, source);
     var parser = parser_module.Parser.init(source, buffers.parse) catch |failure| {
         try add_too_dense(&builder, failure);
@@ -80,8 +89,10 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
         .node_declarations = buffers.node_declarations,
         .name_buffer = buffers.name_buffer,
     });
+    try unit_names.check_duplicates(&builder, buffers.declaration_slots);
+    try unit_names.check_enums(&tree, buffers.node_declarations, &builder);
     const unit = builder.unit();
-    assert(unit.diagnostics.len + unit.diagnostics_dropped == tree.errors.len);
+    assert(unit.diagnostics.len + unit.diagnostics_dropped >= tree.errors.len);
     return unit;
 }
 

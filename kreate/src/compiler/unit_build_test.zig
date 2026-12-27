@@ -16,48 +16,36 @@ const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
 const Unit = @import("unit.zig").Unit;
 
-const source_bytes_max = @min(parser_testing.source_bytes_max, unit_testing.source_bytes_max);
-var line_starts_buffer: [source_bytes_max + 1]u32 = undefined;
-const nodes_max = parser_module.BufferLengths.of(source_bytes_max).nodes;
-var node_declarations_buffer: [nodes_max]@import("unit.zig").DeclarationIndex = undefined;
-var unquoted_buffer: [source_bytes_max]u8 = undefined;
-
-/// The buffers of a source of `source_bytes` bytes, at exactly their lengths.
-fn buffers_for(source_bytes: usize) unit_build.Buffers {
-    assert(source_bytes <= source_bytes_max);
-    return .{
-        .parse = parser_testing.static_storage.buffers(source_bytes),
-        .unit = unit_testing.built.buffers(source_bytes),
-        .line_starts = line_starts_buffer[0 .. source_bytes + 1],
-        .node_declarations = &node_declarations_buffer,
-        .name_buffer = unquoted_buffer[0..source_bytes],
-    };
-}
-
-fn build(path: []const u8, source: []const u8) !Unit {
-    const lengths: unit_build.Lengths = .of(@intCast(source.len));
-    const buffers = buffers_for(source.len);
-    assert(buffers.unit.fit(lengths.unit));
-    return unit_build.build(path, source, buffers);
-}
+const build_testing = @import("unit_build_testing.zig");
+const source_bytes_max = build_testing.source_bytes_max;
+const buffers_for = build_testing.buffers_for;
+const build = build_testing.build;
 
 const output_bytes_max = 64 * 1024;
 
 /// What `write_errors` writes of `source`'s tree, then what `write_unit` writes of its unit.
-fn expect_same_lines(path: []const u8, source: []const u8) !void {
+/// A unit with diagnostics the tree doesn't have (names, M2.3) is not compared: false.
+fn expect_same_lines(path: []const u8, source: []const u8) !bool {
+    const unit = try build(path, source);
+    try testing.expect(unit.diagnostics.len > 0);
+    for (unit.diagnostics) |diagnostic| {
+        switch (diagnostic.code_of()) {
+            .syntax, .too_dense => {},
+            else => return false,
+        }
+    }
+    var unit_buffer: [output_bytes_max]u8 = undefined;
+    var unit_writer: std.Io.Writer = .fixed(&unit_buffer);
+    try diagnostics.write_unit(&unit_writer, &unit);
+
     var tree_buffer: [output_bytes_max]u8 = undefined;
     var tree_writer: std.Io.Writer = .fixed(&tree_buffer);
     var parser = try parser_testing.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     try diagnostics.write_errors(&tree_writer, &tree, path);
-
-    const unit = try build(path, source);
-    var unit_buffer: [output_bytes_max]u8 = undefined;
-    var unit_writer: std.Io.Writer = .fixed(&unit_buffer);
-    try diagnostics.write_unit(&unit_writer, &unit);
     try testing.expectEqualStrings(tree_writer.buffered(), unit_writer.buffered());
-    try testing.expect(unit.diagnostics.len > 0);
+    return true;
 }
 
 test "every resilience case gives the same lines through its unit as through its tree" {
@@ -66,15 +54,16 @@ test "every resilience case gives the same lines through its unit as through its
     defer directory.close(io);
     var iterator = directory.iterate();
     var count: u32 = 0;
+    var compared: u32 = 0;
     var source_buffer: [source_bytes_max]u8 = undefined;
     while (try iterator.next(io)) |entry| {
         if (entry.kind != .file or !std.mem.endsWith(u8, entry.name, ".krt")) continue;
         assert(count < 256);
         count += 1;
         const source = try directory.readFile(io, entry.name, &source_buffer);
-        try expect_same_lines(entry.name, source);
+        if (try expect_same_lines(entry.name, source)) compared += 1;
     }
-    try testing.expect(count > 0);
+    try testing.expect(compared > 0 and compared <= count);
 }
 
 test "past the cap a unit counts its errors, and prints them as the tree's" {
@@ -89,7 +78,7 @@ test "past the cap a unit counts its errors, and prints them as the tree's" {
         @memcpy(source_buffer[head.len + index * line.len ..][0..line.len], line);
     }
     @memcpy(source_buffer[source_buffer.len - tail.len ..], tail);
-    try expect_same_lines("many.krt", &source_buffer);
+    try testing.expect(try expect_same_lines("many.krt", &source_buffer));
     const unit = try build("many.krt", &source_buffer);
     try testing.expectEqual(@as(usize, 256), unit.diagnostics.len);
     try testing.expectEqual(@as(u32, lines - 256), unit.diagnostics_dropped);

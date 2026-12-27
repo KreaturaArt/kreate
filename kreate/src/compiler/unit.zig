@@ -54,6 +54,14 @@ pub const DiagnosticCode = enum(u32) {
     syntax,
     /// A parser buffer filled: the file is denser than its size allows (parser.BufferLengths).
     too_dense,
+    /// A name twice in one scope, or in the item namespace (spec §13.2.3.1, §3.5.3).
+    duplicate_name,
+    /// A name declared `true` or `false` (spec §13.2.3.5).
+    reserved_name,
+    /// Two items of one enum with one value (spec §13.2.6).
+    duplicate_item_value,
+    /// An enum with more than `limits.items_per_enum_max` items (spec §13.2.6).
+    too_many_items,
 };
 
 /// A problem the unit found, in the file at `position`, or in the whole file when `position`

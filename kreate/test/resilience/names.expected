@@ -1,0 +1,11 @@
+names.krt:2:5: 'coins' is already declared in this folder, at 1:5
+names.krt:3:10: a name can't be 'true': write @"true" or another name
+names.krt:5:25: '.dark' is already an item of enum 'Lamp', at 5:12
+names.krt:6:22: '.high' has the value 1, as '.low' has, at 6:12
+names.krt:7:13: '.lit' is already an item of enum 'Lamp', at 5:19
+names.krt:8:6: '.Lamp' is already an enum, at 5:6
+names.krt:9:18: 'n' is already declared in routine 'weigh', at 9:15
+names.krt:14:9: 'look' is already declared in area 'pier', at 13:9
+names.krt:19:20: 'wander' is already declared in area 'pier', at 17:12
+names.krt:29:6: 'mara' is already declared in this folder, at 23:11
+(root (var coins 1) (var coins 2) (function true 1) (var @"false" 3) (enum Lamp .dark .lit .dark) (enum Tide .low=1 .high=1 .mid) (enum Moods .lit) (enum Lamp .lantern) (routine weigh(n, n) (text |)) (area pier (var look 1) (cue look) (cue gulls (do wander ? (ask (do wander ?))))) (character mara | (actor "Mara") (on talk pier) (on talk pier)) (area mara))

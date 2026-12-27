@@ -1,0 +1,30 @@
+var coins = 1
+var coins = 2
+function true = 1
+var @"false" = 3
+enum Lamp: .dark, .lit, .dark
+enum Tide: .low = 1, .high = 1, .mid
+enum Moods: .lit
+enum Lamp: .lantern
+routine weigh(n, n)
+    | She weighed it.
+end routine
+area pier
+    var look = 1
+    cue look
+    end cue
+    cue gulls
+        do wander ? Walk
+            ask
+                do wander ? Again
+            end ask
+    end cue
+end area
+character mara
+    | Mara
+    actor "Mara"
+    on talk: pier
+    on talk: pier
+end character
+area mara
+end area
