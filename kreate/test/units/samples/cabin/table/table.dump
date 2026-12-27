@@ -1,0 +1,7 @@
+unit "cabin/table/table.krt"
+source 2307 bytes, hash 0x98158ad6a22e9889
+strings 2
+  0 ""
+  1 "cabin/table/table.krt"
+positions 0
+diagnostics 0, 0 dropped

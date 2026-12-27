@@ -1,0 +1,7 @@
+unit "cardgame-workflow/host.krt"
+source 1473 bytes, hash 0xd9d48a293930e94d
+strings 2
+  0 ""
+  1 "cardgame-workflow/host.krt"
+positions 0
+diagnostics 0, 0 dropped

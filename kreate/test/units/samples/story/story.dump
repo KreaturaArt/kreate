@@ -1,0 +1,7 @@
+unit "story/story.krt"
+source 3511 bytes, hash 0x55f6d14b1bf9145a
+strings 2
+  0 ""
+  1 "story/story.krt"
+positions 0
+diagnostics 0, 0 dropped

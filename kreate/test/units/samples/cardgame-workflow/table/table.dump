@@ -1,0 +1,7 @@
+unit "cardgame-workflow/table/table.krt"
+source 1981 bytes, hash 0xbd83762005c41732
+strings 2
+  0 ""
+  1 "cardgame-workflow/table/table.krt"
+positions 0
+diagnostics 0, 0 dropped

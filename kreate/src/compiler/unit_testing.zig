@@ -4,6 +4,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const unit_module = @import("unit.zig");
+const unit_dump = @import("unit_dump.zig");
 const UnitLengths = unit_module.UnitLengths;
 
 /// The longest source the unit tests build from: the samples, the fuzz inputs.
@@ -75,4 +76,32 @@ pub fn hand_built() !unit_module.Unit {
     const unit = builder.unit();
     assert(unit.strings.count() == 10);
     return unit;
+}
+
+/// The golden files of unit dumps (unit_dump.zig), each `NAME.dump`.
+pub const golden_path = "test/units";
+const dump_bytes_max = 64 * 1024;
+
+/// Whether `unit`'s dump is the golden file `name` under `golden_path`. A mismatch prints what
+/// the dump gave, so a golden file is written by running its test once and reading the output.
+pub fn expect_golden(unit: *const unit_module.Unit, name: []const u8) !void {
+    assert(name.len > 0);
+    var buffer: [dump_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try unit_dump.write(unit, &writer);
+    const actual = writer.buffered();
+
+    const io = std.testing.io;
+    var directory = try std.Io.Dir.cwd().openDir(io, golden_path, .{});
+    defer directory.close(io);
+    var expected_buffer: [dump_bytes_max]u8 = undefined;
+    const expected = directory.readFile(io, name, &expected_buffer) catch |failure| {
+        const format = "{s}/{s}: {t}; the dump gave:\n{s}";
+        std.debug.print(format, .{ golden_path, name, failure, actual });
+        return failure;
+    };
+    if (!std.mem.eql(u8, expected, actual)) {
+        std.debug.print("{s}/{s} differs; the dump gave:\n{s}", .{ golden_path, name, actual });
+        return error.TestUnexpectedResult;
+    }
 }

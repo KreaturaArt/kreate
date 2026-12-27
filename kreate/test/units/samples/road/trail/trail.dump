@@ -1,0 +1,7 @@
+unit "road/trail/trail.krt"
+source 1944 bytes, hash 0xb96efc3e4b9a5f02
+strings 2
+  0 ""
+  1 "road/trail/trail.krt"
+positions 0
+diagnostics 0, 0 dropped

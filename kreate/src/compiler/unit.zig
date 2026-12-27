@@ -215,6 +215,14 @@ pub const Builder = struct {
         builder.diagnostics_count += 1;
     }
 
+    /// Counts `count` diagnostics past the cap, which were not added: kept, they would only
+    /// be counted (`add_diagnostic`).
+    pub fn add_dropped(builder: *Builder, count: u32) void {
+        assert(count == 0 or builder.diagnostics_count == diagnostics_max);
+        assert(builder.diagnostics_dropped <= std.math.maxInt(u32) - count);
+        builder.diagnostics_dropped += count;
+    }
+
     /// Whether `a` goes before `b`: the whole file's first, then by offset.
     fn comes_before(builder: *const Builder, a: Diagnostic, b: Diagnostic) bool {
         assert(builder.positions_count <= builder.buffers.positions.len);

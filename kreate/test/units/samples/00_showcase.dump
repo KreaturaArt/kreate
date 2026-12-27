@@ -1,0 +1,7 @@
+unit "00_showcase.krt"
+source 2127 bytes, hash 0x32df7862f8b42310
+strings 2
+  0 ""
+  1 "00_showcase.krt"
+positions 0
+diagnostics 0, 0 dropped

@@ -1,0 +1,101 @@
+//! A unit from a file (M2.2): `build` parses the file and records what the parse found, so
+//! far its syntax errors as diagnostics. Each later step of M2 records more of the tree.
+//!
+//! `build` is a pure function of the file's path in the story and its bytes: the same two
+//! give the same unit, byte for byte, in its image.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const limits = core.limits;
+const ast = @import("ast.zig");
+const parser_module = @import("parser.zig");
+const diagnostics = @import("diagnostics.zig");
+const unit_module = @import("unit.zig");
+
+const Unit = unit_module.Unit;
+
+/// The caller's storage for building one unit: the tree's, which the unit doesn't keep, and
+/// the unit's. `Lengths.of` gives each buffer's length for a source length.
+pub const Buffers = struct {
+    parse: parser_module.Buffers,
+    unit: unit_module.Buffers,
+    /// The source's line starts (core.source_place.LineStarts): `source.len + 1` long.
+    line_starts: []u32,
+};
+
+pub const Lengths = struct {
+    parse: parser_module.BufferLengths,
+    unit: unit_module.UnitLengths,
+    line_starts: u32,
+
+    pub fn of(source_bytes: u32) Lengths {
+        assert(source_bytes <= limits.file_bytes_max);
+        return .{
+            .parse = .of(source_bytes),
+            .unit = .of(source_bytes),
+            .line_starts = source_bytes + 1,
+        };
+    }
+};
+
+pub const Error = unit_module.Error;
+
+/// The unit of the file at `path` in the story, whose bytes are `source`. A file with
+/// errors still gives a whole unit, its diagnostics saying what is wrong; only buffers
+/// shorter than `Lengths.of(source.len)` are an error.
+pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit {
+    assert(source.len <= limits.file_bytes_max);
+    assert(buffers.line_starts.len > source.len);
+    var builder: unit_module.Builder = try .init(buffers.unit, path, source);
+    var parser = parser_module.Parser.init(source, buffers.parse) catch |failure| {
+        try add_too_dense(&builder, failure);
+        return builder.unit();
+    };
+    _ = parser.parse_file() catch |failure| {
+        // The tree stops where the buffer filled, so its errors are not the file's.
+        try add_too_dense(&builder, failure);
+        return builder.unit();
+    };
+    const tree = parser.tree();
+    const line_starts: core.source_place.LineStarts = .init(source, buffers.line_starts);
+    try add_syntax_errors(&builder, &tree, &line_starts);
+    const unit = builder.unit();
+    assert(unit.diagnostics.len + unit.diagnostics_dropped == tree.errors.len);
+    return unit;
+}
+
+/// One diagnostic of the whole file for a parse that a full buffer stopped.
+fn add_too_dense(builder: *unit_module.Builder, failure: parser_module.ParseError) Error!void {
+    assert(builder.diagnostics_count == 0);
+    // Only a full buffer stops a parse: a syntax error is recorded in the tree.
+    assert(failure != error.SyntaxError);
+    const message = diagnostics.buffer_full_message(failure);
+    try builder.add_diagnostic(.too_dense, .none, message);
+    assert(builder.diagnostics_count == 1);
+}
+
+/// The tree's errors, the first `diagnostics_max` in the order they were recorded, as
+/// `diagnostics.write_errors` writes them; the rest are counted.
+fn add_syntax_errors(
+    builder: *unit_module.Builder,
+    tree: *const ast.Ast,
+    line_starts: *const core.source_place.LineStarts,
+) Error!void {
+    assert(builder.diagnostics_count == 0);
+    const count: u32 = @intCast(@min(tree.errors.len, unit_module.diagnostics_max));
+    var message_buffer: [unit_module.message_bytes_max]u8 = undefined;
+    for (tree.errors[0..count]) |failure| {
+        const offset = diagnostics.offset_of(tree, failure);
+        const place = line_starts.place(offset);
+        const position = try builder.add_position(.{
+            .offset = offset,
+            .line = place.line,
+            .column = place.column,
+        });
+        const message = diagnostics.message_of(tree, failure, &message_buffer);
+        try builder.add_diagnostic(.syntax, position, message);
+    }
+    builder.add_dropped(@intCast(tree.errors.len - count));
+    assert(builder.diagnostics_count == count);
+}

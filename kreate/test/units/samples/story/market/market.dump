@@ -1,0 +1,7 @@
+unit "story/market/market.krt"
+source 10292 bytes, hash 0x4714e9e9dda80e49
+strings 2
+  0 ""
+  1 "story/market/market.krt"
+positions 0
+diagnostics 0, 0 dropped

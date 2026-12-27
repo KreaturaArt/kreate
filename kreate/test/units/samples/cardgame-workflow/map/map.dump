@@ -1,0 +1,7 @@
+unit "cardgame-workflow/map/map.krt"
+source 3372 bytes, hash 0x804245af06cf8e1a
+strings 2
+  0 ""
+  1 "cardgame-workflow/map/map.krt"
+positions 0
+diagnostics 0, 0 dropped
