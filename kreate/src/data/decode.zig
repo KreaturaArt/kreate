@@ -227,8 +227,24 @@ fn decode_value(
         .void => {},
         .optional => if (node.tag == .null) {
             target.* = null;
+        } else if (comptime is_written_at_once(type_table.kind_of(@typeInfo(Z).optional.child))) {
+            // An optional slice has no flag: its null is the slice's pointer. Set from an
+            // `undefined` slice it may read as null (ReleaseSafe does), so the slice is made
+            // first and the optional set from it. Its elements' frames point at their own
+            // memory, not at this local.
+            const Child = @typeInfo(Z).optional.child;
+            var child: Child = undefined;
+            if (comptime type_table.kind_of(Child) == .string) {
+                child = try decoder.copy_string(index);
+            } else {
+                try decode_list(table, Child, decoder, index, &child);
+            }
+            target.* = child;
         } else {
             const Child = @typeInfo(Z).optional.child;
+            // The optional has a flag of its own, which this sets: the payload is decoded in
+            // place by the frame below.
+            comptime assert(@sizeOf(Z) > @sizeOf(Child));
             target.* = @as(Child, undefined);
             decoder.push(.{
                 .kind = .value,
@@ -251,6 +267,12 @@ fn decode_value(
 
 /// An array into `[]const E`, or a map into `[]const Entry(V)`: the slice is allocated, and
 /// its elements follow in frames.
+/// The kinds whose value is written whole by the time its decode returns: a string's bytes,
+/// and a list's slice (its elements are filled later, in their own memory).
+fn is_written_at_once(comptime kind: type_table.Kind) bool {
+    return kind == .string or kind == .slice or kind == .entries;
+}
+
 fn decode_list(
     comptime table: []const type,
     comptime Z: type,
