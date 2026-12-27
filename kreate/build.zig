@@ -57,6 +57,9 @@ pub fn build(b: *std.Build) void {
 
     var modules: [parts.len]*std.Build.Module = undefined;
     const test_step = b.step("test", "Run every module's tests");
+    // Debug fills undefined memory with 0xaa, which can hide a read of it; ReleaseSafe keeps
+    // the safety checks without the fill, so `ci` runs the tests in both (f9f35a7).
+    const test_safe_step = b.step("test-safe", "Run every module's tests in ReleaseSafe");
     for (parts, 0..) |part, index| {
         // `core` is internal: the other parts import it, packages that depend on kreate don't.
         const module = if (std.mem.eql(u8, part.name, "core"))
@@ -66,6 +69,7 @@ pub fn build(b: *std.Build) void {
         for (part.imports) |name| module.addImport(name, modules[part_index(name)]);
         modules[index] = module;
         test_step.dependOn(add_test(b, part, modules[0..index], target, optimize, test_filters));
+        test_safe_step.dependOn(add_test(b, part, modules[0..index], target, .safe, test_filters));
     }
 
     const exe = b.addExecutable(.{
@@ -85,13 +89,14 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Run the kreate command").dependOn(&run.step);
 
-    add_checks(b, test_step, modules[part_index("compiler")], target, optimize, test_filters);
+    const tests: [2]*std.Build.Step = .{ test_step, test_safe_step };
+    add_checks(b, &tests, modules[part_index("compiler")], target, optimize, test_filters);
 }
 
 /// The steps `ci` runs besides the build and the tests: formatting, lint and the oracle.
 fn add_checks(
     b: *std.Build,
-    test_step: *std.Build.Step,
+    test_steps: []const *std.Build.Step,
     compiler: *std.Build.Module,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
@@ -126,11 +131,14 @@ fn add_checks(
         oracle.dependOn(oracle_run);
     }
 
-    const ci = b.step("ci", "Run formatting, lint, the build, every test and the oracle");
+    const ci = b.step(
+        "ci",
+        "Run formatting, lint, the build, every test in Debug and ReleaseSafe, and the oracle",
+    );
     ci.dependOn(&fmt.step);
     ci.dependOn(&lint.step);
     ci.dependOn(b.getInstallStep());
-    ci.dependOn(test_step);
+    for (test_steps) |test_step| ci.dependOn(test_step);
     ci.dependOn(oracle);
 }
 

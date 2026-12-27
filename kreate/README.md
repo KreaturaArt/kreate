@@ -13,8 +13,9 @@ does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYL
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 
 ```sh
-mise //kreate:ci        # zig build ci: fmt, lint, build, every test
+mise //kreate:ci        # zig build ci: fmt, lint, build, every test in Debug and ReleaseSafe
 zig build test          # from kreate/
+zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't 0xaa
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
 ```
 
