@@ -153,6 +153,10 @@ fn parse_path_row(parser: *Parser) ParseError!NodeIndex {
         try parser.parse_expression()
     else
         try parser.parse_product();
+    const next = parser.peek();
+    if (tag != .effect_set and (next == .plus or next == .minus)) {
+        return parser.fail(.effect_one_term, parser.token_index);
+    }
     return parser.add_node(tag, token, .{ .lhs = path, .rhs = value });
 }
 

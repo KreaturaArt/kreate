@@ -359,7 +359,8 @@ const error_cases = [_]ErrorCase{
         .at = "d",
     },
     .{ .source = "cue a\nx = \nend cue", .tag = .expected_expression, .at = "end" },
-    .{ .source = "cue a\nstock - price - 1\nend cue", .tag = .expected_body_line, .at = "- 1" },
+    .{ .source = "cue a\nstock - price - 1\nend cue", .tag = .effect_one_term, .at = "- 1" },
+    .{ .source = "cue a\nstock + price * 2 + 1\nend cue", .tag = .effect_one_term, .at = "+ 1" },
     .{ .source = "cue a\nx + not b\nend cue", .tag = .expected_expression, .at = "not" },
     .{
         .source = "cue a\nif a: x = 1\n also: x = 2\n also: x = 3\n also: x = 4\n also: x = 5\n" ++

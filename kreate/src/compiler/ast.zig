@@ -430,6 +430,8 @@ pub const Error = struct {
         too_many_also_rows,
         /// A ninth nested `ask`: its token.
         ask_too_deep,
+        /// `x - a - b`: the second `+` or `-` of an effect, which takes one term (§5.3.2).
+        effect_one_term,
         // A line token's text (line_text.zig's `ErrorKind`): the PROSE, PROMPT or TAG token,
         // whose bytes line_text.scan reads again for the offset.
         line_bad_escape,
@@ -522,6 +524,7 @@ pub const Error = struct {
                 .expected_equal => "expected '='",
                 .too_many_also_rows => "a branch holds at most 3 'also:' rows",
                 .ask_too_deep => "asks nest at most 8 deep",
+                .effect_one_term => "an effect's '+' or '-' takes one term: write 'x = x - a - b'",
                 .line_bad_escape => line_text.ErrorKind.bad_escape.message(),
                 .line_unclosed_inline => line_text.ErrorKind.unclosed_inline.message(),
                 .line_too_deep => line_text.ErrorKind.too_deep.message(),
