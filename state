@@ -1622,7 +1622,7 @@ issue f9f35a78-c16c-4643-9c46-6ef58627ac1d 150 7315365258
 issue a0737374-afdb-4a38-91c0-fefe696f0102 151 7318862055
  title 2411f93469da801c6a861451e1bdb198
  body 4c63e971b943b95da1d8af7e798231a1
- state open
+ state closed completed
  labels compiler
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
