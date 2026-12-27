@@ -34,9 +34,6 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try writer.print(" = {d}\n", .{item.value});
     }
     try write_functions(unit, writer);
-    try write_cues(unit, writer);
-    try write_areas(unit, writer);
-    try write_answers(unit, writer);
     try writer.print("routines {d}\n", .{tables.routines.len});
     for (tables.routines, 0..) |routine, index| {
         try writer.print("  {d} ", .{index});
@@ -46,6 +43,9 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_code(writer, " body", routine.body);
         try writer.writeAll("\n");
     }
+    try write_cues(unit, writer);
+    try write_areas(unit, writer);
+    try write_answers(unit, writer);
 }
 
 fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {

@@ -277,6 +277,13 @@ functions 4
   2 decl 19 "candles_left" extern parameters 0
   3 decl 20 "deck_count" extern parameters 1
 arms 0
+routines 6
+  0 decl 3 "keeper_places" extern wait parameters 1
+  1 decl 5 "choose_card" extern wait parameters 1
+  2 decl 7 "name_keepsake" extern wait parameters 0
+  3 decl 8 "lose_card" extern parameters 1
+  4 decl 10 "strengthen" extern parameters 1
+  5 decl 12 "add_keepsake" extern parameters 1
 cues 7
   0 decl 30 "begin" again conditions 0+0 offers 0+0
   1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0
@@ -320,10 +327,3 @@ answer areas 4
 story tags 2
   0 at 34:1
   1 at 35:1
-routines 6
-  0 decl 3 "keeper_places" extern wait parameters 1
-  1 decl 5 "choose_card" extern wait parameters 1
-  2 decl 7 "name_keepsake" extern wait parameters 0
-  3 decl 8 "lose_card" extern parameters 1
-  4 decl 10 "strengthen" extern parameters 1
-  5 decl 12 "add_keepsake" extern parameters 1

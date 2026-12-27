@@ -162,6 +162,7 @@ functions 2
   0 decl 1 "chapel_cost" parameters 0
   1 decl 2 "stake" parameters 0
 arms 0
+routines 0
 cues 4
   0 decl 5 "altar" conditions 0+0 offers 0+2
   1 decl 7 "surface" conditions 0+0 offers 2+2
@@ -204,4 +205,3 @@ answers 1
 answer areas 1
   0 reference 31
 story tags 0
-routines 0

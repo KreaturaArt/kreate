@@ -555,6 +555,7 @@ items 2
 functions 1
   0 decl 5 "lantern_price" parameters 0
 arms 0
+routines 0
 cues 16
   0 decl 11 "first" once conditions 0+0 offers 0+0
   1 decl 12 "emptying" conditions 0+1 offers 0+0
@@ -716,4 +717,3 @@ answer areas 13
   11 reference 124
   12 reference 127
 story tags 0
-routines 0

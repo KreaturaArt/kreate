@@ -127,6 +127,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 9
   0 decl 1 "dusk" once conditions 0+0 offers 0+0
   1 decl 2 "booth" again conditions 0+0 offers 0+3
@@ -196,4 +197,3 @@ answer areas 0
 story tags 2
   0 at 29:1
   1 at 30:1
-routines 0

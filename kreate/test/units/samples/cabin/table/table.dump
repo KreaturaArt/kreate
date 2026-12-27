@@ -122,6 +122,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 2
   0 decl 4 "opening" again conditions 0+0 offers 0+0
   1 decl 6 "warm" conditions 0+0 offers 0+2
@@ -145,4 +146,3 @@ answer areas 2
   0 reference 1
   1 reference 4
 story tags 0
-routines 0

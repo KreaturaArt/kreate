@@ -231,6 +231,9 @@ functions 3
 arms 2
   0 at 16:5
   1 at 17:5
+routines 2
+  0 decl 12 "weigh" body parameters 1
+  1 decl 14 "play_sound" extern parameters 1
 cues 4
   0 decl 22 "aside" again side conditions 0+0 offers 0+0
   1 decl 25 "greet" once conditions 0+0 offers 2+2
@@ -269,6 +272,3 @@ answer areas 4
   3 reference 15
 story tags 1
   0 at 4:1
-routines 2
-  0 decl 12 "weigh" body parameters 1
-  1 decl 14 "play_sound" extern parameters 1

@@ -61,6 +61,9 @@ items 4
   3 decl 5 "ribbon" = 4
 functions 0
 arms 0
+routines 2
+  0 decl 7 "give" extern body parameters 1
+  1 decl 9 "take" extern body parameters 1
 cues 0
 options 0
 asks 0
@@ -72,6 +75,3 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-routines 2
-  0 decl 7 "give" extern body parameters 1
-  1 decl 9 "take" extern body parameters 1

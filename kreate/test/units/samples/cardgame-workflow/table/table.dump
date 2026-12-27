@@ -98,6 +98,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 4
   0 decl 3 "deal" again conditions 0+0 offers 0+0
   1 decl 7 "first" once conditions 0+0 offers 0+0
@@ -120,4 +121,3 @@ answer areas 2
   0 reference 1
   1 reference 12
 story tags 0
-routines 0

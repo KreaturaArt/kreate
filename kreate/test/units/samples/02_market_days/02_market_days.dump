@@ -539,6 +539,11 @@ arms 4
   1 at 68:5
   2 at 73:5
   3 at 74:5
+routines 4
+  0 decl 33 "play_sound" extern parameters 1
+  1 decl 35 "weigh" body parameters 1
+  2 decl 37 "check_stock" body parameters 0
+  3 decl 38 "customer_done" body parameters 0
 cues 12
   0 decl 40 "start" once conditions 0+0 offers 0+0
   1 decl 41 "bell" conditions 0+0 offers 0+0
@@ -583,8 +588,3 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-routines 4
-  0 decl 33 "play_sound" extern parameters 1
-  1 decl 35 "weigh" body parameters 1
-  2 decl 37 "check_stock" body parameters 0
-  3 decl 38 "customer_done" body parameters 0

@@ -384,6 +384,8 @@ items 4
 functions 1
   0 decl 20 "pepper_price" parameters 0
 arms 0
+routines 1
+  0 decl 9 "leave_market" extern parameters 0
 cues 16
   0 decl 11 "noise" conditions 0+0 offers 0+0
   1 decl 12 "quarrel" once conditions 0+0 offers 0+0
@@ -478,5 +480,3 @@ answer areas 9
   7 reference 61
   8 reference 87
 story tags 0
-routines 1
-  0 decl 9 "leave_market" extern parameters 0

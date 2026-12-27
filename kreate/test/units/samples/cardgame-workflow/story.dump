@@ -88,6 +88,7 @@ items 0
 functions 1
   0 decl 1 "card_count" parameters 2
 arms 0
+routines 0
 cues 2
   0 decl 8 "begin" again conditions 0+0 offers 0+0
   1 decl 11 "lost" again conditions 0+0 offers 0+0
@@ -111,4 +112,3 @@ answer areas 2
 story tags 2
   0 at 28:1
   1 at 29:1
-routines 0

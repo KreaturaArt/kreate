@@ -56,6 +56,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 2
   0 decl 1 "bell" conditions 0+0 offers 0+3
   1 decl 3 "below" once conditions 0+0 offers 0+0
@@ -78,4 +79,3 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-routines 0

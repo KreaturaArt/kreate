@@ -102,6 +102,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 2
   0 decl 5 "greeting" conditions 0+0 offers 0+0
   1 decl 6 "chat" conditions 0+0 offers 2+5
@@ -136,4 +137,3 @@ answers 1
 answer areas 1
   0 reference 0
 story tags 0
-routines 0

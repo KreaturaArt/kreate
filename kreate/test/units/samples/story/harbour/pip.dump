@@ -43,6 +43,7 @@ enums 0
 items 0
 functions 0
 arms 0
+routines 0
 cues 2
   0 decl 2 "on_pier" side conditions 0+1 offers 0+1
   1 decl 4 "at_market" side conditions 1+1 offers 1+1
@@ -64,4 +65,3 @@ actors 1
 answers 0
 answer areas 0
 story tags 0
-routines 0

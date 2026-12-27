@@ -53,6 +53,9 @@ functions 4
   2 decl 2 "deck_count" extern parameters 1
   3 decl 4 "affords" extern parameters 1
 arms 0
+routines 2
+  0 decl 6 "apply" extern wait parameters 1
+  1 decl 8 "hollis_places" extern wait parameters 0
 cues 0
 options 0
 asks 0
@@ -64,6 +67,3 @@ actors 0
 answers 0
 answer areas 0
 story tags 0
-routines 2
-  0 decl 6 "apply" extern wait parameters 1
-  1 decl 8 "hollis_places" extern wait parameters 0
