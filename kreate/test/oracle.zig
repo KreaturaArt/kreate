@@ -167,29 +167,36 @@ fn tree_sitter_findings(source: []const u8) !TreeSitterFindings {
     }
 }
 
-const tokens_max = 64 * 1024;
+/// The longest source the oracle compares: a sample, a corpus case, a spec block.
+const source_bytes_max = 32 * 1024;
+const BufferLengths = compiler.parser.BufferLengths;
+const lengths_max = BufferLengths.of(source_bytes_max);
 
 const Storage = struct {
-    token_tags: [tokens_max]compiler.tokenizer.Tag = undefined,
-    token_starts: [tokens_max]u32 = undefined,
-    node_tags: [tokens_max]ast.Node.Tag = undefined,
-    node_main_tokens: [tokens_max]u32 = undefined,
-    node_data: [tokens_max]ast.Node.Data = undefined,
-    extra_data: [4 * tokens_max]u32 = undefined,
-    errors: [tokens_max]ast.Error = undefined,
-    scratch: [tokens_max]u32 = undefined,
+    token_tags: [lengths_max.tokens]compiler.tokenizer.Tag = undefined,
+    token_starts: [lengths_max.tokens]u32 = undefined,
+    node_tags: [lengths_max.nodes]ast.Node.Tag = undefined,
+    node_main_tokens: [lengths_max.nodes]u32 = undefined,
+    node_data: [lengths_max.nodes]ast.Node.Data = undefined,
+    extra_data: [lengths_max.extra]u32 = undefined,
+    errors: [lengths_max.errors]ast.Error = undefined,
+    scratch: [lengths_max.tokens]u32 = undefined,
     pieces: [1024]compiler.line_text.Piece = undefined,
 
-    fn buffers(storage: *Storage) compiler.parser.Buffers {
+    /// Buffers of exactly the lengths `source_bytes` gets, as the compiler's tests use.
+    fn buffers(storage: *Storage, source_bytes: usize) compiler.parser.Buffers {
+        assert(source_bytes <= source_bytes_max);
+        const lengths = BufferLengths.of(@intCast(source_bytes));
+        assert(lengths.tokens <= lengths_max.tokens and lengths.extra <= lengths_max.extra);
         return .{
-            .token_tags = &storage.token_tags,
-            .token_starts = &storage.token_starts,
-            .node_tags = &storage.node_tags,
-            .node_main_tokens = &storage.node_main_tokens,
-            .node_data = &storage.node_data,
-            .extra_data = &storage.extra_data,
-            .errors = &storage.errors,
-            .scratch = &storage.scratch,
+            .token_tags = storage.token_tags[0..lengths.tokens],
+            .token_starts = storage.token_starts[0..lengths.tokens],
+            .node_tags = storage.node_tags[0..lengths.nodes],
+            .node_main_tokens = storage.node_main_tokens[0..lengths.nodes],
+            .node_data = storage.node_data[0..lengths.nodes],
+            .extra_data = storage.extra_data[0..lengths.extra],
+            .errors = storage.errors[0..lengths.errors],
+            .scratch = storage.scratch[0..lengths.tokens],
             .pieces = &storage.pieces,
         };
     }
@@ -399,7 +406,7 @@ fn compare(input: []const u8, source: []const u8, tally: *Tally) !void {
     tally.inputs += 1;
     const tree_sitter_both = try tree_sitter_findings(source);
     const tree_sitter = tree_sitter_both.all;
-    var parser = try Parser.init(source, parser_storage.buffers());
+    var parser = try Parser.init(source, parser_storage.buffers(source.len));
     _ = try parser.parse_file();
     const tree = parser.tree();
     if (over_a_limit(&tree)) {

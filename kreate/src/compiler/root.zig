@@ -28,6 +28,7 @@ test {
     _ = @import("parser_rows_test.zig");
     _ = @import("parser_declarations_test.zig");
     _ = @import("parser_resilience_test.zig");
+    _ = @import("parser_buffers_test.zig");
     _ = diagnostics;
     _ = @import("diagnostics_test.zig");
 }

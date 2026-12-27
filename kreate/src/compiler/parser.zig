@@ -38,6 +38,7 @@ const none = ast.none;
 pub const nesting_max = limits.parser_nesting_max;
 
 /// The caller's storage for one file's tree; nothing is allocated after it is given.
+/// `BufferLengths.of` gives each buffer's length for a source length.
 pub const Buffers = struct {
     /// The file's tokens, then those of the inline heads the parser reads.
     token_tags: []tokenizer.Tag,
@@ -55,6 +56,51 @@ pub const Buffers = struct {
     /// The pieces of one line token: at least `limits.line_token_bytes_max` long.
     pieces: []line_text.Piece,
 };
+
+/// How long the buffers of a file of `source_bytes` bytes are: each at about twice the most
+/// any input needed per source byte, plus a base for the smallest files. The parser checks
+/// none of this, so a buffer that fills is still an error (`ParseError`), never a crash.
+///
+/// Measured over 40,000 random files of kreate fragments, from 0 to 16 KiB: kreate's lines,
+/// dense pieces (`a+a+a`, `[[[[a]]]]`, `|{a}{a}{a}`, `{}`) and bad lines. At most 0.93
+/// tokens, 1.0 nodes, 1.6 `extra_data` words and 0.5 errors per byte, and a file under 256
+/// bytes at most one more than 1, 1, 2 and 1 per byte. That is about 28 bytes of tree per
+/// source byte; these lengths give about 72, or 72 MiB at `file_bytes_max`. Every parser test
+/// uses exactly these lengths, and parser_buffers_test.zig holds the densest inputs to half.
+pub const BufferLengths = struct {
+    /// The token arrays, and scratch, which must be as long (`Buffers.scratch`).
+    tokens: u32,
+    nodes: u32,
+    extra: u32,
+    errors: u32,
+
+    pub const tokens_per_source_byte = 2;
+    pub const nodes_per_source_byte = 2;
+    pub const extra_per_source_byte = 4;
+    pub const errors_per_source_byte = 1;
+    /// What even an empty file needs: its `end_of_file`, the root and the root's list.
+    pub const base = 64;
+
+    pub fn of(source_bytes: u32) BufferLengths {
+        assert(source_bytes <= limits.file_bytes_max);
+        const lengths: BufferLengths = .{
+            .tokens = tokens_per_source_byte * source_bytes + base,
+            .nodes = nodes_per_source_byte * source_bytes + base,
+            .extra = extra_per_source_byte * source_bytes + base,
+            .errors = errors_per_source_byte * source_bytes + base,
+        };
+        assert(lengths.tokens > source_bytes and lengths.nodes > source_bytes);
+        assert(lengths.extra > source_bytes and lengths.errors > 0);
+        return lengths;
+    }
+};
+
+comptime {
+    // A file at the limit still has u32 lengths, and an empty one room for its root.
+    const largest = BufferLengths.of(limits.file_bytes_max);
+    assert(largest.extra < none);
+    assert(BufferLengths.of(0).nodes >= 1 and BufferLengths.of(0).extra >= 1);
+}
 
 pub const ParseError = error{
     /// A syntax error, recorded in the tree's errors.

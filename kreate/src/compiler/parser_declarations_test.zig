@@ -7,8 +7,6 @@ const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const ast = @import("ast.zig");
-const parser_module = @import("parser.zig");
-const Parser = parser_module.Parser;
 const limits = @import("core").limits;
 const testing_support = @import("parser_testing.zig");
 const static_storage = &testing_support.static_storage;
@@ -16,7 +14,7 @@ const print_errors = testing_support.print_errors;
 const diagnostics = @import("diagnostics.zig");
 
 fn expect_file(source: []const u8, expected: []const u8) !void {
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     if (tree.errors.len > 0) {
@@ -279,9 +277,8 @@ fn long_comment() []const u8 {
 }
 
 test "the wrong closer: a missing end cue, then a stray end" {
-    var parser = try Parser.init(
+    var parser = try testing_support.parser_for(
         "area a\ncue b\n    | text\nend area\nend cue\nvar x = 1",
-        static_storage.buffers(),
     );
     _ = try parser.parse_file();
     const tree = parser.tree();
@@ -435,7 +432,7 @@ const error_cases = [_]ErrorCase{
 test "every declaration error once, at its token" {
     var seen: [@typeInfo(ast.Error.Tag).@"enum".field_names.len]bool = @splat(false);
     for (error_cases) |case| {
-        var parser = try Parser.init(case.source, static_storage.buffers());
+        var parser = try testing_support.parser_for(case.source);
         _ = try parser.parse_file();
         const tree = parser.tree();
         const offset = std.mem.indexOfPos(u8, case.source, case.after, case.at).?;
@@ -461,7 +458,7 @@ test "every declaration error once, at its token" {
 }
 
 fn expect_no_errors(path: []const u8, source: []const u8) !void {
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     if (tree.errors.len > 0) {
@@ -534,12 +531,13 @@ test "every krt block of the spec parses without an error" {
     assert(blocks > 0);
 }
 
-/// Any bytes as a file: no crash, the stacks end empty, and the tree is well formed.
+/// Any bytes as a file: no crash, no buffer full at `BufferLengths`, the stacks end empty,
+/// and the tree is well formed.
 fn parse_any(_: void, smith: *testing.Smith) anyerror!void {
     var input: [4096]u8 = undefined;
     const source = input[0..smith.slice(&input)];
-    var parser = Parser.init(source, static_storage.buffers()) catch return;
-    _ = parser.parse_file() catch return;
+    var parser = try testing_support.parser_for(source);
+    _ = try parser.parse_file();
     assert(parser.blocks.is_empty() and parser.frames.is_empty());
     assert(parser.scratch_count == 0 and parser.arguments_open == 0);
     assert(parser.asks_open == 0 and parser.prefix_pending == 0);
@@ -589,8 +587,8 @@ fn load_samples() !void {
     assert(samples_count >= 20);
 }
 
-/// A sample with a few bytes flipped, inserted or deleted: no crash, a well-formed tree,
-/// every error at a token, and its diagnostics written.
+/// A sample with a few bytes flipped, inserted or deleted: no crash, no buffer full at
+/// `BufferLengths`, a well-formed tree, every error at a token, and its diagnostics written.
 fn parse_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
     assert(samples_count > 0);
     const sample = samples[smith.index(samples_count)];
@@ -620,8 +618,8 @@ fn parse_mutated_sample(_: void, smith: *testing.Smith) anyerror!void {
         }
     }
     const source = buffer[0..length];
-    var parser = Parser.init(source, static_storage.buffers()) catch return;
-    _ = parser.parse_file() catch return;
+    var parser = try testing_support.parser_for(source);
+    _ = try parser.parse_file();
     assert(parser.blocks.is_empty() and parser.scratch_count == 0);
     const tree = parser.tree();
     testing_support.check_tree(&tree);
@@ -636,7 +634,7 @@ test "fuzz: mutated samples parse, or recover, into a well-formed tree" {
 }
 
 test "a missing end records where its block ends" {
-    var parser = try Parser.init("area a\ncue b\n    | text\nend area\n", static_storage.buffers());
+    var parser = try testing_support.parser_for("area a\ncue b\n    | text\nend area\n");
     _ = try parser.parse_file();
     const tree = parser.tree();
     try testing.expectEqual(@as(usize, 1), tree.errors.len);
@@ -652,7 +650,7 @@ test "a function's and a routine's parameters are among their children" {
         \\extern routine apply(a, b) @wait
         \\function bare = 1
     ;
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     try testing.expectEqual(@as(usize, 0), tree.errors.len);

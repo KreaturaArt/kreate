@@ -7,7 +7,6 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
-const Parser = @import("parser.zig").Parser;
 const diagnostics = @import("diagnostics.zig");
 const testing_support = @import("parser_testing.zig");
 const limits = @import("core").limits;
@@ -50,7 +49,7 @@ test "the resilience corpus: each broken script's errors and tree" {
 /// The diagnostics of `source`, then its tree, each line ending in a newline but the last.
 fn parse_case(source: []const u8, name: []const u8, buffer: []u8) ![]const u8 {
     assert(buffer.len == output_bytes_max);
-    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     testing_support.check_tree(&tree);

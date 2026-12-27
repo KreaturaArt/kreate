@@ -12,36 +12,49 @@ const tokenizer = @import("tokenizer.zig");
 const limits = core.limits;
 const none = ast.none;
 
-pub const tokens_max = 8192;
+/// The longest source the tests parse: the samples, the resilience corpus, the fuzz inputs.
+pub const source_bytes_max = 16 * 1024;
+const lengths_max = parser_module.BufferLengths.of(source_bytes_max);
 
 pub const Storage = struct {
-    token_tags: [tokens_max]tokenizer.Tag = undefined,
-    token_starts: [tokens_max]u32 = undefined,
-    node_tags: [tokens_max]ast.Node.Tag = undefined,
-    node_main_tokens: [tokens_max]u32 = undefined,
-    node_data: [tokens_max]ast.Node.Data = undefined,
-    extra_data: [4 * tokens_max]u32 = undefined,
-    errors: [tokens_max]ast.Error = undefined,
-    scratch: [tokens_max]u32 = undefined,
+    token_tags: [lengths_max.tokens]tokenizer.Tag = undefined,
+    token_starts: [lengths_max.tokens]u32 = undefined,
+    node_tags: [lengths_max.nodes]ast.Node.Tag = undefined,
+    node_main_tokens: [lengths_max.nodes]u32 = undefined,
+    node_data: [lengths_max.nodes]ast.Node.Data = undefined,
+    extra_data: [lengths_max.extra]u32 = undefined,
+    errors: [lengths_max.errors]ast.Error = undefined,
+    scratch: [lengths_max.tokens]u32 = undefined,
     pieces: [limits.line_token_bytes_max]line_text.Piece = undefined,
 
-    pub fn buffers(storage: *Storage) parser_module.Buffers {
+    /// Buffers of exactly the lengths a source of `source_bytes` bytes gets
+    /// (`BufferLengths.of`), so a test fails when an input needs more.
+    pub fn buffers(storage: *Storage, source_bytes: usize) parser_module.Buffers {
+        assert(source_bytes <= source_bytes_max);
+        const lengths = parser_module.BufferLengths.of(@intCast(source_bytes));
+        assert(lengths.tokens <= lengths_max.tokens and lengths.extra <= lengths_max.extra);
         return .{
-            .token_tags = &storage.token_tags,
-            .token_starts = &storage.token_starts,
-            .node_tags = &storage.node_tags,
-            .node_main_tokens = &storage.node_main_tokens,
-            .node_data = &storage.node_data,
-            .extra_data = &storage.extra_data,
-            .errors = &storage.errors,
-            .scratch = &storage.scratch,
+            .token_tags = storage.token_tags[0..lengths.tokens],
+            .token_starts = storage.token_starts[0..lengths.tokens],
+            .node_tags = storage.node_tags[0..lengths.nodes],
+            .node_main_tokens = storage.node_main_tokens[0..lengths.nodes],
+            .node_data = storage.node_data[0..lengths.nodes],
+            .extra_data = storage.extra_data[0..lengths.extra],
+            .errors = storage.errors[0..lengths.errors],
+            .scratch = storage.scratch[0..lengths.tokens],
             .pieces = &storage.pieces,
         };
     }
 };
 
 pub var static_storage: Storage = .{};
-var children_buffer: [tokens_max]u32 = undefined;
+
+/// A parser of `source` with the static storage's buffers, at exactly its lengths.
+pub fn parser_for(source: []const u8) parser_module.ParseError!Parser {
+    assert(source.len <= source_bytes_max);
+    return Parser.init(source, static_storage.buffers(source.len));
+}
+var children_buffer: [lengths_max.nodes]u32 = undefined;
 
 /// The tag of the token the parser stands at.
 pub fn next_tag(parser: *const Parser) tokenizer.Tag {
@@ -259,4 +272,4 @@ pub fn check_tree(tree: *const ast.Ast) void {
     for (tree.errors) |failure| assert(failure.token < tree.token_tags.len);
 }
 
-var parents_buffer: [tokens_max]ast.NodeIndex = undefined;
+var parents_buffer: [lengths_max.nodes]ast.NodeIndex = undefined;

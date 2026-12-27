@@ -22,7 +22,7 @@ const print_errors = testing_support.print_errors;
 var pieces_buffer: [limits.line_token_bytes_max]line_text.Piece = undefined;
 
 fn expect_expression(source: []const u8, expected: []const u8) !void {
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     const node = parser.parse_expression() catch |failure| {
         print_errors(&parser.tree());
         return failure;
@@ -72,7 +72,7 @@ test "paths, items, sets, calls and built-ins" {
 }
 
 test "an expression ends at the first token that can't continue it" {
-    var parser = try Parser.init("a + b c, d\n| text", static_storage.buffers());
+    var parser = try testing_support.parser_for("a + b c, d\n| text");
     var buffer: [64]u8 = undefined;
     const first = try parser.parse_expression();
     try testing.expectEqualStrings("(+ a b)", try render(&parser.tree(), first, &buffer));
@@ -110,7 +110,7 @@ test "inline heads" {
         "(+ coins 1)", "(+ (@times booth) 1)", "(if (== day 1))", "@em",
         "(@plural n)", "(@pause 0.5)",         "(@em)",           "\"}\"",
     };
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     var nodes: [16]ast.NodeIndex = undefined;
     const heads = try parse_heads(&parser, &nodes);
     try testing.expectEqual(expected.len, heads.len);
@@ -148,7 +148,7 @@ test "nesting: 32 deep reads" {
         "not " ++ comptime nested('(', 31, ')'),
     };
     for (sources) |source| {
-        var parser = try Parser.init(source, static_storage.buffers());
+        var parser = try testing_support.parser_for(source);
         _ = parser.parse_expression() catch |failure| {
             print_errors(&parser.tree());
             return failure;
@@ -246,7 +246,7 @@ fn parse_case(parser: *Parser, case: ErrorCase) parser_module.ParseError!ast.Nod
 test "every syntax error once, at its token" {
     var seen: [@typeInfo(ast.Error.Tag).@"enum".field_names.len]bool = @splat(false);
     for (error_cases) |case| {
-        var parser = try Parser.init(case.source, static_storage.buffers());
+        var parser = try testing_support.parser_for(case.source);
         const result = parse_case(&parser, case);
         const tree = parser.tree();
         if (result != error.SyntaxError or tree.errors.len != 1 or
@@ -275,7 +275,7 @@ test "every syntax error once, at its token" {
 }
 
 test "a full buffer is an error" {
-    var buffers = static_storage.buffers();
+    var buffers = static_storage.buffers(0);
     buffers.token_tags = static_storage.token_tags[0..3];
     buffers.token_starts = static_storage.token_starts[0..3];
     try testing.expectError(error.TokenBufferFull, Parser.init("a + b", buffers));
@@ -287,19 +287,19 @@ test "a full buffer is an error" {
     try testing.expectError(error.TokenBufferFull, parser.parse_inline_head(.expression, 3, 4));
     try testing.expectEqual(@as(u32, 2), parser.token_count);
 
-    buffers = static_storage.buffers();
+    buffers = static_storage.buffers(0);
     buffers.node_tags = static_storage.node_tags[0..3];
     buffers.node_main_tokens = static_storage.node_main_tokens[0..3];
     buffers.node_data = static_storage.node_data[0..3];
     parser = try Parser.init("a + b", buffers);
     try testing.expectError(error.NodeBufferFull, parser.parse_expression());
 
-    buffers = static_storage.buffers();
+    buffers = static_storage.buffers(0);
     buffers.extra_data = static_storage.extra_data[0..1];
     parser = try Parser.init("f(a)", buffers);
     try testing.expectError(error.ExtraBufferFull, parser.parse_expression());
 
-    buffers = static_storage.buffers();
+    buffers = static_storage.buffers(0);
     buffers.errors = static_storage.errors[0..0];
     parser = try Parser.init("a +", buffers);
     try testing.expectError(error.ErrorBufferFull, parser.parse_expression());
@@ -358,16 +358,14 @@ fn parse_file_heads(parser: *Parser) parser_module.ParseError!u32 {
     return syntax_errors;
 }
 
-/// Any bytes: no crash, one recorded error per syntax error, and a well-formed tree.
+/// Any bytes: no crash, no buffer full at `BufferLengths`, one recorded error per syntax
+/// error, and a well-formed tree.
 fn parse_any(_: void, smith: *testing.Smith) anyerror!void {
     var input: [4096]u8 = undefined;
     const source = input[0..smith.slice(&input)];
-    var parser = Parser.init(source, static_storage.buffers()) catch |failure| {
-        assert(failure == error.TokenBufferFull);
-        return;
-    };
-    const expression_errors = parse_file_expressions(&parser) catch return;
-    const head_errors = parse_file_heads(&parser) catch return;
+    var parser = try testing_support.parser_for(source);
+    const expression_errors = try parse_file_expressions(&parser);
+    const head_errors = try parse_file_heads(&parser);
     const tree = parser.tree();
     assert(tree.errors.len == expression_errors + head_errors);
     assert(parser.frames.is_empty() and parser.operators.is_empty());

@@ -6,8 +6,6 @@ const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const ast = @import("ast.zig");
-const parser_module = @import("parser.zig");
-const Parser = parser_module.Parser;
 const limits = @import("core").limits;
 const testing_support = @import("parser_testing.zig");
 const static_storage = &testing_support.static_storage;
@@ -23,7 +21,7 @@ const area_open = "area test\n";
 /// Parses `source` inside an area; `expected` is its root as `(root …)`, without the area.
 fn expect_cues(comptime source: []const u8, comptime expected: []const u8) !void {
     comptime assert(std.mem.startsWith(u8, expected, "(root "));
-    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    var parser = try testing_support.parser_for(comptime in_area(source));
     _ = try parser.parse_file();
     const tree = parser.tree();
     if (tree.errors.len > 0) {
@@ -283,7 +281,7 @@ fn nested_asks(comptime depth: u32) []const u8 {
 }
 
 test "asks nest 8 deep" {
-    var parser = try Parser.init(comptime in_area(nested_asks(8)), static_storage.buffers());
+    var parser = try testing_support.parser_for(comptime in_area(nested_asks(8)));
     _ = try parser.parse_file();
     try testing.expectEqual(@as(usize, 0), parser.tree().errors.len);
 }
@@ -393,7 +391,7 @@ test "every block and row error once, at its token" {
     var seen: [@typeInfo(ast.Error.Tag).@"enum".field_names.len]bool = @splat(false);
     inline for (error_cases) |case| {
         const source = comptime in_area(case.source);
-        var parser = try Parser.init(source, static_storage.buffers());
+        var parser = try testing_support.parser_for(source);
         _ = try parser.parse_file();
         const tree = parser.tree();
         const offset = std.mem.indexOfPos(u8, source, case.after + area_open.len, case.at).?;
@@ -438,7 +436,7 @@ test "recovery: each bad row is one error, and the rows after it parse" {
         \\cue b
         \\end cue
     ;
-    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    var parser = try testing_support.parser_for(comptime in_area(source));
     _ = try parser.parse_file();
     const tree = parser.tree();
     const expected = [_]ast.Error.Tag{
@@ -474,7 +472,7 @@ test "a line out of order is reported and read on, so the next error is found to
         \\    | After the options.
         \\end cue
     ;
-    var parser = try Parser.init(comptime in_area(source), static_storage.buffers());
+    var parser = try testing_support.parser_for(comptime in_area(source));
     _ = try parser.parse_file();
     const tree = parser.tree();
     const expected = [_]ast.Error.Tag{
@@ -508,7 +506,7 @@ test "a broken line stays as a broken node with what it read, where it stood" {
         \\    end cue
         \\end area
     ;
-    var parser = try Parser.init(source, static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     const tree = parser.tree();
     try testing.expectEqual(@as(usize, 5), tree.errors.len);

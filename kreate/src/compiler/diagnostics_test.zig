@@ -3,8 +3,8 @@
 
 const std = @import("std");
 const testing = std.testing;
-const Parser = @import("parser.zig").Parser;
 const diagnostics = @import("diagnostics.zig");
+const Parser = @import("parser.zig").Parser;
 const testing_support = @import("parser_testing.zig");
 
 test "errors in several blocks, one line each, in source order" {
@@ -22,7 +22,7 @@ test "errors in several blocks, one line each, in source order" {
         \\    x = "abc
         \\    | ok
     ;
-    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     var buffer: [2048]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
@@ -49,7 +49,7 @@ test "a place counts lines and code points from 1" {
 }
 
 test "a file without errors writes nothing" {
-    var parser = try Parser.init("var x = 1\n", testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for("var x = 1\n");
     _ = try parser.parse_file();
     var buffer: [64]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
@@ -60,7 +60,7 @@ test "a file without errors writes nothing" {
 test "an error at a line token that isn't in its text stands at the token" {
     // Found by the oracle (M1.5): the unclosed `{` of a misplaced tag moved the error there.
     const source = "character pip\n    | Pip\n    actor \"Pip\"\n    # sho{s\nend character\n";
-    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     var buffer: [512]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
@@ -78,7 +78,7 @@ test "a say title's error is placed as a say title is scanned" {
         \\    end cue
         \\end area
     ;
-    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     var buffer: [512]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
@@ -91,13 +91,30 @@ test "a say title's error is placed as a say title is scanned" {
 
 test "on line 1, columns count a byte order mark, as Zig's do (spec §2.1.7)" {
     const source = "\xef\xbb\xbfvar = 1\nvar y = +";
-    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    var parser = try testing_support.parser_for(source);
     _ = try parser.parse_file();
     var buffer: [256]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
     try diagnostics.write_errors(&writer, &parser.tree(), "story.krt");
     try testing.expectEqualStrings(
         "story.krt:1:6: expected a name\nstory.krt:2:9: expected an expression\n",
+        writer.buffered(),
+    );
+}
+
+test "a full buffer is one line for the file, naming what didn't fit" {
+    var buffers = testing_support.static_storage.buffers(0);
+    buffers.node_tags = buffers.node_tags[0..3];
+    buffers.node_main_tokens = buffers.node_main_tokens[0..3];
+    buffers.node_data = buffers.node_data[0..3];
+    var parser = try Parser.init("var x = a + b\n", buffers);
+    const failure = if (parser.parse_file()) |_| unreachable else |failure| failure;
+    try testing.expectEqual(error.NodeBufferFull, failure);
+    var buffer: [256]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try diagnostics.write_buffer_full(&writer, "story.krt", failure);
+    try testing.expectEqualStrings(
+        "story.krt: too dense to read: it has more syntax nodes than a file of its size may\n",
         writer.buffered(),
     );
 }

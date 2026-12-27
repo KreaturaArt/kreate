@@ -9,6 +9,7 @@ const assert = std.debug.assert;
 const ast = @import("ast.zig");
 const tokenizer = @import("tokenizer.zig");
 const line_text = @import("line_text.zig");
+const parser = @import("parser.zig");
 const limits = @import("core").limits;
 const source_place = @import("core").source_place;
 
@@ -78,6 +79,29 @@ pub fn write_errors(
     for (order[0..count]) |index| {
         try write_error(writer, tree, path, tree.errors[index], offsets[index]);
     }
+}
+
+/// A parse that a full buffer stopped (parser.zig's `BufferLengths`): one `path: message`
+/// line, since no place in the file is to blame. The tree is incomplete, so its own errors
+/// aren't written.
+pub fn write_buffer_full(
+    writer: *std.Io.Writer,
+    path: []const u8,
+    failure: parser.ParseError,
+) std.Io.Writer.Error!void {
+    assert(failure != error.SyntaxError);
+    assert(path.len > 0);
+    const what = switch (failure) {
+        error.SyntaxError => unreachable,
+        error.TokenBufferFull => "tokens",
+        error.NodeBufferFull => "syntax nodes",
+        error.ExtraBufferFull => "lists",
+        error.ErrorBufferFull => "errors",
+    };
+    try writer.print("{s}: too dense to read: it has more {s} than a file of its size may\n", .{
+        path,
+        what,
+    });
 }
 
 /// At most this many errors are written; a file with more stops there.
