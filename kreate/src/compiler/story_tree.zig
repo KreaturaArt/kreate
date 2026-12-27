@@ -163,7 +163,7 @@ const Lengths = struct {
     strings: u32,
     string_bytes: u32,
     declarations: u32,
-    /// A folder for each file at most, and the root.
+    /// A folder for each `/` of each file's path at most, and the root.
     folders: u32,
     data_files: u32,
     /// The longest Ziggy file: the data step's buffers hold it.
@@ -176,7 +176,7 @@ const Lengths = struct {
             .strings = 1,
             .string_bytes = 0,
             .declarations = 0,
-            .folders = @intCast(imported.listing.files.len + 1),
+            .folders = 1,
             .data_files = 0,
             .ziggy_bytes_max = 0,
         };
@@ -189,6 +189,7 @@ const Lengths = struct {
         // A folder's name is a piece of a file's path.
         for (imported.listing.files) |file| {
             lengths.string_bytes += @intCast(file.path.len);
+            lengths.folders += @intCast(std.mem.count(u8, file.path, "/"));
             if (file.kind == .script) continue;
             // A data name is a piece of its file, and takes two bytes at least: `a,`.
             const bytes: u32 = @intCast(file.bytes.len);

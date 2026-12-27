@@ -1,9 +1,9 @@
 placement.krt:3:18: a header word stands after an extern routine only
 placement.krt:4:5: 'n' is a parameter: an effect sets a variable
 placement.krt:5:5: '@reset' stands in a cue or an option, not in a routine
-placement.krt:6:5: a waiting use stands as a row of a cue or an option, not in a routine or a branch
+placement.krt:6:5: a waiting use stands in a cue or an option, not in a routine or a branch
 placement.krt:8:24: a routine's one header word is '@wait'
-placement.krt:11:19: a waiting use stands as a row of a cue or an option, not in a routine or a branch
+placement.krt:11:19: a waiting use stands in a cue or an option, not in a routine or a branch
 placement.krt:13:9: this row comes after a move, so it never runs
 placement.krt:16:13: this row comes after a move, so it never runs
 placement.krt:17:9: a 'say' option takes a title, '? …': the player's line

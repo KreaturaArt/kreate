@@ -37,6 +37,11 @@ pub const Code = enum(u32) {
     unresolved_name,
     /// A name that a scope around its own has too (spec §13.2.3.5).
     shadowed_name,
+    /// A reference whose form doesn't fit what it names (spec §3.4.4, §13.2.3.3).
+    reference_form,
+    /// A typed parameter whose type is no enum, or an item argument of another enum (spec
+    /// §13.2.3.8).
+    argument_type,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {
         return switch (code) {

@@ -101,6 +101,23 @@ test "a folder is a name of its parent, so a declaration can't take it" {
     );
 }
 
+test "a file deep in folders makes each folder of its path" {
+    const text = try tree_text(&.{
+        .{ .path = "story.krt", .bytes = "var coins = 1\n" },
+        .{ .path = "a/b/c/d/d.krt", .bytes = "var depth = 1\n" },
+    });
+    try testing.expect(std.mem.startsWith(u8, text,
+        \\folders 5
+        \\  0 .
+        \\  1 a in 0
+        \\  2 a/b in 1
+        \\  3 a/b/c in 2
+        \\  4 a/b/c/d in 3
+        \\
+    ));
+    try testing.expectEqualStrings("", diagnostics_of(text));
+}
+
 test "the units' strings merge, one id for each text" {
     const entries = [_]Entry{
         .{ .path = "story.krt", .bytes = "var coins = 1\n" },

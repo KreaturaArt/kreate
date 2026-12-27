@@ -205,8 +205,7 @@ fn check_waiting_use(context: *const Context, index: ast.NodeIndex, slots: []con
     if (tree.node_tags[routine] != .routine) return;
     const word = tree.routine_header(routine).word;
     if (word == none or !std.mem.eql(u8, tree.token_text(word), "@wait")) return;
-    const message = "a waiting use stands as a row of a cue or an option, " ++
-        "not in a routine or a branch";
+    const message = "a waiting use stands in a cue or an option, not in a routine or a branch";
     try add(context, callee.main_token, .placement, message);
 }
 
