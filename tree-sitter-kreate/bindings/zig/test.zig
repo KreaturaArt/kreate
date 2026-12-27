@@ -229,6 +229,15 @@ test "invalid UTF-8 is an error everywhere" {
     try std.testing.expect(!try has_error(valid));
 }
 
+// Here, not in test/corpus: a corpus case can't start a file. The tree-sitter runtime skips a
+// byte order mark at offset 0 itself (lib/src/lexer.c), as spec §2.1.7 asks.
+test "a byte order mark at the start is skipped, and is text or an error elsewhere" {
+    try std.testing.expect(!try has_error("\xef\xbb\xbfvar coins = 7\n"));
+    try std.testing.expect(!try has_error("\xef\xbb\xbf// only a comment\n"));
+    try std.testing.expect(!try has_error("function f = | a\xef\xbb\xbfb\n"));
+    try std.testing.expect(try has_error("var coins = 7\n\xef\xbb\xbfvar x = 1\n"));
+}
+
 test "a missing closer is an error" {
     try std.testing.expect(try has_error("area a\ncue b\n| text\nend area\n"));
 }

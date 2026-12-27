@@ -589,6 +589,20 @@ test "oracle: every case of tree-sitter-kreate's corpus" {
     try testing.expectEqual(@as(u32, 0), tally.disagreements);
 }
 
+test "oracle: a byte order mark at the start, and elsewhere (spec §2.1.7)" {
+    const sources = [_][]const u8{
+        "\xef\xbb\xbfvar coins = 7\n",
+        "\xef\xbb\xbf// only a comment\n",
+        "\xef\xbb\xbf",
+        "\xef\xbb\xbfvar = 1\nvar y = 2\n",
+        "function f = | a\xef\xbb\xbfb\n",
+        "var coins = 7\n\xef\xbb\xbfvar x = 1\n",
+    };
+    var tally: Tally = .{};
+    for (sources) |source| try compare("byte order mark", source, &tally);
+    try testing.expectEqual(@as(u32, 0), tally.disagreements);
+}
+
 test "oracle: every broken script of the resilience corpus" {
     const io = testing.io;
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);

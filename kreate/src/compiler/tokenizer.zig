@@ -104,6 +104,16 @@ pub const Token = struct {
     end: u32,
 };
 
+/// UTF-8's byte order mark, which a file may start with (§2.1.7).
+pub const byte_order_mark = "\xef\xbb\xbf";
+
+/// The length of the byte order mark that starts `source`, or 0 if none does.
+pub fn byte_order_mark_length(source: []const u8) u32 {
+    const length: u32 = if (std.mem.startsWith(u8, source, byte_order_mark)) 3 else 0;
+    assert(length <= source.len);
+    return length;
+}
+
 /// The 31 words of §2.5, from `core.keywords`, each with its tag. A word of that list without
 /// a `keyword_` tag doesn't compile.
 const keyword_map: std.StaticStringMap(Tag) = .initComptime(pairs: {
@@ -138,9 +148,11 @@ pub const Tokenizer = struct {
     /// Why the token `next` returned last is invalid; null when it is valid.
     invalid_reason: ?InvalidReason,
 
+    /// A tokenizer at the start of `source`, after its byte order mark if it has one.
     pub fn init(source: []const u8) Tokenizer {
         assert(source.len <= limits.file_bytes_max);
-        return .{ .source = source, .index = 0, .invalid_reason = null };
+        const start = byte_order_mark_length(source);
+        return .{ .source = source, .index = start, .invalid_reason = null };
     }
 
     /// A tokenizer that starts at `index`, a token's start or a line's.

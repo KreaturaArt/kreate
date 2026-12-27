@@ -255,6 +255,20 @@ test "fuzz: any bytes lex, and the tokens cover every byte" {
     } });
 }
 
+test "a byte order mark at the start is skipped, and is text or an error elsewhere" {
+    try expect_tags("\xef\xbb\xbfvar x", &.{ .keyword_var, .identifier });
+    try expect_tags("\xef\xbb\xbf", &.{});
+    try expect_tags("\xef\xbb\xbf\xef\xbb\xbf", &.{.invalid});
+    try expect_tags("\xef\xbb\xbf| a\xef\xbb\xbfb", &.{.prose});
+    const later = "var x\n\xef\xbb\xbfvar y";
+    try expect_tags(later, &.{ .keyword_var, .identifier, .invalid });
+    const reason = tokenizer_module.invalid_reason(later, 6);
+    try testing.expectEqual(InvalidReason.unexpected_byte, reason);
+    // A tokenizer started inside the source doesn't look for one.
+    var inside: Tokenizer = .init_at("\xef\xbb\xbfvar", 0);
+    try testing.expectEqual(Tag.invalid, inside.next().tag);
+}
+
 test "an end_of_file token ends where it starts, an inline head's too" {
     // `{name +}`: the head's run ends in an end_of_file at the `}`, where the full source
     // lexes an invalid token; found by the oracle over the resilience corpus.

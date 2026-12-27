@@ -133,6 +133,11 @@ every line can be tokenized on its own.
 6. A story's data files end in `.ziggy`, their schemas in `.ziggy-schema` (§3.6). They are
    Ziggy, read by kreate's Ziggy reader; the rules of §§2, 14 and 15 apply to kreate source
    only (goals §1.7).
+7. A file may start with a UTF-8 byte order mark (`EF BB BF`), which editors on Windows often
+   write. The tokenizer skips it, as Zig's does. Anywhere else it is an ordinary character:
+   text may hold it, and in code it starts no token. Columns still count it, as Zig counts
+   columns from a line's first byte: on line 1 the mark is column 1 and the first character
+   after it column 2.
 
 ### 2.2 Line tokens
 
@@ -2962,6 +2967,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     Settled the same day: a save's entries are sorted by path, not by declaration order, so
     moving a declaration changes no hash (§8.11.1), and the hash is `std.hash.Wyhash` with
     seed 0, pinned by the package's tests (§11.3.6).
+44. Decided on 2026-12-27 by the maintainer, from comparing the front end with zirp and
+    `std.zig`: a byte order mark at the start of a file is skipped, as Zig's tokenizer skips
+    it, so a file an editor saved with one doesn't lose its first line (§2.1.7). Columns count
+    the mark, as Zig's do, rather than starting after it as editors show it.
 
 ---
 

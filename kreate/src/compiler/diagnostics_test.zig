@@ -88,3 +88,16 @@ test "a say title's error is placed as a say title is scanned" {
         \\
     , writer.buffered());
 }
+
+test "on line 1, columns count a byte order mark, as Zig's do (spec §2.1.7)" {
+    const source = "\xef\xbb\xbfvar = 1\nvar y = +";
+    var parser = try Parser.init(source, testing_support.static_storage.buffers());
+    _ = try parser.parse_file();
+    var buffer: [256]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try diagnostics.write_errors(&writer, &parser.tree(), "story.krt");
+    try testing.expectEqualStrings(
+        "story.krt:1:6: expected a name\nstory.krt:2:9: expected an expression\n",
+        writer.buffered(),
+    );
+}
