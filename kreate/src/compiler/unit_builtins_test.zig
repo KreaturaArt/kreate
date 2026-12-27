@@ -20,6 +20,7 @@ test "each class of built-in where it stands gives no diagnostic" {
         \\        | {@pause(1)} {@em: e} {@plural(a): one / many} {@turns()} {@cycle: a / b}
         \\        @seed_random(1)
         \\        if a: @reset(t)
+        \\        if @times(c): @reset(t)
         \\    end cue
         \\end area
         \\area q @event

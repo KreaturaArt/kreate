@@ -192,7 +192,7 @@ fn check_waiting_use(context: *const Context, index: ast.NodeIndex, slots: []con
     const tree = context.tree;
     const parent = context.node_parents[index];
     const parent_tag = tree.node_tags[parent];
-    if (!unit_references.holds_rows(parent_tag)) return;
+    if (!unit_references.is_row(context, index)) return;
     const in_routine = unit_references.in_block(context, index, .routine);
     if (parent_tag != .branch and !in_routine) return;
     const callee = tree.node(tree.node_data[index].lhs);

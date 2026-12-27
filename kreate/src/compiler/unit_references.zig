@@ -261,11 +261,7 @@ fn path_form(context: *const Context, path: ast.NodeIndex) ReferenceForm {
     const node = tree.node(parent);
     const first = node.data.lhs == path;
     return switch (node.tag) {
-        .call => if (!first) .value else call: {
-            const holder = context.node_parents[parent];
-            assert(holder != none);
-            break :call if (holds_rows(tree.node_tags[holder])) .use else .call;
-        },
+        .call => if (!first) .value else if (is_row(context, parent)) .use else .call,
         .spoken => if (first) .speaker else .value,
         .effect_set, .effect_add, .effect_subtract => if (first) .target else .value,
         .go => if (first) .go else .value,
@@ -277,11 +273,15 @@ fn path_form(context: *const Context, path: ast.NodeIndex) ReferenceForm {
     };
 }
 
-/// Whether a node of this tag holds rows, so a call in it is a use (spec §5.4), where one in
-/// an expression is a call.
-pub fn holds_rows(tag: Node.Tag) bool {
-    return switch (tag) {
-        .cue, .option, .routine, .refusal, .branch => true,
+/// Whether the node at `index` stands as a row of its parent, so a call there is a use
+/// (spec §5.4), where one in an expression is a call. A branch's condition is no row.
+pub fn is_row(context: *const Context, index: ast.NodeIndex) bool {
+    const parent = context.node_parents[index];
+    assert(parent != none);
+    const node = context.tree.node(parent);
+    return switch (node.tag) {
+        .cue, .option, .routine, .refusal => true,
+        .branch => node.data.lhs != index,
         else => false,
     };
 }

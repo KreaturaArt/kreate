@@ -109,7 +109,7 @@ pub fn check(context: *const unit_references.Context) Error!void {
                 const parent = tree.node_tags[context.node_parents[index]];
                 const place: Place = switch (parent) {
                     .prose, .prompt, .tag => .inline_alone,
-                    else => if (unit_references.holds_rows(parent)) .row else .expression,
+                    else => if (unit_references.is_row(context, index)) .row else .expression,
                 };
                 try check_one(context, node.main_token, place);
             },

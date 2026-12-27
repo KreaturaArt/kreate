@@ -5,6 +5,7 @@ const assert = std.debug.assert;
 const unit_build_testing = @import("unit_build_testing.zig");
 const unit_dump_tables = @import("unit_dump_tables.zig");
 const diagnostics = @import("diagnostics.zig");
+const ReferenceForm = @import("unit.zig").ReferenceForm;
 
 /// Whether the body of `rows`, as the only routine's, or as the only cue's when `cue`, builds
 /// without diagnostics and has exactly the code `expected`.
@@ -164,4 +165,25 @@ test "an option's refusal and rows have their own code" {
         \\  7 store 1 n
         \\
     , writer.buffered());
+}
+
+test "a call in a branch's condition is a call, its branch's row a use" {
+    try expect_rows(
+        \\    if f(1): g(2)
+        \\
+    , false,
+        \\  0 integer 1
+        \\  1 call 0 f
+        \\  2 jump_if_false to 5
+        \\  3 integer 2
+        \\  4 run 1 g
+        \\
+    );
+}
+
+test "a branch's condition makes a call reference, its row a use" {
+    const source = "routine r\n    if f(1): g(2)\nend routine\n";
+    const unit = try unit_build_testing.build("a.krt", source);
+    try std.testing.expectEqual(ReferenceForm.call, unit.references[0].form_of());
+    try std.testing.expectEqual(ReferenceForm.use, unit.references[1].form_of());
 }

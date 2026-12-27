@@ -61,7 +61,7 @@ declarations 4
   2 area "hidden_door" in folder at 30:6
   3 cue "below" in 2 at 32:5
 references 10
-  0 use "has_relic" from 0, 1 arguments at 12:8
+  0 call "has_relic" from 0, 1 arguments at 12:8
   1 item "drowned_bell" from 0 at 12:18
   2 value "relics"."drowned_bell"."name" from 0 at 12:41
   3 call "has_relic" from 0, 1 arguments at 15:15
