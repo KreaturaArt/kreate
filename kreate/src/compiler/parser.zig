@@ -342,6 +342,8 @@ pub const Parser = struct {
             below = lowest_in_subtree(&tree_so_far, root);
         }
         const roots = parser.buffers.scratch[base..parser.scratch_count];
+        // A line may have read nothing whole before its error (`go (`).
+        core.maybe(roots.len == 0);
         std.mem.reverse(NodeIndex, roots);
         const list = try parser.add_list(roots);
         parser.scratch_count = base;

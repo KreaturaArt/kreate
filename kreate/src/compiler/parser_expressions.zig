@@ -18,41 +18,77 @@ const NodeIndex = ast.NodeIndex;
 const TokenIndex = ast.TokenIndex;
 const none = ast.none;
 
-/// From loosest to tightest (spec §6.1).
-fn precedence(tag: Node.Tag) u8 {
-    return switch (tag) {
-        .@"or" => 1,
-        .@"and" => 2,
-        .not => 3,
-        .equal, .not_equal, .less, .less_equal, .greater, .greater_equal => comparison,
-        .has, .lacks => comparison,
-        .add, .subtract => 5,
-        .multiply, .divide => 6,
-        .negate => 7,
-        else => unreachable,
-    };
+/// How tightly an operator binds, from loosest to tightest (spec §6.1). Comparisons don't
+/// chain.
+const Binding = enum(u8) { @"or" = 1, @"and", not, comparison, sum, product, negate };
+
+/// Every binary operator, the one place that says which token writes it, its node and how
+/// tightly it binds, as fino's `binOp`. The prefix operators are `not` and `-` before an
+/// operand (`negate`).
+const binary_operators = [_]struct { tokenizer.Tag, Node.Tag, Binding }{
+    .{ .keyword_or, .@"or", .@"or" },
+    .{ .keyword_and, .@"and", .@"and" },
+    .{ .equal_equal, .equal, .comparison },
+    .{ .bang_equal, .not_equal, .comparison },
+    .{ .less, .less, .comparison },
+    .{ .less_equal, .less_equal, .comparison },
+    .{ .greater, .greater, .comparison },
+    .{ .greater_equal, .greater_equal, .comparison },
+    .{ .keyword_has, .has, .comparison },
+    .{ .keyword_lacks, .lacks, .comparison },
+    .{ .plus, .add, .sum },
+    .{ .minus, .subtract, .sum },
+    .{ .star, .multiply, .product },
+    .{ .slash, .divide, .product },
+};
+
+/// The binary operator each token writes, from the table, by token tag.
+const binary_by_token: [token_tag_count]?Node.Tag = by_token: {
+    var table: [token_tag_count]?Node.Tag = @splat(null);
+    for (binary_operators) |operator| {
+        if (table[@backingInt(operator[0])] != null) @compileError("a token twice");
+        table[@backingInt(operator[0])] = operator[1];
+    }
+    break :by_token table;
+};
+
+/// How tightly each operator node binds, from the table and the two prefix operators.
+const binding_by_node: [node_tag_count]?Binding = by_node: {
+    var table: [node_tag_count]?Binding = @splat(null);
+    for (binary_operators) |operator| {
+        if (table[@backingInt(operator[1])] != null) @compileError("a node twice");
+        table[@backingInt(operator[1])] = operator[2];
+    }
+    table[@backingInt(Node.Tag.not)] = .not;
+    table[@backingInt(Node.Tag.negate)] = .negate;
+    break :by_node table;
+};
+
+const token_tag_count = @typeInfo(tokenizer.Tag).@"enum".field_names.len;
+const node_tag_count = @typeInfo(Node.Tag).@"enum".field_names.len;
+
+// The table holds every binary node and nothing else.
+comptime {
+    for (@typeInfo(Node.Tag).@"enum".field_names) |name| {
+        const tag = @field(Node.Tag, name);
+        const operator = tag.is_binary() or tag.is_prefix();
+        if (operator != (binding_by_node[@backingInt(tag)] != null)) {
+            @compileError("not in the operator table: " ++ name);
+        }
+    }
 }
 
-const comparison: u8 = 4;
+fn precedence(tag: Node.Tag) u8 {
+    const binding = binding_by_node[@backingInt(tag)].?;
+    return @backingInt(binding);
+}
+
+const comparison: u8 = @backingInt(Binding.comparison);
 
 fn binary_tag(tag: tokenizer.Tag) ?Node.Tag {
-    return switch (tag) {
-        .keyword_or => .@"or",
-        .keyword_and => .@"and",
-        .equal_equal => .equal,
-        .bang_equal => .not_equal,
-        .less => .less,
-        .less_equal => .less_equal,
-        .greater => .greater,
-        .greater_equal => .greater_equal,
-        .keyword_has => .has,
-        .keyword_lacks => .lacks,
-        .plus => .add,
-        .minus => .subtract,
-        .star => .multiply,
-        .slash => .divide,
-        else => null,
-    };
+    const node = binary_by_token[@backingInt(tag)] orelse return null;
+    assert(node.is_binary());
+    return node;
 }
 
 const State = enum { operand, operator };
