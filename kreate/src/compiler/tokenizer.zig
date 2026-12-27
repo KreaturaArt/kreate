@@ -103,22 +103,32 @@ pub const Token = struct {
     end: u32,
 };
 
-/// The keyword a word is, if any: the 31 words of §2.5.
+/// The 31 words of §2.5, from `core.keywords`, each with its tag. A word of that list without
+/// a `keyword_` tag doesn't compile.
+const keyword_map: std.StaticStringMap(Tag) = .initComptime(pairs: {
+    const words = @import("core").keywords.keywords;
+    var pairs: [words.len]struct { []const u8, Tag } = undefined;
+    for (words, &pairs) |word, *pair| pair.* = .{ word, @field(Tag, "keyword_" ++ word) };
+    break :pairs pairs;
+});
+
+/// The keyword a word is, if any.
 pub fn keyword_tag(word: []const u8) ?Tag {
-    inline for (@typeInfo(Tag).@"enum".field_names) |name| {
-        if (comptime std.mem.startsWith(u8, name, "keyword_")) {
-            if (std.mem.eql(u8, word, name["keyword_".len..])) return @field(Tag, name);
-        }
-    }
-    return null;
+    const tag = keyword_map.get(word) orelse return null;
+    assert(std.mem.eql(u8, tag.keyword().?, word));
+    return tag;
 }
 
+// Every `keyword_` tag is a word of §2.5, so the list and the tags can't drift apart.
 comptime {
     var count: u32 = 0;
     for (@typeInfo(Tag).@"enum".field_names) |name| {
-        if (std.mem.startsWith(u8, name, "keyword_")) count += 1;
+        if (!std.mem.startsWith(u8, name, "keyword_")) continue;
+        const word = name["keyword_".len..];
+        if (keyword_map.get(word) != @field(Tag, name)) @compileError("not in §2.5: " ++ word);
+        count += 1;
     }
-    if (count != @import("core").keywords.keywords.len) @compileError("keyword tags != §2.5");
+    if (count != keyword_map.keys().len) @compileError("keyword tags != §2.5");
 }
 
 pub const Tokenizer = struct {
