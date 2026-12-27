@@ -7,7 +7,6 @@ cursor 1798319448
 lastrun 1798368067
 listed 1798368067
 full 1798368067
-pending f67fc40c-0bf8-4332-ba9c-31ec704913f6 1798368186 github-actions[bot] 41898282
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -1545,6 +1544,15 @@ issue 1dae22ca-4724-464c-bdb9-14f76b0d74ba 147 7308217407
  milestone Runtime%20and%20CLI
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798368185 0
+issue f67fc40c-0bf8-4332-ba9c-31ec704913f6 148 7308217599
+ title 75d412041aba8141070e0f7f3b256735
+ body b2404d762f79c4be3f0be8830a722ff3
+ state open
+ labels runtime status:backlog
+ assignees
+ milestone card-game%20embedded%20path
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1798368186 0
 ms 265486ac-a921-44a7-b2a6-1aa34c5104fb 6 Translation 12357d832e7933ca4269dd0f377f59f4 - open
 ms 2b01f141-247c-40ec-985a-ee001391d881 7 tree-sitter-kreate 6dd645b690967c462582127950fa0776 - open
 ms 4f1118b0-7df3-4c39-9752-f37283fae040 3 Language%20server 8f7158eeca4d5a3338ac16fcff2960ba - open
