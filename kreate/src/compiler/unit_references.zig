@@ -1,0 +1,286 @@
+//! A unit's references (M2.4): every name the file uses, unresolved, with the form it is
+//! used in and the scope its lookup starts from (spec §3.3, §3.4).
+//!
+//! An expression nests as deep as it is long (`a + a + … + a`), so no walk keeps a frame per
+//! node. Instead each node learns its parent in one pass, and its innermost enclosing block
+//! (an area, character, function, routine, cue or option) and the part of that block it
+//! stands in, in a second pass from the last node down: a parent always comes after its
+//! children, but the root, which comes first. A third pass in node order records the
+//! references. Whatever stands in a `broken` node, or in no node at all, is skipped.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const ast = @import("ast.zig");
+const parser = @import("parser.zig");
+const unit_module = @import("unit.zig");
+const unit_declare = @import("unit_declare.zig");
+
+const DeclarationIndex = unit_module.DeclarationIndex;
+const ReferenceForm = unit_module.ReferenceForm;
+const Node = ast.Node;
+const none = ast.none;
+
+/// Where in its block a node stands, for the rules that depend on it (spec §6.5.5).
+pub const Part = enum(u8) {
+    /// In an area, character, function or routine.
+    body,
+    /// In an option's title.
+    title,
+    /// In a cue's or option's `needs` line.
+    needs,
+    /// In an option's `wants` line.
+    wants,
+    /// In an option's refusal.
+    refusal,
+    /// In a cue's or option's rows, options and joins.
+    row,
+};
+
+/// The block word of a node in nothing the walk reads: an orphan, or inside `broken`.
+pub const skipped: u32 = none - 1;
+
+/// What the passes read and write; each per-node buffer is as long as the tree's nodes.
+pub const Context = struct {
+    tree: *const ast.Ast,
+    builder: *unit_module.Builder,
+    line_starts: *const core.source_place.LineStarts,
+    /// From unit_declare.zig: each node's declaration, or `none`.
+    node_declarations: []const DeclarationIndex,
+    node_parents: []u32,
+    /// Each node's innermost enclosing block, `none` at the file's level, or `skipped`.
+    node_blocks: []u32,
+    node_parts: []Part,
+    name_buffer: []u8,
+};
+
+/// Fills each node's parent, block and part (the first two passes).
+pub fn place_nodes(context: *const Context) void {
+    const tree = context.tree;
+    const count: u32 = @intCast(tree.node_tags.len);
+    assert(context.node_parents.len >= count and context.node_blocks.len >= count);
+    assert(context.node_parts.len >= count);
+    const parents = context.node_parents[0..count];
+    const blocks = context.node_blocks[0..count];
+    const parts = context.node_parts[0..count];
+    @memset(parents, none);
+    for (0..count) |position| {
+        const index: u32 = @intCast(position);
+        var children = tree.children(index);
+        while (children.next()) |child| {
+            assert(child != 0 and (index == 0 or child < index));
+            parents[child] = index;
+        }
+    }
+    blocks[0] = none;
+    parts[0] = .body;
+    var index = count;
+    while (index > 1) {
+        index -= 1;
+        const parent = parents[index];
+        if (parent == none or blocks[parent] == skipped or tree.node_tags[parent] == .broken) {
+            blocks[index] = skipped;
+            parts[index] = .body;
+        } else if (is_block(tree.node_tags[parent])) {
+            blocks[index] = parent;
+            parts[index] = part_in(tree, parent, index);
+        } else {
+            blocks[index] = blocks[parent];
+            parts[index] = parts[parent];
+        }
+    }
+    assert(blocks[0] == none);
+}
+
+pub fn is_block(tag: Node.Tag) bool {
+    return switch (tag) {
+        .area, .character, .function, .function_table, .routine, .cue, .option => true,
+        else => false,
+    };
+}
+
+/// The part of `block` its child `child` stands in.
+fn part_in(tree: *const ast.Ast, block: ast.NodeIndex, child: ast.NodeIndex) Part {
+    const tag = tree.node_tags[block];
+    assert(is_block(tag));
+    const child_tag = tree.node_tags[child];
+    return switch (tag) {
+        .cue => if (child_tag == .needs) .needs else .row,
+        .option => switch (child_tag) {
+            .needs => .needs,
+            .wants => .wants,
+            .refusal => .refusal,
+            else => part: {
+                const title = tree.option_header(block).title;
+                if (title == none) break :part .row;
+                const items = tree.list(title);
+                break :part if (std.mem.indexOfScalar(u32, items, child) == null) .row else .title;
+            },
+        },
+        else => .body,
+    };
+}
+
+/// Where a reference in `block` is looked up from: the innermost enclosing function,
+/// routine, area or character that declared its name, or the folder.
+pub fn lookup_scope(context: *const Context, block_start: u32) DeclarationIndex {
+    var block = block_start;
+    // Blocks nest at most `parser.nesting_max` deep.
+    var steps: u32 = 0;
+    while (block != none) : (block = context.node_blocks[block]) {
+        assert(block != skipped);
+        assert(steps <= parser.nesting_max);
+        steps += 1;
+        const declared = context.node_declarations[block];
+        if (declared.is_none()) continue;
+        const kind = context.builder.buffers.declarations[declared.to_int()].kind_of();
+        if (unit_module.is_lookup_scope(kind)) return declared;
+    }
+    return .none;
+}
+
+/// Records every reference of the tree, in node order (the third pass).
+pub fn record(context: *const Context) unit_module.Error!void {
+    const tree = context.tree;
+    assert(context.node_blocks.len >= tree.node_tags.len);
+    var last_go: ?unit_module.ReferenceIndex = null;
+    for (1..tree.node_tags.len) |position| {
+        const index: u32 = @intCast(position);
+        if (context.node_blocks[index] == skipped) continue;
+        const node = tree.node(index);
+        switch (node.tag) {
+            .path => {
+                const form = path_form(context, index);
+                const reference = try add_path(context, index, form);
+                if (form == .go) last_go = reference;
+            },
+            .item => _ = try add_path(context, index, .item),
+            .setting => {
+                // A setting comes after its `go`'s path and before the next `go`.
+                const go = last_go.?;
+                _ = try add_names(context, index, node.main_token, node.main_token, .{
+                    .form = .setting,
+                    .detail = go.to_int(),
+                });
+            },
+            .answer => {
+                const event = node.main_token + 1;
+                assert(tree.token_tags[event] == .identifier);
+                _ = try add_names(context, index, event, event, .{ .form = .event });
+            },
+            .parameter => if (node.data.lhs != none) {
+                const enum_name = node.data.lhs;
+                _ = try add_names(context, index, enum_name, enum_name, .{
+                    .form = .parameter_type,
+                });
+            },
+            else => {},
+        }
+    }
+}
+
+/// The form of a path from where it stands: the slot of its parent it fills.
+fn path_form(context: *const Context, path: ast.NodeIndex) ReferenceForm {
+    const tree = context.tree;
+    const parent = context.node_parents[path];
+    assert(parent != none);
+    const node = tree.node(parent);
+    const first = node.data.lhs == path;
+    return switch (node.tag) {
+        .call => if (!first) .value else call: {
+            const holder = context.node_parents[parent];
+            assert(holder != none);
+            break :call if (holds_rows(tree.node_tags[holder])) .use else .call;
+        },
+        .spoken => if (first) .speaker else .value,
+        .effect_set, .effect_add, .effect_subtract => if (first) .target else .value,
+        .go => if (first) .go else .value,
+        .join => .with,
+        .answer => .answer_area,
+        .answer_key => if (first) .answer_key else .value,
+        .builtin_call => builtin_argument_form(tree.token_text(node.main_token)),
+        else => .value,
+    };
+}
+
+/// Whether a node of this tag holds rows, so a call in it is a use (spec §5.4), where one in
+/// an expression is a call.
+pub fn holds_rows(tag: Node.Tag) bool {
+    return switch (tag) {
+        .cue, .option, .routine, .refusal, .branch => true,
+        else => false,
+    };
+}
+
+/// What a path names as an argument of the built-in `name` (`@times`).
+fn builtin_argument_form(name: []const u8) ReferenceForm {
+    assert(name.len >= 1 and name[0] == '@');
+    const histories = [_][]const u8{ "@times", "@this_visit", "@picks_since" };
+    for (histories) |history| {
+        if (std.mem.eql(u8, name, history)) return .history;
+    }
+    if (std.mem.eql(u8, name, "@reset")) return .folder;
+    return .value;
+}
+
+const Detail = struct {
+    form: ReferenceForm,
+    detail: u32 = 0,
+};
+
+/// A path's or an item's reference: its names are the tokens from its main token to the last
+/// (`lhs`).
+fn add_path(
+    context: *const Context,
+    index: ast.NodeIndex,
+    form: ReferenceForm,
+) unit_module.Error!unit_module.ReferenceIndex {
+    const tree = context.tree;
+    const node = tree.node(index);
+    assert(node.tag == .path or node.tag == .item);
+    assert(node.data.lhs >= node.main_token);
+    var detail: u32 = 0;
+    if (form == .call or form == .use) {
+        const call = tree.node(context.node_parents[index]);
+        detail = @intCast(tree.list(call.data.rhs).len);
+    } else if (form == .value) {
+        detail = @intFromBool(std.mem.startsWith(u8, tree.token_text(node.main_token), "@\""));
+    }
+    return add_names(context, index, node.main_token, node.data.lhs, .{
+        .form = form,
+        .detail = detail,
+    });
+}
+
+/// A reference whose path is the name tokens `first` to `last`, at `first`.
+fn add_names(
+    context: *const Context,
+    index: ast.NodeIndex,
+    first: ast.TokenIndex,
+    last: ast.TokenIndex,
+    detail: Detail,
+) unit_module.Error!unit_module.ReferenceIndex {
+    const tree = context.tree;
+    const builder = context.builder;
+    assert(first <= last and last < tree.token_tags.len);
+    var token = first;
+    while (token <= last) : (token += 1) {
+        const tag = tree.token_tags[token];
+        assert(tag == .identifier or tag == .dot_name);
+        const name = unit_declare.name_of(tree.token_text(token), context.name_buffer);
+        try builder.add_reference_name(name);
+    }
+    const offset = tree.token_starts[first];
+    const place = context.line_starts.place(offset);
+    const position = try builder.add_position(.{
+        .offset = offset,
+        .line = place.line,
+        .column = place.column,
+    });
+    const scope = lookup_scope(context, context.node_blocks[index]);
+    return builder.add_reference(detail.form, scope, detail.detail, position);
+}
+
+comptime {
+    assert(skipped != none);
+}

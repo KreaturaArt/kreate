@@ -1,6 +1,6 @@
 //! A unit from a file (M2.2): `build` parses the file and records what the parse found: its
-//! syntax errors as diagnostics, and its declarations (unit_declare.zig). Each later step of
-//! M2 records more of the tree.
+//! syntax errors as diagnostics, its declarations (unit_declare.zig) and its references
+//! (unit_references.zig). Each later step of M2 records more of the tree.
 //!
 //! `build` is a pure function of the file's path in the story and its bytes: the same two
 //! give the same unit, byte for byte, in its image.
@@ -15,6 +15,7 @@ const diagnostics = @import("diagnostics.zig");
 const unit_module = @import("unit.zig");
 const unit_declare = @import("unit_declare.zig");
 const unit_names = @import("unit_names.zig");
+const unit_references = @import("unit_references.zig");
 
 const Unit = unit_module.Unit;
 
@@ -31,6 +32,10 @@ pub const Buffers = struct {
     name_buffer: []u8,
     /// The table that finds a name twice in one scope (unit_names.zig).
     declaration_slots: []u32,
+    /// Each node's parent, block and part (unit_references.zig): as long as the node buffers.
+    node_parents: []u32,
+    node_blocks: []u32,
+    node_parts: []unit_references.Part,
 };
 
 pub const Lengths = struct {
@@ -40,6 +45,8 @@ pub const Lengths = struct {
     node_declarations: u32,
     name_buffer: u32,
     declaration_slots: u32,
+    /// The length of `node_parents`, `node_blocks` and `node_parts`.
+    node_places: u32,
 
     pub fn of(source_bytes: u32) Lengths {
         assert(source_bytes <= limits.file_bytes_max);
@@ -49,6 +56,7 @@ pub const Lengths = struct {
             .parse = parse,
             .unit = unit,
             .declaration_slots = unit_names.slots_for(unit.declarations),
+            .node_places = parse.nodes,
             .line_starts = source_bytes + 1,
             .node_declarations = parse.nodes,
             .name_buffer = source_bytes,
@@ -66,6 +74,7 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     assert(buffers.line_starts.len > source.len);
     assert(buffers.node_declarations.len >= buffers.parse.node_tags.len);
     assert(buffers.name_buffer.len >= source.len);
+    assert(buffers.node_parents.len >= buffers.parse.node_tags.len);
     assert(buffers.declaration_slots.len >= unit_names.slots_for(
         @intCast(buffers.unit.declarations.len),
     ));
@@ -91,6 +100,18 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     });
     try unit_names.check_duplicates(&builder, buffers.declaration_slots);
     try unit_names.check_enums(&tree, buffers.node_declarations, &builder);
+    const references: unit_references.Context = .{
+        .tree = &tree,
+        .builder = &builder,
+        .line_starts = &line_starts,
+        .node_declarations = buffers.node_declarations,
+        .node_parents = buffers.node_parents,
+        .node_blocks = buffers.node_blocks,
+        .node_parts = buffers.node_parts,
+        .name_buffer = buffers.name_buffer,
+    };
+    unit_references.place_nodes(&references);
+    try unit_references.record(&references);
     const unit = builder.unit();
     assert(unit.diagnostics.len + unit.diagnostics_dropped >= tree.errors.len);
     return unit;

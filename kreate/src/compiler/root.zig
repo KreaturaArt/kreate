@@ -46,6 +46,7 @@ test {
     _ = @import("unit_declare.zig");
     _ = @import("unit_names.zig");
     _ = @import("unit_names_test.zig");
+    _ = @import("unit_references.zig");
     _ = @import("unit_build.zig");
     _ = @import("unit_build_test.zig");
 }

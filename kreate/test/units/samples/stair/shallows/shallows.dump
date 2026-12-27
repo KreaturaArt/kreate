@@ -1,6 +1,6 @@
 unit "stair/shallows/shallows.krt"
 source 3769 bytes, hash 0xd51ea1920177da16
-strings 18
+strings 33
   0 ""
   1 "stair/shallows/shallows.krt"
   2 "pool_looks"
@@ -19,7 +19,22 @@ strings 18
   15 "talk"
   16 "brute_taunts"
   17 "taunt"
-positions 16
+  18 "flight"
+  19 "salt_charm"
+  20 "hp"
+  21 "lose_hp"
+  22 "RelicId"
+  23 "lantern_glass"
+  24 "give_relic"
+  25 "relic_name"
+  26 "heal"
+  27 "gain_gold"
+  28 "gold"
+  29 "pay_gold"
+  30 "fight"
+  31 "pit_brutes"
+  32 "won_fight"
+positions 52
   0 13:5 @746
   1 15:10 @771
   2 16:10 @805
@@ -36,6 +51,42 @@ positions 16
   13 99:8 @3502
   14 102:6 @3541
   15 104:5 @3573
+  16 15:28 @789
+  17 16:28 @823
+  18 21:17 @952
+  19 26:38 @1112
+  20 27:15 @1143
+  21 27:20 @1148
+  22 29:9 @1239
+  23 29:17 @1247
+  24 30:9 @1268
+  25 30:30 @1289
+  26 30:41 @1300
+  27 31:9 @1324
+  28 31:20 @1335
+  29 32:33 @1374
+  30 32:44 @1385
+  31 35:9 @1477
+  32 52:9 @1898
+  33 53:31 @1943
+  34 54:19 @2031
+  35 56:55 @2124
+  36 73:32 @2556
+  37 74:23 @2605
+  38 74:31 @2613
+  39 76:17 @2715
+  40 76:26 @2724
+  41 77:17 @2747
+  42 77:23 @2753
+  43 78:20 @2785
+  44 78:66 @2831
+  45 79:27 @2890
+  46 79:37 @2900
+  47 99:14 @3508
+  48 99:8 @3502
+  49 105:15 @3593
+  50 106:11 @3652
+  51 107:11 @3703
 diagnostics 0, 0 dropped
 declarations 16
   0 variable "pool_looks" in folder at 13:5
@@ -54,4 +105,40 @@ declarations 16
   13 answer "talk" in 11 at 99:8
   14 area "brute_taunts" in folder at 102:6
   15 cue "taunt" in 14 at 104:5
-references 0
+references 36
+  0 value "flight" from 1 at 15:28
+  1 value "flight" from 2 at 16:28
+  2 item "salt_charm" from 3 at 21:17
+  3 value "chapel_cost" from 3 at 26:38
+  4 value "hp" from 3 at 27:15
+  5 value "chapel_cost" from 3 at 27:20
+  6 use "lose_hp" from 3, 1 arguments at 29:9
+  7 value "chapel_cost" from 3 at 29:17
+  8 target "found" from 3 at 30:9
+  9 item "RelicId" from 3 at 30:30
+  10 item "lantern_glass" from 3 at 30:41
+  11 use "give_relic" from 3, 1 arguments at 31:9
+  12 value "found" from 3 at 31:20
+  13 call "relic_name" from 3, 1 arguments at 32:33
+  14 value "found" from 3 at 32:44
+  15 use "heal" from 3, 1 arguments at 35:9
+  16 target "pool_looks" from 6 at 52:9
+  17 value "pool_looks" from 6 at 53:31
+  18 use "gain_gold" from 6, 1 arguments at 54:19
+  19 value "pool_looks" from 6 at 56:55
+  20 value "stake" from 8 at 73:32
+  21 value "gold" from 8 at 74:23
+  22 value "stake" from 8 at 74:31
+  23 use "pay_gold" from 8, 1 arguments at 76:17
+  24 value "stake" from 8 at 76:26
+  25 use "fight" from 8, 1 arguments at 77:17
+  26 item "pit_brutes" from 8 at 77:23
+  27 value "won_fight" from 8 at 78:20
+  28 value "stake" from 8 at 78:66
+  29 use "gain_gold" from 8, 1 arguments at 79:27
+  30 value "stake" from 8 at 79:37
+  31 answer_area "brute_taunts" from 11 at 99:14
+  32 event "talk" from 11 at 99:8
+  33 speaker "brute" from 14 at 105:15
+  34 speaker "brute" from 14 at 106:11
+  35 speaker "brute" from 14 at 107:11

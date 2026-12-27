@@ -1,6 +1,6 @@
 unit "story/market/market.krt"
 source 10292 bytes, hash 0x4714e9e9dda80e49
-strings 43
+strings 51
   0 ""
   1 "story/market/market.krt"
   2 "Side"
@@ -44,7 +44,15 @@ strings 43
   40 "Hilde"
   41 "hilde_stall"
   42 "gossip"
-positions 49
+  43 "harbour"
+  44 "pip"
+  45 "at_market"
+  46 "herring"
+  47 "coins"
+  48 "give"
+  49 "pepper"
+  50 "roll"
+positions 145
   0 23:6 @1271
   1 23:12 @1277
   2 23:24 @1289
@@ -94,6 +102,102 @@ positions 49
   46 269:5 @9675
   47 273:5 @9840
   48 275:8 @9891
+  49 26:13 @1339
+  50 35:10 @1701
+  51 35:17 @1708
+  52 35:29 @1720
+  53 35:4 @1695
+  54 58:5 @2698
+  55 59:5 @2768
+  56 60:5 @2847
+  57 61:5 @2935
+  58 63:5 @3066
+  59 64:5 @3131
+  60 72:10 @3465
+  61 79:9 @3607
+  62 97:11 @4289
+  63 99:5 @4403
+  64 100:5 @4465
+  65 103:13 @4570
+  66 103:21 @4578
+  67 104:13 @4596
+  68 107:13 @4697
+  69 107:21 @4705
+  70 108:13 @4724
+  71 111:13 @4814
+  72 111:21 @4822
+  73 116:5 @5008
+  74 117:5 @5085
+  75 133:14 @5601
+  76 133:26 @5613
+  77 133:8 @5595
+  78 134:12 @5635
+  79 134:23 @5646
+  80 134:8 @5631
+  81 138:50 @5793
+  82 144:8 @5904
+  83 144:17 @5913
+  84 144:24 @5920
+  85 145:13 @5984
+  86 145:22 @5993
+  87 145:30 @6001
+  88 146:11 @6046
+  89 151:11 @6204
+  90 152:5 @6235
+  91 153:5 @6308
+  92 157:46 @6383
+  93 157:69 @6406
+  94 158:15 @6449
+  95 158:24 @6458
+  96 159:9 @6479
+  97 159:17 @6487
+  98 160:9 @6508
+  99 160:14 @6513
+  100 161:9 @6530
+  101 164:15 @6621
+  102 165:9 @6646
+  103 165:26 @6663
+  104 165:49 @6686
+  105 181:5 @7172
+  106 182:5 @7232
+  107 196:14 @7584
+  108 196:26 @7596
+  109 196:8 @7578
+  110 197:14 @7621
+  111 197:8 @7615
+  112 204:8 @7736
+  113 204:17 @7745
+  114 204:25 @7753
+  115 205:13 @7830
+  116 205:22 @7839
+  117 205:29 @7846
+  118 206:11 @7910
+  119 211:11 @8079
+  120 212:5 @8108
+  121 213:5 @8188
+  122 218:15 @8288
+  123 219:9 @8307
+  124 220:9 @8325
+  125 220:14 @8330
+  126 221:9 @8348
+  127 237:11 @8855
+  128 237:20 @8864
+  129 238:5 @8874
+  130 242:11 @8944
+  131 242:20 @8953
+  132 243:5 @8963
+  133 247:11 @9036
+  134 247:20 @9045
+  135 248:5 @9055
+  136 263:14 @9555
+  137 263:8 @9549
+  138 270:5 @9685
+  139 276:9 @9929
+  140 279:15 @10117
+  141 280:9 @10136
+  142 281:9 @10154
+  143 281:14 @10159
+  144 282:9 @10174
 diagnostics 0, 0 dropped
 declarations 49
   0 enum "Side" in folder at 23:6
@@ -145,4 +249,100 @@ declarations 49
   46 cue "hello" in 45 at 269:5
   47 cue "counter" in 45 at 273:5
   48 option "gossip" in 45 at 275:8
-references 0
+references 96
+  0 item "undecided" from folder at 26:13
+  1 answer_key "gate" from folder at 35:10
+  2 answer_area "standoff" from folder at 35:17
+  3 answer_area "square" from folder at 35:29
+  4 event "enter" from folder at 35:4
+  5 speaker "wren" from 10 at 58:5
+  6 speaker "oskar" from 10 at 59:5
+  7 speaker "wren" from 10 at 60:5
+  8 speaker "oskar" from 10 at 61:5
+  9 speaker "hilde" from 10 at 63:5
+  10 target "feud" from 10 at 64:5
+  11 with "harbour"."pip"."at_market" from 10 at 72:10
+  12 use "leave_market" from 10, 0 arguments at 79:9
+  13 value "feud" from 14 at 97:11
+  14 speaker "wren" from 14 at 99:5
+  15 speaker "oskar" from 14 at 100:5
+  16 target "sided" from 14 at 103:13
+  17 item "wren" from 14 at 103:21
+  18 speaker "oskar" from 14 at 104:13
+  19 target "sided" from 14 at 107:13
+  20 item "oskar" from 14 at 107:21
+  21 speaker "wren" from 14 at 108:13
+  22 target "sided" from 14 at 111:13
+  23 item "neither" from 14 at 111:21
+  24 speaker "hilde" from 14 at 116:5
+  25 target "feud" from 14 at 117:5
+  26 answer_area "standoff" from 16 at 133:14
+  27 answer_area "wren_stall" from 16 at 133:26
+  28 event "talk" from 16 at 133:8
+  29 item "herring" from 16 at 134:12
+  30 answer_area "wren_herring" from 16 at 134:23
+  31 event "use" from 16 at 134:8
+  32 history "wren_stall"."haggle" from 20 at 138:50
+  33 value "sided" from 21 at 144:8
+  34 item "wren" from 21 at 144:17
+  35 speaker "wren" from 21 at 144:24
+  36 value "sided" from 21 at 145:13
+  37 item "oskar" from 21 at 145:22
+  38 speaker "wren" from 21 at 145:30
+  39 speaker "wren" from 21 at 146:11
+  40 value "oskar_stall"."bought_herring" from 21 at 151:11
+  41 speaker "wren" from 21 at 152:5
+  42 target "feud" from 21 at 153:5
+  43 value "pepper_price" from 21 at 157:46
+  44 value "pepper_price" from 21 at 157:69
+  45 value "coins" from 21 at 158:15
+  46 value "pepper_price" from 21 at 158:24
+  47 target "coins" from 21 at 159:9
+  48 value "pepper_price" from 21 at 159:17
+  49 use "give" from 21, 1 arguments at 160:9
+  50 item "pepper" from 21 at 160:14
+  51 speaker "wren" from 21 at 161:9
+  52 value "pepper_price" from 21 at 164:15
+  53 speaker "wren" from 21 at 165:9
+  54 value "pepper_price" from 21 at 165:26
+  55 value "pepper_price" from 21 at 165:49
+  56 speaker "wren" from 27 at 181:5
+  57 target "feud" from 27 at 182:5
+  58 answer_area "standoff" from 29 at 196:14
+  59 answer_area "oskar_stall" from 29 at 196:26
+  60 event "talk" from 29 at 196:8
+  61 answer_area "oskar_calls" from 29 at 197:14
+  62 event "near" from 29 at 197:8
+  63 value "sided" from 33 at 204:8
+  64 item "oskar" from 33 at 204:17
+  65 speaker "oskar" from 33 at 204:25
+  66 value "sided" from 33 at 205:13
+  67 item "wren" from 33 at 205:22
+  68 speaker "oskar" from 33 at 205:29
+  69 speaker "oskar" from 33 at 206:11
+  70 value "wren_stall"."bought_pepper" from 33 at 211:11
+  71 speaker "oskar" from 33 at 212:5
+  72 target "feud" from 33 at 213:5
+  73 value "coins" from 33 at 218:15
+  74 target "coins" from 33 at 219:9
+  75 use "give" from 33, 1 arguments at 220:9
+  76 item "herring" from 33 at 220:14
+  77 speaker "oskar" from 33 at 221:9
+  78 value "sided" from 38 at 237:11
+  79 item "wren" from 38 at 237:20
+  80 speaker "oskar" from 38 at 238:5
+  81 value "sided" from 38 at 242:11
+  82 item "wren" from 38 at 242:20
+  83 speaker "oskar" from 38 at 243:5
+  84 value "sided" from 38 at 247:11
+  85 item "wren" from 38 at 247:20
+  86 speaker "oskar" from 38 at 248:5
+  87 answer_area "hilde_stall" from 42 at 263:14
+  88 event "talk" from 42 at 263:8
+  89 speaker "hilde" from 45 at 270:5
+  90 speaker "hilde" from 45 at 276:9
+  91 value "coins" from 45 at 279:15
+  92 target "coins" from 45 at 280:9
+  93 use "give" from 45, 1 arguments at 281:9
+  94 item "roll" from 45 at 281:14
+  95 speaker "hilde" from 45 at 282:9

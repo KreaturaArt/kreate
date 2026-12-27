@@ -1,6 +1,6 @@
 unit "road/trail/trail.krt"
 source 1944 bytes, hash 0xb96efc3e4b9a5f02
-strings 10
+strings 22
   0 ""
   1 "road/trail/trail.krt"
   2 "toll_bridge"
@@ -11,7 +11,19 @@ strings 10
   7 "stranger"
   8 "campfire"
   9 "fire"
-positions 8
+  10 "outcomes"
+  11 "pay_toll"
+  12 "cost_gold"
+  13 "gold"
+  14 "apply"
+  15 "wade_across"
+  16 "cost_hp"
+  17 "take_coin"
+  18 "cartographer"
+  19 "offer_card"
+  20 "rest_by_fire"
+  21 "gain_hp"
+positions 24
   0 9:6 @484
   1 11:5 @508
   2 26:6 @1039
@@ -20,6 +32,22 @@ positions 8
   5 42:5 @1399
   6 54:6 @1743
   7 56:5 @1764
+  8 14:25 @639
+  9 15:15 @688
+  10 15:23 @696
+  11 17:9 @797
+  12 17:15 @803
+  13 19:44 @907
+  14 20:9 @949
+  15 20:15 @955
+  16 32:9 @1183
+  17 32:15 @1189
+  18 44:5 @1472
+  19 47:9 @1591
+  20 47:15 @1597
+  21 59:34 @1845
+  22 60:9 @1888
+  23 60:15 @1894
 diagnostics 0, 0 dropped
 declarations 8
   0 area "toll_bridge" in folder at 9:6
@@ -30,4 +58,20 @@ declarations 8
   5 cue "stranger" in 4 at 42:5
   6 area "campfire" in folder at 54:6
   7 cue "fire" in 6 at 56:5
-references 0
+references 16
+  0 value "outcomes"."pay_toll"."cost_gold" from 0 at 14:25
+  1 value "gold" from 0 at 15:15
+  2 value "outcomes"."pay_toll"."cost_gold" from 0 at 15:23
+  3 use "apply" from 0, 1 arguments at 17:9
+  4 item "pay_toll" from 0 at 17:15
+  5 value "outcomes"."wade_across"."cost_hp" from 0 at 19:44
+  6 use "apply" from 0, 1 arguments at 20:9
+  7 item "wade_across" from 0 at 20:15
+  8 use "apply" from 2, 1 arguments at 32:9
+  9 item "take_coin" from 2 at 32:15
+  10 speaker "cartographer" from 4 at 44:5
+  11 use "apply" from 4, 1 arguments at 47:9
+  12 item "offer_card" from 4 at 47:15
+  13 value "outcomes"."rest_by_fire"."gain_hp" from 6 at 59:34
+  14 use "apply" from 6, 1 arguments at 60:9
+  15 item "rest_by_fire" from 6 at 60:15

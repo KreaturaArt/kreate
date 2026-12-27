@@ -1,6 +1,6 @@
 unit "cabin/table/table.krt"
 source 2307 bytes, hash 0x98158ad6a22e9889
-strings 9
+strings 25
   0 ""
   1 "cabin/table/table.krt"
   2 "embers_rests"
@@ -10,7 +10,23 @@ strings 9
   6 "embers"
   7 "warm"
   8 "rest"
-positions 8
+  9 "round_begins"
+  10 "reached_embers"
+  11 "keeper"
+  12 "keeper_places"
+  13 "adder"
+  14 "cards"
+  15 "name"
+  16 "shake"
+  17 "candles_left"
+  18 "choose_card"
+  19 "card_name"
+  20 "chosen"
+  21 "lose_card"
+  22 "strengthen"
+  23 "card_count"
+  24 "deck_count"
+positions 42
   0 11:5 @585
   1 13:4 @606
   2 14:4 @646
@@ -19,6 +35,40 @@ positions 8
   5 37:6 @1543
   6 39:5 @1555
   7 47:8 @1846
+  8 13:11 @613
+  9 13:27 @629
+  10 13:4 @606
+  11 14:11 @653
+  12 14:29 @671
+  13 14:4 @646
+  14 24:16 @1007
+  15 25:11 @1060
+  16 26:5 @1116
+  17 26:19 @1130
+  18 27:5 @1142
+  19 27:22 @1159
+  20 27:49 @1186
+  21 28:8 @1218
+  22 28:27 @1237
+  23 43:8 @1676
+  24 44:13 @1736
+  25 45:21 @1809
+  26 48:9 @1896
+  27 49:9 @1921
+  28 49:21 @1933
+  29 50:32 @1971
+  30 50:77 @2016
+  31 50:87 @2026
+  32 51:19 @2079
+  33 51:29 @2089
+  34 52:18 @2114
+  35 52:28 @2124
+  36 53:19 @2172
+  37 53:30 @2183
+  38 54:21 @2211
+  39 54:32 @2222
+  40 54:40 @2230
+  41 54:51 @2241
 diagnostics 0, 0 dropped
 declarations 8
   0 variable "embers_rests" in folder at 11:5
@@ -29,4 +79,38 @@ declarations 8
   5 area "embers" in folder at 37:6
   6 cue "warm" in 5 at 39:5
   7 option "rest" in 5 at 47:8
-references 0
+references 34
+  0 item "round_begins" from folder at 13:11
+  1 answer_area "board_opening" from folder at 13:27
+  2 event "happen" from folder at 13:4
+  3 item "reached_embers" from folder at 14:11
+  4 answer_area "embers" from folder at 14:29
+  5 event "happen" from folder at 14:4
+  6 speaker "keeper" from 3 at 24:16
+  7 speaker "keeper" from 3 at 25:11
+  8 use "keeper_places" from 3, 1 arguments at 26:5
+  9 item "adder" from 3 at 26:19
+  10 speaker "keeper" from 3 at 27:5
+  11 value "cards"."adder"."name" from 3 at 27:22
+  12 item "shake" from 3 at 27:49
+  13 value "candles_left" from 3 at 28:8
+  14 speaker "keeper" from 3 at 28:27
+  15 value "embers_rests" from 5 at 43:8
+  16 value "embers_rests" from 5 at 44:13
+  17 item "shake" from 5 at 45:21
+  18 target "embers_rests" from 5 at 48:9
+  19 use "choose_card" from 5, 1 arguments at 49:9
+  20 item "warm" from 5 at 49:21
+  21 value "embers_rests" from 5 at 50:32
+  22 call "card_name" from 5, 1 arguments at 50:77
+  23 value "chosen" from 5 at 50:87
+  24 use "lose_card" from 5, 1 arguments at 51:19
+  25 value "chosen" from 5 at 51:29
+  26 call "card_name" from 5, 1 arguments at 52:18
+  27 value "chosen" from 5 at 52:28
+  28 use "strengthen" from 5, 1 arguments at 53:19
+  29 value "chosen" from 5 at 53:30
+  30 call "card_count" from 5, 2 arguments at 54:21
+  31 value "chosen" from 5 at 54:32
+  32 call "deck_count" from 5, 1 arguments at 54:40
+  33 value "chosen" from 5 at 54:51

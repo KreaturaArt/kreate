@@ -17,6 +17,9 @@ var node_declarations_buffer: [nodes_max]unit_module.DeclarationIndex = undefine
 var unquoted_buffer: [source_bytes_max]u8 = undefined;
 const declarations_max = unit_module.UnitLengths.of(source_bytes_max).declarations;
 var slots_buffer: [unit_names.slots_for(declarations_max)]u32 = undefined;
+var parents_buffer: [nodes_max]u32 = undefined;
+var blocks_buffer: [nodes_max]u32 = undefined;
+var parts_buffer: [nodes_max]@import("unit_references.zig").Part = undefined;
 
 /// The buffers of a source of `source_bytes` bytes, at exactly their lengths.
 pub fn buffers_for(source_bytes: usize) unit_build.Buffers {
@@ -29,6 +32,9 @@ pub fn buffers_for(source_bytes: usize) unit_build.Buffers {
         .node_declarations = node_declarations_buffer[0..lengths.node_declarations],
         .name_buffer = unquoted_buffer[0..lengths.name_buffer],
         .declaration_slots = slots_buffer[0..lengths.declaration_slots],
+        .node_parents = parents_buffer[0..lengths.node_places],
+        .node_blocks = blocks_buffer[0..lengths.node_places],
+        .node_parts = parts_buffer[0..lengths.node_places],
     };
 }
 

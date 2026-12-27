@@ -1,6 +1,6 @@
 unit "story/harbour/harbour.krt"
 source 3142 bytes, hash 0x915699f6f0f4bd23
-strings 11
+strings 14
   0 ""
   1 "story/harbour/harbour.krt"
   2 "mara"
@@ -12,7 +12,10 @@ strings 11
   8 "chat"
   9 "ferry"
   10 "bought_ticket"
-positions 9
+  11 "coins"
+  12 "pip"
+  13 "on_pier"
+positions 34
   0 19:11 @1046
   1 21:11 @1080
   2 22:9 @1095
@@ -22,6 +25,31 @@ positions 9
   6 40:5 @1718
   7 42:8 @1773
   8 58:8 @2376
+  9 24:14 @1119
+  10 24:8 @1113
+  11 32:15 @1331
+  12 32:32 @1348
+  13 33:20 @1396
+  14 33:37 @1413
+  15 34:11 @1443
+  16 35:30 @1515
+  17 35:46 @1531
+  18 43:9 @1809
+  19 49:17 @2081
+  20 50:17 @2124
+  21 54:9 @2193
+  22 59:15 @2424
+  23 60:9 @2443
+  24 61:9 @2461
+  25 63:12 @2551
+  26 63:29 @2568
+  27 64:19 @2616
+  28 68:15 @2714
+  29 69:9 @2738
+  30 72:10 @2853
+  31 77:25 @3045
+  32 77:41 @3061
+  33 78:15 @3092
 diagnostics 0, 0 dropped
 declarations 9
   0 character "mara" in folder at 19:11
@@ -33,4 +61,29 @@ declarations 9
   6 cue "chat" in 4 at 40:5
   7 option "ferry" in 4 at 42:8
   8 option "bought_ticket" in 4 at 58:8
-references 0
+references 25
+  0 answer_area "talk_mara" from 0 at 24:14
+  1 event "talk" from 0 at 24:8
+  2 history "talk_mara" from 4 at 32:15
+  3 speaker "mara" from 4 at 32:32
+  4 history "talk_mara" from 4 at 33:20
+  5 speaker "mara" from 4 at 33:37
+  6 speaker "mara" from 4 at 34:11
+  7 value "coins" from 4 at 35:30
+  8 value "coins" from 4 at 35:46
+  9 speaker "mara" from 4 at 43:9
+  10 speaker "mara" from 4 at 49:17
+  11 target "mara"."trust" from 4 at 50:17
+  12 speaker "mara" from 4 at 54:9
+  13 value "coins" from 4 at 59:15
+  14 target "coins" from 4 at 60:9
+  15 speaker "mara" from 4 at 61:9
+  16 value "mara"."trust" from 4 at 63:12
+  17 speaker "mara" from 4 at 63:29
+  18 target "mara"."trust" from 4 at 64:19
+  19 value "mara"."trust" from 4 at 68:15
+  20 speaker "mara" from 4 at 69:9
+  21 with "pip"."on_pier" from 4 at 72:10
+  22 history "talk_mara" from 4 at 77:25
+  23 speaker "mara" from 4 at 77:41
+  24 speaker "mara" from 4 at 78:15

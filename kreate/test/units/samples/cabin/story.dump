@@ -1,6 +1,6 @@
 unit "cabin/story.krt"
 source 6737 bytes, hash 0xca318f3c6d4ef6fb
-strings 38
+strings 47
   0 ""
   1 "cabin/story.krt"
   2 "deaths"
@@ -39,7 +39,16 @@ strings 38
   35 "wick_talks"
   36 "hello"
   37 "chat"
-positions 43
+  38 "moth"
+  39 "cards"
+  40 "attempt_begins"
+  41 "table"
+  42 "slow"
+  43 "sacrificed"
+  44 "ember"
+  45 "player_lost"
+  46 "shake"
+positions 102
   0 40:5 @2269
   1 41:5 @2284
   2 45:5 @2431
@@ -83,6 +92,65 @@ positions 43
   40 150:6 @5971
   41 152:5 @5987
   42 164:5 @6411
+  43 45:14 @2440
+  44 61:35 @3124
+  45 61:42 @3131
+  46 63:35 @3257
+  47 63:50 @3272
+  48 63:60 @3282
+  49 63:67 @3289
+  50 84:14 @4000
+  51 84:8 @3994
+  52 89:11 @4122
+  53 89:29 @4140
+  54 89:4 @4115
+  55 94:12 @4198
+  56 95:8 @4212
+  57 95:21 @4225
+  58 96:13 @4290
+  59 96:26 @4303
+  60 97:11 @4364
+  61 97:43 @4396
+  62 97:87 @4440
+  63 98:8 @4464
+  64 98:29 @4485
+  65 98:73 @4529
+  66 108:11 @4866
+  67 108:25 @4880
+  68 108:4 @4859
+  69 111:17 @4947
+  70 114:5 @4983
+  71 114:54 @5032
+  72 119:11 @5189
+  73 119:20 @5198
+  74 120:5 @5208
+  75 124:15 @5280
+  76 125:11 @5320
+  77 125:28 @5337
+  78 125:38 @5347
+  79 126:11 @5379
+  80 133:11 @5517
+  81 133:26 @5532
+  82 133:4 @5510
+  83 138:5 @5594
+  84 139:5 @5609
+  85 141:5 @5720
+  86 142:5 @5740
+  87 142:16 @5751
+  88 142:40 @5775
+  89 143:5 @5832
+  90 143:18 @5845
+  91 153:5 @6002
+  92 156:13 @6142
+  93 157:13 @6169
+  94 159:13 @6279
+  95 165:18 @6439
+  96 166:8 @6462
+  97 166:23 @6477
+  98 166:39 @6493
+  99 167:13 @6581
+  100 167:25 @6593
+  101 168:11 @6662
 diagnostics 0, 0 dropped
 declarations 43
   0 variable "deaths" in folder at 40:5
@@ -128,4 +196,63 @@ declarations 43
   40 area "wick_talks" in folder at 150:6
   41 cue "hello" in 40 at 152:5
   42 cue "chat" in 40 at 164:5
-references 0
+references 59
+  0 item "moth" from folder at 45:14
+  1 value "cards" from 14 at 61:35
+  2 value "kind" from 14 at 61:42
+  3 value "n" from 16 at 63:35
+  4 value "n" from 16 at 63:50
+  5 value "cards" from 16 at 63:60
+  6 value "kind" from 16 at 63:67
+  7 answer_area "wick_talks" from 24 at 84:14
+  8 event "talk" from 24 at 84:8
+  9 item "attempt_begins" from folder at 89:11
+  10 answer_area "new_attempt" from folder at 89:29
+  11 event "happen" from folder at 89:4
+  12 folder "table" from 29 at 94:12
+  13 value "deaths" from 29 at 95:8
+  14 speaker "keeper" from 29 at 95:21
+  15 value "deaths" from 29 at 96:13
+  16 speaker "keeper" from 29 at 96:26
+  17 speaker "keeper" from 29 at 97:11
+  18 value "deaths" from 29 at 97:43
+  19 item "slow" from 29 at 97:87
+  20 value "keepsake_name" from 29 at 98:8
+  21 speaker "keeper" from 29 at 98:29
+  22 value "keepsake_name" from 29 at 98:73
+  23 item "sacrificed" from folder at 108:11
+  24 answer_area "keeper_on_sacrifice" from folder at 108:25
+  25 event "happen" from folder at 108:4
+  26 item "moth" from 32 at 111:17
+  27 speaker "keeper" from 32 at 114:5
+  28 item "ember" from 32 at 114:54
+  29 value "spent" from 32 at 119:11
+  30 item "moth" from 32 at 119:20
+  31 speaker "wick" from 32 at 120:5
+  32 speaker "keeper" from 32 at 124:15
+  33 speaker "keeper" from 32 at 125:11
+  34 call "card_name" from 32, 1 arguments at 125:28
+  35 value "spent" from 32 at 125:38
+  36 speaker "keeper" from 32 at 126:11
+  37 item "player_lost" from folder at 133:11
+  38 answer_area "keeper_after_loss" from folder at 133:26
+  39 event "happen" from folder at 133:4
+  40 target "deaths" from 38 at 138:5
+  41 speaker "keeper" from 38 at 139:5
+  42 use "name_keepsake" from 38, 0 arguments at 141:5
+  43 speaker "keeper" from 38 at 142:5
+  44 value "keepsake_name" from 38 at 142:16
+  45 item "shake" from 38 at 142:40
+  46 use "add_keepsake" from 38, 1 arguments at 143:5
+  47 value "keepsake_name" from 38 at 143:18
+  48 speaker "wick" from 40 at 153:5
+  49 target "wick"."trust" from 40 at 156:13
+  50 speaker "wick" from 40 at 157:13
+  51 speaker "wick" from 40 at 159:13
+  52 history "wick_talks" from 40 at 165:18
+  53 value "deaths" from 40 at 166:8
+  54 value "wick"."trust" from 40 at 166:23
+  55 speaker "wick" from 40 at 166:39
+  56 value "deaths" from 40 at 167:13
+  57 speaker "wick" from 40 at 167:25
+  58 speaker "wick" from 40 at 168:11

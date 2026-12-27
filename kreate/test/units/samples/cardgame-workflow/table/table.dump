@@ -1,6 +1,6 @@
 unit "cardgame-workflow/table/table.krt"
 source 1981 bytes, hash 0xbd83762005c41732
-strings 11
+strings 19
   0 ""
   1 "cardgame-workflow/table/table.krt"
   2 "happen"
@@ -12,7 +12,15 @@ strings 11
   8 "first"
   9 "lantern_moth_spent"
   10 "remark"
-positions 10
+  11 "stoat"
+  12 "hollis"
+  13 "hollis_places"
+  14 "name"
+  15 "candles"
+  16 "card_sacrificed"
+  17 "moth"
+  18 "lantern_moth"
+positions 33
   0 13:4 @700
   1 15:6 @742
   2 16:9 @763
@@ -23,6 +31,29 @@ positions 10
   7 36:5 @1335
   8 43:5 @1672
   9 48:5 @1815
+  10 13:11 @707
+  11 13:27 @723
+  12 13:4 @700
+  13 16:19 @773
+  14 19:16 @811
+  15 20:11 @864
+  16 21:5 @911
+  17 22:5 @931
+  18 22:25 @951
+  19 23:8 @989
+  20 23:22 @1003
+  21 30:11 @1177
+  22 30:30 @1196
+  23 30:4 @1170
+  24 33:17 @1243
+  25 37:5 @1350
+  26 44:11 @1701
+  27 44:20 @1710
+  28 45:5 @1728
+  29 49:15 @1836
+  30 50:11 @1876
+  31 50:28 @1893
+  32 51:11 @1929
 diagnostics 0, 0 dropped
 declarations 10
   0 answer "happen" in folder at 13:4
@@ -35,4 +66,27 @@ declarations 10
   7 cue "first" in 5 at 36:5
   8 cue "lantern_moth_spent" in 5 at 43:5
   9 cue "remark" in 5 at 48:5
-references 0
+references 23
+  0 item "fight_begins" from folder at 13:11
+  1 answer_area "fight_begins" from folder at 13:27
+  2 event "happen" from folder at 13:4
+  3 item "stoat" from 1 at 16:19
+  4 speaker "hollis" from 1 at 19:16
+  5 speaker "hollis" from 1 at 20:11
+  6 use "hollis_places" from 1, 0 arguments at 21:5
+  7 speaker "hollis" from 1 at 22:5
+  8 value "opening"."name" from 1 at 22:25
+  9 value "candles" from 1 at 23:8
+  10 speaker "hollis" from 1 at 23:22
+  11 item "card_sacrificed" from folder at 30:11
+  12 answer_area "sacrifice" from folder at 30:30
+  13 event "happen" from folder at 30:4
+  14 item "moth" from 5 at 33:17
+  15 speaker "hollis" from 5 at 37:5
+  16 value "spent" from 5 at 44:11
+  17 item "lantern_moth" from 5 at 44:20
+  18 speaker "hollis" from 5 at 45:5
+  19 speaker "hollis" from 5 at 49:15
+  20 speaker "hollis" from 5 at 50:11
+  21 value "spent"."name" from 5 at 50:28
+  22 speaker "hollis" from 5 at 51:11

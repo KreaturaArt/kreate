@@ -153,7 +153,7 @@ fn add(
 
 /// A name token's name: an identifier as written, a dot name after its dot, and a quoted
 /// name (`@"end"`, `.@"end"`) or a string between its quotes, its escapes undone.
-fn name_of(text: []const u8, buffer: []u8) []const u8 {
+pub fn name_of(text: []const u8, buffer: []u8) []const u8 {
     assert(text.len > 0);
     const bare = if (text[0] == '.') text[1..] else text;
     const quoted: []const u8 = if (std.mem.startsWith(u8, bare, "@\""))

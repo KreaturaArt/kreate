@@ -1,6 +1,6 @@
 unit "road/story.krt"
 source 4767 bytes, hash 0x10af161a4855a343
-strings 24
+strings 31
   0 ""
   1 "road/story.krt"
   2 "runs"
@@ -25,7 +25,14 @@ strings 24
   21 "any"
   22 "run_lost"
   23 "lost"
-positions 26
+  24 "cards"
+  25 "OutcomeId"
+  26 "trail"
+  27 "node_entered"
+  28 "rest"
+  29 "card_sacrificed"
+  30 "gull"
+positions 65
   0 35:5 @1998
   1 38:10 @2099
   2 38:20 @2109
@@ -52,6 +59,45 @@ positions 26
   23 123:4 @4613
   24 125:6 @4647
   25 127:5 @4661
+  26 38:35 @2124
+  27 38:42 @2131
+  28 47:31 @2590
+  29 58:11 @2959
+  30 58:25 @2973
+  31 58:4 @2952
+  32 63:12 @3029
+  33 64:5 @3040
+  34 65:8 @3056
+  35 65:19 @3067
+  36 66:11 @3132
+  37 75:11 @3448
+  38 75:27 @3464
+  39 75:4 @3441
+  40 78:16 @3506
+  41 81:11 @3544
+  42 81:19 @3552
+  43 82:5 @3562
+  44 87:11 @3757
+  45 87:19 @3765
+  46 88:15 @3786
+  47 89:11 @3852
+  48 93:11 @3944
+  49 93:19 @3952
+  50 94:5 @3962
+  51 98:15 @4064
+  52 99:11 @4100
+  53 106:11 @4256
+  54 106:30 @4275
+  55 106:4 @4249
+  56 109:17 @4322
+  57 112:5 @4348
+  58 116:5 @4460
+  59 116:38 @4493
+  60 116:48 @4503
+  61 123:11 @4620
+  62 123:23 @4632
+  63 123:4 @4613
+  64 128:5 @4676
 diagnostics 0, 0 dropped
 declarations 26
   0 variable "runs" in folder at 35:5
@@ -80,4 +126,43 @@ declarations 26
   23 answer "happen" in folder at 123:4
   24 area "run_lost" in folder at 125:6
   25 cue "lost" in 24 at 127:5
-references 0
+references 39
+  0 value "cards" from 1 at 38:35
+  1 value "kind" from 1 at 38:42
+  2 parameter_type "OutcomeId" from 4 at 47:31
+  3 item "run_begins" from folder at 58:11
+  4 answer_area "run_begins" from folder at 58:25
+  5 event "happen" from folder at 58:4
+  6 folder "trail" from 9 at 63:12
+  7 target "runs" from 9 at 64:5
+  8 value "runs" from 9 at 65:8
+  9 speaker "cartographer" from 9 at 65:19
+  10 speaker "cartographer" from 9 at 66:11
+  11 item "node_entered" from folder at 75:11
+  12 answer_area "arrival" from folder at 75:27
+  13 event "happen" from folder at 75:4
+  14 item "fight" from 12 at 78:16
+  15 value "kind" from 12 at 81:11
+  16 item "rest" from 12 at 81:19
+  17 speaker "cartographer" from 12 at 82:5
+  18 value "kind" from 12 at 87:11
+  19 item "fight" from 12 at 87:19
+  20 speaker "cartographer" from 12 at 88:15
+  21 speaker "cartographer" from 12 at 89:11
+  22 value "kind" from 12 at 93:11
+  23 item "boss" from 12 at 93:19
+  24 speaker "cartographer" from 12 at 94:5
+  25 speaker "cartographer" from 12 at 98:15
+  26 speaker "cartographer" from 12 at 99:11
+  27 item "card_sacrificed" from folder at 106:11
+  28 answer_area "sacrifice" from folder at 106:30
+  29 event "happen" from folder at 106:4
+  30 item "gull" from 19 at 109:17
+  31 speaker "cartographer" from 19 at 112:5
+  32 speaker "cartographer" from 19 at 116:5
+  33 call "card_name" from 19, 1 arguments at 116:38
+  34 value "spent" from 19 at 116:48
+  35 item "run_lost" from folder at 123:11
+  36 answer_area "run_lost" from folder at 123:23
+  37 event "happen" from folder at 123:4
+  38 speaker "cartographer" from 24 at 128:5

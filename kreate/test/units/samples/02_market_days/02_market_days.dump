@@ -1,6 +1,6 @@
 unit "02_market_days/02_market_days.krt"
 source 11744 bytes, hash 0x1825f45ad8867ffc
-strings 57
+strings 64
   0 ""
   1 "02_market_days/02_market_days.krt"
   2 "Spice"
@@ -58,7 +58,14 @@ strings 57
   54 "good_ending"
   55 "fair_ending"
   56 "poor_ending"
-positions 62
+  57 "market"
+  58 "start_coins"
+  59 "true"
+  60 "false"
+  61 "spices"
+  62 "customers"
+  63 "days"
+positions 208
   0 39:6 @2299
   1 39:13 @2306
   2 39:22 @2315
@@ -121,6 +128,152 @@ positions 62
   59 289:5 @10996
   60 300:5 @11544
   61 306:5 @11665
+  62 43:13 @2395
+  63 47:19 @2488
+  64 48:21 @2513
+  65 49:18 @2536
+  66 59:37 @3055
+  67 59:52 @3070
+  68 61:28 @3119
+  69 61:39 @3130
+  70 61:48 @3139
+  71 61:59 @3150
+  72 67:8 @3374
+  73 68:22 @3414
+  74 68:38 @3430
+  75 73:8 @3513
+  76 74:11 @3533
+  77 74:15 @3537
+  78 74:24 @3546
+  79 77:37 @3603
+  80 77:52 @3618
+  81 81:35 @3802
+  82 81:53 @3820
+  83 86:19 @3959
+  84 86:27 @3967
+  85 87:27 @4012
+  86 87:37 @4022
+  87 90:27 @4163
+  88 90:34 @4170
+  89 105:22 @4781
+  90 105:41 @4800
+  91 105:93 @4852
+  92 105:118 @4877
+  93 112:8 @5111
+  94 112:20 @5123
+  95 112:36 @5139
+  96 113:18 @5161
+  97 119:5 @5357
+  98 120:8 @5384
+  99 120:32 @5408
+  100 121:8 @5429
+  101 137:5 @5806
+  102 138:5 @5829
+  103 139:32 @5880
+  104 141:8 @5925
+  105 141:69 @5986
+  106 142:13 @6011
+  107 142:20 @6018
+  108 143:18 @6099
+  109 148:13 @6370
+  110 148:34 @6391
+  111 148:49 @6406
+  112 150:8 @6498
+  113 161:8 @6755
+  114 161:23 @6770
+  115 161:17 @6764
+  116 161:29 @6776
+  117 165:8 @6812
+  118 165:23 @6827
+  119 165:17 @6821
+  120 165:29 @6833
+  121 169:8 @6874
+  122 169:23 @6889
+  123 169:17 @6883
+  124 169:34 @6900
+  125 178:15 @7171
+  126 180:17 @7214
+  127 181:17 @7238
+  128 181:26 @7247
+  129 186:18 @7411
+  130 186:26 @7419
+  131 187:18 @7468
+  132 188:14 @7486
+  133 188:22 @7494
+  134 189:18 @7551
+  135 190:14 @7569
+  136 190:22 @7577
+  137 191:18 @7627
+  138 203:24 @8214
+  139 203:40 @8230
+  140 203:48 @8238
+  141 208:9 @8461
+  142 208:17 @8469
+  143 209:9 @8486
+  144 209:17 @8494
+  145 209:26 @8503
+  146 210:9 @8518
+  147 211:9 @8535
+  148 212:49 @8597
+  149 212:59 @8607
+  150 216:15 @8718
+  151 217:9 @8736
+  152 217:22 @8749
+  153 218:22 @8784
+  154 218:32 @8794
+  155 222:20 @8959
+  156 222:31 @8970
+  157 222:44 @8983
+  158 223:15 @9004
+  159 223:24 @9013
+  160 224:9 @9028
+  161 225:9 @9050
+  162 225:17 @9058
+  163 226:9 @9072
+  164 227:9 @9090
+  165 228:12 @9116
+  166 228:24 @9128
+  167 228:37 @9141
+  168 229:12 @9156
+  169 229:20 @9164
+  170 230:19 @9203
+  171 231:9 @9218
+  172 234:21 @9302
+  173 234:29 @9310
+  174 236:12 @9364
+  175 236:20 @9372
+  176 237:9 @9411
+  177 253:8 @9797
+  178 261:8 @9855
+  179 263:8 @9893
+  180 264:13 @9939
+  181 265:13 @9974
+  182 266:25 @10032
+  183 266:36 @10043
+  184 267:8 @10060
+  185 267:53 @10105
+  186 271:8 @10328
+  187 271:24 @10344
+  188 271:35 @10355
+  189 271:48 @10368
+  190 273:5 @10444
+  191 274:8 @10459
+  192 274:14 @10465
+  193 274:30 @10481
+  194 275:8 @10495
+  195 290:11 @11018
+  196 290:30 @11037
+  197 290:39 @11046
+  198 291:72 @11140
+  199 291:80 @11148
+  200 292:27 @11188
+  201 292:36 @11197
+  202 295:15 @11406
+  203 295:62 @11453
+  204 301:11 @11566
+  205 302:25 @11606
+  206 302:35 @11616
+  207 307:26 @11702
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "Spice" in folder at 39:6
@@ -185,4 +338,150 @@ declarations 62
   59 cue "good_ending" in 58 at 289:5
   60 cue "fair_ending" in 58 at 300:5
   61 cue "poor_ending" in 58 at 306:5
-references 0
+references 146
+  0 value "market"."start_coins" from folder at 43:13
+  1 value "true" from folder at 47:19
+  2 value "false" from folder at 48:21
+  3 item "nobody" from folder at 49:18
+  4 value "market"."spices" from 17 at 59:37
+  5 value "spice" from 17 at 59:52
+  6 call "base_price" from 19, 1 arguments at 61:28
+  7 value "spice" from 19 at 61:39
+  8 value "day" from 19 at 61:48
+  9 value "weather_mood" from 19 at 61:59
+  10 value "n" from 21 at 67:8
+  11 value "n" from 21 at 68:22
+  12 value "n" from 21 at 68:38
+  13 value "n" from 23 at 73:8
+  14 value "n" from 23 at 74:11
+  15 call "triangle" from 23, 1 arguments at 74:15
+  16 value "n" from 23 at 74:24
+  17 value "market"."spices" from 25 at 77:37
+  18 value "spice" from 25 at 77:52
+  19 value "market"."customers" from 27 at 81:35
+  20 value "person" from 27 at 81:53
+  21 value "coins" from 30 at 86:19
+  22 value "market"."start_coins" from 30 at 86:27
+  23 value "profit" from 31 at 87:27
+  24 value "day" from 31 at 87:37
+  25 value "day" from 32 at 90:27
+  26 value "coins" from 32 at 90:34
+  27 value "measures" from 35 at 105:22
+  28 value "measures" from 35 at 105:41
+  29 value "measures" from 35 at 105:93
+  30 value "measures" from 35 at 105:118
+  31 value "stock" from 37 at 112:8
+  32 target "sold_out_once" from 37 at 112:20
+  33 value "true" from 37 at 112:36
+  34 go "sold_out" from 37 at 113:18
+  35 target "customers_today" from 38 at 119:5
+  36 value "customers_today" from 38 at 120:8
+  37 go "next_customer" from 38 at 120:32
+  38 go "evening" from 38 at 121:8
+  39 use "play_sound" from 39, 1 arguments at 137:5
+  40 target "customers_today" from 39 at 138:5
+  41 value "day" from 39 at 139:32
+  42 value "day" from 39 at 141:8
+  43 value "stall_name" from 39 at 141:69
+  44 value "day" from 39 at 142:13
+  45 value "market"."days" from 39 at 142:20
+  46 value "day" from 39 at 143:18
+  47 value "day" from 39 at 148:13
+  48 value "sold_out_once" from 39 at 148:34
+  49 target "weather_mood" from 39 at 148:49
+  50 go "next_customer" from 39 at 150:8
+  51 go "customer" from 42 at 161:8
+  52 item "ned" from 42 at 161:23
+  53 setting "who" from 42, of 51 at 161:17
+  54 setting "budget" from 42, of 51 at 161:29
+  55 go "customer" from 42 at 165:8
+  56 item "pip" from 42 at 165:23
+  57 setting "who" from 42, of 55 at 165:17
+  58 setting "budget" from 42, of 55 at 165:29
+  59 go "customer" from 42 at 169:8
+  60 item "lady_ash" from 42 at 169:23
+  61 setting "who" from 42, of 59 at 169:17
+  62 setting "budget" from 42, of 59 at 169:34
+  63 item "nobody" from 46 at 178:15
+  64 item "pepper" from 46 at 180:17
+  65 call "price_of" from 46, 1 arguments at 181:17
+  66 item "pepper" from 46 at 181:26
+  67 call "name_of" from 46, 1 arguments at 186:18
+  68 value "who" from 46 at 186:26
+  69 value "who" from 46 at 187:18
+  70 call "name_of" from 46, 1 arguments at 188:14
+  71 value "who" from 46 at 188:22
+  72 value "who" from 46 at 189:18
+  73 call "name_of" from 46, 1 arguments at 190:14
+  74 value "who" from 46 at 190:22
+  75 value "who" from 46 at 191:18
+  76 history "customer" from 46 at 203:24
+  77 call "name_of" from 46, 1 arguments at 203:40
+  78 value "who" from 46 at 203:48
+  79 target "spice" from 46 at 208:9
+  80 item "saffron" from 46 at 208:17
+  81 target "offer" from 46 at 209:9
+  82 call "price_of" from 46, 1 arguments at 209:17
+  83 value "spice" from 46 at 209:26
+  84 use "weigh" from 46, 1 arguments at 210:9
+  85 use "check_stock" from 46, 0 arguments at 211:9
+  86 call "coin_text" from 46, 1 arguments at 212:49
+  87 value "offer" from 46 at 212:59
+  88 value "offer" from 46 at 216:15
+  89 target "offer" from 46 at 217:9
+  90 value "offer" from 46 at 217:22
+  91 call "coin_text" from 46, 1 arguments at 218:22
+  92 value "offer" from 46 at 218:32
+  93 call "spice_name" from 46, 1 arguments at 222:20
+  94 value "spice" from 46 at 222:31
+  95 value "offer" from 46 at 222:44
+  96 value "offer" from 46 at 223:15
+  97 value "budget" from 46 at 223:24
+  98 use "check_stock" from 46, 0 arguments at 224:9
+  99 target "coins" from 46 at 225:9
+  100 value "offer" from 46 at 225:17
+  101 target "stock" from 46 at 226:9
+  102 target "reputation" from 46 at 227:9
+  103 value "offer" from 46 at 228:12
+  104 target "best_buyer" from 46 at 228:24
+  105 value "who" from 46 at 228:37
+  106 call "name_of" from 46, 1 arguments at 229:12
+  107 value "who" from 46 at 229:20
+  108 value "coins" from 46 at 230:19
+  109 use "customer_done" from 46, 0 arguments at 231:9
+  110 call "name_of" from 46, 1 arguments at 234:21
+  111 value "who" from 46 at 234:29
+  112 call "name_of" from 46, 1 arguments at 236:12
+  113 value "who" from 46 at 236:20
+  114 use "customer_done" from 46, 0 arguments at 237:9
+  115 go "evening" from 54 at 253:8
+  116 value "summary" from 56 at 261:8
+  117 value "profit" from 56 at 263:8
+  118 value "profit" from 56 at 264:13
+  119 value "profit" from 56 at 265:13
+  120 call "coin_text" from 56, 1 arguments at 266:25
+  121 value "profit" from 56 at 266:36
+  122 value "average" from 56 at 267:8
+  123 value "average" from 56 at 267:53
+  124 value "sells_spice" from 56 at 271:8
+  125 value "stock" from 56 at 271:24
+  126 target "stock" from 56 at 271:35
+  127 value "stock" from 56 at 271:48
+  128 target "day" from 56 at 273:5
+  129 value "day" from 56 at 274:8
+  130 value "market"."days" from 56 at 274:14
+  131 go "ending" from 56 at 274:30
+  132 go "morning" from 56 at 275:8
+  133 value "reputation" from 58 at 290:11
+  134 value "coins" from 58 at 290:30
+  135 value "market"."start_coins" from 58 at 290:39
+  136 call "name_of" from 58, 1 arguments at 291:72
+  137 value "best_buyer" from 58 at 291:80
+  138 call "triangle" from 58, 1 arguments at 292:27
+  139 value "reputation" from 58 at 292:36
+  140 history "customer"."haggled" from 58 at 295:15
+  141 history "customer"."haggled" from 58 at 295:62
+  142 value "reputation" from 58 at 301:11
+  143 call "coin_text" from 58, 1 arguments at 302:25
+  144 value "coins" from 58 at 302:35
+  145 value "stall_name" from 58 at 307:26

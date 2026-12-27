@@ -1,6 +1,6 @@
 unit "cardgame-workflow/host.krt"
 source 1473 bytes, hash 0xd9d48a293930e94d
-strings 10
+strings 13
   0 ""
   1 "cardgame-workflow/host.krt"
   2 "gold"
@@ -11,7 +11,10 @@ strings 10
   7 "outcome"
   8 "apply"
   9 "hollis_places"
-positions 9
+  10 "CardKind"
+  11 "OutcomeId"
+  12 "true"
+positions 13
   0 12:17 @687
   1 13:17 @713
   2 14:17 @741
@@ -21,6 +24,10 @@ positions 9
   6 21:16 @1121
   7 21:22 @1127
   8 24:16 @1330
+  9 14:34 @758
+  10 17:34 @935
+  11 17:48 @949
+  12 21:31 @1136
 diagnostics 0, 0 dropped
 declarations 9
   0 function "gold" in folder at 12:17
@@ -32,4 +39,8 @@ declarations 9
   6 routine "apply" in folder at 21:16
   7 parameter "outcome" in 6 at 21:22
   8 routine "hollis_places" in folder at 24:16
-references 0
+references 4
+  0 parameter_type "CardKind" from 2 at 14:34
+  1 parameter_type "OutcomeId" from 4 at 17:34
+  2 value "true" from 4 at 17:48
+  3 parameter_type "OutcomeId" from 6 at 21:31

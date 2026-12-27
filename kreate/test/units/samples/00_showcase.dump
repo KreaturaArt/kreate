@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 34
+strings 36
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -35,7 +35,9 @@ strings 34
   31 "noise"
   32 "crowd"
   33 "call"
-positions 32
+  34 "false"
+  35 "true"
+positions 81
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -68,6 +70,55 @@ positions 32
   29 71:9 @1943
   30 76:6 @2051
   31 77:9 @2070
+  32 9:13 @349
+  33 11:13 @391
+  34 13:39 @436
+  35 16:8 @489
+  36 17:22 @529
+  37 17:38 @545
+  38 21:24 @616
+  39 21:43 @635
+  40 28:10 @791
+  41 28:17 @798
+  42 28:26 @807
+  43 28:4 @785
+  44 34:12 @912
+  45 34:21 @921
+  46 34:8 @908
+  47 35:14 @940
+  48 35:8 @934
+  49 37:9 @979
+  50 42:17 @1057
+  51 42:26 @1066
+  52 46:9 @1128
+  53 49:12 @1288
+  54 49:21 @1297
+  55 49:35 @1311
+  56 49:53 @1329
+  57 49:63 @1339
+  58 50:19 @1366
+  59 50:27 @1374
+  60 51:17 @1395
+  61 51:30 @1408
+  62 52:9 @1432
+  63 53:9 @1449
+  64 56:17 @1531
+  65 56:25 @1539
+  66 57:17 @1561
+  67 57:28 @1572
+  68 58:42 @1622
+  69 59:23 @1661
+  70 60:23 @1693
+  71 61:17 @1741
+  72 61:25 @1749
+  73 64:16 @1823
+  74 64:29 @1836
+  75 64:23 @1830
+  76 65:14 @1858
+  77 70:15 @1926
+  78 72:37 @1985
+  79 72:44 @1992
+  80 78:9 @2083
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -102,4 +153,53 @@ declarations 32
   29 cue "noise" in 27 at 71:9
   30 area "crowd" in folder at 76:6
   31 cue "call" in 30 at 77:9
-references 0
+references 49
+  0 value "start_coins" from folder at 9:13
+  1 value "false" from folder at 11:13
+  2 value "spice" from 8 at 13:39
+  3 value "n" from 10 at 16:8
+  4 value "n" from 10 at 17:22
+  5 value "n" from 10 at 17:38
+  6 value "measures" from 12 at 21:24
+  7 value "measures" from 12 at 21:43
+  8 answer_key "gate" from folder at 28:10
+  9 answer_area "stall" from folder at 28:17
+  10 answer_area "square" from folder at 28:26
+  11 event "enter" from folder at 28:4
+  12 item "Spice" from 18 at 34:12
+  13 answer_area "stall" from 18 at 34:21
+  14 event "use" from 18 at 34:8
+  15 answer_area "crowd" from 18 at 35:14
+  16 event "near" from 18 at 35:8
+  17 speaker "wren" from 18 at 37:9
+  18 call "price_of" from 23, 1 arguments at 42:17
+  19 item "saffron" from 23 at 42:26
+  20 speaker "wren" from 23 at 46:9
+  21 value "coins" from 23 at 49:12
+  22 value "offer" from 23 at 49:21
+  23 value "asked" from 23 at 49:35
+  24 call "coin_text" from 23, 1 arguments at 49:53
+  25 value "coins" from 23 at 49:63
+  26 target "asked" from 23 at 50:19
+  27 value "true" from 23 at 50:27
+  28 value "carrying" from 23 at 51:17
+  29 item "pepper" from 23 at 51:30
+  30 use "weigh" from 23, 1 arguments at 52:9
+  31 use "play_sound" from 23, 1 arguments at 53:9
+  32 target "coins" from 23 at 56:17
+  33 value "offer" from 23 at 56:25
+  34 target "carrying" from 23 at 57:17
+  35 item "saffron" from 23 at 57:28
+  36 value "asked" from 23 at 58:42
+  37 value "coins" from 23 at 59:23
+  38 speaker "wren" from 23 at 60:23
+  39 target "offer" from 23 at 61:17
+  40 value "offer" from 23 at 61:25
+  41 go "square" from 23 at 64:16
+  42 item "pepper" from 23 at 64:29
+  43 setting "who" from 23, of 41 at 64:23
+  44 with "wren"."aside" from 23 at 65:14
+  45 item "saffron" from 27 at 70:15
+  46 value "who" from 27 at 72:37
+  47 item "pepper" from 27 at 72:44
+  48 speaker "wren" from 30 at 78:9

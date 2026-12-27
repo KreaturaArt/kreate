@@ -1,21 +1,49 @@
 unit "stair/depths/depths.krt"
 source 1231 bytes, hash 0x961d6dcb734c7349
-strings 6
+strings 14
   0 ""
   1 "stair/depths/depths.krt"
   2 "bell_room"
   3 "bell"
   4 "hidden_door"
   5 "below"
-positions 4
+  6 "has_relic"
+  7 "drowned_bell"
+  8 "relics"
+  9 "name"
+  10 "choose_card"
+  11 "remove"
+  12 "lose_hp"
+  13 "morrow"
+positions 14
   0 8:6 @387
   1 10:5 @402
   2 30:6 @1051
   3 32:5 @1068
+  4 12:8 @480
+  5 12:18 @490
+  6 12:41 @513
+  7 15:15 @612
+  8 15:25 @622
+  9 17:12 @713
+  10 19:9 @779
+  11 19:21 @791
+  12 23:9 @933
+  13 34:5 @1172
 diagnostics 0, 0 dropped
 declarations 4
   0 area "bell_room" in folder at 8:6
   1 cue "bell" in 0 at 10:5
   2 area "hidden_door" in folder at 30:6
   3 cue "below" in 2 at 32:5
-references 0
+references 10
+  0 use "has_relic" from 0, 1 arguments at 12:8
+  1 item "drowned_bell" from 0 at 12:18
+  2 value "relics"."drowned_bell"."name" from 0 at 12:41
+  3 call "has_relic" from 0, 1 arguments at 15:15
+  4 item "drowned_bell" from 0 at 15:25
+  5 go "hidden_door" from 0 at 17:12
+  6 use "choose_card" from 0, 1 arguments at 19:9
+  7 item "remove" from 0 at 19:21
+  8 use "lose_hp" from 0, 1 arguments at 23:9
+  9 speaker "morrow" from 2 at 34:5

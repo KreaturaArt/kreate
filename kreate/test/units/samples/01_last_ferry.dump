@@ -21,7 +21,7 @@ strings 20
   17 "cabin"
   18 "arrive"
   19 "docking"
-positions 18
+positions 36
   0 35:6 @1783
   1 40:5 @1961
   2 50:5 @2401
@@ -40,6 +40,24 @@ positions 18
   15 180:5 @7172
   16 196:6 @7597
   17 198:5 @7609
+  18 51:66 @2478
+  19 54:58 @2586
+  20 56:12 @2655
+  21 61:12 @2868
+  22 67:15 @3166
+  23 90:22 @3959
+  24 96:12 @4203
+  25 131:12 @5475
+  26 137:15 @5644
+  27 152:11 @6139
+  28 153:11 @6283
+  29 167:12 @6914
+  30 170:22 @6980
+  31 172:12 @7057
+  32 185:12 @7318
+  33 191:12 @7564
+  34 202:8 @7762
+  35 202:32 @7786
 diagnostics 0, 0 dropped
 declarations 18
   0 area "harbour" in folder at 35:6
@@ -60,4 +78,22 @@ declarations 18
   15 cue "cabin" in 14 at 180:5
   16 area "arrive" in folder at 196:6
   17 cue "docking" in 16 at 198:5
-references 0
+references 18
+  0 history "booth" from 0 at 51:66
+  1 history "booth" from 0 at 54:58
+  2 go "clerk" from 0 at 56:12
+  3 go "pier" from 0 at 61:12
+  4 value "pier"."gulls" from 0 at 67:15
+  5 history "look" from 4 at 90:22
+  6 go "harbour" from 4 at 96:12
+  7 go "boarding" from 8 at 131:12
+  8 value "harbour"."wander" from 8 at 137:15
+  9 value "harbour"."wander" from 11 at 152:11
+  10 value "pier"."gulls" from 11 at 153:11
+  11 go "below" from 11 at 167:12
+  12 history "rail" from 11 at 170:22
+  13 go "arrive" from 11 at 172:12
+  14 go "arrive" from 14 at 185:12
+  15 go "boarding" from 14 at 191:12
+  16 value "clerk"."ticket" from 16 at 202:8
+  17 history "boarding"."rail" from 16 at 202:32

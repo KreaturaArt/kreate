@@ -1,6 +1,6 @@
 unit "story/fair/fair.krt"
 source 12796 bytes, hash 0x45182401a217d993
-strings 53
+strings 64
   0 ""
   1 "story/fair/fair.krt"
   2 "FairGoods"
@@ -54,7 +54,18 @@ strings 53
   50 "coll_tent"
   51 "pip_at_fair"
   52 "wren_at_fair"
-positions 62
+  53 "carrying"
+  54 "take"
+  55 "coins"
+  56 "give"
+  57 "harbour"
+  58 "pip"
+  59 "market"
+  60 "wren"
+  61 "asked_tip"
+  62 "ribbon"
+  63 "sided"
+positions 208
   0 14:6 @802
   1 14:17 @813
   2 15:6 @886
@@ -117,6 +128,152 @@ positions 62
   59 321:5 @11845
   60 340:6 @12564
   61 342:5 @12582
+  62 21:47 @1159
+  63 28:10 @1325
+  64 28:17 @1332
+  65 28:28 @1343
+  66 28:4 @1319
+  67 29:8 @1385
+  68 29:15 @1392
+  69 29:26 @1403
+  70 29:4 @1381
+  71 40:11 @1742
+  72 49:41 @1892
+  73 49:65 @1916
+  74 52:19 @2043
+  75 52:32 @2056
+  76 53:13 @2077
+  77 53:18 @2082
+  78 67:11 @2577
+  79 67:24 @2590
+  80 67:4 @2570
+  81 73:8 @2736
+  82 74:8 @2831
+  83 74:20 @2843
+  84 75:8 @2920
+  85 85:14 @3170
+  86 85:25 @3181
+  87 85:8 @3164
+  88 91:5 @3270
+  89 92:5 @3332
+  90 96:15 @3482
+  91 96:33 @3500
+  92 97:11 @3590
+  93 104:50 @3921
+  94 104:74 @3945
+  95 105:15 @3989
+  96 105:24 @3998
+  97 106:15 @4026
+  98 107:9 @4100
+  99 107:17 @4108
+  100 108:9 @4130
+  101 108:14 @4135
+  102 109:12 @4156
+  103 109:36 @4180
+  104 109:60 @4204
+  105 110:27 @4272
+  106 110:51 @4296
+  107 110:91 @4336
+  108 111:19 @4362
+  109 111:41 @4384
+  110 116:27 @4619
+  111 117:24 @4655
+  112 117:39 @4670
+  113 117:60 @4691
+  114 118:15 @4727
+  115 118:43 @4755
+  116 119:9 @4802
+  117 122:9 @4858
+  118 126:9 @5087
+  119 129:17 @5234
+  120 133:25 @5479
+  121 135:25 @5614
+  122 137:17 @5666
+  123 144:27 @5980
+  124 145:17 @6018
+  125 147:27 @6150
+  126 148:17 @6188
+  127 154:9 @6437
+  128 167:11 @6812
+  129 170:5 @6927
+  130 171:5 @6992
+  131 172:5 @7053
+  132 175:13 @7140
+  133 176:13 @7202
+  134 178:13 @7271
+  135 179:13 @7338
+  136 182:13 @7475
+  137 183:13 @7507
+  138 186:5 @7622
+  139 187:5 @7683
+  140 197:14 @7849
+  141 197:25 @7860
+  142 197:8 @7843
+  143 203:15 @7952
+  144 203:31 @7968
+  145 204:11 @8047
+  146 206:8 @8131
+  147 206:38 @8161
+  148 206:53 @8176
+  149 206:63 @8186
+  150 211:9 @8307
+  151 212:9 @8365
+  152 215:15 @8438
+  153 216:9 @8461
+  154 229:14 @8685
+  155 229:8 @8679
+  156 230:14 @8707
+  157 230:8 @8701
+  158 236:15 @8770
+  159 236:30 @8785
+  160 239:19 @8932
+  161 240:13 @8955
+  162 244:21 @9129
+  163 246:21 @9218
+  164 259:11 @9549
+  165 260:15 @9580
+  166 261:11 @9621
+  167 262:11 @9668
+  168 266:15 @9748
+  169 267:11 @9802
+  170 268:11 @9855
+  171 278:14 @10068
+  172 278:8 @10062
+  173 285:15 @10215
+  174 285:32 @10232
+  175 286:20 @10296
+  176 286:37 @10313
+  177 287:11 @10385
+  178 290:13 @10495
+  179 291:16 @10627
+  180 291:42 @10653
+  181 295:31 @10870
+  182 296:21 @10913
+  183 298:31 @11053
+  184 299:21 @11096
+  185 315:9 @11687
+  186 315:23 @11701
+  187 315:4 @11682
+  188 316:9 @11721
+  189 316:23 @11735
+  190 316:4 @11716
+  191 322:8 @11858
+  192 322:31 @11881
+  193 323:11 @11967
+  194 326:19 @12103
+  195 326:32 @12116
+  196 327:13 @12137
+  197 327:18 @12142
+  198 328:13 @12164
+  199 330:19 @12312
+  200 330:32 @12325
+  201 331:13 @12345
+  202 331:18 @12350
+  203 332:13 @12371
+  204 343:8 @12595
+  205 343:24 @12611
+  206 343:31 @12618
+  207 344:11 @12710
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "FairGoods" in folder at 14:6
@@ -181,4 +338,150 @@ declarations 62
   59 cue "hello" in 58 at 321:5
   60 area "wren_at_fair" in folder at 340:6
   61 cue "hello" in 60 at 342:5
-references 0
+references 146
+  0 history "fenn_stall"."haggled" from 5 at 21:47
+  1 answer_key "gate" from folder at 28:10
+  2 answer_area "quarrel" from folder at 28:17
+  3 answer_area "gate_walk" from folder at 28:28
+  4 event "enter" from folder at 28:4
+  5 answer_key "board" from folder at 29:8
+  6 item "lantern" from folder at 29:15
+  7 answer_area "board_read" from folder at 29:26
+  8 event "use" from folder at 29:4
+  9 value "fireworks_show" from 10 at 40:11
+  10 value "lantern_price" from 13 at 49:41
+  11 value "lantern_price" from 13 at 49:65
+  12 value "carrying" from 13 at 52:19
+  13 item "lantern" from 13 at 52:32
+  14 use "take" from 13, 1 arguments at 53:13
+  15 item "lantern" from 13 at 53:18
+  16 item "fireworks" from folder at 67:11
+  17 answer_area "fireworks_show" from folder at 67:24
+  18 event "happen" from folder at 67:4
+  19 value "fenn_stall"."promised_wave" from 17 at 73:8
+  20 value "fenn_stall" from 17 at 74:8
+  21 speaker "fenn" from 17 at 74:20
+  22 value "board_read"."pinned_wish" from 17 at 75:8
+  23 answer_area "quarrel" from 19 at 85:14
+  24 answer_area "fenn_stall" from 19 at 85:25
+  25 event "talk" from 19 at 85:8
+  26 speaker "fenn" from 22 at 91:5
+  27 speaker "fenn" from 22 at 92:5
+  28 history "fenn_stall" from 22 at 96:15
+  29 speaker "fenn" from 22 at 96:33
+  30 speaker "fenn" from 22 at 97:11
+  31 value "lantern_price" from 22 at 104:50
+  32 value "lantern_price" from 22 at 104:74
+  33 value "coins" from 22 at 105:15
+  34 value "lantern_price" from 22 at 105:24
+  35 speaker "fenn" from 22 at 106:15
+  36 target "coins" from 22 at 107:9
+  37 value "lantern_price" from 22 at 107:17
+  38 use "give" from 22, 1 arguments at 108:9
+  39 item "lantern" from 22 at 108:14
+  40 value "coins" from 22 at 109:12
+  41 value "lantern_price" from 22 at 109:36
+  42 value "lantern_price" from 22 at 109:60
+  43 value "lantern_price" from 22 at 110:27
+  44 value "lantern_price" from 22 at 110:51
+  45 value "coins" from 22 at 110:91
+  46 history "bought_lantern" from 22 at 111:19
+  47 speaker "fenn" from 22 at 111:41
+  48 history "haggled" from 22 at 116:27
+  49 history "haggled" from 22 at 117:24
+  50 speaker "fenn" from 22 at 117:39
+  51 value "lantern_price" from 22 at 117:60
+  52 speaker "fenn" from 22 at 118:15
+  53 value "lantern_price" from 22 at 118:43
+  54 target "permit_feud" from 22 at 119:9
+  55 speaker "fenn" from 22 at 122:9
+  56 speaker "fenn" from 22 at 126:9
+  57 speaker "fenn" from 22 at 129:17
+  58 speaker "fenn" from 22 at 133:25
+  59 speaker "fenn" from 22 at 135:25
+  60 speaker "fenn" from 22 at 137:17
+  61 value "coll_tent"."asked_white" from 22 at 144:27
+  62 speaker "fenn" from 22 at 145:17
+  63 value "coll_tent"."asked_where" from 22 at 147:27
+  64 speaker "fenn" from 22 at 148:17
+  65 speaker "fenn" from 22 at 154:9
+  66 value "permit_feud" from 31 at 167:11
+  67 speaker "ada" from 31 at 170:5
+  68 speaker "fenn" from 31 at 171:5
+  69 speaker "ada" from 31 at 172:5
+  70 speaker "fenn" from 31 at 175:13
+  71 speaker "ada" from 31 at 176:13
+  72 speaker "ada" from 31 at 178:13
+  73 speaker "fenn" from 31 at 179:13
+  74 speaker "fenn" from 31 at 182:13
+  75 speaker "ada" from 31 at 183:13
+  76 speaker "coll" from 31 at 186:5
+  77 target "permit_feud" from 31 at 187:5
+  78 answer_area "quarrel" from 33 at 197:14
+  79 answer_area "ada_gate" from 33 at 197:25
+  80 event "talk" from 33 at 197:8
+  81 history "ada_gate" from 36 at 203:15
+  82 speaker "ada" from 36 at 203:31
+  83 speaker "ada" from 36 at 204:11
+  84 value "fenn_stall"."bought_lantern" from 36 at 206:8
+  85 value "carrying" from 36 at 206:38
+  86 item "lantern" from 36 at 206:53
+  87 speaker "ada" from 36 at 206:63
+  88 speaker "ada" from 36 at 211:9
+  89 target "permit_feud" from 36 at 212:9
+  90 value "fireworks_show" from 36 at 215:15
+  91 speaker "ada" from 36 at 216:9
+  92 answer_area "tam_show" from 39 at 229:14
+  93 event "talk" from 39 at 229:8
+  94 answer_area "tam_calls" from 39 at 230:14
+  95 event "near" from 39 at 230:8
+  96 history "tam_show" from 43 at 236:15
+  97 speaker "tam" from 43 at 236:30
+  98 value "coins" from 43 at 239:19
+  99 target "coins" from 43 at 240:13
+  100 speaker "tam" from 43 at 244:21
+  101 speaker "tam" from 43 at 246:21
+  102 value "tam_show"."laughed" from 46 at 259:11
+  103 speaker "tam" from 46 at 260:15
+  104 speaker "tam" from 46 at 261:11
+  105 speaker "tam" from 46 at 262:11
+  106 speaker "tam" from 46 at 266:15
+  107 speaker "tam" from 46 at 267:11
+  108 speaker "tam" from 46 at 268:11
+  109 answer_area "coll_tent" from 49 at 278:14
+  110 event "talk" from 49 at 278:8
+  111 history "coll_tent" from 52 at 285:15
+  112 speaker "coll" from 52 at 285:32
+  113 history "coll_tent" from 52 at 286:20
+  114 speaker "coll" from 52 at 286:37
+  115 speaker "coll" from 52 at 287:11
+  116 speaker "coll" from 52 at 290:13
+  117 value "fenn_stall"."promised_wave" from 52 at 291:16
+  118 speaker "coll" from 52 at 291:42
+  119 value "fenn_stall"."asked_white" from 52 at 295:31
+  120 speaker "coll" from 52 at 296:21
+  121 value "fenn_stall"."asked_where" from 52 at 298:31
+  122 speaker "coll" from 52 at 299:21
+  123 answer_key "harbour"."pip" from folder at 315:9
+  124 answer_area "pip_at_fair" from folder at 315:23
+  125 event "talk" from folder at 315:4
+  126 answer_key "market"."wren" from folder at 316:9
+  127 answer_area "wren_at_fair" from folder at 316:23
+  128 event "talk" from folder at 316:4
+  129 value "harbour"."pip"."asked_tip" from 58 at 322:8
+  130 speaker "harbour"."pip" from 58 at 322:31
+  131 speaker "harbour"."pip" from 58 at 323:11
+  132 value "carrying" from 58 at 326:19
+  133 item "lantern" from 58 at 326:32
+  134 use "take" from 58, 1 arguments at 327:13
+  135 item "lantern" from 58 at 327:18
+  136 speaker "harbour"."pip" from 58 at 328:13
+  137 value "carrying" from 58 at 330:19
+  138 item "ribbon" from 58 at 330:32
+  139 use "take" from 58, 1 arguments at 331:13
+  140 item "ribbon" from 58 at 331:18
+  141 speaker "harbour"."pip" from 58 at 332:13
+  142 value "market"."sided" from 60 at 343:8
+  143 item "wren" from 60 at 343:24
+  144 speaker "market"."wren" from 60 at 343:31
+  145 speaker "market"."wren" from 60 at 344:11

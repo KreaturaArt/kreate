@@ -1,6 +1,6 @@
 unit "story/harbour/pip.krt"
 source 2320 bytes, hash 0x1e2a2fc9e7995500
-strings 8
+strings 9
   0 ""
   1 "story/harbour/pip.krt"
   2 "pip"
@@ -9,13 +9,18 @@ strings 8
   5 "wave"
   6 "at_market"
   7 "asked_tip"
-positions 6
+  8 "talk_mara"
+positions 10
   0 28:11 @1548
   1 30:11 @1572
   2 34:9 @1711
   3 38:12 @1811
   4 44:9 @2041
   5 48:12 @2153
+  6 35:22 @1745
+  7 39:13 @1848
+  8 45:15 @2070
+  9 49:13 @2200
 diagnostics 0, 0 dropped
 declarations 6
   0 character "pip" in folder at 28:11
@@ -24,4 +29,8 @@ declarations 6
   3 option "wave" in 0 at 38:12
   4 cue "at_market" in 0 at 44:9
   5 option "asked_tip" in 0 at 48:12
-references 0
+references 4
+  0 history "talk_mara" from 0 at 35:22
+  1 speaker "pip" from 0 at 39:13
+  2 value "wave" from 0 at 45:15
+  3 speaker "pip" from 0 at 49:13

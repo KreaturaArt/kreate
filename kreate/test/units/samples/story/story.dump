@@ -13,7 +13,7 @@ strings 12
   9 "give"
   10 "what"
   11 "take"
-positions 11
+positions 16
   0 48:5 @2840
   1 54:6 @3144
   2 54:13 @3151
@@ -25,6 +25,11 @@ positions 11
   8 60:21 @3414
   9 64:16 @3468
   10 64:21 @3473
+  11 55:16 @3200
+  12 61:5 @3424
+  13 61:16 @3435
+  14 65:5 @3483
+  15 65:16 @3494
 diagnostics 0, 0 dropped
 declarations 11
   0 variable "coins" in folder at 48:5
@@ -38,4 +43,9 @@ declarations 11
   8 parameter "what" in 7 at 60:21
   9 routine "take" in folder at 64:16
   10 parameter "what" in 9 at 64:21
-references 0
+references 5
+  0 item "ribbon" from folder at 55:16
+  1 target "carrying" from 7 at 61:5
+  2 value "what" from 7 at 61:16
+  3 target "carrying" from 9 at 65:5
+  4 value "what" from 9 at 65:16

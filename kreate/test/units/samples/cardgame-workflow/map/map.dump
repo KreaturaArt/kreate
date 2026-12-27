@@ -1,6 +1,6 @@
 unit "cardgame-workflow/map/map.krt"
 source 3372 bytes, hash 0x804245af06cf8e1a
-strings 17
+strings 33
   0 ""
   1 "cardgame-workflow/map/map.krt"
   2 "fires_rested"
@@ -18,7 +18,23 @@ strings 17
   14 "glade"
   15 "campfire"
   16 "fire"
-positions 15
+  17 "OutcomeId"
+  18 "cost_candles"
+  19 "node_entered"
+  20 "hollis"
+  21 "pay_ferryman"
+  22 "cost_gold"
+  23 "affords"
+  24 "apply"
+  25 "swim_across"
+  26 "take_lantern_moth"
+  27 "card_count"
+  28 "lantern_moth"
+  29 "deck_count"
+  30 "sell_the_lantern"
+  31 "gain_gold"
+  32 "rest_by_fire"
+positions 53
   0 13:5 @777
   1 17:10 @942
   2 17:15 @947
@@ -34,6 +50,44 @@ positions 15
   12 72:5 @2686
   13 86:6 @3120
   14 88:5 @3141
+  15 17:19 @951
+  16 17:36 @968
+  17 17:62 @994
+  18 25:11 @1424
+  19 25:27 @1440
+  20 25:4 @1417
+  21 28:16 @1482
+  22 31:11 @1510
+  23 31:19 @1518
+  24 32:15 @1539
+  25 33:11 @1579
+  26 37:11 @1653
+  27 37:19 @1661
+  28 38:5 @1671
+  29 42:15 @1773
+  30 43:11 @1803
+  31 55:29 @2069
+  32 56:15 @2114
+  33 56:23 @2122
+  34 58:9 @2201
+  35 58:15 @2207
+  36 60:29 @2284
+  37 60:34 @2289
+  38 61:9 @2313
+  39 61:15 @2319
+  40 76:9 @2805
+  41 76:15 @2811
+  42 78:21 @2900
+  43 78:32 @2911
+  44 78:47 @2926
+  45 78:58 @2937
+  46 79:44 @3002
+  47 80:9 @3045
+  48 80:15 @3051
+  49 90:8 @3195
+  50 93:9 @3291
+  51 94:9 @3316
+  52 94:15 @3322
 diagnostics 0, 0 dropped
 declarations 15
   0 variable "fires_rested" in folder at 13:5
@@ -51,4 +105,42 @@ declarations 15
   12 cue "glade" in 11 at 72:5
   13 area "campfire" in folder at 86:6
   14 cue "fire" in 13 at 88:5
-references 0
+references 38
+  0 parameter_type "OutcomeId" from 1 at 17:19
+  1 value "it"."cost_candles" from 1 at 17:36
+  2 value "it"."cost_candles" from 1 at 17:62
+  3 item "node_entered" from folder at 25:11
+  4 answer_area "arrival" from folder at 25:27
+  5 event "happen" from folder at 25:4
+  6 item "fight" from 4 at 28:16
+  7 value "kind" from 4 at 31:11
+  8 item "fight" from 4 at 31:19
+  9 speaker "hollis" from 4 at 32:15
+  10 speaker "hollis" from 4 at 33:11
+  11 value "kind" from 4 at 37:11
+  12 item "boss" from 4 at 37:19
+  13 speaker "hollis" from 4 at 38:5
+  14 speaker "hollis" from 4 at 42:15
+  15 speaker "hollis" from 4 at 43:11
+  16 item "pay_ferryman"."cost_gold" from 9 at 55:29
+  17 call "affords" from 9, 1 arguments at 56:15
+  18 item "pay_ferryman" from 9 at 56:23
+  19 use "apply" from 9, 1 arguments at 58:9
+  20 item "pay_ferryman" from 9 at 58:15
+  21 call "lost" from 9, 1 arguments at 60:29
+  22 item "swim_across" from 9 at 60:34
+  23 use "apply" from 9, 1 arguments at 61:9
+  24 item "swim_across" from 9 at 61:15
+  25 use "apply" from 11, 1 arguments at 76:9
+  26 item "take_lantern_moth" from 11 at 76:15
+  27 call "card_count" from 11, 2 arguments at 78:21
+  28 item "lantern_moth" from 11 at 78:32
+  29 call "deck_count" from 11, 1 arguments at 78:47
+  30 item "lantern_moth" from 11 at 78:58
+  31 item "sell_the_lantern"."gain_gold" from 11 at 79:44
+  32 use "apply" from 11, 1 arguments at 80:9
+  33 item "sell_the_lantern" from 11 at 80:15
+  34 value "fires_rested" from 13 at 90:8
+  35 target "fires_rested" from 13 at 93:9
+  36 use "apply" from 13, 1 arguments at 94:9
+  37 item "rest_by_fire" from 13 at 94:15
