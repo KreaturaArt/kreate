@@ -62,13 +62,13 @@ declarations 4
   3 cue "below" in 2 at 32:5
 references 10
   0 call "has_relic" from 0, 1 arguments at 12:8
-  1 item "drowned_bell" from 0 at 12:18
+  1 item "drowned_bell" from 0, argument 0 at 12:18
   2 value "relics"."drowned_bell"."name" from 0 at 12:41
   3 call "has_relic" from 0, 1 arguments at 15:15
-  4 item "drowned_bell" from 0 at 15:25
+  4 item "drowned_bell" from 0, argument 0 at 15:25
   5 go "hidden_door" from 0 at 17:12
   6 use "choose_card" from 0, 1 arguments at 19:9
-  7 item "remove" from 0 at 19:21
+  7 item "remove" from 0, argument 0 at 19:21
   8 use "lose_hp" from 0, 1 arguments at 23:9
   9 speaker "morrow" from 2 at 34:5
 variables 0

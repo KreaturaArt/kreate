@@ -84,11 +84,11 @@ references 93
     50:32 value embers_rests -> variable 43
     50:77 call card_name -> function 14
     50:87 value chosen -> variable 2
-    51:19 use lose_card -> routine 8
+    51:19 branch_use lose_card -> routine 8
     51:29 value chosen -> variable 2
     52:18 call card_name -> function 14
     52:28 value chosen -> variable 2
-    53:19 use strengthen -> routine 10
+    53:19 branch_use strengthen -> routine 10
     53:30 value chosen -> variable 2
     54:21 call card_count -> function 16
     54:32 value chosen -> variable 2

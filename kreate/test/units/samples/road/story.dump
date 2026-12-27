@@ -169,7 +169,7 @@ declarations 26
 references 39
   0 value "cards" from 1 at 38:35
   1 value "kind" from 1 at 38:42
-  2 parameter_type "OutcomeId" from 4 at 47:31
+  2 parameter_type "OutcomeId" from 4, of 5 at 47:31
   3 item "run_begins" from folder at 58:11
   4 answer_area "run_begins" from folder at 58:25
   5 event "happen" from folder at 58:4
@@ -213,7 +213,7 @@ variables 3
 enums 0
 items 0
 functions 2
-  0 decl 1 "card_name" parameters 1 value code 1+4
+  0 decl 1 "card_name" inputs parameters 1 value code 1+4
   1 decl 3 "gold" extern parameters 0 value code 5+1
 arms 0
 routines 1

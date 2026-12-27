@@ -107,7 +107,11 @@ fn write_references(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Err
         }
         switch (reference.form_of()) {
             .value => if (reference.detail == 1) try writer.writeAll(", quoted"),
-            .call, .use => try writer.print(", {d} arguments", .{reference.detail}),
+            .call, .use, .branch_use => try writer.print(", {d} arguments", .{reference.detail}),
+            .item => if (reference.detail > 0) {
+                try writer.print(", argument {d}", .{reference.detail - 1});
+            },
+            .parameter_type => try writer.print(", of {d}", .{reference.detail}),
             .setting => try writer.print(", of {d}", .{reference.detail}),
             else => assert(reference.detail == 0),
         }

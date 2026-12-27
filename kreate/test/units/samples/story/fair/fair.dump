@@ -651,7 +651,7 @@ references 146
   12 value "carrying" from 13 at 52:19
   13 item "lantern" from 13 at 52:32
   14 use "take" from 13, 1 arguments at 53:13
-  15 item "lantern" from 13 at 53:18
+  15 item "lantern" from 13, argument 0 at 53:18
   16 item "fireworks" from folder at 67:11
   17 answer_area "fireworks_show" from folder at 67:24
   18 event "happen" from folder at 67:4
@@ -675,7 +675,7 @@ references 146
   36 target "coins" from 22 at 107:9
   37 value "lantern_price" from 22 at 107:17
   38 use "give" from 22, 1 arguments at 108:9
-  39 item "lantern" from 22 at 108:14
+  39 item "lantern" from 22, argument 0 at 108:14
   40 value "coins" from 22 at 109:12
   41 value "lantern_price" from 22 at 109:36
   42 value "lantern_price" from 22 at 109:60
@@ -771,12 +771,12 @@ references 146
   132 value "carrying" from 58 at 326:19
   133 item "lantern" from 58 at 326:32
   134 use "take" from 58, 1 arguments at 327:13
-  135 item "lantern" from 58 at 327:18
+  135 item "lantern" from 58, argument 0 at 327:18
   136 speaker "harbour"."pip" from 58 at 328:13
   137 value "carrying" from 58 at 330:19
   138 item "ribbon" from 58 at 330:32
   139 use "take" from 58, 1 arguments at 331:13
-  140 item "ribbon" from 58 at 331:18
+  140 item "ribbon" from 58, argument 0 at 331:18
   141 speaker "harbour"."pip" from 58 at 332:13
   142 value "market"."sided" from 60 at 343:8
   143 item "wren" from 60 at 343:24

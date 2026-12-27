@@ -83,7 +83,7 @@ declarations 12
   10 area "attempt_lost" in folder at 66:6
   11 cue "lost" in 10 at 68:5
 references 17
-  0 parameter_type "CardKind" from 1 at 38:27
+  0 parameter_type "CardKind" from 1, of 2 at 38:27
   1 value "n" from 1 at 38:46
   2 value "n" from 1 at 38:61
   3 value "kind"."plural" from 1 at 38:64
@@ -105,7 +105,7 @@ variables 1
 enums 0
 items 0
 functions 1
-  0 decl 1 "card_count" parameters 2 value code 5+1
+  0 decl 1 "card_count" inputs parameters 2 value code 5+1
 arms 0
 routines 0
 cues 2

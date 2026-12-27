@@ -306,7 +306,8 @@ test "the functions', arms' and routines' faults" {
     // A function's words: declaration, flags, parameters, value, then arms (start, count).
     try expect_table_faults(image, &.{
         .{ .table = .functions, .record = 0, .word = 0, .value = 5 }, // a routine
-        .{ .table = .functions, .record = 0, .word = 1, .value = 4 }, // an unknown flag
+        .{ .table = .functions, .record = 0, .word = 1, .value = 8 }, // an unknown flag
+        .{ .table = .functions, .record = 0, .word = 1, .value = 0 }, // parameters, no `( … )`
         .{ .table = .functions, .record = 0, .word = 2, .value = 3 }, // `g` as a parameter
         .{ .table = .functions, .record = 0, .word = 6, .value = 1 }, // arms without a table
         .{ .table = .functions, .record = 1, .word = 5, .value = 1 }, // not where arms start
@@ -582,6 +583,42 @@ test "the references' faults: form, path, scope, detail, position" {
         .{ .offset = at + 24 + 16, .word = 1 }, // a setting of itself
         .{ .offset = at, .word = 0 }, // a value, so the setting has no `go`
         .{ .offset = names_at, .word = 99 }, // a name past the strings
+    };
+    for (cases) |case| {
+        @memcpy(fresh, image);
+        put_word(fresh, case.offset, case.word);
+        try testing.expectError(error.InvalidReference, load(fresh));
+    }
+}
+
+test "the faults of an argument's and a typed parameter's details" {
+    const typed_source = "enum E: .a\nfunction f(k: .E) = k\nvar x = f(.a)\nvar y = .a\n";
+    const unit = try build_testing.build("a.krt", typed_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    const fresh = image_buffer[image.len..][0..image.len];
+    const at: u32 = @intCast(section_start(image, 5));
+    var typed: ?u32 = null;
+    var argument: ?u32 = null;
+    var alone: ?u32 = null;
+    for (unit.references, 0..) |reference, index| {
+        const offset: u32 = at + @as(u32, @intCast(index)) * 24 + 16;
+        switch (reference.form_of()) {
+            .parameter_type => typed = offset,
+            .item => if (reference.detail == 1) {
+                argument = offset;
+            } else {
+                alone = offset;
+            },
+            else => {},
+        }
+    }
+    const cases = [_]struct { offset: u32, word: u32 }{
+        .{ .offset = typed.?, .word = 0 }, // the enum, no parameter
+        .{ .offset = typed.?, .word = 99 }, // past the declarations
+        .{ .offset = argument.?, .word = 2 }, // past the call's one argument
+        .{ .offset = alone.?, .word = 1 }, // an argument of no call
     };
     for (cases) |case| {
         @memcpy(fresh, image);

@@ -111,18 +111,18 @@ references 16
   1 value "gold" from 0 at 15:15
   2 value "outcomes"."pay_toll"."cost_gold" from 0 at 15:23
   3 use "apply" from 0, 1 arguments at 17:9
-  4 item "pay_toll" from 0 at 17:15
+  4 item "pay_toll" from 0, argument 0 at 17:15
   5 value "outcomes"."wade_across"."cost_hp" from 0 at 19:44
   6 use "apply" from 0, 1 arguments at 20:9
-  7 item "wade_across" from 0 at 20:15
+  7 item "wade_across" from 0, argument 0 at 20:15
   8 use "apply" from 2, 1 arguments at 32:9
-  9 item "take_coin" from 2 at 32:15
+  9 item "take_coin" from 2, argument 0 at 32:15
   10 speaker "cartographer" from 4 at 44:5
   11 use "apply" from 4, 1 arguments at 47:9
-  12 item "offer_card" from 4 at 47:15
+  12 item "offer_card" from 4, argument 0 at 47:15
   13 value "outcomes"."rest_by_fire"."gain_hp" from 6 at 59:34
   14 use "apply" from 6, 1 arguments at 60:9
-  15 item "rest_by_fire" from 6 at 60:15
+  15 item "rest_by_fire" from 6, argument 0 at 60:15
 variables 0
 enums 0
 items 0

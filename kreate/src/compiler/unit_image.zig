@@ -34,8 +34,9 @@ pub const magic = "KREATEUN";
 /// 10: the structure tables, with variables, enums and items. 11: functions, arms, routines.
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
-/// 16: rows. 17: story notes.
-pub const format_version: u32 = 17;
+/// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
+/// details of an item argument and a typed parameter.
+pub const format_version: u32 = 18;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -647,6 +648,16 @@ fn check_declarations(unit: *const Unit) Fault!void {
     }
 }
 
+/// Whether a typed parameter's detail is its parameter's declaration: or none, in a unit with
+/// diagnostics, whose parameter may have none.
+fn parameter_fits(unit: *const Unit, detail: u32) bool {
+    assert(unit.declarations.len <= std.math.maxInt(u32));
+    const none = @backingInt(unit_module.DeclarationIndex.none);
+    if (detail == none) return unit.diagnostics.len > 0;
+    if (detail >= unit.declarations.len) return false;
+    return unit.declarations[detail].kind == @backingInt(unit_module.DeclarationKind.parameter);
+}
+
 /// Each reference has a known form, a path of names in range that follows the one before it,
 /// a lookup scope or none, a position in range, and a detail its form allows. The paths use
 /// every name.
@@ -654,6 +665,9 @@ fn check_references(unit: *const Unit) Fault!void {
     const references = unit.references;
     assert(references.len <= std.math.maxInt(u32));
     var names_used: u32 = 0;
+    // The call or use whose item arguments may follow, and the place of the last of them.
+    var arguments_call: ?u32 = null;
+    var arguments_place: u32 = 0;
     for (references, 0..) |reference, index| {
         const form = std.enums.fromInt(unit_module.ReferenceForm, reference.form) orelse {
             return error.InvalidReference;
@@ -676,12 +690,30 @@ fn check_references(unit: *const Unit) Fault!void {
         const detail_fits = switch (form) {
             .value => reference.detail <= 1,
             // An argument takes a byte of the source at least.
-            .call, .use => reference.detail <= unit.source_bytes,
+            .call, .use, .branch_use => reference.detail <= unit.source_bytes,
             .setting => reference.detail < index and
                 references[reference.detail].form == @backingInt(unit_module.ReferenceForm.go),
+            .item => reference.detail == 0 or if (arguments_call) |call|
+                reference.detail > arguments_place and reference.detail <= references[call].detail
+            else
+                false,
+            .parameter_type => parameter_fits(unit, reference.detail),
             else => reference.detail == 0,
         };
         if (!detail_fits) return error.InvalidReference;
+        // A call's or use's item arguments follow it, in their order.
+        switch (form) {
+            .call, .use, .branch_use => {
+                arguments_call = @intCast(index);
+                arguments_place = 0;
+            },
+            .item => if (reference.detail > 0) {
+                arguments_place = reference.detail;
+            } else {
+                arguments_call = null;
+            },
+            else => arguments_call = null,
+        }
     }
     if (names_used != unit.reference_names.len) return error.InvalidReference;
     for (unit.reference_names) |name| {

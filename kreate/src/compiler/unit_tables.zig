@@ -71,7 +71,10 @@ pub const FunctionFlags = packed struct(u32) {
     @"extern": bool,
     /// Its value is a table of arms, not one expression.
     table: bool,
-    unused: u30 = 0,
+    /// It is declared with `( … )`, so it is called with them; else it is read like a
+    /// variable (spec §4.4.5).
+    inputs: bool,
+    unused: u29 = 0,
 };
 
 /// `function NAME [params] = value`, or with a table of arms (spec §4.4). Its parameters'

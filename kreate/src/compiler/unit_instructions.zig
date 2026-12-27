@@ -165,7 +165,7 @@ pub fn takes_form(opcode: Opcode, form: unit_module.ReferenceForm) bool {
         .reference => form == .history or form == .folder,
         .call => form == .call,
         .store => form == .target,
-        .run => form == .use,
+        .run => form == .use or form == .branch_use,
         .setting => form == .setting,
         .go => form == .go,
         else => unreachable,

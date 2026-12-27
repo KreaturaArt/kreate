@@ -136,6 +136,10 @@ fn check_functions(unit: *const Unit) Fault!void {
     for (unit.tables.functions) |function| {
         if (!declares(unit, function.declaration, .function)) return error.InvalidFunction;
         if (function.flags.unused != 0) return error.InvalidFunction;
+        // Parameters stand in `( … )`.
+        if (function.parameters_count > 0 and !function.flags.inputs) {
+            return error.InvalidFunction;
+        }
         if (!has_parameters(unit, function.declaration, function.parameters_count)) {
             return error.InvalidFunction;
         }

@@ -168,7 +168,7 @@ declarations 15
   13 area "campfire" in folder at 86:6
   14 cue "fire" in 13 at 88:5
 references 38
-  0 parameter_type "OutcomeId" from 1 at 17:19
+  0 parameter_type "OutcomeId" from 1, of 2 at 17:19
   1 value "it"."cost_candles" from 1 at 17:36
   2 value "it"."cost_candles" from 1 at 17:62
   3 item "node_entered" from folder at 25:11
@@ -186,33 +186,33 @@ references 38
   15 speaker "hollis" from 4 at 43:11
   16 item "pay_ferryman"."cost_gold" from 9 at 55:29
   17 call "affords" from 9, 1 arguments at 56:15
-  18 item "pay_ferryman" from 9 at 56:23
+  18 item "pay_ferryman" from 9, argument 0 at 56:23
   19 use "apply" from 9, 1 arguments at 58:9
-  20 item "pay_ferryman" from 9 at 58:15
+  20 item "pay_ferryman" from 9, argument 0 at 58:15
   21 call "lost" from 9, 1 arguments at 60:29
-  22 item "swim_across" from 9 at 60:34
+  22 item "swim_across" from 9, argument 0 at 60:34
   23 use "apply" from 9, 1 arguments at 61:9
-  24 item "swim_across" from 9 at 61:15
+  24 item "swim_across" from 9, argument 0 at 61:15
   25 use "apply" from 11, 1 arguments at 76:9
-  26 item "take_lantern_moth" from 11 at 76:15
+  26 item "take_lantern_moth" from 11, argument 0 at 76:15
   27 call "card_count" from 11, 2 arguments at 78:21
-  28 item "lantern_moth" from 11 at 78:32
+  28 item "lantern_moth" from 11, argument 0 at 78:32
   29 call "deck_count" from 11, 1 arguments at 78:47
-  30 item "lantern_moth" from 11 at 78:58
+  30 item "lantern_moth" from 11, argument 0 at 78:58
   31 item "sell_the_lantern"."gain_gold" from 11 at 79:44
   32 use "apply" from 11, 1 arguments at 80:9
-  33 item "sell_the_lantern" from 11 at 80:15
+  33 item "sell_the_lantern" from 11, argument 0 at 80:15
   34 value "fires_rested" from 13 at 90:8
   35 target "fires_rested" from 13 at 93:9
   36 use "apply" from 13, 1 arguments at 94:9
-  37 item "rest_by_fire" from 13 at 94:15
+  37 item "rest_by_fire" from 13, argument 0 at 94:15
 variables 2
   0 decl 0 "fires_rested" value code 0+1
   1 decl 5 "kind" value code 4+1
 enums 0
 items 0
 functions 1
-  0 decl 1 "lost" parameters 1 value code 3+1
+  0 decl 1 "lost" inputs parameters 1 value code 3+1
 arms 0
 routines 0
 cues 6

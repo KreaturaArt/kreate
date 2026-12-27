@@ -224,7 +224,7 @@ references 47
   15 event "near" from 18 at 35:8
   16 speaker "wren" from 18 at 37:9
   17 call "price_of" from 23, 1 arguments at 42:17
-  18 item "saffron" from 23 at 42:26
+  18 item "saffron" from 23, argument 0 at 42:26
   19 speaker "wren" from 23 at 46:9
   20 value "coins" from 23 at 49:12
   21 value "offer" from 23 at 49:21
@@ -267,8 +267,8 @@ items 3
   2 decl 3 "clove" = -1
 functions 3
   0 decl 4 "start_coins" parameters 0 value code 0+1
-  1 decl 8 "price_of" parameters 1 value code 4+9
-  2 decl 10 "coin_text" table parameters 1 arms 0+2
+  1 decl 8 "price_of" inputs parameters 1 value code 4+9
+  2 decl 10 "coin_text" table inputs parameters 1 arms 0+2
 arms 2
   0 at 16:5 condition code 15+3 value code 18+1
   1 at 17:5 value code 19+1

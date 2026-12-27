@@ -29,7 +29,7 @@ references 73
     35:9 use heal -> routine 32
     52:9 target pool_looks -> variable 4
     53:31 value pool_looks -> variable 4
-    54:19 use gain_gold -> routine 36
+    54:19 branch_use gain_gold -> routine 36
     56:55 value pool_looks -> variable 4
     73:32 value stake -> function 6
     74:23 value gold -> function 26
@@ -40,7 +40,7 @@ references 73
     77:23 item .pit_brutes -> item 62
     78:20 value won_fight -> function 29
     78:66 value stake -> function 6
-    79:27 use gain_gold -> routine 36
+    79:27 branch_use gain_gold -> routine 36
     79:37 value stake -> function 6
     99:14 answer_area brute_taunts -> area 18
     99:8 event talk -> event talk

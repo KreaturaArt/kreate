@@ -650,8 +650,8 @@ references 215
   61 item "saw_ship" from 48 at 105:36
   62 value "known" from 48 at 105:50
   63 item "ship_signalling" from 48 at 105:62
-  64 use "learn" from 48, 1 arguments at 106:9
-  65 item "ship_signalling" from 48 at 106:15
+  64 branch_use "learn" from 48, 1 arguments at 106:9
+  65 item "ship_signalling" from 48, argument 0 at 106:15
   66 target "lamp" from 49 at 112:5
   67 value "lamp" from 49 at 113:8
   68 item "lit" from 49 at 113:16
@@ -703,7 +703,7 @@ references 215
   114 with "tobin" from 50 at 197:25
   115 with "exits" from 50 at 197:32
   116 use "learn" from 50, 1 arguments at 201:9
-  117 item "heard_bell" from 50 at 201:15
+  117 item "heard_bell" from 50, argument 0 at 201:15
   118 value "here" from 50 at 205:11
   119 item "lamp_room" from 50 at 205:19
   120 value "here" from 50 at 207:18
@@ -748,12 +748,12 @@ references 215
   159 item "lit" from 50 at 243:19
   160 value "known" from 50 at 244:17
   161 item "ship_signalling" from 50 at 244:27
-  162 use "learn" from 50, 1 arguments at 245:19
-  163 item "ship_drifting" from 50 at 245:25
+  162 branch_use "learn" from 50, 1 arguments at 245:19
+  163 item "ship_drifting" from 50, argument 0 at 245:25
   164 value "known" from 50 at 246:17
   165 item "heard_bell" from 50 at 246:27
-  166 use "learn" from 50, 1 arguments at 247:19
-  167 item "saw_ship" from 50 at 247:25
+  166 branch_use "learn" from 50, 1 arguments at 247:19
+  167 item "saw_ship" from 50, argument 0 at 247:25
   168 value "people_here" from 50 at 261:11
   169 call "list_people" from 50, 1 arguments at 262:8
   170 value "people_here" from 50 at 262:20
@@ -842,10 +842,10 @@ items 21
   19 decl 25 "ship_signalling" = 3
   20 decl 26 "ship_drifting" = 4
 functions 6
-  0 decl 39 "people_in" table parameters 1 arms 0+4
+  0 decl 39 "people_in" table inputs parameters 1 arms 0+4
   1 decl 41 "people_here" parameters 0 value code 41+2
-  2 decl 42 "list_people" table parameters 1 arms 4+3
-  3 decl 44 "room_name" parameters 1 value code 69+4
+  2 decl 42 "list_people" table inputs parameters 1 arms 4+3
+  3 decl 44 "room_name" inputs parameters 1 value code 69+4
   4 decl 46 "room_above" parameters 0 value code 73+6
   5 decl 47 "room_below" parameters 0 value code 79+6
 arms 7

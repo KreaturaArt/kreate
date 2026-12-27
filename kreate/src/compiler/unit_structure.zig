@@ -152,7 +152,11 @@ fn add_function(context: *const Context, index: ast.NodeIndex) Error!void {
         if (table) .empty else try lower_value(context, node.data.rhs);
     _ = try builder.add_record(.functions, .{
         .declaration = context.node_declarations[index],
-        .flags = .{ .@"extern" = is_extern(tree, index), .table = table },
+        .flags = .{
+            .@"extern" = is_extern(tree, index),
+            .table = table,
+            .inputs = node.data.lhs != ast.none,
+        },
         .parameters_count = parameters_count(context, index, parameters),
         .value = value,
         .arms = .{ .start = start, .count = builder.records_count(.arms) - start },

@@ -525,7 +525,7 @@ references 143
   60 item "nobody" from 46 at 178:15
   61 item "pepper" from 46 at 180:17
   62 call "price_of" from 46, 1 arguments at 181:17
-  63 item "pepper" from 46 at 181:26
+  63 item "pepper" from 46, argument 0 at 181:26
   64 call "name_of" from 46, 1 arguments at 186:18
   65 value "who" from 46 at 186:26
   66 value "who" from 46 at 187:18
@@ -630,12 +630,12 @@ items 6
   4 decl 6 "pip" = 3
   5 decl 7 "lady_ash" = 4
 functions 10
-  0 decl 17 "base_price" parameters 1 value code 9+4
-  1 decl 19 "price_of" parameters 1 value code 13+9
-  2 decl 21 "coin_text" table parameters 1 arms 0+2
-  3 decl 23 "triangle" table parameters 1 arms 2+2
-  4 decl 25 "spice_name" parameters 1 value code 39+4
-  5 decl 27 "name_of" parameters 1 value code 43+4
+  0 decl 17 "base_price" inputs parameters 1 value code 9+4
+  1 decl 19 "price_of" inputs parameters 1 value code 13+9
+  2 decl 21 "coin_text" table inputs parameters 1 arms 0+2
+  3 decl 23 "triangle" table inputs parameters 1 arms 2+2
+  4 decl 25 "spice_name" inputs parameters 1 value code 39+4
+  5 decl 27 "name_of" inputs parameters 1 value code 43+4
   6 decl 29 "stall_name" parameters 0 value code 47+1
   7 decl 30 "profit" parameters 0 value code 48+3
   8 decl 31 "average" parameters 0 value code 51+4

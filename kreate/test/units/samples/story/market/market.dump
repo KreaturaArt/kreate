@@ -445,7 +445,7 @@ references 96
   47 target "coins" from 21 at 159:9
   48 value "pepper_price" from 21 at 159:17
   49 use "give" from 21, 1 arguments at 160:9
-  50 item "pepper" from 21 at 160:14
+  50 item "pepper" from 21, argument 0 at 160:14
   51 speaker "wren" from 21 at 161:9
   52 value "pepper_price" from 21 at 164:15
   53 speaker "wren" from 21 at 165:9
@@ -471,7 +471,7 @@ references 96
   73 value "coins" from 33 at 218:15
   74 target "coins" from 33 at 219:9
   75 use "give" from 33, 1 arguments at 220:9
-  76 item "herring" from 33 at 220:14
+  76 item "herring" from 33, argument 0 at 220:14
   77 speaker "oskar" from 33 at 221:9
   78 value "sided" from 38 at 237:11
   79 item "wren" from 38 at 237:20
@@ -489,7 +489,7 @@ references 96
   91 value "coins" from 45 at 279:15
   92 target "coins" from 45 at 280:9
   93 use "give" from 45, 1 arguments at 281:9
-  94 item "roll" from 45 at 281:14
+  94 item "roll" from 45, argument 0 at 281:14
   95 speaker "hilde" from 45 at 282:9
 variables 2
   0 decl 5 "feud" value code 0+1

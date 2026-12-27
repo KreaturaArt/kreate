@@ -167,6 +167,9 @@ pub const ReferenceForm = enum(u32) {
     call,
     /// `f(…)` as a row; its detail is the number of arguments.
     use,
+    /// `f(…)` as a row of a branch of a row group, where no waiting use stands (spec
+    /// §4.5.7.2); its detail is the number of arguments.
+    branch_use,
     /// The variable an effect sets: `coins` in `coins + 1`.
     target,
     /// The argument of `@times`, `@this_visit` or `@picks_since`: a cue, option or area.
@@ -187,9 +190,11 @@ pub const ReferenceForm = enum(u32) {
     answer_area,
     /// The path in an `on` line's key: a prop or a character.
     answer_key,
-    /// `.x`, `.Enum`, `.Enum.x`, then fields.
+    /// `.x`, `.Enum`, `.Enum.x`, then fields. Its detail is 0, or, for an argument of a call
+    /// or a use, its place among them plus one: such items follow their call's reference.
     item,
-    /// The enum a typed parameter takes: `CardKind` in `kind: .CardKind`.
+    /// The enum a typed parameter takes: `CardKind` in `kind: .CardKind`. Its detail is the
+    /// parameter's declaration.
     parameter_type,
 };
 
@@ -240,7 +245,8 @@ pub const Unit = struct {
     diagnostics_dropped: u32,
     /// In source order: each after the declaration it stands in.
     declarations: []const Declaration,
-    /// In the order of the tree's nodes, which is close to source order.
+    /// In the order of the tree's nodes, which is close to source order, but that a call's
+    /// item arguments follow its reference.
     references: []const Reference,
     /// The references' paths, one after the other.
     reference_names: []const StringId,

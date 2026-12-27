@@ -126,7 +126,7 @@ references 34
   6 speaker "keeper" from 3 at 24:16
   7 speaker "keeper" from 3 at 25:11
   8 use "keeper_places" from 3, 1 arguments at 26:5
-  9 item "adder" from 3 at 26:19
+  9 item "adder" from 3, argument 0 at 26:19
   10 speaker "keeper" from 3 at 27:5
   11 value "cards"."adder"."name" from 3 at 27:22
   12 item "shake" from 3 at 27:49
@@ -137,15 +137,15 @@ references 34
   17 item "shake" from 5 at 45:21
   18 target "embers_rests" from 5 at 48:9
   19 use "choose_card" from 5, 1 arguments at 49:9
-  20 item "warm" from 5 at 49:21
+  20 item "warm" from 5, argument 0 at 49:21
   21 value "embers_rests" from 5 at 50:32
   22 call "card_name" from 5, 1 arguments at 50:77
   23 value "chosen" from 5 at 50:87
-  24 use "lose_card" from 5, 1 arguments at 51:19
+  24 branch_use "lose_card" from 5, 1 arguments at 51:19
   25 value "chosen" from 5 at 51:29
   26 call "card_name" from 5, 1 arguments at 52:18
   27 value "chosen" from 5 at 52:28
-  28 use "strengthen" from 5, 1 arguments at 53:19
+  28 branch_use "strengthen" from 5, 1 arguments at 53:19
   29 value "chosen" from 5 at 53:30
   30 call "card_count" from 5, 2 arguments at 54:21
   31 value "chosen" from 5 at 54:32

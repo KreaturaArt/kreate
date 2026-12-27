@@ -192,7 +192,7 @@ references 36
   15 use "heal" from 3, 1 arguments at 35:9
   16 target "pool_looks" from 6 at 52:9
   17 value "pool_looks" from 6 at 53:31
-  18 use "gain_gold" from 6, 1 arguments at 54:19
+  18 branch_use "gain_gold" from 6, 1 arguments at 54:19
   19 value "pool_looks" from 6 at 56:55
   20 value "stake" from 8 at 73:32
   21 value "gold" from 8 at 74:23
@@ -200,10 +200,10 @@ references 36
   23 use "pay_gold" from 8, 1 arguments at 76:17
   24 value "stake" from 8 at 76:26
   25 use "fight" from 8, 1 arguments at 77:17
-  26 item "pit_brutes" from 8 at 77:23
+  26 item "pit_brutes" from 8, argument 0 at 77:23
   27 value "won_fight" from 8 at 78:20
   28 value "stake" from 8 at 78:66
-  29 use "gain_gold" from 8, 1 arguments at 79:27
+  29 branch_use "gain_gold" from 8, 1 arguments at 79:27
   30 value "stake" from 8 at 79:37
   31 answer_area "brute_taunts" from 11 at 99:14
   32 event "talk" from 11 at 99:8

@@ -181,9 +181,28 @@ test "a call in a branch's condition is a call, its branch's row a use" {
     );
 }
 
-test "a branch's condition makes a call reference, its row a use" {
-    const source = "routine r\n    if f(1): g(2)\nend routine\n";
+test "a branch's condition makes a call reference, its row a branch's use" {
+    const source = "routine r\n    if f(1): g(2)\n    h()\nend routine\n";
     const unit = try unit_build_testing.build("a.krt", source);
     try std.testing.expectEqual(ReferenceForm.call, unit.references[0].form_of());
-    try std.testing.expectEqual(ReferenceForm.use, unit.references[1].form_of());
+    try std.testing.expectEqual(ReferenceForm.branch_use, unit.references[1].form_of());
+    try std.testing.expectEqual(ReferenceForm.use, unit.references[2].form_of());
+}
+
+test "a call's item arguments follow its reference, each with its place plus one" {
+    const source = "enum E: .a, .b\nvar x = f(.a, g(.b), 1, .E.b)\n";
+    const unit = try unit_build_testing.build("a.krt", source);
+    const expected = [_]struct { ReferenceForm, u32 }{
+        .{ .call, 4 },
+        .{ .item, 1 },
+        .{ .item, 4 },
+        .{ .call, 1 },
+        .{ .item, 1 },
+    };
+    try std.testing.expectEqual(expected.len, unit.references.len);
+    for (expected, unit.references) |pair, reference| {
+        const form, const detail = pair;
+        try std.testing.expectEqual(form, reference.form_of());
+        try std.testing.expectEqual(detail, reference.detail);
+    }
 }

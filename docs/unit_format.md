@@ -30,7 +30,7 @@ buffer's length: twice what the densest inputs measured need. `unit_buffers_test
 that the densest inputs use at most half of every buffer. A denser file fills a buffer and
 gets a diagnostic, never a crash.
 
-## Format, version 17
+## Format, version 18
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -39,7 +39,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 17 |
+| 8 | format version | 18 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
@@ -80,7 +80,7 @@ and whose unused bits are zero.
 | 7 | variables | declaration, value (code) | 12 |
 | 8 | enums | declaration, items (range) | 12 |
 | 9 | items | declaration, value (i32) | 8 |
-| 10 | functions | declaration, flags (extern, table), parameters count, value (code), arms (range) | 28 |
+| 10 | functions | declaration, flags (extern, table, inputs), parameters count, value (code), arms (range) | 28 |
 | 11 | arms | position, condition (code), value (code) | 20 |
 | 12 | routines | declaration, flags (extern, wait, body), parameters count, body (code) | 20 |
 | 13 | cues | declaration, flags (once, again, side), conditions, rows (code), offers | 32 |
@@ -147,7 +147,7 @@ checked here. Jumps go forward, at most to the end of their code range.
 | say: prints a text or spoken line | message (text) |
 | tag: a tag that follows no line, for the next printed line | message (tag) |
 | store: pops into the variable an effect sets | reference: target |
-| run: pops the arguments and runs the routine | reference: use |
+| run: pops the arguments and runs the routine | reference: use, branch_use |
 | run_builtin | built-in call |
 | setting: pops a value for a setting of the `go` after it | reference: setting |
 | go: moves to the area, then sets its settings | reference: go |
@@ -163,8 +163,11 @@ here.
 
 - **Declaration kinds:** variable, enum, item, function, routine, parameter, area, character,
   prop, actor, cue, option, answer.
-- **Reference forms:** value, call, use, target, history, folder, go, setting, with, speaker,
-  event, answer_area, answer_key, item, parameter_type.
+- **Reference forms:** value, call, use, branch_use, target, history, folder, go, setting,
+  with, speaker, event, answer_area, answer_key, item, parameter_type. A reference's detail
+  is 1 for a value written `@"…"`; the argument count of a call or a use; a setting's `go`,
+  before it; an item argument's place among its call's arguments plus one, right after the
+  call; a typed parameter's declaration; else 0.
 - **Diagnostic codes:** syntax, too_dense, duplicate_name, reserved_name, duplicate_item_value,
   too_many_items, unknown_builtin, builtin_form, self_name, self_timing, placement, limit.
 - **Message kinds:** text, title, tag.
@@ -218,7 +221,7 @@ image longer, so a story keeps only the diagnostics of a unit that has any.
 
 ## Sizes
 
-Image bytes per source byte, for every sample (format 17):
+Image bytes per source byte, for every sample (format 18):
 
 | Sample | Source | Image | Per byte |
 |---|---:|---:|---:|

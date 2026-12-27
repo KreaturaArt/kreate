@@ -64,7 +64,7 @@ references 215
     105:36 item .saw_ship -> item 24
     105:50 value known -> variable 35
     105:62 item .ship_signalling -> item 25
-    106:9 use learn -> routine 37
+    106:9 branch_use learn -> routine 37
     106:15 item .ship_signalling -> item 25
     112:5 target lamp -> variable 31
     113:8 value lamp -> variable 31
@@ -162,11 +162,11 @@ references 215
     243:19 item .lit -> item 15
     244:17 value known -> variable 35
     244:27 item .ship_signalling -> item 25
-    245:19 use learn -> routine 37
+    245:19 branch_use learn -> routine 37
     245:25 item .ship_drifting -> item 26
     246:17 value known -> variable 35
     246:27 item .heard_bell -> item 23
-    247:19 use learn -> routine 37
+    247:19 branch_use learn -> routine 37
     247:25 item .saw_ship -> item 24
     261:11 value people_here -> function 41
     262:8 call list_people -> function 42

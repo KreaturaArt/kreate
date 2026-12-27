@@ -6,7 +6,8 @@
 //! (an area, character, function, routine, cue or option) and the part of that block it
 //! stands in, in a second pass from the last node down: a parent always comes after its
 //! children, but the root, which comes first. A third pass in node order records the
-//! references. Whatever stands in a `broken` node, or in no node at all, is skipped.
+//! references, and a call's item arguments right after it. Whatever stands in a `broken`
+//! node, or in no node at all, is skipped.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -216,11 +217,17 @@ pub fn record(context: *const Context) unit_module.Error!void {
                 if (form == .value and is_truth_value(tree, node)) continue;
                 const reference = try add_path(context, index, form);
                 if (form == .go) last_go = reference;
+                if (form == .call or form == .use or form == .branch_use) {
+                    try add_item_arguments(context, context.node_parents[index]);
+                }
                 if (form == .value or form == .history) {
                     try check_self(context, index, reference);
                 }
             },
-            .item => _ = try add_path(context, index, .item),
+            // An argument of a call or a use follows its call's reference.
+            .item => if (context.node_references[index].is_none()) {
+                _ = try add_path(context, index, .item);
+            },
             .setting => {
                 // A setting comes after its `go`'s path and before the next `go`.
                 const go = last_go.?;
@@ -238,6 +245,7 @@ pub fn record(context: *const Context) unit_module.Error!void {
                 const enum_name = node.data.lhs;
                 _ = try add_names(context, index, enum_name, enum_name, .{
                     .form = .parameter_type,
+                    .detail = @backingInt(context.node_declarations[index]),
                 });
             },
             else => {},
@@ -261,7 +269,14 @@ fn path_form(context: *const Context, path: ast.NodeIndex) ReferenceForm {
     const node = tree.node(parent);
     const first = node.data.lhs == path;
     return switch (node.tag) {
-        .call => if (!first) .value else if (is_row(context, parent)) .use else .call,
+        .call => if (!first)
+            .value
+        else if (!is_row(context, parent))
+            .call
+        else if (tree.node_tags[context.node_parents[parent]] == .branch)
+            .branch_use
+        else
+            .use,
         .spoken => if (first) .speaker else .value,
         .effect_set, .effect_add, .effect_subtract => if (first) .target else .value,
         .go => if (first) .go else .value,
@@ -297,6 +312,23 @@ fn builtin_argument_form(name: []const u8) ReferenceForm {
     return .value;
 }
 
+/// The items among a call's arguments, each with its place among them plus one, right after
+/// the call's reference: the linker checks them against typed parameters (spec §4.5.8).
+fn add_item_arguments(context: *const Context, call: ast.NodeIndex) unit_module.Error!void {
+    const tree = context.tree;
+    assert(tree.node_tags[call] == .call);
+    for (tree.list(tree.node_data[call].rhs), 1..) |argument, place| {
+        if (tree.node_tags[argument] != .item) continue;
+        if (context.node_blocks[argument] == skipped) continue;
+        const node = tree.node(argument);
+        assert(node.data.lhs >= node.main_token);
+        _ = try add_names(context, argument, node.main_token, node.data.lhs, .{
+            .form = .item,
+            .detail = @intCast(place),
+        });
+    }
+}
+
 const Detail = struct {
     form: ReferenceForm,
     detail: u32 = 0,
@@ -314,7 +346,7 @@ fn add_path(
     assert(node.tag == .path or node.tag == .item);
     assert(node.data.lhs >= node.main_token);
     var detail: u32 = 0;
-    if (form == .call or form == .use) {
+    if (form == .call or form == .use or form == .branch_use) {
         const call = tree.node(context.node_parents[index]);
         detail = @intCast(tree.list(call.data.rhs).len);
     } else if (form == .value) {
