@@ -217,6 +217,7 @@ issue b1cb66e9-0653-477c-a0ec-67fcd04f0907 19 7138717517
  state open
  labels compiler status:backlog
  assignees
+ milestone card-game%20embedded%20path
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
  hubreact e3b0c44298fc1c149afbf4c8996fb924
