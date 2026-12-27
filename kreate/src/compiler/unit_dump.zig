@@ -1,0 +1,44 @@
+//! A unit as text, for golden tests and for people: its scalars, then each section, one
+//! entry per line with its index. Strings are written escaped and quoted, as Zig writes them,
+//! and positions as `line:column @offset`. Each later step of M2 adds its sections here.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const unit_module = @import("unit.zig");
+const Unit = unit_module.Unit;
+
+pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(unit.strings.count() >= 1);
+    assert(unit.path.to_int() < unit.strings.count());
+    try writer.print("unit \"{f}\"\n", .{std.zig.fmtString(unit.path_text())});
+    try writer.print("source {d} bytes, hash 0x{x:0>16}\n", .{
+        unit.source_bytes,
+        unit.source_hash,
+    });
+    try write_strings(unit, writer);
+    try write_positions(unit, writer);
+}
+
+fn write_strings(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    const count = unit.strings.count();
+    assert(count >= 1);
+    try writer.print("strings {d}\n", .{count});
+    for (0..count) |index| {
+        const text = unit.strings.get(@fromBackingInt(@intCast(index)));
+        try writer.print("  {d} \"{f}\"\n", .{ index, std.zig.fmtString(text) });
+    }
+}
+
+fn write_positions(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(unit.positions.len <= std.math.maxInt(u32));
+    try writer.print("positions {d}\n", .{unit.positions.len});
+    for (unit.positions, 0..) |position, index| {
+        assert(position.fits(unit.source_bytes));
+        try writer.print("  {d} {d}:{d} @{d}\n", .{
+            index,
+            position.line,
+            position.column,
+            position.offset,
+        });
+    }
+}

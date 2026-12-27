@@ -1,7 +1,7 @@
 //! kreate's compiler: imports a story's files and links them (spec §13.2). So far the front
 //! end's tokenizer (M1.2), line-text scanner (M1.3), and the syntax tree and parser of
 //! expressions (M1.4.1), cues, options, asks and rows (M1.4.2), and declarations
-//! (M1.4.3).
+//! (M1.4.3); and of the per-file units (M2), the unit, its byte image and its dump (M2.1).
 
 const core = @import("core");
 const kreate_data = @import("kreate_data");
@@ -13,6 +13,7 @@ pub const parser = @import("parser.zig");
 pub const diagnostics = @import("diagnostics.zig");
 pub const unit = @import("unit.zig");
 pub const unit_image = @import("unit_image.zig");
+pub const unit_dump = @import("unit_dump.zig");
 
 comptime {
     _ = core.limits;
@@ -37,4 +38,6 @@ test {
     _ = @import("unit.zig");
     _ = @import("unit_image.zig");
     _ = @import("unit_image_test.zig");
+    _ = @import("unit_dump.zig");
+    _ = @import("unit_dump_test.zig");
 }

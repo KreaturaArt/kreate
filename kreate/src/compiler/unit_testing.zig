@@ -46,3 +46,25 @@ pub fn expect_equal_units(
     try testing.expectEqualSlices(u32, expected.strings.ends, actual.strings.ends);
     try testing.expectEqualSlices(unit_module.Position, expected.positions, actual.positions);
 }
+
+pub const hand_built_source =
+    "area market\n    cue greet\n        | \"Morning,\" said Wren. Café.\n    end cue\nend area\n";
+
+/// A unit built by hand in `built`: a few strings and positions, as the later steps will add
+/// them.
+pub fn hand_built() !unit_module.Unit {
+    const source = hand_built_source;
+    const buffers = built.buffers(source.len);
+    var builder: unit_module.Builder = try .init(buffers, "market/market.krt", source);
+    _ = try builder.strings.intern("market");
+    _ = try builder.strings.intern("greet");
+    _ = try builder.strings.intern("moth");
+    _ = try builder.strings.intern("hare");
+    // 63 string bytes in all, so the section ends in padding (unit_image_test.zig).
+    _ = try builder.strings.intern("\"Morning,\" said Wren. Café");
+    _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
+    _ = try builder.add_position(.{ .offset = 16, .line = 2, .column = 5 });
+    const unit = builder.unit();
+    assert(unit.strings.count() == 7);
+    return unit;
+}

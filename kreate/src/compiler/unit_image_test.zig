@@ -9,20 +9,8 @@ const unit_image = @import("unit_image.zig");
 const unit_testing = @import("unit_testing.zig");
 const Unit = unit_module.Unit;
 
-const source = "area market\n    cue greet\n        | Morning.\n    end cue\nend area\n";
-
-/// A unit built by hand: a few strings and positions, as the later steps will add them.
-fn hand_built() !Unit {
-    const buffers = unit_testing.built.buffers(source.len);
-    var builder: unit_module.Builder = try .init(buffers, "market/market.krt", source);
-    _ = try builder.strings.intern("market");
-    _ = try builder.strings.intern("greet");
-    _ = try builder.strings.intern("moth");
-    _ = try builder.strings.intern("hare");
-    _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
-    _ = try builder.add_position(.{ .offset = 16, .line = 2, .column = 5 });
-    return builder.unit();
-}
+const source = unit_testing.hand_built_source;
+const hand_built = unit_testing.hand_built;
 
 var image_buffer: [64 * 1024]u8 = undefined;
 

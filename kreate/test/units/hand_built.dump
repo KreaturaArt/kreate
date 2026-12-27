@@ -1,0 +1,13 @@
+unit "market/market.krt"
+source 86 bytes, hash 0xdec39c97310e9e9f
+strings 7
+  0 ""
+  1 "market/market.krt"
+  2 "market"
+  3 "greet"
+  4 "moth"
+  5 "hare"
+  6 "\"Morning,\" said Wren. Café"
+positions 2
+  0 1:1 @0
+  1 2:5 @16
