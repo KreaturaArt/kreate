@@ -318,6 +318,18 @@ comptime {
     }
 }
 
+// What a tree costs: a node is 13 bytes over its three arrays (tag, main token, data), a
+// token 5 (tag, start), an error 12. Each word more in `Node.Data` is 4 bytes more per node,
+// and the samples have up to one node per source byte. Change these only on purpose.
+comptime {
+    assert(@sizeOf(Node.Tag) == 1);
+    assert(@sizeOf(Node.Data) == 8);
+    assert(@sizeOf(TokenIndex) == 4);
+    assert(@sizeOf(tokenizer.Tag) == 1);
+    assert(@sizeOf(Error.Tag) == 1);
+    assert(@sizeOf(Error) == 12);
+}
+
 /// A syntax error: what was wrong and the token where it was found, as Zig's `Ast.Error`.
 pub const Error = struct {
     tag: Tag,
