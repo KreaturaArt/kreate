@@ -1397,7 +1397,7 @@ issue 3027c340-37ff-4b1d-a6ca-843907d9a589 131 7297553219
  title 9bfb809b42df77123612f543a0c3d24f
  body c3627e986811da3e196584fdfe6d1bf9
  state closed completed
- labels status:ready tree-sitter
+ labels tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
