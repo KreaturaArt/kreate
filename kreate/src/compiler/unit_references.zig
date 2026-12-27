@@ -153,6 +153,9 @@ pub fn record(context: *const Context) unit_module.Error!void {
                 const form = path_form(context, index);
                 const reference = try add_path(context, index, form);
                 if (form == .go) last_go = reference;
+                if (form == .value or form == .history) {
+                    try check_self(context, index, reference);
+                }
             },
             .item => _ = try add_path(context, index, .item),
             .setting => {
@@ -279,6 +282,81 @@ fn add_names(
     });
     const scope = lookup_scope(context, context.node_blocks[index]);
     return builder.add_reference(detail.form, scope, detail.detail, position);
+}
+
+/// A bare name read inside the cue, option or area it names is always true there, and
+/// `@picks_since(x)` inside cue `x` (but in its `needs`) or in option `x`'s rows always 0
+/// (spec §6.5.5). Paths name what one file can't tell, so only bare names are checked.
+fn check_self(
+    context: *const Context,
+    path: ast.NodeIndex,
+    reference_index: unit_module.ReferenceIndex,
+) unit_module.Error!void {
+    const builder = context.builder;
+    const reference = builder.buffers.references[reference_index.to_int()];
+    if (reference.names_count != 1) return;
+    const name = builder.buffers.reference_names[reference.names_start];
+    const history = reference.form_of() == .history;
+    if (history) {
+        const call = context.tree.node(context.node_parents[path]);
+        const word = context.tree.token_text(call.main_token);
+        if (!std.mem.eql(u8, word, "@picks_since")) return;
+    }
+    var block = context.node_blocks[path];
+    var part = context.node_parts[path];
+    var steps: u32 = 0;
+    while (block != none) : ({
+        part = context.node_parts[block];
+        block = context.node_blocks[block];
+    }) {
+        assert(steps <= parser.nesting_max);
+        steps += 1;
+        const tag = context.tree.node_tags[block];
+        if (tag != .cue and tag != .option and tag != .area) continue;
+        const declared = context.node_declarations[block];
+        if (declared.is_none()) continue;
+        if (builder.buffers.declarations[declared.to_int()].name != name) continue;
+        if (history) {
+            const always_zero = (tag == .cue and part != .needs) or
+                (tag == .option and part == .row);
+            if (always_zero) try add_self(context, reference, .self_timing);
+        } else {
+            try add_self(context, reference, .self_name);
+        }
+        return;
+    }
+}
+
+fn add_self(
+    context: *const Context,
+    reference: unit_module.Reference,
+    code: unit_module.DiagnosticCode,
+) unit_module.Error!void {
+    const builder = context.builder;
+    assert(code == .self_name or code == .self_timing);
+    const name_id = builder.buffers.reference_names[reference.names_start];
+    const name = builder.strings.strings().get(name_id);
+    var buffer: [unit_module.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A message quotes the name twice at most, cut to `quoted_name_bytes_max`.
+    write_self(&writer, name, code) catch unreachable;
+    try builder.add_diagnostic(code, reference.position, writer.buffered());
+}
+
+fn write_self(
+    writer: *std.Io.Writer,
+    name: []const u8,
+    code: unit_module.DiagnosticCode,
+) std.Io.Writer.Error!void {
+    const write_quoted = @import("unit_names.zig").write_quoted;
+    if (code == .self_name) {
+        try write_quoted(writer, "", name);
+        try writer.writeAll(" is read inside itself, where it is always true");
+    } else {
+        try writer.writeAll("'@picks_since' of ");
+        try write_quoted(writer, "", name);
+        try writer.writeAll(" is always 0 inside it");
+    }
 }
 
 comptime {

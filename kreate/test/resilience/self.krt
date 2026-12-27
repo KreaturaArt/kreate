@@ -1,0 +1,17 @@
+area pier
+    var seen = pier
+    cue look
+        needs not look and @picks_since(look) > 1
+        | {if look: again}
+        if @picks_since(look) > 2: | Long ago.
+        do wave ? Wave {if wave: again} {@picks_since(wave)}
+            wants not wave and @picks_since(wave) > 0
+            | {@picks_since(wave)} {@times(wave)} {@picks_since(look)}
+            ask
+                do ? Nod
+                    | {wave}
+            end ask
+        say ? {pier.look}
+            | {look.x} {@picks_since(pier.look)}
+    end cue
+end area

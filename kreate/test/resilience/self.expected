@@ -1,0 +1,10 @@
+self.krt:2:16: 'pier' is read inside itself, where it is always true
+self.krt:4:19: 'look' is read inside itself, where it is always true
+self.krt:5:15: 'look' is read inside itself, where it is always true
+self.krt:6:25: '@picks_since' of 'look' is always 0 inside it
+self.krt:7:28: 'wave' is read inside itself, where it is always true
+self.krt:8:23: 'wave' is read inside itself, where it is always true
+self.krt:9:29: '@picks_since' of 'wave' is always 0 inside it
+self.krt:9:65: '@picks_since' of 'look' is always 0 inside it
+self.krt:12:24: 'wave' is read inside itself, where it is always true
+(root (area pier (var seen pier) (cue look (needs (and (not look) (> (@picks_since look) 1))) (text (| (if look))) (if (branch (> (@picks_since look) 2) (text |))) (do wave (? (if wave) (@picks_since wave)) (wants (and (not wave) (> (@picks_since wave) 0))) (text (| (@picks_since wave) (@times wave) (@picks_since look))) (ask (do ? (text (| wave))))) (say (? pier.look) (text (| look.x (@picks_since pier.look)))))))

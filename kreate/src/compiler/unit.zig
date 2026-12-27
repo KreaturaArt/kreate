@@ -67,6 +67,10 @@ pub const DiagnosticCode = enum(u32) {
     unknown_builtin,
     /// A built-in where its class can't stand (spec §13.2.3.7, §6.2).
     builtin_form,
+    /// A cue's, option's or area's bare name read inside itself (spec §6.5.5).
+    self_name,
+    /// `@picks_since(x)` where it is always 0 (spec §6.5.5).
+    self_timing,
 };
 
 /// A problem the unit found, in the file at `position`, or in the whole file when `position`
