@@ -25,8 +25,8 @@ const Buffers = unit_module.Buffers;
 
 pub const magic = "KREATEUN";
 /// Goes up with every change to the header, a section or a record. 1: strings, positions.
-/// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes.
-pub const format_version: u32 = 4;
+/// 2: diagnostics. 3: declarations. 4: the name diagnostics' codes. 5: references.
+pub const format_version: u32 = 5;
 const endianness_word: u32 = 0x0102_0304;
 const section_alignment = 8;
 
@@ -56,6 +56,9 @@ pub const Fault = error{
     /// An unknown kind, a name or position out of range, or a scope that isn't before it or
     /// can't hold its kind.
     InvalidDeclaration,
+    /// An unknown form, a path out of order or out of range, a scope that is no lookup scope,
+    /// a detail its form doesn't allow, or a position out of range.
+    InvalidReference,
 };
 
 const Header = extern struct {
@@ -78,6 +81,8 @@ const Section = enum {
     positions,
     diagnostics,
     declarations,
+    references,
+    reference_names,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
@@ -86,6 +91,8 @@ const Section = enum {
             .positions => Position,
             .diagnostics => unit_module.Diagnostic,
             .declarations => unit_module.Declaration,
+            .references => unit_module.Reference,
+            .reference_names => unit_module.StringId,
         };
     }
 };
@@ -102,7 +109,7 @@ comptime {
         const Element = section.Element();
         assert(std.meta.hasUniqueRepresentation(Element));
         switch (@typeInfo(Element)) {
-            .int => {},
+            .int, .@"enum" => {},
             .@"struct" => |info| assert(info.layout == .@"extern"),
             else => unreachable,
         }
@@ -119,6 +126,14 @@ const record_layouts = .{
         .{ "name", 4 },
         .{ "scope", 8 },
         .{ "position", 12 },
+    } },
+    .{ unit_module.Reference, 24, .{
+        .{ "form", 0 },
+        .{ "names_start", 4 },
+        .{ "names_count", 8 },
+        .{ "scope", 12 },
+        .{ "detail", 16 },
+        .{ "position", 20 },
     } },
 };
 
@@ -141,6 +156,8 @@ fn section_bytes(unit: *const Unit, comptime section: Section) []const u8 {
         .positions => unit.positions,
         .diagnostics => unit.diagnostics,
         .declarations => unit.declarations,
+        .references => unit.references,
+        .reference_names => unit.reference_names,
     };
     return std.mem.sliceAsBytes(items);
 }
@@ -275,6 +292,7 @@ pub fn load(bytes: []const u8, buffers: Buffers) Fault!Unit {
     }
     try check_diagnostics(&unit);
     try check_declarations(&unit);
+    try check_references(&unit);
     return unit;
 }
 
@@ -289,6 +307,7 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
         check_path(&unit) catch @panic("a trusted unit image is bad");
         check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
         check_declarations(&unit) catch @panic("a trusted unit image is bad");
+        check_references(&unit) catch @panic("a trusted unit image is bad");
     }
     return unit;
 }
@@ -303,6 +322,8 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
     if (layout.count(.positions) > lengths.positions) return error.InvalidSize;
     if (layout.count(.diagnostics) > unit_module.diagnostics_max) return error.InvalidSize;
     if (layout.count(.declarations) > lengths.declarations) return error.InvalidSize;
+    if (layout.count(.references) > lengths.references) return error.InvalidSize;
+    if (layout.count(.reference_names) > lengths.reference_names) return error.InvalidSize;
     return .{
         // Any word: `check_path` refuses `none` and anything past the strings.
         .path = @fromBackingInt(header.path),
@@ -316,6 +337,8 @@ fn copy_sections(layout: *const Layout, buffers: Buffers) Fault!Unit {
         .diagnostics = layout.copy(.diagnostics, buffers.diagnostics),
         .diagnostics_dropped = header.diagnostics_dropped,
         .declarations = layout.copy(.declarations, buffers.declarations),
+        .references = layout.copy(.references, buffers.references),
+        .reference_names = layout.copy(.reference_names, buffers.reference_names),
     };
 }
 
@@ -403,5 +426,49 @@ fn check_declarations(unit: *const Unit) Fault!void {
             scope_kind = declarations[scope].kind_of();
         }
         if (!kind.may_stand_in(scope_kind)) return error.InvalidDeclaration;
+    }
+}
+
+/// Each reference has a known form, a path of names in range that follows the one before it,
+/// a lookup scope or none, a position in range, and a detail its form allows. The paths use
+/// every name.
+fn check_references(unit: *const Unit) Fault!void {
+    const references = unit.references;
+    assert(references.len <= std.math.maxInt(u32));
+    var names_used: u32 = 0;
+    for (references, 0..) |reference, index| {
+        const form = std.enums.fromInt(unit_module.ReferenceForm, reference.form) orelse {
+            return error.InvalidReference;
+        };
+        if (reference.names_start != names_used or reference.names_count == 0) {
+            return error.InvalidReference;
+        }
+        if (reference.names_count > unit.reference_names.len - names_used) {
+            return error.InvalidReference;
+        }
+        names_used += reference.names_count;
+        if (reference.position.is_none()) return error.InvalidReference;
+        if (reference.position.to_int() >= unit.positions.len) return error.InvalidReference;
+        if (!reference.scope.is_none()) {
+            const scope = reference.scope.to_int();
+            if (scope >= unit.declarations.len) return error.InvalidReference;
+            const kind = unit.declarations[scope].kind_of();
+            if (!unit_module.is_lookup_scope(kind)) return error.InvalidReference;
+        }
+        const detail_fits = switch (form) {
+            .value => reference.detail <= 1,
+            // An argument takes a byte of the source at least.
+            .call, .use => reference.detail <= unit.source_bytes,
+            .setting => reference.detail < index and
+                references[reference.detail].form == @backingInt(unit_module.ReferenceForm.go),
+            else => reference.detail == 0,
+        };
+        if (!detail_fits) return error.InvalidReference;
+    }
+    if (names_used != unit.reference_names.len) return error.InvalidReference;
+    for (unit.reference_names) |name| {
+        if (name.is_none() or name.to_int() >= unit.strings.count()) {
+            return error.InvalidReference;
+        }
     }
 }

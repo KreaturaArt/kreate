@@ -19,6 +19,7 @@ pub fn write(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void
     try write_positions(unit, writer);
     try write_diagnostics(unit, writer);
     try write_declarations(unit, writer);
+    try write_references(unit, writer);
 }
 
 fn write_strings(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
@@ -81,6 +82,34 @@ fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.E
             try writer.print("{d}", .{declaration.scope.to_int()});
         }
         const position = unit.position(declaration.position);
+        try writer.print(" at {d}:{d}\n", .{ position.line, position.column });
+    }
+}
+
+/// One line each: form, path, scope, detail when its form has one, and place.
+fn write_references(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(unit.references.len <= std.math.maxInt(u32));
+    try writer.print("references {d}\n", .{unit.references.len});
+    for (unit.references, 0..) |reference, index| {
+        try writer.print("  {d} {t} ", .{ index, reference.form_of() });
+        const names = unit.reference_names[reference.names_start..][0..reference.names_count];
+        assert(names.len >= 1);
+        for (names, 0..) |name, position| {
+            if (position > 0) try writer.writeAll(".");
+            try writer.print("\"{f}\"", .{std.zig.fmtString(unit.strings.get(name))});
+        }
+        if (reference.scope.is_none()) {
+            try writer.writeAll(" from folder");
+        } else {
+            try writer.print(" from {d}", .{reference.scope.to_int()});
+        }
+        switch (reference.form_of()) {
+            .value => if (reference.detail == 1) try writer.writeAll(", quoted"),
+            .call, .use => try writer.print(", {d} arguments", .{reference.detail}),
+            .setting => try writer.print(", of {d}", .{reference.detail}),
+            else => assert(reference.detail == 0),
+        }
+        const position = unit.position(reference.position);
         try writer.print(" at {d}:{d}\n", .{ position.line, position.column });
     }
 }

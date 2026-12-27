@@ -22,3 +22,6 @@ diagnostics 3, 0 dropped
 declarations 2
   0 area "market" in folder at 1:6
   1 cue "greet" in 0 at 2:5
+references 2
+  0 go "market"."greet" from 0 at 2:5
+  1 setting "hare" from 0, of 0 at 1:1

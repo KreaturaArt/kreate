@@ -57,7 +57,7 @@ const offset_sections_count = 32;
 const offset_diagnostics_dropped = 36;
 const header_bytes = 40;
 const entry_bytes = 8;
-const sections = 5;
+const sections = 7;
 
 fn put_word(image: []u8, offset: usize, word: u32) void {
     std.mem.writeInt(u32, image[offset..][0..4], word, .little);
@@ -116,14 +116,14 @@ test "a short or long image is truncated" {
 }
 
 test "a section longer than the source's size can need is an invalid size" {
-    // 100 positions are fine for a 100-byte source, not for an empty one.
-    const long_source: [100]u8 = @splat('x');
+    // 500 positions are fine for a 1000-byte source, not for an empty one.
+    const long_source: [1000]u8 = @splat('x');
     const buffers = unit_testing.built.buffers(long_source.len);
     var builder: unit_module.Builder = try .init(buffers, "a.krt", &long_source);
-    for (0..100) |_| _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
+    for (0..500) |_| _ = try builder.add_position(.{ .offset = 0, .line = 1, .column = 1 });
     const unit = builder.unit();
     const image = try image_of(&unit);
-    try testing.expect(100 > unit_module.UnitLengths.of(0).positions);
+    try testing.expect(500 > unit_module.UnitLengths.of(0).positions);
     put_word(image, offset_source_bytes, 0);
     try testing.expectError(error.InvalidSize, load(image));
 }
@@ -233,6 +233,35 @@ test "the declarations' faults: kind, name, position, scope" {
         @memcpy(fresh, image);
         put_word(fresh, case.offset, case.word);
         try testing.expectError(error.InvalidDeclaration, load(fresh));
+    }
+}
+
+test "the references' faults: form, path, scope, detail, position" {
+    const unit = try hand_built();
+    const image = try image_of(&unit);
+    const fresh = image_buffer[image.len..][0..image.len];
+    // Two references, 24 bytes each: `go market.greet` from the area, then its setting.
+    const at: u32 = @intCast(section_start(image, 5));
+    const names_at: u32 = @intCast(section_start(image, 6));
+    try testing.expectEqual(@as(u32, 2), get_word(image, header_bytes + 5 * entry_bytes + 4));
+    const cases = [_]struct { offset: u32, word: u32 }{
+        .{ .offset = at, .word = 99 }, // an unknown form
+        .{ .offset = at + 4, .word = 1 }, // a path that doesn't start at the first name
+        .{ .offset = at + 8, .word = 0 }, // no names
+        .{ .offset = at + 8, .word = 3 }, // more names than there are
+        .{ .offset = at + 8, .word = 1 }, // a name no path uses
+        .{ .offset = at + 12, .word = 1 }, // the cue, no lookup scope
+        .{ .offset = at + 12, .word = 9 }, // a scope past the declarations
+        .{ .offset = at + 16, .word = 1 }, // a detail a `go` doesn't have
+        .{ .offset = at + 20, .word = 99 }, // a position past the positions
+        .{ .offset = at + 24 + 16, .word = 1 }, // a setting of itself
+        .{ .offset = at, .word = 0 }, // a value, so the setting has no `go`
+        .{ .offset = names_at, .word = 99 }, // a name past the strings
+    };
+    for (cases) |case| {
+        @memcpy(fresh, image);
+        put_word(fresh, case.offset, case.word);
+        try testing.expectError(error.InvalidReference, load(fresh));
     }
 }
 

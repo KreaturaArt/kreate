@@ -18,3 +18,4 @@ declarations 4
   1 cue "bell" in 0 at 10:5
   2 area "hidden_door" in folder at 30:6
   3 cue "below" in 2 at 32:5
+references 0

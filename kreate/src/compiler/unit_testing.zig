@@ -18,6 +18,8 @@ pub const Storage = struct {
     positions: [lengths_max.positions]unit_module.Position = undefined,
     diagnostics: [unit_module.diagnostics_max]unit_module.Diagnostic = undefined,
     declarations: [lengths_max.declarations]unit_module.Declaration = undefined,
+    references: [lengths_max.references]unit_module.Reference = undefined,
+    reference_names: [lengths_max.reference_names]unit_module.StringId = undefined,
 
     pub fn buffers(storage: *Storage, source_bytes: usize) unit_module.Buffers {
         assert(source_bytes <= source_bytes_max);
@@ -30,6 +32,8 @@ pub const Storage = struct {
             .positions = storage.positions[0..lengths.positions],
             .diagnostics = &storage.diagnostics,
             .declarations = storage.declarations[0..lengths.declarations],
+            .references = storage.references[0..lengths.references],
+            .reference_names = storage.reference_names[0..lengths.reference_names],
         };
     }
 };
@@ -55,6 +59,10 @@ pub fn expect_equal_units(
     try testing.expectEqual(expected.diagnostics_dropped, actual.diagnostics_dropped);
     const Declaration = unit_module.Declaration;
     try testing.expectEqualSlices(Declaration, expected.declarations, actual.declarations);
+    const Reference = unit_module.Reference;
+    try testing.expectEqualSlices(Reference, expected.references, actual.references);
+    const StringId = unit_module.StringId;
+    try testing.expectEqualSlices(StringId, expected.reference_names, actual.reference_names);
 }
 
 pub const hand_built_source =
@@ -80,6 +88,12 @@ pub fn hand_built() !unit_module.Unit {
     const market = try builder.add_position(.{ .offset = 5, .line = 1, .column = 6 });
     const area = try builder.add_declaration(.area, "market", .none, market);
     _ = try builder.add_declaration(.cue, "greet", area, cue);
+    // `go market.greet(hare = …)`, hand-made: a path of two names, then a setting.
+    try builder.add_reference_name("market");
+    try builder.add_reference_name("greet");
+    const go = try builder.add_reference(.go, area, 0, cue);
+    try builder.add_reference_name("hare");
+    _ = try builder.add_reference(.setting, area, go.to_int(), first);
     const unit = builder.unit();
     assert(unit.strings.count() == 10);
     return unit;

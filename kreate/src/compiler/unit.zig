@@ -7,8 +7,8 @@
 //! whole unit. It holds no source, tokens or tree: whatever must be reported later carries a
 //! position (line, column and byte offset), so a unit's errors print without the source.
 //!
-//! The sections so far: the string table (unit_strings.zig), the positions, the diagnostics
-//! and the declarations. Each later step of M2 adds its own.
+//! The sections so far: the string table (unit_strings.zig), the positions, the diagnostics,
+//! the declarations and the references. Each later step of M2 adds its own.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -20,6 +20,7 @@ pub const StringId = unit_strings.StringId;
 pub const Strings = unit_strings.Strings;
 pub const PositionIndex = core.Index("position");
 pub const DeclarationIndex = core.Index("declaration");
+pub const ReferenceIndex = core.Index("reference");
 
 /// The longest path a unit takes: a story's folders (at most `limits.folder_depth_max`) and
 /// the file's name, joined by `/`.
@@ -139,6 +140,75 @@ pub const Declaration = extern struct {
     }
 };
 
+/// How a reference names what it names (spec §3.3): the linker checks the form against the
+/// declaration it finds (§3.4.4).
+pub const ReferenceForm = enum(u32) {
+    /// `name` or `a.b` read as a value. Its detail is 1 when the first name is written
+    /// `@"…"`, so `@"true"` is a name and `true` the truth value, else 0.
+    value,
+    /// `f(…)` in an expression; its detail is the number of arguments.
+    call,
+    /// `f(…)` as a row; its detail is the number of arguments.
+    use,
+    /// The variable an effect sets: `coins` in `coins + 1`.
+    target,
+    /// The argument of `@times`, `@this_visit` or `@picks_since`: a cue, option or area.
+    history,
+    /// An argument of `@reset`: a folder.
+    folder,
+    /// `go a`: an area.
+    go,
+    /// `who` in `go customer(who = .ned)`: its detail is its `go`'s reference, before it.
+    setting,
+    /// `with p`: a side cue.
+    with,
+    /// `mara:` before a text line.
+    speaker,
+    /// `talk` in `on talk: …`: an event (spec §8.7).
+    event,
+    /// An area of an `on` line.
+    answer_area,
+    /// The path in an `on` line's key: a prop or a character.
+    answer_key,
+    /// `.x`, `.Enum`, `.Enum.x`, then fields.
+    item,
+    /// The enum a typed parameter takes: `CardKind` in `kind: .CardKind`.
+    parameter_type,
+};
+
+/// A name the file uses, unresolved: a path of one or more names, looked up from `scope`
+/// (spec §3.4) by the linker, which patches what points here like a relocation.
+pub const Reference = extern struct {
+    /// A `ReferenceForm`, kept as a word so a loaded image's bytes are checked before they
+    /// are read as one (`form_of`).
+    form: u32,
+    /// Its path: `Unit.reference_names[names_start..][0..names_count]`. Each reference's
+    /// names follow the one's before it.
+    names_start: u32,
+    names_count: u32,
+    /// Where lookup starts: the function, routine, area or character it stands in, or
+    /// `none` for the folder.
+    scope: DeclarationIndex,
+    /// What `ReferenceForm` says for its form; else 0.
+    detail: u32,
+    /// Where its first name stands.
+    position: PositionIndex,
+
+    pub fn form_of(reference: Reference) ReferenceForm {
+        const form = std.enums.fromInt(ReferenceForm, reference.form);
+        assert(form != null);
+        return form.?;
+    }
+};
+
+/// Whether a declaration of `kind` is a scope a reference is looked up from.
+pub fn is_lookup_scope(kind: DeclarationKind) bool {
+    return switch (kind) {
+        .function, .routine, .area, .character => true,
+        else => false,
+    };
+}
+
 pub const Unit = struct {
     /// The file's path in the story, as `story.krt` or `market/square.krt`.
     path: StringId,
@@ -153,6 +223,10 @@ pub const Unit = struct {
     diagnostics_dropped: u32,
     /// In source order: each after the declaration it stands in.
     declarations: []const Declaration,
+    /// In the order of the tree's nodes, which is close to source order.
+    references: []const Reference,
+    /// The references' paths, one after the other.
+    reference_names: []const StringId,
 
     pub fn path_text(unit: *const Unit) []const u8 {
         assert(unit.path.to_int() < unit.strings.count());
@@ -175,6 +249,8 @@ pub const UnitLengths = struct {
     strings: u32,
     positions: u32,
     declarations: u32,
+    references: u32,
+    reference_names: u32,
 
     pub const base = 64;
 
@@ -183,10 +259,15 @@ pub const UnitLengths = struct {
         var lengths: UnitLengths = .{
             .string_bytes = source_bytes + path_bytes_max + base,
             .strings = source_bytes + base,
-            .positions = 2 * source_bytes + base,
-            // The shortest declaration is a parameter, `a,`: two bytes.
+            .positions = undefined,
+            // The shortest declaration is a parameter, `a,`: two bytes. A reference takes
+            // a name and a byte after it, and so does each name of a path.
             .declarations = source_bytes / 2 + base,
+            .references = source_bytes / 2 + base,
+            .reference_names = source_bytes / 2 + base,
         };
+        // A declaration, a reference and a diagnostic have one position each.
+        lengths.positions = lengths.declarations + lengths.references + diagnostics_max;
         lengths.string_bytes += diagnostics_max * message_bytes_max;
         lengths.strings += diagnostics_max;
         assert(lengths.strings >= 2 and lengths.positions >= 1);
@@ -206,6 +287,8 @@ pub const Buffers = struct {
     positions: []Position,
     diagnostics: []Diagnostic,
     declarations: []Declaration,
+    references: []Reference,
+    reference_names: []StringId,
 
     pub fn fit(buffers: *const Buffers, lengths: UnitLengths) bool {
         return buffers.string_bytes.len >= lengths.string_bytes and
@@ -213,12 +296,14 @@ pub const Buffers = struct {
             buffers.string_slots.len >= lengths.string_slots() and
             buffers.positions.len >= lengths.positions and
             buffers.declarations.len >= lengths.declarations and
+            buffers.references.len >= lengths.references and
+            buffers.reference_names.len >= lengths.reference_names and
             buffers.diagnostics.len >= diagnostics_max;
     }
 };
 
 pub const Error = unit_strings.Builder.Error ||
-    error{ PathTooLong, PositionBufferFull, DeclarationBufferFull };
+    error{ PathTooLong, PositionBufferFull, DeclarationBufferFull, ReferenceBufferFull };
 
 /// Fills a unit's sections; nothing is allocated.
 pub const Builder = struct {
@@ -229,6 +314,9 @@ pub const Builder = struct {
     source_bytes: u32,
     positions_count: u32 = 0,
     declarations_count: u32 = 0,
+    references_count: u32 = 0,
+    /// The reference names added; those past the last reference's are the next one's.
+    reference_names_count: u32 = 0,
     diagnostics_count: u32 = 0,
     diagnostics_dropped: u32 = 0,
 
@@ -318,6 +406,45 @@ pub const Builder = struct {
         return .from_int(builder.declarations_count - 1);
     }
 
+    /// Adds the next name of the next reference's path (`add_reference`).
+    pub fn add_reference_name(builder: *Builder, name: []const u8) Error!void {
+        const names = builder.buffers.reference_names;
+        assert(builder.reference_names_count <= names.len);
+        if (builder.reference_names_count == names.len) return error.ReferenceBufferFull;
+        names[builder.reference_names_count] = try builder.strings.intern(name);
+        builder.reference_names_count += 1;
+    }
+
+    /// Adds a reference whose path is the names added since the last one.
+    pub fn add_reference(
+        builder: *Builder,
+        form: ReferenceForm,
+        scope: DeclarationIndex,
+        detail: u32,
+        position: PositionIndex,
+    ) Error!ReferenceIndex {
+        assert(position.to_int() < builder.positions_count);
+        assert(scope.is_none() or
+            is_lookup_scope(builder.buffers.declarations[scope.to_int()].kind_of()));
+        const references = builder.buffers.references;
+        const start = if (builder.references_count == 0) 0 else start: {
+            const last = references[builder.references_count - 1];
+            break :start last.names_start + last.names_count;
+        };
+        assert(builder.reference_names_count > start);
+        if (builder.references_count == references.len) return error.ReferenceBufferFull;
+        references[builder.references_count] = .{
+            .form = @backingInt(form),
+            .names_start = start,
+            .names_count = builder.reference_names_count - start,
+            .scope = scope,
+            .detail = detail,
+            .position = position,
+        };
+        builder.references_count += 1;
+        return .from_int(builder.references_count - 1);
+    }
+
     /// Counts `count` diagnostics past the cap, which were not added: kept, they would only
     /// be counted (`add_diagnostic`).
     pub fn add_dropped(builder: *Builder, count: u32) void {
@@ -335,9 +462,13 @@ pub const Builder = struct {
         return positions[a.position.to_int()].offset < positions[b.position.to_int()].offset;
     }
 
-    /// The unit so far.
+    /// The unit so far: reference names after the last reference are not part of it.
     pub fn unit(builder: *const Builder) Unit {
         assert(builder.positions_count <= builder.buffers.positions.len);
+        const names_used = if (builder.references_count == 0) 0 else used: {
+            const last = builder.buffers.references[builder.references_count - 1];
+            break :used last.names_start + last.names_count;
+        };
         const strings = builder.strings.strings();
         assert(builder.path.to_int() < strings.count());
         return .{
@@ -349,6 +480,8 @@ pub const Builder = struct {
             .diagnostics = builder.buffers.diagnostics[0..builder.diagnostics_count],
             .diagnostics_dropped = builder.diagnostics_dropped,
             .declarations = builder.buffers.declarations[0..builder.declarations_count],
+            .references = builder.buffers.references[0..builder.references_count],
+            .reference_names = builder.buffers.reference_names[0..names_used],
         };
     }
 };
@@ -366,6 +499,8 @@ const TestStorage = struct {
     positions: [lengths.positions]Position = undefined,
     diagnostics: [diagnostics_max]Diagnostic = undefined,
     declarations: [lengths.declarations]Declaration = undefined,
+    references: [lengths.references]Reference = undefined,
+    reference_names: [lengths.reference_names]StringId = undefined,
 
     fn buffers(storage: *TestStorage) Buffers {
         return .{
@@ -375,6 +510,8 @@ const TestStorage = struct {
             .positions = &storage.positions,
             .diagnostics = &storage.diagnostics,
             .declarations = &storage.declarations,
+            .references = &storage.references,
+            .reference_names = &storage.reference_names,
         };
     }
 };
