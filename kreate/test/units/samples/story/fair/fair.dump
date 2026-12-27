@@ -1,8 +1,183 @@
 unit "story/fair/fair.krt"
 source 12796 bytes, hash 0x45182401a217d993
-strings 2
+strings 53
   0 ""
   1 "story/fair/fair.krt"
-positions 0
+  2 "FairGoods"
+  3 "lantern"
+  4 "Moment"
+  5 "fireworks"
+  6 "permit_feud"
+  7 "lantern_price"
+  8 "gate"
+  9 "board"
+  10 "enter"
+  11 "use"
+  12 "gate_walk"
+  13 "first"
+  14 "emptying"
+  15 "board_read"
+  16 "notice"
+  17 "pinned_wish"
+  18 "happen"
+  19 "fireworks_show"
+  20 "rockets"
+  21 "fenn"
+  22 "Fenn"
+  23 "talk"
+  24 "fenn_stall"
+  25 "intro"
+  26 "hello"
+  27 "counter"
+  28 "bought_lantern"
+  29 "haggled"
+  30 "promised_wave"
+  31 "asked_white"
+  32 "asked_where"
+  33 "quarrel"
+  34 "argument"
+  35 "ada"
+  36 "Ada"
+  37 "ada_gate"
+  38 "questions"
+  39 "tam"
+  40 "Tam"
+  41 "near"
+  42 "tam_show"
+  43 "show"
+  44 "laughed"
+  45 "tam_calls"
+  46 "sulky"
+  47 "calls"
+  48 "coll"
+  49 "Coll"
+  50 "coll_tent"
+  51 "pip_at_fair"
+  52 "wren_at_fair"
+positions 62
+  0 14:6 @802
+  1 14:17 @813
+  2 15:6 @886
+  3 15:14 @894
+  4 17:5 @971
+  5 21:10 @1122
+  6 25:7 @1273
+  7 26:7 @1295
+  8 28:4 @1319
+  9 29:4 @1381
+  10 31:6 @1447
+  11 33:5 @1462
+  12 39:5 @1723
+  13 46:6 @1829
+  14 48:5 @1845
+  15 51:12 @1982
+  16 67:4 @2570
+  17 69:6 @2611
+  18 71:5 @2636
+  19 82:11 @3124
+  20 84:11 @3150
+  21 85:8 @3164
+  22 88:6 @3239
+  23 90:5 @3255
+  24 95:5 @3411
+  25 101:5 @3731
+  26 104:8 @3879
+  27 115:8 @4570
+  28 132:24 @5416
+  29 143:16 @5900
+  30 146:16 @6079
+  31 164:6 @6775
+  32 166:5 @6788
+  33 194:11 @7806
+  34 196:11 @7830
+  35 197:8 @7843
+  36 200:6 @7918
+  37 202:5 @7932
+  38 209:5 @8254
+  39 226:11 @8642
+  40 228:11 @8666
+  41 229:8 @8679
+  42 230:8 @8701
+  43 233:6 @8737
+  44 235:5 @8751
+  45 243:20 @9088
+  46 256:6 @9513
+  47 258:5 @9533
+  48 265:5 @9728
+  49 275:11 @10022
+  50 277:11 @10048
+  51 278:8 @10062
+  52 281:6 @10098
+  53 284:5 @10195
+  54 294:20 @10786
+  55 297:20 @10978
+  56 315:4 @11682
+  57 316:4 @11716
+  58 319:6 @11828
+  59 321:5 @11845
+  60 340:6 @12564
+  61 342:5 @12582
 diagnostics 0, 0 dropped
-declarations 0
+declarations 62
+  0 enum "FairGoods" in folder at 14:6
+  1 item "lantern" in 0 at 14:17
+  2 enum "Moment" in folder at 15:6
+  3 item "fireworks" in 2 at 15:14
+  4 variable "permit_feud" in folder at 17:5
+  5 function "lantern_price" in folder at 21:10
+  6 prop "gate" in folder at 25:7
+  7 prop "board" in folder at 26:7
+  8 answer "enter" in folder at 28:4
+  9 answer "use" in folder at 29:4
+  10 area "gate_walk" in folder at 31:6
+  11 cue "first" in 10 at 33:5
+  12 cue "emptying" in 10 at 39:5
+  13 area "board_read" in folder at 46:6
+  14 cue "notice" in 13 at 48:5
+  15 option "pinned_wish" in 13 at 51:12
+  16 answer "happen" in folder at 67:4
+  17 area "fireworks_show" in folder at 69:6
+  18 cue "rockets" in 17 at 71:5
+  19 character "fenn" in folder at 82:11
+  20 actor "Fenn" in 19 at 84:11
+  21 answer "talk" in 19 at 85:8
+  22 area "fenn_stall" in folder at 88:6
+  23 cue "intro" in 22 at 90:5
+  24 cue "hello" in 22 at 95:5
+  25 cue "counter" in 22 at 101:5
+  26 option "bought_lantern" in 22 at 104:8
+  27 option "haggled" in 22 at 115:8
+  28 option "promised_wave" in 22 at 132:24
+  29 option "asked_white" in 22 at 143:16
+  30 option "asked_where" in 22 at 146:16
+  31 area "quarrel" in folder at 164:6
+  32 cue "argument" in 31 at 166:5
+  33 character "ada" in folder at 194:11
+  34 actor "Ada" in 33 at 196:11
+  35 answer "talk" in 33 at 197:8
+  36 area "ada_gate" in folder at 200:6
+  37 cue "hello" in 36 at 202:5
+  38 cue "questions" in 36 at 209:5
+  39 character "tam" in folder at 226:11
+  40 actor "Tam" in 39 at 228:11
+  41 answer "talk" in 39 at 229:8
+  42 answer "near" in 39 at 230:8
+  43 area "tam_show" in folder at 233:6
+  44 cue "show" in 43 at 235:5
+  45 option "laughed" in 43 at 243:20
+  46 area "tam_calls" in folder at 256:6
+  47 cue "sulky" in 46 at 258:5
+  48 cue "calls" in 46 at 265:5
+  49 character "coll" in folder at 275:11
+  50 actor "Coll" in 49 at 277:11
+  51 answer "talk" in 49 at 278:8
+  52 area "coll_tent" in folder at 281:6
+  53 cue "hello" in 52 at 284:5
+  54 option "asked_white" in 52 at 294:20
+  55 option "asked_where" in 52 at 297:20
+  56 answer "talk" in folder at 315:4
+  57 answer "talk" in folder at 316:4
+  58 area "pip_at_fair" in folder at 319:6
+  59 cue "hello" in 58 at 321:5
+  60 area "wren_at_fair" in folder at 340:6
+  61 cue "hello" in 60 at 342:5

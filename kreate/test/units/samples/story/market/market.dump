@@ -1,8 +1,147 @@
 unit "story/market/market.krt"
 source 10292 bytes, hash 0x4714e9e9dda80e49
-strings 2
+strings 43
   0 ""
   1 "story/market/market.krt"
-positions 0
+  2 "Side"
+  3 "undecided"
+  4 "wren"
+  5 "oskar"
+  6 "neither"
+  7 "feud"
+  8 "sided"
+  9 "gate"
+  10 "enter"
+  11 "leave_market"
+  12 "square"
+  13 "noise"
+  14 "quarrel"
+  15 "around"
+  16 "standoff"
+  17 "face_off"
+  18 "Wren"
+  19 "talk"
+  20 "use"
+  21 "pepper_price"
+  22 "wren_stall"
+  23 "hello"
+  24 "fish_smell"
+  25 "counter"
+  26 "bought_pepper"
+  27 "haggle"
+  28 "wren_herring"
+  29 "shoo"
+  30 "Oskar"
+  31 "near"
+  32 "oskar_stall"
+  33 "pepper_nose"
+  34 "bought_herring"
+  35 "oskar_calls"
+  36 "fresh"
+  37 "cod"
+  38 "sulk"
+  39 "hilde"
+  40 "Hilde"
+  41 "hilde_stall"
+  42 "gossip"
+positions 49
+  0 23:6 @1271
+  1 23:12 @1277
+  2 23:24 @1289
+  3 23:31 @1296
+  4 23:39 @1304
+  5 25:5 @1318
+  6 26:5 @1331
+  7 30:7 @1506
+  8 35:4 @1695
+  9 39:16 @1897
+  10 43:6 @1996
+  11 47:5 @2163
+  12 56:5 @2601
+  13 71:5 @3449
+  14 92:6 @4112
+  15 96:5 @4265
+  16 129:11 @5554
+  17 131:11 @5580
+  18 133:8 @5595
+  19 134:8 @5631
+  20 138:10 @5753
+  21 140:6 @5822
+  22 143:5 @5891
+  23 150:5 @6178
+  24 156:5 @6330
+  25 157:8 @6345
+  26 163:8 @6585
+  27 178:6 @7145
+  28 180:5 @7163
+  29 192:11 @7534
+  30 194:11 @7562
+  31 196:8 @7578
+  32 197:8 @7615
+  33 200:6 @7653
+  34 203:5 @7723
+  35 210:5 @8052
+  36 216:5 @8210
+  37 217:8 @8225
+  38 234:6 @8808
+  39 236:5 @8839
+  40 241:5 @8930
+  41 246:5 @9021
+  42 258:11 @9413
+  43 261:11 @9533
+  44 263:8 @9549
+  45 266:6 @9587
+  46 269:5 @9675
+  47 273:5 @9840
+  48 275:8 @9891
 diagnostics 0, 0 dropped
-declarations 0
+declarations 49
+  0 enum "Side" in folder at 23:6
+  1 item "undecided" in 0 at 23:12
+  2 item "wren" in 0 at 23:24
+  3 item "oskar" in 0 at 23:31
+  4 item "neither" in 0 at 23:39
+  5 variable "feud" in folder at 25:5
+  6 variable "sided" in folder at 26:5
+  7 prop "gate" in folder at 30:7
+  8 answer "enter" in folder at 35:4
+  9 routine "leave_market" in folder at 39:16
+  10 area "square" in folder at 43:6
+  11 cue "noise" in 10 at 47:5
+  12 cue "quarrel" in 10 at 56:5
+  13 cue "around" in 10 at 71:5
+  14 area "standoff" in folder at 92:6
+  15 cue "face_off" in 14 at 96:5
+  16 character "wren" in folder at 129:11
+  17 actor "Wren" in 16 at 131:11
+  18 answer "talk" in 16 at 133:8
+  19 answer "use" in 16 at 134:8
+  20 function "pepper_price" in folder at 138:10
+  21 area "wren_stall" in folder at 140:6
+  22 cue "hello" in 21 at 143:5
+  23 cue "fish_smell" in 21 at 150:5
+  24 cue "counter" in 21 at 156:5
+  25 option "bought_pepper" in 21 at 157:8
+  26 option "haggle" in 21 at 163:8
+  27 area "wren_herring" in folder at 178:6
+  28 cue "shoo" in 27 at 180:5
+  29 character "oskar" in folder at 192:11
+  30 actor "Oskar" in 29 at 194:11
+  31 answer "talk" in 29 at 196:8
+  32 answer "near" in 29 at 197:8
+  33 area "oskar_stall" in folder at 200:6
+  34 cue "hello" in 33 at 203:5
+  35 cue "pepper_nose" in 33 at 210:5
+  36 cue "counter" in 33 at 216:5
+  37 option "bought_herring" in 33 at 217:8
+  38 area "oskar_calls" in folder at 234:6
+  39 cue "fresh" in 38 at 236:5
+  40 cue "cod" in 38 at 241:5
+  41 cue "sulk" in 38 at 246:5
+  42 character "hilde" in folder at 258:11
+  43 actor "Hilde" in 42 at 261:11
+  44 answer "talk" in 42 at 263:8
+  45 area "hilde_stall" in folder at 266:6
+  46 cue "hello" in 45 at 269:5
+  47 cue "counter" in 45 at 273:5
+  48 option "gossip" in 45 at 275:8

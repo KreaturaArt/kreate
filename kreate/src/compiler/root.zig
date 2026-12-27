@@ -43,6 +43,7 @@ test {
     _ = @import("unit_image_test.zig");
     _ = @import("unit_dump.zig");
     _ = @import("unit_dump_test.zig");
+    _ = @import("unit_declare.zig");
     _ = @import("unit_build.zig");
     _ = @import("unit_build_test.zig");
 }

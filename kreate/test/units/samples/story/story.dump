@@ -1,8 +1,40 @@
 unit "story/story.krt"
 source 3511 bytes, hash 0x55f6d14b1bf9145a
-strings 2
+strings 12
   0 ""
   1 "story/story.krt"
-positions 0
+  2 "coins"
+  3 "Goods"
+  4 "pepper"
+  5 "herring"
+  6 "roll"
+  7 "ribbon"
+  8 "carrying"
+  9 "give"
+  10 "what"
+  11 "take"
+positions 11
+  0 48:5 @2840
+  1 54:6 @3144
+  2 54:13 @3151
+  3 54:22 @3160
+  4 54:32 @3170
+  5 54:39 @3177
+  6 55:5 @3189
+  7 60:16 @3409
+  8 60:21 @3414
+  9 64:16 @3468
+  10 64:21 @3473
 diagnostics 0, 0 dropped
-declarations 0
+declarations 11
+  0 variable "coins" in folder at 48:5
+  1 enum "Goods" in folder at 54:6
+  2 item "pepper" in 1 at 54:13
+  3 item "herring" in 1 at 54:22
+  4 item "roll" in 1 at 54:32
+  5 item "ribbon" in 1 at 54:39
+  6 variable "carrying" in folder at 55:5
+  7 routine "give" in folder at 60:16
+  8 parameter "what" in 7 at 60:21
+  9 routine "take" in folder at 64:16
+  10 parameter "what" in 9 at 64:21

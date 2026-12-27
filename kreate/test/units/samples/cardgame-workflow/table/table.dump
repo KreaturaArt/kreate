@@ -1,8 +1,37 @@
 unit "cardgame-workflow/table/table.krt"
 source 1981 bytes, hash 0xbd83762005c41732
-strings 2
+strings 11
   0 ""
   1 "cardgame-workflow/table/table.krt"
-positions 0
+  2 "happen"
+  3 "fight_begins"
+  4 "opening"
+  5 "deal"
+  6 "sacrifice"
+  7 "spent"
+  8 "first"
+  9 "lantern_moth_spent"
+  10 "remark"
+positions 10
+  0 13:4 @700
+  1 15:6 @742
+  2 16:9 @763
+  3 18:5 @785
+  4 30:4 @1170
+  5 32:6 @1212
+  6 33:9 @1235
+  7 36:5 @1335
+  8 43:5 @1672
+  9 48:5 @1815
 diagnostics 0, 0 dropped
-declarations 0
+declarations 10
+  0 answer "happen" in folder at 13:4
+  1 area "fight_begins" in folder at 15:6
+  2 variable "opening" in 1 at 16:9
+  3 cue "deal" in 1 at 18:5
+  4 answer "happen" in folder at 30:4
+  5 area "sacrifice" in folder at 32:6
+  6 variable "spent" in 5 at 33:9
+  7 cue "first" in 5 at 36:5
+  8 cue "lantern_moth_spent" in 5 at 43:5
+  9 cue "remark" in 5 at 48:5

@@ -1,8 +1,32 @@
 unit "road/trail/trail.krt"
 source 1944 bytes, hash 0xb96efc3e4b9a5f02
-strings 2
+strings 10
   0 ""
   1 "road/trail/trail.krt"
-positions 0
+  2 "toll_bridge"
+  3 "bridge"
+  4 "drowned_shrine"
+  5 "altar"
+  6 "card_reader"
+  7 "stranger"
+  8 "campfire"
+  9 "fire"
+positions 8
+  0 9:6 @484
+  1 11:5 @508
+  2 26:6 @1039
+  3 28:5 @1066
+  4 40:6 @1375
+  5 42:5 @1399
+  6 54:6 @1743
+  7 56:5 @1764
 diagnostics 0, 0 dropped
-declarations 0
+declarations 8
+  0 area "toll_bridge" in folder at 9:6
+  1 cue "bridge" in 0 at 11:5
+  2 area "drowned_shrine" in folder at 26:6
+  3 cue "altar" in 2 at 28:5
+  4 area "card_reader" in folder at 40:6
+  5 cue "stranger" in 4 at 42:5
+  6 area "campfire" in folder at 54:6
+  7 cue "fire" in 6 at 56:5

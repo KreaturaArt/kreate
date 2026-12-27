@@ -1,8 +1,20 @@
 unit "stair/depths/depths.krt"
 source 1231 bytes, hash 0x961d6dcb734c7349
-strings 2
+strings 6
   0 ""
   1 "stair/depths/depths.krt"
-positions 0
+  2 "bell_room"
+  3 "bell"
+  4 "hidden_door"
+  5 "below"
+positions 4
+  0 8:6 @387
+  1 10:5 @402
+  2 30:6 @1051
+  3 32:5 @1068
 diagnostics 0, 0 dropped
-declarations 0
+declarations 4
+  0 area "bell_room" in folder at 8:6
+  1 cue "bell" in 0 at 10:5
+  2 area "hidden_door" in folder at 30:6
+  3 cue "below" in 2 at 32:5

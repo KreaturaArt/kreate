@@ -1,8 +1,31 @@
 unit "cabin/table/table.krt"
 source 2307 bytes, hash 0x98158ad6a22e9889
-strings 2
+strings 9
   0 ""
   1 "cabin/table/table.krt"
-positions 0
+  2 "embers_rests"
+  3 "happen"
+  4 "board_opening"
+  5 "opening"
+  6 "embers"
+  7 "warm"
+  8 "rest"
+positions 8
+  0 11:5 @585
+  1 13:4 @606
+  2 14:4 @646
+  3 21:6 @959
+  4 23:5 @978
+  5 37:6 @1543
+  6 39:5 @1555
+  7 47:8 @1846
 diagnostics 0, 0 dropped
-declarations 0
+declarations 8
+  0 variable "embers_rests" in folder at 11:5
+  1 answer "happen" in folder at 13:4
+  2 answer "happen" in folder at 14:4
+  3 area "board_opening" in folder at 21:6
+  4 cue "opening" in 3 at 23:5
+  5 area "embers" in folder at 37:6
+  6 cue "warm" in 5 at 39:5
+  7 option "rest" in 5 at 47:8

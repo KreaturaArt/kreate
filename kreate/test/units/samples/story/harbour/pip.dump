@@ -1,8 +1,26 @@
 unit "story/harbour/pip.krt"
 source 2320 bytes, hash 0x1e2a2fc9e7995500
-strings 2
+strings 8
   0 ""
   1 "story/harbour/pip.krt"
-positions 0
+  2 "pip"
+  3 "Pip"
+  4 "on_pier"
+  5 "wave"
+  6 "at_market"
+  7 "asked_tip"
+positions 6
+  0 28:11 @1548
+  1 30:11 @1572
+  2 34:9 @1711
+  3 38:12 @1811
+  4 44:9 @2041
+  5 48:12 @2153
 diagnostics 0, 0 dropped
-declarations 0
+declarations 6
+  0 character "pip" in folder at 28:11
+  1 actor "Pip" in 0 at 30:11
+  2 cue "on_pier" in 0 at 34:9
+  3 option "wave" in 0 at 38:12
+  4 cue "at_market" in 0 at 44:9
+  5 option "asked_tip" in 0 at 48:12

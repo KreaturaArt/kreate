@@ -1,8 +1,198 @@
 unit "03_lighthouse_night/03_lighthouse_night.krt"
 source 12307 bytes, hash 0xc3ee4e93d5b49899
-strings 2
+strings 62
   0 ""
   1 "03_lighthouse_night/03_lighthouse_night.krt"
-positions 0
+  2 "Room"
+  3 "kitchen"
+  4 "stairs"
+  5 "lamp_room"
+  6 "gallery"
+  7 "Person"
+  8 "Mara"
+  9 "Tobin"
+  10 "Item"
+  11 "matches"
+  12 "oil_can"
+  13 "logbook"
+  14 "spyglass"
+  15 "Lamp"
+  16 "dark"
+  17 "lit"
+  18 "bright"
+  19 "Tide"
+  20 "low"
+  21 "rising"
+  22 "high"
+  23 "falling"
+  24 "Clue"
+  25 "heard_bell"
+  26 "saw_ship"
+  27 "ship_signalling"
+  28 "ship_drifting"
+  29 "here"
+  30 "mara_at"
+  31 "tobin_at"
+  32 "tide"
+  33 "lamp"
+  34 "carrying"
+  35 "kitchen_holds"
+  36 "gallery_holds"
+  37 "known"
+  38 "told"
+  39 "learn"
+  40 "clue"
+  41 "people_in"
+  42 "place"
+  43 "people_here"
+  44 "list_people"
+  45 "people"
+  46 "room_name"
+  47 "room_above"
+  48 "room_below"
+  49 "advance_world"
+  50 "light_lamp"
+  51 "lighthouse"
+  52 "intro"
+  53 "tick"
+  54 "rescue"
+  55 "dawn"
+  56 "listened"
+  57 "look"
+  58 "company"
+  59 "mara"
+  60 "tobin"
+  61 "exits"
+positions 65
+  0 36:6 @2131
+  1 36:12 @2137
+  2 36:22 @2147
+  3 36:31 @2156
+  4 36:43 @2168
+  5 37:6 @2182
+  6 37:14 @2190
+  7 37:21 @2197
+  8 38:6 @2209
+  9 38:12 @2215
+  10 38:22 @2225
+  11 38:32 @2235
+  12 38:42 @2245
+  13 39:6 @2260
+  14 39:12 @2266
+  15 39:19 @2273
+  16 39:25 @2279
+  17 40:6 @2292
+  18 40:12 @2298
+  19 40:22 @2308
+  20 40:35 @2321
+  21 40:46 @2332
+  22 41:6 @2350
+  23 41:12 @2356
+  24 41:25 @2369
+  25 41:36 @2380
+  26 41:54 @2398
+  27 43:5 @2418
+  28 44:5 @2438
+  29 45:5 @2463
+  30 46:5 @2487
+  31 49:5 @2631
+  32 50:5 @2648
+  33 51:5 @2674
+  34 52:5 @2715
+  35 53:5 @2747
+  36 54:5 @2762
+  37 65:9 @3293
+  38 65:15 @3299
+  39 72:10 @3522
+  40 72:20 @3532
+  41 79:10 @3712
+  42 84:10 @3930
+  43 84:22 @3942
+  44 92:10 @4338
+  45 92:20 @4348
+  46 95:10 @4473
+  47 96:10 @4526
+  48 99:9 @4647
+  49 111:9 @5211
+  50 125:6 @5868
+  51 128:5 @5965
+  52 135:5 @6190
+  53 141:5 @6333
+  54 151:5 @6646
+  55 170:5 @7548
+  56 190:5 @8138
+  57 199:8 @8369
+  58 204:5 @8487
+  59 226:5 @9079
+  60 241:8 @9592
+  61 260:5 @10663
+  62 265:5 @10805
+  63 286:5 @11531
+  64 300:5 @12057
 diagnostics 0, 0 dropped
-declarations 0
+declarations 65
+  0 enum "Room" in folder at 36:6
+  1 item "kitchen" in 0 at 36:12
+  2 item "stairs" in 0 at 36:22
+  3 item "lamp_room" in 0 at 36:31
+  4 item "gallery" in 0 at 36:43
+  5 enum "Person" in folder at 37:6
+  6 item "Mara" in 5 at 37:14
+  7 item "Tobin" in 5 at 37:21
+  8 enum "Item" in folder at 38:6
+  9 item "matches" in 8 at 38:12
+  10 item "oil_can" in 8 at 38:22
+  11 item "logbook" in 8 at 38:32
+  12 item "spyglass" in 8 at 38:42
+  13 enum "Lamp" in folder at 39:6
+  14 item "dark" in 13 at 39:12
+  15 item "lit" in 13 at 39:19
+  16 item "bright" in 13 at 39:25
+  17 enum "Tide" in folder at 40:6
+  18 item "low" in 17 at 40:12
+  19 item "rising" in 17 at 40:22
+  20 item "high" in 17 at 40:35
+  21 item "falling" in 17 at 40:46
+  22 enum "Clue" in folder at 41:6
+  23 item "heard_bell" in 22 at 41:12
+  24 item "saw_ship" in 22 at 41:25
+  25 item "ship_signalling" in 22 at 41:36
+  26 item "ship_drifting" in 22 at 41:54
+  27 variable "here" in folder at 43:5
+  28 variable "mara_at" in folder at 44:5
+  29 variable "tobin_at" in folder at 45:5
+  30 variable "tide" in folder at 46:5
+  31 variable "lamp" in folder at 49:5
+  32 variable "carrying" in folder at 50:5
+  33 variable "kitchen_holds" in folder at 51:5
+  34 variable "gallery_holds" in folder at 52:5
+  35 variable "known" in folder at 53:5
+  36 variable "told" in folder at 54:5
+  37 routine "learn" in folder at 65:9
+  38 parameter "clue" in 37 at 65:15
+  39 function "people_in" in folder at 72:10
+  40 parameter "place" in 39 at 72:20
+  41 function "people_here" in folder at 79:10
+  42 function "list_people" in folder at 84:10
+  43 parameter "people" in 42 at 84:22
+  44 function "room_name" in folder at 92:10
+  45 parameter "place" in 44 at 92:20
+  46 function "room_above" in folder at 95:10
+  47 function "room_below" in folder at 96:10
+  48 routine "advance_world" in folder at 99:9
+  49 routine "light_lamp" in folder at 111:9
+  50 area "lighthouse" in folder at 125:6
+  51 cue "intro" in 50 at 128:5
+  52 cue "tick" in 50 at 135:5
+  53 cue "rescue" in 50 at 141:5
+  54 cue "dawn" in 50 at 151:5
+  55 cue "kitchen" in 50 at 170:5
+  56 cue "stairs" in 50 at 190:5
+  57 option "listened" in 50 at 199:8
+  58 cue "lamp_room" in 50 at 204:5
+  59 cue "gallery" in 50 at 226:5
+  60 option "look" in 50 at 241:8
+  61 cue "company" in 50 at 260:5
+  62 cue "mara" in 50 at 265:5
+  63 cue "tobin" in 50 at 286:5
+  64 cue "exits" in 50 at 300:5

@@ -1,8 +1,187 @@
 unit "02_market_days/02_market_days.krt"
 source 11744 bytes, hash 0x1825f45ad8867ffc
-strings 2
+strings 57
   0 ""
   1 "02_market_days/02_market_days.krt"
-positions 0
+  2 "Spice"
+  3 "pepper"
+  4 "saffron"
+  5 "Customer"
+  6 "nobody"
+  7 "ned"
+  8 "pip"
+  9 "lady_ash"
+  10 "day"
+  11 "coins"
+  12 "stock"
+  13 "reputation"
+  14 "weather_mood"
+  15 "sells_spice"
+  16 "sold_out_once"
+  17 "best_buyer"
+  18 "customers_today"
+  19 "base_price"
+  20 "spice"
+  21 "price_of"
+  22 "coin_text"
+  23 "n"
+  24 "triangle"
+  25 "spice_name"
+  26 "name_of"
+  27 "person"
+  28 "stall_name"
+  29 "profit"
+  30 "average"
+  31 "summary"
+  32 "play_sound"
+  33 "name"
+  34 "weigh"
+  35 "measures"
+  36 "check_stock"
+  37 "customer_done"
+  38 "morning"
+  39 "start"
+  40 "bell"
+  41 "next_customer"
+  42 "customer"
+  43 "who"
+  44 "budget"
+  45 "offer"
+  46 "greet"
+  47 "talk"
+  48 "haggled"
+  49 "sold_out"
+  50 "crate"
+  51 "evening"
+  52 "tally"
+  53 "ending"
+  54 "good_ending"
+  55 "fair_ending"
+  56 "poor_ending"
+positions 62
+  0 39:6 @2299
+  1 39:13 @2306
+  2 39:22 @2315
+  3 40:6 @2329
+  4 40:16 @2339
+  5 40:25 @2348
+  6 40:31 @2354
+  7 40:37 @2360
+  8 42:5 @2375
+  9 43:5 @2387
+  10 44:5 @2418
+  11 45:5 @2432
+  12 46:5 @2451
+  13 47:5 @2474
+  14 48:5 @2497
+  15 49:5 @2523
+  16 50:5 @2548
+  17 59:10 @3028
+  18 59:21 @3039
+  19 61:10 @3101
+  20 61:19 @3110
+  21 66:10 @3354
+  22 66:20 @3364
+  23 72:10 @3494
+  24 72:19 @3503
+  25 77:10 @3576
+  26 77:21 @3587
+  27 81:10 @3777
+  28 81:18 @3785
+  29 83:10 @3846
+  30 86:10 @3950
+  31 87:10 @3995
+  32 90:10 @4146
+  33 98:16 @4549
+  34 98:27 @4560
+  35 104:9 @4744
+  36 104:15 @4750
+  37 111:9 @5092
+  38 118:9 @5339
+  39 128:6 @5630
+  40 131:5 @5719
+  41 136:5 @5797
+  42 158:6 @6716
+  43 160:5 @6744
+  44 164:5 @6801
+  45 168:5 @6858
+  46 177:6 @7148
+  47 178:9 @7165
+  48 179:9 @7187
+  49 180:9 @7206
+  50 181:9 @7230
+  51 185:5 @7388
+  52 198:5 @7895
+  53 215:8 @8672
+  54 247:6 @9606
+  55 249:5 @9620
+  56 258:6 @9829
+  57 260:5 @9842
+  58 287:6 @10984
+  59 289:5 @10996
+  60 300:5 @11544
+  61 306:5 @11665
 diagnostics 0, 0 dropped
-declarations 0
+declarations 62
+  0 enum "Spice" in folder at 39:6
+  1 item "pepper" in 0 at 39:13
+  2 item "saffron" in 0 at 39:22
+  3 enum "Customer" in folder at 40:6
+  4 item "nobody" in 3 at 40:16
+  5 item "ned" in 3 at 40:25
+  6 item "pip" in 3 at 40:31
+  7 item "lady_ash" in 3 at 40:37
+  8 variable "day" in folder at 42:5
+  9 variable "coins" in folder at 43:5
+  10 variable "stock" in folder at 44:5
+  11 variable "reputation" in folder at 45:5
+  12 variable "weather_mood" in folder at 46:5
+  13 variable "sells_spice" in folder at 47:5
+  14 variable "sold_out_once" in folder at 48:5
+  15 variable "best_buyer" in folder at 49:5
+  16 variable "customers_today" in folder at 50:5
+  17 function "base_price" in folder at 59:10
+  18 parameter "spice" in 17 at 59:21
+  19 function "price_of" in folder at 61:10
+  20 parameter "spice" in 19 at 61:19
+  21 function "coin_text" in folder at 66:10
+  22 parameter "n" in 21 at 66:20
+  23 function "triangle" in folder at 72:10
+  24 parameter "n" in 23 at 72:19
+  25 function "spice_name" in folder at 77:10
+  26 parameter "spice" in 25 at 77:21
+  27 function "name_of" in folder at 81:10
+  28 parameter "person" in 27 at 81:18
+  29 function "stall_name" in folder at 83:10
+  30 function "profit" in folder at 86:10
+  31 function "average" in folder at 87:10
+  32 function "summary" in folder at 90:10
+  33 routine "play_sound" in folder at 98:16
+  34 parameter "name" in 33 at 98:27
+  35 routine "weigh" in folder at 104:9
+  36 parameter "measures" in 35 at 104:15
+  37 routine "check_stock" in folder at 111:9
+  38 routine "customer_done" in folder at 118:9
+  39 area "morning" in folder at 128:6
+  40 cue "start" in 39 at 131:5
+  41 cue "bell" in 39 at 136:5
+  42 area "next_customer" in folder at 158:6
+  43 cue "ned" in 42 at 160:5
+  44 cue "pip" in 42 at 164:5
+  45 cue "lady_ash" in 42 at 168:5
+  46 area "customer" in folder at 177:6
+  47 variable "who" in 46 at 178:9
+  48 variable "budget" in 46 at 179:9
+  49 variable "spice" in 46 at 180:9
+  50 variable "offer" in 46 at 181:9
+  51 cue "greet" in 46 at 185:5
+  52 cue "talk" in 46 at 198:5
+  53 option "haggled" in 46 at 215:8
+  54 area "sold_out" in folder at 247:6
+  55 cue "crate" in 54 at 249:5
+  56 area "evening" in folder at 258:6
+  57 cue "tally" in 56 at 260:5
+  58 area "ending" in folder at 287:6
+  59 cue "good_ending" in 58 at 289:5
+  60 cue "fair_ending" in 58 at 300:5
+  61 cue "poor_ending" in 58 at 306:5

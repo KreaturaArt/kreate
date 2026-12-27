@@ -1,8 +1,104 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 2
+strings 34
   0 ""
   1 "00_showcase.krt"
-positions 0
+  2 "Spice"
+  3 "saffron"
+  4 "pepper"
+  5 "clove"
+  6 "start_coins"
+  7 "coins"
+  8 "carrying"
+  9 "asked"
+  10 "price_of"
+  11 "spice"
+  12 "coin_text"
+  13 "n"
+  14 "weigh"
+  15 "measures"
+  16 "play_sound"
+  17 "name"
+  18 "gate"
+  19 "enter"
+  20 "wren"
+  21 "Wren"
+  22 "use"
+  23 "near"
+  24 "aside"
+  25 "stall"
+  26 "offer"
+  27 "greet"
+  28 "haggle"
+  29 "square"
+  30 "who"
+  31 "noise"
+  32 "crowd"
+  33 "call"
+positions 32
+  0 7:6 @269
+  1 7:13 @276
+  2 7:23 @286
+  3 7:36 @299
+  4 8:10 @320
+  5 9:5 @341
+  6 10:5 @365
+  7 11:5 @383
+  8 13:10 @407
+  9 13:19 @416
+  10 15:10 @469
+  11 15:20 @479
+  12 20:9 @577
+  13 20:15 @583
+  14 24:16 @695
+  15 24:27 @706
+  16 27:7 @764
+  17 28:4 @785
+  18 30:11 @825
+  19 33:11 @894
+  20 34:8 @908
+  21 35:8 @934
+  22 36:9 @954
+  23 41:6 @1035
+  24 42:9 @1049
+  25 44:9 @1085
+  26 58:16 @1596
+  27 69:6 @1896
+  28 70:9 @1920
+  29 71:9 @1943
+  30 76:6 @2051
+  31 77:9 @2070
 diagnostics 0, 0 dropped
-declarations 0
+declarations 32
+  0 enum "Spice" in folder at 7:6
+  1 item "saffron" in 0 at 7:13
+  2 item "pepper" in 0 at 7:23
+  3 item "clove" in 0 at 7:36
+  4 function "start_coins" in folder at 8:10
+  5 variable "coins" in folder at 9:5
+  6 variable "carrying" in folder at 10:5
+  7 variable "asked" in folder at 11:5
+  8 function "price_of" in folder at 13:10
+  9 parameter "spice" in 8 at 13:19
+  10 function "coin_text" in folder at 15:10
+  11 parameter "n" in 10 at 15:20
+  12 routine "weigh" in folder at 20:9
+  13 parameter "measures" in 12 at 20:15
+  14 routine "play_sound" in folder at 24:16
+  15 parameter "name" in 14 at 24:27
+  16 prop "gate" in folder at 27:7
+  17 answer "enter" in folder at 28:4
+  18 character "wren" in folder at 30:11
+  19 actor "Wren" in 18 at 33:11
+  20 answer "use" in 18 at 34:8
+  21 answer "near" in 18 at 35:8
+  22 cue "aside" in 18 at 36:9
+  23 area "stall" in folder at 41:6
+  24 variable "offer" in 23 at 42:9
+  25 cue "greet" in 23 at 44:9
+  26 option "haggle" in 23 at 58:16
+  27 area "square" in folder at 69:6
+  28 variable "who" in 27 at 70:9
+  29 cue "noise" in 27 at 71:9
+  30 area "crowd" in folder at 76:6
+  31 cue "call" in 30 at 77:9

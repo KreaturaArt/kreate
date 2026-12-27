@@ -18,6 +18,9 @@ const Unit = @import("unit.zig").Unit;
 
 const source_bytes_max = @min(parser_testing.source_bytes_max, unit_testing.source_bytes_max);
 var line_starts_buffer: [source_bytes_max + 1]u32 = undefined;
+const nodes_max = parser_module.BufferLengths.of(source_bytes_max).nodes;
+var node_declarations_buffer: [nodes_max]@import("unit.zig").DeclarationIndex = undefined;
+var unquoted_buffer: [source_bytes_max]u8 = undefined;
 
 /// The buffers of a source of `source_bytes` bytes, at exactly their lengths.
 fn buffers_for(source_bytes: usize) unit_build.Buffers {
@@ -26,6 +29,8 @@ fn buffers_for(source_bytes: usize) unit_build.Buffers {
         .parse = parser_testing.static_storage.buffers(source_bytes),
         .unit = unit_testing.built.buffers(source_bytes),
         .line_starts = line_starts_buffer[0 .. source_bytes + 1],
+        .node_declarations = &node_declarations_buffer,
+        .name_buffer = unquoted_buffer[0..source_bytes],
     };
 }
 

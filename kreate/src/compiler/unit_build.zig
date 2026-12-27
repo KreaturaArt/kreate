@@ -1,5 +1,6 @@
-//! A unit from a file (M2.2): `build` parses the file and records what the parse found, so
-//! far its syntax errors as diagnostics. Each later step of M2 records more of the tree.
+//! A unit from a file (M2.2): `build` parses the file and records what the parse found: its
+//! syntax errors as diagnostics, and its declarations (unit_declare.zig). Each later step of
+//! M2 records more of the tree.
 //!
 //! `build` is a pure function of the file's path in the story and its bytes: the same two
 //! give the same unit, byte for byte, in its image.
@@ -12,6 +13,7 @@ const ast = @import("ast.zig");
 const parser_module = @import("parser.zig");
 const diagnostics = @import("diagnostics.zig");
 const unit_module = @import("unit.zig");
+const unit_declare = @import("unit_declare.zig");
 
 const Unit = unit_module.Unit;
 
@@ -22,19 +24,28 @@ pub const Buffers = struct {
     unit: unit_module.Buffers,
     /// The source's line starts (core.source_place.LineStarts): `source.len + 1` long.
     line_starts: []u32,
+    /// Each node's declaration (unit_declare.zig): as long as the tree's node buffers.
+    node_declarations: []unit_module.DeclarationIndex,
+    /// A quoted name without its escapes: `source.len` long.
+    name_buffer: []u8,
 };
 
 pub const Lengths = struct {
     parse: parser_module.BufferLengths,
     unit: unit_module.UnitLengths,
     line_starts: u32,
+    node_declarations: u32,
+    name_buffer: u32,
 
     pub fn of(source_bytes: u32) Lengths {
         assert(source_bytes <= limits.file_bytes_max);
+        const parse: parser_module.BufferLengths = .of(source_bytes);
         return .{
-            .parse = .of(source_bytes),
+            .parse = parse,
             .unit = .of(source_bytes),
             .line_starts = source_bytes + 1,
+            .node_declarations = parse.nodes,
+            .name_buffer = source_bytes,
         };
     }
 };
@@ -47,6 +58,8 @@ pub const Error = unit_module.Error;
 pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit {
     assert(source.len <= limits.file_bytes_max);
     assert(buffers.line_starts.len > source.len);
+    assert(buffers.node_declarations.len >= buffers.parse.node_tags.len);
+    assert(buffers.name_buffer.len >= source.len);
     var builder: unit_module.Builder = try .init(buffers.unit, path, source);
     var parser = parser_module.Parser.init(source, buffers.parse) catch |failure| {
         try add_too_dense(&builder, failure);
@@ -60,6 +73,13 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     const tree = parser.tree();
     const line_starts: core.source_place.LineStarts = .init(source, buffers.line_starts);
     try add_syntax_errors(&builder, &tree, &line_starts);
+    try unit_declare.declare(&.{
+        .tree = &tree,
+        .builder = &builder,
+        .line_starts = &line_starts,
+        .node_declarations = buffers.node_declarations,
+        .name_buffer = buffers.name_buffer,
+    });
     const unit = builder.unit();
     assert(unit.diagnostics.len + unit.diagnostics_dropped == tree.errors.len);
     return unit;

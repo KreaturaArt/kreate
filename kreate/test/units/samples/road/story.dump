@@ -1,8 +1,82 @@
 unit "road/story.krt"
 source 4767 bytes, hash 0x10af161a4855a343
-strings 2
+strings 24
   0 ""
   1 "road/story.krt"
-positions 0
+  2 "runs"
+  3 "card_name"
+  4 "kind"
+  5 "gold"
+  6 "apply"
+  7 "outcome"
+  8 "cartographer"
+  9 "Cartographer"
+  10 "happen"
+  11 "run_begins"
+  12 "begin"
+  13 "arrival"
+  14 "first_rest"
+  15 "fight"
+  16 "boss"
+  17 "elsewhere"
+  18 "sacrifice"
+  19 "spent"
+  20 "first"
+  21 "any"
+  22 "run_lost"
+  23 "lost"
+positions 26
+  0 35:5 @1998
+  1 38:10 @2099
+  2 38:20 @2109
+  3 41:17 @2236
+  4 47:16 @2575
+  5 47:22 @2581
+  6 50:11 @2702
+  7 53:11 @2838
+  8 58:4 @2952
+  9 60:6 @2990
+  10 62:5 @3006
+  11 75:4 @3441
+  12 77:6 @3478
+  13 78:9 @3499
+  14 80:5 @3518
+  15 86:5 @3741
+  16 92:5 @3929
+  17 97:5 @4040
+  18 106:4 @4249
+  19 108:6 @4291
+  20 109:9 @4314
+  21 111:5 @4333
+  22 115:5 @4452
+  23 123:4 @4613
+  24 125:6 @4647
+  25 127:5 @4661
 diagnostics 0, 0 dropped
-declarations 0
+declarations 26
+  0 variable "runs" in folder at 35:5
+  1 function "card_name" in folder at 38:10
+  2 parameter "kind" in 1 at 38:20
+  3 function "gold" in folder at 41:17
+  4 routine "apply" in folder at 47:16
+  5 parameter "outcome" in 4 at 47:22
+  6 character "cartographer" in folder at 50:11
+  7 actor "Cartographer" in 6 at 53:11
+  8 answer "happen" in folder at 58:4
+  9 area "run_begins" in folder at 60:6
+  10 cue "begin" in 9 at 62:5
+  11 answer "happen" in folder at 75:4
+  12 area "arrival" in folder at 77:6
+  13 variable "kind" in 12 at 78:9
+  14 cue "first_rest" in 12 at 80:5
+  15 cue "fight" in 12 at 86:5
+  16 cue "boss" in 12 at 92:5
+  17 cue "elsewhere" in 12 at 97:5
+  18 answer "happen" in folder at 106:4
+  19 area "sacrifice" in folder at 108:6
+  20 variable "spent" in 19 at 109:9
+  21 cue "first" in 19 at 111:5
+  22 cue "any" in 19 at 115:5
+  23 answer "happen" in folder at 123:4
+  24 area "run_lost" in folder at 125:6
+  25 cue "lost" in 24 at 127:5

@@ -1,8 +1,56 @@
 unit "stair/shallows/shallows.krt"
 source 3769 bytes, hash 0xd51ea1920177da16
-strings 2
+strings 18
   0 ""
   1 "stair/shallows/shallows.krt"
-positions 0
+  2 "pool_looks"
+  3 "chapel_cost"
+  4 "stake"
+  5 "sunken_chapel"
+  6 "found"
+  7 "altar"
+  8 "mirror_pool"
+  9 "surface"
+  10 "wager_pit"
+  11 "pit"
+  12 "accept"
+  13 "brute"
+  14 "Brute"
+  15 "talk"
+  16 "brute_taunts"
+  17 "taunt"
+positions 16
+  0 13:5 @746
+  1 15:10 @771
+  2 16:10 @805
+  3 20:6 @922
+  4 21:9 @944
+  5 23:5 @969
+  6 46:6 @1781
+  7 48:5 @1798
+  8 65:6 @2306
+  9 67:5 @2321
+  10 73:16 @2540
+  11 95:11 @3363
+  12 98:11 @3487
+  13 99:8 @3502
+  14 102:6 @3541
+  15 104:5 @3573
 diagnostics 0, 0 dropped
-declarations 0
+declarations 16
+  0 variable "pool_looks" in folder at 13:5
+  1 function "chapel_cost" in folder at 15:10
+  2 function "stake" in folder at 16:10
+  3 area "sunken_chapel" in folder at 20:6
+  4 variable "found" in 3 at 21:9
+  5 cue "altar" in 3 at 23:5
+  6 area "mirror_pool" in folder at 46:6
+  7 cue "surface" in 6 at 48:5
+  8 area "wager_pit" in folder at 65:6
+  9 cue "pit" in 8 at 67:5
+  10 option "accept" in 8 at 73:16
+  11 character "brute" in folder at 95:11
+  12 actor "Brute" in 11 at 98:11
+  13 answer "talk" in 11 at 99:8
+  14 area "brute_taunts" in folder at 102:6
+  15 cue "taunt" in 14 at 104:5

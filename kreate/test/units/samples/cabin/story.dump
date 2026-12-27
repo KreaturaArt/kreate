@@ -1,8 +1,130 @@
 unit "cabin/story.krt"
 source 6737 bytes, hash 0xca318f3c6d4ef6fb
-strings 2
+strings 38
   0 ""
   1 "cabin/story.krt"
-positions 0
+  2 "deaths"
+  3 "keepsake_name"
+  4 "chosen"
+  5 "keeper_places"
+  6 "kind"
+  7 "choose_card"
+  8 "purpose"
+  9 "name_keepsake"
+  10 "lose_card"
+  11 "strengthen"
+  12 "add_keepsake"
+  13 "name"
+  14 "card_name"
+  15 "card_count"
+  16 "n"
+  17 "candles_left"
+  18 "deck_count"
+  19 "keeper"
+  20 "Keeper"
+  21 "wick"
+  22 "Wick"
+  23 "trust"
+  24 "talk"
+  25 "happen"
+  26 "new_attempt"
+  27 "begin"
+  28 "keeper_on_sacrifice"
+  29 "spent"
+  30 "first_sacrifice"
+  31 "wick_spent"
+  32 "remark"
+  33 "keeper_after_loss"
+  34 "loss"
+  35 "wick_talks"
+  36 "hello"
+  37 "chat"
+positions 43
+  0 40:5 @2269
+  1 41:5 @2284
+  2 45:5 @2431
+  3 48:16 @2539
+  4 48:30 @2553
+  5 50:16 @2665
+  6 50:28 @2677
+  7 52:16 @2763
+  8 55:16 @2880
+  9 55:26 @2890
+  10 56:16 @2911
+  11 56:27 @2922
+  12 57:16 @2943
+  13 57:29 @2956
+  14 61:10 @3099
+  15 61:20 @3109
+  16 63:10 @3232
+  17 63:21 @3243
+  18 63:27 @3249
+  19 67:17 @3428
+  20 68:17 @3461
+  21 68:28 @3472
+  22 70:11 @3493
+  23 74:11 @3659
+  24 79:11 @3848
+  25 82:11 @3962
+  26 83:9 @3977
+  27 84:8 @3994
+  28 89:4 @4115
+  29 91:6 @4158
+  30 93:5 @4175
+  31 108:4 @4859
+  32 110:6 @4906
+  33 111:9 @4939
+  34 113:5 @4958
+  35 118:5 @5168
+  36 123:5 @5259
+  37 133:4 @5510
+  38 135:6 @5556
+  39 137:5 @5579
+  40 150:6 @5971
+  41 152:5 @5987
+  42 164:5 @6411
 diagnostics 0, 0 dropped
-declarations 0
+declarations 43
+  0 variable "deaths" in folder at 40:5
+  1 variable "keepsake_name" in folder at 41:5
+  2 variable "chosen" in folder at 45:5
+  3 routine "keeper_places" in folder at 48:16
+  4 parameter "kind" in 3 at 48:30
+  5 routine "choose_card" in folder at 50:16
+  6 parameter "purpose" in 5 at 50:28
+  7 routine "name_keepsake" in folder at 52:16
+  8 routine "lose_card" in folder at 55:16
+  9 parameter "kind" in 8 at 55:26
+  10 routine "strengthen" in folder at 56:16
+  11 parameter "kind" in 10 at 56:27
+  12 routine "add_keepsake" in folder at 57:16
+  13 parameter "name" in 12 at 57:29
+  14 function "card_name" in folder at 61:10
+  15 parameter "kind" in 14 at 61:20
+  16 function "card_count" in folder at 63:10
+  17 parameter "kind" in 16 at 63:21
+  18 parameter "n" in 16 at 63:27
+  19 function "candles_left" in folder at 67:17
+  20 function "deck_count" in folder at 68:17
+  21 parameter "kind" in 20 at 68:28
+  22 character "keeper" in folder at 70:11
+  23 actor "Keeper" in 22 at 74:11
+  24 character "wick" in folder at 79:11
+  25 actor "Wick" in 24 at 82:11
+  26 variable "trust" in 24 at 83:9
+  27 answer "talk" in 24 at 84:8
+  28 answer "happen" in folder at 89:4
+  29 area "new_attempt" in folder at 91:6
+  30 cue "begin" in 29 at 93:5
+  31 answer "happen" in folder at 108:4
+  32 area "keeper_on_sacrifice" in folder at 110:6
+  33 variable "spent" in 32 at 111:9
+  34 cue "first_sacrifice" in 32 at 113:5
+  35 cue "wick_spent" in 32 at 118:5
+  36 cue "remark" in 32 at 123:5
+  37 answer "happen" in folder at 133:4
+  38 area "keeper_after_loss" in folder at 135:6
+  39 cue "loss" in 38 at 137:5
+  40 area "wick_talks" in folder at 150:6
+  41 cue "hello" in 40 at 152:5
+  42 cue "chat" in 40 at 164:5

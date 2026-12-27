@@ -1,8 +1,53 @@
 unit "cardgame-workflow/map/map.krt"
 source 3372 bytes, hash 0x804245af06cf8e1a
-strings 2
+strings 17
   0 ""
   1 "cardgame-workflow/map/map.krt"
-positions 0
+  2 "fires_rested"
+  3 "lost"
+  4 "it"
+  5 "happen"
+  6 "arrival"
+  7 "kind"
+  8 "fight"
+  9 "boss"
+  10 "elsewhere"
+  11 "ferry"
+  12 "crossing"
+  13 "moth_glade"
+  14 "glade"
+  15 "campfire"
+  16 "fire"
+positions 15
+  0 13:5 @777
+  1 17:10 @942
+  2 17:15 @947
+  3 25:4 @1417
+  4 27:6 @1454
+  5 28:9 @1475
+  6 30:5 @1494
+  7 36:5 @1638
+  8 41:5 @1749
+  9 50:6 @1940
+  10 52:5 @1958
+  11 70:6 @2663
+  12 72:5 @2686
+  13 86:6 @3120
+  14 88:5 @3141
 diagnostics 0, 0 dropped
-declarations 0
+declarations 15
+  0 variable "fires_rested" in folder at 13:5
+  1 function "lost" in folder at 17:10
+  2 parameter "it" in 1 at 17:15
+  3 answer "happen" in folder at 25:4
+  4 area "arrival" in folder at 27:6
+  5 variable "kind" in 4 at 28:9
+  6 cue "fight" in 4 at 30:5
+  7 cue "boss" in 4 at 36:5
+  8 cue "elsewhere" in 4 at 41:5
+  9 area "ferry" in folder at 50:6
+  10 cue "crossing" in 9 at 52:5
+  11 area "moth_glade" in folder at 70:6
+  12 cue "glade" in 11 at 72:5
+  13 area "campfire" in folder at 86:6
+  14 cue "fire" in 13 at 88:5
