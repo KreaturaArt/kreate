@@ -1,8 +1,8 @@
-unit "story/fair/fair.krt"
+unit "fair/fair.krt"
 source 12796 bytes, hash 0x45182401a217d993
 strings 64
   0 ""
-  1 "story/fair/fair.krt"
+  1 "fair/fair.krt"
   2 "FairGoods"
   3 "lantern"
   4 "Moment"

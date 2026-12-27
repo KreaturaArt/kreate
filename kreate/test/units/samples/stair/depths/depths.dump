@@ -1,8 +1,8 @@
-unit "stair/depths/depths.krt"
+unit "depths/depths.krt"
 source 1231 bytes, hash 0x961d6dcb734c7349
 strings 14
   0 ""
-  1 "stair/depths/depths.krt"
+  1 "depths/depths.krt"
   2 "bell_room"
   3 "bell"
   4 "hidden_door"

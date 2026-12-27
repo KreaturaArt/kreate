@@ -1,8 +1,8 @@
-unit "stair/shallows/shallows.krt"
+unit "shallows/shallows.krt"
 source 3769 bytes, hash 0xd51ea1920177da16
 strings 33
   0 ""
-  1 "stair/shallows/shallows.krt"
+  1 "shallows/shallows.krt"
   2 "pool_looks"
   3 "chapel_cost"
   4 "stake"

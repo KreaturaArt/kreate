@@ -1,8 +1,8 @@
-unit "story/harbour/harbour.krt"
+unit "harbour/harbour.krt"
 source 3142 bytes, hash 0x915699f6f0f4bd23
 strings 14
   0 ""
-  1 "story/harbour/harbour.krt"
+  1 "harbour/harbour.krt"
   2 "mara"
   3 "Mara"
   4 "trust"

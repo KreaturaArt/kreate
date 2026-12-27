@@ -109,9 +109,15 @@ test "a parse that fills a buffer gives one diagnostic of the whole file" {
 test "every sample builds a unit without diagnostics, whose dump is its golden file" {
     const samples = try sample_testing.load_samples();
     for (samples) |sample| {
-        const unit = try build(sample.path, sample.text);
-        try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
-        try testing.expectEqualStrings(sample.path, unit.path_text());
+        const unit = try build(sample.story_path, sample.text);
+        if (unit.diagnostics.len > 0) {
+            var buffer: [4096]u8 = undefined;
+            var writer: std.Io.Writer = .fixed(&buffer);
+            try diagnostics.write_unit(&writer, &unit);
+            std.debug.print("{s}:\n{s}", .{ sample.path, writer.buffered() });
+            return error.TestUnexpectedResult;
+        }
+        try testing.expectEqualStrings(sample.story_path, unit.path_text());
         // `samples/story/market/market.krt` has the golden file
         // `samples/story/market/market.dump`.
         var name_buffer: [256]u8 = undefined;

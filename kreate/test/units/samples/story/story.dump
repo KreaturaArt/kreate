@@ -1,8 +1,8 @@
-unit "story/story.krt"
+unit "story.krt"
 source 3511 bytes, hash 0x55f6d14b1bf9145a
 strings 12
   0 ""
-  1 "story/story.krt"
+  1 "story.krt"
   2 "coins"
   3 "Goods"
   4 "pepper"

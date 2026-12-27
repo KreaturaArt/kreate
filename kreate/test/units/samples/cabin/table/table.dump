@@ -1,8 +1,8 @@
-unit "cabin/table/table.krt"
+unit "table/table.krt"
 source 2307 bytes, hash 0x98158ad6a22e9889
 strings 25
   0 ""
-  1 "cabin/table/table.krt"
+  1 "table/table.krt"
   2 "embers_rests"
   3 "happen"
   4 "board_opening"

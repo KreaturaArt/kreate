@@ -1,8 +1,8 @@
-unit "cardgame-workflow/map/map.krt"
+unit "map/map.krt"
 source 3372 bytes, hash 0x804245af06cf8e1a
 strings 33
   0 ""
-  1 "cardgame-workflow/map/map.krt"
+  1 "map/map.krt"
   2 "fires_rested"
   3 "lost"
   4 "it"

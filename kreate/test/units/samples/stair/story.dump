@@ -1,8 +1,8 @@
-unit "stair/story.krt"
+unit "story.krt"
 source 4810 bytes, hash 0xe460c14ea38e882a
 strings 39
   0 ""
-  1 "stair/story.krt"
+  1 "story.krt"
   2 "attempts"
   3 "deepest_last"
   4 "flight"

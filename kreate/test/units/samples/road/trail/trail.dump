@@ -1,8 +1,8 @@
-unit "road/trail/trail.krt"
+unit "trail/trail.krt"
 source 1944 bytes, hash 0xb96efc3e4b9a5f02
 strings 22
   0 ""
-  1 "road/trail/trail.krt"
+  1 "trail/trail.krt"
   2 "toll_bridge"
   3 "bridge"
   4 "drowned_shrine"

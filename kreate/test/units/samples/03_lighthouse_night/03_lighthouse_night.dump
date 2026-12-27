@@ -1,8 +1,8 @@
-unit "03_lighthouse_night/03_lighthouse_night.krt"
+unit "03_lighthouse_night.krt"
 source 12307 bytes, hash 0xc3ee4e93d5b49899
 strings 63
   0 ""
-  1 "03_lighthouse_night/03_lighthouse_night.krt"
+  1 "03_lighthouse_night.krt"
   2 "Room"
   3 "kitchen"
   4 "stairs"

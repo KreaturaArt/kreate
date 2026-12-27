@@ -1,8 +1,8 @@
-unit "story/harbour/pip.krt"
+unit "harbour/pip.krt"
 source 2320 bytes, hash 0x1e2a2fc9e7995500
 strings 9
   0 ""
-  1 "story/harbour/pip.krt"
+  1 "harbour/pip.krt"
   2 "pip"
   3 "Pip"
   4 "on_pier"

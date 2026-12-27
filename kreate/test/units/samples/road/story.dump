@@ -1,8 +1,8 @@
-unit "road/story.krt"
+unit "story.krt"
 source 4767 bytes, hash 0x10af161a4855a343
 strings 31
   0 ""
-  1 "road/story.krt"
+  1 "story.krt"
   2 "runs"
   3 "card_name"
   4 "kind"

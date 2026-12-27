@@ -1,8 +1,8 @@
-unit "story/market/market.krt"
+unit "market/market.krt"
 source 10292 bytes, hash 0x4714e9e9dda80e49
 strings 51
   0 ""
-  1 "story/market/market.krt"
+  1 "market/market.krt"
   2 "Side"
   3 "undecided"
   4 "wren"

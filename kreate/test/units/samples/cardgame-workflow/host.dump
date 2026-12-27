@@ -1,8 +1,8 @@
-unit "cardgame-workflow/host.krt"
+unit "host.krt"
 source 1473 bytes, hash 0xd9d48a293930e94d
 strings 13
   0 ""
-  1 "cardgame-workflow/host.krt"
+  1 "host.krt"
   2 "gold"
   3 "candles"
   4 "deck_count"

@@ -1,8 +1,8 @@
-unit "cardgame-workflow/table/table.krt"
+unit "table/table.krt"
 source 1981 bytes, hash 0xbd83762005c41732
 strings 19
   0 ""
-  1 "cardgame-workflow/table/table.krt"
+  1 "table/table.krt"
   2 "happen"
   3 "fight_begins"
   4 "opening"

@@ -38,9 +38,13 @@ pub fn mutate(smith: *testing.Smith, buffer: []u8, length_start: usize) usize {
     return length;
 }
 
-/// One sample: its path under `../samples/`, with `/` between folders, and its bytes.
+/// One sample: its path under `../samples/`, with `/` between folders, its path in its story
+/// (spec §3.1), and its bytes.
 pub const Sample = struct {
     path: []const u8,
+    /// Under a story's folder, the one whose root holds `story.krt`; a single-file story's
+    /// is its file name, though a folder holds it with its data files.
+    story_path: []const u8,
     text: []const u8,
 };
 
@@ -73,12 +77,26 @@ pub fn load_samples() ![]const Sample {
         // The walker joins with the platform's separator; a story path uses `/`.
         std.mem.replaceScalar(u8, path, std.fs.path.sep, '/');
         paths_used += path.len;
-        samples[samples_count] = .{ .path = path, .text = text };
+        samples[samples_count] = .{ .path = path, .story_path = path, .text = text };
         samples_count += 1;
     }
     assert(samples_count >= 20);
     std.mem.sortUnstable(Sample, samples[0..samples_count], {}, path_less);
+    for (samples[0..samples_count]) |*sample| sample.story_path = story_path_of(sample.path);
     return samples[0..samples_count];
+}
+
+fn story_path_of(path: []const u8) []const u8 {
+    const slash = std.mem.indexOfScalar(u8, path, '/') orelse return path;
+    const folder = path[0..slash];
+    for (samples[0..samples_count]) |other| {
+        const rest = other.path[@min(other.path.len, slash + 1)..];
+        const is_root = std.mem.startsWith(u8, other.path, folder) and
+            other.path.len > slash and other.path[slash] == '/' and
+            std.mem.eql(u8, rest, "story.krt");
+        if (is_root) return path[slash + 1 ..];
+    }
+    return std.fs.path.basenamePosix(path);
 }
 
 fn path_less(_: void, a: Sample, b: Sample) bool {
