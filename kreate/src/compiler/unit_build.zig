@@ -17,6 +17,7 @@ const unit_declare = @import("unit_declare.zig");
 const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
 const unit_builtins = @import("unit_builtins.zig");
+const unit_placement = @import("unit_placement.zig");
 
 const Unit = unit_module.Unit;
 
@@ -37,6 +38,8 @@ pub const Buffers = struct {
     node_parents: []u32,
     node_blocks: []u32,
     node_parts: []unit_references.Part,
+    /// Each declaration's node: as long as the unit's declarations buffer.
+    declaration_nodes: []u32,
 };
 
 pub const Lengths = struct {
@@ -76,6 +79,7 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     assert(buffers.node_declarations.len >= buffers.parse.node_tags.len);
     assert(buffers.name_buffer.len >= source.len);
     assert(buffers.node_parents.len >= buffers.parse.node_tags.len);
+    assert(buffers.declaration_nodes.len >= buffers.unit.declarations.len);
     assert(buffers.declaration_slots.len >= unit_names.slots_for(
         @intCast(buffers.unit.declarations.len),
     ));
@@ -98,6 +102,7 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
         .line_starts = &line_starts,
         .node_declarations = buffers.node_declarations,
         .name_buffer = buffers.name_buffer,
+        .declaration_nodes = buffers.declaration_nodes,
     });
     try unit_names.check_duplicates(&builder, buffers.declaration_slots);
     try unit_names.check_enums(&tree, buffers.node_declarations, &builder);
@@ -109,11 +114,13 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
         .node_parents = buffers.node_parents,
         .node_blocks = buffers.node_blocks,
         .node_parts = buffers.node_parts,
+        .declaration_nodes = buffers.declaration_nodes,
         .name_buffer = buffers.name_buffer,
     };
     unit_references.place_nodes(&references);
     try unit_references.record(&references);
     try unit_builtins.check(&references);
+    try unit_placement.check(&references, buffers.declaration_slots);
     const unit = builder.unit();
     assert(unit.diagnostics.len + unit.diagnostics_dropped >= tree.errors.len);
     return unit;

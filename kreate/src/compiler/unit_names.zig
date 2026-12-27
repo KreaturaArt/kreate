@@ -76,6 +76,30 @@ pub fn check_duplicates(builder: *Builder, slots: []u32) Error!void {
     }
 }
 
+/// The first declaration of the folder's scope named `name`, from the table
+/// `check_duplicates` filled.
+pub fn find_in_folder(
+    builder: *const Builder,
+    slots: []const u32,
+    name: unit_module.StringId,
+) ?DeclarationIndex {
+    assert(std.math.isPowerOfTwo(slots.len));
+    const declarations = builder.buffers.declarations[0..builder.declarations_count];
+    const folder: u32 = @backingInt(DeclarationIndex.none);
+    const mask: u32 = @intCast(slots.len - 1);
+    var slot = slot_hash(folder, name) & mask;
+    var probes: u32 = 0;
+    while (slots[slot] != 0) : (slot = (slot + 1) & mask) {
+        assert(probes < slots.len);
+        probes += 1;
+        const declaration = declarations[slots[slot] - 1];
+        if (declaration.name == name and namespace_of(declaration) == folder) {
+            return .from_int(slots[slot] - 1);
+        }
+    }
+    return null;
+}
+
 fn namespace_of(declaration: Declaration) ?u32 {
     return switch (declaration.kind_of()) {
         .actor, .answer => null,

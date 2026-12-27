@@ -415,6 +415,11 @@ const error_cases = [_]ErrorCase{
         .at = "else",
     },
     .{ .source = "extern routine r\nend routine", .tag = .empty_routine_body, .at = "end" },
+    .{
+        .source = "routine r(a) @wait\n    | x\nend routine",
+        .tag = .header_word_not_extern,
+        .at = "@wait",
+    },
     .{ .source = "extern routine r\ndo ? x", .tag = .expected_declaration, .at = "do" },
     .{ .source = "function f\nif a: 1\nend function", .tag = .expected_else_arm, .at = "end" },
     .{

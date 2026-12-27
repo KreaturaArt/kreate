@@ -51,6 +51,8 @@ pub const Context = struct {
     /// Each node's innermost enclosing block, `none` at the file's level, or `skipped`.
     node_blocks: []u32,
     node_parts: []Part,
+    /// From unit_declare.zig: each declaration's node.
+    declaration_nodes: []const u32,
     name_buffer: []u8,
 };
 
@@ -137,6 +139,38 @@ pub fn lookup_scope(context: *const Context, block_start: u32) DeclarationIndex 
         if (unit_module.is_lookup_scope(kind)) return declared;
     }
     return .none;
+}
+
+/// Whether a block of `tag` encloses `index`.
+pub fn in_block(context: *const Context, index: ast.NodeIndex, tag: Node.Tag) bool {
+    assert(is_block(tag));
+    var block = context.node_blocks[index];
+    var steps: u32 = 0;
+    while (block != none) : (block = context.node_blocks[block]) {
+        assert(block != skipped and steps <= parser.nesting_max);
+        steps += 1;
+        if (context.tree.node_tags[block] == tag) return true;
+    }
+    return false;
+}
+
+/// A diagnostic at `token`.
+pub fn add_diagnostic(
+    context: *const Context,
+    token: ast.TokenIndex,
+    code: unit_module.DiagnosticCode,
+    message: []const u8,
+) unit_module.Error!void {
+    const tree = context.tree;
+    assert(message.len > 0 and message.len <= unit_module.message_bytes_max);
+    const offset = tree.token_starts[token];
+    const place = context.line_starts.place(offset);
+    const position = try context.builder.add_position(.{
+        .offset = offset,
+        .line = place.line,
+        .column = place.column,
+    });
+    try context.builder.add_diagnostic(code, position, message);
 }
 
 /// Records every reference of the tree, in node order (the third pass).

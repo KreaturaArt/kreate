@@ -13,6 +13,7 @@ const unit_references = @import("unit_references.zig");
 
 const Node = ast.Node;
 const Error = unit_module.Error;
+const add = unit_references.add_diagnostic;
 
 pub const Class = enum {
     value,
@@ -152,24 +153,6 @@ fn problem_of(class: Class, place: Place) ?[]const u8 {
         .play_word => "stands only after an area's name",
         .header_word => "stands only after an extern routine's parameters",
     };
-}
-
-fn add(
-    context: *const unit_references.Context,
-    token: ast.TokenIndex,
-    code: unit_module.DiagnosticCode,
-    message: []const u8,
-) Error!void {
-    const tree = context.tree;
-    assert(message.len > 0 and message.len <= unit_module.message_bytes_max);
-    const offset = tree.token_starts[token];
-    const place = context.line_starts.place(offset);
-    const position = try context.builder.add_position(.{
-        .offset = offset,
-        .line = place.line,
-        .column = place.column,
-    });
-    try context.builder.add_diagnostic(code, position, message);
 }
 
 comptime {

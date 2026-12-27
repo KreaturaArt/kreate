@@ -49,6 +49,8 @@ test {
     _ = @import("unit_references.zig");
     _ = @import("unit_builtins.zig");
     _ = @import("unit_builtins_test.zig");
+    _ = @import("unit_placement.zig");
+    _ = @import("unit_placement_test.zig");
     _ = @import("unit_build.zig");
     _ = @import("unit_build_test.zig");
 }

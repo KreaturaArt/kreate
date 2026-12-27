@@ -21,6 +21,7 @@ var slots_buffer: [unit_names.slots_for(declarations_max)]u32 = undefined;
 var parents_buffer: [nodes_max]u32 = undefined;
 var blocks_buffer: [nodes_max]u32 = undefined;
 var parts_buffer: [nodes_max]@import("unit_references.zig").Part = undefined;
+var declaration_nodes_buffer: [declarations_max]u32 = undefined;
 
 /// The buffers of a source of `source_bytes` bytes, at exactly their lengths.
 pub fn buffers_for(source_bytes: usize) unit_build.Buffers {
@@ -36,6 +37,7 @@ pub fn buffers_for(source_bytes: usize) unit_build.Buffers {
         .node_parents = parents_buffer[0..lengths.node_places],
         .node_blocks = blocks_buffer[0..lengths.node_places],
         .node_parts = parts_buffer[0..lengths.node_places],
+        .declaration_nodes = declaration_nodes_buffer[0..lengths.unit.declarations],
     };
 }
 
@@ -48,7 +50,12 @@ pub fn build(path: []const u8, source: []const u8) unit_module.Error!unit_module
 
 /// Whether `source`'s unit, as `a.krt`, prints exactly `expected`, one diagnostic a line.
 pub fn expect_diagnostics(source: []const u8, expected: []const u8) !void {
-    const unit = try build("a.krt", source);
+    return expect_diagnostics_at("a.krt", source, expected);
+}
+
+/// As `expect_diagnostics`, for the file at `path` in its story.
+pub fn expect_diagnostics_at(path: []const u8, source: []const u8, expected: []const u8) !void {
+    const unit = try build(path, source);
     var buffer: [16 * 1024]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
     try diagnostics.write_unit(&writer, &unit);

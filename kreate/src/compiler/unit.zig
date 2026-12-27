@@ -71,6 +71,8 @@ pub const DiagnosticCode = enum(u32) {
     self_name,
     /// `@picks_since(x)` where it is always 0 (spec §6.5.5).
     self_timing,
+    /// Something where it can't stand (spec §13.2.4).
+    placement,
 };
 
 /// A problem the unit found, in the file at `position`, or in the whole file when `position`

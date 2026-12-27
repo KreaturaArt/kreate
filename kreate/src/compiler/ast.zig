@@ -390,6 +390,8 @@ pub const Error = struct {
         ask_in_routine,
         /// `end routine` right after an extern routine's header (§4.5.5).
         empty_routine_body,
+        /// A header word (`@wait`) after a routine that isn't extern (§4.5.7).
+        header_word_not_extern,
         /// A table that ends without its `else:` arm: the `end`.
         expected_else_arm,
         /// A character without its name line.
@@ -467,7 +469,26 @@ pub const Error = struct {
             };
         }
 
+        /// The line_text.zig error an `is_line_text` tag stands for.
+        pub fn to_line_text(tag: Tag) line_text.ErrorKind {
+            assert(tag.is_line_text());
+            return switch (tag) {
+                .line_bad_escape => .bad_escape,
+                .line_unclosed_inline => .unclosed_inline,
+                .line_too_deep => .too_deep,
+                .line_glue_not_allowed => .glue_not_allowed,
+                .line_sigil_in_code => .sigil_in_code,
+                .line_brace_in_code => .brace_in_code,
+                .line_stray_close => .stray_close,
+                .line_empty_inline => .empty_inline,
+                .line_builtin_without_form => .builtin_without_form,
+                .line_invalid_code => .invalid_code,
+                else => unreachable,
+            };
+        }
+
         pub fn message(tag: Tag) []const u8 {
+            if (tag.is_line_text()) return tag.to_line_text().message();
             return switch (tag) {
                 .invalid_token => "this doesn't read as a token",
                 .expected_expression => "expected an expression",
@@ -501,6 +522,7 @@ pub const Error = struct {
                 .expected_integer => "expected a whole number",
                 .ask_in_routine => "a routine holds no 'ask'",
                 .empty_routine_body => "an extern routine without rows has no 'end routine'",
+                .header_word_not_extern => "a header word stands after an extern routine only",
                 .expected_else_arm => "a table ends with its 'else: value' line",
                 .expected_name_line => "a character's name line, '| Name', follows its header",
                 .expected_answer_key => "an answer's key is a path or an item",
@@ -525,16 +547,8 @@ pub const Error = struct {
                 .too_many_also_rows => "a branch holds at most 3 'also:' rows",
                 .ask_too_deep => "asks nest at most 8 deep",
                 .effect_one_term => "an effect's '+' or '-' takes one term: write 'x = x - a - b'",
-                .line_bad_escape => line_text.ErrorKind.bad_escape.message(),
-                .line_unclosed_inline => line_text.ErrorKind.unclosed_inline.message(),
-                .line_too_deep => line_text.ErrorKind.too_deep.message(),
-                .line_glue_not_allowed => line_text.ErrorKind.glue_not_allowed.message(),
-                .line_sigil_in_code => line_text.ErrorKind.sigil_in_code.message(),
-                .line_brace_in_code => line_text.ErrorKind.brace_in_code.message(),
-                .line_stray_close => line_text.ErrorKind.stray_close.message(),
-                .line_empty_inline => line_text.ErrorKind.empty_inline.message(),
-                .line_builtin_without_form => line_text.ErrorKind.builtin_without_form.message(),
-                .line_invalid_code => line_text.ErrorKind.invalid_code.message(),
+                // The line_text.zig errors returned their messages above.
+                else => unreachable,
             };
         }
     };

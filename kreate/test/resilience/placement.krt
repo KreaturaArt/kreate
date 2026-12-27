@@ -1,0 +1,33 @@
+var ready = true
+extern routine fight(foe) @wait
+routine weigh(n) @wait
+    n + 1
+    @reset(t)
+    fight(1)
+end routine
+extern routine look(x) @shuffle
+area pier
+    cue start
+        if ready: fight(2)
+        go pier
+        | Never.
+        do ? Wave
+            finish
+            fight(3)
+        say
+            | Hello.
+        do
+            wants ready
+            | Fallback.
+        do ? Nod
+            else: | No.
+            | Yes.
+    end cue
+end area
+character mara
+    | Mara
+    cue aside
+    end cue
+    cue chat side
+    end cue
+end character

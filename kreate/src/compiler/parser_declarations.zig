@@ -237,12 +237,21 @@ fn open_routine(parser: *Parser, phase: parser_module.Phase) ParseError!void {
     const routine = parser.blocks.top().?;
     try expect_name(parser);
     if (parser.peek() == .paren_left) routine.parameters = try parse_parameters(parser);
-    if (phase == .rows) return;
     // A built-in not followed by `(` or `:` is the header word; else it starts the body.
     if (parser.peek() == .builtin) {
         const next = parser.peek_next();
-        if (next != .paren_left and next != .colon) routine.word = parser.consume();
+        if (next != .paren_left and next != .colon) {
+            // Only an extern routine has one: the word is read, and dropped, so the body
+            // still reads as rows.
+            if (phase == .rows) {
+                try parser.report(.header_word_not_extern, parser.token_index);
+                _ = parser.consume();
+                return;
+            }
+            routine.word = parser.consume();
+        }
     }
+    if (phase == .rows) return;
     const steps_max = parser.file_token_count - parser.token_index;
     var steps: u32 = 0;
     while (parser.peek() == .note) : (steps += 1) {

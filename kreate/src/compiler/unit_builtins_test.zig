@@ -10,7 +10,7 @@ test "each class of built-in where it stands gives no diagnostic" {
     try expect_diagnostics(
         \\var a = @times(x) + @max(1, 2)
         \\routine r
-        \\    @reset(t)
+        \\    @seed_random(2)
         \\    @stopping: | a
         \\    else: | b
         \\end routine

@@ -26,6 +26,8 @@ pub const Context = struct {
     node_declarations: []DeclarationIndex,
     /// Where a quoted name (`@"end"`) is written without its escapes: as long as the source.
     name_buffer: []u8,
+    /// For each declaration, the node that makes it: as long as the declarations buffer.
+    declaration_nodes: []u32,
 };
 
 /// A node whose children the walk visits, with the scope they stand in.
@@ -57,6 +59,7 @@ pub fn declare(context: *const Context) unit_module.Error!void {
         const scope = frame.scope;
         const declared = try declare_node(context, child, scope);
         context.node_declarations[child] = declared;
+        if (!declared.is_none()) context.declaration_nodes[declared.to_int()] = child;
         const tag = tree.node_tags[child];
         if (!holds_declarations(tag)) continue;
         // A cue's and an option's own options stand in their area or character.
