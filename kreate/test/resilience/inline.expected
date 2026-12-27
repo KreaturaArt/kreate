@@ -1,0 +1,5 @@
+inline.krt:3:24: expected an expression
+inline.krt:4:42: expected an expression
+inline.krt:5:22: expected an expression
+inline.krt:6:18: expected '}' after the expression
+(root (area market (cue greet (text (| (broken name)) (| coins (broken)) (| (broken)) (| (broken a))))))

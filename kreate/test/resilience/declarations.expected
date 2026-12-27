@@ -1,0 +1,5 @@
+declarations.krt:1:5: expected a name
+declarations.krt:4:1: expected a dot name: '.name'
+declarations.krt:5:1: expected an expression
+declarations.krt:5:8: expected 'function' or 'routine'
+(root (broken) (var coins 7) (broken .rain) (broken n n) (broken) (var after 1))

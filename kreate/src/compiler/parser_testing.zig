@@ -80,6 +80,8 @@ fn write_leaf(writer: *std.Io.Writer, tree: *const ast.Ast, node: ast.Node) !boo
         },
         .integer, .float, .string, .finish => try writer.writeAll(tree.token_text(node.main_token)),
         .note => try writer.writeAll("///"),
+        // A parameter outside its callable's label: in a `broken` node.
+        .parameter => try writer.writeAll(tree.token_text(node.main_token)),
         .enum_item => {
             try writer.writeAll(tree.token_text(node.main_token));
             if (node.data.lhs == none) return true;
@@ -118,7 +120,7 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
         .effect_subtract => try writer.writeAll("-="),
         .prose, .prompt, .tag => try writer.writeAll(tree.token_text(main)[0..1]),
         .cue => {
-            try writer.print("cue {s}", .{tree.token_text(main + 1)});
+            try writer.print("cue {s}", .{name_text(tree, main + 1)});
             if (node.data.rhs != none) try writer.print(" {s}", .{tree.token_text(node.data.rhs)});
             const side_again = node.data.rhs != none and
                 tree.token_tags[node.data.rhs] == .keyword_side and
@@ -132,7 +134,7 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
             if (header.word != none) try writer.print(" {s}", .{tree.token_text(header.word)});
         },
         .@"var", .@"enum", .area, .character => {
-            try writer.print("{s} {s}", .{ tree.token_text(main), tree.token_text(main + 1) });
+            try writer.print("{s} {s}", .{ tree.token_text(main), name_text(tree, main + 1) });
             const bark = node.tag == .area and tree.token_tags[main + 2] == .keyword_bark;
             if (bark) try writer.writeAll(" bark");
             if (node.tag == .area and node.data.rhs != none) {
@@ -158,12 +160,19 @@ fn write_label(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeInde
     }
 }
 
+/// A block's name, the token after its keyword, or `?` when the name is missing (a header
+/// that a syntax error stopped).
+fn name_text(tree: *const ast.Ast, token: ast.TokenIndex) []const u8 {
+    assert(token < tree.token_tags.len);
+    return if (tree.token_tags[token] == .identifier) tree.token_text(token) else "?";
+}
+
 /// `[extern] function NAME(params)` or `[extern] routine NAME(params) [@wait]`.
 fn write_callable(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeIndex) !void {
     const node = tree.node(index);
     const main = node.main_token;
     if (main > 0 and tree.token_tags[main - 1] == .keyword_extern) try writer.writeAll("extern ");
-    try writer.print("{s} {s}", .{ tree.token_text(main), tree.token_text(main + 1) });
+    try writer.print("{s} {s}", .{ tree.token_text(main), name_text(tree, main + 1) });
     const routine = node.tag == .routine;
     const parameters = if (routine) tree.routine_header(index).parameters else node.data.lhs;
     if (parameters != none) {
@@ -185,7 +194,8 @@ fn write_callable(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeI
 /// The subtree at `root` as an s-expression. Leaves are their text; paths and items join
 /// their tokens; line tokens are their sigil, with their inline heads as children. A
 /// function's or routine's parameters are written in its label (`write_callable`), which also
-/// tells an empty `()` from none, so they aren't written again as children.
+/// tells an empty `()` from none, so they aren't written again as its children. A block
+/// whose name is missing is labelled `?`.
 pub fn render(tree: *const ast.Ast, root: ast.NodeIndex, buffer: []u8) ![]const u8 {
     var writer: std.Io.Writer = .fixed(buffer);
     var stack: core.BoundedStack(Entry, 4096) = .{};
@@ -209,7 +219,9 @@ pub fn render(tree: *const ast.Ast, root: ast.NodeIndex, buffer: []u8) ![]const 
         var position = items.len;
         while (position > 0) {
             position -= 1;
-            if (tree.node_tags[items[position]] == .parameter) continue;
+            const callable = tree.node_tags[index] == .function or
+                tree.node_tags[index] == .function_table or tree.node_tags[index] == .routine;
+            if (callable and tree.node_tags[items[position]] == .parameter) continue;
             try stack.push(.{ .node = items[position] });
         }
     }

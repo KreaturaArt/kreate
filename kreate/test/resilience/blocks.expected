@@ -1,0 +1,4 @@
+blocks.krt:2:5: no 'end cue' closes this cue; it ends at 8:1
+blocks.krt:4:9: an 'ask' holds one or more options and nothing else
+blocks.krt:9:1: expected a declaration: var, enum, function, routine, area, character, actor or on
+(root (area market (cue greet (text |) (ask) (do ? (text |)))) (broken) (var after 1))

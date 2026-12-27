@@ -1,0 +1,11 @@
+area market
+    cue haggle
+        coins = coins +
+        | The trader waits.
+        price = cost(goods,
+        mara: (sharp) | Well?
+        coins *
+        go (
+        | Still here.
+    end cue
+end area

@@ -1,0 +1,10 @@
+area market
+    cue greet
+        | Hello.
+        ask
+        end ask
+        do ? Leave
+            | Bye.
+end area
+end cue
+var after = 1

@@ -1,0 +1,11 @@
+area
+    cue
+        | A cue without a name.
+    end cue
+end area
+routine walk(from,
+    | Walking.
+end routine
+character
+    | Nobody
+end character

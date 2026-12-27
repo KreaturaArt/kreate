@@ -1,0 +1,5 @@
+rows.krt:4:9: expected an expression
+rows.krt:6:13: expected ',' or ')'
+rows.krt:7:15: after a path, a row takes '=', '+', '-', '( )' or ':'
+rows.krt:8:12: expected a name
+(root (area market (cue haggle (broken coins coins) (text |) (broken price cost goods mara) (broken coins) (broken) (text |))))

@@ -1,0 +1,6 @@
+var = 1
+var coins = 7
+enum Weather: .rain,
+function cost(n) = n *
+extern coins
+var after = 1

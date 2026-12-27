@@ -1,0 +1,8 @@
+area market
+    cue greet
+        | Hello {name +} there.
+        | You have {coins} coins and {if : none}.
+        | A {@plural(} form.
+        | And {a b}.
+    end cue
+end area

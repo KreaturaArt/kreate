@@ -1,0 +1,9 @@
+area market
+    cue greet
+        | Hello.
+        var late = 1
+        | Still in the cue.
+    end cue
+    on talk: market
+    actor stall "Stall"
+end area

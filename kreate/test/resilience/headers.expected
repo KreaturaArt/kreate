@@ -1,0 +1,5 @@
+headers.krt:2:5: expected a name
+headers.krt:3:9: expected a name
+headers.krt:7:5: expected a name
+headers.krt:10:5: expected a name
+(root (area ? (broken) (cue ? (broken) (text |))) (routine walk (broken from) (text |)) (character ? (broken)))

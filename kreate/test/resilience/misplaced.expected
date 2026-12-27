@@ -1,0 +1,4 @@
+misplaced.krt:1:1: no 'end area' closes this area; it ends at 7:5
+misplaced.krt:4:9: expected a row, an option, a 'with' line or 'end'
+misplaced.krt:9:1: expected a declaration: var, enum, function, routine, area, character, actor or on
+(root (area market (cue greet (text |) (broken) (text |))) (on talk market) (prop stall "Stall") (broken))
