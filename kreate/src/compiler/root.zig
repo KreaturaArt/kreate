@@ -31,4 +31,5 @@ test {
     _ = @import("parser_buffers_test.zig");
     _ = diagnostics;
     _ = @import("diagnostics_test.zig");
+    _ = @import("unit_strings.zig");
 }
