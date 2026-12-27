@@ -16,6 +16,7 @@ const unit_module = @import("unit.zig");
 const unit_declare = @import("unit_declare.zig");
 const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
+const unit_builtins = @import("unit_builtins.zig");
 
 const Unit = unit_module.Unit;
 
@@ -112,6 +113,7 @@ pub fn build(path: []const u8, source: []const u8, buffers: Buffers) Error!Unit 
     };
     unit_references.place_nodes(&references);
     try unit_references.record(&references);
+    try unit_builtins.check(&references);
     const unit = builder.unit();
     assert(unit.diagnostics.len + unit.diagnostics_dropped >= tree.errors.len);
     return unit;

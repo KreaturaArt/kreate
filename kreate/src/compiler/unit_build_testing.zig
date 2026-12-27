@@ -9,6 +9,7 @@ const unit_module = @import("unit.zig");
 const unit_build = @import("unit_build.zig");
 const unit_names = @import("unit_names.zig");
 const unit_testing = @import("unit_testing.zig");
+const diagnostics = @import("diagnostics.zig");
 
 pub const source_bytes_max = @min(parser_testing.source_bytes_max, unit_testing.source_bytes_max);
 var line_starts_buffer: [source_bytes_max + 1]u32 = undefined;
@@ -43,4 +44,13 @@ pub fn build(path: []const u8, source: []const u8) unit_module.Error!unit_module
     const buffers = buffers_for(source.len);
     assert(buffers.unit.fit(.of(@intCast(source.len))));
     return unit_build.build(path, source, buffers);
+}
+
+/// Whether `source`'s unit, as `a.krt`, prints exactly `expected`, one diagnostic a line.
+pub fn expect_diagnostics(source: []const u8, expected: []const u8) !void {
+    const unit = try build("a.krt", source);
+    var buffer: [16 * 1024]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try diagnostics.write_unit(&writer, &unit);
+    try std.testing.expectEqualStrings(expected, writer.buffered());
 }

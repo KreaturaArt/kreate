@@ -144,7 +144,7 @@ fn write_scope(
 }
 
 /// `'name'`, after `prefix`, cut at a code point to `quoted_name_bytes_max` bytes.
-fn write_quoted(
+pub fn write_quoted(
     writer: *std.Io.Writer,
     prefix: []const u8,
     name: []const u8,

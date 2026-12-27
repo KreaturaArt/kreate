@@ -4,18 +4,10 @@ const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const limits = @import("core").limits;
-const diagnostics = @import("diagnostics.zig");
 const build_testing = @import("unit_build_testing.zig");
 const unit_names = @import("unit_names.zig");
 
-/// Whether `source`'s unit prints exactly `expected`, one diagnostic a line.
-fn expect_diagnostics(source: []const u8, expected: []const u8) !void {
-    const unit = try build_testing.build("a.krt", source);
-    var buffer: [16 * 1024]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
-    try diagnostics.write_unit(&writer, &unit);
-    try testing.expectEqualStrings(expected, writer.buffered());
-}
+const expect_diagnostics = build_testing.expect_diagnostics;
 
 test "a name twice in one scope, in each kind of scope" {
     try expect_diagnostics("var a = 1\nfunction a = 2\n", "a.krt:2:10: 'a' is already " ++

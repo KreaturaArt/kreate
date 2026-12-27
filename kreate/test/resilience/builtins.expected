@@ -1,0 +1,12 @@
+builtins.krt:1:9: '@nope' is no built-in
+builtins.krt:2:9: '@reset' is a routine: it stands as a row of its own
+builtins.krt:2:21: '@pause' is a marker: it stands alone in '{ }'
+builtins.krt:3:9: '@em' is a text form: it takes ':' and its text
+builtins.krt:4:11: '@stopping' is no play word: an area takes '@shuffle' or '@event'
+builtins.krt:6:41: '@turns' is a value: it takes '( )' and no ':'
+builtins.krt:6:55: '@pause' is a marker: it takes '( )' and no ':'
+builtins.krt:7:9: '@times' is a value: it stands in an expression, not as a row
+builtins.krt:8:9: '@em' is no variation: a variation row takes '@stopping', '@cycle', '@shuffle' or '@once'
+builtins.krt:11:9: '@wait' stands only after an extern routine's parameters
+builtins.krt:14:17: '@event' stands alone: not with 'bark'
+(root (var a (@nope 1)) (var b (+ (@reset x) (@pause 1))) (var c (@em 1)) (area pier @stopping (cue look (text (| (@times look) (@pause 0.5) (@turns) (@pause 1) @stopping)) (@times look) (@em (branch (text |)) (branch (text |))) (@seed_random 7) (@wait 1))) (area gulls bark @event) (area tide @event))

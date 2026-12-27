@@ -63,6 +63,10 @@ pub const DiagnosticCode = enum(u32) {
     duplicate_item_value,
     /// An enum with more than `limits.items_per_enum_max` items (spec §13.2.6).
     too_many_items,
+    /// An `@name` that is no built-in (spec §13.2.3.7).
+    unknown_builtin,
+    /// A built-in where its class can't stand (spec §13.2.3.7, §6.2).
+    builtin_form,
 };
 
 /// A problem the unit found, in the file at `position`, or in the whole file when `position`

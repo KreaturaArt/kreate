@@ -1,0 +1,17 @@
+var a = @nope(1)
+var b = @reset(x) + @pause(1)
+var c = @em(1)
+area pier @stopping
+    cue look
+        | {@times(look)} {@pause(0.5)} {@turns(): x} {@pause(1): y} {@stopping: a / b}
+        @times(look)
+        @em: | Bold.
+        else: | Plain.
+        @seed_random(7)
+        @wait(1)
+    end cue
+end area
+area gulls bark @event
+end area
+area tide @event
+end area
