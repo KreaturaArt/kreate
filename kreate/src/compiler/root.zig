@@ -53,6 +53,7 @@ test {
     _ = @import("unit_code_test.zig");
     _ = @import("unit_messages_test.zig");
     _ = @import("unit_rows_test.zig");
+    _ = @import("unit_buffers_test.zig");
     _ = @import("unit_placement.zig");
     _ = @import("unit_placement_test.zig");
     _ = @import("unit_limits_test.zig");

@@ -48,7 +48,7 @@ pub const Sample = struct {
     text: []const u8,
 };
 
-const samples_max = 64;
+pub const samples_max = 64;
 var samples_text: [256 * 1024]u8 = undefined;
 var samples_paths: [samples_max * 256]u8 = undefined;
 var samples: [samples_max]Sample = undefined;

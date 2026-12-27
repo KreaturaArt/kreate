@@ -259,8 +259,8 @@ pub const Unit = struct {
 };
 
 /// How long a unit's buffers are for a file of `source_bytes` bytes. Every string is a piece
-/// of the source or the path, and each position stands for a token or a node at most; M2.9
-/// measures these against the densest inputs, as parser.BufferLengths was.
+/// of the source or the path, or a diagnostic's message. The rest is twice what the densest
+/// inputs measured need (unit_buffers_test.zig), as parser.BufferLengths.
 pub const UnitLengths = struct {
     string_bytes: u32,
     strings: u32,
@@ -277,16 +277,16 @@ pub const UnitLengths = struct {
         var lengths: UnitLengths = .{
             .string_bytes = source_bytes + path_bytes_max + base,
             .strings = source_bytes + base,
-            .positions = undefined,
-            // The shortest declaration is a parameter, `a,`: two bytes. A reference takes
-            // a name and a byte after it, and so does each name of a path.
-            .declarations = source_bytes / 2 + base,
-            .references = source_bytes / 2 + base,
-            .reference_names = source_bytes / 2 + base,
+            // The densest: `#a`, whose story tag and message have a position each, 1.5 bytes
+            // apart, and a diagnostic's.
+            .positions = 2 * source_bytes + diagnostics_max + base,
+            // An item, `,.a`, three bytes. A reference takes a name and a byte after it, and
+            // so does each name of a path.
+            .declarations = 2 * source_bytes / 3 + base,
+            .references = source_bytes + base,
+            .reference_names = source_bytes + base,
             .tables = unit_tables.lengths_of(source_bytes),
         };
-        // A declaration, a reference and a diagnostic have one position each.
-        lengths.positions = lengths.declarations + lengths.references + diagnostics_max;
         lengths.string_bytes += diagnostics_max * message_bytes_max;
         lengths.strings += diagnostics_max;
         assert(lengths.strings >= 2 and lengths.positions >= 1);

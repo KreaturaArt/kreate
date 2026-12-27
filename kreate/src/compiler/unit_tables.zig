@@ -383,24 +383,31 @@ pub const Table = enum {
         };
     }
 
-    /// The fewest source bytes a record of the table stands for, with what separates it
-    /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`, `function a=1`,
-    /// `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` with `end ask`,
-    /// `,a` in a `with` line, `needs a`, `area a` with `end area`, `character a` with its
-    /// name line, `actor a "b"`, `on a:b`, `|a` and ` or a` in an `on` line, `#a`, `|` for
-    /// a message, a byte for a piece, `///` for a note.
-    fn record_bytes_min(table: Table) u32 {
+    /// The fewest source bytes per record of the densest input measured
+    /// (unit_buffers_test.zig), or of the shortest record, when that is denser, each with
+    /// what separates it from the next: `var a=1` and a newline, `enum a:.b`, `,.a`,
+    /// `function a=1`, `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` and
+    /// `do` with `end ask`, `,a` in a `with` line, `needs a`, `area a` with `end area`,
+    /// `character a` with its name line and `end character`, `actor "b"`, `on a:b`, ` or a`
+    /// in an `on` line, `#a`, `|`, a `/` and a choice in `{@em:a/a}`, `///`, and an
+    /// instruction per byte, as `load`, `load`, `add` and `store` for `x+a`.
+    fn record_bytes_densest(table: Table) u32 {
         return switch (table) {
-            .variables, .enums, .functions, .routines, .cues, .asks => 8,
-            .areas, .characters, .actors => 8,
-            .items, .options => 3,
-            .arms, .conditions, .answers => 4,
-            .offers, .answer_areas, .story_tags, .messages => 2,
+            .variables, .conditions => 8,
+            .enums => 10,
+            .items, .options, .story_tags => 3,
+            .functions => 13,
+            .arms, .answers => 7,
+            .routines => 17,
+            .cues => 14,
+            .asks => 15,
+            .areas => 16,
+            .characters => 29,
+            .actors => 10,
+            .offers, .messages => 2,
+            .answer_areas => 5,
             .notes => 4,
-            .message_pieces => 1,
-            // An instruction stands for a byte at least: `a+1` and its newline are four,
-            // `load`, `integer`, `add` and `store`.
-            .code_opcodes, .code_operands => 1,
+            .message_pieces, .code_opcodes, .code_operands => 1,
         };
     }
 };
@@ -423,12 +430,16 @@ pub const Buffers = TablesOf(false);
 /// Each table's length, or the count of its records so far.
 pub const Lengths = std.EnumArray(Table, u32);
 
-/// How many records a source of `source_bytes` bytes can need in each table.
+/// How many records a source of `source_bytes` bytes can need in each table: twice as many
+/// as the densest input measured.
 pub fn lengths_of(source_bytes: u32) Lengths {
     assert(source_bytes <= limits.file_bytes_max);
     var lengths: Lengths = .initFill(0);
     for (tables) |table| {
-        lengths.set(table, source_bytes / table.record_bytes_min() + unit_module.UnitLengths.base);
+        // Twice the densest input's records, as parser.BufferLengths: the margin for inputs
+        // denser than any measured, which fill a buffer and are a diagnostic, not a crash.
+        const records = 2 * source_bytes / table.record_bytes_densest();
+        lengths.set(table, records + unit_module.UnitLengths.base);
     }
     assert(lengths.get(.items) >= lengths.get(.enums));
     return lengths;

@@ -130,10 +130,36 @@ test "every sample builds a unit without diagnostics, whose dump is its golden f
 var image_buffer: [256 * 1024]u8 = undefined;
 var again_buffer: [256 * 1024]u8 = undefined;
 
-/// Builds `source`'s unit, and loads it from its image: the same unit, whose image is the
-/// same bytes.
-fn expect_round_trip(source: []const u8) !void {
-    const unit = try build("fuzz.krt", source);
+/// The hash of `source`'s image, built at `path`.
+fn image_hash(path: []const u8, source: []const u8) !u64 {
+    const unit = try build(path, source);
+    assert(unit_image.image_bytes(&unit) <= image_buffer.len);
+    var writer: std.Io.Writer = .fixed(&image_buffer);
+    try unit_image.write(&unit, &writer);
+    return std.hash.Wyhash.hash(0, writer.buffered());
+}
+
+test "every sample builds the same image each time, and round-trips through it" {
+    const samples = try sample_testing.load_samples();
+    var hashes: [sample_testing.samples_max]u64 = undefined;
+    assert(samples.len <= hashes.len);
+    for (samples, 0..) |sample, index| {
+        hashes[index] = try image_hash(sample.story_path, sample.text);
+    }
+    // Backwards, so each build finds another file's leftovers in the buffers.
+    var index = samples.len;
+    while (index > 0) {
+        index -= 1;
+        const sample = samples[index];
+        try testing.expectEqual(hashes[index], try image_hash(sample.story_path, sample.text));
+        try expect_round_trip(sample.story_path, sample.text);
+    }
+}
+
+/// Builds the unit of `source` at `path`, and loads it from its image: the same unit, whose
+/// image is the same bytes.
+fn expect_round_trip(path: []const u8, source: []const u8) !void {
+    const unit = try build(path, source);
     assert(unit_image.image_bytes(&unit) <= image_buffer.len);
     var writer: std.Io.Writer = .fixed(&image_buffer);
     try unit_image.write(&unit, &writer);
@@ -147,7 +173,7 @@ fn expect_round_trip(source: []const u8) !void {
 
 fn build_any(_: void, smith: *testing.Smith) anyerror!void {
     var input: [4096]u8 = undefined;
-    try expect_round_trip(input[0..smith.slice(&input)]);
+    try expect_round_trip("fuzz.krt", input[0..smith.slice(&input)]);
 }
 
 test "fuzz: any bytes build a unit, which round-trips through its image" {
@@ -162,7 +188,7 @@ fn build_mutated_sample(samples: []const sample_testing.Sample, smith: *testing.
     assert(sample.len + sample_testing.mutations_max <= buffer.len);
     @memcpy(buffer[0..sample.len], sample);
     const length = sample_testing.mutate(smith, &buffer, sample.len);
-    try expect_round_trip(buffer[0..length]);
+    try expect_round_trip("fuzz.krt", buffer[0..length]);
 }
 
 test "fuzz: a mutated sample builds a unit, which round-trips through its image" {
