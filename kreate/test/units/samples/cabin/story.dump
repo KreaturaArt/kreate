@@ -264,3 +264,16 @@ variables 5
   4 decl 33 "spent"
 enums 0
 items 0
+functions 4
+  0 decl 14 "card_name" parameters 1
+  1 decl 16 "card_count" parameters 2
+  2 decl 19 "candles_left" extern parameters 0
+  3 decl 20 "deck_count" extern parameters 1
+arms 0
+routines 6
+  0 decl 3 "keeper_places" extern @wait parameters 1
+  1 decl 5 "choose_card" extern @wait parameters 1
+  2 decl 7 "name_keepsake" extern @wait parameters 0
+  3 decl 8 "lose_card" extern parameters 1
+  4 decl 10 "strengthen" extern parameters 1
+  5 decl 12 "add_keepsake" extern parameters 1

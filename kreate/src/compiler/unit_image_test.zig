@@ -288,6 +288,44 @@ test "the variables', enums' and items' faults" {
     }, error.InvalidItem);
 }
 
+test "the functions', arms' and routines' faults" {
+    const tables_source =
+        \\function f(a, b) = a
+        \\function g(x)
+        \\    if x: 1
+        \\    else: 2
+        \\end function
+        \\extern routine r(y) @wait
+        \\
+    ;
+    // Declarations: 0 f, 1 a, 2 b, 3 g, 4 x, 5 r, 6 y.
+    const unit = try build_testing.build("a.krt", tables_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    // A function's words: declaration, flags, parameters, value, then arms (start, count).
+    try expect_table_faults(image, &.{
+        .{ .table = .functions, .record = 0, .word = 0, .value = 5 }, // a routine
+        .{ .table = .functions, .record = 0, .word = 1, .value = 4 }, // an unknown flag
+        .{ .table = .functions, .record = 0, .word = 2, .value = 3 }, // `g` as a parameter
+        .{ .table = .functions, .record = 0, .word = 4, .value = 1 }, // code
+        .{ .table = .functions, .record = 0, .word = 6, .value = 1 }, // arms without a table
+        .{ .table = .functions, .record = 1, .word = 5, .value = 1 }, // not where arms start
+        .{ .table = .functions, .record = 1, .word = 6, .value = 1 }, // an arm no table holds
+        .{ .table = .functions, .record = 1, .word = 6, .value = 3 }, // past the arms
+    }, error.InvalidFunction);
+    try expect_table_faults(image, &.{
+        .{ .table = .arms, .record = 0, .word = 0, .value = 999 }, // past the positions
+        .{ .table = .arms, .record = 1, .word = 2, .value = 1 }, // code
+    }, error.InvalidArm);
+    try expect_table_faults(image, &.{
+        .{ .table = .routines, .record = 0, .word = 0, .value = 0 }, // a function
+        .{ .table = .routines, .record = 0, .word = 1, .value = 2 }, // `@wait` without `extern`
+        .{ .table = .routines, .record = 0, .word = 2, .value = 2 }, // past the declarations
+        .{ .table = .routines, .record = 0, .word = 4, .value = 1 }, // code
+    }, error.InvalidRoutine);
+}
+
 test "the references' faults: form, path, scope, detail, position" {
     const unit = try hand_built();
     const image = try image_of(&unit);

@@ -147,3 +147,8 @@ variables 2
   1 decl 4 "found"
 enums 0
 items 0
+functions 2
+  0 decl 1 "chapel_cost" parameters 0
+  1 decl 2 "stake" parameters 0
+arms 0
+routines 0

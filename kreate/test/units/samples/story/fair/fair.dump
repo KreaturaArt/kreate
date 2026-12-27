@@ -493,3 +493,7 @@ enums 2
 items 2
   0 decl 1 "lantern" = 1
   1 decl 3 "fireworks" = 1
+functions 1
+  0 decl 5 "lantern_price" parameters 0
+arms 0
+routines 0

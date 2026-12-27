@@ -16,6 +16,7 @@ const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
 
 const DeclarationIndex = unit_module.DeclarationIndex;
+const PositionIndex = unit_module.PositionIndex;
 
 /// Records `start` to `start + count` of another table.
 pub const Range = extern struct {
@@ -60,25 +61,78 @@ pub const Item = extern struct {
     value: i32,
 };
 
+pub const FunctionFlags = packed struct(u32) {
+    @"extern": bool,
+    /// Its value is a table of arms, not one expression.
+    table: bool,
+    unused: u30 = 0,
+};
+
+/// `function NAME [params] = value`, or with a table of arms (spec §4.4). Its parameters'
+/// declarations follow its own.
+pub const Function = extern struct {
+    declaration: DeclarationIndex,
+    flags: FunctionFlags,
+    parameters_count: u32,
+    /// The value, for a function without a table.
+    value: CodeRange,
+    /// A table's arms, which follow the arms of the function before; the last is `else:`.
+    arms: Range,
+};
+
+/// `if C: value`, `else if C: value` or `else: value` in a function's table.
+pub const Arm = extern struct {
+    /// Where its line starts.
+    position: PositionIndex,
+    condition: CodeRange,
+    value: CodeRange,
+};
+
+pub const RoutineFlags = packed struct(u32) {
+    @"extern": bool,
+    /// An extern routine's `@wait`: the game resumes it (spec §4.5).
+    wait: bool,
+    /// It has rows: an extern routine's are its fallback.
+    body: bool,
+    unused: u29 = 0,
+};
+
+/// `[extern] routine NAME [params] [@wait]` (spec §4.5). Its parameters' declarations follow
+/// its own.
+pub const Routine = extern struct {
+    declaration: DeclarationIndex,
+    flags: RoutineFlags,
+    parameters_count: u32,
+    body: CodeRange,
+};
+
 pub const Table = enum {
     variables,
     enums,
     items,
+    functions,
+    arms,
+    routines,
 
     pub fn Element(comptime table: Table) type {
         return switch (table) {
             .variables => Variable,
             .enums => Enum,
             .items => Item,
+            .functions => Function,
+            .arms => Arm,
+            .routines => Routine,
         };
     }
 
     /// The fewest source bytes a record of the table stands for, with what separates it
-    /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`.
+    /// from the next: `var a=1` and a newline, `enum a:.b`, `.a,`, `function a=1`,
+    /// `else:1`, `extern routine a`.
     fn record_bytes_min(table: Table) u32 {
         return switch (table) {
-            .variables, .enums => 8,
+            .variables, .enums, .functions, .routines => 8,
             .items => 3,
+            .arms => 4,
         };
     }
 };

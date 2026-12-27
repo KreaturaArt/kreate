@@ -149,3 +149,7 @@ variables 2
   1 decl 5 "kind"
 enums 0
 items 0
+functions 1
+  0 decl 1 "lost" parameters 1
+arms 0
+routines 0

@@ -33,6 +33,52 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
         try write_declaration(unit, writer, item.declaration);
         try writer.print(" = {d}\n", .{item.value});
     }
+    try write_functions(unit, writer);
+    try writer.print("routines {d}\n", .{tables.routines.len});
+    for (tables.routines, 0..) |routine, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, routine.declaration);
+        if (routine.flags.@"extern") try writer.writeAll(" extern");
+        if (routine.flags.wait) try writer.writeAll(" @wait");
+        if (routine.flags.body) try writer.writeAll(" body");
+        try writer.print(" parameters {d}", .{routine.parameters_count});
+        try write_code(writer, " body", routine.body);
+        try writer.writeAll("\n");
+    }
+}
+
+fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
+    const tables = &unit.tables;
+    assert(tables.functions.len <= std.math.maxInt(u32));
+    try writer.print("functions {d}\n", .{tables.functions.len});
+    for (tables.functions, 0..) |function, index| {
+        try writer.print("  {d} ", .{index});
+        try write_declaration(unit, writer, function.declaration);
+        if (function.flags.@"extern") try writer.writeAll(" extern");
+        try writer.print(" parameters {d}", .{function.parameters_count});
+        if (function.flags.table) try write_range(writer, " arms", function.arms);
+        try write_code(writer, " value", function.value);
+        try writer.writeAll("\n");
+    }
+    try writer.print("arms {d}\n", .{tables.arms.len});
+    for (tables.arms, 0..) |arm, index| {
+        try writer.print("  {d}", .{index});
+        try write_position(unit, writer, arm.position);
+        try write_code(writer, " condition", arm.condition);
+        try write_code(writer, " value", arm.value);
+        try writer.writeAll("\n");
+    }
+}
+
+/// ` at line:column`.
+fn write_position(
+    unit: *const Unit,
+    writer: *Writer,
+    index: unit_module.PositionIndex,
+) Writer.Error!void {
+    const position = unit.position(index);
+    assert(position.line >= 1);
+    try writer.print(" at {d}:{d}", .{ position.line, position.column });
 }
 
 /// `decl N "name"`, or `unnamed`.

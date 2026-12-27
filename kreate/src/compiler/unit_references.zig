@@ -18,6 +18,7 @@ const unit_declare = @import("unit_declare.zig");
 
 const DeclarationIndex = unit_module.DeclarationIndex;
 const ReferenceForm = unit_module.ReferenceForm;
+const PositionIndex = unit_module.PositionIndex;
 const Node = ast.Node;
 const none = ast.none;
 
@@ -173,14 +174,20 @@ pub fn add_diagnostic_at(
     message: []const u8,
 ) unit_module.Error!void {
     assert(message.len > 0 and message.len <= unit_module.message_bytes_max);
+    const position = try add_position(context, offset);
+    try context.builder.add_diagnostic(code, position, message);
+}
+
+/// A position for the byte at `offset`, with its line and column.
+pub fn add_position(context: *const Context, offset: u32) unit_module.Error!PositionIndex {
     assert(offset <= context.tree.source.len);
     const place = context.line_starts.place(offset);
-    const position = try context.builder.add_position(.{
+    assert(place.line >= 1 and place.column >= 1);
+    return context.builder.add_position(.{
         .offset = offset,
         .line = place.line,
         .column = place.column,
     });
-    try context.builder.add_diagnostic(code, position, message);
 }
 
 /// Records every reference of the tree, in node order (the third pass).

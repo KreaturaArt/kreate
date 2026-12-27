@@ -64,7 +64,7 @@ strings 63
   60 "tobin"
   61 "exits"
   62 "rooms"
-positions 280
+positions 287
   0 36:6 @2131
   1 36:12 @2137
   2 36:22 @2147
@@ -345,6 +345,13 @@ positions 280
   277 306:15 @12246
   278 307:9 @12271
   279 307:16 @12278
+  280 73:5 @3543
+  281 74:5 @3606
+  282 75:5 @3642
+  283 76:5 @3680
+  284 85:5 @3954
+  285 86:5 @3993
+  286 87:5 @4090
 diagnostics 0, 0 dropped
 declarations 65
   0 enum "Room" in folder at 36:6
@@ -668,3 +675,22 @@ items 21
   18 decl 24 "saw_ship" = 2
   19 decl 25 "ship_signalling" = 3
   20 decl 26 "ship_drifting" = 4
+functions 6
+  0 decl 39 "people_in" parameters 1 arms 0+4
+  1 decl 41 "people_here" parameters 0
+  2 decl 42 "list_people" parameters 1 arms 4+3
+  3 decl 44 "room_name" parameters 1
+  4 decl 46 "room_above" parameters 0
+  5 decl 47 "room_below" parameters 0
+arms 7
+  0 at 73:5
+  1 at 74:5
+  2 at 75:5
+  3 at 76:5
+  4 at 85:5
+  5 at 86:5
+  6 at 87:5
+routines 3
+  0 decl 37 "learn" body parameters 1
+  1 decl 48 "advance_world" body parameters 0
+  2 decl 49 "light_lamp" body parameters 0

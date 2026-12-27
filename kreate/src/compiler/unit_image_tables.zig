@@ -17,6 +17,14 @@ pub const Fault = error{
     InvalidEnum,
     /// A declaration that isn't an item of its enum.
     InvalidItem,
+    /// A declaration that isn't a function, unknown flags, parameters that don't follow it,
+    /// arms without a table or that don't follow the function before, or code.
+    InvalidFunction,
+    /// A position out of range, or code.
+    InvalidArm,
+    /// A declaration that isn't a routine, unknown flags, `@wait` without `extern`,
+    /// parameters that don't follow it, or code.
+    InvalidRoutine,
 };
 
 pub fn check(unit: *const Unit) Fault!void {
@@ -26,6 +34,53 @@ pub fn check(unit: *const Unit) Fault!void {
         if (!variable.value.is_empty()) return error.InvalidVariable;
     }
     try check_enums(unit);
+    try check_functions(unit);
+    for (unit.tables.routines) |routine| {
+        const flags = routine.flags;
+        if (!declares(unit, routine.declaration, .routine)) return error.InvalidRoutine;
+        if (flags.unused != 0 or (flags.wait and !flags.@"extern")) return error.InvalidRoutine;
+        if (!has_parameters(unit, routine.declaration, routine.parameters_count)) {
+            return error.InvalidRoutine;
+        }
+        if (!routine.body.is_empty()) return error.InvalidRoutine;
+    }
+}
+
+/// Whether the `count` declarations after `owner`'s are its parameters: none for no owner.
+fn has_parameters(unit: *const Unit, owner: DeclarationIndex, count: u32) bool {
+    if (owner.is_none()) return count == 0;
+    const first = owner.to_int() + 1;
+    assert(first <= unit.declarations.len);
+    if (count > unit.declarations.len - first) return false;
+    for (unit.declarations[first..][0..count]) |parameter| {
+        if (parameter.kind_of() != .parameter or parameter.scope != owner) return false;
+    }
+    return true;
+}
+
+fn check_functions(unit: *const Unit) Fault!void {
+    const arms = unit.tables.arms;
+    for (arms) |arm| {
+        if (arm.position.is_none() or arm.position.to_int() >= unit.positions.len) {
+            return error.InvalidArm;
+        }
+        if (!arm.condition.is_empty() or !arm.value.is_empty()) return error.InvalidArm;
+    }
+    var next: u32 = 0;
+    for (unit.tables.functions) |function| {
+        if (!declares(unit, function.declaration, .function)) return error.InvalidFunction;
+        if (function.flags.unused != 0) return error.InvalidFunction;
+        if (!has_parameters(unit, function.declaration, function.parameters_count)) {
+            return error.InvalidFunction;
+        }
+        if (!function.value.is_empty()) return error.InvalidFunction;
+        if (function.arms.start != next or !function.arms.fits(arms.len)) {
+            return error.InvalidFunction;
+        }
+        if (!function.flags.table and function.arms.count != 0) return error.InvalidFunction;
+        next += function.arms.count;
+    }
+    if (next != arms.len) return error.InvalidFunction;
 }
 
 /// Whether `declaration` is a declaration of `kind`. Only a unit with diagnostics has

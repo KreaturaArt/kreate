@@ -59,3 +59,8 @@ items 4
   1 decl 3 "herring" = 2
   2 decl 4 "roll" = 3
   3 decl 5 "ribbon" = 4
+functions 0
+arms 0
+routines 2
+  0 decl 7 "give" extern body parameters 1
+  1 decl 9 "take" extern body parameters 1

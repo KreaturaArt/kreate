@@ -356,3 +356,8 @@ items 4
   1 decl 2 "wren" = 2
   2 decl 3 "oskar" = 3
   3 decl 4 "neither" = 4
+functions 1
+  0 decl 20 "pepper_price" parameters 0
+arms 0
+routines 1
+  0 decl 9 "leave_market" extern parameters 0

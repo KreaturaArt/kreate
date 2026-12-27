@@ -175,3 +175,18 @@ variables 4
   3 decl 31 "reached"
 enums 0
 items 0
+functions 5
+  0 decl 3 "relic_name" parameters 1
+  1 decl 5 "hp" extern parameters 0
+  2 decl 6 "gold" extern parameters 0
+  3 decl 7 "has_relic" extern parameters 1
+  4 decl 9 "won_fight" extern parameters 0
+arms 0
+routines 7
+  0 decl 10 "lose_hp" extern parameters 1
+  1 decl 12 "heal" extern parameters 1
+  2 decl 14 "pay_gold" extern parameters 1
+  3 decl 16 "gain_gold" extern parameters 1
+  4 decl 18 "give_relic" extern parameters 1
+  5 decl 20 "fight" extern @wait parameters 1
+  6 decl 22 "choose_card" extern @wait parameters 1

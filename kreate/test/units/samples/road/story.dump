@@ -172,3 +172,9 @@ variables 3
   2 decl 20 "spent"
 enums 0
 items 0
+functions 2
+  0 decl 1 "card_name" parameters 1
+  1 decl 3 "gold" extern parameters 0
+arms 0
+routines 1
+  0 decl 4 "apply" extern @wait parameters 1

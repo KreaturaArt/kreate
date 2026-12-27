@@ -37,7 +37,7 @@ strings 36
   33 "call"
   34 "false"
   35 "true"
-positions 81
+positions 83
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -119,6 +119,8 @@ positions 81
   78 72:37 @1985
   79 72:44 @1992
   80 78:9 @2083
+  81 16:5 @486
+  82 17:5 @512
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -215,3 +217,13 @@ items 3
   0 decl 1 "saffron" = 1
   1 decl 2 "pepper" = 2
   2 decl 3 "clove" = -1
+functions 3
+  0 decl 4 "start_coins" parameters 0
+  1 decl 8 "price_of" parameters 1
+  2 decl 10 "coin_text" parameters 1 arms 0+2
+arms 2
+  0 at 16:5
+  1 at 17:5
+routines 2
+  0 decl 12 "weigh" body parameters 1
+  1 decl 14 "play_sound" extern parameters 1

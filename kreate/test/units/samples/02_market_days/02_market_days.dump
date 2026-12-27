@@ -65,7 +65,7 @@ strings 64
   61 "spices"
   62 "customers"
   63 "days"
-positions 208
+positions 212
   0 39:6 @2299
   1 39:13 @2306
   2 39:22 @2315
@@ -274,6 +274,10 @@ positions 208
   205 302:25 @11606
   206 302:35 @11616
   207 307:26 @11702
+  208 67:5 @3371
+  209 68:5 @3397
+  210 73:5 @3510
+  211 74:5 @3527
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "Spice" in folder at 39:6
@@ -509,3 +513,24 @@ items 6
   3 decl 5 "ned" = 2
   4 decl 6 "pip" = 3
   5 decl 7 "lady_ash" = 4
+functions 10
+  0 decl 17 "base_price" parameters 1
+  1 decl 19 "price_of" parameters 1
+  2 decl 21 "coin_text" parameters 1 arms 0+2
+  3 decl 23 "triangle" parameters 1 arms 2+2
+  4 decl 25 "spice_name" parameters 1
+  5 decl 27 "name_of" parameters 1
+  6 decl 29 "stall_name" parameters 0
+  7 decl 30 "profit" parameters 0
+  8 decl 31 "average" parameters 0
+  9 decl 32 "summary" parameters 0
+arms 4
+  0 at 67:5
+  1 at 68:5
+  2 at 73:5
+  3 at 74:5
+routines 4
+  0 decl 33 "play_sound" extern parameters 1
+  1 decl 35 "weigh" body parameters 1
+  2 decl 37 "check_stock" body parameters 0
+  3 decl 38 "customer_done" body parameters 0

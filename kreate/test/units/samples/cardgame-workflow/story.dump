@@ -83,3 +83,7 @@ variables 1
   0 decl 0 "attempts"
 enums 0
 items 0
+functions 1
+  0 decl 1 "card_count" parameters 2
+arms 0
+routines 0
