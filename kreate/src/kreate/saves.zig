@@ -350,43 +350,68 @@ fn holds(words: []const u64, enum_index: u32, place: u32) bool {
     unreachable;
 }
 
-/// A data value's path, as a text: its length worked out by writing it once uncounted.
+/// A data value's path: its data file's path as a text, then its steps from the document's
+/// root (docs/save_format.md).
 fn write_data_path(story: *const Story, node: values.Node, writer: *Writer) Writer.Error!void {
+    const linked = story.linked;
     var discarding: Writer.Discarding = .init(&.{});
     // Discarding never fails.
-    data_path(story, node, &discarding.writer) catch unreachable;
-    const count = discarding.fullCount();
-    assert(count > 0);
-    try write_u32(writer, @intCast(count));
-    try data_path(story, node, writer);
-}
-
-/// The data file's path, then a step from the document's root down to the node.
-fn data_path(story: *const Story, node: values.Node, writer: *Writer) Writer.Error!void {
-    const linked = story.linked;
-    const tree = &linked.tree;
-    const data_file = tree.data_files[node.data_file];
-    try write_folders(tree, data_file.folder, writer);
-    try writer.writeAll(tree.strings.get(data_file.name));
+    write_data_file_path(&linked.tree, node.data_file, &discarding.writer) catch unreachable;
+    try write_u32(writer, @intCast(discarding.fullCount()));
+    try write_data_file_path(&linked.tree, node.data_file, writer);
     const document = &linked.documents.reads[node.data_file].?.document;
+    var steps: [limits.data_nesting_max]DataStep = undefined;
+    var count: u32 = 0;
     var at: u32 = Document.root;
-    for (0..limits.data_nesting_max + 1) |_| {
-        if (at == node.node) return;
-        at = try data_step(document, at, node.node, writer);
+    while (at != node.node) {
+        assert(count < steps.len);
+        steps[count] = data_step(document, at, node.node);
+        at = steps[count].value;
+        count += 1;
     }
-    unreachable;
+    try write_u32(writer, count);
+    for (steps[0..count]) |step_taken| {
+        try writer.writeByte(@backingInt(step_taken.kind));
+        switch (step_taken.kind) {
+            .field => try write_text(writer, document.name(step_taken.child)),
+            .entry => {
+                var buffer: [limits.text_value_bytes_max]u8 = undefined;
+                const span = document.text(step_taken.child);
+                // A key the check read fits.
+                const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
+                    unreachable;
+                try write_text(writer, key);
+            },
+            .element => try write_u32(writer, step_taken.place),
+        }
+    }
 }
 
-/// The step from the node at `at` to its child on the way to `target`: a node's children
-/// follow it, each child's own nodes before the next child, so it is the last child at or
-/// before `target`.
-fn data_step(document: *const Document, at: u32, target: u32, writer: *Writer) Writer.Error!u32 {
+/// A data file's folders' names and its own, joined by `.`.
+fn write_data_file_path(tree: *const Tree, data_file: u32, writer: *Writer) Writer.Error!void {
+    const file = tree.data_files[data_file];
+    try write_folders(tree, file.folder, writer);
+    try writer.writeAll(tree.strings.get(file.name));
+}
+
+/// A step into a data value: a struct's field, a map's entry or an array's element.
+pub const DataStepKind = enum(u8) { field, entry, element };
+
+const DataStep = struct {
+    kind: DataStepKind,
+    /// The field, entry or element node, its place among its container's children, and
+    /// the value it steps to.
+    child: u32,
+    place: u32,
+    value: u32,
+};
+
+/// The step from the node at `at` toward `target`, below it: a node's children follow it,
+/// each child's own nodes before the next child, so it is the last child at or before
+/// `target`. A data value never stands in a union: a union's value is an item.
+fn data_step(document: *const Document, at: u32, target: u32) DataStep {
     assert(at < target);
     const found = document.node(at);
-    if (found.tag == .@"union") {
-        try writer.print("({s})", .{document.name(at)});
-        return document.value(at);
-    }
     assert(found.tag.is_container());
     var child = found.first_child;
     var chosen: u32 = none;
@@ -398,21 +423,14 @@ fn data_step(document: *const Document, at: u32, target: u32, writer: *Writer) W
         child = document.node(child).next_sibling;
     }
     assert(chosen != none);
-    switch (found.tag) {
-        .@"struct" => {
-            try writer.print(".{s}", .{document.name(chosen)});
-            return document.value(chosen);
-        },
-        .map => {
-            try writer.print("[{s}]", .{document.text(chosen)});
-            return document.value(chosen);
-        },
-        .array => {
-            try writer.print("[{d}]", .{place});
-            return chosen;
-        },
+    const kind: DataStepKind = switch (found.tag) {
+        .@"struct" => .field,
+        .map => .entry,
+        .array => .element,
         else => unreachable,
-    }
+    };
+    const value = if (kind == .element) chosen else document.value(chosen);
+    return .{ .kind = kind, .child = chosen, .place = place, .value = value };
 }
 
 /// The names of `folder` and the folders above it, the root's excepted, each with a `.`.

@@ -144,8 +144,15 @@ fn dump_value(reader: *Reader, writer: *std.Io.Writer) !void {
             }
             try writer.writeAll("}");
         },
-        5 => try writer.print("data {s}", .{try reader.text()}),
-        6 => try writer.print("plural {s}", .{try reader.text()}),
+        5, 6 => |tag| {
+            try writer.print("{s} {s}", .{ if (tag == 5) "data" else "plural", try reader.text() });
+            for (0..try reader.word()) |_| switch (try reader.byte()) {
+                0 => try writer.print(".{s}", .{try reader.text()}),
+                1 => try writer.print("[\"{s}\"]", .{try reader.text()}),
+                2 => try writer.print("[{d}]", .{try reader.word()}),
+                else => return error.TestUnexpectedResult,
+            };
+        },
         else => return error.TestUnexpectedResult,
     }
 }

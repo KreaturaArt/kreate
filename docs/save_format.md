@@ -79,14 +79,15 @@ empty for none. An area that isn't shuffled, and one whose round is over, has no
 | 2 truth | u8, 0 or 1 |
 | 3 text | text |
 | 4 set | u32 count, then its items' names as texts, sorted by their bytes |
-| 5 data | its path as a text: the data file's path, then a step per name (below) |
+| 5 data | its path (below) |
 | 6 plural text | its path, as data's |
 
-A data value's path starts with its data file's folders' names and the file's name, joined by
-`.`, and steps down from the document's root: `.name` into a struct's field, `[KEY]` into a
-map's entry by its key as written in the document (`["saffron"]`), `[N]` into an array's
-element from 0, and `(case)` into a union's payload. So a data replacement that keeps the
-value's path keeps the value.
+A data value's **path** is its data file's path as a text, its folders' names and the file's
+name joined by `.` (`cards`, `fair.prizes`), then a u32 count of steps down from the
+document's root, each a u8 kind and its name or place: 0 a struct's field, its name as a
+text; 1 a map's entry, its key as a text, decoded; 2 an array's element, its u32 place from
+0. A data value never stands in a union, whose value is an item. So a data replacement that
+keeps the value's path keeps the value.
 
 **The run** (§8.1.7); when no run is active, nothing waits and every count is 0:
 
