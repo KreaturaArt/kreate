@@ -1863,7 +1863,7 @@ issue b854749e-ba22-43ca-ac25-abca2539f660 171 7322262831
 issue d96798c7-1883-4a13-b56c-66c4f8ac9703 172 7331017719
  title eb9b459446e5d62e06b8a6974fa1c495
  body 656cb5183f19719abab69a031ea5b2b6
- state open
+ state closed completed
  labels compiler status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
