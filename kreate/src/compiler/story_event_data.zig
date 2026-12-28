@@ -189,7 +189,10 @@ fn check_fields(checking: *const Checking, case: Case) void {
 /// The type a setting of the field `member` has (§3.6.4), `unknown` where its marker names
 /// no enum, or null for a field no setting can hold.
 fn field_type(checking: *const Checking, member: u32) ?Type {
-    const schema = checking.schema;
+    return setting_type(checking.schema, checking.tree, member);
+}
+
+fn setting_type(schema: *const Schema, tree: *const Tree, member: u32) ?Type {
     const field = schema.members[member];
     const found = schema.types[field.type];
     const marker = field.marker;
@@ -199,7 +202,7 @@ fn field_type(checking: *const Checking, member: u32) ?Type {
         .bool => .truth,
         .bytes => if (marker.kind == .none or marker.kind == .text) .text else null,
         .any, .slice => if (marker.kind == .item)
-            story_types.Reader.enum_set(checking.tree, marker.name)
+            story_types.Reader.enum_set(tree, marker.name)
         else
             null,
         .map => null,
@@ -208,9 +211,69 @@ fn field_type(checking: *const Checking, member: u32) ?Type {
             const marked = declaration.kind == .@"union" and declaration.marker.kind == .@"enum";
             if (!marked) break :named null;
             const name = schema.declaration_name(found.child);
-            break :named story_types.Reader.enum_set(checking.tree, name);
+            break :named story_types.Reader.enum_set(tree, name);
         },
     };
+}
+
+/// A setting an item's event carries (§3.6.5): its item, its name, a slice of its schema's
+/// bytes, and its type, or null for a field no setting can hold, which the link reported.
+pub const Field = struct { item: u32, name: []const u8, type: ?Type };
+
+/// The settings every item's event carries, in `fields`, which holds `count_fields`' many,
+/// with `memory`, `memory_bytes` long, as scratch; with no `fields`, only their count.
+pub fn collect_fields(
+    imported: *const Imported,
+    tree: *const Tree,
+    memory: []align(memory_carver.alignment_max) u8,
+    fields: ?[]Field,
+) u32 {
+    assert(memory.len >= memory_bytes(imported));
+    var carver: Carver = .init(memory);
+    const buffers = story_data.carve_schema(&carver, longest_enum_schema(imported));
+    const files = imported.listing.files;
+    var count: u32 = 0;
+    for (files) |file| {
+        if (file.kind != .schema or !story_data.is_enum_schema(files, file)) continue;
+        var diagnostic: kreate_data.Diagnostic = .{};
+        const schema = schema_module.parse(file.bytes, buffers, file.path, false, &diagnostic) catch
+            continue;
+        for (schema.declarations, 0..) |declaration, index| {
+            if (declaration.kind != .@"union" or declaration.marker.kind != .@"enum") continue;
+            count = collect_union(&schema, tree, @intCast(index), fields, count);
+        }
+    }
+    assert(fields == null or count <= fields.?.len);
+    return count;
+}
+
+fn collect_union(
+    schema: *const Schema,
+    tree: *const Tree,
+    union_index: u32,
+    fields: ?[]Field,
+    count_before: u32,
+) u32 {
+    var count = count_before;
+    const enum_set = story_types.Reader.enum_set(tree, schema.declaration_name(union_index));
+    if (enum_set.kind != .set) return count;
+    const first = schema.declarations[union_index].first_member;
+    for (schema.members_of(union_index), first..) |member, member_index| {
+        if (member.type == schema_module.none) continue;
+        const data = schema.types[member.type].child;
+        const name = schema.member_name(@intCast(member_index));
+        const item = find_item(tree, enum_set.index, name) orelse continue;
+        const data_first = schema.declarations[data].first_member;
+        for (schema.members_of(data), data_first..) |_, field_index| {
+            if (fields) |out| out[count] = .{
+                .item = item,
+                .name = schema.member_name(@intCast(field_index)),
+                .type = setting_type(schema, tree, @intCast(field_index)),
+            };
+            count += 1;
+        }
+    }
+    return count;
 }
 
 /// Each `on happen` line keyed with the case's item or its enum, and each area it names.

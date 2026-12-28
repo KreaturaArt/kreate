@@ -1,0 +1,339 @@
+//! A story test checked against the linked story before it runs (spec §11.2, §8.7.7): what
+//! each command names is there, and of the kind the command takes; each value an item takes
+//! is an item of the story; and each setting a `send` or a `start` gives is one the event's
+//! data, or the area, has, of its type. The settings of an item whose case carries no event
+//! data are the run's to check, against the areas that answer it (§8.7.7). A problem is a
+//! link error of the test, written as `PATH:LINE: message`, and a test with one doesn't run.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const compiler = @import("compiler");
+const kreate = @import("kreate");
+const krtest_read = @import("krtest_read.zig");
+
+const Story = kreate.Story;
+const Script = krtest_read.Script;
+const Value = krtest_read.Value;
+const Named = krtest_read.Named;
+const Field = compiler.story_event_data.Field;
+const Type = compiler.story_types.Type;
+const Kind = Type.Kind;
+const Entry = compiler.story_state_keys.Entry;
+const Writer = std.Io.Writer;
+const story_resolve = compiler.story_resolve;
+const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
+
+/// What a check reads: the story, fresh, and the settings each item's event carries.
+pub const Checking = struct {
+    story: *const Story,
+    fields: []const Field,
+    /// The test's path, as its problems name it.
+    path: []const u8,
+    writer: *Writer,
+    problems: u32 = 0,
+
+    fn report(
+        checking: *Checking,
+        line: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) void {
+        assert(line >= 1);
+        checking.problems += 1;
+        checking.writer.print("{s}:{d}: ", .{ checking.path, line }) catch {};
+        checking.writer.print(format ++ "\n", arguments) catch {};
+    }
+};
+
+/// The settings each item's event carries in the story of `linking` (§3.6.5), from `arena`.
+pub fn fields_of(
+    arena: std.mem.Allocator,
+    linking: *const kreate.Linking,
+) std.mem.Allocator.Error![]const Field {
+    const event_data = compiler.story_event_data;
+    const linked = linking.linked.?;
+    const scratch_bytes = event_data.memory_bytes(linking.imported);
+    const scratch = try arena.alignedAlloc(u8, alignment, @intCast(scratch_bytes));
+    const count = event_data.collect_fields(linking.imported, &linked.tree, scratch, null);
+    const fields = try arena.alloc(Field, count);
+    const collected = event_data.collect_fields(linking.imported, &linked.tree, scratch, fields);
+    assert(collected == count);
+    return fields;
+}
+
+/// Checks every command of `script`; the count of problems.
+pub fn check(checking: *Checking, script: *const Script) u32 {
+    assert(script.failures().len == 0);
+    for (script.list()) |command| check_command(checking, command);
+    return checking.problems;
+}
+
+fn check_command(checking: *Checking, command: krtest_read.Command) void {
+    const line = command.line;
+    switch (command.action) {
+        .level => |maybe_path| if (maybe_path) |path| {
+            const target = story_resolve.find_path(&checking.story.linked.tree, path);
+            if (target == null or target.?.kind != .folder) {
+                checking.report(line, "'{s}' names no folder: 'level' takes a level", .{path});
+            }
+        },
+        .start => |start| check_start(checking, line, start),
+        .send => |send| check_send(checking, line, send),
+        .set => |set| check_set(checking, line, set),
+        .seen => |path| if (find_history(checking.story, path) == null) {
+            checking.report(line, "'{s}' names no area, cue or option", .{path});
+        },
+        .data => |data| {
+            const target = story_resolve.find_path(&checking.story.linked.tree, data.path);
+            if (target == null or target.?.kind != .data_file) {
+                checking.report(line, "'{s}' names no data file", .{data.path});
+            }
+        },
+        .expect_var => |named| check_expect_var(checking, line, named),
+        .expect_call => |call| {
+            if (find_extern(checking.story, call.name, .routine) == null) {
+                checking.report(line, "'{s}' names no extern routine", .{call.name});
+            }
+            for (call.arguments) |argument| check_item(checking, line, argument);
+        },
+        .expect_line => |expected| if (expected.speaker) |speaker| {
+            if (!is_kind(checking.story, speaker, .character)) {
+                checking.report(line, "'{s}' names no character", .{speaker});
+            }
+        },
+        .seed, .@"resume", .language, .pick_title, .pick_number, .save, .load => {},
+        .expect_options, .expect_ended => {},
+    }
+}
+
+fn is_kind(story: *const Story, path: []const u8, kind: compiler.unit.DeclarationKind) bool {
+    const declaration = story.find_declaration(path) orelse return false;
+    return story.linked.tree.declarations[declaration].kind == kind;
+}
+
+/// The record of the extern routine or function at `path`, if there is one.
+fn find_extern(
+    story: *const Story,
+    path: []const u8,
+    kind: compiler.unit.DeclarationKind,
+) ?u32 {
+    assert(kind == .routine or kind == .function);
+    const declaration = story.find_declaration(path) orelse return null;
+    const tables = &story.linked.tables;
+    if (kind == .routine) {
+        for (tables.routines, 0..) |routine, record| {
+            if (routine.declaration.to_int() != declaration) continue;
+            return if (routine.flags.@"extern") @intCast(record) else null;
+        }
+        return null;
+    }
+    for (tables.functions, 0..) |function, record| {
+        if (function.declaration.to_int() != declaration) continue;
+        return if (function.flags.@"extern") @intCast(record) else null;
+    }
+    return null;
+}
+
+/// The area, cue or option whose state key is `path` (§8.11.1): what has a history.
+fn find_history(story: *const Story, path: []const u8) ?Entry {
+    var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
+    for (story.linked.state_order) |entry| {
+        if (entry.kind_of() == .variable or entry.kind_of() == .site) continue;
+        var writer: Writer = .fixed(&buffer);
+        // A key fits `key_bytes_max`.
+        story.write_state_key(entry, &writer) catch unreachable;
+        if (std.mem.eql(u8, writer.buffered(), path)) return entry;
+    }
+    return null;
+}
+
+fn check_start(checking: *Checking, line: u32, start: krtest_read.Start) void {
+    const story = checking.story;
+    const area = story.find_area(start.path) orelse {
+        checking.report(line, "'{s}' names no area", .{start.path});
+        return;
+    };
+    const linked = story.linked;
+    const tree = &linked.tree;
+    const namespace = tree.declaration_namespace(linked.tables.areas[area].declaration.to_int());
+    for (start.settings) |setting| {
+        check_item(checking, line, setting.value);
+        const id = tree.find_string(setting.name);
+        const target = if (id) |it| tree.find(namespace, it) else null;
+        const is_variable = target != null and target.?.kind == .declaration and
+            tree.declarations[target.?.index].kind == .variable;
+        if (!is_variable) {
+            checking.report(line, "the area '{s}' has no variable '{s}'", .{
+                start.path,
+                setting.name,
+            });
+            continue;
+        }
+        const record = story.starting.buffers.records[target.?.index];
+        const kind = linked.variable_kinds[record];
+        if (!fits(setting.value, kind)) {
+            checking.report(line, "'{s}' holds {s}, not {s}", .{
+                setting.name,
+                noun_of_kind(kind),
+                noun_of_value(setting.value),
+            });
+        }
+    }
+}
+
+fn check_send(checking: *Checking, line: u32, send: krtest_read.Send) void {
+    const story = checking.story;
+    if (send.actor) |actor| {
+        if (!is_kind(story, actor, .character) and !is_kind(story, actor, .prop)) {
+            checking.report(line, "'{s}' names no actor: a character or a prop", .{actor});
+        }
+    }
+    for (send.settings) |setting| check_item(checking, line, setting.value);
+    const name = send.item orelse {
+        if (send.settings.len > 0) {
+            checking.report(line, "only an item's event carries settings", .{});
+        }
+        return;
+    };
+    const item = story.find_item(name) orelse {
+        checking.report(line, "'.{s}' is no item of the story", .{name});
+        return;
+    };
+    // Without event data, the settings are checked against the answering areas as the
+    // event is sent (§8.7.7).
+    const has_data = for (checking.fields) |field| {
+        if (field.item == item) break true;
+    } else false;
+    if (!has_data) return;
+    for (send.settings) |setting| check_setting(checking, line, name, item, setting);
+}
+
+/// A setting of `.name`'s event: one of its data's fields, of its type (§8.7.7).
+fn check_setting(checking: *Checking, line: u32, name: []const u8, item: u32, setting: Named) void {
+    const tree = &checking.story.linked.tree;
+    for (checking.fields) |field| {
+        if (field.item != item or !std.mem.eql(u8, field.name, setting.name)) continue;
+        // A field no setting can hold, the link reported.
+        const expected = field.type orelse return;
+        const item_fits = setting.value != .item or expected.kind != .set or
+            expected.index == compiler.story_tree.none or
+            item_of_enum(checking.story, setting.value.item, expected.index);
+        if (fits(setting.value, expected.kind) and item_fits) return;
+        if (expected.kind == .set and expected.index != compiler.story_tree.none) {
+            const enum_name = tree.strings.get(tree.declarations[expected.index].name);
+            if (setting.value == .item) {
+                checking.report(line, "'{s}' takes items of {s}, not '.{s}'", .{
+                    setting.name,
+                    enum_name,
+                    setting.value.item,
+                });
+                return;
+            }
+            checking.report(line, "'{s}' takes items of {s}, not {s}", .{
+                setting.name,
+                enum_name,
+                noun_of_value(setting.value),
+            });
+            return;
+        }
+        checking.report(line, "'{s}' takes {s}, not {s}", .{
+            setting.name,
+            noun_of_kind(expected.kind),
+            noun_of_value(setting.value),
+        });
+        return;
+    }
+    checking.report(line, "'.{s}' carries no setting '{s}'", .{ name, setting.name });
+}
+
+fn item_of_enum(story: *const Story, name: []const u8, enum_declaration: u32) bool {
+    const item = story.find_item(name) orelse return false;
+    return story.linked.tree.declarations[item].scope == enum_declaration;
+}
+
+fn check_set(checking: *Checking, line: u32, set: krtest_read.Set) void {
+    const story = checking.story;
+    check_item(checking, line, set.value);
+    if (set.arguments) |arguments| {
+        for (arguments) |argument| check_item(checking, line, argument);
+        if (find_extern(story, set.path, .function) == null) {
+            checking.report(line, "'{s}' names no extern function", .{set.path});
+        }
+        return;
+    }
+    if (find_extern(story, set.path, .function) != null) return;
+    const variable = story.find_variable(set.path) orelse {
+        checking.report(line, "'{s}' names no variable or extern function", .{set.path});
+        return;
+    };
+    const kind = story.linked.variable_kinds[variable];
+    if (!fits(set.value, kind)) {
+        checking.report(line, "'{s}' holds {s}, not {s}", .{
+            set.path,
+            noun_of_kind(kind),
+            noun_of_value(set.value),
+        });
+    }
+}
+
+fn check_expect_var(checking: *Checking, line: u32, named: Named) void {
+    const story = checking.story;
+    check_item(checking, line, named.value);
+    if (story.find_variable(named.name)) |variable| {
+        const kind = story.linked.variable_kinds[variable];
+        if (!fits(named.value, kind)) {
+            checking.report(line, "'{s}' holds {s}, not {s}", .{
+                named.name,
+                noun_of_kind(kind),
+                noun_of_value(named.value),
+            });
+        }
+        return;
+    }
+    if (find_history(story, named.name) != null) return;
+    checking.report(line, "'{s}' names no variable or history", .{named.name});
+}
+
+/// An item value names an item of the story.
+fn check_item(checking: *Checking, line: u32, value: Value) void {
+    const name = switch (value) {
+        .item => |name| name,
+        else => return,
+    };
+    if (checking.story.find_item(name) == null) {
+        checking.report(line, "'.{s}' is no item of the story", .{name});
+    }
+}
+
+/// Whether a value of the test fits a variable or setting of `kind`: a whole number fits a
+/// decimal one, an item a set, and any value a kind the link didn't settle.
+fn fits(value: Value, kind: Kind) bool {
+    return switch (value) {
+        .whole => kind == .whole or kind == .decimal or kind == .unknown,
+        .decimal => kind == .decimal or kind == .unknown,
+        .truth => kind == .truth or kind == .unknown,
+        .text => kind == .text or kind == .plural or kind == .unknown,
+        .item => kind == .set or kind == .unknown,
+    };
+}
+
+fn noun_of_kind(kind: Kind) []const u8 {
+    return switch (kind) {
+        .unknown, .data => "a value",
+        .whole => "a whole number",
+        .decimal => "a decimal number",
+        .truth => "a truth value",
+        .text, .plural => "a text",
+        .set => "items",
+    };
+}
+
+fn noun_of_value(value: Value) []const u8 {
+    return switch (value) {
+        .whole => "a whole number",
+        .decimal => "a decimal number",
+        .truth => "a truth value",
+        .text => "a text",
+        .item => "an item",
+    };
+}

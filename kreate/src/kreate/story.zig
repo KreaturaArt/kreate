@@ -462,7 +462,7 @@ pub const Story = struct {
 
     /// The declaration at `path`: each name but the last is a folder, an area or a
     /// character, looked up from the root.
-    fn find_declaration(story: *const Story, path: []const u8) ?u32 {
+    pub fn find_declaration(story: *const Story, path: []const u8) ?u32 {
         const tree = &story.linked.tree;
         var namespace = tree.folder_namespace(0);
         var names = std.mem.splitScalar(u8, path, '.');

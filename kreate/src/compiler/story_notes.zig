@@ -135,32 +135,13 @@ fn mark_tables(linked: *const Linked, marks: []u8) void {
             if (name.kind != .area) continue;
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
             const text = name.path_text(&read.document, &buffer);
-            const declaration = find_path(tree, text) orelse continue;
-            assert(tree.declarations[declaration].kind == .area);
+            const target = story_resolve.find_path(tree, text) orelse continue;
+            if (target.kind != .declaration) continue;
+            const declaration = target.index;
+            if (tree.declarations[declaration].kind != .area) continue;
             marks[declaration] |= Mark.tabled;
         }
     }
-}
-
-/// The area or character `text`, a path from the root, names, as story_references follows it.
-fn find_path(tree: *const Tree, text: []const u8) ?u32 {
-    var names = std.mem.splitScalar(u8, text, '.');
-    var outer: ?story_tree.Target = null;
-    var steps: u32 = 0;
-    while (names.next()) |name| : (steps += 1) {
-        // Each name takes a byte at least, so the names end.
-        assert(steps <= text.len);
-        const namespace = if (outer) |it|
-            story_resolve.namespace_inside(tree, it) orelse return null
-        else
-            tree.folder_namespace(0);
-        const id = tree.find_string(name) orelse return null;
-        outer = tree.find(namespace, id) orelse return null;
-    }
-    const target = outer orelse return null;
-    if (target.kind != .declaration) return null;
-    const kind = tree.declarations[target.index].kind;
-    return if (kind == .area or kind == .character) target.index else null;
 }
 
 fn push_items(table: Table, marks: []const u8, list: *List) void {

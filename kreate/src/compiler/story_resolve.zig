@@ -340,6 +340,27 @@ pub fn namespace_inside(tree: *const Tree, target: Target) ?story_tree.Namespace
     };
 }
 
+/// What `text`, a path from the story's root, names, a name at a time as script paths
+/// step (§3.4): into folders, then areas and characters. Null where a name isn't found, or
+/// a step goes into something with no names of its own.
+pub fn find_path(tree: *const Tree, text: []const u8) ?Target {
+    if (text.len == 0) return null;
+    var names = std.mem.splitScalar(u8, text, '.');
+    var outer: ?Target = null;
+    var steps: u32 = 0;
+    while (names.next()) |name| : (steps += 1) {
+        // Each name takes a byte at least, so the names end.
+        assert(steps <= text.len);
+        const namespace = if (outer) |it|
+            namespace_inside(tree, it) orelse return null
+        else
+            tree.folder_namespace(0);
+        const id = tree.find_string(name) orelse return null;
+        outer = tree.find(namespace, id) orelse return null;
+    }
+    return outer;
+}
+
 /// `folder`, `data file`, or a declaration's kind.
 pub fn noun_of(tree: *const Tree, target: Target) []const u8 {
     return switch (target.kind) {

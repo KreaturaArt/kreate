@@ -62,6 +62,8 @@ test {
     _ = @import("build_test.zig");
     _ = @import("krtest_read.zig");
     _ = @import("krtest_read_test.zig");
+    _ = @import("krtest_check.zig");
+    _ = @import("krtest_check_test.zig");
 }
 
 test "a command line kreate doesn't take says how to use it" {
