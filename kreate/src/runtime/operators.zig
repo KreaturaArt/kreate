@@ -260,8 +260,7 @@ fn equal(context: Context, left: Value, right: Value) Error!bool {
         .data => left.data.data_file == right.data.data_file and left.data.node == right.data.node,
         .plural => left.plural.data_file == right.plural.data_file and
             left.plural.node == right.plural.node,
-        .reference => left.reference.source == right.reference.source and
-            left.reference.reference == right.reference.reference,
+        .reference => left.reference.target == right.reference.target,
         .whole, .decimal => unreachable,
     };
 }

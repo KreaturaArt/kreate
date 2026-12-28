@@ -71,8 +71,9 @@ pub const Value = union(enum) {
 };
 
 pub const Text = struct { start: u32, bytes: u32 };
-/// A reference operand of the code at `source`, which the environment knows.
-pub const Reference = struct { source: u32, reference: u32 };
+/// A cue, option, area or folder, for the built-in that takes it: the code's operand, a
+/// target (`core.code.Target`) the environment knows.
+pub const Reference = struct { target: u32 };
 pub const Set = struct { start: u32, words: u32 };
 /// A value in a data file's document, and its type in the file's schema.
 pub const Node = struct { data_file: u32, node: u32, type: u32 };

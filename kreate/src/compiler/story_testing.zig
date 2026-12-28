@@ -78,17 +78,10 @@ fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
     }
     const writer = outputs.values orelse return;
     // Starting values are worked out only for a story that links.
-    if (linking.story == null) return;
+    const story = &(linking.story orelse return);
     const starting_memory = try aligned(story_starting.memory_bytes(tree));
     defer allocator.free(starting_memory);
-    var env: story_starting.Env = .init(
-        imported,
-        tree,
-        &linking.resolved,
-        &linking.documents,
-        linking.ends,
-        starting_memory,
-    );
+    var env: story_starting.Env = .init(story, &linking.documents, starting_memory);
     try story_starting.write(&env, writer);
 }
 

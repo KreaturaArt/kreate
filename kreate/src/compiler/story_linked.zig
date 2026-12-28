@@ -112,6 +112,34 @@ pub const Linked = struct {
         try writer.print(" \"{f}\"", .{std.zig.fmtString(name)});
     }
 
+    /// Whether `target` names a record, a place, a declaration, a folder, a data file, an
+    /// event or a path the story has.
+    pub fn fits(linked: *const Linked, target: Target) bool {
+        const tree = &linked.tree;
+        const tables = &linked.tables;
+        const declarations = tree.declarations;
+        return switch (target.kind) {
+            .variable => target.index < tables.variables.len,
+            // A parameter stands after its owner, among the declarations.
+            .parameter => target.index < declarations.len,
+            .item => target.index < declarations.len and
+                declarations[target.index].kind == .item,
+            .@"enum" => target.index < declarations.len and
+                declarations[target.index].kind == .@"enum",
+            .function => target.index < tables.functions.len,
+            .routine => target.index < tables.routines.len,
+            .area => target.index < tables.areas.len,
+            .character => target.index < tables.characters.len,
+            .actor => target.index < tables.actors.len,
+            .cue => target.index < tables.cues.len,
+            .option => target.index < tables.options.len,
+            .folder => target.index < tree.folders.len,
+            .data_file => target.index < tree.data_files.len,
+            .event => target.index < std.enums.values(story_resolve.Event).len,
+            .path => target.index < linked.paths.len,
+        };
+    }
+
     pub fn position(linked: *const Linked, index: PositionIndex) Position {
         assert(index.to_int() < linked.positions.len);
         const result = linked.positions[index.to_int()];
@@ -504,6 +532,8 @@ pub fn patch(
     linked.targets = buffers.targets;
     linked.paths = buffers.paths[0..paths];
     linked.path_steps = buffers.path_steps[0..steps];
+    for (linked.targets) |target| assert(linked.fits(target));
+    for (linked.paths) |path| assert(path.start.kind != .path and linked.fits(path.start));
 }
 
 /// Each declaration's record: every table's records name theirs.

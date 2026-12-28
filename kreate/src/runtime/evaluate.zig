@@ -6,15 +6,16 @@
 //! stack and heap. What the code names it asks of an environment, `Env`, which the linker's
 //! tests and the runtime each provide:
 //!
-//! - `code(source) Code`: the code of a unit, or of the linked story;
-//! - `text(source, string) []const u8`: a text literal;
-//! - `load(source, reference, heap) Error!Load`: what a reference read as a value gives;
-//! - `fields(source, reference, base, heap) Error!Value`: a parameter's path past its name;
-//! - `callable(source, reference) ?Callable`: a function a call names, or null for an extern
-//!   one, which takes `arguments(source, reference)` values and which
-//!   `call_extern(source, reference, arguments, heap) Error!Value` works out;
-//! - `arm(source, index) Arm`: a table's arm;
-//! - `pieces(source, message) Range` and `piece(source, index) Piece`: a text line;
+//! - `code() Code`: the linked story's code, whose operands name targets
+//!   (`core.code.Target`);
+//! - `text(string) []const u8`: a text literal;
+//! - `load(target, heap) Error!Load`: what a target read as a value gives;
+//! - `fields(target, base, heap) Error!Value`: a parameter's path past its name;
+//! - `callable(target) ?Callable`: a function a call names, or null for an extern one, which
+//!   takes `arguments(target)` values and which `call_extern(target, arguments, heap)
+//!   Error!Value` works out;
+//! - `arm(index) Arm`: a table's arm;
+//! - `pieces(message) Range` and `piece(index) Piece`: a text line;
 //! - `builtin(id, arguments, heap) Error!Value`: the built-ins that read the run or data;
 //! - `plural_choice(n) Error!u32`: the choice of `{@plural(n): …}` in the line's language;
 //! - `enums() *const Enums` and `format() Format`.
@@ -49,7 +50,6 @@ pub const Code = struct {
 
 /// A function: its parameters, and its value's code or its table's arms.
 pub const Callable = struct {
-    source: u32,
     parameters: u32,
     table: bool,
     value: Range,
@@ -80,7 +80,6 @@ pub const Piece = struct {
 /// A frame of the evaluation: what it works out, and where it stands.
 const Frame = struct {
     kind: enum { code, function, message },
-    source: u32,
     /// A code frame's instructions: the next one at `at`, up to `end`.
     at: u32 = 0,
     end: u32 = 0,
@@ -127,16 +126,15 @@ pub fn Evaluator(comptime Env: type) type {
             };
         }
 
-        /// Works out the expression code `range` of `source`: its value, whose heap words
+        /// Works out the expression code `range`: its value, whose heap words
         /// start at the heap's top when it began.
-        pub fn run(self: *Self, source: u32, range: Range) Error!Value {
+        pub fn run(self: *Self, range: Range) Error!Value {
             self.count = 0;
             self.frames_count = 0;
             self.depth = 0;
             self.steps = 0;
             try self.push_frame(.{
                 .kind = .code,
-                .source = source,
                 .at = range.start,
                 .end = range.start + range.count,
                 .function = none,
@@ -232,7 +230,7 @@ pub fn Evaluator(comptime Env: type) type {
             }
             if (self.steps == self.steps_max) return error.StepLimit;
             self.steps += 1;
-            const code = self.env.code(frame.source);
+            const code = self.env.code();
             const opcode: Opcode = @fromBackingInt(@intCast(code.opcodes[frame.at]));
             const operand = code.operands[frame.at];
             frame.at += 1;
@@ -245,7 +243,7 @@ pub fn Evaluator(comptime Env: type) type {
                 .decimal => try self.push(.{ .decimal = @bitCast(operand) }),
                 .text => {
                     const start = self.count;
-                    const text = try self.heap.add_text(self.env.text(frame.source, operand));
+                    const text = try self.heap.add_text(self.env.text(operand));
                     try self.replace(start, text);
                 },
                 .true => try self.push(.{ .truth = true }),
@@ -253,11 +251,8 @@ pub fn Evaluator(comptime Env: type) type {
                 .set => try self.make_set(operand),
                 .message => try self.push_message(frame, operand),
                 .load => try self.load(frame, operand),
-                .reference => try self.push(.{ .reference = .{
-                    .source = frame.source,
-                    .reference = operand,
-                } }),
-                .call => try self.call(frame, operand),
+                .reference => try self.push(.{ .reference = .{ .target = operand } }),
+                .call => try self.call(operand),
                 .builtin => try self.builtin(@bitCast(operand)),
                 .negate => try self.replace(self.count - 1, try operators.negate(self.top(0))),
                 .not => try self.replace(self.count - 1, try operators.not(self.top(0))),
@@ -317,7 +312,7 @@ pub fn Evaluator(comptime Env: type) type {
         }
 
         fn load(self: *Self, frame: *const Frame, reference: u32) Error!void {
-            const loaded = try self.env.load(frame.source, reference, self.heap);
+            const loaded = try self.env.load(reference, self.heap);
             switch (loaded) {
                 .value => |value| try self.push(value),
                 .parameter => |parameter| {
@@ -328,20 +323,19 @@ pub fn Evaluator(comptime Env: type) type {
                     const value = self.stack[function.base + parameter.place];
                     if (!parameter.fields) return self.push(value);
                     const start = self.count;
-                    const field = try self.env.fields(frame.source, reference, value, self.heap);
+                    const field = try self.env.fields(reference, value, self.heap);
                     try self.replace(start, field);
                 },
                 .call => |callable| try self.enter(callable, 0),
             }
         }
 
-        fn call(self: *Self, frame: *const Frame, reference: u32) Error!void {
-            const callable = self.env.callable(frame.source, reference) orelse {
-                const arguments = self.env.arguments(frame.source, reference);
+        fn call(self: *Self, reference: u32) Error!void {
+            const callable = self.env.callable(reference) orelse {
+                const arguments = self.env.arguments(reference);
                 assert(arguments <= self.count);
                 const base = self.count - arguments;
                 const result = try self.env.call_extern(
-                    frame.source,
                     reference,
                     self.stack[base..self.count],
                     self.heap,
@@ -358,7 +352,6 @@ pub fn Evaluator(comptime Env: type) type {
             self.depth += 1;
             try self.push_frame(.{
                 .kind = .function,
-                .source = callable.source,
                 .base = self.count - arguments,
                 .function = none,
                 .callable = callable,
@@ -379,28 +372,27 @@ pub fn Evaluator(comptime Env: type) type {
             }
             if (!callable.table) {
                 assert(results == 0);
-                return self.push_code(frame.source, callable.value, index);
+                return self.push_code(callable.value, index);
             }
             if (frame.condition_done) {
                 frame.condition_done = false;
                 const truth = try operators.truth_of(self.top(0));
                 self.pop();
-                const arm = self.env.arm(frame.source, callable.arms.start + frame.next - 1);
-                if (truth) return self.push_code(frame.source, arm.value, index);
+                const arm = self.env.arm(callable.arms.start + frame.next - 1);
+                if (truth) return self.push_code(arm.value, index);
             }
             // The last arm is `else:`, so an arm is always taken.
             assert(frame.next < callable.arms.count);
-            const arm = self.env.arm(frame.source, callable.arms.start + frame.next);
+            const arm = self.env.arm(callable.arms.start + frame.next);
             frame.next += 1;
-            if (arm.condition.count == 0) return self.push_code(frame.source, arm.value, index);
+            if (arm.condition.count == 0) return self.push_code(arm.value, index);
             frame.condition_done = true;
-            try self.push_code(frame.source, arm.condition, index);
+            try self.push_code(arm.condition, index);
         }
 
-        fn push_code(self: *Self, source: u32, range: Range, function: u32) Error!void {
+        fn push_code(self: *Self, range: Range, function: u32) Error!void {
             try self.push_frame(.{
                 .kind = .code,
-                .source = source,
                 .at = range.start,
                 .end = range.start + range.count,
                 .function = function,
@@ -410,7 +402,6 @@ pub fn Evaluator(comptime Env: type) type {
         fn push_message(self: *Self, frame: *const Frame, message: u32) Error!void {
             try self.push_frame(.{
                 .kind = .message,
-                .source = frame.source,
                 .base = self.count,
                 .function = frame.function,
                 .message = message,
@@ -419,24 +410,23 @@ pub fn Evaluator(comptime Env: type) type {
 
         /// Each slot of a text line in turn; then the line, put together.
         fn step_message(self: *Self, frame: *Frame) Error!void {
-            const pieces = self.env.pieces(frame.source, frame.message);
+            const pieces = self.env.pieces(frame.message);
             while (frame.next < pieces.count) {
-                const piece = self.env.piece(frame.source, pieces.start + frame.next);
+                const piece = self.env.piece(pieces.start + frame.next);
                 frame.next += 1;
                 if (piece.code.count > 0) {
-                    return self.push_code(frame.source, piece.code, frame.function);
+                    return self.push_code(piece.code, frame.function);
                 }
             }
             const base = frame.base;
-            const source = frame.source;
             self.pop_frame();
-            const text = try self.compose(source, pieces, base);
+            const text = try self.compose(pieces, base);
             try self.replace(base, text);
         }
 
         /// The text of a line, from its pieces and its slots' values at `base` of the stack:
         /// a form prints only its chosen choice, as forms nest (§6.2).
-        fn compose(self: *Self, source: u32, pieces: Range, base: u32) Error!Value {
+        fn compose(self: *Self, pieces: Range, base: u32) Error!Value {
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
             var writer: std.Io.Writer = .fixed(&buffer);
             const Form = struct { chosen: u32, choice: u32 };
@@ -444,7 +434,7 @@ pub fn Evaluator(comptime Env: type) type {
             var forms_count: u32 = 0;
             var slot = base;
             for (0..pieces.count) |offset| {
-                const piece = self.env.piece(source, pieces.start + @as(u32, @intCast(offset)));
+                const piece = self.env.piece(pieces.start + @as(u32, @intCast(offset)));
                 var printing = true;
                 for (forms[0..forms_count]) |form| {
                     printing = printing and form.chosen == form.choice;
