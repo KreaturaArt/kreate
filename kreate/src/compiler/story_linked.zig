@@ -26,6 +26,7 @@ const story_resolve = @import("story_resolve.zig");
 const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
 const story_files = @import("story_files.zig");
+const story_types = @import("story_types.zig");
 const core = @import("core");
 
 const Carver = memory_carver.Carver;
@@ -46,6 +47,10 @@ const Target = core.code.Target;
 const PathEnd = story_paths.PathEnd;
 const Resolution = story_resolve.Resolution;
 const none = story_tree.none;
+
+/// A variable's type as the link worked it out from its starting value (spec §6.3), which
+/// sizes its place in the run's state: `unknown` where the code doesn't settle it.
+pub const VariableKind = story_types.Type.Kind;
 
 /// A path into data (spec §3.6.2): where it starts, the names it steps by, and where it ends,
 /// as far as the link knows: a data file's root or an item's entry, in the shipped document,
@@ -89,6 +94,8 @@ pub const Linked = struct {
     targets: []const Target = &.{},
     paths: []const Path = &.{},
     path_steps: []const StringId = &.{},
+    /// Each variable's kind, by its record.
+    variable_kinds: []const VariableKind = &.{},
     /// Each data file's schema and document, read from the story's own copy of their bytes.
     documents: story_documents.Documents = .{ .reads = &.{}, .keyed_maps = &.{}, .bytes = &.{} },
 
@@ -514,6 +521,7 @@ const PatchBuffers = struct {
     targets: []Target,
     paths: []Path,
     path_steps: []StringId,
+    variable_kinds: []VariableKind,
     /// Each declaration's record in its kind's table, else `none`.
     records: []u32,
 
@@ -523,6 +531,7 @@ const PatchBuffers = struct {
             // A reference is at most one path, and its steps are some of its names.
             .paths = carver.take(Path, lengths.references),
             .path_steps = carver.take(StringId, lengths.reference_names),
+            .variable_kinds = carver.take(VariableKind, lengths.tables.get(.variables)),
             .records = carver.take(u32, declarations),
         };
         assert(carver.counting or buffers.records.len == declarations);
@@ -539,18 +548,21 @@ pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
 }
 
 /// Gives each of `linked`'s references its target, by `resolved` and the paths' `ends`, and
-/// patches the code's operands to name them, in `memory`, `patch_memory_bytes` long.
+/// patches the code's operands to name them, and gives each variable its kind by `types`,
+/// in `memory`, `patch_memory_bytes` long.
 pub fn patch(
     linked: *Linked,
     imported: *const Imported,
     resolved: *const story_resolve.Resolved,
     ends: []const PathEnd,
+    types: []const story_types.Type,
     memory: []align(memory_carver.alignment_max) u8,
 ) void {
     const declarations: u32 = @intCast(linked.tree.declarations.len);
     assert(memory.len >= patch_memory_bytes(imported, declarations));
     assert(resolved.resolutions.len == linked.references.len);
     assert(ends.len == linked.references.len);
+    assert(types.len == declarations);
     var carver: Carver = .init(memory);
     const buffers: PatchBuffers = .carve(&carver, .of(imported), declarations);
     add_records(linked, buffers.records);
@@ -583,6 +595,10 @@ pub fn patch(
         if (unit_instructions.operand_kind(opcode) != .reference) continue;
         operand.* = @bitCast(buffers.targets[operand.*]);
     }
+    for (tables.variables, buffers.variable_kinds) |variable, *kind| {
+        kind.* = types[variable.declaration.to_int()].kind;
+    }
+    linked.variable_kinds = buffers.variable_kinds;
     linked.targets = buffers.targets;
     linked.paths = buffers.paths[0..paths];
     linked.path_steps = buffers.path_steps[0..steps];

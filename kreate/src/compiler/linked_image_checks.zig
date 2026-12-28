@@ -63,6 +63,7 @@ pub const Records = struct {
     paths: []const ImagePath,
     path_steps: []const StringId,
     data_bytes_count: u32,
+    variable_kinds: []const u8,
 };
 
 /// The counts of §13.1 the runtime's buffers rely on, and the counts that must match.
@@ -78,6 +79,7 @@ pub fn check_counts(counts: anytype) Fault!void {
         .{ counts.path_steps, counts.reference_names },
         .{ counts.data_bytes, 2 * @as(u64, limits.data_file_bytes_max) * counts.data_files },
         .{ counts.variables, limits.variables_max },
+        .{ counts.variable_kinds, counts.variables },
         .{ counts.areas, limits.areas_per_story_max },
         .{ counts.enums, limits.enums_max },
         .{ counts.characters, limits.characters_max },
@@ -87,6 +89,7 @@ pub fn check_counts(counts: anytype) Fault!void {
         if (check[0] > check[1]) return error.InvalidCount;
     }
     if (counts.targets != counts.references) return error.InvalidCount;
+    if (counts.variable_kinds != counts.variables) return error.InvalidCount;
     if (counts.string_ends == 0 or counts.files == 0 or counts.folders == 0) {
         return error.InvalidCount;
     }
@@ -110,6 +113,11 @@ pub fn check_records(records: *const Records) Fault!void {
         if (target_of(word) == null) return error.InvalidTarget;
     }
     try check_path_records(records);
+    for (records.variable_kinds) |kind| {
+        if (std.enums.fromInt(story_linked.VariableKind, kind) == null) {
+            return error.InvalidVariableKind;
+        }
+    }
 }
 
 /// String 0 is empty, the ends never decrease and end at the bytes', the bytes are UTF-8,

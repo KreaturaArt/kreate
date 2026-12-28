@@ -301,6 +301,20 @@ paths 8
   5 from data_file 0 "market" .days ends in data file 0 at type 1, node 2
   6 from data_file 0 "market" .days ends in data file 0 at type 1, node 2
   7 from data_file 0 "market" .start_coins ends in data file 0 at type 2, node 4
+variable kinds 13
+  0 whole
+  1 whole
+  2 whole
+  3 whole
+  4 decimal
+  5 truth
+  6 truth
+  7 set
+  8 whole
+  9 set
+  10 whole
+  11 set
+  12 unknown
 variables 13
   0 decl 8 "day" value code 0+1
   1 decl 9 "coins" value code 1+1

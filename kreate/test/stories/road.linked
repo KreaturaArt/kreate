@@ -125,6 +125,10 @@ paths 5
   2 from data_file 2 "outcomes" .pay_toll .cost_gold ends in data file 2 at type 2, node 4
   3 from data_file 2 "outcomes" .wade_across .cost_hp ends in data file 2 at type 3, node 18
   4 from data_file 2 "outcomes" .rest_by_fire .gain_hp ends in data file 2 at type 5, node 58
+variable kinds 3
+  0 whole
+  1 set
+  2 set
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1

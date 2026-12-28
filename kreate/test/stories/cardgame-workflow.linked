@@ -181,6 +181,12 @@ paths 7
   4 from parameter 0 .plural ends in data file 0 at type 3
   5 from variable 3 "opening" .name ends in data file 0 at type 2
   6 from variable 4 "spent" .name ends in data file 0 at type 2
+variable kinds 5
+  0 whole
+  1 set
+  2 whole
+  3 set
+  4 set
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1

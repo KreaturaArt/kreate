@@ -276,6 +276,9 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .section = .data_files }, core.limits.data_files_per_story_max + 1 },
         .{ .{ .section = .keyed_maps }, core.limits.enums_max + 1 },
         .{ .{ .section = .path_steps }, count_of(image, @backingInt(Section.reference_names)) + 1 },
+        .{ .{ .section = .variable_kinds }, count_of(image, Where.position(.{
+            .table = .variables,
+        })) + 1 },
         .{ .{ .table = .variables }, core.limits.variables_max + 1 },
         .{ .{ .table = .areas }, core.limits.areas_per_story_max + 1 },
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
@@ -395,7 +398,7 @@ test "the data files', name slots', units' and positions' faults" {
     }, error.InvalidPosition);
 }
 
-test "the references', targets', paths' and keyed maps' faults" {
+test "the references', targets', paths', variable kinds' and keyed maps' faults" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const image = try image_of(arena_state.allocator());
@@ -437,6 +440,10 @@ test "the references', targets', paths' and keyed maps' faults" {
         .{ .where = .{ .section = .paths }, .record = 0, .word = 10, .value = data_bytes },
         .{ .where = .{ .section = .path_steps }, .record = 0, .value = none },
     }, error.InvalidPath);
+    // A variable's kind is a byte.
+    try expect_faults(image, &.{
+        .{ .where = .{ .section = .variable_kinds }, .record = 0, .value = 200 },
+    }, error.InvalidVariableKind);
     // A keyed map's words: enum declaration, data file, entry type. Declaration 3: coins.
     try expect_faults(image, &.{
         .{ .where = .{ .section = .keyed_maps }, .record = 0, .word = 0, .value = 3 },

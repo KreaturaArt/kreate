@@ -562,6 +562,13 @@ targets 276
   274 variable 5 "carrying"
   275 parameter 0
 paths 0
+variable kinds 6
+  0 whole
+  1 whole
+  2 whole
+  3 set
+  4 whole
+  5 set
 variables 6
   0 decl 4 "permit_feud" value code 0+1
   1 decl 64 "trust" value code 226+1

@@ -100,6 +100,12 @@ targets 47
   45 item 2 "pepper"
   46 character 0 "wren"
 paths 0
+variable kinds 5
+  0 whole
+  1 set
+  2 truth
+  3 whole
+  4 set
 variables 5
   0 decl 5 "coins" value code 1+1
   1 decl 6 "carrying" value code 2+1

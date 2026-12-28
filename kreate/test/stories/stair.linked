@@ -160,6 +160,13 @@ paths 4
   1 from data_file 1 "relics" ends in data file 1 at type 0, node 0
   2 from data_file 1 "relics" .lantern_glass .name ends in data file 1 at type 5, node 4
   3 from data_file 1 "relics" .salt_charm .name ends in data file 1 at type 5, node 14
+variable kinds 6
+  0 whole
+  1 set
+  2 whole
+  3 whole
+  4 whole
+  5 whole
 variables 6
   0 decl 4 "pool_looks" value code 19+1
   1 decl 8 "found" value code 28+1

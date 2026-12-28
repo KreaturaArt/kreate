@@ -197,6 +197,13 @@ paths 3
   0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
   1 from data_file 0 "cards" ends in data file 0 at type 0, node 0
   2 from data_file 0 "cards" .adder .name ends in data file 0 at type 5, node 24
+variable kinds 6
+  0 whole
+  1 text
+  2 set
+  3 whole
+  4 set
+  5 whole
 variables 6
   0 decl 0 "deaths" value code 0+1
   1 decl 1 "keepsake_name" value code 1+1
