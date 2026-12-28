@@ -309,6 +309,30 @@ pub const Story = struct {
         return story.state.values[variable];
     }
 
+    /// Writes the path of the option of record `option` (§11.1.1): a named option's own, an
+    /// unnamed one's its cue's and its title's stand-in, a fallback's its cue's and its
+    /// place, as a save keys it (§8.11.2).
+    pub fn write_option_path(
+        story: *const Story,
+        option: u32,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        assert(option < story.linked.tables.options.len);
+        return story.write_state_key(.of(.option, option), writer);
+    }
+
+    /// Writes the key of state entry `entry` (§8.11.1).
+    pub fn write_state_key(
+        story: *const Story,
+        entry: compiler.story_state_keys.Entry,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const linked = story.linked;
+        const owners = &story.places.owners;
+        const keys = compiler.story_state_keys;
+        return keys.write_key(&linked.tree, &linked.tables, owners, entry, writer);
+    }
+
     /// The bytes of a text that `get_value` gave.
     pub fn text_of(story: *const Story, value: Value) []const u8 {
         const heap = story.state.words_heap();

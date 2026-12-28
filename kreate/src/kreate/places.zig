@@ -16,6 +16,7 @@ const limits = core.limits;
 const compiler = @import("compiler");
 
 const Opcode = core.code.Opcode;
+const state_keys = compiler.story_state_keys;
 const Linked = compiler.story_linked.Linked;
 const CodeRange = compiler.unit.unit_tables.CodeRange;
 const Range = compiler.unit.unit_tables.Range;
@@ -31,17 +32,22 @@ pub const Places = struct {
     /// Each option's folder, and each variation site's.
     option_folders: []u32,
     site_folders: []u32,
+    /// What the state's keys need (§8.11): each option's cue and place, each site's place.
+    owners: state_keys.Owners,
 
     pub fn carve(carver: *Carver, linked: *const Linked) Places {
         const tables = &linked.tables;
+        const declarations: u32 = @intCast(linked.tree.declarations.len);
         const places: Places = .{
             .cue_areas = carver.take(u32, tables.cues.len),
             .option_areas = carver.take(u32, tables.options.len),
             .option_folders = carver.take(u32, tables.options.len),
             .site_folders = carver.take(u32, tables.variation_sites.len),
+            .owners = .carve(carver, state_keys.Owners.counts_of(tables, declarations)),
         };
         if (carver.counting) return places;
         places.find_folders(linked);
+        places.owners.find(tables);
         @memset(places.cue_areas, none);
         @memset(places.option_areas, none);
         for (tables.areas, 0..) |area, record| {
@@ -144,4 +150,4 @@ fn folder_of_position(linked: *const Linked, position: u32) u32 {
 }
 
 /// The names a declaration's path is made of (compiler's story_state_keys.zig).
-pub const Path = compiler.story_state_keys.Path;
+pub const Path = state_keys.Path;

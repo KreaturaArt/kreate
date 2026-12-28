@@ -327,3 +327,29 @@ test "a step while a menu waits, and a pick without one or out of it, are refuse
     try testing.expectEqual(.ran_out, (try story.step()).end);
     try testing.expectEqual(1, story.state.pick);
 }
+
+test "an offered option's path: its own, or its cue's and its title's stand-in" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\area a
+        \\    cue stall
+        \\        do haggled ? Haggle
+        \\        do ? Leave
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    const heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("a").?, &.{}, &heap);
+    _ = try story.step();
+    var text: std.Io.Writer.Allocating = .init(arena);
+    for (story.offered()) |offered| {
+        try story.write_option_path(offered.option, &text.writer);
+        try text.writer.writeAll("\n");
+    }
+    const stand_in = @import("compiler").story_state_keys.title_stand_in("a.stall", "? Leave");
+    const expected = try std.fmt.allocPrint(arena, "a.haggled\na.stall.~{x:0>16}\n", .{stand_in});
+    try testing.expectEqualStrings(expected, text.written());
+}
