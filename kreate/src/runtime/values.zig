@@ -30,6 +30,13 @@ pub const Error = error{
     NotPrintable,
     /// More values than the heap holds: a limit of §13.1, exceeded (§13.3.4).
     HeapFull,
+    /// A number past what its type holds: a decimal made a whole number, a data integer
+    /// past 32 bits (§6.3).
+    OutOfRange,
+    /// A data value read where it is `null` (§13.3.7).
+    DataNull,
+    /// `@field` with a key the data value doesn't have, or a step it can't take (§13.3.7).
+    DataMissing,
 };
 
 pub const Value = union(enum) {
@@ -40,6 +47,8 @@ pub const Value = union(enum) {
     set: Set,
     data: Node,
     plural: Node,
+    /// A cue, option, area or folder, unevaluated, for the built-in that takes it (`@times`).
+    reference: Reference,
 
     /// The same value with its heap words moved from `from` to `to`.
     pub fn relocate(value: Value, from: u32, to: u32) Value {
@@ -62,6 +71,8 @@ pub const Value = union(enum) {
 };
 
 pub const Text = struct { start: u32, bytes: u32 };
+/// A reference operand of the code at `source`, which the environment knows.
+pub const Reference = struct { source: u32, reference: u32 };
 pub const Set = struct { start: u32, words: u32 };
 /// A value in a data file's document, and its type in the file's schema.
 pub const Node = struct { data_file: u32, node: u32, type: u32 };

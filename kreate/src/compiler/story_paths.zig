@@ -43,6 +43,8 @@ const no_node = kreate_data.document.none;
 pub const PathEnd = struct {
     data_file: u32 = none,
     type: u32 = none,
+    /// The shipped value there, or `no_node` where only the type is known.
+    node: u32 = no_node,
     marker: Marker = .{},
 };
 
@@ -152,6 +154,7 @@ pub fn check(
             ends[resolved.unit_reference_starts[unit_index] + local] = .{
                 .data_file = end.data_file,
                 .type = end.type,
+                .node = end.node,
                 .marker = end.marker,
             };
         }
@@ -380,7 +383,7 @@ fn check_reached(context: *Context, cursor: Cursor) bool {
 
 /// The value of the field `name` of the struct at `node`, or `no_node`: when the node isn't
 /// known, is `null`, or leaves an optional field out.
-fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
+pub fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
     if (node == no_node) return no_node;
     const found = document.node(node);
     if (found.tag != .@"struct") return no_node;
@@ -395,7 +398,7 @@ fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
 }
 
 /// The value of the entry keyed `name` of the map at `node`, or `no_node`.
-fn entry_value(document: *const Document, node: u32, name: []const u8) u32 {
+pub fn entry_value(document: *const Document, node: u32, name: []const u8) u32 {
     if (node == no_node) return no_node;
     const found = document.node(node);
     if (found.tag != .map) return no_node;

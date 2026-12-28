@@ -157,7 +157,7 @@ pub fn write_value(context: Context, writer: *std.Io.Writer, value: Value) Error
         .text => |text| writer.writeAll(context.heap.text_bytes(text)) catch
             return error.TextTooLong,
         .set => |set| try print_set(context, writer, set),
-        .data, .plural => return error.NotPrintable,
+        .data, .plural, .reference => return error.NotPrintable,
     }
     if (writer.end > limits.text_value_bytes_max) return error.TextTooLong;
 }
@@ -260,6 +260,8 @@ fn equal(context: Context, left: Value, right: Value) Error!bool {
         .data => left.data.data_file == right.data.data_file and left.data.node == right.data.node,
         .plural => left.plural.data_file == right.plural.data_file and
             left.plural.node == right.plural.node,
+        .reference => left.reference.source == right.reference.source and
+            left.reference.reference == right.reference.reference,
         .whole, .decimal => unreachable,
     };
 }

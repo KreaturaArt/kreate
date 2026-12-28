@@ -17,6 +17,7 @@ const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
+const story_starting = @import("story_starting.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -35,7 +36,7 @@ pub fn check_text(entries: []const Entry) ![]const u8 {
     defer allocator.free(import_memory);
     var imported = story_import.import(entries, import_memory);
     var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
-    if (!imported.failed()) try check_imported(&imported, null);
+    if (!imported.failed()) try check_imported(&imported, .{});
     try imported.sink.write(&writer);
     return writer.buffered();
 }
@@ -49,7 +50,7 @@ pub fn types_text(entries: []const Entry) ![]const u8 {
     var imported = story_import.import(entries, import_memory);
     var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
     var types: std.Io.Writer = .fixed(&types_buffer);
-    if (!imported.failed()) try check_imported(&imported, &types);
+    if (!imported.failed()) try check_imported(&imported, .{ .types = &types });
     try imported.sink.write(&writer);
     try writer.writeAll(types.buffered());
     return writer.buffered();
@@ -57,7 +58,13 @@ pub fn types_text(entries: []const Entry) ![]const u8 {
 
 var types_buffer: [16 * 1024]u8 = undefined;
 
-fn check_imported(imported: *story_import.Imported, types_writer: ?*std.Io.Writer) !void {
+/// What a check writes besides its diagnostics.
+const Outputs = struct {
+    types: ?*std.Io.Writer = null,
+    values: ?*std.Io.Writer = null,
+};
+
+fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
     assert(!imported.failed());
     const allocator = testing.allocator;
     const sink = &imported.sink;
@@ -94,13 +101,42 @@ fn check_imported(imported: *story_import.Imported, types_writer: ?*std.Io.Write
         ends,
         types_memory,
     );
-    const writer = types_writer orelse return;
-    for (tree.declarations, types) |declaration, the_type| {
-        if (declaration.kind != .variable and declaration.kind != .function) continue;
-        try writer.print("{s} ", .{tree.strings.get(declaration.name)});
-        try story_types.write(writer, &tree, the_type);
-        try writer.writeAll("\n");
+    if (outputs.types) |writer| {
+        for (tree.declarations, types) |declaration, the_type| {
+            if (declaration.kind != .variable and declaration.kind != .function) continue;
+            try writer.print("{s} ", .{tree.strings.get(declaration.name)});
+            try story_types.write(writer, &tree, the_type);
+            try writer.writeAll("\n");
+        }
     }
+    const writer = outputs.values orelse return;
+    // Starting values are worked out only for a story that links.
+    if (sink.total() > 0) return;
+    const starting_memory = try aligned(story_starting.memory_bytes(&tree));
+    defer allocator.free(starting_memory);
+    var env: story_starting.Env =
+        .init(imported, &tree, &resolved, &documents, ends, starting_memory);
+    try story_starting.write(&env, writer);
+}
+
+/// Links `entries`, and writes each folder's and character's starting value on the shipped
+/// data, a line each, after the diagnostics, if any.
+pub fn values_text(entries: []const Entry) ![]const u8 {
+    const allocator = testing.allocator;
+    const import_memory = try aligned(story_import.memory_bytes(entries));
+    defer allocator.free(import_memory);
+    var imported = story_import.import(entries, import_memory);
+    var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
+    var starting: std.Io.Writer = .fixed(&types_buffer);
+    if (!imported.failed()) try check_imported(&imported, .{ .values = &starting });
+    try imported.sink.write(&writer);
+    try writer.writeAll(starting.buffered());
+    return writer.buffered();
+}
+
+pub fn expect_values(entries: []const Entry, expected: []const u8) !void {
+    assert(entries.len > 0);
+    try testing.expectEqualStrings(expected, try values_text(entries));
 }
 
 pub fn expect_types(entries: []const Entry, expected: []const u8) !void {

@@ -38,12 +38,12 @@ const Part = struct {
 const parts = [_]Part{
     .{ .name = "core", .root = "src/core/root.zig", .imports = &.{} },
     .{ .name = "kreate_data", .root = "src/data/root.zig", .imports = &.{"core"} },
+    .{ .name = "runtime", .root = "src/runtime/root.zig", .imports = &.{"core"} },
     .{
         .name = "compiler",
         .root = "src/compiler/root.zig",
-        .imports = &.{ "core", "kreate_data" },
+        .imports = &.{ "core", "kreate_data", "runtime" },
     },
-    .{ .name = "runtime", .root = "src/runtime/root.zig", .imports = &.{"core"} },
 };
 
 pub fn build(b: *std.Build) void {
