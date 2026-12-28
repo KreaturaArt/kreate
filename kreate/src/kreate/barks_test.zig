@@ -10,6 +10,7 @@ const kreate_testing = @import("testing.zig");
 const Story = story_module.Story;
 const EventSetting = story_module.EventSetting;
 const Heap = runtime.values.Heap;
+const Entry = @import("compiler").story_files.Entry;
 
 const no_heap: Heap = .{ .words = &.{} };
 
@@ -161,6 +162,117 @@ test "§9.4.2: the story's tags go with its first line, a step's or a bark's, on
         \\  1. Nod
         \\> happen(fireworks): barked
         \\oskar [Oskar] (booming) : More fireworks!
+        \\
+    , text.written());
+}
+
+const gate =
+    \\enum Moment: .fireworks
+    \\on happen(.fireworks): fireworks_show
+    \\var coins = 3
+    \\
+    \\area fireworks_show bark
+    \\    cue rockets again
+    \\        | Rockets.
+    \\    end cue
+    \\end area
+    \\area gate
+    \\    cue questions
+    \\        do ? Ask about the permit
+    \\            | Fiction.
+    \\        do again ? Ask if the gate is closing
+    \\            needs fireworks_show
+    \\            | Soon.
+    \\        do ? Buy a lantern
+    \\            needs coins > 2
+    \\            | Bought.
+    \\    end cue
+    \\end area
+    \\area shop
+    \\    cue counter
+    \\        do ? Buy
+    \\            needs coins > 2
+    \\    end cue
+    \\    cue after
+    \\        | The shop closes.
+    \\    end cue
+    \\end area
+    \\
+;
+
+test "§8.8.7: a bark or a set while a menu waits collects it again, as a load would" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, try arena.dupe(Entry, &.{
+        .{ .path = "story.krt", .bytes = gate },
+    }));
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    try story.start(story.find_area("gate").?, &.{}, &no_heap);
+    try kreate_testing.write_steps(story, writer, &.{});
+    try send(story, writer, "fireworks", &.{}, &no_heap);
+    try kreate_testing.play_on(story, writer, &.{});
+    try story.set_value("coins", .{ .whole = 0 }, &no_heap);
+    try kreate_testing.play_on(story, writer, &.{});
+    try testing.expectEqualStrings(
+        \\= menu
+        \\  1. Ask about the permit
+        \\  2. Buy a lantern
+        \\> happen(fireworks): barked
+        \\Rockets.
+        \\= menu
+        \\  1. Ask about the permit
+        \\  2. Ask if the gate is closing
+        \\  3. Buy a lantern
+        \\= menu
+        \\  1. Ask about the permit
+        \\  2. Ask if the gate is closing
+        \\
+    , text.written());
+    // A load rebuilds the same menu, and the same pick picks the same option.
+    const bytes = try arena.alloc(u8, @intCast(try story.save_bytes()));
+    var save_writer: std.Io.Writer = .fixed(bytes);
+    try story.save_state(&save_writer);
+    const loaded = try kreate_testing.story_of(arena, linked, .unbound);
+    var dropped: [4]Story.Dropped = undefined;
+    try testing.expectEqual(0, (try loaded.load_state(bytes, &dropped)).dropped_count);
+    for ([_]*Story{ story, loaded }) |played| {
+        text.clearRetainingCapacity();
+        try kreate_testing.play_on(played, writer, &.{2});
+        try testing.expectEqualStrings(
+            \\= menu
+            \\  1. Ask about the permit
+            \\  2. Ask if the gate is closing
+            \\> 2
+            \\Soon.
+            \\= menu
+            \\  1. Ask about the permit
+            \\  2. Ask if the gate is closing
+            \\
+        , text.written());
+    }
+    try testing.expectEqual(try story.state_hash(), try loaded.state_hash());
+}
+
+test "§8.8.7: a menu that offers nothing once collected again ends, and the run goes on" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena, gate, .unbound);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    try story.start(story.find_area("shop").?, &.{}, &no_heap);
+    try kreate_testing.write_steps(story, writer, &.{});
+    try story.set_value("coins", .{ .whole = 0 }, &no_heap);
+    try testing.expectEqual(0, story.offered().len);
+    try kreate_testing.play_on(story, writer, &.{});
+    try testing.expectEqualStrings(
+        \\= menu
+        \\  1. Buy
+        \\The shop closes.
+        \\= ran out in shop
         \\
     , text.written());
 }

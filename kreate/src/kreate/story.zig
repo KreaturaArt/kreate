@@ -183,7 +183,8 @@ pub const Story = struct {
 
     /// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `settings` whose
     /// texts and sets have their words in `heap`. During a run, an event that doesn't bark
-    /// waits for the run to end, or is dropped with `drop_if_busy` (§8.7.5).
+    /// waits for the run to end, or is dropped with `drop_if_busy` (§8.7.5). A bark collects
+    /// a menu that waits again (§8.8.7).
     pub fn happen(
         story: *Story,
         item: []const u8,
@@ -192,12 +193,14 @@ pub const Story = struct {
         drop_if_busy: bool,
     ) Error!Sent {
         story.fault = null;
-        return events.happen(story, item, settings, heap, drop_if_busy) catch |failure| {
+        const sent = events.happen(story, item, settings, heap, drop_if_busy) catch |failure| {
             switch (failure) {
                 error.EventInStep => return failure,
                 else => return story.fail(failure),
             }
         };
+        if (sent == .barked) loads.collect_again(story);
+        return sent;
     }
 
     /// Sets back everything under the folders at `paths` while the story idles (§8.12.4):
@@ -375,11 +378,13 @@ pub const Story = struct {
     }
 
     /// Sets the variable at `path` to `value`, whose text or set has its words in `heap`
-    /// (§11.1.4): of its type, as an effect's (§5.3.4).
+    /// (§11.1.4): of its type, as an effect's (§5.3.4). A menu that waits is collected
+    /// again (§8.8.7).
     pub fn set_value(story: *Story, path: []const u8, value: Value, heap: *const Heap) Error!void {
         const variable = story.find_variable(path) orelse return error.UnknownPath;
         try story.state.store(story.linked.variable_kinds, variable, value, heap);
         assert(story.state.held[variable]);
+        loads.collect_again(story);
     }
 
     /// The record of the area at `path`, `market` or `town.market`, or null.

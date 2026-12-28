@@ -1486,6 +1486,10 @@ end area
 5. How often an actor may bark is the host's business, not story state.
 6. A bark area may declare variables, and an event's settings set them (§8.7.7): a bark cue can say
    which card was sacrificed (`needs spent == .moth`).
+7. A bark while a menu waits collects that menu again from the state, as a load rebuilds it
+   (§8.11.2): an option the bark's history opens is offered, one it closes is not, and the host
+   reads the menu again. A menu that offers nothing now ends, as a load drops it (§8.11.3). The
+   host's `set_value` while a menu waits does the same (§11.1.4).
 
 ### 8.9 Levels
 
@@ -1519,7 +1523,8 @@ end area
 2. Each waiting ask is saved as the path of the cue or option that holds it and the ordinal of the
    `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row index. An
    unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
-   place among the cue's fallbacks. The offered menu is rebuilt, not saved.
+   place among the cue's fallbacks. The offered menu is rebuilt, not saved: it is the one the
+   state gives, which a bark or a `set_value` while it waits collects live too (§8.8.7).
 3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th `ask` is
    still there. Otherwise every waiting ask and use is dropped, the asks around it too, and the run
    goes on with the area's next playable cue (§8.5.1), as if the body had ended without a move.
@@ -1804,12 +1809,13 @@ diagnostic can always quote it.
    (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
    `unknown` (§8.7). Actors are given by path or by handle; items by name (`fireworks`). The
    node that sent the event may be given too (§12.2.4). A bark delivers its line at once,
-   apart from `step()`.
+   apart from `step()`, and collects a waiting menu again (§8.8.7).
 3. **Levels.** `set_level(path)` names the loaded level (§8.9); the host calls it on every
    scene change and after a load.
 4. **State by path.** Read and write variables (`coins`, `customer.who`); read histories
    (`pier.gulls`, and the counts of §6.5); read the current area. A host that wants the story
-   to see an engine fact sets a variable before it sends an event.
+   to see an engine fact sets a variable before it sends an event. Setting one while a menu
+   waits collects the menu again (§8.8.7).
 5. **Extern routines and functions.** The host binds `extern routine` and `extern function`
    names by path. A bound routine receives its arguments and returns nothing; during the call
    it may set variables with `set_value`, and the next row reads the new value. A bound waiting
@@ -2983,6 +2989,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     too, so nothing waits and the area's next playable cue plays (§8.11.3); and a saved set
     of exactly one item whose name is gone was an item, so its variable takes its starting
     value, while a larger set only loses the name (§8.11.5).
+47. Decided on 2026-12-28 by the maintainer, after the samples' fuzz target found it: a bark
+    or a host's `set_value` while a menu waits collects the menu again from the state, as a
+    load rebuilds it, so a save and a load never change what a pick picks (§8.8.7). The
+    menu stays unsaved.
 
 ---
 

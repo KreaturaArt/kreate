@@ -139,4 +139,7 @@ State the save lacks keeps its starting value or a fresh history, and a visited 
 variable that holds none takes its starting value, worked out in its area. A round keeps the
 cues left in it that its area still has. A menu that waits is collected again, its titles
 worked out as a trial run works them out, so the rebuild counts no variation and rolls no
-stream: saving, loading and saving again gives the same bytes.
+stream: saving, loading and saving again gives the same bytes. A bark or the host's
+`set_value` while a menu waits collects it again the same way (spec §8.8.7), so the menu a
+load rebuilds is always the one the host was offered, and a pick after a load picks what it
+would have picked.

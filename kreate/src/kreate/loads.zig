@@ -639,6 +639,25 @@ fn frame_of(story: *const Story, body: Body, at_use: bool) ?rows.Frame {
 
 /// The menu of `offers` collected again, its titles worked out as a trial run does, so the
 /// rebuild counts no variation and rolls no stream: whether it offers anything.
+/// Collects the menu that waits again from the state, as a load rebuilds it (§8.8.7,
+/// decision 47): a bark or the host's `set_value` while it waits may change what it offers.
+/// One that offers nothing now is dropped as a load drops it, and the next step goes on.
+pub fn collect_again(story: *Story) void {
+    const run = &story.run;
+    if (!run.waiting or run.picked != none or run.stepping) return;
+    const tables = &story.linked.tables;
+    if (run.frames_count > 0) {
+        const operand = tables.code_operands[run.frames[run.frames_count - 1].at - 1];
+        if (!rebuild_menu(story, tables.asks[operand].offers)) drop_frames(story);
+        return;
+    }
+    assert(run.menu_cue != none);
+    if (rebuild_menu(story, tables.cues[run.menu_cue].offers)) return;
+    run.waiting = false;
+    run.menu_cue = none;
+    assert(run.offered_count == 0);
+}
+
 fn rebuild_menu(story: *Story, offers: compiler.unit.unit_tables.Range) bool {
     const run = &story.run;
     const state = &story.state;
