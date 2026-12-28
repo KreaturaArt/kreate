@@ -396,7 +396,32 @@ fn add_enum_schema(state: *State, file_index: u32) void {
         _ = fail(state.sink, file, &diagnostic, failure);
         return;
     };
+    check_enum_schema(state, file, &schema);
     add_unions(state, file_index, &schema);
+}
+
+/// An enum schema's root is a struct without fields, and each union in it is marked
+/// `kreate: enum` (§3.6.5): it names no value, only enums and their event data.
+fn check_enum_schema(state: *State, file: File, schema: *const schema_module.Schema) void {
+    assert(file.kind == .schema);
+    const root = schema.types[schema.root_type];
+    const is_struct = root.tag == .named and !root.optional and
+        schema.declarations[root.child].kind == .@"struct";
+    if (!is_struct) {
+        const message = "an enum schema's root is a struct without fields";
+        return state.sink.add(file.path, .data, null, message);
+    }
+    const fields = schema.members_of(root.child);
+    if (fields.len > 0) {
+        const message = "an enum schema's root has no fields: it names no value";
+        const place = place_of(file.bytes, fields[0].name_start);
+        state.sink.add(file.path, .data, place, message);
+    }
+    for (schema.declarations) |declaration| {
+        if (declaration.kind != .@"union" or declaration.marker.kind == .@"enum") continue;
+        const message = "an enum schema's unions are marked 'kreate: enum'";
+        state.sink.add(file.path, .data, place_of(file.bytes, declaration.name_start), message);
+    }
 }
 
 /// Each value of the data file marked `kreate: item NAME` is an item of the enum `NAME`, and

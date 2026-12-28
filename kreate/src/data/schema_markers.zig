@@ -167,8 +167,11 @@ const Checker = struct {
             }
             if (!is_enum or member.type == schema_module.none) continue;
             if (has_document) {
-                return checker.fail(member.name_start, "a marked union's case carries data " ++
-                    "only in an enum schema (one with no document)", .{});
+                return checker.fail(
+                    member.name_start,
+                    "a case carries data only in an enum schema",
+                    .{},
+                );
             }
             const payload = schema.types[member.type];
             const is_struct = payload.tag == .named and !payload.optional and

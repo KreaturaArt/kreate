@@ -192,3 +192,105 @@ test "a story holds 256 data files at most" {
     );
     try expect_diagnostics(data_entries[0 .. data_entries.len - 2], "");
 }
+
+test "§13.2.7: an enum schema names no value: no field, and only marked unions" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "game.ziggy-schema", .bytes =
+        \\$ = Game
+        \\
+        \\struct Game {
+        \\    gold: int,
+        \\    /// kreate: enum
+        \\    union Moment { begins, ended }
+        \\    union Weather { rain, sun }
+        \\}
+        \\
+        },
+        .{ .path = "odd.ziggy-schema", .bytes = "$ = {:}int\n" },
+    },
+        \\game.ziggy-schema:4:5: an enum schema's root has no fields: it names no value
+        \\game.ziggy-schema:7:11: an enum schema's unions are marked 'kreate: enum'
+        \\odd.ziggy-schema: an enum schema's root is a struct without fields
+        \\
+    );
+}
+
+test "§13.2.7: a case's event data is a struct, in an enum schema only" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "game.ziggy-schema", .bytes =
+        \\$ = Game
+        \\
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Moment { begins: int, ended }
+        \\}
+        \\
+        },
+        .{ .path = "cards.ziggy", .bytes = "{}\n" },
+        .{ .path = "cards.ziggy-schema", .bytes =
+        \\/// kreate: enum CardKind
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    kind: Kind,
+        \\
+        \\    /// kreate: enum
+        \\    union Kind { beast: Card, bird }
+        \\}
+        \\
+        },
+        .{ .path = "names.ziggy", .bytes = "{}\n" },
+        .{ .path = "names.ziggy-schema", .bytes =
+        \\$ = {:}Name
+        \\
+        \\struct Name {
+        \\    /// kreate: text
+        \\    /// kreate: text
+        \\    name: bytes,
+        \\}
+        \\
+        },
+    },
+        \\cards.ziggy-schema:8:18: a case carries data only in an enum schema
+        \\names.ziggy-schema:5:5: a marker must be the first doc line
+        \\game.ziggy-schema:5:20: a marked union's case carries a struct
+        \\
+    );
+}
+
+var long_text: [1100]u8 = undefined;
+var many_entries: [4200 * 12]u8 = undefined;
+
+test "§13.2.7: a text value over 1024 bytes, a key that isn't a name, a map over 4096" {
+    var text: std.Io.Writer = .fixed(&long_text);
+    try text.writeAll("{ \"moth\": \"");
+    for (0..1025) |_| try text.writeAll("x");
+    try text.writeAll("\" }\n");
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "names.ziggy", .bytes = text.buffered() },
+        .{ .path = "names.ziggy-schema", .bytes = "$ = {:}bytes\n" },
+        .{ .path = "kinds.ziggy", .bytes = "{ \"my-kind\": 1 }\n" },
+        .{ .path = "kinds.ziggy-schema", .bytes = "/// kreate: enum Kind\n$ = {:}int\n" },
+    },
+        \\kinds.ziggy:1:3: a key of Kind names an item: an identifier, not a keyword
+        \\names.ziggy:1:11: longer than 1024 bytes
+        \\
+    );
+    var entries: std.Io.Writer = .fixed(&many_entries);
+    try entries.writeAll("{\n");
+    for (0..limits.data_entries_per_container_max + 1) |index| {
+        try entries.print("\"k{d}\": 1,\n", .{index});
+    }
+    try entries.writeAll("}\n");
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "counts.ziggy", .bytes = entries.buffered() },
+        .{ .path = "counts.ziggy-schema", .bytes = "$ = {:}int\n" },
+    },
+        \\counts.ziggy:4098:1: more than 4096 entries
+        \\
+    );
+}
