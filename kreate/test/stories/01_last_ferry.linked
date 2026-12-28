@@ -20,6 +20,26 @@ references 18
   15 go "boarding" from 14 at 191:12
   16 value "clerk"."ticket" from 16 at 202:8
   17 history "boarding"."rail" from 16 at 202:32
+targets 18
+  0 cue 1 "booth"
+  1 cue 1 "booth"
+  2 area 2 "clerk"
+  3 area 1 "pier"
+  4 option 3 "gulls"
+  5 cue 3 "look"
+  6 area 0 "harbour"
+  7 area 3 "boarding"
+  8 option 1 "wander"
+  9 option 1 "wander"
+  10 option 3 "gulls"
+  11 area 4 "below"
+  12 cue 6 "rail"
+  13 area 5 "arrive"
+  14 area 5 "arrive"
+  15 area 3 "boarding"
+  16 option 8 "ticket"
+  17 cue 6 "rail"
+paths 0
 variables 0
 enums 0
 items 0
@@ -253,11 +273,11 @@ message pieces 99
   98 text "The crew didn't ask. Nobody ever did."
 notes 0
 code 71
-  0 reference 0 booth
+  0 reference cue 1 "booth"
   1 builtin @times 1
   2 integer 1
   3 greater
-  4 reference 1 booth
+  4 reference cue 1 "booth"
   5 builtin @times 1
   6 integer 1
   7 greater
@@ -266,19 +286,19 @@ code 71
   10 say 5
   11 say 6
   12 say 8
-  13 go 2 clerk
-  14 go 3 pier
-  15 load 4 pier.gulls
+  13 go area 2 "clerk"
+  14 go area 1 "pier"
+  15 load option 3 "gulls"
   16 say 12
   17 say 13
   18 say 15
-  19 reference 5 look
+  19 reference cue 3 "look"
   20 builtin @times 1
   21 integer 4
   22 less
   23 say 17
   24 say 18
-  25 go 6 harbour
+  25 go area 0 "harbour"
   26 say 24
   27 say 25
   28 say 27
@@ -288,31 +308,31 @@ code 71
   32 ask 0
   33 say 28
   34 say 29
-  35 go 7 boarding
+  35 go area 3 "boarding"
   36 say 32
-  37 load 8 harbour.wander
+  37 load option 1 "wander"
   38 say 34
-  39 load 9 harbour.wander
-  40 load 10 pier.gulls
+  39 load option 1 "wander"
+  40 load option 3 "gulls"
   41 tag 35
   42 say 36
   43 say 37
   44 say 39
-  45 go 11 below
-  46 reference 12 rail
+  45 go area 4 "below"
+  46 reference cue 6 "rail"
   47 builtin @times 1
   48 integer 1
   49 greater
   50 say 42
-  51 go 13 arrive
+  51 go area 5 "arrive"
   52 say 43
   53 say 45
-  54 go 14 arrive
-  55 go 15 boarding
+  54 go area 5 "arrive"
+  55 go area 3 "boarding"
   56 say 47
-  57 load 16 clerk.ticket
+  57 load option 8 "ticket"
   58 jump_if_false_or_pop to 63
-  59 reference 17 boarding.rail
+  59 reference cue 6 "rail"
   60 builtin @times 1
   61 integer 2
   62 greater

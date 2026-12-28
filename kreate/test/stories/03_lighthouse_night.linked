@@ -217,6 +217,224 @@ references 215
   212 value "room_below" from 50 at 306:15
   213 target "here" from 50 at 307:9
   214 value "room_below" from 50 at 307:16
+targets 215
+  0 item 1 "kitchen"
+  1 item 3 "lamp_room"
+  2 item 1 "kitchen"
+  3 item 18 "low"
+  4 item 14 "dark"
+  5 item 9 "matches"
+  6 item 10 "oil_can"
+  7 item 11 "logbook"
+  8 item 12 "spyglass"
+  9 variable 8 "known"
+  10 enum 22 "Clue"
+  11 enum 22 "Clue"
+  12 parameter 0
+  13 variable 1 "mara_at"
+  14 parameter 0
+  15 variable 2 "tobin_at"
+  16 parameter 0
+  17 item 6 "Mara"
+  18 item 7 "Tobin"
+  19 variable 1 "mara_at"
+  20 parameter 0
+  21 item 6 "Mara"
+  22 variable 2 "tobin_at"
+  23 parameter 0
+  24 item 7 "Tobin"
+  25 function 0 "people_in"
+  26 variable 0 "here"
+  27 parameter 0
+  28 parameter 0
+  29 parameter 0
+  30 parameter 0
+  31 function 2 "list_people"
+  32 parameter 0
+  33 parameter 0
+  34 parameter 0
+  35 function 2 "list_people"
+  36 parameter 0
+  37 parameter 0
+  38 path 0
+  39 parameter 0
+  40 enum 0 "Room"
+  41 variable 0 "here"
+  42 enum 0 "Room"
+  43 variable 0 "here"
+  44 variable 3 "tide"
+  45 enum 17 "Tide"
+  46 variable 3 "tide"
+  47 enum 17 "Tide"
+  48 variable 4 "lamp"
+  49 item 14 "dark"
+  50 variable 1 "mara_at"
+  51 item 3 "lamp_room"
+  52 variable 1 "mara_at"
+  53 item 3 "lamp_room"
+  54 item 4 "gallery"
+  55 variable 2 "tobin_at"
+  56 enum 0 "Room"
+  57 item 3 "lamp_room"
+  58 variable 3 "tide"
+  59 item 20 "high"
+  60 variable 8 "known"
+  61 item 24 "saw_ship"
+  62 variable 8 "known"
+  63 item 25 "ship_signalling"
+  64 routine 0 "learn"
+  65 item 25 "ship_signalling"
+  66 variable 4 "lamp"
+  67 variable 4 "lamp"
+  68 item 15 "lit"
+  69 variable 4 "lamp"
+  70 item 16 "bright"
+  71 variable 5 "carrying"
+  72 item 10 "oil_can"
+  73 routine 1 "advance_world"
+  74 variable 8 "known"
+  75 item 26 "ship_drifting"
+  76 variable 9 "told"
+  77 item 6 "Mara"
+  78 variable 4 "lamp"
+  79 item 16 "bright"
+  80 variable 9 "told"
+  81 enum 5 "Person"
+  82 variable 3 "tide"
+  83 variable 8 "known"
+  84 variable 9 "told"
+  85 variable 8 "known"
+  86 variable 8 "known"
+  87 enum 22 "Clue"
+  88 variable 8 "known"
+  89 enum 22 "Clue"
+  90 variable 8 "known"
+  91 variable 0 "here"
+  92 item 1 "kitchen"
+  93 variable 3 "tide"
+  94 item 20 "high"
+  95 variable 0 "here"
+  96 cue 8 "company"
+  97 cue 9 "mara"
+  98 cue 10 "tobin"
+  99 cue 11 "exits"
+  100 variable 6 "kitchen_holds"
+  101 item 10 "oil_can"
+  102 variable 6 "kitchen_holds"
+  103 item 10 "oil_can"
+  104 variable 5 "carrying"
+  105 item 10 "oil_can"
+  106 variable 6 "kitchen_holds"
+  107 item 11 "logbook"
+  108 variable 0 "here"
+  109 item 2 "stairs"
+  110 variable 0 "here"
+  111 variable 0 "here"
+  112 cue 8 "company"
+  113 cue 9 "mara"
+  114 cue 10 "tobin"
+  115 cue 11 "exits"
+  116 routine 0 "learn"
+  117 item 23 "heard_bell"
+  118 variable 0 "here"
+  119 item 3 "lamp_room"
+  120 variable 0 "here"
+  121 variable 4 "lamp"
+  122 variable 4 "lamp"
+  123 item 14 "dark"
+  124 variable 4 "lamp"
+  125 item 15 "lit"
+  126 variable 4 "lamp"
+  127 item 16 "bright"
+  128 cue 8 "company"
+  129 cue 9 "mara"
+  130 cue 10 "tobin"
+  131 cue 11 "exits"
+  132 variable 4 "lamp"
+  133 item 14 "dark"
+  134 variable 5 "carrying"
+  135 item 9 "matches"
+  136 routine 2 "light_lamp"
+  137 variable 4 "lamp"
+  138 item 15 "lit"
+  139 variable 5 "carrying"
+  140 item 10 "oil_can"
+  141 routine 2 "light_lamp"
+  142 variable 0 "here"
+  143 item 4 "gallery"
+  144 variable 0 "here"
+  145 cue 8 "company"
+  146 cue 9 "mara"
+  147 cue 10 "tobin"
+  148 cue 11 "exits"
+  149 variable 7 "gallery_holds"
+  150 item 12 "spyglass"
+  151 variable 7 "gallery_holds"
+  152 item 12 "spyglass"
+  153 variable 5 "carrying"
+  154 item 12 "spyglass"
+  155 option 6 "look"
+  156 variable 5 "carrying"
+  157 item 12 "spyglass"
+  158 variable 4 "lamp"
+  159 item 15 "lit"
+  160 variable 8 "known"
+  161 item 25 "ship_signalling"
+  162 routine 0 "learn"
+  163 item 26 "ship_drifting"
+  164 variable 8 "known"
+  165 item 23 "heard_bell"
+  166 routine 0 "learn"
+  167 item 24 "saw_ship"
+  168 function 1 "people_here"
+  169 function 2 "list_people"
+  170 function 1 "people_here"
+  171 function 1 "people_here"
+  172 function 1 "people_here"
+  173 item 6 "Mara"
+  174 variable 8 "known"
+  175 item 24 "saw_ship"
+  176 variable 8 "known"
+  177 item 26 "ship_drifting"
+  178 variable 4 "lamp"
+  179 item 16 "bright"
+  180 variable 9 "told"
+  181 item 6 "Mara"
+  182 variable 8 "known"
+  183 item 26 "ship_drifting"
+  184 variable 9 "told"
+  185 item 6 "Mara"
+  186 variable 9 "told"
+  187 item 6 "Mara"
+  188 variable 4 "lamp"
+  189 item 14 "dark"
+  190 variable 4 "lamp"
+  191 item 15 "lit"
+  192 variable 4 "lamp"
+  193 item 16 "bright"
+  194 function 1 "people_here"
+  195 item 7 "Tobin"
+  196 option 2 "listened"
+  197 variable 9 "told"
+  198 item 7 "Tobin"
+  199 variable 5 "carrying"
+  200 item 10 "oil_can"
+  201 variable 5 "carrying"
+  202 item 12 "spyglass"
+  203 variable 5 "carrying"
+  204 item 9 "matches"
+  205 function 3 "room_name"
+  206 function 4 "room_above"
+  207 function 4 "room_above"
+  208 variable 0 "here"
+  209 function 4 "room_above"
+  210 function 3 "room_name"
+  211 function 5 "room_below"
+  212 function 5 "room_below"
+  213 variable 0 "here"
+  214 function 5 "room_below"
+paths 1
+  0 from data_file 0 "rooms" ends in data file 0 at type 0, node 0
 variables 10
   0 decl 27 "here" value code 0+1
   1 decl 28 "mara_at" value code 1+1
@@ -559,208 +777,208 @@ message pieces 124
   123 close
 notes 0
 code 398
-  0 load 0 kitchen
-  1 load 1 lamp_room
-  2 load 2 kitchen
-  3 load 3 low
-  4 load 4 dark
-  5 load 5 matches
+  0 load item 1 "kitchen"
+  1 load item 3 "lamp_room"
+  2 load item 1 "kitchen"
+  3 load item 18 "low"
+  4 load item 14 "dark"
+  5 load item 9 "matches"
   6 set 1
-  7 load 6 oil_can
-  8 load 7 logbook
+  7 load item 10 "oil_can"
+  8 load item 11 "logbook"
   9 set 2
-  10 load 8 spyglass
+  10 load item 12 "spyglass"
   11 set 1
   12 set 0
   13 set 0
-  14 load 9 known
-  15 load 10 Clue
-  16 load 11 Clue
+  14 load variable 8 "known"
+  15 load enum 22 "Clue"
+  16 load enum 22 "Clue"
   17 builtin @lowest 1
-  18 load 12 clue
+  18 load parameter 0
   19 builtin @range 3
   20 add
-  21 store 9 known
-  22 load 13 mara_at
-  23 load 14 place
+  21 store variable 8 "known"
+  22 load variable 1 "mara_at"
+  23 load parameter 0
   24 equal
   25 jump_if_false_or_pop to 29
-  26 load 15 tobin_at
-  27 load 16 place
+  26 load variable 2 "tobin_at"
+  27 load parameter 0
   28 equal
-  29 load 17 Mara
-  30 load 18 Tobin
+  29 load item 6 "Mara"
+  30 load item 7 "Tobin"
   31 set 2
-  32 load 19 mara_at
-  33 load 20 place
+  32 load variable 1 "mara_at"
+  33 load parameter 0
   34 equal
-  35 load 21 Mara
-  36 load 22 tobin_at
-  37 load 23 place
+  35 load item 6 "Mara"
+  36 load variable 2 "tobin_at"
+  37 load parameter 0
   38 equal
-  39 load 24 Tobin
+  39 load item 7 "Tobin"
   40 set 0
-  41 load 26 here
-  42 call 25 people_in
-  43 load 28 people
-  44 load 30 people
+  41 load variable 0 "here"
+  42 call function 0 "people_in"
+  43 load parameter 0
+  44 load parameter 0
   45 builtin @lowest 1
-  46 load 32 people
-  47 load 33 people
+  46 load parameter 0
+  47 load parameter 0
   48 builtin @lowest 1
   49 subtract
-  50 call 31 list_people
-  51 load 34 people
+  50 call function 2 "list_people"
+  51 load parameter 0
   52 builtin @lowest 1
-  53 load 36 people
-  54 load 37 people
+  53 load parameter 0
+  54 load parameter 0
   55 builtin @lowest 1
   56 subtract
-  57 call 35 list_people
-  58 load 27 people
+  57 call function 2 "list_people"
+  58 load parameter 0
   59 builtin @count 1
   60 integer 1
   61 equal
   62 message 0
-  63 load 29 people
+  63 load parameter 0
   64 builtin @count 1
   65 integer 2
   66 equal
   67 message 1
   68 message 2
-  69 load 38 rooms
-  70 load 39 place
+  69 load path 0
+  70 load parameter 0
   71 text "name"
   72 builtin @field 3
-  73 load 40 Room
-  74 load 41 here
+  73 load enum 0 "Room"
+  74 load variable 0 "here"
   75 builtin @value 1
   76 integer 1
   77 add
   78 builtin @item 2
-  79 load 42 Room
-  80 load 43 here
+  79 load enum 0 "Room"
+  80 load variable 0 "here"
   81 builtin @value 1
   82 integer 1
   83 subtract
   84 builtin @item 2
-  85 load 45 Tide
-  86 load 46 tide
+  85 load enum 17 "Tide"
+  86 load variable 3 "tide"
   87 builtin @value 1
-  88 load 47 Tide
+  88 load enum 17 "Tide"
   89 builtin @count 1
   90 builtin @mod 2
   91 integer 1
   92 add
   93 builtin @item 2
-  94 store 44 tide
-  95 load 48 lamp
-  96 load 49 dark
+  94 store variable 3 "tide"
+  95 load variable 4 "lamp"
+  96 load item 14 "dark"
   97 equal
   98 jump_if_false to 102
-  99 load 51 lamp_room
-  100 store 50 mara_at
+  99 load item 3 "lamp_room"
+  100 store variable 1 "mara_at"
   101 jump to 107
-  102 load 53 lamp_room
-  103 load 54 gallery
+  102 load item 3 "lamp_room"
+  103 load item 4 "gallery"
   104 set 2
   105 builtin @random_item 1
-  106 store 52 mara_at
-  107 load 56 Room
-  108 load 57 lamp_room
+  106 store variable 1 "mara_at"
+  107 load enum 0 "Room"
+  108 load item 3 "lamp_room"
   109 subtract
   110 builtin @random_item 1
-  111 store 55 tobin_at
-  112 load 58 tide
-  113 load 59 high
+  111 store variable 2 "tobin_at"
+  112 load variable 3 "tide"
+  113 load item 20 "high"
   114 equal
   115 jump_if_false_or_pop to 119
-  116 load 60 known
-  117 load 61 saw_ship
+  116 load variable 8 "known"
+  117 load item 24 "saw_ship"
   118 has
   119 jump_if_false_or_pop to 123
-  120 load 62 known
-  121 load 63 ship_signalling
+  120 load variable 8 "known"
+  121 load item 25 "ship_signalling"
   122 lacks
   123 jump_if_false to 126
-  124 load 65 ship_signalling
-  125 run 64 learn
-  126 load 66 lamp
+  124 load item 25 "ship_signalling"
+  125 run routine 0 "learn"
+  126 load variable 4 "lamp"
   127 integer 1
   128 add
-  129 store 66 lamp
-  130 load 67 lamp
-  131 load 68 lit
+  129 store variable 4 "lamp"
+  130 load variable 4 "lamp"
+  131 load item 15 "lit"
   132 equal
   133 jump_if_false to 136
   134 say 3
   135 jump to 145
-  136 load 69 lamp
-  137 load 70 bright
+  136 load variable 4 "lamp"
+  137 load item 16 "bright"
   138 equal
   139 jump_if_false to 145
-  140 load 71 carrying
-  141 load 72 oil_can
+  140 load variable 5 "carrying"
+  141 load item 10 "oil_can"
   142 subtract
-  143 store 71 carrying
+  143 store variable 5 "carrying"
   144 say 4
-  145 load 80 told
+  145 load variable 9 "told"
   146 builtin @count 1
-  147 load 81 Person
+  147 load enum 5 "Person"
   148 builtin @count 1
   149 equal
-  150 load 82 tide
-  151 load 83 known
-  152 load 84 told
+  150 load variable 3 "tide"
+  151 load variable 8 "known"
+  152 load variable 9 "told"
   153 add
-  154 load 86 known
+  154 load variable 8 "known"
   155 builtin @highest 1
-  156 load 89 Clue
-  157 load 90 known
+  156 load enum 22 "Clue"
+  157 load variable 8 "known"
   158 subtract
-  159 load 93 tide
-  160 load 94 high
+  159 load variable 3 "tide"
+  160 load item 20 "high"
   161 greater_equal
-  162 load 95 here
-  163 load 110 here
-  164 load 111 here
-  165 load 120 here
-  166 load 121 lamp
-  167 load 144 here
-  168 reference 155 look
+  162 load variable 0 "here"
+  163 load variable 0 "here"
+  164 load variable 0 "here"
+  165 load variable 0 "here"
+  166 load variable 4 "lamp"
+  167 load variable 0 "here"
+  168 reference option 6 "look"
   169 builtin @picks_since 1
   170 integer 0
   171 equal
-  172 load 170 people_here
-  173 call 169 list_people
-  174 load 171 people_here
+  172 load function 1 "people_here"
+  173 call function 2 "list_people"
+  174 load function 1 "people_here"
   175 builtin @count 1
-  176 load 178 lamp
-  177 load 179 bright
+  176 load variable 4 "lamp"
+  177 load item 16 "bright"
   178 less
-  179 load 196 listened
-  180 load 203 carrying
-  181 load 204 matches
+  179 load option 2 "listened"
+  180 load variable 5 "carrying"
+  181 load item 9 "matches"
   182 subtract
-  183 load 206 room_above
-  184 call 205 room_name
-  185 load 211 room_below
-  186 call 210 room_name
+  183 load function 4 "room_above"
+  184 call function 3 "room_name"
+  185 load function 5 "room_below"
+  186 call function 3 "room_name"
   187 integer 7
   188 run_builtin @seed_random 1
   189 say 5
   190 builtin @turns 0
   191 integer 0
   192 greater
-  193 run 73 advance_world
-  194 load 74 known
-  195 load 75 ship_drifting
+  193 run routine 1 "advance_world"
+  194 load variable 8 "known"
+  195 load item 26 "ship_drifting"
   196 has
-  197 load 76 told
-  198 load 77 Mara
+  197 load variable 9 "told"
+  198 load item 6 "Mara"
   199 has
-  200 load 78 lamp
-  201 load 79 bright
+  200 load variable 4 "lamp"
+  201 load item 16 "bright"
   202 equal
   203 tag 7
   204 say 8
@@ -771,189 +989,189 @@ code 398
   209 greater_equal
   210 tag 10
   211 say 11
-  212 load 85 known
+  212 load variable 8 "known"
   213 set 0
   214 not_equal
   215 jump_if_false to 217
   216 say 12
-  217 load 87 Clue
-  218 load 88 known
+  217 load enum 22 "Clue"
+  218 load variable 8 "known"
   219 subtract
   220 set 0
   221 not_equal
   222 jump_if_false to 224
   223 say 13
   224 finish
-  225 load 91 here
-  226 load 92 kitchen
+  225 load variable 0 "here"
+  226 load item 1 "kitchen"
   227 equal
   228 say 14
-  229 load 100 kitchen_holds
-  230 load 101 oil_can
+  229 load variable 6 "kitchen_holds"
+  230 load item 10 "oil_can"
   231 has
-  232 load 102 kitchen_holds
-  233 load 103 oil_can
+  232 load variable 6 "kitchen_holds"
+  233 load item 10 "oil_can"
   234 subtract
-  235 store 102 kitchen_holds
-  236 load 104 carrying
-  237 load 105 oil_can
+  235 store variable 6 "kitchen_holds"
+  236 load variable 5 "carrying"
+  237 load item 10 "oil_can"
   238 add
-  239 store 104 carrying
+  239 store variable 5 "carrying"
   240 say 17
-  241 load 106 kitchen_holds
-  242 load 107 logbook
+  241 load variable 6 "kitchen_holds"
+  242 load item 11 "logbook"
   243 has
-  244 load 108 here
-  245 load 109 stairs
+  244 load variable 0 "here"
+  245 load item 2 "stairs"
   246 equal
   247 say 27
-  248 load 117 heard_bell
-  249 run 116 learn
-  250 load 118 here
-  251 load 119 lamp_room
+  248 load item 23 "heard_bell"
+  249 run routine 0 "learn"
+  250 load variable 0 "here"
+  251 load item 3 "lamp_room"
   252 equal
   253 say 28
-  254 load 122 lamp
-  255 load 123 dark
+  254 load variable 4 "lamp"
+  255 load item 14 "dark"
   256 equal
   257 jump_if_false to 260
   258 say 31
   259 jump to 271
-  260 load 124 lamp
-  261 load 125 lit
+  260 load variable 4 "lamp"
+  261 load item 15 "lit"
   262 equal
   263 jump_if_false to 266
   264 say 32
   265 jump to 271
-  266 load 126 lamp
-  267 load 127 bright
+  266 load variable 4 "lamp"
+  267 load item 16 "bright"
   268 equal
   269 jump_if_false to 271
   270 say 33
-  271 load 132 lamp
-  272 load 133 dark
+  271 load variable 4 "lamp"
+  272 load item 14 "dark"
   273 equal
-  274 load 134 carrying
-  275 load 135 matches
+  274 load variable 5 "carrying"
+  275 load item 9 "matches"
   276 has
-  277 run 136 light_lamp
-  278 load 137 lamp
-  279 load 138 lit
+  277 run routine 2 "light_lamp"
+  278 load variable 4 "lamp"
+  279 load item 15 "lit"
   280 equal
-  281 load 139 carrying
-  282 load 140 oil_can
+  281 load variable 5 "carrying"
+  282 load item 10 "oil_can"
   283 has
-  284 run 141 light_lamp
-  285 load 142 here
-  286 load 143 gallery
+  284 run routine 2 "light_lamp"
+  285 load variable 0 "here"
+  286 load item 4 "gallery"
   287 equal
   288 say 36
-  289 load 149 gallery_holds
-  290 load 150 spyglass
+  289 load variable 7 "gallery_holds"
+  290 load item 12 "spyglass"
   291 has
-  292 load 151 gallery_holds
-  293 load 152 spyglass
+  292 load variable 7 "gallery_holds"
+  293 load item 12 "spyglass"
   294 subtract
-  295 store 151 gallery_holds
-  296 load 153 carrying
-  297 load 154 spyglass
+  295 store variable 7 "gallery_holds"
+  296 load variable 5 "carrying"
+  297 load item 12 "spyglass"
   298 add
-  299 store 153 carrying
-  300 load 156 carrying
-  301 load 157 spyglass
+  299 store variable 5 "carrying"
+  300 load variable 5 "carrying"
+  301 load item 12 "spyglass"
   302 has
-  303 load 158 lamp
-  304 load 159 lit
+  303 load variable 4 "lamp"
+  304 load item 15 "lit"
   305 less
   306 jump_if_false to 309
   307 say 40
   308 jump to 326
-  309 load 160 known
-  310 load 161 ship_signalling
+  309 load variable 8 "known"
+  310 load item 25 "ship_signalling"
   311 has
   312 jump_if_false to 317
   313 say 41
-  314 load 163 ship_drifting
-  315 run 162 learn
+  314 load item 26 "ship_drifting"
+  315 run routine 0 "learn"
   316 jump to 326
-  317 load 164 known
-  318 load 165 heard_bell
+  317 load variable 8 "known"
+  318 load item 23 "heard_bell"
   319 has
   320 jump_if_false to 325
   321 say 42
-  322 load 167 saw_ship
-  323 run 166 learn
+  322 load item 24 "saw_ship"
+  323 run routine 0 "learn"
   324 jump to 326
   325 say 43
-  326 load 168 people_here
+  326 load function 1 "people_here"
   327 set 0
   328 not_equal
   329 say 44
-  330 load 172 people_here
-  331 load 173 Mara
+  330 load function 1 "people_here"
+  331 load item 6 "Mara"
   332 has
-  333 load 174 known
-  334 load 175 saw_ship
+  333 load variable 8 "known"
+  334 load item 24 "saw_ship"
   335 has
-  336 load 176 known
-  337 load 177 ship_drifting
+  336 load variable 8 "known"
+  337 load item 26 "ship_drifting"
   338 lacks
   339 say 46
-  340 load 180 told
-  341 load 181 Mara
+  340 load variable 9 "told"
+  341 load item 6 "Mara"
   342 add
-  343 store 180 told
-  344 load 182 known
-  345 load 183 ship_drifting
+  343 store variable 9 "told"
+  344 load variable 8 "known"
+  345 load item 26 "ship_drifting"
   346 has
-  347 load 184 told
-  348 load 185 Mara
+  347 load variable 9 "told"
+  348 load item 6 "Mara"
   349 lacks
   350 say 48
-  351 load 186 told
-  352 load 187 Mara
+  351 load variable 9 "told"
+  352 load item 6 "Mara"
   353 add
-  354 store 186 told
-  355 load 188 lamp
-  356 load 189 dark
+  354 store variable 9 "told"
+  355 load variable 4 "lamp"
+  356 load item 14 "dark"
   357 equal
   358 jump_if_false to 361
   359 say 50
   360 jump to 372
-  361 load 190 lamp
-  362 load 191 lit
+  361 load variable 4 "lamp"
+  362 load item 15 "lit"
   363 equal
   364 jump_if_false to 367
   365 say 51
   366 jump to 372
-  367 load 192 lamp
-  368 load 193 bright
+  367 load variable 4 "lamp"
+  368 load item 16 "bright"
   369 equal
   370 jump_if_false to 372
   371 say 52
-  372 load 194 people_here
-  373 load 195 Tobin
+  372 load function 1 "people_here"
+  373 load item 7 "Tobin"
   374 has
   375 say 54
-  376 load 197 told
-  377 load 198 Tobin
+  376 load variable 9 "told"
+  377 load item 7 "Tobin"
   378 add
-  379 store 197 told
-  380 load 199 carrying
-  381 load 200 oil_can
+  379 store variable 9 "told"
+  380 load variable 5 "carrying"
+  381 load item 10 "oil_can"
   382 has
   383 jump_if_true_or_pop to 387
-  384 load 201 carrying
-  385 load 202 spyglass
+  384 load variable 5 "carrying"
+  385 load item 12 "spyglass"
   386 has
   387 say 56
-  388 load 207 room_above
+  388 load function 4 "room_above"
   389 set 0
   390 not_equal
-  391 load 209 room_above
-  392 store 208 here
-  393 load 212 room_below
+  391 load function 4 "room_above"
+  392 store variable 0 "here"
+  393 load function 5 "room_below"
   394 set 0
   395 not_equal
-  396 load 214 room_below
-  397 store 213 here
+  396 load function 5 "room_below"
+  397 store variable 0 "here"

@@ -77,7 +77,13 @@ pub fn write_instructions(
                 const text = unit.strings.get(@fromBackingInt(word));
                 try writer.print(" \"{f}\"", .{std.zig.fmtString(text)});
             },
-            .reference => try write_reference(unit, writer, word),
+            // A linked story's operand names a target instead (story_linked.zig).
+            .reference => if (@hasDecl(@TypeOf(unit.*), "write_target")) {
+                try writer.writeAll(" ");
+                try unit.write_target(writer, @bitCast(word));
+            } else {
+                try write_reference(unit, writer, word);
+            },
             .count => try writer.print(" {d}", .{word}),
             .builtin => {
                 const call: unit_instructions.BuiltinCall = @bitCast(word);

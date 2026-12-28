@@ -77,6 +77,85 @@ references 73
   70 event "happen" from folder at 111:4
   71 target "deepest_last" from 50 at 117:5
   72 value "reached" from 50 at 117:20
+targets 73
+  0 function 5 "has_relic"
+  1 item 56 "drowned_bell"
+  2 path 0
+  3 function 5 "has_relic"
+  4 item 56 "drowned_bell"
+  5 area 1 "hidden_door"
+  6 routine 6 "choose_card"
+  7 item 64 "remove"
+  8 routine 0 "lose_hp"
+  9 character 1 "morrow"
+  10 variable 4 "flight"
+  11 variable 4 "flight"
+  12 item 55 "salt_charm"
+  13 function 0 "chapel_cost"
+  14 function 3 "hp"
+  15 function 0 "chapel_cost"
+  16 routine 0 "lose_hp"
+  17 function 0 "chapel_cost"
+  18 variable 1 "found"
+  19 enum 53 "RelicId"
+  20 item 54 "lantern_glass"
+  21 routine 4 "give_relic"
+  22 variable 1 "found"
+  23 function 2 "relic_name"
+  24 variable 1 "found"
+  25 routine 1 "heal"
+  26 variable 0 "pool_looks"
+  27 variable 0 "pool_looks"
+  28 routine 3 "gain_gold"
+  29 variable 0 "pool_looks"
+  30 function 1 "stake"
+  31 function 4 "gold"
+  32 function 1 "stake"
+  33 routine 2 "pay_gold"
+  34 function 1 "stake"
+  35 routine 5 "fight"
+  36 item 62 "pit_brutes"
+  37 function 6 "won_fight"
+  38 function 1 "stake"
+  39 routine 3 "gain_gold"
+  40 function 1 "stake"
+  41 area 5 "brute_taunts"
+  42 event 0 talk
+  43 character 0 "brute"
+  44 character 0 "brute"
+  45 character 0 "brute"
+  46 path 1
+  47 parameter 0
+  48 item 59 "attempt_begins"
+  49 area 6 "morrow_greets"
+  50 event 4 happen
+  51 folder 2 "shallows"
+  52 folder 1 "depths"
+  53 variable 2 "attempts"
+  54 variable 4 "flight"
+  55 variable 2 "attempts"
+  56 character 1 "morrow"
+  57 variable 3 "deepest_last"
+  58 character 1 "morrow"
+  59 character 1 "morrow"
+  60 path 2
+  61 routine 4 "give_relic"
+  62 item 54 "lantern_glass"
+  63 path 3
+  64 routine 4 "give_relic"
+  65 item 55 "salt_charm"
+  66 variable 3 "deepest_last"
+  67 routine 3 "gain_gold"
+  68 item 60 "attempt_ended"
+  69 area 7 "attempt_over"
+  70 event 4 happen
+  71 variable 3 "deepest_last"
+  72 variable 5 "reached"
+paths 4
+  0 from data_file 1 "relics" .drowned_bell .name ends in data file 1 at type 5, node 24
+  1 from data_file 1 "relics" ends in data file 1 at type 0, node 0
+  2 from data_file 1 "relics" .lantern_glass .name ends in data file 1 at type 5, node 4
+  3 from data_file 1 "relics" .salt_charm .name ends in data file 1 at type 5, node 14
 variables 6
   0 decl 4 "pool_looks" value code 19+1
   1 decl 8 "found" value code 28+1
@@ -291,100 +370,100 @@ notes 3
   1 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
   2 "seen many go down and few come back."
 code 152
-  0 load 2 relics.drowned_bell.name
+  0 load path 0
   1 say 0
-  2 load 1 drowned_bell
-  3 call 0 has_relic
+  2 load item 56 "drowned_bell"
+  3 call function 5 "has_relic"
   4 jump_if_false to 6
   5 say 1
-  6 load 4 drowned_bell
-  7 call 3 has_relic
+  6 load item 56 "drowned_bell"
+  7 call function 5 "has_relic"
   8 say 3
-  9 go 5 hidden_door
-  10 load 7 remove
-  11 run 6 choose_card
+  9 go area 1 "hidden_door"
+  10 load item 64 "remove"
+  11 run routine 6 "choose_card"
   12 say 5
   13 finish
   14 integer 3
-  15 run 8 lose_hp
+  15 run routine 0 "lose_hp"
   16 finish
   17 say 7
   18 say 8
   19 integer 0
   20 integer 6
-  21 load 10 flight
+  21 load variable 4 "flight"
   22 add
   23 integer 25
   24 integer 10
-  25 load 11 flight
+  25 load variable 4 "flight"
   26 multiply
   27 add
-  28 load 12 salt_charm
-  29 load 13 chapel_cost
-  30 load 24 found
-  31 call 23 relic_name
+  28 load item 55 "salt_charm"
+  29 load function 0 "chapel_cost"
+  30 load variable 1 "found"
+  31 call function 2 "relic_name"
   32 say 9
-  33 load 14 hp
-  34 load 15 chapel_cost
+  33 load function 3 "hp"
+  34 load function 0 "chapel_cost"
   35 greater
   36 say 11
-  37 load 17 chapel_cost
-  38 run 16 lose_hp
-  39 load 19 RelicId
-  40 load 20 lantern_glass
+  37 load function 0 "chapel_cost"
+  38 run routine 0 "lose_hp"
+  39 load enum 53 "RelicId"
+  40 load item 54 "lantern_glass"
   41 subtract
   42 builtin @random_item 1
-  43 store 18 found
-  44 load 22 found
-  45 run 21 give_relic
+  43 store variable 1 "found"
+  44 load variable 1 "found"
+  45 run routine 4 "give_relic"
   46 say 12
   47 finish
   48 integer 5
-  49 run 25 heal
+  49 run routine 1 "heal"
   50 say 14
   51 finish
-  52 load 29 pool_looks
+  52 load variable 0 "pool_looks"
   53 integer 2
   54 greater_equal
   55 say 15
-  56 load 26 pool_looks
+  56 load variable 0 "pool_looks"
   57 integer 1
   58 add
-  59 store 26 pool_looks
+  59 store variable 0 "pool_looks"
   60 integer 1
   61 integer 100
   62 builtin @random 2
-  63 load 27 pool_looks
+  63 load variable 0 "pool_looks"
   64 integer 25
   65 multiply
   66 less_equal
   67 jump_if_false to 73
   68 say 17
   69 integer 50
-  70 run 28 gain_gold
+  70 run routine 3 "gain_gold"
   71 finish
   72 jump to 74
   73 say 18
   74 finish
-  75 load 30 stake
-  76 load 38 stake
+  75 load function 1 "stake"
+  76 load function 1 "stake"
   77 integer 2
   78 multiply
-  79 load 31 gold
-  80 load 32 stake
+  79 load function 4 "gold"
+  80 load function 1 "stake"
   81 greater_equal
   82 say 24
-  83 load 34 stake
-  84 run 33 pay_gold
-  85 load 36 pit_brutes
-  86 run 35 fight
-  87 load 37 won_fight
+  83 load function 1 "stake"
+  84 run routine 2 "pay_gold"
+  85 load item 62 "pit_brutes"
+  86 run routine 5 "fight"
+  87 load function 6 "won_fight"
   88 jump_if_false to 95
   89 say 25
-  90 load 40 stake
+  90 load function 1 "stake"
   91 integer 2
   92 multiply
-  93 run 39 gain_gold
+  93 run routine 3 "gain_gold"
   94 jump to 96
   95 say 26
   96 say 28
@@ -396,50 +475,50 @@ code 152
   102 integer 0
   103 integer 0
   104 integer 1
-  105 load 46 relics
-  106 load 47 relic
+  105 load path 1
+  106 load parameter 0
   107 text "name"
   108 builtin @field 3
   109 integer 60
   110 integer 99
   111 false
   112 true
-  113 load 60 relics.lantern_glass.name
-  114 load 63 relics.salt_charm.name
-  115 reference 51 shallows
-  116 reference 52 depths
+  113 load path 2
+  114 load path 3
+  115 reference folder 2 "shallows"
+  116 reference folder 1 "depths"
   117 run_builtin @reset 2
-  118 load 53 attempts
+  118 load variable 2 "attempts"
   119 integer 1
   120 add
-  121 store 53 attempts
+  121 store variable 2 "attempts"
   122 integer 1
-  123 store 54 flight
-  124 load 55 attempts
+  123 store variable 4 "flight"
+  124 load variable 2 "attempts"
   125 integer 1
   126 equal
   127 jump_if_false to 130
   128 say 37
   129 jump to 137
-  130 load 57 deepest_last
+  130 load variable 3 "deepest_last"
   131 integer 2
   132 greater_equal
   133 jump_if_false to 136
   134 say 38
   135 jump to 137
   136 say 39
-  137 load 62 lantern_glass
-  138 run 61 give_relic
+  137 load item 54 "lantern_glass"
+  138 run routine 4 "give_relic"
   139 finish
-  140 load 65 salt_charm
-  141 run 64 give_relic
+  140 load item 55 "salt_charm"
+  141 run routine 4 "give_relic"
   142 finish
-  143 load 66 deepest_last
+  143 load variable 3 "deepest_last"
   144 integer 2
   145 greater_equal
   146 integer 100
-  147 run 67 gain_gold
+  147 run routine 3 "gain_gold"
   148 finish
   149 integer 1
-  150 load 72 reached
-  151 store 71 deepest_last
+  150 load variable 5 "reached"
+  151 store variable 3 "deepest_last"

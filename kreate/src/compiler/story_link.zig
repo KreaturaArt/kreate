@@ -10,7 +10,8 @@
 //!    host followed (story_paths.zig, story_references.zig);
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
 //!    `@field` and the typed arguments checked (story_paths.zig, story_keys.zig);
-//! 5. the linked story merged (story_linked.zig), when no step reported a diagnostic.
+//! 5. the linked story merged and patched (story_linked.zig), when no step reported a
+//!    diagnostic.
 //!
 //! Every step runs, so one link reports all it finds.
 
@@ -59,6 +60,7 @@ const Sizes = struct {
     types: u64,
     keys: u64,
     linked: u64,
+    patch: u64,
 
     /// The most any link of `imported` needs, before its tree is built.
     fn at_most(imported: *const Imported) Sizes {
@@ -75,6 +77,7 @@ const Sizes = struct {
             .types = story_types.memory_bytes(imported, declarations),
             .keys = story_keys.memory_bytes(imported),
             .linked = story_linked.memory_bytes(imported),
+            .patch = story_linked.patch_memory_bytes(imported, declarations),
         };
     }
 
@@ -91,6 +94,7 @@ const Sizes = struct {
             .types = carver.take_aligned_bytes(sizes.types),
             .keys = carver.take_aligned_bytes(sizes.keys),
             .linked = carver.take_aligned_bytes(sizes.linked),
+            .patch = carver.take_aligned_bytes(sizes.patch),
         };
     }
 };
@@ -108,6 +112,7 @@ const Memory = struct {
     types: Bytes,
     keys: Bytes,
     linked: Bytes,
+    patch: Bytes,
 };
 
 fn resolutions_of(imported: *const Imported) u32 {
@@ -147,6 +152,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     sizes.reach = story_reach.memory_bytes(imported, declarations);
     sizes.documents = story_documents.memory_bytes(imported, &tree);
     sizes.types = story_types.memory_bytes(imported, declarations);
+    sizes.patch = story_linked.patch_memory_bytes(imported, declarations);
     assert(sizes.documents <= at_most.documents);
     const parts = sizes.carve(&carver);
     const resolved = story_resolve.resolve(imported, &tree, parts.resolve, sink);
@@ -176,14 +182,18 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
         .types = types,
     };
     story_keys.check(imported, &reader, facts, parts.keys, sink);
-    const linked = sink.total() == total_before;
-    return .{
+    var result: Linking = .{
         .tree = tree,
         .resolved = resolved,
         .facts = facts,
         .documents = documents,
         .ends = parts.ends,
         .types = types,
-        .story = if (linked) story_linked.merge(imported, &tree, parts.linked) else null,
+        .story = null,
     };
+    if (sink.total() > total_before) return result;
+    var story = story_linked.merge(imported, &tree, parts.linked);
+    story_linked.patch(&story, imported, &resolved, parts.ends, parts.patch);
+    result.story = story;
+    return result;
 }

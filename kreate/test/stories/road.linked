@@ -58,6 +58,68 @@ references 55
   52 value "outcomes"."rest_by_fire"."gain_hp" from 32 at 59:34
   53 use "apply" from 32, 1 arguments at 60:9
   54 item "rest_by_fire" from 32, argument 0 at 60:15
+targets 55
+  0 path 0
+  1 parameter 0
+  2 enum 44 "OutcomeId"
+  3 item 51 "run_begins"
+  4 area 0 "run_begins"
+  5 event 4 happen
+  6 folder 1 "trail"
+  7 variable 0 "runs"
+  8 variable 0 "runs"
+  9 character 0 "cartographer"
+  10 character 0 "cartographer"
+  11 item 52 "node_entered"
+  12 area 1 "arrival"
+  13 event 4 happen
+  14 item 39 "fight"
+  15 variable 1 "kind"
+  16 item 41 "rest"
+  17 character 0 "cartographer"
+  18 variable 1 "kind"
+  19 item 39 "fight"
+  20 character 0 "cartographer"
+  21 character 0 "cartographer"
+  22 variable 1 "kind"
+  23 item 43 "boss"
+  24 character 0 "cartographer"
+  25 character 0 "cartographer"
+  26 character 0 "cartographer"
+  27 item 53 "card_sacrificed"
+  28 area 2 "sacrifice"
+  29 event 4 happen
+  30 item 35 "gull"
+  31 character 0 "cartographer"
+  32 character 0 "cartographer"
+  33 function 0 "card_name"
+  34 variable 2 "spent"
+  35 item 54 "run_lost"
+  36 area 3 "run_lost"
+  37 event 4 happen
+  38 character 0 "cartographer"
+  39 path 1
+  40 function 1 "gold"
+  41 path 2
+  42 routine 0 "apply"
+  43 item 45 "pay_toll"
+  44 path 3
+  45 routine 0 "apply"
+  46 item 46 "wade_across"
+  47 routine 0 "apply"
+  48 item 47 "take_coin"
+  49 character 0 "cartographer"
+  50 routine 0 "apply"
+  51 item 48 "offer_card"
+  52 path 4
+  53 routine 0 "apply"
+  54 item 49 "rest_by_fire"
+paths 5
+  0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
+  1 from data_file 2 "outcomes" .pay_toll .cost_gold ends in data file 2 at type 2, node 4
+  2 from data_file 2 "outcomes" .pay_toll .cost_gold ends in data file 2 at type 2, node 4
+  3 from data_file 2 "outcomes" .wade_across .cost_hp ends in data file 2 at type 3, node 18
+  4 from data_file 2 "outcomes" .rest_by_fire .gain_hp ends in data file 2 at type 5, node 58
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1
@@ -217,65 +279,65 @@ notes 2
   1 "Plays once per profile: the first rest site the player ever reaches."
 code 63
   0 integer 0
-  1 load 0 cards
-  2 load 1 kind
+  1 load path 0
+  2 load parameter 0
   3 text "name"
   4 builtin @field 3
   5 integer 50
-  6 reference 6 trail
+  6 reference folder 1 "trail"
   7 run_builtin @reset 1
-  8 load 7 runs
+  8 load variable 0 "runs"
   9 integer 1
   10 add
-  11 store 7 runs
-  12 load 8 runs
+  11 store variable 0 "runs"
+  12 load variable 0 "runs"
   13 integer 1
   14 equal
   15 jump_if_false to 18
   16 say 3
   17 jump to 19
   18 say 4
-  19 load 14 fight
-  20 load 15 kind
-  21 load 16 rest
+  19 load item 39 "fight"
+  20 load variable 1 "kind"
+  21 load item 41 "rest"
   22 equal
   23 say 5
-  24 load 18 kind
-  25 load 19 fight
+  24 load variable 1 "kind"
+  25 load item 39 "fight"
   26 equal
-  27 load 22 kind
-  28 load 23 boss
+  27 load variable 1 "kind"
+  28 load item 43 "boss"
   29 equal
   30 say 8
-  31 load 30 gull
-  32 load 34 spent
-  33 call 33 card_name
+  31 load item 35 "gull"
+  32 load variable 2 "spent"
+  33 call function 0 "card_name"
   34 say 11
   35 say 12
   36 say 13
-  37 load 39 outcomes.pay_toll.cost_gold
-  38 load 44 outcomes.wade_across.cost_hp
+  37 load path 1
+  38 load path 3
   39 say 14
-  40 load 40 gold
-  41 load 41 outcomes.pay_toll.cost_gold
+  40 load function 1 "gold"
+  41 load path 2
   42 greater_equal
   43 say 16
-  44 load 43 pay_toll
-  45 run 42 apply
+  44 load item 45 "pay_toll"
+  45 run routine 0 "apply"
   46 say 17
-  47 load 46 wade_across
-  48 run 45 apply
+  47 load item 46 "wade_across"
+  48 run routine 0 "apply"
   49 say 19
   50 say 20
-  51 load 48 take_coin
-  52 run 47 apply
+  51 load item 47 "take_coin"
+  52 run routine 0 "apply"
   53 say 22
   54 say 24
   55 say 25
-  56 load 51 offer_card
-  57 run 50 apply
+  56 load item 48 "offer_card"
+  57 run routine 0 "apply"
   58 say 27
-  59 load 52 outcomes.rest_by_fire.gain_hp
+  59 load path 4
   60 say 29
-  61 load 54 rest_by_fire
-  62 run 53 apply
+  61 load item 49 "rest_by_fire"
+  62 run routine 0 "apply"

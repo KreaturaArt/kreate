@@ -96,6 +96,104 @@ references 93
   90 value "chosen" from 48 at 54:32
   91 call "deck_count" from 48, 1 arguments at 54:40
   92 value "chosen" from 48 at 54:51
+targets 93
+  0 item 52 "moth"
+  1 path 0
+  2 parameter 0
+  3 parameter 1
+  4 parameter 1
+  5 path 1
+  6 parameter 0
+  7 area 3 "wick_talks"
+  8 event 0 talk
+  9 item 57 "attempt_begins"
+  10 area 0 "new_attempt"
+  11 event 4 happen
+  12 folder 1 "table"
+  13 variable 0 "deaths"
+  14 character 0 "keeper"
+  15 variable 0 "deaths"
+  16 character 0 "keeper"
+  17 character 0 "keeper"
+  18 variable 0 "deaths"
+  19 item 65 "slow"
+  20 variable 1 "keepsake_name"
+  21 character 0 "keeper"
+  22 variable 1 "keepsake_name"
+  23 item 59 "sacrificed"
+  24 area 1 "keeper_on_sacrifice"
+  25 event 4 happen
+  26 item 52 "moth"
+  27 character 0 "keeper"
+  28 item 64 "ember"
+  29 variable 4 "spent"
+  30 item 52 "moth"
+  31 character 1 "wick"
+  32 character 0 "keeper"
+  33 character 0 "keeper"
+  34 function 0 "card_name"
+  35 variable 4 "spent"
+  36 character 0 "keeper"
+  37 item 60 "player_lost"
+  38 area 2 "keeper_after_loss"
+  39 event 4 happen
+  40 variable 0 "deaths"
+  41 character 0 "keeper"
+  42 routine 2 "name_keepsake"
+  43 character 0 "keeper"
+  44 variable 1 "keepsake_name"
+  45 item 63 "shake"
+  46 routine 5 "add_keepsake"
+  47 variable 1 "keepsake_name"
+  48 character 1 "wick"
+  49 variable 3 "trust"
+  50 character 1 "wick"
+  51 character 1 "wick"
+  52 area 3 "wick_talks"
+  53 variable 0 "deaths"
+  54 variable 3 "trust"
+  55 character 1 "wick"
+  56 variable 0 "deaths"
+  57 character 1 "wick"
+  58 character 1 "wick"
+  59 item 58 "round_begins"
+  60 area 4 "board_opening"
+  61 event 4 happen
+  62 item 61 "reached_embers"
+  63 area 5 "embers"
+  64 event 4 happen
+  65 character 0 "keeper"
+  66 character 0 "keeper"
+  67 routine 0 "keeper_places"
+  68 item 53 "adder"
+  69 character 0 "keeper"
+  70 path 2
+  71 item 63 "shake"
+  72 function 2 "candles_left"
+  73 character 0 "keeper"
+  74 variable 5 "embers_rests"
+  75 variable 5 "embers_rests"
+  76 item 63 "shake"
+  77 variable 5 "embers_rests"
+  78 routine 1 "choose_card"
+  79 item 67 "warm"
+  80 variable 5 "embers_rests"
+  81 function 0 "card_name"
+  82 variable 2 "chosen"
+  83 routine 3 "lose_card"
+  84 variable 2 "chosen"
+  85 function 0 "card_name"
+  86 variable 2 "chosen"
+  87 routine 4 "strengthen"
+  88 variable 2 "chosen"
+  89 function 1 "card_count"
+  90 variable 2 "chosen"
+  91 function 3 "deck_count"
+  92 variable 2 "chosen"
+paths 3
+  0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
+  1 from data_file 0 "cards" ends in data file 0 at type 0, node 0
+  2 from data_file 0 "cards" .adder .name ends in data file 0 at type 5, node 24
 variables 6
   0 decl 0 "deaths" value code 0+1
   1 decl 1 "keepsake_name" value code 1+1
@@ -304,15 +402,15 @@ notes 4
 code 151
   0 integer 0
   1 text ""
-  2 load 0 moth
-  3 load 1 cards
-  4 load 2 kind
+  2 load item 52 "moth"
+  3 load path 0
+  4 load parameter 0
   5 text "name"
   6 builtin @field 3
-  7 load 3 n
-  8 load 4 n
-  9 load 5 cards
-  10 load 6 kind
+  7 load parameter 1
+  8 load parameter 1
+  9 load path 1
+  10 load parameter 0
   11 text "plural"
   12 builtin @field 3
   13 builtin @plural_of 2
@@ -320,74 +418,74 @@ code 151
   15 integer 2
   16 integer 1
   17 integer 0
-  18 load 18 deaths
+  18 load variable 0 "deaths"
   19 integer 1
   20 add
-  21 load 19 slow
-  22 load 22 keepsake_name
-  23 reference 12 table
+  21 load item 65 "slow"
+  22 load variable 1 "keepsake_name"
+  23 reference folder 1 "table"
   24 run_builtin @reset 1
-  25 load 13 deaths
+  25 load variable 0 "deaths"
   26 integer 0
   27 equal
   28 jump_if_false to 31
   29 say 5
   30 jump to 38
-  31 load 15 deaths
+  31 load variable 0 "deaths"
   32 integer 1
   33 equal
   34 jump_if_false to 37
   35 say 6
   36 jump to 38
   37 say 7
-  38 load 20 keepsake_name
+  38 load variable 1 "keepsake_name"
   39 text ""
   40 not_equal
   41 jump_if_false to 43
   42 say 8
-  43 load 26 moth
-  44 load 28 ember
-  45 load 35 spent
-  46 call 34 card_name
+  43 load item 52 "moth"
+  44 load item 64 "ember"
+  45 load variable 4 "spent"
+  46 call function 0 "card_name"
   47 say 9
-  48 load 29 spent
-  49 load 30 moth
+  48 load variable 4 "spent"
+  49 load item 52 "moth"
   50 equal
   51 say 10
-  52 load 44 keepsake_name
-  53 load 45 shake
-  54 load 40 deaths
+  52 load variable 1 "keepsake_name"
+  53 load item 63 "shake"
+  54 load variable 0 "deaths"
   55 integer 1
   56 add
-  57 store 40 deaths
+  57 store variable 0 "deaths"
   58 say 14
-  59 run 42 name_keepsake
+  59 run routine 2 "name_keepsake"
   60 say 16
-  61 load 47 keepsake_name
-  62 run 46 add_keepsake
-  63 load 49 wick.trust
+  61 load variable 1 "keepsake_name"
+  62 run routine 5 "add_keepsake"
+  63 load variable 3 "trust"
   64 integer 1
   65 add
-  66 store 49 wick.trust
+  66 store variable 3 "trust"
   67 say 19
   68 say 21
   69 say 17
   70 ask 0
-  71 reference 52 wick_talks
+  71 reference area 3 "wick_talks"
   72 builtin @times 1
   73 integer 1
   74 greater
-  75 load 53 deaths
+  75 load variable 0 "deaths"
   76 integer 0
   77 greater
   78 jump_if_false_or_pop to 82
-  79 load 54 wick.trust
+  79 load variable 3 "trust"
   80 integer 0
   81 greater
   82 jump_if_false to 85
   83 say 22
   84 jump to 92
-  85 load 56 deaths
+  85 load variable 0 "deaths"
   86 integer 0
   87 greater
   88 jump_if_false to 91
@@ -395,49 +493,49 @@ code 151
   90 jump to 92
   91 say 24
   92 integer 0
-  93 load 70 cards.adder.name
-  94 load 71 shake
-  95 load 68 adder
-  96 run 67 keeper_places
+  93 load path 2
+  94 load item 63 "shake"
+  95 load item 53 "adder"
+  96 run routine 0 "keeper_places"
   97 say 27
-  98 load 72 candles_left
+  98 load function 2 "candles_left"
   99 integer 1
   100 equal
   101 jump_if_false to 103
   102 say 28
-  103 load 76 shake
-  104 load 82 chosen
-  105 call 81 card_name
-  106 load 86 chosen
-  107 call 85 card_name
-  108 load 90 chosen
-  109 load 92 chosen
-  110 call 91 deck_count
-  111 call 89 card_count
+  103 load item 63 "shake"
+  104 load variable 2 "chosen"
+  105 call function 0 "card_name"
+  106 load variable 2 "chosen"
+  107 call function 0 "card_name"
+  108 load variable 2 "chosen"
+  109 load variable 2 "chosen"
+  110 call function 3 "deck_count"
+  111 call function 1 "card_count"
   112 say 29
-  113 load 74 embers_rests
+  113 load variable 5 "embers_rests"
   114 integer 0
   115 equal
   116 jump_if_false to 119
   117 say 32
   118 jump to 126
-  119 load 75 embers_rests
+  119 load variable 5 "embers_rests"
   120 integer 1
   121 equal
   122 jump_if_false to 125
   123 say 33
   124 jump to 126
   125 say 34
-  126 load 77 embers_rests
+  126 load variable 5 "embers_rests"
   127 integer 1
   128 add
-  129 store 77 embers_rests
-  130 load 79 warm
-  131 run 78 choose_card
+  129 store variable 5 "embers_rests"
+  130 load item 67 "warm"
+  131 run routine 1 "choose_card"
   132 integer 1
   133 integer 100
   134 builtin @random 2
-  135 load 80 embers_rests
+  135 load variable 5 "embers_rests"
   136 integer 1
   137 subtract
   138 integer 40
@@ -445,11 +543,11 @@ code 151
   140 less_equal
   141 jump_if_false to 146
   142 say 36
-  143 load 84 chosen
-  144 run 83 lose_card
+  143 load variable 2 "chosen"
+  144 run routine 3 "lose_card"
   145 jump to 149
   146 say 37
-  147 load 88 chosen
-  148 run 87 strengthen
+  147 load variable 2 "chosen"
+  148 run routine 4 "strengthen"
   149 say 38
   150 finish

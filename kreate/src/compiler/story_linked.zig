@@ -6,8 +6,13 @@
 //! A record's declaration, position, string, reference and the ranges and records of its
 //! parts, its code ranges and its code's operands are moved by the unit's start in the
 //! table they index. `none`, `no_record`, an empty range and an empty code range stay as
-//! they are, but for the empty ranges that keep their place (`Shift.range_in_place`). The
-//! references stay until the code is patched (M3.1.9.2).
+//! they are, but for the empty ranges that keep their place (`Shift.range_in_place`).
+//!
+//! Then `patch` gives each reference its target (`core.code.Target`): the record, the
+//! parameter, the item or enum, the folder, the data file or the event it resolved to, or a
+//! path into data, a record of `paths`, when names follow what it resolved to. Each code
+//! operand that named a reference names its target then. The references stay, for the
+//! tables' fields that name one (`targets` says what) and for messages and dumps.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,6 +22,9 @@ const unit_instructions = @import("unit_instructions.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_paths = @import("story_paths.zig");
+const core = @import("core");
 
 const Carver = memory_carver.Carver;
 const Imported = story_import.Imported;
@@ -32,6 +40,21 @@ const Table = unit_tables.Table;
 const Range = unit_tables.Range;
 const CodeRange = unit_tables.CodeRange;
 const no_record = unit_tables.no_record;
+const Target = core.code.Target;
+const PathEnd = story_paths.PathEnd;
+const Resolution = story_resolve.Resolution;
+const none = story_tree.none;
+
+/// A path into data (spec §3.6.2): where it starts, the names it steps by, and where it ends,
+/// as far as the link knows: a data file's root or an item's entry, in the shipped document,
+/// or a parameter's or variable's item, by the schema alone.
+pub const Path = struct {
+    /// A data file, an item, a parameter or a variable.
+    start: Target,
+    /// Its names past the start: `path_steps`' strings.
+    steps: Range,
+    end: PathEnd,
+};
 
 /// Where a unit's records stand in the story's tables.
 pub const LinkedUnit = struct {
@@ -51,6 +74,43 @@ pub const Linked = struct {
     references: []const Reference,
     reference_names: []const StringId,
     tables: unit_tables.Tables,
+    /// Each reference's target, once patched.
+    targets: []const Target = &.{},
+    paths: []const Path = &.{},
+    path_steps: []const StringId = &.{},
+
+    /// `variable 3 "coins"`, `parameter 0`, `path 2`: its kind, its index and its name.
+    pub fn write_target(
+        linked: *const Linked,
+        writer: *std.Io.Writer,
+        target: Target,
+    ) std.Io.Writer.Error!void {
+        try writer.print("{t} {d}", .{ target.kind, target.index });
+        const tree = &linked.tree;
+        const tables = &linked.tables;
+        const declaration: u32 = switch (target.kind) {
+            .parameter, .path => return,
+            .event => return writer.print(" {t}", .{
+                @as(story_resolve.Event, @fromBackingInt(@intCast(target.index))),
+            }),
+            .folder => return writer.print(" \"{s}\"", .{tree.folders[target.index].path}),
+            .data_file => {
+                const name = tree.strings.get(tree.data_files[target.index].name);
+                return writer.print(" \"{s}\"", .{name});
+            },
+            .item, .@"enum" => target.index,
+            .variable => tables.variables[target.index].declaration.to_int(),
+            .function => tables.functions[target.index].declaration.to_int(),
+            .routine => tables.routines[target.index].declaration.to_int(),
+            .area => tables.areas[target.index].declaration.to_int(),
+            .character => tables.characters[target.index].declaration.to_int(),
+            .actor => tables.actors[target.index].declaration.to_int(),
+            .cue => tables.cues[target.index].declaration.to_int(),
+            .option => tables.options[target.index].declaration.to_int(),
+        };
+        const name = tree.strings.get(tree.declarations[declaration].name);
+        try writer.print(" \"{f}\"", .{std.zig.fmtString(name)});
+    }
 
     pub fn position(linked: *const Linked, index: PositionIndex) Position {
         assert(index.to_int() < linked.positions.len);
@@ -365,4 +425,137 @@ fn move_operand(shift: *const Shift, opcode: unit_instructions.Opcode, word: u32
         .ask => shift.starts.get(.asks) + word,
         .target => shift.starts.get(.code_opcodes) + word,
     };
+}
+
+/// The patch's own buffers.
+const PatchBuffers = struct {
+    targets: []Target,
+    paths: []Path,
+    path_steps: []StringId,
+    /// Each declaration's record in its kind's table, else `none`.
+    records: []u32,
+
+    fn carve(carver: *Carver, lengths: Lengths, declarations: u32) PatchBuffers {
+        const buffers: PatchBuffers = .{
+            .targets = carver.take(Target, lengths.references),
+            // A reference is at most one path, and its steps are some of its names.
+            .paths = carver.take(Path, lengths.references),
+            .path_steps = carver.take(StringId, lengths.reference_names),
+            .records = carver.take(u32, declarations),
+        };
+        assert(carver.counting or buffers.records.len == declarations);
+        return buffers;
+    }
+};
+
+/// The bytes of memory `patch` needs for `imported`, with at most `declarations`.
+pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
+    var carver: Carver = .counting_only;
+    _ = PatchBuffers.carve(&carver, .of(imported), declarations);
+    assert(carver.used > 0);
+    return carver.used;
+}
+
+/// Gives each of `linked`'s references its target, by `resolved` and the paths' `ends`, and
+/// patches the code's operands to name them, in `memory`, `patch_memory_bytes` long.
+pub fn patch(
+    linked: *Linked,
+    imported: *const Imported,
+    resolved: *const story_resolve.Resolved,
+    ends: []const PathEnd,
+    memory: []align(memory_carver.alignment_max) u8,
+) void {
+    const declarations: u32 = @intCast(linked.tree.declarations.len);
+    assert(memory.len >= patch_memory_bytes(imported, declarations));
+    assert(resolved.resolutions.len == linked.references.len);
+    assert(ends.len == linked.references.len);
+    var carver: Carver = .init(memory);
+    const buffers: PatchBuffers = .carve(&carver, .of(imported), declarations);
+    add_records(linked, buffers.records);
+    var paths: u32 = 0;
+    var steps: u32 = 0;
+    for (linked.references, resolved.resolutions, ends, 0..) |reference, found, end, index| {
+        const start = target_of(linked, buffers.records, found);
+        // A data file is read as a path, which keeps where it ends.
+        if (found.names_taken == reference.names_count and found.kind != .data_file) {
+            buffers.targets[index] = start;
+            continue;
+        }
+        assert(found.names_taken <= reference.names_count);
+        const names = linked.reference_names[reference.names_start..][0..reference.names_count];
+        const past = names[found.names_taken..];
+        @memcpy(buffers.path_steps[steps..][0..past.len], past);
+        buffers.paths[paths] = .{
+            .start = start,
+            .steps = .{ .start = steps, .count = @intCast(past.len) },
+            .end = end,
+        };
+        buffers.targets[index] = .of(.path, paths);
+        paths += 1;
+        steps += @intCast(past.len);
+    }
+    const tables = &linked.tables;
+    const operands: []u32 = @constCast(tables.code_operands);
+    for (tables.code_opcodes, operands) |byte, *operand| {
+        const opcode: unit_instructions.Opcode = @fromBackingInt(@intCast(byte));
+        if (unit_instructions.operand_kind(opcode) != .reference) continue;
+        operand.* = @bitCast(buffers.targets[operand.*]);
+    }
+    linked.targets = buffers.targets;
+    linked.paths = buffers.paths[0..paths];
+    linked.path_steps = buffers.path_steps[0..steps];
+}
+
+/// Each declaration's record: every table's records name theirs.
+fn add_records(linked: *const Linked, records: []u32) void {
+    assert(records.len == linked.tree.declarations.len);
+    @memset(records, none);
+    const tables = &linked.tables;
+    const names = .{
+        "variables", "enums",   "items", "functions",  "routines",
+        "cues",      "options", "areas", "characters", "actors",
+    };
+    inline for (names) |name| {
+        for (@field(tables, name), 0..) |record, index| {
+            const declaration = record.declaration;
+            if (!declaration.is_none()) records[declaration.to_int()] = @intCast(index);
+        }
+    }
+}
+
+/// What a resolution names, before any fields.
+fn target_of(linked: *const Linked, records: []const u32, found: Resolution) Target {
+    switch (found.kind) {
+        .folder => return .of(.folder, found.index),
+        .data_file => return .of(.data_file, found.index),
+        .event => return .of(.event, found.index),
+        // A story that links resolves every name.
+        .unresolved => unreachable,
+        .declaration => {},
+    }
+    const declarations = linked.tree.declarations;
+    const declaration = declarations[found.index];
+    const kind: Target.Kind = switch (declaration.kind) {
+        .item => return .of(.item, found.index),
+        .@"enum" => return .of(.@"enum", found.index),
+        .parameter => {
+            // Parameters follow their function's or routine's declaration.
+            const owner = declaration.scope;
+            assert(owner < found.index);
+            return .of(.parameter, found.index - owner - 1);
+        },
+        .variable => .variable,
+        .function => .function,
+        .routine => .routine,
+        .area => .area,
+        .character => .character,
+        .prop, .actor => .actor,
+        .cue => .cue,
+        .option => .option,
+        // An `on` line names nothing.
+        .answer => unreachable,
+    };
+    const record = records[found.index];
+    assert(record != none);
+    return .of(kind, record);
 }

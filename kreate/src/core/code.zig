@@ -2,6 +2,8 @@
 //! one-byte opcode and a 32-bit operand. The opcode values are the order below, which the
 //! unit format and the linked story keep (docs/unit_format.md).
 
+const std = @import("std");
+
 pub const Opcode = enum(u8) {
     // Literals.
     /// A whole number.
@@ -78,4 +80,46 @@ pub const Opcode = enum(u8) {
 pub const BuiltinCall = packed struct(u32) {
     builtin: u8,
     arguments: u24,
+};
+
+/// What a linked story's operand names, where a unit's names a reference: the linker patches
+/// each such operand into a target (spec §13.2), as a relocation would.
+pub const Target = packed struct(u32) {
+    /// The record of `kind`'s table in the linked story, but where `Kind` says otherwise.
+    index: u28,
+    kind: Kind,
+
+    pub const index_max = (1 << 28) - 1;
+
+    pub const Kind = enum(u4) {
+        variable,
+        /// The parameter's place among its function's or routine's.
+        parameter,
+        /// An item's declaration in the tree: data's items have no record.
+        item,
+        /// An enum's declaration in the tree, read as the set of its items.
+        @"enum",
+        function,
+        routine,
+        area,
+        character,
+        /// A prop, or a character's actor.
+        actor,
+        cue,
+        option,
+        /// A folder of the tree.
+        folder,
+        /// A data file of the tree.
+        data_file,
+        /// One of the events of `on` lines (§8.7), by its place: talk, near, enter, use,
+        /// happen.
+        event,
+        /// A path into data: a record of the linked story's paths.
+        path,
+    };
+
+    pub fn of(kind: Kind, index: u32) Target {
+        std.debug.assert(index <= index_max);
+        return .{ .index = @intCast(index), .kind = kind };
+    }
 };

@@ -282,6 +282,284 @@ references 276
   273 value "what" from 133 at 61:16
   274 target "carrying" from 135 at 65:5
   275 value "what" from 135 at 65:16
+targets 276
+  0 option 10 "haggled"
+  1 actor 0 "gate"
+  2 area 4 "quarrel"
+  3 area 0 "gate_walk"
+  4 event 2 enter
+  5 actor 1 "board"
+  6 item 1 "lantern"
+  7 area 1 "board_read"
+  8 event 3 use
+  9 area 2 "fireworks_show"
+  10 function 0 "lantern_price"
+  11 function 0 "lantern_price"
+  12 variable 5 "carrying"
+  13 item 1 "lantern"
+  14 routine 2 "take"
+  15 item 1 "lantern"
+  16 item 3 "fireworks"
+  17 area 2 "fireworks_show"
+  18 event 4 happen
+  19 option 2 "promised_wave"
+  20 area 3 "fenn_stall"
+  21 character 0 "fenn"
+  22 option 0 "pinned_wish"
+  23 area 4 "quarrel"
+  24 area 3 "fenn_stall"
+  25 event 0 talk
+  26 character 0 "fenn"
+  27 character 0 "fenn"
+  28 area 3 "fenn_stall"
+  29 character 0 "fenn"
+  30 character 0 "fenn"
+  31 function 0 "lantern_price"
+  32 function 0 "lantern_price"
+  33 variable 4 "coins"
+  34 function 0 "lantern_price"
+  35 character 0 "fenn"
+  36 variable 4 "coins"
+  37 function 0 "lantern_price"
+  38 routine 1 "give"
+  39 item 1 "lantern"
+  40 variable 4 "coins"
+  41 function 0 "lantern_price"
+  42 function 0 "lantern_price"
+  43 function 0 "lantern_price"
+  44 function 0 "lantern_price"
+  45 variable 4 "coins"
+  46 option 9 "bought_lantern"
+  47 character 0 "fenn"
+  48 option 10 "haggled"
+  49 option 10 "haggled"
+  50 character 0 "fenn"
+  51 function 0 "lantern_price"
+  52 character 0 "fenn"
+  53 function 0 "lantern_price"
+  54 variable 0 "permit_feud"
+  55 character 0 "fenn"
+  56 character 0 "fenn"
+  57 character 0 "fenn"
+  58 character 0 "fenn"
+  59 character 0 "fenn"
+  60 character 0 "fenn"
+  61 option 24 "asked_white"
+  62 character 0 "fenn"
+  63 option 25 "asked_where"
+  64 character 0 "fenn"
+  65 character 0 "fenn"
+  66 variable 0 "permit_feud"
+  67 character 1 "ada"
+  68 character 0 "fenn"
+  69 character 1 "ada"
+  70 character 0 "fenn"
+  71 character 1 "ada"
+  72 character 1 "ada"
+  73 character 0 "fenn"
+  74 character 0 "fenn"
+  75 character 1 "ada"
+  76 character 3 "coll"
+  77 variable 0 "permit_feud"
+  78 area 4 "quarrel"
+  79 area 5 "ada_gate"
+  80 event 0 talk
+  81 area 5 "ada_gate"
+  82 character 1 "ada"
+  83 character 1 "ada"
+  84 option 9 "bought_lantern"
+  85 variable 5 "carrying"
+  86 item 1 "lantern"
+  87 character 1 "ada"
+  88 character 1 "ada"
+  89 variable 0 "permit_feud"
+  90 area 2 "fireworks_show"
+  91 character 1 "ada"
+  92 area 6 "tam_show"
+  93 event 0 talk
+  94 area 7 "tam_calls"
+  95 event 1 near
+  96 area 6 "tam_show"
+  97 character 2 "tam"
+  98 variable 4 "coins"
+  99 variable 4 "coins"
+  100 character 2 "tam"
+  101 character 2 "tam"
+  102 option 20 "laughed"
+  103 character 2 "tam"
+  104 character 2 "tam"
+  105 character 2 "tam"
+  106 character 2 "tam"
+  107 character 2 "tam"
+  108 character 2 "tam"
+  109 area 8 "coll_tent"
+  110 event 0 talk
+  111 area 8 "coll_tent"
+  112 character 3 "coll"
+  113 area 8 "coll_tent"
+  114 character 3 "coll"
+  115 character 3 "coll"
+  116 character 3 "coll"
+  117 option 2 "promised_wave"
+  118 character 3 "coll"
+  119 option 6 "asked_white"
+  120 character 3 "coll"
+  121 option 7 "asked_where"
+  122 character 3 "coll"
+  123 character 5 "pip"
+  124 area 9 "pip_at_fair"
+  125 event 0 talk
+  126 character 6 "wren"
+  127 area 10 "wren_at_fair"
+  128 event 0 talk
+  129 option 40 "asked_tip"
+  130 character 5 "pip"
+  131 character 5 "pip"
+  132 variable 5 "carrying"
+  133 item 1 "lantern"
+  134 routine 2 "take"
+  135 item 1 "lantern"
+  136 character 5 "pip"
+  137 variable 5 "carrying"
+  138 item 131 "ribbon"
+  139 routine 2 "take"
+  140 item 131 "ribbon"
+  141 character 5 "pip"
+  142 variable 3 "sided"
+  143 item 79 "wren"
+  144 character 6 "wren"
+  145 character 6 "wren"
+  146 area 11 "talk_mara"
+  147 event 0 talk
+  148 area 11 "talk_mara"
+  149 character 4 "mara"
+  150 area 11 "talk_mara"
+  151 character 4 "mara"
+  152 character 4 "mara"
+  153 variable 4 "coins"
+  154 variable 4 "coins"
+  155 character 4 "mara"
+  156 character 4 "mara"
+  157 variable 1 "trust"
+  158 character 4 "mara"
+  159 variable 4 "coins"
+  160 variable 4 "coins"
+  161 character 4 "mara"
+  162 variable 1 "trust"
+  163 character 4 "mara"
+  164 variable 1 "trust"
+  165 variable 1 "trust"
+  166 character 4 "mara"
+  167 cue 18 "on_pier"
+  168 area 11 "talk_mara"
+  169 character 4 "mara"
+  170 character 4 "mara"
+  171 area 11 "talk_mara"
+  172 character 5 "pip"
+  173 option 39 "wave"
+  174 character 5 "pip"
+  175 item 78 "undecided"
+  176 actor 8 "gate"
+  177 area 13 "standoff"
+  178 area 12 "square"
+  179 event 2 enter
+  180 character 6 "wren"
+  181 character 7 "oskar"
+  182 character 6 "wren"
+  183 character 7 "oskar"
+  184 character 8 "hilde"
+  185 variable 2 "feud"
+  186 cue 19 "at_market"
+  187 routine 0 "leave_market"
+  188 variable 2 "feud"
+  189 character 6 "wren"
+  190 character 7 "oskar"
+  191 variable 3 "sided"
+  192 item 79 "wren"
+  193 character 7 "oskar"
+  194 variable 3 "sided"
+  195 item 80 "oskar"
+  196 character 6 "wren"
+  197 variable 3 "sided"
+  198 item 81 "neither"
+  199 character 8 "hilde"
+  200 variable 2 "feud"
+  201 area 13 "standoff"
+  202 area 14 "wren_stall"
+  203 event 0 talk
+  204 item 129 "herring"
+  205 area 15 "wren_herring"
+  206 event 3 use
+  207 option 47 "haggle"
+  208 variable 3 "sided"
+  209 item 79 "wren"
+  210 character 6 "wren"
+  211 variable 3 "sided"
+  212 item 80 "oskar"
+  213 character 6 "wren"
+  214 character 6 "wren"
+  215 option 49 "bought_herring"
+  216 character 6 "wren"
+  217 variable 2 "feud"
+  218 function 1 "pepper_price"
+  219 function 1 "pepper_price"
+  220 variable 4 "coins"
+  221 function 1 "pepper_price"
+  222 variable 4 "coins"
+  223 function 1 "pepper_price"
+  224 routine 1 "give"
+  225 item 128 "pepper"
+  226 character 6 "wren"
+  227 function 1 "pepper_price"
+  228 character 6 "wren"
+  229 function 1 "pepper_price"
+  230 function 1 "pepper_price"
+  231 character 6 "wren"
+  232 variable 2 "feud"
+  233 area 13 "standoff"
+  234 area 16 "oskar_stall"
+  235 event 0 talk
+  236 area 17 "oskar_calls"
+  237 event 1 near
+  238 variable 3 "sided"
+  239 item 80 "oskar"
+  240 character 7 "oskar"
+  241 variable 3 "sided"
+  242 item 79 "wren"
+  243 character 7 "oskar"
+  244 character 7 "oskar"
+  245 option 46 "bought_pepper"
+  246 character 7 "oskar"
+  247 variable 2 "feud"
+  248 variable 4 "coins"
+  249 variable 4 "coins"
+  250 routine 1 "give"
+  251 item 129 "herring"
+  252 character 7 "oskar"
+  253 variable 3 "sided"
+  254 item 79 "wren"
+  255 character 7 "oskar"
+  256 variable 3 "sided"
+  257 item 79 "wren"
+  258 character 7 "oskar"
+  259 variable 3 "sided"
+  260 item 79 "wren"
+  261 character 7 "oskar"
+  262 area 18 "hilde_stall"
+  263 event 0 talk
+  264 character 8 "hilde"
+  265 character 8 "hilde"
+  266 variable 4 "coins"
+  267 variable 4 "coins"
+  268 routine 1 "give"
+  269 item 130 "roll"
+  270 character 8 "hilde"
+  271 item 131 "ribbon"
+  272 variable 5 "carrying"
+  273 parameter 0
+  274 variable 5 "carrying"
+  275 parameter 0
+paths 0
 variables 6
   0 decl 4 "permit_feud" value code 0+1
   1 decl 64 "trust" value code 226+1
@@ -1089,45 +1367,45 @@ notes 2
 code 446
   0 integer 0
   1 integer 3
-  2 reference 0 fenn_stall.haggled
+  2 reference option 10 "haggled"
   3 builtin @this_visit 1
   4 subtract
   5 integer 1
   6 builtin @max 2
   7 say 0
-  8 load 9 fireworks_show
+  8 load area 2 "fireworks_show"
   9 say 1
-  10 load 10 lantern_price
-  11 load 11 lantern_price
-  12 load 12 carrying
-  13 load 13 lantern
+  10 load function 0 "lantern_price"
+  11 load function 0 "lantern_price"
+  12 load variable 5 "carrying"
+  13 load item 1 "lantern"
   14 has
-  15 load 15 lantern
-  16 run 14 take
+  15 load item 1 "lantern"
+  16 run routine 2 "take"
   17 say 4
   18 say 2
   19 ask 0
   20 decimal 1
   21 builtin @pause 1
   22 say 6
-  23 load 19 fenn_stall.promised_wave
+  23 load option 2 "promised_wave"
   24 jump_if_false to 26
   25 say 7
-  26 load 20 fenn_stall
+  26 load area 3 "fenn_stall"
   27 jump_if_false to 29
   28 say 8
-  29 load 22 board_read.pinned_wish
+  29 load option 0 "pinned_wish"
   30 jump_if_false to 32
   31 say 9
-  32 load 31 lantern_price
-  33 load 32 lantern_price
-  34 load 41 lantern_price
-  35 load 42 lantern_price
-  36 load 43 lantern_price
-  37 load 44 lantern_price
-  38 load 45 coins
-  39 load 51 lantern_price
-  40 load 53 lantern_price
+  32 load function 0 "lantern_price"
+  33 load function 0 "lantern_price"
+  34 load function 0 "lantern_price"
+  35 load function 0 "lantern_price"
+  36 load function 0 "lantern_price"
+  37 load function 0 "lantern_price"
+  38 load variable 4 "coins"
+  39 load function 0 "lantern_price"
+  40 load function 0 "lantern_price"
   41 decimal 0.5
   42 builtin @pause 1
   43 say 30
@@ -1135,16 +1413,16 @@ code 446
   45 say 28
   46 ask 1
   47 say 33
-  48 load 61 coll_tent.asked_white
+  48 load option 24 "asked_white"
   49 not
   50 say 36
-  51 load 63 coll_tent.asked_where
+  51 load option 25 "asked_where"
   52 not
   53 say 38
   54 say 39
   55 say 11
   56 say 12
-  57 reference 28 fenn_stall
+  57 reference area 3 "fenn_stall"
   58 builtin @times 1
   59 integer 1
   60 equal
@@ -1152,35 +1430,35 @@ code 446
   62 say 13
   63 jump to 65
   64 say 14
-  65 load 33 coins
-  66 load 34 lantern_price
+  65 load variable 4 "coins"
+  66 load function 0 "lantern_price"
   67 greater_equal
   68 say 16
-  69 load 36 coins
-  70 load 37 lantern_price
+  69 load variable 4 "coins"
+  70 load function 0 "lantern_price"
   71 subtract
-  72 store 36 coins
-  73 load 39 lantern
-  74 run 38 give
-  75 load 40 coins
+  72 store variable 4 "coins"
+  73 load item 1 "lantern"
+  74 run routine 1 "give"
+  75 load variable 4 "coins"
   76 integer 0
   77 equal
   78 jump_if_false to 81
   79 say 17
   80 jump to 82
   81 say 18
-  82 reference 46 bought_lantern
+  82 reference option 9 "bought_lantern"
   83 builtin @times 1
   84 integer 3
   85 equal
   86 jump_if_false to 89
   87 say 19
   88 finish
-  89 reference 48 haggled
+  89 reference option 10 "haggled"
   90 builtin @this_visit 1
   91 integer 2
   92 less
-  93 reference 49 haggled
+  93 reference option 10 "haggled"
   94 builtin @this_visit 1
   95 integer 1
   96 equal
@@ -1188,10 +1466,10 @@ code 446
   98 say 21
   99 jump to 101
   100 say 22
-  101 load 54 permit_feud
+  101 load variable 0 "permit_feud"
   102 integer 1
   103 add
-  104 store 54 permit_feud
+  104 store variable 0 "permit_feud"
   105 say 24
   106 say 26
   107 ask 2
@@ -1205,7 +1483,7 @@ code 446
   115 say 54
   116 say 55
   117 say 56
-  118 load 66 permit_feud
+  118 load variable 0 "permit_feud"
   119 integer 2
   120 greater_equal
   121 tag 42
@@ -1217,8 +1495,8 @@ code 446
   127 say 57
   128 say 58
   129 integer 0
-  130 store 77 permit_feud
-  131 reference 81 ada_gate
+  130 store variable 0 "permit_feud"
+  131 reference area 5 "ada_gate"
   132 builtin @times 1
   133 integer 1
   134 equal
@@ -1226,60 +1504,60 @@ code 446
   136 say 60
   137 jump to 139
   138 say 61
-  139 load 84 fenn_stall.bought_lantern
+  139 load option 9 "bought_lantern"
   140 jump_if_false_or_pop to 144
-  141 load 85 carrying
-  142 load 86 lantern
+  141 load variable 5 "carrying"
+  142 load item 1 "lantern"
   143 lacks
   144 jump_if_false to 146
   145 say 62
   146 say 64
-  147 load 89 permit_feud
+  147 load variable 0 "permit_feud"
   148 integer 1
   149 add
-  150 store 89 permit_feud
-  151 load 90 fireworks_show
+  150 store variable 0 "permit_feud"
+  151 load area 2 "fireworks_show"
   152 say 66
   153 finish
   154 say 73
   155 say 75
-  156 load 98 coins
+  156 load variable 4 "coins"
   157 integer 2
   158 greater_equal
-  159 load 99 coins
+  159 load variable 4 "coins"
   160 integer 2
   161 subtract
-  162 store 99 coins
+  162 store variable 4 "coins"
   163 say 71
   164 ask 5
-  165 reference 96 tam_show
+  165 reference area 6 "tam_show"
   166 builtin @times 1
   167 integer 1
   168 greater
   169 jump_if_false to 171
   170 say 69
   171 ask 6
-  172 load 102 tam_show.laughed
-  173 load 119 fenn_stall.asked_white
+  172 load option 20 "laughed"
+  173 load option 6 "asked_white"
   174 not
   175 say 92
-  176 load 121 fenn_stall.asked_where
+  176 load option 7 "asked_where"
   177 not
   178 say 94
   179 say 95
   180 say 88
-  181 load 117 fenn_stall.promised_wave
+  181 load option 2 "promised_wave"
   182 jump_if_false to 184
   183 say 89
   184 ask 7
-  185 reference 111 coll_tent
+  185 reference area 8 "coll_tent"
   186 builtin @times 1
   187 integer 1
   188 equal
   189 jump_if_false to 192
   190 say 84
   191 jump to 200
-  192 reference 113 coll_tent
+  192 reference area 8 "coll_tent"
   193 builtin @times 1
   194 integer 2
   195 equal
@@ -1288,47 +1566,47 @@ code 446
   198 jump to 200
   199 say 86
   200 ask 8
-  201 load 132 carrying
-  202 load 133 lantern
+  201 load variable 5 "carrying"
+  202 load item 1 "lantern"
   203 has
-  204 load 135 lantern
-  205 run 134 take
+  204 load item 1 "lantern"
+  205 run routine 2 "take"
   206 say 100
-  207 load 137 carrying
-  208 load 138 ribbon
+  207 load variable 5 "carrying"
+  208 load item 131 "ribbon"
   209 has
-  210 load 140 ribbon
-  211 run 139 take
+  210 load item 131 "ribbon"
+  211 run routine 2 "take"
   212 say 102
-  213 load 129 harbour.pip.asked_tip
+  213 load option 40 "asked_tip"
   214 jump_if_false to 217
   215 say 97
   216 jump to 218
   217 say 98
   218 ask 9
-  219 load 142 market.sided
-  220 load 143 wren
+  219 load variable 3 "sided"
+  220 load item 79 "wren"
   221 equal
   222 jump_if_false to 225
   223 say 104
   224 jump to 226
   225 say 105
   226 integer 0
-  227 load 153 coins
-  228 load 154 coins
+  227 load variable 4 "coins"
+  228 load variable 4 "coins"
   229 say 114
-  230 load 157 mara.trust
+  230 load variable 1 "trust"
   231 integer 1
   232 add
-  233 store 157 mara.trust
-  234 reference 148 talk_mara
+  233 store variable 1 "trust"
+  234 reference area 11 "talk_mara"
   235 builtin @times 1
   236 integer 1
   237 equal
   238 jump_if_false to 241
   239 say 107
   240 jump to 249
-  241 reference 150 talk_mara
+  241 reference area 11 "talk_mara"
   242 builtin @times 1
   243 integer 3
   244 less_equal
@@ -1340,28 +1618,28 @@ code 446
   250 say 112
   251 ask 10
   252 say 116
-  253 load 159 coins
+  253 load variable 4 "coins"
   254 integer 5
   255 greater_equal
-  256 load 160 coins
+  256 load variable 4 "coins"
   257 integer 5
   258 subtract
-  259 store 160 coins
+  259 store variable 4 "coins"
   260 say 118
-  261 load 162 mara.trust
+  261 load variable 1 "trust"
   262 integer 1
   263 greater_equal
   264 jump_if_false to 270
   265 say 119
-  266 load 164 mara.trust
+  266 load variable 1 "trust"
   267 integer 1
   268 add
-  269 store 164 mara.trust
-  270 load 165 mara.trust
+  269 store variable 1 "trust"
+  270 load variable 1 "trust"
   271 integer 2
   272 greater_equal
   273 say 121
-  274 reference 168 talk_mara
+  274 reference area 11 "talk_mara"
   275 builtin @picks_since 1
   276 integer 2
   277 greater
@@ -1370,17 +1648,17 @@ code 446
   280 jump to 282
   281 say 124
   282 finish
-  283 reference 171 talk_mara
+  283 reference area 11 "talk_mara"
   284 builtin @times 1
   285 integer 1
   286 greater
   287 say 126
   288 say 128
-  289 load 173 wave
+  289 load option 39 "wave"
   290 say 129
   291 say 131
   292 integer 0
-  293 load 175 undecided
+  293 load item 78 "undecided"
   294 say 132
   295 say 136
   296 say 137
@@ -1389,24 +1667,24 @@ code 446
   299 say 140
   300 say 141
   301 say 142
-  302 load 185 feud
+  302 load variable 2 "feud"
   303 integer 1
   304 add
-  305 store 185 feud
+  305 store variable 2 "feud"
   306 finish
   307 say 145
-  308 run 187 leave_market
+  308 run routine 0 "leave_market"
   309 finish
-  310 load 192 wren
-  311 store 191 sided
+  310 load item 79 "wren"
+  311 store variable 3 "sided"
   312 say 150
-  313 load 195 oskar
-  314 store 194 sided
+  313 load item 80 "oskar"
+  314 store variable 3 "sided"
   315 say 152
-  316 load 198 neither
-  317 store 197 sided
+  316 load item 81 "neither"
+  317 store variable 3 "sided"
   318 say 154
-  319 load 188 feud
+  319 load variable 2 "feud"
   320 integer 3
   321 greater_equal
   322 say 146
@@ -1416,120 +1694,120 @@ code 446
   326 say 155
   327 say 156
   328 integer 0
-  329 store 200 feud
+  329 store variable 2 "feud"
   330 integer 5
   331 integer 2
-  332 reference 207 wren_stall.haggle
+  332 reference option 47 "haggle"
   333 builtin @this_visit 1
   334 multiply
   335 subtract
   336 integer 1
   337 builtin @max 2
-  338 load 218 pepper_price
-  339 load 219 pepper_price
-  340 load 229 pepper_price
-  341 load 230 pepper_price
-  342 load 208 sided
-  343 load 209 wren
+  338 load function 1 "pepper_price"
+  339 load function 1 "pepper_price"
+  340 load function 1 "pepper_price"
+  341 load function 1 "pepper_price"
+  342 load variable 3 "sided"
+  343 load item 79 "wren"
   344 equal
   345 jump_if_false to 348
   346 say 158
   347 jump to 355
-  348 load 211 sided
-  349 load 212 oskar
+  348 load variable 3 "sided"
+  349 load item 80 "oskar"
   350 equal
   351 jump_if_false to 354
   352 say 159
   353 jump to 355
   354 say 160
-  355 load 215 oskar_stall.bought_herring
+  355 load option 49 "bought_herring"
   356 say 161
-  357 load 217 feud
+  357 load variable 2 "feud"
   358 integer 1
   359 add
-  360 store 217 feud
-  361 load 220 coins
-  362 load 221 pepper_price
+  360 store variable 2 "feud"
+  361 load variable 4 "coins"
+  362 load function 1 "pepper_price"
   363 greater_equal
-  364 load 222 coins
-  365 load 223 pepper_price
+  364 load variable 4 "coins"
+  365 load function 1 "pepper_price"
   366 subtract
-  367 store 222 coins
-  368 load 225 pepper
-  369 run 224 give
+  367 store variable 4 "coins"
+  368 load item 128 "pepper"
+  369 run routine 1 "give"
   370 say 163
-  371 load 227 pepper_price
+  371 load function 1 "pepper_price"
   372 integer 1
   373 greater
   374 say 165
   375 finish
   376 say 167
-  377 load 232 feud
+  377 load variable 2 "feud"
   378 integer 1
   379 add
-  380 store 232 feud
-  381 load 238 sided
-  382 load 239 oskar
+  380 store variable 2 "feud"
+  381 load variable 3 "sided"
+  382 load item 80 "oskar"
   383 equal
   384 jump_if_false to 387
   385 say 169
   386 jump to 394
-  387 load 241 sided
-  388 load 242 wren
+  387 load variable 3 "sided"
+  388 load item 79 "wren"
   389 equal
   390 jump_if_false to 393
   391 say 170
   392 jump to 394
   393 say 171
-  394 load 245 wren_stall.bought_pepper
+  394 load option 46 "bought_pepper"
   395 say 172
-  396 load 247 feud
+  396 load variable 2 "feud"
   397 integer 1
   398 add
-  399 store 247 feud
-  400 load 248 coins
+  399 store variable 2 "feud"
+  400 load variable 4 "coins"
   401 integer 2
   402 greater_equal
-  403 load 249 coins
+  403 load variable 4 "coins"
   404 integer 2
   405 subtract
-  406 store 249 coins
-  407 load 251 herring
-  408 run 250 give
+  406 store variable 4 "coins"
+  407 load item 129 "herring"
+  408 run routine 1 "give"
   409 say 174
   410 finish
-  411 load 253 sided
-  412 load 254 wren
+  411 load variable 3 "sided"
+  412 load item 79 "wren"
   413 not_equal
   414 say 176
-  415 load 256 sided
-  416 load 257 wren
+  415 load variable 3 "sided"
+  416 load item 79 "wren"
   417 not_equal
   418 say 177
-  419 load 259 sided
-  420 load 260 wren
+  419 load variable 3 "sided"
+  420 load item 79 "wren"
   421 equal
   422 say 178
   423 say 180
   424 say 182
-  425 load 266 coins
+  425 load variable 4 "coins"
   426 integer 1
   427 greater_equal
-  428 load 267 coins
+  428 load variable 4 "coins"
   429 integer 1
   430 subtract
-  431 store 267 coins
-  432 load 269 roll
-  433 run 268 give
+  431 store variable 4 "coins"
+  432 load item 130 "roll"
+  433 run routine 1 "give"
   434 say 184
   435 finish
   436 integer 7
-  437 load 271 ribbon
-  438 load 272 carrying
-  439 load 273 what
+  437 load item 131 "ribbon"
+  438 load variable 5 "carrying"
+  439 load parameter 0
   440 add
-  441 store 272 carrying
-  442 load 274 carrying
-  443 load 275 what
+  441 store variable 5 "carrying"
+  442 load variable 5 "carrying"
+  443 load parameter 0
   444 subtract
-  445 store 274 carrying
+  445 store variable 5 "carrying"

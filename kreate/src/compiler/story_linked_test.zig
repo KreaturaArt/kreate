@@ -35,7 +35,11 @@ test "every sample story's linked tables pass a unit's load checks" {
         const link_bytes = story_link.memory_bytes(&imported);
         const link_memory = try arena.alignedAlloc(u8, alignment, @intCast(link_bytes));
         const linking = story_link.link(&imported, link_memory);
-        const linked = linking.story orelse return error.TestUnexpectedResult;
+        try testing.expect(linking.story != null);
+        // The tables as merged, before the code names targets.
+        const merge_bytes = story_linked.memory_bytes(&imported);
+        const merge_memory = try arena.alignedAlloc(u8, alignment, @intCast(merge_bytes));
+        const linked = story_linked.merge(&imported, &linking.tree, merge_memory);
         const unit = try as_unit(arena, &imported, &linked);
         try unit_image_tables.check(&unit);
     }
