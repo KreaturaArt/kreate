@@ -92,8 +92,8 @@ pub fn write_lines(story: *const Story, output: *const Output, writer: *std.Io.W
 
 /// A run of `story` from the area at `area_path`, written out: each step's lines, then how
 /// it ended, `= finished`, `= ran out in AREA` or `= menu` and its options, and the error it
-/// met. After a menu, the next of `picks` (from 1) is picked, `> 2`, and the run goes on; it
-/// stops when no pick is left.
+/// met. After a menu or a waiting use, the next of `picks` is played, a pick from 1 (`> 2`)
+/// or 0 to resume (`> resume`), and the run goes on; it stops when none is left.
 pub fn transcript(
     arena: std.mem.Allocator,
     story: *Story,
@@ -124,6 +124,7 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !v
         try write_lines(story, &story.run.output, writer);
         switch (step.end) {
             .menu => try write_menu(story, writer),
+            .waiting => try write_use(story, writer),
             .finished => try writer.writeAll("= finished\n"),
             .ran_out => {
                 const tree = &story.linked.tree;
@@ -137,14 +138,36 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !v
         while (next < picks.len) {
             const place = picks[next];
             next += 1;
-            try writer.print("> {d}\n", .{place});
-            story.pick(place - 1) catch |failure| {
+            if (place == 0) {
+                try writer.writeAll("> resume\n");
+            } else {
+                try writer.print("> {d}\n", .{place});
+            }
+            const played = if (place == 0) story.@"resume"() else story.pick(place - 1);
+            played catch |failure| {
                 try writer.print("= error {t}\n", .{failure});
                 continue;
             };
             break;
         } else return;
     }
+}
+
+/// `= waiting name(arguments)`.
+fn write_use(story: *const Story, writer: *std.Io.Writer) !void {
+    const use = story.waiting_use().?;
+    const tree = &story.linked.tree;
+    const declaration = story.linked.tables.routines[use.routine].declaration.to_int();
+    try writer.print("= waiting {s}(", .{tree.strings.get(tree.declarations[declaration].name)});
+    for (use.arguments, 0..) |argument, place| {
+        if (place > 0) try writer.writeAll(", ");
+        switch (argument) {
+            .whole => |whole| try writer.print("{d}", .{whole}),
+            .text => |text| try writer.print("\"{s}\"", .{use.heap.text_bytes(text)}),
+            else => try writer.print("{t}", .{argument}),
+        }
+    }
+    try writer.writeAll(")\n");
 }
 
 /// `= menu`, then each option offered, `  1. Title #tag`, greyed ones marked.

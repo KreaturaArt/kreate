@@ -37,6 +37,7 @@ pub const Error = run_module.Error;
 pub const Setting = run_module.Setting;
 pub const Step = run_module.Step;
 pub const Offered = run_module.Offered;
+pub const Use = run_module.Use;
 
 pub const Story = struct {
     linked: *const Linked,
@@ -146,6 +147,16 @@ pub const Story = struct {
         const run = &story.run;
         assert(run.offered_count <= run.offered.len);
         return if (run.waiting) run.offered[0..run.offered_count] else &.{};
+    }
+
+    /// Ends the use that waits (§8.6.4): the next step goes on after it.
+    pub fn @"resume"(story: *Story) Error!void {
+        return run_module.resume_use(story);
+    }
+
+    /// The use that waits for `resume` (§8.6.4), if one does: `step` ended with `.waiting`.
+    pub fn waiting_use(story: *const Story) ?Use {
+        return run_module.waiting_use(story);
     }
 
     /// Ends the run, if one is active.

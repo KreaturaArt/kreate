@@ -14,6 +14,7 @@ const runtime = @import("runtime");
 const compiler = @import("compiler");
 const state_module = @import("state.zig");
 const run_module = @import("run.zig");
+const rows = @import("rows.zig");
 const story_module = @import("story.zig");
 
 const operators = runtime.operators;
@@ -47,7 +48,7 @@ pub fn collect(story: *Story, offers: Range) Error!u32 {
             continue;
         }
         if (run.offered_count == run.offered.len) return error.OptionLimit;
-        var environment = run_module.environment_of(story, null);
+        var environment = rows.environment_of(story, null);
         environment.choice_count = collected_count;
         const title = try run.menu.title(&environment, option.title);
         run.offered[run.offered_count] = .{
@@ -91,9 +92,9 @@ fn option_collected(
         if (wants and (greyed or !greys)) continue;
         const top = story.run.heap.top;
         defer story.run.heap.top = top;
-        var environment = run_module.environment_of(story, null);
+        var environment = rows.environment_of(story, null);
         environment.choice_count = collected_count;
-        const result = try run_module.evaluate_in(story, &environment, condition.code);
+        const result = try rows.evaluate_in(story, &environment, condition.code);
         assert(result.len == 1);
         if (try operators.truth_of(result[0])) continue;
         if (!wants) return .hidden;

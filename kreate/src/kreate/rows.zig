@@ -1,0 +1,351 @@
+//! Rows (spec §5): a cue's, an option's, a refusal's and a routine's, run on an explicit
+//! stack of frames, so a use of a routine never recurses and an `ask` or a waiting use can
+//! wait with its frames kept.
+//!
+//! A row is its expressions' code, then its opcode: the expressions are worked out at once
+//! (`Evaluator.run_values`), then the row does what its opcode says. What a row keeps across
+//! the next ones, a routine's arguments, a move's settings and a waiting use's arguments,
+//! stays on the run's heap below the words the next row works on.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const limits = core.limits;
+const runtime = @import("runtime");
+const compiler = @import("compiler");
+const state_module = @import("state.zig");
+const environment_module = @import("environment.zig");
+const story_module = @import("story.zig");
+const run_module = @import("run.zig");
+const options = @import("options.zig");
+
+const operators = runtime.operators;
+const evaluate = runtime.evaluate;
+const Value = runtime.values.Value;
+const Heap = runtime.values.Heap;
+const Target = core.code.Target;
+const Opcode = core.code.Opcode;
+const BuiltinCall = core.code.BuiltinCall;
+const StartingEnv = compiler.story_starting.Env;
+const Range = compiler.unit.unit_tables.Range;
+const CodeRange = compiler.unit.unit_tables.CodeRange;
+const Environment = environment_module.Environment;
+const Story = story_module.Story;
+const Error = run_module.Error;
+const Setting = run_module.Setting;
+const none = state_module.none;
+
+/// The rows one step may run, at most: the runtime's own bound on a step, as the
+/// evaluator's on an expression. A step over it fails with `StepLimit`.
+pub const rows_per_step_max = 64 * 1024;
+
+/// The evaluation steps an expression of a row may take: as a starting value's (§13.1).
+const evaluation_steps_max = limits.evaluation_steps_per_starting_value_max;
+
+/// A cue's or an option's rows, every `ask` waiting in them with its picked option's, and
+/// the routines they use.
+pub const frames_max = 1 + limits.waiting_asks_max + limits.routine_depth_max;
+
+pub const FrameKind = enum { cue, option, refusal, routine };
+
+pub const Frame = struct {
+    kind: FrameKind,
+    /// Its cue's, option's or routine's record.
+    record: u32,
+    /// Its rows: the next at `at`, up to `end`.
+    at: u32,
+    end: u32,
+    /// The heap's top for its rows: below it, the words of its arguments.
+    heap_base: u32,
+    /// A routine's arguments, in the run's `parameters`.
+    parameters: Range = .empty,
+};
+
+/// What rows did.
+pub const Done = enum {
+    /// They ended: every frame did.
+    next,
+    /// A `go` ended every frame and started a visit.
+    moved,
+    finished,
+    /// An `ask` waits for a pick, or a use for `resume`, with the frames kept.
+    waits,
+    /// A refusal's row ended: the menu waits again, with the frames below kept.
+    refused,
+};
+
+/// Runs `rows` as a frame of `kind` on top of the frames, then every frame below, up to the
+/// end of the first, a move, or a wait.
+pub fn play_rows(story: *Story, kind: FrameKind, record: u32, rows: CodeRange) Error!Done {
+    const run = &story.run;
+    try push_frame(story, .{
+        .kind = kind,
+        .record = record,
+        .at = rows.start,
+        .end = rows.start + rows.count,
+        .heap_base = run.heap.top,
+    });
+    return run_rows(story);
+}
+
+fn push_frame(story: *Story, frame: Frame) Error!void {
+    const run = &story.run;
+    if (run.frames_count == frames_max) return error.DepthLimit;
+    assert(frame.at <= frame.end);
+    run.frames[run.frames_count] = frame;
+    run.frames_count += 1;
+}
+
+/// Runs the rows of the frames, up to the end of the first, a move, or a wait. When they
+/// end, `run.frames[0]` is the first one's, which says what goes on (§8.6.2).
+pub fn run_rows(story: *Story) Error!Done {
+    const run = &story.run;
+    assert(run.frames_count > 0);
+    for (0..rows_per_step_max) |_| {
+        if (run.frames_count == 0) return .next;
+        const frame = &run.frames[run.frames_count - 1];
+        if (frame.at == frame.end) {
+            run.frames_count -= 1;
+            const count = run.frames_count;
+            run.heap.top = if (count == 0) 0 else run.frames[count - 1].heap_base;
+            if (frame.kind == .refusal) return .refused;
+            continue;
+        }
+        const done = try run_row(story, frame);
+        if (done != .next) return done;
+    }
+    return error.StepLimit;
+}
+
+/// The row at `frame.at`: its expressions, then its opcode.
+fn run_row(story: *Story, frame: *Frame) Error!Done {
+    const tables = &story.linked.tables;
+    var at = frame.at;
+    while (!is_row(tables.code_opcodes[at])) : (at += 1) assert(at + 1 < frame.end);
+    const expressions: CodeRange = .{ .start = frame.at, .count = at - frame.at };
+    const given = try evaluate_values(story, frame, expressions);
+    const opcode: Opcode = @fromBackingInt(@intCast(tables.code_opcodes[at]));
+    const operand = tables.code_operands[at];
+    frame.at = at + 1;
+    const run = &story.run;
+    switch (opcode) {
+        .say, .tag => {
+            assert(given.len == 0);
+            var environment = environment_of(story, frame);
+            if (opcode == .say) {
+                try run.output.say(&environment, operand);
+            } else {
+                try run.output.tag(&environment, operand);
+            }
+        },
+        .store => {
+            const target: Target = @bitCast(operand);
+            assert(target.kind == .variable and given.len == 1);
+            const kinds = story.linked.variable_kinds;
+            try story.state.store(kinds, target.index, given[0], &run.heap);
+        },
+        .jump => frame.at = operand,
+        .jump_if_false => {
+            assert(given.len == 1);
+            if (!try operators.truth_of(given[0])) frame.at = operand;
+        },
+        // A waiting use keeps its arguments' words on the heap.
+        .run => if (try use_routine(story, operand, given)) return .waits,
+        .run_builtin => try use_builtin(story, @bitCast(operand), given),
+        .setting => {
+            const target: Target = @bitCast(operand);
+            assert(target.kind == .variable and given.len == 1);
+            if (run.settings_count == run.settings.len) return error.NotAreaVariable;
+            run.settings[run.settings_count] = .{ .variable = target.index, .value = given[0] };
+            run.settings_count += 1;
+            // Its value's words stay until the move.
+            return .next;
+        },
+        .go => return move(story, operand),
+        .finish => return .finished,
+        .ask => {
+            assert(given.len == 0);
+            run.heap.top = frame.heap_base;
+            return ask(story, operand);
+        },
+        else => unreachable,
+    }
+    assert(frame.at <= frame.end);
+    run.heap.top = frame.heap_base;
+    return .next;
+}
+
+fn is_row(byte: u8) bool {
+    const opcode: Opcode = @fromBackingInt(@intCast(byte));
+    return switch (opcode) {
+        .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask => true,
+        // A row group's jumps; an expression's are the `_or_pop` ones.
+        .jump, .jump_if_false => true,
+        else => false,
+    };
+}
+
+/// The values `code` leaves, worked out for `frame`'s rows, or outside any for null. They
+/// stay in the evaluator's stack until the next evaluation.
+pub fn evaluate_values(story: *Story, frame: ?*const Frame, code: CodeRange) Error![]const Value {
+    var environment = environment_of(story, frame);
+    return evaluate_in(story, &environment, code);
+}
+
+/// The values `code` leaves, worked out in `environment`, as `evaluate_values`.
+pub fn evaluate_in(
+    story: *Story,
+    environment: *Environment,
+    code: CodeRange,
+) Error![]const Value {
+    if (code.count == 0) return &.{};
+    var evaluator: evaluate.Evaluator(Environment) = .init(
+        environment,
+        &story.run.heap,
+        story.starting.buffers.stack,
+        story.starting.buffers.ends,
+        evaluation_steps_max,
+    );
+    evaluator.parameters = environment.parameters;
+    return evaluator.run_values(.{ .start = code.start, .count = code.count });
+}
+
+/// The environment `frame`'s rows read: the current area's stream, and its arguments.
+pub fn environment_of(story: *Story, frame: ?*const Frame) Environment {
+    const run = &story.run;
+    assert(story.state.area != none);
+    const parameters: Range = if (frame) |given| given.parameters else .empty;
+    return .{
+        .story = story,
+        .stream = &story.state.streams[story.state.area],
+        .heap_base = run.heap.top,
+        .parameters = run.parameters[parameters.start..][0..parameters.count],
+    };
+}
+
+/// `name(args)` (§5.4): a bound extern routine is the host's; else its rows run, if it has
+/// any, as a frame of their own, which keeps its arguments. Whether a bound waiting routine
+/// makes the run wait for `resume` (§8.6.4): its arguments are kept for the host.
+fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
+    const target: Target = @bitCast(operand);
+    assert(target.kind == .routine);
+    const routine = story.linked.tables.routines[target.index];
+    assert(given.len == routine.parameters_count);
+    const run = &story.run;
+    if (story.routines_bound[target.index]) {
+        const call = story.host.call_routine.?;
+        call(story.host.context, story, target.index, given, &run.heap);
+        if (!routine.flags.wait) return false;
+        // A waiting use stands in no routine (§5.4).
+        assert(run.frames[run.frames_count - 1].kind != .routine);
+        @memcpy(run.use_arguments[0..given.len], given);
+        run.use_arguments_count = @intCast(given.len);
+        run.use_routine = target.index;
+        run.use_waiting = true;
+        return true;
+    }
+    if (!routine.flags.body) return false;
+    var depth: u32 = 0;
+    for (run.frames[0..run.frames_count]) |frame| depth += @intFromBool(frame.kind == .routine);
+    if (depth == limits.routine_depth_max) return error.DepthLimit;
+    const parameters: Range = .{
+        .start = depth * run.parameters_max,
+        .count = @intCast(given.len),
+    };
+    @memcpy(run.parameters[parameters.start..][0..parameters.count], given);
+    try push_frame(story, .{
+        .kind = .routine,
+        .record = target.index,
+        .at = routine.body.start,
+        .end = routine.body.start + routine.body.count,
+        .heap_base = run.heap.top,
+        .parameters = parameters,
+    });
+    return false;
+}
+
+/// `@seed_random(n)` seeds every stream (§8.13.2); `@reset` comes with M4.1.9.
+fn use_builtin(story: *Story, call: BuiltinCall, given: []const Value) Error!void {
+    assert(call.arguments == given.len);
+    const name = core.builtins.builtins[call.builtin].name;
+    assert(std.mem.eql(u8, name, "@seed_random"));
+    assert(given.len == 1);
+    if (given[0] != .whole) return error.TypeMismatch;
+    story.seed(given[0].whole);
+}
+
+/// `ask … end ask` (§5.8): its options are collected and offered, and the run waits for a
+/// pick; with none titled, a fallback is taken as if picked, and with none at all, play goes
+/// on after it.
+fn ask(story: *Story, record: u32) Error!Done {
+    const run = &story.run;
+    const state = &story.state;
+    const offers = story.linked.tables.asks[record].offers;
+    const fallback = try options.collect(story, offers);
+    if (run.offered_count > 0) {
+        run.waiting = true;
+        return .waits;
+    }
+    if (fallback == none) return .next;
+    if (state.pick == limits.picks_per_story_max) return error.PickLimit;
+    state.pick += 1;
+    options.count_pick(story, fallback);
+    const rows = story.linked.tables.options[fallback].rows;
+    try push_frame(story, .{
+        .kind = .option,
+        .record = fallback,
+        .at = rows.start,
+        .end = rows.start + rows.count,
+        .heap_base = run.heap.top,
+    });
+    return .next;
+}
+
+/// `go a(…)` (§5.5): it ends every frame and every `ask` waiting, and a visit of `a` starts
+/// with the settings worked out before it.
+fn move(story: *Story, operand: u32) Error!Done {
+    const target: Target = @bitCast(operand);
+    assert(target.kind == .area);
+    const run = &story.run;
+    run.frames_count = 0;
+    const settings = run.settings[0..run.settings_count];
+    run.settings_count = 0;
+    try start_visit(story, target.index, settings, &run.heap);
+    run.heap.top = 0;
+    return .moved;
+}
+
+/// A visit's start (§8.2.2): the area becomes current, its visit number goes up, its
+/// variables are worked out from their starting values in written order, then `settings`
+/// are applied.
+pub fn start_visit(
+    story: *Story,
+    area: u32,
+    settings: []const Setting,
+    heap: *const Heap,
+) Error!void {
+    const state = &story.state;
+    const linked = story.linked;
+    state.area = area;
+    state.areas[area].visits += 1;
+    state.areas[area].visit_pick = state.pick;
+    const variables = linked.tables.areas[area].variables;
+    for (variables.start..variables.start + variables.count) |variable| {
+        // The starting value's words go above the settings', which the run's heap keeps.
+        var heap_now: Heap = .{ .words = story.run.heap.words, .top = story.run.heap.top };
+        var evaluator: evaluate.Evaluator(StartingEnv) = .init(
+            &story.starting,
+            &heap_now,
+            story.starting.buffers.stack,
+            story.starting.buffers.ends,
+            limits.evaluation_steps_per_starting_value_max,
+        );
+        const code = linked.tables.variables[variable].value;
+        const value = try evaluator.run(.{ .start = code.start, .count = code.count });
+        try state.store(linked.variable_kinds, @intCast(variable), value, &heap_now);
+    }
+    for (settings) |setting| {
+        try state.store(linked.variable_kinds, setting.variable, setting.value, heap);
+    }
+    assert(state.areas[area].visits > 0);
+}

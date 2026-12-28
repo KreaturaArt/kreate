@@ -1,14 +1,10 @@
-//! Runs and their steps (spec §8.2–8.5, §8.10): a run starts a visit, and each step plays
-//! cues until one offers a menu or the run ends.
+//! Runs and their steps (spec §8.2–8.6, §8.10): a run starts a visit, and each step plays
+//! cues until one offers a menu, a use waits, or the run ends.
 //!
-//! A cue's rows, an option's and a routine's body run on an explicit stack of frames, so a
-//! use of a routine never recurses. A row is its expressions' code, then its opcode: the
-//! expressions are worked out at once (`Evaluator.run_values`), then the row does what its
-//! opcode says. What a row keeps across the next ones, a routine's arguments and a move's
-//! settings, stays on the run's heap below the words the next row works on.
-//!
-//! A step ends at a menu (options.zig) or the run's end; a pick ends the step, and its rows
-//! begin the next. So far `ask`, waiting uses and `@reset` come with M4.1.6 and M4.1.9.
+//! A pick of a cue's menu ends the step, and its rows begin the next; a fallback taken as
+//! if picked does too, so `step` goes on from it. An `ask` and a waiting use stop a step in
+//! the middle of its rows (rows.zig), which go on after the pick or `resume`: the cues the
+//! step played stay played (§8.4.1.4). `@reset` comes with M4.1.9.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,32 +15,25 @@ const compiler = @import("compiler");
 const state_module = @import("state.zig");
 const streams = @import("streams.zig");
 const output_module = @import("output.zig");
-const environment_module = @import("environment.zig");
 const story_module = @import("story.zig");
 const options = @import("options.zig");
+const rows = @import("rows.zig");
 
 const values = runtime.values;
 const operators = runtime.operators;
-const evaluate = runtime.evaluate;
 const Value = values.Value;
 const Heap = values.Heap;
-const Target = core.code.Target;
-const Opcode = core.code.Opcode;
-const BuiltinCall = core.code.BuiltinCall;
 const Linked = compiler.story_linked.Linked;
 const Carver = compiler.memory_carver.Carver;
-const StartingEnv = compiler.story_starting.Env;
 const Range = compiler.unit.unit_tables.Range;
-const CodeRange = compiler.unit.unit_tables.CodeRange;
 const Output = output_module.Output;
-const Environment = environment_module.Environment;
 const Story = story_module.Story;
 const none = state_module.none;
 
 pub const Error = output_module.Error || state_module.Error || error{
     /// `start` while a run is active.
     RunActive,
-    /// `step` while the story idles.
+    /// `step`, `pick` or `resume` while the story idles.
     NoRun,
     /// More cues played in one step than §13.1 allows (§8.5).
     CueLimit,
@@ -64,30 +53,26 @@ pub const Error = output_module.Error || state_module.Error || error{
     PickLimit,
     /// More options offered in one step than §13.1 allows (§8.5).
     OptionLimit,
+    /// `step` or `pick` while a use waits for `resume` (§8.6.4).
+    UseWaiting,
+    /// `resume` while no use waits (§8.6.4).
+    NothingWaits,
 };
-
-/// The rows one step may run, at most: the runtime's own bound on a step, as the
-/// evaluator's on an expression. A step over it fails with `StepLimit`.
-pub const rows_per_step_max = 64 * 1024;
 
 /// The picks one `step` call may take itself, at most: fallbacks taken as if picked, each
 /// ending a step of §8.5 that the call goes on from. A call over it fails with `StepLimit`.
 pub const fallbacks_per_call_max = 1024;
-
-/// The evaluation steps an expression of a row may take: as a starting value's (§13.1).
-const evaluation_steps_max = limits.evaluation_steps_per_starting_value_max;
-
-/// A cue's or an option's rows, every `ask` waiting in them, and the routines they use.
-const frames_max = 1 + limits.waiting_asks_max + limits.routine_depth_max;
 
 /// `x = v` of `go a(x = v)` or of `start`: the variable's record and its value.
 pub const Setting = struct { variable: u32, value: Value };
 
 /// How a step ended.
 pub const End = enum {
-    /// A cue offers its menu and waits for a pick (§8.5.5).
+    /// A cue or an `ask` offers its menu and waits for a pick (§8.5.5).
     menu,
-    /// `finish` ended the run (§8.10.1).
+    /// A bound waiting routine waits for `resume` (§8.6.4).
+    waiting,
+    /// `finish` ended the run, or an event area's pick (§8.10.1, §4.6.3).
     finished,
     /// Nothing was left to show in the step's area (§8.10.2).
     ran_out,
@@ -99,31 +84,20 @@ pub const Step = struct {
     area: u32,
 };
 
-const FrameKind = enum { cue, option, routine };
-
-const Frame = struct {
-    kind: FrameKind,
-    /// Its rows: the next at `at`, up to `end`.
-    at: u32,
-    end: u32,
-    /// The heap's top for its rows: below it, the words of its arguments.
-    heap_base: u32,
-    /// A routine's arguments, in the run's `parameters`.
-    parameters: Range = .empty,
-};
-
-/// What a row did.
-pub const Done = enum { next, moved, finished };
-
 /// An option of the menu: its record, its title's line in the menu's output, and whether
 /// it can be picked, or is greyed (§8.5.5).
 pub const Offered = struct { option: u32, title: u32, available: bool };
 
-/// The state of a run that isn't the story's: the step's output, its frames and the cues it
-/// played. A save holds none of it but the frames of a waiting `ask` or use (M4.1.11).
+/// A use that waits for `resume` (§8.6.4): its routine's record and its arguments, whose
+/// texts and sets have their words in `heap`.
+pub const Use = struct { routine: u32, arguments: []const Value, heap: *const Heap };
+
+/// The state of a run that isn't the story's: the step's output, its frames, the cues it
+/// played, and the menu or use that waits. A save holds none of it but the frames of a
+/// waiting `ask` or use (M4.1.11).
 pub const Run = struct {
     output: Output,
-    frames: [frames_max]Frame = undefined,
+    frames: [rows.frames_max]rows.Frame = undefined,
     frames_count: u32 = 0,
     /// The arguments of each routine frame, `parameters_max` for each depth.
     parameters: []Value,
@@ -143,6 +117,12 @@ pub const Run = struct {
     waiting: bool = false,
     /// The pick the next step plays, its place in the menu, or `none`.
     picked: u32 = none,
+    /// The use that waits, its arguments, and whether `resume` was called.
+    use_waiting: bool = false,
+    use_routine: u32 = none,
+    use_arguments: []Value,
+    use_arguments_count: u32 = 0,
+    resumed: bool = false,
 
     pub fn carve(carver: *Carver, linked: *const Linked, heap_words: []u64) Run {
         const tables = &linked.tables;
@@ -161,8 +141,9 @@ pub const Run = struct {
             .heap = .{ .words = heap_words },
             .offered = carver.take(Offered, limits.options_offered_per_step_max),
             .menu = .carve_sized(carver, Output.menu_sizes),
+            .use_arguments = carver.take(Value, parameters_max),
         };
-        assert(carver.counting or run.parameters.len == parameters_max * limits.routine_depth_max);
+        assert(carver.counting or run.use_arguments.len == parameters_max);
         return run;
     }
 };
@@ -178,23 +159,23 @@ pub fn start(story: *Story, area: u32, settings: []const Setting, heap: *const H
         const place = setting.variable -% variables.start;
         if (place >= variables.count) return error.NotAreaVariable;
     }
-    const run = &story.run;
-    run.frames_count = 0;
-    run.settings_count = 0;
-    run.heap.top = 0;
-    run.waiting = false;
-    run.picked = none;
+    stop(story);
+    story.run.heap.top = 0;
     state.running = true;
-    try start_visit(story, area, settings, heap);
+    try rows.start_visit(story, area, settings, heap);
     assert(state.area == area);
 }
 
-/// Ends the run, if one is active (§8.2.3).
+/// Ends the run, if one is active (§8.2.3), and every menu and use that waits.
 pub fn stop(story: *Story) void {
+    const run = &story.run;
     story.state.running = false;
-    story.run.frames_count = 0;
-    story.run.waiting = false;
-    story.run.picked = none;
+    run.frames_count = 0;
+    run.settings_count = 0;
+    run.waiting = false;
+    run.picked = none;
+    run.use_waiting = false;
+    run.resumed = false;
     assert(story.idle());
 }
 
@@ -203,6 +184,7 @@ pub fn pick(story: *Story, place: u32) Error!void {
     const state = &story.state;
     const run = &story.run;
     if (!state.running) return error.NoRun;
+    if (run.use_waiting) return error.UseWaiting;
     if (!run.waiting or run.picked != none) return error.NoMenu;
     if (place >= run.offered_count) return error.NoSuchOption;
     const offered = run.offered[place];
@@ -215,150 +197,178 @@ pub fn pick(story: *Story, place: u32) Error!void {
     run.picked = place;
 }
 
-/// Plays one step (§8.5): the pick, if one was taken, then cues until one offers a menu,
-/// or the run ends. A pick ends a step, and its rows begin the next; a fallback taken as if
-/// picked does too, so the call goes on, and always ends at a menu or the run's end.
-pub fn step(story: *Story) Error!Step {
-    const state = &story.state;
+/// Ends the use that waits (§8.6.4): the next step goes on after it.
+pub fn resume_use(story: *Story) Error!void {
     const run = &story.run;
-    if (!state.running) return error.NoRun;
+    if (!story.state.running) return error.NoRun;
+    if (!run.use_waiting or run.resumed) return error.NothingWaits;
+    run.resumed = true;
+}
+
+/// The use that waits for `resume`, if one does.
+pub fn waiting_use(story: *const Story) ?Use {
+    const run = &story.run;
+    if (!run.use_waiting) return null;
+    assert(run.use_routine != none);
+    return .{
+        .routine = run.use_routine,
+        .arguments = run.use_arguments[0..run.use_arguments_count],
+        .heap = &run.heap,
+    };
+}
+
+/// What playing did to the step.
+const Outcome = union(enum) {
+    /// The step ends here: at a menu, a waiting use or the run's end.
+    ended: Step,
+    /// The step goes on at step 1 of §8.5: after a move, or a passage.
+    go_on,
+    /// A pick ended the step: the next one begins with the pick's rows, if it has one.
+    new_step: ?Offered,
+};
+
+/// Plays one step (§8.5): the pick or the resumed use, then cues until one offers a menu, a
+/// use waits, or the run ends.
+pub fn step(story: *Story) Error!Step {
+    const run = &story.run;
+    if (!story.state.running) return error.NoRun;
+    if (run.use_waiting and !run.resumed) return error.UseWaiting;
     if (run.waiting and run.picked == none) return error.PickNeeded;
     run.output.clear();
-    var pending: ?Offered = null;
+    var outcome: Outcome = .{ .new_step = null };
     if (run.picked != none) {
-        pending = run.offered[run.picked];
+        const offered = run.offered[run.picked];
         run.picked = none;
         run.waiting = false;
+        // An `ask`'s pick goes on in the step it interrupted (§8.6.2).
+        outcome = if (run.frames_count > 0) try play_pick(story, offered) else .{
+            .new_step = offered,
+        };
+    } else if (run.resumed) {
+        run.resumed = false;
+        run.use_waiting = false;
+        run.heap.top = run.frames[run.frames_count - 1].heap_base;
+        outcome = try after_rows(story, try rows.run_rows(story));
     }
-    for (0..fallbacks_per_call_max) |_| {
-        @memset(run.played, false);
-        run.plays = 0;
-        if (pending) |offered| {
-            pending = null;
-            switch (try play_pick(story, offered)) {
-                .finished => return end_run(story, .finished),
-                // A move goes on in the new area (§8.5.2).
-                .moved => {},
-                .next => if (!offered.available) {
-                    // The same menu waits again (§8.5.6.2).
-                    run.waiting = true;
-                    return .{ .end = .menu, .area = state.area };
-                } else if (story.linked.tables.areas[state.area].flags.event) {
-                    return end_run(story, .finished);
-                },
-            }
-        }
-        switch (try play_step(story)) {
+    for (0..2 * fallbacks_per_call_max) |_| {
+        outcome = switch (outcome) {
             .ended => |ended| return ended,
-            .fallback => |option| pending = .{ .option = option, .title = none, .available = true },
-        }
+            .go_on => try play_step(story),
+            .new_step => |pending| new_step: {
+                @memset(run.played, false);
+                run.plays = 0;
+                const offered = pending orelse break :new_step try play_step(story);
+                break :new_step try play_pick(story, offered);
+            },
+        };
     }
     return error.StepLimit;
 }
 
-fn end_run(story: *Story, end: End) Step {
-    assert(end != .menu);
+fn end_run(story: *Story, end: End) Outcome {
+    assert(end == .finished or end == .ran_out);
     stop(story);
-    return .{ .end = end, .area = story.state.area };
+    return .{ .ended = .{ .end = end, .area = story.state.area } };
 }
 
-const Played = union(enum) {
-    ended: Step,
-    /// A fallback taken as if picked: its record.
-    fallback: u32,
-};
-
-/// Plays cues from step 1 of §8.5 until a menu waits, the run ends, or a fallback is taken
-/// as if picked, which ends the step.
-fn play_step(story: *Story) Error!Played {
-    const state = &story.state;
+/// Plays cues from step 1 of §8.5 until a menu or a use waits, the run ends, or a pick ends
+/// the step.
+fn play_step(story: *Story) Error!Outcome {
     const run = &story.run;
     for (0..limits.cues_played_per_step_max + 1) |_| {
-        const cue = try find_cue(story) orelse return .{ .ended = end_run(story, .ran_out) };
+        const cue = try find_cue(story) orelse return end_run(story, .ran_out);
         if (run.plays == limits.cues_played_per_step_max) return error.CueLimit;
         run.plays += 1;
-        switch (try play_cue(story, cue)) {
-            .finished => return .{ .ended = end_run(story, .finished) },
-            .moved => continue,
-            .next => {},
-        }
-        const offers = story.linked.tables.cues[cue].offers;
-        const fallback = try options.collect(story, offers);
-        if (run.offered_count > 0) {
-            run.waiting = true;
-            return .{ .ended = .{ .end = .menu, .area = state.area } };
-        }
-        // With nothing collected, the cue was a passage (§8.5.3).
-        if (fallback == none) continue;
-        if (state.pick == limits.picks_per_story_max) return error.PickLimit;
-        state.pick += 1;
-        options.count_pick(story, fallback);
-        return .{ .fallback = fallback };
+        const outcome = try play_cue(story, cue);
+        if (outcome != .go_on) return outcome;
     }
     unreachable;
 }
 
 /// A pick's rows (§8.5.6): a greyed option's refusal, or a `say` option's title, then the
 /// option's rows.
-fn play_pick(story: *Story, offered: Offered) Error!Done {
+fn play_pick(story: *Story, offered: Offered) Error!Outcome {
     const option = story.linked.tables.options[offered.option];
     if (!offered.available) {
         assert(option.flags.refusal);
-        return play_rows(story, .option, option.refusal);
+        const done = try rows.play_rows(story, .refusal, offered.option, option.refusal);
+        return after_rows(story, done);
     }
     if (option.flags.say and option.flags.title) {
-        var environment = environment_of(story, null);
+        var environment = rows.environment_of(story, null);
         try story.run.output.copy_line(&environment, &story.run.menu, offered.title);
     }
-    return play_option(story, offered.option);
+    return after_rows(story, try rows.play_rows(story, .option, offered.option, option.rows));
 }
 
-fn play_option(story: *Story, option: u32) Error!Done {
-    const rows = story.linked.tables.options[option].rows;
-    return play_rows(story, .option, rows);
+/// What goes on after rows (§8.5.2, §8.6.2): when they all end, for a cue's own rows its
+/// menu (§8.5.3), and for an option's the step's end (§8.5.6.3).
+fn after_rows(story: *Story, done: rows.Done) Error!Outcome {
+    const run = &story.run;
+    const area = story.state.area;
+    switch (done) {
+        .finished => return end_run(story, .finished),
+        .moved => return .go_on,
+        .waits => {
+            const end: End = if (run.use_waiting) .waiting else .menu;
+            return .{ .ended = .{ .end = end, .area = area } };
+        },
+        .refused => {
+            // The same menu waits again (§8.5.6.2); an `ask` stays waiting.
+            run.waiting = true;
+            return .{ .ended = .{ .end = .menu, .area = area } };
+        },
+        .next => {},
+    }
+    const first = run.frames[0];
+    switch (first.kind) {
+        .cue => return after_cue(story, first.record),
+        .option => {
+            if (story.linked.tables.areas[area].flags.event) return end_run(story, .finished);
+            return .{ .new_step = null };
+        },
+        .refusal, .routine => unreachable,
+    }
 }
 
-/// Runs `rows` as a frame of their own, and every frame they push.
-fn play_rows(story: *Story, kind: FrameKind, rows: CodeRange) Error!Done {
-    assert(story.run.frames_count == 0);
-    if (rows.count == 0) return .next;
-    try push_frame(story, .{
-        .kind = kind,
-        .at = rows.start,
-        .end = rows.start + rows.count,
-        .heap_base = 0,
-    });
-    return run_rows(story);
-}
-
-/// A visit's start (§8.2.2): the area becomes current, its visit number goes up, its
-/// variables are worked out from their starting values in written order, then `settings`
-/// are applied.
-fn start_visit(story: *Story, area: u32, settings: []const Setting, heap: *const Heap) Error!void {
+/// After a cue's rows (§8.5.3–5): its menu if it has one, else a fallback taken as if
+/// picked, else play goes on.
+fn after_cue(story: *Story, cue: u32) Error!Outcome {
+    const run = &story.run;
     const state = &story.state;
-    const linked = story.linked;
-    state.area = area;
-    state.areas[area].visits += 1;
-    state.areas[area].visit_pick = state.pick;
-    const variables = linked.tables.areas[area].variables;
-    for (variables.start..variables.start + variables.count) |variable| {
-        // The starting value's words go above the settings', which the run's heap keeps.
-        var heap_now: Heap = .{ .words = story.run.heap.words, .top = story.run.heap.top };
-        var evaluator: evaluate.Evaluator(StartingEnv) = .init(
-            &story.starting,
-            &heap_now,
-            story.starting.buffers.stack,
-            story.starting.buffers.ends,
-            limits.evaluation_steps_per_starting_value_max,
-        );
-        const code = linked.tables.variables[variable].value;
-        const value = try evaluator.run(.{ .start = code.start, .count = code.count });
-        try state.store(linked.variable_kinds, @intCast(variable), value, &heap_now);
+    const offers = story.linked.tables.cues[cue].offers;
+    const fallback = try options.collect(story, offers);
+    if (run.offered_count > 0) {
+        run.waiting = true;
+        return .{ .ended = .{ .end = .menu, .area = state.area } };
     }
-    for (settings) |setting| {
-        try state.store(linked.variable_kinds, setting.variable, setting.value, heap);
+    // With nothing collected, the cue was a passage (§8.5.3).
+    if (fallback == none) return .go_on;
+    if (state.pick == limits.picks_per_story_max) return error.PickLimit;
+    state.pick += 1;
+    options.count_pick(story, fallback);
+    return .{ .new_step = .{ .option = fallback, .title = none, .available = true } };
+}
+
+/// Plays `cue` (§8.5.2): its history, then its rows if they are due, then what follows.
+fn play_cue(story: *Story, cue: u32) Error!Outcome {
+    const state = &story.state;
+    const record = story.linked.tables.cues[cue];
+    const due = rows_due(story, cue);
+    const visits = state.areas[state.area].visits;
+    const history = &state.cues[cue];
+    history.count += 1;
+    history.last_pick = state.pick;
+    if (history.visit == visits) {
+        history.visit_count += 1;
+    } else {
+        history.visit = visits;
+        history.visit_count = 1;
     }
-    assert(state.areas[area].visits > 0);
+    story.run.played[cue] = true;
+    if (!due) return after_cue(story, cue);
+    history.rows_visit = visits;
+    return after_rows(story, try rows.play_rows(story, .cue, cue, record.rows));
 }
 
 /// The cue that plays next (§8.4), or null if the area has nothing left to show.
@@ -451,214 +461,9 @@ fn needs_hold(story: *Story, conditions: Range) Error!bool {
         if (condition.kind_of() != .needs) continue;
         const top = story.run.heap.top;
         defer story.run.heap.top = top;
-        const result = try evaluate_values(story, null, condition.code);
+        const result = try rows.evaluate_values(story, null, condition.code);
         assert(result.len == 1);
         if (!try operators.truth_of(result[0])) return false;
     }
     return true;
-}
-
-/// Plays `cue` (§8.5.2): its history, then its rows if they are due.
-fn play_cue(story: *Story, cue: u32) Error!Done {
-    const state = &story.state;
-    const record = story.linked.tables.cues[cue];
-    const due = rows_due(story, cue);
-    const visits = state.areas[state.area].visits;
-    const history = &state.cues[cue];
-    history.count += 1;
-    history.last_pick = state.pick;
-    if (history.visit == visits) {
-        history.visit_count += 1;
-    } else {
-        history.visit = visits;
-        history.visit_count = 1;
-    }
-    story.run.played[cue] = true;
-    if (!due) return .next;
-    history.rows_visit = visits;
-    return play_rows(story, .cue, record.rows);
-}
-
-fn push_frame(story: *Story, frame: Frame) Error!void {
-    const run = &story.run;
-    if (run.frames_count == frames_max) return error.DepthLimit;
-    assert(frame.at <= frame.end);
-    run.frames[run.frames_count] = frame;
-    run.frames_count += 1;
-}
-
-/// Runs the rows of the frames, up to the end of the first or a move.
-fn run_rows(story: *Story) Error!Done {
-    const run = &story.run;
-    assert(run.frames_count > 0);
-    for (0..rows_per_step_max) |_| {
-        if (run.frames_count == 0) return .next;
-        const frame = &run.frames[run.frames_count - 1];
-        if (frame.at == frame.end) {
-            run.frames_count -= 1;
-            const count = run.frames_count;
-            run.heap.top = if (count == 0) 0 else run.frames[count - 1].heap_base;
-            continue;
-        }
-        const done = try run_row(story, frame);
-        if (done != .next) return done;
-    }
-    return error.StepLimit;
-}
-
-/// The row at `frame.at`: its expressions, then its opcode.
-fn run_row(story: *Story, frame: *Frame) Error!Done {
-    const tables = &story.linked.tables;
-    var at = frame.at;
-    while (!is_row(tables.code_opcodes[at])) : (at += 1) assert(at + 1 < frame.end);
-    const expressions: CodeRange = .{ .start = frame.at, .count = at - frame.at };
-    const given = try evaluate_values(story, frame, expressions);
-    const opcode: Opcode = @fromBackingInt(@intCast(tables.code_opcodes[at]));
-    const operand = tables.code_operands[at];
-    frame.at = at + 1;
-    const run = &story.run;
-    switch (opcode) {
-        .say, .tag => {
-            assert(given.len == 0);
-            var environment = environment_of(story, frame);
-            if (opcode == .say) {
-                try run.output.say(&environment, operand);
-            } else {
-                try run.output.tag(&environment, operand);
-            }
-        },
-        .store => {
-            const target: Target = @bitCast(operand);
-            assert(target.kind == .variable and given.len == 1);
-            const kinds = story.linked.variable_kinds;
-            try story.state.store(kinds, target.index, given[0], &run.heap);
-        },
-        .jump => frame.at = operand,
-        .jump_if_false => {
-            assert(given.len == 1);
-            if (!try operators.truth_of(given[0])) frame.at = operand;
-        },
-        .run => try use_routine(story, operand, given),
-        .run_builtin => try use_builtin(story, @bitCast(operand), given),
-        .setting => {
-            const target: Target = @bitCast(operand);
-            assert(target.kind == .variable and given.len == 1);
-            if (run.settings_count == run.settings.len) return error.NotAreaVariable;
-            run.settings[run.settings_count] = .{ .variable = target.index, .value = given[0] };
-            run.settings_count += 1;
-            // Its value's words stay until the move.
-            return .next;
-        },
-        .go => return move(story, operand),
-        .finish => return .finished,
-        // An `ask` waits with M4.1.6.
-        .ask => unreachable,
-        else => unreachable,
-    }
-    assert(frame.at <= frame.end);
-    run.heap.top = frame.heap_base;
-    return .next;
-}
-
-fn is_row(byte: u8) bool {
-    const opcode: Opcode = @fromBackingInt(@intCast(byte));
-    return switch (opcode) {
-        .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask => true,
-        // A row group's jumps; an expression's are the `_or_pop` ones.
-        .jump, .jump_if_false => true,
-        else => false,
-    };
-}
-
-/// The values `code` leaves, worked out for `frame`'s rows, or outside any for null. They
-/// stay in the evaluator's stack until the next evaluation.
-fn evaluate_values(story: *Story, frame: ?*const Frame, code: CodeRange) Error![]const Value {
-    var environment = environment_of(story, frame);
-    return evaluate_in(story, &environment, code);
-}
-
-/// The values `code` leaves, worked out in `environment`, as `evaluate_values`.
-pub fn evaluate_in(
-    story: *Story,
-    environment: *Environment,
-    code: CodeRange,
-) Error![]const Value {
-    if (code.count == 0) return &.{};
-    var evaluator: evaluate.Evaluator(Environment) = .init(
-        environment,
-        &story.run.heap,
-        story.starting.buffers.stack,
-        story.starting.buffers.ends,
-        evaluation_steps_max,
-    );
-    evaluator.parameters = environment.parameters;
-    return evaluator.run_values(.{ .start = code.start, .count = code.count });
-}
-
-/// The environment `frame`'s rows read: the current area's stream, and its arguments.
-pub fn environment_of(story: *Story, frame: ?*const Frame) Environment {
-    const run = &story.run;
-    assert(story.state.area != none);
-    const parameters: Range = if (frame) |given| given.parameters else .empty;
-    return .{
-        .story = story,
-        .stream = &story.state.streams[story.state.area],
-        .heap_base = run.heap.top,
-        .parameters = run.parameters[parameters.start..][0..parameters.count],
-    };
-}
-
-/// `name(args)` (§5.4): a bound extern routine is the host's; else its rows run, if it has
-/// any, as a frame of their own, which keeps its arguments.
-fn use_routine(story: *Story, operand: u32, given: []const Value) Error!void {
-    const target: Target = @bitCast(operand);
-    assert(target.kind == .routine);
-    const routine = story.linked.tables.routines[target.index];
-    assert(given.len == routine.parameters_count);
-    const run = &story.run;
-    if (story.routines_bound[target.index]) {
-        const call = story.host.call_routine.?;
-        call(story.host.context, story, target.index, given, &run.heap);
-        return;
-    }
-    if (!routine.flags.body) return;
-    var depth: u32 = 0;
-    for (run.frames[0..run.frames_count]) |frame| depth += @intFromBool(frame.kind == .routine);
-    if (depth == limits.routine_depth_max) return error.DepthLimit;
-    const parameters: Range = .{
-        .start = depth * run.parameters_max,
-        .count = @intCast(given.len),
-    };
-    @memcpy(run.parameters[parameters.start..][0..parameters.count], given);
-    try push_frame(story, .{
-        .kind = .routine,
-        .at = routine.body.start,
-        .end = routine.body.start + routine.body.count,
-        .heap_base = run.heap.top,
-        .parameters = parameters,
-    });
-}
-
-/// `@seed_random(n)` seeds every stream (§8.13.2); `@reset` comes with M4.1.9.
-fn use_builtin(story: *Story, call: BuiltinCall, given: []const Value) Error!void {
-    assert(call.arguments == given.len);
-    const name = core.builtins.builtins[call.builtin].name;
-    assert(std.mem.eql(u8, name, "@seed_random"));
-    assert(given.len == 1);
-    if (given[0] != .whole) return error.TypeMismatch;
-    story.seed(given[0].whole);
-}
-
-/// `go a(…)` (§5.5): it ends every frame, and a visit of `a` starts with the settings
-/// worked out before it.
-fn move(story: *Story, operand: u32) Error!Done {
-    const target: Target = @bitCast(operand);
-    assert(target.kind == .area);
-    const run = &story.run;
-    run.frames_count = 0;
-    const settings = run.settings[0..run.settings_count];
-    run.settings_count = 0;
-    try start_visit(story, target.index, settings, &run.heap);
-    run.heap.top = 0;
-    return .moved;
 }

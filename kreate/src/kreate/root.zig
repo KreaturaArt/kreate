@@ -2,7 +2,7 @@
 //! as `kreate` and makes a `Story` from a linked story. So far a new story state, its
 //! variables at their starting values (M4.1.1), the environment that evaluates code on it
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
-//! and menus and picks (M4.1.5).
+//! menus and picks (M4.1.5), and asks and waiting uses (M4.1.6).
 
 const compiler = @import("compiler");
 
@@ -16,6 +16,7 @@ pub const streams = @import("streams.zig");
 pub const output = @import("output.zig");
 pub const run = @import("run.zig");
 pub const options = @import("options.zig");
+pub const rows = @import("rows.zig");
 
 test {
     _ = state;
@@ -25,10 +26,12 @@ test {
     _ = output;
     _ = run;
     _ = options;
+    _ = rows;
     _ = @import("story.zig");
     _ = @import("story_test.zig");
     _ = @import("environment_test.zig");
     _ = @import("output_test.zig");
     _ = @import("run_test.zig");
     _ = @import("options_test.zig");
+    _ = @import("ask_test.zig");
 }
