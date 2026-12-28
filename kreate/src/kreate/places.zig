@@ -17,10 +17,8 @@ const compiler = @import("compiler");
 
 const Opcode = core.code.Opcode;
 const Linked = compiler.story_linked.Linked;
-const Tree = compiler.story_tree.Tree;
 const CodeRange = compiler.unit.unit_tables.CodeRange;
 const Range = compiler.unit.unit_tables.Range;
-const StringId = compiler.unit.StringId;
 const Carver = compiler.memory_carver.Carver;
 
 pub const none = std.math.maxInt(u32);
@@ -145,56 +143,5 @@ fn folder_of_position(linked: *const Linked, position: u32) u32 {
     return linked.tree.file_folders[unit.file];
 }
 
-/// The names a declaration's path is made of: its folders' from the root's down, then its
-/// scopes', then its own.
-pub const Path = struct {
-    names: [path_names_max]StringId = undefined,
-    count: u32 = 0,
-
-    /// Folders as deep as they go, then an area, a cue and an option, or a character and its
-    /// side cue's option.
-    pub const path_names_max = limits.folder_depth_max + 4;
-    /// The bytes of a path's text: its names, each at most a line token long, and the dots.
-    pub const bytes_max = path_names_max * (limits.line_token_bytes_max + 1);
-
-    pub fn of(tree: *const Tree, declaration: u32) Path {
-        var path: Path = .{};
-        var scopes: [4]u32 = undefined;
-        var scopes_count: u32 = 0;
-        var scope = declaration;
-        while (scope != none) : (scope = tree.declarations[scope].scope) {
-            assert(scopes_count < scopes.len);
-            scopes[scopes_count] = scope;
-            scopes_count += 1;
-        }
-        var folders: [limits.folder_depth_max + 1]u32 = undefined;
-        var folders_count: u32 = 0;
-        var folder = tree.declarations[declaration].folder;
-        while (tree.folders[folder].parent != none) : (folder = tree.folders[folder].parent) {
-            assert(folders_count < folders.len);
-            folders[folders_count] = folder;
-            folders_count += 1;
-        }
-        for (0..folders_count) |back| {
-            const name = tree.folders[folders[folders_count - 1 - back]].name;
-            path.names[path.count] = name;
-            path.count += 1;
-        }
-        for (0..scopes_count) |back| {
-            const name = tree.declarations[scopes[scopes_count - 1 - back]].name;
-            path.names[path.count] = name;
-            path.count += 1;
-        }
-        assert(path.count >= 1 and path.count <= path_names_max);
-        return path;
-    }
-
-    /// The path as text, names joined by `.`: `market.square.quarrel`.
-    pub fn write(path: *const Path, tree: *const Tree, writer: *std.Io.Writer) !void {
-        assert(path.count >= 1);
-        for (path.names[0..path.count], 0..) |name, index| {
-            if (index > 0) try writer.writeAll(".");
-            try writer.writeAll(tree.strings.get(name));
-        }
-    }
-};
+/// The names a declaration's path is made of (compiler's story_state_keys.zig).
+pub const Path = compiler.story_state_keys.Path;
