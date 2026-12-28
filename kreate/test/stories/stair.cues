@@ -1,0 +1,37 @@
+area depths.bell_room at depths/depths.krt:8:6
+  cue bell at depths/depths.krt:10:5
+    do at depths/depths.krt:14:5
+      needs at depths/depths.krt:15:9
+    do at depths/depths.krt:18:5
+    do at depths/depths.krt:22:5
+area depths.hidden_door at depths/depths.krt:30:6
+  cue below once at depths/depths.krt:32:5
+area shallows.sunken_chapel at shallows/shallows.krt:20:6
+  cue altar at shallows/shallows.krt:23:5
+    do at shallows/shallows.krt:26:5
+      wants at shallows/shallows.krt:27:9
+    do at shallows/shallows.krt:34:5
+area shallows.mirror_pool at shallows/shallows.krt:46:6
+  cue surface at shallows/shallows.krt:48:5
+    do at shallows/shallows.krt:51:5
+    do at shallows/shallows.krt:57:5
+area shallows.wager_pit at shallows/shallows.krt:65:6
+  cue pit at shallows/shallows.krt:67:5
+    say at shallows/shallows.krt:70:5
+    do at shallows/shallows.krt:85:5
+area bark shallows.brute_taunts at shallows/shallows.krt:102:6
+  cue taunt at shallows/shallows.krt:104:5
+area morrow_greets at story.krt:84:6
+  cue greets at story.krt:86:5
+    do at story.krt:94:5
+    do at story.krt:97:5
+    do at story.krt:100:5
+      needs at story.krt:101:9
+area attempt_over at story.krt:113:6
+  cue record again at story.krt:116:5
+on talk in shallows.brute at shallows/shallows.krt:99:8
+  area shallows.brute_taunts
+on happen(.attempt_begins) at story.krt:82:4
+  area morrow_greets
+on happen(.attempt_ended) at story.krt:111:4
+  area attempt_over

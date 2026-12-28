@@ -1,0 +1,70 @@
+area lighthouse at 03_lighthouse_night.krt:125:6
+  cue intro at 03_lighthouse_night.krt:128:5
+  cue tick again at 03_lighthouse_night.krt:135:5
+    needs at 03_lighthouse_night.krt:136:5
+  cue rescue at 03_lighthouse_night.krt:141:5
+    needs at 03_lighthouse_night.krt:142:5
+    needs at 03_lighthouse_night.krt:143:5
+    needs at 03_lighthouse_night.krt:144:5
+  cue dawn at 03_lighthouse_night.krt:151:5
+    needs at 03_lighthouse_night.krt:152:5
+  cue kitchen again at 03_lighthouse_night.krt:170:5
+    needs at 03_lighthouse_night.krt:171:5
+    with lighthouse.company
+    with lighthouse.mara
+    with lighthouse.tobin
+    with lighthouse.exits
+    do at 03_lighthouse_night.krt:177:5
+      needs at 03_lighthouse_night.krt:178:9
+    do at 03_lighthouse_night.krt:183:5
+      needs at 03_lighthouse_night.krt:184:9
+  cue stairs again at 03_lighthouse_night.krt:190:5
+    needs at 03_lighthouse_night.krt:191:5
+    with lighthouse.company
+    with lighthouse.mara
+    with lighthouse.tobin
+    with lighthouse.exits
+    do listened at 03_lighthouse_night.krt:199:5
+  cue lamp_room again at 03_lighthouse_night.krt:204:5
+    needs at 03_lighthouse_night.krt:205:5
+    with lighthouse.company
+    with lighthouse.mara
+    with lighthouse.tobin
+    with lighthouse.exits
+    do at 03_lighthouse_night.krt:215:5
+      needs at 03_lighthouse_night.krt:216:9
+      needs at 03_lighthouse_night.krt:217:9
+    do at 03_lighthouse_night.krt:220:5
+      needs at 03_lighthouse_night.krt:221:9
+      needs at 03_lighthouse_night.krt:222:9
+  cue gallery again at 03_lighthouse_night.krt:226:5
+    needs at 03_lighthouse_night.krt:227:5
+    with lighthouse.company
+    with lighthouse.mara
+    with lighthouse.tobin
+    with lighthouse.exits
+    do at 03_lighthouse_night.krt:233:5
+      needs at 03_lighthouse_night.krt:234:9
+    do look at 03_lighthouse_night.krt:241:5
+      needs at 03_lighthouse_night.krt:242:9
+  cue company side again at 03_lighthouse_night.krt:260:5
+    needs at 03_lighthouse_night.krt:261:5
+  cue mara side at 03_lighthouse_night.krt:265:5
+    needs at 03_lighthouse_night.krt:266:5
+    do at 03_lighthouse_night.krt:268:5
+      needs at 03_lighthouse_night.krt:269:9
+      needs at 03_lighthouse_night.krt:270:9
+    do at 03_lighthouse_night.krt:274:5
+      needs at 03_lighthouse_night.krt:275:9
+      needs at 03_lighthouse_night.krt:276:9
+    do at 03_lighthouse_night.krt:280:5
+  cue tobin side at 03_lighthouse_night.krt:286:5
+    needs at 03_lighthouse_night.krt:287:5
+    do at 03_lighthouse_night.krt:290:5
+    do at 03_lighthouse_night.krt:295:5
+      needs at 03_lighthouse_night.krt:296:9
+  cue exits side at 03_lighthouse_night.krt:300:5
+    do at 03_lighthouse_night.krt:301:5
+      needs at 03_lighthouse_night.krt:302:9
+    do at 03_lighthouse_night.krt:305:5
+      needs at 03_lighthouse_night.krt:306:9

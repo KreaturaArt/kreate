@@ -1,0 +1,15 @@
+area stall at 00_showcase.krt:41:6
+  cue greet once at 00_showcase.krt:44:9
+    do at 00_showcase.krt:63:9
+    with wren.aside
+area square at 00_showcase.krt:69:6
+  cue noise at 00_showcase.krt:71:9
+area bark crowd at 00_showcase.krt:76:6
+  cue call at 00_showcase.krt:77:9
+on enter(gate) at 00_showcase.krt:28:4
+  area stall
+  area square
+on use(Spice) in wren at 00_showcase.krt:34:8
+  area stall
+on near in wren at 00_showcase.krt:35:8
+  area crowd

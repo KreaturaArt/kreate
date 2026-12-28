@@ -1,0 +1,35 @@
+area harbour at 01_last_ferry.krt:35:6
+  cue dusk once at 01_last_ferry.krt:40:5
+  cue booth again at 01_last_ferry.krt:50:5
+    do at 01_last_ferry.krt:53:5
+    do wander at 01_last_ferry.krt:60:5
+    do at 01_last_ferry.krt:66:5
+      needs at 01_last_ferry.krt:67:9
+area pier at 01_last_ferry.krt:77:6
+  cue walk at 01_last_ferry.krt:80:5
+  cue look at 01_last_ferry.krt:85:5
+    do gulls at 01_last_ferry.krt:86:5
+    do at 01_last_ferry.krt:89:5
+      needs at 01_last_ferry.krt:90:9
+    do fallback at 01_last_ferry.krt:94:5
+area clerk at 01_last_ferry.krt:101:6
+  cue counter again at 01_last_ferry.krt:104:5
+    do ticket at 01_last_ferry.krt:109:5
+    say at 01_last_ferry.krt:133:5
+    say at 01_last_ferry.krt:136:5
+      needs at 01_last_ferry.krt:137:9
+area boarding at 01_last_ferry.krt:146:6
+  cue gangway once at 01_last_ferry.krt:150:5
+  cue rail at 01_last_ferry.krt:158:5
+    do at 01_last_ferry.krt:161:5
+    do at 01_last_ferry.krt:166:5
+    do at 01_last_ferry.krt:169:5
+      needs at 01_last_ferry.krt:170:9
+area below at 01_last_ferry.krt:177:6
+  cue cabin at 01_last_ferry.krt:180:5
+    do at 01_last_ferry.krt:183:5
+    do at 01_last_ferry.krt:190:5
+area arrive at 01_last_ferry.krt:196:6
+  cue docking at 01_last_ferry.krt:198:5
+    do at 01_last_ferry.krt:208:5
+    do at 01_last_ferry.krt:211:5

@@ -11,6 +11,7 @@ const story_types = @import("story_types.zig");
 const story_starting = @import("story_starting.zig");
 const story_link = @import("story_link.zig");
 const story_dump_linked = @import("story_dump_linked.zig");
+const story_cue_table = @import("story_cue_table.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -56,6 +57,7 @@ const Outputs = struct {
     types: ?*std.Io.Writer = null,
     values: ?*std.Io.Writer = null,
     linked: ?*std.Io.Writer = null,
+    cues: ?*std.Io.Writer = null,
 };
 
 fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
@@ -75,6 +77,9 @@ fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
     }
     if (outputs.linked) |writer| {
         if (linking.story) |*story| try story_dump_linked.write(story, writer);
+    }
+    if (outputs.cues) |writer| {
+        if (linking.story) |*story| try story_cue_table.write_table(story, writer);
     }
     const writer = outputs.values orelse return;
     // Starting values are worked out only for a story that links.
@@ -131,3 +136,17 @@ pub fn linked_text(entries: []const Entry) ![]const u8 {
 
 var linked_buffer: [1024 * 1024]u8 = undefined;
 var linked_text_buffer: [1024 * 1024 + 64 * 1024]u8 = undefined;
+
+/// Links `entries`, and writes the cue table after the diagnostics, if any.
+pub fn cue_table_text(entries: []const Entry) ![]const u8 {
+    const allocator = testing.allocator;
+    const import_memory = try aligned(story_import.memory_bytes(entries));
+    defer allocator.free(import_memory);
+    var imported = story_import.import(entries, import_memory);
+    var writer: std.Io.Writer = .fixed(&linked_text_buffer);
+    var cues: std.Io.Writer = .fixed(&linked_buffer);
+    if (!imported.failed()) try check_imported(&imported, .{ .cues = &cues });
+    try imported.sink.write(&writer);
+    try writer.writeAll(cues.buffered());
+    return writer.buffered();
+}

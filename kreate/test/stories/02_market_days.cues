@@ -1,0 +1,28 @@
+area morning at 02_market_days.krt:128:6
+  cue start once at 02_market_days.krt:131:5
+  cue bell at 02_market_days.krt:136:5
+area next_customer at 02_market_days.krt:158:6
+  cue ned at 02_market_days.krt:160:5
+  cue pip at 02_market_days.krt:164:5
+  cue lady_ash at 02_market_days.krt:168:5
+area customer at 02_market_days.krt:177:6
+  cue greet at 02_market_days.krt:185:5
+  cue talk again at 02_market_days.krt:198:5
+    do at 02_market_days.krt:207:5
+    do haggled at 02_market_days.krt:215:5
+      needs at 02_market_days.krt:216:9
+    do at 02_market_days.krt:222:5
+      needs at 02_market_days.krt:223:9
+    do at 02_market_days.krt:234:5
+      needs at 02_market_days.krt:235:9
+    do at 02_market_days.krt:240:5
+area sold_out at 02_market_days.krt:247:6
+  cue crate at 02_market_days.krt:249:5
+area evening at 02_market_days.krt:258:6
+  cue tally at 02_market_days.krt:260:5
+area ending at 02_market_days.krt:287:6
+  cue good_ending at 02_market_days.krt:289:5
+    needs at 02_market_days.krt:290:5
+  cue fair_ending at 02_market_days.krt:300:5
+    needs at 02_market_days.krt:301:5
+  cue poor_ending at 02_market_days.krt:306:5

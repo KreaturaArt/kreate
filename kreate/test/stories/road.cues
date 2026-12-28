@@ -1,0 +1,40 @@
+area run_begins at story.krt:60:6
+  cue begin again at story.krt:62:5
+area bark arrival at story.krt:77:6
+  cue first_rest once at story.krt:80:5
+    needs at story.krt:81:5
+  cue fight at story.krt:86:5
+    needs at story.krt:87:5
+  cue boss at story.krt:92:5
+    needs at story.krt:93:5
+  cue elsewhere at story.krt:97:5
+area bark sacrifice at story.krt:108:6
+  cue first once at story.krt:111:5
+  cue any at story.krt:115:5
+area run_lost at story.krt:125:6
+  cue lost again at story.krt:127:5
+area trail.toll_bridge at trail/trail.krt:9:6
+  cue bridge at trail/trail.krt:11:5
+    do at trail/trail.krt:14:5
+      wants at trail/trail.krt:15:9
+    do at trail/trail.krt:19:5
+area trail.drowned_shrine at trail/trail.krt:26:6
+  cue altar at trail/trail.krt:28:5
+    do at trail/trail.krt:31:5
+    do at trail/trail.krt:34:5
+area trail.card_reader at trail/trail.krt:40:6
+  cue stranger at trail/trail.krt:42:5
+    do at trail/trail.krt:46:5
+    do at trail/trail.krt:49:5
+area trail.campfire at trail/trail.krt:54:6
+  cue fire at trail/trail.krt:56:5
+    do at trail/trail.krt:59:5
+    do at trail/trail.krt:61:5
+on happen(.run_begins) at story.krt:58:4
+  area run_begins
+on happen(.node_entered) at story.krt:75:4
+  area arrival
+on happen(.card_sacrificed) at story.krt:106:4
+  area sacrifice
+on happen(.run_lost) at story.krt:123:4
+  area run_lost
