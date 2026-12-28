@@ -8,7 +8,8 @@
 //!    starting value may reach (story_forms.zig, story_routines.zig, story_answers.zig,
 //!    story_reach.zig);
 //! 3. the data files read again (story_documents.zig), and the paths into them and for the
-//!    host followed (story_paths.zig, story_references.zig);
+//!    host followed (story_paths.zig, story_references.zig); the tool files read and
+//!    checked (story_tools.zig);
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
 //!    `@field` and the typed arguments checked, and the areas that answer an event with data
 //!    (story_paths.zig, story_keys.zig, story_event_data.zig);
@@ -29,6 +30,7 @@ const story_answers = @import("story_answers.zig");
 const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
 const story_event_data = @import("story_event_data.zig");
+const story_tools = @import("story_tools.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
@@ -47,6 +49,7 @@ pub const Linking = struct {
     documents: story_documents.Documents,
     ends: []const PathEnd,
     types: []const story_types.Type,
+    tools: story_tools.Tools,
     /// The story, when no step reported a diagnostic.
     story: ?story_linked.Linked,
 };
@@ -61,6 +64,7 @@ const Sizes = struct {
     answers: u64,
     reach: u64,
     documents: u64,
+    tools: u64,
     resolutions: u32,
     types: u64,
     keys: u64,
@@ -80,6 +84,7 @@ const Sizes = struct {
             .answers = story_answers.memory_bytes(imported),
             .reach = story_reach.memory_bytes(imported, declarations),
             .documents = story_documents.memory_bytes_max(imported),
+            .tools = story_tools.memory_bytes(imported),
             .resolutions = resolutions,
             .types = story_types.memory_bytes(imported, declarations),
             .keys = story_keys.memory_bytes(imported),
@@ -99,6 +104,7 @@ const Sizes = struct {
             .answers = carver.take_aligned_bytes(sizes.answers),
             .reach = carver.take_aligned_bytes(sizes.reach),
             .documents = carver.take_aligned_bytes(sizes.documents),
+            .tools = carver.take_aligned_bytes(sizes.tools),
             .ends = carver.take(PathEnd, sizes.resolutions),
             .types = carver.take_aligned_bytes(sizes.types),
             .keys = carver.take_aligned_bytes(sizes.keys),
@@ -119,6 +125,7 @@ const Memory = struct {
     answers: Bytes,
     reach: Bytes,
     documents: Bytes,
+    tools: Bytes,
     ends: []PathEnd,
     types: Bytes,
     keys: Bytes,
@@ -175,6 +182,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     const documents = story_documents.read(imported, &tree, parts.documents);
     story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);
     story_references.check(imported, &tree, &documents, sink);
+    const tools = story_tools.check(imported, &tree, parts.tools, sink);
     const types = story_types.work_out(
         imported,
         &tree,
@@ -203,6 +211,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
         .documents = documents,
         .ends = parts.ends,
         .types = types,
+        .tools = tools,
         .story = null,
     };
     if (sink.total() > total_before) return result;

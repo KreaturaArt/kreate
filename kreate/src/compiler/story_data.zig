@@ -97,7 +97,7 @@ pub fn is_enum_schema(files: []const File, file: File) bool {
 }
 
 /// The file at `path`, in the sorted listing.
-fn find_file(files: []const File, path: []const u8) ?u32 {
+pub fn find_file(files: []const File, path: []const u8) ?u32 {
     var low: usize = 0;
     var high: usize = files.len;
     while (low < high) {
@@ -224,13 +224,14 @@ fn read_data_file(state: *State, data_file: story_tree.DataFile) ?Read {
     var diagnostic: kreate_data.Diagnostic = .{};
     var failed: u32 = none;
     return read_file(files, data_file, state.buffers.data, &diagnostic, &failed) catch |failure| {
-        return fail(state, files[failed], &diagnostic, failure);
+        return fail(state.sink, files[failed], &diagnostic, failure);
     };
 }
 
 /// The diagnostic kreate_data gave, or for a full buffer one of the whole file.
-fn fail(
-    state: *State,
+// lint: allow recursion: `sink.add` is the Sink's, not this file's `add`.
+pub fn fail(
+    sink: *story_diagnostics.Sink,
     file: File,
     diagnostic: *const kreate_data.Diagnostic,
     failure: anyerror,
@@ -238,12 +239,12 @@ fn fail(
     switch (failure) {
         error.SchemaBufferFull, error.NodeBufferFull => {
             const message = "too dense to read: it has more than a file of its size may";
-            state.sink.add(file.path, .too_dense, null, message);
+            sink.add(file.path, .too_dense, null, message);
         },
         else => {
             assert(diagnostic.line >= 1);
             const place: Place = .{ .line = diagnostic.line, .column = diagnostic.column };
-            state.sink.add(file.path, .data, place, diagnostic.message());
+            sink.add(file.path, .data, place, diagnostic.message());
         },
     }
     return null;
@@ -392,7 +393,7 @@ fn add_enum_schema(state: *State, file_index: u32) void {
         false,
         &diagnostic,
     ) catch |failure| {
-        _ = fail(state, file, &diagnostic, failure);
+        _ = fail(state.sink, file, &diagnostic, failure);
         return;
     };
     add_unions(state, file_index, &schema);

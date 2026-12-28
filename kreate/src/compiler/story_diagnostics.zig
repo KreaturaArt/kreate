@@ -48,6 +48,8 @@ pub const Code = enum(u32) {
     /// An `on` line whose key, characters or areas break a rule of §4.11 or §8.7, or a
     /// handle two actors have (spec §13.2.5).
     answer,
+    /// A tool file, or its schema, that breaks a rule of §3.7 (spec §13.2.8).
+    tool,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {
         return switch (code) {

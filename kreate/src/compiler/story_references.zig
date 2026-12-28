@@ -17,6 +17,8 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_data = @import("story_data.zig");
 const story_documents = @import("story_documents.zig");
+const story_files = @import("story_files.zig");
+const kreate_data = @import("kreate_data");
 
 const Sink = story_diagnostics.Sink;
 const Place = story_diagnostics.Place;
@@ -44,19 +46,35 @@ pub fn check(
                 .character => .character,
                 .declared, .used => continue,
             };
-            var buffer: [limits.text_value_bytes_max]u8 = undefined;
-            const context: Context = .{
-                .imported = imported,
-                .tree = tree,
-                .sink = sink,
-                .path = file.path,
-                .place = story_data.place_of(file.bytes, read.document.node(name.node).start),
-                .text = name.path_text(&read.document, &buffer),
-                .kind = kind,
-            };
-            check_path(&context);
+            _ = follow(imported, tree, sink, file, read, name, kind);
         }
     }
+}
+
+/// The declaration the path `name` of `read`, in `file`, names, if it is of `kind`: else null,
+/// and the diagnostic says where it breaks.
+pub fn follow(
+    imported: *const Imported,
+    tree: *const Tree,
+    sink: *Sink,
+    file: story_files.File,
+    read: *const story_data.Read,
+    name: kreate_data.StoryName,
+    kind: DeclarationKind,
+) ?u32 {
+    assert(name.kind == .area or name.kind == .character);
+    assert(kind == .area or kind == .character);
+    var buffer: [limits.text_value_bytes_max]u8 = undefined;
+    const context: Context = .{
+        .imported = imported,
+        .tree = tree,
+        .sink = sink,
+        .path = file.path,
+        .place = story_data.place_of(file.bytes, read.document.node(name.node).start),
+        .text = name.path_text(&read.document, &buffer),
+        .kind = kind,
+    };
+    return check_path(&context);
 }
 
 const Context = struct {
@@ -84,14 +102,15 @@ const Context = struct {
     }
 };
 
-/// Follows the path from the root, a name at a time, and reports where it breaks.
-fn check_path(context: *const Context) void {
+/// Follows the path from the root, a name at a time, and reports where it breaks: the
+/// declaration it ends at, if that is of the kind the marker says.
+fn check_path(context: *const Context) ?u32 {
     const tree = context.tree;
     var tail_buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var tail: std.Io.Writer = .fixed(&tail_buffer);
     if (!is_dotted(context.text)) {
         context.report(.unresolved_name, "names joined by dots make a path");
-        return;
+        return null;
     }
     var names = std.mem.splitScalar(u8, context.text, '.');
     var outer: ?Target = null;
@@ -104,7 +123,7 @@ fn check_path(context: *const Context) void {
             story_resolve.namespace_inside(tree, it) orelse {
                 write_is(&tail, tree, outer_name, it) catch unreachable;
                 context.report(.reference_form, tail.buffered());
-                return;
+                return null;
             }
         else
             tree.folder_namespace(0);
@@ -118,25 +137,29 @@ fn check_path(context: *const Context) void {
                 unit_names.write_quoted(&tail, "", outer_name) catch unreachable;
             }
             context.report(.unresolved_name, tail.buffered());
-            return;
+            return null;
         };
         outer_name = name;
     }
-    check_kind(context, outer.?, outer_name);
+    const target = outer.?;
+    if (!check_kind(context, target, outer_name)) return null;
+    assert(target.kind == .declaration);
+    return target.index;
 }
 
-/// The path ends at `target`, named `name`: an area or a character, as the marker says.
-fn check_kind(context: *const Context, target: Target, name: []const u8) void {
+/// Whether the path ends at `target`, named `name`, an area or a character, as the marker
+/// says.
+fn check_kind(context: *const Context, target: Target, name: []const u8) bool {
     const tree = context.tree;
     if (target.kind == .declaration and tree.declarations[target.index].kind == context.kind) {
-        return;
+        return true;
     }
     var tail_buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var tail: std.Io.Writer = .fixed(&tail_buffer);
     write_is(&tail, tree, name, target) catch unreachable;
     if (target.kind != .declaration) {
         context.report(.reference_form, tail.buffered());
-        return;
+        return false;
     }
     const declaration = tree.declarations[target.index];
     const declaration_path = context.imported.listing.files[declaration.file].path;
@@ -160,6 +183,7 @@ fn check_kind(context: *const Context, target: Target, name: []const u8) void {
         context.kind,
     }) catch unreachable;
     context.sink.add(declaration_path, .reference_form, declaration.place, writer.buffered());
+    return false;
 }
 
 /// `'cards' is a data file`, `'pip' is a variable`, `'table' is a folder`.

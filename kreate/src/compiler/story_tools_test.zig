@@ -1,0 +1,87 @@
+//! The tool files at the link (story_tools.zig, spec §3.7, §13.2.8): each with its schema,
+//! read against it, and the schema against kreate's template.
+
+const std = @import("std");
+const story_testing = @import("story_testing.zig");
+const story_templates = @import("story_templates.zig");
+
+const expect_diagnostics = story_testing.expect_diagnostics;
+
+const script =
+    \\area a
+    \\    cue c
+    \\        | A.
+    \\    end cue
+    \\end area
+    \\character hollis
+    \\    | Hollis
+    \\end character
+    \\
+;
+
+test "§3.7: the templates' own files link" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "story.ziggy", .bytes = ".{ .start = \"a\", .languages = [\"en\"] }\n" },
+        .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+        .{ .path = "cast.ziggy", .bytes = "{ \"hollis\": .{ .tones = [] } }\n" },
+        .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+    }, "");
+}
+
+test "§13.2.8: a tool file has its schema beside it, and reads against it" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "story.ziggy", .bytes = ".{ .start = \"a\", .languages = [\"en\"] }\n" },
+        .{ .path = "cast.ziggy", .bytes = "{ \"hollis\": .{ .tone = [] } }\n" },
+        .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+    },
+        \\story.ziggy: a tool file has its schema beside it: 'story.ziggy-schema'
+        \\cast.ziggy:1:13: missing field 'tones'
+        \\
+    );
+}
+
+test "§13.2.8: a tool file's schema holds the template's fields, types and markers" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "story.ziggy", .bytes = ".{ .start = \"a\", .cooldown = 3 }\n" },
+        .{ .path = "story.ziggy-schema", .bytes =
+        \\$ = Story
+        \\
+        \\struct Story {
+        \\    start: ?bytes,
+        \\    option_length_max: ?bytes,
+        \\    cooldown: int,
+        \\}
+        \\
+        },
+        .{ .path = "cast.ziggy", .bytes = "{ \"hollis\": .{ .tones = [] } }\n" },
+        .{ .path = "cast.ziggy-schema", .bytes =
+        \\$ = {:}Member
+        \\
+        \\struct Member {
+        \\    tones: []bytes,
+        \\}
+        \\
+        },
+    },
+        \\story.ziggy-schema:4:5: 'start' is marked 'kreate: area' in kreate's template
+        \\story.ziggy-schema:3:8: 'languages' is missing: kreate's template has it
+        \\story.ziggy-schema:5:5: 'option_length_max' holds '?int' in kreate's template
+        \\cast.ziggy-schema: kreate's template has the root '{:}Member', marked 'kreate: character'
+        \\
+    );
+}
+
+test "§3.7.1: the manifest's start names an area" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "story.ziggy", .bytes = ".{ .start = \"hollis\", .languages = [\"en\"] }\n" },
+        .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+    },
+        \\story.ziggy:1:13: 'hollis' names no area: 'hollis' is a character, at story.krt:6:11
+        \\story.krt:6:11: 'hollis' is a character, and story.ziggy:1:13 names it as an area
+        \\
+    );
+}
