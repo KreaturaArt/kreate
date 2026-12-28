@@ -30,6 +30,7 @@ pub const story_documents = @import("story_documents.zig");
 pub const story_paths = @import("story_paths.zig");
 pub const story_references = @import("story_references.zig");
 pub const story_reach = @import("story_reach.zig");
+pub const story_types = @import("story_types.zig");
 pub const story_dump = @import("story_dump.zig");
 
 comptime {
@@ -98,4 +99,6 @@ test {
     _ = @import("story_references_test.zig");
     _ = @import("story_reach.zig");
     _ = @import("story_reach_test.zig");
+    _ = @import("story_types.zig");
+    _ = @import("story_types_test.zig");
 }

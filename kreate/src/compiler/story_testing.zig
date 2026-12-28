@@ -16,6 +16,7 @@ const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
+const story_types = @import("story_types.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -34,12 +35,29 @@ pub fn check_text(entries: []const Entry) ![]const u8 {
     defer allocator.free(import_memory);
     var imported = story_import.import(entries, import_memory);
     var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
-    if (!imported.failed()) try check_imported(&imported);
+    if (!imported.failed()) try check_imported(&imported, null);
     try imported.sink.write(&writer);
     return writer.buffered();
 }
 
-fn check_imported(imported: *story_import.Imported) !void {
+/// Links `entries`, and writes each variable's and function's type, a line each, after the
+/// diagnostics, if any.
+pub fn types_text(entries: []const Entry) ![]const u8 {
+    const allocator = testing.allocator;
+    const import_memory = try aligned(story_import.memory_bytes(entries));
+    defer allocator.free(import_memory);
+    var imported = story_import.import(entries, import_memory);
+    var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
+    var types: std.Io.Writer = .fixed(&types_buffer);
+    if (!imported.failed()) try check_imported(&imported, &types);
+    try imported.sink.write(&writer);
+    try writer.writeAll(types.buffered());
+    return writer.buffered();
+}
+
+var types_buffer: [16 * 1024]u8 = undefined;
+
+fn check_imported(imported: *story_import.Imported, types_writer: ?*std.Io.Writer) !void {
     assert(!imported.failed());
     const allocator = testing.allocator;
     const sink = &imported.sink;
@@ -61,8 +79,33 @@ fn check_imported(imported: *story_import.Imported) !void {
     const documents_memory = try aligned(story_documents.memory_bytes(imported, &tree));
     defer allocator.free(documents_memory);
     const documents = story_documents.read(imported, &tree, documents_memory);
-    story_paths.check(imported, &tree, &resolved, facts, &documents, sink);
+    const ends = try allocator.alloc(story_paths.PathEnd, resolved.resolutions.len);
+    defer allocator.free(ends);
+    story_paths.check(imported, &tree, &resolved, facts, &documents, ends, sink);
     story_references.check(imported, &tree, &documents, sink);
+    const types_memory = try aligned(story_types.memory_bytes(imported, &tree));
+    defer allocator.free(types_memory);
+    const types = story_types.work_out(
+        imported,
+        &tree,
+        &resolved,
+        facts,
+        &documents,
+        ends,
+        types_memory,
+    );
+    const writer = types_writer orelse return;
+    for (tree.declarations, types) |declaration, the_type| {
+        if (declaration.kind != .variable and declaration.kind != .function) continue;
+        try writer.print("{s} ", .{tree.strings.get(declaration.name)});
+        try story_types.write(writer, &tree, the_type);
+        try writer.writeAll("\n");
+    }
+}
+
+pub fn expect_types(entries: []const Entry, expected: []const u8) !void {
+    assert(entries.len > 0);
+    try testing.expectEqualStrings(expected, try types_text(entries));
 }
 
 pub fn expect_diagnostics(entries: []const Entry, expected: []const u8) !void {

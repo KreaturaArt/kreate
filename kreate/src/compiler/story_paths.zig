@@ -38,6 +38,14 @@ const Document = kreate_data.document.Document;
 const none = story_tree.none;
 const no_node = kreate_data.document.none;
 
+/// Where a reference's path into data ends, when it is one and checked: the data file, the
+/// schema type, and the marker of the field or root it reached. Else `data_file` is `none`.
+pub const PathEnd = struct {
+    data_file: u32 = none,
+    type: u32 = none,
+    marker: Marker = .{},
+};
+
 /// Where a path stands: a type of a data file's schema, and the shipped value there, if the
 /// path knows it.
 const Cursor = struct {
@@ -108,17 +116,21 @@ const Context = struct {
 
 const story_data_read = @import("story_data.zig").Read;
 
-/// Follows every path of `imported`'s units into the data of `documents`.
+/// Follows every path of `imported`'s units into the data of `documents`, and gives each
+/// reference's end to `ends`, in `resolved`'s order.
 pub fn check(
     imported: *const Imported,
     tree: *const Tree,
     resolved: *const Resolved,
     facts: []const story_forms.Facts,
     documents: *const Documents,
+    ends: []PathEnd,
     sink: *Sink,
 ) void {
     assert(facts.len == tree.declarations.len);
     assert(documents.reads.len == tree.data_files.len);
+    assert(ends.len == resolved.resolutions.len);
+    @memset(ends, .{});
     for (0..imported.units.len) |unit_index| {
         const file = imported.units[unit_index].file;
         var context: Context = .{
@@ -136,7 +148,12 @@ pub fn check(
             if (found.kind == .unresolved) continue;
             context.reference = reference;
             const start = start_of(&context, found) orelse continue;
-            follow(&context, start, found.names_taken);
+            const end = follow(&context, start, found.names_taken) orelse continue;
+            ends[resolved.unit_reference_starts[unit_index] + local] = .{
+                .data_file = end.data_file,
+                .type = end.type,
+                .marker = end.marker,
+            };
         }
     }
 }
@@ -220,15 +237,16 @@ fn keyed_map_or_report(
     return null;
 }
 
-/// Each name of the path after `taken`, from `start`, then what the path reached.
-fn follow(context: *Context, start: Cursor, taken: u32) void {
+/// Each name of the path after `taken`, from `start`, then what the path reached: where it
+/// ends, or null after the reason it can't be read.
+fn follow(context: *Context, start: Cursor, taken: u32) ?Cursor {
     assert(taken >= 1 and taken <= context.reference.names_count);
     var cursor = start;
     var position = taken;
     while (position < context.reference.names_count) : (position += 1) {
-        cursor = step(context, cursor, context.name(position)) orelse return;
+        cursor = step(context, cursor, context.name(position)) orelse return null;
     }
-    check_reached(context, cursor);
+    return if (check_reached(context, cursor)) cursor else null;
 }
 
 /// The value `name` steps into from `at`, or null after the reason it can't. An item held
@@ -335,25 +353,29 @@ fn union_enum(context: *const Context, name: []const u8) u32 {
 }
 
 /// What a path may not end on: `any` (but an item), a path for the host, or a case of an
-/// unmarked union.
-fn check_reached(context: *Context, cursor: Cursor) void {
+/// unmarked union. Whether it ends on none of them.
+fn check_reached(context: *Context, cursor: Cursor) bool {
     const schema = &context.read(cursor.data_file).schema;
     const reached = schema.types[cursor.type];
     switch (reached.tag) {
         .any => if (cursor.marker.kind != .item) {
             context.report(cursor.name, "", " is 'any', which only 'kreate: item' makes readable");
+            return false;
         },
         .bytes => if (cursor.marker.kind == .area or cursor.marker.kind == .character) {
             context.report(cursor.name, "", " is a path for the host, not a value");
+            return false;
         },
         .named => {
             const declaration = schema.declarations[reached.child];
             if (declaration.kind == .@"union" and declaration.marker.kind != .@"enum") {
                 context.report(cursor.name, "", " is a case of an unmarked union, not a value");
+                return false;
             }
         },
         else => {},
     }
+    return true;
 }
 
 /// The value of the field `name` of the struct at `node`, or `no_node`: when the node isn't
