@@ -569,29 +569,81 @@ pub fn write_path(writer: *std.Io.Writer, path: []const u8) std.Io.Writer.Error!
     try writer.print("...{s}", .{path[cut..]});
 }
 
-/// The story-wide limits of spec §13.1 that the declarations and data files show.
+/// The story-wide limits of spec §13.1 that the declarations, the data files and the units'
+/// tables show.
 fn check_limits(state: *State) void {
     assert(state.declarations_count <= state.buffers.declarations.len);
     var counts: std.EnumArray(DeclarationKind, u32) = .initFill(0);
     for (state.buffers.declarations[0..state.declarations_count]) |declaration| {
         counts.set(declaration.kind, counts.get(declaration.kind) + 1);
     }
-    const checks = [_]struct { u32, u32, []const u8 }{
-        .{ counts.get(.@"enum"), limits.enums_max, "enums" },
-        .{ counts.get(.variable), limits.variables_max, "variables" },
-        .{ counts.get(.area), limits.areas_per_story_max, "areas" },
-        .{ counts.get(.character), limits.characters_max, "characters" },
-        .{ counts.get(.character) + counts.get(.prop), limits.actors_max, "characters and props" },
-        .{ state.data_files_count, limits.data_files_per_story_max, "data files" },
+    var sites: u32 = 0;
+    var extern_functions: u32 = 0;
+    for (0..state.imported.units.len) |index| {
+        const tables = state.imported.unit(@intCast(index)).tables;
+        sites += @intCast(tables.variation_sites.len);
+        for (tables.functions) |function| {
+            extern_functions += @intFromBool(function.flags.@"extern");
+        }
+    }
+    const declares = "declares";
+    const holds = "holds";
+    const checks = [_]struct { u32, u32, []const u8, []const u8 }{
+        .{ counts.get(.@"enum"), limits.enums_max, declares, "enums" },
+        .{ counts.get(.variable), limits.variables_max, declares, "variables" },
+        .{ counts.get(.area), limits.areas_per_story_max, declares, "areas" },
+        .{ counts.get(.character), limits.characters_max, declares, "characters" },
+        .{
+            counts.get(.character) + counts.get(.prop),
+            limits.actors_max,
+            declares,
+            "characters and props",
+        },
+        .{ state.data_files_count, limits.data_files_per_story_max, holds, "data files" },
+        .{ sites, limits.variation_sites_max, holds, "variation sites" },
+        .{ extern_functions, limits.extern_functions_max, declares, "extern functions" },
     };
     for (checks) |check| {
-        const count, const limit, const noun = check;
+        const count, const limit, const verb, const noun = check;
         if (count <= limit) continue;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
-        const message = std.fmt.bufPrint(&buffer, "a story declares at most {d} {s}", .{
+        const message = std.fmt.bufPrint(&buffer, "a story {s} at most {d} {s}", .{
+            verb,
             limit,
             noun,
         }) catch unreachable;
         state.sink.add(story_diagnostics.story_path, .limit, null, message);
+    }
+    check_data_items(state);
+}
+
+/// Each enum of the data holds at most `items_per_enum_max` items: a script's enum is its
+/// unit's to check. An enum's items follow it in the declarations.
+fn check_data_items(state: *State) void {
+    const declarations = state.buffers.declarations[0..state.declarations_count];
+    var run_scope: u32 = none;
+    var run: u32 = 0;
+    for (declarations) |declaration| {
+        if (declaration.kind != .item or declaration.origin == .script) {
+            run_scope = none;
+            continue;
+        }
+        if (declaration.scope != run_scope) {
+            run_scope = declaration.scope;
+            run = 0;
+        }
+        run += 1;
+        if (run != limits.items_per_enum_max + 1) continue;
+        const found = declarations[run_scope];
+        assert(found.kind == .@"enum");
+        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A name, cut, and a few words fit.
+        writer.writeAll("enum ") catch unreachable;
+        unit_names.write_quoted(&writer, "", state.strings.strings().get(found.name)) catch
+            unreachable;
+        writer.print(" has more than {d} items", .{limits.items_per_enum_max}) catch unreachable;
+        const path = state.imported.listing.files[found.file].path;
+        state.sink.add(path, .limit, found.place, writer.buffered());
     }
 }

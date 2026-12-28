@@ -124,6 +124,7 @@ test {
     _ = @import("story_tools_test.zig");
     _ = @import("story_templates.zig");
     _ = @import("story_cue_table_test.zig");
+    _ = @import("story_limits_test.zig");
     _ = @import("story_linked.zig");
     _ = @import("story_link.zig");
     _ = @import("story_dump_linked.zig");

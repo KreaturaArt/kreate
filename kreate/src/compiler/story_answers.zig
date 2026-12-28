@@ -110,7 +110,10 @@ pub fn check(
             lines[count] = line;
             count += 1;
             if (count == limits.on_lines_max + 1) {
-                report(checking, line, "more than 2048 'on' lines in the story");
+                const message = "more than 2048 'on' lines in the story";
+                const place = tree.declarations[line.declaration].place;
+                const file = tree.declarations[line.declaration].file;
+                sink.add(imported.listing.files[file].path, .limit, place, message);
             }
             check_key(checking, line);
             check_character(checking, line);

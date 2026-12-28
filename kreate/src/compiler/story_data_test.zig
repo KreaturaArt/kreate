@@ -187,7 +187,7 @@ test "a story holds 256 data files at most" {
         };
     }
     try expect_diagnostics(&data_entries,
-        \\.: a story declares at most 256 data files
+        \\.: a story holds at most 256 data files
         \\
     );
     try expect_diagnostics(data_entries[0 .. data_entries.len - 2], "");

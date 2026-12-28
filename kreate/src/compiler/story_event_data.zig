@@ -9,6 +9,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate_data = @import("kreate_data");
+const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const memory_carver = @import("memory_carver.zig");
@@ -165,6 +166,12 @@ fn first_to_carry(schema: *const Schema, union_index: u32, case: Case) bool {
 fn check_fields(checking: *const Checking, case: Case) void {
     const schema = checking.schema;
     const first = schema.declarations[case.data].first_member;
+    if (schema.declarations[case.data].member_count > limits.settings_per_event_max) {
+        const message = "event data holds at most 16 settings";
+        const declaration = schema.declarations[case.data];
+        const place = story_data.place_of(schema.source, declaration.name_start);
+        checking.sink.add(checking.file.path, .limit, place, message);
+    }
     for (schema.members_of(case.data), first..) |member, member_index| {
         if (field_type(checking, @intCast(member_index)) != null) continue;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;

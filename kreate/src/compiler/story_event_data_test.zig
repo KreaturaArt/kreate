@@ -84,3 +84,28 @@ test "§8.7.7: every area that answers an item with data declares its fields, of
         \\
     );
 }
+
+test "§13.1: event data holds at most 16 settings" {
+    try expect_diagnostics(&.{
+        .{ .path = "game.ziggy-schema", .bytes =
+        \\$ = Game
+        \\
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Moment {
+        \\        crowded: Crowded,
+        \\    }
+        \\
+        \\    struct Crowded {
+        \\        a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int,
+        \\        j: int, k: int, l: int, m: int, n: int, o: int, p: int, q: int,
+        \\    }
+        \\}
+        \\
+        },
+        .{ .path = "story.krt", .bytes = "var coins = 1\n" },
+    },
+        \\game.ziggy-schema:9:12: event data holds at most 16 settings
+        \\
+    );
+}
