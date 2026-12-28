@@ -55,6 +55,11 @@ pub const Error = output_module.Error || state_module.Error || error{
     OptionLimit,
     /// `step` or `pick` while a use waits for `resume` (§8.6.4).
     UseWaiting,
+    /// An event sent while a step plays, from a host's call (§11.1.5).
+    EventInStep,
+    /// A bark cue with a row or a menu that §8.8.2 leaves out: an effect, a use, a move,
+    /// `finish`, an `ask` or an option.
+    NotBarkRow,
     /// `resume` while no use waits (§8.6.4).
     NothingWaits,
 };
@@ -102,9 +107,15 @@ pub const Mode = enum { step, trial, bark };
 /// waiting `ask` or use (M4.1.11).
 pub const Run = struct {
     output: Output,
+    /// The lines of the barks played since the last event was sent or step played (§8.8).
+    bark: Output,
     mode: Mode = .step,
+    /// Whether a step plays: an event the host sends meanwhile is refused.
+    stepping: bool = false,
     frames: [rows.frames_max]rows.Frame = undefined,
     frames_count: u32 = 0,
+    /// The frames a bark plays above: its rows end at it.
+    frames_floor: u32 = 0,
     /// The arguments of each routine frame, `parameters_max` for each depth.
     parameters: []Value,
     parameters_max: u32,
@@ -146,6 +157,7 @@ pub const Run = struct {
         const words_max = area_words_max(linked);
         const run: Run = .{
             .output = .carve(carver),
+            .bark = .carve(carver),
             .parameters = carver.take(Value, parameters_max * limits.routine_depth_max),
             .parameters_max = parameters_max,
             .settings = carver.take(Setting, settings_max),
@@ -262,7 +274,11 @@ pub fn step(story: *Story) Error!Step {
     if (!story.state.running) return error.NoRun;
     if (run.use_waiting and !run.resumed) return error.UseWaiting;
     if (run.waiting and run.picked == none) return error.PickNeeded;
+    assert(run.mode == .step and !run.stepping);
+    run.stepping = true;
+    defer run.stepping = false;
     run.output.clear();
+    run.bark.clear();
     var outcome: Outcome = .{ .new_step = null };
     if (run.picked != none) {
         const offered = run.offered[run.picked];
@@ -380,10 +396,36 @@ fn after_cue(story: *Story, cue: u32) Error!Outcome {
 
 /// Plays `cue` (§8.5.2): its history, then its rows if they are due, then what follows.
 fn play_cue(story: *Story, cue: u32) Error!Outcome {
-    const state = &story.state;
     const record = story.linked.tables.cues[cue];
     const due = rows_due(story, cue);
+    count_play(story, cue);
+    story.run.played[cue] = true;
+    if (!due) return after_cue(story, cue);
+    return after_rows(story, try rows.play_rows(story, .cue, cue, record.rows));
+}
+
+/// A bark's cue (§8.8.1): its history, then its rows if they are due, above the run's
+/// frames. It offers nothing.
+pub fn play_bark(story: *Story, cue: u32) Error!void {
+    const run = &story.run;
+    assert(run.mode == .bark);
+    const record = story.linked.tables.cues[cue];
+    if (record.offers.count > 0) return error.NotBarkRow;
+    const due = rows_due(story, cue);
+    count_play(story, cue);
+    if (!due) return;
+    const done = try rows.play_rows(story, .cue, cue, record.rows);
+    assert(done == .next);
+    assert(run.frames_count == run.frames_floor);
+}
+
+/// `cue`'s history as it plays (§8.1.3): its count and pick, its count in the visit, and
+/// the visit its rows run in when they are due.
+fn count_play(story: *Story, cue: u32) void {
+    const state = &story.state;
+    const due = rows_due(story, cue);
     const visits = state.areas[state.area].visits;
+    assert(visits > 0);
     const history = &state.cues[cue];
     history.count += 1;
     history.last_pick = state.pick;
@@ -393,14 +435,11 @@ fn play_cue(story: *Story, cue: u32) Error!Outcome {
         history.visit = visits;
         history.visit_count = 1;
     }
-    story.run.played[cue] = true;
-    if (!due) return after_cue(story, cue);
-    history.rows_visit = visits;
-    return after_rows(story, try rows.play_rows(story, .cue, cue, record.rows));
+    if (due) history.rows_visit = visits;
 }
 
 /// The cue that plays next (§8.4), or null if the area has nothing left to show.
-fn find_cue(story: *Story) Error!?u32 {
+pub fn find_cue(story: *Story) Error!?u32 {
     const area = story.linked.tables.areas[story.state.area];
     if (area.flags.shuffle) return find_shuffled(story);
     for (area.cues.start..area.cues.start + area.cues.count) |cue| {

@@ -97,12 +97,14 @@ fn push_frame(story: *Story, frame: Frame) Error!void {
 }
 
 /// Runs the rows of the frames, up to the end of the first, a move, or a wait. When they
-/// end, `run.frames[0]` is the first one's, which says what goes on (§8.6.2).
+/// end, `run.frames[0]` is the first one's, which says what goes on (§8.6.2). A bark's end
+/// at the frames it plays above.
 pub fn run_rows(story: *Story) Error!Done {
     const run = &story.run;
-    assert(run.frames_count > 0);
+    assert(run.frames_count > run.frames_floor);
+    assert(run.mode == .bark or run.frames_floor == 0);
     for (0..rows_per_step_max) |_| {
-        if (run.frames_count == 0) return .next;
+        if (run.frames_count == run.frames_floor) return .next;
         const frame = &run.frames[run.frames_count - 1];
         if (frame.at == frame.end) {
             run.frames_count -= 1;
@@ -128,14 +130,16 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
     const operand = tables.code_operands[at];
     frame.at = at + 1;
     const run = &story.run;
+    if (run.mode == .bark and !is_bark_row(opcode)) return error.NotBarkRow;
     switch (opcode) {
         .say, .tag => {
             assert(given.len == 0);
             var environment = environment_of(story, frame);
+            const output = if (run.mode == .bark) &run.bark else &run.output;
             if (opcode == .say) {
-                try run.output.say(&environment, operand);
+                try output.say(&environment, operand);
             } else {
-                try run.output.tag(&environment, operand);
+                try output.tag(&environment, operand);
             }
         },
         .store => {
@@ -175,6 +179,16 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
     assert(frame.at <= frame.end);
     run.heap.top = frame.heap_base;
     return .next;
+}
+
+/// Whether a bark's cue may hold the row (§8.8.2): text, spoken lines, tags, notes, `if`
+/// and `also` rows, and variation rows.
+fn is_bark_row(opcode: Opcode) bool {
+    return switch (opcode) {
+        .say, .tag, .jump, .jump_if_false, .vary => true,
+        .store, .run, .run_builtin, .setting, .go, .finish, .ask => false,
+        else => unreachable,
+    };
 }
 
 fn is_row(byte: u8) bool {

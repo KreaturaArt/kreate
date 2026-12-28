@@ -17,6 +17,7 @@ const state_module = @import("state.zig");
 const story_module = @import("story.zig");
 const run_module = @import("run.zig");
 const trials = @import("trials.zig");
+const rows = @import("rows.zig");
 
 const Value = runtime.values.Value;
 const Heap = runtime.values.Heap;
@@ -74,27 +75,65 @@ pub fn happen(
     given: []const EventSetting,
     heap: *const Heap,
 ) Error!Sent {
+    if (story.run.stepping) return error.EventInStep;
+    story.run.bark.clear();
     const item = story.find_item(item_name) orelse return .unknown;
     if (given.len > limits.settings_per_event_max) return .unknown;
     const line = find_line(story, item);
     if (line == none) return .unanswered;
     if (!settings_fit(story, line, given)) return .unknown;
-    if (story.state.running) return error.RunActive;
+    // A bark plays at once, during a run too (§8.7.5).
+    if (story.state.running and !is_bark_line(story, line)) return error.RunActive;
     return answer(story, line, given, heap);
 }
 
-/// The first area of `line` that would play a cue starts a run, with the settings.
+/// Whether `line` names bark areas (§4.11.4): its first area tells.
+fn is_bark_line(story: *const Story, line: u32) bool {
+    var areas: LineAreas = undefined;
+    const first = line_areas(story, line, &areas)[0];
+    return story.linked.tables.areas[first].flags.bark;
+}
+
+/// The first area of `line` that would play a cue barks, or starts a run, with the
+/// settings.
 fn answer(story: *Story, line: u32, given: []const EventSetting, heap: *const Heap) Error!Sent {
-    assert(!story.state.running);
     var buffer: [limits.settings_per_event_max]Setting = undefined;
     var areas: LineAreas = undefined;
     for (line_areas(story, line, &areas)) |area| {
         const settings = area_settings(story, area, given, &buffer).?;
         if (!try trials.would_play(story, area, settings, heap)) continue;
+        if (story.linked.tables.areas[area].flags.bark) {
+            try bark(story, area, settings, heap);
+            return .barked;
+        }
         try run_module.start(story, area, settings, heap);
         return .started;
     }
     return .unanswered;
+}
+
+/// A bark (§8.8.1): a new visit of `area`, with `settings`, and one cue, its rows above
+/// the run's frames, its lines in `run.bark`. The current area and what waits stay.
+fn bark(story: *Story, area: u32, settings: []const Setting, heap: *const Heap) Error!void {
+    const run = &story.run;
+    const state = &story.state;
+    assert(run.mode == .step and run.frames_floor == 0);
+    const kept_area = state.area;
+    const kept_top = run.heap.top;
+    const kept_frames = run.frames_count;
+    run.mode = .bark;
+    run.frames_floor = kept_frames;
+    defer {
+        state.area = kept_area;
+        run.heap.top = kept_top;
+        run.frames_count = kept_frames;
+        run.frames_floor = 0;
+        run.mode = .step;
+    }
+    try rows.start_visit(story, area, settings, heap);
+    // The trial run found a cue, on the same state.
+    const cue = (try run_module.find_cue(story)).?;
+    try run_module.play_bark(story, cue);
 }
 
 const LineAreas = [limits.areas_per_on_line_max]u32;

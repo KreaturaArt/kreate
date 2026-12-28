@@ -43,4 +43,5 @@ test {
     _ = @import("variations_test.zig");
     _ = @import("trials_test.zig");
     _ = @import("events_test.zig");
+    _ = @import("barks_test.zig");
 }
