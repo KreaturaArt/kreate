@@ -10,7 +10,8 @@
 //! 3. the data files read again (story_documents.zig), and the paths into them and for the
 //!    host followed (story_paths.zig, story_references.zig);
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
-//!    `@field` and the typed arguments checked (story_paths.zig, story_keys.zig);
+//!    `@field` and the typed arguments checked, and the areas that answer an event with data
+//!    (story_paths.zig, story_keys.zig, story_event_data.zig);
 //! 5. the linked story merged and patched (story_linked.zig), when no step reported a
 //!    diagnostic.
 //!
@@ -27,6 +28,7 @@ const story_routines = @import("story_routines.zig");
 const story_answers = @import("story_answers.zig");
 const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
+const story_event_data = @import("story_event_data.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
@@ -62,6 +64,7 @@ const Sizes = struct {
     resolutions: u32,
     types: u64,
     keys: u64,
+    event_data: u64,
     linked: u64,
     patch: u64,
 
@@ -80,6 +83,7 @@ const Sizes = struct {
             .resolutions = resolutions,
             .types = story_types.memory_bytes(imported, declarations),
             .keys = story_keys.memory_bytes(imported),
+            .event_data = story_event_data.memory_bytes(imported),
             .linked = story_linked.memory_bytes(imported),
             .patch = story_linked.patch_memory_bytes(imported, declarations),
         };
@@ -98,6 +102,7 @@ const Sizes = struct {
             .ends = carver.take(PathEnd, sizes.resolutions),
             .types = carver.take_aligned_bytes(sizes.types),
             .keys = carver.take_aligned_bytes(sizes.keys),
+            .event_data = carver.take_aligned_bytes(sizes.event_data),
             .linked = carver.take_aligned_bytes(sizes.linked),
             .patch = carver.take_aligned_bytes(sizes.patch),
         };
@@ -117,6 +122,7 @@ const Memory = struct {
     ends: []PathEnd,
     types: Bytes,
     keys: Bytes,
+    event_data: Bytes,
     linked: Bytes,
     patch: Bytes,
 };
@@ -189,6 +195,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
         .types = types,
     };
     story_keys.check(imported, &reader, facts, parts.keys, sink);
+    story_event_data.check(imported, &tree, &resolved, types, parts.event_data, sink);
     var result: Linking = .{
         .tree = tree,
         .resolved = resolved,

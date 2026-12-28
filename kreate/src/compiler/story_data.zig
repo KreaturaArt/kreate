@@ -44,11 +44,7 @@ pub const Buffers = struct {
     pub fn carve(carver: *memory_carver.Carver, bytes: u32) Buffers {
         const base = 16;
         const buffers: Buffers = .{
-            .schema = .{
-                .declarations = carver.take(schema_module.Declaration, bytes / 4 + base),
-                .members = carver.take(schema_module.Member, bytes / 2 + base),
-                .types = carver.take(schema_module.Type, bytes + base),
-            },
+            .schema = carve_schema(carver, bytes),
             .nodes = carver.take(document_module.Node, bytes + base),
             .items = carver.take(kreate_data.StoryName, bytes + base),
         };
@@ -56,6 +52,18 @@ pub const Buffers = struct {
         return buffers;
     }
 };
+
+/// The buffers that read a schema of `bytes` bytes, as `Buffers.carve` sizes them.
+pub fn carve_schema(carver: *memory_carver.Carver, bytes: u32) schema_module.Buffers {
+    const base = 16;
+    const buffers: schema_module.Buffers = .{
+        .declarations = carver.take(schema_module.Declaration, bytes / 4 + base),
+        .members = carver.take(schema_module.Member, bytes / 2 + base),
+        .types = carver.take(schema_module.Type, bytes + base),
+    };
+    assert(carver.counting or buffers.types.len == bytes + base);
+    return buffers;
+}
 
 /// Every data file and enum schema of the story into the tree, then the item values.
 pub fn add(state: *State) void {
@@ -79,7 +87,7 @@ pub fn add(state: *State) void {
 }
 
 /// A schema with no document beside it, other than a tool file's.
-fn is_enum_schema(files: []const File, file: File) bool {
+pub fn is_enum_schema(files: []const File, file: File) bool {
     assert(file.kind == .schema);
     if (story_files.depth_of(file.path) == 0) {
         for (tool_schemas) |name| if (std.mem.eql(u8, file.path, name)) return false;

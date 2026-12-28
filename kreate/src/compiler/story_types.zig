@@ -460,7 +460,7 @@ pub const Reader = struct {
     }
 
     /// The set of the enum named `name`, which a data marker or a marked union names.
-    fn enum_set(tree: *const Tree, name: []const u8) Type {
+    pub fn enum_set(tree: *const Tree, name: []const u8) Type {
         const id = tree.find_string(name) orelse return .unknown;
         const found = tree.find(.items, id) orelse return .unknown;
         if (found.kind != .declaration) return .unknown;
