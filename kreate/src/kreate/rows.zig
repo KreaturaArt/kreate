@@ -247,8 +247,9 @@ pub fn environment_of(story: *Story, frame: ?*const Frame) Environment {
 }
 
 /// `name(args)` (§5.4): a bound extern routine is the host's; else its rows run, if it has
-/// any, as a frame of their own, which keeps its arguments. Whether a bound waiting routine
-/// makes the run wait for `resume` (§8.6.4): its arguments are kept for the host.
+/// any, as a frame of their own, which keeps its arguments; they run after the host's call
+/// too for a host that `runs_rows` and a routine that doesn't wait. Whether a bound waiting
+/// routine makes the run wait for `resume` (§8.6.4): its arguments are kept for the host.
 fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
     const target: Target = @bitCast(operand);
     assert(target.kind == .routine);
@@ -258,14 +259,8 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
     if (story.routines_bound[target.index]) {
         const call = story.host.call_routine.?;
         call(story.host.context, story, target.index, given, &run.heap);
-        if (!routine.flags.wait) return false;
-        // A waiting use stands in no routine (§5.4).
-        assert(run.frames[run.frames_count - 1].kind != .routine);
-        @memcpy(run.use_arguments[0..given.len], given);
-        run.use_arguments_count = @intCast(given.len);
-        run.use_routine = target.index;
-        run.use_waiting = true;
-        return true;
+        if (routine.flags.wait) return wait_on(story, target.index, given);
+        if (!story.host.runs_rows) return false;
     }
     if (!routine.flags.body) return false;
     var depth: u32 = 0;
@@ -285,6 +280,19 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
         .parameters = parameters,
     });
     return false;
+}
+
+/// Makes the run wait on the bound routine `routine`'s use until the host resumes it.
+fn wait_on(story: *Story, routine: u32, given: []const Value) bool {
+    const run = &story.run;
+    assert(story.linked.tables.routines[routine].flags.wait);
+    // A waiting use stands in no routine (§5.4).
+    assert(run.frames[run.frames_count - 1].kind != .routine);
+    @memcpy(run.use_arguments[0..given.len], given);
+    run.use_arguments_count = @intCast(given.len);
+    run.use_routine = routine;
+    run.use_waiting = true;
+    return true;
 }
 
 /// The choice of variation site `site` that runs, or its choices' count for none.

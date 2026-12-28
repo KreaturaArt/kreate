@@ -50,7 +50,11 @@ const parts = [_]Part{
         .root = "src/kreate/root.zig",
         .imports = &.{ "core", "kreate_data", "runtime", "compiler" },
     },
-    .{ .name = "cli", .root = "src/cli/root.zig", .imports = &.{ "core", "compiler", "kreate" } },
+    .{
+        .name = "cli",
+        .root = "src/cli/root.zig",
+        .imports = &.{ "core", "runtime", "compiler", "kreate" },
+    },
 };
 
 pub fn build(b: *std.Build) void {

@@ -387,6 +387,54 @@ pub const Story = struct {
         loads.collect_again(story);
     }
 
+    /// Marks the area, cue or option whose path is `path` (§8.11.1) as played once, as if it
+    /// had been visited, played or picked, if it never was (§6.5): the story test's `seen`
+    /// (§11.2.3), so a test of a later cue doesn't replay the ones before. It sets only the
+    /// history; an area's variables hold their values from its first real visit.
+    pub fn mark_seen(story: *Story, path: []const u8) Error!void {
+        var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
+        const state = &story.state;
+        for (story.linked.state_order) |entry| {
+            const kind = entry.kind_of();
+            if (kind == .variable or kind == .site) continue;
+            var writer: std.Io.Writer = .fixed(&buffer);
+            // A key fits `key_bytes_max`.
+            story.write_state_key(entry, &writer) catch unreachable;
+            if (!std.mem.eql(u8, writer.buffered(), path)) continue;
+            switch (kind) {
+                .area => if (state.areas[entry.record].visits == 0) {
+                    state.areas[entry.record] = .{ .visits = 1, .visit_pick = state.pick };
+                },
+                .cue => if (state.cues[entry.record].count == 0) story.mark_cue(entry.record),
+                .option => if (state.options[entry.record].count == 0) {
+                    state.options[entry.record] = .{ .count = 1, .last_pick = state.pick };
+                },
+                .variable, .site => unreachable,
+            }
+            return;
+        }
+        return error.UnknownPath;
+    }
+
+    /// A cue that never played, as if it had played in its area's latest visit, or before
+    /// the first: a `once` cue's rows have then run (§8.3.3).
+    fn mark_cue(story: *Story, cue: u32) void {
+        const state = &story.state;
+        assert(state.cues[cue].count == 0);
+        const area = story.places.cue_areas[cue];
+        assert(area != none);
+        const visits = state.areas[area].visits;
+        const once = story.linked.tables.cues[cue].flags.once;
+        state.cues[cue] = .{
+            .count = 1,
+            .last_pick = state.pick,
+            .visit = visits,
+            .visit_count = @intFromBool(visits > 0),
+            .rows_visit = if (once) @max(visits, 1) else visits,
+        };
+        assert(state.cues[cue].count == 1);
+    }
+
     /// The record of the area at `path`, `market` or `town.market`, or null.
     pub fn find_area(story: *const Story, path: []const u8) ?u32 {
         const declaration = story.find_declaration(path) orelse return null;

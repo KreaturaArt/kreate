@@ -38,6 +38,10 @@ pub const Host = struct {
         heap: *const Heap,
     ) void = null,
 
+    /// Whether a bound routine that doesn't wait still runs its rows after the host's call:
+    /// the story-test runner records every use and plays the fallback too (§11.2.1).
+    runs_rows: bool = false,
+
     /// A host that binds nothing: every extern gives its fallback.
     pub const unbound: Host = .{};
 };

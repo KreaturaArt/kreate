@@ -439,6 +439,60 @@ test "a bound extern routine is the host's, in order, and the next row reads its
     try testing.expectEqualStrings("pay(2)\nsound(bell)\n", recorder.text.written());
 }
 
+test "a host that runs rows has a bound routine's rows run after its call" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var recorder: Recorder = .{ .text = .init(arena) };
+    const host: Host = .{
+        .context = &recorder,
+        .binds_routine = Recorder.binds,
+        .call_routine = Recorder.call,
+        .runs_rows = true,
+    };
+    const story = try kreate_testing.story_from(arena,
+        \\var coins = 5
+        \\extern routine pay(amount)
+        \\    | Paid {amount}.
+        \\end routine
+        \\area a
+        \\    cue buy
+        \\        pay(2)
+        \\        | Coins {coins}.
+        \\    end cue
+        \\end area
+        \\
+    , host);
+    const actual = try kreate_testing.transcript(arena, story, "a", &.{});
+    try testing.expectEqualStrings("Paid 2.\nCoins 4.\n= ran out in a\n", actual);
+    try testing.expectEqualStrings("pay(2)\n", recorder.text.written());
+}
+
+test "a cue marked seen counts as played once, and a `once` cue's rows don't run" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\area a
+        \\    cue tutorial once
+        \\        | The rules.
+        \\    end cue
+        \\    cue play
+        \\        | {@times(tutorial)} {tutorial}
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    try story.mark_seen("a.tutorial");
+    try testing.expectEqual(1, story.state.cues[0].count);
+    // Marking it again changes nothing: it has played.
+    try story.mark_seen("a.tutorial");
+    try testing.expectEqual(1, story.state.cues[0].count);
+    try testing.expectError(error.UnknownPath, story.mark_seen("a.nothing"));
+    const actual = try kreate_testing.transcript(arena, story, "a", &.{});
+    try testing.expectEqualStrings("1 true\n= ran out in a\n", actual);
+}
+
 test "`@seed_random` seeds every stream, so the same seed rolls the same" {
     try expect_transcript(
         \\area a
