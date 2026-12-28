@@ -55,4 +55,5 @@ test {
     _ = @import("resets_test.zig");
     _ = @import("saves_test.zig");
     _ = @import("loads_test.zig");
+    _ = @import("errors_test.zig");
 }

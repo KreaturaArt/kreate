@@ -83,6 +83,7 @@ fn option_collected(
     collected_count: u32,
     greys: bool,
 ) Error!Collected {
+    story.run.place = .{ .option = record };
     if (used_up(story, record)) return .hidden;
     const tables = &story.linked.tables;
     const conditions = tables.options[record].conditions;

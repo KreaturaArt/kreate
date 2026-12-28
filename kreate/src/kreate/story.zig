@@ -43,6 +43,15 @@ pub const Setting = run_module.Setting;
 pub const Step = run_module.Step;
 pub const Offered = run_module.Offered;
 pub const Use = run_module.Use;
+pub const Place = run_module.Place;
+
+/// A run-time error (§13.3) and where it happened: the run it stopped dropped the events
+/// that waited for its end.
+pub const Fault = struct {
+    failure: Error,
+    place: Place,
+    events_dropped: u32,
+};
 pub const Sent = events.Sent;
 pub const EventSetting = events.EventSetting;
 
@@ -63,6 +72,8 @@ pub const Story = struct {
     item_order: saves.ItemOrder,
     /// The loaded level's folder (§8.9), or `none`: not state (§8.1).
     level: u32 = none,
+    /// The run-time error the last `start`, `step` or `happen` met, if it met one.
+    fault: ?Fault = null,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {
@@ -143,7 +154,11 @@ pub const Story = struct {
         settings: []const Setting,
         heap: *const Heap,
     ) Error!void {
-        return run_module.start(story, area, settings, heap);
+        story.fault = null;
+        run_module.start(story, area, settings, heap) catch |failure| switch (failure) {
+            error.RunActive, error.NotAreaVariable => return failure,
+            else => return story.fail(failure),
+        };
     }
 
     /// Whether a visit of the area of record `area` would play a cue, with `settings`, as
@@ -173,7 +188,13 @@ pub const Story = struct {
         heap: *const Heap,
         drop_if_busy: bool,
     ) Error!Sent {
-        return events.happen(story, item, settings, heap, drop_if_busy);
+        story.fault = null;
+        return events.happen(story, item, settings, heap, drop_if_busy) catch |failure| {
+            switch (failure) {
+                error.EventInStep => return failure,
+                else => return story.fail(failure),
+            }
+        };
     }
 
     /// Sets back everything under the folders at `paths` while the story idles (§8.12.4):
@@ -215,7 +236,53 @@ pub const Story = struct {
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
-        return run_module.step(story);
+        story.fault = null;
+        return run_module.step(story) catch |failure| switch (failure) {
+            // The host's call came at the wrong time: nothing ran.
+            error.NoRun, error.UseWaiting, error.PickNeeded => return failure,
+            else => return story.fail(failure),
+        };
+    }
+
+    /// A run-time error (§13.3): reported with where it happened, it stops the run without
+    /// its end, and the events queued for that end are dropped (the maintainer's decision of
+    /// 2026-12-28).
+    fn fail(story: *Story, failure: Error) Error {
+        const run = &story.run;
+        story.fault = .{
+            .failure = failure,
+            .place = run.place,
+            .events_dropped = run.queue_count,
+        };
+        run.mode = .step;
+        run.frames_floor = 0;
+        run_module.stop(story);
+        run.queue_count = 0;
+        run.queue_heap.top = 0;
+        run.heap.top = 0;
+        assert(story.idle());
+        return failure;
+    }
+
+    /// Writes where a fault happened: its cue's, option's or area's key, or its routine's
+    /// path, or nothing.
+    pub fn write_place(
+        story: *const Story,
+        place: Place,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const tables = &story.linked.tables;
+        switch (place) {
+            .none => {},
+            .area => |area| try story.write_state_key(.of(.area, area), writer),
+            .cue => |cue| try story.write_state_key(.of(.cue, cue), writer),
+            .option => |option| try story.write_state_key(.of(.option, option), writer),
+            .routine => |routine| {
+                const declaration = tables.routines[routine].declaration.to_int();
+                const path: Path = .of(&story.linked.tree, declaration);
+                try path.write(&story.linked.tree, writer);
+            },
+        }
     }
 
     /// Picks the option at `place` of the menu that waits (§8.5.6): the next step plays it.

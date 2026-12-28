@@ -123,6 +123,11 @@ pub fn run_rows(story: *Story) Error!Done {
 /// The row at `frame.at`: its expressions, then its opcode.
 fn run_row(story: *Story, frame: *Frame) Error!Done {
     const tables = &story.linked.tables;
+    story.run.place = switch (frame.kind) {
+        .cue => .{ .cue = frame.record },
+        .option, .refusal => .{ .option = frame.record },
+        .routine => .{ .routine = frame.record },
+    };
     var at = frame.at;
     while (!is_row(tables.code_opcodes[at])) : (at += 1) assert(at + 1 < frame.end);
     const expressions: CodeRange = .{ .start = frame.at, .count = at - frame.at };
@@ -356,6 +361,7 @@ pub fn start_visit(
     state.area = area;
     state.areas[area].visits += 1;
     state.areas[area].visit_pick = state.pick;
+    story.run.place = .{ .area = area };
     const variables = linked.tables.areas[area].variables;
     const run = &story.run;
     for (variables.start..variables.start + variables.count) |variable| {

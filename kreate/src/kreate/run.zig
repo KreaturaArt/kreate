@@ -73,6 +73,17 @@ pub const Error = output_module.Error || state_module.Error || error{
 /// ending a step of §8.5 that the call goes on from. A call over it fails with `StepLimit`.
 pub const fallbacks_per_call_max = 1024;
 
+/// Where a run's work is: the area whose variables start, the cue whose `needs` or rows
+/// are worked out, the option whose conditions, title or rows, or the routine whose rows.
+/// A run-time error is reported there (§13.3).
+pub const Place = union(enum) {
+    none,
+    area: u32,
+    cue: u32,
+    option: u32,
+    routine: u32,
+};
+
 /// `x = v` of `go a(x = v)` or of `start`: the variable's record and its value.
 pub const Setting = struct { variable: u32, value: Value };
 
@@ -118,6 +129,8 @@ pub const Run = struct {
     mode: Mode = .step,
     /// Whether a step plays: an event the host sends meanwhile is refused.
     stepping: bool = false,
+    /// Where the work is, for a run-time error's report.
+    place: Place = .none,
     frames: [rows.frames_max]rows.Frame = undefined,
     frames_count: u32 = 0,
     /// The frames a bark plays above: its rows end at it.
@@ -365,6 +378,7 @@ fn play_pick(story: *Story, offered: Offered) Error!Outcome {
         return after_rows(story, done);
     }
     if (option.flags.say and option.flags.title) {
+        story.run.place = .{ .option = offered.option };
         var environment = rows.environment_of(story, null);
         try story.run.output.copy_line(&environment, &story.run.menu, offered.title);
     }
@@ -530,6 +544,7 @@ fn shuffle(stream: *u64, order: []u32) void {
 /// own, which has played nothing.
 pub fn playable(story: *Story, cue: u32) Error!bool {
     const record = story.linked.tables.cues[cue];
+    story.run.place = .{ .cue = cue };
     if (record.flags.side) return false;
     if (story.run.mode == .step and story.run.played[cue]) return false;
     if (!try needs_hold(story, record.conditions)) return false;

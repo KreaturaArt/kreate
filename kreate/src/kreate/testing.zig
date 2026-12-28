@@ -105,7 +105,7 @@ pub fn transcript(
     const area = story.find_area(area_path) orelse return error.TestUnexpectedResult;
     const heap: @import("runtime").values.Heap = .{ .words = &.{} };
     story.start(area, &.{}, &heap) catch |failure| {
-        try writer.print("= error {t}\n", .{failure});
+        try write_failure(story, writer, failure);
         return text.written();
     };
     try write_steps(story, writer, picks);
@@ -118,7 +118,7 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !v
     for (0..picks.len + 1) |_| {
         const step = story.step() catch |failure| {
             try write_lines(story, &story.run.output, writer);
-            try writer.print("= error {t}\n", .{failure});
+            try write_failure(story, writer, failure);
             return;
         };
         try write_lines(story, &story.run.output, writer);
@@ -151,6 +151,22 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !v
             break;
         } else return;
     }
+}
+
+/// `= error Name`, and for a run-time error where it happened, `in market.stall`, and the
+/// events it dropped.
+pub fn write_failure(story: *const Story, writer: *std.Io.Writer, failure: anyerror) !void {
+    try writer.print("= error {t}", .{failure});
+    if (story.fault) |fault| {
+        if (fault.place != .none) {
+            try writer.writeAll(" in ");
+            try story.write_place(fault.place, writer);
+        }
+        if (fault.events_dropped > 0) {
+            try writer.print(", {d} events dropped", .{fault.events_dropped});
+        }
+    }
+    try writer.writeAll("\n");
 }
 
 /// What waits in `story`'s run, written as `write_steps` writes it, then the run played on
