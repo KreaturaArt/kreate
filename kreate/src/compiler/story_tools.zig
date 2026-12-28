@@ -20,6 +20,7 @@ const story_references = @import("story_references.zig");
 const story_templates = @import("story_templates.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_cast = @import("story_cast.zig");
+const story_tags = @import("story_tags.zig");
 const limits = @import("core").limits;
 
 const schema_module = kreate_data.schema;
@@ -52,6 +53,8 @@ const Buffers = struct {
     template: schema_module.Buffers,
     /// Each declaration's entry in the cast, `none` for none.
     entries: []u32,
+    /// The tag schema's.
+    tags: schema_module.Buffers,
 
     fn carve(carver: *Carver, imported: *const Imported) Buffers {
         var buffers: Buffers = undefined;
@@ -64,6 +67,10 @@ const Buffers = struct {
         }
         buffers.template = story_data.carve_schema(carver, template_bytes);
         buffers.entries = carver.take(u32, story_tree.declarations_max(imported));
+        const files = imported.listing.files;
+        const tags = story_data.find_file(files, story_tags.path);
+        const tags_bytes: u32 = if (tags) |index| @intCast(files[index].bytes.len) else 0;
+        buffers.tags = story_data.carve_schema(carver, tags_bytes);
         assert(template_bytes > 0);
         return buffers;
     }
@@ -159,9 +166,25 @@ pub fn check(
             story_cast.check(&checking.cast(), &read, entries);
         }
     }
+    check_tags(checking, buffers.tags);
     if (tools.start == none) tools.start = first_area(imported, tree);
     assert(tools.start == none or tree.declarations[tools.start].kind == .area);
     return tools;
+}
+
+/// The tag schema, if the story has one, against every tag.
+fn check_tags(checking: *const Checking, buffers: schema_module.Buffers) void {
+    const files = checking.imported.listing.files;
+    const index = story_data.find_file(files, story_tags.path) orelse return;
+    const file = files[index];
+    assert(file.kind == .schema);
+    var diagnostic: kreate_data.Diagnostic = .{};
+    const parsed = schema_module.parse(file.bytes, buffers, file.path, false, &diagnostic);
+    const schema = parsed catch |failure| {
+        _ = story_data.fail(checking.sink, file, &diagnostic, failure);
+        return;
+    };
+    story_tags.check(checking.imported, &schema, checking.sink);
 }
 
 /// The first area of the story's root script, `story.krt` or the single file, if it has one.

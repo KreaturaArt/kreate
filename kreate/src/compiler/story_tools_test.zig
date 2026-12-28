@@ -177,3 +177,85 @@ test "§8.2.1: the linked story keeps where a stand-alone reader starts" {
     });
     try std.testing.expect(std.mem.indexOf(u8, none, "\nstart area none\n") != null);
 }
+
+const tags_schema =
+    \\$ = Tags
+    \\
+    \\struct Tags {
+    \\    /// kreate: text
+    \\    title: bytes,
+    \\    sound: bytes,
+    \\    mood: Mood,
+    \\    length_max: int,
+    \\    volume: float,
+    \\
+    \\    union Mood {
+    \\        warm,
+    \\        dim,
+    \\    }
+    \\}
+    \\
+;
+
+test "§9.4.5: with a tag schema, every tag reads KEY: VALUE of the key's type" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\# title: The Table
+        \\# author: someone
+        \\var coins = 3
+        \\area a
+        \\    cue c
+        \\        | A.
+        \\        # mood: dim
+        \\        # mood: bright
+        \\        # length_max: 24
+        \\        # length_max: long
+        \\        | B.
+        \\        # volume: 0.5
+        \\        # volume: -2
+        \\        # volume: loud
+        \\        # sound: {coins}
+        \\        # noise: {coins}
+        \\        # {coins}
+        \\        # just words
+        \\    end cue
+        \\end area
+        \\
+        },
+        .{ .path = "tags.ziggy-schema", .bytes = tags_schema },
+    },
+        \\story.krt:2:1: 'author' is no tag key of tags.ziggy-schema
+        \\story.krt:8:9: 'mood' takes a case of 'Mood', not 'bright'
+        \\story.krt:10:9: 'length_max' takes a whole number, not 'long'
+        \\story.krt:14:9: 'volume' takes a number, not 'loud'
+        \\story.krt:16:9: 'noise' is no tag key of tags.ziggy-schema
+        \\story.krt:18:9: with a tag schema, a tag reads 'KEY: VALUE'
+        \\
+    );
+}
+
+test "§3.7.3: a tag schema is one struct of tag values" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "tags.ziggy-schema", .bytes =
+        \\$ = Tags
+        \\
+        \\struct Tags {
+        \\    loud: bool,
+        \\    cards: []bytes,
+        \\}
+        \\
+        },
+    },
+        \\tags.ziggy-schema:4:5: 'loud' holds no tag value: a number, a union or text
+        \\tags.ziggy-schema:5:5: 'cards' holds no tag value: a number, a union or text
+        \\
+    );
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "tags.ziggy-schema", .bytes = "$ = {:}int\n" },
+    },
+        \\tags.ziggy-schema: a tag schema is one struct, its fields the tag keys
+        \\
+    );
+}
