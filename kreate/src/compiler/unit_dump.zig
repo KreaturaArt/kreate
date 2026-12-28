@@ -89,7 +89,8 @@ fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.E
 }
 
 /// One line each: form, path, scope, detail when its form has one, and place.
-fn write_references(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+/// A unit's references, or the linked story's (story_dump_linked.zig).
+pub fn write_references(unit: anytype, writer: *std.Io.Writer) std.Io.Writer.Error!void {
     assert(unit.references.len <= std.math.maxInt(u32));
     try writer.print("references {d}\n", .{unit.references.len});
     for (unit.references, 0..) |reference, index| {

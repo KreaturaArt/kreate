@@ -12,7 +12,7 @@ const unit_builtins = @import("unit_builtins.zig");
 const Unit = unit_module.Unit;
 const Writer = std.Io.Writer;
 
-pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
+pub fn write(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.items.len >= tables.enums.len or tables.enums.len > 0);
     try writer.print("variables {d}\n", .{tables.variables.len});
@@ -59,7 +59,7 @@ pub fn write(unit: *const Unit, writer: *Writer) Writer.Error!void {
 
 /// The instructions of `range`, one a line with its index: its opcode, then its operand.
 pub fn write_instructions(
-    unit: *const Unit,
+    unit: anytype,
     writer: *Writer,
     range: unit_tables.CodeRange,
 ) Writer.Error!void {
@@ -92,7 +92,7 @@ pub fn write_instructions(
 }
 
 /// ` N a.b`: the reference and its path.
-fn write_reference(unit: *const Unit, writer: *Writer, index: u32) Writer.Error!void {
+fn write_reference(unit: anytype, writer: *Writer, index: u32) Writer.Error!void {
     assert(index < unit.references.len);
     const reference = unit.references[index];
     try writer.print(" {d} ", .{index});
@@ -103,7 +103,7 @@ fn write_reference(unit: *const Unit, writer: *Writer, index: u32) Writer.Error!
     }
 }
 
-fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
+fn write_functions(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.functions.len <= std.math.maxInt(u32));
     try writer.print("functions {d}\n", .{tables.functions.len});
@@ -126,7 +126,7 @@ fn write_functions(unit: *const Unit, writer: *Writer) Writer.Error!void {
     }
 }
 
-fn write_cues(unit: *const Unit, writer: *Writer) Writer.Error!void {
+fn write_cues(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.cues.len <= std.math.maxInt(u32));
     try writer.print("cues {d}\n", .{tables.cues.len});
@@ -161,7 +161,7 @@ fn write_cues(unit: *const Unit, writer: *Writer) Writer.Error!void {
     try write_offers(unit, writer);
 }
 
-fn write_offers(unit: *const Unit, writer: *Writer) Writer.Error!void {
+fn write_offers(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.offers.len <= std.math.maxInt(u32));
     try writer.print("offers {d}\n", .{tables.offers.len});
@@ -177,7 +177,7 @@ fn write_offers(unit: *const Unit, writer: *Writer) Writer.Error!void {
     }
 }
 
-fn write_areas(unit: *const Unit, writer: *Writer) Writer.Error!void {
+fn write_areas(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.areas.len <= std.math.maxInt(u32));
     try writer.print("areas {d}\n", .{tables.areas.len});
@@ -215,7 +215,7 @@ fn write_areas(unit: *const Unit, writer: *Writer) Writer.Error!void {
     }
 }
 
-fn write_answers(unit: *const Unit, writer: *Writer) Writer.Error!void {
+fn write_answers(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.answers.len <= std.math.maxInt(u32));
     try writer.print("answers {d}\n", .{tables.answers.len});
@@ -255,7 +255,7 @@ fn write_message(writer: *Writer, label: []const u8, message: u32) Writer.Error!
     try writer.print("{s} message {d}", .{ label, message });
 }
 
-pub fn write_messages(unit: *const Unit, writer: *Writer) Writer.Error!void {
+pub fn write_messages(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.messages.len <= std.math.maxInt(u32));
     try writer.print("messages {d}\n", .{tables.messages.len});
@@ -307,7 +307,7 @@ fn write_flags(writer: *Writer, flags: anytype) Writer.Error!void {
 
 /// ` at line:column`.
 fn write_position(
-    unit: *const Unit,
+    unit: anytype,
     writer: *Writer,
     index: unit_module.PositionIndex,
 ) Writer.Error!void {
@@ -318,7 +318,7 @@ fn write_position(
 
 /// `decl N "name"`, or `unnamed`.
 fn write_declaration(
-    unit: *const Unit,
+    unit: anytype,
     writer: *Writer,
     declaration: unit_module.DeclarationIndex,
 ) Writer.Error!void {

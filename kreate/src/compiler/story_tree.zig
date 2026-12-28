@@ -307,6 +307,13 @@ pub const State = struct {
     }
 };
 
+/// The most declarations a tree of `imported` holds: its buffer's length.
+pub fn declarations_max(imported: *const Imported) u32 {
+    const lengths: Lengths = .of(imported);
+    assert(lengths.folders >= 1);
+    return lengths.declarations;
+}
+
 /// The tree of `imported`, which didn't fail, in `memory`, `memory_bytes(imported)` long.
 pub fn build(
     imported: *const Imported,

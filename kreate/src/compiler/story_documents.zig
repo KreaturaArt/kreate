@@ -93,6 +93,36 @@ pub fn memory_bytes(imported: *const Imported, tree: *const Tree) u64 {
     return carver.used;
 }
 
+/// At least `memory_bytes` for any tree of `imported`: a data file for each document, each
+/// as long as the document or the longest schema, before the tree pairs them.
+pub fn memory_bytes_max(imported: *const Imported) u64 {
+    const files = imported.listing.files;
+    var documents: u32 = 0;
+    var schema_bytes_max: u32 = 0;
+    for (files) |file| {
+        documents += @intFromBool(file.kind == .document);
+        if (file.kind != .schema) continue;
+        schema_bytes_max = @max(schema_bytes_max, @as(u32, @intCast(file.bytes.len)));
+    }
+    var carver: Carver = .counting_only;
+    _ = carver.take(?Read, documents);
+    _ = carver.take(KeyedMap, limits.enums_max);
+    _ = carver.take(story_data.Buffers, documents);
+    for (files) |file| {
+        if (file.kind != .document) continue;
+        const bytes = @max(schema_bytes_max, @as(u32, @intCast(file.bytes.len)));
+        _ = story_data.Buffers.carve(&carver, bytes);
+    }
+    assert(carver.used >= memory_bytes_empty());
+    return carver.used;
+}
+
+fn memory_bytes_empty() u64 {
+    var carver: Carver = .counting_only;
+    _ = carver.take(KeyedMap, limits.enums_max);
+    return carver.used;
+}
+
 /// Reads each data file of `tree` that read before, in `memory`, `memory_bytes` long.
 pub fn read(
     imported: *const Imported,

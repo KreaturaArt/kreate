@@ -43,17 +43,17 @@ pub const Facts = struct {
     parameter_enum: u32 = none,
 };
 
-/// The bytes of memory `check` needs for `tree`.
-pub fn memory_bytes(tree: *const Tree) u64 {
+/// The bytes of memory `check` needs for a tree of `declarations`.
+pub fn memory_bytes(declarations: u32) u64 {
     var carver: Carver = .counting_only;
-    _ = carver.take(Facts, @intCast(tree.declarations.len));
-    assert(carver.used > 0 or tree.declarations.len == 0);
+    _ = carver.take(Facts, declarations);
+    assert(carver.used > 0 or declarations == 0);
     return @max(carver.used, 1);
 }
 
 /// Checks every reference of `imported`'s units, as `resolved` resolved them in `tree`, in
-/// `memory`, `memory_bytes(tree)` long. The facts it gathered stay in `memory` for the
-/// routine checks (story_routines.zig).
+/// `memory`, `memory_bytes` long for its declarations. The facts it gathered stay in
+/// `memory` for the routine checks (story_routines.zig).
 pub fn check(
     imported: *const Imported,
     tree: *const Tree,
@@ -62,7 +62,7 @@ pub fn check(
     sink: *Sink,
 ) []const Facts {
     assert(resolved.unit_reference_starts.len == imported.units.len + 1);
-    assert(memory.len >= memory_bytes(tree));
+    assert(memory.len >= memory_bytes(@intCast(tree.declarations.len)));
     var carver: Carver = .init(memory);
     const facts = carver.take(Facts, @intCast(tree.declarations.len));
     add_facts(imported, tree, facts);

@@ -113,9 +113,9 @@ fn code_max_of(imported: *const Imported) u32 {
 }
 
 /// The bytes of memory `work_out` needs.
-pub fn memory_bytes(imported: *const Imported, tree: *const Tree) u64 {
+pub fn memory_bytes(imported: *const Imported, declarations: u32) u64 {
     var carver: Carver = .counting_only;
-    _ = Buffers.carve(&carver, @intCast(tree.declarations.len), code_max_of(imported));
+    _ = Buffers.carve(&carver, declarations, code_max_of(imported));
     assert(carver.used > 0);
     return carver.used;
 }
@@ -152,7 +152,7 @@ const Context = struct {
 };
 
 /// Each declaration's type, `unknown` but for variables, parameters and functions, in
-/// `memory`, `memory_bytes(imported, tree)` long.
+/// `memory`, `memory_bytes` long for the tree's declarations.
 pub fn work_out(
     imported: *const Imported,
     tree: *const Tree,
@@ -162,10 +162,10 @@ pub fn work_out(
     ends: []const PathEnd,
     memory: []align(memory_carver.alignment_max) u8,
 ) []const Type {
-    assert(memory.len >= memory_bytes(imported, tree));
+    const declarations: u32 = @intCast(tree.declarations.len);
+    assert(memory.len >= memory_bytes(imported, declarations));
     assert(ends.len == resolved.resolutions.len);
     var carver: Carver = .init(memory);
-    const declarations: u32 = @intCast(tree.declarations.len);
     var context: Context = .{
         .imported = imported,
         .tree = tree,

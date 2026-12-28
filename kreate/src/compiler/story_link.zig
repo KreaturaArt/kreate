@@ -1,0 +1,189 @@
+//! The link (spec §3, §13.2): an imported story's units made one story, in one block of the
+//! caller's memory, `memory_bytes(imported)` long. Each step takes its buffers from the
+//! block, in order, and nothing allocates:
+//!
+//! 1. the tree of folders and declarations (story_tree.zig), and the names resolved in it
+//!    (story_resolve.zig);
+//! 2. the checks of each reference's form, of routine uses, and of what a starting value may
+//!    reach (story_forms.zig, story_routines.zig, story_reach.zig);
+//! 3. the data files read again (story_documents.zig), and the paths into them and for the
+//!    host followed (story_paths.zig, story_references.zig);
+//! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
+//!    `@field` and the typed arguments checked (story_paths.zig, story_keys.zig);
+//! 5. the linked story merged (story_linked.zig), when no step reported a diagnostic.
+//!
+//! Every step runs, so one link reports all it finds.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const memory_carver = @import("memory_carver.zig");
+const story_import = @import("story_import.zig");
+const story_tree = @import("story_tree.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_forms = @import("story_forms.zig");
+const story_routines = @import("story_routines.zig");
+const story_reach = @import("story_reach.zig");
+const story_documents = @import("story_documents.zig");
+const story_paths = @import("story_paths.zig");
+const story_references = @import("story_references.zig");
+const story_types = @import("story_types.zig");
+const story_keys = @import("story_keys.zig");
+const story_linked = @import("story_linked.zig");
+
+const Carver = memory_carver.Carver;
+const Imported = story_import.Imported;
+const PathEnd = story_paths.PathEnd;
+
+/// What the link worked out, in its memory: each step's result, and the story.
+pub const Linking = struct {
+    tree: story_tree.Tree,
+    resolved: story_resolve.Resolved,
+    facts: []const story_forms.Facts,
+    documents: story_documents.Documents,
+    ends: []const PathEnd,
+    types: []const story_types.Type,
+    /// The story, when no step reported a diagnostic.
+    story: ?story_linked.Linked,
+};
+
+/// Each step's memory: at most, from `imported` alone, or exactly, from what the steps
+/// before it gave.
+const Sizes = struct {
+    tree: u64,
+    resolve: u64,
+    forms: u64,
+    routines: u64,
+    reach: u64,
+    documents: u64,
+    resolutions: u32,
+    types: u64,
+    keys: u64,
+    linked: u64,
+
+    /// The most any link of `imported` needs, before its tree is built.
+    fn at_most(imported: *const Imported) Sizes {
+        const declarations = story_tree.declarations_max(imported);
+        const resolutions = resolutions_of(imported);
+        return .{
+            .tree = story_tree.memory_bytes(imported),
+            .resolve = story_resolve.memory_bytes(imported),
+            .forms = story_forms.memory_bytes(declarations),
+            .routines = story_routines.memory_bytes(declarations, resolutions),
+            .reach = story_reach.memory_bytes(imported, declarations),
+            .documents = story_documents.memory_bytes_max(imported),
+            .resolutions = resolutions,
+            .types = story_types.memory_bytes(imported, declarations),
+            .keys = story_keys.memory_bytes(imported),
+            .linked = story_linked.memory_bytes(imported),
+        };
+    }
+
+    /// Carves each step's memory, in the order the steps take it.
+    fn carve(sizes: Sizes, carver: *Carver) Memory {
+        return .{
+            .tree = carver.take_aligned_bytes(sizes.tree),
+            .resolve = carver.take_aligned_bytes(sizes.resolve),
+            .forms = carver.take_aligned_bytes(sizes.forms),
+            .routines = carver.take_aligned_bytes(sizes.routines),
+            .reach = carver.take_aligned_bytes(sizes.reach),
+            .documents = carver.take_aligned_bytes(sizes.documents),
+            .ends = carver.take(PathEnd, sizes.resolutions),
+            .types = carver.take_aligned_bytes(sizes.types),
+            .keys = carver.take_aligned_bytes(sizes.keys),
+            .linked = carver.take_aligned_bytes(sizes.linked),
+        };
+    }
+};
+
+const Bytes = []align(memory_carver.alignment_max) u8;
+
+const Memory = struct {
+    tree: Bytes,
+    resolve: Bytes,
+    forms: Bytes,
+    routines: Bytes,
+    reach: Bytes,
+    documents: Bytes,
+    ends: []PathEnd,
+    types: Bytes,
+    keys: Bytes,
+    linked: Bytes,
+};
+
+fn resolutions_of(imported: *const Imported) u32 {
+    var references: u32 = 0;
+    for (0..imported.units.len) |index| {
+        references += @intCast(imported.unit(@intCast(index)).references.len);
+    }
+    assert(references <= std.math.maxInt(u32));
+    return references;
+}
+
+/// The bytes of memory `link` needs for `imported`.
+pub fn memory_bytes(imported: *const Imported) u64 {
+    var carver: Carver = .counting_only;
+    _ = Sizes.at_most(imported).carve(&carver);
+    assert(carver.used > 0);
+    return carver.used;
+}
+
+/// Links `imported`, which didn't fail, in `memory`, `memory_bytes(imported)` long, and
+/// reports to its sink. The result lives in `memory`.
+pub fn link(imported: *Imported, memory: Bytes) Linking {
+    assert(!imported.failed());
+    assert(memory.len >= memory_bytes(imported));
+    const sink = &imported.sink;
+    const total_before = sink.total();
+    const at_most: Sizes = .at_most(imported);
+    var carver: Carver = .init(memory);
+    // The tree's memory is the same at most and exactly: the rest follows from the tree.
+    const tree_memory = carver.take_aligned_bytes(at_most.tree);
+    const tree = story_tree.build(imported, tree_memory, sink);
+    var sizes = at_most;
+    const declarations: u32 = @intCast(tree.declarations.len);
+    sizes.tree = 0;
+    sizes.forms = story_forms.memory_bytes(declarations);
+    sizes.routines = story_routines.memory_bytes(declarations, at_most.resolutions);
+    sizes.reach = story_reach.memory_bytes(imported, declarations);
+    sizes.documents = story_documents.memory_bytes(imported, &tree);
+    sizes.types = story_types.memory_bytes(imported, declarations);
+    assert(sizes.documents <= at_most.documents);
+    const parts = sizes.carve(&carver);
+    const resolved = story_resolve.resolve(imported, &tree, parts.resolve, sink);
+    const facts = story_forms.check(imported, &tree, &resolved, parts.forms, sink);
+    story_routines.check(imported, &tree, &resolved, parts.routines, sink);
+    story_reach.check(imported, &tree, &resolved, parts.reach, sink);
+    const documents = story_documents.read(imported, &tree, parts.documents);
+    story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);
+    story_references.check(imported, &tree, &documents, sink);
+    const types = story_types.work_out(
+        imported,
+        &tree,
+        &resolved,
+        facts,
+        &documents,
+        parts.ends,
+        parts.types,
+    );
+    const ends = parts.ends;
+    story_paths.check_variables(imported, &tree, &resolved, facts, &documents, types, ends, sink);
+    const reader: story_types.Reader = .{
+        .imported = imported,
+        .tree = &tree,
+        .resolved = &resolved,
+        .documents = &documents,
+        .ends = parts.ends,
+        .types = types,
+    };
+    story_keys.check(imported, &reader, facts, parts.keys, sink);
+    const linked = sink.total() == total_before;
+    return .{
+        .tree = tree,
+        .resolved = resolved,
+        .facts = facts,
+        .documents = documents,
+        .ends = parts.ends,
+        .types = types,
+        .story = if (linked) story_linked.merge(imported, &tree, parts.linked) else null,
+    };
+}

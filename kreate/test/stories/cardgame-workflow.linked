@@ -1,0 +1,374 @@
+units 4
+  0 file 7 positions 0+12 references 0+3
+  1 file 8 positions 12+85 references 3+38
+  2 file 11 positions 97+38 references 41+17
+  3 file 14 positions 135+43 references 58+23
+positions 178
+references 81
+  0 parameter_type "CardKind" from 2, of 3 at 14:34
+  1 parameter_type "OutcomeId" from 4, of 5 at 17:34
+  2 parameter_type "OutcomeId" from 6, of 7 at 21:31
+  3 parameter_type "OutcomeId" from 10, of 11 at 17:19
+  4 value "it"."cost_candles" from 10 at 17:36
+  5 value "it"."cost_candles" from 10 at 17:62
+  6 item "node_entered" from folder at 25:11
+  7 answer_area "arrival" from folder at 25:27
+  8 event "happen" from folder at 25:4
+  9 item "fight" from 13 at 28:16
+  10 value "kind" from 13 at 31:11
+  11 item "fight" from 13 at 31:19
+  12 speaker "hollis" from 13 at 32:15
+  13 speaker "hollis" from 13 at 33:11
+  14 value "kind" from 13 at 37:11
+  15 item "boss" from 13 at 37:19
+  16 speaker "hollis" from 13 at 38:5
+  17 speaker "hollis" from 13 at 42:15
+  18 speaker "hollis" from 13 at 43:11
+  19 item "pay_ferryman"."cost_gold" from 18 at 55:29
+  20 call "affords" from 18, 1 arguments at 56:15
+  21 item "pay_ferryman" from 18, argument 0 at 56:23
+  22 use "apply" from 18, 1 arguments at 58:9
+  23 item "pay_ferryman" from 18, argument 0 at 58:15
+  24 call "lost" from 18, 1 arguments at 60:29
+  25 item "swim_across" from 18, argument 0 at 60:34
+  26 use "apply" from 18, 1 arguments at 61:9
+  27 item "swim_across" from 18, argument 0 at 61:15
+  28 use "apply" from 20, 1 arguments at 76:9
+  29 item "take_lantern_moth" from 20, argument 0 at 76:15
+  30 call "card_count" from 20, 2 arguments at 78:21
+  31 item "lantern_moth" from 20, argument 0 at 78:32
+  32 call "deck_count" from 20, 1 arguments at 78:47
+  33 item "lantern_moth" from 20, argument 0 at 78:58
+  34 item "sell_the_lantern"."gain_gold" from 20 at 79:44
+  35 use "apply" from 20, 1 arguments at 80:9
+  36 item "sell_the_lantern" from 20, argument 0 at 80:15
+  37 value "fires_rested" from 22 at 90:8
+  38 target "fires_rested" from 22 at 93:9
+  39 use "apply" from 22, 1 arguments at 94:9
+  40 item "rest_by_fire" from 22, argument 0 at 94:15
+  41 parameter_type "CardKind" from 25, of 26 at 38:27
+  42 value "n" from 25 at 38:46
+  43 value "n" from 25 at 38:61
+  44 value "kind"."plural" from 25 at 38:64
+  45 item "attempt_begins" from folder at 49:11
+  46 answer_area "attempt_begins" from folder at 49:29
+  47 event "happen" from folder at 49:4
+  48 folder "map" from 31 at 54:12
+  49 target "attempts" from 31 at 55:5
+  50 value "attempts" from 31 at 56:8
+  51 speaker "hollis" from 31 at 56:23
+  52 speaker "hollis" from 31 at 57:11
+  53 value "attempts" from 31 at 57:58
+  54 item "attempt_lost" from folder at 64:11
+  55 answer_area "attempt_lost" from folder at 64:27
+  56 event "happen" from folder at 64:4
+  57 speaker "hollis" from 34 at 69:5
+  58 item "fight_begins" from folder at 13:11
+  59 answer_area "fight_begins" from folder at 13:27
+  60 event "happen" from folder at 13:4
+  61 item "stoat" from 37 at 16:19
+  62 speaker "hollis" from 37 at 19:16
+  63 speaker "hollis" from 37 at 20:11
+  64 use "hollis_places" from 37, 0 arguments at 21:5
+  65 speaker "hollis" from 37 at 22:5
+  66 value "opening"."name" from 37 at 22:25
+  67 value "candles" from 37 at 23:8
+  68 speaker "hollis" from 37 at 23:22
+  69 item "card_sacrificed" from folder at 30:11
+  70 answer_area "sacrifice" from folder at 30:30
+  71 event "happen" from folder at 30:4
+  72 item "moth" from 41 at 33:17
+  73 speaker "hollis" from 41 at 37:5
+  74 value "spent" from 41 at 44:11
+  75 item "lantern_moth" from 41 at 44:20
+  76 speaker "hollis" from 41 at 45:5
+  77 speaker "hollis" from 41 at 49:15
+  78 speaker "hollis" from 41 at 50:11
+  79 value "spent"."name" from 41 at 50:28
+  80 speaker "hollis" from 41 at 51:11
+variables 5
+  0 decl 9 "fires_rested" value code 4+1
+  1 decl 14 "kind" value code 8+1
+  2 decl 24 "attempts" value code 53+1
+  3 decl 38 "opening" value code 74+1
+  4 decl 42 "spent" value code 83+1
+enums 0
+items 0
+functions 6
+  0 decl 0 "gold" extern parameters 0 value code 0+1
+  1 decl 1 "candles" extern parameters 0 value code 1+1
+  2 decl 2 "deck_count" extern inputs parameters 1 value code 2+1
+  3 decl 4 "affords" extern inputs parameters 1 value code 3+1
+  4 decl 10 "lost" inputs parameters 1 value code 7+1
+  5 decl 25 "card_count" inputs parameters 2 value code 58+1
+arms 0
+routines 2
+  0 decl 6 "apply" extern wait parameters 1
+  1 decl 8 "hollis_places" extern wait parameters 0
+cues 12
+  0 decl 15 "fight" conditions 0+1 offers 0+0
+  1 decl 16 "boss" conditions 1+1 offers 0+0 rows code 15+1
+  2 decl 17 "elsewhere" conditions 0+0 offers 0+0
+  3 decl 19 "crossing" conditions 0+0 offers 0+2 rows code 19+1
+  4 decl 21 "glade" conditions 0+0 offers 2+3 rows code 34+1
+  5 decl 23 "fire" conditions 0+0 offers 5+2 rows code 41+6
+  6 decl 32 "begin" again conditions 0+0 offers 0+0 rows code 60+13
+  7 decl 35 "lost" again conditions 0+0 offers 0+0 rows code 73+1
+  8 decl 39 "deal" again conditions 0+0 offers 0+0 rows code 76+7
+  9 decl 43 "first" once conditions 0+0 offers 0+0 rows code 85+1
+  10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 89+1
+  11 decl 45 "remark" conditions 0+0 offers 0+0
+options 7
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 22+1 rows code 23+3
+  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 26+3
+  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 35+4
+  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 39+2
+  4 unnamed at 81:5 title conditions 0+0 title message 17
+  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 47+6
+  6 unnamed at 95:5 title conditions 0+0 title message 21
+asks 0
+offers 7
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+conditions 4
+  0 needs at 31:5 expression code 9+3
+  1 needs at 37:5 expression code 12+3
+  2 wants at 56:9 expression code 20+2
+  3 needs at 44:5 expression code 86+3
+areas 8
+  0 decl 13 "arrival" bark variables 1+1 cues 0+3
+  1 decl 18 "ferry" event variables 0+0 cues 3+1
+  2 decl 20 "moth_glade" event variables 0+0 cues 4+1
+  3 decl 22 "campfire" event variables 0+0 cues 5+1
+  4 decl 31 "attempt_begins" variables 0+0 cues 6+1
+  5 decl 34 "attempt_lost" variables 0+0 cues 7+1
+  6 decl 37 "fight_begins" variables 3+1 cues 8+1
+  7 decl 41 "sacrifice" bark variables 4+1 cues 9+3
+characters 1
+  0 decl 28 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 25
+actors 1
+  0 decl 29 "Hollis" handle "Hollis" of character 0
+answers 5
+  0 decl 12 "happen" event 8 key 6 areas 0+1
+  1 decl 30 "happen" event 47 key 45 areas 1+1
+  2 decl 33 "happen" event 56 key 54 areas 2+1
+  3 decl 36 "happen" event 60 key 58 areas 3+1
+  4 decl 40 "happen" event 71 key 69 areas 4+1
+answer areas 5
+  0 reference 7
+  1 reference 46
+  2 reference 55
+  3 reference 59
+  4 reference 70
+story tags 2
+  0 at 28:1 text message 22
+  1 at 29:1 text message 23
+story notes 0
+messages 38
+  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0
+  1 text at 32:32 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0
+  2 text at 33:28 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0
+  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 0+0 notes 0+0
+  4 text at 42:29 speaker 17 tone "dry" pieces 11+1 tags 0+0 notes 0+0
+  5 text at 43:25 speaker 18 tone "dry" pieces 12+1 tags 0+0 notes 0+0
+  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0
+  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0
+  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0
+  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0
+  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0
+  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0
+  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0
+  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0
+  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0
+  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0
+  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0
+  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0
+  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0
+  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0
+  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0
+  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0
+  22 tag at 28:1 pieces 41+1 tags 0+0 notes 0+0
+  23 tag at 29:1 pieces 42+1 tags 0+0 notes 0+0
+  24 text at 38:43 pieces 43+5 tags 0+0 notes 0+0
+  25 text at 41:5 pieces 48+1 tags 0+0 notes 0+2
+  26 text at 56:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0
+  27 text at 57:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0
+  28 text at 69:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0
+  29 text at 19:34 speaker 62 tone "leaning" pieces 55+1 tags 0+0 notes 0+0
+  30 text at 20:25 speaker 63 tone "dry" pieces 56+1 tags 0+0 notes 0+0
+  31 text at 22:22 speaker 65 tone "amused" pieces 57+3 tags 0+0 notes 0+0
+  32 text at 23:39 speaker 68 tone "hushed" pieces 60+1 tags 0+0 notes 0+0
+  33 text at 37:23 speaker 73 tone "leaning" pieces 61+1 tags 0+0 notes 2+1
+  34 text at 45:22 speaker 76 tone "hushed" pieces 62+1 tags 0+0 notes 0+0
+  35 text at 49:29 speaker 77 tone "dry" pieces 63+1 tags 0+0 notes 0+0
+  36 text at 50:25 speaker 78 tone "dry" pieces 64+3 tags 0+0 notes 0+0
+  37 text at 51:25 speaker 80 tone "dry" pieces 67+1 tags 0+0 notes 0+0
+message pieces 68
+  0 value code 5+1
+  1 close
+  2 text " "
+  3 form_builtin @plural 1 code 6+1
+  4 text "candle"
+  5 separator
+  6 text "candles"
+  7 close
+  8 text "Cards out."
+  9 text "Someone waits at my table."
+  10 text "The end of the road. I deal this one myself."
+  11 text "Mm."
+  12 text "Walk on, walk on."
+  13 text "A ferryman waits at a black river, his lantern hung from the prow."
+  14 text "Pay the ferryman ("
+  15 value code 16+1
+  16 close
+  17 text " gold)"
+  18 text "You count your coins twice. Not enough."
+  19 text "He rows without a word."
+  20 text "Swim across (lose "
+  21 value code 17+2
+  22 close
+  23 text ")"
+  24 text "The cold takes your breath, and one of your candles."
+  25 text "Moths circle a lantern hung from a dead branch. One of them glows."
+  26 text "Take the lantern down"
+  27 text "The glowing moth settles on your deck."
+  28 text "You hold "
+  29 value code 29+4
+  30 close
+  31 text " now."
+  32 text "Sell the lantern to a passer-by ("
+  33 value code 33+1
+  34 close
+  35 text " gold)"
+  36 text "Leave it burning"
+  37 text "Embers glow under a ring of stones."
+  38 text "The ash of your last fire is still warm."
+  39 text "Rest by the fire"
+  40 text "Walk on"
+  41 text "title: The Wax Road"
+  42 text "author: kreate samples"
+  43 value code 54+1
+  44 close
+  45 text " "
+  46 value code 55+3
+  47 close
+  48 text "Hollis"
+  49 text "Sit. Three candles, one road. Let's see how far you get."
+  50 text "Back again. Attempt number "
+  51 value code 59+1
+  52 close
+  53 text ". The wax remembers you."
+  54 text "The last candle is out. Sit a while. We start again when you're ready."
+  55 text "My turn first. Always."
+  56 text "You know the rules by now."
+  57 value code 75+1
+  58 close
+  59 text ". Mind its teeth."
+  60 text "One candle left. I'd play carefully."
+  61 text "Blood for the board. Every card you spend pays for a stronger one."
+  62 text "Put out the light, then. See how you play in the dark."
+  63 text "A fair price."
+  64 value code 84+1
+  65 close
+  66 text " goes quietly."
+  67 text "The board drinks."
+notes 3
+  0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
+  1 "player's losses. Speaks softly; never wastes a word."
+  2 "The first sacrifice of the profile, whatever the card."
+code 90
+  0 integer 40
+  1 integer 3
+  2 integer 1
+  3 true
+  4 integer 0
+  5 load 4 it.cost_candles
+  6 load 5 it.cost_candles
+  7 message 0
+  8 load 9 fight
+  9 load 10 kind
+  10 load 11 fight
+  11 equal
+  12 load 14 kind
+  13 load 15 boss
+  14 equal
+  15 say 3
+  16 load 19 pay_ferryman.cost_gold
+  17 load 25 swim_across
+  18 call 24 lost
+  19 say 6
+  20 load 21 pay_ferryman
+  21 call 20 affords
+  22 say 8
+  23 load 23 pay_ferryman
+  24 run 22 apply
+  25 say 9
+  26 load 27 swim_across
+  27 run 26 apply
+  28 say 11
+  29 load 31 lantern_moth
+  30 load 33 lantern_moth
+  31 call 32 deck_count
+  32 call 30 card_count
+  33 load 34 sell_the_lantern.gain_gold
+  34 say 12
+  35 load 29 take_lantern_moth
+  36 run 28 apply
+  37 say 14
+  38 say 15
+  39 load 36 sell_the_lantern
+  40 run 35 apply
+  41 say 18
+  42 load 37 fires_rested
+  43 integer 0
+  44 greater
+  45 jump_if_false to 47
+  46 say 19
+  47 load 38 fires_rested
+  48 integer 1
+  49 add
+  50 store 38 fires_rested
+  51 load 40 rest_by_fire
+  52 run 39 apply
+  53 integer 0
+  54 load 42 n
+  55 load 43 n
+  56 load 44 kind.plural
+  57 builtin @plural_of 2
+  58 message 24
+  59 load 53 attempts
+  60 reference 48 map
+  61 run_builtin @reset 1
+  62 load 49 attempts
+  63 integer 1
+  64 add
+  65 store 49 attempts
+  66 load 50 attempts
+  67 integer 1
+  68 equal
+  69 jump_if_false to 72
+  70 say 26
+  71 jump to 73
+  72 say 27
+  73 say 28
+  74 load 61 stoat
+  75 load 66 opening.name
+  76 run 64 hollis_places
+  77 say 31
+  78 load 67 candles
+  79 integer 1
+  80 equal
+  81 jump_if_false to 83
+  82 say 32
+  83 load 72 moth
+  84 load 79 spent.name
+  85 say 33
+  86 load 74 spent
+  87 load 75 lantern_moth
+  88 equal
+  89 say 34

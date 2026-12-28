@@ -1,0 +1,455 @@
+units 2
+  0 file 5 positions 0+134 references 0+59
+  1 file 6 positions 134+59 references 59+34
+positions 193
+references 93
+  0 item "moth" from folder at 45:14
+  1 value "cards" from 14 at 61:35
+  2 value "kind" from 14 at 61:42
+  3 value "n" from 16 at 63:35
+  4 value "n" from 16 at 63:50
+  5 value "cards" from 16 at 63:60
+  6 value "kind" from 16 at 63:67
+  7 answer_area "wick_talks" from 24 at 84:14
+  8 event "talk" from 24 at 84:8
+  9 item "attempt_begins" from folder at 89:11
+  10 answer_area "new_attempt" from folder at 89:29
+  11 event "happen" from folder at 89:4
+  12 folder "table" from 29 at 94:12
+  13 value "deaths" from 29 at 95:8
+  14 speaker "keeper" from 29 at 95:21
+  15 value "deaths" from 29 at 96:13
+  16 speaker "keeper" from 29 at 96:26
+  17 speaker "keeper" from 29 at 97:11
+  18 value "deaths" from 29 at 97:43
+  19 item "slow" from 29 at 97:87
+  20 value "keepsake_name" from 29 at 98:8
+  21 speaker "keeper" from 29 at 98:29
+  22 value "keepsake_name" from 29 at 98:73
+  23 item "sacrificed" from folder at 108:11
+  24 answer_area "keeper_on_sacrifice" from folder at 108:25
+  25 event "happen" from folder at 108:4
+  26 item "moth" from 32 at 111:17
+  27 speaker "keeper" from 32 at 114:5
+  28 item "ember" from 32 at 114:54
+  29 value "spent" from 32 at 119:11
+  30 item "moth" from 32 at 119:20
+  31 speaker "wick" from 32 at 120:5
+  32 speaker "keeper" from 32 at 124:15
+  33 speaker "keeper" from 32 at 125:11
+  34 call "card_name" from 32, 1 arguments at 125:28
+  35 value "spent" from 32 at 125:38
+  36 speaker "keeper" from 32 at 126:11
+  37 item "player_lost" from folder at 133:11
+  38 answer_area "keeper_after_loss" from folder at 133:26
+  39 event "happen" from folder at 133:4
+  40 target "deaths" from 38 at 138:5
+  41 speaker "keeper" from 38 at 139:5
+  42 use "name_keepsake" from 38, 0 arguments at 141:5
+  43 speaker "keeper" from 38 at 142:5
+  44 value "keepsake_name" from 38 at 142:16
+  45 item "shake" from 38 at 142:40
+  46 use "add_keepsake" from 38, 1 arguments at 143:5
+  47 value "keepsake_name" from 38 at 143:18
+  48 speaker "wick" from 40 at 153:5
+  49 target "wick"."trust" from 40 at 156:13
+  50 speaker "wick" from 40 at 157:13
+  51 speaker "wick" from 40 at 159:13
+  52 history "wick_talks" from 40 at 165:18
+  53 value "deaths" from 40 at 166:8
+  54 value "wick"."trust" from 40 at 166:23
+  55 speaker "wick" from 40 at 166:39
+  56 value "deaths" from 40 at 167:13
+  57 speaker "wick" from 40 at 167:25
+  58 speaker "wick" from 40 at 168:11
+  59 item "round_begins" from folder at 13:11
+  60 answer_area "board_opening" from folder at 13:27
+  61 event "happen" from folder at 13:4
+  62 item "reached_embers" from folder at 14:11
+  63 answer_area "embers" from folder at 14:29
+  64 event "happen" from folder at 14:4
+  65 speaker "keeper" from 46 at 24:16
+  66 speaker "keeper" from 46 at 25:11
+  67 use "keeper_places" from 46, 1 arguments at 26:5
+  68 item "adder" from 46, argument 0 at 26:19
+  69 speaker "keeper" from 46 at 27:5
+  70 value "cards"."adder"."name" from 46 at 27:22
+  71 item "shake" from 46 at 27:49
+  72 value "candles_left" from 46 at 28:8
+  73 speaker "keeper" from 46 at 28:27
+  74 value "embers_rests" from 48 at 43:8
+  75 value "embers_rests" from 48 at 44:13
+  76 item "shake" from 48 at 45:21
+  77 target "embers_rests" from 48 at 48:9
+  78 use "choose_card" from 48, 1 arguments at 49:9
+  79 item "warm" from 48, argument 0 at 49:21
+  80 value "embers_rests" from 48 at 50:32
+  81 call "card_name" from 48, 1 arguments at 50:77
+  82 value "chosen" from 48 at 50:87
+  83 branch_use "lose_card" from 48, 1 arguments at 51:19
+  84 value "chosen" from 48 at 51:29
+  85 call "card_name" from 48, 1 arguments at 52:18
+  86 value "chosen" from 48 at 52:28
+  87 branch_use "strengthen" from 48, 1 arguments at 53:19
+  88 value "chosen" from 48 at 53:30
+  89 call "card_count" from 48, 2 arguments at 54:21
+  90 value "chosen" from 48 at 54:32
+  91 call "deck_count" from 48, 1 arguments at 54:40
+  92 value "chosen" from 48 at 54:51
+variables 6
+  0 decl 0 "deaths" value code 0+1
+  1 decl 1 "keepsake_name" value code 1+1
+  2 decl 2 "chosen" value code 2+1
+  3 decl 26 "trust" value code 17+1
+  4 decl 33 "spent" value code 43+1
+  5 decl 43 "embers_rests" value code 92+1
+enums 0
+items 0
+functions 4
+  0 decl 14 "card_name" inputs parameters 1 value code 3+4
+  1 decl 16 "card_count" inputs parameters 2 value code 14+1
+  2 decl 19 "candles_left" extern parameters 0 value code 15+1
+  3 decl 20 "deck_count" extern inputs parameters 1 value code 16+1
+arms 0
+routines 6
+  0 decl 3 "keeper_places" extern wait parameters 1
+  1 decl 5 "choose_card" extern wait parameters 1
+  2 decl 7 "name_keepsake" extern wait parameters 0
+  3 decl 8 "lose_card" extern parameters 1
+  4 decl 10 "strengthen" extern parameters 1
+  5 decl 12 "add_keepsake" extern parameters 1
+cues 9
+  0 decl 30 "begin" again conditions 0+0 offers 0+0 rows code 23+20
+  1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0 rows code 47+1
+  2 decl 35 "wick_spent" conditions 0+1 offers 0+0 rows code 51+1
+  3 decl 36 "remark" conditions 0+0 offers 0+0
+  4 decl 39 "loss" again conditions 0+0 offers 0+0 rows code 54+9
+  5 decl 41 "hello" once conditions 0+0 offers 0+0 rows code 69+2
+  6 decl 42 "chat" again conditions 1+1 offers 0+0 rows code 75+17
+  7 decl 47 "opening" again conditions 0+0 offers 0+0 rows code 95+8
+  8 decl 49 "warm" conditions 0+0 offers 2+2 rows code 112+14
+options 4
+  0 unnamed at 155:9 say title conditions 0+0 title message 18 rows code 63+5
+  1 unnamed at 158:9 say title conditions 0+0 title message 20 rows code 68+1
+  2 decl 50 "rest" at 47:5 title conditions 0+0 title message 35 rows code 126+24
+  3 unnamed at 56:5 title conditions 0+0 title message 39 rows code 150+1
+asks 1
+  0 at 154:5 offers 0+2
+offers 4
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+conditions 2
+  0 needs at 119:5 expression code 48+3
+  1 needs at 165:5 expression code 71+4
+areas 6
+  0 decl 29 "new_attempt" variables 0+0 cues 0+1
+  1 decl 32 "keeper_on_sacrifice" bark variables 4+1 cues 1+3
+  2 decl 38 "keeper_after_loss" variables 0+0 cues 4+1
+  3 decl 40 "wick_talks" variables 0+0 cues 5+2
+  4 decl 46 "board_opening" variables 0+0 cues 7+1
+  5 decl 48 "embers" variables 0+0 cues 8+1
+characters 2
+  0 decl 22 "keeper" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 3
+  1 decl 24 "wick" actor 1 variables 3+1 answers 0+1 cues 0+0 name message 4
+actors 2
+  0 decl 23 "Keeper" handle "Keeper" of character 0
+  1 decl 25 "Wick" handle "Wick" of character 1
+answers 6
+  0 decl 27 "talk" event 8 areas 0+1
+  1 decl 28 "happen" event 11 key 9 areas 1+1
+  2 decl 31 "happen" event 25 key 23 areas 2+1
+  3 decl 37 "happen" event 39 key 37 areas 3+1
+  4 decl 44 "happen" event 61 key 59 areas 4+1
+  5 decl 45 "happen" event 64 key 62 areas 5+1
+answer areas 6
+  0 reference 7
+  1 reference 10
+  2 reference 24
+  3 reference 38
+  4 reference 60
+  5 reference 63
+story tags 2
+  0 at 34:1 text message 0
+  1 at 35:1 text message 1
+story notes 0
+messages 40
+  0 tag at 34:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 35:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 63:32 pieces 2+5 tags 0+0 notes 0+0
+  3 text at 71:5 pieces 7+1 tags 0+0 notes 0+2
+  4 text at 80:5 pieces 8+1 tags 0+0 notes 2+1
+  5 text at 95:39 speaker 14 tone "leaning" pieces 9+1 tags 0+0 notes 0+0
+  6 text at 96:40 speaker 16 tone "dry" pieces 10+1 tags 0+0 notes 0+0
+  7 text at 97:25 speaker 17 tone "dry" pieces 11+7 tags 0+0 notes 0+0
+  8 text at 98:37 speaker 21 pieces 18+4 tags 0+0 notes 0+0
+  9 text at 114:23 speaker 27 tone "leaning" pieces 22+5 tags 0+0 notes 3+1
+  10 text at 120:22 speaker 31 tone "pleading" pieces 27+1 tags 0+0 notes 0+0
+  11 text at 124:29 speaker 32 tone "dry" pieces 28+1 tags 0+0 notes 0+0
+  12 text at 125:25 speaker 33 tone "dry" pieces 29+3 tags 0+0 notes 0+0
+  13 text at 126:25 speaker 36 tone "dry" pieces 32+1 tags 0+0 notes 0+0
+  14 text at 139:23 speaker 41 tone "leaning" pieces 33+1 tags 15+1 notes 0+0
+  15 tag at 140:5 pieces 34+1 tags 0+0 notes 0+0
+  16 text at 142:13 speaker 43 pieces 35+7 tags 0+0 notes 0+0
+  17 text at 153:21 speaker 48 tone "nervous" pieces 42+1 tags 0+0 notes 0+0
+  18 title at 155:13 pieces 43+1 tags 0+0 notes 0+0
+  19 text at 157:26 speaker 50 tone "warm" pieces 44+1 tags 0+0 notes 0+0
+  20 title at 158:13 pieces 45+1 tags 0+0 notes 0+0
+  21 text at 159:26 speaker 51 tone "hurt" pieces 46+1 tags 0+0 notes 0+0
+  22 text at 166:52 speaker 55 tone "warm" pieces 47+1 tags 0+0 notes 0+0
+  23 text at 167:41 speaker 57 tone "nervous" pieces 48+1 tags 0+0 notes 0+0
+  24 text at 168:27 speaker 58 tone "nervous" pieces 49+1 tags 0+0 notes 0+0
+  25 text at 24:34 speaker 65 tone "leaning" pieces 50+1 tags 0+0 notes 0+0
+  26 text at 25:25 speaker 66 tone "dry" pieces 51+1 tags 0+0 notes 0+0
+  27 text at 27:19 speaker 69 tone "dry" pieces 52+6 tags 0+0 notes 0+0
+  28 text at 28:45 speaker 73 tone "leaning" pieces 58+1 tags 0+0 notes 0+0
+  29 text at 40:5 pieces 59+1 tags 30+2 notes 0+0
+  30 tag at 41:5 pieces 60+1 tags 0+0 notes 0+0
+  31 tag at 42:5 pieces 61+1 tags 0+0 notes 0+0
+  32 text at 43:27 pieces 62+1 tags 0+0 notes 0+0
+  33 text at 44:32 pieces 63+1 tags 0+0 notes 0+0
+  34 text at 45:11 pieces 64+3 tags 0+0 notes 0+0
+  35 title at 47:13 pieces 67+1 tags 0+0 notes 0+0
+  36 text at 50:56 pieces 68+4 tags 0+0 notes 0+0
+  37 text at 52:15 pieces 72+3 tags 0+0 notes 0+0
+  38 text at 54:9 pieces 75+4 tags 0+0 notes 0+0
+  39 title at 56:8 pieces 79+1 tags 0+0 notes 0+0
+message pieces 80
+  0 text "title: The Cabin Table"
+  1 text "author: kreate samples"
+  2 value code 7+1
+  3 close
+  4 text " "
+  5 value code 8+6
+  6 close
+  7 text "The Keeper"
+  8 text "Wick"
+  9 text "Sit. We'll play a game of cards."
+  10 text "Back again. They always come back."
+  11 text "Attempt number "
+  12 value code 18+3
+  13 close
+  14 text ". I've stopped counting. "
+  15 form_builtin @style 1 code 21+1
+  16 text "Almost."
+  17 close
+  18 text "Your keepsake waits in the deck: "
+  19 value code 22+1
+  20 close
+  21 text "."
+  22 text "Blood for the board. "
+  23 form_builtin @style 1 code 44+1
+  24 text "Every card you spend"
+  25 close
+  26 text " pays for a stronger one."
+  27 text "Not me! Not again!"
+  28 text "A fair price."
+  29 value code 45+2
+  30 close
+  31 text " goes quietly."
+  32 text "The board drinks."
+  33 text "Your candles are out. But you may leave something of yourself behind."
+  34 text "mood: dark"
+  35 value code 52+1
+  36 close
+  37 text ". "
+  38 form_builtin @style 1 code 53+1
+  39 text "A fine name"
+  40 close
+  41 text " for a card that remembers you."
+  42 text "You picked me up. Most don't. Most burn me first."
+  43 text "'I'll keep you away from the candle.'"
+  44 text "Promise? No. Don't promise. He listens."
+  45 text "'You're a card. Cards burn.'"
+  46 text "So are you, here. Ask him."
+  47 text "You came back. I remember the last time. You kept your word."
+  48 text "You came back. I remember the last time."
+  49 text "Is it my turn? It isn't my turn. Good."
+  50 text "My turn first. Always."
+  51 text "My turn. You know the rules by now."
+  52 value code 93+1
+  53 close
+  54 text ". "
+  55 form_builtin @style 1 code 94+1
+  56 text "Mind its bite."
+  57 close
+  58 text "One candle left. I'd play carefully."
+  59 text "Three strangers sit around the embers. They eye your deck."
+  60 text "sound: embers_crackle"
+  61 text "mood: dim"
+  62 text "They seem friendly enough."
+  63 text "They seem hungrier than before."
+  64 form_builtin @style 1 code 103+1
+  65 text "They are starving."
+  66 close
+  67 text "Let a card warm itself by the fire"
+  68 text "The strangers eat "
+  69 value code 104+2
+  70 close
+  71 text ". Only the bones are left."
+  72 value code 106+2
+  73 close
+  74 text " comes back stronger."
+  75 text "You hold "
+  76 value code 108+4
+  77 close
+  78 text " now."
+  79 text "Walk on"
+notes 4
+  0 "A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a"
+  1 "little too much, and says so."
+  2 "A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast."
+  3 "The first sacrifice the player ever makes, in any attempt."
+code 151
+  0 integer 0
+  1 text ""
+  2 load 0 moth
+  3 load 1 cards
+  4 load 2 kind
+  5 text "name"
+  6 builtin @field 3
+  7 load 3 n
+  8 load 4 n
+  9 load 5 cards
+  10 load 6 kind
+  11 text "plural"
+  12 builtin @field 3
+  13 builtin @plural_of 2
+  14 message 2
+  15 integer 2
+  16 integer 1
+  17 integer 0
+  18 load 18 deaths
+  19 integer 1
+  20 add
+  21 load 19 slow
+  22 load 22 keepsake_name
+  23 reference 12 table
+  24 run_builtin @reset 1
+  25 load 13 deaths
+  26 integer 0
+  27 equal
+  28 jump_if_false to 31
+  29 say 5
+  30 jump to 38
+  31 load 15 deaths
+  32 integer 1
+  33 equal
+  34 jump_if_false to 37
+  35 say 6
+  36 jump to 38
+  37 say 7
+  38 load 20 keepsake_name
+  39 text ""
+  40 not_equal
+  41 jump_if_false to 43
+  42 say 8
+  43 load 26 moth
+  44 load 28 ember
+  45 load 35 spent
+  46 call 34 card_name
+  47 say 9
+  48 load 29 spent
+  49 load 30 moth
+  50 equal
+  51 say 10
+  52 load 44 keepsake_name
+  53 load 45 shake
+  54 load 40 deaths
+  55 integer 1
+  56 add
+  57 store 40 deaths
+  58 say 14
+  59 run 42 name_keepsake
+  60 say 16
+  61 load 47 keepsake_name
+  62 run 46 add_keepsake
+  63 load 49 wick.trust
+  64 integer 1
+  65 add
+  66 store 49 wick.trust
+  67 say 19
+  68 say 21
+  69 say 17
+  70 ask 0
+  71 reference 52 wick_talks
+  72 builtin @times 1
+  73 integer 1
+  74 greater
+  75 load 53 deaths
+  76 integer 0
+  77 greater
+  78 jump_if_false_or_pop to 82
+  79 load 54 wick.trust
+  80 integer 0
+  81 greater
+  82 jump_if_false to 85
+  83 say 22
+  84 jump to 92
+  85 load 56 deaths
+  86 integer 0
+  87 greater
+  88 jump_if_false to 91
+  89 say 23
+  90 jump to 92
+  91 say 24
+  92 integer 0
+  93 load 70 cards.adder.name
+  94 load 71 shake
+  95 load 68 adder
+  96 run 67 keeper_places
+  97 say 27
+  98 load 72 candles_left
+  99 integer 1
+  100 equal
+  101 jump_if_false to 103
+  102 say 28
+  103 load 76 shake
+  104 load 82 chosen
+  105 call 81 card_name
+  106 load 86 chosen
+  107 call 85 card_name
+  108 load 90 chosen
+  109 load 92 chosen
+  110 call 91 deck_count
+  111 call 89 card_count
+  112 say 29
+  113 load 74 embers_rests
+  114 integer 0
+  115 equal
+  116 jump_if_false to 119
+  117 say 32
+  118 jump to 126
+  119 load 75 embers_rests
+  120 integer 1
+  121 equal
+  122 jump_if_false to 125
+  123 say 33
+  124 jump to 126
+  125 say 34
+  126 load 77 embers_rests
+  127 integer 1
+  128 add
+  129 store 77 embers_rests
+  130 load 79 warm
+  131 run 78 choose_card
+  132 integer 1
+  133 integer 100
+  134 builtin @random 2
+  135 load 80 embers_rests
+  136 integer 1
+  137 subtract
+  138 integer 40
+  139 multiply
+  140 less_equal
+  141 jump_if_false to 146
+  142 say 36
+  143 load 84 chosen
+  144 run 83 lose_card
+  145 jump to 149
+  146 say 37
+  147 load 88 chosen
+  148 run 87 strengthen
+  149 say 38
+  150 finish

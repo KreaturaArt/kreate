@@ -93,9 +93,9 @@ fn frames_max(imported: *const Imported) u32 {
 }
 
 /// The bytes of memory `check` needs.
-pub fn memory_bytes(imported: *const Imported, tree: *const Tree) u64 {
+pub fn memory_bytes(imported: *const Imported, declarations: u32) u64 {
     var carver: Carver = .counting_only;
-    _ = Buffers.carve(&carver, @intCast(tree.declarations.len), frames_max(imported));
+    _ = Buffers.carve(&carver, declarations, frames_max(imported));
     assert(carver.used > 0);
     return carver.used;
 }
@@ -131,7 +131,7 @@ const Context = struct {
 };
 
 /// Reports each folder or character variable whose starting value reaches what it may not,
-/// in `memory`, `memory_bytes(imported, tree)` long.
+/// in `memory`, `memory_bytes` long for the tree's declarations.
 pub fn check(
     imported: *const Imported,
     tree: *const Tree,
@@ -139,9 +139,9 @@ pub fn check(
     memory: []align(memory_carver.alignment_max) u8,
     sink: *Sink,
 ) void {
-    assert(memory.len >= memory_bytes(imported, tree));
-    var carver: Carver = .init(memory);
     const declarations: u32 = @intCast(tree.declarations.len);
+    assert(memory.len >= memory_bytes(imported, declarations));
+    var carver: Carver = .init(memory);
     var context: Context = .{
         .imported = imported,
         .tree = tree,

@@ -57,17 +57,16 @@ const Buffers = struct {
     }
 };
 
-/// The bytes of memory `check` needs.
-pub fn memory_bytes(tree: *const Tree, resolved: *const Resolved) u64 {
+/// The bytes of memory `check` needs for a tree of `declarations` and `resolutions`.
+pub fn memory_bytes(declarations: u32, resolutions: u32) u64 {
     var carver: Carver = .counting_only;
-    const declarations: u32 = @intCast(tree.declarations.len);
-    _ = Buffers.carve(&carver, declarations, @intCast(resolved.resolutions.len));
+    _ = Buffers.carve(&carver, declarations, resolutions);
     assert(carver.used > 0);
     return carver.used;
 }
 
 /// Reports each routine that uses itself, and each chain of uses that is too deep, in
-/// `memory`, `memory_bytes(tree, resolved)` long.
+/// `memory`, `memory_bytes` long for the tree's declarations and the resolutions.
 pub fn check(
     imported: *const Imported,
     tree: *const Tree,
@@ -75,8 +74,8 @@ pub fn check(
     memory: []align(memory_carver.alignment_max) u8,
     sink: *Sink,
 ) void {
-    assert(memory.len >= memory_bytes(tree, resolved));
     const declarations: u32 = @intCast(tree.declarations.len);
+    assert(memory.len >= memory_bytes(declarations, @intCast(resolved.resolutions.len)));
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, declarations, @intCast(resolved.resolutions.len));
     add_uses(imported, tree, resolved, buffers);

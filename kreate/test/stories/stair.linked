@@ -1,0 +1,445 @@
+units 3
+  0 file 0 positions 0+27 references 0+10
+  1 file 6 positions 27+88 references 10+36
+  2 file 7 positions 115+75 references 46+27
+positions 190
+references 73
+  0 call "has_relic" from 0, 1 arguments at 12:8
+  1 item "drowned_bell" from 0, argument 0 at 12:18
+  2 value "relics"."drowned_bell"."name" from 0 at 12:41
+  3 call "has_relic" from 0, 1 arguments at 15:15
+  4 item "drowned_bell" from 0, argument 0 at 15:25
+  5 go "hidden_door" from 0 at 17:12
+  6 use "choose_card" from 0, 1 arguments at 19:9
+  7 item "remove" from 0, argument 0 at 19:21
+  8 use "lose_hp" from 0, 1 arguments at 23:9
+  9 speaker "morrow" from 2 at 34:5
+  10 value "flight" from 5 at 15:28
+  11 value "flight" from 6 at 16:28
+  12 item "salt_charm" from 7 at 21:17
+  13 value "chapel_cost" from 7 at 26:38
+  14 value "hp" from 7 at 27:15
+  15 value "chapel_cost" from 7 at 27:20
+  16 use "lose_hp" from 7, 1 arguments at 29:9
+  17 value "chapel_cost" from 7 at 29:17
+  18 target "found" from 7 at 30:9
+  19 item "RelicId" from 7 at 30:30
+  20 item "lantern_glass" from 7 at 30:41
+  21 use "give_relic" from 7, 1 arguments at 31:9
+  22 value "found" from 7 at 31:20
+  23 call "relic_name" from 7, 1 arguments at 32:33
+  24 value "found" from 7 at 32:44
+  25 use "heal" from 7, 1 arguments at 35:9
+  26 target "pool_looks" from 10 at 52:9
+  27 value "pool_looks" from 10 at 53:31
+  28 branch_use "gain_gold" from 10, 1 arguments at 54:19
+  29 value "pool_looks" from 10 at 56:55
+  30 value "stake" from 12 at 73:32
+  31 value "gold" from 12 at 74:23
+  32 value "stake" from 12 at 74:31
+  33 use "pay_gold" from 12, 1 arguments at 76:17
+  34 value "stake" from 12 at 76:26
+  35 use "fight" from 12, 1 arguments at 77:17
+  36 item "pit_brutes" from 12, argument 0 at 77:23
+  37 value "won_fight" from 12 at 78:20
+  38 value "stake" from 12 at 78:66
+  39 branch_use "gain_gold" from 12, 1 arguments at 79:27
+  40 value "stake" from 12 at 79:37
+  41 answer_area "brute_taunts" from 15 at 99:14
+  42 event "talk" from 15 at 99:8
+  43 speaker "brute" from 18 at 105:15
+  44 speaker "brute" from 18 at 106:11
+  45 speaker "brute" from 18 at 107:11
+  46 value "relics" from 23 at 51:37
+  47 value "relic" from 23 at 51:45
+  48 item "attempt_begins" from folder at 82:11
+  49 answer_area "morrow_greets" from folder at 82:29
+  50 event "happen" from folder at 82:4
+  51 folder "shallows" from 47 at 87:12
+  52 folder "depths" from 47 at 87:22
+  53 target "attempts" from 47 at 88:5
+  54 target "flight" from 47 at 89:5
+  55 value "attempts" from 47 at 90:8
+  56 speaker "morrow" from 47 at 90:23
+  57 value "deepest_last" from 47 at 91:13
+  58 speaker "morrow" from 47 at 91:32
+  59 speaker "morrow" from 47 at 92:11
+  60 value "relics"."lantern_glass"."name" from 47 at 94:20
+  61 use "give_relic" from 47, 1 arguments at 95:9
+  62 item "lantern_glass" from 47, argument 0 at 95:20
+  63 value "relics"."salt_charm"."name" from 47 at 97:20
+  64 use "give_relic" from 47, 1 arguments at 98:9
+  65 item "salt_charm" from 47, argument 0 at 98:20
+  66 value "deepest_last" from 47 at 101:15
+  67 use "gain_gold" from 47, 1 arguments at 102:9
+  68 item "attempt_ended" from folder at 111:11
+  69 answer_area "attempt_over" from folder at 111:28
+  70 event "happen" from folder at 111:4
+  71 target "deepest_last" from 50 at 117:5
+  72 value "reached" from 50 at 117:20
+variables 6
+  0 decl 4 "pool_looks" value code 19+1
+  1 decl 8 "found" value code 28+1
+  2 decl 20 "attempts" value code 102+1
+  3 decl 21 "deepest_last" value code 103+1
+  4 decl 22 "flight" value code 104+1
+  5 decl 51 "reached" value code 149+1
+enums 0
+items 0
+functions 7
+  0 decl 5 "chapel_cost" parameters 0 value code 20+3
+  1 decl 6 "stake" parameters 0 value code 23+5
+  2 decl 23 "relic_name" inputs parameters 1 value code 105+4
+  3 decl 25 "hp" extern parameters 0 value code 109+1
+  4 decl 26 "gold" extern parameters 0 value code 110+1
+  5 decl 27 "has_relic" extern inputs parameters 1 value code 111+1
+  6 decl 29 "won_fight" extern parameters 0 value code 112+1
+arms 0
+routines 7
+  0 decl 30 "lose_hp" extern parameters 1
+  1 decl 32 "heal" extern parameters 1
+  2 decl 34 "pay_gold" extern parameters 1
+  3 decl 36 "gain_gold" extern parameters 1
+  4 decl 38 "give_relic" extern parameters 1
+  5 decl 40 "fight" extern wait parameters 1
+  6 decl 42 "choose_card" extern wait parameters 1
+cues 8
+  0 decl 1 "bell" conditions 0+0 offers 0+3 rows code 1+5
+  1 decl 3 "below" once conditions 0+0 offers 0+0 rows code 17+2
+  2 decl 9 "altar" conditions 0+0 offers 3+2 rows code 32+1
+  3 decl 11 "surface" conditions 0+0 offers 5+2 rows code 55+1
+  4 decl 13 "pit" conditions 0+0 offers 9+2 rows code 97+1
+  5 decl 19 "taunt" conditions 0+0 offers 0+0
+  6 decl 48 "greets" conditions 0+0 offers 11+3 rows code 115+22
+  7 decl 52 "record" again conditions 0+0 offers 0+0 rows code 150+2
+options 14
+  0 unnamed at 14:5 title conditions 0+1 title message 2 rows code 8+2
+  1 unnamed at 18:5 title conditions 0+0 title message 4 rows code 10+4
+  2 unnamed at 22:5 title conditions 0+0 title message 6 rows code 14+3
+  3 unnamed at 26:5 title refusal conditions 1+1 title message 10 refusal code 36+1 rows code 37+11
+  4 unnamed at 34:5 title conditions 0+0 title message 13 rows code 48+4
+  5 unnamed at 51:5 again title conditions 0+0 title message 16 rows code 56+18
+  6 unnamed at 57:5 title conditions 0+0 title message 19 rows code 74+1
+  7 decl 14 "accept" at 73:13 title refusal conditions 2+1 title message 23 refusal code 82+1 rows code 83+13
+  8 unnamed at 81:13 title conditions 0+0 title message 27 rows code 96+1
+  9 unnamed at 70:5 say title conditions 0+0 title message 21 rows code 98+3
+  10 unnamed at 85:5 title conditions 0+0 title message 29 rows code 101+1
+  11 unnamed at 94:5 title conditions 0+0 title message 40 rows code 137+3
+  12 unnamed at 97:5 title conditions 0+0 title message 41 rows code 140+3
+  13 unnamed at 100:5 title conditions 3+1 title message 42 rows code 146+3
+asks 1
+  0 at 72:9 offers 7+2
+offers 14
+  0 option 0
+  1 option 1
+  2 option 2
+  3 option 3
+  4 option 4
+  5 option 5
+  6 option 6
+  7 option 7
+  8 option 8
+  9 option 9
+  10 option 10
+  11 option 11
+  12 option 12
+  13 option 13
+conditions 4
+  0 needs at 15:9 expression code 6+2
+  1 wants at 27:9 expression code 33+3
+  2 wants at 74:17 expression code 79+3
+  3 needs at 101:9 expression code 143+3
+areas 8
+  0 decl 0 "bell_room" variables 0+0 cues 0+1
+  1 decl 2 "hidden_door" variables 0+0 cues 1+1
+  2 decl 7 "sunken_chapel" variables 1+1 cues 2+1
+  3 decl 10 "mirror_pool" variables 0+0 cues 3+1
+  4 decl 12 "wager_pit" variables 0+0 cues 4+1
+  5 decl 18 "brute_taunts" bark shuffle variables 0+0 cues 5+1
+  6 decl 47 "morrow_greets" variables 0+0 cues 6+1
+  7 decl 50 "attempt_over" variables 5+1 cues 7+1
+characters 2
+  0 decl 15 "brute" actor 0 variables 0+0 answers 0+1 cues 0+0 name message 30
+  1 decl 44 "morrow" actor 1 variables 0+0 answers 0+0 cues 0+0 name message 36
+actors 2
+  0 decl 16 "Brute" handle "Brute" of character 0
+  1 decl 45 "Morrow" handle "Morrow" of character 1
+answers 3
+  0 decl 17 "talk" event 42 areas 0+1
+  1 decl 46 "happen" event 50 key 48 areas 1+1
+  2 decl 49 "happen" event 70 key 68 areas 2+1
+answer areas 3
+  0 reference 41
+  1 reference 49
+  2 reference 69
+story tags 2
+  0 at 36:1 text message 34
+  1 at 37:1 text message 35
+story notes 0
+messages 43
+  0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0
+  1 text at 12:34 pieces 1+4 tags 0+0 notes 0+0
+  2 title at 14:8 pieces 5+1 tags 0+0 notes 0+0
+  3 text at 16:9 pieces 6+1 tags 0+0 notes 0+0
+  4 title at 18:8 pieces 7+1 tags 0+0 notes 0+0
+  5 text at 20:9 pieces 8+1 tags 0+0 notes 0+0
+  6 title at 22:8 pieces 9+1 tags 0+0 notes 0+0
+  7 text at 33:5 pieces 10+1 tags 0+0 notes 0+0
+  8 text at 34:19 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0
+  9 text at 24:5 pieces 12+1 tags 0+0 notes 0+0
+  10 title at 26:8 pieces 13+4 tags 0+0 notes 0+0
+  11 text at 28:15 pieces 17+1 tags 0+0 notes 0+0
+  12 text at 32:9 pieces 18+4 tags 0+0 notes 0+0
+  13 title at 34:8 pieces 22+1 tags 0+0 notes 0+0
+  14 text at 36:9 pieces 23+1 tags 0+0 notes 0+0
+  15 text at 49:5 pieces 24+1 tags 0+0 notes 0+0
+  16 title at 51:14 pieces 25+1 tags 0+0 notes 0+0
+  17 text at 53:48 pieces 26+1 tags 0+0 notes 0+0
+  18 text at 56:15 pieces 27+4 tags 0+0 notes 0+0
+  19 title at 57:8 pieces 31+1 tags 0+0 notes 0+0
+  20 text at 68:5 pieces 32+1 tags 0+0 notes 0+0
+  21 title at 70:9 pieces 33+1 tags 0+0 notes 0+0
+  22 text at 71:9 pieces 34+1 tags 0+0 notes 0+0
+  23 title at 73:23 pieces 35+4 tags 0+0 notes 0+0
+  24 text at 75:23 pieces 39+1 tags 0+0 notes 0+0
+  25 text at 78:31 pieces 40+4 tags 0+0 notes 0+0
+  26 text at 80:23 pieces 44+1 tags 0+0 notes 0+0
+  27 title at 81:16 pieces 45+1 tags 0+0 notes 0+0
+  28 text at 82:17 pieces 46+1 tags 0+0 notes 0+0
+  29 title at 85:8 pieces 47+1 tags 0+0 notes 0+0
+  30 text at 96:5 pieces 48+1 tags 0+0 notes 0+1
+  31 text at 105:33 speaker 43 tone "grinning" pieces 49+1 tags 0+0 notes 0+0
+  32 text at 106:29 speaker 44 tone "grinning" pieces 50+1 tags 0+0 notes 0+0
+  33 text at 107:29 speaker 45 tone "grinning" pieces 51+1 tags 0+0 notes 0+0
+  34 tag at 36:1 pieces 52+1 tags 0+0 notes 0+0
+  35 tag at 37:1 pieces 53+1 tags 0+0 notes 0+0
+  36 text at 74:5 pieces 54+1 tags 0+0 notes 1+2
+  37 text at 90:38 speaker 56 tone "kind" pieces 55+1 tags 0+0 notes 0+0
+  38 text at 91:48 speaker 58 tone "proud" pieces 56+1 tags 0+0 notes 0+0
+  39 text at 92:27 speaker 59 tone "tired" pieces 57+1 tags 0+0 notes 0+0
+  40 title at 94:8 pieces 58+3 tags 0+0 notes 0+0
+  41 title at 97:8 pieces 61+3 tags 0+0 notes 0+0
+  42 title at 100:8 pieces 64+1 tags 0+0 notes 0+0
+message pieces 65
+  0 text "Deep under the water a bell tolls, though nothing rings it."
+  1 text "The "
+  2 value code 0+1
+  3 close
+  4 text " at your belt answers it."
+  5 text "Ring your own bell back"
+  6 text "The tolling stops. A door you hadn't seen swings open."
+  7 text "Let the bell take something from you"
+  8 text "The sound fades, and so does one of your cards."
+  9 text "Cover your ears and hurry past (lose 3 HP)"
+  10 text "Beyond the door the stair goes on, dry, down into a place the water never reached."
+  11 text "So you found it. Few do."
+  12 text "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
+  13 text "Reach into the water (lose "
+  14 value code 29+1
+  15 close
+  16 text " HP)"
+  17 text "Your hands shake. You are too weak to reach that deep."
+  18 text "You come up with the "
+  19 value code 30+2
+  20 close
+  21 text ", cold and dripping."
+  22 text "Pray, and leave the altar alone"
+  23 text "The water stills. You feel a little warmer."
+  24 text "A still pool reflects a ceiling that isn't there."
+  25 text "Look closer"
+  26 text "Your reflection reaches out and hands you a purse."
+  27 text "Your reflection only stares back. "
+  28 form_if code 52+3
+  29 text "It looks hungrier."
+  30 close
+  31 text "Leave the pool"
+  32 text "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+  33 text "'What's the wager?'"
+  34 text "'Fight my brutes. Win, and I double your stake.'"
+  35 text "Stake "
+  36 value code 75+1
+  37 close
+  38 text " gold and climb down"
+  39 text "'Come back with coin,' she says, and closes the ledger."
+  40 text "The crowd roars. She counts out "
+  41 value code 76+3
+  42 close
+  43 text " gold without a smile."
+  44 text "You crawl out of the pit. She keeps the stake."
+  45 text "Decline"
+  46 text "'Cowards are welcome to watch.'"
+  47 text "Walk past"
+  48 text "Pit Brute"
+  49 text "Come down here, little lamp."
+  50 text "Bet on me next time."
+  51 text "The water's warm down here."
+  52 text "title: The Drowned Stair"
+  53 text "author: kreate samples"
+  54 text "Old Morrow"
+  55 text "Mind the steps. The water rises every night."
+  56 text "You reached the second flight last time. Take more light."
+  57 text "Down again. Take what you need."
+  58 text "Take the "
+  59 value code 113+1
+  60 close
+  61 text "Take the "
+  62 value code 114+1
+  63 close
+  64 text "Take a purse of 100 gold"
+notes 3
+  0 "One of the wager pit's fighters. There are always three of them, and they all talk."
+  1 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
+  2 "seen many go down and few come back."
+code 152
+  0 load 2 relics.drowned_bell.name
+  1 say 0
+  2 load 1 drowned_bell
+  3 call 0 has_relic
+  4 jump_if_false to 6
+  5 say 1
+  6 load 4 drowned_bell
+  7 call 3 has_relic
+  8 say 3
+  9 go 5 hidden_door
+  10 load 7 remove
+  11 run 6 choose_card
+  12 say 5
+  13 finish
+  14 integer 3
+  15 run 8 lose_hp
+  16 finish
+  17 say 7
+  18 say 8
+  19 integer 0
+  20 integer 6
+  21 load 10 flight
+  22 add
+  23 integer 25
+  24 integer 10
+  25 load 11 flight
+  26 multiply
+  27 add
+  28 load 12 salt_charm
+  29 load 13 chapel_cost
+  30 load 24 found
+  31 call 23 relic_name
+  32 say 9
+  33 load 14 hp
+  34 load 15 chapel_cost
+  35 greater
+  36 say 11
+  37 load 17 chapel_cost
+  38 run 16 lose_hp
+  39 load 19 RelicId
+  40 load 20 lantern_glass
+  41 subtract
+  42 builtin @random_item 1
+  43 store 18 found
+  44 load 22 found
+  45 run 21 give_relic
+  46 say 12
+  47 finish
+  48 integer 5
+  49 run 25 heal
+  50 say 14
+  51 finish
+  52 load 29 pool_looks
+  53 integer 2
+  54 greater_equal
+  55 say 15
+  56 load 26 pool_looks
+  57 integer 1
+  58 add
+  59 store 26 pool_looks
+  60 integer 1
+  61 integer 100
+  62 builtin @random 2
+  63 load 27 pool_looks
+  64 integer 25
+  65 multiply
+  66 less_equal
+  67 jump_if_false to 73
+  68 say 17
+  69 integer 50
+  70 run 28 gain_gold
+  71 finish
+  72 jump to 74
+  73 say 18
+  74 finish
+  75 load 30 stake
+  76 load 38 stake
+  77 integer 2
+  78 multiply
+  79 load 31 gold
+  80 load 32 stake
+  81 greater_equal
+  82 say 24
+  83 load 34 stake
+  84 run 33 pay_gold
+  85 load 36 pit_brutes
+  86 run 35 fight
+  87 load 37 won_fight
+  88 jump_if_false to 95
+  89 say 25
+  90 load 40 stake
+  91 integer 2
+  92 multiply
+  93 run 39 gain_gold
+  94 jump to 96
+  95 say 26
+  96 say 28
+  97 say 20
+  98 say 22
+  99 ask 0
+  100 finish
+  101 finish
+  102 integer 0
+  103 integer 0
+  104 integer 1
+  105 load 46 relics
+  106 load 47 relic
+  107 text "name"
+  108 builtin @field 3
+  109 integer 60
+  110 integer 99
+  111 false
+  112 true
+  113 load 60 relics.lantern_glass.name
+  114 load 63 relics.salt_charm.name
+  115 reference 51 shallows
+  116 reference 52 depths
+  117 run_builtin @reset 2
+  118 load 53 attempts
+  119 integer 1
+  120 add
+  121 store 53 attempts
+  122 integer 1
+  123 store 54 flight
+  124 load 55 attempts
+  125 integer 1
+  126 equal
+  127 jump_if_false to 130
+  128 say 37
+  129 jump to 137
+  130 load 57 deepest_last
+  131 integer 2
+  132 greater_equal
+  133 jump_if_false to 136
+  134 say 38
+  135 jump to 137
+  136 say 39
+  137 load 62 lantern_glass
+  138 run 61 give_relic
+  139 finish
+  140 load 65 salt_charm
+  141 run 64 give_relic
+  142 finish
+  143 load 66 deepest_last
+  144 integer 2
+  145 greater_equal
+  146 integer 100
+  147 run 67 gain_gold
+  148 finish
+  149 integer 1
+  150 load 72 reached
+  151 store 71 deepest_last
