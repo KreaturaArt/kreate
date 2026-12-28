@@ -128,6 +128,7 @@ const Context = struct {
     documents: *const Documents,
     ends: []const PathEnd,
     buffers: Buffers,
+    reader: Reader,
     stack_count: u32 = 0,
     values_count: u32 = 0,
 
@@ -173,6 +174,15 @@ pub fn work_out(
         .documents = documents,
         .ends = ends,
         .buffers = .carve(&carver, declarations, code_max_of(imported)),
+        .reader = undefined,
+    };
+    context.reader = .{
+        .imported = imported,
+        .tree = tree,
+        .resolved = resolved,
+        .documents = documents,
+        .ends = ends,
+        .types = context.buffers.types,
     };
     const buffers = context.buffers;
     @memset(buffers.types, .unknown);
@@ -337,13 +347,13 @@ fn step(context: *Context, unit: *const Unit, unit_index: u32, opcode: Opcode, o
         },
         // A text line: its slots' code is its pieces', worked out as it prints.
         .message => context.push(.text),
-        .load => context.push(type_of_load(context, unit_index, operand)),
+        .load => context.push(context.reader.load(unit_index, operand)),
         // A cue, option, area or folder, for the built-in that takes it.
         .reference => context.push(.unknown),
         .call => {
             const reference = unit.references[operand];
             context.drop(reference.detail);
-            context.push(type_of_load(context, unit_index, operand));
+            context.push(context.reader.load(unit_index, operand));
         },
         .builtin => {
             const call: unit_instructions.BuiltinCall = @bitCast(operand);
@@ -378,74 +388,89 @@ fn step(context: *Context, unit: *const Unit, unit_index: u32, opcode: Opcode, o
     }
 }
 
-/// What a reference read as a value gives: a variable's or a function's type, a parameter's,
-/// an item's or an enum's set, a history's truth value, or where its path into data ends.
-fn type_of_load(context: *const Context, unit_index: u32, local: u32) Type {
-    const resolution = context.resolved.resolution(unit_index, local);
-    const unit = context.imported.unit(unit_index);
-    const fields = resolution.names_taken < unit.references[local].names_count;
-    const end = context.ends[context.resolved.unit_reference_starts[unit_index] + local];
-    switch (resolution.kind) {
-        .data_file => return type_of_end(context, end),
-        .declaration => {},
-        else => return .unknown,
-    }
-    const tree = context.tree;
-    const declaration = tree.declarations[resolution.index];
-    if (fields) {
-        if (declaration.kind == .item or declaration.kind == .parameter) {
-            return type_of_end(context, end);
+/// What the types of values read are worked out from: the link so far, and the types of
+/// variables, parameters and functions worked out yet.
+pub const Reader = struct {
+    imported: *const Imported,
+    tree: *const Tree,
+    resolved: *const Resolved,
+    documents: *const Documents,
+    ends: []const PathEnd,
+    types: []const Type,
+
+    /// What a reference read as a value gives: a variable's or a function's type, a parameter's,
+    /// an item's or an enum's set, a history's truth value, or where its path into data ends.
+    pub fn load(reader: *const Reader, unit_index: u32, local: u32) Type {
+        const resolution = reader.resolved.resolution(unit_index, local);
+        const unit = reader.imported.unit(unit_index);
+        const fields = resolution.names_taken < unit.references[local].names_count;
+        const path_end = reader.ends[reader.resolved.unit_reference_starts[unit_index] + local];
+        switch (resolution.kind) {
+            .data_file => return reader.end(path_end),
+            .declaration => {},
+            else => return .unknown,
         }
-        return .unknown;
-    }
-    return switch (declaration.kind) {
-        .variable, .function, .parameter => context.buffers.types[resolution.index],
-        .item => .set(declaration.scope),
-        .@"enum" => .set(resolution.index),
-        .cue, .option, .area => .truth,
-        else => .unknown,
-    };
-}
-
-/// The type of the value where a path into data ends, by its schema type and marker.
-fn type_of_end(context: *const Context, end: PathEnd) Type {
-    if (end.data_file == none) return .unknown;
-    const schema = &context.documents.reads[end.data_file].?.schema;
-    const found = schema.types[end.type];
-    return switch (found.tag) {
-        .int => .whole,
-        .float => .decimal,
-        .bool => .truth,
-        .bytes => .text,
-        .any => enum_set(context.tree, end.marker.name),
-        // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
-        .slice => if (end.marker.kind == .plural)
-            .{ .kind = .plural }
-        else
-            .{ .kind = .data, .index = end.data_file, .schema_type = end.type },
-        .map => .{ .kind = .data, .index = end.data_file, .schema_type = end.type },
-        .named => named: {
-            const declaration = schema.declarations[found.child];
-            if (declaration.kind == .@"union") {
-                // A path ends on a marked union only: its cases are an enum's items.
-                break :named enum_set(context.tree, schema.declaration_name(found.child));
+        const tree = reader.tree;
+        const declaration = tree.declarations[resolution.index];
+        if (fields) {
+            if (declaration.kind == .item or declaration.kind == .parameter) {
+                return reader.end(path_end);
             }
-            break :named .{ .kind = .data, .index = end.data_file, .schema_type = end.type };
-        },
-    };
-}
+            return .unknown;
+        }
+        return switch (declaration.kind) {
+            .variable, .function, .parameter => reader.types[resolution.index],
+            .item => .set(declaration.scope),
+            .@"enum" => .set(resolution.index),
+            .cue, .option, .area => .truth,
+            else => .unknown,
+        };
+    }
 
-/// The set of the enum named `name`, which a data marker or a marked union names.
-fn enum_set(tree: *const Tree, name: []const u8) Type {
-    const id = tree.find_string(name) orelse return .unknown;
-    const found = tree.find(.items, id) orelse return .unknown;
-    if (found.kind != .declaration) return .unknown;
-    if (tree.declarations[found.index].kind != .@"enum") return .unknown;
-    return .set(found.index);
-}
+    /// The type of the value where a path into data ends, by its schema type and marker.
+    pub fn end(reader: *const Reader, path_end: PathEnd) Type {
+        if (path_end.data_file == none) return .unknown;
+        const schema = &reader.documents.reads[path_end.data_file].?.schema;
+        const found = schema.types[path_end.type];
+        return switch (found.tag) {
+            .int => .whole,
+            .float => .decimal,
+            .bool => .truth,
+            .bytes => .text,
+            .any => enum_set(reader.tree, path_end.marker.name),
+            // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
+            .slice => if (path_end.marker.kind == .plural)
+                .{ .kind = .plural }
+            else
+                .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
+            .map => .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
+            .named => named: {
+                const declaration = schema.declarations[found.child];
+                if (declaration.kind == .@"union") {
+                    // A path ends on a marked union only: its cases are an enum's items.
+                    break :named enum_set(reader.tree, schema.declaration_name(found.child));
+                }
+                break :named .{
+                    .kind = .data,
+                    .index = path_end.data_file,
+                    .schema_type = path_end.type,
+                };
+            },
+        };
+    }
+
+    /// The set of the enum named `name`, which a data marker or a marked union names.
+    fn enum_set(tree: *const Tree, name: []const u8) Type {
+        const id = tree.find_string(name) orelse return .unknown;
+        const found = tree.find(.items, id) orelse return .unknown;
+        if (found.kind != .declaration) return .unknown;
+        if (tree.declarations[found.index].kind != .@"enum") return .unknown;
+        return .set(found.index);
+    }
+};
 
 /// `+ - * /` (§6.4): numbers, text joined with anything, and sets with sets or numbers.
-fn type_of_arithmetic(opcode: Opcode, left: Type, right: Type) Type {
+pub fn type_of_arithmetic(opcode: Opcode, left: Type, right: Type) Type {
     if (left.is_number() and right.is_number()) {
         return if (left.kind == .whole and right.kind == .whole) .whole else .decimal;
     }
@@ -457,7 +482,7 @@ fn type_of_arithmetic(opcode: Opcode, left: Type, right: Type) Type {
 }
 
 /// A built-in value's type (§7), from its arguments' where it follows them.
-fn type_of_builtin(builtin: u8, arguments: []const Type) Type {
+pub fn type_of_builtin(builtin: u8, arguments: []const Type) Type {
     const name = unit_builtins.builtins[builtin].name;
     const Result = enum { whole, decimal, text, numbers, first_set, unknown };
     const results = std.StaticStringMap(Result).initComptime(.{
