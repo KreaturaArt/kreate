@@ -20,6 +20,7 @@ const Linked = compiler.story_linked.Linked;
 const VariableKind = compiler.story_linked.VariableKind;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
+const Site = @import("variations.zig").Site;
 
 pub const none = std.math.maxInt(u32);
 
@@ -75,6 +76,8 @@ pub const State = struct {
     round_orders: []u32,
     round_turns: []u32,
     round_lasts: []u32,
+    /// Each variation site's counter and shuffle order (§8.1.6).
+    sites: []Site,
     /// The pick number, `@turns()`.
     pick: u32 = 0,
     /// The current area, `none` before the first run.
@@ -100,6 +103,7 @@ pub const State = struct {
             .round_orders = carver.take(u32, sizes.cues),
             .round_turns = carver.take(u32, sizes.areas),
             .round_lasts = carver.take(u32, sizes.areas),
+            .sites = carver.take(Site, linked.tables.variation_sites.len),
         };
         if (carver.counting) return state;
         var start: u32 = 0;
@@ -118,6 +122,7 @@ pub const State = struct {
         @memset(state.round_orders, 0);
         for (linked.tables.areas, state.round_turns) |area, *turn| turn.* = area.cues.count;
         @memset(state.round_lasts, none);
+        @memset(state.sites, .{});
         return state;
     }
 

@@ -18,6 +18,7 @@ const environment_module = @import("environment.zig");
 const story_module = @import("story.zig");
 const run_module = @import("run.zig");
 const options = @import("options.zig");
+const variations = @import("variations.zig");
 
 const operators = runtime.operators;
 const evaluate = runtime.evaluate;
@@ -167,6 +168,8 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
             run.heap.top = frame.heap_base;
             return ask(story, operand);
         },
+        // A jump of the table after it goes to the chosen choice (§5.7).
+        .vary => frame.at += choose(story, operand),
         else => unreachable,
     }
     assert(frame.at <= frame.end);
@@ -177,7 +180,7 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
 fn is_row(byte: u8) bool {
     const opcode: Opcode = @fromBackingInt(@intCast(byte));
     return switch (opcode) {
-        .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask => true,
+        .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask, .vary => true,
         // A row group's jumps; an expression's are the `_or_pop` ones.
         .jump, .jump_if_false => true,
         else => false,
@@ -261,6 +264,13 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
         .parameters = parameters,
     });
     return false;
+}
+
+/// The choice of variation site `site` that runs, or its choices' count for none.
+pub fn choose(story: *Story, site: u32) u32 {
+    const record = story.linked.tables.variation_sites[site];
+    const stream = &story.state.streams[story.state.area];
+    return variations.choose(record, &story.state.sites[site], stream);
 }
 
 /// `@seed_random(n)` seeds every stream (§8.13.2); `@reset` comes with M4.1.9.

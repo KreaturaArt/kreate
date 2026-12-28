@@ -291,7 +291,9 @@ pub fn Evaluator(comptime Env: type) type {
                     if (!truth) frame.at = operand;
                 },
                 // Rows stand in no expression.
-                .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask => unreachable,
+                .say, .tag, .store, .run, .run_builtin, .setting, .go, .finish, .ask, .vary => {
+                    unreachable;
+                },
                 else => try self.binary(opcode),
             }
             assert(frame.at <= frame.end);

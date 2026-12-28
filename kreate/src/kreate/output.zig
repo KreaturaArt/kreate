@@ -15,6 +15,7 @@ const limits = core.limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const environment_module = @import("environment.zig");
+const variations = @import("variations.zig");
 
 const values = runtime.values;
 const operators = runtime.operators;
@@ -484,8 +485,14 @@ const Composer = struct {
             const span = try composer.open_span(style);
             return composer.push(.{ .chosen = 0, .start = start, .printing = true, .span = span });
         }
-        // A variation: its state comes with M4.1.7; until then, its first choice prints.
-        composer.push(.{ .chosen = 0, .start = start, .printing = true });
+        // A variation (§6.2): its site counts only when it is reached. Used up, `@once`
+        // chooses past its choices, so nothing prints.
+        assert(piece.site != none);
+        const stream = environment.stream;
+        const record = environment.story.linked.tables.variation_sites[piece.site];
+        const site = &environment.story.state.sites[piece.site];
+        const chosen = variations.choose(record, site, stream);
+        composer.push(.{ .chosen = chosen, .start = start, .printing = true });
     }
 
     fn style_name(composer: *Composer, piece: MessagePiece) Error![]const u8 {
