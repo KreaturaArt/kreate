@@ -156,6 +156,24 @@ test "@reset takes folders, but not one it is written in" {
     );
 }
 
+test "§6.5.3: '@this_visit' of an area is an error, of a cue or an option not" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\area pier
+        \\    cue look
+        \\        | {@this_visit(look)} {@this_visit(pier)} {@times(pier)}
+        \\        if @this_visit(pier) > 0: | Again.
+        \\    end cue
+        \\end area
+        \\
+        },
+    },
+        \\story.krt:3:44: 'pier' is an area: '@this_visit' of an area is always 1
+        \\story.krt:4:24: 'pier' is an area: '@this_visit' of an area is always 1
+        \\
+    );
+}
+
 test "go takes an area, and its settings name the area's variables" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes =

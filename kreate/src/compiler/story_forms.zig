@@ -15,6 +15,8 @@ const story_import = @import("story_import.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
 const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
+const unit_builtins = @import("unit_builtins.zig");
+const unit_instructions = @import("unit_instructions.zig");
 
 const Carver = memory_carver.Carver;
 const Sink = story_diagnostics.Sink;
@@ -26,6 +28,7 @@ const Imported = story_import.Imported;
 const Tree = story_tree.Tree;
 const Resolved = story_resolve.Resolved;
 const Resolution = story_resolve.Resolution;
+const Opcode = unit_instructions.Opcode;
 const none = story_tree.none;
 
 /// What the unit tables say of a declaration, by its story index.
@@ -84,6 +87,7 @@ pub fn check(
         for (context.unit.references, 0..) |reference, local| {
             check_reference(&context, reference, @intCast(local));
         }
+        check_this_visit(&context);
     }
     check_side_cues(imported, tree, facts, sink);
     return facts;
@@ -246,6 +250,31 @@ fn check_reference(context: *Context, reference: Reference, local: u32) void {
         },
         .item => if (reference.detail > 0) check_argument(context, reference, local, found),
         .event, .parameter_type => {},
+    }
+}
+
+/// `@this_visit(x)` of an area, which would always be 1 (§6.5.3): its one argument is the
+/// reference right before the built-in, as the code of a call's arguments stands together.
+fn check_this_visit(context: *Context) void {
+    const tables = &context.unit.tables;
+    const this_visit = unit_builtins.ids.get("@this_visit").?;
+    assert(tables.code_opcodes.len == tables.code_operands.len);
+    if (tables.code_opcodes.len == 0) return;
+    for (tables.code_opcodes[1..], tables.code_operands[1..], 1..) |byte, operand, index| {
+        const opcode: Opcode = @fromBackingInt(@intCast(byte));
+        if (opcode != .builtin) continue;
+        const call: unit_instructions.BuiltinCall = @bitCast(operand);
+        if (call.builtin != this_visit) continue;
+        assert(call.arguments == 1);
+        const before: Opcode = @fromBackingInt(@intCast(tables.code_opcodes[index - 1]));
+        if (before != .reference) continue;
+        const local = tables.code_operands[index - 1];
+        const found = context.resolution(local);
+        if (found.kind != .declaration) continue;
+        if (context.tree.declarations[found.index].kind != .area) continue;
+        const reference = context.unit.references[local];
+        const tail = ": '@this_visit' of an area is always 1";
+        context.report_is(reference, .reference_form, found, tail);
     }
 }
 
