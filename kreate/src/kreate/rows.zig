@@ -222,6 +222,7 @@ pub fn environment_of(story: *Story, frame: ?*const Frame) Environment {
         .stream = &story.state.streams[story.state.area],
         .heap_base = run.heap.top,
         .parameters = run.parameters[parameters.start..][0..parameters.count],
+        .trial = run.mode == .trial,
     };
 }
 

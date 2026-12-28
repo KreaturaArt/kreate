@@ -16,6 +16,7 @@ const places_module = @import("places.zig");
 const streams = @import("streams.zig");
 const host_module = @import("host.zig");
 const run_module = @import("run.zig");
+const trials = @import("trials.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -130,6 +131,17 @@ pub const Story = struct {
         heap: *const Heap,
     ) Error!void {
         return run_module.start(story, area, settings, heap);
+    }
+
+    /// Whether a visit of the area of record `area` would play a cue, with `settings`, as
+    /// a trial run works it out (§8.7.3, §11.1.1): it changes nothing.
+    pub fn would_play(
+        story: *Story,
+        area: u32,
+        settings: []const Setting,
+        heap: *const Heap,
+    ) Error!bool {
+        return trials.would_play(story, area, settings, heap);
     }
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.

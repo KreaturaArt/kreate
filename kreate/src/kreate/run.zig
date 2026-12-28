@@ -92,11 +92,17 @@ pub const Offered = struct { option: u32, title: u32, available: bool };
 /// texts and sets have their words in `heap`.
 pub const Use = struct { routine: u32, arguments: []const Value, heap: *const Heap };
 
+/// What the rows and conditions are worked out for: a step, a trial run (§8.7.3), which
+/// changes nothing and ignores which cues the step played, or a bark (§8.8), which plays
+/// above the run's frames.
+pub const Mode = enum { step, trial, bark };
+
 /// The state of a run that isn't the story's: the step's output, its frames, the cues it
 /// played, and the menu or use that waits. A save holds none of it but the frames of a
 /// waiting `ask` or use (M4.1.11).
 pub const Run = struct {
     output: Output,
+    mode: Mode = .step,
     frames: [rows.frames_max]rows.Frame = undefined,
     frames_count: u32 = 0,
     /// The arguments of each routine frame, `parameters_max` for each depth.
@@ -123,6 +129,11 @@ pub const Run = struct {
     use_arguments: []Value,
     use_arguments_count: u32 = 0,
     resumed: bool = false,
+    /// What a trial run keeps of the area it tries, to give it back: its variables' values,
+    /// whether they hold one, and their words.
+    trial_values: []Value,
+    trial_held: []bool,
+    trial_words: []u64,
 
     pub fn carve(carver: *Carver, linked: *const Linked, heap_words: []u64) Run {
         const tables = &linked.tables;
@@ -132,6 +143,7 @@ pub const Run = struct {
         }
         var settings_max: u32 = 0;
         for (tables.areas) |area| settings_max = @max(settings_max, area.variables.count);
+        const words_max = area_words_max(linked);
         const run: Run = .{
             .output = .carve(carver),
             .parameters = carver.take(Value, parameters_max * limits.routine_depth_max),
@@ -142,11 +154,27 @@ pub const Run = struct {
             .offered = carver.take(Offered, limits.options_offered_per_step_max),
             .menu = .carve_sized(carver, Output.menu_sizes),
             .use_arguments = carver.take(Value, parameters_max),
+            .trial_values = carver.take(Value, settings_max),
+            .trial_held = carver.take(bool, settings_max),
+            .trial_words = carver.take(u64, words_max),
         };
         assert(carver.counting or run.use_arguments.len == parameters_max);
         return run;
     }
 };
+
+/// The most state words an area's variables take together.
+fn area_words_max(linked: *const Linked) u32 {
+    const set_words = state_module.set_words_max(&linked.tree);
+    var words_max: u32 = 0;
+    for (linked.tables.areas) |area| {
+        var words: u32 = 0;
+        const kinds = linked.variable_kinds[area.variables.start..][0..area.variables.count];
+        for (kinds) |kind| words += state_module.value_words(kind, set_words);
+        words_max = @max(words_max, words);
+    }
+    return words_max;
+}
 
 /// Starts a run in `area` (§8.2.1): a visit there, with `settings`, whose texts and sets
 /// have their words in `heap`.
@@ -432,10 +460,12 @@ fn shuffle(stream: *u64, order: []u32) void {
 }
 
 /// Whether `cue` is playable (§8.4.1): not a side cue, not played in the step, its `needs`
-/// hold, and it has something to show.
-fn playable(story: *Story, cue: u32) Error!bool {
+/// hold, and it has something to show. A trial run's and a bark's visit is a step of its
+/// own, which has played nothing.
+pub fn playable(story: *Story, cue: u32) Error!bool {
     const record = story.linked.tables.cues[cue];
-    if (record.flags.side or story.run.played[cue]) return false;
+    if (record.flags.side) return false;
+    if (story.run.mode == .step and story.run.played[cue]) return false;
     if (!try needs_hold(story, record.conditions)) return false;
     if (rows_due(story, cue)) return true;
     return options.would_collect(story, record.offers);

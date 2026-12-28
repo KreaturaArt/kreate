@@ -490,7 +490,10 @@ const Composer = struct {
         assert(piece.site != none);
         const stream = environment.stream;
         const record = environment.story.linked.tables.variation_sites[piece.site];
-        const site = &environment.story.state.sites[piece.site];
+        // A trial run's variation counts on a copy (§8.7.3).
+        const sites = environment.story.state.sites;
+        var site_copy = sites[piece.site];
+        const site = if (environment.trial) &site_copy else &sites[piece.site];
         const chosen = variations.choose(record, site, stream);
         composer.push(.{ .chosen = chosen, .start = start, .printing = true });
     }

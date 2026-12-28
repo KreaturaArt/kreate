@@ -36,6 +36,8 @@ pub const Environment = struct {
     heap_base: u32 = 0,
     /// The arguments of the routine whose row is worked out (§4.5).
     parameters: []const Value = &.{},
+    /// Whether a trial run works it out (§8.7.3): a variation it reaches counts nothing.
+    trial: bool = false,
 
     pub fn code(environment: *const Environment) evaluate.Code {
         return environment.story.starting.code();
