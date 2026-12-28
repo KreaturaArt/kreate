@@ -26,7 +26,6 @@ const Heap = runtime.values.Heap;
 const Target = core.code.Target;
 const Opcode = core.code.Opcode;
 const BuiltinCall = core.code.BuiltinCall;
-const StartingEnv = compiler.story_starting.Env;
 const Range = compiler.unit.unit_tables.Range;
 const CodeRange = compiler.unit.unit_tables.CodeRange;
 const Environment = environment_module.Environment;
@@ -316,8 +315,8 @@ fn move(story: *Story, operand: u32) Error!Done {
 }
 
 /// A visit's start (§8.2.2): the area becomes current, its visit number goes up, its
-/// variables are worked out from their starting values in written order, then `settings`
-/// are applied.
+/// variables are worked out from their starting values in written order, reading anything
+/// in the new area (§4.2.5), then `settings` are applied.
 pub fn start_visit(
     story: *Story,
     area: u32,
@@ -330,19 +329,16 @@ pub fn start_visit(
     state.areas[area].visits += 1;
     state.areas[area].visit_pick = state.pick;
     const variables = linked.tables.areas[area].variables;
+    const run = &story.run;
     for (variables.start..variables.start + variables.count) |variable| {
-        // The starting value's words go above the settings', which the run's heap keeps.
-        var heap_now: Heap = .{ .words = story.run.heap.words, .top = story.run.heap.top };
-        var evaluator: evaluate.Evaluator(StartingEnv) = .init(
-            &story.starting,
-            &heap_now,
-            story.starting.buffers.stack,
-            story.starting.buffers.ends,
-            limits.evaluation_steps_per_starting_value_max,
-        );
+        // A starting value reads anything here (§4.2.5), in the new area. Its words go above
+        // the settings', which the run's heap keeps.
+        const top = run.heap.top;
+        defer run.heap.top = top;
         const code = linked.tables.variables[variable].value;
-        const value = try evaluator.run(.{ .start = code.start, .count = code.count });
-        try state.store(linked.variable_kinds, @intCast(variable), value, &heap_now);
+        const result = try evaluate_values(story, null, code);
+        assert(result.len == 1);
+        try state.store(linked.variable_kinds, @intCast(variable), result[0], &run.heap);
     }
     for (settings) |setting| {
         try state.store(linked.variable_kinds, setting.variable, setting.value, heap);

@@ -80,12 +80,12 @@ test "a cue's rows run once per visit, `once` once in the story, `again` every t
     );
 }
 
-test "a visit's start resets its area's variables, then sets the settings" {
+test "a visit's start resets its area's variables, reading the run, then sets the settings" {
     try expect_transcript(
         \\var left = 0
         \\area a
         \\    var here = 1
-        \\    var other = 1
+        \\    var other = left + @times(a)
         \\    cue arrive again
         \\        | In a, here is {here}, other is {other}, left is {left}.
         \\        here = 5
@@ -109,11 +109,11 @@ test "a visit's start resets its area's variables, then sets the settings" {
         \\= menu
         \\  1. On
         \\> 1
-        \\In a, here is 15, other is 1, left is 1.
+        \\In a, here is 15, other is 3, left is 1.
         \\= menu
         \\  1. On
         \\> 1
-        \\In a, here is 15, other is 1, left is 2.
+        \\In a, here is 15, other is 5, left is 2.
         \\In b.
         \\= ran out in b
         \\
