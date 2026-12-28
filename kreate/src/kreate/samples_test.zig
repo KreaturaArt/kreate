@@ -1,6 +1,7 @@
 //! The samples played (M4.1): each sample plays a scripted path, the host's calls a script
 //! names, to the golden transcript `test/transcripts/STEM.txt`. Between the actions the
-//! state saves, loads into a new story and hashes the same.
+//! state saves, loads into a new story and hashes the same. A fuzz target plays them with
+//! the host's calls the fuzzer chooses.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -475,4 +476,186 @@ test "the samples play their scripted paths to their golden transcripts" {
         failures += 1;
     };
     try testing.expectEqual(0, failures);
+}
+
+/// A sample ready to fuzz: its link, and the memory of a story and of its twin.
+const Fuzzed = struct {
+    linked: *const Linked,
+    memory: []align(story_module.alignment_max) u8,
+    twin_memory: []align(story_module.alignment_max) u8,
+};
+
+const Fuzzing = struct {
+    samples: []const Fuzzed,
+    recorder: *Recorder,
+    save_buffer: []u8,
+};
+
+/// The most host calls one fuzz input makes.
+const fuzz_actions_max = 32;
+
+/// One of the samples, played with up to `fuzz_actions_max` host calls the fuzzer chooses.
+/// Each call may fail, as a host's may, but after each the state saves, loads into a twin
+/// story to the same hash, and the twin, given the same next call, plays to the same state.
+fn play_any(fuzzing: *const Fuzzing, smith: *testing.Smith) anyerror!void {
+    const sample = &fuzzing.samples[smith.index(fuzzing.samples.len)];
+    const recorder = fuzzing.recorder;
+    recorder.linked = sample.linked;
+    recorder.functions = &.{};
+    var story: Story = try .init(sample.linked, sample.memory, recorder.host());
+    var twin: Story = try .init(sample.linked, sample.twin_memory, recorder.host());
+    recorder.story = &story;
+    for (0..fuzz_actions_max) |_| {
+        // About 16 calls an input, on average.
+        if (smith.eosWeightedSimple(15, 1)) break;
+        const choice = smith.value(u64);
+        const story_error = act_any(&story, choice);
+        const twin_error = act_any(&twin, choice);
+        try testing.expectEqual(story_error, twin_error);
+        try expect_twin(fuzzing, &story, &twin);
+    }
+    try testing.expect(!recorder.failed);
+}
+
+/// Plays the host call `choice` names on `story`, and the steps it starts: the error it
+/// met, if one.
+fn act_any(story: *Story, choice: u64) ?anyerror {
+    const tables = &story.linked.tables;
+    const tree = &story.linked.tree;
+    const no_heap: Heap = .{ .words = &.{} };
+    const what: u8 = @truncate(choice);
+    const which: u32 = @truncate(choice >> 32);
+    // Picks and starts come most, as a host's do.
+    const result = switch (what % 12) {
+        0, 1 => story.start(which % @as(u32, @intCast(tables.areas.len)), &.{}, &no_heap),
+        2, 3, 4, 5 => story.pick(which % 4),
+        6 => story.@"resume"(),
+        7, 8 => happen_any(story, which),
+        9 => story.set_level(folder_name(tree, which)),
+        10 => switch (which % 3) {
+            0 => story.seed(@bitCast(which)),
+            1 => story.stop(),
+            else => set_any(story, which),
+        },
+        else => if (folder_name(tree, which)) |name| story.reset(&.{name}) else {},
+    };
+    result catch |failure| return failure;
+    return advance_any(story);
+}
+
+/// Sends `happen` of the item `which` names, without settings.
+fn happen_any(story: *Story, which: u32) story_module.Error!void {
+    const tree = &story.linked.tree;
+    var items: u32 = 0;
+    for (tree.declarations) |declaration| items += @intFromBool(declaration.kind == .item);
+    if (items == 0) return;
+    var place = which % items;
+    for (tree.declarations) |declaration| {
+        if (declaration.kind != .item) continue;
+        if (place > 0) {
+            place -= 1;
+            continue;
+        }
+        const heap: Heap = .{ .words = &.{} };
+        _ = try story.happen(tree.strings.get(declaration.name), &.{}, &heap, which & 1 == 1);
+        return;
+    }
+    unreachable;
+}
+
+/// Sets the variable `which` names, if it holds a whole number, as a host's `set_value`
+/// would: to another whole number.
+fn set_any(story: *Story, which: u32) story_module.Error!void {
+    const variables = story.linked.tables.variables.len;
+    if (variables == 0) return;
+    const record: u32 = which % @as(u32, @intCast(variables));
+    if (!story.state.held[record] or story.state.values[record] != .whole) return;
+    var buffer: [512]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    story.write_state_key(.of(.variable, record), &writer) catch return;
+    const heap: Heap = .{ .words = &.{} };
+    const value: Value = .{ .whole = @intCast(which / 3 % 8) };
+    return story.set_value(writer.buffered(), value, &heap);
+}
+
+/// The name of a folder `which` names, or null for one in eight.
+fn folder_name(tree: *const @import("compiler").story_tree.Tree, which: u32) ?[]const u8 {
+    if (which % 8 == 0 or tree.folders.len < 2) return null;
+    const folder = tree.folders[1 + which / 8 % (tree.folders.len - 1)];
+    return tree.strings.get(folder.name);
+}
+
+/// Plays steps while the run neither idles nor waits for the host: the error a step met.
+fn advance_any(story: *Story) ?anyerror {
+    for (0..steps_per_action_max) |_| {
+        const run = &story.run;
+        const pending = run.picked != state_module.none or run.resumed;
+        if (story.idle() or (run.waiting or run.use_waiting) and !pending) return null;
+        _ = story.step() catch |failure| return failure;
+    }
+    return null;
+}
+
+/// `story` and `twin` are in the same state, and `story`'s save loads into `twin` to the
+/// same state again.
+fn expect_twin(fuzzing: *const Fuzzing, story: *const Story, twin: *Story) !void {
+    const story_hash = story.state_hash() catch |failure| {
+        try testing.expectEqual(error.StepPending, failure);
+        try testing.expectError(error.StepPending, twin.state_hash());
+        return;
+    };
+    try testing.expectEqual(story_hash, try twin.state_hash());
+    var writer: std.Io.Writer = .fixed(fuzzing.save_buffer);
+    try story.save_state(&writer);
+    var dropped: [4]Story.Dropped = undefined;
+    const loaded = try twin.load_state(writer.buffered(), &dropped);
+    try testing.expectEqual(0, loaded.dropped_count);
+    try twin.set_level(level_path(story));
+    try testing.expectEqual(story_hash, try twin.state_hash());
+}
+
+/// The name of `story`'s level, or null.
+fn level_path(story: *const Story) ?[]const u8 {
+    if (story.level == state_module.none) return null;
+    const tree = &story.linked.tree;
+    return tree.strings.get(tree.folders[story.level].name);
+}
+
+test "fuzz: the samples play any host calls, and each state saves and loads the same" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const sample_stories = @import("compiler").sample_testing.sample_stories;
+    var samples: [sample_stories.len]Fuzzed = undefined;
+    for (sample_stories, &samples) |sample_story, *sample| {
+        const linked = try kreate_testing.link_sample(arena, sample_story[0]);
+        const bytes: usize = @intCast(Story.memory_bytes(linked));
+        const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+        sample.* = .{
+            .linked = linked,
+            .memory = try arena.alignedAlloc(u8, alignment, bytes),
+            .twin_memory = try arena.alignedAlloc(u8, alignment, bytes),
+        };
+    }
+    var discarding: std.Io.Writer.Discarding = .init(&.{});
+    var recorder: Recorder = .init(&discarding.writer, samples[0].linked, &.{});
+    const fuzzing: Fuzzing = .{
+        .samples = &samples,
+        .recorder = &recorder,
+        .save_buffer = try arena.alloc(u8, 256 * 1024),
+    };
+    // An input of the shape the Smith reads: a sample, then each call a zero byte and its
+    // choice. The first starts each sample's first area and picks on.
+    var corpus: [sample_stories.len][]const u8 = undefined;
+    for (&corpus, 0..) |*input, sample| {
+        const choices = [_]u64{ 0, 2, 2, 7, 6, 3, 2 };
+        const bytes = try arena.alloc(u8, 8 + 9 * choices.len);
+        std.mem.writeInt(u64, bytes[0..8], sample, .little);
+        for (choices, 0..) |choice, place| {
+            bytes[8 + 9 * place] = 0;
+            std.mem.writeInt(u64, bytes[9 + 9 * place ..][0..8], choice, .little);
+        }
+        input.* = bytes;
+    }
+    try testing.fuzz(&fuzzing, play_any, .{ .corpus = &corpus });
 }
