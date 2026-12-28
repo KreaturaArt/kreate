@@ -36,6 +36,7 @@ pub const alignment_max = compiler.memory_carver.alignment_max;
 pub const Error = run_module.Error;
 pub const Setting = run_module.Setting;
 pub const Step = run_module.Step;
+pub const Offered = run_module.Offered;
 
 pub const Story = struct {
     linked: *const Linked,
@@ -133,6 +134,18 @@ pub const Story = struct {
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         return run_module.step(story);
+    }
+
+    /// Picks the option at `place` of the menu that waits (§8.5.6): the next step plays it.
+    pub fn pick(story: *Story, place: u32) Error!void {
+        return run_module.pick(story, place);
+    }
+
+    /// The options of the menu that waits, each title a line of `run.menu`.
+    pub fn offered(story: *const Story) []const Offered {
+        const run = &story.run;
+        assert(run.offered_count <= run.offered.len);
+        return if (run.waiting) run.offered[0..run.offered_count] else &.{};
     }
 
     /// Ends the run, if one is active.

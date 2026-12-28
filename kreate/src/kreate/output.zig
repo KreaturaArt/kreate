@@ -92,13 +92,37 @@ pub const Output = struct {
     /// The story's tags go with the first line the story prints (§9.4.2).
     story_tags_due: bool = true,
 
+    /// How much an output holds.
+    pub const Sizes = struct { bytes: u32, lines: u32, tags: u32, marks: u32 };
+
+    /// A step's: its printed lines.
+    pub const step_sizes: Sizes = .{
+        .bytes = step_bytes_max,
+        .lines = step_lines_max,
+        .tags = step_tags_max,
+        .marks = step_marks_max,
+    };
+
+    /// A menu's: its titles, a line each, as long as a text value at most.
+    pub const menu_sizes: Sizes = .{
+        .bytes = limits.options_offered_per_step_max * limits.text_value_bytes_max,
+        .lines = limits.options_offered_per_step_max,
+        .tags = limits.options_offered_per_step_max * limits.tags_per_line_max,
+        .marks = limits.options_offered_per_step_max * line_marks_max,
+    };
+
     pub fn carve(carver: *Carver) Output {
+        return carve_sized(carver, step_sizes);
+    }
+
+    pub fn carve_sized(carver: *Carver, sizes: Sizes) Output {
+        assert(sizes.lines > 0 and sizes.bytes > 0);
         return .{
-            .bytes = carver.take(u8, step_bytes_max),
-            .lines = carver.take(Line, step_lines_max),
-            .tags = carver.take(Range, step_tags_max),
-            .spans = carver.take(Span, step_marks_max),
-            .pauses = carver.take(Pause, step_marks_max),
+            .bytes = carver.take(u8, sizes.bytes),
+            .lines = carver.take(Line, sizes.lines),
+            .tags = carver.take(Range, sizes.tags),
+            .spans = carver.take(Span, sizes.marks),
+            .pauses = carver.take(Pause, sizes.marks),
         };
     }
 
@@ -141,14 +165,7 @@ pub const Output = struct {
             return;
         }
         if (output.lines_count == output.lines.len) return error.OutputFull;
-        const tags_start = output.pending_tags;
-        if (output.story_tags_due) {
-            const story_tags_start = output.tags_count;
-            try output.add_story_tags(environment);
-            // The story's tags come first, before the tag rows' (§9.4.2).
-            const tags = output.tags[tags_start..output.tags_count];
-            std.mem.rotate(Range, tags, story_tags_start - tags_start);
-        }
+        const tags_start = try output.lead_tags(environment);
         for (record.tags.start..record.tags.start + record.tags.count) |tag_message| {
             var tag_composed: Composed = .{};
             try compose(environment, @intCast(tag_message), &tag_composed);
@@ -158,7 +175,10 @@ pub const Output = struct {
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         const spans_start = output.spans_count;
         const pauses_start = output.pauses_count;
-        try output.add_marks(&composed);
+        try output.add_marks(
+            composed.spans[0..composed.spans_count],
+            composed.pauses[0..composed.pauses_count],
+        );
         output.lines[output.lines_count] = .{
             .message = message,
             .text = text,
@@ -170,6 +190,97 @@ pub const Output = struct {
             .pauses = .{ .start = pauses_start, .count = output.pauses_count - pauses_start },
             .glue = composed.glue,
         };
+        output.lines_count += 1;
+        output.pending_tags = output.tags_count;
+    }
+
+    /// Where the next line's tags start: the tag rows' since the last line, after the
+    /// story's if they are due (§9.4.2).
+    fn lead_tags(output: *Output, environment: *Environment) Error!u32 {
+        const tags_start = output.pending_tags;
+        if (output.story_tags_due) {
+            const story_tags_start = output.tags_count;
+            try output.add_story_tags(environment);
+            // The story's tags come first, before the tag rows' (§9.4.2).
+            const tags = output.tags[tags_start..output.tags_count];
+            std.mem.rotate(Range, tags, story_tags_start - tags_start);
+        }
+        assert(tags_start <= output.tags_count);
+        return tags_start;
+    }
+
+    /// An option's title (§4.8): a line of narration with its own tags, kept even if it
+    /// prints empty, at the place this returns among the lines.
+    pub fn title(output: *Output, environment: *Environment, message: u32) Error!u32 {
+        const record = environment.story.linked.tables.messages[message];
+        assert(record.speaker.is_none());
+        var composed: Composed = .{};
+        try compose(environment, message, &composed);
+        if (output.lines_count == output.lines.len) return error.OutputFull;
+        const tags_start = output.tags_count;
+        for (record.tags.start..record.tags.start + record.tags.count) |tag_message| {
+            var tag_composed: Composed = .{};
+            try compose(environment, @intCast(tag_message), &tag_composed);
+            try output.add_tag(&tag_composed);
+        }
+        const text = try output.add_bytes(composed.text[0..composed.text_count]);
+        const spans_start = output.spans_count;
+        const pauses_start = output.pauses_count;
+        try output.add_marks(
+            composed.spans[0..composed.spans_count],
+            composed.pauses[0..composed.pauses_count],
+        );
+        output.lines[output.lines_count] = .{
+            .message = message,
+            .text = text,
+            .speaker = none,
+            .speaker_name = .empty,
+            .tone = "",
+            .tags = .{ .start = tags_start, .count = output.tags_count - tags_start },
+            .spans = .{ .start = spans_start, .count = output.spans_count - spans_start },
+            .pauses = .{ .start = pauses_start, .count = output.pauses_count - pauses_start },
+            .glue = composed.glue,
+        };
+        output.lines_count += 1;
+        output.pending_tags = output.tags_count;
+        return output.lines_count - 1;
+    }
+
+    /// `from`'s line `place` printed again, as a `say` option prints its title when it is
+    /// picked (§8.5.6.3), with the tags due before it.
+    pub fn copy_line(
+        output: *Output,
+        environment: *Environment,
+        from: *const Output,
+        place: u32,
+    ) Error!void {
+        assert(place < from.lines_count);
+        const line = from.lines[place];
+        if (output.lines_count > 0) {
+            const last = output.lines[output.lines_count - 1];
+            if (last.glue and last.speaker != line.speaker) return error.GlueBetweenSpeakers;
+        }
+        if (output.lines_count == output.lines.len) return error.OutputFull;
+        const tags_start = try output.lead_tags(environment);
+        for (from.tags[line.tags.start..][0..line.tags.count]) |tag_text| {
+            if (output.tags_count == output.tags.len) return error.OutputFull;
+            output.tags[output.tags_count] = try output.add_bytes(from.text_of(tag_text));
+            output.tags_count += 1;
+        }
+        const text = try output.add_bytes(from.text_of(line.text));
+        const spans_start = output.spans_count;
+        const pauses_start = output.pauses_count;
+        try output.add_marks(
+            from.spans[line.spans.start..][0..line.spans.count],
+            from.pauses[line.pauses.start..][0..line.pauses.count],
+        );
+        var copied = line;
+        copied.text = text;
+        copied.speaker_name = .empty;
+        copied.tags = .{ .start = tags_start, .count = output.tags_count - tags_start };
+        copied.spans = .{ .start = spans_start, .count = output.spans_count - spans_start };
+        copied.pauses = .{ .start = pauses_start, .count = output.pauses_count - pauses_start };
+        output.lines[output.lines_count] = copied;
         output.lines_count += 1;
         output.pending_tags = output.tags_count;
     }
@@ -207,9 +318,7 @@ pub const Output = struct {
         return .{ .start = start, .count = @intCast(bytes.len) };
     }
 
-    fn add_marks(output: *Output, composed: *const Composed) Error!void {
-        const spans = composed.spans[0..composed.spans_count];
-        const pauses = composed.pauses[0..composed.pauses_count];
+    fn add_marks(output: *Output, spans: []const Span, pauses: []const Pause) Error!void {
         if (spans.len > output.spans.len - output.spans_count) return error.OutputFull;
         if (pauses.len > output.pauses.len - output.pauses_count) return error.OutputFull;
         @memcpy(output.spans[output.spans_count..][0..spans.len], spans);

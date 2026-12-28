@@ -90,16 +90,16 @@ pub fn write_lines(story: *const Story, output: *const Output, writer: *std.Io.W
     }
 }
 
-/// A run of `story` from the area at `area_path`, at most `steps_max` steps, written out:
-/// each step's lines, then how it ended, `= menu`, `= finished` or `= ran out in AREA`, or
-/// the error it met.
+/// A run of `story` from the area at `area_path`, written out: each step's lines, then how
+/// it ended, `= finished`, `= ran out in AREA` or `= menu` and its options, and the error it
+/// met. After a menu, the next of `picks` (from 1) is picked, `> 2`, and the run goes on; it
+/// stops when no pick is left.
 pub fn transcript(
     arena: std.mem.Allocator,
     story: *Story,
     area_path: []const u8,
-    steps_max: u32,
+    picks: []const u32,
 ) ![]const u8 {
-    assert(steps_max > 0);
     var text: std.Io.Writer.Allocating = .init(arena);
     const writer = &text.writer;
     const area = story.find_area(area_path) orelse return error.TestUnexpectedResult;
@@ -108,14 +108,14 @@ pub fn transcript(
         try writer.print("= error {t}\n", .{failure});
         return text.written();
     };
-    try write_steps(story, writer, steps_max);
+    try write_steps(story, writer, picks);
     return text.written();
 }
 
-/// The steps of the run `story` has started, at most `steps_max`, written out as
-/// `transcript` does.
-pub fn write_steps(story: *Story, writer: *std.Io.Writer, steps_max: u32) !void {
-    for (0..steps_max) |_| {
+/// The steps of the run `story` has started, written out as `transcript` does.
+pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !void {
+    var next: u32 = 0;
+    for (0..picks.len + 1) |_| {
         const step = story.step() catch |failure| {
             try write_lines(story, &story.run.output, writer);
             try writer.print("= error {t}\n", .{failure});
@@ -123,7 +123,7 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, steps_max: u32) !void 
         };
         try write_lines(story, &story.run.output, writer);
         switch (step.end) {
-            .menu => try writer.writeAll("= menu\n"),
+            .menu => try write_menu(story, writer),
             .finished => try writer.writeAll("= finished\n"),
             .ran_out => {
                 const tree = &story.linked.tree;
@@ -133,5 +133,35 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, steps_max: u32) !void 
             },
         }
         if (story.idle()) return;
+        // A refused pick leaves the menu waiting for the next.
+        while (next < picks.len) {
+            const place = picks[next];
+            next += 1;
+            try writer.print("> {d}\n", .{place});
+            story.pick(place - 1) catch |failure| {
+                try writer.print("= error {t}\n", .{failure});
+                continue;
+            };
+            break;
+        } else return;
+    }
+}
+
+/// `= menu`, then each option offered, `  1. Title #tag`, greyed ones marked.
+fn write_menu(story: *const Story, writer: *std.Io.Writer) !void {
+    try writer.writeAll("= menu\n");
+    const menu = &story.run.menu;
+    for (story.offered(), 1..) |offered, place| {
+        const line = menu.lines[offered.title];
+        try writer.print("  {d}. {s}{s}", .{
+            place,
+            if (offered.available) "" else "(greyed) ",
+            menu.text_of(line.text),
+        });
+        for (menu.tags[line.tags.start..][0..line.tags.count]) |tag| {
+            try writer.print(" #{s}", .{menu.text_of(tag)});
+        }
+        if (line.glue) try writer.writeAll(" \\");
+        try writer.writeAll("\n");
     }
 }

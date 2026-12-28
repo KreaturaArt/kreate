@@ -13,18 +13,18 @@ const Host = story_module.Host;
 const Value = runtime.values.Value;
 const Heap = runtime.values.Heap;
 
-/// The transcript of a run of `source`'s area `area`, at most `steps_max` steps.
+/// The transcript of a run of `source`'s area `area`, with `picks`.
 fn expect_transcript(
     source: []const u8,
     area: []const u8,
-    steps_max: u32,
+    picks: []const u32,
     expected: []const u8,
 ) !void {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const story = try kreate_testing.story_from(arena, source, .unbound);
-    const actual = try kreate_testing.transcript(arena, story, area, steps_max);
+    const actual = try kreate_testing.transcript(arena, story, area, picks);
     try testing.expectEqualStrings(expected, actual);
 }
 
@@ -39,7 +39,7 @@ test "passages play in written order, each once per step, then the run runs out"
         \\    end cue
         \\end area
         \\
-    , "a", 4,
+    , "a", &.{},
         \\One.
         \\Two.
         \\= ran out in a
@@ -61,16 +61,21 @@ test "a cue's rows run once per visit, `once` once in the story, `again` every t
         \\        visits + 1
         \\    end cue
         \\    cue menu again
-        \\        do ? Stay
+        \\        do again ? Stay
         \\    end cue
         \\end area
         \\
-    , "a", 3,
+    , "a", &.{ 1, 1 },
         \\Visit 0.
         \\Only once.
         \\= menu
+        \\  1. Stay
+        \\> 1
         \\= menu
+        \\  1. Stay
+        \\> 1
         \\= menu
+        \\  1. Stay
         \\
     );
 }
@@ -90,7 +95,7 @@ test "a visit's start resets its area's variables, then sets the settings" {
         \\        else: go b
         \\    end cue
         \\    cue wait again
-        \\        do ? On
+        \\        do again ? On
         \\    end cue
         \\end area
         \\area b
@@ -99,11 +104,15 @@ test "a visit's start resets its area's variables, then sets the settings" {
         \\    end cue
         \\end area
         \\
-    , "a", 4,
+    , "a", &.{ 1, 1 },
         \\In a, here is 1, other is 1, left is 0.
         \\= menu
+        \\  1. On
+        \\> 1
         \\In a, here is 15, other is 1, left is 1.
         \\= menu
+        \\  1. On
+        \\> 1
         \\In a, here is 15, other is 1, left is 2.
         \\In b.
         \\= ran out in b
@@ -135,7 +144,7 @@ test "`needs` lines decide which cue plays, and a cue without rows or menu never
         \\    end cue
         \\end area
         \\
-    , "a", 2,
+    , "a", &.{},
         \\Day 2.
         \\= ran out in a
         \\
@@ -160,7 +169,7 @@ test "row groups run the first branch that holds, with its `also:` rows" {
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\The second morning.
         \\Day 3, trust 1.
         \\After.
@@ -186,7 +195,7 @@ test "effects set, add and subtract, of numbers, texts and sets" {
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\14 Wren the spicer 1 true
         \\= ran out in a
         \\
@@ -227,7 +236,7 @@ test "a routine's rows read its arguments, nested, and a move ends every routine
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\She weighed out 2 of saffron.
         \\She wrapped the saffron in paper.
         \\Done with saffron.
@@ -271,7 +280,7 @@ test "routines nest 8 deep" {
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\Eight deep.
         \\= ran out in a
         \\
@@ -295,7 +304,7 @@ test "`finish` ends the run, and a step while idle is refused" {
         \\end area
         \\
     , .unbound);
-    const actual = try kreate_testing.transcript(arena, story, "a", 2);
+    const actual = try kreate_testing.transcript(arena, story, "a", &.{});
     try testing.expectEqualStrings("The end.\n= finished\n", actual);
     try testing.expect(story.idle());
     try testing.expectError(error.NoRun, story.step());
@@ -334,7 +343,7 @@ test "a host's `start` sets its settings, and refuses another area's variable" {
     try story.start(area, &settings, &heap);
     try testing.expectError(error.RunActive, story.start(area, &settings, &heap));
     var text: std.Io.Writer.Allocating = .init(arena);
-    try kreate_testing.write_steps(story, &text.writer, 1);
+    try kreate_testing.write_steps(story, &text.writer, &.{});
     try testing.expectEqualStrings("Pip has 4.\n= ran out in a\n", text.written());
     try testing.expectEqual(1, story.state.areas[area].visits);
 }
@@ -346,7 +355,7 @@ test "`stop` ends a run between steps" {
     const story = try kreate_testing.story_from(arena,
         \\area a
         \\    cue menu again
-        \\        do ? Stay
+        \\        do again ? Stay
         \\    end cue
         \\end area
         \\
@@ -425,7 +434,7 @@ test "a bound extern routine is the host's, in order, and the next row reads its
         \\end area
         \\
     , host);
-    const actual = try kreate_testing.transcript(arena, story, "a", 1);
+    const actual = try kreate_testing.transcript(arena, story, "a", &.{});
     try testing.expectEqualStrings("Coins 4.\nLocal 1.\nCoins 3.\n= ran out in a\n", actual);
     try testing.expectEqualStrings("pay(2)\nsound(bell)\n", recorder.text.written());
 }
@@ -441,7 +450,7 @@ test "`@seed_random` seeds every stream, so the same seed rolls the same" {
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\885 961
         \\885 961
         \\= ran out in a
@@ -458,16 +467,16 @@ test "a shuffled area takes each playable cue once a round, never one twice in a
         \\area a @shuffle
         \\    cue one again
         \\        | 1
-        \\        do ? On
+        \\        do again ? On
         \\    end cue
         \\    cue two again
         \\        | 2
-        \\        do ? On
+        \\        do again ? On
         \\    end cue
         \\    cue three again
         \\        needs rounds < 100
         \\        | 3
-        \\        do ? On
+        \\        do again ? On
         \\    end cue
         \\    cue side_one side again
         \\        | Never.
@@ -479,13 +488,14 @@ test "a shuffled area takes each playable cue once a round, never one twice in a
         \\end area
         \\
     , .unbound);
-    const actual = try kreate_testing.transcript(arena, story, "a", 30);
+    const picks: [29]u32 = @splat(1);
+    const actual = try kreate_testing.transcript(arena, story, "a", &picks);
     var lines = std.mem.tokenizeScalar(u8, actual, '\n');
     var round: [3]bool = @splat(false);
     var taken: u32 = 0;
     var last: u8 = 0;
     while (lines.next()) |line| {
-        if (std.mem.eql(u8, line, "= menu")) continue;
+        if (line[0] == '=' or line[0] == '>' or line[0] == ' ') continue;
         try testing.expectEqual(1, line.len);
         const cue = line[0];
         try testing.expect(cue != last);
@@ -527,7 +537,7 @@ test "spoken lines and tag rows print as the cue's rows reach them" {
         \\    end cue
         \\end area
         \\
-    , "a", 1,
+    , "a", &.{},
         \\mara [Mara] (warm) : Glad it's you. #scene: pier
         \\The gulls cried.
         \\= ran out in a
