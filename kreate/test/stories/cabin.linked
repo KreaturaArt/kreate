@@ -209,6 +209,34 @@ function kinds 4
   1 text
   2 whole
   3 whole
+state order 27
+  0 variable 2
+  1 variable 0
+  2 area 2
+  3 cue 4
+  4 area 1
+  5 cue 1
+  6 cue 3
+  7 site 0
+  8 variable 4
+  9 cue 2
+  10 variable 1
+  11 area 0
+  12 cue 0
+  13 area 4
+  14 cue 7
+  15 site 1
+  16 area 5
+  17 option 2
+  18 cue 8
+  19 option 3
+  20 variable 5
+  21 variable 3
+  22 area 3
+  23 cue 6
+  24 cue 5
+  25 option 1
+  26 option 0
 variables 6
   0 decl 0 "deaths" value code 0+1
   1 decl 1 "keepsake_name" value code 1+1

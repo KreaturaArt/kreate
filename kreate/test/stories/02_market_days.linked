@@ -326,6 +326,47 @@ function kinds 10
   7 whole
   8 decimal
   9 text
+state order 40
+  0 variable 7
+  1 variable 1
+  2 area 2
+  3 variable 10
+  4 cue 5
+  5 site 1
+  6 option 1
+  7 variable 12
+  8 variable 11
+  9 cue 6
+  10 site 2
+  11 option 3
+  12 option 2
+  13 option 4
+  14 option 0
+  15 variable 9
+  16 variable 8
+  17 variable 0
+  18 area 5
+  19 cue 10
+  20 cue 9
+  21 cue 11
+  22 area 4
+  23 cue 8
+  24 area 0
+  25 cue 1
+  26 site 0
+  27 cue 0
+  28 area 1
+  29 cue 4
+  30 cue 2
+  31 cue 3
+  32 variable 3
+  33 variable 5
+  34 area 3
+  35 cue 7
+  36 site 3
+  37 variable 6
+  38 variable 2
+  39 variable 4
 variables 13
   0 decl 8 "day" value code 0+1
   1 decl 9 "coins" value code 1+1

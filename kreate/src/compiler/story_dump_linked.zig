@@ -78,6 +78,10 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     for (linked.function_kinds, 0..) |kind, index| {
         try writer.print("  {d} {t}\n", .{ index, kind });
     }
+    try writer.print("state order {d}\n", .{linked.state_order.len});
+    for (linked.state_order, 0..) |entry, index| {
+        try writer.print("  {d} {t} {d}\n", .{ index, entry.kind_of(), entry.record });
+    }
     try unit_dump_tables.write(linked, writer);
 }
 

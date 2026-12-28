@@ -456,6 +456,46 @@ function kinds 6
   3 unknown
   4 set
   5 set
+state order 39
+  0 variable 5
+  1 variable 7
+  2 variable 0
+  3 variable 6
+  4 variable 8
+  5 variable 4
+  6 area 0
+  7 cue 8
+  8 cue 3
+  9 cue 11
+  10 option 12
+  11 option 13
+  12 cue 7
+  13 option 5
+  14 cue 0
+  15 cue 4
+  16 site 0
+  17 option 1
+  18 option 0
+  19 cue 6
+  20 option 3
+  21 option 4
+  22 option 2
+  23 option 6
+  24 cue 9
+  25 option 9
+  26 option 8
+  27 option 7
+  28 cue 2
+  29 cue 5
+  30 site 1
+  31 cue 1
+  32 cue 10
+  33 option 11
+  34 option 10
+  35 variable 1
+  36 variable 3
+  37 variable 2
+  38 variable 9
 variables 10
   0 decl 27 "here" value code 0+1
   1 decl 28 "mara_at" value code 1+1

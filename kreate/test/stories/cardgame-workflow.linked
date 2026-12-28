@@ -194,6 +194,43 @@ function kinds 6
   3 truth
   4 text
   5 text
+state order 36
+  0 area 4
+  1 cue 6
+  2 area 5
+  3 cue 7
+  4 variable 2
+  5 area 0
+  6 cue 1
+  7 cue 2
+  8 site 1
+  9 cue 0
+  10 site 0
+  11 variable 1
+  12 area 3
+  13 cue 5
+  14 option 5
+  15 option 6
+  16 area 1
+  17 cue 3
+  18 option 0
+  19 option 1
+  20 variable 0
+  21 area 2
+  22 cue 4
+  23 option 3
+  24 option 2
+  25 option 4
+  26 area 6
+  27 cue 8
+  28 site 2
+  29 variable 3
+  30 area 7
+  31 cue 9
+  32 cue 10
+  33 cue 11
+  34 site 3
+  35 variable 4
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1

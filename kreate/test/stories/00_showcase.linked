@@ -110,6 +110,24 @@ function kinds 3
   0 whole
   1 whole
   2 text
+state order 17
+  0 variable 2
+  1 variable 1
+  2 variable 0
+  3 area 2
+  4 cue 3
+  5 area 1
+  6 cue 2
+  7 variable 4
+  8 area 0
+  9 cue 1
+  10 site 0
+  11 site 1
+  12 option 2
+  13 option 0
+  14 option 1
+  15 variable 3
+  16 cue 0
 variables 5
   0 decl 5 "coins" value code 1+1
   1 decl 6 "carrying" value code 2+1

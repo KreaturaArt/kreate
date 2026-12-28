@@ -44,6 +44,44 @@ targets 18
 paths 0
 variable kinds 0
 function kinds 0
+state order 37
+  0 area 5
+  1 cue 8
+  2 option 16
+  3 option 17
+  4 area 4
+  5 cue 7
+  6 option 15
+  7 option 14
+  8 area 3
+  9 cue 5
+  10 site 2
+  11 cue 6
+  12 site 3
+  13 option 13
+  14 option 11
+  15 option 12
+  16 area 2
+  17 cue 4
+  18 option 10
+  19 option 6
+  20 option 9
+  21 option 7
+  22 option 8
+  23 area 0
+  24 cue 1
+  25 option 0
+  26 option 2
+  27 cue 0
+  28 site 0
+  29 option 1
+  30 area 1
+  31 option 3
+  32 cue 3
+  33 option 5
+  34 site 1
+  35 option 4
+  36 cue 2
 variables 0
 enums 0
 items 0

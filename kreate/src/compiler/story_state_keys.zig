@@ -137,18 +137,34 @@ pub const Owners = struct {
     cue_counts: []u32,
     holder_counts: []u32,
 
-    pub fn carve(carver: *Carver, tables: *const Tables, declarations: u32) Owners {
+    /// The counts an `Owners` is sized by.
+    pub const Counts = struct { options: u32, sites: u32, cues: u32, declarations: u32 };
+
+    pub fn counts_of(tables: *const Tables, declarations: u32) Counts {
         return .{
-            .option_cues = carver.take(u32, tables.options.len),
-            .option_places = carver.take(u32, tables.options.len),
-            .site_places = carver.take(u32, tables.variation_sites.len),
-            .cue_counts = carver.take(u32, tables.cues.len),
-            .holder_counts = carver.take(u32, declarations + 1),
+            .options = @intCast(tables.options.len),
+            .sites = @intCast(tables.variation_sites.len),
+            .cues = @intCast(tables.cues.len),
+            .declarations = declarations,
         };
     }
 
-    /// Works the owners out from `tables`, with `tree`'s declarations.
+    pub fn carve(carver: *Carver, counts: Counts) Owners {
+        const owners: Owners = .{
+            .option_cues = carver.take(u32, counts.options),
+            .option_places = carver.take(u32, counts.options),
+            .site_places = carver.take(u32, counts.sites),
+            .cue_counts = carver.take(u32, counts.cues),
+            .holder_counts = carver.take(u32, counts.declarations + 1),
+        };
+        assert(carver.counting or owners.holder_counts.len == counts.declarations + 1);
+        return owners;
+    }
+
+    /// Works the owners out from `tables`.
     pub fn find(owners: *const Owners, tables: *const Tables) void {
+        assert(owners.option_cues.len == tables.options.len);
+        assert(owners.site_places.len == tables.variation_sites.len);
         owners.find_cues(tables);
         @memset(owners.cue_counts, 0);
         const cues = owners.option_cues;

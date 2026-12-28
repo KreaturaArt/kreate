@@ -455,6 +455,22 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = .{ .section = .keyed_maps }, .record = 0, .word = 1, .value = 1 },
         .{ .where = .{ .section = .keyed_maps }, .record = 0, .word = 2, .value = 99 },
     }, error.InvalidKeyedMap);
+    // A state entry's words: kind, record. Entry 1 made entry 0 is a duplicate.
+    const state_order: Where = .{ .section = .state_order };
+    const first = record_start(image, state_order, 0);
+    const first_kind = get_word(image, first);
+    const first_record = get_word(image, first + 4);
+    const second = record_start(image, state_order, 1);
+    var twice_buffer: [64 * 1024]u8 = undefined;
+    const twice = twice_buffer[0..image.len];
+    @memcpy(twice, image);
+    put_word(twice, second, first_kind);
+    put_word(twice, second + 4, first_record);
+    try testing.expectError(error.InvalidStateOrder, load(twice));
+    try expect_faults(image, &.{
+        .{ .where = state_order, .record = 0, .word = 0, .value = 5 },
+        .{ .where = state_order, .record = 0, .word = 1, .value = 9999 },
+    }, error.InvalidStateOrder);
 }
 
 test "each structure table's faults, as a unit's load finds them" {

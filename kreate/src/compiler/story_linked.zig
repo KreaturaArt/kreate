@@ -22,6 +22,7 @@ const unit_instructions = @import("unit_instructions.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
+const story_state_keys = @import("story_state_keys.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
@@ -100,6 +101,9 @@ pub const Linked = struct {
     variable_kinds: []const VariableKind = &.{},
     /// Each function's kind, by its record.
     function_kinds: []const VariableKind = &.{},
+    /// Every variable, area, cue, option and variation site, sorted by its key's bytes: the
+    /// order of a save's entries (spec §8.11.1).
+    state_order: []const story_state_keys.Entry = &.{},
     /// Each data file's schema and document, read from the story's own copy of their bytes.
     documents: story_documents.Documents = .{ .reads = &.{}, .keyed_maps = &.{}, .bytes = &.{} },
 
@@ -533,8 +537,14 @@ const PatchBuffers = struct {
     function_kinds: []VariableKind,
     /// Each declaration's record in its kind's table, else `none`.
     records: []u32,
+    /// The state's entries in their keys' order, and what the keys need.
+    state_order: []story_state_keys.Entry,
+    owners: story_state_keys.Owners,
 
     fn carve(carver: *Carver, lengths: Lengths, declarations: u32) PatchBuffers {
+        const tables = lengths.tables;
+        const entries = tables.get(.variables) + tables.get(.areas) + tables.get(.cues) +
+            tables.get(.options) + tables.get(.variation_sites);
         const buffers: PatchBuffers = .{
             .targets = carver.take(Target, lengths.references),
             // A reference is at most one path, and its steps are some of its names.
@@ -543,6 +553,13 @@ const PatchBuffers = struct {
             .variable_kinds = carver.take(VariableKind, lengths.tables.get(.variables)),
             .function_kinds = carver.take(VariableKind, lengths.tables.get(.functions)),
             .records = carver.take(u32, declarations),
+            .state_order = carver.take(story_state_keys.Entry, entries),
+            .owners = .carve(carver, .{
+                .options = tables.get(.options),
+                .sites = tables.get(.variation_sites),
+                .cues = tables.get(.cues),
+                .declarations = declarations,
+            }),
         };
         assert(carver.counting or buffers.records.len == declarations);
         return buffers;
@@ -614,6 +631,10 @@ pub fn patch(
     }
     linked.variable_kinds = buffers.variable_kinds;
     linked.function_kinds = buffers.function_kinds;
+    // The save's order (spec §8.11.1), worked out once.
+    buffers.owners.find(tables);
+    story_state_keys.sort_entries(&linked.tree, tables, &buffers.owners, buffers.state_order);
+    linked.state_order = buffers.state_order;
     linked.targets = buffers.targets;
     linked.paths = buffers.paths[0..paths];
     linked.path_steps = buffers.path_steps[0..steps];

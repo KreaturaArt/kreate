@@ -21,6 +21,7 @@ const story_files = @import("story_files.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_documents = @import("story_documents.zig");
 const story_linked = @import("story_linked.zig");
+const story_state_keys = @import("story_state_keys.zig");
 const story_paths = @import("story_paths.zig");
 const linked_image = @import("linked_image.zig");
 
@@ -352,6 +353,34 @@ pub fn check_story(linked: *const Linked, declarations: []unit_module.Declaratio
     }
     try check_keyed_maps(linked);
     try unit_image_tables.check_with(&view, Operands{ .linked = linked });
+}
+
+/// The state's order is every state entry once (spec §8.11.1): each of a kind, of a record
+/// in its table, none twice, as many as there are. Its sorting is the link's, trusted.
+pub fn check_state_order(linked: *const Linked, seen: []u64) Fault!void {
+    const tables = &linked.tables;
+    const count = story_state_keys.entries_count(tables);
+    if (linked.state_order.len != count) return error.InvalidStateOrder;
+    assert(seen.len * 64 > count);
+    @memset(seen, 0);
+    const lengths = [_]u32{
+        @intCast(tables.variables.len),
+        @intCast(tables.areas.len),
+        @intCast(tables.cues.len),
+        @intCast(tables.options.len),
+        @intCast(tables.variation_sites.len),
+    };
+    for (linked.state_order) |entry| {
+        const kind = std.enums.fromInt(story_state_keys.Kind, entry.kind) orelse
+            return error.InvalidStateOrder;
+        const place = @backingInt(kind);
+        if (entry.record >= lengths[place]) return error.InvalidStateOrder;
+        var bit: u32 = entry.record;
+        for (lengths[0..place]) |length| bit += length;
+        const mask = @as(u64, 1) << @intCast(bit % 64);
+        if (seen[bit / 64] & mask != 0) return error.InvalidStateOrder;
+        seen[bit / 64] |= mask;
+    }
 }
 
 /// The linked story as one unit, which the unit's checks read.

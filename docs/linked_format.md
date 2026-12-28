@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 6
+## Format, version 7
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 6 |
+| 8 | format version | 7 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 44 |
+| 16 | sections count | 45 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -76,7 +76,8 @@ the last section's padding.
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
-| 20–43 | the structure tables, in `unit_tables.Table` order | record | |
+| 20 | state order: kind (variable, area, cue, option, site), record | record | 8 |
+| 21–44 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -108,6 +109,15 @@ indices (`docs/unit_format.md`).
   - its start, an offset in the schema.
 - **Keyed maps.** A keyed map gives an enum declared by a data map the data file and the type
   of its entries.
+- **State order.** Every variable, area, cue, option and variation site once, sorted by its
+  key's bytes: the order of a save's entries (spec §8.11.1), worked out by the link so a save
+  sorts nothing. A key names no file (`story_state_keys.zig`):
+  - a variable, an area, a cue or a named option: its path, `market.square.quarrel`;
+  - an unnamed option with a title: its cue's path, `.~`, and 16 hex digits of Wyhash, seed
+    0, over the cue's path, a zero byte and the title as written (a stand-in for its line ID
+    until line IDs exist); `, 2`, `, 3` for a second or third with the same title;
+  - a fallback: its cue's path and `, fallback N`, its place among the cue's fallbacks;
+  - a variation site: its holder's path and `, vary N`, its place among the holder's sites.
 - **Variable and function kinds.** The type the link worked out from each variable's
   starting value (spec §6.3), which sizes its place in the run's state, and from each
   function's value or table, which an extern function's host must return (§4.4.7.2):
@@ -182,7 +192,9 @@ same tables:
    - each target: in range, a named option, and of a kind its reference's form names
      (`InvalidTarget`). The forms follow `story_forms.zig`. A path's start is what its first
      names resolved to;
-   - the keyed maps (`InvalidKeyedMap`).
+   - the keyed maps (`InvalidKeyedMap`);
+   - the state order: every entry once, each of a kind and of a record in its table
+     (`InvalidStateOrder`). Its sorting is the link's, trusted.
 6. The structure tables, as a unit's are (`unit_image_tables.check_with`), through the story
    as one unit. An operand that names a target must be one that a form its opcode takes
    names (`InvalidCode`).
@@ -211,28 +223,28 @@ sample fills at most half of each. A load allocates nothing else.
 
 ## Sizes
 
-The image and load memory, in bytes, for every sample (format 6). The source is every file of
+The image and load memory, in bytes, for every sample (format 7). The source is every file of
 the story, its scripts, schemas and documents:
 
 | Sample | Source | Image | Per byte | Load memory | Per image byte |
 |---|---:|---:|---:|---:|---:|
-| `00_showcase` | 2,127 | 10,576 | 5.0 | 14,169 | 1.3 |
-| `01_last_ferry` | 8,357 | 14,160 | 1.7 | 17,057 | 1.2 |
-| `02_market_days` | 13,297 | 28,000 | 2.1 | 171,588 | 6.1 |
-| `03_lighthouse_night` | 12,918 | 34,160 | 2.6 | 92,594 | 2.7 |
-| `story` | 32,061 | 63,464 | 2.0 | 78,841 | 1.2 |
-| `cabin` | 13,984 | 22,192 | 1.6 | 178,499 | 8.0 |
-| `stair` | 13,940 | 24,152 | 1.7 | 225,140 | 9.3 |
-| `road` | 12,131 | 20,032 | 1.7 | 318,703 | 15.9 |
-| `cardgame-workflow` | 17,978 | 26,184 | 1.5 | 344,691 | 13.2 |
-| all | 126,793 | 242,920 | 1.9 | 1,441,282 | 5.9 |
+| `00_showcase` | 2,127 | 10,720 | 5.0 | 14,327 | 1.3 |
+| `01_last_ferry` | 8,357 | 14,464 | 1.7 | 17,375 | 1.2 |
+| `02_market_days` | 13,297 | 28,328 | 2.1 | 171,930 | 6.1 |
+| `03_lighthouse_night` | 12,918 | 34,480 | 2.7 | 92,928 | 2.7 |
+| `story` | 32,061 | 64,448 | 2.0 | 79,847 | 1.2 |
+| `cabin` | 13,984 | 22,416 | 1.6 | 178,737 | 8.0 |
+| `stair` | 13,940 | 24,456 | 1.8 | 225,458 | 9.2 |
+| `road` | 12,131 | 20,304 | 1.7 | 318,989 | 15.7 |
+| `cardgame-workflow` | 17,978 | 26,480 | 1.5 | 345,001 | 13.0 |
+| all | 126,793 | 246,096 | 1.9 | 1,444,592 | 5.9 |
 
 The tree sizes its two name tables before it knows its names, for the most its files could
 give: a name for every two bytes of data. Once the story links, `story_tree.compact` refills
 each into the fewest slots that keep it at most half full. Format 1 kept the tree's tables, and
 they were most of a data story's image (cabin's was 178 KiB). `00_showcase` uses every
 construct in 2 KiB and costs most per byte. A story with data costs most to load, since its
-data is read again. The fixed part is the 24-byte header and the 352-byte section table.
+data is read again. The fixed part is the 24-byte header and the 360-byte section table.
 
 ## Changing the format
 

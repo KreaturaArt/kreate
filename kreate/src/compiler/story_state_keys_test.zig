@@ -29,10 +29,11 @@ fn keys_text(arena: std.mem.Allocator, entries: []const Entry) ![]const u8 {
     const tables = &linked.tables;
     const declarations: u32 = @intCast(linked.tree.declarations.len);
     var counting: memory_carver.Carver = .counting_only;
-    _ = Owners.carve(&counting, tables, declarations);
+    const counts = Owners.counts_of(tables, declarations);
+    _ = Owners.carve(&counting, counts);
     const owners_memory = try arena.alignedAlloc(u8, alignment, @intCast(counting.used));
     var carver: memory_carver.Carver = .init(owners_memory);
-    const owners = Owners.carve(&carver, tables, declarations);
+    const owners = Owners.carve(&carver, counts);
     owners.find(tables);
     const sorted = try arena.alloc(story_state_keys.Entry, story_state_keys.entries_count(tables));
     story_state_keys.sort_entries(&linked.tree, tables, &owners, sorted);
