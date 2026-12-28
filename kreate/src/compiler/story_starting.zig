@@ -277,7 +277,7 @@ pub const Env = struct {
     }
 
     /// The function of the record `function`.
-    fn callable_of(env: *const Env, function: u32) evaluate.Callable {
+    pub fn callable_of(env: *const Env, function: u32) evaluate.Callable {
         const record = env.linked.tables.functions[function];
         return .{
             .parameters = record.parameters_count,

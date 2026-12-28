@@ -66,6 +66,9 @@ pub const Load = union(enum) {
     parameter: struct { place: u32, fields: bool },
     /// A function without inputs, read as a value.
     call: Callable,
+    /// A function without inputs whose value a path steps into: its value, then
+    /// `Env.fields` of the load's operand on it.
+    call_fields: Callable,
 };
 
 pub const Piece = struct {
@@ -89,6 +92,9 @@ const Frame = struct {
     /// The innermost function frame, whose parameters a load reads, or `none`.
     function: u32,
     callable: Callable = undefined,
+    /// For a function frame: the operand whose `Env.fields` its result goes through, or
+    /// `none`.
+    fields: u32 = none,
     /// A table's next arm, and whether its condition was just worked out; a message's
     /// next piece.
     next: u32 = 0,
@@ -327,6 +333,10 @@ pub fn Evaluator(comptime Env: type) type {
                     try self.replace(start, field);
                 },
                 .call => |callable| try self.enter(callable, 0),
+                .call_fields => |callable| {
+                    try self.enter(callable, 0);
+                    self.frames[self.frames_count - 1].fields = reference;
+                },
             }
         }
 
@@ -367,8 +377,11 @@ pub fn Evaluator(comptime Env: type) type {
             if (results == 1 and !frame.condition_done) {
                 const result = self.top(0);
                 const base = frame.base;
+                const fields = frame.fields;
                 self.pop_frame();
-                return self.replace(base, result);
+                if (fields == none) return self.replace(base, result);
+                const field = try self.env.fields(fields, result, self.heap);
+                return self.replace(base, field);
             }
             if (!callable.table) {
                 assert(results == 0);

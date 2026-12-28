@@ -37,6 +37,11 @@ pub const Error = error{
     DataNull,
     /// `@field` with a key the data value doesn't have, or a step it can't take (§13.3.7).
     DataMissing,
+    /// An area's variable read before the area's first visit, which gives it its starting
+    /// value (§4.1.3).
+    NotVisited,
+    /// `@random(lo, hi)` with `lo` above `hi` (§7).
+    EmptyRange,
 };
 
 pub const Value = union(enum) {

@@ -3,7 +3,7 @@
 //!
 //! So far a new story state (§4.2.1): every folder's and character's variable at its
 //! starting value, worked out on the data as it ships; an area's variables wait for its
-//! first visit.
+//! first visit. Its environment (environment.zig) works out code on that state.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -12,6 +12,9 @@ const limits = core.limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const state_module = @import("state.zig");
+const places_module = @import("places.zig");
+const streams = @import("streams.zig");
+const host_module = @import("host.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -22,6 +25,9 @@ const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
 const StartingEnv = compiler.story_starting.Env;
 const State = state_module.State;
+const Places = places_module.Places;
+const Path = places_module.Path;
+pub const Host = host_module.Host;
 const none = state_module.none;
 
 pub const alignment_max = compiler.memory_carver.alignment_max;
@@ -33,19 +39,30 @@ pub const Story = struct {
     /// What a starting value reads: data, items, enums and functions, never the state.
     starting: StartingEnv,
     state: State,
+    places: Places,
+    host: Host,
+    /// Whether the host binds each function: always false but for extern ones it binds.
+    functions_bound: []bool,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {
         var carver: Carver = .counting_only;
         _ = carver.take_aligned_bytes(compiler.story_starting.memory_bytes(&linked.tree));
         _ = State.carve(&carver, linked);
+        _ = Places.carve(&carver, linked);
+        _ = carver.take(bool, linked.tables.functions.len);
         assert(carver.used > 0);
         return carver.used;
     }
 
-    /// A new story state for `linked`, in `memory`, `memory_bytes(linked)` long. A starting
-    /// value that fails, as data can make one (§13.3.10), fails the init.
-    pub fn init(linked: *const Linked, memory: []align(alignment_max) u8) Error!Story {
+    /// A new story state for `linked`, in `memory`, `memory_bytes(linked)` long, bound to
+    /// `host`, its streams seeded with 0. A starting value that fails, as data can make one
+    /// (§13.3.10), fails the init.
+    pub fn init(
+        linked: *const Linked,
+        memory: []align(alignment_max) u8,
+        host: Host,
+    ) Error!Story {
         assert(memory.len >= memory_bytes(linked));
         assert(linked.variable_kinds.len == linked.tables.variables.len);
         var carver: Carver = .init(memory);
@@ -55,9 +72,35 @@ pub const Story = struct {
             .linked = linked,
             .starting = .init(linked, starting_memory),
             .state = .carve(&carver, linked),
+            .places = .carve(&carver, linked),
+            .host = host,
+            .functions_bound = carver.take(bool, linked.tables.functions.len),
         };
+        assert(carver.used <= memory.len);
+        for (linked.tables.functions, story.functions_bound, 0..) |function, *bound, record| {
+            const binds = host.binds_function orelse {
+                bound.* = false;
+                continue;
+            };
+            bound.* = function.flags.@"extern" and binds(host.context, @intCast(record));
+        }
+        const any_bound = std.mem.indexOfScalar(bool, story.functions_bound, true) != null;
+        assert(host.call_function != null or !any_bound);
+        story.seed(0);
         try story.start_values();
         return story;
+    }
+
+    /// Seeds every random stream from `seed` and its area's path (§8.13.2).
+    pub fn seed(story: *Story, seed_value: i32) void {
+        const tree = &story.linked.tree;
+        for (story.linked.tables.areas, story.state.streams) |area, *stream| {
+            const path: Path = .of(tree, area.declaration.to_int());
+            var buffer: [Path.bytes_max]u8 = undefined;
+            var writer: std.Io.Writer = .fixed(&buffer);
+            path.write(tree, &writer) catch unreachable;
+            stream.* = streams.seeded(seed_value, writer.buffered());
+        }
     }
 
     /// Every folder's and character's variable at its starting value (§4.2.1).

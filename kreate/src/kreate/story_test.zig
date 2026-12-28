@@ -8,31 +8,14 @@ const runtime = @import("runtime");
 const compiler = @import("compiler");
 const story_module = @import("story.zig");
 const state_module = @import("state.zig");
+const kreate_testing = @import("testing.zig");
 
 const Story = story_module.Story;
 const Value = runtime.values.Value;
 const Linked = compiler.story_linked.Linked;
 const sample_stories = compiler.sample_testing.sample_stories;
+const link_sample = kreate_testing.link_sample;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
-
-/// `sample`'s story, linked, its memory from `arena`.
-pub fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const Linked {
-    const io = testing.io;
-    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
-    defer samples.close(io);
-    const entries = try compiler.story_walk.walk(io, arena, samples, path);
-    const import_bytes = compiler.story_import.memory_bytes(entries);
-    const import_memory = try arena.alignedAlloc(u8, alignment, @intCast(import_bytes));
-    const imported = try arena.create(compiler.story_import.Imported);
-    imported.* = compiler.story_import.import(entries, import_memory);
-    if (imported.failed()) return error.TestUnexpectedResult;
-    const link_bytes = compiler.story_link.memory_bytes(imported);
-    const link_memory = try arena.alignedAlloc(u8, alignment, @intCast(link_bytes));
-    const linking = compiler.story_link.link(imported, link_memory);
-    const linked = try arena.create(Linked);
-    linked.* = linking.story orelse return error.TestUnexpectedResult;
-    return linked;
-}
 
 /// Each folder's and character's variable and its value, a line each, as the link's
 /// golden writes them (story_starting.zig).
@@ -79,7 +62,7 @@ test "every sample story's new state holds the starting values of its golden" {
         const path, const stem = sample;
         const linked = try link_sample(arena, path);
         const memory = try arena.alignedAlloc(u8, alignment, @intCast(Story.memory_bytes(linked)));
-        const story: Story = try .init(linked, memory);
+        const story: Story = try .init(linked, memory, .unbound);
         var buffer: [16 * 1024]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         try write_values(&story, &writer);
@@ -106,7 +89,7 @@ test "a variable is read by its path, and an area's only once it holds a value" 
     const arena = arena_state.allocator();
     const linked = try link_sample(arena, "02_market_days/02_market_days.krt");
     const memory = try arena.alignedAlloc(u8, alignment, @intCast(Story.memory_bytes(linked)));
-    const story: Story = try .init(linked, memory);
+    const story: Story = try .init(linked, memory, .unbound);
     try testing.expectEqual(Value{ .whole = 20 }, story.get_value("coins").?);
     try testing.expectEqual(Value{ .decimal = 0.5 }, story.get_value("weather_mood").?);
     try testing.expectEqual(Value{ .truth = true }, story.get_value("sells_spice").?);
