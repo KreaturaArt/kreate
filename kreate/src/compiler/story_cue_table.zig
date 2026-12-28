@@ -180,14 +180,14 @@ pub const Table = struct {
         return if (target.kind == .area) target.index else none;
     }
 
-    fn declaration_place(table: Table, declaration: u32) Place {
+    pub fn declaration_place(table: Table, declaration: u32) Place {
         const found = table.linked.tree.declarations[declaration];
         assert(found.place.line >= 1);
         return .{ .file = found.file, .line = found.place.line, .column = found.place.column };
     }
 
     /// The place of a unit's position: the file of the unit whose positions hold it.
-    fn position_place(table: Table, index: PositionIndex) Place {
+    pub fn position_place(table: Table, index: PositionIndex) Place {
         const linked = table.linked;
         const position = linked.position(index);
         const file = for (linked.units) |unit| {
@@ -326,14 +326,14 @@ fn write_key(linked: *const Linked, writer: *Writer, key: Target) Writer.Error!v
     try write_path(linked, writer, declaration);
 }
 
-fn write_path(linked: *const Linked, writer: *Writer, declaration: u32) Writer.Error!void {
+pub fn write_path(linked: *const Linked, writer: *Writer, declaration: u32) Writer.Error!void {
     assert(declaration < linked.tree.declarations.len);
     const path: story_state_keys.Path = .of(&linked.tree, declaration);
     try path.write(&linked.tree, writer);
 }
 
 /// ` at story.krt:3:5` and the line's end.
-fn write_place(linked: *const Linked, writer: *Writer, place: Place) Writer.Error!void {
+pub fn write_place(linked: *const Linked, writer: *Writer, place: Place) Writer.Error!void {
     assert(place.file < linked.files.len);
     const path = linked.files[place.file].path;
     try writer.print(" at {s}:{d}:{d}\n", .{ path, place.line, place.column });

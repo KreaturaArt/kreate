@@ -1,0 +1,7 @@
+no 'on' line names the character hollis at story.krt:40:11
+the host binds the extern routine apply at host.krt:21:16
+the host binds the extern routine hollis_places at host.krt:24:16
+the host binds the extern function gold at host.krt:12:17
+the host binds the extern function candles at host.krt:13:17
+the host binds the extern function deck_count at host.krt:14:17
+the host binds the extern function affords at host.krt:17:17

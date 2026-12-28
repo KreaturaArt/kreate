@@ -1,0 +1,3 @@
+a run can end in stall by running out: it has no 'again' cue at 00_showcase.krt:41:6
+a run can end in square by running out: it has no 'again' cue at 00_showcase.krt:69:6
+the host binds the extern routine play_sound at 00_showcase.krt:24:16

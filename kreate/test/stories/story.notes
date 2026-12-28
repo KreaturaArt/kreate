@@ -1,0 +1,19 @@
+a run can end in fair.gate_walk by running out: it has no 'again' cue at fair/fair.krt:31:6
+a run can end in fair.board_read by running out: it has no 'again' cue at fair/fair.krt:46:6
+a run can end in fair.fenn_stall by running out: it has no 'again' cue at fair/fair.krt:88:6
+a run can end in fair.quarrel by running out: it has no 'again' cue at fair/fair.krt:164:6
+a run can end in fair.ada_gate by running out: it has no 'again' cue at fair/fair.krt:200:6
+a run can end in fair.tam_show by running out: it has no 'again' cue at fair/fair.krt:233:6
+a run can end in fair.coll_tent by running out: it has no 'again' cue at fair/fair.krt:281:6
+a run can end in fair.pip_at_fair by running out: it has no 'again' cue at fair/fair.krt:319:6
+a run can end in fair.wren_at_fair by running out: it has no 'again' cue at fair/fair.krt:340:6
+a run can end in harbour.talk_mara by running out: it has no 'again' cue at harbour/harbour.krt:27:6
+a run can end in market.square by running out: it has no 'again' cue at market/market.krt:43:6
+a run can end in market.standoff by running out: it has no 'again' cue at market/market.krt:92:6
+a run can end in market.wren_stall by running out: it has no 'again' cue at market/market.krt:140:6
+a run can end in market.wren_herring by running out: it has no 'again' cue at market/market.krt:178:6
+a run can end in market.oskar_stall by running out: it has no 'again' cue at market/market.krt:200:6
+a run can end in market.hilde_stall by running out: it has no 'again' cue at market/market.krt:266:6
+the host binds the extern routine market.leave_market at market/market.krt:39:16
+the host binds the extern routine give at story.krt:60:16
+the host binds the extern routine take at story.krt:64:16

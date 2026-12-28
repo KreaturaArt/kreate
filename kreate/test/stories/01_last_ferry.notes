@@ -1,0 +1,4 @@
+a run can end in pier by running out: it has no 'again' cue at 01_last_ferry.krt:77:6
+a run can end in boarding by running out: it has no 'again' cue at 01_last_ferry.krt:146:6
+a run can end in below by running out: it has no 'again' cue at 01_last_ferry.krt:177:6
+a run can end in arrive by running out: it has no 'again' cue at 01_last_ferry.krt:196:6

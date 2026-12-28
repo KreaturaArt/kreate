@@ -1510,7 +1510,8 @@ end area
 2. A run with nothing left to show ends as at `finish`; the debugger log says "run ended:
    nothing left in AREA". This is not an error.
 3. The dock marks each area that can end by running out, as a note the writer can dismiss, so an
-   unintended end is visible before play. The dock doesn't mark an area that has an `again` cue.
+   unintended end is visible before play. The dock doesn't mark an area that has an `again` cue,
+   a bark area or an event area: their runs end by design (§8.8, §4.6.3).
 4. A stand-alone reader treats the first end of a run as the end of the story.
 
 ### 8.11 Saves and patches

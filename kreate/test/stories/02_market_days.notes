@@ -1,0 +1,6 @@
+a run can end in morning by running out: it has no 'again' cue at 02_market_days.krt:128:6
+a run can end in next_customer by running out: it has no 'again' cue at 02_market_days.krt:158:6
+a run can end in sold_out by running out: it has no 'again' cue at 02_market_days.krt:247:6
+a run can end in evening by running out: it has no 'again' cue at 02_market_days.krt:258:6
+a run can end in ending by running out: it has no 'again' cue at 02_market_days.krt:287:6
+the host binds the extern routine play_sound at 02_market_days.krt:98:16
