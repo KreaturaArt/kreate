@@ -364,7 +364,7 @@ test "`stop` ends a run between steps" {
     try story.start(story.find_area("a").?, &.{}, &heap);
     try testing.expect(!story.idle());
     try testing.expectEqual(.menu, (try story.step()).end);
-    story.stop();
+    try story.stop();
     try testing.expect(story.idle());
     try testing.expectError(error.NoRun, story.step());
 }

@@ -156,14 +156,16 @@ pub const Story = struct {
     }
 
     /// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `settings` whose
-    /// texts and sets have their words in `heap`.
+    /// texts and sets have their words in `heap`. During a run, an event that doesn't bark
+    /// waits for the run to end, or is dropped with `drop_if_busy` (§8.7.5).
     pub fn happen(
         story: *Story,
         item: []const u8,
         settings: []const EventSetting,
         heap: *const Heap,
+        drop_if_busy: bool,
     ) Error!Sent {
-        return events.happen(story, item, settings, heap);
+        return events.happen(story, item, settings, heap, drop_if_busy);
     }
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
@@ -193,9 +195,13 @@ pub const Story = struct {
         return run_module.waiting_use(story);
     }
 
-    /// Ends the run, if one is active.
-    pub fn stop(story: *Story) void {
+    /// Ends the run, if one is active, and answers the events that waited for its end
+    /// (§8.7.5): one may start a run.
+    pub fn stop(story: *Story) Error!void {
+        if (story.run.stepping) return error.EventInStep;
+        story.run.bark.clear();
         run_module.stop(story);
+        try events.answer_queue(story);
     }
 
     /// Whether no run is active (§8.2.1).

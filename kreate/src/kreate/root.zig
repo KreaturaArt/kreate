@@ -2,7 +2,8 @@
 //! as `kreate` and makes a `Story` from a linked story. So far a new story state, its
 //! variables at their starting values (M4.1.1), the environment that evaluates code on it
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
-//! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), and variations (M4.1.7).
+//! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
+//! `happen` events, trial runs, barks and the event queue (M4.1.8).
 
 const compiler = @import("compiler");
 

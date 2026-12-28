@@ -18,6 +18,7 @@ const output_module = @import("output.zig");
 const story_module = @import("story.zig");
 const options = @import("options.zig");
 const rows = @import("rows.zig");
+const events = @import("events.zig");
 
 const values = runtime.values;
 const operators = runtime.operators;
@@ -145,6 +146,12 @@ pub const Run = struct {
     trial_values: []Value,
     trial_held: []bool,
     trial_words: []u64,
+    /// The events that wait for the run to end (§8.7.5), in arrival order, their settings,
+    /// and their settings' words.
+    queue: []events.Queued,
+    queue_count: u32 = 0,
+    queue_settings: []events.EventSetting,
+    queue_heap: Heap,
 
     pub fn carve(carver: *Carver, linked: *const Linked, heap_words: []u64) Run {
         const tables = &linked.tables;
@@ -169,6 +176,14 @@ pub const Run = struct {
             .trial_values = carver.take(Value, settings_max),
             .trial_held = carver.take(bool, settings_max),
             .trial_words = carver.take(u64, words_max),
+            .queue = carver.take(events.Queued, limits.queued_events_max),
+            .queue_settings = carver.take(
+                events.EventSetting,
+                limits.queued_events_max * limits.settings_per_event_max,
+            ),
+            // An event's settings set distinct variables of each area of its line, so their
+            // words fit in the area's.
+            .queue_heap = .{ .words = carver.take(u64, limits.queued_events_max * words_max) },
         };
         assert(carver.counting or run.use_arguments.len == parameters_max);
         return run;
@@ -309,10 +324,13 @@ pub fn step(story: *Story) Error!Step {
     return error.StepLimit;
 }
 
-fn end_run(story: *Story, end: End) Outcome {
+/// The run ends, and the events that waited are answered (§8.7.5).
+fn end_run(story: *Story, end: End) Error!Outcome {
     assert(end == .finished or end == .ran_out);
     stop(story);
-    return .{ .ended = .{ .end = end, .area = story.state.area } };
+    const ended: Step = .{ .end = end, .area = story.state.area };
+    try events.answer_queue(story);
+    return .{ .ended = ended };
 }
 
 /// Plays cues from step 1 of §8.5 until a menu or a use waits, the run ends, or a pick ends
@@ -320,7 +338,7 @@ fn end_run(story: *Story, end: End) Outcome {
 fn play_step(story: *Story) Error!Outcome {
     const run = &story.run;
     for (0..limits.cues_played_per_step_max + 1) |_| {
-        const cue = try find_cue(story) orelse return end_run(story, .ran_out);
+        const cue = try find_cue(story) orelse return try end_run(story, .ran_out);
         if (run.plays == limits.cues_played_per_step_max) return error.CueLimit;
         run.plays += 1;
         const outcome = try play_cue(story, cue);
@@ -351,7 +369,7 @@ fn after_rows(story: *Story, done: rows.Done) Error!Outcome {
     const run = &story.run;
     const area = story.state.area;
     switch (done) {
-        .finished => return end_run(story, .finished),
+        .finished => return try end_run(story, .finished),
         .moved => return .go_on,
         .waits => {
             const end: End = if (run.use_waiting) .waiting else .menu;
@@ -368,7 +386,7 @@ fn after_rows(story: *Story, done: rows.Done) Error!Outcome {
     switch (first.kind) {
         .cue => return after_cue(story, first.record),
         .option => {
-            if (story.linked.tables.areas[area].flags.event) return end_run(story, .finished);
+            if (story.linked.tables.areas[area].flags.event) return try end_run(story, .finished);
             return .{ .new_step = null };
         },
         .refusal, .routine => unreachable,

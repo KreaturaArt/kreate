@@ -21,7 +21,7 @@ fn send(
     settings: []const EventSetting,
     heap: *const Heap,
 ) !void {
-    const sent = story.happen(item, settings, heap) catch |failure| {
+    const sent = story.happen(item, settings, heap, false) catch |failure| {
         try writer.print("> happen({s}): error {t}\n", .{ item, failure });
         return;
     };
@@ -295,4 +295,123 @@ test "an event's settings set each area's variables, in its trial runs and in th
         \\= ran out in any_card
         \\
     , text.written());
+}
+
+test "during a run, an event waits, and is answered in arrival order when the run ends" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\enum Moment: .knock, .bell, .fireworks
+        \\on happen(.knock): door
+        \\on happen(.bell): bell
+        \\on happen(.fireworks): show
+        \\
+        \\area talk
+        \\    cue c
+        \\        | Talking.
+        \\        do ? Bye
+        \\            | Bye.
+        \\            finish
+        \\    end cue
+        \\end area
+        \\area door
+        \\    var who = ""
+        \\    cue c again
+        \\        | Knock knock: {who}.
+        \\    end cue
+        \\end area
+        \\area bell
+        \\    cue c again
+        \\        | Ding.
+        \\    end cue
+        \\end area
+        \\area show bark
+        \\    cue c again
+        \\        | Bang.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    var words: [16]u64 = undefined;
+    var heap: Heap = .{ .words = &words };
+    const who = try heap.add_text("the baker");
+    const no_heap: Heap = .{ .words = &.{} };
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    try story.start(story.find_area("talk").?, &.{}, &no_heap);
+    try kreate_testing.write_steps(story, writer, &.{});
+    const sends = [_]struct { []const u8, bool }{
+        .{ "knock", false }, .{ "bell", true }, .{ "fireworks", false }, .{ "bell", false },
+    };
+    for (sends) |sent| {
+        const settings: []const EventSetting = if (sent[0][0] == 'k') &.{.{
+            .name = "who",
+            .value = who,
+        }} else &.{};
+        const result = try story.happen(sent[0], settings, &heap, sent[1]);
+        try writer.print("> happen({s}): {t}\n", .{ sent[0], result });
+    }
+    // The host's words may go once the event is sent.
+    @memset(&words, 0);
+    try story.pick(0);
+    for (0..3) |_| try kreate_testing.write_steps(story, writer, &.{});
+    try testing.expect(story.idle());
+    try testing.expectEqual(0, story.run.queue_count);
+    try testing.expectEqualStrings(
+        \\Talking.
+        \\= menu
+        \\  1. Bye
+        \\> happen(knock): queued
+        \\> happen(bell): dropped
+        \\> happen(fireworks): barked
+        \\> happen(bell): queued
+        \\Bye.
+        \\= finished
+        \\Knock knock: the baker.
+        \\= ran out in door
+        \\Ding.
+        \\= ran out in bell
+        \\
+    , text.written());
+}
+
+test "the queue holds 16 events; one more is refused as busy, and stop answers them" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\enum Moment: .knock
+        \\on happen(.knock): door
+        \\area talk
+        \\    cue c again
+        \\        do again ? Stay
+        \\    end cue
+        \\end area
+        \\area door
+        \\    cue c again
+        \\        | Knock.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    const no_heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("talk").?, &.{}, &no_heap);
+    _ = try story.step();
+    for (0..16) |_| {
+        try testing.expectEqual(.queued, try story.happen("knock", &.{}, &no_heap, false));
+    }
+    try testing.expectEqual(.busy, try story.happen("knock", &.{}, &no_heap, false));
+    try story.stop();
+    // The first starts a run; the others wait for it.
+    try testing.expect(!story.idle());
+    try testing.expectEqual(15, story.run.queue_count);
+    var plays: u32 = 0;
+    for (0..32) |_| {
+        if (story.idle()) break;
+        _ = try story.step();
+        plays += 1;
+    }
+    try testing.expectEqual(16, plays);
+    try testing.expect(story.idle());
 }

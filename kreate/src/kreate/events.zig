@@ -24,6 +24,7 @@ const Heap = runtime.values.Heap;
 const Target = core.code.Target;
 const Tree = compiler.story_tree.Tree;
 const Answer = compiler.unit.unit_tables.Answer;
+const Range = compiler.unit.unit_tables.Range;
 const Event = compiler.story_resolve.Event;
 const Story = story_module.Story;
 const Error = run_module.Error;
@@ -53,6 +54,10 @@ pub const Sent = enum {
 /// and its value, whose text or set has its words in the event's heap.
 pub const EventSetting = struct { name: []const u8, value: Value };
 
+/// An event that waits for the run to end (§8.7.5): its item, its settings in the run's
+/// `queue_settings`, their names the tree's, and their words in its `queue_heap`.
+pub const Queued = struct { item: u32, settings: Range, words: Range };
+
 /// Names the loaded level (§8.9.1): a subfolder of the root, or none for null.
 pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
     const name = path orelse {
@@ -68,12 +73,14 @@ pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
 }
 
 /// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `given` settings whose
-/// texts and sets have their words in `heap`.
+/// texts and sets have their words in `heap`. During a run, an event that doesn't bark
+/// waits, or is dropped with `drop_if_busy`.
 pub fn happen(
     story: *Story,
     item_name: []const u8,
     given: []const EventSetting,
     heap: *const Heap,
+    drop_if_busy: bool,
 ) Error!Sent {
     if (story.run.stepping) return error.EventInStep;
     story.run.bark.clear();
@@ -83,8 +90,117 @@ pub fn happen(
     if (line == none) return .unanswered;
     if (!settings_fit(story, line, given)) return .unknown;
     // A bark plays at once, during a run too (§8.7.5).
-    if (story.state.running and !is_bark_line(story, line)) return error.RunActive;
+    if (story.state.running and !is_bark_line(story, line)) {
+        if (drop_if_busy) return .dropped;
+        return try enqueue(story, item, given, heap);
+    }
+    assert(story.state.running or story.run.queue_count == 0);
     return answer(story, line, given, heap);
+}
+
+/// `item` with `given` settings waits at the queue's end, its names and words its own.
+fn enqueue(
+    story: *Story,
+    item: u32,
+    given: []const EventSetting,
+    heap: *const Heap,
+) Error!Sent {
+    const run = &story.run;
+    const tree = &story.linked.tree;
+    if (run.queue_count == run.queue.len) return .busy;
+    const count = run.queue_count;
+    const settings_start = if (count == 0) 0 else end_of(run.queue[count - 1].settings);
+    const words_start = run.queue_heap.top;
+    const settings = run.queue_settings[settings_start..][0..given.len];
+    for (given, settings) |setting, *into| {
+        // The settings fit, so each name is a string of the tree, and its value of its
+        // variable's type: its words fit the area's.
+        const name = tree.strings.get(tree.find_string(setting.name).?);
+        const words = words_of(setting.value);
+        const start = try run.queue_heap.take(words.count);
+        const from = heap.words[words.start..][0..words.count];
+        @memcpy(run.queue_heap.words[start..][0..words.count], from);
+        into.* = .{ .name = name, .value = setting.value.relocate(words.start, start) };
+    }
+    run.queue[run.queue_count] = .{
+        .item = item,
+        .settings = .{ .start = settings_start, .count = @intCast(given.len) },
+        .words = .{ .start = words_start, .count = run.queue_heap.top - words_start },
+    };
+    run.queue_count += 1;
+    return .queued;
+}
+
+/// Answers the events that waited, in arrival order, once the run ended (§8.7.5): up to
+/// the first that starts a run, the rest waiting for that run to end.
+pub fn answer_queue(story: *Story) Error!void {
+    const run = &story.run;
+    assert(!story.state.running);
+    var answered: u32 = 0;
+    defer drop_queued(story, answered);
+    while (answered < run.queue_count and !story.state.running) {
+        const queued = run.queue[answered];
+        answered += 1;
+        const given = run.queue_settings[queued.settings.start..][0..queued.settings.count];
+        // The level may have changed since: the line is found again.
+        const line = find_line(story, queued.item);
+        if (line == none or !settings_fit(story, line, given)) continue;
+        _ = try answer(story, line, given, &run.queue_heap);
+    }
+}
+
+/// The first `count` events of the queue dropped, the rest moved to its start.
+fn drop_queued(story: *Story, count: u32) void {
+    const run = &story.run;
+    assert(count <= run.queue_count);
+    if (count == 0) return;
+    const rest = run.queue[count..run.queue_count];
+    run.queue_count -= count;
+    if (rest.len == 0) {
+        run.queue_heap.top = 0;
+        return;
+    }
+    const settings_from = rest[0].settings.start;
+    const words_from = rest[0].words.start;
+    const settings_end = end_of(rest[rest.len - 1].settings);
+    const words_end = run.queue_heap.top;
+    std.mem.copyForwards(
+        EventSetting,
+        run.queue_settings[0 .. settings_end - settings_from],
+        run.queue_settings[settings_from..settings_end],
+    );
+    std.mem.copyForwards(
+        u64,
+        run.queue_heap.words[0 .. words_end - words_from],
+        run.queue_heap.words[words_from..words_end],
+    );
+    for (run.queue_settings[0 .. settings_end - settings_from]) |*setting| {
+        setting.value = setting.value.relocate(words_from, 0);
+    }
+    for (rest, run.queue[0..rest.len]) |queued, *moved| {
+        moved.* = .{
+            .item = queued.item,
+            .settings = .{
+                .start = queued.settings.start - settings_from,
+                .count = queued.settings.count,
+            },
+            .words = .{ .start = queued.words.start - words_from, .count = queued.words.count },
+        };
+    }
+    run.queue_heap.top = words_end - words_from;
+}
+
+fn end_of(range: Range) u32 {
+    return range.start + range.count;
+}
+
+/// The heap words a value's text or set takes, none for other values.
+fn words_of(value: Value) Range {
+    return switch (value) {
+        .text => |text| .{ .start = text.start, .count = runtime.values.words_for(text.bytes) },
+        .set => |set| .{ .start = set.start, .count = set.words },
+        else => .empty,
+    };
 }
 
 /// Whether `line` names bark areas (§4.11.4): its first area tells.

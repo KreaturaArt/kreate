@@ -21,7 +21,7 @@ fn send(
     settings: []const EventSetting,
     heap: *const Heap,
 ) !void {
-    const sent = story.happen(item, settings, heap) catch |failure| {
+    const sent = story.happen(item, settings, heap, false) catch |failure| {
         try writer.print("> happen({s}): error {t}\n", .{ item, failure });
         return;
     };
@@ -159,9 +159,9 @@ test "a bark cue's rows hold only what §8.8.2 allows" {
         \\end area
         \\
     , .unbound);
-    try testing.expectError(error.NotBarkRow, story.happen("counted", &.{}, &no_heap));
+    try testing.expectError(error.NotBarkRow, story.happen("counted", &.{}, &no_heap, false));
     try testing.expectEqual(0, story.get_value("count").?.whole);
-    try testing.expectError(error.NotBarkRow, story.happen("moved", &.{}, &no_heap));
+    try testing.expectError(error.NotBarkRow, story.happen("moved", &.{}, &no_heap, false));
     try testing.expect(story.idle());
     try testing.expectEqual(0, story.run.frames_count);
 }
