@@ -70,6 +70,13 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
         }
         try writer.writeAll("\n");
     }
+    try write_kinds(linked, writer);
+    try unit_dump_tables.write(linked, writer);
+}
+
+/// Each variable's and function's kind, the state's order and the start area.
+fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
+    assert(linked.start_area.len <= 1);
     try writer.print("variable kinds {d}\n", .{linked.variable_kinds.len});
     for (linked.variable_kinds, 0..) |kind, index| {
         try writer.print("  {d} {t}\n", .{ index, kind });
@@ -82,7 +89,11 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     for (linked.state_order, 0..) |entry, index| {
         try writer.print("  {d} {t} {d}\n", .{ index, entry.kind_of(), entry.record });
     }
-    try unit_dump_tables.write(linked, writer);
+    if (linked.start()) |record| {
+        try writer.print("start area {d}\n", .{record});
+    } else {
+        try writer.writeAll("start area none\n");
+    }
 }
 
 /// Each data file that read: its name, and its schema's types and document's nodes.

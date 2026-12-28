@@ -231,6 +231,7 @@ state order 36
   33 cue 11
   34 site 3
   35 variable 4
+start area 4
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1

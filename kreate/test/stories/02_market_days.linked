@@ -367,6 +367,7 @@ state order 40
   37 variable 6
   38 variable 2
   39 variable 4
+start area 0
 variables 13
   0 decl 8 "day" value code 0+1
   1 decl 9 "coins" value code 1+1

@@ -148,3 +148,32 @@ test "§3.7.2: with a cast, every character has an entry that lists its tones" {
         \\
     );
 }
+
+test "§8.2.1: the linked story keeps where a stand-alone reader starts" {
+    const two_areas =
+        \\area a
+        \\    cue c
+        \\        | A.
+        \\    end cue
+        \\end area
+        \\area b
+        \\    cue c
+        \\        | B.
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const first = try story_testing.linked_text(&.{.{ .path = "story.krt", .bytes = two_areas }});
+    try std.testing.expect(std.mem.indexOf(u8, first, "\nstart area 0\n") != null);
+    const named = try story_testing.linked_text(&.{
+        .{ .path = "story.krt", .bytes = two_areas },
+        .{ .path = "story.ziggy", .bytes = ".{ .start = \"b\", .languages = [\"en\"] }\n" },
+        .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+    });
+    try std.testing.expect(std.mem.indexOf(u8, named, "\nstart area 1\n") != null);
+    const none = try story_testing.linked_text(&.{
+        .{ .path = "story.krt", .bytes = "var coins = 1\n" },
+        .{ .path = "harbour/harbour.krt", .bytes = two_areas },
+    });
+    try std.testing.expect(std.mem.indexOf(u8, none, "\nstart area none\n") != null);
+}

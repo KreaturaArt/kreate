@@ -166,6 +166,7 @@ state order 33
   30 cue 8
   31 option 1
   32 option 0
+start area 0
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1

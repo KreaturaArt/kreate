@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 7
+## Format, version 8
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 7 |
+| 8 | format version | 8 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 45 |
+| 16 | sections count | 46 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -77,7 +77,8 @@ the last section's padding.
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
 | 20 | state order: kind (variable, area, cue, option, site), record | record | 8 |
-| 21–44 | the structure tables, in `unit_tables.Table` order | record | |
+| 21 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
+| 22–45 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -123,6 +124,9 @@ indices (`docs/unit_format.md`).
   function's value or table, which an extern function's host must return (§4.4.7.2):
   unknown, whole, decimal, truth, text, set, plural or data, 0 to 7. Unknown is a type the
   code doesn't settle, such as a function's whose arms disagree.
+- **Start area.** Where a stand-alone reader starts (spec §8.2.1): the manifest's `start`
+  (§3.7.1), else the first area of `story.krt` or of the single file. A story with neither
+  has none.
 
 **Targets.** A target is a u32. Its low 28 bits are an index and its high 4 bits a kind:
 
@@ -167,7 +171,8 @@ same tables:
 2. The counts (`InvalidCount`):
    - the limits of spec §13.1 the runtime's buffers rely on: files, folders, data files,
      keyed maps, variables, areas, enums, characters and actors;
-   - a target for each reference, and a kind for each variable and function;
+   - a target for each reference, a kind for each variable and function, and one start
+     area at most;
    - at least one string, file and folder.
 
    Then each data file's bytes, inside the data bytes and at most 1 MiB (`InvalidData`).
@@ -194,7 +199,8 @@ same tables:
      names resolved to;
    - the keyed maps (`InvalidKeyedMap`);
    - the state order: every entry once, each of a kind and of a record in its table
-     (`InvalidStateOrder`). Its sorting is the link's, trusted.
+     (`InvalidStateOrder`). Its sorting is the link's, trusted;
+   - the start area, an area's record (`InvalidTarget`).
 6. The structure tables, as a unit's are (`unit_image_tables.check_with`), through the story
    as one unit. An operand that names a target must be one that a form its opcode takes
    names (`InvalidCode`).

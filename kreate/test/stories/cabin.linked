@@ -237,6 +237,7 @@ state order 27
   24 cue 5
   25 option 1
   26 option 0
+start area 0
 variables 6
   0 decl 0 "deaths" value code 0+1
   1 decl 1 "keepsake_name" value code 1+1

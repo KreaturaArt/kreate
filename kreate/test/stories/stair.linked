@@ -213,6 +213,7 @@ state order 37
   34 option 8
   35 option 9
   36 option 10
+start area 6
 variables 6
   0 decl 4 "pool_looks" value code 19+1
   1 decl 8 "found" value code 28+1

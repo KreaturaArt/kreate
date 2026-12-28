@@ -86,6 +86,7 @@ pub fn check_counts(counts: anytype) Fault!void {
         .{ counts.enums, limits.enums_max },
         .{ counts.characters, limits.characters_max },
         .{ counts.actors, limits.actors_max },
+        .{ counts.start_area, 1 },
     };
     for (checks) |check| {
         if (check[0] > check[1]) return error.InvalidCount;
@@ -95,6 +96,14 @@ pub fn check_counts(counts: anytype) Fault!void {
     if (counts.function_kinds != counts.functions) return error.InvalidCount;
     if (counts.string_ends == 0 or counts.files == 0 or counts.folders == 0) {
         return error.InvalidCount;
+    }
+}
+
+/// The start area, if any, is an area's record (spec §8.2.1).
+pub fn check_start_area(linked: *const Linked) Fault!void {
+    assert(linked.start_area.len <= 1);
+    for (linked.start_area) |record| {
+        if (record >= linked.tables.areas.len) return error.InvalidTarget;
     }
 }
 

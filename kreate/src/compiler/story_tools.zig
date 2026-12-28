@@ -41,7 +41,8 @@ const none = story_tree.none;
 
 /// What the tool files give the link.
 pub const Tools = struct {
-    /// The manifest's `start` area, in the tree, or `none`.
+    /// Where a stand-alone reader starts (spec §8.2.1), in the tree: the manifest's `start`
+    /// area, else the first area of `story.krt` or of the single file, else `none`.
     start: u32 = none,
 };
 
@@ -158,7 +159,26 @@ pub fn check(
             story_cast.check(&checking.cast(), &read, entries);
         }
     }
+    if (tools.start == none) tools.start = first_area(imported, tree);
+    assert(tools.start == none or tree.declarations[tools.start].kind == .area);
     return tools;
+}
+
+/// The first area of the story's root script, `story.krt` or the single file, if it has one.
+fn first_area(imported: *const Imported, tree: *const Tree) u32 {
+    const files = imported.listing.files;
+    const root: u32 = switch (imported.listing.shape) {
+        .folder => story_data.find_file(files, "story.krt") orelse
+            story_data.find_file(files, "story.kreate").?,
+        .single_file => for (files, 0..) |file, index| {
+            if (file.kind == .script) break @intCast(index);
+        } else unreachable,
+    };
+    assert(files[root].kind == .script);
+    for (tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind == .area and declaration.file == root) return @intCast(index);
+    }
+    return none;
 }
 
 /// The manifest's `option_length_max`, if it gives one, against every option title.

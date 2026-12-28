@@ -82,6 +82,7 @@ state order 37
   34 site 1
   35 option 4
   36 cue 2
+start area 0
 variables 0
 enums 0
 items 0

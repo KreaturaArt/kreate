@@ -50,8 +50,8 @@ pub const magic = "KREATEST";
 /// name tables at their entries' size (`story_tree.compact`). 3: each variable's kind.
 /// 4: each function's kind. 5: variation sites, a message piece's site, and `vary`.
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
-/// state's order.
-pub const format_version: u32 = 7;
+/// state's order. 8: the start area.
+pub const format_version: u32 = 8;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -192,11 +192,12 @@ pub const Section = enum {
     variable_kinds,
     function_kinds,
     state_order,
+    start_area,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
             .string_bytes, .path_bytes, .data_bytes, .variable_kinds, .function_kinds => u8,
-            .string_ends, .string_slots, .targets => u32,
+            .string_ends, .string_slots, .targets, .start_area => u32,
             .files => ImageFile,
             .folders => ImageFolder,
             .declarations => ImageDeclaration,
@@ -316,6 +317,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .variable_kinds => @intCast(linked.variable_kinds.len),
             .function_kinds => @intCast(linked.function_kinds.len),
             .state_order => @intCast(linked.state_order.len),
+            .start_area => @intCast(linked.start_area.len),
         };
     }
     inline for (unit_tables.tables, base_sections_count..) |table, index| {
@@ -386,6 +388,7 @@ fn write_section(
         .variable_kinds => std.mem.sliceAsBytes(linked.variable_kinds),
         .function_kinds => std.mem.sliceAsBytes(linked.function_kinds),
         .state_order => std.mem.sliceAsBytes(linked.state_order),
+        .start_area => std.mem.sliceAsBytes(linked.start_area),
         .path_bytes => {
             for (linked.files) |file| try writer.writeAll(file.path);
             for (tree.folders) |folder| try writer.writeAll(folder.path);
@@ -678,6 +681,7 @@ fn check_counts(layout: *const Layout) Fault!void {
         .data_bytes = layout.count(.data_bytes),
         .variable_kinds = layout.count(.variable_kinds),
         .function_kinds = layout.count(.function_kinds),
+        .start_area = layout.count(.start_area),
         .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
         .areas = layout.table_count(.areas),
@@ -735,6 +739,7 @@ fn load_as(
         const story = linked_image_checks.check_story(&linked, buffers.unit_declarations);
         try expect(trust, story);
         try expect(trust, linked_image_checks.check_state_order(&linked, buffers.state_seen));
+        try expect(trust, linked_image_checks.check_start_area(&linked));
     }
     return linked;
 }
@@ -892,6 +897,7 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
         .variable_kinds = kinds,
         .function_kinds = function_kinds,
         .state_order = elements(buffers, .state_order),
+        .start_area = elements(buffers, .start_area),
         .documents = .{
             .reads = buffers.reads,
             .keyed_maps = elements(buffers, .keyed_maps),

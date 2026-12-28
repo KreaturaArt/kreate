@@ -285,6 +285,7 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .table = .variables }, core.limits.variables_max + 1 },
         .{ .{ .table = .areas }, core.limits.areas_per_story_max + 1 },
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
+        .{ .{ .section = .start_area }, 2 },
     };
     for (cases) |case| {
         const bytes = try resized(arena, image, case[0].position(), case[1]);
@@ -471,6 +472,10 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = state_order, .record = 0, .word = 0, .value = 5 },
         .{ .where = state_order, .record = 0, .word = 1, .value = 9999 },
     }, error.InvalidStateOrder);
+    // The start area is an area's record.
+    try expect_faults(image, &.{
+        .{ .where = .{ .section = .start_area }, .record = 0, .value = 9999 },
+    }, error.InvalidTarget);
 }
 
 test "each structure table's faults, as a unit's load finds them" {
