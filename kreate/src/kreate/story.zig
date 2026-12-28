@@ -74,6 +74,9 @@ pub const Story = struct {
     level: u32 = none,
     /// The run-time error the last `start`, `step` or `happen` met, if it met one.
     fault: ?Fault = null,
+    /// The story's tags go with the first line it prints, a step's or a bark's (§9.4.2):
+    /// not state (§8.1): a new story delivers them again, a load into this one doesn't.
+    story_tags_due: bool = true,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {

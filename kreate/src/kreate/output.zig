@@ -90,8 +90,6 @@ pub const Output = struct {
     /// The tags of `tag` rows since the last line, from here on in `tags`: the next line's
     /// (§5.1.2).
     pending_tags: u32 = 0,
-    /// The story's tags go with the first line the story prints (§9.4.2).
-    story_tags_due: bool = true,
 
     /// How much an output holds.
     pub const Sizes = struct { bytes: u32, lines: u32, tags: u32, marks: u32 };
@@ -199,7 +197,7 @@ pub const Output = struct {
     /// story's if they are due (§9.4.2).
     fn lead_tags(output: *Output, environment: *Environment) Error!u32 {
         const tags_start = output.pending_tags;
-        if (output.story_tags_due) {
+        if (environment.story.story_tags_due) {
             const story_tags_start = output.tags_count;
             try output.add_story_tags(environment);
             // The story's tags come first, before the tag rows' (§9.4.2).
@@ -296,7 +294,7 @@ pub const Output = struct {
     }
 
     fn add_story_tags(output: *Output, environment: *Environment) Error!void {
-        output.story_tags_due = false;
+        environment.story.story_tags_due = false;
         for (environment.story.linked.tables.story_tags) |story_tag| {
             var composed: Composed = .{};
             try compose(environment, story_tag.message, &composed);

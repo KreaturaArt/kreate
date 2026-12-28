@@ -132,6 +132,39 @@ test "a bark plays while a run waits for an ask's pick, and leaves the run as it
     , text.written());
 }
 
+test "§9.4.2: the story's tags go with its first line, a step's or a bark's, once" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const tagged = try std.fmt.allocPrint(arena, "# title: Fair\n{s}", .{fair});
+    const story = try kreate_testing.story_from(arena, tagged, .unbound);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    try story.start(story.find_area("talk").?, &.{}, &no_heap);
+    try kreate_testing.write_steps(story, writer, &.{});
+    try send(story, writer, "fireworks", &.{}, &no_heap);
+    try testing.expectEqualStrings(
+        \\= menu
+        \\  1. Stay
+        \\> happen(fireworks): barked
+        \\The sky bursts. #title: Fair
+        \\
+    , text.written());
+    text.clearRetainingCapacity();
+    try story.pick(0);
+    try kreate_testing.write_steps(story, writer, &.{});
+    try send(story, writer, "fireworks", &.{}, &no_heap);
+    // The step after prints without them.
+    try testing.expectEqualStrings(
+        \\You saw the fireworks.
+        \\= menu
+        \\  1. Nod
+        \\> happen(fireworks): barked
+        \\oskar [Oskar] (booming) : More fireworks!
+        \\
+    , text.written());
+}
+
 test "a bark cue's rows hold only what §8.8.2 allows" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
