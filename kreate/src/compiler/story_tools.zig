@@ -29,6 +29,8 @@ const values = kreate_data.values;
 const Resolved = story_resolve.Resolved;
 const Unit = unit_module.Unit;
 const Place = story_diagnostics.Place;
+const unit_strings = @import("unit_strings.zig");
+const StringId = unit_strings.StringId;
 const Schema = schema_module.Schema;
 const Marker = schema_module.Marker;
 const Carver = memory_carver.Carver;
@@ -55,6 +57,10 @@ const Buffers = struct {
     entries: []u32,
     /// The tag schema's.
     tags: schema_module.Buffers,
+    /// Each character's tones so far, `tones_per_character_max` a character, and their
+    /// counts; a count past the limit, once it is told.
+    tones: []StringId,
+    tones_counts: []u32,
 
     fn carve(carver: *Carver, imported: *const Imported) Buffers {
         var buffers: Buffers = undefined;
@@ -71,6 +77,9 @@ const Buffers = struct {
         const tags = story_data.find_file(files, story_tags.path);
         const tags_bytes: u32 = if (tags) |index| @intCast(files[index].bytes.len) else 0;
         buffers.tags = story_data.carve_schema(carver, tags_bytes);
+        const tones = limits.characters_max * limits.tones_per_character_max;
+        buffers.tones = carver.take(StringId, tones);
+        buffers.tones_counts = carver.take(u32, limits.characters_max);
         assert(template_bytes > 0);
         return buffers;
     }
@@ -161,12 +170,14 @@ pub fn check(
         }
         if (!fits) continue;
         if (is_manifest) {
+            check_languages(checking, &read);
             check_option_length(checking, &read);
         } else {
             story_cast.check(&checking.cast(), &read, entries);
         }
     }
     check_tags(checking, buffers.tags);
+    check_character_tones(checking, buffers);
     if (tools.start == none) tools.start = first_area(imported, tree);
     assert(tools.start == none or tree.declarations[tools.start].kind == .area);
     return tools;
@@ -204,23 +215,100 @@ fn first_area(imported: *const Imported, tree: *const Tree) u32 {
     return none;
 }
 
-/// The manifest's `option_length_max`, if it gives one, against every option title.
-fn check_option_length(checking: *const Checking, read: *const Read) void {
-    const document = &read.document;
+/// The value of the manifest's field `name`, if it gives one.
+fn manifest_field(document: *const document_module.Document, name: []const u8) ?u32 {
     const root = document.node(document_module.Document.root);
     assert(root.tag == .@"struct");
     var child = root.first_child;
-    const length_max: u64 = while (child != document_module.none) {
-        const node = document.node(child);
-        if (std.mem.eql(u8, document.name(child), "option_length_max")) {
-            const value = document.value(child);
-            if (document.node(value).tag != .integer) return;
-            // A value that read against `?int` parses.
-            const parsed = values.parse_integer(document.text(value)).?;
-            break @intCast(@max(parsed, 0));
+    var steps: u32 = 0;
+    while (child != document_module.none) : (child = document.node(child).next_sibling) {
+        assert(steps < document.nodes.len);
+        steps += 1;
+        if (std.mem.eql(u8, document.name(child), name)) return document.value(child);
+    }
+    return null;
+}
+
+/// The manifest's languages, at most `languages_max` (§13.1).
+fn check_languages(checking: *const Checking, read: *const Read) void {
+    const document = &read.document;
+    const value = manifest_field(document, "languages") orelse return;
+    const node = document.node(value);
+    assert(node.tag == .array);
+    if (node.child_count <= limits.languages_max) return;
+    const place = story_data.place_of(document.source, node.start);
+    const message = "a story ships at most 64 languages";
+    checking.sink.add(story_templates.manifest.path, .limit, place, message);
+}
+
+/// Each character speaks in at most `tones_per_character_max` tones (§13.1), with a cast or
+/// without: the first line past them is told.
+fn check_character_tones(checking: *const Checking, buffers: Buffers) void {
+    const tree = checking.tree;
+    // The cast's entries are checked by now: their buffer holds each character's slot.
+    const slots = buffers.entries[0..tree.declarations.len];
+    @memset(slots, none);
+    var characters: u32 = 0;
+    const imported = checking.imported;
+    for (imported.units, 0..) |unit_image, unit_index| {
+        const unit = imported.unit(@intCast(unit_index));
+        for (unit.tables.messages) |message| {
+            if (message.speaker.is_none() or message.tone == unit_strings.empty) continue;
+            const reference = message.speaker.to_int();
+            const speaker = checking.resolved.resolution(@intCast(unit_index), reference);
+            if (speaker.kind != .declaration) continue;
+            if (tree.declarations[speaker.index].kind != .character) continue;
+            if (slots[speaker.index] == none) {
+                // More characters than the limit are the tree's to tell.
+                if (characters == limits.characters_max) continue;
+                slots[speaker.index] = characters;
+                buffers.tones_counts[characters] = 0;
+                characters += 1;
+            }
+            const slot = slots[speaker.index];
+            const tone = tree.story_string(@intCast(unit_index), message.tone);
+            const count = buffers.tones_counts[slot];
+            const tones = buffers.tones[slot * limits.tones_per_character_max ..][0..@min(
+                count,
+                limits.tones_per_character_max,
+            )];
+            if (std.mem.indexOfScalar(StringId, tones, tone) != null) continue;
+            if (count > limits.tones_per_character_max) continue;
+            buffers.tones_counts[slot] = count + 1;
+            if (count < limits.tones_per_character_max) {
+                buffers.tones[slot * limits.tones_per_character_max + count] = tone;
+                continue;
+            }
+            const position = unit.position(message.position);
+            const place: Place = .{ .line = position.line, .column = position.column };
+            const path = imported.listing.files[unit_image.file].path;
+            report_tones(checking, path, place, speaker.index);
         }
-        child = node.next_sibling;
-    } else return;
+    }
+}
+
+/// `'hollis' speaks in more than 16 tones`, at the line with the first past them.
+fn report_tones(checking: *const Checking, path: []const u8, place: Place, character: u32) void {
+    const tree = checking.tree;
+    assert(tree.declarations[character].kind == .character);
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A name, cut, and a few words fit.
+    unit_names.write_quoted(&writer, "", tree.strings.get(tree.declarations[character].name)) catch
+        unreachable;
+    writer.print(" speaks in more than {d} tones", .{limits.tones_per_character_max}) catch
+        unreachable;
+    checking.sink.add(path, .limit, place, writer.buffered());
+}
+
+/// The manifest's `option_length_max`, if it gives one, against every option title.
+fn check_option_length(checking: *const Checking, read: *const Read) void {
+    const document = &read.document;
+    const value = manifest_field(document, "option_length_max") orelse return;
+    if (document.node(value).tag != .integer) return;
+    // A value that read against `?int` parses.
+    const parsed = values.parse_integer(document.text(value)).?;
+    const length_max: u64 = @intCast(@max(parsed, 0));
     const imported = checking.imported;
     for (imported.units, 0..) |unit_image, unit_index| {
         const unit = imported.unit(@intCast(unit_index));

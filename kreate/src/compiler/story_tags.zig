@@ -8,6 +8,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate_data = @import("kreate_data");
+const limits = @import("core").limits;
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const story_import = @import("story_import.zig");
@@ -37,6 +38,9 @@ pub fn check(imported: *const Imported, schema: *const Schema, sink: *Sink) void
     if (!is_struct) {
         const message = "a tag schema is one struct, its fields the tag keys";
         return sink.add(path, .tool, null, message);
+    }
+    if (schema.declarations[root.child].member_count > limits.tag_keys_max) {
+        sink.add(path, .limit, null, "a tag schema declares at most 256 tag keys");
     }
     if (!check_fields(schema, root.child, sink)) return;
     for (imported.units, 0..) |unit_image, unit_index| {

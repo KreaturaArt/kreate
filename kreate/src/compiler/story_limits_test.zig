@@ -5,6 +5,7 @@ const std = @import("std");
 const limits = @import("core").limits;
 const story_files = @import("story_files.zig");
 const story_testing = @import("story_testing.zig");
+const story_templates = @import("story_templates.zig");
 
 const Entry = story_files.Entry;
 const expect_diagnostics = story_testing.expect_diagnostics;
@@ -119,4 +120,82 @@ fn close(map: []const u8) ![]const u8 {
     const closing = "}\n";
     @memcpy(sources[1][end..][0..closing.len], closing);
     return sources[1][0 .. end + closing.len];
+}
+
+/// `count` items of `format`, each `{[i]d}` the index, joined by `, `, in source `slot`.
+fn list(
+    slot: u32,
+    head: []const u8,
+    comptime format: []const u8,
+    count: u32,
+    tail: []const u8,
+) ![]const u8 {
+    var writer: std.Io.Writer = .fixed(&sources[slot]);
+    try writer.writeAll(head);
+    for (0..count) |index| {
+        if (index > 0) try writer.writeAll(", ");
+        try writer.print(format, .{ .i = index });
+    }
+    try writer.writeAll(tail);
+    return writer.buffered();
+}
+
+test "§13.1: a story ships at most 64 languages" {
+    const count = limits.languages_max + 1;
+    const manifest = try list(1, ".{ .languages = [", "\"l{[i]d}\"", count, "] }\n");
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "var coins = 1\n" },
+        .{ .path = "story.ziggy", .bytes = manifest },
+        .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+    },
+        \\story.ziggy:1:17: a story ships at most 64 languages
+        \\
+    );
+}
+
+test "§13.1: a cast member lists at most 16 tones, and a character speaks in 16" {
+    const tones = try list(1, "{ \"hollis\": .{ .tones = [", "\"t{[i]d}\"", 17, "] } }\n");
+    const script = try repeated(0, "character hollis\n    | Hollis\nend character\narea a\n" ++
+        "    cue c\n", "        hollis: (t{[i]d}) | A.\n", 17);
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = try append(0, script, "    end cue\nend area\n") },
+        .{ .path = "cast.ziggy", .bytes = tones },
+        .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+    },
+        \\cast.ziggy:1:25: a cast member lists at most 16 tones
+        \\story.krt:22:23: 'hollis' speaks in more than 16 tones
+        \\
+    );
+}
+
+test "§13.1: the cast holds at most 256 members" {
+    const characters = try repeated(0, "", "character c{[i]d}\n    | C\nend character\n", 257);
+    const cast = try list(1, "{ ", "\"c{[i]d}\": .{{ .tones = [] }}", 257, " }\n");
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = characters },
+        .{ .path = "cast.ziggy", .bytes = cast },
+        .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+    },
+        \\.: a story declares at most 256 characters
+        \\.: a story declares at most 256 characters and props
+        \\cast.ziggy: the cast holds at most 256 members
+        \\
+    );
+}
+
+test "§13.1: a tag schema declares at most 256 tag keys" {
+    const schema = try list(1, "$ = Tags\n\nstruct Tags {\n", "    k{[i]d}: int", 257, ",\n}\n");
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "var coins = 1\n" },
+        .{ .path = "tags.ziggy-schema", .bytes = schema },
+    },
+        \\tags.ziggy-schema: a tag schema declares at most 256 tag keys
+        \\
+    );
+}
+
+/// `text` appended to `source`, which ends source `slot`'s buffer so far.
+fn append(slot: u32, source: []const u8, text: []const u8) ![]const u8 {
+    @memcpy(sources[slot][source.len..][0..text.len], text);
+    return sources[slot][0 .. source.len + text.len];
 }

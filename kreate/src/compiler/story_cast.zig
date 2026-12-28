@@ -40,6 +40,7 @@ pub fn check(checking: *const Checking, read: *const Read, entries: []const u32)
     const tree = checking.tree;
     assert(entries.len == tree.declarations.len);
     assert(read.document.node(Document.root).tag == .map);
+    check_counts(checking, &read.document);
     for (tree.declarations, entries) |declaration, entry| {
         if (declaration.kind != .character or entry != none) continue;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
@@ -74,8 +75,31 @@ pub fn check(checking: *const Checking, read: *const Read, entries: []const u32)
     }
 }
 
-/// Whether the cast's `entry` lists `tone` among its `tones`.
-fn lists_tone(document: *const Document, entry: u32, tone: []const u8) bool {
+/// At most `cast_members_max` members, each with at most `tones_per_cast_member_max` tones
+/// (§13.1).
+fn check_counts(checking: *const Checking, document: *const Document) void {
+    const root = document.node(Document.root);
+    assert(root.tag == .map);
+    if (root.child_count > limits.cast_members_max) {
+        const message = "the cast holds at most 256 members";
+        checking.sink.add("cast.ziggy", .limit, null, message);
+    }
+    var entry = root.first_child;
+    var steps: u32 = 0;
+    while (entry != document_module.none) : (entry = document.node(entry).next_sibling) {
+        assert(steps < document.nodes.len);
+        steps += 1;
+        const tones = tones_of(document, entry) orelse continue;
+        const node = document.node(tones);
+        if (node.child_count <= limits.tones_per_cast_member_max) continue;
+        const place = story_data.place_of(document.source, node.start);
+        const message = "a cast member lists at most 16 tones";
+        checking.sink.add("cast.ziggy", .limit, place, message);
+    }
+}
+
+/// The `tones` array of the cast's `entry`, if it has one.
+fn tones_of(document: *const Document, entry: u32) ?u32 {
     assert(document.node(entry).tag == .entry);
     const member = document.value(entry);
     // A cast that fits its template has a struct for each entry.
@@ -84,8 +108,14 @@ fn lists_tone(document: *const Document, entry: u32, tone: []const u8) bool {
     const tones = while (field != document_module.none) {
         if (std.mem.eql(u8, document.name(field), "tones")) break document.value(field);
         field = document.node(field).next_sibling;
-    } else return false;
-    if (document.node(tones).tag != .array) return false;
+    } else return null;
+    if (document.node(tones).tag != .array) return null;
+    return tones;
+}
+
+/// Whether the cast's `entry` lists `tone` among its `tones`.
+fn lists_tone(document: *const Document, entry: u32, tone: []const u8) bool {
+    const tones = tones_of(document, entry) orelse return false;
     var element = document.node(tones).first_child;
     var steps: u32 = 0;
     while (element != document_module.none) : (element = document.node(element).next_sibling) {
