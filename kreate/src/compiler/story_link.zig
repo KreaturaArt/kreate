@@ -4,8 +4,9 @@
 //!
 //! 1. the tree of folders and declarations (story_tree.zig), and the names resolved in it
 //!    (story_resolve.zig);
-//! 2. the checks of each reference's form, of routine uses, and of what a starting value may
-//!    reach (story_forms.zig, story_routines.zig, story_reach.zig);
+//! 2. the checks of each reference's form, of routine uses, of `on` lines, and of what a
+//!    starting value may reach (story_forms.zig, story_routines.zig, story_answers.zig,
+//!    story_reach.zig);
 //! 3. the data files read again (story_documents.zig), and the paths into them and for the
 //!    host followed (story_paths.zig, story_references.zig);
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
@@ -23,6 +24,7 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_forms = @import("story_forms.zig");
 const story_routines = @import("story_routines.zig");
+const story_answers = @import("story_answers.zig");
 const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
@@ -54,6 +56,7 @@ const Sizes = struct {
     resolve: u64,
     forms: u64,
     routines: u64,
+    answers: u64,
     reach: u64,
     documents: u64,
     resolutions: u32,
@@ -71,6 +74,7 @@ const Sizes = struct {
             .resolve = story_resolve.memory_bytes(imported),
             .forms = story_forms.memory_bytes(declarations),
             .routines = story_routines.memory_bytes(declarations, resolutions),
+            .answers = story_answers.memory_bytes(imported),
             .reach = story_reach.memory_bytes(imported, declarations),
             .documents = story_documents.memory_bytes_max(imported),
             .resolutions = resolutions,
@@ -88,6 +92,7 @@ const Sizes = struct {
             .resolve = carver.take_aligned_bytes(sizes.resolve),
             .forms = carver.take_aligned_bytes(sizes.forms),
             .routines = carver.take_aligned_bytes(sizes.routines),
+            .answers = carver.take_aligned_bytes(sizes.answers),
             .reach = carver.take_aligned_bytes(sizes.reach),
             .documents = carver.take_aligned_bytes(sizes.documents),
             .ends = carver.take(PathEnd, sizes.resolutions),
@@ -106,6 +111,7 @@ const Memory = struct {
     resolve: Bytes,
     forms: Bytes,
     routines: Bytes,
+    answers: Bytes,
     reach: Bytes,
     documents: Bytes,
     ends: []PathEnd,
@@ -158,6 +164,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     const resolved = story_resolve.resolve(imported, &tree, parts.resolve, sink);
     const facts = story_forms.check(imported, &tree, &resolved, parts.forms, sink);
     story_routines.check(imported, &tree, &resolved, parts.routines, sink);
+    story_answers.check(imported, &tree, &resolved, facts, parts.answers, sink);
     story_reach.check(imported, &tree, &resolved, parts.reach, sink);
     const documents = story_documents.read(imported, &tree, parts.documents);
     story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);

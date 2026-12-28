@@ -36,6 +36,8 @@ pub const Facts = struct {
     inputs: bool = false,
     /// A waiting extern routine.
     wait: bool = false,
+    /// A bark area (spec §8.8).
+    bark: bool = false,
     /// A side cue, and whether a `with` names it.
     side: bool = false,
     joined: bool = false,
@@ -104,6 +106,10 @@ fn add_facts(imported: *const Imported, tree: *const Tree, facts: []Facts) void 
             const fact = &facts[tree.story_declaration(unit_index, routine.declaration.to_int())];
             fact.parameters = routine.parameters_count;
             fact.wait = routine.flags.wait;
+        }
+        for (tables.areas) |area| {
+            const fact = &facts[tree.story_declaration(unit_index, area.declaration.to_int())];
+            fact.bark = area.flags.bark;
         }
         for (tables.cues) |cue| {
             const fact = &facts[tree.story_declaration(unit_index, cue.declaration.to_int())];

@@ -25,6 +25,7 @@ pub const story_walk = @import("story_walk.zig");
 pub const story_tree = @import("story_tree.zig");
 pub const story_resolve = @import("story_resolve.zig");
 pub const story_forms = @import("story_forms.zig");
+pub const story_answers = @import("story_answers.zig");
 pub const story_routines = @import("story_routines.zig");
 pub const story_documents = @import("story_documents.zig");
 pub const story_paths = @import("story_paths.zig");
@@ -104,6 +105,7 @@ test {
     _ = @import("story_routines.zig");
     _ = @import("story_testing.zig");
     _ = @import("story_forms_test.zig");
+    _ = @import("story_answers_test.zig");
     _ = @import("story_documents.zig");
     _ = @import("story_paths.zig");
     _ = @import("story_paths_test.zig");
