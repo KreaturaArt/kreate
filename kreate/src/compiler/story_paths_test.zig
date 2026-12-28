@@ -123,3 +123,23 @@ test "only an item of a keyed map's enum has an entry to step into" {
         \\
     );
 }
+
+test "a variable's steps follow its type: an item's entry, or a data value" {
+    try expect_diagnostics(&data_entries(
+        \\var kind = .moth
+        \\var room = .kitchen
+        \\var card = cards.adder
+        \\var count = 1
+        \\var name = "moth"
+        \\function f() = kind.power + kind.grows_into.power + card.power + card.deck
+        \\function g() = kind.powr + room.x + count.x + name.size + card.powr
+        \\
+    ),
+        \\story.krt:7:16: 'powr' is not a field of 'Card'
+        \\story.krt:7:28: 'room' holds an item of 'Room', an enum without entries
+        \\story.krt:7:37: 'count' has no fields, so no 'x'
+        \\story.krt:7:47: 'name' has no fields, so no 'size'
+        \\story.krt:7:59: 'powr' is not a field of 'Card'
+        \\
+    );
+}

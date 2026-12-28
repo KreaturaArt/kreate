@@ -7,8 +7,12 @@
 //! The rest are errors: a field or key that isn't there, a name step into an array or a
 //! scalar, a step into an item whose enum isn't a keyed map, and reaching `any` (but one
 //! marked `kreate: item`), a path for the host or a case of an unmarked union. A typed
-//! parameter's item is known only by its enum, so its steps follow the schema alone. Steps
-//! through a variable or a function wait for types (M3.1.8).
+//! parameter's item is known only by its enum, so its steps follow the schema alone.
+//!
+//! A variable's steps wait for its type (story_types.zig): `check_variables` follows them
+//! after, from an item of a keyed map's enum or a data value. A step into a variable that
+//! holds a number, a truth value or a text is an error; one whose type isn't known is left
+//! to the run.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -22,6 +26,7 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_forms = @import("story_forms.zig");
 const story_documents = @import("story_documents.zig");
+const story_types = @import("story_types.zig");
 
 const Sink = story_diagnostics.Sink;
 const Place = story_diagnostics.Place;
@@ -158,6 +163,86 @@ pub fn check(
                 .marker = end.marker,
             };
         }
+    }
+}
+
+/// Follows the paths that step into a variable, by the variable's type in `types`, and
+/// gives each its end in `ends`. A path's value read before, by `types`, stays unknown.
+pub fn check_variables(
+    imported: *const Imported,
+    tree: *const Tree,
+    resolved: *const Resolved,
+    facts: []const story_forms.Facts,
+    documents: *const Documents,
+    types: []const story_types.Type,
+    ends: []PathEnd,
+    sink: *Sink,
+) void {
+    assert(types.len == tree.declarations.len);
+    assert(ends.len == resolved.resolutions.len);
+    for (0..imported.units.len) |unit_index| {
+        const file = imported.units[unit_index].file;
+        var context: Context = .{
+            .tree = tree,
+            .resolved = resolved,
+            .facts = facts,
+            .documents = documents,
+            .sink = sink,
+            .unit = imported.unit(@intCast(unit_index)),
+            .unit_index = @intCast(unit_index),
+            .path = imported.listing.files[file].path,
+        };
+        for (context.unit.references, 0..) |reference, local| {
+            const found = resolved.resolution(@intCast(unit_index), @intCast(local));
+            if (found.kind != .declaration) continue;
+            if (found.names_taken == reference.names_count) continue;
+            if (tree.declarations[found.index].kind != .variable) continue;
+            // An effect's target with fields is the form check's error.
+            if (reference.form_of() != .value) continue;
+            context.reference = reference;
+            const start = variable_start(&context, found, types[found.index]) orelse continue;
+            const end = follow(&context, start, found.names_taken) orelse continue;
+            ends[resolved.unit_reference_starts[unit_index] + local] = .{
+                .data_file = end.data_file,
+                .type = end.type,
+                .node = end.node,
+                .marker = end.marker,
+            };
+        }
+    }
+}
+
+/// Where a variable's path starts, by the variable's type: an item's entry, known by its
+/// enum alone, or a data value's type. Null after `'n' has no fields, so no 'x'`, or for a
+/// type the run must find out.
+fn variable_start(context: *Context, found: Resolution, the_type: story_types.Type) ?Cursor {
+    assert(found.names_taken < context.reference.names_count);
+    const variable_name = context.name(found.names_taken - 1);
+    switch (the_type.kind) {
+        .set => {
+            // A set of items of more than one enum: the run finds the item's.
+            if (the_type.index == none) return null;
+            const map = keyed_map_or_report(context, the_type.index, variable_name, "") orelse
+                return null;
+            return .{
+                .data_file = map.data_file,
+                .type = map.entry_type,
+                .node = no_node,
+                .name = variable_name,
+            };
+        },
+        .data => return .{
+            .data_file = the_type.index,
+            .type = the_type.schema_type,
+            .node = no_node,
+            .name = variable_name,
+        },
+        .whole, .decimal, .truth, .text, .plural => {
+            const next = context.name(found.names_taken);
+            context.report_two(variable_name, " has no fields, so no ", next);
+            return null;
+        },
+        .unknown => return null,
     }
 }
 

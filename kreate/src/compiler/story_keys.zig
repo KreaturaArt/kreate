@@ -1,0 +1,606 @@
+//! The checks that need a value's type (spec §3.6.2, §4.5.8): `@field`'s keys, and the
+//! arguments of typed parameters.
+//!
+//! Each unit's code is scanned once, a value per stack slot: its type (story_types.zig), the
+//! literal it is, if one, and the reference it was read through, for a diagnostic's place. An
+//! expression's code stands together, so its operands are on top when its instruction comes.
+//!
+//! - **`@field` keys:** a literal key, a text or an item, names a field the struct has or an
+//!   entry the shipped map has; a whole number steps into an array. A key whose type is an
+//!   enum is proven to find an entry when the struct has a field for every item, or the map's
+//!   shipped keys are every item; one that can't be proven is left to the run (§13.3.7).
+//! - **Typed parameters:** a value passed to a parameter typed `.Enum` holds an item of that
+//!   enum, when its type is known. A literal item is the form check's (story_forms.zig).
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const kreate_data = @import("kreate_data");
+const unit_module = @import("unit.zig");
+const unit_names = @import("unit_names.zig");
+const unit_instructions = @import("unit_instructions.zig");
+const memory_carver = @import("memory_carver.zig");
+const story_import = @import("story_import.zig");
+const story_diagnostics = @import("story_diagnostics.zig");
+const story_tree = @import("story_tree.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_forms = @import("story_forms.zig");
+const story_paths = @import("story_paths.zig");
+const story_types = @import("story_types.zig");
+const story_documents = @import("story_documents.zig");
+
+const Carver = memory_carver.Carver;
+const Sink = story_diagnostics.Sink;
+const Place = story_diagnostics.Place;
+const Imported = story_import.Imported;
+const Unit = unit_module.Unit;
+const Opcode = unit_instructions.Opcode;
+const Tree = story_tree.Tree;
+const Facts = story_forms.Facts;
+const Type = story_types.Type;
+const PathEnd = story_paths.PathEnd;
+const Marker = kreate_data.schema.Marker;
+const no_node = kreate_data.document.none;
+const none = story_tree.none;
+
+/// What the scan knows of a value on the stack.
+const Value = struct {
+    type: Type = .unknown,
+    constant: Constant = .none,
+    /// The unit's reference it was read through, or `none`.
+    origin: u32 = none,
+    /// Where a path into data ends, for a data value or one of its scalars.
+    end: PathEnd = .{},
+};
+
+const Constant = union(enum) {
+    none,
+    text: u32,
+    whole: i32,
+    /// An item's declaration.
+    item: u32,
+};
+
+/// The longest unit's code: no scan pushes more values than it has instructions.
+fn code_max_of(imported: *const Imported) u32 {
+    var code_max: u32 = 1;
+    for (0..imported.units.len) |index| {
+        const code = imported.unit(@intCast(index)).tables.code_opcodes;
+        code_max = @max(code_max, @as(u32, @intCast(code.len)));
+    }
+    assert(code_max >= 1);
+    return code_max;
+}
+
+/// The bytes of memory `check` needs.
+pub fn memory_bytes(imported: *const Imported) u64 {
+    var carver: Carver = .counting_only;
+    _ = carver.take(Value, code_max_of(imported));
+    assert(carver.used > 0);
+    return carver.used;
+}
+
+const Context = struct {
+    reader: *const story_types.Reader,
+    facts: []const Facts,
+    sink: *Sink,
+    unit: Unit,
+    unit_index: u32,
+    path: []const u8,
+    stack: []Value,
+    count: u32 = 0,
+
+    fn push(context: *Context, value: Value) void {
+        assert(context.count < context.stack.len);
+        context.stack[context.count] = value;
+        context.count += 1;
+    }
+
+    /// The top `count` values, or as many as there are: a line's slots stand before the rows
+    /// that print it, so a scan may meet a pop of values it holds deeper down.
+    fn take(context: *Context, count: u32) []const Value {
+        const taken = @min(count, context.count);
+        context.count -= taken;
+        return context.stack[context.count..][0..taken];
+    }
+
+    fn tree(context: *const Context) *const Tree {
+        return context.reader.tree;
+    }
+
+    fn report_code(
+        context: *Context,
+        reference: u32,
+        code: story_diagnostics.Code,
+        message: []const u8,
+    ) void {
+        assert(message.len > 0);
+        const position = context.unit.position(context.unit.references[reference].position);
+        const place: Place = .{ .line = position.line, .column = position.column };
+        context.sink.add(context.path, code, place, message);
+    }
+
+    /// `'first'`, `middle`, `'second'`, then `tail`, at `reference`, if the value has one.
+    fn report(
+        context: *Context,
+        reference: u32,
+        first: []const u8,
+        middle: []const u8,
+        second: []const u8,
+        tail: []const u8,
+    ) void {
+        if (reference == none) return;
+        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // Two names, cut, and a few words fit.
+        unit_names.write_quoted(&writer, "", first) catch unreachable;
+        writer.writeAll(middle) catch unreachable;
+        if (second.len > 0) unit_names.write_quoted(&writer, "", second) catch unreachable;
+        writer.writeAll(tail) catch unreachable;
+        context.report_code(reference, .data, writer.buffered());
+    }
+};
+
+/// Checks every unit's `@field` keys and typed arguments, in `memory`,
+/// `memory_bytes(imported)` long.
+pub fn check(
+    imported: *const Imported,
+    reader: *const story_types.Reader,
+    facts: []const Facts,
+    memory: []align(memory_carver.alignment_max) u8,
+    sink: *Sink,
+) void {
+    assert(memory.len >= memory_bytes(imported));
+    assert(facts.len == reader.tree.declarations.len);
+    var carver: Carver = .init(memory);
+    const stack = carver.take(Value, code_max_of(imported));
+    for (0..imported.units.len) |unit_index| {
+        const file = imported.units[unit_index].file;
+        var context: Context = .{
+            .reader = reader,
+            .facts = facts,
+            .sink = sink,
+            .unit = imported.unit(@intCast(unit_index)),
+            .unit_index = @intCast(unit_index),
+            .path = imported.listing.files[file].path,
+            .stack = stack,
+        };
+        const tables = context.unit.tables;
+        for (tables.code_opcodes, tables.code_operands) |opcode, operand| {
+            step(&context, @fromBackingInt(@intCast(opcode)), operand);
+        }
+    }
+}
+
+fn step(context: *Context, opcode: Opcode, operand: u32) void {
+    switch (opcode) {
+        .integer => context.push(.{ .type = .whole, .constant = .{ .whole = @bitCast(operand) } }),
+        .decimal => context.push(.{ .type = .decimal }),
+        .text => context.push(.{ .type = .text, .constant = .{ .text = operand } }),
+        .true, .false => context.push(.{ .type = .truth }),
+        .set => {
+            _ = context.take(operand);
+            context.push(.{ .type = .set(none) });
+        },
+        .message => {
+            _ = context.take(message_slots(&context.unit, operand));
+            context.push(.{ .type = .text });
+        },
+        .say, .tag => _ = context.take(message_slots(&context.unit, operand)),
+        .load => context.push(value_of(context, operand)),
+        .reference => context.push(.{ .origin = operand }),
+        .call, .run => {
+            const arguments = context.take(context.unit.references[operand].detail);
+            check_arguments(context, operand, arguments);
+            if (opcode == .call) {
+                const result = context.reader.load(context.unit_index, operand);
+                context.push(.{ .type = result, .origin = operand });
+            }
+        },
+        .builtin => {
+            const call: unit_instructions.BuiltinCall = @bitCast(operand);
+            const arguments = context.take(call.arguments);
+            context.push(builtin(context, call.builtin, arguments));
+        },
+        .run_builtin => {
+            const call: unit_instructions.BuiltinCall = @bitCast(operand);
+            _ = context.take(call.arguments);
+        },
+        .negate, .not => {
+            const value = context.take(1);
+            const operand_type: Type = if (value.len == 1) value[0].type else .unknown;
+            context.push(.{ .type = if (opcode == .not) .truth else operand_type });
+        },
+        .multiply, .divide, .add, .subtract => {
+            const operands = context.take(2);
+            const result: Type = if (operands.len == 2)
+                story_types.type_of_arithmetic(opcode, operands[0].type, operands[1].type)
+            else
+                .unknown;
+            context.push(.{ .type = result });
+        },
+        .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => {
+            _ = context.take(2);
+            context.push(.{ .type = .truth });
+        },
+        .jump_if_false_or_pop, .jump_if_true_or_pop, .jump_if_false, .store, .setting => {
+            _ = context.take(1);
+        },
+        .jump, .go, .finish, .ask => {},
+    }
+}
+
+/// How many values a message's slots leave: one per value or `if`, a form's arguments.
+fn message_slots(unit: *const Unit, message_index: u32) u32 {
+    const range = unit.tables.messages[message_index].pieces;
+    var slots: u32 = 0;
+    for (unit.tables.message_pieces[range.start..][0..range.count]) |piece| {
+        switch (piece.kind_of()) {
+            .value, .form_if => slots += 1,
+            .form_builtin => {
+                const call: unit_instructions.BuiltinCall = @bitCast(piece.builtin);
+                slots += call.arguments;
+            },
+            .text, .broken, .separator, .close, .glue => {},
+        }
+    }
+    assert(slots <= unit.tables.code_opcodes.len);
+    return slots;
+}
+
+/// What a reference read as a value gives, with the item it is, if one, and where its path
+/// into data ends.
+fn value_of(context: *const Context, reference: u32) Value {
+    const reader = context.reader;
+    const resolution = reader.resolved.resolution(context.unit_index, reference);
+    var value: Value = .{ .type = reader.load(context.unit_index, reference), .origin = reference };
+    const fields = resolution.names_taken < context.unit.references[reference].names_count;
+    if (resolution.kind == .declaration and !fields) {
+        if (context.tree().declarations[resolution.index].kind == .item) {
+            value.constant = .{ .item = resolution.index };
+        }
+    }
+    const end = reader.ends[reader.resolved.unit_reference_starts[context.unit_index] + reference];
+    if (end.data_file != none) value.end = end;
+    return value;
+}
+
+/// A value passed to a parameter typed `.Enum` holds an item of that enum (§4.5.8), when its
+/// type is known and it is no literal item, which the form check saw.
+fn check_arguments(context: *Context, reference: u32, arguments: []const Value) void {
+    const tree = context.tree();
+    const resolution = context.reader.resolved.resolution(context.unit_index, reference);
+    if (resolution.kind != .declaration) return;
+    const callee = resolution.index;
+    const kind = tree.declarations[callee].kind;
+    if (kind != .function and kind != .routine) return;
+    // A count that doesn't match was reported at the call.
+    if (arguments.len != context.facts[callee].parameters) return;
+    for (arguments, 0..) |argument, position| {
+        const parameter = callee + 1 + @as(u32, @intCast(position));
+        assert(tree.declarations[parameter].kind == .parameter);
+        const enum_index = context.facts[parameter].parameter_enum;
+        if (enum_index == none) continue;
+        if (argument.constant == .item) continue;
+        const given = argument.type;
+        if (given.kind == .unknown) continue;
+        if (given.kind == .set and (given.index == enum_index or given.index == none)) continue;
+        report_argument(context, reference, argument, enum_index, parameter);
+    }
+}
+
+/// `'kind' holds an item of 'Mood', not of 'Spice', the type of 'spice'`, at the argument, or
+/// `the value for 'spice' is a whole number, not an item of 'Spice'`, at the call.
+fn report_argument(
+    context: *Context,
+    call: u32,
+    argument: Value,
+    enum_index: u32,
+    parameter: u32,
+) void {
+    const tree = context.tree();
+    var buffer: [4 * story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    const enum_name = tree.strings.get(tree.declarations[enum_index].name);
+    const parameter_name = tree.strings.get(tree.declarations[parameter].name);
+    // Three names and a path, each cut, and a few words fit; the message is cut after.
+    if (argument.origin != none) {
+        write_path(context, &writer, argument.origin) catch unreachable;
+        const form = context.unit.references[argument.origin].form_of();
+        writer.writeAll(if (form == .call) " gives " else " holds ") catch unreachable;
+        write_type(&writer, tree, argument.type) catch unreachable;
+        writer.writeAll(", not ") catch unreachable;
+        if (argument.type.kind == .set) {
+            writer.writeAll("of ") catch unreachable;
+        } else {
+            writer.writeAll("an item of ") catch unreachable;
+        }
+        unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
+        writer.writeAll(", the type of ") catch unreachable;
+        unit_names.write_quoted(&writer, "", parameter_name) catch unreachable;
+    } else {
+        writer.writeAll("the value for ") catch unreachable;
+        unit_names.write_quoted(&writer, "", parameter_name) catch unreachable;
+        writer.writeAll(" is ") catch unreachable;
+        write_type(&writer, tree, argument.type) catch unreachable;
+        writer.writeAll(", not an item of ") catch unreachable;
+        unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
+    }
+    const place = if (argument.origin != none) argument.origin else call;
+    context.report_code(place, .argument_type, cut(writer.buffered()));
+}
+
+/// `a whole number`, `an item of 'Spice'`.
+fn write_type(writer: *std.Io.Writer, tree: *const Tree, the_type: Type) !void {
+    switch (the_type.kind) {
+        .unknown => unreachable,
+        .whole => try writer.writeAll("a whole number"),
+        .decimal => try writer.writeAll("a decimal"),
+        .truth => try writer.writeAll("a truth value"),
+        .text => try writer.writeAll("a text"),
+        .plural => try writer.writeAll("a plural text"),
+        .data => try writer.writeAll("data"),
+        .set => if (the_type.index == none) {
+            try writer.writeAll("a set");
+        } else {
+            try writer.writeAll("an item of ");
+            const name = tree.strings.get(tree.declarations[the_type.index].name);
+            try unit_names.write_quoted(writer, "", name);
+        },
+    }
+}
+
+/// A reference's path, `'market.spices'`, its names cut each.
+fn write_path(context: *const Context, writer: *std.Io.Writer, reference: u32) !void {
+    const found = context.unit.references[reference];
+    try writer.writeAll("'");
+    for (0..found.names_count) |position| {
+        if (position > 0) try writer.writeAll(".");
+        const local = context.unit.reference_names[found.names_start + position];
+        const name = context.unit.strings.get(local);
+        try writer.writeAll(name[0..@min(name.len, unit_names.quoted_name_bytes_max)]);
+    }
+    try writer.writeAll("'");
+}
+
+/// The last name of a reference's path.
+fn last_name(context: *const Context, reference: u32) []const u8 {
+    const found = context.unit.references[reference];
+    assert(found.names_count >= 1);
+    const local = context.unit.reference_names[found.names_start + found.names_count - 1];
+    return context.unit.strings.get(local);
+}
+
+/// `text`, cut at a code point to a diagnostic's length.
+fn cut(text: []const u8) []const u8 {
+    if (text.len <= story_diagnostics.message_bytes_max) return text;
+    var end: u32 = story_diagnostics.message_bytes_max;
+    // Back to the start of a code point: never more than 3 continuation bytes.
+    while (text[end] & 0xc0 == 0x80) end -= 1;
+    assert(end + 3 >= story_diagnostics.message_bytes_max);
+    return text[0..end];
+}
+
+/// A built-in's value: `@field`'s from its walk, the rest's by story_types.
+fn builtin(context: *Context, id: u8, arguments: []const Value) Value {
+    const name = core.builtins.builtins[id].name;
+    // A variation's or a form's code stands in a line's pieces: no value to follow.
+    if (core.builtins.builtins[id].class != .value) return .{};
+    if (std.mem.eql(u8, name, "@field") and arguments.len >= 1) return field(context, arguments);
+    var types: [8]Type = undefined;
+    const count = @min(arguments.len, types.len);
+    for (arguments[0..count], types[0..count]) |argument, *the_type| the_type.* = argument.type;
+    return .{ .type = story_types.type_of_builtin(id, types[0..count]) };
+}
+
+/// Where a walk into data stands: a type of a data file's schema, and the shipped value
+/// there, if known.
+const Cursor = struct {
+    data_file: u32,
+    type: u32,
+    node: u32,
+    marker: Marker = .{},
+    /// The name it was reached by, for messages.
+    name: []const u8,
+};
+
+/// `@field(v, key, …)`: each key from `v` in turn, while the walk knows where it stands.
+fn field(context: *Context, arguments: []const Value) Value {
+    var cursor = start_cursor(context, arguments[0]) orelse return .{};
+    for (arguments[1..]) |key| {
+        const place = if (key.origin != none) key.origin else arguments[0].origin;
+        cursor = key_step(context, cursor, key, place) orelse return .{};
+    }
+    const end: PathEnd = .{
+        .data_file = cursor.data_file,
+        .type = cursor.type,
+        .node = cursor.node,
+        .marker = cursor.marker,
+    };
+    // The value comes from no reference of its own: a report about it goes to the call.
+    return .{ .type = context.reader.end(end), .end = end };
+}
+
+/// Where `@field` starts: a data value, or an item of a keyed map's enum, at its entry.
+fn start_cursor(context: *const Context, value: Value) ?Cursor {
+    const name = if (value.origin != none) last_name(context, value.origin) else "";
+    if (value.end.data_file != none) {
+        return .{
+            .data_file = value.end.data_file,
+            .type = value.end.type,
+            .node = value.end.node,
+            .marker = value.end.marker,
+            .name = name,
+        };
+    }
+    if (value.type.kind != .set or value.type.index == none) return null;
+    const documents = context.reader.documents;
+    const map = documents.keyed_map(value.type.index) orelse return null;
+    const node = switch (value.constant) {
+        .item => |item| documents.entry(
+            context.tree(),
+            map,
+            context.tree().strings.get(context.tree().declarations[item].name),
+        ) orelse no_node,
+        else => no_node,
+    };
+    return .{ .data_file = map.data_file, .type = map.entry_type, .node = node, .name = name };
+}
+
+/// One key's step from `cursor`, or null where the walk can't follow: after the reason, for
+/// a literal key the data lacks, or silently, for a key left to the run.
+fn key_step(context: *Context, cursor: Cursor, key: Value, place: u32) ?Cursor {
+    switch (key.constant) {
+        .text => |string| {
+            const name = context.unit.strings.get(@fromBackingInt(string));
+            return name_step(context, cursor, name, place);
+        },
+        .item => |item| {
+            const name = context.tree().strings.get(context.tree().declarations[item].name);
+            return name_step(context, cursor, name, place);
+        },
+        .whole => |index| return index_step(context, cursor, index, place),
+        .none => {},
+    }
+    if (key.type.kind == .set and key.type.index != none) {
+        const name = if (key.origin != none) last_name(context, key.origin) else cursor.name;
+        return enum_step(context, cursor, key.type.index, name);
+    }
+    return null;
+}
+
+/// A step by a name the script spells: a struct's field or a shipped map's entry.
+fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?Cursor {
+    const read = &context.reader.documents.reads[cursor.data_file].?;
+    const schema = &read.schema;
+    const expected = schema.types[cursor.type];
+    switch (expected.tag) {
+        .named => {
+            if (schema.declarations[expected.child].kind == .@"union") return null;
+            const type_name = schema.declaration_name(expected.child);
+            const member = schema.find_member(expected.child, name) orelse {
+                context.report(place, name, " is not a field of ", type_name, "");
+                return null;
+            };
+            return .{
+                .data_file = cursor.data_file,
+                .type = schema.members[member].type,
+                .node = story_paths.field_value(&read.document, cursor.node, name),
+                .marker = schema.members[member].marker,
+                .name = name,
+            };
+        },
+        .map => {
+            const node = story_paths.entry_value(&read.document, cursor.node, name);
+            if (cursor.node != no_node and node == no_node) {
+                context.report(place, cursor.name, " has no entry ", name, "");
+                return null;
+            }
+            return .{
+                .data_file = cursor.data_file,
+                .type = expected.child,
+                .node = node,
+                .name = name,
+            };
+        },
+        .slice => {
+            const tail = " is an array: '@field' reads its elements by number";
+            context.report(place, cursor.name, tail, "", "");
+            return null;
+        },
+        .any => return null,
+        .bytes, .int, .float, .bool => {
+            context.report(place, cursor.name, " has no fields, so no ", name, "");
+            return null;
+        },
+    }
+}
+
+/// A step by a whole number: an array's element.
+fn index_step(context: *Context, cursor: Cursor, index: i32, place: u32) ?Cursor {
+    const read = &context.reader.documents.reads[cursor.data_file].?;
+    const expected = read.schema.types[cursor.type];
+    if (expected.tag != .slice) {
+        const tail = " isn't an array: '@field' reads its fields and entries by name";
+        context.report(place, cursor.name, tail, "", "");
+        return null;
+    }
+    var node: u32 = no_node;
+    if (cursor.node != no_node) {
+        const array = read.document.node(cursor.node);
+        if (array.tag != .array) return .{
+            .data_file = cursor.data_file,
+            .type = expected.child,
+            .node = no_node,
+            .name = cursor.name,
+        };
+        if (index < 0 or index >= array.child_count) {
+            var buffer: [64]u8 = undefined;
+            const tail = std.fmt.bufPrint(&buffer, " has {d} elements, none at {d}", .{
+                array.child_count,
+                index,
+            }) catch unreachable;
+            context.report(place, cursor.name, tail, "", "");
+            return null;
+        }
+        node = array.first_child;
+        for (0..@as(u32, @intCast(index))) |_| node = read.document.node(node).next_sibling;
+    } else if (index < 0) {
+        context.report(place, cursor.name, " has no element at a negative number", "", "");
+        return null;
+    }
+    return .{
+        .data_file = cursor.data_file,
+        .type = expected.child,
+        .node = node,
+        .name = cursor.name,
+    };
+}
+
+/// A step by a key whose type is the enum at `enum_index`: proven to find an entry when a
+/// struct has a field for every item, or a map is the enum's keyed map or its shipped keys
+/// are every item. A map's entries share a type, so the walk goes on either way; a struct's
+/// fields go on when the items' fields share one.
+fn enum_step(context: *Context, cursor: Cursor, enum_index: u32, key_name: []const u8) ?Cursor {
+    const tree = context.tree();
+    const read = &context.reader.documents.reads[cursor.data_file].?;
+    const schema = &read.schema;
+    const expected = schema.types[cursor.type];
+    var shared: u32 = none;
+    assert(tree.declarations[enum_index].kind == .@"enum");
+    for (tree.declarations) |declaration| {
+        if (declaration.kind != .item or declaration.scope != enum_index) continue;
+        const name = tree.strings.get(declaration.name);
+        switch (expected.tag) {
+            .named => {
+                if (schema.declarations[expected.child].kind == .@"union") return null;
+                // A field the struct lacks for an item: left to the run.
+                const member = schema.find_member(expected.child, name) orelse return null;
+                const member_type = schema.members[member].type;
+                if (shared != none and !same_type(schema, shared, member_type)) return null;
+                shared = member_type;
+            },
+            .map => shared = expected.child,
+            else => return null,
+        }
+    }
+    if (shared == none) return null;
+    return .{ .data_file = cursor.data_file, .type = shared, .node = no_node, .name = key_name };
+}
+
+/// Whether two of a schema's types are the same: a scalar, or one declaration, by name. A
+/// schema writes each field's type apart, so two `int` fields have two types.
+fn same_type(schema: *const kreate_data.schema.Schema, first: u32, second: u32) bool {
+    assert(first < schema.types.len and second < schema.types.len);
+    if (first == second) return true;
+    const first_type = schema.types[first];
+    const second_type = schema.types[second];
+    if (first_type.tag != second_type.tag) return false;
+    if (first_type.optional != second_type.optional) return false;
+    return switch (first_type.tag) {
+        .bytes, .int, .float, .bool => true,
+        .named => first_type.child == second_type.child,
+        // An `any`'s marker is its field's: the walk stops there.
+        .any, .map, .slice => false,
+    };
+}

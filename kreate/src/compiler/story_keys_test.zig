@@ -1,0 +1,119 @@
+//! `@field`'s keys and typed arguments (story_keys.zig), through the whole link.
+
+const std = @import("std");
+const story_files = @import("story_files.zig");
+const story_testing = @import("story_testing.zig");
+
+const Entry = story_files.Entry;
+const expect_diagnostics = story_testing.expect_diagnostics;
+
+const cards_schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\
+    \\struct Card {
+    \\    power: int,
+    \\    deck: []int,
+    \\    rarity: Rarity,
+    \\
+    \\    union Rarity { common, rare }
+    \\}
+;
+
+const cards =
+    \\{
+    \\    "moth": .{ .power = 1, .deck = [1, 2], .rarity = .common },
+    \\    "adder": .{ .power = 2, .deck = [], .rarity = .rare },
+    \\}
+;
+
+const prices_schema =
+    \\$ = Prices
+    \\
+    \\struct Prices {
+    \\    kitchen: int,
+    \\    hall: int,
+    \\    seasons: {:}int,
+    \\}
+;
+
+const prices =
+    \\.{ .kitchen = 3, .hall = 4, .seasons = { "spring": 1 } }
+;
+
+fn data_entries(comptime script: []const u8) [6]Entry {
+    return .{
+        .{ .path = "cards.ziggy", .bytes = cards },
+        .{ .path = "cards.ziggy-schema", .bytes = cards_schema },
+        .{ .path = "prices.ziggy", .bytes = prices },
+        .{ .path = "prices.ziggy-schema", .bytes = prices_schema },
+        .{ .path = "room.krt", .bytes = "enum Room: .kitchen, .hall\nenum Spot: .yard, .cellar\n" },
+        .{ .path = "story.krt", .bytes = script },
+    };
+}
+
+test "literal keys step into fields, entries and elements" {
+    try expect_diagnostics(&data_entries(
+        \\var a = @field(cards, "moth", "power") + @field(cards.moth.deck, 1)
+        \\var b = @field(cards, .adder, "power") + @field(.moth, "deck", 0)
+        \\var c = @field(prices, "seasons", "spring") + @field(cards.moth.deck, 0)
+        \\
+    ), "");
+}
+
+test "a literal key the data lacks" {
+    try expect_diagnostics(&data_entries(
+        \\var a = @field(cards, "mothh")
+        \\var b = @field(cards.moth, "powr")
+        \\var c = @field(cards.moth.deck, "first")
+        \\var d = @field(cards.moth, 0)
+        \\var e = @field(cards.moth.deck, 2) + @field(cards.moth.deck, -1)
+        \\var f = @field(cards.moth.power, "x")
+        \\var g = @field(prices, "seasons", "winter")
+        \\
+    ),
+        \\story.krt:1:16: 'cards' has no entry 'mothh'
+        \\story.krt:2:16: 'powr' is not a field of 'Card'
+        \\story.krt:3:16: 'deck' is an array: '@field' reads its elements by number
+        \\story.krt:4:16: 'moth' isn't an array: '@field' reads its fields and entries by name
+        \\story.krt:5:16: 'deck' has 2 elements, none at 2
+        \\story.krt:5:45: 'deck' has 2 elements, none at -1
+        \\story.krt:6:16: 'power' has no fields, so no 'x'
+        \\story.krt:7:16: 'seasons' has no entry 'winter'
+        \\
+    );
+}
+
+test "an enum key is proven, left to the run, or walked on" {
+    try expect_diagnostics(&data_entries(
+        \\function cost(room: .Room) = @field(prices, room)
+        \\function maybe(spot: .Spot) = @field(prices, spot)
+        \\function power(kind: .CardKind) = @field(cards, kind, "power")
+        \\function wrong(room: .Room) = @field(prices, room, "x")
+        \\function season(room: .Room) = @field(prices, "seasons", room)
+        \\
+    ),
+        \\story.krt:4:38: 'room' has no fields, so no 'x'
+        \\
+    );
+}
+
+test "a value passed to a typed parameter holds an item of its enum" {
+    try expect_diagnostics(&data_entries(
+        \\function n() = 2
+        \\function spot() = .yard
+        \\function strength(kind: .CardKind) = 1
+        \\function where(room: .Room) = 2
+        \\function twice(kind: .CardKind) = strength(kind) + strength(.moth)
+        \\var a = strength(n()) + strength(3) + where(spot()) + where(strength(.adder))
+        \\var b = where(.kitchen + .hall) + where(@field(cards, "moth", "power"))
+        \\
+    ),
+        \\story.krt:6:18: 'n' gives a whole number, not an item of 'CardKind', the type of 'kind'
+        \\story.krt:6:25: the value for 'kind' is a whole number, not an item of 'CardKind'
+        \\story.krt:6:45: 'spot' gives an item of 'Spot', not of 'Room', the type of 'room'
+        \\story.krt:6:61: 'strength' gives a whole number, not an item of 'Room', the type of 'room'
+        \\story.krt:7:35: the value for 'room' is a whole number, not an item of 'Room'
+        \\
+    );
+}

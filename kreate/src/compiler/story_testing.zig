@@ -18,6 +18,7 @@ const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
 const story_starting = @import("story_starting.zig");
+const story_keys = @import("story_keys.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -101,6 +102,18 @@ fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
         ends,
         types_memory,
     );
+    story_paths.check_variables(imported, &tree, &resolved, facts, &documents, types, ends, sink);
+    const reader: story_types.Reader = .{
+        .imported = imported,
+        .tree = &tree,
+        .resolved = &resolved,
+        .documents = &documents,
+        .ends = ends,
+        .types = types,
+    };
+    const keys_memory = try aligned(story_keys.memory_bytes(imported));
+    defer allocator.free(keys_memory);
+    story_keys.check(imported, &reader, facts, keys_memory, sink);
     if (outputs.types) |writer| {
         for (tree.declarations, types) |declaration, the_type| {
             if (declaration.kind != .variable and declaration.kind != .function) continue;
