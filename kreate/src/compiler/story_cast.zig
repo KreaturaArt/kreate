@@ -1,0 +1,122 @@
+//! The cast at the link (spec §3.7.2, §13.2.8, M3.2.4): with `cast.ziggy`, every character
+//! has an entry, and every tone a spoken line gives its speaker is one the entry lists. An
+//! entry for no character is story_references.zig's, as any path for the host.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const limits = @import("core").limits;
+const kreate_data = @import("kreate_data");
+const unit_module = @import("unit.zig");
+const unit_names = @import("unit_names.zig");
+const unit_strings = @import("unit_strings.zig");
+const story_import = @import("story_import.zig");
+const story_diagnostics = @import("story_diagnostics.zig");
+const story_tree = @import("story_tree.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_data = @import("story_data.zig");
+
+const document_module = kreate_data.document;
+const Document = document_module.Document;
+const values = kreate_data.values;
+const Sink = story_diagnostics.Sink;
+const Place = story_diagnostics.Place;
+const Imported = story_import.Imported;
+const Tree = story_tree.Tree;
+const Resolved = story_resolve.Resolved;
+const Read = story_data.Read;
+const Unit = unit_module.Unit;
+const none = story_tree.none;
+
+pub const Checking = struct {
+    imported: *const Imported,
+    tree: *const Tree,
+    resolved: *const Resolved,
+    sink: *Sink,
+};
+
+/// Checks the cast `read` against the story: `entries` holds each declaration's entry, the
+/// cast's node, or `none`.
+pub fn check(checking: *const Checking, read: *const Read, entries: []const u32) void {
+    const tree = checking.tree;
+    assert(entries.len == tree.declarations.len);
+    assert(read.document.node(Document.root).tag == .map);
+    for (tree.declarations, entries) |declaration, entry| {
+        if (declaration.kind != .character or entry != none) continue;
+        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A name, cut, and a few words fit.
+        unit_names.write_quoted(&writer, "", tree.strings.get(declaration.name)) catch
+            unreachable;
+        writer.writeAll(" has no entry in cast.ziggy") catch unreachable;
+        const path = checking.imported.listing.files[declaration.file].path;
+        checking.sink.add(path, .tool, declaration.place, writer.buffered());
+    }
+    const imported = checking.imported;
+    for (imported.units, 0..) |unit_image, unit_index| {
+        const unit = imported.unit(@intCast(unit_index));
+        const path = imported.listing.files[unit_image.file].path;
+        for (unit.tables.messages) |message| {
+            if (message.speaker.is_none() or message.tone == unit_strings.empty) {
+                continue;
+            }
+            const reference = message.speaker.to_int();
+            const speaker = checking.resolved.resolution(@intCast(unit_index), reference);
+            if (speaker.kind != .declaration) continue;
+            if (tree.declarations[speaker.index].kind != .character) continue;
+            const entry = entries[speaker.index];
+            if (entry == none) continue;
+            const tone = unit.strings.get(message.tone);
+            if (lists_tone(&read.document, entry, tone)) continue;
+            const position = unit.position(message.position);
+            const place: Place = .{ .line = position.line, .column = position.column };
+            report_tone(checking, path, place, tone, speaker.index);
+        }
+    }
+}
+
+/// Whether the cast's `entry` lists `tone` among its `tones`.
+fn lists_tone(document: *const Document, entry: u32, tone: []const u8) bool {
+    assert(document.node(entry).tag == .entry);
+    const member = document.value(entry);
+    // A cast that fits its template has a struct for each entry.
+    assert(document.node(member).tag == .@"struct");
+    var field = document.node(member).first_child;
+    const tones = while (field != document_module.none) {
+        if (std.mem.eql(u8, document.name(field), "tones")) break document.value(field);
+        field = document.node(field).next_sibling;
+    } else return false;
+    if (document.node(tones).tag != .array) return false;
+    var element = document.node(tones).first_child;
+    var steps: u32 = 0;
+    while (element != document_module.none) : (element = document.node(element).next_sibling) {
+        assert(steps < document.nodes.len);
+        steps += 1;
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        const node = document.node(element);
+        // A string that read against `[]bytes` decodes into the longest a text may be.
+        const text = values.decode_string(node.tag, document.text(element), &buffer) catch
+            unreachable;
+        if (std.mem.eql(u8, text, tone)) return true;
+    }
+    return false;
+}
+
+/// `the cast lists no tone 'booming' for 'hollis'`, at the spoken line.
+fn report_tone(
+    checking: *const Checking,
+    path: []const u8,
+    place: Place,
+    tone: []const u8,
+    character: u32,
+) void {
+    const tree = checking.tree;
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // Two names, cut, and a few words fit.
+    writer.writeAll("the cast lists no tone ") catch unreachable;
+    unit_names.write_quoted(&writer, "", tone) catch unreachable;
+    writer.writeAll(" for ") catch unreachable;
+    unit_names.write_quoted(&writer, "", tree.strings.get(tree.declarations[character].name)) catch
+        unreachable;
+    checking.sink.add(path, .tool, place, writer.buffered());
+}

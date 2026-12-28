@@ -182,7 +182,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     const documents = story_documents.read(imported, &tree, parts.documents);
     story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);
     story_references.check(imported, &tree, &documents, sink);
-    const tools = story_tools.check(imported, &tree, parts.tools, sink);
+    const tools = story_tools.check(imported, &tree, &resolved, parts.tools, sink);
     const types = story_types.work_out(
         imported,
         &tree,

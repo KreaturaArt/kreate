@@ -18,8 +18,16 @@ const story_data = @import("story_data.zig");
 const story_files = @import("story_files.zig");
 const story_references = @import("story_references.zig");
 const story_templates = @import("story_templates.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_cast = @import("story_cast.zig");
+const limits = @import("core").limits;
 
 const schema_module = kreate_data.schema;
+const document_module = kreate_data.document;
+const values = kreate_data.values;
+const Resolved = story_resolve.Resolved;
+const Unit = unit_module.Unit;
+const Place = story_diagnostics.Place;
 const Schema = schema_module.Schema;
 const Marker = schema_module.Marker;
 const Carver = memory_carver.Carver;
@@ -41,6 +49,8 @@ const Buffers = struct {
     /// Each tool file's, as long as its longer file.
     files: [story_templates.all.len]story_data.Buffers,
     template: schema_module.Buffers,
+    /// Each declaration's entry in the cast, `none` for none.
+    entries: []u32,
 
     fn carve(carver: *Carver, imported: *const Imported) Buffers {
         var buffers: Buffers = undefined;
@@ -52,6 +62,7 @@ const Buffers = struct {
             template_bytes = @max(template_bytes, @as(u32, @intCast(template.schema.len)));
         }
         buffers.template = story_data.carve_schema(carver, template_bytes);
+        buffers.entries = carver.take(u32, story_tree.declarations_max(imported));
         assert(template_bytes > 0);
         return buffers;
     }
@@ -87,41 +98,145 @@ pub fn memory_bytes(imported: *const Imported) u64 {
 const Checking = struct {
     imported: *const Imported,
     tree: *const Tree,
+    resolved: *const Resolved,
     sink: *Sink,
+
+    fn cast(checking: *const Checking) story_cast.Checking {
+        return .{
+            .imported = checking.imported,
+            .tree = checking.tree,
+            .resolved = checking.resolved,
+            .sink = checking.sink,
+        };
+    }
 };
 
-/// Reads and checks the story's tool files in `memory`, `memory_bytes` long.
+/// Reads and checks the story's tool files in `memory`, `memory_bytes` long; the speakers of
+/// spoken lines as `resolved` resolved them in `tree`.
 pub fn check(
     imported: *const Imported,
     tree: *const Tree,
+    resolved: *const Resolved,
     memory: []align(memory_carver.alignment_max) u8,
     sink: *Sink,
 ) Tools {
     assert(memory.len >= memory_bytes(imported));
-    assert(tree.folders.len >= 1);
-    const checking: *const Checking = &.{ .imported = imported, .tree = tree, .sink = sink };
+    assert(tree.declarations.len <= story_tree.declarations_max(imported));
+    const checking: *const Checking = &.{
+        .imported = imported,
+        .tree = tree,
+        .resolved = resolved,
+        .sink = sink,
+    };
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, imported);
+    const entries = buffers.entries[0..tree.declarations.len];
+    @memset(entries, none);
     var tools: Tools = .{};
     for (story_templates.all, buffers.files) |template, file_buffers| {
         const document = story_data.find_file(imported.listing.files, template.path) orelse
             continue;
         const read = read_tool(checking, template, document, file_buffers) orelse continue;
-        const file = imported.listing.files[document];
-        check_template(checking, template, &read, buffers.template);
+        const fits = check_template(checking, template, &read, buffers.template);
+        const is_manifest = std.mem.eql(u8, template.path, story_templates.manifest.path);
         for (read.found.list()) |name| {
             const kind: unit_module.DeclarationKind = switch (name.kind) {
                 .area => .area,
                 .character => .character,
                 .declared, .used => continue,
             };
+            const file = imported.listing.files[document];
             const found = story_references.follow(imported, tree, sink, file, &read, name, kind);
-            if (std.mem.eql(u8, template.path, story_templates.manifest.path) and kind == .area) {
-                tools.start = found orelse none;
-            }
+            if (is_manifest and kind == .area) tools.start = found orelse none;
+            // The cast's keys: each entry, by its character.
+            if (!is_manifest and found != null) entries[found.?] = name.node;
+        }
+        if (!fits) continue;
+        if (is_manifest) {
+            check_option_length(checking, &read);
+        } else {
+            story_cast.check(&checking.cast(), &read, entries);
         }
     }
     return tools;
+}
+
+/// The manifest's `option_length_max`, if it gives one, against every option title.
+fn check_option_length(checking: *const Checking, read: *const Read) void {
+    const document = &read.document;
+    const root = document.node(document_module.Document.root);
+    assert(root.tag == .@"struct");
+    var child = root.first_child;
+    const length_max: u64 = while (child != document_module.none) {
+        const node = document.node(child);
+        if (std.mem.eql(u8, document.name(child), "option_length_max")) {
+            const value = document.value(child);
+            if (document.node(value).tag != .integer) return;
+            // A value that read against `?int` parses.
+            const parsed = values.parse_integer(document.text(value)).?;
+            break @intCast(@max(parsed, 0));
+        }
+        child = node.next_sibling;
+    } else return;
+    const imported = checking.imported;
+    for (imported.units, 0..) |unit_image, unit_index| {
+        const unit = imported.unit(@intCast(unit_index));
+        const path = imported.listing.files[unit_image.file].path;
+        for (unit.tables.options) |option| {
+            if (!option.flags.title) continue;
+            const length = title_length(&unit, option.title);
+            if (length <= length_max) continue;
+            const position = unit.position(option.position);
+            var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+            const message = std.fmt.bufPrint(&buffer, "a title of {d} code points or more: " ++
+                "the manifest allows {d}", .{ length, length_max }) catch unreachable;
+            const place: Place = .{ .line = position.line, .column = position.column };
+            checking.sink.add(path, .tool, place, message);
+        }
+    }
+}
+
+/// The most code points the title's text prints, its values left out: each form's longest
+/// choice.
+fn title_length(unit: *const Unit, message: u32) u64 {
+    const pieces = unit.tables.message_pieces;
+    const range = unit.tables.messages[message].pieces;
+    // Each open value or form: the length before it, and its longest choice so far.
+    var saved: [limits.inline_nesting_max + 1]u64 = undefined;
+    var longest: [limits.inline_nesting_max + 1]u64 = undefined;
+    var depth: u32 = 0;
+    var length: u64 = 0;
+    for (pieces[range.start..][0..range.count]) |piece| {
+        switch (piece.kind_of()) {
+            .text => {
+                const text = unit.strings.get(piece.text);
+                // A unit holds valid UTF-8 only.
+                length += std.unicode.utf8CountCodepoints(text) catch unreachable;
+            },
+            .value, .form_if, .form_builtin => {
+                assert(depth < saved.len);
+                saved[depth] = length;
+                longest[depth] = 0;
+                depth += 1;
+                length = 0;
+            },
+            .separator => {
+                assert(depth > 0);
+                longest[depth - 1] = @max(longest[depth - 1], length);
+                length = 0;
+            },
+            .close => {
+                assert(depth > 0);
+                depth -= 1;
+                length = saved[depth] + @max(longest[depth], length);
+            },
+            .glue => {},
+            // A unit that links has no broken piece.
+            .broken => unreachable,
+        }
+    }
+    assert(depth == 0);
+    return length;
 }
 
 /// The tool file `document` and its schema, read and checked, or null after a diagnostic.
@@ -161,21 +276,24 @@ const Pair = struct { template: u32, schema: u32, field: u32 };
 /// The deepest a template's types nest, with room.
 const pairs_max = 16;
 
-/// The schema of `read` holds every field of the template, of the same type and marker.
+/// Whether the schema of `read` holds every field of the template, of the same type and
+/// marker: else the diagnostics say where not.
 fn check_template(
     checking: *const Checking,
     template: Template,
     read: *const Read,
     buffers: schema_module.Buffers,
-) void {
+) bool {
     var diagnostic: kreate_data.Diagnostic = .{};
     // kreate's own templates parse.
     const expected = schema_module.parse(template.schema, buffers, "", true, &diagnostic) catch
         unreachable;
     const schema = &read.schema;
     const path = schema_path_of(checking, template);
+    const total_before = checking.sink.total();
     if (!same_marker(expected.root_marker, schema.root_marker)) {
-        return report_root(checking, path, &expected);
+        report_root(checking, path, &expected);
+        return false;
     }
     var stack: [pairs_max]Pair = undefined;
     stack[0] = .{ .template = expected.root_type, .schema = schema.root_type, .field = none };
@@ -206,6 +324,7 @@ fn check_template(
             .bytes, .int, .float, .bool, .any => {},
         }
     }
+    return checking.sink.total() == total_before;
 }
 
 fn schema_path_of(checking: *const Checking, template: Template) []const u8 {

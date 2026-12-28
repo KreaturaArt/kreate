@@ -85,3 +85,66 @@ test "§3.7.1: the manifest's start names an area" {
         \\
     );
 }
+
+test "§3.7.1: the manifest's option_length_max limits every option title" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\var coins = 3
+        \\area a
+        \\    cue c
+        \\        | A.
+        \\        do ? Short.
+        \\        do ? Twelve chars
+        \\        do ? Ünïcödé ok12
+        \\        do ? {coins} coins, {if coins > 1: a long choice / no}
+        \\        do ? {@em: Thirteen char}
+        \\    end cue
+        \\end area
+        \\
+        },
+        .{ .path = "story.ziggy", .bytes =
+        \\.{ .languages = ["en"], .option_length_max = 12 }
+        \\
+        },
+        .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+    },
+        \\story.krt:8:9: a title of 21 code points or more: the manifest allows 12
+        \\story.krt:9:9: a title of 13 code points or more: the manifest allows 12
+        \\
+    );
+}
+
+test "§3.7.2: with a cast, every character has an entry that lists its tones" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\area a
+        \\    cue c
+        \\        hollis: (grim) | A.
+        \\        hollis: (glad) | B.
+        \\        wren: (glad) | C.
+        \\        hollis: | D.
+        \\    end cue
+        \\end area
+        \\character hollis
+        \\    | Hollis
+        \\end character
+        \\character wren
+        \\    | Wren
+        \\end character
+        \\
+        },
+        .{ .path = "cast.ziggy", .bytes =
+        \\{
+        \\    "hollis": .{ .tones = ["grim"] },
+        \\    "fenn": .{ .tones = [] },
+        \\}
+        \\
+        },
+        .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+    },
+        \\cast.ziggy:3:5: 'fenn' names no character: 'fenn' is not declared
+        \\story.krt:12:11: 'wren' has no entry in cast.ziggy
+        \\story.krt:4:24: the cast lists no tone 'glad' for 'hollis'
+        \\
+    );
+}
