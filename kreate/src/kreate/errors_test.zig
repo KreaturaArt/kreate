@@ -2,10 +2,12 @@
 //! with where it happened, the run stopped, and the story playable again after.
 
 const std = @import("std");
+const assert = std.debug.assert;
 const testing = std.testing;
 const runtime = @import("runtime");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
+const limits = @import("core").limits;
 
 const Story = story_module.Story;
 const Heap = runtime.values.Heap;
@@ -598,4 +600,83 @@ test "an error drops the events queued for the run's end" {
     );
     try testing.expect(story.idle());
     try testing.expectEqual(0, story.run.queue_count);
+}
+
+/// A story of area `a` with `cues` cues of `lines` lines each, every line `text`.
+fn printing(arena: std.mem.Allocator, cues: u32, lines: u32, text: []const u8) ![]const u8 {
+    assert(cues <= 64 and lines <= 256);
+    var source: std.Io.Writer.Allocating = .init(arena);
+    const writer = &source.writer;
+    try writer.writeAll("area a\n");
+    for (0..cues) |cue| {
+        try writer.print("    cue c{d}\n", .{cue});
+        for (0..lines) |_| try writer.print("        | {s}\n", .{text});
+        try writer.writeAll("    end cue\n");
+    }
+    try writer.writeAll("end area\n");
+    return source.written();
+}
+
+/// The step of a run from area `a` of `source` meets `expected`, written as a transcript
+/// writes it, and the run stops.
+fn expect_step_error(source: []const u8, expected: []const u8) !void {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena, source, .unbound);
+    const no_heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("a").?, &.{}, &no_heap);
+    const failure = if (story.step()) |_| error.TestUnexpectedResult else |failure| failure;
+    var text: std.Io.Writer.Allocating = .init(arena);
+    try kreate_testing.write_failure(story, &text.writer, failure);
+    try testing.expectEqualStrings(expected, text.written());
+    try testing.expect(story.idle());
+    _ = try story.state_hash();
+}
+
+test "§13.3.4: a step that prints more lines or bytes than its output holds" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    // 5 cues of 256 lines: line 1025 is the first of c4.
+    try expect_step_error(try printing(arena, 5, 256, "L."), "= error OutputFull in a.c4\n");
+    // 768 lines of 100 bytes: past 64 KiB in c2.
+    const long: [100]u8 = @splat('x');
+    try expect_step_error(try printing(arena, 3, 256, &long), "= error OutputFull in a.c2\n");
+}
+
+test "§13.1: picks past 2^31 - 1 in a story, by the host or by a fallback" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\var coins = 0
+        \\area a
+        \\    cue shown
+        \\        do ? Go
+        \\    end cue
+        \\    cue fallback
+        \\        do ? Hidden
+        \\            needs coins > 5
+        \\        do
+        \\            | The fallback.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    const no_heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("a").?, &.{}, &no_heap);
+    _ = try story.step();
+    story.state.pick = limits.picks_per_story_max;
+    // The host's pick is refused, and the menu still waits.
+    try testing.expectError(error.PickLimit, story.pick(0));
+    try testing.expectEqual(1, story.offered().len);
+    story.state.pick = limits.picks_per_story_max - 1;
+    try story.pick(0);
+    // The fallback's pick is the step's error.
+    try testing.expectError(error.PickLimit, story.step());
+    var text: std.Io.Writer.Allocating = .init(arena);
+    try kreate_testing.write_failure(story, &text.writer, error.PickLimit);
+    try testing.expectEqualStrings("= error PickLimit in a.fallback, fallback 1\n", text.written());
+    try testing.expect(story.idle());
 }
