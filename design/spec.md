@@ -1278,7 +1278,8 @@ Note: ink's `LIST_ALL(x)` and `LIST_INVERT(x)` are `.Enum` and `.Enum - x`.
 The story's state is exactly this, and saving a story saves exactly this:
 
 1. every variable: of folders, of areas, of characters;
-2. the current area, whether a run is active, and per area its visit number;
+2. the current area, whether a run is active, and per area its visit number and, in a shuffled
+   area (§8.4.4), its round: the cues left in it in their order, and the cue it took last;
 3. per cue: its count, the pick number at which it last played, and the visit (area and visit
    number) in which it last played, with its count in that visit, and whether its rows have run in
    that visit;
@@ -1287,7 +1288,7 @@ The story's state is exactly this, and saving a story saves exactly this:
 5. per side cue: the visit in which its rows last ran;
 6. per variation site (row or inline form): its counter and its shuffle order;
 7. the waiting asks of the run, at most 8, and its waiting use, if any, in the saved form of
-   §8.11;
+   §8.11, and the cues that played in the step they interrupt (§8.4.1.4);
 8. the queue of events waiting for the run to end, each with its settings (§8.7);
 9. the pick number (`@turns()`) and one random stream per area (§8.13).
 
@@ -2971,6 +2972,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     `std.zig`: a byte order mark at the start of a file is skipped, as Zig's tokenizer skips
     it, so a file an editor saved with one doesn't lose its first line (§2.1.7). Columns count
     the mark, as Zig's do, rather than starting after it as editors show it.
+45. Decided on 2026-12-28 by the maintainer, while writing the save format: a variation
+    site's key is its holder's path and its place among the holder's sites (§8.11.1); a
+    shuffled area's round is saved with the area, so a load plays the same cues next; and a
+    step an `ask` or a waiting use interrupts keeps the cues that played in it across a save,
+    so they stay played after the pick, as without one (§8.1).
 
 ---
 
