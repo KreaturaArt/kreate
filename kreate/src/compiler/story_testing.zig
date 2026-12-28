@@ -1,6 +1,6 @@
 //! The link so far, for tests: a story's files imported, their tree built, its names
-//! resolved and checked, its paths into data followed, and its paths for the host
-//! resolved. Each step's memory comes from the testing allocator.
+//! resolved and checked, its starting values' reach checked, its paths into data followed,
+//! and its paths for the host resolved. Each step's memory comes from the testing allocator.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -12,6 +12,7 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_forms = @import("story_forms.zig");
 const story_routines = @import("story_routines.zig");
+const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
@@ -54,6 +55,9 @@ fn check_imported(imported: *story_import.Imported) !void {
     const routines_memory = try aligned(story_routines.memory_bytes(&tree, &resolved));
     defer allocator.free(routines_memory);
     story_routines.check(imported, &tree, &resolved, routines_memory, sink);
+    const reach_memory = try aligned(story_reach.memory_bytes(imported, &tree));
+    defer allocator.free(reach_memory);
+    story_reach.check(imported, &tree, &resolved, reach_memory, sink);
     const documents_memory = try aligned(story_documents.memory_bytes(imported, &tree));
     defer allocator.free(documents_memory);
     const documents = story_documents.read(imported, &tree, documents_memory);

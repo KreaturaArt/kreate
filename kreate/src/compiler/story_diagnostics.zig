@@ -42,6 +42,9 @@ pub const Code = enum(u32) {
     /// A typed parameter whose type is no enum, or an item argument of another enum (spec
     /// §13.2.3.8).
     argument_type,
+    /// A folder's or a character's starting value that reaches state (spec §4.2.2,
+    /// §13.2.3.8).
+    starting_value,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {
         return switch (code) {
