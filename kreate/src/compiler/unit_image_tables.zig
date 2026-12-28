@@ -69,10 +69,28 @@ pub const Fault = error{
 };
 
 pub fn check(unit: *const Unit) Fault!void {
+    return check_with(unit, ReferenceOperands{ .unit = unit });
+}
+
+/// A unit's code operands of reference kind: each a reference of a form its opcode takes.
+const ReferenceOperands = struct {
+    unit: *const Unit,
+
+    fn reference_word_fits(operands: ReferenceOperands, opcode: Opcode, word: u32) bool {
+        const references = operands.unit.references;
+        return word < references.len and
+            unit_instructions.takes_form(opcode, references[word].form_of());
+    }
+};
+
+/// `check`, with the code operands of reference kind checked by
+/// `operands.reference_word_fits(opcode, word)`: a linked story's name targets
+/// (linked_image_checks.zig), not references.
+pub fn check_with(unit: *const Unit, operands: anytype) Fault!void {
     assert(unit.declarations.len <= std.math.maxInt(u32));
     // The code names messages by kind, so their kinds are checked first.
     try check_messages(unit);
-    try check_code(unit);
+    try check_code(unit, operands);
     for (unit.tables.variables) |variable| {
         if (!declares(unit, variable.declaration, .variable)) return error.InvalidVariable;
     }
@@ -153,13 +171,17 @@ fn check_functions(unit: *const Unit) Fault!void {
 }
 
 /// Every instruction, then every code range of every table.
-fn check_code(unit: *const Unit) Fault!void {
+fn check_code(unit: *const Unit, reference_operands: anytype) Fault!void {
     const opcodes = unit.tables.code_opcodes;
     const operands = unit.tables.code_operands;
     if (opcodes.len != operands.len) return error.InvalidCode;
     for (opcodes, operands) |byte, word| {
         const opcode = std.enums.fromInt(Opcode, byte) orelse return error.InvalidCode;
-        if (!operand_fits(unit, opcode, word, opcodes.len)) return error.InvalidCode;
+        const fits = if (unit_instructions.operand_kind(opcode) == .reference)
+            reference_operands.reference_word_fits(opcode, word)
+        else
+            operand_fits(unit, opcode, word, opcodes.len);
+        if (!fits) return error.InvalidCode;
     }
     inline for (unit_tables.tables) |table| {
         const Record = table.Element();
@@ -181,8 +203,8 @@ fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize
         .none => word == 0,
         .integer, .decimal, .count => true,
         .string => word < unit.strings.count(),
-        .reference => word < unit.references.len and
-            unit_instructions.takes_form(opcode, unit.references[word].form_of()),
+        // The caller's to check (`check_with`).
+        .reference => unreachable,
         .builtin => builtin: {
             const call: unit_instructions.BuiltinCall = @bitCast(word);
             break :builtin call.builtin < unit_builtins.builtins.len;

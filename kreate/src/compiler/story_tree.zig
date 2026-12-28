@@ -85,7 +85,8 @@ pub const Namespace = enum(u32) {
     _,
 };
 
-const empty_namespace = std.math.maxInt(u32);
+/// An empty slot's namespace.
+pub const empty_namespace = std.math.maxInt(u32);
 
 pub const Slot = struct {
     namespace: u32,
@@ -158,7 +159,7 @@ pub fn find_in(slots: []const Slot, namespace: u32, name: StringId) ?Target {
     return null;
 }
 
-fn slot_hash(namespace: u32, name: StringId) u32 {
+pub fn slot_hash(namespace: u32, name: StringId) u32 {
     const key = [2]u32{ namespace, name.to_int() };
     return @truncate(std.hash.Wyhash.hash(0, std.mem.asBytes(&key)));
 }

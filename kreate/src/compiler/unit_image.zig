@@ -572,7 +572,7 @@ fn check_strings(strings: unit_module.Strings, buffers: Buffers) Fault!void {
 }
 
 /// String 0 is empty, ends never decrease, the last is the byte count, the bytes are UTF-8.
-fn check_string_ends(strings: unit_module.Strings) Fault!void {
+pub fn check_string_ends(strings: unit_module.Strings) Fault!void {
     const ends = strings.ends;
     if (ends.len == 0 or ends[0] != 0) return error.InvalidStrings;
     var previous: u32 = 0;
@@ -661,7 +661,7 @@ fn parameter_fits(unit: *const Unit, detail: u32) bool {
 /// Each reference has a known form, a path of names in range that follows the one before it,
 /// a lookup scope or none, a position in range, and a detail its form allows. The paths use
 /// every name.
-fn check_references(unit: *const Unit) Fault!void {
+pub fn check_references(unit: *const Unit) Fault!void {
     const references = unit.references;
     assert(references.len <= std.math.maxInt(u32));
     var names_used: u32 = 0;

@@ -11,8 +11,9 @@
 //!   story's own (`Section`), then the structure tables in `unit_tables.Table` order.
 //!
 //! A reader takes only its own `format_version`: a story is linked again from its files,
-//! never converted. `load_trusted` is for images this build wrote itself: it checks the
-//! header and the layout, and trusts the rest.
+//! never converted. `load` trusts nothing (linked_image_checks.zig); `load_trusted` is for
+//! images this build wrote itself: it checks the header and the layout, and trusts the rest,
+//! but safe builds check it all and panic on a bad one.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -21,6 +22,8 @@ const core = @import("core");
 const kreate_data = @import("kreate_data");
 const unit_module = @import("unit.zig");
 const unit_tables = @import("unit_tables.zig");
+const unit_image_tables = @import("unit_image_tables.zig");
+const linked_image_checks = @import("linked_image_checks.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_tree = @import("story_tree.zig");
 const story_paths = @import("story_paths.zig");
@@ -47,7 +50,9 @@ pub const format_version: u32 = 1;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
-pub const Fault = error{
+/// `load`'s faults, in the order it checks: the image's form, then each section's records,
+/// then the story they make, its structure tables last (unit_image_tables.zig).
+pub const Fault = unit_image_tables.Fault || error{
     /// Not a linked story's image: too short for a header, or another magic.
     NotALinkedImage,
     UnsupportedFormatVersion,
@@ -58,8 +63,45 @@ pub const Fault = error{
     ImageTruncated,
     /// Padding isn't zero: an image has one form only.
     InvalidPadding,
-    /// A data file's schema or document doesn't read.
+    /// A count past its limit (spec §13.1), or one that differs from the count it must
+    /// match: a target for each reference, at least one string, file and folder.
+    InvalidCount,
+    /// String 0 isn't empty, the ends decrease or miss the bytes' end, the bytes aren't
+    /// UTF-8, a string is there twice, or the slots aren't the ones the strings fill.
+    InvalidStrings,
+    /// A path that isn't the next bytes of the paths', an unknown kind, or no folder.
+    InvalidFile,
+    /// A name out of range, a parent that isn't before it, a path that isn't the next bytes,
+    /// or a root that isn't the first folder.
+    InvalidFolder,
+    /// An unknown kind or origin, a name, folder, file or unit out of range, a scope that
+    /// isn't before it or that it can't stand in, or a unit of another file.
+    InvalidDeclaration,
+    /// A data file's name, folder or files out of range or of another kind, a read flag
+    /// that isn't 0 or 1, bytes outside the data bytes or for a file that didn't read; or a
+    /// schema or document that doesn't read.
     InvalidData,
+    /// A name table that isn't a power of two of slots at most half full, a slot whose
+    /// namespace, name or target is out of range, a lookup that doesn't find its slot, or
+    /// an empty slot that isn't whole.
+    InvalidSlot,
+    /// A unit of a file that isn't a script, or positions or references that don't follow
+    /// the unit's before.
+    InvalidUnit,
+    /// A position that no source has: a line or column of 0, or past its offset.
+    InvalidPosition,
+    /// A reference as a unit's load refuses it (unit_image.zig), with the story's indices.
+    InvalidReference,
+    /// An unknown kind, a record or declaration the story hasn't, or a kind its reference's
+    /// form doesn't name.
+    InvalidTarget,
+    /// A start of an unknown kind or out of range, steps outside the steps or not strings,
+    /// an unknown marker, or an end that isn't a type of a data file that read, its node and
+    /// marker name inside that file's.
+    InvalidPath,
+    /// A map of a declaration that isn't an enum, an enum mapped twice, or a data file that
+    /// didn't read or a type its schema hasn't.
+    InvalidKeyedMap,
 };
 
 const Header = extern struct {
@@ -74,11 +116,11 @@ const Header = extern struct {
 const SectionEntry = extern struct { element_bytes: u32, count: u32 };
 
 /// A file: its path, a range of `path_bytes`, its kind and its folder.
-const ImageFile = extern struct { path: Range, kind: u32, folder: u32 };
+pub const ImageFile = extern struct { path: Range, kind: u32, folder: u32 };
 
-const ImageFolder = extern struct { name: StringId, parent: u32, path: Range };
+pub const ImageFolder = extern struct { name: StringId, parent: u32, path: Range };
 
-const ImageDeclaration = extern struct {
+pub const ImageDeclaration = extern struct {
     kind: u32,
     name: StringId,
     scope: u32,
@@ -92,7 +134,7 @@ const ImageDeclaration = extern struct {
 
 /// A data file, with its schema's and its document's bytes: ranges of `data_bytes`, empty
 /// for a file that didn't read.
-const ImageDataFile = extern struct {
+pub const ImageDataFile = extern struct {
     name: StringId,
     folder: u32,
     document: u32,
@@ -102,10 +144,10 @@ const ImageDataFile = extern struct {
     document_bytes: Range,
 };
 
-const ImageSlot = extern struct { namespace: u32, name: StringId, kind: u32, index: u32 };
+pub const ImageSlot = extern struct { namespace: u32, name: StringId, kind: u32, index: u32 };
 
 /// A path, its end's marker name a range of `data_bytes`: a slice of its schema.
-const ImagePath = extern struct {
+pub const ImagePath = extern struct {
     start: u32,
     steps: Range,
     data_file: u32,
@@ -118,7 +160,7 @@ const ImagePath = extern struct {
 };
 
 /// The story's own sections, in image order; the structure tables follow.
-const Section = enum {
+pub const Section = enum {
     string_bytes,
     string_ends,
     string_slots,
@@ -157,8 +199,8 @@ const Section = enum {
     }
 };
 
-const base_sections_count = @typeInfo(Section).@"enum".field_names.len;
-const sections_count = base_sections_count + unit_tables.tables.len;
+pub const base_sections_count = @typeInfo(Section).@"enum".field_names.len;
+pub const sections_count = base_sections_count + unit_tables.tables.len;
 
 const element_sizes: [sections_count]u32 = sizes: {
     var sizes: [sections_count]u32 = undefined;
@@ -482,6 +524,10 @@ const Layout = struct {
         return layout.count_at(@backingInt(section));
     }
 
+    fn table_count(layout: *const Layout, comptime table: unit_tables.Table) u32 {
+        return layout.count_at(base_sections_count + @backingInt(table));
+    }
+
     /// Copies a section into `items`: sections may sit at any alignment in the caller's
     /// bytes, so they are copied as bytes.
     fn copy_at(
@@ -522,6 +568,9 @@ const LoadBuffers = struct {
     slots: []story_tree.Slot,
     paths: []Path,
     reads: []?Read,
+    /// `load`'s: the string slots filled again, and the declarations as a unit's.
+    string_slots_rebuilt: []u32,
+    unit_declarations: []unit_module.Declaration,
     /// Each data file's, as long as its longer file.
     data: []story_data.Buffers,
 
@@ -547,6 +596,9 @@ const LoadBuffers = struct {
         buffers.slots = carver.take(story_tree.Slot, layout.count(.slots));
         buffers.paths = carver.take(Path, layout.count(.paths));
         buffers.reads = carver.take(?Read, layout.count(.data_files));
+        buffers.string_slots_rebuilt = carver.take(u32, layout.count(.string_slots));
+        buffers.unit_declarations =
+            carver.take(unit_module.Declaration, layout.count(.declarations));
         buffers.data = carver.take(story_data.Buffers, layout.count(.data_files));
         for (data_files, 0..) |data_file, index| {
             const bytes = @max(data_file.schema_bytes.count, data_file.document_bytes.count);
@@ -565,23 +617,74 @@ fn image_data_files(layout: *const Layout, records: []ImageDataFile) []ImageData
     return records[0..count];
 }
 
-/// The bytes of memory `load_trusted` needs for the image `bytes`.
+/// The bytes of memory `load` and `load_trusted` need for the image `bytes`, once its form,
+/// its counts and its data files' sizes are checked: each section's copy, and the buffers
+/// that read its data files, each as long as the file it reads.
 pub fn load_memory_bytes(bytes: []const u8) Fault!u64 {
     const layout = try Layout.of(bytes);
+    try check_counts(&layout);
     var records: [core.limits.data_files_per_story_max]ImageDataFile = undefined;
-    if (layout.count(.data_files) > records.len) return error.InvalidData;
+    const data_files = image_data_files(&layout, &records);
+    const data_bytes = layout.count(.data_bytes);
+    for (data_files) |data_file| {
+        const ranges = [2]Range{ data_file.schema_bytes, data_file.document_bytes };
+        for (ranges) |range| {
+            if (!range.fits(data_bytes)) return error.InvalidData;
+            if (range.count > core.limits.data_file_bytes_max) return error.InvalidData;
+        }
+    }
     var carver: Carver = .counting_only;
-    _ = LoadBuffers.carve(&carver, &layout, image_data_files(&layout, &records));
+    _ = LoadBuffers.carve(&carver, &layout, data_files);
     assert(carver.used > 0);
     return carver.used;
 }
 
+fn check_counts(layout: *const Layout) Fault!void {
+    return linked_image_checks.check_counts(.{
+        .string_ends = layout.count(.string_ends),
+        .files = layout.count(.files),
+        .folders = layout.count(.folders),
+        .units = layout.count(.units),
+        .data_files = layout.count(.data_files),
+        .keyed_maps = layout.count(.keyed_maps),
+        .references = layout.count(.references),
+        .reference_names = layout.count(.reference_names),
+        .targets = layout.count(.targets),
+        .paths = layout.count(.paths),
+        .path_steps = layout.count(.path_steps),
+        .data_bytes = layout.count(.data_bytes),
+        .variables = layout.table_count(.variables),
+        .areas = layout.table_count(.areas),
+        .enums = layout.table_count(.enums),
+        .characters = layout.table_count(.characters),
+        .actors = layout.table_count(.actors),
+    });
+}
+
+/// Loads a linked story from an image read from anywhere, into `memory`,
+/// `load_memory_bytes(bytes)` long. Everything is checked (linked_image_checks.zig): an
+/// image that isn't a linked story is a named fault.
+pub fn load(bytes: []const u8, memory: []align(memory_carver.alignment_max) u8) Fault!Linked {
+    return load_as(bytes, memory, .checked);
+}
+
 /// Loads a linked story from an image this build wrote, into `memory`,
 /// `load_memory_bytes(bytes)` long: the header and the layout are checked, the rest is
-/// trusted, but for the data, which is read again.
+/// trusted, but for the data, which is read again. Safe builds check it as `load` does, and
+/// panic on a bad one.
 pub fn load_trusted(
     bytes: []const u8,
     memory: []align(memory_carver.alignment_max) u8,
+) Fault!Linked {
+    return load_as(bytes, memory, .trusted);
+}
+
+const Trust = enum { checked, trusted };
+
+fn load_as(
+    bytes: []const u8,
+    memory: []align(memory_carver.alignment_max) u8,
+    comptime trust: Trust,
 ) Fault!Linked {
     const layout = try Layout.of(bytes);
     assert(memory.len >= try load_memory_bytes(bytes));
@@ -598,9 +701,47 @@ pub fn load_trusted(
         layout.copy_at(position, table.Element(), buffer);
         @field(tables, @tagName(table)) = buffer;
     }
+    const checks = trust == .checked or std.debug.runtime_safety;
+    if (checks) try expect(trust, linked_image_checks.check_records(&records_of(&buffers)));
     var linked = story_from(&buffers, tables);
     try read_data(&linked, &buffers, data_files);
+    if (checks) {
+        const story = linked_image_checks.check_story(&linked, buffers.unit_declarations);
+        try expect(trust, story);
+    }
     return linked;
+}
+
+/// A check's fault: `load`'s to return, a trusted load's to panic on.
+fn expect(comptime trust: Trust, result: Fault!void) Fault!void {
+    result catch |fault| {
+        if (trust == .trusted) @panic("a trusted linked image is bad");
+        return fault;
+    };
+}
+
+fn records_of(buffers: *const LoadBuffers) linked_image_checks.Records {
+    return .{
+        .strings = .{
+            .bytes = elements(buffers, .string_bytes),
+            .ends = elements(buffers, .string_ends),
+        },
+        .string_slots = elements(buffers, .string_slots),
+        .string_slots_rebuilt = buffers.string_slots_rebuilt,
+        .path_bytes_count = @intCast(elements(buffers, .path_bytes).len),
+        .files = elements(buffers, .files),
+        .folders = elements(buffers, .folders),
+        .declarations = elements(buffers, .declarations),
+        .data_files = elements(buffers, .data_files),
+        .slots = elements(buffers, .slots),
+        .units = elements(buffers, .units),
+        .positions = elements(buffers, .positions),
+        .references_count = @intCast(elements(buffers, .references).len),
+        .targets = elements(buffers, .targets),
+        .paths = elements(buffers, .paths),
+        .path_steps = elements(buffers, .path_steps),
+        .data_bytes_count = @intCast(elements(buffers, .data_bytes).len),
+    };
 }
 
 /// A section's copy, as its elements.
