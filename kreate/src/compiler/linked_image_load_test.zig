@@ -1,5 +1,6 @@
 //! `linked_image.load`'s faults: each section's records, the story they make and its
-//! structure tables, set to wrong words one at a time, each give their named fault.
+//! structure tables, set to wrong words one at a time, each give their named fault. Two fuzz
+//! targets load any bytes and mutated images: a fault, or the story the bytes now hold.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,6 +14,8 @@ const unit_tables = @import("unit_tables.zig");
 const unit_instructions = @import("unit_instructions.zig");
 const core = @import("core");
 const linked_image = @import("linked_image.zig");
+const story_dump_linked = @import("story_dump_linked.zig");
+const sample_testing = @import("sample_testing.zig");
 
 const Entry = story_files.Entry;
 const Section = linked_image.Section;
@@ -495,4 +498,71 @@ test "each structure table's faults, as a unit's load finds them" {
         .{ .where = operands, .record = load_coins, .value = word_of(.variable, 99) },
         .{ .where = operands, .record = load_coins, .value = word_of(.folder, 0) },
     }, error.InvalidCode);
+}
+
+var fuzz_image_buffer: [64 * 1024 + sample_testing.mutations_max]u8 = undefined;
+var fuzz_image_length: usize = 0;
+var rewritten_buffer: [64 * 1024 + sample_testing.mutations_max]u8 = undefined;
+var dump_buffer: [256 * 1024]u8 = undefined;
+
+/// The fault story's image, linked once: it has data, a path and a keyed map.
+fn fuzz_image() ![]const u8 {
+    if (fuzz_image_length == 0) {
+        var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+        defer arena_state.deinit();
+        const image = try image_of(arena_state.allocator());
+        assert(image.len + sample_testing.mutations_max <= fuzz_image_buffer.len);
+        @memcpy(fuzz_image_buffer[0..image.len], image);
+        fuzz_image_length = image.len;
+    }
+    return fuzz_image_buffer[0..fuzz_image_length];
+}
+
+/// `bytes` load as a named fault, or as a story that dumps and whose image they are. A
+/// story that needs more memory than the test has is skipped, not a fault.
+fn expect_fault_or_same(bytes: []const u8) !void {
+    const memory_bytes = linked_image.load_memory_bytes(bytes) catch return;
+    if (memory_bytes > load_memory.len) return;
+    const linked = linked_image.load(bytes, load_memory[0..@intCast(memory_bytes)]) catch |fault| {
+        // Any fault is fine; a crash or a wrong story is not.
+        core.maybe(fault == error.InvalidStrings);
+        return;
+    };
+    var writer: std.Io.Writer = .fixed(&rewritten_buffer);
+    try linked_image.write(&linked, &writer);
+    try testing.expectEqualSlices(u8, bytes, writer.buffered());
+    // The dump reads every index: it may run out of room, but never out of range.
+    var dump: std.Io.Writer = .fixed(&dump_buffer);
+    story_dump_linked.write(&linked, &dump) catch |failure| {
+        assert(failure == error.WriteFailed);
+    };
+}
+
+var mutated_buffer: [64 * 1024 + sample_testing.mutations_max]u8 = undefined;
+
+/// The fault story's image with a few bytes set, inserted or deleted.
+fn load_mutated(_: void, smith: *testing.Smith) anyerror!void {
+    const image = try fuzz_image();
+    @memcpy(mutated_buffer[0..image.len], image);
+    const length = sample_testing.mutate(smith, &mutated_buffer, image.len);
+    try expect_fault_or_same(mutated_buffer[0..length]);
+}
+
+test "fuzz: a mutated image loads as a named fault or as the story it now holds" {
+    try testing.fuzz({}, load_mutated, .{ .corpus = &.{ "", "\x05\x00\x01", "abcdefgh" } });
+}
+
+/// Any bytes, a valid magic or not.
+fn load_any(_: void, smith: *testing.Smith) anyerror!void {
+    var input: [4096]u8 = undefined;
+    const bytes = input[0..smith.slice(&input)];
+    try expect_fault_or_same(bytes);
+}
+
+test "fuzz: any bytes load as a named fault or a story whose image they are" {
+    try testing.fuzz({}, load_any, .{ .corpus = &.{ "", "KREATEST", "KREATEST\x01\x00\x00\x00" } });
+}
+
+test "the fault story's image, unchanged, loads as itself in the fuzz targets' check" {
+    try expect_fault_or_same(try fuzz_image());
 }

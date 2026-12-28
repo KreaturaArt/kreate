@@ -569,10 +569,12 @@ fn declares(unit: *const Unit, declaration: DeclarationIndex, kind: DeclarationK
     return unit.declarations[declaration.to_int()].kind_of() == kind;
 }
 
-/// Whether `part`'s declaration stands in `owner`'s, when both have one.
+/// Whether `part`'s declaration stands in `owner`'s, when both have one. A part out of range
+/// stands in none: its own table's check may come later (a character's answers).
 fn stands_in(unit: *const Unit, part: DeclarationIndex, owner: DeclarationIndex) bool {
     if (part.is_none() or owner.is_none()) return true;
-    assert(part.to_int() < unit.declarations.len);
+    assert(unit.declarations.len <= std.math.maxInt(u32));
+    if (part.to_int() >= unit.declarations.len) return false;
     return unit.declarations[part.to_int()].scope == owner;
 }
 

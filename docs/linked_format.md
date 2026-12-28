@@ -1,0 +1,230 @@
+# The linked story's image
+
+`kreate/src/compiler/linked_image.zig` writes a linked story (M3.1) as bytes and loads it
+back without linking again, after the unit image (`docs/unit_format.md`). This is what
+`kreate build` writes and `addStory` embeds (spec §11.3, §11.4). The image holds the story
+whole, with no slice of the files it was linked from. Its files' and folders' paths are bytes
+of its own. Each data file is its schema's and its document's bytes, read again on load as
+the link read them (maintainer, 2026-12-28).
+
+```text
+story_link.link(&imported, memory) Linking            // .story: the linked story, if it links
+linked_image.write(&linked, writer)                   // its image, deterministic
+linked_image.image_bytes(&linked)                     // the size write produces
+linked_image.load_memory_bytes(bytes) !u64            // to size the memory before a load
+linked_image.load(bytes, memory) !Linked              // everything checked
+linked_image.load_trusted(bytes, memory) !Linked      // header and layout checked
+story_dump_linked.write(&linked, writer)              // the text form the golden files hold
+```
+
+The same story always gives the same image bytes, even when it is linked into memory that
+held other bytes before. Writing a loaded story gives its image back, and its dump is the
+linked story's. A test checks all three over every sample.
+
+A linked story holds only indices into its own sections, never pointers into the files, so
+its sections are the whole story:
+
+- the tree's strings, folders, declarations, data files and name table (story_tree.zig);
+- each unit's positions and references, one unit after another;
+- each reference's target, and the paths into data;
+- the structure tables, the units' merged, with the story's indices;
+- the data files' bytes and the keyed maps.
+
+The code's operands of reference kind name targets, not references. The references stay,
+for the tables' fields that name one and for messages and dumps.
+
+## Format, version 1
+
+All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
+
+**Header** (24 bytes):
+
+| Offset | Field | Value |
+|---:|---|---|
+| 0 | magic | the 8 bytes `KREATEST` |
+| 8 | format version | 1 |
+| 12 | endianness word | `0x01020304` |
+| 16 | sections count | 41 |
+| 20 | reserved | 0 |
+
+**Section table:** for each section, in the order below, two u32 values: the element size in
+bytes and the element count. A reader rejects a size that differs from its own
+(`SectionLayoutMismatch`).
+
+**Sections**, each padded with zeros to a multiple of 8 bytes. The image ends exactly after
+the last section's padding.
+
+| # | Section | Element | Bytes |
+|---:|---|---|---:|
+| 0 | string bytes | u8 | 1 |
+| 1 | string ends: one past each string's last byte; string 0 is `""` | u32 | 4 |
+| 2 | string slots: the strings' lookup table | u32 | 4 |
+| 3 | path bytes: the files' paths, then the folders' | u8 | 1 |
+| 4 | files: path (range of path bytes), kind, folder | record | 16 |
+| 5 | folders: name, parent, path (range of path bytes) | record | 16 |
+| 6 | declarations: kind, name, scope, folder, file, unit, line, column, origin | record | 36 |
+| 7 | data files: name, folder, document, schema, read, schema bytes, document bytes | record | 36 |
+| 8 | slots: the name table, namespace, name, kind, index | record | 16 |
+| 9 | units: file, positions (range), references (range) | record | 20 |
+| 10 | positions: offset, line, column | record | 12 |
+| 11 | references: form, names start, names count, scope, detail, position | record | 24 |
+| 12 | reference names | string id | 4 |
+| 13 | targets: one for each reference | target | 4 |
+| 14 | paths: start, steps, data file, type, node, marker kind, limit, name, start | record | 44 |
+| 15 | path steps: each path's names past its start | string id | 4 |
+| 16 | data bytes: each data file's schema and document | u8 | 1 |
+| 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
+| 18–40 | the structure tables, in `unit_tables.Table` order | record | |
+
+Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
+padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
+time (`record_layouts`); `unit_image.zig` pins the unit's. Indices are u32. `0xFFFFFFFF` is
+`none`. A range is two words, `start` and `count`. An empty range is `{0, 0}`, but for a
+function's arms, an enum's items and an answer's areas, which keep their place. The
+positions, references and the structure tables are as in the unit image, with the story's
+indices (`docs/unit_format.md`).
+
+**The story's own records:**
+
+- **Files.** A file's kind is script, document or schema. Its folder is a folder's index.
+- **Folders.** The root is folder 0: its name is `""`, its parent `none` and its path `.`.
+  Every other folder's parent comes before it.
+- **Declarations.** They are the tree's: each unit's, in the listing's order, then the data's.
+  A declaration's scope is a declaration before it, or `none` for its folder. Its unit is
+  `none` for data's. Its origin is script, data union (a union marked `kreate: enum`) or data
+  map (a map marked `kreate: enum NAME`).
+- **Data files.** Read is 0 or 1. A data file that read has its schema's and its document's
+  bytes as ranges of the data bytes. One that didn't read has empty ranges.
+- **Units.** A unit's file is a script. The units' positions and references follow one
+  another and cover their sections.
+- **Paths.** A path starts at a target that isn't a path, and its steps are a range of the
+  path steps. Its end is a data file (or `none`), a type of that file's schema, and a node of
+  its document, or `0xFFFFFFFF` where only the type is known. Then comes the field's marker:
+  - its kind: none, text, area, character, plural, enum or item;
+  - its limit;
+  - its name, a range of the data bytes inside the schema's;
+  - its start, an offset in the schema.
+- **Keyed maps.** A keyed map gives an enum declared by a data map the data file and the type
+  of its entries.
+
+**Targets.** A target is a u32. Its low 28 bits are an index and its high 4 bits a kind:
+
+| Kind | Value | Index |
+|---|---:|---|
+| variable | 0 | its record |
+| parameter | 1 | its place among its function's or routine's parameters |
+| item | 2 | its declaration |
+| enum | 3 | its declaration, read as the set of its items |
+| function, routine, area, character | 4–7 | its record |
+| actor | 8 | its record: a prop, or a character's actor |
+| cue, option | 9, 10 | its record |
+| folder | 11 | the folder |
+| data file | 12 | the data file |
+| event | 13 | talk, near, enter, use, happen |
+| path | 14 | a record of the paths |
+
+**Name tables.** Both are open-addressing tables with linear probing, a power of two of slots,
+at most half full:
+
+- **String slots.** Each slot is 0 (free) or a string id plus 1. A string hashes by its bytes,
+  with Wyhash, seed 0.
+- **Name slots.** Each slot is a namespace, a name and what it names. The name's kind is
+  declaration, folder or data file, and the index is that table's. The namespace is one of:
+  - a folder's index;
+  - the folder count plus a declaration's index;
+  - `0xFFFFFFFE` for the story-wide enums and items;
+  - `0xFFFFFFFF` for an empty slot, whose name is `none`, kind 0 and index `none`.
+
+  A slot hashes by its namespace and name, as two u32 words, with Wyhash, seed 0.
+
+## Loading untrusted images
+
+`load` never trusts its input. An image that is not a linked story returns a named fault
+(`linked_image.Fault`) and never crashes. It checks, in order:
+
+1. The header and the section table: `NotALinkedImage`, `UnsupportedEndianness`,
+   `UnsupportedFormatVersion`, `SectionLayoutMismatch`. Then the sections' bounds and zero
+   padding: `ImageTruncated`, `InvalidPadding`.
+2. The counts (`InvalidCount`):
+   - the limits of spec §13.1 the runtime's buffers rely on: files, folders, data files,
+     keyed maps, variables, areas, enums, characters and actors;
+   - a target for each reference;
+   - at least one string, file and folder.
+
+   Then each data file's bytes, inside the data bytes and at most 1 MiB (`InvalidData`).
+   Only then is the memory sized.
+3. Each section's records, before any is read as the story's (linked_image_checks.zig):
+   - the strings: ends in order, UTF-8, no duplicates, and slots that are the ones the
+     strings fill (`InvalidStrings`);
+   - the files' and folders' paths, which cover the path bytes in order (`InvalidFile`,
+     `InvalidFolder`);
+   - the units (`InvalidUnit`) and the declarations: kinds, origins, scopes each may stand
+     in, and a unit of the declaration's own file (`InvalidDeclaration`);
+   - the data files' files, kinds and bytes (`InvalidData`);
+   - the name table: every slot's namespace, name and target, and a lookup from its hash
+     that finds it before an empty slot or another of its name (`InvalidSlot`);
+   - the positions (`InvalidPosition`), the targets' kinds (`InvalidTarget`) and the paths'
+     starts, steps and markers (`InvalidPath`).
+4. The data files that read, read again from their bytes (`InvalidData`).
+5. The story the records made:
+   - its references, as a unit's load checks them (`InvalidReference`);
+   - the paths' starts and ends against the data that read (`InvalidPath`);
+   - each target: in range, a named option, and of a kind its reference's form names
+     (`InvalidTarget`). The forms follow `story_forms.zig`. A path's start is what its first
+     names resolved to;
+   - the keyed maps (`InvalidKeyedMap`).
+6. The structure tables, as a unit's are (`unit_image_tables.check_with`), through the story
+   as one unit. An operand that names a target must be one that a form its opcode takes
+   names (`InvalidCode`).
+
+A story that passes has every index in range and of the kind its slot takes, and every
+range inside its section. It writes its image again, and it dumps. What the link proved of
+its meaning stays trusted: types, the reach rule, and where paths end in the data. Only the
+link makes a linked story.
+
+Tests set the words of each section and each table, each in turn, to wrong values, and expect
+the named fault (`linked_image_load_test.zig`). Two fuzz targets load images: any bytes, and
+the test story's image with a few bytes set, inserted or deleted. A story that loads must
+write its image back and dump. `zig build ci` runs them on their corpus, and
+`zig build test --fuzz` runs them for as long as wanted.
+
+`load_trusted` is for images this build wrote itself. It checks the header and the layout as
+`load` does, and trusts the contents, but for the data, which it reads again. Safe builds
+still check it all, and panic on a bad image.
+
+## Memory
+
+`load_memory_bytes(bytes)` is exact: each section's copy, sized from the image's own counts,
+and the buffers that read each data file again. Those are sized from the file's bytes alone,
+at twice what the densest inputs need (`story_data.Buffers`). A test checks that every
+sample fills at most half of each. A load allocates nothing else.
+
+## Sizes
+
+The image and load memory, in bytes, for every sample (format 1). The source is every file of
+the story, its scripts, schemas and documents:
+
+| Sample | Source | Image | Per byte | Load memory | Per image byte |
+|---|---:|---:|---:|---:|---:|
+| `00_showcase` | 2,127 | 11,224 | 5.3 | 15,861 | 1.4 |
+| `01_last_ferry` | 8,357 | 13,304 | 1.6 | 16,203 | 1.2 |
+| `02_market_days` | 13,297 | 63,856 | 4.8 | 244,319 | 3.8 |
+| `03_lighthouse_night` | 12,918 | 47,416 | 3.7 | 120,205 | 2.5 |
+| `story` | 32,061 | 65,176 | 2.0 | 84,671 | 1.3 |
+| `cabin` | 13,984 | 182,376 | 13.0 | 499,463 | 2.7 |
+| `stair` | 13,940 | 183,056 | 13.1 | 543,808 | 3.0 |
+| `road` | 12,131 | 180,160 | 14.9 | 639,613 | 3.6 |
+| `cardgame-workflow` | 17,978 | 216,840 | 12.1 | 726,858 | 3.4 |
+| all | 126,793 | 963,408 | 7.6 | 2,891,001 | 3.0 |
+
+The two name tables cost most. Their slots are the tree's, sized for the most names the
+files could give (a name for every two bytes of data), not for the names they gave. In
+`cabin`, the string slots are 32 KiB and the name slots 128 KiB of its 178 KiB. A story with
+data costs most to load, since its data is read again. The fixed part is the 24-byte header
+and the 328-byte section table.
+
+## Changing the format
+
+Change the format only together with `format_version`, and say what changed in its doc
+comment. A reader accepts only its own version. A story is linked again from its files, never
+converted.
