@@ -1,0 +1,86 @@
+//! `kreate build` (build.zig): each sample's linked story loads, and is the image
+//! `kreate.link` gives; without `-o` it stands beside the story, named after it.
+
+const std = @import("std");
+const testing = std.testing;
+const compiler = @import("compiler");
+const kreate = @import("kreate");
+const cli = @import("root.zig");
+
+const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
+var err_buffer: [16 * 1024]u8 = undefined;
+
+fn run_build(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []const u8) !void {
+    var out_buffer: [256]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&out_buffer);
+    var err: std.Io.Writer = .fixed(&err_buffer);
+    const context: cli.Context = .{
+        .io = testing.io,
+        .arena = arena,
+        .cwd = cwd,
+        .out = &out,
+        .err = &err,
+    };
+    try testing.expectEqual(cli.Status.ok, cli.run(&context, arguments));
+    try testing.expectEqualStrings("", err.buffered());
+}
+
+/// The image `kreate.link` gives for the story at `path` under `samples`.
+fn linked_bytes(arena: std.mem.Allocator, samples: std.Io.Dir, path: []const u8) ![]const u8 {
+    const files = try compiler.story_walk.walk(testing.io, arena, samples, path);
+    var needed = kreate.link_memory_bytes_before_link(files);
+    var memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
+    _ = kreate.link(files, memory, &needed) catch {
+        memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
+    };
+    const linking = try kreate.link(files, memory, &needed);
+    const linked = linking.linked orelse return error.TestUnexpectedResult;
+    const bytes = try arena.alloc(u8, @intCast(compiler.linked_image.image_bytes(linked)));
+    var writer: std.Io.Writer = .fixed(bytes);
+    try compiler.linked_image.write(linked, &writer);
+    return bytes;
+}
+
+test "kreate build: each sample's linked story loads, and is kreate.link's" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const output_folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
+    for (compiler.sample_testing.sample_stories) |sample| {
+        const path, const stem = sample;
+        const output = try std.fmt.allocPrint(arena, "{s}/{s}.kreate", .{ output_folder, stem });
+        try run_build(arena, samples, &.{ "build", path, "-o", output, "--strict" });
+        const written = try temporary.dir.readFileAlloc(
+            io,
+            try std.fmt.allocPrint(arena, "{s}.kreate", .{stem}),
+            arena,
+            .unlimited,
+        );
+        try testing.expectEqualSlices(u8, try linked_bytes(arena, samples, path), written);
+        const memory_bytes = try compiler.linked_image.load_memory_bytes(written);
+        const memory = try arena.alignedAlloc(u8, alignment, @intCast(memory_bytes));
+        _ = try compiler.linked_image.load(written, memory);
+    }
+}
+
+test "kreate build: without -o, the story's file stands beside it, named after it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
+    try temporary.dir.createDir(io, "tale", .default_dir);
+    try temporary.dir.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
+    try temporary.dir.writeFile(io, .{ .sub_path = "short.krt", .data = story });
+    try run_build(arena, temporary.dir, &.{ "build", "tale" });
+    try run_build(arena, temporary.dir, &.{ "build", "short.krt" });
+    _ = try temporary.dir.statFile(io, "tale.kreate", .{});
+    _ = try temporary.dir.statFile(io, "short.kreate", .{});
+}

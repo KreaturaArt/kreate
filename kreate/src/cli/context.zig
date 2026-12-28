@@ -8,7 +8,7 @@ pub const Context = struct {
     arena: std.mem.Allocator,
     /// Where relative paths start.
     cwd: std.Io.Dir,
-    /// What a command reports: the information list, the linked story's path.
+    /// What a command reports: the information list.
     out: *std.Io.Writer,
     /// The diagnostics and the command's own errors.
     err: *std.Io.Writer,
