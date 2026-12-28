@@ -194,6 +194,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     if (sink.total() > total_before) return result;
     var story = story_linked.merge(imported, &tree, parts.linked);
     story_linked.patch(&story, imported, &resolved, parts.ends, parts.patch);
+    story.documents = documents;
     result.story = story;
     return result;
 }

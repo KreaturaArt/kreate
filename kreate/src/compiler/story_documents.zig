@@ -11,6 +11,7 @@ const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
 const story_data = @import("story_data.zig");
+const story_files = @import("story_files.zig");
 
 const Carver = memory_carver.Carver;
 const Imported = story_import.Imported;
@@ -31,6 +32,8 @@ pub const Documents = struct {
     /// Each data file's, in the tree's order, or null for one that didn't read.
     reads: []const ?Read,
     keyed_maps: []const KeyedMap,
+    /// The bytes of the data files' schemas and documents, copied: what the reads point into.
+    bytes: []const u8,
 
     /// The keyed map that declares the enum `enum_declaration`, if one does.
     pub fn keyed_map(documents: *const Documents, enum_declaration: u32) ?KeyedMap {
@@ -65,6 +68,7 @@ const Buffers = struct {
     keyed_maps: []KeyedMap,
     /// Each data file's own, as long as its longer file.
     files: []story_data.Buffers,
+    bytes: []u8,
 
     fn carve(carver: *Carver, imported: *const Imported, tree: *const Tree) Buffers {
         const count: u32 = @intCast(tree.data_files.len);
@@ -72,6 +76,7 @@ const Buffers = struct {
             .reads = carver.take(?Read, count),
             .keyed_maps = carver.take(KeyedMap, limits.enums_max),
             .files = carver.take(story_data.Buffers, count),
+            .bytes = carver.take(u8, data_bytes_of(imported, tree)),
         };
         for (tree.data_files, 0..) |data_file, index| {
             const files = imported.listing.files;
@@ -84,6 +89,18 @@ const Buffers = struct {
         return buffers;
     }
 };
+
+/// The bytes of the schemas and documents of `tree`'s data files that read.
+fn data_bytes_of(imported: *const Imported, tree: *const Tree) u32 {
+    const files = imported.listing.files;
+    var bytes: u32 = 0;
+    for (tree.data_files) |data_file| {
+        if (!data_file.read) continue;
+        bytes += @intCast(files[data_file.schema].bytes.len + files[data_file.document].bytes.len);
+    }
+    assert(bytes <= limits.file_bytes_max * 2 * tree.data_files.len);
+    return bytes;
+}
 
 /// The bytes of memory `read` needs.
 pub fn memory_bytes(imported: *const Imported, tree: *const Tree) u64 {
@@ -104,10 +121,15 @@ pub fn memory_bytes_max(imported: *const Imported) u64 {
         if (file.kind != .schema) continue;
         schema_bytes_max = @max(schema_bytes_max, @as(u32, @intCast(file.bytes.len)));
     }
+    var data_bytes: u64 = 0;
+    for (files) |file| {
+        if (file.kind != .script) data_bytes += file.bytes.len;
+    }
     var carver: Carver = .counting_only;
     _ = carver.take(?Read, documents);
     _ = carver.take(KeyedMap, limits.enums_max);
     _ = carver.take(story_data.Buffers, documents);
+    _ = carver.take(u8, data_bytes);
     for (files) |file| {
         if (file.kind != .document) continue;
         const bytes = @max(schema_bytes_max, @as(u32, @intCast(file.bytes.len)));
@@ -133,15 +155,28 @@ pub fn read(
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, imported, tree);
     const files = imported.listing.files;
+    var bytes: u32 = 0;
     for (tree.data_files, buffers.reads, buffers.files) |data_file, *slot, file_buffers| {
         slot.* = null;
         if (!data_file.read) continue;
+        // The story keeps its own copy of the data (spec §11.3.4), which the read points into.
+        var copied: [2]story_files.File = .{ files[data_file.schema], files[data_file.document] };
+        for (&copied) |*file| {
+            const copy = buffers.bytes[bytes..][0..file.bytes.len];
+            @memcpy(copy, file.bytes);
+            file.bytes = copy;
+            bytes += @intCast(copy.len);
+        }
+        var local = data_file;
+        local.schema = 0;
+        local.document = 1;
         var diagnostic: kreate_data.Diagnostic = .{};
         var failed: u32 = none;
         // The same bytes read before, so they read again.
-        slot.* = story_data.read_file(files, data_file, file_buffers, &diagnostic, &failed) catch
+        slot.* = story_data.read_file(&copied, local, file_buffers, &diagnostic, &failed) catch
             unreachable;
     }
+    assert(bytes == buffers.bytes.len);
     var keyed_maps: u32 = 0;
     for (tree.declarations, 0..) |declaration, index| {
         if (declaration.kind != .@"enum" or declaration.origin != .data_map) continue;
@@ -149,7 +184,11 @@ pub fn read(
         buffers.keyed_maps[keyed_maps] = keyed_map_of(tree, buffers.reads, @intCast(index));
         keyed_maps += 1;
     }
-    return .{ .reads = buffers.reads, .keyed_maps = buffers.keyed_maps[0..keyed_maps] };
+    return .{
+        .reads = buffers.reads,
+        .keyed_maps = buffers.keyed_maps[0..keyed_maps],
+        .bytes = buffers.bytes,
+    };
 }
 
 /// The map that declares the enum at `enum_declaration`: the root, or a field so marked.

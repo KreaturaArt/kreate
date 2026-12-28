@@ -1,3 +1,6 @@
+sizes: variables 10, areas 1, cues 12, options 14, streams 1, data bytes 611
+data files 1
+  0 "rooms" schema types 6, document nodes 17
 units 1
   0 file 0 positions 0+387 references 0+215
 positions 387

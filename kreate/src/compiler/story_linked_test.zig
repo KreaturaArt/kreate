@@ -11,6 +11,7 @@ const story_import = @import("story_import.zig");
 const story_link = @import("story_link.zig");
 const story_linked = @import("story_linked.zig");
 const story_walk = @import("story_walk.zig");
+const story_files = @import("story_files.zig");
 const story_testing = @import("story_testing.zig");
 const story_tree_test = @import("story_tree_test.zig");
 
@@ -111,5 +112,26 @@ test "every sample story's code names targets the linked story has" {
             targets += 1;
         }
         try testing.expect(targets > 0);
+    }
+}
+
+test "every sample story links to the same story from its files in any order" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    var prng: std.Random.DefaultPrng = .init(0x6b72656174);
+    for (story_tree_test.sample_stories) |sample| {
+        const entries = try story_walk.walk(io, arena, samples, sample[0]);
+        const expected = try arena.dupe(u8, try story_testing.linked_text(entries));
+        const shuffled = try arena.dupe(story_files.Entry, entries);
+        for (0..4) |_| {
+            prng.random().shuffle(story_files.Entry, shuffled);
+            try testing.expectEqualStrings(expected, try story_testing.linked_text(shuffled));
+        }
+        std.mem.reverse(story_files.Entry, shuffled);
+        try testing.expectEqualStrings(expected, try story_testing.linked_text(shuffled));
     }
 }

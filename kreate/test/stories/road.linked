@@ -1,3 +1,8 @@
+sizes: variables 3, areas 8, cues 12, options 8, streams 8, data bytes 3820
+data files 3
+  0 "cards" schema types 7, document nodes 37
+  1 "events" schema types 5, document nodes 33
+  2 "outcomes" schema types 7, document nodes 61
 units 2
   0 file 9 positions 0+84 references 0+39
   1 file 10 positions 84+51 references 39+16

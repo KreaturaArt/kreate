@@ -100,11 +100,7 @@ pub const Env = struct {
     enums_table: values.Enums,
 
     /// The environment, in `memory`, `memory_bytes(tree)` long.
-    pub fn init(
-        linked: *const Linked,
-        documents: *const Documents,
-        memory: []align(memory_carver.alignment_max) u8,
-    ) Env {
+    pub fn init(linked: *const Linked, memory: []align(memory_carver.alignment_max) u8) Env {
         const tree = &linked.tree;
         assert(memory.len >= memory_bytes(tree));
         assert(linked.targets.len == linked.references.len);
@@ -115,7 +111,7 @@ pub const Env = struct {
         return .{
             .linked = linked,
             .tree = tree,
-            .documents = documents,
+            .documents = &linked.documents,
             .buffers = buffers,
             .enums_table = .{
                 .item_starts = buffers.item_starts,

@@ -81,7 +81,7 @@ fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
     const story = &(linking.story orelse return);
     const starting_memory = try aligned(story_starting.memory_bytes(tree));
     defer allocator.free(starting_memory);
-    var env: story_starting.Env = .init(story, &linking.documents, starting_memory);
+    var env: story_starting.Env = .init(story, starting_memory);
     try story_starting.write(&env, writer);
 }
 

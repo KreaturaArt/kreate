@@ -17,6 +17,19 @@ const Writer = std.Io.Writer;
 
 pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     assert(linked.strings.count() >= 1);
+    const sizes = linked.sizes();
+    try writer.print(
+        "sizes: variables {d}, areas {d}, cues {d}, options {d}, streams {d}, data bytes {d}\n",
+        .{
+            sizes.variables,
+            sizes.areas,
+            sizes.cues,
+            sizes.options,
+            sizes.streams,
+            sizes.data_bytes,
+        },
+    );
+    try write_data(linked, writer);
     try writer.print("units {d}\n", .{linked.units.len});
     for (linked.units, 0..) |unit, index| {
         const folder = linked.tree.file_folders[unit.file];
@@ -58,4 +71,25 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
         try writer.writeAll("\n");
     }
     try unit_dump_tables.write(linked, writer);
+}
+
+/// Each data file that read: its name, and its schema's types and document's nodes.
+fn write_data(linked: *const Linked, writer: *Writer) Writer.Error!void {
+    const tree = &linked.tree;
+    const reads = linked.documents.reads;
+    assert(reads.len == tree.data_files.len);
+    try writer.print("data files {d}\n", .{reads.len});
+    for (reads, tree.data_files, 0..) |slot, data_file, index| {
+        const name = tree.strings.get(data_file.name);
+        const read = slot orelse {
+            try writer.print("  {d} \"{s}\" unread\n", .{ index, name });
+            continue;
+        };
+        try writer.print("  {d} \"{s}\" schema types {d}, document nodes {d}\n", .{
+            index,
+            name,
+            read.schema.types.len,
+            read.document.nodes.len,
+        });
+    }
 }

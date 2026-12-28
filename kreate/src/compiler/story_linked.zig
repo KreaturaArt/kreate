@@ -24,6 +24,7 @@ const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_paths = @import("story_paths.zig");
+const story_documents = @import("story_documents.zig");
 const core = @import("core");
 
 const Carver = memory_carver.Carver;
@@ -78,6 +79,34 @@ pub const Linked = struct {
     targets: []const Target = &.{},
     paths: []const Path = &.{},
     path_steps: []const StringId = &.{},
+    /// Each data file's schema and document, read from the story's own copy of their bytes.
+    documents: story_documents.Documents = .{ .reads = &.{}, .keyed_maps = &.{}, .bytes = &.{} },
+
+    /// The story's own counts, which size the runtime's buffers (spec §11.3.1): each at most
+    /// its limit of §13.1, as the link checked.
+    pub const Sizes = struct {
+        variables: u32,
+        areas: u32,
+        cues: u32,
+        options: u32,
+        /// One random stream per area (§8.13).
+        streams: u32,
+        data_bytes: u32,
+    };
+
+    pub fn sizes(linked: *const Linked) Sizes {
+        const tables = &linked.tables;
+        const result: Sizes = .{
+            .variables = @intCast(tables.variables.len),
+            .areas = @intCast(tables.areas.len),
+            .cues = @intCast(tables.cues.len),
+            .options = @intCast(tables.options.len),
+            .streams = @intCast(tables.areas.len),
+            .data_bytes = @intCast(linked.documents.bytes.len),
+        };
+        assert(result.streams == result.areas);
+        return result;
+    }
 
     /// `variable 3 "coins"`, `parameter 0`, `path 2`: its kind, its index and its name.
     pub fn write_target(
