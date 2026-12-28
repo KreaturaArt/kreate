@@ -144,7 +144,7 @@ const Recorder = struct {
         function: u32,
         arguments: []const Value,
         heap: *Heap,
-    ) runtime.evaluate.Error!Value {
+    ) runtime.evaluate.Error!?Value {
         _ = arguments;
         const recorder: *Recorder = @ptrCast(@alignCast(context.?));
         const place = recorder.find(function).?;

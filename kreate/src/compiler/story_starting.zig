@@ -196,8 +196,14 @@ pub const Env = struct {
         operand: u32,
         arguments_given: []const Value,
         heap: *Heap,
-    ) Error!Value {
+    ) Error!?Value {
         _ = .{ env, operand, arguments_given, heap };
+        // A starting value calls no extern function: the reach rule saw to it.
+        unreachable;
+    }
+
+    pub fn fallback(env: *const Env, operand: u32) evaluate.Callable {
+        _ = .{ env, operand };
         // A starting value calls no extern function: the reach rule saw to it.
         unreachable;
     }

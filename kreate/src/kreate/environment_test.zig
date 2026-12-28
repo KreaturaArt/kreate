@@ -217,7 +217,8 @@ test "the run's built-ins: @choice_count, and @random and @random_item from the 
 }
 
 const TestHost = struct {
-    hp: Value = .{ .whole = 42 },
+    /// Null: the host gives no value, and the fallback runs.
+    hp: ?Value = .{ .whole = 42 },
     calls: u32 = 0,
 
     fn binds(context: ?*anyopaque, function: u32) bool {
@@ -231,13 +232,14 @@ const TestHost = struct {
         function: u32,
         arguments: []const Value,
         heap: *Heap,
-    ) evaluate.Error!Value {
+    ) evaluate.Error!?Value {
         const test_host: *TestHost = @ptrCast(@alignCast(context.?));
         assert(function == 0 and arguments.len == 0);
         test_host.calls += 1;
-        return switch (test_host.hp) {
-            .text => heap.add_text("eighty"),
-            else => test_host.hp,
+        const hp = test_host.hp orelse return null;
+        return switch (hp) {
+            .text => try heap.add_text("eighty"),
+            else => hp,
         };
     }
 };
@@ -270,6 +272,9 @@ test "extern functions: the host's value when it binds one, else the fallback" {
     try expect_value(story, "rest", "error TypeMismatch");
     test_host.hp = .{ .truth = true };
     try expect_value(story, "rest", "error TypeMismatch");
+    // A call the host declines gives the fallback, as an unbound one does (§4.4.7).
+    test_host.hp = null;
+    try expect_value(story, "rest", "81");
 }
 
 test "paths into data from a variable's item and from a function's value" {

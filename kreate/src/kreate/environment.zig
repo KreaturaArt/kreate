@@ -71,7 +71,8 @@ pub const Environment = struct {
                             return .{ .call_fields = environment.callable_of(function) };
                         }
                         const start: Target = .{ .kind = .function, .index = function };
-                        const base = try environment.call_extern(@bitCast(start), &.{}, heap);
+                        const base = try environment.call_extern(@bitCast(start), &.{}, heap) orelse
+                            return .{ .call_fields = environment.callable_of(function) };
                         return .{ .value = try story.starting.fields(operand, base, heap) };
                     },
                     else => return story.starting.load(operand, heap),
@@ -79,7 +80,9 @@ pub const Environment = struct {
             },
             // A bound extern function without inputs, read as a value, is the host's.
             .function => if (story.functions_bound[target.index]) {
-                return .{ .value = try environment.call_extern(operand, &.{}, heap) };
+                const given = try environment.call_extern(operand, &.{}, heap) orelse
+                    return story.starting.load(operand, heap);
+                return .{ .value = given };
             } else {
                 return story.starting.load(operand, heap);
             },
@@ -132,24 +135,33 @@ pub const Environment = struct {
         return environment.story.starting.arguments(operand);
     }
 
-    /// A bound extern function's value, from the host: of its fallback's type (§4.4.7.2).
+    /// A bound extern function's value, from the host: of its fallback's type (§4.4.7.2), or
+    /// null where the host gives none for these arguments, and the fallback runs.
     pub fn call_extern(
         environment: *const Environment,
         operand: u32,
         arguments_given: []const Value,
         heap: *Heap,
-    ) Error!Value {
+    ) Error!?Value {
         const story = environment.story;
         const target: Target = @bitCast(operand);
         assert(target.kind == .function and story.functions_bound[target.index]);
         const call = story.host.call_function.?;
-        const result = try call(story.host.context, target.index, arguments_given, heap);
+        const result = try call(story.host.context, target.index, arguments_given, heap) orelse
+            return null;
         const kind = story.linked.function_kinds[target.index];
         if (result == .reference) return error.TypeMismatch;
         if (kind != .unknown and kind != state_module.kind_of(result)) {
             return error.TypeMismatch;
         }
         return result;
+    }
+
+    /// A bound extern function's fallback, for a call its host declined.
+    pub fn fallback(environment: *const Environment, operand: u32) evaluate.Callable {
+        const target: Target = @bitCast(operand);
+        assert(target.kind == .function and environment.story.functions_bound[target.index]);
+        return environment.callable_of(target.index);
     }
 
     pub fn arm(environment: *const Environment, index: u32) evaluate.Arm {

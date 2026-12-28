@@ -13,7 +13,8 @@
 //! - `fields(target, base, heap) Error!Value`: a parameter's path past its name;
 //! - `callable(target) ?Callable`: a function a call names, or null for an extern one, which
 //!   takes `arguments(target)` values and which `call_extern(target, arguments, heap)
-//!   Error!Value` works out;
+//!   Error!?Value` works out, or declines with null: then `fallback(target) Callable`, its
+//!   fallback, runs;
 //! - `arm(index) Arm`: a table's arm;
 //! - `pieces(message) Range` and `piece(index) Piece`: a text line;
 //! - `builtin(id, arguments, heap) Error!Value`: the built-ins that read the run or data;
@@ -365,12 +366,13 @@ pub fn Evaluator(comptime Env: type) type {
                 const arguments = self.env.arguments(reference);
                 assert(arguments <= self.count);
                 const base = self.count - arguments;
-                const result = try self.env.call_extern(
-                    reference,
-                    self.stack[base..self.count],
-                    self.heap,
-                );
-                return self.replace(base, result);
+                const given = self.stack[base..self.count];
+                if (try self.env.call_extern(reference, given, self.heap)) |result| {
+                    return self.replace(base, result);
+                }
+                const fallback = self.env.fallback(reference);
+                assert(fallback.parameters == arguments);
+                return self.enter(fallback, arguments);
             };
             try self.enter(callable, callable.parameters);
         }

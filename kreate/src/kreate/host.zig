@@ -16,14 +16,15 @@ pub const Host = struct {
     context: ?*anyopaque = null,
     /// Whether the host binds the extern function of this record.
     binds_function: ?*const fn (context: ?*anyopaque, function: u32) bool = null,
-    /// A bound extern function's value for `arguments`, which change nothing (§4.4.7.1).
-    /// A text or set, given or returned, has its words in `heap` (`Heap.add_text`).
+    /// A bound extern function's value for `arguments`, which change nothing (§4.4.7.1), or
+    /// null where the host gives none for them: then its fallback runs, as for an unbound
+    /// one. A text or set, given or returned, has its words in `heap` (`Heap.add_text`).
     call_function: ?*const fn (
         context: ?*anyopaque,
         function: u32,
         arguments: []const Value,
         heap: *Heap,
-    ) Error!Value = null,
+    ) Error!?Value = null,
     /// Whether the host binds the extern routine of this record.
     binds_routine: ?*const fn (context: ?*anyopaque, routine: u32) bool = null,
     /// A use of a bound extern routine: it returns nothing, and may set variables of `story`
