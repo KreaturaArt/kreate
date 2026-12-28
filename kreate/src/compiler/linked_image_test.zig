@@ -5,6 +5,9 @@ const std = @import("std");
 const testing = std.testing;
 const memory_carver = @import("memory_carver.zig");
 const story_data = @import("story_data.zig");
+const story_tree = @import("story_tree.zig");
+const unit_strings = @import("unit_strings.zig");
+const unit_names = @import("unit_names.zig");
 const story_linked = @import("story_linked.zig");
 const story_import = @import("story_import.zig");
 const story_link = @import("story_link.zig");
@@ -31,6 +34,15 @@ test "every sample story round-trips through its image, the same bytes every tim
         const link_memory = try arena.alignedAlloc(u8, alignment, @intCast(link_bytes));
         const linking = story_link.link(&imported, link_memory);
         const linked = &(linking.story orelse return error.TestUnexpectedResult);
+
+        // The name tables are at their entries' size (story_tree.compact).
+        const strings = linked.tree.strings.count();
+        try testing.expectEqual(unit_strings.slots_for(strings), linked.tree.string_slots.len);
+        var names: u32 = 0;
+        for (linked.tree.slots) |slot| {
+            names += @intFromBool(slot.namespace != story_tree.empty_namespace);
+        }
+        try testing.expectEqual(unit_names.slots_for(names), linked.tree.slots.len);
 
         var image: std.Io.Writer.Allocating = .init(arena);
         try linked_image.write(linked, &image.writer);

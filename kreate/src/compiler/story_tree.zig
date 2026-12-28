@@ -308,6 +308,62 @@ pub const State = struct {
     }
 };
 
+/// The slots of a tree of `imported`'s two tables: its strings' and its names'. `compact`
+/// fills at most as many.
+pub const SlotsLengths = struct { strings: u32, names: u32 };
+
+pub fn slots_lengths(imported: *const Imported) SlotsLengths {
+    const lengths: Lengths = .of(imported);
+    const result: SlotsLengths = .{
+        .strings = unit_strings.slots_for(lengths.strings),
+        .names = lengths.slots(),
+    };
+    assert(std.math.isPowerOfTwo(result.strings) and std.math.isPowerOfTwo(result.names));
+    return result;
+}
+
+/// `tree` with both tables refilled into the fewest slots that keep each at most half full,
+/// in `string_slots` and `slots`, `slots_lengths` long: the strings in id order, the names in
+/// the order of `tree`'s slots, so the same tree always gives the same tables. The tree
+/// sized its own for the most names its files could give.
+pub fn compact(tree: *const Tree, string_slots: []u32, slots: []Slot) Tree {
+    var result = tree.*;
+    const strings_count = tree.strings.count();
+    const string_table = string_slots[0..unit_strings.slots_for(strings_count)];
+    const buffers: unit_strings.Buffers = .{
+        // Read only: the strings are refilled into the slots alone.
+        .bytes = @constCast(tree.strings.bytes),
+        .ends = @constCast(tree.strings.ends),
+        .slots = string_table,
+    };
+    // A tree's strings are each there once.
+    _ = unit_strings.Builder.init_loaded(buffers, strings_count) catch unreachable;
+    result.string_slots = string_table;
+    var names: u32 = 0;
+    for (tree.slots) |slot| names += @intFromBool(slot.namespace != empty_namespace);
+    const table = slots[0..unit_names.slots_for(names)];
+    assert(table.len <= tree.slots.len);
+    for (table) |*slot| slot.* = .{
+        .namespace = empty_namespace,
+        .name = .none,
+        .target = .{ .kind = .declaration, .index = none },
+    };
+    const mask: u32 = @intCast(table.len - 1);
+    for (tree.slots) |slot| {
+        if (slot.namespace == empty_namespace) continue;
+        var at = slot_hash(slot.namespace, slot.name) & mask;
+        var probes: u32 = 0;
+        while (table[at].namespace != empty_namespace) : (at = (at + 1) & mask) {
+            // At most half the slots are full, so an empty one comes.
+            assert(probes < table.len);
+            probes += 1;
+        }
+        table[at] = slot;
+    }
+    result.slots = table;
+    return result;
+}
+
 /// The most declarations a tree of `imported` holds: its buffer's length.
 pub fn declarations_max(imported: *const Imported) u32 {
     const lengths: Lengths = .of(imported);

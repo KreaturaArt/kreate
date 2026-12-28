@@ -195,9 +195,11 @@ const Lengths = struct {
     references: u32,
     reference_names: u32,
     tables: unit_tables.Lengths,
+    slots: story_tree.SlotsLengths,
 
     fn of(imported: *const Imported) Lengths {
         var lengths: Lengths = .{
+            .slots = story_tree.slots_lengths(imported),
             .files = @intCast(imported.listing.files.len),
             .units = @intCast(imported.units.len),
             .positions = 0,
@@ -227,9 +229,14 @@ const Buffers = struct {
     references: []Reference,
     reference_names: []StringId,
     tables: unit_tables.Buffers,
+    /// The tree's two tables, compacted (`story_tree.compact`).
+    string_slots: []u32,
+    slots: []story_tree.Slot,
 
     fn carve(carver: *Carver, lengths: Lengths) Buffers {
         const buffers: Buffers = .{
+            .string_slots = carver.take(u32, lengths.slots.strings),
+            .slots = carver.take(story_tree.Slot, lengths.slots.names),
             .files = carver.take(LinkedFile, lengths.files),
             .units = carver.take(LinkedUnit, lengths.units),
             .positions = carver.take(Position, lengths.positions),
@@ -279,7 +286,7 @@ pub fn merge(
     }
     assert(shift.positions == lengths.positions);
     return .{
-        .tree = tree.*,
+        .tree = story_tree.compact(tree, buffers.string_slots, buffers.slots),
         .files = buffers.files,
         .strings = tree.strings,
         .declarations = tree.declarations,

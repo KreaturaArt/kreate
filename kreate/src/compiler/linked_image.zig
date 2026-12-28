@@ -45,8 +45,9 @@ const Read = story_data.Read;
 const none = story_tree.none;
 
 pub const magic = "KREATEST";
-/// Goes up with every change to the header, a section or a record. 1: the first.
-pub const format_version: u32 = 1;
+/// Goes up with every change to the header, a section or a record. 1: the first. 2: the
+/// name tables at their entries' size (`story_tree.compact`).
+pub const format_version: u32 = 2;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
