@@ -8,6 +8,7 @@ const compiler = @import("compiler");
 const runtime = @import("runtime");
 const story_module = @import("story.zig");
 const output_module = @import("output.zig");
+const link_module = @import("link.zig");
 
 const Story = story_module.Story;
 const Host = story_module.Host;
@@ -25,28 +26,26 @@ pub fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const Linked {
     return link(arena, entries);
 }
 
-/// The story of `entries`, linked: a test story must link without a diagnostic.
+/// The story of `entries`, linked with `kreate.link`: a test story must link without a
+/// diagnostic.
 pub fn link(arena: std.mem.Allocator, entries: []const Entry) !*const Linked {
     assert(entries.len > 0);
-    const import_bytes = compiler.story_import.memory_bytes(entries);
-    const import_memory = try arena.alignedAlloc(u8, alignment, @intCast(import_bytes));
-    const imported = try arena.create(compiler.story_import.Imported);
-    imported.* = compiler.story_import.import(entries, import_memory);
-    if (!imported.failed()) {
-        const link_bytes = compiler.story_link.memory_bytes(imported);
-        const link_memory = try arena.alignedAlloc(u8, alignment, @intCast(link_bytes));
-        const linking = compiler.story_link.link(imported, link_memory);
-        if (linking.story) |story| {
-            const linked = try arena.create(Linked);
-            linked.* = story;
-            return linked;
-        }
+    var needed: u64 = link_module.memory_bytes_before_link(entries);
+    // The first try sizes the link's own memory.
+    for (0..2) |_| {
+        const memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
+        const linking = link_module.link(entries, memory, &needed) catch |failure|
+            switch (failure) {
+                error.MemoryTooSmall => continue,
+            };
+        if (linking.linked) |linked| return linked;
+        var buffer: [16 * 1024]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        try linking.write_diagnostics(&writer);
+        std.debug.print("the test story doesn't link:\n{s}", .{writer.buffered()});
+        return error.TestUnexpectedResult;
     }
-    var buffer: [16 * 1024]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
-    try imported.sink.write(&writer);
-    std.debug.print("the test story doesn't link:\n{s}", .{writer.buffered()});
-    return error.TestUnexpectedResult;
+    unreachable;
 }
 
 /// A new story of `linked`, bound to `host`.
