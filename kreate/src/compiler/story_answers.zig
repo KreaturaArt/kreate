@@ -1,8 +1,9 @@
-//! The checks of spec §13.2.5 on `on` lines that need the whole story (M3.2.1): the key
-//! each event takes (§8.7.1, §4.11), the characters a folder's line may name, one line per
-//! event and key, each area once, bark areas apart from others, and the story's count of
-//! lines (§13.1). The kinds of a line's areas and key are story_forms.zig's, and its count
-//! of areas the unit's.
+//! The checks of spec §13.2.5 that need the whole story (M3.2.1, M3.2.2): on `on` lines,
+//! the key each event takes (§8.7.1, §4.11), the characters a folder's line may name, one
+//! line per event and key, each area once, bark areas apart from others, and the story's
+//! count of lines (§13.1); and one actor per handle. The kinds of a line's areas and key are
+//! story_forms.zig's, a line's count of areas, a bark cue's rows and a handle's bytes the
+//! unit's, and the count of actors the tree's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -52,19 +53,28 @@ const Line = struct {
     key_path: bool,
 };
 
-/// The bytes of memory `check` needs for `imported`'s `on` lines.
+/// An actor's handle, and its declaration in the tree.
+const Handle = struct { bytes: []const u8, declaration: u32 };
+
+/// The bytes of memory `check` needs for `imported`'s `on` lines and actors.
 pub fn memory_bytes(imported: *const Imported) u64 {
     var carver: Carver = .counting_only;
-    _ = carver.take(Line, lines_of(imported));
+    const counts = counts_of(imported);
+    _ = carver.take(Line, counts.lines);
+    _ = carver.take(Handle, counts.actors);
     return @max(carver.used, 1);
 }
 
-fn lines_of(imported: *const Imported) u32 {
-    var count: u32 = 0;
+const Counts = struct { lines: u32 = 0, actors: u32 = 0 };
+
+fn counts_of(imported: *const Imported) Counts {
+    var counts: Counts = .{};
     for (0..imported.units.len) |unit_index| {
-        count += @intCast(imported.unit(@intCast(unit_index)).tables.answers.len);
+        const tables = imported.unit(@intCast(unit_index)).tables;
+        counts.lines += @intCast(tables.answers.len);
+        counts.actors += @intCast(tables.actors.len);
     }
-    return count;
+    return counts;
 }
 
 /// Checks every `on` line of `imported`'s units, as `resolved` resolved them in `tree`, in
@@ -87,7 +97,10 @@ pub fn check(
         .sink = sink,
     };
     var carver: Carver = .init(memory);
-    const lines = carver.take(Line, lines_of(imported));
+    const counts = counts_of(imported);
+    const lines = carver.take(Line, counts.lines);
+    const handles = carver.take(Handle, counts.actors);
+    check_handles(checking, handles);
     var count: u32 = 0;
     for (0..imported.units.len) |unit_index| {
         const unit = imported.unit(@intCast(unit_index));
@@ -105,6 +118,49 @@ pub fn check(
             check_duplicate(checking, lines[0 .. count - 1], line);
         }
     }
+}
+
+/// One actor per handle (§13.2.5): a prop's or a character's, in the whole story.
+fn check_handles(checking: *const Checking, handles: []Handle) void {
+    const tree = checking.tree;
+    var count: u32 = 0;
+    for (0..checking.imported.units.len) |unit_index| {
+        const unit = checking.imported.unit(@intCast(unit_index));
+        for (unit.tables.actors) |actor| {
+            const local = actor.declaration.to_int();
+            const handle: Handle = .{
+                .bytes = unit.strings.get(actor.handle),
+                .declaration = tree.story_declaration(@intCast(unit_index), local),
+            };
+            assert(count < handles.len);
+            handles[count] = handle;
+            count += 1;
+            for (handles[0 .. count - 1]) |other| {
+                if (!std.mem.eql(u8, other.bytes, handle.bytes)) continue;
+                report_handle(checking, handle, other);
+                break;
+            }
+        }
+    }
+    assert(count == handles.len);
+}
+
+/// `the handle 'Wren' is another actor's too (story.krt:3)`, at `handle`'s declaration.
+fn report_handle(checking: *const Checking, handle: Handle, other: Handle) void {
+    const tree = checking.tree;
+    const own = tree.declarations[handle.declaration];
+    const first = tree.declarations[other.declaration];
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A handle of 64 bytes, a path, cut, and a few words fit.
+    writer.writeAll("the handle ") catch unreachable;
+    unit_names.write_quoted(&writer, "", handle.bytes) catch unreachable;
+    writer.writeAll(" is another actor's too (") catch unreachable;
+    story_tree.write_path(&writer, checking.imported.listing.files[first.file].path) catch
+        unreachable;
+    writer.print(":{d})", .{first.place.line}) catch unreachable;
+    const path = checking.imported.listing.files[own.file].path;
+    checking.sink.add(path, .answer, own.place, writer.buffered());
 }
 
 /// The line of `record` among `unit`'s answers, or null if its event or key didn't resolve.

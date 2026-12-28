@@ -1,0 +1,28 @@
+var coins = 0
+area show bark
+    cue rockets again
+        | Rockets.
+        oskar: (booming) | Herring!
+        # mood: loud
+        /// A note.
+        coins + 1
+        weigh(1)
+        if coins > 0: | Again.
+            also: coins = 0
+        else: go show
+        @stopping: | First.
+        else: finish
+        @reset(show)
+        ask
+            do ? Watch
+        end ask
+        do ? Leave
+        with mara.aside
+    end cue
+end area
+area plain
+    cue c
+        coins + 1
+        weigh(1)
+    end cue
+end area

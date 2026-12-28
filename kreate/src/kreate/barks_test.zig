@@ -276,37 +276,3 @@ test "§8.8.7: a menu that offers nothing once collected again ends, and the run
         \\
     , text.written());
 }
-
-test "a bark cue's rows hold only what §8.8.2 allows" {
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    const story = try kreate_testing.story_from(arena,
-        \\enum Moment: .counted, .moved
-        \\var count = 0
-        \\on happen(.counted): counting
-        \\on happen(.moved): moving
-        \\area counting bark
-        \\    cue c again
-        \\        | Counting.
-        \\        count + 1
-        \\    end cue
-        \\end area
-        \\area moving bark
-        \\    cue c again
-        \\        go elsewhere
-        \\    end cue
-        \\end area
-        \\area elsewhere
-        \\    cue c
-        \\        | Elsewhere.
-        \\    end cue
-        \\end area
-        \\
-    , .unbound);
-    try testing.expectError(error.NotBarkRow, story.happen("counted", &.{}, &no_heap, false));
-    try testing.expectEqual(0, story.get_value("count").?.whole);
-    try testing.expectError(error.NotBarkRow, story.happen("moved", &.{}, &no_heap, false));
-    try testing.expect(story.idle());
-    try testing.expectEqual(0, story.run.frames_count);
-}

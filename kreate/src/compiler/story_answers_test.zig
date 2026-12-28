@@ -1,5 +1,5 @@
-//! The `on` line checks at the link (story_answers.zig, spec §13.2.5): each diagnostic, at
-//! its line's place.
+//! The `on` line and handle checks at the link (story_answers.zig, spec §13.2.5): each
+//! diagnostic, at its line's or its actor's place.
 
 const std = @import("std");
 const testing = std.testing;
@@ -153,6 +153,27 @@ test "§13.1: at most 2048 'on' lines in a story" {
     try writer.writeAll(areas);
     try expect_diagnostics(&.{.{ .path = "story.krt", .bytes = source.written() }},
         \\story.krt:2052:4: more than 2048 'on' lines in the story
+        \\
+    );
+}
+
+test "§13.2.5: two actors with one handle, in a folder or across the story" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "actor gate \"Gate\"\nactor door \"Gate\"\n" ++ areas },
+        .{ .path = "fair/fair.krt", .bytes =
+        \\character fenn
+        \\    | Fenn
+        \\    actor "Gate"
+        \\end character
+        \\character tam
+        \\    | Tam
+        \\    actor "Tam"
+        \\end character
+        \\
+        },
+    },
+        \\story.krt:1:7: the handle 'Gate' is another actor's too (fair/fair.krt:3)
+        \\story.krt:2:7: the handle 'Gate' is another actor's too (fair/fair.krt:3)
         \\
     );
 }

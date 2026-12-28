@@ -45,8 +45,8 @@ pub const Code = enum(u32) {
     /// A folder's or a character's starting value that reaches state (spec §4.2.2,
     /// §13.2.3.8).
     starting_value,
-    /// An `on` line whose key, characters or areas break a rule of §4.11 or §8.7 (spec
-    /// §13.2.5).
+    /// An `on` line whose key, characters or areas break a rule of §4.11 or §8.7, or a
+    /// handle two actors have (spec §13.2.5).
     answer,
 
     pub fn of_unit(code: unit_module.DiagnosticCode) Code {

@@ -1,0 +1,10 @@
+barks.krt:8:9: a bark cue only speaks: an effect doesn't stand in it
+barks.krt:9:9: a bark cue only speaks: a use doesn't stand in it
+barks.krt:11:19: a bark cue only speaks: an effect doesn't stand in it
+barks.krt:12:15: a bark cue only speaks: a 'go' doesn't stand in it
+barks.krt:14:15: a bark cue only speaks: a 'finish' doesn't stand in it
+barks.krt:15:9: a bark cue only speaks: a built-in row doesn't stand in it
+barks.krt:16:9: a bark cue only speaks: an 'ask' doesn't stand in it
+barks.krt:19:9: a bark cue only speaks: an option doesn't stand in it
+barks.krt:20:9: a bark cue only speaks: a 'with' doesn't stand in it
+(root (var coins 0) (area show bark (cue rockets again (text |) (spoken(booming) oskar | # ///) (+= coins 1) (call weigh 1) (if (branch (> coins 0) (text |) (= coins 0)) (branch (go show))) (@stopping (branch (text |)) (branch finish)) (@reset show) (ask (do ?)) (do ?) (with mara.aside))) (area plain (cue c (+= coins 1) (call weigh 1))))

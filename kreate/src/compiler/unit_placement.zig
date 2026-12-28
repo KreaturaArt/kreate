@@ -27,6 +27,7 @@ pub fn check(context: *const Context, slots: []const u32) Error!void {
         const index: u32 = @intCast(position);
         if (context.node_blocks[index] == unit_references.skipped) continue;
         const node = tree.node(index);
+        try check_bark_row(context, index);
         switch (node.tag) {
             .option => {
                 try check_option(context, index);
@@ -96,6 +97,44 @@ fn check_option(context: *const Context, index: ast.NodeIndex) Error!void {
             else => {},
         }
     }
+}
+
+/// A bark cue holds only text, spoken lines, tags, notes, `if` and `also` rows and
+/// variation rows: no effect, use, move, option, `with`, `ask` or built-in row (spec
+/// §8.8.2), in its own rows or in its branches'.
+fn check_bark_row(context: *const Context, index: ast.NodeIndex) Error!void {
+    const tree = context.tree;
+    const what: []const u8 = switch (tree.node_tags[index]) {
+        .effect_set, .effect_add, .effect_subtract => "an effect",
+        .call => "a use",
+        .go => "a 'go'",
+        .finish => "a 'finish'",
+        .option => "an option",
+        .join => "a 'with'",
+        .ask => "an 'ask'",
+        .builtin_call => "a built-in row",
+        else => return,
+    };
+    const parent = context.node_parents[index];
+    if (parent == none) return;
+    const parent_tag = tree.node_tags[parent];
+    if (parent_tag != .cue and parent_tag != .branch) return;
+    if (parent_tag == .branch and tree.node_data[parent].lhs == index) return;
+    const cue = context.node_blocks[index];
+    if (cue == none or tree.node_tags[cue] != .cue) return;
+    const area = context.node_blocks[cue];
+    if (area == none or tree.node_tags[area] != .area) return;
+    if (tree.token_tags[tree.node_main_tokens[area] + 2] != .keyword_bark) return;
+    var buffer: [unit_module.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A few words fit.
+    writer.print("a bark cue only speaks: {s} doesn't stand in it", .{what}) catch unreachable;
+    // An effect or a use at its path, where its row starts.
+    const start = switch (tree.node_tags[index]) {
+        .effect_set, .effect_add, .effect_subtract, .call => tree.node_data[index].lhs,
+        else => index,
+    };
+    try add(context, tree.node_main_tokens[start], .placement, writer.buffered());
 }
 
 /// A character's cues are side cues (spec §4.7.4).
