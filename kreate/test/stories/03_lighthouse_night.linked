@@ -449,6 +449,13 @@ variable kinds 10
   7 set
   8 set
   9 set
+function kinds 6
+  0 set
+  1 set
+  2 text
+  3 unknown
+  4 set
+  5 set
 variables 10
   0 decl 27 "here" value code 0+1
   1 decl 28 "mara_at" value code 1+1

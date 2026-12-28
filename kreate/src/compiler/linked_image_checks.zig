@@ -64,6 +64,7 @@ pub const Records = struct {
     path_steps: []const StringId,
     data_bytes_count: u32,
     variable_kinds: []const u8,
+    function_kinds: []const u8,
 };
 
 /// The counts of §13.1 the runtime's buffers rely on, and the counts that must match.
@@ -90,6 +91,7 @@ pub fn check_counts(counts: anytype) Fault!void {
     }
     if (counts.targets != counts.references) return error.InvalidCount;
     if (counts.variable_kinds != counts.variables) return error.InvalidCount;
+    if (counts.function_kinds != counts.functions) return error.InvalidCount;
     if (counts.string_ends == 0 or counts.files == 0 or counts.folders == 0) {
         return error.InvalidCount;
     }
@@ -113,9 +115,11 @@ pub fn check_records(records: *const Records) Fault!void {
         if (target_of(word) == null) return error.InvalidTarget;
     }
     try check_path_records(records);
-    for (records.variable_kinds) |kind| {
-        if (std.enums.fromInt(story_linked.VariableKind, kind) == null) {
-            return error.InvalidVariableKind;
+    for ([2][]const u8{ records.variable_kinds, records.function_kinds }) |kinds| {
+        for (kinds) |kind| {
+            if (std.enums.fromInt(story_linked.VariableKind, kind) == null) {
+                return error.InvalidVariableKind;
+            }
         }
     }
 }

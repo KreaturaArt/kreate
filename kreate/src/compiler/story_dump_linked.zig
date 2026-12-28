@@ -1,8 +1,8 @@
 //! The linked story as text (story_linked.zig), for golden tests and for people: each unit's
 //! file and where its records start, the count of positions, the references, their targets
-//! and the paths into data, each variable's kind, then the structure tables as a unit's dump
-//! writes them (unit_dump.zig), with the story's indices. The strings and declarations are
-//! the tree's, which its own dump shows (story_dump.zig).
+//! and the paths into data, each variable's and function's kind, then the structure tables
+//! as a unit's dump writes them (unit_dump.zig), with the story's indices. The strings and
+//! declarations are the tree's, which its own dump shows (story_dump.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -72,6 +72,10 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     }
     try writer.print("variable kinds {d}\n", .{linked.variable_kinds.len});
     for (linked.variable_kinds, 0..) |kind, index| {
+        try writer.print("  {d} {t}\n", .{ index, kind });
+    }
+    try writer.print("function kinds {d}\n", .{linked.function_kinds.len});
+    for (linked.function_kinds, 0..) |kind, index| {
         try writer.print("  {d} {t}\n", .{ index, kind });
     }
     try unit_dump_tables.write(linked, writer);

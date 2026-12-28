@@ -187,6 +187,13 @@ variable kinds 5
   2 whole
   3 set
   4 set
+function kinds 6
+  0 whole
+  1 whole
+  2 whole
+  3 truth
+  4 text
+  5 text
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1

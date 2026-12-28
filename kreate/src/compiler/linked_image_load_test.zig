@@ -279,6 +279,9 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .section = .variable_kinds }, count_of(image, Where.position(.{
             .table = .variables,
         })) + 1 },
+        .{ .{ .section = .function_kinds }, count_of(image, Where.position(.{
+            .table = .functions,
+        })) + 1 },
         .{ .{ .table = .variables }, core.limits.variables_max + 1 },
         .{ .{ .table = .areas }, core.limits.areas_per_story_max + 1 },
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
@@ -440,9 +443,10 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = .{ .section = .paths }, .record = 0, .word = 10, .value = data_bytes },
         .{ .where = .{ .section = .path_steps }, .record = 0, .value = none },
     }, error.InvalidPath);
-    // A variable's kind is a byte.
+    // A variable's and a function's kind are a byte.
     try expect_faults(image, &.{
         .{ .where = .{ .section = .variable_kinds }, .record = 0, .value = 200 },
+        .{ .where = .{ .section = .function_kinds }, .record = 0, .value = 8 },
     }, error.InvalidVariableKind);
     // A keyed map's words: enum declaration, data file, entry type. Declaration 3: coins.
     try expect_faults(image, &.{

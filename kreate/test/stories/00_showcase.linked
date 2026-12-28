@@ -106,6 +106,10 @@ variable kinds 5
   2 truth
   3 whole
   4 set
+function kinds 3
+  0 whole
+  1 whole
+  2 text
 variables 5
   0 decl 5 "coins" value code 1+1
   1 decl 6 "carrying" value code 2+1

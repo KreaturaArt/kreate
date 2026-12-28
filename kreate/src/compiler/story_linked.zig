@@ -49,7 +49,9 @@ const Resolution = story_resolve.Resolution;
 const none = story_tree.none;
 
 /// A variable's type as the link worked it out from its starting value (spec §6.3), which
-/// sizes its place in the run's state: `unknown` where the code doesn't settle it.
+/// sizes its place in the run's state, or a function's from its value or its table's arms,
+/// which an extern function's host must return (§4.4.7.2): `unknown` where the code doesn't
+/// settle it.
 pub const VariableKind = story_types.Type.Kind;
 
 /// A path into data (spec §3.6.2): where it starts, the names it steps by, and where it ends,
@@ -96,6 +98,8 @@ pub const Linked = struct {
     path_steps: []const StringId = &.{},
     /// Each variable's kind, by its record.
     variable_kinds: []const VariableKind = &.{},
+    /// Each function's kind, by its record.
+    function_kinds: []const VariableKind = &.{},
     /// Each data file's schema and document, read from the story's own copy of their bytes.
     documents: story_documents.Documents = .{ .reads = &.{}, .keyed_maps = &.{}, .bytes = &.{} },
 
@@ -522,6 +526,7 @@ const PatchBuffers = struct {
     paths: []Path,
     path_steps: []StringId,
     variable_kinds: []VariableKind,
+    function_kinds: []VariableKind,
     /// Each declaration's record in its kind's table, else `none`.
     records: []u32,
 
@@ -532,6 +537,7 @@ const PatchBuffers = struct {
             .paths = carver.take(Path, lengths.references),
             .path_steps = carver.take(StringId, lengths.reference_names),
             .variable_kinds = carver.take(VariableKind, lengths.tables.get(.variables)),
+            .function_kinds = carver.take(VariableKind, lengths.tables.get(.functions)),
             .records = carver.take(u32, declarations),
         };
         assert(carver.counting or buffers.records.len == declarations);
@@ -548,7 +554,8 @@ pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
 }
 
 /// Gives each of `linked`'s references its target, by `resolved` and the paths' `ends`, and
-/// patches the code's operands to name them, and gives each variable its kind by `types`,
+/// patches the code's operands to name them, and gives each variable and function its kind
+/// by `types`,
 /// in `memory`, `patch_memory_bytes` long.
 pub fn patch(
     linked: *Linked,
@@ -598,7 +605,11 @@ pub fn patch(
     for (tables.variables, buffers.variable_kinds) |variable, *kind| {
         kind.* = types[variable.declaration.to_int()].kind;
     }
+    for (tables.functions, buffers.function_kinds) |function, *kind| {
+        kind.* = types[function.declaration.to_int()].kind;
+    }
     linked.variable_kinds = buffers.variable_kinds;
+    linked.function_kinds = buffers.function_kinds;
     linked.targets = buffers.targets;
     linked.paths = buffers.paths[0..paths];
     linked.path_steps = buffers.path_steps[0..steps];

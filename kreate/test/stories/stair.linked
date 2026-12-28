@@ -167,6 +167,14 @@ variable kinds 6
   3 whole
   4 whole
   5 whole
+function kinds 7
+  0 whole
+  1 whole
+  2 unknown
+  3 whole
+  4 whole
+  5 truth
+  6 truth
 variables 6
   0 decl 4 "pool_looks" value code 19+1
   1 decl 8 "found" value code 28+1

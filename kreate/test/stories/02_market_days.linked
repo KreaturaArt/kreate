@@ -315,6 +315,17 @@ variable kinds 13
   10 whole
   11 set
   12 unknown
+function kinds 10
+  0 unknown
+  1 unknown
+  2 text
+  3 unknown
+  4 unknown
+  5 unknown
+  6 text
+  7 whole
+  8 decimal
+  9 text
 variables 13
   0 decl 8 "day" value code 0+1
   1 decl 9 "coins" value code 1+1

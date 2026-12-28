@@ -43,6 +43,7 @@ targets 18
   17 cue 6 "rail"
 paths 0
 variable kinds 0
+function kinds 0
 variables 0
 enums 0
 items 0

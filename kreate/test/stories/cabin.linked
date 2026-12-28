@@ -204,6 +204,11 @@ variable kinds 6
   3 whole
   4 set
   5 whole
+function kinds 4
+  0 unknown
+  1 text
+  2 whole
+  3 whole
 variables 6
   0 decl 0 "deaths" value code 0+1
   1 decl 1 "keepsake_name" value code 1+1

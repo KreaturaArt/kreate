@@ -129,6 +129,9 @@ variable kinds 3
   0 whole
   1 set
   2 set
+function kinds 2
+  0 unknown
+  1 whole
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1

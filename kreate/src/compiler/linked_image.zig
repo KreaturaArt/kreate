@@ -47,7 +47,8 @@ const none = story_tree.none;
 pub const magic = "KREATEST";
 /// Goes up with every change to the header, a section or a record. 1: the first. 2: the
 /// name tables at their entries' size (`story_tree.compact`). 3: each variable's kind.
-pub const format_version: u32 = 3;
+/// 4: each function's kind.
+pub const format_version: u32 = 4;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -65,8 +66,8 @@ pub const Fault = unit_image_tables.Fault || error{
     /// Padding isn't zero: an image has one form only.
     InvalidPadding,
     /// A count past its limit (spec §13.1), or one that differs from the count it must
-    /// match: a target for each reference, a kind for each variable, at least one string,
-    /// file and folder.
+    /// match: a target for each reference, a kind for each variable and function, at least
+    /// one string, file and folder.
     InvalidCount,
     /// String 0 isn't empty, the ends decrease or miss the bytes' end, the bytes aren't
     /// UTF-8, a string is there twice, or the slots aren't the ones the strings fill.
@@ -101,7 +102,7 @@ pub const Fault = unit_image_tables.Fault || error{
     /// an unknown marker, or an end that isn't a type of a data file that read, its node and
     /// marker name inside that file's.
     InvalidPath,
-    /// A variable's kind that isn't one (`story_linked.VariableKind`).
+    /// A variable's or function's kind that isn't one (`story_linked.VariableKind`).
     InvalidVariableKind,
     /// A map of a declaration that isn't an enum, an enum mapped twice, or a data file that
     /// didn't read or a type its schema hasn't.
@@ -184,10 +185,11 @@ pub const Section = enum {
     data_bytes,
     keyed_maps,
     variable_kinds,
+    function_kinds,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
-            .string_bytes, .path_bytes, .data_bytes, .variable_kinds => u8,
+            .string_bytes, .path_bytes, .data_bytes, .variable_kinds, .function_kinds => u8,
             .string_ends, .string_slots, .targets => u32,
             .files => ImageFile,
             .folders => ImageFolder,
@@ -305,6 +307,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .data_bytes => @intCast(linked.documents.bytes.len),
             .keyed_maps => @intCast(linked.documents.keyed_maps.len),
             .variable_kinds => @intCast(linked.variable_kinds.len),
+            .function_kinds => @intCast(linked.function_kinds.len),
         };
     }
     inline for (unit_tables.tables, base_sections_count..) |table, index| {
@@ -373,6 +376,7 @@ fn write_section(
         .data_bytes => linked.documents.bytes,
         .keyed_maps => std.mem.sliceAsBytes(linked.documents.keyed_maps),
         .variable_kinds => std.mem.sliceAsBytes(linked.variable_kinds),
+        .function_kinds => std.mem.sliceAsBytes(linked.function_kinds),
         .path_bytes => {
             for (linked.files) |file| try writer.writeAll(file.path);
             for (tree.folders) |folder| try writer.writeAll(folder.path);
@@ -661,6 +665,8 @@ fn check_counts(layout: *const Layout) Fault!void {
         .path_steps = layout.count(.path_steps),
         .data_bytes = layout.count(.data_bytes),
         .variable_kinds = layout.count(.variable_kinds),
+        .function_kinds = layout.count(.function_kinds),
+        .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
         .areas = layout.table_count(.areas),
         .enums = layout.table_count(.enums),
@@ -750,6 +756,7 @@ fn records_of(buffers: *const LoadBuffers) linked_image_checks.Records {
         .path_steps = elements(buffers, .path_steps),
         .data_bytes_count = @intCast(elements(buffers, .data_bytes).len),
         .variable_kinds = elements(buffers, .variable_kinds),
+        .function_kinds = elements(buffers, .function_kinds),
     };
 }
 
@@ -854,6 +861,8 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
     // The records' check found every kind one of `VariableKind`'s.
     const kind_bytes = buffers.sections[@backingInt(Section.variable_kinds)];
     const kinds = std.mem.bytesAsSlice(story_linked.VariableKind, kind_bytes);
+    const function_kind_bytes = buffers.sections[@backingInt(Section.function_kinds)];
+    const function_kinds = std.mem.bytesAsSlice(story_linked.VariableKind, function_kind_bytes);
     return .{
         .tree = tree,
         .files = buffers.files,
@@ -868,6 +877,7 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
         .paths = buffers.paths,
         .path_steps = elements(buffers, .path_steps),
         .variable_kinds = kinds,
+        .function_kinds = function_kinds,
         .documents = .{
             .reads = buffers.reads,
             .keyed_maps = elements(buffers, .keyed_maps),
