@@ -12,13 +12,16 @@ pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");
 pub const streams = @import("streams.zig");
+pub const output = @import("output.zig");
 
 test {
     _ = state;
     _ = environment;
     _ = places;
     _ = streams;
+    _ = output;
     _ = @import("story.zig");
     _ = @import("story_test.zig");
     _ = @import("environment_test.zig");
+    _ = @import("output_test.zig");
 }
