@@ -1,6 +1,6 @@
 //! The link so far, for tests: a story's files imported, their tree built, its names
-//! resolved and checked, and its paths into data followed. Each step's memory comes from the
-//! testing allocator.
+//! resolved and checked, its paths into data followed, and its paths for the host
+//! resolved. Each step's memory comes from the testing allocator.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -14,6 +14,7 @@ const story_forms = @import("story_forms.zig");
 const story_routines = @import("story_routines.zig");
 const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
+const story_references = @import("story_references.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -57,6 +58,7 @@ fn check_imported(imported: *story_import.Imported) !void {
     defer allocator.free(documents_memory);
     const documents = story_documents.read(imported, &tree, documents_memory);
     story_paths.check(imported, &tree, &resolved, facts, &documents, sink);
+    story_references.check(imported, &tree, &documents, sink);
 }
 
 pub fn expect_diagnostics(entries: []const Entry, expected: []const u8) !void {

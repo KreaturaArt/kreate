@@ -241,7 +241,7 @@ fn fail(
     return null;
 }
 
-fn place_of(source: []const u8, offset: u32) Place {
+pub fn place_of(source: []const u8, offset: u32) Place {
     assert(offset <= source.len);
     const place = core.source_place.place_of(source, offset);
     return .{ .line = place.line, .column = place.column };

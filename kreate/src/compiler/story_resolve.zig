@@ -329,7 +329,7 @@ fn holds_value(tree: *const Tree, target: Target) bool {
 }
 
 /// The names a path steps into after `target`: a folder's, an area's or a character's.
-fn namespace_inside(tree: *const Tree, target: Target) ?story_tree.Namespace {
+pub fn namespace_inside(tree: *const Tree, target: Target) ?story_tree.Namespace {
     return switch (target.kind) {
         .folder => tree.folder_namespace(target.index),
         .data_file => null,
@@ -341,7 +341,7 @@ fn namespace_inside(tree: *const Tree, target: Target) ?story_tree.Namespace {
 }
 
 /// `folder`, `data file`, or a declaration's kind.
-fn noun_of(tree: *const Tree, target: Target) []const u8 {
+pub fn noun_of(tree: *const Tree, target: Target) []const u8 {
     return switch (target.kind) {
         .folder => "folder",
         .data_file => "data file",

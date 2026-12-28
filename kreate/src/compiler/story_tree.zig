@@ -95,6 +95,8 @@ const Slot = struct {
 
 pub const Tree = struct {
     strings: unit_strings.Strings,
+    /// The slots that index `strings`, so a name read from data finds its id.
+    string_slots: []const u32,
     /// Each unit's string ids, from `unit_string_starts[unit]`, to the story's.
     string_map: []const StringId,
     unit_string_starts: []const u32,
@@ -128,6 +130,11 @@ pub const Tree = struct {
     pub fn declaration_namespace(tree: *const Tree, declaration: u32) Namespace {
         assert(declaration < tree.declarations.len);
         return @fromBackingInt(@intCast(@as(u32, @intCast(tree.folders.len)) + declaration));
+    }
+
+    /// The id of `text`, if a name of the story is spelled so.
+    pub fn find_string(tree: *const Tree, text: []const u8) ?StringId {
+        return unit_strings.find_in(tree.strings, tree.string_slots, text);
     }
 
     /// What `name` names in `namespace`, if anything.
@@ -328,6 +335,7 @@ pub fn build(
     const buffers = state.buffers;
     return .{
         .strings = state.strings.strings(),
+        .string_slots = state.buffers.strings.slots,
         .string_map = buffers.string_map[0..buffers.unit_string_starts[imported.units.len]],
         .unit_string_starts = buffers.unit_string_starts,
         .folders = buffers.folders[0..state.folders_count],

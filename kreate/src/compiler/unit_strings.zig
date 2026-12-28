@@ -122,31 +122,39 @@ pub const Builder = struct {
 
     /// The id of `text`, if the table holds it.
     pub fn find(builder: *const Builder, text: []const u8) ?StringId {
-        const slot = builder.slot_of(text);
-        const entry = builder.buffers.slots[slot];
-        if (entry == 0) return null;
-        assert(entry <= builder.strings_count);
-        return @fromBackingInt(entry - 1);
+        return find_in(builder.strings(), builder.buffers.slots, text);
     }
 
-    /// The slot that holds `text`, or the free slot where it would go.
     fn slot_of(builder: *const Builder, text: []const u8) u32 {
-        const slots = builder.buffers.slots;
-        const mask: u32 = @intCast(slots.len - 1);
-        var slot: u32 = @truncate(std.hash.Wyhash.hash(0, text));
-        var probes: u32 = 0;
-        while (probes < slots.len) : (probes += 1) {
-            slot &= mask;
-            const entry = slots[slot];
-            if (entry == 0) return slot;
-            const candidate = builder.strings().get(@fromBackingInt(entry - 1));
-            if (std.mem.eql(u8, candidate, text)) return slot;
-            slot += 1;
-        }
-        // At most half the slots are taken (`slots_for`), so a free one is always found.
-        unreachable;
+        return slot_in(builder.strings(), builder.buffers.slots, text);
     }
 };
+
+/// The id of `text` in `strings`, if they hold it, through the `slots` that indexed them.
+pub fn find_in(strings: Strings, slots: []const u32, text: []const u8) ?StringId {
+    const entry = slots[slot_in(strings, slots, text)];
+    if (entry == 0) return null;
+    assert(entry <= strings.count());
+    return @fromBackingInt(entry - 1);
+}
+
+/// The slot that holds `text`, or the free slot where it would go.
+fn slot_in(strings: Strings, slots: []const u32, text: []const u8) u32 {
+    assert(std.math.isPowerOfTwo(slots.len));
+    const mask: u32 = @intCast(slots.len - 1);
+    var slot: u32 = @truncate(std.hash.Wyhash.hash(0, text));
+    var probes: u32 = 0;
+    while (probes < slots.len) : (probes += 1) {
+        slot &= mask;
+        const entry = slots[slot];
+        if (entry == 0) return slot;
+        const candidate = strings.get(@fromBackingInt(entry - 1));
+        if (std.mem.eql(u8, candidate, text)) return slot;
+        slot += 1;
+    }
+    // At most half the slots are taken (`slots_for`), so a free one is always found.
+    unreachable;
+}
 
 fn check_buffers(buffers: Buffers) void {
     assert(buffers.ends.len >= 1);
