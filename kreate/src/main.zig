@@ -1,18 +1,34 @@
-//! The `kreate` command (spec §11.4). A stub: its commands arrive with the compiler (M2, M3).
+//! The `kreate` command (spec §11.4): the process's arguments, streams and file system,
+//! handed to `cli`.
 
 const std = @import("std");
-const compiler = @import("compiler");
-const runtime = @import("runtime");
+const cli = @import("cli");
 
 pub fn main(init: std.process.Init) !void {
-    comptime {
-        _ = compiler;
-        _ = runtime;
+    const arena = init.arena.allocator();
+    const arguments = try init.minimal.args.toSlice(arena);
+    std.debug.assert(arguments.len >= 1);
+    var out_buffer: [4096]u8 = undefined;
+    var err_buffer: [4096]u8 = undefined;
+    var out_writer = std.Io.File.stdout().writer(init.io, &out_buffer);
+    var err_writer = std.Io.File.stderr().writer(init.io, &err_buffer);
+    const context: cli.Context = .{
+        .io = init.io,
+        .arena = arena,
+        .cwd = std.Io.Dir.cwd(),
+        .out = &out_writer.interface,
+        .err = &err_writer.interface,
+    };
+    // The arguments are sentinel-terminated: the commands take plain slices.
+    var plain: [64][]const u8 = undefined;
+    if (arguments.len - 1 > plain.len) {
+        try context.err.writeAll("kreate: too many arguments\n");
+        try context.err.flush();
+        std.process.exit(@backingInt(cli.Status.usage));
     }
-    var buffer: [256]u8 = undefined;
-    var file_writer = std.Io.File.stderr().writer(init.io, &buffer);
-    const writer = &file_writer.interface;
-    try writer.writeAll("kreate: no commands yet (spec §11.4)\n");
-    try writer.flush();
-    std.process.exit(2);
+    for (arguments[1..], 0..) |argument, index| plain[index] = argument;
+    const status = cli.run(&context, plain[0 .. arguments.len - 1]);
+    try context.out.flush();
+    try context.err.flush();
+    std.process.exit(@backingInt(status));
 }

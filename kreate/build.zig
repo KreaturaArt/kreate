@@ -1,6 +1,6 @@
 //! kreate's package: the modules `kreate` (what a host plays a story with), `compiler`,
-//! `runtime` and `kreate_data`, which share `core`, and the `kreate` command. `zig build ci`
-//! runs everything a change must pass.
+//! `runtime` and `kreate_data`, which share `core`, and the `kreate` command (`cli`).
+//! `zig build ci` runs everything a change must pass.
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -50,6 +50,7 @@ const parts = [_]Part{
         .root = "src/kreate/root.zig",
         .imports = &.{ "core", "kreate_data", "runtime", "compiler" },
     },
+    .{ .name = "cli", .root = "src/cli/root.zig", .imports = &.{ "core", "compiler", "kreate" } },
 };
 
 pub fn build(b: *std.Build) void {
@@ -67,8 +68,10 @@ pub fn build(b: *std.Build) void {
     // the safety checks without the fill, so `ci` runs the tests in both (f9f35a7).
     const test_safe_step = b.step("test-safe", "Run every module's tests in ReleaseSafe");
     for (parts, 0..) |part, index| {
-        // `core` is internal: the other parts import it, packages that depend on kreate don't.
-        const module = if (std.mem.eql(u8, part.name, "core"))
+        // `core` and `cli` are internal: the other parts and the command import them,
+        // packages that depend on kreate don't.
+        const internal = std.mem.eql(u8, part.name, "core") or std.mem.eql(u8, part.name, "cli");
+        const module = if (internal)
             b.createModule(.{ .root_source_file = b.path(part.root), .target = target })
         else
             b.addModule(part.name, .{ .root_source_file = b.path(part.root), .target = target });
@@ -84,10 +87,7 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/main.zig"),
             .target = target,
             .optimize = optimize,
-            .imports = &.{
-                .{ .name = "compiler", .module = modules[part_index("compiler")] },
-                .{ .name = "runtime", .module = modules[part_index("runtime")] },
-            },
+            .imports = &.{.{ .name = "cli", .module = modules[part_index("cli")] }},
         }),
     });
     b.installArtifact(exe);

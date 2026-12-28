@@ -14,6 +14,8 @@ pub const Linked = compiler.story_linked.Linked;
 pub const File = link_module.File;
 pub const Linking = link_module.Linking;
 pub const link = link_module.link;
+/// The alignment of the memory `link` and `Story.init` take.
+pub const alignment_max = link_module.alignment_max;
 pub const link_memory_bytes_before_link = link_module.memory_bytes_before_link;
 const link_module = @import("link.zig");
 pub const state = @import("state.zig");

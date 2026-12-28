@@ -1,0 +1,78 @@
+//! The `kreate` command (spec §11.4.1): each command a function of its arguments, its
+//! output streams and the file system, so a test runs it in process. `main.zig` hands it
+//! the process's.
+//!
+//! A command reads a story's files into an arena the process frees at exit, sizes the link
+//! from them and reserves its memory once (`kreate.link`); nothing allocates after that.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const check_module = @import("check.zig");
+
+pub const Context = @import("context.zig").Context;
+pub const check = check_module.check;
+
+/// Exit statuses: a command that found no error, one that found an error in a story, and
+/// a command line kreate doesn't take.
+pub const Status = enum(u8) { ok = 0, failed = 1, usage = 2 };
+
+const usage =
+    \\usage: kreate COMMAND [ARGUMENTS]
+    \\
+    \\  check [DIR]   import and link the story, report every error and the information list
+    \\
+;
+
+/// The commands of §11.4.1 this build doesn't have yet.
+const later = [_][]const u8{
+    "init", "build", "bind", "test", "play", "watch", "lines", "export", "import", "preview",
+};
+
+/// Runs the command `arguments` name, the program's name left out.
+pub fn run(context: *const Context, arguments: []const []const u8) Status {
+    if (arguments.len == 0) {
+        context.err.writeAll(usage) catch {};
+        return .usage;
+    }
+    const command = arguments[0];
+    if (std.mem.eql(u8, command, "check")) return check(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
+        context.out.writeAll(usage) catch {};
+        return .ok;
+    }
+    for (later) |name| {
+        if (!std.mem.eql(u8, command, name)) continue;
+        context.err.print("kreate: '{s}' isn't in this build yet\n", .{name}) catch {};
+        return .usage;
+    }
+    context.err.print("kreate: no command '{s}'\n{s}", .{ command, usage }) catch {};
+    return .usage;
+}
+
+test {
+    _ = check_module;
+    _ = @import("check_test.zig");
+}
+
+test "a command line kreate doesn't take says how to use it" {
+    var out_buffer: [1024]u8 = undefined;
+    var err_buffer: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&out_buffer);
+    var err: std.Io.Writer = .fixed(&err_buffer);
+    const context: Context = .{
+        .io = std.testing.io,
+        .arena = std.testing.allocator,
+        .cwd = std.Io.Dir.cwd(),
+        .out = &out,
+        .err = &err,
+    };
+    try std.testing.expectEqual(Status.usage, run(&context, &.{}));
+    try std.testing.expectEqual(Status.usage, run(&context, &.{"play"}));
+    try std.testing.expectEqual(Status.usage, run(&context, &.{"jump"}));
+    try std.testing.expectEqual(Status.ok, run(&context, &.{"help"}));
+    try std.testing.expectEqualStrings(usage, out.buffered());
+    assert(err.buffered().len > 0);
+    const said = err.buffered();
+    try std.testing.expect(std.mem.indexOf(u8, said, "'play' isn't in this build yet") != null);
+    try std.testing.expect(std.mem.indexOf(u8, said, "no command 'jump'") != null);
+}
