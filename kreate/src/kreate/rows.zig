@@ -19,6 +19,7 @@ const story_module = @import("story.zig");
 const run_module = @import("run.zig");
 const options = @import("options.zig");
 const variations = @import("variations.zig");
+const resets = @import("resets.zig");
 
 const operators = runtime.operators;
 const evaluate = runtime.evaluate;
@@ -288,10 +289,12 @@ pub fn choose(story: *Story, site: u32) u32 {
     return variations.choose(record, &story.state.sites[site], stream);
 }
 
-/// `@seed_random(n)` seeds every stream (§8.13.2); `@reset` comes with M4.1.9.
+/// `@seed_random(n)` seeds every stream (§8.13.2); `@reset(folder, …)` sets back what the
+/// folders hold (§8.12).
 fn use_builtin(story: *Story, call: BuiltinCall, given: []const Value) Error!void {
     assert(call.arguments == given.len);
     const name = core.builtins.builtins[call.builtin].name;
+    if (std.mem.eql(u8, name, "@reset")) return resets.reset_given(story, given);
     assert(std.mem.eql(u8, name, "@seed_random"));
     assert(given.len == 1);
     if (given[0] != .whole) return error.TypeMismatch;

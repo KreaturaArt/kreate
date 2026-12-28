@@ -18,6 +18,7 @@ const host_module = @import("host.zig");
 const run_module = @import("run.zig");
 const trials = @import("trials.zig");
 const events = @import("events.zig");
+const resets = @import("resets.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -168,6 +169,12 @@ pub const Story = struct {
         return events.happen(story, item, settings, heap, drop_if_busy);
     }
 
+    /// Sets back everything under the folders at `paths` while the story idles (§8.12.4):
+    /// each path a folder's, `map` or `fair.stalls`.
+    pub fn reset(story: *Story, paths: []const []const u8) Error!void {
+        return resets.reset_paths(story, paths);
+    }
+
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         return run_module.step(story);
@@ -229,22 +236,34 @@ pub const Story = struct {
             const declaration = tree.declarations[variable.declaration.to_int()];
             if (declaration.scope != none and
                 tree.declarations[declaration.scope].kind != .character) continue;
-            var heap: Heap = .{ .words = story.starting.buffers.heap };
-            var evaluator: evaluate.Evaluator(StartingEnv) = .init(
-                &story.starting,
-                &heap,
-                story.starting.buffers.stack,
-                story.starting.buffers.ends,
-                limits.evaluation_steps_per_starting_value_max,
-            );
-            const range: evaluate.Range = .{
-                .start = variable.value.start,
-                .count = variable.value.count,
-            };
-            const value = try evaluator.run(range);
-            const kinds = story.linked.variable_kinds;
-            try story.state.store(kinds, @intCast(record), value, &heap);
+            try story.start_value(@intCast(record));
         }
+    }
+
+    /// A folder's or character's variable of record `record` at its starting value, worked
+    /// out on the data as it ships: it reads no state.
+    pub fn start_value(story: *Story, record: u32) Error!void {
+        const variable = story.linked.tables.variables[record];
+        const tree = &story.linked.tree;
+        const declaration = tree.declarations[variable.declaration.to_int()];
+        assert(declaration.scope == none or
+            tree.declarations[declaration.scope].kind == .character);
+        var heap: Heap = .{ .words = story.starting.buffers.heap };
+        var evaluator: evaluate.Evaluator(StartingEnv) = .init(
+            &story.starting,
+            &heap,
+            story.starting.buffers.stack,
+            story.starting.buffers.ends,
+            limits.evaluation_steps_per_starting_value_max,
+        );
+        const range: evaluate.Range = .{
+            .start = variable.value.start,
+            .count = variable.value.count,
+        };
+        const value = try evaluator.run(range);
+        // A reset stores a value of another kind than the one held, as the start does.
+        story.state.held[record] = false;
+        try story.state.store(story.linked.variable_kinds, record, value, &heap);
     }
 
     /// Sets the variable at `path` to `value`, whose text or set has its words in `heap`

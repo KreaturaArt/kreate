@@ -2,6 +2,9 @@
 //! the area a history counts the visits of (spec §6.5.3, §8.3.4), and a declaration's path
 //! (§11.1), which seeds its stream (§8.13.2).
 //!
+//! Each option's and each variation site's folder, which a reset names (§8.12), is its
+//! file's: an option's by its position, a site's by the message or the rows that hold it.
+//!
 //! An option's area is its cue's. One inside an `ask` belongs to the area of the cue whose
 //! rows hold the `ask`, or of the option whose rows do, and asks nest at most
 //! `limits.waiting_asks_max` deep, so that many passes over the options find every one.
@@ -27,14 +30,20 @@ pub const Places = struct {
     cue_areas: []u32,
     /// Each option's area, by its record, or `none` for a side cue's.
     option_areas: []u32,
+    /// Each option's folder, and each variation site's.
+    option_folders: []u32,
+    site_folders: []u32,
 
     pub fn carve(carver: *Carver, linked: *const Linked) Places {
         const tables = &linked.tables;
         const places: Places = .{
             .cue_areas = carver.take(u32, tables.cues.len),
             .option_areas = carver.take(u32, tables.options.len),
+            .option_folders = carver.take(u32, tables.options.len),
+            .site_folders = carver.take(u32, tables.variation_sites.len),
         };
         if (carver.counting) return places;
+        places.find_folders(linked);
         @memset(places.cue_areas, none);
         @memset(places.option_areas, none);
         for (tables.areas, 0..) |area, record| {
@@ -57,6 +66,46 @@ pub const Places = struct {
         return places;
     }
 
+    /// Each option's folder and each variation site's: a site stands in a message, or in
+    /// the rows of a cue, an option or a routine.
+    fn find_folders(places: *const Places, linked: *const Linked) void {
+        const tables = &linked.tables;
+        @memset(places.site_folders, none);
+        for (tables.options, places.option_folders) |option, *folder| {
+            folder.* = folder_of_position(linked, option.position.to_int());
+            places.sites_to(linked, option.rows, folder.*);
+            places.sites_to(linked, option.refusal, folder.*);
+        }
+        for (tables.messages) |message| {
+            const pieces = tables.message_pieces[message.pieces.start..][0..message.pieces.count];
+            for (pieces) |piece| {
+                if (piece.site == none) continue;
+                const folder = folder_of_position(linked, message.position.to_int());
+                places.site_folders[piece.site] = folder;
+            }
+        }
+        const tree = &linked.tree;
+        for (tables.cues) |cue| {
+            places.sites_to(linked, cue.rows, tree.declarations[cue.declaration.to_int()].folder);
+        }
+        for (tables.routines) |routine| {
+            const folder = tree.declarations[routine.declaration.to_int()].folder;
+            places.sites_to(linked, routine.body, folder);
+        }
+        for (places.site_folders) |folder| assert(folder != none);
+    }
+
+    /// Each variation row's site in the code `rows` stands in `folder`.
+    fn sites_to(places: *const Places, linked: *const Linked, rows: CodeRange, folder: u32) void {
+        const tables = &linked.tables;
+        const opcodes = tables.code_opcodes[rows.start..][0..rows.count];
+        const operands = tables.code_operands[rows.start..][0..rows.count];
+        for (opcodes, operands) |byte, operand| {
+            if (byte != @backingInt(Opcode.vary)) continue;
+            places.site_folders[operand] = folder;
+        }
+    }
+
     /// Each option among `offers` stands in `area`.
     fn offer_to(places: *const Places, linked: *const Linked, offers: Range, area: u32) void {
         assert(area != none);
@@ -77,6 +126,24 @@ pub const Places = struct {
         }
     }
 };
+
+/// The folder of the file whose unit holds the position of record `position`: the units'
+/// positions follow one another, so a search halves them.
+fn folder_of_position(linked: *const Linked, position: u32) u32 {
+    const units = linked.units;
+    assert(units.len > 0);
+    var low: u32 = 0;
+    var high: u32 = @intCast(units.len);
+    // The unit is the last one starting at or before `position`.
+    for (0..32) |_| {
+        if (high - low <= 1) break;
+        const middle = low + (high - low) / 2;
+        if (units[middle].positions.start <= position) low = middle else high = middle;
+    } else unreachable;
+    const unit = units[low];
+    assert(position - unit.positions.start < unit.positions.count);
+    return linked.tree.file_folders[unit.file];
+}
 
 /// The names a declaration's path is made of: its folders' from the root's down, then its
 /// scopes', then its own.

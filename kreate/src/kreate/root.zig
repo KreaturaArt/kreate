@@ -3,7 +3,7 @@
 //! variables at their starting values (M4.1.1), the environment that evaluates code on it
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
 //! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
-//! `happen` events, trial runs, barks and the event queue (M4.1.8).
+//! `happen` events, trial runs, barks and the event queue (M4.1.8), and resets (M4.1.9).
 
 const compiler = @import("compiler");
 
@@ -21,6 +21,7 @@ pub const rows = @import("rows.zig");
 pub const variations = @import("variations.zig");
 pub const trials = @import("trials.zig");
 pub const events = @import("events.zig");
+pub const resets = @import("resets.zig");
 
 test {
     _ = state;
@@ -34,6 +35,7 @@ test {
     _ = variations;
     _ = trials;
     _ = events;
+    _ = resets;
     _ = @import("story.zig");
     _ = @import("story_test.zig");
     _ = @import("environment_test.zig");
@@ -45,4 +47,5 @@ test {
     _ = @import("trials_test.zig");
     _ = @import("events_test.zig");
     _ = @import("barks_test.zig");
+    _ = @import("resets_test.zig");
 }

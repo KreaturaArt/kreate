@@ -4,7 +4,7 @@
 //! A pick of a cue's menu ends the step, and its rows begin the next; a fallback taken as
 //! if picked does too, so `step` goes on from it. An `ask` and a waiting use stop a step in
 //! the middle of its rows (rows.zig), which go on after the pick or `resume`: the cues the
-//! step played stay played (§8.4.1.4). `@reset` comes with M4.1.9.
+//! step played stay played (§8.4.1.4).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -63,6 +63,10 @@ pub const Error = output_module.Error || state_module.Error || error{
     NotBarkRow,
     /// `resume` while no use waits (§8.6.4).
     NothingWaits,
+    /// A reset of the folder of the current area during a run (§8.12.3).
+    ResetCurrentArea,
+    /// A host's reset of more folders than §13.1 allows.
+    ResetLimit,
 };
 
 /// The picks one `step` call may take itself, at most: fallbacks taken as if picked, each
