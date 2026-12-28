@@ -1,5 +1,6 @@
-//! kreate's package: the modules `compiler`, `runtime` and `kreate_data`, which share `core`,
-//! and the `kreate` command. `zig build ci` runs everything a change must pass.
+//! kreate's package: the modules `kreate` (what a host plays a story with), `compiler`,
+//! `runtime` and `kreate_data`, which share `core`, and the `kreate` command. `zig build ci`
+//! runs everything a change must pass.
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -43,6 +44,11 @@ const parts = [_]Part{
         .name = "compiler",
         .root = "src/compiler/root.zig",
         .imports = &.{ "core", "kreate_data", "runtime" },
+    },
+    .{
+        .name = "kreate",
+        .root = "src/kreate/root.zig",
+        .imports = &.{ "core", "kreate_data", "runtime", "compiler" },
     },
 };
 

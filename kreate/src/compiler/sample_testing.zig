@@ -48,6 +48,20 @@ pub const Sample = struct {
     text: []const u8,
 };
 
+/// The sample stories: each one's path under `../samples/`, and the stem of its goldens in
+/// `test/stories/`.
+pub const sample_stories = [_]struct { []const u8, []const u8 }{
+    .{ "00_showcase.krt", "00_showcase" },
+    .{ "01_last_ferry.krt", "01_last_ferry" },
+    .{ "02_market_days/02_market_days.krt", "02_market_days" },
+    .{ "03_lighthouse_night/03_lighthouse_night.krt", "03_lighthouse_night" },
+    .{ "story", "story" },
+    .{ "cabin", "cabin" },
+    .{ "stair", "stair" },
+    .{ "road", "road" },
+    .{ "cardgame-workflow", "cardgame-workflow" },
+};
+
 pub const samples_max = 64;
 var samples_text: [256 * 1024]u8 = undefined;
 var samples_paths: [samples_max * 256]u8 = undefined;

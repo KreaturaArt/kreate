@@ -173,17 +173,7 @@ test "the story-wide limits on declarations: enums" {
 }
 
 /// Each sample story, by the path the walk takes, and its golden files' stem.
-pub const sample_stories = [_]struct { []const u8, []const u8 }{
-    .{ "00_showcase.krt", "00_showcase" },
-    .{ "01_last_ferry.krt", "01_last_ferry" },
-    .{ "02_market_days/02_market_days.krt", "02_market_days" },
-    .{ "03_lighthouse_night/03_lighthouse_night.krt", "03_lighthouse_night" },
-    .{ "story", "story" },
-    .{ "cabin", "cabin" },
-    .{ "stair", "stair" },
-    .{ "road", "road" },
-    .{ "cardgame-workflow", "cardgame-workflow" },
-};
+pub const sample_stories = @import("sample_testing.zig").sample_stories;
 
 var golden_buffer: [256 * 1024]u8 = undefined;
 

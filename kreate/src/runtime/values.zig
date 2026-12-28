@@ -78,7 +78,8 @@ pub const Set = struct { start: u32, words: u32 };
 /// A value in a data file's document, and its type in the file's schema.
 pub const Node = struct { data_file: u32, node: u32, type: u32 };
 
-fn words_for(bytes: u32) u32 {
+/// The heap words a text of `bytes` takes.
+pub fn words_for(bytes: u32) u32 {
     return (bytes + 7) / 8;
 }
 

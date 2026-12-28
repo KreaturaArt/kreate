@@ -38,6 +38,9 @@ pub const linked_image = @import("linked_image.zig");
 pub const linked_image_checks = @import("linked_image_checks.zig");
 pub const story_starting = @import("story_starting.zig");
 pub const story_dump = @import("story_dump.zig");
+pub const memory_carver = @import("memory_carver.zig");
+/// The sample stories, for the tests of the modules that build on this one.
+pub const sample_testing = @import("sample_testing.zig");
 
 comptime {
     _ = core.limits;
