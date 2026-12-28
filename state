@@ -7,7 +7,6 @@ cursor 1798426378
 lastrun 1798457684
 listed 1798457684
 full 1798457684
-pending 4fcea88c-3bfd-4660-ad4e-591d5700dde8 1798457804 github-actions[bot] 41898282
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -2036,6 +2035,14 @@ issue 852b0bbc-b8b3-4292-aaf3-0d0befb1e3a6 192 7331024818
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798457804 0
+issue 4fcea88c-3bfd-4660-ad4e-591d5700dde8 193 7331025008
+ title 814a4d09c62c559fbcb52b38cff4db96
+ body 1298a3bc635da9f444f336ba3c9804b5
+ state open
+ labels compiler status:backlog
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1798457805 0
 ms 265486ac-a921-44a7-b2a6-1aa34c5104fb 6 Translation 12357d832e7933ca4269dd0f377f59f4 - open
 ms 2b01f141-247c-40ec-985a-ee001391d881 7 tree-sitter-kreate 6dd645b690967c462582127950fa0776 - open
 ms 4f1118b0-7df3-4c39-9752-f37283fae040 3 Language%20server 8f7158eeca4d5a3338ac16fcff2960ba - open
