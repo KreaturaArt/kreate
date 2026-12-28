@@ -1,0 +1,78 @@
+> seed 11
+> level map
+> happen attempt_begins
+= started
+hollis [Hollis] (leaning) : Sit. Three candles, one road. Let's see how far you get. #title: The Wax Road #author: kreate samples
+= ran out in attempt_begins
+> happen node_entered kind=.event
+= barked
+hollis [Hollis] (dry) : Walk on, walk on.
+> start map.ferry
+A ferryman waits at a black river, his lantern hung from the prow.
+= menu
+  1. Pay the ferryman (10 gold)
+  2. Swim across (lose 1 candle)
+> pick 1
+= use apply(pay_ferryman)
+= waiting apply(pay_ferryman)
+> resume
+He rows without a word.
+= finished
+> function affords = false
+> start map.ferry
+A ferryman waits at a black river, his lantern hung from the prow.
+= menu
+  1. (greyed) Pay the ferryman (10 gold)
+  2. Swim across (lose 1 candle)
+> pick 1
+You count your coins twice. Not enough.
+= menu
+  1. (greyed) Pay the ferryman (10 gold)
+  2. Swim across (lose 1 candle)
+> pick 2
+= use apply(swim_across)
+= waiting apply(swim_across)
+> resume
+The cold takes your breath, and one of your candles.
+= finished
+> level table
+> happen fight_begins opening=.stoat
+= started
+= use hollis_places()
+hollis [Hollis] (leaning) : My turn first. Always.
+= waiting hollis_places()
+> resume
+hollis [Hollis] (amused) : Stoat. Mind its teeth.
+= ran out in fight_begins
+> happen card_sacrificed spent=.owl
+= barked
+hollis [Hollis] (leaning) : Blood for the board. Every card you spend pays for a stronger one.
+> happen card_sacrificed spent=.moth
+= barked
+hollis [Hollis] (dry) : The board drinks.
+> happen attempt_lost
+= started
+hollis [Hollis] (hushed) : The last candle is out. Sit a while. We start again when you're ready.
+= ran out in attempt_lost
+> happen attempt_begins
+= started
+hollis [Hollis] (amused) : Back again. Attempt number 2. The wax remembers you.
+= ran out in attempt_begins
+> level map
+> start map.moth_glade
+Moths circle a lantern hung from a dead branch. One of them glows.
+= menu
+  1. Take the lantern down
+  2. Sell the lantern to a passer-by (15 gold)
+  3. Leave it burning
+> pick 1
+= use apply(take_lantern_moth)
+= waiting apply(take_lantern_moth)
+> resume
+The glowing moth settles on your deck.
+You hold 1 lantern moth now.
+= finished
+> level table
+> happen card_sacrificed spent=.lantern_moth
+= barked
+hollis [Hollis] (hushed) : Put out the light, then. See how you play in the dark.

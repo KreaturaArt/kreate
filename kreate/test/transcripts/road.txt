@@ -1,0 +1,34 @@
+> seed 5
+> level trail
+> happen run_begins
+= started
+cartographer [The Cartographer] (warm) : A blank map. My favourite kind. #title: The Salt Road #author: kreate samples
+= ran out in run_begins
+> happen node_entered kind=.event
+= barked
+cartographer [The Cartographer] (dry) : Mm.
+> start trail.toll_bridge
+A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
+= menu
+  1. Pay the toll (15 gold)
+  2. Climb down and wade across (lose 6 HP)
+> pick 1
+= use apply(pay_toll)
+= waiting apply(pay_toll)
+> resume
+She nods you across without looking up.
+= finished
+> happen card_sacrificed spent=.eel
+= barked
+cartographer [The Cartographer] (intrigued) : You gave one up to play another. I'll draw it as a tiny grave.
+> happen card_sacrificed spent=.crab
+= barked
+cartographer [The Cartographer] (dry) : Farewell, Crab.
+> happen run_lost
+= started
+cartographer [The Cartographer] (warm) : The road ends here, this time. I'll keep the map.
+= ran out in run_lost
+> happen run_begins
+= started
+cartographer [The Cartographer] (dry) : Again? I'll sharpen the pencil.
+= ran out in run_begins

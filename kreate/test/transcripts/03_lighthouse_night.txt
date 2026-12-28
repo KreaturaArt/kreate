@@ -1,0 +1,27 @@
+> seed 4
+> start lighthouse
+The storm had been building since noon. Mara had gone up to the lamp hours ago. #scene: intro
+The kitchen. #location: kitchen
+= menu
+  1. Take the oil can
+  2. Read the logbook
+> pick 1
+It sloshed, half full.
+The kitchen. #location: kitchen
+= menu
+  1. Read the logbook
+> pick 1
+Mara's hand: lamp lit at dusk, every night for eleven years.
+The kitchen, loud with rain against the shutters. #location: kitchen
+= menu
+  1. Read the logbook
+> pick 1
+Tonight's entry was blank.
+The kitchen, loud with rain against the shutters. #location: kitchen
+= menu
+  1. Read the logbook
+> pick 1
+I closed the logbook.
+The kitchen. #location: kitchen
+= menu
+  1. Read the logbook

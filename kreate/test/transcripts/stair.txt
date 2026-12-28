@@ -1,0 +1,75 @@
+> seed 11
+> happen attempt_begins
+= started
+morrow [Old Morrow] (kind) : Mind the steps. The water rises every night. #title: The Drowned Stair #author: kreate samples
+= menu
+  1. Take the Lantern Glass
+  2. Take the Salt Charm
+> pick 1
+= use give_relic(lantern_glass)
+= finished
+> level shallows
+> function hp = 5
+> start shallows.sunken_chapel
+Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+= menu
+  1. (greyed) Reach into the water (lose 7 HP)
+  2. Pray, and leave the altar alone
+> pick 1
+Your hands shake. You are too weak to reach that deep.
+= menu
+  1. (greyed) Reach into the water (lose 7 HP)
+  2. Pray, and leave the altar alone
+> pick 2
+= use heal(5)
+The water stills. You feel a little warmer.
+= finished
+> function gold = 10
+> start shallows.wager_pit
+Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+= menu
+  1. 'What's the wager?'
+  2. Walk past
+> pick 1
+'What's the wager?'
+'Fight my brutes. Win, and I double your stake.'
+= menu
+  1. (greyed) Stake 35 gold and climb down
+  2. Decline
+> pick 2
+'Cowards are welcome to watch.'
+= finished
+> function gold = 99
+> start shallows.wager_pit
+Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+= menu
+  1. 'What's the wager?'
+  2. Walk past
+> pick 1
+'What's the wager?'
+'Fight my brutes. Win, and I double your stake.'
+= menu
+  1. Stake 35 gold and climb down
+  2. Decline
+> pick 1
+= use pay_gold(35)
+= use fight(pit_brutes)
+= waiting fight(pit_brutes)
+> function won_fight = true
+> resume
+= use gain_gold(70)
+The crowd roars. She counts out 70 gold without a smile.
+= finished
+> happen attempt_ended reached=2
+= started
+= ran out in attempt_over
+> happen attempt_begins
+= started
+morrow [Old Morrow] (proud) : You reached the second flight last time. Take more light.
+= menu
+  1. Take the Lantern Glass
+  2. Take the Salt Charm
+  3. Take a purse of 100 gold
+> pick 3
+= use gain_gold(100)
+= finished

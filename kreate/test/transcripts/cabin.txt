@@ -1,0 +1,57 @@
+> seed 3
+> level table
+> happen attempt_begins
+= started
+keeper [The Keeper] (leaning) : Sit. We'll play a game of cards. #title: The Cabin Table #author: kreate samples
+= ran out in new_attempt
+> happen round_begins
+= started
+= use keeper_places(adder)
+keeper [The Keeper] (leaning) : My turn first. Always.
+= waiting keeper_places(adder)
+> resume
+keeper [The Keeper] (dry) : Adder. Mind its bite. {7-21 shake}
+= ran out in board_opening
+> happen sacrificed spent=.hare
+= barked
+keeper [The Keeper] (leaning) : Blood for the board. Every card you spend pays for a stronger one. {21-41 ember}
+> happen sacrificed spent=.moth
+= barked
+wick [Wick] (pleading) : Not me! Not again!
+> happen reached_embers
+= started
+Three strangers sit around the embers. They eye your deck. #sound: embers_crackle #mood: dim
+They seem friendly enough.
+= menu
+  1. Let a card warm itself by the fire
+  2. Walk on
+> pick 1
+= use choose_card(warm)
+= waiting choose_card(warm)
+> set chosen = .hare
+> resume
+= use strengthen(hare)
+Hare comes back stronger.
+You hold 1 hare now.
+= menu
+  1. Walk on
+> pick 1
+= finished
+> happen player_lost
+= started
+= use name_keepsake()
+keeper [The Keeper] (leaning) : Your candles are out. But you may leave something of yourself behind. #mood: dark
+= waiting name_keepsake()
+> set keepsake_name = "Old Tom"
+> resume
+= use add_keepsake("Old Tom")
+keeper [The Keeper] : Old Tom. A fine name for a card that remembers you. {9-20 shake}
+= ran out in keeper_after_loss
+> happen attempt_begins
+= started
+keeper [The Keeper] (dry) : Back again. They always come back.
+keeper [The Keeper] : Your keepsake waits in the deck: Old Tom.
+= ran out in new_attempt
+> happen sacrificed spent=.raven
+= barked
+keeper [The Keeper] (dry) : A fair price.

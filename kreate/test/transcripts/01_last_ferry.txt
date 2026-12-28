@@ -1,0 +1,50 @@
+> seed 2
+> start harbour
+The wind came off the water in long, cold breaths. #title: The Last Ferry #author: kreate design samples #scene: harbour #mood: cold
+The last ferry of the day rocked at the end of the pier, ropes creaking.
+A clerk sat behind the glass of the ticket booth.
+= menu
+  1. Knock on the glass
+  2. Walk along the pier first
+> pick 1
+I knocked. The clerk looked up from a crossword. #sfx: knock
+'One crossing?' she said, not quite a question.
+= menu
+  1. 'One ticket.'
+  2. 'Is it always this empty?'
+> pick 1
+'One ticket,' I said, 'to the island.'
+'Return?'
+= menu
+  1. 'No.'  \
+  2. 'I don't know yet.'
+> pick 1
+'No.'  \
+I didn't explain.
+She raised an eyebrow,  \
+slid a paper ticket under the glass.
+The ticket was still warm from the printer. #item: ticket
+I hadn't even looked around. The gangway creaked under my feet. #scene: boarding
+= menu
+  1. Stand at the rail
+  2. Go below
+> pick 1
+The mainland shrank to a line of lights.
+= menu
+  1. Go below
+  2. Watch the island come closer
+> pick 1
+The cabin smelled of diesel and wet wool. A few passengers dozed.
+= menu
+  1. Sit down
+  2. Go back up
+> pick 1
+I sat, and must have slept.
+The engines dropped to a murmur.  \
+I had missed most of the crossing.
+The ferry bumped against the island pier.
+= menu
+  1. Step ashore
+  2. Stay on board
+> pick 1
+= finished

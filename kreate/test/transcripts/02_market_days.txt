@@ -1,0 +1,83 @@
+> seed 3
+> start morning
+= use play_sound("bell")
+The church bell rang. #scene: morning
+The first morning of the fair. I hung the sign: Wren's Spice Stall.
+The square was still empty.
+Ned the sailor drifted over from the next stall. #customer: ned
+= menu
+  1. Show the saffron
+  2. Offer a discount
+  3. Sell the pepper for 4
+  4. Wait
+> pick 1
+I weighed out 2 measures on the brass scale: 3 ounces.
+'Saffron,' I said. 'Two measures for 8 coins.'
+= menu
+  1. Offer a discount
+  2. Sell the saffron for 8
+  3. Wait
+> pick 1
+'For you? 6 coins.'
+= menu
+  1. Sell the saffron for 6
+  2. Wave Ned the sailor on
+  3. Wait
+> pick 1
+Ned the sailor paid and left. #coins: 26
+Lady Ash wandered up to the stall. #customer: lady_ash
+= menu
+  1. Sell the pepper for 4
+  2. Wave Lady Ash on
+  3. Wait
+> pick 1
+= use play_sound("bell")
+Lady Ash paid and left. #coins: 30
+Day 1: 30 coins. #scene: evening
+Not bad.
+On average I had made 10 a day.
+I bought more spices from the wholesaler.
+The church bell rang again. #scene: morning
+Day 2. The sign swung in the breeze.
+A few early stalls were already open.
+It was warm, and people were in a spending mood.
+Pip marched straight up to me. #customer: pip
+= menu
+  1. Wave Pip on
+  2. Wait
+> pick 1
+Pip shrugged and walked off.
+Lady Ash drifted over from the next stall. #customer: lady_ash
+= menu
+  1. Sell the pepper for 5
+  2. Wait
+> pick 1
+= use play_sound("bell")
+Lady Ash paid and left. #coins: 35
+Day 2: 35 coins. #scene: evening
+A good day's work.
+On average I had made 7 a day.
+I bought more spices from the wholesaler.
+The church bell rang again. #scene: morning
+The last morning. The sign had faded in the sun.
+The square was full before I had even unpacked.
+Ned the sailor wandered up to the stall. #customer: ned
+= menu
+  1. Sell the pepper for 6
+  2. Wait
+> pick 1
+Ned the sailor paid and left. #coins: 41
+Lady Ash marched straight up to me. #customer: lady_ash
+= menu
+  1. Sell the pepper for 6
+  2. Wait
+> pick 1
+Lady Ash paid and left. #coins: 47
+Day 3: 47 coins. #scene: evening
+A good day's work.
+On average I had made 9 a day.
+I bought more spices from the wholesaler.
+The fair closed with my name on everyone's lips. Best customer: nobody.
+Bonus for loyalty: 15 coins. (Turns taken: 8.)
+I had barely haggled at all.
+= finished

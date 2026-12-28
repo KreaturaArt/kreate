@@ -5,6 +5,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const compiler = @import("compiler");
+const runtime = @import("runtime");
 const story_module = @import("story.zig");
 const output_module = @import("output.zig");
 
@@ -103,7 +104,7 @@ pub fn transcript(
     var text: std.Io.Writer.Allocating = .init(arena);
     const writer = &text.writer;
     const area = story.find_area(area_path) orelse return error.TestUnexpectedResult;
-    const heap: @import("runtime").values.Heap = .{ .words = &.{} };
+    const heap: runtime.values.Heap = .{ .words = &.{} };
     story.start(area, &.{}, &heap) catch |failure| {
         try write_failure(story, writer, failure);
         return text.written();
@@ -194,15 +195,37 @@ fn write_use(story: *const Story, writer: *std.Io.Writer) !void {
     const tree = &story.linked.tree;
     const declaration = story.linked.tables.routines[use.routine].declaration.to_int();
     try writer.print("= waiting {s}(", .{tree.strings.get(tree.declarations[declaration].name)});
-    for (use.arguments, 0..) |argument, place| {
+    try write_arguments(story, writer, use.arguments, use.heap);
+    try writer.writeAll(")\n");
+}
+
+/// A use's `arguments`, their texts and sets with their words in `heap`, between commas:
+/// each as it prints, a text in quotes.
+pub fn write_arguments(
+    story: *const Story,
+    writer: *std.Io.Writer,
+    arguments: []const runtime.values.Value,
+    heap: *const runtime.values.Heap,
+) !void {
+    var heap_copy = heap.*;
+    const context: runtime.operators.Context = .{
+        .heap = &heap_copy,
+        .enums = &story.starting.enums_table,
+    };
+    for (arguments, 0..) |argument, place| {
         if (place > 0) try writer.writeAll(", ");
         switch (argument) {
-            .whole => |whole| try writer.print("{d}", .{whole}),
-            .text => |text| try writer.print("\"{s}\"", .{use.heap.text_bytes(text)}),
+            .text => |text| try writer.print("\"{s}\"", .{heap.text_bytes(text)}),
+            .whole, .decimal, .truth, .set => {
+                // A printed value is bounded by its own writer's end.
+                var buffer: [256]u8 = undefined;
+                var printed: std.Io.Writer = .fixed(&buffer);
+                try runtime.operators.write_value(context, &printed, argument);
+                try writer.writeAll(printed.buffered());
+            },
             else => try writer.print("{t}", .{argument}),
         }
     }
-    try writer.writeAll(")\n");
 }
 
 /// `= menu`, then each option offered, `  1. Title #tag`, greyed ones marked.

@@ -1,0 +1,22 @@
+> seed 1
+> start stall
+= use play_sound("bell")
+wren [Wren] (sharp) : You're late. Spices? #title: Saffron at Dusk #scene: market
+The stall smelled of saffron.
+You had 20 coins.
+She weighed out 2 measures.
+= menu
+  1. Saffron, please \
+  2. Haggle again
+> pick 2
+= menu
+  1. Walk on {quietly}
+> pick 1
+The crowd swirled past, smelling of pepper.
+= ran out in square
+> start stall
+= menu
+  1. Walk on {quietly}
+> pick 1
+The crowd swirled past, smelling of pepper.
+= ran out in square
