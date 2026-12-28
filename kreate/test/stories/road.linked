@@ -158,14 +158,14 @@ cues 12
   10 decl 31 "stranger" conditions 0+0 offers 4+2 rows code 70+2
   11 decl 33 "fire" conditions 0+0 offers 6+2 rows code 76+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 3+1 title message 15 refusal code 59+1 rows code 60+3
-  1 unnamed at 19:5 title conditions 0+0 title message 18 rows code 63+3
-  2 unnamed at 31:5 title conditions 0+0 title message 21 rows code 67+3
-  3 unnamed at 34:5 title conditions 0+0 title message 23
-  4 unnamed at 46:5 title conditions 0+0 title message 26 rows code 72+3
-  5 unnamed at 49:5 title conditions 0+0 title message 28
-  6 unnamed at 59:5 title conditions 0+0 title message 30 rows code 77+2
-  7 unnamed at 61:5 title conditions 0+0 title message 31
+  0 unnamed at 14:5 title refusal conditions 3+1 title message 15 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 59+1 rows code 60+3
+  1 unnamed at 19:5 title conditions 0+0 title message 18 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 63+3
+  2 unnamed at 31:5 title conditions 0+0 title message 21 source "? Take the coin" rows code 67+3
+  3 unnamed at 34:5 title conditions 0+0 title message 23 source "? Leave it"
+  4 unnamed at 46:5 title conditions 0+0 title message 26 source "? Let her take one card" rows code 72+3
+  5 unnamed at 49:5 title conditions 0+0 title message 28 source "? Keep your deck closed"
+  6 unnamed at 59:5 title conditions 0+0 title message 30 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 77+2
+  7 unnamed at 61:5 title conditions 0+0 title message 31 source "? Walk on"
 asks 0
 offers 8
   0 option 0
@@ -290,8 +290,8 @@ notes 2
   0 "Draws the map as the player walks it. Curious, a little smug, fond of the player."
   1 "Plays once per profile: the first rest site the player ever reaches."
 variation sites 2
-  0 @shuffle choices 2
-  1 @shuffle choices 2
+  0 @shuffle choices 2 holder decl 15 "fight"
+  1 @shuffle choices 2 holder decl 17 "elsewhere"
 code 79
   0 integer 0
   1 load path 0

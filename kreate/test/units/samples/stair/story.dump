@@ -1,6 +1,6 @@
 unit "story.krt"
 source 4810 bytes, hash 0xe460c14ea38e882a
-strings 50
+strings 53
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -51,6 +51,9 @@ strings 50
   47 "Down again. Take what you need."
   48 "Take the "
   49 "Take a purse of 100 gold"
+  50 "? Take the {relics.lantern_glass.name}"
+  51 "? Take the {relics.salt_charm.name}"
+  52 "? Take a purse of 100 gold"
 positions 75
   0 43:5 @2472
   1 44:5 @2489
@@ -216,9 +219,9 @@ cues 2
   0 decl 28 "greets" conditions 0+0 offers 0+3 rows code 13+22
   1 decl 32 "record" again conditions 0+0 offers 0+0 rows code 48+2
 options 3
-  0 unnamed at 94:5 title conditions 0+0 title message 6 rows code 35+3
-  1 unnamed at 97:5 title conditions 0+0 title message 7 rows code 38+3
-  2 unnamed at 100:5 title conditions 0+1 title message 8 rows code 44+3
+  0 unnamed at 94:5 title conditions 0+0 title message 6 source "? Take the {relics.lantern_glass.name}" rows code 35+3
+  1 unnamed at 97:5 title conditions 0+0 title message 7 source "? Take the {relics.salt_charm.name}" rows code 38+3
+  2 unnamed at 100:5 title conditions 0+1 title message 8 source "? Take a purse of 100 gold" rows code 44+3
 asks 0
 offers 3
   0 option 0

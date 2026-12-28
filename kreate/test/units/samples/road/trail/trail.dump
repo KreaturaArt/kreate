@@ -1,6 +1,6 @@
 unit "trail/trail.krt"
 source 1944 bytes, hash 0xb96efc3e4b9a5f02
-strings 43
+strings 51
   0 ""
   1 "trail/trail.krt"
   2 "toll_bridge"
@@ -31,19 +31,27 @@ strings 43
   27 "Climb down and wade across (lose "
   28 " HP)"
   29 "The water is colder than it looked."
-  30 "A shrine stands knee-deep in the tide. A single coin rests on the altar."
-  31 "Take the coin"
-  32 "It is warm, as if someone had just held it."
-  33 "Leave it"
-  34 "A stranger at a fold-out table asks to see your deck."
-  35 "intrigued"
-  36 "Careful. She reads cards. Sometimes she keeps one."
-  37 "Let her take one card"
-  38 "She slips it into her sleeve. Something heavier lands in your pack."
-  39 "Keep your deck closed"
-  40 "Embers glow under a ring of stones."
-  41 "Rest by the fire (heal "
-  42 "Walk on"
+  30 "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)"
+  31 "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)"
+  32 "A shrine stands knee-deep in the tide. A single coin rests on the altar."
+  33 "Take the coin"
+  34 "It is warm, as if someone had just held it."
+  35 "Leave it"
+  36 "? Take the coin"
+  37 "? Leave it"
+  38 "A stranger at a fold-out table asks to see your deck."
+  39 "intrigued"
+  40 "Careful. She reads cards. Sometimes she keeps one."
+  41 "Let her take one card"
+  42 "She slips it into her sleeve. Something heavier lands in your pack."
+  43 "Keep your deck closed"
+  44 "? Let her take one card"
+  45 "? Keep your deck closed"
+  46 "Embers glow under a ring of stones."
+  47 "Rest by the fire (heal "
+  48 "Walk on"
+  49 "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)"
+  50 "? Walk on"
 positions 51
   0 9:6 @484
   1 11:5 @508
@@ -135,14 +143,14 @@ cues 4
   2 decl 5 "stranger" conditions 0+0 offers 4+2 rows code 17+2
   3 decl 7 "fire" conditions 0+0 offers 6+2 rows code 23+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 0+1 title message 1 refusal code 6+1 rows code 7+3
-  1 unnamed at 19:5 title conditions 0+0 title message 4 rows code 10+3
-  2 unnamed at 31:5 title conditions 0+0 title message 7 rows code 14+3
-  3 unnamed at 34:5 title conditions 0+0 title message 9
-  4 unnamed at 46:5 title conditions 0+0 title message 12 rows code 19+3
-  5 unnamed at 49:5 title conditions 0+0 title message 14
-  6 unnamed at 59:5 title conditions 0+0 title message 16 rows code 24+2
-  7 unnamed at 61:5 title conditions 0+0 title message 17
+  0 unnamed at 14:5 title refusal conditions 0+1 title message 1 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 6+1 rows code 7+3
+  1 unnamed at 19:5 title conditions 0+0 title message 4 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 10+3
+  2 unnamed at 31:5 title conditions 0+0 title message 7 source "? Take the coin" rows code 14+3
+  3 unnamed at 34:5 title conditions 0+0 title message 9 source "? Leave it"
+  4 unnamed at 46:5 title conditions 0+0 title message 12 source "? Let her take one card" rows code 19+3
+  5 unnamed at 49:5 title conditions 0+0 title message 14 source "? Keep your deck closed"
+  6 unnamed at 59:5 title conditions 0+0 title message 16 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 24+2
+  7 unnamed at 61:5 title conditions 0+0 title message 17 source "? Walk on"
 asks 0
 offers 8
   0 option 0

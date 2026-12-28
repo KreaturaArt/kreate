@@ -227,13 +227,13 @@ cues 12
   10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 113+1
   11 decl 45 "remark" conditions 0+0 offers 0+0 rows code 114+11
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 38+1 rows code 39+3
-  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 42+3
-  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 51+4
-  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 55+2
-  4 unnamed at 81:5 title conditions 0+0 title message 17
-  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 63+6
-  6 unnamed at 95:5 title conditions 0+0 title message 21
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 38+1 rows code 39+3
+  1 unnamed at 60:5 title conditions 0+0 title message 10 source "? Swim across (lose {lost(.swim_across)})" rows code 42+3
+  2 unnamed at 75:5 title conditions 0+0 title message 13 source "? Take the lantern down" rows code 51+4
+  3 unnamed at 79:5 title conditions 0+0 title message 16 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 55+2
+  4 unnamed at 81:5 title conditions 0+0 title message 17 source "? Leave it burning"
+  5 unnamed at 92:5 title conditions 0+0 title message 20 source "? Rest by the fire" rows code 63+6
+  6 unnamed at 95:5 title conditions 0+0 title message 21 source "? Walk on"
 asks 0
 offers 7
   0 option 0
@@ -390,10 +390,10 @@ notes 3
   1 "player's losses. Speaks softly; never wastes a word."
   2 "The first sacrifice of the profile, whatever the card."
 variation sites 4
-  0 @shuffle choices 2
-  1 @shuffle choices 2
-  2 @stopping choices 2
-  3 @shuffle choices 3
+  0 @shuffle choices 2 holder decl 15 "fight"
+  1 @shuffle choices 2 holder decl 17 "elsewhere"
+  2 @stopping choices 2 holder decl 39 "deal"
+  3 @shuffle choices 3 holder decl 45 "remark"
 code 125
   0 integer 40
   1 integer 3

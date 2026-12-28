@@ -642,59 +642,59 @@ cues 36
   35 decl 124 "counter" conditions 0+0 offers 53+3
 options 54
   0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3 rows code 15+3
-  1 unnamed at 55:9 title conditions 0+0 title message 5
+  1 unnamed at 55:9 title conditions 0+0 title message 5 source "? Leave it"
   2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29 rows code 43+1
-  3 unnamed at 134:21 title conditions 0+0 title message 31 rows code 44+1
-  4 unnamed at 128:13 title conditions 0+0 title message 27 rows code 45+3
-  5 unnamed at 138:13 title conditions 0+0 title message 34
+  3 unnamed at 134:21 title conditions 0+0 title message 31 source "? Say nothing" rows code 44+1
+  4 unnamed at 128:13 title conditions 0+0 title message 27 source "? Ask if he'll come tonight" rows code 45+3
+  5 unnamed at 138:13 title conditions 0+0 title message 34 source "? Change the subject"
   6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35 rows code 50+1
   7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37 rows code 53+1
   8 unnamed at 149:13 conditions 0+0 rows code 54+1
   9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15 refusal code 68+1 rows code 69+20
   10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20 rows code 93+12
-  11 unnamed at 121:5 title conditions 0+0 title message 23 rows code 105+1
-  12 unnamed at 125:5 once title conditions 0+0 title message 25 rows code 106+3
-  13 unnamed at 153:5 title conditions 0+0 title message 40 rows code 109+2
-  14 unnamed at 174:9 title conditions 0+0 title message 47 rows code 111+2
-  15 unnamed at 177:9 title conditions 0+0 title message 50 rows code 113+2
-  16 unnamed at 180:9 title conditions 0+0 title message 53 rows code 115+3
-  17 unnamed at 210:5 once title conditions 0+0 title message 63 rows code 146+5
-  18 unnamed at 214:5 again title conditions 7+1 title message 65 rows code 152+1
-  19 unnamed at 218:5 title conditions 0+0 title message 67 rows code 153+1
+  11 unnamed at 121:5 title conditions 0+0 title message 23 source "? Ask what's on tonight" rows code 105+1
+  12 unnamed at 125:5 once title conditions 0+0 title message 25 source "? Ask about her brother" rows code 106+3
+  13 unnamed at 153:5 title conditions 0+0 title message 40 source "? Leave" rows code 109+2
+  14 unnamed at 174:9 title conditions 0+0 title message 47 source "? Side with Fenn" rows code 111+2
+  15 unnamed at 177:9 title conditions 0+0 title message 50 source "? Side with Ada" rows code 113+2
+  16 unnamed at 180:9 title conditions 0+0 title message 53 source "? Watch" rows code 115+3
+  17 unnamed at 210:5 once title conditions 0+0 title message 63 source "? Ask about the permit" rows code 146+5
+  18 unnamed at 214:5 again title conditions 7+1 title message 65 source "? Ask if the gate is closing" rows code 152+1
+  19 unnamed at 218:5 title conditions 0+0 title message 67 source "? Leave" rows code 153+1
   20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72 rows code 154+1
-  21 unnamed at 245:17 once title conditions 0+0 title message 74 rows code 155+1
-  22 unnamed at 238:9 title conditions 8+1 title message 70 rows code 159+6
-  23 unnamed at 248:9 title conditions 0+0 title message 76
+  21 unnamed at 245:17 once title conditions 0+0 title message 74 source "? Clap" rows code 155+1
+  22 unnamed at 238:9 title conditions 8+1 title message 70 source "? Pay two coins for the show" rows code 159+6
+  23 unnamed at 248:9 title conditions 0+0 title message 76 source "? Not now"
   24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 197+1
   25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 200+1
   26 unnamed at 300:17 conditions 0+0 rows code 201+1
-  27 unnamed at 289:9 once title conditions 0+0 title message 87 rows code 202+4
-  28 unnamed at 292:9 title conditions 0+0 title message 90 rows code 206+1
-  29 unnamed at 303:9 title conditions 0+0 title message 96
-  30 unnamed at 325:9 once title conditions 12+1 title message 99 rows code 226+3
-  31 unnamed at 329:9 once title conditions 13+1 title message 101 rows code 232+3
-  32 unnamed at 333:9 title conditions 0+0 title message 103
-  33 unnamed at 48:13 title conditions 0+0 title message 113 rows code 251+5
-  34 unnamed at 52:13 title conditions 0+0 title message 115
+  27 unnamed at 289:9 once title conditions 0+0 title message 87 source "? Ask for your fortune" rows code 202+4
+  28 unnamed at 292:9 title conditions 0+0 title message 90 source "? Ask about the lanterns" rows code 206+1
+  29 unnamed at 303:9 title conditions 0+0 title message 96 source "? Leave"
+  30 unnamed at 325:9 once title conditions 12+1 title message 99 source "? Give Pip your lantern" rows code 226+3
+  31 unnamed at 329:9 once title conditions 13+1 title message 101 source "? Give Pip your ribbon" rows code 232+3
+  32 unnamed at 333:9 title conditions 0+0 title message 103 source "? Say goodbye"
+  33 unnamed at 48:13 title conditions 0+0 title message 113 source "? Can I come along?" rows code 251+5
+  34 unnamed at 52:13 title conditions 0+0 title message 115 source "? Never mind."
   35 decl 69 "ferry" at 42:5 title conditions 0+0 title message 111 rows code 272+3
   36 decl 70 "bought_ticket" at 58:5 once title conditions 14+1 title message 117 rows code 278+14
-  37 unnamed at 67:5 once title conditions 15+1 title message 120 rows code 295+1
-  38 unnamed at 74:5 title conditions 0+0 title message 122 rows code 296+9
+  37 unnamed at 67:5 once title conditions 15+1 title message 120 source "? Show the gull feather" rows code 295+1
+  38 unnamed at 74:5 title conditions 0+0 title message 122 source "? Leave" rows code 296+9
   39 decl 74 "wave" at 38:9 again title conditions 0+0 title message 127 rows code 310+1
   40 decl 76 "asked_tip" at 48:9 once title conditions 0+0 title message 130 rows code 313+1
-  41 unnamed at 74:5 title conditions 0+0 title message 143 rows code 339+1
-  42 unnamed at 77:5 title conditions 0+0 title message 144 rows code 340+3
-  43 unnamed at 102:9 title conditions 0+0 title message 149 rows code 343+3
-  44 unnamed at 106:9 title conditions 0+0 title message 151 rows code 346+3
-  45 unnamed at 110:9 title conditions 0+0 title message 153 rows code 349+3
+  41 unnamed at 74:5 title conditions 0+0 title message 143 source "? Look around" rows code 339+1
+  42 unnamed at 77:5 title conditions 0+0 title message 144 source "? Leave the market" rows code 340+3
+  43 unnamed at 102:9 title conditions 0+0 title message 149 source "? Side with Wren" rows code 343+3
+  44 unnamed at 106:9 title conditions 0+0 title message 151 source "? Side with Oskar" rows code 346+3
+  45 unnamed at 110:9 title conditions 0+0 title message 153 source "? Stay out of it" rows code 349+3
   46 decl 102 "bought_pepper" at 157:5 again title conditions 20+1 title message 162 rows code 397+7
   47 decl 103 "haggle" at 163:5 again title conditions 21+1 title message 164 rows code 407+1
-  48 unnamed at 169:5 title conditions 0+0 title message 166 rows code 408+1
+  48 unnamed at 169:5 title conditions 0+0 title message 166 source "? Back to the square" rows code 408+1
   49 decl 114 "bought_herring" at 217:5 again title conditions 23+1 title message 173 rows code 436+7
-  50 unnamed at 223:5 title conditions 0+0 title message 175 rows code 443+1
+  50 unnamed at 223:5 title conditions 0+0 title message 175 source "? Back to the square" rows code 443+1
   51 decl 125 "gossip" at 275:5 title conditions 0+0 title message 181 rows code 457+1
-  52 unnamed at 278:5 again title conditions 27+1 title message 183 rows code 461+7
-  53 unnamed at 284:5 title conditions 0+0 title message 185 rows code 468+1
+  52 unnamed at 278:5 again title conditions 27+1 title message 183 source "? Buy a roll for 1 coin" rows code 461+7
+  53 unnamed at 284:5 title conditions 0+0 title message 185 source "? Back to the square" rows code 468+1
 asks 12
   0 at 50:5 offers 0+2
   1 at 130:17 offers 2+2
@@ -1377,13 +1377,13 @@ notes 2
   0 "Nautical and curt; Mara is not friendly yet."
   1 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
 variation sites 7
-  0 @shuffle choices 3
-  1 @shuffle choices 3
-  2 @shuffle choices 3
-  3 @stopping choices 3
-  4 @shuffle choices 3
-  5 @stopping choices 3
-  6 @cycle choices 3
+  0 @shuffle choices 3 holder decl 47 "sulky"
+  1 @shuffle choices 3 holder decl 48 "calls"
+  2 @shuffle choices 3 holder decl 53 "hello"
+  3 @stopping choices 3 holder decl 74 "wave"
+  4 @shuffle choices 3 holder decl 88 "noise"
+  5 @stopping choices 3 holder decl 123 "hello"
+  6 @cycle choices 3 holder decl 125 "gossip"
 code 479
   0 integer 0
   1 integer 3

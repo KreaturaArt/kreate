@@ -138,9 +138,9 @@ cues 4
   2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 83+1
   3 decl 31 "call" conditions 0+0 offers 0+0 rows code 84+1
 options 3
-  0 unnamed at 55:13 say title conditions 0+0 title message 11 rows code 29+8
+  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+8
   1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12 refusal code 40+1 rows code 41+4
-  2 unnamed at 63:9 title conditions 0+0 title message 14 rows code 76+3
+  2 unnamed at 63:9 title conditions 0+0 title message 14 source "? Walk on \\{quietly\\}" rows code 76+3
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -246,8 +246,8 @@ message pieces 52
 notes 1
   0 "Sharp and quick; she sells spices."
 variation sites 2
-  0 @shuffle choices 3
-  1 @stopping choices 2
+  0 @shuffle choices 3 holder decl 25 "greet"
+  1 @stopping choices 2 holder decl 25 "greet"
 code 85
   0 integer 20
   1 load function 0 "start_coins"

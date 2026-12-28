@@ -1,6 +1,6 @@
 unit "table/table.krt"
 source 2307 bytes, hash 0x98158ad6a22e9889
-strings 45
+strings 46
   0 ""
   1 "table/table.krt"
   2 "embers_rests"
@@ -46,6 +46,7 @@ strings 45
   42 "You hold "
   43 " now."
   44 "Walk on"
+  45 "? Walk on"
 positions 59
   0 11:5 @585
   1 13:4 @606
@@ -163,7 +164,7 @@ cues 2
   1 decl 6 "warm" conditions 0+0 offers 0+2 rows code 28+14
 options 2
   0 decl 7 "rest" at 47:5 title conditions 0+0 title message 10 rows code 42+24
-  1 unnamed at 56:5 title conditions 0+0 title message 14 rows code 66+1
+  1 unnamed at 56:5 title conditions 0+0 title message 14 source "? Walk on" rows code 66+1
 asks 0
 offers 2
   0 option 0
@@ -231,7 +232,7 @@ message pieces 30
   29 text "Walk on"
 notes 0
 variation sites 1
-  0 @stopping choices 2
+  0 @stopping choices 2 holder decl 4 "opening"
 code 67
   0 integer 0
   1 load 11 cards.adder.name

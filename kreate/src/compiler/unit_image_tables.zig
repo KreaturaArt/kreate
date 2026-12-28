@@ -120,6 +120,12 @@ pub fn check_with(unit: *const Unit, operands: anytype) Fault!void {
         }
         if (option.flags.title and option.title == unit_tables.no_record and
             unit.diagnostics.len == 0) return error.InvalidMessage;
+        // Only an unnamed option's title keeps its source.
+        if (option.title_source.to_int() >= unit.strings.count()) return error.InvalidMessage;
+        const kept = option.flags.title and option.declaration.is_none();
+        if (kept != (option.title_source != unit_module.empty_string)) {
+            return error.InvalidMessage;
+        }
     }
     for (unit.tables.characters) |character| {
         if (!is_message(unit, character.name, .text, unit.diagnostics.len > 0)) {
@@ -222,9 +228,17 @@ fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize
     };
 }
 
-/// Each variation site: a variation's built-in, and 1 to 16 choices.
+/// Each variation site: a variation's built-in, 1 to 16 choices, and no holder or one of
+/// a holder's kinds.
 fn check_sites(unit: *const Unit) Fault!void {
     for (unit.tables.variation_sites) |site| {
+        if (!site.holder.is_none()) {
+            if (site.holder.to_int() >= unit.declarations.len) return error.InvalidVariationSite;
+            switch (unit.declarations[site.holder.to_int()].kind_of()) {
+                .variable, .function, .routine, .character, .cue, .option => {},
+                else => return error.InvalidVariationSite,
+            }
+        }
         if (site.builtin >= unit_builtins.builtins.len) return error.InvalidVariationSite;
         if (unit_builtins.builtins[site.builtin].class != .variation) {
             return error.InvalidVariationSite;

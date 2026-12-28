@@ -61,24 +61,24 @@ cues 9
   7 decl 15 "cabin" conditions 0+0 offers 14+2 rows code 52+1
   8 decl 17 "docking" conditions 0+0 offers 16+2 rows code 56+12
 options 18
-  0 unnamed at 53:5 title conditions 0+0 title message 7 rows code 12+2
+  0 unnamed at 53:5 title conditions 0+0 title message 7 source "? Knock on the glass" rows code 12+2
   1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10 rows code 14+1
-  2 unnamed at 66:5 once title conditions 0+1 title message 11 rows code 16+1
+  2 unnamed at 66:5 once title conditions 0+1 title message 11 source "? Ask the clerk about the gulls" rows code 16+1
   3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14 rows code 18+1
-  4 unnamed at 89:5 again title conditions 1+1 title message 16 rows code 23+1
+  4 unnamed at 89:5 again title conditions 1+1 title message 16 source "? Listen to the sea" rows code 23+1
   5 unnamed at 94:5 conditions 0+0 rows code 24+2
-  6 unnamed at 119:13 say title conditions 0+0 title message 23 rows code 26+2
-  7 unnamed at 125:13 say title conditions 0+0 title message 26 rows code 28+1
+  6 unnamed at 119:13 say title conditions 0+0 title message 23 source "? 'No.' \\" rows code 26+2
+  7 unnamed at 125:13 say title conditions 0+0 title message 26 source "? 'I don't know yet.'" rows code 28+1
   8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20 rows code 30+6
-  9 unnamed at 133:5 say once title conditions 0+0 title message 31 rows code 36+1
-  10 unnamed at 136:5 say once title conditions 2+1 title message 33 rows code 38+1
-  11 unnamed at 161:5 once title conditions 0+0 title message 38 rows code 44+1
-  12 unnamed at 166:5 title conditions 0+0 title message 40 rows code 45+1
-  13 unnamed at 169:5 title conditions 3+1 title message 41 rows code 50+2
-  14 unnamed at 183:5 title conditions 0+0 title message 44 rows code 53+2
-  15 unnamed at 190:5 once title conditions 0+0 title message 46 rows code 55+1
-  16 unnamed at 208:5 title conditions 0+0 title message 51 rows code 68+1
-  17 unnamed at 211:5 title conditions 0+0 title message 52 rows code 69+2
+  9 unnamed at 133:5 say once title conditions 0+0 title message 31 source "? 'Is it always this empty?'" rows code 36+1
+  10 unnamed at 136:5 say once title conditions 2+1 title message 33 source "? 'The gulls seem restless.'" rows code 38+1
+  11 unnamed at 161:5 once title conditions 0+0 title message 38 source "? Stand at the rail" rows code 44+1
+  12 unnamed at 166:5 title conditions 0+0 title message 40 source "? Go below" rows code 45+1
+  13 unnamed at 169:5 title conditions 3+1 title message 41 source "? Watch the island come closer" rows code 50+2
+  14 unnamed at 183:5 title conditions 0+0 title message 44 source "? Sit down" rows code 53+2
+  15 unnamed at 190:5 once title conditions 0+0 title message 46 source "? Go back up" rows code 55+1
+  16 unnamed at 208:5 title conditions 0+0 title message 51 source "? Step ashore" rows code 68+1
+  17 unnamed at 211:5 title conditions 0+0 title message 52 source "? Stay on board" rows code 69+2
 asks 1
   0 at 116:9 offers 6+2
 offers 18
@@ -277,10 +277,10 @@ message pieces 99
   98 text "The crew didn't ask. Nobody ever did."
 notes 0
 variation sites 4
-  0 @shuffle choices 3
-  1 @stopping choices 3
-  2 @cycle choices 2
-  3 @once choices 2
+  0 @shuffle choices 3 holder decl 1 "dusk"
+  1 @stopping choices 3 holder decl 6 "look"
+  2 @cycle choices 2 holder decl 12 "gangway"
+  3 @once choices 2 holder decl 13 "rail"
 code 71
   0 reference cue 1 "booth"
   1 builtin @times 1

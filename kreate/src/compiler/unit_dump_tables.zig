@@ -154,6 +154,10 @@ fn write_cues(unit: anytype, writer: *Writer) Writer.Error!void {
         try write_flags(writer, option.flags);
         try write_range(writer, " conditions", option.conditions);
         try write_message(writer, " title", option.title);
+        if (option.title_source != unit_module.empty_string) {
+            const source = unit.strings.get(option.title_source);
+            try writer.print(" source \"{f}\"", .{std.zig.fmtString(source)});
+        }
         try write_code(writer, " refusal", option.refusal);
         try write_code(writer, " rows", option.rows);
         try writer.writeAll("\n");
@@ -267,7 +271,9 @@ fn write_sites(unit: anytype, writer: *Writer) Writer.Error!void {
     try writer.print("variation sites {d}\n", .{sites.len});
     for (sites, 0..) |site, index| {
         const name = unit_builtins.builtins[site.builtin].name;
-        try writer.print("  {d} {s} choices {d}\n", .{ index, name, site.choices });
+        try writer.print("  {d} {s} choices {d} holder ", .{ index, name, site.choices });
+        try write_declaration(unit, writer, site.holder);
+        try writer.writeAll("\n");
     }
 }
 

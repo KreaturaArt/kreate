@@ -1,6 +1,6 @@
 unit "shallows/shallows.krt"
 source 3769 bytes, hash 0xd51ea1920177da16
-strings 65
+strings 72
   0 ""
   1 "shallows/shallows.krt"
   2 "pool_looks"
@@ -42,30 +42,37 @@ strings 65
   38 ", cold and dripping."
   39 "Pray, and leave the altar alone"
   40 "The water stills. You feel a little warmer."
-  41 "A still pool reflects a ceiling that isn't there."
-  42 "Look closer"
-  43 "Your reflection reaches out and hands you a purse."
-  44 "Your reflection only stares back. "
-  45 "It looks hungrier."
-  46 "Leave the pool"
-  47 "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
-  48 "'What's the wager?'"
-  49 "'Fight my brutes. Win, and I double your stake.'"
-  50 "Stake "
-  51 " gold and climb down"
-  52 "'Come back with coin,' she says, and closes the ledger."
-  53 "The crowd roars. She counts out "
-  54 " gold without a smile."
-  55 "You crawl out of the pit. She keeps the stake."
-  56 "Decline"
-  57 "'Cowards are welcome to watch.'"
-  58 "Walk past"
-  59 "One of the wager pit's fighters. There are always three of them, and they all talk."
-  60 "Pit Brute"
-  61 "grinning"
-  62 "Come down here, little lamp."
-  63 "Bet on me next time."
-  64 "The water's warm down here."
+  41 "? Reach into the water (lose {chapel_cost} HP)"
+  42 "? Pray, and leave the altar alone"
+  43 "A still pool reflects a ceiling that isn't there."
+  44 "Look closer"
+  45 "Your reflection reaches out and hands you a purse."
+  46 "Your reflection only stares back. "
+  47 "It looks hungrier."
+  48 "Leave the pool"
+  49 "? Look closer"
+  50 "? Leave the pool"
+  51 "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+  52 "'What's the wager?'"
+  53 "'Fight my brutes. Win, and I double your stake.'"
+  54 "Stake "
+  55 " gold and climb down"
+  56 "'Come back with coin,' she says, and closes the ledger."
+  57 "The crowd roars. She counts out "
+  58 " gold without a smile."
+  59 "You crawl out of the pit. She keeps the stake."
+  60 "Decline"
+  61 "'Cowards are welcome to watch.'"
+  62 "? Decline"
+  63 "Walk past"
+  64 "? 'What's the wager?'"
+  65 "? Walk past"
+  66 "One of the wager pit's fighters. There are always three of them, and they all talk."
+  67 "Pit Brute"
+  68 "grinning"
+  69 "Come down here, little lamp."
+  70 "Bet on me next time."
+  71 "The water's warm down here."
 positions 88
   0 13:5 @746
   1 15:10 @771
@@ -226,14 +233,14 @@ cues 4
   2 decl 9 "pit" conditions 0+0 offers 6+2 rows code 78+1
   3 decl 15 "taunt" conditions 0+0 offers 0+0 rows code 83+11
 options 8
-  0 unnamed at 26:5 title refusal conditions 0+1 title message 1 refusal code 17+1 rows code 18+11
-  1 unnamed at 34:5 title conditions 0+0 title message 4 rows code 29+4
-  2 unnamed at 51:5 again title conditions 0+0 title message 7 rows code 37+18
-  3 unnamed at 57:5 title conditions 0+0 title message 10 rows code 55+1
+  0 unnamed at 26:5 title refusal conditions 0+1 title message 1 source "? Reach into the water (lose {chapel_cost} HP)" refusal code 17+1 rows code 18+11
+  1 unnamed at 34:5 title conditions 0+0 title message 4 source "? Pray, and leave the altar alone" rows code 29+4
+  2 unnamed at 51:5 again title conditions 0+0 title message 7 source "? Look closer" rows code 37+18
+  3 unnamed at 57:5 title conditions 0+0 title message 10 source "? Leave the pool" rows code 55+1
   4 decl 10 "accept" at 73:13 title refusal conditions 1+1 title message 14 refusal code 63+1 rows code 64+13
-  5 unnamed at 81:13 title conditions 0+0 title message 18 rows code 77+1
-  6 unnamed at 70:5 say title conditions 0+0 title message 12 rows code 79+3
-  7 unnamed at 85:5 title conditions 0+0 title message 20 rows code 82+1
+  5 unnamed at 81:13 title conditions 0+0 title message 18 source "? Decline" rows code 77+1
+  6 unnamed at 70:5 say title conditions 0+0 title message 12 source "? 'What's the wager?'" rows code 79+3
+  7 unnamed at 85:5 title conditions 0+0 title message 20 source "? Walk past" rows code 82+1
 asks 1
   0 at 72:9 offers 4+2
 offers 8
@@ -333,7 +340,7 @@ message pieces 40
 notes 1
   0 "One of the wager pit's fighters. There are always three of them, and they all talk."
 variation sites 1
-  0 @shuffle choices 3
+  0 @shuffle choices 3 holder decl 15 "taunt"
 code 94
   0 integer 0
   1 integer 6

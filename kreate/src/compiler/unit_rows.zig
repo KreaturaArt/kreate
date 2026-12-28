@@ -14,6 +14,7 @@ const unit_module = @import("unit.zig");
 const unit_builtins = @import("unit_builtins.zig");
 const unit_references = @import("unit_references.zig");
 const unit_code = @import("unit_code.zig");
+const unit_messages = @import("unit_messages.zig");
 const unit_instructions = @import("unit_instructions.zig");
 
 const Error = unit_module.Error;
@@ -103,7 +104,11 @@ fn lower_variation(context: *const Context, index: ast.NodeIndex) Error!void {
         count += 1;
     }
     if (count == 0) return;
-    const site = try builder.add_record(.variation_sites, .{ .builtin = id, .choices = count });
+    const site = try builder.add_record(.variation_sites, .{
+        .builtin = id,
+        .choices = count,
+        .holder = unit_messages.holder_of(context, index),
+    });
     _ = try emit(context, .vary, site);
     const table = try emit(context, .jump, 0);
     for (1..count + 1) |_| _ = try emit(context, .jump, 0);

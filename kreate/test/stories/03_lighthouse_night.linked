@@ -529,20 +529,20 @@ cues 12
   10 decl 63 "tobin" side conditions 23+1 offers 26+2
   11 decl 64 "exits" side conditions 0+0 offers 28+2
 options 14
-  0 unnamed at 177:5 title conditions 6+1 title message 16 rows code 232+9
-  1 unnamed at 183:5 again title conditions 7+1 title message 18 rows code 244+11
+  0 unnamed at 177:5 title conditions 6+1 title message 16 source "? Take the oil can" rows code 232+9
+  1 unnamed at 183:5 again title conditions 7+1 title message 18 source "? Read the logbook" rows code 244+11
   2 decl 57 "listened" at 199:5 once title conditions 0+0 title message 26 rows code 266+3
-  3 unnamed at 215:5 title conditions 10+2 title message 34 rows code 296+1
-  4 unnamed at 220:5 again title conditions 12+2 title message 35 rows code 303+1
-  5 unnamed at 233:5 title conditions 15+1 title message 38 rows code 311+8
+  3 unnamed at 215:5 title conditions 10+2 title message 34 source "? Light the lamp" rows code 296+1
+  4 unnamed at 220:5 again title conditions 12+2 title message 35 source "? Fill the reservoir" rows code 303+1
+  5 unnamed at 233:5 title conditions 15+1 title message 38 source "? Pick up the spyglass" rows code 311+8
   6 decl 60 "look" at 241:5 again title conditions 16+1 title message 39 rows code 322+23
-  7 unnamed at 268:5 once title conditions 19+2 title message 45 rows code 358+5
-  8 unnamed at 274:5 title conditions 21+2 title message 47 rows code 369+5
-  9 unnamed at 280:5 again title conditions 0+0 title message 49 rows code 374+17
-  10 unnamed at 290:5 once title conditions 0+0 title message 53 rows code 394+5
-  11 unnamed at 295:5 once title conditions 24+1 title message 55 rows code 406+1
-  12 unnamed at 301:5 again title conditions 25+1 title message 57 rows code 410+2
-  13 unnamed at 305:5 again title conditions 26+1 title message 58 rows code 415+2
+  7 unnamed at 268:5 once title conditions 19+2 title message 45 source "? Tell Mara about the ship" rows code 358+5
+  8 unnamed at 274:5 title conditions 21+2 title message 47 source "? Tell Mara the ship is drifting" rows code 369+5
+  9 unnamed at 280:5 again title conditions 0+0 title message 49 source "? Ask Mara what to do" rows code 374+17
+  10 unnamed at 290:5 once title conditions 0+0 title message 53 source "? Ask Tobin about the bell" rows code 394+5
+  11 unnamed at 295:5 once title conditions 24+1 title message 55 source "? Show Tobin what I was carrying" rows code 406+1
+  12 unnamed at 301:5 again title conditions 25+1 title message 57 source "? Go up to the {room_name(room_above)}" rows code 410+2
+  13 unnamed at 305:5 again title conditions 26+1 title message 58 source "? Go down to the {room_name(room_below)}" rows code 415+2
 asks 0
 offers 30
   0 join 96
@@ -798,8 +798,8 @@ message pieces 124
   123 close
 notes 0
 variation sites 2
-  0 @stopping choices 3
-  1 @stopping choices 2
+  0 @stopping choices 3 holder decl 55 "kitchen"
+  1 @stopping choices 2 holder decl 56 "stairs"
 code 417
   0 load item 1 "kitchen"
   1 load item 3 "lamp_room"

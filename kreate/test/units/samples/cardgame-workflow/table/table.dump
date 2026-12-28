@@ -172,8 +172,8 @@ message pieces 13
 notes 1
   0 "The first sacrifice of the profile, whatever the card."
 variation sites 2
-  0 @stopping choices 2
-  1 @shuffle choices 3
+  0 @stopping choices 2 holder decl 3 "deal"
+  1 @shuffle choices 3 holder decl 9 "remark"
 code 35
   0 load 3 stoat
   1 load 8 opening.name

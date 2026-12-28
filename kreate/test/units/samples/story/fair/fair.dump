@@ -1,6 +1,6 @@
 unit "fair/fair.krt"
 source 12796 bytes, hash 0x45182401a217d993
-strings 198
+strings 218
   0 ""
   1 "fair/fair.krt"
   2 "FairGoods"
@@ -77,128 +77,148 @@ strings 198
   73 "Pin a wish to the board"
   74 "You tied the lantern to a nail. It turned slowly in the wind."
   75 "Leave it"
-  76 "The first rocket went up over the harbour with a thump you felt in your teeth."
-  77 "You waved at the lighthouse. Far off, a lamp blinked twice."
-  78 "warm"
-  79 "There they go. Every year I think I'll be tired of it."
-  80 "Your lantern on the board flared once"
-  81 " and went out."
-  82 "bright"
-  83 "Lanterns! Paper lanterns, one wish each!"
-  84 "You're new. Everyone's new at the fair, I suppose."
-  85 "Take your time. Every lantern is different, if you look closely."
-  86 "sly"
-  87 "Back again? The good ones are going."
-  88 "Buy a lantern for "
-  89 "coin"
-  90 "gentle"
-  91 "You're short, love. Haggle, or come back richer."
-  92 "You paid "
-  93 ", your last."
-  94 " and kept "
-  95 "."
-  96 "Three! That's the last of the white ones. Stall's closed."
-  97 "Haggle"
-  98 "Fine. "
-  99 " coins."
-  100 "Fine."
-  101 ", and not a copper less."
-  102 "Ask what's on tonight"
-  103 "dry"
-  104 "Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night."
-  105 "Ask about her brother"
-  106 "hurt"
-  107 "Tobin? He keeps the lighthouse. Or the lighthouse keeps him."
-  108 "Ask if he'll come tonight"
-  109 "He never comes. He watches the lanterns go up from the gallery."
-  110 "Say you'll wave to him"
-  111 "..."
-  112 " He'd like that. Don't tell him I said so."
-  113 "Say nothing"
-  114 "Mm."
-  115 "Anyway."
-  116 "Change the subject"
-  117 "Ask why the lanterns are all white"
-  118 "knowing"
-  119 "So the sky can colour them."
-  120 "Ask where the lanterns go"
-  121 "Out to sea. Sailors count them for luck."
-  122 "You had nothing more to ask about the lanterns."
-  123 "Leave"
-  124 "Mind the candles."
-  125 "scene: quarrel"
-  126 "Ada stepped in front of Fenn's stall, a rolled permit in her fist."
-  127 "stern"
-  128 "Your permit says six lanterns. I count forty."
-  129 "The permit says \"six rows\". Read it again."
-  130 "cold"
-  131 "Rows. Of course it does."
-  132 "Side with Fenn"
-  133 "See? Even the newcomer can read."
-  134 "Stay out of it."
-  135 "Side with Ada"
-  136 "Thank you. Someone here respects paper."
-  137 "Traitor. And I gave you the good wick, too."
-  138 "Watch"
-  139 "You kept quiet. They kept going."
-  140 "Rows."
-  141 "Lanterns."
-  142 "Mother Coll's voice came from the tent behind them, low and amused."
-  143 "amused"
-  144 "The sky doesn't read permits, children."
-  145 "Gate closes at the last firework. Not a minute after."
-  146 "Still here?"
-  147 "suspicious"
-  148 "You bought a lantern. Where is it?"
-  149 "Ask about the permit"
-  150 "Fenn's permit is a work of fiction."
-  151 "Ask if the gate is closing"
-  152 "Soon. Say your goodbyes."
-  153 "proud"
-  154 "The show's the same as last time. That's what makes it a classic."
-  155 "Pay two coins for the show"
-  156 "The paper moon rose on a stick. The dragon, made of a sock, swallowed it."
-  157 "Laugh"
-  158 "It's a "
-  159 "tragedy"
-  160 "Clap"
-  161 "Thank you. Thank you. Someone understands."
-  162 "Not now"
-  163 "Oh. The critic."
-  164 "Back for more laughs?"
-  165 "The dragon is "
-  166 "not"
-  167 " funny."
-  168 "booming"
-  169 "Puppets! Two coins a show!"
-  170 "The dragon bites at nine!"
-  171 "Come and see the moon fall in love!"
-  172 "Sit. Don't touch the cards."
-  173 "Twice in one night. The cards remember you."
-  174 "tired"
-  175 "Again? The cards are tired, child."
-  176 "Ask for your fortune"
-  177 "You will cross water."
-  178 "Someone you helped will help you."
-  179 "A light will answer yours."
-  180 "And keep your promises. The sky is watching."
-  181 "Ask about the lanterns"
-  182 "eager"
-  183 "You took my tip about Hilde's rolls! Were they good?"
-  184 "Lanterns! Have you got one? I haven't got one."
-  185 "Give Pip your lantern"
-  186 "thrilled"
-  187 "For "
-  188 "me"
-  189 "? I'll make the biggest wish. Bigger than the boat."
-  190 "Give Pip your ribbon"
-  191 "shy"
-  192 "It's not a lantern. But it's red."
-  193 "Say goodbye"
-  194 "My friend from the market. Buy me a lantern and we're even."
-  195 "sharp"
-  196 "I'm not selling tonight. I'm "
-  197 "looking"
+  76 "? Leave it"
+  77 "The first rocket went up over the harbour with a thump you felt in your teeth."
+  78 "You waved at the lighthouse. Far off, a lamp blinked twice."
+  79 "warm"
+  80 "There they go. Every year I think I'll be tired of it."
+  81 "Your lantern on the board flared once"
+  82 " and went out."
+  83 "bright"
+  84 "Lanterns! Paper lanterns, one wish each!"
+  85 "You're new. Everyone's new at the fair, I suppose."
+  86 "Take your time. Every lantern is different, if you look closely."
+  87 "sly"
+  88 "Back again? The good ones are going."
+  89 "Buy a lantern for "
+  90 "coin"
+  91 "gentle"
+  92 "You're short, love. Haggle, or come back richer."
+  93 "You paid "
+  94 ", your last."
+  95 " and kept "
+  96 "."
+  97 "Three! That's the last of the white ones. Stall's closed."
+  98 "Haggle"
+  99 "Fine. "
+  100 " coins."
+  101 "Fine."
+  102 ", and not a copper less."
+  103 "Ask what's on tonight"
+  104 "dry"
+  105 "Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night."
+  106 "Ask about her brother"
+  107 "hurt"
+  108 "Tobin? He keeps the lighthouse. Or the lighthouse keeps him."
+  109 "Ask if he'll come tonight"
+  110 "He never comes. He watches the lanterns go up from the gallery."
+  111 "Say you'll wave to him"
+  112 "..."
+  113 " He'd like that. Don't tell him I said so."
+  114 "Say nothing"
+  115 "Mm."
+  116 "? Say nothing"
+  117 "Anyway."
+  118 "Change the subject"
+  119 "? Ask if he'll come tonight"
+  120 "? Change the subject"
+  121 "Ask why the lanterns are all white"
+  122 "knowing"
+  123 "So the sky can colour them."
+  124 "Ask where the lanterns go"
+  125 "Out to sea. Sailors count them for luck."
+  126 "You had nothing more to ask about the lanterns."
+  127 "Leave"
+  128 "Mind the candles."
+  129 "? Ask what's on tonight"
+  130 "? Ask about her brother"
+  131 "? Leave"
+  132 "scene: quarrel"
+  133 "Ada stepped in front of Fenn's stall, a rolled permit in her fist."
+  134 "stern"
+  135 "Your permit says six lanterns. I count forty."
+  136 "The permit says \"six rows\". Read it again."
+  137 "cold"
+  138 "Rows. Of course it does."
+  139 "Side with Fenn"
+  140 "See? Even the newcomer can read."
+  141 "Stay out of it."
+  142 "Side with Ada"
+  143 "Thank you. Someone here respects paper."
+  144 "Traitor. And I gave you the good wick, too."
+  145 "Watch"
+  146 "You kept quiet. They kept going."
+  147 "Rows."
+  148 "Lanterns."
+  149 "? Side with Fenn"
+  150 "? Side with Ada"
+  151 "? Watch"
+  152 "Mother Coll's voice came from the tent behind them, low and amused."
+  153 "amused"
+  154 "The sky doesn't read permits, children."
+  155 "Gate closes at the last firework. Not a minute after."
+  156 "Still here?"
+  157 "suspicious"
+  158 "You bought a lantern. Where is it?"
+  159 "Ask about the permit"
+  160 "Fenn's permit is a work of fiction."
+  161 "Ask if the gate is closing"
+  162 "Soon. Say your goodbyes."
+  163 "? Ask about the permit"
+  164 "? Ask if the gate is closing"
+  165 "proud"
+  166 "The show's the same as last time. That's what makes it a classic."
+  167 "Pay two coins for the show"
+  168 "The paper moon rose on a stick. The dragon, made of a sock, swallowed it."
+  169 "Laugh"
+  170 "It's a "
+  171 "tragedy"
+  172 "Clap"
+  173 "Thank you. Thank you. Someone understands."
+  174 "? Clap"
+  175 "Not now"
+  176 "? Pay two coins for the show"
+  177 "? Not now"
+  178 "Oh. The critic."
+  179 "Back for more laughs?"
+  180 "The dragon is "
+  181 "not"
+  182 " funny."
+  183 "booming"
+  184 "Puppets! Two coins a show!"
+  185 "The dragon bites at nine!"
+  186 "Come and see the moon fall in love!"
+  187 "Sit. Don't touch the cards."
+  188 "Twice in one night. The cards remember you."
+  189 "tired"
+  190 "Again? The cards are tired, child."
+  191 "Ask for your fortune"
+  192 "You will cross water."
+  193 "Someone you helped will help you."
+  194 "A light will answer yours."
+  195 "And keep your promises. The sky is watching."
+  196 "Ask about the lanterns"
+  197 "? Ask for your fortune"
+  198 "? Ask about the lanterns"
+  199 "eager"
+  200 "You took my tip about Hilde's rolls! Were they good?"
+  201 "Lanterns! Have you got one? I haven't got one."
+  202 "Give Pip your lantern"
+  203 "thrilled"
+  204 "For "
+  205 "me"
+  206 "? I'll make the biggest wish. Bigger than the boat."
+  207 "Give Pip your ribbon"
+  208 "shy"
+  209 "It's not a lantern. But it's red."
+  210 "Say goodbye"
+  211 "? Give Pip your lantern"
+  212 "? Give Pip your ribbon"
+  213 "? Say goodbye"
+  214 "My friend from the market. Buy me a lantern and we're even."
+  215 "sharp"
+  216 "I'm not selling tonight. I'm "
+  217 "looking"
 positions 371
   0 14:6 @802
   1 14:17 @813
@@ -813,38 +833,38 @@ cues 16
   15 decl 61 "hello" conditions 0+0 offers 0+0 rows code 241+7
 options 33
   0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3 rows code 15+3
-  1 unnamed at 55:9 title conditions 0+0 title message 5
+  1 unnamed at 55:9 title conditions 0+0 title message 5 source "? Leave it"
   2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29 rows code 43+1
-  3 unnamed at 134:21 title conditions 0+0 title message 31 rows code 44+1
-  4 unnamed at 128:13 title conditions 0+0 title message 27 rows code 45+3
-  5 unnamed at 138:13 title conditions 0+0 title message 34
+  3 unnamed at 134:21 title conditions 0+0 title message 31 source "? Say nothing" rows code 44+1
+  4 unnamed at 128:13 title conditions 0+0 title message 27 source "? Ask if he'll come tonight" rows code 45+3
+  5 unnamed at 138:13 title conditions 0+0 title message 34 source "? Change the subject"
   6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35 rows code 50+1
   7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37 rows code 53+1
   8 unnamed at 149:13 conditions 0+0 rows code 54+1
   9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15 refusal code 68+1 rows code 69+20
   10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20 rows code 93+12
-  11 unnamed at 121:5 title conditions 0+0 title message 23 rows code 105+1
-  12 unnamed at 125:5 once title conditions 0+0 title message 25 rows code 106+3
-  13 unnamed at 153:5 title conditions 0+0 title message 40 rows code 109+2
-  14 unnamed at 174:9 title conditions 0+0 title message 47 rows code 111+2
-  15 unnamed at 177:9 title conditions 0+0 title message 50 rows code 113+2
-  16 unnamed at 180:9 title conditions 0+0 title message 53 rows code 115+3
-  17 unnamed at 210:5 once title conditions 0+0 title message 63 rows code 146+5
-  18 unnamed at 214:5 again title conditions 7+1 title message 65 rows code 152+1
-  19 unnamed at 218:5 title conditions 0+0 title message 67 rows code 153+1
+  11 unnamed at 121:5 title conditions 0+0 title message 23 source "? Ask what's on tonight" rows code 105+1
+  12 unnamed at 125:5 once title conditions 0+0 title message 25 source "? Ask about her brother" rows code 106+3
+  13 unnamed at 153:5 title conditions 0+0 title message 40 source "? Leave" rows code 109+2
+  14 unnamed at 174:9 title conditions 0+0 title message 47 source "? Side with Fenn" rows code 111+2
+  15 unnamed at 177:9 title conditions 0+0 title message 50 source "? Side with Ada" rows code 113+2
+  16 unnamed at 180:9 title conditions 0+0 title message 53 source "? Watch" rows code 115+3
+  17 unnamed at 210:5 once title conditions 0+0 title message 63 source "? Ask about the permit" rows code 146+5
+  18 unnamed at 214:5 again title conditions 7+1 title message 65 source "? Ask if the gate is closing" rows code 152+1
+  19 unnamed at 218:5 title conditions 0+0 title message 67 source "? Leave" rows code 153+1
   20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72 rows code 154+1
-  21 unnamed at 245:17 once title conditions 0+0 title message 74 rows code 155+1
-  22 unnamed at 238:9 title conditions 8+1 title message 70 rows code 159+6
-  23 unnamed at 248:9 title conditions 0+0 title message 76
+  21 unnamed at 245:17 once title conditions 0+0 title message 74 source "? Clap" rows code 155+1
+  22 unnamed at 238:9 title conditions 8+1 title message 70 source "? Pay two coins for the show" rows code 159+6
+  23 unnamed at 248:9 title conditions 0+0 title message 76 source "? Not now"
   24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 197+1
   25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 200+1
   26 unnamed at 300:17 conditions 0+0 rows code 201+1
-  27 unnamed at 289:9 once title conditions 0+0 title message 87 rows code 202+4
-  28 unnamed at 292:9 title conditions 0+0 title message 90 rows code 206+1
-  29 unnamed at 303:9 title conditions 0+0 title message 96
-  30 unnamed at 325:9 once title conditions 12+1 title message 99 rows code 226+3
-  31 unnamed at 329:9 once title conditions 13+1 title message 101 rows code 232+3
-  32 unnamed at 333:9 title conditions 0+0 title message 103
+  27 unnamed at 289:9 once title conditions 0+0 title message 87 source "? Ask for your fortune" rows code 202+4
+  28 unnamed at 292:9 title conditions 0+0 title message 90 source "? Ask about the lanterns" rows code 206+1
+  29 unnamed at 303:9 title conditions 0+0 title message 96 source "? Leave"
+  30 unnamed at 325:9 once title conditions 12+1 title message 99 source "? Give Pip your lantern" rows code 226+3
+  31 unnamed at 329:9 once title conditions 13+1 title message 101 source "? Give Pip your ribbon" rows code 232+3
+  32 unnamed at 333:9 title conditions 0+0 title message 103 source "? Say goodbye"
 asks 10
   0 at 50:5 offers 0+2
   1 at 130:17 offers 2+2
@@ -1247,9 +1267,9 @@ message pieces 181
   180 text "."
 notes 0
 variation sites 3
-  0 @shuffle choices 3
-  1 @shuffle choices 3
-  2 @shuffle choices 3
+  0 @shuffle choices 3 holder decl 47 "sulky"
+  1 @shuffle choices 3 holder decl 48 "calls"
+  2 @shuffle choices 3 holder decl 53 "hello"
 code 248
   0 integer 0
   1 integer 3

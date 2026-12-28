@@ -157,6 +157,9 @@ pub const Option = extern struct {
     flags: OptionFlags,
     /// Its title's message, or `no_record` for a fallback.
     title: u32,
+    /// An unnamed option's title as written, its source bytes trimmed, else the empty
+    /// string: the stand-in for its line ID that keys it in a save (spec §8.11.2).
+    title_source: StringId,
     /// Its `needs` and `wants` lines, in source order.
     conditions: Range,
     refusal: CodeRange,
@@ -343,10 +346,13 @@ pub const MessagePiece = extern struct {
 
 /// A variation row or an inline variation (spec §5.7, §6.2), whose counter and shuffle
 /// order the story's state keeps (§8.1.6): its built-in, `@stopping`, `@cycle`, `@shuffle`
-/// or `@once`, and its choices, 1 to 16.
+/// or `@once`, its choices, 1 to 16, and the declaration that holds it: the innermost
+/// variable, function, routine, character, cue or named option around it, or `none`. A save
+/// keys a site by its holder's path and its place among the holder's sites (§8.11).
 pub const VariationSite = extern struct {
     builtin: u32,
     choices: u32,
+    holder: DeclarationIndex,
 };
 
 pub const Table = enum {

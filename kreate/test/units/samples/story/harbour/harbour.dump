@@ -1,6 +1,6 @@
 unit "harbour/harbour.krt"
 source 3142 bytes, hash 0x915699f6f0f4bd23
-strings 40
+strings 44
   0 ""
   1 "harbour/harbour.krt"
   2 "mara"
@@ -31,16 +31,20 @@ strings 40
   27 "warm"
   28 "If you pay."
   29 "Never mind."
-  30 "Think on it."
-  31 "Pay the fare"
-  32 "Nautical and curt; Mara is not friendly yet."
-  33 "Aboard, then."
-  34 "Glad it's you."
-  35 "Show the gull feather"
-  36 "My brother's. Keep it."
-  37 "Leave"
-  38 "Finally."
-  39 "Already?"
+  30 "? Can I come along?"
+  31 "? Never mind."
+  32 "Think on it."
+  33 "Pay the fare"
+  34 "Nautical and curt; Mara is not friendly yet."
+  35 "Aboard, then."
+  36 "Glad it's you."
+  37 "Show the gull feather"
+  38 "My brother's. Keep it."
+  39 "Leave"
+  40 "Finally."
+  41 "Already?"
+  42 "? Show the gull feather"
+  43 "? Leave"
 positions 62
   0 19:11 @1046
   1 21:11 @1080
@@ -152,12 +156,12 @@ cues 2
   0 decl 5 "greeting" conditions 0+0 offers 0+0 rows code 8+16
   1 decl 6 "chat" conditions 0+0 offers 2+5
 options 6
-  0 unnamed at 48:13 title conditions 0+0 title message 7 rows code 3+5
-  1 unnamed at 52:13 title conditions 0+0 title message 9
+  0 unnamed at 48:13 title conditions 0+0 title message 7 source "? Can I come along?" rows code 3+5
+  1 unnamed at 52:13 title conditions 0+0 title message 9 source "? Never mind."
   2 decl 7 "ferry" at 42:5 title conditions 0+0 title message 5 rows code 24+3
   3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1 title message 11 rows code 30+14
-  4 unnamed at 67:5 once title conditions 1+1 title message 14 rows code 47+1
-  5 unnamed at 74:5 title conditions 0+0 title message 16 rows code 48+9
+  4 unnamed at 67:5 once title conditions 1+1 title message 14 source "? Show the gull feather" rows code 47+1
+  5 unnamed at 74:5 title conditions 0+0 title message 16 source "? Leave" rows code 48+9
 asks 1
   0 at 47:9 offers 0+2
 offers 7

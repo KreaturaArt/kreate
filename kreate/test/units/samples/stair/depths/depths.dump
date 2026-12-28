@@ -1,6 +1,6 @@
 unit "depths/depths.krt"
 source 1231 bytes, hash 0x961d6dcb734c7349
-strings 25
+strings 28
   0 ""
   1 "depths/depths.krt"
   2 "bell_room"
@@ -23,9 +23,12 @@ strings 25
   19 "Let the bell take something from you"
   20 "The sound fades, and so does one of your cards."
   21 "Cover your ears and hurry past (lose 3 HP)"
-  22 "Beyond the door the stair goes on, dry, down into a place the water never reached."
-  23 "far"
-  24 "So you found it. Few do."
+  22 "? Ring your own bell back"
+  23 "? Let the bell take something from you"
+  24 "? Cover your ears and hurry past (lose 3 HP)"
+  25 "Beyond the door the stair goes on, dry, down into a place the water never reached."
+  26 "far"
+  27 "So you found it. Few do."
 positions 27
   0 8:6 @387
   1 10:5 @402
@@ -81,9 +84,9 @@ cues 2
   0 decl 1 "bell" conditions 0+0 offers 0+3 rows code 1+5
   1 decl 3 "below" once conditions 0+0 offers 0+0 rows code 17+2
 options 3
-  0 unnamed at 14:5 title conditions 0+1 title message 2 rows code 8+2
-  1 unnamed at 18:5 title conditions 0+0 title message 4 rows code 10+4
-  2 unnamed at 22:5 title conditions 0+0 title message 6 rows code 14+3
+  0 unnamed at 14:5 title conditions 0+1 title message 2 source "? Ring your own bell back" rows code 8+2
+  1 unnamed at 18:5 title conditions 0+0 title message 4 source "? Let the bell take something from you" rows code 10+4
+  2 unnamed at 22:5 title conditions 0+0 title message 6 source "? Cover your ears and hurry past (lose 3 HP)" rows code 14+3
 asks 0
 offers 3
   0 option 0

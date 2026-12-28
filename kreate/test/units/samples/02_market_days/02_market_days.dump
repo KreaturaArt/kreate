@@ -1,6 +1,6 @@
 unit "02_market_days.krt"
 source 11744 bytes, hash 0x1825f45ad8867ffc
-strings 126
+strings 130
   0 ""
   1 "02_market_days.krt"
   2 "Spice"
@@ -106,27 +106,31 @@ strings 126
   102 "Wait"
   103 "I said nothing."
   104 "I rearranged the jars."
-  105 "I reached for a jar and found the crate empty."
-  106 "'Come back tomorrow,' I said."
-  107 "scene: evening"
-  108 "A good day's work."
-  109 "Not bad."
-  110 "I had broken even."
-  111 "I had lost "
-  112 "On average I had made "
-  113 " a day."
-  114 "I tried not to think about the average."
-  115 "I bought more spices from the wholesaler."
-  116 "The fair closed with my name on everyone's lips. Best customer: "
-  117 "Bonus for loyalty: "
-  118 " coins. (Turns taken: "
-  119 ".)"
-  120 "I had haggled "
-  121 " times."
-  122 "I had barely haggled at all."
-  123 "I went home with "
-  124 " and a sore back."
-  125 "Nobody remembered "
+  105 "? Show the saffron"
+  106 "? Sell the {spice_name(spice)} for {offer}"
+  107 "? Wave {name_of(who)} on"
+  108 "? Wait"
+  109 "I reached for a jar and found the crate empty."
+  110 "'Come back tomorrow,' I said."
+  111 "scene: evening"
+  112 "A good day's work."
+  113 "Not bad."
+  114 "I had broken even."
+  115 "I had lost "
+  116 "On average I had made "
+  117 " a day."
+  118 "I tried not to think about the average."
+  119 "I bought more spices from the wholesaler."
+  120 "The fair closed with my name on everyone's lips. Best customer: "
+  121 "Bonus for loyalty: "
+  122 " coins. (Turns taken: "
+  123 ".)"
+  124 "I had haggled "
+  125 " times."
+  126 "I had barely haggled at all."
+  127 "I went home with "
+  128 " and a sore back."
+  129 "Nobody remembered "
 positions 269
   0 39:6 @2299
   1 39:13 @2306
@@ -664,11 +668,11 @@ cues 12
   10 decl 60 "fair_ending" conditions 4+1 offers 0+0 rows code 348+2
   11 decl 61 "poor_ending" conditions 0+0 offers 0+0 rows code 350+2
 options 5
-  0 unnamed at 207:5 once title conditions 0+0 title message 21 rows code 196+9
+  0 unnamed at 207:5 once title conditions 0+0 title message 21 source "? Show the saffron" rows code 196+9
   1 decl 53 "haggled" at 215:5 once title conditions 0+1 title message 23 rows code 208+7
-  2 unnamed at 222:5 title conditions 1+1 title message 25 rows code 218+21
-  3 unnamed at 234:5 once title conditions 2+1 title message 28 rows code 242+2
-  4 unnamed at 240:5 again title conditions 0+0 title message 30 rows code 244+8
+  2 unnamed at 222:5 title conditions 1+1 title message 25 source "? Sell the {spice_name(spice)} for {offer}" rows code 218+21
+  3 unnamed at 234:5 once title conditions 2+1 title message 28 source "? Wave {name_of(who)} on" rows code 242+2
+  4 unnamed at 240:5 again title conditions 0+0 title message 30 source "? Wait" rows code 244+8
 asks 0
 offers 5
   0 option 0
@@ -901,10 +905,10 @@ message pieces 152
   151 text "."
 notes 0
 variation sites 4
-  0 @stopping choices 3
-  1 @shuffle choices 3
-  2 @cycle choices 2
-  3 @once choices 1
+  0 @stopping choices 3 holder decl 41 "bell"
+  1 @shuffle choices 3 holder decl 51 "greet"
+  2 @cycle choices 2 holder decl 52 "talk"
+  3 @once choices 1 holder decl 55 "crate"
 code 352
   0 integer 1
   1 load 0 market.start_coins

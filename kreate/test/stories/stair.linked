@@ -211,20 +211,20 @@ cues 8
   6 decl 48 "greets" conditions 0+0 offers 11+3 rows code 126+22
   7 decl 52 "record" again conditions 0+0 offers 0+0 rows code 161+2
 options 14
-  0 unnamed at 14:5 title conditions 0+1 title message 2 rows code 8+2
-  1 unnamed at 18:5 title conditions 0+0 title message 4 rows code 10+4
-  2 unnamed at 22:5 title conditions 0+0 title message 6 rows code 14+3
-  3 unnamed at 26:5 title refusal conditions 1+1 title message 10 refusal code 36+1 rows code 37+11
-  4 unnamed at 34:5 title conditions 0+0 title message 13 rows code 48+4
-  5 unnamed at 51:5 again title conditions 0+0 title message 16 rows code 56+18
-  6 unnamed at 57:5 title conditions 0+0 title message 19 rows code 74+1
+  0 unnamed at 14:5 title conditions 0+1 title message 2 source "? Ring your own bell back" rows code 8+2
+  1 unnamed at 18:5 title conditions 0+0 title message 4 source "? Let the bell take something from you" rows code 10+4
+  2 unnamed at 22:5 title conditions 0+0 title message 6 source "? Cover your ears and hurry past (lose 3 HP)" rows code 14+3
+  3 unnamed at 26:5 title refusal conditions 1+1 title message 10 source "? Reach into the water (lose {chapel_cost} HP)" refusal code 36+1 rows code 37+11
+  4 unnamed at 34:5 title conditions 0+0 title message 13 source "? Pray, and leave the altar alone" rows code 48+4
+  5 unnamed at 51:5 again title conditions 0+0 title message 16 source "? Look closer" rows code 56+18
+  6 unnamed at 57:5 title conditions 0+0 title message 19 source "? Leave the pool" rows code 74+1
   7 decl 14 "accept" at 73:13 title refusal conditions 2+1 title message 23 refusal code 82+1 rows code 83+13
-  8 unnamed at 81:13 title conditions 0+0 title message 27 rows code 96+1
-  9 unnamed at 70:5 say title conditions 0+0 title message 21 rows code 98+3
-  10 unnamed at 85:5 title conditions 0+0 title message 29 rows code 101+1
-  11 unnamed at 94:5 title conditions 0+0 title message 40 rows code 148+3
-  12 unnamed at 97:5 title conditions 0+0 title message 41 rows code 151+3
-  13 unnamed at 100:5 title conditions 3+1 title message 42 rows code 157+3
+  8 unnamed at 81:13 title conditions 0+0 title message 27 source "? Decline" rows code 96+1
+  9 unnamed at 70:5 say title conditions 0+0 title message 21 source "? 'What's the wager?'" rows code 98+3
+  10 unnamed at 85:5 title conditions 0+0 title message 29 source "? Walk past" rows code 101+1
+  11 unnamed at 94:5 title conditions 0+0 title message 40 source "? Take the {relics.lantern_glass.name}" rows code 148+3
+  12 unnamed at 97:5 title conditions 0+0 title message 41 source "? Take the {relics.salt_charm.name}" rows code 151+3
+  13 unnamed at 100:5 title conditions 3+1 title message 42 source "? Take a purse of 100 gold" rows code 157+3
 asks 1
   0 at 72:9 offers 7+2
 offers 14
@@ -389,7 +389,7 @@ notes 3
   1 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
   2 "seen many go down and few come back."
 variation sites 1
-  0 @shuffle choices 3
+  0 @shuffle choices 3 holder decl 19 "taunt"
 code 163
   0 load path 0
   1 say 0

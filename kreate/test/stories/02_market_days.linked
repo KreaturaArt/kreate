@@ -385,11 +385,11 @@ cues 12
   10 decl 60 "fair_ending" conditions 4+1 offers 0+0 rows code 348+2
   11 decl 61 "poor_ending" conditions 0+0 offers 0+0 rows code 350+2
 options 5
-  0 unnamed at 207:5 once title conditions 0+0 title message 21 rows code 196+9
+  0 unnamed at 207:5 once title conditions 0+0 title message 21 source "? Show the saffron" rows code 196+9
   1 decl 53 "haggled" at 215:5 once title conditions 0+1 title message 23 rows code 208+7
-  2 unnamed at 222:5 title conditions 1+1 title message 25 rows code 218+21
-  3 unnamed at 234:5 once title conditions 2+1 title message 28 rows code 242+2
-  4 unnamed at 240:5 again title conditions 0+0 title message 30 rows code 244+8
+  2 unnamed at 222:5 title conditions 1+1 title message 25 source "? Sell the {spice_name(spice)} for {offer}" rows code 218+21
+  3 unnamed at 234:5 once title conditions 2+1 title message 28 source "? Wave {name_of(who)} on" rows code 242+2
+  4 unnamed at 240:5 again title conditions 0+0 title message 30 source "? Wait" rows code 244+8
 asks 0
 offers 5
   0 option 0
@@ -622,10 +622,10 @@ message pieces 152
   151 text "."
 notes 0
 variation sites 4
-  0 @stopping choices 3
-  1 @shuffle choices 3
-  2 @cycle choices 2
-  3 @once choices 1
+  0 @stopping choices 3 holder decl 41 "bell"
+  1 @shuffle choices 3 holder decl 51 "greet"
+  2 @cycle choices 2 holder decl 52 "talk"
+  3 @once choices 1 holder decl 55 "crate"
 code 352
   0 integer 1
   1 load path 0

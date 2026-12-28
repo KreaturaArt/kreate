@@ -294,8 +294,8 @@ notes 2
   0 "Draws the map as the player walks it. Curious, a little smug, fond of the player."
   1 "Plays once per profile: the first rest site the player ever reaches."
 variation sites 2
-  0 @shuffle choices 2
-  1 @shuffle choices 2
+  0 @shuffle choices 2 holder decl 15 "fight"
+  1 @shuffle choices 2 holder decl 17 "elsewhere"
 code 53
   0 integer 0
   1 load 0 cards

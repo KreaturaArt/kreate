@@ -189,7 +189,9 @@ fn add_pieces(
                 depth += 1;
                 head += 1;
                 const kind = try lower_head(context, heads[head - 1], &record);
-                if (kind == .form_builtin) try add_site(context, pieces, position, &record);
+                if (kind == .form_builtin) {
+                    try add_site(context, index, pieces, position, &record);
+                }
                 break :kind kind;
             },
             .choice_separator => .separator,
@@ -206,9 +208,11 @@ fn add_pieces(
     assert(head == heads.len and depth == 0);
 }
 
-/// An inline variation's site (spec §6.2), with as many choices as its form has.
+/// An inline variation's site (spec §6.2) in line `line`, with as many choices as its form
+/// has.
 fn add_site(
     context: *const Context,
+    line: ast.NodeIndex,
     pieces: []const line_text.Piece,
     position: usize,
     record: *unit_tables.MessagePiece,
@@ -232,8 +236,28 @@ fn add_site(
     const site: unit_tables.VariationSite = .{
         .builtin = call.builtin,
         .choices = @min(choices, limits.choices_per_site_max),
+        .holder = holder_of(context, line),
     };
     record.site = try context.builder.add_record(.variation_sites, site);
+}
+
+/// The declaration that holds a variation site at `node` (spec §8.11): the innermost
+/// variable, function, routine, character, cue or named option around it, or `none`.
+pub fn holder_of(context: *const Context, node: ast.NodeIndex) unit_module.DeclarationIndex {
+    const tree = context.tree;
+    var current = node;
+    for (0..tree.node_tags.len + 1) |_| {
+        if (current == ast.none or current == 0) return .none;
+        switch (tree.node_tags[current]) {
+            .@"var", .function, .function_table, .routine, .character, .cue, .option => {
+                const declaration = context.node_declarations[current];
+                if (!declaration.is_none()) return declaration;
+            },
+            else => {},
+        }
+        current = context.node_parents[current];
+    }
+    unreachable;
 }
 
 /// A text piece of a choice, trimmed where the choice starts or ends: after its form's head

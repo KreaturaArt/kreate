@@ -36,8 +36,8 @@ pub const magic = "KREATEUN";
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
 /// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
 /// details of an item argument and a typed parameter. 19: variation sites, a piece's site and
-/// `vary`.
-pub const format_version: u32 = 19;
+/// `vary`. 20: an unnamed option's title source, a variation site's holder.
+pub const format_version: u32 = 20;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -183,14 +183,15 @@ const record_layouts = .{
         .{ "rows", 16 },
         .{ "offers", 24 },
     } },
-    .{ unit_tables.Option, 40, .{
+    .{ unit_tables.Option, 44, .{
         .{ "declaration", 0 },
         .{ "position", 4 },
         .{ "flags", 8 },
         .{ "title", 12 },
-        .{ "conditions", 16 },
-        .{ "refusal", 24 },
-        .{ "rows", 32 },
+        .{ "title_source", 16 },
+        .{ "conditions", 20 },
+        .{ "refusal", 28 },
+        .{ "rows", 36 },
     } },
     .{ unit_tables.Ask, 12, .{ .{ "position", 0 }, .{ "offers", 4 } } },
     .{ unit_tables.Offer, 8, .{ .{ "kind", 0 }, .{ "index", 4 } } },
@@ -235,7 +236,11 @@ const record_layouts = .{
         .{ "builtin", 16 },
         .{ "site", 20 },
     } },
-    .{ unit_tables.VariationSite, 8, .{ .{ "builtin", 0 }, .{ "choices", 4 } } },
+    .{ unit_tables.VariationSite, 12, .{
+        .{ "builtin", 0 },
+        .{ "choices", 4 },
+        .{ "holder", 8 },
+    } },
     .{ unit_tables.Routine, 20, .{
         .{ "declaration", 0 },
         .{ "flags", 4 },

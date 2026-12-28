@@ -722,6 +722,8 @@ test "the messages' faults: kinds, speakers, tones, tags, notes and pieces" {
         .{ .table = .notes, .record = 0, .word = 0, .value = 9999 }, // past the strings
         .{ .table = .options, .record = 0, .word = 3, .value = 0 }, // a text line as a title
         .{ .table = .options, .record = 0, .word = 3, .value = 0xffff_ffff }, // a title lost
+        .{ .table = .options, .record = 0, .word = 4, .value = 9999 }, // a source past them
+        .{ .table = .options, .record = 0, .word = 4, .value = 0 }, // an unnamed title's lost
         .{ .table = .characters, .record = 0, .word = 1, .value = 3 }, // a title as a name
     }, error.InvalidMessage);
 }
@@ -747,6 +749,8 @@ test "the variation sites' faults: built-in, choices, a piece's site, the jump t
         .{ .table = .variation_sites, .record = 0, .word = 0, .value = 999 },
         .{ .table = .variation_sites, .record = 1, .word = 1, .value = 0 },
         .{ .table = .variation_sites, .record = 1, .word = 1, .value = 17 },
+        .{ .table = .variation_sites, .record = 1, .word = 2, .value = 999 }, // no declaration
+        .{ .table = .variation_sites, .record = 1, .word = 2, .value = 0 }, // an area
     }, error.InvalidVariationSite);
     const piece = for (unit.tables.message_pieces, 0..) |message_piece, index| {
         if (message_piece.site != unit_tables.no_record) break index;

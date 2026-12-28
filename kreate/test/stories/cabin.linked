@@ -242,10 +242,10 @@ cues 9
   7 decl 47 "opening" again conditions 0+0 offers 0+0 rows code 106+16
   8 decl 49 "warm" conditions 0+0 offers 2+2 rows code 131+14
 options 4
-  0 unnamed at 155:9 say title conditions 0+0 title message 18 rows code 74+5
-  1 unnamed at 158:9 say title conditions 0+0 title message 20 rows code 79+1
+  0 unnamed at 155:9 say title conditions 0+0 title message 18 source "? 'I'll keep you away from the candle.'" rows code 74+5
+  1 unnamed at 158:9 say title conditions 0+0 title message 20 source "? 'You're a card. Cards burn.'" rows code 79+1
   2 decl 50 "rest" at 47:5 title conditions 0+0 title message 35 rows code 145+24
-  3 unnamed at 56:5 title conditions 0+0 title message 39 rows code 169+1
+  3 unnamed at 56:5 title conditions 0+0 title message 39 source "? Walk on" rows code 169+1
 asks 1
   0 at 154:5 offers 0+2
 offers 4
@@ -415,8 +415,8 @@ notes 4
   2 "A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast."
   3 "The first sacrifice the player ever makes, in any attempt."
 variation sites 2
-  0 @shuffle choices 3
-  1 @stopping choices 2
+  0 @shuffle choices 3 holder decl 36 "remark"
+  1 @stopping choices 2 holder decl 47 "opening"
 code 170
   0 integer 0
   1 text ""

@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
 source 2127 bytes, hash 0x32df7862f8b42310
-strings 64
+strings 66
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -59,12 +59,14 @@ strings 64
   55 "Haggle "
   56 "again"
   57 "Not with empty pockets."
-  58 "Walk on {quietly}"
-  59 "bell"
-  60 "The crowd swirled past"
-  61 ", smelling of pepper"
-  62 "Fresh saffron!"
-  63 "A two-minute scene for the syntax highlighting sample."
+  58 "? Saffron, please\\"
+  59 "Walk on {quietly}"
+  60 "bell"
+  61 "? Walk on \\{quietly\\}"
+  62 "The crowd swirled past"
+  63 ", smelling of pepper"
+  64 "Fresh saffron!"
+  65 "A two-minute scene for the syntax highlighting sample."
 positions 105
   0 7:6 @269
   1 7:13 @276
@@ -281,9 +283,9 @@ cues 4
   2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 83+1
   3 decl 31 "call" conditions 0+0 offers 0+0 rows code 84+1
 options 3
-  0 unnamed at 55:13 say title conditions 0+0 title message 11 rows code 29+8
+  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+8
   1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12 refusal code 40+1 rows code 41+4
-  2 unnamed at 63:9 title conditions 0+0 title message 14 rows code 76+3
+  2 unnamed at 63:9 title conditions 0+0 title message 14 source "? Walk on \\{quietly\\}" rows code 76+3
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -389,8 +391,8 @@ message pieces 52
 notes 1
   0 "Sharp and quick; she sells spices."
 variation sites 2
-  0 @shuffle choices 3
-  1 @stopping choices 2
+  0 @shuffle choices 3 holder decl 25 "greet"
+  1 @stopping choices 2 holder decl 25 "greet"
 code 85
   0 integer 20
   1 load 0 start_coins

@@ -1,6 +1,6 @@
 unit "map/map.krt"
 source 3372 bytes, hash 0x804245af06cf8e1a
-strings 63
+strings 70
   0 ""
   1 "map/map.krt"
   2 "fires_rested"
@@ -53,17 +53,24 @@ strings 63
   49 "Swim across (lose "
   50 ")"
   51 "The cold takes your breath, and one of your candles."
-  52 "Moths circle a lantern hung from a dead branch. One of them glows."
-  53 "Take the lantern down"
-  54 "The glowing moth settles on your deck."
-  55 "You hold "
-  56 " now."
-  57 "Sell the lantern to a passer-by ("
-  58 "Leave it burning"
-  59 "Embers glow under a ring of stones."
-  60 "The ash of your last fire is still warm."
-  61 "Rest by the fire"
-  62 "Walk on"
+  52 "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)"
+  53 "? Swim across (lose {lost(.swim_across)})"
+  54 "Moths circle a lantern hung from a dead branch. One of them glows."
+  55 "Take the lantern down"
+  56 "The glowing moth settles on your deck."
+  57 "You hold "
+  58 " now."
+  59 "Sell the lantern to a passer-by ("
+  60 "Leave it burning"
+  61 "? Take the lantern down"
+  62 "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)"
+  63 "? Leave it burning"
+  64 "Embers glow under a ring of stones."
+  65 "The ash of your last fire is still warm."
+  66 "Rest by the fire"
+  67 "Walk on"
+  68 "? Rest by the fire"
+  69 "? Walk on"
 positions 85
   0 13:5 @777
   1 17:10 @942
@@ -223,13 +230,13 @@ cues 6
   4 decl 12 "glade" conditions 0+0 offers 2+3 rows code 46+1
   5 decl 14 "fire" conditions 0+0 offers 5+2 rows code 53+6
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 34+1 rows code 35+3
-  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 38+3
-  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 47+4
-  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 51+2
-  4 unnamed at 81:5 title conditions 0+0 title message 17
-  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 59+6
-  6 unnamed at 95:5 title conditions 0+0 title message 21
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 34+1 rows code 35+3
+  1 unnamed at 60:5 title conditions 0+0 title message 10 source "? Swim across (lose {lost(.swim_across)})" rows code 38+3
+  2 unnamed at 75:5 title conditions 0+0 title message 13 source "? Take the lantern down" rows code 47+4
+  3 unnamed at 79:5 title conditions 0+0 title message 16 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 51+2
+  4 unnamed at 81:5 title conditions 0+0 title message 17 source "? Leave it burning"
+  5 unnamed at 92:5 title conditions 0+0 title message 20 source "? Rest by the fire" rows code 59+6
+  6 unnamed at 95:5 title conditions 0+0 title message 21 source "? Walk on"
 asks 0
 offers 7
   0 option 0
@@ -323,8 +330,8 @@ message pieces 41
   40 text "Walk on"
 notes 0
 variation sites 2
-  0 @shuffle choices 2
-  1 @shuffle choices 2
+  0 @shuffle choices 2 holder decl 6 "fight"
+  1 @shuffle choices 2 holder decl 8 "elsewhere"
 code 65
   0 integer 0
   1 load 1 it.cost_candles

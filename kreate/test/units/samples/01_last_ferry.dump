@@ -1,6 +1,6 @@
 unit "01_last_ferry.krt"
 source 8357 bytes, hash 0x1e5c5d80957fbf9a
-strings 90
+strings 104
   0 ""
   1 "01_last_ferry.krt"
   2 "harbour"
@@ -42,55 +42,69 @@ strings 90
   38 "Walk along the pier first"
   39 "Ask the clerk about the gulls"
   40 "'They know when the boat leaves,' she said. 'Better than the timetable does.'"
-  41 "The planks were slick. Somewhere below, the sea talked to itself."
-  42 "Watch the gulls"
-  43 "Three gulls stood in a row, facing the boat."
-  44 "Listen to the sea"
-  45 "The water slapped the pilings."
-  46 "Slap. Slap."
-  47 "The rhythm never changed."
-  48 "There was nothing more to see out here."
-  49 "'One crossing?' she said, not quite a question."
-  50 "'One ticket.'"
-  51 "'One ticket,' I said, 'to the island.'"
-  52 "'Return?'"
-  53 "'No.' "
-  54 "I didn't explain."
-  55 "She raised an eyebrow, "
-  56 "'I don't know yet.'"
-  57 "'Nobody does,' she said, and "
-  58 "slid a paper ticket under the glass."
-  59 "The ticket was still warm from the printer."
-  60 "item: ticket"
-  61 "'Is it always this empty?'"
-  62 "'Only in winter. And autumn. And most of spring.'"
-  63 "'The gulls seem restless.'"
-  64 "'They always are,' she said, 'before the last boat.'"
-  65 "scene: boarding"
-  66 "I had seen enough of the pier."
-  67 "I hadn't even looked around."
-  68 " The gangway "
-  69 "creaked"
-  70 "groaned"
-  71 " under my feet."
-  72 "Behind me, the gulls lifted off all at once."
-  73 "Stand at the rail"
-  74 "The mainland shrank to a line of lights."
-  75 "The lights were gone now."
-  76 "Go below"
-  77 "Watch the island come closer"
-  78 "A lighthouse turned slowly in the dark ahead."
-  79 "The cabin smelled of diesel and wet wool. A few passengers dozed."
-  80 "Sit down"
-  81 "I sat, and must have slept."
-  82 "Go back up"
-  83 "The engines dropped to a murmur. "
-  84 "I had watched the whole crossing."
-  85 "I had missed most of the crossing."
-  86 "The ferry bumped against the island pier."
-  87 "Step ashore"
-  88 "Stay on board"
-  89 "The crew didn't ask. Nobody ever did."
+  41 "? Knock on the glass"
+  42 "? Ask the clerk about the gulls"
+  43 "The planks were slick. Somewhere below, the sea talked to itself."
+  44 "Watch the gulls"
+  45 "Three gulls stood in a row, facing the boat."
+  46 "Listen to the sea"
+  47 "The water slapped the pilings."
+  48 "Slap. Slap."
+  49 "The rhythm never changed."
+  50 "There was nothing more to see out here."
+  51 "? Listen to the sea"
+  52 "'One crossing?' she said, not quite a question."
+  53 "'One ticket.'"
+  54 "'One ticket,' I said, 'to the island.'"
+  55 "'Return?'"
+  56 "'No.' "
+  57 "I didn't explain."
+  58 "She raised an eyebrow, "
+  59 "'I don't know yet.'"
+  60 "'Nobody does,' she said, and "
+  61 "? 'No.' \\"
+  62 "? 'I don't know yet.'"
+  63 "slid a paper ticket under the glass."
+  64 "The ticket was still warm from the printer."
+  65 "item: ticket"
+  66 "'Is it always this empty?'"
+  67 "'Only in winter. And autumn. And most of spring.'"
+  68 "'The gulls seem restless.'"
+  69 "'They always are,' she said, 'before the last boat.'"
+  70 "? 'Is it always this empty?'"
+  71 "? 'The gulls seem restless.'"
+  72 "scene: boarding"
+  73 "I had seen enough of the pier."
+  74 "I hadn't even looked around."
+  75 " The gangway "
+  76 "creaked"
+  77 "groaned"
+  78 " under my feet."
+  79 "Behind me, the gulls lifted off all at once."
+  80 "Stand at the rail"
+  81 "The mainland shrank to a line of lights."
+  82 "The lights were gone now."
+  83 "Go below"
+  84 "Watch the island come closer"
+  85 "A lighthouse turned slowly in the dark ahead."
+  86 "? Stand at the rail"
+  87 "? Go below"
+  88 "? Watch the island come closer"
+  89 "The cabin smelled of diesel and wet wool. A few passengers dozed."
+  90 "Sit down"
+  91 "I sat, and must have slept."
+  92 "Go back up"
+  93 "? Sit down"
+  94 "? Go back up"
+  95 "The engines dropped to a murmur. "
+  96 "I had watched the whole crossing."
+  97 "I had missed most of the crossing."
+  98 "The ferry bumped against the island pier."
+  99 "Step ashore"
+  100 "Stay on board"
+  101 "The crew didn't ask. Nobody ever did."
+  102 "? Step ashore"
+  103 "? Stay on board"
 positions 115
   0 35:6 @1783
   1 40:5 @1961
@@ -263,24 +277,24 @@ cues 9
   7 decl 15 "cabin" conditions 0+0 offers 14+2 rows code 52+1
   8 decl 17 "docking" conditions 0+0 offers 16+2 rows code 56+12
 options 18
-  0 unnamed at 53:5 title conditions 0+0 title message 7 rows code 12+2
+  0 unnamed at 53:5 title conditions 0+0 title message 7 source "? Knock on the glass" rows code 12+2
   1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10 rows code 14+1
-  2 unnamed at 66:5 once title conditions 0+1 title message 11 rows code 16+1
+  2 unnamed at 66:5 once title conditions 0+1 title message 11 source "? Ask the clerk about the gulls" rows code 16+1
   3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14 rows code 18+1
-  4 unnamed at 89:5 again title conditions 1+1 title message 16 rows code 23+1
+  4 unnamed at 89:5 again title conditions 1+1 title message 16 source "? Listen to the sea" rows code 23+1
   5 unnamed at 94:5 conditions 0+0 rows code 24+2
-  6 unnamed at 119:13 say title conditions 0+0 title message 23 rows code 26+2
-  7 unnamed at 125:13 say title conditions 0+0 title message 26 rows code 28+1
+  6 unnamed at 119:13 say title conditions 0+0 title message 23 source "? 'No.' \\" rows code 26+2
+  7 unnamed at 125:13 say title conditions 0+0 title message 26 source "? 'I don't know yet.'" rows code 28+1
   8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20 rows code 30+6
-  9 unnamed at 133:5 say once title conditions 0+0 title message 31 rows code 36+1
-  10 unnamed at 136:5 say once title conditions 2+1 title message 33 rows code 38+1
-  11 unnamed at 161:5 once title conditions 0+0 title message 38 rows code 44+1
-  12 unnamed at 166:5 title conditions 0+0 title message 40 rows code 45+1
-  13 unnamed at 169:5 title conditions 3+1 title message 41 rows code 50+2
-  14 unnamed at 183:5 title conditions 0+0 title message 44 rows code 53+2
-  15 unnamed at 190:5 once title conditions 0+0 title message 46 rows code 55+1
-  16 unnamed at 208:5 title conditions 0+0 title message 51 rows code 68+1
-  17 unnamed at 211:5 title conditions 0+0 title message 52 rows code 69+2
+  9 unnamed at 133:5 say once title conditions 0+0 title message 31 source "? 'Is it always this empty?'" rows code 36+1
+  10 unnamed at 136:5 say once title conditions 2+1 title message 33 source "? 'The gulls seem restless.'" rows code 38+1
+  11 unnamed at 161:5 once title conditions 0+0 title message 38 source "? Stand at the rail" rows code 44+1
+  12 unnamed at 166:5 title conditions 0+0 title message 40 source "? Go below" rows code 45+1
+  13 unnamed at 169:5 title conditions 3+1 title message 41 source "? Watch the island come closer" rows code 50+2
+  14 unnamed at 183:5 title conditions 0+0 title message 44 source "? Sit down" rows code 53+2
+  15 unnamed at 190:5 once title conditions 0+0 title message 46 source "? Go back up" rows code 55+1
+  16 unnamed at 208:5 title conditions 0+0 title message 51 source "? Step ashore" rows code 68+1
+  17 unnamed at 211:5 title conditions 0+0 title message 52 source "? Stay on board" rows code 69+2
 asks 1
   0 at 116:9 offers 6+2
 offers 18
@@ -479,10 +493,10 @@ message pieces 99
   98 text "The crew didn't ask. Nobody ever did."
 notes 0
 variation sites 4
-  0 @shuffle choices 3
-  1 @stopping choices 3
-  2 @cycle choices 2
-  3 @once choices 2
+  0 @shuffle choices 3 holder decl 1 "dusk"
+  1 @stopping choices 3 holder decl 6 "look"
+  2 @cycle choices 2 holder decl 12 "gangway"
+  3 @once choices 2 holder decl 13 "rail"
 code 71
   0 reference 0 booth
   1 builtin @times 1

@@ -446,6 +446,7 @@ fn move_structure(
         },
         .options => {
             moved.title = shift.record(.messages, local.title);
+            moved.title_source = shift.string(local.title_source);
             moved.conditions = shift.range(.conditions, local.conditions);
             moved.refusal = shift.code(local.refusal);
             moved.rows = shift.code(local.rows);
@@ -504,7 +505,7 @@ fn move_people(
             moved.code = shift.code(local.code);
             moved.site = shift.record(.variation_sites, local.site);
         },
-        .variation_sites => {},
+        .variation_sites => moved.holder = shift.declaration(local.holder),
         else => comptime unreachable,
     }
     return moved;

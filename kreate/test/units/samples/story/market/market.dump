@@ -1,6 +1,6 @@
 unit "market/market.krt"
 source 10292 bytes, hash 0x4714e9e9dda80e49
-strings 118
+strings 125
   0 ""
   1 "market/market.krt"
   2 "Side"
@@ -71,54 +71,61 @@ strings 118
   67 "Look around"
   68 "Leave the market"
   69 "You slipped out past the bread carts."
-  70 "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
-  71 "You've bought from both of us. So say it."
-  72 "Go on. Whose stall is the better one?"
-  73 "Side with Wren"
-  74 "sulking"
-  75 "Fine. See if she'll fillet your supper."
-  76 "Side with Oskar"
-  77 "hurt"
-  78 "Herring over saffron. Remarkable."
-  79 "Stay out of it"
-  80 "You held up both hands and said nothing."
-  81 "Old Hilde pushed between them with a tray of buns."
-  82 "stern"
-  83 "Enough, the pair of you. Eat something. You too, child."
-  84 "warm"
-  85 "There's my champion. Pepper for you?"
-  86 "Oh. Oskar's friend."
-  87 "Pepper, saffron, cinnamon! Smell that."
-  88 "disgusted"
-  89 "Is that herring? You smell like Oskar's ice box."
-  90 "Buy pepper for "
-  91 " "
-  92 "coin"
-  93 "Mind your nose on the way home."
-  94 "Haggle"
-  95 ", then. And I'm being generous."
-  96 "Back to the square"
-  97 "Get that fish away from my saffron!"
-  98 "My friend! The fattest herring, just for you."
-  99 "Wren's champion. What do you want?"
-  100 "Herring! Cod! Eel, if you're brave!"
-  101 "Pepper! You've been at Wren's. Don't sneeze on my fish."
-  102 "Buy a herring for 2 coins"
-  103 "Wrapped in yesterday's news. Enjoy."
-  104 "Herring! Fresh herring!"
-  105 "Cod as long as your arm!"
-  106 "Herring. For some people."
-  107 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
-  108 "Old Hilde"
-  109 "Good morning, young one. Mind the step."
-  110 "Back again? The rye is still warm."
-  111 "Ah, my regular. Come in, come in."
-  112 "Ask Hilde what's new"
-  113 "The cooper's cat has had kittens again."
-  114 "Wren has raised her prices. Again."
-  115 "Nothing, dear. Nothing ever is."
-  116 "Buy a roll for 1 coin"
-  117 "Still warm. Eat it before the gulls do."
+  70 "? Look around"
+  71 "? Leave the market"
+  72 "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
+  73 "You've bought from both of us. So say it."
+  74 "Go on. Whose stall is the better one?"
+  75 "Side with Wren"
+  76 "sulking"
+  77 "Fine. See if she'll fillet your supper."
+  78 "Side with Oskar"
+  79 "hurt"
+  80 "Herring over saffron. Remarkable."
+  81 "Stay out of it"
+  82 "You held up both hands and said nothing."
+  83 "? Side with Wren"
+  84 "? Side with Oskar"
+  85 "? Stay out of it"
+  86 "Old Hilde pushed between them with a tray of buns."
+  87 "stern"
+  88 "Enough, the pair of you. Eat something. You too, child."
+  89 "warm"
+  90 "There's my champion. Pepper for you?"
+  91 "Oh. Oskar's friend."
+  92 "Pepper, saffron, cinnamon! Smell that."
+  93 "disgusted"
+  94 "Is that herring? You smell like Oskar's ice box."
+  95 "Buy pepper for "
+  96 " "
+  97 "coin"
+  98 "Mind your nose on the way home."
+  99 "Haggle"
+  100 ", then. And I'm being generous."
+  101 "Back to the square"
+  102 "? Back to the square"
+  103 "Get that fish away from my saffron!"
+  104 "My friend! The fattest herring, just for you."
+  105 "Wren's champion. What do you want?"
+  106 "Herring! Cod! Eel, if you're brave!"
+  107 "Pepper! You've been at Wren's. Don't sneeze on my fish."
+  108 "Buy a herring for 2 coins"
+  109 "Wrapped in yesterday's news. Enjoy."
+  110 "Herring! Fresh herring!"
+  111 "Cod as long as your arm!"
+  112 "Herring. For some people."
+  113 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
+  114 "Old Hilde"
+  115 "Good morning, young one. Mind the step."
+  116 "Back again? The rye is still warm."
+  117 "Ah, my regular. Come in, come in."
+  118 "Ask Hilde what's new"
+  119 "The cooper's cat has had kittens again."
+  120 "Wren has raised her prices. Again."
+  121 "Nothing, dear. Nothing ever is."
+  122 "Buy a roll for 1 coin"
+  123 "Still warm. Eat it before the gulls do."
+  124 "? Buy a roll for 1 coin"
 positions 223
   0 23:6 @1271
   1 23:12 @1277
@@ -524,19 +531,19 @@ cues 16
   14 decl 46 "hello" conditions 0+0 offers 0+0 rows code 142+1
   15 decl 47 "counter" conditions 0+0 offers 11+3
 options 13
-  0 unnamed at 74:5 title conditions 0+0 title message 11 rows code 25+1
-  1 unnamed at 77:5 title conditions 0+0 title message 12 rows code 26+3
-  2 unnamed at 102:9 title conditions 0+0 title message 17 rows code 29+3
-  3 unnamed at 106:9 title conditions 0+0 title message 19 rows code 32+3
-  4 unnamed at 110:9 title conditions 0+0 title message 21 rows code 35+3
+  0 unnamed at 74:5 title conditions 0+0 title message 11 source "? Look around" rows code 25+1
+  1 unnamed at 77:5 title conditions 0+0 title message 12 source "? Leave the market" rows code 26+3
+  2 unnamed at 102:9 title conditions 0+0 title message 17 source "? Side with Wren" rows code 29+3
+  3 unnamed at 106:9 title conditions 0+0 title message 19 source "? Side with Oskar" rows code 32+3
+  4 unnamed at 110:9 title conditions 0+0 title message 21 source "? Stay out of it" rows code 35+3
   5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1 title message 30 rows code 83+7
   6 decl 26 "haggle" at 163:5 again title conditions 3+1 title message 32 rows code 93+1
-  7 unnamed at 169:5 title conditions 0+0 title message 34 rows code 94+1
+  7 unnamed at 169:5 title conditions 0+0 title message 34 source "? Back to the square" rows code 94+1
   8 decl 37 "bought_herring" at 217:5 again title conditions 5+1 title message 41 rows code 122+7
-  9 unnamed at 223:5 title conditions 0+0 title message 43 rows code 129+1
+  9 unnamed at 223:5 title conditions 0+0 title message 43 source "? Back to the square" rows code 129+1
   10 decl 48 "gossip" at 275:5 title conditions 0+0 title message 49 rows code 143+1
-  11 unnamed at 278:5 again title conditions 9+1 title message 51 rows code 147+7
-  12 unnamed at 284:5 title conditions 0+0 title message 53 rows code 154+1
+  11 unnamed at 278:5 again title conditions 9+1 title message 51 source "? Buy a roll for 1 coin" rows code 147+7
+  12 unnamed at 284:5 title conditions 0+0 title message 53 source "? Back to the square" rows code 154+1
 asks 1
   0 at 101:5 offers 3+3
 offers 14
@@ -742,9 +749,9 @@ message pieces 82
 notes 1
   0 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
 variation sites 3
-  0 @shuffle choices 3
-  1 @stopping choices 3
-  2 @cycle choices 3
+  0 @shuffle choices 3 holder decl 11 "noise"
+  1 @stopping choices 3 holder decl 46 "hello"
+  2 @cycle choices 3 holder decl 48 "gossip"
 code 155
   0 integer 0
   1 load 0 undecided

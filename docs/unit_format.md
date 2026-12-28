@@ -30,7 +30,7 @@ buffer's length: twice what the densest inputs measured need. `unit_buffers_test
 that the densest inputs use at most half of every buffer. A denser file fills a buffer and
 gets a diagnostic, never a crash.
 
-## Format, version 19
+## Format, version 20
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -39,7 +39,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 19 |
+| 8 | format version | 20 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
@@ -84,7 +84,7 @@ and whose unused bits are zero.
 | 11 | arms | position, condition (code), value (code) | 20 |
 | 12 | routines | declaration, flags (extern, wait, body), parameters count, body (code) | 20 |
 | 13 | cues | declaration, flags (once, again, side), conditions, rows (code), offers | 32 |
-| 14 | options | declaration, position, flags (say, once, again, title, refusal), title (message), conditions, refusal (code), rows (code) | 40 |
+| 14 | options | declaration, position, flags (say, once, again, title, refusal), title (message), title source (string), conditions, refusal (code), rows (code) | 44 |
 | 15 | asks | position, offers | 12 |
 | 16 | offers | kind (option, join), index: the option's record or the `with` path's reference | 8 |
 | 17 | conditions | position, kind (needs, wants), code | 16 |
@@ -98,7 +98,7 @@ and whose unused bits are zero.
 | 25 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes | 40 |
 | 26 | message pieces | kind, text (string), code, built-in, site (record) | 24 |
 | 27 | notes | string | 4 |
-| 28 | variation sites | built-in (id), choices (1 to 16) | 8 |
+| 28 | variation sites | built-in (id), choices (1 to 16), holder (declaration) | 12 |
 | 29 | code opcodes | u8 | 1 |
 | 30 | code operands | u32 | 4 |
 
@@ -106,6 +106,13 @@ Records are written in node order, children before their parents, so a record's 
 when it is written, and the parts of one owner are contiguous. A part listed by its owner is
 written with its owner: a menu's options with their cue or ask, an area's or a character's
 cues with it, and a character's actor with it.
+
+**Save keys.** An unnamed option with a title keeps the title as written, its source bytes
+trimmed, as a string: the stand-in for its line ID that keys it in a save (spec §8.11.2), so a
+change to how the compiler lowers code never renames it. Every other option keeps the empty
+string. A variation site names its holder: the innermost function, routine, character, cue
+or named option around it, or `none` (a story tag's), and a save keys the site by the
+holder's path and its place among the holder's sites.
 
 **Messages.** Each text line, spoken line, title, character name line and tag is a message:
 one output line, and the unit a translation replaces. Its pieces are the ones
@@ -205,7 +212,9 @@ row's code is `vary`, its jump table, then each choice's rows ending in a jump p
    - ranges tile their table or follow one another;
    - every message's pieces nest, at most 3 deep, and each inline variation names a site of
      its built-in;
-   - every variation site is a variation's, with 1 to 16 choices (`InvalidVariationSite`);
+   - every variation site is a variation's, with 1 to 16 choices, and its holder is none or
+     a declaration of a holder's kind (`InvalidVariationSite`);
+   - an option keeps a title source exactly when it is unnamed and has a title;
    - every instruction's operand fits its opcode, and every code range is inside the code with
      its jumps inside the range, and each `vary` with its whole jump table (`InvalidCode`).
 
@@ -230,31 +239,31 @@ image longer, so a story keeps only the diagnostics of a unit that has any.
 
 ## Sizes
 
-Image bytes per source byte, for every sample (format 19):
+Image bytes per source byte, for every sample (format 20):
 
 | Sample | Source | Image | Per byte |
 |---|---:|---:|---:|
-| `00_showcase.krt` | 2,127 | 7,448 | 3.5 |
-| `01_last_ferry.krt` | 8,357 | 11,104 | 1.3 |
-| `02_market_days/02_market_days.krt` | 11,744 | 19,696 | 1.7 |
-| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 24,472 | 2.0 |
-| `cabin/story.krt` | 6,737 | 9,768 | 1.4 |
-| `cabin/table/table.krt` | 2,307 | 4,840 | 2.1 |
+| `00_showcase.krt` | 2,127 | 7,520 | 3.5 |
+| `01_last_ferry.krt` | 8,357 | 11,512 | 1.4 |
+| `02_market_days/02_market_days.krt` | 11,744 | 19,840 | 1.7 |
+| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 24,888 | 2.0 |
+| `cabin/story.krt` | 6,737 | 9,864 | 1.5 |
+| `cabin/table/table.krt` | 2,307 | 4,864 | 2.1 |
 | `cardgame-workflow/host.krt` | 1,473 | 976 | 0.7 |
-| `cardgame-workflow/map/map.krt` | 3,372 | 6,776 | 2.0 |
+| `cardgame-workflow/map/map.krt` | 3,372 | 7,072 | 2.1 |
 | `cardgame-workflow/story.krt` | 3,168 | 3,024 | 1.0 |
-| `cardgame-workflow/table/table.krt` | 1,981 | 3,408 | 1.7 |
-| `road/story.krt` | 4,767 | 5,800 | 1.2 |
-| `road/trail/trail.krt` | 1,944 | 4,696 | 2.4 |
-| `stair/depths/depths.krt` | 1,231 | 2,608 | 2.1 |
-| `stair/shallows/shallows.krt` | 3,769 | 7,424 | 2.0 |
-| `stair/story.krt` | 4,810 | 5,008 | 1.0 |
-| `story/fair/fair.krt` | 12,796 | 27,600 | 2.2 |
-| `story/harbour/harbour.krt` | 3,142 | 4,760 | 1.5 |
-| `story/harbour/pip.krt` | 2,320 | 2,000 | 0.9 |
-| `story/market/market.krt` | 10,292 | 16,312 | 1.6 |
+| `cardgame-workflow/table/table.krt` | 1,981 | 3,416 | 1.7 |
+| `road/story.krt` | 4,767 | 5,808 | 1.2 |
+| `road/trail/trail.krt` | 1,944 | 5,024 | 2.6 |
+| `stair/depths/depths.krt` | 1,231 | 2,736 | 2.2 |
+| `stair/shallows/shallows.krt` | 3,769 | 7,640 | 2.0 |
+| `stair/story.krt` | 4,810 | 5,144 | 1.1 |
+| `story/fair/fair.krt` | 12,796 | 28,192 | 2.2 |
+| `story/harbour/harbour.krt` | 3,142 | 4,856 | 1.5 |
+| `story/harbour/pip.krt` | 2,320 | 2,016 | 0.9 |
+| `story/market/market.krt` | 10,292 | 16,544 | 1.6 |
 | `story/story.krt` | 3,511 | 1,080 | 0.3 |
-| all | 102,155 | 168,800 | 1.7 |
+| all | 102,155 | 172,016 | 1.7 |
 
 A file of comments and prose costs least. `00_showcase.krt` uses every construct in 2 KiB and
 costs most. The fixed part is the 40-byte header and the 248-byte section table.

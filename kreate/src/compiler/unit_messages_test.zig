@@ -91,3 +91,42 @@ test "an unknown built-in's form is broken" {
         \\
     );
 }
+
+test "a variation site's holder: the innermost function, routine, character, cue or named option" {
+    const unit = try unit_build_testing.build("a.krt",
+        \\function f = | {@cycle: a / b}
+        \\character m
+        \\    | {@cycle: M / N}
+        \\end character
+        \\routine r
+        \\    @cycle: | R.
+        \\end routine
+        \\area a
+        \\    cue c
+        \\        | {@once: c}
+        \\        do ? {@cycle: unnamed / option}
+        \\            @stopping: | In the unnamed option.
+        \\        do named ? Named
+        \\            | {@cycle: in / named}
+        \\    end cue
+        \\end area
+        \\
+    );
+    try std.testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const expected = [_][]const u8{ "f", "m", "r", "c", "c", "c", "named" };
+    var names: [expected.len][]const u8 = undefined;
+    const sites = unit.tables.variation_sites;
+    try std.testing.expectEqual(expected.len, sites.len);
+    for (sites, &names) |site, *name| {
+        name.* = unit.strings.get(unit.declarations[site.holder.to_int()].name);
+    }
+    // Sorted, as the record order follows the nodes' and the rows' lowering.
+    std.mem.sort([]const u8, &names, {}, less);
+    var sorted = expected;
+    std.mem.sort([]const u8, &sorted, {}, less);
+    for (sorted, names) |want, got| try std.testing.expectEqualStrings(want, got);
+}
+
+fn less(_: void, left: []const u8, right: []const u8) bool {
+    return std.mem.lessThan(u8, left, right);
+}

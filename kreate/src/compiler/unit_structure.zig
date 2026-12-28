@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const ast = @import("ast.zig");
+const tokenizer = @import("tokenizer.zig");
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const unit_references = @import("unit_references.zig");
@@ -435,12 +436,33 @@ fn add_option(context: *const Context, index: ast.NodeIndex) Error!u32 {
             const prompt = tree.list(header.title)[0];
             break :title context.node_records[prompt];
         },
+        .title_source = try title_source(context, index, header.title),
         .conditions = conditions,
         .refusal = refusal_code,
         .rows = rows,
     });
     context.node_records[index] = option;
     return option;
+}
+
+/// An unnamed option's title as written, trimmed, interned; the empty string for a named
+/// option or a fallback.
+fn title_source(
+    context: *const Context,
+    index: ast.NodeIndex,
+    title: ast.NodeIndex,
+) Error!unit_module.StringId {
+    const tree = context.tree;
+    const strings = &context.builder.strings;
+    if (title == ast.none or !context.node_declarations[index].is_none()) {
+        return unit_module.empty_string;
+    }
+    const prompt = tree.list(title)[0];
+    const token = tree.node_main_tokens[prompt];
+    const start = tree.token_starts[token];
+    const end = tokenizer.token_end(tree.source, start, tree.token_tags[token]);
+    assert(start <= end);
+    return strings.intern(std.mem.trim(u8, tree.source[start..end], " "));
 }
 
 fn token_position(context: *const Context, token: ast.TokenIndex) Error!PositionIndex {

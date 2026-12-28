@@ -48,7 +48,8 @@ pub const magic = "KREATEST";
 /// Goes up with every change to the header, a section or a record. 1: the first. 2: the
 /// name tables at their entries' size (`story_tree.compact`). 3: each variable's kind.
 /// 4: each function's kind. 5: variation sites, a message piece's site, and `vary`.
-pub const format_version: u32 = 5;
+/// 6: an unnamed option's title source, a variation site's holder (unit format 20).
+pub const format_version: u32 = 6;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
