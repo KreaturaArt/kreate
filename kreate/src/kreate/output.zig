@@ -417,19 +417,25 @@ const Composer = struct {
         }
     }
 
+    /// The heap above the words the run keeps (`Environment.heap_base`).
     fn fresh_heap(composer: *const Composer) Heap {
-        return .{ .words = composer.environment.story.starting.buffers.heap };
+        const environment = composer.environment;
+        const words = environment.story.starting.buffers.heap;
+        assert(environment.heap_base <= words.len);
+        return .{ .words = words, .top = environment.heap_base };
     }
 
     fn evaluator(composer: *Composer, heap_given: *Heap) evaluate.Evaluator(Environment) {
         const buffers = composer.environment.story.starting.buffers;
-        return .init(
+        var result: evaluate.Evaluator(Environment) = .init(
             composer.environment,
             heap_given,
             buffers.stack,
             buffers.ends,
             evaluation_steps_max,
         );
+        result.parameters = composer.environment.parameters;
+        return result;
     }
 
     /// A slot's value, which holds no heap words: a number, a truth or a set's count.

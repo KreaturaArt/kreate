@@ -69,6 +69,12 @@ pub const State = struct {
     options: []OptionHistory,
     /// One random stream per area (§8.13).
     streams: []u64,
+    /// A shuffled area's round (§8.4.4): its cues in the round's order, each by its place
+    /// among the area's, at the area's cues' records; the place in it of the next turn, the
+    /// area's cue count once the round is over; and the cue the area took last, or `none`.
+    round_orders: []u32,
+    round_turns: []u32,
+    round_lasts: []u32,
     /// The pick number, `@turns()`.
     pick: u32 = 0,
     /// The current area, `none` before the first run.
@@ -91,6 +97,9 @@ pub const State = struct {
             .cues = carver.take(CueHistory, sizes.cues),
             .options = carver.take(OptionHistory, sizes.options),
             .streams = carver.take(u64, sizes.streams),
+            .round_orders = carver.take(u32, sizes.cues),
+            .round_turns = carver.take(u32, sizes.areas),
+            .round_lasts = carver.take(u32, sizes.areas),
         };
         if (carver.counting) return state;
         var start: u32 = 0;
@@ -106,6 +115,9 @@ pub const State = struct {
         @memset(state.cues, .{});
         @memset(state.options, .{});
         @memset(state.streams, 0);
+        @memset(state.round_orders, 0);
+        for (linked.tables.areas, state.round_turns) |area, *turn| turn.* = area.cues.count;
+        @memset(state.round_lasts, none);
         return state;
     }
 

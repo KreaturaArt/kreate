@@ -15,6 +15,7 @@ const state_module = @import("state.zig");
 const places_module = @import("places.zig");
 const streams = @import("streams.zig");
 const host_module = @import("host.zig");
+const run_module = @import("run.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -32,7 +33,9 @@ const none = state_module.none;
 
 pub const alignment_max = compiler.memory_carver.alignment_max;
 
-pub const Error = evaluate.Error || state_module.Error;
+pub const Error = run_module.Error;
+pub const Setting = run_module.Setting;
+pub const Step = run_module.Step;
 
 pub const Story = struct {
     linked: *const Linked,
@@ -41,8 +44,12 @@ pub const Story = struct {
     state: State,
     places: Places,
     host: Host,
-    /// Whether the host binds each function: always false but for extern ones it binds.
+    /// Whether the host binds each function and routine: always false but for extern ones
+    /// it binds.
     functions_bound: []bool,
+    routines_bound: []bool,
+    /// The run's buffers (run.zig).
+    run: run_module.Run,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {
@@ -51,6 +58,8 @@ pub const Story = struct {
         _ = State.carve(&carver, linked);
         _ = Places.carve(&carver, linked);
         _ = carver.take(bool, linked.tables.functions.len);
+        _ = carver.take(bool, linked.tables.routines.len);
+        _ = run_module.Run.carve(&carver, linked, &.{});
         assert(carver.used > 0);
         return carver.used;
     }
@@ -68,27 +77,72 @@ pub const Story = struct {
         var carver: Carver = .init(memory);
         const starting_bytes = compiler.story_starting.memory_bytes(&linked.tree);
         const starting_memory = carver.take_aligned_bytes(starting_bytes);
+        const starting: StartingEnv = .init(linked, starting_memory);
         var story: Story = .{
             .linked = linked,
-            .starting = .init(linked, starting_memory),
+            .starting = starting,
             .state = .carve(&carver, linked),
             .places = .carve(&carver, linked),
             .host = host,
             .functions_bound = carver.take(bool, linked.tables.functions.len),
+            .routines_bound = carver.take(bool, linked.tables.routines.len),
+            .run = .carve(&carver, linked, starting.buffers.heap),
         };
         assert(carver.used <= memory.len);
-        for (linked.tables.functions, story.functions_bound, 0..) |function, *bound, record| {
+        story.bind();
+        story.seed(0);
+        try story.start_values();
+        return story;
+    }
+
+    /// Asks the host which extern functions and routines it binds.
+    fn bind(story: *Story) void {
+        const host = story.host;
+        const tables = &story.linked.tables;
+        for (tables.functions, story.functions_bound, 0..) |function, *bound, record| {
             const binds = host.binds_function orelse {
                 bound.* = false;
                 continue;
             };
             bound.* = function.flags.@"extern" and binds(host.context, @intCast(record));
         }
-        const any_bound = std.mem.indexOfScalar(bool, story.functions_bound, true) != null;
-        assert(host.call_function != null or !any_bound);
-        story.seed(0);
-        try story.start_values();
-        return story;
+        for (tables.routines, story.routines_bound, 0..) |routine, *bound, record| {
+            const binds = host.binds_routine orelse {
+                bound.* = false;
+                continue;
+            };
+            bound.* = routine.flags.@"extern" and binds(host.context, @intCast(record));
+        }
+        const functions = std.mem.indexOfScalar(bool, story.functions_bound, true) != null;
+        const routines = std.mem.indexOfScalar(bool, story.routines_bound, true) != null;
+        assert(host.call_function != null or !functions);
+        assert(host.call_routine != null or !routines);
+    }
+
+    /// Starts a run in the area of record `area` (§8.2.1, §11.1.1), its settings' texts and
+    /// sets with their words in `heap`.
+    pub fn start(
+        story: *Story,
+        area: u32,
+        settings: []const Setting,
+        heap: *const Heap,
+    ) Error!void {
+        return run_module.start(story, area, settings, heap);
+    }
+
+    /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
+    pub fn step(story: *Story) Error!Step {
+        return run_module.step(story);
+    }
+
+    /// Ends the run, if one is active.
+    pub fn stop(story: *Story) void {
+        run_module.stop(story);
+    }
+
+    /// Whether no run is active (§8.2.1).
+    pub fn idle(story: *const Story) bool {
+        return !story.state.running;
     }
 
     /// Seeds every random stream from `seed` and its area's path (§8.13.2).
@@ -129,6 +183,23 @@ pub const Story = struct {
         }
     }
 
+    /// Sets the variable at `path` to `value`, whose text or set has its words in `heap`
+    /// (§11.1.4): of its type, as an effect's (§5.3.4).
+    pub fn set_value(story: *Story, path: []const u8, value: Value, heap: *const Heap) Error!void {
+        const variable = story.find_variable(path) orelse return error.UnknownPath;
+        try story.state.store(story.linked.variable_kinds, variable, value, heap);
+        assert(story.state.held[variable]);
+    }
+
+    /// The record of the area at `path`, `market` or `town.market`, or null.
+    pub fn find_area(story: *const Story, path: []const u8) ?u32 {
+        const declaration = story.find_declaration(path) orelse return null;
+        for (story.linked.tables.areas, 0..) |area, record| {
+            if (area.declaration.to_int() == declaration) return @intCast(record);
+        }
+        return null;
+    }
+
     /// The value of the variable at `path` (§11.1.4): `coins`, `customer.who`,
     /// `mara.trust`; null if no variable is there, or an area's holds none yet.
     pub fn get_value(story: *const Story, path: []const u8) ?Value {
@@ -146,6 +217,14 @@ pub const Story = struct {
     /// The variable record at `path`: each name but the last is a folder, an area or a
     /// character, looked up from the root.
     pub fn find_variable(story: *const Story, path: []const u8) ?u32 {
+        const declaration = story.find_declaration(path) orelse return null;
+        if (story.linked.tree.declarations[declaration].kind != .variable) return null;
+        return story.starting.buffers.records[declaration];
+    }
+
+    /// The declaration at `path`: each name but the last is a folder, an area or a
+    /// character, looked up from the root.
+    fn find_declaration(story: *const Story, path: []const u8) ?u32 {
         const tree = &story.linked.tree;
         var namespace = tree.folder_namespace(0);
         var names = std.mem.splitScalar(u8, path, '.');
@@ -167,8 +246,6 @@ pub const Story = struct {
                 .data_file => return null,
             }
         }
-        const declaration = found orelse return null;
-        if (tree.declarations[declaration].kind != .variable) return null;
-        return story.starting.buffers.records[declaration];
+        return found;
     }
 };

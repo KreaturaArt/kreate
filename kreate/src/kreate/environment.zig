@@ -31,6 +31,11 @@ pub const Environment = struct {
     /// The options collected before the one whose title or conditions are worked out
     /// (§8.5.5).
     choice_count: u32 = 0,
+    /// The heap words below this the run keeps while a row is worked out: its routines'
+    /// arguments, a move's settings.
+    heap_base: u32 = 0,
+    /// The arguments of the routine whose row is worked out (§4.5).
+    parameters: []const Value = &.{},
 
     pub fn code(environment: *const Environment) evaluate.Code {
         return environment.story.starting.code();

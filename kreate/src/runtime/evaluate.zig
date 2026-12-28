@@ -120,6 +120,11 @@ pub fn Evaluator(comptime Env: type) type {
         depth: u32 = 0,
         steps: u32 = 0,
         steps_max: u32,
+        /// The heap's top when a run began: the words below it are kept, such as a routine's
+        /// arguments, which `parameters` holds.
+        heap_floor: u32 = 0,
+        /// The parameters code outside any function reads: a routine's arguments (§4.5).
+        parameters: []const Value = &.{},
 
         pub fn init(env: *Env, heap: *Heap, stack: []Value, ends: []u32, steps_max: u32) Self {
             assert(stack.len == ends.len and stack.len >= 1);
@@ -135,6 +140,17 @@ pub fn Evaluator(comptime Env: type) type {
         /// Works out the expression code `range`: its value, whose heap words
         /// start at the heap's top when it began.
         pub fn run(self: *Self, range: Range) Error!Value {
+            const result = try self.run_values(range);
+            // An expression's code leaves one value.
+            assert(result.len == 1);
+            return result[0];
+        }
+
+        /// Works out the code `range` of any number of expressions, one after the other, as
+        /// a use's arguments are: their values, in the evaluator's stack until its next run,
+        /// whose heap words start at the heap's top when it began.
+        pub fn run_values(self: *Self, range: Range) Error![]const Value {
+            self.heap_floor = self.heap.top;
             self.count = 0;
             self.frames_count = 0;
             self.depth = 0;
@@ -153,9 +169,7 @@ pub fn Evaluator(comptime Env: type) type {
                     .message => try self.step_message(frame),
                 }
             }
-            // An expression's code leaves one value.
-            assert(self.count == 1);
-            return self.stack[0];
+            return self.stack[0..self.count];
         }
 
         fn push_frame(self: *Self, frame: Frame) Error!void {
@@ -180,7 +194,7 @@ pub fn Evaluator(comptime Env: type) type {
         /// The heap's top when the stack held `count` values.
         fn floor(self: *const Self, count: u32) u32 {
             assert(count <= self.count);
-            return if (count == 0) 0 else self.ends[count - 1];
+            return if (count == 0) self.heap_floor else self.ends[count - 1];
         }
 
         /// Pops down to `keep` values, then pushes `result`, its words moved down to where the
@@ -322,11 +336,15 @@ pub fn Evaluator(comptime Env: type) type {
             switch (loaded) {
                 .value => |value| try self.push(value),
                 .parameter => |parameter| {
-                    // A parameter is read only in its function's code.
-                    assert(frame.function != none);
-                    const function = self.frames[frame.function];
-                    assert(parameter.place < function.callable.parameters);
-                    const value = self.stack[function.base + parameter.place];
+                    // A parameter is its function's, or outside any, its routine's.
+                    const value = if (frame.function == none) value: {
+                        assert(parameter.place < self.parameters.len);
+                        break :value self.parameters[parameter.place];
+                    } else value: {
+                        const function = self.frames[frame.function];
+                        assert(parameter.place < function.callable.parameters);
+                        break :value self.stack[function.base + parameter.place];
+                    };
                     if (!parameter.fields) return self.push(value);
                     const start = self.count;
                     const field = try self.env.fields(reference, value, self.heap);

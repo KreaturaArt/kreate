@@ -40,35 +40,8 @@ fn printed(arena: std.mem.Allocator, source: []const u8) ![]const u8 {
             break;
         };
     }
-    try write_lines(story, &output, writer);
+    try kreate_testing.write_lines(story, &output, writer);
     return text.written();
-}
-
-fn write_lines(story: *const Story, output: *const Output, writer: *std.Io.Writer) !void {
-    const tree = &story.linked.tree;
-    for (output.lines[0..output.lines_count]) |line| {
-        if (line.speaker != output_module.none) {
-            const character = story.linked.tables.characters[line.speaker];
-            const name = tree.declarations[character.declaration.to_int()].name;
-            try writer.print("{s} ", .{tree.strings.get(name)});
-            const shown = output.text_of(line.speaker_name);
-            if (shown.len > 0) try writer.print("[{s}] ", .{shown});
-        }
-        if (line.tone.len > 0) try writer.print("({s}) ", .{line.tone});
-        if (line.speaker != output_module.none or line.tone.len > 0) try writer.writeAll(": ");
-        try writer.print("{s}", .{output.text_of(line.text)});
-        for (output.tags[line.tags.start..][0..line.tags.count]) |tag| {
-            try writer.print(" #{s}", .{output.text_of(tag)});
-        }
-        for (output.spans[line.spans.start..][0..line.spans.count]) |span| {
-            try writer.print(" {{{d}-{d} {s}}}", .{ span.start, span.end, span.style });
-        }
-        for (output.pauses[line.pauses.start..][0..line.pauses.count]) |pause| {
-            try writer.print(" ^{d}:{d}", .{ pause.at, pause.seconds });
-        }
-        if (line.glue) try writer.writeAll(" \\");
-        try writer.writeAll("\n");
-    }
 }
 
 fn expect_printed(source: []const u8, expected: []const u8) !void {

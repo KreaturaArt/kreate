@@ -6,9 +6,11 @@ const assert = std.debug.assert;
 const testing = std.testing;
 const compiler = @import("compiler");
 const story_module = @import("story.zig");
+const output_module = @import("output.zig");
 
 const Story = story_module.Story;
 const Host = story_module.Host;
+const Output = output_module.Output;
 const Linked = compiler.story_linked.Linked;
 const Entry = compiler.story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
@@ -58,4 +60,78 @@ pub fn story_of(arena: std.mem.Allocator, linked: *const Linked, host: Host) !*S
 pub fn story_from(arena: std.mem.Allocator, source: []const u8, host: Host) !*Story {
     const entries = try arena.dupe(Entry, &.{.{ .path = "story.krt", .bytes = source }});
     return story_of(arena, try link(arena, entries), host);
+}
+
+/// The lines of `output`, a line each: `speaker [name] (tone): text #tag {span} ^pause \`.
+pub fn write_lines(story: *const Story, output: *const Output, writer: *std.Io.Writer) !void {
+    const tree = &story.linked.tree;
+    for (output.lines[0..output.lines_count]) |line| {
+        if (line.speaker != output_module.none) {
+            const character = story.linked.tables.characters[line.speaker];
+            const name = tree.declarations[character.declaration.to_int()].name;
+            try writer.print("{s} ", .{tree.strings.get(name)});
+            const shown = output.text_of(line.speaker_name);
+            if (shown.len > 0) try writer.print("[{s}] ", .{shown});
+        }
+        if (line.tone.len > 0) try writer.print("({s}) ", .{line.tone});
+        if (line.speaker != output_module.none or line.tone.len > 0) try writer.writeAll(": ");
+        try writer.print("{s}", .{output.text_of(line.text)});
+        for (output.tags[line.tags.start..][0..line.tags.count]) |tag| {
+            try writer.print(" #{s}", .{output.text_of(tag)});
+        }
+        for (output.spans[line.spans.start..][0..line.spans.count]) |span| {
+            try writer.print(" {{{d}-{d} {s}}}", .{ span.start, span.end, span.style });
+        }
+        for (output.pauses[line.pauses.start..][0..line.pauses.count]) |pause| {
+            try writer.print(" ^{d}:{d}", .{ pause.at, pause.seconds });
+        }
+        if (line.glue) try writer.writeAll(" \\");
+        try writer.writeAll("\n");
+    }
+}
+
+/// A run of `story` from the area at `area_path`, at most `steps_max` steps, written out:
+/// each step's lines, then how it ended, `= menu`, `= finished` or `= ran out in AREA`, or
+/// the error it met.
+pub fn transcript(
+    arena: std.mem.Allocator,
+    story: *Story,
+    area_path: []const u8,
+    steps_max: u32,
+) ![]const u8 {
+    assert(steps_max > 0);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    const area = story.find_area(area_path) orelse return error.TestUnexpectedResult;
+    const heap: @import("runtime").values.Heap = .{ .words = &.{} };
+    story.start(area, &.{}, &heap) catch |failure| {
+        try writer.print("= error {t}\n", .{failure});
+        return text.written();
+    };
+    try write_steps(story, writer, steps_max);
+    return text.written();
+}
+
+/// The steps of the run `story` has started, at most `steps_max`, written out as
+/// `transcript` does.
+pub fn write_steps(story: *Story, writer: *std.Io.Writer, steps_max: u32) !void {
+    for (0..steps_max) |_| {
+        const step = story.step() catch |failure| {
+            try write_lines(story, &story.run.output, writer);
+            try writer.print("= error {t}\n", .{failure});
+            return;
+        };
+        try write_lines(story, &story.run.output, writer);
+        switch (step.end) {
+            .menu => try writer.writeAll("= menu\n"),
+            .finished => try writer.writeAll("= finished\n"),
+            .ran_out => {
+                const tree = &story.linked.tree;
+                const declaration = story.linked.tables.areas[step.area].declaration.to_int();
+                const name = tree.strings.get(tree.declarations[declaration].name);
+                try writer.print("= ran out in {s}\n", .{name});
+            },
+        }
+        if (story.idle()) return;
+    }
 }
