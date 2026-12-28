@@ -1,0 +1,110 @@
+# The save's bytes
+
+`kreate/src/kreate/saves.zig` writes a story's state (spec §8.1) as bytes, keyed by paths and
+never by files or records (§8.11). This is what `save_state()` writes and `load_state()`
+reads, and what `state_hash()` hashes without writing it (§11.3.6).
+
+```text
+story.save_state(writer) !void                        // the save, canonical
+story.save_bytes() !u64                               // the size save_state writes
+story.state_hash() !u64                               // Wyhash, seed 0, over those bytes
+```
+
+The bytes are **canonical**: the same state gives the same bytes whatever order the
+declarations are written in, whichever files of their folders hold them, and whether the story
+was linked at run time or embedded. Every entry stands under its key (below), the entries
+follow the order the link worked out once (`state_order`, `docs/linked_format.md`), and every
+list that has no order of its own is sorted by its names' bytes. A save sorts nothing: a set's
+items follow their names' order, worked out at init, and a queued event's settings, at most
+16, are taken smallest name first.
+
+A save is refused while a pick or a `resume` waits for its step (`StepPending`): `pick(i)` and
+`resume()` take effect in the next `step()`, so a host saves before them or after the step.
+
+## Keys
+
+Keys are the paths of `kreate/src/compiler/story_state_keys.zig`:
+
+| Of | Key |
+|---|---|
+| a variable, an area, a cue, a named option | its path: `market.square.quarrel` |
+| an unnamed option with a title | its cue's path, `.~`, 16 hex digits of the title's stand-in, and `, N` for the Nth of the cue's options with that title, from 2 |
+| a fallback | its cue's path, then `, fallback N` |
+| a variation site | its holder's path, then `, vary N`; a story tag's `, vary N` |
+
+An item is saved by its name without the dot (`moth`), a setting by its variable's name.
+
+## Format, version 1
+
+All integers are little-endian, written whole, with no padding. A **text** is a u32 byte count
+and that many bytes. `none` is `0xFFFFFFFF`.
+
+**Header** (16 bytes):
+
+| Offset | Field | Value |
+|---:|---|---|
+| 0 | magic | the 8 bytes `KREATESV` |
+| 8 | format version | 1 |
+| 12 | entries count | the story's state entries: every variable, area, cue, option and site |
+
+**The story** (§8.1.2, §8.1.9):
+
+| Field | Type |
+|---|---|
+| the pick number, `@turns()` | u32 |
+| whether a run is active | u8, 0 or 1 |
+| the current area's key, empty before the first run | text |
+
+**Entries**, one per entry count, in the link's state order. Each is a u8 kind (0 variable,
+1 area, 2 cue, 3 option, 4 site), its key as a text, then by kind:
+
+| Kind | Fields |
+|---|---|
+| variable | u8: whether it holds a value (an area's only from its first visit on); then, if it does, its value |
+| area | u32 visit number; u32 the pick its latest visit began at, `none` before one; u64 its random stream; its round (below) |
+| cue | u32 count; u32 last pick, `none` if it never played; u32 the visit it last played in, 0 if never; u32 its count in that visit; u32 the visit its rows last ran in, 0 if never |
+| option | u32 count; u32 last pick, `none` if never picked; u32 the visit of its last pick, 0 if never; u32 its count in that visit |
+| site | u32 its counter; u64 its shuffle order, a choice's place in each 4 bits |
+
+A side cue's entry is a cue's. An area's **round** (§8.4.4) is a u32 count and the names of
+the cues left in its round, in their order, then the name of the cue it took last as a text,
+empty for none. An area that isn't shuffled, and one whose round is over, has no cues left.
+
+**A value** is a u8 type, then:
+
+| Type | Value |
+|---|---|
+| 0 whole number | i32 |
+| 1 decimal | the f32's 32 bits |
+| 2 truth | u8, 0 or 1 |
+| 3 text | text |
+| 4 set | u32 count, then its items' names as texts, sorted by their bytes |
+| 5 data | its path as a text: the data file's path, then a step per name (below) |
+| 6 plural text | its path, as data's |
+
+A data value's path starts with its data file's folders' names and the file's name, joined by
+`.`, and steps down from the document's root: `.name` into a struct's field, `[KEY]` into a
+map's entry by its key as written in the document (`["saffron"]`), `[N]` into an array's
+element from 0, and `(case)` into a union's payload. So a data replacement that keeps the
+value's path keeps the value.
+
+**The run** (§8.1.7); when no run is active, nothing waits and every count is 0:
+
+| Field | Type |
+|---|---|
+| what waits | u8: 0 nothing, 1 a menu, 2 a use |
+| the cue whose own menu waits, empty when the menu is an `ask`'s or nothing waits | text |
+| bodies | u32 count, at most 8: the cues' and options' rows that wait, from the outermost |
+| the use's arguments, none unless a use waits | u32 count, then each argument as a value |
+| the cues that played in the step that waits | u32 count, then each cue's key, in state order |
+
+A **body** is a u8 kind (2 cue, 3 option), its key, and a u32 ordinal from 1: of the `ask`
+among the body's `ask` rows that waits, or for the innermost body while a use waits, of the
+use among the body's uses of waiting routines (§8.11.2, §8.11.4). The menu itself is rebuilt
+on load, not saved.
+
+**The queue** (§8.1.8): a u32 count of the events that wait for the run to end, in arrival
+order, each its item's name as a text, then a u32 count of its settings, each its variable's
+name as a text and its value, sorted by the names' bytes.
+
+The save ends exactly after the queue.

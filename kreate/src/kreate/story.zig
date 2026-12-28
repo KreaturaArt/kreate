@@ -19,6 +19,7 @@ const run_module = @import("run.zig");
 const trials = @import("trials.zig");
 const events = @import("events.zig");
 const resets = @import("resets.zig");
+const saves = @import("saves.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -57,6 +58,8 @@ pub const Story = struct {
     routines_bound: []bool,
     /// The run's buffers (run.zig).
     run: run_module.Run,
+    /// The items in their names' order, for saves (saves.zig).
+    item_order: saves.ItemOrder,
     /// The loaded level's folder (§8.9), or `none`: not state (§8.1).
     level: u32 = none,
 
@@ -69,6 +72,7 @@ pub const Story = struct {
         _ = carver.take(bool, linked.tables.functions.len);
         _ = carver.take(bool, linked.tables.routines.len);
         _ = run_module.Run.carve(&carver, linked, &.{});
+        _ = saves.ItemOrder.carve(&carver, &linked.tree);
         assert(carver.used > 0);
         return carver.used;
     }
@@ -96,8 +100,10 @@ pub const Story = struct {
             .functions_bound = carver.take(bool, linked.tables.functions.len),
             .routines_bound = carver.take(bool, linked.tables.routines.len),
             .run = .carve(&carver, linked, starting.buffers.heap),
+            .item_order = .carve(&carver, &linked.tree),
         };
         assert(carver.used <= memory.len);
+        story.item_order.find(&story.starting.enums_table);
         story.bind();
         story.seed(0);
         try story.start_values();
@@ -173,6 +179,25 @@ pub const Story = struct {
     /// each path a folder's, `map` or `fair.stalls`.
     pub fn reset(story: *Story, paths: []const []const u8) Error!void {
         return resets.reset_paths(story, paths);
+    }
+
+    pub const SaveError = saves.Error;
+
+    /// Writes exactly the state of §8.1 (§8.11, docs/save_format.md): its bytes are the
+    /// same for the same state, whatever files and declaration order the story has. Refused
+    /// while a pick or a `resume` waits for its step.
+    pub fn save_state(story: *const Story, writer: *std.Io.Writer) SaveError!void {
+        return saves.save(story, writer);
+    }
+
+    /// The bytes `save_state` writes.
+    pub fn save_bytes(story: *const Story) error{StepPending}!u64 {
+        return saves.save_bytes(story);
+    }
+
+    /// `std.hash.Wyhash` with seed 0 over the bytes `save_state` would write (§11.3.6).
+    pub fn state_hash(story: *const Story) error{StepPending}!u64 {
+        return saves.state_hash(story);
     }
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.

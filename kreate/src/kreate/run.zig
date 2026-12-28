@@ -108,8 +108,9 @@ pub const Use = struct { routine: u32, arguments: []const Value, heap: *const He
 pub const Mode = enum { step, trial, bark };
 
 /// The state of a run that isn't the story's: the step's output, its frames, the cues it
-/// played, and the menu or use that waits. A save holds none of it but the frames of a
-/// waiting `ask` or use (M4.1.11).
+/// played, and the menu or use that waits. A save holds of it what waits: the frames of a
+/// waiting `ask` or use, the cue whose own menu waits, the use's arguments, the cues the
+/// step played and the event queue (saves.zig).
 pub const Run = struct {
     output: Output,
     /// The lines of the barks played since the last event was sent or step played (§8.8).
@@ -137,6 +138,8 @@ pub const Run = struct {
     offered_count: u32 = 0,
     menu: Output,
     waiting: bool = false,
+    /// The cue whose own menu waits, while no frame does (§8.5.3): a save keeps it.
+    menu_cue: u32 = none,
     /// The pick the next step plays, its place in the menu, or `none`.
     picked: u32 = none,
     /// The use that waits, its arguments, and whether `resume` was called.
@@ -232,6 +235,7 @@ pub fn stop(story: *Story) void {
     run.frames_count = 0;
     run.settings_count = 0;
     run.waiting = false;
+    run.menu_cue = none;
     run.picked = none;
     run.use_waiting = false;
     run.resumed = false;
@@ -406,6 +410,7 @@ fn after_cue(story: *Story, cue: u32) Error!Outcome {
     const fallback = try options.collect(story, offers);
     if (run.offered_count > 0) {
         run.waiting = true;
+        run.menu_cue = cue;
         return .{ .ended = .{ .end = .menu, .area = state.area } };
     }
     // With nothing collected, the cue was a passage (§8.5.3).
