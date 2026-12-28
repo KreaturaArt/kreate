@@ -49,6 +49,7 @@ pub fn write(unit: anytype, writer: *Writer) Writer.Error!void {
     try write_areas(unit, writer);
     try write_answers(unit, writer);
     try write_messages(unit, writer);
+    try write_sites(unit, writer);
     const code: unit_tables.CodeRange = .{
         .start = 0,
         .count = @intCast(unit.tables.code_opcodes.len),
@@ -91,7 +92,7 @@ pub fn write_instructions(
                 try writer.print(" {s} {d}", .{ name, call.arguments });
             },
             .target => try writer.print(" to {d}", .{word}),
-            .message, .ask => try writer.print(" {d}", .{word}),
+            .message, .ask, .site => try writer.print(" {d}", .{word}),
         }
         try writer.writeAll("\n");
     }
@@ -261,6 +262,15 @@ fn write_message(writer: *Writer, label: []const u8, message: u32) Writer.Error!
     try writer.print("{s} message {d}", .{ label, message });
 }
 
+fn write_sites(unit: anytype, writer: *Writer) Writer.Error!void {
+    const sites = unit.tables.variation_sites;
+    try writer.print("variation sites {d}\n", .{sites.len});
+    for (sites, 0..) |site, index| {
+        const name = unit_builtins.builtins[site.builtin].name;
+        try writer.print("  {d} {s} choices {d}\n", .{ index, name, site.choices });
+    }
+}
+
 pub fn write_messages(unit: anytype, writer: *Writer) Writer.Error!void {
     const tables = &unit.tables;
     assert(tables.messages.len <= std.math.maxInt(u32));
@@ -291,9 +301,11 @@ pub fn write_messages(unit: anytype, writer: *Writer) Writer.Error!void {
             const name = unit_builtins.builtins[call.builtin].name;
             try writer.print(" {s} {d}", .{ name, call.arguments });
         }
+        if (piece.site != unit_tables.no_record) try writer.print(" site {d}", .{piece.site});
         try write_code(writer, "", piece.code);
         try writer.writeAll("\n");
     }
+
     try writer.print("notes {d}\n", .{tables.notes.len});
     for (tables.notes, 0..) |note, index| {
         try writer.print("  {d} \"{f}\"\n", .{ index, std.zig.fmtString(unit.strings.get(note)) });

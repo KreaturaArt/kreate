@@ -502,7 +502,9 @@ fn move_people(
         .message_pieces => {
             moved.text = shift.string(local.text);
             moved.code = shift.code(local.code);
+            moved.site = shift.record(.variation_sites, local.site);
         },
+        .variation_sites => {},
         else => comptime unreachable,
     }
     return moved;
@@ -516,6 +518,7 @@ fn move_operand(shift: *const Shift, opcode: unit_instructions.Opcode, word: u32
         .reference => shift.references + word,
         .message => shift.starts.get(.messages) + word,
         .ask => shift.starts.get(.asks) + word,
+        .site => shift.starts.get(.variation_sites) + word,
         .target => shift.starts.get(.code_opcodes) + word,
     };
 }

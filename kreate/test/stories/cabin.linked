@@ -215,7 +215,7 @@ variables 6
   2 decl 2 "chosen" value code 2+1
   3 decl 26 "trust" value code 17+1
   4 decl 33 "spent" value code 43+1
-  5 decl 43 "embers_rests" value code 92+1
+  5 decl 43 "embers_rests" value code 103+1
 enums 0
 items 0
 functions 4
@@ -235,17 +235,17 @@ cues 9
   0 decl 30 "begin" again conditions 0+0 offers 0+0 rows code 23+20
   1 decl 34 "first_sacrifice" once conditions 0+0 offers 0+0 rows code 47+1
   2 decl 35 "wick_spent" conditions 0+1 offers 0+0 rows code 51+1
-  3 decl 36 "remark" conditions 0+0 offers 0+0
-  4 decl 39 "loss" again conditions 0+0 offers 0+0 rows code 54+9
-  5 decl 41 "hello" once conditions 0+0 offers 0+0 rows code 69+2
-  6 decl 42 "chat" again conditions 1+1 offers 0+0 rows code 75+17
-  7 decl 47 "opening" again conditions 0+0 offers 0+0 rows code 95+8
-  8 decl 49 "warm" conditions 0+0 offers 2+2 rows code 112+14
+  3 decl 36 "remark" conditions 0+0 offers 0+0 rows code 52+11
+  4 decl 39 "loss" again conditions 0+0 offers 0+0 rows code 65+9
+  5 decl 41 "hello" once conditions 0+0 offers 0+0 rows code 80+2
+  6 decl 42 "chat" again conditions 1+1 offers 0+0 rows code 86+17
+  7 decl 47 "opening" again conditions 0+0 offers 0+0 rows code 106+16
+  8 decl 49 "warm" conditions 0+0 offers 2+2 rows code 131+14
 options 4
-  0 unnamed at 155:9 say title conditions 0+0 title message 18 rows code 63+5
-  1 unnamed at 158:9 say title conditions 0+0 title message 20 rows code 68+1
-  2 decl 50 "rest" at 47:5 title conditions 0+0 title message 35 rows code 126+24
-  3 unnamed at 56:5 title conditions 0+0 title message 39 rows code 150+1
+  0 unnamed at 155:9 say title conditions 0+0 title message 18 rows code 74+5
+  1 unnamed at 158:9 say title conditions 0+0 title message 20 rows code 79+1
+  2 decl 50 "rest" at 47:5 title conditions 0+0 title message 35 rows code 145+24
+  3 unnamed at 56:5 title conditions 0+0 title message 39 rows code 169+1
 asks 1
   0 at 154:5 offers 0+2
 offers 4
@@ -255,7 +255,7 @@ offers 4
   3 option 3
 conditions 2
   0 needs at 119:5 expression code 48+3
-  1 needs at 165:5 expression code 71+4
+  1 needs at 165:5 expression code 82+4
 areas 6
   0 decl 29 "new_attempt" variables 0+0 cues 0+1
   1 decl 32 "keeper_on_sacrifice" bark variables 4+1 cues 1+3
@@ -364,10 +364,10 @@ message pieces 80
   32 text "The board drinks."
   33 text "Your candles are out. But you may leave something of yourself behind."
   34 text "mood: dark"
-  35 value code 52+1
+  35 value code 63+1
   36 close
   37 text ". "
-  38 form_builtin @style 1 code 53+1
+  38 form_builtin @style 1 code 64+1
   39 text "A fine name"
   40 close
   41 text " for a card that remembers you."
@@ -381,10 +381,10 @@ message pieces 80
   49 text "Is it my turn? It isn't my turn. Good."
   50 text "My turn first. Always."
   51 text "My turn. You know the rules by now."
-  52 value code 93+1
+  52 value code 104+1
   53 close
   54 text ". "
-  55 form_builtin @style 1 code 94+1
+  55 form_builtin @style 1 code 105+1
   56 text "Mind its bite."
   57 close
   58 text "One candle left. I'd play carefully."
@@ -393,19 +393,19 @@ message pieces 80
   61 text "mood: dim"
   62 text "They seem friendly enough."
   63 text "They seem hungrier than before."
-  64 form_builtin @style 1 code 103+1
+  64 form_builtin @style 1 code 122+1
   65 text "They are starving."
   66 close
   67 text "Let a card warm itself by the fire"
   68 text "The strangers eat "
-  69 value code 104+2
+  69 value code 123+2
   70 close
   71 text ". Only the bones are left."
-  72 value code 106+2
+  72 value code 125+2
   73 close
   74 text " comes back stronger."
   75 text "You hold "
-  76 value code 108+4
+  76 value code 127+4
   77 close
   78 text " now."
   79 text "Walk on"
@@ -414,7 +414,10 @@ notes 4
   1 "little too much, and says so."
   2 "A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast."
   3 "The first sacrifice the player ever makes, in any attempt."
-code 151
+variation sites 2
+  0 @shuffle choices 3
+  1 @stopping choices 2
+code 170
   0 integer 0
   1 text ""
   2 load item 52 "moth"
@@ -467,102 +470,121 @@ code 151
   49 load item 52 "moth"
   50 equal
   51 say 10
-  52 load variable 1 "keepsake_name"
-  53 load item 63 "shake"
-  54 load variable 0 "deaths"
-  55 integer 1
-  56 add
-  57 store variable 0 "deaths"
-  58 say 14
-  59 run routine 2 "name_keepsake"
-  60 say 16
-  61 load variable 1 "keepsake_name"
-  62 run routine 5 "add_keepsake"
-  63 load variable 3 "trust"
-  64 integer 1
-  65 add
-  66 store variable 3 "trust"
-  67 say 19
-  68 say 21
-  69 say 17
-  70 ask 0
-  71 reference area 3 "wick_talks"
-  72 builtin @times 1
-  73 integer 1
-  74 greater
-  75 load variable 0 "deaths"
-  76 integer 0
-  77 greater
-  78 jump_if_false_or_pop to 82
-  79 load variable 3 "trust"
-  80 integer 0
-  81 greater
-  82 jump_if_false to 85
-  83 say 22
-  84 jump to 92
-  85 load variable 0 "deaths"
-  86 integer 0
-  87 greater
-  88 jump_if_false to 91
-  89 say 23
-  90 jump to 92
-  91 say 24
-  92 integer 0
-  93 load path 2
-  94 load item 63 "shake"
-  95 load item 53 "adder"
-  96 run routine 0 "keeper_places"
-  97 say 27
-  98 load function 2 "candles_left"
-  99 integer 1
-  100 equal
-  101 jump_if_false to 103
-  102 say 28
-  103 load item 63 "shake"
-  104 load variable 2 "chosen"
-  105 call function 0 "card_name"
-  106 load variable 2 "chosen"
-  107 call function 0 "card_name"
-  108 load variable 2 "chosen"
-  109 load variable 2 "chosen"
-  110 call function 3 "deck_count"
-  111 call function 1 "card_count"
-  112 say 29
-  113 load variable 5 "embers_rests"
-  114 integer 0
-  115 equal
-  116 jump_if_false to 119
-  117 say 32
-  118 jump to 126
-  119 load variable 5 "embers_rests"
-  120 integer 1
-  121 equal
-  122 jump_if_false to 125
-  123 say 33
-  124 jump to 126
-  125 say 34
-  126 load variable 5 "embers_rests"
-  127 integer 1
-  128 add
-  129 store variable 5 "embers_rests"
-  130 load item 67 "warm"
-  131 run routine 1 "choose_card"
-  132 integer 1
-  133 integer 100
-  134 builtin @random 2
-  135 load variable 5 "embers_rests"
-  136 integer 1
-  137 subtract
-  138 integer 40
-  139 multiply
-  140 less_equal
-  141 jump_if_false to 146
-  142 say 36
-  143 load variable 2 "chosen"
-  144 run routine 3 "lose_card"
-  145 jump to 149
-  146 say 37
-  147 load variable 2 "chosen"
-  148 run routine 4 "strengthen"
-  149 say 38
-  150 finish
+  52 vary 0
+  53 jump to 57
+  54 jump to 59
+  55 jump to 61
+  56 jump to 63
+  57 say 11
+  58 jump to 63
+  59 say 12
+  60 jump to 63
+  61 say 13
+  62 jump to 63
+  63 load variable 1 "keepsake_name"
+  64 load item 63 "shake"
+  65 load variable 0 "deaths"
+  66 integer 1
+  67 add
+  68 store variable 0 "deaths"
+  69 say 14
+  70 run routine 2 "name_keepsake"
+  71 say 16
+  72 load variable 1 "keepsake_name"
+  73 run routine 5 "add_keepsake"
+  74 load variable 3 "trust"
+  75 integer 1
+  76 add
+  77 store variable 3 "trust"
+  78 say 19
+  79 say 21
+  80 say 17
+  81 ask 0
+  82 reference area 3 "wick_talks"
+  83 builtin @times 1
+  84 integer 1
+  85 greater
+  86 load variable 0 "deaths"
+  87 integer 0
+  88 greater
+  89 jump_if_false_or_pop to 93
+  90 load variable 3 "trust"
+  91 integer 0
+  92 greater
+  93 jump_if_false to 96
+  94 say 22
+  95 jump to 103
+  96 load variable 0 "deaths"
+  97 integer 0
+  98 greater
+  99 jump_if_false to 102
+  100 say 23
+  101 jump to 103
+  102 say 24
+  103 integer 0
+  104 load path 2
+  105 load item 63 "shake"
+  106 vary 1
+  107 jump to 110
+  108 jump to 112
+  109 jump to 114
+  110 say 25
+  111 jump to 114
+  112 say 26
+  113 jump to 114
+  114 load item 53 "adder"
+  115 run routine 0 "keeper_places"
+  116 say 27
+  117 load function 2 "candles_left"
+  118 integer 1
+  119 equal
+  120 jump_if_false to 122
+  121 say 28
+  122 load item 63 "shake"
+  123 load variable 2 "chosen"
+  124 call function 0 "card_name"
+  125 load variable 2 "chosen"
+  126 call function 0 "card_name"
+  127 load variable 2 "chosen"
+  128 load variable 2 "chosen"
+  129 call function 3 "deck_count"
+  130 call function 1 "card_count"
+  131 say 29
+  132 load variable 5 "embers_rests"
+  133 integer 0
+  134 equal
+  135 jump_if_false to 138
+  136 say 32
+  137 jump to 145
+  138 load variable 5 "embers_rests"
+  139 integer 1
+  140 equal
+  141 jump_if_false to 144
+  142 say 33
+  143 jump to 145
+  144 say 34
+  145 load variable 5 "embers_rests"
+  146 integer 1
+  147 add
+  148 store variable 5 "embers_rests"
+  149 load item 67 "warm"
+  150 run routine 1 "choose_card"
+  151 integer 1
+  152 integer 100
+  153 builtin @random 2
+  154 load variable 5 "embers_rests"
+  155 integer 1
+  156 subtract
+  157 integer 40
+  158 multiply
+  159 less_equal
+  160 jump_if_false to 165
+  161 say 36
+  162 load variable 2 "chosen"
+  163 run routine 3 "lose_card"
+  164 jump to 168
+  165 say 37
+  166 load variable 2 "chosen"
+  167 run routine 4 "strengthen"
+  168 say 38
+  169 finish

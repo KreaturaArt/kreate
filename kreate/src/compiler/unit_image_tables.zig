@@ -61,10 +61,14 @@ pub const Fault = error{
     /// tags that aren't the tag messages after it, pieces or notes that don't follow the
     /// message before, or pieces that don't nest: a choice outside a form, a `}` that closes
     /// nothing, glue before the end, or forms more than 3 deep. Or a title, name line or
-    /// story tag that isn't a message of its kind.
+    /// story tag that isn't a message of its kind. Or an inline variation without its site,
+    /// or a site on another piece.
     InvalidMessage,
+    /// A variation site whose built-in is no variation, or with no choices or more than 16.
+    InvalidVariationSite,
     /// Opcodes and operands of different lengths, an unknown opcode, an operand its kind
-    /// doesn't allow, or a code range out of the code or with a jump out of it.
+    /// doesn't allow, or a code range out of the code, with a jump out of it, or with a `vary`
+    /// whose jump table isn't in it.
     InvalidCode,
 };
 
@@ -88,7 +92,8 @@ const ReferenceOperands = struct {
 /// (linked_image_checks.zig), not references.
 pub fn check_with(unit: *const Unit, operands: anytype) Fault!void {
     assert(unit.declarations.len <= std.math.maxInt(u32));
-    // The code names messages by kind, so their kinds are checked first.
+    // The code and the pieces name sites, and the code messages by kind, so they come first.
+    try check_sites(unit);
     try check_messages(unit);
     try check_code(unit, operands);
     for (unit.tables.variables) |variable| {
@@ -213,7 +218,21 @@ fn operand_fits(unit: *const Unit, opcode: Opcode, word: u32, code_length: usize
         .message => word < unit.tables.messages.len and
             unit.tables.messages[word].kind_of() == message_kind_of(opcode),
         .ask => word < unit.tables.asks.len,
+        .site => word < unit.tables.variation_sites.len,
     };
+}
+
+/// Each variation site: a variation's built-in, and 1 to 16 choices.
+fn check_sites(unit: *const Unit) Fault!void {
+    for (unit.tables.variation_sites) |site| {
+        if (site.builtin >= unit_builtins.builtins.len) return error.InvalidVariationSite;
+        if (unit_builtins.builtins[site.builtin].class != .variation) {
+            return error.InvalidVariationSite;
+        }
+        if (site.choices == 0 or site.choices > limits.choices_per_site_max) {
+            return error.InvalidVariationSite;
+        }
+    }
 }
 
 /// The kind of message an opcode's operand names.
@@ -239,9 +258,22 @@ fn check_code_range(unit: *const Unit, range: unit_tables.CodeRange) Fault!void 
     const end = range.start + range.count;
     for (range.start..end) |index| {
         const opcode = std.enums.fromInt(Opcode, opcodes[index]).?;
+        if (opcode == .vary) try check_jump_table(unit, @intCast(index), end);
         if (unit_instructions.operand_kind(opcode) != .target) continue;
         const target = unit.tables.code_operands[index];
         if (target <= index or target > end) return error.InvalidCode;
+    }
+}
+
+/// A `vary` at `index`: a jump for each of its site's choices and one more follow it, before
+/// `end`.
+fn check_jump_table(unit: *const Unit, index: u32, end: u32) Fault!void {
+    const site = unit.tables.code_operands[index];
+    assert(site < unit.tables.variation_sites.len);
+    const choices = unit.tables.variation_sites[site].choices;
+    if (choices + 1 >= end - index) return error.InvalidCode;
+    for (unit.tables.code_opcodes[index + 1 ..][0 .. choices + 1]) |byte| {
+        if (byte != @backingInt(Opcode.jump)) return error.InvalidCode;
     }
 }
 
@@ -537,10 +569,18 @@ fn check_pieces(unit: *const Unit, pieces: []const unit_tables.MessagePiece) Fau
         if (piece.text.to_int() >= unit.strings.count()) return error.InvalidMessage;
         const coded = kind == .value or kind == .form_if or kind == .form_builtin;
         if (!coded and !piece.code.is_empty()) return error.InvalidMessage;
+        var variation = false;
         if (kind == .form_builtin) {
             const call: unit_instructions.BuiltinCall = @bitCast(piece.builtin);
             if (call.builtin >= unit_builtins.builtins.len) return error.InvalidMessage;
+            variation = unit_builtins.builtins[call.builtin].class == .variation;
+            if (variation) {
+                const sites = unit.tables.variation_sites;
+                if (piece.site >= sites.len) return error.InvalidMessage;
+                if (sites[piece.site].builtin != call.builtin) return error.InvalidMessage;
+            }
         } else if (piece.builtin != 0) return error.InvalidMessage;
+        if (!variation and piece.site != unit_tables.no_record) return error.InvalidMessage;
         switch (kind) {
             .text => {},
             .value, .form_if, .form_builtin, .broken => {

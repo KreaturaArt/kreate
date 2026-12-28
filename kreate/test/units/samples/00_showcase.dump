@@ -258,7 +258,7 @@ variables 5
   1 decl 6 "carrying" value code 2+1
   2 decl 7 "asked" value code 3+1
   3 decl 24 "offer" value code 24+2
-  4 decl 28 "who" value code 71+1
+  4 decl 28 "who" value code 79+1
 enums 1
   0 decl 0 "Spice" items 0+3
 items 3
@@ -277,13 +277,13 @@ routines 2
   1 decl 14 "play_sound" extern parameters 1
 cues 4
   0 decl 22 "aside" again side conditions 0+0 offers 0+0 rows code 23+1
-  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 45+23
-  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 75+1
-  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 76+1
+  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 45+31
+  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 83+1
+  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 84+1
 options 3
   0 unnamed at 55:13 say title conditions 0+0 title message 11 rows code 29+8
   1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12 refusal code 40+1 rows code 41+4
-  2 unnamed at 63:9 title conditions 0+0 title message 14 rows code 68+3
+  2 unnamed at 63:9 title conditions 0+0 title message 14 rows code 76+3
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -357,7 +357,7 @@ message pieces 52
   20 text "Mind the scale."
   21 text "scene: market"
   22 text "You're late. "
-  23 form_builtin @shuffle 0
+  23 form_builtin @shuffle 0 site 0
   24 text "Fish?"
   25 separator
   26 text "Spices?"
@@ -381,14 +381,17 @@ message pieces 52
   44 text "Not with empty pockets."
   45 text "Walk on {quietly}"
   46 text "The crowd swirled past"
-  47 form_if code 72+3
+  47 form_if code 80+3
   48 text ", smelling of pepper"
   49 close
   50 text "."
   51 text "Fresh saffron!"
 notes 1
   0 "Sharp and quick; she sells spices."
-code 77
+variation sites 2
+  0 @shuffle choices 3
+  1 @stopping choices 2
+code 85
   0 integer 20
   1 load 0 start_coins
   2 set 0
@@ -436,33 +439,41 @@ code 77
   44 store 37 offer
   45 tag 6
   46 say 7
-  47 load 20 coins
-  48 load 21 offer
-  49 greater_equal
-  50 jump_if_false_or_pop to 53
-  51 load 22 asked
-  52 not
-  53 jump_if_false to 58
-  54 say 10
-  55 true
-  56 store 25 asked
-  57 jump to 63
-  58 load 26 carrying
-  59 load 27 pepper
-  60 has
-  61 jump_if_false to 63
-  62 finish
-  63 integer 2
-  64 run 28 weigh
-  65 text "bell"
-  66 run 29 play_sound
-  67 ask 0
-  68 load 40 pepper
-  69 setting 41 who
-  70 go 39 square
-  71 load 43 saffron
-  72 load 44 who
-  73 load 45 pepper
-  74 equal
-  75 say 15
-  76 say 16
+  47 vary 1
+  48 jump to 51
+  49 jump to 53
+  50 jump to 55
+  51 say 8
+  52 jump to 55
+  53 say 9
+  54 jump to 55
+  55 load 20 coins
+  56 load 21 offer
+  57 greater_equal
+  58 jump_if_false_or_pop to 61
+  59 load 22 asked
+  60 not
+  61 jump_if_false to 66
+  62 say 10
+  63 true
+  64 store 25 asked
+  65 jump to 71
+  66 load 26 carrying
+  67 load 27 pepper
+  68 has
+  69 jump_if_false to 71
+  70 finish
+  71 integer 2
+  72 run 28 weigh
+  73 text "bell"
+  74 run 29 play_sound
+  75 ask 0
+  76 load 40 pepper
+  77 setting 41 who
+  78 go 39 square
+  79 load 43 saffron
+  80 load 44 who
+  81 load 45 pepper
+  82 equal
+  83 say 15
+  84 say 16

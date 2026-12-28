@@ -270,6 +270,7 @@ message pieces 13
 notes 2
   0 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
   1 "seen many go down and few come back."
+variation sites 0
 code 50
   0 integer 0
   1 integer 0

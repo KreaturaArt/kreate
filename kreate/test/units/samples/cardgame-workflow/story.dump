@@ -158,6 +158,7 @@ message pieces 14
 notes 2
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
+variation sites 0
 code 21
   0 integer 0
   1 load 1 n

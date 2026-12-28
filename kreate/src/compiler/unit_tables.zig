@@ -331,12 +331,22 @@ pub const MessagePiece = extern struct {
     code: CodeRange,
     /// A `form_builtin`'s `unit_instructions.BuiltinCall`, else 0.
     builtin: u32,
+    /// An inline variation's site, else `no_record`.
+    site: u32 = no_record,
 
     pub fn kind_of(piece: MessagePiece) PieceKind {
         const kind = std.enums.fromInt(PieceKind, piece.kind);
         assert(kind != null);
         return kind.?;
     }
+};
+
+/// A variation row or an inline variation (spec §5.7, §6.2), whose counter and shuffle
+/// order the story's state keeps (§8.1.6): its built-in, `@stopping`, `@cycle`, `@shuffle`
+/// or `@once`, and its choices, 1 to 16.
+pub const VariationSite = extern struct {
+    builtin: u32,
+    choices: u32,
 };
 
 pub const Table = enum {
@@ -363,6 +373,7 @@ pub const Table = enum {
     message_pieces,
     /// Each message's notes: their text after `///`.
     notes,
+    variation_sites,
     /// The code (unit_instructions.zig): an opcode's byte, checked when loaded before it is
     /// read as an `Opcode`, and its operand, at the same index.
     code_opcodes,
@@ -391,6 +402,7 @@ pub const Table = enum {
             .messages => Message,
             .message_pieces => MessagePiece,
             .notes => StringId,
+            .variation_sites => VariationSite,
             .code_opcodes => u8,
             .code_operands => u32,
         };
@@ -402,8 +414,8 @@ pub const Table = enum {
     /// `function a=1`, `else:1`, `extern routine a`, `cue a` with `end cue`, `do`, `ask` and
     /// `do` with `end ask`, `,a` in a `with` line, `needs a`, `area a` with `end area`,
     /// `character a` with its name line and `end character`, `actor "b"`, `on a:b`, ` or a`
-    /// in an `on` line, `#a`, `|`, a `/` and a choice in `{@em:a/a}`, `///`, and an
-    /// instruction per byte, as `load`, `load`, `add` and `store` for `x+a`.
+    /// in an `on` line, `#a`, `|`, a `/` and a choice in `{@em:a/a}`, `///`, `{@once:a}`,
+    /// and an instruction per byte, as `load`, `load`, `add` and `store` for `x+a`.
     fn record_bytes_densest(table: Table) u32 {
         return switch (table) {
             .variables, .conditions => 8,
@@ -420,6 +432,7 @@ pub const Table = enum {
             .offers, .messages => 2,
             .answer_areas => 5,
             .notes, .story_notes => 4,
+            .variation_sites => 9,
             .message_pieces, .code_opcodes, .code_operands => 1,
         };
     }

@@ -209,7 +209,7 @@ references 39
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1
-  2 decl 20 "spent" value code 31+1
+  2 decl 20 "spent" value code 47+1
 enums 0
 items 0
 functions 2
@@ -221,19 +221,19 @@ routines 1
 cues 8
   0 decl 10 "begin" again conditions 0+0 offers 0+0 rows code 6+13
   1 decl 14 "first_rest" once conditions 0+1 offers 0+0 rows code 23+1
-  2 decl 15 "fight" conditions 1+1 offers 0+0
-  3 decl 16 "boss" conditions 2+1 offers 0+0 rows code 30+1
-  4 decl 17 "elsewhere" conditions 0+0 offers 0+0
-  5 decl 21 "first" once conditions 0+0 offers 0+0 rows code 34+1
-  6 decl 22 "any" conditions 0+0 offers 0+0 rows code 35+1
-  7 decl 25 "lost" again conditions 0+0 offers 0+0 rows code 36+1
+  2 decl 15 "fight" conditions 1+1 offers 0+0 rows code 27+8
+  3 decl 16 "boss" conditions 2+1 offers 0+0 rows code 38+1
+  4 decl 17 "elsewhere" conditions 0+0 offers 0+0 rows code 39+8
+  5 decl 21 "first" once conditions 0+0 offers 0+0 rows code 50+1
+  6 decl 22 "any" conditions 0+0 offers 0+0 rows code 51+1
+  7 decl 25 "lost" again conditions 0+0 offers 0+0 rows code 52+1
 options 0
 asks 0
 offers 0
 conditions 3
   0 needs at 81:5 expression code 20+3
   1 needs at 87:5 expression code 24+3
-  2 needs at 93:5 expression code 27+3
+  2 needs at 93:5 expression code 35+3
 areas 4
   0 decl 9 "run_begins" variables 0+0 cues 0+1
   1 decl 12 "arrival" bark variables 1+1 cues 1+4
@@ -286,14 +286,17 @@ message pieces 17
   10 text "I'll ink that in later."
   11 text "You gave one up to play another. I'll draw it as a tiny grave."
   12 text "Farewell, "
-  13 value code 32+2
+  13 value code 48+2
   14 close
   15 text "."
   16 text "The road ends here, this time. I'll keep the map."
 notes 2
   0 "Draws the map as the player walks it. Curious, a little smug, fond of the player."
   1 "Plays once per profile: the first rest site the player ever reaches."
-code 37
+variation sites 2
+  0 @shuffle choices 2
+  1 @shuffle choices 2
+code 53
   0 integer 0
   1 load 0 cards
   2 load 1 kind
@@ -321,13 +324,29 @@ code 37
   24 load 18 kind
   25 load 19 fight
   26 equal
-  27 load 22 kind
-  28 load 23 boss
-  29 equal
-  30 say 8
-  31 load 30 gull
-  32 load 34 spent
-  33 call 33 card_name
-  34 say 11
-  35 say 12
-  36 say 13
+  27 vary 0
+  28 jump to 31
+  29 jump to 33
+  30 jump to 35
+  31 say 6
+  32 jump to 35
+  33 say 7
+  34 jump to 35
+  35 load 22 kind
+  36 load 23 boss
+  37 equal
+  38 say 8
+  39 vary 1
+  40 jump to 43
+  41 jump to 45
+  42 jump to 47
+  43 say 9
+  44 jump to 47
+  45 say 10
+  46 jump to 47
+  47 load 30 gull
+  48 load 34 spent
+  49 call 33 card_name
+  50 say 11
+  51 say 12
+  52 say 13

@@ -806,11 +806,11 @@ cues 16
   8 decl 37 "hello" conditions 0+0 offers 0+0 rows code 131+15
   9 decl 38 "questions" conditions 0+0 offers 17+3
   10 decl 44 "show" conditions 0+0 offers 0+0 rows code 165+7
-  11 decl 47 "sulky" conditions 9+1 offers 0+0
-  12 decl 48 "calls" conditions 0+0 offers 0+0
-  13 decl 53 "hello" conditions 0+0 offers 0+0 rows code 185+16
-  14 decl 59 "hello" conditions 0+0 offers 0+0 rows code 213+6
-  15 decl 61 "hello" conditions 0+0 offers 0+0 rows code 219+7
+  11 decl 47 "sulky" conditions 9+1 offers 0+0 rows code 173+11
+  12 decl 48 "calls" conditions 0+0 offers 0+0 rows code 184+11
+  13 decl 53 "hello" conditions 0+0 offers 0+0 rows code 207+16
+  14 decl 59 "hello" conditions 0+0 offers 0+0 rows code 235+6
+  15 decl 61 "hello" conditions 0+0 offers 0+0 rows code 241+7
 options 33
   0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3 rows code 15+3
   1 unnamed at 55:9 title conditions 0+0 title message 5
@@ -836,14 +836,14 @@ options 33
   21 unnamed at 245:17 once title conditions 0+0 title message 74 rows code 155+1
   22 unnamed at 238:9 title conditions 8+1 title message 70 rows code 159+6
   23 unnamed at 248:9 title conditions 0+0 title message 76
-  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 175+1
-  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 178+1
-  26 unnamed at 300:17 conditions 0+0 rows code 179+1
-  27 unnamed at 289:9 once title conditions 0+0 title message 87 rows code 180+4
-  28 unnamed at 292:9 title conditions 0+0 title message 90 rows code 184+1
+  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 197+1
+  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 200+1
+  26 unnamed at 300:17 conditions 0+0 rows code 201+1
+  27 unnamed at 289:9 once title conditions 0+0 title message 87 rows code 202+4
+  28 unnamed at 292:9 title conditions 0+0 title message 90 rows code 206+1
   29 unnamed at 303:9 title conditions 0+0 title message 96
-  30 unnamed at 325:9 once title conditions 12+1 title message 99 rows code 204+3
-  31 unnamed at 329:9 once title conditions 13+1 title message 101 rows code 210+3
+  30 unnamed at 325:9 once title conditions 12+1 title message 99 rows code 226+3
+  31 unnamed at 329:9 once title conditions 13+1 title message 101 rows code 232+3
   32 unnamed at 333:9 title conditions 0+0 title message 103
 asks 10
   0 at 50:5 offers 0+2
@@ -901,10 +901,10 @@ conditions 14
   7 needs at 215:9 expression code 151+1
   8 needs at 239:13 expression code 156+3
   9 needs at 259:5 expression code 172+1
-  10 needs at 295:21 expression code 173+2
-  11 needs at 298:21 expression code 176+2
-  12 needs at 326:13 expression code 201+3
-  13 needs at 330:13 expression code 207+3
+  10 needs at 295:21 expression code 195+2
+  11 needs at 298:21 expression code 198+2
+  12 needs at 326:13 expression code 223+3
+  13 needs at 330:13 expression code 229+3
 areas 11
   0 decl 10 "gate_walk" variables 0+0 cues 0+2
   1 decl 13 "board_read" variables 0+0 cues 2+1
@@ -1213,7 +1213,7 @@ message pieces 181
   146 text "Twice in one night. The cards remember you."
   147 text "Again? The cards are tired, child."
   148 text "Ask for your fortune"
-  149 form_builtin @shuffle 0
+  149 form_builtin @shuffle 0 site 2
   150 text "You will cross water."
   151 separator
   152 text "Someone you helped will help you."
@@ -1246,7 +1246,11 @@ message pieces 181
   179 close
   180 text "."
 notes 0
-code 226
+variation sites 3
+  0 @shuffle choices 3
+  1 @shuffle choices 3
+  2 @shuffle choices 3
+code 248
   0 integer 0
   1 integer 3
   2 reference 0 fenn_stall.haggled
@@ -1420,56 +1424,78 @@ code 226
   170 say 69
   171 ask 6
   172 load 102 tam_show.laughed
-  173 load 119 fenn_stall.asked_white
-  174 not
-  175 say 92
-  176 load 121 fenn_stall.asked_where
-  177 not
-  178 say 94
-  179 say 95
-  180 say 88
-  181 load 117 fenn_stall.promised_wave
-  182 jump_if_false to 184
-  183 say 89
-  184 ask 7
-  185 reference 111 coll_tent
-  186 builtin @times 1
-  187 integer 1
-  188 equal
-  189 jump_if_false to 192
-  190 say 84
-  191 jump to 200
-  192 reference 113 coll_tent
-  193 builtin @times 1
-  194 integer 2
-  195 equal
-  196 jump_if_false to 199
-  197 say 85
-  198 jump to 200
-  199 say 86
-  200 ask 8
-  201 load 132 carrying
-  202 load 133 lantern
-  203 has
-  204 load 135 lantern
-  205 run 134 take
-  206 say 100
-  207 load 137 carrying
-  208 load 138 ribbon
-  209 has
-  210 load 140 ribbon
-  211 run 139 take
-  212 say 102
-  213 load 129 harbour.pip.asked_tip
-  214 jump_if_false to 217
-  215 say 97
-  216 jump to 218
-  217 say 98
-  218 ask 9
-  219 load 142 market.sided
-  220 load 143 wren
-  221 equal
-  222 jump_if_false to 225
-  223 say 104
-  224 jump to 226
-  225 say 105
+  173 vary 0
+  174 jump to 178
+  175 jump to 180
+  176 jump to 182
+  177 jump to 184
+  178 say 77
+  179 jump to 184
+  180 say 78
+  181 jump to 184
+  182 say 79
+  183 jump to 184
+  184 vary 1
+  185 jump to 189
+  186 jump to 191
+  187 jump to 193
+  188 jump to 195
+  189 say 80
+  190 jump to 195
+  191 say 81
+  192 jump to 195
+  193 say 82
+  194 jump to 195
+  195 load 119 fenn_stall.asked_white
+  196 not
+  197 say 92
+  198 load 121 fenn_stall.asked_where
+  199 not
+  200 say 94
+  201 say 95
+  202 say 88
+  203 load 117 fenn_stall.promised_wave
+  204 jump_if_false to 206
+  205 say 89
+  206 ask 7
+  207 reference 111 coll_tent
+  208 builtin @times 1
+  209 integer 1
+  210 equal
+  211 jump_if_false to 214
+  212 say 84
+  213 jump to 222
+  214 reference 113 coll_tent
+  215 builtin @times 1
+  216 integer 2
+  217 equal
+  218 jump_if_false to 221
+  219 say 85
+  220 jump to 222
+  221 say 86
+  222 ask 8
+  223 load 132 carrying
+  224 load 133 lantern
+  225 has
+  226 load 135 lantern
+  227 run 134 take
+  228 say 100
+  229 load 137 carrying
+  230 load 138 ribbon
+  231 has
+  232 load 140 ribbon
+  233 run 139 take
+  234 say 102
+  235 load 129 harbour.pip.asked_tip
+  236 jump_if_false to 239
+  237 say 97
+  238 jump to 240
+  239 say 98
+  240 ask 9
+  241 load 142 market.sided
+  242 load 143 wren
+  243 equal
+  244 jump_if_false to 247
+  245 say 104
+  246 jump to 248
+  247 say 105

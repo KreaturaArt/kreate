@@ -226,7 +226,7 @@ fn step(context: *Context, opcode: Opcode, operand: u32) void {
         .jump_if_false_or_pop, .jump_if_true_or_pop, .jump_if_false, .store, .setting => {
             _ = context.take(1);
         },
-        .jump, .go, .finish, .ask => {},
+        .jump, .go, .finish, .ask, .vary => {},
     }
 }
 

@@ -135,7 +135,7 @@ function kinds 2
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1
-  2 decl 20 "spent" value code 31+1
+  2 decl 20 "spent" value code 47+1
 enums 0
 items 0
 functions 2
@@ -147,24 +147,24 @@ routines 1
 cues 12
   0 decl 10 "begin" again conditions 0+0 offers 0+0 rows code 6+13
   1 decl 14 "first_rest" once conditions 0+1 offers 0+0 rows code 23+1
-  2 decl 15 "fight" conditions 1+1 offers 0+0
-  3 decl 16 "boss" conditions 2+1 offers 0+0 rows code 30+1
-  4 decl 17 "elsewhere" conditions 0+0 offers 0+0
-  5 decl 21 "first" once conditions 0+0 offers 0+0 rows code 34+1
-  6 decl 22 "any" conditions 0+0 offers 0+0 rows code 35+1
-  7 decl 25 "lost" again conditions 0+0 offers 0+0 rows code 36+1
-  8 decl 27 "bridge" conditions 0+0 offers 0+2 rows code 39+1
-  9 decl 29 "altar" conditions 0+0 offers 2+2 rows code 50+1
-  10 decl 31 "stranger" conditions 0+0 offers 4+2 rows code 54+2
-  11 decl 33 "fire" conditions 0+0 offers 6+2 rows code 60+1
+  2 decl 15 "fight" conditions 1+1 offers 0+0 rows code 27+8
+  3 decl 16 "boss" conditions 2+1 offers 0+0 rows code 38+1
+  4 decl 17 "elsewhere" conditions 0+0 offers 0+0 rows code 39+8
+  5 decl 21 "first" once conditions 0+0 offers 0+0 rows code 50+1
+  6 decl 22 "any" conditions 0+0 offers 0+0 rows code 51+1
+  7 decl 25 "lost" again conditions 0+0 offers 0+0 rows code 52+1
+  8 decl 27 "bridge" conditions 0+0 offers 0+2 rows code 55+1
+  9 decl 29 "altar" conditions 0+0 offers 2+2 rows code 66+1
+  10 decl 31 "stranger" conditions 0+0 offers 4+2 rows code 70+2
+  11 decl 33 "fire" conditions 0+0 offers 6+2 rows code 76+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 3+1 title message 15 refusal code 43+1 rows code 44+3
-  1 unnamed at 19:5 title conditions 0+0 title message 18 rows code 47+3
-  2 unnamed at 31:5 title conditions 0+0 title message 21 rows code 51+3
+  0 unnamed at 14:5 title refusal conditions 3+1 title message 15 refusal code 59+1 rows code 60+3
+  1 unnamed at 19:5 title conditions 0+0 title message 18 rows code 63+3
+  2 unnamed at 31:5 title conditions 0+0 title message 21 rows code 67+3
   3 unnamed at 34:5 title conditions 0+0 title message 23
-  4 unnamed at 46:5 title conditions 0+0 title message 26 rows code 56+3
+  4 unnamed at 46:5 title conditions 0+0 title message 26 rows code 72+3
   5 unnamed at 49:5 title conditions 0+0 title message 28
-  6 unnamed at 59:5 title conditions 0+0 title message 30 rows code 61+2
+  6 unnamed at 59:5 title conditions 0+0 title message 30 rows code 77+2
   7 unnamed at 61:5 title conditions 0+0 title message 31
 asks 0
 offers 8
@@ -179,8 +179,8 @@ offers 8
 conditions 4
   0 needs at 81:5 expression code 20+3
   1 needs at 87:5 expression code 24+3
-  2 needs at 93:5 expression code 27+3
-  3 wants at 15:9 expression code 40+3
+  2 needs at 93:5 expression code 35+3
+  3 wants at 15:9 expression code 56+3
 areas 8
   0 decl 9 "run_begins" variables 0+0 cues 0+1
   1 decl 12 "arrival" bark variables 1+1 cues 1+4
@@ -255,19 +255,19 @@ message pieces 44
   10 text "I'll ink that in later."
   11 text "You gave one up to play another. I'll draw it as a tiny grave."
   12 text "Farewell, "
-  13 value code 32+2
+  13 value code 48+2
   14 close
   15 text "."
   16 text "The road ends here, this time. I'll keep the map."
   17 text "A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl."
   18 text "Pay the toll ("
-  19 value code 37+1
+  19 value code 53+1
   20 close
   21 text " gold)"
   22 text "You turn out your pockets. The bowl stays empty."
   23 text "She nods you across without looking up."
   24 text "Climb down and wade across (lose "
-  25 value code 38+1
+  25 value code 54+1
   26 close
   27 text " HP)"
   28 text "The water is colder than it looked."
@@ -282,14 +282,17 @@ message pieces 44
   37 text "Keep your deck closed"
   38 text "Embers glow under a ring of stones."
   39 text "Rest by the fire (heal "
-  40 value code 59+1
+  40 value code 75+1
   41 close
   42 text " HP)"
   43 text "Walk on"
 notes 2
   0 "Draws the map as the player walks it. Curious, a little smug, fond of the player."
   1 "Plays once per profile: the first rest site the player ever reaches."
-code 63
+variation sites 2
+  0 @shuffle choices 2
+  1 @shuffle choices 2
+code 79
   0 integer 0
   1 load path 0
   2 load parameter 0
@@ -317,39 +320,55 @@ code 63
   24 load variable 1 "kind"
   25 load item 39 "fight"
   26 equal
-  27 load variable 1 "kind"
-  28 load item 43 "boss"
-  29 equal
-  30 say 8
-  31 load item 35 "gull"
-  32 load variable 2 "spent"
-  33 call function 0 "card_name"
-  34 say 11
-  35 say 12
-  36 say 13
-  37 load path 1
-  38 load path 3
-  39 say 14
-  40 load function 1 "gold"
-  41 load path 2
-  42 greater_equal
-  43 say 16
-  44 load item 45 "pay_toll"
-  45 run routine 0 "apply"
-  46 say 17
-  47 load item 46 "wade_across"
-  48 run routine 0 "apply"
-  49 say 19
-  50 say 20
-  51 load item 47 "take_coin"
-  52 run routine 0 "apply"
-  53 say 22
-  54 say 24
-  55 say 25
-  56 load item 48 "offer_card"
-  57 run routine 0 "apply"
-  58 say 27
-  59 load path 4
-  60 say 29
-  61 load item 49 "rest_by_fire"
-  62 run routine 0 "apply"
+  27 vary 0
+  28 jump to 31
+  29 jump to 33
+  30 jump to 35
+  31 say 6
+  32 jump to 35
+  33 say 7
+  34 jump to 35
+  35 load variable 1 "kind"
+  36 load item 43 "boss"
+  37 equal
+  38 say 8
+  39 vary 1
+  40 jump to 43
+  41 jump to 45
+  42 jump to 47
+  43 say 9
+  44 jump to 47
+  45 say 10
+  46 jump to 47
+  47 load item 35 "gull"
+  48 load variable 2 "spent"
+  49 call function 0 "card_name"
+  50 say 11
+  51 say 12
+  52 say 13
+  53 load path 1
+  54 load path 3
+  55 say 14
+  56 load function 1 "gold"
+  57 load path 2
+  58 greater_equal
+  59 say 16
+  60 load item 45 "pay_toll"
+  61 run routine 0 "apply"
+  62 say 17
+  63 load item 46 "wade_across"
+  64 run routine 0 "apply"
+  65 say 19
+  66 say 20
+  67 load item 47 "take_coin"
+  68 run routine 0 "apply"
+  69 say 22
+  70 say 24
+  71 say 25
+  72 load item 48 "offer_card"
+  73 run routine 0 "apply"
+  74 say 27
+  75 load path 4
+  76 say 29
+  77 load item 49 "rest_by_fire"
+  78 run routine 0 "apply"

@@ -94,7 +94,7 @@ message pieces 13
   0 text "Pip"
   1 text "Pip is fishing off the pier."
   2 text "Wave at Pip"
-  3 form_builtin @stopping 0
+  3 form_builtin @stopping 0 site 0
   4 text "Hiya!"
   5 separator
   6 text "Hiya again!"
@@ -105,6 +105,8 @@ message pieces 13
   11 text "Ask Pip for a tip"
   12 text "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
 notes 0
+variation sites 1
+  0 @stopping choices 3
 code 9
   0 reference 0 talk_mara
   1 builtin @times 1

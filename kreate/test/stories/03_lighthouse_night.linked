@@ -521,28 +521,28 @@ cues 12
   2 decl 53 "rescue" conditions 1+3 offers 0+0 rows code 203+4
   3 decl 54 "dawn" conditions 4+1 offers 0+0 rows code 210+15
   4 decl 55 "kitchen" again conditions 5+1 offers 0+6 rows code 228+1
-  5 decl 56 "stairs" again conditions 8+1 offers 6+5
-  6 decl 58 "lamp_room" again conditions 9+1 offers 11+6 rows code 253+18
-  7 decl 59 "gallery" again conditions 14+1 offers 17+6 rows code 288+1
-  8 decl 61 "company" again side conditions 17+1 offers 0+0 rows code 329+1
+  5 decl 56 "stairs" again conditions 8+1 offers 6+5 rows code 258+8
+  6 decl 58 "lamp_room" again conditions 9+1 offers 11+6 rows code 272+18
+  7 decl 59 "gallery" again conditions 14+1 offers 17+6 rows code 307+1
+  8 decl 61 "company" again side conditions 17+1 offers 0+0 rows code 348+1
   9 decl 62 "mara" side conditions 18+1 offers 23+3
   10 decl 63 "tobin" side conditions 23+1 offers 26+2
   11 decl 64 "exits" side conditions 0+0 offers 28+2
 options 14
   0 unnamed at 177:5 title conditions 6+1 title message 16 rows code 232+9
-  1 unnamed at 183:5 again title conditions 7+1 title message 18
-  2 decl 57 "listened" at 199:5 once title conditions 0+0 title message 26 rows code 247+3
-  3 unnamed at 215:5 title conditions 10+2 title message 34 rows code 277+1
-  4 unnamed at 220:5 again title conditions 12+2 title message 35 rows code 284+1
-  5 unnamed at 233:5 title conditions 15+1 title message 38 rows code 292+8
-  6 decl 60 "look" at 241:5 again title conditions 16+1 title message 39 rows code 303+23
-  7 unnamed at 268:5 once title conditions 19+2 title message 45 rows code 339+5
-  8 unnamed at 274:5 title conditions 21+2 title message 47 rows code 350+5
-  9 unnamed at 280:5 again title conditions 0+0 title message 49 rows code 355+17
-  10 unnamed at 290:5 once title conditions 0+0 title message 53 rows code 375+5
-  11 unnamed at 295:5 once title conditions 24+1 title message 55 rows code 387+1
-  12 unnamed at 301:5 again title conditions 25+1 title message 57 rows code 391+2
-  13 unnamed at 305:5 again title conditions 26+1 title message 58 rows code 396+2
+  1 unnamed at 183:5 again title conditions 7+1 title message 18 rows code 244+11
+  2 decl 57 "listened" at 199:5 once title conditions 0+0 title message 26 rows code 266+3
+  3 unnamed at 215:5 title conditions 10+2 title message 34 rows code 296+1
+  4 unnamed at 220:5 again title conditions 12+2 title message 35 rows code 303+1
+  5 unnamed at 233:5 title conditions 15+1 title message 38 rows code 311+8
+  6 decl 60 "look" at 241:5 again title conditions 16+1 title message 39 rows code 322+23
+  7 unnamed at 268:5 once title conditions 19+2 title message 45 rows code 358+5
+  8 unnamed at 274:5 title conditions 21+2 title message 47 rows code 369+5
+  9 unnamed at 280:5 again title conditions 0+0 title message 49 rows code 374+17
+  10 unnamed at 290:5 once title conditions 0+0 title message 53 rows code 394+5
+  11 unnamed at 295:5 once title conditions 24+1 title message 55 rows code 406+1
+  12 unnamed at 301:5 again title conditions 25+1 title message 57 rows code 410+2
+  13 unnamed at 305:5 again title conditions 26+1 title message 58 rows code 415+2
 asks 0
 offers 30
   0 join 96
@@ -584,25 +584,25 @@ conditions 27
   5 needs at 171:5 expression code 225+3
   6 needs at 178:9 expression code 229+3
   7 needs at 184:9 expression code 241+3
-  8 needs at 191:5 expression code 244+3
-  9 needs at 205:5 expression code 250+3
-  10 needs at 216:9 expression code 271+3
-  11 needs at 217:9 expression code 274+3
-  12 needs at 221:9 expression code 278+3
-  13 needs at 222:9 expression code 281+3
-  14 needs at 227:5 expression code 285+3
-  15 needs at 234:9 expression code 289+3
-  16 needs at 242:9 expression code 300+3
-  17 needs at 261:5 expression code 326+3
-  18 needs at 266:5 expression code 330+3
-  19 needs at 269:9 expression code 333+3
-  20 needs at 270:9 expression code 336+3
-  21 needs at 275:9 expression code 344+3
-  22 needs at 276:9 expression code 347+3
-  23 needs at 287:5 expression code 372+3
-  24 needs at 296:9 expression code 380+7
-  25 needs at 302:9 expression code 388+3
-  26 needs at 306:9 expression code 393+3
+  8 needs at 191:5 expression code 255+3
+  9 needs at 205:5 expression code 269+3
+  10 needs at 216:9 expression code 290+3
+  11 needs at 217:9 expression code 293+3
+  12 needs at 221:9 expression code 297+3
+  13 needs at 222:9 expression code 300+3
+  14 needs at 227:5 expression code 304+3
+  15 needs at 234:9 expression code 308+3
+  16 needs at 242:9 expression code 319+3
+  17 needs at 261:5 expression code 345+3
+  18 needs at 266:5 expression code 349+3
+  19 needs at 269:9 expression code 352+3
+  20 needs at 270:9 expression code 355+3
+  21 needs at 275:9 expression code 363+3
+  22 needs at 276:9 expression code 366+3
+  23 needs at 287:5 expression code 391+3
+  24 needs at 296:9 expression code 399+7
+  25 needs at 302:9 expression code 407+3
+  26 needs at 306:9 expression code 412+3
 areas 1
   0 decl 50 "lighthouse" variables 0+0 cues 0+12
 characters 0
@@ -797,7 +797,10 @@ message pieces 124
   122 value code 185+2
   123 close
 notes 0
-code 398
+variation sites 2
+  0 @stopping choices 3
+  1 @stopping choices 2
+code 417
   0 load item 1 "kitchen"
   1 load item 3 "lamp_room"
   2 load item 1 "kitchen"
@@ -1042,157 +1045,176 @@ code 398
   241 load variable 6 "kitchen_holds"
   242 load item 11 "logbook"
   243 has
-  244 load variable 0 "here"
-  245 load item 2 "stairs"
-  246 equal
-  247 say 27
-  248 load item 23 "heard_bell"
-  249 run routine 0 "learn"
-  250 load variable 0 "here"
-  251 load item 3 "lamp_room"
-  252 equal
-  253 say 28
-  254 load variable 4 "lamp"
-  255 load item 14 "dark"
-  256 equal
-  257 jump_if_false to 260
-  258 say 31
-  259 jump to 271
-  260 load variable 4 "lamp"
-  261 load item 15 "lit"
-  262 equal
-  263 jump_if_false to 266
-  264 say 32
-  265 jump to 271
-  266 load variable 4 "lamp"
-  267 load item 16 "bright"
-  268 equal
-  269 jump_if_false to 271
-  270 say 33
-  271 load variable 4 "lamp"
-  272 load item 14 "dark"
-  273 equal
-  274 load variable 5 "carrying"
-  275 load item 9 "matches"
-  276 has
-  277 run routine 2 "light_lamp"
-  278 load variable 4 "lamp"
-  279 load item 15 "lit"
-  280 equal
-  281 load variable 5 "carrying"
-  282 load item 10 "oil_can"
-  283 has
-  284 run routine 2 "light_lamp"
-  285 load variable 0 "here"
-  286 load item 4 "gallery"
+  244 vary 0
+  245 jump to 249
+  246 jump to 251
+  247 jump to 253
+  248 jump to 255
+  249 say 19
+  250 jump to 255
+  251 say 20
+  252 jump to 255
+  253 say 21
+  254 jump to 255
+  255 load variable 0 "here"
+  256 load item 2 "stairs"
+  257 equal
+  258 vary 1
+  259 jump to 262
+  260 jump to 264
+  261 jump to 266
+  262 say 22
+  263 jump to 266
+  264 say 24
+  265 jump to 266
+  266 say 27
+  267 load item 23 "heard_bell"
+  268 run routine 0 "learn"
+  269 load variable 0 "here"
+  270 load item 3 "lamp_room"
+  271 equal
+  272 say 28
+  273 load variable 4 "lamp"
+  274 load item 14 "dark"
+  275 equal
+  276 jump_if_false to 279
+  277 say 31
+  278 jump to 290
+  279 load variable 4 "lamp"
+  280 load item 15 "lit"
+  281 equal
+  282 jump_if_false to 285
+  283 say 32
+  284 jump to 290
+  285 load variable 4 "lamp"
+  286 load item 16 "bright"
   287 equal
-  288 say 36
-  289 load variable 7 "gallery_holds"
-  290 load item 12 "spyglass"
-  291 has
-  292 load variable 7 "gallery_holds"
-  293 load item 12 "spyglass"
-  294 subtract
-  295 store variable 7 "gallery_holds"
-  296 load variable 5 "carrying"
-  297 load item 12 "spyglass"
-  298 add
-  299 store variable 5 "carrying"
+  288 jump_if_false to 290
+  289 say 33
+  290 load variable 4 "lamp"
+  291 load item 14 "dark"
+  292 equal
+  293 load variable 5 "carrying"
+  294 load item 9 "matches"
+  295 has
+  296 run routine 2 "light_lamp"
+  297 load variable 4 "lamp"
+  298 load item 15 "lit"
+  299 equal
   300 load variable 5 "carrying"
-  301 load item 12 "spyglass"
+  301 load item 10 "oil_can"
   302 has
-  303 load variable 4 "lamp"
-  304 load item 15 "lit"
-  305 less
-  306 jump_if_false to 309
-  307 say 40
-  308 jump to 326
-  309 load variable 8 "known"
-  310 load item 25 "ship_signalling"
-  311 has
-  312 jump_if_false to 317
-  313 say 41
-  314 load item 26 "ship_drifting"
-  315 run routine 0 "learn"
-  316 jump to 326
-  317 load variable 8 "known"
-  318 load item 23 "heard_bell"
-  319 has
-  320 jump_if_false to 325
-  321 say 42
-  322 load item 24 "saw_ship"
-  323 run routine 0 "learn"
-  324 jump to 326
-  325 say 43
-  326 load function 1 "people_here"
-  327 set 0
-  328 not_equal
-  329 say 44
-  330 load function 1 "people_here"
-  331 load item 6 "Mara"
-  332 has
-  333 load variable 8 "known"
-  334 load item 24 "saw_ship"
-  335 has
+  303 run routine 2 "light_lamp"
+  304 load variable 0 "here"
+  305 load item 4 "gallery"
+  306 equal
+  307 say 36
+  308 load variable 7 "gallery_holds"
+  309 load item 12 "spyglass"
+  310 has
+  311 load variable 7 "gallery_holds"
+  312 load item 12 "spyglass"
+  313 subtract
+  314 store variable 7 "gallery_holds"
+  315 load variable 5 "carrying"
+  316 load item 12 "spyglass"
+  317 add
+  318 store variable 5 "carrying"
+  319 load variable 5 "carrying"
+  320 load item 12 "spyglass"
+  321 has
+  322 load variable 4 "lamp"
+  323 load item 15 "lit"
+  324 less
+  325 jump_if_false to 328
+  326 say 40
+  327 jump to 345
+  328 load variable 8 "known"
+  329 load item 25 "ship_signalling"
+  330 has
+  331 jump_if_false to 336
+  332 say 41
+  333 load item 26 "ship_drifting"
+  334 run routine 0 "learn"
+  335 jump to 345
   336 load variable 8 "known"
-  337 load item 26 "ship_drifting"
-  338 lacks
-  339 say 46
-  340 load variable 9 "told"
-  341 load item 6 "Mara"
-  342 add
-  343 store variable 9 "told"
-  344 load variable 8 "known"
-  345 load item 26 "ship_drifting"
-  346 has
-  347 load variable 9 "told"
-  348 load item 6 "Mara"
-  349 lacks
-  350 say 48
-  351 load variable 9 "told"
-  352 load item 6 "Mara"
-  353 add
-  354 store variable 9 "told"
-  355 load variable 4 "lamp"
-  356 load item 14 "dark"
-  357 equal
-  358 jump_if_false to 361
-  359 say 50
-  360 jump to 372
-  361 load variable 4 "lamp"
-  362 load item 15 "lit"
-  363 equal
-  364 jump_if_false to 367
-  365 say 51
-  366 jump to 372
-  367 load variable 4 "lamp"
-  368 load item 16 "bright"
-  369 equal
-  370 jump_if_false to 372
-  371 say 52
-  372 load function 1 "people_here"
-  373 load item 7 "Tobin"
-  374 has
-  375 say 54
-  376 load variable 9 "told"
-  377 load item 7 "Tobin"
-  378 add
-  379 store variable 9 "told"
-  380 load variable 5 "carrying"
-  381 load item 10 "oil_can"
-  382 has
-  383 jump_if_true_or_pop to 387
-  384 load variable 5 "carrying"
-  385 load item 12 "spyglass"
-  386 has
-  387 say 56
-  388 load function 4 "room_above"
-  389 set 0
-  390 not_equal
-  391 load function 4 "room_above"
-  392 store variable 0 "here"
-  393 load function 5 "room_below"
-  394 set 0
-  395 not_equal
-  396 load function 5 "room_below"
-  397 store variable 0 "here"
+  337 load item 23 "heard_bell"
+  338 has
+  339 jump_if_false to 344
+  340 say 42
+  341 load item 24 "saw_ship"
+  342 run routine 0 "learn"
+  343 jump to 345
+  344 say 43
+  345 load function 1 "people_here"
+  346 set 0
+  347 not_equal
+  348 say 44
+  349 load function 1 "people_here"
+  350 load item 6 "Mara"
+  351 has
+  352 load variable 8 "known"
+  353 load item 24 "saw_ship"
+  354 has
+  355 load variable 8 "known"
+  356 load item 26 "ship_drifting"
+  357 lacks
+  358 say 46
+  359 load variable 9 "told"
+  360 load item 6 "Mara"
+  361 add
+  362 store variable 9 "told"
+  363 load variable 8 "known"
+  364 load item 26 "ship_drifting"
+  365 has
+  366 load variable 9 "told"
+  367 load item 6 "Mara"
+  368 lacks
+  369 say 48
+  370 load variable 9 "told"
+  371 load item 6 "Mara"
+  372 add
+  373 store variable 9 "told"
+  374 load variable 4 "lamp"
+  375 load item 14 "dark"
+  376 equal
+  377 jump_if_false to 380
+  378 say 50
+  379 jump to 391
+  380 load variable 4 "lamp"
+  381 load item 15 "lit"
+  382 equal
+  383 jump_if_false to 386
+  384 say 51
+  385 jump to 391
+  386 load variable 4 "lamp"
+  387 load item 16 "bright"
+  388 equal
+  389 jump_if_false to 391
+  390 say 52
+  391 load function 1 "people_here"
+  392 load item 7 "Tobin"
+  393 has
+  394 say 54
+  395 load variable 9 "told"
+  396 load item 7 "Tobin"
+  397 add
+  398 store variable 9 "told"
+  399 load variable 5 "carrying"
+  400 load item 10 "oil_can"
+  401 has
+  402 jump_if_true_or_pop to 406
+  403 load variable 5 "carrying"
+  404 load item 12 "spyglass"
+  405 has
+  406 say 56
+  407 load function 4 "room_above"
+  408 set 0
+  409 not_equal
+  410 load function 4 "room_above"
+  411 store variable 0 "here"
+  412 load function 5 "room_below"
+  413 set 0
+  414 not_equal
+  415 load function 5 "room_below"
+  416 store variable 0 "here"

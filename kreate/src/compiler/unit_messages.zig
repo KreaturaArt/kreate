@@ -6,6 +6,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const limits = @import("core").limits;
 const ast = @import("ast.zig");
 const line_text = @import("line_text.zig");
 const tokenizer = @import("tokenizer.zig");
@@ -187,7 +188,9 @@ fn add_pieces(
                 forms[depth] = piece.tag == .form_head;
                 depth += 1;
                 head += 1;
-                break :kind try lower_head(context, heads[head - 1], &record);
+                const kind = try lower_head(context, heads[head - 1], &record);
+                if (kind == .form_builtin) try add_site(context, pieces, position, &record);
+                break :kind kind;
             },
             .choice_separator => .separator,
             .close => close: {
@@ -201,6 +204,36 @@ fn add_pieces(
         _ = try context.builder.add_record(.message_pieces, record);
     }
     assert(head == heads.len and depth == 0);
+}
+
+/// An inline variation's site (spec §6.2), with as many choices as its form has.
+fn add_site(
+    context: *const Context,
+    pieces: []const line_text.Piece,
+    position: usize,
+    record: *unit_tables.MessagePiece,
+) Error!void {
+    const call: unit_instructions.BuiltinCall = @bitCast(record.builtin);
+    if (unit_builtins.builtins[call.builtin].class != .variation) return;
+    assert(pieces[position].tag == .form_head);
+    var choices: u32 = 1;
+    var depth: u32 = 0;
+    for (pieces[position + 1 ..]) |piece| {
+        switch (piece.tag) {
+            .expression_head, .form_head => depth += 1,
+            .choice_separator => choices += @intFromBool(depth == 0),
+            .close => if (depth == 0) break else {
+                depth -= 1;
+            },
+            .text, .glue => {},
+        }
+    }
+    // More is a diagnostic already (unit_limits.zig).
+    const site: unit_tables.VariationSite = .{
+        .builtin = call.builtin,
+        .choices = @min(choices, limits.choices_per_site_max),
+    };
+    record.site = try context.builder.add_record(.variation_sites, site);
 }
 
 /// A text piece of a choice, trimmed where the choice starts or ends: after its form's head

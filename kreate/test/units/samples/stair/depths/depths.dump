@@ -124,6 +124,7 @@ message pieces 12
   10 text "Beyond the door the stair goes on, dry, down into a place the water never reached."
   11 text "So you found it. Few do."
 notes 0
+variation sites 0
 code 19
   0 load 2 relics.drowned_bell.name
   1 say 0

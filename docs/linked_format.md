@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 4
+## Format, version 5
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 4 |
+| 8 | format version | 5 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 43 |
+| 16 | sections count | 44 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -76,7 +76,7 @@ the last section's padding.
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
-| 20–42 | the structure tables, in `unit_tables.Table` order | record | |
+| 20–43 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -211,28 +211,28 @@ sample fills at most half of each. A load allocates nothing else.
 
 ## Sizes
 
-The image and load memory, in bytes, for every sample (format 4). The source is every file of
+The image and load memory, in bytes, for every sample (format 5). The source is every file of
 the story, its scripts, schemas and documents:
 
 | Sample | Source | Image | Per byte | Load memory | Per image byte |
 |---|---:|---:|---:|---:|---:|
-| `00_showcase` | 2,127 | 9,720 | 4.6 | 12,811 | 1.3 |
-| `01_last_ferry` | 8,357 | 13,320 | 1.6 | 16,217 | 1.2 |
-| `02_market_days` | 13,297 | 26,016 | 2.0 | 168,580 | 6.5 |
-| `03_lighthouse_night` | 12,918 | 33,120 | 2.6 | 91,563 | 2.8 |
-| `story` | 32,061 | 61,112 | 1.9 | 76,501 | 1.3 |
-| `cabin` | 13,984 | 21,640 | 1.5 | 177,951 | 8.2 |
-| `stair` | 13,940 | 22,320 | 1.6 | 222,299 | 10.0 |
-| `road` | 12,131 | 19,424 | 1.6 | 318,096 | 16.4 |
-| `cardgame-workflow` | 17,978 | 25,384 | 1.4 | 343,907 | 13.5 |
-| all | 126,793 | 232,056 | 1.8 | 1,427,925 | 6.2 |
+| `00_showcase` | 2,127 | 9,992 | 4.7 | 13,078 | 1.3 |
+| `01_last_ferry` | 8,357 | 13,752 | 1.6 | 16,648 | 1.2 |
+| `02_market_days` | 13,297 | 26,832 | 2.0 | 169,398 | 6.3 |
+| `03_lighthouse_night` | 12,918 | 33,744 | 2.6 | 92,173 | 2.7 |
+| `story` | 32,061 | 62,560 | 2.0 | 77,941 | 1.2 |
+| `cabin` | 13,984 | 22,080 | 1.6 | 178,385 | 8.1 |
+| `stair` | 13,940 | 22,656 | 1.6 | 222,625 | 9.8 |
+| `road` | 12,131 | 19,704 | 1.6 | 318,371 | 16.2 |
+| `cardgame-workflow` | 17,978 | 25,872 | 1.4 | 344,389 | 13.3 |
+| all | 126,793 | 237,192 | 1.9 | 1,433,008 | 6.0 |
 
 The tree sizes its two name tables before it knows its names, for the most its files could
 give: a name for every two bytes of data. Once the story links, `story_tree.compact` refills
 each into the fewest slots that keep it at most half full. Format 1 kept the tree's tables, and
 they were most of a data story's image (cabin's was 178 KiB). `00_showcase` uses every
 construct in 2 KiB and costs most per byte. A story with data costs most to load, since its
-data is read again. The fixed part is the 24-byte header and the 344-byte section table.
+data is read again. The fixed part is the 24-byte header and the 352-byte section table.
 
 ## Changing the format
 

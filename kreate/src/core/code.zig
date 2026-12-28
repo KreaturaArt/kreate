@@ -74,6 +74,9 @@ pub const Opcode = enum(u8) {
     finish,
     /// Offers the ask's menu (§5.8), then goes on after it.
     ask,
+    /// A variation row (§5.7): the next instructions are a jump to each of its site's
+    /// choices and one past them all, for none; it goes on at the chosen one.
+    vary,
 };
 
 /// A built-in's id (builtins.zig) and how many arguments it pops.

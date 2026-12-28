@@ -502,41 +502,41 @@ items 4
   2 decl 3 "oskar" = 3
   3 decl 4 "neither" = 4
 functions 1
-  0 decl 20 "pepper_price" parameters 0 value code 38+8
+  0 decl 20 "pepper_price" parameters 0 value code 49+8
 arms 0
 routines 1
   0 decl 9 "leave_market" extern parameters 0
 cues 16
-  0 decl 11 "noise" conditions 0+0 offers 0+0 rows code 2+1
-  1 decl 12 "quarrel" once conditions 0+0 offers 0+0 rows code 3+11
+  0 decl 11 "noise" conditions 0+0 offers 0+0 rows code 2+12
+  1 decl 12 "quarrel" once conditions 0+0 offers 0+0 rows code 14+11
   2 decl 13 "around" conditions 0+0 offers 0+3
-  3 decl 15 "face_off" once conditions 0+1 offers 0+0 rows code 30+8
-  4 decl 22 "hello" conditions 0+0 offers 0+0 rows code 50+13
-  5 decl 23 "fish_smell" once conditions 1+1 offers 0+0 rows code 64+5
+  3 decl 15 "face_off" once conditions 0+1 offers 0+0 rows code 41+8
+  4 decl 22 "hello" conditions 0+0 offers 0+0 rows code 61+13
+  5 decl 23 "fish_smell" once conditions 1+1 offers 0+0 rows code 75+5
   6 decl 24 "counter" conditions 0+0 offers 6+3
-  7 decl 28 "shoo" conditions 0+0 offers 0+0 rows code 84+5
-  8 decl 34 "hello" conditions 0+0 offers 0+0 rows code 89+13
-  9 decl 35 "pepper_nose" once conditions 4+1 offers 0+0 rows code 103+5
+  7 decl 28 "shoo" conditions 0+0 offers 0+0 rows code 95+5
+  8 decl 34 "hello" conditions 0+0 offers 0+0 rows code 100+13
+  9 decl 35 "pepper_nose" once conditions 4+1 offers 0+0 rows code 114+5
   10 decl 36 "counter" conditions 0+0 offers 9+2
-  11 decl 39 "fresh" conditions 6+1 offers 0+0 rows code 122+1
-  12 decl 40 "cod" conditions 7+1 offers 0+0 rows code 126+1
-  13 decl 41 "sulk" conditions 8+1 offers 0+0 rows code 130+1
-  14 decl 46 "hello" conditions 0+0 offers 0+0 rows code 131+1
+  11 decl 39 "fresh" conditions 6+1 offers 0+0 rows code 133+1
+  12 decl 40 "cod" conditions 7+1 offers 0+0 rows code 137+1
+  13 decl 41 "sulk" conditions 8+1 offers 0+0 rows code 141+1
+  14 decl 46 "hello" conditions 0+0 offers 0+0 rows code 142+1
   15 decl 47 "counter" conditions 0+0 offers 11+3
 options 13
-  0 unnamed at 74:5 title conditions 0+0 title message 11 rows code 14+1
-  1 unnamed at 77:5 title conditions 0+0 title message 12 rows code 15+3
-  2 unnamed at 102:9 title conditions 0+0 title message 17 rows code 18+3
-  3 unnamed at 106:9 title conditions 0+0 title message 19 rows code 21+3
-  4 unnamed at 110:9 title conditions 0+0 title message 21 rows code 24+3
-  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1 title message 30 rows code 72+7
-  6 decl 26 "haggle" at 163:5 again title conditions 3+1 title message 32 rows code 82+1
-  7 unnamed at 169:5 title conditions 0+0 title message 34 rows code 83+1
-  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1 title message 41 rows code 111+7
-  9 unnamed at 223:5 title conditions 0+0 title message 43 rows code 118+1
-  10 decl 48 "gossip" at 275:5 title conditions 0+0 title message 49 rows code 132+1
-  11 unnamed at 278:5 again title conditions 9+1 title message 51 rows code 136+7
-  12 unnamed at 284:5 title conditions 0+0 title message 53 rows code 143+1
+  0 unnamed at 74:5 title conditions 0+0 title message 11 rows code 25+1
+  1 unnamed at 77:5 title conditions 0+0 title message 12 rows code 26+3
+  2 unnamed at 102:9 title conditions 0+0 title message 17 rows code 29+3
+  3 unnamed at 106:9 title conditions 0+0 title message 19 rows code 32+3
+  4 unnamed at 110:9 title conditions 0+0 title message 21 rows code 35+3
+  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1 title message 30 rows code 83+7
+  6 decl 26 "haggle" at 163:5 again title conditions 3+1 title message 32 rows code 93+1
+  7 unnamed at 169:5 title conditions 0+0 title message 34 rows code 94+1
+  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1 title message 41 rows code 122+7
+  9 unnamed at 223:5 title conditions 0+0 title message 43 rows code 129+1
+  10 decl 48 "gossip" at 275:5 title conditions 0+0 title message 49 rows code 143+1
+  11 unnamed at 278:5 again title conditions 9+1 title message 51 rows code 147+7
+  12 unnamed at 284:5 title conditions 0+0 title message 53 rows code 154+1
 asks 1
   0 at 101:5 offers 3+3
 offers 14
@@ -555,16 +555,16 @@ offers 14
   12 option 11
   13 option 12
 conditions 10
-  0 needs at 97:5 expression code 27+3
-  1 needs at 151:5 expression code 63+1
-  2 needs at 158:9 expression code 69+3
-  3 needs at 164:9 expression code 79+3
-  4 needs at 211:5 expression code 102+1
-  5 needs at 218:9 expression code 108+3
-  6 needs at 237:5 expression code 119+3
-  7 needs at 242:5 expression code 123+3
-  8 needs at 247:5 expression code 127+3
-  9 needs at 279:9 expression code 133+3
+  0 needs at 97:5 expression code 38+3
+  1 needs at 151:5 expression code 74+1
+  2 needs at 158:9 expression code 80+3
+  3 needs at 164:9 expression code 90+3
+  4 needs at 211:5 expression code 113+1
+  5 needs at 218:9 expression code 119+3
+  6 needs at 237:5 expression code 130+3
+  7 needs at 242:5 expression code 134+3
+  8 needs at 247:5 expression code 138+3
+  9 needs at 279:9 expression code 144+3
 areas 7
   0 decl 10 "square" variables 0+0 cues 0+3
   1 decl 14 "standoff" variables 0+0 cues 3+1
@@ -688,20 +688,20 @@ message pieces 82
   28 text "Pepper, saffron, cinnamon! Smell that."
   29 text "Is that herring? You smell like Oskar's ice box."
   30 text "Buy pepper for "
-  31 value code 46+1
+  31 value code 57+1
   32 close
   33 text " "
-  34 form_builtin @plural 1 code 47+1
+  34 form_builtin @plural 1 code 58+1
   35 text "coin"
   36 separator
   37 text "coins"
   38 close
   39 text "Mind your nose on the way home."
   40 text "Haggle"
-  41 value code 48+1
+  41 value code 59+1
   42 close
   43 text " "
-  44 form_builtin @plural 1 code 49+1
+  44 form_builtin @plural 1 code 60+1
   45 text "coin"
   46 separator
   47 text "coins"
@@ -721,7 +721,7 @@ message pieces 82
   61 text "Cod as long as your arm!"
   62 text "Herring. For some people."
   63 text "Old Hilde"
-  64 form_builtin @stopping 0
+  64 form_builtin @stopping 0 site 1
   65 text "Good morning, young one. Mind the step."
   66 separator
   67 text "Back again? The rye is still warm."
@@ -729,7 +729,7 @@ message pieces 82
   69 text "Ah, my regular. Come in, come in."
   70 close
   71 text "Ask Hilde what's new"
-  72 form_builtin @cycle 0
+  72 form_builtin @cycle 0 site 2
   73 text "The cooper's cat has had kittens again."
   74 separator
   75 text "Wren has raised her prices. Again."
@@ -741,148 +741,163 @@ message pieces 82
   81 text "Back to the square"
 notes 1
   0 "Old-fashioned and polite, a little dry. In German she says \"Sie\" to the player."
-code 144
+variation sites 3
+  0 @shuffle choices 3
+  1 @stopping choices 3
+  2 @cycle choices 3
+code 155
   0 integer 0
   1 load 0 undecided
   2 say 0
-  3 say 4
-  4 say 5
-  5 say 6
-  6 say 7
-  7 say 8
-  8 say 9
-  9 say 10
-  10 load 10 feud
-  11 integer 1
-  12 add
-  13 store 10 feud
-  14 finish
-  15 say 13
-  16 run 12 leave_market
-  17 finish
-  18 load 17 wren
-  19 store 16 sided
-  20 say 18
-  21 load 20 oskar
-  22 store 19 sided
-  23 say 20
-  24 load 23 neither
-  25 store 22 sided
-  26 say 22
-  27 load 13 feud
-  28 integer 3
-  29 greater_equal
-  30 say 14
-  31 say 15
-  32 say 16
-  33 ask 0
-  34 say 23
-  35 say 24
-  36 integer 0
-  37 store 25 feud
-  38 integer 5
-  39 integer 2
-  40 reference 32 wren_stall.haggle
-  41 builtin @this_visit 1
-  42 multiply
-  43 subtract
-  44 integer 1
-  45 builtin @max 2
-  46 load 43 pepper_price
-  47 load 44 pepper_price
-  48 load 54 pepper_price
-  49 load 55 pepper_price
-  50 load 33 sided
-  51 load 34 wren
-  52 equal
-  53 jump_if_false to 56
-  54 say 26
-  55 jump to 63
-  56 load 36 sided
-  57 load 37 oskar
-  58 equal
-  59 jump_if_false to 62
-  60 say 27
-  61 jump to 63
-  62 say 28
-  63 load 40 oskar_stall.bought_herring
-  64 say 29
-  65 load 42 feud
-  66 integer 1
-  67 add
-  68 store 42 feud
-  69 load 45 coins
-  70 load 46 pepper_price
-  71 greater_equal
-  72 load 47 coins
-  73 load 48 pepper_price
-  74 subtract
-  75 store 47 coins
-  76 load 50 pepper
-  77 run 49 give
-  78 say 31
-  79 load 52 pepper_price
-  80 integer 1
-  81 greater
-  82 say 33
-  83 finish
-  84 say 35
-  85 load 57 feud
-  86 integer 1
-  87 add
-  88 store 57 feud
-  89 load 63 sided
-  90 load 64 oskar
-  91 equal
-  92 jump_if_false to 95
-  93 say 37
-  94 jump to 102
-  95 load 66 sided
-  96 load 67 wren
-  97 equal
-  98 jump_if_false to 101
-  99 say 38
-  100 jump to 102
-  101 say 39
-  102 load 70 wren_stall.bought_pepper
-  103 say 40
-  104 load 72 feud
-  105 integer 1
-  106 add
-  107 store 72 feud
-  108 load 73 coins
-  109 integer 2
-  110 greater_equal
-  111 load 74 coins
-  112 integer 2
-  113 subtract
-  114 store 74 coins
-  115 load 76 herring
-  116 run 75 give
-  117 say 42
-  118 finish
-  119 load 78 sided
-  120 load 79 wren
-  121 not_equal
-  122 say 44
-  123 load 81 sided
-  124 load 82 wren
-  125 not_equal
-  126 say 45
-  127 load 84 sided
-  128 load 85 wren
-  129 equal
-  130 say 46
-  131 say 48
-  132 say 50
-  133 load 91 coins
-  134 integer 1
-  135 greater_equal
-  136 load 92 coins
-  137 integer 1
-  138 subtract
-  139 store 92 coins
-  140 load 94 roll
-  141 run 93 give
-  142 say 52
-  143 finish
+  3 vary 0
+  4 jump to 8
+  5 jump to 10
+  6 jump to 12
+  7 jump to 14
+  8 say 1
+  9 jump to 14
+  10 say 2
+  11 jump to 14
+  12 say 3
+  13 jump to 14
+  14 say 4
+  15 say 5
+  16 say 6
+  17 say 7
+  18 say 8
+  19 say 9
+  20 say 10
+  21 load 10 feud
+  22 integer 1
+  23 add
+  24 store 10 feud
+  25 finish
+  26 say 13
+  27 run 12 leave_market
+  28 finish
+  29 load 17 wren
+  30 store 16 sided
+  31 say 18
+  32 load 20 oskar
+  33 store 19 sided
+  34 say 20
+  35 load 23 neither
+  36 store 22 sided
+  37 say 22
+  38 load 13 feud
+  39 integer 3
+  40 greater_equal
+  41 say 14
+  42 say 15
+  43 say 16
+  44 ask 0
+  45 say 23
+  46 say 24
+  47 integer 0
+  48 store 25 feud
+  49 integer 5
+  50 integer 2
+  51 reference 32 wren_stall.haggle
+  52 builtin @this_visit 1
+  53 multiply
+  54 subtract
+  55 integer 1
+  56 builtin @max 2
+  57 load 43 pepper_price
+  58 load 44 pepper_price
+  59 load 54 pepper_price
+  60 load 55 pepper_price
+  61 load 33 sided
+  62 load 34 wren
+  63 equal
+  64 jump_if_false to 67
+  65 say 26
+  66 jump to 74
+  67 load 36 sided
+  68 load 37 oskar
+  69 equal
+  70 jump_if_false to 73
+  71 say 27
+  72 jump to 74
+  73 say 28
+  74 load 40 oskar_stall.bought_herring
+  75 say 29
+  76 load 42 feud
+  77 integer 1
+  78 add
+  79 store 42 feud
+  80 load 45 coins
+  81 load 46 pepper_price
+  82 greater_equal
+  83 load 47 coins
+  84 load 48 pepper_price
+  85 subtract
+  86 store 47 coins
+  87 load 50 pepper
+  88 run 49 give
+  89 say 31
+  90 load 52 pepper_price
+  91 integer 1
+  92 greater
+  93 say 33
+  94 finish
+  95 say 35
+  96 load 57 feud
+  97 integer 1
+  98 add
+  99 store 57 feud
+  100 load 63 sided
+  101 load 64 oskar
+  102 equal
+  103 jump_if_false to 106
+  104 say 37
+  105 jump to 113
+  106 load 66 sided
+  107 load 67 wren
+  108 equal
+  109 jump_if_false to 112
+  110 say 38
+  111 jump to 113
+  112 say 39
+  113 load 70 wren_stall.bought_pepper
+  114 say 40
+  115 load 72 feud
+  116 integer 1
+  117 add
+  118 store 72 feud
+  119 load 73 coins
+  120 integer 2
+  121 greater_equal
+  122 load 74 coins
+  123 integer 2
+  124 subtract
+  125 store 74 coins
+  126 load 76 herring
+  127 run 75 give
+  128 say 42
+  129 finish
+  130 load 78 sided
+  131 load 79 wren
+  132 not_equal
+  133 say 44
+  134 load 81 sided
+  135 load 82 wren
+  136 not_equal
+  137 say 45
+  138 load 84 sided
+  139 load 85 wren
+  140 equal
+  141 say 46
+  142 say 48
+  143 say 50
+  144 load 91 coins
+  145 integer 1
+  146 greater_equal
+  147 load 92 coins
+  148 integer 1
+  149 subtract
+  150 store 92 coins
+  151 load 94 roll
+  152 run 93 give
+  153 say 52
+  154 finish

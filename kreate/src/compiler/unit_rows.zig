@@ -3,10 +3,12 @@
 //! their own nodes (unit_messages.zig, unit_structure.zig), so a body's code is never
 //! interrupted. A row group's branch holds only simple rows (§5.6), so nothing recurses.
 //!
-//! Variation rows are left for M4.2: they have no code yet.
+//! A variation row is a `vary` and a jump table: a jump to each choice's rows, and one past
+//! them all, which `@once` takes when its choices are used up.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const limits = @import("core").limits;
 const ast = @import("ast.zig");
 const unit_module = @import("unit.zig");
 const unit_builtins = @import("unit_builtins.zig");
@@ -28,8 +30,9 @@ pub fn lower_body(context: *const Context, items: []const ast.NodeIndex) Error!C
     for (items) |item| {
         if (context.node_blocks[item] == unit_references.skipped) continue;
         switch (tree.node_tags[item]) {
-            .note, .needs, .wants, .refusal, .option, .join, .broken, .variation => {},
+            .note, .needs, .wants, .refusal, .option, .join, .broken => {},
             .if_group => try lower_group(context, item),
+            .variation => try lower_variation(context, item),
             .ask => {
                 const ask = context.node_records[item];
                 if (ask != no_record) _ = try emit(context, .ask, ask);
@@ -79,6 +82,40 @@ fn lower_group(context: *const Context, index: ast.NodeIndex) Error!void {
         assert(operands[instruction] == 0);
         operands[instruction] = end;
     }
+}
+
+/// `@cycle: … else: …` (spec §5.7): its site, `vary`, the jump table, then each choice's
+/// rows and a jump to the end, all patched there.
+fn lower_variation(context: *const Context, index: ast.NodeIndex) Error!void {
+    const tree = context.tree;
+    const builder = context.builder;
+    const operands = builder.buffers.tables.code_operands;
+    // An unknown built-in is a diagnostic already (unit_builtins.zig).
+    const id = unit_builtins.ids.get(tree.token_text(tree.node_main_tokens[index])) orelse return;
+    var choices: [limits.choices_per_site_max]ast.NodeIndex = undefined;
+    var count: u32 = 0;
+    for (tree.list(tree.node_data[index].lhs)) |branch| {
+        if (context.node_blocks[branch] == unit_references.skipped) continue;
+        if (tree.node_tags[branch] != .branch) continue;
+        // More is a diagnostic already (unit_limits.zig).
+        if (count == choices.len) break;
+        choices[count] = branch;
+        count += 1;
+    }
+    if (count == 0) return;
+    const site = try builder.add_record(.variation_sites, .{ .builtin = id, .choices = count });
+    _ = try emit(context, .vary, site);
+    const table = try emit(context, .jump, 0);
+    for (1..count + 1) |_| _ = try emit(context, .jump, 0);
+    var ends: [limits.choices_per_site_max]u32 = undefined;
+    for (choices[0..count], 0..) |branch, choice| {
+        operands[table + choice] = builder.records_count(.code_opcodes);
+        _ = try lower_branch(context, tree.list(tree.node_data[branch].rhs));
+        ends[choice] = try emit(context, .jump, 0);
+    }
+    const end = builder.records_count(.code_opcodes);
+    operands[table + count] = end;
+    for (ends[0..count]) |jump| operands[jump] = end;
 }
 
 /// A simple row: text, a spoken line, a tag, an effect, a use or a move.

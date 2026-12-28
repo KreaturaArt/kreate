@@ -206,3 +206,26 @@ test "a call's item arguments follow its reference, each with its place plus one
         try std.testing.expectEqual(detail, reference.detail);
     }
 }
+
+test "a variation row is `vary` and a jump table: one jump per choice, one past them all" {
+    try expect_rows(
+        \\    @cycle: | One.
+        \\    else: | Two.
+        \\        also: x = 1
+        \\    | After.
+        \\
+    , false,
+        \\  0 vary 0
+        \\  1 jump to 4
+        \\  2 jump to 6
+        \\  3 jump to 10
+        \\  4 say 0
+        \\  5 jump to 10
+        \\  6 say 1
+        \\  7 integer 1
+        \\  8 store 0 x
+        \\  9 jump to 10
+        \\  10 say 2
+        \\
+    );
+}

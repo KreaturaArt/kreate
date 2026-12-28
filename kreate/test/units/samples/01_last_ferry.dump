@@ -384,7 +384,7 @@ message pieces 99
   3 text "The wind came off the water in long, cold breaths."
   4 text "mood: cold"
   5 text "The last ferry of the day rocked at the end of the pier, "
-  6 form_builtin @shuffle 0
+  6 form_builtin @shuffle 0 site 0
   7 text "lamps swinging"
   8 separator
   9 text "horn sighing"
@@ -413,7 +413,7 @@ message pieces 99
   32 text "Watch the gulls"
   33 text "Three gulls stood in a row, facing the boat."
   34 text "Listen to the sea"
-  35 form_builtin @stopping 0
+  35 form_builtin @stopping 0 site 1
   36 text "The water slapped the pilings."
   37 separator
   38 text "Slap. Slap."
@@ -447,7 +447,7 @@ message pieces 99
   66 text "I hadn't even looked around."
   67 close
   68 text " The gangway "
-  69 form_builtin @cycle 0
+  69 form_builtin @cycle 0 site 2
   70 text "creaked"
   71 separator
   72 text "groaned"
@@ -457,7 +457,7 @@ message pieces 99
   76 text "Behind me, the gulls lifted off all at once."
   77 close
   78 text "Stand at the rail"
-  79 form_builtin @once 0
+  79 form_builtin @once 0 site 3
   80 text "The mainland shrank to a line of lights."
   81 separator
   82 text "The lights were gone now."
@@ -478,6 +478,11 @@ message pieces 99
   97 text "Stay on board"
   98 text "The crew didn't ask. Nobody ever did."
 notes 0
+variation sites 4
+  0 @shuffle choices 3
+  1 @stopping choices 3
+  2 @cycle choices 2
+  3 @once choices 2
 code 71
   0 reference 0 booth
   1 builtin @times 1

@@ -197,9 +197,9 @@ function kinds 6
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1
-  2 decl 24 "attempts" value code 53+1
-  3 decl 38 "opening" value code 74+1
-  4 decl 42 "spent" value code 83+1
+  2 decl 24 "attempts" value code 69+1
+  3 decl 38 "opening" value code 90+1
+  4 decl 42 "spent" value code 107+1
 enums 0
 items 0
 functions 6
@@ -208,31 +208,31 @@ functions 6
   2 decl 2 "deck_count" extern inputs parameters 1 value code 2+1
   3 decl 4 "affords" extern inputs parameters 1 value code 3+1
   4 decl 10 "lost" inputs parameters 1 value code 7+1
-  5 decl 25 "card_count" inputs parameters 2 value code 58+1
+  5 decl 25 "card_count" inputs parameters 2 value code 74+1
 arms 0
 routines 2
   0 decl 6 "apply" extern wait parameters 1
   1 decl 8 "hollis_places" extern wait parameters 0
 cues 12
-  0 decl 15 "fight" conditions 0+1 offers 0+0
-  1 decl 16 "boss" conditions 1+1 offers 0+0 rows code 15+1
-  2 decl 17 "elsewhere" conditions 0+0 offers 0+0
-  3 decl 19 "crossing" conditions 0+0 offers 0+2 rows code 19+1
-  4 decl 21 "glade" conditions 0+0 offers 2+3 rows code 34+1
-  5 decl 23 "fire" conditions 0+0 offers 5+2 rows code 41+6
-  6 decl 32 "begin" again conditions 0+0 offers 0+0 rows code 60+13
-  7 decl 35 "lost" again conditions 0+0 offers 0+0 rows code 73+1
-  8 decl 39 "deal" again conditions 0+0 offers 0+0 rows code 76+7
-  9 decl 43 "first" once conditions 0+0 offers 0+0 rows code 85+1
-  10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 89+1
-  11 decl 45 "remark" conditions 0+0 offers 0+0
+  0 decl 15 "fight" conditions 0+1 offers 0+0 rows code 12+8
+  1 decl 16 "boss" conditions 1+1 offers 0+0 rows code 23+1
+  2 decl 17 "elsewhere" conditions 0+0 offers 0+0 rows code 24+8
+  3 decl 19 "crossing" conditions 0+0 offers 0+2 rows code 35+1
+  4 decl 21 "glade" conditions 0+0 offers 2+3 rows code 50+1
+  5 decl 23 "fire" conditions 0+0 offers 5+2 rows code 57+6
+  6 decl 32 "begin" again conditions 0+0 offers 0+0 rows code 76+13
+  7 decl 35 "lost" again conditions 0+0 offers 0+0 rows code 89+1
+  8 decl 39 "deal" again conditions 0+0 offers 0+0 rows code 92+15
+  9 decl 43 "first" once conditions 0+0 offers 0+0 rows code 109+1
+  10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 113+1
+  11 decl 45 "remark" conditions 0+0 offers 0+0 rows code 114+11
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 22+1 rows code 23+3
-  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 26+3
-  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 35+4
-  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 39+2
+  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 refusal code 38+1 rows code 39+3
+  1 unnamed at 60:5 title conditions 0+0 title message 10 rows code 42+3
+  2 unnamed at 75:5 title conditions 0+0 title message 13 rows code 51+4
+  3 unnamed at 79:5 title conditions 0+0 title message 16 rows code 55+2
   4 unnamed at 81:5 title conditions 0+0 title message 17
-  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 47+6
+  5 unnamed at 92:5 title conditions 0+0 title message 20 rows code 63+6
   6 unnamed at 95:5 title conditions 0+0 title message 21
 asks 0
 offers 7
@@ -245,9 +245,9 @@ offers 7
   6 option 6
 conditions 4
   0 needs at 31:5 expression code 9+3
-  1 needs at 37:5 expression code 12+3
-  2 wants at 56:9 expression code 20+2
-  3 needs at 44:5 expression code 86+3
+  1 needs at 37:5 expression code 20+3
+  2 wants at 56:9 expression code 36+2
+  3 needs at 44:5 expression code 110+3
 areas 8
   0 decl 13 "arrival" bark variables 1+1 cues 0+3
   1 decl 18 "ferry" event variables 0+0 cues 3+1
@@ -332,13 +332,13 @@ message pieces 68
   12 text "Walk on, walk on."
   13 text "A ferryman waits at a black river, his lantern hung from the prow."
   14 text "Pay the ferryman ("
-  15 value code 16+1
+  15 value code 32+1
   16 close
   17 text " gold)"
   18 text "You count your coins twice. Not enough."
   19 text "He rows without a word."
   20 text "Swim across (lose "
-  21 value code 17+2
+  21 value code 33+2
   22 close
   23 text ")"
   24 text "The cold takes your breath, and one of your candles."
@@ -346,11 +346,11 @@ message pieces 68
   26 text "Take the lantern down"
   27 text "The glowing moth settles on your deck."
   28 text "You hold "
-  29 value code 29+4
+  29 value code 45+4
   30 close
   31 text " now."
   32 text "Sell the lantern to a passer-by ("
-  33 value code 33+1
+  33 value code 49+1
   34 close
   35 text " gold)"
   36 text "Leave it burning"
@@ -360,28 +360,28 @@ message pieces 68
   40 text "Walk on"
   41 text "title: The Wax Road"
   42 text "author: kreate samples"
-  43 value code 54+1
+  43 value code 70+1
   44 close
   45 text " "
-  46 value code 55+3
+  46 value code 71+3
   47 close
   48 text "Hollis"
   49 text "Sit. Three candles, one road. Let's see how far you get."
   50 text "Back again. Attempt number "
-  51 value code 59+1
+  51 value code 75+1
   52 close
   53 text ". The wax remembers you."
   54 text "The last candle is out. Sit a while. We start again when you're ready."
   55 text "My turn first. Always."
   56 text "You know the rules by now."
-  57 value code 75+1
+  57 value code 91+1
   58 close
   59 text ". Mind its teeth."
   60 text "One candle left. I'd play carefully."
   61 text "Blood for the board. Every card you spend pays for a stronger one."
   62 text "Put out the light, then. See how you play in the dark."
   63 text "A fair price."
-  64 value code 84+1
+  64 value code 108+1
   65 close
   66 text " goes quietly."
   67 text "The board drinks."
@@ -389,7 +389,12 @@ notes 3
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
   2 "The first sacrifice of the profile, whatever the card."
-code 90
+variation sites 4
+  0 @shuffle choices 2
+  1 @shuffle choices 2
+  2 @stopping choices 2
+  3 @shuffle choices 3
+code 125
   0 integer 40
   1 integer 3
   2 integer 1
@@ -402,81 +407,116 @@ code 90
   9 load variable 1 "kind"
   10 load item 64 "fight"
   11 equal
-  12 load variable 1 "kind"
-  13 load item 67 "boss"
-  14 equal
-  15 say 3
-  16 load path 2
-  17 load item 53 "swim_across"
-  18 call function 4 "lost"
-  19 say 6
-  20 load item 52 "pay_ferryman"
-  21 call function 3 "affords"
-  22 say 8
-  23 load item 52 "pay_ferryman"
-  24 run routine 0 "apply"
-  25 say 9
-  26 load item 53 "swim_across"
-  27 run routine 0 "apply"
-  28 say 11
-  29 load item 50 "lantern_moth"
-  30 load item 50 "lantern_moth"
-  31 call function 2 "deck_count"
-  32 call function 5 "card_count"
-  33 load path 3
-  34 say 12
-  35 load item 55 "take_lantern_moth"
-  36 run routine 0 "apply"
-  37 say 14
-  38 say 15
-  39 load item 56 "sell_the_lantern"
+  12 vary 0
+  13 jump to 16
+  14 jump to 18
+  15 jump to 20
+  16 say 1
+  17 jump to 20
+  18 say 2
+  19 jump to 20
+  20 load variable 1 "kind"
+  21 load item 67 "boss"
+  22 equal
+  23 say 3
+  24 vary 1
+  25 jump to 28
+  26 jump to 30
+  27 jump to 32
+  28 say 4
+  29 jump to 32
+  30 say 5
+  31 jump to 32
+  32 load path 2
+  33 load item 53 "swim_across"
+  34 call function 4 "lost"
+  35 say 6
+  36 load item 52 "pay_ferryman"
+  37 call function 3 "affords"
+  38 say 8
+  39 load item 52 "pay_ferryman"
   40 run routine 0 "apply"
-  41 say 18
-  42 load variable 0 "fires_rested"
-  43 integer 0
-  44 greater
-  45 jump_if_false to 47
-  46 say 19
-  47 load variable 0 "fires_rested"
-  48 integer 1
-  49 add
-  50 store variable 0 "fires_rested"
-  51 load item 54 "rest_by_fire"
+  41 say 9
+  42 load item 53 "swim_across"
+  43 run routine 0 "apply"
+  44 say 11
+  45 load item 50 "lantern_moth"
+  46 load item 50 "lantern_moth"
+  47 call function 2 "deck_count"
+  48 call function 5 "card_count"
+  49 load path 3
+  50 say 12
+  51 load item 55 "take_lantern_moth"
   52 run routine 0 "apply"
-  53 integer 0
-  54 load parameter 1
-  55 load parameter 1
-  56 load path 4
-  57 builtin @plural_of 2
-  58 message 24
-  59 load variable 2 "attempts"
-  60 reference folder 1 "map"
-  61 run_builtin @reset 1
-  62 load variable 2 "attempts"
-  63 integer 1
-  64 add
-  65 store variable 2 "attempts"
-  66 load variable 2 "attempts"
-  67 integer 1
-  68 equal
-  69 jump_if_false to 72
-  70 say 26
-  71 jump to 73
-  72 say 27
-  73 say 28
-  74 load item 48 "stoat"
-  75 load path 5
-  76 run routine 1 "hollis_places"
-  77 say 31
-  78 load function 1 "candles"
+  53 say 14
+  54 say 15
+  55 load item 56 "sell_the_lantern"
+  56 run routine 0 "apply"
+  57 say 18
+  58 load variable 0 "fires_rested"
+  59 integer 0
+  60 greater
+  61 jump_if_false to 63
+  62 say 19
+  63 load variable 0 "fires_rested"
+  64 integer 1
+  65 add
+  66 store variable 0 "fires_rested"
+  67 load item 54 "rest_by_fire"
+  68 run routine 0 "apply"
+  69 integer 0
+  70 load parameter 1
+  71 load parameter 1
+  72 load path 4
+  73 builtin @plural_of 2
+  74 message 24
+  75 load variable 2 "attempts"
+  76 reference folder 1 "map"
+  77 run_builtin @reset 1
+  78 load variable 2 "attempts"
   79 integer 1
-  80 equal
-  81 jump_if_false to 83
-  82 say 32
-  83 load item 47 "moth"
-  84 load path 6
-  85 say 33
-  86 load variable 4 "spent"
-  87 load item 50 "lantern_moth"
-  88 equal
-  89 say 34
+  80 add
+  81 store variable 2 "attempts"
+  82 load variable 2 "attempts"
+  83 integer 1
+  84 equal
+  85 jump_if_false to 88
+  86 say 26
+  87 jump to 89
+  88 say 27
+  89 say 28
+  90 load item 48 "stoat"
+  91 load path 5
+  92 vary 2
+  93 jump to 96
+  94 jump to 98
+  95 jump to 100
+  96 say 29
+  97 jump to 100
+  98 say 30
+  99 jump to 100
+  100 run routine 1 "hollis_places"
+  101 say 31
+  102 load function 1 "candles"
+  103 integer 1
+  104 equal
+  105 jump_if_false to 107
+  106 say 32
+  107 load item 47 "moth"
+  108 load path 6
+  109 say 33
+  110 load variable 4 "spent"
+  111 load item 50 "lantern_moth"
+  112 equal
+  113 say 34
+  114 vary 3
+  115 jump to 119
+  116 jump to 121
+  117 jump to 123
+  118 jump to 125
+  119 say 35
+  120 jump to 125
+  121 say 36
+  122 jump to 125
+  123 say 37
+  124 jump to 125

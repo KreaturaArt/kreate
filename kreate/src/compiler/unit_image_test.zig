@@ -10,6 +10,8 @@ const unit_testing = @import("unit_testing.zig");
 const sample_testing = @import("sample_testing.zig");
 const build_testing = @import("unit_build_testing.zig");
 const unit_instructions = @import("unit_instructions.zig");
+const unit_builtins = @import("unit_builtins.zig");
+const unit_tables = unit_module.unit_tables;
 const Unit = unit_module.Unit;
 
 const source = unit_testing.hand_built_source;
@@ -722,4 +724,46 @@ test "the messages' faults: kinds, speakers, tones, tags, notes and pieces" {
         .{ .table = .options, .record = 0, .word = 3, .value = 0xffff_ffff }, // a title lost
         .{ .table = .characters, .record = 0, .word = 1, .value = 3 }, // a title as a name
     }, error.InvalidMessage);
+}
+
+test "the variation sites' faults: built-in, choices, a piece's site, the jump table" {
+    const sites_source =
+        \\area a
+        \\    cue c
+        \\        | {@cycle: one / two}
+        \\        @once: | Three.
+        \\        else: | Four.
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const unit = try build_testing.build("a.krt", sites_source);
+    try testing.expectEqual(@as(usize, 0), unit.diagnostics.len);
+    const image = try image_of(&unit);
+    _ = try load(image);
+    const em: u32 = unit_builtins.ids.get("@em").?;
+    try expect_table_faults(image, &.{
+        .{ .table = .variation_sites, .record = 0, .word = 0, .value = em },
+        .{ .table = .variation_sites, .record = 0, .word = 0, .value = 999 },
+        .{ .table = .variation_sites, .record = 1, .word = 1, .value = 0 },
+        .{ .table = .variation_sites, .record = 1, .word = 1, .value = 17 },
+    }, error.InvalidVariationSite);
+    const piece = for (unit.tables.message_pieces, 0..) |message_piece, index| {
+        if (message_piece.site != unit_tables.no_record) break index;
+    } else unreachable;
+    const text_piece = for (unit.tables.message_pieces, 0..) |message_piece, index| {
+        if (message_piece.kind_of() == .text) break index;
+    } else unreachable;
+    try expect_table_faults(image, &.{
+        // A variation's site out of range, of another built-in, and a site on a text piece.
+        .{ .table = .message_pieces, .record = @intCast(piece), .word = 5, .value = 2 },
+        .{ .table = .message_pieces, .record = @intCast(piece), .word = 5, .value = 1 },
+        .{ .table = .message_pieces, .record = @intCast(text_piece), .word = 5, .value = 0 },
+    }, error.InvalidMessage);
+    // A site with more choices than its jump table has jumps, and a `vary` naming no site.
+    const vary = first_of(&unit, .vary);
+    try expect_table_faults(image, &.{
+        .{ .table = .variation_sites, .record = 1, .word = 1, .value = 16 },
+        .{ .table = .code_operands, .record = vary, .word = 0, .value = 2 },
+    }, error.InvalidCode);
 }

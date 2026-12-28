@@ -30,6 +30,8 @@ pub const OperandKind = enum {
     message,
     /// A record of the unit's `asks`.
     ask,
+    /// A record of the unit's `variation_sites`.
+    site,
 };
 
 pub fn operand_kind(opcode: Opcode) OperandKind {
@@ -43,6 +45,7 @@ pub fn operand_kind(opcode: Opcode) OperandKind {
         .builtin, .run_builtin => .builtin,
         .jump_if_false_or_pop, .jump_if_true_or_pop, .jump, .jump_if_false => .target,
         .ask => .ask,
+        .vary => .site,
         .true, .false, .negate, .not, .finish => .none,
         .multiply, .divide, .add, .subtract => .none,
         .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => .none,
@@ -57,7 +60,7 @@ pub fn Operand(comptime kind: OperandKind) type {
         .decimal => f32,
         .string => unit_module.StringId,
         .reference => unit_module.ReferenceIndex,
-        .count, .target, .message, .ask => u32,
+        .count, .target, .message, .ask, .site => u32,
         .builtin => BuiltinCall,
     };
 }
@@ -67,7 +70,7 @@ pub fn word_of(comptime opcode: Opcode, operand: Operand(operand_kind(opcode))) 
     return switch (comptime operand_kind(opcode)) {
         .none => 0,
         .integer, .decimal, .builtin => @bitCast(operand),
-        .count, .target, .message, .ask => operand,
+        .count, .target, .message, .ask, .site => operand,
         .string, .reference => @backingInt(operand),
     };
 }
@@ -77,7 +80,7 @@ pub fn operand_of(comptime opcode: Opcode, word: u32) Operand(operand_kind(opcod
     return switch (comptime operand_kind(opcode)) {
         .none => assert(word == 0),
         .integer, .decimal, .builtin => @bitCast(word),
-        .count, .target, .message, .ask => word,
+        .count, .target, .message, .ask, .site => word,
         .string, .reference => @fromBackingInt(word),
     };
 }
@@ -106,7 +109,7 @@ test "every opcode's operand round-trips through its word" {
             .integer => std.math.minInt(i32),
             .decimal => -2.5,
             .string, .reference => @fromBackingInt(7),
-            .count, .target, .message, .ask => 42,
+            .count, .target, .message, .ask, .site => 42,
             .builtin => .{ .builtin = 16, .arguments = 3 },
         };
         const word = word_of(opcode, sample);

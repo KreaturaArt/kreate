@@ -35,8 +35,9 @@ pub const magic = "KREATEUN";
 /// 12: cues, options, asks, offers, conditions. 13: areas, characters, actors, answers, story
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
 /// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
-/// details of an item argument and a typed parameter.
-pub const format_version: u32 = 18;
+/// details of an item argument and a typed parameter. 19: variation sites, a piece's site and
+/// `vary`.
+pub const format_version: u32 = 19;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -227,12 +228,14 @@ const record_layouts = .{
         .{ "tags", 24 },
         .{ "notes", 32 },
     } },
-    .{ unit_tables.MessagePiece, 20, .{
+    .{ unit_tables.MessagePiece, 24, .{
         .{ "kind", 0 },
         .{ "text", 4 },
         .{ "code", 8 },
         .{ "builtin", 16 },
+        .{ "site", 20 },
     } },
+    .{ unit_tables.VariationSite, 8, .{ .{ "builtin", 0 }, .{ "choices", 4 } } },
     .{ unit_tables.Routine, 20, .{
         .{ "declaration", 0 },
         .{ "flags", 4 },
@@ -427,9 +430,10 @@ fn read_header(bytes: []const u8) Fault!Header {
     return header;
 }
 
-/// The most image bytes per source byte that a unit without diagnostics measured: `#a`
-/// repeated, each a story tag with its message, piece and positions (unit_buffers_test.zig).
-pub const image_bytes_per_source_byte_densest = 31;
+/// The most image bytes per source byte that a unit without diagnostics measured, rounded
+/// up: `#{a}{a}` repeated, each a story tag with its message, five pieces, their code and
+/// positions, at 32.3 (unit_buffers_test.zig).
+pub const image_bytes_per_source_byte_densest = 33;
 
 /// How long the image of a unit without diagnostics may be, for a source of `source_bytes`
 /// bytes: twice the densest input measured, as `UnitLengths`, besides the header, the

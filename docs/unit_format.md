@@ -30,7 +30,7 @@ buffer's length: twice what the densest inputs measured need. `unit_buffers_test
 that the densest inputs use at most half of every buffer. A denser file fills a buffer and
 gets a diagnostic, never a crash.
 
-## Format, version 18
+## Format, version 19
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -39,12 +39,12 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 18 |
+| 8 | format version | 19 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
 | 28 | path | the string id of the file's path in the story |
-| 32 | sections count | 30 |
+| 32 | sections count | 31 |
 | 36 | diagnostics dropped | the diagnostics past the 256 kept, counted |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -63,7 +63,7 @@ the last section's padding.
 | 4 | declarations: kind, name, scope, position | record | 16 |
 | 5 | references: form, names start, names count, scope, detail, position | record | 24 |
 | 6 | reference names: each reference's path, one after the other | string id | 4 |
-| 7–28 | the structure tables, in `unit_tables.Table` order (below) | record | |
+| 7–30 | the structure tables, in `unit_tables.Table` order (below) | record | |
 
 Records are `extern struct`s written as bytes: u32 fields (one u64 in the header), in the order
 listed, with no padding. `unit_image.zig` pins every record's size and field offsets at compile
@@ -96,10 +96,11 @@ and whose unused bits are zero.
 | 23 | story tags | position, message | 8 |
 | 24 | story notes | position, text (string) | 8 |
 | 25 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes | 40 |
-| 26 | message pieces | kind, text (string), code, built-in | 20 |
+| 26 | message pieces | kind, text (string), code, built-in, site (record) | 24 |
 | 27 | notes | string | 4 |
-| 28 | code opcodes | u8 | 1 |
-| 29 | code operands | u32 | 4 |
+| 28 | variation sites | built-in (id), choices (1 to 16) | 8 |
+| 29 | code opcodes | u8 | 1 |
+| 30 | code operands | u32 | 4 |
 
 Records are written in node order, children before their parents, so a record's parts exist
 when it is written, and the parts of one owner are contiguous. A part listed by its owner is
@@ -115,9 +116,14 @@ one output line, and the unit a translation replaces. Its pieces are the ones
 - `value`, `{expr}`: its code leaves the value;
 - `form_if`, `{if c:`: its code leaves the condition;
 - `form_builtin`, `{@plural(n):`: its code leaves the arguments, and its built-in word is a
-  built-in call (below);
+  built-in call (below); an inline variation, `{@cycle:`, names its variation site, every
+  other piece `no_record`;
 - `broken`: a value or form a syntax error broke, or an unknown built-in;
 - `separator` (`/`), `close` (`}`) and `glue` (a final `\`).
+
+A **variation site** is a variation row or an inline variation (spec §5.7, §6.2): its
+built-in and its number of choices. The story's state keeps a counter and a shuffle order
+for each one (§8.1.6).
 
 A line's tags are the tag messages right after its own message, and its notes are the
 `notes` after those of the message before it. A message's slots have their code before the
@@ -153,11 +159,12 @@ checked here. Jumps go forward, at most to the end of their code range.
 | go: moves to the area, then sets its settings | reference: go |
 | finish | none |
 | ask: offers the ask's menu, then goes on after it | ask record |
+| vary: a variation row; a jump to each choice's rows and one past them all follow it, and it goes on at the chosen one | variation site |
 
-The opcode values follow this table's order: integer is 0, ask is 37. A built-in call is a u32:
-the low 8 bits are the built-in's id, the high 24 bits its argument count. Variation rows,
-barks, side-cue joins, levels and resets get their code with M4.2. Their tables are already
-here.
+The opcode values follow this table's order: integer is 0, vary is 38. A built-in call is a
+u32: the low 8 bits are the built-in's id, the high 24 bits its argument count. A variation
+row's code is `vary`, its jump table, then each choice's rows ending in a jump past them all;
+`@once` takes the last jump when its choices are used up.
 
 ### Enums
 
@@ -196,9 +203,11 @@ here.
    - every index is in range and of the kind its slot takes;
    - each part stands in its owner;
    - ranges tile their table or follow one another;
-   - every message's pieces nest, at most 3 deep;
+   - every message's pieces nest, at most 3 deep, and each inline variation names a site of
+     its built-in;
+   - every variation site is a variation's, with 1 to 16 choices (`InvalidVariationSite`);
    - every instruction's operand fits its opcode, and every code range is inside the code with
-     its jumps inside the range (`InvalidCode`).
+     its jumps inside the range, and each `vary` with its whole jump table (`InvalidCode`).
 
 Only a unit with diagnostics may hold records without a declaration, or `broken` pieces.
 
@@ -214,41 +223,41 @@ round-trip each through its image. `zig build ci` runs them on their corpus, and
 start must be 8-aligned, as each section is. A story keeps its units this way (M3.1.1).
 
 `image_bytes_max(source_bytes)` bounds the image of a unit without diagnostics: twice the
-densest input measured, 31 bytes per source byte (`#a` repeated: a story tag, its message,
-its piece and their positions), besides the header, the table, the path and the padding.
+densest input measured, 33 bytes per source byte (`#{a}{a}` repeated, 32.3: a story tag, its
+message, its five pieces, their code and positions), besides the header, the table, the path and the padding.
 `unit_buffers_test.zig` checks it with the other buffers. Diagnostics' messages can make an
 image longer, so a story keeps only the diagnostics of a unit that has any.
 
 ## Sizes
 
-Image bytes per source byte, for every sample (format 18):
+Image bytes per source byte, for every sample (format 19):
 
 | Sample | Source | Image | Per byte |
 |---|---:|---:|---:|
-| `00_showcase.krt` | 2,127 | 7,176 | 3.4 |
-| `01_last_ferry.krt` | 8,357 | 10,672 | 1.3 |
-| `02_market_days/02_market_days.krt` | 11,744 | 18,880 | 1.6 |
-| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 23,848 | 1.9 |
-| `cabin/story.krt` | 6,737 | 9,496 | 1.4 |
-| `cabin/table/table.krt` | 2,307 | 4,664 | 2.0 |
-| `cardgame-workflow/host.krt` | 1,473 | 968 | 0.7 |
-| `cardgame-workflow/map/map.krt` | 3,372 | 6,512 | 1.9 |
-| `cardgame-workflow/story.krt` | 3,168 | 2,960 | 0.9 |
-| `cardgame-workflow/table/table.krt` | 1,981 | 3,232 | 1.6 |
-| `road/story.krt` | 4,767 | 5,632 | 1.2 |
-| `road/trail/trail.krt` | 1,944 | 4,584 | 2.4 |
-| `stair/depths/depths.krt` | 1,231 | 2,552 | 2.1 |
-| `stair/shallows/shallows.krt` | 3,769 | 7,200 | 1.9 |
-| `stair/story.krt` | 4,810 | 4,952 | 1.0 |
-| `story/fair/fair.krt` | 12,796 | 26,744 | 2.1 |
-| `story/harbour/harbour.krt` | 3,142 | 4,640 | 1.5 |
-| `story/harbour/pip.krt` | 2,320 | 1,936 | 0.8 |
-| `story/market/market.krt` | 10,292 | 15,888 | 1.5 |
-| `story/story.krt` | 3,511 | 1,072 | 0.3 |
-| all | 102,155 | 163,608 | 1.6 |
+| `00_showcase.krt` | 2,127 | 7,448 | 3.5 |
+| `01_last_ferry.krt` | 8,357 | 11,104 | 1.3 |
+| `02_market_days/02_market_days.krt` | 11,744 | 19,696 | 1.7 |
+| `03_lighthouse_night/03_lighthouse_night.krt` | 12,307 | 24,472 | 2.0 |
+| `cabin/story.krt` | 6,737 | 9,768 | 1.4 |
+| `cabin/table/table.krt` | 2,307 | 4,840 | 2.1 |
+| `cardgame-workflow/host.krt` | 1,473 | 976 | 0.7 |
+| `cardgame-workflow/map/map.krt` | 3,372 | 6,776 | 2.0 |
+| `cardgame-workflow/story.krt` | 3,168 | 3,024 | 1.0 |
+| `cardgame-workflow/table/table.krt` | 1,981 | 3,408 | 1.7 |
+| `road/story.krt` | 4,767 | 5,800 | 1.2 |
+| `road/trail/trail.krt` | 1,944 | 4,696 | 2.4 |
+| `stair/depths/depths.krt` | 1,231 | 2,608 | 2.1 |
+| `stair/shallows/shallows.krt` | 3,769 | 7,424 | 2.0 |
+| `stair/story.krt` | 4,810 | 5,008 | 1.0 |
+| `story/fair/fair.krt` | 12,796 | 27,600 | 2.2 |
+| `story/harbour/harbour.krt` | 3,142 | 4,760 | 1.5 |
+| `story/harbour/pip.krt` | 2,320 | 2,000 | 0.9 |
+| `story/market/market.krt` | 10,292 | 16,312 | 1.6 |
+| `story/story.krt` | 3,511 | 1,080 | 0.3 |
+| all | 102,155 | 168,800 | 1.7 |
 
 A file of comments and prose costs least. `00_showcase.krt` uses every construct in 2 KiB and
-costs most. The fixed part is the 40-byte header and the 240-byte section table.
+costs most. The fixed part is the 40-byte header and the 248-byte section table.
 
 ## Changing the format
 

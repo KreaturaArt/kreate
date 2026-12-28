@@ -234,6 +234,7 @@ message pieces 28
   27 text "Already?"
 notes 1
   0 "Nautical and curt; Mara is not friendly yet."
+variation sites 0
 code 57
   0 integer 0
   1 load 7 coins

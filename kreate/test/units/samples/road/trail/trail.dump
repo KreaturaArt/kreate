@@ -214,6 +214,7 @@ message pieces 27
   25 text " HP)"
   26 text "Walk on"
 notes 0
+variation sites 0
 code 26
   0 load 0 outcomes.pay_toll.cost_gold
   1 load 5 outcomes.wade_across.cost_hp
