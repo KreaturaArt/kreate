@@ -6,9 +6,10 @@ const core = @import("core");
 pub const tokenizer = @import("tokenizer.zig");
 pub const document = @import("document.zig");
 pub const schema = @import("schema.zig");
+pub const values = @import("values.zig");
 pub const check = @import("check.zig").check;
 pub const check_finding = @import("check.zig").check_finding;
-pub const ItemName = @import("check.zig").ItemName;
+pub const StoryName = @import("check.zig").StoryName;
 pub const Found = @import("check.zig").Found;
 
 const decode_module = @import("decode.zig");
@@ -27,8 +28,8 @@ test {
     _ = tokenizer;
     _ = document;
     _ = schema;
+    _ = values;
     _ = @import("check.zig");
-    _ = @import("values.zig");
     _ = @import("type_table.zig");
     _ = @import("decode_test.zig");
     _ = @import("fuzz_test.zig");

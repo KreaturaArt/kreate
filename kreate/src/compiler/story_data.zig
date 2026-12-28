@@ -37,7 +37,7 @@ const tool_schemas = [_][]const u8{
 pub const Buffers = struct {
     schema: schema_module.Buffers,
     nodes: []document_module.Node,
-    items: []kreate_data.ItemName,
+    items: []kreate_data.StoryName,
 
     /// For a file of `bytes` bytes: at least twice what the densest inputs need, a node for
     /// each byte (`[1,1]` needs one for each two) and a schema member for each two.
@@ -50,7 +50,7 @@ pub const Buffers = struct {
                 .types = carver.take(schema_module.Type, bytes + base),
             },
             .nodes = carver.take(document_module.Node, bytes + base),
-            .items = carver.take(kreate_data.ItemName, bytes + base),
+            .items = carver.take(kreate_data.StoryName, bytes + base),
         };
         assert(carver.counting or buffers.items.len == buffers.nodes.len);
         return buffers;
@@ -169,39 +169,55 @@ fn add_name_clash(
     state.sink.add(path, .duplicate_name, null, writer.buffered());
 }
 
-const Read = struct {
+/// A data file's schema and document, read and checked, and the story's names in it.
+pub const Read = struct {
     schema: schema_module.Schema,
     document: document_module.Document,
     found: kreate_data.Found,
 };
 
-/// The data file's schema and document, read and checked, or null after its diagnostic.
-fn read_data_file(state: *State, data_file: story_tree.DataFile) ?Read {
-    const files = state.imported.listing.files;
-    const buffers = state.buffers.data;
+pub const ReadError = schema_module.Error || document_module.Error || error{DocumentInvalid};
+
+/// Reads `data_file`'s schema and document into `buffers` and checks them. On a failure,
+/// `failed` is the file that failed and `diagnostic` says why, but for a full buffer.
+pub fn read_file(
+    files: []const File,
+    data_file: story_tree.DataFile,
+    buffers: Buffers,
+    diagnostic: *kreate_data.Diagnostic,
+    failed: *u32,
+) ReadError!Read {
     const schema_file = files[data_file.schema];
     const document_file = files[data_file.document];
     assert(schema_file.kind == .schema and document_file.kind == .document);
-    var diagnostic: kreate_data.Diagnostic = .{};
-    const schema = schema_module.parse(
+    failed.* = data_file.schema;
+    const schema = try schema_module.parse(
         schema_file.bytes,
         buffers.schema,
         schema_file.path,
         true,
-        &diagnostic,
-    ) catch |failure| return fail(state, schema_file, &diagnostic, failure);
-    const document = document_module.parse(
+        diagnostic,
+    );
+    failed.* = data_file.document;
+    const document = try document_module.parse(
         document_file.bytes,
         buffers.nodes,
         document_file.path,
-        &diagnostic,
-    ) catch |failure| return fail(state, document_file, &diagnostic, failure);
+        diagnostic,
+    );
     var found: kreate_data.Found = .{ .items = buffers.items };
-    const path = document_file.path;
-    kreate_data.check_finding(&document, &schema, path, &diagnostic, &found) catch |failure| {
-        return fail(state, document_file, &diagnostic, failure);
-    };
+    try kreate_data.check_finding(&document, &schema, document_file.path, diagnostic, &found);
     return .{ .schema = schema, .document = document, .found = found };
+}
+
+/// The data file's schema and document, read and checked, or null after its diagnostic.
+fn read_data_file(state: *State, data_file: story_tree.DataFile) ?Read {
+    const files = state.imported.listing.files;
+    var diagnostic: kreate_data.Diagnostic = .{};
+    var failed: u32 = none;
+    return read_file(files, data_file, state.buffers.data, &diagnostic, &failed) catch |failure| {
+        return fail(state, files[failed], &diagnostic, failure);
+    };
 }
 
 /// The diagnostic kreate_data gave, or for a full buffer one of the whole file.

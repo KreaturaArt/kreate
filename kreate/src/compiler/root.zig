@@ -4,8 +4,8 @@
 //! (M1.4.3); of the per-file units (M2), the unit, its byte image and its dump (M2.1),
 //! and a unit built from a file, with its diagnostics (M2.2 to M2.9); and of the linker
 //! (M3.1), a story's files and their units (M3.1.1), its declaration tree (M3.1.2), its
-//! data files' names and enums (M3.1.3), its names resolved (M3.1.4), and the forms and places
-//! of its references (M3.1.5).
+//! data files' names and enums (M3.1.3), its names resolved (M3.1.4), the forms and places of
+//! its references (M3.1.5), and its paths into data (M3.1.6).
 
 const core = @import("core");
 const kreate_data = @import("kreate_data");
@@ -26,6 +26,8 @@ pub const story_tree = @import("story_tree.zig");
 pub const story_resolve = @import("story_resolve.zig");
 pub const story_forms = @import("story_forms.zig");
 pub const story_routines = @import("story_routines.zig");
+pub const story_documents = @import("story_documents.zig");
+pub const story_paths = @import("story_paths.zig");
 pub const story_dump = @import("story_dump.zig");
 
 comptime {
@@ -85,5 +87,9 @@ test {
     _ = @import("story_resolve_test.zig");
     _ = @import("story_forms.zig");
     _ = @import("story_routines.zig");
+    _ = @import("story_testing.zig");
     _ = @import("story_forms_test.zig");
+    _ = @import("story_documents.zig");
+    _ = @import("story_paths.zig");
+    _ = @import("story_paths_test.zig");
 }

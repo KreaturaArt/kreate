@@ -7,7 +7,7 @@
 //!
 //! The walk keeps an explicit stack of frames: each node with the type it must have, and
 //! whether its next siblings follow with the same rule. `check_finding` also gives what names
-//! the story's enums, for the linker to check against them.
+//! the story's enums, and the paths for the host, for the linker to check against them.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -36,17 +36,19 @@ const Frame = struct {
     siblings: bool = false,
 };
 
-/// A node that names an item: a key of a map marked `kreate: enum NAME`, which declares the
-/// item, or a value marked `kreate: item NAME`, which uses one.
-pub const ItemName = struct {
-    kind: enum(u8) { declared, used },
-    /// The enum's name, from the marker.
+/// A node that names something of the story: a key of a map marked `kreate: enum NAME`, which
+/// declares an item, or a value marked `kreate: item NAME`, which uses one; or a value or a
+/// map's key marked `kreate: area` or `kreate: character`, a path for the host (spec §3.6.8).
+pub const StoryName = struct {
+    kind: enum(u8) { declared, used, area, character },
+    /// The enum's name, from the marker; empty for a path.
     enum_name: []const u8,
-    /// The entry, or the enum literal.
+    /// The entry, the enum literal, or the string.
     node: u32,
 
     /// The item's name: the key without its quotes, or the literal without its dot.
-    pub fn spelled(item: ItemName, document: *const Document) []const u8 {
+    pub fn spelled(item: StoryName, document: *const Document) []const u8 {
+        assert(item.kind == .declared or item.kind == .used);
         const found = document.node(item.node);
         if (found.tag == .@"enum") return document.name(item.node);
         assert(found.tag == .entry);
@@ -54,19 +56,32 @@ pub const ItemName = struct {
         assert(span.len >= 2);
         return span[1 .. span.len - 1];
     }
+
+    /// A path's text, its escapes worked out, in `buffer`: a key's or a string value's.
+    pub fn path_text(
+        name: StoryName,
+        document: *const Document,
+        buffer: *[limits.text_value_bytes_max]u8,
+    ) []const u8 {
+        assert(name.kind == .area or name.kind == .character);
+        const found = document.node(name.node);
+        // A key's span is its string; the check found every string short enough.
+        const tag = if (found.tag == .entry) .string_escaped else found.tag;
+        return values.decode_string(tag, document.text(name.node), buffer) catch unreachable;
+    }
 };
 
 /// The item names a check finds, in document order, in the caller's buffer: as long as the
 /// document's nodes, so it can't fill.
 pub const Found = struct {
-    items: []ItemName,
+    items: []StoryName,
     count: u32 = 0,
 
-    pub fn list(found: *const Found) []const ItemName {
+    pub fn list(found: *const Found) []const StoryName {
         return found.items[0..found.count];
     }
 
-    fn add(found: *Found, item: ItemName) void {
+    fn add(found: *Found, item: StoryName) void {
         assert(found.count < found.items.len);
         found.items[found.count] = item;
         found.count += 1;
@@ -114,6 +129,15 @@ pub fn check_finding(
         }
         try checker.check_frame(frame);
     }
+}
+
+/// The kind of path a `kreate: area` or `kreate: character` marker makes, if it is one.
+fn path_kind(marker: Marker) ?@FieldType(StoryName, "kind") {
+    return switch (marker.kind) {
+        .area => .area,
+        .character => .character,
+        else => null,
+    };
 }
 
 /// Two frames per level of nesting: a node's next sibling and its first child.
@@ -347,6 +371,9 @@ const Checker = struct {
                 .node = index,
             });
         }
+        if (path_kind(frame.marker)) |kind| {
+            if (checker.found) |names| names.add(.{ .kind = kind, .enum_name = "", .node = index });
+        }
         try checker.push(.{ .node = checker.document.value(index), .type = frame.type });
     }
 
@@ -366,6 +393,11 @@ const Checker = struct {
             return checker.fail(found, "longer than {d} bytes", .{limits.text_value_bytes_max});
         const code_points = std.unicode.utf8CountCodepoints(text) catch
             return checker.fail(found, "not valid UTF-8", .{});
+        if (path_kind(frame.marker)) |kind| {
+            if (checker.found) |names| {
+                names.add(.{ .kind = kind, .enum_name = "", .node = frame.node });
+            }
+        }
         const limited = frame.marker.kind == .text or frame.marker.kind == .plural;
         if (limited and frame.marker.limit > 0 and code_points > frame.marker.limit) {
             return checker.fail(
@@ -582,10 +614,10 @@ test "a check finds the items a keyed map declares and the values that use them"
         \\    "adder": .{ .name = "Adder", .power = 2, .grows_into = .moth, .ability = .none },
         \\}
     , &reader.nodes, "test.ziggy", &reader.diagnostic);
-    var items: [256]ItemName = undefined;
+    var items: [256]StoryName = undefined;
     var found: Found = .{ .items = &items };
     try check_finding(&document, &schema, "test.ziggy", &reader.diagnostic, &found);
-    const expected = [_]struct { @FieldType(ItemName, "kind"), []const u8 }{
+    const expected = [_]struct { @FieldType(StoryName, "kind"), []const u8 }{
         .{ .declared, "moth" },
         .{ .used, "adder" },
         .{ .declared, "adder" },
@@ -596,5 +628,43 @@ test "a check finds the items a keyed map declares and the values that use them"
         try testing.expectEqual(want[0], item.kind);
         try testing.expectEqualStrings(want[1], item.spelled(&document));
         try testing.expectEqualStrings("CardKind", item.enum_name);
+    }
+}
+
+test "a check finds the paths for the host: marked strings and the keys of marked maps" {
+    var reader: TestReader = .{};
+    const schema = try schema_module.parse(
+        \\/// kreate: area
+        \\$ = {:}Event
+        \\
+        \\struct Event {
+        \\    weight: int,
+        \\    /// kreate: character
+        \\    voice: ?bytes,
+        \\}
+    , .{
+        .declarations = &reader.declarations,
+        .members = &reader.members,
+        .types = &reader.types,
+    }, "test.ziggy-schema", true, &reader.diagnostic);
+    const document = try document_module.parse(
+        \\{
+        \\    "map.ferry": .{ .weight = 3, .voice = "ha\x72bour.pip" },
+        \\    "toll": .{ .weight = 1, .voice = null },
+        \\}
+    , &reader.nodes, "test.ziggy", &reader.diagnostic);
+    var names: [256]StoryName = undefined;
+    var found: Found = .{ .items = &names };
+    try check_finding(&document, &schema, "test.ziggy", &reader.diagnostic, &found);
+    const expected = [_]struct { @FieldType(StoryName, "kind"), []const u8 }{
+        .{ .area, "map.ferry" },
+        .{ .character, "harbour.pip" },
+        .{ .area, "toll" },
+    };
+    try testing.expectEqual(expected.len, found.count);
+    var buffer: [limits.text_value_bytes_max]u8 = undefined;
+    for (expected, found.list()) |want, name| {
+        try testing.expectEqual(want[0], name.kind);
+        try testing.expectEqualStrings(want[1], name.path_text(&document, &buffer));
     }
 }

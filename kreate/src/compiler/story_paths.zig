@@ -1,0 +1,393 @@
+//! Paths into data (spec §3.6.2, §13.2.7): a script's dot path, resolved up to a data file,
+//! an item or a typed parameter (story_resolve.zig), follows the schema and the shipped
+//! document field by field. A struct steps into its field, a map into its entry (whose key
+//! the shipped document must have, for every map), and a value that holds an item of a keyed
+//! map's enum into the item's entry, in whatever data file the map stands.
+//!
+//! The rest are errors: a field or key that isn't there, a name step into an array or a
+//! scalar, a step into an item whose enum isn't a keyed map, and reaching `any` (but one
+//! marked `kreate: item`), a path for the host or a case of an unmarked union. A typed
+//! parameter's item is known only by its enum, so its steps follow the schema alone. Steps
+//! through a variable or a function wait for types (M3.1.8).
+
+const std = @import("std");
+const assert = std.debug.assert;
+const limits = @import("core").limits;
+const kreate_data = @import("kreate_data");
+const unit_module = @import("unit.zig");
+const unit_names = @import("unit_names.zig");
+const story_import = @import("story_import.zig");
+const story_diagnostics = @import("story_diagnostics.zig");
+const story_tree = @import("story_tree.zig");
+const story_resolve = @import("story_resolve.zig");
+const story_forms = @import("story_forms.zig");
+const story_documents = @import("story_documents.zig");
+
+const Sink = story_diagnostics.Sink;
+const Place = story_diagnostics.Place;
+const Reference = unit_module.Reference;
+const Imported = story_import.Imported;
+const Tree = story_tree.Tree;
+const Resolved = story_resolve.Resolved;
+const Resolution = story_resolve.Resolution;
+const Documents = story_documents.Documents;
+const KeyedMap = story_documents.KeyedMap;
+const Marker = kreate_data.schema.Marker;
+const Schema = kreate_data.schema.Schema;
+const Document = kreate_data.document.Document;
+const none = story_tree.none;
+const no_node = kreate_data.document.none;
+
+/// Where a path stands: a type of a data file's schema, and the shipped value there, if the
+/// path knows it.
+const Cursor = struct {
+    data_file: u32,
+    type: u32,
+    /// The value in the document, or `no_node` where only the type is known.
+    node: u32,
+    /// The marker of the field, or the root, the value stands for.
+    marker: Marker = .{},
+    /// The name the path reached it by, for messages.
+    name: []const u8,
+};
+
+/// One unit's paths being followed.
+const Context = struct {
+    tree: *const Tree,
+    resolved: *const Resolved,
+    facts: []const story_forms.Facts,
+    documents: *const Documents,
+    sink: *Sink,
+    unit: unit_module.Unit,
+    unit_index: u32,
+    path: []const u8,
+    reference: Reference = undefined,
+
+    fn name(context: *const Context, position: u32) []const u8 {
+        assert(position < context.reference.names_count);
+        const reference = context.reference;
+        const local = context.unit.reference_names[reference.names_start + position];
+        return context.tree.strings.get(context.tree.story_string(context.unit_index, local));
+    }
+
+    fn read(context: *const Context, data_file: u32) *const story_data_read {
+        return &context.documents.reads[data_file].?;
+    }
+
+    /// `'NAME'`, then `tail`.
+    fn report(context: *Context, quoted: []const u8, prefix: []const u8, tail: []const u8) void {
+        assert(tail.len > 0);
+        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A name, cut, and a few words fit.
+        unit_names.write_quoted(&writer, prefix, quoted) catch unreachable;
+        writer.writeAll(tail) catch unreachable;
+        const position = context.unit.position(context.reference.position);
+        const place: Place = .{ .line = position.line, .column = position.column };
+        context.sink.add(context.path, .data, place, writer.buffered());
+    }
+
+    /// `'x' is not a field of 'Card'` and the like: two names, then `tail`.
+    fn report_two(
+        context: *Context,
+        first: []const u8,
+        middle: []const u8,
+        second: []const u8,
+    ) void {
+        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // Two names, cut, and a few words fit.
+        unit_names.write_quoted(&writer, "", first) catch unreachable;
+        writer.writeAll(middle) catch unreachable;
+        unit_names.write_quoted(&writer, "", second) catch unreachable;
+        const position = context.unit.position(context.reference.position);
+        const place: Place = .{ .line = position.line, .column = position.column };
+        context.sink.add(context.path, .data, place, writer.buffered());
+    }
+};
+
+const story_data_read = @import("story_data.zig").Read;
+
+/// Follows every path of `imported`'s units into the data of `documents`.
+pub fn check(
+    imported: *const Imported,
+    tree: *const Tree,
+    resolved: *const Resolved,
+    facts: []const story_forms.Facts,
+    documents: *const Documents,
+    sink: *Sink,
+) void {
+    assert(facts.len == tree.declarations.len);
+    assert(documents.reads.len == tree.data_files.len);
+    for (0..imported.units.len) |unit_index| {
+        const file = imported.units[unit_index].file;
+        var context: Context = .{
+            .tree = tree,
+            .resolved = resolved,
+            .facts = facts,
+            .documents = documents,
+            .sink = sink,
+            .unit = imported.unit(@intCast(unit_index)),
+            .unit_index = @intCast(unit_index),
+            .path = imported.listing.files[file].path,
+        };
+        for (context.unit.references, 0..) |reference, local| {
+            const found = resolved.resolution(@intCast(unit_index), @intCast(local));
+            if (found.kind == .unresolved) continue;
+            context.reference = reference;
+            const start = start_of(&context, found) orelse continue;
+            follow(&context, start, found.names_taken);
+        }
+    }
+}
+
+/// Where a path into data starts, if this one is one: a data file that read, an item with
+/// fields, or a typed parameter with fields.
+fn start_of(context: *Context, found: Resolution) ?Cursor {
+    const tree = context.tree;
+    const fields = found.names_taken < context.reference.names_count;
+    switch (found.kind) {
+        .data_file => {
+            const read = context.documents.reads[found.index] orelse return null;
+            return .{
+                .data_file = found.index,
+                .type = read.schema.root_type,
+                .node = Document.root,
+                .marker = read.schema.root_marker,
+                .name = context.name(0),
+            };
+        },
+        .declaration => if (!fields) return null,
+        else => return null,
+    }
+    const declaration = tree.declarations[found.index];
+    const item_name = context.name(found.names_taken - 1);
+    switch (declaration.kind) {
+        .item => {
+            const map = keyed_map_or_report(context, declaration.scope, item_name, ".") orelse
+                return null;
+            const entry = context.documents.entry(tree, map, tree.strings.get(declaration.name));
+            // A keyed map's items are its keys.
+            assert(entry != null);
+            return .{
+                .data_file = map.data_file,
+                .type = map.entry_type,
+                .node = entry.?,
+                .name = item_name,
+            };
+        },
+        .parameter => {
+            const enum_index = context.facts[found.index].parameter_enum;
+            if (enum_index == none) return null;
+            const map = keyed_map_or_report(context, enum_index, item_name, "") orelse
+                return null;
+            return .{
+                .data_file = map.data_file,
+                .type = map.entry_type,
+                .node = no_node,
+                .name = item_name,
+            };
+        },
+        else => return null,
+    }
+}
+
+/// The keyed map of the enum at `enum_index`, or null after `'.begins' is an item of
+/// 'Moment', an enum without entries`: only a keyed map's enum has them. An item is one, and
+/// what holds an item, a parameter or a field, holds one.
+fn keyed_map_or_report(
+    context: *Context,
+    enum_index: u32,
+    name: []const u8,
+    prefix: []const u8,
+) ?KeyedMap {
+    if (context.documents.keyed_map(enum_index)) |map| return map;
+    const tree = context.tree;
+    assert(tree.declarations[enum_index].kind == .@"enum");
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // Two names, cut, and a few words fit.
+    unit_names.write_quoted(&writer, prefix, name) catch unreachable;
+    const verb = if (prefix.len > 0) " is an item of " else " holds an item of ";
+    writer.writeAll(verb) catch unreachable;
+    unit_names.write_quoted(&writer, "", tree.strings.get(tree.declarations[enum_index].name)) catch
+        unreachable;
+    // Only a keyed map's enum has entries.
+    writer.writeAll(", an enum without entries") catch unreachable;
+    const position = context.unit.position(context.reference.position);
+    const place: Place = .{ .line = position.line, .column = position.column };
+    context.sink.add(context.path, .data, place, writer.buffered());
+    return null;
+}
+
+/// Each name of the path after `taken`, from `start`, then what the path reached.
+fn follow(context: *Context, start: Cursor, taken: u32) void {
+    assert(taken >= 1 and taken <= context.reference.names_count);
+    var cursor = start;
+    var position = taken;
+    while (position < context.reference.names_count) : (position += 1) {
+        cursor = step(context, cursor, context.name(position)) orelse return;
+    }
+    check_reached(context, cursor);
+}
+
+/// The value `name` steps into from `at`, or null after the reason it can't. An item held
+/// by `any` is stepped into through its entry.
+fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
+    var cursor = at;
+    if (context.read(cursor.data_file).schema.types[cursor.type].tag == .any) {
+        cursor = enter_item(context, cursor) orelse return null;
+    }
+    const read = context.read(cursor.data_file);
+    const schema = &read.schema;
+    const expected = schema.types[cursor.type];
+    switch (expected.tag) {
+        .named => {
+            const declaration = schema.declarations[expected.child];
+            const type_name = schema.declaration_name(expected.child);
+            if (declaration.kind == .@"union") {
+                if (declaration.marker.kind == .@"enum") {
+                    const enum_index = union_enum(context, type_name);
+                    _ = keyed_map_or_report(context, enum_index, cursor.name, "");
+                    return null;
+                }
+                context.report(cursor.name, "", " is a case of an unmarked union, not a value");
+                return null;
+            }
+            const member = schema.find_member(expected.child, name) orelse {
+                context.report_two(name, " is not a field of ", type_name);
+                return null;
+            };
+            return .{
+                .data_file = cursor.data_file,
+                .type = schema.members[member].type,
+                .node = field_value(&read.document, cursor.node, name),
+                .marker = schema.members[member].marker,
+                .name = name,
+            };
+        },
+        .map => {
+            const node = entry_value(&read.document, cursor.node, name);
+            if (cursor.node != no_node and node == no_node) {
+                context.report_two(cursor.name, " has no entry ", name);
+                return null;
+            }
+            return .{
+                .data_file = cursor.data_file,
+                .type = expected.child,
+                .node = node,
+                .name = name,
+            };
+        },
+        .slice => {
+            context.report(cursor.name, "", " is an array: '@field' reads its elements by number");
+            return null;
+        },
+        .any => {
+            // An entry of `{:}any`: no item to step into.
+            context.report(cursor.name, "", " is 'any', which only 'kreate: item' makes readable");
+            return null;
+        },
+        .bytes, .int, .float, .bool => {
+            context.report_two(cursor.name, " has no fields, so no ", name);
+            return null;
+        },
+    }
+}
+
+/// An `any` marked `kreate: item NAME` holds an item: its entry, if `NAME` is a keyed map's
+/// enum. Any other `any` isn't read.
+fn enter_item(context: *Context, cursor: Cursor) ?Cursor {
+    assert(context.read(cursor.data_file).schema.types[cursor.type].tag == .any);
+    if (cursor.marker.kind != .item) {
+        context.report(cursor.name, "", " is 'any', which only 'kreate: item' makes readable");
+        return null;
+    }
+    const tree = context.tree;
+    for (context.documents.keyed_maps) |map| {
+        const enum_name = tree.strings.get(tree.declarations[map.enum_declaration].name);
+        if (!std.mem.eql(u8, enum_name, cursor.marker.name)) continue;
+        const document = &context.read(cursor.data_file).document;
+        var node: u32 = no_node;
+        if (cursor.node != no_node and document.node(cursor.node).tag == .@"enum") {
+            node = context.documents.entry(tree, map, document.name(cursor.node)) orelse no_node;
+        }
+        return .{
+            .data_file = map.data_file,
+            .type = map.entry_type,
+            .node = node,
+            .name = cursor.name,
+        };
+    }
+    context.report_two(cursor.name, " holds an item of ", cursor.marker.name);
+    return null;
+}
+
+/// The enum a marked union declares, by its name.
+fn union_enum(context: *const Context, name: []const u8) u32 {
+    const tree = context.tree;
+    for (tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind != .@"enum") continue;
+        if (std.mem.eql(u8, tree.strings.get(declaration.name), name)) return @intCast(index);
+    }
+    // A data file's marked union is an enum of the tree.
+    unreachable;
+}
+
+/// What a path may not end on: `any` (but an item), a path for the host, or a case of an
+/// unmarked union.
+fn check_reached(context: *Context, cursor: Cursor) void {
+    const schema = &context.read(cursor.data_file).schema;
+    const reached = schema.types[cursor.type];
+    switch (reached.tag) {
+        .any => if (cursor.marker.kind != .item) {
+            context.report(cursor.name, "", " is 'any', which only 'kreate: item' makes readable");
+        },
+        .bytes => if (cursor.marker.kind == .area or cursor.marker.kind == .character) {
+            context.report(cursor.name, "", " is a path for the host, not a value");
+        },
+        .named => {
+            const declaration = schema.declarations[reached.child];
+            if (declaration.kind == .@"union" and declaration.marker.kind != .@"enum") {
+                context.report(cursor.name, "", " is a case of an unmarked union, not a value");
+            }
+        },
+        else => {},
+    }
+}
+
+/// The value of the field `name` of the struct at `node`, or `no_node`: when the node isn't
+/// known, is `null`, or leaves an optional field out.
+fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
+    if (node == no_node) return no_node;
+    const found = document.node(node);
+    if (found.tag != .@"struct") return no_node;
+    var child = found.first_child;
+    var steps: u32 = 0;
+    while (child != no_node) : (child = document.node(child).next_sibling) {
+        assert(steps < found.child_count);
+        steps += 1;
+        if (std.mem.eql(u8, document.name(child), name)) return document.value(child);
+    }
+    return no_node;
+}
+
+/// The value of the entry keyed `name` of the map at `node`, or `no_node`.
+fn entry_value(document: *const Document, node: u32, name: []const u8) u32 {
+    if (node == no_node) return no_node;
+    const found = document.node(node);
+    if (found.tag != .map) return no_node;
+    var buffer: [limits.text_value_bytes_max]u8 = undefined;
+    var child = found.first_child;
+    var steps: u32 = 0;
+    while (child != no_node) : (child = document.node(child).next_sibling) {
+        assert(steps < found.child_count);
+        steps += 1;
+        // A key the check read fits.
+        const span = document.text(child);
+        const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
+            unreachable;
+        if (std.mem.eql(u8, key, name)) return document.value(child);
+    }
+    return no_node;
+}

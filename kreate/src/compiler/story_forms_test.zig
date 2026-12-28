@@ -3,53 +3,14 @@
 
 const std = @import("std");
 const testing = std.testing;
-const memory_carver = @import("memory_carver.zig");
 const story_files = @import("story_files.zig");
-const story_import = @import("story_import.zig");
-const story_tree = @import("story_tree.zig");
-const story_resolve = @import("story_resolve.zig");
-const story_forms = @import("story_forms.zig");
-const story_routines = @import("story_routines.zig");
+const story_testing = @import("story_testing.zig");
 const story_tree_test = @import("story_tree_test.zig");
 const story_walk = @import("story_walk.zig");
 
 const Entry = story_files.Entry;
-const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
-
-var diagnostics_buffer: [64 * 1024]u8 = undefined;
-
-fn aligned(bytes: u64) ![]align(memory_carver.alignment_max) u8 {
-    return testing.allocator.alignedAlloc(u8, alignment, @intCast(bytes));
-}
-
-/// Imports `entries`, builds their tree, resolves it and checks it: every diagnostic.
-fn check_text(entries: []const Entry) ![]const u8 {
-    const allocator = testing.allocator;
-    const import_memory = try aligned(story_import.memory_bytes(entries));
-    defer allocator.free(import_memory);
-    var imported = story_import.import(entries, import_memory);
-    var writer: std.Io.Writer = .fixed(&diagnostics_buffer);
-    if (!imported.failed()) {
-        const tree_memory = try aligned(story_tree.memory_bytes(&imported));
-        defer allocator.free(tree_memory);
-        const tree = story_tree.build(&imported, tree_memory, &imported.sink);
-        const resolve_memory = try aligned(story_resolve.memory_bytes(&imported));
-        defer allocator.free(resolve_memory);
-        const resolved = story_resolve.resolve(&imported, &tree, resolve_memory, &imported.sink);
-        const forms_memory = try aligned(story_forms.memory_bytes(&tree));
-        defer allocator.free(forms_memory);
-        _ = story_forms.check(&imported, &tree, &resolved, forms_memory, &imported.sink);
-        const routines_memory = try aligned(story_routines.memory_bytes(&tree, &resolved));
-        defer allocator.free(routines_memory);
-        story_routines.check(&imported, &tree, &resolved, routines_memory, &imported.sink);
-    }
-    try imported.sink.write(&writer);
-    return writer.buffered();
-}
-
-fn expect_diagnostics(entries: []const Entry, expected: []const u8) !void {
-    try testing.expectEqualStrings(expected, try check_text(entries));
-}
+const check_text = story_testing.check_text;
+const expect_diagnostics = story_testing.expect_diagnostics;
 
 test "a value is a variable, a parameter, a function without inputs, a history or data" {
     try expect_diagnostics(&.{
