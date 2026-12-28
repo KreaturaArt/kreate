@@ -79,6 +79,7 @@ test "nor through the functions it calls, however deep" {
         \\function sum = cost + 1
         \\function all = sum + 1
         \\function line = | {@cycle: dawn / dusk}
+        \\function summary = | Hour {t}.
         \\function luck(n)
         \\    if n > 0: luck(n - 1)
         \\    else: @random(1, 6)
@@ -88,15 +89,17 @@ test "nor through the functions it calls, however deep" {
         \\var c = all
         \\var d = line
         \\var e = luck(3)
+        \\var f = summary
         \\
         },
         .{ .path = "story2.krt", .bytes = pier },
     },
-        \\story.krt:10:5: 'a' calls 'cost', which reads the variable 't' (story.krt:1)
-        \\story.krt:11:5: 'b' calls 'sum', and so 'cost', which reads the variable 't' (story.krt:1)
-        \\story.krt:12:5: 'c' calls 'all', and so 'cost', which reads the variable 't' (story.krt:1)
-        \\story.krt:13:5: 'd' calls 'line', which uses the variation '@cycle'
-        \\story.krt:14:5: 'e' calls 'luck', which uses the run built-in '@random'
+        \\story.krt:11:5: 'a' calls 'cost', which reads the variable 't' (story.krt:1)
+        \\story.krt:12:5: 'b' calls 'sum', and so 'cost', which reads the variable 't' (story.krt:1)
+        \\story.krt:13:5: 'c' calls 'all', and so 'cost', which reads the variable 't' (story.krt:1)
+        \\story.krt:14:5: 'd' calls 'line', which uses the variation '@cycle'
+        \\story.krt:15:5: 'e' calls 'luck', which uses the run built-in '@random'
+        \\story.krt:16:5: 'f' calls 'summary', which reads the variable 't' (story.krt:1)
         \\
     );
 }

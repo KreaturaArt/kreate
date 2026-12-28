@@ -5,7 +5,7 @@
 //!
 //! For each such variable a walk, with an explicit stack, follows its starting value's code
 //! and the code of each function it calls, once per variable: a function's value, or its
-//! table's conditions and values, and the slots of its text line, whose code is in its own.
+//! table's conditions and values, and the code of its text line's slots.
 //! The first thing it may not reach is reported at the variable, naming what and where.
 
 const std = @import("std");
@@ -80,12 +80,13 @@ const Buffers = struct {
     }
 };
 
-/// A starting value's frame, and each function's value and arms', at most.
+/// A starting value's frame, and each function's value, arms' and text line pieces', at most.
 fn frames_max(imported: *const Imported) u32 {
     var frames: u32 = 1;
     for (0..imported.units.len) |index| {
         const tables = imported.unit(@intCast(index)).tables;
         frames += @intCast(tables.functions.len + 2 * tables.arms.len);
+        frames += @intCast(tables.message_pieces.len);
     }
     assert(frames >= 1);
     return frames;
@@ -248,6 +249,11 @@ fn step(
             const range = message.pieces;
             const pieces = unit.tables.message_pieces[range.start..][0..range.count];
             for (pieces) |piece| {
+                if (piece.code.count > 0) {
+                    var slot = frame;
+                    slot.code = piece.code;
+                    context.push(slot);
+                }
                 if (piece.kind_of() != .form_builtin) continue;
                 const call: unit_instructions.BuiltinCall = @bitCast(piece.builtin);
                 if (unit_builtins.builtins[call.builtin].class != .variation) continue;
