@@ -43,20 +43,44 @@ pub const Error = error{
 } || Writer.Error;
 
 /// The story's items in their names' order, worked out once at init, so a set is saved
-/// sorted without sorting.
+/// sorted without sorting, and a load finds an item by its name.
 pub const ItemOrder = struct {
     /// Each item by its place among the story's, an index of `Enums.item_names`.
     by_name: []u32,
     /// Each item's enum, by the item's place among the story's.
     enums: []u32,
+    /// A load's marks, an item each, for the set it builds.
+    marks: []bool,
 
     pub fn carve(carver: *Carver, tree: *const Tree) ItemOrder {
         var items: u32 = 0;
         for (tree.declarations) |declaration| items += @intFromBool(declaration.kind == .item);
-        return .{ .by_name = carver.take(u32, items), .enums = carver.take(u32, items) };
+        return .{
+            .by_name = carver.take(u32, items),
+            .enums = carver.take(u32, items),
+            .marks = carver.take(bool, items),
+        };
     }
 
-    pub fn find(order: *const ItemOrder, enums: *const values.Enums) void {
+    /// The place among the story's of the item named `name`.
+    pub fn find(order: *const ItemOrder, enums: *const values.Enums, name: []const u8) ?u32 {
+        var low: u32 = 0;
+        var high: u32 = @intCast(order.by_name.len);
+        for (0..33) |_| {
+            if (low >= high) break;
+            const middle = low + (high - low) / 2;
+            const middle_name = enums.item_names[order.by_name[middle]];
+            switch (std.mem.order(u8, middle_name, name)) {
+                .lt => low = middle + 1,
+                .gt => high = middle,
+                .eq => return order.by_name[middle],
+            }
+        }
+        assert(low >= high);
+        return null;
+    }
+
+    pub fn sort(order: *const ItemOrder, enums: *const values.Enums) void {
         assert(order.by_name.len == enums.item_names.len);
         assert(enums.item_starts[enums.count()] == enums.item_names.len);
         for (0..enums.count()) |enum_index| {
@@ -387,8 +411,12 @@ fn write_data_path(story: *const Story, node: values.Node, writer: *Writer) Writ
     }
 }
 
+/// The bytes of a data file's path, at most: its folders' names and its own, and the dots.
+pub const data_file_path_bytes_max = (limits.folder_depth_max + 1) *
+    (limits.line_token_bytes_max + 1);
+
 /// A data file's folders' names and its own, joined by `.`.
-fn write_data_file_path(tree: *const Tree, data_file: u32, writer: *Writer) Writer.Error!void {
+pub fn write_data_file_path(tree: *const Tree, data_file: u32, writer: *Writer) Writer.Error!void {
     const file = tree.data_files[data_file];
     try write_folders(tree, file.folder, writer);
     try writer.writeAll(tree.strings.get(file.name));

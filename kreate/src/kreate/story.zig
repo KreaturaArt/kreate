@@ -20,6 +20,7 @@ const trials = @import("trials.zig");
 const events = @import("events.zig");
 const resets = @import("resets.zig");
 const saves = @import("saves.zig");
+const loads = @import("loads.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -103,7 +104,7 @@ pub const Story = struct {
             .item_order = .carve(&carver, &linked.tree),
         };
         assert(carver.used <= memory.len);
-        story.item_order.find(&story.starting.enums_table);
+        story.item_order.sort(&story.starting.enums_table);
         story.bind();
         story.seed(0);
         try story.start_values();
@@ -200,6 +201,18 @@ pub const Story = struct {
         return saves.state_hash(story);
     }
 
+    pub const LoadError = loads.Error;
+    pub const Dropped = loads.Dropped;
+    pub const Loaded = loads.Loaded;
+
+    /// Loads the save `bytes`, between steps or while the story idles (§8.11.3–5,
+    /// §11.1.7), into this story or a patched one: what it no longer has is dropped, and
+    /// `dropped` takes the first of it, its paths in `bytes`. A damaged save is refused,
+    /// and the story keeps its state. The host sets the level again after.
+    pub fn load_state(story: *Story, bytes: []const u8, dropped: []Dropped) LoadError!Loaded {
+        return loads.load(story, bytes, dropped);
+    }
+
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         return run_module.step(story);
@@ -254,7 +267,7 @@ pub const Story = struct {
     }
 
     /// Every folder's and character's variable at its starting value (§4.2.1).
-    fn start_values(story: *Story) Error!void {
+    pub fn start_values(story: *Story) Error!void {
         const tree = &story.linked.tree;
         const variables = story.linked.tables.variables;
         for (variables, 0..) |variable, record| {

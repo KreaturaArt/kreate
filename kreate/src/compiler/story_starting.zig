@@ -334,6 +334,15 @@ pub const Env = struct {
         }
     }
 
+    /// The value of data file `data_file`: its document's root (§3.6.2).
+    pub fn data_file_value(env: *const Env, data_file: u32, heap: *Heap) Error!Value {
+        assert(data_file < env.documents.reads.len);
+        const read = &(env.documents.reads[data_file] orelse return error.DataMissing);
+        const schema = &read.schema;
+        const root = Document.root;
+        return env.node_value(data_file, schema.root_type, root, schema.root_marker, heap);
+    }
+
     fn text_of_node(
         env: *const Env,
         document: *const Document,
@@ -379,7 +388,7 @@ pub const Env = struct {
     }
 
     /// A step by `name` into a data value, or into an item's entry first.
-    fn step(env: *const Env, value: Value, name: []const u8, heap: *Heap) Error!Value {
+    pub fn step(env: *const Env, value: Value, name: []const u8, heap: *Heap) Error!Value {
         const data = switch (value) {
             .data => |data| data,
             .set => |set| try env.item_entry(set, heap),
@@ -407,7 +416,7 @@ pub const Env = struct {
 
     /// `@field`'s key: a text or an item names a field or an entry, a whole number an
     /// array's element (§3.6.2).
-    fn step_by_key(env: *const Env, value: Value, key: Value, heap: *Heap) Error!Value {
+    pub fn step_by_key(env: *const Env, value: Value, key: Value, heap: *Heap) Error!Value {
         switch (key) {
             .text => |key_text| return env.step(value, heap.text_bytes(key_text), heap),
             .set => |set| {

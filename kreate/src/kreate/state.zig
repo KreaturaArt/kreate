@@ -113,6 +113,14 @@ pub const State = struct {
         }
         state.value_starts[sizes.variables] = start;
         assert(start == state.words.len);
+        var cleared = state;
+        cleared.clear(linked);
+        return cleared;
+    }
+
+    /// No variable holds a value, every history is empty, and no run was ever made.
+    pub fn clear(state: *State, linked: *const Linked) void {
+        assert(state.round_turns.len == linked.tables.areas.len);
         @memset(state.held, false);
         @memset(state.words, 0);
         @memset(state.areas, .{});
@@ -123,7 +131,9 @@ pub const State = struct {
         for (linked.tables.areas, state.round_turns) |area, *turn| turn.* = area.cues.count;
         @memset(state.round_lasts, none);
         @memset(state.sites, .{});
-        return state;
+        state.pick = 0;
+        state.area = none;
+        state.running = false;
     }
 
     /// Variable `variable` set to `value`, whose text or set is in `heap`: its type must be

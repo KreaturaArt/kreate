@@ -8,6 +8,7 @@ reads, and what `state_hash()` hashes without writing it (§11.3.6).
 story.save_state(writer) !void                        // the save, canonical
 story.save_bytes() !u64                               // the size save_state writes
 story.state_hash() !u64                               // Wyhash, seed 0, over those bytes
+story.load_state(bytes, dropped) !Loaded              // checked, then loaded
 ```
 
 The bytes are **canonical**: the same state gives the same bytes whatever order the
@@ -109,3 +110,33 @@ order, each its item's name as a text, then a u32 count of its settings, each it
 name as a text and its value, sorted by the names' bytes.
 
 The save ends exactly after the queue.
+
+## Loading
+
+`kreate/src/kreate/loads.zig` reads a save twice: once to check every byte, so a damaged
+save is refused (`SaveInvalid`) and the story keeps its state, then to load it into a fresh
+state, as `init` made it. A save is damaged when it is cut short or runs on, has another magic
+or version, a kind, a type or a truth value out of range, keys out of order, a last pick past
+its pick number, a count past 2^31 - 1, more than the limits allow of bodies, queued events or
+settings, or a run part that a run with that state can't have.
+
+The loaded story need not be the one that saved: a patch may have added, removed, renamed or
+moved anything (§8.11.3–5). `load_state` returns what it dropped, each with the key or name
+it had in the save, its bytes the save's:
+
+| Dropped | When | And then |
+|---|---|---|
+| `entry` | the story has no entry of that kind under the key | the entry is skipped |
+| `value` | a variable's value is of a type it no longer takes, or its data path is gone | it takes its starting value |
+| `item` | a set's item is gone | the set loses it; a set of only it was an item, and its variable takes its starting value |
+| `site` | a shuffle's order no longer fits its site's choices | the site starts again |
+| `run` | the run's area is gone | the run ends, and its queued events are dropped |
+| `menu` | a cue's own menu that waited is gone, or offers nothing | nothing waits |
+| `ask`, `use` | a body that waits, or its n-th `ask` or waiting use, is gone; or the use's arguments no longer fit | every frame is dropped: nothing waits, and the next step plays the area's next playable cue |
+| `event` | a queued event's item, a setting's name, or an item of a setting's value is gone | the event is dropped |
+
+State the save lacks keeps its starting value or a fresh history, and a visited area's
+variable that holds none takes its starting value, worked out in its area. A round keeps the
+cues left in it that its area still has. A menu that waits is collected again, its titles
+worked out as a trial run works them out, so the rebuild counts no variation and rolls no
+stream: saving, loading and saving again gives the same bytes.

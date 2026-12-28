@@ -98,8 +98,9 @@ pub fn happen(
     return answer(story, line, given, heap);
 }
 
-/// `item` with `given` settings waits at the queue's end, its names and words its own.
-fn enqueue(
+/// `item` with `given` settings waits at the queue's end, its names and words its own: each
+/// name a string of the tree, and every value's words fitting the queue's heap.
+pub fn enqueue(
     story: *Story,
     item: u32,
     given: []const EventSetting,

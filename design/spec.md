@@ -1521,8 +1521,8 @@ end area
    unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
    place among the cue's fallbacks. The offered menu is rebuilt, not saved.
 3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th `ask` is
-   still there. Otherwise that ask and every ask inside it are dropped, and the run goes on with the
-   area's next playable cue (§8.5.1), as if the body had ended without a move.
+   still there. Otherwise every waiting ask and use is dropped, the asks around it too, and the run
+   goes on with the area's next playable cue (§8.5.1), as if the body had ended without a move.
 4. A waiting use is saved as the path of the cue or option whose rows hold it and the ordinal of the
    use among that body's waiting uses (`shallows.wager_pit.accept, wait 1`). On load it still waits,
    and the host shows its fight or screen again from the routine and arguments. If that body or its
@@ -1531,6 +1531,7 @@ end area
    set, is saved with the items' names (`.moth`), never their numbers, so a patch may add,
    remove or sort items. On load, a name that no longer exists is dropped: a variable that
    held it takes its starting value, a set loses it, a queued event that names it is dropped.
+   A saved set of exactly one item is an item.
    `load_state` returns what it dropped, each with its path (§11.1.7).
 
 ### 8.12 Resets
@@ -2977,6 +2978,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     shuffled area's round is saved with the area, so a load plays the same cues next; and a
     step an `ask` or a waiting use interrupts keeps the cues that played in it across a save,
     so they stay played after the pick, as without one (§8.1).
+46. Decided on 2026-12-28 by the maintainer, while writing `load_state`: a waiting ask or use
+    whose body or row a patch removed drops every waiting frame, the answered asks around it
+    too, so nothing waits and the area's next playable cue plays (§8.11.3); and a saved set
+    of exactly one item whose name is gone was an item, so its variable takes its starting
+    value, while a larger set only loses the name (§8.11.5).
 
 ---
 

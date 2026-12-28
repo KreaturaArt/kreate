@@ -153,6 +153,25 @@ pub fn write_steps(story: *Story, writer: *std.Io.Writer, picks: []const u32) !v
     }
 }
 
+/// What waits in `story`'s run, written as `write_steps` writes it, then the run played on
+/// with `picks` as `write_steps` plays them: a load's run goes on as the saved one would.
+pub fn play_on(story: *Story, writer: *std.Io.Writer, picks: []const u32) !void {
+    if (story.idle()) return writer.writeAll("= idle\n");
+    const run = &story.run;
+    if (!run.waiting and !run.use_waiting) return write_steps(story, writer, picks);
+    if (run.use_waiting) try write_use(story, writer) else try write_menu(story, writer);
+    if (picks.len == 0) return;
+    const place = picks[0];
+    if (place == 0) {
+        try writer.writeAll("> resume\n");
+        try story.@"resume"();
+    } else {
+        try writer.print("> {d}\n", .{place});
+        try story.pick(place - 1);
+    }
+    return write_steps(story, writer, picks[1..]);
+}
+
 /// `= waiting name(arguments)`.
 fn write_use(story: *const Story, writer: *std.Io.Writer) !void {
     const use = story.waiting_use().?;
