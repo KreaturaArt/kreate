@@ -17,6 +17,7 @@ const streams = @import("streams.zig");
 const host_module = @import("host.zig");
 const run_module = @import("run.zig");
 const trials = @import("trials.zig");
+const events = @import("events.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -39,6 +40,8 @@ pub const Setting = run_module.Setting;
 pub const Step = run_module.Step;
 pub const Offered = run_module.Offered;
 pub const Use = run_module.Use;
+pub const Sent = events.Sent;
+pub const EventSetting = events.EventSetting;
 
 pub const Story = struct {
     linked: *const Linked,
@@ -53,6 +56,8 @@ pub const Story = struct {
     routines_bound: []bool,
     /// The run's buffers (run.zig).
     run: run_module.Run,
+    /// The loaded level's folder (§8.9), or `none`: not state (§8.1).
+    level: u32 = none,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {
@@ -142,6 +147,23 @@ pub const Story = struct {
         heap: *const Heap,
     ) Error!bool {
         return trials.would_play(story, area, settings, heap);
+    }
+
+    /// Names the loaded level (§8.9.1, §11.1.3), a subfolder of the root by its name, or
+    /// none for null.
+    pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
+        return events.set_level(story, path);
+    }
+
+    /// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `settings` whose
+    /// texts and sets have their words in `heap`.
+    pub fn happen(
+        story: *Story,
+        item: []const u8,
+        settings: []const EventSetting,
+        heap: *const Heap,
+    ) Error!Sent {
+        return events.happen(story, item, settings, heap);
     }
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
@@ -234,6 +256,24 @@ pub const Story = struct {
             if (area.declaration.to_int() == declaration) return @intCast(record);
         }
         return null;
+    }
+
+    /// The declaration of the item named `name` (§3.5.2): item names are the story's own.
+    pub fn find_item(story: *const Story, name: []const u8) ?u32 {
+        const tree = &story.linked.tree;
+        const id = tree.find_string(name) orelse return null;
+        const target = tree.find(.items, id) orelse return null;
+        if (target.kind != .declaration) return null;
+        if (tree.declarations[target.index].kind != .item) return null;
+        return target.index;
+    }
+
+    /// The value of the item of declaration `item`, its set's words on `heap`.
+    pub fn item_value(story: *const Story, item: u32, heap: *Heap) Error!Value {
+        assert(story.linked.tree.declarations[item].kind == .item);
+        const target: core.code.Target = .of(.item, item);
+        const load = try story.starting.load(@bitCast(target), heap);
+        return load.value;
     }
 
     /// The value of the variable at `path` (§11.1.4): `coins`, `customer.who`,

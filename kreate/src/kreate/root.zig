@@ -19,6 +19,7 @@ pub const options = @import("options.zig");
 pub const rows = @import("rows.zig");
 pub const variations = @import("variations.zig");
 pub const trials = @import("trials.zig");
+pub const events = @import("events.zig");
 
 test {
     _ = state;
@@ -31,6 +32,7 @@ test {
     _ = rows;
     _ = variations;
     _ = trials;
+    _ = events;
     _ = @import("story.zig");
     _ = @import("story_test.zig");
     _ = @import("environment_test.zig");
@@ -40,4 +42,5 @@ test {
     _ = @import("ask_test.zig");
     _ = @import("variations_test.zig");
     _ = @import("trials_test.zig");
+    _ = @import("events_test.zig");
 }
