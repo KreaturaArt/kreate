@@ -25,6 +25,7 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
+const story_files = @import("story_files.zig");
 const core = @import("core");
 
 const Carver = memory_carver.Carver;
@@ -58,15 +59,24 @@ pub const Path = struct {
 };
 
 /// Where a unit's records stand in the story's tables.
-pub const LinkedUnit = struct {
+pub const LinkedUnit = extern struct {
     /// Its file, in `Imported.listing.files`.
     file: u32,
     positions: Range,
     references: Range,
 };
 
+/// A file of the story: its path and kind. A story from `link` borrows the paths of the
+/// files it was given, as its tree does; one loaded from an image owns them.
+pub const LinkedFile = struct {
+    path: []const u8,
+    kind: story_files.Kind,
+};
+
 pub const Linked = struct {
     tree: Tree,
+    /// Every file of the listing, which `LinkedUnit.file` and the tree's files index.
+    files: []const LinkedFile,
     /// The tree's: the dumps read them here, as a unit's.
     strings: unit_module.Strings,
     declarations: []const story_tree.Declaration,
@@ -179,6 +189,7 @@ pub const Linked = struct {
 
 /// Each part's length: the units' summed.
 const Lengths = struct {
+    files: u32,
     units: u32,
     positions: u32,
     references: u32,
@@ -187,6 +198,7 @@ const Lengths = struct {
 
     fn of(imported: *const Imported) Lengths {
         var lengths: Lengths = .{
+            .files = @intCast(imported.listing.files.len),
             .units = @intCast(imported.units.len),
             .positions = 0,
             .references = 0,
@@ -209,6 +221,7 @@ const Lengths = struct {
 };
 
 const Buffers = struct {
+    files: []LinkedFile,
     units: []LinkedUnit,
     positions: []Position,
     references: []Reference,
@@ -217,6 +230,7 @@ const Buffers = struct {
 
     fn carve(carver: *Carver, lengths: Lengths) Buffers {
         const buffers: Buffers = .{
+            .files = carver.take(LinkedFile, lengths.files),
             .units = carver.take(LinkedUnit, lengths.units),
             .positions = carver.take(Position, lengths.positions),
             .references = carver.take(Reference, lengths.references),
@@ -247,6 +261,9 @@ pub fn merge(
     const lengths: Lengths = .of(imported);
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, lengths);
+    for (imported.listing.files, buffers.files) |file, *linked_file| {
+        linked_file.* = .{ .path = file.path, .kind = file.kind };
+    }
     var shift: Shift = .{ .tree = tree, .unit = 0, .starts = .initFill(0) };
     for (0..imported.units.len) |index| {
         const unit = imported.unit(@intCast(index));
@@ -263,6 +280,7 @@ pub fn merge(
     assert(shift.positions == lengths.positions);
     return .{
         .tree = tree.*,
+        .files = buffers.files,
         .strings = tree.strings,
         .declarations = tree.declarations,
         .units = buffers.units,

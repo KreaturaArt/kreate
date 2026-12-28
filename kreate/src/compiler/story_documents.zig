@@ -20,7 +20,7 @@ const Read = story_data.Read;
 const none = story_tree.none;
 
 /// A map marked `kreate: enum NAME`, which declares the enum `NAME`.
-pub const KeyedMap = struct {
+pub const KeyedMap = extern struct {
     /// The enum, in the tree.
     enum_declaration: u32,
     data_file: u32,

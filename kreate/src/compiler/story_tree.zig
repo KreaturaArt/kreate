@@ -87,7 +87,7 @@ pub const Namespace = enum(u32) {
 
 const empty_namespace = std.math.maxInt(u32);
 
-const Slot = struct {
+pub const Slot = struct {
     namespace: u32,
     name: StringId,
     target: Target,
@@ -332,7 +332,12 @@ pub fn build(
         .total_before = sink.total(),
     };
     state.strings = .init(state.buffers.strings);
-    for (state.buffers.slots) |*slot| slot.namespace = empty_namespace;
+    // Empty slots are whole, so an image of the tree is the same bytes every time.
+    for (state.buffers.slots) |*slot| slot.* = .{
+        .namespace = empty_namespace,
+        .name = .none,
+        .target = .{ .kind = .declaration, .index = none },
+    };
     merge_strings(&state);
     add_folders(&state);
     for (0..imported.units.len) |unit| add_unit_declarations(&state, @intCast(unit));
