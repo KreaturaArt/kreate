@@ -37,10 +37,11 @@ fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const kreate.Linked
 }
 
 fn memory_of(
+    comptime Bound: type,
     arena: std.mem.Allocator,
     linked: *const kreate.Linked,
 ) ![]align(kreate.alignment_max) u8 {
-    return arena.alignedAlloc(u8, alignment, @intCast(kreate.Story.memory_bytes(linked)));
+    return arena.alignedAlloc(u8, alignment, @intCast(try Bound.memory_bytes(linked)));
 }
 
 test "each sample's bindings compile and bind the story they were written from" {
@@ -51,8 +52,9 @@ test "each sample's bindings compile and bind the story they were written from" 
         const path, const story = sample;
         const linked = try link_sample(arena, path);
         var game: u32 = 0;
-        var bound: story.Bound(*u32, struct {}) = undefined;
-        try bound.init(&game, linked, try memory_of(arena, linked));
+        const Bound = story.Bound(*u32, struct {});
+        var bound: Bound = undefined;
+        try bound.init(&game, linked, try memory_of(Bound, arena, linked));
         try bound.set_level(null);
         inline for (comptime std.enums.values(story.Level)) |level| try bound.set_level(level);
         try testing.expect(bound.story.idle());
@@ -62,6 +64,7 @@ test "each sample's bindings compile and bind the story they were written from" 
 /// The core of samples/cardgame-workflow/README.md, as far as the story needs it.
 const Game = struct {
     gold: i32 = 12,
+    candles: i32 = 3,
     applied: ?cardgame.OutcomeId = null,
     story: cardgame.Bound(*Game, Host) = undefined,
 
@@ -71,12 +74,15 @@ const Game = struct {
         }
 
         pub fn affords(game: *Game, outcome: cardgame.OutcomeId) bool {
-            return outcome != .pay_ferryman or game.gold >= 10;
+            const entry = game.story.data(.outcomes).get(outcome);
+            return game.gold >= entry.cost_gold and game.candles > entry.cost_candles;
         }
 
         pub fn apply(game: *Game, outcome: cardgame.OutcomeId) void {
+            const entry = game.story.data(.outcomes).get(outcome);
             game.applied = outcome;
-            if (outcome == .pay_ferryman) game.gold -= 10;
+            game.gold += entry.gain_gold - entry.cost_gold;
+            game.candles -= entry.cost_candles;
         }
     };
 };
@@ -88,8 +94,17 @@ test "card-game's core sends typed moments and hears typed outcomes" {
     const linked = try link_sample(arena, "cardgame-workflow");
     var game: Game = .{};
     const bound = &game.story;
-    try bound.init(&game, linked, try memory_of(arena, linked));
+    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
     const story = &bound.story;
+    try testing.expectEqualSlices(
+        cardgame.CardKind,
+        &.{.lantern_moth},
+        bound.data(.outcomes).get(.take_lantern_moth).cards_given,
+    );
+    var kind: cardgame.CardKind = .stoat;
+    _ = &kind;
+    try testing.expectEqualStrings("Lantern Moth", bound.text(.cards, .lantern_moth, .name));
+    try testing.expectEqualStrings("Stoat", bound.text(.cards, kind, .name));
     story.seed(11);
     try bound.set_level(.map);
     try testing.expectEqual(.barked, try bound.happen(.node_entered, .{ .kind = .event }));

@@ -68,6 +68,7 @@ test {
     _ = check_module;
     _ = build_module;
     _ = bind_module;
+    _ = @import("bind_data.zig");
     _ = test_module;
     _ = @import("check_test.zig");
     _ = @import("build_test.zig");

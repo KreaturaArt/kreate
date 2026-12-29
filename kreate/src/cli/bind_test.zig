@@ -28,6 +28,38 @@ const schema =
     \\
 ;
 
+const prices_schema =
+    \\$ = Prices
+    \\
+    \\struct Prices {
+    \\    left_out: any,
+    \\    /// kreate: enum Spice
+    \\    spices: {:}Spice,
+    \\    ferry: ?Ferry,
+    \\
+    \\    struct Spice {
+    \\        /// kreate: text
+    \\        name: bytes,
+    \\        weights: {:}[]float,
+    \\    }
+    \\
+    \\    struct Ferry {
+    \\        fare: Fare,
+    \\        union Fare { free, coins: int }
+    \\    }
+    \\}
+    \\
+;
+
+const prices_document =
+    \\.{
+    \\    .left_out = .x,
+    \\    .spices = { "pepper": .{ .name = "Pepper", .weights = {} } },
+    \\    .ferry = null,
+    \\}
+    \\
+;
+
 const story_source =
     \\enum Animal: .moth, .error
     \\extern function gold = 5
@@ -61,6 +93,10 @@ const expected =
     \\    @"error",
     \\};
     \\
+    \\pub const Spice = enum {
+    \\    pepper,
+    \\};
+    \\
     \\pub const Moment = enum {
     \\    dawn,
     \\    fed,
@@ -75,6 +111,7 @@ const expected =
     \\pub const HappenEvent = union(enum) {
     \\    moth,
     \\    @"error",
+    \\    pepper,
     \\    dawn,
     \\    fed: struct {
     \\        animal: Animal,
@@ -82,6 +119,37 @@ const expected =
     \\        count: ?i32 = null,
     \\        by: []const u8,
     \\    },
+    \\};
+    \\
+    \\/// The story's data files, for `Bound.data` and `Bound.text`.
+    \\pub const DataFile = enum {
+    \\    @"fair.prices",
+    \\};
+    \\
+    \\const story = @This();
+    \\
+    \\/// Each data file's types, by its schema's names.
+    \\pub const data = struct {
+    \\    pub const @"fair.prices" = struct {
+    \\        pub const Prices = struct {
+    \\            spices: std.EnumArray(story.Spice, story.data.@"fair.prices".Prices.Spice),
+    \\            ferry: ?story.data.@"fair.prices".Prices.Ferry,
+    \\
+    \\            pub const Spice = struct {
+    \\                name: []const u8,
+    \\                weights: []const kreate.bindings.Entry([]const f32),
+    \\            };
+    \\
+    \\            pub const Ferry = struct {
+    \\                fare: story.data.@"fair.prices".Prices.Ferry.Fare,
+    \\
+    \\                pub const Fare = union(enum) {
+    \\                    free,
+    \\                    coins: i32,
+    \\                };
+    \\            };
+    \\        };
+    \\    };
     \\};
     \\
     \\/// The story, played by a core whose `Host` declares a `pub` function for each extern
@@ -96,6 +164,7 @@ const expected =
     \\    .event = HappenEvent,
     \\    .enums = &.{
     \\        .{ .name = "Animal", .type = Animal },
+    \\        .{ .name = "Spice", .type = Spice },
     \\        .{ .name = "Moment", .type = Moment },
     \\    },
     \\    .functions = &.{
@@ -106,6 +175,12 @@ const expected =
     \\        .{ .path = "fair.ring", .parameters = &.{} },
     \\        .{ .path = "pay", .parameters = &.{ i32, f32 } },
     \\        .{ .path = "greet", .parameters = &.{[]const u8} },
+    \\    },
+    \\    .data_file = DataFile,
+    \\    .data = &.{
+    \\        .{ .path = "fair.prices", .type = story.data.@"fair.prices".Prices, .texts = &.{
+    \\            .{ .type = story.data.@"fair.prices".Prices.Spice, .field = "name" },
+    \\        } },
     \\    },
     \\};
     \\
@@ -140,6 +215,9 @@ test "kreate bind --zig writes every name, to standard output or a file" {
     try folder.writeFile(io, .{ .sub_path = "tale/game.ziggy-schema", .data = schema });
     const fair = "extern routine ring\n";
     try folder.writeFile(io, .{ .sub_path = "tale/fair/fair.krt", .data = fair });
+    const prices = "tale/fair/prices.ziggy";
+    try folder.writeFile(io, .{ .sub_path = prices, .data = prices_document });
+    try folder.writeFile(io, .{ .sub_path = prices ++ "-schema", .data = prices_schema });
 
     const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
     try testing.expectEqualStrings("", printed.err);

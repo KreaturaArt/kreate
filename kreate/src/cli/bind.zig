@@ -5,6 +5,7 @@
 //! - every story enum as a Zig `enum`, its items in order;
 //! - `Level`, an item per level folder;
 //! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
+//! - `DataFile` and `data`, each data file with its schema's types (bind_data.zig);
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
 //!
 //! An extern's parameter without a type, or a function whose fallback has none Zig can
@@ -17,6 +18,7 @@ const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 const story = @import("story.zig");
 const krtest_check = @import("krtest_check.zig");
+const bind_data = @import("bind_data.zig");
 const Status = @import("root.zig").Status;
 
 const Allocator = std.mem.Allocator;
@@ -28,7 +30,10 @@ const Path = compiler.story_state_keys.Path;
 const none = std.math.maxInt(u32);
 
 /// The names the written file takes for itself: no story enum may have one.
-const taken = [_][]const u8{ "std", "kreate", "names", "Level", "HappenEvent", "Bound" };
+const taken = [_][]const u8{
+    "std",      "kreate", "names", "story", "Level", "HappenEvent",
+    "DataFile", "data",   "Bound",
+};
 
 const usage = "usage: kreate bind --zig [DIR] [-o FILE]\n";
 
@@ -75,6 +80,7 @@ pub fn bind(context: *const Context, arguments: []const []const u8) Status {
 fn bytes_of(context: *const Context, linking: *const kreate.Linking) Allocator.Error!?[]const u8 {
     var text: Writer.Allocating = .init(context.arena);
     var binding: Binding = .{
+        .arena = context.arena,
         .linked = linking.linked.?,
         .types = linking.types,
         .fields = try krtest_check.fields_of(context.arena, linking),
@@ -88,7 +94,11 @@ fn bytes_of(context: *const Context, linking: *const kreate.Linking) Allocator.E
     return text.written();
 }
 
-const Binding = struct {
+/// A bindings file being written.
+pub const Binding = struct {
+    pub const Error = Writer.Error || Allocator.Error;
+
+    arena: Allocator,
     linked: *const Linked,
     /// Each declaration's type.
     types: []const Type,
@@ -118,7 +128,7 @@ const Binding = struct {
     }
 };
 
-fn write_file(binding: *Binding) Writer.Error!void {
+fn write_file(binding: *Binding) Binding.Error!void {
     const writer = binding.writer;
     assert(binding.types.len == binding.linked.tree.declarations.len);
     try writer.writeAll(
@@ -133,6 +143,7 @@ fn write_file(binding: *Binding) Writer.Error!void {
     try write_enums(binding);
     try write_levels(binding);
     try write_events(binding);
+    try bind_data.write_types(binding);
     try writer.writeAll(
         \\/// The story, played by a core whose `Host` declares a `pub` function for each extern
         \\/// it implements: `context` comes first, then the extern's parameters. An extern it
@@ -149,6 +160,7 @@ fn write_file(binding: *Binding) Writer.Error!void {
     try write_enum_names(binding);
     try write_functions(binding);
     try write_routines(binding);
+    try bind_data.write_names(binding);
     try writer.writeAll("};\n");
 }
 

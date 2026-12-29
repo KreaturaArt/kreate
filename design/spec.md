@@ -1962,6 +1962,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    an optional of the struct, null by default and then not sent; a list of items is a
    `std.EnumSet`. A linked story the bindings weren't written from is refused when the
    `Bound` is made.
+   Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
+   schema nests them: `int` an `i32`, `float` an `f32`, `?T` an optional, `[]T` a slice, a
+   map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
+   an item its Zig `enum`. A field of plain `any` is left out. `text` reads an entry of the
+   file's top level; a text deeper down has the string form.
 4. **Data.** kreate loads every data file once. A core reads the data in one of two ways, both
    with kreate's own Ziggy reader, so the story and the core never read the same bytes
    differently:

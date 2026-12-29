@@ -1,7 +1,7 @@
 //! Decodes one Ziggy document into a Zig type the caller declares (spec §11.3.4): the schema
-//! is read, the type checked against it (agree.zig), the document read and checked against the
-//! schema (check.zig), and then the values written into `T`. Slices and strings go into the
-//! caller's `output` buffer; nothing else is allocated.
+//! is read, the document read and checked against it (check.zig), the type checked against
+//! the schema (agree.zig), and then the values written into `T`. Slices and strings go into
+//! the caller's `output` buffer; nothing else is allocated.
 //!
 //! The decoder walks an explicit stack of frames over the comptime table of the types it can
 //! reach (type_table.zig), so it never recurses, even for recursive types.
@@ -63,7 +63,6 @@ pub fn decode(
         .members = scratch.members,
         .types = scratch.types,
     }, input.schema_path, true, diagnostic);
-    try agree(T, &schema, input.schema_path, diagnostic);
     const document = try document_module.parse(
         input.document,
         scratch.nodes,
@@ -71,15 +70,65 @@ pub fn decode(
         diagnostic,
     );
     try check(&document, &schema, input.document_path, diagnostic);
-    var decoder: Decoder = .{
+    return decode_checked(T, .{
+        .document_path = input.document_path,
         .document = &document,
+        .schema_path = input.schema_path,
+        .schema = &schema,
+    }, output, diagnostic);
+}
+
+/// A document and its schema, read, the document checked against it (check.zig).
+pub const Checked = struct {
+    document_path: []const u8,
+    document: *const Document,
+    schema_path: []const u8,
+    schema: *const schema_module.Schema,
+};
+
+/// Decodes a document read before, as a linked story holds its data (spec §11.3.4.1): no
+/// more memory than `output`, which `output_bytes_max` sizes.
+pub fn decode_checked(
+    comptime T: type,
+    checked: Checked,
+    output: []u8,
+    diagnostic: *Diagnostic,
+) Error!T {
+    try agree(T, checked.schema, checked.schema_path, diagnostic);
+    var decoder: Decoder = .{
+        .document = checked.document,
         .output = .init(output),
-        .path = input.document_path,
+        .path = checked.document_path,
         .diagnostic = diagnostic,
     };
     var result: T = undefined;
     try decoder.run(T, &result);
     return result;
+}
+
+/// The bytes of `output` that decoding `document` into a `T` takes at most: every string as
+/// long as it is written, and every array and map as if of T's largest element.
+pub fn output_bytes_max(comptime T: type, document: *const Document) u64 {
+    const element_bytes, const element_alignment = comptime largest: {
+        var bytes: u64 = 0;
+        var alignment: u64 = 1;
+        for (type_table.reachable(T)) |Z| {
+            const kind = type_table.kind_of(Z);
+            if (kind != .slice and kind != .entries) continue;
+            const Element = @typeInfo(Z).pointer.child;
+            bytes = @max(bytes, @sizeOf(Element));
+            alignment = @max(alignment, @alignOf(Element));
+        }
+        break :largest .{ bytes, alignment };
+    };
+    var total: u64 = document.source.len;
+    if (element_bytes == 0) return total;
+    for (document.nodes) |node| {
+        if (node.tag != .array and node.tag != .map) continue;
+        total += element_bytes * node.child_count + element_alignment;
+    }
+    assert(total >= document.source.len);
+    return total;
 }
 
 const FrameKind = enum(u8) {

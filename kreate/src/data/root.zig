@@ -14,6 +14,9 @@ pub const Found = @import("check.zig").Found;
 
 const decode_module = @import("decode.zig");
 pub const decode = decode_module.decode;
+pub const decode_checked = decode_module.decode_checked;
+pub const output_bytes_max = decode_module.output_bytes_max;
+pub const Checked = decode_module.Checked;
 pub const Input = decode_module.Input;
 pub const Scratch = decode_module.Scratch;
 pub const Error = decode_module.Error;

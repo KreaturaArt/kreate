@@ -53,7 +53,7 @@ const parts = [_]Part{
     .{
         .name = "cli",
         .root = "src/cli/root.zig",
-        .imports = &.{ "core", "runtime", "compiler", "kreate" },
+        .imports = &.{ "core", "kreate_data", "runtime", "compiler", "kreate" },
     },
 };
 

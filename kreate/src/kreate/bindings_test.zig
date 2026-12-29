@@ -9,7 +9,6 @@ const kreate_testing = @import("testing.zig");
 const story_module = @import("story.zig");
 const compiler = @import("compiler");
 
-const Story = story_module.Story;
 const Linked = compiler.story_linked.Linked;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 
@@ -88,6 +87,8 @@ const names: bindings.Names = .{
         .{ .path = "greet", .parameters = &.{ []const u8, Animal } },
         .{ .path = "unheard", .parameters = &.{} },
     },
+    .data_file = enum {},
+    .data = &.{},
 };
 
 /// What the core below keeps of the story's calls.
@@ -141,7 +142,8 @@ fn memory_of(
     arena: std.mem.Allocator,
     linked: *const Linked,
 ) ![]align(story_module.alignment_max) u8 {
-    return arena.alignedAlloc(u8, alignment, @intCast(Story.memory_bytes(linked)));
+    const bytes = try bindings.Bound(names, *Core, CoreHost).memory_bytes(linked);
+    return arena.alignedAlloc(u8, alignment, @intCast(bytes));
 }
 
 fn link_source(arena: std.mem.Allocator, text: []const u8) !*const Linked {
@@ -287,4 +289,108 @@ test "a host's function of another name or type is a mistake, named when it comp
             try testing.expectStringEndsWith(found.?, expected);
         }
     }
+}
+
+const data_schema =
+    \\$ = Market
+    \\
+    \\struct Market {
+    \\    days: int,
+    \\    stalls: Stalls,
+    \\    ferry: Ferry,
+    \\    /// kreate: enum Spice
+    \\    spices: {:}Price,
+    \\    /// kreate: area
+    \\    weights: {:}float,
+    \\
+    \\    struct Stalls { open: ?bool, names: []bytes, best: any }
+    \\    struct Ferry {
+    \\        /// kreate: text
+    \\        name: bytes,
+    \\        /// kreate: text
+    \\        sign: ?bytes,
+    \\        /// kreate: item Spice
+    \\        cargo: []any,
+    \\        fare: Fare,
+    \\        union Fare { free, coins: int }
+    \\    }
+    \\    struct Price { base: int }
+    \\}
+    \\
+;
+
+const data_document =
+    \\.{
+    \\    .days = 3,
+    \\    .stalls = .{ .open = null, .names = ["a", "b\"c"], .best = .x },
+    \\    .ferry = .{ .name = "Pip", .sign = null, .cargo = [.clove], .fare = .coins(4) },
+    \\    .spices = { "pepper": .{ .base = 2 }, "clove": .{ .base = 9 } },
+    \\    .weights = { "a": 1.5 },
+    \\}
+    \\
+;
+
+const Spice = enum { pepper, clove };
+const Price = struct { base: i32 };
+const Ferry = struct {
+    name: []const u8,
+    sign: ?[]const u8,
+    cargo: []const Spice,
+    fare: union(enum) { free, coins: i32 },
+};
+const Market = struct {
+    days: i32,
+    stalls: struct { open: ?bool, names: []const []const u8 },
+    ferry: Ferry,
+    spices: std.EnumArray(Spice, Price),
+    weights: []const bindings.Entry(f32),
+};
+
+fn data_names(comptime Root: type) bindings.Names {
+    return .{
+        .enums = &.{.{ .name = "Spice", .type = Spice }},
+        .level = enum {},
+        .event = union(enum) { pepper, clove },
+        .functions = &.{},
+        .routines = &.{},
+        .data_file = enum { market },
+        .data = &.{.{ .path = "market", .type = Root, .texts = &.{
+            .{ .type = Ferry, .field = "name" },
+            .{ .type = Ferry, .field = "sign" },
+        } }},
+    };
+}
+
+test "a core reads the story's data in its schema's types" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, &.{
+        .{ .path = "story.krt", .bytes = "area a\ncue c\n    | Hello.\nend cue\nend area\n" },
+        .{ .path = "market.ziggy", .bytes = data_document },
+        .{ .path = "market.ziggy-schema", .bytes = data_schema },
+    });
+    const Bound = bindings.Bound(data_names(Market), *Core, struct {});
+    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
+    const memory = try arena.alignedAlloc(u8, alignment, bytes);
+    var core: Core = .{};
+    var bound: Bound = undefined;
+    try bound.init(&core, linked, memory);
+    const market = bound.data(.market);
+    try testing.expectEqual(3, market.days);
+    try testing.expectEqual(null, market.stalls.open);
+    try testing.expectEqualStrings("b\"c", market.stalls.names[1]);
+    try testing.expectEqualSlices(Spice, &.{.clove}, market.ferry.cargo);
+    try testing.expectEqual(4, market.ferry.fare.coins);
+    try testing.expectEqual(9, market.spices.get(.clove).base);
+    try testing.expectEqualStrings("a", market.weights[0].key);
+    try testing.expectEqual(1.5, market.weights[0].value);
+    try testing.expectEqualStrings("Pip", bound.text(.market, .ferry, .name));
+    try testing.expectEqual(null, bound.text(.market, .ferry, .sign));
+
+    // Bindings of an older schema, which had another field.
+    const Old = bindings.Bound(data_names(struct { nights: i32 }), *Core, struct {});
+    var old: Old = undefined;
+    try testing.expectError(error.BindingsDiffer, old.init(&core, linked, memory));
+    try testing.expectEqualStrings("market.ziggy-schema", old.diagnostic.path);
 }

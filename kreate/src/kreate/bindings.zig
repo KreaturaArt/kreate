@@ -12,18 +12,25 @@ const assert = std.debug.assert;
 const limits = @import("core").limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
+const kreate_data = @import("kreate_data");
 const story_module = @import("story.zig");
-const host_module = @import("host.zig");
+const bindings_data = @import("bindings_data.zig");
 
 const values = runtime.values;
 const Value = values.Value;
 const Heap = values.Heap;
+const Carver = compiler.memory_carver.Carver;
 const Linked = compiler.story_linked.Linked;
 const VariableKind = compiler.story_linked.VariableKind;
 const Path = compiler.story_state_keys.Path;
 const Story = story_module.Story;
 const EventSetting = story_module.EventSetting;
 const none = std.math.maxInt(u32);
+
+pub const DataFile = bindings_data.File;
+pub const Text = bindings_data.Text;
+/// An entry of a data map that no enum keys: its key and its value, in written order.
+pub const Entry = kreate_data.Entry;
 
 /// A story enum, `type` its Zig `enum`.
 pub const Enum = struct { name: []const u8, type: type };
@@ -43,11 +50,14 @@ pub const Names = struct {
     event: type,
     functions: []const Function,
     routines: []const Routine,
+    /// An `enum` of the data files' paths, in `data`'s order.
+    data_file: type,
+    data: []const DataFile,
 };
 
 pub const Error = story_module.Error || error{
     /// The linked story isn't the one the bindings were written from: its enums, levels or
-    /// externs differ. Write the bindings again and rebuild.
+    /// externs differ, or the types of its data. Write the bindings again and rebuild.
     BindingsDiffer,
 };
 
@@ -151,11 +161,25 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads.
         story: Story,
         context: Context,
+        data_values: bindings_data.Values(names),
+        /// Where the data's schema differs from the bindings, after an init refused for it.
+        diagnostic: kreate_data.Diagnostic,
         /// Each extern's record in the linked story's tables, ascending.
         function_records: [names.functions.len]u32,
         routine_records: [names.routines.len]u32,
 
-        /// Makes the story of `linked` in `memory`, `Story.memory_bytes(linked)` long.
+        /// The bytes of memory `init` needs for `linked`: the story's, and what its data's
+        /// strings and lists take.
+        // lint: allow recursion: it calls `Story.memory_bytes`, not itself.
+        pub fn memory_bytes(linked: *const Linked) error{BindingsDiffer}!u64 {
+            var carver: Carver = .counting_only;
+            _ = carver.take_aligned_bytes(Story.memory_bytes(linked));
+            var diagnostic: kreate_data.Diagnostic = .{};
+            try bindings_data.read(names, linked, &carver, null, &diagnostic);
+            return carver.used;
+        }
+
+        /// Makes the story of `linked` in `memory`, `memory_bytes(linked)` long.
         pub fn init(
             bound: *Self,
             context: Context,
@@ -163,8 +187,13 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             memory: []align(story_module.alignment_max) u8,
         ) Error!void {
             bound.context = context;
+            bound.diagnostic = .{};
             try check_linked(&shapes, linked, &bound.function_records, &bound.routine_records);
-            bound.story = try .init(linked, memory, .{
+            var carver: Carver = .init(memory);
+            const story_memory = carver.take_aligned_bytes(Story.memory_bytes(linked));
+            const values_into = &bound.data_values;
+            try bindings_data.read(names, linked, &carver, values_into, &bound.diagnostic);
+            bound.story = try .init(linked, story_memory, .{
                 .context = bound,
                 .binds_function = binds_function,
                 .call_function = call_function,
@@ -177,6 +206,28 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         pub fn set_level(bound: *Self, level: ?names.level) Error!void {
             const path = if (level) |named| shapes.levels[@backingInt(named)] else null;
             return bound.story.set_level(path);
+        }
+
+        /// The data file `file` as the story holds it (§11.3.4.1), in its schema's types. Ask
+        /// again after each step: a reload may replace it.
+        pub fn data(
+            bound: *const Self,
+            comptime file: names.data_file,
+        ) *const names.data[@backingInt(file)].type {
+            return &bound.data_values[@backingInt(file)];
+        }
+
+        /// The text `field` of the entry `key` of a data file, marked `kreate: text`:
+        /// `text(.cards, .lantern_moth, .name)`. A keyed map's `key` may be any item of its
+        /// enum, a struct's is a literal.
+        pub fn text(
+            bound: *const Self,
+            comptime file: names.data_file,
+            key: anytype,
+            comptime field: @EnumLiteral(),
+        ) bindings_data.TextOf(names.data[@backingInt(file)], @tagName(field)) {
+            const named = names.data[@backingInt(file)];
+            return bindings_data.text_of(named, bound.data(file), key, @tagName(field));
         }
 
         /// The settings `item`'s event carries (§3.6.5): none for most.
