@@ -2202,7 +2202,7 @@ issue 5e787353-3216-408d-9efb-c9edaed00ef1 200 7331026211
 issue ac412f06-9f94-48a9-a478-b170bfc459bb 201 7357478990
  title 64531cbd32e8fd9a0dd15892073f9ec2
  body cb797d07e5357d29da55129ff72cc517
- state open
+ state closed completed
  labels bug compiler priority:high status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
