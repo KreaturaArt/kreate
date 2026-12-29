@@ -2090,9 +2090,9 @@ issue 7a910da4-f576-4bda-a843-fafedd529835 190 7331024485
  comment 7f46765f1c599c0284f81dfc4c54ff4e30d1a0fb 8184178639 827592cbe4231ea61ca2338b6e966282 867d10b67247286759daf1e4be504fb1
 issue 1d96d7a6-54ab-4de8-9c5d-4873225570b2 191 7331024643
  title 2fd44e64d338e349f8e8ab2b33fb4aed
- body 147c25daedb062d1cd8355a991c5681f
- state open
- labels runtime status:backlog
+ body a579064bb2a69ca7ed330aab44488829
+ state closed completed
+ labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
