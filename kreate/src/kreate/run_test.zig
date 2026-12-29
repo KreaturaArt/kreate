@@ -439,6 +439,33 @@ test "a bound extern routine is the host's, in order, and the next row reads its
     try testing.expectEqualStrings("pay(2)\nsound(bell)\n", recorder.text.written());
 }
 
+test "a routine's text and item arguments keep their words through its rows" {
+    try expect_transcript(
+        \\enum Room: .yard, .hall
+        \\var said = ""
+        \\function same(t) = t
+        \\routine inner(what, room)
+        \\    said = "a text long enough to need some words" + what
+        \\    | {"other " + "words"} {what} {room} {same(what)} {same(room)}
+        \\end routine
+        \\routine outer(what, room)
+        \\    inner("in" + "ner", .hall)
+        \\    | {same(what)} {room}
+        \\end routine
+        \\area a
+        \\    cue c
+        \\        outer("out" + "er", .yard)
+        \\    end cue
+        \\end area
+        \\
+    , "a", &.{},
+        \\other words inner hall inner hall
+        \\outer yard
+        \\= ran out in a
+        \\
+    );
+}
+
 test "a host that runs rows has a bound routine's rows run after its call" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

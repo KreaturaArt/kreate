@@ -183,7 +183,9 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
         else => unreachable,
     }
     assert(frame.at <= frame.end);
-    run.heap.top = frame.heap_base;
+    // The frame on top: a routine's, just pushed, keeps its arguments' words below its base.
+    run.heap.top = run.frames[run.frames_count - 1].heap_base;
+    assert(run.heap.top >= frame.heap_base);
     return .next;
 }
 
