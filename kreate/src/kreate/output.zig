@@ -132,8 +132,8 @@ pub const Output = struct {
         };
     }
 
-    /// Empty, for a new step. A line glued to the last one still continues it: glue works
-    /// across steps' rows as across any others (§9.3.2).
+    /// Empty, for a new step. A line glued to the last step's still continues it (§9.3.2),
+    /// but another speaker's starts anew (§9.3.3).
     pub fn clear(output: *Output) void {
         output.bytes_count = 0;
         output.lines_count = 0;

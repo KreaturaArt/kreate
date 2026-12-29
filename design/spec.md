@@ -1010,7 +1010,7 @@ Rows are the body of a cue, an option, an `ask` option and a routine. They run t
 4. A spoken line may be a branch (`if c: mara: | …`) or a variation choice.
 5. The speaker is a path like any other: in the fair, Pip is `harbour.pip: (eager) | …`.
 6. A `say` title is the player's line and has no speaker.
-7. Glue between two speakers' lines is a run-time error.
+7. Glue between two speakers' lines of one step is a run-time error (§9.3.3).
 
 ### 5.3 Effects
 
@@ -1657,7 +1657,9 @@ the one just before it, or if there is none, the one just after it. A marker
    `say ? 'No.' \` then `| I didn't explain.` prints `'No.' I didn't explain.`
 2. Glue is an output instruction, not syntax, so it works across rows, routines, moves, cues and
    `end ask`.
-3. Glue between two speakers' lines is a run-time error (§5.2).
+3. Glue between two speakers' lines of one step is a run-time error (§5.2). Which line ended a
+   step isn't state (§8.1): after a pick or `resume`, another speaker's line starts anew, and
+   the host drops the open glue.
 
 ### 9.4 Tags and notes
 
@@ -2339,7 +2341,7 @@ these as information (§12.5.2).
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cues per step, depth, sizes).
-5. Glue between two speakers' lines.
+5. Glue between two speakers' lines of one step (§9.3.3).
 6. An extern function's returned value of another type than its fallback's.
 7. `@field` with a key the data value doesn't have, where the linker couldn't prove it
    (§3.6.2), a step into a value that isn't one item of a keyed map's enum, or reaching a case
@@ -3108,6 +3110,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     value whose path a replacement lacks takes its starting value, and `set_data` reports it, as a
     load does for data that is gone (§3.6.9). Refusing the replacement would make it depend on where
     the player is, and keeping the lost value would need a way to save it.
+55. Decided on 2026-12-29 by the maintainer, while giving every rule a test: glue between two
+    speakers is an error within a step only (§9.3.3). Catching it across a pick would put the open
+    glue's speaker into the state and every save, for a slip the host can draw either way.
 
 ---
 

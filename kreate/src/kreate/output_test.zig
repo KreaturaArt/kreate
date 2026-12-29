@@ -284,3 +284,36 @@ test "§9.5: a plural text and data don't print, on their own or in a tag" {
         );
     }
 }
+
+test "§9.3.3: after a pick, another speaker's line starts anew past an open glue" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\character wren
+        \\    | Wren
+        \\end character
+        \\character oskar
+        \\    | Oskar
+        \\end character
+        \\area a
+        \\    cue c
+        \\        wren: | Herring \
+        \\        ask
+        \\            do ? Wait
+        \\        end ask
+        \\        oskar: | Fresh!
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    try testing.expectEqualStrings(
+        \\wren [Wren] : Herring  \
+        \\= menu
+        \\  1. Wait
+        \\> 1
+        \\oskar [Oskar] : Fresh!
+        \\= ran out in a
+        \\
+    , try kreate_testing.transcript(arena, story, "a", &.{1}));
+}
