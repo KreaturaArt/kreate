@@ -259,7 +259,7 @@ issue 6d5831c0-3636-432a-a4b5-32a4f4c8c633 21 7138719217
 issue 1df2e61b-043a-4512-88c1-3271432f67de 22 7138721414
  title 0bde9940ead6b1e82f5b61c14c63eb59
  body 11d388d8d586bb95501f201a10f33b46
- state open
+ state closed completed
  labels compiler status:backlog
  assignees
  milestone card-game%20embedded%20path
