@@ -10,8 +10,9 @@ pub fn main(init: std.process.Init) !void {
     std.debug.assert(arguments.len >= 1);
     var out_buffer: [4096]u8 = undefined;
     var err_buffer: [4096]u8 = undefined;
-    var out_writer = std.Io.File.stdout().writer(init.io, &out_buffer);
-    var err_writer = std.Io.File.stderr().writer(init.io, &err_buffer);
+    // Streaming: both may be one file, and neither may write over what the other wrote.
+    var out_writer = std.Io.File.stdout().writerStreaming(init.io, &out_buffer);
+    var err_writer = std.Io.File.stderr().writerStreaming(init.io, &err_buffer);
     const context: cli.Context = .{
         .io = init.io,
         .arena = arena,
