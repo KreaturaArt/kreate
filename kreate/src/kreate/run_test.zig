@@ -520,6 +520,31 @@ test "a cue marked seen counts as played once, and a `once` cue's rows don't run
     try testing.expectEqualStrings("1 true\n= ran out in a\n", actual);
 }
 
+test "an area marked seen holds its variables' starting values, as a visited one does" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\area a
+        \\    var x = 3
+        \\    cue c
+        \\        | {x}.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    try testing.expectEqual(null, kreate_testing.value_of(story, "a.x"));
+    try story.mark_seen("a");
+    try testing.expectEqual(3, kreate_testing.value_of(story, "a.x").?.whole);
+    const hash = try story.state_hash();
+    var buffer: [4096]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    try story.save_state(&writer);
+    var dropped: [1]Story.Dropped = undefined;
+    _ = try story.load_state(writer.buffered(), &dropped);
+    try testing.expectEqual(hash, try story.state_hash());
+}
+
 test "`@seed_random` seeds every stream, so the same seed rolls the same" {
     try expect_transcript(
         \\area a

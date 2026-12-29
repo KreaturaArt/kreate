@@ -520,6 +520,8 @@ pub const Story = struct {
         switch (entry.kind_of()) {
             .area => if (state.areas[record].visits == 0) {
                 state.areas[record] = .{ .visits = 1, .visit_pick = state.pick };
+                // A visited area's variables hold values (§4.2.5), as after a load.
+                loads.start_area_values(story);
             },
             .cue => if (state.cues[record].count == 0) story.mark_cue(record),
             .option => if (state.options[record].count == 0) {
