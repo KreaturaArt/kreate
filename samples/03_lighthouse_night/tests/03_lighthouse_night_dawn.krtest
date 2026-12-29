@@ -1,0 +1,48 @@
+// 03_lighthouse_night_dawn.krtest: the night that ends with nothing done. After 24 turns
+// the dawn's cue stands before the rooms and stops the story.
+
+start lighthouse
+expect | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+expect | The kitchen.
+expect | Tobin was here.
+expect options: "Ask Tobin about the bell", "Go up to the stairwell", "Take the oil can",
+    "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+pick "Read the logbook"
+expect | I closed the logbook.
+expect | Dawn came grey over the water. The tide was low. In my head:.
+expect | I never found out about: heard_bell, saw_ship, ship_signalling, ship_drifting.
+expect ended
+
+// With the empty set known, `.Clue - known` is every clue, and no last thing was learned.
+// A new visit shows the once-per-visit cue again: with something known, both lines print.
+set known = .heard_bell
+set told = .Tobin
+start lighthouse
+expect | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+expect | Dawn came grey over the water. The tide was rising. In my head: heard_bell, Tobin.
+expect | The last thing I had learned: heard_bell.
+expect | I never found out about: saw_ship, ship_signalling, ship_drifting.
+expect ended

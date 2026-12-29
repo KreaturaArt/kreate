@@ -1,0 +1,64 @@
+// 02_market_days_evenings.krtest: every branch of the evening's `if` / `else if` / `else`
+// rows, and the ending area as a decision table: the first cue whose needs hold.
+
+// A loss: a negative profit, shown through a function as text. On the last day the evening
+// goes to the ending; without a sale it is the poor one.
+set day = 3
+set coins = 19
+set stock = 3
+start evening
+expect | Day 3: 19 coins.
+expect | I had lost one coin.
+expect | I tried not to think about the average.
+expect | Nobody remembered Wren's Spice Stall.
+expect ended
+expect var stock == 3
+
+// The effect made `stock < 3` false, and the `also` line still ran.
+set day = 3
+set coins = 20
+set stock = 2
+set reputation = 1
+start evening
+expect | Day 3: 20 coins.
+expect | I had broken even.
+expect | I tried not to think about the average.
+expect | I bought more spices from the wholesaler.
+expect | I went home with 20 coins and a sore back.
+expect ended
+expect var stock == 3
+
+// Without the spices nothing is bought.
+set day = 3
+set coins = 31
+set stock = 0
+set sells_spice = false
+start evening
+expect | Day 3: 31 coins.
+expect | A good day's work.
+expect | On average I had made 3 a day.
+expect | I went home with 31 coins and a sore back.
+expect ended
+expect var stock == 0
+
+// No coins at all, the function's first text line.
+set coins = 0
+start ending
+expect | I went home with no coins and a sore back.
+expect ended
+
+// Either half of the good ending's `or` is enough.
+set reputation = 3
+set best_buyer = .lady_ash
+start ending
+expect | The fair closed with my name on everyone's lips. Best customer: Lady Ash.
+expect | Bonus for loyalty: 6 coins. (Turns taken: 0.)
+expect | I had barely haggled at all.
+expect ended
+set reputation = 0
+set coins = 40
+start ending
+expect | The fair closed with my name on everyone's lips. Best customer: Lady Ash.
+expect | Bonus for loyalty: 0 coins. (Turns taken: 0.)
+expect | I had barely haggled at all.
+expect ended

@@ -1,0 +1,43 @@
+// 00_showcase.krtest: the showcase plays, not only highlights. A one-file story's tests
+// are given by name (spec §11.2.1): `kreate test 00_showcase.krt tests/00_showcase.krtest`.
+
+seed 3
+
+// The prop's event starts the stall: a tone, @shuffle in a line, @stopping rows, an
+// `if` with an `also` row, a function's text, a routine and an extern routine.
+send enter(gate)
+expect wren: (sharp) | You're late. Spices?
+expect | The stall smelled of saffron.
+expect | You had 20 coins.
+expect | She weighed out 2 measures.
+expect call play_sound("bell")
+expect options: "Saffron, please", "Haggle again"
+expect var asked == true
+
+// The say option's title is printed and glued to the line under it.
+pick "Saffron, please"
+expect | Saffron, please
+expect | , you said.
+expect wren: | Mind the scale.
+expect options: "Walk on {quietly}"
+expect var carrying == .saffron
+expect var coins == 14
+
+// A character's `on near` barks while the menu waits.
+send near(wren)
+expect wren: | Fresh saffron!
+expect options: "Walk on {quietly}"
+
+// `go` with a setting.
+pick "Walk on {quietly}"
+expect | The crowd swirled past, smelling of pepper.
+expect ended
+
+// `on use(.Spice)` takes every item of the enum. The cue is `once`, so its text and its
+// question stay away.
+send use(wren, .clove)
+expect wren: | Mind the scale.
+expect options: "Walk on {quietly}"
+pick "Walk on {quietly}"
+expect | The crowd swirled past, smelling of pepper.
+expect ended

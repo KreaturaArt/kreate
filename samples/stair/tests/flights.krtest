@@ -1,0 +1,122 @@
+// flights.krtest: the rooms and the choices stair.krtest leaves out, on both flights, and
+// an attempt that ended early. Each comment names what a file's header says it covers.
+
+seed 5
+
+// The altar: a random relic but one, named from the data by `@field`.
+level shallows
+start shallows.sunken_chapel
+expect | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+expect options: "Reach into the water (lose 7 HP)", "Pray, and leave the altar alone"
+pick "Reach into the water (lose 7 HP)"
+expect call lose_hp(7)
+expect call give_relic(.salt_charm)
+expect | You come up with the Salt Charm, cold and dripping.
+expect ended
+
+// The mirror pool: the odds grow by 25 with each look and last the attempt.
+start shallows.mirror_pool
+expect | A still pool reflects a ceiling that isn't there.
+expect options: "Look closer", "Leave the pool"
+pick "Look closer"
+expect | Your reflection only stares back.
+expect options: "Look closer", "Leave the pool"
+expect var shallows.pool_looks == 1
+pick "Leave the pool"
+expect ended
+start shallows.mirror_pool
+expect | A still pool reflects a ceiling that isn't there.
+expect options: "Look closer", "Leave the pool"
+pick "Look closer"
+expect | Your reflection only stares back. It looks hungrier.
+expect options: "Look closer", "Leave the pool"
+pick "Look closer"
+expect | Your reflection only stares back. It looks hungrier.
+expect options: "Look closer", "Leave the pool"
+pick "Look closer"
+expect | Your reflection reaches out and hands you a purse.
+expect call gain_gold(50)
+expect ended
+expect var shallows.pool_looks == 4
+
+// A fight lost: the game says so when it resumes the story.
+start shallows.wager_pit
+expect | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+expect options: "'What's the wager?'", "Walk past"
+pick "'What's the wager?'"
+expect | 'What's the wager?'
+expect | 'Fight my brutes. Win, and I double your stake.'
+expect options: "Stake 35 gold and climb down", "Decline"
+pick "Stake 35 gold and climb down"
+expect call pay_gold(35)
+expect wait fight(.pit_brutes)
+set won_fight = false
+resume
+expect | You crawl out of the pit. She keeps the stake.
+expect ended
+
+// Prices scale with the flight, which the game sets.
+set flight = 2
+start shallows.sunken_chapel
+expect | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+expect options: "Reach into the water (lose 8 HP)", "Pray, and leave the altar alone"
+pick "Pray, and leave the altar alone"
+expect call heal(5)
+expect | The water stills. You feel a little warmer.
+expect ended
+
+// The second flight. Without the bell its option isn't offered; the game's picker takes a
+// card.
+level depths
+start depths.bell_room
+expect | Deep under the water a bell tolls, though nothing rings it.
+expect options: "Let the bell take something from you",
+    "Cover your ears and hurry past (lose 3 HP)"
+pick "Let the bell take something from you"
+expect wait choose_card(.remove)
+resume
+expect | The sound fades, and so does one of your cards.
+expect ended
+start depths.bell_room
+expect | Deep under the water a bell tolls, though nothing rings it.
+expect options: "Let the bell take something from you",
+    "Cover your ears and hurry past (lose 3 HP)"
+pick "Cover your ears and hurry past (lose 3 HP)"
+expect call lose_hp(3)
+expect ended
+
+// With the relic, the room behind it opens, and a character of the root speaks there.
+set has_relic(.drowned_bell) = true
+start depths.bell_room
+expect | Deep under the water a bell tolls, though nothing rings it.
+expect | The Drowned Bell at your belt answers it.
+expect options: "Ring your own bell back", "Let the bell take something from you",
+    "Cover your ears and hurry past (lose 3 HP)"
+pick "Ring your own bell back"
+expect | The tolling stops. A door you hadn't seen swings open.
+expect | Beyond the door the stair goes on, dry, down into a place the water never reached.
+expect morrow: (far) | So you found it. Few do.
+expect ended
+
+// The attempt ended on the first flight (event settings). `@reset` sets both flights back,
+// and Morrow offers no purse.
+send happen(.attempt_ended, reached = 1)
+expect ended
+send happen(.attempt_begins)
+expect morrow: (kind) | Mind the steps. The water rises every night.
+expect options: "Take the Lantern Glass", "Take the Salt Charm"
+pick "Take the Salt Charm"
+expect call give_relic(.salt_charm)
+expect ended
+expect var attempts == 1
+expect var flight == 1
+expect var shallows.pool_looks == 0
+expect var depths.hidden_door.below == false
+send happen(.attempt_ended)
+expect ended
+send happen(.attempt_begins)
+expect morrow: (tired) | Down again. Take what you need.
+expect options: "Take the Lantern Glass", "Take the Salt Charm"
+pick "Take the Lantern Glass"
+expect call give_relic(.lantern_glass)
+expect ended

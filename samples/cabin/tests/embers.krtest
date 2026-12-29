@@ -1,0 +1,103 @@
+// embers.krtest: the embers' growing risk, counted cards, and the lines cabin.krtest
+// leaves out. It covers what table.krt's header says; the cast's tones and the tags are
+// checked when the story links.
+
+seed 3
+level table
+
+// The first rest is safe. The game shows its own picker and sets the card; a function
+// counts it in its plural form (`kreate: plural`, `@plural_of`).
+set deck_count(.hare) = 3
+set deck_count(.adder) = 0
+send happen(.reached_embers)
+expect | Three strangers sit around the embers. They eye your deck.
+expect | They seem friendly enough.
+expect options: "Let a card warm itself by the fire", "Walk on"
+pick "Let a card warm itself by the fire"
+expect wait choose_card(.warm)
+set chosen = .hare
+resume
+expect | Hare comes back stronger.
+expect call strengthen(.hare)
+expect | You hold 3 hares now.
+expect options: "Walk on"
+pick "Walk on"
+expect ended
+
+// Back in the same attempt: leaving didn't help, the risk is 40 of 100, then 80. The rolls
+// come from the area's own stream.
+send happen(.reached_embers)
+expect | Three strangers sit around the embers. They eye your deck.
+expect | They seem hungrier than before.
+expect options: "Let a card warm itself by the fire", "Walk on"
+pick "Let a card warm itself by the fire"
+expect wait choose_card(.warm)
+set chosen = .raven
+resume
+expect | Raven comes back stronger.
+expect call strengthen(.raven)
+expect | You hold 1 raven now.
+expect options: "Walk on"
+pick "Walk on"
+expect ended
+send happen(.reached_embers)
+expect | Three strangers sit around the embers. They eye your deck.
+expect | They are starving.
+expect options: "Let a card warm itself by the fire", "Walk on"
+pick "Let a card warm itself by the fire"
+expect wait choose_card(.warm)
+set chosen = .adder
+resume
+expect | The strangers eat Adder. Only the bones are left.
+expect call lose_card(.adder)
+expect | You hold 0 adders now.
+expect options: "Walk on"
+pick "Walk on"
+expect ended
+expect var table.embers_rests == 3
+
+// Two rounds of one attempt: the words come in turn. The last candle is asked from the game.
+send happen(.round_begins)
+expect keeper: (leaning) | My turn first. Always.
+expect wait keeper_places(.adder)
+resume
+expect keeper: (dry) | Adder. Mind its bite.
+expect ended
+set candles_left = 1
+send happen(.round_begins)
+expect keeper: (dry) | My turn. You know the rules by now.
+expect wait keeper_places(.adder)
+resume
+expect keeper: (dry) | Adder. Mind its bite.
+expect keeper: (leaning) | One candle left. I'd play carefully.
+expect ended
+
+// Wick, treated badly, and the same card's words when nothing was lost yet.
+send talk(wick)
+expect wick: (nervous) | You picked me up. Most don't. Most burn me first.
+expect options: "'I'll keep you away from the candle.'", "'You're a card. Cards burn.'"
+pick "'You're a card. Cards burn.'"
+expect | 'You're a card. Cards burn.'
+expect wick: (hurt) | So are you, here. Ask him.
+expect ended
+expect var wick.trust == 0
+send talk(wick)
+expect wick: (nervous) | Is it my turn? It isn't my turn. Good.
+expect ended
+
+// The third attempt: styles show as plain text, and the level is set back.
+set deaths = 2
+send happen(.attempt_begins)
+expect keeper: (dry) | Attempt number 3. I've stopped counting. Almost.
+expect ended
+expect var table.embers_rests == 0
+send happen(.round_begins)
+expect keeper: (leaning) | My turn first. Always.
+expect wait keeper_places(.adder)
+resume
+expect keeper: (dry) | Adder. Mind its bite.
+expect keeper: (leaning) | One candle left. I'd play carefully.
+expect ended
+send talk(wick)
+expect wick: (nervous) | You came back. I remember the last time.
+expect ended

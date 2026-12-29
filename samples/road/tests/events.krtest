@@ -1,0 +1,77 @@
+// events.krtest: every event of the trail and every stop on the map that road.krtest
+// leaves out. Each choice hands one outcome to the core (`apply`), and the titles read
+// their numbers from outcomes.ziggy.
+
+seed 5
+level trail
+
+// The first rest ever has a line of its own, once per profile; barks answer the others.
+send happen(.node_entered, kind = .rest)
+expect cartographer: (warm) | A fire. Rest here, and the road forgets a little of what it took.
+send happen(.node_entered, kind = .rest)
+expect cartographer: (dry) | Mm.
+send happen(.node_entered, kind = .fight)
+expect cartographer: (intrigued) | Cards out. Let's see what you drew.
+send happen(.node_entered, kind = .boss)
+expect cartographer: (dry) | The edge of the map. Nobody draws past it.
+
+// The core says how much gold there is: the toll is greyed, and its pick refused.
+set gold = 14
+start trail.toll_bridge
+expect | A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
+expect options: ~"Pay the toll (15 gold)", "Climb down and wade across (lose 6 HP)"
+pick "Pay the toll (15 gold)"
+expect | You turn out your pockets. The bowl stays empty.
+expect options: ~"Pay the toll (15 gold)", "Climb down and wade across (lose 6 HP)"
+pick "Climb down and wade across (lose 6 HP)"
+expect wait apply(.wade_across)
+resume
+expect | The water is colder than it looked.
+expect ended
+
+// `@event`: a choice ends the event by itself, also one without rows.
+start trail.drowned_shrine
+expect | A shrine stands knee-deep in the tide. A single coin rests on the altar.
+expect options: "Take the coin", "Leave it"
+pick "Take the coin"
+expect wait apply(.take_coin)
+resume
+expect | It is warm, as if someone had just held it.
+expect ended
+start trail.drowned_shrine
+expect | A shrine stands knee-deep in the tide. A single coin rests on the altar.
+expect options: "Take the coin", "Leave it"
+pick "Leave it"
+expect ended
+start trail.campfire
+expect | Embers glow under a ring of stones.
+expect options: "Rest by the fire (heal 12 HP)", "Walk on"
+pick "Rest by the fire (heal 12 HP)"
+expect wait apply(.rest_by_fire)
+resume
+expect ended
+start trail.campfire
+expect | Embers glow under a ring of stones.
+expect options: "Rest by the fire (heal 12 HP)", "Walk on"
+pick "Walk on"
+expect ended
+
+// The core shows its own card picker inside the outcome. A card is sacrificed meanwhile: the
+// bark doesn't stop the event.
+start trail.card_reader
+expect | A stranger at a fold-out table asks to see your deck.
+expect cartographer: (intrigued) | Careful. She reads cards. Sometimes she keeps one.
+expect options: "Let her take one card", "Keep your deck closed"
+pick "Let her take one card"
+expect wait apply(.offer_card)
+send happen(.card_sacrificed, spent = .gull)
+expect cartographer: (intrigued) | You gave one up to play another. I'll draw it as a tiny grave.
+resume
+expect | She slips it into her sleeve. Something heavier lands in your pack.
+expect ended
+start trail.card_reader
+expect | A stranger at a fold-out table asks to see your deck.
+expect cartographer: (intrigued) | Careful. She reads cards. Sometimes she keeps one.
+expect options: "Let her take one card", "Keep your deck closed"
+pick "Keep your deck closed"
+expect ended

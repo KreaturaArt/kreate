@@ -1,0 +1,112 @@
+// 02_market_days.krtest: the three days of the fair, from the first bell to the good
+// ending. Each comment names what the story's header says it covers. `kreate test
+// 02_market_days.krt tests/02_market_days.krtest` runs it in this folder, and kreate's
+// own tests do. The story seeds its streams itself (`@seed_random(42)`).
+
+// Day 1. The first texts of the `if` rows and of `@stopping:`, an extern routine, and the
+// customer as the shuffled area and the `@shuffle:` rows picked it.
+start morning
+expect call play_sound("bell")
+expect | The church bell rang.
+expect | The first morning of the fair. I hung the sign: Wren's Spice Stall.
+expect | The square was still empty.
+expect | Ned the sailor drifted over from the next stall.
+expect options: "Show the saffron", "Offer a discount", "Sell the pepper for 4", "Wait"
+expect var coins == 20
+
+// An option's effects: an item, a price from the data (6 + 1 + @int(0.5 * 2)), and a
+// routine whose text multiplies a decimal and picks plural forms.
+pick "Show the saffron"
+expect | I weighed out 2 measures on the brass scale: 3 ounces.
+expect | 'Saffron,' I said. 'Two measures for 8 coins.'
+expect options: "Offer a discount", "Sell the saffron for 8", "Wait"
+expect var customer.offer == 8
+
+// `@cycle:` rows: a text, the other, and the first again. After more than two picks
+// `@picks_since(customer)` adds a line.
+pick "Wait"
+expect | I said nothing.
+expect options: "Offer a discount", "Sell the saffron for 8", "Wait"
+pick "Wait"
+expect | I rearranged the jars.
+expect | Ned the sailor was starting to lose patience.
+expect options: "Offer a discount", "Sell the saffron for 8", "Wait"
+pick "Wait"
+expect | I said nothing.
+expect | Ned the sailor was starting to lose patience.
+expect options: "Offer a discount", "Sell the saffron for 8", "Wait"
+pick "Sell the saffron for 8"
+expect | Ned the sailor paid and left.
+expect | Lady Ash wandered up to the stall.
+expect options: "Offer a discount", "Sell the pepper for 4", "Wait"
+
+// Sold for 8: the item of the best buyer, a comparison's effect. The next customer is a new
+// visit, whose variables start again.
+expect var best_buyer == .ned
+expect var reputation == 1
+expect var stock == 2
+expect var customer.spice == .pepper
+
+// `@max` keeps the discount above 0, and `@choice_count` lets the wave be offered.
+pick "Offer a discount"
+expect | 'For you? 2 coins.'
+expect options: "Sell the pepper for 2", "Wave Lady Ash on", "Wait"
+expect var customer.offer == 2
+
+// The evening: `profit`, `@floor(average)`, `@min(stock + 1, 5)` with its `also` line, and on
+// an even day the warm morning (`@mod`), a decimal that grew.
+pick "Sell the pepper for 2"
+expect | Lady Ash paid and left.
+expect | Day 1: 30 coins.
+expect | Not bad.
+expect | On average I had made 10 a day.
+expect | I bought more spices from the wholesaler.
+expect call play_sound("bell")
+expect | The church bell rang again.
+expect | Day 2. The sign swung in the breeze.
+expect | A few early stalls were already open.
+expect | It was warm, and people were in a spending mood.
+expect | Pip marched straight up to me.
+expect options: "Wave Pip on", "Wait"
+
+expect var day == 2
+expect var stock == 2
+expect var weather_mood == 0.75
+
+pick "Wave Pip on"
+expect | Pip shrugged and walked off.
+expect | Lady Ash drifted over from the next stall.
+expect options: "Sell the pepper for 5", "Wait"
+
+// The last day: `else if day == market.days`, and `@stopping:` at its last text.
+pick "Sell the pepper for 5"
+expect | Lady Ash paid and left.
+expect | Day 2: 35 coins.
+expect | A good day's work.
+expect | On average I had made 7 a day.
+expect | I bought more spices from the wholesaler.
+expect call play_sound("bell")
+expect | The church bell rang again.
+expect | The last morning. The sign had faded in the sun.
+expect | The square was full before I had even unpacked.
+expect | Ned the sailor wandered up to the stall.
+expect options: "Sell the pepper for 6", "Wait"
+expect var day == 3
+
+pick "Sell the pepper for 6"
+expect | Ned the sailor paid and left.
+expect | Lady Ash marched straight up to me.
+expect options: "Sell the pepper for 6", "Wait"
+
+// The good ending: a recursive function (`triangle`) and `@turns()`.
+pick "Sell the pepper for 6"
+expect | Lady Ash paid and left.
+expect | Day 3: 47 coins.
+expect | A good day's work.
+expect | On average I had made 9 a day.
+expect | I bought more spices from the wholesaler.
+expect | The fair closed with my name on everyone's lips. Best customer: Ned the sailor.
+expect | Bonus for loyalty: 15 coins. (Turns taken: 11.)
+expect | I had barely haggled at all.
+expect ended
+expect var day == 4

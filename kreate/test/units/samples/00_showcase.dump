@@ -1,6 +1,6 @@
 unit "00_showcase.krt"
-source 2133 bytes, hash 0x1fe48338d8d1e2ab
-strings 66
+source 2163 bytes, hash 0xb5912b13f497b386
+strings 67
   0 ""
   1 "00_showcase.krt"
   2 "Spice"
@@ -56,18 +56,19 @@ strings 66
   52 "Saffron again"
   53 "You had "
   54 "Saffron, please"
-  55 "Haggle "
-  56 "again"
-  57 "Not with empty pockets."
-  58 "? Saffron, please\\"
-  59 "Walk on {quietly}"
-  60 "bell"
-  61 "? Walk on \\{quietly\\}"
-  62 "The crowd swirled past"
-  63 ", smelling of pepper"
-  64 "Fresh saffron!"
-  65 "A two-minute scene for the syntax highlighting sample."
-positions 105
+  55 ", you said."
+  56 "Haggle "
+  57 "again"
+  58 "Not with empty pockets."
+  59 "? Saffron, please\\"
+  60 "Walk on {quietly}"
+  61 "bell"
+  62 "? Walk on \\{quietly\\}"
+  63 "The crowd swirled past"
+  64 ", smelling of pepper"
+  65 "Fresh saffron!"
+  66 "A two-minute scene for the syntax highlighting sample."
+positions 106
   0 7:6 @269
   1 7:13 @276
   2 7:23 @286
@@ -94,12 +95,12 @@ positions 105
   23 41:6 @1041
   24 42:9 @1055
   25 44:9 @1091
-  26 58:16 @1602
-  27 69:6 @1902
-  28 70:9 @1926
-  29 71:9 @1949
-  30 76:6 @2057
-  31 77:9 @2076
+  26 59:16 @1632
+  27 70:6 @1932
+  28 71:9 @1956
+  29 72:9 @1979
+  30 77:6 @2087
+  31 78:9 @2106
   32 9:13 @349
   33 13:39 @436
   34 16:8 @489
@@ -130,23 +131,23 @@ positions 105
   59 51:30 @1414
   60 52:9 @1438
   61 53:9 @1455
-  62 56:17 @1537
-  63 56:25 @1545
-  64 57:17 @1567
-  65 57:28 @1578
-  66 58:42 @1628
-  67 59:23 @1667
-  68 60:23 @1699
-  69 61:17 @1747
-  70 61:25 @1755
-  71 64:16 @1829
-  72 64:29 @1842
-  73 64:23 @1836
-  74 65:14 @1864
-  75 70:15 @1932
-  76 72:37 @1991
-  77 72:44 @1998
-  78 78:9 @2089
+  62 57:17 @1567
+  63 57:25 @1575
+  64 58:17 @1597
+  65 58:28 @1608
+  66 59:42 @1658
+  67 60:23 @1697
+  68 61:23 @1729
+  69 62:17 @1777
+  70 62:25 @1785
+  71 65:16 @1859
+  72 65:29 @1872
+  73 65:23 @1866
+  74 66:14 @1894
+  75 71:15 @1962
+  76 73:37 @2021
+  77 73:44 @2028
+  78 79:9 @2119
   79 4:1 @179
   80 4:1 @179
   81 16:16 @497
@@ -162,17 +163,18 @@ positions 105
   91 48:15 @1266
   92 49:42 @1324
   93 55:17 @1502
-  94 58:29 @1615
-  95 60:29 @1705
-  96 54:9 @1482
-  97 55:13 @1498
-  98 58:13 @1599
-  99 59:17 @1661
-  100 63:12 @1792
-  101 63:9 @1789
-  102 72:9 @1963
-  103 78:15 @2095
-  104 5:1 @204
+  94 56:17 @1537
+  95 59:29 @1645
+  96 61:29 @1735
+  97 54:9 @1482
+  98 55:13 @1498
+  99 59:13 @1629
+  100 60:17 @1691
+  101 64:12 @1822
+  102 64:9 @1819
+  103 73:9 @1993
+  104 79:15 @2125
+  105 5:1 @204
 diagnostics 0, 0 dropped
 declarations 32
   0 enum "Spice" in folder at 7:6
@@ -201,12 +203,12 @@ declarations 32
   23 area "stall" in folder at 41:6
   24 variable "offer" in 23 at 42:9
   25 cue "greet" in 23 at 44:9
-  26 option "haggle" in 23 at 58:16
-  27 area "square" in folder at 69:6
-  28 variable "who" in 27 at 70:9
-  29 cue "noise" in 27 at 71:9
-  30 area "crowd" in folder at 76:6
-  31 cue "call" in 30 at 77:9
+  26 option "haggle" in 23 at 59:16
+  27 area "square" in folder at 70:6
+  28 variable "who" in 27 at 71:9
+  29 cue "noise" in 27 at 72:9
+  30 area "crowd" in folder at 77:6
+  31 cue "call" in 30 at 78:9
 references 47
   0 value "start_coins" from folder at 9:13
   1 value "spice" from 8 at 13:39
@@ -238,29 +240,29 @@ references 47
   27 item "pepper" from 23 at 51:30
   28 use "weigh" from 23, 1 arguments at 52:9
   29 use "play_sound" from 23, 1 arguments at 53:9
-  30 target "coins" from 23 at 56:17
-  31 value "offer" from 23 at 56:25
-  32 target "carrying" from 23 at 57:17
-  33 item "saffron" from 23 at 57:28
-  34 value "asked" from 23 at 58:42
-  35 value "coins" from 23 at 59:23
-  36 speaker "wren" from 23 at 60:23
-  37 target "offer" from 23 at 61:17
-  38 value "offer" from 23 at 61:25
-  39 go "square" from 23 at 64:16
-  40 item "pepper" from 23 at 64:29
-  41 setting "who" from 23, of 39 at 64:23
-  42 with "wren"."aside" from 23 at 65:14
-  43 item "saffron" from 27 at 70:15
-  44 value "who" from 27 at 72:37
-  45 item "pepper" from 27 at 72:44
-  46 speaker "wren" from 30 at 78:9
+  30 target "coins" from 23 at 57:17
+  31 value "offer" from 23 at 57:25
+  32 target "carrying" from 23 at 58:17
+  33 item "saffron" from 23 at 58:28
+  34 value "asked" from 23 at 59:42
+  35 value "coins" from 23 at 60:23
+  36 speaker "wren" from 23 at 61:23
+  37 target "offer" from 23 at 62:17
+  38 value "offer" from 23 at 62:25
+  39 go "square" from 23 at 65:16
+  40 item "pepper" from 23 at 65:29
+  41 setting "who" from 23, of 39 at 65:23
+  42 with "wren"."aside" from 23 at 66:14
+  43 item "saffron" from 27 at 71:15
+  44 value "who" from 27 at 73:37
+  45 item "pepper" from 27 at 73:44
+  46 speaker "wren" from 30 at 79:9
 variables 5
   0 decl 5 "coins" value code 1+1
   1 decl 6 "carrying" value code 2+1
   2 decl 7 "asked" value code 3+1
   3 decl 24 "offer" value code 24+2
-  4 decl 28 "who" value code 79+1
+  4 decl 28 "who" value code 80+1
 enums 1
   0 decl 0 "Spice" items 0+3
 items 3
@@ -279,13 +281,13 @@ routines 2
   1 decl 14 "play_sound" extern parameters 1
 cues 4
   0 decl 22 "aside" again side conditions 0+0 offers 0+0 rows code 23+1
-  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 45+31
-  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 83+1
-  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 84+1
+  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 46+31
+  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 84+1
+  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 85+1
 options 3
-  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+8
-  1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12 refusal code 40+1 rows code 41+4
-  2 unnamed at 63:9 title conditions 0+0 title message 14 source "? Walk on \\{quietly\\}" rows code 76+3
+  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+9
+  1 decl 26 "haggle" at 59:13 again title refusal conditions 0+1 title message 13 refusal code 41+1 rows code 42+4
+  2 unnamed at 64:9 title conditions 0+0 title message 15 source "? Walk on \\{quietly\\}" rows code 77+3
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -294,7 +296,7 @@ offers 4
   2 option 2
   3 join 42
 conditions 1
-  0 wants at 59:17 expression code 37+3
+  0 wants at 60:17 expression code 38+3
 areas 3
   0 decl 23 "stall" variables 3+1 cues 1+1
   1 decl 27 "square" shuffle variables 4+1 cues 2+1
@@ -317,7 +319,7 @@ story tags 1
   0 at 4:1 text message 0
 story notes 1
   0 at 5:1 "A two-minute scene for the syntax highlighting sample."
-messages 17
+messages 18
   0 tag at 4:1 pieces 0+1 tags 0+0 notes 0+0
   1 text at 16:16 pieces 1+1 tags 0+0 notes 0+0
   2 text at 17:11 pieces 2+7 tags 0+0 notes 0+0
@@ -330,12 +332,13 @@ messages 17
   9 text at 48:15 pieces 31+2 tags 0+0 notes 0+0
   10 text at 49:42 pieces 33+4 tags 0+0 notes 0+0
   11 title at 55:17 pieces 37+2 tags 0+0 notes 0+0
-  12 title at 58:29 pieces 39+5 tags 0+0 notes 0+0
-  13 text at 60:29 speaker 36 pieces 44+1 tags 0+0 notes 0+0
-  14 title at 63:12 pieces 45+1 tags 0+0 notes 0+0
-  15 text at 72:9 pieces 46+5 tags 0+0 notes 0+0
-  16 text at 78:15 speaker 46 pieces 51+1 tags 0+0 notes 0+0
-message pieces 52
+  12 text at 56:17 pieces 39+1 tags 0+0 notes 0+0
+  13 title at 59:29 pieces 40+5 tags 0+0 notes 0+0
+  14 text at 61:29 speaker 36 pieces 45+1 tags 0+0 notes 0+0
+  15 title at 64:12 pieces 46+1 tags 0+0 notes 0+0
+  16 text at 73:9 pieces 47+5 tags 0+0 notes 0+0
+  17 text at 79:15 speaker 46 pieces 52+1 tags 0+0 notes 0+0
+message pieces 53
   0 text "title: Saffron at Dusk"
   1 text "no coins"
   2 form_builtin @plural 1 code 13+1
@@ -375,25 +378,26 @@ message pieces 52
   36 text "."
   37 text "Saffron, please"
   38 glue
-  39 text "Haggle "
-  40 form_if code 28+1
-  41 text "again"
-  42 separator
-  43 close
-  44 text "Not with empty pockets."
-  45 text "Walk on {quietly}"
-  46 text "The crowd swirled past"
-  47 form_if code 80+3
-  48 text ", smelling of pepper"
-  49 close
-  50 text "."
-  51 text "Fresh saffron!"
+  39 text ", you said."
+  40 text "Haggle "
+  41 form_if code 28+1
+  42 text "again"
+  43 separator
+  44 close
+  45 text "Not with empty pockets."
+  46 text "Walk on {quietly}"
+  47 text "The crowd swirled past"
+  48 form_if code 81+3
+  49 text ", smelling of pepper"
+  50 close
+  51 text "."
+  52 text "Fresh saffron!"
 notes 1
   0 "Sharp and quick; she sells spices."
 variation sites 2
   0 @shuffle choices 3 holder decl 25 "greet"
   1 @stopping choices 2 holder decl 25 "greet"
-code 85
+code 86
   0 integer 20
   1 load 0 start_coins
   2 set 0
@@ -423,59 +427,60 @@ code 85
   26 load 24 coins
   27 call 23 coin_text
   28 load 34 asked
-  29 load 30 coins
-  30 load 31 offer
-  31 subtract
-  32 store 30 coins
-  33 load 32 carrying
-  34 load 33 saffron
-  35 add
-  36 store 32 carrying
-  37 load 35 coins
-  38 integer 1
-  39 greater
-  40 say 13
-  41 load 38 offer
-  42 integer 1
-  43 subtract
-  44 store 37 offer
-  45 tag 6
-  46 say 7
-  47 vary 1
-  48 jump to 51
-  49 jump to 53
-  50 jump to 55
-  51 say 8
-  52 jump to 55
-  53 say 9
-  54 jump to 55
-  55 load 20 coins
-  56 load 21 offer
-  57 greater_equal
-  58 jump_if_false_or_pop to 61
-  59 load 22 asked
-  60 not
-  61 jump_if_false to 66
-  62 say 10
-  63 true
-  64 store 25 asked
-  65 jump to 71
-  66 load 26 carrying
-  67 load 27 pepper
-  68 has
-  69 jump_if_false to 71
-  70 finish
-  71 integer 2
-  72 run 28 weigh
-  73 text "bell"
-  74 run 29 play_sound
-  75 ask 0
-  76 load 40 pepper
-  77 setting 41 who
-  78 go 39 square
-  79 load 43 saffron
-  80 load 44 who
-  81 load 45 pepper
-  82 equal
-  83 say 15
+  29 say 12
+  30 load 30 coins
+  31 load 31 offer
+  32 subtract
+  33 store 30 coins
+  34 load 32 carrying
+  35 load 33 saffron
+  36 add
+  37 store 32 carrying
+  38 load 35 coins
+  39 integer 1
+  40 greater
+  41 say 14
+  42 load 38 offer
+  43 integer 1
+  44 subtract
+  45 store 37 offer
+  46 tag 6
+  47 say 7
+  48 vary 1
+  49 jump to 52
+  50 jump to 54
+  51 jump to 56
+  52 say 8
+  53 jump to 56
+  54 say 9
+  55 jump to 56
+  56 load 20 coins
+  57 load 21 offer
+  58 greater_equal
+  59 jump_if_false_or_pop to 62
+  60 load 22 asked
+  61 not
+  62 jump_if_false to 67
+  63 say 10
+  64 true
+  65 store 25 asked
+  66 jump to 72
+  67 load 26 carrying
+  68 load 27 pepper
+  69 has
+  70 jump_if_false to 72
+  71 finish
+  72 integer 2
+  73 run 28 weigh
+  74 text "bell"
+  75 run 29 play_sound
+  76 ask 0
+  77 load 40 pepper
+  78 setting 41 who
+  79 go 39 square
+  80 load 43 saffron
+  81 load 44 who
+  82 load 45 pepper
+  83 equal
   84 say 16
+  85 say 17

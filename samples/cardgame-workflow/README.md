@@ -247,7 +247,7 @@ switch (game.console.poll()) {
 A writer connects with `nc 127.0.0.1 4747`. The core answers the externs and pays the
 ferryman for real:
 
-```
+```text
 kreate: the console of 'story', 'help' lists the commands
 start map.ferry
 ok

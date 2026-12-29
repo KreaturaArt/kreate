@@ -30,20 +30,20 @@ references 47
     51:30 item .pepper -> item 2
     52:9 use weigh -> routine 12
     53:9 use play_sound -> routine 14
-    56:17 target coins -> variable 5
-    56:25 value offer -> variable 24
-    57:17 target carrying -> variable 6
-    57:28 item .saffron -> item 1
-    58:42 value asked -> variable 7
-    59:23 value coins -> variable 5
-    60:23 speaker wren -> character 18
-    61:17 target offer -> variable 24
-    61:25 value offer -> variable 24
-    64:16 go square -> area 27
-    64:29 item .pepper -> item 2
-    64:23 setting who -> variable 28
-    65:14 with wren.aside -> cue 22
-    70:15 item .saffron -> item 1
-    72:37 value who -> variable 28
-    72:44 item .pepper -> item 2
-    78:9 speaker wren -> character 18
+    57:17 target coins -> variable 5
+    57:25 value offer -> variable 24
+    58:17 target carrying -> variable 6
+    58:28 item .saffron -> item 1
+    59:42 value asked -> variable 7
+    60:23 value coins -> variable 5
+    61:23 speaker wren -> character 18
+    62:17 target offer -> variable 24
+    62:25 value offer -> variable 24
+    65:16 go square -> area 27
+    65:29 item .pepper -> item 2
+    65:23 setting who -> variable 28
+    66:14 with wren.aside -> cue 22
+    71:15 item .saffron -> item 1
+    73:37 value who -> variable 28
+    73:44 item .pepper -> item 2
+    79:9 speaker wren -> character 18

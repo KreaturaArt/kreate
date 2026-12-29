@@ -1,0 +1,107 @@
+// 01_last_ferry.krtest: the whole crossing, the pier first. Each comment names what the
+// story's header says it covers. kreate's own tests run it, as `kreate test` does:
+// `kreate test 01_last_ferry.krt tests/01_last_ferry.krtest`.
+
+seed 5
+
+// Text lines, the cues of an area in order, and an inline @shuffle.
+start harbour
+expect | The wind came off the water in long, cold breaths.
+expect | The last ferry of the day rocked at the end of the pier, horn sighing.
+expect | A clerk sat behind the glass of the ticket booth.
+expect options: "Knock on the glass", "Walk along the pier first"
+
+// `go` to the pier, whose `look` cue has no text, only options.
+pick "Walk along the pier first"
+expect | The planks were slick. Somewhere below, the sea talked to itself.
+expect options: "Watch the gulls", "Listen to the sea"
+
+// `do … again` comes back while its needs hold, and @stopping steps on to its last text.
+pick "Listen to the sea"
+expect | The water slapped the pilings.
+expect options: "Watch the gulls", "Listen to the sea"
+pick "Listen to the sea"
+expect | Slap. Slap.
+expect options: "Watch the gulls", "Listen to the sea"
+pick "Listen to the sea"
+expect | The rhythm never changed.
+expect options: "Watch the gulls"
+
+// `once`: the gulls are watched one time in the story. With nothing left to offer, the
+// fallback option without a title is taken by itself: back to the harbour, a new visit. Its
+// passage is `once` and stays away; the booth's text is `again`, and an `if` in the line
+// reads how often it played. The walk is used up, and the gulls (a history) unlock a
+// question (a conditional option).
+pick "Watch the gulls"
+expect | Three gulls stood in a row, facing the boat.
+expect | There was nothing more to see out here.
+expect | A clerk sat behind the glass of the ticket booth, still.
+expect options: "Knock on the glass", "Ask the clerk about the gulls"
+
+expect var pier.gulls == true
+
+pick "Ask the clerk about the gulls"
+expect | 'They know when the boat leaves,' she said. 'Better than the timetable does.'
+expect | A clerk sat behind the glass of the ticket booth, still.
+expect options: "Knock on the glass"
+pick "Knock on the glass"
+expect | I knocked. The clerk looked up from the same crossword.
+expect | 'One crossing?' she said, not quite a question.
+expect options: "'One ticket.'", "'Is it always this empty?'", "'The gulls seem restless.'"
+
+// `say … once` prints its title too, and its answer brings the question back.
+pick "'The gulls seem restless.'"
+expect | 'The gulls seem restless.'
+expect | 'They always are,' she said, 'before the last boat.'
+expect | 'One crossing?' she said, not quite a question.
+expect options: "'One ticket.'", "'Is it always this empty?'"
+pick "'Is it always this empty?'"
+expect | 'Is it always this empty?'
+expect | 'Only in winter. And autumn. And most of spring.'
+expect | 'One crossing?' she said, not quite a question.
+expect options: "'One ticket.'"
+
+// A `do` prints its own text, not its title. The question nested in it is asked in place;
+// both options' lines glue to the row after `end ask`, where the two branches gather. The
+// gangway reads the pier's histories in an inline `if`, and has an inline @cycle.
+pick "'One ticket.'"
+expect | 'One ticket,' I said, 'to the island.'
+expect | 'Return?'
+expect options: "'No.' ", "'I don't know yet.'"
+pick "'I don't know yet.'"
+expect | 'I don't know yet.'
+expect | 'Nobody does,' she said, and
+expect | slid a paper ticket under the glass.
+expect | The ticket was still warm from the printer.
+expect | I had seen enough of the pier. The gangway creaked under my feet.
+expect | Behind me, the gulls lifted off all at once.
+expect options: "Stand at the rail", "Go below"
+expect var clerk.ticket == true
+
+// The gangway is `once`; "Go below" is back with the new visit, and `@times(rail) > 1` offers
+// the island.
+pick "Go below"
+expect | The cabin smelled of diesel and wet wool. A few passengers dozed.
+expect options: "Sit down", "Go back up"
+pick "Go back up"
+expect options: "Stand at the rail", "Go below", "Watch the island come closer"
+
+pick "Stand at the rail"
+expect | The mainland shrank to a line of lights.
+expect options: "Go below", "Watch the island come closer"
+pick "Go below"
+expect | The cabin smelled of diesel and wet wool. A few passengers dozed.
+expect options: "Sit down"
+
+// "Go back up" was `once`. The text after the glue is the branch for a ticket and a crossing
+// watched to its end (`@times(boarding.rail) > 2`).
+pick "Sit down"
+expect | I sat, and must have slept.
+expect | The engines dropped to a murmur.
+expect | I had watched the whole crossing.
+expect | The ferry bumped against the island pier.
+expect options: "Step ashore", "Stay on board"
+
+pick "Stay on board"
+expect | The crew didn't ask. Nobody ever did.
+expect ended

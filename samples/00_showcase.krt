@@ -53,6 +53,7 @@ area stall
         play_sound("bell")
         ask
             say ? Saffron, please\
+                | , you said.
                 coins - offer
                 carrying + .saffron
             do haggle again ? Haggle {if asked: again / }

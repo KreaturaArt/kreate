@@ -24,6 +24,7 @@
 //         trail/                 namespace `trail`, scene trail.tscn: one run's events
 //             trail.krt
 //         tests/road.krtest      a run, an event, a sacrifice, a loss and the next run
+//         tests/events.krtest    the other events and stops
 //
 // The core sends its moments with settings: `happen(.node_entered, kind = .rest)`,
 // `happen(.card_sacrificed, spent = .eel)`. The story answers with barks, which

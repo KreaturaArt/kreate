@@ -20,7 +20,7 @@
 //         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
 //         table/                 namespace `table`, scene table.tscn: one attempt
 //             table.krt          the board's openings and the embers
-//         tests/cabin.krtest     two attempts, a loss between them
+//         tests/                 two attempts with a loss between them; the embers
 //
 // The root is the profile: what the Keeper remembers across attempts. The level
 // `table` is one attempt: `@reset(table)` sets it back when a new one begins. A

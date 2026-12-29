@@ -1,0 +1,21 @@
+// 00_showcase_empty_pockets.krtest: an option shown greyed, and its refusal.
+
+seed 3
+set coins = 1
+start stall
+expect wren: (sharp) | You're late. Spices?
+expect | The stall smelled of saffron.
+expect | She weighed out 2 measures.
+expect call play_sound("bell")
+expect options: "Saffron, please", ~"Haggle"
+
+// `wants`: a pick of the greyed option plays its `else:` row alone, and the menu stays.
+pick "Haggle"
+expect wren: | Not with empty pockets.
+expect options: "Saffron, please", ~"Haggle"
+pick "Saffron, please"
+expect | Saffron, please
+expect | , you said.
+expect wren: | Mind the scale.
+expect options: "Walk on {quietly}"
+expect var coins == -5

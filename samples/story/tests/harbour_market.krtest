@@ -1,0 +1,228 @@
+// harbour_market.krtest: the harbour, the market, and what the fair remembers of both.
+// The fair's own evening is lantern_fair.krtest. Each comment names what a file's
+// header says it covers.
+
+seed 7
+
+// harbour.krt: `on talk` starts Mara's conversation; the greeting reads the visit count.
+level harbour
+send talk(harbour.mara)
+expect harbour.mara: (stern) | You're late.
+expect | You count your purse: 7 coins.
+expect options: "Ask about the ferry", "Pay the fare", "Leave"
+
+// The question asked in place, and a variable of the character.
+pick "Ask about the ferry"
+expect harbour.mara: | Leaves at dusk.
+expect options: "Can I come along?", "Never mind."
+pick "Can I come along?"
+expect harbour.mara: (warm) | If you pay.
+expect harbour.mara: | Think on it.
+expect options: "Pay the fare", "Leave"
+expect var harbour.mara.trust == 1
+
+// Three option lifetimes. `once` with `needs`: the fare; one that isn't affordable or
+// earned isn't offered. The rows read `trust`.
+pick "Pay the fare"
+expect harbour.mara: | Aboard, then.
+expect harbour.mara: (warm) | Glad it's you.
+expect options: "Show the gull feather", "Leave"
+expect var coins == 2
+expect var harbour.mara.trust == 2
+expect var harbour.talk_mara.bought_ticket == true
+pick "Show the gull feather"
+expect harbour.mara: | My brother's. Keep it.
+expect options: "Leave"
+
+// `@picks_since(talk_mara)`: more than two picks, and `finish`.
+pick "Leave"
+expect harbour.mara: | Finally.
+expect ended
+
+// The second conversation. Pip's side cue joins from pip.krt; the ferry question is back,
+// the fare and the feather are used up. `{@stopping: …}` in a line, on an `again` option.
+send talk(harbour.mara)
+expect harbour.mara: | Back again?
+expect | You count your purse: 2 coins.
+expect | Pip is fishing off the pier.
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+pick "Wave at Pip"
+expect harbour.pip: (cheerful) | Hiya!
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+pick "Wave at Pip"
+expect harbour.pip: (cheerful) | Hiya again!
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+pick "Wave at Pip"
+expect harbour.pip: (cheerful) | …
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+expect var harbour.pip.wave == true
+pick "Ask about the ferry"
+expect harbour.mara: | Leaves at dusk.
+expect options: "Can I come along?", "Never mind."
+pick "Never mind."
+expect harbour.mara: | Think on it.
+expect options: "Wave at Pip", "Leave"
+pick "Leave"
+expect harbour.mara: | Finally.
+expect ended
+send talk(harbour.mara)
+expect harbour.mara: | Back again?
+expect | You count your purse: 2 coins.
+expect | Pip is fishing off the pier.
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+pick "Leave"
+expect harbour.mara: | Already?
+expect ended
+send talk(harbour.mara)
+expect harbour.mara: (tired) | You again. Every day, you.
+expect | You count your purse: 2 coins.
+expect | Pip is fishing off the pier.
+expect options: "Ask about the ferry", "Wave at Pip", "Leave"
+pick "Leave"
+expect harbour.mara: | Already?
+expect ended
+
+// Pip has no `on talk` of his own.
+send talk(harbour.pip)
+
+// market.krt: a prop's `on enter`. The standoff steps aside while the feud is small, so
+// the square answers: three speakers, `@shuffle:` rows, and Pip's side cue from another level.
+level market
+send enter(market.gate)
+expect | The market was all noise: carts, gulls and a hundred bargains at once.
+expect | Somebody's dog had stolen a sausage and looked very proud of it.
+expect | Across the aisle, the spice seller and the fishmonger were at it already.
+expect market.wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+expect market.oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+expect market.wren: (sharp) | The fish were here first because nobody else could stand the smell.
+expect market.oskar: (laughing) | Hear that? She counts my customers.
+expect | At the bread stall, an old woman dusted the flour off her hands.
+expect market.hilde: (dry) | Every morning. Like two gulls over one crust.
+expect | Pip was weaving through the crowd, his pockets bulging.
+expect options: "Ask Pip for a tip", "Look around", "Leave the market"
+expect var market.feud == 1
+pick "Ask Pip for a tip"
+expect harbour.pip: (cheerful) | Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+expect options: "Look around", "Leave the market"
+pick "Look around"
+expect ended
+
+// A bark, and a price function with a per-visit count.
+send near(market.oskar)
+expect market.oskar: (laughing) | Cod as long as your arm!
+set coins = 20
+send talk(market.wren)
+expect market.wren: | Pepper, saffron, cinnamon! Smell that.
+expect options: "Buy pepper for 5 coins", "Haggle", "Back to the square"
+pick "Haggle"
+expect market.wren: (sharp) | 3 coins, then. And I'm being generous.
+expect options: "Buy pepper for 3 coins", "Haggle", "Back to the square"
+pick "Haggle"
+expect market.wren: (sharp) | 1 coin, then. And I'm being generous.
+expect options: "Buy pepper for 1 coin", "Back to the square"
+pick "Buy pepper for 1 coin"
+expect call give(.pepper)
+expect market.wren: (warm) | Mind your nose on the way home.
+expect options: "Buy pepper for 1 coin", "Back to the square"
+expect var carrying == .pepper + .ribbon
+pick "Back to the square"
+expect ended
+
+// Another character's history: Oskar smells the pepper, Wren the herring.
+send talk(market.oskar)
+expect market.oskar: (booming) | Herring! Cod! Eel, if you're brave!
+expect market.oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+expect options: "Buy a herring for 2 coins", "Back to the square"
+expect var market.feud == 2
+pick "Buy a herring for 2 coins"
+expect call give(.herring)
+expect market.oskar: | Wrapped in yesterday's news. Enjoy.
+expect options: "Buy a herring for 2 coins", "Back to the square"
+pick "Back to the square"
+expect ended
+
+// `use` answers one item of an enum.
+send use(market.wren, .herring)
+expect market.wren: (disgusted) | Get that fish away from my saffron!
+expect ended
+expect var market.feud == 3
+send use(market.wren, .roll)
+
+// `on talk: standoff or oskar_stall`: the standoff is ready, whoever is talked to. The
+// answer is asked in place, and Hilde's rows after it are the gather.
+send talk(market.oskar)
+expect | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+expect market.wren: (sharp) | You've bought from both of us. So say it.
+expect market.oskar: (booming) | Go on. Whose stall is the better one?
+expect options: "Side with Wren", "Side with Oskar", "Stay out of it"
+pick "Side with Wren"
+expect market.oskar: (sulking) | Fine. See if she'll fillet your supper.
+expect | Old Hilde pushed between them with a tray of buns.
+expect market.hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+expect ended
+expect var market.sided == .wren
+expect var market.feud == 0
+
+// Its outcome stays: greetings, and which barks Oskar still calls.
+send talk(market.oskar)
+expect market.oskar: (sulking) | Wren's champion. What do you want?
+expect options: "Buy a herring for 2 coins", "Back to the square"
+pick "Back to the square"
+expect ended
+send near(market.oskar)
+expect market.oskar: (sulking) | Herring. For some people.
+send talk(market.wren)
+expect market.wren: (warm) | There's my champion. Pepper for you?
+expect market.wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
+expect options: "Buy pepper for 5 coins", "Haggle", "Back to the square"
+pick "Back to the square"
+expect ended
+
+// Hilde: an inline `@stopping`, and an option per visit whose `@cycle` moves on.
+send talk(market.hilde)
+expect market.hilde: (warm) | Good morning, young one. Mind the step.
+expect options: "Ask Hilde what's new", "Buy a roll for 1 coin", "Back to the square"
+pick "Ask Hilde what's new"
+expect market.hilde: (dry) | The cooper's cat has had kittens again.
+expect options: "Buy a roll for 1 coin", "Back to the square"
+pick "Buy a roll for 1 coin"
+expect call give(.roll)
+expect market.hilde: (warm) | Still warm. Eat it before the gulls do.
+expect options: "Buy a roll for 1 coin", "Back to the square"
+pick "Back to the square"
+expect ended
+send talk(market.hilde)
+expect market.hilde: (warm) | Back again? The rye is still warm.
+expect options: "Ask Hilde what's new", "Buy a roll for 1 coin", "Back to the square"
+pick "Ask Hilde what's new"
+expect market.hilde: (dry) | Wren has raised her prices. Again.
+expect options: "Buy a roll for 1 coin", "Back to the square"
+pick "Back to the square"
+expect ended
+
+// Out through the gate: an extern routine without rows.
+send enter(market.gate)
+expect | The market was all noise: carts, gulls and a hundred bargains at once.
+expect | Two women were arguing over the price of eggs.
+expect | Pip was weaving through the crowd, his pockets bulging.
+expect options: "Look around", "Leave the market"
+pick "Leave the market"
+expect | You slipped out past the bread carts.
+expect call market.leave_market()
+expect ended
+
+// fair.krt answers for Pip and Wren while its level is loaded, and remembers the tip and
+// the side taken. A herring held out to Wren is unanswered there.
+level fair
+send talk(harbour.pip)
+expect harbour.pip: (eager) | You took my tip about Hilde's rolls! Were they good?
+expect options: "Give Pip your ribbon", "Say goodbye"
+pick "Give Pip your ribbon"
+expect call take(.ribbon)
+expect harbour.pip: (shy) | It's not a lantern. But it's red.
+expect ended
+expect var carrying == .pepper + .herring + .roll
+send talk(market.wren)
+expect market.wren: (warm) | My friend from the market. Buy me a lantern and we're even.
+expect ended
+send use(market.wren, .herring)

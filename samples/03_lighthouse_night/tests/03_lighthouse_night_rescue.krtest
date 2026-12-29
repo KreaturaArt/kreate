@@ -1,0 +1,151 @@
+// 03_lighthouse_night_rescue.krtest: the whole night, from the kitchen to the ship that
+// turns away. Each comment names what the story's header says it covers. `kreate test
+// 03_lighthouse_night.krt tests/03_lighthouse_night_rescue.krtest` runs it in this folder,
+// and kreate's own tests do. The story seeds its streams itself (`@seed_random(7)`), so
+// Mara and Tobin walk the same way each time.
+
+// The first step: no turn yet, so nobody moved. A room's cue joins side cues: the company's
+// text, Tobin's options and the exits, before the room's own options. There is no room
+// below the kitchen (`@item` past the enum gives []), so only one exit is offered.
+start lighthouse
+expect | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+expect | The kitchen.
+expect | Tobin was here.
+expect options: "Ask Tobin about the bell", "Go up to the stairwell", "Take the oil can",
+    "Read the logbook"
+expect var tide == .low
+expect var carrying == .matches
+
+// `again` keeps an option for good; `@stopping:` rows step on. The tide turns once a pick,
+// and `tide >= .high` adds to the kitchen's text.
+pick "Read the logbook"
+expect | Mara's hand: lamp lit at dusk, every night for eleven years.
+expect | The kitchen.
+expect options: "Go up to the stairwell", "Take the oil can", "Read the logbook"
+expect var tide == .rising
+pick "Read the logbook"
+expect | Tonight's entry was blank.
+expect | The kitchen, loud with rain against the shutters.
+expect options: "Go up to the stairwell", "Take the oil can", "Read the logbook"
+expect var tide == .high
+pick "Read the logbook"
+expect | I closed the logbook.
+expect | The kitchen, loud with rain against the shutters.
+expect options: "Go up to the stairwell", "Take the oil can", "Read the logbook"
+expect var tide == .falling
+
+// Item effects: out of one set and into another. The option shows once in the story, and
+// after the falling tide comes the low one (`@mod`).
+pick "Take the oil can"
+expect | It sloshed, half full.
+expect | The kitchen.
+expect options: "Go up to the stairwell", "Read the logbook"
+expect var carrying == .matches + .oil_can
+expect var kitchen_holds == .logbook
+expect var tide == .low
+
+// The room is a variable, one item up.
+pick "Go up to the stairwell"
+expect | The stairs wound up into the dark.
+expect | Tobin was here.
+expect options: "Ask Tobin about the bell", "Show Tobin what I was carrying",
+    "Go up to the lamp room", "Go down to the kitchen", "Listen"
+expect var here == .stairs
+
+// `once`, and its history is read later, by Tobin.
+pick "Listen"
+expect | Under the wind, faintly: a bell. Out at sea.
+expect | The stairs again. Eighty-one steps.
+expect options: "Go up to the lamp room", "Go down to the kitchen"
+expect var known == .heard_bell
+expect var lighthouse.listened == true
+
+// While the lamp is dark, Mara stays with it.
+pick "Go up to the lamp room"
+expect | The lamp room.
+expect | The great lens sat dark and cold.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell",
+    "Light the lamp"
+pick "Ask Mara what to do"
+expect | 'Light it. Matches are in your pocket.'
+expect | The lamp room.
+expect | The great lens sat dark and cold.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell",
+    "Light the lamp"
+
+// `lamp + 1` steps the state; an `if` on items, with an `also` line for the oil.
+pick "Light the lamp"
+expect | The wick caught. The lens began to turn.
+expect | The lamp room.
+expect | The great lens turned, throwing a thin beam.
+expect options: "Go up to the gallery", "Go down to the stairwell", "Fill the reservoir"
+expect var lamp == .lit
+pick "Fill the reservoir"
+expect | I poured in the oil. The beam doubled.
+expect | The lamp room.
+expect | The great lens blazed out over the water.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell"
+expect var lamp == .bright
+expect var carrying == .matches
+pick "Ask Mara what to do"
+expect | 'Watch the sea.'
+expect | The lamp room.
+expect | The great lens blazed out over the water.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell"
+
+pick "Go up to the gallery"
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go down to the lamp room", "Pick up the spyglass"
+pick "Pick up the spyglass"
+expect | The gallery. The wind tried to peel me off the rail.
+expect options: "Go down to the lamp room", "Look out to sea"
+expect var gallery_holds == []
+
+// The knowledge chain steps on, and at this high tide the world itself learns the clue
+// after it. A function that calls itself lists a set of people, and
+// `@plural` takes its count. `@picks_since(look) == 0` changes the option's title.
+pick "Look out to sea"
+expect | There: a ship, riding low. Its bell had carried this far.
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara and Tobin were here.
+expect options: "Tell Mara about the ship", "Ask Mara what to do", "Ask Tobin about the bell",
+    "Show Tobin what I was carrying", "Go down to the lamp room", "Look out to sea again"
+expect var known == .heard_bell + .saw_ship + .ship_signalling
+
+// `lamp < .bright` in a line, and an effect on the set of who was told.
+pick "Tell Mara about the ship"
+expect | 'A ship? In this?' She looked at the lamp. 'Then they can see us.'
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go down to the lamp room", "Look out to sea"
+expect var told == .Mara
+
+// Everyone walks on their own (`@random_item`): wait for Tobin. He knows whether the
+// bell was heard.
+pick "Ask Mara what to do"
+pick "Ask Mara what to do"
+pick "Go down to the lamp room"
+pick "Go up to the gallery"
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Tobin was here.
+expect options: "Ask Tobin about the bell", "Show Tobin what I was carrying",
+    "Go down to the lamp room", "Look out to sea"
+pick "Ask Tobin about the bell"
+expect | 'Wreck bell,' he said. 'Means someone's out there.' I'd heard it too.
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go down to the lamp room", "Look out to sea"
+expect var told == .Mara + .Tobin
+
+// The last clue. The rescue's cue stands before the rooms, so it stops the story here.
+pick "Look out to sea"
+expect | The ship was drifting toward the rocks.
+expect | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+expect | Everyone had known. Everyone had helped.
+expect ended
+expect var known == .heard_bell + .saw_ship + .ship_signalling + .ship_drifting

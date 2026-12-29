@@ -27,11 +27,11 @@ declarations 32
   23 area 'stall' in folder 0 at 00_showcase.krt:41:6
   24 variable 'offer' in 23 at 00_showcase.krt:42:9
   25 cue 'greet' in 23 at 00_showcase.krt:44:9
-  26 option 'haggle' in 23 at 00_showcase.krt:58:16
-  27 area 'square' in folder 0 at 00_showcase.krt:69:6
-  28 variable 'who' in 27 at 00_showcase.krt:70:9
-  29 cue 'noise' in 27 at 00_showcase.krt:71:9
-  30 area 'crowd' in folder 0 at 00_showcase.krt:76:6
-  31 cue 'call' in 30 at 00_showcase.krt:77:9
+  26 option 'haggle' in 23 at 00_showcase.krt:59:16
+  27 area 'square' in folder 0 at 00_showcase.krt:70:6
+  28 variable 'who' in 27 at 00_showcase.krt:71:9
+  29 cue 'noise' in 27 at 00_showcase.krt:72:9
+  30 area 'crowd' in folder 0 at 00_showcase.krt:77:6
+  31 cue 'call' in 30 at 00_showcase.krt:78:9
 data files 0
-strings 66
+strings 67

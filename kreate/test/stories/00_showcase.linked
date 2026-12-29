@@ -1,8 +1,8 @@
 sizes: variables 5, areas 3, cues 4, options 3, streams 3, data bytes 0
 data files 0
 units 1
-  0 file 0 positions 0+105 references 0+47
-positions 105
+  0 file 0 positions 0+106 references 0+47
+positions 106
 references 47
   0 value "start_coins" from folder at 9:13
   1 value "spice" from 8 at 13:39
@@ -34,23 +34,23 @@ references 47
   27 item "pepper" from 23 at 51:30
   28 use "weigh" from 23, 1 arguments at 52:9
   29 use "play_sound" from 23, 1 arguments at 53:9
-  30 target "coins" from 23 at 56:17
-  31 value "offer" from 23 at 56:25
-  32 target "carrying" from 23 at 57:17
-  33 item "saffron" from 23 at 57:28
-  34 value "asked" from 23 at 58:42
-  35 value "coins" from 23 at 59:23
-  36 speaker "wren" from 23 at 60:23
-  37 target "offer" from 23 at 61:17
-  38 value "offer" from 23 at 61:25
-  39 go "square" from 23 at 64:16
-  40 item "pepper" from 23 at 64:29
-  41 setting "who" from 23, of 39 at 64:23
-  42 with "wren"."aside" from 23 at 65:14
-  43 item "saffron" from 27 at 70:15
-  44 value "who" from 27 at 72:37
-  45 item "pepper" from 27 at 72:44
-  46 speaker "wren" from 30 at 78:9
+  30 target "coins" from 23 at 57:17
+  31 value "offer" from 23 at 57:25
+  32 target "carrying" from 23 at 58:17
+  33 item "saffron" from 23 at 58:28
+  34 value "asked" from 23 at 59:42
+  35 value "coins" from 23 at 60:23
+  36 speaker "wren" from 23 at 61:23
+  37 target "offer" from 23 at 62:17
+  38 value "offer" from 23 at 62:25
+  39 go "square" from 23 at 65:16
+  40 item "pepper" from 23 at 65:29
+  41 setting "who" from 23, of 39 at 65:23
+  42 with "wren"."aside" from 23 at 66:14
+  43 item "saffron" from 27 at 71:15
+  44 value "who" from 27 at 73:37
+  45 item "pepper" from 27 at 73:44
+  46 speaker "wren" from 30 at 79:9
 targets 47
   0 function 0 "start_coins"
   1 parameter 0
@@ -136,7 +136,7 @@ variables 5
   1 decl 6 "carrying" value code 2+1
   2 decl 7 "asked" value code 3+1
   3 decl 24 "offer" value code 24+2
-  4 decl 28 "who" value code 79+1
+  4 decl 28 "who" value code 80+1
 enums 1
   0 decl 0 "Spice" items 0+3
 items 3
@@ -155,13 +155,13 @@ routines 2
   1 decl 14 "play_sound" extern parameters 1
 cues 4
   0 decl 22 "aside" again side conditions 0+0 offers 0+0 rows code 23+1
-  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 45+31
-  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 83+1
-  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 84+1
+  1 decl 25 "greet" once conditions 0+0 offers 2+2 rows code 46+31
+  2 decl 29 "noise" conditions 0+0 offers 0+0 rows code 84+1
+  3 decl 31 "call" conditions 0+0 offers 0+0 rows code 85+1
 options 3
-  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+8
-  1 decl 26 "haggle" at 58:13 again title refusal conditions 0+1 title message 12 refusal code 40+1 rows code 41+4
-  2 unnamed at 63:9 title conditions 0+0 title message 14 source "? Walk on \\{quietly\\}" rows code 76+3
+  0 unnamed at 55:13 say title conditions 0+0 title message 11 source "? Saffron, please\\" rows code 29+9
+  1 decl 26 "haggle" at 59:13 again title refusal conditions 0+1 title message 13 refusal code 41+1 rows code 42+4
+  2 unnamed at 64:9 title conditions 0+0 title message 15 source "? Walk on \\{quietly\\}" rows code 77+3
 asks 1
   0 at 54:9 offers 0+2
 offers 4
@@ -170,7 +170,7 @@ offers 4
   2 option 2
   3 join 42
 conditions 1
-  0 wants at 59:17 expression code 37+3
+  0 wants at 60:17 expression code 38+3
 areas 3
   0 decl 23 "stall" variables 3+1 cues 1+1
   1 decl 27 "square" shuffle variables 4+1 cues 2+1
@@ -193,7 +193,7 @@ story tags 1
   0 at 4:1 text message 0
 story notes 1
   0 at 5:1 "A two-minute scene for the syntax highlighting sample."
-messages 17
+messages 18
   0 tag at 4:1 pieces 0+1 tags 0+0 notes 0+0
   1 text at 16:16 pieces 1+1 tags 0+0 notes 0+0
   2 text at 17:11 pieces 2+7 tags 0+0 notes 0+0
@@ -206,12 +206,13 @@ messages 17
   9 text at 48:15 pieces 31+2 tags 0+0 notes 0+0
   10 text at 49:42 pieces 33+4 tags 0+0 notes 0+0
   11 title at 55:17 pieces 37+2 tags 0+0 notes 0+0
-  12 title at 58:29 pieces 39+5 tags 0+0 notes 0+0
-  13 text at 60:29 speaker 36 pieces 44+1 tags 0+0 notes 0+0
-  14 title at 63:12 pieces 45+1 tags 0+0 notes 0+0
-  15 text at 72:9 pieces 46+5 tags 0+0 notes 0+0
-  16 text at 78:15 speaker 46 pieces 51+1 tags 0+0 notes 0+0
-message pieces 52
+  12 text at 56:17 pieces 39+1 tags 0+0 notes 0+0
+  13 title at 59:29 pieces 40+5 tags 0+0 notes 0+0
+  14 text at 61:29 speaker 36 pieces 45+1 tags 0+0 notes 0+0
+  15 title at 64:12 pieces 46+1 tags 0+0 notes 0+0
+  16 text at 73:9 pieces 47+5 tags 0+0 notes 0+0
+  17 text at 79:15 speaker 46 pieces 52+1 tags 0+0 notes 0+0
+message pieces 53
   0 text "title: Saffron at Dusk"
   1 text "no coins"
   2 form_builtin @plural 1 code 13+1
@@ -251,25 +252,26 @@ message pieces 52
   36 text "."
   37 text "Saffron, please"
   38 glue
-  39 text "Haggle "
-  40 form_if code 28+1
-  41 text "again"
-  42 separator
-  43 close
-  44 text "Not with empty pockets."
-  45 text "Walk on {quietly}"
-  46 text "The crowd swirled past"
-  47 form_if code 80+3
-  48 text ", smelling of pepper"
-  49 close
-  50 text "."
-  51 text "Fresh saffron!"
+  39 text ", you said."
+  40 text "Haggle "
+  41 form_if code 28+1
+  42 text "again"
+  43 separator
+  44 close
+  45 text "Not with empty pockets."
+  46 text "Walk on {quietly}"
+  47 text "The crowd swirled past"
+  48 form_if code 81+3
+  49 text ", smelling of pepper"
+  50 close
+  51 text "."
+  52 text "Fresh saffron!"
 notes 1
   0 "Sharp and quick; she sells spices."
 variation sites 2
   0 @shuffle choices 3 holder decl 25 "greet"
   1 @stopping choices 2 holder decl 25 "greet"
-code 85
+code 86
   0 integer 20
   1 load function 0 "start_coins"
   2 set 0
@@ -299,59 +301,60 @@ code 85
   26 load variable 0 "coins"
   27 call function 2 "coin_text"
   28 load variable 2 "asked"
-  29 load variable 0 "coins"
-  30 load variable 3 "offer"
-  31 subtract
-  32 store variable 0 "coins"
-  33 load variable 1 "carrying"
-  34 load item 1 "saffron"
-  35 add
-  36 store variable 1 "carrying"
-  37 load variable 0 "coins"
-  38 integer 1
-  39 greater
-  40 say 13
-  41 load variable 3 "offer"
-  42 integer 1
-  43 subtract
-  44 store variable 3 "offer"
-  45 tag 6
-  46 say 7
-  47 vary 1
-  48 jump to 51
-  49 jump to 53
-  50 jump to 55
-  51 say 8
-  52 jump to 55
-  53 say 9
-  54 jump to 55
-  55 load variable 0 "coins"
-  56 load variable 3 "offer"
-  57 greater_equal
-  58 jump_if_false_or_pop to 61
-  59 load variable 2 "asked"
-  60 not
-  61 jump_if_false to 66
-  62 say 10
-  63 true
-  64 store variable 2 "asked"
-  65 jump to 71
-  66 load variable 1 "carrying"
-  67 load item 2 "pepper"
-  68 has
-  69 jump_if_false to 71
-  70 finish
-  71 integer 2
-  72 run routine 0 "weigh"
-  73 text "bell"
-  74 run routine 1 "play_sound"
-  75 ask 0
-  76 load item 2 "pepper"
-  77 setting variable 4 "who"
-  78 go area 1 "square"
-  79 load item 1 "saffron"
-  80 load variable 4 "who"
-  81 load item 2 "pepper"
-  82 equal
-  83 say 15
+  29 say 12
+  30 load variable 0 "coins"
+  31 load variable 3 "offer"
+  32 subtract
+  33 store variable 0 "coins"
+  34 load variable 1 "carrying"
+  35 load item 1 "saffron"
+  36 add
+  37 store variable 1 "carrying"
+  38 load variable 0 "coins"
+  39 integer 1
+  40 greater
+  41 say 14
+  42 load variable 3 "offer"
+  43 integer 1
+  44 subtract
+  45 store variable 3 "offer"
+  46 tag 6
+  47 say 7
+  48 vary 1
+  49 jump to 52
+  50 jump to 54
+  51 jump to 56
+  52 say 8
+  53 jump to 56
+  54 say 9
+  55 jump to 56
+  56 load variable 0 "coins"
+  57 load variable 3 "offer"
+  58 greater_equal
+  59 jump_if_false_or_pop to 62
+  60 load variable 2 "asked"
+  61 not
+  62 jump_if_false to 67
+  63 say 10
+  64 true
+  65 store variable 2 "asked"
+  66 jump to 72
+  67 load variable 1 "carrying"
+  68 load item 2 "pepper"
+  69 has
+  70 jump_if_false to 72
+  71 finish
+  72 integer 2
+  73 run routine 0 "weigh"
+  74 text "bell"
+  75 run routine 1 "play_sound"
+  76 ask 0
+  77 load item 2 "pepper"
+  78 setting variable 4 "who"
+  79 go area 1 "square"
+  80 load item 1 "saffron"
+  81 load variable 4 "who"
+  82 load item 2 "pepper"
+  83 equal
   84 say 16
+  85 say 17

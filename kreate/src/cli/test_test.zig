@@ -188,12 +188,58 @@ test "kreate test: the samples' tests pass" {
     const arena = arena_state.allocator();
     var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
     defer samples.close(testing.io);
+    for ([_][]const []const u8{
+        &.{ "test", "story" },
+        &.{ "test", "cabin" },
+        &.{ "test", "stair" },
+        &.{ "test", "road" },
+    }) |arguments| {
+        const ran = try run_test(arena, samples, arguments);
+        try testing.expectEqualStrings("", ran.err);
+        try testing.expectEqualStrings("kreate: 2 tests passed\n", ran.out);
+        try testing.expectEqual(cli.Status.ok, ran.status);
+    }
     const card_game = try run_test(arena, samples, &.{ "test", "cardgame-workflow" });
-    try testing.expectEqualStrings("kreate: 2 tests passed\n", card_game.out);
+    try testing.expectEqualStrings("kreate: 3 tests passed\n", card_game.out);
     try testing.expectEqual(cli.Status.ok, card_game.status);
-    for ([_][]const u8{ "road", "story", "cabin", "stair" }) |sample| {
-        const ran = try run_test(arena, samples, &.{ "test", sample });
-        try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
+}
+
+test "kreate test: the one-file samples' tests pass, given by name" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    // The name every test of the story begins with, and the folder both are in.
+    const stories = [_][2][]const u8{
+        .{ "00_showcase", "." },
+        .{ "01_last_ferry", "." },
+        .{ "02_market_days", "02_market_days" },
+        .{ "03_lighthouse_night", "03_lighthouse_night" },
+    };
+    for (stories) |story| {
+        const name, const folder = story;
+        const tests_path = try std.fs.path.join(arena, &.{ folder, "tests" });
+        var arguments: std.ArrayList([]const u8) = .empty;
+        try arguments.append(arena, "test");
+        const script = try std.fmt.allocPrint(arena, "{s}/{s}.krt", .{ folder, name });
+        try arguments.append(arena, script);
+        var tests = try samples.openDir(io, tests_path, .{ .iterate = true });
+        defer tests.close(io);
+        var iterator = tests.iterate();
+        while (try iterator.next(io)) |file| {
+            if (!std.mem.startsWith(u8, file.name, name)) continue;
+            const path = try std.fs.path.join(arena, &.{ tests_path, file.name });
+            try arguments.append(arena, path);
+        }
+        // The story's header claims more than one test covers.
+        const count = arguments.items.len - 2;
+        try testing.expect(count >= 2);
+        const ran = try run_test(arena, samples, arguments.items);
+        try testing.expectEqualStrings("", ran.err);
+        const passed = try std.fmt.allocPrint(arena, "kreate: {d} tests passed\n", .{count});
+        try testing.expectEqualStrings(passed, ran.out);
         try testing.expectEqual(cli.Status.ok, ran.status);
     }
 }

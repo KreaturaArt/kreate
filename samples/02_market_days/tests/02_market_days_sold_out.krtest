@@ -1,0 +1,48 @@
+// 02_market_days_sold_out.krtest: a routine that leaves early. `check_stock` goes to
+// another area, so the option's own rows after it never run.
+
+set stock = 0
+start morning
+expect call play_sound("bell")
+expect | The church bell rang.
+expect | The first morning of the fair. I hung the sign: Wren's Spice Stall.
+expect | The square was still empty.
+expect | Ned the sailor drifted over from the next stall.
+expect options: "Show the saffron", "Offer a discount", "Sell the pepper for 4", "Wait"
+expect var customer.offer == 4
+pick "Show the saffron"
+expect | I weighed out 2 measures on the brass scale: 3 ounces.
+expect | I reached for a jar and found the crate empty.
+expect | 'Come back tomorrow,' I said.
+expect | Day 1: 20 coins.
+expect | I had broken even.
+expect | I tried not to think about the average.
+expect | I bought more spices from the wholesaler.
+expect call play_sound("bell")
+expect | The church bell rang again.
+expect | Day 2. The sign swung in the breeze.
+expect | A few early stalls were already open.
+expect | Lady Ash wandered up to the stall.
+expect options: "Offer a discount", "Sell the pepper for 5", "Wait"
+expect var sold_out_once == true
+expect var customers_today == 0
+expect var day == 2
+
+// Even though the day is even, the warm line needs `not sold_out_once`.
+expect var weather_mood == 0.5
+
+// Sold out again: `@once:` printed its line one time in the story.
+set stock = 0
+expect options: "Offer a discount", "Sell the pepper for 5", "Wait"
+pick "Sell the pepper for 5"
+expect | I reached for a jar and found the crate empty.
+expect | Day 2: 20 coins.
+expect | I had broken even.
+expect | I tried not to think about the average.
+expect | I bought more spices from the wholesaler.
+expect call play_sound("bell")
+expect | The church bell rang again.
+expect | The last morning. The sign had faded in the sun.
+expect | The square was full before I had even unpacked.
+expect | Pip marched straight up to me.
+expect options: "Offer a discount", "Wave Pip on", "Wait"

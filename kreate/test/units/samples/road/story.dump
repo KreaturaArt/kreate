@@ -1,5 +1,5 @@
 unit "story.krt"
-source 4778 bytes, hash 0x16660b46597e2cd7
+source 4839 bytes, hash 0x25fae1f7782da504
 strings 52
   0 ""
   1 "story.krt"
@@ -54,158 +54,158 @@ strings 52
   50 "."
   51 "The road ends here, this time. I'll keep the map."
 positions 84
-  0 35:5 @2009
-  1 38:10 @2110
-  2 38:20 @2120
-  3 41:17 @2247
-  4 47:16 @2586
-  5 47:22 @2592
-  6 50:11 @2713
-  7 53:11 @2849
-  8 58:4 @2963
-  9 60:6 @3001
-  10 62:5 @3017
-  11 75:4 @3452
-  12 77:6 @3489
-  13 78:9 @3510
-  14 80:5 @3529
-  15 86:5 @3752
-  16 92:5 @3940
-  17 97:5 @4051
-  18 106:4 @4260
-  19 108:6 @4302
-  20 109:9 @4325
-  21 111:5 @4344
-  22 115:5 @4463
-  23 123:4 @4624
-  24 125:6 @4658
-  25 127:5 @4672
-  26 38:35 @2135
-  27 38:42 @2142
-  28 47:31 @2601
-  29 58:11 @2970
-  30 58:25 @2984
-  31 58:4 @2963
-  32 63:12 @3040
-  33 64:5 @3051
-  34 65:8 @3067
-  35 65:19 @3078
-  36 66:11 @3143
-  37 75:11 @3459
-  38 75:27 @3475
-  39 75:4 @3452
-  40 78:16 @3517
-  41 81:11 @3555
-  42 81:19 @3563
-  43 82:5 @3573
-  44 87:11 @3768
-  45 87:19 @3776
-  46 88:15 @3797
-  47 89:11 @3863
-  48 93:11 @3955
-  49 93:19 @3963
-  50 94:5 @3973
-  51 98:15 @4075
-  52 99:11 @4111
-  53 106:11 @4267
-  54 106:30 @4286
-  55 106:4 @4260
-  56 109:17 @4333
-  57 112:5 @4359
-  58 116:5 @4471
-  59 116:38 @4504
-  60 116:48 @4514
-  61 123:11 @4631
-  62 123:23 @4643
-  63 123:4 @4624
-  64 128:5 @4687
-  65 32:1 @1956
-  66 32:1 @1956
-  67 33:1 @1979
-  68 33:1 @1979
-  69 51:5 @2730
-  70 65:40 @3099
-  71 66:31 @3163
-  72 82:26 @3594
-  73 88:41 @3823
-  74 89:37 @3889
-  75 94:25 @3993
-  76 98:35 @4095
-  77 99:31 @4131
-  78 81:5 @3549
-  79 87:5 @3762
-  80 93:5 @3949
-  81 112:31 @4385
-  82 116:25 @4491
-  83 128:26 @4708
+  0 36:5 @2070
+  1 39:10 @2171
+  2 39:20 @2181
+  3 42:17 @2308
+  4 48:16 @2647
+  5 48:22 @2653
+  6 51:11 @2774
+  7 54:11 @2910
+  8 59:4 @3024
+  9 61:6 @3062
+  10 63:5 @3078
+  11 76:4 @3513
+  12 78:6 @3550
+  13 79:9 @3571
+  14 81:5 @3590
+  15 87:5 @3813
+  16 93:5 @4001
+  17 98:5 @4112
+  18 107:4 @4321
+  19 109:6 @4363
+  20 110:9 @4386
+  21 112:5 @4405
+  22 116:5 @4524
+  23 124:4 @4685
+  24 126:6 @4719
+  25 128:5 @4733
+  26 39:35 @2196
+  27 39:42 @2203
+  28 48:31 @2662
+  29 59:11 @3031
+  30 59:25 @3045
+  31 59:4 @3024
+  32 64:12 @3101
+  33 65:5 @3112
+  34 66:8 @3128
+  35 66:19 @3139
+  36 67:11 @3204
+  37 76:11 @3520
+  38 76:27 @3536
+  39 76:4 @3513
+  40 79:16 @3578
+  41 82:11 @3616
+  42 82:19 @3624
+  43 83:5 @3634
+  44 88:11 @3829
+  45 88:19 @3837
+  46 89:15 @3858
+  47 90:11 @3924
+  48 94:11 @4016
+  49 94:19 @4024
+  50 95:5 @4034
+  51 99:15 @4136
+  52 100:11 @4172
+  53 107:11 @4328
+  54 107:30 @4347
+  55 107:4 @4321
+  56 110:17 @4394
+  57 113:5 @4420
+  58 117:5 @4532
+  59 117:38 @4565
+  60 117:48 @4575
+  61 124:11 @4692
+  62 124:23 @4704
+  63 124:4 @4685
+  64 129:5 @4748
+  65 33:1 @2017
+  66 33:1 @2017
+  67 34:1 @2040
+  68 34:1 @2040
+  69 52:5 @2791
+  70 66:40 @3160
+  71 67:31 @3224
+  72 83:26 @3655
+  73 89:41 @3884
+  74 90:37 @3950
+  75 95:25 @4054
+  76 99:35 @4156
+  77 100:31 @4192
+  78 82:5 @3610
+  79 88:5 @3823
+  80 94:5 @4010
+  81 113:31 @4446
+  82 117:25 @4552
+  83 129:26 @4769
 diagnostics 0, 0 dropped
 declarations 26
-  0 variable "runs" in folder at 35:5
-  1 function "card_name" in folder at 38:10
-  2 parameter "kind" in 1 at 38:20
-  3 function "gold" in folder at 41:17
-  4 routine "apply" in folder at 47:16
-  5 parameter "outcome" in 4 at 47:22
-  6 character "cartographer" in folder at 50:11
-  7 actor "Cartographer" in 6 at 53:11
-  8 answer "happen" in folder at 58:4
-  9 area "run_begins" in folder at 60:6
-  10 cue "begin" in 9 at 62:5
-  11 answer "happen" in folder at 75:4
-  12 area "arrival" in folder at 77:6
-  13 variable "kind" in 12 at 78:9
-  14 cue "first_rest" in 12 at 80:5
-  15 cue "fight" in 12 at 86:5
-  16 cue "boss" in 12 at 92:5
-  17 cue "elsewhere" in 12 at 97:5
-  18 answer "happen" in folder at 106:4
-  19 area "sacrifice" in folder at 108:6
-  20 variable "spent" in 19 at 109:9
-  21 cue "first" in 19 at 111:5
-  22 cue "any" in 19 at 115:5
-  23 answer "happen" in folder at 123:4
-  24 area "run_lost" in folder at 125:6
-  25 cue "lost" in 24 at 127:5
+  0 variable "runs" in folder at 36:5
+  1 function "card_name" in folder at 39:10
+  2 parameter "kind" in 1 at 39:20
+  3 function "gold" in folder at 42:17
+  4 routine "apply" in folder at 48:16
+  5 parameter "outcome" in 4 at 48:22
+  6 character "cartographer" in folder at 51:11
+  7 actor "Cartographer" in 6 at 54:11
+  8 answer "happen" in folder at 59:4
+  9 area "run_begins" in folder at 61:6
+  10 cue "begin" in 9 at 63:5
+  11 answer "happen" in folder at 76:4
+  12 area "arrival" in folder at 78:6
+  13 variable "kind" in 12 at 79:9
+  14 cue "first_rest" in 12 at 81:5
+  15 cue "fight" in 12 at 87:5
+  16 cue "boss" in 12 at 93:5
+  17 cue "elsewhere" in 12 at 98:5
+  18 answer "happen" in folder at 107:4
+  19 area "sacrifice" in folder at 109:6
+  20 variable "spent" in 19 at 110:9
+  21 cue "first" in 19 at 112:5
+  22 cue "any" in 19 at 116:5
+  23 answer "happen" in folder at 124:4
+  24 area "run_lost" in folder at 126:6
+  25 cue "lost" in 24 at 128:5
 references 39
-  0 value "cards" from 1 at 38:35
-  1 value "kind" from 1 at 38:42
-  2 parameter_type "OutcomeId" from 4, of 5 at 47:31
-  3 item "run_begins" from folder at 58:11
-  4 answer_area "run_begins" from folder at 58:25
-  5 event "happen" from folder at 58:4
-  6 folder "trail" from 9 at 63:12
-  7 target "runs" from 9 at 64:5
-  8 value "runs" from 9 at 65:8
-  9 speaker "cartographer" from 9 at 65:19
-  10 speaker "cartographer" from 9 at 66:11
-  11 item "node_entered" from folder at 75:11
-  12 answer_area "arrival" from folder at 75:27
-  13 event "happen" from folder at 75:4
-  14 item "fight" from 12 at 78:16
-  15 value "kind" from 12 at 81:11
-  16 item "rest" from 12 at 81:19
-  17 speaker "cartographer" from 12 at 82:5
-  18 value "kind" from 12 at 87:11
-  19 item "fight" from 12 at 87:19
-  20 speaker "cartographer" from 12 at 88:15
-  21 speaker "cartographer" from 12 at 89:11
-  22 value "kind" from 12 at 93:11
-  23 item "boss" from 12 at 93:19
-  24 speaker "cartographer" from 12 at 94:5
-  25 speaker "cartographer" from 12 at 98:15
-  26 speaker "cartographer" from 12 at 99:11
-  27 item "card_sacrificed" from folder at 106:11
-  28 answer_area "sacrifice" from folder at 106:30
-  29 event "happen" from folder at 106:4
-  30 item "gull" from 19 at 109:17
-  31 speaker "cartographer" from 19 at 112:5
-  32 speaker "cartographer" from 19 at 116:5
-  33 call "card_name" from 19, 1 arguments at 116:38
-  34 value "spent" from 19 at 116:48
-  35 item "run_lost" from folder at 123:11
-  36 answer_area "run_lost" from folder at 123:23
-  37 event "happen" from folder at 123:4
-  38 speaker "cartographer" from 24 at 128:5
+  0 value "cards" from 1 at 39:35
+  1 value "kind" from 1 at 39:42
+  2 parameter_type "OutcomeId" from 4, of 5 at 48:31
+  3 item "run_begins" from folder at 59:11
+  4 answer_area "run_begins" from folder at 59:25
+  5 event "happen" from folder at 59:4
+  6 folder "trail" from 9 at 64:12
+  7 target "runs" from 9 at 65:5
+  8 value "runs" from 9 at 66:8
+  9 speaker "cartographer" from 9 at 66:19
+  10 speaker "cartographer" from 9 at 67:11
+  11 item "node_entered" from folder at 76:11
+  12 answer_area "arrival" from folder at 76:27
+  13 event "happen" from folder at 76:4
+  14 item "fight" from 12 at 79:16
+  15 value "kind" from 12 at 82:11
+  16 item "rest" from 12 at 82:19
+  17 speaker "cartographer" from 12 at 83:5
+  18 value "kind" from 12 at 88:11
+  19 item "fight" from 12 at 88:19
+  20 speaker "cartographer" from 12 at 89:15
+  21 speaker "cartographer" from 12 at 90:11
+  22 value "kind" from 12 at 94:11
+  23 item "boss" from 12 at 94:19
+  24 speaker "cartographer" from 12 at 95:5
+  25 speaker "cartographer" from 12 at 99:15
+  26 speaker "cartographer" from 12 at 100:11
+  27 item "card_sacrificed" from folder at 107:11
+  28 answer_area "sacrifice" from folder at 107:30
+  29 event "happen" from folder at 107:4
+  30 item "gull" from 19 at 110:17
+  31 speaker "cartographer" from 19 at 113:5
+  32 speaker "cartographer" from 19 at 117:5
+  33 call "card_name" from 19, 1 arguments at 117:38
+  34 value "spent" from 19 at 117:48
+  35 item "run_lost" from folder at 124:11
+  36 answer_area "run_lost" from folder at 124:23
+  37 event "happen" from folder at 124:4
+  38 speaker "cartographer" from 24 at 129:5
 variables 3
   0 decl 0 "runs" value code 0+1
   1 decl 13 "kind" value code 19+1
@@ -231,9 +231,9 @@ options 0
 asks 0
 offers 0
 conditions 3
-  0 needs at 81:5 expression code 20+3
-  1 needs at 87:5 expression code 24+3
-  2 needs at 93:5 expression code 35+3
+  0 needs at 82:5 expression code 20+3
+  1 needs at 88:5 expression code 24+3
+  2 needs at 94:5 expression code 35+3
 areas 4
   0 decl 9 "run_begins" variables 0+0 cues 0+1
   1 decl 12 "arrival" bark variables 1+1 cues 1+4
@@ -254,24 +254,24 @@ answer areas 4
   2 reference 28
   3 reference 36
 story tags 2
-  0 at 32:1 text message 0
-  1 at 33:1 text message 1
+  0 at 33:1 text message 0
+  1 at 34:1 text message 1
 story notes 0
 messages 14
-  0 tag at 32:1 pieces 0+1 tags 0+0 notes 0+0
-  1 tag at 33:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 51:5 pieces 2+1 tags 0+0 notes 0+1
-  3 text at 65:40 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 66:31 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0
-  5 text at 82:26 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1
-  6 text at 88:41 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0
-  7 text at 89:37 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0
-  8 text at 94:25 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0
-  9 text at 98:35 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0
-  10 text at 99:31 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0
-  11 text at 112:31 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0
-  12 text at 116:25 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0
-  13 text at 128:26 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0
+  0 tag at 33:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 34:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 52:5 pieces 2+1 tags 0+0 notes 0+1
+  3 text at 66:40 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0
+  4 text at 67:31 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0
+  5 text at 83:26 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1
+  6 text at 89:41 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0
+  7 text at 90:37 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0
+  8 text at 95:25 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0
+  9 text at 99:35 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0
+  10 text at 100:31 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0
+  11 text at 113:31 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0
+  12 text at 117:25 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0
+  13 text at 129:26 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0
 message pieces 17
   0 text "title: The Salt Road"
   1 text "author: kreate samples"

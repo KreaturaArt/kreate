@@ -1,0 +1,11 @@
+// 00_showcase_pepper.krtest: `else if carrying has .pepper: finish` ends the run before
+// the menu.
+
+seed 3
+set coins = 2
+set carrying = .pepper
+send use(wren, .pepper)
+expect wren: (sharp) | You're late. Spices?
+expect | The stall smelled of saffron.
+expect ended
+expect var asked == false

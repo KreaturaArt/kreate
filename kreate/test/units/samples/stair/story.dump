@@ -1,5 +1,5 @@
 unit "story.krt"
-source 4877 bytes, hash 0x2c73dd6a3fae7a1e
+source 4955 bytes, hash 0xd8590961646fd363
 strings 56
   0 ""
   1 "story.krt"
@@ -58,152 +58,152 @@ strings 56
   54 "? Take the {relics.salt_charm.name}"
   55 "? Take a purse of 100 gold"
 positions 79
-  0 43:5 @2483
-  1 44:5 @2500
-  2 47:5 @2605
-  3 51:10 @2755
-  4 51:21 @2766
-  5 55:17 @2926
-  6 56:17 @2950
-  7 57:17 @2976
-  8 57:27 @2986
-  9 58:17 @3027
-  10 61:16 @3094
-  11 61:24 @3102
-  12 62:16 @3130
-  13 62:21 @3135
-  14 63:16 @3163
-  15 63:25 @3172
-  16 64:16 @3200
-  17 64:26 @3210
-  18 65:16 @3238
-  19 65:27 @3249
-  20 68:16 @3363
-  21 68:22 @3369
-  22 70:16 @3472
-  23 70:28 @3484
-  24 73:11 @3587
-  25 77:11 @3762
-  26 82:4 @3875
-  27 84:6 @3920
-  28 86:5 @3939
-  29 111:4 @4738
-  30 113:6 @4781
-  31 114:9 @4802
-  32 116:5 @4819
-  33 51:37 @2782
-  34 51:45 @2790
-  35 57:34 @2993
-  36 65:34 @3256
-  37 68:27 @3374
-  38 70:37 @3493
-  39 82:11 @3882
-  40 82:29 @3900
-  41 82:4 @3875
-  42 87:12 @3957
-  43 87:22 @3967
-  44 88:5 @3979
-  45 89:5 @3996
-  46 90:8 @4014
-  47 90:23 @4029
-  48 91:13 @4103
-  49 91:32 @4122
-  50 92:11 @4208
-  51 94:20 @4278
-  52 95:9 @4313
-  53 95:20 @4324
-  54 97:20 @4374
-  55 98:9 @4406
-  56 98:20 @4417
-  57 101:15 @4493
-  58 102:9 @4519
-  59 111:11 @4745
-  60 111:28 @4762
-  61 111:4 @4738
-  62 117:5 @4836
-  63 117:20 @4851
-  64 36:1 @2251
-  65 36:1 @2251
-  66 37:1 @2278
-  67 37:1 @2278
-  68 74:5 @3598
-  69 90:38 @4044
-  70 91:48 @4138
-  71 92:27 @4224
-  72 94:8 @4266
-  73 97:8 @4362
-  74 100:8 @4452
-  75 94:5 @4263
-  76 97:5 @4359
-  77 100:5 @4449
-  78 101:9 @4487
+  0 44:5 @2561
+  1 45:5 @2578
+  2 48:5 @2683
+  3 52:10 @2833
+  4 52:21 @2844
+  5 56:17 @3004
+  6 57:17 @3028
+  7 58:17 @3054
+  8 58:27 @3064
+  9 59:17 @3105
+  10 62:16 @3172
+  11 62:24 @3180
+  12 63:16 @3208
+  13 63:21 @3213
+  14 64:16 @3241
+  15 64:25 @3250
+  16 65:16 @3278
+  17 65:26 @3288
+  18 66:16 @3316
+  19 66:27 @3327
+  20 69:16 @3441
+  21 69:22 @3447
+  22 71:16 @3550
+  23 71:28 @3562
+  24 74:11 @3665
+  25 78:11 @3840
+  26 83:4 @3953
+  27 85:6 @3998
+  28 87:5 @4017
+  29 112:4 @4816
+  30 114:6 @4859
+  31 115:9 @4880
+  32 117:5 @4897
+  33 52:37 @2860
+  34 52:45 @2868
+  35 58:34 @3071
+  36 66:34 @3334
+  37 69:27 @3452
+  38 71:37 @3571
+  39 83:11 @3960
+  40 83:29 @3978
+  41 83:4 @3953
+  42 88:12 @4035
+  43 88:22 @4045
+  44 89:5 @4057
+  45 90:5 @4074
+  46 91:8 @4092
+  47 91:23 @4107
+  48 92:13 @4181
+  49 92:32 @4200
+  50 93:11 @4286
+  51 95:20 @4356
+  52 96:9 @4391
+  53 96:20 @4402
+  54 98:20 @4452
+  55 99:9 @4484
+  56 99:20 @4495
+  57 102:15 @4571
+  58 103:9 @4597
+  59 112:11 @4823
+  60 112:28 @4840
+  61 112:4 @4816
+  62 118:5 @4914
+  63 118:20 @4929
+  64 37:1 @2329
+  65 37:1 @2329
+  66 38:1 @2356
+  67 38:1 @2356
+  68 75:5 @3676
+  69 91:38 @4122
+  70 92:48 @4216
+  71 93:27 @4302
+  72 95:8 @4344
+  73 98:8 @4440
+  74 101:8 @4530
+  75 95:5 @4341
+  76 98:5 @4437
+  77 101:5 @4527
+  78 102:9 @4565
 diagnostics 0, 0 dropped
 declarations 33
-  0 variable "attempts" in folder at 43:5
-  1 variable "deepest_last" in folder at 44:5
-  2 variable "flight" in folder at 47:5
-  3 function "relic_name" in folder at 51:10
-  4 parameter "relic" in 3 at 51:21
-  5 function "hp" in folder at 55:17
-  6 function "gold" in folder at 56:17
-  7 function "has_relic" in folder at 57:17
-  8 parameter "relic" in 7 at 57:27
-  9 function "won_fight" in folder at 58:17
-  10 routine "lose_hp" in folder at 61:16
-  11 parameter "amount" in 10, int at 61:24
-  12 routine "heal" in folder at 62:16
-  13 parameter "amount" in 12, int at 62:21
-  14 routine "pay_gold" in folder at 63:16
-  15 parameter "amount" in 14, int at 63:25
-  16 routine "gain_gold" in folder at 64:16
-  17 parameter "amount" in 16, int at 64:26
-  18 routine "give_relic" in folder at 65:16
-  19 parameter "relic" in 18 at 65:27
-  20 routine "fight" in folder at 68:16
-  21 parameter "foe" in 20 at 68:22
-  22 routine "choose_card" in folder at 70:16
-  23 parameter "purpose" in 22 at 70:28
-  24 character "morrow" in folder at 73:11
-  25 actor "Morrow" in 24 at 77:11
-  26 answer "happen" in folder at 82:4
-  27 area "morrow_greets" in folder at 84:6
-  28 cue "greets" in 27 at 86:5
-  29 answer "happen" in folder at 111:4
-  30 area "attempt_over" in folder at 113:6
-  31 variable "reached" in 30 at 114:9
-  32 cue "record" in 30 at 116:5
+  0 variable "attempts" in folder at 44:5
+  1 variable "deepest_last" in folder at 45:5
+  2 variable "flight" in folder at 48:5
+  3 function "relic_name" in folder at 52:10
+  4 parameter "relic" in 3 at 52:21
+  5 function "hp" in folder at 56:17
+  6 function "gold" in folder at 57:17
+  7 function "has_relic" in folder at 58:17
+  8 parameter "relic" in 7 at 58:27
+  9 function "won_fight" in folder at 59:17
+  10 routine "lose_hp" in folder at 62:16
+  11 parameter "amount" in 10, int at 62:24
+  12 routine "heal" in folder at 63:16
+  13 parameter "amount" in 12, int at 63:21
+  14 routine "pay_gold" in folder at 64:16
+  15 parameter "amount" in 14, int at 64:25
+  16 routine "gain_gold" in folder at 65:16
+  17 parameter "amount" in 16, int at 65:26
+  18 routine "give_relic" in folder at 66:16
+  19 parameter "relic" in 18 at 66:27
+  20 routine "fight" in folder at 69:16
+  21 parameter "foe" in 20 at 69:22
+  22 routine "choose_card" in folder at 71:16
+  23 parameter "purpose" in 22 at 71:28
+  24 character "morrow" in folder at 74:11
+  25 actor "Morrow" in 24 at 78:11
+  26 answer "happen" in folder at 83:4
+  27 area "morrow_greets" in folder at 85:6
+  28 cue "greets" in 27 at 87:5
+  29 answer "happen" in folder at 112:4
+  30 area "attempt_over" in folder at 114:6
+  31 variable "reached" in 30 at 115:9
+  32 cue "record" in 30 at 117:5
 references 31
-  0 value "relics" from 3 at 51:37
-  1 value "relic" from 3 at 51:45
-  2 parameter_type "RelicId" from 7, of 8 at 57:34
-  3 parameter_type "RelicId" from 18, of 19 at 65:34
-  4 parameter_type "Foe" from 20, of 21 at 68:27
-  5 parameter_type "Purpose" from 22, of 23 at 70:37
-  6 item "attempt_begins" from folder at 82:11
-  7 answer_area "morrow_greets" from folder at 82:29
-  8 event "happen" from folder at 82:4
-  9 folder "shallows" from 27 at 87:12
-  10 folder "depths" from 27 at 87:22
-  11 target "attempts" from 27 at 88:5
-  12 target "flight" from 27 at 89:5
-  13 value "attempts" from 27 at 90:8
-  14 speaker "morrow" from 27 at 90:23
-  15 value "deepest_last" from 27 at 91:13
-  16 speaker "morrow" from 27 at 91:32
-  17 speaker "morrow" from 27 at 92:11
-  18 value "relics"."lantern_glass"."name" from 27 at 94:20
-  19 use "give_relic" from 27, 1 arguments at 95:9
-  20 item "lantern_glass" from 27, argument 0 at 95:20
-  21 value "relics"."salt_charm"."name" from 27 at 97:20
-  22 use "give_relic" from 27, 1 arguments at 98:9
-  23 item "salt_charm" from 27, argument 0 at 98:20
-  24 value "deepest_last" from 27 at 101:15
-  25 use "gain_gold" from 27, 1 arguments at 102:9
-  26 item "attempt_ended" from folder at 111:11
-  27 answer_area "attempt_over" from folder at 111:28
-  28 event "happen" from folder at 111:4
-  29 target "deepest_last" from 30 at 117:5
-  30 value "reached" from 30 at 117:20
+  0 value "relics" from 3 at 52:37
+  1 value "relic" from 3 at 52:45
+  2 parameter_type "RelicId" from 7, of 8 at 58:34
+  3 parameter_type "RelicId" from 18, of 19 at 66:34
+  4 parameter_type "Foe" from 20, of 21 at 69:27
+  5 parameter_type "Purpose" from 22, of 23 at 71:37
+  6 item "attempt_begins" from folder at 83:11
+  7 answer_area "morrow_greets" from folder at 83:29
+  8 event "happen" from folder at 83:4
+  9 folder "shallows" from 27 at 88:12
+  10 folder "depths" from 27 at 88:22
+  11 target "attempts" from 27 at 89:5
+  12 target "flight" from 27 at 90:5
+  13 value "attempts" from 27 at 91:8
+  14 speaker "morrow" from 27 at 91:23
+  15 value "deepest_last" from 27 at 92:13
+  16 speaker "morrow" from 27 at 92:32
+  17 speaker "morrow" from 27 at 93:11
+  18 value "relics"."lantern_glass"."name" from 27 at 95:20
+  19 use "give_relic" from 27, 1 arguments at 96:9
+  20 item "lantern_glass" from 27, argument 0 at 96:20
+  21 value "relics"."salt_charm"."name" from 27 at 98:20
+  22 use "give_relic" from 27, 1 arguments at 99:9
+  23 item "salt_charm" from 27, argument 0 at 99:20
+  24 value "deepest_last" from 27 at 102:15
+  25 use "gain_gold" from 27, 1 arguments at 103:9
+  26 item "attempt_ended" from folder at 112:11
+  27 answer_area "attempt_over" from folder at 112:28
+  28 event "happen" from folder at 112:4
+  29 target "deepest_last" from 30 at 118:5
+  30 value "reached" from 30 at 118:20
 variables 4
   0 decl 0 "attempts" value code 0+1
   1 decl 1 "deepest_last" value code 1+1
@@ -230,16 +230,16 @@ cues 2
   0 decl 28 "greets" conditions 0+0 offers 0+3 rows code 13+22
   1 decl 32 "record" again conditions 0+0 offers 0+0 rows code 48+2
 options 3
-  0 unnamed at 94:5 title conditions 0+0 title message 6 source "? Take the {relics.lantern_glass.name}" rows code 35+3
-  1 unnamed at 97:5 title conditions 0+0 title message 7 source "? Take the {relics.salt_charm.name}" rows code 38+3
-  2 unnamed at 100:5 title conditions 0+1 title message 8 source "? Take a purse of 100 gold" rows code 44+3
+  0 unnamed at 95:5 title conditions 0+0 title message 6 source "? Take the {relics.lantern_glass.name}" rows code 35+3
+  1 unnamed at 98:5 title conditions 0+0 title message 7 source "? Take the {relics.salt_charm.name}" rows code 38+3
+  2 unnamed at 101:5 title conditions 0+1 title message 8 source "? Take a purse of 100 gold" rows code 44+3
 asks 0
 offers 3
   0 option 0
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 101:9 expression code 41+3
+  0 needs at 102:9 expression code 41+3
 areas 2
   0 decl 27 "morrow_greets" variables 0+0 cues 0+1
   1 decl 30 "attempt_over" variables 3+1 cues 1+1
@@ -254,19 +254,19 @@ answer areas 2
   0 reference 7
   1 reference 27
 story tags 2
-  0 at 36:1 text message 0
-  1 at 37:1 text message 1
+  0 at 37:1 text message 0
+  1 at 38:1 text message 1
 story notes 0
 messages 9
-  0 tag at 36:1 pieces 0+1 tags 0+0 notes 0+0
-  1 tag at 37:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 74:5 pieces 2+1 tags 0+0 notes 0+2
-  3 text at 90:38 speaker 14 tone "kind" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 91:48 speaker 16 tone "proud" pieces 4+1 tags 0+0 notes 0+0
-  5 text at 92:27 speaker 17 tone "tired" pieces 5+1 tags 0+0 notes 0+0
-  6 title at 94:8 pieces 6+3 tags 0+0 notes 0+0
-  7 title at 97:8 pieces 9+3 tags 0+0 notes 0+0
-  8 title at 100:8 pieces 12+1 tags 0+0 notes 0+0
+  0 tag at 37:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 38:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 75:5 pieces 2+1 tags 0+0 notes 0+2
+  3 text at 91:38 speaker 14 tone "kind" pieces 3+1 tags 0+0 notes 0+0
+  4 text at 92:48 speaker 16 tone "proud" pieces 4+1 tags 0+0 notes 0+0
+  5 text at 93:27 speaker 17 tone "tired" pieces 5+1 tags 0+0 notes 0+0
+  6 title at 95:8 pieces 6+3 tags 0+0 notes 0+0
+  7 title at 98:8 pieces 9+3 tags 0+0 notes 0+0
+  8 title at 101:8 pieces 12+1 tags 0+0 notes 0+0
 message pieces 13
   0 text "title: The Drowned Stair"
   1 text "author: kreate samples"

@@ -13,8 +13,8 @@
 // and and/or/not, effect lines (= + -), functions (one-line and table, called
 // inline, recursive, with text-line values), routines (printing, leaving
 // early with `go`), `@` built-ins (@seed_random, @min, @max, @int, @floor,
-// @float, @turns, @choice_count, @times, @picks_since), an extern routine with a
-// fallback, if / else if / else lines with `also` lines for a branch of two
+// @float, @turns, @choice_count, @times, @picks_since), an extern routine
+// without rows, if / else if / else lines with `also` lines for a branch of two
 // rows, an area with its own variables in place of knot parameters, a
 // shuffled area, an ending area whose cues act as a decision table,
 // `@stopping:` / `@cycle:` / `@shuffle:` / `@once:` rows, `{@plural(n): …}`,

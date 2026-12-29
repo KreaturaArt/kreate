@@ -508,7 +508,7 @@ test "pinned hashes: a fresh sample and one after picks" {
     // A change to the format, to the sample or to Zig's Wyhash changes these.
     try testing.expectEqual(726271951598783042, try story.state_hash());
     _ = try kreate_testing.transcript(arena, story, "stall", &.{ 1, 1 });
-    try testing.expectEqual(7123383080353367077, try story.state_hash());
+    try testing.expectEqual(4749182815466184199, try story.state_hash());
 }
 
 test "§8.1: the level isn't state: a save and its hash are the same whichever is loaded" {

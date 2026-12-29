@@ -1,0 +1,84 @@
+// campfires.krtest: the events, stops and moments the other two tests leave out. Its
+// comments name what README.md and the scripts' headers claim.
+
+seed 11
+send happen(.attempt_begins)
+expect hollis: (leaning) | Sit. Three candles, one road. Let's see how far you get.
+expect ended
+level map
+
+// The stops on the map: `kind` is the moment's event data.
+send happen(.node_entered, kind = .fight)
+expect hollis: (amused) | Someone waits at my table.
+send happen(.node_entered, kind = .boss)
+expect hollis: (leaning) | The end of the road. I deal this one myself.
+
+// The fire remembers the last one within the attempt.
+start map.campfire
+expect | Embers glow under a ring of stones.
+expect options: "Rest by the fire", "Walk on"
+pick "Rest by the fire"
+expect wait apply(.rest_by_fire)
+resume
+expect ended
+start map.campfire
+expect | Embers glow under a ring of stones.
+expect | The ash of your last fire is still warm.
+expect options: "Rest by the fire", "Walk on"
+pick "Walk on"
+expect ended
+expect var map.fires_rested == 1
+
+// The moth glade's other choices: a price read through the outcome's item, and one that ends
+// the event without rows.
+start map.moth_glade
+expect | Moths circle a lantern hung from a dead branch. One of them glows.
+expect options: "Take the lantern down", "Sell the lantern to a passer-by (15 gold)",
+    "Leave it burning"
+pick "Sell the lantern to a passer-by (15 gold)"
+expect wait apply(.sell_the_lantern)
+resume
+expect ended
+start map.moth_glade
+expect | Moths circle a lantern hung from a dead branch. One of them glows.
+expect options: "Take the lantern down", "Sell the lantern to a passer-by (15 gold)",
+    "Leave it burning"
+pick "Leave it burning"
+expect ended
+
+// The core counts the deck; the card's plural forms are its own.
+set deck_count(.lantern_moth) = 3
+start map.moth_glade
+expect | Moths circle a lantern hung from a dead branch. One of them glows.
+expect options: "Take the lantern down", "Sell the lantern to a passer-by (15 gold)",
+    "Leave it burning"
+pick "Take the lantern down"
+expect wait apply(.take_lantern_moth)
+resume
+expect | The glowing moth settles on your deck.
+expect | You hold 3 lantern moths now.
+expect ended
+
+// The second round, with one candle left.
+level table
+send happen(.fight_begins, opening = .owl)
+expect hollis: (leaning) | My turn first. Always.
+expect wait hollis_places()
+resume
+expect hollis: (amused) | Owl. Mind its teeth.
+expect ended
+set candles = 1
+send happen(.fight_begins, opening = .lantern_moth)
+expect hollis: (dry) | You know the rules by now.
+expect wait hollis_places()
+resume
+expect hollis: (amused) | Lantern Moth. Mind its teeth.
+expect hollis: (hushed) | One candle left. I'd play carefully.
+expect ended
+
+// The next attempt sets the map back.
+send happen(.attempt_begins)
+expect hollis: (amused) | Back again. Attempt number 2. The wax remembers you.
+expect ended
+expect var map.fires_rested == 0
+expect var map.campfire.fire == false

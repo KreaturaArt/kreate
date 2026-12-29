@@ -1,0 +1,47 @@
+// 01_last_ferry_hurried.krtest: the shortest way across, for the branches the whole
+// crossing (01_last_ferry.krtest) leaves out.
+
+seed 8
+start harbour
+expect | The wind came off the water in long, cold breaths.
+expect | The last ferry of the day rocked at the end of the pier, ropes creaking.
+expect | A clerk sat behind the glass of the ticket booth.
+expect options: "Knock on the glass", "Walk along the pier first"
+
+// First time at the booth: "a crossword", and no gulls or walk to ask about.
+pick "Knock on the glass"
+expect | I knocked. The clerk looked up from a crossword.
+expect | 'One crossing?' she said, not quite a question.
+expect options: "'One ticket.'", "'Is it always this empty?'"
+pick "'One ticket.'"
+expect | 'One ticket,' I said, 'to the island.'
+expect | 'Return?'
+expect options: "'No.' ", "'I don't know yet.'"
+
+// The echoed title is glued to the line under it, and that one across `end ask`. The
+// gangway takes its `else`, and no gulls are behind: an empty line isn't printed.
+pick "'No.' "
+expect | 'No.'
+expect | I didn't explain.
+expect | She raised an eyebrow,
+expect | slid a paper ticket under the glass.
+expect | The ticket was still warm from the printer.
+expect | I hadn't even looked around. The gangway creaked under my feet.
+expect options: "Stand at the rail", "Go below"
+
+// @once prints its first text.
+pick "Stand at the rail"
+expect | The mainland shrank to a line of lights.
+expect options: "Go below", "Watch the island come closer"
+
+// `@times(rail) > 1` offers the island once the deck was seen before.
+pick "Watch the island come closer"
+expect | A lighthouse turned slowly in the dark ahead.
+expect | The engines dropped to a murmur.
+expect | I had missed most of the crossing.
+expect | The ferry bumped against the island pier.
+expect options: "Step ashore", "Stay on board"
+
+// The other branch after the glue, and `finish` ends the run with an option left.
+pick "Step ashore"
+expect ended

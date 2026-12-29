@@ -1,0 +1,81 @@
+// 03_lighthouse_night_drifting.krtest: what the rescue's test leaves out: the sea from a
+// dark tower and from a lit one, and Mara told late.
+
+set here = .gallery
+set carrying = .matches + .spyglass
+start lighthouse
+expect | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+expect | The gallery. The wind tried to peel me off the rail.
+expect options: "Go down to the lamp room", "Pick up the spyglass", "Look out to sea"
+
+// `lamp < .lit`: an item compared with the ones after it.
+pick "Look out to sea"
+expect | Only darkness and spray.
+expect | The gallery. The wind tried to peel me off the rail.
+expect options: "Go down to the lamp room", "Pick up the spyglass", "Look out to sea again"
+
+// Lit, but no bell heard: the `else:` row. The lamp steps on from the lamp room.
+pick "Go down to the lamp room"
+expect | The lamp room.
+expect | The great lens sat dark and cold.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell",
+    "Light the lamp"
+pick "Light the lamp"
+expect | The wick caught. The lens began to turn.
+expect | The lamp room.
+expect | The great lens turned, throwing a thin beam.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go up to the gallery", "Go down to the stairwell"
+pick "Go up to the gallery"
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara was here.
+expect options: "Ask Mara what to do", "Go down to the lamp room", "Pick up the spyglass",
+    "Look out to sea"
+pick "Look out to sea"
+expect | Black waves, catching the beam.
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara and Tobin were here.
+expect options: "Ask Mara what to do", "Ask Tobin about the bell",
+    "Show Tobin what I was carrying", "Go down to the lamp room", "Pick up the spyglass",
+    "Look out to sea again"
+expect var known == []
+
+// A set in a line: what is carried without the matches.
+pick "Show Tobin what I was carrying"
+expect | He looked at the spyglass. 'Busy night.'
+expect | The gallery. The wind tried to peel me off the rail.
+expect | Mara and Tobin were here.
+expect options: "Ask Mara what to do", "Ask Tobin about the bell", "Go down to the lamp room",
+    "Pick up the spyglass", "Look out to sea"
+
+// One clue learned brings every clue before it (`@range` from `@lowest`).
+set known = .ship_signalling
+expect options: "Ask Mara what to do", "Ask Tobin about the bell", "Go down to the lamp room",
+    "Pick up the spyglass", "Look out to sea"
+pick "Look out to sea"
+expect | The ship was drifting toward the rocks.
+expect | The gallery. The wind tried to peel me off the rail.
+expect options: "Go down to the lamp room", "Pick up the spyglass", "Look out to sea again"
+expect var known == .heard_bell + .saw_ship + .ship_signalling + .ship_drifting
+
+// The ship drifts already, so Mara is told of that instead.
+pick "Go down to the lamp room"
+expect | The lamp room.
+expect | The great lens turned, throwing a thin beam.
+expect | Mara was here.
+expect options: "Tell Mara the ship is drifting", "Ask Mara what to do", "Go up to the gallery",
+    "Go down to the stairwell"
+pick "Tell Mara the ship is drifting"
+expect | 'Then we keep the light burning,' she said. 'All night.'
+expect | The lamp room.
+expect | The great lens turned, throwing a thin beam.
+expect options: "Go up to the gallery", "Go down to the stairwell"
+expect var told == .Mara
+
+// The beam doubles, and the ship is saved. Tobin wasn't told, so not everyone had known.
+set lamp = .bright
+expect options: "Go up to the gallery", "Go down to the stairwell"
+pick "Go up to the gallery"
+expect | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+expect ended

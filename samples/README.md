@@ -18,17 +18,22 @@ its text and the behaviour a player sees.
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,
-with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)) and a story test
-([tests/lantern_fair.krtest](story/tests/lantern_fair.krtest)).
+with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)) and its story
+tests ([tests/](story/tests/)).
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy
-data files beside their scripts (spec §3.6) and a story test each; cabin/ also has a cast and
+data files beside their scripts (spec §3.6); cabin/ also has a cast and
 a tag schema, stair/ a manifest (§3.7). Every schema is plain Ziggy, with `/// kreate:`
 markers for text, references and story enums, so `ziggy fmt` and `ziggy check` accept every
 file, tool files included: each schema stands beside its document, written from kreate's
 templates in [design/schemas/](../design/schemas/). `mise run check-data` in
 tree-sitter-kreate checks them all with stock Ziggy.
+
+Every sample has story tests (spec §11.2) for what its header and this table say it covers;
+each test's comments name it. A folder's tests run with `kreate test cabin`; a one-file
+story's are given by name, `kreate test 01_last_ferry.krt tests/01_*.krtest`. kreate's own
+tests run them all.
 
 `kreate play` plays a sample in the terminal: `kreate play 01_last_ferry.krt` starts at the
 file's first area, `kreate play stair` at the start its manifest names, and

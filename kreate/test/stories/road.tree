@@ -2,32 +2,32 @@ folders 2
   0 .
   1 trail in 0
 declarations 55
-  0 variable 'runs' in folder 0 at story.krt:35:5
-  1 function 'card_name' in folder 0 at story.krt:38:10
-  2 parameter 'kind' in 1 at story.krt:38:20
-  3 function 'gold' in folder 0 at story.krt:41:17
-  4 routine 'apply' in folder 0 at story.krt:47:16
-  5 parameter 'outcome' in 4 at story.krt:47:22
-  6 character 'cartographer' in folder 0 at story.krt:50:11
-  7 actor 'Cartographer' in 6 at story.krt:53:11
-  8 answer 'happen' in folder 0 at story.krt:58:4
-  9 area 'run_begins' in folder 0 at story.krt:60:6
-  10 cue 'begin' in 9 at story.krt:62:5
-  11 answer 'happen' in folder 0 at story.krt:75:4
-  12 area 'arrival' in folder 0 at story.krt:77:6
-  13 variable 'kind' in 12 at story.krt:78:9
-  14 cue 'first_rest' in 12 at story.krt:80:5
-  15 cue 'fight' in 12 at story.krt:86:5
-  16 cue 'boss' in 12 at story.krt:92:5
-  17 cue 'elsewhere' in 12 at story.krt:97:5
-  18 answer 'happen' in folder 0 at story.krt:106:4
-  19 area 'sacrifice' in folder 0 at story.krt:108:6
-  20 variable 'spent' in 19 at story.krt:109:9
-  21 cue 'first' in 19 at story.krt:111:5
-  22 cue 'any' in 19 at story.krt:115:5
-  23 answer 'happen' in folder 0 at story.krt:123:4
-  24 area 'run_lost' in folder 0 at story.krt:125:6
-  25 cue 'lost' in 24 at story.krt:127:5
+  0 variable 'runs' in folder 0 at story.krt:36:5
+  1 function 'card_name' in folder 0 at story.krt:39:10
+  2 parameter 'kind' in 1 at story.krt:39:20
+  3 function 'gold' in folder 0 at story.krt:42:17
+  4 routine 'apply' in folder 0 at story.krt:48:16
+  5 parameter 'outcome' in 4 at story.krt:48:22
+  6 character 'cartographer' in folder 0 at story.krt:51:11
+  7 actor 'Cartographer' in 6 at story.krt:54:11
+  8 answer 'happen' in folder 0 at story.krt:59:4
+  9 area 'run_begins' in folder 0 at story.krt:61:6
+  10 cue 'begin' in 9 at story.krt:63:5
+  11 answer 'happen' in folder 0 at story.krt:76:4
+  12 area 'arrival' in folder 0 at story.krt:78:6
+  13 variable 'kind' in 12 at story.krt:79:9
+  14 cue 'first_rest' in 12 at story.krt:81:5
+  15 cue 'fight' in 12 at story.krt:87:5
+  16 cue 'boss' in 12 at story.krt:93:5
+  17 cue 'elsewhere' in 12 at story.krt:98:5
+  18 answer 'happen' in folder 0 at story.krt:107:4
+  19 area 'sacrifice' in folder 0 at story.krt:109:6
+  20 variable 'spent' in 19 at story.krt:110:9
+  21 cue 'first' in 19 at story.krt:112:5
+  22 cue 'any' in 19 at story.krt:116:5
+  23 answer 'happen' in folder 0 at story.krt:124:4
+  24 area 'run_lost' in folder 0 at story.krt:126:6
+  25 cue 'lost' in 24 at story.krt:128:5
   26 area 'toll_bridge' in folder 1 at trail/trail.krt:9:6
   27 cue 'bridge' in 26 at trail/trail.krt:11:5
   28 area 'drowned_shrine' in folder 1 at trail/trail.krt:26:6
