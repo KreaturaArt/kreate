@@ -2406,7 +2406,7 @@ issue 09e78aa9-cf74-4693-b226-377991dec989 224 7357489254
 issue 15d46722-6beb-4f6b-a169-3d7b303bc95a 225 7357489689
  title 1921873a11ad8ae389eb8d646bd73284
  body 9611ac31f92ad1a07dd5a4d90ed87c56
- state open
+ state closed completed
  labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
