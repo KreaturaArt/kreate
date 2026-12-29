@@ -18,6 +18,8 @@ pub const link = link_module.link;
 pub const alignment_max = link_module.alignment_max;
 pub const link_memory_bytes_before_link = link_module.memory_bytes_before_link;
 const link_module = @import("link.zig");
+/// What the file `kreate bind --zig` writes is made of (§11.3.3).
+pub const bindings = @import("bindings.zig");
 pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");
@@ -48,6 +50,8 @@ test {
     _ = resets;
     _ = saves;
     _ = loads;
+    _ = bindings;
+    _ = @import("bindings_test.zig");
     _ = link_module;
     _ = @import("link_test.zig");
     _ = @import("story.zig");

@@ -1,0 +1,290 @@
+//! A core's bindings (bindings.zig, spec §11.3.3), written here by hand as
+//! `kreate bind --zig` writes them: typed events reach their areas, a host's functions take
+//! and give Zig types, and a host or a story that doesn't match is refused.
+
+const std = @import("std");
+const testing = std.testing;
+const bindings = @import("bindings.zig");
+const kreate_testing = @import("testing.zig");
+const story_module = @import("story.zig");
+const compiler = @import("compiler");
+
+const Story = story_module.Story;
+const Linked = compiler.story_linked.Linked;
+const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+
+const source =
+    \\enum Moment: .dawn, .fed
+    \\enum Animal: .moth, .hare, .owl
+    \\
+    \\extern function gold = 5
+    \\extern function likes(animal: .Animal, amount: int) = false
+    \\extern function name_of(animal: .Animal) = "nobody"
+    \\extern function weight(name: text) = 1.5
+    \\extern function guests = .moth
+    \\extern routine pay(amount: int, share: float, now: bool)
+    \\extern routine greet(name: text, animal: .Animal)
+    \\extern routine unheard
+    \\
+    \\on happen(.dawn): morning
+    \\on happen(.fed): fed
+    \\
+    \\area morning
+    \\    cue only again
+    \\        | {gold} {likes(.hare, 3)} {name_of(.owl)} {weight("ab")} {guests}
+    \\        pay(4, 0.5, true)
+    \\        greet("Hollis", .hare)
+    \\        unheard()
+    \\    end cue
+    \\end area
+    \\
+    \\area fed
+    \\    var animal = .moth
+    \\    var all = [.moth]
+    \\    var count = 1
+    \\    var share = 0.5
+    \\    var well = false
+    \\    var by = "nobody"
+    \\    cue only again
+    \\        | {animal} {all} {count} {share} {well} {by}
+    \\    end cue
+    \\end area
+    \\
+;
+
+const Moment = enum { dawn, fed };
+const Animal = enum { moth, hare, owl };
+const HappenEvent = union(enum) {
+    dawn,
+    fed: struct {
+        animal: Animal,
+        all: std.EnumSet(Animal),
+        count: i32,
+        share: f32,
+        well: bool,
+        by: ?[]const u8 = null,
+    },
+    moth,
+    hare,
+    owl,
+};
+
+const names: bindings.Names = .{
+    .enums = &.{
+        .{ .name = "Moment", .type = Moment },
+        .{ .name = "Animal", .type = Animal },
+    },
+    .level = enum {},
+    .event = HappenEvent,
+    .functions = &.{
+        .{ .path = "gold", .parameters = &.{}, .result = i32 },
+        .{ .path = "likes", .parameters = &.{ Animal, i32 }, .result = bool },
+        .{ .path = "name_of", .parameters = &.{Animal}, .result = []const u8 },
+        .{ .path = "weight", .parameters = &.{[]const u8}, .result = f32 },
+        .{ .path = "guests", .parameters = &.{}, .result = std.EnumSet(Animal) },
+    },
+    .routines = &.{
+        .{ .path = "pay", .parameters = &.{ i32, f32, bool } },
+        .{ .path = "greet", .parameters = &.{ []const u8, Animal } },
+        .{ .path = "unheard", .parameters = &.{} },
+    },
+};
+
+/// What the core below keeps of the story's calls.
+const Core = struct {
+    gold: i32 = 9,
+    said_buffer: [256]u8 = undefined,
+    said_count: u32 = 0,
+
+    fn say(core: *Core, comptime format: []const u8, arguments: anytype) void {
+        const rest = core.said_buffer[core.said_count..];
+        const text = std.fmt.bufPrint(rest, format ++ "\n", arguments) catch unreachable;
+        core.said_count += @intCast(text.len);
+    }
+};
+
+const CoreHost = struct {
+    pub const helper = 3;
+
+    pub fn gold(core: *Core) i32 {
+        return core.gold;
+    }
+
+    pub fn likes(core: *Core, animal: Animal, amount: i32) bool {
+        core.say("likes {t} {d}", .{ animal, amount });
+        return animal == .hare and amount == 3;
+    }
+
+    /// Declines every animal but the owl.
+    pub fn name_of(_: *Core, animal: Animal) ?[]const u8 {
+        return if (animal == .owl) "Strix" else null;
+    }
+
+    pub fn weight(_: *Core, name: []const u8) f32 {
+        return @floatFromInt(name.len);
+    }
+
+    pub fn guests(_: *Core) std.EnumSet(Animal) {
+        return .initMany(&.{ .moth, .owl });
+    }
+
+    pub fn pay(core: *Core, amount: i32, share: f32, now: bool) void {
+        core.say("pay {d} {d} {}", .{ amount, share, now });
+    }
+
+    pub fn greet(core: *Core, name: []const u8, animal: Animal) void {
+        core.say("greet {s} {t}", .{ name, animal });
+    }
+};
+
+fn memory_of(
+    arena: std.mem.Allocator,
+    linked: *const Linked,
+) ![]align(story_module.alignment_max) u8 {
+    return arena.alignedAlloc(u8, alignment, @intCast(Story.memory_bytes(linked)));
+}
+
+fn link_source(arena: std.mem.Allocator, text: []const u8) !*const Linked {
+    return kreate_testing.link(arena, &.{.{ .path = "story.krt", .bytes = text }});
+}
+
+test "a core plays a story by its bindings: typed events, functions and routines" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link_source(arena, source);
+    var core: Core = .{};
+    var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
+    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.set_level(null);
+
+    var text: std.Io.Writer.Allocating = .init(arena);
+    try testing.expectEqual(.started, try bound.happen(.dawn, .{}));
+    try kreate_testing.write_steps(&bound.story, &text.writer, &.{});
+    try testing.expectEqual(.started, try bound.happen(.fed, .{
+        .animal = .owl,
+        .all = .initMany(&.{ .hare, .owl }),
+        .count = 7,
+        .share = 0.25,
+        .well = true,
+    }));
+    try testing.expectEqual(.dropped, try bound.happen_or_drop(.dawn, .{}));
+    try kreate_testing.write_steps(&bound.story, &text.writer, &.{});
+    _ = try bound.happen(.fed, .{
+        .animal = .hare,
+        .all = .empty,
+        .count = -1,
+        .share = 1.0,
+        .well = false,
+        .by = "Hollis",
+    });
+    try kreate_testing.write_steps(&bound.story, &text.writer, &.{});
+    try testing.expectEqualStrings(
+        \\9 true Strix 2 moth, owl
+        \\= ran out in morning
+        \\owl hare, owl 7 0.25 true nobody
+        \\= ran out in fed
+        \\hare -1 1 false Hollis
+        \\= ran out in fed
+        \\
+    , text.written());
+    try testing.expectEqualStrings(
+        \\likes hare 3
+        \\pay 4 0.5 true
+        \\greet Hollis hare
+        \\
+    , core.said_buffer[0..core.said_count]);
+}
+
+test "a host that declares nothing binds nothing: every fallback runs" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link_source(arena, source);
+    var core: Core = .{};
+    var bound: bindings.Bound(names, *Core, struct {}) = undefined;
+    try bound.init(&core, linked, try memory_of(arena, linked));
+    var text: std.Io.Writer.Allocating = .init(arena);
+    _ = try bound.happen(.dawn, .{});
+    try kreate_testing.write_steps(&bound.story, &text.writer, &.{});
+    try testing.expectEqualStrings(
+        \\5 false nobody 1.5 moth
+        \\= ran out in morning
+        \\
+    , text.written());
+}
+
+test "a story the bindings weren't written from is refused" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const changes = [_][2][]const u8{
+        .{ "enum Moment: .dawn, .fed", "enum Hour: .dawn, .fed" },
+        .{ ".hare, .owl\n", ".owl, .hare\n" },
+        .{ ".hare, .owl\n", ".hare, .owl, .lynx\n" },
+        .{ "gold = 5", "gold = 5.0" },
+        .{ "extern routine unheard\n", "extern routine unheard\nextern routine more\n" },
+        .{ "pay(amount: int, share", "pay(amount, share" },
+        .{ "greet(name: text, animal: .Animal)", "greet(name: text, animal: .Moment)" },
+    };
+    for (changes) |change| {
+        // The last change's use would no longer link: the area's rows go.
+        const at = std.mem.indexOf(u8, source, "        pay(").?;
+        const end = std.mem.indexOf(u8, source, "        unheard(").?;
+        const short = try std.mem.concat(arena, u8, &.{ source[0..at], source[end..] });
+        const changed = try std.mem.replaceOwned(u8, arena, short, change[0], change[1]);
+        try testing.expect(!std.mem.eql(u8, short, changed));
+        const linked = try link_source(arena, changed);
+        var core: Core = .{};
+        var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
+        const memory = try memory_of(arena, linked);
+        try testing.expectError(error.BindingsDiffer, bound.init(&core, linked, memory));
+    }
+}
+
+test "a host's function of another name or type is a mistake, named when it compiles" {
+    const cases = .{
+        .{ CoreHost, null },
+        .{ struct {
+            pub fn silver(_: *Core) i32 {
+                return 1;
+            }
+        }, "Host.silver names no extern function or routine of the story" },
+        .{ struct {
+            pub fn gold(_: *Core) i64 {
+                return 1;
+            }
+        }, "the story's extern function takes (*bindings_test.Core) and returns i32, " ++
+            "or ?i32 to let its fallback run" },
+        .{ struct {
+            pub fn likes(_: *Core, _: i32, _: Animal) bool {
+                return true;
+            }
+        }, "takes (*bindings_test.Core, bindings_test.Animal, i32) and returns bool, " ++
+            "or ?bool to let its fallback run" },
+        .{ struct {
+            pub fn pay(_: *Core, _: i32) void {}
+        }, "the story's extern routine takes (*bindings_test.Core, i32, f32, bool) and " ++
+            "returns void" },
+        .{ struct {
+            pub fn unheard(_: *Core) bool {
+                return true;
+            }
+        }, "takes (*bindings_test.Core) and returns void" },
+        // One item will do where a function gives items.
+        .{ struct {
+            pub fn guests(_: *Core) ?Animal {
+                return null;
+            }
+        }, null },
+    };
+    inline for (cases) |case| {
+        const Host, const expected = case;
+        const found = comptime bindings.mistake(names, *Core, Host);
+        if (@TypeOf(expected) == @TypeOf(null)) {
+            try testing.expectEqual(null, found);
+        } else {
+            try testing.expectStringEndsWith(found.?, expected);
+        }
+    }
+}

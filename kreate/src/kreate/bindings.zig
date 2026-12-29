@@ -1,0 +1,595 @@
+//! A Zig core's side of a story (spec §11.3.3, M5.1.6). `kreate bind --zig` writes a file of
+//! declarations from the linked story: its enums, levels, events and externs (`Names`).
+//! `Bound` makes a story of them that a core plays by those names: it sends typed events,
+//! and its `Host` declares a function per extern it implements, checked when it compiles.
+//!
+//! The enums stand in the story's order, their items too, so an item's place in its Zig
+//! `enum` is its place in the story's. `init` checks that against the linked story it is
+//! given, and refuses one the bindings weren't written from.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const limits = @import("core").limits;
+const runtime = @import("runtime");
+const compiler = @import("compiler");
+const story_module = @import("story.zig");
+const host_module = @import("host.zig");
+
+const values = runtime.values;
+const Value = values.Value;
+const Heap = values.Heap;
+const Linked = compiler.story_linked.Linked;
+const VariableKind = compiler.story_linked.VariableKind;
+const Path = compiler.story_state_keys.Path;
+const Story = story_module.Story;
+const EventSetting = story_module.EventSetting;
+const none = std.math.maxInt(u32);
+
+/// A story enum, `type` its Zig `enum`.
+pub const Enum = struct { name: []const u8, type: type };
+
+/// An extern function: the types it takes, and its fallback's, which it returns.
+pub const Function = struct { path: []const u8, parameters: []const type, result: type };
+
+/// An extern routine: the types it takes.
+pub const Routine = struct { path: []const u8, parameters: []const type };
+
+/// What the generated file declares: every list in the linked story's order.
+pub const Names = struct {
+    enums: []const Enum,
+    /// An `enum` of the level folders' names.
+    level: type,
+    /// A `union(enum)` with a field per item, its payload the settings its event carries.
+    event: type,
+    functions: []const Function,
+    routines: []const Routine,
+};
+
+pub const Error = story_module.Error || error{
+    /// The linked story isn't the one the bindings were written from: its enums, levels or
+    /// externs differ. Write the bindings again and rebuild.
+    BindingsDiffer,
+};
+
+/// A parameter's or a value's type at run time: its kind, and a set's enum by its place.
+const Shape = struct { kind: VariableKind, enum_place: u32 = none };
+
+const ExternShape = struct {
+    path: []const u8,
+    parameters: []const Shape,
+    /// A function's result, `unknown` for a routine.
+    result: VariableKind,
+};
+
+/// `Names` without its types, for the check against a linked story.
+const Shapes = struct {
+    enum_names: []const []const u8,
+    enum_items: []const []const [:0]const u8,
+    levels: []const [:0]const u8,
+    functions: []const ExternShape,
+    routines: []const ExternShape,
+
+    fn of(comptime names: Names) Shapes {
+        comptime {
+            var enum_names: [names.enums.len][]const u8 = undefined;
+            var enum_items: [names.enums.len][]const [:0]const u8 = undefined;
+            for (names.enums, 0..) |declared, place| {
+                enum_names[place] = declared.name;
+                enum_items[place] = std.meta.fieldNames(declared.type);
+            }
+            var functions: [names.functions.len]ExternShape = undefined;
+            for (names.functions, 0..) |function, place| functions[place] = .{
+                .path = function.path,
+                .parameters = shapes_of(names, function.parameters),
+                .result = shape_of(names, function.result).kind,
+            };
+            var routines: [names.routines.len]ExternShape = undefined;
+            for (names.routines, 0..) |routine, place| routines[place] = .{
+                .path = routine.path,
+                .parameters = shapes_of(names, routine.parameters),
+                .result = .unknown,
+            };
+            const enum_names_kept = enum_names;
+            const enum_items_kept = enum_items;
+            const functions_kept = functions;
+            const routines_kept = routines;
+            return .{
+                .enum_names = &enum_names_kept,
+                .enum_items = &enum_items_kept,
+                .levels = std.meta.fieldNames(names.level),
+                .functions = &functions_kept,
+                .routines = &routines_kept,
+            };
+        }
+    }
+};
+
+fn shapes_of(comptime names: Names, comptime types: []const type) []const Shape {
+    comptime {
+        var shapes: [types.len]Shape = undefined;
+        for (types, 0..) |the_type, place| shapes[place] = shape_of(names, the_type);
+        const kept = shapes;
+        return &kept;
+    }
+}
+
+fn shape_of(comptime names: Names, comptime T: type) Shape {
+    return switch (T) {
+        i32 => .{ .kind = .whole },
+        f32 => .{ .kind = .decimal },
+        bool => .{ .kind = .truth },
+        []const u8 => .{ .kind = .text },
+        else => .{ .kind = .set, .enum_place = enum_place(names, ItemOf(T)) },
+    };
+}
+
+/// The enum of an item, or of the items an `EnumSet` holds.
+fn ItemOf(comptime T: type) type {
+    return if (@typeInfo(T) == .@"enum") T else T.Key;
+}
+
+fn enum_place(comptime names: Names, comptime E: type) u32 {
+    comptime {
+        for (names.enums, 0..) |declared, place| {
+            if (declared.type == E) return place;
+        }
+        @compileError(@typeName(E) ++ " is no enum of the story");
+    }
+}
+
+/// The story the bindings `names` name, played by a core whose functions `Host` declares
+/// and whose state `Context` points at: each takes it first. Made in place with `init`, it
+/// mustn't move after, as the story calls the host through its address.
+pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type) type {
+    @setEvalBranchQuota(evaluation_quota);
+    if (mistake(names, Context, Host)) |message| @compileError(message);
+    return struct {
+        const Self = @This();
+        const shapes: Shapes = .of(names);
+        const Item = std.meta.Tag(names.event);
+
+        /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads.
+        story: Story,
+        context: Context,
+        /// Each extern's record in the linked story's tables, ascending.
+        function_records: [names.functions.len]u32,
+        routine_records: [names.routines.len]u32,
+
+        /// Makes the story of `linked` in `memory`, `Story.memory_bytes(linked)` long.
+        pub fn init(
+            bound: *Self,
+            context: Context,
+            linked: *const Linked,
+            memory: []align(story_module.alignment_max) u8,
+        ) Error!void {
+            bound.context = context;
+            try check_linked(&shapes, linked, &bound.function_records, &bound.routine_records);
+            bound.story = try .init(linked, memory, .{
+                .context = bound,
+                .binds_function = binds_function,
+                .call_function = call_function,
+                .binds_routine = binds_routine,
+                .call_routine = call_routine,
+            });
+        }
+
+        /// Names the loaded level (§8.9.1), or none for null.
+        pub fn set_level(bound: *Self, level: ?names.level) Error!void {
+            const path = if (level) |named| shapes.levels[@backingInt(named)] else null;
+            return bound.story.set_level(path);
+        }
+
+        /// The settings `item`'s event carries (§3.6.5): none for most.
+        pub fn Settings(comptime item: Item) type {
+            const Payload = @FieldType(names.event, @tagName(item));
+            return if (Payload == void) struct {} else Payload;
+        }
+
+        /// Sends `happen(item)` with its settings (§8.7): during a run it waits for the
+        /// run's end, unless it barks.
+        pub fn happen(
+            bound: *Self,
+            comptime item: Item,
+            settings: Settings(item),
+        ) Error!story_module.Sent {
+            return bound.send(item, settings, false);
+        }
+
+        /// As `happen`, but during a run the event is dropped, not queued (§8.7.5).
+        pub fn happen_or_drop(
+            bound: *Self,
+            comptime item: Item,
+            settings: Settings(item),
+        ) Error!story_module.Sent {
+            return bound.send(item, settings, true);
+        }
+
+        fn send(
+            bound: *Self,
+            comptime item: Item,
+            settings: Settings(item),
+            drop_if_busy: bool,
+        ) Error!story_module.Sent {
+            const fields = @typeInfo(Settings(item)).@"struct".field_names;
+            comptime assert(fields.len <= limits.settings_per_event_max);
+            var words: [settings_words(Settings(item))]u64 = undefined;
+            var heap: Heap = .{ .words = &words };
+            var given: [fields.len]EventSetting = undefined;
+            var count: u32 = 0;
+            inline for (fields) |name| {
+                // An optional setting left null isn't sent: its variable starts as written.
+                const setting = @field(settings, name);
+                const maybe: ?Given(@TypeOf(setting)) = setting;
+                if (maybe) |present| {
+                    given[count] = .{
+                        .name = name,
+                        .value = try to_value(names, &bound.story, &heap, present),
+                    };
+                    count += 1;
+                }
+            }
+            assert(count <= fields.len);
+            return bound.story.happen(@tagName(item), given[0..count], &heap, drop_if_busy);
+        }
+
+        fn of(context: ?*anyopaque) *Self {
+            return @ptrCast(@alignCast(context.?));
+        }
+
+        fn binds_function(context: ?*anyopaque, function: u32) bool {
+            const place = place_of(&of(context).function_records, function);
+            inline for (names.functions, 0..) |named, index| {
+                if (index == place) return @hasDecl(Host, named.path);
+            }
+            unreachable;
+        }
+
+        fn binds_routine(context: ?*anyopaque, routine: u32) bool {
+            const place = place_of(&of(context).routine_records, routine);
+            inline for (names.routines, 0..) |named, index| {
+                if (index == place) return @hasDecl(Host, named.path);
+            }
+            unreachable;
+        }
+
+        fn call_function(
+            context: ?*anyopaque,
+            function: u32,
+            arguments: []const Value,
+            heap: *Heap,
+        ) runtime.evaluate.Error!?Value {
+            const bound = of(context);
+            const place = place_of(&bound.function_records, function);
+            inline for (names.functions, 0..) |named, index| {
+                if (comptime !@hasDecl(Host, named.path)) continue;
+                if (index == place) {
+                    const declared = @field(Host, named.path);
+                    const given = try arguments_of(names, declared, bound.context, arguments, heap);
+                    const result = @call(.auto, declared, given);
+                    const maybe: ?Given(@TypeOf(result)) = result;
+                    const present = maybe orelse return null;
+                    return try to_value(names, &bound.story, heap, present);
+                }
+            }
+            unreachable;
+        }
+
+        fn call_routine(
+            context: ?*anyopaque,
+            story: *Story,
+            routine: u32,
+            arguments: []const Value,
+            heap: *const Heap,
+        ) void {
+            const bound = of(context);
+            assert(story == &bound.story);
+            const place = place_of(&bound.routine_records, routine);
+            inline for (names.routines, 0..) |named, index| {
+                if (comptime !@hasDecl(Host, named.path)) continue;
+                if (index == place) {
+                    const declared = @field(Host, named.path);
+                    // The use checked its arguments against the parameters' types, which are
+                    // the bindings' own (`check_linked`).
+                    const given = arguments_of(
+                        names,
+                        declared,
+                        bound.context,
+                        arguments,
+                        heap,
+                    ) catch unreachable;
+                    return @call(.auto, declared, given);
+                }
+            }
+            unreachable;
+        }
+    };
+}
+
+/// Enough to walk 1024 externs, and every item of 64 enums.
+const evaluation_quota = 10_000_000;
+
+/// `T`, or the `T` of a `?T`.
+fn Given(comptime T: type) type {
+    return if (@typeInfo(T) == .optional) @typeInfo(T).optional.child else T;
+}
+
+/// The place of `record` in `records`, ascending, which holds it.
+fn place_of(records: []const u32, record: u32) u32 {
+    var low: u32 = 0;
+    var high: u32 = @intCast(records.len);
+    // Halved each time: 32 halvings end any 32-bit range.
+    for (0..32) |_| {
+        if (high - low <= 1) break;
+        const middle = low + (high - low) / 2;
+        if (records[middle] <= record) low = middle else high = middle;
+    }
+    assert(records[low] == record);
+    return low;
+}
+
+/// The heap words the texts and sets of `Settings` take at most.
+fn settings_words(comptime Settings: type) u32 {
+    comptime {
+        var words: u32 = 0;
+        for (@typeInfo(Settings).@"struct".field_types) |Field| {
+            const T = Given(Field);
+            words += switch (T) {
+                i32, f32, bool => 0,
+                []const u8 => values.words_for(limits.text_value_bytes_max),
+                else => 1 + (std.meta.fieldNames(ItemOf(T)).len + 63) / 64,
+            };
+        }
+        return words;
+    }
+}
+
+/// `given` as the story holds it, its words in `heap`.
+fn to_value(
+    comptime names: Names,
+    story: *const Story,
+    heap: *Heap,
+    given: anytype,
+) runtime.evaluate.Error!Value {
+    const T = @TypeOf(given);
+    switch (T) {
+        i32 => return .{ .whole = given },
+        f32 => return .{ .decimal = given },
+        bool => return .{ .truth = given },
+        []const u8 => return heap.add_text(given),
+        else => {},
+    }
+    const enums = story.starting.enums();
+    const place = comptime enum_place(names, ItemOf(T));
+    if (@typeInfo(T) == .@"enum") {
+        return values.item(heap, enums, place, @intCast(@backingInt(given)));
+    }
+    if (given.count() == 0) return values.empty_set(heap);
+    var builder: values.SetBuilder = .init(heap);
+    const bitmap = try builder.part(place, enums.words(place));
+    var items = given.iterator();
+    while (items.next()) |item| {
+        const bit: u32 = @intCast(@backingInt(item));
+        bitmap[bit / 64] |= @as(u64, 1) << @intCast(bit % 64);
+    }
+    return builder.finish();
+}
+
+/// The arguments `function` is called with: the core's context, then each of `given`.
+fn arguments_of(
+    comptime names: Names,
+    comptime function: anytype,
+    context: anytype,
+    given: []const Value,
+    heap: *const Heap,
+) error{TypeMismatch}!std.meta.ArgsTuple(@TypeOf(function)) {
+    var arguments: std.meta.ArgsTuple(@TypeOf(function)) = undefined;
+    comptime assert(arguments.len >= 1);
+    assert(given.len == arguments.len - 1);
+    arguments[0] = context;
+    inline for (1..arguments.len) |index| {
+        const T = @TypeOf(arguments[index]);
+        arguments[index] = try from_value(names, T, given[index - 1], heap);
+    }
+    return arguments;
+}
+
+/// The argument `value` as a `T`: a text's bytes stay in `heap`, for the call only.
+fn from_value(
+    comptime names: Names,
+    comptime T: type,
+    value: Value,
+    heap: *const Heap,
+) error{TypeMismatch}!T {
+    const Kind = std.meta.Tag(Value);
+    const expected: Kind = switch (T) {
+        i32 => .whole,
+        f32 => .decimal,
+        bool => .truth,
+        []const u8 => .text,
+        else => .set,
+    };
+    if (value != expected) return error.TypeMismatch;
+    switch (T) {
+        i32 => return value.whole,
+        f32 => return value.decimal,
+        bool => return value.truth,
+        []const u8 => return heap.text_bytes(value.text),
+        else => {},
+    }
+    const place = values.place_of_item(heap, value.set, comptime enum_place(names, T)) orelse
+        return error.TypeMismatch;
+    return std.enums.fromInt(T, place) orelse error.TypeMismatch;
+}
+
+/// Whether `linked` is a story the bindings were written from, as far as they name it, with
+/// each extern's record in `function_records` and `routine_records`.
+fn check_linked(
+    shapes: *const Shapes,
+    linked: *const Linked,
+    function_records: []u32,
+    routine_records: []u32,
+) error{BindingsDiffer}!void {
+    assert(function_records.len == shapes.functions.len);
+    assert(routine_records.len == shapes.routines.len);
+    const tree = &linked.tree;
+    var buffer: [limits.enums_max]u32 = undefined;
+    const enums = try check_enums(shapes, linked, &buffer);
+    for (shapes.levels) |level| {
+        const id = tree.find_string(level) orelse return error.BindingsDiffer;
+        const target = tree.find(tree.folder_namespace(0), id) orelse return error.BindingsDiffer;
+        if (target.kind != .folder) return error.BindingsDiffer;
+    }
+    var functions: u32 = 0;
+    for (linked.tables.functions, linked.function_kinds, 0..) |function, kind, record| {
+        if (!function.flags.@"extern") continue;
+        if (functions == shapes.functions.len) return error.BindingsDiffer;
+        const shape = &shapes.functions[functions];
+        if (shape.result != kind) return error.BindingsDiffer;
+        const owner = function.declaration.to_int();
+        try check_extern(shape, linked, owner, function.parameters_count, enums);
+        function_records[functions] = @intCast(record);
+        functions += 1;
+    }
+    var routines: u32 = 0;
+    for (linked.tables.routines, 0..) |routine, record| {
+        if (!routine.flags.@"extern") continue;
+        if (routines == shapes.routines.len) return error.BindingsDiffer;
+        const shape = &shapes.routines[routines];
+        const owner = routine.declaration.to_int();
+        try check_extern(shape, linked, owner, routine.parameters_count, enums);
+        routine_records[routines] = @intCast(record);
+        routines += 1;
+    }
+    if (functions != shapes.functions.len) return error.BindingsDiffer;
+    if (routines != shapes.routines.len) return error.BindingsDiffer;
+}
+
+/// The story's enums, by their places, in `buffer`: they and their items are the bindings'.
+fn check_enums(
+    shapes: *const Shapes,
+    linked: *const Linked,
+    buffer: *[limits.enums_max]u32,
+) error{BindingsDiffer}![]const u32 {
+    assert(shapes.enum_names.len == shapes.enum_items.len);
+    const tree = &linked.tree;
+    var enums: u32 = 0;
+    for (tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind != .@"enum") continue;
+        if (enums == shapes.enum_names.len) return error.BindingsDiffer;
+        const name = tree.strings.get(declaration.name);
+        if (!std.mem.eql(u8, name, shapes.enum_names[enums])) return error.BindingsDiffer;
+        buffer[enums] = @intCast(index);
+        enums += 1;
+    }
+    if (enums != shapes.enum_names.len) return error.BindingsDiffer;
+    var counts: [limits.enums_max]u32 = @splat(0);
+    for (tree.declarations) |declaration| {
+        if (declaration.kind != .item) continue;
+        // The linker keeps an item's scope an enum.
+        const place = std.mem.findScalar(u32, buffer[0..enums], declaration.scope).?;
+        const items = shapes.enum_items[place];
+        if (counts[place] == items.len) return error.BindingsDiffer;
+        const name = tree.strings.get(declaration.name);
+        if (!std.mem.eql(u8, name, items[counts[place]])) return error.BindingsDiffer;
+        counts[place] += 1;
+    }
+    for (shapes.enum_items, counts[0..enums]) |items, count| {
+        if (items.len != count) return error.BindingsDiffer;
+    }
+    return buffer[0..enums];
+}
+
+fn check_extern(
+    shape: *const ExternShape,
+    linked: *const Linked,
+    owner: u32,
+    parameters_count: u32,
+    enums: []const u32,
+) error{BindingsDiffer}!void {
+    assert(owner + parameters_count < linked.tree.declarations.len);
+    var buffer: [Path.bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    const path: Path = .of(&linked.tree, owner);
+    // A path fits `Path.bytes_max`.
+    path.write(&linked.tree, &writer) catch unreachable;
+    if (!std.mem.eql(u8, writer.buffered(), shape.path)) return error.BindingsDiffer;
+    if (shape.parameters.len != parameters_count) return error.BindingsDiffer;
+    // Its parameters are the declarations right after it.
+    const types = linked.parameter_types[owner + 1 ..][0..parameters_count];
+    for (types, shape.parameters) |declared, parameter| {
+        if (declared.kind_of() != parameter.kind) return error.BindingsDiffer;
+        if (parameter.kind != .set) continue;
+        if (declared.enum_declaration != enums[parameter.enum_place]) return error.BindingsDiffer;
+    }
+}
+
+/// What keeps `Host` from being the host of the story `names` names, or null: a `pub`
+/// function no extern has the name of, or one of other types. Every other declaration is the
+/// core's own.
+pub fn mistake(
+    comptime names: Names,
+    comptime Context: type,
+    comptime Host: type,
+) ?[]const u8 {
+    @setEvalBranchQuota(evaluation_quota);
+    comptime {
+        for (std.meta.declarations(Host)) |name| {
+            const declared = @TypeOf(@field(Host, name));
+            if (@typeInfo(declared) != .@"fn") continue;
+            for (names.functions) |function| {
+                if (!std.mem.eql(u8, function.path, name)) continue;
+                const types = parameters_text(Context, function.parameters);
+                if (takes(declared, Context, function.parameters) and
+                    returns(declared, function.result)) break;
+                return "Host." ++ name ++ " is a " ++ @typeName(declared) ++
+                    ": the story's extern function takes " ++ types ++ " and returns " ++
+                    @typeName(function.result) ++ ", or ?" ++ @typeName(function.result) ++
+                    " to let its fallback run";
+            } else for (names.routines) |routine| {
+                if (!std.mem.eql(u8, routine.path, name)) continue;
+                if (takes(declared, Context, routine.parameters) and
+                    ReturnOf(declared) == void) break;
+                return "Host." ++ name ++ " is a " ++ @typeName(declared) ++
+                    ": the story's extern routine takes " ++
+                    parameters_text(Context, routine.parameters) ++ " and returns void";
+            } else return "Host." ++ name ++
+                " names no extern function or routine of the story";
+        }
+        return null;
+    }
+}
+
+/// `(*Game, i32)`.
+fn parameters_text(comptime Context: type, comptime types: []const type) []const u8 {
+    comptime {
+        var text: []const u8 = "(" ++ @typeName(Context);
+        for (types) |T| text = text ++ ", " ++ @typeName(T);
+        return text ++ ")";
+    }
+}
+
+fn takes(comptime F: type, comptime Context: type, comptime types: []const type) bool {
+    comptime {
+        const given = @typeInfo(F).@"fn".param_types;
+        if (given.len != types.len + 1 or given[0] != Context) return false;
+        for (given[1..], types) |T, expected| if (T != expected) return false;
+        return true;
+    }
+}
+
+fn ReturnOf(comptime F: type) ?type {
+    return @typeInfo(F).@"fn".return_type;
+}
+
+/// Whether `F` returns a `Result`, or a `?Result`; for items, one item will do.
+fn returns(comptime F: type, comptime Result: type) bool {
+    comptime {
+        const T = Given(ReturnOf(F) orelse return false);
+        if (T == Result) return true;
+        const plain = switch (Result) {
+            i32, f32, bool, []const u8 => true,
+            else => false,
+        };
+        return !plain and T == ItemOf(Result);
+    }
+}
