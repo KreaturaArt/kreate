@@ -40,6 +40,22 @@ const Lines = struct {
         }
         assert(lines.list.items.len > 0);
     }
+
+    /// A note may go on over several lines.
+    fn add_notes(
+        lines: *Lines,
+        what: []const u8,
+        notes: []const []const u8,
+    ) Allocator.Error!void {
+        assert(what.len > 0);
+        for (notes, 0..) |note, index| {
+            if (index == 0) {
+                try lines.add("{s}: {s}", .{ what, note });
+            } else {
+                try lines.add("  {s}", .{note});
+            }
+        }
+    }
 };
 
 /// The comments on `unit`, one of `units`; `plural` is the line as two texts, if it is.
@@ -67,11 +83,9 @@ pub fn of(
     if (unit.speaker != none) try add_speaker(&lines, units, unit);
     try add_conditions(&lines, unit.conditions);
     if (unit.length_max > 0) try lines.add("at most {d} characters", .{unit.length_max});
-    for (unit.header_notes) |note| {
-        const holder = if (unit.cue != none) "cue" else "routine";
-        try lines.add("note on the {s}: {s}", .{ holder, note });
-    }
-    for (unit.notes) |note| try lines.add("note: {s}", .{note});
+    const holder = if (unit.cue != none) "note on the cue" else "note on the routine";
+    try lines.add_notes(holder, unit.header_notes);
+    try lines.add_notes("note", unit.notes);
     if (plural) |found| try lines.add("one text for each form of {s}", .{found.head});
     if (unit.kind == .plural) try add_forms(&lines, units.linked.source_language(), unit.forms);
     if (plural != null or unit.kind == .plural) {
@@ -116,8 +130,8 @@ fn add_speaker(lines: *Lines, units: *const Units, unit: *const Unit) Allocator.
     } else {
         try lines.add("spoken by {s} ({s})", .{ shown, unit.tone });
     }
-    const notes = if (name) |found| found.notes else return;
-    for (notes) |note| try lines.add("note on {s}: {s}", .{ shown, note });
+    const found = name orelse return;
+    try lines.add_notes(try std.fmt.allocPrint(lines.arena, "note on {s}", .{shown}), found.notes);
 }
 
 fn add_conditions(lines: *Lines, conditions: []const Condition) Allocator.Error!void {

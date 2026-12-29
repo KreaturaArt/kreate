@@ -18,9 +18,10 @@ its text and the behaviour a player sees.
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,
-with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)) and its story
-tests ([tests/](story/tests/)). After a change to its text, `kreate lines samples/story` brings
-the lock file up to date; kreate's own tests fail while it is behind.
+with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)), the template of its
+catalogs ([l10n/story.pot](story/l10n/story.pot)) and its story tests ([tests/](story/tests/)).
+After a change to its text, `kreate lines samples/story` brings both files up to date; kreate's own
+tests fail while they are behind.
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy

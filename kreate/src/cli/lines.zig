@@ -1,10 +1,11 @@
 //! `kreate lines [DIR] [--check] [--merge] [--minor ID]` (spec §10.2, §11.4.1): gives each
 //! text of the story its line ID. It links the story, matches its translation units with the
 //! lock file `l10n/lines.ziggy` (line_match.zig), writes the file anew, with its schema
-//! beside it, and tells what became of each ID: a line each, but for a story's first lock
+//! and the template of the story's catalogs, `l10n/story.pot` (catalog.zig), beside it, and
+//! tells what became of each ID: a line each, but for a story's first lock
 //! file, whose IDs are all new; and each option whose path changed (lines_options.zig).
 //!
-//! - `--check`, for CI, writes nothing and fails if either file would change.
+//! - `--check`, for CI, writes nothing and fails if a file would change.
 //! - `--merge` takes a lock file git left conflicts in, and matches both sides.
 //! - `--minor ID`, any number of times, marks an edit that needs no new translation.
 //!
@@ -22,10 +23,12 @@ const lines_options = @import("lines_options.zig");
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
 
+const catalog = compiler.catalog;
 const line_lock = compiler.line_lock;
 const line_match = compiler.line_match;
 const story_cue_table = compiler.story_cue_table;
 const translation_units = compiler.translation_units;
+const unit_lines = compiler.unit_lines;
 const Dir = std.Io.Dir;
 const Id = line_lock.Id;
 const Lock = line_lock.Lock;
@@ -111,7 +114,8 @@ fn run(context: *const Context, options: *const Options) Error!Status {
     };
     defer source.close(context.io);
     try check_alone(context, &source);
-    const before = try read_file(context, source.folder, line_lock.path);
+    const bytes_max = limits.lock_file_bytes_max;
+    const before = try read_file(context, source.folder, line_lock.path, bytes_max);
     const versions = try read_versions(context, options, before);
     var not_changed: Id = undefined;
     const result = line_match.match(context.arena, &units, .{
@@ -135,7 +139,7 @@ fn run(context: *const Context, options: *const Options) Error!Status {
     if (before != null) write_changes(linked, &result, context.out) catch {};
     const moved = try lines_options.collect(context.arena, &units, versions, &result);
     lines_options.write(moved, context.out) catch {};
-    return finish(context, options, source.folder, before, &result.lock);
+    return finish(context, options, source.folder, before, &units, &result.lock);
 }
 
 /// The story at `path`, linked as if it had no lock file: one with a conflict or a fault
@@ -178,8 +182,13 @@ fn check_alone(context: *const Context, source: *const compiler.story_walk.Sourc
 }
 
 /// The bytes of the story's file at `path`, or null when there is none.
-fn read_file(context: *const Context, folder: Dir, path: []const u8) Error!?[]const u8 {
-    const limit: std.Io.Limit = .limited(limits.lock_file_bytes_max + 1);
+fn read_file(
+    context: *const Context,
+    folder: Dir,
+    path: []const u8,
+    bytes_max: u32,
+) Error!?[]const u8 {
+    const limit: std.Io.Limit = .limited(bytes_max + 1);
     return folder.readFileAlloc(context.io, path, context.arena, limit) catch |failure| {
         switch (failure) {
             error.FileNotFound => return null,
@@ -270,23 +279,36 @@ fn shown(owner: []const u8) []const u8 {
     return if (owner.len == 0) "the story" else owner;
 }
 
-/// Writes the lock file and its schema where they changed, or says that they would.
+const Output = struct { path: []const u8, before: ?[]const u8, after: []const u8 };
+
+/// Writes the lock file, its schema and the template where they changed, or says that they
+/// would.
 fn finish(
     context: *const Context,
     options: *const Options,
     folder: Dir,
     before: ?[]const u8,
+    units: *const Units,
     lock: *const Lock,
 ) Error!Status {
     var after: std.Io.Writer.Allocating = .init(context.arena);
     line_lock.write(lock, &after.writer) catch return error.OutOfMemory;
-    const schema_before = try read_file(context, folder, line_lock.schema_path);
-    const files = [_]struct { path: []const u8, before: ?[]const u8, after: []const u8 }{
+    const schema_bytes_max = limits.lock_file_bytes_max;
+    const schema_before = try read_file(context, folder, line_lock.schema_path, schema_bytes_max);
+    const template_bytes_max = limits.catalog_file_bytes_max;
+    const template_before =
+        try read_file(context, folder, catalog.template_path, template_bytes_max);
+    const files = [_]Output{
         .{ .path = line_lock.path, .before = before, .after = after.written() },
         .{ .path = line_lock.schema_path, .before = schema_before, .after = line_lock.schema },
+        .{
+            .path = catalog.template_path,
+            .before = template_before,
+            .after = try template_of(context, units, lock),
+        },
     };
     var status: Status = .ok;
-    for (files) |file| {
+    for (&files) |*file| {
         if (file.before) |bytes| if (std.mem.eql(u8, bytes, file.after)) continue;
         if (options.check) {
             context.err.print("kreate: {s} isn't up to date: run 'kreate lines'\n", .{
@@ -304,15 +326,33 @@ fn finish(
         };
         context.out.print("wrote {s}\n", .{file.path}) catch {};
     }
-    if (before == null and !options.check) {
-        context.out.print("{d} line{s}, {d} declaration{s}\n", .{
-            lock.lines.len,
-            if (lock.lines.len == 1) "" else "s",
-            lock.declarations.len,
-            if (lock.declarations.len == 1) "" else "s",
-        }) catch {};
-    }
+    if (before == null and !options.check) write_counts(lock, context.out) catch {};
     return status;
+}
+
+fn write_counts(lock: *const Lock, out: *std.Io.Writer) std.Io.Writer.Error!void {
+    try out.print("{d} line{s}, {d} declaration{s}\n", .{
+        lock.lines.len,
+        if (lock.lines.len == 1) "" else "s",
+        lock.declarations.len,
+        if (lock.declarations.len == 1) "" else "s",
+    });
+}
+
+/// The bytes of `l10n/story.pot`: each of `units` with its line in `lock`, their own.
+fn template_of(context: *const Context, units: *const Units, lock: *const Lock) Error![]const u8 {
+    const arena = context.arena;
+    const lines_found = try unit_lines.of(arena, units.list, lock);
+    const lines_all = try arena.alloc(*const line_lock.Line, lines_found.len);
+    for (lines_all, lines_found) |*line, found| line.* = found.?;
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const entries = try catalog.template(arena, units, lines_all);
+    compiler.po.write(entries, &text.writer) catch return error.OutOfMemory;
+    if (text.written().len <= limits.catalog_file_bytes_max) return text.written();
+    return report(context, std.fmt.comptimePrint(
+        catalog.template_path ++ " would be longer than {d} bytes",
+        .{limits.catalog_file_bytes_max},
+    ));
 }
 
 /// In one step: a run that is stopped leaves the file as it was, not a part of it.

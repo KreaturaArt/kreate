@@ -78,7 +78,9 @@ const story =
 ;
 
 const lock_path = "story/" ++ line_lock.path;
-const wrote_both = "wrote l10n/lines.ziggy\nwrote l10n/lines.ziggy-schema\n";
+const template_path = "story/" ++ compiler.catalog.template_path;
+const wrote_all = "wrote l10n/lines.ziggy\nwrote l10n/lines.ziggy-schema\n" ++
+    "wrote l10n/story.pot\n";
 
 /// `story` with `to` in the place of `from`.
 inline fn replaced(comptime from: []const u8, comptime to: []const u8) []const u8 {
@@ -98,20 +100,29 @@ test "kreate lines: the first lock file, a run that changes nothing, and an edit
     try folder.expect_run(&.{ "lines", "story", "--check" }, .failed, "",
         \\kreate: l10n/lines.ziggy isn't up to date: run 'kreate lines'
         \\kreate: l10n/lines.ziggy-schema isn't up to date: run 'kreate lines'
+        \\kreate: l10n/story.pot isn't up to date: run 'kreate lines'
         \\
     );
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\wrote l10n/lines.ziggy
         \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
         \\4 lines, 1 declaration
         \\
     , "");
     const lock = try folder.read(lock_path);
     try testing.expectEqual(4, std.mem.count(u8, lock, ".place = "));
     try testing.expectEqualStrings(line_lock.schema, try folder.read(lock_path ++ "-schema"));
+    const template = try folder.read(template_path);
+    try testing.expectEqual(4, std.mem.count(u8, template, "\nmsgctxt "));
     try folder.expect_run(&.{ "lines", "story" }, .ok, "", "");
     try folder.expect_run(&.{ "lines", "story", "--check" }, .ok, "", "");
     try testing.expectEqualStrings(lock, try folder.read(lock_path));
+
+    // Nobody edits the template.
+    try folder.write(template_path, "<<<<<<< ours\n");
+    try folder.expect_run(&.{ "lines", "story" }, .ok, "wrote l10n/story.pot\n", "");
+    try testing.expectEqualStrings(template, try folder.read(template_path));
 
     try folder.write("story/story.krt", replaced("A gull.\n", "A heron.\n        | It waits.\n"));
     try folder.expect_run(&.{ "lines", "--check", "story" }, .failed,
@@ -121,6 +132,7 @@ test "kreate lines: the first lock file, a run that changes nothing, and an edit
         \\
     ,
         \\kreate: l10n/lines.ziggy isn't up to date: run 'kreate lines'
+        \\kreate: l10n/story.pot isn't up to date: run 'kreate lines'
         \\
     );
     try testing.expectEqualStrings(lock, try folder.read(lock_path));
@@ -128,6 +140,7 @@ test "kreate lines: the first lock file, a run that changes nothing, and an edit
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\33NYY changed · pier.look at story.krt:10:9
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     try folder.write("story/story.krt", replaced("\"Wren\"", "\"Bird\""));
@@ -135,6 +148,7 @@ test "kreate lines: the first lock file, a run that changes nothing, and an edit
         \\33NYY changed · pier.look at story.krt:10:9
         \\2M6T6 handle · wren was 'Wren', is 'Bird'
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
 }
@@ -146,6 +160,7 @@ test "kreate lines --minor: an edit that needs no new translation, and one that 
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\wrote l10n/lines.ziggy
         \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
         \\4 lines, 1 declaration
         \\
     , "");
@@ -158,6 +173,7 @@ test "kreate lines --minor: an edit that needs no new translation, and one that 
     try folder.expect_run(&.{ "lines", "--minor", "33NYY", "story" }, .ok,
         \\33NYY changed, minor · pier.look at story.krt:10:9
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     const lock = try folder.read(lock_path);
@@ -176,6 +192,7 @@ test "kreate lines --merge: both sides of git's conflict" {
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\wrote l10n/lines.ziggy
         \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
         \\4 lines, 1 declaration
         \\
     , "");
@@ -185,6 +202,7 @@ test "kreate lines --merge: both sides of git's conflict" {
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\33NYY changed · pier.look at story.krt:10:9
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     const ours = try folder.read(lock_path);
@@ -193,6 +211,7 @@ test "kreate lines --merge: both sides of git's conflict" {
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\CFKKS new · pier.look at story.krt:11:9
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     const theirs = try folder.read(lock_path);
@@ -209,6 +228,7 @@ test "kreate lines --merge: both sides of git's conflict" {
     try testing.expectEqualStrings(conflict, try folder.read(lock_path));
     try folder.expect_run(&.{ "lines", "story", "--merge" }, .ok,
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     try folder.expect_run(&.{ "lines", "story", "--check" }, .ok, "", "");
@@ -248,6 +268,7 @@ test "kreate lines: an option whose path changes, with the key before and after"
         \\  key 39968c6bdb2e28b8 is now 96be3e683ce30fba
         \\wrote l10n/lines.ziggy
         \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
         \\4 lines, 0 declarations
         \\
     , "");
@@ -257,6 +278,7 @@ test "kreate lines: an option whose path changes, with the key before and after"
     try folder.expect_run(&.{ "lines", "story" }, .ok,
         \\MZ57K changed · pier.look at story.krt:7:20
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     // A cue that moves takes its options with it.
@@ -270,6 +292,7 @@ test "kreate lines: an option whose path changes, with the key before and after"
         \\option pier.look.~MZ57K is now pier.watch.~MZ57K
         \\  key 96be3e683ce30fba is now cd94f5d54038306c
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
 }
@@ -326,6 +349,7 @@ test "kreate lines: what it refuses" {
     try folder.expect_run(&.{ "lines", "one/ferry.krt" }, .ok,
         \\wrote l10n/lines.ziggy
         \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
         \\4 lines, 1 declaration
         \\
     , "");
@@ -366,7 +390,7 @@ test "kreate lines: a second run changes nothing, on every sample" {
             .err = &err.writer,
         };
         try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", own }));
-        try testing.expect(std.mem.indexOf(u8, out.written(), wrote_both) != null);
+        try testing.expect(std.mem.indexOf(u8, out.written(), wrote_all) != null);
         const first = try folder.read(lock_file);
         try folder.expect_run(&.{ "lines", own }, .ok, "", "");
         try folder.expect_run(&.{ "lines", own, "--check" }, .ok, "", "");

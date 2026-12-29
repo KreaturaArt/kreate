@@ -1,12 +1,16 @@
 //! The pre-commit hook `kreate init` writes (spec §11.4.1): it runs `kreate lines` before a
-//! commit that touches the story, and commits the lock file with it. Git says where hooks
-//! are. A hook that is there already stays, and one outside the repository, which every other
-//! repository of the user's would run too, is not written. A story in no repository has none.
+//! commit that touches the story, and commits the lock file and story.pot with it. Git says
+//! where hooks are. A hook that is there already stays, and one outside the repository, which
+//! every other repository of the user's would run too, is not written. A story in no
+//! repository has none.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Context = @import("context.zig").Context;
-const line_lock = @import("compiler").line_lock;
+const compiler = @import("compiler");
+
+const catalog = compiler.catalog;
+const line_lock = compiler.line_lock;
 
 const hook_name = "pre-commit";
 /// Of git's answer, four paths, and of its error.
@@ -163,7 +167,7 @@ fn write_script(out: *std.Io.Writer, prefix: []const u8) std.Io.Writer.Error!voi
 const script_start =
     \\#!/bin/sh
     \\# Written by `kreate init`: gives the story's new and changed texts their line IDs before
-    \\# they are committed, and commits the lock file with them. It reads the files as they are
+    \\# they are committed, and commits the files that hold them too. It reads the files as they are
     \\# in the working tree, so texts that aren't staged yet get their IDs too.
     \\
 ;
@@ -176,6 +180,7 @@ const script_end =
     \\    git --literal-pathspecs add -- \
     \\
 ++ "        \"$story/" ++ line_lock.path ++ "\" \"$story/" ++ line_lock.schema_path ++
+    "\" \\\n        \"$story/" ++ catalog.template_path ++
     \\" && exit 0
     \\fi
     \\echo "nothing is committed; 'git commit --no-verify' commits without the check" >&2

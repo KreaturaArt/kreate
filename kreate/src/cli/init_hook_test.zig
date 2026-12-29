@@ -6,10 +6,13 @@ const builtin = @import("builtin");
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
-const line_lock = @import("compiler").line_lock;
+const compiler = @import("compiler");
 const cli = @import("root.zig");
 
 const Map = std.process.Environ.Map;
+
+const catalog = compiler.catalog;
+const line_lock = compiler.line_lock;
 
 /// The environment for git in a test: no settings of the user's, and no repository above the
 /// temporary folders, which lie in kreate's own.
@@ -166,7 +169,7 @@ test "kreate init: git's hooks elsewhere, in the repository and outside it" {
     try testing.expect(std.mem.indexOf(u8, hook, "\nstory='./'\n") != null);
 }
 
-/// Stands in for kreate: writes its arguments down, and a lock file, unless `fails` is there.
+/// Stands in for kreate: writes its arguments down, and the lines' files, unless `fails` is there.
 const kreate_script =
     \\#!/bin/sh
     \\echo "$@" >> calls
@@ -174,6 +177,7 @@ const kreate_script =
     \\mkdir -p "$2/l10n"
     \\cat calls > "$2/l10n/lines.ziggy"
     \\echo schema > "$2/l10n/lines.ziggy-schema"
+    \\echo template > "$2/l10n/story.pot"
     \\
 ;
 
@@ -206,7 +210,8 @@ test "kreate init: the hook runs at a commit that touches the story, and stops a
     try testing.expectEqualStrings("lines ./" ++ story ++ "\n", try repository.read("calls"));
     try testing.expectEqualStrings(
         story ++ "/" ++ line_lock.path ++ "\n" ++
-            story ++ "/" ++ line_lock.schema_path ++ "\n" ++ script ++ "\n",
+            story ++ "/" ++ line_lock.schema_path ++ "\n" ++
+            story ++ "/" ++ catalog.template_path ++ "\n" ++ script ++ "\n",
         try repository.committed(),
     );
 

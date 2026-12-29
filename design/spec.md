@@ -1937,7 +1937,12 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `kreate export` writes XLIFF 2.0, PO or CSV; `kreate import` checks a translation
    (§10.1.6) and merges it. Plurals, inline `{@plural}` and `kreate: plural` fields alike, are
    `msgid_plural` in PO and ICU MessageFormat in XLIFF and CSV (`{n, plural, one {# hare}
-   other {# hares}}`), which translation tools understand.
+   other {# hares}}`), which translation tools understand. A line is a plural in a catalog when it
+   has one `{@plural(n): one / other}` outside of other inline logic, in a source language with two
+   forms: its two texts are the whole line with each form in place, so that a language can change
+   the words around it too. A line with several, with a variation (its counter would be there
+   twice), or with logic 3 braces deep keeps its plural as written, and the translator writes the
+   language's forms there (§10.1.6.5).
 2. Staleness is per line: a changed line is fuzzy with the old source text and keeps showing
    its old translation until fixed; a release build with `--strict` refuses it. An entry of a
    `.po` file keeps the source text it was translated from, and the line is fuzzy when that is
@@ -1952,6 +1957,17 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    missing ID or a translation that breaks a rule fails the build. A localisation lead runs
    `kreate export` for the translation office and `kreate import` for what comes back; the
    build makes the language packs (§10.5).
+6. **`l10n/story.pot`** has every text of the story, in the order of the lock file, for a
+   translation tool that starts from a template. `kreate lines` writes it with the lock file, and
+   nobody edits it. It names each text's file but no line number, so an edit changes little of it.
+   After a merge that left conflicts in it, `kreate lines` writes it anew.
+7. **PO files.** An entry's `msgctxt` is the line ID, and its extracted comments (`#.`) say what
+   §10.4 lists. An entry with a plural also has its source's fingerprint there (§10.2.1), which
+   can't be worked out from its two texts. `msgstr[n]` are the language's forms in CLDR's order, and
+   the header's `Plural-Forms` picks among them; some languages have a form that only fractions
+   take, which gettext's usual header for them leaves out, so a tool must keep kreate's. A
+   translator's comments and header fields are kept. A file is UTF-8, and is written one way,
+   without wrapping, so what is written twice is the same.
 
 ### 10.4 What a unit carries
 
@@ -2333,7 +2349,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
-   | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2); `--check` writes nothing and fails if the lock file is behind |
+   | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
    | `kreate export`, `import`, `preview` | the translation kit (§10) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
@@ -2361,8 +2377,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
    them.
 4. **The pre-commit hook** that `kreate init` writes runs `kreate lines` when a commit touches
-   the story's folder, and adds the lock file and its schema to the commit. It needs `kreate` on
-   the PATH. Without it, or when the story doesn't link, nothing is committed, and the hook says
+   the story's folder, and adds the lock file, its schema and `story.pot` to the commit. It needs
+   `kreate` on the PATH. Without it, or when the story doesn't link, nothing is committed, and the hook says
    that `git commit --no-verify` commits all the same. It reads the working tree, so a text that
    isn't staged yet gets its ID too. A hook that is there already stays as it is; `kreate init`
    then says to have it run `kreate lines`. Hooks that git's `core.hooksPath` keeps outside the

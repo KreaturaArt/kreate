@@ -1,0 +1,1560 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. fair › ada · name 1 of 1
+#: fair/fair.krt
+msgctxt "R8A4D"
+msgid "Ada"
+msgstr ""
+
+#. fair › ada_gate › hello · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Ada (stern)
+#. shows if @times(ada_gate) == 1
+#: fair/fair.krt
+msgctxt "X4DST"
+msgid "Gate closes at the last firework. Not a minute after."
+msgstr ""
+
+#. fair › ada_gate › hello · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Ada (dry)
+#. shows unless @times(ada_gate) == 1
+#: fair/fair.krt
+msgctxt "R2BZW"
+msgid "Still here?"
+msgstr ""
+
+#. fair › ada_gate › hello · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Ada (suspicious)
+#. shows if fenn_stall.bought_lantern and carrying lacks .lantern
+#: fair/fair.krt
+msgctxt "91D9E"
+msgid "You bought a lantern. Where is it?"
+msgstr ""
+
+#. fair › ada_gate › questions · title 1 of 5
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "ER599"
+msgid "Ask about the permit"
+msgstr ""
+
+#. fair › ada_gate › questions · text 2 of 5
+#. the cue plays once a visit
+#. spoken by Ada (cold)
+#: fair/fair.krt
+msgctxt "8P0PP"
+msgid "Fenn's permit is a work of fiction."
+msgstr ""
+
+#. fair › ada_gate › questions · title 3 of 5
+#. the cue plays once a visit
+#. shows if fireworks_show
+#: fair/fair.krt
+msgctxt "44VKN"
+msgid "Ask if the gate is closing"
+msgstr ""
+
+#. fair › ada_gate › questions · text 4 of 5
+#. the cue plays once a visit
+#. spoken by Ada (dry)
+#. shows if fireworks_show
+#: fair/fair.krt
+msgctxt "V911S"
+msgid "Soon. Say your goodbyes."
+msgstr ""
+
+#. fair › ada_gate › questions · title 5 of 5
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "WJ2N7"
+msgid "Leave"
+msgstr ""
+
+#. fair › board_read › notice · text 1 of 2
+#. the cue plays once a visit
+#. one text for each form of @plural(lantern_price)
+#. fingerprint: bf42631d
+#: fair/fair.krt
+msgctxt "YGRR5"
+msgid "The notice board read: LANTERNS, {lantern_price} COIN. NO OPEN FLAMES."
+msgid_plural "The notice board read: LANTERNS, {lantern_price} COINS. NO OPEN FLAMES."
+msgstr[0] ""
+msgstr[1] ""
+
+#. fair › board_read › notice · title 2 of 2
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "F47EP"
+msgid "Leave it"
+msgstr ""
+
+#. fair › board_read › pinned_wish · title 1 of 2
+#. the cue plays once a visit
+#. shows if carrying has .lantern
+#: fair/fair.krt
+msgctxt "40H0P"
+msgid "Pin a wish to the board"
+msgstr ""
+
+#. fair › board_read › pinned_wish · text 2 of 2
+#. the cue plays once a visit
+#. shows if carrying has .lantern
+#: fair/fair.krt
+msgctxt "ZG31M"
+msgid "You tied the lantern to a nail. It turned slowly in the wind."
+msgstr ""
+
+#. fair › coll · name 1 of 1
+#: fair/fair.krt
+msgctxt "R8C6P"
+msgid "Coll"
+msgstr ""
+
+#. fair › coll_tent › asked_where · title 1 of 2
+#. the cue plays once a visit
+#. shows if not fenn_stall.asked_where
+#: fair/fair.krt
+msgctxt "DJKXF"
+msgid "Ask where the lanterns go"
+msgstr ""
+
+#. fair › coll_tent › asked_where · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Coll (knowing)
+#. shows if not fenn_stall.asked_where
+#: fair/fair.krt
+msgctxt "X4J6Z"
+msgid "Out to sea. Sailors count them for luck."
+msgstr ""
+
+#. fair › coll_tent › asked_white · title 1 of 2
+#. the cue plays once a visit
+#. shows if not fenn_stall.asked_white
+#: fair/fair.krt
+msgctxt "JBVCG"
+msgid "Ask why the lanterns are all white"
+msgstr ""
+
+#. fair › coll_tent › asked_white · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Coll (knowing)
+#. shows if not fenn_stall.asked_white
+#: fair/fair.krt
+msgctxt "REMKD"
+msgid "So the sky can colour them."
+msgstr ""
+
+#. fair › coll_tent › hello · text 1 of 9
+#. the cue plays once a visit
+#. spoken by Coll (amused)
+#. shows if @times(coll_tent) == 1
+#: fair/fair.krt
+msgctxt "5Y82J"
+msgid "Sit. Don't touch the cards."
+msgstr ""
+
+#. fair › coll_tent › hello · text 2 of 9
+#. the cue plays once a visit
+#. spoken by Coll (knowing)
+#. shows unless @times(coll_tent) == 1
+#. shows if @times(coll_tent) == 2
+#: fair/fair.krt
+msgctxt "7X3GQ"
+msgid "Twice in one night. The cards remember you."
+msgstr ""
+
+#. fair › coll_tent › hello · text 3 of 9
+#. the cue plays once a visit
+#. spoken by Coll (tired)
+#. shows unless @times(coll_tent) == 1
+#. shows unless @times(coll_tent) == 2
+#: fair/fair.krt
+msgctxt "QNHHD"
+msgid "Again? The cards are tired, child."
+msgstr ""
+
+#. fair › coll_tent › hello · title 4 of 9
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "G1JNH"
+msgid "Ask for your fortune"
+msgstr ""
+
+#. fair › coll_tent › hello · text 5 of 9
+#. the cue plays once a visit
+#. spoken by Coll (knowing)
+#: fair/fair.krt
+msgctxt "DBTGF"
+msgid "{@shuffle: You will cross water. / Someone you helped will help you. / A light will answer yours.}"
+msgstr ""
+
+#. fair › coll_tent › hello · text 6 of 9
+#. the cue plays once a visit
+#. spoken by Coll (amused)
+#. shows if fenn_stall.promised_wave
+#: fair/fair.krt
+msgctxt "X6QZ8"
+msgid "And keep your promises. The sky is watching."
+msgstr ""
+
+#. fair › coll_tent › hello · title 7 of 9
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "XBX5K"
+msgid "Ask about the lanterns"
+msgstr ""
+
+#. fair › coll_tent › hello · text 8 of 9
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "HGP96"
+msgid "You had nothing more to ask about the lanterns."
+msgstr ""
+
+#. fair › coll_tent › hello · title 9 of 9
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "MVR2T"
+msgid "Leave"
+msgstr ""
+
+#. fair › fenn · name 1 of 1
+#: fair/fair.krt
+msgctxt "R8F3N"
+msgid "Fenn"
+msgstr ""
+
+#. fair › fenn_stall › asked_where · title 1 of 2
+#. the cue plays once a visit
+#. shows if not coll_tent.asked_where
+#: fair/fair.krt
+msgctxt "VJ2D8"
+msgid "Ask where the lanterns go"
+msgstr ""
+
+#. fair › fenn_stall › asked_where · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Fenn (knowing)
+#. shows if not coll_tent.asked_where
+#: fair/fair.krt
+msgctxt "4NE4Z"
+msgid "Out to sea. Sailors count them for luck."
+msgstr ""
+
+#. fair › fenn_stall › asked_white · title 1 of 2
+#. the cue plays once a visit
+#. shows if not coll_tent.asked_white
+#: fair/fair.krt
+msgctxt "WDHXS"
+msgid "Ask why the lanterns are all white"
+msgstr ""
+
+#. fair › fenn_stall › asked_white · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Fenn (knowing)
+#. shows if not coll_tent.asked_white
+#: fair/fair.krt
+msgctxt "QFVFA"
+msgid "So the sky can colour them."
+msgstr ""
+
+#. fair › fenn_stall › bought_lantern · title 1 of 5
+#. the cue plays once a visit
+#. one text for each form of @plural(lantern_price)
+#. fingerprint: b2ed82da
+#: fair/fair.krt
+msgctxt "KMPT7"
+msgid "Buy a lantern for {lantern_price} coin"
+msgid_plural "Buy a lantern for {lantern_price} coins"
+msgstr[0] ""
+msgstr[1] ""
+
+#. fair › fenn_stall › bought_lantern · text 2 of 5
+#. the cue plays once a visit
+#. spoken by Fenn (gentle)
+#. shows when the option is refused, as it wants coins >= lantern_price
+#: fair/fair.krt
+msgctxt "WHA5X"
+msgid "You're short, love. Haggle, or come back richer."
+msgstr ""
+
+#. fair › fenn_stall › bought_lantern · text 3 of 5
+#. the cue plays once a visit
+#. shows if coins >= lantern_price
+#. shows if coins == 0
+#. one text for each form of @plural(lantern_price)
+#. fingerprint: f094097f
+#: fair/fair.krt
+msgctxt "BXVCZ"
+msgid "You paid {lantern_price} coin, your last."
+msgid_plural "You paid {lantern_price} coins, your last."
+msgstr[0] ""
+msgstr[1] ""
+
+#. fair › fenn_stall › bought_lantern · text 4 of 5
+#. the cue plays once a visit
+#. shows if coins >= lantern_price
+#. shows unless coins == 0
+#. one text for each form of @plural(lantern_price)
+#. fingerprint: c52dd64e
+#: fair/fair.krt
+msgctxt "H219B"
+msgid "You paid {lantern_price} coin and kept {coins}."
+msgid_plural "You paid {lantern_price} coins and kept {coins}."
+msgstr[0] ""
+msgstr[1] ""
+
+#. fair › fenn_stall › bought_lantern · text 5 of 5
+#. the cue plays once a visit
+#. spoken by Fenn (bright)
+#. shows if coins >= lantern_price
+#. shows if @times(bought_lantern) == 3
+#: fair/fair.krt
+msgctxt "2Z6VC"
+msgid "Three! That's the last of the white ones. Stall's closed."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 1 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "ZEEKV"
+msgid "Ask what's on tonight"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 2 of 13
+#. the cue plays once a visit
+#. spoken by Fenn (dry)
+#: fair/fair.krt
+msgctxt "98PTW"
+msgid "Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 3 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "7GGRE"
+msgid "Ask about her brother"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 4 of 13
+#. the cue plays once a visit
+#. spoken by Fenn (hurt)
+#: fair/fair.krt
+msgctxt "PWMTY"
+msgid "Tobin? He keeps the lighthouse. Or the lighthouse keeps him."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 5 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "9YP3P"
+msgid "Ask if he'll come tonight"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 6 of 13
+#. the cue plays once a visit
+#. spoken by Fenn
+#: fair/fair.krt
+msgctxt "A6ZVS"
+msgid "He never comes. He watches the lanterns go up from the gallery."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 7 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "RNXK1"
+msgid "Say nothing"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 8 of 13
+#. the cue plays once a visit
+#. spoken by Fenn
+#: fair/fair.krt
+msgctxt "AN1M2"
+msgid "Mm."
+msgstr ""
+
+#. fair › fenn_stall › counter · text 9 of 13
+#. the cue plays once a visit
+#. spoken by Fenn
+#: fair/fair.krt
+msgctxt "NP7V6"
+msgid "Anyway."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 10 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "BKCJB"
+msgid "Change the subject"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 11 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "BSP2S"
+msgid "You had nothing more to ask about the lanterns."
+msgstr ""
+
+#. fair › fenn_stall › counter · title 12 of 13
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "TT9VK"
+msgid "Leave"
+msgstr ""
+
+#. fair › fenn_stall › counter · text 13 of 13
+#. the cue plays once a visit
+#. spoken by Fenn (warm)
+#: fair/fair.krt
+msgctxt "0C1NZ"
+msgid "Mind the candles."
+msgstr ""
+
+#. fair › fenn_stall › haggled · title 1 of 3
+#. the cue plays once a visit
+#. shows if @this_visit(haggled) < 2
+#: fair/fair.krt
+msgctxt "P4MQ2"
+msgid "Haggle"
+msgstr ""
+
+#. fair › fenn_stall › haggled · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Fenn (sly)
+#. shows if @this_visit(haggled) < 2
+#. shows if @this_visit(haggled) == 1
+#: fair/fair.krt
+msgctxt "KBC41"
+msgid "Fine. {lantern_price} coins."
+msgstr ""
+
+#. fair › fenn_stall › haggled · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Fenn (sly)
+#. shows if @this_visit(haggled) < 2
+#. shows unless @this_visit(haggled) == 1
+#: fair/fair.krt
+msgctxt "NG05E"
+msgid "{@em: Fine.} {lantern_price}, and not a copper less."
+msgstr ""
+
+#. fair › fenn_stall › hello · text 1 of 2
+#. the cue plays once a visit
+#. spoken by Fenn (warm)
+#. shows if @times(fenn_stall) == 1
+#: fair/fair.krt
+msgctxt "63RTR"
+msgid "Take your time. Every lantern is different, if you look closely."
+msgstr ""
+
+#. fair › fenn_stall › hello · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Fenn (sly)
+#. shows unless @times(fenn_stall) == 1
+#: fair/fair.krt
+msgctxt "PZ57R"
+msgid "Back again? The good ones are going."
+msgstr ""
+
+#. fair › fenn_stall › intro · text 1 of 2
+#. the cue plays once
+#. spoken by Fenn (bright)
+#: fair/fair.krt
+msgctxt "TS9PY"
+msgid "Lanterns! Paper lanterns, one wish each!"
+msgstr ""
+
+#. fair › fenn_stall › intro · text 2 of 2
+#. the cue plays once
+#. spoken by Fenn (warm)
+#: fair/fair.krt
+msgctxt "EKHQG"
+msgid "You're new. Everyone's new at the fair, I suppose."
+msgstr ""
+
+#. fair › fenn_stall › promised_wave · title 1 of 2
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "ZKXR3"
+msgid "Say you'll wave to him"
+msgstr ""
+
+#. fair › fenn_stall › promised_wave · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Fenn (warm)
+#: fair/fair.krt
+msgctxt "P9RQ2"
+msgid "...{@pause(0.5)} He'd like that. Don't tell him I said so."
+msgstr ""
+
+#. fair › fireworks_show › rockets · text 1 of 4
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "K063S"
+msgid "The first rocket went up over the harbour with a thump you felt in your teeth."
+msgstr ""
+
+#. fair › fireworks_show › rockets · text 2 of 4
+#. the cue plays once a visit
+#. shows if fenn_stall.promised_wave
+#: fair/fair.krt
+msgctxt "XEY01"
+msgid "You waved at the lighthouse. Far off, a lamp blinked twice."
+msgstr ""
+
+#. fair › fireworks_show › rockets · text 3 of 4
+#. the cue plays once a visit
+#. spoken by Fenn (warm)
+#. shows if fenn_stall
+#: fair/fair.krt
+msgctxt "725PW"
+msgid "There they go. Every year I think I'll be tired of it."
+msgstr ""
+
+#. fair › fireworks_show › rockets · text 4 of 4
+#. the cue plays once a visit
+#. shows if board_read.pinned_wish
+#: fair/fair.krt
+msgctxt "4B1PM"
+msgid "Your lantern on the board flared once{@pause(1.0)} and went out."
+msgstr ""
+
+#. fair › gate_walk › emptying · text 1 of 1
+#. the cue plays once a visit
+#. shows if fireworks_show
+#: fair/fair.krt
+msgctxt "3QFX0"
+msgid "The fair was emptying toward the harbour."
+msgstr ""
+
+#. fair › gate_walk › first · text 1 of 1
+#. the cue plays once
+#: fair/fair.krt
+msgctxt "9700W"
+msgid "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
+msgstr ""
+
+#. fair › pip_at_fair › hello · text 1 of 7
+#. the cue plays once a visit
+#. spoken by Pip (eager)
+#. shows if harbour.pip.asked_tip
+#: fair/fair.krt
+msgctxt "Z9JDQ"
+msgid "You took my tip about Hilde's rolls! Were they good?"
+msgstr ""
+
+#. fair › pip_at_fair › hello · text 2 of 7
+#. the cue plays once a visit
+#. spoken by Pip (eager)
+#. shows unless harbour.pip.asked_tip
+#: fair/fair.krt
+msgctxt "7CWH2"
+msgid "Lanterns! Have you got one? I haven't got one."
+msgstr ""
+
+#. fair › pip_at_fair › hello · title 3 of 7
+#. the cue plays once a visit
+#. shows if carrying has .lantern
+#: fair/fair.krt
+msgctxt "ZTRE2"
+msgid "Give Pip your lantern"
+msgstr ""
+
+#. fair › pip_at_fair › hello · text 4 of 7
+#. the cue plays once a visit
+#. spoken by Pip (thrilled)
+#. shows if carrying has .lantern
+#: fair/fair.krt
+msgctxt "GNKDP"
+msgid "For {@em: me}? I'll make the biggest wish. Bigger than the boat."
+msgstr ""
+
+#. fair › pip_at_fair › hello · title 5 of 7
+#. the cue plays once a visit
+#. shows if carrying has .ribbon
+#: fair/fair.krt
+msgctxt "ABBY1"
+msgid "Give Pip your ribbon"
+msgstr ""
+
+#. fair › pip_at_fair › hello · text 6 of 7
+#. the cue plays once a visit
+#. spoken by Pip (shy)
+#. shows if carrying has .ribbon
+#: fair/fair.krt
+msgctxt "J7QRZ"
+msgid "It's not a lantern. But it's red."
+msgstr ""
+
+#. fair › pip_at_fair › hello · title 7 of 7
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "9GK5K"
+msgid "Say goodbye"
+msgstr ""
+
+#. fair › quarrel › argument · text 1 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "9VN37"
+msgid "Ada stepped in front of Fenn's stall, a rolled permit in her fist."
+msgstr ""
+
+#. fair › quarrel › argument · text 2 of 16
+#. the cue plays once
+#. spoken by Ada (stern)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "CA4KD"
+msgid "Your permit says six lanterns. I count forty."
+msgstr ""
+
+#. fair › quarrel › argument · text 3 of 16
+#. the cue plays once
+#. spoken by Fenn (sly)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "SG0ZF"
+msgid "The permit says \"six rows\". Read it again."
+msgstr ""
+
+#. fair › quarrel › argument · text 4 of 16
+#. the cue plays once
+#. spoken by Ada (cold)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "XC87J"
+msgid "Rows. Of course it does."
+msgstr ""
+
+#. fair › quarrel › argument · title 5 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "1DNXN"
+msgid "Side with Fenn"
+msgstr ""
+
+#. fair › quarrel › argument · text 6 of 16
+#. the cue plays once
+#. spoken by Fenn (bright)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "4H2HQ"
+msgid "See? Even the newcomer can read."
+msgstr ""
+
+#. fair › quarrel › argument · text 7 of 16
+#. the cue plays once
+#. spoken by Ada (cold)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "K6FVK"
+msgid "Stay out of it."
+msgstr ""
+
+#. fair › quarrel › argument · title 8 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "1TJ72"
+msgid "Side with Ada"
+msgstr ""
+
+#. fair › quarrel › argument · text 9 of 16
+#. the cue plays once
+#. spoken by Ada (stern)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "2FPX3"
+msgid "Thank you. Someone here respects paper."
+msgstr ""
+
+#. fair › quarrel › argument · text 10 of 16
+#. the cue plays once
+#. spoken by Fenn (hurt)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "G6WYD"
+msgid "Traitor. And I gave you the good wick, too."
+msgstr ""
+
+#. fair › quarrel › argument · title 11 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "NWY5F"
+msgid "Watch"
+msgstr ""
+
+#. fair › quarrel › argument · text 12 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "BYMEQ"
+msgid "You kept quiet. They kept going."
+msgstr ""
+
+#. fair › quarrel › argument · text 13 of 16
+#. the cue plays once
+#. spoken by Fenn (sly)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "ZSBBB"
+msgid "Rows."
+msgstr ""
+
+#. fair › quarrel › argument · text 14 of 16
+#. the cue plays once
+#. spoken by Ada (stern)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "SQPYX"
+msgid "Lanterns."
+msgstr ""
+
+#. fair › quarrel › argument · text 15 of 16
+#. the cue plays once
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "2XQDW"
+msgid "Mother Coll's voice came from the tent behind them, low and amused."
+msgstr ""
+
+#. fair › quarrel › argument · text 16 of 16
+#. the cue plays once
+#. spoken by Coll (amused)
+#. shows if permit_feud >= 2
+#: fair/fair.krt
+msgctxt "KCGP6"
+msgid "The sky doesn't read permits, children."
+msgstr ""
+
+#. fair › tam · name 1 of 1
+#: fair/fair.krt
+msgctxt "R8T5M"
+msgid "Tam"
+msgstr ""
+
+#. fair › tam_calls › calls · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Tam (booming)
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "2GRTA"
+msgid "Puppets! Two coins a show!"
+msgstr ""
+
+#. fair › tam_calls › calls · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Tam (booming)
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "HAXF4"
+msgid "The dragon bites at nine!"
+msgstr ""
+
+#. fair › tam_calls › calls · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Tam (booming)
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "3FPGF"
+msgid "Come and see the moon fall in love!"
+msgstr ""
+
+#. fair › tam_calls › sulky · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Tam (sulky)
+#. shows if tam_show.laughed
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "SQF78"
+msgid "Oh. The critic."
+msgstr ""
+
+#. fair › tam_calls › sulky · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Tam (sulky)
+#. shows if tam_show.laughed
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "D3XWJ"
+msgid "Back for more laughs?"
+msgstr ""
+
+#. fair › tam_calls › sulky · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Tam (sulky)
+#. shows if tam_show.laughed
+#. one of several, in any order (@shuffle)
+#: fair/fair.krt
+msgctxt "JDAEB"
+msgid "The dragon is {@em: not} funny."
+msgstr ""
+
+#. fair › tam_show › laughed · title 1 of 2
+#. the cue plays once a visit
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "Y8SJF"
+msgid "Laugh"
+msgstr ""
+
+#. fair › tam_show › laughed · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Tam (sulky)
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "6VDEY"
+msgid "It's a {@em: tragedy}."
+msgstr ""
+
+#. fair › tam_show › show · text 1 of 6
+#. the cue plays once a visit
+#. spoken by Tam (proud)
+#. shows if @times(tam_show) > 1
+#: fair/fair.krt
+msgctxt "9Q82A"
+msgid "The show's the same as last time. That's what makes it a classic."
+msgstr ""
+
+#. fair › tam_show › show · title 2 of 6
+#. the cue plays once a visit
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "161HF"
+msgid "Pay two coins for the show"
+msgstr ""
+
+#. fair › tam_show › show · text 3 of 6
+#. the cue plays once a visit
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "TTVDS"
+msgid "The paper moon rose on a stick. The dragon, made of a sock, swallowed it."
+msgstr ""
+
+#. fair › tam_show › show · title 4 of 6
+#. the cue plays once a visit
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "GRX78"
+msgid "Clap"
+msgstr ""
+
+#. fair › tam_show › show · text 5 of 6
+#. the cue plays once a visit
+#. spoken by Tam (proud)
+#. shows if coins >= 2
+#: fair/fair.krt
+msgctxt "YJSCT"
+msgid "Thank you. Thank you. Someone understands."
+msgstr ""
+
+#. fair › tam_show › show · title 6 of 6
+#. the cue plays once a visit
+#: fair/fair.krt
+msgctxt "M7982"
+msgid "Not now"
+msgstr ""
+
+#. fair › wren_at_fair › hello · text 1 of 2
+#. the cue plays once a visit
+#. spoken by Wren (warm)
+#. shows if market.sided == .wren
+#: fair/fair.krt
+msgctxt "60G5H"
+msgid "My friend from the market. Buy me a lantern and we're even."
+msgstr ""
+
+#. fair › wren_at_fair › hello · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Wren (sharp)
+#. shows unless market.sided == .wren
+#: fair/fair.krt
+msgctxt "2GHCT"
+msgid "I'm not selling tonight. I'm {@em: looking}."
+msgstr ""
+
+#. harbour › mara · name 1 of 1
+#: harbour/harbour.krt
+msgctxt "AVJA2"
+msgid "Captain Mara"
+msgstr ""
+
+#. harbour › pip · name 1 of 1
+#: harbour/pip.krt
+msgctxt "EHSAV"
+msgid "Pip"
+msgstr ""
+
+#. harbour › pip › asked_tip · title 1 of 2
+#. the cue plays at another cue's side, once a visit
+#. shows if wave
+#: harbour/pip.krt
+msgctxt "AKBXN"
+msgid "Ask Pip for a tip"
+msgstr ""
+
+#. harbour › pip › asked_tip · text 2 of 2
+#. the cue plays at another cue's side, once a visit
+#. spoken by Pip (cheerful)
+#. shows if wave
+#: harbour/pip.krt
+msgctxt "TBG06"
+msgid "Hilde's rolls are best before noon. And never haggle with Wren after lunch."
+msgstr ""
+
+#. harbour › pip › at_market · text 1 of 1
+#. the cue plays at another cue's side, once a visit
+#. shows if wave
+#: harbour/pip.krt
+msgctxt "54G1Y"
+msgid "Pip was weaving through the crowd, his pockets bulging."
+msgstr ""
+
+#. harbour › pip › on_pier · text 1 of 1
+#. the cue plays at another cue's side, once a visit
+#. shows if @times(talk_mara) > 1
+#: harbour/pip.krt
+msgctxt "QD3CB"
+msgid "Pip is fishing off the pier."
+msgstr ""
+
+#. harbour › pip › wave · title 1 of 2
+#. the cue plays at another cue's side, once a visit
+#. shows if @times(talk_mara) > 1
+#: harbour/pip.krt
+msgctxt "7QM8B"
+msgid "Wave at Pip"
+msgstr ""
+
+#. harbour › pip › wave · text 2 of 2
+#. the cue plays at another cue's side, once a visit
+#. spoken by Pip (cheerful)
+#. shows if @times(talk_mara) > 1
+#: harbour/pip.krt
+msgctxt "B27V7"
+msgid "{@stopping: Hiya! / Hiya again! / …}"
+msgstr ""
+
+#. harbour › talk_mara › bought_ticket · title 1 of 3
+#. the cue plays once a visit
+#. shows if coins >= 5
+#: harbour/harbour.krt
+msgctxt "YF45R"
+msgid "Pay the fare"
+msgstr ""
+
+#. harbour › talk_mara › bought_ticket · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#. shows if coins >= 5
+#. note: Nautical and curt; Mara is not friendly yet.
+#: harbour/harbour.krt
+msgctxt "XVCQB"
+msgid "Aboard, then."
+msgstr ""
+
+#. harbour › talk_mara › bought_ticket · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Captain Mara (warm)
+#. shows if coins >= 5
+#. shows if mara.trust >= 1
+#: harbour/harbour.krt
+msgctxt "TXHBB"
+msgid "Glad it's you."
+msgstr ""
+
+#. harbour › talk_mara › chat · title 1 of 8
+#. the cue plays once a visit
+#: harbour/harbour.krt
+msgctxt "G92X5"
+msgid "Can I come along?"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 2 of 8
+#. the cue plays once a visit
+#. spoken by Captain Mara (warm)
+#: harbour/harbour.krt
+msgctxt "YAPGE"
+msgid "If you pay."
+msgstr ""
+
+#. harbour › talk_mara › chat · title 3 of 8
+#. the cue plays once a visit
+#: harbour/harbour.krt
+msgctxt "QZ41V"
+msgid "Never mind."
+msgstr ""
+
+#. harbour › talk_mara › chat · title 4 of 8
+#. the cue plays once a visit
+#. shows if mara.trust >= 2
+#: harbour/harbour.krt
+msgctxt "931WW"
+msgid "Show the gull feather"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 5 of 8
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#. shows if mara.trust >= 2
+#: harbour/harbour.krt
+msgctxt "BYD70"
+msgid "My brother's. Keep it."
+msgstr ""
+
+#. harbour › talk_mara › chat · title 6 of 8
+#. the cue plays once a visit
+#: harbour/harbour.krt
+msgctxt "9E1BG"
+msgid "Leave"
+msgstr ""
+
+#. harbour › talk_mara › chat · text 7 of 8
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#. shows if @picks_since(talk_mara) > 2
+#: harbour/harbour.krt
+msgctxt "DYSGJ"
+msgid "Finally."
+msgstr ""
+
+#. harbour › talk_mara › chat · text 8 of 8
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#. shows unless @picks_since(talk_mara) > 2
+#: harbour/harbour.krt
+msgctxt "RPC2Y"
+msgid "Already?"
+msgstr ""
+
+#. harbour › talk_mara › ferry · title 1 of 3
+#. the cue plays once a visit
+#: harbour/harbour.krt
+msgctxt "8JJB6"
+msgid "Ask about the ferry"
+msgstr ""
+
+#. harbour › talk_mara › ferry · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#: harbour/harbour.krt
+msgctxt "QW8Q2"
+msgid "Leaves at dusk."
+msgstr ""
+
+#. harbour › talk_mara › ferry · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#: harbour/harbour.krt
+msgctxt "QH3NW"
+msgid "Think on it."
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 1 of 4
+#. the cue plays once a visit
+#. spoken by Captain Mara (stern)
+#. shows if @times(talk_mara) == 1
+#: harbour/harbour.krt
+msgctxt "GJSW6"
+msgid "You're late."
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 2 of 4
+#. the cue plays once a visit
+#. spoken by Captain Mara
+#. shows unless @times(talk_mara) == 1
+#. shows if @times(talk_mara) <= 3
+#: harbour/harbour.krt
+msgctxt "WVEQK"
+msgid "Back again?"
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 3 of 4
+#. the cue plays once a visit
+#. spoken by Captain Mara (tired)
+#. shows unless @times(talk_mara) == 1
+#. shows unless @times(talk_mara) <= 3
+#: harbour/harbour.krt
+msgctxt "NCXYY"
+msgid "You again. Every day, you."
+msgstr ""
+
+#. harbour › talk_mara › greeting · text 4 of 4
+#. the cue plays once a visit
+#. one text for each form of @plural(coins)
+#. fingerprint: 3d66fb1c
+#: harbour/harbour.krt
+msgctxt "HHR79"
+msgid "You count your purse: {coins} coin."
+msgid_plural "You count your purse: {coins} coins."
+msgstr[0] ""
+msgstr[1] ""
+
+#. market › hilde · name 1 of 1
+#. note: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#: market/market.krt
+msgctxt "YR2Z6"
+msgid "Old Hilde"
+msgstr ""
+
+#. market › hilde_stall › counter · title 1 of 3
+#. the cue plays once a visit
+#. shows if coins >= 1
+#: market/market.krt
+msgctxt "R5V35"
+msgid "Buy a roll for 1 coin"
+msgstr ""
+
+#. market › hilde_stall › counter · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Old Hilde (warm)
+#. note on Old Hilde: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. shows if coins >= 1
+#: market/market.krt
+msgctxt "AHP92"
+msgid "Still warm. Eat it before the gulls do."
+msgstr ""
+
+#. market › hilde_stall › counter · title 3 of 3
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "8VJCK"
+msgid "Back to the square"
+msgstr ""
+
+#. market › hilde_stall › gossip · title 1 of 2
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "TC829"
+msgid "Ask Hilde what's new"
+msgstr ""
+
+#. market › hilde_stall › gossip · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Old Hilde (dry)
+#. note on Old Hilde: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#: market/market.krt
+msgctxt "S9GXK"
+msgid "{@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}"
+msgstr ""
+
+#. market › hilde_stall › hello · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Old Hilde (warm)
+#. note on Old Hilde: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#: market/market.krt
+msgctxt "D08ZH"
+msgid "{@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}"
+msgstr ""
+
+#. market › oskar · name 1 of 1
+#: market/market.krt
+msgctxt "VVBG0"
+msgid "Oskar"
+msgstr ""
+
+#. market › oskar_calls › cod · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Oskar (laughing)
+#. shows if sided != .wren
+#: market/market.krt
+msgctxt "Q2PZK"
+msgid "Cod as long as your arm!"
+msgstr ""
+
+#. market › oskar_calls › fresh · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Oskar (booming)
+#. shows if sided != .wren
+#: market/market.krt
+msgctxt "M9EFR"
+msgid "Herring! Fresh herring!"
+msgstr ""
+
+#. market › oskar_calls › sulk · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Oskar (sulking)
+#. shows if sided == .wren
+#: market/market.krt
+msgctxt "W1XBN"
+msgid "Herring. For some people."
+msgstr ""
+
+#. market › oskar_stall › bought_herring · title 1 of 2
+#. the cue plays once a visit
+#. shows if coins >= 2
+#: market/market.krt
+msgctxt "734AE"
+msgid "Buy a herring for 2 coins"
+msgstr ""
+
+#. market › oskar_stall › bought_herring · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Oskar
+#. shows if coins >= 2
+#: market/market.krt
+msgctxt "WS4EX"
+msgid "Wrapped in yesterday's news. Enjoy."
+msgstr ""
+
+#. market › oskar_stall › counter · title 1 of 1
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "SV9HG"
+msgid "Back to the square"
+msgstr ""
+
+#. market › oskar_stall › hello · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Oskar (booming)
+#. shows if sided == .oskar
+#: market/market.krt
+msgctxt "WKW07"
+msgid "My friend! The fattest herring, just for you."
+msgstr ""
+
+#. market › oskar_stall › hello · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Oskar (sulking)
+#. shows unless sided == .oskar
+#. shows if sided == .wren
+#: market/market.krt
+msgctxt "1WY2P"
+msgid "Wren's champion. What do you want?"
+msgstr ""
+
+#. market › oskar_stall › hello · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Oskar (booming)
+#. shows unless sided == .oskar
+#. shows unless sided == .wren
+#: market/market.krt
+msgctxt "P1478"
+msgid "Herring! Cod! Eel, if you're brave!"
+msgstr ""
+
+#. market › oskar_stall › pepper_nose · text 1 of 1
+#. the cue plays once
+#. spoken by Oskar (laughing)
+#. shows if wren_stall.bought_pepper
+#: market/market.krt
+msgctxt "YPP1D"
+msgid "Pepper! You've been at Wren's. Don't sneeze on my fish."
+msgstr ""
+
+#. market › square › around · title 1 of 3
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "YE35P"
+msgid "Look around"
+msgstr ""
+
+#. market › square › around · title 2 of 3
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "T4WQ9"
+msgid "Leave the market"
+msgstr ""
+
+#. market › square › around · text 3 of 3
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "FKDQM"
+msgid "You slipped out past the bread carts."
+msgstr ""
+
+#. market › square › noise · text 1 of 4
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "3EGSE"
+msgid "The market was all noise: carts, gulls and a hundred bargains at once."
+msgstr ""
+
+#. market › square › noise · text 2 of 4
+#. the cue plays once a visit
+#. one of several, in any order (@shuffle)
+#: market/market.krt
+msgctxt "846WH"
+msgid "A boy ran past with a crate of onions."
+msgstr ""
+
+#. market › square › noise · text 3 of 4
+#. the cue plays once a visit
+#. one of several, in any order (@shuffle)
+#: market/market.krt
+msgctxt "D02D1"
+msgid "Two women were arguing over the price of eggs."
+msgstr ""
+
+#. market › square › noise · text 4 of 4
+#. the cue plays once a visit
+#. one of several, in any order (@shuffle)
+#: market/market.krt
+msgctxt "BPXGC"
+msgid "Somebody's dog had stolen a sausage and looked very proud of it."
+msgstr ""
+
+#. market › square › quarrel · text 1 of 7
+#. the cue plays once
+#: market/market.krt
+msgctxt "NQGNM"
+msgid "Across the aisle, the spice seller and the fishmonger were at it already."
+msgstr ""
+
+#. market › square › quarrel · text 2 of 7
+#. the cue plays once
+#. spoken by Wren (sharp)
+#: market/market.krt
+msgctxt "9QHZN"
+msgid "Oskar! Your ice is melting into my saffron again."
+msgstr ""
+
+#. market › square › quarrel · text 3 of 7
+#. the cue plays once
+#. spoken by Oskar (booming)
+#: market/market.krt
+msgctxt "9T1JP"
+msgid "Then move your saffron, Wren. The fish were here first."
+msgstr ""
+
+#. market › square › quarrel · text 4 of 7
+#. the cue plays once
+#. spoken by Wren (sharp)
+#: market/market.krt
+msgctxt "HSM6C"
+msgid "The fish were here first because nobody else could stand the smell."
+msgstr ""
+
+#. market › square › quarrel · text 5 of 7
+#. the cue plays once
+#. spoken by Oskar (laughing)
+#: market/market.krt
+msgctxt "A6K5Q"
+msgid "Hear that? She counts my customers."
+msgstr ""
+
+#. market › square › quarrel · text 6 of 7
+#. the cue plays once
+#: market/market.krt
+msgctxt "KP29C"
+msgid "At the bread stall, an old woman dusted the flour off her hands."
+msgstr ""
+
+#. market › square › quarrel · text 7 of 7
+#. the cue plays once
+#. spoken by Old Hilde (dry)
+#. note on Old Hilde: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#: market/market.krt
+msgctxt "9AK9Y"
+msgid "Every morning. Like two gulls over one crust."
+msgstr ""
+
+#. market › standoff › face_off · text 1 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "B6H6R"
+msgid "Wren and Oskar both came out from behind their stalls and planted themselves in front of you."
+msgstr ""
+
+#. market › standoff › face_off · text 2 of 11
+#. the cue plays once
+#. spoken by Wren (sharp)
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "X7S9M"
+msgid "You've bought from both of us. So say it."
+msgstr ""
+
+#. market › standoff › face_off · text 3 of 11
+#. the cue plays once
+#. spoken by Oskar (booming)
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "MN31Z"
+msgid "Go on. Whose stall is the better one?"
+msgstr ""
+
+#. market › standoff › face_off · title 4 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "AFYY8"
+msgid "Side with Wren"
+msgstr ""
+
+#. market › standoff › face_off · text 5 of 11
+#. the cue plays once
+#. spoken by Oskar (sulking)
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "250HV"
+msgid "Fine. See if she'll fillet your supper."
+msgstr ""
+
+#. market › standoff › face_off · title 6 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "2Y030"
+msgid "Side with Oskar"
+msgstr ""
+
+#. market › standoff › face_off · text 7 of 11
+#. the cue plays once
+#. spoken by Wren (hurt)
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "KQTEQ"
+msgid "Herring over saffron. Remarkable."
+msgstr ""
+
+#. market › standoff › face_off · title 8 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "016N0"
+msgid "Stay out of it"
+msgstr ""
+
+#. market › standoff › face_off · text 9 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "2YC9W"
+msgid "You held up both hands and said nothing."
+msgstr ""
+
+#. market › standoff › face_off · text 10 of 11
+#. the cue plays once
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "QMRQC"
+msgid "Old Hilde pushed between them with a tray of buns."
+msgstr ""
+
+#. market › standoff › face_off · text 11 of 11
+#. the cue plays once
+#. spoken by Old Hilde (stern)
+#. note on Old Hilde: Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+#. shows if feud >= 3
+#: market/market.krt
+msgctxt "YPEZD"
+msgid "Enough, the pair of you. Eat something. You too, child."
+msgstr ""
+
+#. market › wren · name 1 of 1
+#: market/market.krt
+msgctxt "K72YX"
+msgid "Wren"
+msgstr ""
+
+#. market › wren_herring › shoo · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Wren (disgusted)
+#: market/market.krt
+msgctxt "H0D3A"
+msgid "Get that fish away from my saffron!"
+msgstr ""
+
+#. market › wren_stall › bought_pepper · title 1 of 2
+#. the cue plays once a visit
+#. shows if coins >= pepper_price
+#. one text for each form of @plural(pepper_price)
+#. fingerprint: d34d9283
+#: market/market.krt
+msgctxt "KWYMV"
+msgid "Buy pepper for {pepper_price} coin"
+msgid_plural "Buy pepper for {pepper_price} coins"
+msgstr[0] ""
+msgstr[1] ""
+
+#. market › wren_stall › bought_pepper · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Wren (warm)
+#. shows if coins >= pepper_price
+#: market/market.krt
+msgctxt "8DPM3"
+msgid "Mind your nose on the way home."
+msgstr ""
+
+#. market › wren_stall › counter · title 1 of 1
+#. the cue plays once a visit
+#: market/market.krt
+msgctxt "NWXFE"
+msgid "Back to the square"
+msgstr ""
+
+#. market › wren_stall › fish_smell · text 1 of 1
+#. the cue plays once
+#. spoken by Wren (disgusted)
+#. shows if oskar_stall.bought_herring
+#: market/market.krt
+msgctxt "3VCSC"
+msgid "Is that herring? You smell like Oskar's ice box."
+msgstr ""
+
+#. market › wren_stall › haggle · title 1 of 2
+#. the cue plays once a visit
+#. shows if pepper_price > 1
+#: market/market.krt
+msgctxt "31F1R"
+msgid "Haggle"
+msgstr ""
+
+#. market › wren_stall › haggle · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Wren (sharp)
+#. shows if pepper_price > 1
+#. one text for each form of @plural(pepper_price)
+#. fingerprint: 46568354
+#: market/market.krt
+msgctxt "S3KA7"
+msgid "{pepper_price} coin, then. And I'm being generous."
+msgid_plural "{pepper_price} coins, then. And I'm being generous."
+msgstr[0] ""
+msgstr[1] ""
+
+#. market › wren_stall › hello · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Wren (warm)
+#. shows if sided == .wren
+#: market/market.krt
+msgctxt "PJ0SM"
+msgid "There's my champion. Pepper for you?"
+msgstr ""
+
+#. market › wren_stall › hello · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Wren (hurt)
+#. shows unless sided == .wren
+#. shows if sided == .oskar
+#: market/market.krt
+msgctxt "S7VD2"
+msgid "Oh. Oskar's friend."
+msgstr ""
+
+#. market › wren_stall › hello · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Wren
+#. shows unless sided == .wren
+#. shows unless sided == .oskar
+#: market/market.krt
+msgctxt "0N872"
+msgid "Pepper, saffron, cinnamon! Smell that."
+msgstr ""

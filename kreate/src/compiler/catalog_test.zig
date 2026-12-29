@@ -75,7 +75,8 @@ const fair = [_]Entry{
     \\
     \\character wren
     \\    | Wren
-    \\    /// She sells spices.
+    \\    /// She sells spices,
+    \\    /// and knows it.
     \\end character
     \\
     \\character crow
@@ -143,7 +144,8 @@ test "story.pot: a text of each kind, and what a translator is told of it" {
         \\#. pier › ferry · text 1 of 6
         \\#. the cue plays again and again
         \\#. spoken by Wren (sharp)
-        \\#. note on Wren: She sells spices.
+        \\#. note on Wren: She sells spices,
+        \\#.   and knows it.
         \\#. shows if coins > 0
         \\#. at most 24 characters
         \\#. note on the cue: At dusk.
@@ -272,7 +274,8 @@ test "story.pot: a text of each kind, and what a translator is told of it" {
         \\msgstr ""
         \\
         \\#. wren · name 1 of 1
-        \\#. note: She sells spices.
+        \\#. note: She sells spices,
+        \\#.   and knows it.
         \\#: story.krt
         \\msgctxt "2M6T6"
         \\msgid "Wren"
@@ -463,7 +466,8 @@ test "an export of a story that changed: new, changed, minor and retired lines" 
         \\#. pier › ferry · text 1 of 5
         \\#. the cue plays again and again
         \\#. spoken by Wren (sharp)
-        \\#. note on Wren: She sells spices.
+        \\#. note on Wren: She sells spices,
+        \\#.   and knows it.
         \\#. shows if coins > 0
         \\#. at most 24 characters
         \\#. note on the cue: At dusk.
@@ -606,7 +610,8 @@ test "an export of a story that changed: new, changed, minor and retired lines" 
         \\msgstr[3] "Vlna."
         \\
         \\#. wren · name 1 of 1
-        \\#. note: She sells spices.
+        \\#. note: She sells spices,
+        \\#.   and knows it.
         \\#: story.krt
         \\msgctxt "2M6T6"
         \\msgid "Wren"
