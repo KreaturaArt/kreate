@@ -1,6 +1,7 @@
 //! A story's files watched on disk (watcher.zig, spec §11.3.7): what a save gives and when,
 //! and a dev build that links and reloads from it while its story plays. The tests take the
-//! time themselves, so none of them waits.
+//! time themselves, without file events, so none of them waits; those with file events wait
+//! for the system to report one, by the clock and at most 5 s.
 
 const std = @import("std");
 const testing = std.testing;
@@ -12,6 +13,7 @@ const watcher_module = @import("watcher.zig");
 
 const Change = watcher_module.Change;
 const Watcher = watcher_module.Watcher;
+const Events = @import("watcher_events.zig").Events;
 const Story = story_module.Story;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 const io = testing.io;
@@ -41,14 +43,41 @@ const Desk = struct {
     watcher: Watcher,
     now: std.Io.Timestamp,
 
+    /// Without file events: the test's own time alone decides when the files are listed.
     fn init(desk: *Desk) !void {
+        return desk.init_with(.{ .events = false });
+    }
+
+    fn init_with(desk: *Desk, options: watcher_module.Options) !void {
         desk.temporary = testing.tmpDir(.{});
         errdefer desk.temporary.cleanup();
         try desk.save("story.krt", script);
         try desk.save("cards.ziggy", "{ \"moth\": .{ .cost = 2 } }\n");
         try desk.save("cards.ziggy-schema", schema);
-        desk.watcher = try .init(testing.allocator, io, desk.temporary.dir, "story", .{});
+        desk.watcher = try .init(testing.allocator, io, desk.temporary.dir, "story", options);
         desk.now = .now(io, .awake);
+    }
+
+    /// With file events, the system's watch of the folder; the test is skipped where the
+    /// system can't watch it (no inotify, or its limit reached).
+    fn events_of(desk: *Desk) !*Events {
+        return desk.watcher.events orelse error.SkipZigTest;
+    }
+
+    /// Waits, by the clock, for the system to report a file event: at most 5 s.
+    fn wait_for_event(desk: *Desk) !void {
+        const events = try desk.events_of();
+        for (0..500) |_| {
+            if (events.pending.load(.acquire)) return;
+            try std.Io.sleep(io, .fromMilliseconds(10), .awake);
+        }
+        return error.NoFileEvent;
+    }
+
+    /// Gives the system time to report what it would, by the clock.
+    fn let_events_come(desk: *Desk) !void {
+        _ = try desk.events_of();
+        try std.Io.sleep(io, .fromMilliseconds(300), .awake);
     }
 
     fn deinit(desk: *Desk) void {
@@ -169,7 +198,9 @@ test "a watcher on a script takes the Ziggy files beside it, and no story is an 
     try desk.init();
     defer desk.deinit();
     const folder = desk.temporary.dir;
-    var alone: Watcher = try .init(testing.allocator, io, folder, "story/story.krt", .{});
+    var alone: Watcher = try .init(testing.allocator, io, folder, "story/story.krt", .{
+        .events = false,
+    });
     defer alone.deinit();
     try testing.expectEqual(3, alone.files().len);
     // By the clock, not the test's own time.
@@ -243,4 +274,73 @@ test "a half-typed script saved while a story plays: diagnostics, and the story 
     try testing.expect(desk.watcher.bytes_of(reloaded.changed_data[0]) != null);
     try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
     try testing.expectEqualStrings("A moth for 31", title(story));
+}
+
+test "with file events, the files are listed only after an event, or once a rescan interval" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{});
+    defer desk.deinit();
+    _ = try desk.events_of();
+    // The first poll lists them, as there was no listing to wait from.
+    try testing.expectEqual(null, try desk.poll(100));
+    const scan_count = desk.watcher.scan_count;
+    for (0..9) |_| try testing.expectEqual(null, try desk.poll(100));
+    try testing.expectEqual(scan_count, desk.watcher.scan_count);
+    // The rescan interval, 1 s from the last listing, lists them once.
+    try testing.expectEqual(null, try desk.poll(100));
+    try testing.expectEqual(scan_count + 1, desk.watcher.scan_count);
+    try testing.expectEqual(null, try desk.poll(100));
+    try testing.expectEqual(scan_count + 1, desk.watcher.scan_count);
+}
+
+test "with file events, a save is given after its event; other files wake nothing" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{});
+    defer desk.deinit();
+    const events = try desk.events_of();
+    try desk.save(".story.krt.swp", "swap");
+    try desk.save("tests/shop.krtest", "start shop\n");
+    try desk.save("notes.txt", "to do\n");
+    try desk.let_events_come();
+    try testing.expect(!events.take());
+
+    try desk.save("story.krt", script ++ "// more\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.changed, &.{"story.krt"});
+    try testing.expectEqual(null, try desk.poll(100));
+
+    // The lock file wakes it, though the rest of `l10n/` doesn't.
+    try desk.save("l10n/de.po", "msgid \"\"\n");
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("l10n/lines.ziggy", ".{}\n");
+    try desk.wait_for_event();
+}
+
+test "with file events, a folder that is gone and made again is watched again" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{});
+    defer desk.deinit();
+    _ = try desk.events_of();
+    const folder = desk.temporary.dir;
+    try folder.rename("story", folder, "away", io);
+    try testing.expectError(error.FileNotFound, desk.settle());
+    // While it is gone, every poll lists the files.
+    const scan_count = desk.watcher.scan_count;
+    try testing.expectEqual(null, try desk.poll(100));
+    try testing.expectEqual(scan_count + 1, desk.watcher.scan_count);
+
+    // Another folder of the same name, as a checkout makes it: the watch of the old one,
+    // which follows it to `away`, would never see a save in it.
+    try desk.save("story.krt", script);
+    try desk.save("cards.ziggy", "{ \"moth\": .{ .cost = 2 } }\n");
+    try desk.save("cards.ziggy-schema", schema);
+    try folder.deleteTree(io, "away");
+    try testing.expectEqual(null, try desk.settle());
+    const events = try desk.events_of();
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("cards.ziggy", "{ \"moth\": .{ .cost = 7 } }\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.changed, &.{"cards.ziggy"});
 }

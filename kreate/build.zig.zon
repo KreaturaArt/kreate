@@ -16,6 +16,14 @@
             .hash = "tree_sitter-0.28.0-Tw2sRznODQDCEzlat-s1Bb2lQeOuggNKJT_TLNaXDRZs",
             .lazy = true,
         },
+        // File events for `kreate.Watcher` (src/kreate/watcher.zig): the nightwatch master
+        // commit git-native-issuez runs on Zig 0.17. Not lazy: every build makes the
+        // `kreate` module, so every build would fetch it anyway. A release build compiles
+        // none of it, as it compiles no watcher (spec §11.3.7).
+        .nightwatch = .{
+            .url = "git+https://github.com/neurocyte/nightwatch#421667358e907be504918f339f3d09a42fc1c90a",
+            .hash = "nightwatch-1.0.0-uXzeH1QSAwD990k0ddEUyOFNS1uD3bPqCyEMOr5DStgy",
+        },
     },
     .paths = .{
         "build.zig",

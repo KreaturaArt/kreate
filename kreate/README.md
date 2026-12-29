@@ -3,7 +3,9 @@
 The kreate package: the compiler, the runtime and `kreate_data`, kreate's Ziggy reader, for
 the language of [design/spec.md](../design/spec.md). It is pure Zig: it is fed byte slices and
 does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYLE.md)). Only
-`kreate.Watcher`, for dev builds, reads files and allocates.
+`kreate.Watcher`, for dev builds, reads files, allocates and runs a thread: it takes the system's
+file events from [nightwatch](https://github.com/neurocyte/nightwatch), kreate's one dependency
+that a game fetches, which a release build compiles none of.
 
 | Module | What it is | Spec |
 |---|---|---|
@@ -45,6 +47,11 @@ if (try watcher.poll()) |change| {
 
 - **One change per save:** it is given once no file has changed for `quiet_ms`, 100 by default,
   so a save of several files comes as one and a half-written file isn't read.
+- **When it looks:** a poll lists the story's files only after a file event (inotify, kqueue or
+  `ReadDirectoryChangesW`, through nightwatch), while a change settles, and every `rescan_ms`
+  (1000 by default) in case an event was lost. Where the system can't watch the folder, and
+  with `.events = false`, every poll lists them. A swap file, `tests/` and `l10n/` but its lock
+  file wake nothing.
 - **What holds how long:** the files' bytes, and so a failed link's diagnostics, until the next
   change; their paths, which a linked story keeps, until `deinit`.
 - **Errors:** an error that lasts, such as a folder that is gone, is returned once. The watcher

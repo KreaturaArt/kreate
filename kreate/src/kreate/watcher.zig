@@ -1,20 +1,25 @@
 //! A story's files as they are saved, for a dev build that links its story itself (spec
 //! §11.3.7): the host polls a `Watcher`, links the files a change gives and reloads its story.
 //!
-//! It polls the file system: a story has at most `limits.files_per_story_max` files, and
-//! sizes, inodes and times work alike on every system and with editors that save by renaming.
-//! A change is given once the files have been quiet for a moment, so a save of several files
-//! comes as one, and a file still being written isn't taken. What decides is the bytes: a
-//! file that was touched, or changed and changed back, gives nothing.
+//! The system's file events, through nightwatch (watcher_events.zig), say when to look: a
+//! poll lists the story's files only after an event, while a change settles, and once every
+//! safety interval, as an event can be lost (inotify's queue may overflow unreported). Where
+//! the system can't watch the folder, or while it is gone, a poll lists them every time. A
+//! listing compares sizes, inodes and times, which work alike on every system and with
+//! editors that save by renaming. A change is given once the files have been quiet for a
+//! moment, so a save of several files comes as one, and a file still being written isn't
+//! taken. What decides is the bytes: a file that was touched, or changed and changed back,
+//! gives nothing.
 //!
-//! It allocates, unlike the rest of this module: it is for dev builds, and a build that
-//! doesn't use it compiles none of it.
+//! It allocates, unlike the rest of this module, and nightwatch runs a thread: it is for dev
+//! builds, and a build that doesn't use it compiles none of it.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 
 const story_walk = compiler.story_walk;
+const Events = @import("watcher_events.zig").Events;
 const Allocator = std.mem.Allocator;
 const ArenaAllocator = std.heap.ArenaAllocator;
 const File = compiler.story_files.Entry;
@@ -27,6 +32,11 @@ pub const Error = story_walk.Error;
 pub const Options = struct {
     /// How long no file may change before a change is given.
     quiet_ms: u32 = 100,
+    /// How often a poll lists the files without an event, in case one was lost.
+    rescan_ms: u32 = 1000,
+    /// Whether to take the system's file events; without them a poll always lists the files,
+    /// which a test that takes the time itself wants.
+    events: bool = true,
 };
 
 /// The story after a save. Its slices and bytes hold until the next change is given; its
@@ -46,6 +56,13 @@ pub const Watcher = struct {
     directory: std.Io.Dir,
     path: []const u8,
     quiet: std.Io.Duration,
+    rescan: std.Io.Duration,
+    /// Whether to take file events, as `Options.events` said.
+    events_wanted: bool,
+    /// The file events of the story's folder; null where the system can't watch it.
+    events: ?*Events = null,
+    /// How many times the files were listed, for the tests.
+    scan_count: u64 = 0,
     /// Every path ever given, once, so a story linked from an earlier change keeps its own.
     paths: std.StringHashMapUnmanaged(void) = .empty,
     /// The files of the last change, or of `init`.
@@ -74,10 +91,14 @@ pub const Watcher = struct {
             .directory = directory,
             .path = path_copy,
             .quiet = .fromMilliseconds(options.quiet_ms),
+            .rescan = .fromMilliseconds(@max(options.rescan_ms, options.quiet_ms)),
+            .events_wanted = options.events,
             .given = .{ .arena = .init(allocator) },
             .seen = .{ .arena = .init(allocator) },
         };
         errdefer watcher.deinit();
+        // Before the first listing, so that a save while it runs is an event.
+        if (options.events) watcher.events = try Events.create(allocator, io, directory, path);
         _ = try watcher.scan();
         if (watcher.seen.failure) |failure| return failure;
         watcher.given.files = try watcher.read_files(&watcher.given.arena);
@@ -87,6 +108,7 @@ pub const Watcher = struct {
     }
 
     pub fn deinit(watcher: *Watcher) void {
+        if (watcher.events) |events| events.destroy();
         watcher.given.arena.deinit();
         watcher.seen.arena.deinit();
         var paths = watcher.paths.keyIterator();
@@ -112,9 +134,10 @@ pub const Watcher = struct {
     }
 
     /// The story after a save, once its files are quiet; null while nothing changed. It never
-    /// waits, and may be called every frame: it looks at the files twice in the quiet time at
-    /// most. An error that lasts is given once, and the watcher goes on: when the files can
-    /// be read again, what changed meanwhile is a change like any other.
+    /// waits, and may be called every frame: it lists the files twice in the quiet time at
+    /// most, and with file events only after one, while a change settles, or once a rescan
+    /// interval. An error that lasts is given once, and the watcher goes on: when the files
+    /// can be read again, what changed meanwhile is a change like any other.
     pub fn poll(watcher: *Watcher) Error!?Change {
         return watcher.poll_at(.now(watcher.io, .awake));
     }
@@ -123,7 +146,9 @@ pub const Watcher = struct {
     pub fn poll_at(watcher: *Watcher, now: Timestamp) Error!?Change {
         const quiet = watcher.quiet.nanoseconds;
         if (watcher.scanned_at) |scanned_at| {
-            if (scanned_at.durationTo(now).nanoseconds < @divTrunc(quiet, 2)) return null;
+            const since_scan = scanned_at.durationTo(now).nanoseconds;
+            if (since_scan < @divTrunc(quiet, 2)) return null;
+            if (!watcher.is_scan_due(since_scan)) return null;
         }
         watcher.scanned_at = now;
         if (try watcher.scan()) {
@@ -168,9 +193,32 @@ pub const Watcher = struct {
         return change;
     }
 
+    /// Whether a poll `since_scan` nanoseconds after the last listing lists the files: always
+    /// without file events, and while a change settles or the folder can't be read; with
+    /// them after an event, which it takes, or once the rescan interval is over.
+    fn is_scan_due(watcher: *Watcher, since_scan: i96) bool {
+        assert(since_scan >= 0);
+        const events = watcher.events orelse return true;
+        if (watcher.unsettled_since != null) return true;
+        if (watcher.seen.failure != null) return true;
+        if (events.take()) return true;
+        return since_scan >= watcher.rescan.nanoseconds;
+    }
+
+    /// Watches the folder again once it can be read after it couldn't: a folder that was
+    /// gone and is back is another folder to the system.
+    fn rewatch(watcher: *Watcher) Allocator.Error!void {
+        assert(watcher.events_wanted);
+        if (watcher.events) |events| events.destroy();
+        watcher.events = null;
+        const directory = watcher.directory;
+        watcher.events = try Events.create(watcher.allocator, watcher.io, directory, watcher.path);
+    }
+
     /// Lists the story's files again: whether they, or what listing them fails with, differ
     /// from the last time.
     fn scan(watcher: *Watcher) (Allocator.Error || std.Io.Cancelable)!bool {
+        watcher.scan_count += 1;
         var next: Scan = .{ .arena = .init(watcher.allocator) };
         errdefer next.arena.deinit();
         if (watcher.list_files(next.arena.allocator())) |listed| {
@@ -183,8 +231,10 @@ pub const Watcher = struct {
             next.arena.deinit();
             return false;
         }
+        const recovered = watcher.seen.failure != null and next.failure == null;
         watcher.seen.arena.deinit();
         watcher.seen = next;
+        if (recovered and watcher.events_wanted) try watcher.rewatch();
         return true;
     }
 
@@ -282,4 +332,8 @@ fn compare(arena: Allocator, before: []const File, after: []const File) !Change 
         .added = added.items,
         .removed = removed.items,
     };
+}
+
+test {
+    _ = @import("watcher_events.zig");
 }

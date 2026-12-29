@@ -66,6 +66,7 @@ pub fn build(b: *std.Build) void {
         "Only run tests whose names contain this text (repeatable)",
     ) orelse &.{};
 
+    const nightwatch = nightwatch_module(b);
     var modules: [parts.len]*std.Build.Module = undefined;
     const test_step = b.step("test", "Run every module's tests");
     // Debug fills undefined memory with 0xaa, which can hide a read of it; ReleaseSafe keeps
@@ -82,9 +83,12 @@ pub fn build(b: *std.Build) void {
         else
             b.addModule(part.name, .{ .root_source_file = b.path(part.root) });
         for (part.imports) |name| module.addImport(name, modules[part_index(name)]);
+        add_external_imports(part, module, nightwatch);
         modules[index] = module;
-        test_step.dependOn(add_test(b, part, modules[0..index], target, optimize, test_filters));
-        test_safe_step.dependOn(add_test(b, part, modules[0..index], target, .safe, test_filters));
+        const earlier = modules[0..index];
+        const filters = test_filters;
+        test_step.dependOn(add_test(b, part, earlier, nightwatch, target, optimize, filters));
+        test_safe_step.dependOn(add_test(b, part, earlier, nightwatch, target, .safe, filters));
     }
 
     const exe = b.addExecutable(.{
@@ -394,11 +398,30 @@ fn part_index(name: []const u8) usize {
     std.debug.panic("no part named {s}", .{name});
 }
 
+/// nightwatch (build.zig.zon), the file events of `kreate.Watcher`. It is made from the
+/// dependency's root file without a target, as the parts are, so it takes the target of the
+/// program that imports it: the dependency's own module is built for its build's target. Its
+/// `build_options` are kreate's: no FSEvents on macOS, which needs Xcode's frameworks.
+fn nightwatch_module(b: *std.Build) *std.Build.Module {
+    const dependency = b.dependency("nightwatch", .{});
+    const options = b.addOptions();
+    options.addOption(bool, "macos_fsevents", false);
+    const module = b.createModule(.{ .root_source_file = dependency.path("src/nightwatch.zig") });
+    module.addImport("build_options", options.createModule());
+    return module;
+}
+
+/// The imports of a part from outside the package: nightwatch for `kreate`'s watcher.
+fn add_external_imports(part: Part, module: *std.Build.Module, nightwatch: *std.Build.Module) void {
+    if (std.mem.eql(u8, part.name, "kreate")) module.addImport("nightwatch", nightwatch);
+}
+
 /// The tests of one part, with the parts before it importable by name.
 fn add_test(
     b: *std.Build,
     part: Part,
     earlier: []const *std.Build.Module,
+    nightwatch: *std.Build.Module,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     filters: []const []const u8,
@@ -413,6 +436,7 @@ fn add_test(
             if (std.mem.eql(u8, other.name, name)) module.addImport(name, other_module);
         }
     }
+    add_external_imports(part, module, nightwatch);
     const tests = b.addTest(.{ .name = part.name, .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);
     // Tests read the repository's samples/, which the build cache doesn't track.
