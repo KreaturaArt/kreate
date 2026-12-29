@@ -4,4 +4,5 @@ inline.krt:5:22: expected an expression
 inline.krt:6:18: expected '}' after the expression
 inline.krt:7:21: expected an expression
 inline.krt:8:39: expected ',' or ')'
-(root (area market (cue greet (text (| (broken name)) (| coins (broken)) (| (broken)) (| (broken a)) (| (broken 1))) (if (branch (> coins 1) (text (| (broken coins))))))))
+inline.krt:9:26: glue ('\' at the end) is for a text line or a 'say' title
+(root (area market (cue greet (text (| (broken name)) (| coins (broken)) (| (broken)) (| (broken a)) (| (broken 1))) (if (branch (> coins 1) (text (| (broken coins))))) (do ?))))

@@ -131,9 +131,7 @@ pub fn add_message(context: *const Context, index: ast.NodeIndex, line: Line) Er
     const end = tokenizer.token_end(tree.source, start, tree.token_tags[token]);
     const kind: line_text.Kind = switch (line.kind) {
         .text => .prose,
-        // A `do` title scans as a `say` one: only glue tells them apart, and the parser
-        // reported that.
-        .title => .say_prompt,
+        .title => tree.title_kind(token),
         .tag => .tag,
     };
     const result = line_text.scan(tree.source, start, end, kind, context.line_pieces);

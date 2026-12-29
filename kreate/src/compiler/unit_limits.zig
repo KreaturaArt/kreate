@@ -61,9 +61,10 @@ pub fn check(context: *const Context) Error!void {
             .routine => try check_body(context, tree.list(rhs), null),
             .text_run, .character => try check_tags(context, tree.list(lhs)),
             .prose => try check_inline_choices(context, node.main_token, .prose, pieces),
-            // A `do` title scans as a `say` one: only glue tells them apart, and the parser
-            // reported that.
-            .prompt => try check_inline_choices(context, node.main_token, .say_prompt, pieces),
+            .prompt => {
+                const kind = tree.title_kind(node.main_token);
+                try check_inline_choices(context, node.main_token, kind, pieces);
+            },
             .tag => try check_inline_choices(context, node.main_token, .tag, pieces),
             .spoken => try check_tags(context, tree.list(rhs)),
             .answer => {

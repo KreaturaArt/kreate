@@ -609,6 +609,23 @@ pub const Ast = struct {
         return tree.source[start..tokenizer.token_end(tree.source, start, tree.token_tags[token])];
     }
 
+    /// How line_text scans the title at token `prompt`, by its option's keyword: only a `say`
+    /// title may end in glue. In `do [NAME] [once | again] ?` or `say …` the keyword stands at
+    /// most three tokens before the PROMPT.
+    pub fn title_kind(tree: *const Ast, prompt: TokenIndex) line_text.Kind {
+        assert(tree.token_tags[prompt] == .prompt);
+        var back: u32 = 1;
+        while (back <= 3 and back <= prompt) : (back += 1) {
+            switch (tree.token_tags[prompt - back]) {
+                .keyword_do => return .do_prompt,
+                .keyword_say => return .say_prompt,
+                else => {},
+            }
+        }
+        // A title the parser read stands after `do` or `say`.
+        unreachable;
+    }
+
     pub fn option_header(tree: *const Ast, option: NodeIndex) OptionHeader {
         const found = tree.node(option);
         assert(found.tag == .option);

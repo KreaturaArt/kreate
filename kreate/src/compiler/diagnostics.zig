@@ -30,29 +30,13 @@ pub fn offset_of(tree: *const ast.Ast, failure: ast.Error) u32 {
     const kind: line_text.Kind = switch (tag) {
         .prose => .prose,
         .tag => .tag,
-        else => title_kind(tree, failure.token),
+        else => tree.title_kind(failure.token),
     };
     var pieces: [limits.line_token_bytes_max]line_text.Piece = undefined;
     const end = tokenizer.token_end(tree.source, start, tag);
     const result = line_text.scan(tree.source, start, end, kind, &pieces);
     const found = result.@"error" orelse return start;
     return found.offset;
-}
-
-/// A title is scanned as its option's: `do [NAME] [once | again] ?` or `say …`. The keyword
-/// stands at most three tokens before the PROMPT.
-fn title_kind(tree: *const ast.Ast, prompt: ast.TokenIndex) line_text.Kind {
-    assert(tree.token_tags[prompt] == .prompt);
-    var back: u32 = 1;
-    while (back <= 3 and back <= prompt) : (back += 1) {
-        switch (tree.token_tags[prompt - back]) {
-            .keyword_do => return .do_prompt,
-            .keyword_say => return .say_prompt,
-            else => {},
-        }
-    }
-    // A title the parser read stands after `do` or `say`.
-    unreachable;
 }
 
 /// Writes one line per error, in source order, at most `error_lines_max`, then how many
