@@ -1792,7 +1792,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    Quoted strings are never translated. A function that gives back text uses a text line as
    its value (`function stall_name = | Wren's Spice Stall`).
 2. **`{@plural(n): one / other}`** picks a form by the CLDR plural category of `n` as it
-   prints, its sign left out: -1 is `one` in English, and so is the decimal 1.0, which prints `1`. The writer writes the source language's forms; a translation gives its language's
+   prints, its sign left out: -1 is `one` in English, and so is the decimal 1.0, which prints
+   `1`. The writer writes the source language's forms; a translation gives its language's
    forms in CLDR order (zero, one, two, few, many, other), leaving out the categories the
    language doesn't have. A counted name from data is a `kreate: plural` field, translated the
    same way in the catalog and printed with `@plural_of(n, forms)` (§3.6.7).
