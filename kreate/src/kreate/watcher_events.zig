@@ -32,9 +32,12 @@ const Backend = nightwatch.Create(switch (builtin.os.tag) {
     else => .kqueue,
 });
 
-/// The story's lock file (spec §10.2), the one file of `l10n/` that is the story's.
-const lock_path = "l10n/lines.ziggy";
-const lock_folder = "l10n";
+/// The folder of the story's lock file (spec §10.2), whose one file is the story's.
+const lock_folder = std.fs.path.dirnamePosix(story_files.lock_path).?;
+
+comptime {
+    assert(std.mem.eql(u8, lock_folder, "l10n"));
+}
 
 pub const Events = struct {
     allocator: Allocator,
@@ -199,7 +202,7 @@ pub fn is_watched_folder(relative: []const u8, script: bool) bool {
 /// Whether the file at `relative` is one the story's listing holds.
 pub fn is_story_file(relative: []const u8, script: bool) bool {
     if (relative.len == 0) return false;
-    if (std.mem.eql(u8, relative, lock_path)) return true;
+    if (story_files.is_lock(relative)) return true;
     if (script and std.mem.indexOfScalar(u8, relative, '/') != null) return false;
     return story_files.kind_of(relative) != null;
 }
@@ -229,8 +232,8 @@ test is_watched_folder {
 test is_story_file {
     const story = [_][]const u8{ "story.krt", "fair/a.krt", "cards.ziggy", "cards.ziggy-schema" };
     for (story) |relative| try testing.expect(is_story_file(relative, false));
-    try testing.expect(is_story_file(lock_path, false));
-    try testing.expect(is_story_file(lock_path, true));
+    try testing.expect(is_story_file(story_files.lock_path, false));
+    try testing.expect(is_story_file(story_files.lock_path, true));
     for ([_][]const u8{ ".story.krt.swp", "notes.txt", "tests/a.krt", "l10n/de.po" }) |relative| {
         try testing.expect(!is_story_file(relative, false));
     }
