@@ -9,6 +9,7 @@ const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 const story_module = @import("story.zig");
 const Status = @import("root.zig").Status;
+const Shelf = @import("pack_shelf.zig").Shelf;
 const krtest_read = kreate.krtest_read;
 const krtest_check = kreate.krtest_check;
 const krtest_run = kreate.krtest_run;
@@ -32,6 +33,7 @@ const Bench = struct {
     script: *krtest_read.Script,
     transcript: *krtest_run.Transcript,
     saved: []u8,
+    shelf: *Shelf,
 };
 
 pub fn run_tests(context: *const Context, arguments: []const []const u8) Status {
@@ -139,7 +141,9 @@ fn make_bench(
         .transcript = arena.create(krtest_run.Transcript) catch return null,
         // A save holds less than the story's memory.
         .saved = arena.alloc(u8, story_bytes) catch return null,
+        .shelf = arena.create(Shelf) catch return null,
     };
+    bench.shelf.* = Shelf.init(context, story_path, linking) catch return null;
     assert(bench.story_memory.len == story_bytes);
     return bench;
 }
@@ -175,6 +179,7 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         .transcript = bench.transcript,
         .saved = bench.saved,
         .folder = .of(context.io, context.cwd, bench.story_path, context.arena),
+        .packs = bench.shelf.source(),
     };
     bench.story.* = Story.init(linked, bench.story_memory, runner.host()) catch |failure| {
         context.err.print("kreate: can't make the story for '{s}': {t}\n", .{

@@ -1,0 +1,39 @@
+// german.krtest: Wick's words and the embers in German (l10n/de.po), and a switch while a
+// menu waits. What the story does is the same as in embers.krtest: a language changes only
+// what is printed.
+
+language de
+seed 3
+level table
+
+send talk(wick)
+expect wick: (nervous) | Du hast mich genommen. Das tun die wenigsten. Die meisten verbrennen mich zuerst.
+expect options: "„Ich halte dich von der Kerze fern.“",
+    "„Du bist eine Karte. Karten brennen.“"
+
+// The menu that waits is offered anew, in English and back.
+language en
+expect options: "'I'll keep you away from the candle.'", "'You're a card. Cards burn.'"
+language de
+pick "„Ich halte dich von der Kerze fern.“"
+expect | „Ich halte dich von der Kerze fern.“
+expect wick: (warm) | Versprochen? Nein. Versprich nichts. Er hört zu.
+expect ended
+
+// The game's items and calls have the same names in every language; a card's name and its
+// plural forms are the language's.
+set deck_count(.hare) = 3
+send happen(.reached_embers)
+expect | Drei Fremde sitzen um die Glut. Sie beäugen deine Karten.
+expect | Sie wirken ganz freundlich.
+expect options: "Eine Karte sich am Feuer wärmen lassen", "Weitergehen"
+pick 1
+expect wait choose_card(.warm)
+set chosen = .hare
+resume
+expect | Hase kommt gestärkt zurück.
+expect call strengthen(.hare)
+expect | Du hast jetzt 3 Hasen.
+expect options: "Weitergehen"
+pick "Weitergehen"
+expect ended

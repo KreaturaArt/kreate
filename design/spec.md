@@ -2232,7 +2232,8 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
      (`seen table.sacrifice.first` passes a `once` tutorial cue);
    - `resume` ends the waiting use, as the host's `resume()`;
    - `language CODE` switches the language, as `set_language` (§10.5): lines are then compared
-     as printed in that language, and data overlays apply;
+     as printed in that language, and data overlays apply. CODE is one of the manifest's; its
+     pack is made from the story's catalogs, and a broken catalog fails the test at that line;
    - `data PATH "FILE"` replaces a data file with FILE, a path from the story folder into its
      `tests/` folder (`"tests/daily_relics.ziggy"`), as
      `set_data`; a document that is refused fails the test at that line, with its place;
@@ -2418,8 +2419,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       every step's lines, calls and menus, and what the core itself does, as `game: send talk(pip)`.
       The core calls the story as it does without a console. Its extern functions answer, so
       `set F = V` is refused for them, and so is `data`: a saved data file reloads (rule 7), and
-      the core decodes it again. The observer stays over a reload; a new story is given to
-      `attach`.
+      the core decodes it again. `language CODE` switches to a pack that the core gives
+      (`packs`), and without that only back to the source language. The observer stays over a
+      reload; a new story is given to `attach`.
    3. **What it saves.** `save-test` writes what both did: the core's own events and picks as
       commands, what its extern functions gave as `set` lines, and what it did within a step,
       which a test can't do there, as a comment. The test is played at once on a story of its
@@ -2473,7 +2475,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    commands typed since the last fresh state, with an `expect` line for every printed line, menu
    and host call, as `tests/NAME.krtest`, which passes (in a dev build it may not, §11.3.8.3).
    A refused command isn't written, a pick by number is written with its title, and a test that is
-   there already stays. A session whose story met an error isn't saved: a test fails at one. In `kreate play` extern functions give their fallbacks
+   there already stays. A session whose story met an error isn't saved: a test fails at one. One
+   that began in another language than the source's begins with `language CODE`. In `kreate play` extern functions give their fallbacks
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
    them.
 4. **The pre-commit hook** that `kreate init` writes runs `kreate lines` when a commit touches

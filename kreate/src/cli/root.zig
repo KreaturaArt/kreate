@@ -48,7 +48,7 @@ const usage =
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
     \\  watch [DIR]               check after every save, until it is stopped
-    \\  play [DIR] [--start PATH]
+    \\  play [DIR] [--start PATH] [--language CODE]
     \\                            play the story in the terminal, with a console
     \\  lines [DIR] [--check] [--merge] [--minor ID]
     \\                            give each text of the story its line ID, for translation
@@ -107,6 +107,7 @@ test {
     _ = @import("check_test.zig");
     _ = @import("build_test.zig");
     _ = @import("bind_test.zig");
+    _ = @import("pack_shelf_test.zig");
     _ = @import("krtest_check_test.zig");
     _ = @import("test_test.zig");
     _ = watch_module;

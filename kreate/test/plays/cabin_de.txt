@@ -1,0 +1,44 @@
+> language de
+ok
+# title: Der Hüttentisch
+# author: kreate samples
+A number picks an option, 'help' lists the commands.
+> seed 7
+ok
+> start wick_talks
+wick: (nervous) | Du hast mich genommen. Das tun die wenigsten. Die meisten verbrennen mich zuerst.
+  1 "„Ich halte dich von der Kerze fern.“"
+  2 "„Du bist eine Karte. Karten brennen.“"
+> language en
+  1 "'I'll keep you away from the candle.'"
+  2 "'You're a card. Cards burn.'"
+> 2
+| 'You're a card. Cards burn.'
+wick: (hurt) | So are you, here. Ask him.
+ended: nothing left in wick_talks
+The story has ended. 'start' and 'send' play on, 'quit' leaves.
+> level table
+ok
+> send happen(.reached_embers)
+started
+| Three strangers sit around the embers. They eye your deck.
+| They seem friendly enough.
+  1 "Let a card warm itself by the fire"
+  2 "Walk on"
+> language de
+  1 "Eine Karte sich am Feuer wärmen lassen"
+  2 "Weitergehen"
+> 1
+wait choose_card(.warm)
+> set chosen = .raven
+wait choose_card(.warm)
+> resume
+| Rabe kommt gestärkt zurück.
+call strengthen(.raven)
+| Du hast jetzt 1 Rabe.
+  1 "Weitergehen"
+> language fr
+'fr' is no language of the story's
+> 1
+ended
+> quit

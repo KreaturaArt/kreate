@@ -81,6 +81,9 @@ pub fn check_command(checking: *Checking, command: krtest_read.Command) void {
         .start => |start| check_start(checking, line, start),
         .send => |send| check_send(checking, line, send),
         .set => |set| check_set(checking, line, set),
+        .language => |code| if (!kreate.languages.has(checking.story.linked, code)) {
+            checking.report(line, "'{s}' is no language of the story's", .{code});
+        },
         .seen => |path| if (kreate.reads.find_history(checking.story, path) == null) {
             checking.report(line, "'{s}' names no area, cue or option", .{path});
         },
@@ -104,7 +107,7 @@ pub fn check_command(checking: *Checking, command: krtest_read.Command) void {
                 checking.report(line, "'{s}' names no character", .{speaker});
             }
         },
-        .seed, .@"resume", .language, .pick_title, .pick_number, .save, .load => {},
+        .seed, .@"resume", .pick_title, .pick_number, .save, .load => {},
         .expect_options, .expect_ended => {},
     }
 }

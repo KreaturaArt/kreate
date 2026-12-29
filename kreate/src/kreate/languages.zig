@@ -24,6 +24,21 @@ pub const Error = error{
     PackOfAnotherStory,
 };
 
+/// Where a story test or a console finds the pack of a language (§11.2.3).
+pub const PackSource = struct {
+    context: *anyopaque,
+    /// The pack of the language `code`, made for the story that plays, or null without one.
+    /// The story reads it as long as it is in that language.
+    find_pack: *const fn (context: *anyopaque, code: []const u8) ?*const Pack,
+
+    pub fn find(source: PackSource, code: []const u8) ?*const Pack {
+        assert(code.len > 0);
+        const pack = source.find_pack(source.context, code) orelse return null;
+        assert(std.mem.eql(u8, pack.parts.languages[0].text(), code));
+        return pack;
+    }
+};
+
 /// Prints in the language of `pack`, or in the source's for null. A menu that waits is offered
 /// anew with its titles in it.
 pub fn set(story: *Story, pack: ?*const Pack) Error!void {
@@ -41,6 +56,14 @@ pub fn set(story: *Story, pack: ?*const Pack) Error!void {
 /// The code of the source language of `linked`: English for a story that names none.
 pub fn source_code(linked: *const compiler.story_linked.Linked) []const u8 {
     return if (linked.languages.len == 0) "en" else linked.languages[0].text();
+}
+
+/// Whether the story `linked` is written in, or translated to, the language `code`.
+pub fn has(linked: *const compiler.story_linked.Linked, code: []const u8) bool {
+    for (linked.languages) |*language| {
+        if (std.mem.eql(u8, language.text(), code)) return true;
+    }
+    return std.mem.eql(u8, source_code(linked), code);
 }
 
 /// The code of the pack's language, or null for the source's.

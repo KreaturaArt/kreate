@@ -70,6 +70,8 @@ pub const reloads = @import("reloads.zig");
 pub const replacements = @import("replacements.zig");
 pub const reads = @import("reads.zig");
 pub const languages = @import("languages.zig");
+/// Where a story test or a console finds the pack of a language.
+pub const PackSource = languages.PackSource;
 /// Story tests (§11.2), read, checked and run a command at a time: `kreate test`'s and the
 /// console's.
 pub const krtest_read = @import("krtest_read.zig");
@@ -131,6 +133,7 @@ test {
     _ = @import("reads_test.zig");
     _ = @import("errors_test.zig");
     _ = @import("languages_test.zig");
+    _ = @import("console_language_test.zig");
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
     _ = console;

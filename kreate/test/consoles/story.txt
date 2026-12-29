@@ -261,7 +261,7 @@ the story met error NothingWaits
 > data coins "tests/x.ziggy"
 'coins' names no data file
 > language de
-'language' isn't in this build yet
+'de' is no language of the story's
 > expect ended
 'expect' checks a story test: a console only acts
 > seed many

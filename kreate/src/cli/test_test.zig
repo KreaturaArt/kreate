@@ -190,7 +190,6 @@ test "kreate test: the samples' tests pass" {
     defer samples.close(testing.io);
     for ([_][]const []const u8{
         &.{ "test", "story" },
-        &.{ "test", "cabin" },
         &.{ "test", "stair" },
         &.{ "test", "road" },
     }) |arguments| {
@@ -199,9 +198,13 @@ test "kreate test: the samples' tests pass" {
         try testing.expectEqualStrings("kreate: 2 tests passed\n", ran.out);
         try testing.expectEqual(cli.Status.ok, ran.status);
     }
-    const card_game = try run_test(arena, samples, &.{ "test", "cardgame-workflow" });
-    try testing.expectEqualStrings("kreate: 3 tests passed\n", card_game.out);
-    try testing.expectEqual(cli.Status.ok, card_game.status);
+    // The cabin's third is in German.
+    for ([_][]const u8{ "cardgame-workflow", "cabin" }) |sample| {
+        const ran = try run_test(arena, samples, &.{ "test", sample });
+        try testing.expectEqualStrings("", ran.err);
+        try testing.expectEqualStrings("kreate: 3 tests passed\n", ran.out);
+        try testing.expectEqual(cli.Status.ok, ran.status);
+    }
 }
 
 test "kreate test: the one-file samples' tests pass, given by name" {

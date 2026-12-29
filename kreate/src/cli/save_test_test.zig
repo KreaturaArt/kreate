@@ -41,6 +41,7 @@ const samples = [_]Sample{
     },
     .{ .folder = "story", .story = "story", .commands = "story/tests/lantern_fair.krtest" },
     .{ .folder = "cabin", .story = "cabin", .commands = "cabin/tests/cabin.krtest" },
+    .{ .folder = "cabin", .story = "cabin", .commands = "cabin/tests/german.krtest" },
     .{ .folder = "stair", .story = "stair", .commands = "stair/tests/stair.krtest" },
     .{ .folder = "road", .story = "road", .commands = "road/tests/road.krtest" },
     .{

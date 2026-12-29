@@ -70,7 +70,7 @@ fn make_all(
 }
 
 /// The catalogs of `codes` that the story at `path` has.
-fn read_catalogs(
+pub fn read_catalogs(
     context: *const Context,
     path: []const u8,
     codes: []const core.languages.Code,
@@ -95,7 +95,7 @@ fn read_catalogs(
 
 /// Writes what is wrong with the catalogs, and what a strict build refuses in them; gives how
 /// many they are.
-fn write_remarks(context: *const Context, remarks: []const Remark, strict: bool) u32 {
+pub fn write_remarks(context: *const Context, remarks: []const Remark, strict: bool) u32 {
     var written: u32 = 0;
     for (remarks) |*remark| {
         if (remark.kind == .outdated and !strict) continue;

@@ -49,12 +49,13 @@ fn expect_session(playing: *const play_module.Playing, comptime name: []const u8
     var input: std.Io.Writer.Allocating = .init(arena);
     var lines = std.mem.splitScalar(u8, golden, '\n');
     var typed_count: u32 = 0;
+    const own_count: u32 = if (playing.language == null) 2 else 3;
     while (lines.next()) |line| {
         if (!std.mem.startsWith(u8, line, "> ")) continue;
         typed_count += 1;
         try testing.expect(typed_count <= line_count_max);
-        // The first two are what `play` does itself.
-        if (typed_count > 2) try input.writer.print("{s}\n", .{line[2..]});
+        // The first ones are what `play` does itself.
+        if (typed_count > own_count) try input.writer.print("{s}\n", .{line[2..]});
     }
     const played = try run_play(arena, cwd, playing, input.written());
     try testing.expectEqualStrings("", played.err);
@@ -68,6 +69,15 @@ test "kreate play: the first sample, from its title to its end" {
 
 test "kreate play: a story of levels, events and a routine" {
     try expect_session(&.{ .path = "../samples/story", .start = "harbour.talk_mara" }, "story");
+}
+
+test "kreate play: a story in German, and a switch to English" {
+    const playing: play_module.Playing = .{
+        .path = "../samples/cabin",
+        .start = "wick_talks",
+        .language = "de",
+    };
+    try expect_session(&playing, "cabin_de");
 }
 
 test "kreate play: the start, a story without one, and the input's end" {
@@ -147,7 +157,7 @@ test "kreate play: a story that doesn't link, and arguments it doesn't take" {
     try testing.expect(std.mem.indexOf(u8, played.err, "nowhere") != null);
 
     const refused = [_][]const []const u8{
-        &.{ "play", "a.krt", "--language", "de" },
+        &.{ "play", "a.krt", "--language" },
         &.{ "play", "a.krt", "b.krt" },
         &.{ "play", "a.krt", "--start" },
         &.{ "play", "--fast" },

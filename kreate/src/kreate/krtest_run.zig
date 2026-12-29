@@ -163,6 +163,8 @@ pub const Runner = struct {
     saved_count: ?u32 = null,
     /// Where `data` finds a file, by its path from the story's folder.
     folder: Folder,
+    /// Where `language` finds a pack; without it only the source language is there.
+    packs: ?kreate.PackSource = null,
     failures: u32 = 0,
 
     /// Reports a failure at the command of line `line`.
@@ -404,9 +406,7 @@ pub fn act(runner: *Runner, command: Command) void {
         .seen => |path| story.mark_seen(path) catch |failure| report_error(runner, line, failure),
         .@"resume" => story.@"resume"() catch |failure| report_error(runner, line, failure),
         .data => |data| act_data(runner, line, data),
-        .language => runner.fail(line, "'{s}' isn't in this build yet", .{
-            @tagName(command.action),
-        }),
+        .language => |code| act_language(runner, line, code),
         .pick_title => |title| act_pick_title(runner, line, title),
         .pick_number => |number| {
             if (number > story.offered().len) {
@@ -422,6 +422,18 @@ pub fn act(runner: *Runner, command: Command) void {
         .load => act_load(runner, line),
         else => unreachable,
     }
+}
+
+fn act_language(runner: *Runner, line: u32, code: []const u8) void {
+    const story = runner.story;
+    const is_source = std.mem.eql(u8, code, kreate.languages.source_code(story.linked));
+    const pack = if (is_source) null else found: {
+        const packs = runner.packs orelse
+            return runner.fail(line, "no language packs are given here", .{});
+        break :found packs.find(code) orelse
+            return runner.fail(line, "there is no pack of the language '{s}'", .{code});
+    };
+    story.set_language(pack) catch |failure| report_error(runner, line, failure);
 }
 
 fn act_start(runner: *Runner, line: u32, start: krtest_read.Start, heap: *Heap) void {

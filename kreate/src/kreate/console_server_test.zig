@@ -160,6 +160,7 @@ test "§11.3.8: a client types a session into a game that plays" {
         \\  seen PATH                 mark an area, a cue or an option as played
         \\  level PATH                load a level, or none without PATH
         \\  data PATH "tests/FILE"    replace a data file
+        \\  language CODE             print in another language, as 'language de'
         \\  seed N                    seed the random streams
         \\  save, load                save the state, and load the last save
         \\  save-test NAME            write the session as the story test tests/NAME.krtest

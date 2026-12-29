@@ -31,6 +31,7 @@ const Story = story_module.Story;
 const Action = krtest_read.Action;
 const Notice = observer.Notice;
 const Writer = std.Io.Writer;
+const Code = @import("core").languages.Code;
 const Path = compiler.story_state_keys.Path;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 const none = std.math.maxInt(u32);
@@ -52,6 +53,7 @@ pub const help =
     \\  seen PATH                 mark an area, a cue or an option as played
     \\  level PATH                load a level, or none without PATH
     \\  data PATH "tests/FILE"    replace a data file
+    \\  language CODE             print in another language, as 'language de'
     \\  seed N                    seed the random streams
     \\  save, load                save the state, and load the last save
     \\  save-test NAME            write the session as the story test tests/NAME.krtest
@@ -81,6 +83,8 @@ pub const Options = struct {
     folder: krtest_run.Folder,
     /// Holds the last `save`: `Story.memory_bytes` are enough.
     saved: []u8,
+    /// Where `language` finds the packs of the story, and of the one a reload brings.
+    packs: ?languages.PackSource = null,
     out: *Writer,
 };
 
@@ -108,6 +112,9 @@ pub const Console = struct {
     messages_buffer: [messages_bytes_max]u8,
     /// The command that runs, as a test writes it, while it acts on the story.
     typed: ?[]const u8,
+    /// The language the story was in when the session began, or null for the source's: a
+    /// saved test begins in it.
+    language_first: ?Code,
     /// Whether the run waited or was over after the last notice.
     settled: bool,
     /// The event last sent barked.
@@ -132,6 +139,7 @@ pub const Console = struct {
             .transcript = &console.transcript,
             .saved = options.saved,
             .folder = options.folder,
+            .packs = options.packs,
         };
         console.begin_session();
     }
@@ -142,12 +150,14 @@ pub const Console = struct {
         story.observer = .{ .context = console, .observe = observe };
         console.runner.saved_count = null;
         console.begin_session();
+        if (story.starting.pack) |pack| console.language_first = pack.parts.languages[0];
         console.settled = is_settled(story);
     }
 
     fn begin_session(console: *Console) void {
         console.recording = .{};
         console.typed = null;
+        console.language_first = null;
         console.settled = true;
         console.barked = false;
         console.wrote = false;
@@ -435,7 +445,6 @@ pub const Console = struct {
             return .refused;
         };
         try out.print("saved tests/{s}.krtest\n", .{name});
-        // The file has two lines before the session.
         const failures = console.run_test(name, session) catch |failure| {
             try out.print("it wasn't tried: {t}\n", .{failure});
             return .acted;
@@ -482,7 +491,7 @@ pub const Console = struct {
         var file_buffer: [4096]u8 = undefined;
         var file_writer = file.writerStreaming(folder.io, &file_buffer);
         const writer = &file_writer.interface;
-        try write_head(writer, name);
+        try console.write_head(writer, name);
         try writer.writeAll(session);
         try writer.flush();
     }
@@ -513,11 +522,12 @@ pub const Console = struct {
                 .path = folder.path,
                 .allocator = arena,
             },
+            .packs = console.runner.packs,
         };
         story.* = try .init(linked, memory, runner.host());
         const script = try arena.create(krtest_read.Script);
         var whole: Writer.Allocating = .init(arena);
-        try write_head(&whole.writer, name);
+        try console.write_head(&whole.writer, name);
         try whole.writer.writeAll(session);
         krtest_read.read(script, whole.written());
         assert(script.failures().len == 0);
@@ -530,6 +540,14 @@ pub const Console = struct {
         const problems = krtest_check.check(&checking, script);
         if (problems > 0) return problems;
         return krtest_run.run(runner, script);
+    }
+
+    /// What a saved test has before its session.
+    fn write_head(console: *const Console, writer: *Writer, name: []const u8) Writer.Error!void {
+        const about = "a session saved with save-test (spec §11.4.3)";
+        try writer.print("// {s}.krtest: {s}.\n", .{ name, about });
+        const code = if (console.language_first) |*first| first else return;
+        try writer.print("\nlanguage {s}\n", .{code.text()});
     }
 
     fn say(console: *Console, text: []const u8) Writer.Error!void {
@@ -714,11 +732,6 @@ fn write_given(
         try krtest_write.write_value(story, out, argument, heap);
     }
     if (arguments.len > 0) try out.writeAll(")");
-}
-
-fn write_head(writer: *Writer, name: []const u8) Writer.Error!void {
-    const about = "a session saved with save-test (spec §11.4.3)";
-    try writer.print("// {s}.krtest: {s}.\n", .{ name, about });
 }
 
 /// The name after `save-test`, empty without one, or null for another line.

@@ -207,6 +207,7 @@ test "every sample's story tests check clean against their story" {
         .{ "road", "road/tests/road.krtest" },
         .{ "stair", "stair/tests/stair.krtest" },
         .{ "cabin", "cabin/tests/cabin.krtest" },
+        .{ "cabin", "cabin/tests/german.krtest" },
         .{ "story", "story/tests/lantern_fair.krtest" },
     };
     for (tests) |entry| {

@@ -17,6 +17,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const console_module = @import("console.zig");
 const krtest_read = @import("krtest_read.zig");
+const PackSource = @import("languages.zig").PackSource;
 const krtest_run = @import("krtest_run.zig");
 const story_module = @import("story.zig");
 
@@ -36,6 +37,9 @@ pub const Options = struct {
     /// the console is used: `save-test` writes there and `data` reads there.
     directory: std.Io.Dir,
     path: []const u8,
+    /// Where `language` finds the packs the game loaded, or makes; without it a typed
+    /// `language` only goes back to the source language.
+    packs: ?PackSource = null,
 };
 
 pub const Error = Allocator.Error || std.Io.net.IpAddress.ListenError || std.Io.ConcurrentError;
@@ -180,6 +184,7 @@ const Session = struct {
             .plays = .game,
             .folder = .of(session.io, options.directory, options.path, allocator),
             .saved = session.saved,
+            .packs = options.packs,
             .out = &session.text,
         });
         session.console.attach();
