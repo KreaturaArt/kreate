@@ -4,6 +4,7 @@
 
 const std = @import("std");
 const testing = std.testing;
+const limits = @import("core").limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const story_module = @import("story.zig");
@@ -775,4 +776,37 @@ test "data values load by their paths; one whose path is gone starts again" {
     const top = kreate_testing.value_of(patched, "top").?.data;
     const pile = &new.documents.reads[top.data_file].?.document;
     try testing.expectEqualStrings(".{ .power = 7 }", pile.text(top.node));
+}
+
+/// A cue of 8 nested asks, the innermost's option with a waiting use, and one in its rows.
+fn nested_asks(arena: std.mem.Allocator, rows: []const u8) ![]const u8 {
+    var source: std.Io.Writer.Allocating = .init(arena);
+    const writer = &source.writer;
+    try writer.writeAll("extern routine fight(foe) @wait\narea a\n    cue c\n");
+    for (0..limits.waiting_asks_max) |depth| {
+        try writer.splatByteAll(' ', 8 + depth * 8);
+        try writer.writeAll("ask\n");
+        try writer.splatByteAll(' ', 12 + depth * 8);
+        try writer.print("do ? In {d}\n", .{depth + 1});
+    }
+    try writer.print("{s}\n", .{rows});
+    for (0..limits.waiting_asks_max) |up| {
+        const depth = limits.waiting_asks_max - 1 - up;
+        try writer.splatByteAll(' ', 8 + depth * 8);
+        try writer.writeAll("end ask\n");
+        try writer.splatByteAll(' ', 8 + depth * 8);
+        try writer.print("| Out {d}.\n", .{depth + 1});
+    }
+    try writer.writeAll("    end cue\nend area\n");
+    return source.written();
+}
+
+test "§8.6.3: 8 asks wait, one inside the other, and a use inside them all" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const source = try nested_asks(arena, "fight(\"wolf\")\n| Won.");
+    const picks: [limits.waiting_asks_max]u32 = @splat(1);
+    try expect_round_trip(source, binder, "a", picks[1..], &.{ 1, 0 });
+    try expect_round_trip(source, binder, "a", &picks, &.{0});
 }

@@ -544,14 +544,14 @@ fn read_run(loader: *Loader) Error!void {
     const waits = try reader.byte();
     const menu_cue = try read_menu_cue(reader);
     const frames_count = try reader.word();
-    if (waits > 2 or frames_count > limits.waiting_asks_max) return error.SaveInvalid;
+    if (waits > 2 or frames_count > rows.waiting_frames_max) return error.SaveInvalid;
     if (!loader.running and waits != 0) return error.SaveInvalid;
     const menu_waits = waits == 1 and frames_count == 0;
     if (menu_waits and menu_cue.key.len == 0) return error.SaveInvalid;
     if (waits == 0 and menu_cue.key.len > 0) return error.SaveInvalid;
     if (waits == 2 and frames_count == 0) return error.SaveInvalid;
     if (waits == 0 and frames_count > 0) return error.SaveInvalid;
-    var bodies: [limits.waiting_asks_max]Body = undefined;
+    var bodies: [rows.waiting_frames_max]Body = undefined;
     for (bodies[0..frames_count]) |*body| {
         const kind = std.enums.fromInt(Kind, try reader.byte()) orelse return error.SaveInvalid;
         if (kind != .cue and kind != .option) return error.SaveInvalid;
@@ -680,7 +680,7 @@ fn wait_in_frames(
     menu_cue: *const MenuCue,
     arguments: ?u32,
 ) Error!void {
-    assert(bodies.len >= 1 and bodies.len <= limits.waiting_asks_max);
+    assert(bodies.len >= 1 and bodies.len <= rows.waiting_frames_max);
     const story = loader.story;
     const run = &story.run;
     const tables = &story.linked.tables;

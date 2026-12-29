@@ -43,9 +43,12 @@ pub const rows_per_step_max = 64 * 1024;
 /// The evaluation steps an expression of a row may take: as a starting value's (§13.1).
 const evaluation_steps_max = limits.evaluation_steps_per_starting_value_max;
 
-/// A cue's or an option's rows, every `ask` waiting in them with its picked option's, and
-/// the routines they use.
-pub const frames_max = 1 + limits.waiting_asks_max + limits.routine_depth_max;
+/// The bodies that wait at most: every `ask` waiting in the one below, and the innermost's
+/// use. A routine's rows never wait.
+pub const waiting_frames_max = limits.waiting_asks_max + limits.waiting_uses_max;
+
+/// The bodies that wait, a bark's or a refusal's rows above them, and the routines they use.
+pub const frames_max = waiting_frames_max + 1 + limits.routine_depth_max;
 
 pub const FrameKind = enum { cue, option, refusal, routine };
 

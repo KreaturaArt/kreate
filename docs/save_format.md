@@ -102,7 +102,7 @@ keeps the value's path keeps the value.
 | what waits | u8: 0 nothing, 1 a menu, 2 a use |
 | the menu's cue: the one whose own menu waits, or which the side cue joined whose rows are the outermost body; empty otherwise | text |
 | the side cues that joined it, none if it is empty | u32 count, at most 16, then each side cue's key, in the order of the cue's `with` lines |
-| bodies | u32 count, at most 8: the cues' and options' rows that wait, from the outermost |
+| bodies | u32 count, at most 9 (8 nested asks, and a use inside them all): the cues' and options' rows that wait, from the outermost |
 | the use's arguments, none unless a use waits | u32 count, then each argument as a value |
 | the cues that played in the step that waits | u32 count, then each cue's key, in state order |
 

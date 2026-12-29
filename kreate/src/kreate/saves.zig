@@ -234,7 +234,7 @@ fn write_run(story: *const Story, writer: *Writer) Writer.Error!void {
     assert(story.state.running or waits == 0);
     try writer.writeByte(waits);
     const frames = if (waits == 0) 0 else run.frames_count;
-    assert(frames <= limits.waiting_asks_max);
+    assert(frames <= rows.waiting_frames_max);
     assert(waits != 2 or frames > 0);
     // The cue whose own menu waits, or whose side cue's rows do.
     const in_menu = waits == 1 and frames == 0;
