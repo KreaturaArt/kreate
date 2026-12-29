@@ -31,7 +31,7 @@ pub const Value = union(enum) {
 /// A setting, `name = value`, or a variable's path and value.
 pub const Named = struct { name: []const u8, value: Value };
 
-pub const Event = @import("kreate").events.Kind;
+pub const Event = @import("events.zig").Kind;
 
 pub const Start = struct { path: []const u8, settings: []const Named };
 

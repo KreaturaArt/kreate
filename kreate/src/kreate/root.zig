@@ -47,6 +47,11 @@ pub const loads = @import("loads.zig");
 pub const reloads = @import("reloads.zig");
 pub const replacements = @import("replacements.zig");
 pub const reads = @import("reads.zig");
+/// Story tests (§11.2), read, checked and run a command at a time: `kreate test`'s and the
+/// console's.
+pub const krtest_read = @import("krtest_read.zig");
+pub const krtest_check = @import("krtest_check.zig");
+pub const krtest_run = @import("krtest_run.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
@@ -96,5 +101,10 @@ test {
     _ = @import("errors_test.zig");
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
+    _ = krtest_read;
+    _ = krtest_check;
+    _ = krtest_run;
+    _ = @import("krtest_expect.zig");
+    _ = @import("krtest_read_test.zig");
     _ = @import("samples_test.zig");
 }

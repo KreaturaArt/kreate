@@ -9,9 +9,9 @@ const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 const story_module = @import("story.zig");
 const Status = @import("root.zig").Status;
-const krtest_read = @import("krtest_read.zig");
-const krtest_check = @import("krtest_check.zig");
-const krtest_run = @import("krtest_run.zig");
+const krtest_read = kreate.krtest_read;
+const krtest_check = kreate.krtest_check;
+const krtest_run = kreate.krtest_run;
 
 const Story = kreate.Story;
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
@@ -176,8 +176,12 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         .writer = context.out,
         .transcript = bench.transcript,
         .saved = bench.saved,
-        .context = context,
-        .story_path = bench.story_path,
+        .folder = .{
+            .io = context.io,
+            .directory = context.cwd,
+            .path = bench.story_path,
+            .allocator = context.arena,
+        },
     };
     bench.story.* = Story.init(linked, bench.story_memory, runner.host()) catch |failure| {
         context.err.print("kreate: can't make the story for '{s}': {t}\n", .{

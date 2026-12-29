@@ -5,7 +5,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const runtime = @import("runtime");
-const kreate = @import("kreate");
+const kreate = @import("root.zig");
 const krtest_read = @import("krtest_read.zig");
 const krtest_run = @import("krtest_run.zig");
 

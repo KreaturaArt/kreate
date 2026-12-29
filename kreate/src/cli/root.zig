@@ -84,12 +84,7 @@ test {
     _ = @import("check_test.zig");
     _ = @import("build_test.zig");
     _ = @import("bind_test.zig");
-    _ = @import("krtest_read.zig");
-    _ = @import("krtest_read_test.zig");
-    _ = @import("krtest_check.zig");
     _ = @import("krtest_check_test.zig");
-    _ = @import("krtest_run.zig");
-    _ = @import("krtest_expect.zig");
     _ = @import("test_test.zig");
     _ = watch_module;
     _ = @import("watch_test.zig");

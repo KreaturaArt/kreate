@@ -19,7 +19,7 @@ const compiler = @import("compiler");
 const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 const story = @import("story.zig");
-const krtest_check = @import("krtest_check.zig");
+const krtest_check = kreate.krtest_check;
 const bind_data = @import("bind_data.zig");
 const Status = @import("root.zig").Status;
 

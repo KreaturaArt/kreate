@@ -5,8 +5,8 @@ const std = @import("std");
 const testing = std.testing;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
-const krtest_read = @import("krtest_read.zig");
-const krtest_check = @import("krtest_check.zig");
+const krtest_read = kreate.krtest_read;
+const krtest_check = kreate.krtest_check;
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 const cli = @import("root.zig");

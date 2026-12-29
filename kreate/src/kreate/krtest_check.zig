@@ -8,7 +8,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
-const kreate = @import("kreate");
+const kreate = @import("root.zig");
 const krtest_read = @import("krtest_read.zig");
 
 const Story = kreate.Story;

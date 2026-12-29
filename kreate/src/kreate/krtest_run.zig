@@ -11,9 +11,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const runtime = @import("runtime");
-const kreate = @import("kreate");
+const kreate = @import("root.zig");
 const limits = @import("core").limits;
-const Context = @import("context.zig").Context;
 const krtest_read = @import("krtest_read.zig");
 const krtest_expect = @import("krtest_expect.zig");
 
@@ -95,6 +94,15 @@ pub const Transcript = struct {
     }
 };
 
+/// A story's folder, whose files `data` reads: at `path` under `directory`. What replaces a
+/// data file stays in `allocator`'s memory as long as the story may read it.
+pub const Folder = struct {
+    io: std.Io,
+    directory: std.Io.Dir,
+    path: []const u8,
+    allocator: std.mem.Allocator,
+};
+
 pub const Runner = struct {
     /// Made with the runner's host: the host reads `linked` while the story is made.
     story: *Story,
@@ -109,9 +117,8 @@ pub const Runner = struct {
     /// The last `save`'s bytes, and their length.
     saved: []u8,
     saved_count: ?u32 = null,
-    /// The files `data` puts in the story, by their paths from its folder.
-    context: *const Context,
-    story_path: []const u8,
+    /// Where `data` finds a file, by its path from the story's folder.
+    folder: Folder,
     failures: u32 = 0,
 
     /// Reports a failure at the command of line `line`.
@@ -435,12 +442,11 @@ fn find_function(story: *const Story, path: []const u8) ?u32 {
 
 /// Puts the file in the place of the story's: its memory stays to the end of the command.
 fn act_data(runner: *Runner, line: u32, data: krtest_read.Data) void {
-    const context = runner.context;
     const bytes = read_data(runner, data.file) catch |failure| {
         return runner.fail(line, "can't read '{s}': {t}", .{ data.file, failure });
     };
     const memory_bytes: usize = @intCast(Story.data_memory_bytes(bytes.len));
-    const memory = context.arena.alignedAlloc(u8, alignment, memory_bytes) catch {
+    const memory = runner.folder.allocator.alignedAlloc(u8, alignment, memory_bytes) catch {
         return runner.fail(line, "no memory for '{s}'", .{data.file});
     };
     var diagnostic: kreate.Diagnostic = .{};
@@ -457,11 +463,11 @@ fn act_data(runner: *Runner, line: u32, data: krtest_read.Data) void {
 }
 
 fn read_data(runner: *const Runner, file: []const u8) ![]const u8 {
-    const context = runner.context;
-    const path = try std.fs.path.join(context.arena, &.{ runner.story_path, file });
+    const folder = &runner.folder;
+    const path = try std.fs.path.join(folder.allocator, &.{ folder.path, file });
     // One byte over the most a data file holds is read, which `set_data` refuses.
     const limit: std.Io.Limit = .limited(limits.data_file_bytes_max + 1);
-    return context.cwd.readFileAlloc(context.io, path, context.arena, limit);
+    return folder.directory.readFileAlloc(folder.io, path, folder.allocator, limit);
 }
 
 fn act_pick_title(runner: *Runner, line: u32, title: []const u8) void {
