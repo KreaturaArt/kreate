@@ -2136,8 +2136,8 @@ issue 20c60e0a-3b61-4570-8422-0257c5c15658 194 7331025184
 issue ae0db54c-186b-41af-8d59-e217e36badda 195 7331025356
  title 1c747b125b79eb451366eb04b6bcd72a
  body 012623c05dfe23b3c5fd2163fde2303f
- state open
- labels compiler status:backlog
+ state closed completed
+ labels compiler status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
