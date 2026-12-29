@@ -354,7 +354,7 @@ them anyway. A new card, outcome, event or line never does.
 | a hook renamed or retyped in `host.krt` | the bound `Host` function fails at comptime | `zig build` |
 | a moment's setting misspelled, of the wrong type, or missing from an answering area | link errors in `.krt` and `.krtest` files, a Zig compile error in `happen` | as you type; `zig build` |
 | a level folder or a text field renamed | Zig compile errors (`story.Level`, `story.text`) | `zig build` |
-| a hook the core doesn't implement yet | listed as unbound; its fallback runs | `kreate check`; refused by `kreate build --strict` |
+| a hook the core doesn't implement yet | listed as unbound; its fallback runs | `kreate check`; refused by a strict `addStory`, when `Host` compiles |
 | an event area no `events.ziggy` key names | listed by the dock and `kreate check` | `kreate check`; refused by `--strict` |
 | text without a line ID, a broken translation | `kreate lines --check`, `kreate import --check` | pre-commit, CI |
 | a test whose lines changed | `kreate test` | CI |
@@ -372,9 +372,9 @@ agree (§11.1.9, §11.3.3).
 
 ## 9. Release and patches
 
-- A release build runs `kreate build --strict` (the `build.zig` step's `strict`
-  option). It refuses fuzzy lines, unbound hooks and event areas no table names
-  (§11.4.1).
+- A release build is strict (the `build.zig` step's `strict` option):
+  `kreate build --strict` refuses event areas no table names and, in M6, fuzzy lines
+  (§11.4.1), and a `Host` that lacks a hook doesn't compile (§11.3.3).
 - A balance patch replaces `cards.ziggy` or `outcomes.ziggy` with `set_data`. It
   must keep the same keys, as the keys are items (§3.6.9).
 - A new card is a new build. Saves hold items by name, so old saves still load. A

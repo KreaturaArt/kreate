@@ -25,17 +25,24 @@ pub fn check(context: *const Context, arguments: []const []const u8) Status {
 pub fn write_information(context: *const Context, linking: *const kreate.Linking) Status {
     assert(!linking.failed());
     const linked = linking.linked.?;
-    const marks = context.arena.alloc(u8, linked.tree.declarations.len) catch
-        return out_of_memory(context);
-    const notes = context.arena.alloc(story_notes.Note, story_notes.notes_count_max(linked)) catch
-        return out_of_memory(context);
-    const collected = story_notes.collect(linked, marks, notes);
-    assert(collected.len <= notes.len);
-    story_notes.write_notes(linked, collected, context.out) catch {};
+    const notes = notes_of(context, linked) orelse return .failed;
+    story_notes.write_notes(linked, notes, context.out) catch {};
     return .ok;
 }
 
-fn out_of_memory(context: *const Context) Status {
+/// The information list of `linked`; null, and said why, when there is no memory for it.
+pub fn notes_of(context: *const Context, linked: *const kreate.Linked) ?[]const story_notes.Note {
+    const count_max = story_notes.notes_count_max(linked);
+    const marks = context.arena.alloc(u8, linked.tree.declarations.len) catch
+        return out_of_memory(context);
+    const notes = context.arena.alloc(story_notes.Note, count_max) catch
+        return out_of_memory(context);
+    const collected = story_notes.collect(linked, marks, notes);
+    assert(collected.len <= notes.len);
+    return collected;
+}
+
+fn out_of_memory(context: *const Context) ?[]const story_notes.Note {
     context.err.writeAll("kreate: no memory for the information list\n") catch {};
-    return .failed;
+    return null;
 }

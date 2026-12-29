@@ -1997,8 +1997,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    dock and `kreate check` list it as unbound. A declared function whose name or parameters no
    longer match the story fails at comptime, so a story that renames a routine or changes its
    parameters breaks the core's build, not the running game, and so does an enum case the core
-   switches on exhaustively. A release build with `kreate build --strict` refuses an unbound
-   extern (§11.4).
+   switches on exhaustively. The bindings of a strict build (`kreate.addStory` with `.strict`,
+   or `kreate bind --zig --strict`) need every extern: a `Host` that lacks some fails at
+   comptime, in one error that names each. A host without bindings has no such check: its
+   dock lists what it doesn't bind (§12.5.2).
    The file's `Bound(Context, Host)` is the story a core plays: `Host`'s functions take the
    core's `Context`, a pointer to its own state, before the extern's parameters, and a
    nested extern is named by its path (`pub fn @"market.leave_market"`). An extern function
@@ -2080,8 +2082,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and a pre-commit hook that runs `kreate lines` (with `kreate lines`, in M6) |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses fuzzy lines (§10.3.2), unbound externs (§11.3.3) and event areas that no `kreate: area` field or key names |
-   | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o` |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, and fuzzy lines (§10.3.2, in M6) |
+   | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
@@ -2092,8 +2094,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 2. **Zig builds.** The kreate package is the repository itself: its root offers the modules
    `kreate` and `kreate_data`, and gives `build.zig` one step,
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
-   `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
-   with the linked story and the bindings, and runs again when a file of the story folder
+   `kreate build` and `kreate bind --zig` into the build cache, both strict if it is, and gives the
+   core a module with the linked story and the bindings, and runs again when a file of the story folder
    changes, comes or goes. The module is the bindings' file: `story.image()` is the embedded
    story, for `kreate.load_trusted`, and `story.kreate` is kreate. The bindings are never checked in, so they can't
    go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
@@ -2188,9 +2190,10 @@ screen or animation is done. The level is the loaded scene's name (§8.9). An op
    holds the character (undoable). *Events*: every answer line and what each event reaches; [Try]
    plays an event on a copy of the state. *Problems*: actors with no node, nodes in groups no line
    names, props with several nodes, unanswered events (information), event areas (`@event`) that no
-   `kreate: area` field or key of any data file names ("event area not in any table", information),
-   extern routines and functions no host binds ("unbound", information; `--strict` refuses them,
-   §11.4), areas that can end by running out (dismissable notes), cues and asks whose titled options
+   `kreate: area` field or key of any data file names ("event area not in any table", information;
+   `kreate build --strict` refuses them, §11.4), extern routines and functions no host binds
+   ("unbound", information; strict Zig bindings refuse them, §11.3.3), areas that can end by
+   running out (dismissable notes), cues and asks whose titled options
    can all be greyed with no exit among them (they can trap the player, §8.5.5), tones with no
    animation.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
@@ -3113,6 +3116,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 55. Decided on 2026-12-29 by the maintainer, while giving every rule a test: glue between two
     speakers is an error within a step only (§9.3.3). Catching it across a pick would put the open
     glue's speaker into the state and every save, for a slip the host can draw either way.
+56. Decided on 2026-12-29 by the maintainer, before writing the strict checks: an extern no host
+    binds is refused where the host is known, in the Zig build, by strict bindings (§11.3.3), as
+    `kreate build` never sees a host. `kreate build --strict` alone refuses what the story's own
+    files show: event areas in no table (§11.4.1).
 
 ---
 

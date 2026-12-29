@@ -85,3 +85,55 @@ test "kreate build: without -o, the story's file stands beside it, named after i
     _ = try temporary.dir.statFile(io, "tale.kreate", .{});
     _ = try temporary.dir.statFile(io, "short.kreate", .{});
 }
+
+test "kreate build --strict refuses an event area no data names, and writes nothing" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    const script =
+        \\area ferry @event
+        \\cue c
+        \\    do ? Cross
+        \\        | Over.
+        \\end cue
+        \\end area
+        \\area lost @event
+        \\cue c
+        \\    do ? Wander
+        \\        | On.
+        \\end cue
+        \\end area
+        \\
+    ;
+    try folder.createDir(io, "tale", .default_dir);
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = script });
+    try folder.writeFile(io, .{ .sub_path = "tale/town.ziggy", .data = "{ \"ferry\": 1 }\n" });
+    try folder.writeFile(io, .{
+        .sub_path = "tale/town.ziggy-schema",
+        .data = "/// kreate: area\n$ = {:}int\n",
+    });
+    var out_buffer: [256]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&out_buffer);
+    var err: std.Io.Writer = .fixed(&err_buffer);
+    const context: cli.Context = .{
+        .io = io,
+        .arena = arena,
+        .gpa = testing.allocator,
+        .cwd = folder,
+        .out = &out,
+        .err = &err,
+    };
+    try testing.expectEqual(.failed, cli.run(&context, &.{ "build", "tale", "--strict" }));
+    try testing.expectEqualStrings(
+        "story.krt:7:6: a strict build refuses the event area lost: " ++
+            "no 'kreate: area' field or key names it\n",
+        err.buffered(),
+    );
+    try testing.expectError(error.FileNotFound, folder.statFile(io, "tale.kreate", .{}));
+    try run_build(arena, folder, &.{ "build", "tale" });
+    _ = try folder.statFile(io, "tale.kreate", .{});
+}

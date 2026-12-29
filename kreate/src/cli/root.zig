@@ -35,7 +35,7 @@ const usage =
     \\                            information list
     \\  build [DIR] [--strict] [-o FILE]
     \\                            check, then write the linked story (DIR.kreate beside DIR)
-    \\  bind --zig [DIR] [-o FILE]
+    \\  bind --zig [DIR] [--strict] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
     \\  watch [DIR]               check after every save, until it is stopped

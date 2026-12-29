@@ -1,22 +1,29 @@
-//! `kreate build [DIR] [-o FILE]` (spec §11.4.1): checks as `kreate check` does, then
+//! `kreate build [DIR] [--strict] [-o FILE]` (spec §11.4.1): checks as `kreate check` does, then
 //! writes the linked story (docs/linked_format.md), the same bytes `kreate.link` gives.
 //! Without `-o`, the file is named after the story's folder or script and stands beside
-//! it, never in the story: `kreate build story` writes `story.kreate`. `--strict` is taken
-//! and refuses nothing yet (M5.2); the language packs come with M6.
+//! it, never in the story: `kreate build story` writes `story.kreate`.
+//!
+//! `--strict`, for a release build, refuses an event area that no data file names. The externs
+//! a host lacks are the Zig build's to refuse, as this command sees no host (§11.3.3). Fuzzy
+//! lines and the language packs come with M6.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
+const check = @import("check.zig");
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
 
+const story_cue_table = compiler.story_cue_table;
 const linked_image = compiler.linked_image;
 pub const extension = ".kreate";
 
 pub fn build(context: *const Context, arguments: []const []const u8) Status {
     var path: ?[]const u8 = null;
     var output: ?[]const u8 = null;
+    var strict = false;
     var index: u32 = 0;
     while (index < arguments.len) : (index += 1) {
         const argument = arguments[index];
@@ -24,18 +31,18 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
             index += 1;
             output = arguments[index];
         } else if (std.mem.eql(u8, argument, "--strict")) {
-            // Taken, so build steps may pass it; what it refuses comes in M5.2.
-            continue;
+            strict = true;
         } else if (path == null and !std.mem.startsWith(u8, argument, "-")) {
             path = argument;
         } else {
-            context.err.writeAll("usage: kreate build [DIR] [-o FILE]\n") catch {};
+            context.err.writeAll("usage: kreate build [DIR] [--strict] [-o FILE]\n") catch {};
             return .usage;
         }
     }
     const story_path = path orelse ".";
     const linking = story.read_and_link(context, story_path) orelse return .failed;
     const linked = linking.linked.?;
+    if (strict and !passes_strict(context, linked)) return .failed;
     const file = output orelse (default_output(context, story_path) orelse return .failed);
     assert(file.len > 0);
     const bytes = context.arena.alloc(u8, @intCast(linked_image.image_bytes(linked))) catch {
@@ -51,6 +58,35 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
         return .failed;
     };
     return .ok;
+}
+
+/// Whether a strict build takes `linked`; what it refuses is written, each at its place.
+fn passes_strict(context: *const Context, linked: *const kreate.Linked) bool {
+    const notes = check.notes_of(context, linked) orelse return false;
+    var refused: u32 = 0;
+    for (notes) |note| {
+        if (note.kind != .untabled) continue;
+        refused += 1;
+        write_untabled(context.err, linked, note) catch {};
+    }
+    assert(refused <= linked.tables.areas.len);
+    return refused == 0;
+}
+
+fn write_untabled(
+    err: *std.Io.Writer,
+    linked: *const kreate.Linked,
+    note: compiler.story_notes.Note,
+) std.Io.Writer.Error!void {
+    assert(note.kind == .untabled);
+    const place = note.place;
+    try err.print("{s}:{d}:{d}: a strict build refuses the event area ", .{
+        linked.files[place.file].path,
+        place.line,
+        place.column,
+    });
+    try story_cue_table.write_path(linked, err, note.declaration);
+    try err.writeAll(": no 'kreate: area' field or key names it\n");
 }
 
 /// `NAME.kreate` beside the story's folder or script, NAME its folder's name or its

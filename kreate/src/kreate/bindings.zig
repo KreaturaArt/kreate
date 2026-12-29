@@ -55,6 +55,8 @@ pub const Names = struct {
     /// An `enum` of the data files' paths, in `data`'s order.
     data_file: type,
     data: []const DataFile,
+    /// A `Host` declares every extern: for a release build (§11.3.3).
+    strict: bool = false,
 };
 
 pub const Error = story_module.Error || error{
@@ -741,8 +743,8 @@ fn check_extern(
 }
 
 /// What keeps `Host` from being the host of the story `names` names, or null: a `pub`
-/// function no extern has the name of, or one of other types. Every other declaration is the
-/// core's own.
+/// function no extern has the name of, or one of other types, then, for strict bindings, the
+/// externs it lacks. Every other declaration is the core's own.
 pub fn mistake(
     comptime names: Names,
     comptime Context: type,
@@ -772,7 +774,25 @@ pub fn mistake(
             } else return "Host." ++ name ++
                 " names no extern function or routine of the story";
         }
-        return null;
+        return if (names.strict) unbound(names, Host) else null;
+    }
+}
+
+/// The externs `Host` declares no function for, all in one message, or null.
+fn unbound(comptime names: Names, comptime Host: type) ?[]const u8 {
+    comptime {
+        var text: []const u8 = "";
+        for (names.functions) |function| {
+            if (@hasDecl(Host, function.path)) continue;
+            text = text ++ "\n    extern function " ++ function.path;
+        }
+        for (names.routines) |routine| {
+            if (@hasDecl(Host, routine.path)) continue;
+            text = text ++ "\n    extern routine " ++ routine.path;
+        }
+        if (text.len == 0) return null;
+        return "a strict build needs a function in Host for each extern of the story; " ++
+            "it lacks:" ++ text;
     }
 }
 

@@ -18,10 +18,22 @@ const Game = struct {
     bound: Bound = undefined,
 
     const Bound = story.Bound(*Game, Host);
+    /// Every extern of the story, as the build is strict.
     const Host = struct {
         pub fn gold(game: *Game) i32 {
             return game.gold;
         }
+        pub fn candles(_: *Game) i32 {
+            return 3;
+        }
+        pub fn deck_count(_: *Game, _: story.CardKind) i32 {
+            return 1;
+        }
+        pub fn affords(_: *Game, _: story.OutcomeId) bool {
+            return true;
+        }
+        pub fn apply(_: *Game, _: story.OutcomeId) void {}
+        pub fn hollis_places(_: *Game) void {}
     };
 };
 

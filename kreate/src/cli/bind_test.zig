@@ -234,6 +234,13 @@ test "kreate bind --zig writes every name, to standard output or a file" {
     try testing.expectEqualStrings("", saved.out);
     const written = try folder.readFileAlloc(io, "tale.zig", arena, .unlimited);
     try testing.expectEqualStrings(expected, written);
+
+    // A strict file differs where it says so.
+    const strict = run(arena, folder, &.{ "bind", "--zig", "--strict", "tale" });
+    try testing.expectEqual(.ok, strict.status);
+    try testing.expect(std.mem.indexOf(u8, strict.out, "    .strict = true,\n") != null);
+    try testing.expect(std.mem.indexOf(u8, strict.out, "is a compile error") != null);
+    try testing.expect(std.mem.indexOf(u8, expected, "strict") == null);
 }
 
 test "kreate bind refuses what Zig can't name or type, each at its place" {

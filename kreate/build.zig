@@ -116,7 +116,8 @@ pub fn build(b: *std.Build) void {
 pub const StoryOptions = struct {
     /// The story's folder, which holds its `story.krt`.
     root: std.Build.LazyPath,
-    /// Passed to `kreate build` (spec §11.4.1): for a release build.
+    /// For a release build: refuses an event area no data file names (spec §11.4.1), and a
+    /// `Host` that lacks an extern (§11.3.3).
     strict: bool = false,
 };
 
@@ -177,6 +178,7 @@ fn add_story_module(
 ) *std.Build.Module {
     const bind = b.addRunArtifact(exe);
     bind.addArgs(&.{ "bind", "--zig" });
+    if (strict) bind.addArg("--strict");
     bind.addDirectoryArg(story);
     bind.addArg("-o");
     const module = b.createModule(.{ .root_source_file = bind.addOutputFileArg("story.zig") });
@@ -200,7 +202,8 @@ const bound_samples = [_]struct { path: []const u8, name: []const u8 }{
 };
 
 /// test/bindings.zig and test/parity.zig, with a module per sample, as `addStory` makes them,
-/// and the linked story of `samples/story`, which has no bindings.
+/// not strict, as their hosts leave externs unbound (test/package's is), and the linked story
+/// of `samples/story`, which has no bindings.
 fn add_bindings_test(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -221,7 +224,7 @@ fn add_bindings_test(
     const kreate = modules[part_index("kreate")];
     for (bound_samples) |sample| {
         const story = samples.path(b, sample.path);
-        module.addImport(sample.name, add_story_module(b, exe, kreate, story, true));
+        module.addImport(sample.name, add_story_module(b, exe, kreate, story, false));
     }
     module.addAnonymousImport("story", .{
         .root_source_file = link_story(b, exe, samples.path(b, "story"), true),

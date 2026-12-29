@@ -1,4 +1,4 @@
-//! `kreate bind --zig [DIR] [-o FILE]` (spec §11.3.3, §11.4.1): checks as `kreate check`
+//! `kreate bind --zig [DIR] [--strict] [-o FILE]` (spec §11.3.3, §11.4.1): checks as `kreate check`
 //! does, then writes the story's Zig bindings, to standard output without `-o`. They are a
 //! file of declarations, made on `kreate.bindings`:
 //!
@@ -9,7 +9,8 @@
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
 //!
 //! An extern's parameter without a type, or a function whose fallback has none Zig can
-//! hold, is an error with its place: nothing is written.
+//! hold, is an error with its place: nothing is written. With `--strict`, a `Host` that lacks
+//! an extern doesn't compile.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -35,12 +36,13 @@ const taken = [_][]const u8{
     "DataFile", "data",   "Bound", "image",
 };
 
-const usage = "usage: kreate bind --zig [DIR] [-o FILE]\n";
+const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
 
 pub fn bind(context: *const Context, arguments: []const []const u8) Status {
     var path: ?[]const u8 = null;
     var output: ?[]const u8 = null;
     var zig = false;
+    var strict = false;
     var index: u32 = 0;
     while (index < arguments.len) : (index += 1) {
         const argument = arguments[index];
@@ -49,6 +51,8 @@ pub fn bind(context: *const Context, arguments: []const []const u8) Status {
             output = arguments[index];
         } else if (std.mem.eql(u8, argument, "--zig")) {
             zig = true;
+        } else if (std.mem.eql(u8, argument, "--strict")) {
+            strict = true;
         } else if (path == null and !std.mem.startsWith(u8, argument, "-")) {
             path = argument;
         } else {
@@ -61,7 +65,7 @@ pub fn bind(context: *const Context, arguments: []const []const u8) Status {
         return .usage;
     }
     const linking = story.read_and_link(context, path orelse ".") orelse return .failed;
-    const bytes = bytes_of(context, &linking) catch {
+    const bytes = bytes_of(context, &linking, strict) catch {
         context.err.writeAll("kreate: no memory for the bindings\n") catch {};
         return .failed;
     } orelse return .failed;
@@ -77,7 +81,11 @@ pub fn bind(context: *const Context, arguments: []const []const u8) Status {
 }
 
 /// The bindings' file, or null when the story has none: then its problems were written.
-fn bytes_of(context: *const Context, linking: *const kreate.Linking) Allocator.Error!?[]const u8 {
+fn bytes_of(
+    context: *const Context,
+    linking: *const kreate.Linking,
+    strict: bool,
+) Allocator.Error!?[]const u8 {
     var text: Writer.Allocating = .init(context.arena);
     var binding: Binding = .{
         .arena = context.arena,
@@ -86,6 +94,7 @@ fn bytes_of(context: *const Context, linking: *const kreate.Linking) Allocator.E
         .fields = try krtest_check.fields_of(context.arena, linking),
         .writer = &text.writer,
         .err = context.err,
+        .strict = strict,
     };
     // The writer only fails for want of memory.
     write_file(&binding) catch return error.OutOfMemory;
@@ -105,6 +114,8 @@ pub const Binding = struct {
     fields: []const Field,
     writer: *Writer,
     err: *Writer,
+    /// Whether `Host` must declare every extern.
+    strict: bool,
     problems: u32 = 0,
 
     fn name_of(binding: *const Binding, declaration: u32) []const u8 {
@@ -152,7 +163,13 @@ fn write_file(binding: *Binding) Binding.Error!void {
     try writer.writeAll(
         \\/// The story, played by a core whose `Host` declares a `pub` function for each extern
         \\/// it implements: `context` comes first, then the extern's parameters. An extern it
-        \\/// doesn't declare is unbound, and its fallback runs.
+        \\
+    );
+    try writer.writeAll(if (binding.strict)
+        "/// doesn't declare is a compile error: the build is strict.\n"
+    else
+        "/// doesn't declare is unbound, and its fallback runs.\n");
+    try writer.writeAll(
         \\pub fn Bound(comptime Context: type, comptime Host: type) type {
         \\    return kreate.bindings.Bound(names, Context, Host);
         \\}
@@ -162,6 +179,7 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\    .event = HappenEvent,
         \\
     );
+    if (binding.strict) try writer.writeAll("    .strict = true,\n");
     try write_enum_names(binding);
     try write_functions(binding);
     try write_routines(binding);

@@ -291,6 +291,41 @@ test "a host's function of another name or type is a mistake, named when it comp
     }
 }
 
+test "a strict host that lacks externs is a mistake that names each of them" {
+    const strict = comptime strict: {
+        var strict = names;
+        strict.strict = true;
+        break :strict strict;
+    };
+    const Lacking = struct {
+        pub const gold = CoreHost.gold;
+        pub const likes = CoreHost.likes;
+        pub const name_of = CoreHost.name_of;
+        pub const guests = CoreHost.guests;
+        pub const pay = CoreHost.pay;
+    };
+    try testing.expectEqual(null, comptime bindings.mistake(names, *Core, Lacking));
+    try testing.expectEqualStrings(
+        "a strict build needs a function in Host for each extern of the story; it lacks:" ++
+            "\n    extern function weight\n    extern routine greet" ++
+            "\n    extern routine unheard",
+        comptime bindings.mistake(strict, *Core, Lacking).?,
+    );
+    const Complete = struct {
+        pub const gold = CoreHost.gold;
+        pub const likes = CoreHost.likes;
+        pub const name_of = CoreHost.name_of;
+        pub const weight = CoreHost.weight;
+        pub const guests = CoreHost.guests;
+        pub const pay = CoreHost.pay;
+        pub const greet = CoreHost.greet;
+        pub fn unheard(_: *Core) void {}
+    };
+    try testing.expectEqual(null, comptime bindings.mistake(strict, *Core, Complete));
+    // It compiles as a story's host.
+    try testing.expect(@sizeOf(bindings.Bound(strict, *Core, Complete)) > 0);
+}
+
 const data_schema =
     \\$ = Market
     \\
