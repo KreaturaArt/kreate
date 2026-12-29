@@ -1,0 +1,19 @@
+.{
+    .name = .kreate,
+    .fingerprint = 0x63856296b4d94628,
+    .minimum_zig_version = "0.17.1",
+    .version = "0.0.0",
+    .dependencies = .{
+        .kreate = .{ .path = "kreate" },
+    },
+    // What a game needs of the repository: not the samples, the design or the grammar.
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "kreate/build.zig",
+        "kreate/build.zig.zon",
+        "kreate/src",
+        "LICENSE",
+        "README.md",
+    },
+}

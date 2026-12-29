@@ -14,7 +14,9 @@ the game sends events, and kreate answers with lines, options and barks.
 - **Editor support today:** a [tree-sitter grammar](tree-sitter-kreate/README.md) with
   highlighting, folds, indents and recovery for half-written files, for Helix, Neovim, Zed
   and Zig programs.
-- **A Zig runtime and a Godot plugin** are designed in the spec and not built yet.
+- **A Zig runtime** compiles a story into a game with a Zig core, with typed bindings, saves and
+  hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)); a Godot plugin is designed in the
+  spec and not built yet.
 
 ![The dvui editor: the showcase with its syntax tree beside it](docs/kreate-editor-tree.png)
 
@@ -28,6 +30,7 @@ the game sends events, and kreate answers with lines, options and barks.
 - [Status](#status)
 - [A taste of kreate](#a-taste-of-kreate)
 - [Quick start](#quick-start)
+- [kreate in a Zig game](#kreate-in-a-zig-game)
 - [Features](#features)
   - [The language](#the-language)
   - [Samples](#samples)
@@ -46,7 +49,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Samples | Four ink stories rewritten in kreate and two card-game stories with Ziggy data, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
-| Compiler and runtime (Zig) | Not started |
+| Compiler and runtime (Zig) | Checks, links, tests and plays stories; side cues, `kreate play` and `watch`, and translation are to come |
 | Godot plugin | Designed (spec §12), not started |
 
 ## A taste of kreate
@@ -95,6 +98,41 @@ mise tasks --all                                                      # every ta
 ```
 
 mise installs the pinned tools (Zig 0.17.1, tree-sitter, …) the first time a task needs them.
+
+## kreate in a Zig game
+
+The repository is a Zig package (Zig 0.17.1) with the modules `kreate` and `kreate_data`:
+
+```sh
+zig fetch --save=kreate git+https://github.com/KreaturaArt/kreate
+```
+
+In the game's build.zig, `addStory` checks, links and embeds a story's folder and gives the core
+one module with the typed bindings; it runs again when a file of the story changes:
+
+```zig
+const kreate = @import("kreate");
+
+const story = kreate.addStory(b, .{
+    .root = b.path("story"),
+    .strict = optimize != .debug,
+});
+core.root_module.addImport("story", story);
+```
+
+The core reaches the runtime as `story.kreate`, or by name through
+`b.dependency("kreate", .{}).module("kreate")`. A core that decodes data files into types of its
+own imports `kreate_data` the same way. [kreate/test/package](kreate/test/package) is the
+smallest game, and [samples/cardgame-workflow](samples/cardgame-workflow/README.md) shows a whole
+one.
+
+To build a game with a checkout of kreate, name its folder **relative to the game**:
+
+```sh
+zig build --fork=../kreate
+```
+
+Zig 0.17.1 refuses the same folder as an absolute path (`expected path relative to build root`).
 
 ## Features
 

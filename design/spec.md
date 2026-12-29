@@ -2035,7 +2035,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test` and `kreate lines --check` as they are.
-2. **Zig builds.** The kreate package gives `build.zig` one step,
+2. **Zig builds.** The kreate package is the repository itself: its root offers the modules
+   `kreate` and `kreate_data`, and gives `build.zig` one step,
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
    `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
    with the linked story and the bindings, and runs again when a file of the story folder

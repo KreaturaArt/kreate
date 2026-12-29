@@ -7,18 +7,23 @@ does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYL
 | Module | What it is | Spec |
 |---|---|---|
 | `kreate_data` | decodes one Ziggy document into a type the caller declares, checked against its schema | §3.6, §11.3.4 |
-| `compiler` | imports a story's files and links them (a stub until M2) | §13.2 |
+| `compiler` | imports a story's files and links them | §13.2 |
 | `kreate` | a story a Zig core plays, linked at run time (`kreate.link`) or embedded (`kreate.addStory` in its build.zig), with typed bindings | §11.3, §11.4.2 |
-| `runtime` | plays a linked story (a stub until M4) | §8, §11 |
+| `runtime` | plays a linked story | §8, §11 |
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 
 ```sh
-mise //kreate:ci        # zig build ci: fmt, lint, build, every test in Debug and ReleaseSafe
+mise //kreate:ci        # zig build ci: fmt, lint, build, every test in Debug and ReleaseSafe, package
 zig build test          # from kreate/
 zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't 0xaa
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
+zig build package       # fetch, build and fork the repository as a game does (test/package)
 ```
+
+A game depends on the repository, not on this folder: the [build.zig](../build.zig) at its root
+gives the modules `kreate` and `kreate_data` and `addStory`
+([how](../README.md#kreate-in-a-zig-game)).
 
 ## `kreate_data`: a core's own types
 

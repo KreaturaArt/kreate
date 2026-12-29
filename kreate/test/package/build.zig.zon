@@ -1,0 +1,9 @@
+// `zig build package` adds the dependency on kreate, by fetching it.
+.{
+    .name = .game,
+    .fingerprint = 0x232b318c42fe4250,
+    .minimum_zig_version = "0.17.1",
+    .version = "0.0.0",
+    .dependencies = .{},
+    .paths = .{""},
+}

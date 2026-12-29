@@ -129,7 +129,16 @@ const story_extensions = [_][]const u8{ ".krt", ".ziggy", ".ziggy-schema" };
 /// story changes, comes or goes. The core imports kreate through it (`story.kreate`), or as
 /// `b.dependency("kreate", .{}).module("kreate")`.
 pub fn addStory(b: *std.Build, options: StoryOptions) *std.Build.Module {
-    const package = b.dependencyFromBuildZig(@This(), .{});
+    return add_story_from(b, b.dependencyFromBuildZig(@This(), .{}), options);
+}
+
+/// `addStory` with this package as `package`: the package at the repository's root finds it
+/// among its own dependencies, not among those of the core's.
+pub fn add_story_from(
+    b: *std.Build,
+    package: *std.Build.Dependency,
+    options: StoryOptions,
+) *std.Build.Module {
     const story = copy_stories(b, options.root);
     const kreate = package.module("kreate");
     return add_story_module(b, package.artifact("kreate"), kreate, story, options.strict);
@@ -224,7 +233,61 @@ fn add_bindings_test(
     return &run.step;
 }
 
-/// The steps `ci` runs besides the build and the tests: formatting, lint and the oracle.
+/// The folders and files of the repository that a fetch may keep: more than the `.paths` of
+/// the root's build.zig.zon, so that a file missing there is missing in the game too.
+const package_folders = [_][]const u8{ "kreate/src", "kreate/test", "kreate/tools" };
+const package_files = [_][]const u8{
+    "build.zig",
+    "build.zig.zon",
+    "LICENSE",
+    "README.md",
+    "kreate/build.zig",
+    "kreate/build.zig.zon",
+    "kreate/README.md",
+};
+
+/// Checks the package at the repository's root as a game gets it: test/package fetches a copy
+/// of the repository, builds and plays with what the fetch kept, then builds with
+/// `--fork=../kreate`. The copies are in a folder that a build which succeeds deletes.
+fn add_package_check(b: *std.Build) *std.Build.Step {
+    const work = b.addTempFiles();
+    for (package_folders) |path| {
+        _ = work.addCopyDirectory(b.path(b.pathJoin(&.{ "..", path })), b.pathJoin(&.{
+            "kreate", path,
+        }), .{});
+    }
+    for (package_files) |path| {
+        _ = work.addCopyFile(b.path(b.pathJoin(&.{ "..", path })), b.pathJoin(&.{
+            "kreate", path,
+        }));
+    }
+    _ = work.addCopyDirectory(b.path("test/package"), "game", .{});
+    _ = work.addCopyDirectory(b.path("../samples/cardgame-workflow"), "game/story", .{
+        .include_extensions = &story_extensions,
+    });
+
+    const commands = [_][]const []const u8{
+        &.{ "fetch", "--save=kreate", "../kreate" },
+        &.{ "build", "run" },
+        &.{ "build", "run", "--fork=../kreate" },
+    };
+    var previous: *std.Build.Step = &work.step;
+    for (commands) |command| {
+        const run = b.addRunFile(.zig_exe);
+        run.addArgs(command);
+        run.setCwd(work.getDirectory().path(b, "game"));
+        // What was fetched goes with the folder; the build cache is the outer build's or, by
+        // default, the folder's own.
+        run.setEnvironmentVariable("ZIG_LOCAL_PKG_DIR", "zig-pkg");
+        run.has_side_effects = true;
+        run.step.dependOn(previous);
+        previous = &run.step;
+    }
+    return previous;
+}
+
+/// The steps `ci` runs besides the build and the tests: formatting, lint, the package
+/// check and the oracle.
 fn add_checks(
     b: *std.Build,
     test_steps: []const *std.Build.Step,
@@ -242,13 +305,15 @@ fn add_checks(
     }));
     lint.setCwd(b.path("."));
     lint.has_side_effects = true;
-    lint.addArgs(&.{ "src", "test", "tools", "build.zig" });
+    lint.addArgs(&.{ "src", "test", "tools", "build.zig", "../build.zig" });
     b.step("lint", "Check TigerStyle rules").dependOn(&lint.step);
 
     const fmt = b.addFmt(.{
         .paths = &.{
             b.path("build.zig"),
             b.path("build.zig.zon"),
+            b.path("../build.zig"),
+            b.path("../build.zig.zon"),
             b.path("src"),
             b.path("test"),
             b.path("tools"),
@@ -262,15 +327,19 @@ fn add_checks(
         oracle.dependOn(oracle_run);
     }
 
+    const package = b.step("package", "Fetch, build and fork the repository as a game does");
+    package.dependOn(add_package_check(b));
+
     const ci = b.step(
         "ci",
-        "Run formatting, lint, the build, every test in Debug and ReleaseSafe, and the oracle",
+        "Run formatting, lint, the build, every test, the package check and the oracle",
     );
     ci.dependOn(&fmt.step);
     ci.dependOn(&lint.step);
     ci.dependOn(b.getInstallStep());
     for (test_steps) |test_step| ci.dependOn(test_step);
     ci.dependOn(oracle);
+    ci.dependOn(package);
 }
 
 /// The differential oracle (test/oracle.zig): the compiler's parser and tree-sitter-kreate's

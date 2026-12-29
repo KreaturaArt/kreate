@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "kreate/**"
+      - "build.zig"
+      - "build.zig.zon"
+      - "LICENSE"
+      - "README.md"
       - "tree-sitter-kreate/**"
       - "samples/**"
       - "design/spec.md"
@@ -13,6 +17,10 @@ on:
     branches: [main]
     paths:
       - "kreate/**"
+      - "build.zig"
+      - "build.zig.zon"
+      - "LICENSE"
+      - "README.md"
       - "tree-sitter-kreate/**"
       - "samples/**"
       - "design/spec.md"
