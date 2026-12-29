@@ -21,7 +21,7 @@ const Value = values.Value;
 const Heap = values.Heap;
 const Error = evaluate.Error;
 const Target = core.code.Target;
-const Story = story_module.Story;
+pub const Story = story_module.Story;
 
 pub const Environment = struct {
     story: *Story,

@@ -56,7 +56,7 @@ pub const Error = output_module.Error || state_module.Error || error{
     OptionLimit,
     /// `step` or `pick` while a use waits for `resume` (§8.6.4).
     UseWaiting,
-    /// An event sent while a step plays, from a host's call (§11.1.5).
+    /// An event sent, or a story tag read, while a step plays, from a host's call (§11.1.5).
     EventInStep,
     /// A bark cue with a row or a menu that §8.8.2 leaves out: an effect, a use, a move,
     /// `finish`, an `ask` or an option.

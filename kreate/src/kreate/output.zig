@@ -25,6 +25,7 @@ const Heap = values.Heap;
 const Target = core.code.Target;
 const Opcode = core.code.Opcode;
 const Environment = environment_module.Environment;
+const Story = environment_module.Story;
 const Linked = compiler.story_linked.Linked;
 const Carver = compiler.memory_carver.Carver;
 const MessagePiece = compiler.unit.unit_tables.MessagePiece;
@@ -303,20 +304,9 @@ pub const Output = struct {
         }
     }
 
-    /// The tag of message `message`, checked against the tag schema if it has inline logic
-    /// (§9.4.5): the link checked the others.
     fn add_tag(output: *Output, environment: *Environment, message: u32) Error!void {
         var composed: Composed = .{};
-        try compose(environment, message, &composed);
-        const linked = environment.story.linked;
-        if (linked.documents.tag_schema) |*schema| {
-            const tag_text = composed.text[0..composed.text_count];
-            if (has_logic(linked, message) and
-                compiler.story_tags.failure_of(schema, tag_text) != null)
-            {
-                return error.TagInvalid;
-            }
-        }
+        try compose_tag(environment, message, &composed);
         if (output.tags_count == output.tags.len) return error.OutputFull;
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         output.tags[output.tags_count] = text;
@@ -399,6 +389,43 @@ pub fn compose(environment: *Environment, message: u32, composed: *Composed) Err
     }
     assert(composer.forms_count == 0);
     normalize(composed);
+}
+
+/// The tag of message `message`, checked against the tag schema if it has inline logic
+/// (§9.4.5): the link checked the others.
+fn compose_tag(environment: *Environment, message: u32, composed: *Composed) Error!void {
+    try compose(environment, message, composed);
+    const linked = environment.story.linked;
+    if (linked.documents.tag_schema) |*schema| {
+        const tag_text = composed.text[0..composed.text_count];
+        if (has_logic(linked, message) and
+            compiler.story_tags.failure_of(schema, tag_text) != null)
+        {
+            return error.TagInvalid;
+        }
+    }
+}
+
+/// Writes the story's tag `place` as it reads now (§9.4.2). It changes nothing: a roll or
+/// a variation in it counts on a copy, as in a trial run.
+pub fn write_story_tag(
+    story: *Story,
+    place: u32,
+    writer: *std.Io.Writer,
+) (Error || std.Io.Writer.Error)!void {
+    const story_tags = story.linked.tables.story_tags;
+    assert(place < story_tags.len);
+    const area = story.state.area;
+    var stream: u64 = if (area == none) 0 else story.state.streams[area];
+    var environment: Environment = .{
+        .story = story,
+        .stream = &stream,
+        .heap_base = story.run.heap.top,
+        .trial = true,
+    };
+    var composed: Composed = .{};
+    try compose_tag(&environment, story_tags[place].message, &composed);
+    try writer.writeAll(composed.text[0..composed.text_count]);
 }
 
 const Composer = struct {

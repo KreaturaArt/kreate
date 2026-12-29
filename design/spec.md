@@ -1878,7 +1878,8 @@ diagnostic can always quote it.
    why each cue was or wasn't playable and why each area of an answer list was skipped.
 7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11; `load_state`
    returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
-   before any run.
+   before any run (§9.4.2): in Zig, `story_tags_count()` and `write_story_tag(place, writer)`,
+   its inline logic worked out on the state as it is, changing nothing.
 8. **Language.** `set_language(code)` between steps (§10.5).
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
    idle, checked against its schema (§3.6.9), with optional catalogs for its text; it says

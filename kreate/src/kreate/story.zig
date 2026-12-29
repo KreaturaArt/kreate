@@ -17,6 +17,7 @@ const places_module = @import("places.zig");
 const streams = @import("streams.zig");
 const host_module = @import("host.zig");
 const run_module = @import("run.zig");
+const output_module = @import("output.zig");
 const trials = @import("trials.zig");
 const events = @import("events.zig");
 const resets = @import("resets.zig");
@@ -597,6 +598,23 @@ pub const Story = struct {
         heap: *Heap,
     ) Error!?Value {
         return reads.plural_of(story, number, path, heap);
+    }
+
+    /// The tags at the top of the story (§9.4.2, §11.1.7).
+    pub fn story_tags_count(story: *const Story) u32 {
+        return @intCast(story.linked.tables.story_tags.len);
+    }
+
+    /// Writes the story's tag `place`, before any run too, its inline logic worked out on
+    /// the state as it is now: nothing changes, and the first printed line still brings the
+    /// tags. Not during a step.
+    pub fn write_story_tag(
+        story: *Story,
+        place: u32,
+        writer: *std.Io.Writer,
+    ) (Error || std.Io.Writer.Error)!void {
+        if (story.run.stepping) return error.EventInStep;
+        return output_module.write_story_tag(story, place, writer);
     }
 
     /// The record of the area that plays or played last (§8.1.2), or null before the first

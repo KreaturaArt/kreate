@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const testing = std.testing;
+const limits = @import("core").limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const story_module = @import("story.zig");
@@ -137,4 +138,94 @@ test "a host resets folders by path while the story idles" {
     try testing.expectError(error.UnknownPath, story.reset(&.{""}));
     try story.start(story.find_area("map.ferry").?, &.{}, &no_heap);
     try testing.expectError(error.RunActive, story.reset(&.{"other"}));
+}
+
+/// The run is in `table`, whose cue a side cue written outside the folder joins.
+const table_files = [_]Entry{
+    .{ .path = "story.krt", .bytes =
+    \\enum Moment: .knock
+    \\on happen(.knock): door
+    \\character wick
+    \\    | Wick
+    \\    cue sweep side
+    \\        @reset(table)
+    \\    end cue
+    \\end character
+    \\area door
+    \\    cue c again
+    \\        | Knock.
+    \\    end cue
+    \\end area
+    \\area hall
+    \\    cue c again
+    \\        do again ? Sweep
+    \\            @reset(table)
+    \\            | Swept.
+    \\    end cue
+    \\end area
+    \\
+    },
+    .{ .path = "table/table.krt", .bytes =
+    \\var cards = 3
+    \\area game
+    \\    cue c
+    \\        cards - 1
+    \\        | {cards} cards.
+    \\        with wick.sweep
+    \\    end cue
+    \\end area
+    \\
+    },
+};
+
+test "§8.12.3, §13.3.8: a reset of the current area's folder fails the step" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const entries = try arena.dupe(Entry, &table_files);
+    const linked = try kreate_testing.link(arena, entries);
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    const actual = try kreate_testing.transcript(arena, story, "table.game", &.{});
+    try testing.expectEqualStrings(
+        \\2 cards.
+        \\= error ResetCurrentArea in wick.sweep
+        \\
+    , actual);
+    // Nothing was set back, and the story idles.
+    try testing.expectEqual(2, kreate_testing.value_of(story, "table.cards").?.whole);
+    try testing.expect(story.idle());
+    // The host sets the folder back now.
+    try story.reset(&.{"table"});
+    try testing.expectEqual(3, kreate_testing.value_of(story, "table.cards").?.whole);
+}
+
+test "§8.12.2: the event queue stays after a reset" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const entries = try arena.dupe(Entry, &table_files);
+    const linked = try kreate_testing.link(arena, entries);
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    try story.start(story.find_area("hall").?, &.{}, &no_heap);
+    _ = try story.step();
+    try testing.expectEqual(.queued, try story.happen("knock", .{}));
+    try story.pick(0);
+    _ = try story.step();
+    try testing.expectEqual(1, story.run.queue_count);
+    try story.stop();
+    // The run's end answers it.
+    try testing.expect(!story.idle());
+    try testing.expectEqual(story.find_area("door").?, story.state.area);
+}
+
+test "§13.1: a host resets at most 16 folders in one call" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try story_of_files(arena_state.allocator());
+    const paths: [limits.folders_per_reset_max + 1][]const u8 = @splat("other");
+    try story.set_value("other.kept", .{ .whole = 3 }, &no_heap);
+    try testing.expectError(error.ResetLimit, story.reset(&paths));
+    try testing.expectEqual(3, kreate_testing.value_of(story, "other.kept").?.whole);
+    try story.reset(paths[1..]);
+    try testing.expectEqual(0, kreate_testing.value_of(story, "other.kept").?.whole);
 }

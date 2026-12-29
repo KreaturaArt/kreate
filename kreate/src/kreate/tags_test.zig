@@ -183,3 +183,74 @@ test "a story without a tag schema delivers any tag" {
         \\
     , try kreate_testing.transcript(arena, story, "a", &.{}));
 }
+
+test "§9.4.2, §11.1.7: the host reads the story's tags before any run" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\# title: The Last Ferry
+        \\# coins: {coins}
+        \\# {@cycle: one / two} {@shuffle: a / a}
+        \\var coins = 3
+        \\area a
+        \\    cue c
+        \\        | Hi.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    const before = try story.state_hash();
+    // Reading them counts nothing.
+    for (0..2) |_| {
+        try testing.expectEqualStrings(
+            "title: The Last Ferry\ncoins: 3\none a\n",
+            try story_tags_of(arena, story),
+        );
+    }
+    try testing.expectEqual(before, try story.state_hash());
+    try story.set_value("coins", .{ .whole = 4 }, &.{ .words = &.{} });
+    // The first line still brings them.
+    try testing.expectEqualStrings(
+        \\Hi. #title: The Last Ferry #coins: 4 #one a
+        \\= ran out in a
+        \\
+    , try kreate_testing.transcript(arena, story, "a", &.{}));
+    try testing.expectEqualStrings(
+        "title: The Last Ferry\ncoins: 4\ntwo a\n",
+        try story_tags_of(arena, story),
+    );
+}
+
+/// The story's tags, a line each.
+fn story_tags_of(arena: std.mem.Allocator, story: *story_module.Story) ![]const u8 {
+    var text: std.Io.Writer.Allocating = .init(arena);
+    for (0..story.story_tags_count()) |place| {
+        try story.write_story_tag(@intCast(place), &text.writer);
+        try text.writer.writeAll("\n");
+    }
+    return text.written();
+}
+
+test "§13.3.9: a story tag read before any run is checked against the tag schema" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    for (cases) |case| {
+        errdefer std.debug.print("{s}: {s}\n", .{ case.key, case.given });
+        const entries = try arena.dupe(Entry, &.{
+            .{ .path = "story.krt", .bytes = try source_of(arena, .story, case) },
+            .{ .path = "tags.ziggy-schema", .bytes = tag_schema },
+        });
+        const linked = try kreate_testing.link(arena, entries);
+        const story = try kreate_testing.story_of(arena, linked, .unbound);
+        if (case.delivered) |delivered| {
+            const line = try std.fmt.allocPrint(arena, "{s}\n", .{delivered});
+            try testing.expectEqualStrings(line, try story_tags_of(arena, story));
+        } else {
+            try testing.expectError(error.TagInvalid, story_tags_of(arena, story));
+        }
+        try testing.expect(story.fault == null);
+        _ = arena_state.reset(.retain_capacity);
+    }
+}
