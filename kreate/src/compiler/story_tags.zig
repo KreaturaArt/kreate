@@ -1,9 +1,10 @@
-//! The tag schema at the link (spec §3.7.3, §9.4.5, §13.2.8, M3.2.5): `tags.ziggy-schema` at
-//! the story's root, a schema without a document, is one struct whose fields are the tag
-//! keys. With it, every tag, the story's too, reads `KEY: VALUE` with a declared key, and a
-//! value as written reads as the field's type: a whole number, a number, a case of the
-//! field's union by its name, or text. A tag with inline logic is checked as far as its
-//! text goes before the logic: its key, if that comes first; its value when it is delivered.
+//! The tag schema (spec §3.7.3, §9.4.5, §13.2.8, M3.2.5): `tags.ziggy-schema` at the story's
+//! root, a schema without a document, is one struct whose fields are the tag keys. With it,
+//! every tag, the story's too, reads `KEY: VALUE` with a declared key, and a value reads as
+//! the field's type: a whole number, a number, a case of the field's union by its name, or
+//! text. The link checks each tag as written. One with inline logic it checks as far as its
+//! text goes before the logic: its key, if that comes first. The runtime checks its value
+//! when it is delivered (§13.3.9), by the same `failure_of`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -31,18 +32,14 @@ const text_bytes_max = 1024;
 
 /// Checks every tag of `imported` against the tag schema `schema`.
 pub fn check(imported: *const Imported, schema: *const Schema, sink: *Sink) void {
-    assert(schema.root_type < schema.types.len);
-    const root = schema.types[schema.root_type];
-    const is_struct = root.tag == .named and !root.optional and
-        schema.declarations[root.child].kind == .@"struct";
-    if (!is_struct) {
+    const keys = keys_of(schema) orelse {
         const message = "a tag schema is one struct, its fields the tag keys";
         return sink.add(path, .tool, null, message);
-    }
-    if (schema.declarations[root.child].member_count > limits.tag_keys_max) {
+    };
+    if (schema.declarations[keys].member_count > limits.tag_keys_max) {
         sink.add(path, .limit, null, "a tag schema declares at most 256 tag keys");
     }
-    if (!check_fields(schema, root.child, sink)) return;
+    if (!check_fields(schema, keys, sink)) return;
     for (imported.units, 0..) |unit_image, unit_index| {
         const unit = imported.unit(@intCast(unit_index));
         const file = imported.listing.files[unit_image.file].path;
@@ -55,9 +52,27 @@ pub fn check(imported: *const Imported, schema: *const Schema, sink: *Sink) void
                 .path = file,
                 .place = .{ .line = position.line, .column = position.column },
             };
-            check_tag(schema, root.child, &tag, sink);
+            check_tag(schema, &tag, sink);
         }
     }
+}
+
+/// The struct whose fields are the tag keys, or null for a schema of anything else.
+fn keys_of(schema: *const Schema) ?u32 {
+    assert(schema.root_type < schema.types.len);
+    const root = schema.types[schema.root_type];
+    if (root.tag != .named or root.optional) return null;
+    return if (schema.declarations[root.child].kind == .@"struct") root.child else null;
+}
+
+/// Whether `check` reports nothing about `schema` itself: a linked story's always passes.
+pub fn is_tag_schema(schema: *const Schema) bool {
+    const keys = keys_of(schema) orelse return false;
+    if (schema.declarations[keys].member_count > limits.tag_keys_max) return false;
+    for (schema.members_of(keys)) |member| {
+        if (value_type(schema, member.type) == null) return false;
+    }
+    return true;
 }
 
 /// Whether each field of the struct `keys` holds a type a tag's value reads as.
@@ -110,8 +125,30 @@ const Tag = struct {
     place: Place,
 };
 
-/// The tag reads `KEY: VALUE`, the key a field of `keys` and the value of its type.
-fn check_tag(schema: *const Schema, keys: u32, tag: *const Tag, sink: *Sink) void {
+/// Why a tag's text fails a tag schema: slices of the text.
+pub const Failure = union(enum) {
+    /// It doesn't read `KEY: VALUE`.
+    no_colon,
+    unknown_key: []const u8,
+    wrong_value: struct { key: []const u8, value: []const u8, expected: ValueType },
+};
+
+/// Whether the tag `text`, its inline logic worked out, reads `KEY: VALUE` with a key of
+/// `schema`, a tag schema, and a value of the key's type: null, or why it doesn't.
+pub fn failure_of(schema: *const Schema, text: []const u8) ?Failure {
+    const keys = keys_of(schema).?;
+    const colon = std.mem.indexOfScalar(u8, text, ':') orelse return .no_colon;
+    const key = std.mem.trim(u8, text[0..colon], " ");
+    const field = schema.find_member(keys, key) orelse return .{ .unknown_key = key };
+    const value = std.mem.trim(u8, text[colon + 1 ..], " ");
+    // A tag schema's fields each hold a tag value.
+    const expected = value_type(schema, schema.members[field].type).?;
+    if (reads_as(schema, expected, value)) return null;
+    return .{ .wrong_value = .{ .key = key, .value = value, .expected = expected } };
+}
+
+/// The tag as written, up to its inline logic, if it has any: then only a wrong key is sure.
+fn check_tag(schema: *const Schema, tag: *const Tag, sink: *Sink) void {
     assert(tag.message.kind_of() == .tag);
     var buffer: [text_bytes_max]u8 = undefined;
     var length: u32 = 0;
@@ -129,29 +166,25 @@ fn check_tag(schema: *const Schema, keys: u32, tag: *const Tag, sink: *Sink) voi
         @memcpy(buffer[length..][0..text.len], text);
         length += @intCast(text.len);
     }
-    const text = buffer[0..length];
-    const colon = std.mem.indexOfScalar(u8, text, ':') orelse {
-        if (logic) return;
-        const message = "with a tag schema, a tag reads 'KEY: VALUE'";
-        return sink.add(tag.path, .tool, tag.place, message);
-    };
-    const key = std.mem.trim(u8, text[0..colon], " ");
-    const field = schema.find_member(keys, key) orelse {
-        return report_key(tag, key, sink);
-    };
-    if (logic) return;
-    const value = std.mem.trim(u8, text[colon + 1 ..], " ");
-    // The fields were checked to hold a tag value.
-    const expected = value_type(schema, schema.members[field].type).?;
-    if (reads_as(schema, expected, value)) return;
-    report_value(schema, tag, key, expected, value, sink);
+    const failure = failure_of(schema, buffer[0..length]) orelse return;
+    switch (failure) {
+        .no_colon => if (!logic) {
+            const message = "with a tag schema, a tag reads 'KEY: VALUE'";
+            sink.add(tag.path, .tool, tag.place, message);
+        },
+        .unknown_key => |key| report_key(tag, key, sink),
+        .wrong_value => |wrong| if (!logic) {
+            report_value(schema, tag, wrong.key, wrong.expected, wrong.value, sink);
+        },
+    }
 }
 
 fn reads_as(schema: *const Schema, expected: ValueType, value: []const u8) bool {
     assert(std.mem.trim(u8, value, " ").len == value.len);
     return switch (expected) {
-        .whole => values.parse_integer(value) != null,
-        .number => values.parse_integer(value) != null or is_decimal(value),
+        .whole => value.len > 0 and values.parse_integer(value) != null,
+        .number => value.len > 0 and
+            (values.parse_integer(value) != null or is_decimal(value)),
         .text => true,
         .cases => |declaration| schema.find_member(declaration, value) != null,
     };

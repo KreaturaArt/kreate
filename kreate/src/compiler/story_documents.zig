@@ -12,7 +12,9 @@ const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
 const story_data = @import("story_data.zig");
 const story_files = @import("story_files.zig");
+const story_tags = @import("story_tags.zig");
 
+const schema_module = kreate_data.schema;
 const Carver = memory_carver.Carver;
 const Imported = story_import.Imported;
 const Tree = story_tree.Tree;
@@ -32,8 +34,12 @@ pub const Documents = struct {
     /// Each data file's, in the tree's order, or null for one that didn't read.
     reads: []const ?Read,
     keyed_maps: []const KeyedMap,
-    /// The bytes of the data files' schemas and documents, copied: what the reads point into.
+    /// The bytes of the data files' schemas and documents, then the tag schema's, copied:
+    /// what the reads point into.
     bytes: []const u8,
+    /// The tag schema (spec §3.7.3), which checks a tag with inline logic when it is
+    /// delivered (§9.4.5), if the story has one.
+    tag_schema: ?schema_module.Schema = null,
 
     /// The keyed map that declares the enum `enum_declaration`, if one does.
     pub fn keyed_map(documents: *const Documents, enum_declaration: u32) ?KeyedMap {
@@ -69,17 +75,24 @@ const Buffers = struct {
     /// Each data file's own, as long as its longer file.
     files: []story_data.Buffers,
     bytes: []u8,
+    /// The tag schema's, if the story has one.
+    tag_schema: ?schema_module.Buffers,
 
     fn carve(carver: *Carver, imported: *const Imported, tree: *const Tree) Buffers {
         const count: u32 = @intCast(tree.data_files.len);
+        const files = imported.listing.files;
+        const tags = story_data.find_file(files, story_tags.path);
         const buffers: Buffers = .{
             .reads = carver.take(?Read, count),
             .keyed_maps = carver.take(KeyedMap, limits.enums_max),
             .files = carver.take(story_data.Buffers, count),
             .bytes = carver.take(u8, data_bytes_of(imported, tree)),
+            .tag_schema = if (tags) |index|
+                story_data.carve_schema(carver, @intCast(files[index].bytes.len))
+            else
+                null,
         };
         for (tree.data_files, 0..) |data_file, index| {
-            const files = imported.listing.files;
             const schema_bytes = files[data_file.schema].bytes.len;
             const bytes = @max(schema_bytes, files[data_file.document].bytes.len);
             const file_buffers: story_data.Buffers = .carve(carver, @intCast(bytes));
@@ -90,7 +103,8 @@ const Buffers = struct {
     }
 };
 
-/// The bytes of the schemas and documents of `tree`'s data files that read.
+/// The bytes of the schemas and documents of `tree`'s data files that read, and of the tag
+/// schema.
 fn data_bytes_of(imported: *const Imported, tree: *const Tree) u32 {
     const files = imported.listing.files;
     var bytes: u32 = 0;
@@ -98,7 +112,10 @@ fn data_bytes_of(imported: *const Imported, tree: *const Tree) u32 {
         if (!data_file.read) continue;
         bytes += @intCast(files[data_file.schema].bytes.len + files[data_file.document].bytes.len);
     }
-    assert(bytes <= limits.file_bytes_max * 2 * tree.data_files.len);
+    if (story_data.find_file(files, story_tags.path)) |index| {
+        bytes += @intCast(files[index].bytes.len);
+    }
+    assert(bytes <= limits.file_bytes_max * (2 * tree.data_files.len + 1));
     return bytes;
 }
 
@@ -130,6 +147,9 @@ pub fn memory_bytes_max(imported: *const Imported) u64 {
     _ = carver.take(KeyedMap, limits.enums_max);
     _ = carver.take(story_data.Buffers, documents);
     _ = carver.take(u8, data_bytes);
+    if (story_data.find_file(files, story_tags.path)) |index| {
+        _ = story_data.carve_schema(&carver, @intCast(files[index].bytes.len));
+    }
     for (files) |file| {
         if (file.kind != .document) continue;
         const bytes = @max(schema_bytes_max, @as(u32, @intCast(file.bytes.len)));
@@ -176,7 +196,7 @@ pub fn read(
         slot.* = story_data.read_file(&copied, local, file_buffers, &diagnostic, &failed) catch
             unreachable;
     }
-    assert(bytes == buffers.bytes.len);
+    const tag_schema = read_tag_schema(files, buffers, bytes);
     var keyed_maps: u32 = 0;
     for (tree.declarations, 0..) |declaration, index| {
         if (declaration.kind != .@"enum" or declaration.origin != .data_map) continue;
@@ -188,7 +208,37 @@ pub fn read(
         .reads = buffers.reads,
         .keyed_maps = buffers.keyed_maps[0..keyed_maps],
         .bytes = buffers.bytes,
+        .tag_schema = tag_schema,
     };
+}
+
+/// The tag schema, copied to the end of `buffers.bytes`, from `start` on. One that doesn't
+/// read or isn't a tag schema is null: story_tools.zig reports it, and the story doesn't link.
+fn read_tag_schema(
+    files: []const story_files.File,
+    buffers: Buffers,
+    start: u32,
+) ?schema_module.Schema {
+    const schema_buffers = buffers.tag_schema orelse {
+        assert(start == buffers.bytes.len);
+        return null;
+    };
+    const file = files[story_data.find_file(files, story_tags.path).?];
+    const copy = buffers.bytes[start..];
+    @memcpy(copy, file.bytes);
+    return parse_tag_schema(copy, schema_buffers) catch null;
+}
+
+/// The tag schema in `bytes`, a linked story's own copy: any other bytes are refused.
+pub fn parse_tag_schema(
+    bytes: []const u8,
+    buffers: schema_module.Buffers,
+) error{TagSchemaInvalid}!schema_module.Schema {
+    var diagnostic: kreate_data.Diagnostic = .{};
+    const parsed = schema_module.parse(bytes, buffers, story_tags.path, false, &diagnostic);
+    const schema = parsed catch return error.TagSchemaInvalid;
+    if (!story_tags.is_tag_schema(&schema)) return error.TagSchemaInvalid;
+    return schema;
 }
 
 /// The map that declares the enum at `enum_declaration`: the root, or a field so marked.

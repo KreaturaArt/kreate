@@ -93,11 +93,20 @@ const entries = [_]Entry{
     .{ .path = "story.krt", .bytes = script },
 };
 
+/// The fault story with a tag schema.
+const entries_tagged = entries ++ [_]Entry{
+    .{ .path = "tags.ziggy-schema", .bytes = "$ = Tags\n\nstruct Tags {\n    title: bytes,\n}\n" },
+};
+
 /// The fault story's image, in `arena`.
 fn image_of(arena: std.mem.Allocator) ![]u8 {
-    const import_bytes = story_import.memory_bytes(&entries);
+    return image_from(arena, &entries);
+}
+
+fn image_from(arena: std.mem.Allocator, story_entries: []const Entry) ![]u8 {
+    const import_bytes = story_import.memory_bytes(story_entries);
     const import_memory = try arena.alignedAlloc(u8, alignment, @intCast(import_bytes));
-    var imported = story_import.import(&entries, import_memory);
+    var imported = story_import.import(story_entries, import_memory);
     const link_bytes = story_link.memory_bytes(&imported);
     const link_memory = try arena.alignedAlloc(u8, alignment, @intCast(link_bytes));
     const linking = story_link.link(&imported, link_memory);
@@ -288,6 +297,7 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .table = .areas }, core.limits.areas_per_story_max + 1 },
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
         .{ .{ .section = .start_area }, 2 },
+        .{ .{ .section = .tag_schema }, 2 },
     };
     for (cases) |case| {
         const bytes = try resized(arena, image, case[0].position(), case[1]);
@@ -402,6 +412,30 @@ test "the data files', name slots', units' and positions' faults" {
         .{ .where = .{ .section = .positions }, .record = 0, .word = 1, .value = 0 },
         .{ .where = .{ .section = .positions }, .record = 1, .word = 2, .value = 0 },
     }, error.InvalidPosition);
+}
+
+test "the tag schema's faults" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const image = try image_from(arena, &entries_tagged);
+    const linked = try load(image);
+    try testing.expectEqual(@as(usize, 1), linked.documents.tag_schema.?.members.len);
+    const data_bytes = count_of(image, @backingInt(Section.data_bytes));
+    const start = get_word(image, record_start(image, .{ .section = .tag_schema }, 0));
+    // Its words are its bytes' start and count.
+    try expect_faults(image, &.{
+        .{ .where = .{ .section = .tag_schema }, .record = 0, .word = 0, .value = data_bytes },
+        .{ .where = .{ .section = .tag_schema }, .record = 0, .word = 1, .value = data_bytes },
+        .{ .where = .{ .section = .tag_schema }, .record = 0, .word = 1, .value = 0 },
+        .{ .where = .{ .section = .data_bytes }, .record = start, .value = '!' },
+    }, error.InvalidData);
+    // The cards' schema reads, but its root is a map.
+    const fresh = try arena.dupe(u8, image);
+    const record = record_start(image, .{ .section = .tag_schema }, 0);
+    put_word(fresh, record, 0);
+    put_word(fresh, record + 4, cards_schema.len);
+    try testing.expectError(error.InvalidData, load(fresh));
 }
 
 test "the references', targets', paths', variable kinds' and keyed maps' faults" {
@@ -552,12 +586,13 @@ var fuzz_image_length: usize = 0;
 var rewritten_buffer: [64 * 1024 + sample_testing.mutations_max]u8 = undefined;
 var dump_buffer: [256 * 1024]u8 = undefined;
 
-/// The fault story's image, linked once: it has data, a path and a keyed map.
+/// The fault story's image, linked once: it has data, a path, a keyed map and a tag
+/// schema.
 fn fuzz_image() ![]const u8 {
     if (fuzz_image_length == 0) {
         var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
         defer arena_state.deinit();
-        const image = try image_of(arena_state.allocator());
+        const image = try image_from(arena_state.allocator(), &entries_tagged);
         assert(image.len + sample_testing.mutations_max <= fuzz_image_buffer.len);
         @memcpy(fuzz_image_buffer[0..image.len], image);
         fuzz_image_length = image.len;

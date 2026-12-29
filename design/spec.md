@@ -1671,7 +1671,8 @@ the one just before it, or if there is none, the one just after it. A marker
 5. With a tag schema (§3.7.3), the linker checks every tag: its key must be a field of the
    schema, and its value, as written, must read as the field's type: a number, a case of the
    field's union by its name (`# mood: dim`), or text. A value with inline logic is checked when
-   it is delivered; one that fails is a run-time error. Story tags are checked the same way.
+   it is delivered, the tag as it then reads, its key too; one that fails is a run-time error
+   (§13.3.9). Story tags are checked the same way.
 
 ### 9.5 Printing values
 

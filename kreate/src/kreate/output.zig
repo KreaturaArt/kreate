@@ -48,6 +48,8 @@ pub const Error = evaluate.Error || error{
     OutputFull,
     /// Glue between two speakers' lines (§9.3.3).
     GlueBetweenSpeakers,
+    /// A tag with inline logic that fails the tag schema (§13.3.9).
+    TagInvalid,
 };
 
 /// `{@em: …}` or `{@style(.x): …}`: where it starts and ends in its line's text, and its
@@ -147,9 +149,7 @@ pub const Output = struct {
 
     /// A `tag` row: its tag goes with the next line (§5.1.2).
     pub fn tag(output: *Output, environment: *Environment, message: u32) Error!void {
-        var composed: Composed = .{};
-        try compose(environment, message, &composed);
-        try output.add_tag(&composed);
+        try output.add_tag(environment, message);
     }
 
     /// A `say` row's line, or nothing if it prints empty: then its tags go too (§9.1.3).
@@ -170,9 +170,7 @@ pub const Output = struct {
         if (output.lines_count == output.lines.len) return error.OutputFull;
         const tags_start = try output.lead_tags(environment);
         for (record.tags.start..record.tags.start + record.tags.count) |tag_message| {
-            var tag_composed: Composed = .{};
-            try compose(environment, @intCast(tag_message), &tag_composed);
-            try output.add_tag(&tag_composed);
+            try output.add_tag(environment, @intCast(tag_message));
         }
         const speaker_name = try output.add_name(environment, speaker);
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
@@ -223,9 +221,7 @@ pub const Output = struct {
         if (output.lines_count == output.lines.len) return error.OutputFull;
         const tags_start = output.tags_count;
         for (record.tags.start..record.tags.start + record.tags.count) |tag_message| {
-            var tag_composed: Composed = .{};
-            try compose(environment, @intCast(tag_message), &tag_composed);
-            try output.add_tag(&tag_composed);
+            try output.add_tag(environment, @intCast(tag_message));
         }
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         const spans_start = output.spans_count;
@@ -303,13 +299,24 @@ pub const Output = struct {
     fn add_story_tags(output: *Output, environment: *Environment) Error!void {
         environment.story.story_tags_due = false;
         for (environment.story.linked.tables.story_tags) |story_tag| {
-            var composed: Composed = .{};
-            try compose(environment, story_tag.message, &composed);
-            try output.add_tag(&composed);
+            try output.add_tag(environment, story_tag.message);
         }
     }
 
-    fn add_tag(output: *Output, composed: *const Composed) Error!void {
+    /// The tag of message `message`, checked against the tag schema if it has inline logic
+    /// (§9.4.5): the link checked the others.
+    fn add_tag(output: *Output, environment: *Environment, message: u32) Error!void {
+        var composed: Composed = .{};
+        try compose(environment, message, &composed);
+        const linked = environment.story.linked;
+        if (linked.documents.tag_schema) |*schema| {
+            const tag_text = composed.text[0..composed.text_count];
+            if (has_logic(linked, message) and
+                compiler.story_tags.failure_of(schema, tag_text) != null)
+            {
+                return error.TagInvalid;
+            }
+        }
         if (output.tags_count == output.tags.len) return error.OutputFull;
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         output.tags[output.tags_count] = text;
@@ -333,6 +340,15 @@ pub const Output = struct {
         output.pauses_count += @intCast(pauses.len);
     }
 };
+
+/// Whether message `message` has inline logic: a piece that isn't text.
+fn has_logic(linked: *const Linked, message: u32) bool {
+    const range = linked.tables.messages[message].pieces;
+    for (linked.tables.message_pieces[range.start..][0..range.count]) |piece| {
+        if (piece.kind_of() != .text) return true;
+    }
+    return false;
+}
 
 /// The character a spoken line's speaker reference names, or `none`.
 fn speaker_of(linked: *const Linked, reference: compiler.unit.ReferenceIndex) u32 {

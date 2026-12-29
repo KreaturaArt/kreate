@@ -80,7 +80,11 @@ pub fn check_counts(counts: anytype) Fault!void {
         .{ counts.targets, counts.references },
         .{ counts.paths, counts.references },
         .{ counts.path_steps, counts.reference_names },
-        .{ counts.data_bytes, 2 * @as(u64, limits.data_file_bytes_max) * counts.data_files },
+        .{
+            counts.data_bytes,
+            @as(u64, limits.data_file_bytes_max) *
+                (2 * @as(u64, counts.data_files) + counts.tag_schema),
+        },
         .{ counts.variables, limits.variables_max },
         .{ counts.variable_kinds, counts.variables },
         .{ counts.areas, limits.areas_per_story_max },
@@ -88,6 +92,7 @@ pub fn check_counts(counts: anytype) Fault!void {
         .{ counts.characters, limits.characters_max },
         .{ counts.actors, limits.actors_max },
         .{ counts.start_area, 1 },
+        .{ counts.tag_schema, 1 },
     };
     for (checks) |check| {
         if (check[0] > check[1]) return error.InvalidCount;

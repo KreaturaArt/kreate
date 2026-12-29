@@ -37,6 +37,7 @@ pub const story_reach = @import("story_reach.zig");
 pub const story_types = @import("story_types.zig");
 pub const story_keys = @import("story_keys.zig");
 pub const story_event_data = @import("story_event_data.zig");
+pub const story_tags = @import("story_tags.zig");
 pub const story_tools = @import("story_tools.zig");
 pub const story_cue_table = @import("story_cue_table.zig");
 pub const story_notes = @import("story_notes.zig");

@@ -51,8 +51,8 @@ pub const magic = "KREATEST";
 /// name tables at their entries' size (`story_tree.compact`). 3: each variable's kind.
 /// 4: each function's kind. 5: variation sites, a message piece's site, and `vary`.
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
-/// state's order. 8: the start area.
-pub const format_version: u32 = 9;
+/// state's order. 8: the start area. 10: the tag schema.
+pub const format_version: u32 = 10;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -86,7 +86,7 @@ pub const Fault = unit_image_tables.Fault || error{
     InvalidDeclaration,
     /// A data file's name, folder or files out of range or of another kind, a read flag
     /// that isn't 0 or 1, bytes outside the data bytes or for a file that didn't read; or a
-    /// schema or document that doesn't read.
+    /// schema, the tag schema too, or a document that doesn't read.
     InvalidData,
     /// A name table that isn't a power of two of slots at most half full, a slot whose
     /// namespace, name or target is out of range, a lookup that doesn't find its slot, or
@@ -198,6 +198,7 @@ pub const Section = enum {
     parameter_types,
     state_order,
     start_area,
+    tag_schema,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
@@ -216,6 +217,7 @@ pub const Section = enum {
             .keyed_maps => KeyedMap,
             .parameter_types => ParameterType,
             .state_order => story_state_keys.Entry,
+            .tag_schema => Range,
         };
     }
 };
@@ -326,6 +328,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .parameter_types => @intCast(linked.parameter_types.len),
             .state_order => @intCast(linked.state_order.len),
             .start_area => @intCast(linked.start_area.len),
+            .tag_schema => @intFromBool(linked.documents.tag_schema != null),
         };
     }
     inline for (unit_tables.tables, base_sections_count..) |table, index| {
@@ -402,6 +405,11 @@ fn write_section(
             for (linked.files) |file| try writer.writeAll(file.path);
             for (tree.folders) |folder| try writer.writeAll(folder.path);
             return;
+        },
+        .tag_schema => {
+            const schema = linked.documents.tag_schema orelse return;
+            const range = range_in(linked.documents.bytes, schema.source);
+            return writer.writeAll(std.mem.asBytes(&range));
         },
         .files, .folders => return write_places(linked, section, writer),
         .declarations => return write_declarations(tree, writer),
@@ -605,6 +613,8 @@ const LoadBuffers = struct {
     unit_declarations: []unit_module.Declaration,
     /// Each data file's, as long as its longer file.
     data: []story_data.Buffers,
+    /// The tag schema's, if the story has one.
+    tag_schema: ?kreate_data.schema.Buffers,
     /// `load`'s: a bit per state entry, set once its entry is seen.
     state_seen: []u64,
 
@@ -640,6 +650,10 @@ const LoadBuffers = struct {
             const file_buffers: story_data.Buffers = .carve(carver, bytes);
             if (!carver.counting) buffers.data[index] = file_buffers;
         }
+        buffers.tag_schema = if (image_tag_schema(layout)) |range|
+            story_data.carve_schema(carver, range.count)
+        else
+            null;
         return buffers;
     }
 };
@@ -650,6 +664,15 @@ fn image_data_files(layout: *const Layout, records: []ImageDataFile) []ImageData
     assert(count <= records.len);
     layout.copy(.data_files, records[0..count]);
     return records[0..count];
+}
+
+/// The tag schema's bytes, a range of the data bytes, if the story has one.
+fn image_tag_schema(layout: *const Layout) ?Range {
+    const count = layout.count(.tag_schema);
+    assert(count <= 1);
+    var range: [1]Range = undefined;
+    layout.copy(.tag_schema, range[0..count]);
+    return if (count == 1) range[0] else null;
 }
 
 /// The bytes of memory `load` and `load_trusted` need for the image `bytes`, once its form,
@@ -663,15 +686,18 @@ pub fn load_memory_bytes(bytes: []const u8) Fault!u64 {
     const data_bytes = layout.count(.data_bytes);
     for (data_files) |data_file| {
         const ranges = [2]Range{ data_file.schema_bytes, data_file.document_bytes };
-        for (ranges) |range| {
-            if (!range.fits(data_bytes)) return error.InvalidData;
-            if (range.count > core.limits.data_file_bytes_max) return error.InvalidData;
-        }
+        for (ranges) |range| try check_data_range(range, data_bytes);
     }
+    if (image_tag_schema(&layout)) |range| try check_data_range(range, data_bytes);
     var carver: Carver = .counting_only;
     _ = LoadBuffers.carve(&carver, &layout, data_files);
     assert(carver.used > 0);
     return carver.used;
+}
+
+fn check_data_range(range: Range, data_bytes: u32) Fault!void {
+    if (!range.fits(data_bytes)) return error.InvalidData;
+    if (range.count > core.limits.data_file_bytes_max) return error.InvalidData;
 }
 
 fn check_counts(layout: *const Layout) Fault!void {
@@ -693,6 +719,7 @@ fn check_counts(layout: *const Layout) Fault!void {
         .declarations = layout.count(.declarations),
         .parameter_types = layout.count(.parameter_types),
         .start_area = layout.count(.start_area),
+        .tag_schema = layout.count(.tag_schema),
         .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
         .areas = layout.table_count(.areas),
@@ -746,6 +773,11 @@ fn load_as(
     if (checks) try expect(trust, linked_image_checks.check_records(&records_of(&buffers)));
     var linked = story_from(&buffers, tables);
     try read_data(&linked, &buffers, data_files);
+    if (image_tag_schema(&layout)) |range| {
+        const schema_bytes = linked.documents.bytes[range.start..][0..range.count];
+        const schema = story_documents.parse_tag_schema(schema_bytes, buffers.tag_schema.?);
+        linked.documents.tag_schema = schema catch return error.InvalidData;
+    }
     if (checks) {
         const story = linked_image_checks.check_story(&linked, buffers.unit_declarations);
         try expect(trust, story);

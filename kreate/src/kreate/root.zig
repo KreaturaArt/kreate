@@ -89,6 +89,7 @@ test {
     _ = @import("reloads_test.zig");
     _ = @import("replacements_test.zig");
     _ = @import("errors_test.zig");
+    _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
     _ = @import("samples_test.zig");
 }

@@ -5,7 +5,7 @@ back without linking again, after the unit image (`docs/unit_format.md`). This i
 `kreate build` writes and `addStory` embeds (spec §11.3, §11.4). The image holds the story
 whole, with no slice of the files it was linked from. Its files' and folders' paths are bytes
 of its own. Each data file is its schema's and its document's bytes, read again on load as
-the link read them (maintainer, 2026-12-28).
+the link read them (maintainer, 2026-12-28), and so is the tag schema.
 
 ```text
 story_link.link(&imported, memory) Linking            // .story: the linked story, if it links
@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 9
+## Format, version 10
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 9 |
+| 8 | format version | 10 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 47 |
+| 16 | sections count | 48 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -72,14 +72,15 @@ the last section's padding.
 | 13 | targets: one for each reference | target | 4 |
 | 14 | paths: start, steps, data file, type, node, marker kind, limit, name, start | record | 44 |
 | 15 | path steps: each path's names past its start | string id | 4 |
-| 16 | data bytes: each data file's schema and document | u8 | 1 |
+| 16 | data bytes: each data file's schema and document, then the tag schema | u8 | 1 |
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
 | 20 | parameter types: kind, enum declaration, one for each declaration | record | 8 |
 | 21 | state order: kind (variable, area, cue, option, site), record | record | 8 |
 | 22 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
-| 23–46 | the structure tables, in `unit_tables.Table` order | record | |
+| 23 | tag schema: its bytes, a range of the data bytes, none or one | range | 8 |
+| 24–47 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -132,6 +133,9 @@ indices (`docs/unit_format.md`).
 - **Start area.** Where a stand-alone reader starts (spec §8.2.1): the manifest's `start`
   (§3.7.1), else the first area of `story.krt` or of the single file. A story with neither
   has none.
+- **Tag schema.** The bytes of `tags.ziggy-schema` (spec §3.7.3), if the story has one. The
+  link checked every tag as written; the runtime checks one with inline logic by this schema
+  when it is delivered (§9.4.5).
 
 **Targets.** A target is a u32. Its low 28 bits are an index and its high 4 bits a kind:
 
@@ -177,10 +181,11 @@ same tables:
    - the limits of spec §13.1 the runtime's buffers rely on: files, folders, data files,
      keyed maps, variables, areas, enums, characters and actors;
    - a target for each reference, a kind for each variable and function, and one start
-     area at most;
+     area and one tag schema at most;
    - at least one string, file and folder.
 
-   Then each data file's bytes, inside the data bytes and at most 1 MiB (`InvalidData`).
+   Then each data file's and the tag schema's bytes, inside the data bytes and at most 1 MiB
+   (`InvalidData`).
    Only then is the memory sized.
 3. Each section's records, before any is read as the story's (linked_image_checks.zig):
    - the strings: ends in order, UTF-8, no duplicates, and slots that are the ones the
@@ -196,7 +201,8 @@ same tables:
      starts, steps and markers (`InvalidPath`), and the variables' and
      functions' kinds (`InvalidVariableKind`) and the parameters' types
      (`InvalidParameterType`).
-4. The data files that read, read again from their bytes (`InvalidData`).
+4. The data files that read, read again from their bytes, and the tag schema, which must be
+   one struct of tag values (`InvalidData`).
 5. The story the records made:
    - its references, as a unit's load checks them (`InvalidReference`);
    - the paths' starts and ends against the data that read (`InvalidPath`);
@@ -256,7 +262,7 @@ give: a name for every two bytes of data. Once the story links, `story_tree.comp
 each into the fewest slots that keep it at most half full. Format 1 kept the tree's tables, and
 they were most of a data story's image (cabin's was 178 KiB). `00_showcase` uses every
 construct in 2 KiB and costs most per byte. A story with data costs most to load, since its
-data is read again. The fixed part is the 24-byte header and the 360-byte section table.
+data is read again. The fixed part is the 24-byte header and the 384-byte section table.
 
 ## Changing the format
 

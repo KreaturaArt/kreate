@@ -129,4 +129,7 @@ fn write_data(linked: *const Linked, writer: *Writer) Writer.Error!void {
             read.document.nodes.len,
         });
     }
+    if (linked.documents.tag_schema) |schema| {
+        try writer.print("tag schema types {d}\n", .{schema.types.len});
+    }
 }

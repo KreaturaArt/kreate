@@ -1,6 +1,7 @@
-sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 2199
+sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 2871
 data files 1
   0 "cards" schema types 14, document nodes 81
+tag schema types 6
 units 2
   0 file 5 positions 0+139 references 0+64
   1 file 6 positions 139+59 references 64+34

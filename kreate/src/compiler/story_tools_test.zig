@@ -218,6 +218,11 @@ test "§9.4.5: with a tag schema, every tag reads KEY: VALUE of the key's type" 
         \\        # noise: {coins}
         \\        # {coins}
         \\        # just words
+        \\        | C.
+        \\        # length_max:
+        \\        # volume:
+        \\        # mood:
+        \\        # : dim
         \\    end cue
         \\end area
         \\
@@ -230,6 +235,10 @@ test "§9.4.5: with a tag schema, every tag reads KEY: VALUE of the key's type" 
         \\story.krt:14:9: 'volume' takes a number, not 'loud'
         \\story.krt:16:9: 'noise' is no tag key of tags.ziggy-schema
         \\story.krt:18:9: with a tag schema, a tag reads 'KEY: VALUE'
+        \\story.krt:20:9: 'length_max' takes a whole number, not ''
+        \\story.krt:21:9: 'volume' takes a number, not ''
+        \\story.krt:22:9: 'mood' takes a case of 'Mood', not ''
+        \\story.krt:23:9: '' is no tag key of tags.ziggy-schema
         \\
     );
 }
