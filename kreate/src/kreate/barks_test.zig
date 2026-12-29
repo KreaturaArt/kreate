@@ -276,3 +276,138 @@ test "§8.8.7: a menu that offers nothing once collected again ends, and the run
         \\
     , text.written());
 }
+
+fn binds_all(context: ?*anyopaque, routine: u32) bool {
+    _ = .{ context, routine };
+    return true;
+}
+
+fn call_nothing(
+    context: ?*anyopaque,
+    story: *Story,
+    routine: u32,
+    arguments: []const runtime.values.Value,
+    heap: *const Heap,
+) void {
+    _ = .{ context, story, routine, arguments, heap };
+}
+
+test "§8.6.5, §8.8.1: while a use waits, a bark plays and another event queues" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\extern routine fight(foe) @wait
+        \\enum Moment: .fireworks, .knock
+        \\on happen(.fireworks): show
+        \\on happen(.knock): door
+        \\area show bark
+        \\    cue c again
+        \\        | Bang.
+        \\    end cue
+        \\end area
+        \\area door
+        \\    cue c again
+        \\        | Knock.
+        \\    end cue
+        \\end area
+        \\area arena
+        \\    cue c
+        \\        fight("wolf")
+        \\        | Won.
+        \\    end cue
+        \\end area
+        \\
+    , .{ .binds_routine = binds_all, .call_routine = call_nothing });
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    try story.start(story.find_area("arena").?, &.{}, &no_heap);
+    try kreate_testing.write_steps(story, writer, &.{});
+    try send(story, writer, "fireworks", &.{}, &no_heap);
+    try send(story, writer, "knock", &.{}, &no_heap);
+    // The use still waits, its arguments as they were.
+    try kreate_testing.play_on(story, writer, &.{0});
+    try kreate_testing.write_steps(story, writer, &.{});
+    try testing.expectEqualStrings(
+        \\= waiting fight("wolf")
+        \\> happen(fireworks): barked
+        \\Bang.
+        \\> happen(knock): queued
+        \\= waiting fight("wolf")
+        \\> resume
+        \\Won.
+        \\= ran out in arena
+        \\Knock.
+        \\= ran out in door
+        \\
+    , text.written());
+}
+
+const rolling =
+    \\enum Moment: .gust
+    \\on happen(.gust): wind
+    \\area wind bark
+    \\    cue c again
+    \\        | {@random(1, 1000)} {@shuffle: a / b / c / d / e / f}
+    \\    end cue
+    \\end area
+    \\area hall
+    \\    cue c again
+    \\        | {@random(1, 1000)} {@random(1, 1000)}
+    \\        do again ? On
+    \\    end cue
+    \\end area
+    \\area cards @shuffle
+    \\    cue one again
+    \\        | 1
+    \\        do again ? On
+    \\    end cue
+    \\    cue two again
+    \\        | 2
+    \\        do again ? On
+    \\    end cue
+    \\    cue three again
+    \\        | 3
+    \\        do again ? On
+    \\    end cue
+    \\end area
+    \\
+;
+
+test "§8.13.1–3: an area's rolls depend on no other area, a bark, or an area added" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const aisle = "area aisle\n    cue c\n        | {@random(1, 6)}\n    end cue\nend area\n";
+    const more = aisle ++ rolling;
+    const picks: [5]u32 = @splat(1);
+    // Alone, each area plays the same whatever played before it.
+    const story = try kreate_testing.story_from(arena, rolling, .unbound);
+    story.seed(7);
+    const hall = try kreate_testing.transcript(arena, story, "hall", &picks);
+    try story.stop();
+    const cards = try kreate_testing.transcript(arena, story, "cards", &picks);
+    try story.stop();
+    var wind: std.Io.Writer.Allocating = .init(arena);
+    for (0..4) |_| try send(story, &wind.writer, "gust", &.{}, &no_heap);
+
+    // In another order, with an area more, and a bark amid the runs.
+    const other = try kreate_testing.story_from(arena, more, .unbound);
+    other.seed(7);
+    var barks: std.Io.Writer.Allocating = .init(arena);
+    _ = try kreate_testing.transcript(arena, other, "aisle", &.{});
+    try send(other, &barks.writer, "gust", &.{}, &no_heap);
+    try testing.expectEqualStrings(
+        cards,
+        try kreate_testing.transcript(arena, other, "cards", &picks),
+    );
+    try send(other, &barks.writer, "gust", &.{}, &no_heap);
+    try other.stop();
+    try send(other, &barks.writer, "gust", &.{}, &no_heap);
+    try testing.expectEqualStrings(
+        hall,
+        try kreate_testing.transcript(arena, other, "hall", &picks),
+    );
+    try send(other, &barks.writer, "gust", &.{}, &no_heap);
+    try testing.expectEqualStrings(wind.written(), barks.written());
+}

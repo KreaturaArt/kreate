@@ -510,3 +510,24 @@ test "pinned hashes: a fresh sample and one after picks" {
     _ = try kreate_testing.transcript(arena, story, "stall", &.{ 1, 1 });
     try testing.expectEqual(7123383080353367077, try story.state_hash());
 }
+
+test "§8.1: the level isn't state: a save and its hash are the same whichever is loaded" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, &.{
+        .{ .path = "fair/fair.krt", .bytes = "var coins = 3\n" },
+        .{ .path = "story.krt", .bytes =
+        \\area a
+        \\    cue c
+        \\        | Hi.
+        \\    end cue
+        \\end area
+        \\
+        },
+    });
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    const before = try story.state_hash();
+    try story.set_level("fair");
+    try testing.expectEqual(before, try story.state_hash());
+}

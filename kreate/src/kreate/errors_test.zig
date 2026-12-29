@@ -756,3 +756,113 @@ test "§13.1: picks past 2^31 - 1 in a story, by the host or by a fallback" {
     try testing.expectEqualStrings("= error PickLimit in a.fallback, fallback 1\n", text.written());
     try testing.expect(story.idle());
 }
+
+/// `count` times `text`.
+fn repeated(arena: std.mem.Allocator, text: []const u8, count: u32) ![]const u8 {
+    assert(text.len > 0 and count > 0);
+    const bytes = try arena.alloc(u8, text.len * count);
+    for (0..count) |place| @memcpy(bytes[place * text.len ..][0..text.len], text);
+    return bytes;
+}
+
+/// A cue of the one row `row`, `long` a text of 512 bytes.
+fn long_row(arena: std.mem.Allocator, row: []const u8) ![]const u8 {
+    return std.fmt.allocPrint(arena,
+        \\var word = "{s}"
+        \\area a
+        \\    var long = word + word + word + word
+        \\    cue c
+        \\        {s}
+        \\    end cue
+        \\end area
+        \\
+    , .{ try repeated(arena, "x", 128), row });
+}
+
+test "§13.1: a printed line over 1024 bytes, or with more than 32 marks" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const full = try repeated(arena, "x", limits.text_value_bytes_max);
+    try expect_run(
+        try long_row(arena, "| {long}{long}"),
+        try std.fmt.allocPrint(arena, "{s}\n= ran out in a\n", .{full}),
+    );
+    try expect_step_error(
+        try long_row(arena, "| {long}.{long}"),
+        "= error TextTooLong in a.c\n",
+    );
+    const spans = try repeated(arena, "{@em: a}", 32);
+    var expected: std.Io.Writer.Allocating = .init(arena);
+    try expected.writer.writeAll(try repeated(arena, "a", 32));
+    for (0..32) |at| try expected.writer.print(" {{{d}-{d} }}", .{ at, at + 1 });
+    try expected.writer.writeAll("\n= ran out in a\n");
+    const row = try std.fmt.allocPrint(arena, "| {s}", .{spans});
+    try expect_run(try long_row(arena, row), expected.written());
+    const row_over = try std.fmt.allocPrint(arena, "| {s}{{@em: a}}", .{spans});
+    try expect_step_error(try long_row(arena, row_over), "= error OutputFull in a.c\n");
+}
+
+test "§13.3.4: an evaluation that needs more heap than there is" {
+    // 8 texts of 1024 bytes a call: 15 calls fit in the heap's 128 KiB, 16 don't.
+    const source =
+        \\var word = "0123456789012345678901234567890123456789012345678901234567890123"
+        \\var depth = 10
+        \\function deep(n, p, q, r, t, u, v, w, x)
+        \\    if n > 0: deep(n - 1, p + "", q + "", r + "", t + "", u + "", v + "", w + "", x + "")
+        \\    else: 1
+        \\end function
+        \\area a
+        \\    var s = word + word + word + word + word + word + word + word
+        \\    cue c again
+        \\        s = s + s
+        \\        | {deep(depth, s, s, s, s, s, s, s, s)}
+        \\    end cue
+        \\end area
+        \\
+    ;
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena, source, .unbound);
+    try testing.expectEqualStrings(
+        "1\n= ran out in a\n",
+        try kreate_testing.transcript(arena, story, "a", &.{}),
+    );
+    try story.set_value("depth", .{ .whole = 20 }, &.{ .words = &.{} });
+    try testing.expectEqualStrings(
+        "= error HeapFull in a.c\n",
+        try kreate_testing.transcript(arena, story, "a", &.{}),
+    );
+    try testing.expect(story.idle());
+}
+
+test "§13.3.4: an evaluation that needs more stack than there is" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\area a
+        \\    cue c again
+        \\        | {1 + (2 + (3 + (4 + 5)))}
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    // The story's own stack is ample for any line: a small one stands in for it.
+    const buffers = &story.starting.buffers;
+    const stack = buffers.stack;
+    const ends = buffers.ends;
+    buffers.stack = stack[0..4];
+    buffers.ends = ends[0..4];
+    try testing.expectEqualStrings(
+        "= error StackFull in a.c\n",
+        try kreate_testing.transcript(arena, story, "a", &.{}),
+    );
+    buffers.stack = stack;
+    buffers.ends = ends;
+    try testing.expectEqualStrings(
+        "15\n= ran out in a\n",
+        try kreate_testing.transcript(arena, story, "a", &.{}),
+    );
+}

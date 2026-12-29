@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const testing = std.testing;
+const limits = @import("core").limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const story_module = @import("story.zig");
@@ -418,4 +419,32 @@ test "the queue holds 16 events; one more is refused as busy, and stop answers t
     }
     try testing.expectEqual(16, plays);
     try testing.expect(story.idle());
+}
+
+test "§13.1: an event carries at most 16 settings" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var source: std.Io.Writer.Allocating = .init(arena);
+    const writer = &source.writer;
+    try writer.writeAll("enum Moment: .deal\non happen(.deal): a\narea a\n");
+    var settings: [limits.settings_per_event_max + 1]EventSetting = undefined;
+    for (&settings, 0..) |*setting, place| {
+        const name = try std.fmt.allocPrint(arena, "v{d}", .{place});
+        try writer.print("    var {s} = 0\n", .{name});
+        setting.* = .{ .name = name, .value = .{ .whole = @intCast(place) } };
+    }
+    try writer.writeAll("    cue c again\n        | {v0} {v15} {v16}\n    end cue\nend area\n");
+    const story = try kreate_testing.story_from(arena, source.written(), .unbound);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const no_heap: Heap = .{ .words = &.{} };
+    try send(story, &text.writer, "deal", &settings, &no_heap);
+    try send(story, &text.writer, "deal", settings[0..limits.settings_per_event_max], &no_heap);
+    try testing.expectEqualStrings(
+        \\> happen(deal): unknown
+        \\> happen(deal): started
+        \\0 15 0
+        \\= ran out in a
+        \\
+    , text.written());
 }

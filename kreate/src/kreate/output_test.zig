@@ -172,3 +172,115 @@ test "glue keeps a line's end and continues it, but not between two speakers" {
         \\
     );
 }
+
+test "§9.1.5: a line break from data stays inside its line" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, &.{
+        .{ .path = "signs.ziggy", .bytes = ".gate = \"Pier 3\\nClosed\",\n" },
+        .{ .path = "signs.ziggy-schema", .bytes =
+        \\$ = Signs
+        \\
+        \\struct Signs { gate: bytes, }
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\area a
+        \\    cue c
+        \\        | It says: {signs.gate}.
+        \\        # sign: {signs.gate}
+        \\        | You read it.
+        \\    end cue
+        \\end area
+        \\
+        },
+    });
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    try testing.expectEqualStrings(
+        \\It says: Pier 3
+        \\Closed. #sign: Pier 3
+        \\Closed
+        \\You read it.
+        \\= ran out in a
+        \\
+    , try kreate_testing.transcript(arena, story, "a", &.{}));
+    try testing.expectEqual(2, story.run.output.lines_count);
+}
+
+test "§9.3.2: glue works across rows, routines, moves, cues, `end ask` and steps" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena,
+        \\var coins = 0
+        \\routine shout
+        \\    | from a routine, \
+        \\end routine
+        \\area a
+        \\    cue first
+        \\        | From a row, \
+        \\        coins + 1
+        \\        shout()
+        \\        | to a cue, \
+        \\    end cue
+        \\    cue second
+        \\        | then \
+        \\        ask
+        \\            say ? 'No,' \
+        \\                | I said, \
+        \\        end ask
+        \\        | after the ask, \
+        \\        go b
+        \\    end cue
+        \\end area
+        \\area b
+        \\    cue c
+        \\        | and after a move.
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    try testing.expectEqualStrings(
+        \\From a row,  \
+        \\from a routine,  \
+        \\to a cue,  \
+        \\then  \
+        \\= menu
+        \\  1. 'No,'  \
+        \\> 1
+        \\'No,'  \
+        \\I said,  \
+        \\after the ask,  \
+        \\and after a move.
+        \\= ran out in b
+        \\
+    , try kreate_testing.transcript(arena, story, "a", &.{1}));
+}
+
+test "§9.5: a plural text and data don't print, on their own or in a tag" {
+    inline for (.{ "| {data.ferries}", "| {data}", "# n: {data.ferries}\n        | Hi." }) |row| {
+        var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+        defer arena_state.deinit();
+        const arena = arena_state.allocator();
+        const linked = try kreate_testing.link(arena, &.{
+            .{ .path = "data.ziggy", .bytes = ".ferries = [\"ferry\", \"ferries\"],\n" },
+            .{ .path = "data.ziggy-schema", .bytes =
+            \\$ = Data
+            \\
+            \\struct Data {
+            \\    /// kreate: plural
+            \\    ferries: []bytes,
+            \\}
+            \\
+            },
+            .{ .path = "story.krt", .bytes = "area a\n    cue c\n        " ++ row ++
+                "\n    end cue\nend area\n" },
+        });
+        const story = try kreate_testing.story_of(arena, linked, .unbound);
+        try testing.expectEqualStrings(
+            "= error NotPrintable in a.c\n",
+            try kreate_testing.transcript(arena, story, "a", &.{}),
+        );
+    }
+}

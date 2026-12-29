@@ -130,3 +130,50 @@ test "a trial run during a run sees a fresh visit, and the run goes on as before
         \\
     , text.written());
 }
+
+test "§8.6.6: a trial run calls no extern routine, and never waits" {
+    const Counter = struct {
+        calls: u32 = 0,
+
+        fn binds(context: ?*anyopaque, routine: u32) bool {
+            _ = .{ context, routine };
+            return true;
+        }
+
+        fn call(
+            context: ?*anyopaque,
+            story: *Story,
+            routine: u32,
+            arguments: []const runtime.values.Value,
+            heap: *const Heap,
+        ) void {
+            _ = .{ story, routine, arguments, heap };
+            const counter: *@This() = @ptrCast(@alignCast(context.?));
+            counter.calls += 1;
+        }
+    };
+    var counter: Counter = .{};
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try kreate_testing.story_from(arena_state.allocator(),
+        \\extern routine sound(name)
+        \\extern routine fight(foe) @wait
+        \\enum Moment: .knock
+        \\on happen(.knock): a
+        \\area a
+        \\    cue c
+        \\        sound("bell")
+        \\        fight("wolf")
+        \\    end cue
+        \\end area
+        \\
+    , .{ .context = &counter, .binds_routine = Counter.binds, .call_routine = Counter.call });
+    try testing.expect(try tries(story, "a", &.{}));
+    try testing.expectEqual(0, counter.calls);
+    try testing.expect(story.idle() and story.waiting_use() == null);
+    // The event's own trial run calls none either: only the visit's rows do.
+    try testing.expectEqual(.started, try story.happen("knock", .{}));
+    try testing.expectEqual(0, counter.calls);
+    try testing.expectEqual(.waiting, (try story.step()).end);
+    try testing.expectEqual(2, counter.calls);
+}

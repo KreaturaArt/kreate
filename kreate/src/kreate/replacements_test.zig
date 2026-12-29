@@ -527,3 +527,26 @@ test "fuzz: any document is taken or refused, and the story plays on" {
     };
     try testing.fuzz(&fuzzing, replace_any, .{});
 }
+
+test "§8.12.2: a replacement stays after a reset, which reads its starting values from it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, &.{
+        .{ .path = "story.krt", .bytes = source },
+        .{ .path = "table/table.krt", .bytes = "var power = data.cards.moth.power\n" },
+        .{ .path = "data.ziggy", .bytes = shipped },
+        .{ .path = "data.ziggy-schema", .bytes = schema },
+    });
+    var playing: Playing = .{
+        .arena = arena,
+        .story = try kreate_testing.story_of(arena, linked, binding),
+    };
+    const story = playing.story;
+    try playing.expect_lost(try playing.set(patched), "");
+    try testing.expectEqual(1, kreate_testing.value_of(story, "table.power").?.whole);
+    try story.reset(&.{"table"});
+    try testing.expect(story.starting.replaced);
+    try testing.expectEqual(11, kreate_testing.value_of(story, "table.power").?.whole);
+    try testing.expectEqual(1, kreate_testing.value_of(story, "strength").?.whole);
+}

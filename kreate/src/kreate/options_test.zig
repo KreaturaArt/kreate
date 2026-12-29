@@ -353,3 +353,62 @@ test "an offered option's path: its own, or its cue's and its title's stand-in" 
     const expected = try std.fmt.allocPrint(arena, "a.haggled\na.stall.~{x:0>16}\n", .{stand_in});
     try testing.expectEqualStrings(expected, text.written());
 }
+
+test "§8.4.1.3, §8.4.2: a greyed option, a fallback or rows alone are something to show" {
+    try expect_transcript(
+        \\var coins = 0
+        \\area a
+        \\    cue seeds
+        \\        @seed_random(42)
+        \\    end cue
+        \\    cue nothing
+        \\        do ? Hidden
+        \\            needs coins > 5
+        \\    end cue
+        \\    cue greyed
+        \\        do ? Buy
+        \\            wants coins > 5
+        \\    end cue
+        \\end area
+        \\
+    , &.{},
+        \\= menu
+        \\  1. (greyed) Buy
+        \\
+    );
+    const story_source =
+        \\var seeded = 0
+        \\area only_seeds
+        \\    cue seeds
+        \\        @seed_random(42)
+        \\    end cue
+        \\end area
+        \\area only_greyed
+        \\    cue greyed
+        \\        do ? Buy
+        \\            wants seeded > 5
+        \\    end cue
+        \\end area
+        \\area only_fallback
+        \\    cue fallback
+        \\        do
+        \\            seeded + 1
+        \\    end cue
+        \\end area
+        \\area only_hidden
+        \\    cue hidden
+        \\        do ? Buy
+        \\            needs seeded > 5
+        \\    end cue
+        \\end area
+        \\
+    ;
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try kreate_testing.story_from(arena_state.allocator(), story_source, .unbound);
+    const no_heap: Heap = .{ .words = &.{} };
+    for ([_][]const u8{ "only_seeds", "only_greyed", "only_fallback", "only_hidden" }) |path| {
+        const plays = try story.would_play(story.find_area(path).?, &.{}, &no_heap);
+        try testing.expectEqual(!std.mem.eql(u8, path, "only_hidden"), plays);
+    }
+}
