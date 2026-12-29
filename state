@@ -1990,8 +1990,8 @@ issue 47e4f0a8-6b4e-46bd-ae34-288196cc6562 181 7331022886
 issue 2daa917b-e157-46e0-ac81-8f2c3480cdae 182 7331023071
  title 0a8785cdaeee57e7bdd2116d8b4f01f5
  body ef7b9f0817250e03a7267e5d646434dd
- state open
- labels runtime status:backlog
+ state closed completed
+ labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
