@@ -2803,7 +2803,7 @@ issue 8e3c08d0-3b42-45f1-b341-142af4a28aaa 260 7369637873
 issue fd2e8881-17aa-4007-acb8-7802df3d1487 261 7369638089
  title ad2569c1209c2f437f6af112fb6d75b7
  body 2f6b5e98a706cfca574b5c0a07f5a9d2
- state open
+ state closed completed
  labels spec status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
