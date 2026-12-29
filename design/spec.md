@@ -836,8 +836,9 @@ A cue has this shape, in this order. Every part but the first and the last line 
 4. A cue in a character block must be a `side` cue.
 5. `with PATH { , PATH }` names side cues that join this cue. It stands among the options: the
    joined options are offered where the `with` line stands, and the joined text follows the cue's
-   own text. A `with` line ends the option before it, as `do` and `say` do. A side cue that no
-   `with` names is an error.
+   own text. A `with` line ends the option before it, as `do` and `say` do. Each side cue
+   joins a cue once, and only a cue that plays has `with` lines, a side cue has none. A side
+   cue that no `with` names is an error.
 
 ### 4.8 Options
 
@@ -2238,7 +2239,7 @@ error, at compile or link time where it can be known.
    4. an effect on a parameter, a function or a history; an effect `x - a - b`;
    5. a row after a move in the same body;
    6. a non-side cue in a character; a side cue no `with` names; `with` naming a cue that isn't a
-      side cue;
+      side cue, or one that joins the cue already; `with` in a side cue;
    7. a `go` setting that doesn't name a variable of the target area;
    8. a starting value of a folder or character variable that reaches a variable, a history,
       an extern function, a variation or a run built-in (§4.2.2); the error names what it
@@ -3048,6 +3049,8 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     another format version is refused with an error of its own, and the story keeps its state,
     as nothing is released yet. Version 2 names the area whose visit a character's side cue
     counts (§8.1.3, §8.3.3).
+51. Decided on 2026-12-29 by the maintainer, before writing the joins: a side cue has no
+    `with` lines of its own, and a cue joins each side cue once; both are link errors (§4.7.5).
 
 ---
 

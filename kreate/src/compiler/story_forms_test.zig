@@ -229,6 +229,35 @@ test "with names side cues, and every side cue is named" {
     );
 }
 
+test "a side cue joins no other, and a cue joins each side cue once" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\area pier
+        \\    cue look
+        \\        | Look.
+        \\        with gull, tide, gull
+        \\        do ? Leave
+        \\        with pier.tide
+        \\    end cue
+        \\    cue gull side
+        \\        | Gull.
+        \\        with tide, gull
+        \\    end cue
+        \\    cue tide side
+        \\        | Tide.
+        \\    end cue
+        \\end area
+        \\
+        },
+    },
+        \\story.krt:4:26: 'gull' joins this cue already
+        \\story.krt:6:14: 'tide' joins this cue already
+        \\story.krt:10:14: a side cue has no 'with' lines: only a cue that plays joins others
+        \\story.krt:10:20: a side cue has no 'with' lines: only a cue that plays joins others
+        \\
+    );
+}
+
 test "a speaker is a character, an on line's areas are areas and its key an actor" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes =

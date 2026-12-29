@@ -18,6 +18,7 @@ const story_resolve = @import("story_resolve.zig");
 const unit_builtins = @import("unit_builtins.zig");
 const unit_instructions = @import("unit_instructions.zig");
 
+const limits = @import("core").limits;
 const Carver = memory_carver.Carver;
 const Sink = story_diagnostics.Sink;
 const Code = story_diagnostics.Code;
@@ -91,6 +92,7 @@ pub fn check(
             check_reference(&context, reference, @intCast(local));
         }
         check_this_visit(&context);
+        for (context.unit.tables.cues) |cue| check_joins(&context, cue);
     }
     check_side_cues(imported, tree, facts, sink);
     return facts;
@@ -432,6 +434,37 @@ fn check_with(
         return;
     }
     context.report_is(reference, .placement, found, " without 'side': 'with' names side cues");
+}
+
+/// Only a cue that plays joins side cues, each once (spec §4.7.5, §13.2.4.6).
+fn check_joins(context: *Context, cue: unit_module.unit_tables.Cue) void {
+    const offers = context.unit.tables.offers[cue.offers.start..][0..cue.offers.count];
+    var joined: [limits.side_cues_per_cue_max]u32 = undefined;
+    var joined_count: u32 = 0;
+    for (offers) |offer| {
+        if (offer.kind_of() != .join) continue;
+        const reference = context.unit.references[offer.index];
+        if (cue.flags.side) {
+            const message = "a side cue has no 'with' lines: only a cue that plays joins others";
+            context.report(reference, .placement, message);
+            continue;
+        }
+        const found = context.resolution(offer.index);
+        if (found.kind != .declaration) continue;
+        if (std.mem.indexOfScalar(u32, joined[0..joined_count], found.index) != null) {
+            var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+            var writer: std.Io.Writer = .fixed(&buffer);
+            const name = context.tree.strings.get(context.tree.declarations[found.index].name);
+            // A name, cut, and a few words fit.
+            unit_names.write_quoted(&writer, "", name) catch unreachable;
+            writer.writeAll(" joins this cue already") catch unreachable;
+            context.report(reference, .placement, writer.buffered());
+            continue;
+        }
+        // The unit joins no more than the limit.
+        joined[joined_count] = found.index;
+        joined_count += 1;
+    }
 }
 
 /// An item argument of a typed parameter is an item of the parameter's enum (spec §4.5.8,
