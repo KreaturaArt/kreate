@@ -2072,6 +2072,23 @@ never goes into the pack and falls back (§10.3.3), and `kreate build` names it 
 templates too, and a linked story's texts (§11.1.11) read the same pack, at any time, as they
 change no state.
 
+A story goes the same way in every language, with the same state after each step:
+
+1. A line's own text in the source language is always worked out, and what that changes, a random
+   number drawn or a variation counted, is all that changes. Its translation prints the choices of
+   the variations it took. An error of the source's text (§13.3) is one in every language; a
+   translation that meets one, or that is too long, isn't printed, and the source's text is.
+2. A condition, a key and an extern function read the source's texts: `cards.moth.name == "Moth"`
+   holds in German too. Within a printed value a text has its translation beside it, and only the
+   printing takes that.
+3. A variable that takes a marked data text, or the text line a function gives back, holds the
+   source's text, and prints it in every language. To print it translated, hold the item and read
+   the text where it prints. A text joined with `+` writes its numbers and items as the source
+   language does, printed or held.
+4. A menu that waits is offered anew with its titles in the new language, as after `set_data`
+   (§8.8.7). A replaced data file (§3.6.9) prints its own text. A save holds no language, and a
+   load leaves the story's.
+
 ---
 
 ## 11. Host interface and story tests
@@ -2134,7 +2151,10 @@ diagnostic can always quote it.
    returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
    before any run (§9.4.2): in Zig, `story_tags_count()` and `write_story_tag(place, writer)`,
    its inline logic worked out on the state as it is, changing nothing.
-8. **Language.** `set_language(pack)` between steps (§10.5).
+8. **Language.** `set_language(pack)` between steps (§10.5), or without a pack for the source
+   language; it is refused between a `pick` or `resume` and its step. In Zig the pack is loaded with
+   `kreate.load_pack(linked, bytes, memory)`, `pack_memory_bytes(linked, bytes)` long, and stays the
+   host's to keep until the language changes; `story.language()` gives its code.
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
    idle, checked against its schema (§3.6.9), with optional catalogs for its text; it says
    whether the document was taken and, if not, where it fails and why, and it returns what it
@@ -2356,7 +2376,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    same size, so a dev build reserves twice the memory, moves the state across and frees
    the first arena only after the swap; a failed link or a failed reload keeps the old story
    running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
-   after the step that follows `resume`. The loaded level stays, by its name. A core with
+   after the step that follows `resume`. The loaded level stays, by its name. A language pack belongs
+   to the old story, so it goes, reported (`dropped_language`), and the host sets the new one's. A core with
    bindings (rule 3) is refused a story whose enums, levels, actors, externs or data types aren't
    those it was built with, or that lacks one of its areas, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is

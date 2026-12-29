@@ -26,8 +26,10 @@ const Target = core.code.Target;
 const Opcode = core.code.Opcode;
 const Environment = environment_module.Environment;
 const Story = environment_module.Story;
+const Language = core.Language;
 const LineId = compiler.line_lock.Id;
 const Linked = compiler.story_linked.Linked;
+const TagSchema = @import("kreate_data").schema.Schema;
 const Carver = compiler.memory_carver.Carver;
 const MessagePiece = compiler.unit.unit_tables.MessagePiece;
 const Range = compiler.unit.unit_tables.Range;
@@ -385,11 +387,85 @@ const Form = struct {
     }
 };
 
-/// The line of message `message`, worked out in `environment`, into `composed`.
+/// The choices of the variations that a line reached: its translation prints the same.
+const Choices = struct {
+    sites: [sites_max]u32 = undefined,
+    chosen: [sites_max]u32 = undefined,
+    count: u32 = 0,
+
+    /// The shortest variation, `{@once:a}`, takes more bytes of its line.
+    const sites_max = limits.line_token_bytes_max / 8;
+
+    fn add(choices: *Choices, site: u32, chosen: u32) Error!void {
+        // Only a damaged story has a longer line.
+        if (choices.count == sites_max) return error.OutputFull;
+        choices.sites[choices.count] = site;
+        choices.chosen[choices.count] = chosen;
+        choices.count += 1;
+    }
+
+    fn find(choices: *const Choices, site: u32) ?u32 {
+        const sites = choices.sites[0..choices.count];
+        const place = std.mem.indexOfScalar(u32, sites, site) orelse return null;
+        return choices.chosen[place];
+    }
+};
+
+/// The line of message `message`, worked out in `environment`, into `composed`, in the
+/// language of the story's pack if that has a translation of it.
 pub fn compose(environment: *Environment, message: u32, composed: *Composed) Error!void {
-    const linked = environment.story.linked;
+    return compose_checked(environment, message, composed, null);
+}
+
+/// The line's text in the source language is always worked out: what that changes, a roll or
+/// a variation, is all that changes, and an error it meets is the line's in every language
+/// (§10.5). Its translation then changes nothing, and one that meets an error, breaks the tag
+/// schema `schema`, or is too long isn't printed: the source's text is.
+fn compose_checked(
+    environment: *Environment,
+    message: u32,
+    composed: *Composed,
+    schema: ?*const TagSchema,
+) Error!void {
+    assert(environment.printing == null);
+    const story = environment.story;
+    const pack = if (environment.raw) null else story.starting.pack;
+    const language = if (pack) |own| own.language_of(message) else null;
+    var stream = environment.stream.*;
+    var choices: Choices = .{};
+    try compose_text(environment, message, null, &choices, composed);
+    if (schema) |own| if (has_logic(story.linked, message)) try check_tag(own, composed);
+    if (language == null) return;
+    const starting = story.starting.printing();
+    var printing = environment.*;
+    printing.printing = &starting;
+    printing.stream = &stream;
+    printing.trial = true;
+    var translated: Composed = .{};
+    compose_text(&printing, message, language, &choices, &translated) catch return;
+    if (schema) |own| check_tag(own, &translated) catch return;
+    composed.* = translated;
+}
+
+/// The text of message `message` in `language`, null for the source's: that adds the choices
+/// of its variations to `choices`, and a translation takes them from there.
+fn compose_text(
+    environment: *Environment,
+    message: u32,
+    language: ?Language,
+    choices: *Choices,
+    composed: *Composed,
+) Error!void {
+    assert((language == null) == (environment.printing == null));
+    const linked = environment.starting().lines_of(language);
     const record = linked.tables.messages[message];
-    var composer: Composer = .{ .environment = environment, .composed = composed };
+    var composer: Composer = .{
+        .environment = environment,
+        .linked = linked,
+        .language = language,
+        .choices = choices,
+        .composed = composed,
+    };
     for (linked.tables.message_pieces[record.pieces.start..][0..record.pieces.count]) |piece| {
         try composer.add(piece);
     }
@@ -404,15 +480,13 @@ fn compose_tag(environment: *Environment, message: u32, composed: *Composed) Err
     assert(!environment.raw);
     environment.raw = !is_translated_tag(linked, message);
     defer environment.raw = false;
-    try compose(environment, message, composed);
-    if (linked.documents.tag_schema) |*schema| {
-        const tag_text = composed.text[0..composed.text_count];
-        if (has_logic(linked, message) and
-            compiler.story_tags.failure_of(schema, tag_text) != null)
-        {
-            return error.TagInvalid;
-        }
-    }
+    const schema = if (linked.documents.tag_schema) |*found| found else null;
+    try compose_checked(environment, message, composed, schema);
+}
+
+fn check_tag(schema: *const TagSchema, composed: *const Composed) Error!void {
+    const tag_text = composed.text[0..composed.text_count];
+    if (compiler.story_tags.failure_of(schema, tag_text) != null) return error.TagInvalid;
 }
 
 /// Whether the tag of message `message` is one whose text is translated (§10.1.4).
@@ -449,6 +523,10 @@ pub fn write_story_tag(
 
 const Composer = struct {
     environment: *Environment,
+    /// The story whose messages are the lines in `language`, null for the source's.
+    linked: *const Linked,
+    language: ?Language,
+    choices: *Choices,
     composed: *Composed,
     forms: [limits.inline_nesting_max + 1]Form = undefined,
     forms_count: u32 = 0,
@@ -463,7 +541,7 @@ const Composer = struct {
     }
 
     fn add(composer: *Composer, piece: MessagePiece) Error!void {
-        const linked = composer.environment.story.linked;
+        const linked = composer.linked;
         const printing_now = composer.printing();
         switch (piece.kind_of()) {
             .text => if (printing_now) try composer.write(linked.strings.get(piece.text)),
@@ -498,7 +576,7 @@ const Composer = struct {
     fn open_value(composer: *Composer, piece: MessagePiece, printing_now: bool) Error!void {
         const start = composer.composed.text_count;
         if (!printing_now) return composer.push(.silent(start));
-        const linked = composer.environment.story.linked;
+        const linked = composer.linked;
         const code = piece.code;
         assert(code.count >= 1);
         const last = code.start + code.count - 1;
@@ -544,7 +622,7 @@ const Composer = struct {
         const name = core.builtins.builtins[call.builtin].name;
         if (std.mem.eql(u8, name, "@plural")) {
             const number = try composer.run_slot(range_of(piece.code));
-            const chosen = try environment.plural_choice(number);
+            const chosen = try environment.plural_choice(number, composer.language);
             return composer.push(.{ .chosen = chosen, .start = start, .printing = true });
         }
         if (std.mem.eql(u8, name, "@em") or std.mem.eql(u8, name, "@style")) {
@@ -552,9 +630,19 @@ const Composer = struct {
             const span = try composer.open_span(style);
             return composer.push(.{ .chosen = 0, .start = start, .printing = true, .span = span });
         }
-        // A variation (§6.2): its site counts only when it is reached. Used up, `@once`
-        // chooses past its choices, so nothing prints.
+        const chosen = try composer.choose(piece);
+        composer.push(.{ .chosen = chosen, .start = start, .printing = true });
+    }
+
+    /// The choice of a variation (§6.2): its site counts only when it is reached. Used up,
+    /// `@once` chooses past its choices, so nothing prints. A translation prints the choice
+    /// that the line's own text took.
+    fn choose(composer: *Composer, piece: MessagePiece) Error!u32 {
         assert(piece.site != none);
+        const environment = composer.environment;
+        if (composer.language != null) {
+            if (composer.choices.find(piece.site)) |chosen| return chosen;
+        }
         const stream = environment.stream;
         const record = environment.story.linked.tables.variation_sites[piece.site];
         // A trial run's variation counts on a copy (§8.7.3).
@@ -562,7 +650,8 @@ const Composer = struct {
         var site_copy = sites[piece.site];
         const site = if (environment.trial) &site_copy else &sites[piece.site];
         const chosen = variations.choose(record, site, stream);
-        composer.push(.{ .chosen = chosen, .start = start, .printing = true });
+        if (composer.language == null) try composer.choices.add(piece.site, chosen);
+        return chosen;
     }
 
     fn style_name(composer: *Composer, piece: MessagePiece) Error![]const u8 {
@@ -638,12 +727,13 @@ const Composer = struct {
     fn run_and_print(composer: *Composer, code: CodeRange, writer: *std.Io.Writer) Error!void {
         var heap_now = composer.fresh_heap();
         var evaluator_now = composer.evaluator(&heap_now);
+        evaluator_now.is_printing = composer.language != null;
         const value = try evaluator_now.run(range_of(code));
         const environment = composer.environment;
         const context: operators.Context = .{
             .heap = &heap_now,
             .enums = environment.enums(),
-            .format = environment.format(),
+            .format = environment.format(composer.language),
         };
         try operators.write_value(context, writer, value);
     }

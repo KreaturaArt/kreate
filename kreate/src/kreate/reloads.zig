@@ -34,6 +34,10 @@ pub const Reloaded = struct {
     /// The data files whose replacement (§3.6.9) no longer fits the new schema or story, or
     /// has no file there: the shipped document stands again.
     dropped_data: []const []const u8,
+    /// Whether the story printed in another language than the source's: its pack was the old
+    /// story's, so it prints in the source language until the host gives it a pack of the new
+    /// one (`Story.set_language`).
+    dropped_language: bool,
 };
 
 pub const Error = error{
@@ -179,6 +183,7 @@ pub fn put(
         .dropped_count = loaded.dropped_count,
         .changed_data = changed_data(story, &next, changed),
         .dropped_data = carried.dropped,
+        .dropped_language = story.language() != null,
     };
     story.tell(.reload);
     next.observer = story.observer;

@@ -45,6 +45,8 @@ pub const Notice = union(enum) {
     /// The path of a data file whose document was replaced.
     set_data: []const u8,
     clear_data: []const u8,
+    /// The code of the language the story now prints in, or null for the source's.
+    language: ?[]const u8,
     /// Before the story is swapped for another link's: the last notice that sees this one.
     reload,
     /// Its lines are the run's `output`.

@@ -173,3 +173,24 @@ test "the heap is full, not overrun" {
     try testing.expectError(error.HeapFull, small.add_text(&@as([17]u8, @splat('x'))));
     _ = try small.add_text(&@as([16]u8, @splat('x')));
 }
+
+test "§10.5: a text with a translation is itself but where it prints translated" {
+    var context = fresh();
+    const moth = try heap.add_translated("Moth", "Motte, die");
+    const plain = try heap.add_text("Moth");
+    try testing.expect((try operators.binary(context, .equal, moth, plain)).truth);
+    const joined = try operators.binary(context, .add, moth, .{ .decimal = 0.5 });
+    try testing.expectEqual(joined.heap_end(0), heap.top);
+    const alone = try operators.binary(context, .add, plain, .{ .decimal = 0.5 });
+    try testing.expectEqual(values.Text.none, alone.text.translation_bytes);
+    // Moved down, it keeps its translation.
+    heap.move_down(joined.text.start, 0, joined.text.words());
+    const moved = joined.relocate(joined.text.start, 0);
+    for ([_]bool{ false, true }, [_][]const u8{ "Moth0.5", "Motte, die0.5" }) |own, expected| {
+        context.format = .{ .decimal_sign = ",", .is_translated = own };
+        var buffer: [32]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        try operators.write_value(context, &writer, moved);
+        try testing.expectEqualStrings(expected, writer.buffered());
+    }
+}

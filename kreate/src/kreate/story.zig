@@ -27,6 +27,7 @@ const loads = @import("loads.zig");
 const reloads = @import("reloads.zig");
 const replacements = @import("replacements.zig");
 const reads = @import("reads.zig");
+const languages = @import("languages.zig");
 const observer_module = @import("observer.zig");
 
 const values = runtime.values;
@@ -34,6 +35,7 @@ const evaluate = runtime.evaluate;
 const Value = values.Value;
 const Heap = values.Heap;
 const Linked = compiler.story_linked.Linked;
+const Pack = compiler.pack_image.Pack;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
 const StartingEnv = compiler.story_starting.Env;
@@ -389,6 +391,23 @@ pub const Story = struct {
         }
     }
 
+    pub const LanguageError = languages.Error;
+
+    /// Prints in the language of `pack` from now on, between steps or while the story idles
+    /// (§10.5, §11.1.8), or in the source language for null. The story reads the pack, and
+    /// the memory it was loaded into, until its language changes or it is reloaded. A menu
+    /// that waits is offered anew with its titles in the language; nothing else changes, and
+    /// no save holds the language.
+    pub fn set_language(story: *Story, pack: ?*const Pack) LanguageError!void {
+        try languages.set(story, pack);
+        story.tell(.{ .language = story.language() });
+    }
+
+    /// The code of the language it prints in, `de`, or null for the source language.
+    pub fn language(story: *const Story) ?[]const u8 {
+        return languages.code_of(story);
+    }
+
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         story.fault = null;
@@ -632,8 +651,8 @@ pub const Story = struct {
     /// What `path` names (§11.1.4, §11.1.9), its text or set with its words on `heap`: a
     /// variable's value, `coins` or `customer.who`; whether an area, a cue or an option was
     /// visited, played or picked, `pier.gulls`; or data, `cards.moth.name`, a replacement's
-    /// if one stands. Null if nothing is there, an area's variable holds nothing yet, or the
-    /// data is `null`.
+    /// if one stands, and a marked text in the story's language. Null if nothing is there, an
+    /// area's variable holds nothing yet, or the data is `null`.
     pub fn get_value(story: *const Story, path: []const u8, heap: *Heap) Error!?Value {
         return reads.value_at(story, path, heap);
     }
@@ -644,8 +663,8 @@ pub const Story = struct {
         return reads.history_at(story, path, history);
     }
 
-    /// The form of the plural text at `path` for `number` (§11.1.9), its bytes on `heap`, or
-    /// null if nothing is there.
+    /// The form of the plural text at `path` for `number` in the story's language (§11.1.9), its
+    /// bytes on `heap`, or null if nothing is there.
     // lint: allow recursion: it calls the reads' `plural_of`, not itself.
     pub fn plural_of(
         story: *const Story,

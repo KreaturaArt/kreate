@@ -23,6 +23,7 @@ const krtest_check = @import("krtest_check.zig");
 const krtest_run = @import("krtest_run.zig");
 const krtest_expect = @import("krtest_expect.zig");
 const krtest_write = @import("krtest_write.zig");
+const languages = @import("languages.zig");
 const observer = @import("observer.zig");
 const story_module = @import("story.zig");
 
@@ -343,7 +344,7 @@ pub const Console = struct {
         // The steps that follow are the run's, which began before.
         recording.defers = false;
         const offers = switch (notice) {
-            .set, .load, .set_data, .clear_data => true,
+            .set, .load, .set_data, .clear_data, .language => true,
             // A bark collects a menu that waits again (§8.8.7).
             .send => |send| send.sent == .barked,
             else => false,
@@ -687,6 +688,9 @@ fn write_act(story: *const Story, notice: Notice, out: *Writer) Writer.Error!voi
         .seen => |path| try out.print("seen {s}", .{path}),
         .seed => |seed| try out.print("seed {d}", .{seed}),
         .set_data, .clear_data => |path| try out.print("{t} {s}", .{ notice, path }),
+        .language => |code| {
+            try out.print("language {s}", .{code orelse languages.source_code(story.linked)});
+        },
         .reset => |paths| {
             try out.writeAll("reset");
             for (paths) |path| try out.print(" {s}", .{path});

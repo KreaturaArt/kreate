@@ -2,8 +2,8 @@
 
 A language pack (`kreate/src/compiler/pack_image.zig`, spec §10.5) is what a host loads to play
 a linked story in another language. `kreate build` writes one for each language of the
-manifest beside the linked story: `NAME.de.kreate` beside `NAME.kreate`. `kreate.link_pack`
-makes the same bytes in memory.
+manifest beside the linked story: `NAME.de.kreate` beside `NAME.kreate`. `kreate.Packs` makes
+the same bytes in memory.
 
 A pack belongs to one linked story, whose hash it holds, and is an addition to it. It has a
 line for each of the story's messages, the pieces, code, strings and paths of the translated

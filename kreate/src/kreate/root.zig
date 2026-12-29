@@ -32,6 +32,12 @@ const packs_module = @import("packs.zig");
 pub const load = compiler.linked_image.load;
 pub const load_trusted = compiler.linked_image.load_trusted;
 pub const load_memory_bytes = compiler.linked_image.load_memory_bytes;
+/// Loads a language pack of a linked story, from bytes `kreate build` or `Packs` made, in
+/// `pack_memory_bytes` bytes of memory (§10.5), for `Story.set_language`.
+pub const load_pack = compiler.pack_image.load;
+pub const pack_memory_bytes = compiler.pack_image.load_memory_bytes;
+pub const Pack = compiler.pack_image.Pack;
+pub const PackFault = compiler.pack_image.Fault;
 /// Per area its cues, options and answer lines with their places in the sources, for a board
 /// or a debugger (§11.1.6): `kreate.cue_table.Table{ .linked = linked }`.
 pub const cue_table = compiler.story_cue_table;
@@ -63,6 +69,7 @@ pub const loads = @import("loads.zig");
 pub const reloads = @import("reloads.zig");
 pub const replacements = @import("replacements.zig");
 pub const reads = @import("reads.zig");
+pub const languages = @import("languages.zig");
 /// Story tests (§11.2), read, checked and run a command at a time: `kreate test`'s and the
 /// console's.
 pub const krtest_read = @import("krtest_read.zig");
@@ -91,6 +98,8 @@ test {
     _ = loads;
     _ = reloads;
     _ = reads;
+    _ = languages;
+    _ = @import("set_language_test.zig");
     _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");

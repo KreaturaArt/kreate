@@ -69,6 +69,7 @@ pub const printed_items = @import("printed_items.zig");
 /// on this one.
 pub const catalog_testing = @import("catalog_testing.zig");
 pub const line_testing = @import("line_testing.zig");
+pub const pack_testing = @import("pack_testing.zig");
 pub const sample_testing = @import("sample_testing.zig");
 
 comptime {

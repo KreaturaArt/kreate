@@ -18,10 +18,17 @@
 //! - `check_arguments(target, arguments, heap) Error!void`: refuses a call with an argument
 //!   that isn't of its parameter's type;
 //! - `arm(index) Arm`: a table's arm;
-//! - `pieces(message) Range` and `piece(index) Piece`: a text line;
+//! - `pieces(message, language) Range` and `piece(index, language) Piece`: a text line, the
+//!   source's for null, or its translation;
+//! - `translation(message) ?Language`: the language a text line is translated to, or null;
 //! - `builtin(id, arguments, heap) Error!Value`: the built-ins that read the run or data;
-//! - `plural_choice(n) Error!u32`: the choice of `{@plural(n): …}` in the line's language;
-//! - `enums() *const Enums` and `format() Format`.
+//! - `plural_choice(n, language) Error!u32`: the choice of `{@plural(n): …}` in a line of that
+//!   language, null for the source's;
+//! - `enums() *const Enums` and `format(language) Format`.
+//!
+//! With `is_printing`, what an expression gives is to be printed in a line of another language
+//! than the source's: a text line on the way to it gives its text and its translation
+//! (`values.Text`). A condition decides by the texts alone.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -34,6 +41,7 @@ const Opcode = core.code.Opcode;
 const BuiltinCall = core.code.BuiltinCall;
 const Value = values.Value;
 const Heap = values.Heap;
+const Language = core.Language;
 
 pub const Error = values.Error || error{
     /// Over the step limit (§4.2.3, §13.3.10).
@@ -103,6 +111,11 @@ const Frame = struct {
     next: u32 = 0,
     condition_done: bool = false,
     message: u32 = 0,
+    /// For a message: the language of the translation it puts together, or null for the
+    /// source's text.
+    language: ?Language = null,
+    /// Whether what it gives is to be printed in another language than the source's.
+    is_printed: bool = false,
 };
 
 const none = std.math.maxInt(u32);
@@ -128,6 +141,9 @@ pub fn Evaluator(comptime Env: type) type {
         heap_floor: u32 = 0,
         /// The parameters code outside any function reads: a routine's arguments (§4.5).
         parameters: []const Value = &.{},
+        /// Whether what it works out is printed in a line of another language than the
+        /// source's.
+        is_printing: bool = false,
 
         pub fn init(env: *Env, heap: *Heap, stack: []Value, ends: []u32, steps_max: u32) Self {
             assert(stack.len == ends.len and stack.len >= 1);
@@ -163,6 +179,7 @@ pub fn Evaluator(comptime Env: type) type {
                 .at = range.start,
                 .end = range.start + range.count,
                 .function = none,
+                .is_printed = self.is_printing,
             });
             while (self.frames_count > 0) {
                 const frame = &self.frames[self.frames_count - 1];
@@ -242,8 +259,15 @@ pub fn Evaluator(comptime Env: type) type {
             return self.stack[self.count - 1 - back];
         }
 
+        /// Outside of a line that is put together, a value prints as in the source language:
+        /// in a text joined with `+`, which a variable may hold.
         fn operator_context(self: *const Self) operators.Context {
-            return .{ .heap = self.heap, .enums = self.env.enums(), .format = self.env.format() };
+            return self.line_context(null);
+        }
+
+        fn line_context(self: *const Self, language: ?Language) operators.Context {
+            const format = self.env.format(language);
+            return .{ .heap = self.heap, .enums = self.env.enums(), .format = format };
         }
 
         fn step_code(self: *Self, frame: *Frame) Error!void {
@@ -275,7 +299,7 @@ pub fn Evaluator(comptime Env: type) type {
                 .message => try self.push_message(frame, operand),
                 .load => try self.load(frame, operand),
                 .reference => try self.push(.{ .reference = .{ .target = operand } }),
-                .call => try self.call(operand),
+                .call => try self.call(frame, operand),
                 .builtin => try self.builtin(@bitCast(operand)),
                 .negate => try self.replace(self.count - 1, try operators.negate(self.top(0))),
                 .not => try self.replace(self.count - 1, try operators.not(self.top(0))),
@@ -355,15 +379,15 @@ pub fn Evaluator(comptime Env: type) type {
                     const field = try self.env.fields(reference, value, self.heap);
                     try self.replace(start, field);
                 },
-                .call => |callable| try self.enter(callable, 0),
+                .call => |callable| try self.enter(frame, callable, 0),
                 .call_fields => |callable| {
-                    try self.enter(callable, 0);
+                    try self.enter(frame, callable, 0);
                     self.frames[self.frames_count - 1].fields = reference;
                 },
             }
         }
 
-        fn call(self: *Self, reference: u32) Error!void {
+        fn call(self: *Self, frame: *const Frame, reference: u32) Error!void {
             const arguments_count = self.env.arguments(reference);
             assert(arguments_count <= self.count);
             const passed = self.stack[self.count - arguments_count .. self.count];
@@ -374,13 +398,18 @@ pub fn Evaluator(comptime Env: type) type {
                 }
                 const fallback = self.env.fallback(reference);
                 assert(fallback.parameters == arguments_count);
-                return self.enter(fallback, arguments_count);
+                return self.enter(frame, fallback, arguments_count);
             };
-            try self.enter(callable, callable.parameters);
+            try self.enter(frame, callable, callable.parameters);
         }
 
-        /// Calls `callable` with the `arguments` values on top of the stack.
-        fn enter(self: *Self, callable: Callable, arguments: u32) Error!void {
+        /// Calls `callable` for `frame` with the `arguments` values on top of the stack.
+        fn enter(
+            self: *Self,
+            frame: *const Frame,
+            callable: Callable,
+            arguments: u32,
+        ) Error!void {
             assert(arguments == callable.parameters and arguments <= self.count);
             if (self.depth == limits.function_depth_max) return error.DepthLimit;
             self.depth += 1;
@@ -389,6 +418,7 @@ pub fn Evaluator(comptime Env: type) type {
                 .base = self.count - arguments,
                 .function = none,
                 .callable = callable,
+                .is_printed = frame.is_printed,
             });
         }
 
@@ -409,30 +439,33 @@ pub fn Evaluator(comptime Env: type) type {
             }
             if (!callable.table) {
                 assert(results == 0);
-                return self.push_code(callable.value, index);
+                return self.push_code(callable.value, index, frame.is_printed);
             }
             if (frame.condition_done) {
                 frame.condition_done = false;
                 const truth = try operators.truth_of(self.top(0));
                 self.pop();
                 const arm = self.env.arm(callable.arms.start + frame.next - 1);
-                if (truth) return self.push_code(arm.value, index);
+                if (truth) return self.push_code(arm.value, index, frame.is_printed);
             }
             // The last arm is `else:`, so an arm is always taken.
             assert(frame.next < callable.arms.count);
             const arm = self.env.arm(callable.arms.start + frame.next);
             frame.next += 1;
-            if (arm.condition.count == 0) return self.push_code(arm.value, index);
+            if (arm.condition.count == 0) {
+                return self.push_code(arm.value, index, frame.is_printed);
+            }
             frame.condition_done = true;
-            try self.push_code(arm.condition, index);
+            try self.push_code(arm.condition, index, false);
         }
 
-        fn push_code(self: *Self, range: Range, function: u32) Error!void {
+        fn push_code(self: *Self, range: Range, function: u32, is_printed: bool) Error!void {
             try self.push_frame(.{
                 .kind = .code,
                 .at = range.start,
                 .end = range.start + range.count,
                 .function = function,
+                .is_printed = is_printed,
             });
         }
 
@@ -442,28 +475,51 @@ pub fn Evaluator(comptime Env: type) type {
                 .base = self.count,
                 .function = frame.function,
                 .message = message,
+                .is_printed = frame.is_printed,
             });
         }
 
-        /// Each slot of a text line in turn; then the line, put together.
+        /// Each slot of a text line in turn; then the line, put together. A printed line that
+        /// has a translation then does it again with that one.
         fn step_message(self: *Self, frame: *Frame) Error!void {
-            const pieces = self.env.pieces(frame.message);
+            const pieces = self.env.pieces(frame.message, frame.language);
             while (frame.next < pieces.count) {
-                const piece = self.env.piece(pieces.start + frame.next);
+                const piece = self.env.piece(pieces.start + frame.next, frame.language);
                 frame.next += 1;
                 if (piece.code.count > 0) {
-                    return self.push_code(piece.code, frame.function);
+                    // The source's text prints the source's texts.
+                    const is_printed = frame.language != null and piece.kind == .value;
+                    return self.push_code(piece.code, frame.function, is_printed);
                 }
             }
-            const base = frame.base;
+            const done = frame.*;
             self.pop_frame();
-            const text = try self.compose(pieces, base);
-            try self.replace(base, text);
+            const text = try self.compose(pieces, done.base, done.language);
+            try self.replace(done.base, text);
+            if (done.language != null) return self.join_translation();
+            if (!done.is_printed) return;
+            const language = self.env.translation(done.message) orelse return;
+            try self.push_frame(.{
+                .kind = .message,
+                .base = self.count,
+                .function = done.function,
+                .message = done.message,
+                .language = language,
+                .is_printed = true,
+            });
+        }
+
+        /// The top value, a line's translation, joined to the one below, its text.
+        fn join_translation(self: *Self) Error!void {
+            assert(self.count >= 2);
+            const joined = self.heap.with_translation(self.top(1).text, self.top(0).text);
+            self.count -= 2;
+            try self.push(joined);
         }
 
         /// The text of a line, from its pieces and its slots' values at `base` of the stack:
         /// a form prints only its chosen choice, as forms nest (§6.2).
-        fn compose(self: *Self, pieces: Range, base: u32) Error!Value {
+        fn compose(self: *Self, pieces: Range, base: u32, language: ?Language) Error!Value {
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
             var writer: std.Io.Writer = .fixed(&buffer);
             const Form = struct { chosen: u32, choice: u32 };
@@ -471,7 +527,7 @@ pub fn Evaluator(comptime Env: type) type {
             var forms_count: u32 = 0;
             var slot = base;
             for (0..pieces.count) |offset| {
-                const piece = self.env.piece(pieces.start + @as(u32, @intCast(offset)));
+                const piece = self.env.piece(pieces.start + @as(u32, @intCast(offset)), language);
                 var printing = true;
                 for (forms[0..forms_count]) |form| {
                     printing = printing and form.chosen == form.choice;
@@ -482,7 +538,7 @@ pub fn Evaluator(comptime Env: type) type {
                     },
                     .value => {
                         if (printing) {
-                            const context = self.operator_context();
+                            const context = self.line_context(language);
                             try operators.write_value(context, &writer, self.stack[slot]);
                         }
                         slot += 1;
@@ -492,7 +548,8 @@ pub fn Evaluator(comptime Env: type) type {
                         forms_count += 1;
                     },
                     .form_if, .form_builtin => {
-                        const chosen = try self.choose(piece, self.stack[slot..self.count]);
+                        const slots = self.stack[slot..self.count];
+                        const chosen = try self.choose(piece, slots, language);
                         slot += if (piece.kind == .form_if) 1 else piece.builtin.arguments;
                         assert(forms_count < forms.len);
                         forms[forms_count] = .{ .chosen = chosen, .choice = 0 };
@@ -509,10 +566,17 @@ pub fn Evaluator(comptime Env: type) type {
 
         /// Which choice of a form prints: `{if c: a / b}` by its condition, `@plural` by its
         /// number, and the first of `@em` and `@style`, which only mark text.
-        fn choose(self: *Self, piece: Piece, slots: []const Value) Error!u32 {
+        fn choose(
+            self: *Self,
+            piece: Piece,
+            slots: []const Value,
+            language: ?Language,
+        ) Error!u32 {
             if (piece.kind == .form_if) return if (try operators.truth_of(slots[0])) 0 else 1;
             const name = core.builtins.builtins[piece.builtin.builtin].name;
-            if (std.mem.eql(u8, name, "@plural")) return self.env.plural_choice(slots[0]);
+            if (std.mem.eql(u8, name, "@plural")) {
+                return self.env.plural_choice(slots[0], language);
+            }
             if (std.mem.eql(u8, name, "@em") or std.mem.eql(u8, name, "@style")) return 0;
             // A variation keeps state: a starting value never reaches one (§4.2.2).
             return error.TypeMismatch;

@@ -8,6 +8,11 @@
 //! whose operands name targets, its strings, tables and paths, and the documents. A story
 //! that links has no diagnostics, so its starting values read no state (story_reach.zig) and
 //! its paths into data are there.
+//!
+//! With a language pack (`set_pack`), it reads the pack's story, whose strings, code and paths
+//! are the story's and then the pack's. What it works out stays the source's: only a copy with
+//! `is_printing`, which a printed line and the host's reads make, gives the translations
+//! beside the texts (`values.Text`).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,6 +20,7 @@ const limits = @import("core").limits;
 const kreate_data = @import("kreate_data");
 const runtime = @import("runtime");
 const memory_carver = @import("memory_carver.zig");
+const pack_image = @import("pack_image.zig");
 const story_tree = @import("story_tree.zig");
 const story_linked = @import("story_linked.zig");
 const story_paths = @import("story_paths.zig");
@@ -27,6 +33,7 @@ const Value = values.Value;
 const Heap = values.Heap;
 const Error = evaluate.Error;
 const Carver = memory_carver.Carver;
+const Pack = pack_image.Pack;
 const Tree = story_tree.Tree;
 const Linked = story_linked.Linked;
 const Target = @import("core").code.Target;
@@ -46,6 +53,8 @@ const Buffers = struct {
     item_starts: []u32,
     item_values: []i32,
     item_names: [][]const u8,
+    /// Each item's name in the pack's language, or its identifier.
+    item_names_translated: [][]const u8,
     enum_names: [][]const u8,
     /// Each enum's place among the enums, by declaration, else `none`; each item's place in
     /// its enum.
@@ -71,6 +80,7 @@ const Buffers = struct {
             .item_starts = carver.take(u32, enums + 1),
             .item_values = carver.take(i32, items),
             .item_names = carver.take([]const u8, items),
+            .item_names_translated = carver.take([]const u8, items),
             .enum_names = carver.take([]const u8, enums),
             .enum_places = carver.take(u32, declarations),
             .item_places = carver.take(u32, declarations),
@@ -94,7 +104,14 @@ pub fn memory_bytes(tree: *const Tree) u64 {
 }
 
 pub const Env = struct {
+    /// The story, or with a pack the pack's.
     linked: *const Linked,
+    /// The story, whose lines are the source language's.
+    source: *const Linked,
+    pack: ?*const Pack = null,
+    /// Whether what is worked out is to be printed, or shown by the host, in the pack's
+    /// language.
+    is_printing: bool = false,
     tree: *const Tree,
     /// The documents as they ship, but for those the host replaced (§3.6.9).
     documents: Documents,
@@ -102,7 +119,7 @@ pub const Env = struct {
     replaced: bool = false,
     buffers: Buffers,
     enums_table: values.Enums,
-    /// The language the lines print in, the story's source language (§10.1.5).
+    /// The story's source language (§10.1.5).
     language: Language,
 
     /// The environment, in `memory`, `memory_bytes(tree)` long.
@@ -116,6 +133,7 @@ pub const Env = struct {
         add_records(linked, buffers.records);
         return .{
             .linked = linked,
+            .source = linked,
             .tree = tree,
             .documents = linked.documents,
             .buffers = buffers,
@@ -127,6 +145,30 @@ pub const Env = struct {
             },
             .language = linked.source_language(),
         };
+    }
+
+    /// Reads the pack `pack` of the source story, or none.
+    pub fn set_pack(env: *Env, pack: ?*const Pack) void {
+        assert(!env.is_printing);
+        env.pack = pack;
+        env.linked = if (pack) |own| &own.linked else env.source;
+        const buffers = &env.buffers;
+        const item_names = buffers.item_names_translated;
+        @memcpy(item_names, buffers.item_names);
+        const own = pack orelse return;
+        for (env.tree.declarations, 0..) |declaration, index| {
+            if (declaration.kind != .item) continue;
+            const name = own.item_name(@intCast(index)) orelse continue;
+            const start = buffers.item_starts[buffers.enum_places[declaration.scope]];
+            item_names[start + buffers.item_places[index]] = name;
+        }
+    }
+
+    /// The environment that gives the pack's texts beside the source's, if there is a pack.
+    pub fn printing(env: *const Env) Env {
+        var copy = env.*;
+        copy.is_printing = env.pack != null;
+        return copy;
     }
 
     pub fn code(env: *const Env) evaluate.Code {
@@ -281,13 +323,25 @@ pub const Env = struct {
         };
     }
 
-    pub fn pieces(env: *const Env, message: u32) evaluate.Range {
-        const range = env.linked.tables.messages[message].pieces;
+    /// The language of message `message`'s translation, for a line that is printed, or null.
+    pub fn translation(env: *const Env, message: u32) ?Language {
+        if (!env.is_printing) return null;
+        return env.pack.?.language_of(message);
+    }
+
+    /// The story whose messages are the lines in `language`, null for the source's.
+    pub fn lines_of(env: *const Env, language: ?Language) *const Linked {
+        assert(language == null or env.pack != null);
+        return if (language == null) env.source else env.linked;
+    }
+
+    pub fn pieces(env: *const Env, message: u32, language: ?Language) evaluate.Range {
+        const range = env.lines_of(language).tables.messages[message].pieces;
         return .{ .start = range.start, .count = range.count };
     }
 
-    pub fn piece(env: *const Env, index: u32) evaluate.Piece {
-        const found = env.linked.tables.message_pieces[index];
+    pub fn piece(env: *const Env, index: u32, language: ?Language) evaluate.Piece {
+        const found = env.lines_of(language).tables.message_pieces[index];
         const kind: evaluate.Piece.Kind = switch (found.kind_of()) {
             inline else => |tag| @field(evaluate.Piece.Kind, @tagName(tag)),
         };
@@ -303,13 +357,20 @@ pub const Env = struct {
         return &env.enums_table;
     }
 
-    pub fn format(env: *const Env) operators.Format {
-        return .of(env.language);
+    /// How a line in `language` prints its values: null for the source's.
+    pub fn format(env: *const Env, language: ?Language) operators.Format {
+        var result: operators.Format = .of(language orelse env.language);
+        if (language == null) return result;
+        assert(env.pack != null);
+        result.item_names = env.buffers.item_names_translated;
+        result.is_translated = true;
+        return result;
     }
 
-    /// The choice of `{@plural(n): …}` for `number`, and the form of a plural text (§10.1.2).
-    pub fn plural_choice(env: *const Env, number: Value) Error!u32 {
-        return operators.plural_form_index(env.language, number);
+    /// The choice of `{@plural(n): …}` for `number` in a line in `language`, and the form of a
+    /// plural text (§10.1.2): null for the source's.
+    pub fn plural_choice(env: *const Env, number: Value, language: ?Language) Error!u32 {
+        return operators.plural_form_index(language orelse env.language, number);
     }
 
     /// `@field`, `@count` of data and `@plural_of`; a starting value reaches no other.
@@ -346,9 +407,23 @@ pub const Env = struct {
         const document = &env.documents.reads[forms.data_file].?.document;
         const array = document.node(forms.node);
         if (array.child_count == 0) return heap.add_text("");
-        const choice = @min(try env.plural_choice(number), array.child_count - 1);
+        const choice = @min(try env.plural_choice(number, null), array.child_count - 1);
         const form = nth_child(document, forms.node, choice);
-        return env.text_of_node(document, form, heap);
+        const text_found = try text_of_node(document, form, heap);
+        const found = env.data_translation(forms.data_file, forms.node) orelse return text_found;
+        const pack = env.pack.?;
+        const own_choice = try env.plural_choice(number, pack.language_at(found.language));
+        const added = try heap.add_text(pack.form_of(found, own_choice));
+        return heap.with_translation(text_found.text, added.text);
+    }
+
+    /// The translation of the marked data at `node`, for a line that is printed, or null. A
+    /// replacement prints its own text (§3.6.9): the pack knows the shipped document.
+    fn data_translation(env: *const Env, data_file: u32, node: u32) ?*const pack_image.DataText {
+        if (!env.is_printing) return null;
+        const shipped = env.source.documents.reads[data_file].?.document.nodes;
+        if (env.documents.reads[data_file].?.document.nodes.ptr != shipped.ptr) return null;
+        return env.pack.?.data_text(data_file, node);
     }
 
     /// The function of the record `function`.
@@ -396,7 +471,12 @@ pub const Env = struct {
                 return .{ .decimal = @floatCast(float) };
             },
             .bool => return .{ .truth = found.tag == .true },
-            .bytes => return env.text_of_node(document, node, heap),
+            .bytes => {
+                const text_found = try text_of_node(document, node, heap);
+                const translated = env.data_translation(data_file, node) orelse return text_found;
+                const added = try heap.add_text(env.pack.?.form_of(translated, 0));
+                return heap.with_translation(text_found.text, added.text);
+            },
             .any => return env.item_by_name(marker.name, document.name(node), heap),
             .map => return data,
             .slice => return if (marker.kind == .plural) .{ .plural = data.data } else data,
@@ -418,13 +498,7 @@ pub const Env = struct {
         return env.node_value(data_file, schema.root_type, root, schema.root_marker, heap);
     }
 
-    fn text_of_node(
-        env: *const Env,
-        document: *const Document,
-        node: u32,
-        heap: *Heap,
-    ) Error!Value {
-        _ = env;
+    fn text_of_node(document: *const Document, node: u32, heap: *Heap) Error!Value {
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
         const found = document.node(node);
         // The check found every string short enough.

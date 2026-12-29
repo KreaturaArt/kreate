@@ -78,6 +78,7 @@ const Log = struct {
             .seen, .set_data, .clear_data => |path| try out.print(" {s}", .{path}),
             .seed => |seed| try out.print(" {d}", .{seed}),
             .level => |level| try out.print(" {s}", .{level orelse "none"}),
+            .language => |code| try out.print(" {s}", .{code orelse "source"}),
             .step => |step| try out.print(" {t}, {d} lines", .{
                 step.end,
                 story.run.output.lines_count,

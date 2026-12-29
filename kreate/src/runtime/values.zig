@@ -59,7 +59,11 @@ pub const Value = union(enum) {
     pub fn relocate(value: Value, from: u32, to: u32) Value {
         assert(to <= from);
         return switch (value) {
-            .text => |text| .{ .text = .{ .start = text.start - from + to, .bytes = text.bytes } },
+            .text => |text| moved: {
+                var moved = text;
+                moved.start = text.start - from + to;
+                break :moved .{ .text = moved };
+            },
             .set => |set| .{ .set = .{ .start = set.start - from + to, .words = set.words } },
             else => value,
         };
@@ -68,14 +72,36 @@ pub const Value = union(enum) {
     /// The first heap word past this value's, or `floor` when it holds none.
     pub fn heap_end(value: Value, floor: u32) u32 {
         return switch (value) {
-            .text => |text| @max(floor, text.start + words_for(text.bytes)),
+            .text => |text| @max(floor, text.start + text.words()),
             .set => |set| @max(floor, set.start + set.words),
             else => floor,
         };
     }
 };
 
-pub const Text = struct { start: u32, bytes: u32 };
+pub const Text = struct {
+    start: u32,
+    bytes: u32,
+    /// The bytes of its translation, whose words follow its own, or `none`. A line in another
+    /// language than the source's prints it. Whatever else reads the text, a comparison, a key
+    /// or a function of the host's, reads the text itself, so it does the same in every
+    /// language (§10.5).
+    translation_bytes: u32 = none,
+
+    pub const none = std.math.maxInt(u32);
+
+    /// The heap words it takes, with its translation's.
+    pub fn words(text: Text) u32 {
+        const own = words_for(text.bytes);
+        return if (text.translation_bytes == none) own else own + words_for(text.translation_bytes);
+    }
+
+    /// What prints in its translation's language: that, or the text itself without one.
+    pub fn translated(text: Text) Text {
+        if (text.translation_bytes == none) return text;
+        return .{ .start = text.start + words_for(text.bytes), .bytes = text.translation_bytes };
+    }
+};
 /// A cue, option, area or folder, for the built-in that takes it: the code's operand, a
 /// target (`core.code.Target`) the environment knows.
 pub const Reference = struct { target: u32 };
@@ -154,6 +180,23 @@ pub const Heap = struct {
         const target = std.mem.sliceAsBytes(heap.words[start..][0..words_for(length)]);
         @memcpy(target[0..length], bytes);
         return .{ .text = .{ .start = start, .bytes = length } };
+    }
+
+    /// A new text of `bytes` with its translation, neither in the heap's free words.
+    pub fn add_translated(heap: *Heap, bytes: []const u8, translation: []const u8) Error!Value {
+        const text = (try heap.add_text(bytes)).text;
+        const added = (try heap.add_text(translation)).text;
+        return heap.with_translation(text, added);
+    }
+
+    /// `text` with the text `translation`, which was added right after it, as its translation.
+    pub fn with_translation(heap: *const Heap, text: Text, translation: Text) Value {
+        assert(text.translation_bytes == Text.none and translation.translation_bytes == Text.none);
+        assert(translation.start == text.start + words_for(text.bytes));
+        assert(translation.start + words_for(translation.bytes) <= heap.top);
+        var result = text;
+        result.translation_bytes = translation.bytes;
+        return .{ .text = result };
     }
 
     /// Moves `count` words from `from` down to `to`: a result to where its operands began.

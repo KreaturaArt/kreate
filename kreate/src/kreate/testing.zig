@@ -9,12 +9,14 @@ const runtime = @import("runtime");
 const story_module = @import("story.zig");
 const output_module = @import("output.zig");
 const link_module = @import("link.zig");
+const packs_module = @import("packs.zig");
 
 const Story = story_module.Story;
 const Host = story_module.Host;
 const Output = output_module.Output;
 const Linked = compiler.story_linked.Linked;
 const Entry = compiler.story_files.Entry;
+const Pack = compiler.pack_image.Pack;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 
 /// The sample story at `path` under `../samples/`, linked.
@@ -24,6 +26,48 @@ pub fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const Linked {
     defer samples.close(io);
     const entries = try compiler.story_walk.walk(io, arena, samples, path);
     return link(arena, entries);
+}
+
+/// A sample with the pack of a language it is translated to.
+pub const Translated = struct { linked: *const Linked, code: []const u8, pack: *const Pack };
+
+/// The sample at `path` in each language that it has a catalog of.
+pub fn link_translated(arena: std.mem.Allocator, path: []const u8) ![]const Translated {
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    const files = try compiler.story_walk.walk(io, arena, samples, path);
+    const linking = try linking_of(arena, files);
+    const linked = linking.linked.?;
+    var translated: std.ArrayList(Translated) = .empty;
+    for (linked.languages[@min(1, linked.languages.len)..]) |*language| {
+        const code = language.text();
+        const name = try std.fmt.allocPrint(arena, "l10n/{s}.po", .{code});
+        const at = try std.fmt.allocPrint(arena, "{s}/{s}", .{ path, name });
+        const read = samples.readFileAlloc(io, at, arena, .unlimited);
+        const bytes = read catch |failure| switch (failure) {
+            error.FileNotFound => continue,
+            else => return failure,
+        };
+        const all = try std.mem.concat(arena, Entry, &.{
+            files, &.{.{ .path = name, .bytes = bytes }},
+        });
+        const packs = try arena.create(packs_module.Packs);
+        try packs.init(testing.allocator, arena, all, &linking);
+        const pack = try load_pack(arena, linked, try packs.pack_bytes(code));
+        try testing.expectEqual(0, packs.remarks.items.len);
+        try translated.append(arena, .{ .linked = linked, .code = code, .pack = pack });
+    }
+    return translated.items;
+}
+
+/// The pack `bytes` of the story `linked`.
+pub fn load_pack(arena: std.mem.Allocator, linked: *const Linked, bytes: []const u8) !*const Pack {
+    const size = try compiler.pack_image.load_memory_bytes(linked, bytes);
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+    const pack = try arena.create(Pack);
+    pack.* = try compiler.pack_image.load(linked, bytes, memory);
+    return pack;
 }
 
 /// The story of `entries`, linked with `kreate.link`: a test story must link without a

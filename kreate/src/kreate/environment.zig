@@ -3,6 +3,9 @@
 //! value reads (compiler's story_starting.zig): variables, histories (spec §6.5), the run's
 //! built-ins (§7) and extern functions through the host (§4.4.7). Nothing it does changes
 //! the state but a roll of its stream, which a trial run gives a copy of (§8.7.3).
+//!
+//! What it works out is the source language's, whatever pack the story has (§10.5). Only a
+//! line's translation, put together on copies of all it could change, has `printing`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -20,6 +23,8 @@ const evaluate = runtime.evaluate;
 const Value = values.Value;
 const Heap = values.Heap;
 const Error = evaluate.Error;
+const Language = core.Language;
+const StartingEnv = compiler.story_starting.Env;
 const Target = core.code.Target;
 pub const Story = story_module.Story;
 
@@ -39,9 +44,16 @@ pub const Environment = struct {
     trial: bool = false,
     /// Whether values print raw, the same in every language, as in a tag (§9.4.3).
     raw: bool = false,
+    /// For a line's translation: what gives the pack's texts beside the source's.
+    printing: ?*const StartingEnv = null,
+
+    /// What a starting value reads: data, items, enums and functions.
+    pub fn starting(environment: *const Environment) *const StartingEnv {
+        return environment.printing orelse &environment.story.starting;
+    }
 
     pub fn code(environment: *const Environment) evaluate.Code {
-        return environment.story.starting.code();
+        return environment.starting().code();
     }
 
     pub fn text(environment: *const Environment, string: u32) []const u8 {
@@ -60,11 +72,11 @@ pub const Environment = struct {
             },
             .area => return .{ .value = .{ .truth = story.state.areas[target.index].visits > 0 } },
             .path => {
-                const path = story.linked.paths[target.index];
+                const path = environment.starting().linked.paths[target.index];
                 switch (path.start.kind) {
                     .variable => {
                         const base = try environment.variable_value(path.start.index, heap);
-                        return .{ .value = try story.starting.fields(operand, base, heap) };
+                        return .{ .value = try environment.starting().fields(operand, base, heap) };
                     },
                     .function => {
                         const function = path.start.index;
@@ -74,20 +86,20 @@ pub const Environment = struct {
                         const start: Target = .{ .kind = .function, .index = function };
                         const base = try environment.call_extern(@bitCast(start), &.{}, heap) orelse
                             return .{ .call_fields = environment.callable_of(function) };
-                        return .{ .value = try story.starting.fields(operand, base, heap) };
+                        return .{ .value = try environment.starting().fields(operand, base, heap) };
                     },
-                    else => return story.starting.load(operand, heap),
+                    else => return environment.starting().load(operand, heap),
                 }
             },
             // A bound extern function without inputs, read as a value, is the host's.
             .function => if (story.functions_bound[target.index]) {
                 const given = try environment.call_extern(operand, &.{}, heap) orelse
-                    return story.starting.load(operand, heap);
+                    return environment.starting().load(operand, heap);
                 return .{ .value = given };
             } else {
-                return story.starting.load(operand, heap);
+                return environment.starting().load(operand, heap);
             },
-            .parameter, .item, .@"enum" => return story.starting.load(operand, heap),
+            .parameter, .item, .@"enum" => return environment.starting().load(operand, heap),
             .routine, .character, .actor, .folder, .data_file, .event => unreachable,
         }
     }
@@ -103,7 +115,7 @@ pub const Environment = struct {
         base: Value,
         heap: *Heap,
     ) Error!Value {
-        return environment.story.starting.fields(operand, base, heap);
+        return environment.starting().fields(operand, base, heap);
     }
 
     /// A function's code: an extern one's fallback unless the host binds it.
@@ -115,11 +127,11 @@ pub const Environment = struct {
     }
 
     fn callable_of(environment: *const Environment, function: u32) evaluate.Callable {
-        return environment.story.starting.callable_of(function);
+        return environment.starting().callable_of(function);
     }
 
     pub fn arguments(environment: *const Environment, operand: u32) u32 {
-        return environment.story.starting.arguments(operand);
+        return environment.starting().arguments(operand);
     }
 
     pub fn check_arguments(
@@ -128,7 +140,7 @@ pub const Environment = struct {
         given: []const Value,
         heap: *const Heap,
     ) Error!void {
-        return environment.story.starting.check_arguments(operand, given, heap);
+        return environment.starting().check_arguments(operand, given, heap);
     }
 
     /// A bound extern function's value, from the host: of its fallback's type (§4.4.7.2), or
@@ -167,27 +179,45 @@ pub const Environment = struct {
     }
 
     pub fn arm(environment: *const Environment, index: u32) evaluate.Arm {
-        return environment.story.starting.arm(index);
+        return environment.starting().arm(index);
     }
 
-    pub fn pieces(environment: *const Environment, message: u32) evaluate.Range {
-        return environment.story.starting.pieces(message);
+    pub fn translation(environment: *const Environment, message: u32) ?Language {
+        return environment.starting().translation(message);
     }
 
-    pub fn piece(environment: *const Environment, index: u32) evaluate.Piece {
-        return environment.story.starting.piece(index);
+    pub fn pieces(
+        environment: *const Environment,
+        message: u32,
+        language: ?Language,
+    ) evaluate.Range {
+        return environment.starting().pieces(message, language);
+    }
+
+    pub fn piece(
+        environment: *const Environment,
+        index: u32,
+        language: ?Language,
+    ) evaluate.Piece {
+        return environment.starting().piece(index, language);
     }
 
     pub fn enums(environment: *const Environment) *const values.Enums {
-        return environment.story.starting.enums();
+        return environment.starting().enums();
     }
 
-    pub fn format(environment: *const Environment) operators.Format {
-        return if (environment.raw) .{} else environment.story.starting.format();
+    pub fn format(environment: *const Environment, language: ?Language) operators.Format {
+        // A tag that isn't translated has no other language.
+        assert(!environment.raw or language == null);
+        return if (environment.raw) .{} else environment.starting().format(language);
     }
 
-    pub fn plural_choice(environment: *const Environment, number: Value) Error!u32 {
-        return environment.story.starting.plural_choice(number);
+    pub fn plural_choice(
+        environment: *const Environment,
+        number: Value,
+        language: ?Language,
+    ) Error!u32 {
+        return environment.starting().plural_choice(number, language);
     }
 
     /// The run's built-ins; `@field`, `@count` of data and `@plural_of` as a starting value
@@ -209,7 +239,7 @@ pub const Environment = struct {
         };
         const name = core.builtins.builtins[id].name;
         const which = std.meta.stringToEnum(Run, name) orelse
-            return environment.story.starting.builtin(id, given, heap);
+            return environment.starting().builtin(id, given, heap);
         const state = &environment.story.state;
         return switch (which) {
             .@"@turns" => .{ .whole = @intCast(state.pick) },

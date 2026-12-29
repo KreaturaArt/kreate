@@ -112,7 +112,12 @@ pub const Fixture = struct {
     remarks: std.ArrayList(Remark) = .empty,
 
     pub fn init(arena: Allocator) !Fixture {
-        const entries = try line_testing.with_lock(arena, &files, null);
+        return init_files(arena, &files);
+    }
+
+    /// The fixture of a story of `own` files, whose manifest names its languages.
+    pub fn init_files(arena: Allocator, own: []const Entry) !Fixture {
+        const entries = try line_testing.with_lock(arena, own, null);
         const story = try line_testing.story_of(arena, entries);
         return .{
             .arena = arena,
@@ -151,7 +156,8 @@ pub const Fixture = struct {
                     template.source.text = text;
                     break :stale template;
                 }
-                unreachable;
+                std.debug.print("the story has no text '{s}'\n", .{text});
+                return error.TestUnexpectedResult;
             };
             template.forms = forms;
         }

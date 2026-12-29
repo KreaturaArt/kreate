@@ -40,6 +40,11 @@ pub const Binary = enum {
 pub const Format = struct {
     decimal_sign: []const u8 = ".",
     list_separator: []const u8 = ", ",
+    /// The items' names in the language, in the order of `Enums.item_names`; null for their
+    /// identifiers, which the source language and a tag print.
+    item_names: ?[]const []const u8 = null,
+    /// Whether a text prints as its translation, where it has one.
+    is_translated: bool = false,
 
     pub fn of(language: Language) Format {
         return .{
@@ -153,7 +158,21 @@ fn join_texts(context: Context, left: Value, right: Value) Error!Value {
     var writer: std.Io.Writer = .fixed(&buffer);
     try write_value(context, &writer, left);
     try write_value(context, &writer, right);
-    return context.heap.add_text(writer.buffered());
+    if (!has_translation(left) and !has_translation(right)) {
+        return context.heap.add_text(writer.buffered());
+    }
+    // A number and an item in it print as in the source's text, which a variable may hold.
+    var translated = context;
+    translated.format.is_translated = true;
+    var translated_buffer: [2 * limits.text_value_bytes_max]u8 = undefined;
+    var translated_writer: std.Io.Writer = .fixed(&translated_buffer);
+    try write_value(translated, &translated_writer, left);
+    try write_value(translated, &translated_writer, right);
+    return context.heap.add_translated(writer.buffered(), translated_writer.buffered());
+}
+
+fn has_translation(value: Value) bool {
+    return value == .text and value.text.translation_bytes != values.Text.none;
 }
 
 /// Prints `value` as §9.5 says; a text past the limit is `TextTooLong`.
@@ -163,8 +182,10 @@ pub fn write_value(context: Context, writer: *std.Io.Writer, value: Value) Error
         .decimal => |decimal| try print_decimal(context, writer, decimal),
         .truth => |truth| writer.writeAll(if (truth) "true" else "false") catch
             return error.TextTooLong,
-        .text => |text| writer.writeAll(context.heap.text_bytes(text)) catch
-            return error.TextTooLong,
+        .text => |text| {
+            const printed = if (context.format.is_translated) text.translated() else text;
+            writer.writeAll(context.heap.text_bytes(printed)) catch return error.TextTooLong;
+        },
         .set => |set| try print_set(context, writer, set),
         .data, .plural, .reference => return error.NotPrintable,
     }
@@ -237,11 +258,13 @@ fn print_set(context: Context, writer: *std.Io.Writer, set: Set) Error!void {
         }
     }
     std.sort.heap(Member, members[0..members_count], context.enums, member_less);
+    const item_names = context.format.item_names orelse context.enums.item_names;
+    assert(item_names.len == context.enums.item_names.len);
     for (members[0..members_count], 0..) |member, index| {
         if (index > 0) writer.writeAll(context.format.list_separator) catch
             return error.TextTooLong;
         const start = context.enums.item_starts[member.enum_index];
-        writer.writeAll(context.enums.item_names[start + member.place]) catch
+        writer.writeAll(item_names[start + member.place]) catch
             return error.TextTooLong;
     }
 }

@@ -183,7 +183,8 @@ pub const Pack = struct {
         return if (place == none) null else pack.language_at(place);
     }
 
-    fn language_at(pack: *const Pack, place: u32) Language {
+    /// The language `place` of the pack's.
+    pub fn language_at(pack: *const Pack, place: u32) Language {
         // The load checked every code.
         return Language.find(pack.parts.languages[place].text()) catch unreachable;
     }
@@ -203,10 +204,10 @@ pub const Pack = struct {
         return &texts[place];
     }
 
-    /// Form `form` of `text`, or its last for one it lacks.
+    /// Form `form` of `text`: the load checked that it has each of its language's.
     pub fn form_of(pack: *const Pack, text: *const DataText, form: u32) []const u8 {
-        assert(text.forms.count > 0);
-        const place = text.forms.start + @min(form, text.forms.count - 1);
+        assert(form < text.forms.count);
+        const place = text.forms.start + form;
         return pack.linked.strings.get(pack.parts.data_forms[place]);
     }
 

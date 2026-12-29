@@ -1,7 +1,7 @@
 //! What the host reads by path (spec §11.1.4, §11.1.9): a variable, a history and its
 //! counts, and data, by the names a script uses. A value's text or set has its words in a
-//! heap the caller gives, as the state's own words change with its next step. Languages come
-//! with M6: until then a marked text reads in the source language.
+//! heap the caller gives, as the state's own words change with its next step. A marked text
+//! reads in the story's language (§10.5); a variable that took one holds the source's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,6 +15,7 @@ const state_module = @import("state.zig");
 const Value = runtime.values.Value;
 const Heap = runtime.values.Heap;
 const Story = story_module.Story;
+const StartingEnv = compiler.story_starting.Env;
 const Error = story_module.Error;
 const Target = core.code.Target;
 const Entry = compiler.story_state_keys.Entry;
@@ -61,16 +62,17 @@ pub fn find_history(story: *const Story, path: []const u8) ?Entry {
 /// `Story.get_value`.
 pub fn value_at(story: *const Story, path: []const u8, heap: *Heap) Error!?Value {
     var names = std.mem.splitScalar(u8, path, '.');
+    const starting = story.starting.printing();
     if (find_first(story, &names)) |target| switch (target.kind) {
         .data_file => {
-            const root = story.starting.data_file_value(target.index, heap) catch |failure|
+            const root = starting.data_file_value(target.index, heap) catch |failure|
                 return absent(failure);
-            return step_through(story, root, &names, heap);
+            return step_through(&starting, root, &names, heap);
         },
         .declaration => if (is_variable(story, target.index)) {
             const record = story.starting.buffers.records[target.index];
             const value = try story.state.read(record, heap) orelse return null;
-            return step_through(story, value, &names, heap);
+            return step_through(&starting, value, &names, heap);
         },
         .folder => unreachable,
     };
@@ -94,7 +96,10 @@ pub fn history_at(
 pub fn plural_of(story: *const Story, number: Value, path: []const u8, heap: *Heap) Error!?Value {
     const forms = try value_at(story, path, heap) orelse return null;
     return switch (forms) {
-        .plural => |plural| try story.starting.plural_form(number, plural, heap),
+        .plural => |plural| form: {
+            const starting = story.starting.printing();
+            break :form translated(try starting.plural_form(number, plural, heap));
+        },
         else => error.TypeMismatch,
     };
 }
@@ -105,12 +110,22 @@ fn is_variable(story: *const Story, declaration: u32) bool {
 
 /// The value the rest of `names` step to from `start`: a field, an entry, or a field of an
 /// item's entry. A path has a step per name, so as many as it is long, at most.
-fn step_through(story: *const Story, start: Value, names: *Names, heap: *Heap) Error!?Value {
+fn step_through(
+    starting: *const StartingEnv,
+    start: Value,
+    names: *Names,
+    heap: *Heap,
+) Error!?Value {
     var value = start;
     while (names.next()) |name| {
-        value = story.starting.step(value, name, heap) catch |failure| return absent(failure);
+        value = starting.step(value, name, heap) catch |failure| return absent(failure);
     }
-    return value;
+    return translated(value);
+}
+
+/// A marked text's translation, if it has one, in the place of the text.
+fn translated(value: Value) Value {
+    return if (value == .text) .{ .text = value.text.translated() } else value;
 }
 
 /// Null for a path that isn't there, one that steps into a number, say, and a `null`.
