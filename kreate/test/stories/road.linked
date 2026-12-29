@@ -248,36 +248,36 @@ story notes 0
 messages 32
   0 tag at 33:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 34:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 52:5 pieces 2+1 tags 0+0 notes 0+1
-  3 text at 66:40 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 67:31 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0
-  5 text at 83:26 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1
-  6 text at 89:41 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0
-  7 text at 90:37 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0
-  8 text at 95:25 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0
-  9 text at 99:35 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0
-  10 text at 100:31 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0
-  11 text at 113:31 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0
-  12 text at 117:25 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0
-  13 text at 129:26 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0
-  14 text at 12:5 pieces 17+1 tags 0+0 notes 0+0
-  15 title at 14:8 pieces 18+4 tags 0+0 notes 0+0
-  16 text at 16:15 pieces 22+1 tags 0+0 notes 0+0
-  17 text at 18:9 pieces 23+1 tags 0+0 notes 0+0
-  18 title at 19:8 pieces 24+4 tags 0+0 notes 0+0
-  19 text at 21:9 pieces 28+1 tags 0+0 notes 0+0
-  20 text at 29:5 pieces 29+1 tags 0+0 notes 0+0
-  21 title at 31:8 pieces 30+1 tags 0+0 notes 0+0
-  22 text at 33:9 pieces 31+1 tags 0+0 notes 0+0
-  23 title at 34:8 pieces 32+1 tags 0+0 notes 0+0
-  24 text at 43:5 pieces 33+1 tags 0+0 notes 0+0
-  25 text at 44:31 speaker 49 tone "intrigued" pieces 34+1 tags 0+0 notes 0+0
-  26 title at 46:8 pieces 35+1 tags 0+0 notes 0+0
-  27 text at 48:9 pieces 36+1 tags 0+0 notes 0+0
-  28 title at 49:8 pieces 37+1 tags 0+0 notes 0+0
-  29 text at 57:5 pieces 38+1 tags 0+0 notes 0+0
-  30 title at 59:8 pieces 39+4 tags 0+0 notes 0+0
-  31 title at 61:8 pieces 43+1 tags 0+0 notes 0+0
+  2 text at 52:5 pieces 2+1 tags 0+0 notes 0+1 owner decl 6 "cartographer"
+  3 text at 66:40 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0 owner decl 10 "begin"
+  4 text at 67:31 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0 owner decl 10 "begin"
+  5 text at 83:26 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1 owner decl 14 "first_rest"
+  6 text at 89:41 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  7 text at 90:37 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  8 text at 95:25 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0 owner decl 16 "boss"
+  9 text at 99:35 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  10 text at 100:31 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  11 text at 113:31 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0 owner decl 21 "first"
+  12 text at 117:25 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0 owner decl 22 "any"
+  13 text at 129:26 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0 owner decl 25 "lost"
+  14 text at 12:5 pieces 17+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  15 title at 14:8 pieces 18+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  16 text at 16:15 pieces 22+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  17 text at 18:9 pieces 23+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  18 title at 19:8 pieces 24+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  19 text at 21:9 pieces 28+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  20 text at 29:5 pieces 29+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  21 title at 31:8 pieces 30+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  22 text at 33:9 pieces 31+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  23 title at 34:8 pieces 32+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  24 text at 43:5 pieces 33+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  25 text at 44:31 speaker 49 tone "intrigued" pieces 34+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  26 title at 46:8 pieces 35+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  27 text at 48:9 pieces 36+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  28 title at 49:8 pieces 37+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  29 text at 57:5 pieces 38+1 tags 0+0 notes 0+0 owner decl 33 "fire"
+  30 title at 59:8 pieces 39+4 tags 0+0 notes 0+0 owner decl 33 "fire"
+  31 title at 61:8 pieces 43+1 tags 0+0 notes 0+0 owner decl 33 "fire"
 message pieces 44
   0 text "title: The Salt Road"
   1 text "author: kreate samples"

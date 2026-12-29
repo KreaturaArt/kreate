@@ -260,13 +260,13 @@ story notes 0
 messages 9
   0 tag at 37:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 38:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 75:5 pieces 2+1 tags 0+0 notes 0+2
-  3 text at 91:38 speaker 14 tone "kind" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 92:48 speaker 16 tone "proud" pieces 4+1 tags 0+0 notes 0+0
-  5 text at 93:27 speaker 17 tone "tired" pieces 5+1 tags 0+0 notes 0+0
-  6 title at 95:8 pieces 6+3 tags 0+0 notes 0+0
-  7 title at 98:8 pieces 9+3 tags 0+0 notes 0+0
-  8 title at 101:8 pieces 12+1 tags 0+0 notes 0+0
+  2 text at 75:5 pieces 2+1 tags 0+0 notes 0+2 owner decl 24 "morrow"
+  3 text at 91:38 speaker 14 tone "kind" pieces 3+1 tags 0+0 notes 0+0 owner decl 28 "greets"
+  4 text at 92:48 speaker 16 tone "proud" pieces 4+1 tags 0+0 notes 0+0 owner decl 28 "greets"
+  5 text at 93:27 speaker 17 tone "tired" pieces 5+1 tags 0+0 notes 0+0 owner decl 28 "greets"
+  6 title at 95:8 pieces 6+3 tags 0+0 notes 0+0 owner decl 28 "greets"
+  7 title at 98:8 pieces 9+3 tags 0+0 notes 0+0 owner decl 28 "greets"
+  8 title at 101:8 pieces 12+1 tags 0+0 notes 0+0 owner decl 28 "greets"
 message pieces 13
   0 text "title: The Drowned Stair"
   1 text "author: kreate samples"

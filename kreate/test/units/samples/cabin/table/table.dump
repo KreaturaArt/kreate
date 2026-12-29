@@ -184,21 +184,21 @@ answer areas 2
 story tags 0
 story notes 0
 messages 15
-  0 text at 24:34 speaker 6 tone "leaning" pieces 0+1 tags 0+0 notes 0+0
-  1 text at 25:25 speaker 7 tone "dry" pieces 1+1 tags 0+0 notes 0+0
-  2 text at 27:19 speaker 10 tone "dry" pieces 2+6 tags 0+0 notes 0+0
-  3 text at 28:45 speaker 14 tone "leaning" pieces 8+1 tags 0+0 notes 0+0
-  4 text at 40:5 pieces 9+1 tags 5+2 notes 0+0
-  5 tag at 41:5 pieces 10+1 tags 0+0 notes 0+0
-  6 tag at 42:5 pieces 11+1 tags 0+0 notes 0+0
-  7 text at 43:27 pieces 12+1 tags 0+0 notes 0+0
-  8 text at 44:32 pieces 13+1 tags 0+0 notes 0+0
-  9 text at 45:11 pieces 14+3 tags 0+0 notes 0+0
-  10 title at 47:13 pieces 17+1 tags 0+0 notes 0+0
-  11 text at 50:56 pieces 18+4 tags 0+0 notes 0+0
-  12 text at 52:15 pieces 22+3 tags 0+0 notes 0+0
-  13 text at 54:9 pieces 25+4 tags 0+0 notes 0+0
-  14 title at 56:8 pieces 29+1 tags 0+0 notes 0+0
+  0 text at 24:34 speaker 6 tone "leaning" pieces 0+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  1 text at 25:25 speaker 7 tone "dry" pieces 1+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  2 text at 27:19 speaker 10 tone "dry" pieces 2+6 tags 0+0 notes 0+0 owner decl 4 "opening"
+  3 text at 28:45 speaker 14 tone "leaning" pieces 8+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  4 text at 40:5 pieces 9+1 tags 5+2 notes 0+0 owner decl 6 "warm"
+  5 tag at 41:5 pieces 10+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  6 tag at 42:5 pieces 11+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  7 text at 43:27 pieces 12+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  8 text at 44:32 pieces 13+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  9 text at 45:11 pieces 14+3 tags 0+0 notes 0+0 owner decl 6 "warm"
+  10 title at 47:13 pieces 17+1 tags 0+0 notes 0+0 owner decl 7 "rest"
+  11 text at 50:56 pieces 18+4 tags 0+0 notes 0+0 owner decl 7 "rest"
+  12 text at 52:15 pieces 22+3 tags 0+0 notes 0+0 owner decl 7 "rest"
+  13 text at 54:9 pieces 25+4 tags 0+0 notes 0+0 owner decl 7 "rest"
+  14 title at 56:8 pieces 29+1 tags 0+0 notes 0+0 owner decl 6 "warm"
 message pieces 30
   0 text "My turn first. Always."
   1 text "My turn. You know the rules by now."

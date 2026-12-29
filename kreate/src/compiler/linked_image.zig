@@ -53,8 +53,8 @@ pub const magic = "KREATEST";
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
 /// state's order. 8: the start area. 9: a parameter's type may be `int`, `float`, `bool`
 /// or `text`. 10: the tag schema.
-/// 11: the languages.
-pub const format_version: u32 = 11;
+/// 11: the languages. 12: a message's owner (unit format 22).
+pub const format_version: u32 = 12;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 

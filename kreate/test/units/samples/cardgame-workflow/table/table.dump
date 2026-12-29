@@ -146,15 +146,15 @@ answer areas 2
 story tags 0
 story notes 0
 messages 9
-  0 text at 19:34 speaker 4 tone "leaning" pieces 0+1 tags 0+0 notes 0+0
-  1 text at 20:25 speaker 5 tone "dry" pieces 1+1 tags 0+0 notes 0+0
-  2 text at 22:22 speaker 7 tone "amused" pieces 2+3 tags 0+0 notes 0+0
-  3 text at 23:39 speaker 10 tone "hushed" pieces 5+1 tags 0+0 notes 0+0
-  4 text at 37:23 speaker 15 tone "leaning" pieces 6+1 tags 0+0 notes 0+1
-  5 text at 45:22 speaker 18 tone "hushed" pieces 7+1 tags 0+0 notes 0+0
-  6 text at 49:29 speaker 19 tone "dry" pieces 8+1 tags 0+0 notes 0+0
-  7 text at 50:25 speaker 20 tone "dry" pieces 9+3 tags 0+0 notes 0+0
-  8 text at 51:25 speaker 22 tone "dry" pieces 12+1 tags 0+0 notes 0+0
+  0 text at 19:34 speaker 4 tone "leaning" pieces 0+1 tags 0+0 notes 0+0 owner decl 3 "deal"
+  1 text at 20:25 speaker 5 tone "dry" pieces 1+1 tags 0+0 notes 0+0 owner decl 3 "deal"
+  2 text at 22:22 speaker 7 tone "amused" pieces 2+3 tags 0+0 notes 0+0 owner decl 3 "deal"
+  3 text at 23:39 speaker 10 tone "hushed" pieces 5+1 tags 0+0 notes 0+0 owner decl 3 "deal"
+  4 text at 37:23 speaker 15 tone "leaning" pieces 6+1 tags 0+0 notes 0+1 owner decl 7 "first"
+  5 text at 45:22 speaker 18 tone "hushed" pieces 7+1 tags 0+0 notes 0+0 owner decl 8 "lantern_moth_spent"
+  6 text at 49:29 speaker 19 tone "dry" pieces 8+1 tags 0+0 notes 0+0 owner decl 9 "remark"
+  7 text at 50:25 speaker 20 tone "dry" pieces 9+3 tags 0+0 notes 0+0 owner decl 9 "remark"
+  8 text at 51:25 speaker 22 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 9 "remark"
 message pieces 13
   0 text "My turn first. Always."
   1 text "You know the rules by now."

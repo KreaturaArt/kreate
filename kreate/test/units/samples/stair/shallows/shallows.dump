@@ -271,31 +271,31 @@ answer areas 1
 story tags 0
 story notes 0
 messages 25
-  0 text at 24:5 pieces 0+1 tags 0+0 notes 0+0
-  1 title at 26:8 pieces 1+4 tags 0+0 notes 0+0
-  2 text at 28:15 pieces 5+1 tags 0+0 notes 0+0
-  3 text at 32:9 pieces 6+4 tags 0+0 notes 0+0
-  4 title at 34:8 pieces 10+1 tags 0+0 notes 0+0
-  5 text at 36:9 pieces 11+1 tags 0+0 notes 0+0
-  6 text at 49:5 pieces 12+1 tags 0+0 notes 0+0
-  7 title at 51:14 pieces 13+1 tags 0+0 notes 0+0
-  8 text at 53:48 pieces 14+1 tags 0+0 notes 0+0
-  9 text at 56:15 pieces 15+4 tags 0+0 notes 0+0
-  10 title at 57:8 pieces 19+1 tags 0+0 notes 0+0
-  11 text at 68:5 pieces 20+1 tags 0+0 notes 0+0
-  12 title at 70:9 pieces 21+1 tags 0+0 notes 0+0
-  13 text at 71:9 pieces 22+1 tags 0+0 notes 0+0
-  14 title at 73:23 pieces 23+4 tags 0+0 notes 0+0
-  15 text at 75:23 pieces 27+1 tags 0+0 notes 0+0
-  16 text at 78:31 pieces 28+4 tags 0+0 notes 0+0
-  17 text at 80:23 pieces 32+1 tags 0+0 notes 0+0
-  18 title at 81:16 pieces 33+1 tags 0+0 notes 0+0
-  19 text at 82:17 pieces 34+1 tags 0+0 notes 0+0
-  20 title at 85:8 pieces 35+1 tags 0+0 notes 0+0
-  21 text at 96:5 pieces 36+1 tags 0+0 notes 0+1
-  22 text at 105:33 speaker 33 tone "grinning" pieces 37+1 tags 0+0 notes 0+0
-  23 text at 106:29 speaker 34 tone "grinning" pieces 38+1 tags 0+0 notes 0+0
-  24 text at 107:29 speaker 35 tone "grinning" pieces 39+1 tags 0+0 notes 0+0
+  0 text at 24:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 5 "altar"
+  1 title at 26:8 pieces 1+4 tags 0+0 notes 0+0 owner decl 5 "altar"
+  2 text at 28:15 pieces 5+1 tags 0+0 notes 0+0 owner decl 5 "altar"
+  3 text at 32:9 pieces 6+4 tags 0+0 notes 0+0 owner decl 5 "altar"
+  4 title at 34:8 pieces 10+1 tags 0+0 notes 0+0 owner decl 5 "altar"
+  5 text at 36:9 pieces 11+1 tags 0+0 notes 0+0 owner decl 5 "altar"
+  6 text at 49:5 pieces 12+1 tags 0+0 notes 0+0 owner decl 7 "surface"
+  7 title at 51:14 pieces 13+1 tags 0+0 notes 0+0 owner decl 7 "surface"
+  8 text at 53:48 pieces 14+1 tags 0+0 notes 0+0 owner decl 7 "surface"
+  9 text at 56:15 pieces 15+4 tags 0+0 notes 0+0 owner decl 7 "surface"
+  10 title at 57:8 pieces 19+1 tags 0+0 notes 0+0 owner decl 7 "surface"
+  11 text at 68:5 pieces 20+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  12 title at 70:9 pieces 21+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  13 text at 71:9 pieces 22+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  14 title at 73:23 pieces 23+4 tags 0+0 notes 0+0 owner decl 10 "accept"
+  15 text at 75:23 pieces 27+1 tags 0+0 notes 0+0 owner decl 10 "accept"
+  16 text at 78:31 pieces 28+4 tags 0+0 notes 0+0 owner decl 10 "accept"
+  17 text at 80:23 pieces 32+1 tags 0+0 notes 0+0 owner decl 10 "accept"
+  18 title at 81:16 pieces 33+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  19 text at 82:17 pieces 34+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  20 title at 85:8 pieces 35+1 tags 0+0 notes 0+0 owner decl 9 "pit"
+  21 text at 96:5 pieces 36+1 tags 0+0 notes 0+1 owner decl 11 "brute"
+  22 text at 105:33 speaker 33 tone "grinning" pieces 37+1 tags 0+0 notes 0+0 owner decl 15 "taunt"
+  23 text at 106:29 speaker 34 tone "grinning" pieces 38+1 tags 0+0 notes 0+0 owner decl 15 "taunt"
+  24 text at 107:29 speaker 35 tone "grinning" pieces 39+1 tags 0+0 notes 0+0 owner decl 15 "taunt"
 message pieces 40
   0 text "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
   1 text "Reach into the water (lose "

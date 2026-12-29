@@ -83,13 +83,13 @@ answer areas 0
 story tags 0
 story notes 0
 messages 7
-  0 text at 29:5 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 36:9 pieces 1+1 tags 0+0 notes 0+0
-  2 title at 38:23 pieces 2+1 tags 0+0 notes 0+0
-  3 text at 39:29 speaker 1 tone "cheerful" pieces 3+7 tags 0+0 notes 0+0
-  4 text at 46:9 pieces 10+1 tags 0+0 notes 0+0
-  5 title at 48:27 pieces 11+1 tags 0+0 notes 0+0
-  6 text at 49:29 speaker 3 tone "cheerful" pieces 12+1 tags 0+0 notes 0+0
+  0 text at 29:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 0 "pip"
+  1 text at 36:9 pieces 1+1 tags 0+0 notes 0+0 owner decl 2 "on_pier"
+  2 title at 38:23 pieces 2+1 tags 0+0 notes 0+0 owner decl 3 "wave"
+  3 text at 39:29 speaker 1 tone "cheerful" pieces 3+7 tags 0+0 notes 0+0 owner decl 3 "wave"
+  4 text at 46:9 pieces 10+1 tags 0+0 notes 0+0 owner decl 4 "at_market"
+  5 title at 48:27 pieces 11+1 tags 0+0 notes 0+0 owner decl 5 "asked_tip"
+  6 text at 49:29 speaker 3 tone "cheerful" pieces 12+1 tags 0+0 notes 0+0 owner decl 5 "asked_tip"
 message pieces 13
   0 text "Pip"
   1 text "Pip is fishing off the pier."

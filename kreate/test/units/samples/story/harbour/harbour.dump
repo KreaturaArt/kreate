@@ -188,25 +188,25 @@ answer areas 1
 story tags 0
 story notes 0
 messages 19
-  0 text at 20:5 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 32:46 speaker 3 tone "stern" pieces 1+1 tags 0+0 notes 0+0
-  2 text at 33:43 speaker 5 pieces 2+1 tags 0+0 notes 0+0
-  3 text at 34:25 speaker 6 tone "tired" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 35:5 pieces 4+10 tags 0+0 notes 0+0
-  5 title at 42:14 pieces 14+1 tags 0+0 notes 0+0
-  6 text at 43:15 speaker 9 pieces 15+1 tags 0+0 notes 0+0
-  7 title at 48:16 pieces 16+1 tags 0+0 notes 0+0
-  8 text at 49:30 speaker 10 tone "warm" pieces 17+1 tags 0+0 notes 0+0
-  9 title at 52:16 pieces 18+1 tags 0+0 notes 0+0
-  10 text at 54:15 speaker 12 pieces 19+1 tags 0+0 notes 0+0
-  11 title at 58:27 pieces 20+1 tags 0+0 notes 0+0
-  12 text at 61:15 speaker 15 pieces 21+1 tags 0+0 notes 0+1
-  13 text at 63:42 speaker 17 tone "warm" pieces 22+1 tags 0+0 notes 0+0
-  14 title at 67:13 pieces 23+1 tags 0+0 notes 0+0
-  15 text at 69:15 speaker 20 pieces 24+1 tags 0+0 notes 0+0
-  16 title at 74:8 pieces 25+1 tags 0+0 notes 0+0
-  17 text at 77:47 speaker 23 pieces 26+1 tags 0+0 notes 0+0
-  18 text at 78:21 speaker 24 pieces 27+1 tags 0+0 notes 0+0
+  0 text at 20:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 0 "mara"
+  1 text at 32:46 speaker 3 tone "stern" pieces 1+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  2 text at 33:43 speaker 5 pieces 2+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  3 text at 34:25 speaker 6 tone "tired" pieces 3+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  4 text at 35:5 pieces 4+10 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  5 title at 42:14 pieces 14+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  6 text at 43:15 speaker 9 pieces 15+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  7 title at 48:16 pieces 16+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  8 text at 49:30 speaker 10 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  9 title at 52:16 pieces 18+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  10 text at 54:15 speaker 12 pieces 19+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  11 title at 58:27 pieces 20+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
+  12 text at 61:15 speaker 15 pieces 21+1 tags 0+0 notes 0+1 owner decl 8 "bought_ticket"
+  13 text at 63:42 speaker 17 tone "warm" pieces 22+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
+  14 title at 67:13 pieces 23+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  15 text at 69:15 speaker 20 pieces 24+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  16 title at 74:8 pieces 25+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  17 text at 77:47 speaker 23 pieces 26+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  18 text at 78:21 speaker 24 pieces 27+1 tags 0+0 notes 0+0 owner decl 6 "chat"
 message pieces 28
   0 text "Captain Mara"
   1 text "You're late."

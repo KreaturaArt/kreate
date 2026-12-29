@@ -39,7 +39,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 21 |
+| 8 | format version | 22 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
@@ -95,7 +95,7 @@ and whose unused bits are zero.
 | 22 | answer areas | reference | 4 |
 | 23 | story tags | position, message | 8 |
 | 24 | story notes | position, text (string) | 8 |
-| 25 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes | 40 |
+| 25 | messages | kind, position, speaker (reference), tone (string), pieces, tags, notes, owner (declaration) | 44 |
 | 26 | message pieces | kind, text (string), code, built-in, site (record) | 24 |
 | 27 | notes | string | 4 |
 | 28 | variation sites | built-in (id), choices (1 to 16), holder (declaration) | 12 |
@@ -131,6 +131,10 @@ one output line, and the unit a translation replaces. Its pieces are the ones
 A **variation site** is a variation row or an inline variation (spec §5.7, §6.2): its
 built-in and its number of choices. The story's state keeps a counter and a shuffle order
 for each one (§8.1.6).
+
+A message's **owner** is the declaration whose line it is (spec §10.2.2): the innermost cue,
+named option, character, function or routine around it, or `none` for a story tag. The lines
+of an unnamed option are its cue's, also when a named option holds the `ask` it stands in.
 
 A line's tags are the tag messages right after its own message, and its notes are the
 `notes` after those of the message before it. A message's slots have their code before the
@@ -235,8 +239,8 @@ round-trip each through its image. `zig build ci` runs them on their corpus, and
 start must be 8-aligned, as each section is. A story keeps its units this way (M3.1.1).
 
 `image_bytes_max(source_bytes)` bounds the image of a unit without diagnostics: twice the
-densest input measured, 33 bytes per source byte (`#{a}{a}` repeated, 32.3: a story tag, its
-message, its five pieces, their code and positions), besides the header, the table, the path and the padding.
+densest input measured, 34 bytes per source byte (`#a` repeated, 33.3: a story tag, its message,
+its piece and positions), besides the header, the table, the path and the padding.
 `unit_buffers_test.zig` checks it with the other buffers. Diagnostics' messages can make an
 image longer, so a story keeps only the diagnostics of a unit that has any.
 

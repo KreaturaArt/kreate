@@ -175,24 +175,24 @@ answer areas 0
 story tags 0
 story notes 0
 messages 18
-  0 text at 12:5 pieces 0+1 tags 0+0 notes 0+0
-  1 title at 14:8 pieces 1+4 tags 0+0 notes 0+0
-  2 text at 16:15 pieces 5+1 tags 0+0 notes 0+0
-  3 text at 18:9 pieces 6+1 tags 0+0 notes 0+0
-  4 title at 19:8 pieces 7+4 tags 0+0 notes 0+0
-  5 text at 21:9 pieces 11+1 tags 0+0 notes 0+0
-  6 text at 29:5 pieces 12+1 tags 0+0 notes 0+0
-  7 title at 31:8 pieces 13+1 tags 0+0 notes 0+0
-  8 text at 33:9 pieces 14+1 tags 0+0 notes 0+0
-  9 title at 34:8 pieces 15+1 tags 0+0 notes 0+0
-  10 text at 43:5 pieces 16+1 tags 0+0 notes 0+0
-  11 text at 44:31 speaker 10 tone "intrigued" pieces 17+1 tags 0+0 notes 0+0
-  12 title at 46:8 pieces 18+1 tags 0+0 notes 0+0
-  13 text at 48:9 pieces 19+1 tags 0+0 notes 0+0
-  14 title at 49:8 pieces 20+1 tags 0+0 notes 0+0
-  15 text at 57:5 pieces 21+1 tags 0+0 notes 0+0
-  16 title at 59:8 pieces 22+4 tags 0+0 notes 0+0
-  17 title at 61:8 pieces 26+1 tags 0+0 notes 0+0
+  0 text at 12:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  1 title at 14:8 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  2 text at 16:15 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  3 text at 18:9 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  4 title at 19:8 pieces 7+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  5 text at 21:9 pieces 11+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  6 text at 29:5 pieces 12+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  7 title at 31:8 pieces 13+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  8 text at 33:9 pieces 14+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  9 title at 34:8 pieces 15+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  10 text at 43:5 pieces 16+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  11 text at 44:31 speaker 10 tone "intrigued" pieces 17+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  12 title at 46:8 pieces 18+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  13 text at 48:9 pieces 19+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  14 title at 49:8 pieces 20+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  15 text at 57:5 pieces 21+1 tags 0+0 notes 0+0 owner decl 7 "fire"
+  16 title at 59:8 pieces 22+4 tags 0+0 notes 0+0 owner decl 7 "fire"
+  17 title at 61:8 pieces 26+1 tags 0+0 notes 0+0 owner decl 7 "fire"
 message pieces 27
   0 text "A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl."
   1 text "Pay the toll ("

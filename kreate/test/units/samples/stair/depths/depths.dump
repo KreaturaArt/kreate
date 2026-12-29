@@ -104,15 +104,15 @@ answer areas 0
 story tags 0
 story notes 0
 messages 9
-  0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 12:34 pieces 1+4 tags 0+0 notes 0+0
-  2 title at 14:8 pieces 5+1 tags 0+0 notes 0+0
-  3 text at 16:9 pieces 6+1 tags 0+0 notes 0+0
-  4 title at 18:8 pieces 7+1 tags 0+0 notes 0+0
-  5 text at 20:9 pieces 8+1 tags 0+0 notes 0+0
-  6 title at 22:8 pieces 9+1 tags 0+0 notes 0+0
-  7 text at 33:5 pieces 10+1 tags 0+0 notes 0+0
-  8 text at 34:19 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0
+  0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  1 text at 12:34 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bell"
+  2 title at 14:8 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  3 text at 16:9 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  4 title at 18:8 pieces 7+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  5 text at 20:9 pieces 8+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  6 title at 22:8 pieces 9+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  7 text at 33:5 pieces 10+1 tags 0+0 notes 0+0 owner decl 3 "below"
+  8 text at 34:19 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0 owner decl 3 "below"
 message pieces 12
   0 text "Deep under the water a bell tolls, though nothing rings it."
   1 text "The "

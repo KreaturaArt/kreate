@@ -18,7 +18,7 @@ fn expect_messages(source: []const u8, expected: []const u8) !void {
 test "a choice is trimmed where it starts and ends, around the logic it holds" {
     try expect_messages("routine r\n    | A {if true: {1} waved / gone } end\nend routine\n",
         \\messages 1
-        \\  0 text at 2:5 pieces 0+9 tags 0+0 notes 0+0
+        \\  0 text at 2:5 pieces 0+9 tags 0+0 notes 0+0 owner decl 0 "r"
         \\message pieces 9
         \\  0 text "A "
         \\  1 form_if code 0+1
@@ -37,7 +37,7 @@ test "a choice is trimmed where it starts and ends, around the logic it holds" {
 test "an empty choice has no piece, escapes are decoded, and glue keeps the spaces" {
     try expect_messages("routine r\n    | {if true: / b} \\{x\\} \\\nend routine\n",
         \\messages 1
-        \\  0 text at 2:5 pieces 0+6 tags 0+0 notes 0+0
+        \\  0 text at 2:5 pieces 0+6 tags 0+0 notes 0+0 owner decl 0 "r"
         \\message pieces 6
         \\  0 form_if code 0+1
         \\  1 separator
@@ -64,9 +64,9 @@ test "a title's tags and notes go with it, and a tag that follows no line has it
     ;
     try expect_messages(source,
         \\messages 3
-        \\  0 tag at 3:9 pieces 0+3 tags 0+0 notes 0+0
-        \\  1 title at 4:12 pieces 3+1 tags 2+1 notes 0+1
-        \\  2 tag at 5:13 pieces 4+1 tags 0+0 notes 0+0
+        \\  0 tag at 3:9 pieces 0+3 tags 0+0 notes 0+0 owner decl 1 "c"
+        \\  1 title at 4:12 pieces 3+1 tags 2+1 notes 0+1 owner decl 1 "c"
+        \\  2 tag at 5:13 pieces 4+1 tags 0+0 notes 0+0 owner decl 1 "c"
         \\message pieces 5
         \\  0 text "mood: "
         \\  1 value code 0+1
@@ -82,7 +82,7 @@ test "a title's tags and notes go with it, and a tag that follows no line has it
 test "an unknown built-in's form is broken" {
     try expect_messages("routine r\n    | {@nope: x}\nend routine\n",
         \\messages 1
-        \\  0 text at 2:5 pieces 0+3 tags 0+0 notes 0+0
+        \\  0 text at 2:5 pieces 0+3 tags 0+0 notes 0+0 owner decl 0 "r"
         \\message pieces 3
         \\  0 broken
         \\  1 text "x"
@@ -95,7 +95,7 @@ test "an unknown built-in's form is broken" {
 test "the heads after one with a syntax error are broken, on a row and in a form" {
     try expect_messages("routine r\n    | {1 +} and {2}\nend routine\n",
         \\messages 1
-        \\  0 text at 2:5 pieces 0+5 tags 0+0 notes 0+0
+        \\  0 text at 2:5 pieces 0+5 tags 0+0 notes 0+0 owner decl 0 "r"
         \\message pieces 5
         \\  0 broken
         \\  1 close
@@ -107,7 +107,7 @@ test "the heads after one with a syntax error are broken, on a row and in a form
     );
     try expect_messages("function f(n)\n    if n: | {@plural(n: {n}}\n",
         \\messages 1
-        \\  0 text at 2:11 pieces 0+4 tags 0+0 notes 0+0
+        \\  0 text at 2:11 pieces 0+4 tags 0+0 notes 0+0 owner decl 0 "f"
         \\message pieces 4
         \\  0 broken
         \\  1 broken

@@ -36,8 +36,9 @@ pub const magic = "KREATEUN";
 /// tags. 14: code; true and false are literals. 15: messages, their pieces and notes.
 /// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
 /// details of an item argument and a typed parameter. 19: variation sites, a piece's site and
-/// `vary`. 20: an unnamed option's title source, a variation site's holder.
-pub const format_version: u32 = 21;
+/// `vary`. 20: an unnamed option's title source, a variation site's holder. 22: a message's
+/// owner.
+pub const format_version: u32 = 22;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -221,7 +222,7 @@ const record_layouts = .{
     } },
     .{ unit_tables.StoryTag, 8, .{ .{ "position", 0 }, .{ "message", 4 } } },
     .{ unit_tables.StoryNote, 8, .{ .{ "position", 0 }, .{ "text", 4 } } },
-    .{ unit_tables.Message, 40, .{
+    .{ unit_tables.Message, 44, .{
         .{ "kind", 0 },
         .{ "position", 4 },
         .{ "speaker", 8 },
@@ -229,6 +230,7 @@ const record_layouts = .{
         .{ "pieces", 16 },
         .{ "tags", 24 },
         .{ "notes", 32 },
+        .{ "owner", 40 },
     } },
     .{ unit_tables.MessagePiece, 24, .{
         .{ "kind", 0 },
@@ -437,9 +439,9 @@ fn read_header(bytes: []const u8) Fault!Header {
 }
 
 /// The most image bytes per source byte that a unit without diagnostics measured, rounded
-/// up: `#{a}{a}` repeated, each a story tag with its message, five pieces, their code and
-/// positions, at 32.3 (unit_buffers_test.zig).
-pub const image_bytes_per_source_byte_densest = 33;
+/// up: `#a` repeated, each a story tag with its message, its piece and positions, at 33.3
+/// (unit_buffers_test.zig).
+pub const image_bytes_per_source_byte_densest = 34;
 
 /// How long the image of a unit without diagnostics may be, for a source of `source_bytes`
 /// bytes: twice the densest input measured, as `UnitLengths`, besides the header, the

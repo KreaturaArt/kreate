@@ -149,6 +149,7 @@ pub fn add_message(context: *const Context, index: ast.NodeIndex, line: Line) Er
         },
         .tags = line.tags,
         .notes = line.notes,
+        .owner = owner_of(context, index),
     });
 }
 
@@ -257,6 +258,29 @@ pub fn holder_of(context: *const Context, node: ast.NodeIndex) unit_module.Decla
                 const declaration = context.node_declarations[current];
                 if (!declaration.is_none()) return declaration;
             },
+            else => {},
+        }
+        current = context.node_parents[current];
+    }
+    unreachable;
+}
+
+/// The declaration whose line `node` is (spec §10.2.2, §10.2.4): the innermost cue, named
+/// option, character, function or routine around it, or `none` for a tag of the story. An
+/// unnamed option's lines are its cue's, also when a named option holds its `ask`.
+fn owner_of(context: *const Context, node: ast.NodeIndex) unit_module.DeclarationIndex {
+    const tree = context.tree;
+    var in_unnamed_option = false;
+    var current = node;
+    for (0..tree.node_tags.len + 1) |_| {
+        if (current == ast.none or current == 0) return .none;
+        const declaration = context.node_declarations[current];
+        switch (tree.node_tags[current]) {
+            .option => {
+                if (declaration.is_none()) in_unnamed_option = true;
+                if (!in_unnamed_option) return declaration;
+            },
+            .function, .function_table, .routine, .character, .cue => return declaration,
             else => {},
         }
         current = context.node_parents[current];

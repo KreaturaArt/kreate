@@ -264,28 +264,28 @@ answer areas 1
 story tags 0
 story notes 0
 messages 22
-  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0
-  1 text at 32:32 speaker 9 tone "amused" pieces 8+1 tags 0+0 notes 0+0
-  2 text at 33:28 speaker 10 tone "amused" pieces 9+1 tags 0+0 notes 0+0
-  3 text at 38:23 speaker 13 tone "leaning" pieces 10+1 tags 0+0 notes 0+0
-  4 text at 42:29 speaker 14 tone "dry" pieces 11+1 tags 0+0 notes 0+0
-  5 text at 43:25 speaker 15 tone "dry" pieces 12+1 tags 0+0 notes 0+0
-  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0
-  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0
-  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0
-  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0
-  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0
-  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0
-  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0
-  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0
-  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0
-  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0
-  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0
-  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0
-  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0
-  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0
-  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0
-  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0
+  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 1 "lost"
+  1 text at 32:32 speaker 9 tone "amused" pieces 8+1 tags 0+0 notes 0+0 owner decl 6 "fight"
+  2 text at 33:28 speaker 10 tone "amused" pieces 9+1 tags 0+0 notes 0+0 owner decl 6 "fight"
+  3 text at 38:23 speaker 13 tone "leaning" pieces 10+1 tags 0+0 notes 0+0 owner decl 7 "boss"
+  4 text at 42:29 speaker 14 tone "dry" pieces 11+1 tags 0+0 notes 0+0 owner decl 8 "elsewhere"
+  5 text at 43:25 speaker 15 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 8 "elsewhere"
+  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0 owner decl 10 "crossing"
+  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 12 "glade"
+  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0 owner decl 12 "glade"
+  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0 owner decl 12 "glade"
+  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0 owner decl 12 "glade"
+  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0 owner decl 12 "glade"
+  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0 owner decl 12 "glade"
+  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0 owner decl 14 "fire"
+  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0 owner decl 14 "fire"
+  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0 owner decl 14 "fire"
+  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0 owner decl 14 "fire"
 message pieces 41
   0 value code 1+1
   1 close

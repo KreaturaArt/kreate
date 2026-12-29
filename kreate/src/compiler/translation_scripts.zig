@@ -26,6 +26,7 @@ const TokenIndex = ast.TokenIndex;
 const Carver = memory_carver.Carver;
 const File = story_files.File;
 const Linked = story_linked.Linked;
+const DeclarationIndex = @import("unit.zig").DeclarationIndex;
 const Message = unit_tables.Message;
 const Condition = translation_units.Condition;
 const Unit = translation_units.Unit;
@@ -192,10 +193,11 @@ const Script = struct {
         if (source.len == 0) return null;
         if (kind != .tag) length_max = script.length_max_of(parent, node);
         const surroundings = try script.surroundings_of(node);
+        assert(message.owner.is_none() == (surroundings.owner == ast.none));
         const forms = try script.arena.alloc([]const u8, 1);
         forms[0] = try script.arena.dupe(u8, source);
         return .{
-            .owner = try script.owner_path(surroundings.owner),
+            .owner = try script.owner_path(message.owner),
             .kind = kind,
             .forms = forms,
             .fingerprint = translation_units.fingerprint_of(forms),
@@ -450,10 +452,10 @@ const Script = struct {
         return text.items;
     }
 
-    fn owner_path(script: *const Script, owner: NodeIndex) Allocator.Error![]const u8 {
-        if (owner == ast.none) return "";
+    fn owner_path(script: *const Script, owner: DeclarationIndex) Allocator.Error![]const u8 {
+        if (owner.is_none()) return "";
         const linked = script.linked;
-        const path: story_state_keys.Path = .of(&linked.tree, script.declaration_of(owner));
+        const path: story_state_keys.Path = .of(&linked.tree, owner.to_int());
         var buffer: [story_state_keys.Path.bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         path.write(&linked.tree, &writer) catch unreachable;

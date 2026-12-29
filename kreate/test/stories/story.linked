@@ -1007,192 +1007,192 @@ answer areas 23
 story tags 0
 story notes 0
 messages 186
-  0 text at 34:5 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 41:5 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 49:5 pieces 2+10 tags 0+0 notes 0+0
-  3 title at 51:29 pieces 12+1 tags 0+0 notes 0+0
-  4 text at 54:13 pieces 13+1 tags 0+0 notes 0+0
-  5 title at 55:12 pieces 14+1 tags 0+0 notes 0+0
-  6 text at 72:5 pieces 15+1 tags 0+0 notes 0+0
-  7 text at 73:34 pieces 16+1 tags 0+0 notes 0+0
-  8 text at 74:33 speaker 21 tone "warm" pieces 17+1 tags 0+0 notes 0+0
-  9 text at 75:32 pieces 18+4 tags 0+0 notes 0+0
-  10 text at 83:5 pieces 22+1 tags 0+0 notes 0+0
-  11 text at 91:20 speaker 26 tone "bright" pieces 23+1 tags 0+0 notes 0+0
-  12 text at 92:18 speaker 27 tone "warm" pieces 24+1 tags 0+0 notes 0+0
-  13 text at 96:46 speaker 29 tone "warm" pieces 25+1 tags 0+0 notes 0+0
-  14 text at 97:23 speaker 30 tone "sly" pieces 26+1 tags 0+0 notes 0+0
-  15 title at 104:29 pieces 27+9 tags 0+0 notes 0+0
-  16 text at 106:30 speaker 35 tone "gentle" pieces 36+1 tags 0+0 notes 0+0
-  17 text at 109:24 pieces 37+10 tags 0+0 notes 0+0
-  18 text at 110:15 pieces 47+13 tags 0+0 notes 0+0
-  19 text at 111:56 speaker 47 tone "bright" pieces 60+1 tags 0+0 notes 0+0
-  20 title at 115:22 pieces 61+1 tags 0+0 notes 0+0
-  21 text at 117:51 speaker 50 tone "sly" pieces 62+4 tags 0+0 notes 0+0
-  22 text at 118:27 speaker 52 tone "sly" pieces 66+7 tags 0+0 notes 0+0
-  23 title at 121:8 pieces 73+1 tags 0+0 notes 0+0
-  24 text at 122:21 speaker 55 tone "dry" pieces 74+1 tags 0+0 notes 0+0
-  25 title at 125:13 pieces 75+1 tags 0+0 notes 0+0
-  26 text at 126:22 speaker 56 tone "hurt" pieces 76+1 tags 0+0 notes 0+0
-  27 title at 128:16 pieces 77+1 tags 0+0 notes 0+0
-  28 text at 129:23 speaker 57 pieces 78+1 tags 0+0 notes 0+0
-  29 title at 132:38 pieces 79+1 tags 0+0 notes 0+0
-  30 text at 133:38 speaker 58 tone "warm" pieces 80+4 tags 0+0 notes 0+0
-  31 title at 134:24 pieces 84+1 tags 0+0 notes 0+0
-  32 text at 135:31 speaker 59 pieces 85+1 tags 0+0 notes 0+0
-  33 text at 137:23 speaker 60 pieces 86+1 tags 0+0 notes 0+0
-  34 title at 138:16 pieces 87+1 tags 0+0 notes 0+0
-  35 title at 143:33 pieces 88+1 tags 0+0 notes 0+0
-  36 text at 145:33 speaker 62 tone "knowing" pieces 89+1 tags 0+0 notes 0+0
-  37 title at 146:33 pieces 90+1 tags 0+0 notes 0+0
-  38 text at 148:33 speaker 64 tone "knowing" pieces 91+1 tags 0+0 notes 0+0
-  39 text at 150:17 pieces 92+1 tags 0+0 notes 0+0
-  40 title at 153:8 pieces 93+1 tags 0+0 notes 0+0
-  41 text at 154:22 speaker 65 tone "warm" pieces 94+1 tags 0+0 notes 0+0
-  42 tag at 168:5 pieces 95+1 tags 0+0 notes 0+0
-  43 text at 169:5 pieces 96+1 tags 0+0 notes 0+0
-  44 text at 170:18 speaker 67 tone "stern" pieces 97+1 tags 0+0 notes 0+0
-  45 text at 171:17 speaker 68 tone "sly" pieces 98+1 tags 0+0 notes 0+0
-  46 text at 172:17 speaker 69 tone "cold" pieces 99+1 tags 0+0 notes 0+0
-  47 title at 174:12 pieces 100+1 tags 0+0 notes 0+0
-  48 text at 175:28 speaker 70 tone "bright" pieces 101+1 tags 0+0 notes 0+0
-  49 text at 176:25 speaker 71 tone "cold" pieces 102+1 tags 0+0 notes 0+0
-  50 title at 177:12 pieces 103+1 tags 0+0 notes 0+0
-  51 text at 178:26 speaker 72 tone "stern" pieces 104+1 tags 0+0 notes 0+0
-  52 text at 179:26 speaker 73 tone "hurt" pieces 105+1 tags 0+0 notes 0+0
-  53 title at 180:12 pieces 106+1 tags 0+0 notes 0+0
-  54 text at 181:13 pieces 107+1 tags 0+0 notes 0+0
-  55 text at 182:25 speaker 74 tone "sly" pieces 108+1 tags 0+0 notes 0+0
-  56 text at 183:26 speaker 75 tone "stern" pieces 109+1 tags 0+0 notes 0+0
-  57 text at 185:5 pieces 110+1 tags 0+0 notes 0+0
-  58 text at 186:20 speaker 76 tone "amused" pieces 111+1 tags 0+0 notes 0+0
-  59 text at 195:5 pieces 112+1 tags 0+0 notes 0+0
-  60 text at 203:44 speaker 82 tone "stern" pieces 113+1 tags 0+0 notes 0+0
-  61 text at 204:22 speaker 83 tone "dry" pieces 114+1 tags 0+0 notes 0+0
-  62 text at 206:81 speaker 87 tone "suspicious" pieces 115+1 tags 0+0 notes 0+0
-  63 title at 210:13 pieces 116+1 tags 0+0 notes 0+0
-  64 text at 211:21 speaker 88 tone "cold" pieces 117+1 tags 0+0 notes 0+0
-  65 title at 214:14 pieces 118+1 tags 0+0 notes 0+0
-  66 text at 216:20 speaker 91 tone "dry" pieces 119+1 tags 0+0 notes 0+0
-  67 title at 218:8 pieces 120+1 tags 0+0 notes 0+0
-  68 text at 227:5 pieces 121+1 tags 0+0 notes 0+0
-  69 text at 236:43 speaker 97 tone "proud" pieces 122+1 tags 0+0 notes 0+0
-  70 title at 238:12 pieces 123+1 tags 0+0 notes 0+0
-  71 text at 241:13 pieces 124+1 tags 0+0 notes 0+0
-  72 title at 243:33 pieces 125+1 tags 0+0 notes 0+0
-  73 text at 244:34 speaker 100 tone "sulky" pieces 126+5 tags 0+0 notes 0+0
-  74 title at 245:25 pieces 131+1 tags 0+0 notes 0+0
-  75 text at 246:34 speaker 101 tone "proud" pieces 132+1 tags 0+0 notes 0+0
-  76 title at 248:12 pieces 133+1 tags 0+0 notes 0+0
-  77 text at 260:28 speaker 103 tone "sulky" pieces 134+1 tags 0+0 notes 0+0
-  78 text at 261:24 speaker 104 tone "sulky" pieces 135+1 tags 0+0 notes 0+0
-  79 text at 262:24 speaker 105 tone "sulky" pieces 136+5 tags 0+0 notes 0+0
-  80 text at 266:30 speaker 106 tone "booming" pieces 141+1 tags 0+0 notes 0+0
-  81 text at 267:26 speaker 107 tone "booming" pieces 142+1 tags 0+0 notes 0+0
-  82 text at 268:26 speaker 108 tone "booming" pieces 143+1 tags 0+0 notes 0+0
-  83 text at 276:5 pieces 144+1 tags 0+0 notes 0+0
-  84 text at 285:47 speaker 112 tone "amused" pieces 145+1 tags 0+0 notes 0+0
-  85 text at 286:53 speaker 114 tone "knowing" pieces 146+1 tags 0+0 notes 0+0
-  86 text at 287:25 speaker 115 tone "tired" pieces 147+1 tags 0+0 notes 0+0
-  87 title at 289:17 pieces 148+1 tags 0+0 notes 0+0
-  88 text at 290:29 speaker 116 tone "knowing" pieces 149+7 tags 0+0 notes 0+0
-  89 text at 291:57 speaker 118 tone "amused" pieces 156+1 tags 0+0 notes 0+0
-  90 title at 292:12 pieces 157+1 tags 0+0 notes 0+0
-  91 title at 294:37 pieces 158+1 tags 0+0 notes 0+0
-  92 text at 296:37 speaker 120 tone "knowing" pieces 159+1 tags 0+0 notes 0+0
-  93 title at 297:37 pieces 160+1 tags 0+0 notes 0+0
-  94 text at 299:37 speaker 122 tone "knowing" pieces 161+1 tags 0+0 notes 0+0
-  95 text at 301:21 pieces 162+1 tags 0+0 notes 0+0
-  96 title at 303:12 pieces 163+1 tags 0+0 notes 0+0
-  97 text at 322:52 speaker 130 tone "eager" pieces 164+1 tags 0+0 notes 0+0
-  98 text at 323:32 speaker 131 tone "eager" pieces 165+1 tags 0+0 notes 0+0
-  99 title at 325:17 pieces 166+1 tags 0+0 notes 0+0
-  100 text at 328:37 speaker 136 tone "thrilled" pieces 167+5 tags 0+0 notes 0+0
-  101 title at 329:17 pieces 172+1 tags 0+0 notes 0+0
-  102 text at 332:32 speaker 141 tone "shy" pieces 173+1 tags 0+0 notes 0+0
-  103 title at 333:12 pieces 174+1 tags 0+0 notes 0+0
-  104 text at 343:51 speaker 144 tone "warm" pieces 175+1 tags 0+0 notes 0+0
-  105 text at 344:32 speaker 145 tone "sharp" pieces 176+5 tags 0+0 notes 0+0
-  106 text at 20:5 pieces 181+1 tags 0+0 notes 0+0
-  107 text at 32:46 speaker 149 tone "stern" pieces 182+1 tags 0+0 notes 0+0
-  108 text at 33:43 speaker 151 pieces 183+1 tags 0+0 notes 0+0
-  109 text at 34:25 speaker 152 tone "tired" pieces 184+1 tags 0+0 notes 0+0
-  110 text at 35:5 pieces 185+10 tags 0+0 notes 0+0
-  111 title at 42:14 pieces 195+1 tags 0+0 notes 0+0
-  112 text at 43:15 speaker 155 pieces 196+1 tags 0+0 notes 0+0
-  113 title at 48:16 pieces 197+1 tags 0+0 notes 0+0
-  114 text at 49:30 speaker 156 tone "warm" pieces 198+1 tags 0+0 notes 0+0
-  115 title at 52:16 pieces 199+1 tags 0+0 notes 0+0
-  116 text at 54:15 speaker 158 pieces 200+1 tags 0+0 notes 0+0
-  117 title at 58:27 pieces 201+1 tags 0+0 notes 0+0
-  118 text at 61:15 speaker 161 pieces 202+1 tags 0+0 notes 0+1
-  119 text at 63:42 speaker 163 tone "warm" pieces 203+1 tags 0+0 notes 0+0
-  120 title at 67:13 pieces 204+1 tags 0+0 notes 0+0
-  121 text at 69:15 speaker 166 pieces 205+1 tags 0+0 notes 0+0
-  122 title at 74:8 pieces 206+1 tags 0+0 notes 0+0
-  123 text at 77:47 speaker 169 pieces 207+1 tags 0+0 notes 0+0
-  124 text at 78:21 speaker 170 pieces 208+1 tags 0+0 notes 0+0
-  125 text at 29:5 pieces 209+1 tags 0+0 notes 0+0
-  126 text at 36:9 pieces 210+1 tags 0+0 notes 0+0
-  127 title at 38:23 pieces 211+1 tags 0+0 notes 0+0
-  128 text at 39:29 speaker 172 tone "cheerful" pieces 212+7 tags 0+0 notes 0+0
-  129 text at 46:9 pieces 219+1 tags 0+0 notes 0+0
-  130 title at 48:27 pieces 220+1 tags 0+0 notes 0+0
-  131 text at 49:29 speaker 174 tone "cheerful" pieces 221+1 tags 0+0 notes 0+0
-  132 text at 48:5 pieces 222+1 tags 0+0 notes 0+0
-  133 text at 49:15 pieces 223+1 tags 0+0 notes 0+0
-  134 text at 50:11 pieces 224+1 tags 0+0 notes 0+0
-  135 text at 51:11 pieces 225+1 tags 0+0 notes 0+0
-  136 text at 57:5 pieces 226+1 tags 0+0 notes 0+0
-  137 text at 58:19 speaker 180 tone "sharp" pieces 227+1 tags 0+0 notes 0+0
-  138 text at 59:22 speaker 181 tone "booming" pieces 228+1 tags 0+0 notes 0+0
-  139 text at 60:19 speaker 182 tone "sharp" pieces 229+1 tags 0+0 notes 0+0
-  140 text at 61:23 speaker 183 tone "laughing" pieces 230+1 tags 0+0 notes 0+0
-  141 text at 62:5 pieces 231+1 tags 0+0 notes 0+0
-  142 text at 63:18 speaker 184 tone "dry" pieces 232+1 tags 0+0 notes 0+0
-  143 title at 74:8 pieces 233+1 tags 0+0 notes 0+0
-  144 title at 77:8 pieces 234+1 tags 0+0 notes 0+0
-  145 text at 78:9 pieces 235+1 tags 0+0 notes 0+0
-  146 text at 98:5 pieces 236+1 tags 0+0 notes 0+0
-  147 text at 99:19 speaker 189 tone "sharp" pieces 237+1 tags 0+0 notes 0+0
-  148 text at 100:22 speaker 190 tone "booming" pieces 238+1 tags 0+0 notes 0+0
-  149 title at 102:12 pieces 239+1 tags 0+0 notes 0+0
-  150 text at 104:30 speaker 193 tone "sulking" pieces 240+1 tags 0+0 notes 0+0
-  151 title at 106:12 pieces 241+1 tags 0+0 notes 0+0
-  152 text at 108:26 speaker 196 tone "hurt" pieces 242+1 tags 0+0 notes 0+0
-  153 title at 110:12 pieces 243+1 tags 0+0 notes 0+0
-  154 text at 112:13 pieces 244+1 tags 0+0 notes 0+0
-  155 text at 115:5 pieces 245+1 tags 0+0 notes 0+0
-  156 text at 116:20 speaker 199 tone "stern" pieces 246+1 tags 0+0 notes 0+0
-  157 text at 130:5 pieces 247+1 tags 0+0 notes 0+0
-  158 text at 144:37 speaker 210 tone "warm" pieces 248+1 tags 0+0 notes 0+0
-  159 text at 145:43 speaker 213 tone "hurt" pieces 249+1 tags 0+0 notes 0+0
-  160 text at 146:17 speaker 214 pieces 250+1 tags 0+0 notes 0+0
-  161 text at 152:23 speaker 216 tone "disgusted" pieces 251+1 tags 0+0 notes 0+0
-  162 title at 157:28 pieces 252+9 tags 0+0 notes 0+0
-  163 text at 161:22 speaker 226 tone "warm" pieces 261+1 tags 0+0 notes 0+0
-  164 title at 163:21 pieces 262+1 tags 0+0 notes 0+0
-  165 text at 165:23 speaker 228 tone "sharp" pieces 263+9 tags 0+0 notes 0+0
-  166 title at 169:8 pieces 272+1 tags 0+0 notes 0+0
-  167 text at 181:23 speaker 231 tone "disgusted" pieces 273+1 tags 0+0 notes 0+0
-  168 text at 193:5 pieces 274+1 tags 0+0 notes 0+0
-  169 text at 204:42 speaker 240 tone "booming" pieces 275+1 tags 0+0 notes 0+0
-  170 text at 205:46 speaker 243 tone "sulking" pieces 276+1 tags 0+0 notes 0+0
-  171 text at 206:28 speaker 244 tone "booming" pieces 277+1 tags 0+0 notes 0+0
-  172 text at 212:23 speaker 246 tone "laughing" pieces 278+1 tags 0+0 notes 0+0
-  173 title at 217:29 pieces 279+1 tags 0+0 notes 0+0
-  174 text at 221:16 speaker 252 pieces 280+1 tags 0+0 notes 0+0
-  175 title at 223:8 pieces 281+1 tags 0+0 notes 0+0
-  176 text at 238:22 speaker 255 tone "booming" pieces 282+1 tags 0+0 notes 0+0
-  177 text at 243:23 speaker 258 tone "laughing" pieces 283+1 tags 0+0 notes 0+0
-  178 text at 248:22 speaker 261 tone "sulking" pieces 284+1 tags 0+0 notes 0+0
-  179 text at 259:5 pieces 285+1 tags 0+0 notes 1+1
-  180 text at 270:19 speaker 264 tone "warm" pieces 286+7 tags 0+0 notes 0+0
-  181 title at 275:15 pieces 293+1 tags 0+0 notes 0+0
-  182 text at 276:22 speaker 265 tone "dry" pieces 294+7 tags 0+0 notes 0+0
-  183 title at 278:14 pieces 301+1 tags 0+0 notes 0+0
-  184 text at 282:23 speaker 270 tone "warm" pieces 302+1 tags 0+0 notes 0+0
-  185 title at 284:8 pieces 303+1 tags 0+0 notes 0+0
+  0 text at 34:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "first"
+  1 text at 41:5 pieces 1+1 tags 0+0 notes 0+0 owner decl 12 "emptying"
+  2 text at 49:5 pieces 2+10 tags 0+0 notes 0+0 owner decl 14 "notice"
+  3 title at 51:29 pieces 12+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
+  4 text at 54:13 pieces 13+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
+  5 title at 55:12 pieces 14+1 tags 0+0 notes 0+0 owner decl 14 "notice"
+  6 text at 72:5 pieces 15+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  7 text at 73:34 pieces 16+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  8 text at 74:33 speaker 21 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  9 text at 75:32 pieces 18+4 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  10 text at 83:5 pieces 22+1 tags 0+0 notes 0+0 owner decl 19 "fenn"
+  11 text at 91:20 speaker 26 tone "bright" pieces 23+1 tags 0+0 notes 0+0 owner decl 23 "intro"
+  12 text at 92:18 speaker 27 tone "warm" pieces 24+1 tags 0+0 notes 0+0 owner decl 23 "intro"
+  13 text at 96:46 speaker 29 tone "warm" pieces 25+1 tags 0+0 notes 0+0 owner decl 24 "hello"
+  14 text at 97:23 speaker 30 tone "sly" pieces 26+1 tags 0+0 notes 0+0 owner decl 24 "hello"
+  15 title at 104:29 pieces 27+9 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  16 text at 106:30 speaker 35 tone "gentle" pieces 36+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  17 text at 109:24 pieces 37+10 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  18 text at 110:15 pieces 47+13 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  19 text at 111:56 speaker 47 tone "bright" pieces 60+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  20 title at 115:22 pieces 61+1 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  21 text at 117:51 speaker 50 tone "sly" pieces 62+4 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  22 text at 118:27 speaker 52 tone "sly" pieces 66+7 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  23 title at 121:8 pieces 73+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  24 text at 122:21 speaker 55 tone "dry" pieces 74+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  25 title at 125:13 pieces 75+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  26 text at 126:22 speaker 56 tone "hurt" pieces 76+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  27 title at 128:16 pieces 77+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  28 text at 129:23 speaker 57 pieces 78+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  29 title at 132:38 pieces 79+1 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
+  30 text at 133:38 speaker 58 tone "warm" pieces 80+4 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
+  31 title at 134:24 pieces 84+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  32 text at 135:31 speaker 59 pieces 85+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  33 text at 137:23 speaker 60 pieces 86+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  34 title at 138:16 pieces 87+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  35 title at 143:33 pieces 88+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
+  36 text at 145:33 speaker 62 tone "knowing" pieces 89+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
+  37 title at 146:33 pieces 90+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
+  38 text at 148:33 speaker 64 tone "knowing" pieces 91+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
+  39 text at 150:17 pieces 92+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  40 title at 153:8 pieces 93+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  41 text at 154:22 speaker 65 tone "warm" pieces 94+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  42 tag at 168:5 pieces 95+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  43 text at 169:5 pieces 96+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  44 text at 170:18 speaker 67 tone "stern" pieces 97+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  45 text at 171:17 speaker 68 tone "sly" pieces 98+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  46 text at 172:17 speaker 69 tone "cold" pieces 99+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  47 title at 174:12 pieces 100+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  48 text at 175:28 speaker 70 tone "bright" pieces 101+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  49 text at 176:25 speaker 71 tone "cold" pieces 102+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  50 title at 177:12 pieces 103+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  51 text at 178:26 speaker 72 tone "stern" pieces 104+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  52 text at 179:26 speaker 73 tone "hurt" pieces 105+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  53 title at 180:12 pieces 106+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  54 text at 181:13 pieces 107+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  55 text at 182:25 speaker 74 tone "sly" pieces 108+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  56 text at 183:26 speaker 75 tone "stern" pieces 109+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  57 text at 185:5 pieces 110+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  58 text at 186:20 speaker 76 tone "amused" pieces 111+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  59 text at 195:5 pieces 112+1 tags 0+0 notes 0+0 owner decl 33 "ada"
+  60 text at 203:44 speaker 82 tone "stern" pieces 113+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  61 text at 204:22 speaker 83 tone "dry" pieces 114+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  62 text at 206:81 speaker 87 tone "suspicious" pieces 115+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  63 title at 210:13 pieces 116+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  64 text at 211:21 speaker 88 tone "cold" pieces 117+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  65 title at 214:14 pieces 118+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  66 text at 216:20 speaker 91 tone "dry" pieces 119+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  67 title at 218:8 pieces 120+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  68 text at 227:5 pieces 121+1 tags 0+0 notes 0+0 owner decl 39 "tam"
+  69 text at 236:43 speaker 97 tone "proud" pieces 122+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  70 title at 238:12 pieces 123+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  71 text at 241:13 pieces 124+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  72 title at 243:33 pieces 125+1 tags 0+0 notes 0+0 owner decl 45 "laughed"
+  73 text at 244:34 speaker 100 tone "sulky" pieces 126+5 tags 0+0 notes 0+0 owner decl 45 "laughed"
+  74 title at 245:25 pieces 131+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  75 text at 246:34 speaker 101 tone "proud" pieces 132+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  76 title at 248:12 pieces 133+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  77 text at 260:28 speaker 103 tone "sulky" pieces 134+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  78 text at 261:24 speaker 104 tone "sulky" pieces 135+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  79 text at 262:24 speaker 105 tone "sulky" pieces 136+5 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  80 text at 266:30 speaker 106 tone "booming" pieces 141+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  81 text at 267:26 speaker 107 tone "booming" pieces 142+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  82 text at 268:26 speaker 108 tone "booming" pieces 143+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  83 text at 276:5 pieces 144+1 tags 0+0 notes 0+0 owner decl 49 "coll"
+  84 text at 285:47 speaker 112 tone "amused" pieces 145+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  85 text at 286:53 speaker 114 tone "knowing" pieces 146+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  86 text at 287:25 speaker 115 tone "tired" pieces 147+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  87 title at 289:17 pieces 148+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  88 text at 290:29 speaker 116 tone "knowing" pieces 149+7 tags 0+0 notes 0+0 owner decl 53 "hello"
+  89 text at 291:57 speaker 118 tone "amused" pieces 156+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  90 title at 292:12 pieces 157+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  91 title at 294:37 pieces 158+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
+  92 text at 296:37 speaker 120 tone "knowing" pieces 159+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
+  93 title at 297:37 pieces 160+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
+  94 text at 299:37 speaker 122 tone "knowing" pieces 161+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
+  95 text at 301:21 pieces 162+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  96 title at 303:12 pieces 163+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  97 text at 322:52 speaker 130 tone "eager" pieces 164+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  98 text at 323:32 speaker 131 tone "eager" pieces 165+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  99 title at 325:17 pieces 166+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  100 text at 328:37 speaker 136 tone "thrilled" pieces 167+5 tags 0+0 notes 0+0 owner decl 59 "hello"
+  101 title at 329:17 pieces 172+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  102 text at 332:32 speaker 141 tone "shy" pieces 173+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  103 title at 333:12 pieces 174+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  104 text at 343:51 speaker 144 tone "warm" pieces 175+1 tags 0+0 notes 0+0 owner decl 61 "hello"
+  105 text at 344:32 speaker 145 tone "sharp" pieces 176+5 tags 0+0 notes 0+0 owner decl 61 "hello"
+  106 text at 20:5 pieces 181+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  107 text at 32:46 speaker 149 tone "stern" pieces 182+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  108 text at 33:43 speaker 151 pieces 183+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  109 text at 34:25 speaker 152 tone "tired" pieces 184+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  110 text at 35:5 pieces 185+10 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  111 title at 42:14 pieces 195+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  112 text at 43:15 speaker 155 pieces 196+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  113 title at 48:16 pieces 197+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  114 text at 49:30 speaker 156 tone "warm" pieces 198+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  115 title at 52:16 pieces 199+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  116 text at 54:15 speaker 158 pieces 200+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  117 title at 58:27 pieces 201+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
+  118 text at 61:15 speaker 161 pieces 202+1 tags 0+0 notes 0+1 owner decl 70 "bought_ticket"
+  119 text at 63:42 speaker 163 tone "warm" pieces 203+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
+  120 title at 67:13 pieces 204+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  121 text at 69:15 speaker 166 pieces 205+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  122 title at 74:8 pieces 206+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  123 text at 77:47 speaker 169 pieces 207+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  124 text at 78:21 speaker 170 pieces 208+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  125 text at 29:5 pieces 209+1 tags 0+0 notes 0+0 owner decl 71 "pip"
+  126 text at 36:9 pieces 210+1 tags 0+0 notes 0+0 owner decl 73 "on_pier"
+  127 title at 38:23 pieces 211+1 tags 0+0 notes 0+0 owner decl 74 "wave"
+  128 text at 39:29 speaker 172 tone "cheerful" pieces 212+7 tags 0+0 notes 0+0 owner decl 74 "wave"
+  129 text at 46:9 pieces 219+1 tags 0+0 notes 0+0 owner decl 75 "at_market"
+  130 title at 48:27 pieces 220+1 tags 0+0 notes 0+0 owner decl 76 "asked_tip"
+  131 text at 49:29 speaker 174 tone "cheerful" pieces 221+1 tags 0+0 notes 0+0 owner decl 76 "asked_tip"
+  132 text at 48:5 pieces 222+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  133 text at 49:15 pieces 223+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  134 text at 50:11 pieces 224+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  135 text at 51:11 pieces 225+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  136 text at 57:5 pieces 226+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  137 text at 58:19 speaker 180 tone "sharp" pieces 227+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  138 text at 59:22 speaker 181 tone "booming" pieces 228+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  139 text at 60:19 speaker 182 tone "sharp" pieces 229+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  140 text at 61:23 speaker 183 tone "laughing" pieces 230+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  141 text at 62:5 pieces 231+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  142 text at 63:18 speaker 184 tone "dry" pieces 232+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  143 title at 74:8 pieces 233+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  144 title at 77:8 pieces 234+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  145 text at 78:9 pieces 235+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  146 text at 98:5 pieces 236+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  147 text at 99:19 speaker 189 tone "sharp" pieces 237+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  148 text at 100:22 speaker 190 tone "booming" pieces 238+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  149 title at 102:12 pieces 239+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  150 text at 104:30 speaker 193 tone "sulking" pieces 240+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  151 title at 106:12 pieces 241+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  152 text at 108:26 speaker 196 tone "hurt" pieces 242+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  153 title at 110:12 pieces 243+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  154 text at 112:13 pieces 244+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  155 text at 115:5 pieces 245+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  156 text at 116:20 speaker 199 tone "stern" pieces 246+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  157 text at 130:5 pieces 247+1 tags 0+0 notes 0+0 owner decl 93 "wren"
+  158 text at 144:37 speaker 210 tone "warm" pieces 248+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  159 text at 145:43 speaker 213 tone "hurt" pieces 249+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  160 text at 146:17 speaker 214 pieces 250+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  161 text at 152:23 speaker 216 tone "disgusted" pieces 251+1 tags 0+0 notes 0+0 owner decl 100 "fish_smell"
+  162 title at 157:28 pieces 252+9 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
+  163 text at 161:22 speaker 226 tone "warm" pieces 261+1 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
+  164 title at 163:21 pieces 262+1 tags 0+0 notes 0+0 owner decl 103 "haggle"
+  165 text at 165:23 speaker 228 tone "sharp" pieces 263+9 tags 0+0 notes 0+0 owner decl 103 "haggle"
+  166 title at 169:8 pieces 272+1 tags 0+0 notes 0+0 owner decl 101 "counter"
+  167 text at 181:23 speaker 231 tone "disgusted" pieces 273+1 tags 0+0 notes 0+0 owner decl 105 "shoo"
+  168 text at 193:5 pieces 274+1 tags 0+0 notes 0+0 owner decl 106 "oskar"
+  169 text at 204:42 speaker 240 tone "booming" pieces 275+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  170 text at 205:46 speaker 243 tone "sulking" pieces 276+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  171 text at 206:28 speaker 244 tone "booming" pieces 277+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  172 text at 212:23 speaker 246 tone "laughing" pieces 278+1 tags 0+0 notes 0+0 owner decl 112 "pepper_nose"
+  173 title at 217:29 pieces 279+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
+  174 text at 221:16 speaker 252 pieces 280+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
+  175 title at 223:8 pieces 281+1 tags 0+0 notes 0+0 owner decl 113 "counter"
+  176 text at 238:22 speaker 255 tone "booming" pieces 282+1 tags 0+0 notes 0+0 owner decl 116 "fresh"
+  177 text at 243:23 speaker 258 tone "laughing" pieces 283+1 tags 0+0 notes 0+0 owner decl 117 "cod"
+  178 text at 248:22 speaker 261 tone "sulking" pieces 284+1 tags 0+0 notes 0+0 owner decl 118 "sulk"
+  179 text at 259:5 pieces 285+1 tags 0+0 notes 1+1 owner decl 119 "hilde"
+  180 text at 270:19 speaker 264 tone "warm" pieces 286+7 tags 0+0 notes 0+0 owner decl 123 "hello"
+  181 title at 275:15 pieces 293+1 tags 0+0 notes 0+0 owner decl 125 "gossip"
+  182 text at 276:22 speaker 265 tone "dry" pieces 294+7 tags 0+0 notes 0+0 owner decl 125 "gossip"
+  183 title at 278:14 pieces 301+1 tags 0+0 notes 0+0 owner decl 124 "counter"
+  184 text at 282:23 speaker 270 tone "warm" pieces 302+1 tags 0+0 notes 0+0 owner decl 124 "counter"
+  185 title at 284:8 pieces 303+1 tags 0+0 notes 0+0 owner decl 124 "counter"
 message pieces 304
   0 text "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
   1 text "The fair was emptying toward the harbour."

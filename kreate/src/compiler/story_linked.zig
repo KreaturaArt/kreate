@@ -563,6 +563,7 @@ fn move_people(
             moved.pieces = shift.range(.message_pieces, local.pieces);
             moved.tags = shift.range(.messages, local.tags);
             moved.notes = shift.range(.notes, local.notes);
+            moved.owner = shift.declaration(local.owner);
         },
         .message_pieces => {
             moved.text = shift.string(local.text);

@@ -295,6 +295,9 @@ pub const Message = extern struct {
     tags: Range,
     /// Its NOTE lines (§5.1.4), in `notes`.
     notes: Range,
+    /// The declaration whose line it is (spec §10.2.2): the cue, named option, character,
+    /// function or routine, or `none` for the story's own tags.
+    owner: DeclarationIndex,
 
     pub fn kind_of(message: Message) MessageKind {
         const kind = std.enums.fromInt(MessageKind, message.kind);

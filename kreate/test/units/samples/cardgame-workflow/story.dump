@@ -135,11 +135,11 @@ story notes 0
 messages 7
   0 tag at 28:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 29:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 38:43 pieces 2+5 tags 0+0 notes 0+0
-  3 text at 41:5 pieces 7+1 tags 0+0 notes 0+2
-  4 text at 56:41 speaker 10 tone "leaning" pieces 8+1 tags 0+0 notes 0+0
-  5 text at 57:28 speaker 11 tone "amused" pieces 9+4 tags 0+0 notes 0+0
-  6 text at 69:22 speaker 16 tone "hushed" pieces 13+1 tags 0+0 notes 0+0
+  2 text at 38:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
+  3 text at 41:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 4 "hollis"
+  4 text at 56:41 speaker 10 tone "leaning" pieces 8+1 tags 0+0 notes 0+0 owner decl 8 "begin"
+  5 text at 57:28 speaker 11 tone "amused" pieces 9+4 tags 0+0 notes 0+0 owner decl 8 "begin"
+  6 text at 69:22 speaker 16 tone "hushed" pieces 13+1 tags 0+0 notes 0+0 owner decl 11 "lost"
 message pieces 14
   0 text "title: The Wax Road"
   1 text "author: kreate samples"

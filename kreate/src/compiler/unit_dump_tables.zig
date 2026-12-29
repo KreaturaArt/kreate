@@ -293,6 +293,10 @@ pub fn write_messages(unit: anytype, writer: *Writer) Writer.Error!void {
         try write_range(writer, " pieces", message.pieces);
         try write_range(writer, " tags", message.tags);
         try write_range(writer, " notes", message.notes);
+        if (!message.owner.is_none()) {
+            try writer.writeAll(" owner ");
+            try write_declaration(unit, writer, message.owner);
+        }
         try writer.writeAll("\n");
     }
     try writer.print("message pieces {d}\n", .{tables.message_pieces.len});

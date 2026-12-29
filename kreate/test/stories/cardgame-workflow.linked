@@ -323,44 +323,44 @@ story tags 2
   1 at 29:1 text message 23
 story notes 0
 messages 38
-  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0
-  1 text at 32:32 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0
-  2 text at 33:28 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0
-  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 0+0 notes 0+0
-  4 text at 42:29 speaker 17 tone "dry" pieces 11+1 tags 0+0 notes 0+0
-  5 text at 43:25 speaker 18 tone "dry" pieces 12+1 tags 0+0 notes 0+0
-  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0
-  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0
-  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0
-  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0
-  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0
-  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0
-  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0
-  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0
-  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0
-  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0
-  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0
-  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0
-  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0
-  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0
-  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0
-  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0
+  0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 10 "lost"
+  1 text at 32:32 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  2 text at 33:28 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 0+0 notes 0+0 owner decl 16 "boss"
+  4 text at 42:29 speaker 17 tone "dry" pieces 11+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  5 text at 43:25 speaker 18 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0 owner decl 21 "glade"
+  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0 owner decl 21 "glade"
+  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   22 tag at 28:1 pieces 41+1 tags 0+0 notes 0+0
   23 tag at 29:1 pieces 42+1 tags 0+0 notes 0+0
-  24 text at 38:43 pieces 43+5 tags 0+0 notes 0+0
-  25 text at 41:5 pieces 48+1 tags 0+0 notes 0+2
-  26 text at 56:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0
-  27 text at 57:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0
-  28 text at 69:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0
-  29 text at 19:34 speaker 62 tone "leaning" pieces 55+1 tags 0+0 notes 0+0
-  30 text at 20:25 speaker 63 tone "dry" pieces 56+1 tags 0+0 notes 0+0
-  31 text at 22:22 speaker 65 tone "amused" pieces 57+3 tags 0+0 notes 0+0
-  32 text at 23:39 speaker 68 tone "hushed" pieces 60+1 tags 0+0 notes 0+0
-  33 text at 37:23 speaker 73 tone "leaning" pieces 61+1 tags 0+0 notes 2+1
-  34 text at 45:22 speaker 76 tone "hushed" pieces 62+1 tags 0+0 notes 0+0
-  35 text at 49:29 speaker 77 tone "dry" pieces 63+1 tags 0+0 notes 0+0
-  36 text at 50:25 speaker 78 tone "dry" pieces 64+3 tags 0+0 notes 0+0
-  37 text at 51:25 speaker 80 tone "dry" pieces 67+1 tags 0+0 notes 0+0
+  24 text at 38:43 pieces 43+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
+  25 text at 41:5 pieces 48+1 tags 0+0 notes 0+2 owner decl 28 "hollis"
+  26 text at 56:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0 owner decl 32 "begin"
+  27 text at 57:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0 owner decl 32 "begin"
+  28 text at 69:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0 owner decl 35 "lost"
+  29 text at 19:34 speaker 62 tone "leaning" pieces 55+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  30 text at 20:25 speaker 63 tone "dry" pieces 56+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  31 text at 22:22 speaker 65 tone "amused" pieces 57+3 tags 0+0 notes 0+0 owner decl 39 "deal"
+  32 text at 23:39 speaker 68 tone "hushed" pieces 60+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  33 text at 37:23 speaker 73 tone "leaning" pieces 61+1 tags 0+0 notes 2+1 owner decl 43 "first"
+  34 text at 45:22 speaker 76 tone "hushed" pieces 62+1 tags 0+0 notes 0+0 owner decl 44 "lantern_moth_spent"
+  35 text at 49:29 speaker 77 tone "dry" pieces 63+1 tags 0+0 notes 0+0 owner decl 45 "remark"
+  36 text at 50:25 speaker 78 tone "dry" pieces 64+3 tags 0+0 notes 0+0 owner decl 45 "remark"
+  37 text at 51:25 speaker 80 tone "dry" pieces 67+1 tags 0+0 notes 0+0 owner decl 45 "remark"
 message pieces 68
   0 value code 5+1
   1 close

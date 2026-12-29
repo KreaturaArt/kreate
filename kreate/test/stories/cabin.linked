@@ -337,44 +337,44 @@ story notes 0
 messages 40
   0 tag at 34:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 35:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 63:32 pieces 2+5 tags 0+0 notes 0+0
-  3 text at 71:5 pieces 7+1 tags 0+0 notes 0+2
-  4 text at 80:5 pieces 8+1 tags 0+0 notes 2+1
-  5 text at 95:39 speaker 19 tone "leaning" pieces 9+1 tags 0+0 notes 0+0
-  6 text at 96:40 speaker 21 tone "dry" pieces 10+1 tags 0+0 notes 0+0
-  7 text at 97:25 speaker 22 tone "dry" pieces 11+7 tags 0+0 notes 0+0
-  8 text at 98:37 speaker 26 pieces 18+4 tags 0+0 notes 0+0
-  9 text at 114:23 speaker 32 tone "leaning" pieces 22+5 tags 0+0 notes 3+1
-  10 text at 120:22 speaker 36 tone "pleading" pieces 27+1 tags 0+0 notes 0+0
-  11 text at 124:29 speaker 37 tone "dry" pieces 28+1 tags 0+0 notes 0+0
-  12 text at 125:25 speaker 38 tone "dry" pieces 29+3 tags 0+0 notes 0+0
-  13 text at 126:25 speaker 41 tone "dry" pieces 32+1 tags 0+0 notes 0+0
-  14 text at 139:23 speaker 46 tone "leaning" pieces 33+1 tags 15+1 notes 0+0
-  15 tag at 140:5 pieces 34+1 tags 0+0 notes 0+0
-  16 text at 142:13 speaker 48 pieces 35+7 tags 0+0 notes 0+0
-  17 text at 153:21 speaker 53 tone "nervous" pieces 42+1 tags 0+0 notes 0+0
-  18 title at 155:13 pieces 43+1 tags 0+0 notes 0+0
-  19 text at 157:26 speaker 55 tone "warm" pieces 44+1 tags 0+0 notes 0+0
-  20 title at 158:13 pieces 45+1 tags 0+0 notes 0+0
-  21 text at 159:26 speaker 56 tone "hurt" pieces 46+1 tags 0+0 notes 0+0
-  22 text at 166:52 speaker 60 tone "warm" pieces 47+1 tags 0+0 notes 0+0
-  23 text at 167:41 speaker 62 tone "nervous" pieces 48+1 tags 0+0 notes 0+0
-  24 text at 168:27 speaker 63 tone "nervous" pieces 49+1 tags 0+0 notes 0+0
-  25 text at 24:34 speaker 70 tone "leaning" pieces 50+1 tags 0+0 notes 0+0
-  26 text at 25:25 speaker 71 tone "dry" pieces 51+1 tags 0+0 notes 0+0
-  27 text at 27:19 speaker 74 tone "dry" pieces 52+6 tags 0+0 notes 0+0
-  28 text at 28:45 speaker 78 tone "leaning" pieces 58+1 tags 0+0 notes 0+0
-  29 text at 40:5 pieces 59+1 tags 30+2 notes 0+0
-  30 tag at 41:5 pieces 60+1 tags 0+0 notes 0+0
-  31 tag at 42:5 pieces 61+1 tags 0+0 notes 0+0
-  32 text at 43:27 pieces 62+1 tags 0+0 notes 0+0
-  33 text at 44:32 pieces 63+1 tags 0+0 notes 0+0
-  34 text at 45:11 pieces 64+3 tags 0+0 notes 0+0
-  35 title at 47:13 pieces 67+1 tags 0+0 notes 0+0
-  36 text at 50:56 pieces 68+4 tags 0+0 notes 0+0
-  37 text at 52:15 pieces 72+3 tags 0+0 notes 0+0
-  38 text at 54:9 pieces 75+4 tags 0+0 notes 0+0
-  39 title at 56:8 pieces 79+1 tags 0+0 notes 0+0
+  2 text at 63:32 pieces 2+5 tags 0+0 notes 0+0 owner decl 16 "card_count"
+  3 text at 71:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 22 "keeper"
+  4 text at 80:5 pieces 8+1 tags 0+0 notes 2+1 owner decl 24 "wick"
+  5 text at 95:39 speaker 19 tone "leaning" pieces 9+1 tags 0+0 notes 0+0 owner decl 30 "begin"
+  6 text at 96:40 speaker 21 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 30 "begin"
+  7 text at 97:25 speaker 22 tone "dry" pieces 11+7 tags 0+0 notes 0+0 owner decl 30 "begin"
+  8 text at 98:37 speaker 26 pieces 18+4 tags 0+0 notes 0+0 owner decl 30 "begin"
+  9 text at 114:23 speaker 32 tone "leaning" pieces 22+5 tags 0+0 notes 3+1 owner decl 34 "first_sacrifice"
+  10 text at 120:22 speaker 36 tone "pleading" pieces 27+1 tags 0+0 notes 0+0 owner decl 35 "wick_spent"
+  11 text at 124:29 speaker 37 tone "dry" pieces 28+1 tags 0+0 notes 0+0 owner decl 36 "remark"
+  12 text at 125:25 speaker 38 tone "dry" pieces 29+3 tags 0+0 notes 0+0 owner decl 36 "remark"
+  13 text at 126:25 speaker 41 tone "dry" pieces 32+1 tags 0+0 notes 0+0 owner decl 36 "remark"
+  14 text at 139:23 speaker 46 tone "leaning" pieces 33+1 tags 15+1 notes 0+0 owner decl 39 "loss"
+  15 tag at 140:5 pieces 34+1 tags 0+0 notes 0+0 owner decl 39 "loss"
+  16 text at 142:13 speaker 48 pieces 35+7 tags 0+0 notes 0+0 owner decl 39 "loss"
+  17 text at 153:21 speaker 53 tone "nervous" pieces 42+1 tags 0+0 notes 0+0 owner decl 41 "hello"
+  18 title at 155:13 pieces 43+1 tags 0+0 notes 0+0 owner decl 41 "hello"
+  19 text at 157:26 speaker 55 tone "warm" pieces 44+1 tags 0+0 notes 0+0 owner decl 41 "hello"
+  20 title at 158:13 pieces 45+1 tags 0+0 notes 0+0 owner decl 41 "hello"
+  21 text at 159:26 speaker 56 tone "hurt" pieces 46+1 tags 0+0 notes 0+0 owner decl 41 "hello"
+  22 text at 166:52 speaker 60 tone "warm" pieces 47+1 tags 0+0 notes 0+0 owner decl 42 "chat"
+  23 text at 167:41 speaker 62 tone "nervous" pieces 48+1 tags 0+0 notes 0+0 owner decl 42 "chat"
+  24 text at 168:27 speaker 63 tone "nervous" pieces 49+1 tags 0+0 notes 0+0 owner decl 42 "chat"
+  25 text at 24:34 speaker 70 tone "leaning" pieces 50+1 tags 0+0 notes 0+0 owner decl 47 "opening"
+  26 text at 25:25 speaker 71 tone "dry" pieces 51+1 tags 0+0 notes 0+0 owner decl 47 "opening"
+  27 text at 27:19 speaker 74 tone "dry" pieces 52+6 tags 0+0 notes 0+0 owner decl 47 "opening"
+  28 text at 28:45 speaker 78 tone "leaning" pieces 58+1 tags 0+0 notes 0+0 owner decl 47 "opening"
+  29 text at 40:5 pieces 59+1 tags 30+2 notes 0+0 owner decl 49 "warm"
+  30 tag at 41:5 pieces 60+1 tags 0+0 notes 0+0 owner decl 49 "warm"
+  31 tag at 42:5 pieces 61+1 tags 0+0 notes 0+0 owner decl 49 "warm"
+  32 text at 43:27 pieces 62+1 tags 0+0 notes 0+0 owner decl 49 "warm"
+  33 text at 44:32 pieces 63+1 tags 0+0 notes 0+0 owner decl 49 "warm"
+  34 text at 45:11 pieces 64+3 tags 0+0 notes 0+0 owner decl 49 "warm"
+  35 title at 47:13 pieces 67+1 tags 0+0 notes 0+0 owner decl 50 "rest"
+  36 text at 50:56 pieces 68+4 tags 0+0 notes 0+0 owner decl 50 "rest"
+  37 text at 52:15 pieces 72+3 tags 0+0 notes 0+0 owner decl 50 "rest"
+  38 text at 54:9 pieces 75+4 tags 0+0 notes 0+0 owner decl 50 "rest"
+  39 title at 56:8 pieces 79+1 tags 0+0 notes 0+0 owner decl 49 "warm"
 message pieces 80
   0 text "title: The Cabin Table"
   1 text "author: kreate samples"

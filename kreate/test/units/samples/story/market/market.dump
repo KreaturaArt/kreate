@@ -609,60 +609,60 @@ answer areas 9
 story tags 0
 story notes 0
 messages 54
-  0 text at 48:5 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 49:15 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 50:11 pieces 2+1 tags 0+0 notes 0+0
-  3 text at 51:11 pieces 3+1 tags 0+0 notes 0+0
-  4 text at 57:5 pieces 4+1 tags 0+0 notes 0+0
-  5 text at 58:19 speaker 5 tone "sharp" pieces 5+1 tags 0+0 notes 0+0
-  6 text at 59:22 speaker 6 tone "booming" pieces 6+1 tags 0+0 notes 0+0
-  7 text at 60:19 speaker 7 tone "sharp" pieces 7+1 tags 0+0 notes 0+0
-  8 text at 61:23 speaker 8 tone "laughing" pieces 8+1 tags 0+0 notes 0+0
-  9 text at 62:5 pieces 9+1 tags 0+0 notes 0+0
-  10 text at 63:18 speaker 9 tone "dry" pieces 10+1 tags 0+0 notes 0+0
-  11 title at 74:8 pieces 11+1 tags 0+0 notes 0+0
-  12 title at 77:8 pieces 12+1 tags 0+0 notes 0+0
-  13 text at 78:9 pieces 13+1 tags 0+0 notes 0+0
-  14 text at 98:5 pieces 14+1 tags 0+0 notes 0+0
-  15 text at 99:19 speaker 14 tone "sharp" pieces 15+1 tags 0+0 notes 0+0
-  16 text at 100:22 speaker 15 tone "booming" pieces 16+1 tags 0+0 notes 0+0
-  17 title at 102:12 pieces 17+1 tags 0+0 notes 0+0
-  18 text at 104:30 speaker 18 tone "sulking" pieces 18+1 tags 0+0 notes 0+0
-  19 title at 106:12 pieces 19+1 tags 0+0 notes 0+0
-  20 text at 108:26 speaker 21 tone "hurt" pieces 20+1 tags 0+0 notes 0+0
-  21 title at 110:12 pieces 21+1 tags 0+0 notes 0+0
-  22 text at 112:13 pieces 22+1 tags 0+0 notes 0+0
-  23 text at 115:5 pieces 23+1 tags 0+0 notes 0+0
-  24 text at 116:20 speaker 24 tone "stern" pieces 24+1 tags 0+0 notes 0+0
-  25 text at 130:5 pieces 25+1 tags 0+0 notes 0+0
-  26 text at 144:37 speaker 35 tone "warm" pieces 26+1 tags 0+0 notes 0+0
-  27 text at 145:43 speaker 38 tone "hurt" pieces 27+1 tags 0+0 notes 0+0
-  28 text at 146:17 speaker 39 pieces 28+1 tags 0+0 notes 0+0
-  29 text at 152:23 speaker 41 tone "disgusted" pieces 29+1 tags 0+0 notes 0+0
-  30 title at 157:28 pieces 30+9 tags 0+0 notes 0+0
-  31 text at 161:22 speaker 51 tone "warm" pieces 39+1 tags 0+0 notes 0+0
-  32 title at 163:21 pieces 40+1 tags 0+0 notes 0+0
-  33 text at 165:23 speaker 53 tone "sharp" pieces 41+9 tags 0+0 notes 0+0
-  34 title at 169:8 pieces 50+1 tags 0+0 notes 0+0
-  35 text at 181:23 speaker 56 tone "disgusted" pieces 51+1 tags 0+0 notes 0+0
-  36 text at 193:5 pieces 52+1 tags 0+0 notes 0+0
-  37 text at 204:42 speaker 65 tone "booming" pieces 53+1 tags 0+0 notes 0+0
-  38 text at 205:46 speaker 68 tone "sulking" pieces 54+1 tags 0+0 notes 0+0
-  39 text at 206:28 speaker 69 tone "booming" pieces 55+1 tags 0+0 notes 0+0
-  40 text at 212:23 speaker 71 tone "laughing" pieces 56+1 tags 0+0 notes 0+0
-  41 title at 217:29 pieces 57+1 tags 0+0 notes 0+0
-  42 text at 221:16 speaker 77 pieces 58+1 tags 0+0 notes 0+0
-  43 title at 223:8 pieces 59+1 tags 0+0 notes 0+0
-  44 text at 238:22 speaker 80 tone "booming" pieces 60+1 tags 0+0 notes 0+0
-  45 text at 243:23 speaker 83 tone "laughing" pieces 61+1 tags 0+0 notes 0+0
-  46 text at 248:22 speaker 86 tone "sulking" pieces 62+1 tags 0+0 notes 0+0
-  47 text at 259:5 pieces 63+1 tags 0+0 notes 0+1
-  48 text at 270:19 speaker 89 tone "warm" pieces 64+7 tags 0+0 notes 0+0
-  49 title at 275:15 pieces 71+1 tags 0+0 notes 0+0
-  50 text at 276:22 speaker 90 tone "dry" pieces 72+7 tags 0+0 notes 0+0
-  51 title at 278:14 pieces 79+1 tags 0+0 notes 0+0
-  52 text at 282:23 speaker 95 tone "warm" pieces 80+1 tags 0+0 notes 0+0
-  53 title at 284:8 pieces 81+1 tags 0+0 notes 0+0
+  0 text at 48:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  1 text at 49:15 pieces 1+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  2 text at 50:11 pieces 2+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  3 text at 51:11 pieces 3+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  4 text at 57:5 pieces 4+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  5 text at 58:19 speaker 5 tone "sharp" pieces 5+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  6 text at 59:22 speaker 6 tone "booming" pieces 6+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  7 text at 60:19 speaker 7 tone "sharp" pieces 7+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  8 text at 61:23 speaker 8 tone "laughing" pieces 8+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  9 text at 62:5 pieces 9+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  10 text at 63:18 speaker 9 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  11 title at 74:8 pieces 11+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  12 title at 77:8 pieces 12+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  13 text at 78:9 pieces 13+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  14 text at 98:5 pieces 14+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  15 text at 99:19 speaker 14 tone "sharp" pieces 15+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  16 text at 100:22 speaker 15 tone "booming" pieces 16+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  17 title at 102:12 pieces 17+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  18 text at 104:30 speaker 18 tone "sulking" pieces 18+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  19 title at 106:12 pieces 19+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  20 text at 108:26 speaker 21 tone "hurt" pieces 20+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  21 title at 110:12 pieces 21+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  22 text at 112:13 pieces 22+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  23 text at 115:5 pieces 23+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  24 text at 116:20 speaker 24 tone "stern" pieces 24+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  25 text at 130:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 16 "wren"
+  26 text at 144:37 speaker 35 tone "warm" pieces 26+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  27 text at 145:43 speaker 38 tone "hurt" pieces 27+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  28 text at 146:17 speaker 39 pieces 28+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  29 text at 152:23 speaker 41 tone "disgusted" pieces 29+1 tags 0+0 notes 0+0 owner decl 23 "fish_smell"
+  30 title at 157:28 pieces 30+9 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
+  31 text at 161:22 speaker 51 tone "warm" pieces 39+1 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
+  32 title at 163:21 pieces 40+1 tags 0+0 notes 0+0 owner decl 26 "haggle"
+  33 text at 165:23 speaker 53 tone "sharp" pieces 41+9 tags 0+0 notes 0+0 owner decl 26 "haggle"
+  34 title at 169:8 pieces 50+1 tags 0+0 notes 0+0 owner decl 24 "counter"
+  35 text at 181:23 speaker 56 tone "disgusted" pieces 51+1 tags 0+0 notes 0+0 owner decl 28 "shoo"
+  36 text at 193:5 pieces 52+1 tags 0+0 notes 0+0 owner decl 29 "oskar"
+  37 text at 204:42 speaker 65 tone "booming" pieces 53+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  38 text at 205:46 speaker 68 tone "sulking" pieces 54+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  39 text at 206:28 speaker 69 tone "booming" pieces 55+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  40 text at 212:23 speaker 71 tone "laughing" pieces 56+1 tags 0+0 notes 0+0 owner decl 35 "pepper_nose"
+  41 title at 217:29 pieces 57+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
+  42 text at 221:16 speaker 77 pieces 58+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
+  43 title at 223:8 pieces 59+1 tags 0+0 notes 0+0 owner decl 36 "counter"
+  44 text at 238:22 speaker 80 tone "booming" pieces 60+1 tags 0+0 notes 0+0 owner decl 39 "fresh"
+  45 text at 243:23 speaker 83 tone "laughing" pieces 61+1 tags 0+0 notes 0+0 owner decl 40 "cod"
+  46 text at 248:22 speaker 86 tone "sulking" pieces 62+1 tags 0+0 notes 0+0 owner decl 41 "sulk"
+  47 text at 259:5 pieces 63+1 tags 0+0 notes 0+1 owner decl 42 "hilde"
+  48 text at 270:19 speaker 89 tone "warm" pieces 64+7 tags 0+0 notes 0+0 owner decl 46 "hello"
+  49 title at 275:15 pieces 71+1 tags 0+0 notes 0+0 owner decl 48 "gossip"
+  50 text at 276:22 speaker 90 tone "dry" pieces 72+7 tags 0+0 notes 0+0 owner decl 48 "gossip"
+  51 title at 278:14 pieces 79+1 tags 0+0 notes 0+0 owner decl 47 "counter"
+  52 text at 282:23 speaker 95 tone "warm" pieces 80+1 tags 0+0 notes 0+0 owner decl 47 "counter"
+  53 title at 284:8 pieces 81+1 tags 0+0 notes 0+0 owner decl 47 "counter"
 message pieces 82
   0 text "The market was all noise: carts, gulls and a hundred bargains at once."
   1 text "A boy ran past with a crate of onions."

@@ -461,56 +461,56 @@ answer areas 0
 story tags 0
 story notes 0
 messages 50
-  0 text at 67:16 pieces 0+1 tags 0+0 notes 0+0
-  1 text at 68:11 pieces 1+7 tags 0+0 notes 0+0
-  2 text at 83:23 pieces 8+1 tags 0+0 notes 0+0
-  3 text at 90:20 pieces 9+7 tags 0+0 notes 0+0
-  4 text at 105:5 pieces 16+19 tags 0+0 notes 0+0
-  5 text at 139:5 pieces 35+5 tags 6+1 notes 0+0
-  6 tag at 140:5 pieces 40+1 tags 0+0 notes 0+0
-  7 text at 141:18 pieces 41+4 tags 0+0 notes 0+0
-  8 text at 142:33 pieces 45+1 tags 0+0 notes 0+0
-  9 text at 143:11 pieces 46+4 tags 0+0 notes 0+0
-  10 text at 144:16 pieces 50+1 tags 0+0 notes 0+0
-  11 text at 145:11 pieces 51+1 tags 0+0 notes 0+0
-  12 text at 146:11 pieces 52+1 tags 0+0 notes 0+0
-  13 text at 149:15 pieces 53+1 tags 0+0 notes 0+0
-  14 text at 186:15 pieces 54+3 tags 15+1 notes 0+0
-  15 tag at 187:5 pieces 57+3 tags 0+0 notes 0+0
-  16 text at 188:11 pieces 60+3 tags 17+1 notes 0+0
-  17 tag at 189:5 pieces 63+3 tags 0+0 notes 0+0
-  18 text at 190:11 pieces 66+3 tags 19+1 notes 0+0
-  19 tag at 191:5 pieces 69+3 tags 0+0 notes 0+0
-  20 text at 203:5 pieces 72+5 tags 0+0 notes 0+0
-  21 title at 207:13 pieces 77+1 tags 0+0 notes 0+0
-  22 text at 212:9 pieces 78+4 tags 0+0 notes 0+0
-  23 title at 215:21 pieces 82+1 tags 0+0 notes 0+0
-  24 text at 218:9 pieces 83+4 tags 0+0 notes 0+0
-  25 title at 222:8 pieces 87+6 tags 0+0 notes 0+0
-  26 text at 229:9 pieces 93+3 tags 27+1 notes 0+0
-  27 tag at 230:9 pieces 96+3 tags 0+0 notes 0+0
-  28 title at 234:13 pieces 99+4 tags 0+0 notes 0+0
-  29 text at 236:9 pieces 103+3 tags 0+0 notes 0+0
-  30 title at 240:14 pieces 106+1 tags 0+0 notes 0+0
-  31 text at 241:17 pieces 107+1 tags 0+0 notes 0+0
-  32 text at 242:15 pieces 108+1 tags 0+0 notes 0+0
-  33 text at 250:5 pieces 109+1 tags 0+0 notes 0+0
-  34 text at 252:12 pieces 110+1 tags 0+0 notes 0+0
-  35 text at 261:5 pieces 111+3 tags 36+1 notes 0+0
-  36 tag at 262:5 pieces 114+1 tags 0+0 notes 0+0
-  37 text at 263:21 pieces 115+1 tags 0+0 notes 0+0
-  38 text at 264:25 pieces 116+1 tags 0+0 notes 0+0
-  39 text at 265:26 pieces 117+1 tags 0+0 notes 0+0
-  40 text at 266:11 pieces 118+4 tags 0+0 notes 0+0
-  41 text at 267:21 pieces 122+4 tags 0+0 notes 0+0
-  42 text at 268:11 pieces 126+1 tags 0+0 notes 0+0
-  43 text at 272:15 pieces 127+1 tags 0+0 notes 0+0
-  44 text at 291:5 pieces 128+4 tags 0+0 notes 0+0
-  45 text at 292:5 pieces 132+7 tags 0+0 notes 0+0
-  46 text at 295:38 pieces 139+4 tags 0+0 notes 0+0
-  47 text at 296:11 pieces 143+1 tags 0+0 notes 0+0
-  48 text at 302:5 pieces 144+4 tags 0+0 notes 0+0
-  49 text at 307:5 pieces 148+4 tags 0+0 notes 0+0
+  0 text at 67:16 pieces 0+1 tags 0+0 notes 0+0 owner decl 21 "coin_text"
+  1 text at 68:11 pieces 1+7 tags 0+0 notes 0+0 owner decl 21 "coin_text"
+  2 text at 83:23 pieces 8+1 tags 0+0 notes 0+0 owner decl 29 "stall_name"
+  3 text at 90:20 pieces 9+7 tags 0+0 notes 0+0 owner decl 32 "summary"
+  4 text at 105:5 pieces 16+19 tags 0+0 notes 0+0 owner decl 35 "weigh"
+  5 text at 139:5 pieces 35+5 tags 6+1 notes 0+0 owner decl 41 "bell"
+  6 tag at 140:5 pieces 40+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  7 text at 141:18 pieces 41+4 tags 0+0 notes 0+0 owner decl 41 "bell"
+  8 text at 142:33 pieces 45+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  9 text at 143:11 pieces 46+4 tags 0+0 notes 0+0 owner decl 41 "bell"
+  10 text at 144:16 pieces 50+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  11 text at 145:11 pieces 51+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  12 text at 146:11 pieces 52+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  13 text at 149:15 pieces 53+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  14 text at 186:15 pieces 54+3 tags 15+1 notes 0+0 owner decl 51 "greet"
+  15 tag at 187:5 pieces 57+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  16 text at 188:11 pieces 60+3 tags 17+1 notes 0+0 owner decl 51 "greet"
+  17 tag at 189:5 pieces 63+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  18 text at 190:11 pieces 66+3 tags 19+1 notes 0+0 owner decl 51 "greet"
+  19 tag at 191:5 pieces 69+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  20 text at 203:5 pieces 72+5 tags 0+0 notes 0+0 owner decl 52 "talk"
+  21 title at 207:13 pieces 77+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  22 text at 212:9 pieces 78+4 tags 0+0 notes 0+0 owner decl 52 "talk"
+  23 title at 215:21 pieces 82+1 tags 0+0 notes 0+0 owner decl 53 "haggled"
+  24 text at 218:9 pieces 83+4 tags 0+0 notes 0+0 owner decl 53 "haggled"
+  25 title at 222:8 pieces 87+6 tags 0+0 notes 0+0 owner decl 52 "talk"
+  26 text at 229:9 pieces 93+3 tags 27+1 notes 0+0 owner decl 52 "talk"
+  27 tag at 230:9 pieces 96+3 tags 0+0 notes 0+0 owner decl 52 "talk"
+  28 title at 234:13 pieces 99+4 tags 0+0 notes 0+0 owner decl 52 "talk"
+  29 text at 236:9 pieces 103+3 tags 0+0 notes 0+0 owner decl 52 "talk"
+  30 title at 240:14 pieces 106+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  31 text at 241:17 pieces 107+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  32 text at 242:15 pieces 108+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  33 text at 250:5 pieces 109+1 tags 0+0 notes 0+0 owner decl 55 "crate"
+  34 text at 252:12 pieces 110+1 tags 0+0 notes 0+0 owner decl 55 "crate"
+  35 text at 261:5 pieces 111+3 tags 36+1 notes 0+0 owner decl 57 "tally"
+  36 tag at 262:5 pieces 114+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  37 text at 263:21 pieces 115+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  38 text at 264:25 pieces 116+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  39 text at 265:26 pieces 117+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  40 text at 266:11 pieces 118+4 tags 0+0 notes 0+0 owner decl 57 "tally"
+  41 text at 267:21 pieces 122+4 tags 0+0 notes 0+0 owner decl 57 "tally"
+  42 text at 268:11 pieces 126+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  43 text at 272:15 pieces 127+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  44 text at 291:5 pieces 128+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  45 text at 292:5 pieces 132+7 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  46 text at 295:38 pieces 139+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  47 text at 296:11 pieces 143+1 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  48 text at 302:5 pieces 144+4 tags 0+0 notes 0+0 owner decl 60 "fair_ending"
+  49 text at 307:5 pieces 148+4 tags 0+0 notes 0+0 owner decl 61 "poor_ending"
 message pieces 152
   0 text "no coins"
   1 form_builtin @plural 1 code 22+1

@@ -697,8 +697,8 @@ test "the messages' faults: kinds, speakers, tones, tags, notes and pieces" {
     _ = try load(image);
     const speaker = @backingInt(spoken.speaker);
     const tone = @backingInt(spoken.tone);
-    // A message's words: kind, position, speaker, tone, pieces, tags, notes; a piece's:
-    // kind, text, code, built-in.
+    // A message's words: kind, position, speaker, tone, pieces, tags, notes, owner; a
+    // piece's: kind, text, code, built-in.
     try expect_table_faults(image, &.{
         .{ .table = .messages, .record = 0, .word = 0, .value = 3 }, // an unknown kind
         .{ .table = .messages, .record = 0, .word = 1, .value = 0xffff_ffff }, // no position
@@ -710,6 +710,8 @@ test "the messages' faults: kinds, speakers, tones, tags, notes and pieces" {
         .{ .table = .messages, .record = 1, .word = 7, .value = 2 }, // a title as a tag
         .{ .table = .messages, .record = 1, .word = 4, .value = 2 }, // pieces not following
         .{ .table = .messages, .record = 1, .word = 8, .value = 1 }, // notes not following
+        .{ .table = .messages, .record = 1, .word = 10, .value = 99 }, // past the declarations
+        .{ .table = .messages, .record = 1, .word = 10, .value = 1 }, // an area's line
         .{ .table = .message_pieces, .record = 7, .word = 0, .value = 8 }, // an unknown kind
         .{ .table = .message_pieces, .record = 3, .word = 0, .value = 5 }, // a choice in {1}
         .{ .table = .message_pieces, .record = 3, .word = 0, .value = 7 }, // glue before the end

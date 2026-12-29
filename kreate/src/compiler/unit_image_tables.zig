@@ -548,6 +548,7 @@ fn check_messages(unit: *const Unit) Fault!void {
         if (spoken and message.kind_of() != .text) return error.InvalidMessage;
         if (!refers(unit, message.speaker, &.{.speaker}, true)) return error.InvalidMessage;
         if (!spoken and message.tone != unit_module.empty_string) return error.InvalidMessage;
+        if (!is_owner(unit, message.owner)) return error.InvalidMessage;
         const tags = message.tags;
         if (tags.count > 0) {
             if (message.kind_of() == .tag or tags.start != index + 1) return error.InvalidMessage;
@@ -565,6 +566,16 @@ fn check_messages(unit: *const Unit) Fault!void {
         return error.InvalidMessage;
     }
     if (!follow(Message, tables.messages, "notes", tables.notes.len)) return error.InvalidMessage;
+}
+
+/// Whether `owner` is a declaration that a line may be of, or `none`.
+fn is_owner(unit: *const Unit, owner: DeclarationIndex) bool {
+    if (owner.is_none()) return true;
+    if (owner.to_int() >= unit.declarations.len) return false;
+    return switch (unit.declarations[owner.to_int()].kind_of()) {
+        .function, .routine, .character, .cue, .option => true,
+        else => false,
+    };
 }
 
 /// One message's pieces: each one's fields, and their nesting.

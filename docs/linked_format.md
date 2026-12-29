@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 11
+## Format, version 12
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,7 +42,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 11 |
+| 8 | format version | 12 |
 | 12 | endianness word | `0x01020304` |
 | 16 | sections count | 49 |
 | 20 | reserved | 0 |
