@@ -8,6 +8,7 @@ does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYL
 |---|---|---|
 | `kreate_data` | decodes one Ziggy document into a type the caller declares, checked against its schema | §3.6, §11.3.4 |
 | `compiler` | imports a story's files and links them (a stub until M2) | §13.2 |
+| `kreate` | a story a Zig core plays, linked at run time (`kreate.link`) or embedded (`kreate.addStory` in its build.zig), with typed bindings | §11.3, §11.4.2 |
 | `runtime` | plays a linked story (a stub until M4) | §8, §11 |
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.

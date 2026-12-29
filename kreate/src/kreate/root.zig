@@ -18,6 +18,11 @@ pub const link = link_module.link;
 pub const alignment_max = link_module.alignment_max;
 pub const link_memory_bytes_before_link = link_module.memory_bytes_before_link;
 const link_module = @import("link.zig");
+/// Loads a linked story from an image `kreate build` wrote, in `load_memory_bytes` bytes of
+/// memory. `load_trusted` checks less in a release build: for the image this build embeds.
+pub const load = compiler.linked_image.load;
+pub const load_trusted = compiler.linked_image.load_trusted;
+pub const load_memory_bytes = compiler.linked_image.load_memory_bytes;
 /// What the file `kreate bind --zig` writes is made of (§11.3.3).
 pub const bindings = @import("bindings.zig");
 pub const state = @import("state.zig");

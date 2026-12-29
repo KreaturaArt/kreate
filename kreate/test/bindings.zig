@@ -1,39 +1,33 @@
-//! The samples' bindings as `kreate bind --zig` writes them (spec §11.3.3): build.zig runs
-//! the command on each and gives its file here as a module, so each compiles, and binds the
-//! story it was written from. `samples/story` has none: its `give(what)` has no type
-//! (src/cli/bind_test.zig).
+//! The samples as `kreate.addStory` gives them to a Zig core (spec §11.3.3, §11.4.2):
+//! build.zig makes a module of each, its bindings and its linked story, embedded. So each
+//! compiles, and binds the story it was written from. `samples/story` has none: its
+//! `give(what)` has no type (src/cli/bind_test.zig).
 
 const std = @import("std");
 const testing = std.testing;
-const compiler = @import("compiler");
 const kreate = @import("kreate");
 const cardgame = @import("cardgame-workflow");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
 const samples = .{
-    .{ "00_showcase.krt", @import("00_showcase") },
-    .{ "01_last_ferry.krt", @import("01_last_ferry") },
-    .{ "02_market_days/02_market_days.krt", @import("02_market_days") },
-    .{ "03_lighthouse_night/03_lighthouse_night.krt", @import("03_lighthouse_night") },
-    .{ "cabin", @import("cabin") },
-    .{ "stair", @import("stair") },
-    .{ "road", @import("road") },
-    .{ "cardgame-workflow", cardgame },
+    @import("00_showcase"),
+    @import("01_last_ferry"),
+    @import("02_market_days"),
+    @import("03_lighthouse_night"),
+    @import("cabin"),
+    @import("stair"),
+    @import("road"),
+    cardgame,
 };
 
-fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const kreate.Linked {
-    var folder = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
-    defer folder.close(testing.io);
-    const files = try compiler.story_walk.walk(testing.io, arena, folder, path);
-    var needed = kreate.link_memory_bytes_before_link(files);
-    // The first try sizes the link's own memory.
-    for (0..2) |_| {
-        const memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
-        const linking = kreate.link(files, memory, &needed) catch continue;
-        return linking.linked orelse error.TestUnexpectedResult;
-    }
-    unreachable;
+/// The linked story `story`'s module embeds, loaded.
+fn load_embedded(arena: std.mem.Allocator, comptime story: type) !*const kreate.Linked {
+    const image = story.image();
+    const bytes: usize = @intCast(try kreate.load_memory_bytes(image));
+    const linked = try arena.create(kreate.Linked);
+    linked.* = try kreate.load_trusted(image, try arena.alignedAlloc(u8, alignment, bytes));
+    return linked;
 }
 
 fn memory_of(
@@ -48,9 +42,8 @@ test "each sample's bindings compile and bind the story they were written from" 
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    inline for (samples) |sample| {
-        const path, const story = sample;
-        const linked = try link_sample(arena, path);
+    inline for (samples) |story| {
+        const linked = try load_embedded(arena, story);
         var game: u32 = 0;
         const Bound = story.Bound(*u32, struct {});
         var bound: Bound = undefined;
@@ -91,7 +84,7 @@ test "card-game's core sends typed moments and hears typed outcomes" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try link_sample(arena, "cardgame-workflow");
+    const linked = try load_embedded(arena, cardgame);
     var game: Game = .{};
     const bound = &game.story;
     try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));

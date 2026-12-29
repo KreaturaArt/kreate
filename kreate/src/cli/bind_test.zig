@@ -86,7 +86,12 @@ const expected =
     \\//! writes it anew: don't edit it, and don't check it in.
     \\
     \\const std = @import("std");
-    \\const kreate = @import("kreate");
+    \\pub const kreate = @import("kreate");
+    \\
+    \\/// The linked story, as `kreate.addStory` embeds it, for `kreate.load`.
+    \\pub fn image() []const u8 {
+    \\    return @embedFile("linked_story");
+    \\}
     \\
     \\pub const Animal = enum {
     \\    moth,

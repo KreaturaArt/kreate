@@ -75,10 +75,12 @@ pub fn build(b: *std.Build) void {
         // `core` and `cli` are internal: the other parts and the command import them,
         // packages that depend on kreate don't.
         const internal = std.mem.eql(u8, part.name, "core") or std.mem.eql(u8, part.name, "cli");
+        // Without a target of its own, each takes the one of the program that imports it: a
+        // core built for another machine shares this package with the command run here.
         const module = if (internal)
-            b.createModule(.{ .root_source_file = b.path(part.root), .target = target })
+            b.createModule(.{ .root_source_file = b.path(part.root) })
         else
-            b.addModule(part.name, .{ .root_source_file = b.path(part.root), .target = target });
+            b.addModule(part.name, .{ .root_source_file = b.path(part.root) });
         for (part.imports) |name| module.addImport(name, modules[part_index(name)]);
         modules[index] = module;
         test_step.dependOn(add_test(b, part, modules[0..index], target, optimize, test_filters));
@@ -99,6 +101,8 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Run the kreate command").dependOn(&run.step);
 
+    // A game that depends on kreate needs none of its checks, nor what they would fetch.
+    if (!b.isRoot()) return;
     const steps = [_]*std.Build.Step{ test_step, test_safe_step };
     for (steps, [_]std.builtin.OptimizeMode{ optimize, .safe }) |step, mode| {
         step.dependOn(add_bindings_test(b, exe, &modules, target, mode, test_filters));
@@ -106,6 +110,62 @@ pub fn build(b: *std.Build) void {
 
     const tests: [2]*std.Build.Step = .{ test_step, test_safe_step };
     add_checks(b, &tests, modules[part_index("compiler")], target, optimize, test_filters);
+}
+
+/// A story for `addStory`.
+pub const StoryOptions = struct {
+    /// The story's folder, which holds its `story.krt`.
+    root: std.Build.LazyPath,
+    /// Passed to `kreate build` (spec §11.4.1): for a release build.
+    strict: bool = false,
+};
+
+/// The files of a story (spec §3.1): what a change of reruns the steps below.
+const story_extensions = [_][]const u8{ ".krt", ".ziggy", ".ziggy-schema" };
+
+/// For the build.zig of a Zig core that depends on kreate (spec §11.4.2): a module of the
+/// story at `options.root`, its bindings with the linked story embedded (`image()`). Both
+/// are written by this package's `kreate` into the build cache, and again when a file of the
+/// story changes, comes or goes. The core imports kreate through it (`story.kreate`), or as
+/// `b.dependency("kreate", .{}).module("kreate")`.
+pub fn addStory(b: *std.Build, options: StoryOptions) *std.Build.Module {
+    const package = b.dependencyFromBuildZig(@This(), .{});
+    const story = copy_stories(b, options.root);
+    const kreate = package.module("kreate");
+    return add_story_module(b, package.artifact("kreate"), kreate, story, options.strict);
+}
+
+/// `folder`'s story files copied to a path named by what they hold: a command that is given
+/// the path runs again when any of them changes.
+fn copy_stories(b: *std.Build, folder: std.Build.LazyPath) std.Build.LazyPath {
+    return b.addWriteFiles().addCopyDirectory(folder, "story", .{
+        .include_extensions = &story_extensions,
+    });
+}
+
+/// The module of the story at `story`, a folder or a script in a copied folder.
+fn add_story_module(
+    b: *std.Build,
+    exe: *std.Build.Step.Compile,
+    kreate: *std.Build.Module,
+    story: std.Build.LazyPath,
+    strict: bool,
+) *std.Build.Module {
+    const link = b.addRunArtifact(exe);
+    link.addArg("build");
+    if (strict) link.addArg("--strict");
+    link.addDirectoryArg(story);
+    link.addArg("-o");
+    const image = link.addOutputFileArg("story.kreate");
+
+    const bind = b.addRunArtifact(exe);
+    bind.addArgs(&.{ "bind", "--zig" });
+    bind.addDirectoryArg(story);
+    bind.addArg("-o");
+    const module = b.createModule(.{ .root_source_file = bind.addOutputFileArg("story.zig") });
+    module.addImport("kreate", kreate);
+    module.addAnonymousImport("linked_story", .{ .root_source_file = image });
+    return module;
 }
 
 /// The samples whose bindings a Zig core can have, and their modules in test/bindings.zig.
@@ -120,7 +180,7 @@ const bound_samples = [_]struct { path: []const u8, name: []const u8 }{
     .{ .path = "cardgame-workflow", .name = "cardgame-workflow" },
 };
 
-/// test/bindings.zig, with a module per sample: the file `kreate bind --zig` writes for it.
+/// test/bindings.zig, with a module per sample, as `addStory` makes them.
 fn add_bindings_test(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -134,19 +194,14 @@ fn add_bindings_test(
         .target = target,
         .optimize = optimize,
     });
-    for ([_][]const u8{ "runtime", "compiler", "kreate" }) |name| {
+    for ([_][]const u8{ "runtime", "kreate" }) |name| {
         module.addImport(name, modules[part_index(name)]);
     }
+    const samples = copy_stories(b, b.path("../samples"));
+    const kreate = modules[part_index("kreate")];
     for (bound_samples) |sample| {
-        const bind = b.addRunArtifact(exe);
-        // It reads the sample's files, which the build cache doesn't track.
-        bind.has_side_effects = true;
-        bind.setCwd(b.path("../samples"));
-        bind.addArgs(&.{ "bind", "--zig", sample.path, "-o" });
-        const file = bind.addOutputFileArg(b.fmt("{s}.zig", .{sample.name}));
-        const bindings = b.createModule(.{ .root_source_file = file });
-        bindings.addImport("kreate", modules[part_index("kreate")]);
-        module.addImport(sample.name, bindings);
+        const story = samples.path(b, sample.path);
+        module.addImport(sample.name, add_story_module(b, exe, kreate, story, true));
     }
     const tests = b.addTest(.{ .name = "bindings", .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);

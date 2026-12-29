@@ -2032,9 +2032,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test` and `kreate lines --check` as they are.
 2. **Zig builds.** The kreate package gives `build.zig` one step,
-   `kreate.addStory(b, .{ .root = "story", .strict = optimize != .Debug })`: it runs
+   `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
    `kreate build` and `kreate bind --zig` into the build cache and gives the core a module
-   with the linked story and the bindings. The bindings are never checked in, so they can't
+   with the linked story and the bindings, and runs again when a file of the story folder
+   changes, comes or goes. The module is the bindings' file: `story.image()` is the embedded
+   story, for `kreate.load_trusted`, and `story.kreate` is kreate. The bindings are never checked in, so they can't
    go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
    files (§11.3.7), so a release build that embeds it plays as a dev build that links at run
    time; the package's own tests check that for every sample, with equal state hashes after

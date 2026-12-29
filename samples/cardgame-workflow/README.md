@@ -68,10 +68,14 @@ game/
    ```zig
    const story = kreate.addStory(b, .{
        .root = b.path("story"),
-       .strict = optimize != .Debug,
+       .strict = optimize != .debug,
    });
    core.root_module.addImport("story", story);
    ```
+
+   Here `kreate` is `@import("kreate")`, the package in `build.zig.zon`. A changed,
+   new or deleted file in `story/` builds the story again, and a story that doesn't
+   link fails `zig build` with its diagnostics.
 
 3. Pin the tools in `mise.toml` (`zig`, `kreate`, and `ziggy` 0.3.0), so everyone
    runs the same versions.
@@ -119,7 +123,9 @@ pub const Host = struct {
 ```
 
 The core keeps the story as a field, `story: story.Bound(*Game, Host)`, and makes it
-in place with `game.story.init(game, linked, memory)`.
+in place with `game.story.init(game, linked, memory)`. A release loads `linked` from
+the embedded story, `kreate.load_trusted(story.image(), …)`, with `story.kreate` as
+`kreate`; its memory is as long as `kreate.load_memory_bytes` says.
 
 The core reads data in two ways, both with kreate's own Ziggy reader, so the core
 and the story never read the same bytes differently (§11.3.4). The `Host` above reads

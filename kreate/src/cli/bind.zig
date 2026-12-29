@@ -32,7 +32,7 @@ const none = std.math.maxInt(u32);
 /// The names the written file takes for itself: no story enum may have one.
 const taken = [_][]const u8{
     "std",      "kreate", "names", "story", "Level", "HappenEvent",
-    "DataFile", "data",   "Bound",
+    "DataFile", "data",   "Bound", "image",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [-o FILE]\n";
@@ -136,7 +136,12 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\//! writes it anew: don't edit it, and don't check it in.
         \\
         \\const std = @import("std");
-        \\const kreate = @import("kreate");
+        \\pub const kreate = @import("kreate");
+        \\
+        \\/// The linked story, as `kreate.addStory` embeds it, for `kreate.load`.
+        \\pub fn image() []const u8 {
+        \\    return @embedFile("linked_story");
+        \\}
         \\
         \\
     );
