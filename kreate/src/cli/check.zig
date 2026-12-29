@@ -4,6 +4,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
@@ -17,6 +18,12 @@ pub fn check(context: *const Context, arguments: []const []const u8) Status {
     }
     const path = if (arguments.len == 1) arguments[0] else ".";
     const linking = story.read_and_link(context, path) orelse return .failed;
+    return write_information(context, &linking);
+}
+
+/// The information list of a story that linked, on `context.out`.
+pub fn write_information(context: *const Context, linking: *const kreate.Linking) Status {
+    assert(!linking.failed());
     const linked = linking.linked.?;
     const marks = context.arena.alloc(u8, linked.tree.declarations.len) catch
         return out_of_memory(context);

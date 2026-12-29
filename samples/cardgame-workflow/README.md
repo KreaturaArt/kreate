@@ -10,7 +10,7 @@ the core picks events. In a fight, the player plays against Hollis, a chandler w
 keeps the table and comments on every sacrifice. Candles are the player's lives.
 
 kreate's own tests play this sample and run its story tests. `kreate init`,
-`check`, `build`, `bind` and `test` exist; `play`, `watch`, `lines`, `export` and
+`check`, `build`, `bind`, `test` and `watch` exist; `play`, `lines`, `export` and
 `import` don't yet: what the text says of them is what the spec describes.
 
 ## 1. Who owns what

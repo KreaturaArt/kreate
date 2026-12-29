@@ -100,6 +100,7 @@ fn run_test(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []cons
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = cwd,
         .out = &out,
         .err = &err,

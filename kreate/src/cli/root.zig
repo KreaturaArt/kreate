@@ -4,6 +4,7 @@
 //!
 //! A command reads a story's files into an arena the process frees at exit, sizes the link
 //! from them and reserves its memory once (`kreate.link`); nothing allocates after that.
+//! `watch` runs until it is stopped: it links each save in the memory of the one before.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -12,6 +13,7 @@ const check_module = @import("check.zig");
 const build_module = @import("build.zig");
 const bind_module = @import("bind.zig");
 const test_module = @import("test.zig");
+const watch_module = @import("watch.zig");
 
 pub const Context = @import("context.zig").Context;
 pub const init = init_module.init;
@@ -19,6 +21,7 @@ pub const check = check_module.check;
 pub const build = build_module.build;
 pub const bind = bind_module.bind;
 pub const run_tests = test_module.run_tests;
+pub const watch = watch_module.watch;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
 /// a command line kreate doesn't take.
@@ -35,12 +38,13 @@ const usage =
     \\  bind --zig [DIR] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
+    \\  watch [DIR]               check after every save, until it is stopped
     \\
 ;
 
 /// The commands of §11.4.1 this build doesn't have yet.
 const later = [_][]const u8{
-    "play", "watch", "lines", "export", "import", "preview",
+    "play", "lines", "export", "import", "preview",
 };
 
 /// Runs the command `arguments` name, the program's name left out.
@@ -55,6 +59,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "build")) return build(context, arguments[1..]);
     if (std.mem.eql(u8, command, "bind")) return bind(context, arguments[1..]);
     if (std.mem.eql(u8, command, "test")) return run_tests(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "watch")) return watch(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
         return .ok;
@@ -86,6 +91,8 @@ test {
     _ = @import("krtest_run.zig");
     _ = @import("krtest_expect.zig");
     _ = @import("test_test.zig");
+    _ = watch_module;
+    _ = @import("watch_test.zig");
 }
 
 test "a command line kreate doesn't take says how to use it" {
@@ -96,6 +103,7 @@ test "a command line kreate doesn't take says how to use it" {
     const context: Context = .{
         .io = std.testing.io,
         .arena = std.testing.allocator,
+        .gpa = std.testing.allocator,
         .cwd = std.Io.Dir.cwd(),
         .out = &out,
         .err = &err,

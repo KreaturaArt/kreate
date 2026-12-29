@@ -22,6 +22,7 @@ fn expect_run(
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = cwd,
         .out = &out,
         .err = &err,

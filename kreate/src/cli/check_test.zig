@@ -18,6 +18,7 @@ fn run_check(arena: std.mem.Allocator, cwd: std.Io.Dir, path: []const u8) Ran {
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = cwd,
         .out = &out,
         .err = &err,

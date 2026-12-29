@@ -6,6 +6,7 @@ const compiler = @import("compiler");
 const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
 
+const File = compiler.story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
 /// The story at `path`, linked, or null when it can't be read or doesn't link: then the
@@ -17,6 +18,14 @@ pub fn read_and_link(context: *const Context, path: []const u8) ?kreate.Linking 
         report_walk(context, path, failure);
         return null;
     };
+    return link_files(context, path, files);
+}
+
+/// The story of `files`, read from `path`, linked in `context.arena`; null, its diagnostics
+/// written to `context.err`, when it doesn't link.
+pub fn link_files(context: *const Context, path: []const u8, files: []const File) ?kreate.Linking {
+    assert(path.len > 0);
+    assert(files.len > 0);
     var needed: u64 = kreate.link_memory_bytes_before_link(files);
     // The first try sizes the link's own memory, the second links.
     for (0..2) |_| {
@@ -36,7 +45,8 @@ pub fn read_and_link(context: *const Context, path: []const u8) ?kreate.Linking 
     unreachable;
 }
 
-fn report_walk(
+/// Says on `context.err` why the story at `path` can't be read.
+pub fn report_walk(
     context: *const Context,
     path: []const u8,
     failure: compiler.story_walk.Error,

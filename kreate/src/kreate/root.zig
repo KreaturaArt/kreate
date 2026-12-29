@@ -28,6 +28,8 @@ pub const load_memory_bytes = compiler.linked_image.load_memory_bytes;
 pub const bindings = @import("bindings.zig");
 /// A story's files as they are saved, for a dev build that links its story itself (§11.3.7).
 pub const Watcher = @import("watcher.zig").Watcher;
+pub const WatcherChange = @import("watcher.zig").Change;
+pub const WatcherError = @import("watcher.zig").Error;
 pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");

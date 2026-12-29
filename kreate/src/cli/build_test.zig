@@ -17,6 +17,7 @@ fn run_build(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []con
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = cwd,
         .out = &out,
         .err = &err,

@@ -49,7 +49,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Samples | Four ink stories rewritten in kreate and two card-game stories with Ziggy data, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
-| Compiler and runtime (Zig) | Checks, links, tests and plays stories; side cues, `kreate play` and `watch`, and translation are to come |
+| Compiler and runtime (Zig) | Checks, links, tests and plays stories; side cues, `kreate play`, and translation are to come |
 | Godot plugin | Designed (spec §12), not started |
 
 ## A taste of kreate

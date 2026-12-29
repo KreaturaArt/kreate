@@ -194,6 +194,7 @@ test "every sample's story tests check clean against their story" {
     const context: cli.Context = .{
         .io = io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = samples,
         .out = &err,
         .err = &err,

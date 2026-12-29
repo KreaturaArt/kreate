@@ -199,6 +199,7 @@ fn run(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []const u8)
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
+        .gpa = testing.allocator,
         .cwd = cwd,
         .out = &out.writer,
         .err = &err.writer,

@@ -15,6 +15,7 @@ pub fn main(init: std.process.Init) !void {
     const context: cli.Context = .{
         .io = init.io,
         .arena = arena,
+        .gpa = init.gpa,
         .cwd = std.Io.Dir.cwd(),
         .out = &out_writer.interface,
         .err = &err_writer.interface,
