@@ -83,6 +83,9 @@ pub const data_overlays_per_language_max: u32 = 256;
 pub const translation_units_max: u32 = 262_144;
 /// Entries of the lock file's lines, and of its declarations: the retired ones too (§10.2).
 pub const lock_entries_max: u32 = 1_048_576;
+/// New owners that hold one same text, past which it tells nothing of where a line moved
+/// (§10.2.3).
+pub const lock_owners_per_text_max: u32 = 1024;
 /// The lock file's size, in bytes (§10.2).
 pub const lock_file_bytes_max: u32 = 256 * 1024 * 1024;
 /// Cast members (§3.7.2).

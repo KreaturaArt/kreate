@@ -1876,17 +1876,23 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    template with context). IDs never appear in the source and never come from position. The
    fingerprint is the low 32 bits of Wyhash, seed 0, over the text as written, a plural's forms
    with a zero byte between them, as eight hex digits. An empty text has no ID: there is nothing
-   to translate.
+   to translate. An ID is worked out from its owner's path and its text, and again while the lock
+   file has or had it, so two branches that add the same line give it the same ID.
 2. Matching is a line diff per owner (cue, option, character, function, routine; for data, the
    struct or map entry that holds the field, `cards.moth`): an unchanged or moved line keeps its
    ID; so does a line edited in place, which is reported as *changed*; anything else is new; a
-   retired ID never returns. The elements of an array have no names, so the texts in them belong
+   retired ID never returns, not for the same text either. A line is edited in place when,
+   between two lines that kept their order, as many texts are new as are gone: each takes the ID
+   at its place. With more of the one than of the other, nothing tells which line became which,
+   and all of them are new or retired. The elements of an array have no names, so the texts in them belong
    to the array (`map.events.ferry.endings`), and one that moves within it keeps its ID. A key
    that isn't an identifier is quoted as a name is: `cast.@"harbour.wren"`. The story's own tags
    belong to the story, whose path is empty.
 3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
    owner whose path is gone, and a new owner holding at least half of its lines (by
-   fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
+   fingerprint) in the same run, is a **move**: the new owner keeps the IDs. Of several new
+   owners it is the one that holds the most, then the one whose path ends with the same names.
+   Two owners that became one give it both their lines.
 4. The lines of an unnamed option belong to its cue, also inside an `ask`, and also when the
    `ask` stands in a named option's rows.
 5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum
@@ -1894,7 +1900,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `item.Moment.fireworks`), kind, handle (or the item name the game sends). The tools
    compare handles with the last run's entries, so a changed handle is reported against the
    scenes that still use it. An item of a Ziggy enum has no entry: the game reads its name
-   from the same schema. Built-in events have no entries. For every data file that has a
+   from the same schema. Built-in events have no entries. A character's ID is its name line's. A
+   prop, an item, or a character whose name line is empty, keeps its ID with its path, and under a
+   new path with its handle; one that is gone stays, retired. For every data file that has a
    language overlay, it keeps a fingerprint per source entry (`sources`), which marks grammar
    units fuzzy (§10.1.7).
 6. `kreate lines` must run before every commit that touches text. It prints what it did
@@ -1908,7 +1916,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    without a lock file isn't translated yet: every line is such a line, and a strict build takes it.
 7. **Branches.** The lock file's entries are sorted by owner path, then place, one per line, so
    two branches that add lines merge without a conflict. Where git still reports one,
-   `kreate lines --merge` resolves it by matching both sides again (rule 2).
+   `kreate lines --merge` resolves it by matching the merged story with both sides (rule 2): a
+   line keeps the ID of the side it is unchanged from, else the one it was edited from. An ID one
+   side retired stays with its line if the merged story still has it.
 8. **Mods.** `kreate lines --mod DIR` gives the data files and scripts of a mod folder IDs
    scoped to the mod (`mymod:K7Q2M`) and writes its own `.pot`; the mod's translations travel
    with it as catalogs (§3.6.9). Not built yet (§20.58).

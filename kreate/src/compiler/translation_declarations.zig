@@ -28,6 +28,8 @@ pub const Declaration = struct {
     /// name, which the game sends.
     handle: []const u8,
     at: Place,
+    /// A character's record in the linked story, else `none`.
+    character: u32 = none,
 };
 
 /// The declarations of `linked`, sorted by path.
@@ -35,7 +37,7 @@ pub fn collect(arena: Allocator, linked: *const Linked) Allocator.Error![]const 
     const tree = &linked.tree;
     const table: Table = .{ .linked = linked };
     var list: std.ArrayList(Declaration) = .empty;
-    for (linked.tables.characters) |character| {
+    for (linked.tables.characters, 0..) |character, record| {
         const declaration = character.declaration.to_int();
         const handle = if (character.actor == no_record)
             ""
@@ -46,6 +48,7 @@ pub fn collect(arena: Allocator, linked: *const Linked) Allocator.Error![]const 
             .kind = .character,
             .handle = handle,
             .at = table.declaration_place(declaration),
+            .character = @intCast(record),
         });
     }
     for (linked.tables.actors) |actor| {
