@@ -8,6 +8,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const limits = @import("core").limits;
+const line_heads = @import("line_heads.zig");
 const line_text = @import("line_text.zig");
 const unit_builtins = @import("unit_builtins.zig");
 
@@ -152,6 +153,61 @@ fn add_unescaped(
         }
         try text.append(arena, written[index]);
     }
+}
+
+/// The line of `forms`, one for each of a language's, in a plural of `head`: what `plural_of`
+/// took apart. All or none of them end in glue, which the line then has once.
+pub fn join(
+    arena: Allocator,
+    head: []const u8,
+    forms: []const line_heads.Line,
+) Allocator.Error![]const u8 {
+    assert(head.len > 0 and forms.len > 1);
+    var text: std.ArrayList(u8) = .empty;
+    try text.print(arena, "{{{s}:", .{head});
+    for (forms, 0..) |*form, index| {
+        assert(form.is_glued() == forms[0].is_glued());
+        try text.appendSlice(arena, if (index == 0) " " else " / ");
+        try add_escaped(arena, form, &text);
+    }
+    try text.append(arena, '}');
+    if (forms[0].is_glued()) {
+        // A choice's own spaces don't print, and those before glue do.
+        const is_spaced = for (forms) |*form| {
+            if (std.mem.endsWith(u8, form.source, " \\")) break true;
+        } else false;
+        try text.appendSlice(arena, if (is_spaced) " \\" else "\\");
+    }
+    return text.items;
+}
+
+/// `form` without its glue, as it stands in a choice: a `/` of its own text is escaped there.
+fn add_escaped(
+    arena: Allocator,
+    form: *const line_heads.Line,
+    text: *std.ArrayList(u8),
+) Allocator.Error!void {
+    var depth: u32 = 0;
+    // After the sigil.
+    var index: u32 = 1;
+    for (form.pieces) |piece| {
+        if (piece.tag == .close) depth -= 1;
+        if (piece.tag == .text and depth == 0) {
+            while (index < piece.end) : (index += 1) {
+                const byte = form.source[index];
+                if (byte == '/') try text.append(arena, '\\');
+                try text.append(arena, byte);
+                if (byte != '\\') continue;
+                index += 1;
+                try text.append(arena, form.source[index]);
+            }
+        } else if (piece.tag != .glue) {
+            try text.appendSlice(arena, form.source[index..piece.end]);
+            index = piece.end;
+        }
+        if (piece.tag == .expression_head or piece.tag == .form_head) depth += 1;
+    }
+    assert(depth == 0 and index <= form.source.len);
 }
 
 fn trim(text: []const u8) []const u8 {

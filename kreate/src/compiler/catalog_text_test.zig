@@ -3,6 +3,7 @@
 const std = @import("std");
 const testing = std.testing;
 const catalog_text = @import("catalog_text.zig");
+const line_heads = @import("line_heads.zig");
 
 fn expect_forms(text: []const u8, expected: ?[3][]const u8) !void {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
@@ -14,6 +15,21 @@ fn expect_forms(text: []const u8, expected: ?[3][]const u8) !void {
     try testing.expectEqualStrings(parts[0], found.head);
     try testing.expectEqualStrings(parts[1], found.forms[0]);
     try testing.expectEqualStrings(parts[2], found.forms[1]);
+    // Its forms make the line again: another one, that is the same two texts.
+    const arena = arena_state.allocator();
+    var lines: [catalog_text.forms_count]line_heads.Line = undefined;
+    for (&lines, found.forms) |*line, form| {
+        line.* = (try line_heads.scan(arena, form, .prose)).line;
+    }
+    const again = (try catalog_text.plural_of(
+        arena,
+        try catalog_text.join(arena, found.head, &lines),
+    )).?;
+    // A `/` outside of a choice is the same with an escape and without.
+    for (again.forms, found.forms) |form, before| try testing.expectEqualStrings(
+        try std.mem.replaceOwned(u8, arena, before, "\\/", "/"),
+        try std.mem.replaceOwned(u8, arena, form, "\\/", "/"),
+    );
 }
 
 test "a line with one plural is the whole line with each of its forms" {
@@ -29,6 +45,12 @@ test "a line with one plural is the whole line with each of its forms" {
     });
     try expect_forms("Gone{@plural(n): / {@em: s}}, {if a: {if b: c}}.", .{
         "@plural(n)", "Gone, {if a: {if b: c}}.", "Gone{@em: s}, {if a: {if b: c}}.",
+    });
+}
+
+test "spaces before glue print, so they stand after the plural" {
+    try expect_forms("{n} {@plural(n): hare / hares} \\", .{
+        "@plural(n)", "{n} hare \\", "{n} hares \\",
     });
 }
 

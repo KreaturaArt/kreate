@@ -165,7 +165,12 @@ test {
     _ = po;
     _ = po_read;
     _ = @import("po_test.zig");
+    _ = @import("po_plurals.zig");
+    _ = @import("po_plurals_test.zig");
     _ = @import("catalog_text_test.zig");
+    _ = @import("line_heads.zig");
+    _ = @import("translated_text.zig");
+    _ = @import("translated_text_test.zig");
     _ = @import("catalog_test.zig");
     _ = @import("printed_items_test.zig");
     _ = translation_units;
