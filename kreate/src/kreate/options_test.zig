@@ -354,6 +354,104 @@ test "an offered option's path: its own, or its cue's and its title's stand-in" 
     try testing.expectEqualStrings(expected, text.written());
 }
 
+/// The keys of the menu that `source`'s area `a` stops at, in the menu's order.
+fn offered_keys(arena: std.mem.Allocator, source: []const u8) ![]const u64 {
+    const story = try kreate_testing.story_from(arena, source, .unbound);
+    try testing.expectEqual(null, story.find_offered(0));
+    const heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("a").?, &.{}, &heap);
+    try testing.expectEqual(.menu, (try story.step()).end);
+    const keys = try arena.alloc(u64, story.offered().len);
+    for (story.offered(), keys, 0..) |offered, *key, place| {
+        key.* = offered.key;
+        try testing.expectEqual(@as(u32, @intCast(place)), story.find_offered(offered.key));
+    }
+    return keys;
+}
+
+test "§11.1.1: an offered option's key hashes its path, and an edit elsewhere keeps it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const before = try offered_keys(arena,
+        \\area a
+        \\    cue stall
+        \\        do haggled ? Haggle
+        \\        do ? Leave
+        \\        do ? Leave
+        \\            needs true
+        \\    end cue
+        \\end area
+        \\
+    );
+    // Pinned: a change here breaks every replay that holds a pick.
+    try testing.expectEqualSlices(u64, &.{
+        0xe9c3d7c492586f80,
+        0x3bd8472707c3e393,
+        0x56f85d07387703ef,
+    }, before);
+    try testing.expectEqual(std.hash.Wyhash.hash(0, "a.haggled"), before[0]);
+    // An option and a cue more, so that every record moves, the title reworded, and the
+    // named option in another cue.
+    const after = try offered_keys(arena,
+        \\area a
+        \\    cue never
+        \\        needs false
+        \\        do ? Look
+        \\    end cue
+        \\    cue stall
+        \\        do ? Leave
+        \\        do ? Walk away
+        \\        with counter
+        \\    end cue
+        \\    cue counter side
+        \\        do haggled ? Ask for less
+        \\    end cue
+        \\end area
+        \\
+    );
+    try testing.expectEqual(3, after.len);
+    // The unnamed option keeps its key with its title and cue, and loses it with its title.
+    try testing.expectEqual(before[1], after[0]);
+    try testing.expect(std.mem.findScalar(u64, before, after[1]) == null);
+    try testing.expectEqual(before[0], after[2]);
+}
+
+test "§11.1.1: no menu, or one without the option, has no place for its key" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try kreate_testing.story_from(arena_state.allocator(),
+        \\var coins = 0
+        \\area a
+        \\    cue stall
+        \\        do haggled ? Haggle
+        \\            needs coins > 5
+        \\        do bought ? Buy
+        \\            wants coins > 5
+        \\        do left ? Leave
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    const haggled = std.hash.Wyhash.hash(0, "a.haggled");
+    const bought = std.hash.Wyhash.hash(0, "a.bought");
+    const left = std.hash.Wyhash.hash(0, "a.left");
+    try testing.expectEqual(null, story.find_offered(left));
+    const heap: Heap = .{ .words = &.{} };
+    try story.start(story.find_area("a").?, &.{}, &heap);
+    try testing.expectEqual(.menu, (try story.step()).end);
+    try testing.expectEqual(null, story.find_offered(haggled));
+    // A greyed option is offered: `pick` refuses it.
+    try testing.expectEqual(0, story.find_offered(bought));
+    try testing.expectError(error.Refused, story.pick(0));
+    try testing.expectEqual(1, story.find_offered(left));
+    try story.pick(1);
+    try testing.expectEqual(.menu, (try story.step()).end);
+    // Used up: the next menu has the greyed option alone.
+    try testing.expectEqual(1, story.offered().len);
+    try testing.expectEqual(null, story.find_offered(left));
+}
+
 test "§8.4.1.3, §8.4.2: a greyed option, a fallback or rows alone are something to show" {
     try expect_transcript(
         \\var coins = 0

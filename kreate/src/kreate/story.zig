@@ -456,6 +456,15 @@ pub const Story = struct {
         return if (run.waiting) run.offered[0..run.offered_count] else &.{};
     }
 
+    /// The place, for `pick`, of the option whose key is `key` in the menu that waits, a
+    /// greyed one too, or null: no menu waits, or it doesn't offer that option.
+    pub fn find_offered(story: *const Story, key: u64) ?u32 {
+        for (story.offered(), 0..) |option, place| {
+            if (option.key == key) return @intCast(place);
+        }
+        return null;
+    }
+
     /// Ends the use that waits (§8.6.4): the next step goes on after it.
     pub fn @"resume"(story: *Story) Error!void {
         try run_module.resume_use(story);
@@ -680,6 +689,17 @@ pub const Story = struct {
     ) std.Io.Writer.Error!void {
         assert(option < story.linked.tables.options.len);
         return story.write_state_key(.of(.option, option), writer);
+    }
+
+    /// The key `offered` gives the option of record `option` (§11.1.1): `std.hash.Wyhash`,
+    /// seed 0, over what `write_option_path` writes.
+    pub fn option_key(story: *const Story, option: u32) u64 {
+        var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A key fits `key_bytes_max`.
+        story.write_option_path(option, &writer) catch unreachable;
+        assert(writer.end > 0);
+        return std.hash.Wyhash.hash(0, writer.buffered());
     }
 
     /// Writes the key of state entry `entry` (§8.11.1).

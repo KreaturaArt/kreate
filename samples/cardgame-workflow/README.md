@@ -144,11 +144,33 @@ or a hot reload reaches the core and the story at once. Its rules engine decodes
   area (§11.1.1).
 - Before the event that begins an attempt, it calls `seed(attempt_seed)`
   (§11.3.5).
+- It records each pick as an action, for its replays: the option's place in the menu and
+  its key (below, §11.3.6).
 - It writes one save: its own state and the bytes of `save_state()` (§11.3.6).
 
 The abilities in `cards.ziggy-schema` (`union Ability`) are the core's rules. The
 core switches on them exhaustively, so a new ability doesn't build until the core
 implements it.
+
+### Picks in a replay
+
+A replay names the option that was picked, so that it never plays another one after the
+story is edited. Each option of `offered()` has a `key` for that, made of what a save calls
+the option: its path, or its cue's path and its title when it has no name (§11.1.1). A
+reworded title keeps a named option's key.
+
+```zig
+const ChooseOption = struct { index: u32, option: u64 };
+
+/// Plays a pick, the player's or a replay's.
+fn play(game: *Game, action: ChooseOption) !void {
+    const place = game.story.story.find_offered(action.option);
+    if (place != action.index) return error.StaleAction;
+    try game.story.story.pick(action.index);
+}
+```
+
+The player's pick is `.{ .index = i, .option = game.story.story.offered()[i].key }`.
 
 ### The core's own types
 

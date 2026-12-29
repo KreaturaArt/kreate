@@ -107,7 +107,14 @@ pub const Step = struct {
 
 /// An option of the menu: its record, its title's line in the menu's output, and whether
 /// it can be picked, or is greyed (§8.5.5).
-pub const Offered = struct { option: u32, title: u32, available: bool };
+pub const Offered = struct {
+    option: u32,
+    title: u32,
+    available: bool,
+    /// Names the option in a host's actions and replays, whatever else of the story is
+    /// edited (§11.1.1): `Story.option_key`. The record is this linked story's alone.
+    key: u64,
+};
 
 /// A use that waits for `resume` (§8.6.4): its routine's record and its arguments, whose
 /// texts and sets have their words in `heap`.
@@ -504,7 +511,12 @@ fn offer_menu(story: *Story) Error!Outcome {
     if (state.pick == limits.picks_per_story_max) return error.PickLimit;
     state.pick += 1;
     options.count_pick(story, fallback);
-    return .{ .new_step = .{ .option = fallback, .title = none, .available = true } };
+    return .{ .new_step = .{
+        .option = fallback,
+        .title = none,
+        .available = true,
+        .key = story.option_key(fallback),
+    } };
 }
 
 /// Plays `cue` (§8.5.2): its history, then its rows if they are due, then what follows.

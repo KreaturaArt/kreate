@@ -93,6 +93,7 @@ fn collect_option(story: *Story, record: u32, collection: *Collection) Error!voi
         .option = record,
         .title = title,
         .available = collected == .available,
+        .key = story.option_key(record),
     };
     run.offered_count += 1;
 }

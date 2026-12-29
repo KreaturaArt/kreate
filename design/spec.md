@@ -1845,11 +1845,18 @@ diagnostic can always quote it.
 1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a stand-alone
    reader); `step()` returns the printed lines (text, speaker, tone, tags, glue, line ID, emphasis
    and style spans) and either the offered options (title, tags, the option's path such as
-   `customer.haggled`, and `available`) or the waiting use (the extern routine's path and its
-   arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use; `stop()` ends the run; `idle()`
-   tells whether a run is active. `would_play(area, settings)` works out a trial run (§8.7.3) and
-   tells whether the area would play a cue: a game that picks events itself, by weights in its data,
-   starts only an area that would play.
+   `customer.haggled`, its key, and `available`) or the waiting use (the extern routine's path and
+   its arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use; `stop()` ends the run; `idle()`
+   tells whether a run is active. An option's **key** is a 64-bit hash of its path, for a host that
+   records picks: `find_offered(key)` gives the option's place in the menu that waits, greyed or
+   not, or null if that menu doesn't offer it. The path is the one a save uses (§8.11.2), so a key
+   stays the same while the rest of the story is edited. A named option keeps it when its title is
+   reworded or it moves to another cue of its area, and loses it when it or its area is renamed or
+   it moves to another area. An unnamed option keeps it while its cue's path and its title as
+   written stay, and, if its cue has several of that title, its place among them; once titles have
+   line IDs (§10.2) it keeps it when the title is reworded too. `would_play(area, settings)` works
+   out a trial run (§8.7.3) and tells whether the area would play a cue: a game that picks events
+   itself, by weights in its data, starts only an area that would play.
 2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,
    `happen(item)`, each with optional settings (§8.7.7) and an optional `drop_if_busy`
    (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
@@ -2048,7 +2055,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    of the bytes `save_state()` would write, which are canonical (sorted by path, §8.11.1), so
    the core makes it a part of its own state hash without writing a save. The hash is Zig's
    `std.hash.Wyhash` with seed 0; the package's tests pin known outputs, so a Zig release that
-   changed it would fail kreate's build instead of every hash a core has recorded.
+   changed it would fail kreate's build instead of every hash a core has recorded. An offered
+   option's `key` (§11.1.1) is the same hash of the bytes `write_option_path` writes, pinned
+   likewise. A core whose replays hold its picks records the place and the key, and plays a
+   recorded pick only if `find_offered(key)` gives that place; `write_option_path` is for a
+   replay that keeps the path as text.
 7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
    between steps, with the patch rules of §8.11: it links into a second fixed arena of the
    same size, so a dev build reserves twice the memory, moves the state across and frees

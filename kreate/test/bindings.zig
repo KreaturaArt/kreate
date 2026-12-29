@@ -105,7 +105,33 @@ const Game = struct {
     gold: i32 = 12,
     candles: i32 = 3,
     applied: ?cardgame.OutcomeId = null,
+    /// The picks of the run: what a replay keeps of them.
+    actions: [picks_max]ChooseOption = undefined,
+    actions_count: u32 = 0,
     story: cardgame.Bound(*Game, Host) = undefined,
+
+    const picks_max = 8;
+
+    /// The option at place `index` of the menu, whose key is `option`.
+    const ChooseOption = struct { index: u32, option: u64 };
+
+    /// The player picks the option at `index`: played, and kept for the replay.
+    fn choose(game: *Game, index: u32) !void {
+        const action: ChooseOption = .{
+            .index = index,
+            .option = game.story.story.offered()[index].key,
+        };
+        try game.play(action);
+        game.actions[game.actions_count] = action;
+        game.actions_count += 1;
+    }
+
+    /// Plays a pick, the player's or a replay's: one the menu doesn't offer there is refused.
+    fn play(game: *Game, action: ChooseOption) !void {
+        const place = game.story.story.find_offered(action.option);
+        if (place != action.index) return error.StaleAction;
+        try game.story.story.pick(action.index);
+    }
 
     const Host = struct {
         pub fn gold(game: *Game) i32 {
@@ -167,6 +193,39 @@ test "card-game's core sends typed moments and hears typed outcomes" {
         _ = try story.step();
         try story.stop();
     }
+}
+
+test "card-game's core records its picks by key, and a replay plays them again" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try load_embedded(arena, cardgame);
+    const none: @import("runtime").values.Heap = .{ .words = &.{} };
+    var games: [2]Game = .{ .{}, .{} };
+    for (&games) |*game| {
+        const bound = &game.story;
+        try bound.init(game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+        try bound.story.start(bound.story.find_area("map.ferry").?, &.{}, &none);
+        _ = try bound.story.step();
+    }
+    const played, const replayed = .{ &games[0], &games[1] };
+    try played.choose(0);
+    try testing.expectEqual(1, played.actions_count);
+    // A replay of another story: its key isn't the menu's, or stands at another place.
+    const action = played.actions[0];
+    const other: Game.ChooseOption = .{ .index = 0, .option = action.option +% 1 };
+    try testing.expectError(error.StaleAction, replayed.play(other));
+    const moved: Game.ChooseOption = .{ .index = 1, .option = action.option };
+    try testing.expectError(error.StaleAction, replayed.play(moved));
+    try replayed.play(action);
+    for (&games) |*game| {
+        _ = try game.story.story.step();
+        try game.story.story.@"resume"();
+        _ = try game.story.story.step();
+        try testing.expectEqual(.pay_ferryman, game.applied.?);
+    }
+    const hash = try played.story.story.state_hash();
+    try testing.expectEqual(hash, try replayed.story.story.state_hash());
 }
 
 test "§11.3.8: a writer types into the console of card-game's running core" {
