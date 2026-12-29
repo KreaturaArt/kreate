@@ -230,7 +230,7 @@ issue b1cb66e9-0653-477c-a0ec-67fcd04f0907 19 7138717517
 issue 997c3f5e-e6ec-4c1d-a188-78de0eab1d64 20 7138718086
  title 16a60a04a6b11ea2d9d7819600ef8532
  body df759dacd3a3d6fbf8536ebf90963b29
- state open
+ state closed completed
  labels runtime status:backlog
  assignees
  milestone Runtime%20and%20CLI
