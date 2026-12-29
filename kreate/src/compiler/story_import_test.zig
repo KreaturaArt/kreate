@@ -374,6 +374,18 @@ test "a script alone in the walk brings only the Ziggy files beside it" {
     try testing.expectError(error.NotAStory, not_a_story);
 }
 
+test "the walk refuses a folder without a story file" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const io = testing.io;
+    try temporary.dir.createDirPath(io, "story/l10n");
+    try temporary.dir.writeFile(io, .{ .sub_path = "story/README.md", .data = "" });
+    const nothing = story_walk.walk(io, arena_state.allocator(), temporary.dir, "story");
+    try testing.expectError(error.NotAStory, nothing);
+}
+
 test "the walk lists a folder one level past the depth limit, and refuses one deeper" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

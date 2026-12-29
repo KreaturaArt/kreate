@@ -36,7 +36,11 @@ pub fn walk(
     if (stat.kind == .directory) {
         var folder = try directory.openDir(io, path, .{ .iterate = true });
         defer folder.close(io);
-        return walk_folder(io, arena, folder);
+        const entries = try walk_folder(io, arena, folder);
+        // A folder with other files alone is no story; one with scripts but no `story.krt`
+        // is reported by the import.
+        if (entries.len == 0) return error.NotAStory;
+        return entries;
     }
     const name = std.fs.path.basenamePosix(path);
     if (story_files.kind_of(name) != .script) return error.NotAStory;
