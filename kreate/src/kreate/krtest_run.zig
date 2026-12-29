@@ -103,7 +103,7 @@ pub const Transcript = struct {
     }
 
     /// Notes what happened after `lines_more` lines than are kept yet.
-    fn note(transcript: *Transcript, lines_more: u32, what: Moment.What) void {
+    pub fn note(transcript: *Transcript, lines_more: u32, what: Moment.What) void {
         // A command makes at most `calls_max` calls and `steps_per_command_max` steps.
         assert(transcript.moments_count < transcript.moments.len);
         transcript.moments[transcript.moments_count] = .{
@@ -240,7 +240,17 @@ fn call_routine(
     arguments: []const Value,
     heap: *const Heap,
 ) void {
-    const transcript = runner_of(context).transcript;
+    keep_call(runner_of(context).transcript, story, routine, arguments, heap);
+}
+
+/// Keeps a use of an extern routine, within the step that uses it.
+pub fn keep_call(
+    transcript: *Transcript,
+    story: *const Story,
+    routine: u32,
+    arguments: []const Value,
+    heap: *const Heap,
+) void {
     if (transcript.calls_count == transcript.calls.len or
         transcript.arguments_count + arguments.len > transcript.arguments.len)
     {
@@ -333,11 +343,11 @@ pub fn advance(runner: *Runner, line: u32) u32 {
             return @intCast(played);
         }
         const step = story.step() catch |failure| {
-            keep_lines(runner, &story.run.output);
+            keep_lines(runner.transcript, &story.run.output);
             report_error(runner, line, failure);
             return @intCast(played + 1);
         };
-        keep_lines(runner, &story.run.output);
+        keep_lines(runner.transcript, &story.run.output);
         switch (step.end) {
             .menu, .waiting => {},
             .finished => runner.transcript.note(0, .{ .ended = null }),
@@ -350,8 +360,8 @@ pub fn advance(runner: *Runner, line: u32) u32 {
     return steps_per_command_max;
 }
 
-fn keep_lines(runner: *Runner, output: *const kreate.output.Output) void {
-    const transcript = runner.transcript;
+/// Keeps the lines of a step or a bark.
+pub fn keep_lines(transcript: *Transcript, output: *const kreate.output.Output) void {
     for (output.lines[0..output.lines_count]) |line| {
         if (transcript.lines_count == transcript.lines.len) {
             transcript.full = true;
@@ -367,7 +377,7 @@ fn keep_lines(runner: *Runner, output: *const kreate.output.Output) void {
 }
 
 /// A run-time error the story met, and where.
-fn report_error(runner: *Runner, line: u32, failure: anyerror) void {
+pub fn report_error(runner: *Runner, line: u32, failure: anyerror) void {
     var buffer: [512]u8 = undefined;
     var writer: Writer = .fixed(&buffer);
     if (runner.story.fault) |fault| {
@@ -451,10 +461,10 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
         .settings = settings[0..send.settings.len],
         .heap = heap,
     }) catch |failure| {
-        keep_lines(runner, &story.run.bark);
+        keep_lines(runner.transcript, &story.run.bark);
         return report_error(runner, line, failure);
     };
-    keep_lines(runner, &story.run.bark);
+    keep_lines(runner.transcript, &story.run.bark);
     runner.transcript.sent = sent;
     switch (sent) {
         .started, .barked, .queued, .unanswered => {},

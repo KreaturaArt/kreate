@@ -109,6 +109,7 @@ test {
     _ = console;
     _ = @import("console_record.zig");
     _ = @import("console_test.zig");
+    _ = @import("console_game_test.zig");
     _ = krtest_read;
     _ = krtest_check;
     _ = krtest_run;

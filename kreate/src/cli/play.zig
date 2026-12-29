@@ -113,6 +113,7 @@ pub fn make_console(
     });
     const story_memory = try arena.alignedAlloc(u8, alignment, story_bytes);
     story.* = try .init(linked, story_memory, console.runner.host());
+    console.attach();
     return console;
 }
 

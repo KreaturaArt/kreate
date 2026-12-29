@@ -38,6 +38,7 @@ fn console_of(
     const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
     const memory = try arena.alignedAlloc(u8, alignment, memory_bytes);
     story.* = try .init(linked, memory, console.runner.host());
+    console.attach();
     return console;
 }
 
@@ -167,6 +168,7 @@ fn save_any(saving: *const Saving, smith: *testing.Smith) anyerror!void {
         .out = console.out,
     });
     story.* = try .init(linked, saving.memory, console.runner.host());
+    console.attach();
     var random: std.Random.DefaultPrng = .init(smith.value(u64));
     var line_buffer: [512]u8 = undefined;
     for (0..fuzz_lines_max) |_| {
@@ -175,7 +177,7 @@ fn save_any(saving: *const Saving, smith: *testing.Smith) anyerror!void {
     }
     const session = console.session_text() catch |failure| switch (failure) {
         error.Empty, error.Spoiled => return,
-        error.OutOfMemory => return failure,
+        error.OutOfMemory, error.Unsettled => return failure,
     };
     krtest_read.read(saving.script, session);
     try testing.expectEqual(0, saving.script.failures().len);

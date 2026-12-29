@@ -157,7 +157,7 @@ fn find_event(story: *const Story, kind: Kind, actor: ?[]const u8, item: ?[]cons
 
 /// The declaration of the character or prop at the path `name`, else of the actor whose
 /// handle it is (§4.10.3).
-fn find_actor(story: *const Story, name: []const u8) ?u32 {
+pub fn find_actor(story: *const Story, name: []const u8) ?u32 {
     if (actor_at(story, name)) |declaration| return declaration;
     const tables = &story.linked.tables;
     const handle = story.linked.tree.find_string(name) orelse return null;
