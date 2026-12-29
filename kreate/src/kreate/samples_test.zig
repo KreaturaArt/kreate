@@ -259,9 +259,15 @@ test "fuzz: the samples play any host calls, and each state saves and loads the 
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const sample_stories = @import("compiler").sample_testing.sample_stories;
-    var samples: [sample_stories.len]Fuzzed = undefined;
-    for (sample_stories, &samples) |sample_story, *sample| {
-        const linked = try kreate_testing.link_sample(arena, sample_story[0]);
+    // The samples, and a story whose side cue asks and waits, which none of them has.
+    var samples: [sample_stories.len + 1]Fuzzed = undefined;
+    for (&samples, 0..) |*sample, index| {
+        const linked = if (index < sample_stories.len)
+            try kreate_testing.link_sample(arena, sample_stories[index][0])
+        else
+            try kreate_testing.link(arena, &.{
+                .{ .path = "story.krt", .bytes = @import("side_cues_test.zig").stops },
+            });
         const bytes: usize = @intCast(Story.memory_bytes(linked));
         const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
         sample.* = .{
@@ -279,7 +285,7 @@ test "fuzz: the samples play any host calls, and each state saves and loads the 
     };
     // An input of the shape the Smith reads: a sample, then each call a zero byte and its
     // choice. The first starts each sample's first area and picks on.
-    var corpus: [sample_stories.len][]const u8 = undefined;
+    var corpus: [samples.len][]const u8 = undefined;
     for (&corpus, 0..) |*input, sample| {
         const choices = [_]u64{ 0, 2, 2, 7, 6, 3, 2 };
         const bytes = try arena.alloc(u8, 8 + 9 * choices.len);

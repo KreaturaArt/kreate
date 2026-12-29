@@ -9,12 +9,14 @@ She weighed out 2 measures.
   1. Saffron, please \
   2. Haggle again
 > pick 2
+wren [Wren] : Mind the scale.
 = menu
   1. Walk on {quietly}
 > pick 1
 The crowd swirled past, smelling of pepper.
 = ran out in square
 > start stall
+wren [Wren] : Mind the scale.
 = menu
   1. Walk on {quietly}
 > pick 1

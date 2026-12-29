@@ -70,6 +70,7 @@ fn dump(arena: std.mem.Allocator, story: *const Story) ![]const u8 {
     for (0..entries) |_| try dump_entry(&reader, writer);
     const waiting = try reader.byte();
     try writer.print("waits {s}, menu cue \"{s}\"\n", .{ waits[waiting], try reader.text() });
+    for (0..try reader.word()) |_| try writer.print("joined {s}\n", .{try reader.text()});
     for (0..try reader.word()) |_| {
         const kind = kinds[try reader.byte()];
         const key = try reader.text();
@@ -499,7 +500,7 @@ test "pinned hashes: a fresh sample and one after picks" {
     const linked = try kreate_testing.link_sample(arena, "00_showcase.krt");
     const story = try kreate_testing.story_of(arena, linked, .unbound);
     // A change to the format, to the sample or to Zig's Wyhash changes these.
-    try testing.expectEqual(7456127075894482697, try story.state_hash());
+    try testing.expectEqual(726271951598783042, try story.state_hash());
     _ = try kreate_testing.transcript(arena, story, "stall", &.{ 1, 1 });
-    try testing.expectEqual(3100376486913190419, try story.state_hash());
+    try testing.expectEqual(7123383080353367077, try story.state_hash());
 }

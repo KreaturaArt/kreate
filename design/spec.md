@@ -1302,7 +1302,8 @@ The story's state is exactly this, and saving a story saves exactly this:
 5. per side cue: the visit in which its rows last ran;
 6. per variation site (row or inline form): its counter and its shuffle order;
 7. the waiting asks of the run, at most 8, and its waiting use, if any, in the saved form of
-   §8.11, and the cues that played in the step they interrupt (§8.4.1.4);
+   §8.11, the cues that played in the step they interrupt (§8.4.1.4), and, while a cue's menu or
+   its side cue's rows wait, that cue and the side cues that have joined it (§8.5.4);
 8. the queue of events waiting for the run to end, each with its settings (§8.7);
 9. the pick number (`@turns()`) and one random stream per area (§8.13).
 
@@ -1373,7 +1374,8 @@ A run runs in **steps**. A step ends at a pick, or when the run ends.
    run moves on, with no pick.
 4. **Side cues join.** Each side cue named by the cue's `with` lines whose `needs` hold joins: its
    rows run if due (§8.3.3), after the cue's own text, in the order the `with` lines name them. A
-   move in it works as in step 2.
+   move in it works as in step 2. Whether one joins is worked out once, when its turn comes: it
+   stays joined until the pick, whatever its own rows, a later side cue, a bark or the host change.
 5. **Collect options** in written order, a joined side cue's options standing where its `with` line
    stands. An option is collected when its `needs` hold and it is not used up (§8.3.2); it is
    collected greyed when a `wants` line fails. Each title is worked out once, here.
@@ -1406,8 +1408,9 @@ it, so an area always runs out of passages, `again` cues included. At most 64 cu
 1. An `ask` row collects its options as in §8.5.5 and waits for a pick; the pick ends the step.
 2. The next step resumes there: the picked option's rows run, then the rows after `end ask`, then
    the rest of the body that held the `ask`. When that body ends without a move: for a cue's own
-   rows, play goes on at §8.5.3 (passage, side cues, options) for that cue; for an option's rows,
-   the step ends as in §8.5.6.3.
+   rows, play goes on at §8.5.3 (passage, side cues, options) for that cue; for a side cue's, with
+   the side cues after it, then the options of the cue it joined; for an option's rows, the step
+   ends as in §8.5.6.3.
 3. While an `ask` waits, it is part of the run's state (§8.11). At most 8 wait at once, one
    inside the other.
 4. A **waiting use** (§5.4) delivers its host call, then the step ends with no options: `step()`
@@ -1503,7 +1506,8 @@ end area
 7. A bark while a menu waits collects that menu again from the state, as a load rebuilds it
    (§8.11.2): an option the bark's history opens is offered, one it closes is not, and the host
    reads the menu again. A menu that offers nothing now ends, as a load drops it (§8.11.3). The
-   host's `set_value` while a menu waits does the same (§11.1.4).
+   host's `set_value` while a menu waits does the same (§11.1.4). The side cues that joined stay
+   joined, and no other joins (§8.5.4): only their options are collected again.
 
 ### 8.9 Levels
 
@@ -1539,10 +1543,16 @@ end area
    `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row index. An
    unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
    place among the cue's fallbacks. The offered menu is rebuilt, not saved: it is the one the
-   state gives, which a bark or a `set_value` while it waits collects live too (§8.8.7).
+   state gives, which a bark or a `set_value` while it waits collects live too (§8.8.7). A cue's
+   own menu is saved as the cue's path with the paths of the side cues that joined it (§8.5.4), and
+   so is the cue a side cue joined while the side cue's rows wait.
 3. On load, each waiting ask resumes after its `ask` if that body still exists and its n-th `ask` is
    still there. Otherwise every waiting ask and use is dropped, the asks around it too, and the run
-   goes on with the area's next playable cue (§8.5.1), as if the body had ended without a move.
+   goes on with the area's next playable cue (§8.5.1), as if the body had ended without a move. That
+   goes for a side cue's rows too if the cue they joined is gone or no longer names the side cue. A
+   side cue that joined keeps its place where the cue's `with` lines name it now; one they no longer
+   name is no longer joined, and one they name anew joins only if it stands behind the side cue whose
+   rows wait.
 4. A waiting use is saved as the path of the cue or option whose rows hold it and the ordinal of the
    use among that body's waiting uses (`shallows.wager_pit.accept, wait 1`). On load it still waits,
    and the host shows its fight or screen again from the routine and arguments. If that body or its
@@ -3051,6 +3061,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     counts (§8.1.3, §8.3.3).
 51. Decided on 2026-12-29 by the maintainer, before writing the joins: a side cue has no
     `with` lines of its own, and a cue joins each side cue once; both are link errors (§4.7.5).
+52. Decided on 2026-12-29 by the maintainer, while writing the joins: whether a side cue joins is
+    decided once a step, and a save names the side cues that joined (§8.5.4, §8.11.2). Working their
+    `needs` out again for a menu that waits could offer the options of a side cue whose text was
+    never shown, or take back those of one whose text was. An option's own `needs` are still worked
+    out again (§8.8.7).
 
 ---
 

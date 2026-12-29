@@ -151,8 +151,14 @@ pub const Run = struct {
     offered_count: u32 = 0,
     menu: Output,
     waiting: bool = false,
-    /// The cue whose own menu waits, while no frame does (§8.5.3): a save keeps it.
+    /// The cue that played last: its side cues join it (§8.5.4), then its own menu waits. A
+    /// save keeps it while its menu waits, or a side cue's rows do.
     menu_cue: u32 = none,
+    /// The side cues that joined it, in its `with` lines' order, each decided once: its menu
+    /// has their options until the pick (decision 52). And the offer of it to look at next.
+    joined: [limits.side_cues_per_cue_max]u32 = undefined,
+    joined_count: u32 = 0,
+    join_next: u32 = 0,
     /// The pick the next step plays, its place in the menu, or `none`.
     picked: u32 = none,
     /// The use that waits, its arguments, and whether `resume` was called.
@@ -208,6 +214,22 @@ pub const Run = struct {
         assert(carver.counting or run.use_arguments.len == parameters_max);
         return run;
     }
+
+    /// The side cues that joined the cue whose menu it is.
+    pub fn joined_cues(run: *const Run) []const u32 {
+        assert(run.joined_count <= run.joined.len);
+        return run.joined[0..run.joined_count];
+    }
+
+    pub fn has_joined(run: *const Run, side_cue: u32) bool {
+        return std.mem.indexOfScalar(u32, run.joined_cues(), side_cue) != null;
+    }
+
+    pub fn join(run: *Run, side_cue: u32) void {
+        assert(!run.has_joined(side_cue));
+        run.joined[run.joined_count] = side_cue;
+        run.joined_count += 1;
+    }
 };
 
 /// The most state words an area's variables take together.
@@ -249,6 +271,7 @@ pub fn stop(story: *Story) void {
     run.settings_count = 0;
     run.waiting = false;
     run.menu_cue = none;
+    run.joined_count = 0;
     run.picked = none;
     run.use_waiting = false;
     run.resumed = false;
@@ -386,8 +409,27 @@ fn play_pick(story: *Story, offered: Offered) Error!Outcome {
 }
 
 /// What goes on after rows (§8.5.2, §8.6.2): when they all end, for a cue's own rows its
-/// menu (§8.5.3), and for an option's the step's end (§8.5.6.3).
+/// side cues and its menu (§8.5.3), for a side cue's the next ones, and for an option's the
+/// step's end (§8.5.6.3).
 fn after_rows(story: *Story, done: rows.Done) Error!Outcome {
+    if (try outcome_of(story, done)) |outcome| return outcome;
+    const first = story.run.frames[0];
+    switch (first.kind) {
+        .cue => {
+            const side = story.linked.tables.cues[first.record].flags.side;
+            return if (side) join_side_cues(story) else after_cue(story, first.record);
+        },
+        .option => {
+            const area = story.linked.tables.areas[story.state.area];
+            if (area.flags.event) return try end_run(story, .finished);
+            return .{ .new_step = null };
+        },
+        .refusal, .routine => unreachable,
+    }
+}
+
+/// What rows that didn't all end did to the step; null when they did.
+fn outcome_of(story: *Story, done: rows.Done) Error!?Outcome {
     const run = &story.run;
     const area = story.state.area;
     switch (done) {
@@ -402,32 +444,58 @@ fn after_rows(story: *Story, done: rows.Done) Error!Outcome {
             run.waiting = true;
             return .{ .ended = .{ .end = .menu, .area = area } };
         },
-        .next => {},
-    }
-    const first = run.frames[0];
-    switch (first.kind) {
-        .cue => return after_cue(story, first.record),
-        .option => {
-            if (story.linked.tables.areas[area].flags.event) return try end_run(story, .finished);
-            return .{ .new_step = null };
-        },
-        .refusal, .routine => unreachable,
+        .next => return null,
     }
 }
 
-/// After a cue's rows (§8.5.3–5): its menu if it has one, else a fallback taken as if
-/// picked, else play goes on.
+/// After a cue's own rows (§8.5.3–5): its side cues join, then its menu waits.
 fn after_cue(story: *Story, cue: u32) Error!Outcome {
     const run = &story.run;
+    assert(!story.linked.tables.cues[cue].flags.side);
+    run.menu_cue = cue;
+    run.joined_count = 0;
+    run.join_next = 0;
+    return join_side_cues(story);
+}
+
+/// The side cues of `menu_cue`'s `with` lines not looked at yet (§8.5.4): each whose `needs`
+/// hold joins, its history goes up, and its rows run if they are due. Then the cue's menu.
+fn join_side_cues(story: *Story) Error!Outcome {
+    const run = &story.run;
+    const tables = &story.linked.tables;
+    const offers = tables.cues[run.menu_cue].offers;
+    assert(run.join_next <= offers.count);
+    while (run.join_next < offers.count) {
+        const offer = tables.offers[offers.start + run.join_next];
+        run.join_next += 1;
+        if (offer.kind_of() != .join) continue;
+        const cue = options.side_cue_of(story, offer);
+        // A patch may have moved one that joined already behind the one whose rows waited.
+        if (run.has_joined(cue)) continue;
+        run.place = .{ .cue = cue };
+        if (!try needs_hold(story, tables.cues[cue].conditions)) continue;
+        run.join(cue);
+        const due = rows_due(story, cue);
+        count_play(story, cue);
+        if (!due) continue;
+        const done = try rows.play_rows(story, .cue, cue, tables.cues[cue].rows);
+        if (try outcome_of(story, done)) |outcome| return outcome;
+    }
+    return offer_menu(story);
+}
+
+/// `menu_cue`'s menu (§8.5.5) if it has one, else a fallback taken as if picked, else play
+/// goes on.
+fn offer_menu(story: *Story) Error!Outcome {
+    const run = &story.run;
     const state = &story.state;
-    const offers = story.linked.tables.cues[cue].offers;
+    const offers = story.linked.tables.cues[run.menu_cue].offers;
     const fallback = try options.collect(story, offers);
     if (run.offered_count > 0) {
         run.waiting = true;
-        run.menu_cue = cue;
         return .{ .ended = .{ .end = .menu, .area = state.area } };
     }
-    // With nothing collected, the cue was a passage (§8.5.3).
+    // With nothing collected, play goes on: the cue counts as played (§8.5.5.3).
     if (fallback == none) return .go_on;
     if (state.pick == limits.picks_per_story_max) return error.PickLimit;
     state.pick += 1;
@@ -555,7 +623,7 @@ pub fn rows_due(story: *const Story, cue: u32) bool {
 }
 
 /// Whether every `needs` line among `conditions` holds, worked out in written order.
-fn needs_hold(story: *Story, conditions: Range) Error!bool {
+pub fn needs_hold(story: *Story, conditions: Range) Error!bool {
     const tables = &story.linked.tables;
     for (tables.conditions[conditions.start..][0..conditions.count]) |condition| {
         if (condition.kind_of() != .needs) continue;

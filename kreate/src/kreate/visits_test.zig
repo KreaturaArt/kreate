@@ -1,23 +1,16 @@
 //! The visits that histories count (state.zig, spec §8.1.3, §8.3.3–4): a character's side cue
-//! has no area and counts each area's it joins, across a reset, a save and a patch. The tests
-//! play the side cue and take its option themselves.
+//! has no area and counts each area's it joins, across a reset, a save and a patch.
 
 const std = @import("std");
 const testing = std.testing;
 const compiler = @import("compiler");
-const runtime = @import("runtime");
 const kreate_testing = @import("testing.zig");
-const options = @import("options.zig");
-const run_module = @import("run.zig");
 const state_module = @import("state.zig");
 const story_module = @import("story.zig");
 
 const Entry = compiler.story_files.Entry;
-const Heap = runtime.values.Heap;
 const Story = story_module.Story;
 const Visit = state_module.Visit;
-
-const no_heap: Heap = .{ .words = &.{} };
 
 const people: Entry = .{ .path = "people/people.krt", .bytes =
     \\character pip
@@ -49,84 +42,73 @@ fn story_of(arena: std.mem.Allocator, map: Entry) !*Story {
     return kreate_testing.story_of(arena, try kreate_testing.link(arena, entries), .unbound);
 }
 
-/// The one side cue's record, and its option's.
-fn wave(story: *const Story) u32 {
-    for (story.linked.tables.cues, 0..) |cue, record| {
-        if (cue.flags.side) return @intCast(record);
-    }
-    unreachable;
-}
-
-fn begin(story: *Story, area: []const u8) !void {
+/// A run from `area` with `picks`, as a transcript; the run before it is stopped.
+fn expect_visit(
+    arena: std.mem.Allocator,
+    story: *Story,
+    area: []const u8,
+    picks: []const u32,
+    expected: []const u8,
+) !void {
     if (!story.idle()) try story.stop();
-    try story.start(story.find_area(area).?, &.{}, &no_heap);
+    const text = try kreate_testing.transcript(arena, story, area, picks);
+    try testing.expectEqualStrings(expected, text);
 }
 
-/// Whether the side cue's rows are due and its option is offered in the area that plays.
-fn expect_due(story: *Story, rows: bool, option: bool) !void {
-    const cue = wave(story);
-    try testing.expectEqual(rows, run_module.rows_due(story, cue));
-    const offers = story.linked.tables.cues[cue].offers;
-    try testing.expectEqual(option, try options.would_collect(story, offers));
-}
-
-fn join_and_pick(story: *Story) void {
-    const cue = wave(story);
-    run_module.count_play(story, cue);
-    const offers = story.linked.tables.cues[cue].offers;
-    options.count_pick(story, story.linked.tables.offers[offers.start].index);
-}
-
-fn expect_counts(story: *Story, expected: []const u8) !void {
-    _ = try story.step();
-    const output = &story.run.output;
-    try testing.expectEqualStrings(expected, output.text_of(output.lines[0].text));
-}
+/// After the counts: a visit in which the side cue's rows and its option are new.
+const new_visit =
+    \\
+    \\Pip waves.
+    \\= menu
+    \\  1. Wave back
+    \\  2. Wait
+    \\
+;
 
 test "a character's side cue counts each area's visits, two of the same number apart" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
-    const story = try story_of(arena_state.allocator(), both);
-    try begin(story, "map.dock");
-    try expect_due(story, true, true);
-    join_and_pick(story);
-    try expect_due(story, false, false);
-    run_module.count_play(story, wave(story));
-    try expect_counts(story, "2 of 2");
-
-    // The mill's first visit isn't the dock's.
-    try begin(story, "map.mill");
-    try expect_due(story, true, true);
-    join_and_pick(story);
-    try expect_due(story, false, false);
-    try expect_counts(story, "1 of 3");
-
-    // The dock's second: the cue joined the mill last, whose latest visit it counts still.
-    try begin(story, "map.dock");
-    try expect_due(story, true, true);
-    try expect_counts(story, "1 of 3");
+    const arena = arena_state.allocator();
+    const story = try story_of(arena, both);
+    try expect_visit(arena, story, "map.dock", &.{1}, "0 of 0" ++ new_visit ++
+        \\> 1
+        \\1 of 1
+        \\= menu
+        \\  1. Wait
+        \\
+    );
+    // The mill's first visit isn't the dock's, which the cue joined last.
+    try expect_visit(arena, story, "map.mill", &.{ 1, 1 }, "2 of 2" ++ new_visit ++
+        \\> 1
+        \\1 of 3
+        \\= menu
+        \\  1. Wait
+        \\> 1
+        \\2 of 4
+        \\= menu
+        \\  1. Wait
+        \\
+    );
+    // The dock's second.
+    try expect_visit(arena, story, "map.dock", &.{}, "3 of 5" ++ new_visit);
 }
 
 test "a reset of the area forgets the visit, not the counts" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
-    const story = try story_of(arena_state.allocator(), both);
-    try begin(story, "map.dock");
-    join_and_pick(story);
+    const arena = arena_state.allocator();
+    const story = try story_of(arena, both);
+    try expect_visit(arena, story, "map.dock", &.{}, "0 of 0" ++ new_visit);
     try story.stop();
     try story.reset(&.{"map"});
     // The dock's first visit again, and another than the one before the reset.
-    try begin(story, "map.dock");
+    try expect_visit(arena, story, "map.dock", &.{}, "0 of 1" ++ new_visit);
     try testing.expectEqual(1, story.state.areas[story.state.area].visits);
-    try expect_due(story, true, true);
-    try expect_counts(story, "0 of 1");
 
     // A reset of the character's folder clears its cue, whichever area it joined.
-    join_and_pick(story);
     try story.stop();
     try story.reset(&.{"people"});
-    try begin(story, "map.mill");
-    try expect_counts(story, "0 of 0");
+    try expect_visit(arena, story, "map.mill", &.{}, "0 of 0" ++ new_visit);
 }
 
 fn saved(arena: std.mem.Allocator, story: *const Story) ![]const u8 {
@@ -140,23 +122,21 @@ test "a save names the joined area; one that a patch removed is forgotten" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const story = try story_of(arena, both);
-    try begin(story, "map.dock");
-    join_and_pick(story);
+    _ = try kreate_testing.transcript(arena, story, "map.dock", &.{1});
     const bytes = try saved(arena, story);
     const loaded = try story_of(arena, both);
     try testing.expectEqual(0, (try loaded.load_state(bytes, &.{})).dropped_count);
     try testing.expectEqualSlices(u8, bytes, try saved(arena, loaded));
     const dock = loaded.find_area("map.dock").?;
     const visit: Visit = .{ .area = dock, .number = 1 };
-    try testing.expectEqual(visit, loaded.state.cues[wave(loaded)].visit);
-    try expect_due(loaded, false, false);
+    for (loaded.linked.tables.cues, loaded.state.cues) |cue, history| {
+        if (cue.flags.side) try testing.expectEqual(visit, history.visit);
+    }
 
     // Without the dock, its run, area, cue and option are dropped, and the visit with them.
     const patched = try story_of(arena, .{ .path = "map/map.krt", .bytes = mill });
     try testing.expectEqual(4, (try patched.load_state(bytes, &.{})).dropped_count);
-    try begin(patched, "map.mill");
-    try expect_due(patched, true, true);
-    try expect_counts(patched, "0 of 1");
+    try expect_visit(arena, patched, "map.mill", &.{}, "0 of 2" ++ new_visit);
     const again = try saved(arena, patched);
     _ = try patched.load_state(again, &.{});
     try testing.expectEqualSlices(u8, again, try saved(arena, patched));
@@ -165,9 +145,8 @@ test "a save names the joined area; one that a patch removed is forgotten" {
 test "`seen` marks a character's side cue without an area" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
-    const story = try story_of(arena_state.allocator(), both);
+    const arena = arena_state.allocator();
+    const story = try story_of(arena, both);
     try story.mark_seen("people.pip.wave");
-    try begin(story, "map.dock");
-    try expect_due(story, true, true);
-    try expect_counts(story, "0 of 1");
+    try expect_visit(arena, story, "map.dock", &.{}, "0 of 1" ++ new_visit);
 }

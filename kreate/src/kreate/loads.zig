@@ -542,12 +542,13 @@ const Body = struct { kind: Kind, key: []const u8, ordinal: u32 };
 fn read_run(loader: *Loader) Error!void {
     const reader = &loader.reader;
     const waits = try reader.byte();
-    const menu_cue = try reader.text(state_keys.key_bytes_max);
+    const menu_cue = try read_menu_cue(reader);
     const frames_count = try reader.word();
     if (waits > 2 or frames_count > limits.waiting_asks_max) return error.SaveInvalid;
     if (!loader.running and waits != 0) return error.SaveInvalid;
     const menu_waits = waits == 1 and frames_count == 0;
-    if (menu_waits != (menu_cue.len > 0)) return error.SaveInvalid;
+    if (menu_waits and menu_cue.key.len == 0) return error.SaveInvalid;
+    if (waits == 0 and menu_cue.key.len > 0) return error.SaveInvalid;
     if (waits == 2 and frames_count == 0) return error.SaveInvalid;
     if (waits == 0 and frames_count > 0) return error.SaveInvalid;
     var bodies: [limits.waiting_asks_max]Body = undefined;
@@ -580,20 +581,94 @@ fn read_run(loader: *Loader) Error!void {
         run.plays += 1;
     }
     if (!applying or waits == 0) return;
-    if (menu_waits) return wait_at_menu(loader, menu_cue);
+    if (menu_waits) return wait_at_menu(loader, &menu_cue);
     const arguments: ?u32 = if (arguments_kept) arguments_count else null;
-    try wait_in_frames(loader, waits == 2, bodies[0..frames_count], arguments);
+    try wait_in_frames(loader, waits == 2, bodies[0..frames_count], &menu_cue, arguments);
+}
+
+/// The cue whose own menu waits, or whose side cue's rows do, and the side cues that joined
+/// it, as the save names them: none of them for a run in which nothing like it waits.
+const MenuCue = struct {
+    key: []const u8,
+    joined: [limits.side_cues_per_cue_max][]const u8,
+    joined_count: u32,
+
+    fn has_joined(menu_cue: *const MenuCue, key: []const u8) bool {
+        for (menu_cue.joined[0..menu_cue.joined_count]) |joined| {
+            if (std.mem.eql(u8, joined, key)) return true;
+        }
+        return false;
+    }
+};
+
+fn read_menu_cue(reader: *Reader) Error!MenuCue {
+    var menu_cue: MenuCue = .{
+        .key = try reader.text(state_keys.key_bytes_max),
+        .joined = undefined,
+        .joined_count = try reader.word(),
+    };
+    if (menu_cue.joined_count > menu_cue.joined.len) return error.SaveInvalid;
+    if (menu_cue.key.len == 0 and menu_cue.joined_count > 0) return error.SaveInvalid;
+    for (menu_cue.joined[0..menu_cue.joined_count]) |*joined| {
+        joined.* = try reader.name(state_keys.key_bytes_max);
+    }
+    return menu_cue;
+}
+
+/// Sets the run's menu cue and the side cues that joined it: those its `with` lines still
+/// name, in their order now. False if the cue is gone or plays no more.
+fn join_again(story: *Story, menu_cue: *const MenuCue) bool {
+    if (menu_cue.key.len == 0) return false;
+    const cue = find_entry(story, .cue, menu_cue.key) orelse return false;
+    const tables = &story.linked.tables;
+    if (tables.cues[cue].flags.side) return false;
+    const run = &story.run;
+    run.menu_cue = cue;
+    run.joined_count = 0;
+    const offers = tables.cues[cue].offers;
+    run.join_next = offers.count;
+    for (tables.offers[offers.start..][0..offers.count]) |offer| {
+        if (offer.kind_of() != .join) continue;
+        const side_cue = options.side_cue_of(story, offer);
+        var buffer: [state_keys.key_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A key fits `key_bytes_max`.
+        story.write_state_key(.of(.cue, side_cue), &writer) catch unreachable;
+        if (menu_cue.has_joined(writer.buffered())) run.join(side_cue);
+    }
+    return true;
+}
+
+/// The side cue whose rows wait, `side_cue`, joins its cue again, and the `with` lines after
+/// it are looked at when they end. False if it doesn't join that cue any more.
+fn join_waiting(story: *Story, menu_cue: *const MenuCue, side_cue: u32) bool {
+    if (!join_again(story, menu_cue)) return false;
+    const run = &story.run;
+    if (!run.has_joined(side_cue)) return false;
+    const tables = &story.linked.tables;
+    const offers = tables.cues[run.menu_cue].offers;
+    for (tables.offers[offers.start..][0..offers.count], 1..) |offer, next| {
+        if (offer.kind_of() != .join) continue;
+        if (options.side_cue_of(story, offer) != side_cue) continue;
+        run.join_next = @intCast(next);
+        return true;
+    }
+    unreachable;
 }
 
 /// A cue's own menu waits again, rebuilt.
-fn wait_at_menu(loader: *Loader, key: []const u8) Error!void {
+fn wait_at_menu(loader: *Loader, menu_cue: *const MenuCue) Error!void {
     const story = loader.story;
-    const cue = find_entry(story, .cue, key) orelse return loader.drop(.menu, key, "");
-    if (!rebuild_menu(story, story.linked.tables.cues[cue].offers)) {
-        return loader.drop(.menu, key, "");
+    const run = &story.run;
+    if (join_again(story, menu_cue)) {
+        if (rebuild_menu(story, story.linked.tables.cues[run.menu_cue].offers)) {
+            run.waiting = true;
+            return;
+        }
     }
-    story.run.waiting = true;
-    story.run.menu_cue = cue;
+    run.menu_cue = none;
+    run.joined_count = 0;
+    loader.drop(.menu, menu_cue.key, "");
 }
 
 /// The frames of the bodies that wait, and the innermost's `ask` with its menu rebuilt, or
@@ -602,6 +677,7 @@ fn wait_in_frames(
     loader: *Loader,
     use_waits: bool,
     bodies: []const Body,
+    menu_cue: *const MenuCue,
     arguments: ?u32,
 ) Error!void {
     assert(bodies.len >= 1 and bodies.len <= limits.waiting_asks_max);
@@ -617,6 +693,12 @@ fn wait_in_frames(
         };
     }
     run.frames_count = @intCast(bodies.len);
+    if (saves.is_side_cue(story, run.frames[0])) {
+        if (!join_waiting(story, menu_cue, run.frames[0].record)) {
+            loader.drop(if (use_waits) .use else .ask, innermost.key, "");
+            return drop_frames(story);
+        }
+    }
     const operand = tables.code_operands[run.frames[bodies.len - 1].at - 1];
     if (!use_waits) {
         if (rebuild_menu(story, tables.asks[operand].offers)) {
@@ -642,6 +724,8 @@ fn wait_in_frames(
 fn drop_frames(story: *Story) void {
     const run = &story.run;
     run.frames_count = 0;
+    run.menu_cue = none;
+    run.joined_count = 0;
     run.waiting = false;
     run.use_waiting = false;
     run.use_arguments_count = 0;
@@ -684,8 +768,6 @@ fn frame_of(story: *const Story, body: Body, at_use: bool) ?rows.Frame {
     return null;
 }
 
-/// The menu of `offers` collected again, its titles worked out as a trial run does, so the
-/// rebuild counts no variation and rolls no stream: whether it offers anything.
 /// Collects the menu that waits again from the state, as a load rebuilds it (§8.8.7,
 /// decision 47): a bark or the host's `set_value` while it waits may change what it offers.
 /// One that offers nothing now is dropped as a load drops it, and the next step goes on.
@@ -705,6 +787,8 @@ pub fn collect_again(story: *Story) void {
     assert(run.offered_count == 0);
 }
 
+/// The menu of `offers` collected again, its titles worked out as a trial run does, so the
+/// rebuild counts no variation and rolls no stream: whether it offers anything.
 fn rebuild_menu(story: *Story, offers: compiler.unit.unit_tables.Range) bool {
     const run = &story.run;
     const state = &story.state;

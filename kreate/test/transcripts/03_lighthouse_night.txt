@@ -2,26 +2,95 @@
 > start lighthouse
 The storm had been building since noon. Mara had gone up to the lamp hours ago. #scene: intro
 The kitchen. #location: kitchen
+Tobin was here.
 = menu
-  1. Take the oil can
-  2. Read the logbook
-> pick 1
+  1. Ask Tobin about the bell
+  2. Go up to the stairwell
+  3. Take the oil can
+  4. Read the logbook
+> pick 3
 It sloshed, half full.
 The kitchen. #location: kitchen
 = menu
-  1. Read the logbook
-> pick 1
+  1. Go up to the stairwell
+  2. Read the logbook
+> pick 2
 Mara's hand: lamp lit at dusk, every night for eleven years.
 The kitchen, loud with rain against the shutters. #location: kitchen
 = menu
-  1. Read the logbook
-> pick 1
+  1. Go up to the stairwell
+  2. Read the logbook
+> pick 2
 Tonight's entry was blank.
 The kitchen, loud with rain against the shutters. #location: kitchen
 = menu
-  1. Read the logbook
-> pick 1
+  1. Go up to the stairwell
+  2. Read the logbook
+> pick 2
 I closed the logbook.
 The kitchen. #location: kitchen
 = menu
-  1. Read the logbook
+  1. Go up to the stairwell
+  2. Read the logbook
+> pick 1
+The stairs wound up into the dark. #location: stairs
+Tobin was here.
+= menu
+  1. Ask Tobin about the bell
+  2. Show Tobin what I was carrying
+  3. Go up to the lamp room
+  4. Go down to the kitchen
+  5. Listen
+> pick 1
+'Wreck bell,' he said. 'Means someone's out there.'
+The stairs again. Eighty-one steps. #location: stairs
+= menu
+  1. Go up to the lamp room
+  2. Go down to the kitchen
+  3. Listen
+> pick 1
+The lamp room. #location: lamp_room #lamp: dark
+The great lens sat dark and cold.
+Mara was here.
+= menu
+  1. Ask Mara what to do
+  2. Go up to the gallery
+  3. Go down to the stairwell
+  4. Light the lamp
+> pick 4
+The wick caught. The lens began to turn.
+The lamp room. #location: lamp_room #lamp: lit
+The great lens turned, throwing a thin beam.
+= menu
+  1. Go up to the gallery
+  2. Go down to the stairwell
+  3. Fill the reservoir
+> pick 1
+The gallery. The wind tried to peel me off the rail. #location: gallery
+Mara was here.
+= menu
+  1. Ask Mara what to do
+  2. Go down to the lamp room
+  3. Pick up the spyglass
+> pick 1
+'Oil. Kitchen.'
+The gallery. The wind tried to peel me off the rail. #location: gallery
+Mara was here.
+= menu
+  1. Ask Mara what to do
+  2. Go down to the lamp room
+  3. Pick up the spyglass
+> pick 1
+'Oil. Kitchen.'
+The gallery. The wind tried to peel me off the rail. #location: gallery
+Tobin was here.
+= menu
+  1. Show Tobin what I was carrying
+  2. Go down to the lamp room
+  3. Pick up the spyglass
+> pick 1
+He looked at the oil_can. 'Busy night.'
+The gallery. The wind tried to peel me off the rail. #location: gallery
+= menu
+  1. Go down to the lamp room
+  2. Pick up the spyglass

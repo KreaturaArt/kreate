@@ -223,8 +223,9 @@ fn cue_name(story: *const Story, cue: u32) []const u8 {
     return tree.strings.get(tree.declarations[declaration].name);
 }
 
-/// What waits (§8.1.7): its kind, the cue whose own menu it is, the bodies that wait, the
-/// use's arguments and the cues that played in the step.
+/// What waits (§8.1.7): its kind, the cue whose own menu it is or whose side cue's rows
+/// wait, the side cues that joined it, the bodies that wait, the use's arguments and the
+/// cues that played in the step.
 fn write_run(story: *const Story, writer: *Writer) Writer.Error!void {
     const run = &story.run;
     const waits: u8 = if (run.use_waiting) 2 else if (run.waiting) 1 else 0;
@@ -233,8 +234,15 @@ fn write_run(story: *const Story, writer: *Writer) Writer.Error!void {
     const frames = if (waits == 0) 0 else run.frames_count;
     assert(frames <= limits.waiting_asks_max);
     assert(waits != 2 or frames > 0);
-    const menu_cue: ?Entry = if (waits == 1 and frames == 0) .of(.cue, run.menu_cue) else null;
+    // The cue whose own menu waits, or whose side cue's rows do.
+    const in_menu = waits == 1 and frames == 0;
+    const joining = frames > 0 and is_side_cue(story, run.frames[0]);
+    const menu_cue: ?Entry = if (in_menu or joining) .of(.cue, run.menu_cue) else null;
     try write_key(story, menu_cue, writer);
+    const joined = if (menu_cue == null) &.{} else run.joined_cues();
+    assert(!joining or run.has_joined(run.frames[0].record));
+    try write_u32(writer, @intCast(joined.len));
+    for (joined) |cue| try write_key(story, .of(.cue, cue), writer);
     try write_u32(writer, frames);
     for (run.frames[0..frames], 0..) |frame, index| {
         const use_waits = run.use_waiting and index + 1 == frames;
@@ -254,6 +262,11 @@ fn write_run(story: *const Story, writer: *Writer) Writer.Error!void {
         if (entry.kind_of() != .cue or !run.played[entry.record]) continue;
         try write_key(story, entry, writer);
     }
+}
+
+/// Whether `frame` holds a side cue's rows, which joined `Run.menu_cue`.
+pub fn is_side_cue(story: *const Story, frame: rows.Frame) bool {
+    return frame.kind == .cue and story.linked.tables.cues[frame.record].flags.side;
 }
 
 /// A body that waits: a cue's or an option's rows, and the ordinal of the `ask`, or of the

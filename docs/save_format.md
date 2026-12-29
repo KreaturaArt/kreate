@@ -100,7 +100,8 @@ keeps the value's path keeps the value.
 | Field | Type |
 |---|---|
 | what waits | u8: 0 nothing, 1 a menu, 2 a use |
-| the cue whose own menu waits, empty when the menu is an `ask`'s or nothing waits | text |
+| the menu's cue: the one whose own menu waits, or which the side cue joined whose rows are the outermost body; empty otherwise | text |
+| the side cues that joined it, none if it is empty | u32 count, at most 16, then each side cue's key, in the order of the cue's `with` lines |
 | bodies | u32 count, at most 8: the cues' and options' rows that wait, from the outermost |
 | the use's arguments, none unless a use waits | u32 count, then each argument as a value |
 | the cues that played in the step that waits | u32 count, then each cue's key, in state order |
@@ -138,12 +139,16 @@ it had in the save, its bytes the save's:
 | `site` | a shuffle's order no longer fits its site's choices | the site starts again |
 | `run` | the run's area is gone | the run ends, and its queued events are dropped |
 | `menu` | a cue's own menu that waited is gone, or offers nothing | nothing waits |
-| `ask`, `use` | a body that waits, or its n-th `ask` or waiting use, is gone; or the use's arguments no longer fit | every frame is dropped: nothing waits, and the next step plays the area's next playable cue |
+| `ask`, `use` | a body that waits, or its n-th `ask` or waiting use, is gone; or the use's arguments no longer fit; or the outermost body is a side cue's and the menu's cue is gone or names it no more | every frame is dropped: nothing waits, and the next step plays the area's next playable cue |
 | `event` | a queued event's item, a setting's name, or an item of a setting's value is gone | the event is dropped |
 
 A visit whose area is gone is forgotten without a report of its own, as the area is reported: the
 cue or option keeps its count and last pick, and its rows are due again. So is one of a cue that a
 patch moved between an area and a character.
+
+The side cues that joined take the order of the menu's cue's `with` lines as they are now. One
+those lines no longer name is left out without a report, and the load works out no side cue's
+`needs`.
 
 State the save lacks keeps its starting value or a fresh history, and a visited area's
 variable that holds none takes its starting value, worked out in its area. A round keeps the

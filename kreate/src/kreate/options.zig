@@ -4,7 +4,7 @@
 //! An option is collected when its `needs` lines hold and it isn't used up: once picked in
 //! its area's visit, or ever with `once`; never with `again`. A failing `wants` line greys
 //! it. Its lines are worked out in written order, and only while they can still change the
-//! answer. A `with` line's side cue joins with M4.2: until then its offers are skipped.
+//! answer. The options of a side cue that joined stand where its `with` line does (§8.5.5).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,60 +19,108 @@ const story_module = @import("story.zig");
 
 const operators = runtime.operators;
 const Range = compiler.unit.unit_tables.Range;
+const Offer = compiler.unit.unit_tables.Offer;
 const Story = story_module.Story;
 const Error = run_module.Error;
 const none = state_module.none;
 
 const Collected = enum { hidden, greyed, available };
 
+/// The side cue a `with` line's offer joins.
+pub fn side_cue_of(story: *const Story, offer: Offer) u32 {
+    assert(offer.kind_of() == .join);
+    const target = story.linked.targets[offer.index];
+    // The link let `with` name side cues alone.
+    assert(target.kind == .cue);
+    assert(story.linked.tables.cues[target.index].flags.side);
+    return target.index;
+}
+
+/// What a menu's collection has so far (§8.5.5).
+const Collection = struct {
+    /// `@choice_count()`: how many options were collected, greyed ones and fallbacks too.
+    count: u32 = 0,
+    /// The first fallback collected available, or `none`.
+    fallback: u32 = none,
+};
+
 /// Collects the options among `offers` into the run's menu, each title worked out once: the
-/// first fallback collected available, or `none`.
+/// first fallback collected available, or `none`. A side cue that joined has its options
+/// where its `with` line stands.
 pub fn collect(story: *Story, offers: Range) Error!u32 {
     const tables = &story.linked.tables;
     const run = &story.run;
     run.offered_count = 0;
     run.menu.clear();
-    var fallback: u32 = none;
-    var collected_count: u32 = 0;
+    var collection: Collection = .{};
     for (tables.offers[offers.start..][0..offers.count]) |offer| {
-        if (offer.kind_of() != .option) continue;
-        const record = offer.index;
-        const option = tables.options[record];
-        const collected = try option_collected(story, record, collected_count, true);
-        if (collected == .hidden) continue;
-        // `@choice_count()` is the number collected before.
-        defer collected_count += 1;
-        if (!option.flags.title) {
-            // A fallback is never shown: a greyed one can't be taken.
-            if (fallback == none and collected == .available) fallback = record;
-            continue;
+        switch (offer.kind_of()) {
+            .option => try collect_option(story, offer.index, &collection),
+            .join => {
+                const cue = side_cue_of(story, offer);
+                if (!run.has_joined(cue)) continue;
+                const joined = tables.cues[cue].offers;
+                // A side cue has no `with` lines (§4.7.5).
+                for (tables.offers[joined.start..][0..joined.count]) |own| {
+                    assert(own.kind_of() == .option);
+                    try collect_option(story, own.index, &collection);
+                }
+            },
         }
-        if (run.offered_count == run.offered.len) return error.OptionLimit;
-        var environment = rows.environment_of(story, null);
-        environment.choice_count = collected_count;
-        const title = try run.menu.title(&environment, option.title);
-        run.offered[run.offered_count] = .{
-            .option = record,
-            .title = title,
-            .available = collected == .available,
-        };
-        run.offered_count += 1;
     }
     assert(run.offered_count <= limits.options_offered_per_step_max);
-    return fallback;
+    assert(run.offered_count <= collection.count);
+    return collection.fallback;
 }
 
-/// Whether any option among `offers` would be collected (§8.4.1.3): greyed counts.
+fn collect_option(story: *Story, record: u32, collection: *Collection) Error!void {
+    const run = &story.run;
+    const option = story.linked.tables.options[record];
+    const collected = try option_collected(story, record, collection.count, true);
+    if (collected == .hidden) return;
+    // `@choice_count()` is the number collected before.
+    defer collection.count += 1;
+    if (!option.flags.title) {
+        // A fallback is never shown: a greyed one can't be taken.
+        if (collection.fallback == none and collected == .available) collection.fallback = record;
+        return;
+    }
+    if (run.offered_count == run.offered.len) return error.OptionLimit;
+    var environment = rows.environment_of(story, null);
+    environment.choice_count = collection.count;
+    const title = try run.menu.title(&environment, option.title);
+    run.offered[run.offered_count] = .{
+        .option = record,
+        .title = title,
+        .available = collected == .available,
+    };
+    run.offered_count += 1;
+}
+
+/// Whether any option among `offers` would be collected (§8.4.1.3), a greyed one too, or one
+/// of a side cue that would join: its rows alone are nothing to show.
 pub fn would_collect(story: *Story, offers: Range) Error!bool {
     const tables = &story.linked.tables;
-    var collected_count: u32 = 0;
     for (tables.offers[offers.start..][0..offers.count]) |offer| {
-        if (offer.kind_of() != .option) continue;
-        const collected = try option_collected(story, offer.index, collected_count, false);
-        if (collected != .hidden) return true;
-        collected_count += 1;
+        switch (offer.kind_of()) {
+            .option => if (try would_collect_option(story, offer.index)) return true,
+            .join => {
+                const cue = tables.cues[side_cue_of(story, offer)];
+                if (cue.offers.count == 0) continue;
+                story.run.place = .{ .cue = side_cue_of(story, offer) };
+                if (!try run_module.needs_hold(story, cue.conditions)) continue;
+                for (tables.offers[cue.offers.start..][0..cue.offers.count]) |own| {
+                    if (try would_collect_option(story, own.index)) return true;
+                }
+            },
+        }
     }
     return false;
+}
+
+/// Whether option `record` would be the first one collected.
+fn would_collect_option(story: *Story, record: u32) Error!bool {
+    return try option_collected(story, record, 0, false) != .hidden;
 }
 
 /// Whether option `record` is collected, and greyed: with `greys` false, its `wants`

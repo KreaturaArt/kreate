@@ -31,6 +31,38 @@ mara [Captain Mara] : My brother's. Keep it.
 > pick 1
 mara [Captain Mara] : Finally.
 = finished
+> start harbour.talk_mara
+mara [Captain Mara] : Back again?
+You count your purse: 2 coins.
+Pip is fishing off the pier.
+= menu
+  1. Ask about the ferry
+  2. Wave at Pip
+  3. Leave
+> pick 1
+mara [Captain Mara] : Leaves at dusk.
+= menu
+  1. Can I come along?
+  2. Never mind.
+> pick 1
+mara [Captain Mara] (warm) : If you pay.
+mara [Captain Mara] : Think on it.
+= menu
+  1. Wave at Pip
+  2. Leave
+> pick 1
+pip [Pip] (cheerful) : Hiya!
+= menu
+  1. Wave at Pip
+  2. Leave
+> pick 1
+pip [Pip] (cheerful) : Hiya again!
+= menu
+  1. Wave at Pip
+  2. Leave
+> pick 2
+mara [Captain Mara] : Finally.
+= finished
 > level market
 > start market.square
 The market was all noise: carts, gulls and a hundred bargains at once.
@@ -42,6 +74,13 @@ wren [Wren] (sharp) : The fish were here first because nobody else could stand t
 oskar [Oskar] (laughing) : Hear that? She counts my customers.
 At the bread stall, an old woman dusted the flour off her hands.
 hilde [Old Hilde] (dry) : Every morning. Like two gulls over one crust.
+Pip was weaving through the crowd, his pockets bulging.
+= menu
+  1. Ask Pip for a tip
+  2. Look around
+  3. Leave the market
+> pick 1
+pip [Pip] (cheerful) : Hilde's rolls are best before noon. And never haggle with Wren after lunch.
 = menu
   1. Look around
   2. Leave the market

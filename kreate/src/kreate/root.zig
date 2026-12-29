@@ -71,6 +71,7 @@ test {
     _ = @import("run_test.zig");
     _ = @import("options_test.zig");
     _ = @import("ask_test.zig");
+    _ = @import("side_cues_test.zig");
     _ = @import("variations_test.zig");
     _ = @import("trials_test.zig");
     _ = @import("events_test.zig");
