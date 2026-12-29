@@ -5,9 +5,10 @@
 //! wrong story.
 //!
 //! What wakes it is what `story_walk` lists: a story file, a folder that may hold one, and the
-//! lock file `l10n/lines.ziggy`, which the link reads although `l10n/` is skipped. A swap file,
-//! `tests/` and the rest of `l10n/` wake nothing, and folders that hold no story file aren't
-//! watched. For a script on its own, only the files beside it and the lock file count.
+//! lock file `l10n/lines.ziggy`, which the link reads although `l10n/` is skipped; and the
+//! catalogs there, for a watcher that gives them. A swap file, `tests/` and the rest of
+//! `l10n/` wake nothing, and folders that hold no story file aren't watched. For a script on
+//! its own, only the files beside it and those of `l10n/` count.
 //!
 //! nightwatch calls the handler on a thread of its own, which touches only an atomic flag and
 //! the folder's path, both fixed until `destroy`. The state is allocated once, so its address
@@ -47,6 +48,8 @@ pub const Events = struct {
     folder: [:0]const u8,
     /// Whether the story is a script on its own, which takes only the files beside it.
     script: bool,
+    /// Whether a catalog of `l10n/` counts.
+    catalogs: bool,
     /// Set by an event that may change the story, taken by the watcher's next poll.
     pending: std.atomic.Value(bool) = .init(false),
 
@@ -64,6 +67,7 @@ pub const Events = struct {
         io: std.Io,
         directory: std.Io.Dir,
         path: []const u8,
+        catalogs: bool,
     ) Allocator.Error!?*Events {
         assert(path.len > 0);
         const stat = directory.statFile(io, path, .{}) catch return null;
@@ -89,6 +93,7 @@ pub const Events = struct {
             .backend = undefined,
             .folder = folder,
             .script = script,
+            .catalogs = catalogs,
         };
         if (!events.start(io)) {
             allocator.free(folder);
@@ -131,11 +136,16 @@ pub const Events = struct {
         const relative = relative_path(events.folder, path, &buffer) orelse return;
         const wakes = switch (object_type) {
             .dir => is_watched_folder(relative, events.script),
-            .file => is_story_file(relative, events.script),
+            .file => events.is_taken(relative),
             .unknown => is_watched_folder(relative, events.script) or
-                is_story_file(relative, events.script),
+                events.is_taken(relative),
         };
         if (wakes) events.pending.store(true, .release);
+    }
+
+    fn is_taken(events: *const Events, relative: []const u8) bool {
+        if (events.catalogs and story_files.is_catalog(relative)) return true;
+        return is_story_file(relative, events.script);
     }
 
     fn on_change(
@@ -165,7 +175,7 @@ pub const Events = struct {
         const relative = relative_path(events.folder, path, &buffer) orelse return false;
         return switch (object_type) {
             .dir => is_watched_folder(relative, events.script),
-            .file, .unknown => is_story_file(relative, events.script),
+            .file, .unknown => events.is_taken(relative),
         };
     }
 };

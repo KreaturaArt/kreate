@@ -2388,7 +2388,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    it likes, and a save of a `.krt`, data, schema or tool file gives every file's bytes and
    the paths that changed, came or went. It gives them once no file has changed for a moment
    (100 ms by default), so a save of several files is one reload and a half-written file
-   isn't read; a file whose bytes stay the same gives nothing. A release build compiles
+   isn't read; a file whose bytes stay the same gives nothing. With the option `catalogs` it
+   gives the languages' catalogs too, `l10n/CODE.po`, and a saved translation is a change: a core
+   that plays in another language makes that language's pack again from the same files
+   (`kreate.Packs`) after each reload, and sets it. A release build compiles
    reload, `kreate.link` and the watcher out.
    1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
       run as well as while idle. `reload` returns the paths of the data files whose

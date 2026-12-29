@@ -101,17 +101,50 @@ pub const Source = struct {
         return files.items;
     }
 
-    /// The bytes of the file listed at `path`, at most one past a story file's limit.
+    /// The story's catalogs, `l10n/CODE.po`, in path order: more than its languages may be
+    /// there, but not more than a story has files.
+    pub fn list_catalogs(
+        source: Source,
+        io: std.Io,
+        arena: std.mem.Allocator,
+    ) Error![]const Listed {
+        const name = comptime std.fs.path.dirnamePosix(story_files.lock_path).?;
+        var folder = source.folder.openDir(io, name, .{ .iterate = true }) catch |failure| {
+            return switch (failure) {
+                error.FileNotFound, error.NotDir => &.{},
+                else => failure,
+            };
+        };
+        defer folder.close(io);
+        var files: std.ArrayList(Listed) = .empty;
+        var iterator = folder.iterate();
+        while (try iterator.next(io)) |child| {
+            if (child.kind == .directory) continue;
+            const path = try join(arena, name, child.name);
+            if (!story_files.is_catalog(path)) continue;
+            if (files.items.len == limits.files_per_story_max) break;
+            const stamp = try stamp_of(io, folder, child.name);
+            try files.append(arena, .{ .path = path, .stamp = stamp });
+        }
+        std.mem.sort(Listed, files.items, {}, path_less);
+        return files.items;
+    }
+
+    /// The bytes of the file listed at `path`, at most one past the limit of its kind.
     pub fn read(
         source: Source,
         io: std.Io,
         arena: std.mem.Allocator,
         path: []const u8,
     ) Error![]const u8 {
-        const is_lock = story_files.is_lock(path);
-        assert(is_lock or story_files.kind_of(path) != null);
+        const bytes_max: u32 = if (story_files.is_lock(path))
+            limits.lock_file_bytes_max
+        else if (story_files.is_catalog(path))
+            limits.catalog_file_bytes_max
+        else
+            limits.file_bytes_max;
+        assert(bytes_max != limits.file_bytes_max or story_files.kind_of(path) != null);
         const stat = try source.folder.statFile(io, path, .{});
-        const bytes_max: u32 = if (is_lock) limits.lock_file_bytes_max else limits.file_bytes_max;
         const length: usize = @intCast(@min(stat.size, bytes_max + 1));
         const buffer = try arena.alloc(u8, length);
         const bytes = try source.folder.readFile(io, path, buffer);

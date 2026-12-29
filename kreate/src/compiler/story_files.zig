@@ -108,6 +108,16 @@ pub fn is_lock(path: []const u8) bool {
     return std.mem.eql(u8, path, lock_path);
 }
 
+/// Whether the file at `path` is a language's catalog, `l10n/CODE.po`, which the link doesn't
+/// read, but a language pack is made from.
+pub fn is_catalog(path: []const u8) bool {
+    const folder = "l10n/";
+    if (!std.mem.startsWith(u8, path, folder)) return false;
+    const name = path[folder.len..];
+    if (name.len <= ".po".len or is_skipped(name)) return false;
+    return std.mem.endsWith(u8, name, ".po") and std.mem.indexOfScalar(u8, name, '/') == null;
+}
+
 fn path_less(_: void, a: File, b: File) bool {
     return std.mem.lessThan(u8, a.path, b.path);
 }

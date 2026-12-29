@@ -37,12 +37,16 @@ pub const Options = struct {
     /// Whether to take the system's file events; without them a poll always lists the files,
     /// which a test that takes the time itself wants.
     events: bool = true,
+    /// Whether the catalogs, `l10n/CODE.po`, are among the files, for a game that makes its
+    /// language packs from them (`kreate.Packs`): a saved translation is a change then.
+    catalogs: bool = false,
 };
 
 /// The story after a save. Its slices and bytes hold until the next change is given; its
 /// paths until `deinit`, as a linked story keeps those of its files.
 pub const Change = struct {
-    /// Every file of the story, in path order, for `kreate.link`.
+    /// Every file of the story, in path order, for `kreate.link`, and its catalogs if they
+    /// were asked for, which the link passes over.
     files: []const File,
     /// The paths whose bytes differ from the change before, in path order.
     changed: []const []const u8,
@@ -59,6 +63,8 @@ pub const Watcher = struct {
     rescan: std.Io.Duration,
     /// Whether to take file events, as `Options.events` said.
     events_wanted: bool,
+    /// Whether to give the catalogs, as `Options.catalogs` said.
+    catalogs: bool,
     /// The file events of the story's folder; null where the system can't watch it.
     events: ?*Events = null,
     /// How many times the files were listed, for the tests.
@@ -93,12 +99,13 @@ pub const Watcher = struct {
             .quiet = .fromMilliseconds(options.quiet_ms),
             .rescan = .fromMilliseconds(@max(options.rescan_ms, options.quiet_ms)),
             .events_wanted = options.events,
+            .catalogs = options.catalogs,
             .given = .{ .arena = .init(allocator) },
             .seen = .{ .arena = .init(allocator) },
         };
         errdefer watcher.deinit();
         // Before the first listing, so that a save while it runs is an event.
-        if (options.events) watcher.events = try Events.create(allocator, io, directory, path);
+        if (options.events) try watcher.watch_events();
         _ = try watcher.scan();
         if (watcher.seen.failure) |failure| return failure;
         watcher.given.files = try watcher.read_files(&watcher.given.arena);
@@ -211,8 +218,18 @@ pub const Watcher = struct {
         assert(watcher.events_wanted);
         if (watcher.events) |events| events.destroy();
         watcher.events = null;
-        const directory = watcher.directory;
-        watcher.events = try Events.create(watcher.allocator, watcher.io, directory, watcher.path);
+        try watcher.watch_events();
+    }
+
+    fn watch_events(watcher: *Watcher) Allocator.Error!void {
+        assert(watcher.events == null);
+        watcher.events = try Events.create(
+            watcher.allocator,
+            watcher.io,
+            watcher.directory,
+            watcher.path,
+            watcher.catalogs,
+        );
     }
 
     /// Lists the story's files again: whether they, or what listing them fails with, differ
@@ -241,7 +258,12 @@ pub const Watcher = struct {
     fn list_files(watcher: *const Watcher, arena: Allocator) Error![]const Listed {
         const source: story_walk.Source = try .open(watcher.io, watcher.directory, watcher.path);
         defer source.close(watcher.io);
-        return source.list(watcher.io, arena);
+        const listed = try source.list(watcher.io, arena);
+        if (!watcher.catalogs) return listed;
+        const catalogs = try source.list_catalogs(watcher.io, arena);
+        const all = try std.mem.concat(arena, Listed, &.{ listed, catalogs });
+        std.mem.sort(Listed, all, {}, path_less);
+        return all;
     }
 
     /// The bytes of the files seen last, in `arena`.
@@ -295,6 +317,10 @@ const Scan = struct {
         return true;
     }
 };
+
+fn path_less(_: void, left: Listed, right: Listed) bool {
+    return std.mem.lessThan(u8, left.path, right.path);
+}
 
 /// Whether the same files may be read the next time, though nothing about them changes.
 fn is_passing(failure: Error) bool {

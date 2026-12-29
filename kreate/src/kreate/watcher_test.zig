@@ -317,6 +317,25 @@ test "with file events, a save is given after its event; other files wake nothin
     try desk.wait_for_event();
 }
 
+test "with file events, a watcher that gives the catalogs wakes when one is saved" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{ .catalogs = true });
+    defer desk.deinit();
+    const events = try desk.events_of();
+    try desk.save("l10n/de.po", "msgid \"\"\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.added, &.{"l10n/de.po"});
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("l10n/de.po.bak", "msgid \"\"\n");
+    try desk.save("l10n/de/cards.ziggy", "{}\n");
+    try desk.let_events_come();
+    try testing.expect(!events.take());
+    try desk.save("l10n/de.po", "msgid \"\"\nmsgstr \"\"\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.changed, &.{"l10n/de.po"});
+}
+
 test "with file events, a folder that is gone and made again is watched again" {
     var desk: Desk = undefined;
     try desk.init_with(.{});
