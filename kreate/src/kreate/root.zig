@@ -25,6 +25,8 @@ pub const load_trusted = compiler.linked_image.load_trusted;
 pub const load_memory_bytes = compiler.linked_image.load_memory_bytes;
 /// What the file `kreate bind --zig` writes is made of (§11.3.3).
 pub const bindings = @import("bindings.zig");
+/// A story's files as they are saved, for a dev build that links its story itself (§11.3.7).
+pub const Watcher = @import("watcher.zig").Watcher;
 pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");
@@ -78,5 +80,6 @@ test {
     _ = @import("loads_test.zig");
     _ = @import("reloads_test.zig");
     _ = @import("errors_test.zig");
+    _ = @import("watcher_test.zig");
     _ = @import("samples_test.zig");
 }

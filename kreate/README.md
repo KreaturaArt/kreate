@@ -2,7 +2,8 @@
 
 The kreate package: the compiler, the runtime and `kreate_data`, kreate's Ziggy reader, for
 the language of [design/spec.md](../design/spec.md). It is pure Zig: it is fed byte slices and
-does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYLE.md)).
+does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYLE.md)). Only
+`kreate.Watcher`, for dev builds, reads files and allocates.
 
 | Module | What it is | Spec |
 |---|---|---|
@@ -24,6 +25,31 @@ zig build package       # fetch, build and fork the repository as a game does (t
 A game depends on the repository, not on this folder: the [build.zig](../build.zig) at its root
 gives the modules `kreate` and `kreate_data` and `addStory`
 ([how](../README.md#kreate-in-a-zig-game)).
+
+## `kreate.Watcher`: hot reload in a dev build
+
+The host polls a watcher on the story's folder and links the files it gives (spec §11.3.7):
+
+```zig
+var watcher: kreate.Watcher = try .init(allocator, io, std.Io.Dir.cwd(), "story", .{});
+defer watcher.deinit();
+// Link the first story from watcher.files(), then, once a frame:
+if (try watcher.poll()) |change| {
+    const linking = try kreate.link(change.files, link_memory, &needed);
+    if (linking.linked) |linked| {
+        // `story.reload` between two steps, with the block of memory not in use.
+    } else try linking.write_diagnostics(writer); // the old story plays on
+}
+```
+
+- **One change per save:** it is given once no file has changed for `quiet_ms`, 100 by default,
+  so a save of several files comes as one and a half-written file isn't read.
+- **What holds how long:** the files' bytes, and so a failed link's diagnostics, until the next
+  change; their paths, which a linked story keeps, until `deinit`.
+- **Errors:** an error that lasts, such as a folder that is gone, is returned once. The watcher
+  goes on, and gives what changed when the files can be read again.
+- **A refused reload:** while a use waits, `reload` returns `UseWaiting`. The host keeps the
+  linked story and tries again after the step that follows `resume`.
 
 ## `kreate_data`: a core's own types
 

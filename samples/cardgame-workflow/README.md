@@ -192,25 +192,31 @@ of 300 is a decode error at its line in `cards.ziggy`: it doesn't fit a `u8`.
 ### Dev builds and release builds
 
 A dev build links the story itself, from the files' bytes in memory, as the editor
-does (§11.3.7): `kreate.link(files, buffers)`. When a designer saves `cards.ziggy`
-mid-run, `kreate watch` hands the new files over, and the core reloads between two
-steps:
+does (§11.3.7): `kreate.link(files, buffers)`. A `kreate.Watcher` reads them. Its
+`files()` are what the first story links from, and when a designer saves `cards.ziggy`
+mid-run, `poll()` gives the new ones, once for a save of several files. The core reloads
+between two steps:
 
 ```zig
+// Once a frame; null while nothing was saved.
+const change = try game.watcher.poll() orelse return;
 // Two blocks each for the link and the story: a reload fills the one not in use.
-const linking = try kreate.link(new_files, game.link_memory[game.other], &needed);
+const linking = try kreate.link(change.files, game.link_memory[game.other], &needed);
 const linked = linking.linked orelse return game.show_diagnostics(linking);
 const story_memory = game.story_memory[game.other];
 const reloaded = try game.story.reload(linked, story_memory, &game.dropped);
 game.other = 1 - game.other;
 for (reloaded.changed_data) |path| {
     if (std.mem.eql(u8, path, "cards.ziggy")) {
-        try game.decode_cards(new_files.get(path)); // before the next step
+        try game.decode_cards(game.watcher.bytes_of(path).?); // before the next step
         game.patch_cards_in_play(); // the core's own rules: clamp, drop, keep
     }
 }
-game.replay.record_reload(game.step_count, new_files, reloaded.dropped);
+game.replay.record_reload(game.step_count, change.files, reloaded.dropped);
 ```
+
+A script saved half-typed doesn't link: the game shows the diagnostics, and the old story
+plays on until the next save.
 
 A reload is a save and a load: the story returns what it dropped, so the replay plays
 the run again, reload included (§11.3.7.2). While a waiting use is pending it is
@@ -218,7 +224,7 @@ refused, and the core tries again after the step that follows `resume`. A story 
 another card, outcome or hook than the core was built with is refused too
 (`error.BindingsDiffer`), and the old story plays on: that takes a new build.
 
-A release build compiles `kreate.link` and reload out and embeds `kreate.addStory`'s
+A release build compiles the watcher, `kreate.link` and reload out and embeds `kreate.addStory`'s
 output instead. That is byte for byte what `kreate.link` gives a dev build, and the
 package's tests check equal state hashes after the same picks for every sample
 (§11.4.2). So a release plays as the dev build did.
@@ -327,8 +333,8 @@ them anyway. A new card, outcome, event or line never does.
 ## 6. The daily loop
 
 - **Writers** iterate in `kreate play`, or in the game: `zig build run` builds the
-  dev core, and `kreate watch` hot-reloads every saved `.krt`, data, schema or tool
-  file into it (§11.3.7). The dev build's console takes the same commands as
+  dev core, which watches the story and reloads every saved `.krt`, data, schema or
+  tool file (§11.3.7). The dev build's console takes the same commands as
   `kreate play`, and the core answers the externs (§11.3.8).
 - **Card designers** tune numbers in the running game. A saved `cards.ziggy` or
   `outcomes.ziggy` reloads mid-run, and titles that read a price update with it.

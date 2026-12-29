@@ -1998,11 +1998,14 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    bindings (rule 3) is refused a story whose enums, levels, externs or data types aren't
    those it was built with, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is
-   offered anew. `kreate watch` relinks on
-   every save of a `.krt`, data, schema or tool file and hands the result to the running
-   game. A dev build may also link itself: `kreate.link(files, buffers)` imports and links a
-   story from its files' bytes in memory, as the editor does (§12.5.1), with the errors of
-   §13.2. A release build compiles reload and `kreate.link` out.
+   offered anew. A dev build links the story itself: `kreate.link(files, buffers)` imports
+   and links it from its files' bytes in memory, as the editor does (§12.5.1), with the
+   errors of §13.2. `kreate.Watcher` gives it the files: the host polls it, once a frame if
+   it likes, and a save of a `.krt`, data, schema or tool file gives every file's bytes and
+   the paths that changed, came or went. It gives them once no file has changed for a moment
+   (100 ms by default), so a save of several files is one reload and a half-written file
+   isn't read; a file whose bytes stay the same gives nothing. A release build compiles
+   reload, `kreate.link` and the watcher out.
    1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
       run as well as while idle. `reload` returns the paths of the data files whose bytes
       changed, so a core that decodes into its own types (rule 4.2) decodes them in the same
@@ -2030,7 +2033,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o` |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
-   | `kreate watch [DIR]` | relinks on every save and hands the story to a running dev build (§11.3.7) |
+   | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines`, `export`, `import`, `preview` | the translation kit (§10) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
@@ -3034,6 +3037,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     parameter of an extern a Zig host binds has a type, and a type may be `int`, `float`,
     `bool` or `text` as well as an enum, on any routine or function (§4.5.8, §11.3.3). A
     parameter without a type stays legal in a story no Zig core embeds.
+49. Decided on 2026-12-29, the maintainer having left the choice open: a dev build watches
+    its story's files itself, with `kreate.Watcher`, and `kreate watch` hands it nothing
+    (§11.3.7). The host keeps control of when it links and reloads, a failed link's errors
+    are shown in the game, and there is no second process or protocol to keep in step.
 
 ---
 
