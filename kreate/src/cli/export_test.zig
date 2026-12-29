@@ -107,7 +107,7 @@ test "kreate export: a first catalog, and one of a story that changed" {
 test "kreate export: what it refuses" {
     var folder: Folder = .init();
     defer folder.deinit();
-    const usage = "usage: kreate export CODE [DIR] [--format po] [-o FILE]\n";
+    const usage = "usage: kreate export CODE [DIR] [--format po|csv] [-o FILE]\n";
     for ([_][]const []const u8{
         &.{"export"},
         &.{ "export", "de", "story", "more" },

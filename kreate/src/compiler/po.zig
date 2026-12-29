@@ -19,6 +19,9 @@ pub const Source = struct {
     context: ?[]const u8 = null,
     text: []const u8,
     plural: ?[]const u8 = null,
+    /// What picks a plural's form, as the story writes it: `coins`. "" when the entry doesn't
+    /// say: a PO file has no place for it.
+    number: []const u8 = "",
 };
 
 pub const Entry = struct {

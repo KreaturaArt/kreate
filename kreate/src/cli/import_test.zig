@@ -206,3 +206,47 @@ test "kreate import --check: the German that samples/cabin/ is committed with is
         "msgstr \"Der Tisch frisst {akk(spent)}.\"\n";
     try testing.expect(std.mem.indexOf(u8, german, eaten) != null);
 }
+
+test "kreate import: a sheet comes back" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    const arena = folder.arena_state.allocator();
+    try write_story(&folder, ".languages = [\"en\", \"de\"],\n");
+    const exporting = [_][]const u8{ "export", "de", "story", "--format", "csv", "-o", "de.csv" };
+    try folder.expect_run(&exporting, .ok,
+        \\wrote de.csv: 2 texts, 2 not translated, 0 fuzzy
+        \\
+    , "");
+    const empty = try folder.read("de.csv");
+    const importing = [_][]const u8{ "import", "de", "de.csv", "story" };
+    const tide = "The tide is out.,";
+    const filled = try std.mem.replaceOwned(u8, arena, empty, tide, tide ++ "Es ist Ebbe.");
+    const coins = "{coins} coins.,";
+    try folder.write("de.csv", try std.mem.replaceOwned(u8, arena, filled, coins, coins ++ "{x}"));
+    try folder.expect_run(&importing, .failed,
+        \\wrote l10n/de.po
+        \\1 translation taken, 1 refused
+        \\de: 2 texts, 1 translated, 0 fuzzy, 1 not translated
+        \\
+    ,
+        \\de.csv:4: 2EMTF: 'x' is not declared
+        \\
+    );
+    // An export with nothing changed imports to the same bytes.
+    const catalog = try folder.read("story/l10n/de.po");
+    try folder.expect_run(&exporting, .ok,
+        \\wrote de.csv: 2 texts, 1 not translated, 0 fuzzy
+        \\
+    , "");
+    try folder.expect_run(&importing, .ok,
+        \\0 translations taken, 1 as the catalog has it
+        \\de: 2 texts, 1 translated, 0 fuzzy, 1 not translated
+        \\
+    , "");
+    try testing.expectEqualStrings(catalog, try folder.read("story/l10n/de.po"));
+    try folder.write("de.csv", "id,source\n");
+    try folder.expect_run(&importing, .failed, "",
+        \\de.csv:1:1: no column of the first row is named 'translation'
+        \\
+    );
+}

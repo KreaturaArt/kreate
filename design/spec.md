@@ -2010,6 +2010,22 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    entry that breaks a rule fails it, but not a fuzzy one: the text changed under it, which is no
    fault of its writer or translator, and the line shows in the source language until it is
    translated again.
+10. **CSV files** are for a spreadsheet. The first row names the columns: `id` (the line ID),
+    `source`, `translation`, `state` (`new`, `translated` or `fuzzy`), `previous` (what a fuzzy
+    translation was made from), `comments` (the translator's), `about` (what §10.4 lists) and
+    `file`; `source` and `translation` have their language after them, `translation (de)`. An
+    import finds a column by its name and needs the first four, in any order, others between
+    them; it takes `,`, `;` or a tab between cells, and a file without `comments` changes none. A
+    row whose `state` is `fuzzy` isn't done: who mends the translation changes the state too.
+    The file has a byte order mark, by which a spreadsheet knows UTF-8. A cell that starts with
+    `=`, `+`, `-` or `@`, which a spreadsheet would run as a formula, has a `'` before it there,
+    which the import takes off.
+11. **Plurals in ICU MessageFormat.** The number is `#`, named after what the text counts
+    (`{coins, plural, one {# coin} other {# coins}}`), or `n` when that has no name of its own.
+    Code that is a name alone is an argument (`{offer}`), and other code stands in ICU's quotes
+    (`'{wren.trust + 1}'`), as do a brace and a `#` that are only characters; an import takes code
+    without the quotes too. Each of the language's forms is there, no other, and nothing stands
+    around the plural.
 
 ### 10.4 What a unit carries
 
@@ -2395,8 +2411,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
-   | `kreate export CODE [DIR] [--format po] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
-   | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); fails if it refused an entry, and takes the others |
+   | `kreate export CODE [DIR] [--format po\|csv] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
+   | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
    | `kreate preview` | §10.3.4 |
 

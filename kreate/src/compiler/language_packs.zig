@@ -206,7 +206,8 @@ pub const Builder = struct {
             .target = &target,
         };
         const options: catalog_import.Options = .{ .is_own = true };
-        const reading = try catalog_import.read(builder.gpa, arena, &story, entries, options);
+        const returned: catalog_import.Returned = .{ .entries = entries };
+        const reading = try catalog_import.read(builder.gpa, arena, &story, &returned, options);
         const kind: Remark.Kind = if (reading.is_other) .broken else .refused;
         try builder.add_remarks(kind, path, reading.faults);
         try builder.add_remarks(.outdated, path, reading.outdated);

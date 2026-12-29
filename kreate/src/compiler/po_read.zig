@@ -42,18 +42,30 @@ pub fn read(
         .source = source,
         .diagnostic = diagnostic,
     };
-    if (source.len > limits.catalog_file_bytes_max) {
-        return reader.fail("a catalog is at most {d} bytes long", .{limits.catalog_file_bytes_max});
-    }
-    if (std.unicode.Utf8View.init(source)) |_| {} else |_| {
-        reader.offset = first_invalid(source);
-        return reader.fail("this isn't UTF-8", .{});
-    }
+    try check_bytes(path, source, diagnostic);
     if (std.mem.startsWith(u8, source, byte_order_mark)) reader.next = byte_order_mark.len;
     while (reader.next_line()) |line| try reader.read_line(line);
     reader.offset = @intCast(source.len);
     try reader.end_entry();
     return reader.entries.items;
+}
+
+/// Whether `source`, a catalog's file in any format, is one kreate reads: not too long, and
+/// UTF-8.
+pub fn check_bytes(
+    path: []const u8,
+    source: []const u8,
+    diagnostic: *Diagnostic,
+) error{CatalogInvalid}!void {
+    assert(path.len > 0);
+    const bytes_max = limits.catalog_file_bytes_max;
+    if (source.len > bytes_max) {
+        diagnostic.set(path, source, 0, "a catalog is at most {d} bytes long", .{bytes_max});
+        return error.CatalogInvalid;
+    }
+    if (std.unicode.utf8ValidateSlice(source)) return;
+    diagnostic.set(path, source, first_invalid(source), "this isn't UTF-8", .{});
+    return error.CatalogInvalid;
 }
 
 /// Where the first bytes stand that are no UTF-8.

@@ -2,7 +2,7 @@
 //! came back and merges it into the language's catalog, `l10n/CODE.po` (catalog_import.zig),
 //! which no other command writes. An entry that breaks a rule is told at its line in FILE and
 //! not taken; the others are, and the catalog keeps what it had for the rest. A file that
-//! can't be read, or isn't the language's, changes nothing.
+//! can't be read, or isn't the language's, changes nothing. FILE is PO, or CSV by its name.
 //!
 //! `kreate import --check [DIR]`, for CI, checks the catalogs of all the story's languages as
 //! they are, writes nothing, and says how far each is.
@@ -113,9 +113,9 @@ fn import_file(
     const bytes_max = limits.catalog_file_bytes_max;
     const bytes = try story_texts.read_file(context, context.cwd, path, bytes_max) orelse
         return story_texts.report(context, "no file '{s}'", .{path});
-    const given = try story_texts.parse_catalog(context, path, bytes);
+    const given = try story_texts.parse_returned(context, &target, path, bytes);
     const story = story_of(texts, all, &target);
-    const reading = try catalog_import.read(context.gpa, arena, &story, given, .{});
+    const reading = try catalog_import.read(context.gpa, arena, &story, &given, .{});
     write_remarks(path, reading.faults, context.err) catch {};
     write_remarks(path, reading.notes, context.out) catch {};
     if (reading.is_other) return false;
@@ -241,11 +241,13 @@ fn check_catalogs(
         };
         const story = story_of(texts, all, &target);
         const options: catalog_import.Options = .{ .is_own = true };
-        const reading = try catalog_import.read(context.gpa, context.arena, &story, own, options);
-        const path = try target.path(context.arena);
+        const returned: catalog_import.Returned = .{ .entries = own };
+        const arena = context.arena;
+        const reading = try catalog_import.read(context.gpa, arena, &story, &returned, options);
+        const path = try target.path(arena);
         write_remarks(path, reading.faults, context.err) catch {};
         write_remarks(path, reading.notes, context.out) catch {};
-        const counts = (try catalog.merge(context.arena, all, &target, own)).counts;
+        const counts = (try catalog.merge(arena, all, &target, own)).counts;
         write_counts(context.out, &target, counts) catch {};
         is_good = is_good and reading.faults.len == 0;
     }

@@ -24,6 +24,14 @@ pub const Plural = struct {
     head: []const u8,
     /// The line with each form in place.
     forms: [forms_count][]const u8,
+
+    /// What it counts: `coins`.
+    pub fn number(plural: *const Plural) []const u8 {
+        const start = std.mem.indexOfScalar(u8, plural.head, '(').?;
+        const end = std.mem.lastIndexOfScalar(u8, plural.head, ')').?;
+        assert(start < end);
+        return trim(plural.head[start + 1 .. end]);
+    }
 };
 
 /// The line `text`, as written without its sigil, as two texts; null for a line that isn't

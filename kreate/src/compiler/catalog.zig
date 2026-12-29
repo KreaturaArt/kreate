@@ -55,6 +55,11 @@ pub const Texts = struct {
         assert(texts.lines.len == texts.units.list.len);
         return @intCast(texts.lines.len + texts.items.len);
     }
+
+    /// The language they are written in.
+    pub fn source_code(texts: *const Texts) []const u8 {
+        return source_code_of(texts.units.linked.languages);
+    }
 };
 
 /// The entries of `story.pot`: its header, and one for each of `texts`.
@@ -80,7 +85,7 @@ fn header_of(
     maybe_target: ?*const Target,
 ) Allocator.Error!Entry {
     var fields: std.Io.Writer.Allocating = .init(arena);
-    const source = if (codes.len == 0) "en" else codes[0].text();
+    const source = source_code_of(codes);
     write_fields(&fields.writer, source, maybe_target) catch return error.OutOfMemory;
     const forms = try arena.alloc([]const u8, 1);
     forms[0] = fields.written();
@@ -97,6 +102,11 @@ fn header_of(
         try extracted.append(arena, text);
     }
     return .{ .extracted = extracted.items, .source = .{ .text = "" }, .forms = forms };
+}
+
+/// A story that names no language is English.
+fn source_code_of(codes: []const languages.Code) []const u8 {
+    return if (codes.len == 0) "en" else codes[0].text();
 }
 
 fn write_fields(
@@ -140,7 +150,12 @@ fn entry_of(
     };
     const context = try arena.dupe(u8, line.id.text());
     const source: po.Source = if (plural) |found|
-        .{ .context = context, .text = found.forms[0], .plural = found.forms[1] }
+        .{
+            .context = context,
+            .text = found.forms[0],
+            .plural = found.forms[1],
+            .number = found.number(),
+        }
     else if (unit.kind == .plural)
         .{ .context = context, .text = unit.forms[0], .plural = unit.forms[unit.forms.len - 1] }
     else

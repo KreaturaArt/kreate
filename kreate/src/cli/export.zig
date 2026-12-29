@@ -1,4 +1,4 @@
-//! `kreate export CODE [DIR] [--format po] [-o FILE]` (spec §10.3, §11.4.1): a language's
+//! `kreate export CODE [DIR] [--format po|csv] [-o FILE]` (spec §10.3, §11.4.1): a language's
 //! catalog for the translation office, which is the story as it is with the translations of
 //! `l10n/CODE.po` (catalog.zig). A line that is new is empty, and one whose text changed is
 //! fuzzy, with the text it was translated from. It goes to standard output without `-o`.
@@ -14,12 +14,15 @@ const Status = @import("root.zig").Status;
 
 const catalog = compiler.catalog;
 
-const usage = "usage: kreate export CODE [DIR] [--format po] [-o FILE]\n";
+const usage = "usage: kreate export CODE [DIR] [--format po|csv] [-o FILE]\n";
+
+const Format = enum { po, csv };
 
 const Options = struct {
     code: []const u8,
     path: []const u8 = ".",
     output: ?[]const u8 = null,
+    format: Format = .po,
 };
 
 /// The command's name is a keyword of Zig.
@@ -40,6 +43,7 @@ pub fn run_export(context: *const Context, arguments: []const []const u8) Status
 fn read_options(arguments: []const []const u8) ?Options {
     var positions: [2]?[]const u8 = @splat(null);
     var output: ?[]const u8 = null;
+    var format: Format = .po;
     var index: u32 = 0;
     while (index < arguments.len) : (index += 1) {
         const argument = arguments[index];
@@ -49,7 +53,7 @@ fn read_options(arguments: []const []const u8) ?Options {
             output = arguments[index];
         } else if (std.mem.eql(u8, argument, "--format") and has_value) {
             index += 1;
-            if (!std.mem.eql(u8, arguments[index], "po")) return null;
+            format = std.meta.stringToEnum(Format, arguments[index]) orelse return null;
         } else if (argument.len == 0 or argument[0] == '-') {
             return null;
         } else {
@@ -60,7 +64,12 @@ fn read_options(arguments: []const []const u8) ?Options {
     }
     const code = positions[0] orelse return null;
     assert(code.len > 0);
-    return .{ .code = code, .path = positions[1] orelse ".", .output = output };
+    return .{
+        .code = code,
+        .path = positions[1] orelse ".",
+        .output = output,
+        .format = format,
+    };
 }
 
 fn write_catalog(context: *const Context, options: *const Options) story_texts.Error!void {
@@ -76,14 +85,21 @@ fn write_catalog(context: *const Context, options: *const Options) story_texts.E
         .items = printed.items,
     };
     const merged = try catalog.merge(arena, &all, &target, before);
+    var bytes: std.Io.Writer.Allocating = .init(arena);
+    const entries = merged.entries;
+    const source_code = all.source_code();
+    const writer = &bytes.writer;
+    const written = switch (options.format) {
+        .po => compiler.po.write(entries, writer),
+        .csv => compiler.catalog_csv.write(arena, entries, source_code, &target, writer),
+    };
+    written catch return error.OutOfMemory;
     const output = options.output orelse {
-        compiler.po.write(merged.entries, context.out) catch {
+        context.out.writeAll(bytes.written()) catch {
             return story_texts.report(context, "can't write to the standard output", .{});
         };
         return;
     };
-    var bytes: std.Io.Writer.Allocating = .init(arena);
-    compiler.po.write(merged.entries, &bytes.writer) catch return error.OutOfMemory;
     try story_texts.write_file(context, context.cwd, output, bytes.written());
     const counts = merged.counts;
     context.out.print("wrote {s}: {d} text{s}, {d} not translated, {d} fuzzy\n", .{

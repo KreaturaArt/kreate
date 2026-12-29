@@ -74,10 +74,37 @@ pub fn parse_catalog(
     assert(path.len > 0);
     var diagnostic: kreate_data.Diagnostic = .{};
     return compiler.po_read.read(context.arena, path, bytes, &diagnostic) catch |failure| {
-        if (failure == error.OutOfMemory) return error.OutOfMemory;
-        write_diagnostic(context, &diagnostic);
-        return error.Reported;
+        return report_unread(context, &diagnostic, failure);
     };
+}
+
+/// What the file `bytes`, read from `path`, translates to the language `target`, in the format
+/// its name says: PO unless it is one of the others. A fault in it is told.
+pub fn parse_returned(
+    context: *const Context,
+    target: *const catalog.Target,
+    path: []const u8,
+    bytes: []const u8,
+) Error!compiler.catalog_import.Returned {
+    assert(path.len > 0);
+    if (!std.ascii.endsWithIgnoreCase(path, ".csv")) {
+        return .{ .entries = try parse_catalog(context, path, bytes) };
+    }
+    var diagnostic: kreate_data.Diagnostic = .{};
+    const arena = context.arena;
+    return compiler.catalog_csv.read(arena, path, bytes, target, &diagnostic) catch |failure| {
+        return report_unread(context, &diagnostic, failure);
+    };
+}
+
+fn report_unread(
+    context: *const Context,
+    diagnostic: *const kreate_data.Diagnostic,
+    failure: compiler.po_read.Error,
+) Error {
+    if (failure == error.OutOfMemory) return error.OutOfMemory;
+    write_diagnostic(context, diagnostic);
+    return error.Reported;
 }
 
 /// The texts of the story at `path`, which links, and whose every text has its line.

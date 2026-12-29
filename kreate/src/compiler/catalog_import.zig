@@ -63,6 +63,8 @@ pub const Reading = struct {
     /// Whether the header says that the file isn't one of the language's to read: the one
     /// fault tells why.
     is_other: bool = false,
+    /// Whether the file has the translator's comments.
+    has_comments: bool = true,
     /// Of each of the story's texts, its units' and then its items', or null.
     translations: []const ?Translation = &.{},
     /// The rules that entries break, and what is worth a look; both by line.
@@ -77,6 +79,16 @@ pub const Reading = struct {
     outdated: []const Remark = &.{},
 };
 
+/// A file that came back, as the reader of its format gives it.
+pub const Returned = struct {
+    entries: []const Entry,
+    /// The entries that are none, by line: they aren't among the others.
+    faults: []const Remark = &.{},
+    /// Whether it has a place for the translator's comments: one without it says nothing of
+    /// those that the catalog has.
+    has_comments: bool = true,
+};
+
 pub const Options = struct {
     /// Whether the file is the language's own catalog, as CI checks it: a story that changed
     /// leaves lines in it that are gone, or whose old translation no longer fits. That is for
@@ -84,14 +96,15 @@ pub const Options = struct {
     is_own: bool = false,
 };
 
-/// Checks `entries`, those of a file, against `story`. It links in memory of `gpa`.
+/// Checks the entries of `returned` against `story`. It links in memory of `gpa`.
 pub fn read(
     gpa: Allocator,
     arena: Allocator,
     story: *const Story,
-    entries: []const Entry,
+    returned: *const Returned,
     options: Options,
 ) Allocator.Error!Reading {
+    const entries = returned.entries;
     var reader: Reader = .{
         .arena = arena,
         .story = story,
@@ -101,6 +114,8 @@ pub fn read(
         .order = po_plurals.own_order(story.target.language),
     };
     @memset(reader.translations, null);
+    reader.reading.has_comments = returned.has_comments;
+    try reader.faults.appendSlice(arena, returned.faults);
     for (entries) |*entry| {
         if (entry.is_header()) reader.reading.header = entry;
     }
@@ -198,7 +213,7 @@ const Reader = struct {
         }
         const faults = &reader.faults;
         const context = entry.source.context orelse {
-            return reader.add(faults, entry, "no line ID: 'msgctxt' has it", .{});
+            return reader.add(faults, entry, "no line ID", .{});
         };
         const place = try reader.place_of(context) orelse {
             if (reader.is_own or reader.is_gone(context)) {
@@ -211,9 +226,13 @@ const Reader = struct {
             return reader.add(faults, entry, "a second translation of the line", .{});
         }
         const translation = try reader.translation_of(entry, place);
-        for (translation.forms, 0..) |form, index| {
-            if (form.len > 0) continue;
-            return reader.add(faults, entry, "msgstr[{d}] is empty", .{index});
+        if (translation.forms.len > 1) {
+            var categories = reader.story.target.language.categories().iterator();
+            for (translation.forms) |form| {
+                const category = categories.next().?;
+                if (form.len > 0) continue;
+                return reader.add(faults, entry, "the form of '{t}' is empty", .{category});
+            }
         }
         reader.translations[place] = translation;
         if (translation.is_stale) {
@@ -334,7 +353,7 @@ fn has_same_text(left: *const Entry, right: *const Entry) bool {
 }
 
 /// Whether two codes name one language, whatever its region, as tools write them: `de-AT`.
-fn is_same_language(left: []const u8, right: []const u8) bool {
+pub fn is_same_language(left: []const u8, right: []const u8) bool {
     const left_end = std.mem.indexOfAny(u8, left, "_-@") orelse left.len;
     const right_end = std.mem.indexOfAny(u8, right, "_-@") orelse right.len;
     return std.ascii.eqlIgnoreCase(left[0..left_end], right[0..right_end]);
@@ -386,7 +405,7 @@ pub fn merge(
                 (has_same_text(entry, translation.entry) and !entry.is_fuzzy());
             if (has_text and has_same_forms(entry.forms, translation.forms)) {
                 var kept = entry.*;
-                kept.comments = translation.entry.comments;
+                if (reading.has_comments) kept.comments = translation.entry.comments;
                 try entries.append(arena, kept);
                 merged.same += 1;
                 continue;
@@ -397,7 +416,9 @@ pub fn merge(
                 continue;
             }
         }
-        try entries.append(arena, try entry_of(arena, translation));
+        var taken = try entry_of(arena, translation);
+        if (!reading.has_comments) taken.comments = if (had) |entry| entry.comments else &.{};
+        try entries.append(arena, taken);
         merged.taken += 1;
     }
     merged.entries = entries.items;
