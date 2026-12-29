@@ -1,0 +1,15 @@
+$ = Story
+
+/// The manifest, story.ziggy at a story's root (spec §3.7.1): what story tags say
+/// badly. Title and author stay story tags at the top of story.krt.
+struct Story {
+    /// kreate: area
+    /// Where a stand-alone reader starts. Without it, the first area of story.krt, or
+    /// of the single file.
+    start: ?bytes,
+    /// The languages the story ships, as codes: "en", "de", "de_AT". The first is the
+    /// source language.
+    languages: []bytes,
+    /// The longest an option title may be, in code points, in every language.
+    option_length_max: ?int,
+}

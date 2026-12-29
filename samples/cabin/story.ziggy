@@ -1,0 +1,3 @@
+// story.ziggy: the cabin's manifest (spec §3.7.1): the languages it ships, the
+// one it is written in first. The German is in l10n/de.po.
+.languages = ["en", "de"],

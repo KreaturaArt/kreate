@@ -15,6 +15,9 @@
 //         story.krt              this file: the profile, the Keeper, Wick, losses
 //         cards.ziggy            the cards: names, flavour text, power, health, voice
 //         cards.ziggy-schema     their schema; `union CardKind`, marked `/// kreate: enum`
+//         grammar.ziggy          the cards' names as other languages bend them
+//         story.ziggy            the languages it is translated to
+//         l10n/                  its line IDs and its German
 //         game.ziggy-schema      the names shared with the game: Moment, Style, Purpose
 //         cast.ziggy             how the Keeper and Wick look and sound; their tones
 //         tags.ziggy-schema      the tags the story may use: sound, mood, length_max
@@ -59,6 +62,9 @@ extern routine add_keepsake(name: text)
 // A card's name, as the player reads it: data, read in one line (guide rule
 // 18.12), so the lines say `{card_name(spent)}`.
 function card_name(kind) = @field(cards, kind, "name")
+// The same where someone does something to the card: English says it as above, so
+// only translations use it (spec §10.1.6.4), as l10n/de.po does.
+function akk(kind) = @field(grammar, kind, "akkusativ")
 // A card counted: "1 hare", "3 hares", in every language's own plural forms.
 function card_count(kind, n) = | {n} {@plural_of(n, @field(cards, kind, "plural"))}
 

@@ -12,7 +12,7 @@ its text and the behaviour a player sees.
 | [02_market_days/](02_market_days/02_market_days.krt) | [02_market_days.ink](../design/02_market_days.ink) | variables, tuning and lookup tables as Ziggy data beside the story, arithmetic, effects, functions, routines |
 | [03_lighthouse_night/](03_lighthouse_night/03_lighthouse_night.krt) | [03_lighthouse_night.ink](../design/03_lighthouse_night.ink) | enums and item sets, set operations, the `@` built-ins over items, room names as data |
 | [story/](story/) | [04_lantern_fair.ink](../design/04_lantern_fair.ink) | a story in three levels (harbour, market, fair): characters, props, game events, barks |
-| [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles |
+| [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles, a German translation that prints a card's name in another case |
 | [road/](road/) | none | a run along a map of stops with a narrator at the card table, the rules all in a Zig core: `@event` areas, one typed `apply(outcome)` per choice, cards and outcomes as Ziggy maps whose keys are their enum's items, prices read from `outcomes.ziggy`, moments with settings answered by barks |
 | [cardgame-workflow/](cardgame-workflow/) | none | the authoring workflow for a game whose rules live in a Zig core, documented in its [README](cardgame-workflow/README.md): who owns which file, setup, a new card from data to line, the checks, translation and release; cards and outcomes keyed by their enum, items that read their entry, moments that declare their data, events and cast keyed by area and character, `kreate: item`, typed parameters, `@event` areas, a recorded test that uses `seen` |
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game |
@@ -21,12 +21,14 @@ its text and the behaviour a player sees.
 with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)), the template of its
 catalogs ([l10n/story.pot](story/l10n/story.pot)) and its story tests ([tests/](story/tests/)).
 After a change to its text, `kreate lines samples/story` brings both files up to date; kreate's own
-tests fail while they are behind.
+tests fail while they are behind. `cabin/` has them too, and is translated to German
+([l10n/de.po](cabin/l10n/de.po)): `kreate export de samples/cabin -o de.po` gives the file a
+translator works on, and `kreate import de de.po samples/cabin` takes it back (spec §10.3).
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy
 data files beside their scripts (spec §3.6); cabin/ also has a cast and
-a tag schema, stair/ a manifest (§3.7). Every schema is plain Ziggy, with `/// kreate:`
+a tag schema, both a manifest (§3.7). Every schema is plain Ziggy, with `/// kreate:`
 markers for text, references and story enums, so `ziggy fmt` and `ziggy check` accept every
 file, tool files included: each schema stands beside its document, written from kreate's
 templates in [design/schemas/](../design/schemas/). `mise run check-data` in

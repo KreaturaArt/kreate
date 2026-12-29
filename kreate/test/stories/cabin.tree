@@ -1,76 +1,79 @@
 folders 2
   0 .
   1 table in 0
-declarations 69
-  0 variable 'deaths' in folder 0 at story.krt:40:5
-  1 variable 'keepsake_name' in folder 0 at story.krt:41:5
-  2 variable 'chosen' in folder 0 at story.krt:45:5
-  3 routine 'keeper_places' in folder 0 at story.krt:48:16
-  4 parameter 'kind' in 3 at story.krt:48:30
-  5 routine 'choose_card' in folder 0 at story.krt:50:16
-  6 parameter 'purpose' in 5 at story.krt:50:28
-  7 routine 'name_keepsake' in folder 0 at story.krt:52:16
-  8 routine 'lose_card' in folder 0 at story.krt:55:16
-  9 parameter 'kind' in 8 at story.krt:55:26
-  10 routine 'strengthen' in folder 0 at story.krt:56:16
-  11 parameter 'kind' in 10 at story.krt:56:27
-  12 routine 'add_keepsake' in folder 0 at story.krt:57:16
-  13 parameter 'name' in 12 at story.krt:57:29
-  14 function 'card_name' in folder 0 at story.krt:61:10
-  15 parameter 'kind' in 14 at story.krt:61:20
-  16 function 'card_count' in folder 0 at story.krt:63:10
-  17 parameter 'kind' in 16 at story.krt:63:21
-  18 parameter 'n' in 16 at story.krt:63:27
-  19 function 'candles_left' in folder 0 at story.krt:67:17
-  20 function 'deck_count' in folder 0 at story.krt:68:17
-  21 parameter 'kind' in 20 at story.krt:68:28
-  22 character 'keeper' in folder 0 at story.krt:70:11
-  23 actor 'Keeper' in 22 at story.krt:74:11
-  24 character 'wick' in folder 0 at story.krt:79:11
-  25 actor 'Wick' in 24 at story.krt:82:11
-  26 variable 'trust' in 24 at story.krt:83:9
-  27 answer 'talk' in 24 at story.krt:84:8
-  28 answer 'happen' in folder 0 at story.krt:89:4
-  29 area 'new_attempt' in folder 0 at story.krt:91:6
-  30 cue 'begin' in 29 at story.krt:93:5
-  31 answer 'happen' in folder 0 at story.krt:108:4
-  32 area 'keeper_on_sacrifice' in folder 0 at story.krt:110:6
-  33 variable 'spent' in 32 at story.krt:111:9
-  34 cue 'first_sacrifice' in 32 at story.krt:113:5
-  35 cue 'wick_spent' in 32 at story.krt:118:5
-  36 cue 'remark' in 32 at story.krt:123:5
-  37 answer 'happen' in folder 0 at story.krt:133:4
-  38 area 'keeper_after_loss' in folder 0 at story.krt:135:6
-  39 cue 'loss' in 38 at story.krt:137:5
-  40 area 'wick_talks' in folder 0 at story.krt:150:6
-  41 cue 'hello' in 40 at story.krt:152:5
-  42 cue 'chat' in 40 at story.krt:164:5
-  43 variable 'embers_rests' in folder 1 at table/table.krt:11:5
-  44 answer 'happen' in folder 1 at table/table.krt:13:4
-  45 answer 'happen' in folder 1 at table/table.krt:14:4
-  46 area 'board_opening' in folder 1 at table/table.krt:21:6
-  47 cue 'opening' in 46 at table/table.krt:23:5
-  48 area 'embers' in folder 1 at table/table.krt:37:6
-  49 cue 'warm' in 48 at table/table.krt:39:5
-  50 option 'rest' in 48 at table/table.krt:47:8
-  51 enum 'CardKind' in folder 0 at cards.ziggy-schema:36:11
-  52 item 'moth' in 51 at cards.ziggy-schema:37:9
-  53 item 'adder' in 51 at cards.ziggy-schema:38:9
-  54 item 'hare' in 51 at cards.ziggy-schema:39:9
-  55 item 'raven' in 51 at cards.ziggy-schema:40:9
-  56 enum 'Moment' in folder 0 at game.ziggy-schema:8:11
-  57 item 'attempt_begins' in 56 at game.ziggy-schema:9:9
-  58 item 'round_begins' in 56 at game.ziggy-schema:10:9
-  59 item 'sacrificed' in 56 at game.ziggy-schema:11:9
-  60 item 'player_lost' in 56 at game.ziggy-schema:12:9
-  61 item 'reached_embers' in 56 at game.ziggy-schema:13:9
-  62 enum 'Style' in folder 0 at game.ziggy-schema:18:11
-  63 item 'shake' in 62 at game.ziggy-schema:19:9
-  64 item 'ember' in 62 at game.ziggy-schema:20:9
-  65 item 'slow' in 62 at game.ziggy-schema:21:9
-  66 enum 'Purpose' in folder 0 at game.ziggy-schema:26:11
-  67 item 'warm' in 66 at game.ziggy-schema:27:9
-  68 item 'feed' in 66 at game.ziggy-schema:28:9
-data files 1
+declarations 71
+  0 variable 'deaths' in folder 0 at story.krt:43:5
+  1 variable 'keepsake_name' in folder 0 at story.krt:44:5
+  2 variable 'chosen' in folder 0 at story.krt:48:5
+  3 routine 'keeper_places' in folder 0 at story.krt:51:16
+  4 parameter 'kind' in 3 at story.krt:51:30
+  5 routine 'choose_card' in folder 0 at story.krt:53:16
+  6 parameter 'purpose' in 5 at story.krt:53:28
+  7 routine 'name_keepsake' in folder 0 at story.krt:55:16
+  8 routine 'lose_card' in folder 0 at story.krt:58:16
+  9 parameter 'kind' in 8 at story.krt:58:26
+  10 routine 'strengthen' in folder 0 at story.krt:59:16
+  11 parameter 'kind' in 10 at story.krt:59:27
+  12 routine 'add_keepsake' in folder 0 at story.krt:60:16
+  13 parameter 'name' in 12 at story.krt:60:29
+  14 function 'card_name' in folder 0 at story.krt:64:10
+  15 parameter 'kind' in 14 at story.krt:64:20
+  16 function 'akk' in folder 0 at story.krt:67:10
+  17 parameter 'kind' in 16 at story.krt:67:14
+  18 function 'card_count' in folder 0 at story.krt:69:10
+  19 parameter 'kind' in 18 at story.krt:69:21
+  20 parameter 'n' in 18 at story.krt:69:27
+  21 function 'candles_left' in folder 0 at story.krt:73:17
+  22 function 'deck_count' in folder 0 at story.krt:74:17
+  23 parameter 'kind' in 22 at story.krt:74:28
+  24 character 'keeper' in folder 0 at story.krt:76:11
+  25 actor 'Keeper' in 24 at story.krt:80:11
+  26 character 'wick' in folder 0 at story.krt:85:11
+  27 actor 'Wick' in 26 at story.krt:88:11
+  28 variable 'trust' in 26 at story.krt:89:9
+  29 answer 'talk' in 26 at story.krt:90:8
+  30 answer 'happen' in folder 0 at story.krt:95:4
+  31 area 'new_attempt' in folder 0 at story.krt:97:6
+  32 cue 'begin' in 31 at story.krt:99:5
+  33 answer 'happen' in folder 0 at story.krt:114:4
+  34 area 'keeper_on_sacrifice' in folder 0 at story.krt:116:6
+  35 variable 'spent' in 34 at story.krt:117:9
+  36 cue 'first_sacrifice' in 34 at story.krt:119:5
+  37 cue 'wick_spent' in 34 at story.krt:124:5
+  38 cue 'remark' in 34 at story.krt:129:5
+  39 answer 'happen' in folder 0 at story.krt:139:4
+  40 area 'keeper_after_loss' in folder 0 at story.krt:141:6
+  41 cue 'loss' in 40 at story.krt:143:5
+  42 area 'wick_talks' in folder 0 at story.krt:156:6
+  43 cue 'hello' in 42 at story.krt:158:5
+  44 cue 'chat' in 42 at story.krt:170:5
+  45 variable 'embers_rests' in folder 1 at table/table.krt:11:5
+  46 answer 'happen' in folder 1 at table/table.krt:13:4
+  47 answer 'happen' in folder 1 at table/table.krt:14:4
+  48 area 'board_opening' in folder 1 at table/table.krt:21:6
+  49 cue 'opening' in 48 at table/table.krt:23:5
+  50 area 'embers' in folder 1 at table/table.krt:37:6
+  51 cue 'warm' in 50 at table/table.krt:39:5
+  52 option 'rest' in 50 at table/table.krt:47:8
+  53 enum 'CardKind' in folder 0 at cards.ziggy-schema:36:11
+  54 item 'moth' in 53 at cards.ziggy-schema:37:9
+  55 item 'adder' in 53 at cards.ziggy-schema:38:9
+  56 item 'hare' in 53 at cards.ziggy-schema:39:9
+  57 item 'raven' in 53 at cards.ziggy-schema:40:9
+  58 enum 'Moment' in folder 0 at game.ziggy-schema:8:11
+  59 item 'attempt_begins' in 58 at game.ziggy-schema:9:9
+  60 item 'round_begins' in 58 at game.ziggy-schema:10:9
+  61 item 'sacrificed' in 58 at game.ziggy-schema:11:9
+  62 item 'player_lost' in 58 at game.ziggy-schema:12:9
+  63 item 'reached_embers' in 58 at game.ziggy-schema:13:9
+  64 enum 'Style' in folder 0 at game.ziggy-schema:18:11
+  65 item 'shake' in 64 at game.ziggy-schema:19:9
+  66 item 'ember' in 64 at game.ziggy-schema:20:9
+  67 item 'slow' in 64 at game.ziggy-schema:21:9
+  68 enum 'Purpose' in folder 0 at game.ziggy-schema:26:11
+  69 item 'warm' in 68 at game.ziggy-schema:27:9
+  70 item 'feed' in 68 at game.ziggy-schema:28:9
+data files 2
   0 'cards' in folder 0 at cards.ziggy
-strings 125
+  1 'grammar' in folder 0 at grammar.ziggy
+strings 128

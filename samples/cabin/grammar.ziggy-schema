@@ -1,0 +1,15 @@
+$ = Grammar
+
+/// A card's name in the forms that a translated line may need, one field per card
+/// (cards.ziggy has the cards).
+struct Grammar {
+    moth: Forms,
+    adder: Forms,
+    hare: Forms,
+    raven: Forms,
+
+    struct Forms {
+        /// Whom or what someone eats, takes or sees.
+        akkusativ: bytes,
+    }
+}

@@ -4,6 +4,7 @@
 const std = @import("std");
 const testing = std.testing;
 const compiler = @import("compiler");
+const cli = @import("root.zig");
 const Folder = @import("folder_testing.zig").Folder;
 
 const story =
@@ -173,4 +174,35 @@ test "kreate import --check: a fault fails, and what the story left behind doesn
         \\story.krt:4:9: its 'length_max' is no whole number
         \\
     );
+}
+
+test "kreate import --check: the German that samples/cabin/ is committed with is whole" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    const arena = folder.arena_state.allocator();
+    var out: std.Io.Writer.Allocating = .init(arena);
+    const context: cli.Context = .{
+        .io = testing.io,
+        .arena = arena,
+        .gpa = testing.allocator,
+        .cwd = .cwd(),
+        .out = &out.writer,
+        .err = &out.writer,
+    };
+    const status = cli.run(&context, &.{ "import", "--check", "../samples/cabin" });
+    try testing.expectEqualStrings(
+        \\de: 48 texts, 48 translated, 0 fuzzy, 0 not translated
+        \\
+    , out.written());
+    try testing.expectEqual(.ok, status);
+    // It has the example of spec §10.1.6.4: another function for the card that is eaten.
+    const german = try std.Io.Dir.cwd().readFileAlloc(
+        testing.io,
+        "../samples/cabin/l10n/de.po",
+        arena,
+        .unlimited,
+    );
+    const eaten = "msgid \"{card_name(spent)} goes quietly.\"\n" ++
+        "msgstr \"Der Tisch frisst {akk(spent)}.\"\n";
+    try testing.expect(std.mem.indexOf(u8, german, eaten) != null);
 }

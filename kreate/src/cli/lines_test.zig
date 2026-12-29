@@ -346,7 +346,7 @@ test "kreate lines: a second run changes nothing, on every sample" {
     }
 }
 
-test "kreate lines --check: the lock file samples/story/ is committed with is up to date" {
+test "kreate lines --check: the lock files the samples are committed with are up to date" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -359,9 +359,11 @@ test "kreate lines --check: the lock file samples/story/ is committed with is up
         .out = &out.writer,
         .err = &out.writer,
     };
-    const status = cli.run(&context, &.{ "lines", "../samples/story", "--check" });
-    try testing.expectEqualStrings("", out.written());
-    try testing.expectEqual(.ok, status);
+    for ([_][]const u8{ "../samples/story", "../samples/cabin" }) |sample| {
+        const status = cli.run(&context, &.{ "lines", sample, "--check" });
+        try testing.expectEqualStrings("", out.written());
+        try testing.expectEqual(.ok, status);
+    }
 }
 
 test "kreate lines: a text that prints a value of no known enum is told" {

@@ -1,0 +1,445 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. the story · tag 1 of 1
+#. note: The story's title, a story tag. Translated.
+#: story.krt
+msgctxt "S4JA5"
+msgid "The Cabin Table"
+msgstr ""
+
+#. card_count · text 1 of 1
+#: story.krt
+msgctxt "T8MY5"
+msgid "{n} {@plural_of(n, @field(cards, kind, \"plural\"))}"
+msgstr ""
+
+#. cards › adder · data 1 of 3 · name
+#. at most 16 characters
+#. note: The name printed on the card's banner, 16 code points at most.
+#: cards.ziggy
+msgctxt "0X105"
+msgid "Adder"
+msgstr ""
+
+#. cards › adder · data 2 of 3 · flavor
+#. note: One line under the picture, in the Keeper's voice.
+#: cards.ziggy
+msgctxt "7P6DP"
+msgid "Patient. Then not."
+msgstr ""
+
+#. cards › adder · plural 3 of 3 · plural
+#. note: The card counted inside a sentence, one and other: "1 hare", "2 hares".
+#. fingerprint: 5d47cf1d
+#: cards.ziggy
+msgctxt "MMVXD"
+msgid "adder"
+msgid_plural "adders"
+msgstr[0] ""
+msgstr[1] ""
+
+#. cards › hare · data 1 of 3 · name
+#. at most 16 characters
+#. note: The name printed on the card's banner, 16 code points at most.
+#: cards.ziggy
+msgctxt "CC4AH"
+msgid "Hare"
+msgstr ""
+
+#. cards › hare · data 2 of 3 · flavor
+#. note: One line under the picture, in the Keeper's voice.
+#: cards.ziggy
+msgctxt "VZXSJ"
+msgid "Gone before you count it."
+msgstr ""
+
+#. cards › hare · plural 3 of 3 · plural
+#. note: The card counted inside a sentence, one and other: "1 hare", "2 hares".
+#. fingerprint: 490bce90
+#: cards.ziggy
+msgctxt "3F41G"
+msgid "hare"
+msgid_plural "hares"
+msgstr[0] ""
+msgstr[1] ""
+
+#. cards › moth · data 1 of 3 · name
+#. at most 16 characters
+#. note: The name printed on the card's banner, 16 code points at most.
+#: cards.ziggy
+msgctxt "Q01ZR"
+msgid "Wick"
+msgstr ""
+
+#. cards › moth · data 2 of 3 · flavor
+#. note: One line under the picture, in the Keeper's voice.
+#: cards.ziggy
+msgctxt "G76NY"
+msgid "It loves the candle more than it fears it."
+msgstr ""
+
+#. cards › moth · plural 3 of 3 · plural
+#. note: The card counted inside a sentence, one and other: "1 hare", "2 hares".
+#. fingerprint: 0da57fb6
+#: cards.ziggy
+msgctxt "CZRZF"
+msgid "Wick"
+msgid_plural "Wicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. cards › raven · data 1 of 3 · name
+#. at most 16 characters
+#. note: The name printed on the card's banner, 16 code points at most.
+#: cards.ziggy
+msgctxt "66Z8Z"
+msgid "Raven"
+msgstr ""
+
+#. cards › raven · data 2 of 3 · flavor
+#. note: One line under the picture, in the Keeper's voice.
+#: cards.ziggy
+msgctxt "05FB0"
+msgid "It keeps what the others drop."
+msgstr ""
+
+#. cards › raven · plural 3 of 3 · plural
+#. note: The card counted inside a sentence, one and other: "1 hare", "2 hares".
+#. fingerprint: 7da87662
+#: cards.ziggy
+msgctxt "2F2X9"
+msgid "raven"
+msgid_plural "ravens"
+msgstr[0] ""
+msgstr[1] ""
+
+#. keeper · name 1 of 1
+#. note: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#: story.krt
+msgctxt "1DAFA"
+msgid "The Keeper"
+msgstr ""
+
+#. keeper_after_loss › loss · text 1 of 2
+#. the cue plays again and again
+#. spoken by The Keeper (leaning)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#: story.krt
+msgctxt "JVT99"
+msgid "Your candles are out. But you may leave something of yourself behind."
+msgstr ""
+
+#. keeper_after_loss › loss · text 2 of 2
+#. the cue plays again and again
+#. spoken by The Keeper
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#: story.krt
+msgctxt "BKX3D"
+msgid "{keepsake_name}. {@style(.shake): A fine name} for a card that remembers you."
+msgstr ""
+
+#. keeper_on_sacrifice › first_sacrifice · text 1 of 1
+#. the cue plays once
+#. spoken by The Keeper (leaning)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. note: The first sacrifice the player ever makes, in any attempt.
+#: story.krt
+msgctxt "GK4F2"
+msgid "Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one."
+msgstr ""
+
+#. keeper_on_sacrifice › remark · text 1 of 3
+#. the cue plays once a visit
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. one of several, in any order (@shuffle)
+#: story.krt
+msgctxt "BWBC2"
+msgid "A fair price."
+msgstr ""
+
+#. keeper_on_sacrifice › remark · text 2 of 3
+#. the cue plays once a visit
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. one of several, in any order (@shuffle)
+#: story.krt
+msgctxt "XPVE7"
+msgid "{card_name(spent)} goes quietly."
+msgstr ""
+
+#. keeper_on_sacrifice › remark · text 3 of 3
+#. the cue plays once a visit
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. one of several, in any order (@shuffle)
+#: story.krt
+msgctxt "67WGF"
+msgid "The board drinks."
+msgstr ""
+
+#. keeper_on_sacrifice › wick_spent · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Wick (pleading)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#. shows if spent == .moth
+#: story.krt
+msgctxt "F10CP"
+msgid "Not me! Not again!"
+msgstr ""
+
+#. new_attempt › begin · text 1 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (leaning)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. shows if deaths == 0
+#: story.krt
+msgctxt "ZCJDE"
+msgid "Sit. We'll play a game of cards."
+msgstr ""
+
+#. new_attempt › begin · text 2 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. shows unless deaths == 0
+#. shows if deaths == 1
+#: story.krt
+msgctxt "3SETT"
+msgid "Back again. They always come back."
+msgstr ""
+
+#. new_attempt › begin · text 3 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. shows unless deaths == 0
+#. shows unless deaths == 1
+#: story.krt
+msgctxt "BVAFZ"
+msgid "Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}"
+msgstr ""
+
+#. new_attempt › begin · text 4 of 4
+#. the cue plays again and again
+#. spoken by The Keeper
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. shows if keepsake_name != ""
+#: story.krt
+msgctxt "YCKNH"
+msgid "Your keepsake waits in the deck: {keepsake_name}."
+msgstr ""
+
+#. table › board_opening › opening · text 1 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (leaning)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. one of several, in order, then the last again (@stopping)
+#: table/table.krt
+msgctxt "ZCMVB"
+msgid "My turn first. Always."
+msgstr ""
+
+#. table › board_opening › opening · text 2 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. one of several, in order, then the last again (@stopping)
+#: table/table.krt
+msgctxt "CBMSY"
+msgid "My turn. You know the rules by now."
+msgstr ""
+
+#. table › board_opening › opening · text 3 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (dry)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#: table/table.krt
+msgctxt "ENAJX"
+msgid "{cards.adder.name}. {@style(.shake): Mind its bite.}"
+msgstr ""
+
+#. table › board_opening › opening · text 4 of 4
+#. the cue plays again and again
+#. spoken by The Keeper (leaning)
+#. note on The Keeper: A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+#.   little too much, and says so.
+#. shows if candles_left == 1
+#: table/table.krt
+msgctxt "32ZQZ"
+msgid "One candle left. I'd play carefully."
+msgstr ""
+
+#. table › embers › rest · title 1 of 4
+#. the cue plays once a visit
+#: table/table.krt
+msgctxt "058WE"
+msgid "Let a card warm itself by the fire"
+msgstr ""
+
+#. table › embers › rest · text 2 of 4
+#. the cue plays once a visit
+#. shows if @random(1, 100) <= (embers_rests - 1) * 40
+#: table/table.krt
+msgctxt "H3FWB"
+msgid "The strangers eat {card_name(chosen)}. Only the bones are left."
+msgstr ""
+
+#. table › embers › rest · text 3 of 4
+#. the cue plays once a visit
+#. shows unless @random(1, 100) <= (embers_rests - 1) * 40
+#: table/table.krt
+msgctxt "RFJKE"
+msgid "{card_name(chosen)} comes back stronger."
+msgstr ""
+
+#. table › embers › rest · text 4 of 4
+#. the cue plays once a visit
+#: table/table.krt
+msgctxt "T7CE8"
+msgid "You hold {card_count(chosen, deck_count(chosen))} now."
+msgstr ""
+
+#. table › embers › warm · text 1 of 5
+#. the cue plays once a visit
+#: table/table.krt
+msgctxt "6VFTS"
+msgid "Three strangers sit around the embers. They eye your deck."
+msgstr ""
+
+#. table › embers › warm · text 2 of 5
+#. the cue plays once a visit
+#. shows if embers_rests == 0
+#: table/table.krt
+msgctxt "46B7Q"
+msgid "They seem friendly enough."
+msgstr ""
+
+#. table › embers › warm · text 3 of 5
+#. the cue plays once a visit
+#. shows unless embers_rests == 0
+#. shows if embers_rests == 1
+#: table/table.krt
+msgctxt "NVGEH"
+msgid "They seem hungrier than before."
+msgstr ""
+
+#. table › embers › warm · text 4 of 5
+#. the cue plays once a visit
+#. shows unless embers_rests == 0
+#. shows unless embers_rests == 1
+#: table/table.krt
+msgctxt "7NTE2"
+msgid "{@style(.shake): They are starving.}"
+msgstr ""
+
+#. table › embers › warm · title 5 of 5
+#. the cue plays once a visit
+#: table/table.krt
+msgctxt "VHMA5"
+msgid "Walk on"
+msgstr ""
+
+#. wick · name 1 of 1
+#. note: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#: story.krt
+msgctxt "5BAMJ"
+msgid "Wick"
+msgstr ""
+
+#. wick_talks › chat · text 1 of 3
+#. the cue plays again and again
+#. spoken by Wick (warm)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#. shows if @times(wick_talks) > 1
+#. shows if deaths > 0 and wick.trust > 0
+#: story.krt
+msgctxt "XAMRY"
+msgid "You came back. I remember the last time. You kept your word."
+msgstr ""
+
+#. wick_talks › chat · text 2 of 3
+#. the cue plays again and again
+#. spoken by Wick (nervous)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#. shows if @times(wick_talks) > 1
+#. shows unless deaths > 0 and wick.trust > 0
+#. shows if deaths > 0
+#: story.krt
+msgctxt "XQSZV"
+msgid "You came back. I remember the last time."
+msgstr ""
+
+#. wick_talks › chat · text 3 of 3
+#. the cue plays again and again
+#. spoken by Wick (nervous)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#. shows if @times(wick_talks) > 1
+#. shows unless deaths > 0 and wick.trust > 0
+#. shows unless deaths > 0
+#: story.krt
+msgctxt "NJAB9"
+msgid "Is it my turn? It isn't my turn. Good."
+msgstr ""
+
+#. wick_talks › hello · text 1 of 5
+#. the cue plays once
+#. spoken by Wick (nervous)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#: story.krt
+msgctxt "G9FYB"
+msgid "You picked me up. Most don't. Most burn me first."
+msgstr ""
+
+#. wick_talks › hello · title 2 of 5
+#. the cue plays once
+#: story.krt
+msgctxt "B53WR"
+msgid "'I'll keep you away from the candle.'"
+msgstr ""
+
+#. wick_talks › hello · text 3 of 5
+#. the cue plays once
+#. spoken by Wick (warm)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#: story.krt
+msgctxt "S0HQ9"
+msgid "Promise? No. Don't promise. He listens."
+msgstr ""
+
+#. wick_talks › hello · title 4 of 5
+#. the cue plays once
+#: story.krt
+msgctxt "ET4D5"
+msgid "'You're a card. Cards burn.'"
+msgstr ""
+
+#. wick_talks › hello · text 5 of 5
+#. the cue plays once
+#. spoken by Wick (hurt)
+#. note on Wick: A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+#: story.krt
+msgctxt "2V9XV"
+msgid "So are you, here. Ask him."
+msgstr ""

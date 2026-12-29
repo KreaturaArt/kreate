@@ -1,0 +1,7 @@
+// grammar.ziggy: the cards' names as other languages bend them, read by `akk`
+// in story.krt. In English a name stays as it is; a language that needs its own
+// forms has them in an overlay of this file (spec §10.1.7).
+.moth = .{ .akkusativ = "Wick" },
+.adder = .{ .akkusativ = "Adder" },
+.hare = .{ .akkusativ = "Hare" },
+.raven = .{ .akkusativ = "Raven" },

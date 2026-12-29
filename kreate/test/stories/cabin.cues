@@ -1,29 +1,29 @@
-area new_attempt at story.krt:91:6
-  cue begin again at story.krt:93:5
-area bark keeper_on_sacrifice at story.krt:110:6
-  cue first_sacrifice once at story.krt:113:5
-  cue wick_spent at story.krt:118:5
-    needs at story.krt:119:5
-  cue remark at story.krt:123:5
-area keeper_after_loss at story.krt:135:6
-  cue loss again at story.krt:137:5
-area wick_talks at story.krt:150:6
-  cue hello once at story.krt:152:5
-  cue chat again at story.krt:164:5
-    needs at story.krt:165:5
+area new_attempt at story.krt:97:6
+  cue begin again at story.krt:99:5
+area bark keeper_on_sacrifice at story.krt:116:6
+  cue first_sacrifice once at story.krt:119:5
+  cue wick_spent at story.krt:124:5
+    needs at story.krt:125:5
+  cue remark at story.krt:129:5
+area keeper_after_loss at story.krt:141:6
+  cue loss again at story.krt:143:5
+area wick_talks at story.krt:156:6
+  cue hello once at story.krt:158:5
+  cue chat again at story.krt:170:5
+    needs at story.krt:171:5
 area table.board_opening at table/table.krt:21:6
   cue opening again at table/table.krt:23:5
 area table.embers at table/table.krt:37:6
   cue warm at table/table.krt:39:5
     do rest at table/table.krt:47:5
     do at table/table.krt:56:5
-on talk in wick at story.krt:84:8
+on talk in wick at story.krt:90:8
   area wick_talks
-on happen(.attempt_begins) at story.krt:89:4
+on happen(.attempt_begins) at story.krt:95:4
   area new_attempt
-on happen(.sacrificed) at story.krt:108:4
+on happen(.sacrificed) at story.krt:114:4
   area keeper_on_sacrifice
-on happen(.player_lost) at story.krt:133:4
+on happen(.player_lost) at story.krt:139:4
   area keeper_after_loss
 on happen(.round_begins) at table/table.krt:13:4
   area table.board_opening

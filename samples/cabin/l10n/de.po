@@ -1,0 +1,214 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "S4JA5"
+msgid "The Cabin Table"
+msgstr "Der Hüttentisch"
+
+msgctxt "T8MY5"
+msgid "{n} {@plural_of(n, @field(cards, kind, \"plural\"))}"
+msgstr "{n} {@plural_of(n, @field(cards, kind, \"plural\"))}"
+
+msgctxt "0X105"
+msgid "Adder"
+msgstr "Natter"
+
+msgctxt "7P6DP"
+msgid "Patient. Then not."
+msgstr "Geduldig. Dann nicht mehr."
+
+#. fingerprint: 5d47cf1d
+msgctxt "MMVXD"
+msgid "adder"
+msgid_plural "adders"
+msgstr[0] "Natter"
+msgstr[1] "Nattern"
+
+msgctxt "CC4AH"
+msgid "Hare"
+msgstr "Hase"
+
+msgctxt "VZXSJ"
+msgid "Gone before you count it."
+msgstr "Weg, ehe du ihn gezählt hast."
+
+#. fingerprint: 490bce90
+msgctxt "3F41G"
+msgid "hare"
+msgid_plural "hares"
+msgstr[0] "Hase"
+msgstr[1] "Hasen"
+
+msgctxt "Q01ZR"
+msgid "Wick"
+msgstr "Docht"
+
+msgctxt "G76NY"
+msgid "It loves the candle more than it fears it."
+msgstr "Er liebt die Kerze mehr, als er sie fürchtet."
+
+#. fingerprint: 0da57fb6
+msgctxt "CZRZF"
+msgid "Wick"
+msgid_plural "Wicks"
+msgstr[0] "Docht"
+msgstr[1] "Dochte"
+
+msgctxt "66Z8Z"
+msgid "Raven"
+msgstr "Rabe"
+
+msgctxt "05FB0"
+msgid "It keeps what the others drop."
+msgstr "Er behält, was die anderen fallen lassen."
+
+#. fingerprint: 7da87662
+msgctxt "2F2X9"
+msgid "raven"
+msgid_plural "ravens"
+msgstr[0] "Rabe"
+msgstr[1] "Raben"
+
+msgctxt "1DAFA"
+msgid "The Keeper"
+msgstr "Der Hüter"
+
+msgctxt "JVT99"
+msgid "Your candles are out. But you may leave something of yourself behind."
+msgstr "Deine Kerzen sind aus. Aber etwas von dir darfst du hierlassen."
+
+msgctxt "BKX3D"
+msgid "{keepsake_name}. {@style(.shake): A fine name} for a card that remembers you."
+msgstr "{keepsake_name}. {@style(.shake): Ein schöner Name} für eine Karte, die sich an dich erinnert."
+
+msgctxt "GK4F2"
+msgid "Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one."
+msgstr "Blut für das Brett. {@style(.ember): Jede Karte, die du opferst,} bezahlt eine stärkere."
+
+msgctxt "BWBC2"
+msgid "A fair price."
+msgstr "Ein fairer Preis."
+
+msgctxt "XPVE7"
+msgid "{card_name(spent)} goes quietly."
+msgstr "Der Tisch frisst {akk(spent)}."
+
+msgctxt "67WGF"
+msgid "The board drinks."
+msgstr "Das Brett trinkt."
+
+msgctxt "F10CP"
+msgid "Not me! Not again!"
+msgstr "Nicht ich! Nicht schon wieder!"
+
+msgctxt "ZCJDE"
+msgid "Sit. We'll play a game of cards."
+msgstr "Setz dich. Wir spielen Karten."
+
+msgctxt "3SETT"
+msgid "Back again. They always come back."
+msgstr "Wieder da. Sie kommen immer wieder."
+
+msgctxt "BVAFZ"
+msgid "Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}"
+msgstr "Versuch Nummer {deaths + 1}. Ich zähle nicht mehr mit. {@style(.slow): Fast nicht.}"
+
+msgctxt "YCKNH"
+msgid "Your keepsake waits in the deck: {keepsake_name}."
+msgstr "Dein Andenken wartet im Stapel: {keepsake_name}."
+
+msgctxt "ZCMVB"
+msgid "My turn first. Always."
+msgstr "Ich fange an. Immer."
+
+msgctxt "CBMSY"
+msgid "My turn. You know the rules by now."
+msgstr "Ich bin dran. Die Regeln kennst du ja."
+
+msgctxt "ENAJX"
+msgid "{cards.adder.name}. {@style(.shake): Mind its bite.}"
+msgstr "{cards.adder.name}. {@style(.shake): Vorsicht, sie beißt.}"
+
+msgctxt "32ZQZ"
+msgid "One candle left. I'd play carefully."
+msgstr "Noch eine Kerze. Ich würde aufpassen."
+
+msgctxt "058WE"
+msgid "Let a card warm itself by the fire"
+msgstr "Eine Karte sich am Feuer wärmen lassen"
+
+msgctxt "H3FWB"
+msgid "The strangers eat {card_name(chosen)}. Only the bones are left."
+msgstr "Die Fremden essen {akk(chosen)}. Nur die Knochen bleiben übrig."
+
+msgctxt "RFJKE"
+msgid "{card_name(chosen)} comes back stronger."
+msgstr "{card_name(chosen)} kommt gestärkt zurück."
+
+msgctxt "T7CE8"
+msgid "You hold {card_count(chosen, deck_count(chosen))} now."
+msgstr "Du hast jetzt {card_count(chosen, deck_count(chosen))}."
+
+msgctxt "6VFTS"
+msgid "Three strangers sit around the embers. They eye your deck."
+msgstr "Drei Fremde sitzen um die Glut. Sie beäugen deine Karten."
+
+msgctxt "46B7Q"
+msgid "They seem friendly enough."
+msgstr "Sie wirken ganz freundlich."
+
+msgctxt "NVGEH"
+msgid "They seem hungrier than before."
+msgstr "Sie wirken hungriger als vorhin."
+
+msgctxt "7NTE2"
+msgid "{@style(.shake): They are starving.}"
+msgstr "{@style(.shake): Sie sind am Verhungern.}"
+
+msgctxt "VHMA5"
+msgid "Walk on"
+msgstr "Weitergehen"
+
+msgctxt "5BAMJ"
+msgid "Wick"
+msgstr "Docht"
+
+msgctxt "XAMRY"
+msgid "You came back. I remember the last time. You kept your word."
+msgstr "Du bist wieder da. Ich weiß noch, letztes Mal. Du hast Wort gehalten."
+
+msgctxt "XQSZV"
+msgid "You came back. I remember the last time."
+msgstr "Du bist wieder da. Ich weiß noch, letztes Mal."
+
+msgctxt "NJAB9"
+msgid "Is it my turn? It isn't my turn. Good."
+msgstr "Bin ich dran? Ich bin nicht dran. Gut."
+
+msgctxt "G9FYB"
+msgid "You picked me up. Most don't. Most burn me first."
+msgstr "Du hast mich genommen. Das tun die wenigsten. Die meisten verbrennen mich zuerst."
+
+msgctxt "B53WR"
+msgid "'I'll keep you away from the candle.'"
+msgstr "„Ich halte dich von der Kerze fern.“"
+
+msgctxt "S0HQ9"
+msgid "Promise? No. Don't promise. He listens."
+msgstr "Versprochen? Nein. Versprich nichts. Er hört zu."
+
+msgctxt "ET4D5"
+msgid "'You're a card. Cards burn.'"
+msgstr "„Du bist eine Karte. Karten brennen.“"
+
+msgctxt "2V9XV"
+msgid "So are you, here. Ask him."
+msgstr "Du hier auch. Frag ihn."

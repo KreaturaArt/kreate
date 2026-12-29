@@ -294,7 +294,8 @@ const sample_stories = [_]struct { []const u8, []const u8 }{
     .{
         "cabin",
         "cards.ziggy cards.ziggy-schema cast.ziggy cast.ziggy-schema game.ziggy-schema " ++
-            "story.krt table/table.krt tags.ziggy-schema",
+            "grammar.ziggy grammar.ziggy-schema story.krt story.ziggy story.ziggy-schema " ++
+            "table/table.krt tags.ziggy-schema",
     },
     .{
         "stair",
