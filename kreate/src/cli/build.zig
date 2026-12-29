@@ -3,20 +3,17 @@
 //! Without `-o`, the file is named after the story's folder or script and stands beside
 //! it, never in the story: `kreate build story` writes `story.kreate`.
 //!
-//! `--strict`, for a release build, refuses an event area that no data file names. The externs
-//! a host lacks are the Zig build's to refuse, as this command sees no host (§11.3.3). Fuzzy
-//! lines and the language packs come with M6.
+//! `--strict`, for a release build, refuses more than the link does (build_strict.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
-const check = @import("check.zig");
+const build_strict = @import("build_strict.zig");
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
 
-const story_cue_table = compiler.story_cue_table;
 const linked_image = compiler.linked_image;
 pub const extension = ".kreate";
 
@@ -42,7 +39,7 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
     const story_path = path orelse ".";
     const linking = story.read_and_link(context, story_path) orelse return .failed;
     const linked = linking.linked.?;
-    if (strict and !passes_strict(context, linked)) return .failed;
+    if (strict and !build_strict.passes(context, &linking)) return .failed;
     const file = output orelse (default_output(context, story_path) orelse return .failed);
     assert(file.len > 0);
     const bytes = context.arena.alloc(u8, @intCast(linked_image.image_bytes(linked))) catch {
@@ -58,35 +55,6 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
         return .failed;
     };
     return .ok;
-}
-
-/// Whether a strict build takes `linked`; what it refuses is written, each at its place.
-fn passes_strict(context: *const Context, linked: *const kreate.Linked) bool {
-    const notes = check.notes_of(context, linked) orelse return false;
-    var refused: u32 = 0;
-    for (notes) |note| {
-        if (note.kind != .untabled) continue;
-        refused += 1;
-        write_untabled(context.err, linked, note) catch {};
-    }
-    assert(refused <= linked.tables.areas.len);
-    return refused == 0;
-}
-
-fn write_untabled(
-    err: *std.Io.Writer,
-    linked: *const kreate.Linked,
-    note: compiler.story_notes.Note,
-) std.Io.Writer.Error!void {
-    assert(note.kind == .untabled);
-    const place = note.place;
-    try err.print("{s}:{d}:{d}: a strict build refuses the event area ", .{
-        linked.files[place.file].path,
-        place.line,
-        place.column,
-    });
-    try story_cue_table.write_path(linked, err, note.declaration);
-    try err.writeAll(": no 'kreate: area' field or key names it\n");
 }
 
 /// `NAME.kreate` beside the story's folder or script, NAME its folder's name or its

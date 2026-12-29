@@ -2328,7 +2328,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, and, in M6, fuzzy lines (§10.3.2) and lines the lock file doesn't have (§10.2.6) |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in M6, fuzzy lines (§10.3.2) |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |

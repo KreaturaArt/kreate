@@ -453,7 +453,8 @@ them anyway. A new card, outcome, event or line never does.
 | a level folder or a text field renamed | Zig compile errors (`story.Level`, `story.text`) | `zig build` |
 | a hook the core doesn't implement yet | listed as unbound; its fallback runs | `kreate check`; refused by a strict `addStory`, when `Host` compiles |
 | an event area no `events.ziggy` key names | listed by the dock and `kreate check` | `kreate check`; refused by `--strict` |
-| text without a line ID, a broken translation | `kreate lines --check`, `kreate import --check` | pre-commit, CI |
+| text without a line ID | `kreate lines --check` | pre-commit, CI; refused by `--strict` |
+| a broken translation | `kreate import --check` | CI |
 | a test whose lines changed | `kreate test` | CI |
 
 ## 8. Translation
@@ -470,8 +471,8 @@ agree (§11.1.9, §11.3.3).
 ## 9. Release and patches
 
 - A release build is strict (the `build.zig` step's `strict` option):
-  `kreate build --strict` refuses event areas no table names and, in M6, fuzzy lines
-  (§11.4.1), and a `Host` that lacks a hook doesn't compile (§11.3.3).
+  `kreate build --strict` refuses event areas no table names, texts without a line ID
+  and, in M6, fuzzy lines (§11.4.1), and a `Host` that lacks a hook doesn't compile (§11.3.3).
 - A balance patch replaces `cards.ziggy` or `outcomes.ziggy` with `set_data`. It
   must keep the same keys, as the keys are items (§3.6.9).
 - A new card is a new build. Saves hold items by name, so old saves still load. A

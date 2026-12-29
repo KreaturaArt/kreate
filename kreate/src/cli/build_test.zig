@@ -137,3 +137,52 @@ test "kreate build --strict refuses an event area no data names, and writes noth
     try run_build(arena, folder, &.{ "build", "tale" });
     _ = try folder.statFile(io, "tale.kreate", .{});
 }
+
+test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    const script = "# title: T\narea a\n    cue c\n        | A gull.\n        do ? Go\n" ++
+        "    end cue\nend area\n";
+    const cards = "{\n    \"moth\": .{ .name = \"Moth\" },\n" ++
+        "    \"hare\": .{ .name = \"Hare\" },\n}\n";
+    const schema = "$ = {:}Card\n\nstruct Card {\n    /// kreate: text\n    name: bytes,\n}\n";
+    try folder.createDir(io, "tale", .default_dir);
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = script });
+    try folder.writeFile(io, .{ .sub_path = "tale/cards.ziggy", .data = cards });
+    try folder.writeFile(io, .{ .sub_path = "tale/cards.ziggy-schema", .data = schema });
+    // Without a lock file the story isn't translated yet.
+    const strict = [_][]const u8{ "build", "tale", "--strict" };
+    try run_build(arena, folder, &strict);
+    var out: std.Io.Writer.Allocating = .init(arena);
+    var err: std.Io.Writer.Allocating = .init(arena);
+    const context: cli.Context = .{
+        .io = io,
+        .arena = arena,
+        .gpa = testing.allocator,
+        .cwd = folder,
+        .out = &out.writer,
+        .err = &err.writer,
+    };
+    try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", "tale" }));
+    try run_build(arena, folder, &strict);
+
+    const edited = try std.mem.replaceOwned(u8, arena, script, "A gull", "A heron");
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = edited });
+    const renamed = try std.mem.replaceOwned(u8, arena, cards, "\"Hare\"", "\"Rabbit\"");
+    try folder.writeFile(io, .{ .sub_path = "tale/cards.ziggy", .data = renamed });
+    try testing.expectEqual(.failed, cli.run(&context, &strict));
+    try testing.expectEqualStrings(
+        \\story.krt:4:9: a strict build refuses a text without a line ID: run 'kreate lines'
+        \\cards.ziggy:3:24: a strict build refuses a text without a line ID: run 'kreate lines'
+        \\
+    , err.written());
+    // A dev build takes it, and so does a strict one after the next run.
+    try run_build(arena, folder, &.{ "build", "tale" });
+    try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", "tale" }));
+    try run_build(arena, folder, &strict);
+}
