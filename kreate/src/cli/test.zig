@@ -170,8 +170,6 @@ fn run_file(bench: *Bench, path: []const u8) bool {
     const linked = bench.linking.linked.?;
     var runner: krtest_run.Runner = .{
         .story = bench.story,
-        .linked = linked,
-        .script = script,
         .path = path,
         .writer = context.out,
         .transcript = bench.transcript,
@@ -197,5 +195,5 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         .writer = context.out,
     };
     if (krtest_check.check(&checking, script) > 0) return false;
-    return krtest_run.run(&runner) == 0;
+    return krtest_run.run(&runner, script) == 0;
 }

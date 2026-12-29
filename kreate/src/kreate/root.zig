@@ -52,6 +52,8 @@ pub const reads = @import("reads.zig");
 pub const krtest_read = @import("krtest_read.zig");
 pub const krtest_check = @import("krtest_check.zig");
 pub const krtest_run = @import("krtest_run.zig");
+/// A line of text in, a command on a playing story, and what it did as text (§11.4.3).
+pub const console = @import("console.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
@@ -101,6 +103,8 @@ test {
     _ = @import("errors_test.zig");
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
+    _ = console;
+    _ = @import("console_test.zig");
     _ = krtest_read;
     _ = krtest_check;
     _ = krtest_run;

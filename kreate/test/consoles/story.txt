@@ -1,0 +1,276 @@
+> seed 7
+ok
+> level fair
+ok
+> send enter(fair.gate)
+started
+| The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
+ended: nothing left in fair.gate_walk
+> send talk(fair.fenn)
+started
+fair.fenn: (bright) | Lanterns! Paper lanterns, one wish each!
+fair.fenn: (warm) | You're new. Everyone's new at the fair, I suppose.
+fair.fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+  1 "Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> pick "Buy a lantern for 3 coins"
+call give(.lantern)
+| You paid 3 coins and kept 4.
+  1 "Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> pick "Haggle"
+fair.fenn: (sly) | Fine. 2 coins.
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> send near(fair.tam)
+barked
+fair.tam: (booming) | The dragon bites at nine!
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> save
+ok
+> load
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> pick "Ask what's on tonight"
+fair.fenn: (dry) | Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night.
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask about her brother"
+  4 "Leave"
+> pick "Ask about her brother"
+fair.fenn: (hurt) | Tobin? He keeps the lighthouse. Or the lighthouse keeps him.
+  1 "Ask if he'll come tonight"
+  2 "Change the subject"
+> pick "Ask if he'll come tonight"
+fair.fenn: | He never comes. He watches the lanterns go up from the gallery.
+  1 "Say you'll wave to him"
+  2 "Say nothing"
+> pick "Say you'll wave to him"
+fair.fenn: (warm) | ... He'd like that. Don't tell him I said so.
+fair.fenn: | Anyway.
+  1 "Ask why the lanterns are all white"
+  2 "Ask where the lanterns go"
+> pick "Ask why the lanterns are all white"
+fair.fenn: (knowing) | So the sky can colour them.
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Leave"
+> pick "Leave"
+fair.fenn: (warm) | Mind the candles.
+ended
+> send talk(fair.fenn)
+started
+fair.fenn: (sly) | Back again? The good ones are going.
+  1 "Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> pick "Haggle"
+fair.fenn: (sly) | Fine. 2 coins.
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> pick "Buy a lantern for 2 coins"
+call give(.lantern)
+| You paid 2 coins and kept 2.
+  1 "Buy a lantern for 2 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> pick "Leave"
+fair.fenn: (warm) | Mind the candles.
+ended
+> send enter(fair.gate)
+started
+| Ada stepped in front of Fenn's stall, a rolled permit in her fist.
+fair.ada: (stern) | Your permit says six lanterns. I count forty.
+fair.fenn: (sly) | The permit says "six rows". Read it again.
+fair.ada: (cold) | Rows. Of course it does.
+  1 "Side with Fenn"
+  2 "Side with Ada"
+  3 "Watch"
+> pick "Watch"
+| You kept quiet. They kept going.
+fair.fenn: (sly) | Rows.
+fair.ada: (stern) | Lanterns.
+| Mother Coll's voice came from the tent behind them, low and amused.
+fair.coll: (amused) | The sky doesn't read permits, children.
+ended: nothing left in fair.quarrel
+> send talk(fair.ada)
+started
+fair.ada: (stern) | Gate closes at the last firework. Not a minute after.
+  1 "Ask about the permit"
+  2 "Leave"
+> pick "Ask about the permit"
+fair.ada: (cold) | Fenn's permit is a work of fiction.
+  1 "Leave"
+> pick "Leave"
+ended
+> send talk(harbour.pip)
+started
+harbour.pip: (eager) | Lanterns! Have you got one? I haven't got one.
+  1 "Give Pip your lantern"
+  2 "Give Pip your ribbon"
+  3 "Say goodbye"
+> pick "Give Pip your lantern"
+call take(.lantern)
+harbour.pip: (thrilled) | For me? I'll make the biggest wish. Bigger than the boat.
+ended: nothing left in fair.pip_at_fair
+> send talk(fair.ada)
+started
+fair.ada: (dry) | Still here?
+fair.ada: (suspicious) | You bought a lantern. Where is it?
+  1 "Leave"
+> pick "Leave"
+ended
+> send use(fair.board, .lantern)
+started
+| The notice board read: LANTERNS, 2 COINS. NO OPEN FLAMES.
+  1 "Leave it"
+> pick "Leave it"
+ended: nothing left in fair.board_read
+> send talk(fair.coll)
+started
+fair.coll: (amused) | Sit. Don't touch the cards.
+  1 "Ask for your fortune"
+  2 "Ask about the lanterns"
+  3 "Leave"
+> pick "Ask for your fortune"
+fair.coll: (knowing) | A light will answer yours.
+fair.coll: (amused) | And keep your promises. The sky is watching.
+ended: nothing left in fair.coll_tent
+> send talk(fair.coll)
+started
+fair.coll: (knowing) | Twice in one night. The cards remember you.
+  1 "Ask about the lanterns"
+  2 "Leave"
+> pick "Ask about the lanterns"
+  1 "Ask where the lanterns go"
+> pick "Ask where the lanterns go"
+fair.coll: (knowing) | Out to sea. Sailors count them for luck.
+ended: nothing left in fair.coll_tent
+> send talk(fair.coll)
+started
+fair.coll: (tired) | Again? The cards are tired, child.
+  1 "Ask about the lanterns"
+  2 "Leave"
+> pick "Ask about the lanterns"
+| You had nothing more to ask about the lanterns.
+ended: nothing left in fair.coll_tent
+> send talk(fair.tam)
+started
+  1 "Pay two coins for the show"
+  2 "Not now"
+> pick "Pay two coins for the show"
+| The paper moon rose on a stick. The dragon, made of a sock, swallowed it.
+  1 "Laugh"
+  2 "Clap"
+> pick "Laugh"
+fair.tam: (sulky) | It's a tragedy.
+ended: nothing left in fair.tam_show
+> send near(fair.tam)
+barked
+fair.tam: (sulky) | The dragon is not funny.
+> send talk(fair.fenn)
+started
+fair.fenn: (sly) | Back again? The good ones are going.
+  1 ~"Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> pick "Buy a lantern for 3 coins"
+fair.fenn: (gentle) | You're short, love. Haggle, or come back richer.
+  1 ~"Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> send happen(.fireworks)
+barked
+| The first rocket went up over the harbour with a thump you felt in your teeth.
+| You waved at the lighthouse. Far off, a lamp blinked twice.
+fair.fenn: (warm) | There they go. Every year I think I'll be tired of it.
+  1 ~"Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Leave"
+> pick "Leave"
+fair.fenn: (warm) | Mind the candles.
+ended
+> send talk(market.wren)
+started
+market.wren: (sharp) | I'm not selling tonight. I'm looking.
+ended: nothing left in fair.wren_at_fair
+> send enter(fair.gate)
+started
+| The fair was emptying toward the harbour.
+ended: nothing left in fair.gate_walk
+> // a comment does nothing
+> jump fair
+column 1: no such command: the commands are in spec §11.2
+> start
+column 6: a path is names joined by dots
+> start nowhere
+'nowhere' names no area
+> start fair.fenn_stall(coins = 3)
+the area 'fair.fenn_stall' has no variable 'coins'
+> send talk(fair)
+'fair' names no actor: a character or a prop
+> send near(fair.gate)
+'near' takes a character, not the prop 'fair.gate'
+> send happen(.moon)
+'.moon' is no item of the story
+> send wave(fair.fenn)
+column 10: an event is talk, near, enter, use or happen
+> send talk(harbour.mara)
+started
+harbour.mara: (stern) | You're late.
+| You count your purse: 0 coins.
+  1 "Ask about the ferry"
+  2 "Leave"
+> pick 9
+no option 9: 2 are offered
+> pick "Nothing"
+no option "Nothing" is offered
+> resume
+the story met error NothingWaits
+> set coins = "many"
+'coins' holds a whole number, not a text
+> set nothing = 1
+'nothing' names no variable or extern function
+> seen nobody
+'nobody' names no area, cue or option
+> level nowhere
+'nowhere' names no folder: 'level' takes a level
+> data coins "tests/x.ziggy"
+'coins' names no data file
+> language de
+'language' isn't in this build yet
+> expect ended
+'expect' checks a story test: a console only acts
+> seed many
+column 6: a whole number, 32-bit signed
+> pick 0
+column 6: a pick is "TITLE" or the option's number, from 1
+> send talk(fair.fenn
+column 20: settings follow the event's arguments, apart by commas
+> set coins = 1 2
+column 15: the command ends here
+> seed 7
+ok

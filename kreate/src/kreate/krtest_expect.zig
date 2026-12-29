@@ -63,7 +63,7 @@ fn expect_line(runner: *Runner, line: u32, expected: krtest_read.Line) void {
 }
 
 /// The character's path, or empty for narration.
-fn speaker_path(story: *const Story, speaker: u32, buffer: []u8) []const u8 {
+pub fn speaker_path(story: *const Story, speaker: u32, buffer: []u8) []const u8 {
     if (speaker == none) return "";
     const tree = &story.linked.tree;
     const declaration = story.linked.tables.characters[speaker].declaration.to_int();
@@ -86,7 +86,7 @@ fn write_expected(writer: *Writer, expected: krtest_read.Line) Writer.Error!void
     }
 }
 
-fn write_printed(writer: *Writer, speaker: []const u8, printed: Printed) Writer.Error!void {
+pub fn write_printed(writer: *Writer, speaker: []const u8, printed: Printed) Writer.Error!void {
     if (speaker.len > 0) try writer.print("{s}: ", .{speaker});
     if (printed.tone.len > 0) try writer.print("({s}) ", .{printed.tone});
     try writer.print("| {s}", .{printed.text});
@@ -268,7 +268,7 @@ fn write_literal(writer: *Writer, literal: Literal) Writer.Error!void {
 }
 
 /// A value as it prints (§9), a text in quotes.
-fn write_value(story: *const Story, writer: *Writer, value: Value, heap: *const Heap) !void {
+pub fn write_value(story: *const Story, writer: *Writer, value: Value, heap: *const Heap) !void {
     if (value == .text) return writer.print("\"{s}\"", .{heap.text_bytes(value.text)});
     var heap_copy = heap.*;
     const context: runtime.operators.Context = .{

@@ -1,0 +1,83 @@
+> seed 3
+ok
+> level table
+ok
+> send happen(.attempt_begins)
+started
+keeper: (leaning) | Sit. We'll play a game of cards.
+ended: nothing left in new_attempt
+> send happen(.round_begins)
+started
+keeper: (leaning) | My turn first. Always.
+wait keeper_places(.adder)
+> resume
+keeper: (dry) | Adder. Mind its bite.
+ended: nothing left in table.board_opening
+> send happen(.sacrificed, spent = .hare)
+barked
+keeper: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+> send happen(.sacrificed, spent = .moth)
+barked
+wick: (pleading) | Not me! Not again!
+> send talk(wick)
+started
+wick: (nervous) | You picked me up. Most don't. Most burn me first.
+  1 "'I'll keep you away from the candle.'"
+  2 "'You're a card. Cards burn.'"
+> pick 1
+| 'I'll keep you away from the candle.'
+wick: (warm) | Promise? No. Don't promise. He listens.
+ended: nothing left in wick_talks
+> send happen(.reached_embers)
+started
+| Three strangers sit around the embers. They eye your deck.
+| They seem friendly enough.
+  1 "Let a card warm itself by the fire"
+  2 "Walk on"
+> pick "Let a card warm itself by the fire"
+wait choose_card(.warm)
+> set chosen = .hare
+wait choose_card(.warm)
+> resume
+| Hare comes back stronger.
+call strengthen(.hare)
+| You hold 1 hare now.
+  1 "Walk on"
+> pick "Walk on"
+ended
+> send happen(.player_lost)
+started
+keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
+wait name_keepsake()
+> set keepsake_name = "Old Tom"
+wait name_keepsake()
+> resume
+keeper: | Old Tom. A fine name for a card that remembers you.
+call add_keepsake("Old Tom")
+ended: nothing left in keeper_after_loss
+> send happen(.attempt_begins)
+started
+keeper: (dry) | Back again. They always come back.
+keeper: | Your keepsake waits in the deck: Old Tom.
+ended: nothing left in new_attempt
+> send happen(.sacrificed, spent = .raven)
+barked
+keeper: (dry) | A fair price.
+> send talk(wick)
+started
+wick: (warm) | You came back. I remember the last time. You kept your word.
+ended: nothing left in wick_talks
+> set candles_left = 1
+ok
+> set candles_left = 3
+ok
+> set deck_count(.hare) = 4
+ok
+> seen new_attempt.begin
+ok
+> level
+ok
+> save
+ok
+> load
+ok

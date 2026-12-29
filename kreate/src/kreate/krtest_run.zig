@@ -49,6 +49,19 @@ pub const Printed = struct {
 /// words on the transcript's heap.
 pub const Called = struct { routine: u32, arguments: []const Value };
 
+/// Something that came between the lines printed since the last command that acted.
+pub const Moment = struct {
+    lines_before: u32,
+    what: What,
+
+    pub const What = union(enum) {
+        /// In the transcript's calls.
+        call: u32,
+        /// A run's end: the area it ran out in, or null when it finished (§8.10).
+        ended: ?u32,
+    };
+};
+
 /// A result `set` fixed: of the extern function of record `function`, for `arguments`, or
 /// for any arguments when null.
 pub const Fix = struct { function: u32, arguments: ?[]const Literal, value: Literal };
@@ -64,6 +77,11 @@ pub const Transcript = struct {
     calls_read: u32 = 0,
     arguments: [arguments_max]Value = undefined,
     arguments_count: u32 = 0,
+    /// The calls and the runs' ends in order, for a console: the checks don't read them.
+    moments: [calls_max + steps_per_command_max]Moment = undefined,
+    moments_count: u32 = 0,
+    /// What sending the command's event did, if it sent one.
+    sent: ?kreate.events.Sent = null,
     bytes: [bytes_max]u8 = undefined,
     bytes_count: u32 = 0,
     words: [heap_words_max]u64 = undefined,
@@ -71,7 +89,9 @@ pub const Transcript = struct {
     /// More than the buffers hold: the checks report it.
     full: bool = false,
 
-    fn clear(transcript: *Transcript) void {
+    pub fn clear(transcript: *Transcript) void {
+        transcript.moments_count = 0;
+        transcript.sent = null;
         transcript.lines_count = 0;
         transcript.lines_read = 0;
         transcript.calls_count = 0;
@@ -80,6 +100,17 @@ pub const Transcript = struct {
         transcript.bytes_count = 0;
         transcript.heap = .{ .words = &transcript.words };
         transcript.full = false;
+    }
+
+    /// Notes what happened after `lines_more` lines than are kept yet.
+    fn note(transcript: *Transcript, lines_more: u32, what: Moment.What) void {
+        // A command makes at most `calls_max` calls and `steps_per_command_max` steps.
+        assert(transcript.moments_count < transcript.moments.len);
+        transcript.moments[transcript.moments_count] = .{
+            .lines_before = transcript.lines_count + lines_more,
+            .what = what,
+        };
+        transcript.moments_count += 1;
     }
 
     fn copy(transcript: *Transcript, bytes: []const u8) []const u8 {
@@ -104,12 +135,11 @@ pub const Folder = struct {
 };
 
 pub const Runner = struct {
-    /// Made with the runner's host: the host reads `linked` while the story is made.
+    /// Made with the runner's host.
     story: *Story,
-    linked: *const kreate.Linked,
-    script: *const krtest_read.Script,
-    /// The test's path, as its failures name it.
-    path: []const u8,
+    /// The test's path, as its failures name it; null in a console, whose failures are of the
+    /// line just typed.
+    path: ?[]const u8,
     writer: *Writer,
     transcript: *Transcript,
     fixes: [fixes_max]Fix = undefined,
@@ -130,12 +160,12 @@ pub const Runner = struct {
     ) void {
         assert(line >= 1);
         runner.failures += 1;
-        runner.writer.print("{s}:{d}: ", .{ runner.path, line }) catch {};
+        if (runner.path) |path| runner.writer.print("{s}:{d}: ", .{ path, line }) catch {};
         runner.writer.print(format ++ "\n", arguments) catch {};
     }
 
-    /// The host the story is made with: it binds every extern routine, and each extern
-    /// function a `set` of the script names.
+    /// The host the story is made with: it binds every extern routine and function, and a
+    /// function whose result no `set` fixed gives its fallback.
     pub fn host(runner: *Runner) Host {
         return .{
             .context = runner,
@@ -153,24 +183,9 @@ fn runner_of(context: ?*anyopaque) *Runner {
 }
 
 fn binds_function(context: ?*anyopaque, function: u32) bool {
-    const runner = runner_of(context);
-    const linked = runner.linked;
-    const tree = &linked.tree;
-    const declaration = linked.tables.functions[function].declaration.to_int();
-    const name = tree.strings.get(tree.declarations[declaration].name);
-    for (runner.script.list()) |command| {
-        const set = switch (command.action) {
-            .set => |set| set,
-            else => continue,
-        };
-        // A function's path is its name: extern functions stand at a folder's top.
-        const last = if (std.mem.lastIndexOfScalar(u8, set.path, '.')) |dot|
-            set.path[dot + 1 ..]
-        else
-            set.path;
-        if (std.mem.eql(u8, last, name)) return true;
-    }
-    return false;
+    _ = context;
+    _ = function;
+    return true;
 }
 
 fn call_function(
@@ -189,7 +204,11 @@ fn call_function(
         if (fix.arguments) |expected| {
             if (!krtest_expect.values_match(runner.story, expected, arguments, heap)) continue;
         }
-        return value_of(runner.story, fix.value, heap) catch error.TypeMismatch;
+        const value = value_of(runner.story, fix.value, heap) catch return error.TypeMismatch;
+        // A whole number fits a function that gives a decimal one (krtest_check.zig).
+        const kind = runner.story.linked.function_kinds[function];
+        if (value != .whole or kind != .decimal) return value;
+        return .{ .decimal = @floatFromInt(value.whole) };
     }
     return null;
 }
@@ -223,7 +242,9 @@ fn call_routine(
         transcript.arguments[transcript.arguments_count] = copied;
         transcript.arguments_count += 1;
     }
-    _ = story;
+    // The step's own lines are kept when it ends.
+    const place = transcript.calls_count;
+    transcript.note(story.run.output.lines_count, .{ .call = place });
     const kept = transcript.arguments[start..transcript.arguments_count];
     transcript.calls[transcript.calls_count] = .{ .routine = routine, .arguments = kept };
     transcript.calls_count += 1;
@@ -257,14 +278,14 @@ pub fn value_of(story: *const Story, literal: Literal, heap: *Heap) !Value {
 }
 
 /// Runs every command of the script; the count of failures.
-pub fn run(runner: *Runner) u32 {
-    assert(runner.script.failures().len == 0);
+pub fn run(runner: *Runner, script: *const krtest_read.Script) u32 {
+    assert(script.failures().len == 0);
     runner.transcript.clear();
-    for (runner.script.list()) |command| {
+    for (script.list()) |command| {
         if (command.action.acts()) {
             runner.transcript.clear();
             act(runner, command);
-            advance(runner, command.line);
+            _ = advance(runner, command.line);
         } else {
             krtest_expect.check(runner, command);
         }
@@ -273,23 +294,31 @@ pub fn run(runner: *Runner) u32 {
 }
 
 /// Plays steps while the run neither idles nor waits for a pick or a `resume`, and keeps
-/// what they print.
-fn advance(runner: *Runner, line: u32) void {
+/// what they print; how many it played.
+pub fn advance(runner: *Runner, line: u32) u32 {
     const story = runner.story;
-    for (0..steps_per_command_max) |_| {
+    for (0..steps_per_command_max) |played| {
         const state = &story.run;
         const pending = state.picked != none or state.resumed;
-        if (story.idle() or (state.waiting or state.use_waiting) and !pending) return;
-        _ = story.step() catch |failure| {
+        if (story.idle() or (state.waiting or state.use_waiting) and !pending) {
+            return @intCast(played);
+        }
+        const step = story.step() catch |failure| {
             keep_lines(runner, &story.run.output);
             report_error(runner, line, failure);
-            return;
+            return @intCast(played + 1);
         };
         keep_lines(runner, &story.run.output);
+        switch (step.end) {
+            .menu, .waiting => {},
+            .finished => runner.transcript.note(0, .{ .ended = null }),
+            .ran_out => runner.transcript.note(0, .{ .ended = step.area }),
+        }
     }
     runner.fail(line, "the story played {d} steps and didn't wait or end", .{
         steps_per_command_max,
     });
+    return steps_per_command_max;
 }
 
 fn keep_lines(runner: *Runner, output: *const kreate.output.Output) void {
@@ -321,7 +350,8 @@ fn report_error(runner: *Runner, line: u32, failure: anyerror) void {
     runner.fail(line, "the story met error {t}{s}", .{ failure, writer.buffered() });
 }
 
-fn act(runner: *Runner, command: Command) void {
+/// Runs a command that acts, up to the steps it starts.
+pub fn act(runner: *Runner, command: Command) void {
     const story = runner.story;
     const line = command.line;
     var words: [1024]u64 = undefined;
@@ -396,6 +426,7 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
         return report_error(runner, line, failure);
     };
     keep_lines(runner, &story.run.bark);
+    runner.transcript.sent = sent;
     switch (sent) {
         .started, .barked, .queued, .unanswered => {},
         .busy => runner.fail(line, "'{t}' is refused as busy: {d} events wait already", .{
@@ -412,6 +443,13 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
 fn act_set(runner: *Runner, line: u32, set: krtest_read.Set, heap: *Heap) void {
     const story = runner.story;
     if (find_function(story, set.path)) |function| {
+        for (runner.fixes[0..runner.fixes_count]) |*fix| {
+            if (fix.function != function or !same_arguments(fix.arguments, set.arguments)) continue;
+            fix.value = set.value;
+            // The latest wins: it goes last.
+            std.mem.swap(Fix, fix, &runner.fixes[runner.fixes_count - 1]);
+            return;
+        }
         if (runner.fixes_count == runner.fixes.len) {
             runner.fail(line, "a test fixes at most {d} results", .{fixes_max});
             return;
@@ -430,8 +468,23 @@ fn act_set(runner: *Runner, line: u32, set: krtest_read.Set, heap: *Heap) void {
     story.set_value(set.path, value, heap) catch |failure| report_error(runner, line, failure);
 }
 
+fn same_arguments(left: ?[]const Literal, right: ?[]const Literal) bool {
+    const some = left orelse return right == null;
+    const others = right orelse return false;
+    if (some.len != others.len) return false;
+    for (some, others) |one, other| {
+        const same = switch (one) {
+            .text => |text| other == .text and std.mem.eql(u8, text, other.text),
+            .item => |item| other == .item and std.mem.eql(u8, item, other.item),
+            else => std.meta.eql(one, other),
+        };
+        if (!same) return false;
+    }
+    return true;
+}
+
 /// The record of the extern function at `path`, if it is one.
-fn find_function(story: *const Story, path: []const u8) ?u32 {
+pub fn find_function(story: *const Story, path: []const u8) ?u32 {
     const declaration = story.find_declaration(path) orelse return null;
     for (story.linked.tables.functions, 0..) |function, record| {
         if (function.declaration.to_int() != declaration) continue;

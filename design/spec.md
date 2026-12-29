@@ -2108,10 +2108,13 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    the same picks.
 3. **The console** speaks the commands of §11.2.3 (`send`, `start`, `pick`, `set`, `seen`,
    `resume`, `level`, `language`, `data`, `seed`, `save`, `load`) and prints what the story
-   prints, as a test would see it. `save-test NAME` writes the commands typed since the last
-   fresh state, with an `expect` line for every printed line, menu and host call, as
-   `tests/NAME.krtest`. In `kreate play` extern functions give their fallbacks and extern
-   routines are recorded, as in a test; in a dev build (§11.3.8) the core answers them.
+   prints, as a test would see it: each line, host call and run's end as `expect` would name it,
+   and a menu as its options with the number `pick` takes. The commands that check are a test's
+   alone. A line that is refused says why, and the story plays on. `save-test NAME` writes the
+   commands typed since the last fresh state, with an `expect` line for every printed line, menu
+   and host call, as `tests/NAME.krtest`. In `kreate play` extern functions give their fallbacks
+   and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
+   them.
 
 ---
 

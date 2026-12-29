@@ -159,6 +159,7 @@ test "each kind of problem in a story test says what" {
         \\tests/t.krtest:16: 'gate' names no character
         \\tests/t.krtest:17: 'x.ziggy' is no file of the story's 'tests/'
         \\tests/t.krtest:18: 'tests/../x.ziggy' is no file of the story's 'tests/'
+        \\tests/t.krtest:19: 'luck' gives a whole number, not a decimal number
         \\
     , try problems_of(arena_state.allocator(),
         \\level nowhere
@@ -179,6 +180,7 @@ test "each kind of problem in a story test says what" {
         \\expect gate: | Creak.
         \\data table.prices "x.ziggy"
         \\data table.prices "tests/../x.ziggy"
+        \\set luck = 1.5
     ));
 }
 

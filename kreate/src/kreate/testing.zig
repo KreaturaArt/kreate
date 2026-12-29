@@ -29,6 +29,11 @@ pub fn link_sample(arena: std.mem.Allocator, path: []const u8) !*const Linked {
 /// The story of `entries`, linked with `kreate.link`: a test story must link without a
 /// diagnostic.
 pub fn link(arena: std.mem.Allocator, entries: []const Entry) !*const Linked {
+    return (try linking_of(arena, entries)).linked.?;
+}
+
+/// The link of `entries`, with what the front end keeps beside the story.
+pub fn linking_of(arena: std.mem.Allocator, entries: []const Entry) !link_module.Linking {
     assert(entries.len > 0);
     var needed: u64 = link_module.memory_bytes_before_link(entries);
     // The first try sizes the link's own memory.
@@ -38,7 +43,7 @@ pub fn link(arena: std.mem.Allocator, entries: []const Entry) !*const Linked {
             switch (failure) {
                 error.MemoryTooSmall => continue,
             };
-        if (linking.linked) |linked| return linked;
+        if (!linking.failed()) return linking;
         var buffer: [16 * 1024]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         try linking.write_diagnostics(&writer);

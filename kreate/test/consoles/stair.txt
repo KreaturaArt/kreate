@@ -1,0 +1,77 @@
+> seed 11
+ok
+> send happen(.attempt_begins)
+started
+morrow: (kind) | Mind the steps. The water rises every night.
+  1 "Take the Lantern Glass"
+  2 "Take the Salt Charm"
+> pick "Take the Lantern Glass"
+call give_relic(.lantern_glass)
+ended
+> level shallows
+ok
+> set hp = 5
+ok
+> start shallows.sunken_chapel
+| Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+  1 ~"Reach into the water (lose 7 HP)"
+  2 "Pray, and leave the altar alone"
+> pick "Reach into the water (lose 7 HP)"
+| Your hands shake. You are too weak to reach that deep.
+  1 ~"Reach into the water (lose 7 HP)"
+  2 "Pray, and leave the altar alone"
+> pick "Pray, and leave the altar alone"
+call heal(5)
+| The water stills. You feel a little warmer.
+ended
+> set gold = 10
+ok
+> start shallows.wager_pit
+| Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+  1 "'What's the wager?'"
+  2 "Walk past"
+> pick "'What's the wager?'"
+| 'What's the wager?'
+| 'Fight my brutes. Win, and I double your stake.'
+  1 ~"Stake 35 gold and climb down"
+  2 "Decline"
+> pick "Decline"
+| 'Cowards are welcome to watch.'
+ended
+> set gold = 99
+ok
+> start shallows.wager_pit
+| Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
+  1 "'What's the wager?'"
+  2 "Walk past"
+> pick "'What's the wager?'"
+| 'What's the wager?'
+| 'Fight my brutes. Win, and I double your stake.'
+  1 "Stake 35 gold and climb down"
+  2 "Decline"
+> pick "Stake 35 gold and climb down"
+call pay_gold(35)
+wait fight(.pit_brutes)
+> set won_fight = true
+wait fight(.pit_brutes)
+> resume
+| The crowd roars. She counts out 70 gold without a smile.
+call gain_gold(70)
+ended
+> send talk(shallows.brute)
+barked
+shallows.brute: (grinning) | Come down here, little lamp.
+> send happen(.attempt_ended, reached = 2)
+started
+ended: nothing left in attempt_over
+> data relics "tests/daily_relics.ziggy"
+ok
+> send happen(.attempt_begins)
+started
+morrow: (proud) | You reached the second flight last time. Take more light.
+  1 "Take the Lantern Glass"
+  2 "Take the Charm of Brine"
+  3 "Take a purse of 100 gold"
+> pick "Take a purse of 100 gold"
+call gain_gold(100)
+ended

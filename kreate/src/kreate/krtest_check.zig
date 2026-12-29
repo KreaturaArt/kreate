@@ -27,8 +27,9 @@ const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 pub const Checking = struct {
     story: *const Story,
     fields: []const Field,
-    /// The test's path, as its problems name it.
-    path: []const u8,
+    /// The test's path, as its problems name it; null in a console, whose problems are of the
+    /// line just typed.
+    path: ?[]const u8,
     writer: *Writer,
     problems: u32 = 0,
 
@@ -40,7 +41,7 @@ pub const Checking = struct {
     ) void {
         assert(line >= 1);
         checking.problems += 1;
-        checking.writer.print("{s}:{d}: ", .{ checking.path, line }) catch {};
+        if (checking.path) |path| checking.writer.print("{s}:{d}: ", .{ path, line }) catch {};
         checking.writer.print(format ++ "\n", arguments) catch {};
     }
 };
@@ -68,7 +69,7 @@ pub fn check(checking: *Checking, script: *const Script) u32 {
     return checking.problems;
 }
 
-fn check_command(checking: *Checking, command: krtest_read.Command) void {
+pub fn check_command(checking: *Checking, command: krtest_read.Command) void {
     const line = command.line;
     switch (command.action) {
         .level => |maybe_path| if (maybe_path) |path| {
@@ -252,14 +253,23 @@ fn item_of_enum(story: *const Story, name: []const u8, enum_declaration: u32) bo
 fn check_set(checking: *Checking, line: u32, set: krtest_read.Set) void {
     const story = checking.story;
     check_item(checking, line, set.value);
-    if (set.arguments) |arguments| {
-        for (arguments) |argument| check_item(checking, line, argument);
-        if (find_extern(story, set.path, .function) == null) {
-            checking.report(line, "'{s}' names no extern function", .{set.path});
+    for (set.arguments orelse &.{}) |argument| check_item(checking, line, argument);
+    if (find_extern(story, set.path, .function)) |function| {
+        // A result of another type is a run-time error (§13.3.6): it is caught here.
+        const kind = story.linked.function_kinds[function];
+        if (!fits(set.value, kind)) {
+            checking.report(line, "'{s}' gives {s}, not {s}", .{
+                set.path,
+                noun_of_kind(kind),
+                noun_of_value(set.value),
+            });
         }
         return;
     }
-    if (find_extern(story, set.path, .function) != null) return;
+    if (set.arguments != null) {
+        checking.report(line, "'{s}' names no extern function", .{set.path});
+        return;
+    }
     const variable = story.find_variable(set.path) orelse {
         checking.report(line, "'{s}' names no variable or extern function", .{set.path});
         return;

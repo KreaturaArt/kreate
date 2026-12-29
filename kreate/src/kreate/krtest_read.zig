@@ -174,6 +174,50 @@ pub fn read(script: *Script, source: []const u8) void {
     }
 }
 
+/// How much of a script is used: what is read after it is given back with `release`.
+pub const Mark = struct { named: u32, values: u32, titles: u32, text: u32 };
+
+pub fn mark_of(script: *const Script) Mark {
+    return .{
+        .named = script.named_count,
+        .values = script.values_count,
+        .titles = script.titles_count,
+        .text = script.text_count,
+    };
+}
+
+/// Forgets what was read since `mark`: no action read since then may be used any more.
+pub fn release(script: *Script, mark: Mark) void {
+    assert(mark.named <= script.named_count and mark.values <= script.values_count);
+    assert(mark.titles <= script.titles_count and mark.text <= script.text_count);
+    script.named_count = mark.named;
+    script.values_count = mark.values;
+    script.titles_count = mark.titles;
+    script.text_count = mark.text;
+}
+
+/// Reads one line, a console's, whose action holds what it names in `script` until it is
+/// released: null for a blank line or a comment, and for a line that didn't read, whose
+/// error is then the only one of `script.failures()`.
+pub fn read_one(script: *Script, line: []const u8) ?Action {
+    script.errors_count = 0;
+    const trimmed = trim(line);
+    if (trimmed.len == 0 or std.mem.startsWith(u8, trimmed, "//")) return null;
+    if (trimmed.len > line_bytes_max) {
+        add_error(script, 1, 1, "a command is at most 4096 bytes long");
+        return null;
+    }
+    // The line, and its texts with their escapes worked out.
+    if (script.text.len - script.text_count < 2 * trimmed.len) {
+        add_error(script, 1, 1, "no more texts fit: the results that 'set' fixed fill them");
+        return null;
+    }
+    const text = script.text[script.text_count..][0..trimmed.len];
+    @memcpy(text, trimmed);
+    script.text_count += @intCast(trimmed.len);
+    return read_text_line(script, 1, text);
+}
+
 fn trim(text: []const u8) []const u8 {
     return std.mem.trim(u8, text, " \t\r");
 }
@@ -273,13 +317,18 @@ fn is_name_byte(byte: u8) bool {
     return std.ascii.isAlphanumeric(byte) or byte == '_';
 }
 
-fn read_command(script: *Script, line: u32, text: []const u8) void {
+/// The action of a command's `text`, or null with its error added.
+fn read_text_line(script: *Script, line: u32, text: []const u8) ?Action {
     assert(text.len > 0);
     var cursor: Cursor = .{ .script = script, .text = text };
-    const action = read_action(&cursor) catch {
+    return read_action(&cursor) catch {
         add_error(script, line, cursor.failed_at + 1, cursor.message);
-        return;
+        return null;
     };
+}
+
+fn read_command(script: *Script, line: u32, text: []const u8) void {
+    const action = read_text_line(script, line, text) orelse return;
     if (script.commands_count == script.commands.len) {
         script.errors_dropped = true;
         add_error(script, line, 1, "a story test holds at most 4096 commands");
