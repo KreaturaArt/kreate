@@ -7,6 +7,7 @@ const compiler = @import("compiler");
 const console_module = @import("console.zig");
 const kreate_testing = @import("testing.zig");
 const krtest_check = @import("krtest_check.zig");
+const krtest_read = @import("krtest_read.zig");
 const krtest_run = @import("krtest_run.zig");
 const story_module = @import("story.zig");
 
@@ -136,6 +137,69 @@ fn type_any(fuzzing: *const Fuzzing, smith: *testing.Smith) anyerror!void {
     }
 }
 
+/// A console and a story test's runner, each with its story.
+const Saving = struct {
+    console: *Console,
+    memory: []align(story_module.alignment_max) u8,
+    fields: []const compiler.story_event_data.Field,
+    path: []const u8,
+    samples: std.Io.Dir,
+    /// What `data` reads, given back after each session.
+    data: *std.heap.ArenaAllocator,
+    runner: *krtest_run.Runner,
+    runner_memory: []align(story_module.alignment_max) u8,
+    script: *krtest_read.Script,
+};
+
+/// The test saved from any session passes, or the console says why there is none.
+fn save_any(saving: *const Saving, smith: *testing.Smith) anyerror!void {
+    const console = saving.console;
+    const story = console.runner.story;
+    const linked = story.linked;
+    _ = saving.data.reset(.retain_capacity);
+    const folder: krtest_run.Folder =
+        .of(testing.io, saving.samples, saving.path, saving.data.allocator());
+    console.init(.{
+        .story = story,
+        .fields = saving.fields,
+        .folder = folder,
+        .saved = console.runner.saved,
+        .out = console.out,
+    });
+    story.* = try .init(linked, saving.memory, console.runner.host());
+    var random: std.Random.DefaultPrng = .init(smith.value(u64));
+    var line_buffer: [512]u8 = undefined;
+    for (0..fuzz_lines_max) |_| {
+        _ = try console.run_line(any_line(story, random.random(), &line_buffer));
+        _ = console.out.consumeAll();
+    }
+    const session = console.session_text() catch |failure| switch (failure) {
+        error.Empty, error.Spoiled => return,
+        error.OutOfMemory => return failure,
+    };
+    krtest_read.read(saving.script, session);
+    try testing.expectEqual(0, saving.script.failures().len);
+    const runner = saving.runner;
+    runner.fixes_count = 0;
+    runner.saved_count = null;
+    runner.failures = 0;
+    runner.folder = folder;
+    runner.story.* = try .init(linked, saving.runner_memory, runner.host());
+    var checking: krtest_check.Checking = .{
+        .story = runner.story,
+        .fields = saving.fields,
+        .path = "saved",
+        .writer = runner.writer,
+    };
+    const problems = krtest_check.check(&checking, saving.script);
+    const failures = krtest_run.run(runner, saving.script);
+    if (problems + failures > 0) {
+        std.debug.print("{s}\n{s}", .{ session, runner.writer.buffered() });
+        return error.TestUnexpectedResult;
+    }
+    try testing.expectEqual(try story.state_hash(), try runner.story.state_hash());
+}
+
 /// A command with paths of the story's in it, one in eight with a byte changed: `@` is any
 /// path, `A` an area's, `I` an item's name and `V` a variable's path.
 fn any_line(story: *const Story, random: std.Random, buffer: []u8) []const u8 {
@@ -191,19 +255,25 @@ fn write_any(
     unreachable;
 }
 
-test "any line is run or refused, and the story still saves and loads" {
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
-    defer samples.close(testing.io);
-    var random: std.Random.DefaultPrng = .init(61);
+/// Inputs of random bytes.
+fn corpus_of(arena: std.mem.Allocator, seed: u64) ![]const []const u8 {
+    var random: std.Random.DefaultPrng = .init(seed);
     const corpus = try arena.alloc([]const u8, 16);
     for (corpus) |*input| {
         const bytes = try arena.alloc(u8, 4096);
         random.random().bytes(bytes);
         input.* = bytes;
     }
+    return corpus;
+}
+
+test "any line is run or refused, and the story still saves and loads" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
+    defer samples.close(testing.io);
+    const corpus = try corpus_of(arena, 61);
     for ([_][]const u8{ "cabin", "story", "stair" }) |path| {
         const out_buffer = try arena.alloc(u8, 1024 * 1024);
         var out: std.Io.Writer = .fixed(out_buffer);
@@ -215,5 +285,46 @@ test "any line is run or refused, and the story still saves and loads" {
             .saved = try arena.alloc(u8, @intCast(Story.memory_bytes(linked))),
         };
         try testing.fuzz(&fuzzing, type_any, .{ .corpus = corpus });
+    }
+}
+
+test "the story test saved from any session passes" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var data: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer data.deinit();
+    var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
+    defer samples.close(testing.io);
+    const corpus = try corpus_of(arena, 62);
+    for ([_][]const u8{ "cabin", "story", "stair", "cardgame-workflow" }) |path| {
+        var out: std.Io.Writer = .fixed(try arena.alloc(u8, 1024 * 1024));
+        var messages: std.Io.Writer = .fixed(try arena.alloc(u8, 64 * 1024));
+        const console = try console_of(arena, samples, path, &out);
+        const linked = console.runner.story.linked;
+        const memory_bytes: usize = @intCast(Story.memory_bytes(linked));
+        const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+        const runner = try arena.create(krtest_run.Runner);
+        runner.* = .{
+            .story = try arena.create(Story),
+            .path = "saved",
+            .writer = &messages,
+            .transcript = try arena.create(krtest_run.Transcript),
+            .saved = try arena.alloc(u8, memory_bytes),
+            .folder = console.runner.folder,
+        };
+        runner.transcript.* = .{};
+        const saving: Saving = .{
+            .console = console,
+            .memory = try arena.alignedAlloc(u8, alignment, memory_bytes),
+            .fields = console.fields,
+            .path = path,
+            .samples = samples,
+            .data = &data,
+            .runner = runner,
+            .runner_memory = try arena.alignedAlloc(u8, alignment, memory_bytes),
+            .script = try arena.create(krtest_read.Script),
+        };
+        try testing.fuzz(&saving, save_any, .{ .corpus = corpus });
     }
 }

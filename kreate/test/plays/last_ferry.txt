@@ -22,6 +22,7 @@ ok
   data PATH "tests/FILE"    replace a data file
   seed N                    seed the random streams
   save, load                save the state, and load the last save
+  save-test NAME            write the session as the story test tests/NAME.krtest
   quit                      leave
 > 2
 | The planks were slick. Somewhere below, the sea talked to itself.

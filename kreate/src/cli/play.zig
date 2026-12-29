@@ -39,6 +39,7 @@ const help =
     \\  data PATH "tests/FILE"    replace a data file
     \\  seed N                    seed the random streams
     \\  save, load                save the state, and load the last save
+    \\  save-test NAME            write the session as the story test tests/NAME.krtest
     \\  quit                      leave
     \\
 ;
@@ -91,7 +92,8 @@ pub fn play_seeded(context: *const Context, playing: *const Playing, seed: u32) 
     return .ok;
 }
 
-fn make_console(
+/// A console on a fresh story of the files at `path`.
+pub fn make_console(
     context: *const Context,
     path: []const u8,
     linking: *const kreate.Linking,

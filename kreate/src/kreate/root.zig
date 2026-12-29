@@ -104,6 +104,7 @@ test {
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
     _ = console;
+    _ = @import("console_record.zig");
     _ = @import("console_test.zig");
     _ = krtest_read;
     _ = krtest_check;

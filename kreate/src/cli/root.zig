@@ -95,6 +95,7 @@ test {
     _ = @import("watch_test.zig");
     _ = play_module;
     _ = @import("play_test.zig");
+    _ = @import("save_test_test.zig");
 }
 
 test "a command line kreate doesn't take says how to use it" {

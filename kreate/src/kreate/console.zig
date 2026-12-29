@@ -5,11 +5,12 @@
 //! A menu's options stand one a line, by the number `pick` takes.
 //!
 //! A line that doesn't read, names something the story lacks or is refused says why, and the
-//! story plays on.
+//! story plays on. `save-test NAME` writes the session as a story test (console_record.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const console_record = @import("console_record.zig");
 const krtest_read = @import("krtest_read.zig");
 const krtest_check = @import("krtest_check.zig");
 const krtest_run = @import("krtest_run.zig");
@@ -23,6 +24,8 @@ const Writer = std.Io.Writer;
 const Path = compiler.story_state_keys.Path;
 const none = std.math.maxInt(u32);
 
+/// The most bytes in the name of a test that `save-test` writes.
+const test_name_bytes_max = 64;
 /// What a command says went wrong, at most.
 const messages_bytes_max = 16 * 1024;
 
@@ -54,6 +57,7 @@ pub const Console = struct {
     transcript: krtest_run.Transcript,
     fields: []const compiler.story_event_data.Field,
     out: *Writer,
+    recording: console_record.Recording,
     /// What a check or a run says, written after the lines that came before it.
     messages: Writer,
     messages_buffer: [messages_bytes_max]u8,
@@ -64,6 +68,7 @@ pub const Console = struct {
         console.transcript.clear();
         console.fields = options.fields;
         console.out = options.out;
+        console.recording = .{};
         console.messages = .fixed(&console.messages_buffer);
         console.runner = .{
             .story = options.story,
@@ -78,6 +83,8 @@ pub const Console = struct {
     /// Runs the command `line` and the steps it starts, and writes what it did, `ok` when
     /// there is nothing to say.
     pub fn run_line(console: *Console, line: []const u8) Writer.Error!Did {
+        const trimmed = std.mem.trim(u8, line, " \t\r");
+        if (test_name(trimmed)) |name| return console.save_test(name);
         const script = &console.script;
         const runner = &console.runner;
         const mark = krtest_read.mark_of(script);
@@ -100,6 +107,8 @@ pub const Console = struct {
             try console.write_messages();
             return .refused;
         }
+        const state = runner.story.state_hash() catch null;
+        console.recording.begin(runner.story, trimmed, action);
         console.transcript.clear();
         runner.failures = 0;
         krtest_run.act(runner, .{ .line = 1, .action = action });
@@ -111,12 +120,108 @@ pub const Console = struct {
             .send => console.transcript.sent == .barked,
             else => false,
         };
+        console.record(refused, steps > 0 or offers, state);
         try console.write_done(steps > 0 or offers);
         return if (refused) .refused else .acted;
     }
 
+    /// Records the command that ran, which a menu came of if it was `offered`; `state` is the
+    /// hash of the story's state before it.
+    fn record(console: *Console, refused: bool, offered: bool, state: ?u64) void {
+        const story = console.runner.story;
+        const recording = &console.recording;
+        const transcript = &console.transcript;
+        if (refused) {
+            recording.drop();
+            // Refused as it began, it left everything as it was; an error on its way didn't.
+            const same = transcript.lines_count + transcript.moments_count == 0 and
+                state == story.state_hash() catch null;
+            if (!same) recording.spoil(.story_error);
+            return;
+        }
+        if (console.runner.failures > 0) return recording.spoil(.story_error);
+        recording.finish(&.{
+            .story = story,
+            .transcript = transcript,
+            .waiting_call = console.waiting_call(),
+            .menu = offered,
+        });
+    }
+
+    /// Writes the session so far as `tests/NAME.krtest`, unless a test of the name is there.
+    fn save_test(console: *Console, name: []const u8) Writer.Error!Did {
+        const out = console.out;
+        if (name.len == 0 or name.len > test_name_bytes_max or !is_test_name(name)) {
+            try out.print("'save-test NAME' takes a name of letters, digits, '_' and '-', " ++
+                "{d} at most\n", .{test_name_bytes_max});
+            return .refused;
+        }
+        const session = console.session_text() catch |failure| {
+            const why = switch (failure) {
+                error.Spoiled => console.recording.spoiled.?.message(),
+                error.Empty => "nothing was done yet",
+                error.OutOfMemory => "no memory to check it",
+            };
+            try out.print("not saved: {s}\n", .{why});
+            return .refused;
+        };
+        console.write_test(name, session) catch |failure| {
+            if (failure == error.PathAlreadyExists) {
+                try out.print("not saved: 'tests/{s}.krtest' is there already\n", .{name});
+            } else {
+                try out.print("can't write 'tests/{s}.krtest': {t}\n", .{ name, failure });
+            }
+            return .refused;
+        };
+        try out.print("saved tests/{s}.krtest\n", .{name});
+        return .acted;
+    }
+
+    /// The commands since the story was fresh and what they did, as a story test that
+    /// passes, or why there is none.
+    pub fn session_text(
+        console: *Console,
+    ) (error{ Spoiled, Empty } || std.mem.Allocator.Error)![]const u8 {
+        const recording = &console.recording;
+        if (recording.spoiled != null) return error.Spoiled;
+        if (recording.count == 0) return error.Empty;
+        // It holds what a test may, its commands and titles too, if it reads.
+        const allocator = console.runner.folder.allocator;
+        const script = try allocator.create(krtest_read.Script);
+        defer allocator.destroy(script);
+        krtest_read.read(script, recording.text());
+        if (script.failures().len > 0) {
+            recording.spoil(.too_long);
+            return error.Spoiled;
+        }
+        return recording.text();
+    }
+
+    fn write_test(console: *Console, name: []const u8, session: []const u8) !void {
+        assert(session.len > 0);
+        const folder = &console.runner.folder;
+        var directory = try folder.directory.openDir(folder.io, folder.path, .{});
+        defer directory.close(folder.io);
+        try directory.createDirPath(folder.io, "tests");
+        var buffer: [test_name_bytes_max + 16]u8 = undefined;
+        const path = std.fmt.bufPrint(&buffer, "tests/{s}.krtest", .{name}) catch unreachable;
+        const file = try directory.createFile(folder.io, path, .{ .exclusive = true });
+        defer file.close(folder.io);
+        var file_buffer: [4096]u8 = undefined;
+        var file_writer = file.writerStreaming(folder.io, &file_buffer);
+        const writer = &file_writer.interface;
+        try writer.print("// {s}.krtest: a session saved with save-test (spec §11.4.3).\n", .{
+            name,
+        });
+        try writer.writeAll("\n");
+        // The last command's blank line stands before no other.
+        try writer.print("{s}\n", .{std.mem.trimEnd(u8, session, "\n")});
+        try writer.flush();
+    }
+
     /// Plays the steps of a run the host started, and writes them as `run_line` does.
     pub fn play_on(console: *Console) Writer.Error!void {
+        console.recording.spoil(.host_acted);
         console.transcript.clear();
         const steps = krtest_run.advance(&console.runner, 1);
         try console.write_done(steps > 0);
@@ -224,6 +329,22 @@ pub const Console = struct {
         return null;
     }
 };
+
+/// The name after `save-test`, empty without one, or null for another line.
+fn test_name(line: []const u8) ?[]const u8 {
+    const verb = "save-test";
+    if (!std.mem.startsWith(u8, line, verb)) return null;
+    const rest = line[verb.len..];
+    if (rest.len > 0 and rest[0] != ' ') return null;
+    return std.mem.trim(u8, rest, " ");
+}
+
+fn is_test_name(name: []const u8) bool {
+    for (name) |byte| {
+        if (!std.ascii.isAlphanumeric(byte) and byte != '_' and byte != '-') return false;
+    }
+    return true;
+}
 
 /// The options of the menu that waits, `  1 "Buy"`, `~` before a greyed one's title.
 fn write_menu(story: *const Story, out: *Writer) Writer.Error!void {

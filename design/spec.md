@@ -2115,7 +2115,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    and a menu as its options with the number `pick` takes. The commands that check are a test's
    alone. A line that is refused says why, and the story plays on. `save-test NAME` writes the
    commands typed since the last fresh state, with an `expect` line for every printed line, menu
-   and host call, as `tests/NAME.krtest`. In `kreate play` extern functions give their fallbacks
+   and host call, as `tests/NAME.krtest`, which passes. A refused command isn't written, a pick by
+   number is written with its title, and a test that is there already stays. A session whose story
+   met an error isn't saved: a test fails at one. In `kreate play` extern functions give their fallbacks
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
    them.
 
