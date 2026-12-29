@@ -560,7 +560,8 @@ an item reads its own entry (rule 2).
 
    A replacement may bring its own catalogs, one per language (`set_data(path, bytes, catalogs)`,
    §11.1.9), made by `kreate lines --mod DIR` (§10.2.8); without one, a marked field whose
-   replacement text differs from the shipped one prints untranslated.
+   replacement text differs from the shipped one prints untranslated. Catalogs of a replacement
+   aren't built yet (§20.58).
 10. **Editors.** kreate's language server serves `.ziggy` and `.ziggy-schema` files as well
     as `.krt` files, and forwards plain Ziggy requests (formatting, schema completion) to
     Ziggy's own server, so an editor runs one server per story. It completes the kind after
@@ -1770,11 +1771,12 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `kreate: text` or `kreate: plural`, and the text of a tag whose key is marked
    `kreate: text` in the tag schema (owned by the line's owner) a generated ID of five base-32
    characters (`K7Q2M`), kept in the lock file `l10n/lines.ziggy` (ID, owner path, place,
-   fingerprint, state; §3.7.4) and `l10n/story.pot` (the gettext template with context). IDs
-   never appear in the source and never come from position.
+   fingerprint, state: `ok` or `retired`; §3.7.4) and `l10n/story.pot` (the gettext
+   template with context). IDs never appear in the source and never come from position.
 2. Matching is a line diff per owner (cue, option, character, function, routine; for data, the
-   struct or map entry that holds the field): an unchanged or moved line keeps its ID; a line edited
-   in place keeps its ID and turns *changed*; anything else is new; a retired ID never returns.
+   struct or map entry that holds the field): an unchanged or moved line keeps its ID; so does a
+   line edited in place, which is reported as *changed*; anything else is new; a retired ID
+   never returns.
 3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
    owner whose path is gone, and a new owner holding at least half of its lines (by
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
@@ -1786,14 +1788,20 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    Built-in events have no entries. For every data file that has a language overlay, it keeps
    a fingerprint per source entry (`sources`), which marks grammar units fuzzy (§10.1.7).
 6. `kreate lines` must run before every commit that touches text. It prints what it did
-   (`K7Q2M changed · KX4R2 new · K1X9Z retired`). An edit can be marked as needing no new
-   translation (`kreate lines --minor K7Q2M`).
+   (`K7Q2M changed · KX4R2 new · K1X9Z retired`), and a second run changes nothing. An edit can be
+   marked as needing no new translation (`kreate lines --minor K7Q2M`): the entry keeps the
+   fingerprints of the older texts that still count.
+
+   A story builds and plays before it ran: a line the lock file doesn't have has no ID and
+   prints in the source language, and an unnamed option keeps the stand-in made from its title
+   (§8.11.2). `kreate build --strict` and `kreate lines --check` refuse such a line. A story
+   without a lock file isn't translated yet: every line is such a line, and a strict build takes it.
 7. **Branches.** The lock file's entries are sorted by owner path, then place, one per line, so
    two branches that add lines merge without a conflict. Where git still reports one,
    `kreate lines --merge` resolves it by matching both sides again (rule 2).
 8. **Mods.** `kreate lines --mod DIR` gives the data files and scripts of a mod folder IDs
    scoped to the mod (`mymod:K7Q2M`) and writes its own `.pot`; the mod's translations travel
-   with it as catalogs (§3.6.9).
+   with it as catalogs (§3.6.9). Not built yet (§20.58).
 
 ### 10.3 Catalogs
 
@@ -1803,11 +1811,14 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `msgid_plural` in PO and ICU MessageFormat in XLIFF and CSV (`{n, plural, one {# hare}
    other {# hares}}`), which translation tools understand.
 2. Staleness is per line: a changed line is fuzzy with the old source text and keeps showing
-   its old translation until fixed; a release build with `--strict` refuses it.
+   its old translation until fixed; a release build with `--strict` refuses it. An entry of a
+   `.po` file keeps the source text it was translated from, and the line is fuzzy when that is
+   neither the story's current text nor one marked `--minor` (§10.2.6). Only `kreate import`
+   writes `.po` files: `kreate lines` never touches them, so a writer's commit doesn't either.
 3. Fallback is per line: `de_AT`, then `de`, then the source.
 4. `kreate preview de` writes the story with the German in place, and the ID and source text
    above each line, to `l10n/preview/de/`, data files included, each data unit with the places
-   that print it. It is read-only and overwritten on each run.
+   that print it. It is read-only and overwritten on each run. Not built yet (§20.58).
 5. **Who runs what.** Writers and designers never run a translation tool: a pre-commit hook
    runs `kreate lines`, and CI runs `kreate lines --check` and `kreate import --check`, so a
    missing ID or a translation that breaks a rule fails the build. A localisation lead runs
@@ -1824,14 +1835,18 @@ choices has a take per variant. A line that shows a free value (`{offer}`) is fl
 recordable in one take, unless the value is data keyed by an enum, whose cases the linker knows
 (§3.6.2): such a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with
 inline choices has a take per variant, and the voice script lists them. Per-character voice scripts
-are generated from the catalog in any file layout.
+are generated from the catalog in any file layout (not built yet, §20.58).
 
 ### 10.5 At run time
 
 The compiled story has a message table, one entry per line. A language pack is a table of the
 same length with the language's plural rules, decimal sign, list separator, direction and
-data overlays (§10.1.7). `set_language(code)` switches between steps; all state stays the
-source's. A line that fails its checks never goes into the pack and falls back to the source.
+data overlays (§10.1.7), in a file of its own beside the linked story (`NAME.de.kreate` beside
+`NAME.kreate`). The host loads it into its own memory and passes it: `set_language(pack)` switches
+between steps, and without a pack goes back to the source language; a pack made for another
+linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
+language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
+never goes into the pack and falls back to the source.
 
 ---
 
@@ -1894,7 +1909,7 @@ diagnostic can always quote it.
    returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
    before any run (§9.4.2): in Zig, `story_tags_count()` and `write_story_tag(place, writer)`,
    its inline logic worked out on the state as it is, changing nothing.
-8. **Language.** `set_language(code)` between steps (§10.5).
+8. **Language.** `set_language(pack)` between steps (§10.5).
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
    idle, checked against its schema (§3.6.9), with optional catalogs for its text; it says
    whether the document was taken and, if not, where it fails and why, and it returns what it
@@ -2160,7 +2175,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and a pre-commit hook that runs `kreate lines` (with `kreate lines`, in M6) |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, and fuzzy lines (§10.3.2, in M6) |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, and, in M6, fuzzy lines (§10.3.2) and lines the lock file doesn't have (§10.2.6) |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
@@ -3207,6 +3222,19 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     reports to an optional observer in it (§11.3.8.2), and the core keeps stepping. A console that
     wrapped the story's calls would miss every call the core makes past it, and a console that
     stepped the story itself would take the core's loop away.
+58. Decided on 2026-12-29 by the maintainer, while planning the translation kit: it reads and writes
+    PO, CSV and XLIFF 2.0. Mods (§10.2.8), catalogs of a replacement (§3.6.9), voice scripts
+    (§10.4) and `kreate preview` (§10.3.4) come after it.
+59. Decided on 2026-12-29 by the maintainer, while planning the translation kit: only `kreate
+    import` writes `.po` files, and what is fuzzy is worked out from the source text an entry keeps
+    (§10.3.2). Had `kreate lines` marked it, every writer's commit would touch every language's
+    file. So the lock file has no state for a new or a changed line (§10.2.1), and a second run
+    writes the same bytes.
+60. Decided on 2026-12-29 by the maintainer, while planning the translation kit: a line without an
+    ID builds and plays, and only a strict build of a story with a lock file refuses it (§10.2.6),
+    so that `kreate play` and a dev build keep up with the writer. A language pack is a file the
+    host loads (§10.5), so only the language in use takes memory and a new translation leaves the
+    story's file alone.
 
 ---
 
