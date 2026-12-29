@@ -7,6 +7,8 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const languages = @import("core").languages;
 const catalog_text = @import("catalog_text.zig");
+const line_lock = @import("line_lock.zig");
+const printed_items = @import("printed_items.zig");
 const story_cue_table = @import("story_cue_table.zig");
 const story_linked = @import("story_linked.zig");
 const translation_units = @import("translation_units.zig");
@@ -22,6 +24,9 @@ const none = translation_units.none;
 pub const fingerprint_key = "fingerprint: ";
 
 const separator = " › ";
+
+/// Of the lines that print an item.
+const printers_shown_max = 3;
 
 const Lines = struct {
     arena: Allocator,
@@ -91,6 +96,30 @@ pub fn of(
     if (plural != null or unit.kind == .plural) {
         try lines.add(fingerprint_key ++ "{x:0>8}", .{unit.fingerprint});
     }
+    return lines.list.items;
+}
+
+/// The comments on `item`, which prints in a line of `units` as its name in the language.
+pub fn of_item(
+    arena: Allocator,
+    units: *const Units,
+    unit_lines: []const *const line_lock.Line,
+    item: *const printed_items.Item,
+) Allocator.Error![]const []const u8 {
+    assert(item.units.len > 0);
+    var lines: Lines = .{ .arena = arena };
+    const tree = &units.linked.tree;
+    const enum_name = tree.strings.get(tree.declarations[item.enum_declaration].name);
+    try lines.add("an item of {s}, as it prints in a text", .{enum_name});
+    var text: std.ArrayList(u8) = .empty;
+    try text.appendSlice(arena, "printed by");
+    const shown = @min(item.units.len, printers_shown_max);
+    for (item.units[0..shown], 0..) |unit, index| {
+        try text.appendSlice(arena, if (index == 0) " " else ", ");
+        try text.appendSlice(arena, unit_lines[unit].id.text());
+    }
+    if (item.units.len > shown) try text.appendSlice(arena, ", …");
+    try lines.add("{s}", .{text.items});
     return lines.list.items;
 }
 

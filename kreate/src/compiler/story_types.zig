@@ -439,36 +439,9 @@ pub const Reader = struct {
         };
     }
 
-    /// The type of the value where a path into data ends, by its schema type and marker.
+    /// The type of the value where a path into data ends.
     pub fn end(reader: *const Reader, path_end: PathEnd) Type {
-        if (path_end.data_file == none) return .unknown;
-        const schema = &reader.documents.reads[path_end.data_file].?.schema;
-        const found = schema.types[path_end.type];
-        return switch (found.tag) {
-            .int => .whole,
-            .float => .decimal,
-            .bool => .truth,
-            .bytes => .text,
-            .any => enum_set(reader.tree, path_end.marker.name),
-            // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
-            .slice => if (path_end.marker.kind == .plural)
-                .{ .kind = .plural }
-            else
-                .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
-            .map => .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
-            .named => named: {
-                const declaration = schema.declarations[found.child];
-                if (declaration.kind == .@"union") {
-                    // A path ends on a marked union only: its cases are an enum's items.
-                    break :named enum_set(reader.tree, schema.declaration_name(found.child));
-                }
-                break :named .{
-                    .kind = .data,
-                    .index = path_end.data_file,
-                    .schema_type = path_end.type,
-                };
-            },
-        };
+        return type_at(reader.tree, reader.documents, path_end);
     }
 
     /// The set of the enum named `name`, which a data marker or a marked union names.
@@ -480,6 +453,38 @@ pub const Reader = struct {
         return .set(found.index);
     }
 };
+
+/// The type of the value where a path into data ends, by its schema type and marker.
+pub fn type_at(tree: *const Tree, documents: *const Documents, path_end: PathEnd) Type {
+    if (path_end.data_file == none) return .unknown;
+    const schema = &documents.reads[path_end.data_file].?.schema;
+    const found = schema.types[path_end.type];
+    return switch (found.tag) {
+        .int => .whole,
+        .float => .decimal,
+        .bool => .truth,
+        .bytes => .text,
+        .any => Reader.enum_set(tree, path_end.marker.name),
+        // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
+        .slice => if (path_end.marker.kind == .plural)
+            .{ .kind = .plural }
+        else
+            .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
+        .map => .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
+        .named => named: {
+            const declaration = schema.declarations[found.child];
+            if (declaration.kind == .@"union") {
+                // A path ends on a marked union only: its cases are an enum's items.
+                break :named Reader.enum_set(tree, schema.declaration_name(found.child));
+            }
+            break :named .{
+                .kind = .data,
+                .index = path_end.data_file,
+                .schema_type = path_end.type,
+            };
+        },
+    };
+}
 
 /// `+ - * /` (§6.4): numbers, text joined with anything, and sets with sets or numbers.
 pub fn type_of_arithmetic(opcode: Opcode, left: Type, right: Type) Type {

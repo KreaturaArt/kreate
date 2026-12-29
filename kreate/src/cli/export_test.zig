@@ -88,7 +88,7 @@ test "kreate export: a first catalog, and one of a story that changed" {
         "export", "--format", "po", "-o", "out/de.po", "de", "story/story.krt",
     };
     try folder.expect_run(&arguments, .ok,
-        \\wrote out/de.po: 2 lines, 1 not translated, 1 fuzzy
+        \\wrote out/de.po: 2 texts, 1 not translated, 1 fuzzy
         \\
     , "");
     const catalog = try folder.read("out/de.po");

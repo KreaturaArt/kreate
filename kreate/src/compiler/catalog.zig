@@ -17,6 +17,7 @@ const catalog_comments = @import("catalog_comments.zig");
 const catalog_text = @import("catalog_text.zig");
 const line_lock = @import("line_lock.zig");
 const po = @import("po.zig");
+const printed_items = @import("printed_items.zig");
 const translation_units = @import("translation_units.zig");
 
 const Entry = po.Entry;
@@ -41,19 +42,33 @@ pub const Target = struct {
     }
 };
 
-/// The entries of `story.pot`: its header, and one for each of `units`, whose lines in the
-/// lock file are `lines`.
-pub fn template(
-    arena: Allocator,
+/// All of a story that is to translate.
+pub const Texts = struct {
     units: *const Units,
+    /// Each unit's line in the lock file.
     lines: []const *const Line,
-) Allocator.Error![]Entry {
-    assert(lines.len == units.list.len);
-    const entries = try arena.alloc(Entry, units.list.len + 1);
+    /// The items that a line may print.
+    items: []const printed_items.Item,
+
+    /// How many entries they have in a catalog, its header aside.
+    fn count(texts: *const Texts) u32 {
+        assert(texts.lines.len == texts.units.list.len);
+        return @intCast(texts.lines.len + texts.items.len);
+    }
+};
+
+/// The entries of `story.pot`: its header, and one for each of `texts`.
+pub fn template(arena: Allocator, texts: *const Texts) Allocator.Error![]Entry {
+    const units = texts.units;
+    const entries = try arena.alloc(Entry, texts.count() + 1);
     entries[0] = try header_of(arena, units.linked.languages, null);
-    for (entries[1..], units.list, lines) |*entry, *unit, line| {
+    const entries_of_items = entries[1 + units.list.len ..];
+    for (entries[1..][0..units.list.len], units.list, texts.lines) |*entry, *unit, line| {
         assert(line.state == .ok and line.fingerprint == unit.fingerprint);
         entry.* = try entry_of(arena, units, unit, line);
+    }
+    for (entries_of_items, texts.items) |*entry, *item| {
+        entry.* = try entry_of_item(arena, texts, item);
     }
     return entries;
 }
@@ -141,6 +156,25 @@ fn entry_of(
     };
 }
 
+/// The entry of an item: its text is its identifier, which it prints in the source language.
+fn entry_of_item(
+    arena: Allocator,
+    texts: *const Texts,
+    item: *const printed_items.Item,
+) Allocator.Error!Entry {
+    const linked = texts.units.linked;
+    const declaration = linked.tree.declarations[item.declaration];
+    assert(declaration.kind == .item);
+    const references = try arena.alloc([]const u8, 1);
+    references[0] = linked.files[declaration.file].path;
+    return .{
+        .extracted = try catalog_comments.of_item(arena, texts.units, texts.lines, item),
+        .references = references,
+        .source = .{ .context = item.path, .text = linked.tree.strings.get(declaration.name) },
+        .forms = try empty_forms(arena, 1),
+    };
+}
+
 fn empty_forms(arena: Allocator, count: u32) Allocator.Error![][]const u8 {
     assert(count > 0);
     const forms = try arena.alloc([]const u8, count);
@@ -149,27 +183,23 @@ fn empty_forms(arena: Allocator, count: u32) Allocator.Error![][]const u8 {
 }
 
 /// How far a language's catalog is.
-pub const Counts = struct { lines: u32 = 0, empty: u32 = 0, fuzzy: u32 = 0 };
+pub const Counts = struct { texts: u32 = 0, empty: u32 = 0, fuzzy: u32 = 0 };
 
 pub const Catalog = struct {
     entries: []const Entry,
     counts: Counts,
 };
 
-/// The catalog of `target`: `entries`, the story's template, whose lines are `lines`, with
-/// the translations of `before`, the entries of the language's own file. A line that isn't
-/// the story's any more has none.
+/// The catalog of `target`: an entry for each of `texts`, with the translations of `before`,
+/// the entries of the language's own file. A line that isn't the story's any more has none.
 pub fn merge(
     arena: Allocator,
-    units: *const Units,
-    entries: []const Entry,
-    lines: []const *const Line,
+    texts: *const Texts,
     target: *const Target,
     before: []const Entry,
 ) Allocator.Error!Catalog {
-    assert(entries.len == lines.len + 1 and entries[0].is_header());
     var translations: std.StringHashMapUnmanaged(*const Entry) = .empty;
-    var header = try header_of(arena, units.linked.languages, target);
+    var header = try header_of(arena, texts.units.linked.languages, target);
     for (before) |*entry| {
         if (entry.is_header()) {
             try keep_header(arena, &header, entry);
@@ -177,10 +207,11 @@ pub fn merge(
             try translations.put(arena, context, entry);
         }
     }
-    const merged = try arena.dupe(Entry, entries);
+    const merged = try template(arena, texts);
     merged[0] = header;
-    var counts: Counts = .{ .lines = @intCast(lines.len) };
-    for (merged[1..], lines) |*entry, line| {
+    var counts: Counts = .{ .texts = texts.count() };
+    for (merged[1..], 0..) |*entry, index| {
+        const line = if (index < texts.lines.len) texts.lines[index] else null;
         const forms_count = if (entry.source.plural == null) 1 else target.language.forms_count();
         entry.forms = try empty_forms(arena, forms_count);
         if (translations.get(entry.source.context.?)) |translation| {
@@ -211,11 +242,11 @@ fn keep_header(arena: Allocator, header: *Entry, before: *const Entry) Allocator
     header.comments = before.comments;
 }
 
-/// Gives `entry`, of the lock file's `line`, the translation `before` has.
+/// Gives `entry`, of the lock file's `line`, or an item's, the translation `before` has.
 fn translate(
     arena: Allocator,
     entry: *Entry,
-    line: *const Line,
+    line: ?*const Line,
     before: *const Entry,
 ) Allocator.Error!void {
     entry.comments = before.comments;
@@ -244,9 +275,10 @@ fn translate(
     };
 }
 
-/// Whether the text `translation` was made from is that of `line`, or an older one that needs
-/// no new translation.
-fn still_counts(line: *const Line, translation: *const Entry) bool {
+/// Whether the text `translation` was made from is that of `maybe_line`, or an older one that
+/// needs no new translation. An item without its name is another item.
+fn still_counts(maybe_line: ?*const Line, translation: *const Entry) bool {
+    const line = maybe_line orelse return true;
     assert(line.state == .ok);
     const fingerprint = fingerprint_of(translation) orelse return false;
     if (fingerprint == line.fingerprint) return true;

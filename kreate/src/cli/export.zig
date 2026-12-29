@@ -69,9 +69,13 @@ fn write_catalog(context: *const Context, options: *const Options) story_texts.E
     defer texts.close(context);
     const target = try texts.target(context, options.code);
     const before = try texts.read_catalog(context, &target);
-    const template = try catalog.template(arena, &texts.units, texts.lines);
-    const merged =
-        try catalog.merge(arena, &texts.units, template, texts.lines, &target, before);
+    const printed = try compiler.printed_items.collect(arena, &texts.units);
+    const all: catalog.Texts = .{
+        .units = &texts.units,
+        .lines = texts.lines,
+        .items = printed.items,
+    };
+    const merged = try catalog.merge(arena, &all, &target, before);
     const output = options.output orelse {
         compiler.po.write(merged.entries, context.out) catch {
             return story_texts.report(context, "can't write to the standard output", .{});
@@ -82,10 +86,10 @@ fn write_catalog(context: *const Context, options: *const Options) story_texts.E
     compiler.po.write(merged.entries, &bytes.writer) catch return error.OutOfMemory;
     try story_texts.write_file(context, context.cwd, output, bytes.written());
     const counts = merged.counts;
-    context.out.print("wrote {s}: {d} line{s}, {d} not translated, {d} fuzzy\n", .{
+    context.out.print("wrote {s}: {d} text{s}, {d} not translated, {d} fuzzy\n", .{
         output,
-        counts.lines,
-        if (counts.lines == 1) "" else "s",
+        counts.texts,
+        if (counts.texts == 1) "" else "s",
         counts.empty,
         counts.fuzzy,
     }) catch {};

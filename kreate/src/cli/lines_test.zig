@@ -363,3 +363,28 @@ test "kreate lines --check: the lock file samples/story/ is committed with is up
     try testing.expectEqualStrings("", out.written());
     try testing.expectEqual(.ok, status);
 }
+
+test "kreate lines: a text that prints a value of no known enum is told" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    try folder.write("story/story.krt",
+        \\enum Tide: .low, .high
+        \\function name(n) = | The {n}
+        \\area pier
+        \\    cue look
+        \\        | {.low}
+        \\    end cue
+        \\end area
+        \\
+    );
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\story.krt:2:20: an item printed here isn't translated: its enum isn't known
+        \\wrote l10n/lines.ziggy
+        \\wrote l10n/lines.ziggy-schema
+        \\wrote l10n/story.pot
+        \\2 lines, 0 declarations
+        \\
+    , "");
+    const template = try folder.read(template_path);
+    try testing.expect(std.mem.indexOf(u8, template, "\nmsgctxt \"item.Tide.high\"\n") != null);
+}

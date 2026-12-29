@@ -56,6 +56,7 @@ pub const unit_lines = @import("unit_lines.zig");
 pub const po = @import("po.zig");
 pub const po_read = @import("po_read.zig");
 pub const catalog = @import("catalog.zig");
+pub const printed_items = @import("printed_items.zig");
 /// The sample stories, for the tests of the modules that build on this one.
 pub const line_testing = @import("line_testing.zig");
 pub const sample_testing = @import("sample_testing.zig");
@@ -166,6 +167,7 @@ test {
     _ = @import("po_test.zig");
     _ = @import("catalog_text_test.zig");
     _ = @import("catalog_test.zig");
+    _ = @import("printed_items_test.zig");
     _ = translation_units;
     _ = @import("translation_data.zig");
     _ = @import("translation_declarations.zig");

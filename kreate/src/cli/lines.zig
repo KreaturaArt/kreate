@@ -293,14 +293,36 @@ fn write_counts(lock: *const Lock, out: *std.Io.Writer) std.Io.Writer.Error!void
     });
 }
 
-/// The bytes of `l10n/story.pot`: each of `units` with its line in `lock`, their own.
+/// Tells each text that may print an item no catalog has, as nothing says of which enum.
+fn write_unknown(
+    units: *const Units,
+    unknown: []const u32,
+    out: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    for (unknown) |index| {
+        const at = units.list[index].at;
+        const path = units.linked.files[at.file].path;
+        assert(path.len > 0 and at.line > 0);
+        try out.print("{s}:{d}:{d}: ", .{ path, at.line, at.column });
+        try out.writeAll("an item printed here isn't translated: its enum isn't known\n");
+    }
+}
+
+/// The bytes of `l10n/story.pot`: each of `units` with its line in `lock`, their own,
+/// and the items they print.
 fn template_of(context: *const Context, units: *const Units, lock: *const Lock) Error![]const u8 {
     const arena = context.arena;
     const lines_found = try unit_lines.of(arena, units.list, lock);
     const lines_all = try arena.alloc(*const line_lock.Line, lines_found.len);
     for (lines_all, lines_found) |*line, found| line.* = found.?;
     var text: std.Io.Writer.Allocating = .init(arena);
-    const entries = try catalog.template(arena, units, lines_all);
+    const printed = try compiler.printed_items.collect(arena, units);
+    write_unknown(units, printed.unknown, context.out) catch {};
+    const entries = try catalog.template(arena, &.{
+        .units = units,
+        .lines = lines_all,
+        .items = printed.items,
+    });
     compiler.po.write(entries, &text.writer) catch return error.OutOfMemory;
     if (text.written().len <= limits.catalog_file_bytes_max) return text.written();
     return report(context, catalog.template_path ++ " would be longer than {d} bytes", .{

@@ -1783,8 +1783,9 @@ the one just before it, or if there is none, the one just after it. A marker
 | data | not printable: a run-time error; print one of its fields |
 | plural text | not printable on its own: print it with `@plural_of(n, forms)` |
 
-An item's English name is its identifier (`.lady_ash` prints `lady_ash`); a story that shows
-items to the reader keeps their names as data and reads them with a one-line function
+In the source language an item's name is its identifier (`.lady_ash` prints `lady_ash`), and in
+another the one its catalog gives (§10.1.5). A story that shows items to the reader keeps their
+names as data and reads them with a one-line function
 (`function name_of(who) = @field(market.customers, who, "name")`, §18.12).
 
 ---
@@ -1810,8 +1811,14 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 4. **Tags are data** and are not translated, except the keys whose field in the tag schema is
    marked `kreate: text` (§3.7.3); of those only the text after the key is translated. Values
    in an untranslated tag always print raw (§9.4.3).
-5. **Values print in the line's language** inside text: the decimal sign, item names (an item's
-   ID is `item.Enum.name`), list separators.
+5. **Values print in the line's language** inside text: the decimal sign, item names, list
+   separators. An item's name is a unit, with the ID `item.Enum.name` and no entry in the lock
+   file, when a line may print an item of its enum, and of no other enum: nobody translates the
+   keys of cards or the names of events. A tag that isn't translated prints the identifier. What a
+   line may print is worked out from the story: a variable's starting value and all that effects
+   store in it, what calls give a parameter, what a function gives back, and the data's schema.
+   Where nothing tells an item's enum, as for a parameter that only the host fills, it prints its
+   identifier in every language, and `kreate lines` names the text.
 6. **What a translation may change.** A translated line is line text, read by the same second
    scanner:
    1. keep every variation (`@stopping`, `@cycle`, `@shuffle`, `@once`) with the same number of
@@ -1970,8 +1977,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    without wrapping, so what is written twice is the same.
 8. **An export** is the story as it is: every live line in the order of the lock file, a new one
    empty, a stale one (rule 2) `#, fuzzy` with the text it was translated from (`#| msgid`), and a
-   retired one left out. A line that became a plural, or no longer is one, is stale too, and each
-   of its forms starts as the old translation's last. It writes no file of the story.
+   retired one left out. The items that lines print (§10.1.5) follow them. A line that became a
+   plural, or no longer is one, is stale too, and each of its forms starts as the old
+   translation's last. It writes no file of the story.
 
 ### 10.4 What a unit carries
 
@@ -3454,6 +3462,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     kit, where a package of its own would bring a second of each, and story code in card text
     would need a running story to draw a card. A replacement can't change a template, joining
     effect sentences stays a guide rule (§18.16), and templates read no grammar tables yet.
+62. Decided on 2026-12-29 by the maintainer, while building the catalogs: the items of an enum are
+    translated only when a line may print one (§10.1.5). Units for every enum would fill the catalogs
+    with card keys and event names that no reader sees.
 
 ---
 

@@ -12,6 +12,7 @@ const line_match = @import("line_match.zig");
 const line_testing = @import("line_testing.zig");
 const po = @import("po.zig");
 const po_read = @import("po_read.zig");
+const printed_items = @import("printed_items.zig");
 const story_files = @import("story_files.zig");
 const translation_units = @import("translation_units.zig");
 const unit_lines = @import("unit_lines.zig");
@@ -49,8 +50,13 @@ const Texts = struct {
         return texts;
     }
 
+    fn all(texts: *const Texts, arena: Allocator) !catalog.Texts {
+        const printed = try printed_items.collect(arena, &texts.units);
+        return .{ .units = &texts.units, .lines = texts.lines, .items = printed.items };
+    }
+
     fn template(texts: *const Texts, arena: Allocator) ![]const po.Entry {
-        return catalog.template(arena, &texts.units, texts.lines);
+        return catalog.template(arena, &try texts.all(arena));
     }
 };
 
@@ -375,8 +381,7 @@ fn merged(
 ) !catalog.Catalog {
     var diagnostic: kreate_data.Diagnostic = .{};
     const read = try po_read.read(arena, "l10n/cs.po", before, &diagnostic);
-    const template = try texts.template(arena);
-    return catalog.merge(arena, &texts.units, template, texts.lines, &czech, read);
+    return catalog.merge(arena, &try texts.all(arena), &czech, read);
 }
 
 test "an export of the story it was translated from: what isn't translated is empty" {
@@ -385,7 +390,7 @@ test "an export of the story it was translated from: what isn't translated is em
     const arena = arena_state.allocator();
     const texts: Texts = try .of(arena, &fair, &.{}, &.{});
     const result = try merged(arena, &texts, before_text);
-    try testing.expectEqual(catalog.Counts{ .lines = 14, .empty = 9, .fuzzy = 0 }, result.counts);
+    try testing.expectEqual(catalog.Counts{ .texts = 14, .empty = 9, .fuzzy = 0 }, result.counts);
     const kept = try shortened(arena, result.entries, &.{ "K1FN7", "B93SS", "2NA3Y", "GDS7F" });
     try testing.expectEqualStrings(
         \\# The fair, in Czech.
@@ -618,4 +623,64 @@ test "an export of a story that changed: new, changed, minor and retired lines" 
         \\msgstr ""
         \\
     , try text_of(arena, result.entries));
+}
+
+test "§10.1.5: the items a line prints are texts too, but not those no line prints" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text =
+        \\enum Tide: .low, .high
+        \\enum Mood: .calm
+        \\function name = .low
+        \\area pier
+        \\    cue look
+        \\        | The tide was {name}.
+        \\        | {.Tide}
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const texts: Texts = try .of(arena, &.{.{ .path = "story.krt", .bytes = text }}, &.{}, &.{});
+    const result = try merged(arena, &texts,
+        \\msgctxt "item.Tide.low"
+        \\msgid "low"
+        \\msgstr "odliv"
+        \\
+        \\msgctxt "item.Tide.ebbing"
+        \\msgid "ebbing"
+        \\msgstr "odchází"
+        \\
+    );
+    try testing.expectEqual(catalog.Counts{ .texts = 4, .empty = 3, .fuzzy = 0 }, result.counts);
+    try testing.expectEqualStrings(
+        \\#. pier › look · text 1 of 2
+        \\#. the cue plays once a visit
+        \\#: story.krt
+        \\msgctxt "MGS4D"
+        \\msgid "The tide was {name}."
+        \\msgstr ""
+        \\
+        \\#. pier › look · text 2 of 2
+        \\#. the cue plays once a visit
+        \\#: story.krt
+        \\msgctxt "52JKQ"
+        \\msgid "{.Tide}"
+        \\msgstr ""
+        \\
+        \\#. an item of Tide, as it prints in a text
+        \\#. printed by MGS4D, 52JKQ
+        \\#: story.krt
+        \\msgctxt "item.Tide.high"
+        \\msgid "high"
+        \\msgstr ""
+        \\
+        \\#. an item of Tide, as it prints in a text
+        \\#. printed by MGS4D, 52JKQ
+        \\#: story.krt
+        \\msgctxt "item.Tide.low"
+        \\msgid "low"
+        \\msgstr "odliv"
+        \\
+    , try text_of(arena, result.entries[1..]));
 }
