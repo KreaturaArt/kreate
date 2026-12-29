@@ -58,6 +58,7 @@ pub const unit_lines = @import("unit_lines.zig");
 pub const po = @import("po.zig");
 pub const pack_image = @import("pack_image.zig");
 pub const po_read = @import("po_read.zig");
+pub const icu_plural = @import("icu_plural.zig");
 pub const catalog = @import("catalog.zig");
 pub const catalog_import = @import("catalog_import.zig");
 pub const printed_items = @import("printed_items.zig");
@@ -170,6 +171,8 @@ test {
     _ = po;
     _ = po_read;
     _ = @import("po_test.zig");
+    _ = icu_plural;
+    _ = @import("icu_plural_test.zig");
     _ = @import("po_plurals.zig");
     _ = @import("po_plurals_test.zig");
     _ = @import("catalog_text_test.zig");
