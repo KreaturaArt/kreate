@@ -197,13 +197,16 @@ pub fn play(arena: std.mem.Allocator, script: *const Script, writer: *std.Io.Wri
     var recorder: Recorder = .init(writer, linked, script.functions);
     const story = try kreate_testing.story_of(arena, linked, recorder.host());
     recorder.story = story;
+    // Linked again, as a dev build does on a save of a file.
+    const linkeds = [2]*const Linked{ try kreate_testing.link_sample(arena, script.path), linked };
     // The story a save loads into: it binds the same, and never plays.
     const loaded = try kreate_testing.story_of(arena, linked, recorder.host());
     var level: ?[]const u8 = null;
-    for (script.actions) |action| {
+    for (script.actions, 0..) |action, index| {
         if (action == .level) level = action.level;
         try act(story, &recorder, action);
         try expect_round_trip(arena, story, loaded, level);
+        try expect_reload(arena, story, linkeds[index % 2]);
     }
     try testing.expect(!recorder.failed);
 }
@@ -310,6 +313,23 @@ fn expect_round_trip(
     try testing.expectEqual(0, result.dropped_count);
     try loaded.set_level(level);
     try testing.expectEqual(try story.state_hash(), try loaded.state_hash());
+}
+
+/// `story` reloads onto `linked`, the same story linked apart: nothing changes or drops, and
+/// it plays on from there. A waiting use puts it off.
+fn expect_reload(arena: std.mem.Allocator, story: *Story, linked: *const Linked) !void {
+    const hash = try story.state_hash();
+    const bytes: usize = @intCast(try story.reload_memory_bytes(linked));
+    const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+    const memory = try arena.alignedAlloc(u8, alignment, bytes);
+    var dropped: [4]Story.Dropped = undefined;
+    if (story.waiting_use() != null) {
+        return testing.expectError(error.UseWaiting, story.reload(linked, memory, &dropped));
+    }
+    const reloaded = try story.reload(linked, memory, &dropped);
+    try testing.expectEqual(0, reloaded.dropped_count);
+    try testing.expectEqual(0, reloaded.changed_data.len);
+    try testing.expectEqual(hash, try story.state_hash());
 }
 
 /// Checks `script`'s transcript against its golden.

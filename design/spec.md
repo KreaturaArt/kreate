@@ -1992,9 +1992,13 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
    between steps, with the patch rules of §8.11: it links into a second fixed arena of the
    same size, so a dev build reserves twice the memory, moves the state across and frees
-   the first arena only after the swap; a failed link keeps the old story running. It waits
-   while a waiting use is pending, and runs after `resume`. The core keeps no pointer into
-   the story's data across a step (`story.data` is asked again). `kreate watch` relinks on
+   the first arena only after the swap; a failed link or a failed reload keeps the old story
+   running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
+   after the step that follows `resume`. The loaded level stays, by its name. A core with
+   bindings (rule 3) is refused a story whose enums, levels, externs or data types aren't
+   those it was built with, as they are compiled in. The core keeps no pointer into
+   the story's data across a step (`story.data` is asked again), and a menu that waits is
+   offered anew. `kreate watch` relinks on
    every save of a `.krt`, data, schema or tool file and hands the result to the running
    game. A dev build may also link itself: `kreate.link(files, buffers)` imports and links a
    story from its files' bytes in memory, as the editor does (§12.5.1), with the errors of

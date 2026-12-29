@@ -21,6 +21,7 @@ const events = @import("events.zig");
 const resets = @import("resets.zig");
 const saves = @import("saves.zig");
 const loads = @import("loads.zig");
+const reloads = @import("reloads.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -238,6 +239,31 @@ pub const Story = struct {
     /// and the story keeps its state. The host sets the level again after.
     pub fn load_state(story: *Story, bytes: []const u8, dropped: []Dropped) LoadError!Loaded {
         return loads.load(story, bytes, dropped);
+    }
+
+    pub const ReloadError = reloads.Error;
+    pub const Reloaded = reloads.Reloaded;
+
+    /// The bytes of memory `reload` onto `linked` needs, from the state as it is now.
+    pub fn reload_memory_bytes(
+        story: *const Story,
+        linked: *const Linked,
+    ) error{StepPending}!u64 {
+        return reloads.memory_bytes(story, linked);
+    }
+
+    /// Puts the newly linked story `linked` in this one's place between two steps, for a
+    /// dev build (§11.3.7), in `memory`, `reload_memory_bytes(linked)` long and not this
+    /// story's own. On an error this story plays on as it was. After it, the memory and the
+    /// linked story from before are the host's to reuse, a menu that waits is offered anew,
+    /// and the last step's lines are gone.
+    pub fn reload(
+        story: *Story,
+        linked: *const Linked,
+        memory: []align(alignment_max) u8,
+        dropped: []Dropped,
+    ) ReloadError!Reloaded {
+        return reloads.reload(story, linked, memory, dropped);
     }
 
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.

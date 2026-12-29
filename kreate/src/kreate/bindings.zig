@@ -161,7 +161,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads.
         story: Story,
         context: Context,
-        data_values: bindings_data.Values(names),
+        /// Decoded in the story's memory.
+        data_values: *const bindings_data.Values(names),
         /// Where the data's schema differs from the bindings, after an init refused for it.
         diagnostic: kreate_data.Diagnostic,
         /// Each extern's record in the linked story's tables, ascending.
@@ -172,10 +173,14 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// strings and lists take.
         // lint: allow recursion: it calls `Story.memory_bytes`, not itself.
         pub fn memory_bytes(linked: *const Linked) error{BindingsDiffer}!u64 {
+            return bytes_with_data(linked, Story.memory_bytes(linked));
+        }
+
+        fn bytes_with_data(linked: *const Linked, story_bytes: u64) error{BindingsDiffer}!u64 {
             var carver: Carver = .counting_only;
-            _ = carver.take_aligned_bytes(Story.memory_bytes(linked));
+            _ = carver.take_aligned_bytes(story_bytes);
             var diagnostic: kreate_data.Diagnostic = .{};
-            try bindings_data.read(names, linked, &carver, null, &diagnostic);
+            _ = try bindings_data.read(names, linked, &carver, &diagnostic);
             return carver.used;
         }
 
@@ -191,8 +196,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             try check_linked(&shapes, linked, &bound.function_records, &bound.routine_records);
             var carver: Carver = .init(memory);
             const story_memory = carver.take_aligned_bytes(Story.memory_bytes(linked));
-            const values_into = &bound.data_values;
-            try bindings_data.read(names, linked, &carver, values_into, &bound.diagnostic);
+            bound.data_values = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
             bound.story = try .init(linked, story_memory, .{
                 .context = bound,
                 .binds_function = binds_function,
@@ -200,6 +204,49 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                 .binds_routine = binds_routine,
                 .call_routine = call_routine,
             });
+        }
+
+        pub const ReloadError = Error || Story.ReloadError;
+
+        /// The bytes of memory `reload` onto `linked` needs, from the state as it is now.
+        // lint: allow recursion: it calls the story's `reload_memory_bytes`, not itself.
+        pub fn reload_memory_bytes(
+            bound: *const Self,
+            linked: *const Linked,
+        ) error{ BindingsDiffer, StepPending }!u64 {
+            return bytes_with_data(linked, try bound.story.reload_memory_bytes(linked));
+        }
+
+        /// `Story.reload` (§11.3.7): the data reads as `linked` holds it from then on. A
+        /// story these bindings weren't written from is refused, as in `init`: the core's
+        /// enums and types are compiled in. On an error this story plays on as it was.
+        // lint: allow recursion: it calls the story's `reload`, not itself.
+        pub fn reload(
+            bound: *Self,
+            linked: *const Linked,
+            memory: []align(story_module.alignment_max) u8,
+            dropped: []Story.Dropped,
+        ) ReloadError!Story.Reloaded {
+            var carver: Carver = .init(memory);
+            const story_bytes = try bound.story.reload_memory_bytes(linked);
+            const story_memory = carver.take_aligned_bytes(story_bytes);
+            bound.diagnostic = .{};
+            var function_records: [names.functions.len]u32 = undefined;
+            var routine_records: [names.routines.len]u32 = undefined;
+            try check_linked(&shapes, linked, &function_records, &routine_records);
+            const values_new = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
+            // The story asks the host while it loads, by the new records, and the host may
+            // read the new data.
+            const before = bound.*;
+            errdefer {
+                bound.function_records = before.function_records;
+                bound.routine_records = before.routine_records;
+                bound.data_values = before.data_values;
+            }
+            bound.function_records = function_records;
+            bound.routine_records = routine_records;
+            bound.data_values = values_new;
+            return bound.story.reload(linked, story_memory, dropped);
         }
 
         /// Names the loaded level (§8.9.1), or none for null.

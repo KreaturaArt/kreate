@@ -4,7 +4,7 @@
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
 //! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
 //! `happen` events, trial runs, barks and the event queue (M4.1.8), resets (M4.1.9), and
-//! saves and their hash (M4.1.11), and loads (M4.1.12).
+//! saves and their hash (M4.1.11), loads (M4.1.12), and reloads (M5.1.9).
 
 const compiler = @import("compiler");
 
@@ -39,6 +39,7 @@ pub const events = @import("events.zig");
 pub const resets = @import("resets.zig");
 pub const saves = @import("saves.zig");
 pub const loads = @import("loads.zig");
+pub const reloads = @import("reloads.zig");
 
 test {
     _ = state;
@@ -55,6 +56,7 @@ test {
     _ = resets;
     _ = saves;
     _ = loads;
+    _ = reloads;
     _ = bindings;
     _ = @import("bindings_test.zig");
     _ = link_module;
@@ -73,6 +75,7 @@ test {
     _ = @import("resets_test.zig");
     _ = @import("saves_test.zig");
     _ = @import("loads_test.zig");
+    _ = @import("reloads_test.zig");
     _ = @import("errors_test.zig");
     _ = @import("samples_test.zig");
 }

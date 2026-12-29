@@ -30,17 +30,26 @@ pub fn Values(comptime names: Names) type {
     }
 }
 
-/// Cuts each data file's memory from `carver`, or counts it, and decodes it into `values`
-/// unless counting. A story without one of the files, or whose schema no longer fits, isn't
-/// the bindings' own: then `diagnostic` says what differs, where a schema or a document does.
+/// Cuts the values and each data file's memory from `carver`, and decodes the files into
+/// them; a counting carver only counts. A story without one of the files, or whose schema no
+/// longer fits, isn't the bindings' own: then `diagnostic` says what differs, where a schema
+/// or a document does.
 pub fn read(
     comptime names: Names,
     linked: *const Linked,
     carver: *Carver,
-    values: ?*Values(names),
     diagnostic: *Diagnostic,
-) error{BindingsDiffer}!void {
-    assert(carver.counting == (values == null));
+) error{BindingsDiffer}!*const Values(names) {
+    // A story without data has values of no bytes, which need no place.
+    const nowhere = struct {
+        var values: Values(names) = undefined;
+    };
+    var values = &nowhere.values;
+    if (@sizeOf(Values(names)) > 0) {
+        const block = carver.take(Values(names), 1);
+        assert(block.len == @intFromBool(!carver.counting));
+        if (!carver.counting) values = &block[0];
+    }
     inline for (names.data, 0..) |file, place| {
         const index = find_file(linked, file.path) orelse return error.BindingsDiffer;
         const data_file = linked.tree.data_files[index];
@@ -48,8 +57,8 @@ pub fn read(
         const found = &linked.documents.reads[index].?;
         const bytes = kreate_data.output_bytes_max(file.type, &found.document);
         const output = carver.take_aligned_bytes(bytes);
-        if (values) |into| {
-            into[place] = kreate_data.decode_checked(file.type, .{
+        if (!carver.counting) {
+            values[place] = kreate_data.decode_checked(file.type, .{
                 .document_path = linked.files[data_file.document].path,
                 .document = &found.document,
                 .schema_path = linked.files[data_file.schema].path,
@@ -65,6 +74,7 @@ pub fn read(
             };
         }
     }
+    return values;
 }
 
 fn find_file(linked: *const Linked, path: []const u8) ?u32 {

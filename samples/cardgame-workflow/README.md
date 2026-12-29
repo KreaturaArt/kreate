@@ -197,8 +197,12 @@ mid-run, `kreate watch` hands the new files over, and the core reloads between t
 steps:
 
 ```zig
-const linked = try kreate.link(new_files, &game.link_buffers);
-const reloaded = try game.story.reload(linked); // a save and a load (§11.3.7.2)
+// Two blocks each for the link and the story: a reload fills the one not in use.
+const linking = try kreate.link(new_files, game.link_memory[game.other], &needed);
+const linked = linking.linked orelse return game.show_diagnostics(linking);
+const story_memory = game.story_memory[game.other];
+const reloaded = try game.story.reload(linked, story_memory, &game.dropped);
+game.other = 1 - game.other;
 for (reloaded.changed_data) |path| {
     if (std.mem.eql(u8, path, "cards.ziggy")) {
         try game.decode_cards(new_files.get(path)); // before the next step
@@ -208,9 +212,11 @@ for (reloaded.changed_data) |path| {
 game.replay.record_reload(game.step_count, new_files, reloaded.dropped);
 ```
 
-The story drops the items the new data no longer has (§8.11.5) and returns what it
-dropped, so the replay plays the run again, reload included (§11.3.7.2). The exact
-names of `reload`'s result come with the runtime (M5); what it returns is spec'd.
+A reload is a save and a load: the story returns what it dropped, so the replay plays
+the run again, reload included (§11.3.7.2). While a waiting use is pending it is
+refused, and the core tries again after the step that follows `resume`. A story with
+another card, outcome or hook than the core was built with is refused too
+(`error.BindingsDiffer`), and the old story plays on: that takes a new build.
 
 A release build compiles `kreate.link` and reload out and embeds `kreate.addStory`'s
 output instead. That is byte for byte what `kreate.link` gives a dev build, and the
