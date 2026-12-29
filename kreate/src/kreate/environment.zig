@@ -148,6 +148,12 @@ pub const Environment = struct {
         if (kind != .unknown and kind != state_module.kind_of(result)) {
             return error.TypeMismatch;
         }
+        story.tell(.{ .function = .{
+            .function = target.index,
+            .arguments = arguments_given,
+            .result = result,
+            .heap = heap,
+        } });
         return result;
     }
 

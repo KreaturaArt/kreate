@@ -180,6 +180,8 @@ pub fn put(
         .changed_data = changed_data(story, &next, changed),
         .dropped_data = carried.dropped,
     };
+    story.tell(.reload);
+    next.observer = story.observer;
     story.* = next;
     assert(story.linked == linked);
     return result;

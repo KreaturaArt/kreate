@@ -27,6 +27,7 @@ const loads = @import("loads.zig");
 const reloads = @import("reloads.zig");
 const replacements = @import("replacements.zig");
 const reads = @import("reads.zig");
+const observer_module = @import("observer.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -42,6 +43,7 @@ const Places = places_module.Places;
 pub const History = state_module.History;
 const Path = places_module.Path;
 pub const Host = host_module.Host;
+const Notice = observer_module.Notice;
 const none = state_module.none;
 
 pub const alignment_max = compiler.memory_carver.alignment_max;
@@ -90,6 +92,8 @@ pub const Story = struct {
     /// The story's tags go with the first line it prints, a step's or a bark's (§9.4.2):
     /// not state (§8.1): a new story delivers them again, a load into this one doesn't.
     story_tags_due: bool = true,
+    /// A dev console that is told what happens here (§11.3.8); a reload keeps it.
+    observer: ?observer_module.Observer = null,
 
     /// The bytes of memory `init` needs for `linked`.
     pub fn memory_bytes(linked: *const Linked) u64 {
@@ -138,9 +142,15 @@ pub const Story = struct {
         assert(carver.used <= memory.len);
         story.item_order.sort(&story.starting.enums_table);
         story.bind();
-        story.seed(0);
+        story.seed_streams(0);
         try story.start_values();
         return story;
+    }
+
+    /// Tells the observer, if there is one.
+    pub fn tell(story: *Story, notice: Notice) void {
+        const observer = story.observer orelse return;
+        observer.observe(observer.context, story, notice);
     }
 
     /// Asks the host which extern functions and routines it binds.
@@ -180,6 +190,7 @@ pub const Story = struct {
             error.RunActive, error.NotAreaVariable => return failure,
             else => return story.fail(failure),
         };
+        story.tell(.{ .start = .{ .area = area, .settings = settings, .heap = heap } });
     }
 
     /// Whether a visit of the area of record `area` would play a cue, with `settings`, as
@@ -196,7 +207,8 @@ pub const Story = struct {
     /// Names the loaded level (§8.9.1, §11.1.3), a subfolder of the root by its name, or
     /// none for null.
     pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
-        return events.set_level(story, path);
+        try events.set_level(story, path);
+        story.tell(.{ .level = path });
     }
 
     /// The player interacts with `actor`, given by its path or its handle (§8.7.1).
@@ -242,13 +254,24 @@ pub const Story = struct {
             }
         };
         if (sent == .barked) loads.collect_again(story);
+        switch (sent) {
+            .started, .barked, .queued, .unanswered => story.tell(.{ .send = .{
+                .kind = kind,
+                .actor = actor,
+                .item = item,
+                .sending = &sending,
+                .sent = sent,
+            } }),
+            .busy, .dropped, .unknown => {},
+        }
         return sent;
     }
 
     /// Sets back everything under the folders at `paths` while the story idles (§8.12.4):
     /// each path a folder's, `map` or `fair.stalls`.
     pub fn reset(story: *Story, paths: []const []const u8) Error!void {
-        return resets.reset_paths(story, paths);
+        try resets.reset_paths(story, paths);
+        story.tell(.{ .reset = paths });
     }
 
     pub const SaveError = saves.Error;
@@ -279,7 +302,9 @@ pub const Story = struct {
     /// `dropped` takes the first of it, its paths in `bytes`. A damaged save is refused,
     /// and the story keeps its state. The host sets the level again after.
     pub fn load_state(story: *Story, bytes: []const u8, dropped: []Dropped) LoadError!Loaded {
-        return loads.load(story, bytes, dropped);
+        const loaded = try loads.load(story, bytes, dropped);
+        story.tell(.load);
+        return loaded;
     }
 
     pub const ReloadError = reloads.Error;
@@ -331,12 +356,16 @@ pub const Story = struct {
         diagnostic: *kreate_data.Diagnostic,
         lost: []Lost,
     ) DataError!Replaced {
-        return replacements.set(story, path, bytes, memory, diagnostic, lost);
+        const replaced = try replacements.set(story, path, bytes, memory, diagnostic, lost);
+        story.tell(.{ .set_data = path });
+        return replaced;
     }
 
     /// Goes back to the shipped document of the data file at `path`, if it is replaced.
     pub fn clear_data(story: *Story, path: []const u8, lost: []Lost) DataError!Replaced {
-        return replacements.clear(story, path, lost);
+        const replaced = try replacements.clear(story, path, lost);
+        story.tell(.{ .clear_data = path });
+        return replaced;
     }
 
     /// Writes what a replacement dropped: a variable's or a body's key, or an event's actor
@@ -363,11 +392,13 @@ pub const Story = struct {
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         story.fault = null;
-        return run_module.step(story) catch |failure| switch (failure) {
+        const played = run_module.step(story) catch |failure| switch (failure) {
             // The host's call came at the wrong time: nothing ran.
             error.NoRun, error.UseWaiting, error.PickNeeded => return failure,
             else => return story.fail(failure),
         };
+        story.tell(.{ .step = played });
+        return played;
     }
 
     /// A run-time error (§13.3): reported with where it happened, it stops the run without
@@ -387,6 +418,7 @@ pub const Story = struct {
         run.queue_heap.top = 0;
         run.heap.top = 0;
         assert(story.idle());
+        story.tell(.{ .failed = failure });
         return failure;
     }
 
@@ -413,7 +445,8 @@ pub const Story = struct {
 
     /// Picks the option at `place` of the menu that waits (§8.5.6): the next step plays it.
     pub fn pick(story: *Story, place: u32) Error!void {
-        return run_module.pick(story, place);
+        try run_module.pick(story, place);
+        story.tell(.{ .pick = place });
     }
 
     /// The options of the menu that waits, each title a line of `run.menu`.
@@ -425,7 +458,8 @@ pub const Story = struct {
 
     /// Ends the use that waits (§8.6.4): the next step goes on after it.
     pub fn @"resume"(story: *Story) Error!void {
-        return run_module.resume_use(story);
+        try run_module.resume_use(story);
+        story.tell(.@"resume");
     }
 
     /// The use that waits for `resume` (§8.6.4), if one does: `step` ended with `.waiting`.
@@ -440,6 +474,7 @@ pub const Story = struct {
         story.run.bark.clear();
         run_module.stop(story);
         try events.answer_queue(story);
+        story.tell(.stop);
     }
 
     /// Whether no run is active (§8.2.1).
@@ -449,6 +484,12 @@ pub const Story = struct {
 
     /// Seeds every random stream from `seed` and its area's path (§8.13.2).
     pub fn seed(story: *Story, seed_value: i32) void {
+        story.seed_streams(seed_value);
+        story.tell(.{ .seed = seed_value });
+    }
+
+    /// `seed` without its notice: the story's own `@seed_random`, a new story and a load.
+    pub fn seed_streams(story: *Story, seed_value: i32) void {
         const tree = &story.linked.tree;
         for (story.linked.tables.areas, story.state.streams) |area, *stream| {
             const path: Path = .of(tree, area.declaration.to_int());
@@ -507,6 +548,7 @@ pub const Story = struct {
         try story.state.store(story.linked.variable_kinds, variable, value, heap);
         assert(story.state.held[variable]);
         loads.collect_again(story);
+        story.tell(.{ .set = .{ .path = path, .value = value, .heap = heap } });
     }
 
     /// Marks the area, cue or option whose path is `path` (§8.11.1) as played once, as if it
@@ -529,6 +571,7 @@ pub const Story = struct {
             },
             .variable, .site => unreachable,
         }
+        story.tell(.{ .seen = path });
     }
 
     /// A cue that never played, as if it had played in its area's latest visit, or before

@@ -8,6 +8,7 @@ const runtime = @import("runtime");
 
 pub const Story = @import("story.zig").Story;
 pub const Host = @import("host.zig").Host;
+pub const observer = @import("observer.zig");
 /// A variable's, an argument's or a data value, its text or set with its words in a heap.
 pub const Value = runtime.values.Value;
 pub const Heap = runtime.values.Heap;
@@ -81,6 +82,8 @@ test {
     _ = link_module;
     _ = @import("link_test.zig");
     _ = @import("story.zig");
+    _ = observer;
+    _ = @import("observer_test.zig");
     _ = @import("story_test.zig");
     _ = @import("environment_test.zig");
     _ = @import("output_test.zig");

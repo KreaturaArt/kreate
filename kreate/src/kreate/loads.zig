@@ -124,7 +124,7 @@ fn fresh(story: *Story) Error!void {
     run.use_routine = none;
     run.use_arguments_count = 0;
     story.state.clear(story.linked);
-    story.seed(0);
+    story.seed_streams(0);
     try story.start_values();
     assert(story.idle());
 }

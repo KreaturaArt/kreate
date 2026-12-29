@@ -269,6 +269,11 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
     try story.starting.check_parameters(owner, given, &run.heap);
     if (story.routines_bound[target.index]) {
         const call = story.host.call_routine.?;
+        story.tell(.{ .routine = .{
+            .routine = target.index,
+            .arguments = given,
+            .heap = &run.heap,
+        } });
         call(story.host.context, story, target.index, given, &run.heap);
         if (routine.flags.wait) return wait_on(story, target.index, given);
         if (!story.host.runs_rows) return false;
@@ -322,7 +327,7 @@ fn use_builtin(story: *Story, call: BuiltinCall, given: []const Value) Error!voi
     assert(std.mem.eql(u8, name, "@seed_random"));
     assert(given.len == 1);
     if (given[0] != .whole) return error.TypeMismatch;
-    story.seed(given[0].whole);
+    story.seed_streams(given[0].whole);
 }
 
 /// `ask … end ask` (§5.8): its options are collected and offered, and the run waits for a
