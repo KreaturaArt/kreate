@@ -1,7 +1,7 @@
 //! Reads a story test (spec §11.2): a tool file, `tests/NAME.krtest`, of one command a
-//! line. A list of options may wrap after a comma; blank lines and `//` comment lines are
-//! skipped. The reader only reads: what a command names is checked against the linked
-//! story by krtest_check.zig, and the runner plays it.
+//! line. The list of `expect options:` may wrap after a comma; blank lines and `//` comment
+//! lines are skipped. The reader only reads: what a command names is checked against the
+//! linked story by krtest_check.zig, and the runner plays it.
 //!
 //! Everything a script holds lives in its own fixed buffers, and its texts are slices of
 //! the source or of its text buffer, so a script is read without allocating.
@@ -14,6 +14,7 @@ pub const commands_max = 4096;
 pub const named_max = 4096;
 pub const values_max = 4096;
 pub const titles_max = 4096;
+pub const items_max = 4096;
 /// A command's line, its continuations joined.
 pub const line_bytes_max = 4096;
 pub const errors_max = 64;
@@ -25,7 +26,18 @@ pub const Value = union(enum) {
     truth: bool,
     /// An item by its name, without the dot.
     item: []const u8,
+    /// The items of a set written out, `.hare + .moth`: none, `[]`, or two and more.
+    items: []const []const u8,
     text: []const u8,
+
+    /// The items the value names: none for a value that isn't a set.
+    pub fn named_items(value: *const Value) []const []const u8 {
+        return switch (value.*) {
+            .item => |*name| name[0..1],
+            .items => |names| names,
+            else => &.{},
+        };
+    }
 };
 
 /// A setting, `name = value`, or a variable's path and value.
@@ -106,6 +118,8 @@ pub const Script = struct {
     values_count: u32 = 0,
     titles: [titles_max]Title = undefined,
     titles_count: u32 = 0,
+    items: [items_max][]const u8 = undefined,
+    items_count: u32 = 0,
     /// Each command's text, its continuations joined, and the texts in it with their
     /// escapes worked out: at most twice the source.
     text: [2 * source_bytes_max]u8 = undefined,
@@ -131,6 +145,7 @@ pub fn read(script: *Script, source: []const u8) void {
     script.named_count = 0;
     script.values_count = 0;
     script.titles_count = 0;
+    script.items_count = 0;
     script.text_count = 0;
     script.errors_count = 0;
     script.errors_dropped = false;
@@ -147,10 +162,12 @@ pub fn read(script: *Script, source: []const u8) void {
         const first = trim(raw);
         if (first.len == 0 or std.mem.startsWith(u8, first, "//")) continue;
         const start_number = number;
+        const wraps = is_option_list(first);
         var length: u32 = 0;
         var part = first;
         while (true) {
-            if (length + part.len + 1 > joined.len) {
+            const space: u32 = if (length > 0) 1 else 0;
+            if (length + space + part.len > joined.len) {
                 add_error(script, start_number, 1, "a command is at most 4096 bytes long");
                 break;
             }
@@ -160,7 +177,7 @@ pub fn read(script: *Script, source: []const u8) void {
             }
             @memcpy(joined[length..][0..part.len], part);
             length += @intCast(part.len);
-            if (part[part.len - 1] != ',') break;
+            if (!wraps or part[part.len - 1] != ',') break;
             part = trim(lines.next() orelse break);
             number += 1;
             if (part.len == 0) break;
@@ -174,14 +191,23 @@ pub fn read(script: *Script, source: []const u8) void {
     }
 }
 
+/// `expect options:`, whose list wraps after a comma: any other command that ends with one,
+/// a printed line's text say, ends there.
+fn is_option_list(line: []const u8) bool {
+    var cursor: Cursor = .{ .script = undefined, .text = line };
+    if (!std.mem.eql(u8, cursor.word(), "expect")) return false;
+    return std.mem.eql(u8, cursor.word(), "options") and cursor.take(':');
+}
+
 /// How much of a script is used: what is read after it is given back with `release`.
-pub const Mark = struct { named: u32, values: u32, titles: u32, text: u32 };
+pub const Mark = struct { named: u32, values: u32, titles: u32, items: u32, text: u32 };
 
 pub fn mark_of(script: *const Script) Mark {
     return .{
         .named = script.named_count,
         .values = script.values_count,
         .titles = script.titles_count,
+        .items = script.items_count,
         .text = script.text_count,
     };
 }
@@ -190,9 +216,11 @@ pub fn mark_of(script: *const Script) Mark {
 pub fn release(script: *Script, mark: Mark) void {
     assert(mark.named <= script.named_count and mark.values <= script.values_count);
     assert(mark.titles <= script.titles_count and mark.text <= script.text_count);
+    assert(mark.items <= script.items_count);
     script.named_count = mark.named;
     script.values_count = mark.values;
     script.titles_count = mark.titles;
+    script.items_count = mark.items;
     script.text_count = mark.text;
 }
 
@@ -205,6 +233,10 @@ pub fn read_one(script: *Script, line: []const u8) ?Action {
     if (trimmed.len == 0 or std.mem.startsWith(u8, trimmed, "//")) return null;
     if (trimmed.len > line_bytes_max) {
         add_error(script, 1, 1, "a command is at most 4096 bytes long");
+        return null;
+    }
+    if (std.mem.indexOfScalar(u8, trimmed, '\n') != null) {
+        add_error(script, 1, 1, "a command is one line");
         return null;
     }
     // The line, and its texts with their escapes worked out.
@@ -436,19 +468,39 @@ fn read_text(cursor: *Cursor) Failure![]const u8 {
     return cursor.fail("a text ends with '\"'");
 }
 
-/// A literal: a whole or decimal number, `true` or `false`, an item `.name` or a text.
+/// A literal: a whole or decimal number, `true` or `false`, a text, or a set: an item
+/// `.name`, several, `.hare + .moth`, or none, `[]`.
 fn read_value(cursor: *Cursor) Failure!Value {
     const byte = cursor.peek() orelse return cursor.fail("a value comes here");
     if (byte == '"') return .{ .text = try read_text(cursor) };
-    if (byte == '.') {
+    if (byte == '.') return read_items(cursor);
+    if (byte == '[') {
         cursor.position += 1;
-        return .{ .item = try read_word(cursor, "an item is '.name'") };
+        try cursor.expect(']', "'[]' is the empty set; items are added: '.hare + .moth'");
+        return .{ .items = &.{} };
     }
     if (byte == '-' or std.ascii.isDigit(byte)) return read_number(cursor);
     const found = cursor.word();
     if (std.mem.eql(u8, found, "true")) return .{ .truth = true };
     if (std.mem.eql(u8, found, "false")) return .{ .truth = false };
     return cursor.fail("a value is a number, true or false, an item '.name' or a \"text\"");
+}
+
+/// `.name`, or `.name + .name …`.
+fn read_items(cursor: *Cursor) Failure!Value {
+    const script = cursor.script;
+    const start = script.items_count;
+    // A command's bytes bound the names in it.
+    while (true) {
+        try cursor.expect('.', "an item is '.name'");
+        const name = try read_word(cursor, "an item is '.name'");
+        if (script.items_count == script.items.len) return cursor.fail("too many items");
+        script.items[script.items_count] = name;
+        script.items_count += 1;
+        if (!cursor.take('+')) break;
+    }
+    const names = script.items[start..script.items_count];
+    return if (names.len == 1) .{ .item = names[0] } else .{ .items = names };
 }
 
 fn read_number(cursor: *Cursor) Failure!Value {

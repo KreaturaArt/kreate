@@ -132,6 +132,20 @@ pub const Folder = struct {
     directory: std.Io.Dir,
     path: []const u8,
     allocator: std.mem.Allocator,
+
+    /// The folder of the story at `path`, which is a folder or a one-file story's script
+    /// (§3.1.1): that one's folder is the one it stands in.
+    pub fn of(
+        io: std.Io,
+        directory: std.Io.Dir,
+        path: []const u8,
+        allocator: std.mem.Allocator,
+    ) Folder {
+        assert(path.len > 0);
+        const is_script = std.mem.endsWith(u8, path, ".krt");
+        const folder = if (is_script) std.fs.path.dirname(path) orelse "." else path;
+        return .{ .io = io, .directory = directory, .path = folder, .allocator = allocator };
+    }
 };
 
 pub const Runner = struct {
@@ -270,11 +284,26 @@ pub fn value_of(story: *const Story, literal: Literal, heap: *Heap) !Value {
         .decimal => |decimal| .{ .decimal = @floatCast(decimal) },
         .truth => |truth| .{ .truth = truth },
         .text => |text| heap.add_text(text),
-        .item => |name| {
-            const item = story.find_item(name) orelse return error.UnknownPath;
-            return story.item_value(item, heap);
-        },
+        .item, .items => set_of(story, literal.named_items(), heap),
     };
+}
+
+/// The set of the items `names`, its words alone on `heap`.
+fn set_of(story: *const Story, names: []const []const u8, heap: *Heap) !Value {
+    const context: runtime.operators.Context = .{
+        .heap = heap,
+        .enums = &story.starting.enums_table,
+    };
+    const start = heap.top;
+    var set = runtime.values.empty_set(heap);
+    for (names) |name| {
+        const item = story.find_item(name) orelse return error.UnknownPath;
+        const one = try story.item_value(item, heap);
+        const both = (try runtime.operators.binary(context, .add, set, one)).set;
+        heap.move_down(both.start, start, both.words);
+        set = .{ .set = .{ .start = start, .words = both.words } };
+    }
+    return set;
 }
 
 /// Runs every command of the script; the count of failures.
@@ -475,10 +504,19 @@ fn same_arguments(left: ?[]const Literal, right: ?[]const Literal) bool {
     for (some, others) |one, other| {
         const same = switch (one) {
             .text => |text| other == .text and std.mem.eql(u8, text, other.text),
-            .item => |item| other == .item and std.mem.eql(u8, item, other.item),
+            .item, .items => same_items(one.named_items(), other.named_items()),
             else => std.meta.eql(one, other),
         };
         if (!same) return false;
+    }
+    return true;
+}
+
+/// Whether they are the same items in the same order.
+fn same_items(left: []const []const u8, right: []const []const u8) bool {
+    if (left.len != right.len) return false;
+    for (left, right) |one, other| {
+        if (!std.mem.eql(u8, one, other)) return false;
     }
     return true;
 }

@@ -214,17 +214,19 @@ fn check_setting(checking: *Checking, line: u32, name: []const u8, item: u32, se
         if (field.item != item or !std.mem.eql(u8, field.name, setting.name)) continue;
         // A field no setting can hold, the link reported.
         const expected = field.type orelse return;
-        const item_fits = setting.value != .item or expected.kind != .set or
-            expected.index == compiler.story_tree.none or
-            item_of_enum(checking.story, setting.value.item, expected.index);
-        if (fits(setting.value, expected.kind) and item_fits) return;
+        const other_item = if (expected.kind == .set and
+            expected.index != compiler.story_tree.none)
+            item_outside_enum(checking.story, &setting.value, expected.index)
+        else
+            null;
+        if (fits(setting.value, expected.kind) and other_item == null) return;
         if (expected.kind == .set and expected.index != compiler.story_tree.none) {
             const enum_name = tree.strings.get(tree.declarations[expected.index].name);
-            if (setting.value == .item) {
+            if (other_item) |other| {
                 checking.report(line, "'{s}' takes items of {s}, not '.{s}'", .{
                     setting.name,
                     enum_name,
-                    setting.value.item,
+                    other,
                 });
                 return;
             }
@@ -245,9 +247,13 @@ fn check_setting(checking: *Checking, line: u32, name: []const u8, item: u32, se
     checking.report(line, "'.{s}' carries no setting '{s}'", .{ name, setting.name });
 }
 
-fn item_of_enum(story: *const Story, name: []const u8, enum_declaration: u32) bool {
-    const item = story.find_item(name) orelse return false;
-    return story.linked.tree.declarations[item].scope == enum_declaration;
+/// The first item `value` names that isn't one of the enum's.
+fn item_outside_enum(story: *const Story, value: *const Value, enum_declaration: u32) ?[]const u8 {
+    for (value.named_items()) |name| {
+        const item = story.find_item(name) orelse return name;
+        if (story.linked.tree.declarations[item].scope != enum_declaration) return name;
+    }
+    return null;
 }
 
 fn check_set(checking: *Checking, line: u32, set: krtest_read.Set) void {
@@ -302,13 +308,10 @@ fn check_expect_var(checking: *Checking, line: u32, named: Named) void {
     checking.report(line, "'{s}' names no variable or history", .{named.name});
 }
 
-/// An item value names an item of the story.
+/// A set's value names items of the story.
 fn check_item(checking: *Checking, line: u32, value: Value) void {
-    const name = switch (value) {
-        .item => |name| name,
-        else => return,
-    };
-    if (checking.story.find_item(name) == null) {
+    for (value.named_items()) |name| {
+        if (checking.story.find_item(name) != null) continue;
         checking.report(line, "'.{s}' is no item of the story", .{name});
     }
 }
@@ -321,7 +324,7 @@ fn fits(value: Value, kind: Kind) bool {
         .decimal => kind == .decimal or kind == .unknown,
         .truth => kind == .truth or kind == .unknown,
         .text => kind == .text or kind == .plural or kind == .unknown,
-        .item => kind == .set or kind == .unknown,
+        .item, .items => kind == .set or kind == .unknown,
     };
 }
 
@@ -343,5 +346,6 @@ fn noun_of_value(value: Value) []const u8 {
         .truth => "a truth value",
         .text => "a text",
         .item => "an item",
+        .items => "items",
     };
 }

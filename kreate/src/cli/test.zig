@@ -174,12 +174,7 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         .writer = context.out,
         .transcript = bench.transcript,
         .saved = bench.saved,
-        .folder = .{
-            .io = context.io,
-            .directory = context.cwd,
-            .path = bench.story_path,
-            .allocator = context.arena,
-        },
+        .folder = .of(context.io, context.cwd, bench.story_path, context.arena),
     };
     bench.story.* = Story.init(linked, bench.story_memory, runner.host()) catch |failure| {
         context.err.print("kreate: can't make the story for '{s}': {t}\n", .{

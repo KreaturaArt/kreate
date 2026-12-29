@@ -9,19 +9,16 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const runtime = @import("runtime");
 const compiler = @import("compiler");
-const limits = @import("core").limits;
 const krtest_read = @import("krtest_read.zig");
 const krtest_check = @import("krtest_check.zig");
 const krtest_run = @import("krtest_run.zig");
 const krtest_expect = @import("krtest_expect.zig");
+const krtest_write = @import("krtest_write.zig");
 const story_module = @import("story.zig");
 
 const Story = story_module.Story;
 const Action = krtest_read.Action;
-const Value = runtime.values.Value;
-const Heap = runtime.values.Heap;
 const Writer = std.Io.Writer;
 const Path = compiler.story_state_keys.Path;
 const none = std.math.maxInt(u32);
@@ -159,7 +156,9 @@ pub const Console = struct {
         if (offered and story.run.use_waiting and transcript.calls_count == 0) {
             silent = false;
             const use = story.waiting_use().?;
-            try write_call(story, out, "wait", use.routine, use.arguments, use.heap);
+            const arguments = use.arguments;
+            try krtest_write.write_call(story, out, "wait", use.routine, arguments, use.heap);
+            try out.writeAll("\n");
         }
         if (offered and story.run.waiting) {
             silent = false;
@@ -199,13 +198,15 @@ pub const Console = struct {
                 const called = transcript.calls[place];
                 const verb = if (console.waiting_call() == place) "wait" else "call";
                 const heap = &transcript.heap;
-                try write_call(story, out, verb, called.routine, called.arguments, heap);
+                const arguments = called.arguments;
+                try krtest_write.write_call(story, out, verb, called.routine, arguments, heap);
+                try out.writeAll("\n");
             },
             .ended => |ran_out| {
                 const area = ran_out orelse return out.writeAll("ended\n");
                 const declaration = story.linked.tables.areas[area].declaration.to_int();
                 try out.writeAll("ended: nothing left in ");
-                try write_path(story, out, declaration);
+                try krtest_write.write_path(story, out, declaration);
                 try out.writeAll("\n");
             },
         }
@@ -229,67 +230,7 @@ fn write_menu(story: *const Story, out: *Writer) Writer.Error!void {
     const menu = &story.run.menu;
     for (story.offered(), 1..) |option, number| {
         try out.print("  {d} {s}", .{ number, if (option.available) "" else "~" });
-        try write_text(out, menu.text_of(menu.lines[option.title].text));
+        try krtest_write.write_text(out, menu.text_of(menu.lines[option.title].text));
         try out.writeAll("\n");
     }
-}
-
-/// `call pay(3, .hare, "Hollis")`, its arguments as a story test writes them.
-fn write_call(
-    story: *const Story,
-    out: *Writer,
-    verb: []const u8,
-    routine: u32,
-    arguments: []const Value,
-    heap: *const Heap,
-) Writer.Error!void {
-    try out.print("{s} ", .{verb});
-    try write_path(story, out, story.linked.tables.routines[routine].declaration.to_int());
-    try out.writeAll("(");
-    for (arguments, 0..) |argument, place| {
-        if (place > 0) try out.writeAll(", ");
-        try write_value(story, out, argument, heap);
-    }
-    try out.writeAll(")\n");
-}
-
-fn write_path(story: *const Story, out: *Writer, declaration: u32) Writer.Error!void {
-    const path: Path = .of(&story.linked.tree, declaration);
-    try path.write(&story.linked.tree, out);
-}
-
-/// A value as a story test's literal; a set of several items, which has none, in brackets.
-fn write_value(
-    story: *const Story,
-    out: *Writer,
-    value: Value,
-    heap: *const Heap,
-) Writer.Error!void {
-    if (value == .text) return write_text(out, heap.text_bytes(value.text));
-    var buffer: [limits.text_value_bytes_max + 64]u8 = undefined;
-    var printed: Writer = .fixed(&buffer);
-    krtest_expect.write_value(story, &printed, value, heap) catch
-        return out.writeAll("...");
-    if (value != .set) return out.writeAll(printed.buffered());
-    const single = std.mem.indexOf(u8, printed.buffered(), ", ") == null;
-    if (single and printed.end > 0) return out.print(".{s}", .{printed.buffered()});
-    try out.writeAll("[");
-    var items = std.mem.splitSequence(u8, printed.buffered(), ", ");
-    var written: u32 = 0;
-    while (items.next()) |item| {
-        if (item.len == 0) break;
-        try out.print("{s}.{s}", .{ if (written == 0) "" else ", ", item });
-        written += 1;
-    }
-    try out.writeAll("]");
-}
-
-/// `text` in quotes, escaped as a story test reads it.
-fn write_text(out: *Writer, text: []const u8) Writer.Error!void {
-    try out.writeAll("\"");
-    for (text) |byte| {
-        if (byte == '"' or byte == '\\') try out.writeAll("\\");
-        try out.writeByte(byte);
-    }
-    try out.writeAll("\"");
 }

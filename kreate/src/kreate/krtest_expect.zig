@@ -8,6 +8,7 @@ const runtime = @import("runtime");
 const kreate = @import("root.zig");
 const krtest_read = @import("krtest_read.zig");
 const krtest_run = @import("krtest_run.zig");
+const krtest_write = @import("krtest_write.zig");
 
 const Story = kreate.Story;
 const Value = runtime.values.Value;
@@ -54,7 +55,9 @@ fn expect_line(runner: *Runner, line: u32, expected: krtest_read.Line) void {
     else
         printed.speaker == none;
     const tone_matches = if (expected.tone) |tone| std.mem.eql(u8, tone, printed.tone) else true;
-    const text_matches = if (expected.text) |text| std.mem.eql(u8, text, printed.text) else true;
+    // A test's line can't end with the space a glued line keeps (§9.3.1).
+    const came_text = std.mem.trim(u8, printed.text, " ");
+    const text_matches = if (expected.text) |text| std.mem.eql(u8, text, came_text) else true;
     if (speaker_matches and tone_matches and text_matches) return;
     var came_buffer: [1024]u8 = undefined;
     var came: Writer = .fixed(&came_buffer);
@@ -140,7 +143,7 @@ fn expect_var(runner: *Runner, line: u32, named: krtest_read.Named) void {
     if (value_matches(story, named.value, actual, &heap)) return;
     var buffer: [1024]u8 = undefined;
     var came: Writer = .fixed(&buffer);
-    write_value(story, &came, actual, &heap) catch {};
+    krtest_write.write_value(story, &came, actual, &heap) catch {};
     var wanted_buffer: [1024]u8 = undefined;
     var wanted: Writer = .fixed(&wanted_buffer);
     write_literal(&wanted, named.value) catch {};
@@ -210,7 +213,7 @@ fn expect_call(runner: *Runner, line: u32, call: krtest_read.Call) void {
     came.print("{s}(", .{name}) catch {};
     for (called.arguments, 0..) |argument, place| {
         if (place > 0) came.writeAll(", ") catch {};
-        write_value(story, &came, argument, &transcript.heap) catch {};
+        krtest_write.write_value(story, &came, argument, &transcript.heap) catch {};
     }
     came.writeAll(")") catch {};
     if (call.wait and waiting == null) came.writeAll(", and the run doesn't wait") catch {};
@@ -241,17 +244,17 @@ fn value_matches(story: *const Story, literal: Literal, value: Value, heap: *con
         .decimal => |decimal| value == .decimal and value.decimal == @as(f32, @floatCast(decimal)),
         .truth => |truth| value == .truth and value.truth == truth,
         .text => |text| value == .text and std.mem.eql(u8, heap.text_bytes(value.text), text),
-        .item => |name| item_matches(story, name, value, heap),
+        .item, .items => set_matches(story, literal, value, heap),
     };
 }
 
-/// Whether `value` is a set of exactly the item `name` (§6.3: one item is a set of one).
-fn item_matches(story: *const Story, name: []const u8, value: Value, heap: *const Heap) bool {
+/// Whether `value` is a set of exactly the items `literal` names (§6.3: one item is a set
+/// of one).
+fn set_matches(story: *const Story, literal: Literal, value: Value, heap: *const Heap) bool {
     if (value != .set) return false;
-    var words: [64]u64 = undefined;
+    var words: [1024]u64 = undefined;
     var own: Heap = .{ .words = &words };
-    const item = story.find_item(name) orelse return false;
-    const expected = story.item_value(item, &own) catch return false;
+    const expected = krtest_run.value_of(story, literal, &own) catch return false;
     if (expected.set.words != value.set.words) return false;
     const actual_words = heap.words[value.set.start..][0..value.set.words];
     return std.mem.eql(u64, own.words[expected.set.start..][0..expected.set.words], actual_words);
@@ -262,19 +265,13 @@ fn write_literal(writer: *Writer, literal: Literal) Writer.Error!void {
         .whole => |whole| try writer.print("{d}", .{whole}),
         .decimal => |decimal| try writer.print("{d}", .{decimal}),
         .truth => |truth| try writer.print("{}", .{truth}),
-        .item => |item| try writer.print(".{s}", .{item}),
+        .item, .items => {
+            const names = literal.named_items();
+            if (names.len == 0) try writer.writeAll("[]");
+            for (names, 0..) |name, place| {
+                try writer.print("{s}.{s}", .{ if (place == 0) "" else " + ", name });
+            }
+        },
         .text => |text| try writer.print("\"{s}\"", .{text}),
     }
-}
-
-/// A value as it prints (§9), a text in quotes.
-pub fn write_value(story: *const Story, writer: *Writer, value: Value, heap: *const Heap) !void {
-    if (value == .text) return writer.print("\"{s}\"", .{heap.text_bytes(value.text)});
-    var heap_copy = heap.*;
-    const context: runtime.operators.Context = .{
-        .heap = &heap_copy,
-        .enums = &story.starting.enums_table,
-    };
-    assert(value != .reference);
-    try runtime.operators.write_value(context, writer, value);
 }

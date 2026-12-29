@@ -29,12 +29,7 @@ fn console_of(
     console.init(.{
         .story = story,
         .fields = try krtest_check.fields_of(arena, &linking),
-        .folder = .{
-            .io = testing.io,
-            .directory = samples,
-            .path = path,
-            .allocator = arena,
-        },
+        .folder = .of(testing.io, samples, path, arena),
         .saved = try arena.alloc(u8, @intCast(Story.memory_bytes(linked))),
         .out = out,
     });

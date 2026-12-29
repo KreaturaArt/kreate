@@ -361,3 +361,87 @@ test "kreate test: a document that is refused fails the test at its line" {
     , ran.out);
     try testing.expectEqual(cli.Status.failed, ran.status);
 }
+
+test "kreate test: sets, a line that ends with a comma, and glued lines" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const source =
+        \\enum Goods: .bun, .pie, .jam
+        \\enum Tools: .knife
+        \\var bag = []
+        \\extern routine pack(what)
+        \\extern function found() = .pie
+        \\area market
+        \\    cue stall again
+        \\        | First, one,
+        \\        | and then \
+        \\        | another.
+        \\        pack(bag)
+        \\        pack(bag + found())
+        \\    end cue
+        \\end area
+        \\
+    ;
+    var temporary = try folder_of("stall", source, &.{
+        .{
+            "pass.krtest",
+            \\start market
+            \\expect | First, one,
+            \\expect | and then
+            \\expect | another.
+            \\expect call pack([])
+            \\expect call pack(.pie)
+            \\expect var bag == []
+            \\set bag = .knife + .bun
+            \\set found = .jam + .pie
+            \\start market
+            \\expect call pack(.bun + .knife)
+            \\expect call pack(.bun + .pie + .jam + .knife)
+            \\expect var bag == .bun + .knife
+            \\
+        },
+        .{
+            "refused.krtest",
+            \\start market
+            \\expect call pack(.pie)
+            \\expect call pack([])
+            \\set bag = .bun + .pie
+            \\expect var bag == .bun
+            \\
+        },
+        .{ "unchecked.krtest", "set bag = .bun + .cake\nset bag = [.bun]\n" },
+    });
+    defer temporary.cleanup();
+    const ran = try run_test(arena_state.allocator(), temporary.dir, &.{ "test", "stall" });
+    try testing.expectEqualStrings(
+        \\stall/tests/refused.krtest:2: expected call pack(.pie); came pack([])
+        \\stall/tests/refused.krtest:3: expected call pack([]); came pack(.pie)
+        \\stall/tests/refused.krtest:5: expected bag == .bun; came .bun + .pie
+        \\stall/tests/unchecked.krtest:2:12: '[]' is the empty set; items are added: '.hare + .moth'
+        \\kreate: 2 of 3 tests failed
+        \\
+    , ran.out);
+}
+
+test "kreate test: a one-file story's test replaces data from the tests/ beside it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const io = testing.io;
+    const files = [_][2][]const u8{
+        .{
+            "fair/fair.krt",
+            "area a\n    cue c again\n        | {prices.bun}\n    end cue\nend area\n",
+        },
+        .{ "fair/prices.ziggy", ".bun = 2\n" },
+        .{ "fair/prices.ziggy-schema", "$ = Prices\nstruct Prices { bun: int }\n" },
+        .{ "fair/tests/dear.ziggy", ".bun = 9\n" },
+        .{ "fair/tests/a.krtest", "data prices \"tests/dear.ziggy\"\nstart a\nexpect | 9\n" },
+    };
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    try temporary.dir.createDirPath(io, "fair/tests");
+    for (files) |file| try temporary.dir.writeFile(io, .{ .sub_path = file[0], .data = file[1] });
+    const arguments = [_][]const u8{ "test", "fair/fair.krt", "fair/tests/a.krtest" };
+    const ran = try run_test(arena_state.allocator(), temporary.dir, &arguments);
+    try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
+}

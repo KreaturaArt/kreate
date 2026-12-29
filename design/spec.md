@@ -1927,10 +1927,12 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    (checked by `expect call`), a waiting one waits for `resume` (checked by `expect wait`), and
    the routine's fallback rows, if any, still run. Extern functions give their fallbacks until
    a test fixes their result with `set`.
-2. **Lines.** One command per line; a list of options may wrap after a comma. Blank lines
-   and `//` comments are skipped. Names are paths
-   from the story's root (`fair.fenn`, `harbour.pip`, `coins`); text after `|` is compared as
-   printed (§9), with markers removed and emphasis and styles shown as plain text.
+2. **Lines.** One command per line; the list of `expect options:` may wrap after a comma.
+   Blank lines and `//` comments are skipped. Names are paths from the story's root
+   (`fair.fenn`, `harbour.pip`, `coins`). Text after `|` is compared as printed (§9), with
+   markers removed, emphasis and styles shown as plain text, and the space a glued line ends
+   with left out. A value is a number, `true` or `false`, a `"text"`, an item, or a set:
+   `.hare + .moth`, or `[]`.
 3. **Commands that act:**
    - `seed N` reseeds the RNG, as `@seed_random(N)`;
    - `level PATH` acts as if that level's scene were loaded (`set_level`, §8.9);

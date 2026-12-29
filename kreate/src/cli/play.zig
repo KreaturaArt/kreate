@@ -104,12 +104,7 @@ fn make_console(
     console.init(.{
         .story = story,
         .fields = try kreate.krtest_check.fields_of(arena, linking),
-        .folder = .{
-            .io = context.io,
-            .directory = context.cwd,
-            .path = path,
-            .allocator = arena,
-        },
+        .folder = .of(context.io, context.cwd, path, arena),
         // A save holds less than the story's memory.
         .saved = try arena.alloc(u8, story_bytes),
         .out = context.out,
