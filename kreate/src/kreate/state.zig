@@ -20,6 +20,7 @@ const Linked = compiler.story_linked.Linked;
 const VariableKind = compiler.story_linked.VariableKind;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
+const Target = core.code.Target;
 const Site = @import("variations.zig").Site;
 
 pub const none = std.math.maxInt(u32);
@@ -117,6 +118,9 @@ pub const Error = error{
     /// A variable given a value of another type than its starting value's (§13.3.3).
     TypeMismatch,
 };
+
+/// A history's counts (§6.5): `@times`, `@this_visit` and `@picks_since`.
+pub const History = enum { times, this_visit, picks_since };
 
 pub const State = struct {
     /// Each variable's value, by its record, if `held`: an area's variable holds one from
@@ -239,6 +243,69 @@ pub const State = struct {
             else => value,
         };
         state.held[variable] = true;
+    }
+
+    /// Variable `variable`'s value, its text or set copied onto `heap`; null if it holds none.
+    pub fn read(state: *const State, variable: u32, heap: *Heap) values.Error!?Value {
+        if (!state.held[variable]) return null;
+        const value = state.values[variable];
+        switch (value) {
+            .text => return try heap.add_text(state.words_heap().text_bytes(value.text)),
+            .set => |set| {
+                const start = try heap.take(set.words);
+                @memcpy(heap.words[start..][0..set.words], state.words[set.start..][0..set.words]);
+                return .{ .set = .{ .start = start, .words = set.words } };
+            },
+            else => return value,
+        }
+    }
+
+    /// `@times`, `@this_visit` or `@picks_since` of a cue, an option or an area (§6.5.2–4).
+    pub fn history(state: *const State, which: History, target: Target) Error!i32 {
+        const Counts = struct { count: u32, last_pick: u32, visit: Visit, visit_count: u32 };
+        const counts: Counts = switch (target.kind) {
+            .cue => counts: {
+                const cue = state.cues[target.index];
+                break :counts .{
+                    .count = cue.count,
+                    .last_pick = cue.last_pick,
+                    .visit = cue.visit,
+                    .visit_count = cue.visit_count,
+                };
+            },
+            .option => counts: {
+                const option = state.options[target.index];
+                break :counts .{
+                    .count = option.count,
+                    .last_pick = option.last_pick,
+                    .visit = option.visit,
+                    .visit_count = option.visit_count,
+                };
+            },
+            .area => .{
+                .count = state.areas[target.index].visits,
+                .last_pick = state.areas[target.index].visit_pick,
+                .visit = .{},
+                .visit_count = 0,
+            },
+            else => return error.TypeMismatch,
+        };
+        switch (which) {
+            .times => return @intCast(counts.count),
+            .this_visit => {
+                // `@this_visit` of an area is a link error (§6.5.3).
+                if (target.kind == .area) return error.TypeMismatch;
+                // Of its area's latest visit; a character's side cue's, of the area it joined
+                // last.
+                if (counts.visit.area == none) return 0;
+                const latest = state.visit_of(counts.visit.area);
+                return if (counts.visit.equals(latest)) @intCast(counts.visit_count) else 0;
+            },
+            .picks_since => {
+                if (counts.last_pick == none) return -1;
+                return @intCast(state.pick - counts.last_pick);
+            },
+        }
     }
 
     /// The state's words as a heap, read only, for the values it holds.

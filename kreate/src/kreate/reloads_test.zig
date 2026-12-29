@@ -75,7 +75,7 @@ test "a reload during a run: new data in the menu, a dropped item, the changed f
     try story.pick(0);
     try testing.expectError(error.StepPending, story.reload_memory_bytes(linked));
     _ = try story.step();
-    try testing.expectEqual(3, story.get_value("coins").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
     try testing.expectEqualStrings("A moth for 2", title(story, 0));
 
     const changed = try link(arena, .{
@@ -98,7 +98,7 @@ test "a reload during a run: new data in the menu, a dropped item, the changed f
     try testing.expectEqual(1, reloaded.changed_data.len);
     try testing.expectEqualStrings("cards.ziggy", reloaded.changed_data[0]);
     try testing.expectEqual(changed, story.linked);
-    try testing.expectEqual(3, story.get_value("coins").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
     try testing.expectEqualStrings("A moth for 9", title(story, 0));
     try testing.expect(!story.offered()[0].available);
     const level = story.linked.tree.folders[story.level].name;
@@ -143,7 +143,7 @@ test "a reload onto a story that can't start leaves the old one playing" {
     try testing.expectEqualStrings("A moth for 2", title(story, 0));
     try story.pick(0);
     _ = try story.step();
-    try testing.expectEqual(3, story.get_value("coins").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
 }
 
 const Card = enum { moth, owl };

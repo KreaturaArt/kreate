@@ -22,7 +22,6 @@ const Heap = values.Heap;
 const Error = evaluate.Error;
 const Target = core.code.Target;
 const Story = story_module.Story;
-const none = state_module.none;
 
 pub const Environment = struct {
     story: *Story,
@@ -93,21 +92,7 @@ pub const Environment = struct {
 
     /// A variable's value, its text or set copied onto the evaluator's heap.
     fn variable_value(environment: *const Environment, variable: u32, heap: *Heap) Error!Value {
-        const state = &environment.story.state;
-        if (!state.held[variable]) return error.NotVisited;
-        const value = state.values[variable];
-        switch (value) {
-            .text => {
-                const held = state.words_heap();
-                return heap.add_text(held.text_bytes(value.text));
-            },
-            .set => |set| {
-                const start = try heap.take(set.words);
-                @memcpy(heap.words[start..][0..set.words], state.words[set.start..][0..set.words]);
-                return .{ .set = .{ .start = start, .words = set.words } };
-            },
-            else => return value,
-        }
+        return try environment.story.state.read(variable, heap) orelse error.NotVisited;
     }
 
     pub fn fields(
@@ -231,68 +216,14 @@ pub const Environment = struct {
             .@"@times", .@"@this_visit", .@"@picks_since" => {
                 if (given[0] != .reference) return error.TypeMismatch;
                 const target: Target = @bitCast(given[0].reference.target);
-                const history: History = switch (which) {
+                const history: state_module.History = switch (which) {
                     .@"@times" => .times,
                     .@"@this_visit" => .this_visit,
                     else => .picks_since,
                 };
-                return .{ .whole = try environment.history_of(history, target) };
+                return .{ .whole = try state.history(history, target) };
             },
         };
-    }
-
-    const History = enum { times, this_visit, picks_since };
-
-    /// `@times`, `@this_visit` or `@picks_since` of a cue, an option or an area (§6.5.2–4).
-    fn history_of(environment: *const Environment, history: History, target: Target) Error!i32 {
-        const times = history == .times;
-        const this_visit = history == .this_visit;
-        const story = environment.story;
-        const state = &story.state;
-        const Counts = struct {
-            count: u32,
-            last_pick: u32,
-            visit: state_module.Visit,
-            visit_count: u32,
-        };
-        const counts: Counts = switch (target.kind) {
-            .cue => counts: {
-                const cue = state.cues[target.index];
-                break :counts .{
-                    .count = cue.count,
-                    .last_pick = cue.last_pick,
-                    .visit = cue.visit,
-                    .visit_count = cue.visit_count,
-                };
-            },
-            .option => counts: {
-                const option = state.options[target.index];
-                break :counts .{
-                    .count = option.count,
-                    .last_pick = option.last_pick,
-                    .visit = option.visit,
-                    .visit_count = option.visit_count,
-                };
-            },
-            .area => {
-                const area = state.areas[target.index];
-                // `@this_visit` of an area is a link error (§6.5.3).
-                if (this_visit) return error.TypeMismatch;
-                if (times) return @intCast(area.visits);
-                if (area.visit_pick == none) return -1;
-                return @intCast(state.pick - area.visit_pick);
-            },
-            else => return error.TypeMismatch,
-        };
-        if (times) return @intCast(counts.count);
-        if (this_visit) {
-            // Of its area's latest visit; a character's side cue's, of the area it joined last.
-            if (counts.visit.area == none) return 0;
-            const latest = state.visit_of(counts.visit.area);
-            return if (counts.visit.equals(latest)) @intCast(counts.visit_count) else 0;
-        }
-        if (counts.last_pick == none) return -1;
-        return @intCast(state.pick - counts.last_pick);
     }
 
     /// `@random_item(s)`: a one-item subset of `s`, each item as likely, or `[]`.

@@ -24,6 +24,7 @@ const saves = @import("saves.zig");
 const loads = @import("loads.zig");
 const reloads = @import("reloads.zig");
 const replacements = @import("replacements.zig");
+const reads = @import("reads.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -36,6 +37,7 @@ const StartingEnv = compiler.story_starting.Env;
 const DataRead = compiler.story_data.Read;
 const State = state_module.State;
 const Places = places_module.Places;
+pub const History = state_module.History;
 const Path = places_module.Path;
 pub const Host = host_module.Host;
 const none = state_module.none;
@@ -509,28 +511,19 @@ pub const Story = struct {
     /// (§11.2.3), so a test of a later cue doesn't replay the ones before. It sets only the
     /// history; an area's variables hold their values from its first real visit.
     pub fn mark_seen(story: *Story, path: []const u8) Error!void {
-        var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
         const state = &story.state;
-        for (story.linked.state_order) |entry| {
-            const kind = entry.kind_of();
-            if (kind == .variable or kind == .site) continue;
-            var writer: std.Io.Writer = .fixed(&buffer);
-            // A key fits `key_bytes_max`.
-            story.write_state_key(entry, &writer) catch unreachable;
-            if (!std.mem.eql(u8, writer.buffered(), path)) continue;
-            switch (kind) {
-                .area => if (state.areas[entry.record].visits == 0) {
-                    state.areas[entry.record] = .{ .visits = 1, .visit_pick = state.pick };
-                },
-                .cue => if (state.cues[entry.record].count == 0) story.mark_cue(entry.record),
-                .option => if (state.options[entry.record].count == 0) {
-                    state.options[entry.record] = .{ .count = 1, .last_pick = state.pick };
-                },
-                .variable, .site => unreachable,
-            }
-            return;
+        const entry = reads.find_history(story, path) orelse return error.UnknownPath;
+        const record = entry.record;
+        switch (entry.kind_of()) {
+            .area => if (state.areas[record].visits == 0) {
+                state.areas[record] = .{ .visits = 1, .visit_pick = state.pick };
+            },
+            .cue => if (state.cues[record].count == 0) story.mark_cue(record),
+            .option => if (state.options[record].count == 0) {
+                state.options[record] = .{ .count = 1, .last_pick = state.pick };
+            },
+            .variable, .site => unreachable,
         }
-        return error.UnknownPath;
     }
 
     /// A cue that never played, as if it had played in its area's latest visit, or before
@@ -579,12 +572,37 @@ pub const Story = struct {
         return load.value;
     }
 
-    /// The value of the variable at `path` (§11.1.4): `coins`, `customer.who`,
-    /// `mara.trust`; null if no variable is there, or an area's holds none yet.
-    pub fn get_value(story: *const Story, path: []const u8) ?Value {
-        const variable = story.find_variable(path) orelse return null;
-        if (!story.state.held[variable]) return null;
-        return story.state.values[variable];
+    /// What `path` names (§11.1.4, §11.1.9), its text or set with its words on `heap`: a
+    /// variable's value, `coins` or `customer.who`; whether an area, a cue or an option was
+    /// visited, played or picked, `pier.gulls`; or data, `cards.moth.name`, a replacement's
+    /// if one stands. Null if nothing is there, an area's variable holds nothing yet, or the
+    /// data is `null`.
+    pub fn get_value(story: *const Story, path: []const u8, heap: *Heap) Error!?Value {
+        return reads.value_at(story, path, heap);
+    }
+
+    /// A count of the history at `path` (§6.5.2–4), or null if it names none. An area has no
+    /// `.this_visit`: `TypeMismatch`.
+    pub fn get_history(story: *const Story, path: []const u8, history: History) Error!?i32 {
+        return reads.history_at(story, path, history);
+    }
+
+    /// The form of the plural text at `path` for `number` (§11.1.9), its bytes on `heap`, or
+    /// null if nothing is there.
+    // lint: allow recursion: it calls the reads' `plural_of`, not itself.
+    pub fn plural_of(
+        story: *const Story,
+        number: Value,
+        path: []const u8,
+        heap: *Heap,
+    ) Error!?Value {
+        return reads.plural_of(story, number, path, heap);
+    }
+
+    /// The record of the area that plays or played last (§8.1.2), or null before the first
+    /// run; `write_state_key` writes its path.
+    pub fn current_area(story: *const Story) ?u32 {
+        return if (story.state.area == none) null else story.state.area;
     }
 
     /// Writes the path of the option of record `option` (§11.1.1): a named option's own, an
@@ -611,12 +629,6 @@ pub const Story = struct {
         return keys.write_key(&linked.tree, &linked.tables, owners, entry, writer);
     }
 
-    /// The bytes of a text that `get_value` gave.
-    pub fn text_of(story: *const Story, value: Value) []const u8 {
-        const heap = story.state.words_heap();
-        return heap.text_bytes(value.text);
-    }
-
     /// The variable record at `path`: each name but the last is a folder, an area or a
     /// character, looked up from the root.
     pub fn find_variable(story: *const Story, path: []const u8) ?u32 {
@@ -628,27 +640,9 @@ pub const Story = struct {
     /// The declaration at `path`: each name but the last is a folder, an area or a
     /// character, looked up from the root.
     pub fn find_declaration(story: *const Story, path: []const u8) ?u32 {
-        const tree = &story.linked.tree;
-        var namespace = tree.folder_namespace(0);
         var names = std.mem.splitScalar(u8, path, '.');
-        var found: ?u32 = null;
-        var steps: u32 = 0;
-        while (names.next()) |name| : (steps += 1) {
-            if (steps == limits.folder_depth_max + 2) return null;
-            if (found) |declaration| {
-                const kind = tree.declarations[declaration].kind;
-                if (kind != .area and kind != .character) return null;
-                namespace = tree.declaration_namespace(declaration);
-                found = null;
-            }
-            const id = tree.find_string(name) orelse return null;
-            const target = tree.find(namespace, id) orelse return null;
-            switch (target.kind) {
-                .folder => namespace = tree.folder_namespace(target.index),
-                .declaration => found = target.index,
-                .data_file => return null,
-            }
-        }
-        return found;
+        const target = reads.find_first(story, &names) orelse return null;
+        if (target.kind != .declaration or names.peek() != null) return null;
+        return target.index;
     }
 };

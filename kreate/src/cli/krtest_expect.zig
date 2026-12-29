@@ -129,17 +129,14 @@ fn expect_var(runner: *Runner, line: u32, named: krtest_read.Named) void {
     const story = runner.story;
     var words: [1024]u64 = undefined;
     var heap: Heap = .{ .words = &words };
-    const actual: Value = if (story.find_variable(named.name)) |variable| actual: {
-        if (!story.state.held[variable]) {
-            runner.fail(line, "'{s}' holds no value yet: its area never played", .{named.name});
-            return;
-        }
-        const held = story.state.words_heap();
-        break :actual krtest_run.copy_value(&held, story.state.values[variable], &heap) catch {
-            runner.fail(line, "'{s}' doesn't fit the runner's heap", .{named.name});
-            return;
-        };
-    } else .{ .truth = history_played(story, named.name) orelse unreachable };
+    // The check found the name (krtest_check.zig).
+    const found = story.get_value(named.name, &heap) catch {
+        return runner.fail(line, "'{s}' doesn't fit the runner's heap", .{named.name});
+    };
+    const actual = found orelse {
+        const message = "'{s}' holds no value yet: its area never played";
+        return runner.fail(line, message, .{named.name});
+    };
     if (value_matches(story, named.value, actual, &heap)) return;
     var buffer: [1024]u8 = undefined;
     var came: Writer = .fixed(&buffer);
@@ -152,27 +149,6 @@ fn expect_var(runner: *Runner, line: u32, named: krtest_read.Named) void {
         wanted.buffered(),
         came.buffered(),
     });
-}
-
-/// Whether the area at `path` was visited, or the cue played or the option picked: a
-/// history's value (§6.5).
-fn history_played(story: *const Story, path: []const u8) ?bool {
-    var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
-    const state = &story.state;
-    for (story.linked.state_order) |entry| {
-        var writer: Writer = .fixed(&buffer);
-        // A key fits `key_bytes_max`.
-        story.write_state_key(entry, &writer) catch unreachable;
-        if (!std.mem.eql(u8, writer.buffered(), path)) continue;
-        const count = switch (entry.kind_of()) {
-            .area => state.areas[entry.record].visits,
-            .cue => state.cues[entry.record].count,
-            .option => state.options[entry.record].count,
-            .variable, .site => continue,
-        };
-        return count > 0;
-    }
-    return null;
 }
 
 fn expect_ended(runner: *Runner, line: u32) void {

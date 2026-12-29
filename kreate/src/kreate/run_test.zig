@@ -399,7 +399,7 @@ const Recorder = struct {
         };
         writer.writeAll(")\n") catch unreachable;
         // The next row reads what the host sets.
-        const coins = story.get_value("coins").?.whole;
+        const coins = kreate_testing.value_of(story, "coins").?.whole;
         story.set_value("coins", .{ .whole = coins - 1 }, heap) catch unreachable;
     }
 };

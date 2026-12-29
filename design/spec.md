@@ -1861,7 +1861,10 @@ diagnostic can always quote it.
 4. **State by path.** Read and write variables (`coins`, `customer.who`); read histories
    (`pier.gulls`, and the counts of §6.5); read the current area. A host that wants the story
    to see an engine fact sets a variable before it sends an event. Setting one while a menu
-   waits collects the menu again (§8.8.7).
+   waits collects the menu again (§8.8.7). In Zig, `get_value(path, &heap)` gives a variable's
+   value, a history's truth or data (rule 9), its text or set with its words in the caller's
+   heap, or null where nothing is; `get_history(path, .times)`, `.this_visit` and
+   `.picks_since` give the counts, and `current_area()` the area.
 5. **Extern routines and functions.** The host binds `extern routine` and `extern function`
    names by path. A bound routine receives its arguments and returns nothing; during the call
    it may set variables with `set_value`, and the next row reads the new value. A bound waiting
@@ -1884,12 +1887,12 @@ diagnostic can always quote it.
    are refused between a `pick` or `resume` and its step. A menu that waits is collected again
    (§8.8.7). In Zig the host gives the memory, `data_memory_bytes(bytes.len)` long, which holds the
    replacement until the file is replaced again or cleared:
-   `set_data(path, bytes, memory, &diagnostic, &lost)`. Data is
-   read by path as variables are, and a marked field reads in the current language:
-   `get_value("cards.moth.name")` gives the German name while German is set, and
-   `plural_of(n, "cards.hare.plural")` gives the form for `n`. So the game's UI shows the same
-   translated names as the story, and the game's own UI strings can live in a marked data file
-   (`ui.ziggy`) and use the same catalogs (§18.15).
+   `set_data(path, bytes, memory, &diagnostic, &lost)`. Data is read by path as variables are,
+   and a marked field reads in the current language: `get_value("cards.moth.name")` gives the
+   German name while German is set, and `plural_of(n, "cards.hare.plural")` gives the form for
+   `n` (in Zig both take the heap of rule 4). So the game's UI shows the same translated names
+   as the story, and the game's own UI strings can live in a marked data file (`ui.ziggy`) and
+   use the same catalogs (§18.15).
 10. **Resets.** `reset(paths)` while idle (§8.12). `seed(n)` seeds every random stream (§8.13).
 
 ### 11.2 Story tests
@@ -1974,7 +1977,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    allocates after it, as TigerStyle asks.
 2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five events
    with settings and `drop_if_busy`, `would_play`, `set_level`, `set_language`, `reset`, `seed`,
-   `get_value`, `set_value`, `set_data`, `clear_data`, `save_state` and `load_state`.
+   `get_value`, `get_history`, `plural_of`, `current_area`, `set_value`, `set_data`,
+   `clear_data`, `save_state` and `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
    `Level` enum with one item per level folder (`story.set_level(.map)`), `happen` typed by

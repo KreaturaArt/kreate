@@ -237,8 +237,10 @@ fn load_patched(
 }
 
 fn expect_text(story: *const Story, path: []const u8, expected: []const u8) !void {
-    const value = story.get_value(path) orelse return error.TestUnexpectedResult;
-    try testing.expectEqualStrings(expected, story.text_of(value));
+    var words: [128]u64 = undefined;
+    var heap: runtime.values.Heap = .{ .words = &words };
+    const value = try story.get_value(path, &heap) orelse return error.TestUnexpectedResult;
+    try testing.expectEqualStrings(expected, heap.text_bytes(value.text));
 }
 
 test "patched: a gone entry is dropped; a new one and one of another type start fresh" {
@@ -279,8 +281,8 @@ test "patched: a gone entry is dropped; a new one and one of another type start 
         \\= ran out in a
         \\
     , loaded.text);
-    try testing.expectEqual(4, loaded.story.get_value("coins").?.whole);
-    try testing.expectEqual(7, loaded.story.get_value("fresh").?.whole);
+    try testing.expectEqual(4, kreate_testing.value_of(loaded.story, "coins").?.whole);
+    try testing.expectEqual(7, kreate_testing.value_of(loaded.story, "fresh").?.whole);
     try expect_text(loaded.story, "title", "Sir");
     // A visited area's new variable takes its starting value.
     try expect_text(loaded.story, "a.mood", "calm");
@@ -770,7 +772,7 @@ test "data values load by their paths; one whose path is gone starts again" {
     try testing.expectEqual(1, loaded.dropped_count);
     try testing.expectEqual(.value, loaded.dropped[0].what);
     try testing.expectEqualStrings("best", loaded.dropped[0].path);
-    const top = patched.get_value("top").?.data;
+    const top = kreate_testing.value_of(patched, "top").?.data;
     const pile = &new.documents.reads[top.data_file].?.document;
     try testing.expectEqualStrings(".{ .power = 7 }", pile.text(top.node));
 }

@@ -199,7 +199,7 @@ const Recorder = struct {
         const declaration = story.linked.tables.routines[routine].declaration.to_int();
         const name = tree.strings.get(tree.declarations[declaration].name);
         recorder.text.writer.print("{s} {d}\n", .{ name, arguments.len }) catch unreachable;
-        const coins = story.get_value("coins").?.whole;
+        const coins = kreate_testing.value_of(story, "coins").?.whole;
         story.set_value("coins", .{ .whole = coins - 1 }, heap) catch unreachable;
     }
 };

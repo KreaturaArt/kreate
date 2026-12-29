@@ -4,13 +4,17 @@
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
 //! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
 //! `happen` events, trial runs, barks and the event queue (M4.1.8), resets (M4.1.9), and
-//! saves and their hash (M4.1.11), loads (M4.1.12), reloads (M5.1.9), and data
-//! replacements (M4.2.7).
+//! saves and their hash (M4.1.11), loads (M4.1.12), reloads (M5.1.9), data replacements
+//! (M4.2.7), and reads by path (M4.2.11).
 
 const compiler = @import("compiler");
+const runtime = @import("runtime");
 
 pub const Story = @import("story.zig").Story;
 pub const Host = @import("host.zig").Host;
+/// A variable's, an argument's or a data value, its text or set with its words in a heap.
+pub const Value = runtime.values.Value;
+pub const Heap = runtime.values.Heap;
 pub const Linked = compiler.story_linked.Linked;
 pub const File = link_module.File;
 pub const Linking = link_module.Linking;
@@ -44,6 +48,7 @@ pub const saves = @import("saves.zig");
 pub const loads = @import("loads.zig");
 pub const reloads = @import("reloads.zig");
 pub const replacements = @import("replacements.zig");
+pub const reads = @import("reads.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
@@ -64,6 +69,7 @@ test {
     _ = saves;
     _ = loads;
     _ = reloads;
+    _ = reads;
     _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");
@@ -88,6 +94,7 @@ test {
     _ = @import("loads_test.zig");
     _ = @import("reloads_test.zig");
     _ = @import("replacements_test.zig");
+    _ = @import("reads_test.zig");
     _ = @import("errors_test.zig");
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");

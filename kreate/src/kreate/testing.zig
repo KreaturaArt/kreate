@@ -62,6 +62,12 @@ pub fn story_from(arena: std.mem.Allocator, source: []const u8, host: Host) !*St
     return story_of(arena, try link(arena, entries), host);
 }
 
+/// The number, truth or data value at `path`, or null: a text or a set needs a heap.
+pub fn value_of(story: *const Story, path: []const u8) ?runtime.values.Value {
+    var heap: runtime.values.Heap = .{ .words = &.{} };
+    return story.get_value(path, &heap) catch unreachable;
+}
+
 /// The lines of `output`, a line each: `speaker [name] (tone): text #tag {span} ^pause \`.
 pub fn write_lines(story: *const Story, output: *const Output, writer: *std.Io.Writer) !void {
     const tree = &story.linked.tree;

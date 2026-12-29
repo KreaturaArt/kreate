@@ -166,7 +166,7 @@ const Playing = struct {
 
     fn power_of(playing: *Playing, variable: []const u8) []const u8 {
         const story = playing.story;
-        const data = story.get_value(variable).?.data;
+        const data = kreate_testing.value_of(story, variable).?.data;
         const document = &story.documents[data.data_file].?.document;
         return document.text(document.value(document.node(data.node).first_child));
     }
@@ -232,9 +232,9 @@ test "every read of a replaced file is the replacement's, until it is cleared" {
     const loaded = try story.load_state(save, &.{});
     try testing.expectEqual(0, loaded.dropped_count);
     try testing.expectEqualStrings("40", playing.power_of("top"));
-    try testing.expectEqual(1, story.get_value("strength").?.whole);
+    try testing.expectEqual(1, kreate_testing.value_of(story, "strength").?.whole);
     try story.start_values();
-    try testing.expectEqual(11, story.get_value("strength").?.whole);
+    try testing.expectEqual(11, kreate_testing.value_of(story, "strength").?.whole);
     try testing.expectEqualStrings("30", playing.power_of("top"));
 
     try playing.expect_lost(try story.clear_data("data", &.{}), "");
@@ -319,7 +319,7 @@ test "data a replacement lacks: a variable starts again, its use and event are d
     try testing.expectEqual(.data, std.meta.activeTag(story.waiting_use().?.arguments[0]));
     const heap: runtime.values.Heap = .{ .words = &.{} };
     for ([_][]const u8{ "held", "top", "held" }) |variable| {
-        const value = story.get_value(variable).?;
+        const value = kreate_testing.value_of(story, variable).?;
         const settings: []const story_module.EventSetting =
             &.{.{ .name = "card", .value = value }};
         const sent = try story.happen("found", .{ .settings = settings, .heap = &heap });
@@ -375,9 +375,9 @@ test "a variable that would lose its value without a starting value refuses the 
 
     // An area's variable holds none then, as after a load, until the area's next visit.
     _ = try playing.play(&.{});
-    try story.set_value("second", story.get_value("first").?, &.{ .words = &.{} });
+    try story.set_value("second", kreate_testing.value_of(story, "first").?, &.{ .words = &.{} });
     try playing.expect_lost(try playing.set(short_pile), "variable shop.local\n");
-    try testing.expectEqual(null, story.get_value("shop.local"));
+    try testing.expectEqual(null, kreate_testing.value_of(story, "shop.local"));
     try testing.expectEqualStrings("9", playing.power_of("second"));
 }
 

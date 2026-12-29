@@ -335,10 +335,20 @@ pub const Env = struct {
             .plural => |plural| plural,
             else => return error.TypeMismatch,
         };
+        return env.plural_form(given[0], forms, heap);
+    }
+
+    /// The form of the plural text `forms` for `number` (§3.6.7); the last, for one it lacks.
+    pub fn plural_form(
+        env: *const Env,
+        number: Value,
+        forms: values.Node,
+        heap: *Heap,
+    ) Error!Value {
         const document = &env.documents.reads[forms.data_file].?.document;
         const array = document.node(forms.node);
         if (array.child_count == 0) return heap.add_text("");
-        const choice = @min(try env.plural_choice(given[0]), array.child_count - 1);
+        const choice = @min(try env.plural_choice(number), array.child_count - 1);
         const form = nth_child(document, forms.node, choice);
         return env.text_of_node(document, form, heap);
     }

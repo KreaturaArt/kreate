@@ -80,7 +80,7 @@ fn check_command(checking: *Checking, command: krtest_read.Command) void {
         .start => |start| check_start(checking, line, start),
         .send => |send| check_send(checking, line, send),
         .set => |set| check_set(checking, line, set),
-        .seen => |path| if (find_history(checking.story, path) == null) {
+        .seen => |path| if (kreate.reads.find_history(checking.story, path) == null) {
             checking.report(line, "'{s}' names no area, cue or option", .{path});
         },
         .data => |data| {
@@ -142,19 +142,6 @@ fn find_extern(
     for (tables.functions, 0..) |function, record| {
         if (function.declaration.to_int() != declaration) continue;
         return if (function.flags.@"extern") @intCast(record) else null;
-    }
-    return null;
-}
-
-/// The area, cue or option whose state key is `path` (§8.11.1): what has a history.
-fn find_history(story: *const Story, path: []const u8) ?Entry {
-    var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
-    for (story.linked.state_order) |entry| {
-        if (entry.kind_of() == .variable or entry.kind_of() == .site) continue;
-        var writer: Writer = .fixed(&buffer);
-        // A key fits `key_bytes_max`.
-        story.write_state_key(entry, &writer) catch unreachable;
-        if (std.mem.eql(u8, writer.buffered(), path)) return entry;
     }
     return null;
 }
@@ -301,7 +288,7 @@ fn check_expect_var(checking: *Checking, line: u32, named: Named) void {
         }
         return;
     }
-    if (find_history(story, named.name) != null) return;
+    if (kreate.reads.find_history(story, named.name) != null) return;
     checking.report(line, "'{s}' names no variable or history", .{named.name});
 }
 

@@ -82,18 +82,18 @@ test "`@reset` sets back everything under the folder, and nothing outside it" {
     const pick = story.state.pick;
     const ferry = story.find_area("map.ferry").?;
     const stream = story.state.streams[ferry];
-    try testing.expectEqual(1, story.get_value("map.fires_rested").?.whole);
-    try testing.expectEqual(10, story.get_value("map.ferry.toll").?.whole);
+    try testing.expectEqual(1, kreate_testing.value_of(story, "map.fires_rested").?.whole);
+    try testing.expectEqual(10, kreate_testing.value_of(story, "map.ferry.toll").?.whole);
     _ = try kreate_testing.transcript(arena, story, "begin", &.{});
     // The map's variables, histories and variation sites are as at the start.
-    try testing.expectEqual(0, story.get_value("map.fires_rested").?.whole);
-    try testing.expectEqual(false, story.get_value("map.ferryman.paid").?.truth);
-    try testing.expectEqual(5, story.get_value("map.deep.deeper").?.whole);
-    try testing.expectEqual(null, story.get_value("map.ferry.toll"));
+    try testing.expectEqual(0, kreate_testing.value_of(story, "map.fires_rested").?.whole);
+    try testing.expectEqual(false, kreate_testing.value_of(story, "map.ferryman.paid").?.truth);
+    try testing.expectEqual(5, kreate_testing.value_of(story, "map.deep.deeper").?.whole);
+    try testing.expectEqual(null, kreate_testing.value_of(story, "map.ferry.toll"));
     try testing.expectEqual(0, story.state.areas[ferry].visits);
     // Outside it, and the pick number and streams, nothing changed.
-    try testing.expectEqual(3, story.get_value("other.kept").?.whole);
-    try testing.expectEqual(1, story.get_value("attempts").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "other.kept").?.whole);
+    try testing.expectEqual(1, kreate_testing.value_of(story, "attempts").?.whole);
     try testing.expectEqual(pick, story.state.pick);
     try testing.expectEqual(stream, story.state.streams[ferry]);
     try visit_ferry(story, writer);
@@ -127,11 +127,11 @@ test "a host resets folders by path while the story idles" {
     try story.set_value("map.fires_rested", .{ .whole = 2 }, &no_heap);
     try story.set_value("other.kept", .{ .whole = 3 }, &no_heap);
     try story.reset(&.{"map.deep"});
-    try testing.expectEqual(5, story.get_value("map.deep.deeper").?.whole);
-    try testing.expectEqual(2, story.get_value("map.fires_rested").?.whole);
+    try testing.expectEqual(5, kreate_testing.value_of(story, "map.deep.deeper").?.whole);
+    try testing.expectEqual(2, kreate_testing.value_of(story, "map.fires_rested").?.whole);
     try story.reset(&.{ "map", "other" });
-    try testing.expectEqual(0, story.get_value("map.fires_rested").?.whole);
-    try testing.expectEqual(0, story.get_value("other.kept").?.whole);
+    try testing.expectEqual(0, kreate_testing.value_of(story, "map.fires_rested").?.whole);
+    try testing.expectEqual(0, kreate_testing.value_of(story, "other.kept").?.whole);
     try testing.expectError(error.UnknownPath, story.reset(&.{"harbour"}));
     try testing.expectError(error.UnknownPath, story.reset(&.{"map.ferry"}));
     try testing.expectError(error.UnknownPath, story.reset(&.{""}));

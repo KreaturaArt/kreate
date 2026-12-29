@@ -15,6 +15,7 @@ const Value = runtime.values.Value;
 const Linked = compiler.story_linked.Linked;
 const sample_stories = compiler.sample_testing.sample_stories;
 const link_sample = kreate_testing.link_sample;
+const value_of = kreate_testing.value_of;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 
 /// Each folder's and character's variable and its value, a line each, as the link's
@@ -34,7 +35,7 @@ fn write_values(story: *const Story, writer: *std.Io.Writer) !void {
         try writer.print("{s} ", .{tree.strings.get(declaration.name)});
         const value = story.state.values[record];
         switch (value) {
-            .text => try writer.print("\"{s}\"", .{story.text_of(value)}),
+            .text => try writer.print("\"{s}\"", .{heap.text_bytes(value.text)}),
             .set => {
                 try writer.writeAll("[");
                 try runtime.operators.write_value(context, writer, value);
@@ -90,15 +91,16 @@ test "a variable is read by its path, and an area's only once it holds a value" 
     const linked = try link_sample(arena, "02_market_days/02_market_days.krt");
     const memory = try arena.alignedAlloc(u8, alignment, @intCast(Story.memory_bytes(linked)));
     const story: Story = try .init(linked, memory, .unbound);
-    try testing.expectEqual(Value{ .whole = 20 }, story.get_value("coins").?);
-    try testing.expectEqual(Value{ .decimal = 0.5 }, story.get_value("weather_mood").?);
-    try testing.expectEqual(Value{ .truth = true }, story.get_value("sells_spice").?);
+    try testing.expectEqual(Value{ .whole = 20 }, value_of(&story, "coins").?);
+    try testing.expectEqual(Value{ .decimal = 0.5 }, value_of(&story, "weather_mood").?);
+    try testing.expectEqual(Value{ .truth = true }, value_of(&story, "sells_spice").?);
     try testing.expect(story.find_variable("customer.who") != null);
-    try testing.expectEqual(null, story.get_value("customer.who"));
-    try testing.expectEqual(null, story.get_value("nothing"));
-    try testing.expectEqual(null, story.get_value("coins.more"));
-    try testing.expectEqual(null, story.get_value("customer"));
-    try testing.expectEqual(null, story.get_value(""));
+    try testing.expectEqual(null, value_of(&story, "customer.who"));
+    try testing.expectEqual(null, value_of(&story, "nothing"));
+    try testing.expectEqual(null, value_of(&story, "coins.more"));
+    // An area is its history (§6.5).
+    try testing.expectEqual(Value{ .truth = false }, value_of(&story, "customer").?);
+    try testing.expectEqual(null, value_of(&story, ""));
 }
 
 test "a story's state takes no more memory than it was sized for, and grows with its kinds" {

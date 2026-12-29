@@ -39,7 +39,7 @@ test "a trial run tells whether a visit would play a cue, and changes nothing" {
     try testing.expect(try tries(story, "a", &.{}));
     // The visit was given back: no visit, no variable held, the stream as it was.
     try testing.expectEqual(0, story.state.areas[area].visits);
-    try testing.expectEqual(null, story.get_value("a.n"));
+    try testing.expectEqual(null, kreate_testing.value_of(story, "a.n"));
     try testing.expectEqual(stream, story.state.streams[area]);
     try testing.expect(story.idle());
 }
@@ -65,7 +65,7 @@ test "a trial run's settings set the area's variables after they start" {
     try testing.expect(try tries(story, "a", &.{.{ .variable = spent, .value = .{
         .whole = 2,
     } }}));
-    try testing.expectEqual(null, story.get_value("a.spent"));
+    try testing.expectEqual(null, kreate_testing.value_of(story, "a.spent"));
     const other = story.find_variable("a.spent").? + 1;
     try testing.expectError(error.NotAreaVariable, tries(story, "a", &.{.{
         .variable = other,

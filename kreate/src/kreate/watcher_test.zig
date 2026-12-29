@@ -229,7 +229,7 @@ test "a half-typed script saved while a story plays: diagnostics, and the story 
     try testing.expectEqualStrings("A moth for 2", title(story));
     try story.pick(0);
     _ = try story.step();
-    try testing.expectEqual(3, story.get_value("coins").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
 
     // The script finished and a price changed, in one save: one change, and one reload.
     try desk.save("story.krt", script ++ "area cellar\nend area\n");
@@ -241,6 +241,6 @@ test "a half-typed script saved while a story plays: diagnostics, and the story 
     const reloaded = try story.reload(fixed_linked, memory, &.{});
     try expect_paths(reloaded.changed_data, &.{"cards.ziggy"});
     try testing.expect(desk.watcher.bytes_of(reloaded.changed_data[0]) != null);
-    try testing.expectEqual(3, story.get_value("coins").?.whole);
+    try testing.expectEqual(3, kreate_testing.value_of(story, "coins").?.whole);
     try testing.expectEqualStrings("A moth for 31", title(story));
 }
