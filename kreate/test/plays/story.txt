@@ -1,0 +1,62 @@
+A number picks an option, 'help' lists the commands.
+> seed 7
+ok
+> start harbour.talk_mara
+harbour.mara: (stern) | You're late.
+| You count your purse: 7 coins.
+  1 "Ask about the ferry"
+  2 "Pay the fare"
+  3 "Leave"
+> 1
+harbour.mara: | Leaves at dusk.
+  1 "Can I come along?"
+  2 "Never mind."
+> 1
+harbour.mara: (warm) | If you pay.
+harbour.mara: | Think on it.
+  1 "Pay the fare"
+  2 "Leave"
+> 1
+harbour.mara: | Aboard, then.
+harbour.mara: (warm) | Glad it's you.
+  1 "Show the gull feather"
+  2 "Leave"
+> 1
+harbour.mara: | My brother's. Keep it.
+  1 "Leave"
+> 1
+harbour.mara: | Finally.
+ended
+The story has ended. 'start' and 'send' play on, 'quit' leaves.
+> level harbour
+ok
+> send talk(harbour.pip)
+unanswered
+> level fair
+ok
+> send talk(fair.fenn)
+started
+fair.fenn: (bright) | Lanterns! Paper lanterns, one wish each!
+fair.fenn: (warm) | You're new. Everyone's new at the fair, I suppose.
+fair.fenn: (warm) | Take your time. Every lantern is different, if you look closely.
+  1 ~"Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> pick "Buy a lantern for 3 coins"
+fair.fenn: (gentle) | You're short, love. Haggle, or come back richer.
+  1 ~"Buy a lantern for 3 coins"
+  2 "Haggle"
+  3 "Ask what's on tonight"
+  4 "Ask about her brother"
+  5 "Leave"
+> 5
+fair.fenn: (warm) | Mind the candles.
+ended
+> send near(fair.tam)
+barked
+fair.tam: (booming) | The dragon bites at nine!
+> jump
+column 1: no such command: the commands are in spec §11.2
+> quit

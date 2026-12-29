@@ -30,6 +30,11 @@ file, tool files included: each schema stands beside its document, written from 
 templates in [design/schemas/](../design/schemas/). `mise run check-data` in
 tree-sitter-kreate checks them all with stock Ziggy.
 
+`kreate play` plays a sample in the terminal: `kreate play 01_last_ferry.krt` starts at the
+file's first area, `kreate play stair` at the start its manifest names, and
+`kreate play story --start harbour.talk_mara` where it is told, since `story/` leaves the start
+to its game. A number picks an option, `help` lists the commands and `quit` leaves.
+
 [samples.zig](samples.zig) embeds every `.krt` file here, for the tools that check them:
 tree-sitter-kreate's tests and its dvui editor's sample list. A new sample goes into that
 list too; `mise run parse-samples` in tree-sitter-kreate fails when one is missing.

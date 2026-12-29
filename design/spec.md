@@ -1546,6 +1546,7 @@ end area
    unintended end is visible before play. The dock doesn't mark an area that has an `again` cue,
    a bark area or an event area: their runs end by design (§8.8, §4.6.3).
 4. A stand-alone reader treats the first end of a run as the end of the story.
+   `kreate play` says so and keeps its prompt, for events and another start.
 
 ### 8.11 Saves and patches
 

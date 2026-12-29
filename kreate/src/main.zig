@@ -13,6 +13,10 @@ pub fn main(init: std.process.Init) !void {
     // Streaming: both may be one file, and neither may write over what the other wrote.
     var out_writer = std.Io.File.stdout().writerStreaming(init.io, &out_buffer);
     var err_writer = std.Io.File.stderr().writerStreaming(init.io, &err_buffer);
+    // Longer than any console command.
+    var in_buffer: [8192]u8 = undefined;
+    const in = std.Io.File.stdin();
+    var in_reader = in.readerStreaming(init.io, &in_buffer);
     const context: cli.Context = .{
         .io = init.io,
         .arena = arena,
@@ -20,6 +24,8 @@ pub fn main(init: std.process.Init) !void {
         .cwd = std.Io.Dir.cwd(),
         .out = &out_writer.interface,
         .err = &err_writer.interface,
+        .in = &in_reader.interface,
+        .in_is_terminal = in.isTty(init.io) catch false,
     };
     // The arguments are sentinel-terminated: the commands take plain slices.
     var plain: [64][]const u8 = undefined;

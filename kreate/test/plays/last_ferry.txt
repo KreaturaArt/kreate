@@ -1,0 +1,100 @@
+# title: The Last Ferry
+# author: kreate design samples
+A number picks an option, 'help' lists the commands.
+> seed 7
+ok
+> start harbour
+| The wind came off the water in long, cold breaths.
+| The last ferry of the day rocked at the end of the pier, ropes creaking.
+| A clerk sat behind the glass of the ticket booth.
+  1 "Knock on the glass"
+  2 "Walk along the pier first"
+> help
+  N                         pick the option N
+  pick "TITLE"              pick the option with this title
+  start PATH                start a run in an area
+  send talk(P), near(P), enter(P), use(P, .item), happen(.item)
+                            send an event
+  resume                    end the use the run waits on
+  set PATH = VALUE          set a variable, or what an extern function gives
+  seen PATH                 mark an area, a cue or an option as played
+  level PATH                load a level, or none without PATH
+  data PATH "tests/FILE"    replace a data file
+  seed N                    seed the random streams
+  save, load                save the state, and load the last save
+  quit                      leave
+> 2
+| The planks were slick. Somewhere below, the sea talked to itself.
+  1 "Watch the gulls"
+  2 "Listen to the sea"
+> 1
+| Three gulls stood in a row, facing the boat.
+  1 "Listen to the sea"
+> 1
+| The water slapped the pilings.
+  1 "Listen to the sea"
+> 7
+no option 7: 1 are offered
+> 1
+| Slap. Slap.
+| There was nothing more to see out here.
+| A clerk sat behind the glass of the ticket booth, still.
+  1 "Knock on the glass"
+  2 "Ask the clerk about the gulls"
+> 1
+| I knocked. The clerk looked up from the same crossword.
+| 'One crossing?' she said, not quite a question.
+  1 "'One ticket.'"
+  2 "'Is it always this empty?'"
+  3 "'The gulls seem restless.'"
+> 2
+| 'Is it always this empty?'
+| 'Only in winter. And autumn. And most of spring.'
+| 'One crossing?' she said, not quite a question.
+  1 "'One ticket.'"
+  2 "'The gulls seem restless.'"
+> 1
+| 'One ticket,' I said, 'to the island.'
+| 'Return?'
+  1 "'No.' "
+  2 "'I don't know yet.'"
+> 2
+| 'I don't know yet.'
+| 'Nobody does,' she said, and 
+| slid a paper ticket under the glass.
+| The ticket was still warm from the printer.
+| I had seen enough of the pier. The gangway creaked under my feet.
+| Behind me, the gulls lifted off all at once.
+  1 "Stand at the rail"
+  2 "Go below"
+> 1
+| The mainland shrank to a line of lights.
+  1 "Go below"
+  2 "Watch the island come closer"
+> 1
+| The cabin smelled of diesel and wet wool. A few passengers dozed.
+  1 "Sit down"
+  2 "Go back up"
+> 1
+| I sat, and must have slept.
+| The engines dropped to a murmur. 
+| I had missed most of the crossing.
+| The ferry bumped against the island pier.
+  1 "Step ashore"
+  2 "Stay on board"
+> 1
+ended
+The story has ended. 'start' and 'send' play on, 'quit' leaves.
+> 2
+no option 2: 0 are offered
+> 1
+no option 1: 0 are offered
+> start arrive
+| The engines dropped to a murmur. 
+| I had missed most of the crossing.
+| The ferry bumped against the island pier.
+  1 "Step ashore"
+  2 "Stay on board"
+> 1
+ended
+> quit

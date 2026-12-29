@@ -14,4 +14,8 @@ pub const Context = struct {
     out: *std.Io.Writer,
     /// The diagnostics and the command's own errors.
     err: *std.Io.Writer,
+    /// What `kreate play` reads its lines from; null is an input that has ended.
+    in: ?*std.Io.Reader = null,
+    /// Whether `in` is a terminal, which shows what is typed.
+    in_is_terminal: bool = false,
 };

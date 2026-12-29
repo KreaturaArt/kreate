@@ -49,7 +49,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Samples | Four ink stories rewritten in kreate and two card-game stories with Ziggy data, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
-| Compiler and runtime (Zig) | Checks, links, tests and plays stories; side cues, `kreate play`, and translation are to come |
+| Compiler and runtime (Zig) | Checks, links, tests and plays stories; translation is to come |
 | Godot plugin | Designed (spec §12), not started |
 
 ## A taste of kreate
@@ -95,6 +95,14 @@ mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt    # or any .
 mise //tree-sitter-kreate:helix samples/00_showcase.krt               # Helix with the grammar
 mise //tree-sitter-kreate:ci                                          # every check
 mise tasks --all                                                      # every task
+```
+
+To play a sample in the terminal, build the `kreate` command and hand it a story:
+
+```sh
+cd kreate && zig build
+zig-out/bin/kreate play ../samples/01_last_ferry.krt                  # a number picks an option
+zig-out/bin/kreate play ../samples/story --start harbour.talk_mara    # `help` lists the commands
 ```
 
 mise installs the pinned tools (Zig 0.17.1, tree-sitter, …) the first time a task needs them.
