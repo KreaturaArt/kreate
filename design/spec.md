@@ -404,8 +404,10 @@ an item reads its own entry (rule 2).
 3. **Markers.** A marker is the first doc comment line of a field, a union or the root
    (`$ = …`), exactly `/// kreate: KIND`; `/// kreate: KIND LIMIT` for `text` and `plural`,
    where LIMIT is a whole number: the longest the text may be, in code points, in every
-   language (`/// kreate: text 16` for a card's banner; §10.1.8); or `/// kreate: KIND NAME`
-   for `enum` on a map and for `item`, where NAME is an enum's name. There are six kinds:
+   language (`/// kreate: text 16` for a card's banner; §10.1.8); `/// kreate: KIND NAME`
+   for `enum` on a map and for `item`, where NAME is an enum's name; or
+   `/// kreate: template NAME` and `/// kreate: template NAME LIMIT`, where NAME is a struct of
+   the schema (rule 11). There are seven kinds:
 
    | Marker | Stands on | Means |
    |---|---|---|
@@ -415,10 +417,11 @@ an item reads its own entry (rule 2).
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
    | `kreate: enum` | a union whose cases have no payload, or, in an enum schema, a struct payload | a story enum: its cases (rule 5); a payload is its case's event data |
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
-   | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
+   | `kreate: item NAME` | an `any`, `?any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
+   | `kreate: template NAME` | a `bytes` or `?bytes` field | a **text template**: text the reader sees, with slots the host fills from the struct `NAME`, translated (rule 11) |
 
-   A marker on any other type, an unknown kind, a limit on a kind other than `text` and
-   `plural`, a NAME on a union or missing on a map or an `item`, a payload on a marked
+   A marker on any other type, an unknown kind, a limit on a kind other than `text`, `plural`
+   and `template`, a NAME on a union or missing on a map, an `item` or a `template`, a payload on a marked
    union's case outside an enum schema or one that isn't a struct, a second marker, or a doc
    line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
@@ -442,6 +445,7 @@ an item reads its own entry (rule 2).
    | a case of an unmarked union | not a value: an error where it is reached |
    | struct, map (`{:}T`), array (`[]T`) | a data value: read with paths and `@field`; a map's or array's entries counted with `@count` |
    | `bytes` marked `area` or `character` | not a value: a reference for the host (rule 8) |
+   | `bytes` marked `template` | not a value: a text template the host renders (rule 11); reaching it is a link error |
    | `null` of a `?T` field | reading it is a run-time error |
    | `any` | not readable: an error where it is reached |
 
@@ -544,7 +548,8 @@ an item reads its own entry (rule 2).
    refused and the old one stays. A replacement of a map marked `kreate: enum NAME` must have
    the same keys, in any order, and a map whose shipped keys cover an enum must still cover
    it (rule 2), wherever the replacement has that map; otherwise it is refused, as items are fixed
-   at link time. A path to anything else the replacement lacks, such as the entry of another map,
+   at link time. It must keep every text template as shipped (rule 11). A path to anything else
+   the replacement lacks, such as the entry of another map,
    is a run-time error where it is read (§13.3.7).
 
    A replacement is configuration, not state (§8.1): saves don't hold it, a load leaves the
@@ -569,8 +574,82 @@ an item reads its own entry (rule 2).
     reports the errors of rule 3 as they are typed. It completes and goes to the path in a
     `kreate: area` or `kreate: character` string and the item in a `kreate: item` field;
     hovering an item, in any file, shows its entry's data; find references and rename work
-    across `.krt` and `.ziggy` files (renaming `.moth` renames the key `"moth"`). The linker
+    across `.krt` and `.ziggy` files (renaming `.moth` renames the key `"moth"`). In a text
+    template it completes the slots after `{` and reports the errors of rule 11. The linker
     reports the same errors, so a story is checked without it.
+11. **Text templates.** A field marked `kreate: template NAME` holds a **text template**: text
+    the reader sees, with **slots** the host fills each time it shows the text, such as a
+    card's rules text with the damage the card deals now. `NAME` is a struct of the same
+    schema, declared inside its root struct or the struct that holds the field (rule 3's
+    note). Its fields are the slots: each a `bool`, `int`, `float` or `bytes`, an optional of
+    one of them, or an `any` or `?any` marked `kreate: item E`, where the enum `E` is declared by
+    a keyed map (rule 5). The struct is a type only, which no document holds, and has at most
+    32 fields.
+
+    ```ziggy-schema
+    /// kreate: enum CardKind
+    $ = {:}Card
+
+    struct Card {
+        /// kreate: text 16
+        name: bytes,
+        /// kreate: template CardText 80
+        /// The rules text under the card's art.
+        rules: bytes,
+
+        /// What the core gives a card's rules text when it shows it.
+        struct CardText {
+            /// The damage the card deals now, upgrades and buffs included.
+            damage: int,
+            /// How many cards it draws.
+            draws: int,
+            /// kreate: item CardKind
+            /// The card it summons, if it summons one.
+            summons: ?any,
+        }
+    }
+    ```
+
+    ```ziggy
+    {
+        "owl": .{ .name = "Owl", .rules = "Deal {damage} damage. Draw {draws} {@plural(draws): card / cards}." },
+        "fox": .{ .name = "Fox", .rules = "Summon a {summons.name}." },
+    }
+    ```
+
+    The template is the field's text as Ziggy reads it, so a quoted string writes `\{` as
+    `"\\{"` and a `\\` multiline string writes it as it stands. Each of its lines is read as
+    line text (§2.3, §14.2), without glue, and may hold these inline forms only:
+
+    | Form | Prints |
+    |---|---|
+    | `{slot}` | a `bool`, `int`, `float` or `bytes` slot's value (§9.5); a `bytes` slot is the host's text, never translated |
+    | `{slot.field}` | for an item slot, the field of its item's entry, which must be marked `kreate: text`, in the current language |
+    | `{@plural(slot): one / other}` | the form for an `int` slot (§10.1.2) |
+    | `{@plural_of(slot, item.field)}` | for an `int` slot, the form of a field marked `kreate: plural` of an item slot's entry |
+    | `{if slot: a / b}`, `{if not slot: a / b}` | for a `bool` slot, the choice as in a line (§6.2) |
+    | `{@em: text}`, `{@style(.x): text}` | the text, marked as in a line (§9.1.4) |
+
+    Their choices may hold these forms again, up to 3 braces deep. Any other inline form is a
+    link error at its place in the data file: another expression or built-in, a variation, a
+    marker, a name that isn't a slot, and an item slot printed without a step, which would print
+    the item's identifier. A template is trimmed and spaced as a line is (§9.1.2, §9.2), and a
+    newline in it is a line break (rule 7). Printing a slot whose value is null is a run-time
+    error (§13.3.11).
+
+    A text template is translated like a line, with the entry that holds it as its owner
+    (§10.1.10). Its LIMIT holds in every language with each number slot counted as 4 code points,
+    each item's text at its longest in that language, a `bytes` slot as nothing, every plural
+    form and both choices of an `if`. The story can't read a template: a path or `@field` that
+    reaches one is a link error. The host renders it, with the values it gives for the slots,
+    through the texts of the linked story, which need no story to run (§11.1.11). `kreate_data`
+    decodes the field as its text (§11.3.4), so a core that decodes the cards itself still
+    renders through those texts.
+
+    A replacement (rule 9) keeps every template as shipped, in the entries that hold one: one
+    that adds, drops or changes a template is refused, as the template's translations hang on
+    its text. The numbers a template shows come from the host, so a balance patch never needs
+    one. A template can't read a grammar table (§10.1.7) yet.
 
 ### 3.7 Tool files
 
@@ -1748,7 +1827,7 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    ```
 
    Text the reader sees is translated in the catalog, never in an overlay: a data file that has
-   an overlay may hold no field marked `kreate: text` (§13.2.8). Keep grammar tables (gender,
+   an overlay may hold no field marked `kreate: text` or `kreate: template` (§13.2.8). Keep grammar tables (gender,
    cases, articles) in data files of their own.
 
    Translators never edit overlay files either: `kreate export` writes every field of an
@@ -1759,16 +1838,26 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    untranslated.
 8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
    when the story has a tag schema), the manifest's `option_length_max` limits every option
-   title (§3.7.1), and a marker's LIMIT limits a data field (§3.6.3). `kreate import` refuses a
-   translation over its limit.
+   title (§3.7.1), and a marker's LIMIT limits a data field (§3.6.3), a text template's
+   counted as §3.6.11 says. `kreate import` refuses a translation over its limit.
 9. **Data text.** A data field marked `kreate: text` (§3.6.7) is a unit like a line, with the
    entry that holds it as its owner and the rest of the field's doc comment as its note. Its
    bytes are literal, so a translation is free text, with no placeholders to keep.
+10. **Text templates.** A data field marked `kreate: template` (§3.6.11) is a unit like a line,
+    with the entry that holds it as its owner, the rest of the field's doc comment as its note,
+    and its struct's slots listed with their types and doc comments (§10.4). A translation is
+    template text, held to the forms of §3.6.11 and to the struct: it may move a slot, use any
+    slot of the struct, or drop one, which is reported, not refused, as for `{expr}` (rule 6.4);
+    it may add, move or drop an `{if}`; it gives the language's plural forms (rule 6.5); and it
+    keeps `{@em: …}` and `{@style(…): …}`, their words translated. So a German card reads
+    `Verursache {damage} Schaden. Ziehe {draws} {@plural(draws): Karte / Karten}.` `kreate
+    import` refuses a translation that holds another form, names a slot the struct lacks, or
+    is over the template's LIMIT.
 
 ### 10.2 Line IDs
 
 1. `kreate lines` gives every text line, title, character name line, data field marked
-   `kreate: text` or `kreate: plural`, and the text of a tag whose key is marked
+   `kreate: text`, `kreate: plural` or `kreate: template`, and the text of a tag whose key is marked
    `kreate: text` in the tag schema (owned by the line's owner) a generated ID of five base-32
    characters (`K7Q2M`), kept in the lock file `l10n/lines.ziggy` (ID, owner path, place,
    fingerprint, state: `ok` or `retired`; §3.7.4) and `l10n/story.pot` (the gettext
@@ -1835,7 +1924,9 @@ choices has a take per variant. A line that shows a free value (`{offer}`) is fl
 recordable in one take, unless the value is data keyed by an enum, whose cases the linker knows
 (§3.6.2): such a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with
 inline choices has a take per variant, and the voice script lists them. Per-character voice scripts
-are generated from the catalog in any file layout (not built yet, §20.58).
+are generated from the catalog in any file layout (not built yet, §20.58). A text template's unit
+(§10.1.10) also carries its struct's slots, each with its type and doc comment (`damage: int`,
+"The damage the card deals now"), so the translator knows what each slot holds; it has no take.
 
 ### 10.5 At run time
 
@@ -1846,7 +1937,9 @@ data overlays (§10.1.7), in a file of its own beside the linked story (`NAME.de
 between steps, and without a pack goes back to the source language; a pack made for another
 linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
 language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
-never goes into the pack and falls back to the source.
+never goes into the pack and falls back to the source. The message table holds the text
+templates too, and a linked story's texts (§11.1.11) read the same pack, at any time, as they
+change no state.
 
 ---
 
@@ -1922,8 +2015,21 @@ diagnostic can always quote it.
    German name while German is set, and `plural_of(n, "cards.hare.plural")` gives the form for
    `n` (in Zig both take the heap of rule 4). So the game's UI shows the same translated names
    as the story, and the game's own UI strings can live in a marked data file (`ui.ziggy`) and
-   use the same catalogs (§18.15).
+   use the same catalogs (§18.15). A text template isn't read this way: it is rendered (rule 11).
 10. **Resets.** `reset(paths)` while idle (§8.12). `seed(n)` seeds every random stream (§8.13).
+11. **Texts.** `render(path, slots)` renders a text template (§3.6.11), such as
+    `cards.owl.rules`, with the slots given by name, in the current language, and gives the text
+    with its emphasis and style spans and its line breaks, as a printed line has them (§9.1). It
+    changes nothing and needs no run, so it may be called at any time, during a step too. A slot
+    of the struct that the host doesn't give is null; a slot the struct doesn't have, or a value
+    of another type, is refused (§13.3.11). These **texts** of a linked story need no story: in
+    Zig, `kreate.Texts.init(linked)` reads them from the linked story's bytes, so a core shows a
+    card's text in a menu, a test or a server with no story running. `texts.set_language(pack)`
+    takes a language pack (§10.5) at any time, or null for the source language, and a story's
+    own texts, `story.texts()`, follow the story's language (rule 8).
+    `texts.render(path, slots, &rendered)` writes into a `kreate.Rendered` the caller holds, at
+    most 1024 bytes of text with its spans and breaks, and allocates nothing. Texts read the
+    linked story they were made from: after a reload (§11.3.7) the host makes them again.
 
 ### 11.2 Story tests
 
@@ -1994,6 +2100,10 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `expect call NAME(ARGS)`: the next host call since the last command that acted was that
      extern routine with those arguments (literals or items); `expect wait NAME(ARGS)` also
      checks that the run waits on it.
+   - `expect render PATH(SLOTS) | TEXT`: the text template at PATH, rendered with those slots
+     as `render` does (§11.1.11) in the test's language, prints TEXT, compared as a printed
+     line is: `expect render cards.owl.rules(damage = 6, draws = 2) | Deal 6 damage. Draw 2
+     cards.` A slot left out is null. It needs no run and acts on nothing.
 5. **Results.** `kreate test` prints each failure with its file and line, what was expected
    and what came; it exits with a failure status if any test failed. Tags and notes are not
    checked.
@@ -2020,7 +2130,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), each event also as
    `happen_or_drop` and the like (§8.7.5), an `Area` enum with an item per path for `start` and
    `would_play` (below), typed reads of marked data text (`story.text(.cards, .lantern_moth,
-   .name)` reads `get_value("cards.lantern_moth.name")`), and a `Host` interface with one
+   .name)` reads `get_value("cards.lantern_moth.name")`), typed renders of text templates
+   (`texts.render(.cards, .owl, .rules, .{ .damage = 6, .draws = 2, .summons = null },
+   &rendered)`, its slots the struct's generated type, `story.data.cards.CardText`, and its
+   language a `Language` as for the story), and a `Host` interface with one
    function per extern
    routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
    an `f32`, `bool` a `bool`, `text` a `[]const u8`, and an enum its Zig `enum`. An extern
@@ -2265,9 +2378,10 @@ still holds only groups.
 
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
 `talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
-`would_play`, `pick`, `resume`, `get_value`, `plural_of`, `set_value`, `set_data`, `clear_data`,
-`reset`, `save_state`, `load_state`, and binds extern routines with `bind_routine(path)` and extern
-functions with `bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
+`would_play`, `pick`, `resume`, `get_value`, `plural_of`, `render` (§11.1.11, slots as a
+`Dictionary`), `set_value`, `set_data`, `clear_data`, `reset`, `save_state`, `load_state`, and
+binds extern routines with `bind_routine(path)` and extern functions with
+`bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
 emits the signals `run_started`, `line` (speaker node, character, tone, text, line ID, spans),
 `bark`, `options` (titles with `available`), `host_call(routine, arguments, waits)`, `run_finished`
 and `unanswered`. After a `host_call` with `waits`, the game calls `Kreate.resume()` when its fight,
@@ -2354,6 +2468,7 @@ error, at compile or link time where it can be known.
 | Languages; data overlays per language | 64; 256 |
 | Cast members; tones per member; tag keys | 256; 16; 256 |
 | Entries per data map or array | 4096 |
+| Slots per text template; rendered text template | 32; 1024 bytes |
 | Random streams | one per area (1024) |
 | Folders per `@reset`; settings per event | 16; 16 |
 | Extern functions | 1024 |
@@ -2422,13 +2537,20 @@ error, at compile or link time where it can be known.
    two schemas with different cases or order; an enum schema with a field or an unmarked
    union; a `@field` key the schema shows can't be found (§3.6.2); a step into an item whose
    enum isn't a keyed map, or into a field its entry doesn't have (§3.6.2); a payload on a
-   marked union's case outside an enum schema, or one that isn't a struct (§3.6.5).
+   marked union's case outside an enum schema, or one that isn't a struct (§3.6.5); a
+   `kreate: template NAME` whose NAME names no struct of the schema, or a struct with a field a
+   slot can't be or with more than 32 fields; a text template that holds an inline form §3.6.11
+   doesn't allow, names a slot its struct lacks, steps from a slot that isn't an item of a keyed
+   map's enum or into a field that isn't marked `kreate: text` (or `kreate: plural`, through
+   `@plural_of`), prints an item slot without a step, or is over its LIMIT; a path or `@field`
+   that reaches a text template (§3.6.11).
 8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that lacks
    a field of kreate's template or gives it another type or marker (§3.7); a manifest `start` that
    names no area; with a cast, a tone a script uses that the character's entry doesn't list, a
    character without an entry, or an entry for no character; with a tag schema, a tag whose key
    isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/` with no
-   data file at its path, or overlaying a data file that has a `kreate: text` field.
+   data file at its path, or overlaying a data file that has a `kreate: text` or
+   `kreate: template` field.
 9. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
@@ -2451,6 +2573,10 @@ these as information (§12.5.2).
 8. A `@reset` of the folder that holds the current area.
 9. A tag value with inline logic that fails the tag schema when it is delivered (§9.4.5).
 10. Working out a starting value over its step or depth limit (§4.2.3).
+11. Rendering a text template (§11.1.11): a path that names no template, or a `null` one; a
+    slot the template's struct doesn't have, or a value of another type; printing a slot whose
+    value is null; a rendered text over 1024 bytes. The render gives the error and no text,
+    and nothing else changes.
 
 A run that runs out of cues is not an error (§8.10).
 
@@ -2508,7 +2634,8 @@ The head of an inline form (up to its `:`) and every expression are read with th
 `expr_tail` is the rest of an expression whose first primary is the built-in call already
 read (`{@times(booth) + 1}`), so the text form and the expression share their prefix and the
 `:` decides (§15). `{if c: a}` takes one or two choices; a text-form built-in's choices are
-checked by name (§7).
+checked by name (§7). A text template in a data file (§3.6.11) is read as `line_text` over each
+of its lines, without `glue`; §3.6.11 says which inline forms it may hold.
 
 ### 14.3 Declarations
 
@@ -2649,7 +2776,8 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
   In line text, `{` switches to code, the `:` of a text form to choice text, and `{` in a
   choice to code again. Only the bytes already read on the line decide (§2.3).
 - 1.7: kreate source is `.krt` or `.kreate`; Ziggy files are data, outside §§2, 14 and 15
-  (§2.1.1, §2.1.6).
+  (§2.1.1, §2.1.6). A text template is a Ziggy string whose text the second scanner reads as
+  line text, line by line (§3.6.11, §14.2), so Ziggy's own reader still reads the file.
 - 1.6–1.9: tabs and control bytes in line tokens and strings are errors; `\r\n` is accepted;
   identifiers are ASCII and never start with a digit; whitespace is not grammar (§2.1, §2.4).
 
@@ -2875,6 +3003,12 @@ Not grammar: rules for writing that the tools and reviewers check.
     shows go in a data file with marked fields (`ui.ziggy`); the game reads them through the
     host interface in the current language (§11.1.9), and the translation office gets them in
     the same catalogs as the story.
+16. **A card's rules text is a text template, written whole.** The numbers the core works out
+    are slots (`Deal {damage} damage.`, §3.6.11), so a card's text stays right through upgrades,
+    buffs and balance patches, and a translator reads the whole sentence. Don't build it from
+    effect sentences the game joins: that reads well in English and breaks in languages whose
+    word order differs. A game whose effects truly repeat may keep a template per effect kind
+    in `ui.ziggy` (rule 15), and gives a card with wording of its own a template of its own.
 
 ---
 
@@ -3235,6 +3369,17 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     so that `kreate play` and a dev build keep up with the writer. A language pack is a file the
     host loads (§10.5), so only the language in use takes memory and a new translation leaves the
     story's file alone.
+61. Decided on 2026-12-29 by the maintainer, after comparing four ways to translate a card's
+    rules text (in kreate's language, through an i18n package of its own for Ziggy data, as
+    text templates, or joined from effect sentences): a data field marked
+    `kreate: template NAME` holds a text template, whose slots the host fills from the struct
+    `NAME` (§3.6.11). It is translated in the catalogs like a line (§10.1.10) and rendered from
+    the linked story and a language pack, with no story running (§11.1.11). Marked `text`
+    stays literal (decision 18). The numbers a card shows are the core's, so they are slots,
+    not data the template reads; kreate's own inline forms keep one syntax and one translation
+    kit, where a package of its own would bring a second of each, and story code in card text
+    would need a running story to draw a card. A replacement can't change a template, joining
+    effect sentences stays a guide rule (§18.16), and templates read no grammar tables yet.
 
 ---
 
@@ -3278,3 +3423,6 @@ needed to read this spec.
 - card-game, 2026-12-26: planning the embedding for a roguelike deckbuilder whose rules,
   replays and swarm tests live in a Zig core settled how that core reads data, reloads stories
   and data during a run, and builds for release (decision 43).
+- Card text, 2026-12-29: four ways to translate a card's rules text were weighed, card texts in
+  kreate's language, an i18n package for Ziggy data alone, text templates and sentences joined
+  from effects; the maintainer chose text templates (decision 61).
