@@ -1957,7 +1957,7 @@ issue 4db9572e-9040-45ec-aba7-7e95eb5cf1d3 178 7331021819
 issue 42eb1592-4517-4131-a26b-964a4353782a 179 7331022506
  title af703f42080402ff44678c04eabd5f35
  body d915d83a1d7304db37ccde34e5eae2de
- state open
+ state closed completed
  labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
