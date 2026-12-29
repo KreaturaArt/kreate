@@ -2497,7 +2497,7 @@ issue d6d57ed6-506a-46f3-9a33-144692361dd5 226 7357490350
 issue c8b16ef1-4e0d-44e5-bd90-fa882c7b0e02 227 7357490979
  title b5b29eb5074f85c86ed0765822f4350f
  body 7cffca9ce20630ec2bf8a81aeaf81e34
- state open
+ state closed completed
  labels kreate priority:high status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
