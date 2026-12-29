@@ -15,10 +15,11 @@ const Language = core.languages.Language;
 
 const forms_max = std.meta.fieldNames(Category).len;
 
-/// The text to translate, in the language `language` of the story.
+/// The text to translate, in the language `language` of the story; `number` is what it counts.
 pub fn source_text(
     arena: Allocator,
     source: *const po.Source,
+    number: []const u8,
     language: Language,
 ) Allocator.Error![]const u8 {
     const plural = source.plural orelse return source.text;
@@ -29,7 +30,7 @@ pub fn source_text(
         .{ .category = .other, .text = plural },
     };
     // A language with one form has the same text twice.
-    return text_of(arena, source.number, if (first == .other) forms[1..] else &forms);
+    return text_of(arena, number, if (first == .other) forms[1..] else &forms);
 }
 
 /// The translation of `entry` into `language`, "" when it has none.
@@ -48,7 +49,7 @@ pub fn translation_text(
     for (forms[0..entry.forms.len], entry.forms) |*form, text| {
         form.* = .{ .category = categories.next().?, .text = text };
     }
-    return text_of(arena, entry.source.number, forms[0..entry.forms.len]);
+    return text_of(arena, entry.details.number, forms[0..entry.forms.len]);
 }
 
 fn text_of(arena: Allocator, number: []const u8, forms: []const Form) Allocator.Error![]const u8 {

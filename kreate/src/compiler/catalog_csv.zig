@@ -88,16 +88,15 @@ fn cells_of(
         .translated
     else
         .new;
-    var previous: []const u8 = "";
-    if (entry.previous) |source| {
-        // A catalog doesn't say what the number of its plurals was.
-        var numbered = source;
-        numbered.number = entry.source.number;
-        previous = try catalog_plural.source_text(arena, &numbered, source_language);
-    }
+    // What it counted, a catalog doesn't say.
+    const number = entry.details.number;
+    const previous = if (entry.previous) |*source|
+        try catalog_plural.source_text(arena, source, number, source_language)
+    else
+        "";
     return .init(.{
         .id = entry.source.context.?,
-        .source = try catalog_plural.source_text(arena, &entry.source, source_language),
+        .source = try catalog_plural.source_text(arena, &entry.source, number, source_language),
         .translation = try catalog_plural.translation_text(arena, entry, language),
         .state = @tagName(state),
         .previous = previous,

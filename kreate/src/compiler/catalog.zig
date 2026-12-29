@@ -150,12 +150,7 @@ fn entry_of(
     };
     const context = try arena.dupe(u8, line.id.text());
     const source: po.Source = if (plural) |found|
-        .{
-            .context = context,
-            .text = found.forms[0],
-            .plural = found.forms[1],
-            .number = found.number(),
-        }
+        .{ .context = context, .text = found.forms[0], .plural = found.forms[1] }
     else if (unit.kind == .plural)
         .{ .context = context, .text = unit.forms[0], .plural = unit.forms[unit.forms.len - 1] }
     else
@@ -166,6 +161,14 @@ fn entry_of(
         .extracted = try catalog_comments.of(arena, units, unit, if (plural) |*it| it else null),
         .references = references,
         .source = source,
+        .details = .{
+            .number = if (plural) |*found| found.number() else "",
+            .length_max = unit.length_max,
+            .has_code = switch (unit.kind) {
+                .data, .plural => false,
+                .text, .title, .name, .tag => true,
+            },
+        },
         // As gettext writes a template's.
         .forms = try empty_forms(arena, if (source.plural == null) 1 else 2),
     };

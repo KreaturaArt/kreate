@@ -62,6 +62,8 @@ pub const icu_plural = @import("icu_plural.zig");
 pub const catalog = @import("catalog.zig");
 pub const catalog_import = @import("catalog_import.zig");
 pub const catalog_csv = @import("catalog_csv.zig");
+pub const catalog_plural = @import("catalog_plural.zig");
+pub const catalog_xliff = @import("catalog_xliff.zig");
 pub const printed_items = @import("printed_items.zig");
 /// The sample stories, for the tests of the modules that build on this one.
 pub const line_testing = @import("line_testing.zig");
@@ -176,7 +178,7 @@ test {
     _ = @import("icu_plural_test.zig");
     _ = @import("csv.zig");
     _ = @import("csv_test.zig");
-    _ = @import("catalog_plural.zig");
+    _ = catalog_plural;
     _ = @import("po_plurals.zig");
     _ = @import("po_plurals_test.zig");
     _ = @import("catalog_text_test.zig");
@@ -191,6 +193,9 @@ test {
     _ = @import("catalog_import_test.zig");
     _ = catalog_csv;
     _ = @import("catalog_csv_test.zig");
+    _ = catalog_xliff;
+    _ = @import("inline_codes.zig");
+    _ = @import("catalog_xliff_test.zig");
     _ = language_packs;
     _ = pack_image;
     _ = @import("pack_parts.zig");

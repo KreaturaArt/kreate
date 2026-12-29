@@ -19,9 +19,17 @@ pub const Source = struct {
     context: ?[]const u8 = null,
     text: []const u8,
     plural: ?[]const u8 = null,
-    /// What picks a plural's form, as the story writes it: `coins`. "" when the entry doesn't
-    /// say: a PO file has no place for it.
+};
+
+/// What the story says of an entry's text and other formats have places for. A PO file has none
+/// but its comments, so an entry read from one doesn't say.
+pub const Details = struct {
+    /// What picks a plural's form, as the story writes it: `coins`. "" when it isn't said.
     number: []const u8 = "",
+    /// In code points; 0 for no limit.
+    length_max: u32 = 0,
+    /// Whether the text has kreate's inline code, `{coins}`; else its braces are characters.
+    has_code: bool = false,
 };
 
 pub const Entry = struct {
@@ -38,6 +46,7 @@ pub const Entry = struct {
     /// The translation: one text, or for a plural each form, in the order of the header's
     /// `Plural-Forms`. An empty one isn't translated.
     forms: []const []const u8,
+    details: Details = .{},
     /// Where a read found its text to translate, from 1; 0 for one that wasn't read.
     line: u32 = 0,
 

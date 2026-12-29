@@ -1,4 +1,4 @@
-//! `kreate export CODE [DIR] [--format po|csv] [-o FILE]` (spec §10.3, §11.4.1): a language's
+//! `kreate export CODE [DIR] [--format po|csv|xliff] [-o FILE]` (spec §10.3, §11.4.1): a language's
 //! catalog for the translation office, which is the story as it is with the translations of
 //! `l10n/CODE.po` (catalog.zig). A line that is new is empty, and one whose text changed is
 //! fuzzy, with the text it was translated from. It goes to standard output without `-o`.
@@ -14,9 +14,9 @@ const Status = @import("root.zig").Status;
 
 const catalog = compiler.catalog;
 
-const usage = "usage: kreate export CODE [DIR] [--format po|csv] [-o FILE]\n";
+const usage = "usage: kreate export CODE [DIR] [--format po|csv|xliff] [-o FILE]\n";
 
-const Format = enum { po, csv };
+const Format = enum { po, csv, xliff };
 
 const Options = struct {
     code: []const u8,
@@ -92,6 +92,7 @@ fn write_catalog(context: *const Context, options: *const Options) story_texts.E
     const written = switch (options.format) {
         .po => compiler.po.write(entries, writer),
         .csv => compiler.catalog_csv.write(arena, entries, source_code, &target, writer),
+        .xliff => compiler.catalog_xliff.write(arena, entries, source_code, &target, writer),
     };
     written catch return error.OutOfMemory;
     const output = options.output orelse {
