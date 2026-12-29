@@ -53,7 +53,8 @@ pub const magic = "KREATEST";
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
 /// state's order. 8: the start area. 9: a parameter's type may be `int`, `float`, `bool`
 /// or `text`. 10: the tag schema.
-pub const format_version: u32 = 10;
+/// 11: the languages.
+pub const format_version: u32 = 11;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -117,6 +118,8 @@ pub const Fault = unit_image_tables.Fault || error{
     InvalidKeyedMap,
     /// A state entry of no kind, of a record past its table, or twice; or not every one.
     InvalidStateOrder,
+    /// A code that isn't a language kreate has the data of, or is there twice.
+    InvalidLanguage,
 };
 
 const Header = extern struct {
@@ -200,6 +203,7 @@ pub const Section = enum {
     state_order,
     start_area,
     tag_schema,
+    languages,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
@@ -219,6 +223,7 @@ pub const Section = enum {
             .parameter_types => ParameterType,
             .state_order => story_state_keys.Entry,
             .tag_schema => Range,
+            .languages => core.languages.Code,
         };
     }
 };
@@ -330,6 +335,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .state_order => @intCast(linked.state_order.len),
             .start_area => @intCast(linked.start_area.len),
             .tag_schema => @intFromBool(linked.documents.tag_schema != null),
+            .languages => @intCast(linked.languages.len),
         };
     }
     inline for (unit_tables.tables, base_sections_count..) |table, index| {
@@ -402,6 +408,7 @@ fn write_section(
         .parameter_types => std.mem.sliceAsBytes(linked.parameter_types),
         .state_order => std.mem.sliceAsBytes(linked.state_order),
         .start_area => std.mem.sliceAsBytes(linked.start_area),
+        .languages => std.mem.sliceAsBytes(linked.languages),
         .path_bytes => {
             for (linked.files) |file| try writer.writeAll(file.path);
             for (tree.folders) |folder| try writer.writeAll(folder.path);
@@ -721,6 +728,7 @@ fn check_counts(layout: *const Layout) Fault!void {
         .parameter_types = layout.count(.parameter_types),
         .start_area = layout.count(.start_area),
         .tag_schema = layout.count(.tag_schema),
+        .languages = layout.count(.languages),
         .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
         .areas = layout.table_count(.areas),
@@ -784,6 +792,7 @@ fn load_as(
         try expect(trust, story);
         try expect(trust, linked_image_checks.check_state_order(&linked, buffers.state_seen));
         try expect(trust, linked_image_checks.check_start_area(&linked));
+        try expect(trust, linked_image_checks.check_languages(&linked));
     }
     return linked;
 }
@@ -944,6 +953,7 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
         .parameter_types = elements(buffers, .parameter_types),
         .state_order = elements(buffers, .state_order),
         .start_area = elements(buffers, .start_area),
+        .languages = elements(buffers, .languages),
         .documents = .{
             .reads = buffers.reads,
             .keyed_maps = elements(buffers, .keyed_maps),

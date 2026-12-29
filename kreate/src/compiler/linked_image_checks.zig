@@ -93,6 +93,7 @@ pub fn check_counts(counts: anytype) Fault!void {
         .{ counts.actors, limits.actors_max },
         .{ counts.start_area, 1 },
         .{ counts.tag_schema, 1 },
+        .{ counts.languages, limits.languages_max },
     };
     for (checks) |check| {
         if (check[0] > check[1]) return error.InvalidCount;
@@ -132,6 +133,17 @@ pub fn check_start_area(linked: *const Linked) Fault!void {
     assert(linked.start_area.len <= 1);
     for (linked.start_area) |record| {
         if (record >= linked.tables.areas.len) return error.InvalidTarget;
+    }
+}
+
+/// Each language is one kreate has the data of, and is there once.
+pub fn check_languages(linked: *const Linked) Fault!void {
+    assert(linked.languages.len <= limits.languages_max);
+    for (linked.languages, 0..) |*code, index| {
+        if (!code.is_valid()) return error.InvalidLanguage;
+        for (linked.languages[0..index]) |*earlier| {
+            if (std.mem.eql(u8, &earlier.bytes, &code.bytes)) return error.InvalidLanguage;
+        }
     }
 }
 

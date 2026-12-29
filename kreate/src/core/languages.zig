@@ -125,6 +125,31 @@ pub const Language = struct {
     }
 };
 
+/// A code as a linked story keeps it: its bytes, then zeros.
+pub const Code = extern struct {
+    bytes: [code_bytes_max]u8,
+
+    /// `code` as `Language.find` takes it.
+    pub fn of(code: []const u8) Code {
+        assert(is_well_formed(code));
+        var result: Code = .{ .bytes = @splat(0) };
+        @memcpy(result.bytes[0..code.len], code);
+        return result;
+    }
+
+    pub fn text(code: *const Code) []const u8 {
+        const end = std.mem.indexOfScalar(u8, &code.bytes, 0) orelse code.bytes.len;
+        return code.bytes[0..end];
+    }
+
+    /// Whether it is a code of a language the table finds, as `of` makes it.
+    pub fn is_valid(code: *const Code) bool {
+        const found = code.text();
+        _ = Language.find(found) catch return false;
+        return std.mem.allEqual(u8, code.bytes[found.len..], 0);
+    }
+};
+
 /// A language, a script and a region.
 const parts_max = 3;
 

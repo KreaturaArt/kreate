@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 10
+## Format, version 11
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 10 |
+| 8 | format version | 11 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 48 |
+| 16 | sections count | 49 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -80,7 +80,8 @@ the last section's padding.
 | 21 | state order: kind (variable, area, cue, option, site), record | record | 8 |
 | 22 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
 | 23 | tag schema: its bytes, a range of the data bytes, none or one | range | 8 |
-| 24–47 | the structure tables, in `unit_tables.Table` order | record | |
+| 24 | languages: each language's code, then zeros | 12 bytes | 12 |
+| 25–48 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -136,6 +137,9 @@ indices (`docs/unit_format.md`).
 - **Tag schema.** The bytes of `tags.ziggy-schema` (spec §3.7.3), if the story has one. The
   link checked every tag as written; the runtime checks one with inline logic by this schema
   when it is delivered (§9.4.5).
+- **Languages.** The manifest's `languages` (spec §3.7.1), the source language first, or none
+  for a story that names none, which is in English. Each code is one that
+  `core.Language.find` knows, and none is there twice.
 
 **Targets.** A target is a u32. Its low 28 bits are an index and its high 4 bits a kind:
 
@@ -212,7 +216,8 @@ same tables:
    - the keyed maps (`InvalidKeyedMap`);
    - the state order: every entry once, each of a kind and of a record in its table
      (`InvalidStateOrder`). Its sorting is the link's, trusted;
-   - the start area, an area's record (`InvalidTarget`).
+   - the start area, an area's record (`InvalidTarget`);
+   - the languages: each one kreate has the data of, and once (`InvalidLanguage`).
 6. The structure tables, as a unit's are (`unit_image_tables.check_with`), through the story
    as one unit. An operand that names a target must be one that a form its opcode takes
    names (`InvalidCode`).

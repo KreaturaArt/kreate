@@ -10,6 +10,7 @@ const story_files = @import("story_files.zig");
 const story_import = @import("story_import.zig");
 const story_link = @import("story_link.zig");
 const story_linked = @import("story_linked.zig");
+const story_templates = @import("story_templates.zig");
 const unit_tables = @import("unit_tables.zig");
 const unit_instructions = @import("unit_instructions.zig");
 const core = @import("core");
@@ -96,6 +97,11 @@ const entries = [_]Entry{
 /// The fault story with a tag schema.
 const entries_tagged = entries ++ [_]Entry{
     .{ .path = "tags.ziggy-schema", .bytes = "$ = Tags\n\nstruct Tags {\n    title: bytes,\n}\n" },
+};
+
+const entries_named = entries ++ [_]Entry{
+    .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"de\", \"en\", \"pt_PT\"] }\n" },
+    .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
 };
 
 /// The fault story's image, in `arena`.
@@ -298,6 +304,7 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
         .{ .{ .section = .start_area }, 2 },
         .{ .{ .section = .tag_schema }, 2 },
+        .{ .{ .section = .languages }, core.limits.languages_max + 1 },
     };
     for (cases) |case| {
         const bytes = try resized(arena, image, case[0].position(), case[1]);
@@ -436,6 +443,34 @@ test "the tag schema's faults" {
     put_word(fresh, record, 0);
     put_word(fresh, record + 4, cards_schema.len);
     try testing.expectError(error.InvalidData, load(fresh));
+}
+
+test "the languages' faults" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const image = try image_from(arena, &entries_named);
+    const linked = try load(image);
+    try testing.expectEqual(@as(usize, 3), linked.languages.len);
+    try testing.expectEqual(try core.Language.find("de"), linked.source_language());
+    try testing.expectEqualStrings("pt_PT", linked.languages[2].text());
+    // A code's bytes: its text, then zeros.
+    const languages: Where = .{ .section = .languages };
+    const first: u32 = @intCast(record_start(image, languages, 0));
+    const second: u32 = @intCast(record_start(image, languages, 1));
+    const cases = [_]struct { u32, []const u8 }{
+        .{ first, "x" }, // `xe`, which no language has
+        .{ first, "D" }, // no code
+        .{ first + 2, "_" }, // `de_`
+        .{ first + 5, "x" }, // past the zero that ends it
+        .{ first, "\x00" },
+        .{ second, "de" }, // twice
+    };
+    for (cases) |case| {
+        const fresh = try arena.dupe(u8, image);
+        @memcpy(fresh[case[0]..][0..case[1].len], case[1]);
+        try testing.expectError(error.InvalidLanguage, load(fresh));
+    }
 }
 
 test "the references', targets', paths', variable kinds' and keyed maps' faults" {

@@ -5,6 +5,7 @@ const std = @import("std");
 const story_testing = @import("story_testing.zig");
 const story_templates = @import("story_templates.zig");
 
+const Entry = @import("story_files.zig").Entry;
 const expect_diagnostics = story_testing.expect_diagnostics;
 
 const script =
@@ -112,6 +113,45 @@ test "§3.7.1: the manifest's option_length_max limits every option title" {
         \\story.krt:9:9: a title of 13 code points or more: the manifest allows 12
         \\
     );
+}
+
+test "§3.7.1: the manifest's languages are ones kreate knows, each once" {
+    const story: Entry = .{ .path = "story.krt", .bytes = "area a\n    cue c\n        | A.\n" ++
+        "    end cue\nend area\n" };
+    const schema: Entry = .{
+        .path = "story.ziggy-schema",
+        .bytes = story_templates.manifest.schema,
+    };
+    try expect_diagnostics(&.{
+        story,
+        .{ .path = "story.ziggy", .bytes =
+        \\.{
+        \\    .languages = [
+        \\        "en",
+        \\        "de-AT",
+        \\        "tlh",
+        \\        "en",
+        \\        "zh_Hant_HK",
+        \\        "",
+        \\    ],
+        \\}
+        \\
+        },
+        schema,
+    },
+        \\story.ziggy:4:9: 'de-AT' is no language code: write one as "de" or "de_AT"
+        \\story.ziggy:5:9: 'tlh' is a language kreate has no plural rules for
+        \\story.ziggy:6:9: 'en' is there twice
+        \\story.ziggy:8:9: '' is no language code: write one as "de" or "de_AT"
+        \\
+    );
+    const named = try story_testing.linked_text(&.{
+        story,
+        .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"de_AT\", \"en\"] }\n" },
+        schema,
+    });
+    const expected = "\nlanguages de_AT en\n";
+    try std.testing.expect(std.mem.indexOf(u8, named, expected) != null);
 }
 
 test "§3.7.2: with a cast, every character has an entry that lists its tones" {

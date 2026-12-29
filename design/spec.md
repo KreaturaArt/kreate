@@ -675,8 +675,12 @@ another type or marker, is a link error (§13.2.8). The lock file's schema is wr
 `kreate lines` and holds the template's fields only.
 
 1. **The manifest** names no story data: its `start` is a `kreate: area` reference (§3.6.8),
-   `languages` lists language codes, and `option_length_max` limits every option title in code
-   points. Story tags stay where they are (goals §2): title and author are tags at the top of
+   `languages` lists the languages the story ships, the **source language** first, the one its
+   scripts are written in; a story without a manifest, or with an empty list, is in English. A
+   code is a language with an optional script and region, `de`, `de_AT` or `zh_Hant_HK`, of
+   which kreate has the plural rules, decimal sign, list separator and direction (§10.5); a
+   region without data of its own takes its language's. `option_length_max` limits every option
+   title in code points. Story tags stay where they are (goals §2): title and author are tags at the top of
    `story.krt`.
 2. **The cast** is the artists' file: a map keyed by character, as the template marks its root
    `kreate: character` (§3.6.8), so an entry is written `"hollis": .{ … }`. It lists the character's
@@ -2546,7 +2550,8 @@ error, at compile or link time where it can be known.
    that reaches a text template (§3.6.11).
 8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that lacks
    a field of kreate's template or gives it another type or marker (§3.7); a manifest `start` that
-   names no area; with a cast, a tone a script uses that the character's entry doesn't list, a
+   names no area; a manifest language that is no code, that kreate has no data of, or that is
+   there twice; with a cast, a tone a script uses that the character's entry doesn't list, a
    character without an entry, or an entry for no character; with a tag schema, a tag whose key
    isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/` with no
    data file at its path, or overlaying a data file that has a `kreate: text` or

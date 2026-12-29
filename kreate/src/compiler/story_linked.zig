@@ -28,6 +28,7 @@ const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
 const story_files = @import("story_files.zig");
 const story_types = @import("story_types.zig");
+const story_tools = @import("story_tools.zig");
 const core = @import("core");
 
 const Carver = memory_carver.Carver;
@@ -48,6 +49,9 @@ const Target = core.code.Target;
 const PathEnd = story_paths.PathEnd;
 const Resolution = story_resolve.Resolution;
 const none = story_tree.none;
+const limits = core.limits;
+const languages = core.languages;
+const Language = core.Language;
 
 /// A variable's type as the link worked it out from its starting value (spec §6.3), which
 /// sizes its place in the run's state, or a function's from its value or its table's arms,
@@ -145,6 +149,8 @@ pub const Linked = struct {
     state_order: []const story_state_keys.Entry = &.{},
     /// Where a stand-alone reader starts (spec §8.2.1): an area's record, or none.
     start_area: []const u32 = &.{},
+    /// The languages the story ships, the source language first (spec §3.7.1), or none.
+    languages: []const languages.Code = &.{},
     /// Each data file's schema and document, read from the story's own copy of their bytes.
     documents: story_documents.Documents = .{ .reads = &.{}, .keyed_maps = &.{}, .bytes = &.{} },
 
@@ -166,6 +172,13 @@ pub const Linked = struct {
         if (linked.start_area.len == 0) return null;
         assert(linked.start_area[0] < linked.tables.areas.len);
         return linked.start_area[0];
+    }
+
+    /// The language the story is written in: English for a story that names none.
+    pub fn source_language(linked: *const Linked) Language {
+        if (linked.languages.len == 0) return .english;
+        // The link found it, and so did a load.
+        return Language.find(linked.languages[0].text()) catch unreachable;
     }
 
     pub fn sizes(linked: *const Linked) Sizes {
@@ -591,6 +604,7 @@ const PatchBuffers = struct {
     state_order: []story_state_keys.Entry,
     owners: story_state_keys.Owners,
     start_area: []u32,
+    languages: []languages.Code,
 
     fn carve(carver: *Carver, lengths: Lengths, declarations: u32) PatchBuffers {
         const tables = lengths.tables;
@@ -607,6 +621,7 @@ const PatchBuffers = struct {
             .records = carver.take(u32, declarations),
             .state_order = carver.take(story_state_keys.Entry, entries),
             .start_area = carver.take(u32, 1),
+            .languages = carver.take(languages.Code, limits.languages_max),
             .owners = .carve(carver, .{
                 .options = tables.get(.options),
                 .sites = tables.get(.variation_sites),
@@ -629,15 +644,15 @@ pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
 
 /// Gives each of `linked`'s references its target, by `resolved` and the paths' `ends`, and
 /// patches the code's operands to name them, gives each variable and function its kind by
-/// `types`, and the story its start area, the declaration `start_area` or `none`, in `memory`,
-/// `patch_memory_bytes` long.
+/// `types`, and the story its start area and languages, as the tool files give them, in
+/// `memory`, `patch_memory_bytes` long.
 pub fn patch(
     linked: *Linked,
     imported: *const Imported,
     resolved: *const story_resolve.Resolved,
     ends: []const PathEnd,
     types: []const story_types.Type,
-    start_area: u32,
+    tools: *const story_tools.Tools,
     memory: []align(memory_carver.alignment_max) u8,
 ) void {
     const declarations: u32 = @intCast(linked.tree.declarations.len);
@@ -682,11 +697,14 @@ pub fn patch(
     buffers.owners.find(tables);
     story_state_keys.sort_entries(&linked.tree, tables, &buffers.owners, buffers.state_order);
     linked.state_order = buffers.state_order;
-    if (start_area != none) {
-        assert(linked.tree.declarations[start_area].kind == .area);
-        buffers.start_area[0] = buffers.records[start_area];
+    if (tools.start != none) {
+        assert(linked.tree.declarations[tools.start].kind == .area);
+        buffers.start_area[0] = buffers.records[tools.start];
         linked.start_area = buffers.start_area;
     }
+    const languages_count = tools.languages.len;
+    @memcpy(buffers.languages[0..languages_count], tools.languages);
+    linked.languages = buffers.languages[0..languages_count];
     linked.targets = buffers.targets;
     linked.paths = buffers.paths[0..paths];
     linked.path_steps = buffers.path_steps[0..steps];

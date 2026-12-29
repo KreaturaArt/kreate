@@ -22,6 +22,7 @@ const story_resolve = @import("story_resolve.zig");
 const story_cast = @import("story_cast.zig");
 const story_tags = @import("story_tags.zig");
 const limits = @import("core").limits;
+const languages = @import("core").languages;
 
 const schema_module = kreate_data.schema;
 const document_module = kreate_data.document;
@@ -47,6 +48,8 @@ pub const Tools = struct {
     /// Where a stand-alone reader starts (spec §8.2.1), in the tree: the manifest's `start`
     /// area, else the first area of `story.krt` or of the single file, else `none`.
     start: u32 = none,
+    /// The manifest's languages, the source language first; none without a manifest.
+    languages: []const languages.Code = &.{},
 };
 
 const Buffers = struct {
@@ -61,6 +64,7 @@ const Buffers = struct {
     /// counts; a count past the limit, once it is told.
     tones: []StringId,
     tones_counts: []u32,
+    languages: []languages.Code,
 
     fn carve(carver: *Carver, imported: *const Imported) Buffers {
         var buffers: Buffers = undefined;
@@ -80,6 +84,7 @@ const Buffers = struct {
         const tones = limits.characters_max * limits.tones_per_character_max;
         buffers.tones = carver.take(StringId, tones);
         buffers.tones_counts = carver.take(u32, limits.characters_max);
+        buffers.languages = carver.take(languages.Code, limits.languages_max);
         assert(template_bytes > 0);
         return buffers;
     }
@@ -170,7 +175,7 @@ pub fn check(
         }
         if (!fits) continue;
         if (is_manifest) {
-            check_languages(checking, &read);
+            tools.languages = check_languages(checking, &read, buffers.languages);
             check_option_length(checking, &read);
         } else {
             story_cast.check(&checking.cast(), &read, entries);
@@ -229,16 +234,67 @@ fn manifest_field(document: *const document_module.Document, name: []const u8) ?
     return null;
 }
 
-/// The manifest's languages, at most `languages_max` (§13.1).
-fn check_languages(checking: *const Checking, read: *const Read) void {
+/// The manifest's languages, in `buffer`: at most `languages_max` (§13.1), each one kreate has
+/// the data of (§10.5), and none twice.
+fn check_languages(
+    checking: *const Checking,
+    read: *const Read,
+    buffer: []languages.Code,
+) []const languages.Code {
+    assert(buffer.len == limits.languages_max);
     const document = &read.document;
-    const value = manifest_field(document, "languages") orelse return;
+    const value = manifest_field(document, "languages") orelse return &.{};
     const node = document.node(value);
     assert(node.tag == .array);
-    if (node.child_count <= limits.languages_max) return;
-    const place = story_data.place_of(document.source, node.start);
-    const message = "a story ships at most 64 languages";
-    checking.sink.add(story_templates.manifest.path, .limit, place, message);
+    if (node.child_count > buffer.len) {
+        const place = story_data.place_of(document.source, node.start);
+        const message = "a story ships at most 64 languages";
+        checking.sink.add(story_templates.manifest.path, .limit, place, message);
+        return &.{};
+    }
+    var count: u32 = 0;
+    var child = node.first_child;
+    for (0..node.child_count) |_| {
+        if (check_language(checking, document, child, buffer[0..count])) |code| {
+            buffer[count] = code;
+            count += 1;
+        }
+        child = document.node(child).next_sibling;
+    }
+    assert(child == document_module.none);
+    return buffer[0..count];
+}
+
+/// The language at `node`, or null for one that is told.
+fn check_language(
+    checking: *const Checking,
+    document: *const document_module.Document,
+    node: u32,
+    earlier: []const languages.Code,
+) ?languages.Code {
+    var text_buffer: [limits.text_value_bytes_max]u8 = undefined;
+    const found = document.node(node);
+    // The check of the document found every string short enough.
+    const code = values.decode_string(found.tag, document.text(node), &text_buffer) catch
+        unreachable;
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A code, cut, and a few words fit.
+    unit_names.write_quoted(&writer, "", code) catch unreachable;
+    const fault = fault: {
+        _ = languages.Language.find(code) catch |failure| break :fault switch (failure) {
+            error.LanguageMalformed => " is no language code: write one as \"de\" or \"de_AT\"",
+            error.LanguageUnknown => " is a language kreate has no plural rules for",
+        };
+        for (earlier) |*other| {
+            if (std.mem.eql(u8, other.text(), code)) break :fault " is there twice";
+        }
+        return .of(code);
+    };
+    writer.writeAll(fault) catch unreachable;
+    const place = story_data.place_of(document.source, found.start);
+    checking.sink.add(story_templates.manifest.path, .tool, place, writer.buffered());
+    return null;
 }
 
 /// Each character speaks in at most `tones_per_character_max` tones (§13.1), with a cast or

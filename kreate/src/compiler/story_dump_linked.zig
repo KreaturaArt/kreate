@@ -87,7 +87,7 @@ fn write_parameter_types(linked: *const Linked, writer: *Writer) Writer.Error!vo
     }
 }
 
-/// Each variable's and function's kind, the state's order and the start area.
+/// Each variable's and function's kind, the state's order, the start area and the languages.
 fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
     assert(linked.start_area.len <= 1);
     try writer.print("variable kinds {d}\n", .{linked.variable_kinds.len});
@@ -108,6 +108,10 @@ fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
     } else {
         try writer.writeAll("start area none\n");
     }
+    if (linked.languages.len == 0) return;
+    try writer.writeAll("languages");
+    for (linked.languages) |*code| try writer.print(" {s}", .{code.text()});
+    try writer.writeAll("\n");
 }
 
 /// Each data file that read: its name, and its schema's types and document's nodes.
