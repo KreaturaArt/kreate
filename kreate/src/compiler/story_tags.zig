@@ -163,6 +163,18 @@ pub fn translated_field(schema: *const Schema, written: []const u8) ?u32 {
     return if (schema.members[field].marker.kind == .text) field else null;
 }
 
+/// The text after the key of the tag `written`, if its key is marked `kreate: text`.
+pub fn translated_text(schema: *const Schema, written: []const u8) ?[]const u8 {
+    if (translated_field(schema, written) == null) return null;
+    return value_of(written);
+}
+
+/// The text after a tag's key and `:`, which it has.
+pub fn value_of(written: []const u8) []const u8 {
+    const colon = std.mem.indexOfScalar(u8, written, ':').?;
+    return std.mem.trim(u8, written[colon + 1 ..], " ");
+}
+
 /// The tag as written, up to its inline logic, if it has any: then only a wrong key is sure.
 fn check_tag(schema: *const Schema, tag: *const Tag, sink: *Sink) void {
     assert(tag.message.kind_of() == .tag);

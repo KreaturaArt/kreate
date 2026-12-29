@@ -26,6 +26,7 @@ const Target = core.code.Target;
 const Opcode = core.code.Opcode;
 const Environment = environment_module.Environment;
 const Story = environment_module.Story;
+const LineId = compiler.line_lock.Id;
 const Linked = compiler.story_linked.Linked;
 const Carver = compiler.memory_carver.Carver;
 const MessagePiece = compiler.unit.unit_tables.MessagePiece;
@@ -61,8 +62,11 @@ pub const Span = struct { start: u32, end: u32, style: []const u8 };
 pub const Pause = struct { at: u32, seconds: f32 };
 
 pub const Line = struct {
-    /// Its message: the line's ID until line IDs exist (§10.2).
+    /// Its record in the linked story's messages, which another link numbers anew.
     message: u32,
+    /// Its line ID (§10.2), which names its voice take (§10.4); null for a line that the
+    /// story's lock file doesn't have yet, and for a story without one.
+    line_id: ?LineId,
     /// In the output's bytes.
     text: Range,
     /// The speaker's character record, or `none` for narration.
@@ -183,6 +187,7 @@ pub const Output = struct {
         );
         output.lines[output.lines_count] = .{
             .message = message,
+            .line_id = linked.line_id(message),
             .text = text,
             .speaker = speaker,
             .speaker_name = speaker_name,
@@ -233,6 +238,7 @@ pub const Output = struct {
         );
         output.lines[output.lines_count] = .{
             .message = message,
+            .line_id = environment.story.linked.line_id(message),
             .text = text,
             .speaker = none,
             .speaker_name = .empty,

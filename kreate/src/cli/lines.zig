@@ -2,7 +2,7 @@
 //! text of the story its line ID. It links the story, matches its translation units with the
 //! lock file `l10n/lines.ziggy` (line_match.zig), writes the file anew, with its schema
 //! beside it, and tells what became of each ID: a line each, but for a story's first lock
-//! file, whose IDs are all new.
+//! file, whose IDs are all new; and each option whose path changed (lines_options.zig).
 //!
 //! - `--check`, for CI, writes nothing and fails if either file would change.
 //! - `--merge` takes a lock file git left conflicts in, and matches both sides.
@@ -18,6 +18,7 @@ const kreate = @import("kreate");
 const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const Context = @import("context.zig").Context;
+const lines_options = @import("lines_options.zig");
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
 
@@ -92,7 +93,7 @@ fn read_options(
 }
 
 fn run(context: *const Context, options: *const Options) Error!Status {
-    const linking = story.read_and_link(context, options.path) orelse return error.Reported;
+    const linking = try link_without_lock(context, options.path);
     const linked = linking.linked.?;
     const units = translation_units.collect(
         context.arena,
@@ -132,7 +133,28 @@ fn run(context: *const Context, options: *const Options) Error!Status {
         },
     };
     if (before != null) write_changes(linked, &result, context.out) catch {};
+    const moved = try lines_options.collect(context.arena, &units, versions, &result);
+    lines_options.write(moved, context.out) catch {};
     return finish(context, options, source.folder, before, &result.lock);
+}
+
+/// The story at `path`, linked as if it had no lock file: one with a conflict or a fault
+/// stops a link, and is this command's to read.
+fn link_without_lock(context: *const Context, path: []const u8) Error!kreate.Linking {
+    const walk = compiler.story_walk.walk;
+    const files = walk(context.io, context.arena, context.cwd, path) catch |failure| {
+        story.report_walk(context, path, failure);
+        return error.Reported;
+    };
+    const kept = try context.arena.alloc(compiler.story_files.Entry, files.len);
+    var count: u32 = 0;
+    for (files) |file| {
+        if (compiler.story_files.is_lock(file.path)) continue;
+        kept[count] = file;
+        count += 1;
+    }
+    assert(count + 1 >= files.len);
+    return story.link_files(context, path, kept[0..count]) orelse error.Reported;
 }
 
 fn report(context: *const Context, message: []const u8) error{Reported} {

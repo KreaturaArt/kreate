@@ -23,6 +23,8 @@ const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_tree = @import("story_tree.zig");
 const story_state_keys = @import("story_state_keys.zig");
+const story_line_ids = @import("story_line_ids.zig");
+const line_lock = @import("line_lock.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
@@ -147,6 +149,9 @@ pub const Linked = struct {
     /// Every variable, area, cue, option and variation site, sorted by its key's bytes: the
     /// order of a save's entries (spec §8.11.1).
     state_order: []const story_state_keys.Entry = &.{},
+    /// Each message's line ID as a number (`line_lock.Id.from_number`), or
+    /// `story_line_ids.no_id`; empty for a story without a lock file (spec §10.2).
+    line_ids: []const u32 = &.{},
     /// Where a stand-alone reader starts (spec §8.2.1): an area's record, or none.
     start_area: []const u32 = &.{},
     /// The languages the story ships, the source language first (spec §3.7.1), or none.
@@ -174,9 +179,31 @@ pub const Linked = struct {
         return linked.start_area[0];
     }
 
+    /// The line ID of message `message`, or null for a line that has none (spec §10.2.6).
+    pub fn line_id(linked: *const Linked, message: u32) ?line_lock.Id {
+        assert(message < linked.tables.messages.len);
+        if (linked.line_ids.len == 0) return null;
+        assert(linked.line_ids.len == linked.tables.messages.len);
+        const number = linked.line_ids[message];
+        return if (number == story_line_ids.no_id) null else .from_number(number);
+    }
+
     /// The language the story is written in: English for a story that names none.
     pub fn source_language(linked: *const Linked) Language {
         return story_tools.source_of(linked.languages);
+    }
+
+    /// What the state's keys are written from, `owners` found in the story's tables.
+    pub fn state_keys(
+        linked: *const Linked,
+        owners: *const story_state_keys.Owners,
+    ) story_state_keys.Keys {
+        return .{
+            .tree = &linked.tree,
+            .tables = &linked.tables,
+            .owners = owners,
+            .line_ids = linked.line_ids,
+        };
     }
 
     pub fn sizes(linked: *const Linked) Sizes {
@@ -694,7 +721,8 @@ pub fn patch(
     keep_types(linked, types, &buffers);
     // The save's order (spec §8.11.1), worked out once.
     buffers.owners.find(tables);
-    story_state_keys.sort_entries(&linked.tree, tables, &buffers.owners, buffers.state_order);
+    const keys = linked.state_keys(&buffers.owners);
+    story_state_keys.sort_entries(&keys, buffers.state_order);
     linked.state_order = buffers.state_order;
     if (tools.start != none) {
         assert(linked.tree.declarations[tools.start].kind == .area);

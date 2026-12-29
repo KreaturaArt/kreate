@@ -5,9 +5,12 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
+const line_lock = @import("line_lock.zig");
+const line_testing = @import("line_testing.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_files = @import("story_files.zig");
 const story_import = @import("story_import.zig");
+const story_line_ids = @import("story_line_ids.zig");
 const story_link = @import("story_link.zig");
 const story_linked = @import("story_linked.zig");
 const story_templates = @import("story_templates.zig");
@@ -473,6 +476,37 @@ test "the languages' faults" {
     }
 }
 
+test "the line IDs' faults: a number past the last, an ID twice, and another count" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const image = try image_from(arena, try line_testing.with_lock(arena, &entries, null));
+    const linked = try load(image);
+    const messages: u32 = @intCast(linked.tables.messages.len);
+    try testing.expectEqual(messages, linked.line_ids.len);
+    // The first message is the story's tag, which the story's schema doesn't mark.
+    try testing.expectEqual(null, linked.line_id(0));
+    const first = linked.line_ids[1];
+    const second = linked.line_ids[2];
+    try testing.expect(first < line_lock.Id.count and second < line_lock.Id.count);
+    const line_ids: Where = .{ .section = .line_ids };
+    try expect_faults(image, &.{
+        .{ .where = line_ids, .record = 0, .value = line_lock.Id.count },
+        .{ .where = line_ids, .record = 0, .value = story_line_ids.no_id - 1 },
+        .{ .where = line_ids, .record = 0, .value = second },
+        .{ .where = line_ids, .record = 1, .value = second },
+        .{ .where = line_ids, .record = 2, .value = first },
+    }, error.InvalidLineId);
+    const position = @backingInt(Section.line_ids);
+    for ([_]u32{ 1, messages - 1, messages + 1 }) |count| {
+        const fresh = try resized(arena, image, position, count);
+        try testing.expectError(error.InvalidCount, load(fresh));
+    }
+    // Without any it is the image of a story without a lock file.
+    const without = try load(try resized(arena, image, position, 0));
+    try testing.expectEqual(null, without.line_id(1));
+}
+
 test "the references', targets', paths', variable kinds' and keyed maps' faults" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -621,13 +655,15 @@ var fuzz_image_length: usize = 0;
 var rewritten_buffer: [64 * 1024 + sample_testing.mutations_max]u8 = undefined;
 var dump_buffer: [256 * 1024]u8 = undefined;
 
-/// The fault story's image, linked once: it has data, a path, a keyed map and a tag
-/// schema.
+/// The fault story's image, linked once: it has data, a path, a keyed map, a tag schema and
+/// line IDs.
 fn fuzz_image() ![]const u8 {
     if (fuzz_image_length == 0) {
         var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
         defer arena_state.deinit();
-        const image = try image_from(arena_state.allocator(), &entries_tagged);
+        const arena = arena_state.allocator();
+        const locked = try line_testing.with_lock(arena, &entries_tagged, null);
+        const image = try image_from(arena, locked);
         assert(image.len + sample_testing.mutations_max <= fuzz_image_buffer.len);
         @memcpy(fuzz_image_buffer[0..image.len], image);
         fuzz_image_length = image.len;

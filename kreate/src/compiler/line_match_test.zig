@@ -9,10 +9,8 @@ const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const line_lock = @import("line_lock.zig");
 const line_match = @import("line_match.zig");
-const memory_carver = @import("memory_carver.zig");
+const line_testing = @import("line_testing.zig");
 const story_files = @import("story_files.zig");
-const story_import = @import("story_import.zig");
-const story_link = @import("story_link.zig");
 const story_linked = @import("story_linked.zig");
 const translation_units = @import("translation_units.zig");
 
@@ -21,28 +19,8 @@ const Entry = story_files.Entry;
 const Id = line_lock.Id;
 const Lock = line_lock.Lock;
 const Units = translation_units.Units;
-const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
-
-/// The units of the story of `entries`, which links.
-fn units_of(arena: Allocator, entries: []const Entry) !Units {
-    const import_bytes: usize = @intCast(story_import.memory_bytes(entries));
-    const imported = try arena.create(story_import.Imported);
-    imported.* = story_import.import(entries, try arena.alignedAlloc(u8, alignment, import_bytes));
-    if (!imported.failed()) {
-        const link_bytes: usize = @intCast(story_link.memory_bytes(imported));
-        const linking = try arena.create(story_link.Linking);
-        linking.* = story_link.link(imported, try arena.alignedAlloc(u8, alignment, link_bytes));
-        if (linking.story) |*linked| {
-            const files = imported.listing.files;
-            return translation_units.collect(arena, files, linked, limits.translation_units_max);
-        }
-    }
-    var buffer: [4096]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
-    try imported.sink.write(&writer);
-    std.debug.print("the test story doesn't link:\n{s}", .{writer.buffered()});
-    return error.TestUnexpectedResult;
-}
+const bytes_of = line_testing.bytes_of;
+const units_of = line_testing.units_of;
 
 /// Matches `entries` with `versions`, and checks what holds of every match: the lock reads
 /// back as it was written, and a second run changes nothing.
@@ -63,12 +41,6 @@ fn matched(
     try testing.expectEqualStrings(bytes, try bytes_of(arena, &again.lock));
     try testing.expectEqualDeep(result.unit_ids, again.unit_ids);
     return .{ units.*, result };
-}
-
-fn bytes_of(arena: Allocator, lock: *const Lock) ![]const u8 {
-    var writer: std.Io.Writer.Allocating = .init(arena);
-    try line_lock.write(lock, &writer.writer);
-    return writer.written();
 }
 
 /// What a run told, then each live line: its ID, owner, place and text.

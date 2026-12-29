@@ -49,9 +49,11 @@ pub const story_dump = @import("story_dump.zig");
 pub const story_state_keys = @import("story_state_keys.zig");
 pub const line_lock = @import("line_lock.zig");
 pub const line_match = @import("line_match.zig");
+pub const story_line_ids = @import("story_line_ids.zig");
 pub const translation_units = @import("translation_units.zig");
 pub const memory_carver = @import("memory_carver.zig");
 /// The sample stories, for the tests of the modules that build on this one.
+pub const line_testing = @import("line_testing.zig");
 pub const sample_testing = @import("sample_testing.zig");
 
 comptime {
@@ -153,6 +155,8 @@ test {
     _ = @import("line_match_owners.zig");
     _ = @import("line_match_declarations.zig");
     _ = @import("line_match_test.zig");
+    _ = story_line_ids;
+    _ = @import("story_line_ids_test.zig");
     _ = translation_units;
     _ = @import("translation_data.zig");
     _ = @import("translation_declarations.zig");

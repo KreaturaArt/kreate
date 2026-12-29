@@ -3,10 +3,10 @@
 //! explicit stack; a script on its own brings the Ziggy files beside it.
 //!
 //! The walk skips what story_files.zig would drop (hidden files, `l10n/`, `tests/`, other
-//! kinds), and lists one level deeper, one file more and one byte more per file than the
-//! limits allow, so the import reports a story past a limit. Folders deeper still are an
-//! error. Listing and reading are apart, so a watcher lists often and reads rarely. All they
-//! return is allocated from `arena`, which the caller frees.
+//! kinds) but for the lock file of line IDs. It lists one level deeper, one file more and one
+//! byte more per file than the limits allow, so the import reports a story past a limit.
+//! Folders deeper still are an error. Listing and reading are apart, so a watcher lists often
+//! and reads rarely. All they return is allocated from `arena`, which the caller frees.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -83,15 +83,22 @@ pub const Source = struct {
 
     /// Every file of the story, at least one, in path order.
     pub fn list(source: Source, io: std.Io, arena: std.mem.Allocator) Error![]const Listed {
-        const files = if (source.script) |name|
+        var files = if (source.script) |name|
             try list_beside(io, arena, source.folder, name)
         else
             try list_folder(io, arena, source.folder);
         // A folder with other files alone is no story; one with scripts but no `story.krt`
         // is reported by the import.
-        if (files.len == 0) return error.NotAStory;
-        std.mem.sort(Listed, files, {}, path_less);
-        return files;
+        if (files.items.len == 0) return error.NotAStory;
+        const lock = story_files.lock_path;
+        if (stamp_of(io, source.folder, lock)) |stamp| {
+            try files.append(arena, .{ .path = lock, .stamp = stamp });
+        } else |failure| switch (failure) {
+            error.FileNotFound, error.NotDir => {},
+            else => return failure,
+        }
+        std.mem.sort(Listed, files.items, {}, path_less);
+        return files.items;
     }
 
     /// The bytes of the file listed at `path`, at most one past a story file's limit.
@@ -101,9 +108,11 @@ pub const Source = struct {
         arena: std.mem.Allocator,
         path: []const u8,
     ) Error![]const u8 {
-        assert(story_files.kind_of(path) != null);
+        const is_lock = story_files.is_lock(path);
+        assert(is_lock or story_files.kind_of(path) != null);
         const stat = try source.folder.statFile(io, path, .{});
-        const length: usize = @intCast(@min(stat.size, limits.file_bytes_max + 1));
+        const bytes_max: u32 = if (is_lock) limits.lock_file_bytes_max else limits.file_bytes_max;
+        const length: usize = @intCast(@min(stat.size, bytes_max + 1));
         const buffer = try arena.alloc(u8, length);
         const bytes = try source.folder.readFile(io, path, buffer);
         assert(bytes.len <= length);
@@ -116,7 +125,11 @@ fn path_less(_: void, left: Listed, right: Listed) bool {
 }
 
 /// Every story file under `root`, at most one past the limits.
-fn list_folder(io: std.Io, arena: std.mem.Allocator, root: Dir) Error![]Listed {
+fn list_folder(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    root: Dir,
+) Error!std.ArrayList(Listed) {
     var files: std.ArrayList(Listed) = .empty;
     var pending: core.BoundedStack([]const u8, folders_max) = .{};
     pending.push("") catch unreachable;
@@ -145,7 +158,7 @@ fn list_folder(io: std.Io, arena: std.mem.Allocator, root: Dir) Error![]Listed {
         }
     }
     assert(files.items.len <= limits.files_per_story_max + 1);
-    return files.items;
+    return files;
 }
 
 /// The script `name` in `folder` and the Ziggy files beside it; and the other scripts there
@@ -155,7 +168,7 @@ fn list_beside(
     arena: std.mem.Allocator,
     folder: Dir,
     name: []const u8,
-) Error![]Listed {
+) Error!std.ArrayList(Listed) {
     var files: std.ArrayList(Listed) = .empty;
     var others: std.ArrayList([]const u8) = .empty;
     var data_files: u32 = 0;
@@ -180,7 +193,7 @@ fn list_beside(
         }
     }
     assert(files.items.len >= 1 or data_files == 0);
-    return files.items;
+    return files;
 }
 
 fn stamp_of(io: std.Io, folder: Dir, name: []const u8) Error!Stamp {

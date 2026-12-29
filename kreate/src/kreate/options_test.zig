@@ -354,6 +354,51 @@ test "an offered option's path: its own, or its cue's and its title's stand-in" 
     try testing.expectEqualStrings(expected, text.written());
 }
 
+test "an offered option's path with a line ID keeps its key when its title is edited" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const line_testing = @import("compiler").line_testing;
+    const source =
+        \\area a
+        \\    cue stall
+        \\        do haggled ? Haggle
+        \\        do ? Leave
+        \\        do ? Leave
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const edited = try std.mem.replaceOwned(u8, arena, source, "do ? Leave", "do ? Go home");
+    var lock: ?[]const u8 = null;
+    var keys: [2][3]u64 = undefined;
+    for ([_][]const u8{ source, edited }, &keys) |script, *found| {
+        const entries = try line_testing.with_lock(
+            arena,
+            &.{.{ .path = "story.krt", .bytes = script }},
+            lock,
+        );
+        lock = line_testing.lock_of(entries);
+        const linked = try kreate_testing.link(arena, entries);
+        const story = try kreate_testing.story_of(arena, linked, .unbound);
+        try story.start(story.find_area("a").?, &.{}, &.{ .words = &.{} });
+        _ = try story.step();
+        var text: std.Io.Writer.Allocating = .init(arena);
+        for (story.offered(), found) |offered, *key| {
+            try story.write_option_path(offered.option, &text.writer);
+            try text.writer.writeAll("\n");
+            key.* = offered.key;
+        }
+        try testing.expectEqualStrings(
+            \\a.haggled
+            \\a.stall.~MZF3R
+            \\a.stall.~1P46H
+            \\
+        , text.written());
+    }
+    try testing.expectEqual(keys[0], keys[1]);
+}
+
 /// The keys of the menu that `source`'s area `a` stops at, in the menu's order.
 fn offered_keys(arena: std.mem.Allocator, source: []const u8) ![]const u64 {
     const story = try kreate_testing.story_from(arena, source, .unbound);

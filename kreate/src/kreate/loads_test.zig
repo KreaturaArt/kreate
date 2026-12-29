@@ -810,3 +810,114 @@ test "§8.6.3: 8 asks wait, one inside the other, and a use inside them all" {
     try expect_round_trip(source, binder, "a", picks[1..], &.{ 1, 0 });
     try expect_round_trip(source, binder, "a", &picks, &.{0});
 }
+
+/// A stall whose nested `ask`s wait in unnamed options' rows, with `question` for the title of
+/// the first.
+fn stall(comptime question: []const u8) []const u8 {
+    return
+    \\area market
+    \\    cue stall again
+    \\        | {@cycle: Hello / Hi}.
+    \\        ask
+    \\            do ? 
+    ++ question ++
+        \\
+        \\                | {@cycle: Ten / Nine} coins.
+        \\                ask
+        \\                    do ? Pay
+        \\                        | Paid.
+        \\                    do ? Pay
+        \\                        | Paid twice.
+        \\                    do again ? Haggle
+        \\                        | No.
+        \\                end ask
+        \\            do again ? Look
+        \\                | Fish.
+        \\        end ask
+        \\        go market
+        \\    end cue
+        \\end area
+        \\
+    ;
+}
+
+/// The entries of `source`, with the lock file a run writes after `before`.
+fn locked(arena: std.mem.Allocator, source: []const u8, before: ?[]const u8) ![]const Entry {
+    const entries = try arena.dupe(Entry, &.{.{ .path = "story.krt", .bytes = source }});
+    return compiler.line_testing.with_lock(arena, entries, before);
+}
+
+/// Loads `bytes` into a fresh story of `entries` without a loss.
+fn load_whole(
+    arena: std.mem.Allocator,
+    entries: []const Entry,
+    bytes: []const u8,
+) !*Story {
+    const linked = try kreate_testing.link(arena, entries);
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    var dropped: [4]Dropped = undefined;
+    const result = try story.load_state(bytes, &dropped);
+    try testing.expectEqual(0, result.dropped_count);
+    return story;
+}
+
+/// What `story` plays on with `picks`.
+fn played_on(arena: std.mem.Allocator, story: *Story, picks: []const u32) ![]const u8 {
+    var text: std.Io.Writer.Allocating = .init(arena);
+    try kreate_testing.play_on(story, &text.writer, picks);
+    return text.written();
+}
+
+test "§8.11.2: a save from before the first 'kreate lines' loads without a loss" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const source = comptime stall("What does it cost?");
+    const entries = try locked(arena, source, null);
+    // Up to the menu of the ask in an option's rows, with a history of each kind before it.
+    const runs = [_][]const u32{ &.{}, &.{2}, &.{1}, &.{ 1, 3 }, &.{ 2, 1, 1 }, &.{ 1, 2, 2 } };
+    for (runs) |before| {
+        const old = try kreate_testing.story_of(arena, try linked_from(arena, source), .unbound);
+        _ = try kreate_testing.transcript(arena, old, "market", before);
+        const bytes = try saved(arena, old);
+        const loaded = try load_whole(arena, entries, bytes);
+        // The next save has the line IDs, and loads as well.
+        const next = try saved(arena, loaded);
+        try testing.expect(!std.mem.eql(u8, bytes, next));
+        const again = try load_whole(arena, entries, next);
+        try testing.expectEqualSlices(u8, next, try saved(arena, again));
+        const after = [_]u32{ 1, 1, 1, 1 };
+        const expected = try played_on(arena, old, &after);
+        try testing.expectEqualStrings(expected, try played_on(arena, loaded, &after));
+        try testing.expectEqualStrings(expected, try played_on(arena, again, &after));
+    }
+}
+
+test "§8.11.2: a title edited before 'kreate lines' ran again keeps its option's save" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const first = try locked(arena, comptime stall("What does it cost?"), null);
+    const lock = compiler.line_testing.lock_of(first);
+    const edited = try locked(arena, comptime stall("How much is it?"), lock);
+    const old = try kreate_testing.story_of(
+        arena,
+        try kreate_testing.link(arena, first),
+        .unbound,
+    );
+    _ = try kreate_testing.transcript(arena, old, "market", &.{1});
+    const bytes = try saved(arena, old);
+    const loaded = try load_whole(arena, edited, bytes);
+    try testing.expectEqualSlices(u8, bytes, try saved(arena, loaded));
+    const after = [_]u32{1};
+    try testing.expectEqualStrings(
+        \\= menu
+        \\  1. Pay
+        \\  2. Pay
+        \\  3. Haggle
+        \\> 1
+        \\Paid.
+        \\= ran out in market
+        \\
+    , try played_on(arena, loaded, &after));
+}

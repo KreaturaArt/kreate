@@ -13,6 +13,8 @@ pub const observer = @import("observer.zig");
 pub const Value = runtime.values.Value;
 pub const Heap = runtime.values.Heap;
 pub const Linked = compiler.story_linked.Linked;
+/// What a line's `line_id` is, for the name of its voice take (§10.4).
+pub const LineId = compiler.line_lock.Id;
 pub const File = link_module.File;
 pub const Linking = link_module.Linking;
 pub const link = link_module.link;

@@ -74,6 +74,17 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     try unit_dump_tables.write(linked, writer);
 }
 
+/// Each message's line ID, for a story with a lock file.
+fn write_line_ids(linked: *const Linked, writer: *Writer) Writer.Error!void {
+    if (linked.line_ids.len == 0) return;
+    assert(linked.line_ids.len == linked.tables.messages.len);
+    try writer.writeAll("line IDs\n");
+    for (0..linked.line_ids.len) |message| {
+        const id = linked.line_id(@intCast(message)) orelse continue;
+        try writer.print("  message {d} {s}\n", .{ message, id.text() });
+    }
+}
+
 /// Each typed parameter's declaration and type.
 fn write_parameter_types(linked: *const Linked, writer: *Writer) Writer.Error!void {
     assert(linked.parameter_types.len == linked.tree.declarations.len);
@@ -108,6 +119,7 @@ fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
     } else {
         try writer.writeAll("start area none\n");
     }
+    try write_line_ids(linked, writer);
     if (linked.languages.len == 0) return;
     try writer.writeAll("languages");
     for (linked.languages) |*code| try writer.print(" {s}", .{code.text()});

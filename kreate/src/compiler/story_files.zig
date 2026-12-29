@@ -4,7 +4,7 @@
 //!
 //! A story is a folder whose root holds `story.krt`, or one script with the Ziggy files beside
 //! it. Hidden files, `l10n/` and `tests/` folders and files of other kinds are not the story's,
-//! so a caller may give every file of a folder.
+//! but for the lock file of line IDs, so a caller may give every file of a folder.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -12,6 +12,7 @@ const core = @import("core");
 const limits = core.limits;
 const unit_module = @import("unit.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
+const story_templates = @import("story_templates.zig");
 
 const Sink = story_diagnostics.Sink;
 
@@ -47,12 +48,16 @@ pub const Listing = struct {
     shape: Shape,
     /// The story's files, sorted by path.
     files: []const File,
+    /// The bytes of the lock file of line IDs (spec §3.7.4), which is none of `files`, or null.
+    lock: ?[]const u8,
     /// Whether its layout or a limit broke a rule: such a story doesn't link.
     failed: bool,
 };
 
 /// The tool files that are Ziggy documents (spec §3.7): not data files.
 const tool_documents = [_][]const u8{ "story.ziggy", "cast.ziggy" };
+/// Where the lock file stands in a story (line_lock.zig).
+pub const lock_path = story_templates.lines.path;
 const root_scripts = [_][]const u8{ "story.krt", "story.kreate" };
 
 /// The story's files among `entries`, into `files`, which is at least as long. Each path is
@@ -61,8 +66,10 @@ pub fn list(entries: []const Entry, files: []File, sink: *Sink) Listing {
     assert(files.len >= entries.len);
     const total_before = sink.total();
     var count: u32 = 0;
+    var lock: ?[]const u8 = null;
     for (entries) |entry| {
         assert_story_path(entry.path);
+        if (is_lock(entry.path)) lock = entry.bytes;
         const kind = kind_of(entry.path) orelse continue;
         files[count] = .{ .path = entry.path, .bytes = entry.bytes, .kind = kind };
         count += 1;
@@ -79,7 +86,26 @@ pub fn list(entries: []const Entry, files: []File, sink: *Sink) Listing {
         .folder => check_folder(sorted, sink),
         .single_file => check_single_file(sorted, sink),
     }
-    return .{ .shape = shape, .files = sorted, .failed = sink.total() > total_before };
+    if (lock) |bytes| {
+        if (bytes.len > limits.lock_file_bytes_max) {
+            const message = std.fmt.comptimePrint("a lock file is at most {d} bytes long", .{
+                limits.lock_file_bytes_max,
+            });
+            sink.add(lock_path, .limit, null, message);
+        }
+    }
+    return .{
+        .shape = shape,
+        .files = sorted,
+        .lock = lock,
+        .failed = sink.total() > total_before,
+    };
+}
+
+/// Whether the file at `path` is the lock file of line IDs, the one file of `l10n/` that the
+/// link reads.
+pub fn is_lock(path: []const u8) bool {
+    return std.mem.eql(u8, path, lock_path);
 }
 
 fn path_less(_: void, a: File, b: File) bool {

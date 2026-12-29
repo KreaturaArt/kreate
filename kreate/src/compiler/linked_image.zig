@@ -54,7 +54,8 @@ pub const magic = "KREATEST";
 /// state's order. 8: the start area. 9: a parameter's type may be `int`, `float`, `bool`
 /// or `text`. 10: the tag schema.
 /// 11: the languages. 12: a message's owner (unit format 22).
-pub const format_version: u32 = 12;
+/// 13: the line IDs.
+pub const format_version: u32 = 13;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -120,6 +121,8 @@ pub const Fault = unit_image_tables.Fault || error{
     InvalidStateOrder,
     /// A code that isn't a language kreate has the data of, or is there twice.
     InvalidLanguage,
+    /// A number that is no line ID's, or an ID that two messages have.
+    InvalidLineId,
 };
 
 const Header = extern struct {
@@ -204,11 +207,12 @@ pub const Section = enum {
     start_area,
     tag_schema,
     languages,
+    line_ids,
 
     fn Element(comptime section: Section) type {
         return switch (section) {
             .string_bytes, .path_bytes, .data_bytes, .variable_kinds, .function_kinds => u8,
-            .string_ends, .string_slots, .targets, .start_area => u32,
+            .string_ends, .string_slots, .targets, .start_area, .line_ids => u32,
             .files => ImageFile,
             .folders => ImageFolder,
             .declarations => ImageDeclaration,
@@ -336,6 +340,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .start_area => @intCast(linked.start_area.len),
             .tag_schema => @intFromBool(linked.documents.tag_schema != null),
             .languages => @intCast(linked.languages.len),
+            .line_ids => @intCast(linked.line_ids.len),
         };
     }
     inline for (unit_tables.tables, base_sections_count..) |table, index| {
@@ -409,6 +414,7 @@ fn write_section(
         .state_order => std.mem.sliceAsBytes(linked.state_order),
         .start_area => std.mem.sliceAsBytes(linked.start_area),
         .languages => std.mem.sliceAsBytes(linked.languages),
+        .line_ids => std.mem.sliceAsBytes(linked.line_ids),
         .path_bytes => {
             for (linked.files) |file| try writer.writeAll(file.path);
             for (tree.folders) |folder| try writer.writeAll(folder.path);
@@ -625,6 +631,8 @@ const LoadBuffers = struct {
     tag_schema: ?kreate_data.schema.Buffers,
     /// `load`'s: a bit per state entry, set once its entry is seen.
     state_seen: []u64,
+    /// `load`'s: the line IDs sorted, to find one that is there twice.
+    line_ids_sorted: []u32,
 
     fn carve(
         carver: *Carver,
@@ -653,6 +661,7 @@ const LoadBuffers = struct {
             carver.take(unit_module.Declaration, layout.count(.declarations));
         buffers.data = carver.take(story_data.Buffers, layout.count(.data_files));
         buffers.state_seen = carver.take(u64, layout.count(.state_order) / 64 + 1);
+        buffers.line_ids_sorted = carver.take(u32, layout.count(.line_ids));
         for (data_files, 0..) |data_file, index| {
             const bytes = @max(data_file.schema_bytes.count, data_file.document_bytes.count);
             const file_buffers: story_data.Buffers = .carve(carver, bytes);
@@ -729,6 +738,8 @@ fn check_counts(layout: *const Layout) Fault!void {
         .start_area = layout.count(.start_area),
         .tag_schema = layout.count(.tag_schema),
         .languages = layout.count(.languages),
+        .line_ids = layout.count(.line_ids),
+        .messages = layout.table_count(.messages),
         .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
         .areas = layout.table_count(.areas),
@@ -793,6 +804,8 @@ fn load_as(
         try expect(trust, linked_image_checks.check_state_order(&linked, buffers.state_seen));
         try expect(trust, linked_image_checks.check_start_area(&linked));
         try expect(trust, linked_image_checks.check_languages(&linked));
+        const line_ids = linked_image_checks.check_line_ids(&linked, buffers.line_ids_sorted);
+        try expect(trust, line_ids);
     }
     return linked;
 }
@@ -954,6 +967,7 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
         .state_order = elements(buffers, .state_order),
         .start_area = elements(buffers, .start_area),
         .languages = elements(buffers, .languages),
+        .line_ids = elements(buffers, .line_ids),
         .documents = .{
             .reads = buffers.reads,
             .keyed_maps = elements(buffers, .keyed_maps),

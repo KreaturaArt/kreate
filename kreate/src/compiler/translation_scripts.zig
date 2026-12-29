@@ -186,7 +186,7 @@ const Script = struct {
                 const field = story_tags.translated_field(schema, written) orelse return null;
                 length_max = schema.members[field].marker.limit;
                 notes = try notes_of_field(script.arena, schema, schema.members[field].doc);
-                source = value_of_tag(written);
+                source = story_tags.value_of(written);
                 break :kind .tag;
             },
         };
@@ -266,7 +266,7 @@ const Script = struct {
             const text = script.line_text_of(item);
             const colon = std.mem.indexOfScalar(u8, text, ':') orelse continue;
             if (!std.mem.eql(u8, std.mem.trim(u8, text[0..colon], " "), length_key)) continue;
-            const limit = std.fmt.parseInt(u32, value_of_tag(text), 10) catch continue;
+            const limit = std.fmt.parseInt(u32, story_tags.value_of(text), 10) catch continue;
             length_max = if (length_max == 0) limit else @min(length_max, limit);
         }
         return length_max;
@@ -489,12 +489,6 @@ const Script = struct {
 
 fn order_offsets(offset: u32, start: u32) std.math.Order {
     return std.math.order(offset, start);
-}
-
-/// The text after a tag's key and `:`.
-fn value_of_tag(written: []const u8) []const u8 {
-    const colon = std.mem.indexOfScalar(u8, written, ':').?;
-    return std.mem.trim(u8, written[colon + 1 ..], " ");
 }
 
 /// Fills each node's parent, its first and last token, and each line token's node. A node's

@@ -18,6 +18,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const limits = @import("core").limits;
+const line_lock = @import("line_lock.zig");
 const story_files = @import("story_files.zig");
 const story_linked = @import("story_linked.zig");
 const story_cue_table = @import("story_cue_table.zig");
@@ -114,17 +115,7 @@ pub const Units = struct {
     }
 };
 
-/// What a lock file keeps of a unit's text, to tell whether it changed (spec §10.2.1): the low
-/// 32 bits of its Wyhash with seed 0, a zero byte between two forms.
-pub fn fingerprint_of(forms: []const []const u8) u32 {
-    assert(forms.len > 0);
-    var hasher: std.hash.Wyhash = .init(0);
-    for (forms, 0..) |form, index| {
-        if (index > 0) hasher.update(&.{0});
-        hasher.update(form);
-    }
-    return @truncate(hasher.final());
-}
+pub const fingerprint_of = line_lock.fingerprint_of;
 
 pub const Error = Allocator.Error || error{TooManyUnits};
 

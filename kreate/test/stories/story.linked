@@ -580,8 +580,8 @@ state order 122
   3 cue 8
   4 cue 9
   5 option 18
-  6 option 19
-  7 option 17
+  6 option 17
+  7 option 19
   8 area 1
   9 cue 2
   10 option 1
@@ -592,21 +592,21 @@ state order 122
   15 cue 13
   16 option 26
   17 site 2
-  18 option 28
+  18 option 27
   19 option 29
-  20 option 27
+  20 option 28
   21 area 3
   22 option 7
   23 option 6
   24 option 9
   25 cue 6
   26 option 8
-  27 option 11
-  28 option 12
-  29 option 13
-  30 option 5
-  31 option 4
-  32 option 3
+  27 option 12
+  28 option 4
+  29 option 5
+  30 option 3
+  31 option 13
+  32 option 11
   33 option 10
   34 cue 5
   35 cue 4
@@ -620,13 +620,13 @@ state order 122
   43 area 9
   44 cue 14
   45 option 32
-  46 option 30
-  47 option 31
+  46 option 31
+  47 option 30
   48 area 4
   49 cue 7
   50 option 14
-  51 option 16
-  52 option 15
+  51 option 15
+  52 option 16
   53 area 7
   54 cue 12
   55 site 1
@@ -636,8 +636,8 @@ state order 122
   59 option 20
   60 cue 10
   61 option 22
-  62 option 23
-  63 option 21
+  62 option 21
+  63 option 23
   64 area 10
   65 cue 15
   66 variable 1
@@ -649,10 +649,10 @@ state order 122
   72 area 11
   73 option 36
   74 cue 17
-  75 option 34
-  76 option 37
-  77 option 38
-  78 option 33
+  75 option 37
+  76 option 38
+  77 option 33
+  78 option 34
   79 option 35
   80 cue 16
   81 variable 2
@@ -697,6 +697,192 @@ state order 122
   120 option 47
   121 cue 24
 start area none
+line IDs
+  message 0 9700W
+  message 1 3QFX0
+  message 2 YGRR5
+  message 3 40H0P
+  message 4 ZG31M
+  message 5 F47EP
+  message 6 K063S
+  message 7 XEY01
+  message 8 725PW
+  message 9 4B1PM
+  message 10 R8F3N
+  message 11 TS9PY
+  message 12 EKHQG
+  message 13 63RTR
+  message 14 PZ57R
+  message 15 KMPT7
+  message 16 WHA5X
+  message 17 BXVCZ
+  message 18 H219B
+  message 19 2Z6VC
+  message 20 P4MQ2
+  message 21 KBC41
+  message 22 NG05E
+  message 23 ZEEKV
+  message 24 98PTW
+  message 25 7GGRE
+  message 26 PWMTY
+  message 27 9YP3P
+  message 28 A6ZVS
+  message 29 ZKXR3
+  message 30 P9RQ2
+  message 31 RNXK1
+  message 32 AN1M2
+  message 33 NP7V6
+  message 34 BKCJB
+  message 35 WDHXS
+  message 36 QFVFA
+  message 37 VJ2D8
+  message 38 4NE4Z
+  message 39 BSP2S
+  message 40 TT9VK
+  message 41 0C1NZ
+  message 43 9VN37
+  message 44 CA4KD
+  message 45 SG0ZF
+  message 46 XC87J
+  message 47 1DNXN
+  message 48 4H2HQ
+  message 49 K6FVK
+  message 50 1TJ72
+  message 51 2FPX3
+  message 52 G6WYD
+  message 53 NWY5F
+  message 54 BYMEQ
+  message 55 ZSBBB
+  message 56 SQPYX
+  message 57 2XQDW
+  message 58 KCGP6
+  message 59 R8A4D
+  message 60 X4DST
+  message 61 R2BZW
+  message 62 91D9E
+  message 63 ER599
+  message 64 8P0PP
+  message 65 44VKN
+  message 66 V911S
+  message 67 WJ2N7
+  message 68 R8T5M
+  message 69 9Q82A
+  message 70 161HF
+  message 71 TTVDS
+  message 72 Y8SJF
+  message 73 6VDEY
+  message 74 GRX78
+  message 75 YJSCT
+  message 76 M7982
+  message 77 SQF78
+  message 78 D3XWJ
+  message 79 JDAEB
+  message 80 2GRTA
+  message 81 HAXF4
+  message 82 3FPGF
+  message 83 R8C6P
+  message 84 5Y82J
+  message 85 7X3GQ
+  message 86 QNHHD
+  message 87 G1JNH
+  message 88 DBTGF
+  message 89 X6QZ8
+  message 90 XBX5K
+  message 91 JBVCG
+  message 92 REMKD
+  message 93 DJKXF
+  message 94 X4J6Z
+  message 95 HGP96
+  message 96 MVR2T
+  message 97 Z9JDQ
+  message 98 7CWH2
+  message 99 ZTRE2
+  message 100 GNKDP
+  message 101 ABBY1
+  message 102 J7QRZ
+  message 103 9GK5K
+  message 104 60G5H
+  message 105 2GHCT
+  message 106 AVJA2
+  message 107 GJSW6
+  message 108 WVEQK
+  message 109 NCXYY
+  message 110 HHR79
+  message 111 8JJB6
+  message 112 QW8Q2
+  message 113 G92X5
+  message 114 YAPGE
+  message 115 QZ41V
+  message 116 QH3NW
+  message 117 YF45R
+  message 118 XVCQB
+  message 119 TXHBB
+  message 120 931WW
+  message 121 BYD70
+  message 122 9E1BG
+  message 123 DYSGJ
+  message 124 RPC2Y
+  message 125 EHSAV
+  message 126 QD3CB
+  message 127 7QM8B
+  message 128 B27V7
+  message 129 54G1Y
+  message 130 AKBXN
+  message 131 TBG06
+  message 132 3EGSE
+  message 133 846WH
+  message 134 D02D1
+  message 135 BPXGC
+  message 136 NQGNM
+  message 137 9QHZN
+  message 138 9T1JP
+  message 139 HSM6C
+  message 140 A6K5Q
+  message 141 KP29C
+  message 142 9AK9Y
+  message 143 YE35P
+  message 144 T4WQ9
+  message 145 FKDQM
+  message 146 B6H6R
+  message 147 X7S9M
+  message 148 MN31Z
+  message 149 AFYY8
+  message 150 250HV
+  message 151 2Y030
+  message 152 KQTEQ
+  message 153 016N0
+  message 154 2YC9W
+  message 155 QMRQC
+  message 156 YPEZD
+  message 157 K72YX
+  message 158 PJ0SM
+  message 159 S7VD2
+  message 160 0N872
+  message 161 3VCSC
+  message 162 KWYMV
+  message 163 8DPM3
+  message 164 31F1R
+  message 165 S3KA7
+  message 166 NWXFE
+  message 167 H0D3A
+  message 168 VVBG0
+  message 169 WKW07
+  message 170 1WY2P
+  message 171 P1478
+  message 172 YPP1D
+  message 173 734AE
+  message 174 WS4EX
+  message 175 SV9HG
+  message 176 M9EFR
+  message 177 Q2PZK
+  message 178 W1XBN
+  message 179 YR2Z6
+  message 180 D08ZH
+  message 181 TC829
+  message 182 S9GXK
+  message 183 R5V35
+  message 184 AHP92
+  message 185 8VJCK
 variables 6
   0 decl 4 "permit_feud" value code 0+1
   1 decl 64 "trust" value code 248+1

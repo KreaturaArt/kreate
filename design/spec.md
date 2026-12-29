@@ -1649,7 +1649,9 @@ end area
 2. Each waiting ask is saved as the path of the cue or option that holds it and the ordinal of the
    `ask` among that body's `ask` rows (`market.standoff.face_off, ask 1`), never a row index. An
    unnamed option's path uses its title's line ID (§10.2); a fallback uses its cue's path and its
-   place among the cue's fallbacks. The offered menu is rebuilt, not saved: it is the one the
+   place among the cue's fallbacks. A title without a line ID has a stand-in made from its cue's
+   path and its text, and a save written with it still loads once `kreate lines` gave the title its
+   ID, if both are unchanged. The offered menu is rebuilt, not saved: it is the one the
    state gives, which a bark or a `set_value` while it waits collects live too (§8.8.7). A cue's
    own menu is saved as the cue's path with the paths of the side cues that joined it (§8.5.4), and
    so is the cue a side cue joined while the side cue's rows wait.
@@ -1905,10 +1907,12 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    new path with its handle; one that is gone stays, retired. For every data file that has a
    language overlay, it keeps a fingerprint per source entry (`sources`), which marks grammar
    units fuzzy (§10.1.7).
-6. `kreate lines` must run before every commit that touches text. It prints what it did:
-   the owners that moved, a line per ID that isn't as it was (`K7Q2M changed ·
-   market.wren_stall.hello at market/wren.krt:12:5`, or `new`, or `retired`), and the handles that
-   changed; a story's first run prints only how many IDs there are. A second run changes nothing. An edit can be marked as needing no new
+6. `kreate lines` must run before every commit that touches text. It prints what it did: the owners
+   that moved, a line per ID that isn't as it was (`K7Q2M changed · market.wren_stall.hello at
+   market/wren.krt:12:5`, or `new`, or `retired`), and the handles that changed; a story's first
+   run prints only how many IDs there are. Then come the unnamed options whose path changed with
+   their title's ID or their cue, with the path and the key before and after, for a game that
+   recorded one (§11.1.1). A second run changes nothing. An edit can be marked as needing no new
    translation (`kreate lines --minor K7Q2M`): the entry keeps the fingerprints of the older texts
    that still count. That is said in the run that takes up the edit, so `kreate lines --check`,
    which prints the same and writes nothing, comes first and shows the IDs. A script alone has its
@@ -1996,9 +2000,10 @@ diagnostic can always quote it.
    not, or null if that menu doesn't offer it. The path is the one a save uses (§8.11.2), so a key
    stays the same while the rest of the story is edited. A named option keeps it when its title is
    reworded or it moves to another cue of its area, and loses it when it or its area is renamed or
-   it moves to another area. An unnamed option keeps it while its cue's path and its title as
-   written stay, and, if its cue has several of that title, its place among them; once titles have
-   line IDs (§10.2) it keeps it when the title is reworded too. `would_play(area, settings)` works
+   it moves to another area. An unnamed option whose title has a line ID (§10.2) keeps it while its
+   cue's path stays, also when the title is reworded. Without one it keeps it while its title as
+   written stays too, and, if its cue has several of that title, its place among them; so it changes
+   once when `kreate lines` first runs, which prints the old and the new. `would_play(area, settings)` works
    out a trial run (§8.7.3) and tells whether the area would play a cue: a game that picks events
    itself, by weights in its data, starts only an area that would play.
 2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,

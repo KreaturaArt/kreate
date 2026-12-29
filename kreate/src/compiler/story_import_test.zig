@@ -30,6 +30,7 @@ fn summary(entries: []const Entry) ![]const u8 {
     var writer: std.Io.Writer = .fixed(&summary_buffer);
     try writer.print("{t}\n", .{imported.listing.shape});
     for (imported.listing.files) |file| try writer.print("{t} {s}\n", .{ file.kind, file.path });
+    if (imported.listing.lock) |bytes| try writer.print("lock {d} bytes\n", .{bytes.len});
     for (imported.units, 0..) |image, index| {
         const unit = imported.unit(@intCast(index));
         assert(std.mem.eql(u8, unit.path_text(), imported.listing.files[image.file].path));
@@ -44,13 +45,17 @@ fn expect_summary(entries: []const Entry, expected: []const u8) !void {
     try testing.expectEqualStrings(expected, try summary(entries));
 }
 
-test "a folder story holds its scripts and Ziggy files, and none of l10n, tests or others" {
+test "a folder story holds its scripts, Ziggy files and lock file, and none of the others" {
     try expect_summary(&.{
         .{ .path = "story.krt", .bytes = "var a = 1\n" },
         .{ .path = "market/market.krt", .bytes = "var b = 1\n" },
         .{ .path = "cards.ziggy", .bytes = "{}" },
         .{ .path = "cards.ziggy-schema", .bytes = "$ = any" },
         .{ .path = "l10n/de/cards.ziggy", .bytes = "{}" },
+        .{ .path = "l10n/de/lines.ziggy", .bytes = "{}" },
+        .{ .path = "l10n/lines.ziggy", .bytes = ".lines = []" },
+        .{ .path = "l10n/lines.ziggy-schema", .bytes = "" },
+        .{ .path = "market/l10n/lines.ziggy", .bytes = "" },
         .{ .path = "tests/a.krtest", .bytes = "" },
         .{ .path = "market/tests/b.krt", .bytes = "" },
         .{ .path = ".git/config", .bytes = "" },
@@ -64,6 +69,7 @@ test "a folder story holds its scripts and Ziggy files, and none of l10n, tests 
         \\script harbour/pip.kreate
         \\script market/market.krt
         \\script story.krt
+        \\lock 11 bytes
         \\unit harbour/pip.kreate
         \\unit market/market.krt
         \\unit story.krt
@@ -76,11 +82,13 @@ test "a single-file story is one script, with the Ziggy files beside it" {
         .{ .path = "ferry.krt", .bytes = "# title: Ferry\nvar a = 1\n" },
         .{ .path = "rooms.ziggy", .bytes = "{}" },
         .{ .path = "rooms.ziggy-schema", .bytes = "$ = any" },
+        .{ .path = "l10n/lines.ziggy", .bytes = "" },
     },
         \\single_file
         \\script ferry.krt
         \\document rooms.ziggy
         \\schema rooms.ziggy-schema
+        \\lock 0 bytes
         \\unit ferry.krt
         \\
     );
@@ -372,6 +380,41 @@ test "a script alone in the walk brings only the Ziggy files beside it" {
     try testing.expectEqual(1, entries.len);
     const not_a_story = story_walk.walk(testing.io, arena, samples, "README.md");
     try testing.expectError(error.NotAStory, not_a_story);
+}
+
+test "the walk brings a story's lock file, a folder's or a script's" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var temporary = testing.tmpDir(.{ .iterate = true });
+    defer temporary.cleanup();
+    const io = testing.io;
+    const lock = "the lock file";
+    try temporary.dir.createDirPath(io, "folder/l10n/de");
+    try temporary.dir.createDirPath(io, "alone/l10n");
+    const files = [_]Entry{
+        .{ .path = "folder/story.krt", .bytes = "" },
+        .{ .path = "folder/l10n/de/cards.ziggy", .bytes = "{}" },
+        .{ .path = "folder/l10n/lines.ziggy", .bytes = lock },
+        .{ .path = "folder/l10n/lines.ziggy-schema", .bytes = "" },
+        .{ .path = "alone/whale.krt", .bytes = "" },
+        .{ .path = "alone/l10n/lines.ziggy", .bytes = lock },
+    };
+    for (files) |file| {
+        try temporary.dir.writeFile(io, .{ .sub_path = file.path, .data = file.bytes });
+    }
+    const stories = [_]struct { []const u8, []const u8 }{
+        .{ "folder", "story.krt" },
+        .{ "alone/whale.krt", "whale.krt" },
+    };
+    for (stories) |story| {
+        const path, const script = story;
+        const entries = try story_walk.walk(io, arena, temporary.dir, path);
+        try testing.expectEqual(2, entries.len);
+        try testing.expectEqualStrings(story_files.lock_path, entries[0].path);
+        try testing.expectEqualStrings(lock, entries[0].bytes);
+        try testing.expectEqualStrings(script, entries[1].path);
+    }
 }
 
 test "the walk refuses a folder without a story file" {

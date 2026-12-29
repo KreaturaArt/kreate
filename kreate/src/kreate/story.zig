@@ -680,8 +680,8 @@ pub const Story = struct {
     }
 
     /// Writes the path of the option of record `option` (§11.1.1): a named option's own, an
-    /// unnamed one's its cue's and its title's stand-in, a fallback's its cue's and its
-    /// place, as a save keys it (§8.11.2).
+    /// unnamed one's its cue's and its title's line ID, or the stand-in for one, a fallback's
+    /// its cue's and its place, as a save keys it (§8.11.2).
     pub fn write_option_path(
         story: *const Story,
         option: u32,
@@ -698,8 +698,7 @@ pub const Story = struct {
         var writer: std.Io.Writer = .fixed(&buffer);
         // A key fits `key_bytes_max`.
         story.write_option_path(option, &writer) catch unreachable;
-        assert(writer.end > 0);
-        return std.hash.Wyhash.hash(0, writer.buffered());
+        return compiler.story_state_keys.hash_of(writer.buffered());
     }
 
     /// Writes the key of state entry `entry` (§8.11.1).
@@ -708,10 +707,7 @@ pub const Story = struct {
         entry: compiler.story_state_keys.Entry,
         writer: *std.Io.Writer,
     ) std.Io.Writer.Error!void {
-        const linked = story.linked;
-        const owners = &story.places.owners;
-        const keys = compiler.story_state_keys;
-        return keys.write_key(&linked.tree, &linked.tables, owners, entry, writer);
+        return story.linked.state_keys(&story.places.owners).write_key(entry, writer);
     }
 
     /// The variable record at `path`: each name but the last is a folder, an area or a

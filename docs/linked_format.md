@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 12
+## Format, version 13
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 12 |
+| 8 | format version | 13 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 49 |
+| 16 | sections count | 50 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -81,7 +81,8 @@ the last section's padding.
 | 22 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
 | 23 | tag schema: its bytes, a range of the data bytes, none or one | range | 8 |
 | 24 | languages: each language's code, then zeros | 12 bytes | 12 |
-| 25–48 | the structure tables, in `unit_tables.Table` order | record | |
+| 25 | line IDs: one for each message, or none at all | u32 | 4 |
+| 26–49 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -117,9 +118,10 @@ indices (`docs/unit_format.md`).
   key's bytes: the order of a save's entries (spec §8.11.1), worked out by the link so a save
   sorts nothing. A key names no file (`story_state_keys.zig`):
   - a variable, an area, a cue or a named option: its path, `market.square.quarrel`;
-  - an unnamed option with a title: its cue's path, `.~`, and 16 hex digits of Wyhash, seed
-    0, over the cue's path, a zero byte and the title as written (a stand-in for its line ID
-    until line IDs exist); `, 2`, `, 3` for a second or third with the same title;
+  - an unnamed option with a title: its cue's path, `.~` and its title's line ID,
+    `market.square.greet.~K7Q2M`. A title without one has a stand-in, 16 hex digits of Wyhash,
+    seed 0, over the cue's path, a zero byte and the title as written, with `, 2`, `, 3` for a
+    second or third option of the cue with the same title;
   - a fallback: its cue's path and `, fallback N`, its place among the cue's fallbacks;
   - a variation site: its holder's path and `, vary N`, its place among the holder's sites.
 - **Variable and function kinds.** The type the link worked out from each variable's
@@ -140,6 +142,10 @@ indices (`docs/unit_format.md`).
 - **Languages.** The manifest's `languages` (spec §3.7.1), the source language first, or none
   for a story that names none, which is in English. Each code is one that
   `core.Language.find` knows, and none is there twice.
+- **Line IDs.** Each message's line ID (spec §10.2), as the link found it in the story's lock
+  file (`story_line_ids.zig`), the number its five base-32 digits write, or `none` for a message
+  the file doesn't have and for one that isn't translated. A story without a lock file has an
+  empty section.
 
 **Targets.** A target is a u32. Its low 28 bits are an index and its high 4 bits a kind:
 
@@ -184,8 +190,8 @@ same tables:
 2. The counts (`InvalidCount`):
    - the limits of spec §13.1 the runtime's buffers rely on: files, folders, data files,
      keyed maps, variables, areas, enums, characters and actors;
-   - a target for each reference, a kind for each variable and function, and one start
-     area and one tag schema at most;
+   - a target for each reference, a kind for each variable and function, a line ID for each
+     message or none at all, and one start area and one tag schema at most;
    - at least one string, file and folder.
 
    Then each data file's and the tag schema's bytes, inside the data bytes and at most 1 MiB
@@ -217,7 +223,8 @@ same tables:
    - the state order: every entry once, each of a kind and of a record in its table
      (`InvalidStateOrder`). Its sorting is the link's, trusted;
    - the start area, an area's record (`InvalidTarget`);
-   - the languages: each one kreate has the data of, and once (`InvalidLanguage`).
+   - the languages: each one kreate has the data of, and once (`InvalidLanguage`);
+   - the line IDs: each a number five digits write, and once (`InvalidLineId`).
 6. The structure tables, as a unit's are (`unit_image_tables.check_with`), through the story
    as one unit. An operand that names a target must be one that a form its opcode takes
    names (`InvalidCode`).
@@ -267,7 +274,7 @@ give: a name for every two bytes of data. Once the story links, `story_tree.comp
 each into the fewest slots that keep it at most half full. Format 1 kept the tree's tables, and
 they were most of a data story's image (cabin's was 178 KiB). `00_showcase` uses every
 construct in 2 KiB and costs most per byte. A story with data costs most to load, since its
-data is read again. The fixed part is the 24-byte header and the 384-byte section table.
+data is read again. The fixed part is the 24-byte header and the 400-byte section table.
 
 ## Changing the format
 

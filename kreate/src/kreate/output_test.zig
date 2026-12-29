@@ -4,12 +4,14 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
+const compiler = @import("compiler");
 const core = @import("core");
 const story_module = @import("story.zig");
 const output_module = @import("output.zig");
 const environment_module = @import("environment.zig");
 const kreate_testing = @import("testing.zig");
 
+const Entry = compiler.story_files.Entry;
 const Story = story_module.Story;
 const Output = output_module.Output;
 const Environment = environment_module.Environment;
@@ -21,7 +23,7 @@ var output_memory: [256 * 1024]u8 align(8) = undefined;
 /// meets.
 fn printed(arena: std.mem.Allocator, source: []const u8) ![]const u8 {
     const story = try kreate_testing.story_from(arena, source, .unbound);
-    var carver: @import("compiler").memory_carver.Carver = .init(&output_memory);
+    var carver: compiler.memory_carver.Carver = .init(&output_memory);
     var output: Output = .carve(&carver);
     var environment: Environment = .{ .story = story, .stream = &story.state.streams[0] };
     const tables = &story.linked.tables;
@@ -70,6 +72,52 @@ test "lines are trimmed, runs of spaces become one, and an empty line goes with 
         \\Kept. #kept
         \\
     );
+}
+
+test "§10.4: a printed line has its line ID, a title too; none without a lock file" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const line_testing = compiler.line_testing;
+    const unlocked = [_]Entry{.{ .path = "story.krt", .bytes =
+        \\area a
+        \\    cue c
+        \\        | A gull.
+        \\        | A \
+        \\        | heron.
+        \\        do ? Go
+        \\    end cue
+        \\end area
+        \\
+    }};
+    const locked = try line_testing.with_lock(arena, &unlocked, null);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    for ([_][]const Entry{ &unlocked, locked }) |entries| {
+        const linked = try kreate_testing.link(arena, entries);
+        const story = try kreate_testing.story_of(arena, linked, .unbound);
+        try story.start(story.find_area("a").?, &.{}, &.{ .words = &.{} });
+        _ = try story.step();
+        const output = &story.run.output;
+        for (output.lines[0..output.lines_count]) |line| {
+            const id = if (line.line_id) |*it| it.text() else "no ID";
+            try text.writer.print("{s} '{s}'\n", .{ id, output.text_of(line.text) });
+        }
+        const title = story.run.menu.lines[story.offered()[0].title];
+        const title_id = if (title.line_id) |*it| it.text() else "no ID";
+        const shown = story.run.menu.text_of(title.text);
+        try text.writer.print("{s} title '{s}'\n", .{ title_id, shown });
+    }
+    try testing.expectEqualStrings(
+        \\no ID 'A gull.'
+        \\no ID 'A '
+        \\no ID 'heron.'
+        \\no ID title 'Go'
+        \\XF6TR 'A gull.'
+        \\32C5V 'A '
+        \\8JJYG 'heron.'
+        \\36930 title 'Go'
+        \\
+    , text.written());
 }
 
 test "a form that prints nothing takes one space next to it" {

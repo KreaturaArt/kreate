@@ -29,9 +29,15 @@ Keys are the paths of `kreate/src/compiler/story_state_keys.zig`:
 | Of | Key |
 |---|---|
 | a variable, an area, a cue, a named option | its path: `market.square.quarrel` |
-| an unnamed option with a title | its cue's path, `.~`, 16 hex digits of the title's stand-in, and `, N` for the Nth of the cue's options with that title, from 2 |
+| an unnamed option with a title | its cue's path, `.~` and its title's line ID (spec §10.2): `market.square.greet.~K7Q2M` |
+| one whose title has no line ID | its cue's path, `.~`, 16 hex digits of the title's stand-in, and `, N` for the Nth of the cue's options with that title, from 2 |
 | a fallback | its cue's path, then `, fallback N` |
 | a variation site | its holder's path, then `, vary N`; a story tag's `, vary N` |
+
+A title gets its line ID when `kreate lines` runs, and its option's key changes with it. A save
+from before still loads without a loss while the title and its cue's path are as they were: a key
+that no entry has, and that is an option's stand-in, is that option's, unless the save has an
+entry under the option's own key too. The next save has the new key.
 
 An item is saved by its name without the dot (`moth`), a setting by its variable's name.
 

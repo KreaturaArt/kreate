@@ -36,11 +36,12 @@ fn keys_text(arena: std.mem.Allocator, entries: []const Entry) ![]const u8 {
     const owners = Owners.carve(&carver, counts);
     owners.find(tables);
     const sorted = try arena.alloc(story_state_keys.Entry, story_state_keys.entries_count(tables));
-    story_state_keys.sort_entries(&linked.tree, tables, &owners, sorted);
+    const keys = linked.state_keys(&owners);
+    story_state_keys.sort_entries(&keys, sorted);
     var text: std.Io.Writer.Allocating = .init(arena);
     for (sorted) |entry| {
         try text.writer.print("{t} ", .{entry.kind_of()});
-        try story_state_keys.write_key(&linked.tree, tables, &owners, entry, &text.writer);
+        try keys.write_key(entry, &text.writer);
         try text.writer.writeAll("\n");
     }
     return text.written();

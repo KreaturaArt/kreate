@@ -260,7 +260,7 @@ const Loader = struct {
     }
 
     fn read_entry(loader: *Loader, kind: Kind, key: []const u8) Error!void {
-        const found = if (loader.applying) find_entry(loader.story, kind, key) else null;
+        const found = if (loader.applying) loader.find_saved(kind, key) else null;
         if (loader.applying and found == null) loader.drop(.entry, key, "");
         switch (kind) {
             .variable => try loader.read_variable(found, key),
@@ -269,6 +269,17 @@ const Loader = struct {
             .option => try loader.read_option(found),
             .site => try loader.read_site(found, key),
         }
+    }
+
+    /// The record of the entry the save has under `key`. An option's may be from before its
+    /// title had a line ID; if another was saved for the option, that one stays.
+    fn find_saved(loader: *Loader, kind: Kind, key: []const u8) ?u32 {
+        const story = loader.story;
+        if (find_entry(story, kind, key)) |record| return record;
+        if (kind != .option) return null;
+        const option = find_stand_in(story, key) orelse return null;
+        const history = story.state.options[option];
+        return if (history.count == 0) option else null;
     }
 
     fn read_variable(loader: *Loader, found: ?u32, key: []const u8) Error!void {
@@ -738,7 +749,10 @@ pub fn drop_frames(story: *Story) void {
 /// The frame of `body`, waiting after its `ask`, or its waiting use, of the body's ordinal.
 fn frame_of(story: *const Story, body: Body, at_use: bool) ?rows.Frame {
     const tables = &story.linked.tables;
-    const record = find_entry(story, body.kind, body.key) orelse return null;
+    const record = find_entry(story, body.kind, body.key) orelse record: {
+        if (body.kind != .option) return null;
+        break :record find_stand_in(story, body.key) orelse return null;
+    };
     const code: CodeRange = switch (body.kind) {
         .cue => tables.cues[record].rows,
         .option => tables.options[record].rows,
@@ -978,6 +992,27 @@ fn find_entry(story: *const Story, kind: Kind, key: []const u8) ?u32 {
         if (!std.mem.eql(u8, key_of(story, entry, &buffer), key)) return null;
         if (entry.kind_of() == kind) return entry.record;
         index += 1;
+    }
+    return null;
+}
+
+/// The unnamed option that had `key` while its title had no line ID (§8.11.2), if the story
+/// has it: its cue's path, and a stand-in worked out from its title as it still is.
+fn find_stand_in(story: *const Story, key: []const u8) ?u32 {
+    const mark = std.mem.lastIndexOf(u8, key, state_keys.title_mark) orelse return null;
+    if (mark == 0) return null;
+    const cue = find_entry(story, .cue, key[0..mark]) orelse return null;
+    const linked = story.linked;
+    const owners = &story.places.owners;
+    const keys = linked.state_keys(owners);
+    for (linked.tables.options, owners.option_cues, 0..) |option, option_cue, record| {
+        if (option_cue != cue) continue;
+        if (!option.declaration.is_none() or !option.flags.title) continue;
+        var buffer: [state_keys.key_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A key fits its longest.
+        keys.write_stand_in(@intCast(record), &writer) catch unreachable;
+        if (std.mem.eql(u8, writer.buffered(), key)) return @intCast(record);
     }
     return null;
 }

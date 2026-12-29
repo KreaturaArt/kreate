@@ -14,8 +14,9 @@
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
 //!    `@field`, the typed arguments and the uses of plural texts checked, and the areas that
 //!    answer an event with data (story_paths.zig, story_keys.zig, story_event_data.zig);
-//! 5. the linked story merged and patched (story_linked.zig), when no step reported a
-//!    diagnostic.
+//! 5. the lock file of line IDs read, if the story has one (story_line_ids.zig);
+//! 6. the linked story merged, its lines given their IDs, and patched (story_linked.zig),
+//!    when no step reported a diagnostic.
 //!
 //! Every step runs, so one link reports all it finds.
 
@@ -37,6 +38,7 @@ const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
 const story_plurals = @import("story_plurals.zig");
 const story_keys = @import("story_keys.zig");
+const story_line_ids = @import("story_line_ids.zig");
 const story_linked = @import("story_linked.zig");
 
 const Carver = memory_carver.Carver;
@@ -71,6 +73,7 @@ const Sizes = struct {
     types: u64,
     keys: u64,
     event_data: u64,
+    line_ids: u64,
     linked: u64,
     patch: u64,
 
@@ -91,12 +94,28 @@ const Sizes = struct {
             .types = story_types.memory_bytes(imported, declarations),
             .keys = story_keys.memory_bytes(imported),
             .event_data = story_event_data.memory_bytes(imported),
+            .line_ids = story_line_ids.memory_bytes(imported),
             .linked = story_linked.memory_bytes(imported),
             .patch = story_linked.patch_memory_bytes(imported, declarations),
         };
     }
 
     /// Carves each step's memory, in the order the steps take it.
+    /// What the parts after the tree need, now that it is built.
+    fn after(most: Sizes, imported: *const Imported, tree: *const story_tree.Tree) Sizes {
+        const declarations: u32 = @intCast(tree.declarations.len);
+        var sizes = most;
+        sizes.tree = 0;
+        sizes.forms = story_forms.memory_bytes(declarations);
+        sizes.routines = story_routines.memory_bytes(declarations, most.resolutions);
+        sizes.reach = story_reach.memory_bytes(imported, declarations);
+        sizes.documents = story_documents.memory_bytes(imported, tree);
+        sizes.types = story_types.memory_bytes(imported, declarations);
+        sizes.patch = story_linked.patch_memory_bytes(imported, declarations);
+        assert(sizes.documents <= most.documents);
+        return sizes;
+    }
+
     fn carve(sizes: Sizes, carver: *Carver) Memory {
         return .{
             .tree = carver.take_aligned_bytes(sizes.tree),
@@ -111,6 +130,7 @@ const Sizes = struct {
             .types = carver.take_aligned_bytes(sizes.types),
             .keys = carver.take_aligned_bytes(sizes.keys),
             .event_data = carver.take_aligned_bytes(sizes.event_data),
+            .line_ids = carver.take_aligned_bytes(sizes.line_ids),
             .linked = carver.take_aligned_bytes(sizes.linked),
             .patch = carver.take_aligned_bytes(sizes.patch),
         };
@@ -132,6 +152,7 @@ const Memory = struct {
     types: Bytes,
     keys: Bytes,
     event_data: Bytes,
+    line_ids: Bytes,
     linked: Bytes,
     patch: Bytes,
 };
@@ -165,17 +186,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     // The tree's memory is the same at most and exactly: the rest follows from the tree.
     const tree_memory = carver.take_aligned_bytes(at_most.tree);
     const tree = story_tree.build(imported, tree_memory, sink);
-    var sizes = at_most;
-    const declarations: u32 = @intCast(tree.declarations.len);
-    sizes.tree = 0;
-    sizes.forms = story_forms.memory_bytes(declarations);
-    sizes.routines = story_routines.memory_bytes(declarations, at_most.resolutions);
-    sizes.reach = story_reach.memory_bytes(imported, declarations);
-    sizes.documents = story_documents.memory_bytes(imported, &tree);
-    sizes.types = story_types.memory_bytes(imported, declarations);
-    sizes.patch = story_linked.patch_memory_bytes(imported, declarations);
-    assert(sizes.documents <= at_most.documents);
-    const parts = sizes.carve(&carver);
+    const parts = at_most.after(imported, &tree).carve(&carver);
     const resolved = story_resolve.resolve(imported, &tree, parts.resolve, sink);
     const facts = story_forms.check(imported, &tree, &resolved, parts.forms, sink);
     story_routines.check(imported, &tree, &resolved, parts.routines, sink);
@@ -207,6 +218,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     };
     story_keys.check(imported, &reader, facts, parts.keys, sink);
     story_event_data.check(imported, &tree, &resolved, types, parts.event_data, sink);
+    const lock = story_line_ids.read(imported, parts.line_ids, sink);
     var result: Linking = .{
         .tree = tree,
         .resolved = resolved,
@@ -219,6 +231,11 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     };
     if (sink.total() > total_before) return result;
     var story = story_linked.merge(imported, &tree, parts.linked);
+    if (lock) |*found| {
+        const tag_schema = if (documents.tag_schema) |*schema| schema else null;
+        story.line_ids =
+            story_line_ids.assign(imported, &story, found, tag_schema, parts.line_ids);
+    }
     story_linked.patch(&story, imported, &resolved, parts.ends, types, &tools, parts.patch);
     story.documents = documents;
     result.story = story;

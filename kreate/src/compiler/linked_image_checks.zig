@@ -23,6 +23,8 @@ const story_documents = @import("story_documents.zig");
 const story_linked = @import("story_linked.zig");
 const story_state_keys = @import("story_state_keys.zig");
 const story_paths = @import("story_paths.zig");
+const Id = @import("line_lock.zig").Id;
+const no_id = @import("story_line_ids.zig").no_id;
 const linked_image = @import("linked_image.zig");
 
 const Fault = linked_image.Fault;
@@ -105,6 +107,8 @@ pub fn check_counts(counts: anytype) Fault!void {
     if (counts.string_ends == 0 or counts.files == 0 or counts.folders == 0) {
         return error.InvalidCount;
     }
+    // A story without a lock file has none.
+    if (counts.line_ids != 0 and counts.line_ids != counts.messages) return error.InvalidCount;
 }
 
 /// Each parameter's type is one a parameter has, its enum an enum's declaration; no other
@@ -144,6 +148,18 @@ pub fn check_languages(linked: *const Linked) Fault!void {
         for (linked.languages[0..index]) |*earlier| {
             if (std.mem.eql(u8, &earlier.bytes, &code.bytes)) return error.InvalidLanguage;
         }
+    }
+}
+
+/// Each message has a line ID that no other has, or none. `sorted` is as long as the IDs.
+pub fn check_line_ids(linked: *const Linked, sorted: []u32) Fault!void {
+    assert(sorted.len == linked.line_ids.len);
+    @memcpy(sorted, linked.line_ids);
+    std.mem.sort(u32, sorted, {}, std.sort.asc(u32));
+    for (sorted, 0..) |number, index| {
+        if (number == no_id) return;
+        if (number >= Id.count) return error.InvalidLineId;
+        if (index > 0 and sorted[index - 1] == number) return error.InvalidLineId;
     }
 }
 

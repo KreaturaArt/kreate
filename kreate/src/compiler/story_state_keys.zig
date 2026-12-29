@@ -5,10 +5,10 @@
 //!
 //! - A variable, an area, a cue or a named option: its path, `market.square.quarrel`. An
 //!   area's random stream and its shuffled round go with its entry.
-//! - An unnamed option with a title: its cue's path, then `.~` and a stand-in for its
-//!   title's line ID until line IDs exist (§10.2): 16 hex digits of `std.hash.Wyhash`, seed
-//!   0, over the cue's path, a zero byte, and the title as written. A second option of the
-//!   cue with the same title adds `, 2`, a third `, 3`.
+//! - An unnamed option with a title: its cue's path, then `.~` and its title's line ID
+//!   (§10.2). A title without one has a stand-in: 16 hex digits of `std.hash.Wyhash`, seed 0,
+//!   over the cue's path, a zero byte, and the title as written. A second option of the cue
+//!   with the same title adds `, 2`, a third `, 3`, whichever of them have an ID.
 //! - A fallback: its cue's path, then `, fallback N`, N its place among the cue's fallbacks.
 //! - A variation site: its holder's path, then `, vary N`, N its place among the holder's
 //!   sites (the maintainer's decision of 2026-12-28); a story tag's has no holder, and its
@@ -23,6 +23,7 @@ const core = @import("core");
 const limits = core.limits;
 const unit_module = @import("unit.zig");
 const memory_carver = @import("memory_carver.zig");
+const line_lock = @import("line_lock.zig");
 const story_tree = @import("story_tree.zig");
 
 const unit_tables = unit_module.unit_tables;
@@ -34,6 +35,7 @@ const Range = unit_tables.Range;
 const Carver = memory_carver.Carver;
 const Tree = story_tree.Tree;
 const none = story_tree.none;
+const no_id = @import("story_line_ids.zig").no_id;
 
 /// What a state entry is of.
 pub const Kind = enum(u32) { variable, area, cue, option, site };
@@ -238,52 +240,86 @@ pub fn title_stand_in(cue_path: []const u8, title_source: []const u8) u64 {
     return hasher.final();
 }
 
-/// Writes `entry`'s key.
-pub fn write_key(
-    tree: *const Tree,
-    tables: *const Tables,
-    owners: *const Owners,
-    entry: Entry,
-    writer: *std.Io.Writer,
-) std.Io.Writer.Error!void {
-    const record = entry.record;
-    switch (entry.kind_of()) {
-        .variable => try write_path(tree, tables.variables[record].declaration, writer),
-        .area => try write_path(tree, tables.areas[record].declaration, writer),
-        .cue => try write_path(tree, tables.cues[record].declaration, writer),
-        .option => try write_option_key(tree, tables, owners, record, writer),
-        .site => {
-            const holder = tables.variation_sites[record].holder;
-            if (!holder.is_none()) try write_path(tree, holder, writer);
-            try writer.print(", vary {d}", .{owners.site_places[record]});
-        },
-    }
+/// The number a game may keep for the option at `path` (`Offered.key`, §11.1.1).
+pub fn hash_of(path: []const u8) u64 {
+    assert(path.len > 0);
+    return std.hash.Wyhash.hash(0, path);
 }
 
-fn write_option_key(
+/// What the keys are written from.
+pub const Keys = struct {
     tree: *const Tree,
     tables: *const Tables,
     owners: *const Owners,
-    record: u32,
-    writer: *std.Io.Writer,
-) std.Io.Writer.Error!void {
-    const option = tables.options[record];
-    if (!option.declaration.is_none()) return write_path(tree, option.declaration, writer);
-    const cue = tables.cues[owners.option_cues[record]];
-    const place = owners.option_places[record];
-    assert(place >= 1);
-    if (!option.flags.title) {
-        try write_path(tree, cue.declaration, writer);
-        return writer.print(", fallback {d}", .{place});
+    /// Each message's line ID (`Linked.line_ids`), or empty.
+    line_ids: []const u32,
+
+    /// Writes `entry`'s key.
+    pub fn write_key(
+        keys: *const Keys,
+        entry: Entry,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const record = entry.record;
+        const tree = keys.tree;
+        const tables = keys.tables;
+        switch (entry.kind_of()) {
+            .variable => try write_path(tree, tables.variables[record].declaration, writer),
+            .area => try write_path(tree, tables.areas[record].declaration, writer),
+            .cue => try write_path(tree, tables.cues[record].declaration, writer),
+            .option => try keys.write_option(record, writer),
+            .site => {
+                const holder = tables.variation_sites[record].holder;
+                if (!holder.is_none()) try write_path(tree, holder, writer);
+                try writer.print(", vary {d}", .{keys.owners.site_places[record]});
+            },
+        }
     }
-    var buffer: [Path.bytes_max]u8 = undefined;
-    var path_writer: std.Io.Writer = .fixed(&buffer);
-    write_path(tree, cue.declaration, &path_writer) catch unreachable;
-    const cue_path = path_writer.buffered();
-    const stand_in = title_stand_in(cue_path, tree.strings.get(option.title_source));
-    try writer.print("{s}.~{x:0>16}", .{ cue_path, stand_in });
-    if (place > 1) try writer.print(", {d}", .{place});
-}
+
+    fn write_option(
+        keys: *const Keys,
+        record: u32,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const option = keys.tables.options[record];
+        if (!option.declaration.is_none()) {
+            return write_path(keys.tree, option.declaration, writer);
+        }
+        const cue = keys.tables.cues[keys.owners.option_cues[record]];
+        if (!option.flags.title) {
+            try write_path(keys.tree, cue.declaration, writer);
+            return writer.print(", fallback {d}", .{keys.owners.option_places[record]});
+        }
+        const id = if (keys.line_ids.len == 0) no_id else keys.line_ids[option.title];
+        if (id == no_id) return keys.write_stand_in(record, writer);
+        try write_path(keys.tree, cue.declaration, writer);
+        try writer.print(title_mark ++ "{s}", .{line_lock.Id.from_number(id).text()});
+    }
+
+    /// The key that the unnamed option of record `record`, one with a title, has while its
+    /// title has no line ID: a save from then still loads.
+    pub fn write_stand_in(
+        keys: *const Keys,
+        record: u32,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const option = keys.tables.options[record];
+        assert(option.declaration.is_none() and option.flags.title);
+        const cue = keys.tables.cues[keys.owners.option_cues[record]];
+        const place = keys.owners.option_places[record];
+        assert(place >= 1);
+        var buffer: [Path.bytes_max]u8 = undefined;
+        var path_writer: std.Io.Writer = .fixed(&buffer);
+        write_path(keys.tree, cue.declaration, &path_writer) catch unreachable;
+        const cue_path = path_writer.buffered();
+        const stand_in = title_stand_in(cue_path, keys.tree.strings.get(option.title_source));
+        try writer.print("{s}" ++ title_mark ++ "{x:0>16}", .{ cue_path, stand_in });
+        if (place > 1) try writer.print(", {d}", .{place});
+    }
+};
+
+/// What stands between a cue's path and its unnamed option's line ID, or the stand-in for it.
+pub const title_mark = ".~";
 
 fn write_path(
     tree: *const Tree,
@@ -294,31 +330,20 @@ fn write_path(
     return path.write(tree, writer);
 }
 
-/// What sorting entries by their keys reads.
-pub const Order = struct {
-    tree: *const Tree,
-    tables: *const Tables,
-    owners: *const Owners,
+/// Whether `left`'s key sorts before `right`'s, by their bytes.
+fn entry_less(keys: *const Keys, left: Entry, right: Entry) bool {
+    var left_buffer: [key_bytes_max]u8 = undefined;
+    var right_buffer: [key_bytes_max]u8 = undefined;
+    var left_writer: std.Io.Writer = .fixed(&left_buffer);
+    var right_writer: std.Io.Writer = .fixed(&right_buffer);
+    keys.write_key(left, &left_writer) catch unreachable;
+    keys.write_key(right, &right_writer) catch unreachable;
+    return std.mem.order(u8, left_writer.buffered(), right_writer.buffered()) == .lt;
+}
 
-    /// Whether `left`'s key sorts before `right`'s, by their bytes.
-    pub fn less(order: Order, left: Entry, right: Entry) bool {
-        var left_buffer: [key_bytes_max]u8 = undefined;
-        var right_buffer: [key_bytes_max]u8 = undefined;
-        var left_writer: std.Io.Writer = .fixed(&left_buffer);
-        var right_writer: std.Io.Writer = .fixed(&right_buffer);
-        write_key(order.tree, order.tables, order.owners, left, &left_writer) catch unreachable;
-        write_key(order.tree, order.tables, order.owners, right, &right_writer) catch unreachable;
-        return std.mem.order(u8, left_writer.buffered(), right_writer.buffered()) == .lt;
-    }
-};
-
-/// Every state entry of `tables`, in `entries`, sorted by their keys' bytes.
-pub fn sort_entries(
-    tree: *const Tree,
-    tables: *const Tables,
-    owners: *const Owners,
-    entries: []Entry,
-) void {
+/// Every state entry of the story, in `entries`, sorted by their keys' bytes.
+pub fn sort_entries(keys: *const Keys, entries: []Entry) void {
+    const tables = keys.tables;
     assert(entries.len == entries_count(tables));
     var at: u32 = 0;
     const counts = [_]struct { Kind, u32 }{
@@ -335,6 +360,5 @@ pub fn sort_entries(
         }
     }
     assert(at == entries.len);
-    const order: Order = .{ .tree = tree, .tables = tables, .owners = owners };
-    std.mem.sort(Entry, entries, order, Order.less);
+    std.mem.sort(Entry, entries, keys, entry_less);
 }

@@ -108,11 +108,11 @@ written with its owner: a menu's options with their cue or ask, an area's or a c
 cues with it, and a character's actor with it.
 
 **Save keys.** An unnamed option with a title keeps the title as written, its source bytes
-trimmed, as a string: the stand-in for its line ID that keys it in a save (spec §8.11.2), so a
-change to how the compiler lowers code never renames it. Every other option keeps the empty
-string. A variation site names its holder: the innermost function, routine, character, cue
-or named option around it, or `none` (a story tag's), and a save keys the site by the
-holder's path and its place among the holder's sites.
+trimmed, as a string: what the stand-in for its line ID is made from, which keys it in a save
+while its title has none (spec §8.11.2), so a change to how the compiler lowers code never
+renames it. Every other option keeps the empty string. A variation site names its holder: the
+innermost function, routine, character, cue or named option around it, or `none` (a story
+tag's), and a save keys the site by the holder's path and its place among the holder's sites.
 
 **Messages.** Each text line, spoken line, title, character name line and tag is a message:
 one output line, and the unit a translation replaces. Its pieces are the ones

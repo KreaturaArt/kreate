@@ -220,6 +220,87 @@ test "kreate lines --merge: both sides of git's conflict" {
     );
 }
 
+test "kreate lines: an option whose path changes, with the key before and after" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    const menu =
+        \\area pier
+        \\    cue look
+        \\        do ? Leave
+        \\        do ? Leave
+        \\        do swim ? Swim
+        \\            ask
+        \\                do ? Dive
+        \\            end ask
+        \\        do
+        \\    end cue
+        \\end area
+        \\
+    ;
+    try folder.write("story/story.krt", menu);
+    // Each unnamed option had its title's stand-in.
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\option pier.look.~128905da5de345c3 is now pier.look.~CETGN
+        \\  key 2efe8d10d76b649e is now ca85cac666fd3200
+        \\option pier.look.~128905da5de345c3, 2 is now pier.look.~J2SPD
+        \\  key d7a2625f8cbc83c7 is now a4f02c6a1e5dd15b
+        \\option pier.look.~3b75fdc167ceff9c is now pier.look.~MZ57K
+        \\  key 39968c6bdb2e28b8 is now 96be3e683ce30fba
+        \\wrote l10n/lines.ziggy
+        \\wrote l10n/lines.ziggy-schema
+        \\4 lines, 0 declarations
+        \\
+    , "");
+    // An edited title keeps its option's path, and a new option has never had another.
+    const edited = comptime swap(menu, "? Dive", "? Dive in");
+    try folder.write("story/story.krt", edited);
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\MZ57K changed · pier.look at story.krt:7:20
+        \\wrote l10n/lines.ziggy
+        \\
+    , "");
+    // A cue that moves takes its options with it.
+    try folder.write("story/story.krt", comptime swap(edited, "cue look", "cue watch"));
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\pier.look moved to pier.watch
+        \\option pier.look.~CETGN is now pier.watch.~CETGN
+        \\  key ca85cac666fd3200 is now 64cd26731d8910a0
+        \\option pier.look.~J2SPD is now pier.watch.~J2SPD
+        \\  key a4f02c6a1e5dd15b is now 4e0949a32b220a8f
+        \\option pier.look.~MZ57K is now pier.watch.~MZ57K
+        \\  key 96be3e683ce30fba is now cd94f5d54038306c
+        \\wrote l10n/lines.ziggy
+        \\
+    , "");
+}
+
+/// `text` with `to` in the place of `from`.
+fn swap(comptime text: []const u8, comptime from: []const u8, comptime to: []const u8) []const u8 {
+    @setEvalBranchQuota(10_000);
+    const start = std.mem.indexOf(u8, text, from).?;
+    return text[0..start] ++ to ++ text[start + from.len ..];
+}
+
+test "kreate lines: a lock file that a link refuses" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    try folder.write("story/story.krt", story);
+    try folder.write(lock_path, ".lines = 1,\n");
+    try folder.expect_run(&.{ "check", "story" }, .failed, "",
+        \\l10n/lines.ziggy:1:1: missing field 'declarations'
+        \\
+    );
+    try folder.expect_run(&.{ "lines", "story" }, .failed, "",
+        \\l10n/lines.ziggy:1:1: missing field 'declarations'
+        \\
+    );
+    try folder.write(lock_path, "<<<<<<< a\n=======\n>>>>>>> b\n");
+    try folder.expect_run(&.{ "check", "story" }, .failed, "",
+        \\l10n/lines.ziggy:1:1: a merge conflict: run 'kreate lines --merge'
+        \\
+    );
+}
+
 test "kreate lines: what it refuses" {
     var folder: Folder = .init();
     defer folder.deinit();
@@ -266,6 +347,7 @@ test "kreate lines: a second run changes nothing, on every sample" {
         defer folder.deinit();
         const arena = folder.arena_state.allocator();
         for (try compiler.story_walk.walk(io, arena, samples, path)) |file| {
+            if (compiler.story_files.is_lock(file.path)) continue;
             const target = try std.fmt.allocPrint(arena, "{s}/{s}", .{ stem, file.path });
             try folder.write(target, file.bytes);
         }
@@ -284,7 +366,7 @@ test "kreate lines: a second run changes nothing, on every sample" {
             .err = &err.writer,
         };
         try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", own }));
-        try testing.expectStringStartsWith(out.written(), wrote_both);
+        try testing.expect(std.mem.indexOf(u8, out.written(), wrote_both) != null);
         const first = try folder.read(lock_file);
         try folder.expect_run(&.{ "lines", own }, .ok, "", "");
         try folder.expect_run(&.{ "lines", own, "--check" }, .ok, "", "");
