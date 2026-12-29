@@ -5,6 +5,7 @@
 //! - every story enum as a Zig `enum`, its items in order;
 //! - `Level`, an item per level folder;
 //! - `Character`, `Prop` and `Actor`, either of the two, an item per path;
+//! - `Area`, an item per path, and `AreaSettings`, its payload the area's variables;
 //! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
 //! - `DataFile` and `data`, each data file with its schema's types (bind_data.zig);
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
@@ -29,13 +30,14 @@ const Linked = kreate.Linked;
 const Type = compiler.story_types.Type;
 const Field = compiler.story_event_data.Field;
 const Path = compiler.story_state_keys.Path;
+const Range = compiler.unit.unit_tables.Range;
 const none = std.math.maxInt(u32);
 
 /// The names the written file takes for itself: no story enum may have one.
 const taken = [_][]const u8{
-    "std",      "kreate", "names", "story", "Level",     "HappenEvent",
-    "DataFile", "data",   "Bound", "image", "Character", "Prop",
-    "Actor",
+    "std",      "kreate", "names",        "story", "Level",     "HappenEvent",
+    "DataFile", "data",   "Bound",        "image", "Character", "Prop",
+    "Actor",    "Area",   "AreaSettings",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
@@ -161,6 +163,7 @@ fn write_file(binding: *Binding) Binding.Error!void {
     try write_enums(binding);
     try write_levels(binding);
     try write_actors(binding);
+    try write_areas(binding);
     try write_events(binding);
     try bind_data.write_types(binding);
     try writer.writeAll(
@@ -180,6 +183,8 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\const names: kreate.bindings.Names = .{
         \\    .level = Level,
         \\    .actor = Actor,
+        \\    .area = Area,
+        \\    .area_settings = AreaSettings,
         \\    .event = HappenEvent,
         \\
     );
@@ -272,13 +277,72 @@ fn write_paths(binding: *Binding, kind: compiler.unit.DeclarationKind) Writer.Er
     if (actors == 0) return;
     for (tree.declarations, 0..) |declaration, index| {
         if (declaration.kind != kind) continue;
-        var buffer: [Path.bytes_max]u8 = undefined;
-        var path_writer: Writer = .fixed(&buffer);
-        const path: Path = .of(tree, @intCast(index));
-        try path.write(tree, &path_writer);
-        try writer.print("    {f},\n", .{std.zig.fmtIdP(path_writer.buffered())});
+        try writer.writeAll("    ");
+        try write_path_id(tree, @intCast(index), writer);
+        try writer.writeAll(",\n");
     }
     try writer.writeAll("};\n\n");
+}
+
+/// The areas, each by its path, in the order of their records, and the variables of each
+/// that a start may set (§11.1.1).
+fn write_areas(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    const tree = &binding.linked.tree;
+    const areas = binding.linked.tables.areas;
+    try writer.writeAll("/// The story's areas, for `Bound.start` and `Bound.would_play`.\n" ++
+        "pub const Area = enum ");
+    try write_open(writer, @intCast(areas.len));
+    for (areas) |area| {
+        try writer.writeAll("    ");
+        try write_path_id(tree, area.declaration.to_int(), writer);
+        try writer.writeAll(",\n");
+    }
+    if (areas.len > 0) try writer.writeAll("};\n\n");
+    try writer.writeAll("/// Each area's variables, for `Bound.start_with`: one left null " ++
+        "starts as written.\npub const AreaSettings = union(Area) ");
+    try write_open(writer, @intCast(areas.len));
+    if (areas.len == 0) return;
+    for (areas) |area| {
+        try writer.writeAll("    ");
+        try write_path_id(tree, area.declaration.to_int(), writer);
+        try write_area_settings(binding, area.variables);
+        try writer.writeAll(",\n");
+    }
+    try writer.writeAll("};\n\n");
+}
+
+/// `: struct { … }`, an optional field per variable whose type Zig can hold, or nothing when
+/// the area has none.
+fn write_area_settings(binding: *Binding, variables: Range) Writer.Error!void {
+    const writer = binding.writer;
+    const records = binding.linked.tables.variables[variables.start..][0..variables.count];
+    var count: u32 = 0;
+    for (records) |variable| {
+        const declaration = variable.declaration.to_int();
+        const the_type = binding.types[declaration];
+        if (!has_type(the_type)) continue;
+        if (count == 0) try writer.writeAll(": struct {\n");
+        count += 1;
+        try writer.print("        {f}: ?", .{std.zig.fmtIdP(binding.name_of(declaration))});
+        const written = try write_type(binding, the_type, true);
+        assert(written);
+        try writer.writeAll(" = null,\n");
+    }
+    if (count > 0) try writer.writeAll("    }");
+}
+
+/// The path of `declaration` as an enum's item: `@"map.ferry"`.
+fn write_path_id(
+    tree: *const compiler.story_tree.Tree,
+    declaration: u32,
+    writer: *Writer,
+) Writer.Error!void {
+    var buffer: [Path.bytes_max]u8 = undefined;
+    var path_writer: Writer = .fixed(&buffer);
+    const path: Path = .of(tree, declaration);
+    try path.write(tree, &path_writer);
+    try writer.print("{f}", .{std.zig.fmtIdP(path_writer.buffered())});
 }
 
 fn write_events(binding: *Binding) Writer.Error!void {
@@ -400,20 +464,30 @@ fn write_extern(binding: *Binding, owner: u32, parameters_count: u32) Writer.Err
     try writer.writeAll(if (parameters_count > 1) " }" else "}");
 }
 
+/// Whether Zig can hold a value of `the_type`.
+fn has_type(the_type: Type) bool {
+    return switch (the_type.kind) {
+        .whole, .decimal, .truth, .text => true,
+        // The items of several enums, or an empty set of no enum, have none.
+        .set => the_type.index != none,
+        .unknown, .plural, .data => false,
+    };
+}
+
 /// The Zig type of `the_type`, and whether it has one: `many` items are an `EnumSet`.
 fn write_type(binding: *Binding, the_type: Type, many: bool) Writer.Error!bool {
     const writer = binding.writer;
+    if (!has_type(the_type)) return false;
     switch (the_type.kind) {
         .whole => try writer.writeAll("i32"),
         .decimal => try writer.writeAll("f32"),
         .truth => try writer.writeAll("bool"),
         .text => try writer.writeAll("[]const u8"),
         .set => {
-            if (the_type.index == none) return false;
             const name = std.zig.fmtId(binding.name_of(the_type.index));
             if (many) try writer.print("std.EnumSet({f})", .{name}) else try name.format(writer);
         },
-        .unknown, .plural, .data => return false,
+        .unknown, .plural, .data => unreachable,
     }
     return true;
 }

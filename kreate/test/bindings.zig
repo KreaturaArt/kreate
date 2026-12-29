@@ -133,6 +133,15 @@ const Game = struct {
         try game.story.story.pick(action.index);
     }
 
+    /// The first event of `kind` whose area would play: the real core weighs them.
+    fn choose_event(game: *Game, kind: cardgame.NodeKind) !?cardgame.Area {
+        for (game.story.data(.events).*) |entry| {
+            if (entry.value.kind != kind) continue;
+            if (try game.story.would_play(entry.key)) return entry.key;
+        }
+        return null;
+    }
+
     const Host = struct {
         pub fn gold(game: *Game) i32 {
             return game.gold;
@@ -177,9 +186,8 @@ test "card-game's core sends typed moments and hears typed outcomes" {
     try testing.expectEqual(.dropped, try bound.happen_or_drop(.attempt_begins, .{}));
     try story.stop();
 
-    const none: @import("runtime").values.Heap = .{ .words = &.{} };
     for ([_]bool{ true, false }) |affordable| {
-        try story.start(story.find_area("map.ferry").?, &.{}, &none);
+        try bound.start(.@"map.ferry");
         _ = try story.step();
         try testing.expectEqual(2, story.offered().len);
         try testing.expectEqual(affordable, story.offered()[0].available);
@@ -195,17 +203,42 @@ test "card-game's core sends typed moments and hears typed outcomes" {
     }
 }
 
+test "card-game's core starts an event of events.ziggy by the bindings' enum" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try load_embedded(arena, cardgame);
+    var game: Game = .{};
+    const bound = &game.story;
+    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+    try testing.expectEqual(3, bound.data(.events).len);
+    try testing.expectEqual(null, try game.choose_event(.boss));
+    try testing.expectEqual(.@"map.campfire", (try game.choose_event(.rest)).?);
+    const event = (try game.choose_event(.event)).?;
+    try testing.expectEqual(.@"map.ferry", event);
+    try bound.start(event);
+    _ = try bound.story.step();
+    try testing.expectEqual(bound.record_of(event), bound.story.current_area().?);
+    try bound.story.stop();
+    // The area's variable, typed: the core could ask for an arrival itself.
+    const arrival: cardgame.Bound(*Game, Game.Host).AreaSettings(.@"map.arrival") = .{
+        .kind = .initOne(.boss),
+    };
+    try testing.expect(try bound.would_play_with(.@"map.arrival", arrival));
+    // A renamed area is no item of the enum any more: its uses don't compile.
+    try testing.expect(!@hasField(cardgame.Area, "map.old_ferry"));
+}
+
 test "card-game's core records its picks by key, and a replay plays them again" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const linked = try load_embedded(arena, cardgame);
-    const none: @import("runtime").values.Heap = .{ .words = &.{} };
     var games: [2]Game = .{ .{}, .{} };
     for (&games) |*game| {
         const bound = &game.story;
         try bound.init(game, linked, try memory_of(@TypeOf(game.story), arena, linked));
-        try bound.story.start(bound.story.find_area("map.ferry").?, &.{}, &none);
+        try bound.start(.@"map.ferry");
         _ = try bound.story.step();
     }
     const played, const replayed = .{ &games[0], &games[1] };

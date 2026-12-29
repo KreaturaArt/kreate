@@ -109,13 +109,14 @@ fn agree_one(
         );
     }
     const fits = switch (expected.tag) {
-        .bytes => kind == .string,
+        .bytes => kind == .string or (kind == .@"enum" and pair.marker == .area),
         .int => kind == .int,
         .float => kind == .float,
         .bool => kind == .bool,
         .any => pair.marker == .item and (kind == .@"enum" or kind == .string),
         .slice => kind == .slice,
-        .map => kind == .enum_array or kind == .entries,
+        .map => kind == .enum_array or (kind == .entries and
+            (EntryKey(T) == []const u8 or pair.marker == .area)),
         .named => kind == .@"struct" or kind == .@"enum" or kind == .tagged_union,
     };
     if (!fits) return mismatch(T, walk, pair.schema_type);
@@ -141,6 +142,12 @@ fn agree_one(
         },
         else => {},
     }
+}
+
+/// The type of the keys of a list of entries; `[]const u8` for any other type.
+fn EntryKey(comptime T: type) type {
+    if (type_table.kind_of(T) != .entries) return []const u8;
+    return @FieldType(@typeInfo(T).pointer.child, "key");
 }
 
 fn mismatch(comptime T: type, walk: *Walk, schema_type: u32) error{TypeMismatch} {

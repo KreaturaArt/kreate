@@ -1,5 +1,5 @@
 //! A Zig core's side of a story (spec §11.3.3, M5.1.6). `kreate bind --zig` writes a file of
-//! declarations from the linked story: its enums, levels, actors, events and
+//! declarations from the linked story: its enums, levels, actors, areas, events and
 //! externs (`Names`).
 //! `Bound` makes a story of them that a core plays by those names: it sends typed events,
 //! and its `Host` declares a function per extern it implements, checked when it compiles.
@@ -17,6 +17,7 @@ const kreate_data = @import("kreate_data");
 const story_module = @import("story.zig");
 const bindings_data = @import("bindings_data.zig");
 const reloads = @import("reloads.zig");
+const state_module = @import("state.zig");
 const replacements = @import("replacements.zig");
 
 const values = runtime.values;
@@ -28,12 +29,15 @@ const VariableKind = compiler.story_linked.VariableKind;
 const Path = compiler.story_state_keys.Path;
 const Story = story_module.Story;
 const EventSetting = story_module.EventSetting;
+const Setting = story_module.Setting;
 const none = std.math.maxInt(u32);
 
 pub const DataFile = bindings_data.File;
 pub const Text = bindings_data.Text;
 /// An entry of a data map that no enum keys: its key and its value, in written order.
 pub const Entry = kreate_data.Entry;
+/// An entry of a data map marked `kreate: area`: its key is the bindings' `Area`.
+pub const KeyedEntry = kreate_data.KeyedEntry;
 
 /// A story enum, `type` its Zig `enum`.
 pub const Enum = struct { name: []const u8, type: type };
@@ -51,6 +55,10 @@ pub const Names = struct {
     level: type,
     /// A `union(enum)` of `character` and `prop`, each an `enum` of their paths.
     actor: type,
+    /// An `enum` of the areas' paths.
+    area: type,
+    /// A `union(area)`, each payload the area's variables as optional settings.
+    area_settings: type,
     /// A `union(enum)` with a field per item, its payload the settings its event carries.
     event: type,
     functions: []const Function,
@@ -64,7 +72,8 @@ pub const Names = struct {
 
 pub const Error = story_module.Error || error{
     /// The linked story isn't the one the bindings were written from: its enums, levels,
-    /// actors or externs differ, or the types of its data. Write the bindings again and rebuild.
+    /// actors or externs differ, or the types of its data, or an area they name is gone.
+    /// Write the bindings again and rebuild.
     BindingsDiffer,
 };
 
@@ -85,6 +94,7 @@ const Shapes = struct {
     levels: []const [:0]const u8,
     characters: []const [:0]const u8,
     props: []const [:0]const u8,
+    areas: []const [:0]const u8,
     functions: []const ExternShape,
     routines: []const ExternShape,
 
@@ -118,6 +128,7 @@ const Shapes = struct {
                 .levels = std.meta.fieldNames(names.level),
                 .characters = std.meta.fieldNames(@FieldType(names.actor, "character")),
                 .props = std.meta.fieldNames(@FieldType(names.actor, "prop")),
+                .areas = std.meta.fieldNames(names.area),
                 .functions = &functions_kept,
                 .routines = &routines_kept,
             };
@@ -171,6 +182,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         const Actor = names.actor;
         const Character = @FieldType(Actor, "character");
         const Prop = @FieldType(Actor, "prop");
+        const Area = names.area;
 
         /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads. A
         /// data file is replaced with `set_data` below, never the story's own: that one
@@ -184,9 +196,20 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// Where the data's schema differs from the bindings, after an init refused for it, or
         /// why `set_data` refused a document.
         diagnostic: kreate_data.Diagnostic,
-        /// Each extern's record in the linked story's tables, ascending.
-        function_records: [names.functions.len]u32,
-        routine_records: [names.routines.len]u32,
+        records: Records,
+
+        /// Where the linked story's tables hold what the bindings name, in their order.
+        const Records = struct {
+            /// The externs' ascend.
+            functions: [names.functions.len]u32,
+            routines: [names.routines.len]u32,
+            areas: [std.meta.fieldNames(Area).len]u32,
+
+            fn locate(records: *Records, linked: *const Linked) error{BindingsDiffer}!void {
+                try check_linked(&shapes, linked, &records.functions, &records.routines);
+                try find_areas(linked, shapes.areas, &records.areas);
+            }
+        };
 
         /// The bytes of memory `init` needs for `linked`: the story's, and what its data's
         /// strings and lists take.
@@ -208,7 +231,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         ) Error!void {
             bound.context = context;
             bound.diagnostic = .{};
-            try check_linked(&shapes, linked, &bound.function_records, &bound.routine_records);
+            try bound.records.locate(linked);
             var carver: Carver = .init(memory);
             const story_memory = carver.take_aligned_bytes(Story.memory_bytes(linked));
             bound.data_shipped = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
@@ -274,9 +297,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             const story_bytes = try bound.story.reload_memory_bytes(linked);
             const story_memory = carver.take_aligned_bytes(story_bytes);
             bound.diagnostic = .{};
-            var function_records: [names.functions.len]u32 = undefined;
-            var routine_records: [names.routines.len]u32 = undefined;
-            try check_linked(&shapes, linked, &function_records, &routine_records);
+            var records: Records = undefined;
+            try records.locate(linked);
             const shipped = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
             var values_new = bindings_data.pointers_to(names, shipped);
             var story_carver: Carver = .init(story_memory);
@@ -298,13 +320,11 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             // read the new data.
             const before = bound.*;
             errdefer {
-                bound.function_records = before.function_records;
-                bound.routine_records = before.routine_records;
+                bound.records = before.records;
                 bound.data_shipped = before.data_shipped;
                 bound.data_values = before.data_values;
             }
-            bound.function_records = function_records;
-            bound.routine_records = routine_records;
+            bound.records = records;
             bound.data_shipped = shipped;
             bound.data_values = values_new;
             return reloads.put(&bound.story, linked, &carried, &story_carver, dropped);
@@ -380,6 +400,89 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         pub fn set_level(bound: *Self, level: ?names.level) Error!void {
             const path = if (level) |named| shapes.levels[@backingInt(named)] else null;
             return bound.story.set_level(path);
+        }
+
+        /// Starts a run in `area` (§11.1.1), its variables at their starting values.
+        // lint: allow recursion: it calls the story's `start`, not itself.
+        pub fn start(bound: *Self, area: Area) Error!void {
+            return bound.story.start(bound.record_of(area), &.{}, &.{ .words = &.{} });
+        }
+
+        /// Whether a visit of `area` would play a cue (§8.7.3): for a core that picks among
+        /// areas its data names.
+        // lint: allow recursion: it calls the story's `would_play`, not itself.
+        pub fn would_play(bound: *Self, area: Area) Error!bool {
+            return bound.story.would_play(bound.record_of(area), &.{}, &.{ .words = &.{} });
+        }
+
+        /// As `start`, with variables of the area set: `start_with(.arrival, .{ .kind =
+        /// .initOne(.rest) })`. One left null keeps its starting value.
+        pub fn start_with(
+            bound: *Self,
+            comptime area: Area,
+            settings: AreaSettings(area),
+        ) Error!void {
+            var given: GivenSettings(area) = undefined;
+            const list = try given.fill(bound, settings);
+            return bound.story.start(bound.record_of(area), list, &given.heap);
+        }
+
+        /// As `would_play`, with variables of the area set.
+        pub fn would_play_with(
+            bound: *Self,
+            comptime area: Area,
+            settings: AreaSettings(area),
+        ) Error!bool {
+            var given: GivenSettings(area) = undefined;
+            const list = try given.fill(bound, settings);
+            return bound.story.would_play(bound.record_of(area), list, &given.heap);
+        }
+
+        /// The variables of `area` a start may set, each optional.
+        pub fn AreaSettings(comptime area: Area) type {
+            return SettingsOf(names.area_settings, @tagName(area));
+        }
+
+        /// The area's record in the story's tables, for the story's own calls.
+        pub fn record_of(bound: *const Self, area: Area) u32 {
+            return bound.records.areas[@backingInt(area)];
+        }
+
+        /// `AreaSettings(area)` as the story takes them, in memory of its own.
+        fn GivenSettings(comptime area: Area) type {
+            const Fields = AreaSettings(area);
+            const fields = @typeInfo(Fields).@"struct".field_names;
+            return struct {
+                words: [settings_words(Fields)]u64,
+                heap: Heap,
+                list: [fields.len]Setting,
+
+                /// Made in place: the heap points at `words`.
+                fn fill(
+                    given: *@This(),
+                    bound: *const Self,
+                    settings: Fields,
+                ) Error![]const Setting {
+                    given.heap = .{ .words = &given.words };
+                    var count: u32 = 0;
+                    inline for (fields) |name| {
+                        if (@field(settings, name)) |present| {
+                            const value = try to_value(names, &bound.story, &given.heap, present);
+                            given.list[count] = .{
+                                .variable = try area_variable(
+                                    bound.story.linked,
+                                    bound.record_of(area),
+                                    name,
+                                    value,
+                                ),
+                                .value = value,
+                            };
+                            count += 1;
+                        }
+                    }
+                    return given.list[0..count];
+                }
+            };
         }
 
         /// The data file `file` as the story holds it (§11.3.4.1), in its schema's types. Ask
@@ -470,8 +573,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
 
         /// The settings `item`'s event carries (§3.6.5): none for most.
         pub fn Settings(comptime item: Item) type {
-            const Payload = @FieldType(names.event, @tagName(item));
-            return if (Payload == void) struct {} else Payload;
+            return SettingsOf(names.event, @tagName(item));
         }
 
         /// Sends `happen(item)` with its settings (§8.7): during a run it waits for the
@@ -534,7 +636,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         }
 
         fn binds_function(context: ?*anyopaque, function: u32) bool {
-            const place = place_of(&of(context).function_records, function);
+            const place = place_of(&of(context).records.functions, function);
             inline for (names.functions, 0..) |named, index| {
                 if (index == place) return @hasDecl(Host, named.path);
             }
@@ -542,7 +644,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         }
 
         fn binds_routine(context: ?*anyopaque, routine: u32) bool {
-            const place = place_of(&of(context).routine_records, routine);
+            const place = place_of(&of(context).records.routines, routine);
             inline for (names.routines, 0..) |named, index| {
                 if (index == place) return @hasDecl(Host, named.path);
             }
@@ -556,7 +658,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             heap: *Heap,
         ) runtime.evaluate.Error!?Value {
             const bound = of(context);
-            const place = place_of(&bound.function_records, function);
+            const place = place_of(&bound.records.functions, function);
             inline for (names.functions, 0..) |named, index| {
                 if (comptime !@hasDecl(Host, named.path)) continue;
                 if (index == place) {
@@ -580,7 +682,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         ) void {
             const bound = of(context);
             assert(story == &bound.story);
-            const place = place_of(&bound.routine_records, routine);
+            const place = place_of(&bound.records.routines, routine);
             inline for (names.routines, 0..) |named, index| {
                 if (comptime !@hasDecl(Host, named.path)) continue;
                 if (index == place) {
@@ -608,6 +710,33 @@ const evaluation_quota = 10_000_000;
 /// `T`, or the `T` of a `?T`.
 fn Given(comptime T: type) type {
     return if (@typeInfo(T) == .optional) @typeInfo(T).optional.child else T;
+}
+
+/// The settings the case `name` of a `Union` carries: none for `void`.
+fn SettingsOf(comptime Union: type, comptime name: []const u8) type {
+    const Payload = @FieldType(Union, name);
+    return if (Payload == void) struct {} else Payload;
+}
+
+/// The record of the variable `name` of the area of record `area`, which can hold `value`.
+/// A reload may have brought an area whose variables are others than the bindings'.
+fn area_variable(
+    linked: *const Linked,
+    area: u32,
+    name: []const u8,
+    value: Value,
+) error{ NotAreaVariable, TypeMismatch }!u32 {
+    const tree = &linked.tree;
+    const variables = linked.tables.areas[area].variables;
+    const records = linked.tables.variables[variables.start..][0..variables.count];
+    for (records, variables.start..) |variable, record| {
+        const declaration = tree.declarations[variable.declaration.to_int()];
+        if (!std.mem.eql(u8, tree.strings.get(declaration.name), name)) continue;
+        const kind = linked.variable_kinds[record];
+        if (kind != .unknown and kind != state_module.kind_of(value)) return error.TypeMismatch;
+        return @intCast(record);
+    }
+    return error.NotAreaVariable;
 }
 
 /// The place of `record` in `records`, ascending, which holds it.
@@ -813,6 +942,27 @@ fn check_actors(
         count += 1;
     }
     if (count != actors.len) return error.BindingsDiffer;
+}
+
+/// The record of each of `paths`, areas of the story, in `records`. The story may have more:
+/// one that gains an area plays on by the bindings it was built with.
+fn find_areas(
+    linked: *const Linked,
+    paths: []const [:0]const u8,
+    records: []u32,
+) error{BindingsDiffer}!void {
+    assert(records.len == paths.len);
+    const areas = linked.tables.areas;
+    for (paths, records) |path, *record| {
+        const target = compiler.story_resolve.find_path(&linked.tree, path) orelse
+            return error.BindingsDiffer;
+        if (target.kind != .declaration) return error.BindingsDiffer;
+        for (areas, 0..) |area, place| {
+            if (area.declaration.to_int() != target.index) continue;
+            record.* = @intCast(place);
+            break;
+        } else return error.BindingsDiffer;
+    }
 }
 
 /// The declaration's path is `expected`.

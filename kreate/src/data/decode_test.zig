@@ -7,6 +7,7 @@ const testing = std.testing;
 const decode_module = @import("decode.zig");
 const decode = decode_module.decode;
 const Entry = @import("type_table.zig").Entry;
+const KeyedEntry = @import("type_table.zig").KeyedEntry;
 const document_module = @import("document.zig");
 const schema_module = @import("schema.zig");
 const Diagnostic = @import("diagnostic.zig").Diagnostic;
@@ -145,6 +146,53 @@ test "keyed maps into an EnumArray or Entry slices, items into enums or names" {
     try testing.expectEqualStrings("moth", ordered[0].key);
     try testing.expectEqualStrings("Adder", ordered[1].value.name);
     try testing.expectEqualStrings("adder", ordered[0].value.grows_into);
+}
+
+const events_schema =
+    \\$ = Events
+    \\struct Events {
+    \\    /// kreate: area
+    \\    first: bytes,
+    \\    /// kreate: area
+    \\    last: ?bytes,
+    \\    title: bytes,
+    \\    /// kreate: area
+    \\    weights: {:}int,
+    \\}
+;
+
+test "§3.6.8: an area's path into a tag of the core's enum, in a field and as a key" {
+    var fixture: Fixture = .{};
+    const Area = enum { ferry, @"map.glade" };
+    const Events = struct {
+        first: Area,
+        last: ?Area,
+        title: []const u8,
+        weights: []const KeyedEntry(Area, u8),
+    };
+    const events = try fixture.run(Events, events_schema,
+        \\.first = "map.glade", .last = null, .title = "x",
+        \\.weights = { "map.glade": 3, "ferry": 1 },
+    );
+    try testing.expectEqual(Area.@"map.glade", events.first);
+    try testing.expectEqual(null, events.last);
+    try testing.expectEqual(2, events.weights.len);
+    try testing.expectEqual(Area.@"map.glade", events.weights[0].key);
+    try testing.expectEqual(1, events.weights[1].value);
+
+    const Fields = struct { first: Area };
+    const rest = ", .title = \"x\", .weights = {}";
+    const type_name = "the Zig enum " ++ @typeName(Area) ++ " has no tag 'glade'";
+    try testing.expectEqualStrings(
+        type_name,
+        fixture.message(Fields, events_schema, ".first = \"glade\"" ++ rest),
+    );
+    // Text that isn't marked is no path, and no other map's keys are.
+    const Title = struct { title: Area };
+    const message = fixture.message(Title, events_schema, ".first = \"ferry\"" ++ rest);
+    try testing.expect(std.mem.endsWith(u8, message, "doesn't fit the schema's bytes"));
+    const Keyed = []const KeyedEntry(enum { moth, adder }, u8);
+    try testing.expectError(error.TypeMismatch, fixture.run(Keyed, keyed_schema, keyed_document));
 }
 
 /// `damage` without the payload the schema gives it.

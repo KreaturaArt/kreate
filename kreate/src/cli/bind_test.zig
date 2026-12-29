@@ -36,6 +36,10 @@ const prices_schema =
     \\    /// kreate: enum Spice
     \\    spices: {:}Spice,
     \\    ferry: ?Ferry,
+    \\    /// kreate: area
+    \\    first: ?bytes,
+    \\    /// kreate: area
+    \\    weights: {:}[]bytes,
     \\
     \\    struct Spice {
     \\        /// kreate: text
@@ -56,6 +60,8 @@ const prices_document =
     \\    .left_out = .x,
     \\    .spices = { "pepper": .{ .name = "Pepper", .weights = {} } },
     \\    .ferry = null,
+    \\    .first = "fair.opening",
+    \\    .weights = { "fed": ["x"] },
     \\}
     \\
 ;
@@ -134,6 +140,22 @@ const expected =
     \\    prop: Prop,
     \\};
     \\
+    \\/// The story's areas, for `Bound.start` and `Bound.would_play`.
+    \\pub const Area = enum {
+    \\    @"fair.opening",
+    \\    fed,
+    \\};
+    \\
+    \\/// Each area's variables, for `Bound.start_with`: one left null starts as written.
+    \\pub const AreaSettings = union(Area) {
+    \\    @"fair.opening",
+    \\    fed: struct {
+    \\        animal: ?std.EnumSet(Animal) = null,
+    \\        count: ?i32 = null,
+    \\        by: ?[]const u8 = null,
+    \\    },
+    \\};
+    \\
     \\/// Every item, with the settings its event carries, for `Bound.happen` and `Bound.use`.
     \\pub const HappenEvent = union(enum) {
     \\    moth,
@@ -161,6 +183,8 @@ const expected =
     \\        pub const Prices = struct {
     \\            spices: std.EnumArray(story.Spice, story.data.@"fair.prices".Prices.Spice),
     \\            ferry: ?story.data.@"fair.prices".Prices.Ferry,
+    \\            first: ?story.Area,
+    \\            weights: []const kreate.bindings.KeyedEntry(story.Area, []const []const u8),
     \\
     \\            pub const Spice = struct {
     \\                name: []const u8,
@@ -189,6 +213,8 @@ const expected =
     \\const names: kreate.bindings.Names = .{
     \\    .level = Level,
     \\    .actor = Actor,
+    \\    .area = Area,
+    \\    .area_settings = AreaSettings,
     \\    .event = HappenEvent,
     \\    .enums = &.{
     \\        .{ .name = "Animal", .type = Animal },
@@ -242,7 +268,8 @@ test "kreate bind --zig writes every name, to standard output or a file" {
     try folder.createDirPath(io, "tale/fair");
     try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story_source });
     try folder.writeFile(io, .{ .sub_path = "tale/game.ziggy-schema", .data = schema });
-    const fair = "extern routine ring\ncharacter fenn\n    | Fenn\nend character\n";
+    const fair = "extern routine ring\ncharacter fenn\n    | Fenn\nend character\n" ++
+        "area opening @event\ncue only\n    | Open.\nend cue\nend area\n";
     try folder.writeFile(io, .{ .sub_path = "tale/fair/fair.krt", .data = fair });
     const prices = "tale/fair/prices.ziggy";
     try folder.writeFile(io, .{ .sub_path = prices, .data = prices_document });

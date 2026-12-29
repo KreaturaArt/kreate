@@ -139,9 +139,10 @@ or a hot reload reaches the core and the story at once. Its rules engine decodes
   `story.happen(.fight_begins, .{ .opening = .stoat })`.
 - It names the loaded level with `story.set_level(.map)` or `story.set_level(.table)`
   (§8.9).
-- It picks an event from `events.ziggy`. It keeps those whose area
-  `would_play`, picks one by weight with its own random numbers, and starts the
-  area (§11.1.1).
+- It picks an event from `events.ziggy`, whose keys are items of the bindings' `Area`. It
+  keeps those whose area `would_play`, picks one by weight with its own random numbers, and
+  starts the area: `story.start(.@"map.ferry")` (§11.1.1). A renamed area fails at
+  `zig build`.
 - Before the event that begins an attempt, it calls `seed(attempt_seed)`
   (§11.3.5).
 - It records each pick as an action, for its replays: the option's place in the menu and
@@ -243,7 +244,8 @@ A reload is a save and a load: the story returns what it dropped, so the replay 
 the run again, reload included (§11.3.7.2). While a waiting use is pending it is
 refused, and the core tries again after the step that follows `resume`. A story with
 another card, outcome or hook than the core was built with is refused too
-(`error.BindingsDiffer`), and the old story plays on: that takes a new build.
+(`error.BindingsDiffer`), and the old story plays on: that takes a new build. So does an
+event `events.ziggy` gains; a new area it doesn't name reloads.
 
 A dev build also opens a console, so a writer plays the real game from a terminal
 (§11.3.8). `kreate.Console` listens on 127.0.0.1 only, and the core polls it once a frame

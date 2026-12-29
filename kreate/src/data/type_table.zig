@@ -12,7 +12,7 @@ pub const Kind = enum {
     float,
     /// `[]const u8`: bytes, or an item's name.
     string,
-    /// A Zig enum: a union of plain cases, or an item.
+    /// A Zig enum: a union of plain cases, an item, or an area by its path.
     @"enum",
     /// A `union(enum)`: a union whose cases may carry values (a plain case is `void`).
     tagged_union,
@@ -22,16 +22,23 @@ pub const Kind = enum {
     slice,
     /// `std.EnumArray(E, V)`: a map whose keys are exactly E's tags.
     enum_array,
-    /// `[]const Entry(V)`: a map in written order.
+    /// `[]const Entry(V)`, or of a `KeyedEntry(K, V)`: a map in written order.
     entries,
     void,
 };
 
 /// A map's entry in written order: its key and its value.
 pub fn Entry(comptime V: type) type {
+    return KeyedEntry([]const u8, V);
+}
+
+/// An entry whose key is a tag of `Key`, a Zig enum of the story's areas, for a map marked
+/// `kreate: area` (spec §3.6.8).
+pub fn KeyedEntry(comptime Key: type, comptime V: type) type {
+    comptime assert(Key == []const u8 or @typeInfo(Key) == .@"enum");
     return struct {
         pub const kreate_data_entry = true;
-        key: []const u8,
+        key: Key,
         value: V,
     };
 }

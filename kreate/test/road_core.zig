@@ -8,7 +8,6 @@ const kreate = @import("kreate");
 const road = @import("road");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
-const no_heap: kreate.Heap = .{ .words = &.{} };
 const steps_max = 16;
 
 const Core = struct {
@@ -47,18 +46,16 @@ const Core = struct {
     }
 
     /// An event of `kind` whose area would play, by weight.
-    fn choose_event(core: *Core, kind: road.NodeKind) !?u32 {
-        const story = &core.story.story;
+    fn choose_event(core: *Core, kind: road.NodeKind) !?road.Area {
         const random = core.random.random();
-        var chosen: ?u32 = null;
+        var chosen: ?road.Area = null;
         var weights: i32 = 0;
         for (core.story.data(.events).*) |entry| {
             const event = entry.value;
             if (event.kind != kind) continue;
-            const area = story.find_area(event.area).?;
-            if (!try story.would_play(area, &.{}, &no_heap)) continue;
+            if (!try core.story.would_play(event.area)) continue;
             weights += event.weight;
-            if (random.intRangeLessThan(i32, 0, weights) < event.weight) chosen = area;
+            if (random.intRangeLessThan(i32, 0, weights) < event.weight) chosen = event.area;
         }
         return chosen;
     }
@@ -85,7 +82,7 @@ const Core = struct {
     fn reach(core: *Core, kind: road.NodeKind) !void {
         try testing.expectEqual(.barked, try core.send("node_entered", "kind", @tagName(kind)));
         const area = try core.choose_event(kind) orelse return;
-        try core.story.story.start(area, &.{}, &no_heap);
+        try core.story.start(area);
         try core.play();
     }
 

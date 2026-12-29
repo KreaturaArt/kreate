@@ -150,10 +150,14 @@ const Card = enum { moth, owl };
 const CardEntry = struct { cost: i32 };
 const Other = struct { n: i32 };
 
+const Area = enum { shop };
+
 const names: bindings.Names = .{
     .enums = &.{.{ .name = "Card", .type = Card }},
     .level = enum { town },
     .actor = union(enum) { character: enum {}, prop: enum {} },
+    .area = Area,
+    .area_settings = union(Area) { shop },
     .event = union(enum) { moth, owl },
     .functions = &.{.{ .path = "affords", .parameters = &.{Card}, .result = bool }},
     .routines = &.{.{ .path = "fight", .parameters = &.{} }},
@@ -200,13 +204,14 @@ test "a core's reload: its host reads the new data while the menu is made again"
     const bound = &game.story;
     const bytes = try @TypeOf(game.story).memory_bytes(linked);
     try bound.init(&game, linked, try memory_for(arena, bytes));
-    try bound.story.start(bound.story.find_area("shop").?, &.{}, &.{ .words = &.{} });
+    try bound.start(.shop);
     _ = try bound.story.step();
     try testing.expect(bound.story.offered()[0].available);
 
     const dear = try link(arena, .{
-        // Another function before `affords` moves its record.
-        .script = "function none = 0\n" ++ bound_source,
+        // Another function before `affords` moves its record, and another area that of `shop`.
+        .script = "function none = 0\narea dusk\n    cue only\n        | Dusk.\n" ++
+            "    end cue\nend area\n" ++ bound_source,
         .cards =
         \\{ "moth": .{ .cost = 9 }, "owl": .{ .cost = 4 } }
         \\
@@ -215,6 +220,8 @@ test "a core's reload: its host reads the new data while the menu is made again"
     const memory = try memory_for(arena, try bound.reload_memory_bytes(dear));
     const reloaded = try bound.reload(dear, memory, &.{});
     try testing.expectEqual(1, reloaded.changed_data.len);
+    try testing.expectEqual(1, bound.record_of(.shop));
+    try testing.expect(try bound.would_play(.shop));
     try testing.expectEqual(9, bound.data(.cards).get(.moth).cost);
     try testing.expect(!bound.story.offered()[0].available);
 
@@ -295,7 +302,7 @@ test "a core reads a replacement as the story does, through a reload too" {
     const bound = &game.story;
     const Bound = @TypeOf(game.story);
     try bound.init(&game, linked, try memory_for(arena, try Bound.memory_bytes(linked)));
-    try bound.story.start(bound.story.find_area("shop").?, &.{}, &.{ .words = &.{} });
+    try bound.start(.shop);
     _ = try bound.story.step();
     try testing.expect(bound.story.offered()[0].available);
 

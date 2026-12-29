@@ -205,17 +205,37 @@ const Decoder = struct {
         return decoder.output.allocator().alloc(E, count) catch error.OutputBufferFull;
     }
 
-    /// A string node's text, or an enum literal's name, copied into the output.
-    fn copy_string(decoder: *Decoder, index: u32) Error![]const u8 {
+    /// A string node's or an entry's key's text, its escapes worked out in `buffer`, or an
+    /// enum literal's name.
+    fn text_of(
+        decoder: *const Decoder,
+        index: u32,
+        buffer: *[limits.text_value_bytes_max]u8,
+    ) []const u8 {
         const document = decoder.document;
         const node = document.node(index);
-        if (node.tag == .@"enum") return decoder.copy_bytes(document.name(index));
+        if (node.tag == .@"enum") return document.name(index);
         // An entry's key is a string token, read the same way.
         const tag: document_module.NodeTag = if (node.tag == .entry) .string_escaped else node.tag;
-        var buffer: [limits.text_value_bytes_max]u8 = undefined;
         // The check allowed no string longer than the buffer.
-        const text = values.decode_string(tag, document.text(index), &buffer) catch unreachable;
-        return decoder.copy_bytes(text);
+        return values.decode_string(tag, document.text(index), buffer) catch unreachable;
+    }
+
+    /// As `text_of`, copied into the output.
+    fn copy_string(decoder: *Decoder, index: u32) Error![]const u8 {
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        return decoder.copy_bytes(decoder.text_of(index, &buffer));
+    }
+
+    /// The tag of `Z` that an enum literal, a string or an entry's key names.
+    fn tag_of(decoder: *Decoder, comptime Z: type, index: u32) Error!Z {
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        const name = decoder.text_of(index, &buffer);
+        return std.meta.stringToEnum(Z, name) orelse decoder.fail(
+            index,
+            "the Zig enum {s} has no tag '{s}'",
+            .{ @typeName(Z), name },
+        );
     }
 
     fn copy_bytes(decoder: *Decoder, bytes: []const u8) Error![]const u8 {
@@ -285,11 +305,7 @@ fn decode_value(
         },
         .float => target.* = @floatCast(values.parse_float(document.text(index))),
         .string => target.* = try decoder.copy_string(index),
-        .@"enum" => {
-            const name = document.name(index);
-            target.* = std.meta.stringToEnum(Z, name) orelse return decoder.fail(index, "the " ++
-                "Zig enum {s} has no tag '{s}'", .{ @typeName(Z), name });
-        },
+        .@"enum" => target.* = try decoder.tag_of(Z, index),
         .void => {},
         .optional => if (node.tag == .null) {
             target.* = null;
@@ -331,14 +347,14 @@ fn decode_value(
     }
 }
 
-/// An array into `[]const E`, or a map into `[]const Entry(V)`: the slice is allocated, and
-/// its elements follow in frames.
 /// The kinds whose value is written whole by the time its decode returns: a string's bytes,
 /// and a list's slice (its elements are filled later, in their own memory).
 fn is_written_at_once(comptime kind: type_table.Kind) bool {
     return kind == .string or kind == .slice or kind == .entries;
 }
 
+/// An array into `[]const E`, or a map into `[]const Entry(V)`: the slice is allocated, and
+/// its elements follow in frames.
 fn decode_list(
     comptime table: []const type,
     comptime Z: type,
@@ -400,7 +416,10 @@ fn decode_entry(
         continuation.index += 1;
         decoder.push(continuation);
     }
-    base[frame.index].key = try decoder.copy_string(frame.node);
+    base[frame.index].key = if (@FieldType(E, "key") == []const u8)
+        try decoder.copy_string(frame.node)
+    else
+        try decoder.tag_of(@FieldType(E, "key"), frame.node);
     decoder.push(.{
         .kind = .value,
         .type_id = comptime type_table.id_of(table, @FieldType(E, "value")),

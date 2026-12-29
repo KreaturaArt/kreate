@@ -2,7 +2,8 @@
 //! item per data file, and in `data` a namespace per file with its schema's structs and
 //! unions as Zig types, nested as the schema nests them. `int` is an `i32` and `float` an
 //! `f32`, as the story reads them; a map is a `std.EnumArray` where an enum keys it, else a
-//! list of `Entry`s in written order; an item is its enum's Zig `enum`. A union marked
+//! list of `Entry`s in written order; an item is its enum's Zig `enum`, and an area's path, a
+//! marked field or a marked map's key, the story's `Area`. A union marked
 //! `kreate: enum` is the story's enum. A field of plain `any`, which nothing reads, is left
 //! out.
 //!
@@ -233,11 +234,17 @@ fn write_type(writer: *Writer, file: File, type_index: u32, marker: Marker) Writ
                 // Only the outermost map is a marked field's or root's own.
                 if (marker.kind == .@"enum" and at == type_index) {
                     try writer.print("std.EnumArray(story.{f}, ", .{fmtId(marker.name)});
+                } else if (marker.kind == .area and at == type_index) {
+                    try writer.writeAll("[]const kreate.bindings.KeyedEntry(story.Area, ");
                 } else {
                     try writer.writeAll("[]const kreate.bindings.Entry(");
                 }
             },
-            .bytes => try writer.writeAll("[]const u8"),
+            // A marked map's marker is its keys'.
+            .bytes => try writer.writeAll(if (marker.kind == .area and at == type_index)
+                "story.Area"
+            else
+                "[]const u8"),
             .int => try writer.writeAll("i32"),
             .float => try writer.writeAll("f32"),
             .bool => try writer.writeAll("bool"),

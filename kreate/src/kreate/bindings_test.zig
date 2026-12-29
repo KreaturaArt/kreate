@@ -103,6 +103,23 @@ const Character = enum { pip };
 const Prop = enum { gate };
 const Actor = union(enum) { character: Character, prop: Prop };
 
+const Area = enum { morning, walk_in, shut, chat, calls, fed };
+const AreaSettings = union(Area) {
+    morning,
+    walk_in,
+    shut,
+    chat,
+    calls,
+    fed: struct {
+        animal: ?std.EnumSet(Animal) = null,
+        all: ?std.EnumSet(Animal) = null,
+        count: ?i32 = null,
+        share: ?f32 = null,
+        well: ?bool = null,
+        by: ?[]const u8 = null,
+    },
+};
+
 const names: bindings.Names = .{
     .enums = &.{
         .{ .name = "Moment", .type = Moment },
@@ -110,6 +127,8 @@ const names: bindings.Names = .{
     },
     .level = enum {},
     .actor = Actor,
+    .area = Area,
+    .area_settings = AreaSettings,
     .event = HappenEvent,
     .functions = &.{
         .{ .path = "gold", .parameters = &.{}, .result = i32 },
@@ -287,6 +306,81 @@ test "a core sends the events about an actor typed, and drops them on demand" {
     try testing.expect(enter_takes[1] == Prop and !@hasField(Prop, "pip"));
 }
 
+test "§11.1.1: a core starts an area typed, with its variables set or as written" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link_source(arena, source);
+    var core: Core = .{};
+    var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
+    try bound.init(&core, linked, try memory_of(arena, linked));
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const story = &bound.story;
+    for (std.enums.values(Area)) |area| {
+        try testing.expectEqual(story.find_area(@tagName(area)).?, bound.record_of(area));
+        try testing.expect(try bound.would_play(area));
+    }
+    try testing.expect(story.idle());
+
+    try bound.start(.chat);
+    try testing.expectError(error.RunActive, bound.start(.fed));
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try bound.start(.fed);
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    const settings: AreaSettingsOfFed = .{
+        .animal = .initOne(.owl),
+        .all = .initMany(&.{ .hare, .owl }),
+        .share = 0.25,
+        .by = "Hollis",
+    };
+    try testing.expect(try bound.would_play_with(.fed, settings));
+    try bound.start_with(.fed, settings);
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try bound.start_with(.shut, .{});
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try testing.expectEqualStrings(
+        \\pip [Pip] : Hello.
+        \\= ran out in chat
+        \\moth moth 1 0.5 false nobody
+        \\= ran out in fed
+        \\owl hare, owl 1 0.25 false Hollis
+        \\= ran out in fed
+        \\Shut.
+        \\= ran out in shut
+        \\
+    , text.written());
+}
+
+const AreaSettingsOfFed = @FieldType(AreaSettings, "fed");
+
+test "§11.3.7: a story that gains an area, or an area's other variables, plays on" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const more = "area dusk\n    cue only\n        | Dusk.\n    end cue\nend area\narea morning\n";
+    const gained = try std.mem.replaceOwned(u8, arena, source, "area morning\n", more);
+    const counted = try std.mem.replaceOwned(u8, arena, gained, "var count = 1", "var count = 1.5");
+    const changed = try std.mem.replaceOwned(u8, arena, counted, "{share} ", "");
+    const without = try std.mem.replaceOwned(u8, arena, changed, "    var share = 0.5\n", "");
+    // The event's data has them all: its line goes.
+    const linked = try link_source(
+        arena,
+        try std.mem.replaceOwned(u8, arena, without, "on happen(.fed): fed\n", ""),
+    );
+    var core: Core = .{};
+    var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
+    try bound.init(&core, linked, try memory_of(arena, linked));
+    // Every record after the new area's has moved.
+    try testing.expectEqual(bound.story.find_area("shut").?, bound.record_of(.shut));
+    try testing.expect(bound.record_of(.shut) != @backingInt(Area.shut));
+    try testing.expect(try bound.would_play_with(.fed, .{ .well = true }));
+    try testing.expectError(error.NotAreaVariable, bound.start_with(.fed, .{ .share = 1.0 }));
+    try testing.expectError(error.TypeMismatch, bound.start_with(.fed, .{ .count = 2 }));
+    try testing.expect(bound.story.idle());
+    try bound.start_with(.fed, .{ .well = true });
+    try testing.expect(!bound.story.idle());
+}
+
 test "a host that declares nothing binds nothing: every fallback runs" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -315,6 +409,7 @@ test "a story the bindings weren't written from is refused" {
         .{ ".hare, .owl\n", ".hare, .owl, .lynx\n" },
         .{ "gold = 5", "gold = 5.0" },
         .{ "gate", "door" },
+        .{ "shut", "closed" },
         .{ "pip", "wren" },
         .{ "actor gate", "actor lamp \"Lamp\"\nactor gate" },
         .{ "on happen(.dawn)", "character wren\n    | Wren\nend character\non happen(.dawn)" },
@@ -471,14 +566,18 @@ const Market = struct {
     stalls: struct { open: ?bool, names: []const []const u8 },
     ferry: Ferry,
     spices: std.EnumArray(Spice, Price),
-    weights: []const bindings.Entry(f32),
+    weights: []const bindings.KeyedEntry(MarketArea, f32),
 };
+
+const MarketArea = enum { a };
 
 fn data_names(comptime Root: type) bindings.Names {
     return .{
         .enums = &.{.{ .name = "Spice", .type = Spice }},
         .level = enum {},
         .actor = union(enum) { character: enum {}, prop: enum {} },
+        .area = MarketArea,
+        .area_settings = union(MarketArea) { a },
         .event = union(enum) { pepper, clove },
         .functions = &.{},
         .routines = &.{},
@@ -512,7 +611,7 @@ test "a core reads the story's data in its schema's types" {
     try testing.expectEqualSlices(Spice, &.{.clove}, market.ferry.cargo);
     try testing.expectEqual(4, market.ferry.fare.coins);
     try testing.expectEqual(9, market.spices.get(.clove).base);
-    try testing.expectEqualStrings("a", market.weights[0].key);
+    try testing.expectEqual(MarketArea.a, market.weights[0].key);
     try testing.expectEqual(1.5, market.weights[0].value);
     try testing.expectEqualStrings("Pip", bound.text(.market, .ferry, .name));
     try testing.expectEqual(null, bound.text(.market, .ferry, .sign));

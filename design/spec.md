@@ -2002,22 +2002,23 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    actor (`story.near(.oskar)`, `story.talk(.{ .character = .@"fair.fenn" })`, §8.7.1), `use`
    and `happen` typed by each item's event data
    (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), each event also as
-   `happen_or_drop` and the like (§8.7.5), typed
-   reads of marked data text (`story.text(.cards, .lantern_moth, .name)` reads
-   `get_value("cards.lantern_moth.name")`), and a `Host` interface with one function per extern
+   `happen_or_drop` and the like (§8.7.5), an `Area` enum with an item per path for `start` and
+   `would_play` (below), typed reads of marked data text (`story.text(.cards, .lantern_moth,
+   .name)` reads `get_value("cards.lantern_moth.name")`), and a `Host` interface with one
+   function per extern
    routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
    an `f32`, `bool` a `bool`, `text` a `[]const u8`, and an enum its Zig `enum`. An extern
    parameter without a type is an error of `kreate bind`. So a renamed level folder,
-   character, prop, data field or setting fails at `zig build`; the string forms of §11.1 stay for hosts without
-   bindings, such as the Godot plugin. Every function of `Host` is optional: the core declares
-   those it implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the
-   dock and `kreate check` list it as unbound. A declared function whose name or parameters no
-   longer match the story fails at comptime, so a story that renames a routine or changes its
-   parameters breaks the core's build, not the running game, and so does an enum case the core
-   switches on exhaustively. The bindings of a strict build (`kreate.addStory` with `.strict`,
-   or `kreate bind --zig --strict`) need every extern: a `Host` that lacks some fails at
-   comptime, in one error that names each. A host without bindings has no such check: its
-   dock lists what it doesn't bind (§12.5.2).
+   character, prop, area, data field or setting fails at `zig build`; the string forms of §11.1
+   stay for hosts without bindings, such as the Godot plugin. Every function of `Host` is
+   optional: the core declares those it implements, and a missing one is unbound, so its
+   fallback runs (§11.1.5) and the dock and `kreate check` list it as unbound. A declared
+   function whose name or parameters no longer match the story fails at comptime, so a story
+   that renames a routine or changes its parameters breaks the core's build, not the running
+   game, and so does an enum case the core switches on exhaustively. The bindings of a strict
+   build (`kreate.addStory` with `.strict`, or `kreate bind --zig --strict`) need every extern:
+   a `Host` that lacks some fails at comptime, in one error that names each. A host without
+   bindings has no such check: its dock lists what it doesn't bind (§12.5.2).
    The file's `Bound(Context, Host)` is the story a core plays: `Host`'s functions take the
    core's `Context`, a pointer to its own state, before the extern's parameters, and a
    nested extern is named by its path (`pub fn @"market.leave_market"`). An extern function
@@ -2026,11 +2027,22 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    an optional of the struct, null by default and then not sent; a list of items is a
    `std.EnumSet`. A linked story the bindings weren't written from is refused when the
    `Bound` is made.
+   Areas are started by their item: `story.start(.@"map.ferry")` and
+   `story.would_play(event.area)` need no settings, so the area may be one the core's data chose at
+   run time. `story.start_with(.arrival, .{ .kind = .initOne(.rest) })` and `would_play_with` set
+   variables of an area named where they are called, typed as the area declares them: each is
+   optional, one left out keeps its starting value, and items are a `std.EnumSet`. A variable whose
+   type Zig can't hold (the items of several enums, a data value) has no field. A linked story
+   that lacks an area the bindings name is refused; one that has more is taken, so a writer may add
+   an area to a running dev build (rule 7).
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
    schema nests them: `int` an `i32`, `float` an `f32`, `?T` an optional, `[]T` a slice, a
    map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
-   an item its Zig `enum`. A field of plain `any` is left out. `text` reads an entry of the
-   file's top level; a text deeper down has the string form.
+   an item its Zig `enum`. A path marked `kreate: area` is an `Area`: a field's type, and a
+   marked map's keys, whose entries are then `KeyedEntry(Area, T)`. A document that names an
+   area the bindings don't have, one added since the build, is refused as another type is. A
+   field of plain `any` is left out. `text` reads an entry of the file's top level; a text
+   deeper down has the string form.
 4. **Data.** kreate loads every data file once. A core reads the data in one of two ways, both
    with kreate's own Ziggy reader, so the story and the core never read the same bytes
    differently:
@@ -2042,7 +2054,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    2. **Into its own types.** The package's module `kreate_data` decodes one document into a
       Zig type the core declares, with the value rules of §3.6.4 and the markers of §3.6.3,
       into fixed buffers, and checks it against its schema: a field the schema and the type
-      don't agree on is a decode error naming both. It needs no story, so a core loads and
+      don't agree on is a decode error naming both. A `kreate: area` field, or such a map's key
+      in a `kreate_data.KeyedEntry`, decodes into an enum of the core's, the bindings' `Area` for
+      one, or as text. It needs no story, so a core loads and
       tests its content without one. Such a core decodes the same bytes it gives the story,
       and decodes them again on every reload that changes them (rule 7).
 5. **Seeds.** The core owns the game's random numbers. Before it sends the event that begins
@@ -2067,7 +2081,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
    after the step that follows `resume`. The loaded level stays, by its name. A core with
    bindings (rule 3) is refused a story whose enums, levels, actors, externs or data types aren't
-   those it was built with, as they are compiled in. The core keeps no pointer into
+   those it was built with, or that lacks one of its areas, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is
    offered anew. A dev build links the story itself: `kreate.link(files, buffers)` imports
    and links it from its files' bytes in memory, as the editor does (§12.5.1), with the

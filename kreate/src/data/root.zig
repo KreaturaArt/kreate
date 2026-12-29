@@ -22,6 +22,7 @@ pub const Input = decode_module.Input;
 pub const Scratch = decode_module.Scratch;
 pub const Error = decode_module.Error;
 pub const Entry = @import("type_table.zig").Entry;
+pub const KeyedEntry = @import("type_table.zig").KeyedEntry;
 pub const Diagnostic = @import("diagnostic.zig").Diagnostic;
 
 comptime {
