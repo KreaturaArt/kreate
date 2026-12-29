@@ -3148,7 +3148,7 @@ issue 8ba48e37-aeb4-41f3-b18f-bde59a75e0ed 302 7369648918
 issue 7f078c44-8826-4518-93dd-6bdbbcad83b6 303 7369649150
  title ae1f3d60e6b5bd8aebaef201678b466b
  body 2edf343385c8778ebe1b9ca1a4527d91
- state open
+ state closed completed
  labels cli runtime status:in-progress
  assignees
  milestone Runtime%20and%20CLI
