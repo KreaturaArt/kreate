@@ -2542,8 +2542,8 @@ issue 6e3e1000-fd21-4881-919d-37c97c5c3502 230 7359821115
 issue c55f361b-4bf7-4fda-9feb-2bb9ba66c4a8 231 7359822031
  title 7a0771755aa30f22ef93ad676ae0555d
  body e4008cc7520d55ec6bdf93ca6d00735e
- state open
- labels compiler priority:medium runtime status:backlog
+ state closed completed
+ labels compiler priority:medium runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798551307 0
