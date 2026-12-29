@@ -1836,7 +1836,8 @@ diagnostic can always quote it.
 2. **Events.** `talk(actor)`, `near(actor)`, `enter(actor)`, `use(actor, item)`,
    `happen(item)`, each with optional settings (§8.7.7) and an optional `drop_if_busy`
    (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
-   `unknown` (§8.7). Actors are given by path or by handle; items by name (`fireworks`). The
+   `unknown` (§8.7). Actors are given by path or by handle, a path tried first; items by name
+   (`fireworks`). A character without an `actor` line has its path alone. The
    node that sent the event may be given too (§12.2.4). A bark delivers its line at once,
    apart from `step()`, and collects a waiting menu again (§8.8.7).
 3. **Levels.** `set_level(path)` names the loaded level (§8.9); the host calls it on every
@@ -2266,8 +2267,8 @@ error, at compile or link time where it can be known.
    line; a key the event doesn't take; a setting the item's event data (§3.6.5) doesn't have, or of
    another type; an answering area without a variable for a field of the event data, or with a
    starting value of another type; a folder-scope line naming a character of the same folder, or a
-   root line naming any character; two lines for one event and key in one folder; an area twice in a
-   line; a line mixing bark areas and other areas; a bark cue with an effect, use, move, option,
+   root line naming any character; two lines for one event and key in one level or character, or
+   for a prop in the story (§4.11.3); an area twice in a line; a line mixing bark areas and other areas; a bark cue with an effect, use, move, option,
    `with` or `ask`; two actors with one handle; a bad handle byte.
 6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,

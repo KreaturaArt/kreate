@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const runtime = @import("runtime");
+const events = @import("events.zig");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
 const state_module = @import("state.zig");
@@ -29,14 +30,21 @@ pub const Action = union(enum) {
     seed: i32,
     level: ?[]const u8,
     start: []const u8,
-    happen: Happen,
+    send: Event,
     pick: u32,
     @"resume",
     set: Named,
     function: Named,
 };
 
-pub const Happen = struct { item: []const u8, settings: []const Named = &.{} };
+/// `talk fair.fenn`, `use fair.board lantern` or `happen knock who=2`: an event, its actor by
+/// its path or its handle.
+pub const Event = struct {
+    kind: events.Kind,
+    actor: ?[]const u8 = null,
+    item: ?[]const u8 = null,
+    settings: []const Named = &.{},
+};
 
 /// A name and a value: an event's setting, a variable's path or an extern function's name.
 pub const Named = struct { name: []const u8, value: Literal };
@@ -212,7 +220,7 @@ pub fn act(story: *Story, recorder: *Recorder, action: Action) !void {
                 return kreate_testing.write_failure(story, writer, failure);
             };
         },
-        .happen => |happen| try send(story, writer, happen),
+        .send => |sent| try send_event(story, writer, sent),
         .pick => |place| {
             try writer.print("> pick {d}\n", .{place});
             story.pick(place - 1) catch |failure| {
@@ -246,22 +254,26 @@ pub fn act(story: *Story, recorder: *Recorder, action: Action) !void {
     try advance(story, writer);
 }
 
-/// Sends `happen`, `> happen item who=2`, and writes how it was sent and a bark's lines.
-fn send(story: *Story, writer: *std.Io.Writer, happen: Happen) !void {
-    assert(happen.settings.len <= 8);
-    try writer.print("> happen {s}", .{happen.item});
+/// Sends `given`, `> happen item who=2`, and writes how it was sent and a bark's lines.
+fn send_event(story: *Story, writer: *std.Io.Writer, given: Event) !void {
+    assert(given.settings.len <= 8);
+    try writer.print("> {t}", .{given.kind});
+    if (given.actor) |actor| try writer.print(" {s}", .{actor});
+    if (given.item) |item| try writer.print(" {s}", .{item});
     var words: [64]u64 = undefined;
     var heap: Heap = .{ .words = &words };
     var settings: [8]EventSetting = undefined;
-    for (happen.settings, settings[0..happen.settings.len]) |setting, *event_setting| {
+    for (given.settings, settings[0..given.settings.len]) |setting, *event_setting| {
         const value = try setting.value.value(story, &heap);
         event_setting.* = .{ .name = setting.name, .value = value };
         try writer.print(" {s}=", .{setting.name});
         try setting.value.write(writer);
     }
     try writer.writeAll("\n");
-    const given = settings[0..happen.settings.len];
-    const sent = story.happen(happen.item, given, &heap, false) catch |failure| {
+    const sent = story.send(given.kind, given.actor, given.item, .{
+        .settings = settings[0..given.settings.len],
+        .heap = &heap,
+    }) catch |failure| {
         return kreate_testing.write_failure(story, writer, failure);
     };
     try writer.print("= {t}\n", .{sent});
@@ -292,14 +304,19 @@ fn named_truth(name: []const u8, value: bool) Named {
 }
 
 fn event(name: []const u8, settings: []const Named) Action {
-    return .{ .happen = .{ .item = name, .settings = settings } };
+    return .{ .send = .{ .kind = .happen, .item = name, .settings = settings } };
 }
 
-/// Each script follows its sample's `.krtest` where one exists. `story` starts its areas by
-/// their names, as M4.2 builds the actor events (`enter`, `talk`, `near`, `use`) its game
-/// sends. `cabin` and `stair` leave out their `talk`s, and `stair` its replaced data
-/// file (`tests/daily_relics.ziggy`). `with` doesn't join side cues before M4.2 either, so
-/// `00_showcase` shows no aside, and `03_lighthouse_night` never leaves its kitchen.
+fn about(kind: events.Kind, actor: []const u8) Action {
+    return .{ .send = .{ .kind = kind, .actor = actor } };
+}
+
+fn use(actor: []const u8, item: []const u8) Action {
+    return .{ .send = .{ .kind = .use, .actor = actor, .item = item } };
+}
+
+/// Each script follows its sample's `.krtest` where one exists. `stair` leaves out its
+/// replaced data file (`tests/daily_relics.ziggy`).
 pub const scripts = [_]Script{
     .{ .path = "00_showcase.krt", .stem = "00_showcase", .actions = &.{
         .{ .seed = 1 },        .{ .start = "stall" }, .{ .pick = 2 }, .{ .pick = 1 },
@@ -321,38 +338,53 @@ pub const scripts = [_]Script{
         .{ .pick = 1 }, .{ .pick = 4 },             .{ .pick = 1 }, .{ .pick = 1 },
         .{ .pick = 1 }, .{ .pick = 1 },
     } },
-    .{ .path = "story", .stem = "story", .actions = &.{
-        .{ .seed = 7 },
-        .{ .level = "harbour" },
-        .{ .start = "harbour.talk_mara" },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .start = "harbour.talk_mara" },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 2 },
-        .{ .level = "market" },
-        .{ .start = "market.square" },
-        .{ .pick = 1 },
-        .{ .pick = 2 },
-        .{ .start = "market.hilde_stall" },
-        .{ .pick = 1 },
-        .{ .pick = 1 },
-        .{ .pick = 2 },
-        .{ .level = "fair" },
-        .{ .start = "fair.coll_tent" },
-        .{ .pick = 1 },
-        .{ .start = "fair.fenn_stall" },
-        event("fireworks", &.{}),
-        .{ .pick = 2 },
-        .{ .pick = 2 },
-        .{ .pick = 1 },
-    } },
+    .{
+        .path = "story",
+        .stem = "story",
+        .actions = &.{
+            .{ .seed = 7 },
+            .{ .level = "harbour" },
+            about(.talk, "harbour.mara"),
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            about(.talk, "harbour.mara"),
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 2 },
+            .{ .level = "market" },
+            about(.enter, "MarketGate"),
+            .{ .pick = 1 },
+            .{ .pick = 2 },
+            about(.talk, "Hilde"),
+            .{ .pick = 1 },
+            .{ .pick = 1 },
+            .{ .pick = 2 },
+            .{ .level = "fair" },
+            about(.talk, "fair.coll"),
+            .{ .pick = 1 },
+            about(.talk, "fair.fenn"),
+            event("fireworks", &.{}),
+            .{ .pick = 2 },
+            .{ .pick = 2 },
+            about(.near, "fair.tam"),
+            // Pip's own level has no line for him; the fair does, and answers after the stall.
+            about(.talk, "harbour.pip"),
+            .{ .pick = 1 },
+            .{ .pick = 4 },
+            .{ .pick = 1 },
+            about(.near, "harbour.pip"),
+            use("fair.board", "lantern"),
+            .{ .pick = 1 },
+            .{ .level = "market" },
+            about(.talk, "harbour.pip"),
+            use("Wren", "herring"),
+        },
+    },
     .{ .path = "cabin", .stem = "cabin", .actions = &.{
         .{ .seed = 3 },
         .{ .level = "table" },
@@ -361,6 +393,8 @@ pub const scripts = [_]Script{
         .@"resume",
         event("sacrificed", &.{named_item("spent", "hare")}),
         event("sacrificed", &.{named_item("spent", "moth")}),
+        about(.talk, "wick"),
+        .{ .pick = 1 },
         event("reached_embers", &.{}),
         .{ .pick = 1 },
         .{ .set = named_item("chosen", "hare") },
@@ -371,6 +405,7 @@ pub const scripts = [_]Script{
         .@"resume",
         event("attempt_begins", &.{}),
         event("sacrificed", &.{named_item("spent", "raven")}),
+        about(.talk, "wick"),
     } },
     .{ .path = "stair", .stem = "stair", .functions = &.{
         named_whole("hp", 60),
@@ -396,6 +431,7 @@ pub const scripts = [_]Script{
         .{ .pick = 1 },
         .{ .function = named_truth("won_fight", true) },
         .@"resume",
+        about(.talk, "shallows.brute"),
         event("attempt_ended", &.{named_whole("reached", 2)}),
         event("attempt_begins", &.{}),
         .{ .pick = 3 },

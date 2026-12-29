@@ -6,6 +6,7 @@ const std = @import("std");
 const testing = std.testing;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
+const events = @import("events.zig");
 const story_module = @import("story.zig");
 const saves = @import("saves.zig");
 const kreate_testing = @import("testing.zig");
@@ -83,7 +84,9 @@ fn dump(arena: std.mem.Allocator, story: *const Story) ![]const u8 {
     }
     for (0..try reader.word()) |_| try writer.print("played {s}\n", .{try reader.text()});
     for (0..try reader.word()) |_| {
-        try writer.print("queued {s}", .{try reader.text()});
+        const kind = std.enums.fromInt(events.Kind, try reader.byte()).?;
+        const actor = try reader.text();
+        try writer.print("queued {t}({s}{s})", .{ kind, actor, try reader.text() });
         for (0..try reader.word()) |_| {
             try writer.print(", {s} = ", .{try reader.text()});
             try dump_value(&reader, writer);
@@ -403,7 +406,10 @@ test "sets by their items' names, data by its path, queued events' settings by n
         .{ .name = "who", .value = .{ .whole = 2 } },
         .{ .name = "what", .value = apple },
     };
-    try testing.expectEqual(.queued, try story.happen("knock", settings, &heap, false));
+    try testing.expectEqual(.queued, try story.happen("knock", .{
+        .settings = settings,
+        .heap = &heap,
+    }));
     try testing.expectEqualStrings(
         \\pick 0, running 1, area "talk"
         \\variable deck: data cards.cards
@@ -418,7 +424,7 @@ test "sets by their items' names, data by its path, queued events' settings by n
         \\cue talk.c: 1 0 1 1 0
         \\option talk.c.~7885c6aa3bd4a517: 0 -1 0 0
         \\waits menu, menu cue "talk.c"
-        \\queued knock, what = {.apple}, who = 2
+        \\queued happen(knock), what = {.apple}, who = 2
         \\
     , try dump(arena, story));
 }

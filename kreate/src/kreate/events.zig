@@ -1,11 +1,11 @@
-//! Events and dispatch (spec §8.7, §8.9.3): `happen(item)` finds the `on` line that answers
-//! it, and the first area of the line that would play a cue, by a trial run, starts a run.
+//! Events and dispatch (spec §8.7, §8.9): an event finds the `on` line that answers it, and
+//! the first area of the line that would play a cue, by a trial run, starts a run.
 //!
-//! The answer line is the loaded level's, else the root's: a line in a level folder applies
-//! while that level is loaded, and a root line when the level has none for the item. Of
-//! those, the most specific matching line answers alone: keyed with the item, then with its
-//! enum, then without a key. The level isn't state (§8.1). Actor events (`talk`, `near`,
-//! `enter`, `use`) and the lines a level gives a character come with M4.2.
+//! `happen(item)` is answered by the loaded level's lines, else by the root's. An event about
+//! a character is answered by its own lines, or by the loaded level's alone if the level has
+//! any line for it; one about a prop by the prop's lines, whatever level is loaded. Of those,
+//! the most specific matching line answers alone: keyed with the item, then with its enum,
+//! then without an item. The level isn't state (§8.1).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -25,11 +25,12 @@ const Target = core.code.Target;
 const Tree = compiler.story_tree.Tree;
 const Answer = compiler.unit.unit_tables.Answer;
 const Range = compiler.unit.unit_tables.Range;
-const Event = compiler.story_resolve.Event;
+const ReferenceIndex = compiler.unit.ReferenceIndex;
 const Story = story_module.Story;
 const Error = run_module.Error;
 const Setting = run_module.Setting;
 const none = state_module.none;
+const no_record = compiler.unit.unit_tables.no_record;
 
 /// What sending an event did (§8.7.6).
 pub const Sent = enum {
@@ -45,8 +46,9 @@ pub const Sent = enum {
     unanswered,
     /// A run is active, and the queue is full.
     busy,
-    /// No item has the name, or a setting names no variable of an area of the line, or
-    /// gives one a value of another type (§8.7.7).
+    /// No actor or item has the name, or the event takes another kind of actor (§8.7.1); or
+    /// a setting names no variable of an area of the line, or gives one a value of another
+    /// type (§8.7.7).
     unknown,
 };
 
@@ -54,9 +56,52 @@ pub const Sent = enum {
 /// and its value, whose text or set has its words in the event's heap.
 pub const EventSetting = struct { name: []const u8, value: Value };
 
-/// An event that waits for the run to end (§8.7.5): its item, its settings in the run's
+/// The five events of §8.7.1.
+pub const Kind = compiler.story_resolve.Event;
+
+/// An event and what it is about: the declaration of a character or a prop, and that of an
+/// item, each `none` for an event that takes none.
+pub const Event = struct {
+    kind: Kind,
+    actor: u32 = none,
+    item: u32 = none,
+
+    pub fn takes_actor(kind: Kind) bool {
+        return kind != .happen;
+    }
+
+    pub fn takes_item(kind: Kind) bool {
+        return kind == .use or kind == .happen;
+    }
+
+    /// The event of `kind` about `actor` and `item`; null if it takes another kind of actor.
+    pub fn of(tree: *const Tree, kind: Kind, actor: u32, item: u32) ?Event {
+        assert((actor != none) == takes_actor(kind));
+        assert((item != none) == takes_item(kind));
+        if (takes_item(kind)) assert(tree.declarations[item].kind == .item);
+        if (takes_actor(kind)) {
+            const prop = tree.declarations[actor].kind == .prop;
+            assert(prop or tree.declarations[actor].kind == .character);
+            if (kind == .near and prop) return null;
+            if (kind == .enter and !prop) return null;
+        }
+        return .{ .kind = kind, .actor = actor, .item = item };
+    }
+};
+
+const no_heap: Heap = .{ .words = &.{} };
+
+/// What goes with an event (§11.1.2): its settings, whose texts and sets have their words in
+/// `heap`, and whether it is dropped rather than queued during a run (§8.7.5).
+pub const Sending = struct {
+    settings: []const EventSetting = &.{},
+    heap: *const Heap = &no_heap,
+    drop_if_busy: bool = false,
+};
+
+/// An event that waits for the run to end (§8.7.5): its settings in the run's
 /// `queue_settings`, their names the tree's, and their words in its `queue_heap`.
-pub const Queued = struct { item: u32, settings: Range, words: Range };
+pub const Queued = struct { event: Event, settings: Range, words: Range };
 
 /// Names the loaded level (§8.9.1): a subfolder of the root, or none for null.
 pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
@@ -72,37 +117,70 @@ pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
     story.level = target.index;
 }
 
-/// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `given` settings whose
-/// texts and sets have their words in `heap`. During a run, an event that doesn't bark
-/// waits, or is dropped with `drop_if_busy`.
-pub fn happen(
+/// Sends the event of `kind` (§8.7, §11.1.2) about `actor`, by its path or its handle, and
+/// `item`, by its name, each null for an event that takes none. During a run, an event that
+/// doesn't bark waits, or is dropped with `drop_if_busy`.
+pub fn send(
     story: *Story,
-    item_name: []const u8,
-    given: []const EventSetting,
-    heap: *const Heap,
-    drop_if_busy: bool,
+    kind: Kind,
+    actor: ?[]const u8,
+    item: ?[]const u8,
+    sending: Sending,
 ) Error!Sent {
     if (story.run.stepping) return error.EventInStep;
     story.run.bark.clear();
-    const item = story.find_item(item_name) orelse return .unknown;
+    const given = sending.settings;
+    const heap = sending.heap;
+    const event = find_event(story, kind, actor, item) orelse return .unknown;
     if (given.len > limits.settings_per_event_max) return .unknown;
-    const line = find_line(story, item);
+    const line = find_line(story, event);
     if (line == none) return .unanswered;
     if (!settings_fit(story, line, given)) return .unknown;
     // A bark plays at once, during a run too (§8.7.5).
     if (story.state.running and !is_bark_line(story, line)) {
-        if (drop_if_busy) return .dropped;
-        return try enqueue(story, item, given, heap);
+        if (sending.drop_if_busy) return .dropped;
+        return try enqueue(story, event, given, heap);
     }
     assert(story.state.running or story.run.queue_count == 0);
     return answer(story, line, given, heap);
 }
 
-/// `item` with `given` settings waits at the queue's end, its names and words its own: each
+fn find_event(story: *const Story, kind: Kind, actor: ?[]const u8, item: ?[]const u8) ?Event {
+    assert((actor != null) == Event.takes_actor(kind));
+    assert((item != null) == Event.takes_item(kind));
+    const actor_found = if (actor) |name| find_actor(story, name) orelse return null else none;
+    const item_found = if (item) |name| story.find_item(name) orelse return null else none;
+    return .of(&story.linked.tree, kind, actor_found, item_found);
+}
+
+/// The declaration of the character or prop at the path `name`, else of the actor whose
+/// handle it is (§4.10.3).
+fn find_actor(story: *const Story, name: []const u8) ?u32 {
+    if (actor_at(story, name)) |declaration| return declaration;
+    const tables = &story.linked.tables;
+    const handle = story.linked.tree.find_string(name) orelse return null;
+    for (tables.actors) |actor| {
+        if (actor.handle != handle) continue;
+        if (actor.character == no_record) return actor.declaration.to_int();
+        return tables.characters[actor.character].declaration.to_int();
+    }
+    return null;
+}
+
+/// The declaration of the character or prop at `path`: a character without an `actor` too.
+pub fn actor_at(story: *const Story, path: []const u8) ?u32 {
+    const declaration = story.find_declaration(path) orelse return null;
+    return switch (story.linked.tree.declarations[declaration].kind) {
+        .character, .prop => declaration,
+        else => null,
+    };
+}
+
+/// `event` with `given` settings waits at the queue's end, its names and words its own: each
 /// name a string of the tree, and every value's words fitting the queue's heap.
 pub fn enqueue(
     story: *Story,
-    item: u32,
+    event: Event,
     given: []const EventSetting,
     heap: *const Heap,
 ) Error!Sent {
@@ -124,7 +202,7 @@ pub fn enqueue(
         into.* = .{ .name = name, .value = setting.value.relocate(words.start, start) };
     }
     run.queue[run.queue_count] = .{
-        .item = item,
+        .event = event,
         .settings = .{ .start = settings_start, .count = @intCast(given.len) },
         .words = .{ .start = words_start, .count = run.queue_heap.top - words_start },
     };
@@ -144,7 +222,7 @@ pub fn answer_queue(story: *Story) Error!void {
         answered += 1;
         const given = run.queue_settings[queued.settings.start..][0..queued.settings.count];
         // The level may have changed since: the line is found again.
-        const line = find_line(story, queued.item);
+        const line = find_line(story, queued.event);
         if (line == none or !settings_fit(story, line, given)) continue;
         _ = try answer(story, line, given, &run.queue_heap);
     }
@@ -180,7 +258,7 @@ fn drop_queued(story: *Story, count: u32) void {
     }
     for (rest, run.queue[0..rest.len]) |queued, *moved| {
         moved.* = .{
-            .item = queued.item,
+            .event = queued.event,
             .settings = .{
                 .start = queued.settings.start - settings_from,
                 .count = queued.settings.count,
@@ -310,27 +388,50 @@ fn area_settings(
     return buffer[0..given.len];
 }
 
-/// The answer line of `happen(item)`: the loaded level's, else the root's, or `none`.
-fn find_line(story: *const Story, item: u32) u32 {
-    if (story.level != none) {
-        const in_level = best_line(story, item, story.level);
-        if (in_level != none) return in_level;
+/// The lines that may answer an event: those of a level's folders, a character's own, or
+/// every one, for a prop.
+const Among = union(enum) { level: u32, character: u32, story };
+
+/// The answer line of `event` (§8.7.2, §8.9), or `none`.
+fn find_line(story: *const Story, event: Event) u32 {
+    const level = story.level;
+    if (event.kind == .happen) {
+        if (level != none) {
+            const in_level = best_line(story, event, .{ .level = level });
+            if (in_level != none) return in_level;
+        }
+        return best_line(story, event, .{ .level = 0 });
     }
-    return best_line(story, item, 0);
+    if (story.linked.tree.declarations[event.actor].kind == .prop) {
+        return best_line(story, event, .story);
+    }
+    // One line of the level for the character, for any event, and only the level answers it.
+    if (level != none and level_answers(story, level, event.actor)) {
+        return best_line(story, event, .{ .level = level });
+    }
+    return best_line(story, event, .{ .character = event.actor });
 }
 
-/// The most specific folder-scope `happen` line of `level` matching `item`, or `none`.
-fn best_line(story: *const Story, item: u32, level: u32) u32 {
-    const tree = &story.linked.tree;
+/// Whether `level` has a line for the character of declaration `character` (§8.9.2).
+fn level_answers(story: *const Story, level: u32, character: u32) bool {
+    for (story.linked.tables.answers) |line| {
+        if (!is_among(story, line, .{ .level = level })) continue;
+        if (kind_of_line(story, line) == .happen) continue;
+        if (actor_of(story, line.key) == character) return true;
+    }
+    return false;
+}
+
+/// The most specific line `among` those matching `event`, or `none`.
+fn best_line(story: *const Story, event: Event, among: Among) u32 {
     var best: u32 = none;
     var best_rank: u32 = 0;
     for (story.linked.tables.answers, 0..) |line, record| {
-        const rank = line_rank(story, line, item);
+        if (!is_among(story, line, among)) continue;
+        const rank = line_rank(story, line, event);
+        // The link refused a second line of the same event and key (§4.11.3).
+        assert(rank == 0 or rank != best_rank);
         if (rank <= best_rank) continue;
-        const declaration = tree.declarations[line.declaration.to_int()];
-        // A character's line answers its actor's events.
-        if (declaration.scope != none) continue;
-        if (tree.level_of(declaration.folder) != level) continue;
         best = @intCast(record);
         best_rank = rank;
     }
@@ -338,18 +439,51 @@ fn best_line(story: *const Story, item: u32, level: u32) u32 {
     return best;
 }
 
-/// How specific `line` matches `happen(item)`: 3 keyed with the item, 2 with its enum, 1
-/// without a key, 0 not at all.
-fn line_rank(story: *const Story, line: Answer, item: u32) u32 {
+fn is_among(story: *const Story, line: Answer, among: Among) bool {
+    const tree = &story.linked.tree;
+    const declaration = tree.declarations[line.declaration.to_int()];
+    return switch (among) {
+        .level => |level| declaration.scope == none and tree.level_of(declaration.folder) == level,
+        .character => |character| declaration.scope == character,
+        .story => declaration.scope == none,
+    };
+}
+
+fn kind_of_line(story: *const Story, line: Answer) Kind {
+    const target = story.linked.targets[line.event.to_int()];
+    assert(target.kind == .event);
+    return @fromBackingInt(@intCast(target.index));
+}
+
+/// The declaration of the character or prop a folder's line is keyed with.
+fn actor_of(story: *const Story, key: ReferenceIndex) u32 {
+    const tables = &story.linked.tables;
+    const target: Target = story.linked.targets[key.to_int()];
+    return switch (target.kind) {
+        .character => tables.characters[target.index].declaration.to_int(),
+        .actor => tables.actors[target.index].declaration.to_int(),
+        // The link checked the key of each event (§4.11).
+        else => unreachable,
+    };
+}
+
+/// How specific `line` matches `event`: 3 keyed with the item, 2 with its enum, 1 without an
+/// item, 0 not at all.
+fn line_rank(story: *const Story, line: Answer, event: Event) u32 {
     const linked = story.linked;
-    const event = linked.targets[line.event.to_int()];
-    assert(event.kind == .event);
-    if (event.index != @backingInt(Event.happen)) return 0;
-    if (line.key.is_none()) return 1;
-    const key: Target = linked.targets[line.key.to_int()];
+    if (kind_of_line(story, line) != event.kind) return 0;
+    const in_character = linked.tree.declarations[line.declaration.to_int()].scope != none;
+    var item = line.key;
+    if (event.kind != .happen and !in_character) {
+        if (actor_of(story, line.key) != event.actor) return 0;
+        item = line.key_item;
+    }
+    if (item.is_none()) return 1;
+    assert(event.item != none);
+    const key: Target = linked.targets[item.to_int()];
     return switch (key.kind) {
-        .item => if (key.index == item) 3 else 0,
-        .@"enum" => if (key.index == linked.tree.declarations[item].scope) 2 else 0,
+        .item => if (key.index == event.item) 3 else 0,
+        .@"enum" => if (key.index == linked.tree.declarations[event.item].scope) 2 else 0,
         else => 0,
     };
 }

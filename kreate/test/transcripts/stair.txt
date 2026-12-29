@@ -60,6 +60,9 @@ Below the stair, a crowd shouts around a flooded pit. A woman with a ledger wave
 = use gain_gold(70)
 The crowd roars. She counts out 70 gold without a smile.
 = finished
+> talk shallows.brute
+= barked
+brute [Pit Brute] (grinning) : Come down here, little lamp.
 > happen attempt_ended reached=2
 = started
 = ran out in attempt_over

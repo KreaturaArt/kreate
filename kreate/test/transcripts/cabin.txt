@@ -18,6 +18,16 @@ keeper [The Keeper] (leaning) : Blood for the board. Every card you spend pays f
 > happen sacrificed spent=.moth
 = barked
 wick [Wick] (pleading) : Not me! Not again!
+> talk wick
+= started
+wick [Wick] (nervous) : You picked me up. Most don't. Most burn me first.
+= menu
+  1. 'I'll keep you away from the candle.'
+  2. 'You're a card. Cards burn.'
+> pick 1
+'I'll keep you away from the candle.'
+wick [Wick] (warm) : Promise? No. Don't promise. He listens.
+= ran out in wick_talks
 > happen reached_embers
 = started
 Three strangers sit around the embers. They eye your deck. #sound: embers_crackle #mood: dim
@@ -55,3 +65,7 @@ keeper [The Keeper] : Your keepsake waits in the deck: Old Tom.
 > happen sacrificed spent=.raven
 = barked
 keeper [The Keeper] (dry) : A fair price.
+> talk wick
+= started
+wick [Wick] (warm) : You came back. I remember the last time. You kept your word.
+= ran out in wick_talks

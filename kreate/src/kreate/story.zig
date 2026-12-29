@@ -55,6 +55,7 @@ pub const Fault = struct {
 };
 pub const Sent = events.Sent;
 pub const EventSetting = events.EventSetting;
+pub const Sending = events.Sending;
 
 pub const Story = struct {
     linked: *const Linked,
@@ -182,19 +183,43 @@ pub const Story = struct {
         return events.set_level(story, path);
     }
 
-    /// Sends `happen(item)` (§8.7, §11.1.2), the item by its name, with `settings` whose
-    /// texts and sets have their words in `heap`. During a run, an event that doesn't bark
-    /// waits for the run to end, or is dropped with `drop_if_busy` (§8.7.5). A bark collects
-    /// a menu that waits again (§8.8.7).
-    pub fn happen(
+    /// The player interacts with `actor`, given by its path or its handle (§8.7.1).
+    pub fn talk(story: *Story, actor: []const u8, sending: Sending) Error!Sent {
+        return story.send(.talk, actor, null, sending);
+    }
+
+    /// The player comes near the character `actor`.
+    pub fn near(story: *Story, actor: []const u8, sending: Sending) Error!Sent {
+        return story.send(.near, actor, null, sending);
+    }
+
+    /// The player enters the zone of the prop `actor`.
+    pub fn enter(story: *Story, actor: []const u8, sending: Sending) Error!Sent {
+        return story.send(.enter, actor, null, sending);
+    }
+
+    /// The player uses `item`, given by its name, on `actor`.
+    pub fn use(story: *Story, actor: []const u8, item: []const u8, sending: Sending) Error!Sent {
+        return story.send(.use, actor, item, sending);
+    }
+
+    /// Something of the story's own happens: `item`, given by its name.
+    pub fn happen(story: *Story, item: []const u8, sending: Sending) Error!Sent {
+        return story.send(.happen, null, item, sending);
+    }
+
+    /// Sends an event (§8.7, §11.1.2). During a run, one that doesn't bark waits for the run
+    /// to end, or is dropped with `drop_if_busy` (§8.7.5). A bark collects a menu that waits
+    /// again (§8.8.7).
+    pub fn send(
         story: *Story,
-        item: []const u8,
-        settings: []const EventSetting,
-        heap: *const Heap,
-        drop_if_busy: bool,
+        kind: events.Kind,
+        actor: ?[]const u8,
+        item: ?[]const u8,
+        sending: Sending,
     ) Error!Sent {
         story.fault = null;
-        const sent = events.happen(story, item, settings, heap, drop_if_busy) catch |failure| {
+        const sent = events.send(story, kind, actor, item, sending) catch |failure| {
             switch (failure) {
                 error.EventInStep => return failure,
                 else => return story.fail(failure),

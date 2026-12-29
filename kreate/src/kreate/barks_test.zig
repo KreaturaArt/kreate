@@ -22,7 +22,7 @@ fn send(
     settings: []const EventSetting,
     heap: *const Heap,
 ) !void {
-    const sent = story.happen(item, settings, heap, false) catch |failure| {
+    const sent = story.happen(item, .{ .settings = settings, .heap = heap }) catch |failure| {
         try writer.print("> happen({s}): error {t}\n", .{ item, failure });
         return;
     };

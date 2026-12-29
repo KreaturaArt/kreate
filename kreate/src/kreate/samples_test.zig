@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 const runtime = @import("runtime");
+const events = @import("events.zig");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
 const sample_testing = @import("sample_testing.zig");
@@ -16,6 +17,7 @@ const Story = story_module.Story;
 const Value = runtime.values.Value;
 const Heap = runtime.values.Heap;
 const Linked = @import("compiler").story_linked.Linked;
+const Tree = @import("compiler").story_tree.Tree;
 const Recorder = sample_testing.Recorder;
 const Script = sample_testing.Script;
 const act = sample_testing.act;
@@ -163,7 +165,7 @@ fn act_any(story: *Story, choice: u64) ?anyerror {
         0, 1 => story.start(which % @as(u32, @intCast(tables.areas.len)), &.{}, &no_heap),
         2, 3, 4, 5 => story.pick(which % 4),
         6 => story.@"resume"(),
-        7, 8 => happen_any(story, which),
+        7, 8 => send_any(story, which),
         9 => story.set_level(folder_name(tree, which)),
         10 => switch (which % 3) {
             0 => story.seed(@bitCast(which)),
@@ -176,22 +178,33 @@ fn act_any(story: *Story, choice: u64) ?anyerror {
     return advance_any(story);
 }
 
-/// Sends `happen` of the item `which` names, without settings.
-fn happen_any(story: *Story, which: u32) story_module.Error!void {
+/// Sends an event about the actor and the item `which` names, without settings. One in two
+/// is `happen`.
+fn send_any(story: *Story, which: u32) story_module.Error!void {
     const tree = &story.linked.tree;
+    const actors = story.linked.tables.actors;
+    const kinds = [_]events.Kind{ .talk, .near, .enter, .use };
+    const drawn = kinds[which / 4 % kinds.len];
+    const kind: events.Kind = if (which & 2 == 0 or actors.len == 0) .happen else drawn;
+    const takes_actor = events.Event.takes_actor(kind);
+    const actor = if (takes_actor) actors[which / 16 % actors.len].handle else null;
+    var item: ?[]const u8 = null;
+    if (events.Event.takes_item(kind)) item = item_name(tree, which / 32) orelse return;
+    _ = try story.send(kind, if (actor) |handle| tree.strings.get(handle) else null, item, .{
+        .drop_if_busy = which & 1 == 1,
+    });
+}
+
+/// The name of an item `which` names, or null in a story without items.
+fn item_name(tree: *const Tree, which: u32) ?[]const u8 {
     var items: u32 = 0;
     for (tree.declarations) |declaration| items += @intFromBool(declaration.kind == .item);
-    if (items == 0) return;
+    if (items == 0) return null;
     var place = which % items;
     for (tree.declarations) |declaration| {
         if (declaration.kind != .item) continue;
-        if (place > 0) {
-            place -= 1;
-            continue;
-        }
-        const heap: Heap = .{ .words = &.{} };
-        _ = try story.happen(tree.strings.get(declaration.name), &.{}, &heap, which & 1 == 1);
-        return;
+        if (place == 0) return tree.strings.get(declaration.name);
+        place -= 1;
     }
     unreachable;
 }
@@ -212,7 +225,7 @@ fn set_any(story: *Story, which: u32) story_module.Error!void {
 }
 
 /// The name of a folder `which` names, or null for one in eight.
-fn folder_name(tree: *const @import("compiler").story_tree.Tree, which: u32) ?[]const u8 {
+fn folder_name(tree: *const Tree, which: u32) ?[]const u8 {
     if (which % 8 == 0 or tree.folders.len < 2) return null;
     const folder = tree.folders[1 + which / 8 % (tree.folders.len - 1)];
     return tree.strings.get(folder.name);

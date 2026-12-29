@@ -21,7 +21,7 @@ fn send(
     settings: []const EventSetting,
     heap: *const Heap,
 ) !void {
-    const sent = story.happen(item, settings, heap, false) catch |failure| {
+    const sent = story.happen(item, .{ .settings = settings, .heap = heap }) catch |failure| {
         try writer.print("> happen({s}): error {t}\n", .{ item, failure });
         return;
     };
@@ -349,7 +349,11 @@ test "during a run, an event waits, and is answered in arrival order when the ru
             .name = "who",
             .value = who,
         }} else &.{};
-        const result = try story.happen(sent[0], settings, &heap, sent[1]);
+        const result = try story.happen(sent[0], .{
+            .settings = settings,
+            .heap = &heap,
+            .drop_if_busy = sent[1],
+        });
         try writer.print("> happen({s}): {t}\n", .{ sent[0], result });
     }
     // The host's words may go once the event is sent.
@@ -399,9 +403,9 @@ test "the queue holds 16 events; one more is refused as busy, and stop answers t
     try story.start(story.find_area("talk").?, &.{}, &no_heap);
     _ = try story.step();
     for (0..16) |_| {
-        try testing.expectEqual(.queued, try story.happen("knock", &.{}, &no_heap, false));
+        try testing.expectEqual(.queued, try story.happen("knock", .{}));
     }
-    try testing.expectEqual(.busy, try story.happen("knock", &.{}, &no_heap, false));
+    try testing.expectEqual(.busy, try story.happen("knock", .{}));
     try story.stop();
     // The first starts a run; the others wait for it.
     try testing.expect(!story.idle());

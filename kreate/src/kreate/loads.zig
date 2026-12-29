@@ -61,8 +61,8 @@ pub const Dropped = struct {
         /// The waiting `ask`s and use, at `path` the body whose `ask` or use is gone.
         ask,
         use,
-        /// A queued event whose item, a setting, or a setting's value is gone: `path` is
-        /// its item's name.
+        /// A queued event whose actor, item, a setting, or a setting's value is gone: `path`
+        /// is its actor's, `name` its item's; or for `happen`, `path` its item's name.
         event,
     };
 
@@ -808,8 +808,8 @@ fn rebuild_menu(story: *Story, offers: compiler.unit.unit_tables.Range) bool {
     return run.offered_count > 0;
 }
 
-/// The events that wait for the run to end (§8.1.8), each queued again if its item, its
-/// settings' names and their values are still there.
+/// The events that wait for the run to end (§8.1.8), each queued again if its actor, its item,
+/// its settings' names and their values are still there.
 fn read_queue(loader: *Loader) Error!void {
     const reader = &loader.reader;
     const count = try reader.word();
@@ -818,7 +818,7 @@ fn read_queue(loader: *Loader) Error!void {
     const story = loader.story;
     const heap = &story.run.heap;
     for (0..count) |_| {
-        const item_name = try reader.name(limits.line_token_bytes_max);
+        const named = try read_event(reader);
         const settings_count = try reader.word();
         if (settings_count > limits.settings_per_event_max) return error.SaveInvalid;
         var settings: [limits.settings_per_event_max]EventSetting = undefined;
@@ -831,16 +831,44 @@ fn read_queue(loader: *Loader) Error!void {
             if (value) |given| setting.* = .{ .name = name, .value = given } else kept = false;
         }
         if (!loader.applying) continue;
-        if (kept) kept = queue_again(story, item_name, settings[0..settings_count]);
-        if (!kept) loader.drop(.event, item_name, "");
+        if (kept) kept = queue_again(story, &named, settings[0..settings_count]);
+        if (kept) continue;
+        if (named.kind == .happen) {
+            loader.drop(.event, named.item, "");
+        } else {
+            loader.drop(.event, named.actor, named.item);
+        }
     }
 }
 
-/// Queues the event of `item_name` with `settings` again: false if it can't be.
-fn queue_again(story: *Story, item_name: []const u8, settings: []const EventSetting) bool {
+/// A queued event as a save names it, its actor or its item empty if it takes none.
+const NamedEvent = struct { kind: events.Kind, actor: []const u8, item: []const u8 };
+
+fn read_event(reader: *Reader) Error!NamedEvent {
+    const kind_read = try reader.byte();
+    const kind = std.enums.fromInt(events.Kind, kind_read) orelse return error.SaveInvalid;
+    const actor = try reader.text(state_keys.key_bytes_max);
+    const item = try reader.text(limits.line_token_bytes_max);
+    if ((actor.len > 0) != events.Event.takes_actor(kind)) return error.SaveInvalid;
+    if ((item.len > 0) != events.Event.takes_item(kind)) return error.SaveInvalid;
+    return .{ .kind = kind, .actor = actor, .item = item };
+}
+
+/// The event `named`, or null if its actor or its item is gone.
+fn find_event(story: *const Story, named: *const NamedEvent) ?events.Event {
+    var actor: u32 = none;
+    var item: u32 = none;
+    if (named.actor.len > 0) actor = events.actor_at(story, named.actor) orelse return null;
+    if (named.item.len > 0) item = story.find_item(named.item) orelse return null;
+    // A patch may have made the character a prop, or the prop a character.
+    return .of(&story.linked.tree, named.kind, actor, item);
+}
+
+/// Queues the event `named` with `settings` again: false if it can't be.
+fn queue_again(story: *Story, named: *const NamedEvent, settings: []const EventSetting) bool {
     const run = &story.run;
     const tree = &story.linked.tree;
-    const item = story.find_item(item_name) orelse return false;
+    const event = find_event(story, named) orelse return false;
     var words: u32 = 0;
     for (settings) |setting| {
         if (tree.find_string(setting.name) == null) return false;
@@ -851,7 +879,7 @@ fn queue_again(story: *Story, item_name: []const u8, settings: []const EventSett
         };
     }
     if (words > run.queue_heap.words.len - run.queue_heap.top) return false;
-    const sent = events.enqueue(story, item, settings, &run.heap) catch return false;
+    const sent = events.enqueue(story, event, settings, &run.heap) catch return false;
     assert(sent == .queued);
     return true;
 }

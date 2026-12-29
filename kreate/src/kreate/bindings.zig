@@ -327,7 +327,11 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                 }
             }
             assert(count <= fields.len);
-            return bound.story.happen(@tagName(item), given[0..count], &heap, drop_if_busy);
+            return bound.story.happen(@tagName(item), .{
+                .settings = given[0..count],
+                .heap = &heap,
+                .drop_if_busy = drop_if_busy,
+            });
         }
 
         fn of(context: ?*anyopaque) *Self {

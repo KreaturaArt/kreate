@@ -378,7 +378,10 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
         };
         into.* = .{ .name = setting.name, .value = value };
     }
-    _ = story.happen(send.item.?, settings[0..send.settings.len], heap, false) catch |failure| {
+    _ = story.happen(send.item.?, .{
+        .settings = settings[0..send.settings.len],
+        .heap = heap,
+    }) catch |failure| {
         keep_lines(runner, &story.run.bark);
         return report_error(runner, line, failure);
     };

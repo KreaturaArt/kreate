@@ -112,8 +112,10 @@ use among the body's uses of waiting routines (§8.11.2, §8.11.4). The menu its
 on load, not saved.
 
 **The queue** (§8.1.8): a u32 count of the events that wait for the run to end, in arrival
-order, each its item's name as a text, then a u32 count of its settings, each its variable's
-name as a text and its value, sorted by the names' bytes.
+order, each its kind (u8: 0 `talk`, 1 `near`, 2 `enter`, 3 `use`, 4 `happen`), its actor's path as
+a text, empty for `happen`, and its item's name as a text, empty for `talk`, `near` and `enter`;
+then a u32 count of its settings, each its variable's name as a text and its value, sorted by the
+names' bytes. The line that answers it is found when the run ends, so the save doesn't name it.
 
 The save ends exactly after the queue.
 
@@ -140,7 +142,7 @@ it had in the save, its bytes the save's:
 | `run` | the run's area is gone | the run ends, and its queued events are dropped |
 | `menu` | a cue's own menu that waited is gone, or offers nothing | nothing waits |
 | `ask`, `use` | a body that waits, or its n-th `ask` or waiting use, is gone; or the use's arguments no longer fit; or the outermost body is a side cue's and the menu's cue is gone or names it no more | every frame is dropped: nothing waits, and the next step plays the area's next playable cue |
-| `event` | a queued event's item, a setting's name, or an item of a setting's value is gone | the event is dropped |
+| `event` | a queued event's actor or item is gone, or its actor is of a kind the event doesn't take now; or a setting's name, or an item of a setting's value is gone | the event is dropped |
 
 A visit whose area is gone is forgotten without a report of its own, as the area is reported: the
 cue or option keeps its count and last pick, and its rows are due again. So is one of a cue that a

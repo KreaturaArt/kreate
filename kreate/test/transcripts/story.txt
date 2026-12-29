@@ -1,6 +1,7 @@
 > seed 7
 > level harbour
-> start harbour.talk_mara
+> talk harbour.mara
+= started
 mara [Captain Mara] (stern) : You're late.
 You count your purse: 7 coins.
 = menu
@@ -31,7 +32,8 @@ mara [Captain Mara] : My brother's. Keep it.
 > pick 1
 mara [Captain Mara] : Finally.
 = finished
-> start harbour.talk_mara
+> talk harbour.mara
+= started
 mara [Captain Mara] : Back again?
 You count your purse: 2 coins.
 Pip is fishing off the pier.
@@ -64,7 +66,8 @@ pip [Pip] (cheerful) : Hiya again!
 mara [Captain Mara] : Finally.
 = finished
 > level market
-> start market.square
+> enter MarketGate
+= started
 The market was all noise: carts, gulls and a hundred bargains at once.
 Somebody's dog had stolen a sausage and looked very proud of it.
 Across the aisle, the spice seller and the fishmonger were at it already.
@@ -88,7 +91,8 @@ pip [Pip] (cheerful) : Hilde's rolls are best before noon. And never haggle with
 = use leave_market()
 You slipped out past the bread carts.
 = finished
-> start market.hilde_stall
+> talk Hilde
+= started
 hilde [Old Hilde] (warm) : Good morning, young one. Mind the step.
 = menu
   1. Ask Hilde what's new
@@ -108,7 +112,8 @@ hilde [Old Hilde] (warm) : Still warm. Eat it before the gulls do.
 > pick 2
 = finished
 > level fair
-> start fair.coll_tent
+> talk fair.coll
+= started
 coll [Coll] (amused) : Sit. Don't touch the cards.
 = menu
   1. Ask for your fortune
@@ -117,7 +122,8 @@ coll [Coll] (amused) : Sit. Don't touch the cards.
 > pick 1
 coll [Coll] (knowing) : A light will answer yours.
 = ran out in coll_tent
-> start fair.fenn_stall
+> talk fair.fenn
+= started
 fenn [Fenn] (bright) : Lanterns! Paper lanterns, one wish each!
 fenn [Fenn] (warm) : You're new. Everyone's new at the fair, I suppose.
 fenn [Fenn] (warm) : Take your time. Every lantern is different, if you look closely.
@@ -146,6 +152,11 @@ fenn [Fenn] (sly) : Fine. 1, and not a copper less. {0-5 }
   2. Ask what's on tonight
   3. Ask about her brother
   4. Leave
+> near fair.tam
+= barked
+tam [Tam] (booming) : The dragon bites at nine!
+> talk harbour.pip
+= queued
 > pick 1
 = use give(lantern)
 You paid 1 coin, your last.
@@ -154,3 +165,30 @@ You paid 1 coin, your last.
   2. Ask what's on tonight
   3. Ask about her brother
   4. Leave
+> pick 4
+fenn [Fenn] (warm) : Mind the candles.
+= finished
+pip [Pip] (eager) : You took my tip about Hilde's rolls! Were they good?
+= menu
+  1. Give Pip your ribbon
+  2. Say goodbye
+> pick 1
+= use take(ribbon)
+pip [Pip] (shy) : It's not a lantern. But it's red.
+= ran out in pip_at_fair
+> near harbour.pip
+= unanswered
+> use fair.board lantern
+= started
+The notice board read: LANTERNS, 1 COIN. NO OPEN FLAMES.
+= menu
+  1. Leave it
+> pick 1
+= ran out in board_read
+> level market
+> talk harbour.pip
+= unanswered
+> use Wren herring
+= started
+wren [Wren] (disgusted) : Get that fish away from my saffron!
+= ran out in wren_herring

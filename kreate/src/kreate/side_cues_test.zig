@@ -497,7 +497,7 @@ test "a bark while a joined menu waits keeps the joins too" {
     , .unbound);
     _ = try kreate_testing.transcript(arena, story, "a", &.{});
     try expect_waiting(arena, story, "= menu\n  1. Enjoy the calm\n");
-    try testing.expectEqual(.barked, try story.happen("gust", &.{}, &no_heap, false));
+    try testing.expectEqual(.barked, try story.happen("gust", .{}));
     try expect_waiting(arena, story, "= menu\n  1. Enjoy the calm\n  2. Shelter\n");
 }
 

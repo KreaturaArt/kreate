@@ -32,6 +32,7 @@ const state_keys = compiler.story_state_keys;
 const Entry = state_keys.Entry;
 const Writer = std.Io.Writer;
 
+const Path = compiler.story_state_keys.Path;
 const none = std.math.maxInt(u32);
 
 pub const magic = "KREATESV";
@@ -314,16 +315,22 @@ fn ordinal(story: *const Story, start: u32, at: u32, use_waits: bool) u32 {
     return count;
 }
 
-/// The events that wait for the run to end (§8.1.8), in arrival order, each its item's name
-/// and its settings by their names' order.
+/// The events that wait for the run to end (§8.1.8), in arrival order, each its kind, its
+/// actor's path, its item's name, and its settings by their names' order.
 fn write_queue(story: *const Story, writer: *Writer) Writer.Error!void {
     const run = &story.run;
     const tree = &story.linked.tree;
     assert(run.queue_count <= run.queue.len);
     try write_u32(writer, run.queue_count);
     for (run.queue[0..run.queue_count]) |queued| {
-        assert(tree.declarations[queued.item].kind == .item);
-        try write_text(writer, tree.strings.get(tree.declarations[queued.item].name));
+        const event = queued.event;
+        try writer.writeByte(@intCast(@backingInt(event.kind)));
+        try write_actor(story, event.actor, writer);
+        const item = if (event.item == none) "" else item_name: {
+            assert(tree.declarations[event.item].kind == .item);
+            break :item_name tree.strings.get(tree.declarations[event.item].name);
+        };
+        try write_text(writer, item);
         const settings = run.queue_settings[queued.settings.start..][0..queued.settings.count];
         try write_u32(writer, @intCast(settings.len));
         var previous: ?[]const u8 = null;
@@ -334,6 +341,18 @@ fn write_queue(story: *const Story, writer: *Writer) Writer.Error!void {
             previous = setting.name;
         }
     }
+}
+
+/// The path of an event's `actor`, a character or a prop, empty for `none`.
+fn write_actor(story: *const Story, actor: u32, writer: *Writer) Writer.Error!void {
+    if (actor == none) return write_text(writer, "");
+    const tree = &story.linked.tree;
+    var buffer: [Path.bytes_max]u8 = undefined;
+    var fixed: Writer = .fixed(&buffer);
+    const path: Path = .of(tree, actor);
+    // A path fits `bytes_max`.
+    path.write(tree, &fixed) catch unreachable;
+    try write_text(writer, fixed.buffered());
 }
 
 /// The place of the setting whose name comes first after `previous`; names are distinct.

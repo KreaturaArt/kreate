@@ -663,8 +663,8 @@ test "an error drops the events queued for the run's end" {
     const no_heap: Heap = .{ .words = &.{} };
     try story.start(story.find_area("a").?, &.{}, &no_heap);
     _ = try story.step();
-    try testing.expectEqual(.queued, try story.happen("knock", &.{}, &no_heap, false));
-    try testing.expectEqual(.queued, try story.happen("knock", &.{}, &no_heap, false));
+    try testing.expectEqual(.queued, try story.happen("knock", .{}));
+    try testing.expectEqual(.queued, try story.happen("knock", .{}));
     try story.pick(0);
     var text: std.Io.Writer.Allocating = .init(arena);
     const failure = story.step();

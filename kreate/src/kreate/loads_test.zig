@@ -587,8 +587,8 @@ test "patched: a queued event whose item is gone is dropped, the others wait sti
     try played.start(played.find_area("talk").?, &.{}, &no_heap);
     _ = try played.step();
     const who: []const story_module.EventSetting = &.{.{ .name = "who", .value = .{ .whole = 3 } }};
-    try testing.expectEqual(.queued, try played.happen("bell", &.{}, &no_heap, false));
-    try testing.expectEqual(.queued, try played.happen("knock", who, &no_heap, false));
+    try testing.expectEqual(.queued, try played.happen("bell", .{}));
+    try testing.expectEqual(.queued, try played.happen("knock", .{ .settings = who }));
     const bytes = try saved(arena, played);
     const patched = try kreate_testing.story_of(arena, try linked_from(arena,
         \\enum Moment: .knock
