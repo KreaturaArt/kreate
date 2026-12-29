@@ -74,6 +74,8 @@ pub const Line = struct {
     pauses: Range,
     /// Whether the next printed text continues this line (§9.3).
     glue: bool,
+    /// What the host sent with the event that started the line's run or bark (§12.2.4).
+    sender: ?u64,
 };
 
 pub const Output = struct {
@@ -90,6 +92,8 @@ pub const Output = struct {
     /// The tags of `tag` rows since the last line, from here on in `tags`: the next line's
     /// (§5.1.2).
     pending_tags: u32 = 0,
+    /// The sender of the run or the bark that prints: each line's from here on.
+    sender: ?u64 = null,
 
     /// How much an output holds.
     pub const Sizes = struct { bytes: u32, lines: u32, tags: u32, marks: u32 };
@@ -188,6 +192,7 @@ pub const Output = struct {
             .spans = .{ .start = spans_start, .count = output.spans_count - spans_start },
             .pauses = .{ .start = pauses_start, .count = output.pauses_count - pauses_start },
             .glue = composed.glue,
+            .sender = output.sender,
         };
         output.lines_count += 1;
         output.pending_tags = output.tags_count;
@@ -239,6 +244,7 @@ pub const Output = struct {
             .spans = .{ .start = spans_start, .count = output.spans_count - spans_start },
             .pauses = .{ .start = pauses_start, .count = output.pauses_count - pauses_start },
             .glue = composed.glue,
+            .sender = output.sender,
         };
         output.lines_count += 1;
         output.pending_tags = output.tags_count;
@@ -275,6 +281,7 @@ pub const Output = struct {
         );
         var copied = line;
         copied.text = text;
+        copied.sender = output.sender;
         copied.speaker_name = .empty;
         copied.tags = .{ .start = tags_start, .count = output.tags_count - tags_start };
         copied.spans = .{ .start = spans_start, .count = output.spans_count - spans_start };

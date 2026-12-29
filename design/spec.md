@@ -1837,8 +1837,10 @@ diagnostic can always quote it.
    `happen(item)`, each with optional settings (§8.7.7) and an optional `drop_if_busy`
    (§8.7.5), each returning `started`, `barked`, `queued`, `dropped`, `unanswered`, `busy` or
    `unknown` (§8.7). Actors are given by path or by handle, a path tried first; items by name
-   (`fireworks`). A character without an `actor` line has its path alone. The
-   node that sent the event may be given too (§12.2.4). A bark delivers its line at once,
+   (`fireworks`). A character without an `actor` line has its path alone. The node that sent the
+   event may be given too (§12.2.4), as a number of the host's own: each line of the run or bark
+   the event starts gives it back, also when the event waited in the queue. It isn't state
+   (§8.1): after a load, a run and the queued events have none. A bark delivers its line at once,
    apart from `step()`, and collects a waiting menu again (§8.8.7).
 3. **Levels.** `set_level(path)` names the loaded level (§8.9); the host calls it on every
    scene change and after a load.

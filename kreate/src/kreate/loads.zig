@@ -879,7 +879,8 @@ fn queue_again(story: *Story, named: *const NamedEvent, settings: []const EventS
         };
     }
     if (words > run.queue_heap.words.len - run.queue_heap.top) return false;
-    const sent = events.enqueue(story, event, settings, &run.heap) catch return false;
+    const sending: events.Sending = .{ .settings = settings, .heap = &run.heap };
+    const sent = events.enqueue(story, event, sending) catch return false;
     assert(sent == .queued);
     return true;
 }

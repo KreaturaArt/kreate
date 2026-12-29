@@ -92,16 +92,19 @@ pub const Event = struct {
 const no_heap: Heap = .{ .words = &.{} };
 
 /// What goes with an event (§11.1.2): its settings, whose texts and sets have their words in
-/// `heap`, and whether it is dropped rather than queued during a run (§8.7.5).
+/// `heap`, whether it is dropped rather than queued during a run (§8.7.5), and what sent it: a
+/// number of the host's own, given back with each line of the run or bark it starts
+/// (§12.2.4). It isn't state (§8.1): a load forgets it.
 pub const Sending = struct {
     settings: []const EventSetting = &.{},
     heap: *const Heap = &no_heap,
     drop_if_busy: bool = false,
+    sender: ?u64 = null,
 };
 
 /// An event that waits for the run to end (§8.7.5): its settings in the run's
 /// `queue_settings`, their names the tree's, and their words in its `queue_heap`.
-pub const Queued = struct { event: Event, settings: Range, words: Range };
+pub const Queued = struct { event: Event, settings: Range, words: Range, sender: ?u64 };
 
 /// Names the loaded level (§8.9.1): a subfolder of the root, or none for null.
 pub fn set_level(story: *Story, path: ?[]const u8) Error!void {
@@ -130,7 +133,6 @@ pub fn send(
     if (story.run.stepping) return error.EventInStep;
     story.run.bark.clear();
     const given = sending.settings;
-    const heap = sending.heap;
     const event = find_event(story, kind, actor, item) orelse return .unknown;
     if (given.len > limits.settings_per_event_max) return .unknown;
     const line = find_line(story, event);
@@ -139,10 +141,10 @@ pub fn send(
     // A bark plays at once, during a run too (§8.7.5).
     if (story.state.running and !is_bark_line(story, line)) {
         if (sending.drop_if_busy) return .dropped;
-        return try enqueue(story, event, given, heap);
+        return try enqueue(story, event, sending);
     }
     assert(story.state.running or story.run.queue_count == 0);
-    return answer(story, line, given, heap);
+    return answer(story, line, sending);
 }
 
 fn find_event(story: *const Story, kind: Kind, actor: ?[]const u8, item: ?[]const u8) ?Event {
@@ -176,14 +178,10 @@ pub fn actor_at(story: *const Story, path: []const u8) ?u32 {
     };
 }
 
-/// `event` with `given` settings waits at the queue's end, its names and words its own: each
+/// `event` with what goes with it waits at the queue's end, its names and words its own: each
 /// name a string of the tree, and every value's words fitting the queue's heap.
-pub fn enqueue(
-    story: *Story,
-    event: Event,
-    given: []const EventSetting,
-    heap: *const Heap,
-) Error!Sent {
+pub fn enqueue(story: *Story, event: Event, sending: Sending) Error!Sent {
+    const given = sending.settings;
     const run = &story.run;
     const tree = &story.linked.tree;
     if (run.queue_count == run.queue.len) return .busy;
@@ -197,7 +195,7 @@ pub fn enqueue(
         const name = tree.strings.get(tree.find_string(setting.name).?);
         const words = words_of(setting.value);
         const start = try run.queue_heap.take(words.count);
-        const from = heap.words[words.start..][0..words.count];
+        const from = sending.heap.words[words.start..][0..words.count];
         @memcpy(run.queue_heap.words[start..][0..words.count], from);
         into.* = .{ .name = name, .value = setting.value.relocate(words.start, start) };
     }
@@ -205,6 +203,7 @@ pub fn enqueue(
         .event = event,
         .settings = .{ .start = settings_start, .count = @intCast(given.len) },
         .words = .{ .start = words_start, .count = run.queue_heap.top - words_start },
+        .sender = sending.sender,
     };
     run.queue_count += 1;
     return .queued;
@@ -224,7 +223,11 @@ pub fn answer_queue(story: *Story) Error!void {
         // The level may have changed since: the line is found again.
         const line = find_line(story, queued.event);
         if (line == none or !settings_fit(story, line, given)) continue;
-        _ = try answer(story, line, given, &run.queue_heap);
+        _ = try answer(story, line, .{
+            .settings = given,
+            .heap = &run.queue_heap,
+            .sender = queued.sender,
+        });
     }
 }
 
@@ -264,6 +267,7 @@ fn drop_queued(story: *Story, count: u32) void {
                 .count = queued.settings.count,
             },
             .words = .{ .start = queued.words.start - words_from, .count = queued.words.count },
+            .sender = queued.sender,
         };
     }
     run.queue_heap.top = words_end - words_from;
@@ -291,17 +295,20 @@ fn is_bark_line(story: *const Story, line: u32) bool {
 
 /// The first area of `line` that would play a cue barks, or starts a run, with the
 /// settings.
-fn answer(story: *Story, line: u32, given: []const EventSetting, heap: *const Heap) Error!Sent {
+fn answer(story: *Story, line: u32, sending: Sending) Error!Sent {
+    const heap = sending.heap;
     var buffer: [limits.settings_per_event_max]Setting = undefined;
     var areas: LineAreas = undefined;
     for (line_areas(story, line, &areas)) |area| {
-        const settings = area_settings(story, area, given, &buffer).?;
+        const settings = area_settings(story, area, sending.settings, &buffer).?;
         if (!try trials.would_play(story, area, settings, heap)) continue;
         if (story.linked.tables.areas[area].flags.bark) {
+            story.run.bark.sender = sending.sender;
             try bark(story, area, settings, heap);
             return .barked;
         }
         try run_module.start(story, area, settings, heap);
+        story.run.sender = sending.sender;
         return .started;
     }
     return .unanswered;

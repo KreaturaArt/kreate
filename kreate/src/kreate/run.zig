@@ -151,6 +151,8 @@ pub const Run = struct {
     offered_count: u32 = 0,
     menu: Output,
     waiting: bool = false,
+    /// What the host sent with the event that started the run (§12.2.4), if one did.
+    sender: ?u64 = null,
     /// The cue that played last: its side cues join it (§8.5.4), then its own menu waits. A
     /// save keeps it while its menu waits, or a side cue's rows do.
     menu_cue: u32 = none,
@@ -275,6 +277,7 @@ pub fn stop(story: *Story) void {
     run.picked = none;
     run.use_waiting = false;
     run.resumed = false;
+    run.sender = null;
     assert(story.idle());
 }
 
@@ -337,6 +340,7 @@ pub fn step(story: *Story) Error!Step {
     run.stepping = true;
     defer run.stepping = false;
     run.output.clear();
+    run.output.sender = run.sender;
     run.bark.clear();
     var outcome: Outcome = .{ .new_step = null };
     if (run.picked != none) {

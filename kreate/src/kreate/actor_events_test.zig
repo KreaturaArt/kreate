@@ -8,6 +8,7 @@ const compiler = @import("compiler");
 const events = @import("events.zig");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
+const Output = @import("output.zig").Output;
 
 const Entry = compiler.story_files.Entry;
 const EventSetting = story_module.EventSetting;
@@ -338,4 +339,82 @@ test "patched: a queued event whose actor is gone, or of another kind now, is dr
         \\
     , text.written());
     try testing.expectEqualStrings("Pip talks.\n", try play_queue(arena, patched));
+}
+
+/// Each line of `output` and its sender: `Ding. 7`, or `Ding. -` without one.
+fn write_senders(output: *const Output, writer: *std.Io.Writer) !void {
+    for (output.lines[0..output.lines_count]) |line| {
+        try writer.print("{s} ", .{output.text_of(line.text)});
+        if (line.sender) |sender| {
+            try writer.print("{d}\n", .{sender});
+        } else {
+            try writer.writeAll("-\n");
+        }
+    }
+}
+
+test "§12.2.4: an event's sender goes with its run's lines, a bark's, and a queued event's" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var entries = files;
+    entries[2].bytes =
+        \\actor chest "Chest"
+        \\on talk(chest): opens
+        \\area opens
+        \\    cue c
+        \\        | Locked.
+        \\        do ? Knock
+        \\            | Knocked.
+        \\            finish
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const story = try story_of(arena, &entries);
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const writer = &text.writer;
+    const run = &story.run;
+    try testing.expectEqual(.started, try story.talk("Chest", .{ .sender = 7 }));
+    _ = try story.step();
+    try write_senders(&run.output, writer);
+    const saved_run = try saved(arena, story);
+    // The state knows no sender: the hash is that of a run without one.
+    const unsent = try story_of(arena, &entries);
+    try testing.expectEqual(.started, try unsent.talk("Chest", .{}));
+    _ = try unsent.step();
+    try testing.expectEqual(try unsent.state_hash(), try story.state_hash());
+
+    try testing.expectEqual(.barked, try story.near("Pip", .{ .sender = 8 }));
+    try write_senders(&run.bark, writer);
+    try testing.expectEqual(.barked, try story.near("Pip", .{}));
+    try write_senders(&run.bark, writer);
+    try testing.expectEqual(.queued, try story.talk("Pip", .{ .sender = 9 }));
+    try testing.expectEqual(.queued, try story.enter("FairGate", .{}));
+    try testing.expectEqual(.queued, try story.use("Pip", "bun", .{ .sender = 10 }));
+    // The step that ends the run gives its lines, though the queue started the next one.
+    try story.pick(0);
+    for (0..4) |_| {
+        _ = try story.step();
+        try write_senders(&run.output, writer);
+    }
+    try testing.expect(story.idle());
+    try testing.expectEqualStrings(
+        \\Locked. 7
+        \\Ahoy! 8
+        \\Ahoy! -
+        \\Knocked. 7
+        \\Pip talks. 9
+        \\Through the gate, 0. -
+        \\Pip eats it. 10
+        \\
+    , text.written());
+
+    // A load forgets it.
+    _ = try story.load_state(saved_run, &.{});
+    try story.pick(0);
+    _ = try story.step();
+    text.clearRetainingCapacity();
+    try write_senders(&run.output, writer);
+    try testing.expectEqualStrings("Knocked. -\n", text.written());
 }
