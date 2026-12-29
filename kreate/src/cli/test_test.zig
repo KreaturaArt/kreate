@@ -108,22 +108,80 @@ fn run_test(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []cons
     return .{ .status = status, .out = out.buffered(), .err = err.buffered() };
 }
 
+/// Events of a character and of a prop, a bark, and an area that waits for a pick.
+const town =
+    \\enum Goods: .bun
+    \\character hollis
+    \\    | Hollis
+    \\    actor "Hollis"
+    \\    on talk: greets
+    \\    on near: calls
+    \\    on use(.bun): takes
+    \\end character
+    \\actor gate "Gate"
+    \\on enter(gate): walk_in
+    \\area greets
+    \\    cue c again
+    \\        hollis: | Welcome.
+    \\    end cue
+    \\end area
+    \\area calls bark
+    \\    cue c again
+    \\        hollis: | Fresh bread!
+    \\    end cue
+    \\end area
+    \\area takes
+    \\    cue c again
+    \\        | Hollis takes the bun.
+    \\    end cue
+    \\end area
+    \\area walk_in
+    \\    var who = 0
+    \\    cue c again
+    \\        | Through the gate, {who}.
+    \\    end cue
+    \\end area
+    \\area wait
+    \\    cue c again
+    \\        do again ? Go
+    \\            finish
+    \\    end cue
+    \\end area
+    \\
+;
+
+/// As many events as the queue holds.
+const queued_events = events: {
+    var text: []const u8 = "";
+    for (0..@import("core").limits.queued_events_max) |_| text = text ++ "send talk(hollis)\n";
+    break :events text;
+};
+
 /// A folder with the shop story and its tests `tests`, each a name and a source.
 fn shop(tests: []const [2][]const u8) !testing.TmpDir {
+    return folder_of("shop", story_source, tests);
+}
+
+/// A folder `name` with the story `source` and its tests.
+fn folder_of(
+    comptime name: []const u8,
+    source: []const u8,
+    tests: []const [2][]const u8,
+) !testing.TmpDir {
     const io = testing.io;
     var temporary = testing.tmpDir(.{});
     errdefer temporary.cleanup();
-    try temporary.dir.createDirPath(io, "shop/tests");
-    try temporary.dir.writeFile(io, .{ .sub_path = "shop/story.krt", .data = story_source });
+    try temporary.dir.createDirPath(io, name ++ "/tests");
+    try temporary.dir.writeFile(io, .{ .sub_path = name ++ "/story.krt", .data = source });
     for (tests) |entry| {
         var path_buffer: [256]u8 = undefined;
-        const path = try std.fmt.bufPrint(&path_buffer, "shop/tests/{s}", .{entry[0]});
+        const path = try std.fmt.bufPrint(&path_buffer, name ++ "/tests/{s}", .{entry[0]});
         try temporary.dir.writeFile(io, .{ .sub_path = path, .data = entry[1] });
     }
     return temporary;
 }
 
-test "kreate test: the card-game and road samples' tests pass" {
+test "kreate test: the samples' tests pass" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -132,9 +190,17 @@ test "kreate test: the card-game and road samples' tests pass" {
     const card_game = try run_test(arena, samples, &.{ "test", "cardgame-workflow" });
     try testing.expectEqualStrings("kreate: 2 tests passed\n", card_game.out);
     try testing.expectEqual(cli.Status.ok, card_game.status);
-    const road = try run_test(arena, samples, &.{ "test", "road" });
-    try testing.expectEqualStrings("kreate: 1 test passed\n", road.out);
-    try testing.expectEqual(cli.Status.ok, road.status);
+    for ([_][]const u8{ "road", "story", "cabin" }) |sample| {
+        const ran = try run_test(arena, samples, &.{ "test", sample });
+        try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
+        try testing.expectEqual(cli.Status.ok, ran.status);
+    }
+    // The stair's replaces its relics (`data`), which comes with `set_data`.
+    const stair = try run_test(arena, samples, &.{ "test", "stair" });
+    const refused = "stair/tests/stair.krtest:70: 'data' isn't in this build yet\n" ++
+        "stair/tests/stair.krtest:73: expected options: ";
+    try testing.expectStringStartsWith(stair.out, refused);
+    try testing.expectEqual(3, std.mem.countScalar(u8, stair.out, '\n'));
 }
 
 test "kreate test: a test of every command passes" {
@@ -146,6 +212,58 @@ test "kreate test: a test of every command passes" {
     try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
     try testing.expectEqualStrings("", ran.err);
     try testing.expectEqual(cli.Status.ok, ran.status);
+}
+
+test "kreate test: events of an actor run, and a refused one fails at its line" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const passes =
+        \\send talk(hollis)
+        \\expect hollis: | Welcome.
+        \\expect ended
+        \\send enter(gate, who = 3)
+        \\expect | Through the gate, 3.
+        \\start wait
+        \\send near(hollis)
+        \\expect hollis: | Fresh bread!
+        \\send use(hollis, .bun)
+        \\send use(gate, .bun)
+        \\pick "Go"
+        \\expect | Hollis takes the bun.
+        \\
+    ;
+    const refused = "start wait\n" ++ queued_events ++
+        \\send talk(hollis)
+        \\send enter(gate, whom = 3)
+        \\send use(hollis, .bun, who = 3)
+        \\
+    ;
+    const unchecked =
+        \\send near(gate)
+        \\send enter(hollis)
+        \\send talk(market)
+        \\send use(hollis, .cake)
+        \\
+    ;
+    var temporary = try folder_of("town", town, &.{
+        .{ "pass.krtest", passes },
+        .{ "refused.krtest", refused },
+        .{ "unchecked.krtest", unchecked },
+    });
+    defer temporary.cleanup();
+    const ran = try run_test(arena, temporary.dir, &.{ "test", "town" });
+    try testing.expectEqualStrings(
+        \\town/tests/refused.krtest:18: 'talk' is refused as busy: 16 events wait already
+        \\town/tests/refused.krtest:19: an area that answers doesn't take a setting
+        \\town/tests/refused.krtest:20: an area that answers doesn't take a setting
+        \\town/tests/unchecked.krtest:1: 'near' takes a character, not the prop 'gate'
+        \\town/tests/unchecked.krtest:2: 'enter' takes a prop, not the character 'hollis'
+        \\town/tests/unchecked.krtest:3: 'market' names no actor: a character or a prop
+        \\town/tests/unchecked.krtest:4: '.cake' is no item of the story
+        \\kreate: 2 of 3 tests failed
+        \\
+    , ran.out);
 }
 
 test "kreate test: each failure says what was expected and what came" {

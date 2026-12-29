@@ -3,8 +3,8 @@
 // fireworks during Fenn's menu, a save and load mid-menu. Expected lines are the ink
 // playthrough's, for this story's 7 starting coins (the ink starts with 8): "kept 4"
 // for "kept 5", "kept 2" for "kept 3", and Tam's show leaves 0 coins, not 1. Lines
-// from @shuffle are checked by speaker and tone only. Checked by reading only: no
-// runtime exists yet.
+// from @shuffle are checked by speaker and tone only. kreate's own tests run it,
+// as `kreate test` does.
 
 seed 7
 level fair

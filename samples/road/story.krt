@@ -1,7 +1,7 @@
 // story.krt: the root of the road sample. A run along the salt road: a map of
 // stops drawn as you walk it, card games at a table between them, and a
 // Cartographer who comments on everything. Parsed by tree-sitter-kreate; its
-// behaviour is checked by reading only, as no runtime exists yet.
+// behaviour is checked by kreate's own tests, which play it to a transcript.
 //
 // The Zig core owns every rule: the map, the deck, the fights, rewards, gold
 // and HP, which event comes next (events.ziggy), and what each choice does

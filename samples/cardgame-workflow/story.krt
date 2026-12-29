@@ -6,8 +6,8 @@
 //
 // This sample shows the authoring workflow from start to finish: who owns which
 // file, and how a new card goes from data to a line Hollis says. Read README.md
-// first. Parsed by tree-sitter-kreate; its behaviour is checked by reading only, as
-// no runtime exists yet.
+// first. Parsed by tree-sitter-kreate; its behaviour is checked by kreate's own tests,
+// which play it to a transcript.
 //
 //     cardgame-workflow/
 //         README.md              the workflow: roles, setup, a new card, checks, release

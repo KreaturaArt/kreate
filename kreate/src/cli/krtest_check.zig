@@ -186,15 +186,14 @@ fn check_send(checking: *Checking, line: u32, send: krtest_read.Send) void {
     if (send.actor) |actor| {
         if (!is_kind(story, actor, .character) and !is_kind(story, actor, .prop)) {
             checking.report(line, "'{s}' names no actor: a character or a prop", .{actor});
+        } else if (send.event == .near and is_kind(story, actor, .prop)) {
+            checking.report(line, "'near' takes a character, not the prop '{s}'", .{actor});
+        } else if (send.event == .enter and is_kind(story, actor, .character)) {
+            checking.report(line, "'enter' takes a prop, not the character '{s}'", .{actor});
         }
     }
     for (send.settings) |setting| check_item(checking, line, setting.value);
-    const name = send.item orelse {
-        if (send.settings.len > 0) {
-            checking.report(line, "only an item's event carries settings", .{});
-        }
-        return;
-    };
+    const name = send.item orelse return;
     const item = story.find_item(name) orelse {
         checking.report(line, "'.{s}' is no item of the story", .{name});
         return;

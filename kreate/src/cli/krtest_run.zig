@@ -366,10 +366,6 @@ fn act_start(runner: *Runner, line: u32, start: krtest_read.Start, heap: *Heap) 
 
 fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) void {
     const story = runner.story;
-    if (send.event != .happen) {
-        runner.fail(line, "'send {t}' isn't in this build yet", .{send.event});
-        return;
-    }
     var settings: [krtest_read.named_max]kreate.events.EventSetting = undefined;
     assert(send.settings.len <= settings.len);
     for (send.settings, settings[0..send.settings.len]) |setting, *into| {
@@ -378,7 +374,7 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
         };
         into.* = .{ .name = setting.name, .value = value };
     }
-    _ = story.happen(send.item.?, .{
+    const sent = story.send(send.event, send.actor, send.item, .{
         .settings = settings[0..send.settings.len],
         .heap = heap,
     }) catch |failure| {
@@ -386,6 +382,17 @@ fn act_send(runner: *Runner, line: u32, send: krtest_read.Send, heap: *Heap) voi
         return report_error(runner, line, failure);
     };
     keep_lines(runner, &story.run.bark);
+    switch (sent) {
+        .started, .barked, .queued, .unanswered => {},
+        .busy => runner.fail(line, "'{t}' is refused as busy: {d} events wait already", .{
+            send.event,
+            story.run.queue_count,
+        }),
+        // The check found its actor and its item (krtest_check.zig).
+        .unknown => runner.fail(line, "an area that answers doesn't take a setting", .{}),
+        // A test sends without `drop_if_busy`.
+        .dropped => unreachable,
+    }
 }
 
 fn act_set(runner: *Runner, line: u32, set: krtest_read.Set, heap: *Heap) void {

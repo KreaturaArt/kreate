@@ -1,7 +1,7 @@
 // story.krt: the root of the cabin sample. A card game played against a game
 // master, the Keeper, at a candle-lit table in a cabin. The player loses, comes
 // back, and the Keeper remembers. Parsed by tree-sitter-kreate; its behaviour is
-// checked by reading only, as no runtime exists yet.
+// checked by kreate's own tests, which play it to a transcript.
 //
 // Covers: Ziggy data (cards.ziggy, spec §3.6), a cast and a tag schema
 // (§3.7), a profile that outlives every attempt and a level that `@reset`

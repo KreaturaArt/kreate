@@ -2,7 +2,7 @@
 // under a lighthouse, flight by flight, through rooms of events between fights.
 // It is played many times: each descent is an attempt, and the lamplighter at the
 // top remembers the last one. Parsed by tree-sitter-kreate; its behaviour is
-// checked by reading only, as no runtime exists yet.
+// checked by kreate's own tests, which play it to a transcript.
 //
 // Covers: an attempt that begins with `@reset` (spec §8.12) and ends with event
 // settings (§8.7.7), extern functions the story asks the game (`hp`, `gold`,

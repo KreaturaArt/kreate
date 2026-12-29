@@ -144,7 +144,7 @@ test "each kind of problem in a story test says what" {
         \\tests/t.krtest:3: 'count' takes a whole number, not a text
         \\tests/t.krtest:3: '.sacrificed' carries no setting 'luck'
         \\tests/t.krtest:4: 'gold' names no actor: a character or a prop
-        \\tests/t.krtest:5: only an item's event carries settings
+        \\tests/t.krtest:5: 'near' takes a character, not the prop 'gate'
         \\tests/t.krtest:6: 'table.nothing' names no area
         \\tests/t.krtest:7: 'count' holds a whole number, not a truth value
         \\tests/t.krtest:7: the area 'table.board' has no variable 'nothing'
@@ -163,7 +163,7 @@ test "each kind of problem in a story test says what" {
         \\send happen(.ends)
         \\send happen(.sacrificed, spent = .rain, count = "two", luck = 1)
         \\send talk(gold)
-        \\send talk(hollis, mood = 1)
+        \\send near(gate)
         \\start table.nothing
         \\start table.board(count = true, nothing = 1)
         \\set gold = "rich"

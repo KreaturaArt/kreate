@@ -2,7 +2,7 @@
 //
 // Round 8, the final design (round8-final/DESIGN.md), rewritten from the
 // round-3 Screenplay+ version. Parsed by tree-sitter-kreate; its behaviour is
-// checked by reading only, as no runtime exists yet.
+// checked by kreate's own tests, which play it to a transcript.
 //
 // A short, mostly linear conversation: the kind of script most ink is.
 // Covers: text lines, comments, story/cue/line tags, areas (ink's knots and

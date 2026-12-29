@@ -1890,7 +1890,7 @@ expect fair.tam: (booming)
 
 A story test drives the story through the host interface, as a game would, and checks what
 it prints and offers. It is a tool file format, not part of the language: it adds no keyword.
-Story tests are how the four samples are checked once a runtime exists, and they replace the
+Story tests are how the samples are checked, and they replace the
 ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
 
 1. **Files.** A story's tests are `tests/<name>.krtest` in the story folder; `kreate test` runs

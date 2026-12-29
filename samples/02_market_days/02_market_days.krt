@@ -2,7 +2,7 @@
 //
 // Round 8, the final design (round8-final/DESIGN.md), rewritten from the
 // round-3 Screenplay+ version. Parsed by tree-sitter-kreate; its behaviour is
-// checked by reading only, as no runtime exists yet.
+// checked by kreate's own tests, which play it to a transcript.
 //
 // A small trading loop over several days: the story is driven by numbers and
 // by the host, not by a fixed branch structure.

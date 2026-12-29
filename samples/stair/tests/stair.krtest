@@ -2,7 +2,7 @@
 // game's part: it fixes what extern functions return (`set hp = 5`), resumes after
 // a fight, starts rooms as the game's picker would, and loads a daily attempt's
 // relics (`data`). Lines from @shuffle are checked by speaker and tone only.
-// Checked by reading only: no runtime exists yet.
+// `kreate test` runs all but `data`, which kreate can't do yet.
 
 seed 11
 

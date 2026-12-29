@@ -1,8 +1,8 @@
 // lantern_moth.krtest: the walk-through's new card (README.md). Recorded in
 // `kreate play` with the console's `save-test lantern_moth` (spec §11.4.3): the
 // commands as typed, an `expect` line for every printed line, menu and host call.
-// The comments were added by hand afterwards. Checked by reading only: no runtime
-// exists yet.
+// The comments were added by hand afterwards. kreate's own tests run it, as
+// `kreate test` does.
 
 level map
 start map.moth_glade
