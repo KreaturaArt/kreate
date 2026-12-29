@@ -719,3 +719,20 @@ test "fuzz: any bytes load as a named fault or a story whose image they are" {
 test "the fault story's image, unchanged, loads as itself in the fuzz targets' check" {
     try expect_fault_or_same(try fuzz_image());
 }
+
+test "an image with any word set to none, or any byte changed, is a fault or a story" {
+    const image = try fuzz_image();
+    const fresh = mutated_buffer[0..image.len];
+    @memcpy(fresh, image);
+    var at: usize = 0;
+    while (at + 4 <= image.len) : (at += 4) {
+        put_word(fresh, at, none);
+        try expect_fault_or_same(fresh);
+        @memcpy(fresh[at..][0..4], image[at..][0..4]);
+    }
+    for (fresh, image) |*byte, before| {
+        byte.* = before ^ 1;
+        try expect_fault_or_same(fresh);
+        byte.* = before;
+    }
+}

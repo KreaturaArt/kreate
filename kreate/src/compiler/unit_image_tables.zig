@@ -112,7 +112,7 @@ pub fn check_with(unit: *const Unit, operands: anytype) Fault!void {
     }
     for (unit.tables.story_notes) |note| {
         if (!has_position(unit, note.position)) return error.InvalidStoryNote;
-        if (note.text.to_int() >= unit.strings.count()) return error.InvalidStoryNote;
+        if (!has_string(unit, note.text)) return error.InvalidStoryNote;
     }
     for (unit.tables.options) |option| {
         if (!is_message(unit, option.title, .title, !option.flags.title)) {
@@ -121,7 +121,7 @@ pub fn check_with(unit: *const Unit, operands: anytype) Fault!void {
         if (option.flags.title and option.title == unit_tables.no_record and
             unit.diagnostics.len == 0) return error.InvalidMessage;
         // Only an unnamed option's title keeps its source.
-        if (option.title_source.to_int() >= unit.strings.count()) return error.InvalidMessage;
+        if (!has_string(unit, option.title_source)) return error.InvalidMessage;
         const kept = option.flags.title and option.declaration.is_none();
         if (kept != (option.title_source != unit_module.empty_string)) {
             return error.InvalidMessage;
@@ -345,9 +345,7 @@ fn check_characters(unit: *const Unit) Fault!void {
         if (!fits) return error.InvalidCharacter;
     }
     for (tables.actors, 0..) |actor, index| {
-        if (actor.handle.is_none() or actor.handle.to_int() >= unit.strings.count()) {
-            return error.InvalidActor;
-        }
+        if (!has_string(unit, actor.handle)) return error.InvalidActor;
         if (actor.character == unit_tables.no_record) {
             if (!declares(unit, actor.declaration, .prop)) return error.InvalidActor;
             continue;
@@ -395,6 +393,11 @@ fn check_answers(unit: *const Unit) Fault!void {
         next += answer.areas.count;
     }
     if (next != tables.answer_areas.len) return error.InvalidAnswer;
+}
+
+fn has_string(unit: *const Unit, string: unit_module.StringId) bool {
+    assert(unit.strings.ends.len <= std.math.maxInt(u32));
+    return !string.is_none() and string.to_int() < unit.strings.count();
 }
 
 fn has_position(unit: *const Unit, position: unit_module.PositionIndex) bool {
@@ -532,9 +535,8 @@ fn follow(
 
 fn check_messages(unit: *const Unit) Fault!void {
     const tables = &unit.tables;
-    const strings = unit.strings.count();
     for (tables.notes) |note| {
-        if (note.to_int() >= strings) return error.InvalidMessage;
+        if (!has_string(unit, note)) return error.InvalidMessage;
     }
     for (tables.messages) |message| {
         _ = std.enums.fromInt(unit_tables.MessageKind, message.kind) orelse {
@@ -543,7 +545,7 @@ fn check_messages(unit: *const Unit) Fault!void {
     }
     for (tables.messages, 0..) |message, index| {
         if (!has_position(unit, message.position)) return error.InvalidMessage;
-        if (message.tone.to_int() >= strings) return error.InvalidMessage;
+        if (!has_string(unit, message.tone)) return error.InvalidMessage;
         const spoken = !message.speaker.is_none();
         if (spoken and message.kind_of() != .text) return error.InvalidMessage;
         if (!refers(unit, message.speaker, &.{.speaker}, true)) return error.InvalidMessage;
@@ -591,7 +593,7 @@ fn check_pieces(unit: *const Unit, pieces: []const unit_tables.MessagePiece) Fau
         if ((kind == .text) != (piece.text != unit_module.empty_string)) {
             return error.InvalidMessage;
         }
-        if (piece.text.to_int() >= unit.strings.count()) return error.InvalidMessage;
+        if (!has_string(unit, piece.text)) return error.InvalidMessage;
         const coded = kind == .value or kind == .form_if or kind == .form_builtin;
         if (!coded and !piece.code.is_empty()) return error.InvalidMessage;
         var variation = false;
