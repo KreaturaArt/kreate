@@ -2045,7 +2045,7 @@ issue 2456c69e-9d93-45a4-9cbd-0f8ac21b856b 186 7331023750
 issue b83d9c11-1c25-4c29-8bd3-f02fef33dd56 187 7331023953
  title cd618c2e751f4d5e9fe9fd80de45bf16
  body 944b2b7b36cd388431771083430de620
- state open
+ state closed completed
  labels runtime status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
