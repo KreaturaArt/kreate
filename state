@@ -2551,8 +2551,8 @@ issue c55f361b-4bf7-4fda-9feb-2bb9ba66c4a8 231 7359822031
 issue f4799afb-d741-484a-9771-56e7f768135f 232 7359822190
  title 5ae3c870d7d6730646d7a579b9b3aff1
  body ab9b4ee35c80851376270b5ac58c87b6
- state open
- labels priority:medium runtime status:backlog
+ state closed completed
+ labels priority:medium runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798551307 0
