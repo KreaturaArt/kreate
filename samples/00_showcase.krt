@@ -21,7 +21,7 @@ routine weigh(measures)
     | She weighed out {measures} {@plural(measures): measure / measures}.
 end routine
 
-extern routine play_sound(name)
+extern routine play_sound(name: text)
 /// The host binds it; there is no fallback.
 
 actor gate "MarketGate"

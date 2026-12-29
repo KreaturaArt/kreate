@@ -281,6 +281,21 @@ test "a typed parameter's type is an enum, and an item argument is one of its it
     );
 }
 
+test "an item is no argument of a parameter typed int, float, bool or text" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\enum Room: .kitchen
+        \\function f(n: int, name: text) = n
+        \\var a = f(.kitchen, "x") + f(1, .Room)
+        \\
+        },
+    },
+        \\story.krt:3:11: '.kitchen' is an item: the type of 'n' is int
+        \\story.krt:3:33: '.Room' is an enum: the type of 'name' is text
+        \\
+    );
+}
+
 test "no routine uses itself, through others either" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes =

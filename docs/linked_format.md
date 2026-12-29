@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 8
+## Format, version 9
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,9 +42,9 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 8 |
+| 8 | format version | 9 |
 | 12 | endianness word | `0x01020304` |
-| 16 | sections count | 46 |
+| 16 | sections count | 47 |
 | 20 | reserved | 0 |
 
 **Section table:** for each section, in the order below, two u32 values: the element size in
@@ -76,9 +76,10 @@ the last section's padding.
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
-| 20 | state order: kind (variable, area, cue, option, site), record | record | 8 |
-| 21 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
-| 22–45 | the structure tables, in `unit_tables.Table` order | record | |
+| 20 | parameter types: kind, enum declaration, one for each declaration | record | 8 |
+| 21 | state order: kind (variable, area, cue, option, site), record | record | 8 |
+| 22 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
+| 23–46 | the structure tables, in `unit_tables.Table` order | record | |
 
 Records are `extern struct`s written as bytes: u32 fields in the order listed, with no
 padding. `linked_image.zig` pins the story's own records' sizes and field offsets at compile
@@ -124,6 +125,10 @@ indices (`docs/unit_format.md`).
   function's value or table, which an extern function's host must return (§4.4.7.2):
   unknown, whole, decimal, truth, text, set, plural or data, 0 to 7. Unknown is a type the
   code doesn't settle, such as a function's whose arms disagree.
+- **Parameter types.** The type each parameter names (spec §4.5.8), by its declaration:
+  unknown, whole, decimal, truth, text or set, as the kinds above, and a set's enum. A
+  parameter without a type, and every other declaration, is unknown and of no enum. A
+  function's or routine's parameters follow its declaration.
 - **Start area.** Where a stand-alone reader starts (spec §8.2.1): the manifest's `start`
   (§3.7.1), else the first area of `story.krt` or of the single file. A story with neither
   has none.
@@ -189,7 +194,8 @@ same tables:
      that finds it before an empty slot or another of its name (`InvalidSlot`);
    - the positions (`InvalidPosition`), the targets' kinds (`InvalidTarget`), the paths'
      starts, steps and markers (`InvalidPath`), and the variables' and
-     functions' kinds (`InvalidVariableKind`).
+     functions' kinds (`InvalidVariableKind`) and the parameters' types
+     (`InvalidParameterType`).
 4. The data files that read, read again from their bytes (`InvalidData`).
 5. The story the records made:
    - its references, as a unit's load checks them (`InvalidReference`);

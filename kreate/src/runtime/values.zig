@@ -231,6 +231,25 @@ pub fn item(heap: *Heap, enums: *const Enums, enum_index: u32, place: u32) Error
     return builder.finish();
 }
 
+/// The place of the one item `set` holds, if that is all it holds and `enum_index` its enum.
+pub fn place_of_item(heap: *const Heap, set: Set, enum_index: u32) ?u32 {
+    if (set.words < 2) return null;
+    const words = heap.words[set.start..][0..set.words];
+    const part_words: u32 = @intCast(words[0] >> 32);
+    // Another part follows: an item of another enum.
+    if (1 + part_words != words.len) return null;
+    if (@as(u32, @truncate(words[0])) != enum_index) return null;
+    var place: ?u32 = null;
+    for (words[1..], 0..) |word, index| {
+        if (word == 0) continue;
+        if (place != null or @popCount(word) != 1) return null;
+        place = @intCast(64 * index + @ctz(word));
+    }
+    // A part holds at least one item.
+    assert(place != null);
+    return place;
+}
+
 /// Every item of `enum_index`: `.Enum`.
 pub fn all_items(heap: *Heap, enums: *const Enums, enum_index: u32) Error!Value {
     var builder: SetBuilder = .init(heap);

@@ -191,6 +191,48 @@ pub const Env = struct {
         return env.linked.tables.functions[target.index].parameters_count;
     }
 
+    /// The call's arguments are of its function's parameters' types (§4.5.8).
+    pub fn check_arguments(
+        env: *const Env,
+        operand: u32,
+        given: []const Value,
+        heap: *const Heap,
+    ) Error!void {
+        const target: Target = @bitCast(operand);
+        assert(target.kind == .function);
+        const function = env.linked.tables.functions[target.index];
+        return env.check_parameters(function.declaration.to_int(), given, heap);
+    }
+
+    /// Each of `given` is of the type of its parameter, if it has one: a function's or a
+    /// routine's, the declaration `owner`. One of an enum is one item of it.
+    pub fn check_parameters(
+        env: *const Env,
+        owner: u32,
+        given: []const Value,
+        heap: *const Heap,
+    ) Error!void {
+        const parameters = env.linked.parameter_types[owner + 1 ..][0..given.len];
+        for (parameters, given, owner + 1..) |parameter, value, declaration| {
+            assert(env.tree.declarations[declaration].kind == .parameter);
+            const fits = switch (parameter.kind_of()) {
+                .unknown => true,
+                .whole => value == .whole,
+                .decimal => value == .decimal,
+                .truth => value == .truth,
+                .text => value == .text,
+                .set => value == .set and values.place_of_item(
+                    heap,
+                    value.set,
+                    env.buffers.enum_places[parameter.enum_declaration],
+                ) != null,
+                // No parameter's type (`ParameterType.fits`).
+                .plural, .data => unreachable,
+            };
+            if (!fits) return error.TypeMismatch;
+        }
+    }
+
     pub fn call_extern(
         env: *const Env,
         operand: u32,

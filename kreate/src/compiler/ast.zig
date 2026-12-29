@@ -63,7 +63,8 @@ pub const Node = struct {
         /// `if C: value`, `else if C: value`, `else: value`: main token its `:`, `lhs` the
         /// condition or `none`, `rhs` the value.
         table_arm,
-        /// `name [: .Enum]`: main token the name, `lhs` the DOT_NAME token or `none`.
+        /// `name [: type]`: main token the name, `lhs` the type's token or `none`: a DOT_NAME,
+        /// or an IDENT that is `int`, `float`, `bool` or `text`.
         parameter,
         /// `[extern] routine NAME [params] [@wait]`: main token `routine`, `lhs` the index of
         /// its header in `extra_data` (`RoutineHeader`), `rhs` the list of its rows. An extern
@@ -385,6 +386,7 @@ pub const Error = struct {
         missing_end_function,
         expected_string,
         expected_dot_name,
+        expected_parameter_type,
         expected_integer,
         /// An `ask` in a routine (§5.8.1).
         ask_in_routine,
@@ -519,6 +521,7 @@ pub const Error = struct {
                 .missing_end_function => "no 'end function' closes this function",
                 .expected_string => "expected a string",
                 .expected_dot_name => "expected a dot name: '.name'",
+                .expected_parameter_type => "expected a type: '.Enum', int, float, bool or text",
                 .expected_integer => "expected a whole number",
                 .ask_in_routine => "a routine holds no 'ask'",
                 .empty_routine_body => "an extern routine without rows has no 'end routine'",

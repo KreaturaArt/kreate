@@ -1,4 +1,4 @@
-references 73
+references 77
   depths/depths.krt
     12:8 call has_relic -> function 27
     12:18 item .drowned_bell -> item 56
@@ -50,6 +50,10 @@ references 73
   story.krt
     51:37 value relics -> data file 1
     51:45 value relic -> parameter 24
+    57:34 parameter_type .RelicId -> enum 53
+    65:34 parameter_type .RelicId -> enum 53
+    68:27 parameter_type .Foe -> enum 61
+    70:37 parameter_type .Purpose -> enum 63
     82:11 item .attempt_begins -> item 59
     82:29 answer_area morrow_greets -> area 47
     82:4 event happen -> event happen

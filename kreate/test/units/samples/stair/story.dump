@@ -1,6 +1,6 @@
 unit "story.krt"
-source 4810 bytes, hash 0xe460c14ea38e882a
-strings 53
+source 4866 bytes, hash 0x2bfb6c55815ce216
+strings 56
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -31,30 +31,33 @@ strings 53
   27 "reached"
   28 "record"
   29 "relics"
-  30 "attempt_begins"
-  31 "shallows"
-  32 "depths"
-  33 "lantern_glass"
-  34 "name"
-  35 "salt_charm"
-  36 "attempt_ended"
-  37 "title: The Drowned Stair"
-  38 "author: kreate samples"
-  39 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
-  40 "seen many go down and few come back."
-  41 "Old Morrow"
-  42 "kind"
-  43 "Mind the steps. The water rises every night."
-  44 "proud"
-  45 "You reached the second flight last time. Take more light."
-  46 "tired"
-  47 "Down again. Take what you need."
-  48 "Take the "
-  49 "Take a purse of 100 gold"
-  50 "? Take the {relics.lantern_glass.name}"
-  51 "? Take the {relics.salt_charm.name}"
-  52 "? Take a purse of 100 gold"
-positions 75
+  30 "RelicId"
+  31 "Foe"
+  32 "Purpose"
+  33 "attempt_begins"
+  34 "shallows"
+  35 "depths"
+  36 "lantern_glass"
+  37 "name"
+  38 "salt_charm"
+  39 "attempt_ended"
+  40 "title: The Drowned Stair"
+  41 "author: kreate samples"
+  42 "The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has"
+  43 "seen many go down and few come back."
+  44 "Old Morrow"
+  45 "kind"
+  46 "Mind the steps. The water rises every night."
+  47 "proud"
+  48 "You reached the second flight last time. Take more light."
+  49 "tired"
+  50 "Down again. Take what you need."
+  51 "Take the "
+  52 "Take a purse of 100 gold"
+  53 "? Take the {relics.lantern_glass.name}"
+  54 "? Take the {relics.salt_charm.name}"
+  55 "? Take a purse of 100 gold"
+positions 79
   0 43:5 @2472
   1 44:5 @2489
   2 47:5 @2594
@@ -64,72 +67,76 @@ positions 75
   6 56:17 @2939
   7 57:17 @2965
   8 57:27 @2975
-  9 58:17 @3006
-  10 61:16 @3073
-  11 61:24 @3081
-  12 62:16 @3104
-  13 62:21 @3109
-  14 63:16 @3132
-  15 63:25 @3141
-  16 64:16 @3164
-  17 64:26 @3174
-  18 65:16 @3197
-  19 65:27 @3208
-  20 68:16 @3312
-  21 68:22 @3318
-  22 70:16 @3415
-  23 70:28 @3427
-  24 73:11 @3520
-  25 77:11 @3695
-  26 82:4 @3808
-  27 84:6 @3853
-  28 86:5 @3872
-  29 111:4 @4671
-  30 113:6 @4714
-  31 114:9 @4735
-  32 116:5 @4752
+  9 58:17 @3016
+  10 61:16 @3083
+  11 61:24 @3091
+  12 62:16 @3119
+  13 62:21 @3124
+  14 63:16 @3152
+  15 63:25 @3161
+  16 64:16 @3189
+  17 64:26 @3199
+  18 65:16 @3227
+  19 65:27 @3238
+  20 68:16 @3352
+  21 68:22 @3358
+  22 70:16 @3461
+  23 70:28 @3473
+  24 73:11 @3576
+  25 77:11 @3751
+  26 82:4 @3864
+  27 84:6 @3909
+  28 86:5 @3928
+  29 111:4 @4727
+  30 113:6 @4770
+  31 114:9 @4791
+  32 116:5 @4808
   33 51:37 @2771
   34 51:45 @2779
-  35 82:11 @3815
-  36 82:29 @3833
-  37 82:4 @3808
-  38 87:12 @3890
-  39 87:22 @3900
-  40 88:5 @3912
-  41 89:5 @3929
-  42 90:8 @3947
-  43 90:23 @3962
-  44 91:13 @4036
-  45 91:32 @4055
-  46 92:11 @4141
-  47 94:20 @4211
-  48 95:9 @4246
-  49 95:20 @4257
-  50 97:20 @4307
-  51 98:9 @4339
-  52 98:20 @4350
-  53 101:15 @4426
-  54 102:9 @4452
-  55 111:11 @4678
-  56 111:28 @4695
-  57 111:4 @4671
-  58 117:5 @4769
-  59 117:20 @4784
-  60 36:1 @2240
-  61 36:1 @2240
-  62 37:1 @2267
-  63 37:1 @2267
-  64 74:5 @3531
-  65 90:38 @3977
-  66 91:48 @4071
-  67 92:27 @4157
-  68 94:8 @4199
-  69 97:8 @4295
-  70 100:8 @4385
-  71 94:5 @4196
-  72 97:5 @4292
-  73 100:5 @4382
-  74 101:9 @4420
+  35 57:34 @2982
+  36 65:34 @3245
+  37 68:27 @3363
+  38 70:37 @3482
+  39 82:11 @3871
+  40 82:29 @3889
+  41 82:4 @3864
+  42 87:12 @3946
+  43 87:22 @3956
+  44 88:5 @3968
+  45 89:5 @3985
+  46 90:8 @4003
+  47 90:23 @4018
+  48 91:13 @4092
+  49 91:32 @4111
+  50 92:11 @4197
+  51 94:20 @4267
+  52 95:9 @4302
+  53 95:20 @4313
+  54 97:20 @4363
+  55 98:9 @4395
+  56 98:20 @4406
+  57 101:15 @4482
+  58 102:9 @4508
+  59 111:11 @4734
+  60 111:28 @4751
+  61 111:4 @4727
+  62 117:5 @4825
+  63 117:20 @4840
+  64 36:1 @2240
+  65 36:1 @2240
+  66 37:1 @2267
+  67 37:1 @2267
+  68 74:5 @3587
+  69 90:38 @4033
+  70 91:48 @4127
+  71 92:27 @4213
+  72 94:8 @4255
+  73 97:8 @4351
+  74 100:8 @4441
+  75 94:5 @4252
+  76 97:5 @4348
+  77 100:5 @4438
+  78 101:9 @4476
 diagnostics 0, 0 dropped
 declarations 33
   0 variable "attempts" in folder at 43:5
@@ -143,13 +150,13 @@ declarations 33
   8 parameter "relic" in 7 at 57:27
   9 function "won_fight" in folder at 58:17
   10 routine "lose_hp" in folder at 61:16
-  11 parameter "amount" in 10 at 61:24
+  11 parameter "amount" in 10, int at 61:24
   12 routine "heal" in folder at 62:16
-  13 parameter "amount" in 12 at 62:21
+  13 parameter "amount" in 12, int at 62:21
   14 routine "pay_gold" in folder at 63:16
-  15 parameter "amount" in 14 at 63:25
+  15 parameter "amount" in 14, int at 63:25
   16 routine "gain_gold" in folder at 64:16
-  17 parameter "amount" in 16 at 64:26
+  17 parameter "amount" in 16, int at 64:26
   18 routine "give_relic" in folder at 65:16
   19 parameter "relic" in 18 at 65:27
   20 routine "fight" in folder at 68:16
@@ -165,34 +172,38 @@ declarations 33
   30 area "attempt_over" in folder at 113:6
   31 variable "reached" in 30 at 114:9
   32 cue "record" in 30 at 116:5
-references 27
+references 31
   0 value "relics" from 3 at 51:37
   1 value "relic" from 3 at 51:45
-  2 item "attempt_begins" from folder at 82:11
-  3 answer_area "morrow_greets" from folder at 82:29
-  4 event "happen" from folder at 82:4
-  5 folder "shallows" from 27 at 87:12
-  6 folder "depths" from 27 at 87:22
-  7 target "attempts" from 27 at 88:5
-  8 target "flight" from 27 at 89:5
-  9 value "attempts" from 27 at 90:8
-  10 speaker "morrow" from 27 at 90:23
-  11 value "deepest_last" from 27 at 91:13
-  12 speaker "morrow" from 27 at 91:32
-  13 speaker "morrow" from 27 at 92:11
-  14 value "relics"."lantern_glass"."name" from 27 at 94:20
-  15 use "give_relic" from 27, 1 arguments at 95:9
-  16 item "lantern_glass" from 27, argument 0 at 95:20
-  17 value "relics"."salt_charm"."name" from 27 at 97:20
-  18 use "give_relic" from 27, 1 arguments at 98:9
-  19 item "salt_charm" from 27, argument 0 at 98:20
-  20 value "deepest_last" from 27 at 101:15
-  21 use "gain_gold" from 27, 1 arguments at 102:9
-  22 item "attempt_ended" from folder at 111:11
-  23 answer_area "attempt_over" from folder at 111:28
-  24 event "happen" from folder at 111:4
-  25 target "deepest_last" from 30 at 117:5
-  26 value "reached" from 30 at 117:20
+  2 parameter_type "RelicId" from 7, of 8 at 57:34
+  3 parameter_type "RelicId" from 18, of 19 at 65:34
+  4 parameter_type "Foe" from 20, of 21 at 68:27
+  5 parameter_type "Purpose" from 22, of 23 at 70:37
+  6 item "attempt_begins" from folder at 82:11
+  7 answer_area "morrow_greets" from folder at 82:29
+  8 event "happen" from folder at 82:4
+  9 folder "shallows" from 27 at 87:12
+  10 folder "depths" from 27 at 87:22
+  11 target "attempts" from 27 at 88:5
+  12 target "flight" from 27 at 89:5
+  13 value "attempts" from 27 at 90:8
+  14 speaker "morrow" from 27 at 90:23
+  15 value "deepest_last" from 27 at 91:13
+  16 speaker "morrow" from 27 at 91:32
+  17 speaker "morrow" from 27 at 92:11
+  18 value "relics"."lantern_glass"."name" from 27 at 94:20
+  19 use "give_relic" from 27, 1 arguments at 95:9
+  20 item "lantern_glass" from 27, argument 0 at 95:20
+  21 value "relics"."salt_charm"."name" from 27 at 97:20
+  22 use "give_relic" from 27, 1 arguments at 98:9
+  23 item "salt_charm" from 27, argument 0 at 98:20
+  24 value "deepest_last" from 27 at 101:15
+  25 use "gain_gold" from 27, 1 arguments at 102:9
+  26 item "attempt_ended" from folder at 111:11
+  27 answer_area "attempt_over" from folder at 111:28
+  28 event "happen" from folder at 111:4
+  29 target "deepest_last" from 30 at 117:5
+  30 value "reached" from 30 at 117:20
 variables 4
   0 decl 0 "attempts" value code 0+1
   1 decl 1 "deepest_last" value code 1+1
@@ -237,11 +248,11 @@ characters 1
 actors 1
   0 decl 25 "Morrow" handle "Morrow" of character 0
 answers 2
-  0 decl 26 "happen" event 4 key 2 areas 0+1
-  1 decl 29 "happen" event 24 key 22 areas 1+1
+  0 decl 26 "happen" event 8 key 6 areas 0+1
+  1 decl 29 "happen" event 28 key 26 areas 1+1
 answer areas 2
-  0 reference 3
-  1 reference 23
+  0 reference 7
+  1 reference 27
 story tags 2
   0 at 36:1 text message 0
   1 at 37:1 text message 1
@@ -250,9 +261,9 @@ messages 9
   0 tag at 36:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 37:1 pieces 1+1 tags 0+0 notes 0+0
   2 text at 74:5 pieces 2+1 tags 0+0 notes 0+2
-  3 text at 90:38 speaker 10 tone "kind" pieces 3+1 tags 0+0 notes 0+0
-  4 text at 91:48 speaker 12 tone "proud" pieces 4+1 tags 0+0 notes 0+0
-  5 text at 92:27 speaker 13 tone "tired" pieces 5+1 tags 0+0 notes 0+0
+  3 text at 90:38 speaker 14 tone "kind" pieces 3+1 tags 0+0 notes 0+0
+  4 text at 91:48 speaker 16 tone "proud" pieces 4+1 tags 0+0 notes 0+0
+  5 text at 92:27 speaker 17 tone "tired" pieces 5+1 tags 0+0 notes 0+0
   6 title at 94:8 pieces 6+3 tags 0+0 notes 0+0
   7 title at 97:8 pieces 9+3 tags 0+0 notes 0+0
   8 title at 100:8 pieces 12+1 tags 0+0 notes 0+0
@@ -286,42 +297,42 @@ code 50
   8 integer 99
   9 false
   10 true
-  11 load 14 relics.lantern_glass.name
-  12 load 17 relics.salt_charm.name
-  13 reference 5 shallows
-  14 reference 6 depths
+  11 load 18 relics.lantern_glass.name
+  12 load 21 relics.salt_charm.name
+  13 reference 9 shallows
+  14 reference 10 depths
   15 run_builtin @reset 2
-  16 load 7 attempts
+  16 load 11 attempts
   17 integer 1
   18 add
-  19 store 7 attempts
+  19 store 11 attempts
   20 integer 1
-  21 store 8 flight
-  22 load 9 attempts
+  21 store 12 flight
+  22 load 13 attempts
   23 integer 1
   24 equal
   25 jump_if_false to 28
   26 say 3
   27 jump to 35
-  28 load 11 deepest_last
+  28 load 15 deepest_last
   29 integer 2
   30 greater_equal
   31 jump_if_false to 34
   32 say 4
   33 jump to 35
   34 say 5
-  35 load 16 lantern_glass
-  36 run 15 give_relic
+  35 load 20 lantern_glass
+  36 run 19 give_relic
   37 finish
-  38 load 19 salt_charm
-  39 run 18 give_relic
+  38 load 23 salt_charm
+  39 run 22 give_relic
   40 finish
-  41 load 20 deepest_last
+  41 load 24 deepest_last
   42 integer 2
   43 greater_equal
   44 integer 100
-  45 run 21 gain_gold
+  45 run 25 gain_gold
   46 finish
   47 integer 1
-  48 load 26 reached
-  49 store 25 deepest_last
+  48 load 30 reached
+  49 store 29 deepest_last

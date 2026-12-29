@@ -98,6 +98,35 @@ test "an enum key is proven, left to the run, or walked on" {
     );
 }
 
+test "a value passed to a parameter typed int, float, bool or text is of that type" {
+    try expect_diagnostics(&data_entries(
+        \\function whole(n: int) = n
+        \\function part(x: float) = x
+        \\function sure(yes: bool) = yes
+        \\function said(t: text) = t
+        \\function spot() = .yard
+        \\function open(untyped) = whole(untyped)
+        \\var a = whole(1) + whole(whole(2)) + open(3) + whole(@field(cards, "moth", "power"))
+        \\var h = whole(.moth.power) + said(.moth.power)
+        \\var b = [part(1.5), part(@float(1))]
+        \\var c = said("x" + 1)
+        \\var d = sure(1 < 2)
+        \\var e = whole(1.5) + part(1)
+        \\var f = sure("yes")
+        \\var g = said(whole(1)) + said(spot()) + said(true)
+        \\
+    ),
+        \\story.krt:8:35: 'moth.power' holds a whole number, not a text, the type of 't'
+        \\story.krt:12:9: the value for 'n' is a decimal, not a whole number
+        \\story.krt:12:22: the value for 'x' is a whole number, not a decimal
+        \\story.krt:13:9: the value for 'yes' is a text, not a truth value
+        \\story.krt:14:14: 'whole' gives a whole number, not a text, the type of 't'
+        \\story.krt:14:31: 'spot' gives an item of 'Spot', not a text, the type of 't'
+        \\story.krt:14:41: the value for 't' is a truth value, not a text
+        \\
+    );
+}
+
 test "a value passed to a typed parameter holds an item of its enum" {
     try expect_diagnostics(&data_entries(
         \\function n() = 2

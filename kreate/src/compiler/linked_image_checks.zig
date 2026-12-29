@@ -66,6 +66,7 @@ pub const Records = struct {
     data_bytes_count: u32,
     variable_kinds: []const u8,
     function_kinds: []const u8,
+    parameter_types: []const story_linked.ParameterType,
 };
 
 /// The counts of §13.1 the runtime's buffers rely on, and the counts that must match.
@@ -94,8 +95,30 @@ pub fn check_counts(counts: anytype) Fault!void {
     if (counts.targets != counts.references) return error.InvalidCount;
     if (counts.variable_kinds != counts.variables) return error.InvalidCount;
     if (counts.function_kinds != counts.functions) return error.InvalidCount;
+    if (counts.parameter_types != counts.declarations) return error.InvalidCount;
     if (counts.string_ends == 0 or counts.files == 0 or counts.folders == 0) {
         return error.InvalidCount;
+    }
+}
+
+/// Each parameter's type is one a parameter has, its enum an enum's declaration; no other
+/// declaration has one. The declarations' kinds are checked before.
+fn check_parameter_types(records: *const Records) Fault!void {
+    const declarations = records.declarations;
+    assert(records.parameter_types.len == declarations.len);
+    for (declarations, records.parameter_types) |declaration, the_type| {
+        if (!the_type.fits()) return error.InvalidParameterType;
+        const kind = the_type.kind_of();
+        if (kind == .unknown) continue;
+        if (declaration.kind != @backingInt(unit_module.DeclarationKind.parameter)) {
+            return error.InvalidParameterType;
+        }
+        if (kind != .set) continue;
+        const index = the_type.enum_declaration;
+        if (index >= declarations.len) return error.InvalidParameterType;
+        if (declarations[index].kind != @backingInt(unit_module.DeclarationKind.@"enum")) {
+            return error.InvalidParameterType;
+        }
     }
 }
 
@@ -125,6 +148,7 @@ pub fn check_records(records: *const Records) Fault!void {
         if (target_of(word) == null) return error.InvalidTarget;
     }
     try check_path_records(records);
+    try check_parameter_types(records);
     for ([2][]const u8{ records.variable_kinds, records.function_kinds }) |kinds| {
         for (kinds) |kind| {
             if (std.enums.fromInt(story_linked.VariableKind, kind) == null) {

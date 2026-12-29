@@ -194,6 +194,12 @@ function kinds 6
   3 truth
   4 text
   5 text
+parameter types
+  3 set of 46
+  5 set of 51
+  7 set of 51
+  11 set of 51
+  26 set of 46
 state order 36
   0 area 4
   1 cue 6

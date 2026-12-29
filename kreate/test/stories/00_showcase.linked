@@ -110,6 +110,8 @@ function kinds 3
   0 whole
   1 whole
   2 text
+parameter types
+  15 text
 state order 17
   0 variable 2
   1 variable 1

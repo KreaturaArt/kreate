@@ -101,7 +101,7 @@ fn declare_node(
         .@"enum" => add(context, .@"enum", main + 1, .identifier, scope),
         .enum_item => add(context, .item, main, .dot_name, scope),
         .function, .function_table => add(context, .function, main + 1, .identifier, scope),
-        .parameter => add(context, .parameter, main, .identifier, scope),
+        .parameter => declare_parameter(context, node, scope),
         .routine => add(context, .routine, main + 1, .identifier, scope),
         .area => add(context, .area, main + 1, .identifier, scope),
         .character => add(context, .character, main + 1, .identifier, scope),
@@ -116,6 +116,24 @@ fn declare_node(
         },
         else => .none,
     };
+}
+
+/// A parameter, with the type its word names, if one does (spec §4.5.8).
+fn declare_parameter(
+    context: *const Context,
+    node: Node,
+    scope: DeclarationIndex,
+) unit_module.Error!DeclarationIndex {
+    assert(node.tag == .parameter);
+    const tree = context.tree;
+    const declared = try add(context, .parameter, node.main_token, .identifier, scope);
+    const type_token = node.data.lhs;
+    if (declared.is_none() or type_token == ast.none) return declared;
+    if (tree.token_tags[type_token] != .identifier) return declared;
+    // The parser took no other word as a type.
+    const word = unit_module.ParameterWord.of(tree.token_text(type_token)).?;
+    context.builder.set_parameter_word(declared, word);
+    return declared;
 }
 
 /// Adds a declaration named by `token`, unless the parser recorded an error that leaves it

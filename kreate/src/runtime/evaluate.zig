@@ -15,6 +15,8 @@
 //!   takes `arguments(target)` values and which `call_extern(target, arguments, heap)
 //!   Error!?Value` works out, or declines with null: then `fallback(target) Callable`, its
 //!   fallback, runs;
+//! - `check_arguments(target, arguments, heap) Error!void`: refuses a call with an argument
+//!   that isn't of its parameter's type;
 //! - `arm(index) Arm`: a table's arm;
 //! - `pieces(message) Range` and `piece(index) Piece`: a text line;
 //! - `builtin(id, arguments, heap) Error!Value`: the built-ins that read the run or data;
@@ -362,17 +364,17 @@ pub fn Evaluator(comptime Env: type) type {
         }
 
         fn call(self: *Self, reference: u32) Error!void {
+            const arguments_count = self.env.arguments(reference);
+            assert(arguments_count <= self.count);
+            const passed = self.stack[self.count - arguments_count .. self.count];
+            try self.env.check_arguments(reference, passed, self.heap);
             const callable = self.env.callable(reference) orelse {
-                const arguments = self.env.arguments(reference);
-                assert(arguments <= self.count);
-                const base = self.count - arguments;
-                const given = self.stack[base..self.count];
-                if (try self.env.call_extern(reference, given, self.heap)) |result| {
-                    return self.replace(base, result);
+                if (try self.env.call_extern(reference, passed, self.heap)) |result| {
+                    return self.replace(self.count - arguments_count, result);
                 }
                 const fallback = self.env.fallback(reference);
-                assert(fallback.parameters == arguments);
-                return self.enter(fallback, arguments);
+                assert(fallback.parameters == arguments_count);
+                return self.enter(fallback, arguments_count);
             };
             try self.enter(callable, callable.parameters);
         }

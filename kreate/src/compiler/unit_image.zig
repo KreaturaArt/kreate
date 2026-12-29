@@ -37,7 +37,7 @@ pub const magic = "KREATEUN";
 /// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
 /// details of an item argument and a typed parameter. 19: variation sites, a piece's site and
 /// `vary`. 20: an unnamed option's title source, a variation site's holder.
-pub const format_version: u32 = 20;
+pub const format_version: u32 = 21;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -149,11 +149,12 @@ comptime {
 const record_layouts = .{
     .{ Position, 12, .{ .{ "offset", 0 }, .{ "line", 4 }, .{ "column", 8 } } },
     .{ unit_module.Diagnostic, 12, .{ .{ "code", 0 }, .{ "position", 4 }, .{ "message", 8 } } },
-    .{ unit_module.Declaration, 16, .{
+    .{ unit_module.Declaration, 20, .{
         .{ "kind", 0 },
         .{ "name", 4 },
         .{ "scope", 8 },
         .{ "position", 12 },
+        .{ "parameter_word", 16 },
     } },
     .{ unit_module.Reference, 24, .{
         .{ "form", 0 },
@@ -646,6 +647,9 @@ fn check_declarations(unit: *const Unit) Fault!void {
         if (declaration.name.to_int() >= unit.strings.count()) return error.InvalidDeclaration;
         if (declaration.position.is_none()) return error.InvalidDeclaration;
         if (declaration.position.to_int() >= unit.positions.len) return error.InvalidDeclaration;
+        const word = std.enums.fromInt(unit_module.ParameterWord, declaration.parameter_word) orelse
+            return error.InvalidDeclaration;
+        if (word != .none and kind != .parameter) return error.InvalidDeclaration;
         var scope_kind: ?unit_module.DeclarationKind = null;
         if (!declaration.scope.is_none()) {
             const scope = declaration.scope.to_int();

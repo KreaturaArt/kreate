@@ -55,6 +55,42 @@ const none = story_tree.none;
 /// settle it.
 pub const VariableKind = story_types.Type.Kind;
 
+/// A parameter's type (spec §4.5.8): `unknown` without one, a set's enum its items' own, and
+/// for the others the enum is `none`.
+pub const ParameterType = extern struct {
+    /// A `VariableKind`, kept as a word so a loaded image's bytes are checked before they are
+    /// read as one (`kind_of`).
+    kind: u32,
+    enum_declaration: u32,
+
+    pub const untyped: ParameterType = .of(.unknown);
+
+    pub fn of(the_type: story_types.Type) ParameterType {
+        const result: ParameterType = .{
+            .kind = @backingInt(the_type.kind),
+            .enum_declaration = the_type.index,
+        };
+        assert(result.fits());
+        return result;
+    }
+
+    pub fn kind_of(the_type: ParameterType) VariableKind {
+        assert(the_type.fits());
+        return @fromBackingInt(@intCast(the_type.kind));
+    }
+
+    /// Whether a kind is one a parameter has, with an enum where it needs one.
+    pub fn fits(the_type: ParameterType) bool {
+        const word = std.math.cast(u8, the_type.kind) orelse return false;
+        const kind = std.enums.fromInt(VariableKind, word) orelse return false;
+        return switch (kind) {
+            .unknown, .whole, .decimal, .truth, .text => the_type.enum_declaration == none,
+            .set => the_type.enum_declaration != none,
+            .plural, .data => false,
+        };
+    }
+};
+
 /// A path into data (spec §3.6.2): where it starts, the names it steps by, and where it ends,
 /// as far as the link knows: a data file's root or an item's entry, in the shipped document,
 /// or a parameter's or variable's item, by the schema alone.
@@ -101,6 +137,9 @@ pub const Linked = struct {
     variable_kinds: []const VariableKind = &.{},
     /// Each function's kind, by its record.
     function_kinds: []const VariableKind = &.{},
+    /// Each declaration's type if it is a parameter, else `untyped`. A function's or
+    /// routine's parameters follow it.
+    parameter_types: []const ParameterType = &.{},
     /// Every variable, area, cue, option and variation site, sorted by its key's bytes: the
     /// order of a save's entries (spec §8.11.1).
     state_order: []const story_state_keys.Entry = &.{},
@@ -545,6 +584,7 @@ const PatchBuffers = struct {
     path_steps: []StringId,
     variable_kinds: []VariableKind,
     function_kinds: []VariableKind,
+    parameter_types: []ParameterType,
     /// Each declaration's record in its kind's table, else `none`.
     records: []u32,
     /// The state's entries in their keys' order, and what the keys need.
@@ -563,6 +603,7 @@ const PatchBuffers = struct {
             .path_steps = carver.take(StringId, lengths.reference_names),
             .variable_kinds = carver.take(VariableKind, lengths.tables.get(.variables)),
             .function_kinds = carver.take(VariableKind, lengths.tables.get(.functions)),
+            .parameter_types = carver.take(ParameterType, declarations),
             .records = carver.take(u32, declarations),
             .state_order = carver.take(story_state_keys.Entry, entries),
             .start_area = carver.take(u32, 1),
@@ -636,14 +677,7 @@ pub fn patch(
         if (unit_instructions.operand_kind(opcode) != .reference) continue;
         operand.* = @bitCast(buffers.targets[operand.*]);
     }
-    for (tables.variables, buffers.variable_kinds) |variable, *kind| {
-        kind.* = types[variable.declaration.to_int()].kind;
-    }
-    for (tables.functions, buffers.function_kinds) |function, *kind| {
-        kind.* = types[function.declaration.to_int()].kind;
-    }
-    linked.variable_kinds = buffers.variable_kinds;
-    linked.function_kinds = buffers.function_kinds;
+    keep_types(linked, types, &buffers);
     // The save's order (spec §8.11.1), worked out once.
     buffers.owners.find(tables);
     story_state_keys.sort_entries(&linked.tree, tables, &buffers.owners, buffers.state_order);
@@ -658,6 +692,29 @@ pub fn patch(
     linked.path_steps = buffers.path_steps[0..steps];
     for (linked.targets) |target| assert(linked.fits(target));
     for (linked.paths) |path| assert(path.start.kind != .path and linked.fits(path.start));
+}
+
+/// Each variable's and function's kind, and each parameter's type, by `types`.
+fn keep_types(
+    linked: *Linked,
+    types: []const story_types.Type,
+    buffers: *const PatchBuffers,
+) void {
+    const tables = &linked.tables;
+    assert(types.len == linked.tree.declarations.len);
+    for (tables.variables, buffers.variable_kinds) |variable, *kind| {
+        kind.* = types[variable.declaration.to_int()].kind;
+    }
+    for (tables.functions, buffers.function_kinds) |function, *kind| {
+        kind.* = types[function.declaration.to_int()].kind;
+    }
+    const tree_declarations = linked.tree.declarations;
+    for (tree_declarations, types, buffers.parameter_types) |declaration, the_type, *kept| {
+        kept.* = if (declaration.kind == .parameter) .of(the_type) else .untyped;
+    }
+    linked.parameter_types = buffers.parameter_types;
+    linked.variable_kinds = buffers.variable_kinds;
+    linked.function_kinds = buffers.function_kinds;
 }
 
 /// Each declaration's record: every table's records name theirs.

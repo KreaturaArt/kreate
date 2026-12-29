@@ -66,7 +66,8 @@ fn write_diagnostics(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Er
     }
 }
 
-/// One line each: kind, name, scope (`folder`, or the declaration's index) and place.
+/// One line each: kind, name, scope (`folder`, or the declaration's index), a parameter's type
+/// if a word names it, and place.
 fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.Error!void {
     assert(unit.declarations.len <= std.math.maxInt(u32));
     try writer.print("declarations {d}\n", .{unit.declarations.len});
@@ -83,6 +84,7 @@ fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.E
             assert(declaration.scope.to_int() < index);
             try writer.print("{d}", .{declaration.scope.to_int()});
         }
+        if (declaration.word_of() != .none) try writer.print(", {t}", .{declaration.word_of()});
         const position = unit.position(declaration.position);
         try writer.print(" at {d}:{d}\n", .{ position.line, position.column });
     }

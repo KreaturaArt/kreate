@@ -258,6 +258,8 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
     const routine = story.linked.tables.routines[target.index];
     assert(given.len == routine.parameters_count);
     const run = &story.run;
+    const owner = routine.declaration.to_int();
+    try story.starting.check_parameters(owner, given, &run.heap);
     if (story.routines_bound[target.index]) {
         const call = story.host.call_routine.?;
         call(story.host.context, story, target.index, given, &run.heap);

@@ -138,6 +138,23 @@ pub const DeclarationKind = enum(u32) {
     }
 };
 
+/// The type a parameter names with a word (spec §4.5.8): `amount: int`. One that names an
+/// enum has a `parameter_type` reference instead, and one without a type is `none`.
+pub const ParameterWord = enum(u32) {
+    none,
+    int,
+    float,
+    bool,
+    text,
+
+    /// The type `text` names after a parameter's `:`. The words are names anywhere else.
+    pub fn of(text: []const u8) ?ParameterWord {
+        assert(text.len > 0);
+        const word = std.meta.stringToEnum(ParameterWord, text) orelse return null;
+        return if (word == .none) null else word;
+    }
+};
+
 /// A name the file declares, unresolved: the linker joins the declarations of a folder's
 /// files into its scope.
 pub const Declaration = extern struct {
@@ -149,6 +166,15 @@ pub const Declaration = extern struct {
     scope: DeclarationIndex,
     /// Where its name stands.
     position: PositionIndex,
+    /// A parameter's `ParameterWord`, kept as a word as `kind` is; else 0.
+    parameter_word: u32 = 0,
+
+    pub fn word_of(declaration: Declaration) ParameterWord {
+        const word = std.enums.fromInt(ParameterWord, declaration.parameter_word);
+        assert(word != null);
+        assert(word.? == .none or declaration.kind_of() == .parameter);
+        return word.?;
+    }
 
     pub fn kind_of(declaration: Declaration) DeclarationKind {
         const kind = std.enums.fromInt(DeclarationKind, declaration.kind);
@@ -456,6 +482,19 @@ pub const Builder = struct {
         };
         builder.declarations_count += 1;
         return .from_int(builder.declarations_count - 1);
+    }
+
+    /// Gives the parameter just declared, `declaration`, the type its word names.
+    pub fn set_parameter_word(
+        builder: *Builder,
+        declaration: DeclarationIndex,
+        word: ParameterWord,
+    ) void {
+        assert(declaration.to_int() + 1 == builder.declarations_count);
+        assert(word != .none);
+        const parameter = &builder.buffers.declarations[declaration.to_int()];
+        assert(parameter.kind_of() == .parameter and parameter.word_of() == .none);
+        parameter.parameter_word = @backingInt(word);
     }
 
     /// Adds the next name of the next reference's path (`add_reference`).

@@ -572,6 +572,7 @@ variable kinds 6
 function kinds 2
   0 whole
   1 whole
+parameter types
 state order 122
   0 variable 5
   1 variable 4

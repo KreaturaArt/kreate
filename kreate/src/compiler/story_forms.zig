@@ -29,6 +29,7 @@ const Tree = story_tree.Tree;
 const Resolved = story_resolve.Resolved;
 const Resolution = story_resolve.Resolution;
 const Opcode = unit_instructions.Opcode;
+const ParameterWord = unit_module.ParameterWord;
 const none = story_tree.none;
 
 /// What the unit tables say of a declaration, by its story index.
@@ -46,6 +47,8 @@ pub const Facts = struct {
     joined: bool = false,
     /// A typed parameter's enum, or `none`.
     parameter_enum: u32 = none,
+    /// A parameter whose type a word names, `int`: that word.
+    parameter_word: ParameterWord = .none,
 };
 
 /// The bytes of memory `check` needs for a tree of `declarations`.
@@ -93,13 +96,19 @@ pub fn check(
     return facts;
 }
 
-/// Each function's, routine's and cue's facts, from its unit's tables.
+/// Each function's, routine's, parameter's and cue's facts, from its unit.
 fn add_facts(imported: *const Imported, tree: *const Tree, facts: []Facts) void {
     assert(facts.len == tree.declarations.len);
     @memset(facts, .{});
     for (0..imported.units.len) |index| {
         const unit_index: u32 = @intCast(index);
-        const tables = imported.unit(unit_index).tables;
+        const unit = imported.unit(unit_index);
+        for (unit.declarations, 0..) |declaration, local| {
+            if (declaration.kind_of() != .parameter) continue;
+            const parameter = tree.story_declaration(unit_index, @intCast(local));
+            facts[parameter].parameter_word = declaration.word_of();
+        }
+        const tables = unit.tables;
         // A unit without diagnostics declares every record's construct.
         for (tables.functions) |function| {
             const fact = &facts[tree.story_declaration(unit_index, function.declaration.to_int())];
@@ -448,12 +457,39 @@ fn check_argument(context: *Context, reference: Reference, local: u32, found: Re
     if (reference.detail > context.facts[callee.index].parameters) return;
     const parameter = callee.index + reference.detail;
     assert(context.tree.declarations[parameter].kind == .parameter);
+    assert(found.kind == .declaration);
+    // A field of an item, `.moth.power`, is checked by its own type (story_keys.zig).
+    if (found.names_taken < reference.names_count) return;
+    const word = context.facts[parameter].parameter_word;
+    if (word != .none) return report_item_argument(context, reference, found, word, parameter);
     const enum_index = context.facts[parameter].parameter_enum;
     if (enum_index == none) return;
-    assert(found.kind == .declaration);
     const item = context.tree.declarations[found.index];
     if (item.kind == .item and item.scope == enum_index) return;
     report_argument(context, reference, found, enum_index, parameter);
+}
+
+/// `'.adder' is an item: the type of 'amount' is int`.
+fn report_item_argument(
+    context: *Context,
+    reference: Reference,
+    found: Resolution,
+    word: ParameterWord,
+    parameter: u32,
+) void {
+    const tree = context.tree;
+    assert(found.kind == .declaration and word != .none);
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    const declaration = tree.declarations[found.index];
+    // Two names, cut, and a few words fit.
+    unit_names.write_quoted(&writer, ".", tree.strings.get(declaration.name)) catch unreachable;
+    const noun = if (declaration.kind == .item) "an item" else "an enum";
+    writer.print(" is {s}: the type of ", .{noun}) catch unreachable;
+    const name = tree.strings.get(tree.declarations[parameter].name);
+    unit_names.write_quoted(&writer, "", name) catch unreachable;
+    writer.print(" is {t}", .{word}) catch unreachable;
+    context.report(reference, .argument_type, writer.buffered());
 }
 
 /// `'.adder' is no item of 'OutcomeId', the type of 'outcome'`.

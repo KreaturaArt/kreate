@@ -1,12 +1,17 @@
-references 93
+references 98
   story.krt
     45:14 item .moth -> item 52
+    48:36 parameter_type .CardKind -> enum 51
+    50:37 parameter_type .Purpose -> enum 66
+    55:32 parameter_type .CardKind -> enum 51
+    56:33 parameter_type .CardKind -> enum 51
     61:35 value cards -> data file 0
     61:42 value kind -> parameter 15
     63:35 value n -> parameter 18
     63:50 value n -> parameter 18
     63:60 value cards -> data file 0
     63:67 value kind -> parameter 17
+    68:34 parameter_type .CardKind -> enum 51
     84:14 answer_area wick_talks -> area 40
     84:8 event talk -> event talk
     89:11 item .attempt_begins -> item 57

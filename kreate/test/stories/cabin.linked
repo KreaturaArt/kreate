@@ -2,197 +2,207 @@ sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 2199
 data files 1
   0 "cards" schema types 14, document nodes 81
 units 2
-  0 file 5 positions 0+134 references 0+59
-  1 file 6 positions 134+59 references 59+34
-positions 193
-references 93
+  0 file 5 positions 0+139 references 0+64
+  1 file 6 positions 139+59 references 64+34
+positions 198
+references 98
   0 item "moth" from folder at 45:14
-  1 value "cards" from 14 at 61:35
-  2 value "kind" from 14 at 61:42
-  3 value "n" from 16 at 63:35
-  4 value "n" from 16 at 63:50
-  5 value "cards" from 16 at 63:60
-  6 value "kind" from 16 at 63:67
-  7 answer_area "wick_talks" from 24 at 84:14
-  8 event "talk" from 24 at 84:8
-  9 item "attempt_begins" from folder at 89:11
-  10 answer_area "new_attempt" from folder at 89:29
-  11 event "happen" from folder at 89:4
-  12 folder "table" from 29 at 94:12
-  13 value "deaths" from 29 at 95:8
-  14 speaker "keeper" from 29 at 95:21
-  15 value "deaths" from 29 at 96:13
-  16 speaker "keeper" from 29 at 96:26
-  17 speaker "keeper" from 29 at 97:11
-  18 value "deaths" from 29 at 97:43
-  19 item "slow" from 29 at 97:87
-  20 value "keepsake_name" from 29 at 98:8
-  21 speaker "keeper" from 29 at 98:29
-  22 value "keepsake_name" from 29 at 98:73
-  23 item "sacrificed" from folder at 108:11
-  24 answer_area "keeper_on_sacrifice" from folder at 108:25
-  25 event "happen" from folder at 108:4
-  26 item "moth" from 32 at 111:17
-  27 speaker "keeper" from 32 at 114:5
-  28 item "ember" from 32 at 114:54
-  29 value "spent" from 32 at 119:11
-  30 item "moth" from 32 at 119:20
-  31 speaker "wick" from 32 at 120:5
-  32 speaker "keeper" from 32 at 124:15
-  33 speaker "keeper" from 32 at 125:11
-  34 call "card_name" from 32, 1 arguments at 125:28
-  35 value "spent" from 32 at 125:38
-  36 speaker "keeper" from 32 at 126:11
-  37 item "player_lost" from folder at 133:11
-  38 answer_area "keeper_after_loss" from folder at 133:26
-  39 event "happen" from folder at 133:4
-  40 target "deaths" from 38 at 138:5
-  41 speaker "keeper" from 38 at 139:5
-  42 use "name_keepsake" from 38, 0 arguments at 141:5
-  43 speaker "keeper" from 38 at 142:5
-  44 value "keepsake_name" from 38 at 142:16
-  45 item "shake" from 38 at 142:40
-  46 use "add_keepsake" from 38, 1 arguments at 143:5
-  47 value "keepsake_name" from 38 at 143:18
-  48 speaker "wick" from 40 at 153:5
-  49 target "wick"."trust" from 40 at 156:13
-  50 speaker "wick" from 40 at 157:13
-  51 speaker "wick" from 40 at 159:13
-  52 history "wick_talks" from 40 at 165:18
-  53 value "deaths" from 40 at 166:8
-  54 value "wick"."trust" from 40 at 166:23
-  55 speaker "wick" from 40 at 166:39
-  56 value "deaths" from 40 at 167:13
-  57 speaker "wick" from 40 at 167:25
-  58 speaker "wick" from 40 at 168:11
-  59 item "round_begins" from folder at 13:11
-  60 answer_area "board_opening" from folder at 13:27
-  61 event "happen" from folder at 13:4
-  62 item "reached_embers" from folder at 14:11
-  63 answer_area "embers" from folder at 14:29
-  64 event "happen" from folder at 14:4
-  65 speaker "keeper" from 46 at 24:16
-  66 speaker "keeper" from 46 at 25:11
-  67 use "keeper_places" from 46, 1 arguments at 26:5
-  68 item "adder" from 46, argument 0 at 26:19
-  69 speaker "keeper" from 46 at 27:5
-  70 value "cards"."adder"."name" from 46 at 27:22
-  71 item "shake" from 46 at 27:49
-  72 value "candles_left" from 46 at 28:8
-  73 speaker "keeper" from 46 at 28:27
-  74 value "embers_rests" from 48 at 43:8
-  75 value "embers_rests" from 48 at 44:13
-  76 item "shake" from 48 at 45:21
-  77 target "embers_rests" from 48 at 48:9
-  78 use "choose_card" from 48, 1 arguments at 49:9
-  79 item "warm" from 48, argument 0 at 49:21
-  80 value "embers_rests" from 48 at 50:32
-  81 call "card_name" from 48, 1 arguments at 50:77
-  82 value "chosen" from 48 at 50:87
-  83 branch_use "lose_card" from 48, 1 arguments at 51:19
-  84 value "chosen" from 48 at 51:29
-  85 call "card_name" from 48, 1 arguments at 52:18
-  86 value "chosen" from 48 at 52:28
-  87 branch_use "strengthen" from 48, 1 arguments at 53:19
-  88 value "chosen" from 48 at 53:30
-  89 call "card_count" from 48, 2 arguments at 54:21
-  90 value "chosen" from 48 at 54:32
-  91 call "deck_count" from 48, 1 arguments at 54:40
-  92 value "chosen" from 48 at 54:51
-targets 93
+  1 parameter_type "CardKind" from 3, of 4 at 48:36
+  2 parameter_type "Purpose" from 5, of 6 at 50:37
+  3 parameter_type "CardKind" from 8, of 9 at 55:32
+  4 parameter_type "CardKind" from 10, of 11 at 56:33
+  5 value "cards" from 14 at 61:35
+  6 value "kind" from 14 at 61:42
+  7 value "n" from 16 at 63:35
+  8 value "n" from 16 at 63:50
+  9 value "cards" from 16 at 63:60
+  10 value "kind" from 16 at 63:67
+  11 parameter_type "CardKind" from 20, of 21 at 68:34
+  12 answer_area "wick_talks" from 24 at 84:14
+  13 event "talk" from 24 at 84:8
+  14 item "attempt_begins" from folder at 89:11
+  15 answer_area "new_attempt" from folder at 89:29
+  16 event "happen" from folder at 89:4
+  17 folder "table" from 29 at 94:12
+  18 value "deaths" from 29 at 95:8
+  19 speaker "keeper" from 29 at 95:21
+  20 value "deaths" from 29 at 96:13
+  21 speaker "keeper" from 29 at 96:26
+  22 speaker "keeper" from 29 at 97:11
+  23 value "deaths" from 29 at 97:43
+  24 item "slow" from 29 at 97:87
+  25 value "keepsake_name" from 29 at 98:8
+  26 speaker "keeper" from 29 at 98:29
+  27 value "keepsake_name" from 29 at 98:73
+  28 item "sacrificed" from folder at 108:11
+  29 answer_area "keeper_on_sacrifice" from folder at 108:25
+  30 event "happen" from folder at 108:4
+  31 item "moth" from 32 at 111:17
+  32 speaker "keeper" from 32 at 114:5
+  33 item "ember" from 32 at 114:54
+  34 value "spent" from 32 at 119:11
+  35 item "moth" from 32 at 119:20
+  36 speaker "wick" from 32 at 120:5
+  37 speaker "keeper" from 32 at 124:15
+  38 speaker "keeper" from 32 at 125:11
+  39 call "card_name" from 32, 1 arguments at 125:28
+  40 value "spent" from 32 at 125:38
+  41 speaker "keeper" from 32 at 126:11
+  42 item "player_lost" from folder at 133:11
+  43 answer_area "keeper_after_loss" from folder at 133:26
+  44 event "happen" from folder at 133:4
+  45 target "deaths" from 38 at 138:5
+  46 speaker "keeper" from 38 at 139:5
+  47 use "name_keepsake" from 38, 0 arguments at 141:5
+  48 speaker "keeper" from 38 at 142:5
+  49 value "keepsake_name" from 38 at 142:16
+  50 item "shake" from 38 at 142:40
+  51 use "add_keepsake" from 38, 1 arguments at 143:5
+  52 value "keepsake_name" from 38 at 143:18
+  53 speaker "wick" from 40 at 153:5
+  54 target "wick"."trust" from 40 at 156:13
+  55 speaker "wick" from 40 at 157:13
+  56 speaker "wick" from 40 at 159:13
+  57 history "wick_talks" from 40 at 165:18
+  58 value "deaths" from 40 at 166:8
+  59 value "wick"."trust" from 40 at 166:23
+  60 speaker "wick" from 40 at 166:39
+  61 value "deaths" from 40 at 167:13
+  62 speaker "wick" from 40 at 167:25
+  63 speaker "wick" from 40 at 168:11
+  64 item "round_begins" from folder at 13:11
+  65 answer_area "board_opening" from folder at 13:27
+  66 event "happen" from folder at 13:4
+  67 item "reached_embers" from folder at 14:11
+  68 answer_area "embers" from folder at 14:29
+  69 event "happen" from folder at 14:4
+  70 speaker "keeper" from 46 at 24:16
+  71 speaker "keeper" from 46 at 25:11
+  72 use "keeper_places" from 46, 1 arguments at 26:5
+  73 item "adder" from 46, argument 0 at 26:19
+  74 speaker "keeper" from 46 at 27:5
+  75 value "cards"."adder"."name" from 46 at 27:22
+  76 item "shake" from 46 at 27:49
+  77 value "candles_left" from 46 at 28:8
+  78 speaker "keeper" from 46 at 28:27
+  79 value "embers_rests" from 48 at 43:8
+  80 value "embers_rests" from 48 at 44:13
+  81 item "shake" from 48 at 45:21
+  82 target "embers_rests" from 48 at 48:9
+  83 use "choose_card" from 48, 1 arguments at 49:9
+  84 item "warm" from 48, argument 0 at 49:21
+  85 value "embers_rests" from 48 at 50:32
+  86 call "card_name" from 48, 1 arguments at 50:77
+  87 value "chosen" from 48 at 50:87
+  88 branch_use "lose_card" from 48, 1 arguments at 51:19
+  89 value "chosen" from 48 at 51:29
+  90 call "card_name" from 48, 1 arguments at 52:18
+  91 value "chosen" from 48 at 52:28
+  92 branch_use "strengthen" from 48, 1 arguments at 53:19
+  93 value "chosen" from 48 at 53:30
+  94 call "card_count" from 48, 2 arguments at 54:21
+  95 value "chosen" from 48 at 54:32
+  96 call "deck_count" from 48, 1 arguments at 54:40
+  97 value "chosen" from 48 at 54:51
+targets 98
   0 item 52 "moth"
-  1 path 0
-  2 parameter 0
-  3 parameter 1
-  4 parameter 1
-  5 path 1
+  1 enum 51 "CardKind"
+  2 enum 66 "Purpose"
+  3 enum 51 "CardKind"
+  4 enum 51 "CardKind"
+  5 path 0
   6 parameter 0
-  7 area 3 "wick_talks"
-  8 event 0 talk
-  9 item 57 "attempt_begins"
-  10 area 0 "new_attempt"
-  11 event 4 happen
-  12 folder 1 "table"
-  13 variable 0 "deaths"
-  14 character 0 "keeper"
-  15 variable 0 "deaths"
-  16 character 0 "keeper"
-  17 character 0 "keeper"
+  7 parameter 1
+  8 parameter 1
+  9 path 1
+  10 parameter 0
+  11 enum 51 "CardKind"
+  12 area 3 "wick_talks"
+  13 event 0 talk
+  14 item 57 "attempt_begins"
+  15 area 0 "new_attempt"
+  16 event 4 happen
+  17 folder 1 "table"
   18 variable 0 "deaths"
-  19 item 65 "slow"
-  20 variable 1 "keepsake_name"
+  19 character 0 "keeper"
+  20 variable 0 "deaths"
   21 character 0 "keeper"
-  22 variable 1 "keepsake_name"
-  23 item 59 "sacrificed"
-  24 area 1 "keeper_on_sacrifice"
-  25 event 4 happen
-  26 item 52 "moth"
-  27 character 0 "keeper"
-  28 item 64 "ember"
-  29 variable 4 "spent"
-  30 item 52 "moth"
-  31 character 1 "wick"
+  22 character 0 "keeper"
+  23 variable 0 "deaths"
+  24 item 65 "slow"
+  25 variable 1 "keepsake_name"
+  26 character 0 "keeper"
+  27 variable 1 "keepsake_name"
+  28 item 59 "sacrificed"
+  29 area 1 "keeper_on_sacrifice"
+  30 event 4 happen
+  31 item 52 "moth"
   32 character 0 "keeper"
-  33 character 0 "keeper"
-  34 function 0 "card_name"
-  35 variable 4 "spent"
-  36 character 0 "keeper"
-  37 item 60 "player_lost"
-  38 area 2 "keeper_after_loss"
-  39 event 4 happen
-  40 variable 0 "deaths"
+  33 item 64 "ember"
+  34 variable 4 "spent"
+  35 item 52 "moth"
+  36 character 1 "wick"
+  37 character 0 "keeper"
+  38 character 0 "keeper"
+  39 function 0 "card_name"
+  40 variable 4 "spent"
   41 character 0 "keeper"
-  42 routine 2 "name_keepsake"
-  43 character 0 "keeper"
-  44 variable 1 "keepsake_name"
-  45 item 63 "shake"
-  46 routine 5 "add_keepsake"
-  47 variable 1 "keepsake_name"
-  48 character 1 "wick"
-  49 variable 3 "trust"
-  50 character 1 "wick"
-  51 character 1 "wick"
-  52 area 3 "wick_talks"
-  53 variable 0 "deaths"
+  42 item 60 "player_lost"
+  43 area 2 "keeper_after_loss"
+  44 event 4 happen
+  45 variable 0 "deaths"
+  46 character 0 "keeper"
+  47 routine 2 "name_keepsake"
+  48 character 0 "keeper"
+  49 variable 1 "keepsake_name"
+  50 item 63 "shake"
+  51 routine 5 "add_keepsake"
+  52 variable 1 "keepsake_name"
+  53 character 1 "wick"
   54 variable 3 "trust"
   55 character 1 "wick"
-  56 variable 0 "deaths"
-  57 character 1 "wick"
-  58 character 1 "wick"
-  59 item 58 "round_begins"
-  60 area 4 "board_opening"
-  61 event 4 happen
-  62 item 61 "reached_embers"
-  63 area 5 "embers"
-  64 event 4 happen
-  65 character 0 "keeper"
-  66 character 0 "keeper"
-  67 routine 0 "keeper_places"
-  68 item 53 "adder"
-  69 character 0 "keeper"
-  70 path 2
-  71 item 63 "shake"
-  72 function 2 "candles_left"
-  73 character 0 "keeper"
-  74 variable 5 "embers_rests"
-  75 variable 5 "embers_rests"
+  56 character 1 "wick"
+  57 area 3 "wick_talks"
+  58 variable 0 "deaths"
+  59 variable 3 "trust"
+  60 character 1 "wick"
+  61 variable 0 "deaths"
+  62 character 1 "wick"
+  63 character 1 "wick"
+  64 item 58 "round_begins"
+  65 area 4 "board_opening"
+  66 event 4 happen
+  67 item 61 "reached_embers"
+  68 area 5 "embers"
+  69 event 4 happen
+  70 character 0 "keeper"
+  71 character 0 "keeper"
+  72 routine 0 "keeper_places"
+  73 item 53 "adder"
+  74 character 0 "keeper"
+  75 path 2
   76 item 63 "shake"
-  77 variable 5 "embers_rests"
-  78 routine 1 "choose_card"
-  79 item 67 "warm"
+  77 function 2 "candles_left"
+  78 character 0 "keeper"
+  79 variable 5 "embers_rests"
   80 variable 5 "embers_rests"
-  81 function 0 "card_name"
-  82 variable 2 "chosen"
-  83 routine 3 "lose_card"
-  84 variable 2 "chosen"
-  85 function 0 "card_name"
-  86 variable 2 "chosen"
-  87 routine 4 "strengthen"
-  88 variable 2 "chosen"
-  89 function 1 "card_count"
-  90 variable 2 "chosen"
-  91 function 3 "deck_count"
-  92 variable 2 "chosen"
+  81 item 63 "shake"
+  82 variable 5 "embers_rests"
+  83 routine 1 "choose_card"
+  84 item 67 "warm"
+  85 variable 5 "embers_rests"
+  86 function 0 "card_name"
+  87 variable 2 "chosen"
+  88 routine 3 "lose_card"
+  89 variable 2 "chosen"
+  90 function 0 "card_name"
+  91 variable 2 "chosen"
+  92 routine 4 "strengthen"
+  93 variable 2 "chosen"
+  94 function 1 "card_count"
+  95 variable 2 "chosen"
+  96 function 3 "deck_count"
+  97 variable 2 "chosen"
 paths 3
   0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
   1 from data_file 0 "cards" ends in data file 0 at type 0, node 0
@@ -209,6 +219,13 @@ function kinds 4
   1 text
   2 whole
   3 whole
+parameter types
+  4 set of 51
+  6 set of 66
+  9 set of 51
+  11 set of 51
+  13 text
+  21 set of 51
 state order 27
   0 variable 2
   1 variable 0
@@ -299,19 +316,19 @@ actors 2
   0 decl 23 "Keeper" handle "Keeper" of character 0
   1 decl 25 "Wick" handle "Wick" of character 1
 answers 6
-  0 decl 27 "talk" event 8 areas 0+1
-  1 decl 28 "happen" event 11 key 9 areas 1+1
-  2 decl 31 "happen" event 25 key 23 areas 2+1
-  3 decl 37 "happen" event 39 key 37 areas 3+1
-  4 decl 44 "happen" event 61 key 59 areas 4+1
-  5 decl 45 "happen" event 64 key 62 areas 5+1
+  0 decl 27 "talk" event 13 areas 0+1
+  1 decl 28 "happen" event 16 key 14 areas 1+1
+  2 decl 31 "happen" event 30 key 28 areas 2+1
+  3 decl 37 "happen" event 44 key 42 areas 3+1
+  4 decl 44 "happen" event 66 key 64 areas 4+1
+  5 decl 45 "happen" event 69 key 67 areas 5+1
 answer areas 6
-  0 reference 7
-  1 reference 10
-  2 reference 24
-  3 reference 38
-  4 reference 60
-  5 reference 63
+  0 reference 12
+  1 reference 15
+  2 reference 29
+  3 reference 43
+  4 reference 65
+  5 reference 68
 story tags 2
   0 at 34:1 text message 0
   1 at 35:1 text message 1
@@ -322,30 +339,30 @@ messages 40
   2 text at 63:32 pieces 2+5 tags 0+0 notes 0+0
   3 text at 71:5 pieces 7+1 tags 0+0 notes 0+2
   4 text at 80:5 pieces 8+1 tags 0+0 notes 2+1
-  5 text at 95:39 speaker 14 tone "leaning" pieces 9+1 tags 0+0 notes 0+0
-  6 text at 96:40 speaker 16 tone "dry" pieces 10+1 tags 0+0 notes 0+0
-  7 text at 97:25 speaker 17 tone "dry" pieces 11+7 tags 0+0 notes 0+0
-  8 text at 98:37 speaker 21 pieces 18+4 tags 0+0 notes 0+0
-  9 text at 114:23 speaker 27 tone "leaning" pieces 22+5 tags 0+0 notes 3+1
-  10 text at 120:22 speaker 31 tone "pleading" pieces 27+1 tags 0+0 notes 0+0
-  11 text at 124:29 speaker 32 tone "dry" pieces 28+1 tags 0+0 notes 0+0
-  12 text at 125:25 speaker 33 tone "dry" pieces 29+3 tags 0+0 notes 0+0
-  13 text at 126:25 speaker 36 tone "dry" pieces 32+1 tags 0+0 notes 0+0
-  14 text at 139:23 speaker 41 tone "leaning" pieces 33+1 tags 15+1 notes 0+0
+  5 text at 95:39 speaker 19 tone "leaning" pieces 9+1 tags 0+0 notes 0+0
+  6 text at 96:40 speaker 21 tone "dry" pieces 10+1 tags 0+0 notes 0+0
+  7 text at 97:25 speaker 22 tone "dry" pieces 11+7 tags 0+0 notes 0+0
+  8 text at 98:37 speaker 26 pieces 18+4 tags 0+0 notes 0+0
+  9 text at 114:23 speaker 32 tone "leaning" pieces 22+5 tags 0+0 notes 3+1
+  10 text at 120:22 speaker 36 tone "pleading" pieces 27+1 tags 0+0 notes 0+0
+  11 text at 124:29 speaker 37 tone "dry" pieces 28+1 tags 0+0 notes 0+0
+  12 text at 125:25 speaker 38 tone "dry" pieces 29+3 tags 0+0 notes 0+0
+  13 text at 126:25 speaker 41 tone "dry" pieces 32+1 tags 0+0 notes 0+0
+  14 text at 139:23 speaker 46 tone "leaning" pieces 33+1 tags 15+1 notes 0+0
   15 tag at 140:5 pieces 34+1 tags 0+0 notes 0+0
-  16 text at 142:13 speaker 43 pieces 35+7 tags 0+0 notes 0+0
-  17 text at 153:21 speaker 48 tone "nervous" pieces 42+1 tags 0+0 notes 0+0
+  16 text at 142:13 speaker 48 pieces 35+7 tags 0+0 notes 0+0
+  17 text at 153:21 speaker 53 tone "nervous" pieces 42+1 tags 0+0 notes 0+0
   18 title at 155:13 pieces 43+1 tags 0+0 notes 0+0
-  19 text at 157:26 speaker 50 tone "warm" pieces 44+1 tags 0+0 notes 0+0
+  19 text at 157:26 speaker 55 tone "warm" pieces 44+1 tags 0+0 notes 0+0
   20 title at 158:13 pieces 45+1 tags 0+0 notes 0+0
-  21 text at 159:26 speaker 51 tone "hurt" pieces 46+1 tags 0+0 notes 0+0
-  22 text at 166:52 speaker 55 tone "warm" pieces 47+1 tags 0+0 notes 0+0
-  23 text at 167:41 speaker 57 tone "nervous" pieces 48+1 tags 0+0 notes 0+0
-  24 text at 168:27 speaker 58 tone "nervous" pieces 49+1 tags 0+0 notes 0+0
-  25 text at 24:34 speaker 65 tone "leaning" pieces 50+1 tags 0+0 notes 0+0
-  26 text at 25:25 speaker 66 tone "dry" pieces 51+1 tags 0+0 notes 0+0
-  27 text at 27:19 speaker 69 tone "dry" pieces 52+6 tags 0+0 notes 0+0
-  28 text at 28:45 speaker 73 tone "leaning" pieces 58+1 tags 0+0 notes 0+0
+  21 text at 159:26 speaker 56 tone "hurt" pieces 46+1 tags 0+0 notes 0+0
+  22 text at 166:52 speaker 60 tone "warm" pieces 47+1 tags 0+0 notes 0+0
+  23 text at 167:41 speaker 62 tone "nervous" pieces 48+1 tags 0+0 notes 0+0
+  24 text at 168:27 speaker 63 tone "nervous" pieces 49+1 tags 0+0 notes 0+0
+  25 text at 24:34 speaker 70 tone "leaning" pieces 50+1 tags 0+0 notes 0+0
+  26 text at 25:25 speaker 71 tone "dry" pieces 51+1 tags 0+0 notes 0+0
+  27 text at 27:19 speaker 74 tone "dry" pieces 52+6 tags 0+0 notes 0+0
+  28 text at 28:45 speaker 78 tone "leaning" pieces 58+1 tags 0+0 notes 0+0
   29 text at 40:5 pieces 59+1 tags 30+2 notes 0+0
   30 tag at 41:5 pieces 60+1 tags 0+0 notes 0+0
   31 tag at 42:5 pieces 61+1 tags 0+0 notes 0+0

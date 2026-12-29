@@ -45,16 +45,16 @@ var keepsake_name = ""
 var chosen = .moth
 
 // The game's own screens and animations. Each waits until the game resumes.
-extern routine keeper_places(kind) @wait
+extern routine keeper_places(kind: .CardKind) @wait
 /// The Keeper's hand lays a card on his side of the board; the line after it waits.
-extern routine choose_card(purpose) @wait
+extern routine choose_card(purpose: .Purpose) @wait
 /// The game shows the player's deck and sets `chosen`.
 extern routine name_keepsake() @wait
 /// The game asks the player to name a keepsake card and sets `keepsake_name`.
 
-extern routine lose_card(kind)
-extern routine strengthen(kind)
-extern routine add_keepsake(name)
+extern routine lose_card(kind: .CardKind)
+extern routine strengthen(kind: .CardKind)
+extern routine add_keepsake(name: text)
 
 // A card's name, as the player reads it: data, read in one line (guide rule
 // 18.12), so the lines say `{card_name(spent)}`.
@@ -65,7 +65,7 @@ function card_count(kind, n) = | {n} {@plural_of(n, @field(cards, kind, "plural"
 // What the story asks the game. The values are the fallbacks for a test or a
 // reader without a game.
 extern function candles_left = 2
-extern function deck_count(kind) = 1
+extern function deck_count(kind: .CardKind) = 1
 
 character keeper
     | The Keeper

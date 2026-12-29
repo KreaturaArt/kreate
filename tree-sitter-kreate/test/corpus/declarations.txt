@@ -281,6 +281,8 @@ Typed parameters of extern routines and functions
 
 extern routine apply(outcome: .OutcomeId, n) @wait
 extern function cost(o: .OutcomeId) = 0
+extern routine log(int: int, by: float, sure: bool, text: text)
+var float = text
 
 --------------------------------------------------------------------------------
 
@@ -299,7 +301,26 @@ extern function cost(o: .OutcomeId) = 0
       (typed_parameter
         name: (identifier)
         type: (dot_name)))
-    value: (integer)))
+    value: (integer))
+  (extern_routine
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        name: (identifier)
+        type: (type_word))
+      (typed_parameter
+        name: (identifier)
+        type: (type_word))
+      (typed_parameter
+        name: (identifier)
+        type: (type_word))
+      (typed_parameter
+        name: (identifier)
+        type: (type_word))))
+  (var_declaration
+    name: (identifier)
+    value: (path
+      (identifier))))
 
 ================================================================================
 Areas

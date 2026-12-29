@@ -74,6 +74,19 @@ pub fn write(linked: *const Linked, writer: *Writer) Writer.Error!void {
     try unit_dump_tables.write(linked, writer);
 }
 
+/// Each typed parameter's declaration and type.
+fn write_parameter_types(linked: *const Linked, writer: *Writer) Writer.Error!void {
+    assert(linked.parameter_types.len == linked.tree.declarations.len);
+    try writer.writeAll("parameter types\n");
+    for (linked.parameter_types, 0..) |the_type, declaration| {
+        const kind = the_type.kind_of();
+        if (kind == .unknown) continue;
+        try writer.print("  {d} {t}", .{ declaration, kind });
+        if (kind == .set) try writer.print(" of {d}", .{the_type.enum_declaration});
+        try writer.writeAll("\n");
+    }
+}
+
 /// Each variable's and function's kind, the state's order and the start area.
 fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
     assert(linked.start_area.len <= 1);
@@ -85,6 +98,7 @@ fn write_kinds(linked: *const Linked, writer: *Writer) Writer.Error!void {
     for (linked.function_kinds, 0..) |kind, index| {
         try writer.print("  {d} {t}\n", .{ index, kind });
     }
+    try write_parameter_types(linked, writer);
     try writer.print("state order {d}\n", .{linked.state_order.len});
     for (linked.state_order, 0..) |entry, index| {
         try writer.print("  {d} {t} {d}\n", .{ index, entry.kind_of(), entry.record });

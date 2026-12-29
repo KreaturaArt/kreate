@@ -54,20 +54,20 @@ function relic_name(relic) = @field(relics, relic, "name")
 // reader without a game.
 extern function hp = 60
 extern function gold = 99
-extern function has_relic(relic) = false
+extern function has_relic(relic: .RelicId) = false
 extern function won_fight = true
 
 // What the story tells the game.
-extern routine lose_hp(amount)
-extern routine heal(amount)
-extern routine pay_gold(amount)
-extern routine gain_gold(amount)
-extern routine give_relic(relic)
+extern routine lose_hp(amount: int)
+extern routine heal(amount: int)
+extern routine pay_gold(amount: int)
+extern routine gain_gold(amount: int)
+extern routine give_relic(relic: .RelicId)
 
 // The game plays a fight, or shows its own picker, and resumes the story after.
-extern routine fight(foe) @wait
+extern routine fight(foe: .Foe) @wait
 /// The game plays the fight; `won_fight` tells the story how it went.
-extern routine choose_card(purpose) @wait
+extern routine choose_card(purpose: .Purpose) @wait
 /// The game shows the deck and removes the card the player picks.
 
 character morrow

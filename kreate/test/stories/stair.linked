@@ -5,9 +5,9 @@ data files 2
 units 3
   0 file 0 positions 0+27 references 0+10
   1 file 6 positions 27+88 references 10+36
-  2 file 7 positions 115+75 references 46+27
-positions 190
-references 73
+  2 file 7 positions 115+79 references 46+31
+positions 194
+references 77
   0 call "has_relic" from 0, 1 arguments at 12:8
   1 item "drowned_bell" from 0, argument 0 at 12:18
   2 value "relics"."drowned_bell"."name" from 0 at 12:41
@@ -56,32 +56,36 @@ references 73
   45 speaker "brute" from 18 at 107:11
   46 value "relics" from 23 at 51:37
   47 value "relic" from 23 at 51:45
-  48 item "attempt_begins" from folder at 82:11
-  49 answer_area "morrow_greets" from folder at 82:29
-  50 event "happen" from folder at 82:4
-  51 folder "shallows" from 47 at 87:12
-  52 folder "depths" from 47 at 87:22
-  53 target "attempts" from 47 at 88:5
-  54 target "flight" from 47 at 89:5
-  55 value "attempts" from 47 at 90:8
-  56 speaker "morrow" from 47 at 90:23
-  57 value "deepest_last" from 47 at 91:13
-  58 speaker "morrow" from 47 at 91:32
-  59 speaker "morrow" from 47 at 92:11
-  60 value "relics"."lantern_glass"."name" from 47 at 94:20
-  61 use "give_relic" from 47, 1 arguments at 95:9
-  62 item "lantern_glass" from 47, argument 0 at 95:20
-  63 value "relics"."salt_charm"."name" from 47 at 97:20
-  64 use "give_relic" from 47, 1 arguments at 98:9
-  65 item "salt_charm" from 47, argument 0 at 98:20
-  66 value "deepest_last" from 47 at 101:15
-  67 use "gain_gold" from 47, 1 arguments at 102:9
-  68 item "attempt_ended" from folder at 111:11
-  69 answer_area "attempt_over" from folder at 111:28
-  70 event "happen" from folder at 111:4
-  71 target "deepest_last" from 50 at 117:5
-  72 value "reached" from 50 at 117:20
-targets 73
+  48 parameter_type "RelicId" from 27, of 28 at 57:34
+  49 parameter_type "RelicId" from 38, of 39 at 65:34
+  50 parameter_type "Foe" from 40, of 41 at 68:27
+  51 parameter_type "Purpose" from 42, of 43 at 70:37
+  52 item "attempt_begins" from folder at 82:11
+  53 answer_area "morrow_greets" from folder at 82:29
+  54 event "happen" from folder at 82:4
+  55 folder "shallows" from 47 at 87:12
+  56 folder "depths" from 47 at 87:22
+  57 target "attempts" from 47 at 88:5
+  58 target "flight" from 47 at 89:5
+  59 value "attempts" from 47 at 90:8
+  60 speaker "morrow" from 47 at 90:23
+  61 value "deepest_last" from 47 at 91:13
+  62 speaker "morrow" from 47 at 91:32
+  63 speaker "morrow" from 47 at 92:11
+  64 value "relics"."lantern_glass"."name" from 47 at 94:20
+  65 use "give_relic" from 47, 1 arguments at 95:9
+  66 item "lantern_glass" from 47, argument 0 at 95:20
+  67 value "relics"."salt_charm"."name" from 47 at 97:20
+  68 use "give_relic" from 47, 1 arguments at 98:9
+  69 item "salt_charm" from 47, argument 0 at 98:20
+  70 value "deepest_last" from 47 at 101:15
+  71 use "gain_gold" from 47, 1 arguments at 102:9
+  72 item "attempt_ended" from folder at 111:11
+  73 answer_area "attempt_over" from folder at 111:28
+  74 event "happen" from folder at 111:4
+  75 target "deepest_last" from 50 at 117:5
+  76 value "reached" from 50 at 117:20
+targets 77
   0 function 5 "has_relic"
   1 item 56 "drowned_bell"
   2 path 0
@@ -130,31 +134,35 @@ targets 73
   45 character 0 "brute"
   46 path 1
   47 parameter 0
-  48 item 59 "attempt_begins"
-  49 area 6 "morrow_greets"
-  50 event 4 happen
-  51 folder 2 "shallows"
-  52 folder 1 "depths"
-  53 variable 2 "attempts"
-  54 variable 4 "flight"
-  55 variable 2 "attempts"
-  56 character 1 "morrow"
-  57 variable 3 "deepest_last"
-  58 character 1 "morrow"
-  59 character 1 "morrow"
-  60 path 2
-  61 routine 4 "give_relic"
-  62 item 54 "lantern_glass"
-  63 path 3
-  64 routine 4 "give_relic"
-  65 item 55 "salt_charm"
-  66 variable 3 "deepest_last"
-  67 routine 3 "gain_gold"
-  68 item 60 "attempt_ended"
-  69 area 7 "attempt_over"
-  70 event 4 happen
-  71 variable 3 "deepest_last"
-  72 variable 5 "reached"
+  48 enum 53 "RelicId"
+  49 enum 53 "RelicId"
+  50 enum 61 "Foe"
+  51 enum 63 "Purpose"
+  52 item 59 "attempt_begins"
+  53 area 6 "morrow_greets"
+  54 event 4 happen
+  55 folder 2 "shallows"
+  56 folder 1 "depths"
+  57 variable 2 "attempts"
+  58 variable 4 "flight"
+  59 variable 2 "attempts"
+  60 character 1 "morrow"
+  61 variable 3 "deepest_last"
+  62 character 1 "morrow"
+  63 character 1 "morrow"
+  64 path 2
+  65 routine 4 "give_relic"
+  66 item 54 "lantern_glass"
+  67 path 3
+  68 routine 4 "give_relic"
+  69 item 55 "salt_charm"
+  70 variable 3 "deepest_last"
+  71 routine 3 "gain_gold"
+  72 item 60 "attempt_ended"
+  73 area 7 "attempt_over"
+  74 event 4 happen
+  75 variable 3 "deepest_last"
+  76 variable 5 "reached"
 paths 4
   0 from data_file 1 "relics" .drowned_bell .name ends in data file 1 at type 5, node 24
   1 from data_file 1 "relics" ends in data file 1 at type 0, node 0
@@ -175,6 +183,15 @@ function kinds 7
   4 whole
   5 truth
   6 truth
+parameter types
+  28 set of 53
+  31 whole
+  33 whole
+  35 whole
+  37 whole
+  39 set of 53
+  41 set of 61
+  43 set of 63
 state order 37
   0 area 7
   1 variable 5
@@ -303,12 +320,12 @@ actors 2
   1 decl 45 "Morrow" handle "Morrow" of character 1
 answers 3
   0 decl 17 "talk" event 42 areas 0+1
-  1 decl 46 "happen" event 50 key 48 areas 1+1
-  2 decl 49 "happen" event 70 key 68 areas 2+1
+  1 decl 46 "happen" event 54 key 52 areas 1+1
+  2 decl 49 "happen" event 74 key 72 areas 2+1
 answer areas 3
   0 reference 41
-  1 reference 49
-  2 reference 69
+  1 reference 53
+  2 reference 73
 story tags 2
   0 at 36:1 text message 34
   1 at 37:1 text message 35
@@ -351,9 +368,9 @@ messages 43
   34 tag at 36:1 pieces 52+1 tags 0+0 notes 0+0
   35 tag at 37:1 pieces 53+1 tags 0+0 notes 0+0
   36 text at 74:5 pieces 54+1 tags 0+0 notes 1+2
-  37 text at 90:38 speaker 56 tone "kind" pieces 55+1 tags 0+0 notes 0+0
-  38 text at 91:48 speaker 58 tone "proud" pieces 56+1 tags 0+0 notes 0+0
-  39 text at 92:27 speaker 59 tone "tired" pieces 57+1 tags 0+0 notes 0+0
+  37 text at 90:38 speaker 60 tone "kind" pieces 55+1 tags 0+0 notes 0+0
+  38 text at 91:48 speaker 62 tone "proud" pieces 56+1 tags 0+0 notes 0+0
+  39 text at 92:27 speaker 63 tone "tired" pieces 57+1 tags 0+0 notes 0+0
   40 title at 94:8 pieces 58+3 tags 0+0 notes 0+0
   41 title at 97:8 pieces 61+3 tags 0+0 notes 0+0
   42 title at 100:8 pieces 64+1 tags 0+0 notes 0+0

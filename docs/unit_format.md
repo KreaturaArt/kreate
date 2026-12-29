@@ -30,7 +30,7 @@ buffer's length: twice what the densest inputs measured need. `unit_buffers_test
 that the densest inputs use at most half of every buffer. A denser file fills a buffer and
 gets a diagnostic, never a crash.
 
-## Format, version 20
+## Format, version 21
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -39,7 +39,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 20 |
+| 8 | format version | 21 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
@@ -60,7 +60,7 @@ the last section's padding.
 | 1 | string ends: one past each string's last byte; string 0 is `""` | u32 | 4 |
 | 2 | positions: offset, line, column | record | 12 |
 | 3 | diagnostics: code, position, message | record | 12 |
-| 4 | declarations: kind, name, scope, position | record | 16 |
+| 4 | declarations: kind, name, scope, position, parameter word | record | 20 |
 | 5 | references: form, names start, names count, scope, detail, position | record | 24 |
 | 6 | reference names: each reference's path, one after the other | string id | 4 |
 | 7–30 | the structure tables, in `unit_tables.Table` order (below) | record | |
@@ -177,6 +177,9 @@ row's code is `vary`, its jump table, then each choice's rows ending in a jump p
 
 - **Declaration kinds:** variable, enum, item, function, routine, parameter, area, character,
   prop, actor, cue, option, answer.
+- **Parameter words:** none, int, float, bool, text: the type a word names after a
+  parameter's `:` (spec §4.5.8). A parameter that names an enum has a parameter_type
+  reference and the word none, as every other declaration has.
 - **Reference forms:** value, call, use, branch_use, target, history, folder, go, setting,
   with, speaker, event, answer_area, answer_key, item, parameter_type. A reference's detail
   is 1 for a value written `@"…"`; the argument count of a call or a use; a setting's `go`,

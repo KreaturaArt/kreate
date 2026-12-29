@@ -265,8 +265,9 @@ fn value_of(context: *const Context, reference: u32) Value {
     return value;
 }
 
-/// A value passed to a parameter typed `.Enum` holds an item of that enum (§4.5.8), when its
-/// type is known and it is no literal item, which the form check saw.
+/// A value passed to a typed parameter is of its type, an item of its enum or a number, truth
+/// value or text (§4.5.8), when its type is known and it is no literal item, which the form
+/// check saw.
 fn check_arguments(context: *Context, reference: u32, arguments: []const Value) void {
     const tree = context.tree();
     const resolution = context.reader.resolved.resolution(context.unit_index, reference);
@@ -279,14 +280,28 @@ fn check_arguments(context: *Context, reference: u32, arguments: []const Value) 
     for (arguments, 0..) |argument, position| {
         const parameter = callee + 1 + @as(u32, @intCast(position));
         assert(tree.declarations[parameter].kind == .parameter);
-        const enum_index = context.facts[parameter].parameter_enum;
-        if (enum_index == none) continue;
-        if (argument.constant == .item) continue;
+        const expected: Type = .of_parameter(context.facts[parameter]);
+        if (expected.kind == .unknown) continue;
+        if (is_item_literal(context, argument)) continue;
         const given = argument.type;
         if (given.kind == .unknown) continue;
-        if (given.kind == .set and (given.index == enum_index or given.index == none)) continue;
-        report_argument(context, reference, argument, enum_index, parameter);
+        if (given.kind == expected.kind) {
+            if (given.kind != .set) continue;
+            if (given.index == expected.index or given.index == none) continue;
+        }
+        report_argument(context, reference, argument, expected, parameter);
     }
+}
+
+/// Whether an argument is written `.x` or `.Enum`, without fields: the form check saw it.
+fn is_item_literal(context: *const Context, argument: Value) bool {
+    if (argument.origin == none) return argument.constant == .item;
+    const reference = context.unit.references[argument.origin];
+    if (reference.form_of() != .item) return false;
+    const resolution =
+        context.reader.resolved.resolution(context.unit_index, argument.origin);
+    assert(resolution.names_taken <= reference.names_count);
+    return resolution.names_taken == reference.names_count;
 }
 
 /// `'kind' holds an item of 'Mood', not of 'Spice', the type of 'spice'`, at the argument, or
@@ -295,13 +310,13 @@ fn report_argument(
     context: *Context,
     call: u32,
     argument: Value,
-    enum_index: u32,
+    expected: Type,
     parameter: u32,
 ) void {
     const tree = context.tree();
     var buffer: [4 * story_diagnostics.message_bytes_max]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
-    const enum_name = tree.strings.get(tree.declarations[enum_index].name);
+    assert(expected.kind != .unknown and argument.type.kind != .unknown);
     const parameter_name = tree.strings.get(tree.declarations[parameter].name);
     // Three names and a path, each cut, and a few words fit; the message is cut after.
     if (argument.origin != none) {
@@ -310,12 +325,13 @@ fn report_argument(
         writer.writeAll(if (form == .call) " gives " else " holds ") catch unreachable;
         write_type(&writer, tree, argument.type) catch unreachable;
         writer.writeAll(", not ") catch unreachable;
-        if (argument.type.kind == .set) {
+        if (argument.type.kind == .set and expected.kind == .set) {
+            const enum_name = tree.strings.get(tree.declarations[expected.index].name);
             writer.writeAll("of ") catch unreachable;
+            unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
         } else {
-            writer.writeAll("an item of ") catch unreachable;
+            write_type(&writer, tree, expected) catch unreachable;
         }
-        unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
         writer.writeAll(", the type of ") catch unreachable;
         unit_names.write_quoted(&writer, "", parameter_name) catch unreachable;
     } else {
@@ -323,8 +339,8 @@ fn report_argument(
         unit_names.write_quoted(&writer, "", parameter_name) catch unreachable;
         writer.writeAll(" is ") catch unreachable;
         write_type(&writer, tree, argument.type) catch unreachable;
-        writer.writeAll(", not an item of ") catch unreachable;
-        unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
+        writer.writeAll(", not ") catch unreachable;
+        write_type(&writer, tree, expected) catch unreachable;
     }
     const place = if (argument.origin != none) argument.origin else call;
     context.report_code(place, .argument_type, cut(writer.buffered()));

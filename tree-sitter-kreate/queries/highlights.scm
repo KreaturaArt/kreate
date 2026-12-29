@@ -75,6 +75,7 @@
 (parameters (escaped_identifier) @variable.parameter)
 (typed_parameter name: (_) @variable.parameter)
 (typed_parameter type: (dot_name) @type)
+(typed_parameter type: (type_word) @type.builtin)
 (option name: (_) @label)
 (setting name: (_) @variable.member)
 

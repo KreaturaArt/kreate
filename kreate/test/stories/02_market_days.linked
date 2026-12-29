@@ -326,6 +326,8 @@ function kinds 10
   7 whole
   8 decimal
   9 text
+parameter types
+  34 text
 state order 40
   0 variable 7
   1 variable 1

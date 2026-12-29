@@ -54,6 +54,19 @@ pub const Type = struct {
         return .{ .kind = .set, .index = enum_declaration };
     }
 
+    /// A parameter's type (§4.5.8): its enum's items, what its word names, or unknown.
+    pub fn of_parameter(facts: Facts) Type {
+        assert(facts.parameter_enum == none or facts.parameter_word == .none);
+        if (facts.parameter_enum != none) return .set(facts.parameter_enum);
+        return switch (facts.parameter_word) {
+            .none => .unknown,
+            .int => .whole,
+            .float => .decimal,
+            .bool => .truth,
+            .text => .text,
+        };
+    }
+
     fn eql(a: Type, b: Type) bool {
         return a.kind == b.kind and a.index == b.index and a.schema_type == b.schema_type;
     }
@@ -190,8 +203,7 @@ pub fn work_out(
     add_records(imported, tree, buffers.records);
     for (tree.declarations, 0..) |declaration, index| {
         if (declaration.kind != .parameter) continue;
-        const enum_index = facts[index].parameter_enum;
-        if (enum_index != none) buffers.types[index] = .set(enum_index);
+        buffers.types[index] = .of_parameter(facts[index]);
     }
     for (tree.declarations, 0..) |declaration, index| {
         if (declaration.kind != .variable and declaration.kind != .function) continue;

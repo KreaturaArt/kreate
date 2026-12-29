@@ -132,6 +132,8 @@ variable kinds 3
 function kinds 2
   0 unknown
   1 whole
+parameter types
+  5 set of 44
 state order 33
   0 area 1
   1 cue 3

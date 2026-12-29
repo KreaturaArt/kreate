@@ -135,6 +135,15 @@ pub const Environment = struct {
         return environment.story.starting.arguments(operand);
     }
 
+    pub fn check_arguments(
+        environment: *const Environment,
+        operand: u32,
+        given: []const Value,
+        heap: *const Heap,
+    ) Error!void {
+        return environment.story.starting.check_arguments(operand, given, heap);
+    }
+
     /// A bound extern function's value, from the host: of its fallback's type (§4.4.7.2), or
     /// null where the host gives none for these arguments, and the fallback runs.
     pub fn call_extern(

@@ -2372,6 +2372,11 @@
     }
   },
   {
+    "type": "type_word",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "typed_parameter",
     "named": true,
     "fields": {
@@ -2395,6 +2400,10 @@
         "types": [
           {
             "type": "dot_name",
+            "named": true
+          },
+          {
+            "type": "type_word",
             "named": true
           }
         ]
@@ -2702,6 +2711,10 @@
     "named": false
   },
   {
+    "type": "bool",
+    "named": false
+  },
+  {
     "type": "builtin",
     "named": true
   },
@@ -2767,6 +2780,10 @@
     "named": true
   },
   {
+    "type": "float",
+    "named": false
+  },
+  {
     "type": "function",
     "named": false
   },
@@ -2788,6 +2805,10 @@
   },
   {
     "type": "if",
+    "named": false
+  },
+  {
+    "type": "int",
     "named": false
   },
   {
@@ -2837,6 +2858,10 @@
   {
     "type": "string",
     "named": true
+  },
+  {
+    "type": "text",
+    "named": false
   },
   {
     "type": "text_fragment",

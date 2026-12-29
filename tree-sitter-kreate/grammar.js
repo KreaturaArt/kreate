@@ -184,11 +184,17 @@ export default grammar({
     _value: $ => choice($._expression, $.text_value),
     text_value: $ => seq($.prose, repeat($.note)),
 
-    // A parameter may name an enum it takes (`outcome: .OutcomeId`), on any routine or
-    // function (spec §4.5.8).
+    // A parameter may name its type: an enum (`outcome: .OutcomeId`), or `int`, `float`,
+    // `bool` or `text`, which are names anywhere else (spec §4.5.8).
     parameters: $ => seq("(", optional(commaSep1(choice($._name, $.typed_parameter))), ")"),
 
-    typed_parameter: $ => seq(field("name", $._name), ":", field("type", $.dot_name)),
+    typed_parameter: $ => seq(
+      field("name", $._name),
+      ":",
+      field("type", choice($.dot_name, $.type_word)),
+    ),
+
+    type_word: _ => choice("int", "float", "bool", "text"),
 
     routine_declaration: $ => seq(
       "routine",

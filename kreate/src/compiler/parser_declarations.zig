@@ -17,6 +17,7 @@ const ParseError = parser_module.ParseError;
 const Block = parser_module.Block;
 const Node = ast.Node;
 const NodeIndex = ast.NodeIndex;
+const ParameterWord = @import("unit.zig").ParameterWord;
 const none = ast.none;
 
 /// One declaration at the file's level, outside every block. True at the end of the file.
@@ -191,7 +192,8 @@ fn push_arm(parser: *Parser, condition: NodeIndex) ParseError!void {
     parser.push_operand(try parser.add_node(.table_arm, colon, data));
 }
 
-/// `( [name [: .Enum] {, name [: .Enum]}] )`, as a list of `parameter` nodes.
+/// `( [name [: type] {, name [: type]}] )`, as a list of `parameter` nodes. A type is `.Enum`,
+/// `int`, `float`, `bool` or `text` (spec §4.5.8).
 fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
     assert(parser.peek() == .paren_left);
     _ = parser.consume();
@@ -206,15 +208,15 @@ fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
         assert(steps < steps_max);
         if (parser.peek() != .identifier) return parser.fail(.expected_name, parser.token_index);
         const name = parser.consume();
-        var enum_type: u32 = none;
+        var type_token: u32 = none;
         if (parser.peek() == .colon) {
             _ = parser.consume();
-            if (parser.peek() != .dot_name) {
-                return parser.fail(.expected_dot_name, parser.token_index);
+            if (!is_parameter_type(parser)) {
+                return parser.fail(.expected_parameter_type, parser.token_index);
             }
-            enum_type = parser.consume();
+            type_token = parser.consume();
         }
-        const data: Node.Data = .{ .lhs = enum_type, .rhs = none };
+        const data: Node.Data = .{ .lhs = type_token, .rhs = none };
         parser.push_operand(try parser.add_node(.parameter, name, data));
         switch (parser.peek()) {
             .comma => _ = parser.consume(),
@@ -226,6 +228,19 @@ fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
     const list = try parser.add_list(parser.buffers.scratch[base..parser.scratch_count]);
     parser.scratch_count = base;
     return list;
+}
+
+/// Whether the next token is a parameter's type: a dot name, or a word that is one.
+fn is_parameter_type(parser: *const Parser) bool {
+    assert(parser.token_index > 0);
+    return switch (parser.peek()) {
+        .dot_name => true,
+        .identifier => type: {
+            const tree = parser.tree();
+            break :type ParameterWord.of(tree.token_text(parser.token_index)) != null;
+        },
+        else => false,
+    };
 }
 
 /// `routine NAME [params]`, or after `extern`, `routine NAME [params] [@wait] {NOTE}`: an

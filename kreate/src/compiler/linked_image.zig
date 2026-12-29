@@ -42,6 +42,7 @@ const Range = unit_tables.Range;
 const Tree = story_tree.Tree;
 const Target = core.code.Target;
 const KeyedMap = story_documents.KeyedMap;
+const ParameterType = story_linked.ParameterType;
 const Read = story_data.Read;
 const none = story_tree.none;
 
@@ -51,7 +52,7 @@ pub const magic = "KREATEST";
 /// 4: each function's kind. 5: variation sites, a message piece's site, and `vary`.
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
 /// state's order. 8: the start area.
-pub const format_version: u32 = 8;
+pub const format_version: u32 = 9;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
@@ -107,6 +108,9 @@ pub const Fault = unit_image_tables.Fault || error{
     InvalidPath,
     /// A variable's or function's kind that isn't one (`story_linked.VariableKind`).
     InvalidVariableKind,
+    /// A parameter's type that isn't one, of an enum that isn't one, or of a declaration that
+    /// isn't a parameter.
+    InvalidParameterType,
     /// A map of a declaration that isn't an enum, an enum mapped twice, or a data file that
     /// didn't read or a type its schema hasn't.
     InvalidKeyedMap,
@@ -191,6 +195,7 @@ pub const Section = enum {
     keyed_maps,
     variable_kinds,
     function_kinds,
+    parameter_types,
     state_order,
     start_area,
 
@@ -209,6 +214,7 @@ pub const Section = enum {
             .reference_names, .path_steps => StringId,
             .paths => ImagePath,
             .keyed_maps => KeyedMap,
+            .parameter_types => ParameterType,
             .state_order => story_state_keys.Entry,
         };
     }
@@ -267,6 +273,7 @@ const record_layouts = .{
         .{ "positions", 4 },
         .{ "references", 12 },
     } },
+    .{ ParameterType, 8, .{ .{ "kind", 0 }, .{ "enum_declaration", 4 } } },
     .{ KeyedMap, 12, .{ .{ "enum_declaration", 0 }, .{ "data_file", 4 }, .{ "entry_type", 8 } } },
 };
 
@@ -316,6 +323,7 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
             .keyed_maps => @intCast(linked.documents.keyed_maps.len),
             .variable_kinds => @intCast(linked.variable_kinds.len),
             .function_kinds => @intCast(linked.function_kinds.len),
+            .parameter_types => @intCast(linked.parameter_types.len),
             .state_order => @intCast(linked.state_order.len),
             .start_area => @intCast(linked.start_area.len),
         };
@@ -387,6 +395,7 @@ fn write_section(
         .keyed_maps => std.mem.sliceAsBytes(linked.documents.keyed_maps),
         .variable_kinds => std.mem.sliceAsBytes(linked.variable_kinds),
         .function_kinds => std.mem.sliceAsBytes(linked.function_kinds),
+        .parameter_types => std.mem.sliceAsBytes(linked.parameter_types),
         .state_order => std.mem.sliceAsBytes(linked.state_order),
         .start_area => std.mem.sliceAsBytes(linked.start_area),
         .path_bytes => {
@@ -681,6 +690,8 @@ fn check_counts(layout: *const Layout) Fault!void {
         .data_bytes = layout.count(.data_bytes),
         .variable_kinds = layout.count(.variable_kinds),
         .function_kinds = layout.count(.function_kinds),
+        .declarations = layout.count(.declarations),
+        .parameter_types = layout.count(.parameter_types),
         .start_area = layout.count(.start_area),
         .functions = layout.table_count(.functions),
         .variables = layout.table_count(.variables),
@@ -775,6 +786,7 @@ fn records_of(buffers: *const LoadBuffers) linked_image_checks.Records {
         .data_bytes_count = @intCast(elements(buffers, .data_bytes).len),
         .variable_kinds = elements(buffers, .variable_kinds),
         .function_kinds = elements(buffers, .function_kinds),
+        .parameter_types = elements(buffers, .parameter_types),
     };
 }
 
@@ -896,6 +908,7 @@ fn linked_of(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
         .path_steps = elements(buffers, .path_steps),
         .variable_kinds = kinds,
         .function_kinds = function_kinds,
+        .parameter_types = elements(buffers, .parameter_types),
         .state_order = elements(buffers, .state_order),
         .start_area = elements(buffers, .start_area),
         .documents = .{

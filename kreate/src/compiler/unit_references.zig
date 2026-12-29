@@ -243,6 +243,8 @@ pub fn record(context: *const Context) unit_module.Error!void {
             },
             .parameter => if (node.data.lhs != none) {
                 const enum_name = node.data.lhs;
+                // A word, `int`, names nothing: the declaration keeps it.
+                if (tree.token_tags[enum_name] == .identifier) continue;
                 _ = try add_names(context, index, enum_name, enum_name, .{
                     .form = .parameter_type,
                     .detail = @backingInt(context.node_declarations[index]),

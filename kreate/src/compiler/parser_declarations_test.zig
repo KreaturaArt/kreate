@@ -98,6 +98,8 @@ test "extern routines and functions, with and without a fallback" {
         \\end routine
         \\extern routine apply(outcome: .OutcomeId, n) @wait
         \\extern function cost(o: .OutcomeId) = 0
+        \\routine log(int: int, by: float, sure: bool, text: text)
+        \\end routine
     , "(root (extern routine play_sound(name) ///) " ++
         "(extern routine give(what) (+= carrying what)) (var after 1) " ++
         "(extern function hp 80) " ++
@@ -106,7 +108,8 @@ test "extern routines and functions, with and without a fallback" {
         "(extern routine seed_all() @wait (@seed_random 7)) " ++
         "(extern routine reseed() (@seed_random 7)) " ++
         "(extern routine apply(outcome: .OutcomeId, n) @wait) " ++
-        "(extern function cost(o: .OutcomeId) 0))");
+        "(extern function cost(o: .OutcomeId) 0) " ++
+        "(routine log(int: int, by: float, sure: bool, text: text)))");
 }
 
 test "areas" {
@@ -400,7 +403,9 @@ const error_cases = [_]ErrorCase{
     .{ .source = "enum E: x", .tag = .expected_dot_name, .at = "x" },
     .{ .source = "enum E .a", .tag = .expected_colon, .at = ".a" },
     .{ .source = "enum E: .a = b", .tag = .expected_integer, .at = "b" },
-    .{ .source = "function f(x: y) = 1", .tag = .expected_dot_name, .at = "y" },
+    .{ .source = "function f(x: y) = 1", .tag = .expected_parameter_type, .at = "y" },
+    .{ .source = "function f(x: none) = 1", .tag = .expected_parameter_type, .at = "none" },
+    .{ .source = "function f(x: 1) = 1", .tag = .expected_parameter_type, .at = "1" },
     .{ .source = "function f(x y) = 1", .tag = .expected_comma_or_paren_right, .at = "y" },
     .{ .source = "routine r(1)\nend routine", .tag = .expected_name, .at = "1" },
     .{

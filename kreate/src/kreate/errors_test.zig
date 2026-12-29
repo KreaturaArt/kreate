@@ -13,6 +13,17 @@ const Story = story_module.Story;
 const Heap = runtime.values.Heap;
 const Entry = @import("compiler").story_files.Entry;
 
+/// The transcript of a run of `source` from area `a`, which meets no error.
+fn expect_run(source: []const u8, expected: []const u8) !void {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try kreate_testing.story_from(arena, source, .unbound);
+    const actual = try kreate_testing.transcript(arena, story, "a", &.{});
+    try testing.expectEqualStrings(expected, actual);
+    try testing.expect(story.fault == null);
+}
+
 /// The transcript of a run of `source` from area `a` with `picks`, and the story idle after
 /// it, able to start again.
 fn expect_error(source: []const u8, picks: []const u32, expected: []const u8) !void {
@@ -55,6 +66,71 @@ test "§13.3.1: a type error, and a condition that isn't a truth value" {
         \\= error TypeMismatch in a.c
         \\
     );
+}
+
+test "§13.3.1: an argument of another type than its parameter's" {
+    // Passed through a parameter without a type, whose value the link doesn't know.
+    const rows = [_][]const u8{
+        "{count(given)}", "{part(given)}", "{sure(given)}", "{said(given)}", "{at(given)}",
+    };
+    const fitting = [_][]const u8{ "2", "1.5", "true", "\"x\"", ".yard" };
+    const printed = [_][]const u8{ "2", "1.5", "true", "x", "yard" };
+    for (rows, 0..) |row, wanted| {
+        for (fitting, 0..) |argument, given| {
+            var source_buffer: [1024]u8 = undefined;
+            const source = try std.fmt.bufPrint(&source_buffer,
+                \\enum Room: .yard, .hall
+                \\enum Other: .elsewhere
+                \\function count(n: int) = n
+                \\function part(x: float) = x
+                \\function sure(b: bool) = b
+                \\function said(t: text) = t
+                \\function at(r: .Room) = r
+                \\routine show(given)
+                \\    | {s}
+                \\end routine
+                \\area a
+                \\    cue c
+                \\        show({s})
+                \\    end cue
+                \\end area
+                \\
+            , .{ row, argument });
+            if (wanted != given) {
+                try expect_error(source, &.{}, "= error TypeMismatch in show\n");
+                continue;
+            }
+            var printed_buffer: [64]u8 = undefined;
+            const end = "= ran out in a\n";
+            try expect_run(source, try std.fmt.bufPrint(
+                &printed_buffer,
+                "{s}\n{s}",
+                .{ printed[given], end },
+            ));
+        }
+    }
+}
+
+test "§13.3.1: a routine's argument is one item of its parameter's enum" {
+    const arguments = [_][]const u8{ "[]", ".elsewhere", "[.yard, .hall]", "[.yard, .elsewhere]" };
+    for (arguments) |argument| {
+        var source_buffer: [512]u8 = undefined;
+        const source = try std.fmt.bufPrint(&source_buffer,
+            \\enum Room: .yard, .hall
+            \\enum Other: .elsewhere
+            \\extern routine enter(room: .Room)
+            \\routine show(given)
+            \\    enter(given)
+            \\end routine
+            \\area a
+            \\    cue c
+            \\        show({s})
+            \\    end cue
+            \\end area
+            \\
+        , .{argument});
+        try expect_error(source, &.{}, "= error TypeMismatch in show\n");
+    }
 }
 
 test "§13.3.2: division by zero, @mod by zero or less, @value of a set of two" {

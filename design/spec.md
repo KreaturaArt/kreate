@@ -696,7 +696,7 @@ function stall_name = | Wren's Spice Stall
    worked out each time it is read. One declared with `( … )` is called with `( … )`.
 6. Functions may call themselves (`triangle`), up to the depth limit (§13.1).
 7. An **extern function** is bound by the game (§11.1): `extern function hp = 80`,
-   `extern function has_relic(relic) = false`, or the table form closed by `end function`. Its
+   `extern function has_relic(relic: .RelicId) = false`, or the table form closed by `end function`. Its
    written value is the **fallback**, worked out when the host doesn't bind it.
    1. A bound extern function receives its arguments and returns a value. The host promises
       that it changes nothing, so it is allowed wherever a function is: in `needs`, `wants`,
@@ -707,7 +707,7 @@ function stall_name = | Wren's Spice Stall
 
    ```krt
    extern function hp = 80
-   extern function has_relic(relic) = false
+   extern function has_relic(relic: .RelicId) = false
    ```
 
 ### 4.5 Routines
@@ -721,7 +721,7 @@ extern routine give(what)
     carrying + what
 end routine
 
-extern routine play_sound(name)
+extern routine play_sound(name: text)
 ```
 
 1. A routine is a named list of rows (§5), closed by `end routine`. It is always used with
@@ -733,7 +733,7 @@ extern routine play_sound(name)
    through others.
 4. Parameters are values: assigning to one is an error.
 5. An **extern routine** is bound by the game (§11). It has two forms:
-   1. the header alone, `extern routine play_sound(name)`, declares it with no fallback: when
+   1. the header alone, `extern routine play_sound(name: text)`, declares it with no fallback: when
       the host doesn't bind it, using it does nothing;
    2. the header with rows and `end routine` gives it a fallback: when the host doesn't bind
       it, its rows run.
@@ -749,7 +749,7 @@ extern routine play_sound(name)
    never run during a trial run (§8.7.3), since functions can't use routines, so a trial run
    stays free of side effects.
 7. A **waiting** extern routine has the word `@wait` after its parameters:
-   `extern routine fight(foe) @wait`. When the host binds it, a use delivers the host call and
+   `extern routine fight(foe: .Foe) @wait`. When the host binds it, a use delivers the host call and
    the run **waits** until the host calls `resume()` (§8.6.4), as an `ask` waits for a pick.
    Meanwhile the host may play a fight, show a screen or finish an animation, and set variables
    with `set_value`. Unbound, it runs its rows, if any, and doesn't wait.
@@ -759,16 +759,28 @@ extern routine play_sound(name)
       a routine, never in a branch of a row group (§5.4).
 
    ```krt
-   extern routine fight(foe) @wait
-   extern routine choose_card(purpose) @wait
+   extern routine fight(foe: .Foe) @wait
+   extern routine choose_card(purpose: .Purpose) @wait
    ```
-8. **Typed parameters.** A parameter of a routine or a function, extern or not, may name the
-   enum it takes: `function card_count(kind: .CardKind, n)`,
-   `extern routine apply(outcome: .OutcomeId) @wait`. An argument must then be an item of that
-   enum: the linker checks a literal (`apply(.pay_tol)` is an error) and the type of a
-   variable, and an item from elsewhere is a run-time error. It is the only type a script
-   declares (goals, Departures from Zig). On an extern, the enum is the contract with the
-   host: the generated bindings (§11.3) give the host a Zig enum of the same items.
+8. **Typed parameters.** A parameter of a routine or a function, extern or not, may name its
+   type after a `:`, an enum or one of four words: `function card_count(kind: .CardKind, n: int)`,
+   `extern routine apply(outcome: .OutcomeId) @wait`, `extern routine play_sound(name: text)`.
+
+   | Type | An argument is |
+   |---|---|
+   | `.Enum` | one item of that enum |
+   | `int` | a whole number |
+   | `float` | a decimal: `1.0`, not `1`, which `@float` converts |
+   | `bool` | `true` or `false` |
+   | `text` | a text |
+
+   1. The linker checks a literal (`apply(.pay_tol)` and `play_sound(3)` are errors) and an
+      argument whose type it knows; any other argument is checked at the call, where one of
+      another type is a run-time error (§13.3.1).
+   2. The four words are types only there: `text` is a name anywhere else, a parameter's too.
+   3. A parameter's type is the only one a script declares (goals, Departures from Zig), and
+      it is optional. On an extern it is the contract with the host: the generated bindings
+      (§11.3.3) give the host a function of the same types, so there every parameter needs one.
 
 ### 4.6 Areas
 
@@ -1148,7 +1160,7 @@ Inside `{ }` in a PROSE, PROMPT or TAG token:
 ### 6.3 Types
 
 Values are dynamically typed at run time. Each variable keeps its starting value's type. A
-parameter may name the enum it takes (§4.5.8); a script declares no other type.
+parameter may name its type (§4.5.8); a script declares no other.
 
 | Type | Values |
 |---|---|
@@ -1931,7 +1943,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    each item's event data (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), typed
    reads of marked data text (`story.text(.cards, .lantern_moth, .name)` reads
    `get_value("cards.lantern_moth.name")`), and a `Host` interface with one function per extern
-   routine and extern function, typed by their parameters (§4.5.8). So a renamed level folder,
+   routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
+   an `f32`, `bool` a `bool`, `text` a `[]const u8`, and an enum its Zig `enum`. An extern
+   parameter without a type is an error of `kreate bind`. So a renamed level folder,
    data field or setting fails at `zig build`; the string forms of §11.1 stay for hosts without
    bindings, such as the Godot plugin. Every function of `Host` is optional: the core declares
    those it implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the
@@ -2187,8 +2201,8 @@ error, at compile or link time where it can be known.
    7. an unknown built-in, or a built-in used in the wrong form: a value or a marker with `:`, a
       text form without it, a marker outside inline logic, anything but `@shuffle` or `@event` where
       an area's play word stands, `@event` with `bark`;
-   8. a typed parameter (§4.5.8) whose type names no enum, or a literal argument that isn't an
-      item of the parameter's enum.
+   8. a typed parameter (§4.5.8) whose type names no enum, or an argument that isn't of its
+      parameter's type, when it is a literal or the linker knows its type.
 4. **Placement:**
    1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
       `wants`; story tags or notes at the top of a file other than `story.krt` or a
@@ -2248,7 +2262,8 @@ these as information (§12.5.2).
 
 ### 13.3 Run-time errors
 
-1. A type error (§6.4), including a condition that isn't a truth value.
+1. A type error (§6.4), including a condition that isn't a truth value and an argument of
+   another type than its parameter's (§4.5.8).
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cues per step, depth, sizes).
@@ -2332,7 +2347,8 @@ function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
 params    = "(" [ param { "," param } ] ")" .
-param     = IDENT [ ":" DOT_NAME ] .                       (* typed, §4.5.8 *)
+param     = IDENT [ ":" ( DOT_NAME | type_word ) ] .       (* typed, §4.5.8 *)
+type_word = "int" | "float" | "bool" | "text" .            (* an IDENT anywhere else *)
 routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
           | "extern" "routine" IDENT [ params ] [ BUILTIN ] { NOTE }
             [ routine_row { routine_row } "end" "routine" ] .  (* body: a row start follows *)
@@ -2520,7 +2536,7 @@ Each rule of [goals.md](../goals.md) and where this spec meets it.
 
 **Departures from Zig** (goals' table): prose lines with inline logic; `///` notes; an explicit
 parser stack; `not` binding looser than comparisons; dynamic types with each variable keeping
-its starting type, a parameter's enum the only type a script declares; `+` converting to text;
+its starting type, a parameter's type the only one a script declares; `+` converting to text;
 `.name` as one token; a folder as a namespace with nothing imported, and a `.ziggy` file as a
 value named after its file; `function` and `routine` instead of one `fn`. All hold here, and so
 does the newest row:
@@ -2994,6 +3010,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     or a host's `set_value` while a menu waits collects the menu again from the state, as a
     load rebuilds it, so a save and a load never change what a pick picks (§8.8.7). The
     menu stays unsaved.
+48. Decided on 2026-12-29 by the maintainer, before writing `kreate bind --zig`: every
+    parameter of an extern a Zig host binds has a type, and a type may be `int`, `float`,
+    `bool` or `text` as well as an enum, on any routine or function (§4.5.8, §11.3.3). A
+    parameter without a type stays legal in a story no Zig core embeds.
 
 ---
 

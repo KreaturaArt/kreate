@@ -46,7 +46,7 @@ const script =
     \\var coins = 0
     \\var tide = .low
     \\var power = cards.moth.power
-    \\function double(n) = n * 2
+    \\function double(n: int) = n * 2
     \\function pick(x)
     \\    if x: 1
     \\    else: 2
@@ -83,6 +83,7 @@ const script =
     \\    end cue
     \\end area
     \\var twice = double(3)
+    \\function last(t: .Tide) = 1
     \\
 ;
 
@@ -282,6 +283,7 @@ test "the counts' faults: limits, and a target for each reference" {
         .{ .{ .section = .function_kinds }, count_of(image, Where.position(.{
             .table = .functions,
         })) + 1 },
+        .{ .{ .section = .parameter_types }, 1 },
         .{ .{ .table = .variables }, core.limits.variables_max + 1 },
         .{ .{ .table = .areas }, core.limits.areas_per_story_max + 1 },
         .{ .{ .table = .actors }, core.limits.actors_max + 1 },
@@ -449,6 +451,19 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = .{ .section = .variable_kinds }, .record = 0, .value = 200 },
         .{ .where = .{ .section = .function_kinds }, .record = 0, .value = 8 },
     }, error.InvalidVariableKind);
+    // A parameter type's words: kind, enum declaration. Declaration 3 is `coins`, 7 `n: int`,
+    // and the last `t: .Tide`.
+    const types: Where = .{ .section = .parameter_types };
+    const typed = count_of(image, types.position()) - 1;
+    try expect_faults(image, &.{
+        .{ .where = types, .record = 7, .word = 0, .value = 200 },
+        .{ .where = types, .record = 7, .word = 0, .value = 6 }, // a plural
+        .{ .where = types, .record = 7, .word = 0, .value = 5 }, // a set of no enum
+        .{ .where = types, .record = 7, .word = 1, .value = 0 }, // an int of an enum
+        .{ .where = types, .record = 3, .word = 0, .value = 1 }, // a variable
+        .{ .where = types, .record = typed, .word = 1, .value = 3 }, // of `coins`
+        .{ .where = types, .record = typed, .word = 1, .value = 9999 },
+    }, error.InvalidParameterType);
     // A keyed map's words: enum declaration, data file, entry type. Declaration 3: coins.
     try expect_faults(image, &.{
         .{ .where = .{ .section = .keyed_maps }, .record = 0, .word = 0, .value = 3 },
