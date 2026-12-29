@@ -9,8 +9,8 @@ The game is a walk down a dark road with a deck of animal cards. Between fights,
 the core picks events. In a fight, the player plays against Hollis, a chandler who
 keeps the table and comments on every sacrifice. Candles are the player's lives.
 
-kreate's own tests play this sample and run its story tests. `kreate check`,
-`build`, `bind` and `test` exist; `init`, `play`, `watch`, `lines`, `export` and
+kreate's own tests play this sample and run its story tests. `kreate init`,
+`check`, `build`, `bind` and `test` exist; `play`, `watch`, `lines`, `export` and
 `import` don't yet: what the text says of them is what the spec describes.
 
 ## 1. Who owns what
@@ -59,8 +59,8 @@ game/
 ## 3. Setting up, once (programmer)
 
 1. `kreate init story` writes the tool files' schemas from kreate's templates
-   (`cast.ziggy-schema`, `story.ziggy-schema` here) and a pre-commit hook that runs
-   `kreate lines` (§11.4.1).
+   (`cast.ziggy-schema`, `story.ziggy-schema` here) and, once there is `kreate lines`, a
+   pre-commit hook that runs it (§11.4.1).
 2. Add kreate's step to `build.zig` (§11.4.2). It runs `kreate build` and
    `kreate bind --zig` into the build cache, and gives the core one module:
 

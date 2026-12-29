@@ -7,12 +7,14 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const init_module = @import("init.zig");
 const check_module = @import("check.zig");
 const build_module = @import("build.zig");
 const bind_module = @import("bind.zig");
 const test_module = @import("test.zig");
 
 pub const Context = @import("context.zig").Context;
+pub const init = init_module.init;
 pub const check = check_module.check;
 pub const build = build_module.build;
 pub const bind = bind_module.bind;
@@ -25,6 +27,7 @@ pub const Status = enum(u8) { ok = 0, failed = 1, usage = 2 };
 const usage =
     \\usage: kreate COMMAND [ARGUMENTS]
     \\
+    \\  init DIR                  write the tool files' schemas into the story's folder
     \\  check [DIR]               import and link the story, report every error and the
     \\                            information list
     \\  build [DIR] [--strict] [-o FILE]
@@ -37,7 +40,7 @@ const usage =
 
 /// The commands of §11.4.1 this build doesn't have yet.
 const later = [_][]const u8{
-    "init", "play", "watch", "lines", "export", "import", "preview",
+    "play", "watch", "lines", "export", "import", "preview",
 };
 
 /// Runs the command `arguments` name, the program's name left out.
@@ -47,6 +50,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
         return .usage;
     }
     const command = arguments[0];
+    if (std.mem.eql(u8, command, "init")) return init(context, arguments[1..]);
     if (std.mem.eql(u8, command, "check")) return check(context, arguments[1..]);
     if (std.mem.eql(u8, command, "build")) return build(context, arguments[1..]);
     if (std.mem.eql(u8, command, "bind")) return bind(context, arguments[1..]);
@@ -65,6 +69,8 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
 }
 
 test {
+    _ = init_module;
+    _ = @import("init_test.zig");
     _ = check_module;
     _ = build_module;
     _ = bind_module;
