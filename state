@@ -2023,8 +2023,8 @@ issue 08c56148-e323-49a3-8663-912c25086ffe 184 7331023401
 issue 6a4cff7e-94e1-4c09-9712-689dccd75295 185 7331023567
  title 918992ebcdf47dfb04e7efd05322f946
  body cfec7c0c7f7acd70b636e5479fddce1d
- state open
- labels compiler runtime status:backlog
+ state closed completed
+ labels compiler runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
