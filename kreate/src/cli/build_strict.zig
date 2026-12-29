@@ -2,7 +2,7 @@
 //! no data file names, and, in a story with a lock file, a text that the file doesn't have
 //! (§10.2.6), as no language pack can translate it. A story without a lock file isn't
 //! translated yet. The externs a host lacks are the Zig build's to refuse, as the command sees
-//! no host (§11.3.3). Fuzzy lines come with the language packs.
+//! no host (§11.3.3). What it refuses in the catalogs is build_packs.zig's.
 
 const std = @import("std");
 const assert = std.debug.assert;

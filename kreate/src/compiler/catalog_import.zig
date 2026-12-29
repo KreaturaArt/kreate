@@ -217,7 +217,7 @@ const Reader = struct {
         }
         reader.translations[place] = translation;
         if (translation.is_stale) {
-            try reader.add(&reader.outdated, entry, "the text changed since", .{});
+            try reader.add(&reader.outdated, entry, "the text has changed since", .{});
         }
         const units = reader.story.texts.units;
         if (place >= units.list.len) {

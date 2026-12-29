@@ -143,7 +143,7 @@ test "a translation that breaks a rule falls back too, and an older one goes in"
         \\refused: l10n/de_AT.po:15: GGN4V: '{tide}' reads the variable 'tide', and the text doesn't
         \\refused: l10n/de_AT.po:54: DXE6Q: 'nowhere' is not declared
         \\refused: l10n/de.po:68: TPEAJ: 14 characters: the text may have 9
-        \\outdated: l10n/de.po:61: NFEBA: the text changed since
+        \\outdated: l10n/de.po:61: NFEBA: the text has changed since
         \\
     );
 }

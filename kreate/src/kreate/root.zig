@@ -22,6 +22,11 @@ pub const link = link_module.link;
 pub const alignment_max = link_module.alignment_max;
 pub const link_memory_bytes_before_link = link_module.memory_bytes_before_link;
 const link_module = @import("link.zig");
+/// A linked story's language packs, made from its catalogs (§10.5): for tools and dev builds.
+pub const Packs = packs_module.Packs;
+pub const PackError = packs_module.Error;
+pub const PackRemark = packs_module.Remark;
+const packs_module = @import("packs.zig");
 /// Loads a linked story from an image `kreate build` wrote, in `load_memory_bytes` bytes of
 /// memory. `load_trusted` checks less in a release build: for the image this build embeds.
 pub const load = compiler.linked_image.load;
@@ -91,6 +96,8 @@ test {
     _ = @import("bindings_test.zig");
     _ = link_module;
     _ = @import("link_test.zig");
+    _ = packs_module;
+    _ = @import("packs_test.zig");
     _ = @import("story.zig");
     _ = observer;
     _ = @import("observer_test.zig");

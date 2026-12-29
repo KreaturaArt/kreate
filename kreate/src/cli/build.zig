@@ -1,17 +1,21 @@
 //! `kreate build [DIR] [--strict] [-o FILE]` (spec §11.4.1): checks as `kreate check` does, then
-//! writes the linked story (docs/linked_format.md), the same bytes `kreate.link` gives.
-//! Without `-o`, the file is named after the story's folder or script and stands beside
-//! it, never in the story: `kreate build story` writes `story.kreate`.
+//! writes the linked story (docs/linked_format.md), the same bytes `kreate.link` gives, and
+//! beside it a pack for each language it is translated to (build_packs.zig). Without `-o`, the
+//! file is named after the story's folder or script and stands beside it, never in the story:
+//! `kreate build story` writes `story.kreate`, and `story.de.kreate` for German.
 //!
-//! `--strict`, for a release build, refuses more than the link does (build_strict.zig).
+//! `--strict`, for a release build, refuses more than the link does (build_strict.zig). A
+//! build that fails writes no file.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
+const build_packs = @import("build_packs.zig");
 const build_strict = @import("build_strict.zig");
 const story = @import("story.zig");
+const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
 
 const linked_image = compiler.linked_image;
@@ -38,23 +42,52 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
     }
     const story_path = path orelse ".";
     const linking = story.read_and_link(context, story_path) orelse return .failed;
-    const linked = linking.linked.?;
     if (strict and !build_strict.passes(context, &linking)) return .failed;
     const file = output orelse (default_output(context, story_path) orelse return .failed);
     assert(file.len > 0);
-    const bytes = context.arena.alloc(u8, @intCast(linked_image.image_bytes(linked))) catch {
-        context.err.writeAll("kreate: no memory for the linked story\n") catch {};
+    return write_story(context, story_path, file, &linking, strict) catch |failure| {
+        if (failure == error.OutOfMemory) {
+            context.err.writeAll("kreate: no memory for the linked story\n") catch {};
+        }
         return .failed;
     };
+}
+
+/// Writes the story of `linking` to `file`, and its packs beside it.
+fn write_story(
+    context: *const Context,
+    path: []const u8,
+    file: []const u8,
+    linking: *const kreate.Linking,
+    strict: bool,
+) story_texts.Error!Status {
+    const linked = linking.linked.?;
+    const packs = try build_packs.make(context, path, linking, strict);
+    const arena = context.arena;
+    const bytes = try arena.alloc(u8, @intCast(linked_image.image_bytes(linked)));
     var writer: std.Io.Writer = .fixed(bytes);
     // The image is exactly `image_bytes` long.
     linked_image.write(linked, &writer) catch unreachable;
     assert(writer.buffered().len == bytes.len);
-    context.cwd.writeFile(context.io, .{ .sub_path = file, .data = bytes }) catch |failure| {
-        context.err.print("kreate: can't write '{s}': {t}\n", .{ file, failure }) catch {};
-        return .failed;
-    };
+    try write_file(context, file, bytes);
+    const is_named = std.mem.endsWith(u8, file, extension);
+    const stem = if (is_named) file[0 .. file.len - extension.len] else file;
+    for (packs) |*pack| {
+        const name = try std.fmt.allocPrint(arena, "{s}.{s}{s}", .{ stem, pack.code, extension });
+        try write_file(context, name, pack.bytes);
+    }
     return .ok;
+}
+
+fn write_file(
+    context: *const Context,
+    file: []const u8,
+    bytes: []const u8,
+) error{Reported}!void {
+    assert(bytes.len > 0);
+    context.cwd.writeFile(context.io, .{ .sub_path = file, .data = bytes }) catch |failure| {
+        return story_texts.report(context, "can't write '{s}': {t}", .{ file, failure });
+    };
 }
 
 /// `NAME.kreate` beside the story's folder or script, NAME its folder's name or its

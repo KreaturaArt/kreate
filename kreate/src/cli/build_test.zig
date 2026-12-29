@@ -186,3 +186,156 @@ test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have"
     try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", "tale" }));
     try run_build(arena, folder, &strict);
 }
+
+/// A story in `de` and `de_AT`, with its lock file, run by `kreate lines`.
+const Translated = struct {
+    arena: std.mem.Allocator,
+    folder: std.Io.Dir,
+    err: std.Io.Writer.Allocating,
+    out: std.Io.Writer.Allocating,
+
+    const script = "area a\n    cue c\n        | A gull.\n        | A fox.\n" ++
+        "        do ? Go\n    end cue\nend area\n";
+
+    fn init(arena: std.mem.Allocator, folder: std.Io.Dir) !Translated {
+        var made: Translated = .{
+            .arena = arena,
+            .folder = folder,
+            .err = .init(arena),
+            .out = .init(arena),
+        };
+        try made.write("tale/story.krt", script);
+        try made.write("tale/story.ziggy", ".{ .languages = [\"en\", \"de\", \"de_AT\"] }\n");
+        const manifest = compiler.story_templates.manifest;
+        try made.write("tale/story.ziggy-schema", manifest.schema);
+        try made.expect(.ok, &.{ "lines", "tale" }, "");
+        return made;
+    }
+
+    fn write(made: *Translated, path: []const u8, bytes: []const u8) !void {
+        const parent = std.fs.path.dirname(path).?;
+        try made.folder.createDirPath(testing.io, parent);
+        try made.folder.writeFile(testing.io, .{ .sub_path = path, .data = bytes });
+    }
+
+    /// The catalog of `code`, each of `pairs` a text and its translation, as an import of
+    /// what an export gave writes it.
+    fn translate(made: *Translated, code: []const u8, pairs: []const [2][]const u8) !void {
+        const arena = made.arena;
+        const file = try std.fmt.allocPrint(arena, "{s}.po", .{code});
+        try made.expect(.ok, &.{ "export", code, "tale", "-o", file }, "");
+        var text: []const u8 = try made.folder.readFileAlloc(testing.io, file, arena, .unlimited);
+        for (pairs) |pair| {
+            const before = try std.fmt.allocPrint(arena, "msgid \"{s}\"\nmsgstr \"\"", .{pair[0]});
+            const after = try std.fmt.allocPrint(arena, "msgid \"{s}\"\nmsgstr \"{s}\"", .{
+                pair[0], pair[1],
+            });
+            try testing.expect(std.mem.find(u8, text, before) != null);
+            text = try std.mem.replaceOwned(u8, arena, text, before, after);
+        }
+        try made.folder.writeFile(testing.io, .{ .sub_path = file, .data = text });
+        try made.expect(.ok, &.{ "import", code, file, "tale" }, "");
+    }
+
+    /// Runs a command, which ends as `status` and writes `said` to its errors.
+    fn expect(
+        made: *Translated,
+        status: cli.Status,
+        arguments: []const []const u8,
+        said: []const u8,
+    ) !void {
+        made.err.clearRetainingCapacity();
+        const context: cli.Context = .{
+            .io = testing.io,
+            .arena = made.arena,
+            .gpa = testing.allocator,
+            .cwd = made.folder,
+            .out = &made.out.writer,
+            .err = &made.err.writer,
+        };
+        const ended = cli.run(&context, arguments);
+        try testing.expectEqualStrings(said, made.err.written());
+        try testing.expectEqual(status, ended);
+    }
+
+    /// The texts of the lines of the pack in `file`, each with its language.
+    fn lines_of(made: *Translated, file: []const u8) ![]const u8 {
+        const arena = made.arena;
+        const story_file = "tale.kreate";
+        const linked_file =
+            try made.folder.readFileAlloc(testing.io, story_file, arena, .unlimited);
+        const linked_image = compiler.linked_image;
+        const size = try linked_image.load_memory_bytes(linked_file);
+        const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+        const linked = try linked_image.load(linked_file, memory);
+        const pack_image = compiler.pack_image;
+        const bytes = try made.folder.readFileAlloc(testing.io, file, arena, .unlimited);
+        const pack_size = try pack_image.load_memory_bytes(&linked, bytes);
+        const pack_memory = try arena.alignedAlloc(u8, alignment, @intCast(pack_size));
+        const pack = try pack_image.load(&linked, bytes, pack_memory);
+        var written: std.Io.Writer.Allocating = .init(arena);
+        const tables = &pack.linked.tables;
+        for (tables.messages, pack.parts.lines) |message, line| {
+            const is_own = line.language == pack_image.none;
+            const code = if (is_own) "-" else pack.parts.languages[line.language].text();
+            const text = tables.message_pieces[message.pieces.start].text;
+            try written.writer.print("{s}: {s}\n", .{ code, pack.linked.strings.get(text) });
+        }
+        return written.written();
+    }
+};
+
+test "§10.5: kreate build writes a pack for each language beside the story" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    var made: Translated = try .init(arena_state.allocator(), temporary.dir);
+    try made.translate("de", &.{ .{ "A gull.", "Eine Möwe." }, .{ "Go", "Geh" } });
+    try made.translate("de_AT", &.{.{ "Go", "Geh ma" }});
+    try made.expect(.ok, &.{ "build", "tale", "--strict" }, "");
+    const german = "de: Eine Möwe.\n-: A fox.\nde: Geh\n";
+    try testing.expectEqualStrings(german, try made.lines_of("tale.de.kreate"));
+    const austrian = "de: Eine Möwe.\n-: A fox.\nde_AT: Geh ma\n";
+    try testing.expectEqualStrings(austrian, try made.lines_of("tale.de_AT.kreate"));
+    // Beside the file it is told to write, whatever that is called.
+    try made.expect(.ok, &.{ "build", "tale", "-o", "game.bin" }, "");
+    _ = try made.folder.statFile(testing.io, "game.bin.de.kreate", .{});
+    try made.expect(.ok, &.{ "build", "tale", "-o", "game.kreate" }, "");
+    _ = try made.folder.statFile(testing.io, "game.de_AT.kreate", .{});
+}
+
+test "§10.3.2: a changed line keeps its old translation, and --strict refuses it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    var made: Translated = try .init(arena, temporary.dir);
+    try made.translate("de", &.{
+        .{ "A gull.", "Eine Möwe." },
+        .{ "A fox.", "Ein Fuchs." },
+        .{ "Go", "Geh" },
+    });
+    const edited = try std.mem.replaceOwned(u8, arena, Translated.script, "A gull", "One gull");
+    try made.write("tale/story.krt", edited);
+    try made.expect(.ok, &.{ "lines", "tale" }, "");
+    // And one that a hand broke.
+    const path = "tale/l10n/de.po";
+    const before = try made.folder.readFileAlloc(testing.io, path, arena, .unlimited);
+    const broken = try std.mem.replaceOwned(u8, arena, before, "Ein Fuchs.", "Ein {fuchs}.");
+    try made.write(path, broken);
+    const refused = "l10n/de.po:17: WZPAB: 'fuchs' is not declared\n";
+    try made.expect(.ok, &.{ "build", "tale" }, refused);
+    const lines = "de: Eine Möwe.\n-: A fox.\nde: Geh\n";
+    try testing.expectEqualStrings(lines, try made.lines_of("tale.de.kreate"));
+    const strict = [_][]const u8{ "build", "tale", "--strict", "-o", "release.kreate" };
+    try made.expect(.failed, &strict, refused ++
+        "l10n/de.po:13: a strict build refuses XF6TR: the text has changed since\n");
+    const file = made.folder.statFile(testing.io, "release.kreate", .{});
+    try testing.expectError(error.FileNotFound, file);
+    // A file that can't be read gives no story, in any build.
+    try made.write(path, "msgid\n");
+    const release = [_][]const u8{ "build", "tale", "-o", "release.kreate" };
+    try made.expect(.failed, &release, "l10n/de.po:1:1: no string follows 'msgid'\n");
+}

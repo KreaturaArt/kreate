@@ -65,7 +65,7 @@ pub const Remark = struct {
         outdated,
     };
 
-    /// `l10n/de.po:12: K7Q2M: the text changed since`.
+    /// `l10n/de.po:12: K7Q2M: the text has changed since`.
     pub fn write(remark: *const Remark, writer: *std.Io.Writer) std.Io.Writer.Error!void {
         assert(remark.line > 0 and remark.message.len > 0);
         try writer.print("{s}:{d}:", .{ remark.path, remark.line });
