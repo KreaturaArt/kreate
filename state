@@ -2221,7 +2221,7 @@ issue 8a3b1db8-62c7-482c-86ea-6a82e673d104 202 7357479947
 issue 5fdb723f-ec09-4dfe-a911-82042193027e 203 7357480113
  title d647061dd383a47b08ca727647230087
  body cae6461ad0708bb9b3bfc5aec6e5523b
- state open
+ state closed completed
  labels runtime status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
