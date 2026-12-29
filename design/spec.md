@@ -1905,10 +1905,14 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    new path with its handle; one that is gone stays, retired. For every data file that has a
    language overlay, it keeps a fingerprint per source entry (`sources`), which marks grammar
    units fuzzy (§10.1.7).
-6. `kreate lines` must run before every commit that touches text. It prints what it did
-   (`K7Q2M changed · KX4R2 new · K1X9Z retired`), and a second run changes nothing. An edit can be
-   marked as needing no new translation (`kreate lines --minor K7Q2M`): the entry keeps the
-   fingerprints of the older texts that still count.
+6. `kreate lines` must run before every commit that touches text. It prints what it did:
+   the owners that moved, a line per ID that isn't as it was (`K7Q2M changed ·
+   market.wren_stall.hello at market/wren.krt:12:5`, or `new`, or `retired`), and the handles that
+   changed; a story's first run prints only how many IDs there are. A second run changes nothing. An edit can be marked as needing no new
+   translation (`kreate lines --minor K7Q2M`): the entry keeps the fingerprints of the older texts
+   that still count. That is said in the run that takes up the edit, so `kreate lines --check`,
+   which prints the same and writes nothing, comes first and shows the IDs. A script alone has its
+   lock file in its folder's `l10n/`, and so needs a folder with no other script.
 
    A story builds and plays before it ran: a line the lock file doesn't have has no ID and
    prints in the source language, and an unnamed option keeps the stand-in made from its title
@@ -2324,7 +2328,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
-   | `kreate lines`, `export`, `import`, `preview` | the translation kit (§10) |
+   | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2); `--check` writes nothing and fails if the lock file is behind |
+   | `kreate export`, `import`, `preview` | the translation kit (§10) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test` and `kreate lines --check` as they are.
