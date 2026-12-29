@@ -14,13 +14,16 @@ struct Lines {
     struct Line {
         id: bytes,
         /// The path of the cue, option, character, function, routine or data entry
-        /// that holds the line.
+        /// that holds the line; empty for the story's own tags.
         owner: bytes,
         /// The line's place within its owner, from 1; null once retired.
         place: ?int,
         /// The source text's fingerprint; null once retired.
         fingerprint: ?bytes,
         state: State,
+        /// The fingerprints of older texts that still count, the oldest first: every edit
+        /// since was marked as needing no new translation (`kreate lines --minor`).
+        older: []bytes,
         /// The owner the ID moved from, when its owner was moved (spec §10.2.3).
         moved_from: ?bytes,
     }
@@ -42,10 +45,9 @@ struct Lines {
         fingerprint: bytes,
     }
 
+    /// What is new or changed is told by `kreate lines` as it runs, and not kept.
     union State {
         ok,
-        changed,
-        new,
         retired,
     }
 

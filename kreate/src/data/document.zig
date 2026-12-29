@@ -120,6 +120,13 @@ pub const Document = struct {
     }
 };
 
+/// How large a document may be: a data file's limits (spec §13.1), but for a file a tool
+/// writes, which holds what a whole story has.
+pub const Bounds = struct {
+    bytes_max: u32 = limits.data_file_bytes_max,
+    entries_per_container_max: u32 = limits.data_entries_per_container_max,
+};
+
 /// Parses `source` into `nodes`. On `error.DocumentInvalid`, `diagnostic` says where and why.
 pub fn parse(
     source: []const u8,
@@ -127,8 +134,20 @@ pub fn parse(
     path: []const u8,
     diagnostic: *Diagnostic,
 ) Error!Document {
-    if (source.len > limits.data_file_bytes_max) {
-        diagnostic.set(path, "", 0, "larger than {d} bytes", .{limits.data_file_bytes_max});
+    return parse_within(.{}, source, nodes, path, diagnostic);
+}
+
+/// As `parse`, for a document as large as `bounds` allow.
+pub fn parse_within(
+    bounds: Bounds,
+    source: []const u8,
+    nodes: []Node,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+) Error!Document {
+    assert(bounds.bytes_max < none and bounds.entries_per_container_max > 0);
+    if (source.len > bounds.bytes_max) {
+        diagnostic.set(path, "", 0, "larger than {d} bytes", .{bounds.bytes_max});
         return error.DocumentInvalid;
     }
     var parser: Parser = .{
@@ -137,6 +156,7 @@ pub fn parse(
         .nodes = nodes,
         .path = path,
         .diagnostic = diagnostic,
+        .entries_max = bounds.entries_per_container_max,
     };
     try parser.parse_document();
     assert(parser.stack.is_empty());
@@ -151,6 +171,7 @@ const Parser = struct {
     count: u32 = 0,
     path: []const u8,
     diagnostic: *Diagnostic,
+    entries_max: u32,
     /// The open containers and unions, innermost on top.
     stack: core.BoundedStack(u32, limits.data_nesting_max) = .{},
     /// The root is a braceless struct, closed by the end of the file.
@@ -301,11 +322,11 @@ const Parser = struct {
         }
         const nodes = parser.nodes;
         assert(parent < child);
-        if (nodes[parent].child_count == limits.data_entries_per_container_max) {
+        if (nodes[parent].child_count == parser.entries_max) {
             return parser.fail(
                 nodes[child].start,
                 "more than {d} entries",
-                .{limits.data_entries_per_container_max},
+                .{parser.entries_max},
             );
         }
         if (nodes[parent].last_child == none) {
@@ -412,4 +433,17 @@ test "limits: nesting and the node buffer" {
     _ = try parse_test(&fits, &nodes, &diagnostic);
     var small: [2]Node = undefined;
     try testing.expectError(error.NodeBufferFull, parse_test("[1, 2]", &small, &diagnostic));
+}
+
+test "bounds: a tool's document has its own" {
+    var nodes: [8]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const bounds: Bounds = .{ .bytes_max = 9, .entries_per_container_max = 2 };
+    _ = try parse_within(bounds, "[1, 2]", &nodes, "test.ziggy", &diagnostic);
+    const more = parse_within(bounds, "[1, 2, 3]", &nodes, "test.ziggy", &diagnostic);
+    try testing.expectError(error.DocumentInvalid, more);
+    try testing.expectEqualStrings("more than 2 entries", diagnostic.message());
+    const longer = parse_within(bounds, "[1, 2    ]", &nodes, "test.ziggy", &diagnostic);
+    try testing.expectError(error.DocumentInvalid, longer);
+    try testing.expectEqualStrings("larger than 9 bytes", diagnostic.message());
 }

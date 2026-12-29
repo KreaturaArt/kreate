@@ -47,6 +47,7 @@ pub const linked_image_checks = @import("linked_image_checks.zig");
 pub const story_starting = @import("story_starting.zig");
 pub const story_dump = @import("story_dump.zig");
 pub const story_state_keys = @import("story_state_keys.zig");
+pub const line_lock = @import("line_lock.zig");
 pub const translation_units = @import("translation_units.zig");
 pub const memory_carver = @import("memory_carver.zig");
 /// The sample stories, for the tests of the modules that build on this one.
@@ -145,6 +146,8 @@ test {
     _ = @import("linked_image_load_test.zig");
     _ = @import("story_starting.zig");
     _ = @import("story_starting_test.zig");
+    _ = line_lock;
+    _ = @import("line_lock_test.zig");
     _ = translation_units;
     _ = @import("translation_data.zig");
     _ = @import("translation_declarations.zig");

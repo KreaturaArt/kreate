@@ -14,6 +14,9 @@ pub const Template = struct {
 pub const manifest: Template = .{ .path = "story.ziggy", .schema = story_schema };
 pub const cast: Template = .{ .path = "cast.ziggy", .schema = cast_schema };
 pub const all = [_]Template{ manifest, cast };
+/// The lock file of line IDs (spec §3.7.4). `kreate lines` writes it and its schema, and the
+/// link reads neither as a tool file.
+pub const lines: Template = .{ .path = "l10n/lines.ziggy", .schema = lines_schema };
 
 const story_schema =
     \\$ = Story
@@ -57,14 +60,78 @@ const cast_schema =
     \\
 ;
 
+const lines_schema =
+    \\$ = Lines
+    \\
+    \\/// The lock file, l10n/lines.ziggy (spec §3.7.4, §10.2), written by `kreate lines`.
+    \\/// Never edit it by hand.
+    \\struct Lines {
+    \\    lines: []Line,
+    \\    declarations: []Declaration,
+    \\    /// A fingerprint per entry of every data file that has a language overlay, so the
+    \\    /// overlay's grammar units turn fuzzy when their source changes (spec §10.1.7).
+    \\    sources: []Source,
+    \\
+    \\    /// One line ID: a text line, title, name line, data text or plural field, or a
+    \\    /// translated tag.
+    \\    struct Line {
+    \\        id: bytes,
+    \\        /// The path of the cue, option, character, function, routine or data entry
+    \\        /// that holds the line; empty for the story's own tags.
+    \\        owner: bytes,
+    \\        /// The line's place within its owner, from 1; null once retired.
+    \\        place: ?int,
+    \\        /// The source text's fingerprint; null once retired.
+    \\        fingerprint: ?bytes,
+    \\        state: State,
+    \\        /// The fingerprints of older texts that still count, the oldest first: every edit
+    \\        /// since was marked as needing no new translation (`kreate lines --minor`).
+    \\        older: []bytes,
+    \\        /// The owner the ID moved from, when its owner was moved (spec §10.2.3).
+    \\        moved_from: ?bytes,
+    \\    }
+    \\
+    \\    /// A declaration the engine sees: a character, a prop or a `happen` item of a
+    \\    /// .krt enum. A character's ID is its name line's ID.
+    \\    struct Declaration {
+    \\        id: bytes,
+    \\        path: bytes,
+    \\        kind: Kind,
+    \\        /// What a scene holds (a Godot group), or the name the game sends.
+    \\        handle: bytes,
+    \\        state: State,
+    \\    }
+    \\
+    \\    /// One entry of an overlaid data file, by its data path ("table.nouns.lantern").
+    \\    struct Source {
+    \\        path: bytes,
+    \\        fingerprint: bytes,
+    \\    }
+    \\
+    \\    /// What is new or changed is told by `kreate lines` as it runs, and not kept.
+    \\    union State {
+    \\        ok,
+    \\        retired,
+    \\    }
+    \\
+    \\    union Kind {
+    \\        character,
+    \\        prop,
+    \\        item,
+    \\    }
+    \\}
+    \\
+;
+
 test "the templates are design/schemas/'s" {
     const io = std.testing.io;
     var directory = try std.Io.Dir.cwd().openDir(io, "../design/schemas", .{});
     defer directory.close(io);
     var buffer: [4096]u8 = undefined;
-    for (all) |template| {
+    for (all ++ .{lines}) |template| {
         var name_buffer: [64]u8 = undefined;
-        const name = try std.fmt.bufPrint(&name_buffer, "{s}-schema", .{template.path});
+        const file_name = std.fs.path.basenamePosix(template.path);
+        const name = try std.fmt.bufPrint(&name_buffer, "{s}-schema", .{file_name});
         const text = try directory.readFile(io, name, &buffer);
         try std.testing.expectEqualStrings(text, template.schema);
     }

@@ -2488,6 +2488,7 @@ error, at compile or link time where it can be known.
 | Data files per story; data file size; nesting of data values | 256; 1 MiB; 32 |
 | Languages; data overlays per language | 64; 256 |
 | Translation units per story (§10.2.1), checked by the translation tools | 262 144 |
+| Lines, and declarations, of the lock file, retired ones too (§10.2); its size | 1 048 576; 256 MiB |
 | Cast members; tones per member; tag keys | 256; 16; 256 |
 | Entries per data map or array | 4096 |
 | Slots per text template; rendered text template | 32; 1024 bytes |

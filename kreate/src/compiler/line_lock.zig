@@ -1,0 +1,421 @@
+//! The lock file, `l10n/lines.ziggy` (spec §3.7.4, §10.2): which ID each translation unit and
+//! each declaration the engine sees has. `kreate lines` writes it (line_match.zig works out
+//! what), and the link and the catalogs read it.
+//!
+//! An ID is five digits of Crockford's base 32, worked out from its owner and its text, so
+//! two branches that add the same line give it the same ID. The file has one entry a line,
+//! sorted, so two branches that add lines merge.
+//!
+//! Only the tools read it: they allocate from an arena their caller frees.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Allocator = std.mem.Allocator;
+const kreate_data = @import("kreate_data");
+const limits = @import("core").limits;
+const story_templates = @import("story_templates.zig");
+const translation_declarations = @import("translation_declarations.zig");
+
+const Diagnostic = kreate_data.Diagnostic;
+const Writer = std.Io.Writer;
+pub const Kind = translation_declarations.Kind;
+
+pub const path = story_templates.lines.path;
+pub const schema_path = path ++ "-schema";
+pub const schema = story_templates.lines.schema;
+
+/// `K7Q2M`.
+pub const Id = struct {
+    digits: [digits_count]u8,
+
+    pub const digits_count = 5;
+    /// Crockford's: no I, L, O or U.
+    const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+    /// The ID that `spelled` spells, or null.
+    pub fn of(spelled: []const u8) ?Id {
+        if (spelled.len != digits_count) return null;
+        for (spelled) |digit| {
+            if (std.mem.indexOfScalar(u8, alphabet, digit) == null) return null;
+        }
+        return .{ .digits = spelled[0..digits_count].* };
+    }
+
+    /// The `attempt`th ID of a text, or of a handle, in `owner`: the next one is for an ID
+    /// that is taken.
+    pub fn from_text(owner: []const u8, forms: []const []const u8, attempt: u32) Id {
+        assert(forms.len > 0);
+        var hasher: std.hash.Wyhash = .init(attempt);
+        hasher.update(owner);
+        for (forms) |form| {
+            hasher.update(&.{0});
+            hasher.update(form);
+        }
+        var rest = hasher.final();
+        var id: Id = undefined;
+        for (&id.digits) |*digit| {
+            digit.* = alphabet[@intCast(rest % alphabet.len)];
+            rest /= alphabet.len;
+        }
+        assert(Id.of(&id.digits) != null);
+        return id;
+    }
+
+    pub fn text(id: *const Id) []const u8 {
+        return &id.digits;
+    }
+
+    pub fn eql(left: Id, right: Id) bool {
+        return std.mem.eql(u8, &left.digits, &right.digits);
+    }
+
+    pub fn less(left: Id, right: Id) bool {
+        return std.mem.lessThan(u8, &left.digits, &right.digits);
+    }
+};
+
+pub const State = enum { ok, retired };
+
+pub const Line = struct {
+    id: Id,
+    owner: []const u8,
+    /// Its place in its owner, from 1; 0 once retired.
+    place: u32,
+    /// Its text's (translation_units.fingerprint_of); 0 once retired.
+    fingerprint: u32,
+    state: State,
+    /// Those of older texts whose translations still count (`--minor`), the oldest first.
+    older: []const u32 = &.{},
+    moved_from: ?[]const u8 = null,
+
+    /// By owner, an owner's live lines by their place, then the retired ones by their ID.
+    pub fn less(_: void, left: Line, right: Line) bool {
+        const owners = std.mem.order(u8, left.owner, right.owner);
+        if (owners != .eq) return owners == .lt;
+        if (left.state != right.state) return left.state == .ok;
+        if (left.place != right.place) return left.place < right.place;
+        return left.id.less(right.id);
+    }
+};
+
+pub const Declaration = struct {
+    id: Id,
+    path: []const u8,
+    kind: Kind,
+    handle: []const u8,
+    state: State,
+
+    /// By path, a live one before the retired ones.
+    pub fn less(_: void, left: Declaration, right: Declaration) bool {
+        const paths = std.mem.order(u8, left.path, right.path);
+        if (paths != .eq) return paths == .lt;
+        if (left.state != right.state) return left.state == .ok;
+        return left.id.less(right.id);
+    }
+};
+
+pub const Lock = struct {
+    lines: []const Line = &.{},
+    declarations: []const Declaration = &.{},
+};
+
+pub const Error = Allocator.Error || error{
+    /// It breaks its schema or a rule of its own: the diagnostic says where and why.
+    LockInvalid,
+};
+
+/// The file as its schema has it. Its `sources` are for data overlays, which come later.
+const Written = struct {
+    lines: []const WrittenLine,
+    declarations: []const WrittenDeclaration,
+
+    const WrittenLine = struct {
+        id: []const u8,
+        owner: []const u8,
+        place: ?u32,
+        fingerprint: ?[]const u8,
+        state: State,
+        older: []const []const u8,
+        moved_from: ?[]const u8,
+    };
+
+    const WrittenDeclaration = struct {
+        id: []const u8,
+        path: []const u8,
+        kind: Kind,
+        handle: []const u8,
+        state: State,
+    };
+};
+
+/// Reads the lock file `source`, one without a merge conflict (`conflict_sides`).
+pub fn read(arena: Allocator, source: []const u8, diagnostic: *Diagnostic) Error!Lock {
+    var tables: Tables = undefined;
+    const parsed_schema = kreate_data.schema.parse(schema, .{
+        .declarations = &tables.declarations,
+        .members = &tables.members,
+        .types = &tables.types,
+    }, schema_path, true, diagnostic) catch unreachable;
+    const bounds: kreate_data.document.Bounds = .{
+        .bytes_max = limits.lock_file_bytes_max,
+        .entries_per_container_max = limits.lock_entries_max,
+    };
+    const nodes = try arena.alloc(kreate_data.document.Node, nodes_max(source));
+    const document = kreate_data.document.parse_within(
+        bounds,
+        source,
+        nodes,
+        path,
+        diagnostic,
+    ) catch |failure| switch (failure) {
+        error.DocumentInvalid => return error.LockInvalid,
+        error.NodeBufferFull => unreachable,
+    };
+    kreate_data.check(&document, &parsed_schema, path, diagnostic) catch
+        return error.LockInvalid;
+    const output_bytes = kreate_data.output_bytes_max(Written, &document);
+    const written = kreate_data.decode_checked(Written, .{
+        .document_path = path,
+        .document = &document,
+        .schema_path = schema_path,
+        .schema = &parsed_schema,
+    }, try arena.alloc(u8, @intCast(output_bytes)), diagnostic) catch |failure| switch (failure) {
+        // A place below 0.
+        error.DocumentInvalid => return error.LockInvalid,
+        else => unreachable,
+    };
+    const reading: Reading = .{ .arena = arena, .source = source, .diagnostic = diagnostic };
+    return .{
+        .lines = try reading.lines(written.lines),
+        .declarations = try reading.declarations(written.declarations),
+    };
+}
+
+/// The tables of the lock file's own schema, which the test below reads.
+const Tables = struct {
+    declarations: [16]kreate_data.schema.Declaration,
+    members: [48]kreate_data.schema.Member,
+    types: [64]kreate_data.schema.Type,
+};
+
+/// At least the nodes of `source`: each but the root follows one of these bytes.
+fn nodes_max(source: []const u8) usize {
+    var count: usize = 2;
+    for (source) |byte| {
+        count += switch (byte) {
+            '{', '[', '(', ',', '=', ':' => 1,
+            else => 0,
+        };
+    }
+    assert(count <= source.len + 2);
+    return count;
+}
+
+/// What the entries are worked out with.
+const Reading = struct {
+    arena: Allocator,
+    source: []const u8,
+    diagnostic: *Diagnostic,
+
+    fn lines(reading: *const Reading, written: []const Written.WrittenLine) Error![]const Line {
+        const list = try reading.arena.alloc(Line, written.len);
+        for (list, written) |*line, *from| {
+            const is_live = from.state == .ok;
+            if ((from.place != null) != is_live or (from.fingerprint != null) != is_live) {
+                return reading.fail(from.id, "has a place and a fingerprint, or is retired");
+            }
+            if (is_live and from.place.? == 0) {
+                return reading.fail(from.id, "has place 0: they count from 1");
+            }
+            const older = try reading.arena.alloc(u32, from.older.len);
+            for (older, from.older) |*fingerprint, text| {
+                fingerprint.* = try reading.fingerprint_of(from.id, text);
+            }
+            line.* = .{
+                .id = try reading.id_of(from.id),
+                .owner = from.owner,
+                .place = from.place orelse 0,
+                .fingerprint = if (from.fingerprint) |text|
+                    try reading.fingerprint_of(from.id, text)
+                else
+                    0,
+                .state = from.state,
+                .older = older,
+                .moved_from = from.moved_from,
+            };
+        }
+        return list;
+    }
+
+    fn declarations(
+        reading: *const Reading,
+        written: []const Written.WrittenDeclaration,
+    ) Error![]const Declaration {
+        const list = try reading.arena.alloc(Declaration, written.len);
+        for (list, written) |*declaration, *from| {
+            declaration.* = .{
+                .id = try reading.id_of(from.id),
+                .path = from.path,
+                .kind = from.kind,
+                .handle = from.handle,
+                .state = from.state,
+            };
+        }
+        return list;
+    }
+
+    fn id_of(reading: *const Reading, spelled: []const u8) error{LockInvalid}!Id {
+        return Id.of(spelled) orelse reading.fail(spelled, "is no line ID");
+    }
+
+    fn fingerprint_of(
+        reading: *const Reading,
+        id: []const u8,
+        text: []const u8,
+    ) error{LockInvalid}!u32 {
+        const is_hex = text.len == 8 and for (text) |digit| {
+            if (!std.ascii.isHex(digit)) break false;
+        } else true;
+        if (!is_hex) return reading.fail(id, "has a fingerprint that isn't eight hex digits");
+        return std.fmt.parseInt(u32, text, 16) catch unreachable;
+    }
+
+    /// `'K7Q2M' has place 0`, where the file first spells the ID.
+    fn fail(reading: *const Reading, id: []const u8, what: []const u8) error{LockInvalid} {
+        assert(what.len > 0);
+        const offset = std.mem.indexOf(u8, reading.source, id) orelse 0;
+        const shown = id[0..@min(id.len, 2 * Id.digits_count)];
+        reading.diagnostic.set(path, reading.source, @intCast(offset), "'{s}' {s}", .{
+            shown,
+            what,
+        });
+        return error.LockInvalid;
+    }
+};
+
+/// Writes `lock`, whose entries are sorted, as the file.
+pub fn write(lock: *const Lock, writer: *Writer) Writer.Error!void {
+    assert(std.sort.isSorted(Line, lock.lines, {}, Line.less));
+    assert(std.sort.isSorted(Declaration, lock.declarations, {}, Declaration.less));
+    try writer.writeAll(
+        \\// The story's line IDs (spec §10.2), written by `kreate lines`: never edit them.
+        \\.lines = [
+        \\
+    );
+    for (lock.lines) |*line| try write_line(line, writer);
+    try writer.writeAll("],\n.declarations = [\n");
+    for (lock.declarations) |*declaration| {
+        try writer.print("    .{{ .id = \"{s}\", .path = ", .{declaration.id.text()});
+        try write_string(declaration.path, writer);
+        try writer.print(", .kind = .{t}, .handle = ", .{declaration.kind});
+        try write_string(declaration.handle, writer);
+        try writer.print(", .state = .{t} }},\n", .{declaration.state});
+    }
+    try writer.writeAll("],\n.sources = [],\n");
+}
+
+fn write_line(line: *const Line, writer: *Writer) Writer.Error!void {
+    assert((line.place > 0) == (line.state == .ok));
+    try writer.print("    .{{ .id = \"{s}\", .owner = ", .{line.id.text()});
+    try write_string(line.owner, writer);
+    if (line.state == .ok) {
+        try writer.print(", .place = {d}, .fingerprint = \"{x:0>8}\"", .{
+            line.place,
+            line.fingerprint,
+        });
+    } else {
+        try writer.writeAll(", .place = null, .fingerprint = null");
+    }
+    try writer.print(", .state = .{t}, .older = [", .{line.state});
+    for (line.older, 0..) |fingerprint, index| {
+        if (index > 0) try writer.writeAll(", ");
+        try writer.print("\"{x:0>8}\"", .{fingerprint});
+    }
+    try writer.writeAll("], .moved_from = ");
+    if (line.moved_from) |owner| {
+        try write_string(owner, writer);
+    } else {
+        try writer.writeAll("null");
+    }
+    try writer.writeAll(" },\n");
+}
+
+/// A Ziggy string of UTF-8.
+fn write_string(text: []const u8, writer: *Writer) Writer.Error!void {
+    assert(std.unicode.utf8ValidateSlice(text));
+    try writer.writeByte('"');
+    for (text) |byte| {
+        switch (byte) {
+            '"', '\\' => try writer.print("\\{c}", .{byte}),
+            '\n' => try writer.writeAll("\\n"),
+            0...'\n' - 1, '\n' + 1...0x1f, 0x7f => try writer.print("\\x{x:0>2}", .{byte}),
+            else => try writer.writeByte(byte),
+        }
+    }
+    try writer.writeByte('"');
+}
+
+pub const ConflictError = Allocator.Error || error{
+    /// A conflict's marker is missing, or out of place.
+    ConflictBroken,
+};
+
+const Section = enum { both, ours, base, theirs };
+
+/// The two sides of a file git left conflicts in: each as its branch had it, where git
+/// merged the rest. Null for a file without one.
+pub fn conflict_sides(arena: Allocator, source: []const u8) ConflictError!?[2][]const u8 {
+    if (!has_conflict(source)) return null;
+    var ours: std.ArrayList(u8) = try .initCapacity(arena, source.len);
+    var theirs: std.ArrayList(u8) = try .initCapacity(arena, source.len);
+    var section: Section = .both;
+    var rest = source;
+    while (rest.len > 0) {
+        const end = std.mem.indexOfScalar(u8, rest, '\n');
+        const line = rest[0..if (end) |found| found + 1 else rest.len];
+        rest = rest[line.len..];
+        const next: ?Section = marker: {
+            if (is_marker(line, '<')) break :marker .ours;
+            if (is_marker(line, '|')) break :marker .base;
+            if (is_marker(line, '=')) break :marker .theirs;
+            if (is_marker(line, '>')) break :marker .both;
+            break :marker null;
+        };
+        if (next) |found| {
+            const follows = switch (found) {
+                .ours => section == .both,
+                .base => section == .ours,
+                .theirs => section == .ours or section == .base,
+                .both => section == .theirs,
+            };
+            if (!follows) return error.ConflictBroken;
+            section = found;
+            continue;
+        }
+        if (section == .both or section == .ours) ours.appendSliceAssumeCapacity(line);
+        if (section == .both or section == .theirs) theirs.appendSliceAssumeCapacity(line);
+    }
+    if (section != .both) return error.ConflictBroken;
+    return .{ ours.items, theirs.items };
+}
+
+/// Whether git left a conflict in `source`: an entry's line never starts so.
+pub fn has_conflict(source: []const u8) bool {
+    var lines = std.mem.splitScalar(u8, source, '\n');
+    while (lines.next()) |line| {
+        if (is_marker(line, '<') or is_marker(line, '>')) return true;
+    }
+    return false;
+}
+
+/// Git's marker: seven of `byte`, then a space and a name, or the line's end.
+fn is_marker(line: []const u8, byte: u8) bool {
+    const marker_bytes = 7;
+    if (line.len < marker_bytes) return false;
+    for (line[0..marker_bytes]) |found| if (found != byte) return false;
+    if (line.len == marker_bytes) return true;
+    return switch (line[marker_bytes]) {
+        ' ', '\n', '\r' => true,
+        else => false,
+    };
+}
