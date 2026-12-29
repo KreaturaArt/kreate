@@ -300,16 +300,18 @@ fn check_areas(checking: *const Checking, unit: *const Unit, line: Line) void {
     }
 }
 
-/// One line per event and key in a folder, or in a character (§4.11.3): `line` against the
-/// lines `before` it.
+/// One line per event and key in a level, in a character, or for a prop in the story
+/// (§4.11.3): `line` against the lines `before` it, as only one would ever answer.
 fn check_duplicate(checking: *const Checking, before: []const Line, line: Line) void {
     const tree = checking.tree;
     const own = tree.declarations[line.declaration];
     for (before) |other| {
         const declaration = tree.declarations[other.declaration];
-        if (declaration.folder != own.folder or declaration.scope != own.scope) continue;
-        if (other.event != line.event) continue;
+        if (declaration.scope != own.scope or other.event != line.event) continue;
         if (!same(other.key, line.key) or !same(other.key_item, line.key_item)) continue;
+        // A prop's lines apply whatever level is loaded (§8.9.3).
+        const levels_apart = tree.level_of(declaration.folder) != tree.level_of(own.folder);
+        if (levels_apart and kind_of(checking, line.key) != .prop) continue;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         const path = checking.imported.listing.files[declaration.file].path;

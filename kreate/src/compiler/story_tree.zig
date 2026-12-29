@@ -128,6 +128,20 @@ pub const Tree = struct {
         return @fromBackingInt(@intCast(folder));
     }
 
+    /// The level `folder` is in (§8.9): the subfolder of the root that holds it, or the
+    /// root, 0.
+    pub fn level_of(tree: *const Tree, folder: u32) u32 {
+        assert(folder < tree.folders.len);
+        var current = folder;
+        for (0..limits.folder_depth_max + 1) |_| {
+            if (current == 0) return 0;
+            const parent = tree.folders[current].parent;
+            if (parent == 0) return current;
+            current = parent;
+        }
+        unreachable;
+    }
+
     pub fn declaration_namespace(tree: *const Tree, declaration: u32) Namespace {
         assert(declaration < tree.declarations.len);
         return @fromBackingInt(@intCast(@as(u32, @intCast(tree.folders.len)) + declaration));

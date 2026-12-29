@@ -95,6 +95,26 @@ test "§4.11.2: a folder's line names another level's character, and the root's 
     );
 }
 
+test "§4.11.3: one line per event and key in a level's folders, and for a prop in the story" {
+    const show = "area show\n    cue c\n        | Show.\n    end cue\nend area\n";
+    const more = "area more\n    cue c\n        | More.\n    end cue\nend area\n";
+    try expect_diagnostics(&.{
+        // The root's line answers when the level has none, so it doesn't repeat.
+        .{ .path = "story.krt", .bytes = "enum Moment: .fireworks\n" ++
+            "on happen(.fireworks): a\n" ++ areas },
+        .{ .path = "fair/fair.krt", .bytes = "actor gate \"FairGate\"\n" ++
+            "on happen(.fireworks): show\non enter(gate): show\non use(gate): show\n" ++ show },
+        .{ .path = "fair/stalls/stalls.krt", .bytes = "on happen(.fireworks): more\n" ++
+            "on use(gate, .fireworks): more\n" ++ more },
+        .{ .path = "market/market.krt", .bytes = "on happen(.fireworks): show\n" ++
+            "on enter(fair.gate): show\n" ++ show },
+    },
+        \\fair/stalls/stalls.krt:1:4: one line per event and key: this one repeats (fair/fair.krt:2)
+        \\market/market.krt:2:4: one line per event and key: this one repeats (fair/fair.krt:3)
+        \\
+    );
+}
+
 test "§4.11.3–4: one line per event and key, each area once, barks apart" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes = "" ++

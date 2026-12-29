@@ -947,7 +947,9 @@ priority order (§8.7).
    (`(.fireworks)`), or a character declared in another level (`(harbour.pip)`, §8.9). A
    folder-scope line naming a character of the same folder is an error ("write it in character
    wren"). At the root, a line naming a character is an error.
-3. One line per event and key per folder. At most 16 areas per line, each once.
+3. One line per event and key per character and per level, a level folder with its subfolders or
+   the root's own files; for a prop, whose lines apply in every level (§8.9.3), one in the whole
+   story. At most 16 areas per line, each once.
 4. An `on` line names only bark areas or only other areas.
 
 ---
@@ -3066,6 +3068,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     `needs` out again for a menu that waits could offer the options of a side cue whose text was
     never shown, or take back those of one whose text was. An option's own `needs` are still worked
     out again (§8.8.7).
+53. Decided on 2026-12-29 by the maintainer, before writing the actor events: a level's folders
+    together have one `on` line per event and key, and the story one per event and key of a prop
+    (§4.11.3). Of two only one could ever answer, so the second is a link error.
 
 ---
 

@@ -330,7 +330,7 @@ fn best_line(story: *const Story, item: u32, level: u32) u32 {
         const declaration = tree.declarations[line.declaration.to_int()];
         // A character's line answers its actor's events.
         if (declaration.scope != none) continue;
-        if (level_of(tree, declaration.folder) != level) continue;
+        if (tree.level_of(declaration.folder) != level) continue;
         best = @intCast(record);
         best_rank = rank;
     }
@@ -352,16 +352,4 @@ fn line_rank(story: *const Story, line: Answer, item: u32) u32 {
         .@"enum" => if (key.index == linked.tree.declarations[item].scope) 2 else 0,
         else => 0,
     };
-}
-
-/// The level a folder is in: the subfolder of the root that holds it, or the root, 0.
-fn level_of(tree: *const Tree, folder: u32) u32 {
-    var current = folder;
-    for (0..limits.folder_depth_max + 1) |_| {
-        if (current == 0) return 0;
-        const parent = tree.folders[current].parent;
-        if (parent == 0) return current;
-        current = parent;
-    }
-    unreachable;
 }
