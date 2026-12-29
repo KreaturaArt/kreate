@@ -4,6 +4,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
+const limits = @import("core").limits;
 const memory_carver = @import("memory_carver.zig");
 const story_files = @import("story_files.zig");
 const story_import = @import("story_import.zig");
@@ -193,7 +194,15 @@ fn write_units(
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const files = imported.listing.files;
-    const units = try translation_units.collect(arena_state.allocator(), files, story);
+    const arena = arena_state.allocator();
+    const units_max = limits.translation_units_max;
+    const units = try translation_units.collect(arena, files, story, units_max);
+    // A limit of one unit fewer refuses the story.
+    if (units.list.len > 0) {
+        const fewer: u32 = @intCast(units.list.len - 1);
+        const refused = translation_units.collect(arena, files, story, fewer);
+        try testing.expectError(error.TooManyUnits, refused);
+    }
     try translation_units.write(&units, writer);
 }
 

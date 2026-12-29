@@ -163,6 +163,7 @@ test "§10.4: a line's length limit, its notes, and those of its cue and its spe
         \\    Wren
         \\    note She sells spices.
         \\    at most 8
+        \\character wren "" at story.krt:11:11
         \\
     );
 }
@@ -366,6 +367,54 @@ test "§3.7: a tool file's own marked fields are units, and the manifest limits 
         \\    A ferry.
         \\    note For the shop's page.
         \\    at most 80
+        \\character harbour.wren "" at harbour/wren.krt:1:11
+        \\
+    );
+}
+
+test "§10.2.5: the characters, the props and the items the game sends" {
+    try expect_units(&.{
+        .{ .path = "story.krt", .bytes =
+        \\enum Moment: .dawn, .dusk
+        \\enum Weather: .rain, .sun
+        \\enum Side: .left, .right
+        \\on happen(.dawn): pier
+        \\on happen(.Weather): pier
+        \\on happen(.knock): pier
+        \\on enter(gate): pier
+        \\actor gate "MarketGate"
+        \\area pier
+        \\end area
+        \\
+        },
+        .{ .path = "game.ziggy-schema", .bytes =
+        \\$ = Game
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Signal { knock, ring }
+        \\}
+        \\
+        },
+        .{ .path = "market/wren.krt", .bytes =
+        \\character wren
+        \\    |
+        \\    actor "Wren"
+        \\end character
+        \\character ada
+        \\    | Ada
+        \\end character
+        \\
+        },
+    },
+        \\market.ada · name 1 of 1 · 47093231 at market/wren.krt:6:5
+        \\    Ada
+        \\prop gate "MarketGate" at story.krt:8:7
+        \\item item.Moment.dawn "dawn" at story.krt:1:14
+        \\item item.Moment.dusk "dusk" at story.krt:1:21
+        \\item item.Weather.rain "rain" at story.krt:2:15
+        \\item item.Weather.sun "sun" at story.krt:2:22
+        \\character market.ada "" at market/wren.krt:5:11
+        \\character market.wren "Wren" at market/wren.krt:1:11
         \\
     );
 }

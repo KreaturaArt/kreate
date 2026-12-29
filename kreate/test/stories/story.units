@@ -783,3 +783,16 @@ market.wren_stall.hello · text 3 of 3 · 4fb6710b at market/market.krt:146:17
     unless sided == .wren
     unless sided == .oskar
     the cue plays once a visit
+character fair.ada "Ada" at fair/fair.krt:194:11
+prop fair.board "NoticeBoard" at fair/fair.krt:26:7
+character fair.coll "Coll" at fair/fair.krt:275:11
+character fair.fenn "Fenn" at fair/fair.krt:82:11
+prop fair.gate "FairGate" at fair/fair.krt:25:7
+character fair.tam "Tam" at fair/fair.krt:226:11
+character harbour.mara "Mara" at harbour/harbour.krt:19:11
+character harbour.pip "Pip" at harbour/pip.krt:28:11
+item item.Moment.fireworks "fireworks" at fair/fair.krt:15:14
+prop market.gate "MarketGate" at market/market.krt:30:7
+character market.hilde "Hilde" at market/market.krt:258:11
+character market.oskar "Oskar" at market/market.krt:192:11
+character market.wren "Wren" at market/market.krt:129:11

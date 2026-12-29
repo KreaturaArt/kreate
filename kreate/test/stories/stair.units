@@ -201,3 +201,5 @@ shallows.wager_pit.pit · title 6 of 6 · 10f27c0f at shallows/shallows.krt:85:8
     Walk past
     at most 48
     the cue plays once a visit
+character morrow "Morrow" at story.krt:74:11
+character shallows.brute "Brute" at shallows/shallows.krt:95:11

@@ -58,3 +58,5 @@ wren.aside · text 1 of 1 · f31cd4ea at 00_showcase.krt:37:15
     speaker wren, Wren
     speaker's note Sharp and quick; she sells spices.
     the cue plays at another cue's side, again and again
+prop gate "MarketGate" at 00_showcase.krt:27:7
+character wren "Wren" at 00_showcase.krt:30:11

@@ -17,10 +17,12 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
+const limits = @import("core").limits;
 const story_files = @import("story_files.zig");
 const story_linked = @import("story_linked.zig");
 const story_cue_table = @import("story_cue_table.zig");
 const story_tree = @import("story_tree.zig");
+const translation_declarations = @import("translation_declarations.zig");
 const translation_data = @import("translation_data.zig");
 const translation_scripts = @import("translation_scripts.zig");
 
@@ -103,6 +105,7 @@ pub const Units = struct {
     list: []const Unit,
     /// Each character's name line, a place in `list`, by its record; `none` for an empty one.
     character_units: []const u32,
+    declarations: []const translation_declarations.Declaration,
 
     /// The name line of the character of record `character`, or null for an empty one.
     pub fn character_name(units: *const Units, character: u32) ?*const Unit {
@@ -123,21 +126,38 @@ pub fn fingerprint_of(forms: []const []const u8) u32 {
     return @truncate(hasher.final());
 }
 
-/// The units of `linked`, which was linked from `files`, sorted by path.
+pub const Error = Allocator.Error || error{TooManyUnits};
+
+/// What a tool says of a story with `error.TooManyUnits` (spec §13.1).
+pub const too_many_message = std.fmt.comptimePrint(
+    "a story holds at most {d} translation units",
+    .{limits.translation_units_max},
+);
+
+/// The units of `linked`, which was linked from `files`, sorted by path. A story has at most
+/// `units_max`: `limits.translation_units_max`, but in a test.
 pub fn collect(
     arena: Allocator,
     files: []const File,
     linked: *const Linked,
-) Allocator.Error!Units {
+    units_max: u32,
+) Error!Units {
     assert(files.len == linked.files.len);
+    assert(units_max <= limits.translation_units_max);
     var list: std.ArrayList(Unit) = .empty;
     const option_length_max = try translation_data.collect(arena, files, linked, &list);
     try translation_scripts.collect(arena, files, linked, option_length_max, &list);
+    if (list.items.len > units_max) return error.TooManyUnits;
     std.mem.sort(Unit, list.items, {}, unit_less);
     place_units(list.items);
     const character_units = try arena.alloc(u32, linked.tables.characters.len);
     find_names(linked, list.items, character_units);
-    return .{ .linked = linked, .list = list.items, .character_units = character_units };
+    return .{
+        .linked = linked,
+        .list = list.items,
+        .character_units = character_units,
+        .declarations = try translation_declarations.collect(arena, linked),
+    };
 }
 
 fn unit_less(_: void, left: Unit, right: Unit) bool {
@@ -178,9 +198,18 @@ fn find_names(linked: *const Linked, units: []const Unit, character_units: []u32
     }
 }
 
-/// The units as text, for goldens: a line for each, then one for each thing it carries.
+/// The units as text, for goldens: a line for each, then one for each thing it carries; and
+/// the declarations, a line each.
 pub fn write(units: *const Units, writer: *Writer) Writer.Error!void {
     for (units.list) |*unit| try write_unit(units, unit, writer);
+    for (units.declarations) |declaration| {
+        try writer.print("{t} {s} \"{s}\"", .{
+            declaration.kind,
+            declaration.path,
+            declaration.handle,
+        });
+        try story_cue_table.write_place(units.linked, writer, declaration.at);
+    }
 }
 
 fn write_unit(units: *const Units, unit: *const Unit, writer: *Writer) Writer.Error!void {

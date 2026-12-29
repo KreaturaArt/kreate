@@ -79,6 +79,8 @@ pub const data_nesting_max: u32 = 32;
 pub const languages_max: u32 = 64;
 /// Data overlays per language (§10.1.7).
 pub const data_overlays_per_language_max: u32 = 256;
+/// Translation units per story (§10.2): its lines, titles, names, and marked tags and data.
+pub const translation_units_max: u32 = 262_144;
 /// Cast members (§3.7.2).
 pub const cast_members_max: u32 = 256;
 /// Tones per cast member (§3.7.2).

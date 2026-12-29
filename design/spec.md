@@ -1883,12 +1883,14 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
 4. The lines of an unnamed option belong to its cue, also inside an `ask`, and also when the
    `ask` stands in a named option's rows.
-5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum:
-   ID, path, kind, handle (or the item name the game sends). The tools compare handles with
-   the last run's entries, so a changed handle is reported against the scenes that still use
-   it. An item of a Ziggy enum has no entry: the game reads its name from the same schema.
-   Built-in events have no entries. For every data file that has a language overlay, it keeps
-   a fingerprint per source entry (`sources`), which marks grammar units fuzzy (§10.1.7).
+5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum
+   (an enum that an `on happen` line names, or an item of): ID, path (an item's is
+   `item.Moment.fireworks`), kind, handle (or the item name the game sends). The tools
+   compare handles with the last run's entries, so a changed handle is reported against the
+   scenes that still use it. An item of a Ziggy enum has no entry: the game reads its name
+   from the same schema. Built-in events have no entries. For every data file that has a
+   language overlay, it keeps a fingerprint per source entry (`sources`), which marks grammar
+   units fuzzy (§10.1.7).
 6. `kreate lines` must run before every commit that touches text. It prints what it did
    (`K7Q2M changed · KX4R2 new · K1X9Z retired`), and a second run changes nothing. An edit can be
    marked as needing no new translation (`kreate lines --minor K7Q2M`): the entry keeps the
@@ -2479,6 +2481,7 @@ error, at compile or link time where it can be known.
 | Picks per story | 2^31 − 1 |
 | Data files per story; data file size; nesting of data values | 256; 1 MiB; 32 |
 | Languages; data overlays per language | 64; 256 |
+| Translation units per story (§10.2.1), checked by the translation tools | 262 144 |
 | Cast members; tones per member; tag keys | 256; 16; 256 |
 | Entries per data map or array | 4096 |
 | Slots per text template; rendered text template | 32; 1024 bytes |
