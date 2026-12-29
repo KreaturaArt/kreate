@@ -117,6 +117,7 @@ test "§10.4: a line's length limit, its notes, and those of its cue and its spe
         \\    # length_max: 24
         \\    /// It carries.
         \\    # length_max: 20
+        \\    |
         \\    | A line \/ a slash\
         \\end cue
         \\end area
@@ -136,6 +137,7 @@ test "§10.4: a line's length limit, its notes, and those of its cue and its spe
     },
         \\the story · tag 1 of 1 · b5708277 at story.krt:2:1
         \\    A { if 1 < 2: long / short } day
+        \\    note The story's name.
         \\    header's note A story for a test.
         \\    header's note It has one cue.
         \\    at most 30
@@ -149,7 +151,7 @@ test "§10.4: a line's length limit, its notes, and those of its cue and its spe
         \\    header's note It rains.
         \\    at most 20
         \\    the cue plays again and again
-        \\pier.ferry · text 2 of 2 · bb0c812b at story.krt:26:5
+        \\pier.ferry · text 2 of 2 · bb0c812b at story.krt:27:5
         \\    A line \/ a slash\
         \\    header's note At dusk.
         \\    header's note It rains.
@@ -211,4 +213,159 @@ test "§10.2.3: a declaration that moves to another file of its folder changes n
     const after = try units_without_places(fair ++ pier, wren, &buffers[1]);
     try testing.expectEqualStrings(before, after);
     try testing.expect(std.mem.indexOf(u8, before, "market.pier.ferry · title 2 of 2") != null);
+}
+
+test "§3.6.7: the data's texts and plurals, by the entry that holds them" {
+    try expect_units(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "map/events.ziggy", .bytes =
+        \\{
+        \\    "ferry": .{ .title = "The Ferry", .counted = ["ferry", "ferries"], .hint = null },
+        \\    "old mill\n": .{
+        \\        .title = "A \"mill\"",
+        \\        .counted = [],
+        \\        .hint = \\It turns.
+        \\            \\Slowly.
+        \\        ,
+        \\        .endings = [
+        \\            .{ .text = "You left.", .next = .end },
+        \\            .{ .text = "You stayed.", .next = .again(.{ .text = "It turned." }) },
+        \\        ],
+        \\        .place = .{ .name = "" },
+        \\    },
+        \\}
+        \\
+        },
+        .{ .path = "map/events.ziggy-schema", .bytes =
+        \\$ = {:}Event
+        \\struct Event {
+        \\    /// kreate: text 16
+        \\    /// The event's name,
+        \\    /// on the map.
+        \\    title: bytes,
+        \\    /// kreate: plural
+        \\    counted: []bytes,
+        \\    /// kreate: text
+        \\    hint: ?bytes,
+        \\    endings: ?[]Ending,
+        \\    place: ?Place,
+        \\    struct Ending {
+        \\        /// kreate: text
+        \\        text: bytes,
+        \\        next: Next,
+        \\        union Next { end, again: Again }
+        \\    }
+        \\    struct Again {
+        \\        /// kreate: text
+        \\        text: bytes,
+        \\    }
+        \\    struct Place {
+        \\        /// kreate: text
+        \\        name: bytes,
+        \\    }
+        \\}
+        \\
+        },
+    },
+        \\map.events.@"old mill\n" · data 1 of 2 · 158d3d68 · title at map/events.ziggy:4:18
+        \\    A "mill"
+        \\    note The event's name,
+        \\    note on the map.
+        \\    at most 16
+        \\map.events.@"old mill\n" · data 2 of 2 · 8fcf7aca · hint at map/events.ziggy:6:17
+        \\    It turns.
+        \\    Slowly.
+        \\map.events.@"old mill\n".endings · data 1 of 3 · e735879a · text at map/events.ziggy:10:24
+        \\    You left.
+        \\map.events.@"old mill\n".endings · data 2 of 3 · e21358f7 · text at map/events.ziggy:11:24
+        \\    You stayed.
+        \\map.events.@"old mill\n".endings · data 3 of 3 · 1e948f77 · text at map/events.ziggy:11:65
+        \\    It turned.
+        \\map.events.ferry · data 1 of 2 · 4386f8db · title at map/events.ziggy:2:26
+        \\    The Ferry
+        \\    note The event's name,
+        \\    note on the map.
+        \\    at most 16
+        \\map.events.ferry · plural 2 of 2 · 71d6ffd5 · counted at map/events.ziggy:2:50
+        \\    ferry
+        \\    ferries
+        \\
+    );
+}
+
+test "§3.7: a tool file's own marked fields are units, and the manifest limits every title" {
+    try expect_units(&.{
+        .{ .path = "story.krt", .bytes =
+        \\area pier
+        \\cue ferry
+        \\    harbour.wren: | A ferry.
+        \\    do ? Leave
+        \\        # length_max: 9
+        \\    do ? Stay
+        \\        # length_max: 20
+        \\end cue
+        \\end area
+        \\
+        },
+        .{ .path = "harbour/wren.krt", .bytes = wren },
+        .{ .path = "story.ziggy", .bytes =
+        \\.start = "pier",
+        \\.languages = ["en"],
+        \\.option_length_max = 12,
+        \\.blurb = "A ferry.",
+        \\
+        },
+        .{ .path = "story.ziggy-schema", .bytes =
+        \\$ = Story
+        \\struct Story {
+        \\    /// kreate: area
+        \\    start: ?bytes,
+        \\    languages: []bytes,
+        \\    option_length_max: ?int,
+        \\    /// kreate: text 80
+        \\    /// For the shop's page.
+        \\    blurb: bytes,
+        \\}
+        \\
+        },
+        .{ .path = "cast.ziggy", .bytes =
+        \\{ "harbour.wren": .{ .tones = [], .plate = "Wren, spices" } }
+        \\
+        },
+        .{ .path = "cast.ziggy-schema", .bytes =
+        \\/// kreate: character
+        \\$ = {:}Member
+        \\struct Member {
+        \\    portrait: ?bytes,
+        \\    color: ?bytes,
+        \\    voice: ?bytes,
+        \\    tones: []bytes,
+        \\    /// kreate: text
+        \\    plate: bytes,
+        \\}
+        \\
+        },
+    },
+        \\cast.@"harbour.wren" · data 1 of 1 · c695b902 · plate at cast.ziggy:1:44
+        \\    Wren, spices
+        \\harbour.wren · name 1 of 1 · f6743b93 at harbour/wren.krt:2:5
+        \\    Wren
+        \\pier.ferry · text 1 of 3 · 075e4692 at story.krt:3:19
+        \\    A ferry.
+        \\    speaker harbour.wren, Wren
+        \\    the cue plays once a visit
+        \\pier.ferry · title 2 of 3 · fa996fd0 at story.krt:4:8
+        \\    Leave
+        \\    at most 9
+        \\    the cue plays once a visit
+        \\pier.ferry · title 3 of 3 · 936db0a9 at story.krt:6:8
+        \\    Stay
+        \\    at most 12
+        \\    the cue plays once a visit
+        \\story · data 1 of 1 · 075e4692 · blurb at story.ziggy:4:10
+        \\    A ferry.
+        \\    note For the shop's page.
+        \\    at most 80
+        \\
+    );
 }

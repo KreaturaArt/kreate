@@ -143,6 +143,7 @@ test {
     _ = @import("story_starting.zig");
     _ = @import("story_starting_test.zig");
     _ = translation_units;
+    _ = @import("translation_data.zig");
     _ = @import("translation_scripts.zig");
     _ = @import("translation_units_test.zig");
 }

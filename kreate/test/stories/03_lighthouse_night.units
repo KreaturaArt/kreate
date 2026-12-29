@@ -253,3 +253,15 @@ list_people · text 3 of 3 · 24ee413a at 03_lighthouse_night.krt:87:11
     {@lowest(people)}, {list_people(people - @lowest(people))}
     unless @count(people) == 1
     unless @count(people) == 2
+rooms.gallery · data 1 of 1 · 445cc2c6 · name at rooms.ziggy:5:23
+    gallery
+    note The room's name after "the": "Go up to the lamp room".
+rooms.kitchen · data 1 of 1 · 96e59412 · name at rooms.ziggy:2:23
+    kitchen
+    note The room's name after "the": "Go up to the lamp room".
+rooms.lamp_room · data 1 of 1 · 8e73bd5b · name at rooms.ziggy:4:25
+    lamp room
+    note The room's name after "the": "Go up to the lamp room".
+rooms.stairs · data 1 of 1 · 597907b6 · name at rooms.ziggy:3:22
+    stairwell
+    note The room's name after "the": "Go up to the lamp room".

@@ -18,6 +18,7 @@ const story_linked = @import("story_linked.zig");
 const story_state_keys = @import("story_state_keys.zig");
 const story_tags = @import("story_tags.zig");
 const translation_units = @import("translation_units.zig");
+const notes_of_field = @import("translation_data.zig").notes_of;
 
 const Ast = ast.Ast;
 const NodeIndex = ast.NodeIndex;
@@ -35,11 +36,13 @@ const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
 /// The key of the tag that limits a line's length (spec §10.1.8).
 const length_key = "length_max";
 
-/// Adds each unit of the scripts of `linked` to `list`, script by script.
+/// Adds each unit of the scripts of `linked` to `list`, script by script. The manifest limits
+/// every option title to `option_length_max`, or 0 for no limit.
 pub fn collect(
     arena: Allocator,
     files: []const File,
     linked: *const Linked,
+    option_length_max: u32,
     list: *std.ArrayList(Unit),
 ) Allocator.Error!void {
     var source_bytes: u32 = 0;
@@ -66,6 +69,7 @@ pub fn collect(
             .declarations_start = first,
             .declarations_end = declaration,
             .cue_records = cue_records,
+            .option_length_max = option_length_max,
         });
         const messages = linked.tables.messages;
         const positions_end = unit.positions.start + unit.positions.count;
@@ -112,6 +116,7 @@ const Parts = struct {
     declarations_end: u32,
     /// Each declaration's cue, or `none`.
     cue_records: []const u32,
+    option_length_max: u32,
 };
 
 /// One script, parsed.
@@ -161,7 +166,7 @@ const Script = struct {
         };
     }
 
-    /// The unit of message `record`, or null for a tag that isn't translated.
+    /// The unit of message `record`, or null for an empty one, or a tag that isn't translated.
     fn unit_of(script: *const Script, record: u32) Allocator.Error!?Unit {
         const linked = script.linked;
         const message = linked.tables.messages[record];
@@ -169,6 +174,7 @@ const Script = struct {
         const node = script.line_at(position.offset);
         const written = script.line_text_of(node);
         var source = written;
+        var notes = try script.notes_of(message);
         var length_max: u32 = 0;
         const parent = script.parents[node];
         const kind: translation_units.Kind = switch (message.kind_of()) {
@@ -178,17 +184,21 @@ const Script = struct {
                 const schema = if (linked.documents.tag_schema) |*found| found else return null;
                 const field = story_tags.translated_field(schema, written) orelse return null;
                 length_max = schema.members[field].marker.limit;
+                notes = try notes_of_field(script.arena, schema, schema.members[field].doc);
                 source = value_of_tag(written);
                 break :kind .tag;
             },
         };
+        if (source.len == 0) return null;
         if (kind != .tag) length_max = script.length_max_of(parent, node);
         const surroundings = try script.surroundings_of(node);
+        const forms = try script.arena.alloc([]const u8, 1);
+        forms[0] = try script.arena.dupe(u8, source);
         return .{
             .owner = try script.owner_path(surroundings.owner),
             .kind = kind,
-            .source = try script.arena.dupe(u8, source),
-            .fingerprint = translation_units.fingerprint_of(source),
+            .forms = forms,
+            .fingerprint = translation_units.fingerprint_of(forms),
             .at = .{
                 .file = script.parts.file,
                 .line = position.line,
@@ -197,7 +207,7 @@ const Script = struct {
             .message = record,
             .speaker = script.speaker_of(message),
             .tone = linked.tree.strings.get(message.tone),
-            .notes = try script.notes_of(message),
+            .notes = notes,
             .header_notes = surroundings.header_notes,
             .conditions = surroundings.conditions,
             .length_max = length_max,
@@ -239,9 +249,11 @@ const Script = struct {
         return std.mem.trim(u8, script.tree.token_text(token)[1..], " ");
     }
 
-    /// The least of the limits the tags of the line at `node` set, or 0.
+    /// The least of the limits the tags of the line at `node` set, and the manifest's for a
+    /// title, or 0.
     fn length_max_of(script: *const Script, parent: NodeIndex, node: NodeIndex) u32 {
-        var length_max: u32 = 0;
+        const is_title = script.tree.node_tags[node] == .prompt;
+        var length_max = if (is_title) script.parts.option_length_max else 0;
         const after = unit_messages.following(&script.tree, parent, node)[1..];
         for (after) |item| {
             switch (script.tree.node_tags[item]) {

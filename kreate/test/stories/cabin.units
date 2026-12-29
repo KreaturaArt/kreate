@@ -1,7 +1,52 @@
 the story · tag 1 of 1 · 7bbaf431 at story.krt:34:1
     The Cabin Table
+    note The story's title, a story tag. Translated.
 card_count · text 1 of 1 · fbb7f48b at story.krt:63:32
     {n} {@plural_of(n, @field(cards, kind, "plural"))}
+cards.adder · data 1 of 3 · 8cfa3a6c · name at cards.ziggy:14:13
+    Adder
+    note The name printed on the card's banner, 16 code points at most.
+    at most 16
+cards.adder · data 2 of 3 · e56e1a2b · flavor at cards.ziggy:15:15
+    Patient. Then not.
+    note One line under the picture, in the Keeper's voice.
+cards.adder · plural 3 of 3 · 5d47cf1d · plural at cards.ziggy:16:15
+    adder
+    adders
+    note The card counted inside a sentence, one and other: "1 hare", "2 hares".
+cards.hare · data 1 of 3 · b139902c · name at cards.ziggy:24:13
+    Hare
+    note The name printed on the card's banner, 16 code points at most.
+    at most 16
+cards.hare · data 2 of 3 · 3b94f0b2 · flavor at cards.ziggy:25:15
+    Gone before you count it.
+    note One line under the picture, in the Keeper's voice.
+cards.hare · plural 3 of 3 · 490bce90 · plural at cards.ziggy:26:15
+    hare
+    hares
+    note The card counted inside a sentence, one and other: "1 hare", "2 hares".
+cards.moth · data 1 of 3 · 6fb62a0f · name at cards.ziggy:4:13
+    Wick
+    note The name printed on the card's banner, 16 code points at most.
+    at most 16
+cards.moth · data 2 of 3 · 499d7687 · flavor at cards.ziggy:5:15
+    It loves the candle more than it fears it.
+    note One line under the picture, in the Keeper's voice.
+cards.moth · plural 3 of 3 · 0da57fb6 · plural at cards.ziggy:6:15
+    Wick
+    Wicks
+    note The card counted inside a sentence, one and other: "1 hare", "2 hares".
+cards.raven · data 1 of 3 · 4299489e · name at cards.ziggy:34:13
+    Raven
+    note The name printed on the card's banner, 16 code points at most.
+    at most 16
+cards.raven · data 2 of 3 · 17acc850 · flavor at cards.ziggy:35:15
+    It keeps what the others drop.
+    note One line under the picture, in the Keeper's voice.
+cards.raven · plural 3 of 3 · 7da87662 · plural at cards.ziggy:36:15
+    raven
+    ravens
+    note The card counted inside a sentence, one and other: "1 hare", "2 hares".
 keeper · name 1 of 1 · e38e6f5a at story.krt:71:5
     The Keeper
     note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a

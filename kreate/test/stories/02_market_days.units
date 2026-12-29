@@ -121,6 +121,24 @@ evening.tally · text 8 of 8 · d4760653 at 02_market_days.krt:272:15
     I bought more spices from the wholesaler.
     if sells_spice and stock < 3
     the cue plays once a visit
+market.customers.lady_ash · data 1 of 1 · 4a622506 · name at market.ziggy:12:28
+    Lady Ash
+    note The customer's name at the start of a sentence: "Ned the sailor paid".
+market.customers.ned · data 1 of 1 · 930da975 · name at market.ziggy:10:23
+    Ned the sailor
+    note The customer's name at the start of a sentence: "Ned the sailor paid".
+market.customers.nobody · data 1 of 1 · 82b4b2d8 · name at market.ziggy:9:26
+    nobody
+    note The customer's name at the start of a sentence: "Ned the sailor paid".
+market.customers.pip · data 1 of 1 · 071e4e76 · name at market.ziggy:11:23
+    Pip
+    note The customer's name at the start of a sentence: "Ned the sailor paid".
+market.spices.pepper · data 1 of 1 · 79586703 · name at market.ziggy:5:26
+    pepper
+    note The spice's name inside a sentence: "Sell the saffron for 8".
+market.spices.saffron · data 1 of 1 · 78286e23 · name at market.ziggy:6:27
+    saffron
+    note The spice's name inside a sentence: "Sell the saffron for 8".
 morning.bell · text 1 of 8 · d9793aef at 02_market_days.krt:139:5
     The church bell rang {if day > 1: again}.
     the cue plays once a visit

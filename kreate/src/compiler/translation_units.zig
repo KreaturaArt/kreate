@@ -1,7 +1,9 @@
 //! The translation units of a linked story (spec §10.1, §10.2.1, §10.4, M6.2): what `kreate
 //! lines`, the catalogs and the language packs start from. A unit is a piece of text a
 //! translation replaces: a text line, spoken or not, an option's title, a character's name
-//! line, or the text of a tag whose key is marked `kreate: text`.
+//! line, the text of a tag whose key is marked `kreate: text`, or a field of the data marked
+//! `kreate: text` or `kreate: plural` (translation_data.zig). An empty text is no unit: there
+//! is nothing to translate.
 //!
 //! The linked story has every line as pieces; its text as written, and the conditions it
 //! shows under, stand only in the sources. So the walk reads the story's scripts again
@@ -19,6 +21,7 @@ const story_files = @import("story_files.zig");
 const story_linked = @import("story_linked.zig");
 const story_cue_table = @import("story_cue_table.zig");
 const story_tree = @import("story_tree.zig");
+const translation_data = @import("translation_data.zig");
 const translation_scripts = @import("translation_scripts.zig");
 
 const File = story_files.File;
@@ -36,6 +39,10 @@ pub const Kind = enum {
     name,
     /// The text after a tag's key.
     tag,
+    /// A data field marked `kreate: text`: literal text, without inline logic.
+    data,
+    /// A data field marked `kreate: plural`: the source language's forms.
+    plural,
 };
 
 /// Something that decides whether a line shows, as written, its spaces and lines made one
@@ -61,22 +68,26 @@ pub const Condition = struct {
 
 pub const Unit = struct {
     /// The path of the cue, named option, character, function or routine that holds it, or
-    /// "" for the story's own tags.
+    /// of the struct, map entry or array of a data file, or "" for the story's own tags.
     owner: []const u8,
     /// Its place among the owner's units, from 1, and how many they are.
     place: u32 = 0,
     owner_units: u32 = 0,
     kind: Kind,
-    /// Its text as written.
-    source: []const u8,
+    /// A data unit's field, else "".
+    field: []const u8 = "",
+    /// Its text: a line's as written, a data field's as Ziggy reads it. A plural's forms, in
+    /// CLDR's order, and one text for any other kind.
+    forms: []const []const u8,
     fingerprint: u32,
     at: Place,
-    /// Its record in the linked story's messages.
-    message: u32,
+    /// Its record in the linked story's messages, or `none` for data.
+    message: u32 = none,
     /// The character that speaks it, a record, or `none`.
     speaker: u32 = none,
     tone: []const u8 = "",
-    /// The writer's notes on the line itself, and on its cue's or routine's header.
+    /// The writer's notes on the line itself, or its field's doc comment, and the notes on its
+    /// cue's or routine's header.
     notes: []const []const u8 = &.{},
     header_notes: []const []const u8 = &.{},
     /// From the outermost to the innermost.
@@ -90,14 +101,26 @@ pub const Unit = struct {
 pub const Units = struct {
     linked: *const Linked,
     list: []const Unit,
-    /// Each character's name line, a place in `list`, by its record.
+    /// Each character's name line, a place in `list`, by its record; `none` for an empty one.
     character_units: []const u32,
+
+    /// The name line of the character of record `character`, or null for an empty one.
+    pub fn character_name(units: *const Units, character: u32) ?*const Unit {
+        const index = units.character_units[character];
+        return if (index == none) null else &units.list[index];
+    }
 };
 
-/// The bits of a text a lock file keeps, to tell whether it changed (spec §10.2.1): the low 32
-/// of its Wyhash with seed 0.
-pub fn fingerprint_of(text: []const u8) u32 {
-    return @truncate(std.hash.Wyhash.hash(0, text));
+/// What a lock file keeps of a unit's text, to tell whether it changed (spec §10.2.1): the low
+/// 32 bits of its Wyhash with seed 0, a zero byte between two forms.
+pub fn fingerprint_of(forms: []const []const u8) u32 {
+    assert(forms.len > 0);
+    var hasher: std.hash.Wyhash = .init(0);
+    for (forms, 0..) |form, index| {
+        if (index > 0) hasher.update(&.{0});
+        hasher.update(form);
+    }
+    return @truncate(hasher.final());
 }
 
 /// The units of `linked`, which was linked from `files`, sorted by path.
@@ -108,7 +131,8 @@ pub fn collect(
 ) Allocator.Error!Units {
     assert(files.len == linked.files.len);
     var list: std.ArrayList(Unit) = .empty;
-    try translation_scripts.collect(arena, files, linked, &list);
+    const option_length_max = try translation_data.collect(arena, files, linked, &list);
+    try translation_scripts.collect(arena, files, linked, option_length_max, &list);
     std.mem.sort(Unit, list.items, {}, unit_less);
     place_units(list.items);
     const character_units = try arena.alloc(u32, linked.tables.characters.len);
@@ -152,7 +176,6 @@ fn find_names(linked: *const Linked, units: []const Unit, character_units: []u32
             if (character.name == unit.message) character_unit.* = @intCast(index);
         }
     }
-    for (character_units) |character_unit| assert(character_unit != none);
 }
 
 /// The units as text, for goldens: a line for each, then one for each thing it carries.
@@ -170,14 +193,23 @@ fn write_unit(units: *const Units, unit: *const Unit, writer: *Writer) Writer.Er
         unit.owner_units,
         unit.fingerprint,
     });
+    if (unit.field.len > 0) try writer.print(" · {s}", .{unit.field});
     try story_cue_table.write_place(linked, writer, unit.at);
-    try writer.print("    {s}\n", .{unit.source});
+    for (unit.forms) |form| {
+        // A newline in a data text is a line break inside one unit.
+        var lines = std.mem.splitScalar(u8, form, '\n');
+        while (lines.next()) |line| try writer.print("    {s}\n", .{line});
+    }
     if (unit.speaker != none) {
-        const name = units.list[units.character_units[unit.speaker]];
-        try writer.print("    speaker {s}, {s}", .{ name.owner, name.source });
+        try writer.writeAll("    speaker ");
+        const declaration = linked.tables.characters[unit.speaker].declaration.to_int();
+        try story_cue_table.write_path(linked, writer, declaration);
+        const name = units.character_name(unit.speaker);
+        if (name) |found| try writer.print(", {s}", .{found.forms[0]});
         if (unit.tone.len > 0) try writer.print(" ({s})", .{unit.tone});
         try writer.writeAll("\n");
-        for (name.notes) |note| try writer.print("    speaker's note {s}\n", .{note});
+        const notes = if (name) |found| found.notes else &.{};
+        for (notes) |note| try writer.print("    speaker's note {s}\n", .{note});
     }
     for (unit.notes) |note| try writer.print("    note {s}\n", .{note});
     for (unit.header_notes) |note| try writer.print("    header's note {s}\n", .{note});

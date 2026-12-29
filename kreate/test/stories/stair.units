@@ -8,6 +8,7 @@ depths.bell_room.bell · text 2 of 7 · 074f1e76 at depths/depths.krt:12:34
 depths.bell_room.bell · title 3 of 7 · 9e89eef9 at depths/depths.krt:14:8
     Ring your own bell back
     needs has_relic(.drowned_bell)
+    at most 48
     the cue plays once a visit
 depths.bell_room.bell · text 4 of 7 · 7d20a4b6 at depths/depths.krt:16:9
     The tolling stops. A door you hadn't seen swings open.
@@ -15,12 +16,14 @@ depths.bell_room.bell · text 4 of 7 · 7d20a4b6 at depths/depths.krt:16:9
     the cue plays once a visit
 depths.bell_room.bell · title 5 of 7 · f886499e at depths/depths.krt:18:8
     Let the bell take something from you
+    at most 48
     the cue plays once a visit
 depths.bell_room.bell · text 6 of 7 · cf93b058 at depths/depths.krt:20:9
     The sound fades, and so does one of your cards.
     the cue plays once a visit
 depths.bell_room.bell · title 7 of 7 · e6333b3e at depths/depths.krt:22:8
     Cover your ears and hurry past (lose 3 HP)
+    at most 48
     the cue plays once a visit
 depths.hidden_door.below · text 1 of 2 · d585a4b8 at depths/depths.krt:33:5
     Beyond the door the stair goes on, dry, down into a place the water never reached.
@@ -60,14 +63,41 @@ morrow_greets.greets · text 3 of 6 · 71014b26 at story.krt:93:27
     the cue plays once a visit
 morrow_greets.greets · title 4 of 6 · 55d01eb2 at story.krt:95:8
     Take the {relics.lantern_glass.name}
+    at most 48
     the cue plays once a visit
 morrow_greets.greets · title 5 of 6 · 3095f6e7 at story.krt:98:8
     Take the {relics.salt_charm.name}
+    at most 48
     the cue plays once a visit
 morrow_greets.greets · title 6 of 6 · 817d19a7 at story.krt:101:8
     Take a purse of 100 gold
     needs deepest_last >= 2
+    at most 48
     the cue plays once a visit
+relics.drowned_bell · data 1 of 2 · 06216f1f · name at relics.ziggy:16:13
+    Drowned Bell
+    note The relic's name, as the player reads it in a sentence ("the Salt Charm").
+relics.drowned_bell · data 2 of 2 · 2630978b · effect at relics.ziggy:17:15
+    Opens what the water hides.
+    note What it does, on its tooltip. One short sentence.
+relics.lantern_glass · data 1 of 2 · f3060894 · name at relics.ziggy:4:13
+    Lantern Glass
+    note The relic's name, as the player reads it in a sentence ("the Salt Charm").
+relics.lantern_glass · data 2 of 2 · ccf01c29 · effect at relics.ziggy:5:15
+    Start each fight with 1 more light.
+    note What it does, on its tooltip. One short sentence.
+relics.salt_charm · data 1 of 2 · e664353f · name at relics.ziggy:10:13
+    Salt Charm
+    note The relic's name, as the player reads it in a sentence ("the Salt Charm").
+relics.salt_charm · data 2 of 2 · 1c9d84b9 · effect at relics.ziggy:11:15
+    Curses cost you 2 less HP.
+    note What it does, on its tooltip. One short sentence.
+relics.tide_ring · data 1 of 2 · f53f56d7 · name at relics.ziggy:22:13
+    Tide Ring
+    note The relic's name, as the player reads it in a sentence ("the Salt Charm").
+relics.tide_ring · data 2 of 2 · 5ee2575d · effect at relics.ziggy:23:15
+    Heal 3 HP after each fight.
+    note What it does, on its tooltip. One short sentence.
 shallows.brute · name 1 of 1 · 431a4290 at shallows/shallows.krt:96:5
     Pit Brute
     note One of the wager pit's fighters. There are always three of them, and they all talk.
@@ -94,6 +124,7 @@ shallows.mirror_pool.surface · text 1 of 5 · b13746b3 at shallows/shallows.krt
     the cue plays once a visit
 shallows.mirror_pool.surface · title 2 of 5 · bc2f76df at shallows/shallows.krt:51:14
     Look closer
+    at most 48
     the cue plays once a visit
 shallows.mirror_pool.surface · text 3 of 5 · e138faaa at shallows/shallows.krt:53:48
     Your reflection reaches out and hands you a purse.
@@ -105,12 +136,14 @@ shallows.mirror_pool.surface · text 4 of 5 · 05bc39b9 at shallows/shallows.krt
     the cue plays once a visit
 shallows.mirror_pool.surface · title 5 of 5 · 975f2a9b at shallows/shallows.krt:57:8
     Leave the pool
+    at most 48
     the cue plays once a visit
 shallows.sunken_chapel.altar · text 1 of 6 · 09d5f67a at shallows/shallows.krt:24:5
     Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
     the cue plays once a visit
 shallows.sunken_chapel.altar · title 2 of 6 · b0af0459 at shallows/shallows.krt:26:8
     Reach into the water (lose {chapel_cost} HP)
+    at most 48
     the cue plays once a visit
 shallows.sunken_chapel.altar · text 3 of 6 · ae3436aa at shallows/shallows.krt:28:15
     Your hands shake. You are too weak to reach that deep.
@@ -123,12 +156,14 @@ shallows.sunken_chapel.altar · text 4 of 6 · 9cafb8eb at shallows/shallows.krt
     the cue plays once a visit
 shallows.sunken_chapel.altar · title 5 of 6 · 0629b827 at shallows/shallows.krt:34:8
     Pray, and leave the altar alone
+    at most 48
     the cue plays once a visit
 shallows.sunken_chapel.altar · text 6 of 6 · 0c61cda6 at shallows/shallows.krt:36:9
     The water stills. You feel a little warmer.
     the cue plays once a visit
 shallows.wager_pit.accept · title 1 of 4 · 87c7fc48 at shallows/shallows.krt:73:23
     Stake {stake} gold and climb down
+    at most 48
     the cue plays once a visit
 shallows.wager_pit.accept · text 2 of 4 · 4184e024 at shallows/shallows.krt:75:23
     'Come back with coin,' she says, and closes the ledger.
@@ -150,16 +185,19 @@ shallows.wager_pit.pit · text 1 of 6 · 801912af at shallows/shallows.krt:68:5
     the cue plays once a visit
 shallows.wager_pit.pit · title 2 of 6 · 7d6972d8 at shallows/shallows.krt:70:9
     'What's the wager?'
+    at most 48
     the cue plays once a visit
 shallows.wager_pit.pit · text 3 of 6 · 8676766e at shallows/shallows.krt:71:9
     'Fight my brutes. Win, and I double your stake.'
     the cue plays once a visit
 shallows.wager_pit.pit · title 4 of 6 · 2afacc1d at shallows/shallows.krt:81:16
     Decline
+    at most 48
     the cue plays once a visit
 shallows.wager_pit.pit · text 5 of 6 · 45f02084 at shallows/shallows.krt:82:17
     'Cowards are welcome to watch.'
     the cue plays once a visit
 shallows.wager_pit.pit · title 6 of 6 · 10f27c0f at shallows/shallows.krt:85:8
     Walk past
+    at most 48
     the cue plays once a visit

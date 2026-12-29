@@ -20,6 +20,38 @@ attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:69:22
     the cue plays again and again
 card_count · text 1 of 1 · d2c89311 at story.krt:38:43
     {n} {@plural_of(n, kind.plural)}
+cards.lantern_moth · data 1 of 2 · 232e7531 · name at cards.ziggy:10:32
+    Lantern Moth
+    note The name on the card's banner, 16 code points at most in every language.
+    at most 16
+cards.lantern_moth · plural 2 of 2 · 489aff00 · plural at cards.ziggy:10:58
+    lantern moth
+    lantern moths
+    note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
+cards.moth · data 1 of 2 · 6e9a9c80 · name at cards.ziggy:7:24
+    Moth
+    note The name on the card's banner, 16 code points at most in every language.
+    at most 16
+cards.moth · plural 2 of 2 · 5e12ba4f · plural at cards.ziggy:7:42
+    moth
+    moths
+    note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
+cards.owl · data 1 of 2 · 0883d3df · name at cards.ziggy:9:23
+    Owl
+    note The name on the card's banner, 16 code points at most in every language.
+    at most 16
+cards.owl · plural 2 of 2 · 11e0f2f0 · plural at cards.ziggy:9:40
+    owl
+    owls
+    note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
+cards.stoat · data 1 of 2 · 37d9d0d7 · name at cards.ziggy:8:25
+    Stoat
+    note The name on the card's banner, 16 code points at most in every language.
+    at most 16
+cards.stoat · plural 2 of 2 · 3b75d3a1 · plural at cards.ziggy:8:44
+    stoat
+    stoats
+    note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
 hollis · name 1 of 1 · 855cd3ce at story.krt:41:5
     Hollis
     note The chandler who keeps the table. Patient, amused, a little too fond of the
@@ -70,15 +102,18 @@ map.campfire.fire · text 2 of 4 · 51992b31 at map/map.krt:90:26
     the cue plays once a visit
 map.campfire.fire · title 3 of 4 · 8eef35ed at map/map.krt:92:8
     Rest by the fire
+    at most 48
     the cue plays once a visit
 map.campfire.fire · title 4 of 4 · 5b9bcf1b at map/map.krt:95:8
     Walk on
+    at most 48
     the cue plays once a visit
 map.ferry.crossing · text 1 of 6 · e58983f3 at map/map.krt:53:5
     A ferryman waits at a black river, his lantern hung from the prow.
     the cue plays once a visit
 map.ferry.crossing · title 2 of 6 · 9d82ed93 at map/map.krt:55:8
     Pay the ferryman ({.pay_ferryman.cost_gold} gold)
+    at most 48
     the cue plays once a visit
 map.ferry.crossing · text 3 of 6 · 5ea2827d at map/map.krt:57:15
     You count your coins twice. Not enough.
@@ -91,6 +126,7 @@ map.ferry.crossing · text 4 of 6 · 35fb1606 at map/map.krt:59:9
     the cue plays once a visit
 map.ferry.crossing · title 5 of 6 · 152fa9f5 at map/map.krt:60:8
     Swim across (lose {lost(.swim_across)})
+    at most 48
     the cue plays once a visit
 map.ferry.crossing · text 6 of 6 · 024d2031 at map/map.krt:62:9
     The cold takes your breath, and one of your candles.
@@ -102,6 +138,7 @@ map.moth_glade.glade · text 1 of 6 · df17221d at map/map.krt:73:5
     the cue plays once a visit
 map.moth_glade.glade · title 2 of 6 · 2f32ea01 at map/map.krt:75:8
     Take the lantern down
+    at most 48
     the cue plays once a visit
 map.moth_glade.glade · text 3 of 6 · fcce685c at map/map.krt:77:9
     The glowing moth settles on your deck.
@@ -111,9 +148,11 @@ map.moth_glade.glade · text 4 of 6 · b452073a at map/map.krt:78:9
     the cue plays once a visit
 map.moth_glade.glade · title 5 of 6 · b4ce1c2b at map/map.krt:79:8
     Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
+    at most 48
     the cue plays once a visit
 map.moth_glade.glade · title 6 of 6 · 93e43e17 at map/map.krt:81:8
     Leave it burning
+    at most 48
     the cue plays once a visit
 table.fight_begins.deal · text 1 of 4 · a9274b8a at table/table.krt:19:34
     My turn first. Always.

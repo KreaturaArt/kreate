@@ -1867,15 +1867,22 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `kreate: text` in the tag schema (owned by the line's owner) a generated ID of five base-32
    characters (`K7Q2M`), kept in the lock file `l10n/lines.ziggy` (ID, owner path, place,
    fingerprint, state: `ok` or `retired`; §3.7.4) and `l10n/story.pot` (the gettext
-   template with context). IDs never appear in the source and never come from position.
+   template with context). IDs never appear in the source and never come from position. The
+   fingerprint is the low 32 bits of Wyhash, seed 0, over the text as written, a plural's forms
+   with a zero byte between them, as eight hex digits. An empty text has no ID: there is nothing
+   to translate.
 2. Matching is a line diff per owner (cue, option, character, function, routine; for data, the
-   struct or map entry that holds the field): an unchanged or moved line keeps its ID; so does a
-   line edited in place, which is reported as *changed*; anything else is new; a retired ID
-   never returns.
+   struct or map entry that holds the field, `cards.moth`): an unchanged or moved line keeps its
+   ID; so does a line edited in place, which is reported as *changed*; anything else is new; a
+   retired ID never returns. The elements of an array have no names, so the texts in them belong
+   to the array (`map.events.ferry.endings`), and one that moves within it keeps its ID. A key
+   that isn't an identifier is quoted as a name is: `cast.@"harbour.wren"`. The story's own tags
+   belong to the story, whose path is empty.
 3. Owners are paths, so moving a declaration between files of one folder changes no ID. An
    owner whose path is gone, and a new owner holding at least half of its lines (by
    fingerprint) in the same run, is a **move**: the new owner keeps the IDs.
-4. The lines of an unnamed option inside an `ask` belong to the cue holding the `ask`.
+4. The lines of an unnamed option belong to its cue, also inside an `ask`, and also when the
+   `ask` stands in a named option's rows.
 5. The lock file also holds an entry per character, prop and `happen` item of a `.krt` enum:
    ID, path, kind, handle (or the item name the game sends). The tools compare handles with
    the last run's entries, so a changed handle is reported against the scenes that still use

@@ -37,6 +37,18 @@ arrival.first_rest · text 1 of 1 · b8c3dd00 at story.krt:83:26
     note Plays once per profile: the first rest site the player ever reaches.
     needs kind == .rest
     the cue plays once
+cards.crab · data 1 of 1 · a33bce28 · name at cards.ziggy:4:24
+    Crab
+    note The name on the card's banner.
+    at most 16
+cards.eel · data 1 of 1 · b0a6017f · name at cards.ziggy:5:23
+    Eel
+    note The name on the card's banner.
+    at most 16
+cards.gull · data 1 of 1 · 98bd0d4f · name at cards.ziggy:3:24
+    Gull
+    note The name on the card's banner.
+    at most 16
 cartographer · name 1 of 1 · c1ac173e at story.krt:52:5
     The Cartographer
     note Draws the map as the player walks it. Curious, a little smug, fond of the player.
