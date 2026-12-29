@@ -26,15 +26,20 @@ fn run_build(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []con
     try testing.expectEqualStrings("", err.buffered());
 }
 
-/// The image `kreate.link` gives for the story at `path` under `samples`.
-fn linked_bytes(arena: std.mem.Allocator, samples: std.Io.Dir, path: []const u8) ![]const u8 {
-    const files = try compiler.story_walk.walk(testing.io, arena, samples, path);
+/// The story of `files`, linked by `kreate.link`.
+fn link(arena: std.mem.Allocator, files: []const kreate.File) !kreate.Linking {
     var needed = kreate.link_memory_bytes_before_link(files);
     var memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
     _ = kreate.link(files, memory, &needed) catch {
         memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
     };
-    const linking = try kreate.link(files, memory, &needed);
+    return kreate.link(files, memory, &needed);
+}
+
+/// The image `kreate.link` gives for the story at `path` under `samples`.
+fn linked_bytes(arena: std.mem.Allocator, samples: std.Io.Dir, path: []const u8) ![]const u8 {
+    const files = try compiler.story_walk.walk(testing.io, arena, samples, path);
+    const linking = try link(arena, files);
     const linked = linking.linked orelse return error.TestUnexpectedResult;
     const bytes = try arena.alloc(u8, @intCast(compiler.linked_image.image_bytes(linked)));
     var writer: std.Io.Writer = .fixed(bytes);
@@ -185,6 +190,31 @@ test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have"
     try run_build(arena, folder, &.{ "build", "tale" });
     try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", "tale" }));
     try run_build(arena, folder, &strict);
+}
+
+test "kreate build: the cabin's German pack is the one kreate.Packs makes in memory" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
+    const output = try std.fmt.allocPrint(arena, "{s}/cabin.kreate", .{folder});
+    try run_build(arena, samples, &.{ "build", "cabin", "-o", output });
+    const written = try temporary.dir.readFileAlloc(io, "cabin.de.kreate", arena, .unlimited);
+
+    const catalog = try samples.readFileAlloc(io, "cabin/l10n/de.po", arena, .unlimited);
+    const files = try std.mem.concat(arena, kreate.File, &.{
+        &.{.{ .path = "l10n/de.po", .bytes = catalog }},
+        try compiler.story_walk.walk(io, arena, samples, "cabin"),
+    });
+    const linking = try link(arena, files);
+    var packs: kreate.Packs = undefined;
+    try packs.init(testing.allocator, arena, files, &linking);
+    try testing.expectEqualSlices(u8, written, try packs.pack_bytes("de"));
 }
 
 /// A story in `de` and `de_AT`, with its lock file, run by `kreate lines`.
