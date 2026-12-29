@@ -1984,14 +1984,18 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    `clear_data`, `save_state` and `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
-   `Level` enum with one item per level folder (`story.set_level(.map)`), `happen` typed by
-   each item's event data (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), typed
+   `Level` enum with one item per level folder (`story.set_level(.map)`), a `Character` and a
+   `Prop` enum with an item per path, and an `Actor` that is either, for the events about an
+   actor (`story.near(.oskar)`, `story.talk(.{ .character = .@"fair.fenn" })`, §8.7.1), `use`
+   and `happen` typed by each item's event data
+   (`story.happen(.card_sacrificed, .{ .spent = .owl })`, §3.6.5), each event also as
+   `happen_or_drop` and the like (§8.7.5), typed
    reads of marked data text (`story.text(.cards, .lantern_moth, .name)` reads
    `get_value("cards.lantern_moth.name")`), and a `Host` interface with one function per extern
    routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
    an `f32`, `bool` a `bool`, `text` a `[]const u8`, and an enum its Zig `enum`. An extern
    parameter without a type is an error of `kreate bind`. So a renamed level folder,
-   data field or setting fails at `zig build`; the string forms of §11.1 stay for hosts without
+   character, prop, data field or setting fails at `zig build`; the string forms of §11.1 stay for hosts without
    bindings, such as the Godot plugin. Every function of `Host` is optional: the core declares
    those it implements, and a missing one is unbound, so its fallback runs (§11.1.5) and the
    dock and `kreate check` list it as unbound. A declared function whose name or parameters no
@@ -2045,7 +2049,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    the first arena only after the swap; a failed link or a failed reload keeps the old story
    running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
    after the step that follows `resume`. The loaded level stays, by its name. A core with
-   bindings (rule 3) is refused a story whose enums, levels, externs or data types aren't
+   bindings (rule 3) is refused a story whose enums, levels, actors, externs or data types aren't
    those it was built with, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is
    offered anew. A dev build links the story itself: `kreate.link(files, buffers)` imports

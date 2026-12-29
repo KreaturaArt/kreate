@@ -153,6 +153,7 @@ const Other = struct { n: i32 };
 const names: bindings.Names = .{
     .enums = &.{.{ .name = "Card", .type = Card }},
     .level = enum { town },
+    .actor = union(enum) { character: enum {}, prop: enum {} },
     .event = union(enum) { moth, owl },
     .functions = &.{.{ .path = "affords", .parameters = &.{Card}, .result = bool }},
     .routines = &.{.{ .path = "fight", .parameters = &.{} }},

@@ -286,7 +286,8 @@ fn collect_union(
     return count;
 }
 
-/// Each `on happen` line keyed with the case's item or its enum, and each area it names.
+/// Each `on happen` or `on use` line keyed with the case's item or its enum, and each area
+/// it names.
 fn check_lines(checking: *const Checking, case: Case) void {
     const imported = checking.imported;
     for (0..imported.units.len) |unit_index| {
@@ -305,7 +306,7 @@ fn check_lines(checking: *const Checking, case: Case) void {
     }
 }
 
-/// Whether `answer` is a `happen` line keyed with the case's item or with its enum.
+/// Whether `answer` is a `happen` or `use` line keyed with the case's item or with its enum.
 fn answers(
     checking: *const Checking,
     unit: u32,
@@ -314,9 +315,12 @@ fn answers(
 ) bool {
     const event = checking.resolved.resolution(unit, answer.event.to_int());
     if (event.kind != .event) return false;
-    if (event.index != @backingInt(story_resolve.Event.happen)) return false;
-    if (answer.key.is_none()) return false;
-    const key = checking.resolved.resolution(unit, answer.key.to_int());
+    const happen = event.index == @backingInt(story_resolve.Event.happen);
+    if (!happen and event.index != @backingInt(story_resolve.Event.use)) return false;
+    // `(board, .lantern)` has the item after the prop or the character.
+    const reference = if (answer.key_item.is_none()) answer.key else answer.key_item;
+    if (reference.is_none()) return false;
+    const key = checking.resolved.resolution(unit, reference.to_int());
     if (key.kind != .declaration) return false;
     return key.index == case.item or key.index == case.enum_declaration;
 }

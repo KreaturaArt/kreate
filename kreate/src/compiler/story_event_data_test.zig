@@ -85,6 +85,42 @@ test "§8.7.7: every area that answers an item with data declares its fields, of
     );
 }
 
+test "§8.7.7: an area that answers 'use' of an item with data declares its fields too" {
+    try expect_diagnostics(&.{
+        .{ .path = "game.ziggy-schema", .bytes =
+        \\$ = Game
+        \\
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Goods { bun, coins: Coins }
+        \\    struct Coins { count: int }
+        \\}
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\actor gate "Gate"
+        \\on use(gate): shut
+        \\on use(gate, .coins): toll
+        \\on use(gate, .Goods): toll or shut
+        \\area toll
+        \\    var count = 0
+        \\cue c
+        \\    | Paid {count}.
+        \\end cue
+        \\end area
+        \\area shut
+        \\cue c
+        \\    | Shut.
+        \\end cue
+        \\end area
+        \\
+        },
+    },
+        \\story.krt:4:31: '.coins' carries 'count': the area 'shut' declares no such variable
+        \\
+    );
+}
+
 test "§13.1: event data holds at most 16 settings" {
     try expect_diagnostics(&.{
         .{ .path = "game.ziggy-schema", .bytes =

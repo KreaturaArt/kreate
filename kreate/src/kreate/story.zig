@@ -62,6 +62,7 @@ pub const Fault = struct {
 };
 pub const Sent = events.Sent;
 pub const EventSetting = events.EventSetting;
+pub const EventKind = events.Kind;
 pub const Sending = events.Sending;
 
 pub const Story = struct {

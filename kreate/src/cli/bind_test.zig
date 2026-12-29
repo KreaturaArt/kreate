@@ -67,6 +67,11 @@ const story_source =
     \\extern routine pay(amount: int, share: float) @wait
     \\extern routine greet(name: text)
     \\
+    \\actor gate "Gate"
+    \\character pip
+    \\    | Pip
+    \\end character
+    \\
     \\on happen(.fed): fed
     \\
     \\area fed
@@ -112,7 +117,24 @@ const expected =
     \\    fair,
     \\};
     \\
-    \\/// Every item, with the settings its event carries, for `Bound.happen`.
+    \\/// The story's characters, for `Bound.near`.
+    \\pub const Character = enum {
+    \\    @"fair.fenn",
+    \\    pip,
+    \\};
+    \\
+    \\/// The story's props, for `Bound.enter`.
+    \\pub const Prop = enum {
+    \\    gate,
+    \\};
+    \\
+    \\/// A character or a prop, for `Bound.talk` and `Bound.use`.
+    \\pub const Actor = union(enum) {
+    \\    character: Character,
+    \\    prop: Prop,
+    \\};
+    \\
+    \\/// Every item, with the settings its event carries, for `Bound.happen` and `Bound.use`.
     \\pub const HappenEvent = union(enum) {
     \\    moth,
     \\    @"error",
@@ -166,6 +188,7 @@ const expected =
     \\
     \\const names: kreate.bindings.Names = .{
     \\    .level = Level,
+    \\    .actor = Actor,
     \\    .event = HappenEvent,
     \\    .enums = &.{
     \\        .{ .name = "Animal", .type = Animal },
@@ -219,7 +242,7 @@ test "kreate bind --zig writes every name, to standard output or a file" {
     try folder.createDirPath(io, "tale/fair");
     try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story_source });
     try folder.writeFile(io, .{ .sub_path = "tale/game.ziggy-schema", .data = schema });
-    const fair = "extern routine ring\n";
+    const fair = "extern routine ring\ncharacter fenn\n    | Fenn\nend character\n";
     try folder.writeFile(io, .{ .sub_path = "tale/fair/fair.krt", .data = fair });
     const prices = "tale/fair/prices.ziggy";
     try folder.writeFile(io, .{ .sub_path = prices, .data = prices_document });

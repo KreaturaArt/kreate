@@ -4,6 +4,7 @@
 //!
 //! - every story enum as a Zig `enum`, its items in order;
 //! - `Level`, an item per level folder;
+//! - `Character`, `Prop` and `Actor`, either of the two, an item per path;
 //! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
 //! - `DataFile` and `data`, each data file with its schema's types (bind_data.zig);
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
@@ -32,8 +33,9 @@ const none = std.math.maxInt(u32);
 
 /// The names the written file takes for itself: no story enum may have one.
 const taken = [_][]const u8{
-    "std",      "kreate", "names", "story", "Level", "HappenEvent",
-    "DataFile", "data",   "Bound", "image",
+    "std",      "kreate", "names", "story", "Level",     "HappenEvent",
+    "DataFile", "data",   "Bound", "image", "Character", "Prop",
+    "Actor",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
@@ -158,6 +160,7 @@ fn write_file(binding: *Binding) Binding.Error!void {
     );
     try write_enums(binding);
     try write_levels(binding);
+    try write_actors(binding);
     try write_events(binding);
     try bind_data.write_types(binding);
     try writer.writeAll(
@@ -176,6 +179,7 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\
         \\const names: kreate.bindings.Names = .{
         \\    .level = Level,
+        \\    .actor = Actor,
         \\    .event = HappenEvent,
         \\
     );
@@ -238,6 +242,45 @@ fn write_levels(binding: *Binding) Writer.Error!void {
     try writer.writeAll("};\n\n");
 }
 
+/// The characters and the props, each by its path (§8.7.1).
+fn write_actors(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    try writer.writeAll("/// The story's characters, for `Bound.near`.\n" ++
+        "pub const Character = enum ");
+    try write_paths(binding, .character);
+    try writer.writeAll("/// The story's props, for `Bound.enter`.\npub const Prop = enum ");
+    try write_paths(binding, .prop);
+    try writer.writeAll(
+        \\/// A character or a prop, for `Bound.talk` and `Bound.use`.
+        \\pub const Actor = union(enum) {
+        \\    character: Character,
+        \\    prop: Prop,
+        \\};
+        \\
+        \\
+    );
+}
+
+fn write_paths(binding: *Binding, kind: compiler.unit.DeclarationKind) Writer.Error!void {
+    const tree = &binding.linked.tree;
+    const writer = binding.writer;
+    var actors: u32 = 0;
+    for (tree.declarations) |declaration| {
+        if (declaration.kind == kind) actors += 1;
+    }
+    try write_open(writer, actors);
+    if (actors == 0) return;
+    for (tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind != kind) continue;
+        var buffer: [Path.bytes_max]u8 = undefined;
+        var path_writer: Writer = .fixed(&buffer);
+        const path: Path = .of(tree, @intCast(index));
+        try path.write(tree, &path_writer);
+        try writer.print("    {f},\n", .{std.zig.fmtIdP(path_writer.buffered())});
+    }
+    try writer.writeAll("};\n\n");
+}
+
 fn write_events(binding: *Binding) Writer.Error!void {
     const declarations = binding.linked.tree.declarations;
     const writer = binding.writer;
@@ -246,7 +289,7 @@ fn write_events(binding: *Binding) Writer.Error!void {
         if (declaration.kind == .item) items += 1;
     }
     try writer.writeAll(
-        \\/// Every item, with the settings its event carries, for `Bound.happen`.
+        \\/// Every item, with the settings its event carries, for `Bound.happen` and `Bound.use`.
         \\pub const HappenEvent = union(enum) 
     );
     try write_open(writer, items);

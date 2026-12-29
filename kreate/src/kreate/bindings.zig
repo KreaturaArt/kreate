@@ -1,5 +1,6 @@
 //! A Zig core's side of a story (spec §11.3.3, M5.1.6). `kreate bind --zig` writes a file of
-//! declarations from the linked story: its enums, levels, events and externs (`Names`).
+//! declarations from the linked story: its enums, levels, actors, events and
+//! externs (`Names`).
 //! `Bound` makes a story of them that a core plays by those names: it sends typed events,
 //! and its `Host` declares a function per extern it implements, checked when it compiles.
 //!
@@ -48,6 +49,8 @@ pub const Names = struct {
     enums: []const Enum,
     /// An `enum` of the level folders' names.
     level: type,
+    /// A `union(enum)` of `character` and `prop`, each an `enum` of their paths.
+    actor: type,
     /// A `union(enum)` with a field per item, its payload the settings its event carries.
     event: type,
     functions: []const Function,
@@ -60,8 +63,8 @@ pub const Names = struct {
 };
 
 pub const Error = story_module.Error || error{
-    /// The linked story isn't the one the bindings were written from: its enums, levels or
-    /// externs differ, or the types of its data. Write the bindings again and rebuild.
+    /// The linked story isn't the one the bindings were written from: its enums, levels,
+    /// actors or externs differ, or the types of its data. Write the bindings again and rebuild.
     BindingsDiffer,
 };
 
@@ -80,6 +83,8 @@ const Shapes = struct {
     enum_names: []const []const u8,
     enum_items: []const []const [:0]const u8,
     levels: []const [:0]const u8,
+    characters: []const [:0]const u8,
+    props: []const [:0]const u8,
     functions: []const ExternShape,
     routines: []const ExternShape,
 
@@ -111,6 +116,8 @@ const Shapes = struct {
                 .enum_names = &enum_names_kept,
                 .enum_items = &enum_items_kept,
                 .levels = std.meta.fieldNames(names.level),
+                .characters = std.meta.fieldNames(@FieldType(names.actor, "character")),
+                .props = std.meta.fieldNames(@FieldType(names.actor, "prop")),
                 .functions = &functions_kept,
                 .routines = &routines_kept,
             };
@@ -161,6 +168,9 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         const Self = @This();
         const shapes: Shapes = .of(names);
         const Item = std.meta.Tag(names.event);
+        const Actor = names.actor;
+        const Character = @FieldType(Actor, "character");
+        const Prop = @FieldType(Actor, "prop");
 
         /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads. A
         /// data file is replaced with `set_data` below, never the story's own: that one
@@ -394,6 +404,70 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             return bindings_data.text_of(named, bound.data(file), key, @tagName(field));
         }
 
+        /// Sends `talk(actor)` (§8.7.1): the player interacts with a character or a prop,
+        /// `.{ .character = .@"fair.fenn" }`. During a run it waits for the run's end, unless
+        /// it barks. Settings go with the story's own `talk`, as for `near` and `enter`.
+        // lint: allow recursion: it calls the story's `talk`, not itself.
+        pub fn talk(bound: *Self, actor: Actor) Error!story_module.Sent {
+            return bound.story.talk(path_of(actor), .{});
+        }
+
+        /// As `talk`, but during a run the event is dropped, not queued (§8.7.5).
+        pub fn talk_or_drop(bound: *Self, actor: Actor) Error!story_module.Sent {
+            return bound.story.talk(path_of(actor), .{ .drop_if_busy = true });
+        }
+
+        /// Sends `near(character)`: the player comes near it.
+        // lint: allow recursion: it calls the story's `near`, not itself.
+        pub fn near(bound: *Self, character: Character) Error!story_module.Sent {
+            return bound.story.near(path_of(.{ .character = character }), .{});
+        }
+
+        /// As `near`, but during a run the event is dropped, not queued (§8.7.5).
+        pub fn near_or_drop(bound: *Self, character: Character) Error!story_module.Sent {
+            const path = path_of(.{ .character = character });
+            return bound.story.near(path, .{ .drop_if_busy = true });
+        }
+
+        /// Sends `enter(prop)`: the player enters its zone.
+        // lint: allow recursion: it calls the story's `enter`, not itself.
+        pub fn enter(bound: *Self, prop: Prop) Error!story_module.Sent {
+            return bound.story.enter(path_of(.{ .prop = prop }), .{});
+        }
+
+        /// As `enter`, but during a run the event is dropped, not queued (§8.7.5).
+        pub fn enter_or_drop(bound: *Self, prop: Prop) Error!story_module.Sent {
+            return bound.story.enter(path_of(.{ .prop = prop }), .{ .drop_if_busy = true });
+        }
+
+        /// Sends `use(actor, item)`: the player uses the item on the actor, with the settings
+        /// its event carries.
+        pub fn use(
+            bound: *Self,
+            actor: Actor,
+            comptime item: Item,
+            settings: Settings(item),
+        ) Error!story_module.Sent {
+            return bound.send(.use, path_of(actor), item, settings, false);
+        }
+
+        /// As `use`, but during a run the event is dropped, not queued (§8.7.5).
+        pub fn use_or_drop(
+            bound: *Self,
+            actor: Actor,
+            comptime item: Item,
+            settings: Settings(item),
+        ) Error!story_module.Sent {
+            return bound.send(.use, path_of(actor), item, settings, true);
+        }
+
+        fn path_of(actor: Actor) []const u8 {
+            return switch (actor) {
+                .character => |character| shapes.characters[@backingInt(character)],
+                .prop => |prop| shapes.props[@backingInt(prop)],
+            };
+        }
+
         /// The settings `item`'s event carries (§3.6.5): none for most.
         pub fn Settings(comptime item: Item) type {
             const Payload = @FieldType(names.event, @tagName(item));
@@ -407,7 +481,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             comptime item: Item,
             settings: Settings(item),
         ) Error!story_module.Sent {
-            return bound.send(item, settings, false);
+            return bound.send(.happen, null, item, settings, false);
         }
 
         /// As `happen`, but during a run the event is dropped, not queued (§8.7.5).
@@ -416,11 +490,15 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             comptime item: Item,
             settings: Settings(item),
         ) Error!story_module.Sent {
-            return bound.send(item, settings, true);
+            return bound.send(.happen, null, item, settings, true);
         }
 
+        /// Sends `kind`, `use` with its actor or `happen` with none.
+        // lint: allow recursion: it calls the story's `send`, not itself.
         fn send(
             bound: *Self,
+            comptime kind: story_module.EventKind,
+            actor: ?[]const u8,
             comptime item: Item,
             settings: Settings(item),
             drop_if_busy: bool,
@@ -444,7 +522,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                 }
             }
             assert(count <= fields.len);
-            return bound.story.happen(@tagName(item), .{
+            return bound.story.send(kind, actor, @tagName(item), .{
                 .settings = given[0..count],
                 .heap = &heap,
                 .drop_if_busy = drop_if_busy,
@@ -658,6 +736,8 @@ fn check_linked(
         const target = tree.find(tree.folder_namespace(0), id) orelse return error.BindingsDiffer;
         if (target.kind != .folder) return error.BindingsDiffer;
     }
+    try check_actors(linked, .character, shapes.characters);
+    try check_actors(linked, .prop, shapes.props);
     var functions: u32 = 0;
     for (linked.tables.functions, linked.function_kinds, 0..) |function, kind, record| {
         if (!function.flags.@"extern") continue;
@@ -718,6 +798,37 @@ fn check_enums(
     return buffer[0..enums];
 }
 
+/// The story's characters or props, by `kind`, are the bindings', in the same order.
+fn check_actors(
+    linked: *const Linked,
+    kind: compiler.unit.DeclarationKind,
+    actors: []const [:0]const u8,
+) error{BindingsDiffer}!void {
+    assert(kind == .character or kind == .prop);
+    var count: u32 = 0;
+    for (linked.tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind != kind) continue;
+        if (count == actors.len) return error.BindingsDiffer;
+        try check_path(linked, @intCast(index), actors[count]);
+        count += 1;
+    }
+    if (count != actors.len) return error.BindingsDiffer;
+}
+
+/// The declaration's path is `expected`.
+fn check_path(
+    linked: *const Linked,
+    declaration: u32,
+    expected: []const u8,
+) error{BindingsDiffer}!void {
+    var buffer: [Path.bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    const path: Path = .of(&linked.tree, declaration);
+    // A path fits `Path.bytes_max`.
+    path.write(&linked.tree, &writer) catch unreachable;
+    if (!std.mem.eql(u8, writer.buffered(), expected)) return error.BindingsDiffer;
+}
+
 fn check_extern(
     shape: *const ExternShape,
     linked: *const Linked,
@@ -726,12 +837,7 @@ fn check_extern(
     enums: []const u32,
 ) error{BindingsDiffer}!void {
     assert(owner + parameters_count < linked.tree.declarations.len);
-    var buffer: [Path.bytes_max]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
-    const path: Path = .of(&linked.tree, owner);
-    // A path fits `Path.bytes_max`.
-    path.write(&linked.tree, &writer) catch unreachable;
-    if (!std.mem.eql(u8, writer.buffered(), shape.path)) return error.BindingsDiffer;
+    try check_path(linked, owner, shape.path);
     if (shape.parameters.len != parameters_count) return error.BindingsDiffer;
     // Its parameters are the declarations right after it.
     const types = linked.parameter_types[owner + 1 ..][0..parameters_count];

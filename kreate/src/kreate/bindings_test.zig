@@ -25,6 +25,16 @@ const source =
     \\extern routine greet(name: text, animal: .Animal)
     \\extern routine unheard
     \\
+    \\actor gate "Gate"
+    \\on enter(gate): walk_in
+    \\on use(gate): shut
+    \\character pip
+    \\    | Pip
+    \\    on talk: chat
+    \\    on near: calls
+    \\    on use(.fed): fed
+    \\end character
+    \\
     \\on happen(.dawn): morning
     \\on happen(.fed): fed
     \\
@@ -34,6 +44,27 @@ const source =
     \\        pay(4, 0.5, true)
     \\        greet("Hollis", .hare)
     \\        unheard()
+    \\    end cue
+    \\end area
+    \\
+    \\area walk_in
+    \\    cue only again
+    \\        | Through.
+    \\    end cue
+    \\end area
+    \\area shut
+    \\    cue only again
+    \\        | Shut.
+    \\    end cue
+    \\end area
+    \\area chat
+    \\    cue only again
+    \\        pip: | Hello.
+    \\    end cue
+    \\end area
+    \\area calls bark
+    \\    cue only again
+    \\        pip: | You there!
     \\    end cue
     \\end area
     \\
@@ -68,12 +99,17 @@ const HappenEvent = union(enum) {
     owl,
 };
 
+const Character = enum { pip };
+const Prop = enum { gate };
+const Actor = union(enum) { character: Character, prop: Prop };
+
 const names: bindings.Names = .{
     .enums = &.{
         .{ .name = "Moment", .type = Moment },
         .{ .name = "Animal", .type = Animal },
     },
     .level = enum {},
+    .actor = Actor,
     .event = HappenEvent,
     .functions = &.{
         .{ .path = "gold", .parameters = &.{}, .result = i32 },
@@ -198,6 +234,59 @@ test "a core plays a story by its bindings: typed events, functions and routines
     , core.said_buffer[0..core.said_count]);
 }
 
+test "a core sends the events about an actor typed, and drops them on demand" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link_source(arena, source);
+    var core: Core = .{};
+    const Bound = bindings.Bound(names, *Core, CoreHost);
+    var bound: Bound = undefined;
+    try bound.init(&core, linked, try memory_of(arena, linked));
+    var text: std.Io.Writer.Allocating = .init(arena);
+    const story = &bound.story;
+
+    try testing.expectEqual(.started, try bound.talk(.{ .character = .pip }));
+    try testing.expectEqual(.dropped, try bound.talk_or_drop(.{ .character = .pip }));
+    try testing.expectEqual(.dropped, try bound.enter_or_drop(.gate));
+    try testing.expectEqual(.dropped, try bound.use_or_drop(.{ .prop = .gate }, .moth, .{}));
+    // A bark is never dropped.
+    try testing.expectEqual(.barked, try bound.near(.pip));
+    try testing.expectEqual(.barked, try bound.near_or_drop(.pip));
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try testing.expectEqual(.started, try bound.enter(.gate));
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try testing.expectEqual(.started, try bound.use(.{ .prop = .gate }, .moth, .{}));
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try testing.expectEqual(.unanswered, try bound.talk(.{ .prop = .gate }));
+    try testing.expectEqual(.started, try bound.use(.{ .character = .pip }, .fed, .{
+        .animal = .hare,
+        .all = .initOne(.moth),
+        .count = 2,
+        .share = 0.5,
+        .well = true,
+        .by = "Pip",
+    }));
+    try kreate_testing.write_steps(story, &text.writer, &.{});
+    try testing.expectEqualStrings(
+        \\pip [Pip] : Hello.
+        \\= ran out in chat
+        \\Through.
+        \\= ran out in walk_in
+        \\Shut.
+        \\= ran out in shut
+        \\hare moth 2 0.5 true Pip
+        \\= ran out in fed
+        \\
+    , text.written());
+
+    // A prop is no argument of `near`, nor a character of `enter`: neither compiles.
+    const near_takes = @typeInfo(@TypeOf(Bound.near)).@"fn".param_types;
+    const enter_takes = @typeInfo(@TypeOf(Bound.enter)).@"fn".param_types;
+    try testing.expect(near_takes[1] == Character and !@hasField(Character, "gate"));
+    try testing.expect(enter_takes[1] == Prop and !@hasField(Prop, "pip"));
+}
+
 test "a host that declares nothing binds nothing: every fallback runs" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -225,6 +314,10 @@ test "a story the bindings weren't written from is refused" {
         .{ ".hare, .owl\n", ".owl, .hare\n" },
         .{ ".hare, .owl\n", ".hare, .owl, .lynx\n" },
         .{ "gold = 5", "gold = 5.0" },
+        .{ "gate", "door" },
+        .{ "pip", "wren" },
+        .{ "actor gate", "actor lamp \"Lamp\"\nactor gate" },
+        .{ "on happen(.dawn)", "character wren\n    | Wren\nend character\non happen(.dawn)" },
         .{ "extern routine unheard\n", "extern routine unheard\nextern routine more\n" },
         .{ "pay(amount: int, share", "pay(amount, share" },
         .{ "greet(name: text, animal: .Animal)", "greet(name: text, animal: .Moment)" },
@@ -385,6 +478,7 @@ fn data_names(comptime Root: type) bindings.Names {
     return .{
         .enums = &.{.{ .name = "Spice", .type = Spice }},
         .level = enum {},
+        .actor = union(enum) { character: enum {}, prop: enum {} },
         .event = union(enum) { pepper, clove },
         .functions = &.{},
         .routines = &.{},

@@ -58,6 +58,47 @@ test "each sample's bindings compile and bind the story they were written from" 
     }
 }
 
+test "each sample's actors take the events, sent typed, that they take by their paths" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var answered: u32 = 0;
+    inline for (samples) |story| {
+        const linked = try load_embedded(arena, story);
+        var game: u32 = 0;
+        const Bound = story.Bound(*u32, struct {});
+        var typed: Bound = undefined;
+        try typed.init(&game, linked, try memory_of(Bound, arena, linked));
+        var named: Bound = undefined;
+        try named.init(&game, linked, try memory_of(Bound, arena, linked));
+        inline for (comptime std.enums.values(story.Character)) |character| {
+            const path = @tagName(character);
+            const sent = .{
+                .{ try typed.talk(.{ .character = character }), try named.story.talk(path, .{}) },
+                .{ try typed.near(character), try named.story.near(path, .{}) },
+            };
+            inline for (sent) |both| answered += try expect_alike(both[0], both[1]);
+        }
+        inline for (comptime std.enums.values(story.Prop)) |prop| {
+            const path = @tagName(prop);
+            const sent = .{
+                .{ try typed.talk(.{ .prop = prop }), try named.story.talk(path, .{}) },
+                .{ try typed.enter(prop), try named.story.enter(path, .{}) },
+            };
+            inline for (sent) |both| answered += try expect_alike(both[0], both[1]);
+        }
+        try testing.expectEqual(try typed.story.state_hash(), try named.story.state_hash());
+    }
+    try testing.expect(answered > 0);
+}
+
+/// Both did the same, and knew the actor; how many of the two events did something.
+fn expect_alike(typed: anytype, named: @TypeOf(typed)) !u32 {
+    try testing.expectEqual(named, typed);
+    try testing.expect(typed != .unknown);
+    return if (typed == .unanswered) 0 else 1;
+}
+
 /// The core of samples/cardgame-workflow/README.md, as far as the story needs it.
 const Game = struct {
     gold: i32 = 12,
