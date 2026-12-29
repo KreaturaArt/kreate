@@ -26,7 +26,7 @@ pub fn watch(context: *const Context, arguments: []const []const u8) Status {
         return .usage;
     }
     const path = if (arguments.len == 1) arguments[0] else ".";
-    var watching = Watching.init(context, path) catch |failure| {
+    var watching = Watching.init(context, path, .{}) catch |failure| {
         story.report_walk(context, path, failure);
         return .failed;
     };
@@ -49,12 +49,17 @@ pub const Watching = struct {
     watcher: Watcher,
     report_arena: std.heap.ArenaAllocator,
 
-    pub fn init(context: *const Context, path: []const u8) kreate.WatcherError!Watching {
+    /// `options` go to the watcher: a test that makes up its own time turns its events off.
+    pub fn init(
+        context: *const Context,
+        path: []const u8,
+        options: kreate.WatcherOptions,
+    ) kreate.WatcherError!Watching {
         assert(path.len > 0);
         return .{
             .context = context,
             .path = path,
-            .watcher = try .init(context.gpa, context.io, context.cwd, path, .{}),
+            .watcher = try .init(context.gpa, context.io, context.cwd, path, options),
             .report_arena = .init(context.gpa),
         };
     }

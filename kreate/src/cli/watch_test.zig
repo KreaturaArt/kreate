@@ -5,6 +5,7 @@ const std = @import("std");
 const testing = std.testing;
 const cli = @import("root.zig");
 const Watching = @import("watch.zig").Watching;
+const WatcherOptions = @import("kreate").WatcherOptions;
 
 const good =
     \\character hollis
@@ -18,6 +19,10 @@ const good =
     \\
 ;
 const broken = "area shop\n    cue stall\n        go nowhere\n    end cue\nend area\n";
+
+/// The tests make up their own time, so the watcher lists the files at each poll: a file
+/// event comes from another thread, in real time, and may come after the polls are over.
+const no_events: WatcherOptions = .{ .events = false };
 
 /// A story in a temporary folder, a watch on it, and the time.
 const Desk = struct {
@@ -85,7 +90,7 @@ test "kreate watch: the first report is a check's, and each save gives its own" 
     var desk: Desk = undefined;
     try desk.init(arena);
     defer desk.temporary.cleanup();
-    var watching: Watching = try .init(&desk.context, "story");
+    var watching: Watching = try .init(&desk.context, "story", no_events);
     defer watching.deinit();
 
     const first_out, const first_err = try desk.checked(arena);
@@ -128,7 +133,7 @@ test "kreate watch: a folder that is gone is said once, and watched on" {
     var desk: Desk = undefined;
     try desk.init(arena_state.allocator());
     defer desk.temporary.cleanup();
-    var watching: Watching = try .init(&desk.context, "story");
+    var watching: Watching = try .init(&desk.context, "story", no_events);
     defer watching.deinit();
     try desk.temporary.dir.deleteTree(testing.io, "story");
     try desk.settle(&watching);
@@ -148,7 +153,7 @@ test "kreate watch: reports are made in the memory of those before" {
     var desk: Desk = undefined;
     try desk.init(arena_state.allocator());
     defer desk.temporary.cleanup();
-    var watching: Watching = try .init(&desk.context, "story");
+    var watching: Watching = try .init(&desk.context, "story", no_events);
     defer watching.deinit();
     for (0..2) |_| watching.report();
     const held_bytes = watching.report_arena.queryCapacity();

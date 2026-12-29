@@ -36,6 +36,7 @@ pub const bindings = @import("bindings.zig");
 pub const Watcher = @import("watcher.zig").Watcher;
 pub const WatcherChange = @import("watcher.zig").Change;
 pub const WatcherError = @import("watcher.zig").Error;
+pub const WatcherOptions = @import("watcher.zig").Options;
 /// A dev build's console over a local socket (§11.3.8).
 pub const Console = @import("console_server.zig").Console;
 pub const ConsoleActed = @import("console_server.zig").Acted;
