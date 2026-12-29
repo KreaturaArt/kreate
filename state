@@ -2164,10 +2164,10 @@ issue 5e787353-3216-408d-9efb-c9edaed00ef1 200 7331026211
 ms 265486ac-a921-44a7-b2a6-1aa34c5104fb 6 Translation 12357d832e7933ca4269dd0f377f59f4 - open
 ms 2b01f141-247c-40ec-985a-ee001391d881 7 tree-sitter-kreate 6dd645b690967c462582127950fa0776 - open
 ms 4f1118b0-7df3-4c39-9752-f37283fae040 3 Language%20server 8f7158eeca4d5a3338ac16fcff2960ba - open
-ms 98dcca14-bb30-4059-b53e-2ae1485bad85 1 Front%20end 00a0cf8d8232fb6c689b42c6ddcfff9b - open
+ms 98dcca14-bb30-4059-b53e-2ae1485bad85 1 Front%20end 00a0cf8d8232fb6c689b42c6ddcfff9b - closed
 ms d192dfb9-7b56-40b8-bbd2-4e5d34dd3558 4 Runtime%20and%20CLI bae929d0ae2387947b7cd9cdc78bd476 - open
 ms f47d1684-e3f3-42d3-a44f-7f8a24fedd37 5 Godot%20plugin a926ee4deefeb339a382180664258dc0 - open
-ms fae8e63b-eb2f-44c6-8458-9e329b3a17dd 2 card-game%20embedded%20path ea500729dce38bc8223735b4602b094e - open
+ms fae8e63b-eb2f-44c6-8458-9e329b3a17dd 2 card-game%20embedded%20path ea500729dce38bc8223735b4602b094e - closed
 rel 1 1798368144 14 - 2,3,4,5,6,7,8,9,10,11,12,13,14,15
 rel 2 1797780176 0 - -
 rel 3 1797780189 0 2 -
