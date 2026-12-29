@@ -1968,6 +1968,10 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    take, which gettext's usual header for them leaves out, so a tool must keep kreate's. A
    translator's comments and header fields are kept. A file is UTF-8, and is written one way,
    without wrapping, so what is written twice is the same.
+8. **An export** is the story as it is: every live line in the order of the lock file, a new one
+   empty, a stale one (rule 2) `#, fuzzy` with the text it was translated from (`#| msgid`), and a
+   retired one left out. A line that became a plural, or no longer is one, is stale too, and each
+   of its forms starts as the old translation's last. It writes no file of the story.
 
 ### 10.4 What a unit carries
 
@@ -2350,7 +2354,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
-   | `kreate export`, `import`, `preview` | the translation kit (§10) |
+   | `kreate export CODE [DIR] [--format po] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
+   | `kreate import`, `preview` | the translation kit (§10) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test` and `kreate lines --check` as they are.

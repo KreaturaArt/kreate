@@ -8,10 +8,10 @@ const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
-const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const Context = @import("context.zig").Context;
 const check = @import("check.zig");
+const story_texts = @import("story_texts.zig");
 
 const line_lock = compiler.line_lock;
 const story_cue_table = compiler.story_cue_table;
@@ -77,7 +77,8 @@ fn refuse_lines(
     const files = linking.imported.listing.files;
     const units_max = limits.translation_units_max;
     const units = try translation_units.collect(context.arena, files, linked, units_max);
-    const lock = try read_lock(context, source);
+    // The link read of it what it needs: a fault in the rest is told here.
+    const lock = try story_texts.read_lock(context, source);
     const lines = try unit_lines.of(context.arena, units.list, &lock);
     var refused: u32 = 0;
     for (units.list, lines) |*unit, line| {
@@ -92,18 +93,4 @@ fn refuse_lines(
     }
     assert(refused <= units.list.len);
     return refused;
-}
-
-/// The link read of the lock file what it needs: a fault in the rest of it is told here.
-fn read_lock(context: *const Context, source: []const u8) line_lock.Error!line_lock.Lock {
-    var diagnostic: kreate_data.Diagnostic = .{};
-    return line_lock.read(context.arena, source, &diagnostic) catch |failure| {
-        if (failure == error.LockInvalid) context.err.print("{s}:{d}:{d}: {s}\n", .{
-            diagnostic.path,
-            diagnostic.line,
-            diagnostic.column,
-            diagnostic.message(),
-        }) catch {};
-        return failure;
-    };
 }

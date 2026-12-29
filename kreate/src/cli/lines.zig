@@ -16,11 +16,11 @@ const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
-const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const Context = @import("context.zig").Context;
 const lines_options = @import("lines_options.zig");
 const story = @import("story.zig");
+const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
 
 const catalog = compiler.catalog;
@@ -43,8 +43,9 @@ const Options = struct {
     minor: []const Id = &.{},
 };
 
-/// What stops a run once its reason is written.
-const Error = error{Reported} || std.mem.Allocator.Error;
+const Error = story_texts.Error;
+const read_file = story_texts.read_file;
+const report = story_texts.report;
 
 pub fn lines(context: *const Context, arguments: []const []const u8) Status {
     const options = read_options(context, arguments) catch |failure| switch (failure) {
@@ -98,15 +99,7 @@ fn read_options(
 fn run(context: *const Context, options: *const Options) Error!Status {
     const linking = try link_without_lock(context, options.path);
     const linked = linking.linked.?;
-    const units = translation_units.collect(
-        context.arena,
-        linking.imported.listing.files,
-        linked,
-        limits.translation_units_max,
-    ) catch |failure| switch (failure) {
-        error.OutOfMemory => return error.OutOfMemory,
-        error.TooManyUnits => return report(context, translation_units.too_many_message),
-    };
+    const units = try story_texts.units_of(context, &linking);
     const Source = compiler.story_walk.Source;
     var source = Source.open(context.io, context.cwd, options.path) catch |failure| {
         story.report_walk(context, options.path, failure);
@@ -125,7 +118,7 @@ fn run(context: *const Context, options: *const Options) Error!Status {
     }) catch |failure| switch (failure) {
         error.OutOfMemory => return error.OutOfMemory,
         error.LockFull, error.PathTooLong => |it| {
-            return report(context, line_match.message_of(it));
+            return report(context, "{s}", .{line_match.message_of(it)});
         },
         error.NotChanged => {
             context.err.print(
@@ -161,12 +154,6 @@ fn link_without_lock(context: *const Context, path: []const u8) Error!kreate.Lin
     return story.link_files(context, path, kept[0..count]) orelse error.Reported;
 }
 
-fn report(context: *const Context, message: []const u8) error{Reported} {
-    assert(message.len > 0);
-    context.err.print("kreate: {s}\n", .{message}) catch {};
-    return error.Reported;
-}
-
 /// A script on its own shares its folder with no other story: both would write one lock file.
 fn check_alone(context: *const Context, source: *const compiler.story_walk.Source) Error!void {
     const name = source.script orelse return;
@@ -179,25 +166,6 @@ fn check_alone(context: *const Context, source: *const compiler.story_walk.Sourc
             "its own\n", .{ child.name, name }) catch {};
         return error.Reported;
     }
-}
-
-/// The bytes of the story's file at `path`, or null when there is none.
-fn read_file(
-    context: *const Context,
-    folder: Dir,
-    path: []const u8,
-    bytes_max: u32,
-) Error!?[]const u8 {
-    const limit: std.Io.Limit = .limited(bytes_max + 1);
-    return folder.readFileAlloc(context.io, path, context.arena, limit) catch |failure| {
-        switch (failure) {
-            error.FileNotFound => return null,
-            error.OutOfMemory => return error.OutOfMemory,
-            else => {},
-        }
-        context.err.print("kreate: can't read '{s}': {t}\n", .{ path, failure }) catch {};
-        return error.Reported;
-    };
 }
 
 /// The lock file as it was: none for a story without one, both sides' of a conflict.
@@ -213,29 +181,21 @@ fn read_versions(
         error.ConflictBroken => return report(
             context,
             "a merge conflict in " ++ line_lock.path ++ " lacks a marker: take it from git again",
+            .{},
         ),
     };
     if (conflict != null and !options.merge) return report(
         context,
         line_lock.path ++ " has a merge conflict: 'kreate lines --merge' resolves it",
+        .{},
     );
     const single = [_][]const u8{before};
     const sources: []const []const u8 = if (conflict) |*sides| sides else &single;
     const versions = try context.arena.alloc(Lock, sources.len);
     for (versions, sources) |*version, text| {
-        var diagnostic: kreate_data.Diagnostic = .{};
-        version.* = line_lock.read(context.arena, text, &diagnostic) catch |failure| {
-            switch (failure) {
-                error.OutOfMemory => return error.OutOfMemory,
-                error.LockInvalid => {},
-            }
-            context.err.print("{s}:{d}:{d}: {s}\n", .{
-                diagnostic.path,
-                diagnostic.line,
-                diagnostic.column,
-                diagnostic.message(),
-            }) catch {};
-            return error.Reported;
+        version.* = story_texts.read_lock(context, text) catch |failure| switch (failure) {
+            error.OutOfMemory => return error.OutOfMemory,
+            error.LockInvalid => return error.Reported,
         };
     }
     return versions;
@@ -317,13 +277,7 @@ fn finish(
             status = .failed;
             continue;
         }
-        write_file(context.io, folder, file.path, file.after) catch |failure| {
-            context.err.print("kreate: can't write '{s}': {t}\n", .{
-                file.path,
-                failure,
-            }) catch {};
-            return error.Reported;
-        };
+        try story_texts.write_file(context, folder, file.path, file.after);
         context.out.print("wrote {s}\n", .{file.path}) catch {};
     }
     if (before == null and !options.check) write_counts(lock, context.out) catch {};
@@ -349,17 +303,7 @@ fn template_of(context: *const Context, units: *const Units, lock: *const Lock) 
     const entries = try catalog.template(arena, units, lines_all);
     compiler.po.write(entries, &text.writer) catch return error.OutOfMemory;
     if (text.written().len <= limits.catalog_file_bytes_max) return text.written();
-    return report(context, std.fmt.comptimePrint(
-        catalog.template_path ++ " would be longer than {d} bytes",
-        .{limits.catalog_file_bytes_max},
-    ));
-}
-
-/// In one step: a run that is stopped leaves the file as it was, not a part of it.
-fn write_file(io: std.Io, folder: Dir, path: []const u8, bytes: []const u8) !void {
-    assert(bytes.len > 0);
-    var atomic = try folder.createFileAtomic(io, path, .{ .make_path = true, .replace = true });
-    defer atomic.deinit(io);
-    try atomic.file.writeStreamingAll(io, bytes);
-    try atomic.replace(io);
+    return report(context, catalog.template_path ++ " would be longer than {d} bytes", .{
+        limits.catalog_file_bytes_max,
+    });
 }

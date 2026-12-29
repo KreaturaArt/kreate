@@ -1,0 +1,183 @@
+//! A story's texts on disk, for the commands of the translation kit (spec §10): its units,
+//! each with its line of the lock file, its languages, and their catalogs. A fault is written
+//! to the context's `err`, and stops the command.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const compiler = @import("compiler");
+const kreate = @import("kreate");
+const kreate_data = @import("kreate_data");
+const core = @import("core");
+const limits = core.limits;
+const Context = @import("context.zig").Context;
+const story = @import("story.zig");
+
+const catalog = compiler.catalog;
+const line_lock = compiler.line_lock;
+const translation_units = compiler.translation_units;
+const Dir = std.Io.Dir;
+const Units = translation_units.Units;
+
+/// What stops a command once its reason is written.
+pub const Error = error{Reported} || std.mem.Allocator.Error;
+
+pub const Texts = struct {
+    /// The story's folder, open: `close` it.
+    folder: Dir,
+    units: Units,
+    /// Each unit's line.
+    lines: []const *const line_lock.Line,
+
+    pub fn close(texts: *const Texts, context: *const Context) void {
+        texts.folder.close(context.io);
+    }
+
+    /// The language `code` that the story is translated to.
+    pub fn target(
+        texts: *const Texts,
+        context: *const Context,
+        code: []const u8,
+    ) Error!catalog.Target {
+        const codes = texts.units.linked.languages;
+        for (codes, 0..) |*own, index| {
+            if (!std.mem.eql(u8, own.text(), code)) continue;
+            if (index == 0) break;
+            // The link takes only the languages kreate has.
+            const language = core.languages.Language.find(code) catch unreachable;
+            return .{ .code = own.text(), .language = language };
+        } else return report(context, "'{s}' is none of the languages in story.ziggy", .{code});
+        return report(context, "'{s}' is the language the story is written in", .{code});
+    }
+
+    /// The entries of the catalog of `language`, none when it has no file yet.
+    pub fn read_catalog(
+        texts: *const Texts,
+        context: *const Context,
+        language: *const catalog.Target,
+    ) Error![]const compiler.po.Entry {
+        const path = try language.path(context.arena);
+        const bytes_max = limits.catalog_file_bytes_max;
+        const bytes = try read_file(context, texts.folder, path, bytes_max) orelse return &.{};
+        var diagnostic: kreate_data.Diagnostic = .{};
+        return compiler.po_read.read(context.arena, path, bytes, &diagnostic) catch |failure| {
+            if (failure == error.OutOfMemory) return error.OutOfMemory;
+            write_diagnostic(context, &diagnostic);
+            return error.Reported;
+        };
+    }
+};
+
+/// The texts of the story at `path`, which links, and whose every text has its line.
+pub fn open(context: *const Context, path: []const u8) Error!Texts {
+    assert(path.len > 0);
+    const linking = story.read_and_link(context, path) orelse return error.Reported;
+    const units = try units_of(context, &linking);
+    const source = linking.imported.listing.lock orelse
+        return report(context, "the story's texts have no line IDs: run 'kreate lines'", .{});
+    const lock = read_lock(context, source) catch |failure| switch (failure) {
+        error.OutOfMemory => return error.OutOfMemory,
+        error.LockInvalid => return error.Reported,
+    };
+    const found = try compiler.unit_lines.of(context.arena, units.list, &lock);
+    const lines = try context.arena.alloc(*const line_lock.Line, found.len);
+    for (lines, found, units.list) |*line, maybe_line, *unit| {
+        line.* = maybe_line orelse {
+            const file = units.linked.files[unit.at.file].path;
+            context.err.print("{s}:{d}:{d}: a text without a line ID: run 'kreate lines'\n", .{
+                file,
+                unit.at.line,
+                unit.at.column,
+            }) catch {};
+            return error.Reported;
+        };
+    }
+    const opened = compiler.story_walk.Source.open(context.io, context.cwd, path) catch |failure| {
+        story.report_walk(context, path, failure);
+        return error.Reported;
+    };
+    return .{ .folder = opened.folder, .units = units, .lines = lines };
+}
+
+/// The translation units of a story that linked.
+pub fn units_of(context: *const Context, linking: *const kreate.Linking) Error!Units {
+    assert(!linking.failed());
+    const files = linking.imported.listing.files;
+    const units_max = limits.translation_units_max;
+    return translation_units.collect(
+        context.arena,
+        files,
+        linking.linked.?,
+        units_max,
+    ) catch |failure| switch (failure) {
+        error.OutOfMemory => return error.OutOfMemory,
+        error.TooManyUnits => report(context, translation_units.too_many_message, .{}),
+    };
+}
+
+/// The lock file of bytes `source`; a fault in it is told.
+pub fn read_lock(context: *const Context, source: []const u8) line_lock.Error!line_lock.Lock {
+    var diagnostic: kreate_data.Diagnostic = .{};
+    return line_lock.read(context.arena, source, &diagnostic) catch |failure| {
+        if (failure == error.LockInvalid) write_diagnostic(context, &diagnostic);
+        return failure;
+    };
+}
+
+fn write_diagnostic(context: *const Context, diagnostic: *const kreate_data.Diagnostic) void {
+    assert(diagnostic.path.len > 0);
+    context.err.print("{s}:{d}:{d}: {s}\n", .{
+        diagnostic.path,
+        diagnostic.line,
+        diagnostic.column,
+        diagnostic.message(),
+    }) catch {};
+}
+
+pub fn report(
+    context: *const Context,
+    comptime format: []const u8,
+    arguments: anytype,
+) error{Reported} {
+    comptime assert(format.len > 0);
+    context.err.print("kreate: " ++ format ++ "\n", arguments) catch {};
+    return error.Reported;
+}
+
+/// The bytes of the file at `path` in `folder`, or null when there is none.
+pub fn read_file(
+    context: *const Context,
+    folder: Dir,
+    path: []const u8,
+    bytes_max: u32,
+) Error!?[]const u8 {
+    assert(path.len > 0);
+    const limit: std.Io.Limit = .limited(bytes_max + 1);
+    return folder.readFileAlloc(context.io, path, context.arena, limit) catch |failure| {
+        return switch (failure) {
+            error.FileNotFound => null,
+            error.OutOfMemory => error.OutOfMemory,
+            else => report(context, "can't read '{s}': {t}", .{ path, failure }),
+        };
+    };
+}
+
+/// Writes the file at `path` in `folder` in one step: a run that is stopped leaves it as it
+/// was, not a part of it.
+pub fn write_file(
+    context: *const Context,
+    folder: Dir,
+    path: []const u8,
+    bytes: []const u8,
+) error{Reported}!void {
+    assert(bytes.len > 0);
+    replace_file(context.io, folder, path, bytes) catch |failure| {
+        return report(context, "can't write '{s}': {t}", .{ path, failure });
+    };
+}
+
+fn replace_file(io: std.Io, folder: Dir, path: []const u8, bytes: []const u8) !void {
+    var atomic = try folder.createFileAtomic(io, path, .{ .make_path = true, .replace = true });
+    defer atomic.deinit(io);
+    try atomic.file.writeStreamingAll(io, bytes);
+    try atomic.replace(io);
+}

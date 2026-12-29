@@ -16,6 +16,7 @@ const test_module = @import("test.zig");
 const watch_module = @import("watch.zig");
 const play_module = @import("play.zig");
 const lines_module = @import("lines.zig");
+const export_module = @import("export.zig");
 
 pub const Context = @import("context.zig").Context;
 pub const init = init_module.init;
@@ -26,6 +27,7 @@ pub const run_tests = test_module.run_tests;
 pub const watch = watch_module.watch;
 pub const play = play_module.play;
 pub const lines = lines_module.lines;
+pub const run_export = export_module.run_export;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
 /// a command line kreate doesn't take.
@@ -48,12 +50,14 @@ const usage =
     \\                            play the story in the terminal, with a console
     \\  lines [DIR] [--check] [--merge] [--minor ID]
     \\                            give each text of the story its line ID, for translation
+    \\  export CODE [DIR] [--format po] [-o FILE]
+    \\                            write a language's catalog, merged with the story as it is
     \\
 ;
 
 /// The commands of §11.4.1 this build doesn't have yet.
 const later = [_][]const u8{
-    "export", "import", "preview",
+    "import", "preview",
 };
 
 /// Runs the command `arguments` name, the program's name left out.
@@ -71,6 +75,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "watch")) return watch(context, arguments[1..]);
     if (std.mem.eql(u8, command, "play")) return play(context, arguments[1..]);
     if (std.mem.eql(u8, command, "lines")) return lines(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "export")) return run_export(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
         return .ok;
@@ -104,6 +109,8 @@ test {
     _ = @import("play_test.zig");
     _ = lines_module;
     _ = @import("lines_test.zig");
+    _ = export_module;
+    _ = @import("export_test.zig");
     _ = @import("save_test_test.zig");
 }
 
@@ -121,12 +128,12 @@ test "a command line kreate doesn't take says how to use it" {
         .err = &err,
     };
     try std.testing.expectEqual(Status.usage, run(&context, &.{}));
-    try std.testing.expectEqual(Status.usage, run(&context, &.{"export"}));
+    try std.testing.expectEqual(Status.usage, run(&context, &.{"import"}));
     try std.testing.expectEqual(Status.usage, run(&context, &.{"jump"}));
     try std.testing.expectEqual(Status.ok, run(&context, &.{"help"}));
     try std.testing.expectEqualStrings(usage, out.buffered());
     assert(err.buffered().len > 0);
     const said = err.buffered();
-    try std.testing.expect(std.mem.indexOf(u8, said, "'export' isn't in this build yet") != null);
+    try std.testing.expect(std.mem.indexOf(u8, said, "'import' isn't in this build yet") != null);
     try std.testing.expect(std.mem.indexOf(u8, said, "no command 'jump'") != null);
 }
