@@ -1,11 +1,12 @@
 //! `kreate init DIR` (spec §3.7, §11.4.1): writes the schemas of the tool files, from
-//! kreate's templates, into a story's folder. A schema that is there already stays as it is.
-//! The pre-commit hook comes with `kreate lines` (M6).
+//! kreate's templates, into a story's folder, and the pre-commit hook that runs
+//! `kreate lines` (init_hook.zig). What is there already stays as it is.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const story_templates = @import("compiler").story_templates;
 const Context = @import("context.zig").Context;
+const init_hook = @import("init_hook.zig");
 const Status = @import("root.zig").Status;
 
 pub fn init(context: *const Context, arguments: []const []const u8) Status {
@@ -27,6 +28,13 @@ pub fn init(context: *const Context, arguments: []const []const u8) Status {
     for (story_templates.all) |template| {
         if (!write_schema(context, folder, path, template)) status = .failed;
     }
+    const has_written = init_hook.write(context, folder) catch |failure| switch (failure) {
+        error.OutOfMemory => blk: {
+            context.err.writeAll("kreate: no memory for the pre-commit hook\n") catch {};
+            break :blk false;
+        },
+    };
+    if (!has_written) status = .failed;
     return status;
 }
 

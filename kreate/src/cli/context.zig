@@ -18,4 +18,6 @@ pub const Context = struct {
     in: ?*std.Io.Reader = null,
     /// Whether `in` is a terminal, which shows what is typed.
     in_is_terminal: bool = false,
+    /// The environment of the programs a command runs; null is kreate's own.
+    environ_map: ?*const std.process.Environ.Map = null,
 };

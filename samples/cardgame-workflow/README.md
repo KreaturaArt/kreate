@@ -59,8 +59,8 @@ game/
 ## 3. Setting up, once (programmer)
 
 1. `kreate init story` writes the tool files' schemas from kreate's templates
-   (`cast.ziggy-schema`, `story.ziggy-schema` here) and, once there is `kreate lines`, a
-   pre-commit hook that runs it (§11.4.1).
+   (`cast.ziggy-schema`, `story.ziggy-schema` here) and a pre-commit hook that runs
+   `kreate lines` (§11.4.4). Git doesn't share hooks, so everyone who commits text runs it once.
 2. Add kreate's step to `build.zig` (§11.4.2). It runs `kreate build` and
    `kreate bind --zig` into the build cache, and gives the core one module:
 

@@ -1,10 +1,11 @@
 //! `kreate init` (init.zig): on a real folder, both schemas, one that is there already, and
-//! folders it can't write to.
+//! folders it can't write to. The pre-commit hook has tests of its own (init_hook_test.zig).
 
 const std = @import("std");
 const testing = std.testing;
 const story_templates = @import("compiler").story_templates;
 const cli = @import("root.zig");
+const init_hook_test = @import("init_hook_test.zig");
 
 var out_buffer: [4 * 1024]u8 = undefined;
 var err_buffer: [4 * 1024]u8 = undefined;
@@ -19,6 +20,7 @@ fn expect_run(
 ) !void {
     var out: std.Io.Writer = .fixed(&out_buffer);
     var err: std.Io.Writer = .fixed(&err_buffer);
+    const environ_map = try init_hook_test.environment(arena);
     const context: cli.Context = .{
         .io = testing.io,
         .arena = arena,
@@ -26,9 +28,13 @@ fn expect_run(
         .cwd = cwd,
         .out = &out,
         .err = &err,
+        .environ_map = &environ_map,
     };
     try testing.expectEqual(status, cli.run(&context, arguments));
-    try testing.expectEqualStrings(out_expected, out.buffered());
+    // What git says without a repository is git's to word.
+    const hook_line = "no pre-commit hook: ";
+    const end = std.mem.indexOf(u8, out.buffered(), hook_line) orelse out.buffered().len;
+    try testing.expectEqualStrings(out_expected, out.buffered()[0..end]);
     try testing.expectEqualStrings(err_expected, err.buffered());
 }
 

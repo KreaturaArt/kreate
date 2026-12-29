@@ -34,7 +34,8 @@ pub const Status = enum(u8) { ok = 0, failed = 1, usage = 2 };
 const usage =
     \\usage: kreate COMMAND [ARGUMENTS]
     \\
-    \\  init DIR                  write the tool files' schemas into the story's folder
+    \\  init DIR                  write the tool files' schemas into the story's folder,
+    \\                            and a pre-commit hook that runs 'kreate lines'
     \\  check [DIR]               import and link the story, report every error and the
     \\                            information list
     \\  build [DIR] [--strict] [-o FILE]
@@ -86,6 +87,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
 test {
     _ = init_module;
     _ = @import("init_test.zig");
+    _ = @import("init_hook_test.zig");
     _ = check_module;
     _ = build_module;
     _ = bind_module;

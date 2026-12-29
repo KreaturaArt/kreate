@@ -2321,7 +2321,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 
    | Command | Does |
    |---|---|
-   | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and a pre-commit hook that runs `kreate lines` (with `kreate lines`, in M6) |
+   | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
    | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, and, in M6, fuzzy lines (§10.3.2) and lines the lock file doesn't have (§10.2.6) |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
@@ -2355,6 +2355,14 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    there already stays. A session whose story met an error isn't saved: a test fails at one. In `kreate play` extern functions give their fallbacks
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
    them.
+4. **The pre-commit hook** that `kreate init` writes runs `kreate lines` when a commit touches
+   the story's folder, and adds the lock file and its schema to the commit. It needs `kreate` on
+   the PATH. Without it, or when the story doesn't link, nothing is committed, and the hook says
+   that `git commit --no-verify` commits all the same. It reads the working tree, so a text that
+   isn't staged yet gets its ID too. A hook that is there already stays as it is; `kreate init`
+   then says to have it run `kreate lines`. Hooks that git's `core.hooksPath` keeps outside the
+   repository are left alone, since other repositories run them too, and a story in no repository
+   gets no hook. Git shares no hooks, so each clone needs its own `kreate init`.
 
 ---
 
