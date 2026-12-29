@@ -109,18 +109,7 @@ pub fn decode_checked(
 /// The bytes of `output` that decoding `document` into a `T` takes at most: every string as
 /// long as it is written, and every array and map as if of T's largest element.
 pub fn output_bytes_max(comptime T: type, document: *const Document) u64 {
-    const element_bytes, const element_alignment = comptime largest: {
-        var bytes: u64 = 0;
-        var alignment: u64 = 1;
-        for (type_table.reachable(T)) |Z| {
-            const kind = type_table.kind_of(Z);
-            if (kind != .slice and kind != .entries) continue;
-            const Element = @typeInfo(Z).pointer.child;
-            bytes = @max(bytes, @sizeOf(Element));
-            alignment = @max(alignment, @alignOf(Element));
-        }
-        break :largest .{ bytes, alignment };
-    };
+    const element_bytes, const element_alignment = comptime largest_element(T);
     var total: u64 = document.source.len;
     if (element_bytes == 0) return total;
     for (document.nodes) |node| {
@@ -129,6 +118,34 @@ pub fn output_bytes_max(comptime T: type, document: *const Document) u64 {
     }
     assert(total >= document.source.len);
     return total;
+}
+
+/// At least `output_bytes_max` of the document that `source` spells, before it is read: each
+/// array and map has a bracket, and each element of one is the first or follows a comma.
+pub fn output_bytes_max_of_source(comptime T: type, source: []const u8) u64 {
+    const element_bytes, const element_alignment = comptime largest_element(T);
+    var brackets: u64 = 0;
+    var commas: u64 = 0;
+    for (source) |byte| {
+        brackets += @intFromBool(byte == '[' or byte == '{');
+        commas += @intFromBool(byte == ',');
+    }
+    return source.len + element_bytes * (brackets + commas) + element_alignment * brackets;
+}
+
+/// The size and the alignment of the largest element an array or a map of `T` has: 0 and 1
+/// without one.
+fn largest_element(comptime T: type) struct { u64, u64 } {
+    var bytes: u64 = 0;
+    var alignment: u64 = 1;
+    for (type_table.reachable(T)) |Z| {
+        const kind = type_table.kind_of(Z);
+        if (kind != .slice and kind != .entries) continue;
+        const Element = @typeInfo(Z).pointer.child;
+        bytes = @max(bytes, @sizeOf(Element));
+        alignment = @max(alignment, @alignOf(Element));
+    }
+    return .{ bytes, alignment };
 }
 
 const FrameKind = enum(u8) {

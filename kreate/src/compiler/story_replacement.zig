@@ -68,8 +68,6 @@ pub fn read(
     diagnostic: *kreate_data.Diagnostic,
 ) Error!Read {
     assert(memory.len >= memory_bytes(bytes.len));
-    // A linked story's data files all read.
-    const shipped = &linked.documents.reads[data_file].?;
     const path = linked.files[linked.tree.data_files[data_file].document].path;
     if (bytes.len > limits.data_file_bytes_max) {
         diagnostic.set(path, "", 0, "larger than {d} bytes", .{limits.data_file_bytes_max});
@@ -88,12 +86,28 @@ pub fn read(
         // Each node takes a byte at least.
         error.NodeBufferFull => unreachable,
     };
+    return check_document(linked, data_file, &document, buffers.names, diagnostic);
+}
+
+/// `document`, read before, checked as the one of `linked`'s data file `data_file`, with its
+/// names in `names`, as long as its nodes: a new linked story's, when it is reloaded.
+pub fn check_document(
+    linked: *const Linked,
+    data_file: u32,
+    document: *const Document,
+    names: []StoryName,
+    diagnostic: *kreate_data.Diagnostic,
+) Error!Read {
+    assert(names.len >= document.nodes.len);
+    // A linked story's data files all read.
+    const shipped = &linked.documents.reads[data_file].?;
+    const path = linked.files[linked.tree.data_files[data_file].document].path;
     var result: Read = .{
         .schema = shipped.schema,
-        .document = document,
-        .found = .{ .items = buffers.names },
+        .document = document.*,
+        .found = .{ .items = names },
     };
-    kreate_data.check_finding(&document, &result.schema, path, diagnostic, &result.found) catch
+    kreate_data.check_finding(document, &result.schema, path, diagnostic, &result.found) catch
         return error.DataInvalid;
     const check: Check = .{
         .linked = linked,

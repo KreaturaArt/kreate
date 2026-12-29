@@ -87,6 +87,8 @@ fn check_command(checking: *Checking, command: krtest_read.Command) void {
             const target = story_resolve.find_path(&checking.story.linked.tree, data.path);
             if (target == null or target.?.kind != .data_file) {
                 checking.report(line, "'{s}' names no data file", .{data.path});
+            } else if (!is_test_file(data.file)) {
+                checking.report(line, "'{s}' is no file of the story's 'tests/'", .{data.file});
             }
         },
         .expect_var => |named| check_expect_var(checking, line, named),
@@ -104,6 +106,16 @@ fn check_command(checking: *Checking, command: krtest_read.Command) void {
         .seed, .@"resume", .language, .pick_title, .pick_number, .save, .load => {},
         .expect_options, .expect_ended => {},
     }
+}
+
+/// Whether `path` leads from the story's folder into its `tests/`, and stays there.
+fn is_test_file(path: []const u8) bool {
+    if (!std.mem.startsWith(u8, path, "tests/")) return false;
+    var parts = std.mem.splitScalar(u8, path, '/');
+    while (parts.next()) |part| {
+        if (part.len == 0 or std.mem.eql(u8, part, "..")) return false;
+    }
+    return true;
 }
 
 fn is_kind(story: *const Story, path: []const u8, kind: compiler.unit.DeclarationKind) bool {

@@ -12,6 +12,8 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const runtime = @import("runtime");
 const kreate = @import("kreate");
+const limits = @import("core").limits;
+const Context = @import("context.zig").Context;
 const krtest_read = @import("krtest_read.zig");
 const krtest_expect = @import("krtest_expect.zig");
 
@@ -23,6 +25,7 @@ const Literal = krtest_read.Value;
 const Command = krtest_read.Command;
 const Writer = std.Io.Writer;
 const none = std.math.maxInt(u32);
+const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
 pub const lines_max = 1024;
 pub const calls_max = 256;
@@ -106,6 +109,9 @@ pub const Runner = struct {
     /// The last `save`'s bytes, and their length.
     saved: []u8,
     saved_count: ?u32 = null,
+    /// The files `data` puts in the story, by their paths from its folder.
+    context: *const Context,
+    story_path: []const u8,
     failures: u32 = 0,
 
     /// Reports a failure at the command of line `line`.
@@ -321,7 +327,8 @@ fn act(runner: *Runner, command: Command) void {
         .set => |set| act_set(runner, line, set, &heap),
         .seen => |path| story.mark_seen(path) catch |failure| report_error(runner, line, failure),
         .@"resume" => story.@"resume"() catch |failure| report_error(runner, line, failure),
-        .language, .data => runner.fail(line, "'{s}' isn't in this build yet", .{
+        .data => |data| act_data(runner, line, data),
+        .language => runner.fail(line, "'{s}' isn't in this build yet", .{
             @tagName(command.action),
         }),
         .pick_title => |title| act_pick_title(runner, line, title),
@@ -424,6 +431,37 @@ fn find_function(story: *const Story, path: []const u8) ?u32 {
         return if (function.flags.@"extern") @intCast(record) else null;
     }
     return null;
+}
+
+/// Puts the file in the place of the story's: its memory stays to the end of the command.
+fn act_data(runner: *Runner, line: u32, data: krtest_read.Data) void {
+    const context = runner.context;
+    const bytes = read_data(runner, data.file) catch |failure| {
+        return runner.fail(line, "can't read '{s}': {t}", .{ data.file, failure });
+    };
+    const memory_bytes: usize = @intCast(Story.data_memory_bytes(bytes.len));
+    const memory = context.arena.alignedAlloc(u8, alignment, memory_bytes) catch {
+        return runner.fail(line, "no memory for '{s}'", .{data.file});
+    };
+    var diagnostic: kreate.Diagnostic = .{};
+    var lost: [1]Story.Lost = undefined;
+    _ = runner.story.set_data(data.path, bytes, memory, &diagnostic, &lost) catch |failure| {
+        if (failure != error.DataInvalid) return report_error(runner, line, failure);
+        return runner.fail(line, "{s}:{d}:{d}: {s}", .{
+            data.file,
+            diagnostic.line,
+            diagnostic.column,
+            diagnostic.message(),
+        });
+    };
+}
+
+fn read_data(runner: *const Runner, file: []const u8) ![]const u8 {
+    const context = runner.context;
+    const path = try std.fs.path.join(context.arena, &.{ runner.story_path, file });
+    // One byte over the most a data file holds is read, which `set_data` refuses.
+    const limit: std.Io.Limit = .limited(limits.data_file_bytes_max + 1);
+    return context.cwd.readFileAlloc(context.io, path, context.arena, limit);
 }
 
 fn act_pick_title(runner: *Runner, line: u32, title: []const u8) void {

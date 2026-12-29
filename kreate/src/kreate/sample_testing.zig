@@ -5,6 +5,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const limits = @import("core").limits;
+const kreate_data = @import("kreate_data");
 const runtime = @import("runtime");
 const events = @import("events.zig");
 const story_module = @import("story.zig");
@@ -24,8 +26,9 @@ pub const story_of = kreate_testing.story_of;
 
 /// What the host does next: `seed 11`, `level map` (`level` alone for none), `start
 /// map.ferry`, `happen attempt_begins spent=.owl`, `pick 2` (from 1), `resume`, `set
-/// chosen = .hare` (a variable, as during a waiting use) or `function hp = 5` (what a bound
-/// extern function gives from now on, whatever its arguments).
+/// chosen = .hare` (a variable, as during a waiting use), `function hp = 5` (what a bound
+/// extern function gives from now on, whatever its arguments) or `data relics
+/// stair/tests/daily_relics.ziggy` (a replaced data file).
 pub const Action = union(enum) {
     seed: i32,
     level: ?[]const u8,
@@ -35,7 +38,12 @@ pub const Action = union(enum) {
     @"resume",
     set: Named,
     function: Named,
+    data: Replacement,
 };
+
+/// A data file's path in the story, and that of the document that replaces its own, from
+/// `../samples/`.
+pub const Replacement = struct { path: []const u8, file: []const u8 };
 
 /// `talk fair.fenn`, `use fair.board lantern` or `happen knock who=2`: an event, its actor by
 /// its path or its handle.
@@ -103,6 +111,8 @@ pub const Recorder = struct {
     values: [functions_max]Literal = undefined,
     /// Set once the story is made: a function's item is one of its.
     story: ?*const Story = null,
+    /// What the documents a `data` action puts in the story take: they stay to its end.
+    arena: ?std.mem.Allocator = null,
     failed: bool = false,
 
     pub fn init(writer: *std.Io.Writer, linked: *const Linked, functions: []const Named) Recorder {
@@ -250,8 +260,32 @@ pub fn act(story: *Story, recorder: *Recorder, action: Action) !void {
             try writer.writeAll("\n");
             try recorder.set(function.name, function.value);
         },
+        .data => |replacement| try replace(story, recorder, &replacement),
     }
     try advance(story, writer);
+}
+
+/// Replaces a data file, and writes what the replacement dropped.
+fn replace(story: *Story, recorder: *Recorder, replacement: *const Replacement) !void {
+    const writer = recorder.writer;
+    const arena = recorder.arena.?;
+    try writer.print("> data {s} {s}\n", .{ replacement.path, replacement.file });
+    const io = std.testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
+    defer samples.close(io);
+    const limit: std.Io.Limit = .limited(limits.data_file_bytes_max);
+    const bytes = try samples.readFileAlloc(io, replacement.file, arena, limit);
+    const memory_bytes: usize = @intCast(Story.data_memory_bytes(bytes.len));
+    const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+    const memory = try arena.alignedAlloc(u8, alignment, memory_bytes);
+    var diagnostic: kreate_data.Diagnostic = .{};
+    var lost: [8]Story.Lost = undefined;
+    const replaced = try story.set_data(replacement.path, bytes, memory, &diagnostic, &lost);
+    for (replaced.lost) |item| {
+        try writer.print("= lost {t} ", .{item});
+        try story.write_lost(item, writer);
+        try writer.writeAll("\n");
+    }
 }
 
 /// Sends `given`, `> happen item who=2`, and writes how it was sent and a bark's lines.
@@ -315,8 +349,7 @@ fn use(actor: []const u8, item: []const u8) Action {
     return .{ .send = .{ .kind = .use, .actor = actor, .item = item } };
 }
 
-/// Each script follows its sample's `.krtest` where one exists. `stair` leaves out its
-/// replaced data file (`tests/daily_relics.ziggy`).
+/// Each script follows its sample's `.krtest` where one exists.
 pub const scripts = [_]Script{
     .{ .path = "00_showcase.krt", .stem = "00_showcase", .actions = &.{
         .{ .seed = 1 },        .{ .start = "stall" }, .{ .pick = 2 }, .{ .pick = 1 },
@@ -433,6 +466,7 @@ pub const scripts = [_]Script{
         .@"resume",
         about(.talk, "shallows.brute"),
         event("attempt_ended", &.{named_whole("reached", 2)}),
+        .{ .data = .{ .path = "relics", .file = "stair/tests/daily_relics.ziggy" } },
         event("attempt_begins", &.{}),
         .{ .pick = 3 },
     } },

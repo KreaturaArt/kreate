@@ -42,6 +42,7 @@ const Player = struct {
         player.recorder = .init(&player.text.writer, linked, script.functions);
         player.story = try sample_testing.story_of(arena, linked, player.recorder.host());
         player.recorder.story = player.story;
+        player.recorder.arena = arena;
     }
 };
 

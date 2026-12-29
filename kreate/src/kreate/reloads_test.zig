@@ -238,3 +238,96 @@ test "a core's reload: its host reads the new data while the menu is made again"
     _ = try bound.reload(linked, again, &.{});
     try testing.expectEqual(2, bound.data(.cards).get(.moth).cost);
 }
+
+test "a data replacement stays over a reloaded file, or is dropped where it no longer fits" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link(arena, .{ .cards = cards_before });
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    try story.start(story.find_area("shop").?, &.{}, &.{ .words = &.{} });
+    _ = try story.step();
+    const sale = "{ \"owl\": .{ .cost = 1 }, \"moth\": .{ .cost = 1 } }\n";
+    const sale_memory = try memory_for(arena, Story.data_memory_bytes(sale.len));
+    var diagnostic: @import("kreate_data").Diagnostic = .{};
+    _ = try story.set_data("cards", sale, sale_memory, &diagnostic, &.{});
+    const other = ".{ .n = 8 }\n";
+    const other_memory = try memory_for(arena, Story.data_memory_bytes(other.len));
+    _ = try story.set_data("other", other, other_memory, &diagnostic, &.{});
+    try testing.expectEqualStrings("A moth for 1", title(story, 0));
+
+    // The shipped cards changed, but the story reads the replacement still.
+    const dear = try link(arena, .{ .cards =
+        \\{ "moth": .{ .cost = 9 }, "owl": .{ .cost = 9 } }
+        \\
+    });
+    const memory = try memory_for(arena, try story.reload_memory_bytes(dear));
+    const reloaded = try story.reload(dear, memory, &.{});
+    try testing.expectEqual(0, reloaded.changed_data.len);
+    try testing.expectEqual(0, reloaded.dropped_data.len);
+    try testing.expectEqualStrings("A moth for 1", title(story, 0));
+
+    // A new card: the replacement lacks its key, and the shipped cards stand again.
+    const more = try link(arena, .{ .cards =
+        \\{ "moth": .{ .cost = 7 }, "owl": .{ .cost = 9 }, "hare": .{ .cost = 9 } }
+        \\
+    });
+    const more_memory = try memory_for(arena, try story.reload_memory_bytes(more));
+    const dropped = try story.reload(more, more_memory, &.{});
+    try testing.expectEqual(1, dropped.changed_data.len);
+    try testing.expectEqualStrings("cards.ziggy", dropped.changed_data[0]);
+    try testing.expectEqual(1, dropped.dropped_data.len);
+    try testing.expectEqualStrings("cards.ziggy", dropped.dropped_data[0]);
+    try testing.expectEqualStrings("A moth for 7", title(story, 0));
+    // The other file's still stands, until it is cleared.
+    try testing.expect(story.starting.replaced);
+    _ = try story.clear_data("other", &.{});
+    try testing.expect(!story.starting.replaced);
+}
+
+test "a core reads a replacement as the story does, through a reload too" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link(arena, .{ .script = bound_source, .cards = cards_before });
+    var game: Game = .{};
+    const bound = &game.story;
+    const Bound = @TypeOf(game.story);
+    try bound.init(&game, linked, try memory_for(arena, try Bound.memory_bytes(linked)));
+    try bound.story.start(bound.story.find_area("shop").?, &.{}, &.{ .words = &.{} });
+    _ = try bound.story.step();
+    try testing.expect(bound.story.offered()[0].available);
+
+    // The host's `affords` reads the replacement while the menu is made again.
+    const dear = "{ \"owl\": .{ .cost = 5 }, \"moth\": .{ .cost = 6 } }\n";
+    const memory = try memory_for(arena, Bound.data_memory_bytes(.cards, dear));
+    _ = try bound.set_data(.cards, dear, memory, &.{});
+    try testing.expectEqual(6, bound.data(.cards).get(.moth).cost);
+    try testing.expect(!bound.story.offered()[0].available);
+
+    // A document that is refused leaves the one before, in the story and in the core.
+    const broken = "{ \"owl\": .{ .cost = 5 } }\n";
+    const broken_memory = try memory_for(arena, Bound.data_memory_bytes(.cards, broken));
+    try testing.expectError(
+        error.DataInvalid,
+        bound.set_data(.cards, broken, broken_memory, &.{}),
+    );
+    try testing.expectEqualStrings(
+        "the map of 'Card' lacks its item 'moth'",
+        bound.diagnostic.message(),
+    );
+    try testing.expectEqual(6, bound.data(.cards).get(.moth).cost);
+
+    const again = try link(arena, .{ .script = bound_source, .cards =
+        \\{ "moth": .{ .cost = 2 }, "owl": .{ .cost = 9 } }
+        \\
+    });
+    _ = try bound.reload(again, try memory_for(arena, try bound.reload_memory_bytes(again)), &.{});
+    try testing.expectEqual(6, bound.data(.cards).get(.moth).cost);
+    try testing.expectEqual(1, bound.data(.other).n);
+    try testing.expect(!bound.story.offered()[0].available);
+    _ = try bound.clear_data(.cards, &.{});
+    try testing.expectEqual(2, bound.data(.cards).get(.moth).cost);
+    try testing.expectEqual(9, bound.data(.cards).get(.owl).cost);
+    try testing.expect(bound.story.offered()[0].available);
+}

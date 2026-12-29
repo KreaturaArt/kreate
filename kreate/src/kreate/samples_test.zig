@@ -33,6 +33,7 @@ pub fn play(arena: std.mem.Allocator, script: *const Script, writer: *std.Io.Wri
     var recorder: Recorder = .init(writer, linked, script.functions);
     const story = try kreate_testing.story_of(arena, linked, recorder.host());
     recorder.story = story;
+    recorder.arena = arena;
     // Linked again, as a dev build does on a save of a file.
     const linkeds = [2]*const Linked{ try kreate_testing.link_sample(arena, script.path), linked };
     // The story a save loads into: it binds the same, and never plays.

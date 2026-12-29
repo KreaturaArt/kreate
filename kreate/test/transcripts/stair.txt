@@ -66,12 +66,13 @@ brute [Pit Brute] (grinning) : Come down here, little lamp.
 > happen attempt_ended reached=2
 = started
 = ran out in attempt_over
+> data relics stair/tests/daily_relics.ziggy
 > happen attempt_begins
 = started
 morrow [Old Morrow] (proud) : You reached the second flight last time. Take more light.
 = menu
   1. Take the Lantern Glass
-  2. Take the Salt Charm
+  2. Take the Charm of Brine
   3. Take a purse of 100 gold
 > pick 3
 = use gain_gold(100)

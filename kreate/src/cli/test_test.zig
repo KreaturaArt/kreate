@@ -190,17 +190,11 @@ test "kreate test: the samples' tests pass" {
     const card_game = try run_test(arena, samples, &.{ "test", "cardgame-workflow" });
     try testing.expectEqualStrings("kreate: 2 tests passed\n", card_game.out);
     try testing.expectEqual(cli.Status.ok, card_game.status);
-    for ([_][]const u8{ "road", "story", "cabin" }) |sample| {
+    for ([_][]const u8{ "road", "story", "cabin", "stair" }) |sample| {
         const ran = try run_test(arena, samples, &.{ "test", sample });
         try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
         try testing.expectEqual(cli.Status.ok, ran.status);
     }
-    // The stair's replaces its relics (`data`), which comes with `set_data`.
-    const stair = try run_test(arena, samples, &.{ "test", "stair" });
-    const refused = "stair/tests/stair.krtest:70: 'data' isn't in this build yet\n" ++
-        "stair/tests/stair.krtest:73: expected options: ";
-    try testing.expectStringStartsWith(stair.out, refused);
-    try testing.expectEqual(3, std.mem.countScalar(u8, stair.out, '\n'));
 }
 
 test "kreate test: a test of every command passes" {
@@ -321,4 +315,48 @@ test "kreate test: the files given run, and only those" {
     try testing.expectEqual(cli.Status.failed, missing.status);
     const twice = try run_test(arena, temporary.dir, &.{ "test", "shop", "shop" });
     try testing.expectEqual(cli.Status.usage, twice.status);
+}
+
+test "kreate test: a document that is refused fails the test at its line" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const io = testing.io;
+    var temporary = try folder_of("stall",
+        \\area market
+        \\    cue stall again
+        \\        | A bun is {prices.bun}.
+        \\    end cue
+        \\end area
+        \\
+    , &.{
+        .{
+            "a.krtest",
+            \\start market
+            \\expect | A bun is 2.
+            \\data prices "tests/dear.ziggy"
+            \\start market
+            \\expect | A bun is 9.
+            \\data prices "tests/broken.ziggy"
+            \\data prices "tests/missing.ziggy"
+            \\start market
+            \\expect | A bun is 9.
+            \\
+        },
+        .{ "dear.ziggy", ".bun = 9\n" },
+        .{ "broken.ziggy", ".bun =\n    \"two\"\n" },
+    });
+    defer temporary.cleanup();
+    try temporary.dir.writeFile(io, .{ .sub_path = "stall/prices.ziggy", .data = ".bun = 2\n" });
+    try temporary.dir.writeFile(io, .{
+        .sub_path = "stall/prices.ziggy-schema",
+        .data = "$ = Prices\nstruct Prices { bun: int }\n",
+    });
+    const ran = try run_test(arena_state.allocator(), temporary.dir, &.{ "test", "stall" });
+    try testing.expectEqualStrings(
+        \\stall/tests/a.krtest:6: tests/broken.ziggy:2:5: expected an int, found a string
+        \\stall/tests/a.krtest:7: can't read 'tests/missing.ziggy': FileNotFound
+        \\kreate: 1 of 1 tests failed
+        \\
+    , ran.out);
+    try testing.expectEqual(cli.Status.failed, ran.status);
 }

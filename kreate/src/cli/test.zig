@@ -23,6 +23,8 @@ pub const files_max = 1024;
 /// What every test of a story runs on: made once, the story made fresh for each test.
 const Bench = struct {
     context: *const Context,
+    /// The story's folder, or its one file.
+    story_path: []const u8,
     linking: *const kreate.Linking,
     fields: []const @import("compiler").story_event_data.Field,
     story: *Story,
@@ -51,7 +53,7 @@ pub fn run_tests(context: *const Context, arguments: []const []const u8) Status 
     if (files_count == 0) {
         files_count = story_tests(context, path, &files) orelse return .failed;
     }
-    var bench = make_bench(context, &linking) orelse {
+    var bench = make_bench(context, path, &linking) orelse {
         context.err.print("kreate: no memory to run the tests of '{s}'\n", .{path}) catch {};
         return .failed;
     };
@@ -118,12 +120,17 @@ fn no_memory(context: *const Context) ?u32 {
     return null;
 }
 
-fn make_bench(context: *const Context, linking: *const kreate.Linking) ?Bench {
+fn make_bench(
+    context: *const Context,
+    story_path: []const u8,
+    linking: *const kreate.Linking,
+) ?Bench {
     const arena = context.arena;
     const linked = linking.linked.?;
     const story_bytes: usize = @intCast(Story.memory_bytes(linked));
     const bench: Bench = .{
         .context = context,
+        .story_path = story_path,
         .linking = linking,
         .fields = krtest_check.fields_of(arena, linking) catch return null,
         .story = arena.create(Story) catch return null,
@@ -169,6 +176,8 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         .writer = context.out,
         .transcript = bench.transcript,
         .saved = bench.saved,
+        .context = context,
+        .story_path = bench.story_path,
     };
     bench.story.* = Story.init(linked, bench.story_memory, runner.host()) catch |failure| {
         context.err.print("kreate: can't make the story for '{s}': {t}\n", .{

@@ -15,6 +15,8 @@ const compiler = @import("compiler");
 const kreate_data = @import("kreate_data");
 const story_module = @import("story.zig");
 const bindings_data = @import("bindings_data.zig");
+const reloads = @import("reloads.zig");
+const replacements = @import("replacements.zig");
 
 const values = runtime.values;
 const Value = values.Value;
@@ -158,12 +160,17 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         const shapes: Shapes = .of(names);
         const Item = std.meta.Tag(names.event);
 
-        /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads.
+        /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads. A
+        /// data file is replaced with `set_data` below, never the story's own: that one
+        /// leaves the decoded values as they were.
         story: Story,
         context: Context,
-        /// Decoded in the story's memory.
-        data_values: *const bindings_data.Values(names),
-        /// Where the data's schema differs from the bindings, after an init refused for it.
+        /// The shipped data, decoded in the story's memory.
+        data_shipped: *const bindings_data.Values(names),
+        /// Each data file's value as the story reads it now.
+        data_values: bindings_data.Pointers(names),
+        /// Where the data's schema differs from the bindings, after an init refused for it, or
+        /// why `set_data` refused a document.
         diagnostic: kreate_data.Diagnostic,
         /// Each extern's record in the linked story's tables, ascending.
         function_records: [names.functions.len]u32,
@@ -173,12 +180,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// strings and lists take.
         // lint: allow recursion: it calls `Story.memory_bytes`, not itself.
         pub fn memory_bytes(linked: *const Linked) error{BindingsDiffer}!u64 {
-            return bytes_with_data(linked, Story.memory_bytes(linked));
-        }
-
-        fn bytes_with_data(linked: *const Linked, story_bytes: u64) error{BindingsDiffer}!u64 {
             var carver: Carver = .counting_only;
-            _ = carver.take_aligned_bytes(story_bytes);
+            _ = carver.take_aligned_bytes(Story.memory_bytes(linked));
             var diagnostic: kreate_data.Diagnostic = .{};
             _ = try bindings_data.read(names, linked, &carver, &diagnostic);
             return carver.used;
@@ -196,7 +199,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             try check_linked(&shapes, linked, &bound.function_records, &bound.routine_records);
             var carver: Carver = .init(memory);
             const story_memory = carver.take_aligned_bytes(Story.memory_bytes(linked));
-            bound.data_values = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
+            bound.data_shipped = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
+            bound.data_values = bindings_data.pointers_to(names, bound.data_shipped);
             bound.story = try .init(linked, story_memory, .{
                 .context = bound,
                 .binds_function = binds_function,
@@ -214,12 +218,39 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             bound: *const Self,
             linked: *const Linked,
         ) error{ BindingsDiffer, StepPending }!u64 {
-            return bytes_with_data(linked, try bound.story.reload_memory_bytes(linked));
+            var carver: Carver = .counting_only;
+            _ = carver.take_aligned_bytes(try bound.story.reload_memory_bytes(linked));
+            var diagnostic: kreate_data.Diagnostic = .{};
+            _ = try bindings_data.read(names, linked, &carver, &diagnostic);
+            // A replacement that fits stays, one that doesn't leaves its place unused.
+            inline for (names.data) |file| {
+                if (bound.replacement_of(file)) |document| {
+                    _ = try bindings_data.read_replacement(
+                        file,
+                        linked,
+                        document,
+                        &carver,
+                        &diagnostic,
+                    );
+                }
+            }
+            return carver.used;
         }
 
-        /// `Story.reload` (§11.3.7): the data reads as `linked` holds it from then on. A
-        /// story these bindings weren't written from is refused, as in `init`: the core's
-        /// enums and types are compiled in. On an error this story plays on as it was.
+        /// The document that replaces the data file's own, if one does.
+        fn replacement_of(
+            bound: *const Self,
+            comptime file: DataFile,
+        ) ?*const kreate_data.document.Document {
+            const index = bindings_data.find_file(bound.story.linked, file.path).?;
+            if (!replacements.is_replaced(&bound.story, index)) return null;
+            return &bound.story.documents[index].?.document;
+        }
+
+        /// `Story.reload` (§11.3.7): the data reads as `linked` holds it from then on, or as a
+        /// replacement that still fits does. A story these bindings weren't written from is
+        /// refused, as in `init`: the core's enums and types are compiled in. On an error
+        /// this story plays on as it was.
         // lint: allow recursion: it calls the story's `reload`, not itself.
         pub fn reload(
             bound: *Self,
@@ -234,19 +265,103 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             var function_records: [names.functions.len]u32 = undefined;
             var routine_records: [names.routines.len]u32 = undefined;
             try check_linked(&shapes, linked, &function_records, &routine_records);
-            const values_new = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
+            const shipped = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
+            var values_new = bindings_data.pointers_to(names, shipped);
+            var story_carver: Carver = .init(story_memory);
+            const carried = reloads.carry(&bound.story, linked, &story_carver);
+            inline for (names.data, 0..) |file, place| {
+                const index = bindings_data.find_file(linked, file.path).?;
+                const document = &carried.documents[index].?.document;
+                if (document.nodes.ptr != linked.documents.reads[index].?.document.nodes.ptr) {
+                    values_new[place] = try bindings_data.read_replacement(
+                        file,
+                        linked,
+                        document,
+                        &carver,
+                        &bound.diagnostic,
+                    );
+                }
+            }
             // The story asks the host while it loads, by the new records, and the host may
             // read the new data.
             const before = bound.*;
             errdefer {
                 bound.function_records = before.function_records;
                 bound.routine_records = before.routine_records;
+                bound.data_shipped = before.data_shipped;
                 bound.data_values = before.data_values;
             }
             bound.function_records = function_records;
             bound.routine_records = routine_records;
+            bound.data_shipped = shipped;
             bound.data_values = values_new;
-            return bound.story.reload(linked, story_memory, dropped);
+            return reloads.put(&bound.story, linked, &carried, &story_carver, dropped);
+        }
+
+        pub const DataError = Error || Story.DataError;
+
+        /// The bytes of memory `set_data` needs for the document `bytes` of `file`: the
+        /// story's and what its value takes.
+        // lint: allow recursion: it calls `Story.data_memory_bytes`, not itself.
+        pub fn data_memory_bytes(comptime file: names.data_file, bytes: []const u8) u64 {
+            var carver: Carver = .counting_only;
+            _ = carver.take_aligned_bytes(Story.data_memory_bytes(bytes.len));
+            const named = names.data[@backingInt(file)];
+            _ = carver.take_aligned_bytes(bindings_data.replacement_bytes_max(named, bytes));
+            return carver.used;
+        }
+
+        /// `Story.set_data` (§3.6.9): `data` and `text` read the document `bytes` from then
+        /// on, as the story does. `memory`, `data_memory_bytes(file, bytes)` long, is the
+        /// host's again once the file is replaced again or cleared. `diagnostic` says why a
+        /// document is refused.
+        pub fn set_data(
+            bound: *Self,
+            comptime file: names.data_file,
+            bytes: []const u8,
+            memory: []align(story_module.alignment_max) u8,
+            lost: []Story.Lost,
+        ) DataError!Story.Replaced {
+            const place = @backingInt(file);
+            const named = names.data[place];
+            assert(memory.len >= data_memory_bytes(file, bytes));
+            var carver: Carver = .init(memory);
+            const story_memory = carver.take_aligned_bytes(Story.data_memory_bytes(bytes.len));
+            const story = &bound.story;
+            const diagnostic = &bound.diagnostic;
+            const next = try replacements.read_next(
+                story,
+                named.path,
+                bytes,
+                story_memory,
+                diagnostic,
+            );
+            const value = try bindings_data.read_replacement(
+                named,
+                story.linked,
+                &next.read.document,
+                &carver,
+                diagnostic,
+            );
+            // The host may read the new data while the menu that waits is made again.
+            const before = bound.data_values[place];
+            bound.data_values[place] = value;
+            errdefer bound.data_values[place] = before;
+            return replacements.put(story, &next, lost);
+        }
+
+        /// `Story.clear_data`: the shipped document of `file` stands again.
+        // lint: allow recursion: it calls the story's `clear_data`, not itself.
+        pub fn clear_data(
+            bound: *Self,
+            comptime file: names.data_file,
+            lost: []Story.Lost,
+        ) DataError!Story.Replaced {
+            const place = @backingInt(file);
+            const before = bound.data_values[place];
+            bound.data_values[place] = &bound.data_shipped[place];
+            errdefer bound.data_values[place] = before;
+            return bound.story.clear_data(names.data[place].path, lost);
         }
 
         /// Names the loaded level (§8.9.1), or none for null.
@@ -256,12 +371,12 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         }
 
         /// The data file `file` as the story holds it (§11.3.4.1), in its schema's types. Ask
-        /// again after each step: a reload may replace it.
+        /// again after each step: a reload or `set_data` may replace it.
         pub fn data(
             bound: *const Self,
             comptime file: names.data_file,
         ) *const names.data[@backingInt(file)].type {
-            return &bound.data_values[@backingInt(file)];
+            return bound.data_values[@backingInt(file)];
         }
 
         /// The text `field` of the entry `key` of a data file, marked `kreate: text`:

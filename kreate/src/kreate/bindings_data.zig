@@ -13,6 +13,7 @@ const Carver = compiler.memory_carver.Carver;
 const Linked = compiler.story_linked.Linked;
 const Names = bindings.Names;
 const Diagnostic = kreate_data.Diagnostic;
+const Document = kreate_data.document.Document;
 
 /// A data file: its path in the story, its generated type, and the fields its schema marks
 /// `kreate: text`.
@@ -30,6 +31,22 @@ pub fn Values(comptime names: Names) type {
     }
 }
 
+/// Each data file's value as the story reads it now, in `names.data`'s order: a shipped one,
+/// or a replacement's (spec §3.6.9), in that one's memory.
+pub fn Pointers(comptime names: Names) type {
+    comptime {
+        var types: [names.data.len]type = undefined;
+        for (names.data, &types) |file, *T| T.* = *const file.type;
+        return @Tuple(&types);
+    }
+}
+
+pub fn pointers_to(comptime names: Names, values: *const Values(names)) Pointers(names) {
+    var pointers: Pointers(names) = undefined;
+    inline for (0..names.data.len) |place| pointers[place] = &values[place];
+    return pointers;
+}
+
 /// Cuts the values and each data file's memory from `carver`, and decodes the files into
 /// them; a counting carver only counts. A story without one of the files, or whose schema no
 /// longer fits, isn't the bindings' own: then `diagnostic` says what differs, where a schema
@@ -40,44 +57,84 @@ pub fn read(
     carver: *Carver,
     diagnostic: *Diagnostic,
 ) error{BindingsDiffer}!*const Values(names) {
-    // A story without data has values of no bytes, which need no place.
-    const nowhere = struct {
-        var values: Values(names) = undefined;
-    };
-    var values = &nowhere.values;
-    if (@sizeOf(Values(names)) > 0) {
-        const block = carver.take(Values(names), 1);
-        assert(block.len == @intFromBool(!carver.counting));
-        if (!carver.counting) values = &block[0];
-    }
+    const values = take_one(Values(names), carver);
     inline for (names.data, 0..) |file, place| {
         const index = find_file(linked, file.path) orelse return error.BindingsDiffer;
-        const data_file = linked.tree.data_files[index];
         // A linked story's data files all read.
-        const found = &linked.documents.reads[index].?;
-        const bytes = kreate_data.output_bytes_max(file.type, &found.document);
-        const output = carver.take_aligned_bytes(bytes);
+        const document = &linked.documents.reads[index].?.document;
+        const output = carver.take_aligned_bytes(
+            kreate_data.output_bytes_max(file.type, document),
+        );
         if (!carver.counting) {
-            values[place] = kreate_data.decode_checked(file.type, .{
-                .document_path = linked.files[data_file.document].path,
-                .document = &found.document,
-                .schema_path = linked.files[data_file.schema].path,
-                .schema = &found.schema,
-            }, output, diagnostic) catch |failure| switch (failure) {
-                error.TypeMismatch, error.DocumentInvalid => return error.BindingsDiffer,
-                // The output is as long as the document takes, and nothing is read again.
-                error.OutputBufferFull,
-                error.NodeBufferFull,
-                error.SchemaBufferFull,
-                error.SchemaInvalid,
-                => unreachable,
-            };
+            values[place] = try decode(file, linked, index, document, output, diagnostic);
         }
     }
     return values;
 }
 
-fn find_file(linked: *const Linked, path: []const u8) ?u32 {
+/// As `read`, one data file's value, from `document`, which replaces its own.
+pub fn read_replacement(
+    comptime file: File,
+    linked: *const Linked,
+    document: *const Document,
+    carver: *Carver,
+    diagnostic: *Diagnostic,
+) error{BindingsDiffer}!*const file.type {
+    const value = take_one(file.type, carver);
+    const index = find_file(linked, file.path) orelse return error.BindingsDiffer;
+    const output = carver.take_aligned_bytes(kreate_data.output_bytes_max(file.type, document));
+    if (!carver.counting) {
+        value.* = try decode(file, linked, index, document, output, diagnostic);
+    }
+    return value;
+}
+
+/// The bytes `read_replacement` takes at most for the document that `source` spells.
+pub fn replacement_bytes_max(comptime file: File, source: []const u8) u64 {
+    var carver: Carver = .counting_only;
+    _ = take_one(file.type, &carver);
+    _ = carver.take_aligned_bytes(kreate_data.output_bytes_max_of_source(file.type, source));
+    return carver.used;
+}
+
+/// A place for a `T` from `carver`. A value of no bytes, such as a story's without data,
+/// needs none.
+fn take_one(comptime T: type, carver: *Carver) *T {
+    const nowhere = struct {
+        var value: T = undefined;
+    };
+    if (@sizeOf(T) == 0) return &nowhere.value;
+    const block = carver.take(T, 1);
+    assert(block.len == @intFromBool(!carver.counting));
+    return if (carver.counting) &nowhere.value else &block[0];
+}
+
+fn decode(
+    comptime file: File,
+    linked: *const Linked,
+    index: u32,
+    document: *const Document,
+    output: []u8,
+    diagnostic: *Diagnostic,
+) error{BindingsDiffer}!file.type {
+    const data_file = linked.tree.data_files[index];
+    return kreate_data.decode_checked(file.type, .{
+        .document_path = linked.files[data_file.document].path,
+        .document = document,
+        .schema_path = linked.files[data_file.schema].path,
+        .schema = &linked.documents.reads[index].?.schema,
+    }, output, diagnostic) catch |failure| switch (failure) {
+        error.TypeMismatch, error.DocumentInvalid => return error.BindingsDiffer,
+        // The output is as long as the document takes, and nothing is read again.
+        error.OutputBufferFull,
+        error.NodeBufferFull,
+        error.SchemaBufferFull,
+        error.SchemaInvalid,
+        => unreachable,
+    };
+}
+
+pub fn find_file(linked: *const Linked, path: []const u8) ?u32 {
     const target = compiler.story_resolve.find_path(&linked.tree, path) orelse return null;
     if (target.kind != .data_file) return null;
     assert(target.index < linked.documents.reads.len);

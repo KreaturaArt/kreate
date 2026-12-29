@@ -157,6 +157,8 @@ test "each kind of problem in a story test says what" {
         \\tests/t.krtest:14: 'nothing' names no variable or history
         \\tests/t.krtest:15: 'luck' names no extern routine
         \\tests/t.krtest:16: 'gate' names no character
+        \\tests/t.krtest:17: 'x.ziggy' is no file of the story's 'tests/'
+        \\tests/t.krtest:18: 'tests/../x.ziggy' is no file of the story's 'tests/'
         \\
     , try problems_of(arena_state.allocator(),
         \\level nowhere
@@ -175,6 +177,8 @@ test "each kind of problem in a story test says what" {
         \\expect var nothing == 1
         \\expect call luck()
         \\expect gate: | Creak.
+        \\data table.prices "x.ziggy"
+        \\data table.prices "tests/../x.ziggy"
     ));
 }
 

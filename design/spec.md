@@ -546,8 +546,9 @@ an item reads its own entry (rule 2).
    at link time. A path to anything else the replacement lacks, such as the entry of another map,
    is a run-time error where it is read (§13.3.7).
 
-   A replacement is configuration, not state (§8.1): saves don't hold it, a load leaves the story's own in place,
-   and a new story has none until the host supplies it. Schemas are never replaced.
+   A replacement is configuration, not state (§8.1): saves don't hold it, a load leaves the
+   story's own in place, and a new story has none until the host supplies it. Schemas are never
+   replaced.
 
    A data value that the state holds (`top = @field(cards.pile, 0)`) stands for its path, as in a
    save, and reads the replacement from then on. If the replacement has nothing at that path, the
@@ -1940,7 +1941,7 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
      as printed in that language, and data overlays apply;
    - `data PATH "FILE"` replaces a data file with FILE, a path from the story folder into its
      `tests/` folder (`"tests/daily_relics.ziggy"`), as
-     `set_data`; a document that fails its schema fails the test;
+     `set_data`; a document that is refused fails the test at that line, with its place;
    - `pick "TITLE"` picks the offered option with exactly that title (greyed ones too, to test
      a refusal); `pick N` picks the N-th offered option, counting from 1;
    - `save` saves the state; `load` loads the last save, as a game would (§8.11).
@@ -2007,7 +2008,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    with kreate's own Ziggy reader, so the story and the core never read the same bytes
    differently:
    1. **Through the story.** `story.data(.outcomes)` gives a `*const Outcomes` of the generated
-      type, so a `set_data` or a hot reload reaches the story and the core at once.
+      type, so a `set_data` or a hot reload reaches the story and the core at once. The core
+      calls the `Bound`'s own `set_data(.outcomes, bytes, memory, &lost)` and
+      `clear_data(.outcomes, &lost)`, not the story's, which don't decode the document again.
+      Their memory, `data_memory_bytes(.outcomes, bytes)` long, also holds the decoded values.
    2. **Into its own types.** The package's module `kreate_data` decodes one document into a
       Zig type the core declares, with the value rules of §3.6.4 and the markers of §3.6.3,
       into fixed buffers, and checks it against its schema: a field the schema and the type
@@ -2043,12 +2047,15 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    isn't read; a file whose bytes stay the same gives nothing. A release build compiles
    reload, `kreate.link` and the watcher out.
    1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
-      run as well as while idle. `reload` returns the paths of the data files whose bytes
-      changed, so a core that decodes into its own types (rule 4.2) decodes them in the same
-      step and patches its own state by its own rules, before the next step. Items the new
+      run as well as while idle. `reload` returns the paths of the data files whose
+      document, as the story reads it, or whose schema has other bytes than before
+      (`changed_data`; a replaced file whose shipped document alone changed isn't one), so a
+      core that decodes into its own types (rule 4.2) decodes them in the same step and patches
+      its own state by its own rules, before the next step. Items the new
       data no longer has are dropped from the story's state by §8.11.5. A host replacement
-      (`set_data`) stays over the reloaded file and is checked again against the new schema;
-      one that no longer fits is dropped and reported.
+      (`set_data`) stays over the reloaded file, in the memory it has, and is checked again
+      against the new schema and story; one that no longer fits, or whose file is gone, is
+      dropped and reported (`dropped_data`), and the shipped document stands.
    2. **Replayable.** A reload is a save and a load (§8.11): what it keeps and drops depends
       only on the story's state and the new linked story, never on time or on which files were
       saved first. It returns what it dropped, as `load_state` does. So a host that records the

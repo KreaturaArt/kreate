@@ -69,19 +69,38 @@ pub fn set(
     diagnostic: *kreate_data.Diagnostic,
     lost: []Lost,
 ) Error!Replaced {
+    const next = try read_next(story, path, bytes, memory, diagnostic);
+    return put(story, &next, lost);
+}
+
+/// A document that is to take the place of a data file's.
+pub const Next = struct { data_file: u32, read: Read };
+
+/// Reads `bytes` for the data file at `path`, into `memory`, for `put`: nothing changes yet.
+pub fn read_next(
+    story: *const Story,
+    path: []const u8,
+    bytes: []const u8,
+    memory: []align(story_module.alignment_max) u8,
+    diagnostic: *kreate_data.Diagnostic,
+) Error!Next {
     const data_file = try find_file(story, path);
     assert(memory.len >= memory_bytes(bytes.len));
     // The replacement before is read until the new one stands.
     assert(!overlap(memory, story.documents[data_file].?.document.source));
-    const read = try story_replacement.read(story.linked, data_file, bytes, memory, diagnostic);
-    return put(story, data_file, read, lost);
+    const linked = story.linked;
+    return .{
+        .data_file = data_file,
+        .read = try story_replacement.read(linked, data_file, bytes, memory, diagnostic),
+    };
 }
 
 /// Puts the shipped document of the data file at `path` in its place again.
 pub fn clear(story: *Story, path: []const u8, lost: []Lost) Error!Replaced {
     const data_file = try find_file(story, path);
     if (!is_replaced(story, data_file)) return .{ .lost = &.{}, .lost_count = 0 };
-    return put(story, data_file, story.linked.documents.reads[data_file].?, lost);
+    const shipped = story.linked.documents.reads[data_file].?;
+    return put(story, &.{ .data_file = data_file, .read = shipped }, lost);
 }
 
 /// The data file at `path`, between steps.
@@ -101,7 +120,7 @@ pub fn is_replaced(story: *const Story, data_file: u32) bool {
     return story.documents[data_file].?.document.nodes.ptr != shipped.document.nodes.ptr;
 }
 
-fn any_replaced(story: *const Story) bool {
+pub fn any_replaced(story: *const Story) bool {
     for (0..story.documents.len) |data_file| {
         if (is_replaced(story, @intCast(data_file))) return true;
     }
@@ -114,11 +133,12 @@ fn overlap(left: []const u8, right: []const u8) bool {
     return left_start < right_start + right.len and right_start < left_start + left.len;
 }
 
-/// Puts `read` in the place of the data file's document, and moves what the state holds of
-/// it across.
-fn put(story: *Story, data_file: u32, read: Read, lost: []Lost) Error!Replaced {
+/// Puts `next` in the place of its data file's document, and moves what the state holds of
+/// that across.
+pub fn put(story: *Story, next: *const Next, lost: []Lost) Error!Replaced {
+    const data_file = next.data_file;
     const before = story.documents[data_file].?;
-    story.documents[data_file] = read;
+    story.documents[data_file] = next.read;
     story.starting.replaced = any_replaced(story);
     const moving: Moving = .{
         .data_file = data_file,
