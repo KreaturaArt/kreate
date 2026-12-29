@@ -1,0 +1,117 @@
+> seed 7
+> level harbour
+> start harbour.talk_mara
+mara [Captain Mara] (stern) : You're late.
+You count your purse: 7 coins.
+= menu
+  1. Ask about the ferry
+  2. Pay the fare
+  3. Leave
+> pick 1
+mara [Captain Mara] : Leaves at dusk.
+= menu
+  1. Can I come along?
+  2. Never mind.
+> pick 1
+mara [Captain Mara] (warm) : If you pay.
+mara [Captain Mara] : Think on it.
+= menu
+  1. Pay the fare
+  2. Leave
+> pick 1
+mara [Captain Mara] : Aboard, then.
+mara [Captain Mara] (warm) : Glad it's you.
+= menu
+  1. Show the gull feather
+  2. Leave
+> pick 1
+mara [Captain Mara] : My brother's. Keep it.
+= menu
+  1. Leave
+> pick 1
+mara [Captain Mara] : Finally.
+= finished
+> level market
+> start market.square
+The market was all noise: carts, gulls and a hundred bargains at once.
+Somebody's dog had stolen a sausage and looked very proud of it.
+Across the aisle, the spice seller and the fishmonger were at it already.
+wren [Wren] (sharp) : Oskar! Your ice is melting into my saffron again.
+oskar [Oskar] (booming) : Then move your saffron, Wren. The fish were here first.
+wren [Wren] (sharp) : The fish were here first because nobody else could stand the smell.
+oskar [Oskar] (laughing) : Hear that? She counts my customers.
+At the bread stall, an old woman dusted the flour off her hands.
+hilde [Old Hilde] (dry) : Every morning. Like two gulls over one crust.
+= menu
+  1. Look around
+  2. Leave the market
+> pick 2
+= use leave_market()
+You slipped out past the bread carts.
+= finished
+> start market.hilde_stall
+hilde [Old Hilde] (warm) : Good morning, young one. Mind the step.
+= menu
+  1. Ask Hilde what's new
+  2. Buy a roll for 1 coin
+  3. Back to the square
+> pick 1
+hilde [Old Hilde] (dry) : The cooper's cat has had kittens again.
+= menu
+  1. Buy a roll for 1 coin
+  2. Back to the square
+> pick 1
+= use give(roll)
+hilde [Old Hilde] (warm) : Still warm. Eat it before the gulls do.
+= menu
+  1. Buy a roll for 1 coin
+  2. Back to the square
+> pick 2
+= finished
+> level fair
+> start fair.coll_tent
+coll [Coll] (amused) : Sit. Don't touch the cards.
+= menu
+  1. Ask for your fortune
+  2. Ask about the lanterns
+  3. Leave
+> pick 1
+coll [Coll] (knowing) : A light will answer yours.
+= ran out in coll_tent
+> start fair.fenn_stall
+fenn [Fenn] (bright) : Lanterns! Paper lanterns, one wish each!
+fenn [Fenn] (warm) : You're new. Everyone's new at the fair, I suppose.
+fenn [Fenn] (warm) : Take your time. Every lantern is different, if you look closely.
+= menu
+  1. (greyed) Buy a lantern for 3 coins
+  2. Haggle
+  3. Ask what's on tonight
+  4. Ask about her brother
+  5. Leave
+> happen fireworks
+= barked
+The first rocket went up over the harbour with a thump you felt in your teeth.
+fenn [Fenn] (warm) : There they go. Every year I think I'll be tired of it.
+> pick 2
+fenn [Fenn] (sly) : Fine. 2 coins.
+= menu
+  1. (greyed) Buy a lantern for 2 coins
+  2. Haggle
+  3. Ask what's on tonight
+  4. Ask about her brother
+  5. Leave
+> pick 2
+fenn [Fenn] (sly) : Fine. 1, and not a copper less. {0-5 }
+= menu
+  1. Buy a lantern for 1 coin
+  2. Ask what's on tonight
+  3. Ask about her brother
+  4. Leave
+> pick 1
+= use give(lantern)
+You paid 1 coin, your last.
+= menu
+  1. (greyed) Buy a lantern for 1 coin
+  2. Ask what's on tonight
+  3. Ask about her brother
+  4. Leave

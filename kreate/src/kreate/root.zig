@@ -40,6 +40,7 @@ pub const resets = @import("resets.zig");
 pub const saves = @import("saves.zig");
 pub const loads = @import("loads.zig");
 pub const reloads = @import("reloads.zig");
+pub const sample_testing = @import("sample_testing.zig");
 
 test {
     _ = state;

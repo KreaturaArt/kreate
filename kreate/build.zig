@@ -143,7 +143,22 @@ fn copy_stories(b: *std.Build, folder: std.Build.LazyPath) std.Build.LazyPath {
     });
 }
 
-/// The module of the story at `story`, a folder or a script in a copied folder.
+/// The linked story `kreate build` writes of `story`, a folder or a script in a copied folder.
+fn link_story(
+    b: *std.Build,
+    exe: *std.Build.Step.Compile,
+    story: std.Build.LazyPath,
+    strict: bool,
+) std.Build.LazyPath {
+    const link = b.addRunArtifact(exe);
+    link.addArg("build");
+    if (strict) link.addArg("--strict");
+    link.addDirectoryArg(story);
+    link.addArg("-o");
+    return link.addOutputFileArg("story.kreate");
+}
+
+/// The module of the story at `story`, as `link_story` takes it.
 fn add_story_module(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -151,20 +166,15 @@ fn add_story_module(
     story: std.Build.LazyPath,
     strict: bool,
 ) *std.Build.Module {
-    const link = b.addRunArtifact(exe);
-    link.addArg("build");
-    if (strict) link.addArg("--strict");
-    link.addDirectoryArg(story);
-    link.addArg("-o");
-    const image = link.addOutputFileArg("story.kreate");
-
     const bind = b.addRunArtifact(exe);
     bind.addArgs(&.{ "bind", "--zig" });
     bind.addDirectoryArg(story);
     bind.addArg("-o");
     const module = b.createModule(.{ .root_source_file = bind.addOutputFileArg("story.zig") });
     module.addImport("kreate", kreate);
-    module.addAnonymousImport("linked_story", .{ .root_source_file = image });
+    module.addAnonymousImport("linked_story", .{
+        .root_source_file = link_story(b, exe, story, strict),
+    });
     return module;
 }
 
@@ -180,7 +190,8 @@ const bound_samples = [_]struct { path: []const u8, name: []const u8 }{
     .{ .path = "cardgame-workflow", .name = "cardgame-workflow" },
 };
 
-/// test/bindings.zig, with a module per sample, as `addStory` makes them.
+/// test/bindings.zig and test/parity.zig, with a module per sample, as `addStory` makes them,
+/// and the linked story of `samples/story`, which has no bindings.
 fn add_bindings_test(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -194,7 +205,7 @@ fn add_bindings_test(
         .target = target,
         .optimize = optimize,
     });
-    for ([_][]const u8{ "runtime", "kreate" }) |name| {
+    for ([_][]const u8{ "runtime", "compiler", "kreate" }) |name| {
         module.addImport(name, modules[part_index(name)]);
     }
     const samples = copy_stories(b, b.path("../samples"));
@@ -203,6 +214,9 @@ fn add_bindings_test(
         const story = samples.path(b, sample.path);
         module.addImport(sample.name, add_story_module(b, exe, kreate, story, true));
     }
+    module.addAnonymousImport("story", .{
+        .root_source_file = link_story(b, exe, samples.path(b, "story"), true),
+    });
     const tests = b.addTest(.{ .name = "bindings", .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);
     run.setCwd(b.path("."));

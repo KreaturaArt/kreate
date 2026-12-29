@@ -10,6 +10,10 @@ const cardgame = @import("cardgame-workflow");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
+test {
+    _ = @import("parity.zig");
+}
+
 const samples = .{
     @import("00_showcase"),
     @import("01_last_ferry"),
