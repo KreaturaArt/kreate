@@ -1584,9 +1584,9 @@ issue af771aa1-7247-48d2-8323-74a711a0f47a 146 7308217194
  comment f5658101d39dd0e4662b18b8c414baa88cdd86f1 8184165218 3165e9c012ad907cf8732908def2bf8f 867d10b67247286759daf1e4be504fb1
 issue 1dae22ca-4724-464c-bdb9-14f76b0d74ba 147 7308217407
  title f0da2daa3597746359b7ed930025657f
- body 7daf770133bd123a438b1e0033850d94
+ body 5daefdbf2c59c4b70f577dc2302d6a8f
  state open
- labels runtime status:backlog
+ labels runtime status:ready
  assignees
  milestone Runtime%20and%20CLI
  header bc497212d5ced81d537a9e4f2d2eee6a
