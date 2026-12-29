@@ -1,11 +1,7 @@
-//! kreate for a host: plays a linked story (spec §8, §11.3). A Zig core imports this module
-//! as `kreate` and makes a `Story` from a linked story. So far a new story state, its
-//! variables at their starting values (M4.1.1), the environment that evaluates code on it
-//! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
-//! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
-//! `happen` events, trial runs, barks and the event queue (M4.1.8), resets (M4.1.9), and
-//! saves and their hash (M4.1.11), loads (M4.1.12), reloads (M5.1.9), data replacements
-//! (M4.2.7), and reads by path (M4.2.11).
+//! kreate for a host: plays a linked story (spec §8, §11.1, §11.3). A Zig core imports this
+//! module as `kreate`, links a story from its files or loads one that `kreate build` linked,
+//! and makes a `Story` from it: its state, what a run prints and offers, events, saves,
+//! reloads and data replacements are the story's calls (story.zig).
 
 const compiler = @import("compiler");
 const runtime = @import("runtime");

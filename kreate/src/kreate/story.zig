@@ -1,9 +1,10 @@
 //! A story a host plays (spec §11.3): a linked story and its state, in one block of memory
 //! the host gives at init, sized by the story (`memory_bytes`). Nothing allocates after it.
 //!
-//! So far a new story state (§4.2.1): every folder's and character's variable at its
-//! starting value, worked out on the data as it ships; an area's variables wait for its
-//! first visit. Its environment (environment.zig) works out code on that state.
+//! A new story has every folder's and character's variable at its starting value (§4.2.1),
+//! worked out on the data as it ships; an area's variables wait for its first visit. Each of
+//! the host's calls (§11.1) is here, and does its work in the file it names: runs in run.zig
+//! and rows.zig, events in events.zig, saves in saves.zig and loads.zig.
 
 const std = @import("std");
 const assert = std.debug.assert;

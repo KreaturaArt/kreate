@@ -1,5 +1,5 @@
-//! kreate's runtime: plays a linked story (spec §8, §11). So far its values, operators and
-//! evaluator (M3.1.7), which the linker uses too.
+//! What works out a story's code (spec §6): values, operators and the evaluator. The linker
+//! uses it for starting values, and the kreate module for a story in play (§8).
 
 const core = @import("core");
 

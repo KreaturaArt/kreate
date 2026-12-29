@@ -51,7 +51,8 @@ pub const magic = "KREATEST";
 /// name tables at their entries' size (`story_tree.compact`). 3: each variable's kind.
 /// 4: each function's kind. 5: variation sites, a message piece's site, and `vary`.
 /// 6: an unnamed option's title source, a variation site's holder (unit format 20). 7: the
-/// state's order. 8: the start area. 10: the tag schema.
+/// state's order. 8: the start area. 9: a parameter's type may be `int`, `float`, `bool`
+/// or `text`. 10: the tag schema.
 pub const format_version: u32 = 10;
 const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;

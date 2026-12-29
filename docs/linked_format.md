@@ -241,21 +241,21 @@ sample fills at most half of each. A load allocates nothing else.
 
 ## Sizes
 
-The image and load memory, in bytes, for every sample (format 7). The source is every file of
+The image and load memory, in bytes, for every sample (format 10). The source is every file of
 the story, its scripts, schemas and documents:
 
 | Sample | Source | Image | Per byte | Load memory | Per image byte |
 |---|---:|---:|---:|---:|---:|
-| `00_showcase` | 2,127 | 10,720 | 5.0 | 14,327 | 1.3 |
-| `01_last_ferry` | 8,357 | 14,464 | 1.7 | 17,375 | 1.2 |
-| `02_market_days` | 13,297 | 28,328 | 2.1 | 171,930 | 6.1 |
-| `03_lighthouse_night` | 12,918 | 34,480 | 2.7 | 92,928 | 2.7 |
-| `story` | 32,061 | 64,448 | 2.0 | 79,847 | 1.2 |
-| `cabin` | 13,984 | 22,416 | 1.6 | 178,737 | 8.0 |
-| `stair` | 13,940 | 24,456 | 1.8 | 225,458 | 9.2 |
-| `road` | 12,131 | 20,304 | 1.7 | 318,989 | 15.7 |
-| `cardgame-workflow` | 17,978 | 26,480 | 1.5 | 345,001 | 13.0 |
-| all | 126,793 | 246,096 | 1.9 | 1,444,592 | 5.9 |
+| `00_showcase` | 2,133 | 11,008 | 5.2 | 14,736 | 1.3 |
+| `01_last_ferry` | 8,368 | 14,640 | 1.7 | 17,616 | 1.2 |
+| `02_market_days` | 13,314 | 28,856 | 2.2 | 172,699 | 6.0 |
+| `03_lighthouse_night` | 12,929 | 35,032 | 2.7 | 93,733 | 2.7 |
+| `story` | 32,116 | 65,568 | 2.0 | 81,512 | 1.2 |
+| `cabin` | 14,055 | 23,888 | 1.7 | 225,755 | 9.5 |
+| `stair` | 14,007 | 25,184 | 1.8 | 226,439 | 9.0 |
+| `road` | 12,142 | 20,776 | 1.7 | 319,674 | 15.4 |
+| `cardgame-workflow` | 17,989 | 27,056 | 1.5 | 345,842 | 12.8 |
+| all | 127,053 | 252,008 | 2.0 | 1,498,006 | 5.9 |
 
 The tree sizes its two name tables before it knows its names, for the most its files could
 give: a name for every two bytes of data. Once the story links, `story_tree.compact` refills

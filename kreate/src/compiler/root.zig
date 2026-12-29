@@ -1,11 +1,8 @@
-//! kreate's compiler: imports a story's files and links them (spec §13.2). So far the front
-//! end's tokenizer (M1.2), line-text scanner (M1.3), and the syntax tree and parser of
-//! expressions (M1.4.1), cues, options, asks and rows (M1.4.2), and declarations
-//! (M1.4.3); of the per-file units (M2), the unit, its byte image and its dump (M2.1),
-//! and a unit built from a file, with its diagnostics (M2.2 to M2.9); and of the linker
-//! (M3.1), a story's files and their units (M3.1.1), its declaration tree (M3.1.2), its
-//! data files' names and enums (M3.1.3), its names resolved (M3.1.4), the forms and places of
-//! its references (M3.1.5), and its paths into data and for the host (M3.1.6).
+//! kreate's compiler: imports a story's files and links them (spec §13.2). A file is read by
+//! the tokenizer, the line-text scanner and the parser, and becomes a unit, which has a byte
+//! image and a dump of its own. The linker makes one story of the units and the data files:
+//! its tree of declarations, its names resolved, its types, answer lines and starting values
+//! checked, and its image.
 
 const core = @import("core");
 const kreate_data = @import("kreate_data");
