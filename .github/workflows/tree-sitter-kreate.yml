@@ -38,5 +38,16 @@ jobs:
           working_directory: tree-sitter-kreate
           cache: true
 
+      # Zig's packages (mise.toml sends them to ~/.cache/zig-pkg), so a run doesn't fetch
+      # them again from servers that sometimes fail or refuse. A package's folder is named
+      # by its hash: a restored older cache only holds more. Each workflow has its own key,
+      # for a key once saved isn't saved again, and the two fetch different packages.
+      - name: Cache Zig packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/zig-pkg
+          key: zig-pkg-tree-sitter-${{ runner.os }}-${{ hashFiles('**/build.zig.zon') }}
+          restore-keys: zig-pkg-tree-sitter-${{ runner.os }}-
+
       - name: Run CI
         run: mise run ci
