@@ -2079,8 +2079,8 @@ issue 547c1557-0e80-416f-a41c-aea1271c03dc 189 7331024321
 issue 7a910da4-f576-4bda-a843-fafedd529835 190 7331024485
  title 9a72152b97a738fafba805508aed172e
  body a4066ed53d05665781f7161dd48d84cb
- state open
- labels runtime status:backlog
+ state closed completed
+ labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
