@@ -9,11 +9,13 @@ const std = @import("std");
 const assert = std.debug.assert;
 const check_module = @import("check.zig");
 const build_module = @import("build.zig");
+const bind_module = @import("bind.zig");
 const test_module = @import("test.zig");
 
 pub const Context = @import("context.zig").Context;
 pub const check = check_module.check;
 pub const build = build_module.build;
+pub const bind = bind_module.bind;
 pub const run_tests = test_module.run_tests;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
@@ -27,13 +29,15 @@ const usage =
     \\                            information list
     \\  build [DIR] [--strict] [-o FILE]
     \\                            check, then write the linked story (DIR.kreate beside DIR)
+    \\  bind --zig [DIR] [-o FILE]
+    \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
     \\
 ;
 
 /// The commands of §11.4.1 this build doesn't have yet.
 const later = [_][]const u8{
-    "init", "bind", "play", "watch", "lines", "export", "import", "preview",
+    "init", "play", "watch", "lines", "export", "import", "preview",
 };
 
 /// Runs the command `arguments` name, the program's name left out.
@@ -45,6 +49,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     const command = arguments[0];
     if (std.mem.eql(u8, command, "check")) return check(context, arguments[1..]);
     if (std.mem.eql(u8, command, "build")) return build(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "bind")) return bind(context, arguments[1..]);
     if (std.mem.eql(u8, command, "test")) return run_tests(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
@@ -62,9 +67,11 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
 test {
     _ = check_module;
     _ = build_module;
+    _ = bind_module;
     _ = test_module;
     _ = @import("check_test.zig");
     _ = @import("build_test.zig");
+    _ = @import("bind_test.zig");
     _ = @import("krtest_read.zig");
     _ = @import("krtest_read_test.zig");
     _ = @import("krtest_check.zig");

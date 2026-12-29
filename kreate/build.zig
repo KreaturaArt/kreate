@@ -99,8 +99,60 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Run the kreate command").dependOn(&run.step);
 
+    const steps = [_]*std.Build.Step{ test_step, test_safe_step };
+    for (steps, [_]std.builtin.OptimizeMode{ optimize, .safe }) |step, mode| {
+        step.dependOn(add_bindings_test(b, exe, &modules, target, mode, test_filters));
+    }
+
     const tests: [2]*std.Build.Step = .{ test_step, test_safe_step };
     add_checks(b, &tests, modules[part_index("compiler")], target, optimize, test_filters);
+}
+
+/// The samples whose bindings a Zig core can have, and their modules in test/bindings.zig.
+const bound_samples = [_]struct { path: []const u8, name: []const u8 }{
+    .{ .path = "00_showcase.krt", .name = "00_showcase" },
+    .{ .path = "01_last_ferry.krt", .name = "01_last_ferry" },
+    .{ .path = "02_market_days/02_market_days.krt", .name = "02_market_days" },
+    .{ .path = "03_lighthouse_night/03_lighthouse_night.krt", .name = "03_lighthouse_night" },
+    .{ .path = "cabin", .name = "cabin" },
+    .{ .path = "stair", .name = "stair" },
+    .{ .path = "road", .name = "road" },
+    .{ .path = "cardgame-workflow", .name = "cardgame-workflow" },
+};
+
+/// test/bindings.zig, with a module per sample: the file `kreate bind --zig` writes for it.
+fn add_bindings_test(
+    b: *std.Build,
+    exe: *std.Build.Step.Compile,
+    modules: *const [parts.len]*std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    filters: []const []const u8,
+) *std.Build.Step {
+    const module = b.createModule(.{
+        .root_source_file = b.path("test/bindings.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    for ([_][]const u8{ "runtime", "compiler", "kreate" }) |name| {
+        module.addImport(name, modules[part_index(name)]);
+    }
+    for (bound_samples) |sample| {
+        const bind = b.addRunArtifact(exe);
+        // It reads the sample's files, which the build cache doesn't track.
+        bind.has_side_effects = true;
+        bind.setCwd(b.path("../samples"));
+        bind.addArgs(&.{ "bind", "--zig", sample.path, "-o" });
+        const file = bind.addOutputFileArg(b.fmt("{s}.zig", .{sample.name}));
+        const bindings = b.createModule(.{ .root_source_file = file });
+        bindings.addImport("kreate", modules[part_index("kreate")]);
+        module.addImport(sample.name, bindings);
+    }
+    const tests = b.addTest(.{ .name = "bindings", .root_module = module, .filters = filters });
+    const run = b.addRunArtifact(tests);
+    run.setCwd(b.path("."));
+    run.has_side_effects = true;
+    return &run.step;
 }
 
 /// The steps `ci` runs besides the build and the tests: formatting, lint and the oracle.

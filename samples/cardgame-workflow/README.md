@@ -95,7 +95,7 @@ const story = @import("story");
 // the fallback in host.krt runs. A declared one with the wrong name or
 // parameters fails to compile.
 pub const Host = struct {
-    pub fn gold(game: *Game) i64 {
+    pub fn gold(game: *Game) i32 {
         return game.gold;
     }
 
@@ -117,6 +117,9 @@ pub const Host = struct {
     // fallbacks run.
 };
 ```
+
+The core keeps the story as a field, `story: story.Bound(*Game, Host)`, and makes it
+in place with `game.story.init(game, linked, memory)`.
 
 The core reads data in two ways, both with kreate's own Ziggy reader, so the core
 and the story never read the same bytes differently (§11.3.4). The `Host` above reads

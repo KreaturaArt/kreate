@@ -1,0 +1,194 @@
+//! `kreate bind --zig` (bind.zig): the whole file for a story with one of each thing it
+//! writes, and the errors of a story it can't write one for. That the samples' files
+//! compile is test/bindings.zig's.
+
+const std = @import("std");
+const testing = std.testing;
+const cli = @import("root.zig");
+
+const schema =
+    \\$ = Game
+    \\
+    \\struct Game {
+    \\    /// kreate: enum
+    \\    union Moment {
+    \\        dawn,
+    \\        fed: Fed,
+    \\    }
+    \\
+    \\    struct Fed {
+    \\        /// kreate: item Animal
+    \\        animal: any,
+    \\        /// kreate: item Animal
+    \\        all: []any,
+    \\        count: ?int,
+    \\        by: bytes,
+    \\    }
+    \\}
+    \\
+;
+
+const story_source =
+    \\enum Animal: .moth, .error
+    \\extern function gold = 5
+    \\extern function guests = .moth
+    \\extern routine pay(amount: int, share: float) @wait
+    \\extern routine greet(name: text)
+    \\
+    \\on happen(.fed): fed
+    \\
+    \\area fed
+    \\    var animal = .moth
+    \\    var all = []
+    \\    var count = 1
+    \\    var by = "nobody"
+    \\    cue only
+    \\        | Fed {count}.
+    \\    end cue
+    \\end area
+    \\
+;
+
+const expected =
+    \\//! Written by `kreate bind --zig` from the linked story (spec §11.3.3). Every build
+    \\//! writes it anew: don't edit it, and don't check it in.
+    \\
+    \\const std = @import("std");
+    \\const kreate = @import("kreate");
+    \\
+    \\pub const Animal = enum {
+    \\    moth,
+    \\    @"error",
+    \\};
+    \\
+    \\pub const Moment = enum {
+    \\    dawn,
+    \\    fed,
+    \\};
+    \\
+    \\/// The story's levels, for `Bound.set_level`.
+    \\pub const Level = enum {
+    \\    fair,
+    \\};
+    \\
+    \\/// Every item, with the settings its event carries, for `Bound.happen`.
+    \\pub const HappenEvent = union(enum) {
+    \\    moth,
+    \\    @"error",
+    \\    dawn,
+    \\    fed: struct {
+    \\        animal: Animal,
+    \\        all: std.EnumSet(Animal),
+    \\        count: ?i32 = null,
+    \\        by: []const u8,
+    \\    },
+    \\};
+    \\
+    \\/// The story, played by a core whose `Host` declares a `pub` function for each extern
+    \\/// it implements: `context` comes first, then the extern's parameters. An extern it
+    \\/// doesn't declare is unbound, and its fallback runs.
+    \\pub fn Bound(comptime Context: type, comptime Host: type) type {
+    \\    return kreate.bindings.Bound(names, Context, Host);
+    \\}
+    \\
+    \\const names: kreate.bindings.Names = .{
+    \\    .level = Level,
+    \\    .event = HappenEvent,
+    \\    .enums = &.{
+    \\        .{ .name = "Animal", .type = Animal },
+    \\        .{ .name = "Moment", .type = Moment },
+    \\    },
+    \\    .functions = &.{
+    \\        .{ .path = "gold", .parameters = &.{}, .result = i32 },
+    \\        .{ .path = "guests", .parameters = &.{}, .result = std.EnumSet(Animal) },
+    \\    },
+    \\    .routines = &.{
+    \\        .{ .path = "fair.ring", .parameters = &.{} },
+    \\        .{ .path = "pay", .parameters = &.{ i32, f32 } },
+    \\        .{ .path = "greet", .parameters = &.{[]const u8} },
+    \\    },
+    \\};
+    \\
+;
+
+const Ran = struct { status: cli.Status, out: []const u8, err: []const u8 };
+
+fn run(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []const u8) Ran {
+    var out: std.Io.Writer.Allocating = .init(arena);
+    var err: std.Io.Writer.Allocating = .init(arena);
+    const context: cli.Context = .{
+        .io = testing.io,
+        .arena = arena,
+        .cwd = cwd,
+        .out = &out.writer,
+        .err = &err.writer,
+    };
+    const status = cli.run(&context, arguments);
+    return .{ .status = status, .out = out.written(), .err = err.written() };
+}
+
+test "kreate bind --zig writes every name, to standard output or a file" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    try folder.createDirPath(io, "tale/fair");
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story_source });
+    try folder.writeFile(io, .{ .sub_path = "tale/game.ziggy-schema", .data = schema });
+    const fair = "extern routine ring\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/fair/fair.krt", .data = fair });
+
+    const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
+    try testing.expectEqualStrings("", printed.err);
+    try testing.expectEqual(.ok, printed.status);
+    try testing.expectEqualStrings(expected, printed.out);
+    const saved = run(arena, folder, &.{ "bind", "tale", "--zig", "-o", "tale.zig" });
+    try testing.expectEqual(.ok, saved.status);
+    try testing.expectEqualStrings("", saved.out);
+    const written = try folder.readFileAlloc(io, "tale.zig", arena, .unlimited);
+    try testing.expectEqualStrings(expected, written);
+}
+
+test "kreate bind refuses what Zig can't name or type, each at its place" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const source =
+        \\enum Level: .low, .high
+        \\enum Animal: .moth
+        \\extern function anyone = [.moth, .low]
+        \\extern routine give(what, count: int)
+        \\
+    ;
+    try temporary.dir.writeFile(testing.io, .{ .sub_path = "tale.krt", .data = source });
+    const refused = run(arena, temporary.dir, &.{ "bind", "--zig", "tale.krt", "-o", "a.zig" });
+    try testing.expectEqual(.failed, refused.status);
+    const expected_errors = "tale.krt:1:6: the bindings have a 'Level' of their own: " ++
+        "give the enum another name\n" ++
+        "tale.krt:3:17: 'anyone' gives no type a Zig host can return: a number, a truth " ++
+        "value, a text or items of one enum\n" ++
+        "tale.krt:4:21: the parameter 'what' of the extern 'give' has no type: a Zig host " ++
+        "needs one\n";
+    try testing.expectEqualStrings(expected_errors, refused.err);
+    try testing.expectError(
+        error.FileNotFound,
+        temporary.dir.statFile(testing.io, "a.zig", .{}),
+    );
+    try testing.expectEqual(.usage, run(arena, temporary.dir, &.{ "bind", "tale.krt" }).status);
+}
+
+test "kreate bind refuses samples/story, whose give(what) takes the items of two enums" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
+    defer samples.close(testing.io);
+    const refused = run(arena_state.allocator(), samples, &.{ "bind", "--zig", "story" });
+    try testing.expectEqual(.failed, refused.status);
+    try testing.expectEqualStrings("", refused.out);
+    try testing.expectEqual(2, std.mem.count(u8, refused.err, "the parameter 'what'"));
+}

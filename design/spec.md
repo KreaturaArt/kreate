@@ -1954,6 +1954,14 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    parameters breaks the core's build, not the running game, and so does an enum case the core
    switches on exhaustively. A release build with `kreate build --strict` refuses an unbound
    extern (§11.4).
+   The file's `Bound(Context, Host)` is the story a core plays: `Host`'s functions take the
+   core's `Context`, a pointer to its own state, before the extern's parameters, and a
+   nested extern is named by its path (`pub fn @"market.leave_market"`). An extern function
+   returns its fallback's type (items as a `std.EnumSet`, or one item alone), or an optional
+   of it: null runs the fallback for that call. A setting whose schema field is optional is
+   an optional of the struct, null by default and then not sent; a list of items is a
+   `std.EnumSet`. A linked story the bindings weren't written from is refused when the
+   `Bound` is made.
 4. **Data.** kreate loads every data file once. A core reads the data in one of two ways, both
    with kreate's own Ziggy reader, so the story and the core never read the same bytes
    differently:
@@ -2010,7 +2018,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) and a pre-commit hook that runs `kreate lines` |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
    | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses fuzzy lines (§10.3.2), unbound externs (§11.3.3) and event areas that no `kreate: area` field or key names |
-   | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3) |
+   | `kreate bind --zig [DIR] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o` |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and hands the story to a running dev build (§11.3.7) |

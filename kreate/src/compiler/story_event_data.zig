@@ -218,7 +218,15 @@ fn setting_type(schema: *const Schema, tree: *const Tree, member: u32) ?Type {
 
 /// A setting an item's event carries (§3.6.5): its item, its name, a slice of its schema's
 /// bytes, and its type, or null for a field no setting can hold, which the link reported.
-pub const Field = struct { item: u32, name: []const u8, type: ?Type };
+pub const Field = struct {
+    item: u32,
+    name: []const u8,
+    type: ?Type,
+    /// A list of items (`[]any`), not one.
+    many: bool,
+    /// The event may leave it out.
+    optional: bool,
+};
 
 /// The settings every item's event carries, in `fields`, which holds `count_fields`' many,
 /// with `memory`, `memory_bytes` long, as scratch; with no `fields`, only their count.
@@ -264,11 +272,13 @@ fn collect_union(
         const name = schema.member_name(@intCast(member_index));
         const item = find_item(tree, enum_set.index, name) orelse continue;
         const data_first = schema.declarations[data].first_member;
-        for (schema.members_of(data), data_first..) |_, field_index| {
+        for (schema.members_of(data), data_first..) |field, field_index| {
             if (fields) |out| out[count] = .{
                 .item = item,
                 .name = schema.member_name(@intCast(field_index)),
                 .type = setting_type(schema, tree, @intCast(field_index)),
+                .many = schema.types[field.type].tag == .slice,
+                .optional = schema.types[field.type].optional,
             };
             count += 1;
         }

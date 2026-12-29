@@ -1,0 +1,341 @@
+//! `kreate bind --zig [DIR] [-o FILE]` (spec §11.3.3, §11.4.1): checks as `kreate check`
+//! does, then writes the story's Zig bindings, to standard output without `-o`. They are a
+//! file of declarations, made on `kreate.bindings`:
+//!
+//! - every story enum as a Zig `enum`, its items in order;
+//! - `Level`, an item per level folder;
+//! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
+//! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
+//!
+//! An extern's parameter without a type, or a function whose fallback has none Zig can
+//! hold, is an error with its place: nothing is written.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const compiler = @import("compiler");
+const kreate = @import("kreate");
+const Context = @import("context.zig").Context;
+const story = @import("story.zig");
+const krtest_check = @import("krtest_check.zig");
+const Status = @import("root.zig").Status;
+
+const Allocator = std.mem.Allocator;
+const Writer = std.Io.Writer;
+const Linked = kreate.Linked;
+const Type = compiler.story_types.Type;
+const Field = compiler.story_event_data.Field;
+const Path = compiler.story_state_keys.Path;
+const none = std.math.maxInt(u32);
+
+/// The names the written file takes for itself: no story enum may have one.
+const taken = [_][]const u8{ "std", "kreate", "names", "Level", "HappenEvent", "Bound" };
+
+const usage = "usage: kreate bind --zig [DIR] [-o FILE]\n";
+
+pub fn bind(context: *const Context, arguments: []const []const u8) Status {
+    var path: ?[]const u8 = null;
+    var output: ?[]const u8 = null;
+    var zig = false;
+    var index: u32 = 0;
+    while (index < arguments.len) : (index += 1) {
+        const argument = arguments[index];
+        if (std.mem.eql(u8, argument, "-o") and index + 1 < arguments.len and output == null) {
+            index += 1;
+            output = arguments[index];
+        } else if (std.mem.eql(u8, argument, "--zig")) {
+            zig = true;
+        } else if (path == null and !std.mem.startsWith(u8, argument, "-")) {
+            path = argument;
+        } else {
+            context.err.writeAll(usage) catch {};
+            return .usage;
+        }
+    }
+    if (!zig) {
+        context.err.writeAll(usage) catch {};
+        return .usage;
+    }
+    const linking = story.read_and_link(context, path orelse ".") orelse return .failed;
+    const bytes = bytes_of(context, &linking) catch {
+        context.err.writeAll("kreate: no memory for the bindings\n") catch {};
+        return .failed;
+    } orelse return .failed;
+    const file = output orelse {
+        context.out.writeAll(bytes) catch return .failed;
+        return .ok;
+    };
+    context.cwd.writeFile(context.io, .{ .sub_path = file, .data = bytes }) catch |failure| {
+        context.err.print("kreate: can't write '{s}': {t}\n", .{ file, failure }) catch {};
+        return .failed;
+    };
+    return .ok;
+}
+
+/// The bindings' file, or null when the story has none: then its problems were written.
+fn bytes_of(context: *const Context, linking: *const kreate.Linking) Allocator.Error!?[]const u8 {
+    var text: Writer.Allocating = .init(context.arena);
+    var binding: Binding = .{
+        .linked = linking.linked.?,
+        .types = linking.types,
+        .fields = try krtest_check.fields_of(context.arena, linking),
+        .writer = &text.writer,
+        .err = context.err,
+    };
+    // The writer only fails for want of memory.
+    write_file(&binding) catch return error.OutOfMemory;
+    if (binding.problems > 0) return null;
+    assert(text.written().len > 0);
+    return text.written();
+}
+
+const Binding = struct {
+    linked: *const Linked,
+    /// Each declaration's type.
+    types: []const Type,
+    fields: []const Field,
+    writer: *Writer,
+    err: *Writer,
+    problems: u32 = 0,
+
+    fn name_of(binding: *const Binding, declaration: u32) []const u8 {
+        const tree = &binding.linked.tree;
+        return tree.strings.get(tree.declarations[declaration].name);
+    }
+
+    /// A problem at `declaration`, written as a diagnostic: `story.krt:3:5: message`.
+    fn report(
+        binding: *Binding,
+        declaration: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) void {
+        const found = binding.linked.tree.declarations[declaration];
+        const path = binding.linked.files[found.file].path;
+        const place = found.place;
+        binding.problems += 1;
+        binding.err.print("{s}:{d}:{d}: ", .{ path, place.line, place.column }) catch {};
+        binding.err.print(format ++ "\n", arguments) catch {};
+    }
+};
+
+fn write_file(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    assert(binding.types.len == binding.linked.tree.declarations.len);
+    try writer.writeAll(
+        \\//! Written by `kreate bind --zig` from the linked story (spec §11.3.3). Every build
+        \\//! writes it anew: don't edit it, and don't check it in.
+        \\
+        \\const std = @import("std");
+        \\const kreate = @import("kreate");
+        \\
+        \\
+    );
+    try write_enums(binding);
+    try write_levels(binding);
+    try write_events(binding);
+    try writer.writeAll(
+        \\/// The story, played by a core whose `Host` declares a `pub` function for each extern
+        \\/// it implements: `context` comes first, then the extern's parameters. An extern it
+        \\/// doesn't declare is unbound, and its fallback runs.
+        \\pub fn Bound(comptime Context: type, comptime Host: type) type {
+        \\    return kreate.bindings.Bound(names, Context, Host);
+        \\}
+        \\
+        \\const names: kreate.bindings.Names = .{
+        \\    .level = Level,
+        \\    .event = HappenEvent,
+        \\
+    );
+    try write_enum_names(binding);
+    try write_functions(binding);
+    try write_routines(binding);
+    try writer.writeAll("};\n");
+}
+
+/// `{` or, for an empty list, all of it.
+fn write_open(writer: *Writer, count: u32) Writer.Error!void {
+    try writer.writeAll(if (count == 0) "{};\n\n" else "{\n");
+}
+
+fn write_enums(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    const declarations = binding.linked.tree.declarations;
+    for (declarations, 0..) |declaration, index| {
+        if (declaration.kind != .@"enum") continue;
+        const enum_index: u32 = @intCast(index);
+        const name = binding.name_of(enum_index);
+        for (taken) |other| {
+            if (!std.mem.eql(u8, name, other)) continue;
+            binding.report(enum_index, "the bindings have a '{s}' of their own: " ++
+                "give the enum another name", .{name});
+        }
+        var items: u32 = 0;
+        for (declarations) |item| {
+            if (item.kind == .item and item.scope == enum_index) items += 1;
+        }
+        try writer.print("pub const {f} = enum ", .{std.zig.fmtId(name)});
+        try write_open(writer, items);
+        if (items == 0) continue;
+        for (declarations, 0..) |item, item_index| {
+            if (item.kind != .item or item.scope != enum_index) continue;
+            const item_name = binding.name_of(@intCast(item_index));
+            try writer.print("    {f},\n", .{std.zig.fmtIdP(item_name)});
+        }
+        try writer.writeAll("};\n\n");
+    }
+}
+
+/// The root's folders: the levels a host names (§8.9.1).
+fn write_levels(binding: *Binding) Writer.Error!void {
+    const tree = &binding.linked.tree;
+    const writer = binding.writer;
+    var levels: u32 = 0;
+    for (tree.folders) |folder| {
+        if (folder.parent == 0) levels += 1;
+    }
+    try writer.writeAll("/// The story's levels, for `Bound.set_level`.\npub const Level = enum ");
+    try write_open(writer, levels);
+    if (levels == 0) return;
+    for (tree.folders) |folder| {
+        if (folder.parent != 0) continue;
+        try writer.print("    {f},\n", .{std.zig.fmtIdP(tree.strings.get(folder.name))});
+    }
+    try writer.writeAll("};\n\n");
+}
+
+fn write_events(binding: *Binding) Writer.Error!void {
+    const declarations = binding.linked.tree.declarations;
+    const writer = binding.writer;
+    var items: u32 = 0;
+    for (declarations) |declaration| {
+        if (declaration.kind == .item) items += 1;
+    }
+    try writer.writeAll(
+        \\/// Every item, with the settings its event carries, for `Bound.happen`.
+        \\pub const HappenEvent = union(enum) 
+    );
+    try write_open(writer, items);
+    if (items == 0) return;
+    for (declarations, 0..) |declaration, index| {
+        if (declaration.kind != .item) continue;
+        const item: u32 = @intCast(index);
+        try writer.print("    {f}", .{std.zig.fmtIdP(binding.name_of(item))});
+        try write_settings(binding, item);
+        try writer.writeAll(",\n");
+    }
+    try writer.writeAll("};\n\n");
+}
+
+/// `: struct { … }`, a field per setting of `item`'s event, or nothing when it has none.
+fn write_settings(binding: *Binding, item: u32) Writer.Error!void {
+    const writer = binding.writer;
+    var count: u32 = 0;
+    for (binding.fields) |field| {
+        if (field.item != item) continue;
+        if (count == 0) try writer.writeAll(": struct {\n");
+        count += 1;
+        try writer.print("        {f}: ", .{std.zig.fmtIdP(field.name)});
+        if (field.optional) try writer.writeAll("?");
+        // The link refuses a field no setting can hold.
+        const written = try write_type(binding, field.type.?, field.many);
+        assert(written);
+        try writer.writeAll(if (field.optional) " = null,\n" else ",\n");
+    }
+    if (count > 0) try writer.writeAll("    }");
+}
+
+fn write_enum_names(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    try writer.writeAll("    .enums = &.{");
+    var count: u32 = 0;
+    for (binding.linked.tree.declarations, 0..) |declaration, index| {
+        if (declaration.kind != .@"enum") continue;
+        if (count == 0) try writer.writeAll("\n");
+        count += 1;
+        const name = binding.name_of(@intCast(index));
+        try writer.print("        .{{ .name = \"{s}\", .type = {f} }},\n", .{
+            name,
+            std.zig.fmtId(name),
+        });
+    }
+    try writer.writeAll(if (count == 0) "},\n" else "    },\n");
+}
+
+fn write_functions(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    try writer.writeAll("    .functions = &.{");
+    var count: u32 = 0;
+    for (binding.linked.tables.functions) |function| {
+        if (!function.flags.@"extern") continue;
+        if (count == 0) try writer.writeAll("\n");
+        count += 1;
+        const owner = function.declaration.to_int();
+        try write_extern(binding, owner, function.parameters_count);
+        try writer.writeAll(", .result = ");
+        if (!try write_type(binding, binding.types[owner], true)) {
+            binding.report(owner, "'{s}' gives no type a Zig host can return: a number, a " ++
+                "truth value, a text or items of one enum", .{
+                binding.name_of(owner),
+            });
+        }
+        try writer.writeAll(" },\n");
+    }
+    try writer.writeAll(if (count == 0) "},\n" else "    },\n");
+}
+
+fn write_routines(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    try writer.writeAll("    .routines = &.{");
+    var count: u32 = 0;
+    for (binding.linked.tables.routines) |routine| {
+        if (!routine.flags.@"extern") continue;
+        if (count == 0) try writer.writeAll("\n");
+        count += 1;
+        try write_extern(binding, routine.declaration.to_int(), routine.parameters_count);
+        try writer.writeAll(" },\n");
+    }
+    try writer.writeAll(if (count == 0) "},\n" else "    },\n");
+}
+
+/// `.{ .path = "deck_count", .parameters = &.{CardKind}`, open.
+fn write_extern(binding: *Binding, owner: u32, parameters_count: u32) Writer.Error!void {
+    const writer = binding.writer;
+    const tree = &binding.linked.tree;
+    assert(owner + parameters_count < tree.declarations.len);
+    const path: Path = .of(tree, owner);
+    try writer.writeAll("        .{ .path = \"");
+    try path.write(tree, writer);
+    try writer.writeAll("\", .parameters = &.{");
+    // Its parameters are the declarations right after it.
+    if (parameters_count > 1) try writer.writeAll(" ");
+    for (owner + 1..owner + 1 + parameters_count) |index| {
+        const parameter: u32 = @intCast(index);
+        assert(tree.declarations[parameter].kind == .parameter);
+        if (parameter > owner + 1) try writer.writeAll(", ");
+        if (try write_type(binding, binding.types[parameter], false)) continue;
+        binding.report(parameter, "the parameter '{s}' of the extern '{s}' has no type: " ++
+            "a Zig host needs one", .{
+            binding.name_of(parameter),
+            binding.name_of(owner),
+        });
+    }
+    try writer.writeAll(if (parameters_count > 1) " }" else "}");
+}
+
+/// The Zig type of `the_type`, and whether it has one: `many` items are an `EnumSet`.
+fn write_type(binding: *Binding, the_type: Type, many: bool) Writer.Error!bool {
+    const writer = binding.writer;
+    switch (the_type.kind) {
+        .whole => try writer.writeAll("i32"),
+        .decimal => try writer.writeAll("f32"),
+        .truth => try writer.writeAll("bool"),
+        .text => try writer.writeAll("[]const u8"),
+        .set => {
+            if (the_type.index == none) return false;
+            const name = std.zig.fmtId(binding.name_of(the_type.index));
+            if (many) try writer.print("std.EnumSet({f})", .{name}) else try name.format(writer);
+        },
+        .unknown, .plural, .data => return false,
+    }
+    return true;
+}

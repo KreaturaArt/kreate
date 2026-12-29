@@ -32,6 +32,9 @@ pub const Linking = struct {
     imported: *const Imported,
     /// The story, or null when a diagnostic was reported.
     linked: ?*const Linked,
+    /// Each declaration's type as far as the link knows it, for the tools: empty when the
+    /// story has none.
+    types: []const compiler.story_types.Type = &.{},
 
     pub fn failed(linking: *const Linking) bool {
         assert(linking.linked != null or linking.imported.failed() or
@@ -94,5 +97,5 @@ pub fn link(
     };
     assert(imported.sink.total() == 0);
     linked.* = story;
-    return .{ .imported = imported, .linked = linked };
+    return .{ .imported = imported, .linked = linked, .types = linking.types };
 }
