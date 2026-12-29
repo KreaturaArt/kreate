@@ -2590,7 +2590,7 @@ issue 7b6996cb-8b60-46bc-bd54-9434a9d04fdd 236 7369621729
 issue 728fe10b-2764-4af6-aa3c-82c8c6264095 237 7369622354
  title 2722b8dc8a3de25f06d2124290220fd9
  body e18be69843a4dc24c68a25b925c577a3
- state open
+ state closed completed
  labels cli runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
