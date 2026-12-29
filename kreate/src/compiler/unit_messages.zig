@@ -155,7 +155,8 @@ pub fn add_message(context: *const Context, index: ast.NodeIndex, line: Line) Er
 }
 
 /// Each piece, with the code of each inline head: the line node's heads, in the order of
-/// their pieces.
+/// their pieces. The parser reads heads up to the first with a syntax error, a `broken` node
+/// (`push_heads`), so the pieces of those after it are broken too.
 fn add_pieces(
     context: *const Context,
     index: ast.NodeIndex,
@@ -163,6 +164,7 @@ fn add_pieces(
 ) Error!void {
     const tree = context.tree;
     const heads = tree.list(tree.node_data[index].lhs);
+    const stopped = heads.len > 0 and tree.node_tags[heads[heads.len - 1]] == .broken;
     var head: u32 = 0;
     // Whether each open piece is a form, whose text choices are trimmed (spec §6.2.2).
     var forms: [line_text.inline_depth_max]bool = undefined;
@@ -184,9 +186,13 @@ fn add_pieces(
                 break :kind .text;
             },
             .expression_head, .form_head => kind: {
-                assert(head < heads.len and depth < forms.len);
+                assert(depth < forms.len);
                 forms[depth] = piece.tag == .form_head;
                 depth += 1;
+                if (head == heads.len) {
+                    assert(stopped);
+                    break :kind .broken;
+                }
                 head += 1;
                 const kind = try lower_head(context, heads[head - 1], &record);
                 if (kind == .form_builtin) {

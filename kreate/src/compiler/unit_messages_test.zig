@@ -92,6 +92,32 @@ test "an unknown built-in's form is broken" {
     );
 }
 
+test "the heads after one with a syntax error are broken, on a row and in a form" {
+    try expect_messages("routine r\n    | {1 +} and {2}\nend routine\n",
+        \\messages 1
+        \\  0 text at 2:5 pieces 0+5 tags 0+0 notes 0+0
+        \\message pieces 5
+        \\  0 broken
+        \\  1 close
+        \\  2 text " and "
+        \\  3 broken
+        \\  4 close
+        \\notes 0
+        \\
+    );
+    try expect_messages("function f(n)\n    if n: | {@plural(n: {n}}\n",
+        \\messages 1
+        \\  0 text at 2:11 pieces 0+4 tags 0+0 notes 0+0
+        \\message pieces 4
+        \\  0 broken
+        \\  1 broken
+        \\  2 close
+        \\  3 close
+        \\notes 0
+        \\
+    );
+}
+
 test "a variation site's holder: the innermost function, routine, character, cue or named option" {
     const unit = try unit_build_testing.build("a.krt",
         \\function f = | {@cycle: a / b}

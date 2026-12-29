@@ -2,4 +2,6 @@ inline.krt:3:24: expected an expression
 inline.krt:4:42: expected an expression
 inline.krt:5:22: expected an expression
 inline.krt:6:18: expected '}' after the expression
-(root (area market (cue greet (text (| (broken name)) (| coins (broken)) (| (broken)) (| (broken a))))))
+inline.krt:7:21: expected an expression
+inline.krt:8:39: expected ',' or ')'
+(root (area market (cue greet (text (| (broken name)) (| coins (broken)) (| (broken)) (| (broken a)) (| (broken 1))) (if (branch (> coins 1) (text (| (broken coins))))))))

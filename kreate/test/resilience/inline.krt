@@ -4,5 +4,7 @@ area market
         | You have {coins} coins and {if : none}.
         | A {@plural(} form.
         | And {a b}.
+        | First {1 +}, then {coins} and {@plural(coins): coin / coins}.
+        if coins > 1: | {@plural(coins: {coins}}
     end cue
 end area
