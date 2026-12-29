@@ -200,7 +200,9 @@ const Walk = struct {
                 if (forms[0].len == 0) return;
                 try walk.add_unit(frame, value, member, .data, forms);
             },
-            .plural => if (tag != .null and document.node(value).child_count > 0) {
+            .plural => if (tag != .null) {
+                // The link found as many as the source language has.
+                assert(document.node(value).child_count > 0);
                 const forms = try walk.arena.alloc([]const u8, document.node(value).child_count);
                 var child = document.node(value).first_child;
                 for (forms) |*form| {

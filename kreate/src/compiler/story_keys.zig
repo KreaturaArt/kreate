@@ -1,5 +1,5 @@
-//! The checks that need a value's type (spec §3.6.2, §4.5.8): `@field`'s keys, and the
-//! arguments of typed parameters.
+//! The checks that need a value's type (spec §3.6.2, §3.6.7, §4.5.8): `@field`'s keys, the
+//! arguments of typed parameters, and the uses of plural texts.
 //!
 //! Each unit's code is scanned once, a value per stack slot: its type (story_types.zig), the
 //! literal it is, if one, and the reference it was read through, for a diagnostic's place. An
@@ -11,6 +11,8 @@
 //!   shipped keys are every item; one that can't be proven is left to the run (§13.3.7).
 //! - **Typed parameters:** a value passed to a parameter typed `.Enum` holds an item of that
 //!   enum, when its type is known. A literal item is the form check's (story_forms.zig).
+//! - **Plural texts:** only `@plural_of` reads one: a line doesn't print it, `+` doesn't join
+//!   it, and nothing compares it.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -49,6 +51,9 @@ const Value = struct {
     constant: Constant = .none,
     /// The unit's reference it was read through, or `none`.
     origin: u32 = none,
+    /// The reference it was worked out from, for a report's place: `origin`, else that of the
+    /// first argument that has one.
+    near: u32 = none,
     /// Where a path into data ends, for a data value or one of its scalars.
     end: PathEnd = .{},
 };
@@ -89,6 +94,8 @@ const Context = struct {
     path: []const u8,
     stack: []Value,
     count: u32 = 0,
+    /// The next of the unit's message pieces: they stand in the order of their code.
+    piece: u32 = 0,
 
     fn push(context: *Context, value: Value) void {
         assert(context.count < context.stack.len);
@@ -141,7 +148,7 @@ const Context = struct {
     }
 };
 
-/// Checks every unit's `@field` keys and typed arguments, in `memory`,
+/// Checks every unit's `@field` keys, typed arguments and plural texts, in `memory`,
 /// `memory_bytes(imported)` long.
 pub fn check(
     imported: *const Imported,
@@ -166,8 +173,9 @@ pub fn check(
             .stack = stack,
         };
         const tables = context.unit.tables;
-        for (tables.code_opcodes, tables.code_operands) |opcode, operand| {
+        for (tables.code_opcodes, tables.code_operands, 0..) |opcode, operand, index| {
             step(&context, @fromBackingInt(@intCast(opcode)), operand);
+            check_printed(&context, @intCast(index + 1));
         }
     }
 }
@@ -188,13 +196,13 @@ fn step(context: *Context, opcode: Opcode, operand: u32) void {
         },
         .say, .tag => _ = context.take(message_slots(&context.unit, operand)),
         .load => context.push(value_of(context, operand)),
-        .reference => context.push(.{ .origin = operand }),
+        .reference => context.push(.{ .origin = operand, .near = operand }),
         .call, .run => {
             const arguments = context.take(context.unit.references[operand].detail);
             check_arguments(context, operand, arguments);
             if (opcode == .call) {
                 const result = context.reader.load(context.unit_index, operand);
-                context.push(.{ .type = result, .origin = operand });
+                context.push(.{ .type = result, .origin = operand, .near = operand });
             }
         },
         .builtin => {
@@ -208,11 +216,14 @@ fn step(context: *Context, opcode: Opcode, operand: u32) void {
         },
         .negate, .not => {
             const value = context.take(1);
-            const operand_type: Type = if (value.len == 1) value[0].type else .unknown;
+            const known = value.len == 1 and value[0].type.kind != .plural;
+            const operand_type: Type = if (known) value[0].type else .unknown;
             context.push(.{ .type = if (opcode == .not) .truth else operand_type });
         },
         .multiply, .divide, .add, .subtract => {
             const operands = context.take(2);
+            // Only `+` joins texts: the other operators take no text at all (§6.4).
+            if (opcode == .add) check_plurals(context, operands, "joined");
             const result: Type = if (operands.len == 2)
                 story_types.type_of_arithmetic(opcode, operands[0].type, operands[1].type)
             else
@@ -220,13 +231,53 @@ fn step(context: *Context, opcode: Opcode, operand: u32) void {
             context.push(.{ .type = result });
         },
         .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => {
-            _ = context.take(2);
+            check_plurals(context, context.take(2), "compared");
             context.push(.{ .type = .truth });
         },
         .jump_if_false_or_pop, .jump_if_true_or_pop, .jump_if_false, .store, .setting => {
             _ = context.take(1);
         },
         .jump, .go, .finish, .ask, .vary => {},
+    }
+}
+
+/// Reports a plural text that a line prints: the value of each `{expr}` whose code ends at
+/// `code_end` is the last one pushed.
+fn check_printed(context: *Context, code_end: u32) void {
+    const pieces = context.unit.tables.message_pieces;
+    // A piece without code, text say, has nothing to wait for.
+    while (context.piece < pieces.len) : (context.piece += 1) {
+        const piece = pieces[context.piece];
+        if (piece.code.count == 0) continue;
+        const piece_end = piece.code.start + piece.code.count;
+        assert(piece_end >= code_end);
+        if (piece_end > code_end) return;
+        if (piece.kind_of() != .value) continue;
+        assert(context.count > 0);
+        check_plurals(context, context.stack[context.count - 1 ..][0..1], "printed");
+    }
+}
+
+/// Reports each of `operands` that is a plural text: only `@plural_of` reads one (§3.6.7).
+fn check_plurals(context: *Context, operands: []const Value, comptime use: []const u8) void {
+    assert(operands.len <= 2);
+    for (operands) |operand| {
+        if (operand.type.kind != .plural) continue;
+        // A variable, a parameter, a path or a call gives it, or `@field`, from one of those.
+        assert(operand.near != none);
+        const tail = "a plural text, not " ++ use ++ ": use '@plural_of'";
+        var buffer: [4 * story_diagnostics.message_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A path, its names cut, and a few words fit; the message is cut after.
+        if (operand.origin == none) {
+            writer.writeAll("'@field' gives ") catch unreachable;
+        } else {
+            write_path(context, &writer, operand.origin) catch unreachable;
+            const form = context.unit.references[operand.origin].form_of();
+            writer.writeAll(if (form == .call) " gives " else " is ") catch unreachable;
+        }
+        writer.writeAll(tail) catch unreachable;
+        context.report_code(operand.near, .data, cut(writer.buffered()));
     }
 }
 
@@ -253,7 +304,11 @@ fn message_slots(unit: *const Unit, message_index: u32) u32 {
 fn value_of(context: *const Context, reference: u32) Value {
     const reader = context.reader;
     const resolution = reader.resolved.resolution(context.unit_index, reference);
-    var value: Value = .{ .type = reader.load(context.unit_index, reference), .origin = reference };
+    var value: Value = .{
+        .type = reader.load(context.unit_index, reference),
+        .origin = reference,
+        .near = reference,
+    };
     const fields = resolution.names_taken < context.unit.references[reference].names_count;
     if (resolution.kind == .declaration and !fields) {
         if (context.tree().declarations[resolution.index].kind == .item) {
@@ -402,11 +457,18 @@ fn builtin(context: *Context, id: u8, arguments: []const Value) Value {
     const name = core.builtins.builtins[id].name;
     // A variation's or a form's code stands in a line's pieces: no value to follow.
     if (core.builtins.builtins[id].class != .value) return .{};
-    if (std.mem.eql(u8, name, "@field") and arguments.len >= 1) return field(context, arguments);
+    const near = for (arguments) |argument| {
+        if (argument.near != none) break argument.near;
+    } else none;
+    if (std.mem.eql(u8, name, "@field") and arguments.len >= 1) {
+        var value = field(context, arguments);
+        value.near = near;
+        return value;
+    }
     var types: [8]Type = undefined;
     const count = @min(arguments.len, types.len);
     for (arguments[0..count], types[0..count]) |argument, *the_type| the_type.* = argument.type;
-    return .{ .type = story_types.type_of_builtin(id, types[0..count]) };
+    return .{ .type = story_types.type_of_builtin(id, types[0..count]), .near = near };
 }
 
 /// Where a walk into data stands: a type of a data file's schema, and the shipped value

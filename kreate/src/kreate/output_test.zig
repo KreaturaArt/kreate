@@ -259,7 +259,8 @@ test "§9.3.2: glue works across rows, routines, moves, cues, `end ask` and step
 }
 
 test "§9.5: a plural text and data don't print, on their own or in a tag" {
-    inline for (.{ "| {data.ferries}", "| {data}", "# n: {data.ferries}\n        | Hi." }) |row| {
+    // The link finds a plural text by its type (§13.2.7), but not an untyped function's value.
+    inline for (.{ "| {any(1)}", "| {data}", "# n: {any(1)}\n        | Hi." }) |row| {
         var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
         defer arena_state.deinit();
         const arena = arena_state.allocator();
@@ -274,7 +275,8 @@ test "§9.5: a plural text and data don't print, on their own or in a tag" {
             \\}
             \\
             },
-            .{ .path = "story.krt", .bytes = "area a\n    cue c\n        " ++ row ++
+            .{ .path = "story.krt", .bytes = "function any(n)\n    if n > 0: data.ferries\n" ++
+                "    else: 0\nend function\narea a\n    cue c\n        " ++ row ++
                 "\n    end cue\nend area\n" },
         });
         const story = try kreate_testing.story_of(arena, linked, .unbound);

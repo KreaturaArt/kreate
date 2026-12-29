@@ -9,10 +9,11 @@
 //!    story_reach.zig);
 //! 3. the data files read again (story_documents.zig), and the paths into them and for the
 //!    host followed (story_paths.zig, story_references.zig); the tool files read and
-//!    checked (story_tools.zig);
+//!    checked (story_tools.zig), and data's plural texts, by the manifest's source language
+//!    (story_plurals.zig);
 //! 4. the types worked out (story_types.zig), then the steps through a variable, the keys of
-//!    `@field` and the typed arguments checked, and the areas that answer an event with data
-//!    (story_paths.zig, story_keys.zig, story_event_data.zig);
+//!    `@field`, the typed arguments and the uses of plural texts checked, and the areas that
+//!    answer an event with data (story_paths.zig, story_keys.zig, story_event_data.zig);
 //! 5. the linked story merged and patched (story_linked.zig), when no step reported a
 //!    diagnostic.
 //!
@@ -34,6 +35,7 @@ const story_tools = @import("story_tools.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
 const story_types = @import("story_types.zig");
+const story_plurals = @import("story_plurals.zig");
 const story_keys = @import("story_keys.zig");
 const story_linked = @import("story_linked.zig");
 
@@ -183,6 +185,7 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);
     story_references.check(imported, &tree, &documents, sink);
     const tools = story_tools.check(imported, &tree, &resolved, parts.tools, sink);
+    if (tools.source) |source| story_plurals.check(imported, &tree, &documents, source, sink);
     const types = story_types.work_out(
         imported,
         &tree,

@@ -224,7 +224,7 @@ test "§3.6.7: the data's texts and plurals, by the entry that holds them" {
         \\    "ferry": .{ .title = "The Ferry", .counted = ["ferry", "ferries"], .hint = null },
         \\    "old mill\n": .{
         \\        .title = "A \"mill\"",
-        \\        .counted = [],
+        \\        .counted = null,
         \\        .hint = \\It turns.
         \\            \\Slowly.
         \\        ,
@@ -245,7 +245,7 @@ test "§3.6.7: the data's texts and plurals, by the entry that holds them" {
         \\    /// on the map.
         \\    title: bytes,
         \\    /// kreate: plural
-        \\    counted: []bytes,
+        \\    counted: ?[]bytes,
         \\    /// kreate: text
         \\    hint: ?bytes,
         \\    endings: ?[]Ending,

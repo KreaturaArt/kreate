@@ -535,6 +535,12 @@ an item reads its own entry (rule 2).
    line prints it with `@plural_of(n, forms)`, which picks the form for the number `n` in the
    line's language: `{n} {@plural_of(n, cards.hare.plural)}` prints "2 hares", "2 Hasen",
    "2 zające". The forms are literal text, as for `kreate: text`.
+
+   The link checks that there are as many forms as the source language has categories, English
+   without a manifest; an optional field may be `null`. A replacement (rule 9) isn't held to
+   it: the last form stands for one it lacks. Only `@plural_of` reads a plural text: a line
+   that prints it, a `+` that joins it and a comparison are link errors where the linker knows
+   the type (§6.3), and run errors elsewhere.
 8. **References.** A field marked `kreate: area` or `kreate: character` holds a kreate path as a
    string (`"table.moth_dies"`). On a map, the marker makes each key such a path:
    `"map.ferry": .{ .weight = 3 }` in a table of events, `"hollis": .{ … }` in the cast
@@ -2542,7 +2548,7 @@ error, at compile or link time where it can be known.
    `int` out of range; a marker on a type it doesn't fit, an unknown marker kind, two markers
    on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a
    `kreate: plural` field whose forms don't match the source language's plural categories; a
-   plural text printed or compared other than through `@plural_of`; a `bytes` value
+   plural text printed, joined or compared other than through `@plural_of`; a `bytes` value
    over 1024 bytes; a reference field that doesn't resolve (reported in the data file and at
    the declaration it should name); a path into data that the schema doesn't have, or that
    reaches `any` (other than one marked `kreate: item`), a reference field or a case of an

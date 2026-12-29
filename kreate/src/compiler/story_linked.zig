@@ -176,9 +176,7 @@ pub const Linked = struct {
 
     /// The language the story is written in: English for a story that names none.
     pub fn source_language(linked: *const Linked) Language {
-        if (linked.languages.len == 0) return .english;
-        // The link found it, and so did a load.
-        return Language.find(linked.languages[0].text()) catch unreachable;
+        return story_tools.source_of(linked.languages);
     }
 
     pub fn sizes(linked: *const Linked) Sizes {

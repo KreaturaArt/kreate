@@ -33,6 +33,7 @@ pub const story_replacement = @import("story_replacement.zig");
 pub const story_references = @import("story_references.zig");
 pub const story_reach = @import("story_reach.zig");
 pub const story_types = @import("story_types.zig");
+pub const story_plurals = @import("story_plurals.zig");
 pub const story_keys = @import("story_keys.zig");
 pub const story_event_data = @import("story_event_data.zig");
 pub const story_tags = @import("story_tags.zig");
@@ -124,6 +125,8 @@ test {
     _ = @import("story_reach_test.zig");
     _ = @import("story_types.zig");
     _ = @import("story_types_test.zig");
+    _ = @import("story_plurals.zig");
+    _ = @import("story_plurals_test.zig");
     _ = @import("story_keys.zig");
     _ = @import("story_keys_test.zig");
     _ = @import("story_event_data_test.zig");

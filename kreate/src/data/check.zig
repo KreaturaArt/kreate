@@ -38,12 +38,13 @@ const Frame = struct {
 
 /// A node that names something of the story: a key of a map marked `kreate: enum NAME`, which
 /// declares an item, or a value marked `kreate: item NAME`, which uses one; or a value or a
-/// map's key marked `kreate: area` or `kreate: character`, a path for the host (spec §3.6.8).
+/// map's key marked `kreate: area` or `kreate: character`, a path for the host (spec §3.6.8);
+/// or the forms of a field marked `kreate: plural`, as many as the source language has (§3.6.7).
 pub const StoryName = struct {
-    kind: enum(u8) { declared, used, area, character },
-    /// The enum's name, from the marker; empty for a path.
+    kind: enum(u8) { declared, used, area, character, plural },
+    /// The enum's name, from the marker; empty for a path or a plural.
     enum_name: []const u8,
-    /// The entry, the enum literal, or the string.
+    /// The entry, the enum literal, the string, or the array of forms.
     node: u32,
 
     /// The item's name: the key without its quotes, or the literal without its dot.
@@ -196,6 +197,7 @@ const Checker = struct {
             },
             .slice => {
                 if (found.tag != .array) return checker.mismatch(found, "an array");
+                if (frame.marker.kind == .plural) checker.find(.plural, frame.node);
                 try checker.push_children(found, expected.child, frame.marker);
             },
             .map => {
@@ -205,6 +207,14 @@ const Checker = struct {
             },
             .named => try checker.check_named(expected.child, frame.node),
         }
+    }
+
+    /// Gives the caller a path for the host or a plural's forms, at `node`.
+    fn find(checker: *Checker, kind: @FieldType(StoryName, "kind"), node: u32) void {
+        assert(kind != .declared and kind != .used);
+        assert(node < checker.document.nodes.len);
+        const names = checker.found orelse return;
+        names.add(.{ .kind = kind, .enum_name = "", .node = node });
     }
 
     fn push_children(
@@ -371,9 +381,7 @@ const Checker = struct {
                 .node = index,
             });
         }
-        if (path_kind(frame.marker)) |kind| {
-            if (checker.found) |names| names.add(.{ .kind = kind, .enum_name = "", .node = index });
-        }
+        if (path_kind(frame.marker)) |kind| checker.find(kind, index);
         try checker.push(.{ .node = checker.document.value(index), .type = frame.type });
     }
 
@@ -393,11 +401,7 @@ const Checker = struct {
             return checker.fail(found, "longer than {d} bytes", .{limits.text_value_bytes_max});
         const code_points = std.unicode.utf8CountCodepoints(text) catch
             return checker.fail(found, "not valid UTF-8", .{});
-        if (path_kind(frame.marker)) |kind| {
-            if (checker.found) |names| {
-                names.add(.{ .kind = kind, .enum_name = "", .node = frame.node });
-            }
-        }
+        if (path_kind(frame.marker)) |kind| checker.find(kind, frame.node);
         const limited = frame.marker.kind == .text or frame.marker.kind == .plural;
         if (limited and frame.marker.limit > 0 and code_points > frame.marker.limit) {
             return checker.fail(
@@ -628,6 +632,38 @@ test "a check finds the items a keyed map declares and the values that use them"
         try testing.expectEqual(want[0], item.kind);
         try testing.expectEqualStrings(want[1], item.spelled(&document));
         try testing.expectEqualStrings("CardKind", item.enum_name);
+    }
+}
+
+test "a check finds the plural texts, and none for a null" {
+    var reader: TestReader = .{};
+    const schema = try schema_module.parse(
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    /// kreate: plural
+        \\    plural: ?[]bytes,
+        \\    deck: []bytes,
+        \\}
+    , .{
+        .declarations = &reader.declarations,
+        .members = &reader.members,
+        .types = &reader.types,
+    }, "test.ziggy-schema", true, &reader.diagnostic);
+    const document = try document_module.parse(
+        \\{
+        \\    "moth": .{ .plural = ["moth", "moths"], .deck = ["wick"] },
+        \\    "hare": .{ .plural = null, .deck = [] },
+        \\    "owl": .{ .plural = [], .deck = [] },
+        \\}
+    , &reader.nodes, "test.ziggy", &reader.diagnostic);
+    var names: [256]StoryName = undefined;
+    var found: Found = .{ .items = &names };
+    try check_finding(&document, &schema, "test.ziggy", &reader.diagnostic, &found);
+    try testing.expectEqual(2, found.count);
+    for (found.list(), [_]u32{ 2, 0 }) |name, forms| {
+        try testing.expectEqual(.plural, name.kind);
+        try testing.expectEqual(forms, document.node(name.node).child_count);
     }
 }
 

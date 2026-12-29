@@ -149,6 +149,8 @@ const Check = struct {
         const tree = &check.linked.tree;
         const document = &check.read.document;
         switch (name.kind) {
+            // The link's rule: at run, the last form stands for one that is missing (§3.6.7).
+            .plural => {},
             .declared, .used => {
                 const spelled = name.spelled(document);
                 // The link found the enum the marker names.

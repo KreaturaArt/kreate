@@ -16,6 +16,7 @@ const story_diagnostics = @import("story_diagnostics.zig");
 const story_tree = @import("story_tree.zig");
 const story_data = @import("story_data.zig");
 const story_files = @import("story_files.zig");
+const story_plurals = @import("story_plurals.zig");
 const story_references = @import("story_references.zig");
 const story_templates = @import("story_templates.zig");
 const story_resolve = @import("story_resolve.zig");
@@ -50,6 +51,9 @@ pub const Tools = struct {
     start: u32 = none,
     /// The manifest's languages, the source language first; none without a manifest.
     languages: []const languages.Code = &.{},
+    /// The language the story is written in: English without a manifest, null when the
+    /// manifest's languages have a fault, which is told.
+    source: ?languages.Language = .english,
 };
 
 const Buffers = struct {
@@ -158,14 +162,15 @@ pub fn check(
     for (story_templates.all, buffers.files) |template, file_buffers| {
         const document = story_data.find_file(imported.listing.files, template.path) orelse
             continue;
+        const is_manifest = std.mem.eql(u8, template.path, story_templates.manifest.path);
+        if (is_manifest) tools.source = null;
         const read = read_tool(checking, template, document, file_buffers) orelse continue;
         const fits = check_template(checking, template, &read, buffers.template);
-        const is_manifest = std.mem.eql(u8, template.path, story_templates.manifest.path);
         for (read.found.list()) |name| {
             const kind: unit_module.DeclarationKind = switch (name.kind) {
                 .area => .area,
                 .character => .character,
-                .declared, .used => continue,
+                .declared, .used, .plural => continue,
             };
             const file = imported.listing.files[document];
             const found = story_references.follow(imported, tree, sink, file, &read, name, kind);
@@ -173,9 +178,17 @@ pub fn check(
             // The cast's keys: each entry, by its character.
             if (!is_manifest and found != null) entries[found.?] = name.node;
         }
+        if (fits and is_manifest) {
+            const total_before = sink.total();
+            tools.languages = check_languages(checking, &read, buffers.languages);
+            if (sink.total() == total_before) tools.source = source_of(tools.languages);
+        }
+        // The manifest is read first, so the cast's plurals have their language.
+        if (tools.source) |source| {
+            story_plurals.check_read(imported.listing.files[document], &read, source, sink);
+        }
         if (!fits) continue;
         if (is_manifest) {
-            tools.languages = check_languages(checking, &read, buffers.languages);
             check_option_length(checking, &read);
         } else {
             story_cast.check(&checking.cast(), &read, entries);
@@ -263,6 +276,13 @@ fn check_languages(
     }
     assert(child == document_module.none);
     return buffer[0..count];
+}
+
+/// The source language: the first of the manifest's, or English for a story that names none.
+pub fn source_of(codes: []const languages.Code) languages.Language {
+    if (codes.len == 0) return .english;
+    // The link found it, and so did a load.
+    return languages.Language.find(codes[0].text()) catch unreachable;
 }
 
 /// The language at `node`, or null for one that is told.
