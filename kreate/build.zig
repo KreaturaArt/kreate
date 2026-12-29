@@ -325,6 +325,19 @@ fn add_checks(
     });
     b.step("fmt", "Check that the Zig sources are formatted").dependOn(&fmt.step);
 
+    const languages = b.addRunArtifact(b.addExecutable(.{
+        .name = "languages",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/languages.zig"),
+            .target = b.graph.host,
+        }),
+    }));
+    languages.setCwd(b.path("."));
+    languages.has_side_effects = true;
+    languages.addPassthruArgs();
+    b.step("languages", "Write the languages' data from CLDR's packages in a folder")
+        .dependOn(&languages.step);
+
     const oracle = b.step("oracle", "Check the parser against tree-sitter-kreate's");
     if (add_oracle(b, compiler, target, optimize, test_filters)) |oracle_run| {
         oracle.dependOn(oracle_run);

@@ -19,6 +19,7 @@ mise //kreate:ci        # zig build ci: fmt, lint, build, every test in Debug an
 zig build test          # from kreate/
 zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't 0xaa
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
+zig build languages -- DIR # the languages' data anew from CLDR's packages (tools/languages.zig)
 zig build package       # fetch, build and fork the repository as a game does (test/package)
 ```
 
