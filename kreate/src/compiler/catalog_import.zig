@@ -46,10 +46,12 @@ pub const Remark = struct {
 };
 
 /// A good translation of a text.
-const Translation = struct {
+pub const Translation = struct {
     entry: *const Entry,
     /// In CLDR's order.
     forms: []const []const u8,
+    /// A line's, as it stands in a script: a plural's forms in one. Null for data's and items'.
+    line: ?[]const u8 = null,
     /// The text's that it was made from, or null when the file doesn't say.
     fingerprint: ?u32,
     is_stale: bool,
@@ -70,6 +72,9 @@ pub const Reading = struct {
     /// gone from the story.
     fuzzy: u32 = 0,
     gone: u32 = 0,
+    /// The entries of lines that the story has and that need a new translation: fuzzy ones,
+    /// and those of a text that changed since.
+    outdated: []const Remark = &.{},
 };
 
 pub const Options = struct {
@@ -110,6 +115,8 @@ pub fn read(
     reader.reading.translations = reader.translations;
     reader.reading.faults = reader.faults.items;
     reader.reading.notes = reader.notes.items;
+    // In the file's order.
+    reader.reading.outdated = reader.outdated.items;
     return reader.reading;
 }
 
@@ -127,6 +134,7 @@ const Reader = struct {
     lines: std.ArrayList(translated_story.Text) = .empty,
     faults: std.ArrayList(Remark) = .empty,
     notes: std.ArrayList(Remark) = .empty,
+    outdated: std.ArrayList(Remark) = .empty,
     reading: Reading = .{},
 
     fn add(
@@ -184,7 +192,9 @@ const Reader = struct {
         if (is_empty(entry)) return;
         if (entry.is_fuzzy()) {
             reader.reading.fuzzy += 1;
-            return;
+            const context = entry.source.context orelse return;
+            if (try reader.place_of(context) == null) return;
+            return reader.add(&reader.outdated, entry, "the translation is fuzzy", .{});
         }
         const faults = &reader.faults;
         const context = entry.source.context orelse {
@@ -206,6 +216,9 @@ const Reader = struct {
             return reader.add(faults, entry, "msgstr[{d}] is empty", .{index});
         }
         reader.translations[place] = translation;
+        if (translation.is_stale) {
+            try reader.add(&reader.outdated, entry, "the text changed since", .{});
+        }
         const units = reader.story.texts.units;
         if (place >= units.list.len) {
             const fault = translated_text.fault_of_item(translation.forms[0]) orelse return;
@@ -221,6 +234,7 @@ const Reader = struct {
         switch (checked) {
             .fault => |fault| try reader.refuse(place, fault),
             .line => |maybe_text| if (maybe_text) |text| {
+                reader.translations[place].?.line = text;
                 try reader.lines.append(reader.arena, .{ .unit = place, .text = text });
             },
         }

@@ -1963,7 +1963,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `.po` file keeps the source text it was translated from, and the line is fuzzy when that is
    neither the story's current text nor one marked `--minor` (§10.2.6). Only `kreate import`
    writes `.po` files: `kreate lines` never touches them, so a writer's commit doesn't either.
-3. Fallback is per line: `de_AT`, then `de`, then the source.
+3. Fallback is per line: `de_AT`, then `de`, if the manifest names it, then the source. A language
+   in another script is another language: `zh_Hant` doesn't fall back to `zh`. A line keeps to
+   the language its text is in: its numbers, lists and plurals follow that one.
 4. `kreate preview de` writes the story with the German in place, and the ID and source text
    above each line, to `l10n/preview/de/`, data files included, each data unit with the places
    that print it. It is read-only and overwritten on each run. Not built yet (§20.58).
@@ -2026,13 +2028,16 @@ are generated from the catalog in any file layout (not built yet, §20.58). A te
 ### 10.5 At run time
 
 The compiled story has a message table, one entry per line. A language pack is a table of the
-same length with the language's plural rules, decimal sign, list separator, direction and
+same length (`docs/pack_format.md`) with the texts of the data, the names of items, the
+language's code, which names its plural rules, decimal sign, list separator and direction, and its
 data overlays (§10.1.7), in a file of its own beside the linked story (`NAME.de.kreate` beside
-`NAME.kreate`). The host loads it into its own memory and passes it: `set_language(pack)` switches
+`NAME.kreate`). A language of the manifest without a catalog has a pack too, whose lines are all
+the source's. The host loads it into its own memory and passes it: `set_language(pack)` switches
 between steps, and without a pack goes back to the source language; a pack made for another
 linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
 language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
-never goes into the pack and falls back to the source. The message table holds the text
+never goes into the pack and falls back (§10.3.3), and `kreate build` names it at its line in the
+`.po` file. The message table holds the text
 templates too, and a linked story's texts (§11.1.11) read the same pack, at any time, as they
 change no state.
 
@@ -2384,7 +2389,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
    | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in M6, fuzzy lines (§10.3.2) |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |

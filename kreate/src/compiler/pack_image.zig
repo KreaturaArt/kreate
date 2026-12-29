@@ -1,0 +1,523 @@
+//! A language pack as bytes (spec §10.5, docs/pack_format.md): what `kreate build` writes for
+//! each language beside the linked story, and what a host loads to play the story in it.
+//!
+//! A pack is an addition to one linked story, whose hash it holds. It has a line for each of
+//! the story's messages, translated or not, and the pieces, code, strings and paths of the
+//! translated ones; the texts of the data; and the names of items. Its indices are those the
+//! story would have with the pack's records after its own, so `load` gives the story with the
+//! translated lines in place: all that plays a story plays that one, and every record but the
+//! messages' pieces is the story's.
+//!
+//! `load` trusts nothing, as the linked story's (linked_image.zig).
+
+const std = @import("std");
+const assert = std.debug.assert;
+const core = @import("core");
+const image_layout = @import("image_layout.zig");
+const linked_image = @import("linked_image.zig");
+const linked_image_checks = @import("linked_image_checks.zig");
+const memory_carver = @import("memory_carver.zig");
+const story_linked = @import("story_linked.zig");
+const unit_module = @import("unit.zig");
+const unit_strings = @import("unit_strings.zig");
+const unit_tables = @import("unit_tables.zig");
+
+const limits = core.limits;
+const Carver = memory_carver.Carver;
+const Code = core.languages.Code;
+const ImagePath = linked_image.ImagePath;
+const Language = core.languages.Language;
+const Linked = story_linked.Linked;
+const Message = unit_tables.Message;
+const MessagePiece = unit_tables.MessagePiece;
+const Path = story_linked.Path;
+const Range = unit_tables.Range;
+const StringId = unit_module.StringId;
+
+pub const none = std.math.maxInt(u32);
+pub const magic = "KREATEPK";
+/// Goes up with every change to the header, a section or a record, and with the linked
+/// story's when it changes a piece's, the code's or a path's. 1: the first.
+pub const format_version: u32 = 1;
+
+/// `load`'s faults: the pack's own, then those of the story it makes.
+pub const Fault = linked_image.Fault || error{
+    /// Not a language pack: too short for a header, or another magic.
+    NotALanguagePack,
+    /// A pack of another linked story, or of an older build of this one.
+    PackOfAnotherStory,
+    /// A line of a language the pack hasn't, or whose pieces don't follow the line's before.
+    InvalidLine,
+    /// A text of data that isn't there, of a language the pack hasn't, with the wrong number
+    /// of forms or a form too long, or out of order.
+    InvalidDataText,
+    /// A name of what is no item, of a language the pack hasn't, too long, or out of order.
+    InvalidItemName,
+};
+
+/// A message's line: its language's place in the pack's, and its pieces among the pack's. The
+/// source's own has no language and no pieces.
+pub const Line = extern struct {
+    language: u32,
+    pieces: Range,
+
+    pub const of_source: Line = .{ .language = none, .pieces = .empty };
+};
+
+/// The translation of a data field: the node of its value, and its forms in `data_forms`, one
+/// for a `kreate: text` field, and the language's for a `kreate: plural` one.
+pub const DataText = extern struct {
+    data_file: u32,
+    node: u32,
+    language: u32,
+    forms: Range,
+};
+
+/// The name of the item declared at `declaration`.
+pub const ItemName = extern struct {
+    declaration: u32,
+    language: u32,
+    name: StringId,
+};
+
+/// A pack's sections.
+pub const Parts = struct {
+    /// `linked_image.hash_of` the story it belongs to.
+    story: []const u64,
+    /// The pack's language, then those that give the lines it lacks.
+    languages: []const Code,
+    /// One for each message.
+    lines: []const Line,
+    /// Their string, code and site indices are the story's, then the pack's.
+    pieces: []const MessagePiece,
+    /// The pack's strings follow the story's: the first is the story's count.
+    string_bytes: []const u8,
+    string_ends: []const u32,
+    code_opcodes: []const u8,
+    code_operands: []const u32,
+    paths: []const ImagePath,
+    path_steps: []const StringId,
+    /// Sorted by data file, then node.
+    data_texts: []const DataText,
+    data_forms: []const StringId,
+    /// Sorted by declaration.
+    item_names: []const ItemName,
+};
+
+const names = std.meta.fieldNames(Parts);
+
+fn ElementOf(comptime name: []const u8) type {
+    return std.meta.Elem(@FieldType(Parts, name));
+}
+
+const element_sizes: [names.len]u32 = sizes: {
+    var sizes: [names.len]u32 = undefined;
+    for (names, &sizes) |name, *size| size.* = @sizeOf(ElementOf(name));
+    break :sizes sizes;
+};
+
+const Layout = image_layout.LayoutOf(.{
+    .magic = magic,
+    .version = format_version,
+    .element_sizes = &element_sizes,
+});
+
+/// The pack's own records' fields, in order: changing one changes the format, and
+/// `format_version`. The others are pinned by linked_image.zig and unit_image.zig.
+const record_layouts = .{
+    .{ Line, 12, .{ .{ "language", 0 }, .{ "pieces", 4 } } },
+    .{ DataText, 20, .{
+        .{ "data_file", 0 }, .{ "node", 4 }, .{ "language", 8 }, .{ "forms", 12 },
+    } },
+    .{ ItemName, 12, .{ .{ "declaration", 0 }, .{ "language", 4 }, .{ "name", 8 } } },
+};
+
+comptime {
+    for (names) |name| assert(std.meta.hasUniqueRepresentation(ElementOf(name)));
+    for (record_layouts) |record| {
+        const Record = record[0];
+        assert(@sizeOf(Record) == record[1]);
+        assert(std.meta.fieldNames(Record).len == record[2].len);
+        for (record[2], std.meta.fieldNames(Record)) |field, name| {
+            assert(std.mem.eql(u8, field[0], name));
+            assert(@offsetOf(Record, name) == field[1]);
+        }
+    }
+}
+
+fn counts_of(parts: *const Parts) [names.len]u32 {
+    var counts: [names.len]u32 = undefined;
+    inline for (names, &counts) |name, *count| count.* = @intCast(@field(parts, name).len);
+    return counts;
+}
+
+/// The image's size in bytes, as `write` writes it.
+pub fn image_bytes(parts: *const Parts) u64 {
+    const counts = counts_of(parts);
+    return Layout.bytes_of(&counts);
+}
+
+/// Writes `parts` as an image. The same parts always give the same bytes.
+pub fn write(parts: *const Parts, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(parts.story.len == 1 and parts.languages.len > 0);
+    assert(parts.code_opcodes.len == parts.code_operands.len);
+    const counts = counts_of(parts);
+    try Layout.write_head(&counts, writer);
+    inline for (names, 0..) |name, position| {
+        try writer.writeAll(std.mem.sliceAsBytes(@field(parts, name)));
+        try Layout.write_padding(&counts, position, writer);
+    }
+}
+
+/// A language pack, loaded. It borrows the story it belongs to, and the memory it was loaded
+/// into.
+pub const Pack = struct {
+    /// The story with the pack's lines in the place of its own, and the pack's strings, code
+    /// and paths after its own. All other records are the story's.
+    linked: Linked,
+    parts: Parts,
+
+    /// The language that message `message` prints in, or null for the source's.
+    pub fn language_of(pack: *const Pack, message: u32) ?Language {
+        const place = pack.parts.lines[message].language;
+        return if (place == none) null else pack.language_at(place);
+    }
+
+    fn language_at(pack: *const Pack, place: u32) Language {
+        // The load checked every code.
+        return Language.find(pack.parts.languages[place].text()) catch unreachable;
+    }
+
+    /// The translation of the data field whose value is at `node` of `data_file`, or null.
+    pub fn data_text(pack: *const Pack, data_file: u32, node: u32) ?*const DataText {
+        const texts = pack.parts.data_texts;
+        const wanted: DataText = .{
+            .data_file = data_file,
+            .node = node,
+            .language = none,
+            .forms = .empty,
+        };
+        const place = std.sort.binarySearch(DataText, texts, wanted, order_data) orelse
+            return null;
+        assert(texts[place].node == node);
+        return &texts[place];
+    }
+
+    /// Form `form` of `text`, or its last for one it lacks.
+    pub fn form_of(pack: *const Pack, text: *const DataText, form: u32) []const u8 {
+        assert(text.forms.count > 0);
+        const place = text.forms.start + @min(form, text.forms.count - 1);
+        return pack.linked.strings.get(pack.parts.data_forms[place]);
+    }
+
+    /// The name of the item declared at `declaration`, or null for one that has none.
+    pub fn item_name(pack: *const Pack, declaration: u32) ?[]const u8 {
+        const found = std.sort.binarySearch(
+            ItemName,
+            pack.parts.item_names,
+            declaration,
+            order_item,
+        ) orelse return null;
+        assert(pack.parts.item_names[found].declaration == declaration);
+        return pack.linked.strings.get(pack.parts.item_names[found].name);
+    }
+};
+
+pub fn order_data(left: DataText, right: DataText) std.math.Order {
+    const by_file = std.math.order(left.data_file, right.data_file);
+    return if (by_file == .eq) std.math.order(left.node, right.node) else by_file;
+}
+
+fn order_item(declaration: u32, item: ItemName) std.math.Order {
+    return std.math.order(declaration, item.declaration);
+}
+
+const PartBuffers = buffers: {
+    var types: [names.len]type = undefined;
+    for (names, &types) |name, *Field| Field.* = []ElementOf(name);
+    break :buffers @Struct(.auto, null, names, &types, &@splat(.{}));
+};
+
+/// What a load fills.
+const Buffers = struct {
+    /// The sections, copied.
+    parts: PartBuffers,
+    /// The story's tables and the pack's after them.
+    string_bytes: []u8,
+    string_ends: []u32,
+    messages: []Message,
+    pieces: []MessagePiece,
+    code_opcodes: []u8,
+    code_operands: []u32,
+    paths: []Path,
+    path_steps: []StringId,
+    /// For the checks.
+    declarations: []unit_module.Declaration,
+
+    fn carve(carver: *Carver, linked: *const Linked, layout: *const Layout, pieces: u32) Buffers {
+        var buffers: Buffers = undefined;
+        inline for (names, 0..) |name, position| {
+            const count = layout.count_at(position);
+            @field(buffers.parts, name) = carver.take(ElementOf(name), count);
+        }
+        const tables = &linked.tables;
+        buffers.string_bytes =
+            carver.take(u8, linked.strings.bytes.len + count_in(layout, "string_bytes"));
+        buffers.string_ends =
+            carver.take(u32, linked.strings.ends.len + count_in(layout, "string_ends"));
+        buffers.messages = carver.take(Message, tables.messages.len);
+        buffers.pieces = carver.take(MessagePiece, pieces);
+        const code = tables.code_opcodes.len + count_in(layout, "code_opcodes");
+        buffers.code_opcodes = carver.take(u8, code);
+        buffers.code_operands = carver.take(u32, code);
+        buffers.paths = carver.take(Path, linked.paths.len + count_in(layout, "paths"));
+        buffers.path_steps =
+            carver.take(StringId, linked.path_steps.len + count_in(layout, "path_steps"));
+        buffers.declarations = carver.take(unit_module.Declaration, linked.declarations.len);
+        return buffers;
+    }
+};
+
+/// How many elements the section `name` has.
+fn count_in(layout: *const Layout, comptime name: []const u8) u64 {
+    const position = comptime for (names, 0..) |own, index| {
+        if (std.mem.eql(u8, own, name)) break index;
+    } else unreachable;
+    return layout.count_at(position);
+}
+
+fn layout_of(bytes: []const u8) Fault!Layout {
+    return Layout.read(bytes) catch |fault| switch (fault) {
+        error.WrongMagic => error.NotALanguagePack,
+        else => |other| other,
+    };
+}
+
+/// The bytes of memory `load` needs for the pack `bytes` of the story `linked`, once its form
+/// and its counts are checked.
+pub fn load_memory_bytes(linked: *const Linked, bytes: []const u8) Fault!u64 {
+    const layout = try layout_of(bytes);
+    try check_counts(linked, &layout);
+    var carver: Carver = .counting_only;
+    _ = Buffers.carve(&carver, linked, &layout, pieces_max(linked, &layout));
+    assert(carver.used > 0);
+    return carver.used;
+}
+
+/// The most pieces the story has with the pack's lines: all of its own, and all of the pack's.
+fn pieces_max(linked: *const Linked, layout: *const Layout) u32 {
+    return @intCast(linked.tables.message_pieces.len + count_in(layout, "pieces"));
+}
+
+/// A pack of a story has a line for each message, and leaves every index of the two together
+/// a u32.
+fn check_counts(linked: *const Linked, layout: *const Layout) Fault!void {
+    if (count_in(layout, "story") != 1) return error.InvalidCount;
+    const languages = count_in(layout, "languages");
+    if (languages == 0 or languages > limits.languages_max) return error.InvalidCount;
+    if (count_in(layout, "lines") != linked.tables.messages.len) return error.InvalidCount;
+    if (count_in(layout, "code_opcodes") != count_in(layout, "code_operands")) {
+        return error.InvalidCount;
+    }
+    const sums = [_]u64{
+        linked.strings.bytes.len + count_in(layout, "string_bytes"),
+        linked.strings.ends.len + count_in(layout, "string_ends"),
+        linked.tables.message_pieces.len + count_in(layout, "pieces"),
+        linked.tables.code_opcodes.len + count_in(layout, "code_opcodes"),
+        linked.path_steps.len + count_in(layout, "path_steps"),
+    };
+    for (sums) |sum| if (sum >= none) return error.InvalidCount;
+    if (linked.paths.len + count_in(layout, "paths") > core.code.Target.index_max) {
+        return error.InvalidCount;
+    }
+}
+
+/// Loads a language pack of the story `linked`, read from anywhere, into `memory`,
+/// `load_memory_bytes(linked, bytes)` long. Everything is checked: bytes that aren't a pack of
+/// this story are a named fault. The pack borrows `linked` and `memory`, not `bytes`.
+pub fn load(
+    linked: *const Linked,
+    bytes: []const u8,
+    memory: []align(memory_carver.alignment_max) u8,
+) Fault!Pack {
+    const layout = try layout_of(bytes);
+    assert(memory.len >= try load_memory_bytes(linked, bytes));
+    var carver: Carver = .init(memory);
+    const buffers: Buffers = .carve(&carver, linked, &layout, pieces_max(linked, &layout));
+    var parts: Parts = undefined;
+    inline for (names, 0..) |name, position| {
+        const buffer = @field(buffers.parts, name);
+        layout.copy_at(position, ElementOf(name), buffer);
+        @field(parts, name) = buffer;
+    }
+    if (parts.story[0] != linked_image.hash_of(linked)) return error.PackOfAnotherStory;
+    try check_languages(&parts);
+    try check_strings(&parts);
+    try check_lines(&parts);
+    try check_paths(linked, &parts);
+    const pack: Pack = .{ .linked = add_to(linked, &parts, &buffers), .parts = parts };
+    try linked_image_checks.check_story(&pack.linked, buffers.declarations);
+    try check_data_texts(&pack);
+    try check_item_names(&pack);
+    return pack;
+}
+
+fn check_languages(parts: *const Parts) Fault!void {
+    assert(parts.languages.len > 0);
+    for (parts.languages, 0..) |*code, index| {
+        if (!code.is_valid()) return error.InvalidLanguage;
+        for (parts.languages[0..index]) |*before| {
+            if (std.mem.eql(u8, &before.bytes, &code.bytes)) return error.InvalidLanguage;
+        }
+    }
+}
+
+/// No string is empty: that one is the story's first.
+fn check_strings(parts: *const Parts) Fault!void {
+    const bytes = parts.string_bytes;
+    var start: u32 = 0;
+    for (parts.string_ends) |end| {
+        if (end <= start or end > bytes.len) return error.InvalidStrings;
+        if (!std.unicode.utf8ValidateSlice(bytes[start..end])) return error.InvalidStrings;
+        start = end;
+    }
+    if (start != bytes.len) return error.InvalidStrings;
+}
+
+fn check_lines(parts: *const Parts) Fault!void {
+    assert(parts.languages.len <= limits.languages_max);
+    var next: u32 = 0;
+    for (parts.lines) |line| {
+        if (line.pieces.count == 0) {
+            if (line.pieces.start != 0) return error.InvalidLine;
+        } else {
+            if (line.pieces.start != next) return error.InvalidLine;
+            if (!line.pieces.fits(parts.pieces.len)) return error.InvalidLine;
+            next += line.pieces.count;
+        }
+        if (line.language == none) {
+            if (line.pieces.count != 0) return error.InvalidLine;
+        } else if (line.language >= parts.languages.len) return error.InvalidLine;
+    }
+    if (next != parts.pieces.len) return error.InvalidLine;
+}
+
+fn check_paths(linked: *const Linked, parts: *const Parts) Fault!void {
+    const strings = linked.strings.ends.len + parts.string_ends.len;
+    for (parts.path_steps) |step| {
+        if (step.is_none() or step.to_int() >= strings) return error.InvalidPath;
+    }
+    const steps: u32 = @intCast(linked.path_steps.len + parts.path_steps.len);
+    assert(steps < none);
+    const data_bytes: u32 = @intCast(linked.documents.bytes.len);
+    var next: u32 = @intCast(linked.path_steps.len);
+    for (parts.paths) |*path| {
+        if (!linked_image_checks.path_fits(path, steps, data_bytes)) return error.InvalidPath;
+        if (path.steps.start != next) return error.InvalidPath;
+        next += path.steps.count;
+    }
+    if (next != steps) return error.InvalidPath;
+}
+
+/// The story `linked` with the lines, the strings, the code and the paths of `parts`.
+fn add_to(linked: *const Linked, parts: *const Parts, buffers: *const Buffers) Linked {
+    const tables = &linked.tables;
+    assert(parts.lines.len == tables.messages.len);
+    append(u8, buffers.string_bytes, linked.strings.bytes, parts.string_bytes);
+    const own_ends = linked.strings.ends.len;
+    append(u32, buffers.string_ends, linked.strings.ends, parts.string_ends);
+    for (buffers.string_ends[own_ends..]) |*end| end.* += @intCast(linked.strings.bytes.len);
+    append(u8, buffers.code_opcodes, tables.code_opcodes, parts.code_opcodes);
+    append(u32, buffers.code_operands, tables.code_operands, parts.code_operands);
+    append(StringId, buffers.path_steps, linked.path_steps, parts.path_steps);
+    @memcpy(buffers.paths[0..linked.paths.len], linked.paths);
+    for (buffers.paths[linked.paths.len..], parts.paths) |*path, *record| {
+        path.* = record.path_of(linked.documents.bytes);
+    }
+    var pieces: u32 = 0;
+    for (buffers.messages, tables.messages, parts.lines) |*message, own, line| {
+        message.* = own;
+        const from = if (line.language == none)
+            tables.message_pieces[own.pieces.start..][0..own.pieces.count]
+        else
+            parts.pieces[line.pieces.start..][0..line.pieces.count];
+        message.pieces = if (from.len == 0)
+            .empty
+        else
+            .{ .start = pieces, .count = @intCast(from.len) };
+        @memcpy(buffers.pieces[pieces..][0..from.len], from);
+        pieces += @intCast(from.len);
+    }
+    var result = linked.*;
+    result.strings = .{ .bytes = buffers.string_bytes, .ends = buffers.string_ends };
+    result.tree.strings = result.strings;
+    result.path_steps = buffers.path_steps;
+    result.paths = buffers.paths;
+    result.tables.messages = buffers.messages;
+    result.tables.message_pieces = buffers.pieces[0..pieces];
+    result.tables.code_opcodes = buffers.code_opcodes;
+    result.tables.code_operands = buffers.code_operands;
+    return result;
+}
+
+fn append(
+    comptime Element: type,
+    into: []Element,
+    own: []const Element,
+    more: []const Element,
+) void {
+    assert(into.len == own.len + more.len);
+    @memcpy(into[0..own.len], own);
+    @memcpy(into[own.len..], more);
+}
+
+/// Whether `string` is one of the pack's story, and no longer than a text value.
+fn is_text(pack: *const Pack, string: StringId) bool {
+    const strings: unit_strings.Strings = pack.linked.strings;
+    if (string.is_none() or string.to_int() >= strings.count()) return false;
+    const length = strings.get(string).len;
+    return length > 0 and length <= limits.text_value_bytes_max;
+}
+
+fn check_data_texts(pack: *const Pack) Fault!void {
+    const parts = &pack.parts;
+    const reads = pack.linked.documents.reads;
+    for (parts.data_forms) |form| {
+        if (!is_text(pack, form)) return error.InvalidDataText;
+    }
+    var next: u32 = 0;
+    for (parts.data_texts, 0..) |text, index| {
+        if (index > 0 and order_data(parts.data_texts[index - 1], text) != .lt) {
+            return error.InvalidDataText;
+        }
+        if (text.data_file >= reads.len) return error.InvalidDataText;
+        const read = &(reads[text.data_file] orelse return error.InvalidDataText);
+        if (text.node >= read.document.nodes.len) return error.InvalidDataText;
+        if (text.language >= parts.languages.len) return error.InvalidDataText;
+        const forms: u32 = switch (read.document.node(text.node).tag) {
+            .string, .string_escaped, .string_lines => 1,
+            .array => pack.language_at(text.language).forms_count(),
+            else => return error.InvalidDataText,
+        };
+        assert(forms > 0);
+        if (text.forms.start != next or text.forms.count != forms) return error.InvalidDataText;
+        if (!text.forms.fits(parts.data_forms.len)) return error.InvalidDataText;
+        next += forms;
+    }
+    if (next != parts.data_forms.len) return error.InvalidDataText;
+}
+
+fn check_item_names(pack: *const Pack) Fault!void {
+    const parts = &pack.parts;
+    const declarations = pack.linked.tree.declarations;
+    var least: u32 = 0;
+    for (parts.item_names) |item| {
+        if (item.declaration >= declarations.len) return error.InvalidItemName;
+        if (item.declaration < least) return error.InvalidItemName;
+        if (declarations[item.declaration].kind != .item) return error.InvalidItemName;
+        if (item.language >= parts.languages.len) return error.InvalidItemName;
+        if (!is_text(pack, item.name)) return error.InvalidItemName;
+        least = item.declaration + 1;
+    }
+    assert(least <= declarations.len);
+}

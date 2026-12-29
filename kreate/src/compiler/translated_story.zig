@@ -49,10 +49,8 @@ pub fn check(
     texts: []Text,
 ) Allocator.Error!void {
     assert(files.len == units.linked.files.len);
-    const order = try arena.alloc(u32, texts.len);
-    for (order, 0..) |*place, index| place.* = @intCast(index);
     const checker: Checker = .{ .arena = arena, .files = files, .units = units, .texts = texts };
-    std.mem.sort(u32, order, &checker, Checker.stands_before);
+    const order = try checker.order_of(arena);
     var round_state: std.heap.ArenaAllocator = .init(gpa);
     defer round_state.deinit();
     // Each round refuses a text at least.
@@ -61,12 +59,35 @@ pub fn check(
         const round = round_state.allocator();
         const active = try checker.active_of(round, order);
         if (active.len == 0) return;
-        const trial = try checker.link(round, active);
+        const trial = try checker.trial_of(round, active);
         if (trial.linked) |linked| return checker.compare_reads(round, linked, active);
         if (try checker.refuse_at_places(&trial)) continue;
         try checker.refuse_one(&round_state, order);
     }
     unreachable;
+}
+
+/// The story with those of `texts` in their places that have no fault: a line's message has
+/// the index it has in the story, and its pieces are the translation's. Each text kept the
+/// rules by itself (`check`); one that doesn't with the others gets its fault here. All of the
+/// result is of `arena`.
+pub fn link(
+    gpa: Allocator,
+    arena: Allocator,
+    files: []const File,
+    units: *const Units,
+    texts: []Text,
+) Allocator.Error!*const Linked {
+    const checker: Checker = .{ .arena = arena, .files = files, .units = units, .texts = texts };
+    const order = try checker.order_of(arena);
+    const first = try checker.trial_of(arena, try checker.active_of(arena, order));
+    if (first.linked) |linked| return linked;
+    try check(gpa, arena, files, units, texts);
+    const second = try checker.trial_of(arena, try checker.active_of(arena, order));
+    // The check left out what kept the story from linking.
+    const linked = second.linked.?;
+    assert(linked.tables.messages.len == units.linked.tables.messages.len);
+    return linked;
 }
 
 const Trial = struct {
@@ -102,6 +123,14 @@ const Checker = struct {
         return linked.position(message.position).offset;
     }
 
+    /// The texts by where they stand.
+    fn order_of(checker: *const Checker, arena: Allocator) Allocator.Error![]const u32 {
+        const order = try arena.alloc(u32, checker.texts.len);
+        for (order, 0..) |*place, index| place.* = @intCast(index);
+        std.mem.sort(u32, order, checker, stands_before);
+        return order;
+    }
+
     fn stands_before(checker: *const Checker, left: u32, right: u32) bool {
         const left_file = checker.unit_of(left).at.file;
         const right_file = checker.unit_of(right).at.file;
@@ -123,7 +152,11 @@ const Checker = struct {
     }
 
     /// The story with the texts `active` in their places, which stand in order.
-    fn link(checker: *const Checker, round: Allocator, active: []const u32) Allocator.Error!Trial {
+    fn trial_of(
+        checker: *const Checker,
+        round: Allocator,
+        active: []const u32,
+    ) Allocator.Error!Trial {
         const entries = try round.alloc(Entry, checker.files.len);
         var start: u32 = 0;
         for (entries, checker.files, 0..) |*entry, file, file_index| {
@@ -211,7 +244,7 @@ const Checker = struct {
                 @intCast(active.len)
             else
                 links + (fails - links) / 2;
-            const trial = try checker.link(round, active[0..count]);
+            const trial = try checker.trial_of(round, active[0..count]);
             if (trial.linked != null) {
                 assert(count < active.len);
                 links = count;

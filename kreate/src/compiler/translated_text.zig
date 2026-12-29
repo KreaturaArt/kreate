@@ -9,6 +9,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const limits = @import("core").limits;
 const Allocator = std.mem.Allocator;
 const core = @import("core");
 const catalog_text = @import("catalog_text.zig");
@@ -57,9 +58,13 @@ pub fn check(
     return .{ .line = line };
 }
 
+/// What an item's name or a text of data may not be: a value of a story holds no more.
+const too_long = std.fmt.comptimePrint("more than {d} bytes", .{limits.text_value_bytes_max});
+
 /// Why `text` can't be an item's name, or null.
 pub fn fault_of_item(text: []const u8) ?[]const u8 {
     assert(text.len > 0);
+    if (text.len > limits.text_value_bytes_max) return too_long;
     return if (has_control(text, "")) "a name is one line, without control characters" else null;
 }
 
@@ -83,6 +88,7 @@ const Checker = struct {
         if (is_plural != given.is_plural) return checker.refuse_plural(is_plural);
         for (given.forms) |form| {
             if (has_control(form, "\n\t")) return checker.refuse("a control character", .{});
+            if (form.len > limits.text_value_bytes_max) return checker.refuse(too_long, .{});
             const length = std.unicode.utf8CountCodepoints(form) catch unreachable;
             try checker.check_length(@intCast(length));
         }

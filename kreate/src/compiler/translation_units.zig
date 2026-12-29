@@ -86,6 +86,10 @@ pub const Unit = struct {
     at: Place,
     /// Its record in the linked story's messages, or `none` for data.
     message: u32 = none,
+    /// A data unit's data file in the story's tree, and the node of its value in the file's
+    /// document; `none` for a line, and for a field of a tool file, which no story reads.
+    data_file: u32 = none,
+    node: u32 = none,
     /// The character that speaks it, a record, or `none`.
     speaker: u32 = none,
     tone: []const u8 = "",

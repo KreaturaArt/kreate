@@ -45,7 +45,7 @@ pub fn collect(
     list: *std.ArrayList(Unit),
 ) Allocator.Error!u32 {
     const tree = &linked.tree;
-    for (tree.data_files, linked.documents.reads) |data_file, *read| {
+    for (tree.data_files, linked.documents.reads, 0..) |data_file, *read, index| {
         // The data of a story that linked read.
         const folder = tree.folders[data_file.folder];
         const name = tree.strings.get(data_file.name);
@@ -56,14 +56,18 @@ pub fn collect(
         // A folder's path has its files' slashes.
         const dotted = try arena.dupe(u8, owner);
         std.mem.replaceScalar(u8, dotted, '/', '.');
+        const first = list.items.len;
         try add_document(arena, &read.*.?, data_file.document, dotted, list);
+        for (list.items[first..]) |*unit| unit.data_file = @intCast(index);
     }
     var option_length_max: u32 = 0;
     for (story_templates.all) |template| {
         const document = story_data.find_file(files, template.path) orelse continue;
         const read = try read_tool(arena, files, document);
         const owner = template.path[0 .. template.path.len - ".ziggy".len];
+        const first = list.items.len;
         try add_document(arena, &read, document, owner, list);
+        for (list.items[first..]) |*unit| unit.node = none;
         if (std.mem.eql(u8, template.path, story_templates.manifest.path)) {
             option_length_max = option_length(&read.document);
         }
@@ -245,6 +249,7 @@ const Walk = struct {
             .forms = forms,
             .fingerprint = translation_units.fingerprint_of(forms),
             .at = .{ .file = walk.file, .line = place.line, .column = place.column },
+            .node = value,
             .notes = try notes_of(walk.arena, walk.schema, member.doc),
             .length_max = member.marker.limit,
         });

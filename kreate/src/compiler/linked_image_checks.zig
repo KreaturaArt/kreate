@@ -391,15 +391,21 @@ fn check_path_records(records: *const Records) Fault!void {
     for (records.path_steps) |step| {
         if (!is_string(records, step)) return error.InvalidPath;
     }
-    for (records.paths) |path| {
-        const start = target_of(path.start) orelse return error.InvalidPath;
-        if (start.kind == .path) return error.InvalidPath;
-        if (!path.steps.fits(records.path_steps.len)) return error.InvalidPath;
-        if (std.enums.fromInt(kreate_data.schema.MarkerKind, path.marker_kind) == null) {
-            return error.InvalidPath;
-        }
-        if (!is_data_range(records, path.marker_name)) return error.InvalidPath;
+    const steps: u32 = @intCast(records.path_steps.len);
+    for (records.paths) |*path| {
+        if (!path_fits(path, steps, records.data_bytes_count)) return error.InvalidPath;
     }
+}
+
+/// Whether `path` is one of a story with so many path steps and data bytes: its fields can be
+/// read, but may still name what the story hasn't (`check_story`).
+pub fn path_fits(path: *const ImagePath, path_steps: u32, data_bytes: u32) bool {
+    const start = target_of(path.start) orelse return false;
+    if (start.kind == .path) return false;
+    if (!path.steps.fits(path_steps)) return false;
+    if (std.enums.fromInt(kreate_data.schema.MarkerKind, path.marker_kind) == null) return false;
+    const name = path.marker_name;
+    return if (name.count == 0) name.start == 0 else name.fits(data_bytes);
 }
 
 /// The story the records made: its references, their targets, the paths' starts and ends,

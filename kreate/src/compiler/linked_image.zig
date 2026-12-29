@@ -166,6 +166,43 @@ pub const ImagePath = extern struct {
     marker_limit: u32,
     marker_name: Range,
     marker_start: u32,
+
+    /// `path`, whose marker's name is a slice of `data_bytes`.
+    pub fn of(path: *const Path, data_bytes: []const u8) ImagePath {
+        const marker = path.end.marker;
+        assert(path.start.kind != .path);
+        return .{
+            .start = @bitCast(path.start),
+            .steps = path.steps,
+            .data_file = path.end.data_file,
+            .type = path.end.type,
+            .node = path.end.node,
+            .marker_kind = @backingInt(marker.kind),
+            .marker_limit = marker.limit,
+            .marker_name = range_in(data_bytes, marker.name),
+            .marker_start = marker.start,
+        };
+    }
+
+    /// The path of a record that `linked_image_checks.path_fits`.
+    pub fn path_of(record: *const ImagePath, data_bytes: []const u8) Path {
+        assert(record.marker_name.fits(data_bytes.len));
+        return .{
+            .start = @bitCast(record.start),
+            .steps = record.steps,
+            .end = .{
+                .data_file = record.data_file,
+                .type = record.type,
+                .node = record.node,
+                .marker = .{
+                    .kind = @fromBackingInt(@intCast(record.marker_kind)),
+                    .limit = record.marker_limit,
+                    .name = data_bytes[record.marker_name.start..][0..record.marker_name.count],
+                    .start = record.marker_start,
+                },
+            },
+        };
+    }
 };
 
 /// The story's own sections, in image order; the structure tables follow.
@@ -358,6 +395,17 @@ pub fn write(linked: *const Linked, writer: *std.Io.Writer) std.Io.Writer.Error!
     }
 }
 
+/// What tells a linked story from any other: Wyhash, seed 0, over its image.
+pub fn hash_of(linked: *const Linked) u64 {
+    var buffer: [4096]u8 = undefined;
+    var hashing: std.Io.Writer.Hashing(std.hash.Wyhash) =
+        .initHasher(.init(0), &buffer);
+    // Hashing never fails.
+    write(linked, &hashing.writer) catch unreachable;
+    hashing.writer.flush() catch unreachable;
+    return hashing.hasher.final();
+}
+
 fn write_section(
     linked: *const Linked,
     comptime section: Section,
@@ -489,19 +537,8 @@ fn write_data_files(linked: *const Linked, writer: *std.Io.Writer) std.Io.Writer
 }
 
 fn write_paths(linked: *const Linked, writer: *std.Io.Writer) std.Io.Writer.Error!void {
-    for (linked.paths) |path| {
-        const marker = path.end.marker;
-        const record: ImagePath = .{
-            .start = @bitCast(path.start),
-            .steps = path.steps,
-            .data_file = path.end.data_file,
-            .type = path.end.type,
-            .node = path.end.node,
-            .marker_kind = @backingInt(marker.kind),
-            .marker_limit = marker.limit,
-            .marker_name = range_in(linked.documents.bytes, marker.name),
-            .marker_start = marker.start,
-        };
+    for (linked.paths) |*path| {
+        const record: ImagePath = .of(path, linked.documents.bytes);
         try writer.writeAll(std.mem.asBytes(&record));
     }
 }
@@ -827,22 +864,8 @@ fn story_from(buffers: *const LoadBuffers, tables: unit_tables.Tables) Linked {
 
 fn add_paths(buffers: *const LoadBuffers) void {
     const data_bytes = elements(buffers, .data_bytes);
-    for (elements(buffers, .paths), buffers.paths) |record, *path| {
-        path.* = .{
-            .start = @bitCast(record.start),
-            .steps = record.steps,
-            .end = .{
-                .data_file = record.data_file,
-                .type = record.type,
-                .node = record.node,
-                .marker = .{
-                    .kind = @fromBackingInt(@intCast(record.marker_kind)),
-                    .limit = record.marker_limit,
-                    .name = data_bytes[record.marker_name.start..][0..record.marker_name.count],
-                    .start = record.marker_start,
-                },
-            },
-        };
+    for (elements(buffers, .paths), buffers.paths) |*record, *path| {
+        path.* = record.path_of(data_bytes);
     }
 }
 
