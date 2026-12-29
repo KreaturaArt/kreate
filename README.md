@@ -46,7 +46,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Part | State |
 |---|---|
 | Language design | Settled: [design/spec.md](design/spec.md), checked against [goals.md](goals.md) |
-| Samples | Four ink stories rewritten in kreate and two card-game stories with Ziggy data, in [samples/](samples/README.md) |
+| Samples | Four ink stories rewritten in kreate and four card-game stories with Ziggy data, each with story tests, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories; translation is to come |
@@ -134,6 +134,10 @@ own imports `kreate_data` the same way. [kreate/test/package](kreate/test/packag
 smallest game, and [samples/cardgame-workflow](samples/cardgame-workflow/README.md) shows a whole
 one.
 
+A dev build links the story itself: `kreate.Watcher` hands it every save for a hot reload, and
+`kreate.Console` lets a writer type into the running game from a terminal, with
+`nc 127.0.0.1 PORT` (spec §11.3.7, §11.3.8).
+
 To build a game with a checkout of kreate, name its folder **relative to the game**:
 
 ```sh
@@ -172,8 +176,8 @@ else may.
 
 [samples/](samples/README.md) holds the language's samples, written in the final design: the
 showcase, four ink stories from [design/](design/README.md) rewritten in kreate (the last one
-a story of three levels), and two card-game stories, cabin/ and stair/, with their data in
-Ziggy. The rounds of design that led to the spec, with these samples in
+a story of three levels), and four card-game stories, cabin/, stair/, road/ and
+cardgame-workflow/, with their data in Ziggy. The rounds of design that led to the spec, with these samples in
 each candidate syntax, are in [design/explorations/](design/explorations/README.md).
 
 ### tree-sitter grammar

@@ -25,6 +25,9 @@ const link_module = @import("link.zig");
 pub const load = compiler.linked_image.load;
 pub const load_trusted = compiler.linked_image.load_trusted;
 pub const load_memory_bytes = compiler.linked_image.load_memory_bytes;
+/// Per area its cues, options and answer lines with their places in the sources, for a board
+/// or a debugger (§11.1.6): `kreate.cue_table.Table{ .linked = linked }`.
+pub const cue_table = compiler.story_cue_table;
 /// What the file `kreate bind --zig` writes is made of (§11.3.3).
 pub const bindings = @import("bindings.zig");
 /// A story's files as they are saved, for a dev build that links its story itself (§11.3.7).
@@ -122,4 +125,5 @@ test {
     _ = @import("krtest_expect.zig");
     _ = @import("krtest_read_test.zig");
     _ = @import("samples_test.zig");
+    _ = @import("cue_table_test.zig");
 }

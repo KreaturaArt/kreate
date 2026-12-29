@@ -1878,7 +1878,10 @@ diagnostic can always quote it.
 6. **The cue table.** The compiled story exposes, per area, its cues in written order, each with its
    word, its `needs` lines as source text, its options with their `needs` and `wants`, the answer
    lines, and source spans. An editor can show a board or a form from it, and a debugger can show
-   why each cue was or wasn't playable and why each area of an answer list was skipped.
+   why each cue was or wasn't playable and why each area of an answer list was skipped. In Zig,
+   `kreate.cue_table.Table{ .linked = linked }` reads it. The linked story carries no source text:
+   each entry has its place, a file, a line and a column, where a host that has the sources
+   reads a condition's text.
 7. **Save and load** exactly the state of §8.1, with the patch rules of §8.11; `load_state`
    returns what it dropped (§8.11.5), which a game may log or show. Story tags are readable
    before any run (§9.4.2): in Zig, `story_tags_count()` and `write_story_tag(place, writer)`,
