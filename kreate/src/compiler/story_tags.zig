@@ -147,6 +147,16 @@ pub fn failure_of(schema: *const Schema, text: []const u8) ?Failure {
     return .{ .wrong_value = .{ .key = key, .value = value, .expected = expected } };
 }
 
+/// Whether the key of the tag that starts with `written`, its text up to its inline logic, is
+/// marked `kreate: text`: such a tag is translated (§10.1.4).
+pub fn is_translated(schema: *const Schema, written: []const u8) bool {
+    const keys = keys_of(schema).?;
+    const colon = std.mem.indexOfScalar(u8, written, ':') orelse return false;
+    const field = schema.find_member(keys, std.mem.trim(u8, written[0..colon], " ")) orelse
+        return false;
+    return schema.members[field].marker.kind == .text;
+}
+
 /// The tag as written, up to its inline logic, if it has any: then only a wrong key is sure.
 fn check_tag(schema: *const Schema, tag: *const Tag, sink: *Sink) void {
     assert(tag.message.kind_of() == .tag);

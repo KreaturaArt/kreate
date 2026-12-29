@@ -111,6 +111,7 @@ test {
     _ = @import("replacements_test.zig");
     _ = @import("reads_test.zig");
     _ = @import("errors_test.zig");
+    _ = @import("languages_test.zig");
     _ = @import("tags_test.zig");
     _ = @import("watcher_test.zig");
     _ = console;

@@ -9,6 +9,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const limits = @import("core").limits;
+const Language = @import("core").Language;
 const values = @import("values.zig");
 
 const Error = values.Error;
@@ -34,10 +35,18 @@ pub const Binary = enum {
     lacks,
 };
 
-/// How values print in the line's language (§9.5, §10.1.5).
+/// How values print in the line's language (§9.5, §10.1.5). The defaults are the raw form, a
+/// tag's (§9.4.3).
 pub const Format = struct {
     decimal_sign: []const u8 = ".",
     list_separator: []const u8 = ", ",
+
+    pub fn of(language: Language) Format {
+        return .{
+            .decimal_sign = language.decimal_sign(),
+            .list_separator = language.list_separator(),
+        };
+    }
 };
 
 /// What the operators read: the heap, the enums, and how values print.
@@ -162,11 +171,32 @@ pub fn write_value(context: Context, writer: *std.Io.Writer, value: Value) Error
     if (writer.end > limits.text_value_bytes_max) return error.TextTooLong;
 }
 
-/// The shortest form that reads back as the same decimal, without a trailing `.0`, with the
-/// language's decimal sign.
+/// Which form of a text prints for `number` (§10.1.2): the place of its plural category in
+/// `language`, by the number as it prints.
+pub fn plural_form_index(language: Language, number: Value) Error!u32 {
+    var buffer: [number_bytes_max]u8 = undefined;
+    const printed = switch (number) {
+        .whole => |whole| std.fmt.bufPrint(&buffer, "{d}", .{whole}) catch unreachable,
+        .decimal => |decimal| decimal_text(&buffer, decimal),
+        else => return error.TypeMismatch,
+    };
+    const index = language.form_index(printed);
+    assert(index < language.forms_count());
+    return index;
+}
+
+/// The longest a number prints: the smallest decimal has 45 places.
+const number_bytes_max = 64;
+
+/// The shortest form that reads back as the same decimal, without a trailing `.0`.
+fn decimal_text(buffer: *[number_bytes_max]u8, decimal: f32) []const u8 {
+    return std.fmt.bufPrint(buffer, "{d}", .{decimal}) catch unreachable;
+}
+
+/// `decimal`'s text, with the language's decimal sign.
 fn print_decimal(context: Context, writer: *std.Io.Writer, decimal: f32) Error!void {
-    var buffer: [64]u8 = undefined;
-    const text = std.fmt.bufPrint(&buffer, "{d}", .{decimal}) catch unreachable;
+    var buffer: [number_bytes_max]u8 = undefined;
+    const text = decimal_text(&buffer, decimal);
     const sign = std.mem.indexOfScalar(u8, text, '.') orelse
         return writer.writeAll(text) catch error.TextTooLong;
     writer.writeAll(text[0..sign]) catch return error.TextTooLong;

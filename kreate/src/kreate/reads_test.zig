@@ -241,8 +241,11 @@ test "§11.1.9: a plural text's form by path, as it ships and replaced" {
     const arena = arena_state.allocator();
     const linked = try kreate_testing.link(arena, &entries);
     const story = try kreate_testing.story_of(arena, linked, .unbound);
-    const numbers = [_]Value{ .{ .whole = 1 }, .{ .whole = 2 }, .{ .decimal = 1 } };
-    for (numbers, [_][]const u8{ "moth", "moths", "moths" }) |number, form| {
+    // By the number as it prints (§10.1.2): the decimal 1.0 prints `1`.
+    const numbers = [_]Value{
+        .{ .whole = 1 }, .{ .whole = 2 }, .{ .decimal = 1 }, .{ .decimal = 1.5 },
+    };
+    for (numbers, [_][]const u8{ "moth", "moths", "moth", "moths" }) |number, form| {
         try expect_form(story, number, form);
     }
     var words: [16]u64 = undefined;

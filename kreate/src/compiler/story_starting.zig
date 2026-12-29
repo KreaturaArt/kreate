@@ -30,6 +30,7 @@ const Carver = memory_carver.Carver;
 const Tree = story_tree.Tree;
 const Linked = story_linked.Linked;
 const Target = @import("core").code.Target;
+const Language = @import("core").Language;
 const Documents = story_documents.Documents;
 const Marker = kreate_data.schema.Marker;
 const Document = kreate_data.document.Document;
@@ -101,6 +102,8 @@ pub const Env = struct {
     replaced: bool = false,
     buffers: Buffers,
     enums_table: values.Enums,
+    /// The language the lines print in, the story's source language (§10.1.5).
+    language: Language,
 
     /// The environment, in `memory`, `memory_bytes(tree)` long.
     pub fn init(linked: *const Linked, memory: []align(memory_carver.alignment_max) u8) Env {
@@ -122,6 +125,7 @@ pub const Env = struct {
                 .item_names = buffers.item_names,
                 .enum_names = buffers.enum_names,
             },
+            .language = linked.source_language(),
         };
     }
 
@@ -300,18 +304,12 @@ pub const Env = struct {
     }
 
     pub fn format(env: *const Env) operators.Format {
-        _ = env;
-        return .{};
+        return .of(env.language);
     }
 
-    /// English: `one` for 1, else `other` (§10.1.2). The source language is English.
+    /// The choice of `{@plural(n): …}` for `number`, and the form of a plural text (§10.1.2).
     pub fn plural_choice(env: *const Env, number: Value) Error!u32 {
-        _ = env;
-        return switch (number) {
-            .whole => |whole| if (whole == 1) 0 else 1,
-            .decimal => 1,
-            else => error.TypeMismatch,
-        };
+        return operators.plural_form_index(env.language, number);
     }
 
     /// `@field`, `@count` of data and `@plural_of`; a starting value reaches no other.

@@ -37,6 +37,8 @@ pub const Environment = struct {
     parameters: []const Value = &.{},
     /// Whether a trial run works it out (§8.7.3): a variation it reaches counts nothing.
     trial: bool = false,
+    /// Whether values print raw, the same in every language, as in a tag (§9.4.3).
+    raw: bool = false,
 
     pub fn code(environment: *const Environment) evaluate.Code {
         return environment.story.starting.code();
@@ -181,7 +183,7 @@ pub const Environment = struct {
     }
 
     pub fn format(environment: *const Environment) operators.Format {
-        return environment.story.starting.format();
+        return if (environment.raw) .{} else environment.story.starting.format();
     }
 
     pub fn plural_choice(environment: *const Environment, number: Value) Error!u32 {

@@ -1754,7 +1754,8 @@ the one just before it, or if there is none, the one just after it. A marker
 2. The story's tags are available to the host before any run. They are also delivered with
    the first printed line, as in ink.
 3. Inline logic in a tag is worked out when the tag is delivered: `# coins: {coins}`. Values in
-   a tag print raw: `# customer: {who}` sends `ned`, in every language.
+   a tag print raw: `# customer: {who}` sends `ned` and `# volume: {0.5}` sends `0.5`, in every
+   language. In a translated tag (§10.1.4) they print as in a line.
 4. Notes are not output. They go to the translation catalog and the voice scripts (§10).
 5. With a tag schema (§3.7.3), the linker checks every tag: its key must be a field of the
    schema, and its value, as written, must read as the field's type: a number, a case of the
@@ -1791,7 +1792,7 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    Quoted strings are never translated. A function that gives back text uses a text line as
    its value (`function stall_name = | Wren's Spice Stall`).
 2. **`{@plural(n): one / other}`** picks a form by the CLDR plural category of `n` as it
-   prints. The writer writes the source language's forms; a translation gives its language's
+   prints, its sign left out: -1 is `one` in English, and so is the decimal 1.0, which prints `1`. The writer writes the source language's forms; a translation gives its language's
    forms in CLDR order (zero, one, two, few, many, other), leaving out the categories the
    language doesn't have. A counted name from data is a `kreate: plural` field, translated the
    same way in the catalog and printed with `@plural_of(n, forms)` (§3.6.7).

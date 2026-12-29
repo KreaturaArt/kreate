@@ -392,10 +392,13 @@ pub fn compose(environment: *Environment, message: u32, composed: *Composed) Err
 }
 
 /// The tag of message `message`, checked against the tag schema if it has inline logic
-/// (§9.4.5): the link checked the others.
+/// (§9.4.5): the link checked the others. Its values print raw, but in a translated tag.
 fn compose_tag(environment: *Environment, message: u32, composed: *Composed) Error!void {
-    try compose(environment, message, composed);
     const linked = environment.story.linked;
+    assert(!environment.raw);
+    environment.raw = !is_translated_tag(linked, message);
+    defer environment.raw = false;
+    try compose(environment, message, composed);
     if (linked.documents.tag_schema) |*schema| {
         const tag_text = composed.text[0..composed.text_count];
         if (has_logic(linked, message) and
@@ -404,6 +407,16 @@ fn compose_tag(environment: *Environment, message: u32, composed: *Composed) Err
             return error.TagInvalid;
         }
     }
+}
+
+/// Whether the tag of message `message` is one whose text is translated (§10.1.4).
+fn is_translated_tag(linked: *const Linked, message: u32) bool {
+    const schema = if (linked.documents.tag_schema) |*found| found else return false;
+    const range = linked.tables.messages[message].pieces;
+    if (range.count == 0) return false;
+    const first = linked.tables.message_pieces[range.start];
+    if (first.kind_of() != .text) return false;
+    return compiler.story_tags.is_translated(schema, linked.strings.get(first.text));
 }
 
 /// Writes the story's tag `place` as it reads now (§9.4.2). It changes nothing: a roll or
