@@ -31,7 +31,7 @@ const Resolved = story_resolve.Resolved;
 const none = story_tree.none;
 
 /// The built-ins that read the run (§4.2.2), by id.
-const run_builtins: [unit_builtins.builtins.len]bool = ids: {
+pub const run_builtins: [unit_builtins.builtins.len]bool = ids: {
     var result: [unit_builtins.builtins.len]bool = @splat(false);
     const names = [_][]const u8{
         "@turns",        "@times",  "@this_visit",  "@picks_since",

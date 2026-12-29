@@ -171,6 +171,9 @@ test {
     _ = @import("line_heads.zig");
     _ = @import("translated_text.zig");
     _ = @import("translated_text_test.zig");
+    _ = @import("translated_story.zig");
+    _ = @import("translated_reads.zig");
+    _ = @import("translated_story_test.zig");
     _ = @import("catalog_test.zig");
     _ = @import("printed_items_test.zig");
     _ = translation_units;

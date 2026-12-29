@@ -46,9 +46,18 @@ fn link_imported(
 
 /// The units of the story of `entries`, which links.
 pub fn units_of(arena: Allocator, entries: []const Entry) !Units {
+    return (try story_of(arena, entries)).units;
+}
+
+pub const Story = struct { files: []const story_files.File, units: Units };
+
+/// The files and the units of the story of `entries`, which links.
+pub fn story_of(arena: Allocator, entries: []const Entry) !Story {
     const imported, const linked = try link_imported(arena, entries);
     const files = imported.listing.files;
-    return translation_units.collect(arena, files, linked, limits.translation_units_max);
+    const units_max = limits.translation_units_max;
+    const units = try translation_units.collect(arena, files, linked, units_max);
+    return .{ .files = files, .units = units };
 }
 
 /// `entries` without their lock file.
