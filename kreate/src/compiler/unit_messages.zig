@@ -70,7 +70,7 @@ pub fn add_line(context: *const Context, index: ast.NodeIndex) Error!void {
 
 /// The list that holds the line at `index`, from the line on: a text run's, a spoken line's,
 /// a character's or an option's title.
-fn following(
+pub fn following(
     tree: *const ast.Ast,
     parent: ast.NodeIndex,
     index: ast.NodeIndex,

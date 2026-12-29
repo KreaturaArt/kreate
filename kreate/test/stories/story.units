@@ -1,0 +1,785 @@
+fair.ada · name 1 of 1 · 47093231 at fair/fair.krt:195:5
+    Ada
+fair.ada_gate.hello · text 1 of 3 · 1edf2a1a at fair/fair.krt:203:44
+    Gate closes at the last firework. Not a minute after.
+    speaker fair.ada, Ada (stern)
+    if @times(ada_gate) == 1
+    the cue plays once a visit
+fair.ada_gate.hello · text 2 of 3 · 7b8b0c78 at fair/fair.krt:204:22
+    Still here?
+    speaker fair.ada, Ada (dry)
+    unless @times(ada_gate) == 1
+    the cue plays once a visit
+fair.ada_gate.hello · text 3 of 3 · 863b83c5 at fair/fair.krt:206:81
+    You bought a lantern. Where is it?
+    speaker fair.ada, Ada (suspicious)
+    if fenn_stall.bought_lantern and carrying lacks .lantern
+    the cue plays once a visit
+fair.ada_gate.questions · title 1 of 5 · 88fe5158 at fair/fair.krt:210:13
+    Ask about the permit
+    the cue plays once a visit
+fair.ada_gate.questions · text 2 of 5 · 97a49ed7 at fair/fair.krt:211:21
+    Fenn's permit is a work of fiction.
+    speaker fair.ada, Ada (cold)
+    the cue plays once a visit
+fair.ada_gate.questions · title 3 of 5 · 19d5bf3d at fair/fair.krt:214:14
+    Ask if the gate is closing
+    needs fireworks_show
+    the cue plays once a visit
+fair.ada_gate.questions · text 4 of 5 · dae88e6d at fair/fair.krt:216:20
+    Soon. Say your goodbyes.
+    speaker fair.ada, Ada (dry)
+    needs fireworks_show
+    the cue plays once a visit
+fair.ada_gate.questions · title 5 of 5 · fa996fd0 at fair/fair.krt:218:8
+    Leave
+    the cue plays once a visit
+fair.board_read.notice · text 1 of 2 · bf42631d at fair/fair.krt:49:5
+    The notice board read: LANTERNS, {lantern_price} {@plural(lantern_price): COIN / COINS}. NO OPEN FLAMES.
+    the cue plays once a visit
+fair.board_read.notice · title 2 of 2 · dab2df78 at fair/fair.krt:55:12
+    Leave it
+    the cue plays once a visit
+fair.board_read.pinned_wish · title 1 of 2 · b0c39ea6 at fair/fair.krt:51:29
+    Pin a wish to the board
+    needs carrying has .lantern
+    the cue plays once a visit
+fair.board_read.pinned_wish · text 2 of 2 · 9dc2a7c2 at fair/fair.krt:54:13
+    You tied the lantern to a nail. It turned slowly in the wind.
+    needs carrying has .lantern
+    the cue plays once a visit
+fair.coll · name 1 of 1 · 6fd54246 at fair/fair.krt:276:5
+    Coll
+fair.coll_tent.asked_where · title 1 of 2 · ec263182 at fair/fair.krt:297:37
+    Ask where the lanterns go
+    needs not fenn_stall.asked_where
+    the cue plays once a visit
+fair.coll_tent.asked_where · text 2 of 2 · 6681440b at fair/fair.krt:299:37
+    Out to sea. Sailors count them for luck.
+    speaker fair.coll, Coll (knowing)
+    needs not fenn_stall.asked_where
+    the cue plays once a visit
+fair.coll_tent.asked_white · title 1 of 2 · bebe6f38 at fair/fair.krt:294:37
+    Ask why the lanterns are all white
+    needs not fenn_stall.asked_white
+    the cue plays once a visit
+fair.coll_tent.asked_white · text 2 of 2 · 611b06bd at fair/fair.krt:296:37
+    So the sky can colour them.
+    speaker fair.coll, Coll (knowing)
+    needs not fenn_stall.asked_white
+    the cue plays once a visit
+fair.coll_tent.hello · text 1 of 9 · 0d8df9bf at fair/fair.krt:285:47
+    Sit. Don't touch the cards.
+    speaker fair.coll, Coll (amused)
+    if @times(coll_tent) == 1
+    the cue plays once a visit
+fair.coll_tent.hello · text 2 of 9 · 9aa65389 at fair/fair.krt:286:53
+    Twice in one night. The cards remember you.
+    speaker fair.coll, Coll (knowing)
+    unless @times(coll_tent) == 1
+    if @times(coll_tent) == 2
+    the cue plays once a visit
+fair.coll_tent.hello · text 3 of 9 · 7db0e589 at fair/fair.krt:287:25
+    Again? The cards are tired, child.
+    speaker fair.coll, Coll (tired)
+    unless @times(coll_tent) == 1
+    unless @times(coll_tent) == 2
+    the cue plays once a visit
+fair.coll_tent.hello · title 4 of 9 · 8a459047 at fair/fair.krt:289:17
+    Ask for your fortune
+    the cue plays once a visit
+fair.coll_tent.hello · text 5 of 9 · d040af98 at fair/fair.krt:290:29
+    {@shuffle: You will cross water. / Someone you helped will help you. / A light will answer yours.}
+    speaker fair.coll, Coll (knowing)
+    the cue plays once a visit
+fair.coll_tent.hello · text 6 of 9 · 879f9a5c at fair/fair.krt:291:57
+    And keep your promises. The sky is watching.
+    speaker fair.coll, Coll (amused)
+    if fenn_stall.promised_wave
+    the cue plays once a visit
+fair.coll_tent.hello · title 7 of 9 · e9c002e2 at fair/fair.krt:292:12
+    Ask about the lanterns
+    the cue plays once a visit
+fair.coll_tent.hello · text 8 of 9 · c7556bf2 at fair/fair.krt:301:21
+    You had nothing more to ask about the lanterns.
+    the cue plays once a visit
+fair.coll_tent.hello · title 9 of 9 · fa996fd0 at fair/fair.krt:303:12
+    Leave
+    the cue plays once a visit
+fair.fenn · name 1 of 1 · 8c24a33a at fair/fair.krt:83:5
+    Fenn
+fair.fenn_stall.asked_where · title 1 of 2 · ec263182 at fair/fair.krt:146:33
+    Ask where the lanterns go
+    needs not coll_tent.asked_where
+    the cue plays once a visit
+fair.fenn_stall.asked_where · text 2 of 2 · 6681440b at fair/fair.krt:148:33
+    Out to sea. Sailors count them for luck.
+    speaker fair.fenn, Fenn (knowing)
+    needs not coll_tent.asked_where
+    the cue plays once a visit
+fair.fenn_stall.asked_white · title 1 of 2 · bebe6f38 at fair/fair.krt:143:33
+    Ask why the lanterns are all white
+    needs not coll_tent.asked_white
+    the cue plays once a visit
+fair.fenn_stall.asked_white · text 2 of 2 · 611b06bd at fair/fair.krt:145:33
+    So the sky can colour them.
+    speaker fair.fenn, Fenn (knowing)
+    needs not coll_tent.asked_white
+    the cue plays once a visit
+fair.fenn_stall.bought_lantern · title 1 of 5 · b2ed82da at fair/fair.krt:104:29
+    Buy a lantern for {lantern_price} {@plural(lantern_price): coin / coins}
+    the cue plays once a visit
+fair.fenn_stall.bought_lantern · text 2 of 5 · 4167fb8d at fair/fair.krt:106:30
+    You're short, love. Haggle, or come back richer.
+    speaker fair.fenn, Fenn (gentle)
+    wants coins >= lantern_price
+    refused
+    the cue plays once a visit
+fair.fenn_stall.bought_lantern · text 3 of 5 · f094097f at fair/fair.krt:109:24
+    You paid {lantern_price} {@plural(lantern_price): coin / coins}, your last.
+    wants coins >= lantern_price
+    if coins == 0
+    the cue plays once a visit
+fair.fenn_stall.bought_lantern · text 4 of 5 · c52dd64e at fair/fair.krt:110:15
+    You paid {lantern_price} {@plural(lantern_price): coin / coins} and kept {coins}.
+    wants coins >= lantern_price
+    unless coins == 0
+    the cue plays once a visit
+fair.fenn_stall.bought_lantern · text 5 of 5 · 98501b31 at fair/fair.krt:111:56
+    Three! That's the last of the white ones. Stall's closed.
+    speaker fair.fenn, Fenn (bright)
+    wants coins >= lantern_price
+    if @times(bought_lantern) == 3
+    the cue plays once a visit
+fair.fenn_stall.counter · title 1 of 13 · d5c3f35f at fair/fair.krt:121:8
+    Ask what's on tonight
+    the cue plays once a visit
+fair.fenn_stall.counter · text 2 of 13 · 9257143e at fair/fair.krt:122:21
+    Tam's puppets at nine, fireworks at the last bell, and Ada counting lanterns all night.
+    speaker fair.fenn, Fenn (dry)
+    the cue plays once a visit
+fair.fenn_stall.counter · title 3 of 13 · 08a8e66a at fair/fair.krt:125:13
+    Ask about her brother
+    the cue plays once a visit
+fair.fenn_stall.counter · text 4 of 13 · 77fedbda at fair/fair.krt:126:22
+    Tobin? He keeps the lighthouse. Or the lighthouse keeps him.
+    speaker fair.fenn, Fenn (hurt)
+    the cue plays once a visit
+fair.fenn_stall.counter · title 5 of 13 · 94130c31 at fair/fair.krt:128:16
+    Ask if he'll come tonight
+    the cue plays once a visit
+fair.fenn_stall.counter · text 6 of 13 · dd5ebb55 at fair/fair.krt:129:23
+    He never comes. He watches the lanterns go up from the gallery.
+    speaker fair.fenn, Fenn
+    the cue plays once a visit
+fair.fenn_stall.counter · title 7 of 13 · c551e281 at fair/fair.krt:134:24
+    Say nothing
+    the cue plays once a visit
+fair.fenn_stall.counter · text 8 of 13 · 2b57b4e4 at fair/fair.krt:135:31
+    Mm.
+    speaker fair.fenn, Fenn
+    the cue plays once a visit
+fair.fenn_stall.counter · text 9 of 13 · d6b972c6 at fair/fair.krt:137:23
+    Anyway.
+    speaker fair.fenn, Fenn
+    the cue plays once a visit
+fair.fenn_stall.counter · title 10 of 13 · 22c20718 at fair/fair.krt:138:16
+    Change the subject
+    the cue plays once a visit
+fair.fenn_stall.counter · text 11 of 13 · c7556bf2 at fair/fair.krt:150:17
+    You had nothing more to ask about the lanterns.
+    the cue plays once a visit
+fair.fenn_stall.counter · title 12 of 13 · fa996fd0 at fair/fair.krt:153:8
+    Leave
+    the cue plays once a visit
+fair.fenn_stall.counter · text 13 of 13 · 829fcd7a at fair/fair.krt:154:22
+    Mind the candles.
+    speaker fair.fenn, Fenn (warm)
+    the cue plays once a visit
+fair.fenn_stall.haggled · title 1 of 3 · 4baf3ed8 at fair/fair.krt:115:22
+    Haggle
+    needs @this_visit(haggled) < 2
+    the cue plays once a visit
+fair.fenn_stall.haggled · text 2 of 3 · 4e2c4f3e at fair/fair.krt:117:51
+    Fine. {lantern_price} coins.
+    speaker fair.fenn, Fenn (sly)
+    needs @this_visit(haggled) < 2
+    if @this_visit(haggled) == 1
+    the cue plays once a visit
+fair.fenn_stall.haggled · text 3 of 3 · c87c7627 at fair/fair.krt:118:27
+    {@em: Fine.} {lantern_price}, and not a copper less.
+    speaker fair.fenn, Fenn (sly)
+    needs @this_visit(haggled) < 2
+    unless @this_visit(haggled) == 1
+    the cue plays once a visit
+fair.fenn_stall.hello · text 1 of 2 · 6809af87 at fair/fair.krt:96:46
+    Take your time. Every lantern is different, if you look closely.
+    speaker fair.fenn, Fenn (warm)
+    if @times(fenn_stall) == 1
+    the cue plays once a visit
+fair.fenn_stall.hello · text 2 of 2 · fd158415 at fair/fair.krt:97:23
+    Back again? The good ones are going.
+    speaker fair.fenn, Fenn (sly)
+    unless @times(fenn_stall) == 1
+    the cue plays once a visit
+fair.fenn_stall.intro · text 1 of 2 · af316314 at fair/fair.krt:91:20
+    Lanterns! Paper lanterns, one wish each!
+    speaker fair.fenn, Fenn (bright)
+    the cue plays once
+fair.fenn_stall.intro · text 2 of 2 · be4f176a at fair/fair.krt:92:18
+    You're new. Everyone's new at the fair, I suppose.
+    speaker fair.fenn, Fenn (warm)
+    the cue plays once
+fair.fenn_stall.promised_wave · title 1 of 2 · 1175a8e6 at fair/fair.krt:132:38
+    Say you'll wave to him
+    the cue plays once a visit
+fair.fenn_stall.promised_wave · text 2 of 2 · 61140257 at fair/fair.krt:133:38
+    ...{@pause(0.5)} He'd like that. Don't tell him I said so.
+    speaker fair.fenn, Fenn (warm)
+    the cue plays once a visit
+fair.fireworks_show.rockets · text 1 of 4 · 7c5c7c80 at fair/fair.krt:72:5
+    The first rocket went up over the harbour with a thump you felt in your teeth.
+    the cue plays once a visit
+fair.fireworks_show.rockets · text 2 of 4 · 5980cd96 at fair/fair.krt:73:34
+    You waved at the lighthouse. Far off, a lamp blinked twice.
+    if fenn_stall.promised_wave
+    the cue plays once a visit
+fair.fireworks_show.rockets · text 3 of 4 · 4970ead8 at fair/fair.krt:74:33
+    There they go. Every year I think I'll be tired of it.
+    speaker fair.fenn, Fenn (warm)
+    if fenn_stall
+    the cue plays once a visit
+fair.fireworks_show.rockets · text 4 of 4 · 09f61d36 at fair/fair.krt:75:32
+    Your lantern on the board flared once{@pause(1.0)} and went out.
+    if board_read.pinned_wish
+    the cue plays once a visit
+fair.gate_walk.emptying · text 1 of 1 · 4b831b65 at fair/fair.krt:41:5
+    The fair was emptying toward the harbour.
+    needs fireworks_show
+    the cue plays once a visit
+fair.gate_walk.first · text 1 of 1 · 868c63f5 at fair/fair.krt:34:5
+    The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed.
+    the cue plays once
+fair.pip_at_fair.hello · text 1 of 7 · a72fc822 at fair/fair.krt:322:52
+    You took my tip about Hilde's rolls! Were they good?
+    speaker harbour.pip, Pip (eager)
+    if harbour.pip.asked_tip
+    the cue plays once a visit
+fair.pip_at_fair.hello · text 2 of 7 · 7bda734d at fair/fair.krt:323:32
+    Lanterns! Have you got one? I haven't got one.
+    speaker harbour.pip, Pip (eager)
+    unless harbour.pip.asked_tip
+    the cue plays once a visit
+fair.pip_at_fair.hello · title 3 of 7 · 8bc4be4e at fair/fair.krt:325:17
+    Give Pip your lantern
+    needs carrying has .lantern
+    the cue plays once a visit
+fair.pip_at_fair.hello · text 4 of 7 · 7619e78c at fair/fair.krt:328:37
+    For {@em: me}? I'll make the biggest wish. Bigger than the boat.
+    speaker harbour.pip, Pip (thrilled)
+    needs carrying has .lantern
+    the cue plays once a visit
+fair.pip_at_fair.hello · title 5 of 7 · fefa0021 at fair/fair.krt:329:17
+    Give Pip your ribbon
+    needs carrying has .ribbon
+    the cue plays once a visit
+fair.pip_at_fair.hello · text 6 of 7 · 2969fb5e at fair/fair.krt:332:32
+    It's not a lantern. But it's red.
+    speaker harbour.pip, Pip (shy)
+    needs carrying has .ribbon
+    the cue plays once a visit
+fair.pip_at_fair.hello · title 7 of 7 · 2781db1e at fair/fair.krt:333:12
+    Say goodbye
+    the cue plays once a visit
+fair.quarrel.argument · text 1 of 16 · 27f96d06 at fair/fair.krt:169:5
+    Ada stepped in front of Fenn's stall, a rolled permit in her fist.
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 2 of 16 · 22e8c609 at fair/fair.krt:170:18
+    Your permit says six lanterns. I count forty.
+    speaker fair.ada, Ada (stern)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 3 of 16 · 0de102d8 at fair/fair.krt:171:17
+    The permit says "six rows". Read it again.
+    speaker fair.fenn, Fenn (sly)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 4 of 16 · bc097258 at fair/fair.krt:172:17
+    Rows. Of course it does.
+    speaker fair.ada, Ada (cold)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · title 5 of 16 · c85f68c8 at fair/fair.krt:174:12
+    Side with Fenn
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 6 of 16 · 6f470b26 at fair/fair.krt:175:28
+    See? Even the newcomer can read.
+    speaker fair.fenn, Fenn (bright)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 7 of 16 · 1e04ebc9 at fair/fair.krt:176:25
+    Stay out of it.
+    speaker fair.ada, Ada (cold)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · title 8 of 16 · ea80cdaa at fair/fair.krt:177:12
+    Side with Ada
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 9 of 16 · 5e25d4a9 at fair/fair.krt:178:26
+    Thank you. Someone here respects paper.
+    speaker fair.ada, Ada (stern)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 10 of 16 · 7b7fdcfe at fair/fair.krt:179:26
+    Traitor. And I gave you the good wick, too.
+    speaker fair.fenn, Fenn (hurt)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · title 11 of 16 · 44ddc086 at fair/fair.krt:180:12
+    Watch
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 12 of 16 · 50f231fc at fair/fair.krt:181:13
+    You kept quiet. They kept going.
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 13 of 16 · dfea9ccd at fair/fair.krt:182:25
+    Rows.
+    speaker fair.fenn, Fenn (sly)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 14 of 16 · e80365c8 at fair/fair.krt:183:26
+    Lanterns.
+    speaker fair.ada, Ada (stern)
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 15 of 16 · 1cd896e4 at fair/fair.krt:185:5
+    Mother Coll's voice came from the tent behind them, low and amused.
+    needs permit_feud >= 2
+    the cue plays once
+fair.quarrel.argument · text 16 of 16 · 5aab26c2 at fair/fair.krt:186:20
+    The sky doesn't read permits, children.
+    speaker fair.coll, Coll (amused)
+    needs permit_feud >= 2
+    the cue plays once
+fair.tam · name 1 of 1 · be409e9d at fair/fair.krt:227:5
+    Tam
+fair.tam_calls.calls · text 1 of 3 · 7cb24025 at fair/fair.krt:266:30
+    Puppets! Two coins a show!
+    speaker fair.tam, Tam (booming)
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_calls.calls · text 2 of 3 · a117401d at fair/fair.krt:267:26
+    The dragon bites at nine!
+    speaker fair.tam, Tam (booming)
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_calls.calls · text 3 of 3 · 83fca704 at fair/fair.krt:268:26
+    Come and see the moon fall in love!
+    speaker fair.tam, Tam (booming)
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_calls.sulky · text 1 of 3 · 5a3a0fca at fair/fair.krt:260:28
+    Oh. The critic.
+    speaker fair.tam, Tam (sulky)
+    needs tam_show.laughed
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_calls.sulky · text 2 of 3 · 2cb9e88e at fair/fair.krt:261:24
+    Back for more laughs?
+    speaker fair.tam, Tam (sulky)
+    needs tam_show.laughed
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_calls.sulky · text 3 of 3 · 1eb7c561 at fair/fair.krt:262:24
+    The dragon is {@em: not} funny.
+    speaker fair.tam, Tam (sulky)
+    needs tam_show.laughed
+    one_of @shuffle
+    the cue plays once a visit
+fair.tam_show.laughed · title 1 of 2 · 16b1bcc6 at fair/fair.krt:243:33
+    Laugh
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.laughed · text 2 of 2 · cea8d1bd at fair/fair.krt:244:34
+    It's a {@em: tragedy}.
+    speaker fair.tam, Tam (sulky)
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.show · text 1 of 6 · 251d9d0d at fair/fair.krt:236:43
+    The show's the same as last time. That's what makes it a classic.
+    speaker fair.tam, Tam (proud)
+    if @times(tam_show) > 1
+    the cue plays once a visit
+fair.tam_show.show · title 2 of 6 · 2d5779ff at fair/fair.krt:238:12
+    Pay two coins for the show
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.show · text 3 of 6 · 0ca9d203 at fair/fair.krt:241:13
+    The paper moon rose on a stick. The dragon, made of a sock, swallowed it.
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.show · title 4 of 6 · f299a918 at fair/fair.krt:245:25
+    Clap
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.show · text 5 of 6 · f3868149 at fair/fair.krt:246:34
+    Thank you. Thank you. Someone understands.
+    speaker fair.tam, Tam (proud)
+    needs coins >= 2
+    the cue plays once a visit
+fair.tam_show.show · title 6 of 6 · 37a66a75 at fair/fair.krt:248:12
+    Not now
+    the cue plays once a visit
+fair.wren_at_fair.hello · text 1 of 2 · a3cbf967 at fair/fair.krt:343:51
+    My friend from the market. Buy me a lantern and we're even.
+    speaker market.wren, Wren (warm)
+    if market.sided == .wren
+    the cue plays once a visit
+fair.wren_at_fair.hello · text 2 of 2 · fc76c2fb at fair/fair.krt:344:32
+    I'm not selling tonight. I'm {@em: looking}.
+    speaker market.wren, Wren (sharp)
+    unless market.sided == .wren
+    the cue plays once a visit
+harbour.mara · name 1 of 1 · fc5db164 at harbour/harbour.krt:20:5
+    Captain Mara
+harbour.pip · name 1 of 1 · 071e4e76 at harbour/pip.krt:29:5
+    Pip
+harbour.pip.asked_tip · title 1 of 2 · e3e5bfaf at harbour/pip.krt:48:27
+    Ask Pip for a tip
+    needs wave
+    the cue plays at another cue's side, once a visit
+harbour.pip.asked_tip · text 2 of 2 · b9eaa49a at harbour/pip.krt:49:29
+    Hilde's rolls are best before noon. And never haggle with Wren after lunch.
+    speaker harbour.pip, Pip (cheerful)
+    needs wave
+    the cue plays at another cue's side, once a visit
+harbour.pip.at_market · text 1 of 1 · a75b0387 at harbour/pip.krt:46:9
+    Pip was weaving through the crowd, his pockets bulging.
+    needs wave
+    the cue plays at another cue's side, once a visit
+harbour.pip.on_pier · text 1 of 1 · caddf96c at harbour/pip.krt:36:9
+    Pip is fishing off the pier.
+    needs @times(talk_mara) > 1
+    the cue plays at another cue's side, once a visit
+harbour.pip.wave · title 1 of 2 · 873705e8 at harbour/pip.krt:38:23
+    Wave at Pip
+    needs @times(talk_mara) > 1
+    the cue plays at another cue's side, once a visit
+harbour.pip.wave · text 2 of 2 · 1539694a at harbour/pip.krt:39:29
+    {@stopping: Hiya! / Hiya again! / …}
+    speaker harbour.pip, Pip (cheerful)
+    needs @times(talk_mara) > 1
+    the cue plays at another cue's side, once a visit
+harbour.talk_mara.bought_ticket · title 1 of 3 · 70db8f49 at harbour/harbour.krt:58:27
+    Pay the fare
+    needs coins >= 5
+    the cue plays once a visit
+harbour.talk_mara.bought_ticket · text 2 of 3 · 45863457 at harbour/harbour.krt:61:15
+    Aboard, then.
+    speaker harbour.mara, Captain Mara
+    note Nautical and curt; Mara is not friendly yet.
+    needs coins >= 5
+    the cue plays once a visit
+harbour.talk_mara.bought_ticket · text 3 of 3 · dfcbafc3 at harbour/harbour.krt:63:42
+    Glad it's you.
+    speaker harbour.mara, Captain Mara (warm)
+    needs coins >= 5
+    if mara.trust >= 1
+    the cue plays once a visit
+harbour.talk_mara.chat · title 1 of 8 · 37801743 at harbour/harbour.krt:48:16
+    Can I come along?
+    the cue plays once a visit
+harbour.talk_mara.chat · text 2 of 8 · ffad1a5d at harbour/harbour.krt:49:30
+    If you pay.
+    speaker harbour.mara, Captain Mara (warm)
+    the cue plays once a visit
+harbour.talk_mara.chat · title 3 of 8 · d92ecd49 at harbour/harbour.krt:52:16
+    Never mind.
+    the cue plays once a visit
+harbour.talk_mara.chat · title 4 of 8 · a8e569f8 at harbour/harbour.krt:67:13
+    Show the gull feather
+    needs mara.trust >= 2
+    the cue plays once a visit
+harbour.talk_mara.chat · text 5 of 8 · dee36a96 at harbour/harbour.krt:69:15
+    My brother's. Keep it.
+    speaker harbour.mara, Captain Mara
+    needs mara.trust >= 2
+    the cue plays once a visit
+harbour.talk_mara.chat · title 6 of 8 · fa996fd0 at harbour/harbour.krt:74:8
+    Leave
+    the cue plays once a visit
+harbour.talk_mara.chat · text 7 of 8 · 0ae1befe at harbour/harbour.krt:77:47
+    Finally.
+    speaker harbour.mara, Captain Mara
+    if @picks_since(talk_mara) > 2
+    the cue plays once a visit
+harbour.talk_mara.chat · text 8 of 8 · fb5e327f at harbour/harbour.krt:78:21
+    Already?
+    speaker harbour.mara, Captain Mara
+    unless @picks_since(talk_mara) > 2
+    the cue plays once a visit
+harbour.talk_mara.ferry · title 1 of 3 · a4e17eb5 at harbour/harbour.krt:42:14
+    Ask about the ferry
+    the cue plays once a visit
+harbour.talk_mara.ferry · text 2 of 3 · 337714db at harbour/harbour.krt:43:15
+    Leaves at dusk.
+    speaker harbour.mara, Captain Mara
+    the cue plays once a visit
+harbour.talk_mara.ferry · text 3 of 3 · 85d81592 at harbour/harbour.krt:54:15
+    Think on it.
+    speaker harbour.mara, Captain Mara
+    the cue plays once a visit
+harbour.talk_mara.greeting · text 1 of 4 · 44db874c at harbour/harbour.krt:32:46
+    You're late.
+    speaker harbour.mara, Captain Mara (stern)
+    if @times(talk_mara) == 1
+    the cue plays once a visit
+harbour.talk_mara.greeting · text 2 of 4 · 07983a3b at harbour/harbour.krt:33:43
+    Back again?
+    speaker harbour.mara, Captain Mara
+    unless @times(talk_mara) == 1
+    if @times(talk_mara) <= 3
+    the cue plays once a visit
+harbour.talk_mara.greeting · text 3 of 4 · 36463e50 at harbour/harbour.krt:34:25
+    You again. Every day, you.
+    speaker harbour.mara, Captain Mara (tired)
+    unless @times(talk_mara) == 1
+    unless @times(talk_mara) <= 3
+    the cue plays once a visit
+harbour.talk_mara.greeting · text 4 of 4 · 3d66fb1c at harbour/harbour.krt:35:5
+    You count your purse: {coins} {@plural(coins): coin / coins}.
+    the cue plays once a visit
+market.hilde · name 1 of 1 · f4144630 at market/market.krt:259:5
+    Old Hilde
+    note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+market.hilde_stall.counter · title 1 of 3 · 2f0e79a6 at market/market.krt:278:14
+    Buy a roll for 1 coin
+    needs coins >= 1
+    the cue plays once a visit
+market.hilde_stall.counter · text 2 of 3 · 4041fe3f at market/market.krt:282:23
+    Still warm. Eat it before the gulls do.
+    speaker market.hilde, Old Hilde (warm)
+    speaker's note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    needs coins >= 1
+    the cue plays once a visit
+market.hilde_stall.counter · title 3 of 3 · a506c389 at market/market.krt:284:8
+    Back to the square
+    the cue plays once a visit
+market.hilde_stall.gossip · title 1 of 2 · 06999d90 at market/market.krt:275:15
+    Ask Hilde what's new
+    the cue plays once a visit
+market.hilde_stall.gossip · text 2 of 2 · dbee28bb at market/market.krt:276:22
+    {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
+    speaker market.hilde, Old Hilde (dry)
+    speaker's note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    the cue plays once a visit
+market.hilde_stall.hello · text 1 of 1 · d918884e at market/market.krt:270:19
+    {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
+    speaker market.hilde, Old Hilde (warm)
+    speaker's note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    the cue plays once a visit
+market.oskar · name 1 of 1 · 0984b152 at market/market.krt:193:5
+    Oskar
+market.oskar_calls.cod · text 1 of 1 · 0fd090e9 at market/market.krt:243:23
+    Cod as long as your arm!
+    speaker market.oskar, Oskar (laughing)
+    needs sided != .wren
+    the cue plays once a visit
+market.oskar_calls.fresh · text 1 of 1 · 58d13f9c at market/market.krt:238:22
+    Herring! Fresh herring!
+    speaker market.oskar, Oskar (booming)
+    needs sided != .wren
+    the cue plays once a visit
+market.oskar_calls.sulk · text 1 of 1 · e98cdcaf at market/market.krt:248:22
+    Herring. For some people.
+    speaker market.oskar, Oskar (sulking)
+    needs sided == .wren
+    the cue plays once a visit
+market.oskar_stall.bought_herring · title 1 of 2 · 569c384a at market/market.krt:217:29
+    Buy a herring for 2 coins
+    needs coins >= 2
+    the cue plays once a visit
+market.oskar_stall.bought_herring · text 2 of 2 · c4447117 at market/market.krt:221:16
+    Wrapped in yesterday's news. Enjoy.
+    speaker market.oskar, Oskar
+    needs coins >= 2
+    the cue plays once a visit
+market.oskar_stall.counter · title 1 of 1 · a506c389 at market/market.krt:223:8
+    Back to the square
+    the cue plays once a visit
+market.oskar_stall.hello · text 1 of 3 · 3997bfe1 at market/market.krt:204:42
+    My friend! The fattest herring, just for you.
+    speaker market.oskar, Oskar (booming)
+    if sided == .oskar
+    the cue plays once a visit
+market.oskar_stall.hello · text 2 of 3 · 231b14ab at market/market.krt:205:46
+    Wren's champion. What do you want?
+    speaker market.oskar, Oskar (sulking)
+    unless sided == .oskar
+    if sided == .wren
+    the cue plays once a visit
+market.oskar_stall.hello · text 3 of 3 · 94dabd43 at market/market.krt:206:28
+    Herring! Cod! Eel, if you're brave!
+    speaker market.oskar, Oskar (booming)
+    unless sided == .oskar
+    unless sided == .wren
+    the cue plays once a visit
+market.oskar_stall.pepper_nose · text 1 of 1 · 7cf16df8 at market/market.krt:212:23
+    Pepper! You've been at Wren's. Don't sneeze on my fish.
+    speaker market.oskar, Oskar (laughing)
+    needs wren_stall.bought_pepper
+    the cue plays once
+market.square.around · title 1 of 3 · 409f3fe5 at market/market.krt:74:8
+    Look around
+    the cue plays once a visit
+market.square.around · title 2 of 3 · 3c22a971 at market/market.krt:77:8
+    Leave the market
+    the cue plays once a visit
+market.square.around · text 3 of 3 · 77be7353 at market/market.krt:78:9
+    You slipped out past the bread carts.
+    the cue plays once a visit
+market.square.noise · text 1 of 4 · 6eb448d4 at market/market.krt:48:5
+    The market was all noise: carts, gulls and a hundred bargains at once.
+    the cue plays once a visit
+market.square.noise · text 2 of 4 · d118c253 at market/market.krt:49:15
+    A boy ran past with a crate of onions.
+    one_of @shuffle
+    the cue plays once a visit
+market.square.noise · text 3 of 4 · 362df491 at market/market.krt:50:11
+    Two women were arguing over the price of eggs.
+    one_of @shuffle
+    the cue plays once a visit
+market.square.noise · text 4 of 4 · 88b89d73 at market/market.krt:51:11
+    Somebody's dog had stolen a sausage and looked very proud of it.
+    one_of @shuffle
+    the cue plays once a visit
+market.square.quarrel · text 1 of 7 · bc7b4246 at market/market.krt:57:5
+    Across the aisle, the spice seller and the fishmonger were at it already.
+    the cue plays once
+market.square.quarrel · text 2 of 7 · 573edc7c at market/market.krt:58:19
+    Oskar! Your ice is melting into my saffron again.
+    speaker market.wren, Wren (sharp)
+    the cue plays once
+market.square.quarrel · text 3 of 7 · f6d5a4c1 at market/market.krt:59:22
+    Then move your saffron, Wren. The fish were here first.
+    speaker market.oskar, Oskar (booming)
+    the cue plays once
+market.square.quarrel · text 4 of 7 · 3aa15af2 at market/market.krt:60:19
+    The fish were here first because nobody else could stand the smell.
+    speaker market.wren, Wren (sharp)
+    the cue plays once
+market.square.quarrel · text 5 of 7 · 07a07a73 at market/market.krt:61:23
+    Hear that? She counts my customers.
+    speaker market.oskar, Oskar (laughing)
+    the cue plays once
+market.square.quarrel · text 6 of 7 · 6a1fb11c at market/market.krt:62:5
+    At the bread stall, an old woman dusted the flour off her hands.
+    the cue plays once
+market.square.quarrel · text 7 of 7 · f3f8c637 at market/market.krt:63:18
+    Every morning. Like two gulls over one crust.
+    speaker market.hilde, Old Hilde (dry)
+    speaker's note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    the cue plays once
+market.standoff.face_off · text 1 of 11 · 3b0ffc39 at market/market.krt:98:5
+    Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 2 of 11 · 05cb3e32 at market/market.krt:99:19
+    You've bought from both of us. So say it.
+    speaker market.wren, Wren (sharp)
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 3 of 11 · ac4a519e at market/market.krt:100:22
+    Go on. Whose stall is the better one?
+    speaker market.oskar, Oskar (booming)
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · title 4 of 11 · 990e9224 at market/market.krt:102:12
+    Side with Wren
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 5 of 11 · e1dc11f9 at market/market.krt:104:30
+    Fine. See if she'll fillet your supper.
+    speaker market.oskar, Oskar (sulking)
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · title 6 of 11 · d8b39d30 at market/market.krt:106:12
+    Side with Oskar
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 7 of 11 · 16e39f14 at market/market.krt:108:26
+    Herring over saffron. Remarkable.
+    speaker market.wren, Wren (hurt)
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · title 8 of 11 · 6b2c05f0 at market/market.krt:110:12
+    Stay out of it
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 9 of 11 · f2ddb331 at market/market.krt:112:13
+    You held up both hands and said nothing.
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 10 of 11 · ad8dc1bd at market/market.krt:115:5
+    Old Hilde pushed between them with a tray of buns.
+    needs feud >= 3
+    the cue plays once
+market.standoff.face_off · text 11 of 11 · 76cab42e at market/market.krt:116:20
+    Enough, the pair of you. Eat something. You too, child.
+    speaker market.hilde, Old Hilde (stern)
+    speaker's note Old-fashioned and polite, a little dry. In German she says "Sie" to the player.
+    needs feud >= 3
+    the cue plays once
+market.wren · name 1 of 1 · f6743b93 at market/market.krt:130:5
+    Wren
+market.wren_herring.shoo · text 1 of 1 · 1e32aa30 at market/market.krt:181:23
+    Get that fish away from my saffron!
+    speaker market.wren, Wren (disgusted)
+    the cue plays once a visit
+market.wren_stall.bought_pepper · title 1 of 2 · d34d9283 at market/market.krt:157:28
+    Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}
+    needs coins >= pepper_price
+    the cue plays once a visit
+market.wren_stall.bought_pepper · text 2 of 2 · e35ff7a7 at market/market.krt:161:22
+    Mind your nose on the way home.
+    speaker market.wren, Wren (warm)
+    needs coins >= pepper_price
+    the cue plays once a visit
+market.wren_stall.counter · title 1 of 1 · a506c389 at market/market.krt:169:8
+    Back to the square
+    the cue plays once a visit
+market.wren_stall.fish_smell · text 1 of 1 · 2ed00c48 at market/market.krt:152:23
+    Is that herring? You smell like Oskar's ice box.
+    speaker market.wren, Wren (disgusted)
+    needs oskar_stall.bought_herring
+    the cue plays once
+market.wren_stall.haggle · title 1 of 2 · 4baf3ed8 at market/market.krt:163:21
+    Haggle
+    needs pepper_price > 1
+    the cue plays once a visit
+market.wren_stall.haggle · text 2 of 2 · 46568354 at market/market.krt:165:23
+    {pepper_price} {@plural(pepper_price): coin / coins}, then. And I'm being generous.
+    speaker market.wren, Wren (sharp)
+    needs pepper_price > 1
+    the cue plays once a visit
+market.wren_stall.hello · text 1 of 3 · c69e391f at market/market.krt:144:37
+    There's my champion. Pepper for you?
+    speaker market.wren, Wren (warm)
+    if sided == .wren
+    the cue plays once a visit
+market.wren_stall.hello · text 2 of 3 · c20a761b at market/market.krt:145:43
+    Oh. Oskar's friend.
+    speaker market.wren, Wren (hurt)
+    unless sided == .wren
+    if sided == .oskar
+    the cue plays once a visit
+market.wren_stall.hello · text 3 of 3 · 4fb6710b at market/market.krt:146:17
+    Pepper, saffron, cinnamon! Smell that.
+    speaker market.wren, Wren
+    unless sided == .wren
+    unless sided == .oskar
+    the cue plays once a visit

@@ -1,0 +1,169 @@
+coin_text · text 1 of 2 · 011e6430 at 02_market_days.krt:67:16
+    no coins
+    if n == 0
+coin_text · text 2 of 2 · be0aac7e at 02_market_days.krt:68:11
+    {@plural(n): one coin / {n} coins}
+    unless n == 0
+customer.greet · text 1 of 3 · a1b87872 at 02_market_days.krt:186:15
+    {name_of(who)} wandered up to the stall.
+    one_of @shuffle
+    the cue plays once a visit
+customer.greet · text 2 of 3 · d8bd213d at 02_market_days.krt:188:11
+    {name_of(who)} drifted over from the next stall.
+    one_of @shuffle
+    the cue plays once a visit
+customer.greet · text 3 of 3 · 6ed99003 at 02_market_days.krt:190:11
+    {name_of(who)} marched straight up to me.
+    one_of @shuffle
+    the cue plays once a visit
+customer.haggled · title 1 of 2 · ad8cc909 at 02_market_days.krt:215:21
+    Offer a discount
+    needs offer > 2
+    the cue plays again and again
+customer.haggled · text 2 of 2 · 0d3de4a1 at 02_market_days.krt:218:9
+    'For you? {coin_text(offer)}.'
+    needs offer > 2
+    the cue plays again and again
+customer.talk · text 1 of 10 · 38b61997 at 02_market_days.krt:203:5
+    {if @picks_since(customer) > 2: {name_of(who)} was starting to lose patience.}
+    the cue plays again and again
+customer.talk · title 2 of 10 · bf27a5f2 at 02_market_days.krt:207:13
+    Show the saffron
+    the cue plays again and again
+customer.talk · text 3 of 10 · 0102f458 at 02_market_days.krt:212:9
+    'Saffron,' I said. 'Two measures for {coin_text(offer)}.'
+    the cue plays again and again
+customer.talk · title 4 of 10 · 7ac7312d at 02_market_days.krt:222:8
+    Sell the {spice_name(spice)} for {offer}
+    needs offer <= budget
+    the cue plays again and again
+customer.talk · text 5 of 10 · 7d9adabf at 02_market_days.krt:229:9
+    {name_of(who)} paid and left.
+    needs offer <= budget
+    the cue plays again and again
+customer.talk · title 6 of 10 · 600208eb at 02_market_days.krt:234:13
+    Wave {name_of(who)} on
+    needs @choice_count() < 2
+    the cue plays again and again
+customer.talk · text 7 of 10 · d6bf9e8b at 02_market_days.krt:236:9
+    {name_of(who)} shrugged and walked off.
+    needs @choice_count() < 2
+    the cue plays again and again
+customer.talk · title 8 of 10 · eaf56baf at 02_market_days.krt:240:14
+    Wait
+    the cue plays again and again
+customer.talk · text 9 of 10 · 9ed56800 at 02_market_days.krt:241:17
+    I said nothing.
+    one_of @cycle
+    the cue plays again and again
+customer.talk · text 10 of 10 · 44db0acb at 02_market_days.krt:242:15
+    I rearranged the jars.
+    one_of @cycle
+    the cue plays again and again
+ending.fair_ending · text 1 of 1 · 1b937f2f at 02_market_days.krt:302:5
+    I went home with {coin_text(coins)} and a sore back.
+    needs reputation >= 1
+    the cue plays once a visit
+ending.good_ending · text 1 of 4 · 7957ed57 at 02_market_days.krt:291:5
+    The fair closed with my name on everyone's lips. Best customer: {name_of(best_buyer)}.
+    needs reputation >= 3 or coins >= market.start_coins * 2
+    the cue plays once a visit
+ending.good_ending · text 2 of 4 · 0c33b494 at 02_market_days.krt:292:5
+    Bonus for loyalty: {triangle(reputation)} coins. (Turns taken: {@turns()}.)
+    needs reputation >= 3 or coins >= market.start_coins * 2
+    the cue plays once a visit
+ending.good_ending · text 3 of 4 · 31f93214 at 02_market_days.krt:295:38
+    I had haggled {@times(customer.haggled)} times.
+    needs reputation >= 3 or coins >= market.start_coins * 2
+    if @times(customer.haggled) > 1
+    the cue plays once a visit
+ending.good_ending · text 4 of 4 · 538b0fbf at 02_market_days.krt:296:11
+    I had barely haggled at all.
+    needs reputation >= 3 or coins >= market.start_coins * 2
+    unless @times(customer.haggled) > 1
+    the cue plays once a visit
+ending.poor_ending · text 1 of 1 · fdb9242c at 02_market_days.krt:307:5
+    Nobody remembered {stall_name}.
+    the cue plays once a visit
+evening.tally · text 1 of 8 · 04542517 at 02_market_days.krt:261:5
+    {summary}.
+    the cue plays once a visit
+evening.tally · text 2 of 8 · 92726e83 at 02_market_days.krt:263:21
+    A good day's work.
+    if profit > 10
+    the cue plays once a visit
+evening.tally · text 3 of 8 · eb2900d4 at 02_market_days.krt:264:25
+    Not bad.
+    unless profit > 10
+    if profit > 0
+    the cue plays once a visit
+evening.tally · text 4 of 8 · 15be345d at 02_market_days.krt:265:26
+    I had broken even.
+    unless profit > 10
+    unless profit > 0
+    if profit == 0
+    the cue plays once a visit
+evening.tally · text 5 of 8 · a37ab84f at 02_market_days.krt:266:11
+    I had lost {coin_text(-profit)}.
+    unless profit > 10
+    unless profit > 0
+    unless profit == 0
+    the cue plays once a visit
+evening.tally · text 6 of 8 · 3f26e84c at 02_market_days.krt:267:21
+    On average I had made {@floor(average)} a day.
+    if average > 0
+    the cue plays once a visit
+evening.tally · text 7 of 8 · ea708b9a at 02_market_days.krt:268:11
+    I tried not to think about the average.
+    unless average > 0
+    the cue plays once a visit
+evening.tally · text 8 of 8 · d4760653 at 02_market_days.krt:272:15
+    I bought more spices from the wholesaler.
+    if sells_spice and stock < 3
+    the cue plays once a visit
+morning.bell · text 1 of 8 · d9793aef at 02_market_days.krt:139:5
+    The church bell rang {if day > 1: again}.
+    the cue plays once a visit
+morning.bell · text 2 of 8 · 0244f38f at 02_market_days.krt:141:18
+    The first morning of the fair. I hung the sign: {stall_name}.
+    if day == 1
+    the cue plays once a visit
+morning.bell · text 3 of 8 · b13bb7d2 at 02_market_days.krt:142:33
+    The last morning. The sign had faded in the sun.
+    unless day == 1
+    if day == market.days
+    the cue plays once a visit
+morning.bell · text 4 of 8 · 39b44ad5 at 02_market_days.krt:143:11
+    Day {day}. The sign swung in the breeze.
+    unless day == 1
+    unless day == market.days
+    the cue plays once a visit
+morning.bell · text 5 of 8 · bc48af7c at 02_market_days.krt:144:16
+    The square was still empty.
+    one_of @stopping
+    the cue plays once a visit
+morning.bell · text 6 of 8 · c195c420 at 02_market_days.krt:145:11
+    A few early stalls were already open.
+    one_of @stopping
+    the cue plays once a visit
+morning.bell · text 7 of 8 · 9678dd11 at 02_market_days.krt:146:11
+    The square was full before I had even unpacked.
+    one_of @stopping
+    the cue plays once a visit
+morning.bell · text 8 of 8 · 953d3294 at 02_market_days.krt:149:15
+    It was warm, and people were in a spending mood.
+    if @mod(day, 2) == 0 and not sold_out_once
+    the cue plays once a visit
+sold_out.crate · text 1 of 2 · f9a1bdbd at 02_market_days.krt:250:5
+    I reached for a jar and found the crate empty.
+    the cue plays once a visit
+sold_out.crate · text 2 of 2 · bfa3f8d7 at 02_market_days.krt:252:12
+    'Come back tomorrow,' I said.
+    one_of @once
+    the cue plays once a visit
+stall_name · text 1 of 1 · 08c3e010 at 02_market_days.krt:83:23
+    Wren's Spice Stall
+summary · text 1 of 1 · 79ffe3cd at 02_market_days.krt:90:20
+    Day {day}: {coins} coins
+weigh · text 1 of 1 · 5d8bdf52 at 02_market_days.krt:105:5
+    I weighed out {measures} {@plural(measures): measure / measures} on the brass scale: {measures * 1.5} {@plural(measures * 1.5): ounce / ounces}.

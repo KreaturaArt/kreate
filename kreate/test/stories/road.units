@@ -1,0 +1,128 @@
+arrival.boss · text 1 of 1 · 0b551869 at story.krt:95:25
+    The edge of the map. Nobody draws past it.
+    speaker cartographer, The Cartographer (dry)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    needs kind == .boss
+    the cue plays once a visit
+arrival.elsewhere · text 1 of 2 · 2b57b4e4 at story.krt:99:35
+    Mm.
+    speaker cartographer, The Cartographer (dry)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    one_of @shuffle
+    the cue plays once a visit
+arrival.elsewhere · text 2 of 2 · f0c3fad6 at story.krt:100:31
+    I'll ink that in later.
+    speaker cartographer, The Cartographer (dry)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    one_of @shuffle
+    the cue plays once a visit
+arrival.fight · text 1 of 2 · 44958c99 at story.krt:89:41
+    Someone waits at the table.
+    speaker cartographer, The Cartographer (intrigued)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    needs kind == .fight
+    one_of @shuffle
+    the cue plays once a visit
+arrival.fight · text 2 of 2 · 4fafb9dc at story.krt:90:37
+    Cards out. Let's see what you drew.
+    speaker cartographer, The Cartographer (intrigued)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    needs kind == .fight
+    one_of @shuffle
+    the cue plays once a visit
+arrival.first_rest · text 1 of 1 · b8c3dd00 at story.krt:83:26
+    A fire. Rest here, and the road forgets a little of what it took.
+    speaker cartographer, The Cartographer (warm)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    note Plays once per profile: the first rest site the player ever reaches.
+    needs kind == .rest
+    the cue plays once
+cartographer · name 1 of 1 · c1ac173e at story.krt:52:5
+    The Cartographer
+    note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+run_begins.begin · text 1 of 2 · 2894dbe0 at story.krt:66:40
+    A blank map. My favourite kind.
+    speaker cartographer, The Cartographer (warm)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    if runs == 1
+    the cue plays again and again
+run_begins.begin · text 2 of 2 · 47d1e5b7 at story.krt:67:31
+    Again? I'll sharpen the pencil.
+    speaker cartographer, The Cartographer (dry)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    unless runs == 1
+    the cue plays again and again
+run_lost.lost · text 1 of 1 · 0d7a0921 at story.krt:129:26
+    The road ends here, this time. I'll keep the map.
+    speaker cartographer, The Cartographer (warm)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    the cue plays again and again
+sacrifice.any · text 1 of 1 · 23a9823c at story.krt:117:25
+    Farewell, {card_name(spent)}.
+    speaker cartographer, The Cartographer (dry)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    the cue plays once a visit
+sacrifice.first · text 1 of 1 · e0a6c649 at story.krt:113:31
+    You gave one up to play another. I'll draw it as a tiny grave.
+    speaker cartographer, The Cartographer (intrigued)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    the cue plays once
+trail.campfire.fire · text 1 of 3 · 18cdc543 at trail/trail.krt:57:5
+    Embers glow under a ring of stones.
+    the cue plays once a visit
+trail.campfire.fire · title 2 of 3 · 56a9ac31 at trail/trail.krt:59:8
+    Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)
+    the cue plays once a visit
+trail.campfire.fire · title 3 of 3 · 5b9bcf1b at trail/trail.krt:61:8
+    Walk on
+    the cue plays once a visit
+trail.card_reader.stranger · text 1 of 5 · 9cd13c7f at trail/trail.krt:43:5
+    A stranger at a fold-out table asks to see your deck.
+    the cue plays once a visit
+trail.card_reader.stranger · text 2 of 5 · a28af3ea at trail/trail.krt:44:31
+    Careful. She reads cards. Sometimes she keeps one.
+    speaker cartographer, The Cartographer (intrigued)
+    speaker's note Draws the map as the player walks it. Curious, a little smug, fond of the player.
+    the cue plays once a visit
+trail.card_reader.stranger · title 3 of 5 · 1cec0b6d at trail/trail.krt:46:8
+    Let her take one card
+    the cue plays once a visit
+trail.card_reader.stranger · text 4 of 5 · b5587b61 at trail/trail.krt:48:9
+    She slips it into her sleeve. Something heavier lands in your pack.
+    the cue plays once a visit
+trail.card_reader.stranger · title 5 of 5 · 570ff38d at trail/trail.krt:49:8
+    Keep your deck closed
+    the cue plays once a visit
+trail.drowned_shrine.altar · text 1 of 4 · 106cc467 at trail/trail.krt:29:5
+    A shrine stands knee-deep in the tide. A single coin rests on the altar.
+    the cue plays once a visit
+trail.drowned_shrine.altar · title 2 of 4 · d01b7dd8 at trail/trail.krt:31:8
+    Take the coin
+    the cue plays once a visit
+trail.drowned_shrine.altar · text 3 of 4 · 5c738e59 at trail/trail.krt:33:9
+    It is warm, as if someone had just held it.
+    the cue plays once a visit
+trail.drowned_shrine.altar · title 4 of 4 · dab2df78 at trail/trail.krt:34:8
+    Leave it
+    the cue plays once a visit
+trail.toll_bridge.bridge · text 1 of 6 · bc6d884e at trail/trail.krt:12:5
+    A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
+    the cue plays once a visit
+trail.toll_bridge.bridge · title 2 of 6 · 8c66de0f at trail/trail.krt:14:8
+    Pay the toll ({outcomes.pay_toll.cost_gold} gold)
+    the cue plays once a visit
+trail.toll_bridge.bridge · text 3 of 6 · db456846 at trail/trail.krt:16:15
+    You turn out your pockets. The bowl stays empty.
+    wants gold >= outcomes.pay_toll.cost_gold
+    refused
+    the cue plays once a visit
+trail.toll_bridge.bridge · text 4 of 6 · a5c503d1 at trail/trail.krt:18:9
+    She nods you across without looking up.
+    wants gold >= outcomes.pay_toll.cost_gold
+    the cue plays once a visit
+trail.toll_bridge.bridge · title 5 of 6 · b4637a2a at trail/trail.krt:19:8
+    Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)
+    the cue plays once a visit
+trail.toll_bridge.bridge · text 6 of 6 · 9f63f180 at trail/trail.krt:21:9
+    The water is colder than it looked.
+    the cue plays once a visit

@@ -14,6 +14,7 @@ const story_dump_linked = @import("story_dump_linked.zig");
 const story_cue_table = @import("story_cue_table.zig");
 const story_notes = @import("story_notes.zig");
 const story_linked = @import("story_linked.zig");
+const translation_units = @import("translation_units.zig");
 
 const Entry = story_files.Entry;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -61,6 +62,7 @@ const Outputs = struct {
     linked: ?*std.Io.Writer = null,
     cues: ?*std.Io.Writer = null,
     notes: ?*std.Io.Writer = null,
+    units: ?*std.Io.Writer = null,
 };
 
 fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
@@ -86,6 +88,9 @@ fn check_imported(imported: *story_import.Imported, outputs: Outputs) !void {
     }
     if (outputs.notes) |writer| {
         if (linking.story) |*story| try write_notes(story, writer);
+    }
+    if (outputs.units) |writer| {
+        if (linking.story) |*story| try write_units(imported, story, writer);
     }
     const writer = outputs.values orelse return;
     // Starting values are worked out only for a story that links.
@@ -177,5 +182,31 @@ pub fn cue_table_text(entries: []const Entry) ![]const u8 {
     if (!imported.failed()) try check_imported(&imported, .{ .cues = &cues });
     try imported.sink.write(&writer);
     try writer.writeAll(cues.buffered());
+    return writer.buffered();
+}
+
+fn write_units(
+    imported: *const story_import.Imported,
+    story: *const story_linked.Linked,
+    writer: *std.Io.Writer,
+) !void {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const files = imported.listing.files;
+    const units = try translation_units.collect(arena_state.allocator(), files, story);
+    try translation_units.write(&units, writer);
+}
+
+/// Links `entries`, and writes its translation units after the diagnostics, if any.
+pub fn units_text(entries: []const Entry) ![]const u8 {
+    const allocator = testing.allocator;
+    const import_memory = try aligned(story_import.memory_bytes(entries));
+    defer allocator.free(import_memory);
+    var imported = story_import.import(entries, import_memory);
+    var writer: std.Io.Writer = .fixed(&linked_text_buffer);
+    var units: std.Io.Writer = .fixed(&linked_buffer);
+    if (!imported.failed()) try check_imported(&imported, .{ .units = &units });
+    try imported.sink.write(&writer);
+    try writer.writeAll(units.buffered());
     return writer.buffered();
 }

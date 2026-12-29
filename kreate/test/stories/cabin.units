@@ -1,0 +1,192 @@
+the story · tag 1 of 1 · 7bbaf431 at story.krt:34:1
+    The Cabin Table
+card_count · text 1 of 1 · fbb7f48b at story.krt:63:32
+    {n} {@plural_of(n, @field(cards, kind, "plural"))}
+keeper · name 1 of 1 · e38e6f5a at story.krt:71:5
+    The Keeper
+    note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    note little too much, and says so.
+keeper_after_loss.loss · text 1 of 2 · 19505721 at story.krt:139:23
+    Your candles are out. But you may leave something of yourself behind.
+    speaker keeper, The Keeper (leaning)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    the cue plays again and again
+keeper_after_loss.loss · text 2 of 2 · 28594c1f at story.krt:142:13
+    {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
+    speaker keeper, The Keeper
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    the cue plays again and again
+keeper_on_sacrifice.first_sacrifice · text 1 of 1 · 382e7c1f at story.krt:114:23
+    Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one.
+    speaker keeper, The Keeper (leaning)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    note The first sacrifice the player ever makes, in any attempt.
+    the cue plays once
+keeper_on_sacrifice.remark · text 1 of 3 · 84effc63 at story.krt:124:29
+    A fair price.
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    one_of @shuffle
+    the cue plays once a visit
+keeper_on_sacrifice.remark · text 2 of 3 · cf76e283 at story.krt:125:25
+    {card_name(spent)} goes quietly.
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    one_of @shuffle
+    the cue plays once a visit
+keeper_on_sacrifice.remark · text 3 of 3 · 2d7d6f44 at story.krt:126:25
+    The board drinks.
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    one_of @shuffle
+    the cue plays once a visit
+keeper_on_sacrifice.wick_spent · text 1 of 1 · 84355237 at story.krt:120:22
+    Not me! Not again!
+    speaker wick, Wick (pleading)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    needs spent == .moth
+    the cue plays once a visit
+new_attempt.begin · text 1 of 4 · 6d8f586c at story.krt:95:39
+    Sit. We'll play a game of cards.
+    speaker keeper, The Keeper (leaning)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    if deaths == 0
+    the cue plays again and again
+new_attempt.begin · text 2 of 4 · 22486475 at story.krt:96:40
+    Back again. They always come back.
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    unless deaths == 0
+    if deaths == 1
+    the cue plays again and again
+new_attempt.begin · text 3 of 4 · ad58c7df at story.krt:97:25
+    Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    unless deaths == 0
+    unless deaths == 1
+    the cue plays again and again
+new_attempt.begin · text 4 of 4 · cf757935 at story.krt:98:37
+    Your keepsake waits in the deck: {keepsake_name}.
+    speaker keeper, The Keeper
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    if keepsake_name != ""
+    the cue plays again and again
+table.board_opening.opening · text 1 of 4 · a9274b8a at table/table.krt:24:34
+    My turn first. Always.
+    speaker keeper, The Keeper (leaning)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    one_of @stopping
+    the cue plays again and again
+table.board_opening.opening · text 2 of 4 · 634a0abb at table/table.krt:25:25
+    My turn. You know the rules by now.
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    one_of @stopping
+    the cue plays again and again
+table.board_opening.opening · text 3 of 4 · 2e610822 at table/table.krt:27:19
+    {cards.adder.name}. {@style(.shake): Mind its bite.}
+    speaker keeper, The Keeper (dry)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    the cue plays again and again
+table.board_opening.opening · text 4 of 4 · 92f02eef at table/table.krt:28:45
+    One candle left. I'd play carefully.
+    speaker keeper, The Keeper (leaning)
+    speaker's note A hooded game master. Slow, amused, never in a hurry. He enjoys the player's losses a
+    speaker's note little too much, and says so.
+    if candles_left == 1
+    the cue plays again and again
+table.embers.rest · title 1 of 4 · 684f535b at table/table.krt:47:13
+    Let a card warm itself by the fire
+    the cue plays once a visit
+table.embers.rest · text 2 of 4 · e334b654 at table/table.krt:50:56
+    The strangers eat {card_name(chosen)}. Only the bones are left.
+    if @random(1, 100) <= (embers_rests - 1) * 40
+    the cue plays once a visit
+table.embers.rest · text 3 of 4 · a910ebcf at table/table.krt:52:15
+    {card_name(chosen)} comes back stronger.
+    unless @random(1, 100) <= (embers_rests - 1) * 40
+    the cue plays once a visit
+table.embers.rest · text 4 of 4 · 9b160f61 at table/table.krt:54:9
+    You hold {card_count(chosen, deck_count(chosen))} now.
+    the cue plays once a visit
+table.embers.warm · text 1 of 5 · 0453dd7a at table/table.krt:40:5
+    Three strangers sit around the embers. They eye your deck.
+    the cue plays once a visit
+table.embers.warm · text 2 of 5 · 70d54062 at table/table.krt:43:27
+    They seem friendly enough.
+    if embers_rests == 0
+    the cue plays once a visit
+table.embers.warm · text 3 of 5 · f6e32ddc at table/table.krt:44:32
+    They seem hungrier than before.
+    unless embers_rests == 0
+    if embers_rests == 1
+    the cue plays once a visit
+table.embers.warm · text 4 of 5 · ba62f5a9 at table/table.krt:45:11
+    {@style(.shake): They are starving.}
+    unless embers_rests == 0
+    unless embers_rests == 1
+    the cue plays once a visit
+table.embers.warm · title 5 of 5 · 5b9bcf1b at table/table.krt:56:8
+    Walk on
+    the cue plays once a visit
+wick · name 1 of 1 · 6fb62a0f at story.krt:80:5
+    Wick
+    note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+wick_talks.chat · text 1 of 3 · 3904030b at story.krt:166:52
+    You came back. I remember the last time. You kept your word.
+    speaker wick, Wick (warm)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    needs @times(wick_talks) > 1
+    if deaths > 0 and wick.trust > 0
+    the cue plays again and again
+wick_talks.chat · text 2 of 3 · 09551d43 at story.krt:167:41
+    You came back. I remember the last time.
+    speaker wick, Wick (nervous)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    needs @times(wick_talks) > 1
+    unless deaths > 0 and wick.trust > 0
+    if deaths > 0
+    the cue plays again and again
+wick_talks.chat · text 3 of 3 · bd9ef8a5 at story.krt:168:27
+    Is it my turn? It isn't my turn. Good.
+    speaker wick, Wick (nervous)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    needs @times(wick_talks) > 1
+    unless deaths > 0 and wick.trust > 0
+    unless deaths > 0
+    the cue plays again and again
+wick_talks.hello · text 1 of 5 · e0239ae4 at story.krt:153:21
+    You picked me up. Most don't. Most burn me first.
+    speaker wick, Wick (nervous)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    the cue plays once
+wick_talks.hello · title 2 of 5 · 9db54bfe at story.krt:155:13
+    'I'll keep you away from the candle.'
+    the cue plays once
+wick_talks.hello · text 3 of 5 · ec18c3e1 at story.krt:157:26
+    Promise? No. Don't promise. He listens.
+    speaker wick, Wick (warm)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    the cue plays once
+wick_talks.hello · title 4 of 5 · cf801a58 at story.krt:158:13
+    'You're a card. Cards burn.'
+    the cue plays once
+wick_talks.hello · text 5 of 5 · ecdac525 at story.krt:159:26
+    So are you, here. Ask him.
+    speaker wick, Wick (hurt)
+    speaker's note A moth on a card. Nervous, fond of the candle, afraid of the fire. Speaks fast.
+    the cue plays once

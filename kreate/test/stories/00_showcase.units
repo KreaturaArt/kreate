@@ -1,0 +1,60 @@
+coin_text · text 1 of 2 · 011e6430 at 00_showcase.krt:16:16
+    no coins
+    if n == 0
+coin_text · text 2 of 2 · be0aac7e at 00_showcase.krt:17:11
+    {@plural(n): one coin / {n} coins}
+    unless n == 0
+crowd.call · text 1 of 1 · 2817048d at 00_showcase.krt:79:15
+    Fresh saffron!
+    speaker wren, Wren
+    speaker's note Sharp and quick; she sells spices.
+    the cue plays once a visit
+square.noise · text 1 of 1 · cac6b6d1 at 00_showcase.krt:73:9
+    The crowd swirled past{if who == .pepper: , smelling of pepper}.
+    the cue plays once a visit
+stall.greet · text 1 of 7 · b56c7671 at 00_showcase.krt:46:23
+    You're late. {@shuffle: Fish? / Spices? / Gossip?}
+    speaker wren, Wren (sharp)
+    speaker's note Sharp and quick; she sells spices.
+    the cue plays once
+stall.greet · text 2 of 7 · 3045409f at 00_showcase.krt:47:20
+    The stall smelled of saffron.
+    one_of @stopping
+    the cue plays once
+stall.greet · text 3 of 7 · 15a4521b at 00_showcase.krt:48:15
+    Saffron again\
+    one_of @stopping
+    the cue plays once
+stall.greet · text 4 of 7 · 70096a03 at 00_showcase.krt:49:42
+    You had {coin_text(coins)}.
+    if coins >= offer and not asked
+    the cue plays once
+stall.greet · title 5 of 7 · 59d9e985 at 00_showcase.krt:55:17
+    Saffron, please\
+    the cue plays once
+stall.greet · text 6 of 7 · c87edd36 at 00_showcase.krt:56:17
+    , you said.
+    the cue plays once
+stall.greet · title 7 of 7 · 8c322e46 at 00_showcase.krt:64:12
+    Walk on \{quietly\}
+    the cue plays once
+stall.haggle · title 1 of 2 · e2106b86 at 00_showcase.krt:59:29
+    Haggle {if asked: again / }
+    the cue plays once
+stall.haggle · text 2 of 2 · c9f425b0 at 00_showcase.krt:61:29
+    Not with empty pockets.
+    speaker wren, Wren
+    speaker's note Sharp and quick; she sells spices.
+    wants coins > 1
+    refused
+    the cue plays once
+weigh · text 1 of 1 · 1c7ad11b at 00_showcase.krt:21:5
+    She weighed out {measures} {@plural(measures): measure / measures}.
+wren · name 1 of 1 · f6743b93 at 00_showcase.krt:31:5
+    Wren
+    note Sharp and quick; she sells spices.
+wren.aside · text 1 of 1 · f31cd4ea at 00_showcase.krt:37:15
+    Mind the scale.
+    speaker wren, Wren
+    speaker's note Sharp and quick; she sells spices.
+    the cue plays at another cue's side, again and again
