@@ -19,7 +19,8 @@ its text and the behaviour a player sees.
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,
 with its translation lock file ([l10n/lines.ziggy](story/l10n/lines.ziggy)) and its story
-tests ([tests/](story/tests/)).
+tests ([tests/](story/tests/)). After a change to its text, `kreate lines samples/story` brings
+the lock file up to date; kreate's own tests fail while it is behind.
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy

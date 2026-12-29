@@ -291,3 +291,21 @@ test "kreate lines: a second run changes nothing, on every sample" {
         try testing.expectEqualStrings(first, try folder.read(lock_file));
     }
 }
+
+test "kreate lines --check: the lock file samples/story/ is committed with is up to date" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var out: std.Io.Writer.Allocating = .init(arena);
+    const context: cli.Context = .{
+        .io = testing.io,
+        .arena = arena,
+        .gpa = testing.allocator,
+        .cwd = .cwd(),
+        .out = &out.writer,
+        .err = &out.writer,
+    };
+    const status = cli.run(&context, &.{ "lines", "../samples/story", "--check" });
+    try testing.expectEqualStrings("", out.written());
+    try testing.expectEqual(.ok, status);
+}
