@@ -112,6 +112,16 @@ pub const Language = struct {
         return category_of(table.rows[language.index].plurals, printed);
     }
 
+    /// gettext's `Plural-Forms` for the language: how many forms a text has, and the place of
+    /// the one for the whole number `n`, a C expression, among the forms as `form_index` has
+    /// them. A category that only fractions have is counted, and never chosen.
+    pub fn write_plural_forms(
+        language: Language,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        return write_plurals(table.rows[language.index].plurals, writer);
+    }
+
     /// The place of the form for the number that prints as `printed` among the language's
     /// forms. `printed` has ASCII digits and a point, whatever the language's decimal sign.
     pub fn form_index(language: Language, printed: []const u8) u32 {
@@ -292,6 +302,122 @@ fn category_of(plurals: u8, printed: []const u8) Category {
         }
     }
     return .other;
+}
+
+/// The rules as gettext's `Plural-Forms` has them (`Language.write_plural_forms`): each
+/// category's rule and its place, tried in order, then the last place.
+fn write_plurals(plurals: u8, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    const count = categories_of(plurals).count();
+    try writer.print("nplurals={d}; plural=", .{count});
+    var place: u32 = 0;
+    for (rules[plurals]) |rule| {
+        if (rule.len == 0) continue;
+        switch (truth_of_rule(rule)) {
+            .never => {},
+            // No rule holds for every whole number: `other` would be of no use.
+            .always => unreachable,
+            .depends => {
+                try writer.writeAll("(");
+                try write_rule(rule, writer);
+                try writer.print(") ? {d} : ", .{place});
+            },
+        }
+        place += 1;
+    }
+    assert(place + 1 == count);
+    try writer.print("{d};", .{place});
+}
+
+/// What a relation or a rule says of the whole numbers, which `n` stands for: they have no
+/// fraction and no exponent.
+const Truth = enum { always, never, depends };
+
+fn truth_of(relation: *const Relation) Truth {
+    if (relation.operand == .n or relation.operand == .i) return .depends;
+    const whole: Operands = .{ .i = 0, .v = 0, .f = 0, .t = 0 };
+    return if (relation.holds(&whole)) .always else .never;
+}
+
+/// Of the relations up to the next `or`: `never` if one never holds.
+fn truth_of_all(relations: []const Relation) Truth {
+    var truth: Truth = .always;
+    for (relations) |*relation| {
+        switch (truth_of(relation)) {
+            .never => return .never,
+            .depends => truth = .depends,
+            .always => {},
+        }
+        if (relation.last) break;
+    }
+    return truth;
+}
+
+fn truth_of_rule(rule: []const Relation) Truth {
+    var truth: Truth = .never;
+    var is_start = true;
+    for (rule, 0..) |*relation, index| {
+        if (is_start) switch (truth_of_all(rule[index..])) {
+            .always => return .always,
+            .depends => truth = .depends,
+            .never => {},
+        };
+        is_start = relation.last;
+    }
+    return truth;
+}
+
+/// The parts of `rule` that depend on `n`: `n % 10 == 1 && n % 100 != 11 || n == 0`.
+fn write_rule(rule: []const Relation, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    var is_start = true;
+    var skipped = false;
+    // What joins the next relation to what is written.
+    var join: []const u8 = "";
+    for (rule, 0..) |*relation, index| {
+        if (is_start) skipped = truth_of_all(rule[index..]) == .never;
+        is_start = relation.last;
+        if (skipped) continue;
+        if (truth_of(relation) == .depends) {
+            try writer.writeAll(join);
+            try write_relation(relation, writer);
+            join = " && ";
+        }
+        if (relation.last) join = " || ";
+    }
+    assert(join.len > 0);
+}
+
+/// One comparison stands alone; more of them in parentheses, as `&&` and `||` mix.
+fn write_relation(
+    relation: *const Relation,
+    writer: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    var buffer: [32]u8 = undefined;
+    const value = if (relation.modulus == 0)
+        "n"
+    else
+        std.fmt.bufPrint(&buffer, "n % {d}", .{relation.modulus}) catch unreachable;
+    const single = relation.ranges.len == 1 and
+        (relation.ranges[0].low == relation.ranges[0].high or relation.ranges[0].low == 0);
+    if (!single) try writer.writeAll("(");
+    for (relation.ranges, 0..) |range, index| {
+        if (index > 0) try writer.writeAll(if (relation.negated) " && " else " || ");
+        if (range.low == range.high) {
+            const sign = if (relation.negated) "!=" else "==";
+            try writer.print("{s} {s} {d}", .{ value, sign, range.low });
+        } else if (range.low == 0) {
+            const sign = if (relation.negated) ">" else "<=";
+            try writer.print("{s} {s} {d}", .{ value, sign, range.high });
+        } else if (relation.negated) {
+            // Among others, joined by `&&`.
+            const open, const close = if (relation.ranges.len > 1) .{ "(", ")" } else .{ "", "" };
+            try writer.print("{s}{s} < {d} || {s} > {d}{s}", .{
+                open, value, range.low, value, range.high, close,
+            });
+        } else {
+            try writer.print("{s} >= {d} && {s} <= {d}", .{ value, range.low, value, range.high });
+        }
+    }
+    if (!single) try writer.writeAll(")");
 }
 
 /// Each set of `table.plurals`, read when kreate is compiled.

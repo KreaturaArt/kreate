@@ -142,3 +142,59 @@ test "a code no language has, and one not written as a code" {
         try testing.expectError(error.LanguageMalformed, Language.find(code));
     }
 }
+
+test "gettext's Plural-Forms, from CLDR's rules" {
+    var text: std.Io.Writer.Allocating = .init(testing.allocator);
+    defer text.deinit();
+    for ([_][]const u8{
+        "en", "ja", "fr", "cs", "ru", "ar", "lt", "lv", "sl", "tzm", "he",
+    }) |code| {
+        var buffer: [512]u8 = undefined;
+        var forms: std.Io.Writer = .fixed(&buffer);
+        const language = try Language.find(code);
+        try language.write_plural_forms(&forms);
+        try text.writer.print("{s} ", .{code});
+        // A line for each category.
+        var parts = std.mem.splitSequence(u8, forms.buffered(), " : ");
+        while (parts.next()) |part| {
+            try text.writer.print("{s}\n", .{part});
+        }
+    }
+    try testing.expectEqualStrings(
+        \\en nplurals=2; plural=(n == 1) ? 0
+        \\1;
+        \\ja nplurals=1; plural=0;
+        \\fr nplurals=3; plural=(n <= 1) ? 0
+        \\(n != 0 && n % 1000000 == 0) ? 1
+        \\2;
+        \\cs nplurals=4; plural=(n == 1) ? 0
+        \\((n >= 2 && n <= 4)) ? 1
+        \\3;
+        \\ru nplurals=4; plural=(n % 10 == 1 && n % 100 != 11) ? 0
+        \\((n % 10 >= 2 && n % 10 <= 4) && (n % 100 < 12 || n % 100 > 14)) ? 1
+        \\(n % 10 == 0 || (n % 10 >= 5 && n % 10 <= 9) || (n % 100 >= 11 && n % 100 <= 14)) ? 2
+        \\3;
+        \\ar nplurals=6; plural=(n == 0) ? 0
+        \\(n == 1) ? 1
+        \\(n == 2) ? 2
+        \\((n % 100 >= 3 && n % 100 <= 10)) ? 3
+        \\((n % 100 >= 11 && n % 100 <= 99)) ? 4
+        \\5;
+        \\lt nplurals=4; plural=(n % 10 == 1 && (n % 100 < 11 || n % 100 > 19)) ? 0
+        \\((n % 10 >= 2 && n % 10 <= 9) && (n % 100 < 11 || n % 100 > 19)) ? 1
+        \\3;
+        \\lv nplurals=3; plural=(n % 10 == 0 || (n % 100 >= 11 && n % 100 <= 19)) ? 0
+        \\(n % 10 == 1 && n % 100 != 11) ? 1
+        \\2;
+        \\sl nplurals=4; plural=(n % 100 == 1) ? 0
+        \\(n % 100 == 2) ? 1
+        \\((n % 100 >= 3 && n % 100 <= 4)) ? 2
+        \\3;
+        \\tzm nplurals=2; plural=(n <= 1 || (n >= 11 && n <= 99)) ? 0
+        \\1;
+        \\he nplurals=3; plural=(n == 1) ? 0
+        \\(n == 2) ? 1
+        \\2;
+        \\
+    , text.written());
+}

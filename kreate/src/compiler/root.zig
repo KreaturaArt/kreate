@@ -53,6 +53,8 @@ pub const story_line_ids = @import("story_line_ids.zig");
 pub const translation_units = @import("translation_units.zig");
 pub const memory_carver = @import("memory_carver.zig");
 /// The sample stories, for the tests of the modules that build on this one.
+pub const po = @import("po.zig");
+pub const po_read = @import("po_read.zig");
 pub const line_testing = @import("line_testing.zig");
 pub const sample_testing = @import("sample_testing.zig");
 
@@ -157,6 +159,9 @@ test {
     _ = @import("line_match_test.zig");
     _ = story_line_ids;
     _ = @import("story_line_ids_test.zig");
+    _ = po;
+    _ = po_read;
+    _ = @import("po_test.zig");
     _ = translation_units;
     _ = @import("translation_data.zig");
     _ = @import("translation_declarations.zig");

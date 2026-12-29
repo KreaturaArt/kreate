@@ -88,6 +88,8 @@ pub const lock_entries_max: u32 = 1_048_576;
 pub const lock_owners_per_text_max: u32 = 1024;
 /// The lock file's size, in bytes (§10.2).
 pub const lock_file_bytes_max: u32 = 256 * 1024 * 1024;
+/// A language's catalog's size, in bytes (§10.3).
+pub const catalog_file_bytes_max: u32 = 256 * 1024 * 1024;
 /// Cast members (§3.7.2).
 pub const cast_members_max: u32 = 256;
 /// Tones per cast member (§3.7.2).
