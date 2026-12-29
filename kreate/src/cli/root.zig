@@ -52,9 +52,10 @@ const usage =
     \\                            play the story in the terminal, with a console
     \\  lines [DIR] [--check] [--merge] [--minor ID]
     \\                            give each text of the story its line ID, for translation
-    \\  export CODE [DIR] [--format po] [-o FILE]
+    \\  export CODE [DIR] [--format po|csv|xliff] [-o FILE]
     \\                            write a language's catalog, merged with the story as it is
-    \\  import CODE FILE [DIR]    check a translation and merge it into l10n/CODE.po
+    \\  import CODE FILE [DIR]    check a translation and merge it into l10n/CODE.po;
+    \\                            FILE is PO, or by its name CSV or XLIFF
     \\  import --check [DIR]      check every language's catalog, and say how far each is
     \\
 ;
@@ -118,6 +119,7 @@ test {
     _ = @import("export_test.zig");
     _ = import_module;
     _ = @import("import_test.zig");
+    if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
 }
 

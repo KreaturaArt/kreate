@@ -26,6 +26,9 @@ const size_namespace = "urn:oasis:names:tc:xliff:sizerestriction:2.0";
 /// changed.
 pub const fuzzy_state = "kreate:fuzzy";
 
+/// Starts the ID of a unit whose line ID can't be one in XML, and is its name.
+pub const id_prefix = "unit-";
+
 /// What a note is, by its category.
 pub const Category = enum {
     /// What the story says of the text (§10.4).
@@ -113,7 +116,7 @@ fn write_unit(
     if (is_token(context)) {
         try write_attribute("id", context, writer);
     } else {
-        try writer.print(" id=\"unit-{d}\"", .{number});
+        try writer.print(" id=\"{s}{d}\"", .{ id_prefix, number });
         try write_attribute("name", context, writer);
     }
     if (details.length_max > 0 and is_measured(entry, source_parts)) {

@@ -65,7 +65,9 @@ pub const catalog_csv = @import("catalog_csv.zig");
 pub const catalog_plural = @import("catalog_plural.zig");
 pub const catalog_xliff = @import("catalog_xliff.zig");
 pub const printed_items = @import("printed_items.zig");
-/// The sample stories, for the tests of the modules that build on this one.
+/// The sample stories, and a story with its catalog, for the tests of the modules that build
+/// on this one.
+pub const catalog_testing = @import("catalog_testing.zig");
 pub const line_testing = @import("line_testing.zig");
 pub const sample_testing = @import("sample_testing.zig");
 

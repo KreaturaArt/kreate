@@ -2026,6 +2026,21 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
     (`'{wren.trust + 1}'`), as do a brace and a `#` that are only characters; an import takes code
     without the quotes too. Each of the language's forms is there, no other, and nothing stands
     around the plural.
+12. **XLIFF files** (`.xlf`) are for a translation tool. A unit's ID is the line ID, or its name
+    is when an XML ID can't have it. Its notes are, by their category, `about` (what §10.4
+    lists), `file`, `previous` (what a fuzzy translation was made from) and `translator`; a note
+    without a category is the translator's too. A limit is the size restriction module's, where
+    a tool counts what kreate does: not of a plural or of a line with choices, whose `about` says
+    it. A segment that is fuzzy has the state `initial` and the substate `kreate:fuzzy`; another
+    state says that it is done. The code of a line stands apart from its words, so a tool keeps
+    it: `{coins}` and glue are a `ph`, `{@em: …}` and the like a `pc` around the words, their data
+    the code as written. A `/` between choices is among the words, as a language may have more
+    forms than the source. A plural is ICU's text (rule 11), without codes.
+
+    An import leaves out the elements of other namespaces, and tells a unit whose codes lack
+    their data, or that a tool split. The file is UTF-8, and of XLIFF 2.0 or 2.1, whose core is one. One with a DTD is refused: XLIFF needs none, and a DTD can make a small file a huge
+    one. The command that a game's build makes for its bindings (§11.4.2) reads no XLIFF, so that no
+    game fetches the XML parser, and says so.
 
 ### 10.4 What a unit carries
 
@@ -2411,8 +2426,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
-   | `kreate export CODE [DIR] [--format po\|csv] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
-   | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, else PO; fails if it refused an entry, and takes the others |
+   | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
+   | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
    | `kreate preview` | §10.3.4 |
 

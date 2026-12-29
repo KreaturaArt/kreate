@@ -2,7 +2,8 @@
 //! came back and merges it into the language's catalog, `l10n/CODE.po` (catalog_import.zig),
 //! which no other command writes. An entry that breaks a rule is told at its line in FILE and
 //! not taken; the others are, and the catalog keeps what it had for the rest. A file that
-//! can't be read, or isn't the language's, changes nothing. FILE is PO, or CSV by its name.
+//! can't be read, or isn't the language's, changes nothing. FILE is PO, or by its name
+//! CSV or XLIFF.
 //!
 //! `kreate import --check [DIR]`, for CI, checks the catalogs of all the story's languages as
 //! they are, writes nothing, and says how far each is.
@@ -68,6 +69,7 @@ fn read_options(arguments: []const []const u8) ?Options {
 }
 
 fn run(context: *const Context, options: *const Options) story_texts.Error!Status {
+    if (options.given) |*given| try story_texts.check_format(context, given.file);
     const texts = try story_texts.open(context, options.path);
     defer texts.close(context);
     const printed = try compiler.printed_items.collect(context.arena, &texts.units);

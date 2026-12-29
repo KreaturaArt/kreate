@@ -11,6 +11,9 @@ const core = @import("core");
 const limits = core.limits;
 const Context = @import("context.zig").Context;
 const story = @import("story.zig");
+const options = @import("cli_options");
+/// Never analysed in a build without the XML parser it imports.
+const xliff_read = if (options.reads_xliff) @import("xliff_read.zig") else struct {};
 
 const catalog = compiler.catalog;
 const line_lock = compiler.line_lock;
@@ -87,14 +90,35 @@ pub fn parse_returned(
     bytes: []const u8,
 ) Error!compiler.catalog_import.Returned {
     assert(path.len > 0);
-    if (!std.ascii.endsWithIgnoreCase(path, ".csv")) {
-        return .{ .entries = try parse_catalog(context, path, bytes) };
-    }
-    var diagnostic: kreate_data.Diagnostic = .{};
     const arena = context.arena;
-    return compiler.catalog_csv.read(arena, path, bytes, target, &diagnostic) catch |failure| {
+    var diagnostic: kreate_data.Diagnostic = .{};
+    if (std.ascii.endsWithIgnoreCase(path, ".csv")) {
+        return compiler.catalog_csv.read(arena, path, bytes, target, &diagnostic) catch |failure| {
+            return report_unread(context, &diagnostic, failure);
+        };
+    }
+    if (!is_xliff(path)) return .{ .entries = try parse_catalog(context, path, bytes) };
+    if (!options.reads_xliff) return report_no_xliff(context, path);
+    return xliff_read.read(context.gpa, arena, path, bytes, target, &diagnostic) catch |failure| {
         return report_unread(context, &diagnostic, failure);
     };
+}
+
+/// Tells a file that this build of the command can't read, whatever is in it.
+pub fn check_format(context: *const Context, path: []const u8) error{Reported}!void {
+    if (is_xliff(path) and !options.reads_xliff) return report_no_xliff(context, path);
+}
+
+fn is_xliff(path: []const u8) bool {
+    return std.ascii.endsWithIgnoreCase(path, ".xlf") or
+        std.ascii.endsWithIgnoreCase(path, ".xliff");
+}
+
+fn report_no_xliff(context: *const Context, path: []const u8) error{Reported} {
+    assert(!options.reads_xliff);
+    return report(context, "can't read '{s}': this command was built without XLIFF, as for a " ++
+        "game's build; 'zig build' in the folder 'kreate' of kreate's repository builds one " ++
+        "that reads it", .{path});
 }
 
 fn report_unread(

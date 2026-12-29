@@ -250,3 +250,46 @@ test "kreate import: a sheet comes back" {
         \\
     );
 }
+
+test "kreate import: a file of a translation tool comes back" {
+    if (!@import("cli_options").reads_xliff) return error.SkipZigTest;
+    var folder: Folder = .init();
+    defer folder.deinit();
+    const arena = folder.arena_state.allocator();
+    try write_story(&folder, ".languages = [\"en\", \"de\"],\n");
+    const exporting = [_][]const u8{
+        "export", "de", "story", "--format", "xliff", "-o", "de.xlf",
+    };
+    try folder.expect_run(&exporting, .ok,
+        \\wrote de.xlf: 2 texts, 2 not translated, 0 fuzzy
+        \\
+    , "");
+    const empty = try folder.read("de.xlf");
+    const tide = "<source>The tide is out.</source>";
+    try folder.write("de.xlf", try std.mem.replaceOwned(u8, arena, empty, tide, tide ++
+        "<target>Es ist Ebbe.</target>"));
+    const importing = [_][]const u8{ "import", "de", "de.xlf", "story" };
+    try folder.expect_run(&importing, .ok,
+        \\wrote l10n/de.po
+        \\1 translation taken
+        \\de: 2 texts, 1 translated, 0 fuzzy, 1 not translated
+        \\
+    , "");
+    // An export with nothing changed imports to the same bytes.
+    const catalog = try folder.read("story/l10n/de.po");
+    try folder.expect_run(&exporting, .ok,
+        \\wrote de.xlf: 2 texts, 1 not translated, 0 fuzzy
+        \\
+    , "");
+    try folder.expect_run(&importing, .ok,
+        \\0 translations taken, 1 as the catalog has it
+        \\de: 2 texts, 1 translated, 0 fuzzy, 1 not translated
+        \\
+    , "");
+    try testing.expectEqualStrings(catalog, try folder.read("story/l10n/de.po"));
+    try folder.write("de.xlf", "<!DOCTYPE xliff>");
+    try folder.expect_run(&importing, .failed, "",
+        \\de.xlf:1:1: an XLIFF file has no DTD: kreate reads none
+        \\
+    );
+}

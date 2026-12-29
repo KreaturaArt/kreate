@@ -237,4 +237,5 @@ starts Helix with this checkout's grammar without touching your Helix config.
 ## License
 
 MIT, see [LICENSE](LICENSE). The languages' data in `kreate/src/core/language_table.zig` is the
-Unicode CLDR's, under the Unicode License V3, which stands in that file.
+Unicode CLDR's, under the Unicode License V3, which stands in that file. The `kreate` command
+reads XLIFF files with [xmlread](https://codeberg.org/kudu/xmlread), © Kudu Libre, also MIT.

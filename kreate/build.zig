@@ -66,7 +66,15 @@ pub fn build(b: *std.Build) void {
         "Only run tests whose names contain this text (repeatable)",
     ) orelse &.{};
 
-    const nightwatch = nightwatch_module(b);
+    // Every core with bindings builds the command, and none reads XLIFF with it, so only
+    // kreate's own build fetches the XML parser.
+    const reads_xliff = b.option(
+        bool,
+        "xliff",
+        "Read XLIFF files in 'kreate import', with xmlread (default: in kreate's own build)",
+    ) orelse b.isRoot();
+    // Null while the lazy dependency is being fetched: the build runs again once it is.
+    const external = external_modules(b, reads_xliff) orelse return;
     var modules: [parts.len]*std.Build.Module = undefined;
     const test_step = b.step("test", "Run every module's tests");
     // Debug fills undefined memory with 0xaa, which can hide a read of it; ReleaseSafe keeps
@@ -83,12 +91,12 @@ pub fn build(b: *std.Build) void {
         else
             b.addModule(part.name, .{ .root_source_file = b.path(part.root) });
         for (part.imports) |name| module.addImport(name, modules[part_index(name)]);
-        add_external_imports(part, module, nightwatch);
+        add_external_imports(part, module, &external);
         modules[index] = module;
         const earlier = modules[0..index];
         const filters = test_filters;
-        test_step.dependOn(add_test(b, part, earlier, nightwatch, target, optimize, filters));
-        test_safe_step.dependOn(add_test(b, part, earlier, nightwatch, target, .safe, filters));
+        test_step.dependOn(add_test(b, part, earlier, &external, target, optimize, filters));
+        test_safe_step.dependOn(add_test(b, part, earlier, &external, target, .safe, filters));
     }
 
     const exe = b.addExecutable(.{
@@ -255,7 +263,10 @@ const package_files = [_][]const u8{
 
 /// Checks the package at the repository's root as a game gets it: test/package fetches a copy
 /// of the repository, builds and plays with what the fetch kept, then builds with
-/// `--fork=../kreate`. The copies are in a folder that a build which succeeds deletes.
+/// `--fork=../kreate`. The game checks that its `kreate` reads no XLIFF, so that no game's build
+/// asks for the XML parser: what is fetched can't be checked, as Zig keeps a lazy package that
+/// the global cache has beside the others. The copies are in a folder that a build which
+/// succeeds deletes.
 fn add_package_check(b: *std.Build) *std.Build.Step {
     const work = b.addTempFiles();
     for (package_folders) |path| {
@@ -398,6 +409,32 @@ fn part_index(name: []const u8) usize {
     std.debug.panic("no part named {s}", .{name});
 }
 
+/// What parts import from outside the package.
+const External = struct {
+    nightwatch: *std.Build.Module,
+    /// xmlread's module, if the command reads XLIFF.
+    xml: ?*std.Build.Module,
+    /// Says whether it does.
+    cli_options: *std.Build.Module,
+};
+
+/// Null while a lazy dependency is being fetched.
+fn external_modules(b: *std.Build, reads_xliff: bool) ?External {
+    const options = b.addOptions();
+    options.addOption(bool, "reads_xliff", reads_xliff);
+    return .{
+        .nightwatch = nightwatch_module(b),
+        .xml = if (reads_xliff) xml_module(b) orelse return null else null,
+        .cli_options = options.createModule(),
+    };
+}
+
+/// xmlread (build.zig.zon), without a target, as nightwatch below.
+fn xml_module(b: *std.Build) ?*std.Build.Module {
+    const dependency = b.lazyDependency("xmlread", .{}) orelse return null;
+    return b.createModule(.{ .root_source_file = dependency.path("src/root.zig") });
+}
+
 /// nightwatch (build.zig.zon), the file events of `kreate.Watcher`. It is made from the
 /// dependency's root file without a target, as the parts are, so it takes the target of the
 /// program that imports it: the dependency's own module is built for its build's target. Its
@@ -411,9 +448,16 @@ fn nightwatch_module(b: *std.Build) *std.Build.Module {
     return module;
 }
 
-/// The imports of a part from outside the package: nightwatch for `kreate`'s watcher.
-fn add_external_imports(part: Part, module: *std.Build.Module, nightwatch: *std.Build.Module) void {
-    if (std.mem.eql(u8, part.name, "kreate")) module.addImport("nightwatch", nightwatch);
+/// The imports of a part from outside the package: nightwatch for `kreate`'s watcher, and
+/// xmlread for the command's import.
+fn add_external_imports(part: Part, module: *std.Build.Module, external: *const External) void {
+    if (std.mem.eql(u8, part.name, "kreate")) {
+        module.addImport("nightwatch", external.nightwatch);
+    }
+    if (std.mem.eql(u8, part.name, "cli")) {
+        module.addImport("cli_options", external.cli_options);
+        if (external.xml) |xml| module.addImport("xml", xml);
+    }
 }
 
 /// The tests of one part, with the parts before it importable by name.
@@ -421,7 +465,7 @@ fn add_test(
     b: *std.Build,
     part: Part,
     earlier: []const *std.Build.Module,
-    nightwatch: *std.Build.Module,
+    external: *const External,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     filters: []const []const u8,
@@ -436,7 +480,7 @@ fn add_test(
             if (std.mem.eql(u8, other.name, name)) module.addImport(name, other_module);
         }
     }
-    add_external_imports(part, module, nightwatch);
+    add_external_imports(part, module, external);
     const tests = b.addTest(.{ .name = part.name, .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);
     // Tests read the repository's samples/, which the build cache doesn't track.

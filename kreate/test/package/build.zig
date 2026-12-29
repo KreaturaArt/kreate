@@ -23,5 +23,13 @@ pub fn build(b: *std.Build) void {
         }),
     });
     const run = b.addRunArtifact(core);
-    b.step("run", "Play an event of the story").dependOn(&run.step);
+    const step = b.step("run", "Play an event of the story");
+    step.dependOn(&run.step);
+
+    // The command that made the story's module, without what no game needs.
+    const import = b.addRunArtifact(package.artifact("kreate"));
+    import.addArgs(&.{ "import", "de", "de.xlf", "story" });
+    import.addCheck(.{ .expect_stderr_match = "built without XLIFF" });
+    import.addCheck(.{ .expect_term = .{ .exited = 1 } });
+    step.dependOn(&import.step);
 }

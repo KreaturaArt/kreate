@@ -16,6 +16,14 @@
             .hash = "tree_sitter-0.28.0-Tw2sRznODQDCEzlat-s1Bb2lQeOuggNKJT_TLNaXDRZs",
             .lazy = true,
         },
+        // The XML parser of `kreate import` for XLIFF files (src/cli/xliff_read.zig), v0.2.1.
+        // Lazy, and only fetched for kreate's own build: a game's build makes the command
+        // without it (`zig build package` checks that).
+        .xmlread = .{
+            .url = "git+https://codeberg.org/kudu/xmlread?ref=v0.2.1#d9284ec2adce6b3006f63e3f7522af6389938e6f",
+            .hash = "xmlread-0.2.0-Ha9x8WTiAQBhmzjtyLsMywqXUok4YmFat7-xtOOpJDOq",
+            .lazy = true,
+        },
         // File events for `kreate.Watcher` (src/kreate/watcher.zig): the nightwatch master
         // commit git-native-issuez runs on Zig 0.17. Not lazy: every build makes the
         // `kreate` module, so every build would fetch it anyway. A release build compiles

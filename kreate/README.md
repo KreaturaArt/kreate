@@ -5,7 +5,8 @@ the language of [design/spec.md](../design/spec.md). It is pure Zig: it is fed b
 does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYLE.md)). Only
 `kreate.Watcher`, for dev builds, reads files, allocates and runs a thread: it takes the system's
 file events from [nightwatch](https://github.com/neurocyte/nightwatch), kreate's one dependency
-that a game fetches, which a release build compiles none of.
+that a game fetches, which a release build compiles none of. The `kreate` command reads XLIFF
+with [xmlread](https://codeberg.org/kudu/xmlread), which only kreate's own build fetches.
 
 | Module | What it is | Spec |
 |---|---|---|
@@ -22,6 +23,7 @@ zig build test          # from kreate/
 zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't 0xaa
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
 zig build languages -- DIR # the languages' data anew from CLDR's packages (tools/languages.zig)
+zig build -Dxliff=false # a `kreate` that reads no XLIFF, as a game's build makes it
 zig build package       # fetch, build and fork the repository as a game does (test/package)
 ```
 
