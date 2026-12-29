@@ -1821,22 +1821,28 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    identifier in every language, and `kreate lines` names the text.
 6. **What a translation may change.** A translated line is line text, read by the same second
    scanner:
-   1. keep every variation (`@stopping`, `@cycle`, `@shuffle`, `@once`) with the same number of
-      choices; its counter is shared by all languages; it may move;
+   1. keep every variation (`@stopping`, `@cycle`, `@shuffle`, `@once`) once and with the same
+      number of choices; its counter is shared by all languages; it may move;
    2. keep a final glue `\`;
-   3. `{if …}`: translate the choices, move it, drop it, or add one; a condition changes
-      nothing;
+   3. `{if …}`: translate the choices, move it, drop it, or add one; its condition may read
+      anything and changes nothing: it draws no random number and prints no variation that the
+      source line doesn't;
    4. `{expr}`: move it freely; dropping one is reported, not refused; replace it with another
-      expression that changes nothing (§4.4.4) and reads only the names the source expression
-      reads. `kreate import` checks the replacement as it checks a condition. So a German line
+      expression that changes nothing (§4.4.4) and reads only the variables, parameters,
+      histories and extern functions the source line reads, itself or through a function it
+      calls; data and items are free. `kreate import` checks the replacement. So a German line
       may print a card in the accusative where the English prints its name:
       `{card_name(spent)} goes quietly` → `Der Tisch frisst {akk(spent)}`, with
       `function akk(kind) = @field(grammar, kind, "akkusativ")` reading the German overlay
       (rule 7);
    5. `{@plural …}`: give the language's forms; add one where the language counts and the
       source doesn't, or drop one where the language has one form;
-   6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep; the words inside
-      `{@em: …}` and `{@style(…): …}` are translated.
+   6. `{@pause …}`, `{@em: …}` and `{@style(…): …}` are placeholders to keep, and to add none
+      of; the words inside `{@em: …}` and `{@style(…): …}` are translated. One in a choice of an
+      `{if …}` or a plural may go with the choice.
+
+   Apart from this, a translated line is held to what holds for the source line where it stands:
+   it names only what is visible there, and the story links with it.
 7. **Language data.** A language's grammar is data, never code. A file under `l10n/<code>/`
    **overlays** the story's data file at the same path while that language is set
    (`l10n/de/table/nouns.ziggy` overlays `table/nouns.ziggy`): it is checked against the same
@@ -1858,9 +1864,11 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    source entry changes, its grammar units turn fuzzy like lines, and a new entry shows up as
    untranslated.
 8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
-   when the story has a tag schema), the manifest's `option_length_max` limits every option
+   when the story has a tag schema), counted with each form's longest choice and without the
+   values it prints, the manifest's `option_length_max` limits every option
    title (§3.7.1), and a marker's LIMIT limits a data field (§3.6.3), a text template's
-   counted as §3.6.11 says. `kreate import` refuses a translation over its limit.
+   counted as §3.6.11 says. `kreate import` refuses a translation over its limit, and tells a
+   `length_max` that is no whole number.
 9. **Data text.** A data field marked `kreate: text` (§3.6.7) is a unit like a line, with the
    entry that holds it as its owner and the rest of the field's doc comment as its note. Its
    bytes are literal, so a translation is free text, with no placeholders to keep.
@@ -1980,6 +1988,26 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    retired one left out. The items that lines print (§10.1.5) follow them. A line that became a
    plural, or no longer is one, is stale too, and each of its forms starts as the old
    translation's last. It writes no file of the story.
+9. **An import** checks each entry of a file against the story as it is, and tells one that breaks
+   a rule of §10.1 at its line in the file. The others go into `l10n/<code>.po`, in the order of
+   the lock file, and the catalog keeps what it had for the rest:
+   1. an empty or a fuzzy entry isn't done, so it changes nothing;
+   2. a translation of an older text (rule 2) is taken, and is fuzzy, but never in the place of
+      one of the current text;
+   3. an entry of a line that is gone is left out, as is what the catalog had of it. One whose
+      line the story never had, or a second one of a line, is an error;
+   4. a dropped `{expr}` is told, and taken;
+   5. the forms of a plural are found by what the file's own `Plural-Forms` says of each number,
+      whatever tool wrote it. A file whose header has no form for a category that the language has,
+      or names another language, is refused whole, as is one that is no PO file.
+
+   The catalog keeps of an entry its ID, the text it was made from, its forms and the translator's
+   comments. It is written in one step or not at all, and an export with nothing changed imports
+   to the same bytes. `kreate import --check` checks the catalogs of all languages as they are,
+   writes nothing, and says how many texts of each are translated, fuzzy and not translated. An
+   entry that breaks a rule fails it, but not a fuzzy one: the text changed under it, which is no
+   fault of its writer or translator, and the line shows in the source language until it is
+   translated again.
 
 ### 10.4 What a unit carries
 
@@ -2363,10 +2391,12 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
    | `kreate export CODE [DIR] [--format po] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
-   | `kreate import`, `preview` | the translation kit (§10) |
+   | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); fails if it refused an entry, and takes the others |
+   | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
+   | `kreate preview` | §10.3.4 |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
-   `kreate test` and `kreate lines --check` as they are.
+   `kreate test`, `kreate lines --check` and `kreate import --check` as they are.
 2. **Zig builds.** The kreate package is the repository itself: its root offers the modules
    `kreate` and `kreate_data`, and gives `build.zig` one step,
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs

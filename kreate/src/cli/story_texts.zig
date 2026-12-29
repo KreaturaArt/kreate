@@ -24,7 +24,10 @@ pub const Error = error{Reported} || std.mem.Allocator.Error;
 pub const Texts = struct {
     /// The story's folder, open: `close` it.
     folder: Dir,
+    /// The files the story was linked from.
+    files: []const compiler.story_files.File,
     units: Units,
+    lock: line_lock.Lock,
     /// Each unit's line.
     lines: []const *const line_lock.Line,
 
@@ -58,14 +61,24 @@ pub const Texts = struct {
         const path = try language.path(context.arena);
         const bytes_max = limits.catalog_file_bytes_max;
         const bytes = try read_file(context, texts.folder, path, bytes_max) orelse return &.{};
-        var diagnostic: kreate_data.Diagnostic = .{};
-        return compiler.po_read.read(context.arena, path, bytes, &diagnostic) catch |failure| {
-            if (failure == error.OutOfMemory) return error.OutOfMemory;
-            write_diagnostic(context, &diagnostic);
-            return error.Reported;
-        };
+        return parse_catalog(context, path, bytes);
     }
 };
+
+/// The entries of the PO file `bytes`, read from `path`; a fault in it is told.
+pub fn parse_catalog(
+    context: *const Context,
+    path: []const u8,
+    bytes: []const u8,
+) Error![]const compiler.po.Entry {
+    assert(path.len > 0);
+    var diagnostic: kreate_data.Diagnostic = .{};
+    return compiler.po_read.read(context.arena, path, bytes, &diagnostic) catch |failure| {
+        if (failure == error.OutOfMemory) return error.OutOfMemory;
+        write_diagnostic(context, &diagnostic);
+        return error.Reported;
+    };
+}
 
 /// The texts of the story at `path`, which links, and whose every text has its line.
 pub fn open(context: *const Context, path: []const u8) Error!Texts {
@@ -95,7 +108,13 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         story.report_walk(context, path, failure);
         return error.Reported;
     };
-    return .{ .folder = opened.folder, .units = units, .lines = lines };
+    return .{
+        .folder = opened.folder,
+        .files = linking.imported.listing.files,
+        .units = units,
+        .lock = lock,
+        .lines = lines,
+    };
 }
 
 /// The translation units of a story that linked.

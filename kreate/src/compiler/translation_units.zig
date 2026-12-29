@@ -97,6 +97,9 @@ pub const Unit = struct {
     conditions: []const Condition = &.{},
     /// The most code points it may have in any language, or 0 without a limit.
     length_max: u32 = 0,
+    /// Whether a `# length_max` tag of it is no whole number, and so limits nothing. With a
+    /// tag schema such a tag doesn't link.
+    has_wrong_limit: bool = false,
     /// The cue it stands in, a record, or `none`.
     cue: u32 = none,
 };
@@ -239,6 +242,7 @@ fn write_unit(units: *const Units, unit: *const Unit, writer: *Writer) Writer.Er
         try writer.writeAll("\n");
     }
     if (unit.length_max > 0) try writer.print("    at most {d}\n", .{unit.length_max});
+    if (unit.has_wrong_limit) try writer.writeAll("    a limit that is no number\n");
     if (unit.cue != none) {
         const table: story_cue_table.Table = .{ .linked = linked };
         try writer.print("    the cue plays {s}\n", .{plays(table.cue(unit.cue).word)});

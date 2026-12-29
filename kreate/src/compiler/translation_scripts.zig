@@ -176,7 +176,7 @@ const Script = struct {
         const written = script.line_text_of(node);
         var source = written;
         var notes = try script.notes_of(message);
-        var length_max: u32 = 0;
+        var limit: Limit = .{};
         const parent = script.parents[node];
         const kind: translation_units.Kind = switch (message.kind_of()) {
             .text => if (script.tree.node_tags[parent] == .character) .name else .text,
@@ -184,14 +184,14 @@ const Script = struct {
             .tag => kind: {
                 const schema = if (linked.documents.tag_schema) |*found| found else return null;
                 const field = story_tags.translated_field(schema, written) orelse return null;
-                length_max = schema.members[field].marker.limit;
+                limit.length_max = schema.members[field].marker.limit;
                 notes = try notes_of_field(script.arena, schema, schema.members[field].doc);
                 source = story_tags.value_of(written);
                 break :kind .tag;
             },
         };
         if (source.len == 0) return null;
-        if (kind != .tag) length_max = script.length_max_of(parent, node);
+        if (kind != .tag) limit = script.limit_of(parent, node);
         const surroundings = try script.surroundings_of(node);
         assert(message.owner.is_none() == (surroundings.owner == ast.none));
         const forms = try script.arena.alloc([]const u8, 1);
@@ -212,7 +212,8 @@ const Script = struct {
             .notes = notes,
             .header_notes = surroundings.header_notes,
             .conditions = surroundings.conditions,
-            .length_max = length_max,
+            .length_max = limit.length_max,
+            .has_wrong_limit = limit.is_wrong,
             .cue = if (surroundings.cue == ast.none)
                 none
             else
@@ -251,11 +252,13 @@ const Script = struct {
         return std.mem.trim(u8, script.tree.token_text(token)[1..], " ");
     }
 
+    const Limit = struct { length_max: u32 = 0, is_wrong: bool = false };
+
     /// The least of the limits the tags of the line at `node` set, and the manifest's for a
-    /// title, or 0.
-    fn length_max_of(script: *const Script, parent: NodeIndex, node: NodeIndex) u32 {
+    /// title, or 0; and whether one of them is no whole number.
+    fn limit_of(script: *const Script, parent: NodeIndex, node: NodeIndex) Limit {
         const is_title = script.tree.node_tags[node] == .prompt;
-        var length_max = if (is_title) script.parts.option_length_max else 0;
+        var limit: Limit = .{ .length_max = if (is_title) script.parts.option_length_max else 0 };
         const after = unit_messages.following(&script.tree, parent, node)[1..];
         for (after) |item| {
             switch (script.tree.node_tags[item]) {
@@ -266,10 +269,14 @@ const Script = struct {
             const text = script.line_text_of(item);
             const colon = std.mem.indexOfScalar(u8, text, ':') orelse continue;
             if (!std.mem.eql(u8, std.mem.trim(u8, text[0..colon], " "), length_key)) continue;
-            const limit = std.fmt.parseInt(u32, story_tags.value_of(text), 10) catch continue;
-            length_max = if (length_max == 0) limit else @min(length_max, limit);
+            const length_max = std.fmt.parseInt(u32, story_tags.value_of(text), 10) catch {
+                limit.is_wrong = true;
+                continue;
+            };
+            const least = if (limit.length_max == 0) length_max else limit.length_max;
+            limit.length_max = @min(least, length_max);
         }
-        return length_max;
+        return limit;
     }
 
     const Surroundings = struct {

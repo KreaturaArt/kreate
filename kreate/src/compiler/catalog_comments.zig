@@ -23,6 +23,10 @@ const none = translation_units.none;
 /// aren't the text it is of.
 pub const fingerprint_key = "fingerprint: ";
 
+pub fn fingerprint_text(arena: Allocator, fingerprint: u32) Allocator.Error![]const u8 {
+    return std.fmt.allocPrint(arena, fingerprint_key ++ "{x:0>8}", .{fingerprint});
+}
+
 const separator = " › ";
 
 /// Of the lines that print an item.
@@ -94,7 +98,7 @@ pub fn of(
     if (plural) |found| try lines.add("one text for each form of {s}", .{found.head});
     if (unit.kind == .plural) try add_forms(&lines, units.linked.source_language(), unit.forms);
     if (plural != null or unit.kind == .plural) {
-        try lines.add(fingerprint_key ++ "{x:0>8}", .{unit.fingerprint});
+        try lines.add("{s}", .{try fingerprint_text(arena, unit.fingerprint)});
     }
     return lines.list.items;
 }

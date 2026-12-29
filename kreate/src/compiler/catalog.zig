@@ -51,7 +51,7 @@ pub const Texts = struct {
     items: []const printed_items.Item,
 
     /// How many entries they have in a catalog, its header aside.
-    fn count(texts: *const Texts) u32 {
+    pub fn count(texts: *const Texts) u32 {
         assert(texts.lines.len == texts.units.list.len);
         return @intCast(texts.lines.len + texts.items.len);
     }
@@ -199,16 +199,16 @@ pub fn merge(
     before: []const Entry,
 ) Allocator.Error!Catalog {
     var translations: std.StringHashMapUnmanaged(*const Entry) = .empty;
-    var header = try header_of(arena, texts.units.linked.languages, target);
+    var maybe_header: ?*const Entry = null;
     for (before) |*entry| {
         if (entry.is_header()) {
-            try keep_header(arena, &header, entry);
+            maybe_header = entry;
         } else if (entry.source.context) |context| {
             try translations.put(arena, context, entry);
         }
     }
     const merged = try template(arena, texts);
-    merged[0] = header;
+    merged[0] = try header(arena, texts, target, maybe_header);
     var counts: Counts = .{ .texts = texts.count() };
     for (merged[1..], 0..) |*entry, index| {
         const line = if (index < texts.lines.len) texts.lines[index] else null;
@@ -223,23 +223,36 @@ pub fn merge(
     return .{ .entries = merged, .counts = counts };
 }
 
-/// Gives `header` the comments of `before`, a translator's, and the fields that kreate
+/// The first entry of `target`'s catalog, with what a translator added to `maybe_before`.
+pub fn header(
+    arena: Allocator,
+    texts: *const Texts,
+    target: *const Target,
+    maybe_before: ?*const Entry,
+) Allocator.Error!Entry {
+    var entry = try header_of(arena, texts.units.linked.languages, target);
+    if (maybe_before) |before| try keep_header(arena, &entry, before);
+    assert(entry.is_header());
+    return entry;
+}
+
+/// Gives `entry`, a header, the comments of `before`, a translator's, and the fields that kreate
 /// doesn't write: who translated it, and when.
-fn keep_header(arena: Allocator, header: *Entry, before: *const Entry) Allocator.Error!void {
-    assert(header.is_header() and before.is_header());
+fn keep_header(arena: Allocator, entry: *Entry, before: *const Entry) Allocator.Error!void {
+    assert(entry.is_header() and before.is_header());
     var fields: std.ArrayList(u8) = .empty;
-    try fields.appendSlice(arena, header.forms[0]);
+    try fields.appendSlice(arena, entry.forms[0]);
     var lines = std.mem.tokenizeScalar(u8, before.forms[0], '\n');
     while (lines.next()) |line| {
         const colon = std.mem.indexOfScalar(u8, line, ':') orelse continue;
-        if (po.header_field(header.forms[0], line[0..colon]) != null) continue;
+        if (po.header_field(entry.forms[0], line[0..colon]) != null) continue;
         try fields.appendSlice(arena, line);
         try fields.append(arena, '\n');
     }
     const forms = try arena.alloc([]const u8, 1);
     forms[0] = fields.items;
-    header.forms = forms;
-    header.comments = before.comments;
+    entry.forms = forms;
+    entry.comments = before.comments;
 }
 
 /// Gives `entry`, of the lock file's `line`, or an item's, the translation `before` has.
@@ -254,9 +267,8 @@ fn translate(
         if (form.len > 0) break true;
     } else false;
     if (!has_text) return;
-    const fits = (entry.source.plural == null) == (before.source.plural == null) and
-        entry.forms.len == before.forms.len;
-    if (fits) {
+    const has_forms = fits(entry, before);
+    if (has_forms) {
         entry.forms = before.forms;
     } else {
         // A text that has a plural now, or had one: each form is to be written from the last,
@@ -265,7 +277,7 @@ fn translate(
         @memset(forms, before.forms[before.forms.len - 1]);
         entry.forms = forms;
     }
-    if (fits and !before.is_fuzzy() and still_counts(line, before)) return;
+    if (has_forms and !before.is_fuzzy() and still_counts(line, before)) return;
     const flags = try arena.alloc([]const u8, 1);
     flags[0] = po.fuzzy;
     entry.flags = flags;
@@ -275,14 +287,32 @@ fn translate(
     };
 }
 
+/// Whether `translation` has the forms that `entry`, a language's, is to have.
+fn fits(entry: *const Entry, translation: *const Entry) bool {
+    return (entry.source.plural == null) == (translation.source.plural == null) and
+        entry.forms.len == translation.forms.len;
+}
+
+/// Whether `translation`, of the text of `maybe_line` or of an item, needs no other: the
+/// language's own catalog has it whole, of a text that still counts.
+pub fn is_done(maybe_line: ?*const Line, translation: *const Entry) bool {
+    return !translation.is_fuzzy() and translation.is_translated() and
+        still_counts(maybe_line, translation);
+}
+
 /// Whether the text `translation` was made from is that of `maybe_line`, or an older one that
 /// needs no new translation. An item without its name is another item.
 fn still_counts(maybe_line: ?*const Line, translation: *const Entry) bool {
     const line = maybe_line orelse return true;
     assert(line.state == .ok);
-    const fingerprint = fingerprint_of(translation) orelse return false;
-    if (fingerprint == line.fingerprint) return true;
-    return std.mem.indexOfScalar(u32, line.older, fingerprint) != null;
+    return is_current(line, fingerprint_of(translation));
+}
+
+/// Whether a text of `fingerprint` is that of `line`, or an older one that still counts.
+pub fn is_current(line: *const Line, fingerprint: ?u32) bool {
+    const own = fingerprint orelse return false;
+    if (own == line.fingerprint) return true;
+    return std.mem.indexOfScalar(u32, line.older, own) != null;
 }
 
 /// The fingerprint of the text that `entry` translates, or null for a plural that lost it.

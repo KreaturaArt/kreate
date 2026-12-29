@@ -1,0 +1,417 @@
+//! A translation that comes back (spec §10.1.6, §10.3): `read` checks each entry of a file
+//! against the story's text it translates, and `merge` puts the good ones into the language's
+//! own catalog, `l10n/CODE.po`. An entry that breaks a rule is told by its line, and the
+//! catalog keeps what it had.
+//!
+//! The catalog keeps no more of an entry than a translation needs: its line ID, the text it
+//! was made from, its forms and the translator's comments. What the story says of a line
+//! stands in `story.pot` and in an export, and would be out of date here.
+//!
+//! Only the tools run this: it allocates from an arena its caller frees.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Allocator = std.mem.Allocator;
+const catalog = @import("catalog.zig");
+const catalog_comments = @import("catalog_comments.zig");
+const line_lock = @import("line_lock.zig");
+const po = @import("po.zig");
+const po_plurals = @import("po_plurals.zig");
+const story_files = @import("story_files.zig");
+const translated_story = @import("translated_story.zig");
+const translated_text = @import("translated_text.zig");
+
+const Entry = po.Entry;
+
+/// What a file is checked against.
+pub const Story = struct {
+    /// The files its units were linked from.
+    files: []const story_files.File,
+    texts: *const catalog.Texts,
+    lock: *const line_lock.Lock,
+    target: *const catalog.Target,
+};
+
+/// Something to say of an entry.
+pub const Remark = struct {
+    /// Its line in the file, from 1.
+    line: u32,
+    /// Its line ID, or "" for the file.
+    context: []const u8,
+    message: []const u8,
+
+    fn less(_: void, left: Remark, right: Remark) bool {
+        return left.line < right.line;
+    }
+};
+
+/// A good translation of a text.
+const Translation = struct {
+    entry: *const Entry,
+    /// In CLDR's order.
+    forms: []const []const u8,
+    /// The text's that it was made from, or null when the file doesn't say.
+    fingerprint: ?u32,
+    is_stale: bool,
+};
+
+pub const Reading = struct {
+    /// The file's first entry, if that is its header.
+    header: ?*const Entry = null,
+    /// Whether the header says that the file isn't one of the language's to read: the one
+    /// fault tells why.
+    is_other: bool = false,
+    /// Of each of the story's texts, its units' and then its items', or null.
+    translations: []const ?Translation = &.{},
+    /// The rules that entries break, and what is worth a look; both by line.
+    faults: []const Remark = &.{},
+    notes: []const Remark = &.{},
+    /// How many entries are fuzzy, which says that they aren't done, and of lines that are
+    /// gone from the story.
+    fuzzy: u32 = 0,
+    gone: u32 = 0,
+};
+
+pub const Options = struct {
+    /// Whether the file is the language's own catalog, as CI checks it: a story that changed
+    /// leaves lines in it that are gone, or whose old translation no longer fits. That is for
+    /// the next export to say, and no fault of the change.
+    is_own: bool = false,
+};
+
+/// Checks `entries`, those of a file, against `story`. It links in memory of `gpa`.
+pub fn read(
+    gpa: Allocator,
+    arena: Allocator,
+    story: *const Story,
+    entries: []const Entry,
+    options: Options,
+) Allocator.Error!Reading {
+    var reader: Reader = .{
+        .arena = arena,
+        .story = story,
+        .is_own = options.is_own,
+        .templates = (try catalog.template(arena, story.texts))[1..],
+        .translations = try arena.alloc(?Translation, story.texts.count()),
+        .order = po_plurals.own_order(story.target.language),
+    };
+    @memset(reader.translations, null);
+    for (entries) |*entry| {
+        if (entry.is_header()) reader.reading.header = entry;
+    }
+    if (try reader.read_header(entries)) {
+        for (entries) |*entry| if (!entry.is_header()) try reader.read_entry(entry);
+        try reader.check_lines(gpa);
+    } else {
+        reader.reading.is_other = true;
+    }
+    std.mem.sort(Remark, reader.faults.items, {}, Remark.less);
+    std.mem.sort(Remark, reader.notes.items, {}, Remark.less);
+    reader.reading.translations = reader.translations;
+    reader.reading.faults = reader.faults.items;
+    reader.reading.notes = reader.notes.items;
+    return reader.reading;
+}
+
+const Reader = struct {
+    arena: Allocator,
+    story: *const Story,
+    is_own: bool,
+    /// The story's texts as an export has them.
+    templates: []const Entry,
+    translations: []?Translation,
+    /// Where the file has each of the language's forms.
+    order: po_plurals.Order,
+    /// Each text by its entry's context, once it is asked for.
+    places: std.StringHashMapUnmanaged(u32) = .empty,
+    lines: std.ArrayList(translated_story.Text) = .empty,
+    faults: std.ArrayList(Remark) = .empty,
+    notes: std.ArrayList(Remark) = .empty,
+    reading: Reading = .{},
+
+    fn add(
+        reader: *Reader,
+        list: *std.ArrayList(Remark),
+        entry: *const Entry,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) Allocator.Error!void {
+        try list.append(reader.arena, .{
+            .line = entry.line,
+            .context = entry.source.context orelse "",
+            .message = try std.fmt.allocPrint(reader.arena, format, arguments),
+        });
+    }
+
+    /// The fields that say how the file is to be read; whether it can be.
+    fn read_header(reader: *Reader, entries: []const Entry) Allocator.Error!bool {
+        const header = reader.reading.header orelse return true;
+        const fields = header.forms[0];
+        const target = reader.story.target;
+        const faults = &reader.faults;
+        if (po.header_field(fields, "Language")) |code| {
+            if (code.len > 0 and !is_same_language(code, target.code)) {
+                try reader.add(faults, header, "a catalog of '{s}', not of '{s}'", .{
+                    code, target.code,
+                });
+                return false;
+            }
+        }
+        const has_plural = for (entries) |*entry| {
+            if (entry.source.plural != null and !is_empty(entry)) break true;
+        } else false;
+        const field = po.header_field(fields, "Plural-Forms") orelse return true;
+        if (!has_plural) return true;
+        const found = po_plurals.order_of(field, target.language) catch {
+            const text = "'Plural-Forms' isn't 'nplurals=N; plural=EXPRESSION;' for each number";
+            try reader.add(faults, header, text, .{});
+            return false;
+        };
+        switch (found) {
+            .order => |order| reader.order = order,
+            .missing => |category| {
+                try reader.add(faults, header, "'Plural-Forms' has no form of its own for " ++
+                    "'{t}', which the language has: keep the header of the export", .{category});
+                return false;
+            },
+        }
+        return true;
+    }
+
+    fn read_entry(reader: *Reader, entry: *const Entry) Allocator.Error!void {
+        assert(!entry.is_header());
+        // Not done: the catalog keeps what it had.
+        if (is_empty(entry)) return;
+        if (entry.is_fuzzy()) {
+            reader.reading.fuzzy += 1;
+            return;
+        }
+        const faults = &reader.faults;
+        const context = entry.source.context orelse {
+            return reader.add(faults, entry, "no line ID: 'msgctxt' has it", .{});
+        };
+        const place = try reader.place_of(context) orelse {
+            if (reader.is_own or reader.is_gone(context)) {
+                reader.reading.gone += 1;
+                return;
+            }
+            return reader.add(faults, entry, "the story has no such line", .{});
+        };
+        if (reader.translations[place] != null) {
+            return reader.add(faults, entry, "a second translation of the line", .{});
+        }
+        const translation = try reader.translation_of(entry, place);
+        for (translation.forms, 0..) |form, index| {
+            if (form.len > 0) continue;
+            return reader.add(faults, entry, "msgstr[{d}] is empty", .{index});
+        }
+        reader.translations[place] = translation;
+        const units = reader.story.texts.units;
+        if (place >= units.list.len) {
+            const fault = translated_text.fault_of_item(translation.forms[0]) orelse return;
+            return reader.refuse(place, fault);
+        }
+        const checked = try translated_text.check(reader.arena, .{
+            .source = units.linked.source_language(),
+            .target = reader.story.target.language,
+        }, &units.list[place], &.{
+            .forms = translation.forms,
+            .is_plural = entry.source.plural != null,
+        });
+        switch (checked) {
+            .fault => |fault| try reader.refuse(place, fault),
+            .line => |maybe_text| if (maybe_text) |text| {
+                try reader.lines.append(reader.arena, .{ .unit = place, .text = text });
+            },
+        }
+    }
+
+    /// The place of the text that `context` names, or null.
+    fn place_of(reader: *Reader, context: []const u8) Allocator.Error!?u32 {
+        if (reader.places.count() == 0) {
+            for (reader.templates, 0..) |*template, place| {
+                try reader.places.put(reader.arena, template.source.context.?, @intCast(place));
+            }
+        }
+        return reader.places.get(context);
+    }
+
+    /// Whether `context` was one of the story's: no line gets an ID that was another's.
+    fn is_gone(reader: *const Reader, context: []const u8) bool {
+        if (std.mem.startsWith(u8, context, "item.")) return true;
+        for (reader.story.lock.lines) |*line| {
+            if (std.mem.eql(u8, line.id.text(), context)) return line.state == .retired;
+        }
+        return false;
+    }
+
+    /// The translation that `entry` is of the text at `place`. A form it doesn't have is
+    /// empty.
+    fn translation_of(
+        reader: *const Reader,
+        entry: *const Entry,
+        place: u32,
+    ) Allocator.Error!Translation {
+        assert(place < reader.templates.len);
+        const lines = reader.story.texts.lines;
+        const line = if (place < lines.len) lines[place] else null;
+        const template = &reader.templates[place];
+        // A tool may leave out the comment that says it.
+        const fingerprint = catalog.fingerprint_of(entry) orelse
+            if (has_same_text(entry, template)) if (line) |own| own.fingerprint else null else null;
+        const forms = if (entry.source.plural == null) entry.forms else forms: {
+            const forms = try reader.arena.alloc([]const u8, reader.order.count);
+            for (forms, reader.order.list()) |*form, own| {
+                form.* = if (own < entry.forms.len) entry.forms[own] else "";
+            }
+            break :forms forms;
+        };
+        return .{
+            .entry = entry,
+            .forms = forms,
+            .fingerprint = fingerprint,
+            .is_stale = if (line) |own|
+                !catalog.is_current(own, fingerprint)
+            else
+                !has_same_text(entry, template),
+        };
+    }
+
+    /// Leaves out the translation of the text at `place`, which breaks a rule.
+    fn refuse(reader: *Reader, place: u32, fault: []const u8) Allocator.Error!void {
+        assert(fault.len > 0);
+        const translation = reader.translations[place].?;
+        if (reader.is_own and translation.is_stale) {
+            const format = "the old translation no longer fits: {s}";
+            try reader.add(&reader.notes, translation.entry, format, .{fault});
+        } else {
+            try reader.add(&reader.faults, translation.entry, "{s}", .{fault});
+        }
+        reader.translations[place] = null;
+    }
+
+    /// Checks the lines' code, in the story.
+    fn check_lines(reader: *Reader, gpa: Allocator) Allocator.Error!void {
+        const story = reader.story;
+        const texts = reader.lines.items;
+        try translated_story.check(gpa, reader.arena, story.files, story.texts.units, texts);
+        for (texts) |*text| {
+            const translation = reader.translations[text.unit].?;
+            for (text.dropped) |code| {
+                const format = "'{{{s}}}' of the text isn't in the translation";
+                try reader.add(&reader.notes, translation.entry, format, .{code});
+            }
+            if (text.fault) |fault| try reader.refuse(text.unit, fault);
+        }
+    }
+};
+
+/// Whether nothing is translated.
+fn is_empty(entry: *const Entry) bool {
+    return for (entry.forms) |form| {
+        if (form.len > 0) break false;
+    } else true;
+}
+
+fn has_same_text(left: *const Entry, right: *const Entry) bool {
+    if (!std.mem.eql(u8, left.source.text, right.source.text)) return false;
+    const plural = left.source.plural orelse return right.source.plural == null;
+    return std.mem.eql(u8, plural, right.source.plural orelse return false);
+}
+
+/// Whether two codes name one language, whatever its region, as tools write them: `de-AT`.
+fn is_same_language(left: []const u8, right: []const u8) bool {
+    const left_end = std.mem.indexOfAny(u8, left, "_-@") orelse left.len;
+    const right_end = std.mem.indexOfAny(u8, right, "_-@") orelse right.len;
+    return std.ascii.eqlIgnoreCase(left[0..left_end], right[0..right_end]);
+}
+
+pub const Merged = struct {
+    /// The language's own catalog.
+    entries: []const Entry,
+    /// The translations it didn't have, or had other than this.
+    taken: u32 = 0,
+    /// Those it had already.
+    same: u32 = 0,
+    /// Those of an older text than the one the catalog has a translation of.
+    older: u32 = 0,
+};
+
+/// The catalog of the language of `story` with the translations of `reading`; `own` is what
+/// its file has. A line that is gone from the story is gone from it.
+pub fn merge(
+    arena: Allocator,
+    story: *const Story,
+    own: []const Entry,
+    reading: *const Reading,
+) Allocator.Error!Merged {
+    const texts = story.texts;
+    assert(reading.translations.len == texts.count());
+    var before: std.StringHashMapUnmanaged(*const Entry) = .empty;
+    var own_header: ?*const Entry = null;
+    for (own) |*entry| {
+        if (entry.is_header()) own_header = entry;
+        const context = entry.source.context orelse continue;
+        if (!is_empty(entry)) try before.put(arena, context, entry);
+    }
+    var entries: std.ArrayList(Entry) = .empty;
+    const header = reading.header orelse own_header;
+    try entries.append(arena, try catalog.header(arena, texts, story.target, header));
+    var merged: Merged = .{ .entries = undefined };
+    const templates = (try catalog.template(arena, texts))[1..];
+    for (templates, reading.translations, 0..) |*template, *maybe_translation, place| {
+        const had = before.get(template.source.context.?);
+        const translation = if (maybe_translation.*) |*found| found else {
+            if (had) |entry| try entries.append(arena, entry.*);
+            continue;
+        };
+        if (had) |entry| {
+            const line = if (place < texts.lines.len) texts.lines[place] else null;
+            const is_good = catalog.is_done(line, entry);
+            const has_text = is_good or
+                (has_same_text(entry, translation.entry) and !entry.is_fuzzy());
+            if (has_text and has_same_forms(entry.forms, translation.forms)) {
+                var kept = entry.*;
+                kept.comments = translation.entry.comments;
+                try entries.append(arena, kept);
+                merged.same += 1;
+                continue;
+            }
+            if (is_good and translation.is_stale) {
+                try entries.append(arena, entry.*);
+                merged.older += 1;
+                continue;
+            }
+        }
+        try entries.append(arena, try entry_of(arena, translation));
+        merged.taken += 1;
+    }
+    merged.entries = entries.items;
+    assert(merged.entries.len <= templates.len + 1);
+    return merged;
+}
+
+/// What the catalog keeps of `translation`.
+fn entry_of(arena: Allocator, translation: *const Translation) Allocator.Error!Entry {
+    const source = translation.entry.source;
+    assert(translation.forms.len > 0);
+    var extracted: []const []const u8 = &.{};
+    // A plural's can't be worked out from its two texts.
+    if (source.plural != null) if (translation.fingerprint) |fingerprint| {
+        extracted = try arena.dupe([]const u8, &.{
+            try catalog_comments.fingerprint_text(arena, fingerprint),
+        });
+    };
+    return .{
+        .comments = translation.entry.comments,
+        .extracted = extracted,
+        .source = source,
+        .forms = translation.forms,
+    };
+}
+
+fn has_same_forms(left: []const []const u8, right: []const []const u8) bool {
+    if (left.len != right.len) return false;
+    for (left, right) |own, other| if (!std.mem.eql(u8, own, other)) return false;
+    return true;
+}
