@@ -310,9 +310,9 @@ issue 9656ed1e-c992-4ce2-8bf3-f74ded72e63f 24 7138722201
  comment 41e8b5d20dfe7182d394e5f98b9fc0db3fb98fa2 8187251318 5bad542c9153e7ff5839790e834daa1b 867d10b67247286759daf1e4be504fb1
 issue 9446b606-f4f5-4f83-a714-44ed1567dd63 25 7138723614
  title e54e7be0c89e47f2a1484c725e8f7168
- body a82d804a8695041fbfe5de17df79e819
+ body 30e93ad8d0143120dca3fa66d8d7a24d
  state open
- labels compiler runtime status:backlog
+ labels compiler runtime status:ready
  assignees
  milestone Translation
  header bc497212d5ced81d537a9e4f2d2eee6a
