@@ -1570,8 +1570,8 @@ issue 78810848-3b04-49b6-a83b-9e87030a66ba 145 7308217076
  comment c8705a68ac24dc378ea011d5b8ed070d8d6a23af 8127915743 ba64bd2b520cd9d1bc199f518bd54ff6 867d10b67247286759daf1e4be504fb1
 issue af771aa1-7247-48d2-8323-74a711a0f47a 146 7308217194
  title 22957a5d69ff5069bde7f1eae77db189
- body 009bfb663d9de5138ff2cfbd827b57cf
- state open
+ body 361b5dacfec0c05bbe9b00ee910059fe
+ state closed completed
  labels runtime status:in-progress
  assignees
  milestone card-game%20embedded%20path
