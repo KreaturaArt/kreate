@@ -31,6 +31,10 @@ pub const bindings = @import("bindings.zig");
 pub const Watcher = @import("watcher.zig").Watcher;
 pub const WatcherChange = @import("watcher.zig").Change;
 pub const WatcherError = @import("watcher.zig").Error;
+/// A dev build's console over a local socket (§11.3.8).
+pub const Console = @import("console_server.zig").Console;
+pub const ConsoleActed = @import("console_server.zig").Acted;
+pub const ConsoleError = @import("console_server.zig").Error;
 pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");
@@ -110,6 +114,8 @@ test {
     _ = @import("console_record.zig");
     _ = @import("console_test.zig");
     _ = @import("console_game_test.zig");
+    _ = @import("console_server.zig");
+    _ = @import("console_server_test.zig");
     _ = krtest_read;
     _ = krtest_check;
     _ = krtest_run;

@@ -25,24 +25,7 @@ const usage = "usage: kreate play [DIR] [--start PATH]\n";
 const prompt = "> ";
 /// The seeds a session draws one of: short, so it is easy to type again.
 const seeds_count = 1_000_000;
-
-const help =
-    \\  N                         pick the option N
-    \\  pick "TITLE"              pick the option with this title
-    \\  start PATH                start a run in an area
-    \\  send talk(P), near(P), enter(P), use(P, .item), happen(.item)
-    \\                            send an event
-    \\  resume                    end the use the run waits on
-    \\  set PATH = VALUE          set a variable, or what an extern function gives
-    \\  seen PATH                 mark an area, a cue or an option as played
-    \\  level PATH                load a level, or none without PATH
-    \\  data PATH "tests/FILE"    replace a data file
-    \\  seed N                    seed the random streams
-    \\  save, load                save the state, and load the last save
-    \\  save-test NAME            write the session as the story test tests/NAME.krtest
-    \\  quit                      leave
-    \\
-;
+const help_quit = "  quit                      leave\n";
 
 /// What to play, and from where.
 pub const Playing = struct {
@@ -174,10 +157,11 @@ fn run_session(
         if (!context.in_is_terminal) try out.print("{s}\n", .{typed});
         if (std.mem.eql(u8, typed, "quit")) return;
         if (std.mem.eql(u8, typed, "help")) {
-            try out.writeAll(help);
+            try out.writeAll(kreate.console.help);
+            try out.writeAll(help_quit);
             continue;
         }
-        _ = try console.run_line(pick_line(typed, &buffer));
+        _ = try console.run_line(typed);
     }
 }
 
@@ -208,13 +192,4 @@ fn read_line(context: *const Context) ?[]const u8 {
         },
     };
     return std.mem.trim(u8, line orelse return null, " \t\r");
-}
-
-/// `pick N` for a number alone, in `buffer`; any other line as it is.
-fn pick_line(typed: []const u8, buffer: []u8) []const u8 {
-    if (typed.len == 0 or typed.len > 10) return typed;
-    for (typed) |byte| {
-        if (!std.ascii.isDigit(byte)) return typed;
-    }
-    return std.fmt.bufPrint(buffer, "pick {s}", .{typed}) catch unreachable;
 }

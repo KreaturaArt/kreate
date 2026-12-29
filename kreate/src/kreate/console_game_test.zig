@@ -14,7 +14,7 @@ const Story = story_module.Story;
 const Value = runtime.values.Value;
 const Heap = runtime.values.Heap;
 
-const source =
+pub const source =
     \\enum Goods: .bun, .pie
     \\var chosen = .bun
     \\var tips = 0
@@ -55,13 +55,13 @@ const source =
 
 const no_heap: Heap = .{ .words = &.{} };
 
-const Game = struct {
+pub const Game = struct {
     gold: i32 = 5,
     story: *Story = undefined,
     /// Whether the routine `pay` sets a variable of the story.
     tips: bool = false,
 
-    fn host(game: *Game) host_module.Host {
+    pub fn host(game: *Game) host_module.Host {
         return .{
             .context = game,
             .binds_function = binds,
@@ -99,7 +99,7 @@ const Game = struct {
     }
 
     /// The game's own loop.
-    fn play(game: *Game) !void {
+    pub fn play(game: *Game) !void {
         const story = game.story;
         for (0..16) |_| {
             const run = &story.run;
@@ -170,6 +170,7 @@ test "§11.3.8: a game plays, and the console shows and saves what both do" {
     bench.game.gold = 9;
     try bench.type_line("pick 1");
     try bench.type_line("set gold = 3");
+    try bench.type_line("data goods \"tests/dear.ziggy\"");
     try bench.type_line("set chosen = .pie");
     try bench.type_line("resume");
     try story.pick(0);
@@ -197,6 +198,8 @@ test "§11.3.8: a game plays, and the console shows and saves what both do" {
         \\wait choose()
         \\> set gold = 3
         \\the game gives 'gold'
+        \\> data goods "tests/dear.ziggy"
+        \\the game holds its data: save the file, and it reloads
         \\> set chosen = .pie
         \\wait choose()
         \\> resume

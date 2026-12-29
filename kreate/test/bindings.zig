@@ -167,3 +167,64 @@ test "card-game's core sends typed moments and hears typed outcomes" {
         try story.stop();
     }
 }
+
+test "§11.3.8: a writer types into the console of card-game's running core" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const io = testing.io;
+    const linked = try load_embedded(arena, cardgame);
+    var game: Game = .{};
+    const bound = &game.story;
+    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+    const story = &bound.story;
+    var console: kreate.Console = try .init(testing.allocator, io, story, .{
+        .directory = temporary.dir,
+        .path = ".",
+    });
+    defer console.deinit();
+
+    const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(console.port()) };
+    const stream = try address.connect(io, .{ .mode = .stream });
+    defer stream.close(io);
+    var writer = stream.writer(io, &.{});
+    try writer.interface.writeAll("start map.ferry\n1\nresume\nsave-test ferry\nquit\n");
+    var text: [16 * 1024]u8 = undefined;
+    var ended: std.atomic.Value(bool) = .init(false);
+    var reading = try io.concurrent(read_all, .{ io, stream, &text, &ended });
+    defer _ = reading.cancel(io);
+    for (0..10_000) |_| {
+        if (ended.load(.acquire)) break;
+        if (console.poll() == .step) _ = try story.step();
+        try io.sleep(.fromMilliseconds(1), .awake);
+    } else return error.TestTimedOut;
+    try testing.expectEqual(.pay_ferryman, game.applied.?);
+    try testing.expectEqual(2, game.gold);
+    try testing.expectEqualStrings(
+        \\kreate: the console of '.', 'help' lists the commands
+        \\ok
+        \\| A ferryman waits at a black river, his lantern hung from the prow.
+        \\  1 "Pay the ferryman (10 gold)"
+        \\  2 "Swim across (lose 1 candle)"
+        \\ok
+        \\wait apply(.pay_ferryman)
+        \\ok
+        \\| He rows without a word.
+        \\ended
+        \\saved tests/ferry.krtest
+        \\
+    , text[0..reading.await(io)]);
+}
+
+fn read_all(
+    io: std.Io,
+    stream: std.Io.net.Stream,
+    text: []u8,
+    ended: *std.atomic.Value(bool),
+) usize {
+    defer ended.store(true, .release);
+    var reader = stream.reader(io, &.{});
+    return reader.interface.readSliceShort(text) catch 0;
+}

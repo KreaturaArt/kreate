@@ -2080,6 +2080,32 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       the same run again, reload included.
 8. **The console.** A dev build may open the console of §11.4.3 over a local socket, so a
    writer sends moments, sets variables and records a test while the real core plays.
+   `kreate.Console` listens with TCP on 127.0.0.1 alone, on a port the core names or a free
+   one, and speaks plain lines of UTF-8 both ways: any tool is its client
+   (`nc 127.0.0.1 PORT`), and kreate brings none.
+   1. **The core plays.** It polls the console once a frame between two steps, as it polls the
+      watcher. A poll never waits, runs one typed line at most, and says how the core goes on:
+      `step` after a line that started or moved a run, `barked`, `changed` when a variable, the
+      level or the waiting menu may be another, else `nothing`. A line typed while a run plays
+      waits until the run waits for a pick or a `resume`, or ends.
+   2. **What it shows.** The story reports to an optional observer in it, which the console is:
+      every step's lines, calls and menus, and what the core itself does, as `game: send talk(pip)`.
+      The core calls the story as it does without a console. Its extern functions answer, so
+      `set F = V` is refused for them, and so is `data`: a saved data file reloads (rule 7), and
+      the core decodes it again. The observer stays over a reload; a new story is given to
+      `attach`.
+   3. **What it saves.** `save-test` writes what both did: the core's own events and picks as
+      commands, what its extern functions gave as `set` lines, and what it did within a step,
+      which a test can't do there, as a comment. The test is played at once on a story of its
+      own, and the console says which of its lines fail as it stands. A session in which the core
+      loaded a save isn't written.
+   4. **Who may type.** One client is served at a time and a second one is told so. A web page can
+      make a browser connect to 127.0.0.1, so a connection whose first line is no console
+      command, as an HTTP request's isn't, is closed and nothing of it runs. A line
+      longer than a story test's, or one the connection ended within, never runs. A client that
+      doesn't read is dropped, so it never holds the core up.
+
+   A release build that doesn't name `kreate.Console` compiles none of it.
 
 ### 11.4 The command line
 
@@ -2115,9 +2141,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    and a menu as its options with the number `pick` takes. The commands that check are a test's
    alone. A line that is refused says why, and the story plays on. `save-test NAME` writes the
    commands typed since the last fresh state, with an `expect` line for every printed line, menu
-   and host call, as `tests/NAME.krtest`, which passes. A refused command isn't written, a pick by
-   number is written with its title, and a test that is there already stays. A session whose story
-   met an error isn't saved: a test fails at one. In `kreate play` extern functions give their fallbacks
+   and host call, as `tests/NAME.krtest`, which passes (in a dev build it may not, §11.3.8.3).
+   A refused command isn't written, a pick by number is written with its title, and a test that is
+   there already stays. A session whose story met an error isn't saved: a test fails at one. In `kreate play` extern functions give their fallbacks
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
    them.
 
@@ -3132,6 +3158,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     binds is refused where the host is known, in the Zig build, by strict bindings (§11.3.3), as
     `kreate build` never sees a host. `kreate build --strict` alone refuses what the story's own
     files show: event areas in no table (§11.4.1).
+57. Decided on 2026-12-29 by the maintainer, while building the dev build's console: the story
+    reports to an optional observer in it (§11.3.8.2), and the core keeps stepping. A console that
+    wrapped the story's calls would miss every call the core makes past it, and a console that
+    stepped the story itself would take the core's loop away.
 
 ---
 

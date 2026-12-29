@@ -223,6 +223,45 @@ refused, and the core tries again after the step that follows `resume`. A story 
 another card, outcome or hook than the core was built with is refused too
 (`error.BindingsDiffer`), and the old story plays on: that takes a new build.
 
+A dev build also opens a console, so a writer plays the real game from a terminal
+(§11.3.8). `kreate.Console` listens on 127.0.0.1 only, and the core polls it once a frame
+between two steps, beside the watcher:
+
+```zig
+// At startup. Port 0 takes a free one, which console.port() gives to print.
+game.console = try .init(allocator, io, &game.story.story, .{
+    .port = 4747,
+    .directory = std.Io.Dir.cwd(),
+    .path = "story",
+});
+
+// Once a frame. The console never steps the story: the core goes on as after its own calls.
+switch (game.console.poll()) {
+    .nothing => {},
+    .step => game.play_story(), // as after a pick
+    .barked => game.show_bark(),
+    .changed => game.show_menu_again(),
+}
+```
+
+A writer connects with `nc 127.0.0.1 4747`. The core answers the externs and pays the
+ferryman for real:
+
+```
+kreate: the console of 'story', 'help' lists the commands
+start map.ferry
+ok
+| A ferryman waits at a black river, his lantern hung from the prow.
+  1 "Pay the ferryman (10 gold)"
+  2 "Swim across (lose 1 candle)"
+1
+ok
+wait apply(.pay_ferryman)
+```
+
+What the core does itself is shown too, as `game: pick "Swim across (lose 1 candle)"`, and
+`save-test ferry` writes all of it as a story test, with the core's answers as `set` lines.
+
 A release build compiles the watcher, `kreate.link` and reload out and embeds `kreate.addStory`'s
 output instead. That is byte for byte what `kreate.link` gives a dev build, and the
 package's tests check equal state hashes after the same picks for every sample

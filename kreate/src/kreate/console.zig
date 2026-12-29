@@ -39,6 +39,33 @@ const test_name_bytes_max = 64;
 /// What a command says went wrong, at most.
 const messages_bytes_max = 16 * 1024;
 
+/// The commands, as `help` lists them.
+pub const help =
+    \\  N                         pick the option N
+    \\  pick "TITLE"              pick the option with this title
+    \\  start PATH                start a run in an area
+    \\  send talk(P), near(P), enter(P), use(P, .item), happen(.item)
+    \\                            send an event
+    \\  resume                    end the use the run waits on
+    \\  set PATH = VALUE          set a variable, or what an extern function gives
+    \\  seen PATH                 mark an area, a cue or an option as played
+    \\  level PATH                load a level, or none without PATH
+    \\  data PATH "tests/FILE"    replace a data file
+    \\  seed N                    seed the random streams
+    \\  save, load                save the state, and load the last save
+    \\  save-test NAME            write the session as the story test tests/NAME.krtest
+    \\
+;
+
+/// Whether `line` is the number of an option alone, which picks it.
+pub fn is_number(line: []const u8) bool {
+    if (line.len == 0 or line.len > 10) return false;
+    for (line) |byte| {
+        if (!std.ascii.isDigit(byte)) return false;
+    }
+    return true;
+}
+
 /// Who answers the story's externs and plays its steps.
 pub const Plays = enum { console, game };
 
@@ -135,7 +162,12 @@ pub const Console = struct {
         if (test_name(trimmed)) |name| return console.save_test(name);
         const script = &console.script;
         const mark = krtest_read.mark_of(script);
-        const action = krtest_read.read_one(script, trimmed) orelse {
+        var buffer: [32]u8 = undefined;
+        const command = if (is_number(trimmed))
+            std.fmt.bufPrint(&buffer, "pick {s}", .{trimmed}) catch unreachable
+        else
+            trimmed;
+        const action = krtest_read.read_one(script, command) orelse {
             krtest_read.release(script, mark);
             for (script.failures()) |failure| {
                 try console.out.print("column {d}: {s}\n", .{ failure.column, failure.message });
@@ -154,11 +186,16 @@ pub const Console = struct {
             try console.out.print("the game gives '{s}'\n", .{action.set.path});
             return .refused;
         }
+        if (action == .data and console.plays == .game) {
+            // The game keeps its own values of its data, which only it can replace.
+            try console.out.writeAll("the game holds its data: save the file, and it reloads\n");
+            return .refused;
+        }
         if (!console.checks(action)) {
             try console.write_messages();
             return .refused;
         }
-        return console.run_action(action, trimmed);
+        return console.run_action(action, command);
     }
 
     fn run_action(console: *Console, action: Action, line: []const u8) Writer.Error!Did {
@@ -567,7 +604,7 @@ pub const Console = struct {
     }
 
     /// The use or the menu that waits, offered anew.
-    fn write_waiting(console: *Console) Writer.Error!void {
+    pub fn write_waiting(console: *Console) Writer.Error!void {
         const story = console.runner.story;
         if (story.waiting_use()) |use| {
             const out = console.out;

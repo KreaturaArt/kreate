@@ -370,23 +370,31 @@ fn read_command(script: *Script, line: u32, text: []const u8) void {
     script.commands_count += 1;
 }
 
+/// The commands that act.
+const Verb = enum {
+    seed,
+    level,
+    start,
+    send,
+    set,
+    seen,
+    @"resume",
+    language,
+    data,
+    pick,
+    save,
+    load,
+};
+
+/// Whether `line` begins as a command that acts does, whatever follows.
+pub fn names_command(line: []const u8) bool {
+    var cursor: Cursor = .{ .script = undefined, .text = line };
+    return std.meta.stringToEnum(Verb, cursor.word()) != null;
+}
+
 fn read_action(cursor: *Cursor) Failure!Action {
     const verb = cursor.word();
     if (std.mem.eql(u8, verb, "expect")) return read_expect(cursor);
-    const Verb = enum {
-        seed,
-        level,
-        start,
-        send,
-        set,
-        seen,
-        @"resume",
-        language,
-        data,
-        pick,
-        save,
-        load,
-    };
     const known = std.meta.stringToEnum(Verb, verb) orelse {
         cursor.position = 0;
         return cursor.fail("no such command: the commands are in spec §11.2");
