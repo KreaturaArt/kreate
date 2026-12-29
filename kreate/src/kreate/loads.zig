@@ -499,7 +499,7 @@ fn read_data(loader: *Loader, heap: ?*Heap) Error!?Value {
         }
     }
     for (0..steps) |_| {
-        const kind = std.enums.fromInt(saves.DataStepKind, try reader.byte()) orelse
+        const kind = std.enums.fromInt(compiler.story_node_paths.StepKind, try reader.byte()) orelse
             return error.SaveInvalid;
         switch (kind) {
             .field, .entry => {
@@ -721,7 +721,7 @@ fn wait_in_frames(
 }
 
 /// Nothing waits: the next step plays the area's next playable cue (§8.11.3).
-fn drop_frames(story: *Story) void {
+pub fn drop_frames(story: *Story) void {
     const run = &story.run;
     run.frames_count = 0;
     run.menu_cue = none;
@@ -928,7 +928,7 @@ fn cue_place(story: *const Story, area: u32, name: []const u8) ?u32 {
 
 /// Each variable of a visited area that holds no value takes its starting value, worked
 /// out in its area (§4.2.5): one the save lacks, or whose value was dropped.
-fn start_area_values(story: *Story) void {
+pub fn start_area_values(story: *Story) void {
     const state = &story.state;
     const area_before = state.area;
     defer state.area = area_before;

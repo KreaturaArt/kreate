@@ -215,7 +215,7 @@ pub fn answer_queue(story: *Story) Error!void {
     const run = &story.run;
     assert(!story.state.running);
     var answered: u32 = 0;
-    defer drop_queued(story, answered);
+    defer drop_queued(story, 0, answered);
     while (answered < run.queue_count and !story.state.running) {
         const queued = run.queue[answered];
         answered += 1;
@@ -231,46 +231,53 @@ pub fn answer_queue(story: *Story) Error!void {
     }
 }
 
-/// The first `count` events of the queue dropped, the rest moved to its start.
-fn drop_queued(story: *Story, count: u32) void {
+/// `count` events of the queue dropped, from the one at `at`, the rest moved up.
+pub fn drop_queued(story: *Story, at: u32, count: u32) void {
     const run = &story.run;
-    assert(count <= run.queue_count);
+    assert(at + count <= run.queue_count);
     if (count == 0) return;
-    const rest = run.queue[count..run.queue_count];
+    const rest = run.queue[at + count .. run.queue_count];
+    const settings_to = run.queue[at].settings.start;
+    const words_to = run.queue[at].words.start;
     run.queue_count -= count;
     if (rest.len == 0) {
-        run.queue_heap.top = 0;
+        run.queue_heap.top = words_to;
         return;
     }
     const settings_from = rest[0].settings.start;
     const words_from = rest[0].words.start;
-    const settings_end = end_of(rest[rest.len - 1].settings);
-    const words_end = run.queue_heap.top;
+    const settings_count = end_of(rest[rest.len - 1].settings) - settings_from;
+    const words_count = run.queue_heap.top - words_from;
+    const settings = run.queue_settings;
+    const words = run.queue_heap.words;
     std.mem.copyForwards(
         EventSetting,
-        run.queue_settings[0 .. settings_end - settings_from],
-        run.queue_settings[settings_from..settings_end],
+        settings[settings_to..][0..settings_count],
+        settings[settings_from..][0..settings_count],
     );
     std.mem.copyForwards(
         u64,
-        run.queue_heap.words[0 .. words_end - words_from],
-        run.queue_heap.words[words_from..words_end],
+        words[words_to..][0..words_count],
+        words[words_from..][0..words_count],
     );
-    for (run.queue_settings[0 .. settings_end - settings_from]) |*setting| {
-        setting.value = setting.value.relocate(words_from, 0);
+    for (settings[settings_to..][0..settings_count]) |*setting| {
+        setting.value = setting.value.relocate(words_from, words_to);
     }
-    for (rest, run.queue[0..rest.len]) |queued, *moved| {
+    for (rest, run.queue[at..][0..rest.len]) |queued, *moved| {
         moved.* = .{
             .event = queued.event,
             .settings = .{
-                .start = queued.settings.start - settings_from,
+                .start = queued.settings.start - settings_from + settings_to,
                 .count = queued.settings.count,
             },
-            .words = .{ .start = queued.words.start - words_from, .count = queued.words.count },
+            .words = .{
+                .start = queued.words.start - words_from + words_to,
+                .count = queued.words.count,
+            },
             .sender = queued.sender,
         };
     }
-    run.queue_heap.top = words_end - words_from;
+    run.queue_heap.top = words_to + words_count;
 }
 
 fn end_of(range: Range) u32 {

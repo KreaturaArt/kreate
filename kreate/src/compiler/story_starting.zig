@@ -95,7 +95,10 @@ pub fn memory_bytes(tree: *const Tree) u64 {
 pub const Env = struct {
     linked: *const Linked,
     tree: *const Tree,
-    documents: *const Documents,
+    /// The documents as they ship, but for those the host replaced (§3.6.9).
+    documents: Documents,
+    /// Whether one is replaced: then a path is followed anew, as its shipped end is stale.
+    replaced: bool = false,
     buffers: Buffers,
     enums_table: values.Enums,
 
@@ -111,7 +114,7 @@ pub const Env = struct {
         return .{
             .linked = linked,
             .tree = tree,
-            .documents = &linked.documents,
+            .documents = linked.documents,
             .buffers = buffers,
             .enums_table = .{
                 .item_starts = buffers.item_starts,
@@ -147,6 +150,7 @@ pub const Env = struct {
                     .data_file, .item => {},
                     else => unreachable,
                 }
+                if (env.replaced) return .{ .value = try env.follow(&path, heap) };
                 // A data file's or an item's path was followed in the shipped document.
                 const end = path.end;
                 assert(end.data_file != none and end.node != no_node);
@@ -163,6 +167,21 @@ pub const Env = struct {
             },
             else => unreachable,
         }
+    }
+
+    /// The value at the end of a data file's or an item's path in the documents as they are:
+    /// a replacement may lack an entry, or hold another item to step through.
+    fn follow(env: *const Env, path: *const story_linked.Path, heap: *Heap) Error!Value {
+        assert(env.replaced);
+        var value = switch (path.start.kind) {
+            .data_file => try env.data_file_value(path.start.index, heap),
+            .item => try env.item_value(path.start.index, heap),
+            else => unreachable,
+        };
+        for (env.linked.path_steps[path.steps.start..][0..path.steps.count]) |step_name| {
+            value = try env.step(value, env.linked.strings.get(step_name), heap);
+        }
+        return value;
     }
 
     /// A typed parameter's path past its name: its item's entry, then each field.

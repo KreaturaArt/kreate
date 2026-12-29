@@ -538,16 +538,27 @@ an item reads its own entry (rule 2).
    card's voice.
 9. **Host replacement.** Between steps, or while the story idles, the host may replace a data
    file with `set_data(path, bytes)` (§11.1): a balance patch, a mod, the rules of a daily
-   attempt. The new document is checked against the file's schema; a document that fails is
+   attempt. The new document is checked against the file's schema, its items and its paths for
+   the host (rule 8) against the story; a document that fails is
    refused and the old one stays. A replacement of a map marked `kreate: enum NAME` must have
    the same keys, in any order, and a map whose shipped keys cover an enum must still cover
-   it (rule 2); otherwise it is refused, as items are fixed at link time. A replacement is
-   configuration, not state (§8.1): saves don't hold it, and after a load the host supplies it
-   again. Schemas are never replaced. A
-   replacement may bring its own catalogs, one per language
-   (`set_data(path, bytes, catalogs)`, §11.1.9), made by `kreate lines --mod DIR` (§10.2.8);
-   without one, a marked field whose replacement text differs from the shipped one prints
-   untranslated.
+   it (rule 2), wherever the replacement has that map; otherwise it is refused, as items are fixed
+   at link time. A path to anything else the replacement lacks, such as the entry of another map,
+   is a run-time error where it is read (§13.3.7).
+
+   A replacement is configuration, not state (§8.1): saves don't hold it, a load leaves the story's own in place,
+   and a new story has none until the host supplies it. Schemas are never replaced.
+
+   A data value that the state holds (`top = @field(cards.pile, 0)`) stands for its path, as in a
+   save, and reads the replacement from then on. If the replacement has nothing at that path, the
+   value goes as a load drops it (§8.11): a variable takes its starting value, worked out on the new
+   data, a waiting use with such an argument is dropped with the asks around it, and so is a queued
+   event with such a setting. `set_data` returns what it dropped. If the starting value of a
+   folder's or a character's variable can't be worked out then, the replacement is refused.
+
+   A replacement may bring its own catalogs, one per language (`set_data(path, bytes, catalogs)`,
+   §11.1.9), made by `kreate lines --mod DIR` (§10.2.8); without one, a marked field whose
+   replacement text differs from the shipped one prints untranslated.
 10. **Editors.** kreate's language server serves `.ziggy` and `.ziggy-schema` files as well
     as `.krt` files, and forwards plain Ziggy requests (formatting, schema completion) to
     Ziggy's own server, so an editor runs one server per story. It completes the kind after
@@ -647,7 +658,8 @@ function start_price = base_price(.saffron) * 2
    depth limit (§13.1). Going over is a run-time error (§13.3), since data may change what a
    starting value works out.
 4. A starting value reads the data in place when the state is made: a data file the host
-   replaces later (§3.6.9) changes no variable.
+   replaces later (§3.6.9) changes no variable, but one that holds a data value the replacement
+   lacks.
 5. An area's variables are worked out at each visit's start instead, and may read anything
    (§4.1.3).
 6. kreate has no constants. A name whose value never changes is a function without inputs
@@ -1864,8 +1876,13 @@ diagnostic can always quote it.
    before any run.
 8. **Language.** `set_language(code)` between steps (§10.5).
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
-   idle, checked against its schema (§3.6.9), with optional catalogs for its text; it returns
-   whether the document was taken. `clear_data(path)` goes back to the shipped file. Data is
+   idle, checked against its schema (§3.6.9), with optional catalogs for its text; it says
+   whether the document was taken and, if not, where it fails and why, and it returns what it
+   dropped (§3.6.9). `clear_data(path)` goes back to the shipped file, and returns the same. Both
+   are refused between a `pick` or `resume` and its step. A menu that waits is collected again
+   (§8.8.7). In Zig the host gives the memory, `data_memory_bytes(bytes.len)` long, which holds the
+   replacement until the file is replaced again or cleared:
+   `set_data(path, bytes, memory, &diagnostic, &lost)`. Data is
    read by path as variables are, and a marked field reads in the current language:
    `get_value("cards.moth.name")` gives the German name while German is set, and
    `plural_of(n, "cards.hare.plural")` gives the form for `n`. So the game's UI shows the same
@@ -3074,6 +3091,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 53. Decided on 2026-12-29 by the maintainer, before writing the actor events: a level's folders
     together have one `on` line per event and key, and the story one per event and key of a prop
     (§4.11.3). Of two only one could ever answer, so the second is a link error.
+54. Decided on 2026-12-29 by the maintainer, before writing `set_data`: a variable that holds a data
+    value whose path a replacement lacks takes its starting value, and `set_data` reports it, as a
+    load does for data that is gone (§3.6.9). Refusing the replacement would make it depend on where
+    the player is, and keeping the lost value would need a way to save it.
 
 ---
 

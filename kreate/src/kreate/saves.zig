@@ -28,6 +28,7 @@ const CodeRange = compiler.unit.unit_tables.CodeRange;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
 const Document = kreate_data.document.Document;
+const story_node_paths = compiler.story_node_paths;
 const state_keys = compiler.story_state_keys;
 const Entry = state_keys.Entry;
 const Writer = std.Io.Writer;
@@ -437,13 +438,14 @@ fn write_data_path(story: *const Story, node: values.Node, writer: *Writer) Writ
     write_data_file_path(&linked.tree, node.data_file, &discarding.writer) catch unreachable;
     try write_u32(writer, @intCast(discarding.fullCount()));
     try write_data_file_path(&linked.tree, node.data_file, writer);
-    const document = &linked.documents.reads[node.data_file].?.document;
-    var steps: [limits.data_nesting_max]DataStep = undefined;
+    const document = &story.starting.documents.reads[node.data_file].?.document;
+    var steps: [limits.data_nesting_max]story_node_paths.Step = undefined;
     var count: u32 = 0;
     var at: u32 = Document.root;
     while (at != node.node) {
         assert(count < steps.len);
-        steps[count] = data_step(document, at, node.node);
+        // A data value never stands in a union: a union's value is an item.
+        steps[count] = story_node_paths.step_toward(document, at, node.node).?;
         at = steps[count].value;
         count += 1;
     }
@@ -474,45 +476,6 @@ pub fn write_data_file_path(tree: *const Tree, data_file: u32, writer: *Writer) 
     const file = tree.data_files[data_file];
     try write_folders(tree, file.folder, writer);
     try writer.writeAll(tree.strings.get(file.name));
-}
-
-/// A step into a data value: a struct's field, a map's entry or an array's element.
-pub const DataStepKind = enum(u8) { field, entry, element };
-
-const DataStep = struct {
-    kind: DataStepKind,
-    /// The field, entry or element node, its place among its container's children, and
-    /// the value it steps to.
-    child: u32,
-    place: u32,
-    value: u32,
-};
-
-/// The step from the node at `at` toward `target`, below it: a node's children follow it,
-/// each child's own nodes before the next child, so it is the last child at or before
-/// `target`. A data value never stands in a union: a union's value is an item.
-fn data_step(document: *const Document, at: u32, target: u32) DataStep {
-    assert(at < target);
-    const found = document.node(at);
-    assert(found.tag.is_container());
-    var child = found.first_child;
-    var chosen: u32 = none;
-    var place: u32 = 0;
-    for (0..found.child_count) |index| {
-        if (child > target) break;
-        chosen = child;
-        place = @intCast(index);
-        child = document.node(child).next_sibling;
-    }
-    assert(chosen != none);
-    const kind: DataStepKind = switch (found.tag) {
-        .@"struct" => .field,
-        .map => .entry,
-        .array => .element,
-        else => unreachable,
-    };
-    const value = if (kind == .element) chosen else document.value(chosen);
-    return .{ .kind = kind, .child = chosen, .place = place, .value = value };
 }
 
 /// The names of `folder` and the folders above it, the root's excepted, each with a `.`.

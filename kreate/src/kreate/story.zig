@@ -11,6 +11,7 @@ const core = @import("core");
 const limits = core.limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
+const kreate_data = @import("kreate_data");
 const state_module = @import("state.zig");
 const places_module = @import("places.zig");
 const streams = @import("streams.zig");
@@ -22,6 +23,7 @@ const resets = @import("resets.zig");
 const saves = @import("saves.zig");
 const loads = @import("loads.zig");
 const reloads = @import("reloads.zig");
+const replacements = @import("replacements.zig");
 
 const values = runtime.values;
 const evaluate = runtime.evaluate;
@@ -31,6 +33,7 @@ const Linked = compiler.story_linked.Linked;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
 const StartingEnv = compiler.story_starting.Env;
+const DataRead = compiler.story_data.Read;
 const State = state_module.State;
 const Places = places_module.Places;
 const Path = places_module.Path;
@@ -61,6 +64,9 @@ pub const Story = struct {
     linked: *const Linked,
     /// What a starting value reads: data, items, enums and functions, never the state.
     starting: StartingEnv,
+    /// Each data file's document as it ships or as the host replaced it (§3.6.9), which
+    /// `starting` reads: not state (§8.1).
+    documents: []?DataRead,
     state: State,
     places: Places,
     host: Host,
@@ -84,6 +90,7 @@ pub const Story = struct {
     pub fn memory_bytes(linked: *const Linked) u64 {
         var carver: Carver = .counting_only;
         _ = carver.take_aligned_bytes(compiler.story_starting.memory_bytes(&linked.tree));
+        _ = carver.take(?DataRead, linked.documents.reads.len);
         _ = State.carve(&carver, linked);
         _ = Places.carve(&carver, linked);
         _ = carver.take(bool, linked.tables.functions.len);
@@ -107,10 +114,14 @@ pub const Story = struct {
         var carver: Carver = .init(memory);
         const starting_bytes = compiler.story_starting.memory_bytes(&linked.tree);
         const starting_memory = carver.take_aligned_bytes(starting_bytes);
-        const starting: StartingEnv = .init(linked, starting_memory);
+        var starting: StartingEnv = .init(linked, starting_memory);
+        const documents = carver.take(?DataRead, linked.documents.reads.len);
+        @memcpy(documents, linked.documents.reads);
+        starting.documents.reads = documents;
         var story: Story = .{
             .linked = linked,
             .starting = starting,
+            .documents = documents,
             .state = .carve(&carver, linked),
             .places = .carve(&carver, linked),
             .host = host,
@@ -291,6 +302,59 @@ pub const Story = struct {
         return reloads.reload(story, linked, memory, dropped);
     }
 
+    pub const DataError = replacements.Error;
+    pub const Lost = replacements.Lost;
+    pub const Replaced = replacements.Replaced;
+
+    /// The bytes of memory `set_data` needs for a document of `bytes` bytes.
+    pub fn data_memory_bytes(bytes: u64) u64 {
+        return replacements.memory_bytes(bytes);
+    }
+
+    /// Puts the document `bytes` in the place of the data file at `path`, `cards` or
+    /// `map.events`, between steps or while the story idles (§3.6.9, §11.1.9). It is copied
+    /// into `memory`, `data_memory_bytes(bytes.len)` long, the host's again once the file is
+    /// replaced again or cleared; until then it stays, and no save holds it. A document that
+    /// breaks its schema or the story is refused, as `diagnostic` says, and the one before
+    /// stays. A variable that held data the new document lacks takes its starting value, and
+    /// `lost` takes the first of what was dropped so.
+    pub fn set_data(
+        story: *Story,
+        path: []const u8,
+        bytes: []const u8,
+        memory: []align(alignment_max) u8,
+        diagnostic: *kreate_data.Diagnostic,
+        lost: []Lost,
+    ) DataError!Replaced {
+        return replacements.set(story, path, bytes, memory, diagnostic, lost);
+    }
+
+    /// Goes back to the shipped document of the data file at `path`, if it is replaced.
+    pub fn clear_data(story: *Story, path: []const u8, lost: []Lost) DataError!Replaced {
+        return replacements.clear(story, path, lost);
+    }
+
+    /// Writes what a replacement dropped: a variable's or a body's key, or an event's actor
+    /// or item.
+    pub fn write_lost(
+        story: *const Story,
+        lost: Lost,
+        writer: *std.Io.Writer,
+    ) std.Io.Writer.Error!void {
+        const tree = &story.linked.tree;
+        switch (lost) {
+            .variable => |variable| try story.write_state_key(.of(.variable, variable), writer),
+            .use => |place| try story.write_place(place, writer),
+            // Item names are the story's own, without their enum's.
+            .event => |event| if (event.actor == none) {
+                try writer.writeAll(tree.strings.get(tree.declarations[event.item].name));
+            } else {
+                const path: Path = .of(tree, event.actor);
+                try path.write(tree, writer);
+            },
+        }
+    }
+
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         story.fault = null;
@@ -403,7 +467,7 @@ pub const Story = struct {
     }
 
     /// A folder's or character's variable of record `record` at its starting value, worked
-    /// out on the data as it ships: it reads no state.
+    /// out on the data as it is: it reads no state.
     pub fn start_value(story: *Story, record: u32) Error!void {
         const variable = story.linked.tables.variables[record];
         const tree = &story.linked.tree;
@@ -411,21 +475,23 @@ pub const Story = struct {
         assert(declaration.scope == none or
             tree.declarations[declaration.scope].kind == .character);
         var heap: Heap = .{ .words = story.starting.buffers.heap };
+        const value = try story.starting_value(record, &heap);
+        // A reset stores a value of another kind than the one held, as the start does.
+        story.state.held[record] = false;
+        try story.state.store(story.linked.variable_kinds, record, value, &heap);
+    }
+
+    /// The starting value of a folder's or character's variable, its words on `heap`.
+    pub fn starting_value(story: *Story, record: u32, heap: *Heap) Error!Value {
+        const code = story.linked.tables.variables[record].value;
         var evaluator: evaluate.Evaluator(StartingEnv) = .init(
             &story.starting,
-            &heap,
+            heap,
             story.starting.buffers.stack,
             story.starting.buffers.ends,
             limits.evaluation_steps_per_starting_value_max,
         );
-        const range: evaluate.Range = .{
-            .start = variable.value.start,
-            .count = variable.value.count,
-        };
-        const value = try evaluator.run(range);
-        // A reset stores a value of another kind than the one held, as the start does.
-        story.state.held[record] = false;
-        try story.state.store(story.linked.variable_kinds, record, value, &heap);
+        return evaluator.run(.{ .start = code.start, .count = code.count });
     }
 
     /// Sets the variable at `path` to `value`, whose text or set has its words in `heap`

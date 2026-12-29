@@ -120,14 +120,18 @@ pub fn run_rows(story: *Story) Error!Done {
     return error.StepLimit;
 }
 
-/// The row at `frame.at`: its expressions, then its opcode.
-fn run_row(story: *Story, frame: *Frame) Error!Done {
-    const tables = &story.linked.tables;
-    story.run.place = switch (frame.kind) {
+pub fn place_of(frame: *const Frame) run_module.Place {
+    return switch (frame.kind) {
         .cue => .{ .cue = frame.record },
         .option, .refusal => .{ .option = frame.record },
         .routine => .{ .routine = frame.record },
     };
+}
+
+/// The row at `frame.at`: its expressions, then its opcode.
+fn run_row(story: *Story, frame: *Frame) Error!Done {
+    const tables = &story.linked.tables;
+    story.run.place = place_of(frame);
     var at = frame.at;
     while (!is_row(tables.code_opcodes[at])) : (at += 1) assert(at + 1 < frame.end);
     const expressions: CodeRange = .{ .start = frame.at, .count = at - frame.at };

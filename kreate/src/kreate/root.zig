@@ -4,7 +4,8 @@
 //! (M4.1.2), a step's printed lines (M4.1.3), runs that play cues and their rows (M4.1.4),
 //! menus and picks (M4.1.5), asks and waiting uses (M4.1.6), variations (M4.1.7), and
 //! `happen` events, trial runs, barks and the event queue (M4.1.8), resets (M4.1.9), and
-//! saves and their hash (M4.1.11), loads (M4.1.12), and reloads (M5.1.9).
+//! saves and their hash (M4.1.11), loads (M4.1.12), reloads (M5.1.9), and data
+//! replacements (M4.2.7).
 
 const compiler = @import("compiler");
 
@@ -42,6 +43,9 @@ pub const resets = @import("resets.zig");
 pub const saves = @import("saves.zig");
 pub const loads = @import("loads.zig");
 pub const reloads = @import("reloads.zig");
+pub const replacements = @import("replacements.zig");
+/// Why `Story.set_data` refused a document.
+pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
 
 test {
@@ -60,6 +64,7 @@ test {
     _ = saves;
     _ = loads;
     _ = reloads;
+    _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");
     _ = link_module;
@@ -82,6 +87,7 @@ test {
     _ = @import("saves_test.zig");
     _ = @import("loads_test.zig");
     _ = @import("reloads_test.zig");
+    _ = @import("replacements_test.zig");
     _ = @import("errors_test.zig");
     _ = @import("watcher_test.zig");
     _ = @import("samples_test.zig");
