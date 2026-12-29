@@ -1215,8 +1215,9 @@ Errors: any other combination of types, division by zero, and a condition or ope
    its options and the time in progress; for an option, how often it was picked; for an area, how
    many visits it had, the current one included.
 3. `@this_visit(x)`: for a cue or option, how often it played or was picked in the latest visit of
-   its own area (the area it is written in; for an `ask` option, the area of its cue). `@this_visit`
-   of an area is an error: it would always be 1.
+   its own area (the area it is written in; for an `ask` option, the area of its cue; for a
+   character's side cue and its options, the area it joined last). `@this_visit` of an area is an
+   error: it would always be 1.
 4. `@picks_since(x)`: for a cue or option, the number of picks since it last played: 0 while it
    plays and until the next pick, -1 if it never played; for an area, the picks since its latest
    visit began.
@@ -1577,7 +1578,9 @@ end area
    2. every history: the counts, last picks and visits of its cues, options and areas, and the visit
       numbers of its areas;
    3. the state of its side cues and of its variation sites (counters and shuffle orders).
-2. It changes nothing outside the named folders. The pick number, the random streams, the
+2. It changes nothing outside the named folders, except that a character's side cue elsewhere
+   forgets a visit of an area that was reset: that area's next visit is a new one to it
+   (§8.3.3), and its counts stay. The pick number, the random streams, the
    event queue and the host's data replacements stay.
 3. A `@reset` row written inside a folder it names is a link error, and so is one in a routine
    (it would reset the place that runs it). Resetting the folder of the current area is a
@@ -3041,6 +3044,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     its story's files itself, with `kreate.Watcher`, and `kreate watch` hands it nothing
     (§11.3.7). The host keeps control of when it links and reloads, a failed link's errors
     are shown in the game, and there is no second process or protocol to keep in step.
+50. Decided on 2026-12-29 by the maintainer, before planning the rest of the runtime: a save of
+    another format version is refused with an error of its own, and the story keeps its state,
+    as nothing is released yet. Version 2 names the area whose visit a character's side cue
+    counts (§8.1.3, §8.3.3).
 
 ---
 

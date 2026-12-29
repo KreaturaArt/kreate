@@ -116,7 +116,10 @@ fn dump_entry(reader: *Reader, writer: *std.Io.Writer) !void {
             if (last.len > 0) try writer.print(", last {s}", .{last});
         },
         2, 3 => {
-            const fields: u32 = if (kind == 2) 5 else 4;
+            for (0..2) |_| try writer.print(" {d}", .{word_of(try reader.word())});
+            const joined = try reader.text();
+            if (joined.len > 0) try writer.print(" {s}", .{joined});
+            const fields: u32 = if (kind == 2) 3 else 2;
             for (0..fields) |_| try writer.print(" {d}", .{word_of(try reader.word())});
         },
         4 => try writer.print(" {d} {x}", .{ try reader.word(), try reader.long() }),
@@ -496,7 +499,7 @@ test "pinned hashes: a fresh sample and one after picks" {
     const linked = try kreate_testing.link_sample(arena, "00_showcase.krt");
     const story = try kreate_testing.story_of(arena, linked, .unbound);
     // A change to the format, to the sample or to Zig's Wyhash changes these.
-    try testing.expectEqual(16004887420537879619, try story.state_hash());
+    try testing.expectEqual(7456127075894482697, try story.state_hash());
     _ = try kreate_testing.transcript(arena, story, "stall", &.{ 1, 1 });
-    try testing.expectEqual(1861423461376605031, try story.state_hash());
+    try testing.expectEqual(3100376486913190419, try story.state_hash());
 }

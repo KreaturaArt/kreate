@@ -78,8 +78,10 @@ pub const Loaded = struct {
 };
 
 pub const Error = error{
-    /// The bytes are no save of this format: damaged, cut short, or of another version.
+    /// The bytes are no save: damaged or cut short.
     SaveInvalid,
+    /// A save of another format version, which another release of kreate wrote.
+    SaveVersion,
 } || story_module.Error;
 
 /// Loads the save `bytes` into `story`, between steps or while it idles. A save that is
@@ -99,7 +101,7 @@ pub fn load(story: *Story, bytes: []const u8, dropped: []Dropped) Error!Loaded {
     };
     loading.read_save() catch |err| switch (err) {
         // The check read every byte.
-        error.SaveInvalid => unreachable,
+        error.SaveInvalid, error.SaveVersion => unreachable,
         else => |other| return other,
     };
     const listed = @min(loading.dropped_count, dropped.len);
@@ -191,6 +193,9 @@ const Loader = struct {
     pick: u32 = 0,
     running: bool = false,
     run_dropped: bool = false,
+    /// The current area's key, and whether the save has a visit of it.
+    area_key: []const u8 = "",
+    area_visited: bool = false,
 
     fn drop(loader: *Loader, what: Dropped.What, path: []const u8, name: []const u8) void {
         assert(loader.applying);
@@ -212,13 +217,14 @@ const Loader = struct {
         if (!std.mem.eql(u8, try reader.take(saves.magic.len), saves.magic)) {
             return error.SaveInvalid;
         }
-        if (try reader.word() != saves.format_version) return error.SaveInvalid;
+        if (try reader.word() != saves.format_version) return error.SaveVersion;
         const entries = try reader.word();
         loader.pick = try reader.word();
         if (loader.pick > limits.picks_per_story_max) return error.SaveInvalid;
         loader.running = try reader.truth();
         const area = try reader.text(state_keys.key_bytes_max);
         if (loader.running and area.len == 0) return error.SaveInvalid;
+        loader.area_key = area;
         if (loader.applying) loader.apply_story(area);
         var previous: []const u8 = "";
         for (0..entries) |index| {
@@ -230,6 +236,8 @@ const Loader = struct {
             previous = key;
             try loader.read_entry(kind, key);
         }
+        // A run is in a visit of its area.
+        if (loader.running and !loader.area_visited) return error.SaveInvalid;
         if (loader.applying) start_area_values(loader.story);
         try read_run(loader);
         try read_queue(loader);
@@ -256,7 +264,7 @@ const Loader = struct {
         if (loader.applying and found == null) loader.drop(.entry, key, "");
         switch (kind) {
             .variable => try loader.read_variable(found, key),
-            .area => try loader.read_area(found),
+            .area => try loader.read_area(found, key),
             .cue => try loader.read_cue(found),
             .option => try loader.read_option(found),
             .site => try loader.read_site(found, key),
@@ -285,25 +293,61 @@ const Loader = struct {
 
     fn read_cue(loader: *Loader, found: ?u32) Error!void {
         const reader = &loader.reader;
-        const history: state_module.CueHistory = .{
-            .count = try reader.history_count(),
-            .last_pick = try loader.last_pick(),
-            .visit = try reader.history_count(),
+        const own_area = if (found) |cue| loader.story.places.cue_areas[cue] else none;
+        const count = try reader.history_count();
+        const last = try loader.last_pick();
+        const saved = try loader.read_visit(own_area);
+        var history: state_module.CueHistory = .{
+            .count = count,
+            .last_pick = last,
+            .visit = saved.visit,
             .visit_count = try reader.history_count(),
             .rows_visit = try reader.history_count(),
         };
+        if (history.visit_count > count) return error.SaveInvalid;
+        if (saved.gone) history.forget_visit();
         if (found) |cue| loader.story.state.cues[cue] = history;
     }
 
     fn read_option(loader: *Loader, found: ?u32) Error!void {
         const reader = &loader.reader;
-        const history: state_module.OptionHistory = .{
-            .count = try reader.history_count(),
-            .last_pick = try loader.last_pick(),
-            .visit = try reader.history_count(),
+        const own_area = if (found) |option| loader.story.places.option_areas[option] else none;
+        const count = try reader.history_count();
+        const last = try loader.last_pick();
+        const saved = try loader.read_visit(own_area);
+        var history: state_module.OptionHistory = .{
+            .count = count,
+            .last_pick = last,
+            .visit = saved.visit,
             .visit_count = try reader.history_count(),
         };
+        if (history.visit_count > count) return error.SaveInvalid;
+        if (saved.gone) history.forget_visit();
         if (found) |option| loader.story.state.options[option] = history;
+    }
+
+    const SavedVisit = struct {
+        visit: state_module.Visit,
+        /// Its area is gone, or a patch moved the cue between an area and a character.
+        gone: bool,
+    };
+
+    /// The visit of a cue or an option that stands in `own_area`, or in a character's side
+    /// cue for `none`: then the save names the area it joined.
+    fn read_visit(loader: *Loader, own_area: u32) Error!SavedVisit {
+        const area_key = try loader.reader.text(state_keys.key_bytes_max);
+        const number = try loader.reader.history_count();
+        if (number == 0) {
+            if (area_key.len > 0) return error.SaveInvalid;
+            return .{ .visit = .{}, .gone = false };
+        }
+        const gone: SavedVisit = .{ .visit = .{}, .gone = true };
+        if (!loader.applying or (area_key.len == 0) != (own_area != none)) return gone;
+        const area = if (area_key.len == 0)
+            own_area
+        else
+            find_entry(loader.story, .area, area_key) orelse return gone;
+        return .{ .visit = .{ .area = area, .number = number }, .gone = false };
     }
 
     fn read_site(loader: *Loader, found: ?u32, key: []const u8) Error!void {
@@ -319,12 +363,15 @@ const Loader = struct {
         loader.story.state.sites[site] = .{ .count = count, .order = order };
     }
 
-    fn read_area(loader: *Loader, found: ?u32) Error!void {
+    fn read_area(loader: *Loader, found: ?u32, key: []const u8) Error!void {
         const reader = &loader.reader;
         const history: state_module.AreaHistory = .{
             .visits = try reader.history_count(),
             .visit_pick = try loader.last_pick(),
         };
+        if (history.visits > 0 and std.mem.eql(u8, key, loader.area_key)) {
+            loader.area_visited = true;
+        }
         const stream = try reader.long();
         const left_count = try reader.word();
         if (left_count > limits.cues_per_area_max) return error.SaveInvalid;

@@ -448,15 +448,15 @@ pub const Story = struct {
         const state = &story.state;
         assert(state.cues[cue].count == 0);
         const area = story.places.cue_areas[cue];
-        assert(area != none);
-        const visits = state.areas[area].visits;
+        // A character's side cue has joined no area yet.
+        const visit: state_module.Visit = if (area == none) .{} else state.visit_of(area);
         const once = story.linked.tables.cues[cue].flags.once;
         state.cues[cue] = .{
             .count = 1,
             .last_pick = state.pick,
-            .visit = visits,
-            .visit_count = @intFromBool(visits > 0),
-            .rows_visit = if (once) @max(visits, 1) else visits,
+            .visit = visit,
+            .visit_count = @intFromBool(visit.number > 0),
+            .rows_visit = if (once) @max(visit.number, 1) else visit.number,
         };
         assert(state.cues[cue].count == 1);
     }

@@ -112,30 +112,13 @@ fn used_up(story: *const Story, record: u32) bool {
     const history = story.state.options[record];
     if (history.count == 0) return false;
     if (flags.once) return true;
-    return history.visit == visits_of(story, record);
-}
-
-/// The visit number an option counts: its area's latest (§8.3.4).
-fn visits_of(story: *const Story, record: u32) u32 {
-    const area = story.places.option_areas[record];
-    // A side cue's option counts the area it joins, which plays (§8.3.3).
-    const counted = if (area == none) story.state.area else area;
-    assert(counted != none);
-    return story.state.areas[counted].visits;
+    return history.visit.equals(story.state.visit_of(story.places.option_areas[record]));
 }
 
 /// Option `record` picked (§8.5.6.3): its count, its last pick and its visit. The pick
 /// number has gone up already.
 pub fn count_pick(story: *Story, record: u32) void {
-    const visits = visits_of(story, record);
-    const history = &story.state.options[record];
-    history.count += 1;
-    history.last_pick = story.state.pick;
-    if (history.visit == visits) {
-        history.visit_count += 1;
-    } else {
-        history.visit = visits;
-        history.visit_count = 1;
-    }
-    assert(history.visit_count <= history.count);
+    const state = &story.state;
+    const visit = state.visit_of(story.places.option_areas[record]);
+    state.options[record].take(visit, state.pick);
 }

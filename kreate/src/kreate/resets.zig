@@ -90,8 +90,28 @@ fn reset(story: *Story, folders: *const Folders) Error!void {
         state.round_turns[record] = area.cues.count;
         state.round_lasts[record] = none;
     }
+    forget_visits(story, folders);
     for (story.places.site_folders, state.sites) |folder, *site| {
         if (folders.holds(tree, folder)) site.* = .{};
+    }
+}
+
+/// A character's side cue outside `folders` that last joined an area under them, and its
+/// options, keep their counts, but that visit is no more: the area's visits start again from
+/// 1, and a new one isn't the one that the cue played in.
+fn forget_visits(story: *Story, folders: *const Folders) void {
+    const tree = &story.linked.tree;
+    const areas = story.linked.tables.areas;
+    const state = &story.state;
+    for (state.cues, story.places.cue_areas) |*history, own_area| {
+        if (own_area != none or history.visit.area == none) continue;
+        const declaration = areas[history.visit.area].declaration.to_int();
+        if (folders.holds(tree, tree.declarations[declaration].folder)) history.forget_visit();
+    }
+    for (state.options, story.places.option_areas) |*history, own_area| {
+        if (own_area != none or history.visit.area == none) continue;
+        const declaration = areas[history.visit.area].declaration.to_int();
+        if (folders.holds(tree, tree.declarations[declaration].folder)) history.forget_visit();
     }
 }
 

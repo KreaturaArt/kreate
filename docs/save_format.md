@@ -35,7 +35,7 @@ Keys are the paths of `kreate/src/compiler/story_state_keys.zig`:
 
 An item is saved by its name without the dot (`moth`), a setting by its variable's name.
 
-## Format, version 1
+## Format, version 2
 
 All integers are little-endian, written whole, with no padding. A **text** is a u32 byte count
 and that many bytes. `none` is `0xFFFFFFFF`.
@@ -45,7 +45,7 @@ and that many bytes. `none` is `0xFFFFFFFF`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATESV` |
-| 8 | format version | 1 |
+| 8 | format version | 2; a save of any other version is refused with an error of its own (`SaveVersion`) |
 | 12 | entries count | the story's state entries: every variable, area, cue, option and site |
 
 **The story** (§8.1.2, §8.1.9):
@@ -63,9 +63,14 @@ and that many bytes. `none` is `0xFFFFFFFF`.
 |---|---|
 | variable | u8: whether it holds a value (an area's only from its first visit on); then, if it does, its value |
 | area | u32 visit number; u32 the pick its latest visit began at, `none` before one; u64 its random stream; its round (below) |
-| cue | u32 count; u32 last pick, `none` if it never played; u32 the visit it last played in, 0 if never; u32 its count in that visit; u32 the visit its rows last ran in, 0 if never |
-| option | u32 count; u32 last pick, `none` if never picked; u32 the visit of its last pick, 0 if never; u32 its count in that visit |
+| cue | u32 count; u32 last pick, `none` if it never played; the visit it last played in (below); u32 its count in that visit; u32 the number of the visit its rows last ran in, 0 if never |
+| option | u32 count; u32 last pick, `none` if never picked; the visit of its last pick (below); u32 its count in that visit |
 | site | u32 its counter; u64 its shuffle order, a choice's place in each 4 bits |
+
+A **visit** is its area's key as a text and u32 its number in that area, 0 for none. The key is
+there for a character's side cue and its options, which count the visits of the area the cue
+joined (§8.3.3); it is empty for every other cue and option, which count their own area's, and for
+no visit.
 
 A side cue's entry is a cue's. An area's **round** (§8.4.4) is a u32 count and the names of
 the cues left in its round, in their order, then the name of the cue it took last as a text,
@@ -113,12 +118,13 @@ The save ends exactly after the queue.
 
 ## Loading
 
-`kreate/src/kreate/loads.zig` reads a save twice: once to check every byte, so a damaged
-save is refused (`SaveInvalid`) and the story keeps its state, then to load it into a fresh
-state, as `init` made it. A save is damaged when it is cut short or runs on, has another magic
-or version, a kind, a type or a truth value out of range, keys out of order, a last pick past
-its pick number, a count past 2^31 - 1, more than the limits allow of bodies, queued events or
-settings, or a run part that a run with that state can't have.
+`kreate/src/kreate/loads.zig` reads a save twice: once to check every byte, so a damaged save is
+refused (`SaveInvalid`), or one of another format version (`SaveVersion`), and the story keeps
+its state, then to load it into a fresh state, as `init` made it. A save is damaged when it is
+cut short or runs on, has another magic, a kind, a type or a truth value out of range, keys out
+of order, a last pick past its pick number, a count past 2^31 - 1 or one in a visit past the
+whole count, a run whose area has no visit, more than the limits allow of bodies, queued events
+or settings, or a run part that a run with that state can't have.
 
 The loaded story need not be the one that saved: a patch may have added, removed, renamed or
 moved anything (§8.11.3–5). `load_state` returns what it dropped, each with the key or name
@@ -134,6 +140,10 @@ it had in the save, its bytes the save's:
 | `menu` | a cue's own menu that waited is gone, or offers nothing | nothing waits |
 | `ask`, `use` | a body that waits, or its n-th `ask` or waiting use, is gone; or the use's arguments no longer fit | every frame is dropped: nothing waits, and the next step plays the area's next playable cue |
 | `event` | a queued event's item, a setting's name, or an item of a setting's value is gone | the event is dropped |
+
+A visit whose area is gone is forgotten without a report of its own, as the area is reported: the
+cue or option keeps its count and last pick, and its rows are due again. So is one of a cue that a
+patch moved between an area and a character.
 
 State the save lacks keeps its starting value or a fresh history, and a visited area's
 variable that holds none takes its starting value, worked out in its area. A round keeps the

@@ -17,6 +17,7 @@ const kreate_data = @import("kreate_data");
 const rows = @import("rows.zig");
 const events = @import("events.zig");
 const Story = @import("story.zig").Story;
+const Visit = @import("state.zig").Visit;
 
 const values = runtime.values;
 const Value = values.Value;
@@ -34,7 +35,7 @@ const Writer = std.Io.Writer;
 const none = std.math.maxInt(u32);
 
 pub const magic = "KREATESV";
-pub const format_version: u32 = 1;
+pub const format_version: u32 = 2;
 
 pub const Error = error{
     /// A pick or a `resume` waits for its step (§11.1.1): a save comes before it or after
@@ -159,14 +160,17 @@ fn write_entry(story: *const Story, entry: Entry, writer: *Writer) Writer.Error!
         .area => try write_area(story, record, writer),
         .cue => {
             const cue = state.cues[record];
-            const words = [_]u32{ cue.count, cue.last_pick, cue.visit, cue.visit_count };
-            for (words) |word| try write_u32(writer, word);
+            try write_u32(writer, cue.count);
+            try write_u32(writer, cue.last_pick);
+            try write_visit(story, cue.visit, story.places.cue_areas[record], writer);
+            try write_u32(writer, cue.visit_count);
             try write_u32(writer, cue.rows_visit);
         },
         .option => {
             const option = state.options[record];
-            const words = [_]u32{ option.count, option.last_pick, option.visit };
-            for (words) |word| try write_u32(writer, word);
+            try write_u32(writer, option.count);
+            try write_u32(writer, option.last_pick);
+            try write_visit(story, option.visit, story.places.option_areas[record], writer);
             try write_u32(writer, option.visit_count);
         },
         .site => {
@@ -175,6 +179,24 @@ fn write_entry(story: *const Story, entry: Entry, writer: *Writer) Writer.Error!
             try writer.writeInt(u64, site.order, .little);
         },
     }
+}
+
+/// A visit: its area's key, empty for one of `own_area`, the area the cue or the option
+/// stands in, and its number.
+fn write_visit(
+    story: *const Story,
+    visit: Visit,
+    own_area: u32,
+    writer: *Writer,
+) Writer.Error!void {
+    assert((visit.area == none) == (visit.number == 0));
+    assert(visit.area == none or own_area == none or visit.area == own_area);
+    const joined: ?Entry = if (own_area == none and visit.area != none)
+        .of(.area, visit.area)
+    else
+        null;
+    try write_key(story, joined, writer);
+    try write_u32(writer, visit.number);
 }
 
 /// An area's history, its stream and its round: the cues left in it, and the last taken.

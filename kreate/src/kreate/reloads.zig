@@ -72,7 +72,7 @@ pub fn reload(
     next.story_tags_due = story.story_tags_due;
     const loaded = next.load_state(saved, dropped) catch |failure| switch (failure) {
         // The story just wrote it.
-        error.SaveInvalid => unreachable,
+        error.SaveInvalid, error.SaveVersion => unreachable,
         else => |other| return other,
     };
     const result: Reloaded = .{

@@ -642,13 +642,20 @@ test "a damaged save is refused, and the story keeps its state" {
     }
     const longer = try std.mem.concat(arena, u8, &.{ bytes, "\x00" });
     try testing.expectError(error.SaveInvalid, story.load_state(longer, &dropped));
+    // A save of the first format.
+    const first = try arena.dupe(u8, bytes);
+    std.mem.writeInt(u32, first[8..12], 1, .little);
+    try testing.expectError(error.SaveVersion, story.load_state(first, &dropped));
+    try testing.expectEqualSlices(u8, before, try saved(arena, story));
     // Every byte changed: refused, or a state that saves and loads again to the same bytes.
     const changed = try arena.dupe(u8, bytes);
     for (0..bytes.len) |at| {
         defer changed[at] = bytes[at];
         changed[at] ^= 0x5a;
         _ = story.load_state(changed, &dropped) catch |err| {
-            try testing.expectEqual(error.SaveInvalid, err);
+            const version = at >= 8 and at < 12;
+            const expected = if (version) error.SaveVersion else error.SaveInvalid;
+            try testing.expectEqual(expected, err);
             try testing.expectEqualSlices(u8, before, try saved(arena, story));
             continue;
         };
@@ -670,7 +677,7 @@ fn load_any(story: *Story, smith: *testing.Smith) anyerror!void {
     const input = bytes[0..smith.slice(&bytes)];
     var dropped: [4]Dropped = undefined;
     _ = story.load_state(input, &dropped) catch |err| {
-        try testing.expectEqual(error.SaveInvalid, err);
+        try testing.expect(err == error.SaveInvalid or err == error.SaveVersion);
         return;
     };
     var buffer: [64 * 1024]u8 = undefined;

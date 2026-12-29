@@ -252,9 +252,8 @@ pub const Environment = struct {
         const Counts = struct {
             count: u32,
             last_pick: u32,
-            visit: u32,
+            visit: state_module.Visit,
             visit_count: u32,
-            area: u32,
         };
         const counts: Counts = switch (target.kind) {
             .cue => counts: {
@@ -264,7 +263,6 @@ pub const Environment = struct {
                     .last_pick = cue.last_pick,
                     .visit = cue.visit,
                     .visit_count = cue.visit_count,
-                    .area = story.places.cue_areas[target.index],
                 };
             },
             .option => counts: {
@@ -274,7 +272,6 @@ pub const Environment = struct {
                     .last_pick = option.last_pick,
                     .visit = option.visit,
                     .visit_count = option.visit_count,
-                    .area = story.places.option_areas[target.index],
                 };
             },
             .area => {
@@ -289,9 +286,10 @@ pub const Environment = struct {
         };
         if (times) return @intCast(counts.count);
         if (this_visit) {
-            if (counts.area == none or counts.visit == 0) return 0;
-            const current = state.areas[counts.area].visits;
-            return if (counts.visit == current) @intCast(counts.visit_count) else 0;
+            // Of its area's latest visit; a character's side cue's, of the area it joined last.
+            if (counts.visit.area == none) return 0;
+            const latest = state.visit_of(counts.visit.area);
+            return if (counts.visit.equals(latest)) @intCast(counts.visit_count) else 0;
         }
         if (counts.last_pick == none) return -1;
         return @intCast(state.pick - counts.last_pick);

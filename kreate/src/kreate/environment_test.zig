@@ -155,8 +155,19 @@ test "histories: a name, @times, @this_visit and @picks_since of cues, options a
     const state = &story.state;
     state.pick = 6;
     state.areas[0] = .{ .visits = 2, .visit_pick = 3 };
-    state.cues[0] = .{ .count = 3, .last_pick = 4, .visit = 2, .visit_count = 1, .rows_visit = 2 };
-    state.options[0] = .{ .count = 1, .last_pick = 5, .visit = 1, .visit_count = 1 };
+    state.cues[0] = .{
+        .count = 3,
+        .last_pick = 4,
+        .visit = .{ .area = 0, .number = 2 },
+        .visit_count = 1,
+        .rows_visit = 2,
+    };
+    state.options[0] = .{
+        .count = 1,
+        .last_pick = 5,
+        .visit = .{ .area = 0, .number = 1 },
+        .visit_count = 1,
+    };
     try expect_value(story, "seen", "true");
     try expect_value(story, "times", "3");
     try expect_value(story, "this_visit", "1");

@@ -24,25 +24,86 @@ const Site = @import("variations.zig").Site;
 
 pub const none = std.math.maxInt(u32);
 
+/// A visit (§8.1.3): the area, and its visit number then. An area's cue and options count
+/// their own area's visits; a character's side cue and its options have no area, and count
+/// the visits of each area the cue joins (§8.3.3).
+pub const Visit = struct {
+    area: u32 = none,
+    number: u32 = 0,
+
+    pub fn equals(left: Visit, right: Visit) bool {
+        assert((left.area == none) == (left.number == 0));
+        assert((right.area == none) == (right.number == 0));
+        return left.area == right.area and left.number == right.number;
+    }
+};
+
 /// A cue's history (§8.1.3).
 pub const CueHistory = struct {
     count: u32 = 0,
     /// The pick number at which it last played, `none` if it never did.
     last_pick: u32 = none,
-    /// Its area's visit number when it last played, 0 if it never did, and its count in
-    /// that visit.
-    visit: u32 = 0,
+    /// The visit in which it last played, and its count in that visit.
+    visit: Visit = .{},
     visit_count: u32 = 0,
-    /// The visit in which its rows last ran, 0 if they never did.
+    /// The number of the visit in which its rows last ran, 0 if they never did: a visit of
+    /// `visit.area`, as a character's side cue has its rows due in each new area.
     rows_visit: u32 = 0,
+
+    /// The cue plays in `visit`, at the pick number `pick`; its rows run if they are due.
+    pub fn play(history: *CueHistory, visit: Visit, pick: u32, due: bool) void {
+        assert(visit.number > 0);
+        history.count += 1;
+        history.last_pick = pick;
+        if (!history.visit.equals(visit)) {
+            history.visit = visit;
+            history.visit_count = 0;
+        }
+        history.visit_count += 1;
+        if (due) history.rows_visit = visit.number;
+        assert(history.visit_count <= history.count);
+    }
+
+    /// Whether the cue's rows have run in `visit`.
+    pub fn rows_ran_in(history: *const CueHistory, visit: Visit) bool {
+        assert(visit.number > 0);
+        return history.visit.area == visit.area and history.rows_visit == visit.number;
+    }
+
+    /// The visit it last played in is no more: what it counts beyond visits stays.
+    pub fn forget_visit(history: *CueHistory) void {
+        history.visit = .{};
+        history.visit_count = 0;
+        history.rows_visit = 0;
+    }
 };
 
 /// An option's history (§8.1.4).
 pub const OptionHistory = struct {
     count: u32 = 0,
     last_pick: u32 = none,
-    visit: u32 = 0,
+    /// The visit of its last pick, and its count in that visit.
+    visit: Visit = .{},
     visit_count: u32 = 0,
+
+    /// The option is picked in `visit`; the pick number `pick` has gone up already.
+    pub fn take(history: *OptionHistory, visit: Visit, pick: u32) void {
+        assert(visit.number > 0);
+        history.count += 1;
+        history.last_pick = pick;
+        if (!history.visit.equals(visit)) {
+            history.visit = visit;
+            history.visit_count = 0;
+        }
+        history.visit_count += 1;
+        assert(history.visit_count <= history.count);
+    }
+
+    /// The visit of its last pick is no more: its count and last pick stay.
+    pub fn forget_visit(history: *OptionHistory) void {
+        history.visit = .{};
+        history.visit_count = 0;
+    }
 };
 
 /// An area's history (§8.1.2): its visit number, and the pick number its latest visit
@@ -134,6 +195,15 @@ pub const State = struct {
         state.pick = 0;
         state.area = none;
         state.running = false;
+    }
+
+    /// The latest visit of `area`, a cue's or an option's; of the current area for `none`, a
+    /// character's side cue's, which counts the area it joins (§8.3.3).
+    pub fn visit_of(state: *const State, area: u32) Visit {
+        const counted = if (area == none) state.area else area;
+        assert(counted != none);
+        const visits = state.areas[counted].visits;
+        return if (visits == 0) .{} else .{ .area = counted, .number = visits };
     }
 
     /// Variable `variable` set to `value`, whose text or set is in `heap`: its type must be

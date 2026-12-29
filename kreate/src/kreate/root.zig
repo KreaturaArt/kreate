@@ -76,6 +76,7 @@ test {
     _ = @import("events_test.zig");
     _ = @import("barks_test.zig");
     _ = @import("resets_test.zig");
+    _ = @import("visits_test.zig");
     _ = @import("saves_test.zig");
     _ = @import("loads_test.zig");
     _ = @import("reloads_test.zig");

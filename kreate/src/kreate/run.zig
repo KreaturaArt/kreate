@@ -462,21 +462,12 @@ pub fn play_bark(story: *Story, cue: u32) Error!void {
 
 /// `cue`'s history as it plays (§8.1.3): its count and pick, its count in the visit, and
 /// the visit its rows run in when they are due.
-fn count_play(story: *Story, cue: u32) void {
+pub fn count_play(story: *Story, cue: u32) void {
     const state = &story.state;
     const due = rows_due(story, cue);
-    const visits = state.areas[state.area].visits;
-    assert(visits > 0);
-    const history = &state.cues[cue];
-    history.count += 1;
-    history.last_pick = state.pick;
-    if (history.visit == visits) {
-        history.visit_count += 1;
-    } else {
-        history.visit = visits;
-        history.visit_count = 1;
-    }
-    if (due) history.rows_visit = visits;
+    const area = story.places.cue_areas[cue];
+    assert(area == none or area == state.area);
+    state.cues[cue].play(state.visit_of(area), state.pick, due);
 }
 
 /// The cue that plays next (§8.4), or null if the area has nothing left to show.
@@ -554,15 +545,13 @@ pub fn playable(story: *Story, cue: u32) Error!bool {
 
 /// Whether a cue's rows run when it plays (§8.3.1, §8.3.3): once per visit, `once` in the
 /// story, `again` every time.
-fn rows_due(story: *const Story, cue: u32) bool {
+pub fn rows_due(story: *const Story, cue: u32) bool {
     const record = story.linked.tables.cues[cue];
     if (record.rows.count == 0) return false;
     if (record.flags.again) return true;
-    const history = story.state.cues[cue];
+    const history = &story.state.cues[cue];
     if (record.flags.once) return history.rows_visit == 0;
-    const area = story.places.cue_areas[cue];
-    assert(area != none);
-    return history.rows_visit != story.state.areas[area].visits;
+    return !history.rows_ran_in(story.state.visit_of(story.places.cue_areas[cue]));
 }
 
 /// Whether every `needs` line among `conditions` holds, worked out in written order.
