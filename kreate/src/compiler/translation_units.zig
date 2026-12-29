@@ -241,12 +241,17 @@ fn write_unit(units: *const Units, unit: *const Unit, writer: *Writer) Writer.Er
     if (unit.length_max > 0) try writer.print("    at most {d}\n", .{unit.length_max});
     if (unit.cue != none) {
         const table: story_cue_table.Table = .{ .linked = linked };
-        try writer.print("    the cue plays {s}\n", .{switch (table.cue(unit.cue).word) {
-            .none => "once a visit",
-            .once => "once",
-            .again => "again and again",
-            .side => "at another cue's side, once a visit",
-            .side_again => "at another cue's side, again and again",
-        }});
+        try writer.print("    the cue plays {s}\n", .{plays(table.cue(unit.cue).word)});
     }
+}
+
+/// How often a cue plays, by the word after its name.
+pub fn plays(word: story_cue_table.Word) []const u8 {
+    return switch (word) {
+        .none => "once a visit",
+        .once => "once",
+        .again => "again and again",
+        .side => "at another cue's side, once a visit",
+        .side_again => "at another cue's side, again and again",
+    };
 }

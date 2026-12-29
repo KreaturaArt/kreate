@@ -1,0 +1,265 @@
+//! The catalogs of a story (spec §10.3): `l10n/story.pot`, every text of it to translate, and
+//! a language's catalog as `kreate export` hands it out, which is the story as it is with the
+//! translations that `l10n/CODE.po` has.
+//!
+//! An entry's context is its line ID, so a translation stays with its line whatever becomes of
+//! the text. The entry of a language's catalog keeps the text it was translated from: when
+//! that is no longer the story's, nor one that `kreate lines --minor` says still counts, the
+//! translation is fuzzy, and stands with the text it was made from.
+//!
+//! Only the tools run this: it allocates from an arena its caller frees.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Allocator = std.mem.Allocator;
+const languages = @import("core").languages;
+const catalog_comments = @import("catalog_comments.zig");
+const catalog_text = @import("catalog_text.zig");
+const line_lock = @import("line_lock.zig");
+const po = @import("po.zig");
+const translation_units = @import("translation_units.zig");
+
+const Entry = po.Entry;
+const Language = languages.Language;
+const Line = line_lock.Line;
+const Unit = translation_units.Unit;
+const Units = translation_units.Units;
+
+/// The template's file, beside the lock file.
+pub const template_path = "l10n/story.pot";
+
+/// A language that the story is translated to.
+pub const Target = struct {
+    /// Its name in the manifest: `de_AT`.
+    code: []const u8,
+    language: Language,
+
+    /// Its catalog's file.
+    pub fn path(target: *const Target, arena: Allocator) Allocator.Error![]const u8 {
+        assert(target.code.len > 0);
+        return std.fmt.allocPrint(arena, "l10n/{s}.po", .{target.code});
+    }
+};
+
+/// The entries of `story.pot`: its header, and one for each of `units`, whose lines in the
+/// lock file are `lines`.
+pub fn template(
+    arena: Allocator,
+    units: *const Units,
+    lines: []const *const Line,
+) Allocator.Error![]Entry {
+    assert(lines.len == units.list.len);
+    const entries = try arena.alloc(Entry, units.list.len + 1);
+    entries[0] = try header_of(arena, units.linked.languages, null);
+    for (entries[1..], units.list, lines) |*entry, *unit, line| {
+        assert(line.state == .ok and line.fingerprint == unit.fingerprint);
+        entry.* = try entry_of(arena, units, unit, line);
+    }
+    return entries;
+}
+
+/// A file's first entry, whose translation is its fields.
+fn header_of(
+    arena: Allocator,
+    codes: []const languages.Code,
+    maybe_target: ?*const Target,
+) Allocator.Error!Entry {
+    var fields: std.Io.Writer.Allocating = .init(arena);
+    const source = if (codes.len == 0) "en" else codes[0].text();
+    write_fields(&fields.writer, source, maybe_target) catch return error.OutOfMemory;
+    const forms = try arena.alloc([]const u8, 1);
+    forms[0] = fields.written();
+    var extracted: std.ArrayList([]const u8) = .empty;
+    if (maybe_target) |target| {
+        var own = target.language.categories().iterator();
+        var index: u32 = 0;
+        while (own.next()) |category| : (index += 1) {
+            const text = "msgstr[{d}] is the form of CLDR's '{t}'";
+            try extracted.append(arena, try std.fmt.allocPrint(arena, text, .{ index, category }));
+        }
+    } else {
+        const text = "The story's texts, written by `kreate lines`: never edit them.";
+        try extracted.append(arena, text);
+    }
+    return .{ .extracted = extracted.items, .source = .{ .text = "" }, .forms = forms };
+}
+
+fn write_fields(
+    writer: *std.Io.Writer,
+    source: []const u8,
+    maybe_target: ?*const Target,
+) std.Io.Writer.Error!void {
+    assert(source.len > 0);
+    try writer.print("Language: {s}\n", .{if (maybe_target) |target| target.code else ""});
+    try writer.writeAll(
+        \\MIME-Version: 1.0
+        \\Content-Type: text/plain; charset=UTF-8
+        \\Content-Transfer-Encoding: 8bit
+        \\
+    );
+    if (maybe_target) |target| {
+        try writer.writeAll("Plural-Forms: ");
+        try target.language.write_plural_forms(writer);
+        try writer.writeByte('\n');
+    }
+    // The field Poedit reads and writes.
+    try writer.print("X-Source-Language: {s}\n", .{source});
+}
+
+/// The entry of `unit`, not translated.
+fn entry_of(
+    arena: Allocator,
+    units: *const Units,
+    unit: *const Unit,
+    line: *const Line,
+) Allocator.Error!Entry {
+    assert(unit.forms.len > 0);
+    const plural = switch (unit.kind) {
+        // Literal text.
+        .data, .plural => null,
+        .text, .title, .name, .tag => if (units.linked.source_language().forms_count() ==
+            catalog_text.forms_count)
+            try catalog_text.plural_of(arena, unit.forms[0])
+        else
+            null,
+    };
+    const context = try arena.dupe(u8, line.id.text());
+    const source: po.Source = if (plural) |found|
+        .{ .context = context, .text = found.forms[0], .plural = found.forms[1] }
+    else if (unit.kind == .plural)
+        .{ .context = context, .text = unit.forms[0], .plural = unit.forms[unit.forms.len - 1] }
+    else
+        .{ .context = context, .text = unit.forms[0] };
+    const references = try arena.alloc([]const u8, 1);
+    references[0] = units.linked.files[unit.at.file].path;
+    return .{
+        .extracted = try catalog_comments.of(arena, units, unit, if (plural) |*it| it else null),
+        .references = references,
+        .source = source,
+        // As gettext writes a template's.
+        .forms = try empty_forms(arena, if (source.plural == null) 1 else 2),
+    };
+}
+
+fn empty_forms(arena: Allocator, count: u32) Allocator.Error![][]const u8 {
+    assert(count > 0);
+    const forms = try arena.alloc([]const u8, count);
+    @memset(forms, "");
+    return forms;
+}
+
+/// How far a language's catalog is.
+pub const Counts = struct { lines: u32 = 0, empty: u32 = 0, fuzzy: u32 = 0 };
+
+pub const Catalog = struct {
+    entries: []const Entry,
+    counts: Counts,
+};
+
+/// The catalog of `target`: `entries`, the story's template, whose lines are `lines`, with
+/// the translations of `before`, the entries of the language's own file. A line that isn't
+/// the story's any more has none.
+pub fn merge(
+    arena: Allocator,
+    units: *const Units,
+    entries: []const Entry,
+    lines: []const *const Line,
+    target: *const Target,
+    before: []const Entry,
+) Allocator.Error!Catalog {
+    assert(entries.len == lines.len + 1 and entries[0].is_header());
+    var translations: std.StringHashMapUnmanaged(*const Entry) = .empty;
+    var header = try header_of(arena, units.linked.languages, target);
+    for (before) |*entry| {
+        if (entry.is_header()) {
+            try keep_header(arena, &header, entry);
+        } else if (entry.source.context) |context| {
+            try translations.put(arena, context, entry);
+        }
+    }
+    const merged = try arena.dupe(Entry, entries);
+    merged[0] = header;
+    var counts: Counts = .{ .lines = @intCast(lines.len) };
+    for (merged[1..], lines) |*entry, line| {
+        const forms_count = if (entry.source.plural == null) 1 else target.language.forms_count();
+        entry.forms = try empty_forms(arena, forms_count);
+        if (translations.get(entry.source.context.?)) |translation| {
+            try translate(arena, entry, line, translation);
+        }
+        counts.empty += @intFromBool(!entry.is_translated());
+        counts.fuzzy += @intFromBool(entry.is_translated() and entry.is_fuzzy());
+    }
+    return .{ .entries = merged, .counts = counts };
+}
+
+/// Gives `header` the comments of `before`, a translator's, and the fields that kreate
+/// doesn't write: who translated it, and when.
+fn keep_header(arena: Allocator, header: *Entry, before: *const Entry) Allocator.Error!void {
+    assert(header.is_header() and before.is_header());
+    var fields: std.ArrayList(u8) = .empty;
+    try fields.appendSlice(arena, header.forms[0]);
+    var lines = std.mem.tokenizeScalar(u8, before.forms[0], '\n');
+    while (lines.next()) |line| {
+        const colon = std.mem.indexOfScalar(u8, line, ':') orelse continue;
+        if (po.header_field(header.forms[0], line[0..colon]) != null) continue;
+        try fields.appendSlice(arena, line);
+        try fields.append(arena, '\n');
+    }
+    const forms = try arena.alloc([]const u8, 1);
+    forms[0] = fields.items;
+    header.forms = forms;
+    header.comments = before.comments;
+}
+
+/// Gives `entry`, of the lock file's `line`, the translation `before` has.
+fn translate(
+    arena: Allocator,
+    entry: *Entry,
+    line: *const Line,
+    before: *const Entry,
+) Allocator.Error!void {
+    entry.comments = before.comments;
+    const has_text = for (before.forms) |form| {
+        if (form.len > 0) break true;
+    } else false;
+    if (!has_text) return;
+    const fits = (entry.source.plural == null) == (before.source.plural == null) and
+        entry.forms.len == before.forms.len;
+    if (fits) {
+        entry.forms = before.forms;
+    } else {
+        // A text that has a plural now, or had one: each form is to be written from the last,
+        // the one for most numbers.
+        const forms = try empty_forms(arena, @intCast(entry.forms.len));
+        @memset(forms, before.forms[before.forms.len - 1]);
+        entry.forms = forms;
+    }
+    if (fits and !before.is_fuzzy() and still_counts(line, before)) return;
+    const flags = try arena.alloc([]const u8, 1);
+    flags[0] = po.fuzzy;
+    entry.flags = flags;
+    entry.previous = if (before.is_fuzzy() and before.previous != null) before.previous else .{
+        .text = before.source.text,
+        .plural = before.source.plural,
+    };
+}
+
+/// Whether the text `translation` was made from is that of `line`, or an older one that needs
+/// no new translation.
+fn still_counts(line: *const Line, translation: *const Entry) bool {
+    assert(line.state == .ok);
+    const fingerprint = fingerprint_of(translation) orelse return false;
+    if (fingerprint == line.fingerprint) return true;
+    return std.mem.indexOfScalar(u32, line.older, fingerprint) != null;
+}
+
+/// The fingerprint of the text that `entry` translates, or null for a plural that lost it.
+pub fn fingerprint_of(entry: *const Entry) ?u32 {
+    if (entry.source.plural == null) return line_lock.fingerprint_of(&.{entry.source.text});
+    const key = catalog_comments.fingerprint_key;
+    for (entry.extracted) |comment| {
+        if (!std.mem.startsWith(u8, comment, key)) continue;
+        return std.fmt.parseInt(u32, comment[key.len..], 16) catch null;
+    }
+    return null;
+}
