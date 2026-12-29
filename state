@@ -1597,8 +1597,8 @@ issue 1dae22ca-4724-464c-bdb9-14f76b0d74ba 147 7308217407
 issue f67fc40c-0bf8-4332-ba9c-31ec704913f6 148 7308217599
  title 75d412041aba8141070e0f7f3b256735
  body b2404d762f79c4be3f0be8830a722ff3
- state open
- labels runtime status:backlog
+ state closed completed
+ labels runtime status:in-progress
  assignees
  milestone card-game%20embedded%20path
  header bc497212d5ced81d537a9e4f2d2eee6a
