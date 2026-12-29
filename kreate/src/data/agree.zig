@@ -11,7 +11,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 const schema_module = @import("schema.zig");
 const Schema = schema_module.Schema;
-const MarkerKind = schema_module.MarkerKind;
+const Marker = schema_module.Marker;
+const items_module = @import("items.zig");
 const type_table = @import("type_table.zig");
 const Kind = type_table.Kind;
 const Diagnostic = @import("diagnostic.zig").Diagnostic;
@@ -20,7 +21,7 @@ const Pair = struct {
     type_id: u16,
     schema_type: u32,
     /// The marker of the field the pair stands for: an `item` decides what `any` holds.
-    marker: MarkerKind = .none,
+    marker: Marker = .{},
 };
 
 /// At most this many distinct pairs are checked; more is an error.
@@ -29,13 +30,19 @@ const pairs_max = 1024;
 pub fn agree(
     comptime Root: type,
     schema: *const Schema,
+    items: []const items_module.Items,
     schema_path: []const u8,
     diagnostic: *Diagnostic,
 ) error{TypeMismatch}!void {
     const table = comptime type_table.reachable(Root);
-    var walk: Walk = .{ .schema = schema, .path = schema_path, .diagnostic = diagnostic };
+    var walk: Walk = .{
+        .schema = schema,
+        .items = items,
+        .path = schema_path,
+        .diagnostic = diagnostic,
+    };
     try walk.add(
-        .{ .type_id = 0, .schema_type = schema.root_type, .marker = schema.root_marker.kind },
+        .{ .type_id = 0, .schema_type = schema.root_type, .marker = schema.root_marker },
     );
     while (walk.pending > 0) {
         walk.pending -= 1;
@@ -49,6 +56,7 @@ pub fn agree(
 
 const Walk = struct {
     schema: *const Schema,
+    items: []const items_module.Items,
     path: []const u8,
     diagnostic: *Diagnostic,
     seen: [pairs_max]Pair = undefined,
@@ -109,17 +117,26 @@ fn agree_one(
         );
     }
     const fits = switch (expected.tag) {
-        .bytes => kind == .string or (kind == .@"enum" and pair.marker == .area),
+        .bytes => kind == .string or (kind == .@"enum" and pair.marker.kind == .area),
         .int => kind == .int,
         .float => kind == .float,
         .bool => kind == .bool,
-        .any => pair.marker == .item and (kind == .@"enum" or kind == .string),
+        .any => pair.marker.kind == .item and
+            (kind == .@"enum" or kind == .string or kind == .int),
         .slice => kind == .slice,
         .map => kind == .enum_array or (kind == .entries and
-            (EntryKey(T) == []const u8 or pair.marker == .area)),
+            (EntryKey(T) == []const u8 or pair.marker.kind == .area)),
         .named => kind == .@"struct" or kind == .@"enum" or kind == .tagged_union,
     };
     if (!fits) return mismatch(T, walk, pair.schema_type);
+    const holds_place = kind == .int or (comptime type_table.is_place(T));
+    if (expected.tag == .any and holds_place) {
+        const enum_name = pair.marker.name;
+        if (!items_module.are_known(schema, walk.items, enum_name)) {
+            return walk.fail(pair.schema_type, "the Zig type {s} holds the place of an item of " ++
+                "{s}, whose items the decode isn't given", .{ @typeName(T), enum_name });
+        }
+    }
     switch (kind) {
         .slice => {
             const Element = @typeInfo(T).pointer.child;
@@ -188,7 +205,7 @@ fn agree_struct(
         try walk.add(.{
             .type_id = comptime type_table.id_of(table, Field),
             .schema_type = member_type,
-            .marker = schema.members[member].marker.kind,
+            .marker = schema.members[member].marker,
         });
     }
 }

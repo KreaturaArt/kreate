@@ -453,8 +453,9 @@ an item reads its own entry (rule 2).
    declared in a schema; `.krt` files use it by name.
 
    A map marked `kreate: enum NAME` declares the enum `NAME` from its document: each key is
-   an item, in written order, so a card is written once, as its key (the example above). A
-   key must be an identifier and not a keyword; its entry is read by path
+   an item, in written order, so a card is written once, as its key (the example above). An
+   item's place in the enum is so its entry's place in the shipped map, and the Zig bindings'
+   enum keeps it (§11.3.3). A key must be an identifier and not a keyword; its entry is read by path
    (`cards.moth.power`). The enum has no other declaration: a marked union or a `.krt` enum
    of the same name is a clash (§3.5.2). A field elsewhere that holds such an item is an `any`
    field marked `kreate: item NAME`, which stock Ziggy accepts for an enum literal and the
@@ -2038,7 +2039,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
    schema nests them: `int` an `i32`, `float` an `f32`, `?T` an optional, `[]T` a slice, a
    map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
-   an item its Zig `enum`. A path marked `kreate: area` is an `Area`: a field's type, and a
+   an item its Zig `enum`. An enum's items stand in the story's order, so `@backingInt(item)` is
+   the item's place: for a map marked `kreate: enum`, that of its key as written, from 0. A
+   path marked `kreate: area` is an `Area`: a field's type, and a
    marked map's keys, whose entries are then `KeyedEntry(Area, T)`. A document that names an
    area the bindings don't have, one added since the build, is refused as another type is. A
    field of plain `any` is left out. `text` reads an entry of the file's top level; a text
@@ -2059,6 +2062,20 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       one, or as text. It needs no story, so a core loads and
       tests its content without one. Such a core decodes the same bytes it gives the story,
       and decodes them again on every reload that changes them (rule 7).
+
+      A core that keeps its content in lists of its own decodes a keyed map into a list of
+      `kreate_data.Entry(T)`, in written order, and a `kreate: item` field into the item's
+      **place** in that list: a number (`u16`), or a non-exhaustive enum the core declares for
+      such ids, `const RelicId = enum(u16) { _ }`. An exhaustive enum or a text takes the item's
+      name, as before. The items are those of the document's own map (its root, or a field of
+      its root struct) or of a marked union of its schema; those of another document are given,
+      `.items = &.{.{ .enum_name = "Relic", .names = kreate_data.keys_of(relics, &keys) }}`.
+      A field whose enum's items aren't known is an error naming the type and the schema's place,
+      and an item that isn't among them one naming the field. An extern's typed parameter then
+      needs no lookup and no copy of a name: `@backingInt(relic)` is the core's `RelicId`, and
+      stays good after the call. That holds while the core and the bindings read the same keys in
+      the same order. A replacement may write them in another (§3.6.9): a core that keeps places
+      goes by the names there.
 5. **Seeds.** The core owns the game's random numbers. Before it sends the event that begins
    an attempt, it calls `seed(attempt_seed)`, so the story's streams (§8.13) follow the
    attempt's seed. A core may also seed before each conversation it starts, from a stream of

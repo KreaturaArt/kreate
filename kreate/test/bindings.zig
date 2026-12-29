@@ -6,6 +6,7 @@
 const std = @import("std");
 const testing = std.testing;
 const kreate = @import("kreate");
+const kreate_data = @import("kreate_data");
 const cardgame = @import("cardgame-workflow");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
@@ -259,6 +260,91 @@ test "card-game's core records its picks by key, and a replay plays them again" 
     }
     const hash = try played.story.story.state_hash();
     try testing.expectEqual(hash, try replayed.story.story.state_hash());
+}
+
+/// The core's own content, its cards and outcomes named by their places (README.md, "Ids of
+/// the core's own").
+const Content = struct {
+    const CardId = enum(u16) { _ };
+    const OutcomeId = enum(u16) { _ };
+    const Card = struct { cost: u8, power: u8 };
+    const Outcome = struct { cost_gold: u16, cards_given: []const CardId };
+
+    cards: []const kreate_data.Entry(Card),
+    outcomes: []const kreate_data.Entry(Outcome),
+    keys: [16][]const u8 = undefined,
+    /// What the story asked for, done after its step.
+    queued: ?OutcomeId = null,
+
+    const Host = struct {
+        pub fn apply(content: *Content, outcome: cardgame.OutcomeId) void {
+            content.queued = @fromBackingInt(@backingInt(outcome));
+        }
+    };
+
+    fn read(content: *Content, arena: std.mem.Allocator) !void {
+        content.cards = try decode(@TypeOf(content.cards), arena, "cards.ziggy", &.{});
+        content.outcomes = try decode(@TypeOf(content.outcomes), arena, "outcomes.ziggy", &.{.{
+            .enum_name = "CardKind",
+            .names = kreate_data.keys_of(content.cards, &content.keys),
+        }});
+    }
+
+    fn decode(
+        comptime T: type,
+        arena: std.mem.Allocator,
+        comptime name: []const u8,
+        items: []const kreate_data.Items,
+    ) !T {
+        const io = testing.io;
+        const folder = "../samples/cardgame-workflow/";
+        const cwd = std.Io.Dir.cwd();
+        var diagnostic: kreate_data.Diagnostic = .{};
+        return kreate_data.decode(T, .{
+            .document_path = name,
+            .document = try cwd.readFileAlloc(io, folder ++ name, arena, .unlimited),
+            .schema_path = name ++ "-schema",
+            .schema = try cwd.readFileAlloc(io, folder ++ name ++ "-schema", arena, .unlimited),
+            .items = items,
+        }, .{
+            .nodes = try arena.alloc(kreate_data.document.Node, 512),
+            .declarations = try arena.alloc(kreate_data.schema.Declaration, 32),
+            .members = try arena.alloc(kreate_data.schema.Member, 64),
+            .types = try arena.alloc(kreate_data.schema.Type, 64),
+        }, try arena.alloc(u8, 16 * 1024), &diagnostic);
+    }
+};
+
+test "§11.3.4.2: card-game's core turns a typed item into its own id, with no lookup" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try load_embedded(arena, cardgame);
+    var content: Content = .{ .cards = &.{}, .outcomes = &.{} };
+    try content.read(arena);
+    // Every item of both enums is the entry of its name.
+    try testing.expectEqual(std.enums.values(cardgame.CardKind).len, content.cards.len);
+    for (std.enums.values(cardgame.CardKind), content.cards) |kind, card| {
+        try testing.expectEqualStrings(@tagName(kind), card.key);
+    }
+    for (std.enums.values(cardgame.OutcomeId), content.outcomes) |outcome, entry| {
+        try testing.expectEqualStrings(@tagName(outcome), entry.key);
+    }
+
+    const Bound = cardgame.Bound(*Content, Content.Host);
+    var bound: Bound = undefined;
+    try bound.init(&content, linked, try memory_of(Bound, arena, linked));
+    try bound.start(.@"map.moth_glade");
+    _ = try bound.story.step();
+    try bound.story.pick(0);
+    _ = try bound.story.step();
+    // The step is over, and the id still says what to do.
+    const outcome = content.outcomes[@backingInt(content.queued.?)];
+    try testing.expectEqualStrings("take_lantern_moth", outcome.key);
+    try testing.expectEqual(1, outcome.value.cards_given.len);
+    const card = content.cards[@backingInt(outcome.value.cards_given[0])];
+    try testing.expectEqualStrings("lantern_moth", card.key);
+    try testing.expectEqual(1, card.value.power);
 }
 
 test "§11.3.8: a writer types into the console of card-game's running core" {

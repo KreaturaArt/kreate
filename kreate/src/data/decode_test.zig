@@ -7,6 +7,8 @@ const testing = std.testing;
 const decode_module = @import("decode.zig");
 const decode = decode_module.decode;
 const Entry = @import("type_table.zig").Entry;
+const Items = @import("items.zig").Items;
+const keys_of = @import("items.zig").keys_of;
 const KeyedEntry = @import("type_table.zig").KeyedEntry;
 const document_module = @import("document.zig");
 const schema_module = @import("schema.zig");
@@ -19,6 +21,7 @@ const Fixture = struct {
     types: [128]schema_module.Type = undefined,
     output: [4096]u8 = undefined,
     diagnostic: Diagnostic = .{},
+    items: []const Items = &.{},
 
     fn run(fixture: *Fixture, comptime T: type, schema: []const u8, document: []const u8) !T {
         return decode(T, .{
@@ -26,6 +29,7 @@ const Fixture = struct {
             .document = document,
             .schema_path = "test.ziggy-schema",
             .schema = schema,
+            .items = fixture.items,
         }, .{
             .nodes = &fixture.nodes,
             .declarations = &fixture.declarations,
@@ -146,6 +150,99 @@ test "keyed maps into an EnumArray or Entry slices, items into enums or names" {
     try testing.expectEqualStrings("moth", ordered[0].key);
     try testing.expectEqualStrings("Adder", ordered[1].value.name);
     try testing.expectEqualStrings("adder", ordered[0].value.grows_into);
+}
+
+const CardId = enum(u16) { _ };
+
+const gifts_schema =
+    \\$ = Gifts
+    \\struct Gifts {
+    \\    /// kreate: enum GiftId
+    \\    gifts: {:}Gift,
+    \\    /// kreate: item GiftId
+    \\    first: any,
+    \\    struct Gift {
+    \\        /// kreate: item CardKind
+    \\        cards: []any,
+    \\        /// kreate: item CardKind
+    \\        best: any,
+    \\        /// kreate: item Season
+    \\        season: any,
+    \\    }
+    \\    /// kreate: enum
+    \\    union Season { spring, autumn }
+    \\}
+;
+
+const gifts_document =
+    \\.gifts = {
+    \\    "basket": .{ .cards = [.adder, .moth], .best = .adder, .season = .autumn },
+    \\    "box": .{ .cards = [], .best = .moth, .season = .spring },
+    \\},
+    \\.first = .box,
+;
+
+const Gift = struct { cards: []const CardId, best: ?CardId = null, season: u8 };
+const Gifts = struct { gifts: []const Entry(Gift), first: u32 };
+
+test "§11.3.4.2: an item into its place among its enum's items, from its own map or given" {
+    var fixture: Fixture = .{};
+    const Fed = struct { grows_into: CardId, eats: []const u16 };
+    const cards = try fixture.run([]const Entry(Fed), keyed_schema, keyed_document);
+    try testing.expectEqual(1, @backingInt(cards[0].value.grows_into));
+    try testing.expectEqualSlices(u16, &.{0}, cards[1].value.eats);
+
+    var other: Fixture = .{};
+    var keys: [8][]const u8 = undefined;
+    other.items = &.{.{ .enum_name = "CardKind", .names = keys_of(cards, &keys) }};
+    const gifts = try other.run(Gifts, gifts_schema, gifts_document);
+    const basket = gifts.gifts[0].value;
+    try testing.expectEqualStrings("adder", cards[@backingInt(basket.cards[0])].key);
+    try testing.expectEqualStrings("moth", cards[@backingInt(basket.cards[1])].key);
+    try testing.expectEqual(1, @backingInt(basket.best.?));
+    try testing.expectEqual(1, basket.season);
+    try testing.expectEqual(0, @backingInt(gifts.gifts[1].value.best.?));
+    try testing.expectEqual(1, gifts.first);
+
+    // A key moved in the file moves the places with it.
+    const moved =
+        \\{
+        \\    "adder": .{ .name = "Adder", .power = 2, .grows_into = .adder, .eats = [.moth] },
+        \\    "moth": .{ .name = "Wick", .power = 1, .grows_into = .adder, .eats = [] },
+        \\}
+    ;
+    const after = try fixture.run([]const Entry(Fed), keyed_schema, moved);
+    try testing.expectEqual(0, @backingInt(after[1].value.grows_into));
+    try testing.expectEqualSlices(u16, &.{1}, after[0].value.eats);
+}
+
+test "an item that has no place is an error that names its field" {
+    var fixture: Fixture = .{};
+    const message = fixture.message(Gifts, gifts_schema, gifts_document);
+    try testing.expectEqualStrings("the Zig type decode_test.CardId holds the place of an " ++
+        "item of CardKind, whose items the decode isn't given", message);
+    fixture.items = &.{.{ .enum_name = "CardKind", .names = &.{"moth"} }};
+    try testing.expectEqualStrings(
+        "the field 'cards' holds '.adder', which is no item of CardKind",
+        fixture.message(Gifts, gifts_schema, gifts_document),
+    );
+    try testing.expectEqual(2, fixture.diagnostic.line);
+    const none = ".gifts = {}, .first = .box";
+    try testing.expectEqualStrings(
+        "the field 'first' holds '.box', which is no item of GiftId",
+        fixture.message(Gifts, gifts_schema, none),
+    );
+    // A core's own tags stand for no item.
+    const Marked = enum(u8) { nothing = 1, _ };
+    const First = struct { first: Marked };
+    const taken = fixture.message(First, gifts_schema, gifts_document);
+    const start = "the place 1 of '.box' is the tag 'nothing' of the Zig type ";
+    try testing.expect(std.mem.startsWith(u8, taken, start));
+    const Small = struct { first: u0 };
+    try testing.expectEqualStrings(
+        "the place 1 of '.box' is out of range for the Zig type u0",
+        fixture.message(Small, gifts_schema, gifts_document),
+    );
 }
 
 const events_schema =

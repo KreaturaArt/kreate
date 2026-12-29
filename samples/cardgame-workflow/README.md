@@ -211,6 +211,40 @@ first decode with an error that names the Zig field and the schema's place. So d
 an ability the schema has and the core's enum lacks, before any card plays. A cost
 of 300 is a decode error at its line in `cards.ziggy`: it doesn't fit a `u8`.
 
+### Ids of the core's own
+
+A rules engine that keeps its content in lists names a card or an outcome by its place
+there. The items of `CardKind` stand in the order `cards.ziggy` writes its keys, so an
+item's place is its card's (§3.6.5), and `kreate_data` decodes a marked item into it:
+
+```zig
+const CardId = enum(u16) { _ };
+const OutcomeId = enum(u16) { _ };
+const Entry = kreate_data.Entry;
+
+cards: []const Entry(Card), // in cards.ziggy's order
+outcomes: []const Entry(struct { cost_gold: u16, cards_given: []const CardId }),
+```
+
+`outcomes.ziggy` names cards of another file, so its decode is given their names:
+
+```zig
+.items = &.{.{ .enum_name = "CardKind", .names = kreate_data.keys_of(game.cards, &keys) }},
+```
+
+The story's typed argument becomes the core's id with no lookup. It is a number, so the
+core may queue it until after `step()`, which a text's bytes wouldn't outlive:
+
+```zig
+pub fn apply(game: *Game, outcome: story.OutcomeId) void {
+    game.queue(.{ .apply = @fromBackingInt(@backingInt(outcome)) });
+}
+```
+
+This works for content made at run time too: `keys_of` gives whatever keys it has. But the
+bindings hold only the shipped keys, so a generated story with other cards is played without
+them, or refused (`error.BindingsDiffer`).
+
 ### Dev builds and release builds
 
 A dev build links the story itself, from the files' bytes in memory, as the editor

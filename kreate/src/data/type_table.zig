@@ -73,6 +73,12 @@ pub fn kind_of(comptime T: type) Kind {
     }
 }
 
+/// Whether `T` holds a place: a non-exhaustive Zig enum, `enum(u16) { _ }`, which names a
+/// number and not its items (spec §11.3.4.2).
+pub fn is_place(comptime T: type) bool {
+    return @typeInfo(T) == .@"enum" and @typeInfo(T).@"enum".mode == .nonexhaustive;
+}
+
 fn is_enum_array(comptime T: type) bool {
     comptime assert(@typeInfo(T) == .@"struct");
     if (!@hasDecl(T, "Key") or !@hasDecl(T, "Value")) return false;

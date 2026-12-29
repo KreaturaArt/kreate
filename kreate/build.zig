@@ -217,7 +217,7 @@ fn add_bindings_test(
         .target = target,
         .optimize = optimize,
     });
-    for ([_][]const u8{ "runtime", "compiler", "kreate" }) |name| {
+    for ([_][]const u8{ "runtime", "compiler", "kreate", "kreate_data" }) |name| {
         module.addImport(name, modules[part_index(name)]);
     }
     const samples = copy_stories(b, b.path("../samples"));

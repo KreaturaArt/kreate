@@ -293,6 +293,34 @@ test "kreate bind --zig writes every name, to standard output or a file" {
     try testing.expect(std.mem.indexOf(u8, expected, "strict") == null);
 }
 
+test "§3.6.5: a keyed map's enum has its items in the order the keys are written in" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    try folder.createDirPath(io, "tale");
+    const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
+    const relics_schema = "/// kreate: enum Relic\n$ = {:}int\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy-schema", .data = relics_schema });
+    const cases = [_][2][]const u8{
+        .{ "{ \"owl\": 1, \"horseshoe\": 2, \"bell\": 3 }", "owl,\n    horseshoe,\n    bell" },
+        // The last key moved to the front, and the bindings written again.
+        .{ "{ \"bell\": 3, \"owl\": 1, \"horseshoe\": 2 }", "bell,\n    owl,\n    horseshoe" },
+    };
+    for (cases) |case| {
+        try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy", .data = case[0] });
+        const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
+        try testing.expectEqualStrings("", printed.err);
+        const written = try std.fmt.allocPrint(arena, "enum {{\n    {s},\n}};", .{case[1]});
+        try testing.expect(std.mem.indexOf(u8, printed.out, "Relic = " ++ "enum {") != null);
+        try testing.expect(std.mem.indexOf(u8, printed.out, written) != null);
+    }
+}
+
 test "kreate bind refuses what Zig can't name or type, each at its place" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

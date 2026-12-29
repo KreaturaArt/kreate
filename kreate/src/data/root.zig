@@ -23,6 +23,9 @@ pub const Scratch = decode_module.Scratch;
 pub const Error = decode_module.Error;
 pub const Entry = @import("type_table.zig").Entry;
 pub const KeyedEntry = @import("type_table.zig").KeyedEntry;
+const items_module = @import("items.zig");
+pub const Items = items_module.Items;
+pub const keys_of = items_module.keys_of;
 pub const Diagnostic = @import("diagnostic.zig").Diagnostic;
 
 comptime {

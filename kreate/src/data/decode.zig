@@ -13,6 +13,9 @@ const limits = core.limits;
 const document_module = @import("document.zig");
 const Document = document_module.Document;
 const schema_module = @import("schema.zig");
+const Schema = schema_module.Schema;
+const items_module = @import("items.zig");
+const Items = items_module.Items;
 const values = @import("values.zig");
 const type_table = @import("type_table.zig");
 const agree = @import("agree.zig").agree;
@@ -49,6 +52,9 @@ pub const Input = struct {
     document: []const u8,
     schema_path: []const u8,
     schema: []const u8,
+    /// The items of the enums whose items `T` holds as places, but those the document or the
+    /// schema has (items.zig).
+    items: []const Items = &.{},
 };
 
 pub fn decode(
@@ -75,6 +81,7 @@ pub fn decode(
         .document = &document,
         .schema_path = input.schema_path,
         .schema = &schema,
+        .items = input.items,
     }, output, diagnostic);
 }
 
@@ -83,7 +90,9 @@ pub const Checked = struct {
     document_path: []const u8,
     document: *const Document,
     schema_path: []const u8,
-    schema: *const schema_module.Schema,
+    schema: *const Schema,
+    /// As `Input.items`.
+    items: []const Items = &.{},
 };
 
 /// Decodes a document read before, as a linked story holds its data (spec §11.3.4.1): no
@@ -94,9 +103,11 @@ pub fn decode_checked(
     output: []u8,
     diagnostic: *Diagnostic,
 ) Error!T {
-    try agree(T, checked.schema, checked.schema_path, diagnostic);
+    try agree(T, checked.schema, checked.items, checked.schema_path, diagnostic);
     var decoder: Decoder = .{
         .document = checked.document,
+        .schema = checked.schema,
+        .items = checked.items,
         .output = .init(output),
         .path = checked.document_path,
         .diagnostic = diagnostic,
@@ -167,13 +178,23 @@ const Frame = struct {
     node: u32,
     destination: *anyopaque,
     index: u32 = 0,
+    /// The schema's type of the node: a struct's while its fields are decoded, but the
+    /// elements' and the entries' values' while those are.
+    schema_type: u32,
+    /// The schema's member whose value the node is, or an element of: its marker is the
+    /// node's. `no_member` for any other.
+    member: u32 = no_member,
 };
+
+const no_member = schema_module.none;
 
 /// Each level of nesting holds at most a continuation and the value under way.
 const stack_capacity = 2 * limits.data_nesting_max + 4;
 
 const Decoder = struct {
     document: *const Document,
+    schema: *const Schema,
+    items: []const Items,
     output: std.heap.FixedBufferAllocator,
     path: []const u8,
     diagnostic: *Diagnostic,
@@ -181,11 +202,13 @@ const Decoder = struct {
 
     fn run(decoder: *Decoder, comptime T: type, result: *T) Error!void {
         const table = comptime type_table.reachable(T);
-        decoder.push(
-            .{ .kind = .value, .type_id = 0, .node = Document.root, .destination = @ptrCast(
-                result,
-            ) },
-        );
+        decoder.push(.{
+            .kind = .value,
+            .type_id = 0,
+            .node = Document.root,
+            .destination = @ptrCast(result),
+            .schema_type = decoder.schema.root_type,
+        });
         var steps: u32 = 0;
         while (decoder.stack.pop()) |frame| : (steps += 1) {
             assert(steps <= 2 * decoder.document.nodes.len + 1);
@@ -197,6 +220,7 @@ const Decoder = struct {
 
     fn push(decoder: *Decoder, frame: Frame) void {
         assert(frame.node < decoder.document.nodes.len);
+        assert(frame.schema_type < decoder.schema.types.len);
         // The checked document nests no deeper than the stack holds.
         decoder.stack.push(frame) catch unreachable;
     }
@@ -245,6 +269,39 @@ const Decoder = struct {
         return copy;
     }
 
+    /// The place of the item that `frame`'s node, an enum literal, names (§11.3.4.2), as a
+    /// `Place`, the core's number.
+    fn place_of(decoder: *Decoder, comptime Place: type, frame: Frame) Error!Place {
+        const member = decoder.schema.members[frame.member];
+        assert(member.marker.kind == .item);
+        const name = decoder.document.name(frame.node);
+        const enum_name = member.marker.name;
+        const place = items_module.place_of(
+            decoder.document,
+            decoder.schema,
+            decoder.items,
+            enum_name,
+            name,
+        ) orelse return decoder.fail(frame.node, "the field '{s}' holds '.{s}', which is no " ++
+            "item of {s}", .{ decoder.schema.member_name(frame.member), name, enum_name });
+        return std.math.cast(Place, place) orelse decoder.fail(frame.node, "the place {d} of " ++
+            "'.{s}' is out of range for the Zig type {s}", .{ place, name, @typeName(Place) });
+    }
+
+    /// As `place_of` for an item, in a non-exhaustive enum: its own tags name other values,
+    /// `none` say, and any value but an item's.
+    fn place_or_tag_of(decoder: *Decoder, comptime Z: type, frame: Frame) Error!Z {
+        comptime assert(type_table.is_place(Z));
+        const is_item = frame.member != no_member and
+            decoder.schema.members[frame.member].marker.kind == .item;
+        if (!is_item) return decoder.tag_of(Z, frame.node);
+        const place = try decoder.place_of(@typeInfo(Z).@"enum".tag_type, frame);
+        const value: Z = @fromBackingInt(place);
+        const tag = std.enums.tagName(Z, value) orelse return value;
+        return decoder.fail(frame.node, "the place {d} of '.{s}' is the tag '{s}' of the Zig " ++
+            "type {s}", .{ place, decoder.document.name(frame.node), tag, @typeName(Z) });
+    }
+
     fn fail(
         decoder: *Decoder,
         index: u32,
@@ -265,7 +322,7 @@ fn step(
 ) Error!void {
     const kind = comptime type_table.kind_of(Z);
     switch (frame.kind) {
-        .value => return decode_value(table, Z, decoder, frame.node, frame.destination),
+        .value => return decode_value(table, Z, decoder, frame),
         .fields => switch (kind) {
             .@"struct" => return decode_field(table, Z, decoder, frame),
             else => unreachable,
@@ -288,16 +345,18 @@ fn decode_value(
     comptime table: []const type,
     comptime Z: type,
     decoder: *Decoder,
-    index: u32,
-    destination: *anyopaque,
+    frame: Frame,
 ) Error!void {
-    const target: *Z = @ptrCast(@alignCast(destination));
+    const target: *Z = @ptrCast(@alignCast(frame.destination));
+    const index = frame.node;
     const document = decoder.document;
     assert(index < document.nodes.len);
     const node = document.node(index);
     switch (comptime type_table.kind_of(Z)) {
         .bool => target.* = node.tag == .true,
-        .int => {
+        .int => if (node.tag == .@"enum") {
+            target.* = try decoder.place_of(Z, frame);
+        } else {
             // The check proved a 32-bit whole number.
             const value = values.parse_integer(document.text(index)).?;
             target.* = std.math.cast(Z, value) orelse return decoder.fail(index, "{d} is out " ++
@@ -305,7 +364,10 @@ fn decode_value(
         },
         .float => target.* = @floatCast(values.parse_float(document.text(index))),
         .string => target.* = try decoder.copy_string(index),
-        .@"enum" => target.* = try decoder.tag_of(Z, index),
+        .@"enum" => target.* = if (comptime type_table.is_place(Z))
+            try decoder.place_or_tag_of(Z, frame)
+        else
+            try decoder.tag_of(Z, index),
         .void => {},
         .optional => if (node.tag == .null) {
             target.* = null;
@@ -319,7 +381,7 @@ fn decode_value(
             if (comptime type_table.kind_of(Child) == .string) {
                 child = try decoder.copy_string(index);
             } else {
-                try decode_list(table, Child, decoder, index, &child);
+                try decode_list(table, Child, decoder, frame, &child);
             }
             target.* = child;
         } else {
@@ -328,22 +390,21 @@ fn decode_value(
             // place by the frame below.
             comptime assert(@sizeOf(Z) > @sizeOf(Child));
             target.* = @as(Child, undefined);
-            decoder.push(.{
-                .kind = .value,
-                .type_id = comptime type_table.id_of(table, Child),
-                .node = index,
-                .destination = @ptrCast(&target.*.?),
-            });
+            var payload = frame;
+            payload.type_id = comptime type_table.id_of(table, Child);
+            payload.destination = @ptrCast(&target.*.?);
+            decoder.push(payload);
         },
-        .slice, .entries => try decode_list(table, Z, decoder, index, target),
-        .enum_array => try decode_enum_array(table, Z, decoder, index, target),
+        .slice, .entries => try decode_list(table, Z, decoder, frame, target),
+        .enum_array => try decode_enum_array(table, Z, decoder, frame, target),
         .@"struct" => if (@typeInfo(Z).@"struct".field_names.len > 0) decoder.push(.{
             .kind = .fields,
             .type_id = comptime type_table.id_of(table, Z),
             .node = index,
             .destination = @ptrCast(target),
+            .schema_type = frame.schema_type,
         }),
-        .tagged_union => try decode_union(table, Z, decoder, index, target),
+        .tagged_union => try decode_union(table, Z, decoder, frame, target),
     }
 }
 
@@ -359,11 +420,11 @@ fn decode_list(
     comptime table: []const type,
     comptime Z: type,
     decoder: *Decoder,
-    index: u32,
+    frame: Frame,
     target: *Z,
 ) Error!void {
     const Element = @typeInfo(Z).pointer.child;
-    const node = decoder.document.node(index);
+    const node = decoder.document.node(frame.node);
     assert(node.tag == .array or node.tag == .map);
     const elements = try decoder.alloc(Element, node.child_count);
     target.* = elements;
@@ -374,6 +435,8 @@ fn decode_list(
         .type_id = comptime type_table.id_of(table, Element),
         .node = node.first_child,
         .destination = @ptrCast(elements.ptr),
+        .schema_type = decoder.schema.types[frame.schema_type].child,
+        .member = frame.member,
     });
 }
 
@@ -397,6 +460,8 @@ fn decode_element(
         .type_id = comptime type_table.id_of(table, E),
         .node = frame.node,
         .destination = @ptrCast(&base[frame.index]),
+        .schema_type = frame.schema_type,
+        .member = frame.member,
     });
 }
 
@@ -425,6 +490,7 @@ fn decode_entry(
         .type_id = comptime type_table.id_of(table, @FieldType(E, "value")),
         .node = document.value(frame.node),
         .destination = @ptrCast(&base[frame.index].value),
+        .schema_type = frame.schema_type,
     });
 }
 
@@ -434,15 +500,15 @@ fn decode_enum_array(
     comptime table: []const type,
     comptime Z: type,
     decoder: *Decoder,
-    index: u32,
+    frame: Frame,
     target: *Z,
 ) Error!void {
     const document = decoder.document;
-    const node = document.node(index);
+    const node = document.node(frame.node);
     assert(node.tag == .map);
     var child = node.first_child;
     while (child != no_node) : (child = document.node(child).next_sibling) {
-        const key = entry_key(document, child);
+        const key = document.entry_key(child);
         if (std.meta.stringToEnum(Z.Key, key) == null) {
             return decoder.fail(
                 child,
@@ -452,8 +518,8 @@ fn decode_enum_array(
         }
     }
     if (node.child_count != Z.len) {
-        return decoder.fail(index, "{d} keys, but the Zig enum {s} has {d} tags: write each " ++
-            "once", .{ node.child_count, @typeName(Z.Key), Z.len });
+        return decoder.fail(frame.node, "{d} keys, but the Zig enum {s} has {d} tags: write " ++
+            "each once", .{ node.child_count, @typeName(Z.Key), Z.len });
     }
     target.* = undefined;
     if (node.child_count == 0) return;
@@ -462,6 +528,7 @@ fn decode_enum_array(
         .type_id = comptime type_table.id_of(table, Z),
         .node = node.first_child,
         .destination = @ptrCast(target),
+        .schema_type = decoder.schema.types[frame.schema_type].child,
     });
 }
 
@@ -479,21 +546,14 @@ fn decode_enum_entry(
         continuation.node = next;
         decoder.push(continuation);
     }
-    const key = std.meta.stringToEnum(Z.Key, entry_key(document, frame.node)).?;
+    const key = std.meta.stringToEnum(Z.Key, document.entry_key(frame.node)).?;
     decoder.push(.{
         .kind = .value,
         .type_id = comptime type_table.id_of(table, Z.Value),
         .node = document.value(frame.node),
         .destination = @ptrCast(target.getPtr(key)),
+        .schema_type = frame.schema_type,
     });
-}
-
-/// A map entry's key without its quotes. shortcut: an escaped key is read as written; decode
-/// it if a keyed map ever needs escapes.
-fn entry_key(document: *const Document, index: u32) []const u8 {
-    const span = document.text(index);
-    assert(span.len >= 2 and span[0] == '"');
-    return span[1 .. span.len - 1];
 }
 
 /// The struct's field number `frame.index`: its value from the document, or else its default
@@ -514,15 +574,21 @@ fn decode_field(
         decoder.push(continuation);
     }
     const document = decoder.document;
+    const schema = decoder.schema;
+    const declaration = schema.types[frame.schema_type].child;
     inline for (info.field_names, info.field_types, info.field_attrs, 0..) |name, Field, attrs, i| {
         if (frame.index == i) {
-            const value = find_field(document, frame.node, name);
+            const value = document.find_field(frame.node, name);
             if (value != no_node and document.node(value).tag != .null) {
+                // The agreement check found the field in the schema.
+                const member = schema.find_member(declaration, name).?;
                 decoder.push(.{
                     .kind = .value,
                     .type_id = comptime type_table.id_of(table, Field),
                     .node = value,
                     .destination = @ptrCast(&@field(target.*, name)),
+                    .schema_type = schema.members[member].type,
+                    .member = member,
                 });
             } else if (comptime attrs.defaultValue(Field)) |default| {
                 @field(target.*, name) = default;
@@ -533,26 +599,20 @@ fn decode_field(
     }
 }
 
-/// The value of the struct node's field named `name`, or `no_node`.
-fn find_field(document: *const Document, index: u32, name: []const u8) u32 {
-    var child = document.node(index).first_child;
-    while (child != no_node) : (child = document.node(child).next_sibling) {
-        if (std.mem.eql(u8, document.name(child), name)) return document.value(child);
-    }
-    return no_node;
-}
-
 fn decode_union(
     comptime table: []const type,
     comptime Z: type,
     decoder: *Decoder,
-    index: u32,
+    frame: Frame,
     target: *Z,
 ) Error!void {
     const document = decoder.document;
+    const schema = decoder.schema;
+    const index = frame.node;
     assert(document.node(index).tag == .@"union" or document.node(index).tag == .@"enum");
     const name = document.name(index);
     const info = @typeInfo(Z).@"union";
+    const declaration = schema.types[frame.schema_type].child;
     inline for (info.field_names, info.field_types) |field_name, Field| {
         if (std.mem.eql(u8, field_name, name)) {
             if (Field == void) {
@@ -565,6 +625,7 @@ fn decode_union(
                 .type_id = comptime type_table.id_of(table, Field),
                 .node = document.value(index),
                 .destination = @ptrCast(&@field(target.*, field_name)),
+                .schema_type = schema.members[schema.find_member(declaration, name).?].type,
             });
             return;
         }

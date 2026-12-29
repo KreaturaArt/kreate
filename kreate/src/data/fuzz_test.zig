@@ -98,6 +98,16 @@ fn decode_any_document(_: void, smith: *std.testing.Smith) anyerror!void {
         .schema = schema_corpus[1],
     }, scratch.get(), &scratch.output, &diagnostic);
     if (keyed) |by_kind| assert(by_kind.get(.moth).name.len <= input_bytes_max) else |_| {}
+    const Placed = []const Entry(struct { grows_into: enum(u16) { _ } });
+    const placed = decode_module.decode(Placed, .{
+        .document_path = "fuzz.ziggy",
+        .document = source,
+        .schema_path = "fuzz.ziggy-schema",
+        .schema = schema_corpus[1],
+    }, scratch.get(), &scratch.output, &diagnostic);
+    if (placed) |entries| {
+        for (entries) |entry| assert(@backingInt(entry.value.grows_into) < entries.len);
+    } else |_| {}
 }
 
 test "fuzz: any document parses or fails" {

@@ -99,6 +99,25 @@ pub const Document = struct {
         assert(found.child_count == 1);
         return found.first_child;
     }
+
+    /// The value of the struct of node `index`'s field named `field_name`, or `none`.
+    pub fn find_field(document: *const Document, index: u32, field_name: []const u8) u32 {
+        assert(document.node(index).tag == .@"struct");
+        var child = document.node(index).first_child;
+        while (child != none) : (child = document.node(child).next_sibling) {
+            if (std.mem.eql(u8, document.name(child), field_name)) return document.value(child);
+        }
+        return none;
+    }
+
+    /// A map entry's key without its quotes. shortcut: an escaped key is read as written;
+    /// decode it if a keyed map ever needs escapes.
+    pub fn entry_key(document: *const Document, index: u32) []const u8 {
+        assert(document.node(index).tag == .entry);
+        const span = document.text(index);
+        assert(span.len >= 2 and span[0] == '"');
+        return span[1 .. span.len - 1];
+    }
 };
 
 /// Parses `source` into `nodes`. On `error.DocumentInvalid`, `diagnostic` says where and why.
