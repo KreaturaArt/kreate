@@ -17,8 +17,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const builtin = @import("builtin");
 const core = @import("core");
+const image_layout = @import("image_layout.zig");
 const kreate_data = @import("kreate_data");
 const unit_module = @import("unit.zig");
 const unit_tables = @import("unit_tables.zig");
@@ -56,8 +56,7 @@ pub const magic = "KREATEST";
 /// 11: the languages. 12: a message's owner (unit format 22).
 /// 13: the line IDs.
 pub const format_version: u32 = 13;
-const endianness_word: u32 = 0x0102_0304;
-pub const section_alignment = 8;
+pub const section_alignment = image_layout.section_alignment;
 
 /// `load`'s faults, in the order it checks: the image's form, then each section's records,
 /// then the story they make, its structure tables last (unit_image_tables.zig).
@@ -124,17 +123,6 @@ pub const Fault = unit_image_tables.Fault || error{
     /// A number that is no line ID's, or an ID that two messages have.
     InvalidLineId,
 };
-
-const Header = extern struct {
-    magic: [8]u8,
-    format_version: u32,
-    endianness: u32,
-    sections_count: u32,
-    /// Zero.
-    reserved: u32,
-};
-
-const SectionEntry = extern struct { element_bytes: u32, count: u32 };
 
 /// A file: its path, a range of `path_bytes`, its kind and its folder.
 pub const ImageFile = extern struct { path: Range, kind: u32, folder: u32 };
@@ -244,9 +232,13 @@ const element_sizes: [sections_count]u32 = sizes: {
     break :sizes sizes;
 };
 
+const Sections = image_layout.LayoutOf(.{
+    .magic = magic,
+    .version = format_version,
+    .element_sizes = &element_sizes,
+});
+
 comptime {
-    assert(@sizeOf(Header) == 24);
-    assert(@sizeOf(SectionEntry) == 8);
     assert(@sizeOf(Target) == 4);
     // Records are written as bytes: no padding, and a fixed field order.
     for (std.enums.values(Section)) |section| {
@@ -302,10 +294,6 @@ comptime {
     }
 }
 
-fn padding_of(length: u64) u64 {
-    return std.mem.alignForward(u64, length, section_alignment) - length;
-}
-
 /// How many elements each section has for `linked`.
 fn counts_of(linked: *const Linked) [sections_count]u32 {
     var counts: [sections_count]u32 = undefined;
@@ -351,42 +339,22 @@ fn counts_of(linked: *const Linked) [sections_count]u32 {
 
 /// The image's size in bytes, as `write` writes it.
 pub fn image_bytes(linked: *const Linked) u64 {
-    var total: u64 = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
-    for (counts_of(linked), element_sizes) |count, element_bytes| {
-        const length = @as(u64, count) * element_bytes;
-        total += length + padding_of(length);
-    }
-    assert(total % section_alignment == 0);
-    return total;
+    const counts = counts_of(linked);
+    return Sections.bytes_of(&counts);
 }
 
 /// Writes `linked` as an image. The same story always gives the same bytes.
 pub fn write(linked: *const Linked, writer: *std.Io.Writer) std.Io.Writer.Error!void {
-    comptime assert(builtin.cpu.arch.endian() == .little);
     assert(linked.targets.len == linked.references.len);
-    const header: Header = .{
-        .magic = magic.*,
-        .format_version = format_version,
-        .endianness = endianness_word,
-        .sections_count = sections_count,
-        .reserved = 0,
-    };
-    try writer.writeAll(std.mem.asBytes(&header));
     const counts = counts_of(linked);
-    for (counts, element_sizes) |count, element_bytes| {
-        const entry: SectionEntry = .{ .element_bytes = element_bytes, .count = count };
-        try writer.writeAll(std.mem.asBytes(&entry));
-    }
-    const zeros: [section_alignment]u8 = @splat(0);
-    inline for (comptime std.enums.values(Section), 0..) |section, index| {
+    try Sections.write_head(&counts, writer);
+    inline for (comptime std.enums.values(Section), 0..) |section, position| {
         try write_section(linked, section, writer);
-        const length = @as(u64, counts[index]) * element_sizes[index];
-        try writer.writeAll(zeros[0..@intCast(padding_of(length))]);
+        try Sections.write_padding(&counts, position, writer);
     }
-    inline for (unit_tables.tables, base_sections_count..) |table, index| {
+    inline for (unit_tables.tables, base_sections_count..) |table, position| {
         try writer.writeAll(std.mem.sliceAsBytes(@field(linked.tables, @tagName(table))));
-        const length = @as(u64, counts[index]) * element_sizes[index];
-        try writer.writeAll(zeros[0..@intCast(padding_of(length))]);
+        try Sections.write_padding(&counts, position, writer);
     }
 }
 
@@ -538,77 +506,32 @@ fn write_paths(linked: *const Linked, writer: *std.Io.Writer) std.Io.Writer.Erro
     }
 }
 
-/// Where each section's bytes are in an image, once its header and table were checked.
+/// The image's sections, found by what they hold.
 const Layout = struct {
-    sections: [sections_count][]const u8,
+    sections: Sections,
 
     fn of(bytes: []const u8) Fault!Layout {
-        try check_header(bytes);
-        var layout: Layout = .{ .sections = undefined };
-        const table_end = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
-        if (bytes.len < table_end) return error.ImageTruncated;
-        var at: u64 = table_end;
-        for (element_sizes, 0..) |element_bytes, position| {
-            var entry: SectionEntry = undefined;
-            const entry_at = @sizeOf(Header) + position * @sizeOf(SectionEntry);
-            @memcpy(std.mem.asBytes(&entry), bytes[entry_at..][0..@sizeOf(SectionEntry)]);
-            if (entry.element_bytes != element_bytes) return error.SectionLayoutMismatch;
-            const length = @as(u64, entry.count) * entry.element_bytes;
-            if (at + length > bytes.len) return error.ImageTruncated;
-            layout.sections[position] = bytes[@intCast(at)..][0..@intCast(length)];
-            at += length;
-            const padding = padding_of(length);
-            if (at + padding > bytes.len) return error.ImageTruncated;
-            for (bytes[@intCast(at)..][0..@intCast(padding)]) |byte| {
-                if (byte != 0) return error.InvalidPadding;
-            }
-            at += padding;
-        }
-        if (at != bytes.len) return error.ImageTruncated;
-        return layout;
-    }
-
-    fn count_at(layout: *const Layout, position: usize) u32 {
-        const bytes = layout.sections[position];
-        assert(bytes.len % element_sizes[position] == 0);
-        return @intCast(bytes.len / element_sizes[position]);
+        const sections = Sections.read(bytes) catch |fault| return switch (fault) {
+            error.WrongMagic => error.NotALinkedImage,
+            else => |other| other,
+        };
+        return .{ .sections = sections };
     }
 
     fn count(layout: *const Layout, comptime section: Section) u32 {
-        return layout.count_at(@backingInt(section));
+        return layout.sections.count_at(@backingInt(section));
     }
 
     fn table_count(layout: *const Layout, comptime table: unit_tables.Table) u32 {
-        return layout.count_at(base_sections_count + @backingInt(table));
-    }
-
-    /// Copies a section into `items`: sections may sit at any alignment in the caller's
-    /// bytes, so they are copied as bytes.
-    fn copy_at(
-        layout: *const Layout,
-        position: usize,
-        comptime Element: type,
-        items: []Element,
-    ) void {
-        assert(items.len == layout.count_at(position));
-        @memcpy(std.mem.sliceAsBytes(items), layout.sections[position]);
+        comptime assert(base_sections_count + @backingInt(table) < sections_count);
+        return layout.sections.count_at(base_sections_count + @backingInt(table));
     }
 
     fn copy(layout: *const Layout, comptime section: Section, items: []section.Element()) void {
-        layout.copy_at(@backingInt(section), section.Element(), items);
+        assert(items.len == layout.count(section));
+        layout.sections.copy_at(@backingInt(section), section.Element(), items);
     }
 };
-
-fn check_header(bytes: []const u8) Fault!void {
-    if (bytes.len < @sizeOf(Header)) return error.NotALinkedImage;
-    var header: Header = undefined;
-    @memcpy(std.mem.asBytes(&header), bytes[0..@sizeOf(Header)]);
-    if (!std.mem.eql(u8, &header.magic, magic)) return error.NotALinkedImage;
-    if (header.endianness != endianness_word) return error.UnsupportedEndianness;
-    if (header.format_version != format_version) return error.UnsupportedFormatVersion;
-    if (header.sections_count != sections_count) return error.SectionLayoutMismatch;
-    if (header.reserved != 0) return error.SectionLayoutMismatch;
-}
 
 /// The buffers a load fills: each section's copy, and what the records become.
 const LoadBuffers = struct {
@@ -641,11 +564,11 @@ const LoadBuffers = struct {
     ) LoadBuffers {
         var buffers: LoadBuffers = undefined;
         for (&buffers.sections, 0..) |*section, position| {
-            section.* = carver.take_aligned_bytes(layout.sections[position].len);
+            section.* = carver.take_aligned_bytes(layout.sections.sections[position].len);
         }
         var lengths: unit_tables.Lengths = .initFill(0);
         for (unit_tables.tables, base_sections_count..) |table, position| {
-            lengths.set(table, layout.count_at(position));
+            lengths.set(table, layout.sections.count_at(position));
         }
         buffers.tables = unit_tables.carve(carver, lengths);
         buffers.files = carver.take(LinkedFile, layout.count(.files));
@@ -781,12 +704,12 @@ fn load_as(
     var carver: Carver = .init(memory);
     const buffers: LoadBuffers = .carve(&carver, &layout, data_files);
     for (buffers.sections, 0..) |section, position| {
-        @memcpy(section, layout.sections[position]);
+        @memcpy(section, layout.sections.sections[position]);
     }
     var tables: unit_tables.Tables = undefined;
     inline for (unit_tables.tables, base_sections_count..) |table, position| {
         const buffer = @field(buffers.tables, @tagName(table));
-        layout.copy_at(position, table.Element(), buffer);
+        layout.sections.copy_at(position, table.Element(), buffer);
         @field(tables, @tagName(table)) = buffer;
     }
     const checks = trust == .checked or std.debug.runtime_safety;

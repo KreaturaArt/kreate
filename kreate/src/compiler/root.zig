@@ -42,6 +42,7 @@ pub const story_cue_table = @import("story_cue_table.zig");
 pub const story_notes = @import("story_notes.zig");
 pub const story_linked = @import("story_linked.zig");
 pub const story_link = @import("story_link.zig");
+pub const image_layout = @import("image_layout.zig");
 pub const linked_image = @import("linked_image.zig");
 pub const linked_image_checks = @import("linked_image_checks.zig");
 pub const story_starting = @import("story_starting.zig");
@@ -149,6 +150,7 @@ test {
     _ = @import("story_link.zig");
     _ = @import("story_dump_linked.zig");
     _ = @import("story_linked_test.zig");
+    _ = @import("image_layout.zig");
     _ = @import("linked_image.zig");
     _ = @import("linked_image_checks.zig");
     _ = @import("linked_image_test.zig");
