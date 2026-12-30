@@ -18,10 +18,10 @@ area map.campfire at map/map.krt:87:6
   cue fire at map/map.krt:89:5
     do at map/map.krt:93:5
     do at map/map.krt:96:5
-area attempt_begins at story.krt:60:6
-  cue begin again at story.krt:62:5
-area attempt_lost at story.krt:75:6
-  cue lost again at story.krt:81:5
+area attempt_begins at story.krt:61:6
+  cue begin again at story.krt:63:5
+area attempt_lost at story.krt:76:6
+  cue lost again at story.krt:82:5
 area table.fight_begins at table/table.krt:15:6
   cue deal again at table/table.krt:18:5
 area bark table.sacrifice at table/table.krt:32:6
@@ -31,9 +31,9 @@ area bark table.sacrifice at table/table.krt:32:6
   cue remark at table/table.krt:48:5
 on happen(.node_entered) at map/map.krt:25:4
   area map.arrival
-on happen(.attempt_begins) at story.krt:58:4
+on happen(.attempt_begins) at story.krt:59:4
   area attempt_begins
-on happen(.attempt_lost) at story.krt:73:4
+on happen(.attempt_lost) at story.krt:74:4
   area attempt_lost
 on happen(.fight_begins) at table/table.krt:13:4
   area table.fight_begins

@@ -19,6 +19,7 @@
 //         outcomes.ziggy(-schema) designer and programmer: what each choice does
 //         events.ziggy(-schema)  designer and programmer: which event the core starts
 //         tags.ziggy-schema      programmer: the tags the scripts may use
+//         ui.ziggy(-schema)      writer and programmer: the game's own strings
 //         cast.ziggy(-schema)    artist: how Hollis looks and sounds
 //         story.ziggy(-schema)   the manifest: start area, languages
 //         map/map.krt            writer: level `map`, the events of one attempt

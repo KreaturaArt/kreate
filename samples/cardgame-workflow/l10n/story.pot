@@ -501,6 +501,74 @@ msgctxt "YWGRE"
 msgid "The board drinks."
 msgstr ""
 
+#. ui › hud · template 1 of 2 · gold
+#. at most 16 characters
+#. slot amount (int)
+#: ui.ziggy
+msgctxt "GZ9FE"
+msgid "{amount} gold"
+msgstr ""
+
+#. ui › hud · template 2 of 2 · candles
+#. at most 24 characters
+#. slot amount (int)
+#. slot last (bool): Whether this is the last one, which the core draws in red.
+#: ui.ziggy
+msgctxt "FAE81"
+msgid "{if last: {@style(.keyword): Last candle} / {amount} {@plural(amount): candle / candles}}"
+msgstr ""
+
+#. ui › menu · data 1 of 4 · walk
+#. at most 16 characters
+#. note: Starts an attempt.
+#: ui.ziggy
+msgctxt "GSR6V"
+msgid "Walk the road"
+msgstr ""
+
+#. ui › menu · data 2 of 4 · deck
+#. at most 16 characters
+#. note: Opens the deck, with each card's rules text.
+#: ui.ziggy
+msgctxt "6N86R"
+msgid "Your deck"
+msgstr ""
+
+#. ui › menu · data 3 of 4 · language
+#. at most 16 characters
+#. note: Opens the list of languages.
+#: ui.ziggy
+msgctxt "5FXDT"
+msgid "Language"
+msgstr ""
+
+#. ui › menu · data 4 of 4 · leave
+#. at most 16 characters
+#. note: Quits the game.
+#: ui.ziggy
+msgctxt "65MMY"
+msgid "Leave the table"
+msgstr ""
+
+#. ui › saves · template 1 of 2 · entry
+#. at most 40 characters
+#. slot player (bytes): The player's name as typed: the core's text, never translated.
+#. slot attempt (int)
+#: ui.ziggy
+msgctxt "N8NRA"
+msgid "{player}, attempt {attempt}"
+msgstr ""
+
+#. ui › saves · template 2 of 2 · written
+#. at most 60 characters
+#. note: Shown for a moment after a save.
+#. slot player (bytes): The player's name as typed: the core's text, never translated.
+#. slot attempt (int)
+#: ui.ziggy
+msgctxt "6FKVG"
+msgid "Saved. The wax remembers {player}."
+msgstr ""
+
 #. an item of NodeKind, as it prints in a text
 #. printed by KC1HG
 #: game.ziggy-schema

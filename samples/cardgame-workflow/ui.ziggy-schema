@@ -1,0 +1,59 @@
+$ = Ui
+
+/// The game's own strings, which the core shows and the story never reads (spec §18.15).
+/// The programmers own this schema, as a new string is a place in the game that shows it;
+/// the writers own the words.
+struct Ui {
+    menu: Menu,
+    hud: Hud,
+    saves: Saves,
+
+    /// The title screen's buttons.
+    struct Menu {
+        /// kreate: text 16
+        /// Starts an attempt.
+        walk: bytes,
+        /// kreate: text 16
+        /// Opens the deck, with each card's rules text.
+        deck: bytes,
+        /// kreate: text 16
+        /// Opens the list of languages.
+        language: bytes,
+        /// kreate: text 16
+        /// Quits the game.
+        leave: bytes,
+    }
+
+    /// The numbers at the edge of the table.
+    struct Hud {
+        /// kreate: template Gold 16
+        gold: bytes,
+        /// kreate: template Candles 24
+        candles: bytes,
+
+        struct Gold {
+            amount: int,
+        }
+
+        struct Candles {
+            amount: int,
+            /// Whether this is the last one, which the core draws in red.
+            last: bool,
+        }
+    }
+
+    /// The list of saved games.
+    struct Saves {
+        /// kreate: template Save 40
+        entry: bytes,
+        /// kreate: template Save 60
+        /// Shown for a moment after a save.
+        written: bytes,
+
+        struct Save {
+            /// The player's name as typed: the core's text, never translated.
+            player: bytes,
+            attempt: int,
+        }
+    }
+}

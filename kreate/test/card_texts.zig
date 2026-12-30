@@ -47,7 +47,7 @@ fn text_slots(card: *const Card, fight: Fight) CardText {
     return slots;
 }
 
-fn load_embedded(arena: std.mem.Allocator) !*const kreate.Linked {
+pub fn load_embedded(arena: std.mem.Allocator) !*const kreate.Linked {
     const image = cardgame.image();
     const bytes: usize = @intCast(try kreate.load_memory_bytes(image));
     const linked = try arena.create(kreate.Linked);
@@ -218,64 +218,4 @@ test "§11.1.11: a card's rules text is the same by its path as by the bindings'
     const span = typed.spans()[0];
     try testing.expectEqualStrings("Flier.", typed.text()[span.start..span.end]);
     try testing.expectEqualStrings("keyword", span.style);
-}
-
-test "§9.5: an attempt's miles and stops print as each language writes them" {
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    const linked = try load_embedded(arena);
-    const Bound = cardgame.Bound(*u32, struct {});
-    var game: u32 = 0;
-    var bound: Bound = undefined;
-    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
-    try bound.init(&game, linked, try arena.alignedAlloc(u8, alignment, bytes));
-
-    const Case = struct { cardgame.Language, []const u8 };
-    for ([_]Case{
-        .{ .en, "Hollis writes in his ledger: 3.5 miles, fight, rest." },
-        .{ .de, "Hollis schreibt in sein Buch: 3,5 Meilen, Kampf, Rast." },
-    }) |case| {
-        const language, const ledger = case;
-        try bound.set_language(language);
-        try testing.expectEqual(.started, try bound.happen(.attempt_lost, .{
-            .miles = 3.5,
-            .stops = .initMany(&.{ .rest, .fight }),
-        }));
-        _ = try bound.story.step();
-        const output = &bound.story.run.output;
-        try testing.expectEqual(2, output.lines_count);
-        try testing.expectEqualStrings(ledger, output.text_of(output.lines[1].text));
-        try testing.expect(bound.story.idle());
-    }
-}
-
-test "§10.1.7: every card has the forms that a translated line may need, in both languages" {
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    const linked = try load_embedded(arena);
-    const Bound = cardgame.Bound(*u32, struct {});
-    var game: u32 = 0;
-    var bound: Bound = undefined;
-    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
-    try bound.init(&game, linked, try arena.alignedAlloc(u8, alignment, bytes));
-
-    var words: [64]u64 = undefined;
-    for ([_]cardgame.Language{ .en, .de }) |language| {
-        try bound.set_language(language);
-        inline for (comptime std.enums.values(CardKind)) |kind| {
-            // A new card without its line in grammar.ziggy, or without its German, stops here.
-            inline for (.{ ".accusative", ".its" }) |form| {
-                var heap: kreate.Heap = .{ .words = &words };
-                const path = "grammar." ++ @tagName(kind) ++ form;
-                const found = try bound.story.get_value(path, &heap);
-                const text = heap.text_bytes((found orelse return error.TestNoForm).text);
-                try testing.expect(text.len > 0);
-                const english = std.mem.startsWith(u8, text, "the ") or
-                    std.mem.eql(u8, text, "its");
-                try testing.expectEqual(language == .en, english);
-            }
-        }
-    }
 }

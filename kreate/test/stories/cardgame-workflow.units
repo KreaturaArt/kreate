@@ -1,30 +1,30 @@
-the story · tag 1 of 1 · 2fe43672 at story.krt:31:1
+the story · tag 1 of 1 · 2fe43672 at story.krt:32:1
     The Wax Road
     note The story's title, a story tag, shown on the title screen. Translated.
-attempt_begins.begin · text 1 of 2 · 7297db7f at story.krt:65:41
+attempt_begins.begin · text 1 of 2 · 7297db7f at story.krt:66:41
     Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get.
     speaker hollis, Hollis (leaning)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     if attempts == 1
     the cue plays again and again
-attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:66:28
+attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:67:28
     Back again. Attempt number {attempts}. The wax remembers you.
     speaker hollis, Hollis (amused)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     unless attempts == 1
     the cue plays again and again
-attempt_lost.lost · text 1 of 2 · 6ea96cb5 at story.krt:82:22
+attempt_lost.lost · text 1 of 2 · 6ea96cb5 at story.krt:83:22
     The last candle is out. Sit a while. We start again when you're ready.
     speaker hollis, Hollis (hushed)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     the cue plays again and again
-attempt_lost.lost · text 2 of 2 · 36d9223b at story.krt:83:5
+attempt_lost.lost · text 2 of 2 · 36d9223b at story.krt:84:5
     Hollis writes in his ledger: {miles} {@plural(miles): mile / miles}, {stops}.
     the cue plays again and again
-card_count · text 1 of 1 · d2c89311 at story.krt:41:43
+card_count · text 1 of 1 · d2c89311 at story.krt:42:43
     {n} {@plural_of(n, kind.plural)}
 cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:39:17
     Lantern Moth
@@ -124,7 +124,7 @@ cards.stoat · template 3 of 3 · 63ccf56c · rules at cards.ziggy:23:18
     slot summons: item of CardKind
     slot's note The card that takes its place when it is gone, if one does.
     at most 120
-hollis · name 1 of 1 · 855cd3ce at story.krt:50:5
+hollis · name 1 of 1 · 855cd3ce at story.krt:51:5
     Hollis
     note The chandler who keeps the table. Patient, amused, a little too fond of the
     note player's losses. Speaks softly; never wastes a word.
@@ -289,4 +289,43 @@ table.sacrifice.remark · text 3 of 3 · 2d7d6f44 at table/table.krt:51:25
     speaker's note player's losses. Speaks softly; never wastes a word.
     one_of @shuffle
     the cue plays once a visit
-character hollis "Hollis" at story.krt:49:11
+ui.hud · template 1 of 2 · d7e9edea · gold at ui.ziggy:12:13
+    {amount} gold
+    slot amount: int
+    at most 16
+ui.hud · template 2 of 2 · f0731268 · candles at ui.ziggy:13:16
+    {if last: {@style(.keyword): Last candle} / {amount} {@plural(amount): candle / candles}}
+    slot amount: int
+    slot last: bool
+    slot's note Whether this is the last one, which the core draws in red.
+    at most 24
+ui.menu · data 1 of 4 · 5053f98a · walk at ui.ziggy:6:13
+    Walk the road
+    note Starts an attempt.
+    at most 16
+ui.menu · data 2 of 4 · d1ee2da8 · deck at ui.ziggy:7:13
+    Your deck
+    note Opens the deck, with each card's rules text.
+    at most 16
+ui.menu · data 3 of 4 · ba0f7a0e · language at ui.ziggy:8:17
+    Language
+    note Opens the list of languages.
+    at most 16
+ui.menu · data 4 of 4 · efd69548 · leave at ui.ziggy:9:14
+    Leave the table
+    note Quits the game.
+    at most 16
+ui.saves · template 1 of 2 · 67b9d2ff · entry at ui.ziggy:16:14
+    {player}, attempt {attempt}
+    slot player: bytes
+    slot's note The player's name as typed: the core's text, never translated.
+    slot attempt: int
+    at most 40
+ui.saves · template 2 of 2 · 5a400f08 · written at ui.ziggy:17:16
+    Saved. The wax remembers {player}.
+    note Shown for a moment after a save.
+    slot player: bytes
+    slot's note The player's name as typed: the core's text, never translated.
+    slot attempt: int
+    at most 60
+character hollis "Hollis" at story.krt:50:11

@@ -245,6 +245,38 @@ msgctxt "YWGRE"
 msgid "The board drinks."
 msgstr "Das Brett trinkt."
 
+msgctxt "GZ9FE"
+msgid "{amount} gold"
+msgstr "{amount} Gold"
+
+msgctxt "FAE81"
+msgid "{if last: {@style(.keyword): Last candle} / {amount} {@plural(amount): candle / candles}}"
+msgstr "{if last: {@style(.keyword): Letzte Kerze} / {amount} {@plural(amount): Kerze / Kerzen}}"
+
+msgctxt "GSR6V"
+msgid "Walk the road"
+msgstr "Aufbrechen"
+
+msgctxt "6N86R"
+msgid "Your deck"
+msgstr "Dein Stapel"
+
+msgctxt "5FXDT"
+msgid "Language"
+msgstr "Sprache"
+
+msgctxt "65MMY"
+msgid "Leave the table"
+msgstr "Tisch verlassen"
+
+msgctxt "N8NRA"
+msgid "{player}, attempt {attempt}"
+msgstr "{player}, Versuch {attempt}"
+
+msgctxt "6FKVG"
+msgid "Saved. The wax remembers {player}."
+msgstr "Gespeichert. Das Wachs erinnert sich an {player}."
+
 msgctxt "item.NodeKind.boss"
 msgid "boss"
 msgstr "Endgegner"

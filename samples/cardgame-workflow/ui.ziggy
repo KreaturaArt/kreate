@@ -1,0 +1,18 @@
+// ui.ziggy: the game's own strings: its menus, the numbers at the edge of the table, the
+// notice after a save. The story reads none of them. The core shows them in the story's
+// language (README.md, "The game's own strings"), and they are translated in the same
+// catalogs (spec §18.15).
+.menu = .{
+    .walk = "Walk the road",
+    .deck = "Your deck",
+    .language = "Language",
+    .leave = "Leave the table",
+},
+.hud = .{
+    .gold = "{amount} gold",
+    .candles = "{if last: {@style(.keyword): Last candle} / {amount} {@plural(amount): candle / candles}}",
+},
+.saves = .{
+    .entry = "{player}, attempt {attempt}",
+    .written = "Saved. The wax remembers {player}.",
+},

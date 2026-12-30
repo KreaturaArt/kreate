@@ -1,9 +1,10 @@
-sizes: variables 7, areas 8, cues 12, options 7, streams 8, data bytes 8047
-data files 4
+sizes: variables 7, areas 8, cues 12, options 7, streams 8, data bytes 10232
+data files 5
   0 "cards" schema types 16, document nodes 73
   1 "events" schema types 4, document nodes 19
   2 "grammar" schema types 4, document nodes 25
   3 "outcomes" schema types 7, document nodes 52
+  4 "ui" schema types 17, document nodes 23
 tag schema types 4
 units 4
   0 file 9 positions 0+12 references 0+3
@@ -55,33 +56,33 @@ references 94
   40 target "fires_rested" from 22 at 94:9
   41 use "apply" from 22, 1 arguments at 95:9
   42 item "rest_by_fire" from 22, argument 0 at 95:15
-  43 parameter_type "CardKind" from 25, of 26 at 41:27
-  44 value "n" from 25 at 41:46
-  45 value "n" from 25 at 41:61
-  46 value "kind"."plural" from 25 at 41:64
-  47 parameter_type "CardKind" from 28, of 29 at 46:27
-  48 value "grammar" from 28 at 46:47
-  49 value "kind" from 28 at 46:56
-  50 parameter_type "CardKind" from 30, of 31 at 47:20
-  51 value "grammar" from 30 at 47:40
-  52 value "kind" from 30 at 47:49
-  53 item "attempt_begins" from folder at 58:11
-  54 answer_area "attempt_begins" from folder at 58:29
-  55 event "happen" from folder at 58:4
-  56 folder "map" from 35 at 63:12
-  57 target "attempts" from 35 at 64:5
-  58 value "attempts" from 35 at 65:8
-  59 speaker "hollis" from 35 at 65:23
-  60 speaker "hollis" from 35 at 66:11
-  61 value "attempts" from 35 at 66:58
-  62 item "attempt_lost" from folder at 73:11
-  63 answer_area "attempt_lost" from folder at 73:27
-  64 event "happen" from folder at 73:4
-  65 item "fight" from 38 at 77:18
-  66 speaker "hollis" from 38 at 82:5
-  67 value "miles" from 38 at 83:37
-  68 value "miles" from 38 at 83:53
-  69 value "stops" from 38 at 83:77
+  43 parameter_type "CardKind" from 25, of 26 at 42:27
+  44 value "n" from 25 at 42:46
+  45 value "n" from 25 at 42:61
+  46 value "kind"."plural" from 25 at 42:64
+  47 parameter_type "CardKind" from 28, of 29 at 47:27
+  48 value "grammar" from 28 at 47:47
+  49 value "kind" from 28 at 47:56
+  50 parameter_type "CardKind" from 30, of 31 at 48:20
+  51 value "grammar" from 30 at 48:40
+  52 value "kind" from 30 at 48:49
+  53 item "attempt_begins" from folder at 59:11
+  54 answer_area "attempt_begins" from folder at 59:29
+  55 event "happen" from folder at 59:4
+  56 folder "map" from 35 at 64:12
+  57 target "attempts" from 35 at 65:5
+  58 value "attempts" from 35 at 66:8
+  59 speaker "hollis" from 35 at 66:23
+  60 speaker "hollis" from 35 at 67:11
+  61 value "attempts" from 35 at 67:58
+  62 item "attempt_lost" from folder at 74:11
+  63 answer_area "attempt_lost" from folder at 74:27
+  64 event "happen" from folder at 74:4
+  65 item "fight" from 38 at 78:18
+  66 speaker "hollis" from 38 at 83:5
+  67 value "miles" from 38 at 84:37
+  68 value "miles" from 38 at 84:53
+  69 value "stops" from 38 at 84:77
   70 item "fight_begins" from folder at 13:11
   71 answer_area "fight_begins" from folder at 13:27
   72 event "happen" from folder at 13:4
@@ -401,8 +402,8 @@ answer areas 5
   3 reference 71
   4 reference 82
 story tags 2
-  0 at 31:1 text message 23
-  1 at 32:1 text message 24
+  0 at 32:1 text message 23
+  1 at 33:1 text message 24
 story notes 0
 messages 40
   0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 10 "lost"
@@ -428,14 +429,14 @@ messages 40
   20 text at 91:26 pieces 48+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   21 title at 93:8 pieces 49+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   22 title at 96:8 pieces 50+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  23 tag at 31:1 pieces 51+1 tags 0+0 notes 0+0
-  24 tag at 32:1 pieces 52+1 tags 0+0 notes 0+0
-  25 text at 41:43 pieces 53+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
-  26 text at 50:5 pieces 58+1 tags 0+0 notes 0+2 owner decl 32 "hollis"
-  27 text at 65:41 speaker 59 tone "leaning" pieces 59+4 tags 0+0 notes 0+0 owner decl 36 "begin"
-  28 text at 66:28 speaker 60 tone "amused" pieces 63+4 tags 0+0 notes 0+0 owner decl 36 "begin"
-  29 text at 82:22 speaker 66 tone "hushed" pieces 67+1 tags 0+0 notes 0+0 owner decl 41 "lost"
-  30 text at 83:5 pieces 68+13 tags 0+0 notes 0+0 owner decl 41 "lost"
+  23 tag at 32:1 pieces 51+1 tags 0+0 notes 0+0
+  24 tag at 33:1 pieces 52+1 tags 0+0 notes 0+0
+  25 text at 42:43 pieces 53+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
+  26 text at 51:5 pieces 58+1 tags 0+0 notes 0+2 owner decl 32 "hollis"
+  27 text at 66:41 speaker 59 tone "leaning" pieces 59+4 tags 0+0 notes 0+0 owner decl 36 "begin"
+  28 text at 67:28 speaker 60 tone "amused" pieces 63+4 tags 0+0 notes 0+0 owner decl 36 "begin"
+  29 text at 83:22 speaker 66 tone "hushed" pieces 67+1 tags 0+0 notes 0+0 owner decl 41 "lost"
+  30 text at 84:5 pieces 68+13 tags 0+0 notes 0+0 owner decl 41 "lost"
   31 text at 19:34 speaker 74 tone "leaning" pieces 81+1 tags 0+0 notes 0+0 owner decl 45 "deal"
   32 text at 20:25 speaker 75 tone "dry" pieces 82+1 tags 0+0 notes 0+0 owner decl 45 "deal"
   33 text at 22:22 speaker 77 tone "amused" pieces 83+3 tags 0+0 notes 0+0 owner decl 45 "deal"

@@ -16,6 +16,7 @@ test {
     _ = @import("road_core.zig");
     _ = @import("languages.zig");
     _ = @import("card_texts.zig");
+    _ = @import("cardgame_languages.zig");
 }
 
 const samples = .{

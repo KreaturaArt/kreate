@@ -81,6 +81,12 @@ expect render cards.owl.rules(damage = 4, against_fliers = 1.5, draws = 2) | Fli
 expect render cards.lantern_moth.rules(lit = false, leaves = 1, summons = .moth) | Zündet beim Ausspielen eine Kerze an.\nIst sie abgebrannt, hinterlässt sie 1 Motte.
 expect render cards.lantern_moth.rules(lit = true, leaves = 2, summons = .moth) | Ihre Kerze brennt.\nIst sie abgebrannt, hinterlässt sie 2 Motten.
 
+// The game's own strings. The player's name is the core's text, the same in every language.
+expect render ui.hud.gold(amount = 1200) | 1200 Gold
+expect render ui.hud.candles(amount = 2, last = false) | 2 Kerzen
+expect render ui.hud.candles(amount = 1, last = true) | Letzte Kerze
+expect render ui.saves.written(player = "Ada", attempt = 2) | Gespeichert. Das Wachs erinnert sich an Ada.
+
 // The language may change between two texts.
 language en
 expect render cards.moth.rules(draws = 1) | Flies past the card in its way. Spend it to draw 1 card.
