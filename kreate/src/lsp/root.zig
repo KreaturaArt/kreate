@@ -16,7 +16,10 @@ test {
     _ = @import("documents.zig");
     _ = @import("inbox_test.zig");
     _ = @import("open_story_test.zig");
+    _ = @import("publishing_test.zig");
+    _ = @import("ranges.zig");
     _ = @import("region.zig");
+    _ = @import("reports.zig");
     _ = @import("server_test.zig");
     _ = @import("text_store.zig");
     _ = @import("transcript_test.zig");

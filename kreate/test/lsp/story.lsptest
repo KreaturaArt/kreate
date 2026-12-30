@@ -1,14 +1,14 @@
 # A story is linked once it is quiet, from the editor's files and those of the disk.
 file story.krt
 | area road
-|     cue off
+|     cue off again
 |         | Off to the fair.
-|         go fair
+|         go fair.booth
 |     end cue
 | end area
 file fair/fair.krt
 | area booth
-|     cue come
+|     cue come again
 |         | Come closer!
 |     end cue
 | end area
@@ -19,7 +19,7 @@ file fair/fair.krt
 > {"method":"initialized","params":{}}
 
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",
-  "languageId":"kreate","version":1,"text":"area booth\ncue come\n| Come closer!\nend cue\nend area\n"}}}
+  "languageId":"kreate","version":1,"text":"area booth\ncue come again\n| Come closer!\nend cue\nend area\n"}}}
 open $root/
 wait 125
 links 0
@@ -30,10 +30,10 @@ links 0
 
 # Edits in quick succession are linked once, after the last.
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/fair/fair.krt",
-  "version":2},"contentChanges":[{"text":"area booth\ncue come\n| Come\nend cue\nend area\n"}]}}
+  "version":2},"contentChanges":[{"text":"area booth\ncue come again\n| Come\nend cue\nend area\n"}]}}
 wait 100
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/fair/fair.krt",
-  "version":3},"contentChanges":[{"text":"area booth\ncue come\n| Come in!\nend cue\nend area\n"}]}}
+  "version":3},"contentChanges":[{"text":"area booth\ncue come again\n| Come in!\nend cue\nend area\n"}]}}
 wait 125
 links 0
 wait 25
@@ -43,9 +43,9 @@ links 1
 # the disk's.
 file story.krt
 | area road
-|     cue off
+|     cue off again
 |         | Off to the fair, then.
-|         go fair
+|         go fair.booth
 |     end cue
 | end area
 wait 400
@@ -53,12 +53,20 @@ links 1
 delete story.krt
 wait 400
 links 1
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/fair/fair.krt","version":3,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"layout","source":"kreate",
+  "message":"a story of several files is a folder whose root holds 'story.krt'"}]}}
 wait 1000
 links 0
 
 > {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/fair/fair.krt"}}}
 wait 150
 links 1
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/fair/fair.krt",
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"layout","source":"kreate",
+  "message":"a story of several files is a folder whose root holds 'story.krt'"}]}}
 
 > {"id":2,"method":"shutdown"}
 < {"id":2,"result":null}

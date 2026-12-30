@@ -17,7 +17,8 @@
 //!     open $root/a/ $root/b.krt     the stories that are open: folders and scripts
 //!
 //! A `file` after the first message changes the file on the disk. `$root` is the URI of the
-//! story's folder, and in `open` its path. `"jsonrpc":"2.0"` is left out of the messages. One of
+//! story's folder, and in `open` its path; the string "$text/PATH" is what the story's file at
+//! PATH says. `"jsonrpc":"2.0"` is left out of the messages. One of
 //! the server's must be the one expected, its fields in the order the server writes them, and
 //! none may come that isn't expected.
 
@@ -30,6 +31,8 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 
 const root_name = "$root";
+const text_name = "\"$text/";
+const text_bytes_max = 1024 * 1024;
 const version_field = "\"jsonrpc\":\"2.0\",";
 
 const Kind = enum {
@@ -107,6 +110,8 @@ const Player = struct {
     report: *Writer,
     /// The URI of the story's folder.
     root: []const u8 = "",
+    /// The sample's folder of a `story`, or else the one of its own.
+    sample: ?[]const u8 = null,
     /// What the server sent and no step took yet, from `received_index` on.
     received: std.ArrayList([]const u8) = .empty,
     received_index: u32 = 0,
@@ -164,6 +169,7 @@ const Player = struct {
                 var folder = try std.Io.Dir.cwd().openDir(io, step.text, .{});
                 defer folder.close(io);
                 try player.set_root(folder);
+                player.sample = step.text;
             },
             .file => try player.write_file(&step),
             .sent => {
@@ -212,7 +218,8 @@ const Player = struct {
     /// The JSON of a step, on one line and with the story's root in it.
     fn message(player: *Player, step: *const Step) ![]const u8 {
         const arena = player.arena;
-        const json = try std.mem.replaceOwned(u8, arena, step.text, root_name, player.root);
+        const rooted = try std.mem.replaceOwned(u8, arena, step.text, root_name, player.root);
+        const json = try player.with_text(rooted);
         const options: std.json.ParseOptions = .{ .parse_numbers = false };
         const value = std.json.parseFromSliceLeaky(std.json.Value, arena, json, options) catch {
             return player.fail(step.line, "no JSON: {s}", .{json});
@@ -222,6 +229,22 @@ const Player = struct {
             return player.fail(step.line, "no message: {s}", .{json});
         }
         return line;
+    }
+
+    /// `json` with the contents of a file for the string that asks for them, if one does.
+    fn with_text(player: *Player, json: []const u8) ![]const u8 {
+        const start = std.mem.indexOf(u8, json, text_name) orelse return json;
+        const path_start = start + text_name.len;
+        const path_end = std.mem.indexOfScalarPos(u8, json, path_start, '"') orelse return json;
+        const io = player.session.io;
+        const cwd: std.Io.Dir = .cwd();
+        var folder = if (player.sample) |path| try cwd.openDir(io, path, .{}) else player.folder;
+        defer if (player.sample != null) folder.close(io);
+        const path = json[path_start..path_end];
+        const text = try folder.readFileAlloc(io, path, player.arena, .limited(text_bytes_max));
+        const string = try std.json.Stringify.valueAlloc(player.arena, text, .{});
+        const parts = [_][]const u8{ json[0..start], string, json[path_end + 1 ..] };
+        return std.mem.concat(player.arena, u8, &parts);
     }
 
     /// Sends the editor's message, and takes what the server answers.

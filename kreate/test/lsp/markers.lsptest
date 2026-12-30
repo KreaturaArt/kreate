@@ -1,0 +1,62 @@
+# A marker that is wrong stands in its schema, and what it says of the data in the document.
+file story.krt
+| area road
+|     cue off again
+|         | A moth.
+|     end cue
+| end area
+file cards.ziggy-schema
+| $ = Cards
+|
+| struct Cards {
+|     moth: Card,
+|
+|     struct Card {
+|         /// kreate: text
+|         name: bytes,
+|         wax: int,
+|     }
+| }
+file cards.ziggy
+| .moth = .{
+|     .name = "Mothwing",
+|     .wax = 1,
+| },
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area road\n    cue off again\n        | A moth.\n    end cue\nend area\n"}}}
+wait 150
+
+# The schema is open too.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Cards\n\nstruct Cards {\n    moth: Card,\n\n    struct Card {\n        /// kreate: txet\n        name: bytes,\n        wax: int,\n    }\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "version":1,"diagnostics":[{"range":{"start":{"line":6,"character":8},"end":{"line":6,
+  "character":24}},"severity":1,"code":"data","source":"kreate",
+  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item and template"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "version":2},
+  "contentChanges":[{"text":"$ = Cards\n\nstruct Cards {\n    moth: Card,\n\n    struct Card {\n        /// kreate: text 4\n        name: bytes,\n        wax: int,\n    }\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":1,"character":12},"end":{"line":1,"character":22}},
+  "severity":1,"code":"data","source":"kreate","message":"8 code points, the limit is 4"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "version":3},
+  "contentChanges":[{"text":"$ = Cards\n\nstruct Cards {\n    moth: Card,\n\n    struct Card {\n        /// kreate: text 8\n        name: bytes,\n        wax: int,\n    }\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","diagnostics":[]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

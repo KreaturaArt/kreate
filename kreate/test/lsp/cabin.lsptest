@@ -1,0 +1,42 @@
+# A folder's story with data: the information list, and an error of a schema's marker.
+story ../samples/cabin
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,"text":"$text/cards.ziggy-schema"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":75,"character":10},"end":{"line":75,"character":16}},
+  "severity":3,"code":"unheard","source":"kreate",
+  "message":"no 'on' line names the character keeper"},{"range":{"start":{"line":50,"character":15},
+  "end":{"line":50,"character":28}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine keeper_places"},{"range":{"start":{"line":52,
+  "character":15},"end":{"line":52,"character":26}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine choose_card"},
+  {"range":{"start":{"line":54,"character":15},"end":{"line":54,"character":28}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine name_keepsake"},{"range":{"start":{"line":57,
+  "character":15},"end":{"line":57,"character":24}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine lose_card"},
+  {"range":{"start":{"line":58,"character":15},"end":{"line":58,"character":25}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine strengthen"},{"range":{"start":{"line":59,
+  "character":15},"end":{"line":59,"character":27}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine add_keepsake"},
+  {"range":{"start":{"line":72,"character":16},"end":{"line":72,"character":28}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function candles_left"},{"range":{"start":{"line":73,
+  "character":16},"end":{"line":73,"character":26}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function deck_count"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/table/table.krt",
+  "diagnostics":[{"range":{"start":{"line":34,"character":5},"end":{"line":34,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in table.embers by running out: it has no 'again' cue"}]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

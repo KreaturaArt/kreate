@@ -94,6 +94,14 @@ const KeptUnit = struct {
     }
 };
 
+/// A file's list of diagnostics in the editor, which isn't empty.
+pub const Published = struct {
+    /// What the editor calls the file.
+    uri: []const u8,
+    /// Whether reading the file alone gave some of them.
+    has_own: bool,
+};
+
 pub const Error = error{
     /// It needs more than its share of the memory: `needed_bytes` says how much at least, for
     /// a link.
@@ -114,6 +122,10 @@ pub const OpenStory = struct {
     units: std.StringHashMapUnmanaged(KeptUnit) = .empty,
     /// The last link that worked.
     linked: ?*const Link = null,
+    /// The last link, if there was the memory for it.
+    last: ?*const Link = null,
+    /// The files the editor has diagnostics of (publishing.zig), by their paths.
+    published: std.StringHashMapUnmanaged(Published) = .empty,
     needed_bytes: u64 = 0,
     is_said_too_big: bool = false,
     /// The last change, while it isn't linked yet.
@@ -264,6 +276,7 @@ pub const OpenStory = struct {
         }
         const kept = scratch.kept[0..entries.len];
         for (kept, entries) |*image, entry| image.* = story.kept_image(entry);
+        story.last = null;
         const link = story.make_link(scratch, entries, kept) catch again: {
             // With the last one's memory there may be room: then only the new one stands.
             if (story.linked == null) return error.StoryTooBig;
@@ -271,6 +284,7 @@ pub const OpenStory = struct {
             break :again try story.make_link(scratch, entries, kept);
         };
         if (link.worked()) story.linked = link;
+        story.last = link;
         story.drop_units(entries);
         return link;
     }
@@ -342,18 +356,52 @@ pub const OpenStory = struct {
     fn drop_units(story: *OpenStory, entries: []const Entry) void {
         // Each turn but the last drops one.
         for (0..story.units.count() + 1) |_| {
-            story.forget(story.kept_without_file(entries) orelse return);
+            story.forget(path_without_file(story.units.keyIterator(), entries) orelse return);
         }
         unreachable;
     }
 
-    fn kept_without_file(story: *const OpenStory, entries: []const Entry) ?[]const u8 {
-        var paths = story.units.keyIterator();
-        while (paths.next()) |path| {
-            for (entries) |entry| {
-                if (std.mem.eql(u8, entry.path, path.*)) break;
-            } else return path.*;
+    /// A file that has diagnostics in the editor and is none of `entries`.
+    pub fn published_without_file(story: *const OpenStory, entries: []const Entry) ?[]const u8 {
+        return path_without_file(story.published.keyIterator(), entries);
+    }
+
+    /// Notes that the editor has diagnostics of the file at `path`.
+    pub fn note_published(
+        story: *OpenStory,
+        path: []const u8,
+        uri: []const u8,
+        has_own: bool,
+    ) std.mem.Allocator.Error!void {
+        if (story.published.getPtr(path)) |published| {
+            assert(std.mem.eql(u8, published.uri, uri));
+            published.has_own = has_own;
+            return;
         }
-        return null;
+        const allocator = story.region.allocator();
+        const path_copy = try allocator.dupe(u8, path);
+        errdefer allocator.free(path_copy);
+        const uri_copy = try allocator.dupe(u8, uri);
+        errdefer allocator.free(uri_copy);
+        const published: Published = .{ .uri = uri_copy, .has_own = has_own };
+        try story.published.putNoClobber(allocator, path_copy, published);
+    }
+
+    pub fn forget_published(story: *OpenStory, path: []const u8) void {
+        const removed = story.published.fetchRemove(path) orelse unreachable;
+        const allocator = story.region.allocator();
+        allocator.free(removed.value.uri);
+        allocator.free(removed.key);
     }
 };
+
+/// The first of a table's paths that none of `entries` has.
+fn path_without_file(paths: anytype, entries: []const Entry) ?[]const u8 {
+    var left = paths;
+    while (left.next()) |path| {
+        for (entries) |entry| {
+            if (std.mem.eql(u8, entry.path, path.*)) break;
+        } else return path.*;
+    }
+    return null;
+}

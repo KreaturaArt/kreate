@@ -281,7 +281,8 @@ pub fn write_notes(
     }
 }
 
-fn write_note(linked: *const Linked, note: Note, writer: *Writer) Writer.Error!void {
+/// A note without its place.
+pub fn write_note(linked: *const Linked, note: Note, writer: *Writer) Writer.Error!void {
     const tree = &linked.tree;
     assert(note.declaration != none or note.kind == .trap);
     switch (note.kind) {

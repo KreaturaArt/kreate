@@ -23,9 +23,11 @@ const ErrorCode = lsp.JsonRPCMessage.Response.Error.Code;
 const FixedBufferAllocator = std.heap.FixedBufferAllocator;
 const Id = lsp.JsonRPCMessage.ID;
 const Language = documents_module.Language;
+const publishing = @import("publishing.zig");
 const Stories = @import("stories.zig").Stories;
 const Timestamp = std.Io.Timestamp;
 
+const Entry = story_files.Entry;
 const Sink = compiler.story_diagnostics.Sink;
 
 pub const Error = std.Io.Writer.Error;
@@ -144,7 +146,7 @@ pub const Server = struct {
                 const root = story.place.root;
                 try server.say("can't read the files of '{s}': {t}", .{ root, failure });
             }
-            if (stories.is_due(index, now)) try server.link(index);
+            if (stories.is_due(index, now)) try server.link_story(index);
         }
     }
 
@@ -153,19 +155,29 @@ pub const Server = struct {
         return server.stories.wait(now);
     }
 
-    fn link(server: *Server, index: u32) Error!void {
+    fn link_story(server: *Server, index: u32) Error!void {
         const stories = &server.stories;
         const story = &stories.stories[index];
         story.changed_at = null;
         const files = stories.files_of(&server.documents, index);
         if (files.len == 0) return;
         server.links_count += 1;
-        _ = story.relink(&stories.scratch, files) catch |failure| switch (failure) {
+        const link = story.relink(&stories.scratch, files) catch |failure| switch (failure) {
             error.StoryTooBig => {
+                try server.publish(publishing.clear(server, index, .linked));
                 if (story.is_said_too_big) return;
                 story.is_said_too_big = true;
-                try server.show_too_big(story);
+                return server.show_too_big(story);
             },
+        };
+        try server.publish(publishing.publish_link(server, index, link));
+    }
+
+    /// Goes on without the diagnostics there is no memory for.
+    fn publish(server: *Server, result: publishing.Error!void) Error!void {
+        result catch |failure| switch (failure) {
+            error.WriteFailed => |write_failed| return write_failed,
+            error.OutOfMemory => try server.say("no memory for a story's diagnostics", .{}),
         };
     }
 
@@ -188,7 +200,7 @@ pub const Server = struct {
     }
 
     /// Sends a notification, made in what is left of the memory for requests.
-    fn notify(
+    pub fn notify(
         server: *Server,
         comptime method: []const u8,
         comptime Params: type,
@@ -342,18 +354,25 @@ pub const Server = struct {
     }
 
     /// Reads the open file in `slot` again, whose text changed, and says that its story did.
-    fn touch(server: *Server, slot: u32, now: Timestamp) void {
+    fn touch(server: *Server, slot: u32, now: Timestamp) Error!void {
         const stories = &server.stories;
         const documents = &server.documents;
+        if (stories.one_too_many(documents, slot)) |oldest| {
+            try server.publish(publishing.clear(server, oldest, .all));
+            stories.close(oldest);
+        }
         const index = stories.use(documents, slot, now) orelse return;
         const story = &stories.stories[index];
         stories.mark_changed(documents, slot, now);
-        const text = documents.text_of(slot) orelse return;
-        if (documents.documents[slot].language != .script) return;
         const path = stories.path_in_story(documents, slot);
+        const text = documents.text_of(slot) orelse {
+            return server.publish(publishing.publish_too_long(server, index, path));
+        };
         if (story_files.kind_of(path) != .script) return;
         server.sink = .init(stories.scratch.diagnostics);
-        story.read_script(&stories.scratch, .{ .path = path, .bytes = text }, &server.sink);
+        const entry: Entry = .{ .path = path, .bytes = text };
+        story.read_script(&stories.scratch, entry, &server.sink);
+        try server.publish(publishing.publish_script(server, index, entry, &server.sink));
     }
 
     fn open(server: *Server, opened: *const types.TextDocument, now: Timestamp) Error!void {
@@ -373,7 +392,7 @@ pub const Server = struct {
             return server.say("can't open '{s}': {t}", .{ uri, failure });
         };
         server.stories.settle(&server.documents, slot);
-        server.touch(slot, now);
+        try server.touch(slot, now);
     }
 
     fn change(
@@ -390,7 +409,7 @@ pub const Server = struct {
         switch (changes[changes.len - 1]) {
             .text_document_content_change_whole_document => |whole| {
                 server.documents.change(slot, params.textDocument.version, whole.text);
-                server.touch(slot, now);
+                try server.touch(slot, now);
             },
             .text_document_content_change_partial => {
                 try server.say("'{s}' changed in part, but was to be sent whole", .{uri});

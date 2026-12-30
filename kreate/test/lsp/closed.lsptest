@@ -1,0 +1,61 @@
+# One story more than may be open closes one, and its files lose their lists.
+file a/story.krt
+| var = 1
+file b/story.krt
+| var = 1
+file c/story.krt
+| var = 1
+file d/story.krt
+| var = 1
+file e/story.krt
+| var = 1
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/story.krt",
+  "languageId":"kreate","version":1,"text":"var = 1\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/a/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/b/story.krt",
+  "languageId":"kreate","version":1,"text":"var = 1\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/b/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/c/story.krt",
+  "languageId":"kreate","version":1,"text":"var = 1\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/c/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/d/story.krt",
+  "languageId":"kreate","version":1,"text":"var = 1\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/d/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/e/story.krt",
+  "languageId":"kreate","version":1,"text":"var = 1\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/a/story.krt","diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/e/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+wait 200
+open $root/e/ $root/b/ $root/c/ $root/d/
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/e/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/b/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/c/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/d/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":5}},
+  "severity":1,"code":"syntax","source":"kreate","message":"expected a name"}]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

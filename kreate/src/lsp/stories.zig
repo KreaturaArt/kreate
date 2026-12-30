@@ -116,7 +116,27 @@ pub const Stories = struct {
         return false;
     }
 
-    /// The story of the open file in `slot`, opened if it isn't, as the one used last.
+    /// The story that must close for that of the open file in `slot` to open: the one used
+    /// longest ago, if there is no place for one more.
+    pub fn one_too_many(stories: *const Stories, documents: *const Documents, slot: u32) ?u32 {
+        const kind = stories.homes[slot].kind;
+        if (kind == .none or kind == .beside) return null;
+        if (stories.find(documents, slot) != null or stories.free_slot() != null) return null;
+        var oldest: u32 = 0;
+        for (stories.stories, 0..) |story, index| {
+            if (story.used_at < stories.stories[oldest].used_at) oldest = @intCast(index);
+        }
+        return oldest;
+    }
+
+    pub fn close(stories: *Stories, index: u32) void {
+        assert(stories.is_open[index]);
+        stories.stories[index].close();
+        stories.is_open[index] = false;
+    }
+
+    /// The story of the open file in `slot`, as the one used last. It is opened if it isn't,
+    /// for which there must be a place (`one_too_many`).
     pub fn use(
         stories: *Stories,
         documents: *const Documents,
@@ -127,7 +147,7 @@ pub const Stories = struct {
             const home = stories.homes[slot];
             if (home.kind == .none or home.kind == .beside) return null;
             const path = documents.path_of(slot).?;
-            const index = stories.free_slot();
+            const index = stories.free_slot() orelse unreachable;
             stories.is_open[index] = true;
             stories.stories[index].open(stories.memory[index], .{
                 .root = path[0..home.root_len],
@@ -180,17 +200,25 @@ pub const Stories = struct {
         };
     }
 
-    /// A place for one more story, for which the one used longest ago closes if there is none.
-    fn free_slot(stories: *Stories) u32 {
-        var oldest: u32 = 0;
-        for (0..limits.stories_max) |index| {
-            if (!stories.is_open[index]) return @intCast(index);
-            const used_at = stories.stories[index].used_at;
-            if (used_at < stories.stories[oldest].used_at) oldest = @intCast(index);
+    /// A place for one more story.
+    fn free_slot(stories: *const Stories) ?u32 {
+        const index = std.mem.indexOfScalar(bool, &stories.is_open, false) orelse return null;
+        return @intCast(index);
+    }
+
+    /// The slot of the open file at `path` in the open story at `index`.
+    pub fn slot_of(
+        stories: *const Stories,
+        documents: *const Documents,
+        index: u32,
+        path: []const u8,
+    ) ?u32 {
+        for (documents.documents, 0..) |document, position| {
+            const slot: u32 = @intCast(position);
+            if (!document.is_open or !stories.holds(index, documents, slot)) continue;
+            if (std.mem.eql(u8, stories.path_in_story(documents, slot), path)) return slot;
         }
-        stories.stories[oldest].close();
-        stories.is_open[oldest] = false;
-        return oldest;
+        return null;
     }
 
     /// The path in its story of the open file in `slot`, which has one.
