@@ -2688,8 +2688,8 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | | a script, after `@` | the built-ins that may stand there |
    | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
-   | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3) |
-   | | a `kreate: area` or `kreate: character` string, a `kreate: item` field | the paths, the items |
+   | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3); after a kind that takes a name, the enums, or the structs for slots |
+   | | a `kreate: area` or `kreate: character` string or key, a `kreate: item` value | the paths, a step at a time, the items |
    | | after `{` in a text template | its slots |
    | find references | as go to definition | every place that names it, in scripts and in data |
    | rename | as go to definition | rule 8 |
@@ -2702,8 +2702,11 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    there or elsewhere has it too. It offers at most 256 names (§13.1): of more, those that match
    what is typed. What a name means comes with the one that the editor shows.
 
-   The completions in schemas, in data and in text templates that Ziggy's server doesn't have,
-   find references, rename, symbols and code actions aren't built yet.
+   In a document, kreate answers where a marker says what stands there, and Ziggy's server
+   everywhere else. As in a script, what is typed doesn't have to parse.
+
+   The completion in text templates, find references, rename, symbols and code actions aren't
+   built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the

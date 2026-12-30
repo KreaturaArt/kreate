@@ -1,5 +1,6 @@
 //! Completion (spec §11.5.7): the answer to an editor that asks what may stand at the cursor.
-//! completions_in_script.zig finds it.
+//! A file of its kind each finds it (completions_in_script.zig, completions_in_data.zig,
+//! completions_in_schema.zig).
 //!
 //! What a name means isn't said in the list but when the editor asks for it (`resolve`), as it
 //! does for the one it shows.
@@ -9,6 +10,8 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const lsp = @import("lsp");
 const candidates_module = @import("candidates.zig");
+const completions_in_data = @import("completions_in_data.zig");
+const completions_in_schema = @import("completions_in_schema.zig");
 const completions_in_script = @import("completions_in_script.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
@@ -26,6 +29,18 @@ const Link = @import("open_story.zig").Link;
 const Meaning = candidates_module.Meaning;
 const Value = std.json.Value;
 
+/// A place in an open file, which has its text as it is right now.
+pub const Place = struct {
+    /// Memory for the answer.
+    arena: Allocator,
+    /// As it last linked, or null if it never did.
+    story: ?*const names.Story,
+    /// The file's, in the story.
+    path: []const u8,
+    text: []const u8,
+    offset: u32,
+};
+
 /// What may stand at a place: a word there, which one of the candidates takes the place of.
 pub const Offer = struct {
     word: ranges.Span,
@@ -34,8 +49,8 @@ pub const Offer = struct {
     candidates: []Candidate,
 };
 
-/// What may stand at `position` of the open script in `slot`, whose story is the one at
-/// `index`, or null where nothing may that has a name.
+/// What may stand at `position` of the open file in `slot`, whose story is the one at `index`,
+/// or null where kreate knows of nothing.
 pub fn find(
     server: *Server,
     index: u32,
@@ -44,15 +59,29 @@ pub fn find(
 ) Allocator.Error!?types.completion.List {
     const arena = server.request.allocator();
     const text = server.documents.text_of(slot) orelse return null;
-    const offset = ranges.offset_at(text, position, server.encoding);
-    const offer = try completions_in_script.find(server, index, slot, text, offset) orelse
-        return null;
+    const link = server.stories.stories[index].linked;
+    server.sink = .init(server.stories.scratch.diagnostics);
+    const story: ?names.Story = if (link) |linked|
+        .of(linked, arena, &server.sink)
+    else
+        null;
+    const place: Place = .{
+        .arena = arena,
+        .story = if (story) |*linked| linked else null,
+        .path = server.stories.path_in_story(&server.documents, slot),
+        .text = text,
+        .offset = ranges.offset_at(text, position, server.encoding),
+    };
+    const offer = switch (server.documents.documents[slot].language) {
+        .script => try completions_in_script.find(&place, server.stories.scratch.build),
+        .document => try completions_in_data.find(&place),
+        .schema => try completions_in_schema.find(&place),
+    } orelse return null;
     if (offer.candidates.len == 0) return null;
     const is_cut = offer.candidates.len > limits.completions_max;
     const chosen = choose(offer.candidates, offer.typed);
     const items = try arena.alloc(Item, chosen.len);
     const range = ranges.range_of(text, offer.word, server.encoding);
-    const link = server.stories.stories[index].linked;
     for (items, chosen) |*item, *candidate| {
         item.* = .{
             .label = candidate.label,

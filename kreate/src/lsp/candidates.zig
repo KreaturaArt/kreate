@@ -61,6 +61,9 @@ pub const Rank = enum(u8) {
 pub const Candidates = struct {
     story: *const Story,
     names: Names,
+    /// For a path of the host's (§3.6.8), the only kind that it may end at. It is written as it
+    /// is named, in a string.
+    host_kind: ?compiler.unit.DeclarationKind = null,
     list: std.ArrayList(Candidate) = .empty,
 
     pub fn add(candidates: *Candidates, candidate: Candidate) Allocator.Error!void {
@@ -178,6 +181,18 @@ pub const Candidates = struct {
         try candidates_in_data.add_fields(candidates, target, &steps, &buffer);
     }
 
+    /// Adds what may stand after `path`, seen from the story's root, or at its start.
+    pub fn add_from_root(candidates: *Candidates, path: []const u8) Allocator.Error!void {
+        assert(candidates.host_kind != null);
+        const tree = &candidates.story.linking.tree;
+        const root: Target = .{ .kind = .folder, .index = 0 };
+        const outer = if (path.len == 0)
+            root
+        else
+            story_resolve.find_path(tree, path) orelse return;
+        try candidates.add_names_in(outer);
+    }
+
     fn add_names_in(candidates: *Candidates, outer: Target) Allocator.Error!void {
         const tree = &candidates.story.linking.tree;
         const is_folder = outer.kind == .folder;
@@ -213,8 +228,10 @@ pub const Candidates = struct {
             .folder => tree.folders[target.index].name,
             .data_file => tree.data_files[target.index].name,
         };
+        const written = tree.strings.get(name);
+        const is_quoted = candidates.host_kind != null;
         try candidates.add(.{
-            .label = try write_name(story.arena, tree.strings.get(name)),
+            .label = if (is_quoted) written else try write_name(story.arena, written),
             .kind = kind_of(tree, target),
             .detail = story_resolve.noun_of(tree, target),
             .rank = rank,
@@ -230,6 +247,10 @@ pub const Candidates = struct {
     fn fits(candidates: *const Candidates, target: Target) bool {
         const linking = candidates.story.linking;
         const names = candidates.names;
+        if (candidates.host_kind) |kind| {
+            if (target.kind != .declaration) return false;
+            return linking.tree.declarations[target.index].kind == kind;
+        }
         switch (target.kind) {
             .folder => return names == .folder or names == .any,
             .data_file => {

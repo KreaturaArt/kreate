@@ -52,9 +52,9 @@ const start =
     \\> {"id":1,"method":"initialize","params":{"capabilities":{}}}
     \\< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
     \\  "textDocumentSync":{"openClose":true,"change":1},
-    \\  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#"],"resolveProvider":true},
-    \\  "hoverProvider":true,"definitionProvider":true,"documentFormattingProvider":true},
-    \\  "serverInfo":{"name":"kreate"}}}
+    \\  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," "],
+    \\  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+    \\  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
     \\
 ;
 

@@ -85,6 +85,22 @@ pub const Phase = enum {
     exited_early,
 };
 
+/// Whether a completion was asked for because `character` was typed.
+fn is_typed(params: *const types.completion.Params, character: []const u8) bool {
+    const context = params.context orelse return false;
+    if (context.triggerKind != .TriggerCharacter) return false;
+    return std.mem.eql(u8, context.triggerCharacter orelse return false, character);
+}
+
+/// Whether a completion was asked for because of a character that says nothing to Ziggy's
+/// server, which has none in a string and crashes on some documents that don't parse.
+fn is_only_kreates(params: *const types.completion.Params) bool {
+    for ([_][]const u8{ "(", "#", "\"", " " }) |character| {
+        if (is_typed(params, character)) return true;
+    }
+    return false;
+}
+
 /// Whether the editor would have a text in Markdown rather than plain, the first of `formats`
 /// being the one it prefers.
 fn prefers_markdown(formats: ?[]const types.MarkupKind) bool {
@@ -330,9 +346,11 @@ pub const Server = struct {
                 server.phase = .shut_down;
             },
             .@"textDocument/completion" => |*params| {
-                const uri = params.textDocument.uri;
-                const list = try server.complete(params, now) orelse
+                const list = try server.complete(params, now) orelse {
+                    if (is_only_kreates(params)) return server.respond_value(id, .null);
+                    const uri = params.textDocument.uri;
                     return server.hand_on(id, .@"textDocument/completion", uri, params.position);
+                };
                 const result: lsp.ResultType("textDocument/completion") =
                     .{ .completion_list = list };
                 try server.respond(arena, id, "textDocument/completion", result);
@@ -387,7 +405,9 @@ pub const Server = struct {
     ) Error!?types.completion.List {
         const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
             return null;
-        if (server.documents.documents[slot].language != .script) return null;
+        // It stands between any two words, but only a marker waits for one.
+        const is_in_schema = server.documents.documents[slot].language == .schema;
+        if (is_typed(params, " ") and !is_in_schema) return null;
         return completions.find(server, index, slot, params.position) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory for a completion", .{}),
@@ -510,9 +530,10 @@ pub const Server = struct {
                 .textDocumentSync = .{
                     .text_document_sync_options = .{ .openClose = true, .change = .Full },
                 },
-                // The first three as Ziggy's own server has them.
+                // The first three as Ziggy's own server has them. A space starts a marker, and
+                // a quote a path for the host.
                 .completionProvider = .{
-                    .triggerCharacters = &.{ ".", ":", "=", "@", "(", "#" },
+                    .triggerCharacters = &.{ ".", ":", "=", "@", "(", "#", "\"", " " },
                     .resolveProvider = true,
                 },
                 .hoverProvider = .{ .bool = true },

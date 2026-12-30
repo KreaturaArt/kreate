@@ -199,6 +199,22 @@ test "a completion offers what fits, and what leads there" {
         .{ "story.krt", "# ¦mood", "length_max: ", "-" },
         .{ "story.krt", "# ¦mood", "nothing: ", "-" },
         .{ "story.krt", "#¦ mood", " mood: dim, ", "-" },
+        // In data: a path for the host, a step at a time, and an item.
+        .{ "fair/cards.ziggy", "\"¦road\", .next", "", "fair road" },
+        .{ "fair/cards.ziggy", "\"¦road\", .next", "ro", "fair road" },
+        .{ "fair/cards.ziggy", "\"¦road\", .next", "fair.", "stall" },
+        .{ "fair/cards.ziggy", "\"¦road\", .next", "fair.stall.", "-" },
+        .{ "fair/cards.ziggy", "\"¦road\", .next", ".", "-" },
+        .{ "fair/cards.ziggy", ".next = ¦.moth", "", ".moth .owl" },
+        .{ "fair/cards.ziggy", ".next = .¦moth", "o", "moth owl" },
+        .{ "fair/cards.ziggy", "\"¦so so", "", "-" },
+        .{ "cast.ziggy", "\"¦mara", "", "fair mara" },
+        .{ "cast.ziggy", "\"¦fair.jon", "fair.", "jon" },
+        .{ "cast.ziggy", "[\"¦hushed", "", "-" },
+        // In a schema, what a marker takes: the enums of the whole story.
+        .{ "fair/cards.ziggy-schema", "enum ¦Card", "", "Card Side" },
+        .{ "fair/cards.ziggy-schema", "item ¦Card", "C", "Card Side" },
+        .{ "tags.ziggy-schema", "¦$ = Tags", "/// kreate: ", "-" },
     };
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -337,7 +353,8 @@ test "a completion offers what the samples have there" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    var checked: u32 = 0;
+    var scripts_checked: u32 = 0;
+    var data_checked: u32 = 0;
     for (stories) |name| {
         const path = try std.fs.path.join(arena, &.{ samples, name });
         var folder = try std.Io.Dir.cwd().openDir(io, path, .{ .iterate = true });
@@ -349,23 +366,31 @@ test "a completion offers what the samples have there" {
         var walker = try folder.walk(arena);
         defer walker.deinit();
         while (try walker.next(io)) |entry| {
-            if (!std.mem.endsWith(u8, entry.basename, ".krt")) continue;
+            const extension = std.fs.path.extension(entry.basename);
+            const is_script = std.mem.eql(u8, extension, ".krt");
+            if (!is_script and !std.mem.eql(u8, extension, ".ziggy")) continue;
             const absolute = try folder.realPathFileAlloc(io, entry.path, arena);
             const text = try folder.readFileAlloc(io, entry.path, arena, .limited(file_bytes_max));
             const uri = try std.fmt.allocPrint(arena, "file://{s}", .{absolute});
-            checked += try check_script(&session, arena, uri, text);
+            const count = try check_file(&session, arena, uri, text, is_script);
+            if (is_script) scripts_checked += count else data_checked += count;
         }
     }
-    try testing.expect(checked > 600);
+    try testing.expect(scripts_checked > 600);
+    try testing.expect(data_checked > 25);
 }
 
 fn open(session: *Session, arena: std.mem.Allocator, uri: []const u8, text: []const u8) !void {
+    const extension = std.fs.path.extension(uri);
+    const language = if (std.mem.eql(u8, extension, ".krt"))
+        "kreate"
+    else if (std.mem.eql(u8, extension, ".ziggy")) "ziggy" else "ziggy_schema";
     try session.receive(try std.json.Stringify.valueAlloc(arena, .{
         .jsonrpc = "2.0",
         .method = "textDocument/didOpen",
         .params = .{ .textDocument = .{
             .uri = uri,
-            .languageId = "kreate",
+            .languageId = language,
             .version = 1,
             .text = text,
         } },
@@ -373,29 +398,33 @@ fn open(session: *Session, arena: std.mem.Allocator, uri: []const u8, text: []co
     try session.wait(200);
 }
 
-/// How many names of the script were found.
-fn check_script(
+/// How many names of the file were found.
+fn check_file(
     session: *Session,
     arena: std.mem.Allocator,
     uri: []const u8,
     text: []const u8,
+    is_script: bool,
 ) !u32 {
     const server = &session.server;
     try open(session, arena, uri, text);
     const slot = server.documents.find(uri).?;
-    const index = server.stories.find(&server.documents, slot).?;
+    // A language's overlay is read by a build, not by the link.
+    const index = server.stories.find(&server.documents, slot) orelse return 0;
     try testing.expect(server.stories.stories[index].linked != null);
     var count: u32 = 0;
     var end: u32 = 0;
     for (0..text.len) |_| {
-        const start = next_word(text, end) orelse return count;
+        const start = next_word(text, end, is_script) orelse return count;
         end = start;
         while (end < text.len and ranges.is_word_byte(text[end])) end += 1;
         server.request.reset();
         const position = ranges.position_of(text, end, server.encoding);
         const story, const name = definitions.name_at(server, index, slot, position) orelse
             continue;
-        if (is_declared_at(&story, &name, text, start)) continue;
+        if (is_script and is_declared_at(&story, &name, text, start)) continue;
+        // In a document, the fields and the cases are Ziggy's, and a key declares its item.
+        if (!is_script and !is_kreates(&story, &name, text, start)) continue;
         const word = text[start..end];
         const list = try completions.find(server, index, slot, position) orelse
             return report(text, start, word, "nothing");
@@ -414,14 +443,32 @@ fn check_script(
 
 /// Where the next word starts from byte `from` on, in code or in a line's text, but for the
 /// handle of an actor, a string.
-fn next_word(text: []const u8, from: u32) ?u32 {
+fn next_word(text: []const u8, from: u32, is_script: bool) ?u32 {
     for (text[from..], from..) |byte, position| {
         if (!ranges.is_word_byte(byte)) continue;
-        if (position > 0 and text[position - 1] == '"') continue;
+        if (is_script and position > 0 and text[position - 1] == '"') continue;
         if (position > 0 and ranges.is_word_byte(text[position - 1])) continue;
         return @intCast(position);
     }
     return null;
+}
+
+/// Whether a completion of a document has the name at `start`: a step of a path, or an item
+/// that is used.
+fn is_kreates(
+    story: *const names.Story,
+    name: *const names.Name,
+    text: []const u8,
+    start: u32,
+) bool {
+    const index = switch (name.meaning) {
+        .folder => return true,
+        .declaration => |index| index,
+        else => return false,
+    };
+    // Slots are in templates.
+    const is_item = story.linking.tree.declarations[index].kind == .item;
+    return !is_item or (text[start - 1] == '.' and text[start - 2] == ' ');
 }
 
 /// Whether the name is the one its declaration stands at.

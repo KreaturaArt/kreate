@@ -18,7 +18,9 @@ test {
     _ = @import("budget.zig");
     _ = @import("completions.zig");
     _ = @import("completions_test.zig");
+    _ = @import("completions_in_schema.zig");
     _ = @import("cursor.zig");
+    _ = @import("cursor_in_data.zig");
     _ = @import("documents.zig");
     _ = @import("formatting.zig");
     _ = @import("forwarding_test.zig");

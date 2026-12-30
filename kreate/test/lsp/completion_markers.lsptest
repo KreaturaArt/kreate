@@ -1,0 +1,106 @@
+# Completion of markers in a schema (spec §3.6.3): after 'kreate: ' the kinds that fit what stands
+# below, and after a kind the names that it takes.
+file story.krt
+| character mara
+|     | Mara
+|     actor "Mara"
+| end character
+file cards.ziggy-schema
+| /// kreate: enum Card
+| $ = {:}Entry
+|
+| struct Entry {
+|     /// kreate: text
+|     title: bytes,
+|     /// kreate: template Slots
+|     rules: bytes,
+|     /// kreate: item Card
+|     next: any,
+|
+|     struct Slots { damage: int }
+| }
+file cards.ziggy
+| { "moth": .{ .title = "Moth", .rules = "Deal {damage}.", .next = .moth } }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," "],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"/// kreate: enum Card\n$ = {:}Entry\n\nstruct Entry {\n    /// kreate: text\n    title: bytes,\n    /// kreate: template Slots\n    rules: bytes,\n    /// kreate: item Card\n    next: any,\n\n    struct Slots { damage: int }\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":14}},
+  "severity":3,"code":"unheard","source":"kreate",
+  "message":"no 'on' line names the character mara"}]}}
+
+# On the root, a map, once the space is typed.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "version":2},
+  "contentChanges":[{"text":"/// kreate: \n$ = {:}Entry\n\nstruct Entry {\n    /// kreate: text\n    title: bytes,\n    /// kreate: template Slots\n    rules: bytes,\n    /// kreate: item Card\n    next: any,\n\n    struct Slots { damage: int }\n}\n"}]}}
+> {"id":2,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":0,"character":12},
+  "context":{"triggerKind":2,"triggerCharacter":" "}}}
+< {"id":2,"result":{"isIncomplete":false,"items":[{"label":"area","kind":14,
+  "detail":"an area's path","sortText":"1area","textEdit":{"range":{"start":{"line":0,
+  "character":12},"end":{"line":0,"character":12}},"newText":"area"}},{"label":"character",
+  "kind":14,"detail":"a character's path","sortText":"1character",
+  "textEdit":{"range":{"start":{"line":0,"character":12},"end":{"line":0,"character":12}},
+  "newText":"character"}},{"label":"enum","kind":14,"detail":"items the story knows",
+  "sortText":"1enum","textEdit":{"range":{"start":{"line":0,"character":12},"end":{"line":0,
+  "character":12}},"newText":"enum"}}]}}
+
+# On a field of text.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "version":3},
+  "contentChanges":[{"text":"/// kreate: enum Card\n$ = {:}Entry\n\nstruct Entry {\n    /// kreate: \n    title: bytes,\n    /// kreate: template Slots\n    rules: bytes,\n    /// kreate: item Card\n    next: any,\n\n    struct Slots { damage: int }\n}\n"}]}}
+> {"id":3,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":4,"character":16},
+  "context":{"triggerKind":2,"triggerCharacter":" "}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"area","kind":14,
+  "detail":"an area's path","sortText":"1area","textEdit":{"range":{"start":{"line":4,
+  "character":16},"end":{"line":4,"character":16}},"newText":"area"}},{"label":"character",
+  "kind":14,"detail":"a character's path","sortText":"1character",
+  "textEdit":{"range":{"start":{"line":4,"character":16},"end":{"line":4,"character":16}},
+  "newText":"character"}},{"label":"template","kind":14,"detail":"text with slots",
+  "sortText":"1template","textEdit":{"range":{"start":{"line":4,"character":16},"end":{"line":4,
+  "character":16}},"newText":"template"}},{"label":"text","kind":14,"detail":"text to translate",
+  "sortText":"1text","textEdit":{"range":{"start":{"line":4,"character":16},"end":{"line":4,
+  "character":16}},"newText":"text"}}]}}
+
+# The enums for an item, and the structs for a template's slots.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "version":4},
+  "contentChanges":[{"text":"/// kreate: enum Card\n$ = {:}Entry\n\nstruct Entry {\n    /// kreate: text\n    title: bytes,\n    /// kreate: template Slots\n    rules: bytes,\n    /// kreate: item \n    next: any,\n\n    struct Slots { damage: int }\n}\n"}]}}
+> {"id":4,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":8,"character":21},
+  "context":{"triggerKind":2,"triggerCharacter":" "}}}
+< {"id":4,"result":{"isIncomplete":false,"items":[{"label":"Card","kind":13,"detail":"enum",
+  "sortText":"6Card","textEdit":{"range":{"start":{"line":8,"character":21},"end":{"line":8,
+  "character":21}},"newText":"Card"},"data":[0,1,1,2]}]}}
+> {"id":5,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":6,"character":25}}}
+< {"id":5,"result":{"isIncomplete":false,"items":[{"label":"Slots","kind":22,"detail":"struct",
+  "sortText":"1Slots","textEdit":{"range":{"start":{"line":6,"character":25},"end":{"line":6,
+  "character":30}},"newText":"Slots"}}]}}
+
+# No other space offers anything.
+> {"id":6,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":5,"character":11},
+  "context":{"triggerKind":2,"triggerCharacter":" "}}}
+< {"id":6,"result":null}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"character mara\n    | Mara\n    actor \"Mara\"\nend character\n"}}}
+> {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":10},"context":{"triggerKind":2,"triggerCharacter":" "}}}
+< {"id":7,"result":null}
+
+> {"id":8,"method":"shutdown"}
+< {"id":8,"result":null}
+> {"method":"exit"}
