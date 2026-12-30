@@ -114,6 +114,20 @@ pub const Schema = struct {
         return schema.source[member.name_start..member.name_end];
     }
 
+    /// A type as it is written: `?bytes`, `{:}[]Card`.
+    pub fn type_text(schema: *const Schema, index: u32) []const u8 {
+        const first = schema.types[index];
+        const start = first.start - @intFromBool(first.optional);
+        var last = first;
+        for (0..limits.data_nesting_max) |_| {
+            if (last.tag != .slice and last.tag != .map) break;
+            last = schema.types[last.child];
+        }
+        assert(last.tag != .slice and last.tag != .map);
+        assert(start < last.end);
+        return schema.source[start..last.end];
+    }
+
     /// The members of a declaration, in written order.
     pub fn members_of(schema: *const Schema, index: u32) []const Member {
         const declaration = schema.declarations[index];
@@ -588,5 +602,15 @@ test "schema errors carry the place" {
         };
         std.debug.print("{s}\n  parsed\n", .{case[0]});
         return error.TestExpectedError;
+    }
+}
+
+test "a type is told as it is written" {
+    var buffers: TestBuffers = .{};
+    var diagnostic: Diagnostic = .{};
+    const source = "$ = A\n\nstruct A {\n    a: ?bytes,\n    b: {:}[]?A,\n    c: int,\n}\n";
+    const schema = try parse(source, buffers.get(), "a.ziggy-schema", true, &diagnostic);
+    for ([_][]const u8{ "?bytes", "{:}[]?A", "int" }, schema.members) |expected, member| {
+        try testing.expectEqualStrings(expected, schema.type_text(member.type));
     }
 }

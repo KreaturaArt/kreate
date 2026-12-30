@@ -1,5 +1,6 @@
 //! What stands at a place of a linked story's file (spec §11.5.7): the name there, and what it
-//! means. names_in_script.zig finds it in a script, names_in_data.zig in a Ziggy file.
+//! means. names_in_script.zig finds it in a script, names_in_data.zig in a Ziggy file, and
+//! names_in_template.zig in a text template there.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -26,15 +27,18 @@ pub const Meaning = union(enum) {
     folder: u32,
     /// A data file of the tree.
     data_file: u32,
-    /// An event, which kreate declares.
-    event: story_resolve.Event,
+    /// An `on` line's event, which kreate declares.
+    answer: Answer,
     /// A value in a data file, or what its schema says of it, where a script's path steps to.
     value: compiler.story_paths.Cursor,
-    /// A field or a case that a document fills in.
+    /// A field or a case that a document fills in, or a text template's slot.
     member: Member,
     /// A struct that holds a text template's slots.
     slots: Member,
 };
+
+/// An `on` line: its record in its unit's table.
+pub const Answer = struct { unit: u32, record: u32, event: story_resolve.Event };
 
 /// A member or a declaration of a schema.
 pub const Member = struct {

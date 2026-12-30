@@ -17,8 +17,8 @@ file c/cards.ziggy
 
 > {"id":1,"method":"initialize","params":{"capabilities":{}}}
 < {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
-  "textDocumentSync":{"openClose":true,"change":1},"definitionProvider":true},
-  "serverInfo":{"name":"kreate"}}}
+  "textDocumentSync":{"openClose":true,"change":1},"hoverProvider":true,
+  "definitionProvider":true},"serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 
 # A Ziggy file outside a folder's story has one only once a script beside it is open.

@@ -1,6 +1,6 @@
 //! The name at a place of a Ziggy file (names.zig). In a document: a path for the host, an
-//! item, or a field or a case, which its schema has. In a schema: a case of an enum of the
-//! story's, or the NAME of a marker.
+//! item, a field or a case, which its schema has, or a name in a text template. In a schema: a
+//! field or a case, or the NAME of a marker.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -8,6 +8,7 @@ const compiler = @import("compiler");
 const core = @import("core");
 const kreate_data = @import("kreate_data");
 const names = @import("names.zig");
+const names_in_template = @import("names_in_template.zig");
 const ranges = @import("ranges.zig");
 
 const memory_carver = compiler.memory_carver;
@@ -27,7 +28,8 @@ const no_node = kreate_data.document.none;
 const no_type = kreate_data.schema.none;
 
 pub fn find_in_document(story: *const Story, file: u32, offset: u32) ?Name {
-    const read, const schema_file = read_of(story, file) orelse return null;
+    const document = read_of(story, file) orelse return null;
+    const read = document.read;
     for (read.found.list()) |name| {
         const node = read.document.node(name.node);
         if (offset < node.start or offset > node.end) continue;
@@ -38,23 +40,37 @@ pub fn find_in_document(story: *const Story, file: u32, offset: u32) ?Name {
                 const span: Span = .{ .start = node.start, .end = node.end };
                 return .{ .span = span, .meaning = .{ .declaration = item } };
             },
-            .plural, .template => {},
+            .plural => {},
+            .template => {
+                const data_file = document.data_file orelse return null;
+                const find = names_in_template.find_name;
+                return find(story, data_file, &read, name.node, name.member, offset);
+            },
         }
     }
     const span, const member = member_at(&read, offset) orelse return null;
     return .{ .span = span, .meaning = .{ .member = .{
-        .file = schema_file,
+        .file = document.schema_file,
         .schema = read.schema,
         .index = member,
     } } };
 }
 
-/// The document `file` and its schema as the link read them, or, for a tool file, read again;
-/// and the schema's file. Null for one without a schema, or that there is no memory to read.
-fn read_of(story: *const Story, file: u32) ?struct { Read, u32 } {
+/// A document with its schema, whose file that is, and which of the tree's data files the two
+/// are: none for a tool file.
+pub const DocumentRead = struct { read: Read, schema_file: u32, data_file: ?u32 };
+
+/// The document `file` and its schema as the link read them, or, for a tool file, read again.
+/// Null for one without a schema, or that there is no memory to read.
+pub fn read_of(story: *const Story, file: u32) ?DocumentRead {
     const linking = story.linking;
-    for (linking.tree.data_files, linking.documents.reads) |data_file, read| {
-        if (data_file.document == file) return .{ read orelse return null, data_file.schema };
+    for (linking.tree.data_files, linking.documents.reads, 0..) |data_file, read, index| {
+        if (data_file.document != file) continue;
+        return .{
+            .read = read orelse return null,
+            .schema_file = data_file.schema,
+            .data_file = @intCast(index),
+        };
     }
     const files = story.files();
     const schema_path = std.mem.concat(story.arena, u8, &.{ files[file].path, "-schema" }) catch
@@ -76,7 +92,7 @@ fn read_of(story: *const Story, file: u32) ?struct { Read, u32 } {
         .document = file,
         .schema = schema,
     }, buffers, &diagnostic, &failed) catch return null;
-    return .{ read, schema };
+    return .{ .read = read, .schema_file = schema, .data_file = null };
 }
 
 /// The step at `offset` of a path for the host, a string's or a key's.
@@ -116,7 +132,7 @@ fn find_in_path(
 }
 
 /// The declaration of the story's item or enum `spelled`.
-fn item_named(story: *const Story, spelled: []const u8) ?u32 {
+pub fn item_named(story: *const Story, spelled: []const u8) ?u32 {
     const tree = &story.linking.tree;
     const target = tree.find(.items, tree.find_string(spelled) orelse return null) orelse
         return null;
@@ -133,6 +149,8 @@ fn member_at(read: *const Read, offset: u32) ?struct { Span, u32 } {
     // Each turn goes to a child, which comes after its parent.
     for (0..document.nodes.len) |_| {
         const found = document.node(node);
+        // Between a field's name and its value.
+        if (offset < found.start) return null;
         const expected = schema.types[type_index];
         switch (found.tag) {
             .@"struct" => {
@@ -202,7 +220,35 @@ pub fn find_in_schema(story: *const Story, file: u32, offset: u32) ?Name {
         if (offset < span.start or offset > span.end) continue;
         return .{ .span = span, .meaning = .{ .declaration = @intCast(index) } };
     }
-    return find_in_marker(story, file, offset);
+    if (find_in_marker(story, file, offset)) |name| return name;
+    const schema = schema_of(story, file) orelse return null;
+    for (schema.members, 0..) |member, index| {
+        if (offset < member.name_start or offset > member.name_end) continue;
+        const span: Span = .{ .start = member.name_start, .end = member.name_end };
+        const found: Member = .{ .file = file, .schema = schema, .index = @intCast(index) };
+        return .{ .span = span, .meaning = .{ .member = found } };
+    }
+    return null;
+}
+
+/// The schema `file`, read again: not every one of a story that linked is kept. Null if there
+/// is no memory for it.
+pub fn schema_of(story: *const Story, file: u32) ?Schema {
+    const files = story.files();
+    const found = files[file];
+    assert(found.kind == .schema);
+    const bytes: u32 = @intCast(found.bytes.len);
+    var counter: memory_carver.Carver = .counting_only;
+    _ = story_data.carve_schema(&counter, bytes);
+    const alignment = comptime std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
+    const memory = story.arena.alignedAlloc(u8, alignment, @intCast(counter.used)) catch
+        return null;
+    var carver: memory_carver.Carver = .init(memory);
+    const buffers = story_data.carve_schema(&carver, bytes);
+    const has_document = !story_data.is_enum_schema(files, found);
+    var diagnostic: kreate_data.Diagnostic = .{};
+    const parse = kreate_data.schema.parse;
+    return parse(found.bytes, buffers, found.path, has_document, &diagnostic) catch null;
 }
 
 /// The NAME at `offset` of a marker, and what it names: the enum, or the struct of a text

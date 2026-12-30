@@ -24,6 +24,9 @@ pub const uri_bytes_max: u32 = 8192;
 /// What reading a message and making its answer may take. What an answer needs is bounded by
 /// the limits of what it lists.
 pub const request_bytes_max: u32 = 64 * 1024 * 1024;
+/// A hover's text, and the lines it shows of a value or of a declaration.
+pub const hover_bytes_max: u32 = 4096;
+pub const hover_lines_max: u32 = 16;
 
 /// A story's share of the memory, unless `--story-memory` says otherwise, and what it may say.
 pub const story_mebibytes_default: u32 = 1024;

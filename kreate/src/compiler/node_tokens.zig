@@ -171,8 +171,8 @@ fn last_child(tree: *const Ast, index: NodeIndex) ?NodeIndex {
     };
 }
 
-/// The last token of the header of a block that has nothing else, or of an option.
-fn header_end(tree: *const Ast, index: NodeIndex) TokenIndex {
+/// The last token of the header of a block, or of an option.
+pub fn header_end(tree: *const Ast, index: NodeIndex) TokenIndex {
     const node = tree.node(index);
     const name = node.main_token + 1;
     switch (node.tag) {

@@ -1,0 +1,139 @@
+//! The name at a place of a text template (names.zig, spec §3.6.11): a slot, a field of its
+//! item's entry, or a style.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const compiler = @import("compiler");
+const core = @import("core");
+const kreate_data = @import("kreate_data");
+const names = @import("names.zig");
+const names_in_data = @import("names_in_data.zig");
+const ranges = @import("ranges.zig");
+
+const text_template = compiler.text_template;
+const Meaning = names.Meaning;
+const Name = names.Name;
+const Read = compiler.story_data.Read;
+const Slots = text_template.Slots;
+const Span = ranges.Span;
+const Story = names.Story;
+const Token = compiler.tokenizer.Token;
+const Tokenizer = compiler.tokenizer.Tokenizer;
+
+const no_type = kreate_data.schema.none;
+
+/// The name at byte `offset` of the document `read` of the tree's data file `data_file`, whose
+/// node `node`, there, is a template of the schema's `member`.
+pub fn find_name(
+    story: *const Story,
+    data_file: u32,
+    read: *const Read,
+    node: u32,
+    member: u32,
+    offset: u32,
+) ?Name {
+    const marker = read.schema.members[member].marker;
+    assert(marker.kind == .template);
+    const slots: Slots = .{
+        .tree = &story.linking.tree,
+        .documents = &story.linking.documents,
+        .data_file = data_file,
+        .declaration = marker.slots,
+    };
+    var buffer: [core.limits.text_value_bytes_max]u8 = undefined;
+    const text = text_template.text_at(&read.document, node, &buffer) orelse return null;
+    const found = read.document.node(node);
+    const written = read.document.text(node);
+    var lines: text_template.Lines = .{ .text = text };
+    // Each turn takes a line.
+    for (0..text.len + 1) |_| {
+        const span = lines.next() orelse return null;
+        const start = kreate_data.values.offset_in(found.tag, written, span.start);
+        const end = kreate_data.values.offset_in(found.tag, written, span.end);
+        if (offset < found.start + start or offset > found.start + end) continue;
+        const place: Place = .{ .tag = found.tag, .start = found.start, .written = written };
+        return find_in_line(story, &slots, text, span, &place, offset);
+    }
+    return null;
+}
+
+/// Where a template's bytes stand in its file.
+const Place = struct {
+    tag: kreate_data.document.NodeTag,
+    start: u32,
+    written: []const u8,
+
+    fn span_of(place: *const Place, line: *const text_template.Line, token: Token) Span {
+        const start = line.offset_of(token.start);
+        const end = line.offset_of(token.end);
+        assert(start < end);
+        return .{
+            .start = place.start + kreate_data.values.offset_in(place.tag, place.written, start),
+            .end = place.start + kreate_data.values.offset_in(place.tag, place.written, end),
+        };
+    }
+};
+
+fn find_in_line(
+    story: *const Story,
+    slots: *const Slots,
+    text: []const u8,
+    span: text_template.Lines.Span,
+    place: *const Place,
+    offset: u32,
+) ?Name {
+    var line: text_template.Line = undefined;
+    var fault: text_template.Fault = .{};
+    // A template of a story that linked reads.
+    line.scan(text, span, &fault) catch return null;
+    for (line.pieces) |piece| {
+        if (piece.tag != .expression_head and piece.tag != .form_head) continue;
+        var tokenizer: Tokenizer = .init_at(line.source[0..piece.end], piece.start);
+        var before: ?Token = null;
+        // A token is a byte long at least.
+        for (piece.start..piece.end + 1) |_| {
+            const token = tokenizer.next();
+            if (token.tag == .end_of_file) break;
+            defer before = token;
+            const token_span = place.span_of(&line, token);
+            if (offset < token_span.start or offset > token_span.end) continue;
+            const meaning = meaning_of(story, slots, &line, before, token) orelse continue;
+            return .{ .span = token_span, .meaning = meaning };
+        }
+    }
+    return null;
+}
+
+/// What `token` of the line means, after the token `before`.
+fn meaning_of(
+    story: *const Story,
+    slots: *const Slots,
+    line: *const text_template.Line,
+    before: ?Token,
+    token: Token,
+) ?Meaning {
+    const data_files = story.linking.tree.data_files;
+    const word = line.source[token.start..token.end];
+    if (token.tag == .identifier) {
+        const slot = slots.find(word) orelse return null;
+        const schema = slots.schema().*;
+        const file = data_files[slots.data_file].schema;
+        return .{ .member = .{ .file = file, .schema = schema, .index = slot } };
+    }
+    if (token.tag != .dot_name) return null;
+    const holder = before orelse return null;
+    if (holder.tag != .identifier) {
+        // `@style(.loud)`.
+        const item = names_in_data.item_named(story, word[1..]) orelse return null;
+        return .{ .declaration = item };
+    }
+    const slot = slots.find(line.source[holder.start..holder.end]) orelse return null;
+    if (slots.member(slot).marker.kind != .item) return null;
+    const map = slots.map_of(slot) orelse return null;
+    const schema = slots.documents.reads[map.data_file].?.schema;
+    const entry = schema.types[map.entry_type];
+    if (entry.tag != .named or entry.child == no_type) return null;
+    const member = schema.find_member(entry.child, word[1..]) orelse return null;
+    const file = data_files[map.data_file].schema;
+    return .{ .member = .{ .file = file, .schema = schema, .index = member } };
+}

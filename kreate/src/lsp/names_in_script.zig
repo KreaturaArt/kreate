@@ -24,6 +24,7 @@ pub fn find(story: *const Story, file: u32, offset: u32) ?Name {
     const unit = story.imported.unit(unit_index);
     assert(unit.source_bytes == source.len);
     if (find_declared(story, unit_index, &unit, source, offset)) |name| return name;
+    if (find_answer(story, unit_index, &unit, source, offset)) |name| return name;
     return find_step(story, unit_index, &unit, source, offset);
 }
 
@@ -46,6 +47,33 @@ fn find_declared(
         const tree = &story.linking.tree;
         const index = tree.story_declaration(unit_index, @intCast(local));
         return .{ .span = span, .meaning = .{ .declaration = index } };
+    }
+    return null;
+}
+
+/// The `on` line whose `on` or event stands at `offset`.
+fn find_answer(
+    story: *const Story,
+    unit_index: u32,
+    unit: *const Unit,
+    source: []const u8,
+    offset: u32,
+) ?Name {
+    for (unit.tables.answers, 0..) |answer, record| {
+        const local = answer.event.to_int();
+        const event = token_at(source, unit.position(unit.references[local].position).offset);
+        const before = std.mem.trimEnd(u8, source[0..event.start], " ");
+        const has_on = std.mem.endsWith(u8, before, "on");
+        // A comment may stand between the two.
+        const start: u32 = if (has_on) @intCast(before.len - "on".len) else event.start;
+        if (offset < start or offset > event.end) continue;
+        const resolution = story.linking.resolved.resolution(unit_index, local);
+        assert(resolution.kind == .event);
+        return .{ .span = .{ .start = start, .end = event.end }, .meaning = .{ .answer = .{
+            .unit = unit_index,
+            .record = @intCast(record),
+            .event = @fromBackingInt(@intCast(resolution.index)),
+        } } };
     }
     return null;
 }
@@ -110,9 +138,8 @@ fn meaning_of_step(story: *const Story, unit_index: u32, local: u32, step: u32) 
     var target: Target = .{
         .index = found.index,
         .kind = switch (found.kind) {
-            // A story that linked has none.
-            .unresolved => unreachable,
-            .event => return .{ .event = @fromBackingInt(@intCast(found.index)) },
+            // A story that linked has none, and `find_answer` found the event of an `on` line.
+            .unresolved, .event => unreachable,
             .declaration => .declaration,
             .folder => .folder,
             .data_file => .data_file,

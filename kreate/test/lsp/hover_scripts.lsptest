@@ -1,0 +1,181 @@
+# Hover in scripts, over the showcase sample.
+story ../samples/story
+
+> {"id":1,"method":"initialize","params":{"capabilities":{"textDocument":{
+  "hover":{"contentFormat":["markdown","plaintext"]}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"hoverProvider":true,
+  "definitionProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "languageId":"kreate","version":1,"text":"$text/fair/fair.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/market/market.krt",
+  "languageId":"kreate","version":1,"text":"$text/market/market.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/harbour/pip.krt",
+  "languageId":"kreate","version":1,"text":"$text/harbour/pip.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/harbour/harbour.krt",
+  "languageId":"kreate","version":1,"text":"$text/harbour/harbour.krt"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/fair/fair.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":30,"character":5},"end":{"line":30,"character":14}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.gate_walk by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":43,"character":5},"end":{"line":43,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.board_read by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":81,"character":5},"end":{"line":81,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.fenn_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":155,"character":5},"end":{"line":155,"character":12}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.quarrel by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":189,"character":5},"end":{"line":189,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.ada_gate by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":220,"character":5},"end":{"line":220,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.tam_show by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":264,"character":5},"end":{"line":264,"character":14}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.coll_tent by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":300,"character":5},"end":{"line":300,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.pip_at_fair by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":319,"character":5},"end":{"line":319,"character":17}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.wren_at_fair by running out: it has no 'again' cue"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/market/market.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":42,"character":5},"end":{"line":42,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in market.square by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":89,"character":5},"end":{"line":89,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.standoff by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":135,"character":5},"end":{"line":135,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.wren_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":171,"character":5},"end":{"line":171,"character":17}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.wren_herring by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":191,"character":5},"end":{"line":191,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.oskar_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":253,"character":5},"end":{"line":253,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.hilde_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":38,"character":15},"end":{"line":38,"character":27}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine market.leave_market"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/harbour/harbour.krt",
+  "version":1,"diagnostics":[{"range":{"start":{"line":26,"character":5},"end":{"line":26,
+  "character":14}},"severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in harbour.talk_mara by running out: it has no 'again' cue"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":59,"character":15},"end":{"line":59,"character":19}},
+  "severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine give"},{"range":{"start":{"line":63,"character":15},
+  "end":{"line":63,"character":19}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine take"}]}}
+
+# A variable of the story, of an area and of a character.
+> {"id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":225,"character":23}}}
+< {"id":2,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nvar coins = 7\n```\n\nType `int`. Kept for the whole story."},
+  "range":{"start":{"line":225,"character":22},"end":{"line":225,"character":27}}}}
+> {"id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":109,"character":30}}}
+< {"id":3,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ndo fair.fenn_stall.haggled again ? Haggle\n```"},"range":{"start":{"line":109,
+  "character":27},"end":{"line":109,"character":34}}}}
+> {"id":4,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/harbour/harbour.krt"},"position":{"line":21,
+  "character":10}}}
+< {"id":4,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nvar harbour.mara.trust = 0\n```\n\nType `int`. Kept for the whole story, by `character harbour.mara`."},
+  "range":{"start":{"line":21,"character":8},"end":{"line":21,"character":13}}}}
+
+# A folder, a character without a cast, an area and an option with its title.
+> {"id":5,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":296,"character":10}}}
+< {"id":5,"result":{"contents":{"kind":"markdown","value":"```kreate\nfolder harbour\n```"},
+  "range":{"start":{"line":296,"character":8},"end":{"line":296,"character":15}}}}
+> {"id":6,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":296,"character":17}}}
+< {"id":6,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ncharacter harbour.pip | Pip\n```"},"range":{"start":{"line":296,
+  "character":15},"end":{"line":296,"character":19}}}}
+> {"id":7,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":78,"character":31}}}
+< {"id":7,"result":{"contents":{"kind":"markdown","value":"```kreate\narea fair.fenn_stall\n```"},
+  "range":{"start":{"line":78,"character":24},"end":{"line":78,"character":34}}}}
+> {"id":8,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":136,"character":48}}}
+< {"id":8,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ndo fair.coll_tent.asked_white once ? Ask why the lanterns are all white\n```"},
+  "range":{"start":{"line":136,"character":39},"end":{"line":136,"character":51}}}}
+
+# A function, a routine, an item of a script's enum, and the enum.
+> {"id":9,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":20,"character":19}}}
+< {"id":9,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nfunction fair.lantern_price = @max(3 - @this_visit(fenn_stall.haggled), 1)\n```\n\nGives `int`."},
+  "range":{"start":{"line":20,"character":9},"end":{"line":20,"character":22}}}}
+> {"id":10,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/market/market.krt"},
+  "position":{"line":38,"character":23}}}
+< {"id":10,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nextern routine market.leave_market\n```"},"range":{"start":{"line":38,
+  "character":15},"end":{"line":38,"character":27}}}}
+> {"id":11,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":49,"character":16}}}
+< {"id":11,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nextern routine take(what)\n```"},"range":{"start":{"line":49,"character":16},
+  "end":{"line":49,"character":20}}}}
+> {"id":12,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":310,"character":39}}}
+< {"id":12,"result":{"contents":{"kind":"markdown","value":"```kreate\nitem .Goods.ribbon\n```"},
+  "range":{"start":{"line":310,"character":35},"end":{"line":310,"character":42}}}}
+> {"id":13,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/market/market.krt"},
+  "position":{"line":22,"character":7}}}
+< {"id":13,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nenum Side: .undecided, .wren, .oskar, .neither\n```"},
+  "range":{"start":{"line":22,"character":5},"end":{"line":22,"character":9}}}}
+
+# A cue, a prop and an actor.
+> {"id":14,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":82,"character":11}}}
+< {"id":14,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ncue fair.fenn_stall.intro once\n```"},"range":{"start":{"line":82,
+  "character":8},"end":{"line":82,"character":13}}}}
+> {"id":15,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":25,"character":8}}}
+< {"id":15,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nactor fair.board \"NoticeBoard\"\n```"},"range":{"start":{"line":25,
+  "character":6},"end":{"line":25,"character":11}}}}
+> {"id":16,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/harbour/pip.krt"},
+  "position":{"line":29,"character":12}}}
+< {"id":16,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nactor \"Pip\"\n```\n\nThe actor of `character harbour.pip`."},
+  "range":{"start":{"line":29,"character":10},"end":{"line":29,"character":15}}}}
+
+# An answer: the areas its event reaches, by its event or its first word.
+> {"id":17,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":78,"character":9}}}
+< {"id":17,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ntalk(actor)\n```\n\nSent when the player interacts with the actor.\n\nThe first of these areas that would play a cue answers it:\n\n1. `area fair.quarrel`\n2. `area fair.fenn_stall`"},
+  "range":{"start":{"line":78,"character":4},"end":{"line":78,"character":11}}}}
+> {"id":18,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":62,"character":1}}}
+< {"id":18,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nhappen(item)\n```\n\nSent when something of the story's own happens.\n\nThe first of these areas that would play a cue answers it:\n\n1. `area fair.fireworks_show`"},
+  "range":{"start":{"line":62,"character":0},"end":{"line":62,"character":9}}}}
+
+# A word of a line has nothing to say.
+> {"id":19,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":66,"character":22}}}
+< {"id":19,"result":null}
+
+> {"id":20,"method":"shutdown"}
+< {"id":20,"result":null}
+> {"method":"exit"}

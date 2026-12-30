@@ -86,7 +86,7 @@ fn declared_at(story: *const Story, meaning: names.Meaning) ?struct { u32, Span 
         .data_file => |index| {
             return .{ tree.data_files[index].document, .{ .start = 0, .end = 0 } };
         },
-        .event => return null,
+        .answer => return null,
         .value => |value| {
             const data_file = tree.data_files[value.data_file];
             const read = &story.linking.documents.reads[value.data_file].?;

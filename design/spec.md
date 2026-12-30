@@ -2671,12 +2671,12 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    | Request | Where | Gives |
    |---|---|---|
-   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; the NAME of a marker | the declaration, item, key, value or schema field; for a folder, the script named like it |
-   | hover | a declaration or a reference to one | its kind and full path, and by its kind the type and starting value, the parameters, the tones or the title |
-   | | an `on` line | the areas it may answer with, in their order (§8.7) |
-   | | an item, in any file | its entry's data (§3.6.5) |
+   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; a slot of a text template; the NAME of a marker | the declaration, item, key, value or schema field; for a folder, the script named like it |
+   | hover | a declaration or a reference to one | it as it is written, by its full path: a variable with its starting value, a function with its parameters, an option with its title; and what its line doesn't say: a variable's type and how long it is kept, what a function gives, a character's tones, the notes of an extern routine |
+   | | the `on` or the event of an `on` line | when the event is sent, and the areas it may answer with, in their order (§8.7) |
+   | | an item, in any file | its entry's data (§3.6.5), the first 16 lines of it; a union's case as its schema has it |
    | | a field, in a document or schema | the schema's `///` lines, and what its marker means |
-   | | a text template's slot | its type |
+   | | a slot in a text template, or a template marker's NAME | its type and docs; the struct with every slot |
    | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
    | completion | a path in a script, after `.` | the names that may stand there |
    | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |

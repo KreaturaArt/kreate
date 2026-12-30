@@ -1,0 +1,229 @@
+# Hover on data, over the card game.
+story ../samples/cardgame-workflow
+
+> {"id":1,"method":"initialize","params":{"capabilities":{"textDocument":{
+  "hover":{"contentFormat":["markdown","plaintext"]}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"hoverProvider":true,
+  "definitionProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/table/table.krt",
+  "languageId":"kreate","version":1,"text":"$text/table/table.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/cards.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/events.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/events.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/story.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/ui.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/ui.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/outcomes.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/outcomes.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,"text":"$text/cards.ziggy-schema"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/game.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,"text":"$text/game.ziggy-schema"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/ui.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,"text":"$text/ui.ziggy-schema"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/tags.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,"text":"$text/tags.ziggy-schema"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/host.krt",
+  "languageId":"kreate","version":1,"text":"$text/host.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,"text":"$text/story.krt"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/host.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":20,"character":15},"end":{"line":20,"character":20}},
+  "severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine apply"},{"range":{"start":{"line":23,"character":15},
+  "end":{"line":23,"character":28}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine hollis_places"},{"range":{"start":{"line":11,
+  "character":16},"end":{"line":11,"character":20}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function gold"},
+  {"range":{"start":{"line":12,"character":16},"end":{"line":12,"character":23}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function candles"},{"range":{"start":{"line":13,
+  "character":16},"end":{"line":13,"character":26}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function deck_count"},
+  {"range":{"start":{"line":16,"character":16},"end":{"line":16,"character":23}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function affords"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":50,"character":10},"end":{"line":50,"character":16}},
+  "severity":3,"code":"unheard","source":"kreate",
+  "message":"no 'on' line names the character hollis"}]}}
+
+# An item of a keyed map shows its entry, from a script and from data; one of a union its case.
+> {"id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":15,"character":21}}}
+< {"id":2,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nitem .CardKind.stoat\n```\n\n```ziggy\n.{\n    .name = \"Stoat\",\n    .plural = [\"stoat\", \"stoats\"],\n    .rules = \"Deals {damage} damage to the card across from it.\",\n    .cost = 1,\n    .power = 1,\n    .health = 3,\n    .ability = .none,\n}\n```"},
+  "range":{"start":{"line":15,"character":18},"end":{"line":15,"character":24}}}}
+> {"id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/outcomes.ziggy"},
+  "position":{"line":7,"character":103}}}
+< {"id":3,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nitem .CardKind.lantern_moth\n```\n\n```ziggy\n.{\n    .name = \"Lantern Moth\",\n    .plural = [\"lantern moth\", \"lantern moths\"],\n    .rules = \"{if lit: Its candle burns. / Lights a candle when you play it.}\\nWhen it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}.\",\n    .cost = 1,\n    .power = 1,\n    .health = 1,\n    .ability = .light_candle,\n}\n```"},
+  "range":{"start":{"line":7,"character":95},"end":{"line":7,"character":108}}}}
+> {"id":4,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":10,"character":7}}}
+< {"id":4,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nitem .CardKind.moth\n```\n\n```ziggy\n.{\n    .name = \"Moth\",\n    .plural = [\"moth\", \"moths\"],\n    .rules = \"Flies past the card in its way. Spend it to draw {draws} {@plural(draws): card / cards}.\",\n    .cost = 0,\n    .power = 0,\n    .health = 1,\n    .ability = .flying,\n}\n```"},
+  "range":{"start":{"line":10,"character":4},"end":{"line":10,"character":10}}}}
+> {"id":5,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":12,"character":19}}}
+< {"id":5,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nitem .Moment.fight_begins\n```\n\n```ziggy\nfight_begins: FightBegins\n```\n\n`happen(.fight_begins, opening = .stoat)`: a fight begins, and Hollis has\nchosen the card he opens with. The core chooses it; the story only says it."},
+  "range":{"start":{"line":12,"character":10},"end":{"line":12,"character":23}}}}
+> {"id":6,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":43,"character":65}}}
+< {"id":6,"result":{"contents":{"kind":"markdown","value":"```kreate\nitem .Style.whisper\n```"},
+  "range":{"start":{"line":43,"character":60},"end":{"line":43,"character":68}}}}
+
+# The enums.
+> {"id":7,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/host.krt"},
+  "position":{"line":13,"character":38}}}
+< {"id":7,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nenum CardKind\n```\n\nEvery card of the game, keyed by its kind (spec §3.6.5): the keys of cards.ziggy\nare the items of CardKind, so a new card is one new key and nothing else. The\nprogrammers own this schema; the card designers own cards.ziggy. The Zig core\ndecodes the cards into its own types with kreate_data (§11.3.4); the story reads\nonly the names. The core shows a card's rules text with its texts (§11.1.11).\n\nThe keys of `cards`."},
+  "range":{"start":{"line":13,"character":33},"end":{"line":13,"character":42}}}}
+> {"id":8,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/game.ziggy-schema"},
+  "position":{"line":21,"character":29}}}
+< {"id":8,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nenum NodeKind\n```\n\nThe kinds of stop on the map.\n\nThe cases of a union in `game.ziggy-schema`."},
+  "range":{"start":{"line":21,"character":25},"end":{"line":21,"character":33}}}}
+
+# A variable that holds an item, a field of it, and a character with its tones.
+> {"id":9,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":21,"character":32}}}
+< {"id":9,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nvar table.fight_begins.opening = .stoat\n```\n\nType `.CardKind`. Set again at every visit of `area table.fight_begins`."},
+  "range":{"start":{"line":21,"character":28},"end":{"line":21,"character":35}}}}
+> {"id":10,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":21,"character":38}}}
+< {"id":10,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nname: bytes\n```\n\nThe name on the card's banner, 16 code points at most in every language.\n\nTranslated text, at most 16 code points."},
+  "range":{"start":{"line":21,"character":35},"end":{"line":21,"character":40}}}}
+> {"id":11,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":18,"character":22}}}
+< {"id":11,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\ncharacter hollis | Hollis\n```\n\nTones: `amused`, `dry`, `leaning`, `hushed`."},
+  "range":{"start":{"line":18,"character":19},"end":{"line":18,"character":25}}}}
+
+# Routines and functions of the host, and a parameter.
+> {"id":12,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/host.krt"},
+  "position":{"line":20,"character":18}}}
+< {"id":12,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nextern routine apply(outcome: .OutcomeId) @wait\n```\n\nThe core applies the outcome from outcomes.ziggy: gold, candles, cards. It shows\nits own screens if the outcome needs them and calls resume() when done."},
+  "range":{"start":{"line":20,"character":15},"end":{"line":20,"character":20}}}}
+> {"id":13,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":20,"character":17}}}
+< {"id":13,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nextern routine hollis_places @wait\n```\n\nHollis's hand lays the card the core chose (`fight_begins` carries it); the line\nafter it waits for the animation."},
+  "range":{"start":{"line":20,"character":8},"end":{"line":20,"character":21}}}}
+> {"id":14,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":22,"character":14}}}
+< {"id":14,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\nextern function candles = 3\n```\n\nGives `int`."},
+  "range":{"start":{"line":22,"character":11},"end":{"line":22,"character":18}}}}
+> {"id":15,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/host.krt"},
+  "position":{"line":16,"character":27}}}
+< {"id":15,"result":{"contents":{"kind":"markdown",
+  "value":"```kreate\noutcome: .OutcomeId\n```\n\nA parameter of `function affords`."},
+  "range":{"start":{"line":16,"character":24},"end":{"line":16,"character":31}}}}
+
+# Fields: of a document, of a schema, and of a tool's schema.
+> {"id":16,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":14,"character":11}}}
+< {"id":16,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\ncost: int\n```\n\nBlood: how many cards the player sacrifices to play it."},
+  "range":{"start":{"line":14,"character":8},"end":{"line":14,"character":13}}}}
+> {"id":17,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":13,"character":11}}}
+< {"id":17,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nrules: bytes\n```\n\nThe rules text under the card's art, 120 code points at most in every language.\n\nText template with the slots of `CardText`, at most 120 code points."},
+  "range":{"start":{"line":13,"character":8},"end":{"line":13,"character":14}}}}
+> {"id":18,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":12,"character":6}}}
+< {"id":18,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nname: bytes\n```\n\nThe name on the card's banner, 16 code points at most in every language.\n\nTranslated text, at most 16 code points."},
+  "range":{"start":{"line":12,"character":4},"end":{"line":12,"character":8}}}}
+> {"id":19,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":15,"character":7}}}
+< {"id":19,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nplural: []bytes\n```\n\nThe card counted inside a sentence, English one and other: \"1 owl\", \"3 owls\".\n\nTranslated plural forms."},
+  "range":{"start":{"line":15,"character":4},"end":{"line":15,"character":10}}}}
+> {"id":20,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.ziggy"},
+  "position":{"line":4,"character":14}}}
+< {"id":20,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\noption_length_max: ?int\n```\n\nThe longest an option title may be, in code points, in every language."},
+  "range":{"start":{"line":4,"character":0},"end":{"line":4,"character":18}}}}
+> {"id":21,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/tags.ziggy-schema"},
+  "position":{"line":8,"character":7}}}
+< {"id":21,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\ntitle: bytes\n```\n\nThe story's title, a story tag, shown on the title screen. Translated.\n\nTranslated text."},
+  "range":{"start":{"line":8,"character":4},"end":{"line":8,"character":9}}}}
+> {"id":22,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/events.ziggy"},
+  "position":{"line":4,"character":23}}}
+< {"id":22,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nkind: any\n```\n\nThe kind of stop it appears at: an item of NodeKind from game.ziggy-schema,\nreferred to without declaring the union again (§3.6.5).\n\nAn item of `NodeKind`."},
+  "range":{"start":{"line":4,"character":20},"end":{"line":4,"character":25}}}}
+> {"id":23,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/ui.ziggy"},
+  "position":{"line":4,"character":3}}}
+< {"id":23,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nmenu: Menu\n```\n\nThe title screen's buttons."},"range":{"start":{"line":4,
+  "character":0},"end":{"line":4,"character":5}}}}
+
+# Between a field and its value there is nothing.
+> {"id":24,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":17,"character":18}}}
+< {"id":24,"result":null}
+
+# The slots of a text template: the struct, and each in the text, with the forms that read it.
+> {"id":25,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":16,
+  "character":29}}}
+< {"id":25,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nstruct CardText {\n    damage: int,\n    draws: int,\n    against_fliers: float,\n    lit: bool,\n    leaves: int,\n    summons: any,\n}\n```\n\nWhat the core gives a card's rules text each time it shows it (spec §3.6.11): a\ntype only, which no card holds. A new slot is a Zig change, as an ability is."},
+  "range":{"start":{"line":16,"character":25},"end":{"line":16,"character":33}}}}
+> {"id":26,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":22,"character":28}}}
+< {"id":26,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\ndamage: int\n```\n\nThe damage the card deals now, buffs included."},
+  "range":{"start":{"line":22,"character":25},"end":{"line":22,"character":31}}}}
+> {"id":27,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":13,"character":86}}}
+< {"id":27,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\ndraws: int\n```\n\nHow many cards the player draws for spending it."},
+  "range":{"start":{"line":13,"character":84},"end":{"line":13,"character":89}}}}
+> {"id":28,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":40,"character":24}}}
+< {"id":28,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nlit: bool\n```\n\nWhether the candle the card lights is burning now."},
+  "range":{"start":{"line":40,"character":22},"end":{"line":40,"character":25}}}}
+> {"id":29,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":40,"character":144}}}
+< {"id":29,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nsummons: any\n```\n\nThe card that takes its place when it is gone, if one does.\n\nAn item of `CardKind`."},
+  "range":{"start":{"line":40,"character":141},"end":{"line":40,"character":148}}}}
+> {"id":30,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":40,"character":152}}}
+< {"id":30,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nplural: []bytes\n```\n\nThe card counted inside a sentence, English one and other: \"1 owl\", \"3 owls\".\n\nTranslated plural forms."},
+  "range":{"start":{"line":40,"character":148},"end":{"line":40,"character":155}}}}
+> {"id":31,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":31,"character":30}}}
+< {"id":31,"result":{"contents":{"kind":"markdown","value":"```kreate\nitem .Style.keyword\n```"},
+  "range":{"start":{"line":31,"character":26},"end":{"line":31,"character":34}}}}
+> {"id":32,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/ui.ziggy"},
+  "position":{"line":12,"character":64}}}
+< {"id":32,"result":{"contents":{"kind":"markdown","value":"```ziggy\namount: int\n```"},
+  "range":{"start":{"line":12,"character":61},"end":{"line":12,"character":67}}}}
+> {"id":33,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":31,"character":139}}}
+< {"id":33,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\ndraws: int\n```\n\nHow many cards the player draws for spending it."},
+  "range":{"start":{"line":31,"character":137},"end":{"line":31,"character":142}}}}
+
+> {"id":34,"method":"shutdown"}
+< {"id":34,"result":null}
+> {"method":"exit"}

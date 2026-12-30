@@ -13,6 +13,7 @@ const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
 const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
+const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
 
@@ -38,6 +39,7 @@ const Request = union(enum) {
     initialize: types.InitializeParams,
     shutdown,
     @"textDocument/definition": types.Definition.Params,
+    @"textDocument/hover": types.Hover.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -73,6 +75,21 @@ pub const Phase = enum {
     exited_early,
 };
 
+/// Whether the editor would have a hover in Markdown rather than as plain text, its first
+/// format being the one it prefers.
+fn takes_markdown(capabilities: *const types.ClientCapabilities) bool {
+    const text_document = capabilities.textDocument orelse return false;
+    const hover = text_document.hover orelse return false;
+    for (hover.contentFormat orelse &.{}) |format| {
+        switch (format) {
+            .markdown => return true,
+            .plaintext => return false,
+            .unknown_value => {},
+        }
+    }
+    return false;
+}
+
 pub const Server = struct {
     documents: Documents,
     stories: Stories,
@@ -89,6 +106,8 @@ pub const Server = struct {
     links_count: u64 = 0,
     /// What the editor counts a line's columns in.
     encoding: lsp.offsets.Encoding = .@"utf-16",
+    /// Whether the editor shows a hover's Markdown.
+    takes_markdown: bool = false,
 
     /// The server must stay where it is once it took a message, as its stories do.
     pub fn init(
@@ -302,6 +321,10 @@ pub const Server = struct {
                     null;
                 try server.respond(arena, id, "textDocument/definition", result);
             },
+            .@"textDocument/hover" => |*params| {
+                const result = try server.hover(params, now);
+                try server.respond(arena, id, "textDocument/hover", result);
+            },
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
     }
@@ -316,6 +339,21 @@ pub const Server = struct {
         return definitions.find(server, index, slot, params.position) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory to find a definition", .{}),
+            }
+            return null;
+        };
+    }
+
+    fn hover(
+        server: *Server,
+        params: *const types.Hover.Params,
+        now: Timestamp,
+    ) Error!?types.Hover {
+        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+            return null;
+        return hovers.find(server, index, slot, params.position) catch |failure| {
+            switch (failure) {
+                error.OutOfMemory => try server.say("no memory for a hover", .{}),
             }
             return null;
         };
@@ -360,6 +398,7 @@ pub const Server = struct {
                 if (encoding == .@"utf-8") server.encoding = .@"utf-8";
             }
         }
+        server.takes_markdown = takes_markdown(&params.capabilities);
         return .{
             .serverInfo = .{ .name = "kreate" },
             .capabilities = .{
@@ -371,6 +410,7 @@ pub const Server = struct {
                 .textDocumentSync = .{
                     .text_document_sync_options = .{ .openClose = true, .change = .Full },
                 },
+                .hoverProvider = .{ .bool = true },
                 .definitionProvider = .{ .bool = true },
             },
         };

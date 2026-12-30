@@ -1,0 +1,96 @@
+# Hover for an editor that shows plain text, on a value, and on text that was edited since.
+file story.krt
+| var goods = shop.apples
+| var first = shop.pears
+| area road
+|     var left = goods
+|     cue off again
+|         | {shop.pears.price} and {goods}, {left}, {first.price}, {shop.stalls.wren}.
+|         go road
+|     end cue
+| end area
+file shop.ziggy-schema
+| $ = Shop
+|
+| /// What there is to buy.
+| struct Shop {
+|     apples: int,
+|     /// The best ones.
+|     pears: Pears,
+|     stalls: {:}int,
+|
+|     struct Pears {
+|         /// What one costs.
+|         price: int,
+|     }
+| }
+file shop.ziggy
+| .apples = 3,
+| .pears = .{
+|     .price = 12,
+| },
+| .stalls = {
+|     "wren": 2,
+| },
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"hoverProvider":true,
+  "definitionProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"var goods = shop.apples\nvar first = shop.pears\narea road\n    var left = goods\n    cue off again\n        | {shop.pears.price} and {goods}, {left}, {first.price}, {shop.stalls.wren}.\n        go road\n    end cue\nend area\n"}}}
+wait 150
+> {"id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":20}}}
+< {"id":2,"result":{"contents":{"kind":"plaintext","value":"apples: int\n\n3"},
+  "range":{"start":{"line":0,"character":16},"end":{"line":0,"character":23}}}}
+> {"id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":5,"character":18}}}
+< {"id":3,"result":{"contents":{"kind":"plaintext",
+  "value":"pears: Pears\n\nThe best ones.\n\n.{\n    .price = 12,\n}"},"range":{"start":{"line":5,
+  "character":15},"end":{"line":5,"character":21}}}}
+> {"id":4,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":5,"character":13}}}
+< {"id":4,"result":{"contents":{"kind":"plaintext","value":"data shop"},"range":{"start":{"line":5,
+  "character":11},"end":{"line":5,"character":15}}}}
+> {"id":5,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":5,"character":80}}}
+< {"id":5,"result":{"contents":{"kind":"plaintext","value":"wren: int\n\n2"},
+  "range":{"start":{"line":5,"character":77},"end":{"line":5,"character":82}}}}
+> {"id":6,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":5,"character":54}}}
+< {"id":6,"result":{"contents":{"kind":"plaintext",
+  "value":"var first = shop.pears\n\nType Pears. Kept for the whole story."},
+  "range":{"start":{"line":5,"character":51},"end":{"line":5,"character":56}}}}
+> {"id":7,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":5,"character":45}}}
+< {"id":7,"result":{"contents":{"kind":"plaintext",
+  "value":"var road.left = goods\n\nType int. Set again at every visit of area road."},
+  "range":{"start":{"line":5,"character":43},"end":{"line":5,"character":47}}}}
+
+# While it doesn't link.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":2},
+  "contentChanges":[{"text":"// moved\nvar goods = shop.apples\nvar first = shop.pears\narea road\n    var left = goods\n    cue off again\n        | 𝄞 {shop.pears.price} and {goods}, {left}, {first.price}, {shop.stalls.wren}.\n        go road\n    end area\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":2,
+  "diagnostics":[{"range":{"start":{"line":5,"character":4},"end":{"line":5,"character":7}},
+  "severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end cue' closes this cue; it ends at 9:5"}]}}
+> {"id":8,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":6,"character":27}}}
+< {"id":8,"result":null}
+> {"id":9,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":7,"character":13}}}
+< {"id":9,"result":{"contents":{"kind":"plaintext","value":"area road"},"range":{"start":{"line":7,
+  "character":11},"end":{"line":7,"character":15}}}}
+> {"id":10,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":4,"character":17}}}
+< {"id":10,"result":{"contents":{"kind":"plaintext",
+  "value":"var goods = shop.apples\n\nType int. Kept for the whole story."},
+  "range":{"start":{"line":4,"character":15},"end":{"line":4,"character":20}}}}
+
+> {"id":11,"method":"shutdown"}
+< {"id":11,"result":null}
+> {"method":"exit"}
