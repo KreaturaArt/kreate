@@ -51,23 +51,23 @@ references 81
   38 target "fires_rested" from 22 at 93:9
   39 use "apply" from 22, 1 arguments at 94:9
   40 item "rest_by_fire" from 22, argument 0 at 94:15
-  41 parameter_type "CardKind" from 25, of 26 at 38:27
-  42 value "n" from 25 at 38:46
-  43 value "n" from 25 at 38:61
-  44 value "kind"."plural" from 25 at 38:64
-  45 item "attempt_begins" from folder at 49:11
-  46 answer_area "attempt_begins" from folder at 49:29
-  47 event "happen" from folder at 49:4
-  48 folder "map" from 31 at 54:12
-  49 target "attempts" from 31 at 55:5
-  50 value "attempts" from 31 at 56:8
-  51 speaker "hollis" from 31 at 56:23
-  52 speaker "hollis" from 31 at 57:11
-  53 value "attempts" from 31 at 57:58
-  54 item "attempt_lost" from folder at 64:11
-  55 answer_area "attempt_lost" from folder at 64:27
-  56 event "happen" from folder at 64:4
-  57 speaker "hollis" from 34 at 69:5
+  41 parameter_type "CardKind" from 25, of 26 at 39:27
+  42 value "n" from 25 at 39:46
+  43 value "n" from 25 at 39:61
+  44 value "kind"."plural" from 25 at 39:64
+  45 item "attempt_begins" from folder at 50:11
+  46 answer_area "attempt_begins" from folder at 50:29
+  47 event "happen" from folder at 50:4
+  48 folder "map" from 31 at 55:12
+  49 target "attempts" from 31 at 56:5
+  50 value "attempts" from 31 at 57:8
+  51 speaker "hollis" from 31 at 57:23
+  52 speaker "hollis" from 31 at 58:11
+  53 value "attempts" from 31 at 58:58
+  54 item "attempt_lost" from folder at 65:11
+  55 answer_area "attempt_lost" from folder at 65:27
+  56 event "happen" from folder at 65:4
+  57 speaker "hollis" from 34 at 70:5
   58 item "fight_begins" from folder at 13:11
   59 answer_area "fight_begins" from folder at 13:27
   60 event "happen" from folder at 13:4
@@ -215,8 +215,8 @@ state order 36
   11 variable 1
   12 area 3
   13 cue 5
-  14 option 5
-  15 option 6
+  14 option 6
+  15 option 5
   16 area 1
   17 cue 3
   18 option 0
@@ -224,9 +224,9 @@ state order 36
   20 variable 0
   21 area 2
   22 cue 4
-  23 option 3
-  24 option 2
-  25 option 4
+  23 option 4
+  24 option 3
+  25 option 2
   26 area 6
   27 cue 8
   28 site 2
@@ -238,6 +238,43 @@ state order 36
   34 site 3
   35 variable 4
 start area 4
+line IDs
+  message 0 21WMR
+  message 1 7D366
+  message 2 XN0DF
+  message 3 40M9R
+  message 4 XZ24D
+  message 5 2THN6
+  message 6 SHDF6
+  message 7 8EMFZ
+  message 8 DQ0DX
+  message 9 PHS3G
+  message 10 PECS5
+  message 11 RQB58
+  message 12 DRZWD
+  message 13 Y71RJ
+  message 14 E7H7S
+  message 15 YDGMG
+  message 16 3M78W
+  message 17 28TFQ
+  message 18 S7807
+  message 19 DRF8Z
+  message 20 JV9NA
+  message 21 CBJPK
+  message 24 HQRE1
+  message 25 S24JT
+  message 26 32M8Y
+  message 27 2PRD4
+  message 28 ARG3J
+  message 29 2BEDJ
+  message 30 7X1M3
+  message 31 1PMVN
+  message 32 0KC3C
+  message 33 WTHFX
+  message 34 544S1
+  message 35 784WT
+  message 36 CR8TN
+  message 37 YWGRE
 languages en de
 variables 5
   0 decl 9 "fires_rested" value code 4+1
@@ -319,8 +356,8 @@ answer areas 5
   3 reference 59
   4 reference 70
 story tags 2
-  0 at 28:1 text message 22
-  1 at 29:1 text message 23
+  0 at 29:1 text message 22
+  1 at 30:1 text message 23
 story notes 0
 messages 38
   0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 10 "lost"
@@ -345,13 +382,13 @@ messages 38
   19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  22 tag at 28:1 pieces 41+1 tags 0+0 notes 0+0
-  23 tag at 29:1 pieces 42+1 tags 0+0 notes 0+0
-  24 text at 38:43 pieces 43+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
-  25 text at 41:5 pieces 48+1 tags 0+0 notes 0+2 owner decl 28 "hollis"
-  26 text at 56:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0 owner decl 32 "begin"
-  27 text at 57:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0 owner decl 32 "begin"
-  28 text at 69:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0 owner decl 35 "lost"
+  22 tag at 29:1 pieces 41+1 tags 0+0 notes 0+0
+  23 tag at 30:1 pieces 42+1 tags 0+0 notes 0+0
+  24 text at 39:43 pieces 43+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
+  25 text at 42:5 pieces 48+1 tags 0+0 notes 0+2 owner decl 28 "hollis"
+  26 text at 57:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0 owner decl 32 "begin"
+  27 text at 58:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0 owner decl 32 "begin"
+  28 text at 70:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0 owner decl 35 "lost"
   29 text at 19:34 speaker 62 tone "leaning" pieces 55+1 tags 0+0 notes 0+0 owner decl 39 "deal"
   30 text at 20:25 speaker 63 tone "dry" pieces 56+1 tags 0+0 notes 0+0 owner decl 39 "deal"
   31 text at 22:22 speaker 65 tone "amused" pieces 57+3 tags 0+0 notes 0+0 owner decl 39 "deal"

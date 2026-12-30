@@ -1,24 +1,24 @@
-attempt_begins.begin · text 1 of 2 · 577efa1a at story.krt:56:41
+attempt_begins.begin · text 1 of 2 · 577efa1a at story.krt:57:41
     Sit. Three candles, one road. Let's see how far you get.
     speaker hollis, Hollis (leaning)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     if attempts == 1
     the cue plays again and again
-attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:57:28
+attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:58:28
     Back again. Attempt number {attempts}. The wax remembers you.
     speaker hollis, Hollis (amused)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     unless attempts == 1
     the cue plays again and again
-attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:69:22
+attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:70:22
     The last candle is out. Sit a while. We start again when you're ready.
     speaker hollis, Hollis (hushed)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     the cue plays again and again
-card_count · text 1 of 1 · d2c89311 at story.krt:38:43
+card_count · text 1 of 1 · d2c89311 at story.krt:39:43
     {n} {@plural_of(n, kind.plural)}
 cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:39:17
     Lantern Moth
@@ -92,7 +92,7 @@ cards.stoat · template 3 of 3 · 63ccf56c · rules at cards.ziggy:23:18
     slot summons: item of CardKind
     slot's note The card that takes its place when it is gone, if one does.
     at most 120
-hollis · name 1 of 1 · 855cd3ce at story.krt:41:5
+hollis · name 1 of 1 · 855cd3ce at story.krt:42:5
     Hollis
     note The chandler who keeps the table. Patient, amused, a little too fond of the
     note player's losses. Speaks softly; never wastes a word.
@@ -256,4 +256,4 @@ table.sacrifice.remark · text 3 of 3 · 2d7d6f44 at table/table.krt:51:25
     speaker's note player's losses. Speaks softly; never wastes a word.
     one_of @shuffle
     the cue plays once a visit
-character hollis "Hollis" at story.krt:40:11
+character hollis "Hollis" at story.krt:41:11

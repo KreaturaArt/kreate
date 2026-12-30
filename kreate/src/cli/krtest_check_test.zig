@@ -259,6 +259,7 @@ test "every sample's story tests check clean against their story" {
         .{ "cardgame-workflow", "cardgame-workflow/tests/cardgame-workflow.krtest" },
         .{ "cardgame-workflow", "cardgame-workflow/tests/lantern_moth.krtest" },
         .{ "cardgame-workflow", "cardgame-workflow/tests/cards.krtest" },
+        .{ "cardgame-workflow", "cardgame-workflow/tests/german.krtest" },
         .{ "road", "road/tests/road.krtest" },
         .{ "stair", "stair/tests/stair.krtest" },
         .{ "cabin", "cabin/tests/cabin.krtest" },

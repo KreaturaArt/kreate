@@ -27,7 +27,8 @@ Owner means who changes the file. Everyone reads every file.
 | `tests/*.krtest` | writer | story tests (§11.2), typed or recorded |
 | `cast.ziggy` | artist | portraits, colours, voices, the tones a character has |
 | `story.ziggy` | lead | the manifest: start area, languages, option length |
-| `l10n/` | `kreate lines`, the localisation lead | line IDs, catalogs (§10); not in this sample |
+| `l10n/lines.ziggy`, `l10n/story.pot` | `kreate lines` | line IDs and the template of the catalogs, never edited by hand (§10.2) |
+| `l10n/de.po` | the localisation lead, by `kreate import` | the German (§10.3) |
 
 The core, its `build.zig` and its tests are the programmers'. The Zig bindings
 are generated and never checked in.
@@ -534,18 +535,46 @@ them anyway. A new card, outcome, event or line never does.
 
 The writers and designers never run a translation tool (§10.3.5). The pre-commit
 hook gives every line, title and marked data field a line ID. A localisation
-lead runs `kreate export de` for the translation office, and `kreate import` for
-what comes back. Each card's name and plural arrive as units, with the 16
+lead runs `kreate export de -o de.po` for the translation office (`--format csv` or
+`--format xliff` for a sheet or a CAT tool), and `kreate import de de.po` for
+what comes back, which it checks. The German in [l10n/de.po](l10n/de.po) came in this
+way. Each card's name and plural arrive as units, with the 16
 code-point limit of `/// kreate: text 16` and their owner (`cards.lantern_moth`).
 The core's UI reads the same translated name with
 `story.text(.cards, .lantern_moth, .name)`, so the card's banner and Hollis's line
 agree (§11.1.9, §11.3.3).
 
+A card's rules text arrives whole, with its slots explained by the doc comments of
+`CardText`. The office may move a slot, and gives the language's plural forms; a slot the
+struct lacks, or a text over the 120 code points, is refused by the import (§10.1.10):
+
+```po
+#. cards › moth · template 3 of 3 · rules
+#. at most 120 characters
+#. slot draws (int): How many cards the player draws for spending it.
+msgctxt "4WAS5"
+msgid "Flies past the card in its way. Spend it to draw {draws} card."
+msgid_plural "Flies past the card in its way. Spend it to draw {draws} cards."
+msgstr[0] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karte zu ziehen."
+msgstr[1] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karten zu ziehen."
+```
+
+A new card without a translation is shown in English until the next import, so the
+translation never holds up the designers; `kreate import --check` counts what is missing.
+A translation whose English changed since is **fuzzy**: it is still shown, and a strict
+release refuses it (§10.3.2).
+
+The game switches language while it runs, the menu that waits included:
+`story.set_language(.de)` for the story, whose `story.texts()` follow it, and
+`texts.set_language(.de, memory)` for texts the core made itself. The language changes
+only what is printed: the core's tests play an event in both languages and compare the
+state hashes. [tests/german.krtest](tests/german.krtest) plays the attempt in German.
+
 ## 9. Release and patches
 
 - A release build is strict (the `build.zig` step's `strict` option):
   `kreate build --strict` refuses event areas no table names, texts without a line ID
-  and, in M6, fuzzy lines (§11.4.1), and a `Host` that lacks a hook doesn't compile (§11.3.3).
+  and translations that are fuzzy or break a rule (§11.4.1), and a `Host` that lacks a hook doesn't compile (§11.3.3).
 - A balance patch replaces `cards.ziggy` or `outcomes.ziggy` with `set_data`. It
   must keep the same keys, as the keys are items (§3.6.9).
 - A new card is a new build. Saves hold items by name, so old saves still load. A
@@ -573,6 +602,8 @@ agree (§11.1.9, §11.3.3).
   `@plural_of`);
 - a card's rules text as a text template whose slots the core fills (`kreate:
   template CardText 120`), shown with no story running (§3.6.11, §11.1.11);
+- a language ([l10n/de.po](l10n/de.po)): lines, titles, card names in their plural
+  forms and rules texts, with the same story behind them (§10);
 - the cast and the manifest beside their schemas;
 - a core decoding data into its own types with `kreate_data` (§11.3.4), linking
   itself in a dev build and reloading data mid-run (§11.3.7), and a release that

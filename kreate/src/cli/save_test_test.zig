@@ -49,6 +49,11 @@ const samples = [_]Sample{
         .story = "cardgame-workflow",
         .commands = "cardgame-workflow/tests/cardgame-workflow.krtest",
     },
+    .{
+        .folder = "cardgame-workflow",
+        .story = "cardgame-workflow",
+        .commands = "cardgame-workflow/tests/german.krtest",
+    },
 };
 
 const Bench = struct {

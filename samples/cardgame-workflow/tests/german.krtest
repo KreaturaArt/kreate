@@ -1,0 +1,50 @@
+// german.krtest: an attempt in German (l10n/de.po), and the cards' rules texts. What the
+// story does is what cardgame-workflow.krtest checks: a language changes only what is
+// printed. kreate's own tests run it, as `kreate test` does.
+
+language de
+seed 11
+level map
+
+send happen(.attempt_begins)
+expect hollis: (leaning) | Setz dich. Drei Kerzen, eine Straße. Mal sehen, wie weit du kommst.
+expect ended
+
+// A price and a counted cost in a title, from outcomes.ziggy.
+start map.ferry
+expect | Ein Fährmann wartet an einem schwarzen Fluss, seine Laterne hängt am Bug.
+expect options: "Den Fährmann bezahlen (10 Gold)", "Hinüberschwimmen (kostet 1 Kerze)"
+pick "Hinüberschwimmen (kostet 1 Kerze)"
+expect wait apply(.swim_across)
+resume
+expect | Die Kälte nimmt dir den Atem und eine deiner Kerzen.
+expect ended
+
+// The walk-through's card, counted by the forms of its own entry.
+start map.moth_glade
+pick "Die Laterne abhängen"
+expect wait apply(.take_lantern_moth)
+set deck_count(.lantern_moth) = 2
+resume
+expect | Die leuchtende Motte lässt sich auf deinem Stapel nieder.
+expect | Du hast jetzt 2 Laternenmotten.
+expect ended
+
+// A card's name inside a line.
+level table
+send happen(.fight_begins, opening = .stoat)
+expect hollis: (leaning) | Ich fange an. Immer.
+expect wait hollis_places()
+resume
+expect hollis: (amused) | Hermelin. Vorsicht, Zähne.
+expect ended
+
+// The rules texts under the cards' art, as cards.krtest has them in English.
+expect render cards.moth.rules(draws = 1) | Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.
+expect render cards.stoat.rules(damage = 3) | Fügt der Karte gegenüber 3 Schaden zu.
+expect render cards.owl.rules(damage = 4, draws = 2) | Fliegt an der Karte im Weg vorbei und verursacht 4 Schaden. Opfere sie, um 2 Karten zu ziehen.
+expect render cards.lantern_moth.rules(summons = .moth) | Zündet beim Ausspielen eine Kerze an. Brennt sie aus, kommt diese Karte an ihre Stelle: Motte.
+
+// The language may change between two texts.
+language en
+expect render cards.moth.rules(draws = 1) | Flies past the card in its way. Spend it to draw 1 card.

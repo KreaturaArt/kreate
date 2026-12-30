@@ -1,6 +1,6 @@
 //! The card texts of samples/cardgame-workflow/README.md, "A card's rules text": a core that
 //! shows its deck in a menu, with the linked story's texts and no story running (spec
-//! §3.6.11, §11.1.11, §11.3.3).
+//! §3.6.11, §11.1.11, §11.3.3), in English and in German.
 
 const std = @import("std");
 const testing = std.testing;
@@ -109,6 +109,67 @@ test "§11.1.11: card-game's core shows its cards' rules texts with no story run
         \\Lights a candle when you play it. When it burns out, this card takes its place: Moth.
         \\
     , shown.written());
+}
+
+test "§11.1.11: the same core shows its cards in German, with no story running" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const cards = try decode_cards(arena);
+    var texts: cardgame.Texts = try .init(try load_embedded(arena));
+    const bytes: usize = @intCast(texts.language_memory_bytes());
+    try texts.set_language(.de, try arena.alignedAlloc(u8, alignment, bytes));
+    var shown: std.Io.Writer.Allocating = .init(arena);
+    try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
+    const german = "Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.\n" ++
+        "Fügt der Karte gegenüber 3 Schaden zu.\n" ++
+        "Fliegt an der Karte im Weg vorbei und verursacht 4 Schaden. " ++
+        "Opfere sie, um 1 Karte zu ziehen.\n" ++
+        "Zündet beim Ausspielen eine Kerze an. " ++
+        "Brennt sie aus, kommt diese Karte an ihre Stelle: Motte.\n";
+    try testing.expectEqualStrings(german, shown.written());
+    try texts.set_language(.en, &.{});
+    shown.clearRetainingCapacity();
+    try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
+    try testing.expect(std.mem.startsWith(u8, shown.written(), "Flies past"));
+}
+
+test "§10.5: card-game's core plays an event in two languages, in the same states" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try load_embedded(arena);
+    const Bound = cardgame.Bound(*u32, struct {});
+    var game: u32 = 0;
+    var both: [2]Bound = undefined;
+    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
+    for (&both) |*bound| {
+        try bound.init(&game, linked, try arena.alignedAlloc(u8, alignment, bytes));
+        bound.story.seed(11);
+    }
+    try both[1].set_language(.de);
+    var rendered: kreate.Rendered = .{};
+    const slots: CardText = .{ .damage = 1, .draws = 1, .summons = null };
+    const names = [_][]const u8{ "Stoat", "Hermelin" };
+    const rules = [_][]const u8{
+        "Deals 1 damage to the card across from it.",
+        "Fügt der Karte gegenüber 1 Schaden zu.",
+    };
+    for ([_]u32{ 0, 1 }) |pick| {
+        for (&both, names, rules) |*bound, name, rule| {
+            try bound.start(.@"map.moth_glade");
+            _ = try bound.story.step();
+            // The story's own texts follow its language, while a menu waits too.
+            try bound.texts().render(.cards, .stoat, .rules, slots, &rendered);
+            try testing.expectEqualStrings(rule, rendered.text());
+            try testing.expectEqualStrings(name, bound.text(.cards, .stoat, .name));
+            try bound.story.pick(pick);
+            _ = try bound.story.step();
+            try testing.expect(bound.story.idle());
+        }
+        const hash = try both[0].story.state_hash();
+        try testing.expectEqual(hash, try both[1].story.state_hash());
+    }
 }
 
 test "§11.1.11: a card's rules text is the same by its path as by the bindings' names" {

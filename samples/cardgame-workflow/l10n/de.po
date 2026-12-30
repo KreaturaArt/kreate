@@ -1,0 +1,223 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "32M8Y"
+msgid "Sit. Three candles, one road. Let's see how far you get."
+msgstr "Setz dich. Drei Kerzen, eine Straße. Mal sehen, wie weit du kommst."
+
+msgctxt "2PRD4"
+msgid "Back again. Attempt number {attempts}. The wax remembers you."
+msgstr "Wieder da. Versuch Nummer {attempts}. Das Wachs erinnert sich an dich."
+
+msgctxt "ARG3J"
+msgid "The last candle is out. Sit a while. We start again when you're ready."
+msgstr "Die letzte Kerze ist aus. Bleib noch sitzen. Wir fangen neu an, wenn du so weit bist."
+
+msgctxt "HQRE1"
+msgid "{n} {@plural_of(n, kind.plural)}"
+msgstr "{n} {@plural_of(n, kind.plural)}"
+
+msgctxt "DDH5T"
+msgid "Lantern Moth"
+msgstr "Laternenmotte"
+
+#. fingerprint: 489aff00
+msgctxt "D2ZHR"
+msgid "lantern moth"
+msgid_plural "lantern moths"
+msgstr[0] "Laternenmotte"
+msgstr[1] "Laternenmotten"
+
+msgctxt "FQG6T"
+msgid "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}."
+msgstr "Zündet beim Ausspielen eine Kerze an. Brennt sie aus, kommt diese Karte an ihre Stelle: {summons.name}."
+
+msgctxt "C90SB"
+msgid "Moth"
+msgstr "Motte"
+
+#. fingerprint: 5e12ba4f
+msgctxt "DB5H1"
+msgid "moth"
+msgid_plural "moths"
+msgstr[0] "Motte"
+msgstr[1] "Motten"
+
+#. fingerprint: bc76844e
+msgctxt "4WAS5"
+msgid "Flies past the card in its way. Spend it to draw {draws} card."
+msgid_plural "Flies past the card in its way. Spend it to draw {draws} cards."
+msgstr[0] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karte zu ziehen."
+msgstr[1] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karten zu ziehen."
+
+msgctxt "4BJKG"
+msgid "Owl"
+msgstr "Eule"
+
+#. fingerprint: 11e0f2f0
+msgctxt "M9FQT"
+msgid "owl"
+msgid_plural "owls"
+msgstr[0] "Eule"
+msgstr[1] "Eulen"
+
+#. fingerprint: 9c3a31e3
+msgctxt "19M9G"
+msgid "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} card."
+msgid_plural "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} cards."
+msgstr[0] "Fliegt an der Karte im Weg vorbei und verursacht {damage} Schaden. Opfere sie, um {draws} Karte zu ziehen."
+msgstr[1] "Fliegt an der Karte im Weg vorbei und verursacht {damage} Schaden. Opfere sie, um {draws} Karten zu ziehen."
+
+msgctxt "3DDZX"
+msgid "Stoat"
+msgstr "Hermelin"
+
+#. fingerprint: 3b75d3a1
+msgctxt "DYDBG"
+msgid "stoat"
+msgid_plural "stoats"
+msgstr[0] "Hermelin"
+msgstr[1] "Hermeline"
+
+msgctxt "A9V1G"
+msgid "Deals {damage} damage to the card across from it."
+msgstr "Fügt der Karte gegenüber {damage} Schaden zu."
+
+msgctxt "S24JT"
+msgid "Hollis"
+msgstr "Hollis"
+
+msgctxt "40M9R"
+msgid "The end of the road. I deal this one myself."
+msgstr "Das Ende der Straße. Hier gebe ich selbst."
+
+msgctxt "XZ24D"
+msgid "Mm."
+msgstr "Hm."
+
+msgctxt "2THN6"
+msgid "Walk on, walk on."
+msgstr "Geh weiter, geh weiter."
+
+msgctxt "7D366"
+msgid "Cards out."
+msgstr "Karten auf den Tisch."
+
+msgctxt "XN0DF"
+msgid "Someone waits at my table."
+msgstr "Jemand wartet an meinem Tisch."
+
+msgctxt "S7807"
+msgid "Embers glow under a ring of stones."
+msgstr "Glut glimmt unter einem Ring aus Steinen."
+
+msgctxt "DRF8Z"
+msgid "The ash of your last fire is still warm."
+msgstr "Die Asche deines letzten Feuers ist noch warm."
+
+msgctxt "JV9NA"
+msgid "Rest by the fire"
+msgstr "Am Feuer rasten"
+
+msgctxt "CBJPK"
+msgid "Walk on"
+msgstr "Weitergehen"
+
+msgctxt "SHDF6"
+msgid "A ferryman waits at a black river, his lantern hung from the prow."
+msgstr "Ein Fährmann wartet an einem schwarzen Fluss, seine Laterne hängt am Bug."
+
+msgctxt "8EMFZ"
+msgid "Pay the ferryman ({.pay_ferryman.cost_gold} gold)"
+msgstr "Den Fährmann bezahlen ({.pay_ferryman.cost_gold} Gold)"
+
+msgctxt "DQ0DX"
+msgid "You count your coins twice. Not enough."
+msgstr "Du zählst deine Münzen zweimal. Es reicht nicht."
+
+msgctxt "PHS3G"
+msgid "He rows without a word."
+msgstr "Er rudert, ohne ein Wort zu sagen."
+
+msgctxt "PECS5"
+msgid "Swim across (lose {lost(.swim_across)})"
+msgstr "Hinüberschwimmen (kostet {lost(.swim_across)})"
+
+msgctxt "RQB58"
+msgid "The cold takes your breath, and one of your candles."
+msgstr "Die Kälte nimmt dir den Atem und eine deiner Kerzen."
+
+#. fingerprint: 95045152
+msgctxt "21WMR"
+msgid "{it.cost_candles} candle"
+msgid_plural "{it.cost_candles} candles"
+msgstr[0] "{it.cost_candles} Kerze"
+msgstr[1] "{it.cost_candles} Kerzen"
+
+msgctxt "DRZWD"
+msgid "Moths circle a lantern hung from a dead branch. One of them glows."
+msgstr "Motten umkreisen eine Laterne an einem toten Ast. Eine von ihnen leuchtet."
+
+msgctxt "Y71RJ"
+msgid "Take the lantern down"
+msgstr "Die Laterne abhängen"
+
+msgctxt "E7H7S"
+msgid "The glowing moth settles on your deck."
+msgstr "Die leuchtende Motte lässt sich auf deinem Stapel nieder."
+
+msgctxt "YDGMG"
+msgid "You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now."
+msgstr "Du hast jetzt {card_count(.lantern_moth, deck_count(.lantern_moth))}."
+
+msgctxt "3M78W"
+msgid "Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)"
+msgstr "Die Laterne verkaufen ({.sell_the_lantern.gain_gold} Gold)"
+
+msgctxt "28TFQ"
+msgid "Leave it burning"
+msgstr "Sie brennen lassen"
+
+msgctxt "2BEDJ"
+msgid "My turn first. Always."
+msgstr "Ich fange an. Immer."
+
+msgctxt "7X1M3"
+msgid "You know the rules by now."
+msgstr "Die Regeln kennst du inzwischen."
+
+msgctxt "1PMVN"
+msgid "{opening.name}. Mind its teeth."
+msgstr "{opening.name}. Vorsicht, Zähne."
+
+msgctxt "0KC3C"
+msgid "One candle left. I'd play carefully."
+msgstr "Noch eine Kerze. Ich würde vorsichtig spielen."
+
+msgctxt "WTHFX"
+msgid "Blood for the board. Every card you spend pays for a stronger one."
+msgstr "Blut für das Brett. Jede Karte, die du opferst, bezahlt eine stärkere."
+
+msgctxt "544S1"
+msgid "Put out the light, then. See how you play in the dark."
+msgstr "Dann lösch das Licht. Mal sehen, wie du im Dunkeln spielst."
+
+msgctxt "784WT"
+msgid "A fair price."
+msgstr "Ein fairer Preis."
+
+msgctxt "CR8TN"
+msgid "{spent.name} goes quietly."
+msgstr "{spent.name} geht ganz leise."
+
+msgctxt "YWGRE"
+msgid "The board drinks."
+msgstr "Das Brett trinkt."

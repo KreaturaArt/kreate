@@ -43,23 +43,23 @@ references 81
     94:9 use apply -> routine 6
     94:15 item .rest_by_fire -> item 54
   story.krt
-    38:27 parameter_type .CardKind -> enum 46
-    38:46 value n -> parameter 27
-    38:61 value n -> parameter 27
-    38:64 value kind.plural -> parameter 26, fields plural
-    49:11 item .attempt_begins -> item 58
-    49:29 answer_area attempt_begins -> area 31
-    49:4 event happen -> event happen
-    54:12 folder map -> folder 1
-    55:5 target attempts -> variable 24
-    56:8 value attempts -> variable 24
-    56:23 speaker hollis -> character 28
-    57:11 speaker hollis -> character 28
-    57:58 value attempts -> variable 24
-    64:11 item .attempt_lost -> item 62
-    64:27 answer_area attempt_lost -> area 34
-    64:4 event happen -> event happen
-    69:5 speaker hollis -> character 28
+    39:27 parameter_type .CardKind -> enum 46
+    39:46 value n -> parameter 27
+    39:61 value n -> parameter 27
+    39:64 value kind.plural -> parameter 26, fields plural
+    50:11 item .attempt_begins -> item 58
+    50:29 answer_area attempt_begins -> area 31
+    50:4 event happen -> event happen
+    55:12 folder map -> folder 1
+    56:5 target attempts -> variable 24
+    57:8 value attempts -> variable 24
+    57:23 speaker hollis -> character 28
+    58:11 speaker hollis -> character 28
+    58:58 value attempts -> variable 24
+    65:11 item .attempt_lost -> item 62
+    65:27 answer_area attempt_lost -> area 34
+    65:4 event happen -> event happen
+    70:5 speaker hollis -> character 28
   table/table.krt
     13:11 item .fight_begins -> item 60
     13:27 answer_area fight_begins -> area 37

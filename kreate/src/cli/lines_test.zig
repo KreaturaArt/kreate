@@ -346,24 +346,41 @@ test "kreate lines: a second run changes nothing, on every sample" {
     }
 }
 
-test "kreate lines --check: the lock files the samples are committed with are up to date" {
+test "§10.3: every sample with an l10n folder has its lock file and its translations whole" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
+    const io = testing.io;
+    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
+    defer samples.close(io);
     var out: std.Io.Writer.Allocating = .init(arena);
     const context: cli.Context = .{
-        .io = testing.io,
+        .io = io,
         .arena = arena,
         .gpa = testing.allocator,
-        .cwd = .cwd(),
+        .cwd = samples,
         .out = &out.writer,
         .err = &out.writer,
     };
-    for ([_][]const u8{ "../samples/story", "../samples/cabin" }) |sample| {
-        const status = cli.run(&context, &.{ "lines", sample, "--check" });
+    var translated_count: u32 = 0;
+    var iterator = samples.iterate();
+    while (try iterator.next(io)) |entry| {
+        const folder = try std.fs.path.join(arena, &.{ entry.name, "l10n" });
+        samples.access(io, folder, .{}) catch continue;
+        const sample = try arena.dupe(u8, entry.name);
+        out.clearRetainingCapacity();
+        const lines_status = cli.run(&context, &.{ "lines", sample, "--check" });
         try testing.expectEqualStrings("", out.written());
-        try testing.expectEqual(.ok, status);
+        try testing.expectEqual(.ok, lines_status);
+        const import_status = cli.run(&context, &.{ "import", "--check", sample });
+        // samples/story has line IDs, and no language to translate it to.
+        if (std.mem.eql(u8, sample, "story")) continue;
+        const whole = " 0 fuzzy, 0 not translated\n";
+        try testing.expect(std.mem.endsWith(u8, out.written(), whole));
+        try testing.expectEqual(.ok, import_status);
+        translated_count += 1;
     }
+    try testing.expect(translated_count >= 2);
 }
 
 test "kreate lines: a text that prints a value of no known enum is told" {

@@ -22,6 +22,7 @@
 //         map/map.krt            writer: level `map`, the events of one attempt
 //         table/table.krt        writer: level `table`, Hollis at the card table
 //         tests/                 writer: story tests, one recorded with save-test
+//         l10n/                  line IDs (`kreate lines`) and the German (`kreate import`)
 //
 // Owner here means who changes the file; everyone reads every file.
 
