@@ -150,7 +150,7 @@ ziggy> {"id":5,"result":[{"label":"scene","kind":5}]}
   "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
 > {"id":9,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
   "options":{"tabSize":2,"insertSpaces":true}}}
-< {"id":9,"result":null}
+< {"id":9,"result":[]}
 > {"id":10,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/story.krt"},
   "position":{"line":0,"character":9}}}
 < {"id":10,"result":null}

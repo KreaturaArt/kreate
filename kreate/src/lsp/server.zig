@@ -14,6 +14,7 @@ const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
 const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
+const formatting = @import("formatting.zig");
 const forwarding = @import("forwarding.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
@@ -337,6 +338,12 @@ pub const Server = struct {
             .@"textDocument/formatting" => |*params| {
                 const start: types.Position = .{ .line = 0, .character = 0 };
                 const uri = params.textDocument.uri;
+                if (server.documents.find(uri)) |slot| {
+                    if (server.documents.documents[slot].language == .script) {
+                        const edits = try server.format_script(slot);
+                        return server.respond(arena, id, "textDocument/formatting", edits);
+                    }
+                }
                 try server.hand_on(id, .@"textDocument/formatting", uri, start);
             },
             .@"textDocument/hover" => |*params| {
@@ -386,6 +393,15 @@ pub const Server = struct {
         return hovers.find(server, index, slot, params.position) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory for a hover", .{}),
+            }
+            return null;
+        };
+    }
+
+    fn format_script(server: *Server, slot: u32) Error!?[]const types.TextEdit {
+        return formatting.edits_of(server, slot) catch |failure| {
+            switch (failure) {
+                error.OutOfMemory => try server.say("no memory to format a file", .{}),
             }
             return null;
         };

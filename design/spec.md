@@ -2696,8 +2696,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
    | | a note of the information list | the place to look at |
 
-   Formatting of scripts, kreate's own completions, find references, rename, symbols and code
-   actions aren't built yet.
+   kreate's own completions, find references, rename, symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the

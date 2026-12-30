@@ -1,0 +1,60 @@
+# A script gets the layout of `kreate fmt`, whatever the editor's options say.
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+  "definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\ncue come  again // „Hi“ 𝄞\n| Come in!\nend cue\nend area"}}}
+> {"id":2,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":2,"result":[{"range":{"start":{"line":0,"character":0},"end":{"line":4,"character":8}},
+  "newText":"area hall\n    cue come again // „Hi“ 𝄞\n        | Come in!\n    end cue\nend area\n"}]}
+
+# One that has it needs no edit.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":2},
+  "contentChanges":[{"text":"area hall\n    cue come again // „Hi“ 𝄞\n        | Come in!\n    end cue\nend area\n"}]}}
+> {"id":3,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":3,"result":[]}
+
+# One with a syntax error stays as it is.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":3},
+  "contentChanges":[{"text":"area hall\ncue come again\n| Come in!\nend area\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":3,
+  "diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":3}},
+  "severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end cue' closes this cue; it ends at 4:1"}]}}
+> {"id":4,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":4,"result":null}
+
+# An empty one, one in no story, and one that is not open.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":4},
+  "contentChanges":[{"text":""}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","diagnostics":[]}}
+> {"id":5,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":5,"result":[]}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":5},
+  "contentChanges":[{"text":"\n\n"}]}}
+> {"id":6,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":6,"result":[{"range":{"start":{"line":0,"character":0},"end":{"line":2,"character":0}},
+  "newText":""}]}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"untitled:1",
+  "languageId":"kreate","version":1,"text":"var a=1\n"}}}
+> {"id":90,"method":"textDocument/formatting","params":{"textDocument":{"uri":"untitled:1"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":90,"result":[{"range":{"start":{"line":0,"character":0},"end":{"line":1,"character":0}},
+  "newText":"var a = 1\n"}]}
+> {"id":7,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/other.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":7,"result":null}
+
+> {"id":8,"method":"shutdown"}
+< {"id":8,"result":null}
+> {"method":"exit"}

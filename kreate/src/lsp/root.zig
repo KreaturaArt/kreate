@@ -17,6 +17,7 @@ pub const limits = @import("limits.zig");
 test {
     _ = @import("budget.zig");
     _ = @import("documents.zig");
+    _ = @import("formatting.zig");
     _ = @import("forwarding_test.zig");
     _ = @import("inbox_test.zig");
     _ = @import("moved.zig");
