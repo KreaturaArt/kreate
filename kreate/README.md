@@ -20,6 +20,7 @@ The `kreate` command (`src/cli`, spec §11.4.1) checks, builds, tests and plays 
 its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreate files in their one
 layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
 `kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it only follows the files it has open.
+Its tests play an editor's transcripts, `test/lsp/*.lsptest` (`src/lsp/transcript.zig`).
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 

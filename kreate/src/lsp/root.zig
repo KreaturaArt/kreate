@@ -17,4 +17,5 @@ test {
     _ = @import("inbox_test.zig");
     _ = @import("server_test.zig");
     _ = @import("text_store.zig");
+    _ = @import("transcript_test.zig");
 }

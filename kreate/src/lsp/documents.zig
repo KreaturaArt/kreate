@@ -25,8 +25,8 @@ pub const Language = enum {
         .{ "ziggy_schema", .schema },
         .{ "ziggy-schema", .schema },
     });
-    // Without `.kreate`: that is a built story, not a text.
     const by_extension = std.StaticStringMap(Language).initComptime(.{
+        .{ "kreate", .script },
         .{ "krt", .script },
         .{ "ziggy", .document },
         .{ "ziggy-schema", .schema },
@@ -146,7 +146,7 @@ test "a file's language is what the editor says, or its name's" {
         .{ "plaintext", "file:///a/cards.ziggy", .document },
         .{ "", "file:///a/cards.ziggy-schema", .schema },
         .{ "", "file:///a/story.krt", .script },
-        .{ "", "file:///a/story.kreate", null },
+        .{ "", "file:///a/story.kreate", .script },
         .{ "zig", "file:///a/main.zig", null },
         .{ "", "untitled:1", null },
         .{ "", "file:///a/cards.ziggy_schema", null },

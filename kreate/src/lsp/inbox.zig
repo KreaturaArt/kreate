@@ -9,7 +9,7 @@ const limits = @import("limits.zig");
 
 const header_end = "\r\n\r\n";
 
-/// How much of the bytes read is looked at, or thrown away, by a `next`.
+/// What the bytes read so far hold next.
 pub const Next = union(enum) {
     /// The JSON of a message, until the next `free_space`.
     message: []const u8,

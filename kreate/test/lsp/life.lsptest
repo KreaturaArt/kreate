@@ -1,0 +1,28 @@
+# An editor starts the server, opens, changes and closes a file, and shuts it down.
+file story.krt
+| # start
+| Hello.
+
+> {"id":0,"method":"textDocument/hover","params":{}}
+< {"id":0,"error":{"code":-32002,"message":"'initialize' comes first"}}
+
+> {"id":1,"method":"initialize","params":{"processId":null,"rootUri":"$root",
+  "capabilities":{"general":{"positionEncodings":["utf-8","utf-16"]}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-8",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,"text":"# start\nHello.\n"}}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt",
+  "version":2},"contentChanges":[{"text":"# start\nHello, you.\n"}]}}
+> {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/story.krt"}}}
+
+> {"id":2,"method":"kreate/nothing"}
+< {"id":2,"error":{"code":-32601,"message":"the server has no such request"}}
+
+> {"id":3,"method":"shutdown"}
+< {"id":3,"result":null}
+> {"id":4,"method":"shutdown"}
+< {"id":4,"error":{"code":-32600,"message":"only 'exit' follows 'shutdown'"}}
+> {"method":"exit"}

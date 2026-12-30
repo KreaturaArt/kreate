@@ -1,0 +1,268 @@
+//! Transcripts of an editor and the server, `test/lsp/*.lsptest`: a tool file of kreate's own
+//! tests, not part of the language. Each line says what it is by how it starts, and one that
+//! starts with a space goes on with the line before:
+//!
+//!     # A comment.
+//!     story ../samples/cabin        the story's folder, from the package's
+//!     file fair/fair.krt            or a file of a story made for this transcript, with
+//!     | # fair                      its lines
+//!     > {"method":"initialized"}    the editor sends a message
+//!     < {"id":1,"result":null}      the server sends this one next
+//!     << {"method":"a"}             and the messages of such lines in any order
+//!     << {"method":"b"}
+//!
+//! `$root` in a message is the URI of the story's folder. `"jsonrpc":"2.0"` is left out. A
+//! message of the server's must be the one expected, its fields in the order the server writes
+//! them, and none may come that isn't expected.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const lsp = @import("lsp");
+const Session = @import("test_session.zig").Session;
+
+const Allocator = std.mem.Allocator;
+const Writer = std.Io.Writer;
+
+const root_name = "$root";
+const version_field = "\"jsonrpc\":\"2.0\",";
+
+const Kind = enum {
+    story,
+    file,
+    sent,
+    expected,
+    expected_any_order,
+
+    /// How a line of each starts, a longer start before one it starts with.
+    const starts = [_]struct { []const u8, Kind }{
+        .{ "story ", .story },
+        .{ "file ", .file },
+        .{ "> ", .sent },
+        .{ "<< ", .expected_any_order },
+        .{ "< ", .expected },
+    };
+};
+
+const Step = struct {
+    kind: Kind,
+    line: u32,
+    /// Without its start, and with the lines that go on with it.
+    text: []const u8,
+};
+
+pub const Error = error{
+    /// Not a transcript, or not what the server said: `report` has the line and why.
+    TranscriptFailed,
+};
+
+/// Plays the transcript `text`, called `name` in the report, to the session's server. Without
+/// a `story` of its own, the story's files are written into `folder`.
+pub fn play(
+    session: *Session,
+    arena: Allocator,
+    name: []const u8,
+    text: []const u8,
+    folder: std.Io.Dir,
+    report: *Writer,
+) !void {
+    assert(name.len > 0);
+    var player: Player = .{
+        .session = session,
+        .arena = arena,
+        .name = name,
+        .folder = folder,
+        .report = report,
+    };
+    const steps = try player.read_steps(text);
+    try player.set_root(folder);
+    var index: u32 = 0;
+    // Each turn takes one step at least.
+    while (index < steps.len) {
+        const taken = try player.take_step(steps[index..]);
+        assert(taken > 0);
+        index += taken;
+    }
+    try player.expect_silence(player.last_line);
+}
+
+const Player = struct {
+    session: *Session,
+    arena: Allocator,
+    name: []const u8,
+    folder: std.Io.Dir,
+    report: *Writer,
+    /// The URI of the story's folder.
+    root: []const u8 = "",
+    /// What the server sent and no step took yet, from `received_index` on.
+    received: std.ArrayList([]const u8) = .empty,
+    received_index: u32 = 0,
+    last_line: u32 = 1,
+
+    fn read_steps(player: *Player, text: []const u8) ![]const Step {
+        var steps: std.ArrayList(Step) = .empty;
+        var lines = std.mem.splitScalar(u8, text, '\n');
+        var number: u32 = 0;
+        while (lines.next()) |line| {
+            number += 1;
+            if (line.len == 0 or line[0] == '#') continue;
+            player.last_line = number;
+            if (line[0] == ' ' or line[0] == '|') {
+                const step = if (steps.items.len > 0) &steps.items[steps.items.len - 1] else {
+                    return player.fail(number, "goes on with no line", .{});
+                };
+                if ((line[0] == '|') != (step.kind == .file)) {
+                    return player.fail(number, "'|' is for the lines of a file", .{});
+                }
+                const rest = if (std.mem.startsWith(u8, line, "| ")) line[2..] else line[1..];
+                step.text = try std.mem.concat(player.arena, u8, &.{ step.text, "\n", rest });
+                continue;
+            }
+            const kind, const rest = start_of(line) orelse {
+                return player.fail(number, "no line of a transcript's: '{s}'", .{line});
+            };
+            try steps.append(player.arena, .{ .kind = kind, .line = number, .text = rest });
+        }
+        return steps.items;
+    }
+
+    fn start_of(line: []const u8) ?struct { Kind, []const u8 } {
+        for (Kind.starts) |start| {
+            const prefix, const kind = start;
+            if (std.mem.startsWith(u8, line, prefix)) return .{ kind, line[prefix.len..] };
+        }
+        return null;
+    }
+
+    fn set_root(player: *Player, folder: std.Io.Dir) !void {
+        const path = try folder.realPathFileAlloc(player.session.io, ".", player.arena);
+        assert(path.len > 0);
+        player.root = try std.fmt.allocPrint(player.arena, "file://{s}", .{path});
+    }
+
+    /// Does the first of `steps`, or several that go together: how many it took.
+    fn take_step(player: *Player, steps: []const Step) !u32 {
+        const step = steps[0];
+        switch (step.kind) {
+            .story => {
+                const io = player.session.io;
+                var folder = try std.Io.Dir.cwd().openDir(io, step.text, .{});
+                defer folder.close(io);
+                try player.set_root(folder);
+            },
+            .file => try player.write_file(&step),
+            .sent => {
+                try player.expect_silence(step.line);
+                try player.send(try player.message(&step));
+            },
+            .expected => {
+                const expected = try player.message(&step);
+                const sent = player.next_received() orelse {
+                    return player.fail(step.line, "the server sent nothing instead of\n  {s}", .{
+                        expected,
+                    });
+                };
+                if (!std.mem.eql(u8, expected, sent)) {
+                    return player.fail(step.line, "expected\n  {s}\nbut the server sent\n  {s}", .{
+                        expected, sent,
+                    });
+                }
+            },
+            .expected_any_order => return player.expect_any_order(steps),
+        }
+        return 1;
+    }
+
+    fn write_file(player: *Player, step: *const Step) !void {
+        const path_end = std.mem.indexOfScalar(u8, step.text, '\n') orelse step.text.len;
+        const path = step.text[0..path_end];
+        const io = player.session.io;
+        if (std.fs.path.dirname(path)) |parent| try player.folder.createDirPath(io, parent);
+        const contents = if (path_end == step.text.len) "" else step.text[path_end + 1 ..];
+        const data = try std.mem.concat(player.arena, u8, &.{ contents, "\n" });
+        try player.folder.writeFile(io, .{ .sub_path = path, .data = data });
+    }
+
+    /// The JSON of a step, on one line and with the story's root in it.
+    fn message(player: *Player, step: *const Step) ![]const u8 {
+        const arena = player.arena;
+        const json = try std.mem.replaceOwned(u8, arena, step.text, root_name, player.root);
+        const options: std.json.ParseOptions = .{ .parse_numbers = false };
+        const value = std.json.parseFromSliceLeaky(std.json.Value, arena, json, options) catch {
+            return player.fail(step.line, "no JSON: {s}", .{json});
+        };
+        const line = try std.json.Stringify.valueAlloc(arena, value, .{});
+        if (line.len <= 2 or line[0] != '{') {
+            return player.fail(step.line, "no message: {s}", .{json});
+        }
+        return line;
+    }
+
+    /// Sends the editor's message, and takes what the server answers.
+    fn send(player: *Player, json: []const u8) !void {
+        const out = &player.session.out;
+        out.clearRetainingCapacity();
+        const fields = json[1..];
+        const parts = [_][]const u8{ "{", version_field, fields };
+        try player.session.server.receive(try std.mem.concat(player.arena, u8, &parts));
+        var reader: std.Io.Reader = .fixed(out.written());
+        // Each turn takes a message at least.
+        while (reader.bufferedLen() > 0) {
+            const sent = try lsp.readJsonMessage(&reader, player.arena);
+            assert(std.mem.startsWith(u8, sent[1..], version_field));
+            const sent_fields = sent[1 + version_field.len ..];
+            const rest = try std.mem.concat(player.arena, u8, &.{ "{", sent_fields });
+            try player.received.append(player.arena, rest);
+        }
+    }
+
+    fn next_received(player: *Player) ?[]const u8 {
+        if (player.received_index == player.received.items.len) return null;
+        player.received_index += 1;
+        return player.received.items[player.received_index - 1];
+    }
+
+    /// Takes as many messages as `steps` starts with steps of any order: the same ones.
+    fn expect_any_order(player: *Player, steps: []const Step) !u32 {
+        var count: u32 = 0;
+        for (steps) |step| {
+            if (step.kind != .expected_any_order) break;
+            count += 1;
+        }
+        const waiting = player.received.items[player.received_index..];
+        const sent = waiting[0..@min(count, waiting.len)];
+        for (steps[0..count], 0..) |step, taken| {
+            const expected = try player.message(&step);
+            // Those found before are at the start, so that each stands for one step.
+            for (sent[@min(taken, sent.len)..]) |*candidate| {
+                if (!std.mem.eql(u8, expected, candidate.*)) continue;
+                std.mem.swap([]const u8, candidate, &sent[taken]);
+                break;
+            } else {
+                const others = waiting[@min(taken, waiting.len)..];
+                return player.fail(step.line, "expected\n  {s}\namong\n  {s}", .{
+                    expected, try std.mem.join(player.arena, "\n  ", others),
+                });
+            }
+        }
+        player.received_index += count;
+        return count;
+    }
+
+    /// Checks that the steps took all the server sent.
+    fn expect_silence(player: *Player, line: u32) !void {
+        const sent = player.next_received() orelse return;
+        return player.fail(line, "before this the server also sent\n  {s}", .{sent});
+    }
+
+    fn fail(
+        player: *Player,
+        line: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) (Writer.Error || Error) {
+        assert(line > 0);
+        player.report.print("{s}:{d}: ", .{ player.name, line }) catch |failure| return failure;
+        player.report.print(format ++ "\n", arguments) catch |failure| return failure;
+        return error.TranscriptFailed;
+    }
+};
