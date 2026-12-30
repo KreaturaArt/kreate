@@ -19,6 +19,7 @@ const formatting = @import("formatting.zig");
 const forwarding = @import("forwarding.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
+const outlines = @import("outlines.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
 
 const story_files = compiler.story_files;
@@ -32,6 +33,7 @@ const Language = documents_module.Language;
 const publishing = @import("publishing.zig");
 const references = @import("references.zig");
 const renames = @import("renames.zig");
+const symbol_search = @import("symbol_search.zig");
 const Stories = @import("stories.zig").Stories;
 const Timestamp = std.Io.Timestamp;
 const ziggy_module = @import("ziggy.zig");
@@ -50,11 +52,13 @@ const Request = union(enum) {
     @"completionItem/resolve": types.completion.Item,
     @"textDocument/completion": types.completion.Params,
     @"textDocument/definition": types.Definition.Params,
+    @"textDocument/documentSymbol": types.DocumentSymbol.Params,
     @"textDocument/formatting": types.document_formatting.Params,
     @"textDocument/hover": types.Hover.Params,
     @"textDocument/prepareRename": types.prepare_rename.Params,
     @"textDocument/references": types.reference.Params,
     @"textDocument/rename": types.rename.Params,
+    @"workspace/symbol": types.workspace.Symbol.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -407,6 +411,8 @@ pub const Server = struct {
             .@"textDocument/references" => |*params| try server.refer(id, params, now),
             .@"textDocument/prepareRename" => |*params| try server.prepare_rename(id, params, now),
             .@"textDocument/rename" => |*params| try server.rename(id, params, now),
+            .@"textDocument/documentSymbol" => |*params| try server.outline(id, params),
+            .@"workspace/symbol" => |*params| try server.search(id, params.query),
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
     }
@@ -544,6 +550,27 @@ pub const Server = struct {
         });
     }
 
+    /// What an open file declares, whatever its story is.
+    fn outline(server: *Server, id: Id, params: *const types.DocumentSymbol.Params) Error!void {
+        const slot = server.documents.find(params.textDocument.uri) orelse
+            return server.respond_value(id, .null);
+        const found = outlines.find(server, slot) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        const symbols = found orelse return server.respond_value(id, .null);
+        const arena = server.request.allocator();
+        try server.respond(arena, id, "textDocument/documentSymbol", .{
+            .document_symbols = symbols,
+        });
+    }
+
+    /// What the open stories declare that fits `query`.
+    fn search(server: *Server, id: Id, query: []const u8) Error!void {
+        const symbols = symbol_search.find(server, query) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        const arena = server.request.allocator();
+        try server.respond(arena, id, "workspace/symbol", .{ .workspace_symbols = symbols });
+    }
+
     fn format_script(server: *Server, slot: u32) Error!?[]const types.TextEdit {
         return formatting.edits_of(server, slot) catch |failure| {
             switch (failure) {
@@ -639,6 +666,8 @@ pub const Server = struct {
                 .hoverProvider = .{ .bool = true },
                 .definitionProvider = .{ .bool = true },
                 .referencesProvider = .{ .bool = true },
+                .documentSymbolProvider = .{ .bool = true },
+                .workspaceSymbolProvider = .{ .bool = true },
                 .documentFormattingProvider = .{ .bool = true },
                 .renameProvider = if (server.prepares_renames)
                     .{ .rename_options = .{ .prepareProvider = true } }

@@ -31,6 +31,8 @@ pub const hover_lines_max: u32 = 16;
 pub const completions_max: u32 = 256;
 /// Places that name one thing. Of more, the editor gets none, rather than some of them.
 pub const references_max: u32 = 64 * 1024;
+/// Declarations that a search gives: the best ones.
+pub const symbols_max: u32 = 256;
 
 /// How often Ziggy's own server is started with the open files as they are, and how many of its
 /// answers the editor may wait for.

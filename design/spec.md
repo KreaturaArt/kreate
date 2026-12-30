@@ -2695,8 +2695,9 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | | a text template, after `{` | its slots and the forms (§3.6.11); in a form the slots that it takes, and after an item slot's `.` the texts of its entry |
    | find references | as go to definition | every place that names it, in scripts, documents and schemas; of a field, in whatever entry |
    | rename | as go to definition | rule 8 |
-   | document symbols | a script, or a keyed map's document | its declarations as a tree, even of a story that doesn't link; the map's keys |
-   | workspace symbols | the open stories | the declarations whose name or path matches |
+   | document symbols | a script | what it declares, as a tree, also of a script with a syntax error or a story that doesn't link |
+   | | a document | the fields or keys at its top, and the keys of each map in a field |
+   | workspace symbols | the open stories | the declarations, by their full paths, whose path has the letters asked for in their order: first those that are called so, by name or path, then those that start so, and shorter paths first; at most 256 (§13.1) |
    | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
    | | a note of the information list | the place to look at |
 
@@ -2709,7 +2710,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    A path made at run time, `@field(grammar, kind)`, names nothing that can be found.
 
-   Symbols and code actions aren't built yet.
+   Code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the

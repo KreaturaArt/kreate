@@ -27,6 +27,7 @@ test {
     _ = @import("inbox_test.zig");
     _ = @import("moved.zig");
     _ = @import("open_story_test.zig");
+    _ = @import("outlines.zig");
     _ = @import("page.zig");
     _ = @import("publishing_test.zig");
     _ = @import("ranges.zig");
@@ -35,6 +36,7 @@ test {
     _ = @import("renames_test.zig");
     _ = @import("reports.zig");
     _ = @import("server_test.zig");
+    _ = @import("symbol_search.zig");
     _ = @import("text_store.zig");
     _ = @import("transcript_test.zig");
     _ = @import("uri.zig");

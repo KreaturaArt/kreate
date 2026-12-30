@@ -1,0 +1,134 @@
+# Outlines of files that aren't whole, and of data.
+file story.krt
+| enum Side: .left, .right
+| extern routine ring(loud: bool)
+|
+| character mara
+|     | Mara
+|     actor "Mara"
+|     var trust = 0
+| end character
+|
+| on enter(mara): road
+|
+| area road
+|     cue walk again
+|         needs = 3
+|         ask
+|             do on_foot ? On
+|                 go road
+|         end ask
+|     end cue
+|     cue 
+file shop.ziggy-schema
+| $ = Shop
+|
+| struct Shop {
+|     price: int,
+|     stalls: {:}int,
+| }
+file shop.ziggy
+| .price = 3,
+| .stalls = {
+|     "wren": 2,
+|     "the moth": 4,
+| },
+file broken.ziggy
+| .price = 
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"enum Side: .left, .right\nextern routine ring(loud: bool)\n\ncharacter mara\n    | Mara\n    actor \"Mara\"\n    var trust = 0\nend character\n\non enter(mara): road\n\narea road\n    cue walk again\n        needs = 3\n        ask\n            do on_foot ? On\n                go road\n        end ask\n    end cue\n    cue \n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":11,"character":0},"end":{"line":11,"character":4}},
+  "severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end area' closes this area; it ends at 21:1"},{"range":{"start":{"line":13,
+  "character":14},"end":{"line":13,"character":15}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"expected an expression"},{"range":{"start":{"line":19,"character":4},"end":{"line":19,
+  "character":7}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end cue' closes this cue; it ends at 21:1"},{"range":{"start":{"line":20,
+  "character":0},"end":{"line":20,"character":0}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"expected a name"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":".price = 3,\n.stalls = {\n    \"wren\": 2,\n    \"the moth\": 4,\n},\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/broken.ziggy",
+  "languageId":"ziggy","version":1,"text":".price = \n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/shop.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Shop\n\nstruct Shop {\n    price: int,\n    stalls: {:}int,\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":11,"character":0},"end":{"line":11,"character":4}},
+  "severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end area' closes this area; it ends at 21:1"},{"range":{"start":{"line":13,
+  "character":14},"end":{"line":13,"character":15}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"expected an expression"},{"range":{"start":{"line":19,"character":4},"end":{"line":19,
+  "character":7}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"no 'end cue' closes this cue; it ends at 21:1"},{"range":{"start":{"line":20,
+  "character":0},"end":{"line":20,"character":0}},"severity":1,"code":"syntax","source":"kreate",
+  "message":"expected a name"}]}}
+
+# A script with syntax errors has what could be read of it.
+> {"id":2,"method":"textDocument/documentSymbol",
+  "params":{"textDocument":{"uri":"$root/story.krt"}}}
+< {"id":2,"result":[{"name":"Side","kind":10,"range":{"start":{"line":0,"character":0},
+  "end":{"line":0,"character":24}},"selectionRange":{"start":{"line":0,"character":5},
+  "end":{"line":0,"character":9}},"children":[{"name":"left","kind":22,"range":{"start":{"line":0,
+  "character":11},"end":{"line":0,"character":16}},"selectionRange":{"start":{"line":0,
+  "character":11},"end":{"line":0,"character":16}}},{"name":"right","kind":22,
+  "range":{"start":{"line":0,"character":18},"end":{"line":0,"character":24}},
+  "selectionRange":{"start":{"line":0,"character":18},"end":{"line":0,"character":24}}}]},
+  {"name":"ring","kind":6,"range":{"start":{"line":1,"character":0},"end":{"line":1,
+  "character":31}},"selectionRange":{"start":{"line":1,"character":15},"end":{"line":1,
+  "character":19}}},{"name":"mara","kind":14,"range":{"start":{"line":3,"character":0},
+  "end":{"line":7,"character":13}},"selectionRange":{"start":{"line":3,"character":10},
+  "end":{"line":3,"character":14}},"children":[{"name":"trust","kind":13,"range":{"start":{"line":6,
+  "character":4},"end":{"line":6,"character":17}},"selectionRange":{"start":{"line":6,
+  "character":8},"end":{"line":6,"character":13}}}]},{"name":"on enter(mara)","kind":24,
+  "range":{"start":{"line":9,"character":0},"end":{"line":9,"character":20}},
+  "selectionRange":{"start":{"line":9,"character":0},"end":{"line":9,"character":14}}},
+  {"name":"road","kind":5,"range":{"start":{"line":11,"character":0},"end":{"line":19,
+  "character":7}},"selectionRange":{"start":{"line":11,"character":5},"end":{"line":11,
+  "character":9}},"children":[{"name":"walk","kind":24,"range":{"start":{"line":12,"character":4},
+  "end":{"line":18,"character":11}},"selectionRange":{"start":{"line":12,"character":8},
+  "end":{"line":12,"character":12}},"children":[{"name":"on_foot","kind":24,
+  "range":{"start":{"line":15,"character":12},"end":{"line":16,"character":23}},
+  "selectionRange":{"start":{"line":15,"character":15},"end":{"line":15,"character":22}}}]}]}]}
+
+# A document has its fields, and the keys of a map; one that doesn't parse has none.
+> {"id":3,"method":"textDocument/documentSymbol",
+  "params":{"textDocument":{"uri":"$root/shop.ziggy"}}}
+< {"id":3,"result":[{"name":"price","kind":8,"range":{"start":{"line":0,"character":0},
+  "end":{"line":0,"character":10}},"selectionRange":{"start":{"line":0,"character":0},
+  "end":{"line":0,"character":6}}},{"name":"stalls","kind":8,"range":{"start":{"line":1,
+  "character":0},"end":{"line":4,"character":1}},"selectionRange":{"start":{"line":1,"character":0},
+  "end":{"line":1,"character":7}},"children":[{"name":"wren","kind":20,"range":{"start":{"line":2,
+  "character":4},"end":{"line":2,"character":13}},"selectionRange":{"start":{"line":2,
+  "character":4},"end":{"line":2,"character":10}}},{"name":"the moth","kind":20,
+  "range":{"start":{"line":3,"character":4},"end":{"line":3,"character":17}},
+  "selectionRange":{"start":{"line":3,"character":4},"end":{"line":3,"character":14}}}]}]}
+> {"id":4,"method":"textDocument/documentSymbol",
+  "params":{"textDocument":{"uri":"$root/broken.ziggy"}}}
+< {"id":4,"result":null}
+
+# A schema is Ziggy's, and a story that never linked has nothing to search.
+> {"id":5,"method":"textDocument/documentSymbol",
+  "params":{"textDocument":{"uri":"$root/shop.ziggy-schema"}}}
+< {"id":5,"result":null}
+> {"id":6,"method":"workspace/symbol","params":{"query":"mara"}}
+< {"id":6,"result":[]}
+
+> {"id":7,"method":"shutdown"}
+< {"id":7,"result":null}
+> {"method":"exit"}

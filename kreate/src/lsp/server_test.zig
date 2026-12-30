@@ -17,6 +17,8 @@ const initialized_utf16 =
 ++
     \\"definitionProvider":true,"referencesProvider":true,
 ++
+    \\"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+++
     \\"documentFormattingProvider":true,"renameProvider":true},"serverInfo":{"name":"kreate"}}}
 ++ "\n";
 

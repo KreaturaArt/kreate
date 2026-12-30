@@ -17,7 +17,8 @@ file story.krt
   "textDocumentSync":{"openClose":true,"change":1},
   "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
   "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-  "referencesProvider":true,"documentFormattingProvider":true,"renameProvider":{"prepareProvider":true}},
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":{"prepareProvider":true}},
   "serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 

@@ -118,7 +118,7 @@ fn comes_before(_: void, a: Candidate, b: Candidate) bool {
 
 /// Whether the letters of `query` stand in `name` in their order, whatever their case, as an
 /// editor matches them.
-fn matches(name: []const u8, query: []const u8) bool {
+pub fn matches(name: []const u8, query: []const u8) bool {
     var found: u32 = 0;
     for (name) |byte| {
         if (found == query.len) return true;
