@@ -1,5 +1,8 @@
 # Agents
 
+Always commit in small increments, and keep going until the task is done. When in doubt,
+ask questions, one at a time.
+
 ## Goals
 
 [goals.md](goals.md) states kreate's design choices: line-independent modal lexing,
