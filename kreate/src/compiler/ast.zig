@@ -613,6 +613,21 @@ pub const Ast = struct {
         return tree.source[start..tokenizer.token_end(tree.source, start, tree.token_tags[token])];
     }
 
+    /// Whether only spaces stand between the token and the start of its line (on line 1, the
+    /// end of a byte order mark).
+    pub fn starts_line(tree: *const Ast, token: TokenIndex) bool {
+        assert(token < tree.token_tags.len);
+        var index = tree.token_starts[token];
+        const first = tokenizer.byte_order_mark_length(tree.source);
+        assert(index >= first);
+        while (index > first) : (index -= 1) {
+            const byte = tree.source[index - 1];
+            if (byte == '\n') return true;
+            if (byte != ' ' and byte != '\t') return false;
+        }
+        return true;
+    }
+
     /// How line_text scans the title at token `prompt`, by its option's keyword: only a `say`
     /// title may end in glue. In `do [NAME] [once | again] ?` or `say …` the keyword stands at
     /// most three tokens before the PROMPT.

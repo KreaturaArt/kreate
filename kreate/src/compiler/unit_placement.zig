@@ -5,6 +5,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const ast = @import("ast.zig");
+const node_tokens = @import("node_tokens.zig");
 const parser = @import("parser.zig");
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
@@ -177,26 +178,10 @@ fn check_after_move(context: *const Context, items: []const ast.NodeIndex) Error
         }
         if (moved) {
             const message = "this row comes after a move, so it never runs";
-            return add(context, first_token(tree, item), .placement, message);
+            return add(context, node_tokens.first_token(tree, item), .placement, message);
         }
         moved = tag == .go or tag == .finish;
     }
-}
-
-/// A row's first token: a row that starts with a path has its operator or `(` as its main
-/// token.
-fn first_token(tree: *const ast.Ast, start: ast.NodeIndex) ast.TokenIndex {
-    var index = start;
-    // A path row is at most one step from its path.
-    for (0..2) |_| {
-        switch (tree.node_tags[index]) {
-            .effect_set, .effect_add, .effect_subtract, .call, .spoken => {
-                index = tree.node_data[index].lhs;
-            },
-            else => break,
-        }
-    }
-    return tree.node_main_tokens[index];
 }
 
 /// An effect on a parameter of its routine (spec §4.5.4, §5.3.3). One on a function or a

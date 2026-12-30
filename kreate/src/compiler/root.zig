@@ -12,6 +12,7 @@ pub const line_text = @import("line_text.zig");
 pub const text_template = @import("text_template.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
+pub const node_tokens = @import("node_tokens.zig");
 pub const diagnostics = @import("diagnostics.zig");
 pub const format = @import("format.zig");
 pub const unit = @import("unit.zig");
@@ -94,6 +95,7 @@ test {
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");
+    _ = @import("node_tokens_test.zig");
     _ = @import("parser_rows_test.zig");
     _ = @import("parser_declarations_test.zig");
     _ = @import("parser_resilience_test.zig");

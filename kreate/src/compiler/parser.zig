@@ -474,21 +474,6 @@ pub const Parser = struct {
         return false;
     }
 
-    /// Whether only spaces stand between the token and the start of its line (on line 1, the
-    /// end of a byte order mark).
-    pub fn is_line_start(parser: *const Parser, token: TokenIndex) bool {
-        assert(token < parser.file_token_count);
-        var index = parser.buffers.token_starts[token];
-        const first = tokenizer.byte_order_mark_length(parser.source);
-        assert(index >= first);
-        while (index > first) : (index -= 1) {
-            const byte = parser.source[index - 1];
-            if (byte == '\n') return true;
-            if (byte != ' ' and byte != '\t') return false;
-        }
-        return true;
-    }
-
     /// The token after the next one (k = 2).
     pub fn peek_next(parser: *const Parser) tokenizer.Tag {
         assert(parser.peek() != .end_of_file);

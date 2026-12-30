@@ -281,15 +281,7 @@ pub fn close_at_end(parser: *Parser) ParseError!void {
     assert(block.kind != .option);
     assert(parser.peek() == .keyword_end);
     const word = parser.token_index + 1;
-    const target: ?BlockKind = switch (parser.buffers.token_tags[word]) {
-        .keyword_area => .area,
-        .keyword_character => .character,
-        .keyword_routine => .routine,
-        .keyword_function => .function_table,
-        .keyword_cue => .cue,
-        .keyword_ask => .ask,
-        else => null,
-    };
+    const target = kind_of_word(parser.buffers.token_tags[word]);
     if (target == block.kind) {
         _ = parser.consume();
         _ = parser.consume();
@@ -300,6 +292,27 @@ pub fn close_at_end(parser: *Parser) ParseError!void {
         return close_block(parser);
     }
     return parser.fail(.unmatched_end, word);
+}
+
+/// The kind of block that `end` and a token of this tag close.
+fn kind_of_word(tag: tokenizer.Tag) ?BlockKind {
+    return switch (tag) {
+        .keyword_area => .area,
+        .keyword_character => .character,
+        .keyword_routine => .routine,
+        .keyword_function => .function_table,
+        .keyword_cue => .cue,
+        .keyword_ask => .ask,
+        else => null,
+    };
+}
+
+/// Whether a block of this kind ends at `token`, with `end` and its word.
+pub fn is_end_of(tree: *const ast.Ast, token: TokenIndex, kind: BlockKind) bool {
+    assert(token < tree.token_tags.len and kind != .option);
+    // The file's tokens end in an `end_of_file`, so a word follows.
+    if (tree.token_tags[token] != .keyword_end) return false;
+    return kind_of_word(tree.token_tags[token + 1]) == kind;
 }
 
 /// Pops the block on top and makes its node a child of the block below, or of the file.
@@ -407,16 +420,17 @@ pub fn recover(parser: *Parser, start: TokenIndex) void {
         parser.token_index += 1;
     }
     const kind: ?BlockKind = if (parser.blocks.top()) |block| block.kind else null;
+    const tree = parser.tree();
     while (parser.peek() != .end_of_file) : (parser.token_index += 1) {
         const tag = parser.peek();
-        if (resumes(kind, tag) and parser.is_line_start(parser.token_index)) return;
+        if (resumes(kind, tag) and tree.starts_line(parser.token_index)) return;
     }
 }
 
 /// The first tokens of a line of a block of this kind, or of the file, where `recover`
 /// resumes: a declaration always starts one, since it ends an unclosed block (§15), and
 /// `end` one in a block.
-fn resumes(kind: ?BlockKind, tag: tokenizer.Tag) bool {
+pub fn resumes(kind: ?BlockKind, tag: tokenizer.Tag) bool {
     if (starts_declaration(tag)) return true;
     const block = kind orelse return false;
     if (tag == .keyword_end) return true;

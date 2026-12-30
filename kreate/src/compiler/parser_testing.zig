@@ -7,6 +7,7 @@ const core = @import("core");
 const ast = @import("ast.zig");
 const parser_module = @import("parser.zig");
 const Parser = parser_module.Parser;
+const node_tokens = @import("node_tokens.zig");
 const line_text = @import("line_text.zig");
 const tokenizer = @import("tokenizer.zig");
 const limits = core.limits;
@@ -270,6 +271,27 @@ pub fn check_tree(tree: *const ast.Ast) void {
         }
     }
     for (tree.errors) |failure| assert(failure.token < tree.token_tags.len);
+    check_spans(tree);
+}
+
+/// Checks that every node's bytes hold its main token and its children's bytes, in their order
+/// and apart from each other.
+fn check_spans(tree: *const ast.Ast) void {
+    for (0..tree.node_tags.len) |position| {
+        const index: ast.NodeIndex = @intCast(position);
+        // The root's first token is the file's, before its first child.
+        const span = node_tokens.span_of(tree, index);
+        const main_start = tree.token_starts[tree.node_main_tokens[index]];
+        assert(span.start <= main_start and main_start <= span.end);
+        var end = span.start;
+        var children = tree.children(index);
+        while (children.next()) |child| {
+            const inner = node_tokens.span_of(tree, child);
+            assert(inner.start >= end);
+            assert(inner.end <= span.end);
+            end = inner.end;
+        }
+    }
 }
 
 var parents_buffer: [lengths_max.nodes]ast.NodeIndex = undefined;
