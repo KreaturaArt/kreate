@@ -92,9 +92,9 @@ with the magic `KREATEPK`, the version 2 and 15 sections.
   place among them.
 - **Lines.** A line without a translation has the language `0xFFFFFFFF` and no pieces. The
   others' pieces follow one another and use the section up.
-- **Data texts.** The translation of a field marked `kreate: text` or `kreate: plural`: its value's
-  node in the data file's document, and its forms, one for a text, and as many as the language has
-  for a plural, in CLDR's order. They are sorted by data file, then node, and their forms follow one
+- **Data texts.** The translation of a field marked `kreate: text`, `kreate: plural` or
+  `kreate: template`: its value's node in the data file's document, and its forms, one for a text
+  or a text template, and as many as the language has for a plural, in CLDR's order. They are sorted by data file, then node, and their forms follow one
   another. A marked field of a tool file (`story.ziggy`, `tags.ziggy`) isn't there, as no story
   reads one.
 - **Item names.** The names of the items that lines print (spec §10.1.5), sorted by declaration.
@@ -121,7 +121,8 @@ kreate has them for every language it takes, and a language's code names them.
 6. the overlays (`InvalidOverlay`): in order, each a document that its data file's schema and the
    story take, of a file with no text for the catalogs;
 7. the data texts (`InvalidDataText`) and the item names (`InvalidItemName`): in order, of a
-   text, an array or an item that is there, and no longer than a text value (spec §13.1).
+   text, an array or an item that is there, and no longer than a text value (spec §13.1). What a
+   text template's text holds, a render checks: a wrong one prints the source's text.
 
 What the build proved of a translation's meaning (spec §10.1.6) stays trusted: only a build
 makes a pack.

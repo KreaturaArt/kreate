@@ -76,7 +76,8 @@ pub const Line = extern struct {
 };
 
 /// The translation of a data field: the node of its value, and its forms in `data_forms`, one
-/// for a `kreate: text` field, and the language's for a `kreate: plural` one.
+/// for a field marked `kreate: text` or `kreate: template`, and the language's for a `kreate:
+/// plural` one. A render checks a template's text again (text_template.zig): the load doesn't.
 pub const DataText = extern struct {
     data_file: u32,
     node: u32,

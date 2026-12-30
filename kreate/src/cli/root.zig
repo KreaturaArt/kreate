@@ -120,6 +120,7 @@ test {
     _ = @import("export_test.zig");
     _ = import_module;
     _ = @import("import_data_test.zig");
+    _ = @import("translate_template_test.zig");
     _ = @import("import_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");

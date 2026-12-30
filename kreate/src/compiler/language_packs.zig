@@ -400,17 +400,19 @@ const Found = struct {
                 continue;
             }
             const unit = &texts.units.list[place];
-            // A pack holds none yet.
-            if (unit.kind == .template) continue;
-            if (translation.line) |text| {
-                assert(unit.message != none);
-                try found.lines.append(arena, .{ .unit = place, .text = text });
+            if (unit.message != none) {
+                try found.lines.append(arena, .{ .unit = place, .text = translation.line.? });
             } else if (unit.node != none) {
+                const is_template = unit.kind == .template;
                 try found.data.append(arena, .{
                     .data_file = unit.data_file,
                     .node = unit.node,
                     .language = language,
-                    .forms = translation.forms,
+                    // A template's plurals stand in its one text.
+                    .forms = if (is_template)
+                        try arena.dupe([]const u8, &.{translation.line.?})
+                    else
+                        translation.forms,
                 });
             }
         }

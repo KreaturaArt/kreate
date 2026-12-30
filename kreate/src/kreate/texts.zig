@@ -3,6 +3,11 @@
 //! server. A render reads the linked story's bytes, writes into what the caller holds, and
 //! changes nothing else, so it may come at any time, during a step too.
 //!
+//! With a language pack (§10.5), a template that has a translation prints it, with the numbers
+//! and plural forms of its language, and the item texts that the pack has. As for a line, the
+//! source's text is worked out first: an error of it is one in every language, and it is what
+//! a translation that meets one falls back on.
+//!
 //! No compiled form of a template is kept: its text is scanned as the link's check scans it
 //! (text_template.zig), and each line is put together as a printed line is (composed.zig). So
 //! a text that no check has seen gives an error, never a crash.
@@ -21,12 +26,14 @@ const operators = runtime.operators;
 const text_template = compiler.text_template;
 const story_paths = compiler.story_paths;
 const Composed = composed_module.Composed;
+const DataText = compiler.pack_image.DataText;
 const Document = kreate_data.document.Document;
 const Documents = compiler.story_documents.Documents;
 const Language = core.Language;
 const Layout = composed_module.Layout;
 const Line = text_template.Line;
 const Linked = compiler.story_linked.Linked;
+const Pack = compiler.pack_image.Pack;
 const Read = compiler.story_data.Read;
 const Span = composed_module.Span;
 const StartingEnv = compiler.story_starting.Env;
@@ -114,10 +121,34 @@ pub const Texts = struct {
     linked: *const Linked,
     /// A story's own texts read its data files as the host replaced them (§3.6.9).
     starting: ?*const StartingEnv = null,
+    /// The language they print in. Those of a story print in its own until they get one.
+    language: union(enum) { of_story, pack: ?*const Pack } = .{ .pack = null },
 
     /// The texts of `linked`, which stays as long as they do.
     pub fn init(linked: *const Linked) Texts {
         return .{ .linked = linked };
+    }
+
+    /// Prints in the language of `pack` from now on, or in the source's for null, at any time:
+    /// it is these texts' alone, and no story's. They read the pack, and the memory it was
+    /// loaded into, until they get another.
+    pub fn set_language(
+        texts: *Texts,
+        pack: ?*const Pack,
+    ) error{PackOfAnotherStory}!void {
+        if (pack) |own| {
+            const hash = compiler.linked_image.hash_of(texts.linked);
+            if (own.parts.story[0] != hash) return error.PackOfAnotherStory;
+        }
+        texts.language = .{ .pack = pack };
+    }
+
+    /// The pack they read now, if any.
+    fn pack_now(texts: *const Texts) ?*const Pack {
+        return switch (texts.language) {
+            .of_story => texts.starting.?.pack,
+            .pack => |pack| pack,
+        };
     }
 
     /// Renders the text template at `path`, such as `cards.owl.rules`, into `rendered`. A slot
@@ -155,10 +186,6 @@ pub const Texts = struct {
         given: []const Slot,
         rendered: *Rendered,
     ) Error!void {
-        errdefer {
-            rendered.text_count = 0;
-            rendered.spans_count = 0;
-        }
         const slots = texts.slots_of(at) orelse return error.NoTextTemplate;
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
         const document = &texts.read_of(at.data_file).document;
@@ -176,9 +203,31 @@ pub const Texts = struct {
             .language = texts.linked.source_language(),
             .rendered = rendered,
         };
-        try renderer.check_given();
-        try renderer.add_text(text);
-        assert(rendered.slot.len == 0);
+        try renderer.run(text);
+        const found = texts.translation_of(at) orelse return;
+        const pack = texts.pack_now().?;
+        renderer.language = pack.language_at(found.language);
+        renderer.pack = pack;
+        renderer.run(pack.form_of(found, 0)) catch {
+            renderer.language = texts.linked.source_language();
+            renderer.pack = null;
+            try renderer.run(text);
+        };
+    }
+
+    /// The translation of the marked text at `at`, or null. A replacement keeps a template's
+    /// text (§3.6.9), so its translation too; its other texts are its own.
+    fn translation_of(texts: *const Texts, at: At) ?*const DataText {
+        const pack = texts.pack_now() orelse return null;
+        const read = texts.read_of(at.data_file);
+        const shipped = &texts.linked.documents.reads[at.data_file].?;
+        if (read.document.nodes.ptr == shipped.document.nodes.ptr) {
+            return pack.data_text(at.data_file, at.node);
+        }
+        if (texts.slots_of(at) == null) return null;
+        const find_place = compiler.story_node_paths.find_place;
+        const node = find_place(&read.document, at.node, &shipped.document) orelse return null;
+        return pack.data_text(at.data_file, node);
     }
 
     /// The slots of the text template at `path`, or null if none is there.
@@ -257,8 +306,24 @@ const Renderer = struct {
     texts: *const Texts,
     slots: text_template.Slots,
     given: []const Slot,
+    /// The text's own, and the pack its item texts are from, or null for the source's.
     language: Language,
+    pack: ?*const Pack = null,
     rendered: *Rendered,
+
+    fn run(renderer: *Renderer, text: []const u8) Error!void {
+        const rendered = renderer.rendered;
+        rendered.text_count = 0;
+        rendered.spans_count = 0;
+        rendered.slot = "";
+        errdefer {
+            rendered.text_count = 0;
+            rendered.spans_count = 0;
+        }
+        try renderer.check_given();
+        try renderer.add_text(text);
+        assert(rendered.slot.len == 0);
+    }
 
     /// Each slot given is one of the struct's, and its value of the slot's type, or null.
     fn check_given(renderer: *Renderer) Error!void {
@@ -374,7 +439,7 @@ const Renderer = struct {
             },
             .plural => |slot| {
                 const number = try renderer.value_of(slot);
-                layout.begin_choices(renderer.form_of(number.whole));
+                layout.begin_choices(form_index(renderer.language, number.whole));
             },
             .emphasis => try layout.begin_span(""),
             .style => |name| try layout.begin_span(name),
@@ -397,12 +462,6 @@ const Renderer = struct {
         try layout.write(writer.buffered());
     }
 
-    fn form_of(renderer: *const Renderer, number: i32) u32 {
-        // Only a value that is no number has no form.
-        return operators.plural_form_index(renderer.language, .{ .whole = number }) catch
-            unreachable;
-    }
-
     /// The marked text that `step` leads to; of a plural one, the form for `number`.
     fn add_field(
         renderer: *Renderer,
@@ -423,12 +482,34 @@ const Renderer = struct {
             renderer.rendered.slot = renderer.slots.schema().member_name(step.slot);
             return error.SlotNull;
         }
+        if (try renderer.add_translation(layout, .{
+            .data_file = step.map.data_file,
+            .node = field,
+        }, number)) return layout.begin_value(start);
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
         const node = if (number) |count| renderer.form_node(document, field, count) else field;
         if (node != no_node) {
             try layout.write(text_template.text_at(document, node, &buffer) orelse "");
         }
         layout.begin_value(start);
+    }
+
+    /// Writes the pack's text of the item's field at `at`, the form for `number` by the
+    /// text's own language. False if it has none.
+    fn add_translation(
+        renderer: *Renderer,
+        layout: *Layout,
+        at: Texts.At,
+        number: ?i32,
+    ) Error!bool {
+        const pack = renderer.pack orelse return false;
+        const found = renderer.texts.translation_of(at) orelse return false;
+        const form = if (number) |count|
+            form_index(pack.language_at(found.language), count)
+        else
+            0;
+        try layout.write(pack.form_of(found, form));
+        return true;
     }
 
     /// The form for `number` of the plural text at `field`; the last, for one it lacks
@@ -439,12 +520,18 @@ const Renderer = struct {
         field: u32,
         number: i32,
     ) u32 {
+        const source = renderer.texts.linked.source_language();
         const array = document.node(field);
         assert(array.tag == .array);
         if (array.child_count == 0) return no_node;
-        const form = @min(renderer.form_of(number), array.child_count - 1);
+        const form = @min(form_index(source, number), array.child_count - 1);
         var node = array.first_child;
         for (0..form) |_| node = document.node(node).next_sibling;
         return node;
     }
 };
+
+fn form_index(language: Language, number: i32) u32 {
+    // Only a value that is no number has no form.
+    return operators.plural_form_index(language, .{ .whole = number }) catch unreachable;
+}

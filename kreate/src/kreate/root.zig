@@ -110,6 +110,7 @@ test {
     _ = @import("language_data_test.zig");
     _ = @import("set_language_test.zig");
     _ = @import("texts_test.zig");
+    _ = @import("texts_language_test.zig");
     _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");

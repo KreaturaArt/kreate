@@ -2113,9 +2113,12 @@ between steps, and without a pack goes back to the source language; a pack made 
 linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
 language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
 never goes into the pack and falls back (§10.3.3), and `kreate build` names it at its line in the
-`.po` file. The message table holds the text
-templates too, and a linked story's texts (§11.1.11) read the same pack, at any time, as they
-change no state.
+`.po` file. A pack has the text
+templates too, as text, and a linked story's texts (§11.1.11) read the same pack, at any time, as
+they change no state. A template goes as a line does (rule 1 below): an error of the source's text
+is one in every language, a translation that meets one prints the source's text, and so does a
+template without a translation, with the source's texts of its items. In a translated one, an
+item's text that has no translation is the source's by itself.
 
 A story goes the same way in every language, with the same state after each step:
 
@@ -2225,7 +2228,7 @@ diagnostic can always quote it.
     from the linked story's bytes, so a core shows a card's text in a menu, a test or a server
     with no story running. `texts.set_language(pack)` takes a language pack (§10.5) at any time,
     or null for the source language, and a story's own texts, `story.texts()`, follow the
-    story's language (rule 8) and its replacements (rule 9).
+    story's replacements (rule 9), and its language (rule 8) until they are given another.
     `texts.render(path, slots, &rendered)` writes into a `kreate.Rendered` the caller holds, at
     most 1024 bytes of text with its spans and breaks, and allocates nothing. Texts read the
     linked story they were made from: after a reload (§11.3.7) the host makes them again.

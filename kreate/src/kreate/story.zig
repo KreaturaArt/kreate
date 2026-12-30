@@ -737,11 +737,15 @@ pub const Story = struct {
         return story.linked.state_keys(&story.places.owners).write_key(entry, writer);
     }
 
-    /// The story's own texts, which read its data as the host replaced it, and nothing of its
-    /// state (§11.1.11): its text templates render at any time, during a step too. They stay
-    /// until a reload.
+    /// The story's own texts, which read its data as the host replaced it, in its language, and
+    /// nothing of its state (§11.1.11): its text templates render at any time, during a step
+    /// too. They stay until a reload.
     pub fn texts(story: *const Story) Texts {
-        return .{ .linked = story.linked, .starting = &story.starting };
+        return .{
+            .linked = story.linked,
+            .starting = &story.starting,
+            .language = .of_story,
+        };
     }
 
     /// The variable record at `path`: each name but the last is a folder, an area or a
