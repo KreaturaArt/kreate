@@ -19,6 +19,8 @@ const play_module = @import("play.zig");
 const lines_module = @import("lines.zig");
 const export_module = @import("export.zig");
 const import_module = @import("import.zig");
+const serves_editors = @import("cli_options").serves_editors;
+const lsp_module = if (serves_editors) @import("lsp.zig") else struct {};
 
 pub const Context = @import("context.zig").Context;
 pub const init = init_module.init;
@@ -53,6 +55,7 @@ const usage =
     \\                            write kreate files in their one layout; --check only names
     \\                            those that would change
     \\  watch [DIR]               check after every save, until it is stopped
+    \\  lsp [--story-memory MIB]  serve an editor, over standard input and output
     \\  play [DIR] [--start PATH] [--language CODE]
     \\                            play the story in the terminal, with a console
     \\  lines [DIR] [--check] [--merge] [--minor ID]
@@ -84,6 +87,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "bind")) return bind(context, arguments[1..]);
     if (std.mem.eql(u8, command, "test")) return run_tests(context, arguments[1..]);
     if (std.mem.eql(u8, command, "watch")) return watch(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "lsp")) return lsp(context, arguments[1..]);
     if (std.mem.eql(u8, command, "play")) return play(context, arguments[1..]);
     if (std.mem.eql(u8, command, "lines")) return lines(context, arguments[1..]);
     if (std.mem.eql(u8, command, "export")) return run_export(context, arguments[1..]);
@@ -99,6 +103,13 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     }
     context.err.print("kreate: no command '{s}'\n{s}", .{ command, usage }) catch {};
     return .usage;
+}
+
+/// The language server, which only kreate's own build has (`-Dlsp`).
+fn lsp(context: *const Context, arguments: []const []const u8) Status {
+    if (serves_editors) return lsp_module.serve_editor(context, arguments);
+    context.err.writeAll("kreate: built without the language server\n") catch {};
+    return .failed;
 }
 
 test {
@@ -131,6 +142,7 @@ test {
     _ = @import("import_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
+    if (serves_editors) _ = @import("lsp_test.zig");
 }
 
 test "a command line kreate doesn't take says how to use it" {

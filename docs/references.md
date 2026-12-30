@@ -25,6 +25,11 @@ git clone https://github.com/avillega/fino dod-references/fino
 git clone https://codeberg.org/zirp/zirp dod-references/zirp
 ```
 
+The packages kreate is built with are in `kreate/build.zig.zon`, each with its commit and what it is
+for. One is of interest here too: [zigtools/lsp-kit](https://github.com/zigtools/lsp-kit) at
+`ec93c34`, the Language Server Protocol's types and JSON, which `kreate lsp` uses and Ziggy's
+language server as well.
+
 ## inkz
 
 **What it is.** inkz rewrites [ink](https://github.com/inkle/ink), inkle's narrative language, in

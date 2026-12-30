@@ -32,6 +32,13 @@
             .url = "git+https://github.com/neurocyte/nightwatch#421667358e907be504918f339f3d09a42fc1c90a",
             .hash = "nightwatch-1.0.0-uXzeH1QSAwD990k0ddEUyOFNS1uD3bPqCyEMOr5DStgy",
         },
+        // The Language Server Protocol's types and JSON for `kreate lsp` (src/lsp), zigtools' main
+        // on 2026-12-30. Lazy, and only fetched for kreate's own build, as xmlread is.
+        .lsp_kit = .{
+            .url = "git+https://github.com/zigtools/lsp-kit#ec93c34e2d4a4abcfea52d95ee795940d92936c2",
+            .hash = "lsp_kit-0.1.0-bi_PL-Q3DACOPBc4-eV-gS_URRAIoPydjMlChwZ588Ic",
+            .lazy = true,
+        },
     },
     .paths = .{
         "build.zig",

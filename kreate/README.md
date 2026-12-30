@@ -6,7 +6,8 @@ does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYL
 `kreate.Watcher`, for dev builds, reads files, allocates and runs a thread: it takes the system's
 file events from [nightwatch](https://github.com/neurocyte/nightwatch), kreate's one dependency
 that a game fetches, which a release build compiles none of. The `kreate` command reads XLIFF
-with [xmlread](https://codeberg.org/kudu/xmlread), which only kreate's own build fetches.
+with [xmlread](https://codeberg.org/kudu/xmlread) and speaks to editors with
+[lsp-kit](https://github.com/zigtools/lsp-kit), which only kreate's own build fetches.
 
 | Module | What it is | Spec |
 |---|---|---|
@@ -18,6 +19,7 @@ with [xmlread](https://codeberg.org/kudu/xmlread), which only kreate's own build
 The `kreate` command (`src/cli`, spec §11.4.1) checks, builds, tests and plays a story, and writes
 its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreate files in their one
 layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
+`kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it only follows the files it has open.
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 
@@ -28,6 +30,7 @@ zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
 zig build languages -- DIR # the languages' data anew from CLDR's packages (tools/languages.zig)
 zig build -Dxliff=false # a `kreate` that reads no XLIFF, as a game's build makes it
+zig build -Dlsp=false   # a `kreate` without the language server, likewise
 zig build package       # fetch, build and fork the repository as a game does (test/package)
 ```
 

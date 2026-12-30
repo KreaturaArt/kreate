@@ -35,4 +35,9 @@ pub fn build(b: *std.Build) void {
     import.addCheck(.{ .expect_stderr_match = "built without XLIFF" });
     import.addCheck(.{ .expect_term = .{ .exited = 1 } });
     step.dependOn(&import.step);
+    const lsp = b.addRunArtifact(package.artifact("kreate"));
+    lsp.addArg("lsp");
+    lsp.addCheck(.{ .expect_stderr_match = "built without the language server" });
+    lsp.addCheck(.{ .expect_term = .{ .exited = 1 } });
+    step.dependOn(&lsp.step);
 }
