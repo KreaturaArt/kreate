@@ -5,11 +5,13 @@
    ```krt fragment blocks (a cue without its area, rows, `...`) are not parsed.
 3. Those blocks are formatted, as `kreate fmt --check --stdin` says (spec §2.7). A block that
    shows another layout on purpose is ```krt not-formatted, and neither check reads it. This
-   needs ../kreate built (`zig build` there); without it the check is skipped, and said so.
+   needs ../kreate built (`zig build` there). Without it the check is skipped, and said so;
+   on CI, where nobody reads that, it fails.
 
 Run from tree-sitter-kreate/: `python3 scripts/check_spec.py`. Exits 1 on any mismatch.
 """
 
+import os
 import pathlib
 import re
 import subprocess
@@ -128,6 +130,8 @@ def main() -> int:
     has_kreate = KREATE.exists()
     if has_kreate:
         errors += check_formats(spec)
+    elif os.environ.get("CI"):
+        errors.append(f"{KREATE} isn't built, to check that the krt blocks are formatted")
     else:
         print(f"skipped: whether the krt blocks are formatted, as {KREATE} isn't built")
     for error in errors:

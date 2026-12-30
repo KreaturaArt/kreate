@@ -7,6 +7,7 @@ on:
       - "tree-sitter-kreate/**"
       - "design/**"
       - "samples/**"
+      - "kreate/src/compiler/format*.zig"
       - ".github/workflows/tree-sitter-kreate.yml"
   push:
     branches: [main]
@@ -14,6 +15,7 @@ on:
       - "tree-sitter-kreate/**"
       - "design/**"
       - "samples/**"
+      - "kreate/src/compiler/format*.zig"
       - ".github/workflows/tree-sitter-kreate.yml"
   workflow_dispatch:
 
@@ -48,6 +50,11 @@ jobs:
           path: ~/.cache/zig-pkg
           key: zig-pkg-tree-sitter-${{ runner.os }}-${{ hashFiles('**/build.zig.zon') }}
           restore-keys: zig-pkg-tree-sitter-${{ runner.os }}-
+
+      # check-spec has it check that the spec's krt blocks are formatted.
+      - name: Build kreate
+        working-directory: kreate
+        run: zig build
 
       - name: Run CI
         run: mise run ci

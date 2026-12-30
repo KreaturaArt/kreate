@@ -254,7 +254,8 @@ from spec §2.5 or §14.1, or when a ```` ```krt ```` block of the spec doesn't 
 laid out as `kreate fmt` writes it. Blocks that are pieces of a file (a cue without its area,
 rows) are tagged ```` ```krt fragment ````, and those that show another layout on purpose
 ```` ```krt not-formatted ````: neither is checked. The layout check runs the `kreate` command, so
-run `zig build` in `../kreate` first; without it, the script skips the check and says so.
+run `zig build` in `../kreate` first; without it, the script skips the check and says so, but
+fails on CI.
 
 A change to spec §2 (lexical structure) or §14 (grammar) updates `grammar.js`, the corpus and
 the queries in the same commit.
