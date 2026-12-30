@@ -245,8 +245,16 @@ pub fn fail(
         },
         else => {
             assert(diagnostic.line >= 1);
-            const place: Place = .{ .line = diagnostic.line, .column = diagnostic.column };
-            sink.add(file.path, .data, place, diagnostic.message());
+            sink.put(.{
+                .path = file.path,
+                .code = .data,
+                .place = .{ .line = diagnostic.line, .column = diagnostic.column },
+                .message = diagnostic.message(),
+                .nearly = if (diagnostic.suggestion) |it|
+                    .{ .path = file.path, .start = it.start, .end = it.end, .text = it.text }
+                else
+                    null,
+            });
         },
     }
     return null;
@@ -537,14 +545,11 @@ fn check_marker(state: *State, file: File, marker: schema_module.Marker) void {
         if (declaration.kind != .@"enum") continue;
         nearest.offer(state.strings.strings().get(declaration.name));
     }
-    // The enum's name is the last word of the marker's line.
-    const line = std.mem.sliceTo(file.bytes[marker.start..], '\n');
-    const end = marker.start + @as(u32, @intCast(std.mem.trimEnd(u8, line, " \r").len));
+    const start = marker.name_start(file.bytes);
     const span: story_suggestions.Span = .{
-        .start = end - @as(u32, @intCast(marker.name.len)),
-        .end = end,
+        .start = start,
+        .end = start + @as(u32, @intCast(marker.name.len)),
     };
-    assert(std.mem.eql(u8, file.bytes[span.start..span.end], marker.name));
     state.sink.put(.{
         .path = file.path,
         .code = .data,

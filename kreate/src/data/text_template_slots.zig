@@ -68,8 +68,7 @@ pub fn check(
                     "beside its schema", .{});
             }
             const slots = slots_of(schema, @intCast(holder), marker) orelse
-                return checker.fail(marker.start, "'{s}' names no struct declared in the root " ++
-                    "struct or around this field", .{marker.name});
+                return checker.fail_name(@intCast(holder), marker);
             buffers.declarations[slots].holds_slots = true;
             member.marker.slots = slots;
             count += 1;
@@ -90,6 +89,26 @@ const Checker = struct {
     schema: *const Schema,
     path: []const u8,
     diagnostic: *Diagnostic,
+
+    /// The marker names no struct: which it was meant to name, of those it could.
+    fn fail_name(checker: *const Checker, holder: u32, marker: Marker) error{SchemaInvalid} {
+        const schema = checker.schema;
+        var nearest: core.nearest.Nearest = .init(marker.name);
+        for (0..schema.declarations.len) |declaration| {
+            const name = schema.declaration_name(@intCast(declaration));
+            const other: Marker = .{ .kind = .template, .name = name };
+            if (slots_of(schema, holder, other) != null) nearest.offer(name);
+        }
+        const failure = checker.fail(marker.start, "'{s}' names no struct declared in the root " ++
+            "struct or around this field", .{marker.name});
+        const start = marker.name_start(schema.source);
+        if (nearest.found()) |name| checker.diagnostic.suggestion = .{
+            .start = start,
+            .end = start + @as(u32, @intCast(marker.name.len)),
+            .text = name,
+        };
+        return failure;
+    }
 
     fn check_slots(checker: *const Checker, declaration: u32) error{SchemaInvalid}!void {
         const schema = checker.schema;

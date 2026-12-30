@@ -50,6 +50,14 @@ pub const Marker = struct {
     start: u32 = 0,
     /// `template NAME`: the struct, set by text_template_slots.zig.
     slots: u32 = none,
+
+    /// Where the marker's name stands in `source`, the schema it was read from.
+    pub fn name_start(marker: Marker, source: []const u8) u32 {
+        assert(marker.name.len > 0);
+        const start: u32 = @intCast(@intFromPtr(marker.name.ptr) - @intFromPtr(source.ptr));
+        assert(start > marker.start and start + marker.name.len <= source.len);
+        return start;
+    }
 };
 
 /// The doc comment's lines, without the marker line: a source span, `start == end` if none.
@@ -238,7 +246,9 @@ const Parser = struct {
         while (docs.next.tag == .doc_comment) : (docs.next = parser.tokenizer.next()) {
             const line = parser.source[docs.next.start..docs.next.end];
             const found = markers.read_line(line, docs.next.start) catch |err| {
-                return parser.fail(docs.next.start, "{s}", .{markers.message(err)});
+                const failure = parser.fail(docs.next.start, "{s}", .{markers.message(err)});
+                parser.diagnostic.suggestion = markers.suggestion_of(line, docs.next.start);
+                return failure;
             };
             if (found) |marker| {
                 if (docs.lines > 0 or docs.marker.kind != .none) {

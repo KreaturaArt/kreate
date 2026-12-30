@@ -205,10 +205,12 @@ test "§13.2.7: a text template's marker, and a slot, that break a rule" {
         "2:5: a marker is exactly '/// kreate: KIND', with one argument at most, or " ++
             "'template NAME LIMIT'",
         "2:5: 'kreate: template' can't stand on this field",
-        "2:5: 'Slot' names no struct declared in the root struct or around this field",
+        "2:5: 'Slot' names no struct declared in the root struct or around this field\n" ++
+            "card.ziggy-schema:2:5: note: did you mean 'Slots'?",
         "4:20: the slot 'left' is a bool, int, float or bytes without a marker, or an any " ++
             "marked 'kreate: item'",
-        "2:5: this doc line comes close to a marker: write '/// kreate: KIND'",
+        "2:5: this doc line comes close to a marker: write '/// kreate: KIND'\n" ++
+            "card.ziggy-schema:2:5: note: did you mean 'kreate:'?",
     };
     for (cases, expected) |case, message| {
         var schema: [256]u8 = undefined;

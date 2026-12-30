@@ -5,6 +5,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const nearest_module = @import("core").nearest;
 const schema_module = @import("schema.zig");
 const Schema = schema_module.Schema;
 const Marker = schema_module.Marker;
@@ -84,34 +85,51 @@ fn read_limit(word: []const u8) LineError!u32 {
 
 /// A first word close to `kreate` without being a marker: `kraete:`, `kreate text`.
 fn is_near_miss(text: []const u8) bool {
-    var length: u32 = 0;
-    while (length < text.len and length < 16) : (length += 1) {
-        const byte = text[length];
-        if (byte == ':' or byte == ' ') break;
-    }
-    const word = text[0..length];
-    const colon = length < text.len and text[length] == ':';
+    const word = first_word(text);
     if (std.ascii.eqlIgnoreCase(word, "kreate")) return true;
-    return colon and edit_distance(word, "kreate") <= 2;
+    if (word.len > nearest_module.word_bytes_max) return false;
+    return has_colon(text, word) and nearest_module.letters_between(word, "kreate") <= 2;
 }
 
-/// Levenshtein distance between two words of at most 16 bytes, ignoring case.
-fn edit_distance(a: []const u8, b: []const u8) u32 {
-    if (a.len > 16 or b.len > 16) return 16;
-    var previous: [17]u32 = undefined;
-    var current: [17]u32 = undefined;
-    for (0..b.len + 1) |j| previous[j] = @intCast(j);
-    for (a, 0..) |byte_a, i| {
-        current[0] = @intCast(i + 1);
-        for (b, 0..) |byte_b, j| {
-            const same = std.ascii.toLower(byte_a) == std.ascii.toLower(byte_b);
-            const substitute = previous[j] + @intFromBool(!same);
-            current[j + 1] = @min(substitute, @min(previous[j + 1], current[j]) + 1);
-        }
-        previous = current;
+/// The bytes of `text` before its first colon or blank.
+fn first_word(text: []const u8) []const u8 {
+    const end = std.mem.indexOfAny(u8, text, ": \r") orelse text.len;
+    return text[0..end];
+}
+
+fn has_colon(text: []const u8, word: []const u8) bool {
+    assert(word.len <= text.len);
+    return word.len < text.len and text[word.len] == ':';
+}
+
+/// What the word that breaks the marker on `line`, at byte `offset`, was meant to be: the
+/// `kreate:` of a near miss, or the closest kind.
+pub fn suggestion_of(line: []const u8, offset: u32) ?Diagnostic.Suggestion {
+    assert(std.mem.startsWith(u8, line, "///"));
+    const text = std.mem.trimStart(u8, line[3..], " ");
+    const start = offset + @as(u32, @intCast(line.len - text.len));
+    if (!std.mem.startsWith(u8, text, prefix)) {
+        if (!is_near_miss(text)) return null;
+        const word = first_word(text);
+        const length: u32 = @intCast(word.len + @intFromBool(has_colon(text, word)));
+        return .{ .start = start, .end = start + length, .text = prefix };
     }
-    assert(previous[b.len] <= 16);
-    return previous[b.len];
+    const rest = text[prefix.len..];
+    if (rest.len < 2 or rest[0] != ' ') return null;
+    const word = first_word(rest[1..]);
+    var nearest: nearest_module.Nearest = .init(word);
+    for (std.enums.values(MarkerKind)) |kind| {
+        if (kind == .none) continue;
+        // The kind is right, and something else is wrong.
+        if (std.mem.eql(u8, word, @tagName(kind))) return null;
+        nearest.offer(@tagName(kind));
+    }
+    const kind_start = start + @as(u32, prefix.len + 1);
+    return .{
+        .start = kind_start,
+        .end = kind_start + @as(u32, @intCast(word.len)),
+        .text = nearest.found() orelse return null,
+    };
 }
 
 fn is_identifier(word: []const u8) bool {
@@ -267,4 +285,37 @@ test "read_line reads markers and refuses broken ones" {
     try std.testing.expectError(error.Malformed, read_line("/// kreate: text 0", 0));
     try std.testing.expectError(error.ArgumentNotTaken, read_line("/// kreate: area x", 0));
     try std.testing.expectError(error.NameMissing, read_line("/// kreate: item", 0));
+}
+
+test "a broken marker suggests what its word was meant to be" {
+    const cases = [_]struct { []const u8, ?[]const u8 }{
+        .{ "/// kraete: text", "/// kreate: text" },
+        .{ "/// kreate text 8", "/// kreate: text 8" },
+        .{ "///  Kreate: text", "///  kreate: text" },
+        .{ "/// kreate", "/// kreate:" },
+        .{ "/// kreate: txet", "/// kreate: text" },
+        .{ "/// kreate: tempalte T 8", "/// kreate: template T 8" },
+        .{ "/// kreate: Enum Moment\r", "/// kreate: enum Moment\r" },
+        // Nothing is close, or the word is right.
+        .{ "/// kreate: number", null },
+        .{ "/// kreate: none", null },
+        .{ "/// kreate:text", null },
+        .{ "/// kreate: text 0", null },
+        .{ "/// kreate: ", null },
+    };
+    for (cases) |case| {
+        const line, const expected = case;
+        const offset = 100;
+        const found = suggestion_of(line, offset) orelse {
+            try std.testing.expectEqual(expected, null);
+            continue;
+        };
+        var buffer: [64]u8 = undefined;
+        const mended = try std.fmt.bufPrint(&buffer, "{s}{s}{s}", .{
+            line[0 .. found.start - offset], found.text, line[found.end - offset ..],
+        });
+        try std.testing.expectEqualStrings(expected orelse "nothing", mended);
+        const is_good = if (read_line(mended, 0)) |_| true else |_| false;
+        try std.testing.expectEqual(!std.mem.eql(u8, line, "/// kreate"), is_good);
+    }
 }

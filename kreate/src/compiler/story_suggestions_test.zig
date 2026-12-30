@@ -189,3 +189,61 @@ test "a path in a string with an escape has no suggestion" {
         \\
     );
 }
+
+test "a broken marker is mended a word at a time" {
+    const schema =
+        \\$ = Card
+        \\
+        \\struct Card {
+        \\    /// kraete: tmplate Slot 80
+        \\    rules: bytes,
+        \\
+        \\    struct Slots { left: int }
+        \\}
+        \\
+    ;
+    const story = [_]Entry{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "card.ziggy", .bytes = ".rules = \"Hello.\"\n" },
+        .{ .path = "card.ziggy-schema", .bytes = schema },
+    };
+    try expect_mended(&story, "card.ziggy-schema:\n" ++
+        \\$ = Card
+        \\
+        \\struct Card {
+        \\    /// kreate: template Slots 80
+        \\    rules: bytes,
+        \\
+        \\    struct Slots { left: int }
+        \\}
+        \\
+    );
+}
+
+test "a marker without a close kind, or with two close structs, has no suggestion" {
+    const cases = [_][2][]const u8{
+        .{ "number", "unknown marker kind: the kinds are text, area, character, plural, enum, " ++
+            "item and template" },
+        .{ "template Sloty", "'Sloty' names no struct declared in the root struct or around " ++
+            "this field" },
+    };
+    for (cases) |case| {
+        const marker, const message = case;
+        var schema: [256]u8 = undefined;
+        var told: [256]u8 = undefined;
+        try expect_diagnostics(&.{
+            .{ .path = "story.krt", .bytes = "" },
+            .{ .path = "card.ziggy", .bytes = ".rules = \"Hello.\"\n" },
+            .{ .path = "card.ziggy-schema", .bytes = try std.fmt.bufPrint(&schema,
+                \\$ = Card
+                \\struct Card {{
+                \\    /// kreate: {s}
+                \\    rules: bytes,
+                \\    struct Slots {{ left: int }}
+                \\    struct Slott {{ left: int }}
+                \\}}
+                \\
+            , .{marker}) },
+        }, try std.fmt.bufPrint(&told, "card.ziggy-schema:3:5: {s}\n", .{message}));
+    }
+}

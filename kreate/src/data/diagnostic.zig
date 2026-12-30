@@ -14,6 +14,15 @@ pub const Diagnostic = struct {
     column: u32 = 0,
     message_buffer: [message_bytes_max]u8 = undefined,
     message_length: u32 = 0,
+    suggestion: ?Suggestion = null,
+
+    /// What the bytes `start` to `end` of the file were meant to be (spec §13.2.10).
+    pub const Suggestion = struct {
+        start: u32,
+        end: u32,
+        /// Of the file, or a word of kreate's.
+        text: []const u8,
+    };
 
     pub fn message(diagnostic: *const Diagnostic) []const u8 {
         assert(diagnostic.message_length <= message_bytes_max);
@@ -37,6 +46,7 @@ pub const Diagnostic = struct {
         const written = std.fmt.bufPrint(&diagnostic.message_buffer, format, arguments) catch
             diagnostic.message_buffer[0..];
         diagnostic.message_length = @intCast(written.len);
+        diagnostic.suggestion = null;
         assert(diagnostic.line >= 1 and diagnostic.column >= 1);
     }
 };
