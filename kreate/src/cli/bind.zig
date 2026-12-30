@@ -38,7 +38,7 @@ const none = std.math.maxInt(u32);
 const taken = [_][]const u8{
     "std",      "kreate", "names",        "story",    "Level",     "HappenEvent",
     "DataFile", "data",   "Bound",        "image",    "Character", "Prop",
-    "Actor",    "Area",   "AreaSettings", "Language", "packs",
+    "Actor",    "Area",   "AreaSettings", "Language", "packs",     "Texts",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
@@ -181,6 +181,10 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\pub fn Bound(comptime Context: type, comptime Host: type) type {
         \\    return kreate.bindings.Bound(names, Context, Host);
         \\}
+        \\
+        \\/// The story's text templates, rendered with no story running; `Bound.texts` has a
+        \\/// playing story's.
+        \\pub const Texts = kreate.bindings.Texts(names);
         \\
         \\const names: kreate.bindings.Names = .{
         \\    .level = Level,

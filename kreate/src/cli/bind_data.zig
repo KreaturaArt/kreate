@@ -72,7 +72,9 @@ pub fn write_names(binding: *Binding) Binding.Error!void {
         try write_type(writer, file, schema.root_type, schema.root_marker);
         try writer.writeAll(", .texts = &.{");
         try write_texts(writer, file);
-        try writer.writeAll("} },\n");
+        try writer.writeAll("}");
+        try write_templates(writer, file);
+        try writer.writeAll(" },\n");
     }
     try writer.writeAll("    },\n");
 }
@@ -185,6 +187,10 @@ fn write_members(binding: *Binding, file: File, declaration: u32, depth: u32) Wr
         try writer.print("{f}", .{std.zig.fmtIdP(schema.member_name(@intCast(index)))});
         if (member.type != none) {
             try writer.writeAll(": ");
+            // An item slot may always be null, as its schema can't say so (§3.6.11).
+            const is_item_slot = schema.declarations[declaration].holds_slots and
+                schema.types[member.type].tag == .any;
+            if (is_item_slot) try writer.writeAll("?");
             try write_type(writer, file, member.type, member.marker);
         }
         try writer.writeAll(",\n");
@@ -295,4 +301,26 @@ fn write_texts(writer: *Writer, file: File) Writer.Error!void {
         }
     }
     if (count > 0) try writer.writeAll("        ");
+}
+
+/// Each text template: its struct, its name, and the struct of its slots.
+fn write_templates(writer: *Writer, file: File) Writer.Error!void {
+    const schema = file.schema;
+    var count: u32 = 0;
+    for (schema.declarations, 0..) |declaration, index| {
+        for (schema.members_of(@intCast(index)), declaration.first_member..) |member, place| {
+            if (member.marker.kind != .template or declaration.kind != .@"struct") continue;
+            try writer.writeAll(if (count == 0) ", .templates = &.{\n" else "");
+            count += 1;
+            try writer.writeAll("            .{\n                .type = ");
+            try write_reference(writer, file, @intCast(index));
+            const name = schema.member_name(@intCast(place));
+            const indent = "                ";
+            try writer.print(",\n" ++ indent ++ ".field = \"{s}\",\n", .{name});
+            try writer.writeAll(indent ++ ".slots = ");
+            try write_reference(writer, file, member.marker.slots);
+            try writer.writeAll(",\n            },\n");
+        }
+    }
+    if (count > 0) try writer.writeAll("        }");
 }

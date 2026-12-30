@@ -9,6 +9,7 @@ const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const compiler = @import("compiler");
 const bindings = @import("bindings.zig");
+const bindings_texts = @import("bindings_texts.zig");
 
 const Carver = compiler.memory_carver.Carver;
 const Linked = compiler.story_linked.Linked;
@@ -17,11 +18,19 @@ const Diagnostic = kreate_data.Diagnostic;
 const Document = kreate_data.document.Document;
 
 /// A data file: its path in the story, its generated type, and the fields its schema marks
-/// `kreate: text`.
-pub const File = struct { path: []const u8, type: type, texts: []const Text = &.{} };
+/// `kreate: text` and `kreate: template`.
+pub const File = struct {
+    path: []const u8,
+    type: type,
+    texts: []const Text = &.{},
+    templates: []const Template = &.{},
+};
 
 /// A marked text: the generated struct it stands in, and its field.
 pub const Text = struct { type: type, field: []const u8 };
+
+/// A text template: the generated struct it stands in, its field, and the struct of its slots.
+pub const Template = struct { type: type, field: []const u8, slots: type };
 
 /// Every data file's value, in `names.data`'s order.
 pub fn Values(comptime names: Names) type {
@@ -63,6 +72,7 @@ pub fn read(
         const index = find_file(linked, file.path) orelse return error.BindingsDiffer;
         // A linked story's data files all read.
         const document = &linked.documents.reads[index].?.document;
+        try bindings_texts.check(names, file, linked, index, diagnostic);
         const output = carver.take_aligned_bytes(
             kreate_data.output_bytes_max(file.type, document),
         );
@@ -189,7 +199,7 @@ pub fn TextOf(comptime file: File, comptime field: []const u8) type {
 }
 
 /// The types of the root's entries: a keyed map's one, or each of a struct's fields'.
-fn entry_types(comptime Root: type) []const type {
+pub fn entry_types(comptime Root: type) []const type {
     comptime {
         if (@typeInfo(Root) != .@"struct") return &.{};
         if (is_keyed(Root)) return &.{Root.Value};
@@ -197,7 +207,8 @@ fn entry_types(comptime Root: type) []const type {
     }
 }
 
-fn is_keyed(comptime Root: type) bool {
+pub fn is_keyed(comptime Root: type) bool {
+    if (@typeInfo(Root) != .@"struct") return false;
     if (!@hasDecl(Root, "Key") or !@hasDecl(Root, "Value")) return false;
     return Root == std.EnumArray(Root.Key, Root.Value);
 }

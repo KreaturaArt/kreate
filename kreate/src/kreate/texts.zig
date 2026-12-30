@@ -129,22 +129,48 @@ pub const Texts = struct {
         rendered: *Rendered,
     ) Error!void {
         rendered.* = .{};
+        const at = texts.find(path) orelse return error.NoTextTemplate;
+        return texts.render_at(at, given, rendered);
+    }
+
+    /// The same of the template `field` of the entry `key` of the data file `data_file`.
+    pub fn render_entry(
+        texts: *const Texts,
+        data_file: u32,
+        key: []const u8,
+        field: []const u8,
+        given: []const Slot,
+        rendered: *Rendered,
+    ) Error!void {
+        rendered.* = .{};
+        const root: At = .{ .data_file = data_file, .node = Document.root };
+        const entry = texts.step(root, key) orelse return error.NoTextTemplate;
+        const at = texts.step(entry, field) orelse return error.NoTextTemplate;
+        return texts.render_at(at, given, rendered);
+    }
+
+    fn render_at(
+        texts: *const Texts,
+        at: At,
+        given: []const Slot,
+        rendered: *Rendered,
+    ) Error!void {
         errdefer {
             rendered.text_count = 0;
             rendered.spans_count = 0;
         }
-        const template = texts.find(path) orelse return error.NoTextTemplate;
+        const slots = texts.slots_of(at) orelse return error.NoTextTemplate;
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
-        const document = &texts.read_of(template.at.data_file).document;
-        const text = text_template.text_at(document, template.at.node, &buffer) orelse
+        const document = &texts.read_of(at.data_file).document;
+        const text = text_template.text_at(document, at.node, &buffer) orelse
             return error.NoTextTemplate;
         var renderer: Renderer = .{
             .texts = texts,
             .slots = .{
                 .tree = &texts.linked.tree,
                 .documents = texts.documents(),
-                .data_file = template.at.data_file,
-                .declaration = template.slots,
+                .data_file = at.data_file,
+                .declaration = slots,
             },
             .given = given,
             .language = texts.linked.source_language(),
@@ -166,18 +192,23 @@ pub const Texts = struct {
 
     const At = struct { data_file: u32, node: u32 };
 
-    /// The text template at `path`, and the struct of its slots, in its file's schema.
-    fn find(texts: *const Texts, path: []const u8) ?struct { at: At, slots: u32 } {
+    /// The value at `path` in a data file.
+    fn find(texts: *const Texts, path: []const u8) ?At {
         var names = std.mem.splitScalar(u8, path, '.');
         const target = reads.find_first(&texts.linked.tree, &names) orelse return null;
         if (target.kind != .data_file) return null;
         var at: At = .{ .data_file = target.index, .node = Document.root };
         // A path has a step per name, so as many as it is long, at most.
         while (names.next()) |name| at = texts.step(at, name) orelse return null;
+        return at;
+    }
+
+    /// The struct of the slots of the text template at `at`, in its file's schema, if one is.
+    fn slots_of(texts: *const Texts, at: At) ?u32 {
         const read = texts.read_of(at.data_file);
         for (read.found.list()) |found| {
             if (found.kind != .template or found.node != at.node) continue;
-            return .{ .at = at, .slots = read.schema.members[found.member].marker.slots };
+            return read.schema.members[found.member].marker.slots;
         }
         return null;
     }

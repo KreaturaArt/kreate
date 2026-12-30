@@ -17,6 +17,7 @@ const kreate_data = @import("kreate_data");
 const story_module = @import("story.zig");
 const bindings_data = @import("bindings_data.zig");
 const bindings_languages = @import("bindings_languages.zig");
+const bindings_texts = @import("bindings_texts.zig");
 const languages = @import("languages.zig");
 const reloads = @import("reloads.zig");
 const state_module = @import("state.zig");
@@ -37,6 +38,8 @@ const none = std.math.maxInt(u32);
 
 pub const DataFile = bindings_data.File;
 pub const Text = bindings_data.Text;
+pub const Template = bindings_data.Template;
+pub const Texts = bindings_texts.Texts;
 /// An entry of a data map that no enum keys: its key and its value, in written order.
 pub const Entry = kreate_data.Entry;
 /// An entry of a data map marked `kreate: area`: its key is the bindings' `Area`.
@@ -655,6 +658,14 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                 bindings_data.text_of(named, bound.data(file), key, name);
         }
 
+        /// The story's text templates by the bindings' names (§3.6.11), in its language and with
+        /// its data as it reads it now: they render at any time, during a step too, and stay
+        /// until a reload.
+        // lint: allow recursion: it calls the story's `texts`, not itself.
+        pub fn texts(bound: *const Self) Texts(names) {
+            return .{ .named = bound.story.texts() };
+        }
+
         /// Sends `talk(actor)` (§8.7.1): the player interacts with a character or a prop,
         /// `.{ .character = .@"fair.fenn" }`. During a run it waits for the run's end, unless
         /// it barks. Settings go with the story's own `talk`, as for `near` and `enter`.
@@ -1039,6 +1050,13 @@ fn check_linked(
     try bindings_languages.check(linked, shapes.languages);
     if (functions != shapes.functions.len) return error.BindingsDiffer;
     if (routines != shapes.routines.len) return error.BindingsDiffer;
+}
+
+/// The enums of `linked` and their items are the bindings'.
+pub fn check_items(comptime names: Names, linked: *const Linked) error{BindingsDiffer}!void {
+    const shapes: Shapes = comptime .of(names);
+    var buffer: [limits.enums_max]u32 = undefined;
+    _ = try check_enums(&shapes, linked, &buffer);
 }
 
 /// The story's enums, by their places, in `buffer`: they and their items are the bindings'.

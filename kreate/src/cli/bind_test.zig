@@ -45,6 +45,15 @@ const prices_schema =
     \\        /// kreate: text
     \\        name: bytes,
     \\        weights: {:}[]float,
+    \\        /// kreate: template Label
+    \\        label: ?bytes,
+    \\
+    \\        struct Label {
+    \\            left: int,
+    \\            by: ?bytes,
+    \\            /// kreate: item Spice
+    \\            goes_with: any,
+    \\        }
     \\    }
     \\
     \\    struct Ferry {
@@ -194,6 +203,13 @@ const expected =
     \\            pub const Spice = struct {
     \\                name: []const u8,
     \\                weights: []const kreate.bindings.Entry([]const f32),
+    \\                label: ?[]const u8,
+    \\
+    \\                pub const Label = struct {
+    \\                    left: i32,
+    \\                    by: ?[]const u8,
+    \\                    goes_with: ?story.Spice,
+    \\                };
     \\            };
     \\
     \\            pub const Ferry = struct {
@@ -214,6 +230,10 @@ const expected =
     \\pub fn Bound(comptime Context: type, comptime Host: type) type {
     \\    return kreate.bindings.Bound(names, Context, Host);
     \\}
+    \\
+    \\/// The story's text templates, rendered with no story running; `Bound.texts` has a
+    \\/// playing story's.
+    \\pub const Texts = kreate.bindings.Texts(names);
     \\
     \\const names: kreate.bindings.Names = .{
     \\    .level = Level,
@@ -240,6 +260,12 @@ const expected =
     \\    .data = &.{
     \\        .{ .path = "fair.prices", .type = story.data.@"fair.prices".Prices, .texts = &.{
     \\            .{ .type = story.data.@"fair.prices".Prices.Spice, .field = "name" },
+    \\        }, .templates = &.{
+    \\            .{
+    \\                .type = story.data.@"fair.prices".Prices.Spice,
+    \\                .field = "label",
+    \\                .slots = story.data.@"fair.prices".Prices.Spice.Label,
+    \\            },
     \\        } },
     \\    },
     \\};
