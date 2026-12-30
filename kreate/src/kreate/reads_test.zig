@@ -36,6 +36,8 @@ const schema =
     \\    note: ?bytes,
     \\    kind: Kind,
     \\    payload: ?Payload,
+    \\    /// kreate: item Kind
+    \\    kinds: ?[]any,
     \\    /// kreate: area
     \\    spot: ?bytes,
     \\
@@ -65,6 +67,7 @@ const shipped =
     \\            .note = null,
     \\            .kind = .beast,
     \\            .payload = .{ .loose = 1, .rarity = .rare },
+    \\            .kinds = [.stone, .beast],
     \\            .spot = "shop",
     \\        },
     \\        "owl": .{
@@ -73,6 +76,7 @@ const shipped =
     \\            .part = 2,
     \\            .rare = false,
     \\            .kind = .stone,
+    \\            .kinds = [],
     \\        },
     \\    },
     \\    .moths = ["moth", "moths"],
@@ -230,8 +234,11 @@ test "§11.1.9: data by path, as it ships and replaced" {
                      .{ "game.cards.moth.spot", "\"shop\"" },
         .{ "game.cards.owl.spot", "null" },            .{ "game.cards.moth.payload.loose", "null" },
         .{ "game.cards.moth.payload.rarity", "null" },
+        // A list of items is their set.
+        .{ "game.cards.moth.kinds", "[beast, stone]" },
+        .{ "game.cards.owl.kinds", "[]" },
         // An item steps to its entry.
-        .{ "game.first", "[moth]" },
+                    .{ "game.first", "[moth]" },
         .{ "game.first.name", "\"Moth\"" },
         // What isn't there.
                    .{ "game.cards.hare", "null" },

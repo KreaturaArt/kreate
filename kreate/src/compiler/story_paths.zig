@@ -386,7 +386,11 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
             };
         },
         .slice => {
-            context.report(cursor.name, "", " is an array: '@field' reads its elements by number");
+            const reason = if (cursor.marker.kind == .item)
+                " is a set of items, not one item"
+            else
+                " is an array: '@field' reads its elements by number";
+            context.report(cursor.name, "", reason);
             return null;
         },
         .any => {

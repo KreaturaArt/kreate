@@ -543,7 +543,11 @@ pub const Env = struct {
                 return env.item_by_name(marker.name, document.name(node), heap);
             },
             .map => return data,
-            .slice => return if (marker.kind == .plural) .{ .plural = data.data } else data,
+            .slice => return switch (marker.kind) {
+                .plural => .{ .plural = data.data },
+                .item => env.items_of(document, node, marker.name, heap),
+                else => data,
+            },
             .named => {
                 const declaration = read.schema.declarations[expected.child];
                 if (declaration.kind != .@"union") return data;
@@ -587,6 +591,35 @@ pub const Env = struct {
         const item_found = tree.find(.items, tree.find_string(item_name).?).?;
         assert(tree.declarations[item_found.index].scope == enum_found.index);
         return env.item_value(item_found.index, heap);
+    }
+
+    /// The set of the items the array at `node` lists, each of the enum `enum_name`.
+    fn items_of(
+        env: *const Env,
+        document: *const Document,
+        node: u32,
+        enum_name: []const u8,
+        heap: *Heap,
+    ) Error!Value {
+        const tree = env.tree;
+        const array = document.node(node);
+        assert(array.tag == .array);
+        if (array.child_count == 0) return values.empty_set(heap);
+        // The check and the tree found the enum and its items.
+        const enum_index = tree.find(.items, tree.find_string(enum_name).?).?.index;
+        const place = env.buffers.enum_places[enum_index];
+        var builder: values.SetBuilder = .init(heap);
+        const bitmap = try builder.part(place, env.enums_table.words(place));
+        var child = array.first_child;
+        for (0..array.child_count) |_| {
+            const found = tree.find(.items, tree.find_string(document.name(child)).?).?;
+            assert(tree.declarations[found.index].scope == enum_index);
+            const item_place = env.buffers.item_places[found.index];
+            bitmap[item_place / 64] |= @as(u64, 1) << @intCast(item_place % 64);
+            child = document.node(child).next_sibling;
+        }
+        assert(child == no_node);
+        return builder.finish();
     }
 
     /// The entry of a one-item set's item, in its enum's keyed map.

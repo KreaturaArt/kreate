@@ -18,6 +18,8 @@ const cards_schema =
     \\    payload: any,
     \\    /// kreate: area
     \\    spot: ?bytes,
+    \\    /// kreate: item CardKind
+    \\    eats: []any,
     \\
     \\    union Rarity { common, rare }
     \\}
@@ -25,8 +27,10 @@ const cards_schema =
 
 const cards =
     \\{
-    \\    "moth": .{ .power = 1, .deck = [1, 2], .rarity = .common, .payload = 1, .spot = null },
-    \\    "adder": .{ .power = 2, .deck = [], .rarity = .rare, .payload = 2, .spot = null },
+    \\    "moth": .{ .power = 1, .deck = [1, 2], .rarity = .common, .payload = 1, .spot = null,
+    \\        .eats = [.adder] },
+    \\    "adder": .{ .power = 2, .deck = [], .rarity = .rare, .payload = 2, .spot = null,
+    \\        .eats = [] },
     \\}
 ;
 
@@ -100,6 +104,23 @@ test "a literal key that reaches what is no value" {
         \\story.krt:2:16: 'spot' is a path for the host, not a value
         \\story.krt:3:16: 'rarity' is a case of an unmarked union, not a value
         \\story.krt:4:16: 'rarity' is a case of an unmarked union, not a value
+        \\
+    );
+}
+
+test "a list of items is a set" {
+    try expect_diagnostics(&data_entries(
+        \\var a = cards.moth.eats has .moth and @count(cards.moth.eats) == 1
+        \\var b = @field(cards.moth, "eats", 0)
+        \\var c = cards.moth.eats.power
+        \\function said(t: text) = t
+        \\var d = said(.moth.eats)
+        \\var e = @field(cards.moth.eats, "power")
+        \\
+    ),
+        \\story.krt:3:9: 'eats' is a set of items, not one item
+        \\story.krt:2:16: 'eats' isn't an array: '@field' reads its fields and entries by name
+        \\story.krt:5:14: 'moth.eats' holds an item of 'CardKind', not a text, the type of 't'
         \\
     );
 }

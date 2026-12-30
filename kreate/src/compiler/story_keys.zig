@@ -588,6 +588,8 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
             };
         },
         .slice => {
+            // A list of items is a set, which has an entry only where it holds one item.
+            if (cursor.marker.kind == .item) return null;
             const tail = " is an array: '@field' reads its elements by number";
             context.report(place, cursor.name, tail, "", "");
             return null;
@@ -604,7 +606,7 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
 fn index_step(context: *Context, cursor: Cursor, index: i32, place: u32) ?Cursor {
     const read = &context.reader.documents.reads[cursor.data_file].?;
     const expected = read.schema.types[cursor.type];
-    if (expected.tag != .slice) {
+    if (expected.tag != .slice or cursor.marker.kind == .item) {
         const tail = " isn't an array: '@field' reads its fields and entries by name";
         context.report(place, cursor.name, tail, "", "");
         return null;

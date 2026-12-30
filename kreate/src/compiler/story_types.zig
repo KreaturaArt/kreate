@@ -465,11 +465,17 @@ pub fn type_at(tree: *const Tree, documents: *const Documents, path_end: PathEnd
         .bool => .truth,
         .bytes => .text,
         .any => Reader.enum_set(tree, path_end.marker.name),
-        // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
-        .slice => if (path_end.marker.kind == .plural)
-            .{ .kind = .plural }
-        else
-            .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
+        .slice => switch (path_end.marker.kind) {
+            // A plural's forms are an array of texts, read whole by `@plural_of` (§3.6.7).
+            .plural => .{ .kind = .plural },
+            // A list of items is their set (§3.6.4).
+            .item => Reader.enum_set(tree, path_end.marker.name),
+            else => .{
+                .kind = .data,
+                .index = path_end.data_file,
+                .schema_type = path_end.type,
+            },
+        },
         .map => .{ .kind = .data, .index = path_end.data_file, .schema_type = path_end.type },
         .named => named: {
             const declaration = schema.declarations[found.child];
