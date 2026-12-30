@@ -258,6 +258,7 @@ test "every sample's story tests check clean against their story" {
     const tests = [_]struct { []const u8, []const u8 }{
         .{ "cardgame-workflow", "cardgame-workflow/tests/cardgame-workflow.krtest" },
         .{ "cardgame-workflow", "cardgame-workflow/tests/lantern_moth.krtest" },
+        .{ "cardgame-workflow", "cardgame-workflow/tests/cards.krtest" },
         .{ "road", "road/tests/road.krtest" },
         .{ "stair", "stair/tests/stair.krtest" },
         .{ "cabin", "cabin/tests/cabin.krtest" },

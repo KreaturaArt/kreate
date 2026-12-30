@@ -20,38 +20,78 @@ attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:69:22
     the cue plays again and again
 card_count · text 1 of 1 · d2c89311 at story.krt:38:43
     {n} {@plural_of(n, kind.plural)}
-cards.lantern_moth · data 1 of 2 · 232e7531 · name at cards.ziggy:10:32
+cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:39:17
     Lantern Moth
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.lantern_moth · plural 2 of 2 · 489aff00 · plural at cards.ziggy:10:58
+cards.lantern_moth · plural 2 of 3 · 489aff00 · plural at cards.ziggy:40:19
     lantern moth
     lantern moths
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
-cards.moth · data 1 of 2 · 6e9a9c80 · name at cards.ziggy:7:24
+cards.lantern_moth · template 3 of 3 · 63534c0f · rules at cards.ziggy:41:18
+    Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}.
+    note The rules text under the card's art, 120 code points at most in every language.
+    slot damage: int
+    slot's note The damage the card deals now, buffs included.
+    slot draws: int
+    slot's note How many cards the player draws for spending it.
+    slot summons: item of CardKind
+    slot's note The card that takes its place when it is gone, if one does.
+    at most 120
+cards.moth · data 1 of 3 · 6e9a9c80 · name at cards.ziggy:12:17
     Moth
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.moth · plural 2 of 2 · 5e12ba4f · plural at cards.ziggy:7:42
+cards.moth · plural 2 of 3 · 5e12ba4f · plural at cards.ziggy:13:19
     moth
     moths
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
-cards.owl · data 1 of 2 · 0883d3df · name at cards.ziggy:9:23
+cards.moth · template 3 of 3 · bc76844e · rules at cards.ziggy:14:18
+    Flies past the card in its way. Spend it to draw {draws} {@plural(draws): card / cards}.
+    note The rules text under the card's art, 120 code points at most in every language.
+    slot damage: int
+    slot's note The damage the card deals now, buffs included.
+    slot draws: int
+    slot's note How many cards the player draws for spending it.
+    slot summons: item of CardKind
+    slot's note The card that takes its place when it is gone, if one does.
+    at most 120
+cards.owl · data 1 of 3 · 0883d3df · name at cards.ziggy:30:17
     Owl
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.owl · plural 2 of 2 · 11e0f2f0 · plural at cards.ziggy:9:40
+cards.owl · plural 2 of 3 · 11e0f2f0 · plural at cards.ziggy:31:19
     owl
     owls
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
-cards.stoat · data 1 of 2 · 37d9d0d7 · name at cards.ziggy:8:25
+cards.owl · template 3 of 3 · 9c3a31e3 · rules at cards.ziggy:32:18
+    Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} {@plural(draws): card / cards}.
+    note The rules text under the card's art, 120 code points at most in every language.
+    slot damage: int
+    slot's note The damage the card deals now, buffs included.
+    slot draws: int
+    slot's note How many cards the player draws for spending it.
+    slot summons: item of CardKind
+    slot's note The card that takes its place when it is gone, if one does.
+    at most 120
+cards.stoat · data 1 of 3 · 37d9d0d7 · name at cards.ziggy:21:17
     Stoat
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.stoat · plural 2 of 2 · 3b75d3a1 · plural at cards.ziggy:8:44
+cards.stoat · plural 2 of 3 · 3b75d3a1 · plural at cards.ziggy:22:19
     stoat
     stoats
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
+cards.stoat · template 3 of 3 · 63ccf56c · rules at cards.ziggy:23:18
+    Deals {damage} damage to the card across from it.
+    note The rules text under the card's art, 120 code points at most in every language.
+    slot damage: int
+    slot's note The damage the card deals now, buffs included.
+    slot draws: int
+    slot's note How many cards the player draws for spending it.
+    slot summons: item of CardKind
+    slot's note The card that takes its place when it is gone, if one does.
+    at most 120
 hollis · name 1 of 1 · 855cd3ce at story.krt:41:5
     Hollis
     note The chandler who keeps the table. Patient, amused, a little too fond of the

@@ -3,7 +3,7 @@
 /// are the items of CardKind, so a new card is one new key and nothing else. The
 /// programmers own this schema; the card designers own cards.ziggy. The Zig core
 /// decodes the cards into its own types with kreate_data (§11.3.4); the story reads
-/// only the names.
+/// only the names. The core shows a card's rules text with its texts (§11.1.11).
 $ = {:}Card
 
 /// One card. The core plays it by these numbers.
@@ -14,12 +14,27 @@ struct Card {
     /// kreate: plural
     /// The card counted inside a sentence, English one and other: "1 owl", "3 owls".
     plural: []bytes,
+    /// kreate: template CardText 120
+    /// The rules text under the card's art, 120 code points at most in every language.
+    rules: bytes,
     /// Blood: how many cards the player sacrifices to play it.
     cost: int,
     power: int,
     health: int,
     /// What the card does beyond its attack.
     ability: Ability,
+
+    /// What the core gives a card's rules text each time it shows it (spec §3.6.11): a
+    /// type only, which no card holds. A new slot is a Zig change, as an ability is.
+    struct CardText {
+        /// The damage the card deals now, buffs included.
+        damage: int,
+        /// How many cards the player draws for spending it.
+        draws: int,
+        /// kreate: item CardKind
+        /// The card that takes its place when it is gone, if one does.
+        summons: any,
+    }
 
     /// The core's rules, plain data: the story never reads it. A new case is a Zig
     /// change, and the core's exhaustive switch refuses to build until it exists.

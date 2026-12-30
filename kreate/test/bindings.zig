@@ -15,6 +15,7 @@ test {
     _ = @import("parity.zig");
     _ = @import("road_core.zig");
     _ = @import("languages.zig");
+    _ = @import("card_texts.zig");
 }
 
 const samples = .{

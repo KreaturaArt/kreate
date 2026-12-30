@@ -2,10 +2,46 @@
 // item of CardKind; the story writes it `.owl`. The schema beside it says what a
 // card holds, and the editor completes the fields from it.
 //
+// `rules` is the text under the card's art, a text template: the core fills its slots
+// (`CardText` in the schema) with the numbers of the moment. Write the whole sentence
+// and leave the numbers to the slots, so the text stays right through every buff.
+//
 // `lantern_moth` is the card the README's walk-through adds.
 {
-    "moth": .{ .name = "Moth", .plural = ["moth", "moths"], .cost = 0, .power = 0, .health = 1, .ability = .flying },
-    "stoat": .{ .name = "Stoat", .plural = ["stoat", "stoats"], .cost = 1, .power = 1, .health = 3, .ability = .none },
-    "owl": .{ .name = "Owl", .plural = ["owl", "owls"], .cost = 2, .power = 2, .health = 2, .ability = .flying },
-    "lantern_moth": .{ .name = "Lantern Moth", .plural = ["lantern moth", "lantern moths"], .cost = 1, .power = 1, .health = 1, .ability = .light_candle },
+    "moth": .{
+        .name = "Moth",
+        .plural = ["moth", "moths"],
+        .rules = "Flies past the card in its way. Spend it to draw {draws} {@plural(draws): card / cards}.",
+        .cost = 0,
+        .power = 0,
+        .health = 1,
+        .ability = .flying,
+    },
+    "stoat": .{
+        .name = "Stoat",
+        .plural = ["stoat", "stoats"],
+        .rules = "Deals {damage} damage to the card across from it.",
+        .cost = 1,
+        .power = 1,
+        .health = 3,
+        .ability = .none,
+    },
+    "owl": .{
+        .name = "Owl",
+        .plural = ["owl", "owls"],
+        .rules = "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} {@plural(draws): card / cards}.",
+        .cost = 2,
+        .power = 2,
+        .health = 2,
+        .ability = .flying,
+    },
+    "lantern_moth": .{
+        .name = "Lantern Moth",
+        .plural = ["lantern moth", "lantern moths"],
+        .rules = "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}.",
+        .cost = 1,
+        .power = 1,
+        .health = 1,
+        .ability = .light_candle,
+    },
 }

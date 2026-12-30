@@ -49,11 +49,11 @@ declarations 68
   43 cue 'first' in 41 at table/table.krt:36:5
   44 cue 'lantern_moth_spent' in 41 at table/table.krt:43:5
   45 cue 'remark' in 41 at table/table.krt:48:5
-  46 enum 'CardKind' in folder 0 at cards.ziggy:7:5
-  47 item 'moth' in 46 at cards.ziggy:7:5
-  48 item 'stoat' in 46 at cards.ziggy:8:5
-  49 item 'owl' in 46 at cards.ziggy:9:5
-  50 item 'lantern_moth' in 46 at cards.ziggy:10:5
+  46 enum 'CardKind' in folder 0 at cards.ziggy:11:5
+  47 item 'moth' in 46 at cards.ziggy:11:5
+  48 item 'stoat' in 46 at cards.ziggy:20:5
+  49 item 'owl' in 46 at cards.ziggy:29:5
+  50 item 'lantern_moth' in 46 at cards.ziggy:38:5
   51 enum 'OutcomeId' in folder 0 at outcomes.ziggy:5:5
   52 item 'pay_ferryman' in 51 at outcomes.ziggy:5:5
   53 item 'swim_across' in 51 at outcomes.ziggy:6:5

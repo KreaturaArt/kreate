@@ -10,6 +10,7 @@ const Script = krtest_read.Script;
 const sample_tests = [_][]const u8{
     "cardgame-workflow/tests/cardgame-workflow.krtest",
     "cardgame-workflow/tests/lantern_moth.krtest",
+    "cardgame-workflow/tests/cards.krtest",
     "road/tests/road.krtest",
     "stair/tests/stair.krtest",
     "cabin/tests/cabin.krtest",

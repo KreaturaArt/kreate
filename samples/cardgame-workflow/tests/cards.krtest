@@ -1,0 +1,15 @@
+// cards.krtest: the rules text under each card's art (cards.ziggy, spec §3.6.11), with
+// the numbers a core might give it. `expect render` needs no run, so these cards are
+// shown before the story says a word, as the core's deck menu shows them. kreate's own
+// tests run it, as `kreate test` does.
+
+expect render cards.moth.rules(draws = 1) | Flies past the card in its way. Spend it to draw 1 card.
+expect render cards.stoat.rules(damage = 1) | Deals 1 damage to the card across from it.
+
+// A buff raises the damage and an omen the draws: the core's numbers, not cards.ziggy's.
+expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.
+expect render cards.moth.rules(draws = 3) | Flies past the card in its way. Spend it to draw 3 cards.
+expect render cards.owl.rules(damage = 4, draws = 2) | Flies past the card in its way and deals 4 damage. Spend it to draw 2 cards.
+
+// A card the core gives by its item prints the name in its own entry.
+expect render cards.lantern_moth.rules(summons = .moth) | Lights a candle when you play it. When it burns out, this card takes its place: Moth.

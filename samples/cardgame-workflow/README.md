@@ -9,9 +9,9 @@ The game is a walk down a dark road with a deck of animal cards. Between fights,
 the core picks events. In a fight, the player plays against Hollis, a chandler who
 keeps the table and comments on every sacrifice. Candles are the player's lives.
 
-kreate's own tests play this sample and run its story tests. `kreate init`,
-`check`, `build`, `bind`, `test`, `watch` and `play` exist; `lines`, `export` and
-`import` don't yet: what the text says of them is what the spec describes.
+kreate's own tests play this sample, run its story tests and play it with a small Zig core
+([test/bindings.zig](../../kreate/test/bindings.zig),
+[test/card_texts.zig](../../kreate/test/card_texts.zig)).
 
 ## 1. Who owns what
 
@@ -153,6 +153,59 @@ The abilities in `cards.ziggy-schema` (`union Ability`) are the core's rules. Th
 core switches on them exhaustively, so a new ability doesn't build until the core
 implements it.
 
+### A card's rules text
+
+The text under a card's art says what the card does with the numbers of the moment: "Deals 3
+damage" once a buff is on it. Those numbers are the core's, and the words are the designer's.
+So `rules` in `cards.ziggy` is a **text template** (`/// kreate: template CardText 120`,
+§3.6.11): the designer writes the whole sentence with slots, and the core fills them each
+time it shows the card.
+
+```ziggy
+.rules = "Flies past the card in its way. Spend it to draw {draws} {@plural(draws): card / cards}.",
+```
+
+The slots are the struct `CardText` of the schema, which the bindings give the core as a
+type. The rules engine works them out where it works out everything else:
+
+```zig
+const CardText = story.data.cards.Card.CardText;
+
+/// What the card would do if it were played now.
+fn text_slots(card: *const Card, fight: Fight) CardText {
+    var slots: CardText = .{
+        .damage = @as(i32, card.power) + fight.buff,
+        .draws = 0,
+        .summons = null,
+    };
+    switch (card.ability) {
+        .none, .burrow => {},
+        .flying => slots.draws = @as(i32, 1) + fight.omens,
+        .light_candle => slots.summons = .moth,
+    }
+    return slots;
+}
+```
+
+The core shows the text with the **texts** of the linked story (§11.1.11). They need no
+story, so the deck menu, a shop or a test shows cards while none runs:
+
+```zig
+const texts: story.Texts = try .init(linked);
+var rendered: kreate.Rendered = .{};
+try texts.render(.cards, kind, .rules, text_slots(card, fight), &rendered);
+menu.show(rendered.text(), rendered.spans()); // the spans are its emphasis and styles
+```
+
+A render allocates nothing and changes nothing. A text that prints a slot the core left
+null is an error (`error.SlotNull`), and `rendered.slot` names the slot: give a card's text
+only slots its ability fills.
+
+Write each text whole (§18.16). A text the core joins from pieces ("Deals 3 damage" + ". " +
+"Draw 1 card") reads well in English and breaks in a language with another word order. For
+the same reason the lantern moth's text says "this card takes its place: {summons.name}" and
+not "a {summons.name} takes its place": a template has no articles that follow the name.
+
 ### Picks in a replay
 
 A replay names the option that was picked, so that it never plays another one after the
@@ -176,7 +229,7 @@ The player's pick is `.{ .index = i, .option = game.story.story.offered()[i].key
 ### The core's own types
 
 The rules engine keeps its own `Card`, with narrower integers and without the fields
-only the story reads (`name`, `plural`). The package's module `kreate_data` decodes
+the rules don't use (`name`, `plural`, `rules`). The package's module `kreate_data` decodes
 `cards.ziggy` into it and checks both against `cards.ziggy-schema` (§11.3.4):
 
 ```zig
@@ -334,12 +387,28 @@ marked in each file.
 key is its item.
 
 ```ziggy
-"lantern_moth": .{ .name = "Lantern Moth", .plural = ["lantern moth", "lantern moths"],
-                   .cost = 1, .power = 1, .health = 1, .ability = .light_candle },
+"lantern_moth": .{
+    .name = "Lantern Moth",
+    .plural = ["lantern moth", "lantern moths"],
+    .rules = "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}.",
+    .cost = 1,
+    .power = 1,
+    .health = 1,
+    .ability = .light_candle,
+},
 ```
 
 The editor completes the fields from the schema. `.light_candle` already exists,
-so the programmers have nothing to do. The card is now in the game: the core
+so the programmers have nothing to do. The slots of `.rules` are checked as you
+type: `{damage}` and `{draws}` print numbers, `{summons.name}` another card's name
+(§3.6.11). A check of the text with numbers in it is one line of a story test
+([tests/cards.krtest](tests/cards.krtest)):
+
+```text
+expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.
+```
+
+The card is now in the game: the core
 plays it, and Hollis's generic remark covers it (`{spent.name} goes quietly.`: the
 item reads its own entry, §3.6.2). A new card never needs a writer to ship.
 
@@ -419,6 +488,8 @@ the rest.
 **When the programmers are needed:**
 
 - a new **ability**: a case of `union Ability` in the schema, and its rule in Zig;
+- a new **slot** of a rules text: a field of `CardText` in the schema, and its value
+  in the core;
 - a new **moment** the core sends, or new data it carries: a case of `Moment` in
   `game.ziggy-schema`, or a field of its struct;
 - a new **hook**: a line in `host.krt`, and an implementation in `host.zig`.
@@ -447,6 +518,8 @@ them anyway. A new card, outcome, event or line never does.
 | a schema renames a field or a case | link errors in `.krt` and `.ziggy` files, Zig compile errors | `zig build`, CI |
 | a new ability without its rule | the core's exhaustive `switch`; for the core's own enum, `kreate_data`'s agreement check | `zig build`; the first decode |
 | a Zig field the schema no longer has, or of another type | `kreate_data`'s agreement check, naming the Zig field and the schema's place | the first decode, in `zig build test` |
+| a rules text with a slot, a field or a form that doesn't exist | a link error at its place in `cards.ziggy` | as you type; `kreate check` in CI |
+| a slot of a rules text the core doesn't fill, or of another type | a Zig compile error in `render` | `zig build` |
 | a card value the core's type can't hold (a cost of 300 in a `u8`) | a decode error with the file, line and column | the first decode, or the reload that brings it |
 | a hook renamed or retyped in `host.krt` | the bound `Host` function fails at comptime | `zig build` |
 | a moment's setting misspelled, of the wrong type, or missing from an answering area | link errors in `.krt` and `.krtest` files, a Zig compile error in `happen` | as you type; `zig build` |
@@ -498,11 +571,14 @@ agree (§11.1.9, §11.3.3).
 - a profile that outlives attempts, and a level reset per attempt (`@reset(map)`);
 - marked text and plurals in data (`kreate: text 16`, `kreate: plural`,
   `@plural_of`);
+- a card's rules text as a text template whose slots the core fills (`kreate:
+  template CardText 120`), shown with no story running (§3.6.11, §11.1.11);
 - the cast and the manifest beside their schemas;
 - a core decoding data into its own types with `kreate_data` (§11.3.4), linking
   itself in a dev build and reloading data mid-run (§11.3.7), and a release that
   embeds `addStory`'s output (§11.4.2);
 - a test typed by hand
-  ([tests/cardgame-workflow.krtest](tests/cardgame-workflow.krtest)) and one recorded
+  ([tests/cardgame-workflow.krtest](tests/cardgame-workflow.krtest)), one of the cards'
+  rules texts ([tests/cards.krtest](tests/cards.krtest)), and one recorded
   with `save-test` ([tests/lantern_moth.krtest](tests/lantern_moth.krtest)), which
   uses `seen`.
