@@ -106,6 +106,7 @@ test {
     _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");
+    _ = @import("bindings_trials_test.zig");
     _ = link_module;
     _ = @import("link_test.zig");
     _ = packs_module;
