@@ -48,6 +48,8 @@ pub const Marker = struct {
     name: []const u8 = "",
     /// The marker's doc line, for errors.
     start: u32 = 0,
+    /// `template NAME`: the struct, set by text_template_slots.zig.
+    slots: u32 = none,
 };
 
 /// The doc comment's lines, without the marker line: a source span, `start == end` if none.

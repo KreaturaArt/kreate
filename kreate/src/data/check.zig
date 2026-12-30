@@ -32,6 +32,8 @@ const Frame = struct {
     /// The marker of the field or root the value stands for, passed on to an array's elements
     /// and a map's keys.
     marker: Marker = .{},
+    /// The field whose value the node is, a member of the schema, or `none`.
+    member: u32 = none,
     /// The node's next sibling is checked by the same rule.
     siblings: bool = false,
 };
@@ -39,13 +41,16 @@ const Frame = struct {
 /// A node that names something of the story: a key of a map marked `kreate: enum NAME`, which
 /// declares an item, or a value marked `kreate: item NAME`, which uses one; or a value or a
 /// map's key marked `kreate: area` or `kreate: character`, a path for the host (spec §3.6.8);
-/// or the forms of a field marked `kreate: plural`, as many as the source language has (§3.6.7).
+/// or the forms of a field marked `kreate: plural`, as many as the source language has (§3.6.7);
+/// or the text of a field marked `kreate: template` (§3.6.11).
 pub const StoryName = struct {
-    kind: enum(u8) { declared, used, area, character, plural },
-    /// The enum's name, from the marker; empty for a path or a plural.
+    kind: enum(u8) { declared, used, area, character, plural, template },
+    /// The enum's name, from the marker; empty for a path, a plural or a template.
     enum_name: []const u8,
     /// The entry, the enum literal, the string, or the array of forms.
     node: u32,
+    /// A template's field, a member of the schema.
+    member: u32 = none,
 
     /// The item's name: the key without its quotes, or the literal without its dot.
     pub fn spelled(item: StoryName, document: *const Document) []const u8 {
@@ -357,6 +362,7 @@ const Checker = struct {
                 .node = value,
                 .type = schema.members[member].type,
                 .marker = schema.members[member].marker,
+                .member = member,
             },
         );
     }
@@ -402,6 +408,12 @@ const Checker = struct {
         const code_points = std.unicode.utf8CountCodepoints(text) catch
             return checker.fail(found, "not valid UTF-8", .{});
         if (path_kind(frame.marker)) |kind| checker.find(kind, frame.node);
+        if (frame.marker.kind == .template) if (checker.found) |names| names.add(.{
+            .kind = .template,
+            .enum_name = "",
+            .node = frame.node,
+            .member = frame.member,
+        });
         const limited = frame.marker.kind == .text or frame.marker.kind == .plural;
         if (limited and frame.marker.limit > 0 and code_points > frame.marker.limit) {
             return checker.fail(

@@ -32,6 +32,7 @@ const story_answers = @import("story_answers.zig");
 const story_reach = @import("story_reach.zig");
 const story_documents = @import("story_documents.zig");
 const story_event_data = @import("story_event_data.zig");
+const story_text_templates = @import("story_text_templates.zig");
 const story_tools = @import("story_tools.zig");
 const story_paths = @import("story_paths.zig");
 const story_references = @import("story_references.zig");
@@ -196,7 +197,10 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
     story_paths.check(imported, &tree, &resolved, facts, &documents, parts.ends, sink);
     story_references.check(imported, &tree, &documents, sink);
     const tools = story_tools.check(imported, &tree, &resolved, parts.tools, sink);
-    if (tools.source) |source| story_plurals.check(imported, &tree, &documents, source, sink);
+    if (tools.source) |source| {
+        story_plurals.check(imported, &tree, &documents, source, sink);
+        story_text_templates.check(imported, &tree, &documents, source, sink);
+    }
     const types = story_types.work_out(
         imported,
         &tree,

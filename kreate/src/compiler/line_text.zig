@@ -315,3 +315,19 @@ pub fn decode_text(source: []const u8, piece: Piece, buffer: []u8) []const u8 {
     }
     return buffer[0..length];
 }
+
+/// A text piece of a choice, trimmed where the choice starts or ends: after its form's head
+/// or a `/`, before a `/` or the form's `}`.
+pub fn trim_choice(pieces: []const Piece, position: usize, text: []const u8) []const u8 {
+    assert(position < pieces.len and pieces[position].tag == .text);
+    var trimmed = text;
+    const before = if (position == 0) null else pieces[position - 1].tag;
+    if (before == .form_head or before == .choice_separator) {
+        trimmed = std.mem.trimStart(u8, trimmed, " ");
+    }
+    const after = if (position + 1 == pieces.len) null else pieces[position + 1].tag;
+    if (after == .choice_separator or after == .close) {
+        trimmed = std.mem.trimEnd(u8, trimmed, " ");
+    }
+    return trimmed;
+}

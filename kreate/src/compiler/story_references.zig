@@ -44,7 +44,7 @@ pub fn check(
             const kind: DeclarationKind = switch (name.kind) {
                 .area => .area,
                 .character => .character,
-                .declared, .used, .plural => continue,
+                .declared, .used, .plural, .template => continue,
             };
             _ = follow(imported, tree, sink, file, read, name, kind);
         }

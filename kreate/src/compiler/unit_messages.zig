@@ -179,7 +179,10 @@ fn add_pieces(
             .text => kind: {
                 const choice = depth > 0 and forms[depth - 1];
                 const decoded = line_text.decode_text(tree.source, piece, context.name_buffer);
-                const text = if (choice) trim_choice(pieces, position, decoded) else decoded;
+                const text = if (choice)
+                    line_text.trim_choice(pieces, position, decoded)
+                else
+                    decoded;
                 if (text.len == 0) continue;
                 record.text = try context.builder.strings.intern(text);
                 break :kind .text;
@@ -286,22 +289,6 @@ fn owner_of(context: *const Context, node: ast.NodeIndex) unit_module.Declaratio
         current = context.node_parents[current];
     }
     unreachable;
-}
-
-/// A text piece of a choice, trimmed where the choice starts or ends: after its form's head
-/// or a `/`, before a `/` or the form's `}`.
-fn trim_choice(pieces: []const line_text.Piece, position: usize, text: []const u8) []const u8 {
-    assert(position < pieces.len and pieces[position].tag == .text);
-    var trimmed = text;
-    const before = if (position == 0) null else pieces[position - 1].tag;
-    if (before == .form_head or before == .choice_separator) {
-        trimmed = std.mem.trimStart(u8, trimmed, " ");
-    }
-    const after = if (position + 1 == pieces.len) null else pieces[position + 1].tag;
-    if (after == .choice_separator or after == .close) {
-        trimmed = std.mem.trimEnd(u8, trimmed, " ");
-    }
-    return trimmed;
 }
 
 /// An inline head's code into `record`, and what kind of piece it makes.

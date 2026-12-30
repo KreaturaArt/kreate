@@ -16,7 +16,7 @@ const Diagnostic = @import("diagnostic.zig").Diagnostic;
 const none = schema_module.none;
 
 /// The struct that `marker`, of a field of `holder`, names, or null if it names none.
-pub fn slots_of(schema: *const Schema, holder: u32, marker: Marker) ?u32 {
+fn slots_of(schema: *const Schema, holder: u32, marker: Marker) ?u32 {
     assert(marker.kind == .template and marker.name.len > 0);
     assert(holder < schema.declarations.len);
     const found = schema_resolve.lookup(schema, marker.name, holder) orelse none;
@@ -46,8 +46,8 @@ fn root_struct(schema: *const Schema) ?u32 {
     unreachable;
 }
 
-/// Finds each text template's slots, and marks their structs in `buffers`, which hold the
-/// schema: every marker stands on a type it fits (schema_markers.zig).
+/// Finds each text template's slots, and marks their structs, and each template's marker, in
+/// `buffers`, which hold the schema: every marker stands on a type it fits (schema_markers.zig).
 pub fn check(
     schema: *const Schema,
     buffers: Buffers,
@@ -58,8 +58,9 @@ pub fn check(
     assert(schema.declarations.len <= buffers.declarations.len);
     const checker: Checker = .{ .schema = schema, .path = path, .diagnostic = diagnostic };
     var count: u32 = 0;
-    for (schema.declarations, 0..) |_, holder| {
-        for (schema.members_of(@intCast(holder))) |member| {
+    for (schema.declarations, 0..) |declaration, holder| {
+        const first = declaration.first_member;
+        for (buffers.members[first..][0..declaration.member_count]) |*member| {
             const marker = member.marker;
             if (marker.kind != .template) continue;
             if (!has_document) {
@@ -70,6 +71,7 @@ pub fn check(
                 return checker.fail(marker.start, "'{s}' names no struct declared in the root " ++
                     "struct or around this field", .{marker.name});
             buffers.declarations[slots].holds_slots = true;
+            member.marker.slots = slots;
             count += 1;
         }
     }
@@ -191,7 +193,7 @@ test "§3.6.11: a text template's slots are a struct around its field, or in the
         try testing.expectEqual(is_slots, declaration.holds_slots);
         for (schema.members_of(@intCast(holder))) |member| {
             if (member.marker.kind != .template) continue;
-            const slots = slots_of(&schema, @intCast(holder), member.marker).?;
+            const slots = member.marker.slots;
             try testing.expectEqualStrings(names[found], schema.declaration_name(slots));
             found += 1;
         }

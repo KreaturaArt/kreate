@@ -150,7 +150,7 @@ const Check = struct {
         const document = &check.read.document;
         switch (name.kind) {
             // The link's rule: at run, the last form stands for one that is missing (§3.6.7).
-            .plural => {},
+            .plural, .template => {},
             .declared, .used => {
                 const spelled = name.spelled(document);
                 // The link found the enum the marker names.

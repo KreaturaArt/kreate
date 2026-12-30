@@ -647,7 +647,7 @@ an item reads its own entry (rule 2).
 
     A text template is translated like a line, with the entry that holds it as its owner
     (§10.1.10). Its LIMIT holds in every language with each number slot counted as 4 code points,
-    each item's text at its longest in that language, a `bytes` slot as nothing, every plural
+    a `bool` slot as 5, each item's text at its longest in that language, a `bytes` slot as nothing, every plural
     form and both choices of an `if`. The story can't read a template: a path or `@field` that
     reaches one is a link error. The host renders it, with the values it gives for the slots,
     through the texts of the linked story, which need no story to run (§11.1.11). `kreate_data`

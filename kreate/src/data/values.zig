@@ -21,6 +21,53 @@ pub fn decode_string(tag: NodeTag, span: []const u8, buffer: []u8) error{NoSpace
     return writer.buffered();
 }
 
+/// The byte of `span` that byte `index` of its decoded text comes from, or the span's end for
+/// the text's.
+pub fn offset_in(tag: NodeTag, span: []const u8, index: u32) u32 {
+    assert(tag == .string or tag == .string_escaped or tag == .string_lines);
+    var at: u32 = 0;
+    var decoded: u32 = 0;
+    if (tag == .string_lines) {
+        var is_first = true;
+        while (at < span.len) {
+            const line_end = std.mem.indexOfScalarPos(u8, span, at, '\n') orelse span.len;
+            const line = std.mem.trimStart(u8, span[at..line_end], " \t\r");
+            const start: u32 = @intCast(line_end - line.len);
+            at = @intCast(line_end + 1);
+            if (line.len == 0) continue;
+            // The newline before a line is told at the line.
+            if (!is_first) decoded += 1;
+            is_first = false;
+            const length: u32 = @intCast(std.mem.trimEnd(u8, line[2..], "\r").len);
+            if (index <= decoded + length) return start + 2 + (index -| decoded);
+            decoded += length;
+        }
+        return @intCast(span.len);
+    }
+    at = 1;
+    while (at < span.len - 1) {
+        if (decoded >= index) return at;
+        const end = escape_end(span, at);
+        var buffer: [4]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // One byte or one escape decodes into a code point at most.
+        write_escaped(&writer, span[at..end]) catch unreachable;
+        decoded += @intCast(writer.end);
+        at = end;
+    }
+    return at;
+}
+
+/// Where the byte or the escape at `at` of a string ends.
+fn escape_end(span: []const u8, at: u32) u32 {
+    if (span[at] != '\\') return at + 1;
+    return switch (span[at + 1]) {
+        'x' => at + 4,
+        'u' => @intCast(std.mem.indexOfScalarPos(u8, span, at, '}').? + 1),
+        else => at + 2,
+    };
+}
+
 /// `\\` lines joined by newlines, each without its `\\`.
 fn write_lines(writer: *std.Io.Writer, span: []const u8) std.Io.Writer.Error!void {
     var lines = std.mem.splitScalar(u8, span, '\n');
@@ -119,6 +166,19 @@ test "strings decode their escapes and lines" {
     );
     var small: [2]u8 = undefined;
     try std.testing.expectError(error.NoSpaceLeft, decode_string(.string, "\"abc\"", &small));
+}
+
+test "a decoded byte's place in the string as written" {
+    const escaped = "\"a\\n\\x41\\u{e9}b\"";
+    // `a`, `\n`, `A`, two bytes of `é`, `b` and the end.
+    for ([_]u32{ 1, 2, 4, 8, 14, 14, 15 }, 0..) |expected, index| {
+        try std.testing.expectEqual(expected, offset_in(.string_escaped, escaped, @intCast(index)));
+    }
+    const lines = "\\\\one\n    \\\\two";
+    try std.testing.expectEqual(2, offset_in(.string_lines, lines, 0));
+    try std.testing.expectEqual(5, offset_in(.string_lines, lines, 3));
+    try std.testing.expectEqual(12, offset_in(.string_lines, lines, 4));
+    try std.testing.expectEqual(lines.len, offset_in(.string_lines, lines, 7));
 }
 
 test "numbers in every base" {

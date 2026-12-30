@@ -9,6 +9,7 @@ const kreate_data = @import("kreate_data");
 
 pub const tokenizer = @import("tokenizer.zig");
 pub const line_text = @import("line_text.zig");
+pub const text_template = @import("text_template.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
 pub const diagnostics = @import("diagnostics.zig");
@@ -85,6 +86,7 @@ test {
     _ = @import("tokenizer_test.zig");
     _ = line_text;
     _ = @import("line_text_test.zig");
+    _ = @import("text_template_test.zig");
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");
