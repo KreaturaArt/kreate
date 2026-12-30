@@ -2971,6 +2971,22 @@ error, at compile or link time where it can be known.
    data file at its path, or overlaying a data file that has a `kreate: text`, `kreate: plural`
    or `kreate: template` field, both when the language's pack is made (§10.5).
 9. **Limits:** any limit of §13.1 that is known at compile or link time.
+10. **Suggestions:** an error at a name that finds nothing says which name was meant, when one is
+    close, as a note on a line of its own at the same place:
+
+    ```text
+    story.krt:4:9: 'harbor' is not declared
+    story.krt:4:9: note: did you mean 'harbour'?
+    ```
+
+    1. Close is a name at most 2 letters away, or 1 when the shorter of the two has 4 letters or
+       fewer. A letter added, left out or replaced counts as one, two neighbours that changed
+       places count as one, and case doesn't count.
+    2. The closest name is suggested, and none when two are as close.
+    3. Only names the same lookup would have found there are looked at (§3.4), so what is
+       suggested resolves. One that only stands in quotes (§2.3) isn't suggested.
+    4. These have suggestions: a name or a step of a path in a script, an item, an event of an
+       `on` line and a setting of a `go` or an answer.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
 `actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
@@ -3824,6 +3840,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     said: positions are UTF-8 when the editor offers it, else UTF-16, and a change sends the whole
     file, both as in Ziggy's server; there are no semantic tokens, since tree-sitter-kreate
     highlights.
+66. Decided on 2026-12-29 by the maintainer, while planning the language server's quick fixes: the
+    errors themselves carry the fix, so `kreate check` says the same as the editor offers
+    (§13.2.10). A name within 2 letters is suggested, and none when two are as close. Where
+    nothing was said: in a name of 4 letters or fewer 2 letters are half the name, so there it
+    is 1, and the suggestion prints as a note of its own like Zig's.
 
 ---
 

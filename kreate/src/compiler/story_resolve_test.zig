@@ -261,11 +261,82 @@ test "a name or path that finds nothing is an error, at the name it stops at" {
     },
         \\story.krt:2:9: 'cions' is not declared
         \\story.krt:3:9: 'squar' is not declared in folder 'market'
+        \\story.krt:3:9: note: did you mean 'square'?
         \\story.krt:4:9: 'x' is not declared in cue 'look'
         \\story.krt:5:9: '.attic' is no item or enum
         \\story.krt:6:9: '.attic' is no item of 'Room'
         \\story.krt:7:4: 'talks' is no event: talk, near, enter, use or happen
+        \\story.krt:7:4: note: did you mean 'talk'?
         \\story.krt:11:17: 'whom' is not declared in area 'pier'
+        \\story.krt:11:17: note: did you mean 'who'?
+        \\
+    );
+}
+
+test "a name that finds nothing suggests the closest that would, if it is alone and close" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\enum Room: .kitchen, .stairs
+        \\enum Tide: .rising, .risen
+        \\var harbour = 1
+        \\var a = harbor
+        \\var b = .kichten
+        \\var c = .Rom.stairs
+        \\var d = .Room.stair
+        \\var e = .Tide.risem
+        \\var f = .Tide.kitchens
+        \\var g = market.fishes
+        \\area pier
+        \\    var gulls = 1
+        \\    cue look
+        \\        gull + 1
+        \\        go peir
+        \\    end cue
+        \\end area
+        \\
+        },
+        // A name out of sight isn't suggested, nor one out of reach by its kind.
+        .{ .path = "market/market.krt", .bytes = "var harbors = 1\nvar fish = 2\n" },
+    },
+        \\story.krt:4:9: 'harbor' is not declared
+        \\story.krt:4:9: note: did you mean 'harbour'?
+        \\story.krt:5:9: '.kichten' is no item or enum
+        \\story.krt:5:9: note: did you mean 'kitchen'?
+        \\story.krt:6:9: '.Rom' is no item or enum
+        \\story.krt:6:9: note: did you mean 'Room'?
+        \\story.krt:7:9: '.stair' is no item of 'Room'
+        \\story.krt:7:9: note: did you mean 'stairs'?
+        \\story.krt:8:9: '.risem' is no item of 'Tide'
+        \\story.krt:8:9: note: did you mean 'risen'?
+        \\story.krt:9:9: '.kitchens' is no item of 'Tide'
+        \\story.krt:10:9: 'fishes' is not declared in folder 'market'
+        \\story.krt:14:9: 'gull' is not declared
+        \\story.krt:14:9: note: did you mean 'gulls'?
+        \\story.krt:15:12: 'peir' is not declared
+        \\story.krt:15:12: note: did you mean 'pier'?
+        \\
+    );
+}
+
+test "of two names as close none is suggested" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\var stall = 1
+        \\var stale = 2
+        \\var a = stal
+        \\var b = stalls
+        \\enum Room: .stairs, .stair
+        \\var c = .stairz
+        \\var d = .Room.stai
+        \\
+        },
+    },
+        \\story.krt:3:9: 'stal' is not declared
+        \\story.krt:4:9: 'stalls' is not declared
+        \\story.krt:4:9: note: did you mean 'stall'?
+        \\story.krt:6:9: '.stairz' is no item or enum
+        \\story.krt:7:9: '.stai' is no item of 'Room'
+        \\story.krt:7:9: note: did you mean 'stair'?
         \\
     );
 }

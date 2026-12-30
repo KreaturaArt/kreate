@@ -21,6 +21,8 @@ const unit_strings = @import("unit_strings.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_import = @import("story_import.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
+const story_files = @import("story_files.zig");
+const story_suggestions = @import("story_suggestions.zig");
 const story_tree = @import("story_tree.zig");
 
 const Carver = memory_carver.Carver;
@@ -30,6 +32,7 @@ const StringId = unit_strings.StringId;
 const DeclarationKind = unit_module.DeclarationKind;
 const Reference = unit_module.Reference;
 const Imported = story_import.Imported;
+const Nearest = @import("core").nearest.Nearest;
 const Tree = story_tree.Tree;
 const Target = story_tree.Target;
 const none = story_tree.none;
@@ -123,7 +126,7 @@ pub fn resolve(
             .unit = unit,
             .unit_index = @intCast(unit_index),
             .folder = tree.file_folders[imported.units[unit_index].file],
-            .path = imported.listing.files[imported.units[unit_index].file].path,
+            .file = imported.listing.files[imported.units[unit_index].file],
             .resolutions = buffers.resolutions[start..][0..count],
         };
         for (unit.references, 0..) |reference, local| {
@@ -147,7 +150,7 @@ const Context = struct {
     unit: unit_module.Unit,
     unit_index: u32,
     folder: u32,
-    path: []const u8,
+    file: story_files.File,
     /// The unit's resolutions, those before the current one filled: a setting reads its
     /// `go`'s.
     resolutions: []Resolution,
@@ -169,10 +172,26 @@ const Context = struct {
         return context.tree.story_declaration(context.unit_index, reference.scope.to_int());
     }
 
-    fn report(context: *Context, reference: Reference, message: []const u8) void {
+    /// Says that the name at `step` of `reference`'s path names nothing; `nearest` was offered
+    /// what could stand there.
+    fn report(
+        context: *Context,
+        reference: Reference,
+        step: u32,
+        nearest: *const Nearest,
+        message: []const u8,
+    ) void {
+        assert(step < reference.names_count);
         const position = context.unit.position(reference.position);
-        const place: Place = .{ .line = position.line, .column = position.column };
-        context.sink.add(context.path, .unresolved_name, place, message);
+        const file = context.file;
+        const span = story_suggestions.step_span(file.bytes, position.offset, step);
+        context.sink.put(.{
+            .path = file.path,
+            .code = .unresolved_name,
+            .place = .{ .line = position.line, .column = position.column },
+            .message = message,
+            .nearly = story_suggestions.edit_at(nearest, file.path, span),
+        });
     }
 };
 
@@ -196,7 +215,12 @@ fn resolve_path(context: *Context, reference: Reference) Resolution {
         // A name, cut, and a few words fit.
         unit_names.write_quoted(&writer, "", tree.strings.get(first)) catch unreachable;
         writer.writeAll(" is not declared") catch unreachable;
-        context.report(reference, writer.buffered());
+        var nearest: Nearest = .init(tree.strings.get(first));
+        if (context.sink.has_room()) {
+            const scope = context.scope(reference);
+            story_suggestions.offer_visible(&nearest, tree, context.folder, scope);
+        }
+        context.report(reference, 0, &nearest, writer.buffered());
         return .unresolved;
     };
     var taken: u32 = 1;
@@ -225,7 +249,13 @@ fn report_not_inside(context: *Context, reference: Reference, position: u32, out
     writer.print(" is not declared in {s} ", .{noun_of(tree, outer)}) catch unreachable;
     const outer_name = context.text(reference, position - 1);
     unit_names.write_quoted(&writer, "", outer_name) catch unreachable;
-    context.report(reference, writer.buffered());
+    var nearest: Nearest = .init(context.text(reference, position));
+    if (namespace_inside(tree, outer)) |namespace| {
+        if (context.sink.has_room()) {
+            story_suggestions.offer_scope(&nearest, tree, namespace, null);
+        }
+    }
+    context.report(reference, position, &nearest, writer.buffered());
 }
 
 /// `.x`, `.Enum` or `.Enum.x`, then fields; or the enum a typed parameter takes.
@@ -237,7 +267,11 @@ fn resolve_item(context: *Context, reference: Reference) Resolution {
         // A name, cut, and a few words fit.
         unit_names.write_quoted(&writer, ".", context.text(reference, 0)) catch unreachable;
         writer.writeAll(" is no item or enum") catch unreachable;
-        context.report(reference, writer.buffered());
+        var nearest: Nearest = .init(context.text(reference, 0));
+        if (context.sink.has_room()) {
+            story_suggestions.offer_scope(&nearest, tree, .items, null);
+        }
+        context.report(reference, 0, &nearest, writer.buffered());
         return .unresolved;
     };
     assert(first.kind == .declaration);
@@ -252,7 +286,12 @@ fn resolve_item(context: *Context, reference: Reference) Resolution {
     unit_names.write_quoted(&writer, ".", context.text(reference, 1)) catch unreachable;
     writer.writeAll(" is no item of ") catch unreachable;
     unit_names.write_quoted(&writer, "", context.text(reference, 0)) catch unreachable;
-    context.report(reference, writer.buffered());
+    var nearest: Nearest = .init(context.text(reference, 1));
+    if (context.sink.has_room()) {
+        const offer_items = story_suggestions.offer_items;
+        offer_items(&nearest, tree.strings, tree.slots, tree.declarations, first.index);
+    }
+    context.report(reference, 1, &nearest, writer.buffered());
     return .unresolved;
 }
 
@@ -267,7 +306,9 @@ fn resolve_event(context: *Context, reference: Reference) Resolution {
     // A name, cut, and a few words fit.
     unit_names.write_quoted(&writer, "", name) catch unreachable;
     writer.writeAll(" is no event: talk, near, enter, use or happen") catch unreachable;
-    context.report(reference, writer.buffered());
+    var nearest: Nearest = .init(name);
+    for (std.meta.fieldNames(Event)) |event| nearest.offer(event);
+    context.report(reference, 0, &nearest, writer.buffered());
     return .unresolved;
 }
 
@@ -289,7 +330,11 @@ fn resolve_setting(context: *Context, reference: Reference, local: u32) Resoluti
     writer.writeAll(" is not declared in area ") catch unreachable;
     const area = tree.strings.get(tree.declarations[go.index].name);
     unit_names.write_quoted(&writer, "", area) catch unreachable;
-    context.report(reference, writer.buffered());
+    var nearest: Nearest = .init(context.text(reference, 0));
+    if (context.sink.has_room()) {
+        story_suggestions.offer_scope(&nearest, tree, namespace, .variable);
+    }
+    context.report(reference, 0, &nearest, writer.buffered());
     return .unresolved;
 }
 

@@ -73,13 +73,27 @@ pub const Diagnostic = struct {
     /// None for the whole file, folder or story.
     place: ?Place,
     message: []const u8,
+    /// The name or word that was nearly right, corrected: a note says it (spec §13.2.10).
+    nearly: ?Edit = null,
 };
+
+/// The bytes `start` to `end` of the file at `path`, to become `text`.
+pub const Edit = struct {
+    path: []const u8,
+    start: u32,
+    end: u32,
+    /// At most `edit_bytes_max` long.
+    text: []const u8,
+};
+
+pub const edit_bytes_max = 256;
 
 pub const Buffers = struct {
     diagnostics: []Diagnostic,
     message_bytes: []u8,
 
-    pub const message_bytes_length = diagnostics_max * message_bytes_max;
+    pub const message_bytes_length = diagnostics_max *
+        (message_bytes_max + edit_bytes_max);
 
     pub fn carve(carver: *memory_carver.Carver) Buffers {
         const buffers: Buffers = .{
@@ -106,23 +120,38 @@ pub const Sink = struct {
     }
 
     pub fn add(sink: *Sink, path: []const u8, code: Code, place: ?Place, message: []const u8) void {
-        assert(path.len > 0);
-        assert(message.len > 0 and message.len <= message_bytes_max);
+        sink.put(.{ .path = path, .code = code, .place = place, .message = message });
+    }
+
+    /// Adds a diagnostic with what it offers; its texts are copied.
+    pub fn put(sink: *Sink, diagnostic: Diagnostic) void {
+        assert(diagnostic.path.len > 0);
+        assert(diagnostic.message.len > 0 and diagnostic.message.len <= message_bytes_max);
         if (sink.count == diagnostics_max) {
             sink.dropped += 1;
             return;
         }
-        const copy = sink.buffers.message_bytes[sink.message_bytes_used..][0..message.len];
-        @memcpy(copy, message);
-        sink.message_bytes_used += @intCast(message.len);
-        sink.buffers.diagnostics[sink.count] = .{
-            .path = path,
-            .code = code,
-            .place = place,
-            .message = copy,
-        };
+        const kept = &sink.buffers.diagnostics[sink.count];
+        kept.* = diagnostic;
+        kept.message = sink.copy(diagnostic.message);
+        if (kept.nearly) |*edit| {
+            assert(edit.start <= edit.end and edit.text.len <= edit_bytes_max);
+            edit.text = sink.copy(edit.text);
+        }
         sink.count += 1;
-        assert(sink.message_bytes_used <= sink.count * message_bytes_max);
+        assert(sink.message_bytes_used <= sink.count * (message_bytes_max + edit_bytes_max));
+    }
+
+    fn copy(sink: *Sink, text: []const u8) []const u8 {
+        const bytes = sink.buffers.message_bytes[sink.message_bytes_used..][0..text.len];
+        @memcpy(bytes, text);
+        sink.message_bytes_used += @intCast(text.len);
+        return bytes;
+    }
+
+    /// Whether another diagnostic is kept: only then is it worth to look for what it offers.
+    pub fn has_room(sink: *const Sink) bool {
+        return sink.count < diagnostics_max;
     }
 
     pub fn add_dropped(sink: *Sink, count: u32) void {
@@ -138,11 +167,16 @@ pub const Sink = struct {
         return sink.buffers.diagnostics[0..sink.count];
     }
 
-    /// One line each, `path:line:column: message` or `path: message`, and a last line for
-    /// those dropped.
+    /// One line each, `path:line:column: message` or `path: message`, with a note after one
+    /// that a name nearly right explains, and a last line for those dropped.
     pub fn write(sink: *const Sink, writer: *std.Io.Writer) std.Io.Writer.Error!void {
         for (sink.list()) |item| {
             try diagnostics.write_line(writer, item.path, item.place, item.message);
+            const edit = item.nearly orelse continue;
+            var buffer: [edit_bytes_max + 32]u8 = undefined;
+            const note = std.fmt.bufPrint(&buffer, "note: did you mean '{s}'?", .{edit.text}) catch
+                unreachable;
+            try diagnostics.write_line(writer, item.path, item.place, note);
         }
         try diagnostics.write_dropped(writer, story_path, sink.dropped);
     }

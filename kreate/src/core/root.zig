@@ -13,6 +13,7 @@ pub const code = @import("code.zig");
 pub const builtins = @import("builtins.zig");
 pub const languages = @import("languages.zig");
 pub const Language = languages.Language;
+pub const nearest = @import("nearest.zig");
 
 /// The opposite of an assert, as TigerBeetle and zirp write it: says that `condition` can be
 /// true and can be false, so a reader (or a fuzzer) knows both cases happen.
@@ -28,5 +29,6 @@ test {
     _ = @import("index.zig");
     _ = code;
     _ = builtins;
+    _ = nearest;
     _ = @import("languages_test.zig");
 }

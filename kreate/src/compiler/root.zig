@@ -28,6 +28,7 @@ pub const story_walk = @import("story_walk.zig");
 pub const story_templates = @import("story_templates.zig");
 pub const story_tree = @import("story_tree.zig");
 pub const story_resolve = @import("story_resolve.zig");
+pub const story_suggestions = @import("story_suggestions.zig");
 pub const story_forms = @import("story_forms.zig");
 pub const story_answers = @import("story_answers.zig");
 pub const story_routines = @import("story_routines.zig");
