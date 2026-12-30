@@ -6,6 +6,7 @@ const core = @import("core");
 pub const tokenizer = @import("tokenizer.zig");
 pub const document = @import("document.zig");
 pub const schema = @import("schema.zig");
+pub const schema_markers = @import("schema_markers.zig");
 pub const text_template_slots = @import("text_template_slots.zig");
 pub const values = @import("values.zig");
 pub const agree = @import("agree.zig").agree;
@@ -45,7 +46,7 @@ test {
     _ = @import("decode_test.zig");
     _ = @import("fuzz_test.zig");
     _ = @import("schema_tokenizer.zig");
-    _ = @import("schema_markers.zig");
+    _ = schema_markers;
     _ = @import("diagnostic.zig");
     _ = @import("samples_test.zig");
 }

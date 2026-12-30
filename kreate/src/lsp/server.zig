@@ -11,6 +11,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
+const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
 const limits = @import("limits.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
@@ -36,6 +37,7 @@ pub const Error = std.Io.Writer.Error;
 const Request = union(enum) {
     initialize: types.InitializeParams,
     shutdown,
+    @"textDocument/definition": types.Definition.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -126,7 +128,9 @@ pub const Server = struct {
         const message = Message.parseFromSliceLeaky(arena, json, options) catch |failure|
             return server.refuse_message(json, failure);
         switch (message) {
-            .request => |request| try server.answer(arena, request.id, &request.params),
+            .request => |request| {
+                try server.answer(arena, request.id, &request.params, now);
+            },
             .notification => |notification| try server.take(&notification.params, now),
             // The server asks the editor nothing yet.
             .response => {},
@@ -262,7 +266,13 @@ pub const Server = struct {
         try server.log.flush();
     }
 
-    fn answer(server: *Server, arena: Allocator, id: Id, request: *const Request) Error!void {
+    fn answer(
+        server: *Server,
+        arena: Allocator,
+        id: Id,
+        request: *const Request,
+        now: Timestamp,
+    ) Error!void {
         switch (server.phase) {
             .started => if (request.* != .initialize) {
                 return server.refuse(id, code_not_initialized, "'initialize' comes first");
@@ -284,8 +294,41 @@ pub const Server = struct {
                 try server.respond(arena, id, "shutdown", null);
                 server.phase = .shut_down;
             },
+            .@"textDocument/definition" => |*params| {
+                const location = try server.define(params, now);
+                const result: ?types.Definition.Result = if (location) |found|
+                    .{ .definition = .{ .location = found } }
+                else
+                    null;
+                try server.respond(arena, id, "textDocument/definition", result);
+            },
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
+    }
+
+    fn define(
+        server: *Server,
+        params: *const types.Definition.Params,
+        now: Timestamp,
+    ) Error!?types.Location {
+        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+            return null;
+        return definitions.find(server, index, slot, params.position) catch |failure| {
+            switch (failure) {
+                error.OutOfMemory => try server.say("no memory to find a definition", .{}),
+            }
+            return null;
+        };
+    }
+
+    /// The slot of the open file `uri`, and its story, which counts as used by this. One that
+    /// was closed is opened again, and answers once it is linked.
+    fn place_of(server: *Server, uri: []const u8, now: Timestamp) Error!?struct { u32, u32 } {
+        const slot = server.documents.find(uri) orelse return null;
+        if (server.stories.find(&server.documents, slot) == null) try server.touch(slot, now);
+        const index = server.stories.find(&server.documents, slot) orelse return null;
+        assert(server.stories.use(&server.documents, slot, now) == index);
+        return .{ slot, index };
     }
 
     fn respond(
@@ -328,6 +371,7 @@ pub const Server = struct {
                 .textDocumentSync = .{
                     .text_document_sync_options = .{ .openClose = true, .change = .Full },
                 },
+                .definitionProvider = .{ .bool = true },
             },
         };
     }

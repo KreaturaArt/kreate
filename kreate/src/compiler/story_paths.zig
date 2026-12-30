@@ -55,13 +55,15 @@ pub const PathEnd = struct {
 
 /// Where a path stands: a type of a data file's schema, and the shipped value there, if the
 /// path knows it.
-const Cursor = struct {
+pub const Cursor = struct {
     data_file: u32,
     type: u32,
     /// The value in the document, or `no_node` where only the type is known.
     node: u32,
     /// The marker of the field, or the root, the value stands for.
     marker: Marker = .{},
+    /// The field it is the value of, a member of the schema, or `none`.
+    member: u32 = none,
     /// The name the path reached it by, for messages.
     name: []const u8,
 };
@@ -329,13 +331,66 @@ fn keyed_map_or_report(
 /// ends, or null after the reason it can't be read.
 fn follow(context: *Context, start: Cursor, taken: u32) ?Cursor {
     assert(taken >= 1 and taken <= context.reference.names_count);
+    const cursor = walk(context, start, taken) orelse return null;
+    return if (check_reached(context, cursor)) cursor else null;
+}
+
+/// Each name of the path after `taken`, from `start`.
+fn walk(context: *Context, start: Cursor, taken: u32) ?Cursor {
     var cursor = start;
     var position = taken;
     while (position < context.reference.names_count) : (position += 1) {
         cursor = step(context, cursor, context.name(position)) orelse return null;
     }
-    return if (check_reached(context, cursor)) cursor else null;
+    return cursor;
 }
+
+/// A linked story as its paths into data are followed, for what an editor points at.
+pub const Followed = struct {
+    imported: *const Imported,
+    tree: *const Tree,
+    resolved: *const Resolved,
+    facts: []const story_forms.Facts,
+    documents: *const Documents,
+    types: []const story_types.Type,
+    /// Takes nothing, as the paths were checked.
+    sink: *Sink,
+
+    /// Where the path of unit `unit_index`'s reference `local` stands after its first
+    /// `names_count` names, the last of them a field's or a key's. Null for a path from a
+    /// variable whose type only the run knows.
+    pub fn cursor_after(
+        story: *const Followed,
+        unit_index: u32,
+        local: u32,
+        names_count: u32,
+    ) ?Cursor {
+        const tree = story.tree;
+        const file = story.imported.units[unit_index].file;
+        var context: Context = .{
+            .tree = tree,
+            .resolved = story.resolved,
+            .facts = story.facts,
+            .documents = story.documents,
+            .sink = story.sink,
+            .unit = story.imported.unit(unit_index),
+            .unit_index = unit_index,
+            .path = story.imported.listing.files[file].path,
+        };
+        const found = story.resolved.resolution(unit_index, local);
+        context.reference = context.unit.references[local];
+        assert(found.names_taken < names_count);
+        assert(names_count <= context.reference.names_count);
+        context.reference.names_count = names_count;
+        const is_variable = found.kind == .declaration and
+            tree.declarations[found.index].kind == .variable;
+        const start = if (is_variable)
+            variable_start(&context, found, story.types[found.index])
+        else
+            start_of(&context, found);
+        return walk(&context, start orelse return null, found.names_taken);
+    }
+};
 
 /// The value `name` steps into from `at`, or null after the reason it can't. An item held
 /// by `any` is stepped into through its entry.
@@ -369,6 +424,7 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
                 .type = schema.members[member].type,
                 .node = field_value(&read.document, cursor.node, name),
                 .marker = schema.members[member].marker,
+                .member = member,
                 .name = name,
             };
         },

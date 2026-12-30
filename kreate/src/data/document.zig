@@ -100,6 +100,19 @@ pub const Document = struct {
         return found.first_child;
     }
 
+    /// The field, entry or union that `index` is the one child of, or `none`.
+    pub fn holder(document: *const Document, index: u32) u32 {
+        assert(index < document.nodes.len);
+        for (document.nodes, 0..) |found, position| {
+            const holds = switch (found.tag) {
+                .field, .entry, .@"union" => found.first_child == index,
+                else => false,
+            };
+            if (holds) return @intCast(position);
+        }
+        return none;
+    }
+
     /// The value of the struct of node `index`'s field named `field_name`, or `none`.
     pub fn find_field(document: *const Document, index: u32, field_name: []const u8) u32 {
         assert(document.node(index).tag == .@"struct");

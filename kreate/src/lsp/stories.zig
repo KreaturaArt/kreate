@@ -176,7 +176,7 @@ pub const Stories = struct {
     }
 
     /// The open story of the file in `slot`.
-    fn find(stories: *const Stories, documents: *const Documents, slot: u32) ?u32 {
+    pub fn find(stories: *const Stories, documents: *const Documents, slot: u32) ?u32 {
         for (0..limits.stories_max) |index| {
             if (stories.is_open[index] and stories.holds(@intCast(index), documents, slot)) {
                 return @intCast(index);

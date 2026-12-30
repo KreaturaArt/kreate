@@ -131,7 +131,7 @@ fn string_length(rest: []const u8) u32 {
     return @intCast(rest.len);
 }
 
-fn is_word_byte(byte: u8) bool {
+pub fn is_word_byte(byte: u8) bool {
     return std.ascii.isAlphanumeric(byte) or byte == '_' or byte >= 0x80;
 }
 

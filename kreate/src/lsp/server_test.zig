@@ -9,7 +9,9 @@ const Session = @import("test_session.zig").Session;
 const initialized_utf16 =
     \\{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
 ++
-    \\"textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+    \\"textDocumentSync":{"openClose":true,"change":1},"definitionProvider":true},
+++
+    \\"serverInfo":{"name":"kreate"}}}
 ++ "\n";
 
 test "a session, from initialize to exit" {

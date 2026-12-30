@@ -2671,7 +2671,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    | Request | Where | Gives |
    |---|---|---|
-   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; the NAME of a marker | the declaration, item, key, value or schema field |
+   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; the NAME of a marker | the declaration, item, key, value or schema field; for a folder, the script named like it |
    | hover | a declaration or a reference to one | its kind and full path, and by its kind the type and starting value, the parameters, the tones or the title |
    | | an `on` line | the areas it may answer with, in their order (§8.7) |
    | | an item, in any file | its entry's data (§3.6.5) |

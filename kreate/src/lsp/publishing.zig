@@ -124,7 +124,7 @@ fn reports_of(server: *Server, index: u32, link: *const Link) Allocator.Error!Re
 }
 
 /// The URI of a story's file: the editor's own for one it has open.
-fn uri_of(server: *Server, index: u32, path: []const u8) Allocator.Error![]const u8 {
+pub fn uri_of(server: *Server, index: u32, path: []const u8) Allocator.Error![]const u8 {
     if (server.stories.slot_of(&server.documents, index, path)) |slot| {
         return server.documents.uris.get(slot);
     }

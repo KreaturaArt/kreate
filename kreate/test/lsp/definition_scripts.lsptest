@@ -1,0 +1,148 @@
+# Go to definition in scripts, over the showcase sample.
+story ../samples/story
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"definitionProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "languageId":"kreate","version":1,"text":"$text/fair/fair.krt"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/fair/fair.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":30,"character":5},"end":{"line":30,"character":14}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.gate_walk by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":43,"character":5},"end":{"line":43,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.board_read by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":81,"character":5},"end":{"line":81,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.fenn_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":155,"character":5},"end":{"line":155,"character":12}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.quarrel by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":189,"character":5},"end":{"line":189,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.ada_gate by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":220,"character":5},"end":{"line":220,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.tam_show by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":264,"character":5},"end":{"line":264,"character":14}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.coll_tent by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":300,"character":5},"end":{"line":300,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.pip_at_fair by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":319,"character":5},"end":{"line":319,"character":17}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in fair.wren_at_fair by running out: it has no 'again' cue"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/harbour/harbour.krt",
+  "diagnostics":[{"range":{"start":{"line":26,"character":5},"end":{"line":26,"character":14}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in harbour.talk_mara by running out: it has no 'again' cue"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/market/market.krt",
+  "diagnostics":[{"range":{"start":{"line":42,"character":5},"end":{"line":42,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in market.square by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":89,"character":5},"end":{"line":89,"character":13}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.standoff by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":135,"character":5},"end":{"line":135,"character":15}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.wren_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":171,"character":5},"end":{"line":171,"character":17}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.wren_herring by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":191,"character":5},"end":{"line":191,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.oskar_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":253,"character":5},"end":{"line":253,"character":16}},"severity":3,
+  "code":"runs_out","source":"kreate",
+  "message":"a run can end in market.hilde_stall by running out: it has no 'again' cue"},
+  {"range":{"start":{"line":38,"character":15},"end":{"line":38,"character":27}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine market.leave_market"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":59,"character":15},"end":{"line":59,"character":19}},
+  "severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine give"},{"range":{"start":{"line":63,"character":15},
+  "end":{"line":63,"character":19}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine take"}]}}
+
+# A step of a path: a folder, whose script stands for it, a character in it, and an option.
+> {"id":2,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":296,"character":10}}}
+< {"id":2,"result":{"uri":"$root/harbour/harbour.krt","range":{"start":{"line":0,"character":0},
+  "end":{"line":0,"character":0}}}}
+> {"id":3,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":296,"character":17}}}
+< {"id":3,"result":{"uri":"$root/harbour/pip.krt","range":{"start":{"line":27,"character":10},
+  "end":{"line":27,"character":13}}}}
+> {"id":4,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":302,"character":28}}}
+< {"id":4,"result":{"uri":"$root/harbour/pip.krt","range":{"start":{"line":47,"character":11},
+  "end":{"line":47,"character":20}}}}
+
+# A variable of another file, one of its own folder, an area, and an option of it.
+> {"id":5,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":225,"character":23}}}
+< {"id":5,"result":{"uri":"$root/story.krt","range":{"start":{"line":47,"character":4},
+  "end":{"line":47,"character":9}}}}
+> {"id":6,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":109,"character":30}}}
+< {"id":6,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":107,"character":11},
+  "end":{"line":107,"character":18}}}}
+> {"id":7,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":78,"character":31}}}
+< {"id":7,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":81,"character":5},
+  "end":{"line":81,"character":15}}}}
+> {"id":8,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":136,"character":48}}}
+< {"id":8,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":276,"character":23},
+  "end":{"line":276,"character":34}}}}
+
+# A routine, an item and a speaker.
+> {"id":9,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":49,"character":16}}}
+< {"id":9,"result":{"uri":"$root/story.krt","range":{"start":{"line":63,"character":15},
+  "end":{"line":63,"character":19}}}}
+> {"id":10,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":310,"character":39}}}
+< {"id":10,"result":{"uri":"$root/story.krt","range":{"start":{"line":53,"character":38},
+  "end":{"line":53,"character":45}}}}
+> {"id":11,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":176,"character":8}}}
+< {"id":11,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":258,"character":10},
+  "end":{"line":258,"character":14}}}}
+
+# An answered item, and its area.
+> {"id":12,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":62,"character":15}}}
+< {"id":12,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":14,"character":13},
+  "end":{"line":14,"character":23}}}}
+> {"id":13,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":62,"character":35}}}
+< {"id":13,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":64,"character":5},
+  "end":{"line":64,"character":19}}}}
+
+# A declaration is its own; an event, a word of a line and a keyword have none.
+> {"id":14,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":155,"character":8}}}
+< {"id":14,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":155,"character":5},
+  "end":{"line":155,"character":12}}}}
+> {"id":15,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":62,"character":6}}}
+< {"id":15,"result":null}
+> {"id":16,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":66,"character":22}}}
+< {"id":16,"result":null}
+> {"id":17,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/fair/fair.krt"},"position":{"line":157,"character":18}}}
+< {"id":17,"result":{"uri":"$root/fair/fair.krt","range":{"start":{"line":16,"character":4},
+  "end":{"line":16,"character":15}}}}
+
+> {"id":18,"method":"shutdown"}
+< {"id":18,"result":null}
+> {"method":"exit"}

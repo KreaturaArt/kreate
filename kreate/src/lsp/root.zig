@@ -15,6 +15,7 @@ test {
     _ = @import("budget.zig");
     _ = @import("documents.zig");
     _ = @import("inbox_test.zig");
+    _ = @import("moved.zig");
     _ = @import("open_story_test.zig");
     _ = @import("publishing_test.zig");
     _ = @import("ranges.zig");

@@ -62,7 +62,7 @@ const parts = [_]Part{
     .{
         .name = "lsp_server",
         .root = "src/lsp/root.zig",
-        .imports = &.{ "core", "compiler", "kreate" },
+        .imports = &.{ "core", "kreate_data", "compiler", "kreate" },
     },
     .{
         .name = "cli",
