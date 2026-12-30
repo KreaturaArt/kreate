@@ -11,6 +11,7 @@ const assert = std.debug.assert;
 const core = @import("core");
 const ast = @import("ast.zig");
 const parser_blocks = @import("parser_blocks.zig");
+const token_sets = @import("token_sets.zig");
 const parser_module = @import("parser.zig");
 const tokenizer = @import("tokenizer.zig");
 
@@ -244,7 +245,7 @@ fn end_word(
         const next: TokenIndex = @intCast(position);
         const tag = tree.token_tags[next];
         if (tag == .end_of_file) return null;
-        if (!parser_blocks.resumes(kind, tag) or !tree.starts_line(next)) continue;
+        if (!token_sets.resume_of(kind).contains(tag) or !tree.starts_line(next)) continue;
         return if (parser_blocks.is_end_of(tree, next, kind)) next + 1 else null;
     }
     unreachable;

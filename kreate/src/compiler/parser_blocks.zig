@@ -12,6 +12,7 @@ const line_text = @import("line_text.zig");
 const ast = @import("ast.zig");
 const parser_module = @import("parser.zig");
 const parser_rows = @import("parser_rows.zig");
+const token_sets = @import("token_sets.zig");
 const parser_declarations = @import("parser_declarations.zig");
 const Parser = parser_module.Parser;
 const ParseError = parser_module.ParseError;
@@ -132,25 +133,6 @@ pub fn open_block(
     }) catch unreachable; // `depth` is below `nesting_max`.
 }
 
-/// Whether `tag` can't stand in a block of this kind but opens what follows it, so the
-/// block lacks its `end` (or, for a routine still in its header, has no body).
-pub fn closes_unended(kind: BlockKind, tag: tokenizer.Tag) bool {
-    assert(kind != .option);
-    const declaration = switch (tag) {
-        .keyword_area, .keyword_character, .keyword_routine, .keyword_function => true,
-        .keyword_extern, .keyword_enum, .end_of_file => true,
-        else => false,
-    };
-    const actor_or_answer = tag == .keyword_actor or tag == .keyword_on;
-    return switch (kind) {
-        .character => declaration,
-        .area => declaration or actor_or_answer,
-        .cue, .ask => declaration or actor_or_answer or tag == .keyword_cue,
-        .routine, .function_table => declaration or actor_or_answer or tag == .keyword_var,
-        .option => unreachable,
-    };
-}
-
 /// The error for a block of this kind that no `end` closes.
 pub fn missing_end(kind: BlockKind) ast.Error.Tag {
     return switch (kind) {
@@ -193,12 +175,12 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
             return push_join(parser);
         },
         .keyword_end => return close_at_end(parser),
-        else => if (closes_unended(.cue, tag)) {
+        else => if (token_sets.unended_closers_of(.cue).contains(tag)) {
             parser.report_missing_end(.missing_end_cue, cue.token);
             return close_block(parser);
         },
     }
-    const row = tag == .keyword_ask or parser_rows.is_row_start(tag);
+    const row = tag == .keyword_ask or token_sets.row_start.contains(tag);
     if (row and cue.phase == .options) {
         // A row is reported and still read; an `ask` would bring its own lines with it.
         if (tag == .keyword_ask) return parser.fail(.row_after_options, token);
@@ -233,7 +215,7 @@ fn step_option(parser: *Parser, option: *Block) ParseError!void {
         },
         else => {},
     }
-    const row = tag == .keyword_ask or parser_rows.is_row_start(tag);
+    const row = tag == .keyword_ask or token_sets.row_start.contains(tag);
     if (row or tag == .keyword_else or tag == .keyword_also) return step_body_row(parser, option);
     return close_block(parser);
 }
@@ -247,7 +229,7 @@ fn step_ask(parser: *Parser, ask: *Block) ParseError!void {
         .keyword_do, .keyword_say => return open_option(parser),
         .keyword_end => return close_at_end(parser),
         .keyword_with => return parser.fail(.join_in_ask, token),
-        else => if (closes_unended(.ask, tag)) {
+        else => if (token_sets.unended_closers_of(.ask).contains(tag)) {
             parser.report_missing_end(.missing_end_ask, ask.token);
             return close_block(parser);
         },
@@ -263,7 +245,7 @@ fn step_body_row(parser: *Parser, block: *Block) ParseError!void {
         block.phase = .rows;
         return push_block(parser, .ask, .rows);
     }
-    if (parser_rows.is_row_start(tag)) {
+    if (token_sets.row_start.contains(tag)) {
         block.phase = .rows;
         return parser.push_operand(try parser_rows.parse_row(parser));
     }
@@ -359,8 +341,9 @@ fn open_option(parser: *Parser) ParseError!void {
     assert(keyword == .keyword_do or keyword == .keyword_say);
     try push_block(parser, .option, .conditions);
     const option = parser.blocks.top().?;
-    if (parser.peek() == .identifier and !parser_rows.continues_path_row(parser.peek_next())) {
-        option.name = parser.consume();
+    if (parser.peek() == .identifier) {
+        const is_path = token_sets.path_row_continues.contains(parser.peek_next());
+        if (!is_path) option.name = parser.consume();
     }
     if (parser.peek() == .keyword_once or parser.peek() == .keyword_again) {
         option.word = parser.consume();
@@ -411,47 +394,18 @@ fn push_refusal(parser: *Parser) ParseError!void {
     parser.push_operand(try parser.add_node(.refusal, keyword, .{ .lhs = rows, .rhs = none }));
 }
 
-/// After a syntax error: skips to the next line whose first token starts a line of the
-/// block on top (`resumes`), or, outside every block, a declaration. It reads at least one
-/// token when the failed step read none, so the parse goes on.
+/// After a syntax error: skips to the next line whose first token starts a line of the block
+/// on top (`token_sets.resume_of`), or, outside every block, a declaration. It reads at least
+/// one token when the failed step read none, so the parse goes on.
 pub fn recover(parser: *Parser, start: TokenIndex) void {
     assert(parser.frames.is_empty() and parser.arguments_open == 0);
     if (parser.token_index == start and parser.peek() != .end_of_file) {
         parser.token_index += 1;
     }
     const kind: ?BlockKind = if (parser.blocks.top()) |block| block.kind else null;
+    const resumed = token_sets.resume_of(kind);
     const tree = parser.tree();
     while (parser.peek() != .end_of_file) : (parser.token_index += 1) {
-        const tag = parser.peek();
-        if (resumes(kind, tag) and tree.starts_line(parser.token_index)) return;
+        if (resumed.contains(parser.peek()) and tree.starts_line(parser.token_index)) return;
     }
-}
-
-/// The first tokens of a line of a block of this kind, or of the file, where `recover`
-/// resumes: a declaration always starts one, since it ends an unclosed block (§15), and
-/// `end` one in a block.
-pub fn resumes(kind: ?BlockKind, tag: tokenizer.Tag) bool {
-    if (starts_declaration(tag)) return true;
-    const block = kind orelse return false;
-    if (tag == .keyword_end) return true;
-    return switch (block) {
-        .area => tag == .keyword_cue,
-        .character => tag == .keyword_cue,
-        .function_table => tag == .keyword_if or tag == .keyword_else,
-        .cue, .option, .ask, .routine => parser_rows.is_row_start(tag) or switch (tag) {
-            .keyword_ask, .keyword_needs, .keyword_wants, .keyword_do, .keyword_say => true,
-            .keyword_with, .keyword_cue => true,
-            else => false,
-        },
-    };
-}
-
-/// The keywords that start a declaration at the file's level (§15).
-pub fn starts_declaration(tag: tokenizer.Tag) bool {
-    return switch (tag) {
-        .keyword_var, .keyword_enum, .keyword_function, .keyword_extern => true,
-        .keyword_routine, .keyword_area, .keyword_character, .keyword_actor => true,
-        .keyword_on => true,
-        else => false,
-    };
 }

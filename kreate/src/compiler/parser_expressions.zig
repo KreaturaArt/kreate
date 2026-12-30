@@ -52,6 +52,14 @@ const binary_by_token: [token_tag_count]?Node.Tag = by_token: {
     break :by_token table;
 };
 
+/// The tokens that write a binary operator. None starts a line, so an expression ends at the
+/// line after it (token_sets.zig checks it).
+pub const binary_tokens: tokenizer.TagSet = tokens: {
+    var tokens: tokenizer.TagSet = .empty;
+    for (binary_operators) |operator| tokens.insert(operator[0]);
+    break :tokens tokens;
+};
+
 /// How tightly each operator node binds, from the table and the two prefix operators.
 const binding_by_node: [node_tag_count]?Binding = by_node: {
     var table: [node_tag_count]?Binding = @splat(null);
@@ -87,7 +95,7 @@ const comparison: u8 = @backingInt(Binding.comparison);
 
 fn binary_tag(tag: tokenizer.Tag) ?Node.Tag {
     const node = binary_by_token[@backingInt(tag)] orelse return null;
-    assert(node.is_binary());
+    assert(node.is_binary() and binary_tokens.contains(tag));
     return node;
 }
 

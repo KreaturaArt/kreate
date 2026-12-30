@@ -19,7 +19,7 @@ const Node = ast.Node;
 const NodeIndex = ast.NodeIndex;
 const none = ast.none;
 
-/// A row of a body, at a token for which `is_row_start` holds.
+/// A row of a body, at a token of `token_sets.row_start`.
 pub fn parse_row(parser: *Parser) ParseError!NodeIndex {
     const token = parser.token_index;
     switch (parser.peek()) {
@@ -310,21 +310,4 @@ pub fn parse_branch_rows(parser: *Parser) ParseError!ast.ExtraIndex {
     const list = try parser.add_list(parser.buffers.scratch[base..parser.scratch_count]);
     parser.scratch_count = base;
     return list;
-}
-
-/// The first tokens of a row (§5.9); `ask` opens a block instead.
-pub fn is_row_start(tag: tokenizer.Tag) bool {
-    return switch (tag) {
-        .prose, .tag, .note, .identifier, .builtin => true,
-        .keyword_go, .keyword_finish, .keyword_if => true,
-        else => false,
-    };
-}
-
-/// After an IDENT, the tokens that continue a path row, so the IDENT isn't an option's name.
-pub fn continues_path_row(tag: tokenizer.Tag) bool {
-    return switch (tag) {
-        .equal, .plus, .minus, .paren_left, .colon, .dot_name => true,
-        else => false,
-    };
 }

@@ -87,7 +87,7 @@ pub const Tag = enum(u8) {
     end_of_file,
 
     pub fn is_line_token(tag: Tag) bool {
-        return tag == .prose or tag == .prompt or tag == .tag or tag == .note;
+        return line_tokens.contains(tag);
     }
 
     /// The keyword's word, or null for any other tag.
@@ -97,6 +97,12 @@ pub const Tag = enum(u8) {
         return name["keyword_".len..];
     }
 };
+
+/// A set of tokens; those the parser decides by are in token_sets.zig.
+pub const TagSet = std.EnumSet(Tag);
+
+/// The tokens that run to the end of their line.
+pub const line_tokens: TagSet = .initMany(&.{ .prose, .prompt, .tag, .note });
 
 pub const Token = struct {
     tag: Tag,

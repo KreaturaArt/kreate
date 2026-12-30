@@ -95,6 +95,7 @@ test {
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");
+    _ = @import("token_sets_test.zig");
     _ = @import("node_tokens_test.zig");
     _ = @import("parser_rows_test.zig");
     _ = @import("parser_declarations_test.zig");

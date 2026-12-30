@@ -12,6 +12,7 @@ const ast = @import("ast.zig");
 const parser_module = @import("parser.zig");
 const parser_rows = @import("parser_rows.zig");
 const parser_blocks = @import("parser_blocks.zig");
+const token_sets = @import("token_sets.zig");
 const Parser = parser_module.Parser;
 const ParseError = parser_module.ParseError;
 const Block = parser_module.Block;
@@ -175,7 +176,7 @@ pub fn step_table(parser: *Parser, table: *Block) ParseError!void {
             if (table.phase != .rows) parser.report(.expected_else_arm, token);
             return parser_blocks.close_at_end(parser);
         },
-        else => if (parser_blocks.closes_unended(.function_table, tag)) {
+        else => if (token_sets.unended_closers_of(.function_table).contains(tag)) {
             parser.report_missing_end(.missing_end_function, table.token);
             return parser_blocks.close_block(parser);
         },
@@ -286,10 +287,10 @@ pub fn step_routine(parser: *Parser, routine: *Block) ParseError!void {
             parser.report(.empty_routine_body, token);
             return parser_blocks.close_at_end(parser);
         }
-        if (!parser_rows.is_row_start(tag)) return parser_blocks.close_block(parser);
+        if (!token_sets.row_start.contains(tag)) return parser_blocks.close_block(parser);
         routine.phase = .rows;
     }
-    if (parser_rows.is_row_start(tag)) {
+    if (token_sets.row_start.contains(tag)) {
         return parser.push_operand(try parser_rows.parse_row(parser));
     }
     switch (tag) {
@@ -300,7 +301,7 @@ pub fn step_routine(parser: *Parser, routine: *Block) ParseError!void {
             return parser_blocks.push_block(parser, .ask, .rows);
         },
         .keyword_else, .keyword_also => return parser.fail(.continuation_without_group, token),
-        else => if (parser_blocks.closes_unended(.routine, tag)) {
+        else => if (token_sets.unended_closers_of(.routine).contains(tag)) {
             parser.report_missing_end(.missing_end_routine, routine.token);
             return parser_blocks.close_block(parser);
         },
@@ -334,7 +335,7 @@ pub fn step_area(parser: *Parser, area: *Block) ParseError!void {
             return parser_blocks.open_cue(parser);
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
-        else => if (parser_blocks.closes_unended(.area, tag)) {
+        else => if (token_sets.unended_closers_of(.area).contains(tag)) {
             parser.report_missing_end(.missing_end_area, area.token);
             return parser_blocks.close_block(parser);
         },
@@ -383,7 +384,7 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
             return parser_blocks.open_cue(parser);
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
-        else => if (parser_blocks.closes_unended(.character, tag)) {
+        else => if (token_sets.unended_closers_of(.character).contains(tag)) {
             parser.report_missing_end(.missing_end_character, character.token);
             return parser_blocks.close_block(parser);
         },
