@@ -95,7 +95,9 @@ of Ziggy, which is MIT licensed.
   grammar and schema rule. For example, stock Ziggy rejects a plain `//` comment in a schema and
   accepts a nested type that nothing uses.
 - The `ziggy` binary that tree-sitter-kreate's `check-data` runs is this version.
-- kreate's language server forwards plain Ziggy requests to this one (§11.5).
+- kreate's language server hands what is Ziggy's on to `ziggy lsp` (§11.5.6), and is tested with
+  this version. It crashes on a completion between a map's entries, which kreate doesn't ask for,
+  and on some in a document with a syntax error, after which kreate starts it again.
 
 ## fino
 

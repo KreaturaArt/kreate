@@ -4,8 +4,9 @@ story ../samples/story
 > {"id":1,"method":"initialize","params":{"capabilities":{"textDocument":{
   "hover":{"contentFormat":["markdown","plaintext"]}}}}}
 < {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
-  "textDocumentSync":{"openClose":true,"change":1},"hoverProvider":true,
-  "definitionProvider":true},"serverInfo":{"name":"kreate"}}}
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+  "definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",

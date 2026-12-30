@@ -1,5 +1,7 @@
 [tools]
 zig = "0.17.1"
+# Its language server, which kreate's asks: a test runs it, and is skipped without it.
+"github:kristoff-it/ziggy" = "0.3.0"
 
 [tasks.build]
 description = "Build the kreate command"

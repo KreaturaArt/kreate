@@ -1,0 +1,176 @@
+# A Ziggy file in no open story has the errors of Ziggy's server alone.
+file one/story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file two/story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file three/story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file four/story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file five/story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file one/cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: bytes,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+  "definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/tool.ziggy",
+  "languageId":"ziggy","version":1,"text":".{ .a = 1 }\n"}}}
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
+  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
+ziggy< {"method":"initialized","params":{}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/tool.ziggy",
+  "languageId":"ziggy","version":1,"text":".{ .a = 1 }\n"}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy",
+  "diagnostics":[{"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},
+  "severity":1,"message":"unknown field"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},
+  "severity":1,"source":"ziggy","message":"unknown field"}]}}
+wait 150
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy",
+  "diagnostics":[{"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},
+  "severity":1,"message":"unknown field"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},
+  "severity":1,"source":"ziggy","message":"unknown field"}]}}
+
+# A story takes the file over, and its list with it.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"a data file has its schema beside it: 'NAME.ziggy-schema'"},
+  {"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},"severity":1,
+  "source":"ziggy","message":"unknown field"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"a data file has its schema beside it: 'NAME.ziggy-schema'"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy",
+  "diagnostics":[{"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},
+  "severity":1,"message":"unknown field"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"a data file has its schema beside it: 'NAME.ziggy-schema'"},
+  {"range":{"start":{"line":0,"character":3},"end":{"line":0,"character":5}},"severity":1,
+  "source":"ziggy","message":"unknown field"}]}}
+> {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/tool.ziggy"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"a data file has its schema beside it: 'NAME.ziggy-schema'"}]}}
+ziggy< {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/tool.ziggy"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/tool.ziggy","diagnostics":[]}}
+
+# A story that closes, being one too many, leaves the file without one.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/one/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hal\",\n    },\n}\n"}}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/one/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hal\",\n    },\n}\n"}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
+  "message":"wrong type"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/two/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/three/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/four/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+wait 150
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/five/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+open $root/four/ $root/five/ $root/two/ $root/three/
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":1,
+  "diagnostics":[]}}
+
+# It is opened again with the next change.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/one/cards.ziggy",
+  "version":2},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":2,
+  "uri":"$root/one/cards.ziggy"},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

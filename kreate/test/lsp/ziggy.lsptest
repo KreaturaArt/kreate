@@ -1,0 +1,202 @@
+# What is Ziggy's goes to its own server, and both servers' errors stand in one list.
+file story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: bytes,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+file cards.ziggy
+| {
+|     "moth": .{
+|         .title = "Moth",
+|         .scene = "hall",
+|     },
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+  "definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+# Its server starts with the first Ziggy file, and gets what waited for it.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+> {"id":2,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+wait 150
+ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
+  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
+ziggy< {"method":"initialized","params":{}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+ziggy< {"id":2,"method":"textDocument/formatting",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"options":{"tabSize":4,"insertSpaces":true}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[]}}
+ziggy> {"id":2,"result":[{"range":{"start":{"line":0,"character":0},"end":{"line":6,"character":0}},
+  "newText":"{ }\n"}]}
+< {"id":2,"result":[{"range":{"start":{"line":0,"character":0},"end":{"line":6,"character":0}},
+  "newText":"{ }\n"}]}
+
+# An error of the schema and one of a marker in one list.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":2},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hal\",\n    },\n}\n"}]}}
+ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":2,
+  "uri":"$root/cards.ziggy"},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hal\",\n    },\n}\n"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
+  "message":"wrong type"}]}}
+
+# Two for one line, and a hint, which isn't an error.
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"},{"range":{"start":{"line":3,"character":17},"end":{"line":3,
+  "character":22}},"severity":1,"message":"no such area"},{"range":{"start":{"line":3,
+  "character":8},"end":{"line":3,"character":14}},"severity":3,"message":"field style"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
+  "message":"wrong type"},{"range":{"start":{"line":3,"character":8},"end":{"line":3,
+  "character":14}},"severity":3,"source":"ziggy","message":"field style"}]}}
+
+# The same again is no news.
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"},{"range":{"start":{"line":3,"character":17},"end":{"line":3,
+  "character":22}},"severity":1,"message":"no such area"},{"range":{"start":{"line":3,
+  "character":8},"end":{"line":3,"character":14}},"severity":3,"message":"field style"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":3},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":3,
+  "uri":"$root/cards.ziggy"},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":3,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","diagnostics":[]}}
+
+# What kreate answers isn't asked twice, and what it has no answer to is asked.
+> {"id":3,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":3,"character":20}}}
+< {"id":3,"result":{"uri":"$root/story.krt","range":{"start":{"line":0,"character":5},
+  "end":{"line":0,"character":9}}}}
+> {"id":4,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":11}}}
+< {"id":4,"result":{"contents":{"kind":"plaintext","value":"title: bytes\n\nPrinted at the top."},
+  "range":{"start":{"line":2,"character":8},"end":{"line":2,"character":14}}}}
+> {"id":5,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":0}}}
+ziggy< {"id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":0}}}
+ziggy> {"id":3,"result":{"contents":{"kind":"plaintext","value":"A map of cards."}}}
+< {"id":5,"result":{"contents":{"kind":"plaintext","value":"A map of cards."}}}
+> {"id":6,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":7}}}
+ziggy< {"id":4,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":1,"character":7}}}
+ziggy> {"id":4,"error":{"code":-32603,"message":"InternalError"}}
+< {"id":6,"result":null}
+> {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":9},"context":{"triggerKind":2,"triggerCharacter":"."}}}
+ziggy< {"id":5,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":2,"character":9}}}
+ziggy> {"id":5,"result":[{"label":"scene","kind":5}]}
+< {"id":7,"result":[{"label":"scene","kind":5}]}
+
+# It would crash on a completion at a key of a map, and has none there.
+> {"id":8,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":7}}}
+< {"id":8,"result":null}
+
+# A script isn't Ziggy's.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area hall\n    cue come again\n        | Come in!\n    end cue\nend area\n"}}}
+> {"id":9,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/story.krt"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":9,"result":null}
+> {"id":10,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":9}}}
+< {"id":10,"result":null}
+wait 150
+
+# A schema that is open, and closes with a request that waits.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = {:}Card\n\nstruct Card {\n    /// Printed at the top.\n    title: bytes,\n    /// kreate: area\n    /// Played when the card is drawn.\n    scene: ?bytes,\n}\n"}}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = {:}Card\n\nstruct Card {\n    /// Printed at the top.\n    title: bytes,\n    /// kreate: area\n    /// Played when the card is drawn.\n    scene: ?bytes,\n}\n"}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "diagnostics":[{"range":{"start":{"line":4,"character":4},"end":{"line":4,"character":9}},
+  "severity":1,"message":"never used"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "version":1,"diagnostics":[{"range":{"start":{"line":4,"character":4},"end":{"line":4,
+  "character":9}},"severity":1,"source":"ziggy","message":"never used"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "version":1,"diagnostics":[{"range":{"start":{"line":4,"character":4},"end":{"line":4,
+  "character":9}},"severity":1,"source":"ziggy","message":"never used"}]}}
+> {"id":11,"method":"textDocument/formatting",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"options":{"tabSize":2,
+  "insertSpaces":true}}}
+ziggy< {"id":6,"method":"textDocument/formatting",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"options":{"tabSize":4,
+  "insertSpaces":true}}}
+> {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/cards.ziggy-schema"}}}
+< {"id":11,"result":null}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "diagnostics":[]}}
+ziggy< {"method":"textDocument/didClose",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"}}}
+ziggy> {"id":6,"result":null}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
+  "diagnostics":[{"range":{"start":{"line":4,"character":4},"end":{"line":4,"character":9}},
+  "severity":1,"message":"never used"}]}}
+wait 150
+
+# A request that waits at the end.
+> {"id":12,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+ziggy< {"id":7,"method":"textDocument/formatting",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"options":{"tabSize":4,"insertSpaces":true}}}
+> {"id":13,"method":"shutdown"}
+< {"id":12,"result":null}
+< {"id":13,"result":null}
+> {"method":"exit"}

@@ -32,6 +32,8 @@ pub const Session = struct {
         const out = &session.out.writer;
         session.server = .init(&budget, session.io, out, &session.log.writer);
         session.server.stories.watch_options.events = false;
+        // Without Ziggy's own server, unless a transcript plays it.
+        session.server.ziggy.state = .gone;
     }
 
     pub fn deinit(session: *Session) void {

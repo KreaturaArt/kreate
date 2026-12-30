@@ -1,0 +1,138 @@
+# Ziggy's server ends, and is started again: twice for each change at most.
+file story.krt
+| area hall
+|     cue come again
+|         | Come in!
+|     end cue
+| end area
+file cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: bytes,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+  "definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
+  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
+ziggy< {"method":"initialized","params":{}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"source":"ziggy","message":"wrong type"}]}}
+
+# What waits gets an empty answer, and the list stands until the next one.
+> {"id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":9}}}
+ziggy< {"id":2,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":2,"character":9}}}
+ziggy ends
+< {"id":2,"result":null}
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
+  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
+ziggy< {"method":"initialized","params":{}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":19}},
+  "severity":1,"message":"wrong type"}]}}
+
+# It isn't started a third time before something changes.
+> {"id":3,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":9}}}
+ziggy< {"id":2,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":2,"character":9}}}
+ziggy ends
+< {"id":3,"result":null}
+> {"id":4,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":9}}}
+< {"id":4,"result":null}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":2},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+
+# A request that still waits for the file to be sent has its place in the text before the change.
+> {"id":5,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":9}}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":3},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"\",\n        .scene = \"hal\",\n    },\n}\n"}]}}
+< {"id":5,"result":null}
+> {"id":6,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
+  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
+ziggy< {"method":"initialized","params":{}}
+ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":3,
+  "text":"{\n    \"moth\": .{\n        .title = \"\",\n        .scene = \"hal\",\n    },\n}\n"}}}
+ziggy< {"id":2,"method":"textDocument/formatting",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"options":{"tabSize":4,"insertSpaces":true}}}
+ziggy> {"id":2,"result":null}
+< {"id":6,"result":null}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":3,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
+  "message":"wrong type"}]}}
+
+# One that ends before it says anything is of no use.
+ziggy ends
+ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
+  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
+  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
+ziggy ends
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":3,
+  "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
+  "severity":1,"code":"unresolved_name","source":"kreate",
+  "message":"'hal' names no area: 'hal' is not declared"}]}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"'ziggy lsp' ends before it answers: Ziggy files get no formatting, no completion and fewer errors"}}
+> {"id":7,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "options":{"tabSize":2,"insertSpaces":true}}}
+< {"id":7,"result":null}
+> {"id":8,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":3,"character":11}}}
+< {"id":8,"result":null}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":4},
+  "contentChanges":[{"text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","diagnostics":[]}}
+
+> {"id":9,"method":"shutdown"}
+< {"id":9,"result":null}
+> {"method":"exit"}

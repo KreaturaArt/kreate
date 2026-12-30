@@ -17,7 +17,7 @@ fn serve(bytes: []const u8, out: *std.Io.Writer, err: *std.Io.Writer) !Status {
     var input = try folder.dir.openFile(testing.io, "input", .{});
     defer input.close(testing.io);
     const context = context_of(out, err);
-    return lsp.serve(&context, input, story_mebibytes);
+    return lsp.serve(&context, input, .{ .story_mebibytes = story_mebibytes });
 }
 
 fn context_of(out: *std.Io.Writer, err: *std.Io.Writer) Context {
@@ -86,4 +86,120 @@ test "a command line that isn't lsp's says how to use it" {
             \\
         , err.buffered());
     }
+}
+
+/// An editor at the other end of a pipe, which has `cat` between its ends: std has no pipe
+/// alone.
+const Editor = struct {
+    pipe: std.process.Child,
+    out: std.Io.Writer.Allocating,
+    err: std.Io.Writer.Allocating,
+    context: Context,
+    service: lsp.Service,
+    turns_count: u32 = 0,
+
+    /// More than the turns a test takes, each of 250 ms at most.
+    const turns_max = 1000;
+
+    fn init(editor: *Editor, ziggy: []const u8) !void {
+        const io = testing.io;
+        editor.* = .{
+            .pipe = std.process.spawn(io, .{
+                .argv = &.{"cat"},
+                .stdin = .pipe,
+                .stdout = .pipe,
+            }) catch return error.SkipZigTest,
+            .out = .init(testing.allocator),
+            .err = .init(testing.allocator),
+            .context = undefined,
+            .service = undefined,
+        };
+        editor.context = context_of(&editor.out.writer, &editor.err.writer);
+        const options: lsp.Options = .{ .story_mebibytes = story_mebibytes, .ziggy = ziggy };
+        try editor.service.init(&editor.context, editor.pipe.stdout.?, options);
+        try editor.send(
+            \\{"id":1,"method":"initialize","params":{"capabilities":{}}}
+        );
+        try editor.expect("\"id\":1,\"result\":{");
+    }
+
+    fn deinit(editor: *Editor) void {
+        editor.service.deinit();
+        editor.pipe.kill(testing.io);
+        editor.out.deinit();
+        editor.err.deinit();
+    }
+
+    /// Sends a message, which is written without its version.
+    fn send(editor: *Editor, json: []const u8) !void {
+        var buffer: [4096]u8 = undefined;
+        var writer = editor.pipe.stdin.?.writerStreaming(testing.io, &buffer);
+        const version = "{\"jsonrpc\":\"2.0\",";
+        const bytes = version.len + json.len - 1;
+        const format = "Content-Length: {d}\r\n\r\n{s}{s}";
+        try writer.interface.print(format, .{ bytes, version, json[1..] });
+        try writer.interface.flush();
+    }
+
+    /// Goes on until the server has said `text`.
+    fn expect(editor: *Editor, text: []const u8) !void {
+        while (std.mem.indexOf(u8, editor.out.written(), text) == null) {
+            editor.turns_count += 1;
+            if (editor.turns_count == turns_max) {
+                std.debug.print("the server only said\n{s}\n{s}\n", .{
+                    editor.out.written(), editor.err.written(),
+                });
+                return error.NeverSaid;
+            }
+            try editor.service.take_turn();
+        }
+        editor.out.clearRetainingCapacity();
+    }
+};
+
+const open_document =
+    \\{"method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///nowhere/a.ziggy",
+    \\"languageId":"ziggy","version":1,"text":".{.a=1,.b=2}"}}}
+;
+const format_document =
+    \\{"id":2,"method":"textDocument/formatting","params":{"textDocument":
+    \\{"uri":"file:///nowhere/a.ziggy"},"options":{"tabSize":4,"insertSpaces":true}}}
+;
+
+test "a ziggy that isn't there, or ends at once, is given up" {
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ "no-such-ziggy", "no 'ziggy' on the PATH" },
+        .{ "false", "'ziggy lsp' ends before it answers" },
+    };
+    for (cases) |case| {
+        const program, const reason = case;
+        var editor: Editor = undefined;
+        try editor.init(program);
+        defer editor.deinit();
+        try editor.send(open_document);
+        try editor.expect(reason);
+        try editor.send(format_document);
+        try editor.expect("\"id\":2,\"result\":null");
+    }
+}
+
+test "ziggy's own server formats a file, and says what is wrong with it" {
+    var probe = std.process.spawn(testing.io, .{
+        .argv = &.{ "ziggy", "version" },
+        .stdin = .ignore,
+        .stdout = .ignore,
+    }) catch return error.SkipZigTest;
+    probe.kill(testing.io);
+    var editor: Editor = undefined;
+    try editor.init("ziggy");
+    defer editor.deinit();
+    try editor.send(open_document);
+    try editor.send(format_document);
+    // As `ziggy fmt` has it.
+    try editor.expect("\"newText\":\".{ .a = 1, .b = 2 }\\n\"");
+    try editor.send(
+        \\{"method":"textDocument/didChange","params":{"textDocument":{
+        \\"uri":"file:///nowhere/a.ziggy","version":2},"contentChanges":[{"text":".{ .a = }"}]}}
+    );
+    try editor.expect("\"source\":\"ziggy\"");
 }

@@ -2664,9 +2664,12 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    (§12.5.2) as information. One with a second place, such as the declaration a name should be,
    names it.
 6. **Ziggy.** Requests that need no story go to Ziggy's own server, `ziggy lsp`, which kreate's
-   runs for the editor: formatting, a schema's fields, and the errors of Ziggy's syntax and of a
-   document against its schema. Both servers' answers come as one, with no error twice. Without
-   `ziggy` on the PATH the server says so once and goes on with its own.
+   runs for the editor, one for all stories: formatting, a schema's fields, and the errors of
+   Ziggy's syntax and of a document against its schema. Both servers' answers come as one, with no
+   error twice: where an error of kreate's starts, one of Ziggy's on the same line is left out. It
+   is asked for a hover or a definition where kreate has none. Without `ziggy` on the PATH the
+   server says so once and goes on with its own. When `ziggy lsp` ends it is started again, at most
+   twice for each change of a Ziggy file.
 7. **Requests.**
 
    | Request | Where | Gives |
@@ -2678,7 +2681,9 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | | a field, in a document or schema | the schema's `///` lines, and what its marker means |
    | | a slot in a text template, or a template marker's NAME | its type and docs; the struct with every slot |
    | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
-   | completion | a path in a script, after `.` | the names that may stand there |
+   | | a document or schema | as `ziggy fmt` writes it (rule 6) |
+   | completion | a document | its schema's fields and cases, from Ziggy's server (rule 6) |
+   | | a path in a script, after `.` | the names that may stand there |
    | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3) |
@@ -2691,7 +2696,8 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
    | | a note of the information list | the place to look at |
 
-   Completion, find references, rename, symbols and code actions aren't built yet.
+   Formatting of scripts, kreate's own completions, find references, rename, symbols and code
+   actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the
@@ -2705,7 +2711,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    share for the messages and for reading a file. Memory that isn't used costs nothing. A story
    that needs more isn't linked: the server says so once, and its files still get their syntax
    errors. `--story-memory MIB` gives the stories more, or less. A message that is too long is
-   refused, and the server goes on.
+   refused, and the server goes on. `ziggy lsp` has its own memory.
 
 ---
 

@@ -4,7 +4,8 @@
 //!
 //! A message it can't read or answer gets an error and is logged, and the server goes on; only
 //! an editor that reads no more ends it. Between messages, `tick` looks at the stories' files
-//! on the disk and links the stories that changed.
+//! on the disk and links the stories that changed. What is Ziggy's it leaves to Ziggy's own
+//! server (forwarding.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,6 +14,7 @@ const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
 const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
+const forwarding = @import("forwarding.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
@@ -28,6 +30,9 @@ const Language = documents_module.Language;
 const publishing = @import("publishing.zig");
 const Stories = @import("stories.zig").Stories;
 const Timestamp = std.Io.Timestamp;
+const ziggy_module = @import("ziggy.zig");
+const Method = ziggy_module.Method;
+const Ziggy = ziggy_module.Ziggy;
 
 const Entry = story_files.Entry;
 const Sink = compiler.story_diagnostics.Sink;
@@ -38,7 +43,9 @@ pub const Error = std.Io.Writer.Error;
 const Request = union(enum) {
     initialize: types.InitializeParams,
     shutdown,
+    @"textDocument/completion": types.completion.Params,
     @"textDocument/definition": types.Definition.Params,
+    @"textDocument/formatting": types.document_formatting.Params,
     @"textDocument/hover": types.Hover.Params,
     other: lsp.MethodWithParams,
 };
@@ -61,7 +68,7 @@ const code_request_failed: ErrorCode =
     @fromBackingInt(@backingInt(types.LSPErrorCodes.RequestFailed));
 
 /// Left-out fields are written as left out, not as `null`.
-const stringify_options: std.json.Stringify.Options = .{ .emit_null_optional_fields = false };
+pub const stringify_options: std.json.Stringify.Options = .{ .emit_null_optional_fields = false };
 
 pub const Phase = enum {
     /// Until `initialize`, which must come first.
@@ -75,12 +82,10 @@ pub const Phase = enum {
     exited_early,
 };
 
-/// Whether the editor would have a hover in Markdown rather than as plain text, its first
-/// format being the one it prefers.
-fn takes_markdown(capabilities: *const types.ClientCapabilities) bool {
-    const text_document = capabilities.textDocument orelse return false;
-    const hover = text_document.hover orelse return false;
-    for (hover.contentFormat orelse &.{}) |format| {
+/// Whether the editor would have a text in Markdown rather than plain, the first of `formats`
+/// being the one it prefers.
+fn prefers_markdown(formats: ?[]const types.MarkupKind) bool {
+    for (formats orelse &.{}) |format| {
         switch (format) {
             .markdown => return true,
             .plaintext => return false,
@@ -106,8 +111,10 @@ pub const Server = struct {
     links_count: u64 = 0,
     /// What the editor counts a line's columns in.
     encoding: lsp.offsets.Encoding = .@"utf-16",
-    /// Whether the editor shows a hover's Markdown.
+    /// Whether the editor shows Markdown in a hover, and in what it says of a completion item.
     takes_markdown: bool = false,
+    takes_markdown_items: bool = false,
+    ziggy: Ziggy,
 
     /// The server must stay where it is once it took a message, as its stories do.
     pub fn init(
@@ -125,6 +132,7 @@ pub const Server = struct {
             .refusal = budget.refusal,
             .out = out,
             .log = log,
+            .ziggy = .init(budget.ziggy),
         };
     }
 
@@ -154,6 +162,7 @@ pub const Server = struct {
             // The server asks the editor nothing yet.
             .response => {},
         }
+        try forwarding.pump(server);
     }
 
     /// Does what waits for its time: looks for files that changed on the disk, and links each
@@ -197,7 +206,7 @@ pub const Server = struct {
     }
 
     /// Goes on without the diagnostics there is no memory for.
-    fn publish(server: *Server, result: publishing.Error!void) Error!void {
+    pub fn publish(server: *Server, result: publishing.Error!void) Error!void {
         result catch |failure| switch (failure) {
             error.WriteFailed => |write_failed| return write_failed,
             error.OutOfMemory => try server.say("no memory for a story's diagnostics", .{}),
@@ -280,7 +289,7 @@ pub const Server = struct {
         };
     }
 
-    fn say(server: *Server, comptime format: []const u8, arguments: anytype) Error!void {
+    pub fn say(server: *Server, comptime format: []const u8, arguments: anytype) Error!void {
         try server.log.print("kreate lsp: " ++ format ++ "\n", arguments);
         try server.log.flush();
     }
@@ -310,23 +319,46 @@ pub const Server = struct {
                 server.phase = .running;
             },
             .shutdown => {
+                try forwarding.answer_null(server, .all);
                 try server.respond(arena, id, "shutdown", null);
                 server.phase = .shut_down;
             },
+            .@"textDocument/completion" => |*params| {
+                const uri = params.textDocument.uri;
+                try server.hand_on(id, .@"textDocument/completion", uri, params.position);
+            },
             .@"textDocument/definition" => |*params| {
-                const location = try server.define(params, now);
-                const result: ?types.Definition.Result = if (location) |found|
-                    .{ .definition = .{ .location = found } }
-                else
-                    null;
+                const uri = params.textDocument.uri;
+                const found = try server.define(params, now) orelse
+                    return server.hand_on(id, .@"textDocument/definition", uri, params.position);
+                const result: types.Definition.Result = .{ .definition = .{ .location = found } };
                 try server.respond(arena, id, "textDocument/definition", result);
             },
+            .@"textDocument/formatting" => |*params| {
+                const start: types.Position = .{ .line = 0, .character = 0 };
+                const uri = params.textDocument.uri;
+                try server.hand_on(id, .@"textDocument/formatting", uri, start);
+            },
             .@"textDocument/hover" => |*params| {
-                const result = try server.hover(params, now);
+                const uri = params.textDocument.uri;
+                const result = try server.hover(params, now) orelse
+                    return server.hand_on(id, .@"textDocument/hover", uri, params.position);
                 try server.respond(arena, id, "textDocument/hover", result);
             },
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
+    }
+
+    /// Leaves a request that kreate has no answer to to Ziggy's server, or else to an empty one.
+    fn hand_on(
+        server: *Server,
+        id: Id,
+        method: Method,
+        uri: []const u8,
+        position: types.Position,
+    ) Error!void {
+        if (forwarding.ask(server, id, method, uri, position)) return;
+        try server.respond_value(id, .null);
     }
 
     fn define(
@@ -388,6 +420,20 @@ pub const Server = struct {
         };
     }
 
+    /// Sends an answer as Ziggy's server gave it.
+    pub fn respond_value(server: *Server, id: Id, result: std.json.Value) Error!void {
+        const arena = server.request.allocator();
+        const options = stringify_options;
+        lsp.writeResponse(server.out, arena, id, std.json.Value, result, options) catch |failure| {
+            switch (failure) {
+                error.WriteFailed => |write_failed| return write_failed,
+                error.OutOfMemory => {
+                    try server.refuse(id, code_request_failed, "the answer is too long");
+                },
+            }
+        };
+    }
+
     fn initialize(
         server: *Server,
         params: *const types.InitializeParams,
@@ -398,7 +444,7 @@ pub const Server = struct {
                 if (encoding == .@"utf-8") server.encoding = .@"utf-8";
             }
         }
-        server.takes_markdown = takes_markdown(&params.capabilities);
+        server.learn_formats(&params.capabilities);
         return .{
             .serverInfo = .{ .name = "kreate" },
             .capabilities = .{
@@ -410,10 +456,23 @@ pub const Server = struct {
                 .textDocumentSync = .{
                     .text_document_sync_options = .{ .openClose = true, .change = .Full },
                 },
+                // As Ziggy's own server has it.
+                .completionProvider = .{ .triggerCharacters = &.{ ".", ":", "=" } },
                 .hoverProvider = .{ .bool = true },
                 .definitionProvider = .{ .bool = true },
+                .documentFormattingProvider = .{ .bool = true },
             },
         };
+    }
+
+    fn learn_formats(server: *Server, capabilities: *const types.ClientCapabilities) void {
+        const text_document = capabilities.textDocument orelse return;
+        if (text_document.hover) |capability| {
+            server.takes_markdown = prefers_markdown(capability.contentFormat);
+        }
+        const completion = text_document.completion orelse return;
+        const item = completion.completionItem orelse return;
+        server.takes_markdown_items = prefers_markdown(item.documentationFormat);
     }
 
     fn take(server: *Server, notification: *const Notification, now: Timestamp) Error!void {
@@ -432,9 +491,14 @@ pub const Server = struct {
                 const slot = server.documents.find(params.textDocument.uri) orelse return;
                 // The story goes on with the file as it is on the disk.
                 server.stories.mark_changed(&server.documents, slot, now);
-                server.documents.close(slot);
+                try server.close(slot);
             },
         }
+    }
+
+    fn close(server: *Server, slot: u32) Error!void {
+        try forwarding.closing(server, slot);
+        server.documents.close(slot);
     }
 
     /// Reads the open file in `slot` again, whose text changed, and says that its story did.
@@ -444,6 +508,7 @@ pub const Server = struct {
         if (stories.one_too_many(documents, slot)) |oldest| {
             try server.publish(publishing.clear(server, oldest, .all));
             stories.close(oldest);
+            try server.publish(publishing.publish_storyless(server));
         }
         const index = stories.use(documents, slot, now) orelse return;
         const story = &stories.stories[index];
@@ -468,14 +533,13 @@ pub const Server = struct {
         const language: Language = Language.of(language_id, uri) orelse {
             return server.say("'{s}' is no file of a story's: '{s}'", .{ uri, language_id });
         };
-        if (server.documents.find(uri)) |slot| {
-            server.documents.close(slot);
-        }
+        if (server.documents.find(uri)) |slot| try server.close(slot);
         const text = opened.text;
         const slot = server.documents.open(uri, language, opened.version, text) catch |failure| {
             return server.say("can't open '{s}': {t}", .{ uri, failure });
         };
         server.stories.settle(&server.documents, slot);
+        forwarding.opened(server, slot);
         try server.touch(slot, now);
     }
 
@@ -493,6 +557,7 @@ pub const Server = struct {
         switch (changes[changes.len - 1]) {
             .text_document_content_change_whole_document => |whole| {
                 server.documents.change(slot, params.textDocument.version, whole.text);
+                try forwarding.changed(server, slot);
                 try server.touch(slot, now);
             },
             .text_document_content_change_partial => {
