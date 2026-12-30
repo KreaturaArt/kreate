@@ -87,7 +87,9 @@ pub fn write_meaning(hovering: *const Hovering, meaning: names.Meaning) Writer.E
         .member => |member| {
             try hover_in_data.write_member(page, &member.schema, member.index);
         },
-        .slots => |slots| try hover_in_data.write_slots(page, &slots.schema, slots.index),
+        .data_type => |found| {
+            try hover_in_data.write_data_type(page, &found.schema, found.index);
+        },
     }
 }
 

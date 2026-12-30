@@ -30,6 +30,7 @@ const FixedBufferAllocator = std.heap.FixedBufferAllocator;
 const Id = lsp.JsonRPCMessage.ID;
 const Language = documents_module.Language;
 const publishing = @import("publishing.zig");
+const references = @import("references.zig");
 const Stories = @import("stories.zig").Stories;
 const Timestamp = std.Io.Timestamp;
 const ziggy_module = @import("ziggy.zig");
@@ -50,6 +51,7 @@ const Request = union(enum) {
     @"textDocument/definition": types.Definition.Params,
     @"textDocument/formatting": types.document_formatting.Params,
     @"textDocument/hover": types.Hover.Params,
+    @"textDocument/references": types.reference.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -316,6 +318,21 @@ pub const Server = struct {
         try server.log.flush();
     }
 
+    /// Refuses a request that may not come now.
+    fn is_out_of_turn(server: *Server, id: Id, request: *const Request) Error!bool {
+        const code, const text = switch (server.phase) {
+            .started => .{ code_not_initialized, "'initialize' comes first" },
+            .running => .{ ErrorCode.invalid_request, "'initialize' comes once" },
+            .shut_down => .{ ErrorCode.invalid_request, "only 'exit' follows 'shutdown'" },
+            .exited, .exited_early => unreachable,
+        };
+        const is_first = request.* == .initialize;
+        if (server.phase == .started and is_first) return false;
+        if (server.phase == .running and !is_first) return false;
+        try server.refuse(id, code, text);
+        return true;
+    }
+
     fn answer(
         server: *Server,
         arena: Allocator,
@@ -323,18 +340,7 @@ pub const Server = struct {
         request: *const Request,
         now: Timestamp,
     ) Error!void {
-        switch (server.phase) {
-            .started => if (request.* != .initialize) {
-                return server.refuse(id, code_not_initialized, "'initialize' comes first");
-            },
-            .running => if (request.* == .initialize) {
-                return server.refuse(id, .invalid_request, "'initialize' comes once");
-            },
-            .shut_down => {
-                return server.refuse(id, .invalid_request, "only 'exit' follows 'shutdown'");
-            },
-            .exited, .exited_early => unreachable,
-        }
+        if (try server.is_out_of_turn(id, request)) return;
         switch (request.*) {
             .initialize => |*params| {
                 try server.respond(arena, id, "initialize", server.initialize(params));
@@ -381,6 +387,15 @@ pub const Server = struct {
                 const result = try server.hover(params, now) orelse
                     return server.hand_on(id, .@"textDocument/hover", uri, params.position);
                 try server.respond(arena, id, "textDocument/hover", result);
+            },
+            .@"textDocument/references" => |*params| {
+                const found = server.refer(params, now) catch |failure| switch (failure) {
+                    error.WriteFailed => |write_failed| return write_failed,
+                    error.TooManyReferences => {
+                        return server.refuse(id, code_request_failed, "too many places to list");
+                    },
+                };
+                try server.respond(arena, id, "textDocument/references", found);
             },
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
@@ -436,6 +451,25 @@ pub const Server = struct {
         return definitions.find(server, index, slot, params.position) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory to find a definition", .{}),
+            }
+            return null;
+        };
+    }
+
+    /// Every place that names what is at a place, which only kreate knows.
+    fn refer(
+        server: *Server,
+        params: *const types.reference.Params,
+        now: Timestamp,
+    ) (Error || error{TooManyReferences})!?[]const types.Location {
+        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+            return null;
+        const has_declaration = params.context.includeDeclaration;
+        const find = references.find;
+        return find(server, index, slot, params.position, has_declaration) catch |failure| {
+            switch (failure) {
+                error.TooManyReferences => |too_many| return too_many,
+                error.OutOfMemory => try server.say("no memory to find references", .{}),
             }
             return null;
         };
@@ -538,6 +572,7 @@ pub const Server = struct {
                 },
                 .hoverProvider = .{ .bool = true },
                 .definitionProvider = .{ .bool = true },
+                .referencesProvider = .{ .bool = true },
                 .documentFormattingProvider = .{ .bool = true },
             },
         };

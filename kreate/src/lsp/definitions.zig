@@ -52,24 +52,55 @@ pub fn find(
     position: types.Position,
 ) Allocator.Error!?types.Location {
     const story, const name = name_at(server, index, slot, position) orelse return null;
-    const file, const span = declared_at(&story, name.meaning) orelse return null;
+    const declared = declared_at(&story, name.meaning) orelse return null;
+    const file = try file_of(server, index, &story, declared.file);
+    const range = file.range_of(server, declared.span) orelse return null;
+    return .{ .uri = file.uri, .range = range };
+}
+
+/// A file of a linked story, as the editor has it.
+pub const File = struct {
+    /// Its place in the listing.
+    index: u32,
+    uri: []const u8,
+    /// What it was linked from, and what it is now.
+    linked_text: []const u8,
+    text: []const u8,
+
+    /// What stands at `span` of the linked text, unless an edit took it away.
+    pub fn range_of(file: *const File, server: *const Server, span: Span) ?types.Range {
+        // The start of a file is there whatever its text is.
+        const is_start = span.end == 0;
+        const now = if (is_start) span else moved.span_in(file.linked_text, file.text, span) orelse
+            return null;
+        return ranges.range_of(file.text, now, server.encoding);
+    }
+};
+
+/// The file `file` of the open story at `index`.
+pub fn file_of(
+    server: *Server,
+    index: u32,
+    story: *const Story,
+    file: u32,
+) Allocator.Error!File {
     const linked = story.files()[file];
-    const stories = &server.stories;
-    const target_slot = stories.slot_of(&server.documents, index, linked.path);
-    const target_text = if (target_slot) |open| server.documents.text_of(open) else null;
-    const text = target_text orelse linked.bytes;
-    // The start of a file is there whatever its text is.
-    const is_start = span.end == 0;
-    const now = if (is_start) span else moved.span_in(linked.bytes, text, span) orelse return null;
+    const slot = server.stories.slot_of(&server.documents, index, linked.path);
+    const text = if (slot) |open| server.documents.text_of(open) else null;
     return .{
+        .index = file,
         .uri = try publishing.uri_of(server, index, linked.path),
-        .range = ranges.range_of(text, now, server.encoding),
+        .linked_text = linked.bytes,
+        .text = text orelse linked.bytes,
     };
 }
 
+/// Where something is declared: a file of the listing, and the bytes there.
+pub const Declared = struct { file: u32, span: Span };
+
 /// The file and the bytes where `meaning` is declared: a value in a data file, where there is
 /// one, or else its field in the schema. An event isn't declared.
-fn declared_at(story: *const Story, meaning: names.Meaning) ?struct { u32, Span } {
+pub fn declared_at(story: *const Story, meaning: names.Meaning) ?Declared {
     const tree = &story.linking.tree;
     const files = story.files();
     switch (meaning) {
@@ -82,9 +113,12 @@ fn declared_at(story: *const Story, meaning: names.Meaning) ?struct { u32, Span 
             });
             return at(story, declaration.file, start);
         },
-        .folder => |folder| return .{ folder_file(story, folder), .{ .start = 0, .end = 0 } },
+        .folder => |folder| {
+            return .{ .file = folder_file(story, folder), .span = .{ .start = 0, .end = 0 } };
+        },
         .data_file => |index| {
-            return .{ tree.data_files[index].document, .{ .start = 0, .end = 0 } };
+            const file = tree.data_files[index].document;
+            return .{ .file = file, .span = .{ .start = 0, .end = 0 } };
         },
         .answer => return null,
         .value => |value| {
@@ -101,15 +135,15 @@ fn declared_at(story: *const Story, meaning: names.Meaning) ?struct { u32, Span 
         .member => |member| {
             return at(story, member.file, member.schema.members[member.index].name_start);
         },
-        .slots => |slots| {
-            return at(story, slots.file, slots.schema.declarations[slots.index].name_start);
+        .data_type => |found| {
+            return at(story, found.file, found.schema.declarations[found.index].name_start);
         },
     }
 }
 
 /// What stands at byte `start` of a file.
-fn at(story: *const Story, file: u32, start: u32) struct { u32, Span } {
-    return .{ file, ranges.span_at(story.files()[file].bytes, start) };
+pub fn at(story: *const Story, file: u32, start: u32) Declared {
+    return .{ .file = file, .span = ranges.span_at(story.files()[file].bytes, start) };
 }
 
 /// The file that stands for a folder: the script named like it, or else its first file, or

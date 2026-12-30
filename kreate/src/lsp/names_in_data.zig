@@ -27,8 +27,7 @@ const StoryName = kreate_data.StoryName;
 const no_node = kreate_data.document.none;
 const no_type = kreate_data.schema.none;
 
-pub fn find_in_document(story: *const Story, file: u32, offset: u32) ?Name {
-    const document = read_of(story, file) orelse return null;
+pub fn find_in_document(story: *const Story, document: *const DocumentRead, offset: u32) ?Name {
     const read = document.read;
     for (read.found.list()) |name| {
         const node = read.document.node(name.node);
@@ -48,12 +47,26 @@ pub fn find_in_document(story: *const Story, file: u32, offset: u32) ?Name {
             },
         }
     }
-    const span, const member = member_at(&read, offset) orelse return null;
-    return .{ .span = span, .meaning = .{ .member = .{
-        .file = document.schema_file,
-        .schema = read.schema,
-        .index = member,
-    } } };
+    const span, const found = part_at(&read, offset) orelse return null;
+    switch (found) {
+        .member => |member| return .{ .span = span, .meaning = .{ .member = .{
+            .file = document.schema_file,
+            .schema = read.schema,
+            .index = member,
+        } } },
+        .entry => |entry| return .{
+            .span = span,
+            .meaning = .{
+                .value = .{
+                    // No path steps into a tool file.
+                    .data_file = document.data_file orelse return null,
+                    .type = entry.type,
+                    .node = read.document.value(entry.node),
+                    .name = read.document.entry_key(entry.node),
+                },
+            },
+        },
+    }
 }
 
 /// A document with its schema, whose file that is, and which of the tree's data files the two
@@ -140,8 +153,15 @@ pub fn item_named(story: *const Story, spelled: []const u8) ?u32 {
     return target.index;
 }
 
-/// The field's name or the case at `offset`, and the member of the schema it is.
-fn member_at(read: *const Read, offset: u32) ?struct { Span, u32 } {
+const Part = union(enum) {
+    /// A field's name or a case, by the member of the schema it is.
+    member: u32,
+    /// A map's key, and the type of what it is for.
+    entry: struct { node: u32, type: u32 },
+};
+
+/// The part of a document that has a name, at `offset`.
+fn part_at(read: *const Read, offset: u32) ?struct { Span, Part } {
     const document = &read.document;
     const schema = &read.schema;
     var node = Document.root;
@@ -159,13 +179,17 @@ fn member_at(read: *const Read, offset: u32) ?struct { Span, u32 } {
                     return null;
                 const name = document.node(field);
                 const span: Span = .{ .start = name.start, .end = name.end };
-                if (offset <= name.end) return .{ span, member };
+                if (offset <= name.end) return .{ span, .{ .member = member } };
                 node = document.value(field);
                 type_index = schema.members[member].type;
             },
             .map => {
                 const entry = child_at(document, node, offset) orelse return null;
-                if (offset <= document.node(entry).end) return null;
+                const key = document.node(entry);
+                if (offset <= key.end) return .{
+                    .{ .start = key.start, .end = key.end },
+                    .{ .entry = .{ .node = entry, .type = expected.child } },
+                };
                 node = document.value(entry);
                 type_index = expected.child;
             },
@@ -179,7 +203,8 @@ fn member_at(read: *const Read, offset: u32) ?struct { Span, u32 } {
                 const name = document.name(node);
                 const member = schema.find_member(expected.child, name) orelse return null;
                 const end: u32 = @intCast(found.start + 1 + name.len);
-                if (offset <= end) return .{ .{ .start = found.start, .end = end }, member };
+                const span: Span = .{ .start = found.start, .end = end };
+                if (offset <= end) return .{ span, .{ .member = member } };
                 if (found.tag == .@"enum" or schema.members[member].type == no_type) return null;
                 node = document.value(node);
                 type_index = schema.members[member].type;
@@ -206,7 +231,8 @@ fn child_at(document: *const Document, node: u32, offset: u32) ?u32 {
     unreachable;
 }
 
-pub fn find_in_schema(story: *const Story, file: u32, offset: u32) ?Name {
+/// Without its `schema`, only what the story declares there and what a marker names.
+pub fn find_in_schema(story: *const Story, file: u32, maybe: ?Schema, offset: u32) ?Name {
     const source = story.files()[file].bytes;
     const place = core.source_place.place_of(source, offset);
     const tree = &story.linking.tree;
@@ -221,14 +247,27 @@ pub fn find_in_schema(story: *const Story, file: u32, offset: u32) ?Name {
         return .{ .span = span, .meaning = .{ .declaration = @intCast(index) } };
     }
     if (find_in_marker(story, file, offset)) |name| return name;
-    const schema = schema_of(story, file) orelse return null;
+    const schema = maybe orelse return null;
     for (schema.members, 0..) |member, index| {
         if (offset < member.name_start or offset > member.name_end) continue;
         const span: Span = .{ .start = member.name_start, .end = member.name_end };
         const found: Member = .{ .file = file, .schema = schema, .index = @intCast(index) };
         return .{ .span = span, .meaning = .{ .member = found } };
     }
-    return null;
+    return find_type(&schema, file, offset);
+}
+
+/// The struct or the union whose name is at `offset`, where it is declared or as a type.
+fn find_type(schema: *const Schema, file: u32, offset: u32) ?Name {
+    const span: Span, const index = for (schema.declarations, 0..) |declaration, index| {
+        const span: Span = .{ .start = declaration.name_start, .end = declaration.name_end };
+        if (span.start <= offset and offset <= span.end) break .{ span, @as(u32, @intCast(index)) };
+    } else for (schema.types) |found| {
+        if (found.tag != .named or offset < found.start or offset > found.end) continue;
+        break .{ .{ .start = found.start, .end = found.end }, found.child };
+    } else return null;
+    const found: Member = .{ .file = file, .schema = schema.*, .index = index };
+    return .{ .span = span, .meaning = .{ .data_type = found } };
 }
 
 /// The schema `file`, read again: not every one of a story that linked is kept. Null if there
@@ -269,7 +308,7 @@ fn find_in_marker(story: *const Story, file: u32, offset: u32) ?Name {
     if (offset < span.start or offset > span.end) return null;
     const meaning: Meaning = switch (marker.kind) {
         .@"enum", .item => .{ .declaration = item_named(story, marker.name) orelse return null },
-        .template => .{ .slots = slots_of(story, file, start) orelse return null },
+        .template => .{ .data_type = slots_of(story, file, start) orelse return null },
         .none, .text, .plural, .area, .character => unreachable,
     };
     return .{ .span = span, .meaning = meaning };

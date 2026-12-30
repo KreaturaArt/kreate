@@ -1,0 +1,36 @@
+# References in files that were edited since the story linked.
+file story.krt
+| area road
+|     var steps = 0
+|     cue walk again
+|         needs steps < 3
+|         steps + 1
+|         | On.
+|     end cue
+| end area
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area road\n    var steps = 0\n    cue walk again\n        needs steps < 3\n        steps + 1\n        | On.\n    end cue\nend area\n"}}}
+wait 150
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":2},
+  "contentChanges":[{"text":"// new\narea road\n    var steps = 0\n    cue walk again\n        needs steps < 3\n        stairs + 1\n        | 𝄞 On.\n    end cue\nend area\n"}]}}
+
+# It doesn't link: what moved is at its new place, and what is gone is left out.
+> {"id":2,"method":"textDocument/references","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":2,"character":10},"context":{"includeDeclaration":true}}}
+< {"id":2,"result":[{"uri":"$root/story.krt","range":{"start":{"line":2,"character":8},
+  "end":{"line":2,"character":13}}},{"uri":"$root/story.krt","range":{"start":{"line":4,
+  "character":14},"end":{"line":4,"character":19}}}]}
+
+> {"id":3,"method":"shutdown"}
+< {"id":3,"result":null}
+> {"method":"exit"}

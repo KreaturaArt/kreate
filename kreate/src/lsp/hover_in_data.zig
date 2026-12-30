@@ -128,12 +128,12 @@ fn write_declared(page: *Page, schema: *const Schema, index: u32) Writer.Error!v
     try page.writer().print(": {s}", .{schema.type_text(type_index)});
 }
 
-/// The struct whose fields are a text template's slots.
-pub fn write_slots(page: *Page, schema: *const Schema, index: u32) Writer.Error!void {
+/// A struct with its fields, or a union with its cases.
+pub fn write_data_type(page: *Page, schema: *const Schema, index: u32) Writer.Error!void {
     const declaration = schema.declarations[index];
-    assert(declaration.kind == .@"struct" and declaration.holds_slots);
     try page.start_code(.ziggy);
-    try page.writer().print("struct {s} {{\n", .{schema.declaration_name(index)});
+    const name = schema.declaration_name(index);
+    try page.writer().print("{t} {s} {{\n", .{ declaration.kind, name });
     for (schema.members_of(index), declaration.first_member..) |_, member| {
         try page.writer().writeAll("    ");
         try write_declared(page, schema, @intCast(member));

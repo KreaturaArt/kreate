@@ -2674,12 +2674,14 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    | Request | Where | Gives |
    |---|---|---|
-   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; a slot of a text template; the NAME of a marker | the declaration, item, key, value or schema field; for a folder, the script named like it |
+   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field, any other key of a map; a slot of a text template; the NAME of a marker; in a schema a field, a case or a type | the declaration, item, key, value, or the field, case or type in the schema; for a folder, the script named like it |
    | hover | a declaration or a reference to one | it as it is written, by its full path: a variable with its starting value, a function with its parameters, an option with its title; and what its line doesn't say: a variable's type and how long it is kept, what a function gives, a character's tones, the notes of an extern routine |
    | | the `on` or the event of an `on` line | when the event is sent, and the areas it may answer with, in their order (§8.7) |
    | | an item, in any file | its entry's data (§3.6.5), the first 16 lines of it; a union's case as its schema has it |
    | | a field, in a document or schema | the schema's `///` lines, and what its marker means |
-   | | a slot in a text template, or a template marker's NAME | its type and docs; the struct with every slot |
+   | | a slot in a text template | its type and docs |
+   | | a type in a schema, or a template marker's NAME | the struct with its fields, or the union with its cases, and its docs |
+   | | any other key of a map | the type and the data of its entry |
    | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
    | | a document or schema | as `ziggy fmt` writes it (rule 6) |
    | completion | a document | its schema's fields and cases, from Ziggy's server (rule 6) |
@@ -2691,7 +2693,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3); after a kind that takes a name, the enums, or the structs for slots |
    | | a `kreate: area` or `kreate: character` string or key, a `kreate: item` value | the paths, a step at a time, the items |
    | | a text template, after `{` | its slots and the forms (§3.6.11); in a form the slots that it takes, and after an item slot's `.` the texts of its entry |
-   | find references | as go to definition | every place that names it, in scripts and in data |
+   | find references | as go to definition | every place that names it, in scripts, documents and schemas; of a field, in whatever entry |
    | rename | as go to definition | rule 8 |
    | document symbols | a script, or a keyed map's document | its declarations as a tree, even of a story that doesn't link; the map's keys |
    | workspace symbols | the open stories | the declarations whose name or path matches |
@@ -2705,7 +2707,9 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    In a document, kreate answers where a marker says what stands there, and Ziggy's server
    everywhere else. As in a script, what is typed doesn't have to parse.
 
-   Find references, rename, symbols and code actions aren't built yet.
+   A path made at run time, `@field(grammar, kind)`, names nothing that can be found.
+
+   Rename, symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the
@@ -2878,7 +2882,7 @@ error, at compile or link time where it can be known.
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
-| Language server (§11.5): open stories; a message; a hover's text; names per completion; workspace symbols per search | 4; 8 MiB; 4 KiB; 256; 256 |
+| Language server (§11.5): open stories; a message; a hover's text; names per completion; references of one name; workspace symbols per search | 4; 8 MiB; 4 KiB; 256; 65,536; 256 |
 
 ### 13.2 Compile and link errors
 

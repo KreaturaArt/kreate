@@ -28,7 +28,7 @@ file cards.ziggy
   "textDocumentSync":{"openClose":true,"change":1},
   "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
   "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+  "referencesProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 
 # Its server starts with the first Ziggy file, and gets what waited for it.
@@ -128,9 +128,9 @@ ziggy< {"id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"$r
 ziggy> {"id":3,"result":{"contents":{"kind":"plaintext","value":"A map of cards."}}}
 < {"id":5,"result":{"contents":{"kind":"plaintext","value":"A map of cards."}}}
 > {"id":6,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/cards.ziggy"},
-  "position":{"line":1,"character":7}}}
+  "position":{"line":1,"character":0}}}
 ziggy< {"id":4,"method":"textDocument/definition",
-  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":1,"character":7}}}
+  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":1,"character":0}}}
 ziggy> {"id":4,"error":{"code":-32603,"message":"InternalError"}}
 < {"id":6,"result":null}
 > {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},

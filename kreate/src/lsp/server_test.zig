@@ -15,7 +15,9 @@ const initialized_utf16 =
 ++
     \\"resolveProvider":true},"hoverProvider":true,
 ++
-    \\"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+    \\"definitionProvider":true,"referencesProvider":true,
+++
+    \\"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 ++ "\n";
 
 test "a session, from initialize to exit" {

@@ -7,7 +7,7 @@ story ../samples/cardgame-workflow
   "textDocumentSync":{"openClose":true,"change":1},
   "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
   "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+  "referencesProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/table/table.krt",
@@ -226,6 +226,20 @@ wait 150
   "value":"```ziggy\ndraws: int\n```\n\nHow many cards the player draws for spending it."},
   "range":{"start":{"line":31,"character":137},"end":{"line":31,"character":142}}}}
 
-> {"id":34,"method":"shutdown"}
-< {"id":34,"result":null}
+# A type of a schema, where it is declared and where it is used.
+> {"id":34,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":46,
+  "character":13}}}
+< {"id":34,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nunion Ability {\n    none,\n    flying,\n    burrow,\n    light_candle,\n}\n```\n\nThe core's rules, plain data: the story never reads it. A new case is a Zig\nchange, and the core's exhaustive switch refuses to build until it exists."},
+  "range":{"start":{"line":46,"character":10},"end":{"line":46,"character":17}}}}
+> {"id":35,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":24,
+  "character":16}}}
+< {"id":35,"result":{"contents":{"kind":"markdown",
+  "value":"```ziggy\nunion Ability {\n    none,\n    flying,\n    burrow,\n    light_candle,\n}\n```\n\nThe core's rules, plain data: the story never reads it. A new case is a Zig\nchange, and the core's exhaustive switch refuses to build until it exists."},
+  "range":{"start":{"line":24,"character":13},"end":{"line":24,"character":20}}}}
+
+> {"id":36,"method":"shutdown"}
+< {"id":36,"result":null}
 > {"method":"exit"}

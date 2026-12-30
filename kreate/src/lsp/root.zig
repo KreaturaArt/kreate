@@ -30,6 +30,7 @@ test {
     _ = @import("page.zig");
     _ = @import("publishing_test.zig");
     _ = @import("ranges.zig");
+    _ = @import("references_test.zig");
     _ = @import("region.zig");
     _ = @import("reports.zig");
     _ = @import("server_test.zig");

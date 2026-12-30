@@ -33,8 +33,8 @@ pub const Meaning = union(enum) {
     value: compiler.story_paths.Cursor,
     /// A field or a case that a document fills in, or a text template's slot.
     member: Member,
-    /// A struct that holds a text template's slots.
-    slots: Member,
+    /// A struct or a union of a schema, which holds a text template's slots, say.
+    data_type: Member,
 };
 
 /// An `on` line: its record in its unit's table.
@@ -87,14 +87,37 @@ pub const Story = struct {
     }
 };
 
+/// What a file holds, for the names in it: reading a Ziggy file takes longer than finding one.
+pub const Contents = union(compiler.story_files.Kind) {
+    script,
+    document: names_in_data.DocumentRead,
+    schema: ?Schema,
+};
+
+/// Null for a document that can't be read, or that has no schema.
+pub fn contents_of(story: *const Story, file: u32) ?Contents {
+    return switch (story.files()[file].kind) {
+        .script => .script,
+        .document => .{ .document = names_in_data.read_of(story, file) orelse return null },
+        .schema => .{ .schema = names_in_data.schema_of(story, file) },
+    };
+}
+
 /// The name at byte `offset` of the story's file at index `file`, whose end counts as in it.
 pub fn name_at(story: *const Story, file: u32, offset: u32) ?Name {
+    const contents = contents_of(story, file) orelse return null;
+    return name_in(story, file, &contents, offset);
+}
+
+/// As `name_at`, in a file that was read.
+pub fn name_in(story: *const Story, file: u32, contents: *const Contents, offset: u32) ?Name {
     const found = story.files()[file];
     assert(offset <= found.bytes.len);
-    const name = switch (found.kind) {
+    assert(contents.* == found.kind);
+    const name = switch (contents.*) {
         .script => names_in_script.find(story, file, offset),
-        .document => names_in_data.find_in_document(story, file, offset),
-        .schema => names_in_data.find_in_schema(story, file, offset),
+        .document => |*document| names_in_data.find_in_document(story, document, offset),
+        .schema => |schema| names_in_data.find_in_schema(story, file, schema, offset),
     } orelse return null;
     assert(name.span.start <= offset and offset <= name.span.end);
     assert(name.span.end <= found.bytes.len);

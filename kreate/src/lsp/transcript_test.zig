@@ -54,7 +54,8 @@ const start =
     \\  "textDocumentSync":{"openClose":true,"change":1},
     \\  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
     \\  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-    \\  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+    \\  "referencesProvider":true,"documentFormattingProvider":true},
+    \\  "serverInfo":{"name":"kreate"}}}
     \\
 ;
 
@@ -65,7 +66,7 @@ test "a wrong expectation fails, with what was expected and what came" {
                 \\> {"id":2,"method":"shutdown"}
                 \\< {"id":3,"result":null}
             ,
-            \\t:8: expected
+            \\t:9: expected
             \\  {"id":3,"result":null}
             \\but the server sent
             \\  {"id":2,"result":null}
@@ -76,7 +77,7 @@ test "a wrong expectation fails, with what was expected and what came" {
                 \\> {"id":2,"method":"shutdown"}
                 \\> {"method":"exit"}
             ,
-            \\t:8: before this the server also sent
+            \\t:9: before this the server also sent
             \\  {"id":2,"result":null}
             \\
         },
@@ -84,7 +85,7 @@ test "a wrong expectation fails, with what was expected and what came" {
             start ++
                 \\> {"id":2,"method":"shutdown"}
             ,
-            \\t:7: before this the server also sent
+            \\t:8: before this the server also sent
             \\  {"id":2,"result":null}
             \\
         },
@@ -93,7 +94,7 @@ test "a wrong expectation fails, with what was expected and what came" {
                 \\> {"method":"initialized","params":{}}
                 \\< {"id":"$root"}
             ,
-            "t:8: the server sent nothing instead of\n  {\"id\":\"file:///",
+            "t:9: the server sent nothing instead of\n  {\"id\":\"file:///",
         },
         .{
             start ++
@@ -101,7 +102,7 @@ test "a wrong expectation fails, with what was expected and what came" {
                 \\<< {"id":2,"result":null}
                 \\<< {"id":3,"result":null}
             ,
-            "t:9: expected\n  {\"id\":3,\"result\":null}\namong\n  \n",
+            "t:10: expected\n  {\"id\":3,\"result\":null}\namong\n  \n",
         },
     };
     for (cases) |case| try expect_failure(case[0], case[1]);
