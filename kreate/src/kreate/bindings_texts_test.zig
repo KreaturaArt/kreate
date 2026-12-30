@@ -65,6 +65,8 @@ const files = [_]Entry{
     .{ .path = "menu.ziggy", .bytes = ".top = .{ .gold = \"{amount} gold\" }, .size = 1\n" },
     .{ .path = "menu.ziggy-schema", .bytes = menu_schema },
     .{ .path = "story.krt", .bytes = "" },
+    .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"en\", \"de\", \"ja\"] }\n" },
+    .{ .path = "story.ziggy-schema", .bytes = compiler.story_templates.manifest.schema },
 };
 
 const CardKind = enum { owl, fox };
@@ -91,9 +93,15 @@ const Menu = struct {
     };
 };
 
+/// The packs, which a test makes: a build embeds them.
+const packs = struct {
+    pub var de: []const u8 = "";
+};
+
 /// The bindings, whose cards' slots are `CardText`.
 fn names_with(comptime CardText: type) bindings.Names {
     return .{
+        .language = enum { en, de, ja },
         .enums = &.{.{ .name = "CardKind", .type = CardKind }},
         .level = enum {},
         .actor = union(enum) { character: enum {}, prop: enum {} },
@@ -123,6 +131,11 @@ fn names_with(comptime CardText: type) bindings.Names {
 
 const names = names_with(Card.CardText);
 const Texts = bindings.Texts(names);
+const translated_names = translated: {
+    var own = names;
+    own.packs = packs;
+    break :translated own;
+};
 
 /// Renders both cards and the menu's gold by the bindings' names and by their paths.
 fn expect_renders(texts: *const Texts, owl_expected: []const u8) !void {
@@ -176,6 +189,43 @@ test "a core renders the templates typed, with no story and by a playing one's t
     try bound.init(&core, linked, try arena.alignedAlloc(u8, alignment, bytes));
     const own = bound.texts();
     try expect_renders(&own, shown);
+}
+
+test "typed texts in a language of the bindings, and of the source's again" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var fixture: compiler.pack_testing.Fixture = try .init_files(arena, &files);
+    try fixture.translate("de", &.{
+        .{ "Owl", &.{"Eule"} },
+        .{ "Summon {summons.name}.", &.{"Ruft {summons.name}."} },
+    });
+    packs.de = try fixture.pack_bytes("de");
+    var texts: bindings.Texts(translated_names) = try .init(fixture.linked);
+    const bytes: usize = @intCast(texts.language_memory_bytes());
+    const memory = try arena.alignedAlloc(u8, alignment, bytes);
+    const slots: Card.CardText = .{
+        .damage = 6,
+        .weight = null,
+        .burns = true,
+        .player = "Wren",
+        .summons = .owl,
+    };
+    var rendered: Rendered = .{};
+    try texts.set_language(.de, memory);
+    try texts.render(.cards, .fox, .rules, slots, &rendered);
+    try testing.expectEqualStrings("Ruft Eule.", rendered.text());
+    try texts.set_language(.en, &.{});
+    try texts.render(.cards, .fox, .rules, slots, &rendered);
+    try testing.expectEqualStrings("Summon Owl.", rendered.text());
+    try testing.expectError(error.PackMissing, texts.set_language(.ja, memory));
+
+    // A damaged pack leaves the texts in the source language.
+    try texts.set_language(.de, memory);
+    packs.de = packs.de[0 .. packs.de.len - 1];
+    try testing.expect(std.meta.isError(texts.set_language(.de, memory)));
+    try texts.render(.cards, .fox, .rules, slots, &rendered);
+    try testing.expectEqualStrings("Summon Owl.", rendered.text());
 }
 
 test "a story whose template has other slots than the bindings is refused" {

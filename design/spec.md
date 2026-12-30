@@ -2339,8 +2339,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    .name)` reads `get_value("cards.lantern_moth.name")`), typed renders of text templates
    (`texts.render(.cards, .owl, .rules, .{ .damage = 6, .draws = 2, .summons = null },
    &rendered)`, its slots the struct's generated type, `story.data.cards.Card.CardText`, and its
-   language a `Language` as for the story; `story.Texts.init(linked)` gives the texts with no
-   story running, a `Bound`'s `texts()` its own, and `texts.named` renders by path what is no
+   language a `Language` as for the story, `texts.set_language(.de, memory)`, whose pack is loaded
+   into the caller's memory, `language_memory_bytes()` long; `story.Texts.init(linked)` gives the
+   texts with no story running, a `Bound`'s `texts()` its own, and `texts.named` renders by path what is no
    top-level entry's), and a `Host` interface with one
    function per extern
    routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
