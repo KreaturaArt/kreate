@@ -224,10 +224,14 @@ fn cabin_files(arena: Allocator) ![]kreate.File {
     return files;
 }
 
-/// A story that a dev build linked, and its packs.
-const Dev = struct { linked: *const kreate.Linked, packs: Bound.Packs };
+/// A story that a dev build linked, and the packs of its bindings `B`.
+pub fn DevOf(comptime B: type) type {
+    return struct { linked: *const kreate.Linked, packs: B.Packs };
+}
 
-fn make_dev(arena: Allocator, files: []const kreate.File) !Dev {
+/// Links `files` and makes the pack of each language after the source's.
+pub fn make_dev_of(comptime B: type, arena: Allocator, files: []const kreate.File) !DevOf(B) {
+    std.debug.assert(files.len > 0);
     var needed: u64 = kreate.link_memory_bytes_before_link(files);
     const linking = for (0..2) |_| {
         const memory = try arena.alignedAlloc(u8, alignment, @intCast(needed));
@@ -235,9 +239,17 @@ fn make_dev(arena: Allocator, files: []const kreate.File) !Dev {
     } else return error.TestUnexpectedResult;
     const maker = try arena.create(kreate.Packs);
     try maker.init(testing.allocator, arena, files, &linking);
-    var packs: Bound.Packs = .initFill(null);
-    packs.set(.de, try maker.pack_bytes("de"));
+    var packs: B.Packs = .initFill(null);
+    for (std.enums.values(B.Packs.Key)[1..]) |language| {
+        packs.set(language, try maker.pack_bytes(@tagName(language)));
+    }
     return .{ .linked = linking.linked.?, .packs = packs };
+}
+
+const Dev = DevOf(Bound);
+
+fn make_dev(arena: Allocator, files: []const kreate.File) !Dev {
+    return make_dev_of(Bound, arena, files);
 }
 
 fn reload(arena: Allocator, bound: *Bound, dev: *const Dev) !kreate.Story.Reloaded {
