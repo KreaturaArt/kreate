@@ -1,0 +1,116 @@
+# What the link checks beside the names refuses a rename too (spec §11.5.8): such names are
+# renamed by hand.
+file story.krt
+| character kit
+|     | Kit
+| end character
+|
+| on happen(.sold): pier
+|
+| area pier
+|     var price = 0
+|     cue look again
+|         kit: (dry) | Yes, {price}.
+|         # mood: dim
+|         | The sea.
+|     end cue
+| end area
+file cast.ziggy-schema
+| /// kreate: character
+| /// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks
+| /// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists
+| /// own it; the Godot plugin reads it, and the linker checks the scripts' tones
+| /// against it.
+| $ = {:}Member
+|
+| /// One character's presentation.
+| struct Member {
+|     /// The portrait the dialog box shows, as a res:// path.
+|     portrait: ?bytes,
+|     /// The colour of the character's bubble and name, as "#rrggbb".
+|     color: ?bytes,
+|     /// The voice setting the game plays the character's lines with.
+|     voice: ?bytes,
+|     /// The tones the scripts may give the character; each names an animation of
+|     /// the character's AnimationPlayer.
+|     tones: []bytes,
+| }
+file cast.ziggy
+| {
+|     "kit": .{ .tones = ["dry"] },
+| }
+file tags.ziggy-schema
+| $ = Tags
+|
+| struct Tags {
+|     mood: Mood,
+|     sound: bytes,
+|
+|     union Mood { warm, dim }
+| }
+file game.ziggy-schema
+| $ = Game
+|
+| struct Game {
+|     /// kreate: enum
+|     union Moment { sold: Sold }
+|     struct Sold { price: int }
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"character kit\n    | Kit\nend character\n\non happen(.sold): pier\n\narea pier\n    var price = 0\n    cue look again\n        kit: (dry) | Yes, {price}.\n        # mood: dim\n        | The sea.\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cast.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"/// kreate: character\n/// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks\n/// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists\n/// own it; the Godot plugin reads it, and the linker checks the scripts' tones\n/// against it.\n$ = {:}Member\n\n/// One character's presentation.\nstruct Member {\n    /// The portrait the dialog box shows, as a res:// path.\n    portrait: ?bytes,\n    /// The colour of the character's bubble and name, as \"#rrggbb\".\n    color: ?bytes,\n    /// The voice setting the game plays the character's lines with.\n    voice: ?bytes,\n    /// The tones the scripts may give the character; each names an animation of\n    /// the character's AnimationPlayer.\n    tones: []bytes,\n}\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/tags.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Tags\n\nstruct Tags {\n    mood: Mood,\n    sound: bytes,\n\n    union Mood { warm, dim }\n}\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/game.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Game\n\nstruct Game {\n    /// kreate: enum\n    union Moment { sold: Sold }\n    struct Sold { price: int }\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":13}},
+  "severity":3,"code":"offstage","source":"kreate",
+  "message":"the character kit has no actor: it is offstage"}]}}
+
+# A field that the schema of a tool file must have.
+> {"id":2,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/cast.ziggy-schema"},
+  "position":{"line":17,"character":6},"newName":"moods"}}
+< {"id":2,"error":{"code":-32803,
+  "message":"with the name 'moods' the story doesn't link: cast.ziggy-schema:9:8: 'tones' is missing: kreate's template has it"}}
+
+# A tag's key that the script uses, and one that it doesn't.
+> {"id":3,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/tags.ziggy-schema"},
+  "position":{"line":3,"character":6},"newName":"light"}}
+< {"id":3,"error":{"code":-32803,
+  "message":"with the name 'light' the story doesn't link: story.krt:11:9: 'mood' is no tag key of tags.ziggy-schema"}}
+> {"id":4,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/tags.ziggy-schema"},
+  "position":{"line":4,"character":6},"newName":"noise"}}
+< {"id":4,"result":{"changes":{"$root/tags.ziggy-schema":[{"range":{"start":{"line":4,
+  "character":4},"end":{"line":4,"character":9}},"newText":"noise"}]}}}
+
+# A setting of an event, for which its area has a variable; and that variable.
+> {"id":5,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/game.ziggy-schema"},
+  "position":{"line":5,"character":21},"newName":"cost"}}
+< {"id":5,"error":{"code":-32803,
+  "message":"with the name 'cost' the story doesn't link: story.krt:5:19: '.sold' carries 'cost': the area 'pier' declares no such variable"}}
+> {"id":6,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":7,"character":11},"newName":"cost"}}
+< {"id":6,"error":{"code":-32803,
+  "message":"with the name 'cost' the story doesn't link: story.krt:5:19: '.sold' carries 'price': the area 'pier' declares no such variable"}}
+
+> {"id":7,"method":"shutdown"}
+< {"id":7,"result":null}
+> {"method":"exit"}

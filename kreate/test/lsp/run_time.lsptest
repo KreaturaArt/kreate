@@ -1,0 +1,101 @@
+# A path made at run time names nothing that can be found, and a long entry shows its first lines
+# (spec §11.5.7).
+file story.krt
+| function relic_name(relic) = @field(relics, relic, "name")
+|
+| area shrine
+|     var relic = .bell
+|     cue look
+|         | The {relic_name(relic)}, as {relics.bell.name}.
+|     end cue
+| end area
+file relics.ziggy-schema
+| /// kreate: enum Relic
+| $ = {:}Relic
+|
+| struct Relic {
+|     /// kreate: text
+|     name: bytes,
+|     notes: []bytes,
+| }
+file relics.ziggy
+| {
+|     "bell": .{
+|         .name = "bell",
+|         .notes = [
+|             "note 1",
+|             "note 2",
+|             "note 3",
+|             "note 4",
+|             "note 5",
+|             "note 6",
+|             "note 7",
+|             "note 8",
+|             "note 9",
+|             "note 10",
+|             "note 11",
+|             "note 12",
+|             "note 13",
+|             "note 14",
+|             "note 15",
+|             "note 16",
+|         ],
+|     },
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"function relic_name(relic) = @field(relics, relic, \"name\")\n\narea shrine\n    var relic = .bell\n    cue look\n        | The {relic_name(relic)}, as {relics.bell.name}.\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/relics.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"/// kreate: enum Relic\n$ = {:}Relic\n\nstruct Relic {\n    /// kreate: text\n    name: bytes,\n    notes: []bytes,\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":5},"end":{"line":2,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in shrine by running out: it has no 'again' cue"}]}}
+
+# The field that '@field' reads is only found where a path names it.
+> {"id":2,"method":"textDocument/references",
+  "params":{"textDocument":{"uri":"$root/relics.ziggy-schema"},"position":{"line":5,"character":6},
+  "context":{"includeDeclaration":true}}}
+< {"id":2,"result":[{"uri":"$root/relics.ziggy","range":{"start":{"line":2,"character":9},
+  "end":{"line":2,"character":13}}},{"uri":"$root/relics.ziggy-schema","range":{"start":{"line":5,
+  "character":4},"end":{"line":5,"character":8}}},{"uri":"$root/story.krt",
+  "range":{"start":{"line":5,"character":51},"end":{"line":5,"character":55}}}]}
+> {"id":3,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":54}}}
+< {"id":3,"result":null}
+
+# A rename leaves what '@field' is given, which the link doesn't read.
+> {"id":4,"method":"textDocument/rename",
+  "params":{"textDocument":{"uri":"$root/relics.ziggy-schema"},"position":{"line":5,"character":6},
+  "newName":"title"}}
+< {"id":4,"result":{"changes":{"$root/relics.ziggy":[{"range":{"start":{"line":2,"character":9},
+  "end":{"line":2,"character":13}},"newText":"title"}],
+  "$root/relics.ziggy-schema":[{"range":{"start":{"line":5,"character":4},"end":{"line":5,
+  "character":8}},"newText":"title"}],"$root/story.krt":[{"range":{"start":{"line":5,
+  "character":51},"end":{"line":5,"character":55}},"newText":"title"}]}}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"the host may bind 'name' by its name: update it, and run 'kreate bind --zig'"}}
+
+# The first 16 lines of an entry.
+> {"id":5,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":3,"character":19}}}
+< {"id":5,"result":{"contents":{"kind":"plaintext",
+  "value":"item .Relic.bell\n\n.{\n    .name = \"bell\",\n    .notes = [\n        \"note 1\",\n        \"note 2\",\n        \"note 3\",\n        \"note 4\",\n        \"note 5\",\n        \"note 6\",\n        \"note 7\",\n        \"note 8\",\n        \"note 9\",\n        \"note 10\",\n        \"note 11\",\n        \"note 12\",\n        \"note 13\",\n…"},
+  "range":{"start":{"line":3,"character":16},"end":{"line":3,"character":21}}}}
+
+> {"id":6,"method":"shutdown"}
+< {"id":6,"result":null}
+> {"method":"exit"}

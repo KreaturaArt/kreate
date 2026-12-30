@@ -1,0 +1,126 @@
+# Errors of a tone the cast lacks and of a tag the tag schema lacks, as they are typed (spec §3.7.5).
+file story.krt
+| character kit
+|     | Kit
+| end character
+|
+| area pier
+|     cue look
+|         kit: (dry) | Yes?
+|         # mood: dim
+|         # sound: gulls
+|         | The sea.
+|     end cue
+| end area
+file cast.ziggy-schema
+| /// kreate: character
+| /// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks
+| /// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists
+| /// own it; the Godot plugin reads it, and the linker checks the scripts' tones
+| /// against it.
+| $ = {:}Member
+|
+| /// One character's presentation.
+| struct Member {
+|     /// The portrait the dialog box shows, as a res:// path.
+|     portrait: ?bytes,
+|     /// The colour of the character's bubble and name, as "#rrggbb".
+|     color: ?bytes,
+|     /// The voice setting the game plays the character's lines with.
+|     voice: ?bytes,
+|     /// The tones the scripts may give the character; each names an animation of
+|     /// the character's AnimationPlayer.
+|     tones: []bytes,
+| }
+file cast.ziggy
+| {
+|     "kit": .{ .tones = ["dry"] },
+| }
+file tags.ziggy-schema
+| $ = Tags
+|
+| struct Tags {
+|     mood: Mood,
+|     sound: bytes,
+|
+|     union Mood { warm, dim }
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # mood: dim\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":13}},
+  "severity":3,"code":"offstage","source":"kreate",
+  "message":"the character kit has no actor: it is offstage"},{"range":{"start":{"line":4,
+  "character":5},"end":{"line":4,"character":9}},"severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in pier by running out: it has no 'again' cue"}]}}
+
+# A tone that the cast does not list.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":2},
+  "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (sour) | Yes?\n        # mood: dim\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":2,
+  "diagnostics":[{"range":{"start":{"line":6,"character":14},"end":{"line":6,"character":18}},
+  "severity":1,"code":"tool","source":"kreate",
+  "message":"the cast lists no tone 'sour' for 'kit'"}]}}
+
+# A key that the schema has no field for, and a value that is no case of its union.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":3},
+  "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # weather: dim\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":3,
+  "diagnostics":[{"range":{"start":{"line":7,"character":8},"end":{"line":7,"character":9}},
+  "severity":1,"code":"tool","source":"kreate",
+  "message":"'weather' is no tag key of tags.ziggy-schema"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":4},
+  "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # mood: bright\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":4,
+  "diagnostics":[{"range":{"start":{"line":7,"character":8},"end":{"line":7,"character":9}},
+  "severity":1,"code":"tool","source":"kreate",
+  "message":"'mood' takes a case of 'Mood', not 'bright'"}]}}
+
+# The cast loses the tone, and gets it back.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":5},
+  "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # mood: dim\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":5,
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":13}},
+  "severity":3,"code":"offstage","source":"kreate",
+  "message":"the character kit has no actor: it is offstage"},{"range":{"start":{"line":4,
+  "character":5},"end":{"line":4,"character":9}},"severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in pier by running out: it has no 'again' cue"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cast.ziggy",
+  "languageId":"ziggy","version":1,"text":"{\n    \"kit\": .{ .tones = [\"dry\"] },\n}\n"}}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cast.ziggy",
+  "version":2},"contentChanges":[{"text":"{\n    \"kit\": .{ .tones = [] },\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":5,
+  "diagnostics":[{"range":{"start":{"line":6,"character":14},"end":{"line":6,"character":17}},
+  "severity":1,"code":"tool","source":"kreate",
+  "message":"the cast lists no tone 'dry' for 'kit'"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cast.ziggy",
+  "version":3},"contentChanges":[{"text":"{\n    \"kit\": .{ .tones = [\"dry\"] },\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":5,
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":13}},
+  "severity":3,"code":"offstage","source":"kreate",
+  "message":"the character kit has no actor: it is offstage"},{"range":{"start":{"line":4,
+  "character":5},"end":{"line":4,"character":9}},"severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in pier by running out: it has no 'again' cue"}]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

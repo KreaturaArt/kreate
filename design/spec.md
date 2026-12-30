@@ -6,10 +6,10 @@ functions and language data overlays (§10.1.7); `const` is dropped (§4.2). On 
 unit `card` became the `cue`, and the speaker's cue the tone (decision 42). It replaces cards.md
 (direction E, 2026-11-28), which it extends: an area still holds its cues, cards.md's cards, in
 written order, and most of cards.md's rules hold unchanged. [goals.md](../goals.md) is
-authoritative: where the two disagree, goals.md wins and this document is wrong. No compiler or
-runtime exists yet. The syntax is checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md),
-which parses every sample and every ```` ```krt ```` block of this document; everything else is
-checked by reading only. Details settled while writing this spec are listed in
+authoritative: where the two disagree, goals.md wins and this document is wrong. The syntax is
+checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every sample and
+every ```` ```krt ```` block of this document, and [kreate](../kreate/README.md) implements what
+is built so far; the Godot plugin (§12) isn't. Details settled while writing this spec are listed in
 [§20](#20-decided-while-writing-the-spec).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
@@ -2728,7 +2728,8 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    refuses a rename: a field that kreate's own schemas have (§3.7), a tag's key that a script
    uses, or a setting of an event whose area has a variable of that name (§3.6.5), which are
    renamed by hand. What the link doesn't read stays as it is and is found by its own check: the
-   tests (§11.2), by `kreate test`, and a language's overlays (§10.1.7), by the build.
+   tests (§11.2), by `kreate test`; a language's overlays (§10.1.7), by the build; and the text that
+   is a key of `@field(relics, relic, "name")`, only when the line plays.
 9. **Memory.** The server reserves all its memory when it starts and never more: 1 GiB for each
    story that may be open, which holds the import and two links of some 4 MB of script, and one
    share for the messages and for reading a file. Memory that isn't used costs nothing. A story
@@ -2893,7 +2894,7 @@ error, at compile or link time where it can be known.
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
-| Language server (§11.5): open stories; a message; a hover's text; names per completion; references of one name; workspace symbols per search | 4; 8 MiB; 4 KiB; 256; 65,536; 256 |
+| Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; references of one name (none are listed when there are more); workspace symbols per search | 4; 256; 8 MiB; 4 KiB; 256; 65,536; 256 |
 
 ### 13.2 Compile and link errors
 
@@ -3611,6 +3612,11 @@ In a cue you just use their names.
 **Numbers and names that others tune** (prices, how many days, what a card is called) live in
 data files beside your script, such as `market.ziggy`. You read them by name, as
 `{market.days}` or `{name_of(who)}`, and never need to open those files yourself.
+
+**Your editor** can help as you write: it colours the lines, underlines a name that is wrong and
+says which you may have meant, completes names after a letter or two, goes to where a name is
+declared, renames it everywhere and lays the file out when you save. [editors/](../editors/README.md)
+has the steps for setting one up, once.
 
 ---
 

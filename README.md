@@ -52,6 +52,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Language design | Settled: [design/spec.md](design/spec.md), checked against [goals.md](goals.md) |
 | Samples | Four ink stories rewritten in kreate and four card-game stories with Ziggy data, each with story tests, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
+| Language server | `kreate lsp`, tried in Helix; setups in [editors/](editors/README.md) |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, and card texts with slots; previews, voice scripts and translations of mods are to come |

@@ -51,15 +51,23 @@ a grammar, so copy them from a checkout with the same grammar.
 | Keys | What it does |
 |---|---|
 | `gd` | go to the declaration of the name under the cursor, in scripts, data and schemas |
+| `gr` | every place that names it |
+| `space` `r` | renames it in all of them; a message says what else is to do, such as in the game |
 | `space` `k` | what the story knows of it |
+| `space` `s`, `space` `S` | what the file declares, what the open stories declare |
+| `space` `a` | the fixes for the error under the cursor: the name that was meant, or what `cast.ziggy` lacks |
 | `space` `d`, `space` `D` | the file's errors, the whole story's |
 | `]d`, `[d` | the next error, the previous one |
 | `:w` | formats the file, then saves it; a script with a syntax error is saved as it is |
 | `:format` | formats it without saving |
-| `ctrl-x` in insert mode | a Ziggy document's fields and cases |
+| `ctrl-x` in insert mode | what may stand there, in scripts, data and schemas; it also comes as you type |
 
 A name that is wrong shows as an error about 150 ms after you stop typing; a syntax error shows at
 once. `:lsp-restart` starts the server again, `:log-open` shows what it logged.
+
+A rename changes files that aren't open too, and leaves the changed ones unsaved: `:wa` saves them
+all. The notes of an event that nothing answers have no action in Helix 25.07.1: they go to another
+file, which it can't be asked to show (`window/showDocument`).
 
 Soft wrap is on because text lines have no column limit (spec §2.6). The grammar's capture names
 follow Neovim's, which Helix themes mostly cover through parent scopes (`keyword.conditional` falls

@@ -19,12 +19,16 @@ with [xmlread](https://codeberg.org/kudu/xmlread) and speaks to editors with
 The `kreate` command (`src/cli`, spec §11.4.1) checks, builds, tests and plays a story, and writes
 its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreate files in their one
 layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
-`kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it reports what `kreate check` does, of every
-file of the stories whose files are open, goes to where a name is declared, and says on hover
-what the link knows of it. It formats scripts, and completes the keywords, names and paths that may
-stand at the cursor there, and what kreate's markers say in Ziggy files; the rest of what is
-Ziggy's, as the formatting of its files, it leaves to `ziggy lsp`, if there is a `ziggy` on the PATH. Its tests play an editor's transcripts,
-`test/lsp/*.lsptest` (`src/lsp/transcript.zig`).
+
+`kreate lsp` (`src/lsp`, spec §11.5) serves an editor; [editors/](../editors/README.md) has the
+setups. It reports what `kreate check` does, of every file of the stories whose files are open,
+and offers the fix where the linker knows one. It goes to where a name is declared, finds and
+renames every place that names it, in scripts, data and schemas, and says on hover what the link
+knows of it. It lists what a file and the open stories declare, formats scripts, and completes the
+keywords, names and paths that may stand at the cursor, and what kreate's markers say in Ziggy
+files. The rest of what is Ziggy's, as the formatting of its files, it leaves to `ziggy lsp`, if
+there is a `ziggy` on the PATH. Its tests play an editor's transcripts, `test/lsp/*.lsptest`
+(`src/lsp/transcript.zig`).
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 

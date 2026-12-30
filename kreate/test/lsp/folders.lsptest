@@ -1,0 +1,41 @@
+# A file belongs to the story of the nearest folder with a story.krt, at most 8 folders up
+# (spec §11.5.2).
+file story.krt
+| var coins = 1
+file a/b/c/d/e/f/g/h/far.krt
+| var far = 1
+file a/b/c/d/e/f/g/h/i/further.krt
+| var further = 1
+file a/b/inn/story.krt
+| var beds = 1
+file a/b/inn/attic/attic.krt
+| var dust = 1
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/b/c/d/e/f/g/h/far.krt",
+  "languageId":"kreate","version":1,"text":"var far = 1\n"}}}
+open $root/
+
+# One folder further it is a story of its own.
+> {"method":"textDocument/didOpen",
+  "params":{"textDocument":{"uri":"$root/a/b/c/d/e/f/g/h/i/further.krt","languageId":"kreate",
+  "version":1,"text":"var further = 1\n"}}}
+open $root/ $root/a/b/c/d/e/f/g/h/i/further.krt
+
+# Of two folders with a story, the nearest.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/b/inn/attic/attic.krt",
+  "languageId":"kreate","version":1,"text":"var dust = 1\n"}}}
+open $root/ $root/a/b/c/d/e/f/g/h/i/further.krt $root/a/b/inn/
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}
