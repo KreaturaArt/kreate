@@ -14,7 +14,7 @@ its text and the behaviour a player sees.
 | [story/](story/) | [04_lantern_fair.ink](../design/04_lantern_fair.ink) | a story in three levels (harbour, market, fair): characters, props, game events, barks |
 | [cabin/](cabin/) | none | a card game against a game master at a table: Ziggy card data, a profile that outlives attempts, `@reset`, commentary barks with event settings, a talking card, waiting extern routines, text styles, a German translation that prints a card's name in another case |
 | [road/](road/) | none | a run along a map of stops with a narrator at the card table, the rules all in a Zig core: `@event` areas, one typed `apply(outcome)` per choice, cards and outcomes as Ziggy maps whose keys are their enum's items, prices read from `outcomes.ziggy`, moments with settings answered by barks |
-| [cardgame-workflow/](cardgame-workflow/) | none | the authoring workflow for a game whose rules live in a Zig core, documented in its [README](cardgame-workflow/README.md): who owns which file, setup, a new card from data to line, the checks, translation and release; cards and outcomes keyed by their enum, items that read their entry, moments that declare their data, events and cast keyed by area and character, `kreate: item`, typed parameters, `@event` areas, a recorded test that uses `seen`, rules texts of cards whose numbers the core fills in, a German translation |
+| [cardgame-workflow/](cardgame-workflow/) | none | the authoring workflow for a game whose rules live in a Zig core, documented in its [README](cardgame-workflow/README.md): who owns which file, setup, a new card from data to line, the checks, translation and release; cards and outcomes keyed by their enum, items that read their entry, moments that declare their data, events and cast keyed by area and character, `kreate: item`, typed parameters, `@event` areas, a recorded test that uses `seen`, rules texts of cards whose numbers the core fills in, the game's own strings, a German translation with a grammar table, and an Austrian one over it |
 | [stair/](stair/) | none | a descent through event rooms, played many times: Ziggy relic and room data, extern functions, priced and greyed choices, a fight inside a room, the game's card picker, rooms picked by the game, a German translation |
 
 `story/` is a story folder: [story.krt](story/story.krt) is the root, each subfolder a level,
@@ -26,7 +26,8 @@ tests fail while they are behind. `cabin/` has them too, and is translated to Ge
 translator works on, and `kreate import de de.po samples/cabin` takes it back (spec §10.3).
 German bends the cards' names: the table `grammar.ziggy` has its forms in
 [l10n/de/grammar.ziggy](cabin/l10n/de/grammar.ziggy), which the import writes too (§10.1.7).
-`cardgame-workflow/` is in German as well, its cards' rules texts among it, and so is `stair/`.
+`cardgame-workflow/` is in German as well, with a grammar table, its cards' rules texts and the game's
+own strings, and a few lines in Austrian German; so is `stair/`, without a table.
 [docs/translation.md](../docs/translation.md) is the guide to translating a story.
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder

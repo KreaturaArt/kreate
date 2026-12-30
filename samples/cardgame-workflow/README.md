@@ -11,7 +11,8 @@ keeps the table and comments on every sacrifice. Candles are the player's lives.
 
 kreate's own tests play this sample, run its story tests and play it with a small Zig core
 ([test/bindings.zig](../../kreate/test/bindings.zig),
-[test/card_texts.zig](../../kreate/test/card_texts.zig)).
+[test/card_texts.zig](../../kreate/test/card_texts.zig),
+[test/cardgame_languages.zig](../../kreate/test/cardgame_languages.zig)).
 
 ## 1. Who owns what
 
@@ -21,6 +22,9 @@ Owner means who changes the file. Everyone reads every file.
 |---|---|---|
 | `game.ziggy-schema` | programmer | the moments the core sends and the data each carries, the kinds of stop (an enum schema, spec §3.6.5) |
 | `cards.ziggy-schema`, `outcomes.ziggy-schema`, `events.ziggy-schema` | programmer | what a card, an outcome, an event holds |
+| `tags.ziggy-schema` | programmer | the tags the scripts may use, such as `# length_max` (§3.7.3) |
+| `grammar.ziggy(-schema)` | card designer and programmer | the forms of a card's name that a translated line may need (§10.1.7) |
+| `ui.ziggy(-schema)` | writer and programmer | the game's own strings, which only the core shows (§18.15) |
 | `host.krt` | programmer | every `extern` the core implements, typed (§4.4.7, §4.5.7–8) |
 | `cards.ziggy`, `outcomes.ziggy`, `events.ziggy` | card designer | the cards, what each choice does, which events the core may start |
 | `story.krt`, `map/map.krt`, `table/table.krt` | writer | everything the player reads and hears |
@@ -28,7 +32,8 @@ Owner means who changes the file. Everyone reads every file.
 | `cast.ziggy` | artist | portraits, colours, voices, the tones a character has |
 | `story.ziggy` | lead | the manifest: start area, languages, option length |
 | `l10n/lines.ziggy`, `l10n/story.pot` | `kreate lines` | line IDs and the template of the catalogs, never edited by hand (§10.2) |
-| `l10n/de.po` | the localisation lead, by `kreate import` | the German (§10.3) |
+| `l10n/de.po`, `l10n/de/grammar.ziggy` | the localisation lead, by `kreate import` | the German (§10.3), and its forms of the cards' names |
+| `l10n/de_AT.po` | the same | what Austria says its own way; the rest comes from the German (§10.3.3) |
 
 The core, its `build.zig` and its tests are the programmers'. The Zig bindings
 are generated and never checked in.
@@ -177,12 +182,18 @@ fn text_slots(card: *const Card, fight: Fight) CardText {
     var slots: CardText = .{
         .damage = @as(i32, card.power) + fight.buff,
         .draws = 0,
+        .against_fliers = 1.5,
+        .lit = fight.candle_burns,
+        .leaves = 0,
         .summons = null,
     };
     switch (card.ability) {
         .none, .burrow => {},
         .flying => slots.draws = @as(i32, 1) + fight.omens,
-        .light_candle => slots.summons = .moth,
+        .light_candle => {
+            slots.leaves = 1 + @as(i32, @intFromBool(fight.omens > 0));
+            slots.summons = .moth;
+        },
     }
     return slots;
 }
@@ -204,8 +215,24 @@ only slots its ability fills.
 
 Write each text whole (§18.16). A text the core joins from pieces ("Deals 3 damage" + ". " +
 "Draw 1 card") reads well in English and breaks in a language with another word order. For
-the same reason the lantern moth's text says "this card takes its place: {summons.name}" and
-not "a {summons.name} takes its place": a template has no articles that follow the name.
+the same reason the lantern moth's text says "it leaves {leaves}
+{@plural_of(leaves, summons.plural)}" and not "it leaves a {summons.name}": a counted name
+needs no article, and a template has none that follows the name.
+
+### The game's own strings
+
+The title screen's buttons, the numbers at the edge of the table and the notice after a save
+are no lines of the story, and a player reads them in the same language. They are in
+`ui.ziggy`, as texts and templates (§18.15), and the core reads them by name:
+
+```zig
+button.label = game.story.text(.ui, .menu, .deck); // "Your deck", "Dein Stapel"
+const texts = game.story.texts();
+try texts.render(.ui, .hud, .gold, .{ .amount = game.gold }, &rendered); // "12 gold"
+```
+
+A slot of type `bytes`, such as the player's name in `.saves`, is the core's own text and
+stays as it is in every language.
 
 ### Picks in a replay
 
@@ -391,7 +418,7 @@ key is its item.
 "lantern_moth": .{
     .name = "Lantern Moth",
     .plural = ["lantern moth", "lantern moths"],
-    .rules = "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}.",
+    .rules = "{if lit: Its candle burns. / Lights a candle when you play it.}\nWhen it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}.",
     .cost = 1,
     .power = 1,
     .health = 1,
@@ -401,13 +428,16 @@ key is its item.
 
 The editor completes the fields from the schema. `.light_candle` already exists,
 so the programmers have nothing to do. The slots of `.rules` are checked as you
-type: `{damage}` and `{draws}` print numbers, `{summons.name}` another card's name
-(§3.6.11). A check of the text with numbers in it is one line of a story test
+type: `{damage}` and `{leaves}` print numbers, `{if lit: …}` chooses by a truth, and
+`{@plural_of(leaves, summons.plural)}` counts another card by its own forms (§3.6.11). A check of the text with numbers in it is one line of a story test
 ([tests/cards.krtest](tests/cards.krtest)):
 
 ```text
 expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.
 ```
+
+It also gets a line in `grammar.ziggy`, the forms of its name for the languages that need
+them (section 8). A core's test goes through every card and fails for one without it.
 
 The card is now in the game: the core
 plays it, and Hollis's generic remark covers it (`{spent.name} goes quietly.`: the
@@ -441,7 +471,7 @@ cue glade
     do ? Take the lantern down
         apply(.take_lantern_moth)
         | The glowing moth settles on your deck.
-        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now.
+        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
     do ? Leave it burning
 end cue
 
@@ -458,12 +488,12 @@ above the generic remark:
 ```krt
 cue lantern_moth_spent
     needs spent == .lantern_moth
-    hollis: (hushed) | Put out the light, then. See how you play in the dark.
+    hollis: (hushed) | Put out the light, then. {@style(.whisper): See how you play in the dark.}
 end cue
 ```
 
 The tone `(hushed)` must be listed in `cast.ziggy`. The editor completes the tones
-from it.
+from it, and the styles from `union Style` in `game.ziggy-schema`.
 
 **5. The writer plays it and records a test.** Run
 `kreate play --start map.moth_glade`. Extern routines are recorded, and extern
@@ -483,7 +513,7 @@ On a fresh profile the first sacrifice is the tutorial line, so `seen` passes it
 first (§11.2.3).
 
 **6. Commit.** The pre-commit hook gives the new texts line IDs (`kreate lines`):
-the card's name and plural, the event's lines and titles, Hollis's line. CI checks
+the card's name, plural and rules text, the event's lines and titles, Hollis's line. CI checks
 the rest.
 
 **When the programmers are needed:**
@@ -559,6 +589,26 @@ msgstr[0] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karte zu zi
 msgstr[1] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karten zu ziehen."
 ```
 
+**A name in another case.** "Mind its teeth" is "Achte auf seine Zähne" for a stoat and "ihre"
+for an owl, and "Owl goes quietly" is "Das Brett nimmt die Eule": German needs a card's gender
+and its article. They are data, `grammar.ziggy`, and `story.krt` has a function that reads each
+form. No English line calls it; a translated one may (§10.1.6.4), and then reads the table of its
+language, `l10n/de/grammar.ziggy`, whose entries are in the export too (§10.1.7):
+
+```po
+msgid "{opening.name}. Mind its teeth."
+msgstr "{opening.name}. Achte auf {its(opening)} Zähne."
+```
+
+**Values** print as the language writes them (§9.5): Hollis's ledger says "3.5 miles, fight, rest",
+and "3,5 Meilen, Kampf, Rast". The kinds of stop are items of `NodeKind`, whose names are in the
+catalog because a line prints them. Those of the cards aren't: no line prints an item of `CardKind`,
+only its entry's texts.
+
+**A region** needs only what it says its own way. [l10n/de_AT.po](l10n/de_AT.po) holds three
+lines, and `kreate import --check` counts the others as not translated, though they show in
+German.
+
 A new card without a translation is shown in English until the next import, so the
 translation never holds up the designers; `kreate import --check` counts what is missing.
 A translation whose English changed since is **fuzzy**: it is still shown, and a strict
@@ -567,8 +617,13 @@ release refuses it (§10.3.2).
 The game switches language while it runs, the menu that waits included:
 `story.set_language(.de)` for the story, whose `story.texts()` follow it, and
 `texts.set_language(.de, memory)` for texts the core made itself. The language changes
-only what is printed: the core's tests play an event in both languages and compare the
-state hashes. [tests/german.krtest](tests/german.krtest) plays the attempt in German.
+only what is printed: kreate's tests play every area in each language and compare the
+state hashes, and load a German save in the other two.
+[tests/german.krtest](tests/german.krtest) plays the attempt in German.
+
+A dev build's watcher gives the catalogs as well when it is asked to (`.catalogs = true`), so a
+saved `l10n/de.po` shows in the running game: the core makes the packs again and reloads with
+them (`reload_with`, §11.3.7).
 
 ## 9. Release and patches
 
@@ -602,8 +657,15 @@ state hashes. [tests/german.krtest](tests/german.krtest) plays the attempt in Ge
   `@plural_of`);
 - a card's rules text as a text template whose slots the core fills (`kreate:
   template CardText 120`), shown with no story running (§3.6.11, §11.1.11);
-- a language ([l10n/de.po](l10n/de.po)): lines, titles, card names in their plural
-  forms and rules texts, with the same story behind them (§10);
+- rules texts with a decimal, a choice, a counted name of another card, a style and two
+  lines;
+- the game's own strings, as texts and templates of `ui.ziggy` (§18.15);
+- a pause, emphasis, a style, a variation and a choice inside lines, and a line with a
+  longest length (`# length_max`, §10.1.8);
+- a decimal and a set of items printed in a line (§9.5);
+- a language ([l10n/de.po](l10n/de.po)): all of these, with the same story behind them
+  (§10), a grammar table for the forms that English lacks (§10.1.7), and a region's
+  language over it ([l10n/de_AT.po](l10n/de_AT.po), §10.3.3);
 - the cast and the manifest beside their schemas;
 - a core decoding data into its own types with `kreate_data` (§11.3.4), linking
   itself in a dev build and reloading data mid-run (§11.3.7), and a release that

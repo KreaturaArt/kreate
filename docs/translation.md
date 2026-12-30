@@ -7,9 +7,10 @@ localisation lead, the translators, and the programmers of the game's core. The 
 
 Three samples are in German:
 
-- [samples/cardgame-workflow](../samples/cardgame-workflow/README.md): lines, titles, card names
-  and rules texts, with the core that shows them, and most examples here;
-- [samples/cabin](../samples/cabin): grammar tables too, for a card's name in the accusative;
+- [samples/cardgame-workflow](../samples/cardgame-workflow/README.md): lines, titles, card names,
+  rules texts and the game's own strings, with the core that shows them, a grammar table, some
+  lines in Austrian German, and most examples here;
+- [samples/cabin](../samples/cabin): a grammar table for a card's name in the accusative;
 - [samples/stair](../samples/stair): prices in titles, and a relic's name in lines that do without a
   grammar table.
 
@@ -34,7 +35,7 @@ that `kreate export` wrote for the translators.
 The languages stand in the manifest, the one the story is written in first:
 
 ```ziggy
-.languages = ["en", "de"],
+.languages = ["en", "de", "de_AT"],
 ```
 
 ## Writers and card designers
@@ -50,7 +51,7 @@ with your commit. What you can do for the translators:
 
   ```krt
   cue first once
-      hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+      hollis: (leaning) | Blood for the board. {@em: Every card you spend} pays for a stronger one.
       /// The first sacrifice of the profile, whatever the card.
   end cue
   ```
@@ -98,6 +99,9 @@ The spec's guide rule on this is §18.16.
 
 **A new language** is its code in the manifest and nothing else. `kreate build` then makes its
 pack, whose texts are all the source's until some are translated.
+
+**A region's language**, `de_AT`, needs only the lines that it says its own way: it has the rest from
+`de`, if the manifest names that too. Its count of texts not translated stays high, and is fine.
 
 **To send texts out:**
 
@@ -221,7 +225,10 @@ every language. `game.story.story.direction()` says which way the language is wr
 
 ```zig
 const name = game.story.text(.cards, .stoat, .name); // "Hermelin"
+const deck = game.story.text(.ui, .menu, .deck); // "Dein Stapel"
 ```
+
+A string with a number in it is a template (`"{amount} gold"`), rendered as a card's text is.
 
 `game.story.data(.cards)` is the source language's, whatever the story's is.
 
@@ -232,7 +239,8 @@ your rules work out:
 var texts: story.Texts = try .init(linked);
 try texts.set_language(.de, language_memory); // texts.language_memory_bytes() of it, kept
 var rendered: kreate.Rendered = .{};
-const slots: story.data.cards.Card.CardText = .{ .damage = 3, .draws = 0, .summons = null };
+var slots = text_slots(card, fight); // a story.data.cards.Card.CardText, by your rules
+slots.damage = 3;
 try texts.render(.cards, .stoat, .rules, slots, &rendered);
 // rendered.text(): "Fügt der Karte gegenüber 3 Schaden zu."
 ```
@@ -245,7 +253,8 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
   hang on its text.
 - After a reload make the texts again, as they read the story they were made from.
 
-[kreate/test/card_texts.zig](../kreate/test/card_texts.zig) is such a core, and
+[kreate/test/card_texts.zig](../kreate/test/card_texts.zig) and
+[kreate/test/cardgame_languages.zig](../kreate/test/cardgame_languages.zig) are such a core, and
 [samples/cardgame-workflow/README.md](../samples/cardgame-workflow/README.md) explains it.
 
 **Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
