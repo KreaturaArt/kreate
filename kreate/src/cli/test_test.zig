@@ -494,3 +494,67 @@ test "kreate test: a one-file story's test replaces data from the tests/ beside 
     const ran = try run_test(arena_state.allocator(), temporary.dir, &arguments);
     try testing.expectEqualStrings("kreate: 1 test passed\n", ran.out);
 }
+
+const cards_schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\struct Card {
+    \\    /// kreate: text
+    \\    name: bytes,
+    \\    /// kreate: template CardText
+    \\    rules: bytes,
+    \\    struct CardText {
+    \\        damage: int,
+    \\        weight: float,
+    \\        by: bytes,
+    \\        /// kreate: item CardKind
+    \\        summons: any,
+    \\    }
+    \\}
+    \\
+;
+
+const cards_document =
+    \\{
+    \\    "owl": .{ .name = "Owl", .rules = "{@em: Deal} {damage}.\n{weight}, {by}." },
+    \\    "fox": .{ .name = "Fox", .rules = "Summon a {summons.name}." },
+    \\}
+    \\
+;
+
+test "kreate test: a render's text is compared as it reads, and an error of it fails" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const passes =
+        \\expect render cards.fox.rules(summons = .owl) | Summon a Owl.
+        \\start market
+        \\expect render cards.owl.rules(damage = 6, weight = 0.5, by = "Wren") | Deal 6.\n0.5, Wren.
+        \\expect hollis: | Welcome.
+        \\expect ended
+        \\
+    ;
+    const fails =
+        \\expect render cards.owl.rules(damage = 6, weight = 1, by = "") | Deal 5.\n1, .
+        \\expect render cards.fox.rules | Summon a Owl.
+        \\
+    ;
+    const script = "character hollis\n    | Hollis\nend character\narea market\ncue c\n" ++
+        "    hollis: | Welcome.\nend cue\nend area\n";
+    var temporary = try folder_of("deck", script, &.{
+        .{ "fail.krtest", fails },
+        .{ "pass.krtest", passes },
+    });
+    defer temporary.cleanup();
+    const io = testing.io;
+    const cards = "deck/cards.ziggy";
+    try temporary.dir.writeFile(io, .{ .sub_path = cards, .data = cards_document });
+    try temporary.dir.writeFile(io, .{ .sub_path = cards ++ "-schema", .data = cards_schema });
+    const ran = try run_test(arena_state.allocator(), temporary.dir, &.{ "test", "deck" });
+    try testing.expectEqualStrings("", ran.err);
+    try testing.expectEqualStrings(
+        \\deck/tests/fail.krtest:1: expected cards.owl.rules | Deal 5.\n1, .; came | Deal 6.\n1,.
+        \\deck/tests/fail.krtest:2: expected cards.fox.rules to render; 'summons' has no value
+        \\kreate: 1 of 2 tests failed
+        \\
+    , ran.out);
+}

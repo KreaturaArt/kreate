@@ -60,11 +60,35 @@ const table_source =
     \\
 ;
 
+const cards_schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\struct Card {
+    \\    /// kreate: text
+    \\    name: bytes,
+    \\    /// kreate: template CardText
+    \\    rules: bytes,
+    \\    struct CardText {
+    \\        damage: int,
+    \\        share: ?float,
+    \\        burns: bool,
+    \\        by: bytes,
+    \\        /// kreate: item CardKind
+    \\        summons: any,
+    \\    }
+    \\}
+    \\
+;
+
+const cards_document = "{ \"fox\": .{ .name = \"Fox\", .rules = \"Deal {damage}.\" } }\n";
+
 /// The problems of `source`, a test of the story above, a line each.
 fn problems_of(arena: std.mem.Allocator, source: []const u8) ![]const u8 {
     const files = [_]kreate.File{
         .{ .path = "story.krt", .bytes = story_source },
         .{ .path = "game.ziggy-schema", .bytes = game_schema },
+        .{ .path = "table/deck.ziggy", .bytes = cards_document },
+        .{ .path = "table/deck.ziggy-schema", .bytes = cards_schema },
         .{ .path = "table/table.krt", .bytes = table_source },
         .{ .path = "table/prices.ziggy", .bytes = "{ \"a\": 1 }\n" },
         .{ .path = "table/prices.ziggy-schema", .bytes = "$ = {:}int\n" },
@@ -131,6 +155,36 @@ test "a story test that names what the story has checks clean" {
         \\expect var table.board == 1
         \\expect call ring()
         \\expect hollis: | Hm.
+        \\expect render table.deck.fox.rules | Deal 1.
+        \\expect render table.deck.fox.rules(damage = 1, share = 2, burns = true) | Deal 1.
+        \\expect render table.deck.fox.rules(by = "a", summons = .fox, share = 0.5) | Deal 1.
+    ));
+}
+
+test "§11.2.4: a render names a text template, and its slots by their types" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    try testing.expectEqualStrings(
+        \\tests/t.krtest:1: 'table.deck.fox.name' names no text template
+        \\tests/t.krtest:2: 'table.deck.owl.rules' names no text template
+        \\tests/t.krtest:3: the template 'table.deck.fox.rules' has no slot 'harm'
+        \\tests/t.krtest:4: 'damage' takes a whole number, not a decimal number
+        \\tests/t.krtest:4: 'burns' takes a truth value, not a whole number
+        \\tests/t.krtest:4: 'by' takes a text, not an item
+        \\tests/t.krtest:5: the slot 'damage' is given twice
+        \\tests/t.krtest:6: 'summons' takes an item of CardKind, not '.owl'
+        \\tests/t.krtest:7: 'summons' takes an item of CardKind, not a text
+        \\tests/t.krtest:8: 'summons' takes an item of CardKind, not items
+        \\
+    , try problems_of(arena_state.allocator(),
+        \\expect render table.deck.fox.name | Fox
+        \\expect render table.deck.owl.rules | Hoot.
+        \\expect render table.deck.fox.rules(harm = 1) | Deal 1.
+        \\expect render table.deck.fox.rules(damage = 1.5, burns = 1, by = .fox) | Deal 1.
+        \\expect render table.deck.fox.rules(damage = 1, damage = 2) | Deal 1.
+        \\expect render table.deck.fox.rules(summons = .owl) | Deal 1.
+        \\expect render table.deck.fox.rules(summons = "fox") | Deal 1.
+        \\expect render table.deck.fox.rules(summons = .fox + .owl) | Deal 1.
     ));
 }
 

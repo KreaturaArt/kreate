@@ -4,6 +4,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const limits = @import("core").limits;
 const runtime = @import("runtime");
 const kreate = @import("root.zig");
 const krtest_read = @import("krtest_read.zig");
@@ -32,6 +33,7 @@ pub fn check(runner: *Runner, command: krtest_read.Command) void {
         .expect_var => |named| expect_var(runner, line, named),
         .expect_ended => expect_ended(runner, line),
         .expect_call => |call| expect_call(runner, line, call),
+        .expect_render => |render| expect_render(runner, line, render),
         else => unreachable,
     }
 }
@@ -218,6 +220,59 @@ fn expect_call(runner: *Runner, line: u32, call: krtest_read.Call) void {
     came.writeAll(")") catch {};
     if (call.wait and waiting == null) came.writeAll(", and the run doesn't wait") catch {};
     runner.fail(line, "expected {s} {s}; came {s}", .{ kind, wanted.buffered(), came.buffered() });
+}
+
+/// The text template at the path, rendered with the slots in the story's language, prints the
+/// text, a line break in it as `\n`.
+fn expect_render(runner: *Runner, line: u32, render: krtest_read.Render) void {
+    var slots: [limits.text_template_slots_max]kreate.TextSlot = undefined;
+    // The check found the template, and each slot its struct's own (krtest_check.zig).
+    assert(render.slots.len <= slots.len);
+    for (render.slots, slots[0..render.slots.len]) |given, *slot| {
+        slot.* = .{ .name = given.name, .value = slot_value(given.value) };
+    }
+    var rendered: kreate.Rendered = .{};
+    const given = slots[0..render.slots.len];
+    runner.story.texts().render(render.path, given, &rendered) catch |failure| {
+        const why = switch (failure) {
+            error.SlotNull => "has no value",
+            error.TextTooLong => "its text is over 1024 bytes",
+            error.SlotMismatch => "can't have this value",
+            error.OutputFull => "it marks more texts than a line may",
+            error.TemplateInvalid => "it breaks a rule of text templates",
+            error.NoTextTemplate, error.UnknownSlot => unreachable,
+        };
+        const quote = if (rendered.slot.len > 0) "'" else "";
+        const space = if (rendered.slot.len > 0) " " else "";
+        return runner.fail(line, "expected {s} to render; {s}{s}{s}{s}{s}", .{
+            render.path, quote, rendered.slot, quote, space, why,
+        });
+    };
+    // Each byte takes two at most.
+    var buffer: [2 * limits.text_value_bytes_max]u8 = undefined;
+    var came: Writer = .fixed(&buffer);
+    for (rendered.text()) |byte| {
+        const written = if (byte == '\n') "\\n" else &[_]u8{byte};
+        came.writeAll(written) catch unreachable;
+    }
+    if (std.mem.eql(u8, render.text, came.buffered())) return;
+    runner.fail(line, "expected {s} | {s}; came | {s}", .{
+        render.path,
+        render.text,
+        came.buffered(),
+    });
+}
+
+fn slot_value(literal: Literal) kreate.TextSlot.Value {
+    return switch (literal) {
+        .whole => |whole| .{ .whole = whole },
+        .decimal => |decimal| .{ .decimal = @floatCast(decimal) },
+        .truth => |truth| .{ .truth = truth },
+        .text => |text| .{ .text = text },
+        .item => |name| .{ .item = name },
+        // The check gives an item slot one item.
+        .items => unreachable,
+    };
 }
 
 /// Whether the values the story gave, their words on `heap`, are the literals expected.

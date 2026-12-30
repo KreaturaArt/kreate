@@ -66,10 +66,13 @@ test "each command reads to what it says" {
         \\expect call hollis_places()
         \\data relics "tests/daily_relics.ziggy"
         \\expect ended
+        \\expect render cards.owl.rules(damage = 6, summons = .fox) | Deal 6 (now).\nRest.
+        \\expect render cards.owl.rules |
+        \\expect render: (dry)
     );
     try testing.expectEqual(0, script.failures().len);
     const commands = script.list();
-    try testing.expectEqual(19, commands.len);
+    try testing.expectEqual(22, commands.len);
     try testing.expectEqual(-7, commands[0].action.seed);
     try testing.expectEqual(null, commands[1].action.level);
     const start = commands[3].action.start;
@@ -100,6 +103,13 @@ test "each command reads to what it says" {
     try testing.expectEqualStrings("map.fires_rested", commands[14].action.expect_var.name);
     try testing.expect(commands[15].action.expect_call.wait);
     try testing.expectEqual(0, commands[16].action.expect_call.arguments.len);
+    const render = commands[19].action.expect_render;
+    try testing.expectEqualStrings("cards.owl.rules", render.path);
+    try testing.expectEqualStrings("summons", render.slots[1].name);
+    try testing.expectEqualStrings("Deal 6 (now).\\nRest.", render.text);
+    try testing.expectEqual(0, commands[20].action.expect_render.slots.len);
+    try testing.expectEqualStrings("", commands[20].action.expect_render.text);
+    try testing.expectEqualStrings("render", commands[21].action.expect_line.speaker.?);
 }
 
 test "a line that doesn't read says where and why" {
@@ -117,6 +127,8 @@ test "a line that doesn't read says where and why" {
         \\set gold
         \\start map.ferry extra
         \\set name = "open
+        \\expect render cards.owl.rules(damage)
+        \\expect render cards.owl.rules(damage = 1)
     );
     var buffer: [4096]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
@@ -135,6 +147,8 @@ test "a line that doesn't read says where and why" {
         \\9:9: 'set PATH = VALUE', or 'set F(ARGS) = VALUE'
         \\10:17: the command ends here
         \\11:17: a text ends with '"'
+        \\12:37: a setting is 'name = value'
+        \\13:42: 'expect render PATH(SLOTS) | TEXT'
         \\
     , writer.buffered());
 }

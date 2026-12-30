@@ -2299,7 +2299,9 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `expect render PATH(SLOTS) | TEXT`: the text template at PATH, rendered with those slots
      as `render` does (§11.1.11) in the test's language, prints TEXT, compared as a printed
      line is: `expect render cards.owl.rules(damage = 6, draws = 2) | Deal 6 damage. Draw 2
-     cards.` A slot left out is null. It needs no run and acts on nothing.
+     cards.` A slot left out is null, and a line break in TEXT is written `\n`. It needs no run
+     and acts on nothing. A path that names no template, a slot its struct doesn't have and a
+     value of another type are errors of the test, as of its other names.
 5. **Results.** `kreate test` prints each failure with its file and line, what was expected
    and what came; it exits with a failure status if any test failed. Tags and notes are not
    checked.

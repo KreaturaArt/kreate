@@ -69,6 +69,9 @@ pub const Title = struct { text: []const u8, greyed: bool };
 /// `expect call NAME(ARGS)`, or `expect wait NAME(ARGS)`.
 pub const Call = struct { name: []const u8, arguments: []const Value, wait: bool };
 
+/// `expect render PATH(SLOTS) | TEXT`: a line break of the text is written `\n`.
+pub const Render = struct { path: []const u8, slots: []const Named, text: []const u8 };
+
 pub const Action = union(enum) {
     seed: i32,
     /// None for `level` alone: no level loaded.
@@ -90,11 +93,13 @@ pub const Action = union(enum) {
     expect_var: Named,
     expect_ended,
     expect_call: Call,
+    expect_render: Render,
 
     /// Whether it acts on the story, or checks what came.
     pub fn acts(action: Action) bool {
         return switch (action) {
-            .expect_line, .expect_options, .expect_var, .expect_ended, .expect_call => false,
+            .expect_line, .expect_options, .expect_var, .expect_ended => false,
+            .expect_call, .expect_render => false,
             else => true,
         };
     }
@@ -532,7 +537,7 @@ fn read_start(cursor: *Cursor) Failure!Start {
     return .{ .path = path, .settings = try read_settings(cursor) };
 }
 
-/// `(name = value, …)` after a `start` path, or nothing.
+/// `(name = value, …)` after a `start` or `expect render` path, or nothing.
 fn read_settings(cursor: *Cursor) Failure![]const Named {
     if (!cursor.take('(')) return &.{};
     const start = cursor.script.named_count;
@@ -628,6 +633,12 @@ fn read_expect(cursor: *Cursor) Failure!Action {
         try cursor.end();
         const wait = std.mem.eql(u8, word, "wait");
         return .{ .expect_call = .{ .name = name, .arguments = arguments, .wait = wait } };
+    }
+    if (std.mem.eql(u8, word, "render") and cursor.peek() != ':') {
+        const path = try cursor.path();
+        const slots = try read_settings(cursor);
+        try cursor.expect('|', "'expect render PATH(SLOTS) | TEXT'");
+        return .{ .expect_render = .{ .path = path, .slots = slots, .text = cursor.rest() } };
     }
     cursor.position = mark;
     return .{ .expect_line = try read_line(cursor) };

@@ -181,6 +181,17 @@ pub const Texts = struct {
         assert(rendered.slot.len == 0);
     }
 
+    /// The slots of the text template at `path`, or null if none is there.
+    pub fn slots_at(texts: *const Texts, path: []const u8) ?text_template.Slots {
+        const at = texts.find(path) orelse return null;
+        return .{
+            .tree = &texts.linked.tree,
+            .documents = texts.documents(),
+            .data_file = at.data_file,
+            .declaration = texts.slots_of(at) orelse return null,
+        };
+    }
+
     fn documents(texts: *const Texts) *const Documents {
         return if (texts.starting) |starting| &starting.documents else &texts.linked.documents;
     }

@@ -107,6 +107,7 @@ pub fn check_command(checking: *Checking, command: krtest_read.Command) void {
                 checking.report(line, "'{s}' names no character", .{speaker});
             }
         },
+        .expect_render => |render| check_render(checking, line, render),
         .seed, .@"resume", .pick_title, .pick_number, .save, .load => {},
         .expect_options, .expect_ended => {},
     }
@@ -309,6 +310,71 @@ fn check_expect_var(checking: *Checking, line: u32, named: Named) void {
     }
     if (kreate.reads.find_history(story, named.name) != null) return;
     checking.report(line, "'{s}' names no variable or history", .{named.name});
+}
+
+/// The path names a text template, and each slot is one of its struct's, given once, with a
+/// value of its type (§3.6.11).
+fn check_render(checking: *Checking, line: u32, render: krtest_read.Render) void {
+    const slots = checking.story.texts().slots_at(render.path) orelse {
+        return checking.report(line, "'{s}' names no text template", .{render.path});
+    };
+    for (render.slots, 0..) |given, place| {
+        for (render.slots[0..place]) |before| {
+            if (!std.mem.eql(u8, before.name, given.name)) continue;
+            checking.report(line, "the slot '{s}' is given twice", .{given.name});
+        }
+        const slot = slots.find(given.name) orelse {
+            checking.report(line, "the template '{s}' has no slot '{s}'", .{
+                render.path,
+                given.name,
+            });
+            continue;
+        };
+        if (slots.tag_of(slot) == .any) {
+            check_item_slot(checking, line, &slots, slot, given);
+            continue;
+        }
+        const kind: Kind = switch (slots.tag_of(slot)) {
+            .bool => .truth,
+            .int => .whole,
+            .float => .decimal,
+            .bytes => .text,
+            .any, .slice, .map, .named => unreachable,
+        };
+        if (fits(given.value, kind)) continue;
+        checking.report(line, "'{s}' takes {s}, not {s}", .{
+            given.name,
+            noun_of_kind(kind),
+            noun_of_value(given.value),
+        });
+    }
+}
+
+/// An item slot takes one item of its enum.
+fn check_item_slot(
+    checking: *Checking,
+    line: u32,
+    slots: *const compiler.text_template.Slots,
+    slot: u32,
+    given: Named,
+) void {
+    const enum_name = slots.member(slot).marker.name;
+    if (given.value != .item) {
+        checking.report(line, "'{s}' takes an item of {s}, not {s}", .{
+            given.name,
+            enum_name,
+            noun_of_value(given.value),
+        });
+        return;
+    }
+    // The link found the slot's enum and its keyed map.
+    const enum_declaration = slots.map_of(slot).?.enum_declaration;
+    const other = item_outside_enum(checking.story, &given.value, enum_declaration) orelse return;
+    checking.report(line, "'{s}' takes an item of {s}, not '.{s}'", .{
+        given.name,
+        enum_name,
+        other,
+    });
 }
 
 /// A set's value names items of the story.
