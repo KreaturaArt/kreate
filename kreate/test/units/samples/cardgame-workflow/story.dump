@@ -1,6 +1,6 @@
 unit "story.krt"
-source 3272 bytes, hash 0x92227cb86174107a
-strings 28
+source 3360 bytes, hash 0x7e5a9a48f8823290
+strings 29
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -23,83 +23,84 @@ strings 28
   19 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   20 "player's losses. Speaks softly; never wastes a word."
   21 "leaning"
-  22 "Sit. Three candles, one road. Let's see how far you get."
-  23 "amused"
-  24 "Back again. Attempt number "
-  25 ". The wax remembers you."
-  26 "hushed"
-  27 "The last candle is out. Sit a while. We start again when you're ready."
+  22 "Sit. Three candles, one road."
+  23 " Let's see how far you get."
+  24 "amused"
+  25 "Back again. Attempt number "
+  26 ". The wax remembers you."
+  27 "hushed"
+  28 "The last candle is out. Sit a while. We start again when you're ready."
 positions 38
-  0 34:5 @2038
-  1 39:10 @2315
-  2 39:21 @2326
-  3 39:38 @2343
-  4 41:11 @2394
-  5 45:11 @2569
-  6 50:4 @2682
-  7 52:6 @2728
-  8 54:5 @2748
-  9 65:4 @3089
-  10 67:6 @3131
-  11 69:5 @3149
-  12 39:27 @2332
-  13 39:46 @2351
-  14 39:61 @2366
-  15 39:64 @2369
-  16 50:11 @2689
-  17 50:29 @2707
-  18 50:4 @2682
-  19 55:12 @2771
-  20 56:5 @2780
-  21 57:8 @2800
-  22 57:23 @2815
-  23 58:11 @2902
-  24 58:58 @2949
-  25 65:11 @3096
-  26 65:27 @3112
-  27 65:4 @3089
-  28 70:5 @3164
-  29 29:1 @1835
-  30 29:1 @1835
-  31 30:1 @1857
-  32 30:1 @1857
-  33 39:43 @2348
-  34 42:5 @2405
-  35 57:41 @2833
-  36 58:28 @2919
-  37 70:22 @3181
+  0 35:5 @2113
+  1 40:10 @2390
+  2 40:21 @2401
+  3 40:38 @2418
+  4 42:11 @2469
+  5 46:11 @2644
+  6 51:4 @2757
+  7 53:6 @2803
+  8 55:5 @2823
+  9 66:4 @3177
+  10 68:6 @3219
+  11 70:5 @3237
+  12 40:27 @2407
+  13 40:46 @2426
+  14 40:61 @2441
+  15 40:64 @2444
+  16 51:11 @2764
+  17 51:29 @2782
+  18 51:4 @2757
+  19 56:12 @2846
+  20 57:5 @2855
+  21 58:8 @2875
+  22 58:23 @2890
+  23 59:11 @2990
+  24 59:58 @3037
+  25 66:11 @3184
+  26 66:27 @3200
+  27 66:4 @3177
+  28 71:5 @3252
+  29 30:1 @1910
+  30 30:1 @1910
+  31 31:1 @1932
+  32 31:1 @1932
+  33 40:43 @2423
+  34 43:5 @2480
+  35 58:41 @2908
+  36 59:28 @3007
+  37 71:22 @3269
 diagnostics 0, 0 dropped
 declarations 12
-  0 variable "attempts" in folder at 34:5
-  1 function "card_count" in folder at 39:10
-  2 parameter "kind" in 1 at 39:21
-  3 parameter "n" in 1 at 39:38
-  4 character "hollis" in folder at 41:11
-  5 actor "Hollis" in 4 at 45:11
-  6 answer "happen" in folder at 50:4
-  7 area "attempt_begins" in folder at 52:6
-  8 cue "begin" in 7 at 54:5
-  9 answer "happen" in folder at 65:4
-  10 area "attempt_lost" in folder at 67:6
-  11 cue "lost" in 10 at 69:5
+  0 variable "attempts" in folder at 35:5
+  1 function "card_count" in folder at 40:10
+  2 parameter "kind" in 1 at 40:21
+  3 parameter "n" in 1 at 40:38
+  4 character "hollis" in folder at 42:11
+  5 actor "Hollis" in 4 at 46:11
+  6 answer "happen" in folder at 51:4
+  7 area "attempt_begins" in folder at 53:6
+  8 cue "begin" in 7 at 55:5
+  9 answer "happen" in folder at 66:4
+  10 area "attempt_lost" in folder at 68:6
+  11 cue "lost" in 10 at 70:5
 references 17
-  0 parameter_type "CardKind" from 1, of 2 at 39:27
-  1 value "n" from 1 at 39:46
-  2 value "n" from 1 at 39:61
-  3 value "kind"."plural" from 1 at 39:64
-  4 item "attempt_begins" from folder at 50:11
-  5 answer_area "attempt_begins" from folder at 50:29
-  6 event "happen" from folder at 50:4
-  7 folder "map" from 7 at 55:12
-  8 target "attempts" from 7 at 56:5
-  9 value "attempts" from 7 at 57:8
-  10 speaker "hollis" from 7 at 57:23
-  11 speaker "hollis" from 7 at 58:11
-  12 value "attempts" from 7 at 58:58
-  13 item "attempt_lost" from folder at 65:11
-  14 answer_area "attempt_lost" from folder at 65:27
-  15 event "happen" from folder at 65:4
-  16 speaker "hollis" from 10 at 70:5
+  0 parameter_type "CardKind" from 1, of 2 at 40:27
+  1 value "n" from 1 at 40:46
+  2 value "n" from 1 at 40:61
+  3 value "kind"."plural" from 1 at 40:64
+  4 item "attempt_begins" from folder at 51:11
+  5 answer_area "attempt_begins" from folder at 51:29
+  6 event "happen" from folder at 51:4
+  7 folder "map" from 7 at 56:12
+  8 target "attempts" from 7 at 57:5
+  9 value "attempts" from 7 at 58:8
+  10 speaker "hollis" from 7 at 58:23
+  11 speaker "hollis" from 7 at 59:11
+  12 value "attempts" from 7 at 59:58
+  13 item "attempt_lost" from folder at 66:11
+  14 answer_area "attempt_lost" from folder at 66:27
+  15 event "happen" from folder at 66:4
+  16 speaker "hollis" from 10 at 71:5
 variables 1
   0 decl 0 "attempts" value code 0+1
 enums 0
@@ -109,8 +110,8 @@ functions 1
 arms 0
 routines 0
 cues 2
-  0 decl 8 "begin" again conditions 0+0 offers 0+0 rows code 7+13
-  1 decl 11 "lost" again conditions 0+0 offers 0+0 rows code 20+1
+  0 decl 8 "begin" again conditions 0+0 offers 0+0 rows code 9+13
+  1 decl 11 "lost" again conditions 0+0 offers 0+0 rows code 22+1
 options 0
 asks 0
 offers 0
@@ -129,18 +130,18 @@ answer areas 2
   0 reference 5
   1 reference 14
 story tags 2
-  0 at 29:1 text message 0
-  1 at 30:1 text message 1
+  0 at 30:1 text message 0
+  1 at 31:1 text message 1
 story notes 0
 messages 7
-  0 tag at 29:1 pieces 0+1 tags 0+0 notes 0+0
-  1 tag at 30:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 39:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
-  3 text at 42:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 4 "hollis"
-  4 text at 57:41 speaker 10 tone "leaning" pieces 8+1 tags 0+0 notes 0+0 owner decl 8 "begin"
-  5 text at 58:28 speaker 11 tone "amused" pieces 9+4 tags 0+0 notes 0+0 owner decl 8 "begin"
-  6 text at 70:22 speaker 16 tone "hushed" pieces 13+1 tags 0+0 notes 0+0 owner decl 11 "lost"
-message pieces 14
+  0 tag at 30:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 31:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 40:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
+  3 text at 43:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 4 "hollis"
+  4 text at 58:41 speaker 10 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 8 "begin"
+  5 text at 59:28 speaker 11 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 8 "begin"
+  6 text at 71:22 speaker 16 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 11 "lost"
+message pieces 17
   0 text "title: The Wax Road"
   1 text "author: kreate samples"
   2 value code 1+1
@@ -149,35 +150,40 @@ message pieces 14
   5 value code 2+3
   6 close
   7 text "Hollis"
-  8 text "Sit. Three candles, one road. Let's see how far you get."
-  9 text "Back again. Attempt number "
-  10 value code 6+1
-  11 close
-  12 text ". The wax remembers you."
-  13 text "The last candle is out. Sit a while. We start again when you're ready."
+  8 text "Sit. Three candles, one road."
+  9 value code 6+2
+  10 close
+  11 text " Let's see how far you get."
+  12 text "Back again. Attempt number "
+  13 value code 8+1
+  14 close
+  15 text ". The wax remembers you."
+  16 text "The last candle is out. Sit a while. We start again when you're ready."
 notes 2
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
 variation sites 0
-code 21
+code 23
   0 integer 0
   1 load 1 n
   2 load 2 n
   3 load 3 kind.plural
   4 builtin @plural_of 2
   5 message 2
-  6 load 12 attempts
-  7 reference 7 map
-  8 run_builtin @reset 1
-  9 load 8 attempts
-  10 integer 1
-  11 add
-  12 store 8 attempts
-  13 load 9 attempts
-  14 integer 1
-  15 equal
-  16 jump_if_false to 19
-  17 say 4
-  18 jump to 20
-  19 say 5
-  20 say 6
+  6 decimal 0.5
+  7 builtin @pause 1
+  8 load 12 attempts
+  9 reference 7 map
+  10 run_builtin @reset 1
+  11 load 8 attempts
+  12 integer 1
+  13 add
+  14 store 8 attempts
+  15 load 9 attempts
+  16 integer 1
+  17 equal
+  18 jump_if_false to 21
+  19 say 4
+  20 jump to 22
+  21 say 5
+  22 say 6

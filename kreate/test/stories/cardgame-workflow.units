@@ -1,24 +1,27 @@
-attempt_begins.begin · text 1 of 2 · 577efa1a at story.krt:57:41
-    Sit. Three candles, one road. Let's see how far you get.
+the story · tag 1 of 1 · 2fe43672 at story.krt:30:1
+    The Wax Road
+    note The story's title, a story tag, shown on the title screen. Translated.
+attempt_begins.begin · text 1 of 2 · 7297db7f at story.krt:58:41
+    Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get.
     speaker hollis, Hollis (leaning)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     if attempts == 1
     the cue plays again and again
-attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:58:28
+attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:59:28
     Back again. Attempt number {attempts}. The wax remembers you.
     speaker hollis, Hollis (amused)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     unless attempts == 1
     the cue plays again and again
-attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:70:22
+attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:71:22
     The last candle is out. Sit a while. We start again when you're ready.
     speaker hollis, Hollis (hushed)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     the cue plays again and again
-card_count · text 1 of 1 · d2c89311 at story.krt:39:43
+card_count · text 1 of 1 · d2c89311 at story.krt:40:43
     {n} {@plural_of(n, kind.plural)}
 cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:39:17
     Lantern Moth
@@ -92,7 +95,7 @@ cards.stoat · template 3 of 3 · 63ccf56c · rules at cards.ziggy:23:18
     slot summons: item of CardKind
     slot's note The card that takes its place when it is gone, if one does.
     at most 120
-hollis · name 1 of 1 · 855cd3ce at story.krt:42:5
+hollis · name 1 of 1 · 855cd3ce at story.krt:43:5
     Hollis
     note The chandler who keeps the table. Patient, amused, a little too fond of the
     note player's losses. Speaks softly; never wastes a word.
@@ -102,15 +105,16 @@ map.arrival.boss · text 1 of 1 · 5c378528 at map/map.krt:38:23
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     needs kind == .boss
+    at most 56
     the cue plays once a visit
-map.arrival.elsewhere · text 1 of 2 · 2b57b4e4 at map/map.krt:42:29
+map.arrival.elsewhere · text 1 of 2 · 2b57b4e4 at map/map.krt:43:29
     Mm.
     speaker hollis, Hollis (dry)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     one_of @shuffle
     the cue plays once a visit
-map.arrival.elsewhere · text 2 of 2 · 454bdb4f at map/map.krt:43:25
+map.arrival.elsewhere · text 2 of 2 · 454bdb4f at map/map.krt:44:25
     Walk on, walk on.
     speaker hollis, Hollis (dry)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
@@ -133,64 +137,64 @@ map.arrival.fight · text 2 of 2 · 33f24365 at map/map.krt:33:28
     needs kind == .fight
     one_of @shuffle
     the cue plays once a visit
-map.campfire.fire · text 1 of 4 · 18cdc543 at map/map.krt:89:5
+map.campfire.fire · text 1 of 4 · 18cdc543 at map/map.krt:90:5
     Embers glow under a ring of stones.
     the cue plays once a visit
-map.campfire.fire · text 2 of 4 · 51992b31 at map/map.krt:90:26
+map.campfire.fire · text 2 of 4 · 51992b31 at map/map.krt:91:26
     The ash of your last fire is still warm.
     if fires_rested > 0
     the cue plays once a visit
-map.campfire.fire · title 3 of 4 · 8eef35ed at map/map.krt:92:8
+map.campfire.fire · title 3 of 4 · 8eef35ed at map/map.krt:93:8
     Rest by the fire
     at most 48
     the cue plays once a visit
-map.campfire.fire · title 4 of 4 · 5b9bcf1b at map/map.krt:95:8
+map.campfire.fire · title 4 of 4 · 5b9bcf1b at map/map.krt:96:8
     Walk on
     at most 48
     the cue plays once a visit
-map.ferry.crossing · text 1 of 6 · e58983f3 at map/map.krt:53:5
-    A ferryman waits at a black river, his lantern hung from the prow.
+map.ferry.crossing · text 1 of 6 · a197bd96 at map/map.krt:54:5
+    A ferryman waits at a black river, his lantern {@stopping: hung from the prow / burnt low}.
     the cue plays once a visit
-map.ferry.crossing · title 2 of 6 · 9d82ed93 at map/map.krt:55:8
+map.ferry.crossing · title 2 of 6 · 9d82ed93 at map/map.krt:56:8
     Pay the ferryman ({.pay_ferryman.cost_gold} gold)
     at most 48
     the cue plays once a visit
-map.ferry.crossing · text 3 of 6 · 5ea2827d at map/map.krt:57:15
+map.ferry.crossing · text 3 of 6 · 5ea2827d at map/map.krt:58:15
     You count your coins twice. Not enough.
     wants affords(.pay_ferryman)
     refused
     the cue plays once a visit
-map.ferry.crossing · text 4 of 6 · 35fb1606 at map/map.krt:59:9
+map.ferry.crossing · text 4 of 6 · 35fb1606 at map/map.krt:60:9
     He rows without a word.
     wants affords(.pay_ferryman)
     the cue plays once a visit
-map.ferry.crossing · title 5 of 6 · 152fa9f5 at map/map.krt:60:8
+map.ferry.crossing · title 5 of 6 · 152fa9f5 at map/map.krt:61:8
     Swim across (lose {lost(.swim_across)})
     at most 48
     the cue plays once a visit
-map.ferry.crossing · text 6 of 6 · 024d2031 at map/map.krt:62:9
+map.ferry.crossing · text 6 of 6 · 024d2031 at map/map.krt:63:9
     The cold takes your breath, and one of your candles.
     the cue plays once a visit
 map.lost · text 1 of 1 · 95045152 at map/map.krt:17:33
     {it.cost_candles} {@plural(it.cost_candles): candle / candles}
-map.moth_glade.glade · text 1 of 6 · df17221d at map/map.krt:73:5
+map.moth_glade.glade · text 1 of 6 · df17221d at map/map.krt:74:5
     Moths circle a lantern hung from a dead branch. One of them glows.
     the cue plays once a visit
-map.moth_glade.glade · title 2 of 6 · 2f32ea01 at map/map.krt:75:8
+map.moth_glade.glade · title 2 of 6 · 2f32ea01 at map/map.krt:76:8
     Take the lantern down
     at most 48
     the cue plays once a visit
-map.moth_glade.glade · text 3 of 6 · fcce685c at map/map.krt:77:9
+map.moth_glade.glade · text 3 of 6 · fcce685c at map/map.krt:78:9
     The glowing moth settles on your deck.
     the cue plays once a visit
-map.moth_glade.glade · text 4 of 6 · b452073a at map/map.krt:78:9
-    You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now.
+map.moth_glade.glade · text 4 of 6 · e6f7a703 at map/map.krt:79:9
+    You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
     the cue plays once a visit
-map.moth_glade.glade · title 5 of 6 · b4ce1c2b at map/map.krt:79:8
+map.moth_glade.glade · title 5 of 6 · b4ce1c2b at map/map.krt:80:8
     Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
     at most 48
     the cue plays once a visit
-map.moth_glade.glade · title 6 of 6 · 93e43e17 at map/map.krt:81:8
+map.moth_glade.glade · title 6 of 6 · 93e43e17 at map/map.krt:82:8
     Leave it burning
     at most 48
     the cue plays once a visit
@@ -221,15 +225,15 @@ table.fight_begins.deal · text 4 of 4 · 92f02eef at table/table.krt:23:39
     speaker's note player's losses. Speaks softly; never wastes a word.
     if candles == 1
     the cue plays again and again
-table.sacrifice.first · text 1 of 1 · b135dba2 at table/table.krt:37:23
-    Blood for the board. Every card you spend pays for a stronger one.
+table.sacrifice.first · text 1 of 1 · 53f2c291 at table/table.krt:37:23
+    Blood for the board. {@em: Every card you spend} pays for a stronger one.
     speaker hollis, Hollis (leaning)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
     note The first sacrifice of the profile, whatever the card.
     the cue plays once
-table.sacrifice.lantern_moth_spent · text 1 of 1 · 202d6638 at table/table.krt:45:22
-    Put out the light, then. See how you play in the dark.
+table.sacrifice.lantern_moth_spent · text 1 of 1 · 3eacf7f3 at table/table.krt:45:22
+    Put out the light, then. {@style(.whisper): See how you play in the dark.}
     speaker hollis, Hollis (hushed)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
@@ -256,4 +260,4 @@ table.sacrifice.remark · text 3 of 3 · 2d7d6f44 at table/table.krt:51:25
     speaker's note player's losses. Speaks softly; never wastes a word.
     one_of @shuffle
     the cue plays once a visit
-character hollis "Hollis" at story.krt:41:11
+character hollis "Hollis" at story.krt:42:11

@@ -20,14 +20,23 @@ resume
 expect | Die Kälte nimmt dir den Atem und eine deiner Kerzen.
 expect ended
 
+// A variation has one counter in every language, and an `{if}` in a line is the language's.
+start map.ferry
+expect | Ein Fährmann wartet an einem schwarzen Fluss, seine Laterne ist fast heruntergebrannt.
+pick "Den Fährmann bezahlen (10 Gold)"
+expect wait apply(.pay_ferryman)
+resume
+expect | Er rudert, ohne ein Wort zu sagen.
+expect ended
+
 // The walk-through's card, counted by the forms of its own entry.
 start map.moth_glade
 pick "Die Laterne abhängen"
 expect wait apply(.take_lantern_moth)
-set deck_count(.lantern_moth) = 2
+set deck_count(.lantern_moth) = 3
 resume
 expect | Die leuchtende Motte lässt sich auf deinem Stapel nieder.
-expect | Du hast jetzt 2 Laternenmotten.
+expect | Du hast jetzt 3 Laternenmotten. Sie summen einander zu.
 expect ended
 
 // A card's name inside a line.

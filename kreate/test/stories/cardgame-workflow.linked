@@ -1,15 +1,16 @@
-sizes: variables 5, areas 8, cues 12, options 7, streams 8, data bytes 6063
+sizes: variables 5, areas 8, cues 12, options 7, streams 8, data bytes 6658
 data files 3
   0 "cards" schema types 13, document nodes 73
   1 "events" schema types 4, document nodes 19
   2 "outcomes" schema types 7, document nodes 52
+tag schema types 4
 units 4
   0 file 7 positions 0+12 references 0+3
-  1 file 8 positions 12+85 references 3+38
-  2 file 11 positions 97+38 references 41+17
-  3 file 14 positions 135+43 references 58+23
-positions 178
-references 81
+  1 file 8 positions 12+88 references 3+40
+  2 file 11 positions 100+38 references 43+17
+  3 file 14 positions 138+44 references 60+24
+positions 182
+references 84
   0 parameter_type "CardKind" from 2, of 3 at 14:34
   1 parameter_type "OutcomeId" from 4, of 5 at 17:34
   2 parameter_type "OutcomeId" from 6, of 7 at 21:31
@@ -27,71 +28,74 @@ references 81
   14 value "kind" from 13 at 37:11
   15 item "boss" from 13 at 37:19
   16 speaker "hollis" from 13 at 38:5
-  17 speaker "hollis" from 13 at 42:15
-  18 speaker "hollis" from 13 at 43:11
-  19 item "pay_ferryman"."cost_gold" from 18 at 55:29
-  20 call "affords" from 18, 1 arguments at 56:15
-  21 item "pay_ferryman" from 18, argument 0 at 56:23
-  22 use "apply" from 18, 1 arguments at 58:9
-  23 item "pay_ferryman" from 18, argument 0 at 58:15
-  24 call "lost" from 18, 1 arguments at 60:29
-  25 item "swim_across" from 18, argument 0 at 60:34
-  26 use "apply" from 18, 1 arguments at 61:9
-  27 item "swim_across" from 18, argument 0 at 61:15
-  28 use "apply" from 20, 1 arguments at 76:9
-  29 item "take_lantern_moth" from 20, argument 0 at 76:15
-  30 call "card_count" from 20, 2 arguments at 78:21
-  31 item "lantern_moth" from 20, argument 0 at 78:32
-  32 call "deck_count" from 20, 1 arguments at 78:47
-  33 item "lantern_moth" from 20, argument 0 at 78:58
-  34 item "sell_the_lantern"."gain_gold" from 20 at 79:44
-  35 use "apply" from 20, 1 arguments at 80:9
-  36 item "sell_the_lantern" from 20, argument 0 at 80:15
-  37 value "fires_rested" from 22 at 90:8
-  38 target "fires_rested" from 22 at 93:9
-  39 use "apply" from 22, 1 arguments at 94:9
-  40 item "rest_by_fire" from 22, argument 0 at 94:15
-  41 parameter_type "CardKind" from 25, of 26 at 39:27
-  42 value "n" from 25 at 39:46
-  43 value "n" from 25 at 39:61
-  44 value "kind"."plural" from 25 at 39:64
-  45 item "attempt_begins" from folder at 50:11
-  46 answer_area "attempt_begins" from folder at 50:29
-  47 event "happen" from folder at 50:4
-  48 folder "map" from 31 at 55:12
-  49 target "attempts" from 31 at 56:5
-  50 value "attempts" from 31 at 57:8
-  51 speaker "hollis" from 31 at 57:23
-  52 speaker "hollis" from 31 at 58:11
-  53 value "attempts" from 31 at 58:58
-  54 item "attempt_lost" from folder at 65:11
-  55 answer_area "attempt_lost" from folder at 65:27
-  56 event "happen" from folder at 65:4
-  57 speaker "hollis" from 34 at 70:5
-  58 item "fight_begins" from folder at 13:11
-  59 answer_area "fight_begins" from folder at 13:27
-  60 event "happen" from folder at 13:4
-  61 item "stoat" from 37 at 16:19
-  62 speaker "hollis" from 37 at 19:16
-  63 speaker "hollis" from 37 at 20:11
-  64 use "hollis_places" from 37, 0 arguments at 21:5
-  65 speaker "hollis" from 37 at 22:5
-  66 value "opening"."name" from 37 at 22:25
-  67 value "candles" from 37 at 23:8
-  68 speaker "hollis" from 37 at 23:22
-  69 item "card_sacrificed" from folder at 30:11
-  70 answer_area "sacrifice" from folder at 30:30
-  71 event "happen" from folder at 30:4
-  72 item "moth" from 41 at 33:17
-  73 speaker "hollis" from 41 at 37:5
-  74 value "spent" from 41 at 44:11
-  75 item "lantern_moth" from 41 at 44:20
-  76 speaker "hollis" from 41 at 45:5
-  77 speaker "hollis" from 41 at 49:15
-  78 speaker "hollis" from 41 at 50:11
-  79 value "spent"."name" from 41 at 50:28
-  80 speaker "hollis" from 41 at 51:11
-targets 81
+  17 speaker "hollis" from 13 at 43:15
+  18 speaker "hollis" from 13 at 44:11
+  19 item "pay_ferryman"."cost_gold" from 18 at 56:29
+  20 call "affords" from 18, 1 arguments at 57:15
+  21 item "pay_ferryman" from 18, argument 0 at 57:23
+  22 use "apply" from 18, 1 arguments at 59:9
+  23 item "pay_ferryman" from 18, argument 0 at 59:15
+  24 call "lost" from 18, 1 arguments at 61:29
+  25 item "swim_across" from 18, argument 0 at 61:34
+  26 use "apply" from 18, 1 arguments at 62:9
+  27 item "swim_across" from 18, argument 0 at 62:15
+  28 use "apply" from 20, 1 arguments at 77:9
+  29 item "take_lantern_moth" from 20, argument 0 at 77:15
+  30 call "card_count" from 20, 2 arguments at 79:21
+  31 item "lantern_moth" from 20, argument 0 at 79:32
+  32 call "deck_count" from 20, 1 arguments at 79:47
+  33 item "lantern_moth" from 20, argument 0 at 79:58
+  34 call "deck_count" from 20, 1 arguments at 79:84
+  35 item "lantern_moth" from 20, argument 0 at 79:95
+  36 item "sell_the_lantern"."gain_gold" from 20 at 80:44
+  37 use "apply" from 20, 1 arguments at 81:9
+  38 item "sell_the_lantern" from 20, argument 0 at 81:15
+  39 value "fires_rested" from 22 at 91:8
+  40 target "fires_rested" from 22 at 94:9
+  41 use "apply" from 22, 1 arguments at 95:9
+  42 item "rest_by_fire" from 22, argument 0 at 95:15
+  43 parameter_type "CardKind" from 25, of 26 at 40:27
+  44 value "n" from 25 at 40:46
+  45 value "n" from 25 at 40:61
+  46 value "kind"."plural" from 25 at 40:64
+  47 item "attempt_begins" from folder at 51:11
+  48 answer_area "attempt_begins" from folder at 51:29
+  49 event "happen" from folder at 51:4
+  50 folder "map" from 31 at 56:12
+  51 target "attempts" from 31 at 57:5
+  52 value "attempts" from 31 at 58:8
+  53 speaker "hollis" from 31 at 58:23
+  54 speaker "hollis" from 31 at 59:11
+  55 value "attempts" from 31 at 59:58
+  56 item "attempt_lost" from folder at 66:11
+  57 answer_area "attempt_lost" from folder at 66:27
+  58 event "happen" from folder at 66:4
+  59 speaker "hollis" from 34 at 71:5
+  60 item "fight_begins" from folder at 13:11
+  61 answer_area "fight_begins" from folder at 13:27
+  62 event "happen" from folder at 13:4
+  63 item "stoat" from 37 at 16:19
+  64 speaker "hollis" from 37 at 19:16
+  65 speaker "hollis" from 37 at 20:11
+  66 use "hollis_places" from 37, 0 arguments at 21:5
+  67 speaker "hollis" from 37 at 22:5
+  68 value "opening"."name" from 37 at 22:25
+  69 value "candles" from 37 at 23:8
+  70 speaker "hollis" from 37 at 23:22
+  71 item "card_sacrificed" from folder at 30:11
+  72 answer_area "sacrifice" from folder at 30:30
+  73 event "happen" from folder at 30:4
+  74 item "moth" from 41 at 33:17
+  75 speaker "hollis" from 41 at 37:5
+  76 value "spent" from 41 at 44:11
+  77 item "lantern_moth" from 41 at 44:20
+  78 speaker "hollis" from 41 at 45:5
+  79 item "whisper" from 41 at 45:57
+  80 speaker "hollis" from 41 at 49:15
+  81 speaker "hollis" from 41 at 50:11
+  82 value "spent"."name" from 41 at 50:28
+  83 speaker "hollis" from 41 at 51:11
+targets 84
   0 enum 46 "CardKind"
   1 enum 51 "OutcomeId"
   2 enum 51 "OutcomeId"
@@ -101,13 +105,13 @@ targets 81
   6 item 59 "node_entered"
   7 area 0 "arrival"
   8 event 4 happen
-  9 item 64 "fight"
+  9 item 67 "fight"
   10 variable 1 "kind"
-  11 item 64 "fight"
+  11 item 67 "fight"
   12 character 0 "hollis"
   13 character 0 "hollis"
   14 variable 1 "kind"
-  15 item 67 "boss"
+  15 item 70 "boss"
   16 character 0 "hollis"
   17 character 0 "hollis"
   18 character 0 "hollis"
@@ -126,53 +130,56 @@ targets 81
   31 item 50 "lantern_moth"
   32 function 2 "deck_count"
   33 item 50 "lantern_moth"
-  34 path 3
-  35 routine 0 "apply"
-  36 item 56 "sell_the_lantern"
-  37 variable 0 "fires_rested"
-  38 variable 0 "fires_rested"
-  39 routine 0 "apply"
-  40 item 54 "rest_by_fire"
-  41 enum 46 "CardKind"
-  42 parameter 1
-  43 parameter 1
-  44 path 4
-  45 item 58 "attempt_begins"
-  46 area 4 "attempt_begins"
-  47 event 4 happen
-  48 folder 1 "map"
-  49 variable 2 "attempts"
-  50 variable 2 "attempts"
-  51 character 0 "hollis"
-  52 character 0 "hollis"
-  53 variable 2 "attempts"
-  54 item 62 "attempt_lost"
-  55 area 5 "attempt_lost"
-  56 event 4 happen
-  57 character 0 "hollis"
-  58 item 60 "fight_begins"
-  59 area 6 "fight_begins"
-  60 event 4 happen
-  61 item 48 "stoat"
-  62 character 0 "hollis"
-  63 character 0 "hollis"
-  64 routine 1 "hollis_places"
+  34 function 2 "deck_count"
+  35 item 50 "lantern_moth"
+  36 path 3
+  37 routine 0 "apply"
+  38 item 56 "sell_the_lantern"
+  39 variable 0 "fires_rested"
+  40 variable 0 "fires_rested"
+  41 routine 0 "apply"
+  42 item 54 "rest_by_fire"
+  43 enum 46 "CardKind"
+  44 parameter 1
+  45 parameter 1
+  46 path 4
+  47 item 58 "attempt_begins"
+  48 area 4 "attempt_begins"
+  49 event 4 happen
+  50 folder 1 "map"
+  51 variable 2 "attempts"
+  52 variable 2 "attempts"
+  53 character 0 "hollis"
+  54 character 0 "hollis"
+  55 variable 2 "attempts"
+  56 item 62 "attempt_lost"
+  57 area 5 "attempt_lost"
+  58 event 4 happen
+  59 character 0 "hollis"
+  60 item 60 "fight_begins"
+  61 area 6 "fight_begins"
+  62 event 4 happen
+  63 item 48 "stoat"
+  64 character 0 "hollis"
   65 character 0 "hollis"
-  66 path 5
-  67 function 1 "candles"
-  68 character 0 "hollis"
-  69 item 61 "card_sacrificed"
-  70 area 7 "sacrifice"
-  71 event 4 happen
-  72 item 47 "moth"
-  73 character 0 "hollis"
-  74 variable 4 "spent"
-  75 item 50 "lantern_moth"
-  76 character 0 "hollis"
-  77 character 0 "hollis"
+  66 routine 1 "hollis_places"
+  67 character 0 "hollis"
+  68 path 5
+  69 function 1 "candles"
+  70 character 0 "hollis"
+  71 item 61 "card_sacrificed"
+  72 area 7 "sacrifice"
+  73 event 4 happen
+  74 item 47 "moth"
+  75 character 0 "hollis"
+  76 variable 4 "spent"
+  77 item 50 "lantern_moth"
   78 character 0 "hollis"
-  79 path 6
+  79 item 64 "whisper"
   80 character 0 "hollis"
+  81 character 0 "hollis"
+  82 path 6
+  83 character 0 "hollis"
 paths 7
   0 from parameter 0 .cost_candles ends in data file 2 at type 3
   1 from parameter 0 .cost_candles ends in data file 2 at type 3
@@ -200,7 +207,7 @@ parameter types
   7 set of 51
   11 set of 51
   26 set of 46
-state order 36
+state order 37
   0 area 4
   1 cue 6
   2 area 5
@@ -219,69 +226,71 @@ state order 36
   15 option 5
   16 area 1
   17 cue 3
-  18 option 0
-  19 option 1
-  20 variable 0
-  21 area 2
-  22 cue 4
-  23 option 4
-  24 option 3
-  25 option 2
-  26 area 6
-  27 cue 8
-  28 site 2
-  29 variable 3
-  30 area 7
-  31 cue 9
-  32 cue 10
-  33 cue 11
-  34 site 3
-  35 variable 4
+  18 site 2
+  19 option 0
+  20 option 1
+  21 variable 0
+  22 area 2
+  23 cue 4
+  24 option 4
+  25 option 3
+  26 option 2
+  27 area 6
+  28 cue 8
+  29 site 3
+  30 variable 3
+  31 area 7
+  32 cue 9
+  33 cue 10
+  34 cue 11
+  35 site 4
+  36 variable 4
 start area 4
 line IDs
   message 0 21WMR
   message 1 7D366
   message 2 XN0DF
   message 3 40M9R
-  message 4 XZ24D
-  message 5 2THN6
-  message 6 SHDF6
-  message 7 8EMFZ
-  message 8 DQ0DX
-  message 9 PHS3G
-  message 10 PECS5
-  message 11 RQB58
-  message 12 DRZWD
-  message 13 Y71RJ
-  message 14 E7H7S
-  message 15 YDGMG
-  message 16 3M78W
-  message 17 28TFQ
-  message 18 S7807
-  message 19 DRF8Z
-  message 20 JV9NA
-  message 21 CBJPK
-  message 24 HQRE1
-  message 25 S24JT
-  message 26 32M8Y
-  message 27 2PRD4
-  message 28 ARG3J
-  message 29 2BEDJ
-  message 30 7X1M3
-  message 31 1PMVN
-  message 32 0KC3C
-  message 33 WTHFX
-  message 34 544S1
-  message 35 784WT
-  message 36 CR8TN
-  message 37 YWGRE
+  message 5 XZ24D
+  message 6 2THN6
+  message 7 SHDF6
+  message 8 8EMFZ
+  message 9 DQ0DX
+  message 10 PHS3G
+  message 11 PECS5
+  message 12 RQB58
+  message 13 DRZWD
+  message 14 Y71RJ
+  message 15 E7H7S
+  message 16 YDGMG
+  message 17 3M78W
+  message 18 28TFQ
+  message 19 S7807
+  message 20 DRF8Z
+  message 21 JV9NA
+  message 22 CBJPK
+  message 23 09B15
+  message 25 HQRE1
+  message 26 S24JT
+  message 27 32M8Y
+  message 28 2PRD4
+  message 29 ARG3J
+  message 30 2BEDJ
+  message 31 7X1M3
+  message 32 1PMVN
+  message 33 0KC3C
+  message 34 WTHFX
+  message 35 544S1
+  message 36 784WT
+  message 37 CR8TN
+  message 38 YWGRE
 languages en de
 variables 5
   0 decl 9 "fires_rested" value code 4+1
   1 decl 14 "kind" value code 8+1
-  2 decl 24 "attempts" value code 69+1
-  3 decl 38 "opening" value code 90+1
-  4 decl 42 "spent" value code 107+1
+  2 decl 24 "attempts" value code 73+1
+  3 decl 38 "opening" value code 96+1
+  4 decl 42 "spent" value code 113+1
 enums 0
 items 0
 functions 6
@@ -290,7 +299,7 @@ functions 6
   2 decl 2 "deck_count" extern inputs parameters 1 value code 2+1
   3 decl 4 "affords" extern inputs parameters 1 value code 3+1
   4 decl 10 "lost" inputs parameters 1 value code 7+1
-  5 decl 25 "card_count" inputs parameters 2 value code 74+1
+  5 decl 25 "card_count" inputs parameters 2 value code 78+1
 arms 0
 routines 2
   0 decl 6 "apply" extern wait parameters 1
@@ -300,22 +309,22 @@ cues 12
   1 decl 16 "boss" conditions 1+1 offers 0+0 rows code 23+1
   2 decl 17 "elsewhere" conditions 0+0 offers 0+0 rows code 24+8
   3 decl 19 "crossing" conditions 0+0 offers 0+2 rows code 35+1
-  4 decl 21 "glade" conditions 0+0 offers 2+3 rows code 50+1
-  5 decl 23 "fire" conditions 0+0 offers 5+2 rows code 57+6
-  6 decl 32 "begin" again conditions 0+0 offers 0+0 rows code 76+13
-  7 decl 35 "lost" again conditions 0+0 offers 0+0 rows code 89+1
-  8 decl 39 "deal" again conditions 0+0 offers 0+0 rows code 92+15
-  9 decl 43 "first" once conditions 0+0 offers 0+0 rows code 109+1
-  10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 113+1
-  11 decl 45 "remark" conditions 0+0 offers 0+0 rows code 114+11
+  4 decl 21 "glade" conditions 0+0 offers 2+3 rows code 54+1
+  5 decl 23 "fire" conditions 0+0 offers 5+2 rows code 61+6
+  6 decl 32 "begin" again conditions 0+0 offers 0+0 rows code 82+13
+  7 decl 35 "lost" again conditions 0+0 offers 0+0 rows code 95+1
+  8 decl 39 "deal" again conditions 0+0 offers 0+0 rows code 98+15
+  9 decl 43 "first" once conditions 0+0 offers 0+0 rows code 116+1
+  10 decl 44 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 120+1
+  11 decl 45 "remark" conditions 0+0 offers 0+0 rows code 121+11
 options 7
-  0 unnamed at 55:5 title refusal conditions 2+1 title message 7 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 38+1 rows code 39+3
-  1 unnamed at 60:5 title conditions 0+0 title message 10 source "? Swim across (lose {lost(.swim_across)})" rows code 42+3
-  2 unnamed at 75:5 title conditions 0+0 title message 13 source "? Take the lantern down" rows code 51+4
-  3 unnamed at 79:5 title conditions 0+0 title message 16 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 55+2
-  4 unnamed at 81:5 title conditions 0+0 title message 17 source "? Leave it burning"
-  5 unnamed at 92:5 title conditions 0+0 title message 20 source "? Rest by the fire" rows code 63+6
-  6 unnamed at 95:5 title conditions 0+0 title message 21 source "? Walk on"
+  0 unnamed at 56:5 title refusal conditions 2+1 title message 8 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 38+1 rows code 39+3
+  1 unnamed at 61:5 title conditions 0+0 title message 11 source "? Swim across (lose {lost(.swim_across)})" rows code 42+3
+  2 unnamed at 76:5 title conditions 0+0 title message 14 source "? Take the lantern down" rows code 55+4
+  3 unnamed at 80:5 title conditions 0+0 title message 17 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 59+2
+  4 unnamed at 82:5 title conditions 0+0 title message 18 source "? Leave it burning"
+  5 unnamed at 93:5 title conditions 0+0 title message 21 source "? Rest by the fire" rows code 67+6
+  6 unnamed at 96:5 title conditions 0+0 title message 22 source "? Walk on"
 asks 0
 offers 7
   0 option 0
@@ -328,8 +337,8 @@ offers 7
 conditions 4
   0 needs at 31:5 expression code 9+3
   1 needs at 37:5 expression code 20+3
-  2 wants at 56:9 expression code 36+2
-  3 needs at 44:5 expression code 110+3
+  2 wants at 57:9 expression code 36+2
+  3 needs at 44:5 expression code 117+3
 areas 8
   0 decl 13 "arrival" bark variables 1+1 cues 0+3
   1 decl 18 "ferry" event variables 0+0 cues 3+1
@@ -340,65 +349,66 @@ areas 8
   6 decl 37 "fight_begins" variables 3+1 cues 8+1
   7 decl 41 "sacrifice" bark variables 4+1 cues 9+3
 characters 1
-  0 decl 28 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 25
+  0 decl 28 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 26
 actors 1
   0 decl 29 "Hollis" handle "Hollis" of character 0
 answers 5
   0 decl 12 "happen" event 8 key 6 areas 0+1
-  1 decl 30 "happen" event 47 key 45 areas 1+1
-  2 decl 33 "happen" event 56 key 54 areas 2+1
-  3 decl 36 "happen" event 60 key 58 areas 3+1
-  4 decl 40 "happen" event 71 key 69 areas 4+1
+  1 decl 30 "happen" event 49 key 47 areas 1+1
+  2 decl 33 "happen" event 58 key 56 areas 2+1
+  3 decl 36 "happen" event 62 key 60 areas 3+1
+  4 decl 40 "happen" event 73 key 71 areas 4+1
 answer areas 5
   0 reference 7
-  1 reference 46
-  2 reference 55
-  3 reference 59
-  4 reference 70
+  1 reference 48
+  2 reference 57
+  3 reference 61
+  4 reference 72
 story tags 2
-  0 at 29:1 text message 22
-  1 at 30:1 text message 23
+  0 at 30:1 text message 23
+  1 at 31:1 text message 24
 story notes 0
-messages 38
+messages 39
   0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 10 "lost"
   1 text at 32:32 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0 owner decl 15 "fight"
   2 text at 33:28 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0 owner decl 15 "fight"
-  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 0+0 notes 0+0 owner decl 16 "boss"
-  4 text at 42:29 speaker 17 tone "dry" pieces 11+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  5 text at 43:25 speaker 18 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  6 text at 53:5 pieces 13+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  7 title at 55:8 pieces 14+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  8 text at 57:15 pieces 18+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  9 text at 59:9 pieces 19+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  10 title at 60:8 pieces 20+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  11 text at 62:9 pieces 24+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  12 text at 73:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  13 title at 75:8 pieces 26+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  14 text at 77:9 pieces 27+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  15 text at 78:9 pieces 28+4 tags 0+0 notes 0+0 owner decl 21 "glade"
-  16 title at 79:8 pieces 32+4 tags 0+0 notes 0+0 owner decl 21 "glade"
-  17 title at 81:8 pieces 36+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  18 text at 89:5 pieces 37+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  19 text at 90:26 pieces 38+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  20 title at 92:8 pieces 39+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  21 title at 95:8 pieces 40+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  22 tag at 29:1 pieces 41+1 tags 0+0 notes 0+0
-  23 tag at 30:1 pieces 42+1 tags 0+0 notes 0+0
-  24 text at 39:43 pieces 43+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
-  25 text at 42:5 pieces 48+1 tags 0+0 notes 0+2 owner decl 28 "hollis"
-  26 text at 57:41 speaker 51 tone "leaning" pieces 49+1 tags 0+0 notes 0+0 owner decl 32 "begin"
-  27 text at 58:28 speaker 52 tone "amused" pieces 50+4 tags 0+0 notes 0+0 owner decl 32 "begin"
-  28 text at 70:22 speaker 57 tone "hushed" pieces 54+1 tags 0+0 notes 0+0 owner decl 35 "lost"
-  29 text at 19:34 speaker 62 tone "leaning" pieces 55+1 tags 0+0 notes 0+0 owner decl 39 "deal"
-  30 text at 20:25 speaker 63 tone "dry" pieces 56+1 tags 0+0 notes 0+0 owner decl 39 "deal"
-  31 text at 22:22 speaker 65 tone "amused" pieces 57+3 tags 0+0 notes 0+0 owner decl 39 "deal"
-  32 text at 23:39 speaker 68 tone "hushed" pieces 60+1 tags 0+0 notes 0+0 owner decl 39 "deal"
-  33 text at 37:23 speaker 73 tone "leaning" pieces 61+1 tags 0+0 notes 2+1 owner decl 43 "first"
-  34 text at 45:22 speaker 76 tone "hushed" pieces 62+1 tags 0+0 notes 0+0 owner decl 44 "lantern_moth_spent"
-  35 text at 49:29 speaker 77 tone "dry" pieces 63+1 tags 0+0 notes 0+0 owner decl 45 "remark"
-  36 text at 50:25 speaker 78 tone "dry" pieces 64+3 tags 0+0 notes 0+0 owner decl 45 "remark"
-  37 text at 51:25 speaker 80 tone "dry" pieces 67+1 tags 0+0 notes 0+0 owner decl 45 "remark"
-message pieces 68
+  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 4+1 notes 0+0 owner decl 16 "boss"
+  4 tag at 39:5 pieces 11+1 tags 0+0 notes 0+0 owner decl 16 "boss"
+  5 text at 43:29 speaker 17 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  6 text at 44:25 speaker 18 tone "dry" pieces 13+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  7 text at 54:5 pieces 14+7 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  8 title at 56:8 pieces 21+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  9 text at 58:15 pieces 25+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  10 text at 60:9 pieces 26+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  11 title at 61:8 pieces 27+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  12 text at 63:9 pieces 31+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  13 text at 74:5 pieces 32+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  14 title at 76:8 pieces 33+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  15 text at 78:9 pieces 34+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  16 text at 79:9 pieces 35+7 tags 0+0 notes 0+0 owner decl 21 "glade"
+  17 title at 80:8 pieces 42+4 tags 0+0 notes 0+0 owner decl 21 "glade"
+  18 title at 82:8 pieces 46+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  19 text at 90:5 pieces 47+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  20 text at 91:26 pieces 48+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  21 title at 93:8 pieces 49+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  22 title at 96:8 pieces 50+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  23 tag at 30:1 pieces 51+1 tags 0+0 notes 0+0
+  24 tag at 31:1 pieces 52+1 tags 0+0 notes 0+0
+  25 text at 40:43 pieces 53+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
+  26 text at 43:5 pieces 58+1 tags 0+0 notes 0+2 owner decl 28 "hollis"
+  27 text at 58:41 speaker 53 tone "leaning" pieces 59+4 tags 0+0 notes 0+0 owner decl 32 "begin"
+  28 text at 59:28 speaker 54 tone "amused" pieces 63+4 tags 0+0 notes 0+0 owner decl 32 "begin"
+  29 text at 71:22 speaker 59 tone "hushed" pieces 67+1 tags 0+0 notes 0+0 owner decl 35 "lost"
+  30 text at 19:34 speaker 64 tone "leaning" pieces 68+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  31 text at 20:25 speaker 65 tone "dry" pieces 69+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  32 text at 22:22 speaker 67 tone "amused" pieces 70+3 tags 0+0 notes 0+0 owner decl 39 "deal"
+  33 text at 23:39 speaker 70 tone "hushed" pieces 73+1 tags 0+0 notes 0+0 owner decl 39 "deal"
+  34 text at 37:23 speaker 75 tone "leaning" pieces 74+5 tags 0+0 notes 2+1 owner decl 43 "first"
+  35 text at 45:22 speaker 78 tone "hushed" pieces 79+4 tags 0+0 notes 0+0 owner decl 44 "lantern_moth_spent"
+  36 text at 49:29 speaker 80 tone "dry" pieces 83+1 tags 0+0 notes 0+0 owner decl 45 "remark"
+  37 text at 50:25 speaker 81 tone "dry" pieces 84+3 tags 0+0 notes 0+0 owner decl 45 "remark"
+  38 text at 51:25 speaker 83 tone "dry" pieces 87+1 tags 0+0 notes 0+0 owner decl 45 "remark"
+message pieces 88
   0 value code 5+1
   1 close
   2 text " "
@@ -410,73 +420,94 @@ message pieces 68
   8 text "Cards out."
   9 text "Someone waits at my table."
   10 text "The end of the road. I deal this one myself."
-  11 text "Mm."
-  12 text "Walk on, walk on."
-  13 text "A ferryman waits at a black river, his lantern hung from the prow."
-  14 text "Pay the ferryman ("
-  15 value code 32+1
-  16 close
-  17 text " gold)"
-  18 text "You count your coins twice. Not enough."
-  19 text "He rows without a word."
-  20 text "Swim across (lose "
-  21 value code 33+2
-  22 close
-  23 text ")"
-  24 text "The cold takes your breath, and one of your candles."
-  25 text "Moths circle a lantern hung from a dead branch. One of them glows."
-  26 text "Take the lantern down"
-  27 text "The glowing moth settles on your deck."
-  28 text "You hold "
-  29 value code 45+4
-  30 close
-  31 text " now."
-  32 text "Sell the lantern to a passer-by ("
-  33 value code 49+1
-  34 close
-  35 text " gold)"
-  36 text "Leave it burning"
-  37 text "Embers glow under a ring of stones."
-  38 text "The ash of your last fire is still warm."
-  39 text "Rest by the fire"
-  40 text "Walk on"
-  41 text "title: The Wax Road"
-  42 text "author: kreate samples"
-  43 value code 70+1
+  11 text "length_max: 56"
+  12 text "Mm."
+  13 text "Walk on, walk on."
+  14 text "A ferryman waits at a black river, his lantern "
+  15 form_builtin @stopping 0 site 2
+  16 text "hung from the prow"
+  17 separator
+  18 text "burnt low"
+  19 close
+  20 text "."
+  21 text "Pay the ferryman ("
+  22 value code 32+1
+  23 close
+  24 text " gold)"
+  25 text "You count your coins twice. Not enough."
+  26 text "He rows without a word."
+  27 text "Swim across (lose "
+  28 value code 33+2
+  29 close
+  30 text ")"
+  31 text "The cold takes your breath, and one of your candles."
+  32 text "Moths circle a lantern hung from a dead branch. One of them glows."
+  33 text "Take the lantern down"
+  34 text "The glowing moth settles on your deck."
+  35 text "You hold "
+  36 value code 45+4
+  37 close
+  38 text " now. "
+  39 form_if code 49+4
+  40 text "They hum to each other."
+  41 close
+  42 text "Sell the lantern to a passer-by ("
+  43 value code 53+1
   44 close
-  45 text " "
-  46 value code 71+3
-  47 close
-  48 text "Hollis"
-  49 text "Sit. Three candles, one road. Let's see how far you get."
-  50 text "Back again. Attempt number "
-  51 value code 75+1
-  52 close
-  53 text ". The wax remembers you."
-  54 text "The last candle is out. Sit a while. We start again when you're ready."
-  55 text "My turn first. Always."
-  56 text "You know the rules by now."
-  57 value code 91+1
-  58 close
-  59 text ". Mind its teeth."
-  60 text "One candle left. I'd play carefully."
-  61 text "Blood for the board. Every card you spend pays for a stronger one."
-  62 text "Put out the light, then. See how you play in the dark."
-  63 text "A fair price."
-  64 value code 108+1
+  45 text " gold)"
+  46 text "Leave it burning"
+  47 text "Embers glow under a ring of stones."
+  48 text "The ash of your last fire is still warm."
+  49 text "Rest by the fire"
+  50 text "Walk on"
+  51 text "title: The Wax Road"
+  52 text "author: kreate samples"
+  53 value code 74+1
+  54 close
+  55 text " "
+  56 value code 75+3
+  57 close
+  58 text "Hollis"
+  59 text "Sit. Three candles, one road."
+  60 value code 79+2
+  61 close
+  62 text " Let's see how far you get."
+  63 text "Back again. Attempt number "
+  64 value code 81+1
   65 close
-  66 text " goes quietly."
-  67 text "The board drinks."
+  66 text ". The wax remembers you."
+  67 text "The last candle is out. Sit a while. We start again when you're ready."
+  68 text "My turn first. Always."
+  69 text "You know the rules by now."
+  70 value code 97+1
+  71 close
+  72 text ". Mind its teeth."
+  73 text "One candle left. I'd play carefully."
+  74 text "Blood for the board. "
+  75 form_builtin @em 0
+  76 text "Every card you spend"
+  77 close
+  78 text " pays for a stronger one."
+  79 text "Put out the light, then. "
+  80 form_builtin @style 1 code 114+1
+  81 text "See how you play in the dark."
+  82 close
+  83 text "A fair price."
+  84 value code 115+1
+  85 close
+  86 text " goes quietly."
+  87 text "The board drinks."
 notes 3
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
   2 "The first sacrifice of the profile, whatever the card."
-variation sites 4
+variation sites 5
   0 @shuffle choices 2 holder decl 15 "fight"
   1 @shuffle choices 2 holder decl 17 "elsewhere"
-  2 @stopping choices 2 holder decl 39 "deal"
-  3 @shuffle choices 3 holder decl 45 "remark"
-code 125
+  2 @stopping choices 2 holder decl 19 "crossing"
+  3 @stopping choices 2 holder decl 39 "deal"
+  4 @shuffle choices 3 holder decl 45 "remark"
+code 132
   0 integer 40
   1 integer 3
   2 integer 1
@@ -485,9 +516,9 @@ code 125
   5 load path 0
   6 load path 1
   7 message 0
-  8 load item 64 "fight"
+  8 load item 67 "fight"
   9 load variable 1 "kind"
-  10 load item 64 "fight"
+  10 load item 67 "fight"
   11 equal
   12 vary 0
   13 jump to 16
@@ -498,107 +529,114 @@ code 125
   18 say 2
   19 jump to 20
   20 load variable 1 "kind"
-  21 load item 67 "boss"
+  21 load item 70 "boss"
   22 equal
   23 say 3
   24 vary 1
   25 jump to 28
   26 jump to 30
   27 jump to 32
-  28 say 4
+  28 say 5
   29 jump to 32
-  30 say 5
+  30 say 6
   31 jump to 32
   32 load path 2
   33 load item 53 "swim_across"
   34 call function 4 "lost"
-  35 say 6
+  35 say 7
   36 load item 52 "pay_ferryman"
   37 call function 3 "affords"
-  38 say 8
+  38 say 9
   39 load item 52 "pay_ferryman"
   40 run routine 0 "apply"
-  41 say 9
+  41 say 10
   42 load item 53 "swim_across"
   43 run routine 0 "apply"
-  44 say 11
+  44 say 12
   45 load item 50 "lantern_moth"
   46 load item 50 "lantern_moth"
   47 call function 2 "deck_count"
   48 call function 5 "card_count"
-  49 load path 3
-  50 say 12
-  51 load item 55 "take_lantern_moth"
-  52 run routine 0 "apply"
-  53 say 14
-  54 say 15
-  55 load item 56 "sell_the_lantern"
+  49 load item 50 "lantern_moth"
+  50 call function 2 "deck_count"
+  51 integer 2
+  52 greater
+  53 load path 3
+  54 say 13
+  55 load item 55 "take_lantern_moth"
   56 run routine 0 "apply"
-  57 say 18
-  58 load variable 0 "fires_rested"
-  59 integer 0
-  60 greater
-  61 jump_if_false to 63
-  62 say 19
-  63 load variable 0 "fires_rested"
-  64 integer 1
-  65 add
-  66 store variable 0 "fires_rested"
-  67 load item 54 "rest_by_fire"
-  68 run routine 0 "apply"
-  69 integer 0
-  70 load parameter 1
-  71 load parameter 1
-  72 load path 4
-  73 builtin @plural_of 2
-  74 message 24
-  75 load variable 2 "attempts"
-  76 reference folder 1 "map"
-  77 run_builtin @reset 1
-  78 load variable 2 "attempts"
-  79 integer 1
-  80 add
-  81 store variable 2 "attempts"
-  82 load variable 2 "attempts"
-  83 integer 1
-  84 equal
-  85 jump_if_false to 88
-  86 say 26
-  87 jump to 89
-  88 say 27
-  89 say 28
-  90 load item 48 "stoat"
-  91 load path 5
-  92 vary 2
-  93 jump to 96
-  94 jump to 98
-  95 jump to 100
-  96 say 29
-  97 jump to 100
-  98 say 30
-  99 jump to 100
-  100 run routine 1 "hollis_places"
-  101 say 31
-  102 load function 1 "candles"
-  103 integer 1
-  104 equal
-  105 jump_if_false to 107
-  106 say 32
-  107 load item 47 "moth"
-  108 load path 6
-  109 say 33
-  110 load variable 4 "spent"
-  111 load item 50 "lantern_moth"
-  112 equal
-  113 say 34
-  114 vary 3
-  115 jump to 119
-  116 jump to 121
-  117 jump to 123
-  118 jump to 125
-  119 say 35
-  120 jump to 125
-  121 say 36
-  122 jump to 125
-  123 say 37
-  124 jump to 125
+  57 say 15
+  58 say 16
+  59 load item 56 "sell_the_lantern"
+  60 run routine 0 "apply"
+  61 say 19
+  62 load variable 0 "fires_rested"
+  63 integer 0
+  64 greater
+  65 jump_if_false to 67
+  66 say 20
+  67 load variable 0 "fires_rested"
+  68 integer 1
+  69 add
+  70 store variable 0 "fires_rested"
+  71 load item 54 "rest_by_fire"
+  72 run routine 0 "apply"
+  73 integer 0
+  74 load parameter 1
+  75 load parameter 1
+  76 load path 4
+  77 builtin @plural_of 2
+  78 message 25
+  79 decimal 0.5
+  80 builtin @pause 1
+  81 load variable 2 "attempts"
+  82 reference folder 1 "map"
+  83 run_builtin @reset 1
+  84 load variable 2 "attempts"
+  85 integer 1
+  86 add
+  87 store variable 2 "attempts"
+  88 load variable 2 "attempts"
+  89 integer 1
+  90 equal
+  91 jump_if_false to 94
+  92 say 27
+  93 jump to 95
+  94 say 28
+  95 say 29
+  96 load item 48 "stoat"
+  97 load path 5
+  98 vary 3
+  99 jump to 102
+  100 jump to 104
+  101 jump to 106
+  102 say 30
+  103 jump to 106
+  104 say 31
+  105 jump to 106
+  106 run routine 1 "hollis_places"
+  107 say 32
+  108 load function 1 "candles"
+  109 integer 1
+  110 equal
+  111 jump_if_false to 113
+  112 say 33
+  113 load item 47 "moth"
+  114 load item 64 "whisper"
+  115 load path 6
+  116 say 34
+  117 load variable 4 "spent"
+  118 load item 50 "lantern_moth"
+  119 equal
+  120 say 35
+  121 vary 4
+  122 jump to 126
+  123 jump to 128
+  124 jump to 130
+  125 jump to 132
+  126 say 36
+  127 jump to 132
+  128 say 37
+  129 jump to 132
+  130 say 38
+  131 jump to 132

@@ -34,7 +34,7 @@ area sacrifice bark
 
 // The first sacrifice the player ever makes: a tutorial line, once per profile.
 cue first once
-    hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+    hollis: (leaning) | Blood for the board. {@em: Every card you spend} pays for a stronger one.
     /// The first sacrifice of the profile, whatever the card.
 end cue
 
@@ -42,7 +42,7 @@ end cue
 // already covers the lantern moth: a new card never needs a writer to ship.
 cue lantern_moth_spent
     needs spent == .lantern_moth
-    hollis: (hushed) | Put out the light, then. See how you play in the dark.
+    hollis: (hushed) | Put out the light, then. {@style(.whisper): See how you play in the dark.}
 end cue
 
 cue remark

@@ -2,7 +2,7 @@ folders 3
   0 .
   1 map in 0
   2 table in 0
-declarations 68
+declarations 71
   0 function 'gold' in folder 0 at host.krt:12:17
   1 function 'candles' in folder 0 at host.krt:13:17
   2 function 'deck_count' in folder 0 at host.krt:14:17
@@ -20,25 +20,25 @@ declarations 68
   14 variable 'kind' in 13 at map/map.krt:28:9
   15 cue 'fight' in 13 at map/map.krt:30:5
   16 cue 'boss' in 13 at map/map.krt:36:5
-  17 cue 'elsewhere' in 13 at map/map.krt:41:5
-  18 area 'ferry' in folder 1 at map/map.krt:50:6
-  19 cue 'crossing' in 18 at map/map.krt:52:5
-  20 area 'moth_glade' in folder 1 at map/map.krt:70:6
-  21 cue 'glade' in 20 at map/map.krt:72:5
-  22 area 'campfire' in folder 1 at map/map.krt:86:6
-  23 cue 'fire' in 22 at map/map.krt:88:5
-  24 variable 'attempts' in folder 0 at story.krt:34:5
-  25 function 'card_count' in folder 0 at story.krt:39:10
-  26 parameter 'kind' in 25 at story.krt:39:21
-  27 parameter 'n' in 25 at story.krt:39:38
-  28 character 'hollis' in folder 0 at story.krt:41:11
-  29 actor 'Hollis' in 28 at story.krt:45:11
-  30 answer 'happen' in folder 0 at story.krt:50:4
-  31 area 'attempt_begins' in folder 0 at story.krt:52:6
-  32 cue 'begin' in 31 at story.krt:54:5
-  33 answer 'happen' in folder 0 at story.krt:65:4
-  34 area 'attempt_lost' in folder 0 at story.krt:67:6
-  35 cue 'lost' in 34 at story.krt:69:5
+  17 cue 'elsewhere' in 13 at map/map.krt:42:5
+  18 area 'ferry' in folder 1 at map/map.krt:51:6
+  19 cue 'crossing' in 18 at map/map.krt:53:5
+  20 area 'moth_glade' in folder 1 at map/map.krt:71:6
+  21 cue 'glade' in 20 at map/map.krt:73:5
+  22 area 'campfire' in folder 1 at map/map.krt:87:6
+  23 cue 'fire' in 22 at map/map.krt:89:5
+  24 variable 'attempts' in folder 0 at story.krt:35:5
+  25 function 'card_count' in folder 0 at story.krt:40:10
+  26 parameter 'kind' in 25 at story.krt:40:21
+  27 parameter 'n' in 25 at story.krt:40:38
+  28 character 'hollis' in folder 0 at story.krt:42:11
+  29 actor 'Hollis' in 28 at story.krt:46:11
+  30 answer 'happen' in folder 0 at story.krt:51:4
+  31 area 'attempt_begins' in folder 0 at story.krt:53:6
+  32 cue 'begin' in 31 at story.krt:55:5
+  33 answer 'happen' in folder 0 at story.krt:66:4
+  34 area 'attempt_lost' in folder 0 at story.krt:68:6
+  35 cue 'lost' in 34 at story.krt:70:5
   36 answer 'happen' in folder 2 at table/table.krt:13:4
   37 area 'fight_begins' in folder 2 at table/table.krt:15:6
   38 variable 'opening' in 37 at table/table.krt:16:9
@@ -66,13 +66,16 @@ declarations 68
   60 item 'fight_begins' in 57 at game.ziggy-schema:15:9
   61 item 'card_sacrificed' in 57 at game.ziggy-schema:16:9
   62 item 'attempt_lost' in 57 at game.ziggy-schema:17:9
-  63 enum 'NodeKind' in folder 0 at game.ziggy-schema:44:11
-  64 item 'fight' in 63 at game.ziggy-schema:45:9
-  65 item 'event' in 63 at game.ziggy-schema:46:9
-  66 item 'rest' in 63 at game.ziggy-schema:47:9
-  67 item 'boss' in 63 at game.ziggy-schema:48:9
+  63 enum 'Style' in folder 0 at game.ziggy-schema:45:11
+  64 item 'whisper' in 63 at game.ziggy-schema:46:9
+  65 item 'keyword' in 63 at game.ziggy-schema:47:9
+  66 enum 'NodeKind' in folder 0 at game.ziggy-schema:52:11
+  67 item 'fight' in 66 at game.ziggy-schema:53:9
+  68 item 'event' in 66 at game.ziggy-schema:54:9
+  69 item 'rest' in 66 at game.ziggy-schema:55:9
+  70 item 'boss' in 66 at game.ziggy-schema:56:9
 data files 3
   0 'cards' in folder 0 at cards.ziggy
   1 'events' in folder 0 at events.ziggy
   2 'outcomes' in folder 0 at outcomes.ziggy
-strings 125
+strings 137

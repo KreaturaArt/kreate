@@ -40,6 +40,14 @@ struct Game {
     }
 
     /// kreate: enum
+    /// The text styles the core draws, used as `{@style(.whisper): …}` in the scripts
+    /// and in the cards' rules texts.
+    union Style {
+        whisper,
+        keyword,
+    }
+
+    /// kreate: enum
     /// The kinds of stop on the map.
     union NodeKind {
         fight,

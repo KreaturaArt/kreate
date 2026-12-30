@@ -7,6 +7,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: en\n"
 
+#. the story · tag 1 of 1
+#. note: The story's title, a story tag, shown on the title screen. Translated.
+#: story.krt
+msgctxt "09B15"
+msgid "The Wax Road"
+msgstr ""
+
 #. attempt_begins › begin · text 1 of 2
 #. the cue plays again and again
 #. spoken by Hollis (leaning)
@@ -15,7 +22,7 @@ msgstr ""
 #. shows if attempts == 1
 #: story.krt
 msgctxt "32M8Y"
-msgid "Sit. Three candles, one road. Let's see how far you get."
+msgid "Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get."
 msgstr ""
 
 #. attempt_begins › begin · text 2 of 2
@@ -183,6 +190,7 @@ msgstr ""
 #. note on Hollis: The chandler who keeps the table. Patient, amused, a little too fond of the
 #.   player's losses. Speaks softly; never wastes a word.
 #. shows if kind == .boss
+#. at most 56 characters
 #: map/map.krt
 msgctxt "40M9R"
 msgid "The end of the road. I deal this one myself."
@@ -269,7 +277,7 @@ msgstr ""
 #. the cue plays once a visit
 #: map/map.krt
 msgctxt "SHDF6"
-msgid "A ferryman waits at a black river, his lantern hung from the prow."
+msgid "A ferryman waits at a black river, his lantern {@stopping: hung from the prow / burnt low}."
 msgstr ""
 
 #. map › ferry › crossing · title 2 of 6
@@ -347,7 +355,7 @@ msgstr ""
 #. the cue plays once a visit
 #: map/map.krt
 msgctxt "YDGMG"
-msgid "You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now."
+msgid "You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}"
 msgstr ""
 
 #. map › moth_glade › glade · title 5 of 6
@@ -417,7 +425,7 @@ msgstr ""
 #. note: The first sacrifice of the profile, whatever the card.
 #: table/table.krt
 msgctxt "WTHFX"
-msgid "Blood for the board. Every card you spend pays for a stronger one."
+msgid "Blood for the board. {@em: Every card you spend} pays for a stronger one."
 msgstr ""
 
 #. table › sacrifice › lantern_moth_spent · text 1 of 1
@@ -428,7 +436,7 @@ msgstr ""
 #. shows if spent == .lantern_moth
 #: table/table.krt
 msgctxt "544S1"
-msgid "Put out the light, then. See how you play in the dark."
+msgid "Put out the light, then. {@style(.whisper): See how you play in the dark.}"
 msgstr ""
 
 #. table › sacrifice › remark · text 1 of 3

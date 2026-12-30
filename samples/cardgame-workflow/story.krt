@@ -17,6 +17,7 @@
 //         cards.ziggy(-schema)   designer (data) and programmer (schema): every card
 //         outcomes.ziggy(-schema) designer and programmer: what each choice does
 //         events.ziggy(-schema)  designer and programmer: which event the core starts
+//         tags.ziggy-schema      programmer: the tags the scripts may use
 //         cast.ziggy(-schema)    artist: how Hollis looks and sounds
 //         story.ziggy(-schema)   the manifest: start area, languages
 //         map/map.krt            writer: level `map`, the events of one attempt
@@ -54,7 +55,7 @@ area attempt_begins
 cue begin again
     @reset(map)
     attempts + 1
-    if attempts == 1: hollis: (leaning) | Sit. Three candles, one road. Let's see how far you get.
+    if attempts == 1: hollis: (leaning) | Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get.
     else: hollis: (amused) | Back again. Attempt number {attempts}. The wax remembers you.
 end cue
 

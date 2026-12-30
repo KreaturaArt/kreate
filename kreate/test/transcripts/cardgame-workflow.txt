@@ -2,7 +2,7 @@
 > level map
 > happen attempt_begins
 = started
-hollis [Hollis] (leaning) : Sit. Three candles, one road. Let's see how far you get. #title: The Wax Road #author: kreate samples
+hollis [Hollis] (leaning) : Sit. Three candles, one road. Let's see how far you get. #title: The Wax Road #author: kreate samples ^29:0.5
 = ran out in attempt_begins
 > happen node_entered kind=.event
 = barked
@@ -20,7 +20,7 @@ He rows without a word.
 = finished
 > function affords = false
 > start map.ferry
-A ferryman waits at a black river, his lantern hung from the prow.
+A ferryman waits at a black river, his lantern burnt low.
 = menu
   1. (greyed) Pay the ferryman (10 gold)
   2. Swim across (lose 1 candle)
@@ -46,7 +46,7 @@ hollis [Hollis] (amused) : Stoat. Mind its teeth.
 = ran out in fight_begins
 > happen card_sacrificed spent=.owl
 = barked
-hollis [Hollis] (leaning) : Blood for the board. Every card you spend pays for a stronger one.
+hollis [Hollis] (leaning) : Blood for the board. Every card you spend pays for a stronger one. {21-41 }
 > happen card_sacrificed spent=.moth
 = barked
 hollis [Hollis] (dry) : The board drinks.
@@ -75,4 +75,4 @@ You hold 1 lantern moth now.
 > level table
 > happen card_sacrificed spent=.lantern_moth
 = barked
-hollis [Hollis] (hushed) : Put out the light, then. See how you play in the dark.
+hollis [Hollis] (hushed) : Put out the light, then. See how you play in the dark. {25-54 whisper}

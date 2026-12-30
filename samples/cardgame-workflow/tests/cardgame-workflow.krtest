@@ -29,6 +29,7 @@ expect ended
 // refused.
 set affords(.pay_ferryman) = false
 start map.ferry
+expect | A ferryman waits at a black river, his lantern burnt low.
 expect options: ~"Pay the ferryman (10 gold)", "Swim across (lose 1 candle)"
 pick "Pay the ferryman (10 gold)"
 expect | You count your coins twice. Not enough.

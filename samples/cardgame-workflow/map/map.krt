@@ -36,6 +36,7 @@ end cue
 cue boss
     needs kind == .boss
     hollis: (leaning) | The end of the road. I deal this one myself.
+    # length_max: 56
 end cue
 
 cue elsewhere
@@ -50,7 +51,7 @@ end area
 area ferry @event
 
 cue crossing
-    | A ferryman waits at a black river, his lantern hung from the prow.
+    | A ferryman waits at a black river, his lantern {@stopping: hung from the prow / burnt low}.
 
     do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
         wants affords(.pay_ferryman)
@@ -75,7 +76,7 @@ cue glade
     do ? Take the lantern down
         apply(.take_lantern_moth)
         | The glowing moth settles on your deck.
-        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now.
+        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
     do ? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
         apply(.sell_the_lantern)
     do ? Leave it burning

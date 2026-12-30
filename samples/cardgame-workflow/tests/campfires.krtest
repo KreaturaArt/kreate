@@ -56,7 +56,7 @@ pick "Take the lantern down"
 expect wait apply(.take_lantern_moth)
 resume
 expect | The glowing moth settles on your deck.
-expect | You hold 3 lantern moths now.
+expect | You hold 3 lantern moths now. They hum to each other.
 expect ended
 
 // The second round, with one candle left.

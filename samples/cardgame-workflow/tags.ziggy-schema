@@ -1,0 +1,15 @@
+$ = Tags
+
+/// The tags the story may use, `# KEY: VALUE` (spec §3.7.3). Owned by the programmers:
+/// the core reads them. Each field is a key; a tag with another key, or a value of
+/// another type, is a link error.
+struct Tags {
+    /// kreate: text
+    /// The story's title, a story tag, shown on the title screen. Translated.
+    title: bytes,
+    /// The story's author, a story tag. Not translated.
+    author: bytes,
+    /// The longest the line above may be in any language, in code points, because it has
+    /// to fit where the core shows it (spec §10.1.8).
+    length_max: int,
+}
