@@ -1,6 +1,6 @@
 //! What a catalog says of a text to its translator (spec §10.4), a line each: whose it is and
 //! which of the owner's texts, how often its cue plays, who speaks it, when it shows, how long
-//! it may be, and the writer's notes.
+//! it may be, the writer's notes, and the slots of a text template.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -96,6 +96,11 @@ pub fn of(
     const holder = if (unit.cue != none) "note on the cue" else "note on the routine";
     try lines.add_notes(holder, unit.header_notes);
     try lines.add_notes("note", unit.notes);
+    for (unit.slots) |*slot| {
+        const what = try std.fmt.allocPrint(arena, "slot {s} ({s})", .{ slot.name, slot.type });
+        if (slot.notes.len == 0) try lines.add("{s}", .{what});
+        try lines.add_notes(what, slot.notes);
+    }
     if (plural) |found| try lines.add("one text for each form of {s}", .{found.head});
     if (unit.kind == .plural) try add_forms(&lines, units.linked.source_language(), unit.forms);
     if (plural != null or unit.kind == .plural) {

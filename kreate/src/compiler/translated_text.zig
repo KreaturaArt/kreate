@@ -50,6 +50,7 @@ pub fn check(
     var checker: Checker = .{ .arena = arena, .languages = languages, .unit = unit };
     const line = switch (unit.kind) {
         .data, .plural => checker.check_data(given),
+        .template => checker.refuse("kreate takes no translation of a text template yet", .{}),
         .text, .title, .name, .tag => checker.check_line(given),
     } catch |failure| return switch (failure) {
         error.OutOfMemory => error.OutOfMemory,

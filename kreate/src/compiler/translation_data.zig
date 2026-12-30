@@ -1,5 +1,5 @@
 //! The translation units of a story's data (translation_units.zig, spec §3.6.7, §10.1.9): each
-//! field marked `kreate: text` or `kreate: plural` of the data files, and of the tool files,
+//! field marked `kreate: text`, `plural` or `template` of the data files, and of the tool files,
 //! whose schemas may add such fields of the game's own (§3.7). A unit's owner is the struct or
 //! the map entry that holds the field, `cards.moth`. An array's elements have no names, and
 //! would not keep their places, so their texts belong to the array, as an unnamed option's
@@ -29,6 +29,7 @@ const Carver = memory_carver.Carver;
 const File = story_files.File;
 const Linked = story_linked.Linked;
 const LineStarts = core.source_place.LineStarts;
+const Slot = translation_units.Slot;
 const Unit = translation_units.Unit;
 const none = translation_units.none;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
@@ -198,11 +199,16 @@ const Walk = struct {
         const member = walk.schema.members[walk.schema.find_member(frame.type, name).?];
         const tag = document.node(value).tag;
         switch (member.marker.kind) {
-            .text => if (tag != .null) {
+            .text, .template => if (tag != .null) {
                 const forms = try walk.arena.alloc([]const u8, 1);
                 forms[0] = try walk.text_of(value);
                 if (forms[0].len == 0) return;
-                try walk.add_unit(frame, value, member, .data, forms);
+                if (member.marker.kind == .text) {
+                    return walk.add_unit(frame, value, member, .data, forms);
+                }
+                try walk.add_unit(frame, value, member, .template, forms);
+                const unit = &walk.list.items[walk.list.items.len - 1];
+                unit.slots = try slots_of(walk.arena, walk.schema, member.marker.slots);
             },
             .plural => if (tag != .null) {
                 // The link found as many as the source language has.
@@ -255,6 +261,32 @@ const Walk = struct {
         });
     }
 };
+
+/// The slots that the struct `declaration` gives a text template.
+fn slots_of(
+    arena: Allocator,
+    schema: *const Schema,
+    declaration: u32,
+) Allocator.Error![]const Slot {
+    assert(schema.declarations[declaration].holds_slots);
+    const members = schema.members_of(declaration);
+    const slots = try arena.alloc(Slot, members.len);
+    for (slots, members) |*slot, member| {
+        const found = schema.types[member.type];
+        slot.* = .{
+            .name = schema.source[member.name_start..member.name_end],
+            .type = switch (found.tag) {
+                .any => try std.fmt.allocPrint(arena, "item of {s}", .{member.marker.name}),
+                .bool, .int, .float, .bytes => |tag| try std.fmt.allocPrint(arena, "{s}{t}", .{
+                    if (found.optional) "?" else "", tag,
+                }),
+                .slice, .map, .named => unreachable,
+            },
+            .notes = try notes_of(arena, schema, member.doc),
+        };
+    }
+    return slots;
+}
 
 /// The path of `name` in `owner`.
 pub fn path_in(arena: Allocator, owner: []const u8, name: []const u8) Allocator.Error![]const u8 {

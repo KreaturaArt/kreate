@@ -87,6 +87,7 @@ test {
     _ = line_text;
     _ = @import("line_text_test.zig");
     _ = @import("text_template_test.zig");
+    _ = @import("text_template_units_test.zig");
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");

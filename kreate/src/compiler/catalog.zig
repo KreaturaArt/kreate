@@ -189,7 +189,7 @@ fn entry_of(
     const plural = switch (unit.kind) {
         // Literal text.
         .data, .plural => null,
-        .text, .title, .name, .tag => if (units.linked.source_language().forms_count() ==
+        .text, .title, .name, .tag, .template => if (units.linked.source_language().forms_count() ==
             catalog_text.forms_count)
             try catalog_text.plural_of(arena, unit.forms[0])
         else
@@ -213,8 +213,9 @@ fn entry_of(
             .length_max = unit.length_max,
             .has_code = switch (unit.kind) {
                 .data, .plural => false,
-                .text, .title, .name, .tag => true,
+                .text, .title, .name, .tag, .template => true,
             },
+            .limits_values = unit.kind == .template,
         },
         // As gettext writes a template's.
         .forms = try empty_forms(arena, if (source.plural == null) 1 else 2),

@@ -30,6 +30,8 @@ pub const Details = struct {
     length_max: u32 = 0,
     /// Whether the text has kreate's inline code, `{coins}`; else its braces are characters.
     has_code: bool = false,
+    /// Whether the limit counts what a `{value}` prints, as a text template's does.
+    limits_values: bool = false,
 };
 
 pub const Entry = struct {

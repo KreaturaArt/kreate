@@ -2,8 +2,8 @@
 //! lines`, the catalogs and the language packs start from. A unit is a piece of text a
 //! translation replaces: a text line, spoken or not, an option's title, a character's name
 //! line, the text of a tag whose key is marked `kreate: text`, or a field of the data marked
-//! `kreate: text` or `kreate: plural` (translation_data.zig). An empty text is no unit: there
-//! is nothing to translate.
+//! `kreate: text`, `kreate: plural` or `kreate: template` (translation_data.zig). An empty text
+//! is no unit: there is nothing to translate.
 //!
 //! The linked story has every line as pieces; its text as written, and the conditions it
 //! shows under, stand only in the sources. So the walk reads the story's scripts again
@@ -46,6 +46,17 @@ pub const Kind = enum {
     data,
     /// A data field marked `kreate: plural`: the source language's forms.
     plural,
+    /// A data field marked `kreate: template`: text whose inline forms read slots.
+    template,
+};
+
+/// What a text template's struct gives its text (spec §3.6.11, §10.4).
+pub const Slot = struct {
+    name: []const u8,
+    /// `int`, `?bytes`; of an item slot, `item of CardKind`.
+    type: []const u8,
+    /// Its field's doc comment.
+    notes: []const []const u8,
 };
 
 /// Something that decides whether a line shows, as written, its spaces and lines made one
@@ -97,6 +108,8 @@ pub const Unit = struct {
     /// cue's or routine's header.
     notes: []const []const u8 = &.{},
     header_notes: []const []const u8 = &.{},
+    /// A text template's, in the order of its struct's fields.
+    slots: []const Slot = &.{},
     /// From the outermost to the innermost.
     conditions: []const Condition = &.{},
     /// The most code points it may have in any language, or 0 without a limit.
@@ -239,6 +252,10 @@ fn write_unit(units: *const Units, unit: *const Unit, writer: *Writer) Writer.Er
         for (notes) |note| try writer.print("    speaker's note {s}\n", .{note});
     }
     for (unit.notes) |note| try writer.print("    note {s}\n", .{note});
+    for (unit.slots) |*slot| {
+        try writer.print("    slot {s}: {s}\n", .{ slot.name, slot.type });
+        for (slot.notes) |note| try writer.print("    slot's note {s}\n", .{note});
+    }
     for (unit.header_notes) |note| try writer.print("    header's note {s}\n", .{note});
     for (unit.conditions) |condition| {
         try writer.print("    {t}", .{condition.kind});

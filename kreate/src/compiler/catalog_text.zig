@@ -34,14 +34,15 @@ pub const Plural = struct {
     }
 };
 
-/// The line `text`, as written without its sigil, as two texts; null for a line that isn't
-/// two: with no plural or several, or one of other than two forms. Nor is one with a
+/// The line `text`, as written without its sigil, or a text template, as two texts; null for
+/// one that isn't two: with no plural or several, or one of other than two forms. Nor is one with a
 /// variation, whose counter each text would have (§10.1.6), or with logic so deep that a
 /// plural around it would be too deep.
 pub fn plural_of(arena: Allocator, text: []const u8) Allocator.Error!?Plural {
     assert(text.len > 0);
     const source = try std.mem.concat(arena, u8, &.{ "|", text });
-    assert(source.len <= limits.line_token_bytes_max);
+    // A text template may be longer than a line, by its sigil.
+    if (source.len > limits.line_token_bytes_max) return null;
     var buffer: [limits.line_token_bytes_max]Piece = undefined;
     const scanned = line_text.scan(source, 0, @intCast(source.len), .prose, &buffer);
     // The story it is of imported.

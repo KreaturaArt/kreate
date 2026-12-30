@@ -145,7 +145,11 @@ fn write_unit(
 /// which is one choice of each.
 fn is_measured(entry: *const Entry, parts: []const Part) bool {
     if (entry.source.plural != null) return false;
-    for (parts) |part| if (part == .open) return false;
+    for (parts) |part| switch (part) {
+        .open => return false,
+        .code => if (entry.details.limits_values) return false,
+        .text, .close => {},
+    };
     return true;
 }
 

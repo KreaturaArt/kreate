@@ -2070,8 +2070,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
     is when an XML ID can't have it. Its notes are, by their category, `about` (what §10.4
     lists), `file`, `previous` (what a fuzzy translation was made from) and `translator`; a note
     without a category is the translator's too. A limit is the size restriction module's, where
-    a tool counts what kreate does: not of a plural or of a line with choices, whose `about` says
-    it. A segment that is fuzzy has the state `initial` and the substate `kreate:fuzzy`; another
+    a tool counts what kreate does: not of a plural, of a line with choices or of a text template
+    that prints a value, whose `about` says it. A segment that is fuzzy has the state `initial` and the substate `kreate:fuzzy`; another
     state says that it is done. The code of a line stands apart from its words, so a tool keeps
     it: `{coins}` and glue are a `ph`, `{@em: …}` and the like a `pc` around the words, their data
     the code as written. A `/` between choices is among the words, as a language may have more
@@ -2095,6 +2095,8 @@ inline choices has a take per variant, and the voice script lists them. Per-char
 are generated from the catalog in any file layout (not built yet, §20.58). A text template's unit
 (§10.1.10) also carries its struct's slots, each with its type and doc comment (`damage: int`,
 "The damage the card deals now"), so the translator knows what each slot holds; it has no take.
+They stand with the rest of what the unit carries: in the comments of a `.po` file, the column
+`about` of a CSV file and the note `about` of an XLIFF file.
 
 ### 10.5 At run time
 
