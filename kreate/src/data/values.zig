@@ -72,6 +72,21 @@ fn write_escaped(writer: *std.Io.Writer, body: []const u8) std.Io.Writer.Error!v
     }
 }
 
+/// Writes `text`, which is UTF-8, as a string in quotes.
+pub fn write_string(text: []const u8, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    assert(std.unicode.utf8ValidateSlice(text));
+    try writer.writeByte('"');
+    for (text) |byte| {
+        switch (byte) {
+            '"', '\\' => try writer.print("\\{c}", .{byte}),
+            '\n' => try writer.writeAll("\\n"),
+            0...'\n' - 1, '\n' + 1...0x1f, 0x7f => try writer.print("\\x{x:0>2}", .{byte}),
+            else => try writer.writeByte(byte),
+        }
+    }
+    try writer.writeByte('"');
+}
+
 /// An integer's value, or null if it doesn't fit an i64. `_` and the `0x`, `0o`, `0b`
 /// prefixes are read as Zig reads them.
 pub fn parse_integer(span: []const u8) ?i64 {

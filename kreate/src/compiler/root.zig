@@ -42,6 +42,7 @@ pub const story_cue_table = @import("story_cue_table.zig");
 pub const story_notes = @import("story_notes.zig");
 pub const story_linked = @import("story_linked.zig");
 pub const story_link = @import("story_link.zig");
+pub const grammar_units = @import("grammar_units.zig");
 pub const image_layout = @import("image_layout.zig");
 pub const language_overlays = @import("language_overlays.zig");
 pub const language_packs = @import("language_packs.zig");
@@ -201,6 +202,9 @@ test {
     _ = @import("inline_codes.zig");
     _ = @import("catalog_xliff_test.zig");
     _ = @import("data_tree.zig");
+    _ = @import("grammar_values.zig");
+    _ = grammar_units;
+    _ = @import("grammar_units_test.zig");
     _ = language_overlays;
     _ = @import("language_overlays_test.zig");
     _ = language_packs;

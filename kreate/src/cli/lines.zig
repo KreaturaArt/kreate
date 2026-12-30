@@ -3,7 +3,9 @@
 //! lock file `l10n/lines.ziggy` (line_match.zig), writes the file anew, with its schema
 //! and the template of the story's catalogs, `l10n/story.pot` (catalog.zig), beside it, and
 //! tells what became of each ID: a line each, but for a story's first lock
-//! file, whose IDs are all new; and each option whose path changed (lines_options.zig).
+//! file, whose IDs are all new; and each option whose path changed (lines_options.zig). It
+//! keeps a fingerprint of each entry of the data files that a language has data over
+//! (grammar_units.zig), and tells which changed.
 //!
 //! - `--check`, for CI, writes nothing and fails if a file would change.
 //! - `--merge` takes a lock file git left conflicts in, and matches both sides.
@@ -24,6 +26,7 @@ const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
 
 const catalog = compiler.catalog;
+const grammar_units = compiler.grammar_units;
 const line_lock = compiler.line_lock;
 const line_match = compiler.line_match;
 const story_cue_table = compiler.story_cue_table;
@@ -132,7 +135,77 @@ fn run(context: *const Context, options: *const Options) Error!Status {
     if (before != null) write_changes(linked, &result, context.out) catch {};
     const moved = try lines_options.collect(context.arena, &units, versions, &result);
     lines_options.write(moved, context.out) catch {};
-    return finish(context, options, source.folder, before, &units, &result.lock);
+    const grammar = try read_grammar(context, options.path, &source, linked);
+    var lock = result.lock;
+    lock.sources = try sources_of(context.arena, &grammar);
+    write_source_changes(linked, versions, &grammar, context.out) catch {};
+    write_gone_sources(versions, lock.sources, context.out) catch {};
+    return finish(context, options, source.folder, before, &units, &lock);
+}
+
+/// The values of the data files that languages have data over.
+fn read_grammar(
+    context: *const Context,
+    path: []const u8,
+    source: *const compiler.story_walk.Source,
+    linked: *const kreate.Linked,
+) Error!grammar_units.Units {
+    const listed = source.list_translations(context.io, context.arena) catch |failure| {
+        story.report_walk(context, path, failure);
+        return error.Reported;
+    };
+    return story_texts.grammar_of(context, linked, listed);
+}
+
+/// Their entries, as the lock file has them.
+fn sources_of(
+    arena: std.mem.Allocator,
+    grammar: *const grammar_units.Units,
+) error{OutOfMemory}![]const line_lock.Source {
+    const sources = try arena.alloc(line_lock.Source, grammar.entries.len);
+    for (sources, grammar.entries) |*source, *entry| {
+        source.* = .{ .path = entry.path, .fingerprint = entry.fingerprint };
+    }
+    std.mem.sort(line_lock.Source, sources, {}, line_lock.Source.less);
+    return sources;
+}
+
+/// `source changed · table.nouns.lantern at table/nouns.ziggy:3:5`, whose translations are to be
+/// looked at again. One that no version has may be of a file that just got its first
+/// language: the catalogs show it as new.
+fn write_source_changes(
+    linked: *const kreate.Linked,
+    versions: []const Lock,
+    grammar: *const grammar_units.Units,
+    out: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    for (grammar.entries) |*entry| {
+        var is_known = false;
+        const is_same = for (versions) |*version| {
+            const own = line_lock.find_source(version.sources, entry.path) orelse continue;
+            is_known = true;
+            if (own.fingerprint == entry.fingerprint) break true;
+        } else false;
+        if (!is_known or is_same) continue;
+        try out.print("source changed · {s}", .{entry.path});
+        try story_cue_table.write_place(linked, out, entry.at);
+    }
+}
+
+fn write_gone_sources(
+    versions: []const Lock,
+    sources: []const line_lock.Source,
+    out: *std.Io.Writer,
+) std.Io.Writer.Error!void {
+    for (versions, 0..) |*version, index| {
+        for (version.sources) |*source| {
+            if (line_lock.find_source(sources, source.path) != null) continue;
+            const is_told = for (versions[0..index]) |*earlier| {
+                if (line_lock.find_source(earlier.sources, source.path) != null) break true;
+            } else false;
+            if (!is_told) try out.print("source gone · {s}\n", .{source.path});
+        }
+    }
 }
 
 /// The story at `path`, linked as if it had no lock file: one with a conflict or a fault

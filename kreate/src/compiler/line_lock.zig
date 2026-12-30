@@ -21,6 +21,7 @@ const Diagnostic = kreate_data.Diagnostic;
 const Document = kreate_data.document.Document;
 const Node = kreate_data.document.Node;
 const Writer = std.Io.Writer;
+const write_string = kreate_data.values.write_string;
 pub const Kind = translation_declarations.Kind;
 
 pub const path = story_templates.lines.path;
@@ -142,9 +143,37 @@ pub const Declaration = struct {
     }
 };
 
+/// An entry of a data file that some language has data over (spec §10.1.7): `table.nouns.lantern`.
+pub const Source = struct {
+    path: []const u8,
+    /// Its values' (grammar_units.zig).
+    fingerprint: u32,
+
+    pub fn less(_: void, left: Source, right: Source) bool {
+        return std.mem.lessThan(u8, left.path, right.path);
+    }
+};
+
+/// The one of `sources`, which are sorted, that is at `source_path`.
+pub fn find_source(sources: []const Source, source_path: []const u8) ?*const Source {
+    var first: usize = 0;
+    var end = sources.len;
+    while (first < end) {
+        const middle = first + (end - first) / 2;
+        switch (std.mem.order(u8, sources[middle].path, source_path)) {
+            .eq => return &sources[middle],
+            .lt => first = middle + 1,
+            .gt => end = middle,
+        }
+    }
+    assert(first == end);
+    return null;
+}
+
 pub const Lock = struct {
     lines: []const Line = &.{},
     declarations: []const Declaration = &.{},
+    sources: []const Source = &.{},
 };
 
 /// What the lock file keeps of a unit's text, to tell whether it changed (spec §10.2.1): the
@@ -164,10 +193,11 @@ pub const Error = Allocator.Error || error{
     LockInvalid,
 };
 
-/// The file as its schema has it. Its `sources` are for data overlays, which come later.
+/// The file as its schema has it.
 const Written = struct {
     lines: []const WrittenLine,
     declarations: []const WrittenDeclaration,
+    sources: []const WrittenSource,
 
     const WrittenLine = struct {
         id: []const u8,
@@ -186,6 +216,8 @@ const Written = struct {
         handle: []const u8,
         state: State,
     };
+
+    const WrittenSource = struct { path: []const u8, fingerprint: []const u8 };
 };
 
 /// How much of a lock file its bytes allow, to size what reads it.
@@ -267,6 +299,7 @@ pub fn read(arena: Allocator, source: []const u8, diagnostic: *Diagnostic) Error
     return .{
         .lines = try read_lines(arena, &rules, written.lines),
         .declarations = try read_declarations(arena, &rules, written.declarations),
+        .sources = try read_sources(arena, &rules, written.sources),
     };
 }
 
@@ -310,6 +343,23 @@ fn read_declarations(
             .state = from.state,
         };
     }
+    return list;
+}
+
+fn read_sources(
+    arena: Allocator,
+    rules: *const Rules,
+    written: []const Written.WrittenSource,
+) Error![]const Source {
+    const list = try arena.alloc(Source, written.len);
+    for (list, written) |*source, *from| {
+        source.* = .{
+            .path = from.path,
+            .fingerprint = try rules.fingerprint(from.path, from.fingerprint),
+        };
+    }
+    // git may have merged two versions.
+    std.mem.sort(Source, list, {}, Source.less);
     return list;
 }
 
@@ -370,6 +420,7 @@ pub const Rules = struct {
 pub fn write(lock: *const Lock, writer: *Writer) Writer.Error!void {
     assert(std.sort.isSorted(Line, lock.lines, {}, Line.less));
     assert(std.sort.isSorted(Declaration, lock.declarations, {}, Declaration.less));
+    assert(std.sort.isSorted(Source, lock.sources, {}, Source.less));
     try writer.writeAll(
         \\// The story's line IDs (spec §10.2), written by `kreate lines`: never edit them.
         \\.lines = [
@@ -384,7 +435,14 @@ pub fn write(lock: *const Lock, writer: *Writer) Writer.Error!void {
         try write_string(declaration.handle, writer);
         try writer.print(", .state = .{t} }},\n", .{declaration.state});
     }
-    try writer.writeAll("],\n.sources = [],\n");
+    // Most stories have none.
+    try writer.writeAll(if (lock.sources.len == 0) "],\n.sources = [" else "],\n.sources = [\n");
+    for (lock.sources) |*source| {
+        try writer.writeAll("    .{ .path = ");
+        try write_string(source.path, writer);
+        try writer.print(", .fingerprint = \"{x:0>8}\" }},\n", .{source.fingerprint});
+    }
+    try writer.writeAll("],\n");
 }
 
 fn write_line(line: *const Line, writer: *Writer) Writer.Error!void {
@@ -411,21 +469,6 @@ fn write_line(line: *const Line, writer: *Writer) Writer.Error!void {
         try writer.writeAll("null");
     }
     try writer.writeAll(" },\n");
-}
-
-/// A Ziggy string of UTF-8.
-fn write_string(text: []const u8, writer: *Writer) Writer.Error!void {
-    assert(std.unicode.utf8ValidateSlice(text));
-    try writer.writeByte('"');
-    for (text) |byte| {
-        switch (byte) {
-            '"', '\\' => try writer.print("\\{c}", .{byte}),
-            '\n' => try writer.writeAll("\\n"),
-            0...'\n' - 1, '\n' + 1...0x1f, 0x7f => try writer.print("\\x{x:0>2}", .{byte}),
-            else => try writer.writeByte(byte),
-        }
-    }
-    try writer.writeByte('"');
 }
 
 pub const ConflictError = Allocator.Error || error{

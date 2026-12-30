@@ -390,3 +390,54 @@ test "kreate lines: a text that prints a value of no known enum is told" {
     const template = try folder.read(template_path);
     try testing.expect(std.mem.indexOf(u8, template, "\nmsgctxt \"item.Tide.high\"\n") != null);
 }
+
+test "kreate lines: the data files that a language has data over" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    try folder.write("story/story.krt", story);
+    try folder.write("story/story.ziggy", ".{ .languages = [\"en\", \"de\"] }\n");
+    const manifest = compiler.story_templates.manifest;
+    try folder.write("story/story.ziggy-schema", manifest.schema);
+    try folder.write("story/words/nouns.ziggy-schema",
+        \\$ = {:}Noun
+        \\struct Noun { the: bytes, plural: ?bytes }
+        \\
+    );
+    const nouns = "{\n  \"gull\": .{ .the = \"the gull\" },\n" ++
+        "  \"tide\": .{ .the = \"the tide\" },\n}\n";
+    try folder.write("story/words/nouns.ziggy", nouns);
+    try folder.expect_run(&.{ "lines", "story" }, .ok, wrote_all ++
+        "4 lines, 1 declaration\n", "");
+    const no_sources = ".sources = [],\n";
+    try testing.expect(std.mem.endsWith(u8, try folder.read(lock_path), no_sources));
+
+    // One that has no value yet is enough, but not one of a language the story isn't in.
+    try folder.write("story/l10n/fr/words/nouns.ziggy", "{}\n");
+    try folder.expect_run(&.{ "lines", "story", "--check" }, .ok, "", "");
+    try folder.write("story/l10n/de/words/nouns.ziggy", "{}\n");
+    try folder.expect_run(&.{ "lines", "story", "--check" }, .failed, "",
+        \\kreate: l10n/lines.ziggy isn't up to date: run 'kreate lines'
+        \\
+    );
+    try folder.expect_run(&.{ "lines", "story" }, .ok, "wrote l10n/lines.ziggy\n", "");
+    const lock = try folder.read(lock_path);
+    const sources = lock[std.mem.indexOf(u8, lock, ".sources").?..];
+    try testing.expectEqualStrings(
+        \\.sources = [
+        \\    .{ .path = "words.nouns.gull", .fingerprint = "8e35edec" },
+        \\    .{ .path = "words.nouns.tide", .fingerprint = "95342776" },
+        \\],
+        \\
+    , sources);
+
+    const edited = "{\n  \"fox\": .{ .the = \"the fox\" },\n" ++
+        "  \"tide\": .{ .the = \"the tide\", .plural = \"tides\" },\n}\n";
+    try folder.write("story/words/nouns.ziggy", edited);
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\source changed · words.nouns.tide at words/nouns.ziggy:3:3
+        \\source gone · words.nouns.gull
+        \\wrote l10n/lines.ziggy
+        \\
+    , "");
+    try folder.expect_run(&.{ "lines", "story", "--check" }, .ok, "", "");
+}

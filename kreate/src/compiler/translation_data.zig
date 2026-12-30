@@ -47,15 +47,7 @@ pub fn collect(
     const tree = &linked.tree;
     for (tree.data_files, linked.documents.reads, 0..) |data_file, *read, index| {
         // The data of a story that linked read.
-        const folder = tree.folders[data_file.folder];
-        const name = tree.strings.get(data_file.name);
-        const owner = if (folder.parent == none)
-            name
-        else
-            try std.fmt.allocPrint(arena, "{s}.{s}", .{ folder.path, name });
-        // A folder's path has its files' slashes.
-        const dotted = try arena.dupe(u8, owner);
-        std.mem.replaceScalar(u8, dotted, '/', '.');
+        const dotted = try owner_of(arena, tree, @intCast(index));
         const first = list.items.len;
         try add_document(arena, &read.*.?, data_file.document, dotted, list);
         for (list.items[first..]) |*unit| unit.data_file = @intCast(index);
@@ -73,6 +65,23 @@ pub fn collect(
         }
     }
     return option_length_max;
+}
+
+/// The path of data file `data_file`, which owns what stands at its root: `table.nouns`.
+pub fn owner_of(
+    arena: Allocator,
+    tree: *const story_tree.Tree,
+    data_file: u32,
+) Allocator.Error![]const u8 {
+    const own = &tree.data_files[data_file];
+    const folder = tree.folders[own.folder];
+    const name = tree.strings.get(own.name);
+    assert(name.len > 0);
+    if (folder.parent == none) return arena.dupe(u8, name);
+    const owner = try std.fmt.allocPrint(arena, "{s}.{s}", .{ folder.path, name });
+    // A folder's path has its files' slashes.
+    std.mem.replaceScalar(u8, owner, '/', '.');
+    return owner;
 }
 
 /// The tool file at `document`, which the link read before.
@@ -179,16 +188,7 @@ const Walk = struct {
 
     /// The path of `name` in `frame`'s owner, or in an array the array's own.
     fn join(walk: *Walk, frame: Frame, name: []const u8) Allocator.Error![]const u8 {
-        if (frame.in_array) return frame.owner;
-        const is_plain = for (name, 0..) |byte, index| {
-            const is_letter = std.ascii.isAlphabetic(byte) or byte == '_';
-            if (!is_letter and (index == 0 or !std.ascii.isDigit(byte))) break false;
-        } else name.len > 0;
-        if (is_plain) return std.fmt.allocPrint(walk.arena, "{s}.{s}", .{ frame.owner, name });
-        return std.fmt.allocPrint(walk.arena, "{s}.@\"{f}\"", .{
-            frame.owner,
-            std.zig.fmtString(name),
-        });
+        return if (frame.in_array) frame.owner else path_in(walk.arena, frame.owner, name);
     }
 
     fn visit_field(walk: *Walk, frame: Frame) Allocator.Error!void {
@@ -255,6 +255,17 @@ const Walk = struct {
         });
     }
 };
+
+/// The path of `name` in `owner`.
+pub fn path_in(arena: Allocator, owner: []const u8, name: []const u8) Allocator.Error![]const u8 {
+    assert(owner.len > 0);
+    const is_plain = for (name, 0..) |byte, index| {
+        const is_letter = std.ascii.isAlphabetic(byte) or byte == '_';
+        if (!is_letter and (index == 0 or !std.ascii.isDigit(byte))) break false;
+    } else name.len > 0;
+    if (is_plain) return std.fmt.allocPrint(arena, "{s}.{s}", .{ owner, name });
+    return std.fmt.allocPrint(arena, "{s}.@\"{f}\"", .{ owner, std.zig.fmtString(name) });
+}
 
 /// Adds the units of the document `read`, the story's file `file`, whose root is `owner`.
 fn add_document(

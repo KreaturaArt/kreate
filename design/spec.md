@@ -1936,11 +1936,13 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    prop, an item, or a character whose name line is empty, keeps its ID with its path, and under a
    new path with its handle; one that is gone stays, retired. For every data file that has a
    language overlay, it keeps a fingerprint per source entry (`sources`), which marks grammar
-   units fuzzy (§10.1.7).
+   units fuzzy (§10.1.7). An entry is a struct or a map's key, with all its values, those of its
+   arrays too, by its data path: `table.nouns.lantern`.
 6. `kreate lines` must run before every commit that touches text. It prints what it did: the owners
    that moved, a line per ID that isn't as it was (`K7Q2M changed · market.wren_stall.hello at
-   market/wren.krt:12:5`, or `new`, or `retired`), and the handles that changed; a story's first
-   run prints only how many IDs there are. Then come the unnamed options whose path changed with
+   market/wren.krt:12:5`, or `new`, or `retired`), the handles that changed, and the source entries
+   of data overlays that changed or are gone; a story's first run prints only how many IDs there
+   are. Then come the unnamed options whose path changed with
    their title's ID or their cue, with the path and the key before and after, for a game that
    recorded one (§11.1.1). A second run changes nothing. An edit can be marked as needing no new
    translation (`kreate lines --minor K7Q2M`): the entry keeps the fingerprints of the older texts

@@ -184,6 +184,21 @@ pub fn units_of(context: *const Context, linking: *const kreate.Linking) Error!U
     };
 }
 
+/// The values of the data files of `linked` that a language has data over: `listed` has the
+/// languages' files.
+pub fn grammar_of(
+    context: *const Context,
+    linked: *const compiler.story_linked.Linked,
+    listed: []const compiler.story_walk.Listed,
+) Error!compiler.grammar_units.Units {
+    const paths = try context.arena.alloc([]const u8, listed.len);
+    for (paths, listed) |*path, *file| path.* = file.path;
+    return compiler.grammar_units.collect(context.arena, linked, paths) catch |failure| {
+        if (failure == error.OutOfMemory) return error.OutOfMemory;
+        return report(context, compiler.grammar_units.too_many_message, .{});
+    };
+}
+
 /// The lock file of bytes `source`; a fault in it is told.
 pub fn read_lock(context: *const Context, source: []const u8) line_lock.Error!line_lock.Lock {
     var diagnostic: kreate_data.Diagnostic = .{};

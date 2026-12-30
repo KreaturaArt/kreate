@@ -48,6 +48,10 @@ const lock: Lock = .{
             .state = .retired,
         },
     },
+    .sources = &.{
+        .{ .path = "nouns.@\"a lamp\"", .fingerprint = 42 },
+        .{ .path = "nouns.bell", .fingerprint = 0xffffffff },
+    },
 };
 
 const written =
@@ -60,9 +64,15 @@ const written =
     \\
 ++ declaration_item ++ declaration_prop ++
     \\],
-    \\.sources = [],
+    \\.sources = [
+    \\
+++ source_lamp ++ source_noun ++
+    \\],
     \\
 ;
+
+const source_lamp = "    .{ .path = \"nouns.@\\\"a lamp\\\"\", .fingerprint = \"0000002a\" },\n";
+const source_noun = "    .{ .path = \"nouns.bell\", .fingerprint = \"ffffffff\" },\n";
 
 const declaration_item = "    .{ .id = \"F6N2C\", .path = \"item.Moment.fireworks\", " ++
     ".kind = .item, .handle = \"fireworks\", .state = .ok },\n";
