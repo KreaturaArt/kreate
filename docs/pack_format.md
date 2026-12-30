@@ -7,7 +7,8 @@ the same bytes in memory.
 
 A pack belongs to one linked story, whose hash it holds, and is an addition to it. It has a
 line for each of the story's messages, the pieces, code, strings and paths of the translated
-ones, the translated texts of the data, and the names of items. Everything else is the story's:
+ones, the translated texts of the data, the names of items, and the data files that the language
+has of its own. Everything else is the story's:
 the rows, the conditions, the state's layout. So a story plays the same way in every language.
 
 ```text
@@ -38,6 +39,19 @@ The translated lines are written in the place of their texts and the whole story
 again (`translated_story.zig`), so a line's code is the compiler's own. `pack_parts.zig` takes
 the lines from that story and names what they use by the first story's indices.
 
+## The language's own data files
+
+A file `l10n/CODE/PATH.ziggy` stands over the story's data file at `PATH.ziggy` (spec §10.1.7).
+`language_overlays.zig` lays it over the story's document, or over the one of the language it
+falls back on: fields and map entries by their names, any other value whole. The pack has the
+document that comes of it, complete, so a load needs no more than to read and check it, as it does
+one that the host gives (`set_data`). A file that breaks a rule is a remark at its place, and
+there is no pack.
+
+Only what prints reads it: a translated line's second pass, and the host's reads by path. A data
+value that the state holds is a node of the story's document, so the node at the same path in the
+language's document is read for it.
+
 ## Indices
 
 A pack's string, code, path and path step indices are those of one story made of the two: the
@@ -49,10 +63,10 @@ A load makes that story: the linked story's strings, code and paths with the pac
 and its messages with the pieces of the pack's lines. Whatever reads a linked story reads this
 one.
 
-## Format, version 1
+## Format, version 2
 
 The header, the section table and the padding are the linked story's (`docs/linked_format.md`),
-with the magic `KREATEPK`, the version 1 and 13 sections.
+with the magic `KREATEPK`, the version 2 and 15 sections.
 
 | # | Section | Element | Bytes |
 |---:|---|---|---:|
@@ -69,6 +83,8 @@ with the magic `KREATEPK`, the version 1 and 13 sections.
 | 10 | data texts: data file, node, language, forms (range) | record | 20 |
 | 11 | data forms | string id | 4 |
 | 12 | item names: declaration, language, name | record | 12 |
+| 13 | overlays: data file, bytes (range) | record | 12 |
+| 14 | overlay bytes: Ziggy documents | u8 | 1 |
 
 - **Story.** Wyhash, seed 0, over the linked story's image. Any edit of the story gives it
   another, so its packs are built with it.
@@ -82,6 +98,8 @@ with the magic `KREATEPK`, the version 1 and 13 sections.
   another. A marked field of a tool file (`story.ziggy`, `tags.ziggy`) isn't there, as no story
   reads one.
 - **Item names.** The names of the items that lines print (spec §10.1.5), sorted by declaration.
+- **Overlays.** The document of each data file that the language has of its own, sorted by data
+  file; their bytes follow one another and use the section up.
 
 The plural rules, the decimal sign, the list separator and the direction aren't in the file:
 kreate has them for every language it takes, and a language's code names them.
@@ -100,7 +118,9 @@ kreate has them for every language it takes, and a language's code names them.
    (`InvalidLine`) and the paths (`InvalidPath`);
 5. the story the two make, as a linked story's is (`linked_image_checks.check_story`): the
    pieces' kinds and nesting, every code range, operand, target and site;
-6. the data texts (`InvalidDataText`) and the item names (`InvalidItemName`): in order, of a
+6. the overlays (`InvalidOverlay`): in order, each a document that its data file's schema and the
+   story take, of a file with no text for the catalogs;
+7. the data texts (`InvalidDataText`) and the item names (`InvalidItemName`): in order, of a
    text, an array or an item that is there, and no longer than a text value (spec §13.1).
 
 What the build proved of a translation's meaning (spec §10.1.6) stays trusted: only a build

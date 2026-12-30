@@ -26,7 +26,8 @@ const Remark = language_packs.Remark;
 const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
 
 /// A story that prints of each kind of text: a plural, a variation, a value of data, an item,
-/// a tag that is translated, and texts of data.
+/// a tag that is translated, and texts of data; and a data file that a language may have of
+/// its own.
 const files = [_]Entry{
     .{ .path = "story.krt", .bytes =
     \\var coins = 3
@@ -70,6 +71,9 @@ const files = [_]Entry{
     \\.the_hare = "the hare",
     \\
     },
+    .{ .path = "words.ziggy-schema", .bytes = "$ = Words\nstruct Words {\n" ++
+        "    /// kreate: item Tide\n    tide: any,\n    of: []bytes,\n}\n" },
+    .{ .path = "words.ziggy", .bytes = ".tide = .low,\n.of = [\"of\"],\n" },
     .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"en\", \"de\", \"de_AT\", \"ja\"] }\n" },
     .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
 };
@@ -101,6 +105,10 @@ pub const austrian = [_]Pair{
     .{ "Leave", &.{"Pfiat di"} },
     .{ "Spice", &.{"Gwürz"} },
 };
+
+/// What German has over the story's `words.ziggy`, at `words_path`.
+pub const german_words = ".of = [\"von\", \"vom\"],\n";
+pub const words_path = "l10n/de/words.ziggy";
 
 pub const Fixture = struct {
     arena: Allocator,

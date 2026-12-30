@@ -1,7 +1,8 @@
 //! The language packs of `kreate build` (spec §10.5, §11.4.1): one for each language the story
 //! is translated to, `NAME.de.kreate` beside `NAME.kreate`. What a catalog has that breaks a
 //! rule is told at its line, and the pack does without it. `--strict` refuses it, and each
-//! translation that needs another look (§10.3.2).
+//! translation that needs another look (§10.3.2). A data file of the language's own that breaks
+//! a rule gives no pack (§10.1.7).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -31,7 +32,7 @@ pub fn make(
     const languages = linking.linked.?.languages;
     if (languages.len < 2) return &.{};
     const arena = context.arena;
-    const files = try read_catalogs(context, path, languages[1..]);
+    const files = try read_translations(context, path, languages[1..]);
     const packs = try arena.create(kreate.Packs);
     const made = try arena.alloc(Pack, languages.len - 1);
     make_all(context, packs, files, linking, made) catch |failure| {
@@ -69,8 +70,8 @@ fn make_all(
     }
 }
 
-/// The catalogs of `codes` that the story at `path` has.
-pub fn read_catalogs(
+/// The catalogs and the data files of the languages `codes` that the story at `path` has.
+pub fn read_translations(
     context: *const Context,
     path: []const u8,
     codes: []const core.languages.Code,
@@ -90,7 +91,32 @@ pub fn read_catalogs(
         try files.append(arena, .{ .path = file, .bytes = bytes });
     }
     assert(files.items.len <= codes.len);
+    try read_overlays(context, path, &opened, codes, &files);
     return files.items;
+}
+
+fn read_overlays(
+    context: *const Context,
+    path: []const u8,
+    opened: *const compiler.story_walk.Source,
+    codes: []const core.languages.Code,
+    files: *std.ArrayList(kreate.File),
+) story_texts.Error!void {
+    assert(codes.len > 0);
+    const listed = opened.list_translations(context.io, context.arena) catch |failure| {
+        story.report_walk(context, path, failure);
+        return error.Reported;
+    };
+    for (listed) |*file| {
+        const is_own = for (codes) |*code| {
+            if (compiler.story_files.overlaid_by(file.path, code.text()) != null) break true;
+        } else false;
+        if (!is_own) continue;
+        const bytes_max = limits.file_bytes_max;
+        const bytes = try story_texts.read_file(context, opened.folder, file.path, bytes_max);
+        // One that went since it was listed.
+        try files.append(context.arena, .{ .path = file.path, .bytes = bytes orelse continue });
+    }
 }
 
 /// Writes what is wrong with the catalogs, and what a strict build refuses in them; gives how

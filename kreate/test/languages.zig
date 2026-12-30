@@ -135,9 +135,9 @@ fn cabin_files(arena: Allocator) ![]kreate.File {
     const source: compiler.story_walk.Source = try .open(io, samples, "cabin");
     defer source.close(io);
     const listed = try source.list(io, arena);
-    const catalogs = try source.list_catalogs(io, arena);
-    try testing.expectEqual(1, catalogs.len);
-    const all = try std.mem.concat(arena, compiler.story_walk.Listed, &.{ listed, catalogs });
+    const translations = try source.list_translations(io, arena);
+    try testing.expectEqual(1, translations.len);
+    const all = try std.mem.concat(arena, compiler.story_walk.Listed, &.{ listed, translations });
     const files = try arena.alloc(kreate.File, all.len);
     for (files, all) |*file, found| {
         file.* = .{ .path = found.path, .bytes = try source.read(io, arena, found.path) };

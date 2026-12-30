@@ -1,6 +1,6 @@
 //! The language packs that `kreate test` and `kreate play` switch to (spec §10.5, §11.2.3),
-//! made in memory from the story's catalogs when a language is first asked for. A story whose
-//! catalogs are broken so still runs in its source language, and one that nobody plays
+//! made in memory from the story's translations when a language is first asked for. A story whose
+//! translations are broken so still runs in its source language, and one that nobody plays
 //! translated costs nothing.
 
 const std = @import("std");
@@ -67,7 +67,7 @@ pub const Shelf = struct {
         const linked = shelf.linking.linked.?;
         const packs = shelf.packs orelse ready: {
             const codes = linked.languages[1..];
-            const files = try build_packs.read_catalogs(context, shelf.path, codes);
+            const files = try build_packs.read_translations(context, shelf.path, codes);
             const packs = try arena.create(kreate.Packs);
             packs.init(context.gpa, arena, files, shelf.linking) catch |failure| {
                 _ = build_packs.write_remarks(context, packs.remarks.items, false);

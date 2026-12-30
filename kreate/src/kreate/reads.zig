@@ -1,7 +1,9 @@
 //! What the host reads by path (spec §11.1.4, §11.1.9): a variable, a history and its
 //! counts, and data, by the names a script uses. A value's text or set has its words in a
 //! heap the caller gives, as the state's own words change with its next step. A marked text
-//! reads in the story's language (§10.5); a variable that took one holds the source's.
+//! reads in the story's language (§10.5), and so does a value of a data file that the language
+//! has of its own (§10.1.7). A variable that took one holds the source's, and a struct, a map
+//! or an array is the story's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -61,18 +63,36 @@ pub fn find_history(story: *const Story, path: []const u8) ?Entry {
 
 /// `Story.get_value`.
 pub fn value_at(story: *const Story, path: []const u8, heap: *Heap) Error!?Value {
-    var names = std.mem.splitScalar(u8, path, '.');
+    const top = heap.top;
     const starting = story.starting.printing();
+    const value = try value_in(story, &starting, path, heap) orelse return null;
+    switch (value) {
+        .data, .plural => {},
+        else => return value,
+    }
+    // The host may set a variable to it, which holds the story's.
+    heap.top = top;
+    return value_in(story, &story.starting, path, heap);
+}
+
+fn value_in(
+    story: *const Story,
+    starting: *const StartingEnv,
+    path: []const u8,
+    heap: *Heap,
+) Error!?Value {
+    var names = std.mem.splitScalar(u8, path, '.');
     if (find_first(story, &names)) |target| switch (target.kind) {
         .data_file => {
             const root = starting.data_file_value(target.index, heap) catch |failure|
                 return absent(failure);
-            return step_through(&starting, root, &names, heap);
+            return step_through(starting, root, &names, heap);
         },
         .declaration => if (is_variable(story, target.index)) {
             const record = story.starting.buffers.records[target.index];
-            const value = try story.state.read(record, heap) orelse return null;
-            return step_through(&starting, value, &names, heap);
+            const held = try story.state.read(record, heap) orelse return null;
+            const value = starting.printed(held) catch |failure| return absent(failure);
+            return step_through(starting, value, &names, heap);
         },
         .folder => unreachable,
     };

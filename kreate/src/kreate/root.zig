@@ -101,6 +101,7 @@ test {
     _ = reloads;
     _ = reads;
     _ = languages;
+    _ = @import("language_data_test.zig");
     _ = @import("set_language_test.zig");
     _ = replacements;
     _ = bindings;

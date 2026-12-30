@@ -3,7 +3,8 @@
 //!
 //! A pack is an addition to one linked story, whose hash it holds. It has a line for each of
 //! the story's messages, translated or not, and the pieces, code, strings and paths of the
-//! translated ones; the texts of the data; and the names of items. Its indices are those the
+//! translated ones; the texts of the data; the names of items; and the data files that the
+//! language has of its own. Its indices are those the
 //! story would have with the pack's records after its own, so `load` gives the story with the
 //! translated lines in place: all that plays a story plays that one, and every record but the
 //! messages' pieces is the story's.
@@ -13,11 +14,14 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const core = @import("core");
+const kreate_data = @import("kreate_data");
 const image_layout = @import("image_layout.zig");
+const language_overlays = @import("language_overlays.zig");
 const linked_image = @import("linked_image.zig");
 const linked_image_checks = @import("linked_image_checks.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_linked = @import("story_linked.zig");
+const story_replacement = @import("story_replacement.zig");
 const unit_module = @import("unit.zig");
 const unit_strings = @import("unit_strings.zig");
 const unit_tables = @import("unit_tables.zig");
@@ -30,15 +34,19 @@ const Language = core.languages.Language;
 const Linked = story_linked.Linked;
 const Message = unit_tables.Message;
 const MessagePiece = unit_tables.MessagePiece;
+const Node = kreate_data.document.Node;
 const Path = story_linked.Path;
 const Range = unit_tables.Range;
+const Read = @import("story_data.zig").Read;
+const StoryName = kreate_data.StoryName;
 const StringId = unit_module.StringId;
 
 pub const none = std.math.maxInt(u32);
 pub const magic = "KREATEPK";
 /// Goes up with every change to the header, a section or a record, and with the linked
-/// story's when it changes a piece's, the code's or a path's. 1: the first.
-pub const format_version: u32 = 1;
+/// story's when it changes a piece's, the code's or a path's. 1: the first. 2: the language's
+/// data files.
+pub const format_version: u32 = 2;
 
 /// `load`'s faults: the pack's own, then those of the story it makes.
 pub const Fault = linked_image.Fault || error{
@@ -53,6 +61,9 @@ pub const Fault = linked_image.Fault || error{
     InvalidDataText,
     /// A name of what is no item, of a language the pack hasn't, too long, or out of order.
     InvalidItemName,
+    /// A document of what is no data file or one with texts for the catalog, that breaks the
+    /// file's schema or the story, or out of order.
+    InvalidOverlay,
 };
 
 /// A message's line: its language's place in the pack's, and its pieces among the pack's. The
@@ -80,6 +91,13 @@ pub const ItemName = extern struct {
     name: StringId,
 };
 
+/// The document of a data file in the pack's language (language_overlays.zig), whole.
+pub const Overlay = extern struct {
+    data_file: u32,
+    /// Its bytes in `overlay_bytes`.
+    bytes: Range,
+};
+
 /// A pack's sections.
 pub const Parts = struct {
     /// `linked_image.hash_of` the story it belongs to.
@@ -102,6 +120,9 @@ pub const Parts = struct {
     data_forms: []const StringId,
     /// Sorted by declaration.
     item_names: []const ItemName,
+    /// Sorted by data file.
+    overlays: []const Overlay,
+    overlay_bytes: []const u8,
 };
 
 const names = std.meta.fieldNames(Parts);
@@ -130,6 +151,7 @@ const record_layouts = .{
         .{ "data_file", 0 }, .{ "node", 4 }, .{ "language", 8 }, .{ "forms", 12 },
     } },
     .{ ItemName, 12, .{ .{ "declaration", 0 }, .{ "language", 4 }, .{ "name", 8 } } },
+    .{ Overlay, 12, .{ .{ "data_file", 0 }, .{ "bytes", 4 } } },
 };
 
 comptime {
@@ -176,6 +198,9 @@ pub const Pack = struct {
     /// and paths after its own. All other records are the story's.
     linked: Linked,
     parts: Parts,
+    /// By data file, its schema and the language's document of it, or null for one that the
+    /// language reads as the story has it.
+    data: []const ?Read,
 
     /// The language that message `message` prints in, or null for the source's.
     pub fn language_of(pack: *const Pack, message: u32) ?Language {
@@ -252,6 +277,11 @@ const Buffers = struct {
     code_operands: []u32,
     paths: []Path,
     path_steps: []StringId,
+    data: []?Read,
+    /// The overlays' documents, one after the other: a node a byte at most, and the names that
+    /// the checks find in them.
+    nodes: []Node,
+    names: []StoryName,
     /// For the checks.
     declarations: []unit_module.Declaration,
 
@@ -274,6 +304,10 @@ const Buffers = struct {
         buffers.paths = carver.take(Path, linked.paths.len + count_in(layout, "paths"));
         buffers.path_steps =
             carver.take(StringId, linked.path_steps.len + count_in(layout, "path_steps"));
+        buffers.data = carver.take(?Read, linked.documents.reads.len);
+        const nodes = count_in(layout, "overlay_bytes") + count_in(layout, "overlays");
+        buffers.nodes = carver.take(Node, nodes);
+        buffers.names = carver.take(StoryName, nodes);
         buffers.declarations = carver.take(unit_module.Declaration, linked.declarations.len);
         return buffers;
     }
@@ -320,12 +354,14 @@ fn check_counts(linked: *const Linked, layout: *const Layout) Fault!void {
     if (count_in(layout, "code_opcodes") != count_in(layout, "code_operands")) {
         return error.InvalidCount;
     }
+    if (count_in(layout, "overlays") > linked.documents.reads.len) return error.InvalidCount;
     const sums = [_]u64{
         linked.strings.bytes.len + count_in(layout, "string_bytes"),
         linked.strings.ends.len + count_in(layout, "string_ends"),
         linked.tables.message_pieces.len + count_in(layout, "pieces"),
         linked.tables.code_opcodes.len + count_in(layout, "code_opcodes"),
         linked.path_steps.len + count_in(layout, "path_steps"),
+        count_in(layout, "overlay_bytes") + count_in(layout, "overlays"),
     };
     for (sums) |sum| if (sum >= none) return error.InvalidCount;
     if (linked.paths.len + count_in(layout, "paths") > core.code.Target.index_max) {
@@ -360,11 +396,53 @@ pub fn load(
     try check_strings(&parts);
     try check_lines(&parts);
     try check_paths(linked, &parts);
-    const pack: Pack = .{ .linked = add_to(linked, &parts, &buffers), .parts = parts };
+    const pack: Pack = .{
+        .linked = add_to(linked, &parts, &buffers),
+        .parts = parts,
+        .data = buffers.data,
+    };
     try linked_image_checks.check_story(&pack.linked, buffers.declarations);
+    try read_overlays(linked, &parts, &buffers);
     try check_data_texts(&pack);
     try check_item_names(&pack);
     return pack;
+}
+
+/// Reads each overlay as a document in the place of its data file's, and checks it as one that
+/// the host gives is (story_replacement.zig).
+fn read_overlays(linked: *const Linked, parts: *const Parts, buffers: *const Buffers) Fault!void {
+    @memset(buffers.data, null);
+    var next: u32 = 0;
+    var nodes: usize = 0;
+    var data_files: u32 = 0;
+    for (parts.overlays) |overlay| {
+        if (overlay.data_file < data_files or overlay.data_file >= buffers.data.len) {
+            return error.InvalidOverlay;
+        }
+        data_files = overlay.data_file + 1;
+        const shipped = &(linked.documents.reads[overlay.data_file] orelse
+            return error.InvalidOverlay);
+        if (language_overlays.has_texts(&shipped.schema)) return error.InvalidOverlay;
+        if (overlay.bytes.start != next) return error.InvalidOverlay;
+        if (!overlay.bytes.fits(parts.overlay_bytes.len)) return error.InvalidOverlay;
+        next += overlay.bytes.count;
+        const bytes = parts.overlay_bytes[overlay.bytes.start..][0..overlay.bytes.count];
+        const room = buffers.nodes[nodes..][0 .. bytes.len + 1];
+        const names_room = buffers.names[nodes..][0..room.len];
+        nodes += room.len;
+        var diagnostic: kreate_data.Diagnostic = .{};
+        const document = kreate_data.document.parse(bytes, room, "", &diagnostic) catch
+            return error.InvalidOverlay;
+        buffers.data[overlay.data_file] = story_replacement.check_document(
+            linked,
+            overlay.data_file,
+            &document,
+            names_room,
+            &diagnostic,
+        ) catch return error.InvalidOverlay;
+    }
+    if (next != parts.overlay_bytes.len) return error.InvalidOverlay;
+    assert(nodes <= buffers.nodes.len);
 }
 
 fn check_languages(parts: *const Parts) Fault!void {

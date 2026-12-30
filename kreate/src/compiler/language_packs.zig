@@ -2,7 +2,8 @@
 //! of its languages, `l10n/CODE.po`, and makes the pack of each. A line shows the first
 //! translation that keeps the rules (catalog_import.zig) of the pack's language and of the
 //! one it falls back on, `de` for `de_AT`; else the pack marks it as the source's. A
-//! translation of a text that changed since goes in: it is what the game showed before.
+//! translation of a text that changed since goes in: it is what the game showed before. The
+//! language's data files go in as they stand over the story's (language_overlays.zig).
 //!
 //! The bytes come from the caller, so a command and a game's dev build make the same pack. A
 //! tool or a dev build runs this, never a shipped game: it allocates from an arena its caller
@@ -15,6 +16,7 @@ const core = @import("core");
 const kreate_data = @import("kreate_data");
 const catalog = @import("catalog.zig");
 const catalog_import = @import("catalog_import.zig");
+const language_overlays = @import("language_overlays.zig");
 const line_lock = @import("line_lock.zig");
 const pack_image = @import("pack_image.zig");
 const pack_parts = @import("pack_parts.zig");
@@ -32,6 +34,7 @@ const Language = core.languages.Language;
 const Linked = story_linked.Linked;
 const Unit = translation_units.Unit;
 const Units = translation_units.Units;
+const Overlay = language_overlays.Overlay;
 const none = pack_image.none;
 
 /// A pack's language, and those its lines may be in otherwise: a language in a region has
@@ -39,7 +42,7 @@ const none = pack_image.none;
 const chain_max = 2;
 
 pub const Error = Allocator.Error || error{
-    /// A catalog or the lock file can't be read: a remark says why.
+    /// A catalog, a language's data file or the lock file can't be read: a remark says why.
     CatalogInvalid,
     /// More texts than a story holds (`translation_units.too_many_message`).
     TooManyUnits,
@@ -82,8 +85,8 @@ pub const Story = struct {
     linked: *const Linked,
     /// Its lock file's bytes: without one no line has an ID, and none is translated.
     lock: ?[]const u8,
-    /// Files among which its catalogs are, each at its path in the story. Others are left
-    /// aside, and a language without one has no translations.
+    /// Files among which its catalogs and its languages' data files are, each at its path in
+    /// the story. Others are left aside, and a language without a catalog has no translations.
     entries: []const story_files.Entry,
 };
 
@@ -102,6 +105,7 @@ pub const Builder = struct {
     lock: line_lock.Lock,
     /// By the story's languages.
     reads: []?Read,
+    overlays: []?[]const Overlay,
     remarks: *std.ArrayList(Remark),
 
     /// The texts of `story`, whose packs `pack` makes. It links in memory of `gpa`; the rest
@@ -130,6 +134,8 @@ pub const Builder = struct {
         const lines = try with_lines(arena, &all, &lock, units);
         const reads = try arena.alloc(?Read, linked.languages.len);
         @memset(reads, null);
+        const overlays = try arena.alloc(?[]const Overlay, linked.languages.len);
+        @memset(overlays, null);
         return .{
             .gpa = gpa,
             .arena = arena,
@@ -141,6 +147,7 @@ pub const Builder = struct {
             },
             .lock = lock,
             .reads = reads,
+            .overlays = overlays,
             .remarks = remarks,
         };
     }
@@ -159,6 +166,7 @@ pub const Builder = struct {
             code.* = languages[own];
             read.* = try builder.read_of(own);
         }
+        const overlays = try builder.overlays_of(places);
         const chosen = try choose(arena, reads, builder.texts.count());
         var found: Found = .{ .builder = builder, .chosen = chosen };
         try found.collect(reads);
@@ -183,6 +191,7 @@ pub const Builder = struct {
             .line_languages = line_languages,
             .data = found.data.items,
             .items = found.items.items,
+            .overlays = overlays,
         });
     }
 
@@ -215,6 +224,44 @@ pub const Builder = struct {
         const read: Read = .{ .target = target, .translations = reading.translations };
         builder.reads[place] = read;
         return read;
+    }
+
+    /// The data files of the first language of `places`, over those of the ones after it, each
+    /// language's read once.
+    fn overlays_of(builder: *Builder, places: []const u32) Error![]const Overlay {
+        assert(places.len > 0 and places.len <= chain_max);
+        var under: []const Overlay = &.{};
+        var place = places.len;
+        while (place > 0) {
+            place -= 1;
+            const own = &builder.overlays[places[place]];
+            if (own.* == null) own.* = try builder.read_overlays(places[place], under);
+            under = own.*.?;
+        }
+        return under;
+    }
+
+    fn read_overlays(
+        builder: *Builder,
+        place: u32,
+        under: []const Overlay,
+    ) Error![]const Overlay {
+        const arena = builder.arena;
+        var faults: std.ArrayList(kreate_data.Diagnostic) = .empty;
+        const language: language_overlays.Language = .{
+            .linked = builder.story.linked,
+            .code = builder.story.linked.languages[place].text(),
+            .entries = builder.story.entries,
+            .under = under,
+        };
+        return language_overlays.read(builder.gpa, arena, &language, &faults) catch |failure| {
+            if (failure == error.OutOfMemory) return error.OutOfMemory;
+            assert(faults.items.len > 0);
+            for (faults.items) |*fault| {
+                try builder.remarks.append(arena, try broken(arena, fault));
+            }
+            return error.CatalogInvalid;
+        };
     }
 
     /// The entries of the catalog at `path`, or none without one.

@@ -43,6 +43,7 @@ pub const story_notes = @import("story_notes.zig");
 pub const story_linked = @import("story_linked.zig");
 pub const story_link = @import("story_link.zig");
 pub const image_layout = @import("image_layout.zig");
+pub const language_overlays = @import("language_overlays.zig");
 pub const language_packs = @import("language_packs.zig");
 pub const linked_image = @import("linked_image.zig");
 pub const linked_image_checks = @import("linked_image_checks.zig");
@@ -199,6 +200,9 @@ test {
     _ = catalog_xliff;
     _ = @import("inline_codes.zig");
     _ = @import("catalog_xliff_test.zig");
+    _ = @import("data_tree.zig");
+    _ = language_overlays;
+    _ = @import("language_overlays_test.zig");
     _ = language_packs;
     _ = pack_image;
     _ = @import("pack_parts.zig");

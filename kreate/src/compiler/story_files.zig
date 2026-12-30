@@ -118,6 +118,33 @@ pub fn is_catalog(path: []const u8) bool {
     return std.mem.endsWith(u8, name, ".po") and std.mem.indexOfScalar(u8, name, '/') == null;
 }
 
+/// The path of the data file that the file at `path` stands over for the language `code`
+/// (spec §10.1.7): `table/nouns.ziggy` for `l10n/de/table/nouns.ziggy`. Null for another file.
+pub fn overlaid_by(path: []const u8, code: []const u8) ?[]const u8 {
+    assert(code.len > 0);
+    const own = path_in_language(path) orelse return null;
+    const folder = path[0 .. path.len - own.len - 1];
+    if (!std.mem.eql(u8, std.fs.path.basenamePosix(folder), code)) return null;
+    return own;
+}
+
+/// Whether the file at `path` stands over a data file for some language. The link doesn't
+/// read it, but a language pack is made from it.
+pub fn is_overlay(path: []const u8) bool {
+    return path_in_language(path) != null;
+}
+
+/// What stands after `l10n/CODE/` in the path of a language's data file, or null.
+fn path_in_language(path: []const u8) ?[]const u8 {
+    const folder = "l10n/";
+    if (!std.mem.startsWith(u8, path, folder)) return null;
+    const slash = std.mem.indexOfScalarPos(u8, path, folder.len, '/') orelse return null;
+    if (slash == folder.len or path[folder.len] == '.') return null;
+    const own = path[slash + 1 ..];
+    if (own.len == 0) return null;
+    return if (kind_of(own) == .document) own else null;
+}
+
 fn path_less(_: void, a: File, b: File) bool {
     return std.mem.lessThan(u8, a.path, b.path);
 }
@@ -279,4 +306,20 @@ pub fn is_tool_document(path: []const u8) bool {
         if (std.mem.eql(u8, path, name)) return true;
     }
     return false;
+}
+
+test "a language's data file stands over the one at its path" {
+    const testing = std.testing;
+    const path = "l10n/de/table/nouns.ziggy";
+    try testing.expectEqualStrings("table/nouns.ziggy", overlaid_by(path, "de").?);
+    try testing.expectEqual(null, overlaid_by(path, "de_AT"));
+    try testing.expectEqual(null, overlaid_by("l10n/de_AT/nouns.ziggy", "de"));
+    try testing.expect(is_overlay(path));
+    const others = [_][]const u8{
+        "l10n/de.po",          "l10n/lines.ziggy",
+        "l10n/de/",            "l10n/de/nouns.ziggy-schema",
+        "l10n/.x/nouns.ziggy", "l10n//nouns.ziggy",
+        "nouns.ziggy",         "table/l10n/de/nouns.ziggy",
+    };
+    for (others) |other| try testing.expect(!is_overlay(other));
 }

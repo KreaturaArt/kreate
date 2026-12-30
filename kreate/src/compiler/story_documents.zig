@@ -57,7 +57,17 @@ pub const Documents = struct {
         map: KeyedMap,
         name: []const u8,
     ) ?u32 {
-        const map_read = &documents.reads[map.data_file].?;
+        return entry_in(&documents.reads[map.data_file].?, tree, map, name);
+    }
+
+    /// The same in `map_read`, the map's file as it is or as another document has it.
+    pub fn entry_in(
+        map_read: *const Read,
+        tree: *const Tree,
+        map: KeyedMap,
+        name: []const u8,
+    ) ?u32 {
+        assert(map.enum_declaration < tree.declarations.len);
         const enum_name = tree.strings.get(tree.declarations[map.enum_declaration].name);
         for (map_read.found.list()) |found| {
             if (found.kind != .declared) continue;

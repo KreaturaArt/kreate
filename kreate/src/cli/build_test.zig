@@ -288,8 +288,8 @@ const Translated = struct {
         try testing.expectEqual(status, ended);
     }
 
-    /// The texts of the lines of the pack in `file`, each with its language.
-    fn lines_of(made: *Translated, file: []const u8) ![]const u8 {
+    /// The pack in `file`.
+    fn load_pack(made: *Translated, file: []const u8) !compiler.pack_image.Pack {
         const arena = made.arena;
         const story_file = "tale.kreate";
         const linked_file =
@@ -302,7 +302,14 @@ const Translated = struct {
         const bytes = try made.folder.readFileAlloc(testing.io, file, arena, .unlimited);
         const pack_size = try pack_image.load_memory_bytes(&linked, bytes);
         const pack_memory = try arena.alignedAlloc(u8, alignment, @intCast(pack_size));
-        const pack = try pack_image.load(&linked, bytes, pack_memory);
+        return pack_image.load(&linked, bytes, pack_memory);
+    }
+
+    /// The texts of the lines of the pack in `file`, each with its language.
+    fn lines_of(made: *Translated, file: []const u8) ![]const u8 {
+        const arena = made.arena;
+        const pack_image = compiler.pack_image;
+        const pack = try made.load_pack(file);
         var written: std.Io.Writer.Allocating = .init(arena);
         const tables = &pack.linked.tables;
         for (tables.messages, pack.parts.lines) |message, line| {
@@ -368,4 +375,39 @@ test "§10.3.2: a changed line keeps its old translation, and --strict refuses i
     try made.write(path, "msgid\n");
     const release = [_][]const u8{ "build", "tale", "-o", "release.kreate" };
     try made.expect(.failed, &release, "l10n/de.po:1:1: no string follows 'msgid'\n");
+}
+
+test "§10.1.7: a language's data files go into its pack, and a broken one gives none" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    var made: Translated = try .init(arena_state.allocator(), temporary.dir);
+    try made.write("tale/words/nouns.ziggy-schema",
+        \\$ = Nouns
+        \\struct Nouns { gull: bytes, fox: bytes }
+        \\
+    );
+    try made.write("tale/words/nouns.ziggy", ".gull = \"gull\",\n.fox = \"fox\",\n");
+    try made.write("tale/l10n/de/words/nouns.ziggy", ".gull = \"Möwe\",\n");
+    try made.write("tale/l10n/de_AT/words/nouns.ziggy", ".fox = \"Fuchs\",\n");
+    // One of a language that the story isn't in stays unread.
+    try made.write("tale/l10n/fr/words/nouns.ziggy", ".gull = 3,\n");
+    try made.expect(.ok, &.{ "build", "tale", "--strict" }, "");
+    const packs = [_][2][]const u8{
+        .{ "tale.de.kreate", ".{\n.gull = \"Möwe\",\n.fox = \"fox\",\n}\n" },
+        .{ "tale.de_AT.kreate", ".{\n.gull = \"Möwe\",\n.fox = \"Fuchs\",\n}\n" },
+    };
+    for (packs) |pack| {
+        const loaded = try made.load_pack(pack[0]);
+        try testing.expectEqualStrings(pack[1], loaded.parts.overlay_bytes);
+    }
+
+    try made.write("tale/l10n/de/words/nouns.ziggy", ".fox = \"Fuchs\",\n.gull = 3,\n");
+    try made.expect(.failed, &.{ "build", "tale" }, "l10n/de/words/nouns.ziggy:2:9: " ++
+        "expected a string, found an int\n");
+    try made.write("tale/l10n/de/words/nouns.ziggy", ".fox = \"Fuchs\",\n");
+    try made.write("tale/l10n/de/verbs.ziggy", ".see = \"sieht\",\n");
+    try made.expect(.failed, &.{ "build", "tale" }, "l10n/de/verbs.ziggy:1:1: " ++
+        "the story has no data file 'verbs.ziggy' for it to stand over\n");
 }

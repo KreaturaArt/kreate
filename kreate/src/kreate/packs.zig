@@ -17,7 +17,7 @@ const File = link_module.File;
 const Linking = link_module.Linking;
 const pack_image = compiler.pack_image;
 
-/// Something to say of a catalog, at its place.
+/// Something to say of a catalog or a language's data file, at its place.
 pub const Remark = compiler.language_packs.Remark;
 
 pub const Error = compiler.language_packs.Error || error{
@@ -30,8 +30,9 @@ pub const Packs = struct {
     remarks: std.ArrayList(Remark),
     builder: Builder,
 
-    /// Makes ready for the packs of the story that `linking` linked, whose catalogs are among
-    /// `files`, each at `l10n/CODE.po`: a caller may give every file of the story's folder.
+    /// Makes ready for the packs of the story that `linking` linked, whose translations are
+    /// among `files`, each at its path: a catalog at `l10n/CODE.po`, a language's data file at
+    /// `l10n/CODE/PATH.ziggy`. A caller may give every file of the story's folder.
     /// `packs` stays where it is, and `linking` and `files` with it. `remarks` says what is
     /// wrong with a file, also when this fails.
     pub fn init(
@@ -52,8 +53,8 @@ pub const Packs = struct {
         packs.builder = try .init(gpa, arena, &packs.story, &packs.remarks);
     }
 
-    /// The pack of the language `code`, of the arena. What there is to say of the catalogs it
-    /// reads is added to `remarks`, once for each catalog.
+    /// The pack of the language `code`, of the arena. What there is to say of the files it
+    /// reads is added to `remarks`, once for each file.
     pub fn pack_bytes(packs: *Packs, code: []const u8) Error![]u8 {
         const languages = packs.story.linked.languages;
         const place = for (languages, 0..) |*language, index| {

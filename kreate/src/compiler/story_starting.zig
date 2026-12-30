@@ -12,7 +12,9 @@
 //! With a language pack (`set_pack`), it reads the pack's story, whose strings, code and paths
 //! are the story's and then the pack's. What it works out stays the source's: only a copy with
 //! `is_printing`, which a printed line and the host's reads make, gives the translations
-//! beside the texts (`values.Text`).
+//! beside the texts (`values.Text`), and reads the data files that the language has of its own
+//! (spec §10.1.7). There a data value is a node of the language's document; `printed` gives
+//! that of one which the state holds, a node of the story's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -23,6 +25,7 @@ const memory_carver = @import("memory_carver.zig");
 const pack_image = @import("pack_image.zig");
 const story_tree = @import("story_tree.zig");
 const story_linked = @import("story_linked.zig");
+const story_node_paths = @import("story_node_paths.zig");
 const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
 
@@ -39,6 +42,7 @@ const Linked = story_linked.Linked;
 const Target = @import("core").code.Target;
 const Language = @import("core").Language;
 const Documents = story_documents.Documents;
+const Read = @import("story_data.zig").Read;
 const Marker = kreate_data.schema.Marker;
 const Document = kreate_data.document.Document;
 const no_node = kreate_data.document.none;
@@ -171,6 +175,54 @@ pub const Env = struct {
         return copy;
     }
 
+    /// Data file `data_file` as it is read now: the host's document of it (§3.6.9), or while
+    /// printing the language's, or the story's.
+    fn read_of(env: *const Env, data_file: u32) *const Read {
+        const own = &env.documents.reads[data_file].?;
+        if (!env.is_printing) return own;
+        const shipped = &env.source.documents.reads[data_file].?;
+        if (own.document.nodes.ptr != shipped.document.nodes.ptr) return own;
+        return if (env.pack.?.data[data_file]) |*overlay| overlay else own;
+    }
+
+    /// Whether some data file reads as another document than the story's.
+    fn has_other_data(env: *const Env) bool {
+        return env.replaced or (env.is_printing and env.pack.?.parts.overlays.len > 0);
+    }
+
+    /// `value`, which the state or the host holds, as it is read while printing: data of a file
+    /// that the language has of its own is the value at the same place there.
+    pub fn printed(env: *const Env, value: Value) Error!Value {
+        return env.moved(value, .into_language);
+    }
+
+    /// The other way, for a value that a printed line gives the host.
+    pub fn unprinted(env: *const Env, value: Value) Error!Value {
+        return env.moved(value, .from_language);
+    }
+
+    fn moved(
+        env: *const Env,
+        value: Value,
+        direction: enum { into_language, from_language },
+    ) Error!Value {
+        if (!env.is_printing) return value;
+        var data = switch (value) {
+            .data, .plural => |data| data,
+            else => return value,
+        };
+        const own = &env.documents.reads[data.data_file].?;
+        const printed_read = env.read_of(data.data_file);
+        if (printed_read == own) return value;
+        const from, const into = switch (direction) {
+            .into_language => .{ own, printed_read },
+            .from_language => .{ printed_read, own },
+        };
+        data.node = story_node_paths.find_same(&from.document, data.node, &into.document) orelse
+            return error.DataMissing;
+        return if (value == .data) .{ .data = data } else .{ .plural = data };
+    }
+
     pub fn code(env: *const Env) evaluate.Code {
         const tables = &env.linked.tables;
         return .{ .opcodes = tables.code_opcodes, .operands = tables.code_operands };
@@ -196,7 +248,7 @@ pub const Env = struct {
                     .data_file, .item => {},
                     else => unreachable,
                 }
-                if (env.replaced) return .{ .value = try env.follow(&path, heap) };
+                if (env.has_other_data()) return .{ .value = try env.follow(&path, heap) };
                 // A data file's or an item's path was followed in the shipped document.
                 const end = path.end;
                 assert(end.data_file != none and end.node != no_node);
@@ -216,9 +268,9 @@ pub const Env = struct {
     }
 
     /// The value at the end of a data file's or an item's path in the documents as they are:
-    /// a replacement may lack an entry, or hold another item to step through.
+    /// another than the story's may lack an entry, or hold another item to step through.
     fn follow(env: *const Env, path: *const story_linked.Path, heap: *Heap) Error!Value {
-        assert(env.replaced);
+        assert(env.has_other_data());
         var value = switch (path.start.kind) {
             .data_file => try env.data_file_value(path.start.index, heap),
             .item => try env.item_value(path.start.index, heap),
@@ -386,7 +438,7 @@ pub const Env = struct {
                 .data => |data| data,
                 else => return error.TypeMismatch,
             };
-            const document = &env.documents.reads[data.data_file].?.document;
+            const document = &env.read_of(data.data_file).document;
             return .{ .whole = @intCast(document.node(data.node).child_count) };
         }
         assert(std.mem.eql(u8, name, "@plural_of"));
@@ -404,7 +456,7 @@ pub const Env = struct {
         forms: values.Node,
         heap: *Heap,
     ) Error!Value {
-        const document = &env.documents.reads[forms.data_file].?.document;
+        const document = &env.read_of(forms.data_file).document;
         const array = document.node(forms.node);
         if (array.child_count == 0) return heap.add_text("");
         const choice = @min(try env.plural_choice(number, null), array.child_count - 1);
@@ -425,11 +477,12 @@ pub const Env = struct {
     }
 
     /// The translation of the marked data at `node`, for a line that is printed, or null. A
-    /// replacement prints its own text (§3.6.9): the pack knows the shipped document.
+    /// replacement prints its own text (§3.6.9): the pack knows the shipped document. A file
+    /// that the language has of its own holds none.
     fn data_translation(env: *const Env, data_file: u32, node: u32) ?*const pack_image.DataText {
         if (!env.is_printing) return null;
         const shipped = env.source.documents.reads[data_file].?.document.nodes;
-        if (env.documents.reads[data_file].?.document.nodes.ptr != shipped.ptr) return null;
+        if (env.read_of(data_file).document.nodes.ptr != shipped.ptr) return null;
         return env.pack.?.data_text(data_file, node);
     }
 
@@ -460,7 +513,7 @@ pub const Env = struct {
         marker: Marker,
         heap: *Heap,
     ) Error!Value {
-        const read = &env.documents.reads[data_file].?;
+        const read = env.read_of(data_file);
         const document = &read.document;
         const found = document.node(node);
         if (found.tag == .null) return error.DataNull;
@@ -499,7 +552,8 @@ pub const Env = struct {
     /// The value of data file `data_file`: its document's root (§3.6.2).
     pub fn data_file_value(env: *const Env, data_file: u32, heap: *Heap) Error!Value {
         assert(data_file < env.documents.reads.len);
-        const read = &(env.documents.reads[data_file] orelse return error.DataMissing);
+        if (env.documents.reads[data_file] == null) return error.DataMissing;
+        const read = env.read_of(data_file);
         const schema = &read.schema;
         const root = Document.root;
         return env.node_value(data_file, schema.root_type, root, schema.root_marker, heap);
@@ -539,7 +593,9 @@ pub const Env = struct {
         const map = env.documents.keyed_map(enum_declaration) orelse return error.DataMissing;
         const start = env.enums_table.item_starts[member.enum_index];
         const name = env.enums_table.item_names[start + member.place];
-        const node = env.documents.entry(env.tree, map, name) orelse return error.DataMissing;
+        const map_read = env.read_of(map.data_file);
+        const node = Documents.entry_in(map_read, env.tree, map, name) orelse
+            return error.DataMissing;
         return .{ .data_file = map.data_file, .node = node, .type = map.entry_type };
     }
 
@@ -550,7 +606,7 @@ pub const Env = struct {
             .set => |set| try env.item_entry(set, heap),
             else => return error.TypeMismatch,
         };
-        const read = &env.documents.reads[data.data_file].?;
+        const read = env.read_of(data.data_file);
         const expected = read.schema.types[data.type];
         switch (expected.tag) {
             .named => {
@@ -587,7 +643,7 @@ pub const Env = struct {
                     .data => |data| data,
                     else => return error.TypeMismatch,
                 };
-                const read = &env.documents.reads[data.data_file].?;
+                const read = env.read_of(data.data_file);
                 const expected = read.schema.types[data.type];
                 if (expected.tag != .slice) return error.DataMissing;
                 const array = read.document.node(data.node);

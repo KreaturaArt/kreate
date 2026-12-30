@@ -101,9 +101,10 @@ pub const Source = struct {
         return files.items;
     }
 
-    /// The story's catalogs, `l10n/CODE.po`, in path order: more than its languages may be
-    /// there, but not more than a story has files.
-    pub fn list_catalogs(
+    /// The story's translations, in path order: its catalogs, `l10n/CODE.po`, and its
+    /// languages' data files, `l10n/CODE/PATH.ziggy`. More than its languages may be there, but
+    /// of each kind not more than a story has files.
+    pub fn list_translations(
         source: Source,
         io: std.Io,
         arena: std.mem.Allocator,
@@ -126,6 +127,11 @@ pub const Source = struct {
             const stamp = try stamp_of(io, folder, child.name);
             try files.append(arena, .{ .path = path, .stamp = stamp });
         }
+        for ((try list_folder(io, arena, folder)).items) |*own| {
+            const path = try join(arena, name, own.path);
+            if (!story_files.is_overlay(path)) continue;
+            try files.append(arena, .{ .path = path, .stamp = own.stamp });
+        }
         std.mem.sort(Listed, files.items, {}, path_less);
         return files.items;
     }
@@ -143,7 +149,8 @@ pub const Source = struct {
             limits.catalog_file_bytes_max
         else
             limits.file_bytes_max;
-        assert(bytes_max != limits.file_bytes_max or story_files.kind_of(path) != null);
+        assert(bytes_max != limits.file_bytes_max or story_files.kind_of(path) != null or
+            story_files.is_overlay(path));
         const stat = try source.folder.statFile(io, path, .{});
         const length: usize = @intCast(@min(stat.size, bytes_max + 1));
         const buffer = try arena.alloc(u8, length);

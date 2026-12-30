@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const core = @import("core");
+const language_overlays = @import("language_overlays.zig");
 const linked_image = @import("linked_image.zig");
 const pack_image = @import("pack_image.zig");
 const story_linked = @import("story_linked.zig");
@@ -20,6 +21,7 @@ const ImagePath = linked_image.ImagePath;
 const Linked = story_linked.Linked;
 const MessagePiece = unit_tables.MessagePiece;
 const Opcode = unit_instructions.Opcode;
+const Overlay = language_overlays.Overlay;
 const Parts = pack_image.Parts;
 const Path = story_linked.Path;
 const StringId = unit_module.StringId;
@@ -61,6 +63,8 @@ pub const Texts = struct {
     line_languages: []const u32,
     data: []DataText,
     items: []ItemName,
+    /// Sorted by data file.
+    overlays: []const Overlay,
 };
 
 /// The parts of the pack of `texts`, which are sorted. All of it is of `arena`.
@@ -84,6 +88,16 @@ pub fn assemble(arena: Allocator, texts: *const Texts) Allocator.Error!Parts {
     }
     const data_texts = try assembler.add_data(texts.data);
     const item_names = try assembler.add_items(texts.items);
+    var overlay_bytes: std.ArrayList(u8) = .empty;
+    const overlays = try arena.alloc(pack_image.Overlay, texts.overlays.len);
+    for (overlays, texts.overlays) |*record, *overlay| {
+        assert(overlay.bytes.len > 0);
+        record.* = .{ .data_file = overlay.data_file, .bytes = .{
+            .start = @intCast(overlay_bytes.items.len),
+            .count = @intCast(overlay.bytes.len),
+        } };
+        try overlay_bytes.appendSlice(arena, overlay.bytes);
+    }
     const story = try arena.alloc(u64, 1);
     story[0] = linked_image.hash_of(source);
     return .{
@@ -100,6 +114,8 @@ pub fn assemble(arena: Allocator, texts: *const Texts) Allocator.Error!Parts {
         .data_texts = data_texts,
         .data_forms = assembler.data_forms.items,
         .item_names = item_names,
+        .overlays = overlays,
+        .overlay_bytes = overlay_bytes.items,
     };
 }
 

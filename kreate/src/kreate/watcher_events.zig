@@ -6,9 +6,9 @@
 //!
 //! What wakes it is what `story_walk` lists: a story file, a folder that may hold one, and the
 //! lock file `l10n/lines.ziggy`, which the link reads although `l10n/` is skipped; and the
-//! catalogs there, for a watcher that gives them. A swap file, `tests/` and the rest of
-//! `l10n/` wake nothing, and folders that hold no story file aren't watched. For a script on
-//! its own, only the files beside it and those of `l10n/` count.
+//! catalogs and the languages' data files there, for a watcher that gives them. A swap file,
+//! `tests/` and the rest of `l10n/` wake nothing, and folders that hold no story file aren't
+//! watched. For a script on its own, only the files beside it and those of `l10n/` count.
 //!
 //! nightwatch calls the handler on a thread of its own, which touches only an atomic flag and
 //! the folder's path, both fixed until `destroy`. The state is allocated once, so its address
@@ -135,16 +135,24 @@ pub const Events = struct {
         var buffer: [std.fs.max_path_bytes]u8 = undefined;
         const relative = relative_path(events.folder, path, &buffer) orelse return;
         const wakes = switch (object_type) {
-            .dir => is_watched_folder(relative, events.script),
+            .dir => events.is_watched(relative),
             .file => events.is_taken(relative),
-            .unknown => is_watched_folder(relative, events.script) or
-                events.is_taken(relative),
+            .unknown => events.is_watched(relative) or events.is_taken(relative),
         };
         if (wakes) events.pending.store(true, .release);
     }
 
+    /// Whether the folder at `relative` may hold a file that is taken: with the translations, a
+    /// language's folder of data files too.
+    fn is_watched(events: *const Events, relative: []const u8) bool {
+        if (events.catalogs and is_language_folder(relative)) return true;
+        return is_watched_folder(relative, events.script);
+    }
+
     fn is_taken(events: *const Events, relative: []const u8) bool {
-        if (events.catalogs and story_files.is_catalog(relative)) return true;
+        if (events.catalogs) {
+            if (story_files.is_catalog(relative) or story_files.is_overlay(relative)) return true;
+        }
         return is_story_file(relative, events.script);
     }
 
@@ -174,7 +182,7 @@ pub const Events = struct {
         var buffer: [std.fs.max_path_bytes]u8 = undefined;
         const relative = relative_path(events.folder, path, &buffer) orelse return false;
         return switch (object_type) {
-            .dir => is_watched_folder(relative, events.script),
+            .dir => events.is_watched(relative),
             .file, .unknown => events.is_taken(relative),
         };
     }
@@ -209,6 +217,13 @@ pub fn is_watched_folder(relative: []const u8, script: bool) bool {
     return true;
 }
 
+/// Whether the folder at `relative` is a language's, `l10n/de`, or in one: it holds data files
+/// where the story has them.
+pub fn is_language_folder(relative: []const u8) bool {
+    if (!std.mem.startsWith(u8, relative, lock_folder ++ "/")) return false;
+    return is_watched_folder(relative[lock_folder.len + 1 ..], false);
+}
+
 /// Whether the file at `relative` is one the story's listing holds.
 pub fn is_story_file(relative: []const u8, script: bool) bool {
     if (relative.len == 0) return false;
@@ -237,6 +252,15 @@ test is_watched_folder {
     try testing.expect(is_watched_folder("", true));
     try testing.expect(is_watched_folder(lock_folder, true));
     try testing.expect(!is_watched_folder("fair", true));
+}
+
+test is_language_folder {
+    for ([_][]const u8{ "l10n/de", "l10n/de/table" }) |relative| {
+        try testing.expect(is_language_folder(relative));
+    }
+    for ([_][]const u8{ "", "l10n", "l10n/.git", "l10n/de/tests", "fair/l10n/de" }) |relative| {
+        try testing.expect(!is_language_folder(relative));
+    }
 }
 
 test is_story_file {

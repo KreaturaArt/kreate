@@ -23,6 +23,7 @@ fn austrian(arena: Allocator) !struct { Fixture, []u8 } {
     var fixture: Fixture = try .init(arena);
     try fixture.translate("de", &pack_testing.german);
     try fixture.translate("de_AT", &pack_testing.austrian);
+    try fixture.add_catalog(pack_testing.words_path, pack_testing.german_words);
     const bytes = try fixture.pack_bytes("de_AT");
     return .{ fixture, bytes };
 }
@@ -98,6 +99,12 @@ test "the header's and the counts' faults" {
     try expect_count_fault(&fixture, &parts, "path_steps", paths + 1, error.InvalidPath);
     const forms = parts.data_forms.len;
     try expect_count_fault(&fixture, &parts, "data_forms", forms + 1, error.InvalidDataText);
+    try expect_count_fault(&fixture, &parts, "overlays", 3, error.InvalidCount);
+    try expect_count_fault(&fixture, &parts, "overlays", 2, error.InvalidOverlay);
+    const overlay_bytes = parts.overlay_bytes.len;
+    for ([_]usize{ overlay_bytes - 1, overlay_bytes + 1 }) |count| {
+        try expect_count_fault(&fixture, &parts, "overlay_bytes", count, error.InvalidOverlay);
+    }
 }
 
 test "a pack of another story is refused" {
@@ -227,6 +234,44 @@ test "the data texts' and the items' faults" {
     try expect_fault(&fixture, &parts, "item_names", 1, item, error.InvalidItemName);
 }
 
+test "the overlays' faults" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var fixture, const bytes = try austrian(arena_state.allocator());
+    const pack = try fixture.load(bytes);
+    const parts = pack.parts;
+    try testing.expectEqual(1, parts.overlays.len);
+    try testing.expectEqualStrings(
+        \\.{
+        \\.tide = .low,
+        \\.of = [
+        \\"von",
+        \\"vom",
+        \\],
+        \\}
+        \\
+    , parts.overlay_bytes);
+    const overlay = parts.overlays[0];
+    try testing.expectEqual(1, overlay.data_file);
+    // The first file has texts for the catalog, and there is no third.
+    for ([_]u32{ 0, 2, none }) |data_file| {
+        var other = overlay;
+        other.data_file = data_file;
+        try expect_fault(&fixture, &parts, "overlays", 0, other, error.InvalidOverlay);
+    }
+    for ([_][2]u32{ .{ 1, 0 }, .{ 0, 1 }, .{ none, 0 } }) |change| {
+        var other = overlay;
+        other.bytes.start +%= change[0];
+        other.bytes.count +%= change[1];
+        try expect_fault(&fixture, &parts, "overlays", 0, other, error.InvalidOverlay);
+    }
+    // It no longer reads, has no field of that name, or names no item.
+    const places = [_]usize{ 0, 4, std.mem.indexOf(u8, parts.overlay_bytes, "low").? };
+    for (places) |place| {
+        try expect_fault(&fixture, &parts, "overlay_bytes", place, 'x', error.InvalidOverlay);
+    }
+}
+
 const room = 16 * 1024;
 var load_memory: [256 * 1024]u8 align(memory_carver.alignment_max) = undefined;
 var rewritten: [room]u8 = undefined;
@@ -247,6 +292,7 @@ fn expect_fault_or_same(fixture: *const Fixture, bytes: []const u8) !bool {
     for (pack.parts.data_texts) |*text| {
         for (0..text.forms.count) |form| assert(pack.form_of(text, @intCast(form)).len > 0);
     }
+    for (pack.parts.overlays) |overlay| assert(pack.data[overlay.data_file] != null);
     return true;
 }
 

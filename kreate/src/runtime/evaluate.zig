@@ -368,7 +368,7 @@ pub fn Evaluator(comptime Env: type) type {
                     // A parameter is its function's, or outside any, its routine's.
                     const value = if (frame.function == none) value: {
                         assert(parameter.place < self.parameters.len);
-                        break :value self.parameters[parameter.place];
+                        break :value try self.env.printed(self.parameters[parameter.place]);
                     } else value: {
                         const function = self.frames[frame.function];
                         assert(parameter.place < function.callable.parameters);
@@ -393,9 +393,11 @@ pub fn Evaluator(comptime Env: type) type {
             const passed = self.stack[self.count - arguments_count .. self.count];
             try self.env.check_arguments(reference, passed, self.heap);
             const callable = self.env.callable(reference) orelse {
+                for (passed) |*value| value.* = try self.env.unprinted(value.*);
                 if (try self.env.call_extern(reference, passed, self.heap)) |result| {
                     return self.replace(self.count - arguments_count, result);
                 }
+                for (passed) |*value| value.* = try self.env.printed(value.*);
                 const fallback = self.env.fallback(reference);
                 assert(fallback.parameters == arguments_count);
                 return self.enter(frame, fallback, arguments_count);

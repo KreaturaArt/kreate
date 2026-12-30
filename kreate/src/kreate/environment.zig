@@ -106,7 +106,19 @@ pub const Environment = struct {
 
     /// A variable's value, its text or set copied onto the evaluator's heap.
     fn variable_value(environment: *const Environment, variable: u32, heap: *Heap) Error!Value {
-        return try environment.story.state.read(variable, heap) orelse error.NotVisited;
+        const value = try environment.story.state.read(variable, heap) orelse
+            return error.NotVisited;
+        return environment.printed(value);
+    }
+
+    /// `value`, which the state, a routine's arguments or the host holds, as a line reads it: in
+    /// a translated one, data is the language's (§10.1.7).
+    pub fn printed(environment: *const Environment, value: Value) Error!Value {
+        return environment.starting().printed(value);
+    }
+
+    pub fn unprinted(environment: *const Environment, value: Value) Error!Value {
+        return environment.starting().unprinted(value);
     }
 
     pub fn fields(
@@ -168,7 +180,7 @@ pub const Environment = struct {
             .result = result,
             .heap = heap,
         } });
-        return result;
+        return try environment.printed(result);
     }
 
     /// A bound extern function's fallback, for a call its host declined.

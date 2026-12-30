@@ -325,10 +325,21 @@ test "with file events, a watcher that gives the catalogs wakes when one is save
     try desk.save("l10n/de.po", "msgid \"\"\n");
     try desk.wait_for_event();
     try expect_paths((try desk.settle()).?.added, &.{"l10n/de.po"});
+    // And a language's data file, in a folder that wasn't there.
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("l10n/de/cards.ziggy", "{}\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.added, &.{"l10n/de/cards.ziggy"});
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("l10n/de/cards.ziggy", "{ }\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.changed, &.{"l10n/de/cards.ziggy"});
     try desk.let_events_come();
     _ = events.take();
     try desk.save("l10n/de.po.bak", "msgid \"\"\n");
-    try desk.save("l10n/de/cards.ziggy", "{}\n");
+    try desk.save("l10n/de/notes.txt", "to do\n");
     try desk.let_events_come();
     try testing.expect(!events.take());
     try desk.save("l10n/de.po", "msgid \"\"\nmsgstr \"\"\n");

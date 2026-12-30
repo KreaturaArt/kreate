@@ -1845,17 +1845,32 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    it names only what is visible there, and the story links with it.
 7. **Language data.** A language's grammar is data, never code. A file under `l10n/<code>/`
    **overlays** the story's data file at the same path while that language is set
-   (`l10n/de/table/nouns.ziggy` overlays `table/nouns.ziggy`): it is checked against the same
-   schema, and every read of that data file reads it instead. Translators fill in tables (a
+   (`l10n/de/table/nouns.ziggy` overlays `table/nouns.ziggy`). Translators fill in tables (a
    noun's gender, its cases, its article), and the story's functions read them as any data:
 
    ```krt fragment
    function the(noun) = @field(nouns, noun, "definite")    // "the lantern", "die Laterne"
    ```
 
+   - **Who reads it.** A translated line, with what it calls, and the host by a path
+     (`get_value`, §11.1.9). Everything that decides how the story goes reads the story's own
+     file: a condition, an assignment, an argument, a tag, and a line that prints in the source
+     language, for want of a translation too. So a story goes the same way in every language
+     (§10.5). A data value that a variable holds is, in a translated line, the one at the same
+     place in the overlay; a text that a variable took from the file stays the source's. What the
+     host replaces with `set_data` is read by all (§3.6.9). By a path the host gets a field's
+     value in the language; a whole struct, map or array is the story's.
+   - **What it leaves out** is the source's, or for a language of a region the one that language
+     has (§10.3.3). An overlay is laid over the file by its fields and its map entries, by name,
+     and any other value, an array too, as a whole. An entry that the story's map doesn't have
+     isn't read.
+   - **What is checked.** What the two make is checked as the data file is: against its schema,
+     and against the story. A fault gives no language pack, and is told at its place in the
+     overlay.
+
    Text the reader sees is translated in the catalog, never in an overlay: a data file that has
-   an overlay may hold no field marked `kreate: text` or `kreate: template` (§13.2.8). Keep grammar tables (gender,
-   cases, articles) in data files of their own.
+   an overlay may hold no field marked `kreate: text`, `kreate: plural` or `kreate: template`
+   (§13.2.8). Keep grammar tables (gender, cases, articles) in data files of their own.
 
    Translators never edit overlay files either: `kreate export` writes every field of an
    overlaid data file as a **grammar unit** (its data path and field, the source value, the
@@ -2233,7 +2248,8 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
    - `resume` ends the waiting use, as the host's `resume()`;
    - `language CODE` switches the language, as `set_language` (§10.5): lines are then compared
      as printed in that language, and data overlays apply. CODE is one of the manifest's; its
-     pack is made from the story's catalogs, and a broken catalog fails the test at that line;
+     pack is made from the story's catalogs and overlays, and a broken one fails the test at that
+     line;
    - `data PATH "FILE"` replaces a data file with FILE, a path from the story folder into its
      `tests/` folder (`"tests/daily_relics.ziggy"`), as
      `set_data`; a document that is refused fails the test at that line, with its place;
@@ -2733,8 +2749,8 @@ error, at compile or link time where it can be known.
    there twice; with a cast, a tone a script uses that the character's entry doesn't list, a
    character without an entry, or an entry for no character; with a tag schema, a tag whose key
    isn't declared or whose value doesn't read as its type; a data overlay in `l10n/<code>/` with no
-   data file at its path, or overlaying a data file that has a `kreate: text` or
-   `kreate: template` field.
+   data file at its path, or overlaying a data file that has a `kreate: text`, `kreate: plural`
+   or `kreate: template` field, both when the language's pack is made (§10.5).
 9. **Limits:** any limit of §13.1 that is known at compile or link time.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
@@ -3567,6 +3583,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 62. Decided on 2026-12-29 by the maintainer, while building the catalogs: the items of an enum are
     translated only when a line may print one (§10.1.5). Units for every enum would fill the catalogs
     with card keys and event names that no reader sees.
+63. Decided on 2026-12-30 by the maintainer, while building the data overlays: only a translated
+    line and the host's reads by path read a language's data (§10.1.7). Had every read taken the
+    overlay, a condition on a noun's article would send the story another way in German, and a
+    save made in one language wouldn't hold in another.
 
 ---
 

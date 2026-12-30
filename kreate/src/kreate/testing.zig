@@ -16,6 +16,7 @@ const Host = story_module.Host;
 const Output = output_module.Output;
 const Linked = compiler.story_linked.Linked;
 const Entry = compiler.story_files.Entry;
+const Fixture = compiler.pack_testing.Fixture;
 const Pack = compiler.pack_image.Pack;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 
@@ -37,21 +38,18 @@ pub fn link_translated(arena: std.mem.Allocator, path: []const u8) ![]const Tran
     var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
     defer samples.close(io);
     const files = try compiler.story_walk.walk(io, arena, samples, path);
+    const translations = try translations_of(arena, samples, path);
+    const all = try std.mem.concat(arena, Entry, &.{ files, translations });
     const linking = try linking_of(arena, files);
     const linked = linking.linked.?;
     var translated: std.ArrayList(Translated) = .empty;
     for (linked.languages[@min(1, linked.languages.len)..]) |*language| {
         const code = language.text();
         const name = try std.fmt.allocPrint(arena, "l10n/{s}.po", .{code});
-        const at = try std.fmt.allocPrint(arena, "{s}/{s}", .{ path, name });
-        const read = samples.readFileAlloc(io, at, arena, .unlimited);
-        const bytes = read catch |failure| switch (failure) {
-            error.FileNotFound => continue,
-            else => return failure,
-        };
-        const all = try std.mem.concat(arena, Entry, &.{
-            files, &.{.{ .path = name, .bytes = bytes }},
-        });
+        const has_catalog = for (translations) |*file| {
+            if (std.mem.eql(u8, file.path, name)) break true;
+        } else false;
+        if (!has_catalog) continue;
         const packs = try arena.create(packs_module.Packs);
         try packs.init(testing.allocator, arena, all, &linking);
         const pack = try load_pack(arena, linked, try packs.pack_bytes(code));
@@ -59,6 +57,22 @@ pub fn link_translated(arena: std.mem.Allocator, path: []const u8) ![]const Tran
         try translated.append(arena, .{ .linked = linked, .code = code, .pack = pack });
     }
     return translated.items;
+}
+
+/// The catalogs and the languages' data files of the sample at `path`.
+fn translations_of(
+    arena: std.mem.Allocator,
+    samples: std.Io.Dir,
+    path: []const u8,
+) ![]const Entry {
+    const source: compiler.story_walk.Source = try .open(testing.io, samples, path);
+    defer source.close(testing.io);
+    const listed = try source.list_translations(testing.io, arena);
+    const files = try arena.alloc(Entry, listed.len);
+    for (files, listed) |*file, *found| {
+        file.* = .{ .path = found.path, .bytes = try source.read(testing.io, arena, found.path) };
+    }
+    return files;
 }
 
 /// The pack `bytes` of the story `linked`.
@@ -298,5 +312,47 @@ fn write_menu(story: *const Story, writer: *std.Io.Writer) !void {
         }
         if (line.glue) try writer.writeAll(" \\");
         try writer.writeAll("\n");
+    }
+}
+
+/// The German pack of the fixture's story, of its arena.
+pub fn german_of(fixture: *Fixture) !*const Pack {
+    const pack = try fixture.arena.create(Pack);
+    pack.* = try fixture.load(try fixture.pack_bytes("de"));
+    return pack;
+}
+
+/// A new story in the language of `pack`.
+pub fn story_in(arena: std.mem.Allocator, fixture: *const Fixture, pack: ?*const Pack) !*Story {
+    const story = try story_of(arena, fixture.linked, .unbound);
+    try story.set_language(pack);
+    return story;
+}
+
+/// Plays area `area_path` in both stories with the same picks: the hash of their states is
+/// the same after each step, and what they offer has the same keys.
+pub fn expect_same_states(
+    left: *Story,
+    right: *Story,
+    area_path: []const u8,
+    picks: []const u32,
+) !void {
+    const heap: runtime.values.Heap = .{ .words = &.{} };
+    for ([_]*Story{ left, right }) |story| {
+        story.seed(7);
+        try story.start(story.find_area(area_path).?, &.{}, &heap);
+    }
+    for (0..picks.len + 1) |place| {
+        const step_left = try left.step();
+        const step_right = try right.step();
+        try testing.expectEqual(step_left.end, step_right.end);
+        try testing.expectEqual(try left.state_hash(), try right.state_hash());
+        try testing.expectEqual(left.offered().len, right.offered().len);
+        for (left.offered(), right.offered()) |one, other| {
+            try testing.expectEqual(one.key, other.key);
+            try testing.expectEqual(one.available, other.available);
+        }
+        if (place == picks.len) break;
+        for ([_]*Story{ left, right }) |story| try story.pick(picks[place] - 1);
     }
 }

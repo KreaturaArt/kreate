@@ -37,16 +37,17 @@ pub const Options = struct {
     /// Whether to take the system's file events; without them a poll always lists the files,
     /// which a test that takes the time itself wants.
     events: bool = true,
-    /// Whether the catalogs, `l10n/CODE.po`, are among the files, for a game that makes its
-    /// language packs from them (`kreate.Packs`): a saved translation is a change then.
+    /// Whether the catalogs, `l10n/CODE.po`, and the languages' data files,
+    /// `l10n/CODE/PATH.ziggy`, are among the files, for a game that makes its language packs
+    /// from them (`kreate.Packs`): a saved translation is a change then.
     catalogs: bool = false,
 };
 
 /// The story after a save. Its slices and bytes hold until the next change is given; its
 /// paths until `deinit`, as a linked story keeps those of its files.
 pub const Change = struct {
-    /// Every file of the story, in path order, for `kreate.link`, and its catalogs if they
-    /// were asked for, which the link passes over.
+    /// Every file of the story, in path order, for `kreate.link`, and its translations if
+    /// they were asked for (`Options.catalogs`), which the link passes over.
     files: []const File,
     /// The paths whose bytes differ from the change before, in path order.
     changed: []const []const u8,
@@ -63,7 +64,7 @@ pub const Watcher = struct {
     rescan: std.Io.Duration,
     /// Whether to take file events, as `Options.events` said.
     events_wanted: bool,
-    /// Whether to give the catalogs, as `Options.catalogs` said.
+    /// Whether to give the translations, as `Options.catalogs` said.
     catalogs: bool,
     /// The file events of the story's folder; null where the system can't watch it.
     events: ?*Events = null,
@@ -260,7 +261,7 @@ pub const Watcher = struct {
         defer source.close(watcher.io);
         const listed = try source.list(watcher.io, arena);
         if (!watcher.catalogs) return listed;
-        const catalogs = try source.list_catalogs(watcher.io, arena);
+        const catalogs = try source.list_translations(watcher.io, arena);
         const all = try std.mem.concat(arena, Listed, &.{ listed, catalogs });
         std.mem.sort(Listed, all, {}, path_less);
         return all;

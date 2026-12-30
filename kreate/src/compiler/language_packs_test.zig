@@ -89,6 +89,31 @@ test "a pack has the texts of data and the names of items" {
     try testing.expectEqual(null, pack.item_name(tide));
 }
 
+test "a pack has its language's data files, and those of the one it falls back on" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var fixture: Fixture = try .init(arena);
+    try fixture.add_catalog(pack_testing.words_path, pack_testing.german_words);
+    const german = try fixture.load(try fixture.pack_bytes("de"));
+    const austrian = try fixture.load(try fixture.pack_bytes("de_AT"));
+    try testing.expectEqualStrings(german.parts.overlay_bytes, austrian.parts.overlay_bytes);
+    try testing.expectEqual(null, german.data[0]);
+    const words = &german.data[1].?.document;
+    try testing.expectEqual(2, words.node(words.find_field(0, "of")).child_count);
+    const japanese = try fixture.load(try fixture.pack_bytes("ja"));
+    try testing.expectEqual(0, japanese.parts.overlays.len);
+    try testing.expectEqual(null, japanese.data[1]);
+    try expect_remarks(&fixture, "");
+
+    // One that breaks a rule leaves the language without a pack, as a catalog that can't be
+    // read does, and so the one that falls back on it.
+    try fixture.add_catalog("l10n/de/wares.ziggy", ".hare_name = \"Hase\"\n");
+    try testing.expectError(error.CatalogInvalid, fixture.pack_bytes("de_AT"));
+    try expect_remarks(&fixture, "broken: l10n/de/wares.ziggy:1:1: 'wares.ziggy' is the " ++
+        "catalog's to translate: keep grammar apart\n");
+}
+
 test "a line falls back from a region's language to the language, then to the source" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

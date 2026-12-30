@@ -13,6 +13,8 @@ const sample_testing = @import("sample_testing.zig");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
 
+const german_of = kreate_testing.german_of;
+const story_in = kreate_testing.story_in;
 const Allocator = std.mem.Allocator;
 const Entry = compiler.story_files.Entry;
 const Fixture = compiler.pack_testing.Fixture;
@@ -65,56 +67,15 @@ fn fixture_of(arena: Allocator, script: []const u8, german: []const Pair) !Fixtu
     return fixture;
 }
 
-fn german_of(fixture: *Fixture) !*const Pack {
-    const pack = try fixture.arena.create(Pack);
-    pack.* = try fixture.load(try fixture.pack_bytes("de"));
-    return pack;
-}
-
-/// A new story in the language of `pack`.
-fn story_in(arena: Allocator, fixture: *const Fixture, pack: ?*const Pack) !*Story {
-    const story = try kreate_testing.story_of(arena, fixture.linked, .unbound);
-    try story.set_language(pack);
-    return story;
-}
-
 /// The transcript of area `a` played with `picks` in German, after the same in English was
 /// found to leave the same state at every step.
 fn play_german(arena: Allocator, fixture: *Fixture, picks: []const u32) ![]const u8 {
     const pack = try german_of(fixture);
     const english = try story_in(arena, fixture, null);
     const german = try story_in(arena, fixture, pack);
-    try expect_same_states(english, german, "a", picks);
+    try kreate_testing.expect_same_states(english, german, "a", picks);
     const story = try story_in(arena, fixture, pack);
     return kreate_testing.transcript(arena, story, "a", picks);
-}
-
-/// Plays area `area_path` in both stories with the same picks: the hash of their states is
-/// the same after each step, and what they offer has the same keys.
-fn expect_same_states(
-    left: *Story,
-    right: *Story,
-    area_path: []const u8,
-    picks: []const u32,
-) !void {
-    const heap: Heap = .{ .words = &.{} };
-    for ([_]*Story{ left, right }) |story| {
-        story.seed(7);
-        try story.start(story.find_area(area_path).?, &.{}, &heap);
-    }
-    for (0..picks.len + 1) |place| {
-        const step_left = try left.step();
-        const step_right = try right.step();
-        try testing.expectEqual(step_left.end, step_right.end);
-        try testing.expectEqual(try left.state_hash(), try right.state_hash());
-        try testing.expectEqual(left.offered().len, right.offered().len);
-        for (left.offered(), right.offered()) |one, other| {
-            try testing.expectEqual(one.key, other.key);
-            try testing.expectEqual(one.available, other.available);
-        }
-        if (place == picks.len) break;
-        for ([_]*Story{ left, right }) |story| try story.pick(picks[place] - 1);
-    }
 }
 
 const shop =
