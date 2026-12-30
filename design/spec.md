@@ -233,6 +233,88 @@ whatever code precedes it on the line, has no column limit; editors soft-wrap it
 token limit (§13.1) holds. Generated files (catalogs, previews) are exempt. This is layout, not
 grammar: the parser never counts columns.
 
+### 2.7 Layout
+
+`kreate fmt` (§11.4.1) writes a file in the one layout that this section describes, as `zig fmt`
+does for Zig. It has no options. It moves spaces, line breaks and blank lines, and nothing else: the
+tokens and the comments stay as they are and in their order, so a formatted file means what it
+meant. A file with a syntax error isn't formatted.
+
+1. **Lines.** Each declaration, row, option header, condition, `also:`, `else` and `end` starts a
+   line of its own, as do a TAG and a NOTE, but for a function's or a branch's one text line. A
+   line token stands on the line of the code that it ends (§2.2.4).
+2. **Depth.** A line is indented by 4 spaces for each block it is in, the area of a cue among
+   them; no tabs. An option's rows are one level deeper than its header, and the header
+   (`do`, `say`) stands at the level of the rows of its cue or `ask`. An `else` stands under its
+   `if` or its built-in, and an `also:` one level deeper. A TAG or a NOTE stands under the
+   line it belongs to, and under a header's first row, but for an extern routine's NOTE, which stands
+   under the `extern`.
+3. **Spaces.** One space stands around `=` and each binary operator and word, after a comma and a
+   colon, and after the sigil of a line token. None stands before a comma or a colon, inside
+   `( )` and `[ ]`, between a name and its `(`, or after a `-` that has no left side.
+4. **Breaks inside a line** of code are the writer's: one after a comma, a colon or a binary
+   operator stays, and what follows it is indented one level deeper. Any other is taken out. No
+   line is ever broken or wrapped, so a code line of more than 100 columns (§2.6) stays one until
+   the writer breaks it.
+5. **Blank lines** separate at most by one. There is none at the start of a file, before a line
+   that is one level deeper than the one above it, and before an `end`. A file ends with one
+   newline.
+6. **Text** is kept byte for byte: a line token after its sigil and spaces (§2.2.1), with no spaces at
+   its end, and the code in its `{ }` too.
+7. **Comments** are kept byte for byte, without the spaces at their end. One on a line of its own is
+   indented as the line after it is, and before an `end` as the block's lines are. One after code
+   stays on its line, with one space before it; comments are never lined up in a column.
+8. A line ends in `\n`, never `\r\n`, and a byte order mark (§2.1.7) is taken out.
+
+Formatting a formatted file changes nothing.
+
+Before:
+
+```krt not-formatted
+area  booth
+var price=3   // coins
+var open = true
+
+
+cue greet once
+  mara:(warm)|Good evening.
+  ask
+    do ?Buy a ticket
+      needs coins>=price   and open
+      // The core plays the sound.
+      play_sound( "bell" )
+      coins-price
+
+    do ? Walk on
+  end ask
+
+end cue
+
+end area
+```
+
+After:
+
+```krt
+area booth
+    var price = 3 // coins
+    var open = true
+
+    cue greet once
+        mara: (warm) | Good evening.
+        ask
+            do ? Buy a ticket
+                needs coins >= price and open
+                // The core plays the sound.
+                play_sound("bell")
+                coins - price
+
+            do ? Walk on
+        end ask
+    end cue
+end area
+```
+
 ---
 
 ## 3. Stories, files, scopes and names
@@ -2518,6 +2600,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
+   | `kreate fmt [FILES\|DIR] [--check] [--stdin]` | writes kreate files in the one layout of §2.7 and names those it changed: the files given, or every `.krt` and `.kreate` file of the folder, without an argument the current one; `--check` writes nothing, names the files that would change and fails if there is one; `--stdin` formats standard input to standard output, for editors. A file with a syntax error is reported as `kreate check` reports it and stays as it is, and the others are formatted. Ziggy files are `ziggy fmt`'s |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
@@ -2526,7 +2609,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate preview` | §10.3.4, not built yet |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
-   `kreate test`, `kreate lines --check` and `kreate import --check` as they are.
+   `kreate test`, `kreate fmt --check`, `kreate lines --check` and `kreate import --check` as they
+   are.
 2. **Zig builds.** The kreate package is the repository itself: its root offers the modules
    `kreate` and `kreate_data`, and gives `build.zig` one step,
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
@@ -3633,6 +3717,13 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     line and the host's reads by path read a language's data (§10.1.7). Had every read taken the
     overlay, a condition on a noun's article would send the story another way in German, and a
     save made in one language wouldn't hold in another.
+64. Decided on 2026-12-29 by the maintainer, while planning the language server: kreate has a
+    formatter on `zig fmt`'s model, `kreate fmt`, with one layout and no options (§2.7), as goals §3.2
+    says. Texts and comments stay byte for byte, no line is wrapped, and a comment after code gets
+    one space and no column. On 2026-12-30 the maintainer chose to indent an area's cues like every
+    other block, where most samples had them flush with the area: the rule then has no exception.
+    Where nothing was said it does as `zig fmt` does: a break after a comma or an operator is the
+    writer's, and a block neither starts nor ends with a blank line.
 
 ---
 
@@ -3679,3 +3770,6 @@ needed to read this spec.
 - Card text, 2026-12-29: four ways to translate a card's rules text were weighed, card texts in
   kreate's language, an i18n package for Ziggy data alone, text templates and sentences joined
   from effects; the maintainer chose text templates (decision 61).
+- Tools for editors, 2026-12-29: Ziggy's language server was read as the model for kreate's, and
+  brought the formatter first, so that the server's tests are written against formatted samples
+  (decision 64).
