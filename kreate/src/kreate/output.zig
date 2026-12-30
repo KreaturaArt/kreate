@@ -15,6 +15,7 @@ const limits = core.limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const environment_module = @import("environment.zig");
+const composed_module = @import("composed.zig");
 const variations = @import("variations.zig");
 
 const values = runtime.values;
@@ -26,6 +27,7 @@ const Target = core.code.Target;
 const Opcode = core.code.Opcode;
 const Environment = environment_module.Environment;
 const Story = environment_module.Story;
+const Composed = composed_module.Composed;
 const Language = core.Language;
 const LineId = compiler.line_lock.Id;
 const Linked = compiler.story_linked.Linked;
@@ -44,8 +46,7 @@ pub const step_bytes_max = 64 * 1024;
 pub const step_lines_max = 1024;
 pub const step_tags_max = 4 * 1024;
 pub const step_marks_max = 1024;
-/// A line's spans and pauses, at most.
-pub const line_marks_max = 32;
+pub const line_marks_max = composed_module.line_marks_max;
 
 pub const Error = evaluate.Error || error{
     /// More printed in one step than the output holds (§13.3.4).
@@ -56,12 +57,8 @@ pub const Error = evaluate.Error || error{
     TagInvalid,
 };
 
-/// `{@em: …}` or `{@style(.x): …}`: where it starts and ends in its line's text, and its
-/// style's item name, empty for `@em` (§9.1.4).
-pub const Span = struct { start: u32, end: u32, style: []const u8 };
-
-/// `{@pause(seconds)}`: where it stands in its line's text (§7).
-pub const Pause = struct { at: u32, seconds: f32 };
+pub const Span = composed_module.Span;
+pub const Pause = composed_module.Pause;
 
 pub const Line = struct {
     /// Its record in the linked story's messages, which another link numbers anew.
@@ -356,37 +353,6 @@ fn speaker_of(linked: *const Linked, reference: compiler.unit.ReferenceIndex) u3
     return target.index;
 }
 
-/// One line, put together: its text, and its spans and pauses at their places in it.
-pub const Composed = struct {
-    text: [limits.text_value_bytes_max]u8 = undefined,
-    text_count: u32 = 0,
-    spans: [line_marks_max]Span = undefined,
-    spans_count: u32 = 0,
-    pauses: [line_marks_max]Pause = undefined,
-    pauses_count: u32 = 0,
-    glue: bool = false,
-};
-
-/// An open value or form: which choice prints, which one the pieces are in, where its text
-/// starts, whether it prints at all, and the span it opened.
-const Form = struct {
-    chosen: u32,
-    choice: u32 = 0,
-    start: u32,
-    printing: bool,
-    marker: bool = false,
-    span: u32 = none,
-
-    /// A form inside a choice that doesn't print: nothing in it prints either.
-    fn silent(start: u32) Form {
-        return .{ .chosen = 0, .start = start, .printing = false };
-    }
-
-    fn printed(start: u32, chosen: u32) Form {
-        return .{ .chosen = chosen, .start = start, .printing = true };
-    }
-};
-
 /// The choices of the variations that a line reached: its translation prints the same.
 const Choices = struct {
     sites: [sites_max]u32 = undefined,
@@ -464,13 +430,13 @@ fn compose_text(
         .linked = linked,
         .language = language,
         .choices = choices,
-        .composed = composed,
+        .layout = .{ .composed = composed },
     };
     for (linked.tables.message_pieces[record.pieces.start..][0..record.pieces.count]) |piece| {
         try composer.add(piece);
     }
-    assert(composer.forms_count == 0);
-    normalize(composed);
+    assert(composer.layout.forms_count == 0);
+    composed.normalize();
 }
 
 /// The tag of message `message`, checked against the tag schema if it has inline logic
@@ -527,55 +493,27 @@ const Composer = struct {
     linked: *const Linked,
     language: ?Language,
     choices: *Choices,
-    composed: *Composed,
-    forms: [limits.inline_nesting_max + 1]Form = undefined,
-    forms_count: u32 = 0,
-    /// A form printed nothing and had no space before it: the next space goes.
-    drop_space: bool = false,
-
-    fn printing(composer: *const Composer) bool {
-        for (composer.forms[0..composer.forms_count]) |form| {
-            if (!form.printing or form.chosen != form.choice) return false;
-        }
-        return true;
-    }
+    layout: composed_module.Layout,
 
     fn add(composer: *Composer, piece: MessagePiece) Error!void {
         const linked = composer.linked;
-        const printing_now = composer.printing();
+        const layout = &composer.layout;
+        const printing_now = layout.printing();
         switch (piece.kind_of()) {
-            .text => if (printing_now) try composer.write(linked.strings.get(piece.text)),
+            .text => if (printing_now) try layout.write(linked.strings.get(piece.text)),
             .value => try composer.open_value(piece, printing_now),
             .form_if, .form_builtin => try composer.open_form(piece, printing_now),
-            .separator => composer.forms[composer.forms_count - 1].choice += 1,
-            .close => composer.close(),
-            .glue => composer.composed.glue = true,
+            .separator => layout.next_choice(),
+            .close => layout.close(),
+            .glue => layout.composed.glue = true,
             .broken => {},
         }
     }
 
-    fn write(composer: *Composer, bytes_given: []const u8) Error!void {
-        var bytes = bytes_given;
-        if (composer.drop_space and bytes.len > 0) {
-            composer.drop_space = false;
-            if (bytes[0] == ' ') bytes = bytes[1..];
-        }
-        const composed = composer.composed;
-        if (bytes.len > composed.text.len - composed.text_count) return error.TextTooLong;
-        @memcpy(composed.text[composed.text_count..][0..bytes.len], bytes);
-        composed.text_count += @intCast(bytes.len);
-    }
-
-    fn push(composer: *Composer, form: Form) void {
-        assert(composer.forms_count < composer.forms.len);
-        composer.forms[composer.forms_count] = form;
-        composer.forms_count += 1;
-    }
-
     /// `{expr}`: its value printed, or a marker's place.
     fn open_value(composer: *Composer, piece: MessagePiece, printing_now: bool) Error!void {
-        const start = composer.composed.text_count;
-        if (!printing_now) return composer.push(.silent(start));
+        const layout = &composer.layout;
+        if (!printing_now) return layout.begin_silent();
         const linked = composer.linked;
         const code = piece.code;
         assert(code.count >= 1);
@@ -585,53 +523,46 @@ const Composer = struct {
             const arguments: evaluate.Range = .{ .start = code.start, .count = code.count - 1 };
             const seconds = try composer.run_slot(arguments);
             try composer.add_pause(seconds);
-            var marker: Form = .printed(start, 0);
-            marker.marker = true;
-            return composer.push(marker);
+            return layout.begin_marker();
         }
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         try composer.run_and_print(code, &writer);
-        try composer.write(writer.buffered());
-        composer.push(.{ .chosen = 0, .start = start, .printing = true });
+        const start = layout.composed.text_count;
+        try layout.write(writer.buffered());
+        layout.begin_value(start);
     }
 
     fn add_pause(composer: *Composer, seconds: Value) Error!void {
-        const composed = composer.composed;
         const amount: f32 = switch (seconds) {
             .whole => |whole| @floatFromInt(whole),
             .decimal => |decimal| decimal,
             else => return error.TypeMismatch,
         };
-        if (composed.pauses_count == composed.pauses.len) return error.OutputFull;
-        composed.pauses[composed.pauses_count] = .{ .at = composed.text_count, .seconds = amount };
-        composed.pauses_count += 1;
+        try composer.layout.composed.add_pause(amount);
     }
 
     /// `{if c: …`, `{@plural(n): …`, `{@em: …`, `{@style(.x): …`: which choice prints.
     fn open_form(composer: *Composer, piece: MessagePiece, printing_now: bool) Error!void {
-        const start = composer.composed.text_count;
-        if (!printing_now) return composer.push(.silent(start));
+        const layout = &composer.layout;
+        if (!printing_now) return layout.begin_silent();
         const environment = composer.environment;
         if (piece.kind_of() == .form_if) {
             const condition = try composer.run_slot(range_of(piece.code));
             const truth = try operators.truth_of(condition);
-            return composer.push(.printed(start, if (truth) 0 else 1));
+            return layout.begin_choices(if (truth) 0 else 1);
         }
         const call: core.code.BuiltinCall = @bitCast(piece.builtin);
         const name = core.builtins.builtins[call.builtin].name;
         if (std.mem.eql(u8, name, "@plural")) {
             const number = try composer.run_slot(range_of(piece.code));
-            const chosen = try environment.plural_choice(number, composer.language);
-            return composer.push(.{ .chosen = chosen, .start = start, .printing = true });
+            return layout.begin_choices(try environment.plural_choice(number, composer.language));
         }
         if (std.mem.eql(u8, name, "@em") or std.mem.eql(u8, name, "@style")) {
             const style = if (call.arguments == 0) "" else try composer.style_name(piece);
-            const span = try composer.open_span(style);
-            return composer.push(.{ .chosen = 0, .start = start, .printing = true, .span = span });
+            return layout.begin_span(style);
         }
-        const chosen = try composer.choose(piece);
-        composer.push(.{ .chosen = chosen, .start = start, .printing = true });
+        layout.begin_choices(try composer.choose(piece));
     }
 
     /// The choice of a variation (§6.2): its site counts only when it is reached. Used up,
@@ -665,31 +596,6 @@ const Composer = struct {
         const member = operators.lowest_highest(context, item.set).?.lowest;
         const enums = environment.enums();
         return enums.item_names[enums.item_starts[member.enum_index] + member.place];
-    }
-
-    fn open_span(composer: *Composer, style: []const u8) Error!u32 {
-        const composed = composer.composed;
-        if (composed.spans_count == composed.spans.len) return error.OutputFull;
-        const at = composed.text_count;
-        composed.spans[composed.spans_count] = .{ .start = at, .end = at, .style = style };
-        composed.spans_count += 1;
-        return composed.spans_count - 1;
-    }
-
-    /// `}`: a span ends; a form that printed nothing takes a space next to it (§9.2).
-    fn close(composer: *Composer) void {
-        assert(composer.forms_count > 0);
-        composer.forms_count -= 1;
-        const form = composer.forms[composer.forms_count];
-        const composed = composer.composed;
-        if (form.span != none) composed.spans[form.span].end = composed.text_count;
-        if (!form.printing or form.marker or composed.text_count != form.start) return;
-        if (form.start > 0 and composed.text[form.start - 1] == ' ') {
-            composed.text_count -= 1;
-            shift_marks(composed, form.start, -1);
-        } else {
-            composer.drop_space = true;
-        }
     }
 
     /// The heap above the words the run keeps (`Environment.heap_base`).
@@ -749,43 +655,4 @@ fn range_of(code: anytype) evaluate.Range {
 fn is_pause(operand: u32) bool {
     const call: core.code.BuiltinCall = @bitCast(operand);
     return std.mem.eql(u8, core.builtins.builtins[call.builtin].name, "@pause");
-}
-
-/// The spans' and pauses' places at or past `from`, moved by `by`.
-fn shift_marks(composed: *Composed, from: u32, by: i32) void {
-    for (composed.spans[0..composed.spans_count]) |*span| {
-        if (span.start >= from) span.start = @intCast(@as(i64, span.start) + by);
-        if (span.end >= from) span.end = @intCast(@as(i64, span.end) + by);
-    }
-    for (composed.pauses[0..composed.pauses_count]) |*pause| {
-        if (pause.at >= from) pause.at = @intCast(@as(i64, pause.at) + by);
-    }
-}
-
-/// Trims the line, but a glued line's end (§9.3.1), and makes each run of spaces one
-/// (§9.1.2), moving the marks with the text.
-fn normalize(composed: *Composed) void {
-    var places: [limits.text_value_bytes_max + 1]u32 = undefined;
-    const text = composed.text[0..composed.text_count];
-    var kept: u32 = 0;
-    for (text, 0..) |byte, index| {
-        places[index] = kept;
-        const leading = kept == 0 and byte == ' ';
-        const repeated = byte == ' ' and kept > 0 and composed.text[kept - 1] == ' ';
-        if (leading or repeated) continue;
-        composed.text[kept] = byte;
-        kept += 1;
-    }
-    places[text.len] = kept;
-    if (!composed.glue) {
-        while (kept > 0 and composed.text[kept - 1] == ' ') kept -= 1;
-    }
-    for (composed.spans[0..composed.spans_count]) |*span| {
-        span.start = @min(places[span.start], kept);
-        span.end = @min(places[span.end], kept);
-    }
-    for (composed.pauses[0..composed.pauses_count]) |*pause| {
-        pause.at = @min(places[pause.at], kept);
-    }
-    composed.text_count = kept;
 }
