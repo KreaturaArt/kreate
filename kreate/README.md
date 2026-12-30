@@ -19,7 +19,8 @@ with [xmlread](https://codeberg.org/kudu/xmlread) and speaks to editors with
 The `kreate` command (`src/cli`, spec §11.4.1) checks, builds, tests and plays a story, and writes
 its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreate files in their one
 layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
-`kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it only follows the files it has open.
+`kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it links the stories of the files that are open, and
+says nothing of them yet.
 Its tests play an editor's transcripts, `test/lsp/*.lsptest` (`src/lsp/transcript.zig`).
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.

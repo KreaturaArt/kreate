@@ -3,14 +3,19 @@
 //! each message is read and answered in the same memory as the one before.
 //!
 //! A message it can't read or answer gets an error and is logged, and the server goes on; only
-//! an editor that reads no more ends it.
+//! an editor that reads no more ends it. Between messages, `tick` looks at the stories' files
+//! on the disk and links the stories that changed.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const compiler = @import("compiler");
 const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
 const documents_module = @import("documents.zig");
+const limits = @import("limits.zig");
+const OpenStory = @import("open_story.zig").OpenStory;
 
+const story_files = compiler.story_files;
 const types = lsp.types;
 const Allocator = std.mem.Allocator;
 const Documents = documents_module.Documents;
@@ -18,6 +23,10 @@ const ErrorCode = lsp.JsonRPCMessage.Response.Error.Code;
 const FixedBufferAllocator = std.heap.FixedBufferAllocator;
 const Id = lsp.JsonRPCMessage.ID;
 const Language = documents_module.Language;
+const Stories = @import("stories.zig").Stories;
+const Timestamp = std.Io.Timestamp;
+
+const Sink = compiler.story_diagnostics.Sink;
 
 pub const Error = std.Io.Writer.Error;
 
@@ -62,6 +71,9 @@ pub const Phase = enum {
 
 pub const Server = struct {
     documents: Documents,
+    stories: Stories,
+    /// What a changed script's diagnostics are gathered in.
+    sink: Sink,
     request: FixedBufferAllocator,
     refusal: []u8,
     /// The answers, for the editor.
@@ -69,13 +81,23 @@ pub const Server = struct {
     /// What the server has to say of itself, for whoever sets an editor up.
     log: *std.Io.Writer,
     phase: Phase = .started,
+    /// How many times a story was linked, for the tests.
+    links_count: u64 = 0,
     /// What the editor counts a line's columns in.
     encoding: lsp.offsets.Encoding = .@"utf-16",
 
-    pub fn init(budget: *const Budget, out: *std.Io.Writer, log: *std.Io.Writer) Server {
+    /// The server must stay where it is once it took a message, as its stories do.
+    pub fn init(
+        budget: *const Budget,
+        io: std.Io,
+        out: *std.Io.Writer,
+        log: *std.Io.Writer,
+    ) Server {
         assert(budget.refusal.len > 0);
         return .{
             .documents = .init(budget.documents),
+            .stories = .init(io, budget.scratch, budget.stories),
+            .sink = .init(budget.scratch.diagnostics),
             .request = .init(budget.request),
             .refusal = budget.refusal,
             .out = out,
@@ -83,12 +105,18 @@ pub const Server = struct {
         };
     }
 
+    pub fn deinit(server: *Server) void {
+        server.stories.deinit();
+        server.* = undefined;
+    }
+
     pub fn has_exited(server: *const Server) bool {
         return server.phase == .exited or server.phase == .exited_early;
     }
 
-    /// Takes the message `json`, which holds until this returns.
-    pub fn receive(server: *Server, json: []const u8) Error!void {
+    /// Takes the message `json`, which holds until this returns, at the time `now` of the
+    /// `awake` clock.
+    pub fn receive(server: *Server, json: []const u8, now: Timestamp) Error!void {
         assert(!server.has_exited());
         server.request.reset();
         const arena = server.request.allocator();
@@ -97,10 +125,83 @@ pub const Server = struct {
             return server.refuse_message(json, failure);
         switch (message) {
             .request => |request| try server.answer(arena, request.id, &request.params),
-            .notification => |notification| try server.take(&notification.params),
+            .notification => |notification| try server.take(&notification.params, now),
             // The server asks the editor nothing yet.
             .response => {},
         }
+    }
+
+    /// Does what waits for its time: looks for files that changed on the disk, and links each
+    /// story that was quiet for long enough.
+    pub fn tick(server: *Server, now: Timestamp) Error!void {
+        const stories = &server.stories;
+        for (0..limits.stories_max) |position| {
+            const index: u32 = @intCast(position);
+            if (!stories.is_open[index]) continue;
+            server.request.reset();
+            const story = &stories.stories[index];
+            if (story.watch(stories.io, now)) |failure| {
+                const root = story.place.root;
+                try server.say("can't read the files of '{s}': {t}", .{ root, failure });
+            }
+            if (stories.is_due(index, now)) try server.link(index);
+        }
+    }
+
+    /// How long a `tick` has nothing to do at most, or null while it never has.
+    pub fn wait(server: *const Server, now: Timestamp) ?std.Io.Duration {
+        return server.stories.wait(now);
+    }
+
+    fn link(server: *Server, index: u32) Error!void {
+        const stories = &server.stories;
+        const story = &stories.stories[index];
+        story.changed_at = null;
+        const files = stories.files_of(&server.documents, index);
+        if (files.len == 0) return;
+        server.links_count += 1;
+        _ = story.relink(&stories.scratch, files) catch |failure| switch (failure) {
+            error.StoryTooBig => {
+                if (story.is_said_too_big) return;
+                story.is_said_too_big = true;
+                try server.show_too_big(story);
+            },
+        };
+    }
+
+    /// Tells whoever writes that a story is only checked file by file from now on.
+    fn show_too_big(server: *Server, story: *const OpenStory) Error!void {
+        const mebibyte = 1024 * 1024;
+        var buffer: [limits.uri_bytes_max + 256]u8 = undefined;
+        const format = "the story in {s} isn't linked: it needs {d} MiB or more, and the " ++
+            "language server has {d} for it ('kreate lsp --story-memory MIB')";
+        const text = std.fmt.bufPrint(&buffer, format, .{
+            story.place.root,
+            // The links have three quarters of the story's memory.
+            std.math.divCeil(u64, story.needed_bytes * 4, 3 * mebibyte) catch unreachable,
+            (story.links.len + story.region.memory.len) / mebibyte,
+        }) catch unreachable;
+        try server.notify("window/showMessage", types.window.ShowMessageParams, .{
+            .type = .Warning,
+            .message = text,
+        });
+    }
+
+    /// Sends a notification, made in what is left of the memory for requests.
+    fn notify(
+        server: *Server,
+        comptime method: []const u8,
+        comptime Params: type,
+        params: Params,
+    ) Error!void {
+        const arena = server.request.allocator();
+        const options = stringify_options;
+        lsp.writeNotification(server.out, arena, method, Params, params, options) catch |failure| {
+            switch (failure) {
+                error.WriteFailed => |write_failed| return write_failed,
+                error.OutOfMemory => try server.say("'{s}' is too long to send", .{method}),
+            }
+        };
     }
 
     /// Says that a message of `bytes` bytes was passed over, being too long.
@@ -219,7 +320,7 @@ pub const Server = struct {
         };
     }
 
-    fn take(server: *Server, notification: *const Notification) Error!void {
+    fn take(server: *Server, notification: *const Notification, now: Timestamp) Error!void {
         if (notification.* == .exit) {
             server.phase = if (server.phase == .shut_down) .exited else .exited_early;
             return;
@@ -229,16 +330,33 @@ pub const Server = struct {
         switch (notification.*) {
             .initialized, .other => {},
             .exit => unreachable,
-            .@"textDocument/didOpen" => |*params| try server.open(&params.textDocument),
-            .@"textDocument/didChange" => |*params| try server.change(params),
+            .@"textDocument/didOpen" => |*params| try server.open(&params.textDocument, now),
+            .@"textDocument/didChange" => |*params| try server.change(params, now),
             .@"textDocument/didClose" => |*params| {
                 const slot = server.documents.find(params.textDocument.uri) orelse return;
+                // The story goes on with the file as it is on the disk.
+                server.stories.mark_changed(&server.documents, slot, now);
                 server.documents.close(slot);
             },
         }
     }
 
-    fn open(server: *Server, opened: *const types.TextDocument) Error!void {
+    /// Reads the open file in `slot` again, whose text changed, and says that its story did.
+    fn touch(server: *Server, slot: u32, now: Timestamp) void {
+        const stories = &server.stories;
+        const documents = &server.documents;
+        const index = stories.use(documents, slot, now) orelse return;
+        const story = &stories.stories[index];
+        stories.mark_changed(documents, slot, now);
+        const text = documents.text_of(slot) orelse return;
+        if (documents.documents[slot].language != .script) return;
+        const path = stories.path_in_story(documents, slot);
+        if (story_files.kind_of(path) != .script) return;
+        server.sink = .init(stories.scratch.diagnostics);
+        story.read_script(&stories.scratch, .{ .path = path, .bytes = text }, &server.sink);
+    }
+
+    fn open(server: *Server, opened: *const types.TextDocument, now: Timestamp) Error!void {
         const uri = opened.uri;
         const language_id = switch (opened.languageId) {
             .custom_value => |name| name,
@@ -251,12 +369,18 @@ pub const Server = struct {
             server.documents.close(slot);
         }
         const text = opened.text;
-        _ = server.documents.open(uri, language, opened.version, text) catch |failure| {
+        const slot = server.documents.open(uri, language, opened.version, text) catch |failure| {
             return server.say("can't open '{s}': {t}", .{ uri, failure });
         };
+        server.stories.settle(&server.documents, slot);
+        server.touch(slot, now);
     }
 
-    fn change(server: *Server, params: *const types.TextDocument.DidChangeParams) Error!void {
+    fn change(
+        server: *Server,
+        params: *const types.TextDocument.DidChangeParams,
+        now: Timestamp,
+    ) Error!void {
         const uri = params.textDocument.uri;
         // One that isn't served, or that there was no room for: `open` said so.
         const slot = server.documents.find(uri) orelse return;
@@ -266,6 +390,7 @@ pub const Server = struct {
         switch (changes[changes.len - 1]) {
             .text_document_content_change_whole_document => |whole| {
                 server.documents.change(slot, params.textDocument.version, whole.text);
+                server.touch(slot, now);
             },
             .text_document_content_change_partial => {
                 try server.say("'{s}' changed in part, but was to be sent whole", .{uri});

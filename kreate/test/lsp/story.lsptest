@@ -1,0 +1,65 @@
+# A story is linked once it is quiet, from the editor's files and those of the disk.
+file story.krt
+| area road
+|     cue off
+|         | Off to the fair.
+|         go fair
+|     end cue
+| end area
+file fair/fair.krt
+| area booth
+|     cue come
+|         | Come closer!
+|     end cue
+| end area
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "languageId":"kreate","version":1,"text":"area booth\ncue come\n| Come closer!\nend cue\nend area\n"}}}
+open $root/
+wait 125
+links 0
+wait 25
+links 1
+wait 1000
+links 0
+
+# Edits in quick succession are linked once, after the last.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "version":2},"contentChanges":[{"text":"area booth\ncue come\n| Come\nend cue\nend area\n"}]}}
+wait 100
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "version":3},"contentChanges":[{"text":"area booth\ncue come\n| Come in!\nend cue\nend area\n"}]}}
+wait 125
+links 0
+wait 25
+links 1
+
+# A file that changes on the disk is seen, and so is one that is gone. One that is open isn't
+# the disk's.
+file story.krt
+| area road
+|     cue off
+|         | Off to the fair, then.
+|         go fair
+|     end cue
+| end area
+wait 400
+links 1
+delete story.krt
+wait 400
+links 1
+wait 1000
+links 0
+
+> {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/fair/fair.krt"}}}
+wait 150
+links 1
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

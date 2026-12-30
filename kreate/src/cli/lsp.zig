@@ -4,20 +4,14 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const compiler = @import("compiler");
 const lsp_server = @import("lsp_server");
 const Context = @import("context.zig").Context;
 const Status = @import("root.zig").Status;
 
 const limits = lsp_server.limits;
-const Block = []align(alignment_max) u8;
-const Budget = lsp_server.Budget;
 const Inbox = lsp_server.Inbox;
+const Reserved = lsp_server.Reserved;
 const Server = lsp_server.Server;
-
-const alignment_max = compiler.memory_carver.alignment_max;
-const alignment = std.mem.Alignment.fromByteUnits(alignment_max);
-const mebibyte = 1024 * 1024;
 
 const usage = "usage: kreate lsp [--story-memory MIB]\n";
 
@@ -55,12 +49,16 @@ pub fn serve(context: *const Context, input: std.Io.File, story_mebibytes: u32) 
         return .failed;
     };
     defer reserved.deinit();
-    const budget: Budget = .init(reserved.shared, reserved.stories);
+    const budget = reserved.budget();
     var inbox: Inbox = .init(budget.inbox);
-    var server: Server = .init(&budget, context.out, context.err);
+    var server: Server = .init(&budget, context.io, context.out, context.err);
+    defer server.deinit();
+    var reading: Reading = undefined;
+    reading.init(input);
+    defer reading.batch.cancel(context.io);
     // Until the editor exits, or ends one of the streams.
     while (!server.has_exited()) {
-        take_next(context.io, input, &inbox, &server) catch |failure| {
+        take_turn(context.io, &reading, &inbox, &server) catch |failure| {
             context.err.print("kreate lsp: the editor is gone: {t}\n", .{failure}) catch {};
             return .failed;
         };
@@ -68,50 +66,68 @@ pub fn serve(context: *const Context, input: std.Io.File, story_mebibytes: u32) 
     return if (server.phase == .exited) .ok else .failed;
 }
 
-/// Hands the server the next message, or reads more of it.
-fn take_next(io: std.Io, input: std.Io.File, inbox: *Inbox, server: *Server) !void {
+/// Hands the server what the editor sent, or what is due when it sends nothing for that long.
+fn take_turn(io: std.Io, reading: *Reading, inbox: *Inbox, server: *Server) !void {
+    const now: std.Io.Timestamp = .now(io, .awake);
     switch (inbox.next()) {
-        .message => |json| try server.receive(json),
-        .too_long => |bytes| try server.refuse_too_long(bytes),
-        .no_header => try server.refuse_headerless(),
-        .none => {
-            const space = inbox.free_space();
-            assert(space.len > 0);
-            inbox.received(try input.readStreaming(io, &.{space}));
-        },
+        .message => |json| return server.receive(json, now),
+        .too_long => |bytes| return server.refuse_too_long(bytes),
+        .no_header => return server.refuse_headerless(),
+        .none => {},
     }
+    // First what the editor sent meanwhile, as a change makes a link wait.
+    if (try reading.read(io, inbox, server.wait(now))) |count| inbox.received(count);
+    // Its messages come first too, unless they never end.
+    try server.tick(.now(io, .awake));
 }
 
-/// The server's memory, from the system's pages. It isn't filled as an allocation is in a
-/// debug build, which would use every page of it.
-const Reserved = struct {
-    shared: Block,
-    stories: [limits.stories_max]Block,
+/// A read of the editor's stream that goes on when nothing comes for a while. It must stay
+/// where it is while it goes on.
+const Reading = struct {
+    input: std.Io.File,
+    storage: [1]std.Io.Operation.Storage,
+    batch: std.Io.Batch,
+    /// Where the bytes go: the inbox's free space, which stays the same until they come.
+    space: [1][]u8,
+    is_pending: bool,
 
-    fn init(story_mebibytes: u32) error{OutOfMemory}!Reserved {
-        assert(story_mebibytes >= limits.story_mebibytes_min);
-        var reserved: Reserved = .{ .shared = &.{}, .stories = @splat(&.{}) };
-        errdefer reserved.deinit();
-        reserved.shared = try reserve(Budget.shared_bytes());
-        for (&reserved.stories) |*story| {
-            story.* = try reserve(@as(u64, story_mebibytes) * mebibyte);
-        }
-        return reserved;
+    fn init(reading: *Reading, input: std.Io.File) void {
+        reading.* = .{
+            .input = input,
+            .storage = undefined,
+            .batch = .init(&reading.storage),
+            .space = undefined,
+            .is_pending = false,
+        };
     }
 
-    fn deinit(reserved: *Reserved) void {
-        const pages = std.heap.page_allocator;
-        for (reserved.stories ++ .{reserved.shared}) |block| {
-            if (block.len > 0) pages.rawFree(block, alignment, @returnAddress());
+    /// How many bytes came, or null when none did in the time of `patience`, which without
+    /// one never ends.
+    fn read(
+        reading: *Reading,
+        io: std.Io,
+        inbox: *Inbox,
+        patience: ?std.Io.Duration,
+    ) !?usize {
+        if (!reading.is_pending) {
+            reading.space = .{inbox.free_space()};
+            assert(reading.space[0].len > 0);
+            reading.batch.addAt(0, .{ .file_read_streaming = .{
+                .file = reading.input,
+                .data = &reading.space,
+            } });
+            reading.is_pending = true;
         }
-        reserved.* = undefined;
-    }
-
-    fn reserve(bytes: u64) error{OutOfMemory}!Block {
-        assert(bytes > 0);
-        const len = std.math.cast(usize, bytes) orelse return error.OutOfMemory;
-        const memory = std.heap.page_allocator.rawAlloc(len, alignment, @returnAddress()) orelse
-            return error.OutOfMemory;
-        return @alignCast(memory[0..len]);
+        const timeout: std.Io.Timeout = if (patience) |duration|
+            .{ .duration = .{ .raw = duration, .clock = .awake } }
+        else
+            .none;
+        reading.batch.awaitConcurrent(io, timeout) catch |failure| switch (failure) {
+            error.Timeout => return null,
+            else => |other| return other,
+        };
+        const completion = reading.batch.next() orelse return null;
+        reading.is_pending = false;
+        return try completion.result.file_read_streaming;
     }
 };

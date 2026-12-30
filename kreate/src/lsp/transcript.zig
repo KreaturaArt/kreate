@@ -11,9 +11,15 @@
 //!     << {"method":"a"}             and the messages of such lines in any order
 //!     << {"method":"b"}
 //!
-//! `$root` in a message is the URI of the story's folder. `"jsonrpc":"2.0"` is left out. A
-//! message of the server's must be the one expected, its fields in the order the server writes
-//! them, and none may come that isn't expected.
+//!     wait 150                      so many milliseconds pass
+//!     delete fair/fair.krt          a file is gone from the disk
+//!     links 1                       so often stories were linked since the last such line
+//!     open $root/a/ $root/b.krt     the stories that are open: folders and scripts
+//!
+//! A `file` after the first message changes the file on the disk. `$root` is the URI of the
+//! story's folder, and in `open` its path. `"jsonrpc":"2.0"` is left out of the messages. One of
+//! the server's must be the one expected, its fields in the order the server writes them, and
+//! none may come that isn't expected.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -32,6 +38,10 @@ const Kind = enum {
     sent,
     expected,
     expected_any_order,
+    wait,
+    delete,
+    links,
+    open,
 
     /// How a line of each starts, a longer start before one it starts with.
     const starts = [_]struct { []const u8, Kind }{
@@ -40,6 +50,10 @@ const Kind = enum {
         .{ "> ", .sent },
         .{ "<< ", .expected_any_order },
         .{ "< ", .expected },
+        .{ "wait ", .wait },
+        .{ "delete ", .delete },
+        .{ "links ", .links },
+        .{ "open ", .open },
     };
 };
 
@@ -97,6 +111,8 @@ const Player = struct {
     received: std.ArrayList([]const u8) = .empty,
     received_index: u32 = 0,
     last_line: u32 = 1,
+    /// The server's count of links at the last `links`.
+    links_count: u64 = 0,
 
     fn read_steps(player: *Player, text: []const u8) ![]const Step {
         var steps: std.ArrayList(Step) = .empty;
@@ -168,6 +184,17 @@ const Player = struct {
                 }
             },
             .expected_any_order => return player.expect_any_order(steps),
+            .wait => {
+                try player.expect_silence(step.line);
+                const milliseconds = std.fmt.parseUnsigned(u32, step.text, 10) catch {
+                    return player.fail(step.line, "no time: '{s}'", .{step.text});
+                };
+                player.session.out.clearRetainingCapacity();
+                try player.session.wait(milliseconds);
+                try player.take_sent();
+            },
+            .delete => try player.folder.deleteFile(player.session.io, step.text),
+            .links, .open => try player.expect_state(&step),
         }
         return 1;
     }
@@ -203,8 +230,13 @@ const Player = struct {
         out.clearRetainingCapacity();
         const fields = json[1..];
         const parts = [_][]const u8{ "{", version_field, fields };
-        try player.session.server.receive(try std.mem.concat(player.arena, u8, &parts));
-        var reader: std.Io.Reader = .fixed(out.written());
+        try player.session.receive(try std.mem.concat(player.arena, u8, &parts));
+        try player.take_sent();
+    }
+
+    /// Takes what the server sent since it was last cleared.
+    fn take_sent(player: *Player) !void {
+        var reader: std.Io.Reader = .fixed(player.session.out.written());
         // Each turn takes a message at least.
         while (reader.bufferedLen() > 0) {
             const sent = try lsp.readJsonMessage(&reader, player.arena);
@@ -213,6 +245,32 @@ const Player = struct {
             const rest = try std.mem.concat(player.arena, u8, &.{ "{", sent_fields });
             try player.received.append(player.arena, rest);
         }
+    }
+
+    /// Checks what the server did without a message.
+    fn expect_state(player: *Player, step: *const Step) !void {
+        const server = &player.session.server;
+        var actual: std.ArrayList(u8) = .empty;
+        switch (step.kind) {
+            .links => {
+                const count = server.links_count - player.links_count;
+                player.links_count = server.links_count;
+                try actual.print(player.arena, "{d}", .{count});
+            },
+            .open => for (0..server.stories.stories.len) |index| {
+                if (!server.stories.is_open[index]) continue;
+                const place = server.stories.stories[index].place;
+                if (actual.items.len > 0) try actual.append(player.arena, ' ');
+                try actual.print(player.arena, "{s}{s}", .{ place.root, place.script orelse "" });
+            },
+            else => unreachable,
+        }
+        const root = player.root["file://".len..];
+        const expected = try std.mem.replaceOwned(u8, player.arena, step.text, root_name, root);
+        if (std.mem.eql(u8, expected, actual.items)) return;
+        return player.fail(step.line, "expected\n  {s}\nbut found\n  {s}", .{
+            expected, actual.items,
+        });
     }
 
     fn next_received(player: *Player) ?[]const u8 {

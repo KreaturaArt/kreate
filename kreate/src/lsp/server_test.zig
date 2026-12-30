@@ -41,7 +41,7 @@ test "columns count bytes for an editor that can" {
     var session: Session = undefined;
     try session.init();
     defer session.deinit();
-    try session.server.receive(
+    try session.receive(
         \\{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":
         \\{"general":{"positionEncodings":["utf-32","utf-16","utf-8"]}}}}
     );
@@ -54,12 +54,12 @@ test "requests out of their order are refused" {
     var session: Session = undefined;
     try session.init();
     defer session.deinit();
-    try session.server.receive(
+    try session.receive(
         \\{"jsonrpc":"2.0","id":1,"method":"shutdown"}
     );
     try session.expect_refusal("1", -32002, "'initialize' comes first");
     try session.start();
-    try session.server.receive(
+    try session.receive(
         \\{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"capabilities":{}}}
     );
     try session.expect_refusal("2", -32600, "'initialize' comes once");
@@ -70,7 +70,7 @@ test "requests out of their order are refused" {
         \\
     );
     session.out.clearRetainingCapacity();
-    try session.server.receive(
+    try session.receive(
         \\{"jsonrpc":"2.0","id":4,"method":"shutdown"}
     );
     try session.expect_refusal("4", -32600, "only 'exit' follows 'shutdown'");
@@ -80,7 +80,7 @@ test "an exit without a shutdown is an early one, at any time" {
     var session: Session = undefined;
     try session.init();
     defer session.deinit();
-    try session.server.receive("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
+    try session.receive("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
     try testing.expectEqual(.exited_early, session.server.phase);
 }
 
@@ -89,9 +89,9 @@ test "what can't be read is refused, and the server goes on" {
     try session.init();
     defer session.deinit();
     try session.start();
-    try session.server.receive("{\"jsonrpc\"");
+    try session.receive("{\"jsonrpc\"");
     try session.expect_refusal("null", -32700, "UnexpectedEndOfInput");
-    try session.server.receive(
+    try session.receive(
         \\{"jsonrpc":"2.0","id":5,"method":"workspace/nothing","params":{"deep":[[1]]}}
     );
     try session.expect_refusal("5", -32601, "the server has no such request");

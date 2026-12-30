@@ -1,0 +1,64 @@
+# Several stories are open at once, each file in the one its folder says. One more than four
+# closes the one used longest ago, which opens again when one of its files is touched.
+file a/story.krt
+| var in_a = 1
+file a/deep/down/here.krt
+| var here = 1
+file a/tests/alone.krt
+| var alone = 1
+file b/story.kreate
+| var in_b = 1
+file c/one.krt
+| var one = 1
+file c/two.krt
+| var two = 1
+file c/cards.ziggy
+| {}
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1}},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+# A Ziggy file outside a folder's story has one only once a script beside it is open.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/c/cards.ziggy",
+  "languageId":"ziggy","version":1,"text":"{}"}}}
+wait 150
+links 0
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/deep/down/here.krt",
+  "languageId":"kreate","version":1,"text":"var here = 1\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/b/story.kreate",
+  "languageId":"kreate","version":1,"text":"var in_b = 1\n"}}}
+open $root/a/ $root/b/
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/c/one.krt",
+  "languageId":"kreate","version":1,"text":"var one = 1\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/c/two.krt",
+  "languageId":"kreate","version":1,"text":"var two = 1\n"}}}
+open $root/a/ $root/b/ $root/c/one.krt $root/c/two.krt
+wait 200
+links 4
+
+# The two scripts' stories have this file, and one of them is used.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/c/cards.ziggy",
+  "version":2},"contentChanges":[{"text":"{ }"}]}}
+wait 150
+links 2
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/story.krt",
+  "languageId":"kreate","version":1,"text":"var in_a = 2\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/tests/alone.krt",
+  "languageId":"kreate","version":1,"text":"var alone = 1\n"}}}
+open $root/a/ $root/a/tests/alone.krt $root/c/one.krt $root/c/two.krt
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/b/story.kreate",
+  "version":2},"contentChanges":[{"text":"var in_b = 3\n"}]}}
+open $root/a/ $root/a/tests/alone.krt $root/c/one.krt $root/b/
+
+# Closing a file of a story that is closed doesn't open it again.
+> {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/c/two.krt"}}}
+open $root/a/ $root/a/tests/alone.krt $root/c/one.krt $root/b/
+
+# What isn't on the disk has no story.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"untitled:1",
+  "languageId":"kreate","version":1,"text":"var = "}}}
+open $root/a/ $root/a/tests/alone.krt $root/c/one.krt $root/b/

@@ -6,6 +6,12 @@ const file_bytes_max = @import("core").limits.file_bytes_max;
 
 /// Stories open at once; one more closes the one used longest ago.
 pub const stories_max: u32 = 4;
+/// How long no file of a story may change before it is linked.
+pub const quiet_ms: u32 = 150;
+/// How often the server looks for changes on the disk, which the system's file events make
+/// cheap, and how often it reads the folders without an event.
+pub const poll_ms: u32 = 250;
+pub const rescan_ms: u32 = 1000;
 /// A message of the editor's. A file at its size limit fits with every byte escaped as JSON
 /// escapes a newline, as one of short lines or of quotes nearly is.
 pub const message_bytes_max: u32 = 8 * 1024 * 1024;

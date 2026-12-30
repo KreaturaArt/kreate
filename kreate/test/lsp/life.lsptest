@@ -1,7 +1,10 @@
 # An editor starts the server, opens, changes and closes a file, and shuts it down.
 file story.krt
-| # start
-| Hello.
+| area start
+|     cue hello
+|         | Hello.
+|     end cue
+| end area
 
 > {"id":0,"method":"textDocument/hover","params":{}}
 < {"id":0,"error":{"code":-32002,"message":"'initialize' comes first"}}
@@ -13,9 +16,9 @@ file story.krt
 > {"method":"initialized","params":{}}
 
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
-  "languageId":"kreate","version":1,"text":"# start\nHello.\n"}}}
+  "languageId":"kreate","version":1,"text":"area start\ncue hello\n| Hello.\nend cue\nend area\n"}}}
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt",
-  "version":2},"contentChanges":[{"text":"# start\nHello, you.\n"}]}}
+  "version":2},"contentChanges":[{"text":"area start\ncue hello\n| Hello, you.\nend cue\nend area\n"}]}}
 > {"method":"textDocument/didClose","params":{"textDocument":{"uri":"$root/story.krt"}}}
 
 > {"id":2,"method":"kreate/nothing"}

@@ -2702,10 +2702,10 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    IDs survive, as `kreate lines` sees a move (§10.2.3).
 9. **Memory.** The server reserves all its memory when it starts and never more: 1 GiB for each
    story that may be open, which holds the import and two links of some 4 MB of script, and one
-   share for the messages and for reading a file. Memory that isn't used costs nothing. A story that needs
-   more isn't linked: the server says so once, and its files still get their syntax errors.
-   `--story-memory MIB` gives the stories more, or less. A message that is too long is refused, and
-   the server goes on.
+   share for the messages and for reading a file. Memory that isn't used costs nothing. A story
+   that needs more isn't linked: the server says so once, and its files still get their syntax
+   errors. `--story-memory MIB` gives the stories more, or less. A message that is too long is
+   refused, and the server goes on.
 
 ---
 
@@ -3787,16 +3787,16 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     other block, where most samples had them flush with the area: the rule then has no exception.
     Where nothing was said it does as `zig fmt` does: a break after a comma or an operator is the
     writer's, and a block neither starts nor ends with a blank line.
-65. Decided on 2026-12-29 by the maintainer, after reading Ziggy's own language server: kreate has
-    a language server, `kreate lsp` (§11.5), built on zigtools' lsp-kit, that serves a story's
-    scripts and Ziggy files alike and asks `ziggy lsp` for what is Ziggy's. It reports for the whole story,
+65. Decided on 2026-12-29 by the maintainer, after reading Ziggy's own language server: kreate has a
+    language server, `kreate lsp` (§11.5), built on zigtools' lsp-kit, that serves a story's scripts
+    and Ziggy files alike and asks `ziggy lsp` for what is Ziggy's. It reports for the whole story,
     150 ms after the last change, and watches the disk; an open file wins over the disk. At most 4
     stories are open. Beyond what Ziggy's server does it finds symbols and offers fixes, and a
-    rename may touch a name the host binds: it says so, as it says what saves drop. The
-    memory is fixed at the start. On 2026-12-30 the maintainer set it at 1 GiB per story: a story at
-    the limits of §13.1 would need hundreds of gigabytes, which no system grants. Where nothing was
-    said: positions are UTF-8 when the editor offers it, else UTF-16, and a change sends the
-    whole file, both as in Ziggy's server; there are no semantic tokens, since tree-sitter-kreate
+    rename may touch a name the host binds: it says so, as it says what saves drop. The memory is
+    fixed at the start. On 2026-12-30 the maintainer set it at 1 GiB per story: a story at the
+    limits of §13.1 would need hundreds of gigabytes, which no system grants. Where nothing was
+    said: positions are UTF-8 when the editor offers it, else UTF-16, and a change sends the whole
+    file, both as in Ziggy's server; there are no semantic tokens, since tree-sitter-kreate
     highlights.
 
 ---

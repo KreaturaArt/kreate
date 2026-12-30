@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const core = @import("core");
 const compiler = @import("compiler");
 const limits = @import("limits.zig");
+const uri_module = @import("uri.zig");
 const TextStore = @import("text_store.zig").TextStore;
 
 const Carver = compiler.memory_carver.Carver;
@@ -53,15 +54,19 @@ const Document = struct {
 pub const Documents = struct {
     documents: [documents_max]Document = @splat(.{}),
     uris: TextStore(documents_max),
+    /// Where each file is on the disk (uri.zig); empty for one that isn't there.
+    paths: TextStore(documents_max),
     texts: TextStore(documents_max),
 
     pub const Buffers = struct {
         uris: []u8,
+        paths: []u8,
         texts: []u8,
 
         pub fn carve(carver: *Carver) Buffers {
             return .{
                 .uris = carver.take(u8, documents_max * limits.uri_bytes_max),
+                .paths = carver.take(u8, documents_max * limits.uri_bytes_max),
                 .texts = carver.take(u8, documents_max * file_bytes_max),
             };
         }
@@ -72,7 +77,12 @@ pub const Documents = struct {
     pub fn init(buffers: Buffers) Documents {
         assert(buffers.uris.len == documents_max * limits.uri_bytes_max);
         assert(buffers.texts.len == documents_max * file_bytes_max);
-        return .{ .uris = .init(buffers.uris), .texts = .init(buffers.texts) };
+        assert(buffers.paths.len == documents_max * limits.uri_bytes_max);
+        return .{
+            .uris = .init(buffers.uris),
+            .paths = .init(buffers.paths),
+            .texts = .init(buffers.texts),
+        };
     }
 
     /// The open file at `uri`.
@@ -100,6 +110,9 @@ pub const Documents = struct {
             document.* = .{ .is_open = true, .language = language };
             // There is room for every URI at its longest.
             documents.uris.put(slot, uri) catch unreachable;
+            var path_buffer: [limits.uri_bytes_max]u8 = undefined;
+            const path = uri_module.path_of(uri, &path_buffer) orelse "";
+            documents.paths.put(slot, path) catch unreachable;
             documents.change(slot, version, text);
             return slot;
         }
@@ -119,6 +132,7 @@ pub const Documents = struct {
     pub fn close(documents: *Documents, slot: u32) void {
         assert(documents.documents[slot].is_open);
         documents.uris.remove(slot);
+        documents.paths.remove(slot);
         documents.texts.remove(slot);
         documents.documents[slot] = .{};
     }
@@ -129,6 +143,14 @@ pub const Documents = struct {
         assert(documents.documents[slot].is_open);
         if (documents.documents[slot].is_too_long) return null;
         return documents.texts.get(slot);
+    }
+
+    /// The path of an open file, or null when it isn't on the disk's. It holds until a file
+    /// opens or closes.
+    pub fn path_of(documents: *const Documents, slot: u32) ?[]const u8 {
+        assert(documents.documents[slot].is_open);
+        const path = documents.paths.get(slot);
+        return if (path.len > 0) path else null;
     }
 
     pub fn count(documents: *const Documents) u32 {

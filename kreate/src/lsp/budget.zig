@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const limits = @import("limits.zig");
 const Documents = @import("documents.zig").Documents;
+const Scratch = @import("open_story.zig").Scratch;
 const Inbox = @import("inbox.zig").Inbox;
 
 const memory_carver = compiler.memory_carver;
@@ -21,6 +22,8 @@ pub const Budget = struct {
     /// To say that a message or an answer was too long, when `request` is full.
     refusal: []u8,
     documents: Documents.Buffers,
+    /// To read a file of a story, one after the other.
+    scratch: Scratch,
     stories: [limits.stories_max]Block,
 
     const refusal_bytes = 4096;
@@ -31,6 +34,7 @@ pub const Budget = struct {
             .request = carver.take(u8, limits.request_bytes_max),
             .refusal = carver.take(u8, refusal_bytes),
             .documents = .carve(carver),
+            .scratch = .carve(carver),
             .stories = stories,
         };
     }
@@ -54,6 +58,7 @@ pub const Budget = struct {
 test "the shared memory is what the limits come to" {
     const bytes = Budget.shared_bytes();
     const mebibyte = 1024 * 1024;
-    // 256 files of 1 MiB with their URIs, 64 MiB for a request and 8 MiB for a message.
-    try std.testing.expectEqual(330, bytes / mebibyte);
+    // 256 files of 1 MiB with their URIs and paths, 64 MiB for a request, 8 MiB for a message,
+    // and 487 MiB to read a script of 1 MiB, which has none as dense as the limits allow for.
+    try std.testing.expectEqual(819, bytes / mebibyte);
 }
