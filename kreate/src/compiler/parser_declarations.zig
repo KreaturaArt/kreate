@@ -172,11 +172,11 @@ pub fn step_table(parser: *Parser, table: *Block) ParseError!void {
             }
         },
         .keyword_end => {
-            if (table.phase != .rows) try parser.report(.expected_else_arm, token);
+            if (table.phase != .rows) parser.report(.expected_else_arm, token);
             return parser_blocks.close_at_end(parser);
         },
         else => if (parser_blocks.closes_unended(.function_table, tag)) {
-            try parser.report_missing_end(.missing_end_function, table.token);
+            parser.report_missing_end(.missing_end_function, table.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -259,7 +259,7 @@ fn open_routine(parser: *Parser, phase: parser_module.Phase) ParseError!void {
             // Only an extern routine has one: the word is read, and dropped, so the body
             // still reads as rows.
             if (phase == .rows) {
-                try parser.report(.header_word_not_extern, parser.token_index);
+                parser.report(.header_word_not_extern, parser.token_index);
                 _ = parser.consume();
                 return;
             }
@@ -283,7 +283,7 @@ pub fn step_routine(parser: *Parser, routine: *Block) ParseError!void {
     const tag = parser.peek();
     if (routine.phase == .header) {
         if (tag == .keyword_end) {
-            try parser.report(.empty_routine_body, token);
+            parser.report(.empty_routine_body, token);
             return parser_blocks.close_at_end(parser);
         }
         if (!parser_rows.is_row_start(tag)) return parser_blocks.close_block(parser);
@@ -296,12 +296,12 @@ pub fn step_routine(parser: *Parser, routine: *Block) ParseError!void {
         .keyword_end => return parser_blocks.close_at_end(parser),
         .keyword_ask => {
             // Reported, not stopped: its options and `end ask` still read as an ask's.
-            try parser.report(.ask_in_routine, token);
+            parser.report(.ask_in_routine, token);
             return parser_blocks.push_block(parser, .ask, .rows);
         },
         .keyword_else, .keyword_also => return parser.fail(.continuation_without_group, token),
         else => if (parser_blocks.closes_unended(.routine, tag)) {
-            try parser.report_missing_end(.missing_end_routine, routine.token);
+            parser.report_missing_end(.missing_end_routine, routine.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -326,7 +326,7 @@ pub fn step_area(parser: *Parser, area: *Block) ParseError!void {
     switch (tag) {
         .keyword_var => {
             // Reported and still read, so the lines after it are too.
-            if (area.phase == .rows) try parser.report(.misplaced_var, token);
+            if (area.phase == .rows) parser.report(.misplaced_var, token);
             return parser.push_operand(try parse_var(parser));
         },
         .keyword_cue => {
@@ -335,7 +335,7 @@ pub fn step_area(parser: *Parser, area: *Block) ParseError!void {
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
         else => if (parser_blocks.closes_unended(.area, tag)) {
-            try parser.report_missing_end(.missing_end_area, area.token);
+            parser.report_missing_end(.missing_end_area, area.token);
             return parser_blocks.close_block(parser);
         },
     }
@@ -361,7 +361,7 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
     switch (tag) {
         // A line out of order is reported and still read, so the lines after it are too.
         .keyword_actor => {
-            if (character.phase != .header) try parser.report(.misplaced_actor, token);
+            if (character.phase != .header) parser.report(.misplaced_actor, token);
             if (character.phase == .header) character.phase = .conditions;
             const keyword = parser.consume();
             try expect(parser, .string, .expected_string);
@@ -369,12 +369,12 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
             return parser.push_operand(node);
         },
         .keyword_var => {
-            if (character.phase == .rows) try parser.report(.misplaced_var, token);
+            if (character.phase == .rows) parser.report(.misplaced_var, token);
             if (character.phase != .rows) character.phase = .conditions;
             return parser.push_operand(try parse_var(parser));
         },
         .keyword_on => {
-            if (character.phase == .rows) try parser.report(.misplaced_answer, token);
+            if (character.phase == .rows) parser.report(.misplaced_answer, token);
             if (character.phase != .rows) character.phase = .conditions;
             return parser.push_operand(try parse_answer(parser));
         },
@@ -384,7 +384,7 @@ pub fn step_character(parser: *Parser, character: *Block) ParseError!void {
         },
         .keyword_end => return parser_blocks.close_at_end(parser),
         else => if (parser_blocks.closes_unended(.character, tag)) {
-            try parser.report_missing_end(.missing_end_character, character.token);
+            parser.report_missing_end(.missing_end_character, character.token);
             return parser_blocks.close_block(parser);
         },
     }

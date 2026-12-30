@@ -196,6 +196,7 @@ fn add_syntax_errors(
         const message = diagnostics.message_of(tree, failure, &message_buffer);
         try builder.add_diagnostic(.syntax, position, message);
     }
-    builder.add_dropped(@intCast(tree.errors.len - count));
+    const past: u32 = @intCast(tree.errors.len - count);
+    builder.add_dropped(past + tree.errors_dropped);
     assert(builder.diagnostics_count == count);
 }

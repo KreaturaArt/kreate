@@ -68,7 +68,8 @@ pub fn write_errors(
         const place = place_of(tree.source, offsets[index]);
         try write_line(writer, path, place, message);
     }
-    try write_dropped(writer, path, @intCast(tree.errors.len - count));
+    const dropped: u32 = @intCast(tree.errors.len - count);
+    try write_dropped(writer, path, dropped + tree.errors_dropped);
 }
 
 /// A unit's diagnostics (unit.zig), as `write_errors` writes a tree's: the same lines for
@@ -135,7 +136,6 @@ pub fn buffer_full_message(failure: parser.ParseError) []const u8 {
         error.TokenBufferFull => prefix ++ "tokens" ++ suffix,
         error.NodeBufferFull => prefix ++ "syntax nodes" ++ suffix,
         error.ExtraBufferFull => prefix ++ "lists" ++ suffix,
-        error.ErrorBufferFull => prefix ++ "errors" ++ suffix,
     };
 }
 

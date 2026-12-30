@@ -59,6 +59,6 @@ test "the shared memory is what the limits come to" {
     const bytes = Budget.shared_bytes();
     const mebibyte = 1024 * 1024;
     // 256 files of 1 MiB with their URIs and paths, 64 MiB for a request, 8 MiB for a message,
-    // and 487 MiB to read a script of 1 MiB, which has none as dense as the limits allow for.
-    try std.testing.expectEqual(819, bytes / mebibyte);
+    // and 475 MiB to read a script of 1 MiB, which has none as dense as the limits allow for.
+    try std.testing.expectEqual(807, bytes / mebibyte);
 }

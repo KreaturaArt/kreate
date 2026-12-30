@@ -110,7 +110,7 @@ pub fn push_block(parser: *Parser, kind: BlockKind, phase: Phase) ParseError!voi
     if (kind == .ask) {
         // Reported, not stopped: the ask's lines still read as its own.
         const too_deep = parser.asks_open == limits.waiting_asks_max;
-        if (too_deep) try parser.report(.ask_too_deep, token);
+        if (too_deep) parser.report(.ask_too_deep, token);
         parser.asks_open += 1;
     }
 }
@@ -176,12 +176,12 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
         // A line out of order is reported and still read, so the lines after it are too.
         .keyword_needs => {
             if (cue.phase == .rows or cue.phase == .options) {
-                try parser.report(.misplaced_needs, token);
+                parser.report(.misplaced_needs, token);
             } else cue.phase = .conditions;
             return push_condition(parser, .needs);
         },
         .keyword_wants => {
-            try parser.report(.misplaced_wants, token);
+            parser.report(.misplaced_wants, token);
             return push_condition(parser, .wants);
         },
         .keyword_do, .keyword_say => {
@@ -194,7 +194,7 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
         },
         .keyword_end => return close_at_end(parser),
         else => if (closes_unended(.cue, tag)) {
-            try parser.report_missing_end(.missing_end_cue, cue.token);
+            parser.report_missing_end(.missing_end_cue, cue.token);
             return close_block(parser);
         },
     }
@@ -202,7 +202,7 @@ fn step_cue(parser: *Parser, cue: *Block) ParseError!void {
     if (row and cue.phase == .options) {
         // A row is reported and still read; an `ask` would bring its own lines with it.
         if (tag == .keyword_ask) return parser.fail(.row_after_options, token);
-        try parser.report(.row_after_options, token);
+        parser.report(.row_after_options, token);
     }
     return step_body_row(parser, cue);
 }
@@ -216,11 +216,11 @@ fn step_option(parser: *Parser, option: *Block) ParseError!void {
     switch (tag) {
         // A line out of order is reported and still read, so the lines after it are too.
         .keyword_needs => {
-            if (option.phase != .conditions) try parser.report(.misplaced_needs, token);
+            if (option.phase != .conditions) parser.report(.misplaced_needs, token);
             return push_condition(parser, .needs);
         },
         .keyword_wants => {
-            if (option.phase != .conditions) try parser.report(.misplaced_wants, token);
+            if (option.phase != .conditions) parser.report(.misplaced_wants, token);
             return push_condition(parser, .wants);
         },
         .keyword_else => if (option.phase == .conditions) {
@@ -228,7 +228,7 @@ fn step_option(parser: *Parser, option: *Block) ParseError!void {
             return push_refusal(parser);
         } else if (parser.peek_next() == .colon) {
             // `else:` among the rows continues no group; it reads as a late refusal.
-            try parser.report(.continuation_without_group, token);
+            parser.report(.continuation_without_group, token);
             return push_refusal(parser);
         },
         else => {},
@@ -248,7 +248,7 @@ fn step_ask(parser: *Parser, ask: *Block) ParseError!void {
         .keyword_end => return close_at_end(parser),
         .keyword_with => return parser.fail(.join_in_ask, token),
         else => if (closes_unended(.ask, tag)) {
-            try parser.report_missing_end(.missing_end_ask, ask.token);
+            parser.report_missing_end(.missing_end_ask, ask.token);
             return close_block(parser);
         },
     }
@@ -296,7 +296,7 @@ pub fn close_at_end(parser: *Parser) ParseError!void {
         return close_block(parser);
     }
     if (target != null and parser.block_open(target.?)) {
-        try parser.report_missing_end(missing_end(block.kind), block.token);
+        parser.report_missing_end(missing_end(block.kind), block.token);
         return close_block(parser);
     }
     return parser.fail(.unmatched_end, word);
@@ -310,7 +310,7 @@ pub fn close_block(parser: *Parser) ParseError!void {
     if (block.kind == .ask) {
         assert(parser.asks_open > 0);
         parser.asks_open -= 1;
-        if (children.len == 0) try parser.report(.expected_option, block.token);
+        if (children.len == 0) parser.report(.expected_option, block.token);
     }
     const list = try parser.add_list(children);
     const token = block.token;

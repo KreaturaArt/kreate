@@ -200,8 +200,9 @@ pub const Node = struct {
 
         /// A line, or an inline head, that a syntax error stopped (`Parser.add_broken`): main
         /// token its first token, `lhs` the list of the complete subtrees it read before the
-        /// error, in source order, `rhs` the index of its error in `errors`. It stands where
-        /// the line would have: in its block's list, the file's, or its line token's.
+        /// error, in source order, `rhs` the index of its error in `errors`, or `none` when
+        /// that was only counted. It stands where the line would have: in its block's list,
+        /// the file's, or its line token's.
         broken,
 
         pub fn is_binary(tag: Tag) bool {
@@ -251,7 +252,7 @@ pub const Node = struct {
                 .path, .item => .{ .lhs = .token, .rhs = .unused },
                 .grouped => .{ .lhs = .node, .rhs = .token },
                 .form_builtin => .{ .lhs = .list_or_none, .rhs = .unused },
-                .broken => .{ .lhs = .list, .rhs = .error_index },
+                .broken => .{ .lhs = .list, .rhs = .error_or_none },
                 .actor, .prop, .note, .finish, .integer, .float, .string => .{
                     .lhs = .unused,
                     .rhs = .unused,
@@ -279,8 +280,8 @@ pub const Word = enum {
     /// A `RoutineHeader` in `extra_data`; its parameter list holds the routine's first
     /// children.
     routine_header,
-    /// An index into the tree's `errors`.
-    error_index,
+    /// An index into the tree's `errors`, or `none`.
+    error_or_none,
 };
 
 pub const Shape = struct { lhs: Word, rhs: Word };
@@ -294,8 +295,8 @@ pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
     assert(bounds.node < none and bounds.tokens < none);
     if (value == none) {
         return switch (word) {
-            .unused, .node_or_none, .token_or_none, .list_or_none => true,
-            .node, .token, .list, .option_header, .routine_header, .error_index => false,
+            .unused, .node_or_none, .token_or_none, .list_or_none, .error_or_none => true,
+            .node, .token, .list, .option_header, .routine_header => false,
         };
     }
     return switch (word) {
@@ -305,7 +306,7 @@ pub fn word_fits(word: Word, value: u32, bounds: Bounds) bool {
         .list, .list_or_none => value < bounds.extra,
         .option_header => value + OptionHeader.words <= bounds.extra,
         .routine_header => value + RoutineHeader.words <= bounds.extra,
-        .error_index => value < bounds.errors,
+        .error_or_none => value < bounds.errors,
     };
 }
 
@@ -588,7 +589,10 @@ pub const Ast = struct {
     node_main_tokens: []const TokenIndex,
     node_data: []const Node.Data,
     extra_data: []const u32,
+    /// The first `limits.errors_per_file_max`, in the order they were found.
     errors: []const Error,
+    /// How many more there are.
+    errors_dropped: u32,
 
     pub fn node(tree: *const Ast, index: NodeIndex) Node {
         assert(index < tree.node_tags.len);
@@ -670,12 +674,12 @@ pub const Ast = struct {
         assert(index < tree.node_tags.len);
         if (value == none) {
             assert(word == .unused or word == .node_or_none or word == .token_or_none or
-                word == .list_or_none);
+                word == .list_or_none or word == .error_or_none);
             return .empty;
         }
         return switch (word) {
             .unused => unreachable,
-            .token, .token_or_none, .error_index => .empty,
+            .token, .token_or_none, .error_or_none => .empty,
             .node, .node_or_none => .{ .node = value },
             .list, .list_or_none => .{ .list = tree.list(value) },
             .option_header => part_of_list(tree, tree.option_header(index).title),

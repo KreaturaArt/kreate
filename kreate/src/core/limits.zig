@@ -7,6 +7,8 @@ pub const files_per_story_max: u32 = 1024;
 pub const folder_depth_max: u32 = 8;
 /// File size, in bytes: a `.krt`, data or schema file (§2.1).
 pub const file_bytes_max: u32 = 1024 * 1024;
+/// Errors told of one file; those past it are only counted.
+pub const errors_per_file_max: u32 = 256;
 /// Areas per story (§4.6).
 pub const areas_per_story_max: u32 = 1024;
 /// Cues per area (§4.7).

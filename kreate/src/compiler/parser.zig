@@ -49,6 +49,7 @@ pub const Buffers = struct {
     node_main_tokens: []TokenIndex,
     node_data: []Node.Data,
     extra_data: []u32,
+    /// Those past its end are only counted.
     errors: []ast.Error,
     /// The operands of the expression being read and the finished children of the open
     /// blocks. At least as long as the token arrays, so it can't fill: each node on it holds
@@ -82,8 +83,8 @@ pub const Buffers = struct {
 ///
 /// Measured over 40,000 random files of kreate fragments, from 0 to 16 KiB: kreate's lines,
 /// dense pieces (`a+a+a`, `[[[[a]]]]`, `|{a}{a}{a}`, `{}`) and bad lines. At most 0.93
-/// tokens, 1.0 nodes, 1.6 `extra_data` words and 0.5 errors per byte, and a file under 256
-/// bytes at most one more than 1, 1, 2 and 1 per byte. That is about 28 bytes of tree per
+/// tokens, 1.0 nodes and 1.6 `extra_data` words per byte, and a file under 256 bytes at most one
+/// more than 1, 1 and 2 per byte. That is about 28 bytes of tree per
 /// source byte; these lengths give about 72, or 72 MiB at `file_bytes_max`. Every parser test
 /// uses exactly these lengths, and parser_buffers_test.zig holds the densest inputs to half.
 pub const BufferLengths = struct {
@@ -96,7 +97,6 @@ pub const BufferLengths = struct {
     pub const tokens_per_source_byte = 2;
     pub const nodes_per_source_byte = 2;
     pub const extra_per_source_byte = 4;
-    pub const errors_per_source_byte = 1;
     /// What even an empty file needs: its `end_of_file`, the root and the root's list.
     pub const base = 64;
 
@@ -106,7 +106,7 @@ pub const BufferLengths = struct {
             .tokens = tokens_per_source_byte * source_bytes + base,
             .nodes = nodes_per_source_byte * source_bytes + base,
             .extra = extra_per_source_byte * source_bytes + base,
-            .errors = errors_per_source_byte * source_bytes + base,
+            .errors = limits.errors_per_file_max,
         };
         assert(lengths.tokens > source_bytes and lengths.nodes > source_bytes);
         assert(lengths.extra > source_bytes and lengths.errors > 0);
@@ -127,7 +127,6 @@ pub const ParseError = error{
     TokenBufferFull,
     NodeBufferFull,
     ExtraBufferFull,
-    ErrorBufferFull,
 };
 
 /// What an inline head is (line_text.zig's pieces): `expression_head` is code closed by `}`,
@@ -227,7 +226,9 @@ pub const Parser = struct {
     token_index: TokenIndex = 0,
     node_count: u32 = 0,
     extra_count: u32 = 0,
+    /// The errors kept, in `buffers.errors`, and those past its end.
     error_count: u32 = 0,
+    errors_dropped: u32 = 0,
     scratch_count: u32 = 0,
     operators: core.BoundedStack(Operator, operators_max) = .{},
     frames: core.BoundedStack(Frame, nesting_max) = .{},
@@ -271,6 +272,7 @@ pub const Parser = struct {
             .node_data = buffers.node_data[0..parser.node_count],
             .extra_data = buffers.extra_data[0..parser.extra_count],
             .errors = buffers.errors[0..parser.error_count],
+            .errors_dropped = parser.errors_dropped,
         };
     }
 
@@ -395,7 +397,7 @@ pub const Parser = struct {
         main: TokenIndex,
     ) ParseError!NodeIndex {
         assert(first_node >= 1 and first_node <= parser.node_count);
-        assert(parser.error_count > 0 and main < parser.token_count);
+        assert(parser.error_count + parser.errors_dropped > 0 and main < parser.token_count);
         const base = parser.scratch_count;
         const tree_so_far = parser.tree();
         var below = parser.node_count;
@@ -412,7 +414,9 @@ pub const Parser = struct {
         std.mem.reverse(NodeIndex, roots);
         const list = try parser.add_list(roots);
         parser.scratch_count = base;
-        const data: Node.Data = .{ .lhs = list, .rhs = parser.error_count - 1 };
+        const is_counted_only = parser.errors_dropped > 0;
+        const failure = if (is_counted_only) none else parser.error_count - 1;
+        const data: Node.Data = .{ .lhs = list, .rhs = failure };
         return parser.add_node(.broken, main, data);
     }
 
@@ -430,14 +434,19 @@ pub const Parser = struct {
 
     /// Records a syntax error at `token` and stops what is being read.
     pub fn fail(parser: *Parser, tag: ast.Error.Tag, token: TokenIndex) ParseError {
-        try parser.report(tag, token);
+        parser.report(tag, token);
         return error.SyntaxError;
     }
 
-    /// Records a syntax error at `token`. At an invalid token, the token is the error.
-    pub fn report(parser: *Parser, tag: ast.Error.Tag, token: TokenIndex) ParseError!void {
+    /// Records a syntax error at `token`. At an invalid token, the token is the error. One
+    /// too many is only counted, so that however broken a file is, all of it is read.
+    pub fn report(parser: *Parser, tag: ast.Error.Tag, token: TokenIndex) void {
         assert(token < parser.token_count);
-        if (parser.error_count == parser.buffers.errors.len) return error.ErrorBufferFull;
+        if (parser.error_count == parser.buffers.errors.len) {
+            parser.errors_dropped += 1;
+            return;
+        }
+        assert(parser.errors_dropped == 0);
         const invalid = parser.buffers.token_tags[token] == .invalid;
         parser.buffers.errors[parser.error_count] = .{
             .tag = if (invalid) .invalid_token else tag,
@@ -451,9 +460,10 @@ pub const Parser = struct {
         parser: *Parser,
         tag: ast.Error.Tag,
         opener: TokenIndex,
-    ) ParseError!void {
+    ) void {
         assert(opener < parser.token_index);
-        try parser.report(tag, opener);
+        parser.report(tag, opener);
+        if (parser.errors_dropped > 0) return;
         parser.buffers.errors[parser.error_count - 1].closer = parser.token_index;
     }
 

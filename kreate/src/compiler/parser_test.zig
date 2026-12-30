@@ -302,8 +302,12 @@ test "a full buffer is an error" {
     buffers = static_storage.buffers(0);
     buffers.errors = static_storage.errors[0..0];
     parser = try Parser.init("a +", buffers);
-    try testing.expectError(error.ErrorBufferFull, parser.parse_expression());
+    // Without the room for an error, it is counted.
+    try testing.expectError(error.SyntaxError, parser.parse_expression());
+    try testing.expectEqual(0, parser.tree().errors.len);
+    try testing.expectEqual(1, parser.tree().errors_dropped);
     // The stacks are empty again, so the parser reads on.
+    parser.errors_dropped = 0;
     parser.token_index = 0;
     buffers.errors = static_storage.errors[0..1];
     parser.buffers = buffers;

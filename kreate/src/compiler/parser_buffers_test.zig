@@ -5,10 +5,13 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
+const limits = @import("core").limits;
+const ast = @import("ast.zig");
+const diagnostics = @import("diagnostics.zig");
 const BufferLengths = @import("parser.zig").BufferLengths;
 const testing_support = @import("parser_testing.zig");
 
-/// Lines that make the most tokens, nodes, `extra_data` words or errors per byte.
+/// Lines that make the most tokens, nodes or `extra_data` words per byte.
 const dense_lines = [_][]const u8{
     "x = a+a+a+a+a+a+a+a\n", "x=----a\n",        "x = f(a,a,a,a)\n",     "x=[[[[]]]]\n",
     "x=f(f(f(f())))\n",      "x=[a,[a,[a]]]\n",  "x = [.a,.a,.a,.a]\n",  "x = (((((a)))))\n",
@@ -43,8 +46,7 @@ fn expect_half_used(source: []const u8) !void {
     assert(parser.node_count >= 1 and parser.token_count >= 1);
     const ok = 2 * parser.token_count <= lengths.tokens and
         2 * parser.node_count <= lengths.nodes and
-        2 * parser.extra_count <= lengths.extra and
-        2 * parser.error_count <= lengths.errors;
+        2 * parser.extra_count <= lengths.extra;
     if (!ok) {
         std.debug.print("more than half used, {d} bytes: {d} tokens, {d} nodes, {d} extra, " ++
             "{d} errors\n{s}\n", .{
@@ -74,6 +76,37 @@ test "a dense line, alone or repeated, uses at most half of each buffer" {
         try expect_half_used(repeated(&buffer, "", line, buffer.len));
         try expect_half_used(repeated(&buffer, in_a_cue, line, buffer.len));
     }
+}
+
+test "a file with more errors than are told is read whole, and the rest are counted" {
+    const errors_max = limits.errors_per_file_max;
+    const more = 44;
+    const end = "area z\ncue c\n| Hi.\ngo (\nend cue\n";
+    var buffer: [16 * 1024]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    for (0..errors_max + more) |_| try writer.writeAll("var =\n");
+    try writer.writeAll(end);
+    var parser = try testing_support.parser_for(writer.buffered());
+    _ = try parser.parse_file();
+    const tree = parser.tree();
+    testing_support.check_tree(&tree);
+    try std.testing.expectEqual(errors_max, tree.errors.len);
+    // Those lines, the `go` and the area without its end.
+    try std.testing.expectEqual(more + 2, tree.errors_dropped);
+    var broken_count: u32 = 0;
+    for (tree.node_tags, tree.node_data) |tag, data| {
+        if (tag != .broken) continue;
+        // Each of the first names its error.
+        const expected = if (broken_count < errors_max) broken_count else ast.none;
+        try std.testing.expectEqual(expected, data.rhs);
+        broken_count += 1;
+    }
+    try std.testing.expectEqual(errors_max + more + 1, broken_count);
+    try std.testing.expect(std.mem.indexOfScalar(ast.Node.Tag, tree.node_tags, .area) != null);
+    var said_buffer: [64 * 1024]u8 = undefined;
+    var said: std.Io.Writer = .fixed(&said_buffer);
+    try diagnostics.write_errors(&said, &tree, "a.krt");
+    try std.testing.expect(std.mem.endsWith(u8, said.buffered(), "a.krt: and 46 more errors\n"));
 }
 
 test "random mixes of dense lines and fragments use at most half of each buffer" {

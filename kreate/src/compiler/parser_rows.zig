@@ -100,7 +100,7 @@ pub fn add_line(parser: *Parser, tag: Node.Tag, kind: line_text.Kind) ParseError
     const result = line_text.scan(parser.source, start, end, kind, parser.buffers.pieces);
     const base = parser.scratch_count;
     if (result.@"error") |failure| {
-        try parser.report(.from_line_text(failure.kind), token);
+        parser.report(.from_line_text(failure.kind), token);
     } else {
         try push_heads(parser, result.pieces);
     }
@@ -301,7 +301,7 @@ pub fn parse_branch_rows(parser: *Parser) ParseError!ast.ExtraIndex {
         assert(also_rows < steps_max);
         const also = parser.consume();
         if (also_rows == limits.also_rows_per_branch_max) {
-            try parser.report(.too_many_also_rows, also);
+            parser.report(.too_many_also_rows, also);
         }
         if (parser.peek() != .colon) return parser.fail(.expected_colon, parser.token_index);
         _ = parser.consume();

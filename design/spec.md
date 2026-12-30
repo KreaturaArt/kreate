@@ -2863,6 +2863,7 @@ error, at compile or link time where it can be known.
 | Folders per `@reset`; settings per event | 16; 16 |
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
+| Errors told of a file, and of a story; the rest are counted | 256; 256 |
 | Language server (§11.5): open stories; a message; a hover's text; workspace symbols per search | 4; 8 MiB; 4 KiB; 256 |
 
 ### 13.2 Compile and link errors

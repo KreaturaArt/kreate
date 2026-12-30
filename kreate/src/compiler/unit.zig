@@ -33,7 +33,7 @@ pub const path_bytes_max: u32 = 1024;
 
 /// At most this many diagnostics are kept per unit, in source order; past it they are only
 /// counted (`Unit.diagnostics_dropped`), and printed as one line saying how many.
-pub const diagnostics_max: u32 = 256;
+pub const diagnostics_max: u32 = limits.errors_per_file_max;
 /// The longest diagnostic message, in bytes.
 pub const message_bytes_max: u32 = 256;
 
