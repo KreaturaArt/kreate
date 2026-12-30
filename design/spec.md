@@ -2395,7 +2395,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    option's `key` (§11.1.1) is the same hash of the bytes `write_option_path` writes, pinned
    likewise. A core whose replays hold its picks records the place and the key, and plays a
    recorded pick only if `find_offered(key)` gives that place; `write_option_path` is for a
-   replay that keeps the path as text.
+   replay that keeps the path as text. To name a recorded key, a core lists every option when it
+   loads the story: `option_count()` of them, each record's path and `option_key`, which need
+   no run.
 7. **Hot reload, in dev builds only.** `Story.reload(linked)` swaps in a newly linked story
    between steps, with the patch rules of §8.11: it links into a second fixed arena of the
    same size, so a dev build reserves twice the memory, moves the state across and frees

@@ -698,20 +698,27 @@ pub const Story = struct {
         return if (story.state.area == none) null else story.state.area;
     }
 
-    /// Writes the path of the option of record `option` (§11.1.1): a named option's own, an
-    /// unnamed one's its cue's and its title's line ID, or the stand-in for one, a fallback's
-    /// its cue's and its place, as a save keys it (§8.11.2).
+    /// How many options the linked story has, each a record from 0 (§11.1.1): in every cue, an
+    /// `ask` and a side cue too, a character's also.
+    pub fn option_count(story: *const Story) u32 {
+        return @intCast(story.linked.tables.options.len);
+    }
+
+    /// Writes the path of the option of record `option`, below `option_count` (§11.1.1): a
+    /// named option's own, an unnamed one's its cue's and its title's line ID, or the stand-in
+    /// for one, a fallback's its cue's and its place, as a save keys it (§8.11.2).
     pub fn write_option_path(
         story: *const Story,
         option: u32,
         writer: *std.Io.Writer,
     ) std.Io.Writer.Error!void {
-        assert(option < story.linked.tables.options.len);
+        assert(option < story.option_count());
         return story.write_state_key(.of(.option, option), writer);
     }
 
     /// The key `offered` gives the option of record `option` (§11.1.1): `std.hash.Wyhash`,
-    /// seed 0, over what `write_option_path` writes.
+    /// seed 0, over what `write_option_path` writes. Neither needs a run, nor one before: a
+    /// host may list every option when it loads the story.
     pub fn option_key(story: *const Story, option: u32) u64 {
         var buffer: [compiler.story_state_keys.key_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);

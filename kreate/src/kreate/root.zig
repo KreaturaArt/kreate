@@ -119,6 +119,7 @@ test {
     _ = @import("output_test.zig");
     _ = @import("run_test.zig");
     _ = @import("options_test.zig");
+    _ = @import("option_paths_test.zig");
     _ = @import("ask_test.zig");
     _ = @import("side_cues_test.zig");
     _ = @import("variations_test.zig");
