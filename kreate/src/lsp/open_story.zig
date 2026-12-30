@@ -270,16 +270,7 @@ pub const OpenStory = struct {
         entries: []const Entry,
         number: u64,
     ) Error!*const Link {
-        assert(entries.len > 0 and entries.len <= entries_max);
-        // The images first, as a link that builds them makes room for the longest there may be.
-        for (entries) |entry| {
-            if (story_files.kind_of(entry.path) != .script) continue;
-            // The link gives the diagnostics again.
-            var sink: Sink = .init(scratch.diagnostics);
-            story.read_script(scratch, entry, &sink);
-        }
-        const kept = scratch.kept[0..entries.len];
-        for (kept, entries) |*image, entry| image.* = story.kept_image(entry);
+        const kept = story.kept_images(scratch, entries);
         story.last = null;
         const link = story.make_link(scratch, entries, kept, number) catch again: {
             // With the last one's memory there may be room: then only the new one stands.
@@ -291,6 +282,40 @@ pub const OpenStory = struct {
         story.last = link;
         story.drop_units(entries);
         return link;
+    }
+
+    /// Links the story from `entries`, which are the last link's with an edit that the editor
+    /// may make, beside that link, which worked and still stands. The result stands until the
+    /// next call.
+    pub fn try_link(
+        story: *OpenStory,
+        scratch: *const Scratch,
+        entries: []const Entry,
+        number: u64,
+    ) Error!*const Link {
+        assert(story.last != null and story.last == story.linked);
+        assert(entries.len == story.last.?.entries.len);
+        const kept = story.kept_images(scratch, entries);
+        return story.make_link(scratch, entries, kept, number);
+    }
+
+    /// The images of the scripts, built where they aren't kept: before the link, as one that
+    /// builds them makes room for the longest there may be.
+    fn kept_images(
+        story: *OpenStory,
+        scratch: *const Scratch,
+        entries: []const Entry,
+    ) []const ?Image {
+        assert(entries.len > 0 and entries.len <= entries_max);
+        for (entries) |entry| {
+            if (story_files.kind_of(entry.path) != .script) continue;
+            // The link gives the diagnostics again.
+            var sink: Sink = .init(scratch.diagnostics);
+            story.read_script(scratch, entry, &sink);
+        }
+        const kept = scratch.kept[0..entries.len];
+        for (kept, entries) |*image, entry| image.* = story.kept_image(entry);
+        return kept;
     }
 
     /// The larger part of the links' memory that the last link leaves free: where it starts,

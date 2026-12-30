@@ -57,7 +57,11 @@ pub const Target = union(enum) {
 /// array have no names.
 pub fn target_of(story: *const Story, meaning: Meaning) ?Target {
     switch (meaning) {
-        .declaration => |index| return .{ .declaration = index },
+        .declaration => |index| {
+            // A character's handle is the game's name for it, and no place of a story's.
+            if (story.linking.tree.declarations[index].kind == .actor) return null;
+            return .{ .declaration = index };
+        },
         .folder => |index| return .{ .folder = index },
         .data_file => |index| return .{ .data_file = index },
         .answer => return null,

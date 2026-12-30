@@ -31,6 +31,7 @@ const Id = lsp.JsonRPCMessage.ID;
 const Language = documents_module.Language;
 const publishing = @import("publishing.zig");
 const references = @import("references.zig");
+const renames = @import("renames.zig");
 const Stories = @import("stories.zig").Stories;
 const Timestamp = std.Io.Timestamp;
 const ziggy_module = @import("ziggy.zig");
@@ -51,7 +52,9 @@ const Request = union(enum) {
     @"textDocument/definition": types.Definition.Params,
     @"textDocument/formatting": types.document_formatting.Params,
     @"textDocument/hover": types.Hover.Params,
+    @"textDocument/prepareRename": types.prepare_rename.Params,
     @"textDocument/references": types.reference.Params,
+    @"textDocument/rename": types.rename.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -116,6 +119,14 @@ fn prefers_markdown(formats: ?[]const types.MarkupKind) bool {
     return false;
 }
 
+/// Why a request failed that lists places.
+fn reason_of(failure: references.Error) []const u8 {
+    return switch (failure) {
+        error.OutOfMemory => "there is no memory for the answer",
+        error.TooManyReferences => "too many places to list",
+    };
+}
+
 pub const Server = struct {
     documents: Documents,
     stories: Stories,
@@ -135,6 +146,8 @@ pub const Server = struct {
     /// Whether the editor shows Markdown in a hover, and in what it says of a completion item.
     takes_markdown: bool = false,
     takes_markdown_items: bool = false,
+    /// Whether the editor asks what a rename would change before it asks for it.
+    prepares_renames: bool = false,
     ziggy: Ziggy,
 
     /// The server must stay where it is once it took a message, as its stories do.
@@ -194,13 +207,16 @@ pub const Server = struct {
             const index: u32 = @intCast(position);
             if (!stories.is_open[index]) continue;
             server.request.reset();
-            const story = &stories.stories[index];
-            if (story.watch(stories.io, now)) |failure| {
-                const root = story.place.root;
-                try server.say("can't read the files of '{s}': {t}", .{ root, failure });
-            }
+            try server.look(index, now);
             if (stories.is_due(index, now)) try server.link_story(index);
         }
+    }
+
+    /// Looks for files of an open story that changed on the disk.
+    fn look(server: *Server, index: u32, now: Timestamp) Error!void {
+        const story = &server.stories.stories[index];
+        const failure = story.watch(server.stories.io, now) orelse return;
+        try server.say("can't read the files of '{s}': {t}", .{ story.place.root, failure });
     }
 
     /// How long a `tick` has nothing to do at most, or null while it never has.
@@ -388,15 +404,9 @@ pub const Server = struct {
                     return server.hand_on(id, .@"textDocument/hover", uri, params.position);
                 try server.respond(arena, id, "textDocument/hover", result);
             },
-            .@"textDocument/references" => |*params| {
-                const found = server.refer(params, now) catch |failure| switch (failure) {
-                    error.WriteFailed => |write_failed| return write_failed,
-                    error.TooManyReferences => {
-                        return server.refuse(id, code_request_failed, "too many places to list");
-                    },
-                };
-                try server.respond(arena, id, "textDocument/references", found);
-            },
+            .@"textDocument/references" => |*params| try server.refer(id, params, now),
+            .@"textDocument/prepareRename" => |*params| try server.prepare_rename(id, params, now),
+            .@"textDocument/rename" => |*params| try server.rename(id, params, now),
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
     }
@@ -459,20 +469,18 @@ pub const Server = struct {
     /// Every place that names what is at a place, which only kreate knows.
     fn refer(
         server: *Server,
+        id: Id,
         params: *const types.reference.Params,
         now: Timestamp,
-    ) (Error || error{TooManyReferences})!?[]const types.Location {
+    ) Error!void {
         const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
-            return null;
+            return server.respond_value(id, .null);
         const has_declaration = params.context.includeDeclaration;
         const find = references.find;
-        return find(server, index, slot, params.position, has_declaration) catch |failure| {
-            switch (failure) {
-                error.TooManyReferences => |too_many| return too_many,
-                error.OutOfMemory => try server.say("no memory to find references", .{}),
-            }
-            return null;
-        };
+        const found = find(server, index, slot, params.position, has_declaration) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        const arena = server.request.allocator();
+        try server.respond(arena, id, "textDocument/references", found);
     }
 
     fn hover(
@@ -488,6 +496,52 @@ pub const Server = struct {
             }
             return null;
         };
+    }
+
+    /// The name that a rename would change, or why it would change none.
+    fn prepare_rename(
+        server: *Server,
+        id: Id,
+        params: *const types.prepare_rename.Params,
+        now: Timestamp,
+    ) Error!void {
+        const slot, const index = try server.settled_place_of(params.textDocument.uri, now) orelse
+            return server.respond_value(id, .null);
+        const place: renames.Place = .{ .story = index, .slot = slot, .position = params.position };
+        const prepared = renames.prepare(server, place) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        const name = switch (prepared) {
+            .refusal => |refusal| return server.refuse(id, code_request_failed, refusal),
+            .name => |name| name,
+        };
+        const arena = server.request.allocator();
+        try server.respond(arena, id, "textDocument/prepareRename", .{
+            .prepare_rename_placeholder = .{ .range = name.range, .placeholder = name.spelling },
+        });
+    }
+
+    /// The edit that renames what is at a place, and then what else is to do.
+    fn rename(
+        server: *Server,
+        id: Id,
+        params: *const types.rename.Params,
+        now: Timestamp,
+    ) Error!void {
+        const slot, const index = try server.settled_place_of(params.textDocument.uri, now) orelse
+            return server.refuse(id, code_request_failed, "the file is in no story");
+        const place: renames.Place = .{ .story = index, .slot = slot, .position = params.position };
+        const renamed = renames.rename(server, place, params.newName) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        const edit = switch (renamed) {
+            .refusal => |refusal| return server.refuse(id, code_request_failed, refusal),
+            .edit => |edit| edit,
+        };
+        try server.respond(server.request.allocator(), id, "textDocument/rename", edit.changes);
+        const news = edit.news orelse return;
+        try server.notify("window/showMessage", types.window.ShowMessageParams, .{
+            .type = .Warning,
+            .message = news,
+        });
     }
 
     fn format_script(server: *Server, slot: u32) Error!?[]const types.TextEdit {
@@ -506,6 +560,18 @@ pub const Server = struct {
         if (server.stories.find(&server.documents, slot) == null) try server.touch(slot, now);
         const index = server.stories.find(&server.documents, slot) orelse return null;
         assert(server.stories.use(&server.documents, slot, now) == index);
+        return .{ slot, index };
+    }
+
+    /// As `place_of`, once the story is linked from its files as they are now.
+    fn settled_place_of(
+        server: *Server,
+        uri: []const u8,
+        now: Timestamp,
+    ) Error!?struct { u32, u32 } {
+        const slot, const index = try server.place_of(uri, now) orelse return null;
+        try server.look(index, now);
+        if (server.stories.stories[index].changed_at != null) try server.link_story(index);
         return .{ slot, index };
     }
 
@@ -552,7 +618,7 @@ pub const Server = struct {
                 if (encoding == .@"utf-8") server.encoding = .@"utf-8";
             }
         }
-        server.learn_formats(&params.capabilities);
+        server.learn_editor(&params.capabilities);
         return .{
             .serverInfo = .{ .name = "kreate" },
             .capabilities = .{
@@ -574,14 +640,21 @@ pub const Server = struct {
                 .definitionProvider = .{ .bool = true },
                 .referencesProvider = .{ .bool = true },
                 .documentFormattingProvider = .{ .bool = true },
+                .renameProvider = if (server.prepares_renames)
+                    .{ .rename_options = .{ .prepareProvider = true } }
+                else
+                    .{ .bool = true },
             },
         };
     }
 
-    fn learn_formats(server: *Server, capabilities: *const types.ClientCapabilities) void {
+    fn learn_editor(server: *Server, capabilities: *const types.ClientCapabilities) void {
         const text_document = capabilities.textDocument orelse return;
         if (text_document.hover) |capability| {
             server.takes_markdown = prefers_markdown(capability.contentFormat);
+        }
+        if (text_document.rename) |capability| {
+            server.prepares_renames = capability.prepareSupport orelse false;
         }
         const completion = text_document.completion orelse return;
         const item = completion.completionItem orelse return;

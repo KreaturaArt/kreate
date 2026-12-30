@@ -54,7 +54,7 @@ const start =
     \\  "textDocumentSync":{"openClose":true,"change":1},
     \\  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
     \\  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-    \\  "referencesProvider":true,"documentFormattingProvider":true},
+    \\  "referencesProvider":true,"documentFormattingProvider":true,"renameProvider":true},
     \\  "serverInfo":{"name":"kreate"}}}
     \\
 ;

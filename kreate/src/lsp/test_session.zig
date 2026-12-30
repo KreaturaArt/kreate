@@ -11,6 +11,7 @@ const Server = @import("server.zig").Server;
 const story_mebibytes = limits.story_mebibytes_min;
 /// How far the clock moves between two looks at the disk.
 const step_ms = 25;
+const file_bytes_max = 64 * 1024;
 
 /// A server with its memory, and what it wrote. Its clock is the test's, and it looks at the
 /// disk as the clock says, without the system's file events.
@@ -45,6 +46,29 @@ pub const Session = struct {
 
     pub fn receive(session: *Session, json: []const u8) !void {
         try session.server.receive(json, session.now);
+    }
+
+    /// Opens `story.krt` of a sample in a new session, which links it, and gives its URI.
+    pub fn open_sample(session: *Session, arena: std.mem.Allocator, name: []const u8) ![]const u8 {
+        try session.start();
+        const path = try std.fs.path.join(arena, &.{ "../samples", name, "story.krt" });
+        const folder = std.Io.Dir.cwd();
+        const absolute = try folder.realPathFileAlloc(session.io, path, arena);
+        const uri = try std.fmt.allocPrint(arena, "file://{s}", .{absolute});
+        const text = try folder.readFileAlloc(session.io, path, arena, .limited(file_bytes_max));
+        try session.receive(try std.json.Stringify.valueAlloc(arena, .{
+            .jsonrpc = "2.0",
+            .method = "textDocument/didOpen",
+            .params = .{ .textDocument = .{
+                .uri = uri,
+                .languageId = "kreate",
+                .version = 1,
+                .text = text,
+            } },
+        }, .{}));
+        try session.wait(200);
+        try testing.expect(session.server.stories.stories[0].linked != null);
+        return uri;
     }
 
     /// Lets the time pass, and the server do what waits for it.

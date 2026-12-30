@@ -2709,7 +2709,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    A path made at run time, `@field(grammar, kind)`, names nothing that can be found.
 
-   Rename, symbols and code actions aren't built yet.
+   Symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the
@@ -2718,6 +2718,12 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    what else is to do: what saves made before it drop on load, when the declaration has state
    (§8.1, §8.11), and that the host binds it by name, when the bindings hold it (§11.3.3). Line
    IDs survive, as `kreate lines` sees a move (§10.2.3).
+
+   The server links the story with the new name before it answers, so whatever the link checks
+   refuses a rename: a field that kreate's own schemas have (§3.7), a tag's key that a script
+   uses, or a setting of an event whose area has a variable of that name (§3.6.5), which are
+   renamed by hand. What the link doesn't read stays as it is and is found by its own check: the
+   tests (§11.2), by `kreate test`, and a language's overlays (§10.1.7), by the build.
 9. **Memory.** The server reserves all its memory when it starts and never more: 1 GiB for each
    story that may be open, which holds the import and two links of some 4 MB of script, and one
    share for the messages and for reading a file. Memory that isn't used costs nothing. A story

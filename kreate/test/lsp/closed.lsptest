@@ -15,7 +15,8 @@ file e/story.krt
   "textDocumentSync":{"openClose":true,"change":1},
   "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
   "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
-  "referencesProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+  "referencesProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}
 
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/story.krt",

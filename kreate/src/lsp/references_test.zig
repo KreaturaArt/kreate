@@ -13,9 +13,6 @@ const Reference = references.Reference;
 const Server = @import("server.zig").Server;
 const Target = references.Target;
 
-const samples = "../samples";
-const file_bytes_max = 64 * 1024;
-
 /// A place that names a target, which a look at every word found.
 const Place = struct { target: Target, reference: Reference };
 
@@ -26,25 +23,10 @@ test "the references of a name are the places that have it" {
     const arena = arena_state.allocator();
     var count: u32 = 0;
     for (stories) |name| {
-        const path = try std.fs.path.join(arena, &.{ samples, name, "story.krt" });
-        const absolute = try std.Io.Dir.cwd().realPathFileAlloc(testing.io, path, arena);
-        const limit: std.Io.Limit = .limited(file_bytes_max);
-        const text = try std.Io.Dir.cwd().readFileAlloc(testing.io, path, arena, limit);
         var session: Session = undefined;
         try session.init();
         defer session.deinit();
-        try session.start();
-        try session.receive(try std.json.Stringify.valueAlloc(arena, .{
-            .jsonrpc = "2.0",
-            .method = "textDocument/didOpen",
-            .params = .{ .textDocument = .{
-                .uri = try std.fmt.allocPrint(arena, "file://{s}", .{absolute}),
-                .languageId = "kreate",
-                .version = 1,
-                .text = text,
-            } },
-        }, .{}));
-        try session.wait(200);
+        _ = try session.open_sample(arena, name);
         count += try check_story(&session.server, arena);
     }
     try testing.expect(count > 1000);

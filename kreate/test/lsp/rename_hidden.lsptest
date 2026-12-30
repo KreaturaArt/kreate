@@ -1,0 +1,55 @@
+# A rename that the story links with, but that takes another name's places.
+file story.krt
+| function price(n) = n + 1
+|
+| area road
+|     cue walk again
+|         | {price(1)}
+|         go fair.stall
+|     end cue
+| end area
+file fair/fair.krt
+| function cost(n) = n + 2
+|
+| area stall
+|     cue greet again
+|         | {cost(1)} or {price(1)}
+|         go road
+|     end cue
+| end area
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/fair/fair.krt",
+  "languageId":"kreate","version":1,
+  "text":"function cost(n) = n + 2\n\narea stall\n    cue greet again\n        | {cost(1)} or {price(1)}\n        go road\n    end cue\nend area\n"}}}
+wait 150
+
+# From the folder, `go road` would mean the area itself.
+> {"id":2,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":2,"character":7},"newName":"road"}}
+< {"id":2,"error":{"code":-32803,
+  "message":"with the name 'road' the story doesn't link: fair/fair.krt:3:6: 'road' shadows an area, at story.krt:3:6"}}
+
+# A name of the root's that the folder has, and then one that is free.
+> {"id":3,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":4,"character":27},"newName":"cost"}}
+< {"id":3,"error":{"code":-32803,
+  "message":"with the name 'cost' the story doesn't link: fair/fair.krt:1:10: 'cost' shadows a function, at story.krt:1:10"}}
+> {"id":4,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/fair/fair.krt"},
+  "position":{"line":4,"character":27},"newName":"fee"}}
+< {"id":4,"result":{"changes":{"$root/fair/fair.krt":[{"range":{"start":{"line":4,"character":24},
+  "end":{"line":4,"character":29}},"newText":"fee"}],"$root/story.krt":[{"range":{"start":{"line":0,
+  "character":9},"end":{"line":0,"character":14}},"newText":"fee"},{"range":{"start":{"line":4,
+  "character":11},"end":{"line":4,"character":16}},"newText":"fee"}]}}}
+
+> {"id":5,"method":"shutdown"}
+< {"id":5,"result":null}
+> {"method":"exit"}

@@ -1,0 +1,110 @@
+# Rename over the card game: scripts, documents and schemas change together, open or not.
+story ../samples/cardgame-workflow
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/table/table.krt",
+  "languageId":"kreate","version":1,"text":"$text/table/table.krt"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/cards.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/events.ziggy",
+  "languageId":"ziggy","version":1,"text":"$text/events.ziggy"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/host.krt",
+  "languageId":"kreate","version":1,"text":"$text/host.krt"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/host.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":20,"character":15},"end":{"line":20,"character":20}},
+  "severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine apply"},{"range":{"start":{"line":23,"character":15},
+  "end":{"line":23,"character":28}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine hollis_places"},{"range":{"start":{"line":11,
+  "character":16},"end":{"line":11,"character":20}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function gold"},
+  {"range":{"start":{"line":12,"character":16},"end":{"line":12,"character":23}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function candles"},{"range":{"start":{"line":13,
+  "character":16},"end":{"line":13,"character":26}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function deck_count"},
+  {"range":{"start":{"line":16,"character":16},"end":{"line":16,"character":23}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function affords"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":50,"character":10},"end":{"line":50,"character":16}},
+  "severity":3,"code":"unheard","source":"kreate",
+  "message":"no 'on' line names the character hollis"}]}}
+
+# An area, from its script's path in data: the script isn't open. Saves and the host know it.
+> {"id":2,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/events.ziggy"},
+  "position":{"line":4,"character":11},"newName":"river"}}
+< {"id":2,"result":{"changes":{"$root/events.ziggy":[{"range":{"start":{"line":4,"character":9},
+  "end":{"line":4,"character":14}},"newText":"river"}],
+  "$root/map/map.krt":[{"range":{"start":{"line":49,"character":5},"end":{"line":49,
+  "character":10}},"newText":"river"}]}}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"saves made before this rename drop the history of map.ferry and what is in it; and the host may bind 'ferry' by its name: update it, and run 'kreate bind --zig'"}}
+
+# An item is a key of its map, and what scripts say of it.
+> {"id":3,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":15,"character":21},"newName":"weasel"}}
+< {"id":3,"result":{"changes":{"$root/cards.ziggy":[{"range":{"start":{"line":19,"character":5},
+  "end":{"line":19,"character":10}},"newText":"weasel"}],
+  "$root/table/table.krt":[{"range":{"start":{"line":15,"character":19},"end":{"line":15,
+  "character":24}},"newText":"weasel"}]}}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"saves made before this rename drop the item .stoat where they hold it; and the host may bind 'stoat' by its name: update it, and run 'kreate bind --zig'"}}
+
+# An extern, which the host has a function for.
+> {"id":4,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/host.krt"},
+  "position":{"line":13,"character":21},"newName":"cards_left"}}
+< {"id":4,"result":{"changes":{"$root/host.krt":[{"range":{"start":{"line":13,"character":16},
+  "end":{"line":13,"character":26}},"newText":"cards_left"}],
+  "$root/map/map.krt":[{"range":{"start":{"line":74,"character":50},"end":{"line":74,
+  "character":60}},"newText":"cards_left"},{"range":{"start":{"line":74,"character":87},
+  "end":{"line":74,"character":97}},"newText":"cards_left"}]}}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"the host binds 'deck_count' by its name: update it, and run 'kreate bind --zig'"}}
+
+# What is renamed on the disk, what has no name, and new names that are none.
+> {"id":5,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/events.ziggy"},
+  "position":{"line":4,"character":6},"newName":"river"}}
+< {"id":5,"error":{"code":-32803,"message":"'map' is a folder: rename it on the disk"}}
+> {"id":6,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":12,"character":6},"newName":"river"}}
+< {"id":6,"error":{"code":-32803,"message":"nothing here has a name to change"}}
+> {"id":7,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":15,"character":21},"newName":"cue"}}
+< {"id":7,"error":{"code":-32803,"message":"'cue' is a keyword"}}
+> {"id":8,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":15,"character":21},"newName":"2 weasels"}}
+< {"id":8,"error":{"code":-32803,
+  "message":"a name is letters, digits and '_', and starts with no digit"}}
+
+# A name that is taken; and a field, in its schema, in every entry and in scripts.
+> {"id":9,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/table/table.krt"},
+  "position":{"line":15,"character":21},"newName":"moth"}}
+< {"id":9,"error":{"code":-32803,
+  "message":"with the name 'moth' the story doesn't link: cards.ziggy:20:5: key \"moth\" written twice"}}
+> {"id":10,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":12,"character":12},"newName":"forms"}}
+< {"id":10,"result":{"changes":{"$root/cards.ziggy":[{"range":{"start":{"line":12,"character":9},
+  "end":{"line":12,"character":15}},"newText":"forms"},{"range":{"start":{"line":21,"character":9},
+  "end":{"line":21,"character":15}},"newText":"forms"},{"range":{"start":{"line":30,"character":9},
+  "end":{"line":30,"character":15}},"newText":"forms"},{"range":{"start":{"line":39,"character":9},
+  "end":{"line":39,"character":15}},"newText":"forms"},{"range":{"start":{"line":40,
+  "character":149},"end":{"line":40,"character":155}},"newText":"forms"}],
+  "$root/cards.ziggy-schema":[{"range":{"start":{"line":15,"character":4},"end":{"line":15,
+  "character":10}},"newText":"forms"}],"$root/story.krt":[{"range":{"start":{"line":42,
+  "character":68},"end":{"line":42,"character":74}},"newText":"forms"}]}}}
+< {"method":"window/showMessage","params":{"type":2,
+  "message":"the host may bind 'plural' by its name: update it, and run 'kreate bind --zig'"}}
+
+> {"id":11,"method":"shutdown"}
+< {"id":11,"result":null}
+> {"method":"exit"}

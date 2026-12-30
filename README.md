@@ -12,8 +12,8 @@ the game sends events, and kreate answers with lines, options and barks.
 - **Readable for tools:** every line lexes on its own, blocks close with `end cue`, and the grammar
   decides with at most two tokens of lookahead, never backtracking.
 - **Editor support today:** a language server, `kreate lsp`, with errors as you type, go to
-  definition, find references, hover, completion and formatting, in scripts and in Ziggy data;
-  and a [tree-sitter grammar](tree-sitter-kreate/README.md) with highlighting, folds, indents and
+  definition, find references, rename, hover, completion and formatting, in scripts and in Ziggy
+  data; and a [tree-sitter grammar](tree-sitter-kreate/README.md) with highlighting, folds, indents and
   recovery for half-written files. [editors/](editors/README.md) sets both up in Helix, Neovim
   and Zed.
 - **A Zig runtime** compiles a story into a game with a Zig core, with typed bindings, saves and

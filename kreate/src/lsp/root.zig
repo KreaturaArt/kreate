@@ -32,6 +32,7 @@ test {
     _ = @import("ranges.zig");
     _ = @import("references_test.zig");
     _ = @import("region.zig");
+    _ = @import("renames_test.zig");
     _ = @import("reports.zig");
     _ = @import("server_test.zig");
     _ = @import("text_store.zig");
