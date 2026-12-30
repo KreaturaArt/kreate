@@ -29,7 +29,7 @@
     "owl": .{
         .name = "Owl",
         .plural = ["owl", "owls"],
-        .rules = "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} {@plural(draws): card / cards}.",
+        .rules = "{@style(.keyword): Flier.} Deals {damage} damage, and {against_fliers} times that to another flier.\nSpend it to draw {draws} {@plural(draws): card / cards}.",
         .cost = 2,
         .power = 2,
         .health = 2,
@@ -38,7 +38,7 @@
     "lantern_moth": .{
         .name = "Lantern Moth",
         .plural = ["lantern moth", "lantern moths"],
-        .rules = "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}.",
+        .rules = "{if lit: Its candle burns. / Lights a candle when you play it.}\nWhen it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}.",
         .cost = 1,
         .power = 1,
         .health = 1,

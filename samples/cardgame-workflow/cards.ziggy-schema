@@ -31,6 +31,12 @@ struct Card {
         damage: int,
         /// How many cards the player draws for spending it.
         draws: int,
+        /// How many times its damage it deals to a card that flies, such as 1.5.
+        against_fliers: float,
+        /// Whether the candle the card lights is burning now.
+        lit: bool,
+        /// How many cards of `summons` take its place when it is gone.
+        leaves: int,
         /// kreate: item CardKind
         /// The card that takes its place when it is gone, if one does.
         summons: any,

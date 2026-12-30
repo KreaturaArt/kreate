@@ -9,7 +9,9 @@ expect render cards.stoat.rules(damage = 1) | Deals 1 damage to the card across 
 // A buff raises the damage and an omen the draws: the core's numbers, not cards.ziggy's.
 expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.
 expect render cards.moth.rules(draws = 3) | Flies past the card in its way. Spend it to draw 3 cards.
-expect render cards.owl.rules(damage = 4, draws = 2) | Flies past the card in its way and deals 4 damage. Spend it to draw 2 cards.
+expect render cards.owl.rules(damage = 4, against_fliers = 1.5, draws = 2) | Flier. Deals 4 damage, and 1.5 times that to another flier.\nSpend it to draw 2 cards.
 
-// A card the core gives by its item prints the name in its own entry.
-expect render cards.lantern_moth.rules(summons = .moth) | Lights a candle when you play it. When it burns out, this card takes its place: Moth.
+// The core says whether the card's candle burns, and names a card by its item, which prints
+// counted by the forms of its own entry.
+expect render cards.lantern_moth.rules(lit = false, leaves = 1, summons = .moth) | Lights a candle when you play it.\nWhen it burns out, it leaves 1 moth.
+expect render cards.lantern_moth.rules(lit = true, leaves = 2, summons = .moth) | Its candle burns.\nWhen it burns out, it leaves 2 moths.

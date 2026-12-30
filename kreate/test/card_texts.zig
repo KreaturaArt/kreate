@@ -22,7 +22,7 @@ const Card = struct {
 const Cards = std.EnumArray(CardKind, Card);
 
 /// What changes the numbers of a card while the game runs.
-const Fight = struct { buff: u8 = 0, omens: u8 = 0 };
+const Fight = struct { buff: u8 = 0, omens: u8 = 0, candle_burns: bool = false };
 
 /// The slots of a card's rules text, by the core's rules: the numbers it would play now.
 fn text_slots(card: *const Card, fight: Fight) CardText {
@@ -31,12 +31,18 @@ fn text_slots(card: *const Card, fight: Fight) CardText {
     var slots: CardText = .{
         .damage = @as(i32, card.power) + fight.buff,
         .draws = 0,
+        .against_fliers = 1.5,
+        .lit = fight.candle_burns,
+        .leaves = 0,
         .summons = null,
     };
     switch (card.ability) {
         .none, .burrow => {},
         .flying => slots.draws = @as(i32, 1) + fight.omens,
-        .light_candle => slots.summons = .moth,
+        .light_candle => {
+            slots.leaves = 1 + @as(i32, @intFromBool(fight.omens > 0));
+            slots.summons = .moth;
+        },
     }
     return slots;
 }
@@ -94,19 +100,23 @@ test "§11.1.11: card-game's core shows its cards' rules texts with no story run
     try testing.expectEqualStrings(
         \\Flies past the card in its way. Spend it to draw 1 card.
         \\Deals 1 damage to the card across from it.
-        \\Flies past the card in its way and deals 2 damage. Spend it to draw 1 card.
-        \\Lights a candle when you play it. When it burns out, this card takes its place: Moth.
+        \\Flier. Deals 2 damage, and 1.5 times that to another flier.
+        \\Spend it to draw 1 card.
+        \\Lights a candle when you play it.
+        \\When it burns out, it leaves 1 moth.
         \\
     , shown.written());
 
     // A buff and two omens: the same texts with the numbers of the moment.
     shown.clearRetainingCapacity();
-    try show_deck(&texts, &cards, .{ .buff = 2, .omens = 2 }, &shown.writer);
+    try show_deck(&texts, &cards, .{ .buff = 2, .omens = 2, .candle_burns = true }, &shown.writer);
     try testing.expectEqualStrings(
         \\Flies past the card in its way. Spend it to draw 3 cards.
         \\Deals 3 damage to the card across from it.
-        \\Flies past the card in its way and deals 4 damage. Spend it to draw 3 cards.
-        \\Lights a candle when you play it. When it burns out, this card takes its place: Moth.
+        \\Flier. Deals 4 damage, and 1.5 times that to another flier.
+        \\Spend it to draw 3 cards.
+        \\Its candle burns.
+        \\When it burns out, it leaves 2 moths.
         \\
     , shown.written());
 }
@@ -121,13 +131,15 @@ test "§11.1.11: the same core shows its cards in German, with no story running"
     try texts.set_language(.de, try arena.alignedAlloc(u8, alignment, bytes));
     var shown: std.Io.Writer.Allocating = .init(arena);
     try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
-    const german = "Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.\n" ++
-        "Fügt der Karte gegenüber 3 Schaden zu.\n" ++
-        "Fliegt an der Karte im Weg vorbei und verursacht 4 Schaden. " ++
-        "Opfere sie, um 1 Karte zu ziehen.\n" ++
-        "Zündet beim Ausspielen eine Kerze an. " ++
-        "Brennt sie aus, kommt diese Karte an ihre Stelle: Motte.\n";
-    try testing.expectEqualStrings(german, shown.written());
+    try testing.expectEqualStrings(
+        \\Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.
+        \\Fügt der Karte gegenüber 3 Schaden zu.
+        \\Flieger. Verursacht 4 Schaden, bei einem anderen Flieger 1,5-mal so viel.
+        \\Opfere sie, um 1 Karte zu ziehen.
+        \\Zündet beim Ausspielen eine Kerze an.
+        \\Ist sie abgebrannt, hinterlässt sie 1 Motte.
+        \\
+    , shown.written());
     try texts.set_language(.en, &.{});
     shown.clearRetainingCapacity();
     try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
@@ -149,7 +161,8 @@ test "§10.5: card-game's core plays an event in two languages, in the same stat
     }
     try both[1].set_language(.de);
     var rendered: kreate.Rendered = .{};
-    const slots: CardText = .{ .damage = 1, .draws = 1, .summons = null };
+    const cards = try decode_cards(arena);
+    const slots = text_slots(cards.getPtrConst(.stoat), .{});
     const names = [_][]const u8{ "Stoat", "Hermelin" };
     const rules = [_][]const u8{
         "Deals 1 damage to the card across from it.",
@@ -179,14 +192,30 @@ test "§11.1.11: a card's rules text is the same by its path as by the bindings'
     const texts: cardgame.Texts = try .init(try load_embedded(arena));
     var typed: kreate.Rendered = .{};
     var named: kreate.Rendered = .{};
-    const slots: CardText = .{ .damage = 4, .draws = 1, .summons = .owl };
+    const slots: CardText = .{
+        .damage = 4,
+        .draws = 1,
+        .against_fliers = 1.5,
+        .lit = true,
+        .leaves = 2,
+        .summons = .owl,
+    };
     inline for (comptime std.enums.values(CardKind)) |kind| {
         try texts.render(.cards, kind, .rules, slots, &typed);
         try texts.named.render("cards." ++ @tagName(kind) ++ ".rules", &.{
             .{ .name = "damage", .value = .{ .whole = 4 } },
             .{ .name = "draws", .value = .{ .whole = 1 } },
+            .{ .name = "against_fliers", .value = .{ .decimal = 1.5 } },
+            .{ .name = "lit", .value = .{ .truth = true } },
+            .{ .name = "leaves", .value = .{ .whole = 2 } },
             .{ .name = "summons", .value = .{ .item = "owl" } },
         }, &named);
         try testing.expectEqualStrings(typed.text(), named.text());
     }
+    // The core draws a keyword as its style says.
+    try texts.render(.cards, .owl, .rules, slots, &typed);
+    try testing.expectEqual(1, typed.spans().len);
+    const span = typed.spans()[0];
+    try testing.expectEqualStrings("Flier.", typed.text()[span.start..span.end]);
+    try testing.expectEqualStrings("keyword", span.style);
 }

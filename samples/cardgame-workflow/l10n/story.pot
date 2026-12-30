@@ -75,10 +75,15 @@ msgstr[1] ""
 #. note: The rules text under the card's art, 120 code points at most in every language.
 #. slot damage (int): The damage the card deals now, buffs included.
 #. slot draws (int): How many cards the player draws for spending it.
+#. slot against_fliers (float): How many times its damage it deals to a card that flies, such as 1.5.
+#. slot lit (bool): Whether the candle the card lights is burning now.
+#. slot leaves (int): How many cards of `summons` take its place when it is gone.
 #. slot summons (item of CardKind): The card that takes its place when it is gone, if one does.
 #: cards.ziggy
 msgctxt "FQG6T"
-msgid "Lights a candle when you play it. When it burns out, this card takes its place: {summons.name}."
+msgid ""
+"{if lit: Its candle burns. / Lights a candle when you play it.}\n"
+"When it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}."
 msgstr ""
 
 #. cards › moth · data 1 of 3 · name
@@ -104,6 +109,9 @@ msgstr[1] ""
 #. note: The rules text under the card's art, 120 code points at most in every language.
 #. slot damage (int): The damage the card deals now, buffs included.
 #. slot draws (int): How many cards the player draws for spending it.
+#. slot against_fliers (float): How many times its damage it deals to a card that flies, such as 1.5.
+#. slot lit (bool): Whether the candle the card lights is burning now.
+#. slot leaves (int): How many cards of `summons` take its place when it is gone.
 #. slot summons (item of CardKind): The card that takes its place when it is gone, if one does.
 #. one text for each form of @plural(draws)
 #. fingerprint: bc76844e
@@ -137,13 +145,20 @@ msgstr[1] ""
 #. note: The rules text under the card's art, 120 code points at most in every language.
 #. slot damage (int): The damage the card deals now, buffs included.
 #. slot draws (int): How many cards the player draws for spending it.
+#. slot against_fliers (float): How many times its damage it deals to a card that flies, such as 1.5.
+#. slot lit (bool): Whether the candle the card lights is burning now.
+#. slot leaves (int): How many cards of `summons` take its place when it is gone.
 #. slot summons (item of CardKind): The card that takes its place when it is gone, if one does.
 #. one text for each form of @plural(draws)
-#. fingerprint: 9c3a31e3
+#. fingerprint: 8cdea1f9
 #: cards.ziggy
 msgctxt "19M9G"
-msgid "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} card."
-msgid_plural "Flies past the card in its way and deals {damage} damage. Spend it to draw {draws} cards."
+msgid ""
+"{@style(.keyword): Flier.} Deals {damage} damage, and {against_fliers} times that to another flier.\n"
+"Spend it to draw {draws} card."
+msgid_plural ""
+"{@style(.keyword): Flier.} Deals {damage} damage, and {against_fliers} times that to another flier.\n"
+"Spend it to draw {draws} cards."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -170,6 +185,9 @@ msgstr[1] ""
 #. note: The rules text under the card's art, 120 code points at most in every language.
 #. slot damage (int): The damage the card deals now, buffs included.
 #. slot draws (int): How many cards the player draws for spending it.
+#. slot against_fliers (float): How many times its damage it deals to a card that flies, such as 1.5.
+#. slot lit (bool): Whether the candle the card lights is burning now.
+#. slot leaves (int): How many cards of `summons` take its place when it is gone.
 #. slot summons (item of CardKind): The card that takes its place when it is gone, if one does.
 #: cards.ziggy
 msgctxt "A9V1G"

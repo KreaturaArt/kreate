@@ -51,8 +51,9 @@ expect ended
 // The rules texts under the cards' art, as cards.krtest has them in English.
 expect render cards.moth.rules(draws = 1) | Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.
 expect render cards.stoat.rules(damage = 3) | Fügt der Karte gegenüber 3 Schaden zu.
-expect render cards.owl.rules(damage = 4, draws = 2) | Fliegt an der Karte im Weg vorbei und verursacht 4 Schaden. Opfere sie, um 2 Karten zu ziehen.
-expect render cards.lantern_moth.rules(summons = .moth) | Zündet beim Ausspielen eine Kerze an. Brennt sie aus, kommt diese Karte an ihre Stelle: Motte.
+expect render cards.owl.rules(damage = 4, against_fliers = 1.5, draws = 2) | Flieger. Verursacht 4 Schaden, bei einem anderen Flieger 1,5-mal so viel.\nOpfere sie, um 2 Karten zu ziehen.
+expect render cards.lantern_moth.rules(lit = false, leaves = 1, summons = .moth) | Zündet beim Ausspielen eine Kerze an.\nIst sie abgebrannt, hinterlässt sie 1 Motte.
+expect render cards.lantern_moth.rules(lit = true, leaves = 2, summons = .moth) | Ihre Kerze brennt.\nIst sie abgebrannt, hinterlässt sie 2 Motten.
 
 // The language may change between two texts.
 language en
