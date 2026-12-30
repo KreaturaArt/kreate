@@ -89,7 +89,7 @@ game/
    an error (§11.4.1).
 5. Every editor runs kreate's language server. It serves `.krt`, `.ziggy` and
    `.ziggy-schema` files and forwards plain Ziggy requests to Ziggy's own server
-   (§3.6.10).
+   (§11.5).
 
 ## 4. The Zig side
 

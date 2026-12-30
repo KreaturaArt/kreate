@@ -90,7 +90,7 @@ of Ziggy, which is MIT licensed.
   grammar and schema rule. For example, stock Ziggy rejects a plain `//` comment in a schema and
   accepts a nested type that nothing uses.
 - The `ziggy` binary that tree-sitter-kreate's `check-data` runs is this version.
-- kreate's language server forwards plain Ziggy requests to this one (§3.6.10).
+- kreate's language server forwards plain Ziggy requests to this one (§11.5).
 
 ## fino
 

@@ -27,7 +27,7 @@ Normative wording: **must** and **error** are requirements on scripts and implem
 8. [Runtime model](#8-runtime-model)
 9. [Output](#9-output)
 10. [Translation](#10-translation)
-11. [Host interface and story tests](#11-host-interface-and-story-tests)
+11. [Host interface, story tests and tools](#11-host-interface-story-tests-and-tools)
 12. [The Godot plugin](#12-the-godot-plugin)
 13. [Limits and errors](#13-limits-and-errors)
 14. [Grammar](#14-grammar)
@@ -655,16 +655,10 @@ an item reads its own entry (rule 2).
    §11.1.9), made by `kreate lines --mod DIR` (§10.2.8); without one, a marked field whose
    replacement text differs from the shipped one prints untranslated. Catalogs of a replacement
    aren't built yet (§20.58).
-10. **Editors.** kreate's language server serves `.ziggy` and `.ziggy-schema` files as well
-    as `.krt` files, and forwards plain Ziggy requests (formatting, schema completion) to
-    Ziggy's own server, so an editor runs one server per story. It completes the kind after
-    `/// kreate: `, offering only the kinds that fit the field, union or root below, and
-    reports the errors of rule 3 as they are typed. It completes and goes to the path in a
-    `kreate: area` or `kreate: character` string and the item in a `kreate: item` field;
-    hovering an item, in any file, shows its entry's data; find references and rename work
-    across `.krt` and `.ziggy` files (renaming `.moth` renames the key `"moth"`). In a text
-    template it completes the slots after `{` and reports the errors of rule 11. The linker
-    reports the same errors, so a story is checked without it.
+10. **Editors.** kreate's language server (§11.5) serves `.ziggy` and `.ziggy-schema` files as
+    well as `.krt` files. It reports the errors of rules 3 and 11 as they are typed, and completes,
+    finds and renames what the markers name. The linker reports the same errors, so a story
+    is checked without it.
 11. **Text templates.** A field marked `kreate: template NAME` holds a **text template**: text
     the reader sees, with **slots** the host fills each time it shows the text, such as a
     card's rules text with the damage the card deals now. `NAME` is a struct of the same
@@ -784,9 +778,8 @@ another type or marker, is a link error (§13.2.8). The lock file's schema is wr
    field's type, inline logic worked out (§9.4.5). A `bytes` field marked `kreate: text`
    is translated (§10.1.4). Without it, tags are free text.
 4. **The lock file** is written by `kreate lines` and never edited by hand (§10.2).
-5. **Editors.** With a cast, the language server completes a speaker's tones after `(`; with a tag
-   schema, it completes tag keys after `#` and a union's cases after the key. It reports the link
-   errors of rules 2 and 3 as they are typed (§3.6.10).
+5. **Editors.** The language server (§11.5) reports the link errors of rules 2 and 3 as they are
+   typed, and completes tones and tags.
 
 ---
 
@@ -2222,7 +2215,7 @@ A story goes the same way in every language, with the same state after each step
 
 ---
 
-## 11. Host interface and story tests
+## 11. Host interface, story tests and tools
 
 ### 11.1 The interface
 
@@ -2601,6 +2594,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate fmt [FILES\|DIR] [--check] [--stdin]` | writes kreate files in the one layout of §2.7 and names those it changed: the files given, or every `.krt` and `.kreate` file of the folder, without an argument the current one; `--check` writes nothing, names the files that would change and fails if there is one; `--stdin` formats standard input to standard output, for editors. A file with a syntax error is reported as `kreate check` reports it and stays as it is, and the others are formatted. Ziggy files are `ziggy fmt`'s |
+   | `kreate lsp [--story-memory MIB]` | the language server, for editors (§11.5), over standard input and output |
    | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
@@ -2644,6 +2638,74 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    then says to have it run `kreate lines`. Hooks that git's `core.hooksPath` keeps outside the
    repository are left alone, since other repositories run them too, and a story in no repository
    gets no hook. Git shares no hooks, so each clone needs its own `kreate init`.
+
+### 11.5 The language server
+
+`kreate lsp` speaks the Language Server Protocol over standard input and output, and logs to
+standard error. It knows a story as the linker knows it and reports what `kreate check` reports
+(§11.4.1), so a story is checked without it too.
+
+1. **Files.** It serves `.krt`, `.kreate`, `.ziggy` and `.ziggy-schema` files, so an editor runs
+   one server per story. What is Ziggy's own it asks Ziggy's server (rule 6).
+2. **Stories.** A file belongs to the story of the nearest folder above it that holds a
+   `story.krt`, at most 8 folders up; a script without one is a single-file story (§3.1), and so
+   are the Ziggy files beside it. Several stories may be open at once (§13.1): one more closes
+   the one used longest ago, which is read again when one of its files is touched.
+3. **Open files.** An open file's text is the editor's, saved or not. The story's other files are
+   read from the disk, and read again when they change there, as `kreate watch` reads them. Closing
+   a file goes back to the one on the disk.
+4. **When it works.** Every change reads the changed file again at once, so its syntax errors show
+   as they are typed. The story is linked once no change has come for 150 ms. While it doesn't link,
+   the last story that did answers the requests below; what an edit has moved since is found at its
+   new place, or not at all.
+5. **Diagnostics** come for every file of the story, open or not, each file's as one list, and an
+   empty list once they are fixed: the errors of §13.2 as errors, among them those of the markers
+   (§3.6.3), of text templates (§3.6.11) and of the tool files (§3.7), and the information list
+   (§12.5.2) as information. One with a second place, such as the declaration a name should be,
+   names it.
+6. **Ziggy.** Requests that need no story go to Ziggy's own server, `ziggy lsp`, which kreate's
+   runs for the editor: formatting, a schema's fields, and the errors of Ziggy's syntax and of a
+   document against its schema. Both servers' answers come as one, with no error twice. Without
+   `ziggy` on the PATH the server says so once and goes on with its own.
+7. **Requests.**
+
+   | Request | Where | Gives |
+   |---|---|---|
+   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field; the NAME of a marker | the declaration, item, key, value or schema field |
+   | hover | a declaration or a reference to one | its kind and full path, and by its kind the type and starting value, the parameters, the tones or the title |
+   | | an `on` line | the areas it may answer with, in their order (§8.7) |
+   | | an item, in any file | its entry's data (§3.6.5) |
+   | | a field, in a document or schema | the schema's `///` lines, and what its marker means |
+   | | a text template's slot | its type |
+   | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
+   | completion | a path in a script, after `.` | the names that may stand there |
+   | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |
+   | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
+   | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3) |
+   | | a `kreate: area` or `kreate: character` string, a `kreate: item` field | the paths, the items |
+   | | after `{` in a text template | its slots |
+   | find references | as go to definition | every place that names it, in scripts and in data |
+   | rename | as go to definition | rule 8 |
+   | document symbols | a script, or a keyed map's document | its declarations as a tree, even of a story that doesn't link; the map's keys |
+   | workspace symbols | the open stories | the declarations whose name or path matches |
+   | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
+   | | a note of the information list | the place to look at |
+
+   Completion, find references, rename, symbols and code actions aren't built yet.
+8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
+   files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
+   refused when the new name is a keyword or no identifier, when it is taken where the
+   declaration lives, when any reference would then mean something else, and while the story
+   doesn't link. Files and folders are renamed on the disk. After a rename the server says
+   what else is to do: what saves made before it drop on load, when the declaration has state
+   (§8.1, §8.11), and that the host binds it by name, when the bindings hold it (§11.3.3). Line
+   IDs survive, as `kreate lines` sees a move (§10.2.3).
+9. **Memory.** The server reserves all its memory when it starts and never more: 1 GiB for each
+   story that may be open, which holds the import and two links of some 4 MB of script, and one
+   share for the messages and for reading a file. Memory that isn't used costs nothing. A story that needs
+   more isn't linked: the server says so once, and its files still get their syntax errors.
+   `--story-memory MIB` gives the stories more, or less. A message that is too long is refused, and
+   the server goes on.
 
 ---
 
@@ -2801,6 +2863,7 @@ error, at compile or link time where it can be known.
 | Folders per `@reset`; settings per event | 16; 16 |
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
+| Language server (§11.5): open stories; a message; a hover's text; workspace symbols per search | 4; 8 MiB; 4 KiB; 256 |
 
 ### 13.2 Compile and link errors
 
@@ -3593,7 +3656,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     function is optional, and a missing one runs its fallback (§11.3.3); hot reload and a
     console for Zig dev builds (§11.3.7–8); the command line with `check`, `build --strict`,
     `play`, `watch` and the `build.zig` step (§11.4); `@field` is proven over keyed maps
-    (§3.6.2); kreate's language server serves Ziggy files (§3.6.10). Ziggy schema import,
+    (§3.6.2); kreate's language server serves Ziggy files (§11.5). Ziggy schema import,
     doc comments on later top-level declarations and `?any` are to be proposed upstream
     ([ziggy-proposals.md](ziggy-proposals.md)); until they land, identical redeclaration and
     nested types stay.
@@ -3724,6 +3787,17 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     other block, where most samples had them flush with the area: the rule then has no exception.
     Where nothing was said it does as `zig fmt` does: a break after a comma or an operator is the
     writer's, and a block neither starts nor ends with a blank line.
+65. Decided on 2026-12-29 by the maintainer, after reading Ziggy's own language server: kreate has
+    a language server, `kreate lsp` (§11.5), built on zigtools' lsp-kit, that serves a story's
+    scripts and Ziggy files alike and asks `ziggy lsp` for what is Ziggy's. It reports for the whole story,
+    150 ms after the last change, and watches the disk; an open file wins over the disk. At most 4
+    stories are open. Beyond what Ziggy's server does it finds symbols and offers fixes, and a
+    rename may touch a name the host binds: it says so, as it says what saves drop. The
+    memory is fixed at the start. On 2026-12-30 the maintainer set it at 1 GiB per story: a story at
+    the limits of §13.1 would need hundreds of gigabytes, which no system grants. Where nothing was
+    said: positions are UTF-8 when the editor offers it, else UTF-16, and a change sends the
+    whole file, both as in Ziggy's server; there are no semantic tokens, since tree-sitter-kreate
+    highlights.
 
 ---
 
@@ -3772,4 +3846,4 @@ needed to read this spec.
   from effects; the maintainer chose text templates (decision 61).
 - Tools for editors, 2026-12-29: Ziggy's language server was read as the model for kreate's, and
   brought the formatter first, so that the server's tests are written against formatted samples
-  (decision 64).
+  (decision 64). The server's contract followed on 2026-12-30 (§11.5, decision 65).
