@@ -1,6 +1,7 @@
 //! kreate's markers (spec §3.6.3): a doc comment's first line, exactly `/// kreate: KIND`,
-//! `/// kreate: text N` or `plural N`, `/// kreate: enum NAME` or `item NAME`. `read_line`
-//! reads one line; `check` checks where each marker stands once names are resolved.
+//! `/// kreate: text N` or `plural N`, `/// kreate: enum NAME` or `item NAME`, or
+//! `/// kreate: template NAME` or `template NAME N`. `read_line` reads one line; `check` checks
+//! where each marker stands once names are resolved.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -21,10 +22,13 @@ pub const LineError = error{
 pub fn message(err: LineError) []const u8 {
     return switch (err) {
         error.UnknownKind => "unknown marker kind: the kinds are text, area, character, " ++
-            "plural, enum and item",
-        error.Malformed => "a marker is exactly '/// kreate: KIND', with one argument at most",
-        error.ArgumentNotTaken => "only text and plural take a limit, and enum and item a name",
-        error.NameMissing => "'kreate: item' needs the enum's name",
+            "plural, enum, item and template",
+        error.Malformed => "a marker is exactly '/// kreate: KIND', with one argument at most, " ++
+            "or 'template NAME LIMIT'",
+        error.ArgumentNotTaken => "only text, plural and template take a limit, and enum, item " ++
+            "and template a name",
+        error.NameMissing => "'kreate: item' needs an enum's name, and 'kreate: template' a " ++
+            "struct's",
         error.NearMiss => "this doc line comes close to a marker: write '/// kreate: KIND'",
     };
 }
@@ -45,17 +49,23 @@ pub fn read_line(line: []const u8, offset: u32) LineError!?Marker {
     var words = std.mem.splitScalar(u8, std.mem.trimEnd(u8, rest[1..], " \r"), ' ');
     const kind_word = words.first();
     const argument = words.next();
+    const limit_word = words.next();
     if (words.next() != null) return error.Malformed;
     if (argument) |word| {
         if (word.len == 0) return error.Malformed;
     }
     const kind = std.meta.stringToEnum(MarkerKind, kind_word) orelse return error.UnknownKind;
+    if (limit_word != null and kind != .template) return error.Malformed;
     if (kind == .none) return error.UnknownKind;
     var marker: Marker = .{ .kind = kind, .start = offset };
     switch (kind) {
         .text, .plural => if (argument) |word| {
-            marker.limit = std.fmt.parseInt(u32, word, 10) catch return error.Malformed;
-            if (marker.limit == 0) return error.Malformed;
+            marker.limit = try read_limit(word);
+        },
+        .template => {
+            marker.name = argument orelse return error.NameMissing;
+            if (!is_identifier(marker.name)) return error.Malformed;
+            if (limit_word) |word| marker.limit = try read_limit(word);
         },
         .@"enum", .item => if (argument) |word| {
             if (!is_identifier(word)) return error.Malformed;
@@ -65,6 +75,11 @@ pub fn read_line(line: []const u8, offset: u32) LineError!?Marker {
         .none => unreachable,
     }
     return marker;
+}
+
+fn read_limit(word: []const u8) LineError!u32 {
+    const limit = std.fmt.parseInt(u32, word, 10) catch return error.Malformed;
+    return if (limit == 0) error.Malformed else limit;
 }
 
 /// A first word close to `kreate` without being a marker: `kraete:`, `kreate text`.
@@ -198,7 +213,7 @@ const Checker = struct {
         const element = if (found.tag == .slice) types[found.child] else found;
         const is_root = comptime std.mem.eql(u8, place, "the root");
         const fits = (!is_root or found.tag == .map) and switch (marker.kind) {
-            .text => found.tag == .bytes,
+            .text, .template => found.tag == .bytes,
             .area, .character => found.tag == .bytes or found.tag == .map,
             .plural => found.tag == .slice and element.tag == .bytes and !element.optional,
             .@"enum" => found.tag == .map and marker.name.len > 0,
@@ -229,6 +244,20 @@ test "read_line reads markers and refuses broken ones" {
     try std.testing.expectEqual(@as(u32, 16), text.limit);
     const item = (try read_line("/// kreate: item CardKind", 0)).?;
     try std.testing.expectEqualStrings("CardKind", item.name);
+    const template = (try read_line("/// kreate: template CardText 80", 0)).?;
+    try std.testing.expectEqual(MarkerKind.template, template.kind);
+    try std.testing.expectEqualStrings("CardText", template.name);
+    try std.testing.expectEqual(80, template.limit);
+    const unlimited = (try read_line("/// kreate: template CardText", 0)).?;
+    try std.testing.expectEqual(0, unlimited.limit);
+    try std.testing.expectError(error.NameMissing, read_line("/// kreate: template", 0));
+    for ([_][]const u8{ "80", "CardText 0", "CardText x", "CardText 8 0", "CardText  8" }) |bad| {
+        var buffer: [64]u8 = undefined;
+        const line = try std.fmt.bufPrint(&buffer, "/// kreate: template {s}", .{bad});
+        try std.testing.expectError(error.Malformed, read_line(line, 0));
+    }
+    try std.testing.expectError(error.UnknownKind, read_line("/// kreate: tempalte T", 0));
+    try std.testing.expectError(error.Malformed, read_line("/// kreate: item A 3", 0));
     try std.testing.expectEqual(@as(?Marker, null), try read_line("/// The name on the card.", 0));
     try std.testing.expectEqual(@as(?Marker, null), try read_line("/// Create a card.", 0));
     try std.testing.expectError(error.NearMiss, read_line("/// kraete: text", 0));

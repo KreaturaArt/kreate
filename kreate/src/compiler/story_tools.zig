@@ -502,6 +502,12 @@ fn check_template(
         report_root(checking, path, &expected);
         return false;
     }
+    for (schema.members) |member| {
+        if (member.marker.kind != .template) continue;
+        const place = story_data.place_of(schema.source, member.marker.start);
+        const message = "a text template stands in a data file, not in a tool file";
+        checking.sink.add(path, .tool, place, message);
+    }
     var stack: [pairs_max]Pair = undefined;
     stack[0] = .{ .template = expected.root_type, .schema = schema.root_type, .field = none };
     var count: u32 = 1;

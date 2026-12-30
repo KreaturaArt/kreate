@@ -20,7 +20,10 @@ const cards_schema =
     \\    /// kreate: character
     \\    voice: ?bytes,
     \\    rarity: Rarity,
+    \\    /// kreate: template Slots
+    \\    rules: ?bytes,
     \\
+    \\    struct Slots { damage: int }
     \\    union Rarity { common, rare }
     \\}
 ;
@@ -100,12 +103,16 @@ test "what a path can't reach: any, a path for the host, an unmarked union's cas
         \\var b = cards.moth.voice
         \\var c = cards.moth.rarity
         \\var d = cards.moth.rarity.x
+        \\var e = cards.moth.rules
+        \\function rules(kind: .CardKind) = kind.rules
         \\
     ),
         \\story.krt:1:9: 'payload' is 'any', which only 'kreate: item' makes readable
         \\story.krt:2:9: 'voice' is a path for the host, not a value
         \\story.krt:3:9: 'rarity' is a case of an unmarked union, not a value
         \\story.krt:4:9: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:5:9: 'rules' is a text template, which the host renders, not a value
+        \\story.krt:6:35: 'rules' is a text template, which the host renders, not a value
         \\
     );
 }

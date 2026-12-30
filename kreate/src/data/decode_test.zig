@@ -116,6 +116,26 @@ test "a core's own types: subset, defaults, narrower integers, recursive unions"
     try testing.expectEqual(Op.discard_all, repeat.ops[1]);
 }
 
+test "§3.6.11: a text template decodes as its text" {
+    const Rules = struct { rules: []const u8, more: ?[]const u8 };
+    var fixture: Fixture = .{};
+    const decoded = try fixture.run(Rules,
+        \\$ = Card
+        \\struct Card {
+        \\    /// kreate: template Slots 8
+        \\    rules: bytes,
+        \\    /// kreate: template Slots
+        \\    more: ?bytes,
+        \\
+        \\    struct Slots { damage: int }
+        \\}
+    ,
+        \\.rules = "Deal {damage} damage."
+    );
+    try testing.expectEqualStrings("Deal {damage} damage.", decoded.rules);
+    try testing.expectEqual(null, decoded.more);
+}
+
 const keyed_schema =
     \\/// kreate: enum CardKind
     \\$ = {:}Card

@@ -40,7 +40,10 @@ const schema =
     \\    kinds: ?[]any,
     \\    /// kreate: area
     \\    spot: ?bytes,
+    \\    /// kreate: template Slots
+    \\    rules: ?bytes,
     \\
+    \\    struct Slots { damage: int }
     \\    struct Payload {
     \\        loose: any,
     \\        rarity: Rarity,
@@ -69,6 +72,7 @@ const shipped =
     \\            .payload = .{ .loose = 1, .rarity = .rare },
     \\            .kinds = [.stone, .beast],
     \\            .spot = "shop",
+    \\            .rules = "Deal {damage} damage.",
     \\        },
     \\        "owl": .{
     \\            .name = "Owl",
@@ -234,8 +238,11 @@ test "§11.1.9: data by path, as it ships and replaced" {
                      .{ "game.cards.moth.spot", "\"shop\"" },
         .{ "game.cards.owl.spot", "null" },            .{ "game.cards.moth.payload.loose", "null" },
         .{ "game.cards.moth.payload.rarity", "null" },
+        // The host renders a text template, and doesn't read it.
+        .{ "game.cards.moth.rules", "error TextTemplate" },
+        .{ "game.cards.owl.rules", "null" },
         // A list of items is their set.
-        .{ "game.cards.moth.kinds", "[beast, stone]" },
+                  .{ "game.cards.moth.kinds", "[beast, stone]" },
         .{ "game.cards.owl.kinds", "[]" },
         // An item steps to its entry.
                     .{ "game.first", "[moth]" },

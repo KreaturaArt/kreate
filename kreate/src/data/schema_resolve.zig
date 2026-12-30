@@ -31,6 +31,26 @@ pub fn check(
     try resolver.check_finite();
 }
 
+/// The declaration named `name` seen from `scope`: its own declarations, then each outer
+/// scope's, then the top level's.
+pub fn lookup(schema: *const Schema, name: []const u8, scope: u32) ?u32 {
+    assert(name.len > 0);
+    var current = scope;
+    var depth: u32 = 0;
+    while (depth <= limits.parser_nesting_max) : (depth += 1) {
+        for (schema.declarations, 0..) |declaration, index| {
+            if (declaration.parent == current and
+                std.mem.eql(u8, schema.declaration_name(@intCast(index)), name))
+            {
+                return @intCast(index);
+            }
+        }
+        if (current == none) return null;
+        current = schema.declarations[current].parent;
+    }
+    unreachable;
+}
+
 const Resolver = struct {
     schema: *const Schema,
     buffers: Buffers,
@@ -63,7 +83,7 @@ const Resolver = struct {
             }
             if (declaration.parent != none) {
                 const outer = schema.declarations[declaration.parent].parent;
-                if (resolver.lookup(name, outer) != null) {
+                if (lookup(schema, name, outer) != null) {
                     return resolver.fail(
                         declaration.name_start,
                         "type name collides with one in an outer scope",
@@ -74,32 +94,12 @@ const Resolver = struct {
         }
     }
 
-    /// The declaration named `name` seen from `scope`: its own declarations, then each outer
-    /// scope's, then the top level's.
-    fn lookup(resolver: *const Resolver, name: []const u8, scope: u32) ?u32 {
-        const schema = resolver.schema;
-        var current = scope;
-        var depth: u32 = 0;
-        while (depth <= limits.parser_nesting_max) : (depth += 1) {
-            for (schema.declarations, 0..) |declaration, index| {
-                if (declaration.parent == current and
-                    std.mem.eql(u8, schema.declaration_name(@intCast(index)), name))
-                {
-                    return @intCast(index);
-                }
-            }
-            if (current == none) return null;
-            current = schema.declarations[current].parent;
-        }
-        unreachable;
-    }
-
     fn resolve_names(resolver: *const Resolver) error{SchemaInvalid}!void {
         const schema = resolver.schema;
         for (resolver.buffers.types[0..schema.types.len]) |*type_expression| {
             if (type_expression.tag != .named) continue;
             const name = schema.source[type_expression.start..type_expression.end];
-            const found = resolver.lookup(name, type_expression.scope) orelse
+            const found = lookup(schema, name, type_expression.scope) orelse
                 return resolver.fail(type_expression.start, "undeclared identifier '{s}'", .{name});
             assert(found < schema.declarations.len);
             type_expression.child = found;

@@ -479,6 +479,25 @@ fn check_schema_items(state: *State, file_index: u32, has_document: bool) void {
     ) catch return;
     for (schema.members) |member| check_marker(state, file, member.marker);
     check_marker(state, file, schema.root_marker);
+    for (schema.declarations, 0..) |declaration, index| {
+        if (!declaration.holds_slots) continue;
+        for (schema.members_of(@intCast(index))) |slot| check_slot(state, file, slot.marker);
+    }
+}
+
+/// A text template steps from an item slot into the item's entry (§3.6.11), so the slot's enum
+/// is a keyed map's.
+fn check_slot(state: *State, file: File, marker: schema_module.Marker) void {
+    if (marker.kind != .item) return;
+    // One that names no enum is told by `check_marker`.
+    const found = find_enum(state, marker.name) orelse return;
+    if (state.buffers.declarations[found].origin == .data_map) return;
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    writer.writeAll("a slot's item has an entry, but ") catch unreachable;
+    unit_names.write_quoted(&writer, "", marker.name) catch unreachable;
+    writer.writeAll(" is no keyed map's enum") catch unreachable;
+    state.sink.add(file.path, .data, place_of(file.bytes, marker.start), writer.buffered());
 }
 
 fn check_marker(state: *State, file: File, marker: schema_module.Marker) void {

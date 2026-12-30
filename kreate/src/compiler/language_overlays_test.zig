@@ -38,6 +38,9 @@ const story = [_]Entry{
     .{ .path = "signs.ziggy-schema", .bytes = "$ = Signs\nstruct Signs {\n" ++
         "    /// kreate: text\n    gate: bytes,\n}\n" },
     .{ .path = "signs.ziggy", .bytes = ".gate = \"Gate\"\n" },
+    .{ .path = "rules.ziggy-schema", .bytes = "$ = Rules\nstruct Rules {\n" ++
+        "    /// kreate: template Slots\n    gate: bytes,\n    struct Slots { left: int }\n}\n" },
+    .{ .path = "rules.ziggy", .bytes = ".gate = \"Gate\"\n" },
     .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"en\", \"de\", \"de_AT\"] }\n" },
     .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
 };
@@ -151,6 +154,7 @@ test "each rule that a language's data file may break is told at its place" {
         // A tool file is no data file.
         .{ .path = "l10n/de/story.ziggy", .bytes = ".{}\n" },
         .{ .path = "l10n/de/signs.ziggy", .bytes = ".gate = \"Tor\"\n" },
+        .{ .path = "l10n/de/rules.ziggy", .bytes = ".gate = \"Tor\"\n" },
         .{ .path = nouns, .bytes = "[]" },
         .{ .path = nouns, .bytes = "{\n    \"lamp\": .{ .the = 3 },\n}\n" },
         .{ .path = nouns, .bytes = "{\n    \"lamp\": .{\n        .die = \"\" },\n}\n" },
@@ -177,6 +181,7 @@ test "each rule that a language's data file may break is told at its place" {
         \\l10n/de/nouns.ziggy:1:1: the story has no data file 'nouns.ziggy' for it to stand over
         \\l10n/de/story.ziggy:1:1: the story has no data file 'story.ziggy' for it to stand over
         \\l10n/de/signs.ziggy:1:1: 'signs.ziggy' is the catalog's to translate: keep grammar apart
+        \\l10n/de/rules.ziggy:1:1: 'rules.ziggy' is the catalog's to translate: keep grammar apart
         \\l10n/de/table/nouns.ziggy:1:1: expected a map, found an array
         \\l10n/de/table/nouns.ziggy:2:23: expected a string, found an int
         \\l10n/de/table/nouns.ziggy:3:16: Noun has no field 'die'

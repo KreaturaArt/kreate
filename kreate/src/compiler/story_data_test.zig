@@ -161,6 +161,70 @@ test "an item value is an item of its enum, and an item marker names an enum" {
     );
 }
 
+test "§13.2.7: a text template's item slot is an item of a keyed map's enum" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "cards.ziggy", .bytes = "{ \"moth\": .{ .rules = \"Hello.\" } }\n" },
+        .{ .path = "cards.ziggy-schema", .bytes =
+        \\/// kreate: enum CardKind
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    /// kreate: template Slots 80
+        \\    rules: bytes,
+        \\
+        \\    struct Slots {
+        \\        /// kreate: item CardKind
+        \\        summons: any,
+        \\        /// kreate: item Moment
+        \\        when: any,
+        \\        /// kreate: item Nothing
+        \\        other: any,
+        \\    }
+        \\}
+        },
+        .{ .path = "game.ziggy-schema", .bytes = game_schema },
+    },
+        \\cards.ziggy-schema:13:9: 'Nothing' names no enum
+        \\cards.ziggy-schema:11:9: a slot's item has an entry, but 'Moment' is no keyed map's enum
+        \\
+    );
+}
+
+test "§13.2.7: a text template's marker, and a slot, that break a rule" {
+    const cases = [_][]const u8{
+        "/// kreate: template\n    rules: bytes,\n    struct Slots { left: int }",
+        "/// kreate: template Slots 8x\n    rules: bytes,\n    struct Slots { left: int }",
+        "/// kreate: template Slots\n    rules: int,\n    struct Slots { left: int }",
+        "/// kreate: template Slot\n    rules: bytes,\n    struct Slots { left: int }",
+        "/// kreate: template Slots\n    rules: bytes,\n    struct Slots { left: []int }",
+        "/// kreate template Slots\n    rules: bytes,\n    struct Slots { left: int }",
+    };
+    const expected = [_][]const u8{
+        "2:5: 'kreate: item' needs an enum's name, and 'kreate: template' a struct's",
+        "2:5: a marker is exactly '/// kreate: KIND', with one argument at most, or " ++
+            "'template NAME LIMIT'",
+        "2:5: 'kreate: template' can't stand on this field",
+        "2:5: 'Slot' names no struct declared in the root struct or around this field",
+        "4:20: the slot 'left' is a bool, int, float or bytes without a marker, or an any " ++
+            "marked 'kreate: item'",
+        "2:5: this doc line comes close to a marker: write '/// kreate: KIND'",
+    };
+    for (cases, expected) |case, message| {
+        var schema: [256]u8 = undefined;
+        var told: [256]u8 = undefined;
+        try expect_diagnostics(&.{
+            .{ .path = "story.krt", .bytes = "" },
+            .{ .path = "card.ziggy", .bytes = ".rules = \"Hello.\"\n" },
+            .{ .path = "card.ziggy-schema", .bytes = try std.fmt.bufPrint(
+                &schema,
+                "$ = Card struct Card {{\n    {s}\n}}\n",
+                .{case},
+            ) },
+        }, try std.fmt.bufPrint(&told, "card.ziggy-schema:{s}\n", .{message}));
+    }
+}
+
 test "the tool files' schemas are no enum schemas" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes = "" },

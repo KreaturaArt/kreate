@@ -67,6 +67,8 @@ pub const line_token_bytes_max: u32 = 1024;
 pub const tags_per_line_max: u32 = 8;
 /// Text value length, in bytes (§6.3).
 pub const text_value_bytes_max: u32 = 1024;
+/// Slots per text template (§3.6.11).
+pub const text_template_slots_max: u32 = 32;
 /// Picks per story (§8.2).
 pub const picks_per_story_max: u32 = (1 << 31) - 1;
 /// Data files per story (§3.6).

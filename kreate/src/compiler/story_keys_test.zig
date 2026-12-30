@@ -20,6 +20,10 @@ const cards_schema =
     \\    spot: ?bytes,
     \\    /// kreate: item CardKind
     \\    eats: []any,
+    \\    /// kreate: template Slots
+    \\    rules: ?bytes,
+    \\
+    \\    struct Slots { damage: int }
     \\
     \\    union Rarity { common, rare }
     \\}
@@ -97,6 +101,7 @@ test "a literal key that reaches what is no value" {
         \\var b = @field(cards, .moth, "spot")
         \\var c = @field(cards.moth, "rarity")
         \\var d = @field(cards.moth, "rarity", "x")
+        \\var e = @field(cards.moth, "rules")
         \\function maybe(key: text) = @field(cards.moth, key)
         \\
     ),
@@ -104,6 +109,7 @@ test "a literal key that reaches what is no value" {
         \\story.krt:2:16: 'spot' is a path for the host, not a value
         \\story.krt:3:16: 'rarity' is a case of an unmarked union, not a value
         \\story.krt:4:16: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:5:16: 'rules' is a text template, which the host renders, not a value
         \\
     );
 }

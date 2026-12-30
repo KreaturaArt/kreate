@@ -75,6 +75,30 @@ test "§13.2.8: a tool file's schema holds the template's fields, types and mark
     );
 }
 
+test "§13.2.8: a tool file holds no text template" {
+    const schema = try std.mem.replaceOwned(
+        u8,
+        std.testing.allocator,
+        story_templates.cast.schema,
+        "struct Member {",
+        "struct Member {\n    /// kreate: template Slots\n    motto: ?bytes,",
+    );
+    defer std.testing.allocator.free(schema);
+    const with_slots = try std.mem.concat(std.testing.allocator, u8, &.{
+        schema[0..std.mem.lastIndexOfScalar(u8, schema, '}').?],
+        "    struct Slots { left: int }\n}\n",
+    });
+    defer std.testing.allocator.free(with_slots);
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script },
+        .{ .path = "cast.ziggy", .bytes = "{ \"hollis\": .{ .tones = [] } }\n" },
+        .{ .path = "cast.ziggy-schema", .bytes = with_slots },
+    },
+        \\cast.ziggy-schema:10:5: a text template stands in a data file, not in a tool file
+        \\
+    );
+}
+
 test "§3.7.1: the manifest's start names an area" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes = script },

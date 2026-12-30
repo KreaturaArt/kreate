@@ -288,13 +288,16 @@ test "§13.3.7: a key only the run knows, to what is no value" {
         \\    /// kreate: area
         \\    spot: bytes,
         \\    rarity: Rarity,
+        \\    /// kreate: template Slots
+        \\    rules: bytes,
         \\
         \\    union Rarity { common, rare }
+        \\    struct Slots { damage: int }
         \\}
         \\
         },
         .{ .path = "cards.ziggy", .bytes =
-        \\.{ .power = 5, .loose = 1, .spot = "a", .rarity = .rare }
+        \\.{ .power = 5, .loose = 1, .spot = "a", .rarity = .rare, .rules = "R." }
         \\
         },
         .{ .path = "story.krt", .bytes =
@@ -307,7 +310,7 @@ test "§13.3.7: a key only the run knows, to what is no value" {
         \\
         },
     }));
-    for ([_][]const u8{ "power", "loose", "spot", "rarity" }) |key| {
+    for ([_][]const u8{ "power", "loose", "spot", "rarity", "rules" }) |key| {
         const story = try kreate_testing.story_of(arena, linked, .unbound);
         var words: [16]u64 = undefined;
         var heap: Heap = .{ .words = &words };

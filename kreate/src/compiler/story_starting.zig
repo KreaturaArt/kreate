@@ -532,6 +532,7 @@ pub const Env = struct {
             },
             .bool => return .{ .truth = found.tag == .true },
             .bytes => {
+                if (marker.kind == .template) return error.TextTemplate;
                 const text_found = try text_of_node(document, node, heap);
                 const translated = env.data_translation(data_file, node) orelse return text_found;
                 const added = try heap.add_text(env.pack.?.form_of(translated, 0));
@@ -685,7 +686,8 @@ pub const Env = struct {
             .text => |key_text| {
                 const at = try env.reach(value, heap.text_bytes(key_text), heap);
                 const kind = at.marker.kind;
-                if (kind == .area or kind == .character) return error.DataMissing;
+                const for_host = kind == .area or kind == .character or kind == .template;
+                if (for_host) return error.DataMissing;
                 return env.node_value(at.data_file, at.type, at.node, at.marker, heap);
             },
             .set => |set| {

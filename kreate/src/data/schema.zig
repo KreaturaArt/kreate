@@ -14,6 +14,7 @@ const tokenizer_module = @import("schema_tokenizer.zig");
 const Tokenizer = tokenizer_module.Tokenizer;
 const Token = tokenizer_module.Token;
 const Diagnostic = @import("diagnostic.zig").Diagnostic;
+const text_template_slots = @import("text_template_slots.zig");
 const markers = @import("schema_markers.zig");
 const resolve = @import("schema_resolve.zig");
 
@@ -36,13 +37,14 @@ pub const Type = struct {
 
 pub const DeclarationKind = enum(u8) { @"struct", @"union" };
 
-pub const MarkerKind = enum(u8) { none, text, area, character, plural, @"enum", item };
+/// Linked stories hold these by number, so a new one goes last.
+pub const MarkerKind = enum(u8) { none, text, area, character, plural, @"enum", item, template };
 
 pub const Marker = struct {
     kind: MarkerKind = .none,
-    /// `text` and `plural`: the longest text in code points, or 0 for no limit.
+    /// `text`, `plural` and `template`: the longest text in code points, or 0 for no limit.
     limit: u32 = 0,
-    /// `enum NAME` and `item NAME`: the enum's name.
+    /// `enum NAME` and `item NAME`: the enum's name. `template NAME`: its slots' struct's.
     name: []const u8 = "",
     /// The marker's doc line, for errors.
     start: u32 = 0,
@@ -63,6 +65,8 @@ pub const Declaration = struct {
     doc: Doc = .{},
     /// Set by schema_resolve.zig: a value of this type can be written down.
     finite: bool = false,
+    /// Set by text_template_slots.zig: a struct whose fields are a text template's slots.
+    holds_slots: bool = false,
 };
 
 pub const Member = struct {
@@ -161,6 +165,7 @@ pub fn parse(
     };
     try resolve.check(&schema, buffers, path, diagnostic);
     try markers.check(&schema, path, has_document, diagnostic);
+    try text_template_slots.check(&schema, buffers, path, has_document, diagnostic);
     return schema;
 }
 
@@ -491,6 +496,22 @@ test "top-level declarations and an enum schema's event data" {
     ;
     _ = try parse(enum_schema, buffers.get(), "game.ziggy-schema", false, &diagnostic);
     try testing.expectError(error.SchemaInvalid, parse_test(enum_schema, &buffers, &diagnostic));
+    const with_template =
+        \\$ = Game
+        \\struct Game {
+        \\    /// kreate: enum
+        \\    union Moment { begins: Begins }
+        \\    struct Begins {
+        \\        /// kreate: template Slots
+        \\        rules: bytes,
+        \\        struct Slots { left: int }
+        \\    }
+        \\}
+    ;
+    const parsed = parse(with_template, buffers.get(), "game.ziggy-schema", false, &diagnostic);
+    try testing.expectError(error.SchemaInvalid, parsed);
+    const expected = "a text template stands in a data file, beside its schema";
+    try testing.expectEqualStrings(expected, diagnostic.message());
 }
 
 test "schema errors carry the place" {
@@ -518,6 +539,14 @@ test "schema errors carry the place" {
         .{
             "$ = A struct A { /// kreate: item CardKind\n n: bytes }",
             "'kreate: item' can't stand on this field",
+        },
+        .{
+            "$ = A struct A { /// kreate: template T\n n: []bytes, struct T { a: int } }",
+            "'kreate: template' can't stand on this field",
+        },
+        .{
+            "/// kreate: template T\n$ = {:}bytes",
+            "'kreate: template' can't stand on the root",
         },
         .{ "/// kreate: text\n$ = bytes", "'kreate: text' can't stand on the root" },
         .{

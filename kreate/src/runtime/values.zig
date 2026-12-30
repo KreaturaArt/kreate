@@ -37,6 +37,8 @@ pub const Error = error{
     DataNull,
     /// `@field` with a key the data value doesn't have, or a step it can't take (§13.3.7).
     DataMissing,
+    /// A text template read as a value: the host renders it (§3.6.11).
+    TextTemplate,
     /// An area's variable read before the area's first visit, which gives it its starting
     /// value (§4.1.3).
     NotVisited,

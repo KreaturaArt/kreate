@@ -417,7 +417,7 @@ an item reads its own entry (rule 2).
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
    | `kreate: enum` | a union whose cases have no payload, or, in an enum schema, a struct payload | a story enum: its cases (rule 5); a payload is its case's event data |
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
-   | `kreate: item NAME` | an `any`, `?any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
+   | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
    | `kreate: template NAME` | a `bytes` or `?bytes` field | a **text template**: text the reader sees, with slots the host fills from the struct `NAME`, translated (rule 11) |
 
    A marker on any other type, an unknown kind, a limit on a kind other than `text`, `plural`
@@ -588,9 +588,11 @@ an item reads its own entry (rule 2).
     card's rules text with the damage the card deals now. `NAME` is a struct of the same
     schema, declared inside its root struct or the struct that holds the field (rule 3's
     note). Its fields are the slots: each a `bool`, `int`, `float` or `bytes`, an optional of
-    one of them, or an `any` or `?any` marked `kreate: item E`, where the enum `E` is declared by
-    a keyed map (rule 5). The struct is a type only, which no document holds, and has at most
-    32 fields.
+    one of them, or an `any` marked `kreate: item E`, where the enum `E` is declared by a keyed
+    map (rule 5). An `any` slot may always be null, as Ziggy has no `?any`; the bindings give it
+    the type `?E` (§11.3.3). A slot has no other marker, and its name is no keyword. The struct is
+    a type only, which no value of the document has, and has at most 32 fields. A template
+    stands in a data file, not in a tool file (§3.7) or an enum schema.
 
     ```ziggy-schema
     /// kreate: enum CardKind
@@ -611,7 +613,7 @@ an item reads its own entry (rule 2).
             draws: int,
             /// kreate: item CardKind
             /// The card it summons, if it summons one.
-            summons: ?any,
+            summons: any,
         }
     }
     ```
@@ -2203,7 +2205,8 @@ diagnostic can always quote it.
    German name while German is set, and `plural_of(n, "cards.hare.plural")` gives the form for
    `n` (in Zig both take the heap of rule 4). So the game's UI shows the same translated names
    as the story, and the game's own UI strings can live in a marked data file (`ui.ziggy`) and
-   use the same catalogs (§18.15). A text template isn't read this way: it is rendered (rule 11).
+   use the same catalogs (§18.15). A text template isn't read this way: `get_value` refuses
+   one, and it is rendered (rule 11).
 10. **Resets.** `reset(paths)` while idle (§8.12). `seed(n)` seeds every random stream (§8.13).
 11. **Texts.** `render(path, slots)` renders a text template (§3.6.11), such as
     `cards.owl.rules`, with the slots given by name, in the current language, and gives the text
@@ -2768,7 +2771,8 @@ error, at compile or link time where it can be known.
    `@plural_of`), prints an item slot without a step, or is over its LIMIT; a path or `@field`
    that reaches a text template (§3.6.11).
 8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that lacks
-   a field of kreate's template or gives it another type or marker (§3.7); a manifest `start` that
+   a field of kreate's template or gives it another type or marker, or holds a text template (§3.7); a
+   manifest `start` that
    names no area; a manifest language that is no code, that kreate has no data of, or that is
    there twice; with a cast, a tone a script uses that the character's entry doesn't list, a
    character without an entry, or an entry for no character; with a tag schema, a tag whose key

@@ -26,6 +26,9 @@ const schema_corpus = [_][]const u8{
         "    name: bytes,\n    power: int,\n" ++
         "    /// kreate: item CardKind\n    grows_into: any,\n" ++
         "    /// kreate: item CardKind\n    eats: ?[]any,\n}",
+    "$ = Card\nstruct Card {\n    /// kreate: template Slots 80\n    rules: bytes,\n" ++
+        "    struct Slots {\n        damage: int,\n" ++
+        "        /// kreate: item CardKind\n        summons: any,\n    }\n}",
 };
 
 /// Copies the fuzzer's bytes into `buffer`.
