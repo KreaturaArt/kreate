@@ -2050,9 +2050,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    comments. It is written in one step or not at all, and an export with nothing changed imports
    to the same bytes. `kreate import --check` checks the catalogs of all languages as they are,
    writes nothing, and says how many texts of each are translated, fuzzy and not translated. An
-   entry that breaks a rule fails it, but not a fuzzy one: the text changed under it, which is no
-   fault of its writer or translator, and the line shows in the source language until it is
-   translated again.
+   entry that breaks a rule fails it, but not one of a text that changed since (rule 2), which is
+   no fault of its writer or translator: a line whose old translation no longer fits shows in the
+   source language until it is translated again. So does an entry that is marked `#, fuzzy`.
 10. **CSV files** are for a spreadsheet. The first row names the columns: `id` (the line ID),
     `source`, `translation`, `state` (`new`, `translated` or `fuzzy`), `previous` (what a fuzzy
     translation was made from), `comments` (the translator's), `about` (what §10.4 lists) and
@@ -2095,7 +2095,8 @@ choices has a take per variant. A line that shows a free value (`{offer}`) is fl
 recordable in one take, unless the value is data keyed by an enum, whose cases the linker knows
 (§3.6.2): such a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with
 inline choices has a take per variant, and the voice script lists them. Per-character voice scripts
-are generated from the catalog in any file layout (not built yet, §20.58). A text template's unit
+are generated from the catalog in any file layout. Neither the scripts nor what a unit says of its
+takes is built yet (§20.58). A text template's unit
 (§10.1.10) also carries its struct's slots, each with its type and doc comment (`damage: int`,
 "The damage the card deals now"), so the translator knows what each slot holds; it has no take.
 They stand with the rest of what the unit carries: in the comments of a `.po` file, the column

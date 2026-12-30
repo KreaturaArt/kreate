@@ -5,7 +5,9 @@ near someone, used an item, something happened), and kreate answers with **lines
 **options** and **barks**. This page follows one evening at the lantern fair, from
 [samples/story/fair/fair.krt](../samples/story/fair/fair.krt), through the Godot plugin.
 
-Everything here is designed and not built yet. The reference is
+The events, runs and barks are built, for games with a Zig core
+([kreate in a Zig game](../README.md#kreate-in-a-zig-game)); the Godot plugin is designed and not
+built yet. The reference is
 [design/spec.md](../design/spec.md): the runtime model (§8), the engine-neutral host
 interface (§11) and the Godot plugin (§12).
 

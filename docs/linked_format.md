@@ -102,7 +102,9 @@ indices (`docs/unit_format.md`).
   `none` for data's. Its origin is script, data union (a union marked `kreate: enum`) or data
   map (a map marked `kreate: enum NAME`).
 - **Data files.** Read is 0 or 1. A data file that read has its schema's and its document's
-  bytes as ranges of the data bytes. One that didn't read has empty ranges.
+  bytes as ranges of the data bytes. One that didn't read has empty ranges. A text template
+  (spec §3.6.11) has no compiled form: the link checked its text, and a render reads the text
+  in the document again, so a damaged one is an error of that render.
 - **Units.** A unit's file is a script. The units' positions and references follow one
   another and cover their sections.
 - **Paths.** A path starts at a target that isn't a path, and its steps are a range of the

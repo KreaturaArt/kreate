@@ -17,6 +17,8 @@ the game sends events, and kreate answers with lines, options and barks.
 - **A Zig runtime** compiles a story into a game with a Zig core, with typed bindings, saves and
   hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)); a Godot plugin is designed in the
   spec and not built yet.
+- **Translated from the start:** every text gets an ID of its own, goes to translators as PO,
+  XLIFF or CSV, and comes back checked ([docs/translation.md](docs/translation.md)).
 
 ![The dvui editor: the showcase with its syntax tree beside it](docs/kreate-editor-tree.png)
 
@@ -49,7 +51,8 @@ the game sends events, and kreate answers with lines, options and barks.
 | Samples | Four ink stories rewritten in kreate and four card-game stories with Ziggy data, each with story tests, in [samples/](samples/README.md) |
 | tree-sitter grammar | Parses all of spec §14 and every sample; CI on every push |
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
-| Compiler and runtime (Zig) | Checks, links, tests and plays stories; translation is to come |
+| Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
+| Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, and card texts with slots; previews, voice scripts and translations of mods are to come |
 | Godot plugin | Designed (spec §12), not started |
 
 ## A taste of kreate
@@ -135,7 +138,9 @@ smallest game, and [samples/cardgame-workflow](samples/cardgame-workflow/README.
 one.
 
 A story that is translated plays in another language with `story.set_language(.de)`: `addStory`
-makes a pack of each `l10n/CODE.po` and embeds it (spec §10.5).
+makes a pack of each `l10n/CODE.po` and embeds it (spec §10.5). A card's rules text, whose numbers
+the core works out, is rendered with no story running (spec §11.1.11).
+[docs/translation.md](docs/translation.md) is the guide to both.
 
 A dev build links the story itself: `kreate.Watcher` hands it every save for a hot reload, and
 `kreate.Console` lets a writer type into the running game from a terminal, with
@@ -215,6 +220,7 @@ starts Helix with this checkout's grammar without touching your Helix config.
 | Document | What it holds |
 |---|---|
 | [docs/concepts.md](docs/concepts.md) | How a game talks to a story: events, runs, the queue and barks, step by step |
+| [docs/translation.md](docs/translation.md) | Translating a story: what writers, card designers, the localisation lead, translators and the core's programmers do |
 | [goals.md](goals.md) | The design choices every proposal must satisfy, and the departures from Zig |
 | [design/spec.md](design/spec.md) | The language reference |
 | [design/README.md](design/README.md) | The ink samples the design is judged by |

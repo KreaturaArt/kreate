@@ -1,0 +1,255 @@
+# Translating a story
+
+How a story gets into another language, and who does what: the writers and card designers, the
+localisation lead, the translators, and the programmers of the game's core. The reference is
+[design/spec.md](../design/spec.md), §10 for translation, §3.6.11 for a card's rules text and
+§11.3.3 for the Zig core.
+
+Two samples are in German, and every example here is theirs:
+
+- [samples/cardgame-workflow](../samples/cardgame-workflow/README.md): lines, titles, card names
+  and rules texts, with the core that shows them;
+- [samples/cabin](../samples/cabin): grammar tables too, for a card's name in the accusative.
+
+Their German is a draft: it shows how the tools work.
+
+## The way of a text
+
+```text
+story.krt, cards.ziggy ── kreate lines ──▶ l10n/lines.ziggy   the line IDs
+        │                                  l10n/story.pot     every text, for a tool that wants one
+        └──────────────── kreate export de ──▶ de.po, .csv or .xlf ──▶ the translators
+                                                                          │
+l10n/de.po ◀──────────────── kreate import de FILE ◀──────────────────────┘
+        │
+        └── kreate build, kreate.addStory ──▶ story.de.kreate, the language pack the game loads
+```
+
+`l10n/de.po` is the German, and only `kreate import` writes it. `l10n/lines.ziggy` and
+`l10n/story.pot` are only written by `kreate lines`. All of `l10n/` is committed, but for a file
+that `kreate export` wrote for the translators.
+
+The languages stand in the manifest, the one the story is written in first:
+
+```ziggy
+.languages = ["en", "de"],
+```
+
+## Writers and card designers
+
+You write in one language and never run a translation tool. `kreate init` gave the repository a
+pre-commit hook that runs `kreate lines`, so each new line, title and marked field gets its ID
+with your commit. What you can do for the translators:
+
+- **Write whole sentences.** A text joined from pieces reads well in English and breaks in a
+  language with another word order.
+- **Leave a note** where the English could mean two things. A `///` line under a text goes to the
+  translators with it, as do a character's note and a schema field's doc comment:
+
+  ```krt
+  cue first once
+      hollis: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
+      /// The first sacrifice of the profile, whatever the card.
+  end cue
+  ```
+
+- **Count with `{@plural(n): card / cards}`**, or `@plural_of` for a name from the data. Another
+  language may have one form or six, and its translation gives its own.
+- **Fixing a typo** makes the translations of that text stale. If its meaning is the same, say so
+  before the commit: `kreate lines --check` names the text's ID, and `kreate lines --minor 2BEDJ`
+  keeps its translations as they are.
+- **Moving and renaming** cost nothing: a text keeps its ID as it moves within its cue, and a
+  cue or an area that is renamed takes its texts' IDs along.
+
+### A card's rules text
+
+Its numbers change while the game runs, so the core fills them in. Write the whole sentence in the
+data, with a slot for each number:
+
+```ziggy
+.rules = "Deals {damage} damage to the card across from it.",
+```
+
+The slots are the fields of the struct that the schema's marker names
+(`/// kreate: template CardText 120`), and the programmers own that. A template may hold:
+
+| Form | For |
+|---|---|
+| `{damage}` | a number, a text or a truth the core gives |
+| `{summons.name}` | a marked text of the card the core gives |
+| `{@plural(draws): card / cards}` | the word that goes with a number |
+| `{@plural_of(draws, summons.plural)}` | the card itself, counted |
+| `{if burns: Burns. / Stays.}` | a choice by a truth |
+| `{@em: Burns}` | emphasis |
+
+- Never write a number that the rules work out: `Deals 1 damage` is wrong as soon as a buff is on
+  the card.
+- Write no article before a name from a slot. "Summon a {summons.name}" gives "a Owl", and a German
+  article depends on the card. "Summon this card: {summons.name}." works in every language.
+  A template can't read a grammar table yet, as a line can.
+- Check it with a line of a story test:
+  `expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.`
+
+The spec's guide rule on this is §18.16.
+
+## The localisation lead
+
+**A new language** is its code in the manifest and nothing else. `kreate build` then makes its
+pack, whose texts are all the source's until some are translated.
+
+**To send texts out:**
+
+```sh
+kreate export de -o de.po                    # for a PO editor
+kreate export de --format xliff -o de.xlf    # XLIFF 2.0, for a CAT tool
+kreate export de --format csv -o de.csv      # for a spreadsheet
+```
+
+An export has the whole story: what is translated, what isn't, and what is **fuzzy**, that is
+translated from an older text, which stands beside it. It changes no file of the story, so make one
+whenever you need it.
+
+**To take texts back:**
+
+```sh
+kreate import de de.po
+```
+
+It checks each text and takes those that hold. One that breaks a rule is told at its line of the
+file, and the command fails, with the others taken:
+
+```text
+de.po:381: 2BEDJ: 'x' is not declared
+```
+
+Commit `l10n/de.po`. A text that changed since the export is taken as well, and is fuzzy, but never
+in the place of a translation of the new text.
+
+**To see how far a language is:**
+
+```sh
+$ kreate import --check
+de: 48 texts, 47 translated, 1 fuzzy, 0 not translated
+```
+
+**What the player sees** while a translation isn't whole:
+
+| The text is | It shows |
+|---|---|
+| translated | the translation |
+| changed since it was translated | the old translation, until a new one comes, if it still fits; else the source's text |
+| marked fuzzy by hand in the catalog | the source's text |
+| not translated, or its translation breaks a rule | the source's text (`de_AT` tries `de` first) |
+
+A strict build, as a release is, refuses a text without a line ID, a fuzzy one, and one that breaks
+a rule. One without a translation it lets through.
+
+**In CI**, `kreate lines --check` fails when somebody committed a text without its ID, and `kreate
+import --check` when a translation breaks a rule, say because a function that it calls is gone. A
+fuzzy text fails neither.
+
+**Two branches** that both add texts merge without a conflict as a rule. Where git reports one in
+`l10n/lines.ziggy`, `kreate lines --merge` resolves it. A conflict in `l10n/story.pot` needs only
+another `kreate lines`.
+
+## Translators
+
+Each text comes with where it stands, who speaks and how, when it shows, the writer's notes and its
+longest length:
+
+```po
+#. cards › moth · template 3 of 3 · rules
+#. at most 120 characters
+#. note: The rules text under the card's art, 120 code points at most in every language.
+#. slot draws (int): How many cards the player draws for spending it.
+#. one text for each form of @plural(draws)
+msgctxt "4WAS5"
+msgid "Flies past the card in its way. Spend it to draw {draws} card."
+msgid_plural "Flies past the card in its way. Spend it to draw {draws} cards."
+msgstr[0] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karte zu ziehen."
+msgstr[1] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karten zu ziehen."
+```
+
+A CSV file has all of this in its column `about`, and an XLIFF file in a note.
+
+- **What stands in `{ }` is the game's**: a number, a name, a choice. Move it to where your
+  language wants it, and don't translate it. One left out is reported, in case it was forgotten.
+- **Choices are yours**: in `{if raining: It pours / It's dry}`, translate both sides of the `/`.
+  You may add an `{if}`, or drop one.
+- **Emphasis stays**, its words translated: `{@em: never}` becomes `{@em: nie}`.
+- **Plurals**: give the forms your language has, no more and no fewer. A PO file's header and an
+  XLIFF text name them. Where a text has `{@plural(n): one / other}` in it as it stands, write
+  your forms there, in the order zero, one, two, few, many, other, without those your language
+  lacks.
+- **A slot of a rules text** may move, and any slot of the list may be used, also one the English
+  doesn't print.
+- **The length** counts each number of a rules text as 4 characters, and a card's name at its
+  longest.
+
+### A name in another case
+
+German needs "den Hasen" where the English prints "Hare". The story has a table for it, which is
+data (`grammar.ziggy`), and a line's translation may call the story's function that reads it:
+
+```po
+msgid "{card_name(spent)} goes quietly."
+msgstr "Der Tisch frisst {akk(spent)}."
+```
+
+The table's entries are in the export too, as texts whose ID begins with `data.`, and
+`kreate import` writes `l10n/de/grammar.ziggy` from them. To start a language's table, the
+localisation lead creates that file empty; the next export has its entries.
+
+A card's rules text can't read such a table yet.
+
+## Programmers
+
+`kreate.addStory` makes a pack of each language of the manifest, embeds it with the story and gives
+the bindings an enum of them:
+
+```zig
+try game.story.set_language(.de); // between two steps; .en goes back
+```
+
+A menu that waits is offered anew in the new language: draw it again. A language changes only what
+is printed. The story runs on the same way, with the same state hash, so saves and replays hold in
+every language.
+
+**The game's own strings** are data with marked fields, `ui.ziggy` say, and in the same catalogs:
+
+```zig
+const name = game.story.text(.cards, .stoat, .name); // "Hermelin"
+```
+
+`game.story.data(.cards)` is the source language's, whatever the story's is.
+
+**A card's rules text** needs no story. The texts of the linked story render it with the numbers
+your rules work out:
+
+```zig
+var texts: story.Texts = try .init(linked);
+try texts.set_language(.de, language_memory); // texts.language_memory_bytes() of it, kept
+var rendered: kreate.Rendered = .{};
+const slots: story.data.cards.Card.CardText = .{ .damage = 3, .draws = 0, .summons = null };
+try texts.render(.cards, .stoat, .rules, slots, &rendered);
+// rendered.text(): "Fügt der Karte gegenüber 3 Schaden zu."
+```
+
+- `game.story.texts()` gives texts that follow the playing story's language.
+- A slot that the core leaves null is an error only when the text prints it (`error.SlotNull`, with
+  the slot's name in `rendered.slot`).
+- `rendered.spans()` has the emphasis and styles, `rendered.text()` a `\n` at each line break.
+- A replacement of the data (`set_data`) changes numbers and never a template: its translations
+  hang on its text.
+- After a reload make the texts again, as they read the story they were made from.
+
+[kreate/test/card_texts.zig](../kreate/test/card_texts.zig) is such a core, and
+[samples/cardgame-workflow/README.md](../samples/cardgame-workflow/README.md) explains it.
+
+**Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
+`kreate.Story` takes the pack the host loaded ([pack_format.md](pack_format.md)).
+
+## Not built yet
+
+`kreate preview`, voice scripts and takes per variant, translations of mods and of a `set_data`
+replacement, and rules texts that read grammar tables (spec §20.58, §20.61).
