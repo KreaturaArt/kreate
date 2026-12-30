@@ -97,3 +97,12 @@ pub fn step_span(source: []const u8, start: u32, step: u32) Span {
     assert(token.tag == if (has_dot) tokenizer_module.Tag.dot_name else .identifier);
     return .{ .start = token.start + @intFromBool(has_dot), .end = token.end };
 }
+
+/// Where `text` stands in the Ziggy file `source`, inside the quotes of the string or after the
+/// dot of the item at byte `start`. None for a string whose escapes are more than its text.
+pub fn text_span(source: []const u8, start: u32, text: []const u8) ?Span {
+    assert(start < source.len);
+    const first = start + 1;
+    if (!std.mem.startsWith(u8, source[first..], text)) return null;
+    return .{ .start = first, .end = first + @as(u32, @intCast(text.len)) };
+}

@@ -88,11 +88,15 @@ test "a field or key that isn't there, and a step into an array or a scalar" {
         \\
     ),
         \\story.krt:1:9: 'cards' has no entry 'mothh'
+        \\story.krt:1:9: note: did you mean 'moth'?
         \\story.krt:2:9: 'powr' is not a field of 'Card'
+        \\story.krt:2:9: note: did you mean 'power'?
         \\story.krt:3:9: 'deck' is an array: '@field' reads its elements by number
         \\story.krt:4:9: 'power' has no fields, so no 'x'
         \\story.krt:5:9: 'outcomes' has no entry 'pay_tol'
+        \\story.krt:5:9: note: did you mean 'pay_toll'?
         \\story.krt:6:38: 'powr' is not a field of 'Card'
+        \\story.krt:6:38: note: did you mean 'power'?
         \\
     );
 }
@@ -143,10 +147,12 @@ test "a variable's steps follow its type: an item's entry, or a data value" {
         \\
     ),
         \\story.krt:7:16: 'powr' is not a field of 'Card'
+        \\story.krt:7:16: note: did you mean 'power'?
         \\story.krt:7:28: 'room' holds an item of 'Room', an enum without entries
         \\story.krt:7:37: 'count' has no fields, so no 'x'
         \\story.krt:7:47: 'name' has no fields, so no 'size'
         \\story.krt:7:59: 'powr' is not a field of 'Card'
+        \\story.krt:7:59: note: did you mean 'power'?
         \\
     );
 }

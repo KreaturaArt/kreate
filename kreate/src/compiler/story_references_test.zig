@@ -72,8 +72,10 @@ test "a path for the host that names nothing" {
         \\
     ),
         \\events.ziggy:2:5: 'peir' names no area: 'peir' is not declared
+        \\events.ziggy:2:5: note: did you mean 'pier'?
         \\events.ziggy:2:38: 'kit.dog' names no character: 'dog' is not declared in character 'kit'
         \\events.ziggy:3:5: 'bay.ferri' names no area: 'ferri' is not declared in folder 'bay'
+        \\events.ziggy:3:5: note: did you mean 'ferry'?
         \\events.ziggy:3:43: '' names no character: names joined by dots make a path
         \\events.ziggy:4:5: 'pier.dock' names no area: 'dock' is not declared in area 'pier'
         \\events.ziggy:4:43: 'bay..ferry' names no character: names joined by dots make a path

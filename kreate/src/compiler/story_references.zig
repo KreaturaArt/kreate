@@ -8,7 +8,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const limits = @import("core").limits;
+const core = @import("core");
+const limits = core.limits;
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const story_import = @import("story_import.zig");
@@ -18,8 +19,10 @@ const story_resolve = @import("story_resolve.zig");
 const story_data = @import("story_data.zig");
 const story_documents = @import("story_documents.zig");
 const story_files = @import("story_files.zig");
+const story_suggestions = @import("story_suggestions.zig");
 const kreate_data = @import("kreate_data");
 
+const Nearest = core.nearest.Nearest;
 const Sink = story_diagnostics.Sink;
 const Place = story_diagnostics.Place;
 const DeclarationKind = unit_module.DeclarationKind;
@@ -69,8 +72,8 @@ pub fn follow(
         .imported = imported,
         .tree = tree,
         .sink = sink,
-        .path = file.path,
-        .place = story_data.place_of(file.bytes, read.document.node(name.node).start),
+        .file = file,
+        .start = read.document.node(name.node).start,
         .text = name.path_text(&read.document, &buffer),
         .kind = kind,
     };
@@ -81,15 +84,20 @@ const Context = struct {
     imported: *const Imported,
     tree: *const Tree,
     sink: *Sink,
-    /// The data file's, and the place of the string or key in it.
-    path: []const u8,
-    place: Place,
+    /// The data file, and the byte of it the string or key starts at.
+    file: story_files.File,
+    start: u32,
     text: []const u8,
     /// What the path must name.
     kind: DeclarationKind,
 
     /// `'table.moth' names no area: ` and `tail`'s words, in the data file.
-    fn report(context: *const Context, code: story_diagnostics.Code, tail: []const u8) void {
+    fn report(
+        context: *const Context,
+        code: story_diagnostics.Code,
+        tail: []const u8,
+        nearly: ?story_diagnostics.Edit,
+    ) void {
         assert(tail.len > 0);
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
@@ -98,7 +106,40 @@ const Context = struct {
         writer.print(" names no {t}: ", .{context.kind}) catch unreachable;
         const room = writer.buffer.len - writer.end;
         writer.writeAll(tail[0..@min(tail.len, room)]) catch unreachable;
-        context.sink.add(context.path, code, context.place, writer.buffered());
+        context.sink.put(.{
+            .path = context.file.path,
+            .code = code,
+            .place = context.place(),
+            .message = writer.buffered(),
+            .nearly = nearly,
+        });
+    }
+
+    fn place(context: *const Context) Place {
+        return story_data.place_of(context.file.bytes, context.start);
+    }
+
+    /// The edit that writes what `name`, at byte `offset` of the path, was meant to be of the
+    /// names in `namespace`.
+    fn nearly_in(
+        context: *const Context,
+        namespace: story_tree.Namespace,
+        name: []const u8,
+        offset: u32,
+    ) ?story_diagnostics.Edit {
+        assert(offset + name.len <= context.text.len);
+        const text = context.text;
+        const whole = story_suggestions.text_span(context.file.bytes, context.start, text) orelse
+            return null;
+        if (name.len == 0 or !context.sink.has_room()) return null;
+        var nearest: Nearest = .init(name);
+        story_suggestions.offer_scope(&nearest, context.tree, namespace, null);
+        const start = whole.start + offset;
+        const span: story_suggestions.Span = .{
+            .start = start,
+            .end = start + @as(u32, @intCast(name.len)),
+        };
+        return story_suggestions.edit_at(&nearest, context.file.path, span);
     }
 };
 
@@ -109,20 +150,21 @@ fn check_path(context: *const Context) ?u32 {
     var tail_buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var tail: std.Io.Writer = .fixed(&tail_buffer);
     if (!is_dotted(context.text)) {
-        context.report(.unresolved_name, "names joined by dots make a path");
+        context.report(.unresolved_name, "names joined by dots make a path", null);
         return null;
     }
     var names = std.mem.splitScalar(u8, context.text, '.');
     var outer: ?Target = null;
     var outer_name: []const u8 = "";
     var steps: u32 = 0;
+    var offset: u32 = 0;
     while (names.next()) |name| : (steps += 1) {
         // Each name takes a byte at least, so the names end.
         assert(steps < context.text.len);
         const namespace = if (outer) |it|
             story_resolve.namespace_inside(tree, it) orelse {
                 write_is(&tail, tree, outer_name, it) catch unreachable;
-                context.report(.reference_form, tail.buffered());
+                context.report(.reference_form, tail.buffered(), null);
                 return null;
             }
         else
@@ -136,10 +178,12 @@ fn check_path(context: *const Context) ?u32 {
                 tail.print(" in {s} ", .{story_resolve.noun_of(tree, it)}) catch unreachable;
                 unit_names.write_quoted(&tail, "", outer_name) catch unreachable;
             }
-            context.report(.unresolved_name, tail.buffered());
+            const nearly = context.nearly_in(namespace, name, offset);
+            context.report(.unresolved_name, tail.buffered(), nearly);
             return null;
         };
         outer_name = name;
+        offset += @intCast(name.len + 1);
     }
     const target = outer.?;
     if (!check_kind(context, target, outer_name)) return null;
@@ -158,7 +202,7 @@ fn check_kind(context: *const Context, target: Target, name: []const u8) bool {
     var tail: std.Io.Writer = .fixed(&tail_buffer);
     write_is(&tail, tree, name, target) catch unreachable;
     if (target.kind != .declaration) {
-        context.report(.reference_form, tail.buffered());
+        context.report(.reference_form, tail.buffered(), null);
         return false;
     }
     const declaration = tree.declarations[target.index];
@@ -168,17 +212,17 @@ fn check_kind(context: *const Context, target: Target, name: []const u8) bool {
     story_tree.write_path(&tail, declaration_path) catch unreachable;
     tail.print(":{d}:{d}", .{ declaration.place.line, declaration.place.column }) catch
         unreachable;
-    context.report(.reference_form, tail.buffered());
+    context.report(.reference_form, tail.buffered(), null);
 
     // `'pip' is a variable, and cast.ziggy:2:5 names it as a character`, at the declaration.
     var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
     write_is(&writer, tree, name, target) catch unreachable;
     writer.writeAll(", and ") catch unreachable;
-    story_tree.write_path(&writer, context.path) catch unreachable;
+    story_tree.write_path(&writer, context.file.path) catch unreachable;
     writer.print(":{d}:{d} names it as {s} {t}", .{
-        context.place.line,
-        context.place.column,
+        context.place().line,
+        context.place().column,
         article_of(@tagName(context.kind)),
         context.kind,
     }) catch unreachable;

@@ -318,7 +318,7 @@ test "a name that finds nothing suggests the closest that would, if it is alone 
     );
 }
 
-test "of two names as close none is suggested" {
+test "of two names as close none is suggested, nor one that stands in quotes" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes =
         \\var stall = 1
@@ -328,6 +328,8 @@ test "of two names as close none is suggested" {
         \\enum Room: .stairs, .stair
         \\var c = .stairz
         \\var d = .Room.stai
+        \\enum Word: .@"end"
+        \\var f = .Word.ende
         \\
         },
     },
@@ -337,6 +339,7 @@ test "of two names as close none is suggested" {
         \\story.krt:6:9: '.stairz' is no item or enum
         \\story.krt:7:9: '.stai' is no item of 'Room'
         \\story.krt:7:9: note: did you mean 'stair'?
+        \\story.krt:9:9: '.ende' is no item of 'Word'
         \\
     );
 }

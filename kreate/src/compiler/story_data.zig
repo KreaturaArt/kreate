@@ -17,10 +17,12 @@ const memory_carver = @import("memory_carver.zig");
 const story_files = @import("story_files.zig");
 const story_tree = @import("story_tree.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
+const story_suggestions = @import("story_suggestions.zig");
 const unit_names = @import("unit_names.zig");
 
 const schema_module = kreate_data.schema;
 const document_module = kreate_data.document;
+const Nearest = core.nearest.Nearest;
 const State = story_tree.State;
 const File = story_files.File;
 const Place = story_diagnostics.Place;
@@ -450,10 +452,32 @@ fn check_items(state: *State, data_file: story_tree.DataFile) void {
         unit_names.write_quoted(&writer, ".", name) catch unreachable;
         writer.writeAll(" is no item of ") catch unreachable;
         unit_names.write_quoted(&writer, "", item.enum_name) catch unreachable;
-        const place = place_of(document_file.bytes, read.document.node(item.node).start);
-        state.sink.add(document_file.path, .data, place, writer.buffered());
+        const start = read.document.node(item.node).start;
+        var nearest: Nearest = .init(name);
+        if (state.sink.has_room()) offer_items(state, &nearest, enum_index);
+        state.sink.put(.{
+            .path = document_file.path,
+            .code = .data,
+            .place = place_of(document_file.bytes, start),
+            .message = writer.buffered(),
+            .nearly = nearly_at(&nearest, document_file, start),
+        });
     }
     check_schema_items(state, data_file.schema, true);
+}
+
+fn offer_items(state: *const State, nearest: *Nearest, enum_index: u32) void {
+    const slots = state.buffers.slots;
+    const strings = state.strings.strings();
+    const declarations = state.buffers.declarations[0..state.declarations_count];
+    story_suggestions.offer_items(nearest, strings, slots, declarations, enum_index);
+}
+
+/// The edit that writes the name `nearest` found for the one in the quotes, or after the dot,
+/// at byte `start` of the data file `file`.
+fn nearly_at(nearest: *const Nearest, file: File, start: u32) ?story_diagnostics.Edit {
+    const span = story_suggestions.text_span(file.bytes, start, nearest.word) orelse return null;
+    return story_suggestions.edit_at(nearest, file.path, span);
 }
 
 /// The enum named `name`, if one is: else null, and the diagnostic is the caller's.
@@ -508,5 +532,24 @@ fn check_marker(state: *State, file: File, marker: schema_module.Marker) void {
     var writer: std.Io.Writer = .fixed(&buffer);
     unit_names.write_quoted(&writer, "", marker.name) catch unreachable;
     writer.writeAll(" names no enum") catch unreachable;
-    state.sink.add(file.path, .data, place_of(file.bytes, marker.start), writer.buffered());
+    var nearest: Nearest = .init(marker.name);
+    for (state.buffers.declarations[0..state.declarations_count]) |declaration| {
+        if (declaration.kind != .@"enum") continue;
+        nearest.offer(state.strings.strings().get(declaration.name));
+    }
+    // The enum's name is the last word of the marker's line.
+    const line = std.mem.sliceTo(file.bytes[marker.start..], '\n');
+    const end = marker.start + @as(u32, @intCast(std.mem.trimEnd(u8, line, " \r").len));
+    const span: story_suggestions.Span = .{
+        .start = end - @as(u32, @intCast(marker.name.len)),
+        .end = end,
+    };
+    assert(std.mem.eql(u8, file.bytes[span.start..span.end], marker.name));
+    state.sink.put(.{
+        .path = file.path,
+        .code = .data,
+        .place = place_of(file.bytes, marker.start),
+        .message = writer.buffered(),
+        .nearly = story_suggestions.edit_at(&nearest, file.path, span),
+    });
 }

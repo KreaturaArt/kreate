@@ -2984,9 +2984,11 @@ error, at compile or link time where it can be known.
        places count as one, and case doesn't count.
     2. The closest name is suggested, and none when two are as close.
     3. Only names the same lookup would have found there are looked at (§3.4), so what is
-       suggested resolves. One that only stands in quotes (§2.3) isn't suggested.
-    4. These have suggestions: a name or a step of a path in a script, an item, an event of an
-       `on` line and a setting of a `go` or an answer.
+       suggested resolves. One that only stands in quotes (§2.4) isn't suggested.
+    4. In a script a name, each step of a path, into data as well (§3.6.2), an item, an event of
+       an `on` line and a setting of a `go` or an answer have suggestions; in a data file a step
+       of a path for the host (§3.6.8) and an item; in a schema the enum of a `kreate: item`. A key
+       of `@field` and a name in a text template have none.
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
 `actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists

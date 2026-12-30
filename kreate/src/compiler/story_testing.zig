@@ -39,6 +39,28 @@ pub fn check_text(entries: []const Entry) ![]const u8 {
     return writer.buffered();
 }
 
+/// One mend: the edit the first diagnostic that has one carries, applied to its file. Null when
+/// none does.
+pub fn mend(arena: std.mem.Allocator, entries: []const Entry) !?[]const Entry {
+    const allocator = testing.allocator;
+    const import_memory = try aligned(story_import.memory_bytes(entries));
+    defer allocator.free(import_memory);
+    var imported = story_import.import(entries, import_memory);
+    if (!imported.failed()) try check_imported(&imported, .{});
+    const edit = for (imported.sink.list()) |diagnostic| {
+        if (diagnostic.nearly) |edit| break edit;
+    } else return null;
+    const mended = try arena.dupe(Entry, entries);
+    for (mended) |*entry| {
+        if (!std.mem.eql(u8, entry.path, edit.path)) continue;
+        entry.bytes = try std.mem.concat(arena, u8, &.{
+            entry.bytes[0..edit.start], edit.text, entry.bytes[edit.end..],
+        });
+        return mended;
+    }
+    return error.TestUnexpectedResult;
+}
+
 /// Links `entries`, and writes each variable's and function's type, a line each, after the
 /// diagnostics, if any.
 pub fn types_text(entries: []const Entry) ![]const u8 {

@@ -16,7 +16,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const limits = @import("core").limits;
+const core = @import("core");
+const limits = core.limits;
 const kreate_data = @import("kreate_data");
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
@@ -26,8 +27,11 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_forms = @import("story_forms.zig");
 const story_documents = @import("story_documents.zig");
+const story_files = @import("story_files.zig");
+const story_suggestions = @import("story_suggestions.zig");
 const story_types = @import("story_types.zig");
 
+const Nearest = core.nearest.Nearest;
 const Sink = story_diagnostics.Sink;
 const Place = story_diagnostics.Place;
 const Reference = unit_module.Reference;
@@ -77,8 +81,10 @@ const Context = struct {
     sink: *Sink,
     unit: unit_module.Unit,
     unit_index: u32,
-    path: []const u8,
+    file: story_files.File,
     reference: Reference = undefined,
+    /// Which of the reference's names is being stepped into.
+    position: u32 = 0,
     /// Whether what doesn't step on is told: not while an editor's path is followed, which
     /// has no unit and no reference.
     is_quiet: bool = false,
@@ -103,7 +109,7 @@ const Context = struct {
         // A name, cut, and a few words fit.
         unit_names.write_quoted(&writer, prefix, quoted) catch unreachable;
         writer.writeAll(tail) catch unreachable;
-        context.add(writer.buffered());
+        context.add(writer.buffered(), null);
     }
 
     /// `'x' is not a field of 'Card'` and the like: two names, then `tail`.
@@ -112,6 +118,7 @@ const Context = struct {
         first: []const u8,
         middle: []const u8,
         second: []const u8,
+        nearest: ?*const Nearest,
     ) void {
         if (context.is_quiet) return;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
@@ -120,14 +127,27 @@ const Context = struct {
         unit_names.write_quoted(&writer, "", first) catch unreachable;
         writer.writeAll(middle) catch unreachable;
         unit_names.write_quoted(&writer, "", second) catch unreachable;
-        context.add(writer.buffered());
+        context.add(writer.buffered(), nearest);
     }
 
-    fn add(context: *Context, message: []const u8) void {
+    /// `nearest` was offered what the name being stepped into could have been.
+    fn add(context: *Context, message: []const u8, nearest: ?*const Nearest) void {
         assert(!context.is_quiet and message.len > 0);
         const position = context.unit.position(context.reference.position);
-        const place: Place = .{ .line = position.line, .column = position.column };
-        context.sink.add(context.path, .data, place, message);
+        const file = context.file;
+        var nearly: ?story_diagnostics.Edit = null;
+        if (nearest) |it| {
+            const offset = position.offset;
+            const span = story_suggestions.step_span(file.bytes, offset, context.position);
+            nearly = story_suggestions.edit_at(it, file.path, span);
+        }
+        context.sink.put(.{
+            .path = file.path,
+            .code = .data,
+            .place = .{ .line = position.line, .column = position.column },
+            .message = message,
+            .nearly = nearly,
+        });
     }
 };
 
@@ -158,7 +178,7 @@ pub fn check(
             .sink = sink,
             .unit = imported.unit(@intCast(unit_index)),
             .unit_index = @intCast(unit_index),
-            .path = imported.listing.files[file].path,
+            .file = imported.listing.files[file],
         };
         for (context.unit.references, 0..) |reference, local| {
             const found = resolved.resolution(@intCast(unit_index), @intCast(local));
@@ -200,7 +220,7 @@ pub fn check_variables(
             .sink = sink,
             .unit = imported.unit(@intCast(unit_index)),
             .unit_index = @intCast(unit_index),
-            .path = imported.listing.files[file].path,
+            .file = imported.listing.files[file],
         };
         for (context.unit.references, 0..) |reference, local| {
             const found = resolved.resolution(@intCast(unit_index), @intCast(local));
@@ -251,7 +271,7 @@ fn variable_start(
             .name = variable_name,
         },
         .whole, .decimal, .truth, .text, .plural => {
-            context.report_two(variable_name, " has no fields, so no ", next);
+            context.report_two(variable_name, " has no fields, so no ", next, null);
             return null;
         },
         .unknown => return null,
@@ -350,7 +370,7 @@ fn keyed_map_or_report(
         unreachable;
     // Only a keyed map's enum has entries.
     writer.writeAll(", an enum without entries") catch unreachable;
-    context.add(writer.buffered());
+    context.add(writer.buffered(), null);
     return null;
 }
 
@@ -367,6 +387,7 @@ fn walk(context: *Context, start: Cursor, taken: u32) ?Cursor {
     var cursor = start;
     var position = taken;
     while (position < context.reference.names_count) : (position += 1) {
+        context.position = position;
         cursor = step(context, cursor, context.name(position)) orelse return null;
     }
     return cursor;
@@ -402,7 +423,7 @@ pub const Followed = struct {
             .sink = story.sink,
             .unit = story.imported.unit(unit_index),
             .unit_index = unit_index,
-            .path = story.imported.listing.files[file].path,
+            .file = story.imported.listing.files[file],
         };
         const found = story.resolved.resolution(unit_index, local);
         context.reference = context.unit.references[local];
@@ -460,7 +481,7 @@ pub const Followed = struct {
             .sink = story.sink,
             .unit = undefined,
             .unit_index = undefined,
-            .path = "",
+            .file = undefined,
             .is_quiet = true,
         };
     }
@@ -490,7 +511,8 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
                 return null;
             }
             const member = schema.find_member(expected.child, name) orelse {
-                context.report_two(name, " is not a field of ", type_name);
+                const nearest = nearest_field(schema, expected.child, name);
+                context.report_two(name, " is not a field of ", type_name, &nearest);
                 return null;
             };
             return .{
@@ -505,7 +527,8 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
         .map => {
             const node = entry_value(&read.document, cursor.node, name);
             if (cursor.node != no_node and node == no_node) {
-                context.report_two(cursor.name, " has no entry ", name);
+                const nearest = nearest_entry(&read.document, cursor.node, name);
+                context.report_two(cursor.name, " has no entry ", name, &nearest);
                 return null;
             }
             return .{
@@ -529,10 +552,38 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
             return null;
         },
         .bytes, .int, .float, .bool => {
-            context.report_two(cursor.name, " has no fields, so no ", name);
+            context.report_two(cursor.name, " has no fields, so no ", name, null);
             return null;
         },
     }
+}
+
+/// What `name` was meant to be of the fields of the struct at `declaration`.
+fn nearest_field(schema: *const Schema, declaration: u32, name: []const u8) Nearest {
+    assert(schema.declarations[declaration].kind == .@"struct");
+    var nearest: Nearest = .init(name);
+    const first = schema.declarations[declaration].first_member;
+    for (schema.members_of(declaration), first..) |_, member| {
+        nearest.offer(schema.member_name(@intCast(member)));
+    }
+    return nearest;
+}
+
+/// What `name` was meant to be of the keys of the map at `node`.
+fn nearest_entry(document: *const Document, node: u32, name: []const u8) Nearest {
+    var nearest: Nearest = .init(name);
+    const map = document.node(node);
+    if (map.tag != .map) return nearest;
+    var child = map.first_child;
+    for (0..map.child_count) |_| {
+        // A key with an escape is no plain name, so it is never suggested.
+        const key = document.text(child);
+        assert(key.len >= 2);
+        nearest.offer(key[1 .. key.len - 1]);
+        child = document.node(child).next_sibling;
+    }
+    assert(child == no_node);
+    return nearest;
 }
 
 /// An `any` marked `kreate: item NAME` holds an item: its entry, if `NAME` is a keyed map's
@@ -559,7 +610,7 @@ fn enter_item(context: *Context, cursor: Cursor) ?Cursor {
             .name = cursor.name,
         };
     }
-    context.report_two(cursor.name, " holds an item of ", cursor.marker.name);
+    context.report_two(cursor.name, " holds an item of ", cursor.marker.name, null);
     return null;
 }
 
