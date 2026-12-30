@@ -20,10 +20,14 @@ const line_lock = @import("line_lock.zig");
 const po = @import("po.zig");
 const po_plurals = @import("po_plurals.zig");
 const story_files = @import("story_files.zig");
+const text_template = @import("text_template.zig");
 const translated_story = @import("translated_story.zig");
+const translated_template = @import("translated_template.zig");
 const translated_text = @import("translated_text.zig");
+const translation_units = @import("translation_units.zig");
 
 const Entry = po.Entry;
+const none = translation_units.none;
 
 /// What a file is checked against.
 pub const Story = struct {
@@ -55,7 +59,8 @@ pub const Translation = struct {
     entry: *const Entry,
     /// In CLDR's order.
     forms: []const []const u8,
-    /// A line's, as it stands in a script: a plural's forms in one. Null for data's and items'.
+    /// A line's, as it stands in a script, or a text template's: a plural's forms in one. Null
+    /// for literal data's and items'.
     line: ?[]const u8 = null,
     /// The text's that it was made from, or null when the file doesn't say.
     fingerprint: ?u32,
@@ -126,6 +131,7 @@ pub fn read(
     }
     if (try reader.read_header(entries)) {
         for (entries) |*entry| if (!entry.is_header()) try reader.read_entry(entry);
+        try reader.check_text_templates();
         try reader.check_lines(gpa);
         try reader.check_grammar(gpa);
     } else {
@@ -153,6 +159,8 @@ const Reader = struct {
     /// Each text by its entry's context, once it is asked for.
     places: std.StringHashMapUnmanaged(u32) = .empty,
     lines: std.ArrayList(translated_story.Text) = .empty,
+    /// The places of the text templates that have a translation.
+    text_templates: std.ArrayList(u32) = .empty,
     faults: std.ArrayList(Remark) = .empty,
     notes: std.ArrayList(Remark) = .empty,
     outdated: std.ArrayList(Remark) = .empty,
@@ -250,19 +258,75 @@ const Reader = struct {
             const fault = translated_text.fault_of_item(translation.forms[0]) orelse return;
             return reader.refuse(place, fault);
         }
-        const checked = try translated_text.check(reader.arena, .{
-            .source = units.linked.source_language(),
-            .target = reader.story.target.language,
-        }, &units.list[place], &.{
-            .forms = translation.forms,
-            .is_plural = entry.source.plural != null,
-        });
+        // The language's texts of items decide how long a template is.
+        if (units.list[place].kind == .template) {
+            return reader.text_templates.append(reader.arena, place);
+        }
+        const languages = reader.languages_of();
+        const given = given_of(&translation);
+        const unit = &units.list[place];
+        const checked = try translated_text.check(reader.arena, languages, unit, &given);
         switch (checked) {
             .fault => |fault| try reader.refuse(place, fault),
             .line => |maybe_text| if (maybe_text) |text| {
                 reader.translations[place].?.line = text;
                 try reader.lines.append(reader.arena, .{ .unit = place, .text = text });
             },
+        }
+    }
+
+    fn languages_of(reader: *const Reader) translated_text.Languages {
+        return .{
+            .source = reader.story.texts.units.linked.source_language(),
+            .target = reader.story.target.language,
+        };
+    }
+
+    /// Checks the text templates, once the language's other texts of data are known.
+    fn check_text_templates(reader: *Reader) Allocator.Error!void {
+        if (reader.text_templates.items.len == 0) return;
+        const arena = reader.arena;
+        const units = reader.story.texts.units;
+        var translated: text_template.Translated = .empty;
+        for (units.list, reader.translations[0..units.list.len]) |*unit, *maybe_translation| {
+            if (unit.node == none or unit.kind == .template) continue;
+            const translation = if (maybe_translation.*) |*found| found else continue;
+            const place: text_template.TextPlace = .{
+                .data_file = unit.data_file,
+                .node = unit.node,
+            };
+            try translated.put(arena, place, translation.forms);
+        }
+        for (reader.text_templates.items) |place| {
+            const translation = &reader.translations[place].?;
+            const unit = &units.list[place];
+            const given = given_of(translation);
+            switch (try translated_template.check(
+                arena,
+                units.linked,
+                reader.languages_of(),
+                unit,
+                &given,
+                &translated,
+            )) {
+                .fault => |fault| try reader.refuse(place, fault),
+                .text => |found| {
+                    translation.line = found.text;
+                    try reader.add_dropped(translation.entry, found.dropped);
+                },
+            }
+        }
+    }
+
+    /// Tells the values of a text that its translation leaves out.
+    fn add_dropped(
+        reader: *Reader,
+        entry: *const Entry,
+        dropped: []const []const u8,
+    ) Allocator.Error!void {
+        for (dropped) |code| {
+            const format = "'{{{s}}}' of the text isn't in the translation";
+            try reader.add(&reader.notes, entry, format, .{code});
         }
     }
 
@@ -342,10 +406,7 @@ const Reader = struct {
         try translated_story.check(gpa, reader.arena, story.files, story.texts.units, texts);
         for (texts) |*text| {
             const translation = reader.translations[text.unit].?;
-            for (text.dropped) |code| {
-                const format = "'{{{s}}}' of the text isn't in the translation";
-                try reader.add(&reader.notes, translation.entry, format, .{code});
-            }
+            try reader.add_dropped(translation.entry, text.dropped);
             if (text.fault) |fault| try reader.refuse(text.unit, fault);
         }
     }
@@ -368,6 +429,13 @@ const Reader = struct {
         }
     }
 };
+
+fn given_of(translation: *const Translation) translated_text.Given {
+    return .{
+        .forms = translation.forms,
+        .is_plural = translation.entry.source.plural != null,
+    };
+}
 
 /// Whether nothing is translated.
 fn is_empty(entry: *const Entry) bool {

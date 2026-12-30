@@ -41,7 +41,8 @@ pub fn check(
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
             const text = text_template.text_at(&read.document, name.node, &buffer).?;
             var fault: text_template.Fault = .{};
-            text_template.check(&slots, source, text, marker.limit, &fault) catch {
+            const rules: text_template.Rules = .{ .language = source, .limit = marker.limit };
+            text_template.check(&slots, &rules, text, &fault) catch {
                 const node = read.document.node(name.node);
                 const written = read.document.text(name.node);
                 const offset = kreate_data.values.offset_in(node.tag, written, fault.offset);

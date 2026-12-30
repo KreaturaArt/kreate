@@ -69,8 +69,19 @@ pub const Fixture = struct {
         before: ?*const Fixture,
     ) !void {
         const entries = [_]Entry{.{ .path = "story.krt", .bytes = script }} ++ wares;
+        return fixture.init_story(arena, &entries, code, before);
+    }
+
+    pub fn init_story(
+        fixture: *Fixture,
+        arena: Allocator,
+        entries: []const Entry,
+        code: []const u8,
+        before: ?*const Fixture,
+    ) !void {
+        assert(entries.len > 0);
         const story = try arena.create(line_testing.Story);
-        story.* = try line_testing.story_of(arena, &entries);
+        story.* = try line_testing.story_of(arena, entries);
         const units = &story.units;
         const result = try line_match.match(arena, units, .{
             .versions = if (before) |found| &.{found.lock} else &.{},

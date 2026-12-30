@@ -38,7 +38,8 @@ pub const Checked = union(enum) {
 
 pub const Languages = struct { source: Language, target: Language };
 
-/// Checks `given`, a translation of `unit`.
+/// Checks `given`, a translation of `unit`, which is no text template: translated_template.zig
+/// has those.
 pub fn check(
     arena: Allocator,
     languages: Languages,
@@ -50,7 +51,7 @@ pub fn check(
     var checker: Checker = .{ .arena = arena, .languages = languages, .unit = unit };
     const line = switch (unit.kind) {
         .data, .plural => checker.check_data(given),
-        .template => checker.refuse("kreate takes no translation of a text template yet", .{}),
+        .template => unreachable,
         .text, .title, .name, .tag => checker.check_line(given),
     } catch |failure| return switch (failure) {
         error.OutOfMemory => error.OutOfMemory,
@@ -60,7 +61,10 @@ pub fn check(
 }
 
 /// What an item's name or a text of data may not be: a value of a story holds no more.
-const too_long = std.fmt.comptimePrint("more than {d} bytes", .{limits.text_value_bytes_max});
+pub const too_long = std.fmt.comptimePrint("more than {d} bytes", .{limits.text_value_bytes_max});
+
+/// Of a translation that gives the forms of a plural.
+pub const no_plural = "the story's text is no plural any more: export the catalog again";
 
 /// Why `text` can't be an item's name, or null.
 pub fn fault_of_item(text: []const u8) ?[]const u8 {
@@ -100,7 +104,7 @@ const Checker = struct {
         const text = if (is_plural)
             "the story's text is a plural now: export the catalog again"
         else
-            "the story's text is no plural any more: export the catalog again";
+            no_plural;
         return checker.refuse("{s}", .{text});
     }
 
@@ -206,48 +210,73 @@ const Checker = struct {
 
     fn check_plurals(checker: *Checker, line: *const Line) Error!void {
         const target = checker.languages.target;
-        for (line.heads) |*head| {
-            if (!head.is_plural() or head.choices == target.forms_count()) continue;
-            var names: std.Io.Writer.Allocating = .init(checker.arena);
-            write_categories(target, &names.writer) catch return error.OutOfMemory;
-            return checker.refuse("'{f}' has {d} form{s}, and the language has {d}: {s}", .{
-                head.*,
-                head.choices,
-                if (head.choices == 1) "" else "s",
-                target.forms_count(),
-                names.written(),
-            });
-        }
+        const fault = try fault_of_plurals(checker.arena, target, line.heads) orelse return;
+        return checker.refuse("{s}", .{fault});
     }
 
-    /// `line` has the pauses and styles that each of `sources` has whatever it shows, and none
-    /// that no one has: a line that is a plural in a catalog is two.
+    /// `sources` are the text's lines: one that is a plural in a catalog is two.
     fn check_placeholders(
         checker: *Checker,
         sources: []const Line,
         line: *const Line,
     ) Error!void {
-        assert(sources.len > 0);
-        for (sources[0].heads) |*head| {
-            if (!head.is_placeholder() or head.is_in_choice) continue;
-            const is_in_all = for (sources[1..]) |*other| {
-                if (!has(other, head)) break false;
-            } else true;
-            if (!is_in_all or has(line, head)) continue;
-            return checker.refuse("'{f}' is missing", .{head.*});
-        }
-        for (line.heads) |*own| {
-            if (!own.is_placeholder()) continue;
-            const is_known = for (sources) |*source| {
-                if (has(source, own)) break true;
-            } else false;
-            if (!is_known) return checker.refuse("the text has no '{f}'", .{own.*});
-        }
+        const heads = try checker.arena.alloc([]const Head, sources.len);
+        for (heads, sources) |*own, *source| own.* = source.heads;
+        const fault = try fault_of_marks(checker.arena, heads, line.heads) orelse return;
+        return checker.refuse("{s}", .{fault});
     }
 };
 
-fn has(line: *const Line, wanted: *const Head) bool {
-    for (line.heads) |*head| {
+/// The plural among `heads` that hasn't the forms of `target`, told, or null.
+pub fn fault_of_plurals(
+    arena: Allocator,
+    target: Language,
+    heads: []const Head,
+) Allocator.Error!?[]const u8 {
+    for (heads) |*head| {
+        if (!head.is_plural() or head.choices == target.forms_count()) continue;
+        var names: std.Io.Writer.Allocating = .init(arena);
+        write_categories(target, &names.writer) catch return error.OutOfMemory;
+        const format = "'{f}' has {d} form{s}, and the language has {d}: {s}";
+        return try std.fmt.allocPrint(arena, format, .{
+            head.*,
+            head.choices,
+            if (head.choices == 1) "" else "s",
+            target.forms_count(),
+            names.written(),
+        });
+    }
+    return null;
+}
+
+/// Whether `heads` lack a pause or a style that each of `sources` has whatever it shows, or
+/// have one that none has: told, or null.
+pub fn fault_of_marks(
+    arena: Allocator,
+    sources: []const []const Head,
+    heads: []const Head,
+) Allocator.Error!?[]const u8 {
+    assert(sources.len > 0);
+    for (sources[0]) |*head| {
+        if (!head.is_placeholder() or head.is_in_choice) continue;
+        const is_in_all = for (sources[1..]) |other| {
+            if (!has(other, head)) break false;
+        } else true;
+        if (!is_in_all or has(heads, head)) continue;
+        return try std.fmt.allocPrint(arena, "'{f}' is missing", .{head.*});
+    }
+    for (heads) |*own| {
+        if (!own.is_placeholder()) continue;
+        const is_known = for (sources) |source| {
+            if (has(source, own)) break true;
+        } else false;
+        if (!is_known) return try std.fmt.allocPrint(arena, "the text has no '{f}'", .{own.*});
+    }
+    return null;
+}
+
+fn has(heads: []const Head, wanted: *const Head) bool {
+    for (heads) |*head| {
         if (head.is_form == wanted.is_form and std.mem.eql(u8, head.code, wanted.code)) return true;
     }
     return false;

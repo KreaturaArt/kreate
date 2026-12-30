@@ -1914,7 +1914,10 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
     template text, held to the forms of §3.6.11 and to the struct: it may move a slot, use any
     slot of the struct, or drop one, which is reported, not refused, as for `{expr}` (rule 6.4);
     it may add, move or drop an `{if}`; it gives the language's plural forms (rule 6.5); and it
-    keeps `{@em: …}` and `{@style(…): …}`, their words translated. So a German card reads
+    keeps `{@em: …}` and `{@style(…): …}`, their words translated. A slot is dropped when no
+    value of the translation prints it. Where a catalog has a template with a plural as a text
+    for each form (§10.3.1), each has the same line breaks, and the plural stands around each
+    line in which they differ. So a German card reads
     `Verursache {damage} Schaden. Ziehe {draws} {@plural(draws): Karte / Karten}.` `kreate
     import` refuses a translation that holds another form, names a slot the struct lacks, or
     is over the template's LIMIT.

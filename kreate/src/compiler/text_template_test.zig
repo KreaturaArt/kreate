@@ -214,7 +214,8 @@ fn check_any(_: void, smith: *testing.Smith) anyerror!void {
     var faults: [2]text_template.Fault = .{ .{}, .{} };
     var are_valid: [2]bool = undefined;
     for (&faults, &are_valid) |*fault, *is_valid| {
-        const result = text_template.check(&slots, .english, text, 12, fault);
+        const rules: text_template.Rules = .{ .language = .english, .limit = 12 };
+        const result = text_template.check(&slots, &rules, text, fault);
         is_valid.* = if (result) true else |_| false;
         if (!is_valid.*) try testing.expect(fault.offset <= text.len);
     }

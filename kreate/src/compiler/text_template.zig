@@ -339,17 +339,32 @@ const HeadReader = struct {
     }
 };
 
-/// Checks `text` against §3.6.11: each form, as many choices as `language` has, and the
-/// marker's LIMIT, 0 for none.
+/// A text of the story's data: where its value stands.
+pub const TextPlace = struct { data_file: u32, node: u32 };
+
+/// A language's texts of data, each form of one.
+pub const Translated = std.AutoHashMapUnmanaged(TextPlace, []const []const u8);
+
+/// What a template is held to beside its slots.
+pub const Rules = struct {
+    /// Its own, which says how many forms a plural has.
+    language: Language,
+    /// Its marker's, 0 for none.
+    limit: u32,
+    /// The item texts it may print, but for those that are the source's.
+    translated: *const Translated = &.empty,
+};
+
+/// Checks `text` against §3.6.11: each form, a plural's choices, and the LIMIT.
 pub fn check(
     slots: *const Slots,
-    language: Language,
+    rules: *const Rules,
     text: []const u8,
-    limit: u32,
     fault: *Fault,
 ) Invalid!void {
     assert(text.len <= limits.text_value_bytes_max);
-    var checker: Checker = .{ .slots = slots, .language = language, .fault = fault };
+    const limit = rules.limit;
+    var checker: Checker = .{ .slots = slots, .rules = rules, .fault = fault };
     var length: u32 = 0;
     var lines: Lines = .{ .text = text };
     var line: Line = undefined;
@@ -367,7 +382,7 @@ const Open = struct { head: Head, at: u32, choices: u32, before: u32, longest: u
 
 const Checker = struct {
     slots: *const Slots,
-    language: Language,
+    rules: *const Rules,
     fault: *Fault,
 
     /// The line's longest text, in code points; a field's longest text only if `measures`.
@@ -391,7 +406,7 @@ const Checker = struct {
                         .before = count,
                         .longest = 0,
                     }) catch unreachable;
-                    count = if (measures) longest_of(checker.slots, head) else 0;
+                    count = if (measures) longest_of(checker, head) else 0;
                 },
                 .choice_separator => {
                     const top = open.top().?;
@@ -412,7 +427,7 @@ const Checker = struct {
     }
 
     fn check_choices(checker: *Checker, open: *const Open) Invalid!void {
-        const forms = checker.language.forms_count();
+        const forms = checker.rules.language.forms_count();
         const choices = open.choices;
         const fault = checker.fault;
         switch (open.head) {
@@ -435,22 +450,23 @@ fn length_of(text: []const u8) u32 {
 }
 
 /// The most code points `head` prints by itself.
-fn longest_of(slots: *const Slots, head: Head) u32 {
+fn longest_of(checker: *const Checker, head: Head) u32 {
     return switch (head) {
-        .value => |slot| switch (slots.tag_of(slot)) {
+        .value => |slot| switch (checker.slots.tag_of(slot)) {
             .int, .float => number_length,
             .bool => truth_length,
             .bytes => 0,
             .any, .slice, .map, .named => unreachable,
         },
-        .step => |step| longest_field(slots, step),
-        .plural_of => |found| longest_field(slots, found.step),
+        .step => |step| longest_field(checker, step),
+        .plural_of => |found| longest_field(checker, found.step),
         .condition, .plural, .emphasis, .style => 0,
     };
 }
 
 /// The longest text that `step` prints of any item.
-fn longest_field(slots: *const Slots, step: Step) u32 {
+fn longest_field(checker: *const Checker, step: Step) u32 {
+    const slots = checker.slots;
     const read = &slots.documents.reads[step.map.data_file].?;
     const document = &read.document;
     const name = read.schema.member_name(step.member);
@@ -461,6 +477,11 @@ fn longest_field(slots: *const Slots, step: Step) u32 {
         if (found.kind != .declared or !std.mem.eql(u8, found.enum_name, enum_name)) continue;
         const field = story_paths.field_value(document, document.value(found.node), name);
         if (field == no_node) continue;
+        const place: TextPlace = .{ .data_file = step.map.data_file, .node = field };
+        if (checker.rules.translated.get(place)) |forms| {
+            for (forms) |form| longest = @max(longest, length_of(form));
+            continue;
+        }
         const is_list = document.node(field).tag == .array;
         var node = if (is_list) document.node(field).first_child else field;
         const count = if (is_list) document.node(field).child_count else 1;

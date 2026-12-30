@@ -400,6 +400,8 @@ const Found = struct {
                 continue;
             }
             const unit = &texts.units.list[place];
+            // A pack holds none yet.
+            if (unit.kind == .template) continue;
             if (translation.line) |text| {
                 assert(unit.message != none);
                 try found.lines.append(arena, .{ .unit = place, .text = text });

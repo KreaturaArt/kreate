@@ -142,7 +142,8 @@ pub fn scan(arena: Allocator, text: []const u8, kind: line_text.Kind) Allocator.
     } };
 }
 
-fn heads_of(
+/// The heads of `pieces`, a scanned line's.
+pub fn heads_of(
     arena: Allocator,
     source: []const u8,
     pieces: []const Piece,

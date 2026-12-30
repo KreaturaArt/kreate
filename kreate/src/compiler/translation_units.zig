@@ -110,6 +110,8 @@ pub const Unit = struct {
     header_notes: []const []const u8 = &.{},
     /// A text template's, in the order of its struct's fields.
     slots: []const Slot = &.{},
+    /// Their struct, a declaration of the data file's schema, or `none`.
+    slots_declaration: u32 = none,
     /// From the outermost to the innermost.
     conditions: []const Condition = &.{},
     /// The most code points it may have in any language, or 0 without a limit.

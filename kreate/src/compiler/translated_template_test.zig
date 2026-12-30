@@ -1,0 +1,281 @@
+//! What a translation of a text template may change, and what it keeps (translated_template.zig,
+//! spec §10.1.10): each rule kept, and broken; and an import of some.
+
+const std = @import("std");
+const testing = std.testing;
+const core = @import("core");
+const catalog_testing = @import("catalog_testing.zig");
+const line_testing = @import("line_testing.zig");
+const story_files = @import("story_files.zig");
+const translated_template = @import("translated_template.zig");
+const translated_text = @import("translated_text.zig");
+const translation_units = @import("translation_units.zig");
+
+const Allocator = std.mem.Allocator;
+const Entry = story_files.Entry;
+const Fixture = catalog_testing.Fixture;
+
+const schema =
+    \\/// kreate: enum CardKind
+    \\$ = {:}Card
+    \\struct Card {
+    \\    /// kreate: text
+    \\    name: bytes,
+    \\    /// kreate: plural
+    \\    plural: []bytes,
+    \\    /// kreate: text
+    \\    gone: ?bytes,
+    \\    /// kreate: template CardText 45
+    \\    rules: bytes,
+    \\    struct CardText {
+    \\        damage: int,
+    \\        draws: int,
+    \\        burns: bool,
+    \\        /// kreate: item CardKind
+    \\        summons: any,
+    \\    }
+    \\}
+    \\
+;
+
+fn cards(arena: Allocator, rules: []const u8) ![]const Entry {
+    const owl = "{ \"owl\": .{ .name = \"Owl\", .plural = [\"owl\", \"owls\"], .rules =\n\\\\";
+    const text = try std.mem.replaceOwned(u8, arena, rules, "\n", "\n\\\\");
+    return arena.dupe(Entry, &.{
+        .{ .path = "cards.ziggy", .bytes = try std.mem.concat(arena, u8, &.{
+            owl, text, "\n} }\n",
+        }) },
+        .{ .path = "cards.ziggy-schema", .bytes = schema },
+        .{ .path = "mood.krt", .bytes = "enum Mood: .loud, .soft\n" },
+        .{ .path = "story.krt", .bytes = "" },
+    });
+}
+
+const Case = struct {
+    text: []const u8,
+    target: []const u8 = "de",
+    forms: []const []const u8,
+    is_plural: bool = false,
+
+    fn check(case: *const Case, arena: Allocator) !translated_template.Checked {
+        const units = try line_testing.units_of(arena, try cards(arena, case.text));
+        const unit = for (units.list) |*unit| {
+            if (unit.kind == .template) break unit;
+        } else return error.TestUnexpectedResult;
+        try testing.expectEqualStrings(case.text, unit.forms[0]);
+        const target: core.Language = try .find(case.target);
+        const given: translated_text.Given = .{ .forms = case.forms, .is_plural = case.is_plural };
+        const languages: translated_text.Languages = .{ .source = .english, .target = target };
+        return translated_template.check(arena, units.linked, languages, unit, &given, &.empty);
+    }
+};
+
+/// The template a translation makes, and the values it drops, each after a `-`.
+fn expect_text(case: Case, expected: []const u8) !void {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var said: std.Io.Writer.Allocating = .init(arena);
+    switch (try case.check(arena)) {
+        .text => |found| {
+            try said.writer.writeAll(found.text);
+            for (found.dropped) |code| try said.writer.print(" -{s}", .{code});
+        },
+        .fault => |fault| try said.writer.print("refused: {s}", .{fault}),
+    }
+    try testing.expectEqualStrings(expected, said.written());
+}
+
+fn expect_same(text: []const u8, translation: []const u8) !void {
+    try expect_text(.{ .text = text, .forms = &.{translation} }, translation);
+}
+
+fn expect_refused(text: []const u8, translation: []const u8, expected: []const u8) !void {
+    try expect_text(.{ .text = text, .forms = &.{translation} }, expected);
+}
+
+test "§10.1.10: slots move, any may be used, and a dropped one is told" {
+    const text = "Deal {damage} damage.\nBring {summons.name}.";
+    try expect_same(text, "{summons.name} kommt, {damage} Schaden, {draws}.");
+    try expect_same(text, "{damage}: {@plural_of(damage, summons.plural)}");
+    try expect_same(text, "{damage} {summons.gone}\n\n{damage}");
+    try expect_text(.{ .text = text, .forms = &.{"Nur {draws}."} },
+        \\Nur {draws}. -damage -summons.name
+    );
+    try expect_text(.{ .text = "{draws}", .forms = &.{"{@plural(draws): Eine / Viele}"} },
+        \\{@plural(draws): Eine / Viele} -draws
+    );
+}
+
+test "§10.1.10: an 'if' may be new, move or go, and marks stay" {
+    try expect_same("Hit.", "{if burns: Brennt. / Trifft.}");
+    try expect_same("{if burns: Burns.} Hit.", "Trifft.{if not burns: Nicht.}");
+    try expect_same("{@em: Hit} {@style(.loud): now}", "{@style(.loud): Jetzt} {@em: treffen}");
+    try expect_refused("{@em: Hit}.", "Treffer.", "refused: '{@em: …}' is missing");
+    try expect_refused("Hit.", "{@em: Treffer}.", "refused: the text has no '{@em: …}'");
+    try expect_refused(
+        "{@style(.loud): Hit}",
+        "{@style(.soft): Treffer}",
+        "refused: '{@style(.loud): …}' is missing",
+    );
+}
+
+test "§10.1.10: a form that no template holds, a slot its struct lacks and one over its LIMIT" {
+    const text = "Deal {damage}.";
+    try expect_refused(text, "{damage + 1}", "refused: a text template holds only '{slot}', " ++
+        "'{slot.field}', and the forms 'if', '@plural', '@plural_of', '@em' and '@style'");
+    try expect_refused(text, "{schaden}", "refused: 'schaden' is no slot of 'CardText'");
+    try expect_refused(text, "{summons.power}", "refused: 'power' is not a field of 'Card'");
+    try expect_refused(text, "{damage", "refused: inline logic isn't closed with '}' on its line");
+    try expect_refused(text, "{: a}", "refused: empty inline logic: '{}' or '{:'");
+    try expect_refused(text, "{damage}\t", "refused: a tab or another control character in a " ++
+        "text template");
+    try expect_refused(text, " \n ", "refused: only spaces");
+    try expect_refused(text, &@as([1025]u8, @splat('a')), "refused: more than 1024 bytes");
+    const longest = "{damage}äääääääääääääääääääääääääääääääääääääääää";
+    try expect_same(text, longest);
+    try expect_refused(text, longest ++ "ä", "refused: 46 code points at its longest, the " ++
+        "limit is 45");
+}
+
+test "§10.1.10: a plural has the language's forms, each in its line" {
+    const text = "Draw {draws} {@plural(draws): card / cards}.\nRest.";
+    try expect_same(text, "Ziehe {draws} {@plural(draws): Karte / Karten}.");
+    try expect_text(.{
+        .text = text,
+        .forms = &.{ "Ziehe {draws} Karte.\nRuhe.", "Ziehe {draws} Karten.\nRuhe." },
+        .is_plural = true,
+    },
+        \\{@plural(draws): Ziehe {draws} Karte. / Ziehe {draws} Karten.}
+        \\Ruhe.
+    );
+    try expect_text(.{
+        .text = text,
+        .forms = &.{ "Eine / keine.", "\\{" },
+        .is_plural = true,
+    }, "{@plural(draws): Eine \\/ keine. / \\{} -draws");
+    try expect_text(.{
+        .text = text,
+        .target = "ja",
+        .forms = &.{"{draws}\nX"},
+        .is_plural = true,
+    }, "{draws}\nX");
+    try expect_text(.{
+        .text = text,
+        .forms = &.{ "Eine.\nRuhe.", "Viele." },
+        .is_plural = true,
+    }, "refused: a line break in one form and not in another");
+    try expect_text(.{
+        .text = text,
+        .target = "cs",
+        .forms = &.{"{@plural(draws): a / b}"},
+    }, "refused: '{@plural(draws): …}' has 2 forms, and the language has 4: " ++
+        "one, few, many, other");
+    try expect_text(.{
+        .text = "Hit.",
+        .forms = &.{ "Eine.", "Viele." },
+        .is_plural = true,
+    }, "refused: the story's text is no plural any more: export the catalog again");
+}
+
+test "an import of text templates: the good ones, the others told, and the items' own lengths" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text = "Deal {damage} damage. Draw {draws} {@plural(draws): card / cards}.";
+    var fixture: Fixture = undefined;
+    try fixture.init_story(arena, try cards(arena, text), "de", null);
+    const translations =
+        \\msgctxt "1WD1V"
+        \\msgid "Deal {damage} damage. Draw {draws} card."
+        \\msgid_plural "Deal {damage} damage. Draw {draws} cards."
+        \\msgstr[0] "Verursache {damage} Schaden. Ziehe {draws} Karte."
+        \\msgstr[1] "Verursache {damage} Schaden. Ziehe {draws} Karten."
+        \\
+    ;
+    const plural = try fixture.import("", translations);
+    try testing.expectEqualStrings(
+        "taken 1, same 0, older 0, fuzzy 0, gone 0\n",
+        plural.said,
+    );
+    // An export with nothing changed is all there, and one form that breaks a rule is told.
+    const again = try fixture.import(plural.text, try fixture.exported(plural.text));
+    try testing.expectEqualStrings("taken 0, same 1, older 0, fuzzy 0, gone 0\n", again.said);
+    const broken = try fixture.import("", try catalog_testing.changed(arena, translations, &.{
+        .{ "{draws} Karten", "{ziehe} Karten" },
+    }));
+    try testing.expectEqualStrings(
+        \\2: 1WD1V: 'ziehe' is no slot of 'CardText'
+        \\taken 0, same 0, older 0, fuzzy 0, gone 0
+        \\
+    , broken.said);
+
+    try fixture.init_story(arena, try cards(arena, "Bring {summons.name}."), "de", null);
+    const owl = "Waldohreule vom alten Moor hinter dem Wald";
+    const long = "msgctxt \"4BJKG\"\nmsgid \"Owl\"\nmsgstr \"" ++ owl ++ "\"\n";
+    const id = fixture.texts.lines[2].id.text();
+    const brings = try std.fmt.allocPrint(arena, "\nmsgctxt \"{s}\"\n" ++
+        "msgid \"Bring {{summons.name}}.\"\nmsgstr \"Bringt {{summons.name}}.\"\n", .{id});
+    const alone = try fixture.import("", brings);
+    try testing.expectEqualStrings("taken 1, same 0, older 0, fuzzy 0, gone 0\n", alone.said);
+    const told = try fixture.import("", try std.mem.concat(arena, u8, &.{ brings, "\n", long }));
+    try testing.expectEqualStrings(
+        \\3: JG3ST: 50 code points at its longest, the limit is 45
+        \\taken 1, same 0, older 0, fuzzy 0, gone 0
+        \\
+    , told.said);
+}
+
+var fuzz_units: ?translation_units.Units = null;
+
+/// Any translation is one, or is told why not; one of two forms becomes a template too.
+fn check_any(_: void, smith: *testing.Smith) anyerror!void {
+    var input: [1100]u8 = undefined;
+    const text = input[0..smith.slice(&input)];
+    if (!std.unicode.utf8ValidateSlice(text) or text.len == 0) return;
+    if (fuzz_units == null) {
+        const allocator = std.heap.page_allocator;
+        const source = "{@em: Draw} {draws} {@plural(draws): card / cards}.\nRest.";
+        fuzz_units = try line_testing.units_of(allocator, try cards(allocator, source));
+    }
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const units = &fuzz_units.?;
+    const unit = &units.list[2];
+    const languages: translated_text.Languages = .{ .source = .english, .target = .english };
+    const half = std.mem.indexOfScalar(u8, text, '|') orelse text.len;
+    const is_plural = half > 0 and half + 1 < text.len;
+    const forms: []const []const u8 = if (is_plural)
+        &.{ text[0..half], text[half + 1 ..] }
+    else
+        &.{text};
+    const given: translated_text.Given = .{ .forms = forms, .is_plural = is_plural };
+    const linked = units.linked;
+    switch (try translated_template.check(arena, linked, languages, unit, &given, &.empty)) {
+        .fault => |fault| try testing.expect(fault.len > 0),
+        .text => |found| {
+            // What was taken is taken again as it stands.
+            const whole: translated_text.Given = .{ .forms = &.{found.text}, .is_plural = false };
+            const again = try translated_template.check(
+                arena,
+                linked,
+                languages,
+                unit,
+                &whole,
+                &.empty,
+            );
+            try testing.expectEqualStrings(found.text, again.text.text);
+        },
+    }
+}
+
+test "fuzz: any translation of a text template is one, or is told" {
+    try testing.fuzz({}, check_any, .{ .corpus = &.{
+        "{@em: Ziehe} {draws} Karte.\nRuhe.|{@em: Ziehe} {draws} Karten.\nRuhe.",
+        "{@em: a} {@plural(draws): {if burns: a / b} / c}",
+        "{@em: a / b}|\\{ / {@em: b}",
+        "{: a}",
+        "",
+    } });
+}

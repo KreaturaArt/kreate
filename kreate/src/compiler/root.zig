@@ -88,6 +88,7 @@ test {
     _ = @import("line_text_test.zig");
     _ = @import("text_template_test.zig");
     _ = @import("text_template_units_test.zig");
+    _ = @import("translated_template_test.zig");
     _ = ast;
     _ = parser;
     _ = @import("parser_test.zig");
@@ -192,6 +193,7 @@ test {
     _ = @import("po_plurals_test.zig");
     _ = @import("catalog_text_test.zig");
     _ = @import("line_heads.zig");
+    _ = @import("translated_template.zig");
     _ = @import("translated_text.zig");
     _ = @import("translated_text_test.zig");
     _ = @import("translated_story.zig");

@@ -208,6 +208,7 @@ const Walk = struct {
                 }
                 try walk.add_unit(frame, value, member, .template, forms);
                 const unit = &walk.list.items[walk.list.items.len - 1];
+                unit.slots_declaration = member.marker.slots;
                 unit.slots = try slots_of(walk.arena, walk.schema, member.marker.slots);
             },
             .plural => if (tag != .null) {
