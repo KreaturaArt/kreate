@@ -4,6 +4,9 @@
 const std = @import("std");
 const cli = @import("cli");
 
+/// `kreate fmt *.krt` in a large folder is the longest command line there should be.
+const arguments_max = 1024;
+
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const arguments = try init.minimal.args.toSlice(arena);
@@ -28,7 +31,7 @@ pub fn main(init: std.process.Init) !void {
         .in_is_terminal = in.isTty(init.io) catch false,
     };
     // The arguments are sentinel-terminated: the commands take plain slices.
-    var plain: [64][]const u8 = undefined;
+    var plain: [arguments_max][]const u8 = undefined;
     if (arguments.len - 1 > plain.len) {
         try context.err.writeAll("kreate: too many arguments\n");
         try context.err.flush();

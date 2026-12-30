@@ -10,6 +10,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const init_module = @import("init.zig");
 const check_module = @import("check.zig");
+const fmt_module = @import("fmt.zig");
 const build_module = @import("build.zig");
 const bind_module = @import("bind.zig");
 const test_module = @import("test.zig");
@@ -22,6 +23,7 @@ const import_module = @import("import.zig");
 pub const Context = @import("context.zig").Context;
 pub const init = init_module.init;
 pub const check = check_module.check;
+pub const fmt = fmt_module.fmt;
 pub const build = build_module.build;
 pub const bind = bind_module.bind;
 pub const run_tests = test_module.run_tests;
@@ -47,6 +49,9 @@ const usage =
     \\  bind --zig [DIR] [--strict] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
+    \\  fmt [FILES|DIR] [--check] [--stdin]
+    \\                            write kreate files in their one layout; --check only names
+    \\                            those that would change
     \\  watch [DIR]               check after every save, until it is stopped
     \\  play [DIR] [--start PATH] [--language CODE]
     \\                            play the story in the terminal, with a console
@@ -74,6 +79,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     const command = arguments[0];
     if (std.mem.eql(u8, command, "init")) return init(context, arguments[1..]);
     if (std.mem.eql(u8, command, "check")) return check(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "fmt")) return fmt(context, arguments[1..]);
     if (std.mem.eql(u8, command, "build")) return build(context, arguments[1..]);
     if (std.mem.eql(u8, command, "bind")) return bind(context, arguments[1..]);
     if (std.mem.eql(u8, command, "test")) return run_tests(context, arguments[1..]);
@@ -105,6 +111,7 @@ test {
     _ = @import("bind_data.zig");
     _ = test_module;
     _ = @import("check_test.zig");
+    _ = @import("fmt_test.zig");
     _ = @import("build_test.zig");
     _ = @import("bind_test.zig");
     _ = @import("pack_shelf_test.zig");
@@ -127,8 +134,8 @@ test {
 }
 
 test "a command line kreate doesn't take says how to use it" {
-    var out_buffer: [2048]u8 = undefined;
-    var err_buffer: [2048]u8 = undefined;
+    var out_buffer: [4096]u8 = undefined;
+    var err_buffer: [4096]u8 = undefined;
     var out: std.Io.Writer = .fixed(&out_buffer);
     var err: std.Io.Writer = .fixed(&err_buffer);
     const context: Context = .{
