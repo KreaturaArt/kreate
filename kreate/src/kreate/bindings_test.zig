@@ -425,11 +425,25 @@ test "a story the bindings weren't written from is refused" {
         const changed = try std.mem.replaceOwned(u8, arena, short, change[0], change[1]);
         try testing.expect(!std.mem.eql(u8, short, changed));
         const linked = try link_source(arena, changed);
-        var core: Core = .{};
-        var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
-        const memory = try memory_of(arena, linked);
-        try testing.expectError(error.BindingsDiffer, bound.init(&core, linked, memory));
+        try expect_refused(names, arena, linked);
     }
+}
+
+/// `linked` isn't the story that `own_names` were written from: a core hears of it when it
+/// asks for the memory, as when it loads the story, and from `init`.
+fn expect_refused(
+    comptime own_names: bindings.Names,
+    arena: std.mem.Allocator,
+    linked: *const Linked,
+) !void {
+    const Bound = bindings.Bound(own_names, *Core, struct {});
+    try testing.expectError(error.BindingsDiffer, Bound.memory_bytes(linked));
+    var core: Core = .{};
+    var bound: Bound = undefined;
+    // More than any of the test stories takes.
+    const memory = try arena.alignedAlloc(u8, alignment, 4 * 1024 * 1024);
+    try testing.expect(story_module.Story.memory_bytes(linked) < memory.len / 2);
+    try testing.expectError(error.BindingsDiffer, bound.init(&core, linked, memory));
 }
 
 test "a host's function of another name or type is a mistake, named when it compiles" {
@@ -571,6 +585,12 @@ const Market = struct {
 
 const MarketArea = enum { a };
 
+const market_files = [_]compiler.story_files.Entry{
+    .{ .path = "story.krt", .bytes = "area a\ncue c\n    | Hello.\nend cue\nend area\n" },
+    .{ .path = "market.ziggy", .bytes = data_document },
+    .{ .path = "market.ziggy-schema", .bytes = data_schema },
+};
+
 fn data_names(comptime Root: type) bindings.Names {
     return .{
         .enums = &.{.{ .name = "Spice", .type = Spice }},
@@ -593,11 +613,7 @@ test "a core reads the story's data in its schema's types" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try kreate_testing.link(arena, &.{
-        .{ .path = "story.krt", .bytes = "area a\ncue c\n    | Hello.\nend cue\nend area\n" },
-        .{ .path = "market.ziggy", .bytes = data_document },
-        .{ .path = "market.ziggy-schema", .bytes = data_schema },
-    });
+    const linked = try kreate_testing.link(arena, &market_files);
     const Bound = bindings.Bound(data_names(Market), *Core, struct {});
     const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     const memory = try arena.alignedAlloc(u8, alignment, bytes);
@@ -621,4 +637,41 @@ test "a core reads the story's data in its schema's types" {
     var old: Old = undefined;
     try testing.expectError(error.BindingsDiffer, old.init(&core, linked, memory));
     try testing.expectEqualStrings("market.ziggy-schema", old.diagnostic.path);
+}
+
+test "a story whose data the bindings weren't written from is refused" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const more_script = "area a\ncue c\n    | Hello.\nend cue\nend area\n" ++
+        "area b\ncue c\n    | Hi.\nend cue\nend area\n";
+    // The place of a file, and what changes in it.
+    const Change = struct { u32, []const u8, []const u8 };
+    const changes = [_]Change{
+        // A key more, a key less, one of another name, and keys that moved: another enum.
+        .{ 1, "\"clove\": .{", "\"mace\": .{ .base = 1 }, \"clove\": .{" },
+        .{ 1, "\"pepper\": .{ .base = 2 }, ", "" },
+        .{ 1, "\"pepper\"", "\"mace\"" },
+        .{ 1, "{ \"pepper\": .{ .base = 2 }, \"clove\": .{ .base = 9 } }", "{ \"clove\": " ++
+            ".{ .base = 9 }, \"pepper\": .{ .base = 2 } }" },
+        // Another type.
+        .{ 2, "open: ?bool", "open: ?int" },
+        // An area more is no matter (below), but data that names it is.
+        .{ 1, "{ \"a\": 1.5 }", "{ \"a\": 1.5, \"b\": 2.0 }" },
+    };
+    var files = market_files;
+    files[0].bytes = more_script;
+    for (changes) |change| {
+        const place, const from, const to = change;
+        const before = files[place].bytes;
+        defer files[place].bytes = before;
+        files[place].bytes = try std.mem.replaceOwned(u8, arena, before, from, to);
+        try testing.expect(!std.mem.eql(u8, before, files[place].bytes));
+        const linked = try kreate_testing.link(arena, &files);
+        try expect_refused(data_names(Market), arena, linked);
+    }
+    const wider = try kreate_testing.link(arena, &files);
+    _ = try bindings.Bound(data_names(Market), *Core, struct {}).memory_bytes(wider);
+    const gone = try kreate_testing.link(arena, files[0..1]);
+    try expect_refused(data_names(Market), arena, gone);
 }

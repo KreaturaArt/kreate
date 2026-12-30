@@ -7,6 +7,7 @@ pub const tokenizer = @import("tokenizer.zig");
 pub const document = @import("document.zig");
 pub const schema = @import("schema.zig");
 pub const values = @import("values.zig");
+pub const agree = @import("agree.zig").agree;
 pub const check = @import("check.zig").check;
 pub const check_finding = @import("check.zig").check_finding;
 pub const StoryName = @import("check.zig").StoryName;

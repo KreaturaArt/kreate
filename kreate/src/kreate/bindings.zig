@@ -5,8 +5,8 @@
 //! and its `Host` declares a function per extern it implements, checked when it compiles.
 //!
 //! The enums stand in the story's order, their items too, so an item's place in its Zig
-//! `enum` is its place in the story's. `init` checks that against the linked story it is
-//! given, and refuses one the bindings weren't written from.
+//! `enum` is its place in the story's. `memory_bytes` and `init` check that against the
+//! linked story they are given, and refuse one the bindings weren't written from.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -231,7 +231,9 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         };
 
         /// The bytes of memory `init` needs for `linked`: the story's, what its data's
-        /// strings and lists take, and room for the largest of the language packs.
+        /// strings and lists take, and room for the largest of the language packs. It refuses
+        /// every story that `init` would as not the bindings' own, so a core that calls it when
+        /// it loads the story hears of it there.
         pub fn memory_bytes(linked: *const Linked) error{BindingsDiffer}!u64 {
             return memory_bytes_with(linked, embedded_packs());
         }
@@ -239,6 +241,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// `memory_bytes` for `init_with`.
         // lint: allow recursion: it calls `Story.memory_bytes`, not one of these.
         pub fn memory_bytes_with(linked: *const Linked, packs: Packs) error{BindingsDiffer}!u64 {
+            var records: Records = undefined;
+            try records.locate(linked);
             var carver: Carver = .counting_only;
             _ = carver.take_aligned_bytes(Story.memory_bytes(linked));
             var diagnostic: kreate_data.Diagnostic = .{};
@@ -294,7 +298,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
 
         pub const ReloadError = Error || Story.ReloadError;
 
-        /// The bytes of memory `reload` onto `linked` needs, from the state as it is now.
+        /// The bytes of memory `reload` onto `linked` needs, from the state as it is now. It
+        /// refuses a story that isn't the bindings' own, as `memory_bytes` does.
         pub fn reload_memory_bytes(
             bound: *const Self,
             linked: *const Linked,
@@ -309,6 +314,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             linked: *const Linked,
             packs: Packs,
         ) error{ BindingsDiffer, StepPending }!u64 {
+            var records: Records = undefined;
+            try records.locate(linked);
             var carver: Carver = .counting_only;
             _ = carver.take_aligned_bytes(try bound.story.reload_memory_bytes(linked));
             var diagnostic: kreate_data.Diagnostic = .{};

@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate_data = @import("kreate_data");
+const limits = @import("core").limits;
 const compiler = @import("compiler");
 const bindings = @import("bindings.zig");
 
@@ -48,9 +49,9 @@ pub fn pointers_to(comptime names: Names, values: *const Values(names)) Pointers
 }
 
 /// Cuts the values and each data file's memory from `carver`, and decodes the files into
-/// them; a counting carver only counts. A story without one of the files, or whose schema no
-/// longer fits, isn't the bindings' own: then `diagnostic` says what differs, where a schema
-/// or a document does.
+/// them; a counting carver only counts, but refuses what a decode would. A story without one of
+/// the files, or whose schema no longer fits, isn't the bindings' own: then `diagnostic` says
+/// what differs, where a schema or a document does.
 pub fn read(
     comptime names: Names,
     linked: *const Linked,
@@ -65,11 +66,40 @@ pub fn read(
         const output = carver.take_aligned_bytes(
             kreate_data.output_bytes_max(file.type, document),
         );
-        if (!carver.counting) {
+        if (carver.counting) {
+            try check(names, file, linked, index, diagnostic);
+        } else {
             values[place] = try decode(file, linked, index, document, output, diagnostic);
         }
     }
     return values;
+}
+
+/// Refuses what `decode` would of the data file `index`, whose document and enums are the
+/// story's own and whose enums are the bindings': another type, or an area they don't have.
+fn check(
+    comptime names: Names,
+    comptime file: File,
+    linked: *const Linked,
+    index: u32,
+    diagnostic: *Diagnostic,
+) error{BindingsDiffer}!void {
+    const data_file = linked.tree.data_files[index];
+    const read_before = &linked.documents.reads[index].?;
+    const schema_path = linked.files[data_file.schema].path;
+    kreate_data.agree(file.type, &read_before.schema, &.{}, schema_path, diagnostic) catch
+        return error.BindingsDiffer;
+    for (read_before.found.list()) |*name| {
+        if (name.kind != .area) continue;
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        const document = &read_before.document;
+        const path = name.path_text(document, &buffer);
+        if (std.meta.stringToEnum(names.area, path) != null) continue;
+        const start = document.node(name.node).start;
+        diagnostic.set(linked.files[data_file.document].path, document.source, start, "the " ++
+            "bindings have no area '{s}'", .{path});
+        return error.BindingsDiffer;
+    }
 }
 
 /// As `read`, one data file's value, from `document`, which replaces its own.

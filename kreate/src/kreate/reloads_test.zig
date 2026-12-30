@@ -230,7 +230,8 @@ test "a core's reload: its host reads the new data while the menu is made again"
         \\{ "moth": .{ .cost = 1 }, "owl": .{ .cost = 4 }, "hare": .{ .cost = 1 } }
         \\
     });
-    const wider_memory = try memory_for(arena, try bound.reload_memory_bytes(wider));
+    try testing.expectError(error.BindingsDiffer, bound.reload_memory_bytes(wider));
+    const wider_memory = try memory_for(arena, try bound.story.reload_memory_bytes(wider));
     try testing.expectError(error.BindingsDiffer, bound.reload(wider, wider_memory, &.{}));
     try testing.expectEqual(9, bound.data(.cards).get(.moth).cost);
 

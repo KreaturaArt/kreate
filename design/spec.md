@@ -2325,8 +2325,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    returns its fallback's type (items as a `std.EnumSet`, or one item alone), or an optional
    of it: null runs the fallback for that call. A setting whose schema field is optional is
    an optional of the struct, null by default and then not sent; a list of items is a
-   `std.EnumSet`. A linked story the bindings weren't written from is refused when the
-   `Bound` is made.
+   `std.EnumSet`. A linked story the bindings weren't written from is refused (`BindingsDiffer`)
+   by `Bound.memory_bytes(linked)`, which a core calls when it loads the story, as well as by
+   `init`, which makes the `Bound`: what the one takes, the other does too.
    Areas are started by their item: `story.start(.@"map.ferry")` and
    `story.would_play(event.area)` need no settings, so the area may be one the core's data chose at
    run time. `story.start_with(.arrival, .{ .kind = .initOne(.rest) })` and `would_play_with` set
