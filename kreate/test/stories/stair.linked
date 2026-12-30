@@ -54,37 +54,37 @@ references 77
   43 speaker "brute" from 18 at 105:15
   44 speaker "brute" from 18 at 106:11
   45 speaker "brute" from 18 at 107:11
-  46 value "relics" from 23 at 52:37
-  47 value "relic" from 23 at 52:45
-  48 parameter_type "RelicId" from 27, of 28 at 58:34
-  49 parameter_type "RelicId" from 38, of 39 at 66:34
-  50 parameter_type "Foe" from 40, of 41 at 69:27
-  51 parameter_type "Purpose" from 42, of 43 at 71:37
-  52 item "attempt_begins" from folder at 83:11
-  53 answer_area "morrow_greets" from folder at 83:29
-  54 event "happen" from folder at 83:4
-  55 folder "shallows" from 47 at 88:12
-  56 folder "depths" from 47 at 88:22
-  57 target "attempts" from 47 at 89:5
-  58 target "flight" from 47 at 90:5
-  59 value "attempts" from 47 at 91:8
-  60 speaker "morrow" from 47 at 91:23
-  61 value "deepest_last" from 47 at 92:13
-  62 speaker "morrow" from 47 at 92:32
-  63 speaker "morrow" from 47 at 93:11
-  64 value "relics"."lantern_glass"."name" from 47 at 95:20
-  65 use "give_relic" from 47, 1 arguments at 96:9
-  66 item "lantern_glass" from 47, argument 0 at 96:20
-  67 value "relics"."salt_charm"."name" from 47 at 98:20
-  68 use "give_relic" from 47, 1 arguments at 99:9
-  69 item "salt_charm" from 47, argument 0 at 99:20
-  70 value "deepest_last" from 47 at 102:15
-  71 use "gain_gold" from 47, 1 arguments at 103:9
-  72 item "attempt_ended" from folder at 112:11
-  73 answer_area "attempt_over" from folder at 112:28
-  74 event "happen" from folder at 112:4
-  75 target "deepest_last" from 50 at 118:5
-  76 value "reached" from 50 at 118:20
+  46 value "relics" from 23 at 54:37
+  47 value "relic" from 23 at 54:45
+  48 parameter_type "RelicId" from 27, of 28 at 60:34
+  49 parameter_type "RelicId" from 38, of 39 at 68:34
+  50 parameter_type "Foe" from 40, of 41 at 71:27
+  51 parameter_type "Purpose" from 42, of 43 at 73:37
+  52 item "attempt_begins" from folder at 85:11
+  53 answer_area "morrow_greets" from folder at 85:29
+  54 event "happen" from folder at 85:4
+  55 folder "shallows" from 47 at 90:12
+  56 folder "depths" from 47 at 90:22
+  57 target "attempts" from 47 at 91:5
+  58 target "flight" from 47 at 92:5
+  59 value "attempts" from 47 at 93:8
+  60 speaker "morrow" from 47 at 93:23
+  61 value "deepest_last" from 47 at 94:13
+  62 speaker "morrow" from 47 at 94:32
+  63 speaker "morrow" from 47 at 95:11
+  64 value "relics"."lantern_glass"."name" from 47 at 97:20
+  65 use "give_relic" from 47, 1 arguments at 98:9
+  66 item "lantern_glass" from 47, argument 0 at 98:20
+  67 value "relics"."salt_charm"."name" from 47 at 100:20
+  68 use "give_relic" from 47, 1 arguments at 101:9
+  69 item "salt_charm" from 47, argument 0 at 101:20
+  70 value "deepest_last" from 47 at 104:15
+  71 use "gain_gold" from 47, 1 arguments at 105:9
+  72 item "attempt_ended" from folder at 114:11
+  73 answer_area "attempt_over" from folder at 114:28
+  74 event "happen" from folder at 114:4
+  75 target "deepest_last" from 50 at 120:5
+  76 value "reached" from 50 at 120:20
 targets 77
   0 function 5 "has_relic"
   1 item 56 "drowned_bell"
@@ -208,16 +208,16 @@ state order 37
   12 variable 4
   13 area 6
   14 cue 6
-  15 option 13
+  15 option 11
   16 option 12
-  17 option 11
+  17 option 13
   18 area 5
   19 cue 5
   20 site 0
   21 area 3
   22 cue 3
-  23 option 6
-  24 option 5
+  23 option 5
+  24 option 6
   25 variable 0
   26 area 2
   27 cue 2
@@ -227,10 +227,52 @@ state order 37
   31 area 4
   32 option 7
   33 cue 4
-  34 option 8
-  35 option 9
-  36 option 10
+  34 option 10
+  35 option 8
+  36 option 9
 start area 6
+line IDs
+  message 0 241AS
+  message 1 JE95A
+  message 2 1KE7C
+  message 3 BA70M
+  message 4 Z0ECC
+  message 5 MAYMS
+  message 6 HZQYN
+  message 7 WSG0E
+  message 8 F3PZZ
+  message 9 F06B2
+  message 10 P08CE
+  message 11 PZMW7
+  message 12 EBT3C
+  message 13 3PP0F
+  message 14 BGVDG
+  message 15 3VVN3
+  message 16 M7VH1
+  message 17 EECR0
+  message 18 BX2XJ
+  message 19 NP1PM
+  message 20 81THW
+  message 21 JSZ0E
+  message 22 7PJEH
+  message 23 MA0RW
+  message 24 0D55K
+  message 25 6G00P
+  message 26 T689Y
+  message 27 F7DCA
+  message 28 J0YWC
+  message 29 5CA76
+  message 30 AAXSG
+  message 31 2W8WX
+  message 32 E10YW
+  message 33 QKJAY
+  message 36 CPJGG
+  message 37 KHQQJ
+  message 38 7W7ZN
+  message 39 DYY9M
+  message 40 D4SDF
+  message 41 F3325
+  message 42 R8W4N
 languages en de
 variables 6
   0 decl 4 "pool_looks" value code 19+1
@@ -279,9 +321,9 @@ options 14
   8 unnamed at 81:13 title conditions 0+0 title message 27 source "? Decline" rows code 96+1
   9 unnamed at 70:5 say title conditions 0+0 title message 21 source "? 'What's the wager?'" rows code 98+3
   10 unnamed at 85:5 title conditions 0+0 title message 29 source "? Walk past" rows code 101+1
-  11 unnamed at 95:5 title conditions 0+0 title message 40 source "? Take the {relics.lantern_glass.name}" rows code 148+3
-  12 unnamed at 98:5 title conditions 0+0 title message 41 source "? Take the {relics.salt_charm.name}" rows code 151+3
-  13 unnamed at 101:5 title conditions 3+1 title message 42 source "? Take a purse of 100 gold" rows code 157+3
+  11 unnamed at 97:5 title conditions 0+0 title message 40 source "? Take the {relics.lantern_glass.name}" rows code 148+3
+  12 unnamed at 100:5 title conditions 0+0 title message 41 source "? Take the {relics.salt_charm.name}" rows code 151+3
+  13 unnamed at 103:5 title conditions 3+1 title message 42 source "? Take a purse of 100 gold" rows code 157+3
 asks 1
   0 at 72:9 offers 7+2
 offers 14
@@ -303,7 +345,7 @@ conditions 4
   0 needs at 15:9 expression code 6+2
   1 wants at 27:9 expression code 33+3
   2 wants at 74:17 expression code 79+3
-  3 needs at 102:9 expression code 154+3
+  3 needs at 104:9 expression code 154+3
 areas 8
   0 decl 0 "bell_room" variables 0+0 cues 0+1
   1 decl 2 "hidden_door" variables 0+0 cues 1+1
@@ -328,8 +370,8 @@ answer areas 3
   1 reference 53
   2 reference 73
 story tags 2
-  0 at 37:1 text message 34
-  1 at 38:1 text message 35
+  0 at 39:1 text message 34
+  1 at 40:1 text message 35
 story notes 0
 messages 43
   0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bell"
@@ -366,15 +408,15 @@ messages 43
   31 text at 105:33 speaker 43 tone "grinning" pieces 49+1 tags 0+0 notes 0+0 owner decl 19 "taunt"
   32 text at 106:29 speaker 44 tone "grinning" pieces 50+1 tags 0+0 notes 0+0 owner decl 19 "taunt"
   33 text at 107:29 speaker 45 tone "grinning" pieces 51+1 tags 0+0 notes 0+0 owner decl 19 "taunt"
-  34 tag at 37:1 pieces 52+1 tags 0+0 notes 0+0
-  35 tag at 38:1 pieces 53+1 tags 0+0 notes 0+0
-  36 text at 75:5 pieces 54+1 tags 0+0 notes 1+2 owner decl 44 "morrow"
-  37 text at 91:38 speaker 60 tone "kind" pieces 55+1 tags 0+0 notes 0+0 owner decl 48 "greets"
-  38 text at 92:48 speaker 62 tone "proud" pieces 56+1 tags 0+0 notes 0+0 owner decl 48 "greets"
-  39 text at 93:27 speaker 63 tone "tired" pieces 57+1 tags 0+0 notes 0+0 owner decl 48 "greets"
-  40 title at 95:8 pieces 58+3 tags 0+0 notes 0+0 owner decl 48 "greets"
-  41 title at 98:8 pieces 61+3 tags 0+0 notes 0+0 owner decl 48 "greets"
-  42 title at 101:8 pieces 64+1 tags 0+0 notes 0+0 owner decl 48 "greets"
+  34 tag at 39:1 pieces 52+1 tags 0+0 notes 0+0
+  35 tag at 40:1 pieces 53+1 tags 0+0 notes 0+0
+  36 text at 77:5 pieces 54+1 tags 0+0 notes 1+2 owner decl 44 "morrow"
+  37 text at 93:38 speaker 60 tone "kind" pieces 55+1 tags 0+0 notes 0+0 owner decl 48 "greets"
+  38 text at 94:48 speaker 62 tone "proud" pieces 56+1 tags 0+0 notes 0+0 owner decl 48 "greets"
+  39 text at 95:27 speaker 63 tone "tired" pieces 57+1 tags 0+0 notes 0+0 owner decl 48 "greets"
+  40 title at 97:8 pieces 58+3 tags 0+0 notes 0+0 owner decl 48 "greets"
+  41 title at 100:8 pieces 61+3 tags 0+0 notes 0+0 owner decl 48 "greets"
+  42 title at 103:8 pieces 64+1 tags 0+0 notes 0+0 owner decl 48 "greets"
 message pieces 65
   0 text "Deep under the water a bell tolls, though nothing rings it."
   1 text "The "

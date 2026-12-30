@@ -5,11 +5,13 @@ localisation lead, the translators, and the programmers of the game's core. The 
 [design/spec.md](../design/spec.md), §10 for translation, §3.6.11 for a card's rules text and
 §11.3.3 for the Zig core.
 
-Two samples are in German, and every example here is theirs:
+Three samples are in German:
 
 - [samples/cardgame-workflow](../samples/cardgame-workflow/README.md): lines, titles, card names
-  and rules texts, with the core that shows them;
-- [samples/cabin](../samples/cabin): grammar tables too, for a card's name in the accusative.
+  and rules texts, with the core that shows them, and most examples here;
+- [samples/cabin](../samples/cabin): grammar tables too, for a card's name in the accusative;
+- [samples/stair](../samples/stair): prices in titles, and a relic's name in lines that do without a
+  grammar table.
 
 Their German is a draft: it shows how the tools work.
 

@@ -190,7 +190,6 @@ test "kreate test: the samples' tests pass" {
     defer samples.close(testing.io);
     for ([_][]const []const u8{
         &.{ "test", "story" },
-        &.{ "test", "stair" },
         &.{ "test", "road" },
     }) |arguments| {
         const ran = try run_test(arena, samples, arguments);
@@ -199,7 +198,12 @@ test "kreate test: the samples' tests pass" {
         try testing.expectEqual(cli.Status.ok, ran.status);
     }
     // One of each is in German, one of the card game's shows its cards' rules texts.
-    for ([_][2][]const u8{ .{ "cardgame-workflow", "5" }, .{ "cabin", "3" } }) |sample| {
+    const translated = [_][2][]const u8{
+        .{ "cardgame-workflow", "5" },
+        .{ "cabin", "3" },
+        .{ "stair", "3" },
+    };
+    for (translated) |sample| {
         const ran = try run_test(arena, samples, &.{ "test", sample[0] });
         const passed = try std.fmt.allocPrint(arena, "kreate: {s} tests passed\n", .{sample[1]});
         try testing.expectEqualStrings("", ran.err);

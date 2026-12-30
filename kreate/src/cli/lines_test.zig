@@ -380,7 +380,7 @@ test "§10.3: every sample with an l10n folder has its lock file and its transla
         try testing.expectEqual(.ok, import_status);
         translated_count += 1;
     }
-    try testing.expect(translated_count >= 2);
+    try testing.expect(translated_count >= 3);
 }
 
 test "kreate lines: a text that prints a value of no known enum is told" {

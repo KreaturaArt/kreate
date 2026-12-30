@@ -23,39 +23,39 @@ declarations 65
   17 answer 'talk' in 15 at shallows/shallows.krt:99:8
   18 area 'brute_taunts' in folder 2 at shallows/shallows.krt:102:6
   19 cue 'taunt' in 18 at shallows/shallows.krt:104:5
-  20 variable 'attempts' in folder 0 at story.krt:44:5
-  21 variable 'deepest_last' in folder 0 at story.krt:45:5
-  22 variable 'flight' in folder 0 at story.krt:48:5
-  23 function 'relic_name' in folder 0 at story.krt:52:10
-  24 parameter 'relic' in 23 at story.krt:52:21
-  25 function 'hp' in folder 0 at story.krt:56:17
-  26 function 'gold' in folder 0 at story.krt:57:17
-  27 function 'has_relic' in folder 0 at story.krt:58:17
-  28 parameter 'relic' in 27 at story.krt:58:27
-  29 function 'won_fight' in folder 0 at story.krt:59:17
-  30 routine 'lose_hp' in folder 0 at story.krt:62:16
-  31 parameter 'amount' in 30 at story.krt:62:24
-  32 routine 'heal' in folder 0 at story.krt:63:16
-  33 parameter 'amount' in 32 at story.krt:63:21
-  34 routine 'pay_gold' in folder 0 at story.krt:64:16
-  35 parameter 'amount' in 34 at story.krt:64:25
-  36 routine 'gain_gold' in folder 0 at story.krt:65:16
-  37 parameter 'amount' in 36 at story.krt:65:26
-  38 routine 'give_relic' in folder 0 at story.krt:66:16
-  39 parameter 'relic' in 38 at story.krt:66:27
-  40 routine 'fight' in folder 0 at story.krt:69:16
-  41 parameter 'foe' in 40 at story.krt:69:22
-  42 routine 'choose_card' in folder 0 at story.krt:71:16
-  43 parameter 'purpose' in 42 at story.krt:71:28
-  44 character 'morrow' in folder 0 at story.krt:74:11
-  45 actor 'Morrow' in 44 at story.krt:78:11
-  46 answer 'happen' in folder 0 at story.krt:83:4
-  47 area 'morrow_greets' in folder 0 at story.krt:85:6
-  48 cue 'greets' in 47 at story.krt:87:5
-  49 answer 'happen' in folder 0 at story.krt:112:4
-  50 area 'attempt_over' in folder 0 at story.krt:114:6
-  51 variable 'reached' in 50 at story.krt:115:9
-  52 cue 'record' in 50 at story.krt:117:5
+  20 variable 'attempts' in folder 0 at story.krt:46:5
+  21 variable 'deepest_last' in folder 0 at story.krt:47:5
+  22 variable 'flight' in folder 0 at story.krt:50:5
+  23 function 'relic_name' in folder 0 at story.krt:54:10
+  24 parameter 'relic' in 23 at story.krt:54:21
+  25 function 'hp' in folder 0 at story.krt:58:17
+  26 function 'gold' in folder 0 at story.krt:59:17
+  27 function 'has_relic' in folder 0 at story.krt:60:17
+  28 parameter 'relic' in 27 at story.krt:60:27
+  29 function 'won_fight' in folder 0 at story.krt:61:17
+  30 routine 'lose_hp' in folder 0 at story.krt:64:16
+  31 parameter 'amount' in 30 at story.krt:64:24
+  32 routine 'heal' in folder 0 at story.krt:65:16
+  33 parameter 'amount' in 32 at story.krt:65:21
+  34 routine 'pay_gold' in folder 0 at story.krt:66:16
+  35 parameter 'amount' in 34 at story.krt:66:25
+  36 routine 'gain_gold' in folder 0 at story.krt:67:16
+  37 parameter 'amount' in 36 at story.krt:67:26
+  38 routine 'give_relic' in folder 0 at story.krt:68:16
+  39 parameter 'relic' in 38 at story.krt:68:27
+  40 routine 'fight' in folder 0 at story.krt:71:16
+  41 parameter 'foe' in 40 at story.krt:71:22
+  42 routine 'choose_card' in folder 0 at story.krt:73:16
+  43 parameter 'purpose' in 42 at story.krt:73:28
+  44 character 'morrow' in folder 0 at story.krt:76:11
+  45 actor 'Morrow' in 44 at story.krt:80:11
+  46 answer 'happen' in folder 0 at story.krt:85:4
+  47 area 'morrow_greets' in folder 0 at story.krt:87:6
+  48 cue 'greets' in 47 at story.krt:89:5
+  49 answer 'happen' in folder 0 at story.krt:114:4
+  50 area 'attempt_over' in folder 0 at story.krt:116:6
+  51 variable 'reached' in 50 at story.krt:117:9
+  52 cue 'record' in 50 at story.krt:119:5
   53 enum 'RelicId' in folder 0 at relics.ziggy-schema:27:11
   54 item 'lantern_glass' in 53 at relics.ziggy-schema:28:9
   55 item 'salt_charm' in 53 at relics.ziggy-schema:29:9

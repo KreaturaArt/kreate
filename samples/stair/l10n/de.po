@@ -1,0 +1,206 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "241AS"
+msgid "Deep under the water a bell tolls, though nothing rings it."
+msgstr "Tief unter dem Wasser schlägt eine Glocke, obwohl niemand sie läutet."
+
+msgctxt "JE95A"
+msgid "The {relics.drowned_bell.name} at your belt answers it."
+msgstr "Die {relics.drowned_bell.name} an deinem Gürtel antwortet ihr."
+
+msgctxt "1KE7C"
+msgid "Ring your own bell back"
+msgstr "Mit deiner Glocke antworten"
+
+msgctxt "BA70M"
+msgid "The tolling stops. A door you hadn't seen swings open."
+msgstr "Das Läuten verstummt. Eine Tür, die du nicht gesehen hast, schwingt auf."
+
+msgctxt "Z0ECC"
+msgid "Let the bell take something from you"
+msgstr "Dir von der Glocke etwas nehmen lassen"
+
+msgctxt "MAYMS"
+msgid "The sound fades, and so does one of your cards."
+msgstr "Der Klang verhallt, und mit ihm eine deiner Karten."
+
+msgctxt "HZQYN"
+msgid "Cover your ears and hurry past (lose 3 HP)"
+msgstr "Ohren zuhalten und vorbeieilen (kostet 3 LP)"
+
+msgctxt "WSG0E"
+msgid "Beyond the door the stair goes on, dry, down into a place the water never reached."
+msgstr "Hinter der Tür führt die Treppe weiter, trocken, hinab an einen Ort, den das Wasser nie erreicht hat."
+
+msgctxt "F3PZZ"
+msgid "So you found it. Few do."
+msgstr "Du hast es also gefunden. Das schaffen wenige."
+
+msgctxt "CPJGG"
+msgid "Old Morrow"
+msgstr "Der alte Morrow"
+
+msgctxt "KHQQJ"
+msgid "Mind the steps. The water rises every night."
+msgstr "Achte auf die Stufen. Das Wasser steigt jede Nacht."
+
+msgctxt "7W7ZN"
+msgid "You reached the second flight last time. Take more light."
+msgstr "Letztes Mal bist du bis zur zweiten Treppe gekommen. Nimm mehr Licht mit."
+
+msgctxt "DYY9M"
+msgid "Down again. Take what you need."
+msgstr "Wieder hinunter. Nimm, was du brauchst."
+
+msgctxt "D4SDF"
+msgid "Take the {relics.lantern_glass.name}"
+msgstr "Nimm: {relics.lantern_glass.name}"
+
+msgctxt "F3325"
+msgid "Take the {relics.salt_charm.name}"
+msgstr "Nimm: {relics.salt_charm.name}"
+
+msgctxt "R8W4N"
+msgid "Take a purse of 100 gold"
+msgstr "Nimm: einen Beutel mit 100 Gold"
+
+msgctxt "TB4Y1"
+msgid "Drowned Bell"
+msgstr "Versunkene Glocke"
+
+msgctxt "CG59F"
+msgid "Opens what the water hides."
+msgstr "Öffnet, was das Wasser verbirgt."
+
+msgctxt "THAQG"
+msgid "Lantern Glass"
+msgstr "Laternenglas"
+
+msgctxt "ZZ4V3"
+msgid "Start each fight with 1 more light."
+msgstr "Beginne jeden Kampf mit 1 Licht mehr."
+
+msgctxt "VY7JY"
+msgid "Salt Charm"
+msgstr "Salzamulett"
+
+msgctxt "NMN0D"
+msgid "Curses cost you 2 less HP."
+msgstr "Flüche kosten dich 2 LP weniger."
+
+msgctxt "SNMMK"
+msgid "Tide Ring"
+msgstr "Gezeitenring"
+
+msgctxt "AYTQ0"
+msgid "Heal 3 HP after each fight."
+msgstr "Heile nach jedem Kampf 3 LP."
+
+msgctxt "AAXSG"
+msgid "Pit Brute"
+msgstr "Grubenschläger"
+
+msgctxt "2W8WX"
+msgid "Come down here, little lamp."
+msgstr "Komm runter, kleine Lampe."
+
+msgctxt "E10YW"
+msgid "Bet on me next time."
+msgstr "Setz nächstes Mal auf mich."
+
+msgctxt "QKJAY"
+msgid "The water's warm down here."
+msgstr "Das Wasser ist warm hier unten."
+
+msgctxt "3VVN3"
+msgid "A still pool reflects a ceiling that isn't there."
+msgstr "Ein stilles Becken spiegelt eine Decke, die es nicht gibt."
+
+msgctxt "M7VH1"
+msgid "Look closer"
+msgstr "Genauer hinsehen"
+
+msgctxt "EECR0"
+msgid "Your reflection reaches out and hands you a purse."
+msgstr "Dein Spiegelbild streckt die Hand aus und reicht dir einen Beutel."
+
+msgctxt "BX2XJ"
+msgid "Your reflection only stares back. {if pool_looks >= 2: It looks hungrier.}"
+msgstr "Dein Spiegelbild starrt nur zurück. {if pool_looks >= 2: Es sieht hungriger aus.}"
+
+msgctxt "NP1PM"
+msgid "Leave the pool"
+msgstr "Das Becken verlassen"
+
+msgctxt "F06B2"
+msgid "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
+msgstr "Wasser leckt an den Bänken einer versunkenen Kapelle. Auf dem Altar glitzert etwas unter der Oberfläche."
+
+msgctxt "P08CE"
+msgid "Reach into the water (lose {chapel_cost} HP)"
+msgstr "Ins Wasser greifen (kostet {chapel_cost} LP)"
+
+msgctxt "PZMW7"
+msgid "Your hands shake. You are too weak to reach that deep."
+msgstr "Deine Hände zittern. Du bist zu schwach, um so tief zu greifen."
+
+msgctxt "EBT3C"
+msgid "You come up with the {relic_name(found)}, cold and dripping."
+msgstr "Kalt und triefend ziehst du etwas herauf: {relic_name(found)}."
+
+msgctxt "3PP0F"
+msgid "Pray, and leave the altar alone"
+msgstr "Beten und den Altar in Ruhe lassen"
+
+msgctxt "BGVDG"
+msgid "The water stills. You feel a little warmer."
+msgstr "Das Wasser wird still. Dir ist ein wenig wärmer."
+
+msgctxt "MA0RW"
+msgid "Stake {stake} gold and climb down"
+msgstr "{stake} Gold setzen und hinabsteigen"
+
+msgctxt "0D55K"
+msgid "'Come back with coin,' she says, and closes the ledger."
+msgstr "„Komm mit Geld wieder“, sagt sie und schlägt das Buch zu."
+
+msgctxt "6G00P"
+msgid "The crowd roars. She counts out {stake * 2} gold without a smile."
+msgstr "Die Menge tobt. Ohne ein Lächeln zählt sie dir {stake * 2} Gold hin."
+
+msgctxt "T689Y"
+msgid "You crawl out of the pit. She keeps the stake."
+msgstr "Du kriechst aus der Grube. Den Einsatz behält sie."
+
+msgctxt "81THW"
+msgid "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+msgstr "Unter der Treppe lärmt eine Menge um eine geflutete Grube. Eine Frau mit einem Rechnungsbuch winkt dich heran."
+
+msgctxt "JSZ0E"
+msgid "'What's the wager?'"
+msgstr "„Worum geht die Wette?“"
+
+msgctxt "7PJEH"
+msgid "'Fight my brutes. Win, and I double your stake.'"
+msgstr "„Kämpf gegen meine Schläger. Gewinnst du, verdopple ich deinen Einsatz.“"
+
+msgctxt "F7DCA"
+msgid "Decline"
+msgstr "Ablehnen"
+
+msgctxt "J0YWC"
+msgid "'Cowards are welcome to watch.'"
+msgstr "„Feiglinge dürfen gern zusehen.“"
+
+msgctxt "5CA76"
+msgid "Walk past"
+msgstr "Vorbeigehen"

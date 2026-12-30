@@ -14,6 +14,7 @@ const sample_tests = [_][]const u8{
     "cardgame-workflow/tests/german.krtest",
     "road/tests/road.krtest",
     "stair/tests/stair.krtest",
+    "stair/tests/german.krtest",
     "cabin/tests/cabin.krtest",
     "story/tests/lantern_fair.krtest",
 };

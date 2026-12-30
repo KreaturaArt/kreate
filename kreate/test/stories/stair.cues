@@ -21,17 +21,17 @@ area shallows.wager_pit at shallows/shallows.krt:65:6
     do at shallows/shallows.krt:85:5
 area bark shallows.brute_taunts at shallows/shallows.krt:102:6
   cue taunt at shallows/shallows.krt:104:5
-area morrow_greets at story.krt:85:6
-  cue greets at story.krt:87:5
-    do at story.krt:95:5
-    do at story.krt:98:5
-    do at story.krt:101:5
-      needs at story.krt:102:9
-area attempt_over at story.krt:114:6
-  cue record again at story.krt:117:5
+area morrow_greets at story.krt:87:6
+  cue greets at story.krt:89:5
+    do at story.krt:97:5
+    do at story.krt:100:5
+    do at story.krt:103:5
+      needs at story.krt:104:9
+area attempt_over at story.krt:116:6
+  cue record again at story.krt:119:5
 on talk in shallows.brute at shallows/shallows.krt:99:8
   area shallows.brute_taunts
-on happen(.attempt_begins) at story.krt:83:4
+on happen(.attempt_begins) at story.krt:85:4
   area morrow_greets
-on happen(.attempt_ended) at story.krt:112:4
+on happen(.attempt_ended) at story.krt:114:4
   area attempt_over

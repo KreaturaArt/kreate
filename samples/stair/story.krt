@@ -24,7 +24,9 @@
 //             depths.krt
 //         tests/stair.krtest     two attempts; a refused reach, a declined stake, a fight
 //         tests/flights.krtest   the other rooms and choices of both flights
+//         tests/german.krtest    a descent in German
 //         tests/daily_relics.ziggy   the relics of a daily attempt, for `data`
+//         l10n/                  line IDs (`kreate lines`) and the German (`kreate import`)
 //
 // The game, not the story, picks the next room: it reads events.ziggy, keeps the
 // rooms of the current flight whose area would play (`would_play`), picks one by

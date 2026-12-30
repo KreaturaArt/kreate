@@ -43,6 +43,7 @@ const samples = [_]Sample{
     .{ .folder = "cabin", .story = "cabin", .commands = "cabin/tests/cabin.krtest" },
     .{ .folder = "cabin", .story = "cabin", .commands = "cabin/tests/german.krtest" },
     .{ .folder = "stair", .story = "stair", .commands = "stair/tests/stair.krtest" },
+    .{ .folder = "stair", .story = "stair", .commands = "stair/tests/german.krtest" },
     .{ .folder = "road", .story = "road", .commands = "road/tests/road.krtest" },
     .{
         .folder = "cardgame-workflow",

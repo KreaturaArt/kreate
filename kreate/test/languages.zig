@@ -8,6 +8,8 @@ const compiler = @import("compiler");
 const kreate = @import("kreate");
 const cabin = @import("cabin");
 const road = @import("road");
+const stair = @import("stair");
+const cardgame = @import("cardgame-workflow");
 
 const Allocator = std.mem.Allocator;
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
@@ -125,6 +127,73 @@ test "§11.3.3: a core plays the cabin in two languages, in the same states" {
     try german.set_language(.en);
     try testing.expectEqualStrings("Hare", german.text(.cards, .hare, .name));
     try testing.expectEqual(.en, german.language());
+}
+
+/// What a step of a story printed and offered, a line each.
+fn write_step(story: *kreate.Story, writer: *std.Io.Writer) !void {
+    const output = &story.run.output;
+    for (output.lines[0..output.lines_count]) |line| {
+        try writer.print("{s}\n", .{output.text_of(line.text)});
+    }
+    const menu = &story.run.menu;
+    for (story.offered()) |option| {
+        try writer.print("- {s}\n", .{menu.text_of(menu.lines[option.title].text)});
+    }
+}
+
+/// Plays an area in English and in German, by its first options, and checks the state after
+/// each step. Whether the two printed something else.
+fn play_area(arena: Allocator, both: []const *kreate.Story) !bool {
+    var differs = false;
+    for (0..steps_max) |_| {
+        var texts = [_]std.Io.Writer.Allocating{ .init(arena), .init(arena) };
+        const step = try both[0].step();
+        try testing.expectEqual(step.end, (try both[1].step()).end);
+        for (both, &texts) |story, *text| try write_step(story, &text.writer);
+        differs = differs or !std.mem.eql(u8, texts[0].written(), texts[1].written());
+        try testing.expectEqual(try both[0].state_hash(), try both[1].state_hash());
+        for (both) |story| switch (step.end) {
+            .waiting => try story.@"resume"(),
+            .menu => try story.pick(0),
+            .finished, .ran_out => {},
+        };
+        if (both[0].idle()) return differs;
+    }
+    // A room whose first option stays: the next area starts afresh.
+    for (both) |story| try story.stop();
+    return differs;
+}
+
+test "§10.5: every area of the translated samples goes the same way in German" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    inline for (.{ cabin, stair, cardgame }) |sample| {
+        const memory = try arena.alignedAlloc(u8, alignment, @intCast(
+            try kreate.load_memory_bytes(sample.image()),
+        ));
+        const linked = try kreate.load_trusted(sample.image(), memory);
+        // No host: each extern gives its fallback.
+        const Alone = sample.Bound(*u32, struct {});
+        const bytes: usize = @intCast(try Alone.memory_bytes(&linked));
+        var core: u32 = 0;
+        var bounds: [2]Alone = undefined;
+        for (&bounds) |*bound| {
+            try bound.init(&core, &linked, try arena.alignedAlloc(u8, alignment, bytes));
+            bound.story.seed(7);
+        }
+        try bounds[1].set_language(.de);
+        const both = [_]*kreate.Story{ &bounds[0].story, &bounds[1].story };
+        var translated_count: u32 = 0;
+        for (std.enums.values(sample.Area)) |area| {
+            const would_play = try bounds[0].would_play(area);
+            try testing.expectEqual(would_play, try bounds[1].would_play(area));
+            if (!would_play) continue;
+            for (&bounds) |*bound| try bound.start(area);
+            translated_count += @intFromBool(try play_area(arena, &both));
+        }
+        try testing.expect(translated_count >= 4);
+    }
 }
 
 /// The files of the cabin, its German among them, as a watcher with `catalogs` gives them.

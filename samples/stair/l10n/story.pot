@@ -1,0 +1,405 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. depths › bell_room › bell · text 1 of 7
+#. the cue plays once a visit
+#: depths/depths.krt
+msgctxt "241AS"
+msgid "Deep under the water a bell tolls, though nothing rings it."
+msgstr ""
+
+#. depths › bell_room › bell · text 2 of 7
+#. the cue plays once a visit
+#. shows if has_relic(.drowned_bell)
+#: depths/depths.krt
+msgctxt "JE95A"
+msgid "The {relics.drowned_bell.name} at your belt answers it."
+msgstr ""
+
+#. depths › bell_room › bell · title 3 of 7
+#. the cue plays once a visit
+#. shows if has_relic(.drowned_bell)
+#. at most 48 characters
+#: depths/depths.krt
+msgctxt "1KE7C"
+msgid "Ring your own bell back"
+msgstr ""
+
+#. depths › bell_room › bell · text 4 of 7
+#. the cue plays once a visit
+#. shows if has_relic(.drowned_bell)
+#: depths/depths.krt
+msgctxt "BA70M"
+msgid "The tolling stops. A door you hadn't seen swings open."
+msgstr ""
+
+#. depths › bell_room › bell · title 5 of 7
+#. the cue plays once a visit
+#. at most 48 characters
+#: depths/depths.krt
+msgctxt "Z0ECC"
+msgid "Let the bell take something from you"
+msgstr ""
+
+#. depths › bell_room › bell · text 6 of 7
+#. the cue plays once a visit
+#: depths/depths.krt
+msgctxt "MAYMS"
+msgid "The sound fades, and so does one of your cards."
+msgstr ""
+
+#. depths › bell_room › bell · title 7 of 7
+#. the cue plays once a visit
+#. at most 48 characters
+#: depths/depths.krt
+msgctxt "HZQYN"
+msgid "Cover your ears and hurry past (lose 3 HP)"
+msgstr ""
+
+#. depths › hidden_door › below · text 1 of 2
+#. the cue plays once
+#: depths/depths.krt
+msgctxt "WSG0E"
+msgid "Beyond the door the stair goes on, dry, down into a place the water never reached."
+msgstr ""
+
+#. depths › hidden_door › below · text 2 of 2
+#. the cue plays once
+#. spoken by Old Morrow (far)
+#. note on Old Morrow: The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+#.   seen many go down and few come back.
+#: depths/depths.krt
+msgctxt "F3PZZ"
+msgid "So you found it. Few do."
+msgstr ""
+
+#. morrow · name 1 of 1
+#. note: The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+#.   seen many go down and few come back.
+#: story.krt
+msgctxt "CPJGG"
+msgid "Old Morrow"
+msgstr ""
+
+#. morrow_greets › greets · text 1 of 6
+#. the cue plays once a visit
+#. spoken by Old Morrow (kind)
+#. note on Old Morrow: The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+#.   seen many go down and few come back.
+#. shows if attempts == 1
+#: story.krt
+msgctxt "KHQQJ"
+msgid "Mind the steps. The water rises every night."
+msgstr ""
+
+#. morrow_greets › greets · text 2 of 6
+#. the cue plays once a visit
+#. spoken by Old Morrow (proud)
+#. note on Old Morrow: The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+#.   seen many go down and few come back.
+#. shows unless attempts == 1
+#. shows if deepest_last >= 2
+#: story.krt
+msgctxt "7W7ZN"
+msgid "You reached the second flight last time. Take more light."
+msgstr ""
+
+#. morrow_greets › greets · text 3 of 6
+#. the cue plays once a visit
+#. spoken by Old Morrow (tired)
+#. note on Old Morrow: The lamplighter at the top of the stair. Kind, tired, speaks in short sentences. He has
+#.   seen many go down and few come back.
+#. shows unless attempts == 1
+#. shows unless deepest_last >= 2
+#: story.krt
+msgctxt "DYY9M"
+msgid "Down again. Take what you need."
+msgstr ""
+
+#. morrow_greets › greets · title 4 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: story.krt
+msgctxt "D4SDF"
+msgid "Take the {relics.lantern_glass.name}"
+msgstr ""
+
+#. morrow_greets › greets · title 5 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: story.krt
+msgctxt "F3325"
+msgid "Take the {relics.salt_charm.name}"
+msgstr ""
+
+#. morrow_greets › greets · title 6 of 6
+#. the cue plays once a visit
+#. shows if deepest_last >= 2
+#. at most 48 characters
+#: story.krt
+msgctxt "R8W4N"
+msgid "Take a purse of 100 gold"
+msgstr ""
+
+#. relics › drowned_bell · data 1 of 2 · name
+#. note: The relic's name, as the player reads it in a sentence ("the Salt Charm").
+#: relics.ziggy
+msgctxt "TB4Y1"
+msgid "Drowned Bell"
+msgstr ""
+
+#. relics › drowned_bell · data 2 of 2 · effect
+#. note: What it does, on its tooltip. One short sentence.
+#: relics.ziggy
+msgctxt "CG59F"
+msgid "Opens what the water hides."
+msgstr ""
+
+#. relics › lantern_glass · data 1 of 2 · name
+#. note: The relic's name, as the player reads it in a sentence ("the Salt Charm").
+#: relics.ziggy
+msgctxt "THAQG"
+msgid "Lantern Glass"
+msgstr ""
+
+#. relics › lantern_glass · data 2 of 2 · effect
+#. note: What it does, on its tooltip. One short sentence.
+#: relics.ziggy
+msgctxt "ZZ4V3"
+msgid "Start each fight with 1 more light."
+msgstr ""
+
+#. relics › salt_charm · data 1 of 2 · name
+#. note: The relic's name, as the player reads it in a sentence ("the Salt Charm").
+#: relics.ziggy
+msgctxt "VY7JY"
+msgid "Salt Charm"
+msgstr ""
+
+#. relics › salt_charm · data 2 of 2 · effect
+#. note: What it does, on its tooltip. One short sentence.
+#: relics.ziggy
+msgctxt "NMN0D"
+msgid "Curses cost you 2 less HP."
+msgstr ""
+
+#. relics › tide_ring · data 1 of 2 · name
+#. note: The relic's name, as the player reads it in a sentence ("the Salt Charm").
+#: relics.ziggy
+msgctxt "SNMMK"
+msgid "Tide Ring"
+msgstr ""
+
+#. relics › tide_ring · data 2 of 2 · effect
+#. note: What it does, on its tooltip. One short sentence.
+#: relics.ziggy
+msgctxt "AYTQ0"
+msgid "Heal 3 HP after each fight."
+msgstr ""
+
+#. shallows › brute · name 1 of 1
+#. note: One of the wager pit's fighters. There are always three of them, and they all talk.
+#: shallows/shallows.krt
+msgctxt "AAXSG"
+msgid "Pit Brute"
+msgstr ""
+
+#. shallows › brute_taunts › taunt · text 1 of 3
+#. the cue plays once a visit
+#. spoken by Pit Brute (grinning)
+#. note on Pit Brute: One of the wager pit's fighters. There are always three of them, and they all talk.
+#. one of several, in any order (@shuffle)
+#: shallows/shallows.krt
+msgctxt "2W8WX"
+msgid "Come down here, little lamp."
+msgstr ""
+
+#. shallows › brute_taunts › taunt · text 2 of 3
+#. the cue plays once a visit
+#. spoken by Pit Brute (grinning)
+#. note on Pit Brute: One of the wager pit's fighters. There are always three of them, and they all talk.
+#. one of several, in any order (@shuffle)
+#: shallows/shallows.krt
+msgctxt "E10YW"
+msgid "Bet on me next time."
+msgstr ""
+
+#. shallows › brute_taunts › taunt · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Pit Brute (grinning)
+#. note on Pit Brute: One of the wager pit's fighters. There are always three of them, and they all talk.
+#. one of several, in any order (@shuffle)
+#: shallows/shallows.krt
+msgctxt "QKJAY"
+msgid "The water's warm down here."
+msgstr ""
+
+#. shallows › mirror_pool › surface · text 1 of 5
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "3VVN3"
+msgid "A still pool reflects a ceiling that isn't there."
+msgstr ""
+
+#. shallows › mirror_pool › surface · title 2 of 5
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "M7VH1"
+msgid "Look closer"
+msgstr ""
+
+#. shallows › mirror_pool › surface · text 3 of 5
+#. the cue plays once a visit
+#. shows if @random(1, 100) <= pool_looks * 25
+#: shallows/shallows.krt
+msgctxt "EECR0"
+msgid "Your reflection reaches out and hands you a purse."
+msgstr ""
+
+#. shallows › mirror_pool › surface · text 4 of 5
+#. the cue plays once a visit
+#. shows unless @random(1, 100) <= pool_looks * 25
+#: shallows/shallows.krt
+msgctxt "BX2XJ"
+msgid "Your reflection only stares back. {if pool_looks >= 2: It looks hungrier.}"
+msgstr ""
+
+#. shallows › mirror_pool › surface · title 5 of 5
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "NP1PM"
+msgid "Leave the pool"
+msgstr ""
+
+#. shallows › sunken_chapel › altar · text 1 of 6
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "F06B2"
+msgid "Water laps at the pews of a sunken chapel. On the altar, something glints under the surface."
+msgstr ""
+
+#. shallows › sunken_chapel › altar · title 2 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "P08CE"
+msgid "Reach into the water (lose {chapel_cost} HP)"
+msgstr ""
+
+#. shallows › sunken_chapel › altar · text 3 of 6
+#. the cue plays once a visit
+#. shows when the option is refused, as it wants hp > chapel_cost
+#: shallows/shallows.krt
+msgctxt "PZMW7"
+msgid "Your hands shake. You are too weak to reach that deep."
+msgstr ""
+
+#. shallows › sunken_chapel › altar · text 4 of 6
+#. the cue plays once a visit
+#. shows if hp > chapel_cost
+#: shallows/shallows.krt
+msgctxt "EBT3C"
+msgid "You come up with the {relic_name(found)}, cold and dripping."
+msgstr ""
+
+#. shallows › sunken_chapel › altar · title 5 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "3PP0F"
+msgid "Pray, and leave the altar alone"
+msgstr ""
+
+#. shallows › sunken_chapel › altar · text 6 of 6
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "BGVDG"
+msgid "The water stills. You feel a little warmer."
+msgstr ""
+
+#. shallows › wager_pit › accept · title 1 of 4
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "MA0RW"
+msgid "Stake {stake} gold and climb down"
+msgstr ""
+
+#. shallows › wager_pit › accept · text 2 of 4
+#. the cue plays once a visit
+#. shows when the option is refused, as it wants gold >= stake
+#: shallows/shallows.krt
+msgctxt "0D55K"
+msgid "'Come back with coin,' she says, and closes the ledger."
+msgstr ""
+
+#. shallows › wager_pit › accept · text 3 of 4
+#. the cue plays once a visit
+#. shows if gold >= stake
+#. shows if won_fight
+#: shallows/shallows.krt
+msgctxt "6G00P"
+msgid "The crowd roars. She counts out {stake * 2} gold without a smile."
+msgstr ""
+
+#. shallows › wager_pit › accept · text 4 of 4
+#. the cue plays once a visit
+#. shows if gold >= stake
+#. shows unless won_fight
+#: shallows/shallows.krt
+msgctxt "T689Y"
+msgid "You crawl out of the pit. She keeps the stake."
+msgstr ""
+
+#. shallows › wager_pit › pit · text 1 of 6
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "81THW"
+msgid "Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over."
+msgstr ""
+
+#. shallows › wager_pit › pit · title 2 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "JSZ0E"
+msgid "'What's the wager?'"
+msgstr ""
+
+#. shallows › wager_pit › pit · text 3 of 6
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "7PJEH"
+msgid "'Fight my brutes. Win, and I double your stake.'"
+msgstr ""
+
+#. shallows › wager_pit › pit · title 4 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "F7DCA"
+msgid "Decline"
+msgstr ""
+
+#. shallows › wager_pit › pit · text 5 of 6
+#. the cue plays once a visit
+#: shallows/shallows.krt
+msgctxt "J0YWC"
+msgid "'Cowards are welcome to watch.'"
+msgstr ""
+
+#. shallows › wager_pit › pit · title 6 of 6
+#. the cue plays once a visit
+#. at most 48 characters
+#: shallows/shallows.krt
+msgctxt "5CA76"
+msgid "Walk past"
+msgstr ""

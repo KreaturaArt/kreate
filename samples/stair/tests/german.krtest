@@ -1,0 +1,52 @@
+// german.krtest: a descent in German (l10n/de.po): titles with prices, a relic's name inside
+// a line, a refusal, and a menu inside an `ask`. What the story does is what stair.krtest
+// checks: a language changes only what is printed. kreate's own tests run it, as `kreate test`
+// does.
+
+language de
+seed 11
+
+send happen(.attempt_begins)
+expect morrow: (kind) | Achte auf die Stufen. Das Wasser steigt jede Nacht.
+expect options: "Nimm: Laternenglas", "Nimm: Salzamulett"
+pick "Nimm: Laternenglas"
+expect call give_relic(.lantern_glass)
+expect ended
+
+level shallows
+set hp = 5
+start shallows.sunken_chapel
+expect options: ~"Ins Wasser greifen (kostet 7 LP)", "Beten und den Altar in Ruhe lassen"
+pick "Ins Wasser greifen (kostet 7 LP)"
+expect | Deine Hände zittern. Du bist zu schwach, um so tief zu greifen.
+pick "Beten und den Altar in Ruhe lassen"
+expect call heal(5)
+expect | Das Wasser wird still. Dir ist ein wenig wärmer.
+expect ended
+
+// The player's own line, and the menu it opens.
+set gold = 99
+start shallows.wager_pit
+pick "„Worum geht die Wette?“"
+expect | „Worum geht die Wette?“
+expect | „Kämpf gegen meine Schläger. Gewinnst du, verdopple ich deinen Einsatz.“
+expect options: "35 Gold setzen und hinabsteigen", "Ablehnen"
+pick "35 Gold setzen und hinabsteigen"
+expect call pay_gold(35)
+expect wait fight(.pit_brutes)
+set won_fight = true
+resume
+expect | Die Menge tobt. Ohne ein Lächeln zählt sie dir 70 Gold hin.
+expect ended
+
+// A relic the game says the player holds, named in a line.
+level depths
+set has_relic(.drowned_bell) = true
+start depths.bell_room
+expect | Tief unter dem Wasser schlägt eine Glocke, obwohl niemand sie läutet.
+expect | Die Versunkene Glocke an deinem Gürtel antwortet ihr.
+pick "Mit deiner Glocke antworten"
+expect | Das Läuten verstummt. Eine Tür, die du nicht gesehen hast, schwingt auf.
+expect | Hinter der Tür führt die Treppe weiter, trocken, hinab an einen Ort, den das Wasser nie erreicht hat.
+expect morrow: (far) | Du hast es also gefunden. Das schaffen wenige.
+expect ended
