@@ -166,6 +166,12 @@ test "each form of a catalog's plural keeps what each of the text's has" {
     try expect_fault(with, "the text has no '{@pause(2)}'");
 }
 
+test "a form without its code" {
+    const expected = "empty inline logic: '{}' or '{:'";
+    try expect_refused("Then.", "{: a}", expected);
+    try expect_refused("Then.", "{  }", expected);
+}
+
 test "a text is no longer than its limit, by its longest choices" {
     const forms: []const []const u8 = &.{"žluť {if a: b / {n} ccc } \\{ {coins}"};
     // `žluť  ccc { `: a value isn't counted, nor are the spaces at a choice's ends.

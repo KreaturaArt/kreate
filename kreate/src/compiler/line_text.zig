@@ -60,7 +60,7 @@ pub const ErrorKind = enum {
             .sigil_in_code => "'|', '?', '#' and '//' can't stand in inline code",
             .brace_in_code => "'{' opens inline logic only in text, not in code",
             .stray_close => "a '}' that closes nothing: write '\\}'",
-            .empty_inline => "empty inline logic: '{}'",
+            .empty_inline => "empty inline logic: '{}' or '{:'",
             .builtin_without_form => "a built-in in inline logic takes '( )', ':' or both",
             .invalid_code => "this inline code doesn't read as code tokens",
         };
@@ -184,10 +184,10 @@ const Scanner = struct {
         const head = scan_code(scanner.source, head_start, scanner.end);
         if (head.failure) |failure| return failure;
         const trimmed_end = trim_end(scanner.source, head_start, head.end);
+        if (trimmed_end <= skip_spaces(scanner.source, head_start, head.end)) {
+            return .{ .kind = .empty_inline, .offset = brace };
+        }
         if (head.stop == .close) {
-            if (trimmed_end == skip_spaces(scanner.source, head_start, head.end)) {
-                return .{ .kind = .empty_inline, .offset = brace };
-            }
             if (head.single_builtin) return .{ .kind = .builtin_without_form, .offset = brace };
             scanner.add(.expression_head, head_start, head.end);
             scanner.index = head.end;
