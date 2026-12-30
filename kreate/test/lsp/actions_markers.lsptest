@@ -1,0 +1,117 @@
+# The fixes of a marker, a word at a time.
+file story.krt
+| enum Place: .hall
+file card.ziggy-schema
+| $ = Card
+|
+| struct Card {
+|     /// kraete: text 20
+|     name: bytes,
+|     /// kreate: item Plase
+|     place: any,
+| }
+file card.ziggy
+| .name = "Moth",
+| .place = .hal,
+
+> {"id":1,"method":"initialize",
+  "params":{"capabilities":{"textDocument":{"codeAction":{"codeActionLiteralSupport":{"codeActionKind":{"valueSet":["quickfix"]}}}},
+  "window":{"showDocument":{"support":true}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "codeActionProvider":{"codeActionKinds":["quickfix"]},"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true,
+  "executeCommandProvider":{"commands":["kreate.show"]}},"serverInfo":{"name":"kreate"}}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/card.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Card\n\nstruct Card {\n    /// kraete: text 20\n    name: bytes,\n    /// kreate: item Plase\n    place: any,\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy-schema","version":1,
+  "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"this doc line comes close to a marker: write '/// kreate: KIND'; did you mean 'kreate:'?"}]}}
+> {"id":2,"method":"textDocument/codeAction",
+  "params":{"textDocument":{"uri":"$root/card.ziggy-schema"},"range":{"start":{"line":3,
+  "character":11},"end":{"line":3,"character":11}},"context":{"diagnostics":[]}}}
+< {"id":2,"result":[{"title":"Change 'kraete:' to 'kreate:'","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"this doc line comes close to a marker: write '/// kreate: KIND'; did you mean 'kreate:'?"}],
+  "isPreferred":true,"edit":{"changes":{"$root/card.ziggy-schema":[{"range":{"start":{"line":3,
+  "character":8},"end":{"line":3,"character":15}},"newText":"kreate:"}]}}}]}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/card.ziggy-schema",
+  "version":2},
+  "contentChanges":[{"text":"$ = Card\n\nstruct Card {\n    /// kreate: txet 20\n    name: bytes,\n    /// kreate: item Plase\n    place: any,\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy-schema","version":2,
+  "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item and template; did you mean 'text'?"}]}}
+> {"id":3,"method":"textDocument/codeAction",
+  "params":{"textDocument":{"uri":"$root/card.ziggy-schema"},"range":{"start":{"line":4,
+  "character":8},"end":{"line":4,"character":8}},"context":{"diagnostics":[]}}}
+< {"id":3,"result":[]}
+> {"id":4,"method":"textDocument/codeAction",
+  "params":{"textDocument":{"uri":"$root/card.ziggy-schema"},"range":{"start":{"line":3,
+  "character":4},"end":{"line":3,"character":4}},"context":{"diagnostics":[]}}}
+< {"id":4,"result":[{"title":"Change 'txet' to 'text'","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item and template; did you mean 'text'?"}],
+  "isPreferred":true,"edit":{"changes":{"$root/card.ziggy-schema":[{"range":{"start":{"line":3,
+  "character":16},"end":{"line":3,"character":20}},"newText":"text"}]}}}]}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/card.ziggy-schema",
+  "version":3},
+  "contentChanges":[{"text":"$ = Card\n\nstruct Card {\n    /// kreate: text 20\n    name: bytes,\n    /// kreate: item Plase\n    place: any,\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy-schema","version":3,
+  "diagnostics":[{"range":{"start":{"line":5,"character":4},"end":{"line":5,"character":26}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"'Plase' names no enum; did you mean 'Place'?"}]}}
+
+# The enum of an item, and an item of the document.
+> {"id":5,"method":"textDocument/codeAction",
+  "params":{"textDocument":{"uri":"$root/card.ziggy-schema"},"range":{"start":{"line":5,
+  "character":24},"end":{"line":5,"character":24}},"context":{"diagnostics":[]}}}
+< {"id":5,"result":[{"title":"Change 'Plase' to 'Place'","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":5,"character":4},"end":{"line":5,"character":26}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"'Plase' names no enum; did you mean 'Place'?"}],"isPreferred":true,
+  "edit":{"changes":{"$root/card.ziggy-schema":[{"range":{"start":{"line":5,"character":21},
+  "end":{"line":5,"character":26}},"newText":"Place"}]}}}]}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/card.ziggy-schema",
+  "version":4},
+  "contentChanges":[{"text":"$ = Card\n\nstruct Card {\n    /// kreate: text 20\n    name: bytes,\n    /// kreate: item Place\n    place: any,\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy-schema",
+  "diagnostics":[]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy",
+  "diagnostics":[{"range":{"start":{"line":1,"character":9},"end":{"line":1,"character":13}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"'.hal' is no item of 'Place'; did you mean 'hall'?"}]}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/card.ziggy",
+  "languageId":"ziggy","version":1,"text":".name = \"Moth\",\n.place = .hal,\n"}}}
+> {"id":6,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/card.ziggy"},
+  "range":{"start":{"line":1,"character":12},"end":{"line":1,"character":12}},
+  "context":{"diagnostics":[]}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":1,"character":9},"end":{"line":1,"character":13}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"'.hal' is no item of 'Place'; did you mean 'hall'?"}]}}
+< {"id":6,"result":[{"title":"Change 'hal' to 'hall'","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":1,"character":9},"end":{"line":1,"character":13}},
+  "severity":1,"code":"data","source":"kreate",
+  "message":"'.hal' is no item of 'Place'; did you mean 'hall'?"}],"isPreferred":true,
+  "edit":{"changes":{"$root/card.ziggy":[{"range":{"start":{"line":1,"character":10},
+  "end":{"line":1,"character":13}},"newText":"hall"}]}}}]}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/card.ziggy",
+  "version":2},"contentChanges":[{"text":".name = \"Moth\",\n.place = .hall,\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy","diagnostics":[]}}
+
+> {"id":7,"method":"shutdown"}
+< {"id":7,"result":null}
+> {"method":"exit"}

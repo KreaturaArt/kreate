@@ -1,0 +1,71 @@
+# An editor that takes no edits as actions gets none.
+file story.krt
+| actor gate "Gate"
+|
+| on enter(gate): square
+| on happen(.dawn): square
+|
+| area square
+|     cue noise again
+|         | Fish!
+|     end cue
+| end area
+|
+| area quarrel @event
+|     cue shout
+|         | Hey!
+|     end cue
+| end area
+|
+| area thief @event
+|     cue run
+|         | Stop!
+|     end cue
+| end area
+file game.ziggy-schema
+| $ = Game
+|
+| struct Game {
+|     /// kreate: enum
+|     union Moment { dawn, dusk }
+| }
+file events.ziggy-schema
+| /// kreate: area
+| $ = {:}int
+file events.ziggy
+| {
+|     "square": 1,
+|     "quarrel": 2,
+| }
+
+> {"id":1,"method":"initialize",
+  "params":{"capabilities":{"window":{"showDocument":{"support":true}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "workspaceSymbolProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"actor gate \"Gate\"\n\non enter(gate): square\non happen(.dawn): square\n\narea square\n    cue noise again\n        | Fish!\n    end cue\nend area\n\narea quarrel @event\n    cue shout\n        | Hey!\n    end cue\nend area\n\narea thief @event\n    cue run\n        | Stop!\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/game.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Game\n\nstruct Game {\n    /// kreate: enum\n    union Moment { dawn, dusk }\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":17,"character":5},"end":{"line":17,"character":10}},
+  "severity":3,"code":"untabled","source":"kreate",
+  "message":"no 'kreate: area' value names the event area thief"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/game.ziggy-schema","version":1,
+  "diagnostics":[{"range":{"start":{"line":4,"character":25},"end":{"line":4,"character":29}},
+  "severity":3,"code":"unanswered","source":"kreate","message":"no line answers .dusk of Moment"}]}}
+> {"id":2,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":17,"character":7},"end":{"line":17,"character":7}},
+  "context":{"diagnostics":[]}}}
+< {"id":2,"result":null}
+
+> {"id":3,"method":"shutdown"}
+< {"id":3,"result":null}
+> {"method":"exit"}

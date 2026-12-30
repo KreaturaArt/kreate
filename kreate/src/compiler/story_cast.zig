@@ -65,14 +65,14 @@ pub fn check(checking: *const Checking, read: *const Read, entries: []const u32)
             if (entry == none) continue;
             const tone = unit.strings.get(message.tone);
             if (lists_tone(&read.document, entry, tone)) continue;
-            const position = unit.position(message.position);
             const speaker_path = unit.references[reference];
             const start = unit.position(speaker_path.position).offset;
             const file = imported.listing.files[unit_image.file];
+            const span = story_suggestions.tone_span(file.bytes, start, speaker_path.names_count);
             report_tone(checking, &read.document, entry, .{
                 .path = file.path,
-                .place = .{ .line = position.line, .column = position.column },
-                .span = story_suggestions.tone_span(file.bytes, start, speaker_path.names_count),
+                .place = story_data.place_of(file.bytes, span.start),
+                .span = span,
                 .tone = tone,
                 .character = speaker.index,
             });
@@ -162,17 +162,16 @@ fn lists_tone(document: *const Document, entry: u32, tone: []const u8) bool {
 
 /// A spoken line with a tone.
 const Spoken = struct {
-    /// The script's, and the line's place in it.
+    /// The script's, and the tone's place in it.
     path: []const u8,
     place: Place,
-    /// The tone's.
     span: story_suggestions.Span,
     tone: []const u8,
     /// Its speaker, a declaration.
     character: u32,
 };
 
-/// `the cast lists no tone 'booming' for 'hollis'`, at the spoken line.
+/// `the cast lists no tone 'booming' for 'hollis'`, at the tone.
 fn report_tone(
     checking: *const Checking,
     document: *const Document,

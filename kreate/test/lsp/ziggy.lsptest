@@ -75,7 +75,7 @@ wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
   "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
   "severity":1,"code":"unresolved_name","source":"kreate",
-  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "message":"'hal' names no area: 'hal' is not declared; did you mean 'hall'?"},{"range":{"start":{"line":2,
   "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
   "message":"wrong type"}]}}
 
@@ -88,7 +88,7 @@ ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
   "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
   "severity":1,"code":"unresolved_name","source":"kreate",
-  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "message":"'hal' names no area: 'hal' is not declared; did you mean 'hall'?"},{"range":{"start":{"line":2,
   "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
   "message":"wrong type"},{"range":{"start":{"line":3,"character":8},"end":{"line":3,
   "character":14}},"severity":3,"source":"ziggy","message":"field style"}]}}
@@ -110,7 +110,7 @@ ziggy> {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":3,
   "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
   "severity":1,"code":"unresolved_name","source":"kreate",
-  "message":"'hal' names no area: 'hal' is not declared"}]}}
+  "message":"'hal' names no area: 'hal' is not declared; did you mean 'hall'?"}]}}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","diagnostics":[]}}
 

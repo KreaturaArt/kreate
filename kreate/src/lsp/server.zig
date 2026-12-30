@@ -12,6 +12,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
+const code_actions = @import("code_actions.zig");
 const completions = @import("completions.zig");
 const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
@@ -50,6 +51,7 @@ const Request = union(enum) {
     initialize: types.InitializeParams,
     shutdown,
     @"completionItem/resolve": types.completion.Item,
+    @"textDocument/codeAction": types.CodeAction.Params,
     @"textDocument/completion": types.completion.Params,
     @"textDocument/definition": types.Definition.Params,
     @"textDocument/documentSymbol": types.DocumentSymbol.Params,
@@ -58,6 +60,7 @@ const Request = union(enum) {
     @"textDocument/prepareRename": types.prepare_rename.Params,
     @"textDocument/references": types.reference.Params,
     @"textDocument/rename": types.rename.Params,
+    @"workspace/executeCommand": types.workspace.execute_command.Params,
     @"workspace/symbol": types.workspace.Symbol.Params,
     other: lsp.MethodWithParams,
 };
@@ -152,6 +155,11 @@ pub const Server = struct {
     takes_markdown_items: bool = false,
     /// Whether the editor asks what a rename would change before it asks for it.
     prepares_renames: bool = false,
+    /// Whether the editor takes a code action with its edit, and shows a place when asked to.
+    takes_actions: bool = false,
+    shows_places: bool = false,
+    /// How many requests the editor got.
+    requests_count: u32 = 0,
     ziggy: Ziggy,
 
     /// The server must stay where it is once it took a message, as its stories do.
@@ -197,7 +205,7 @@ pub const Server = struct {
                 try server.answer(arena, request.id, &request.params, now);
             },
             .notification => |notification| try server.take(&notification.params, now),
-            // The server asks the editor nothing yet.
+            // All it is asked is to show a place, and it says whether it did.
             .response => {},
         }
         try forwarding.pump(server);
@@ -285,6 +293,25 @@ pub const Server = struct {
         const arena = server.request.allocator();
         const options = stringify_options;
         lsp.writeNotification(server.out, arena, method, Params, params, options) catch |failure| {
+            switch (failure) {
+                error.WriteFailed => |write_failed| return write_failed,
+                error.OutOfMemory => try server.say("'{s}' is too long to send", .{method}),
+            }
+        };
+    }
+
+    /// Sends a request, made in what is left of the memory for requests.
+    fn ask(
+        server: *Server,
+        comptime method: []const u8,
+        comptime Params: type,
+        params: Params,
+    ) Error!void {
+        const arena = server.request.allocator();
+        const options = stringify_options;
+        server.requests_count +%= 1;
+        const id: Id = .{ .number = server.requests_count };
+        lsp.writeRequest(server.out, arena, id, method, Params, params, options) catch |failure| {
             switch (failure) {
                 error.WriteFailed => |write_failed| return write_failed,
                 error.OutOfMemory => try server.say("'{s}' is too long to send", .{method}),
@@ -412,6 +439,8 @@ pub const Server = struct {
             .@"textDocument/prepareRename" => |*params| try server.prepare_rename(id, params, now),
             .@"textDocument/rename" => |*params| try server.rename(id, params, now),
             .@"textDocument/documentSymbol" => |*params| try server.outline(id, params),
+            .@"textDocument/codeAction" => |*params| try server.offer_actions(id, params, now),
+            .@"workspace/executeCommand" => |*params| try server.execute(id, params),
             .@"workspace/symbol" => |*params| try server.search(id, params.query),
             .other => try server.refuse(id, .method_not_found, "the server has no such request"),
         }
@@ -571,6 +600,41 @@ pub const Server = struct {
         try server.respond(arena, id, "workspace/symbol", .{ .workspace_symbols = symbols });
     }
 
+    /// What may be done about the diagnostics at a place.
+    fn offer_actions(
+        server: *Server,
+        id: Id,
+        params: *const types.CodeAction.Params,
+        now: Timestamp,
+    ) Error!void {
+        if (!server.takes_actions) return server.respond_value(id, .null);
+        const slot, const index = try server.settled_place_of(params.textDocument.uri, now) orelse
+            return server.respond_value(id, .null);
+        const actions = code_actions.find(server, index, slot, params) catch |failure|
+            return server.refuse(id, code_request_failed, reason_of(failure));
+        try server.respond(server.request.allocator(), id, "textDocument/codeAction", actions);
+    }
+
+    /// Asks the editor to show a place, which is the one command there is.
+    fn execute(
+        server: *Server,
+        id: Id,
+        params: *const types.workspace.execute_command.Params,
+    ) Error!void {
+        const arena = server.request.allocator();
+        if (!std.mem.eql(u8, params.command, code_actions.show_command)) {
+            return server.refuse(id, .invalid_params, "the server has no such command");
+        }
+        const location = code_actions.location_of(arena, params.arguments) orelse
+            return server.refuse(id, .invalid_params, "the command takes one place");
+        try server.respond_value(id, .null);
+        try server.ask("window/showDocument", types.window.show_document.Params, .{
+            .uri = location.uri,
+            .takeFocus = true,
+            .selection = location.range,
+        });
+    }
+
     fn format_script(server: *Server, slot: u32) Error!?[]const types.TextEdit {
         return formatting.edits_of(server, slot) catch |failure| {
             switch (failure) {
@@ -668,17 +732,31 @@ pub const Server = struct {
                 .referencesProvider = .{ .bool = true },
                 .documentSymbolProvider = .{ .bool = true },
                 .workspaceSymbolProvider = .{ .bool = true },
+                .codeActionProvider = if (server.takes_actions)
+                    .{ .code_action_options = .{ .codeActionKinds = &.{.quickfix} } }
+                else
+                    null,
                 .documentFormattingProvider = .{ .bool = true },
                 .renameProvider = if (server.prepares_renames)
                     .{ .rename_options = .{ .prepareProvider = true } }
                 else
                     .{ .bool = true },
+                .executeCommandProvider = if (server.takes_actions and server.shows_places)
+                    .{ .commands = &.{code_actions.show_command} }
+                else
+                    null,
             },
         };
     }
 
     fn learn_editor(server: *Server, capabilities: *const types.ClientCapabilities) void {
+        if (capabilities.window) |window| {
+            server.shows_places = if (window.showDocument) |it| it.support else false;
+        }
         const text_document = capabilities.textDocument orelse return;
+        if (text_document.codeAction) |capability| {
+            server.takes_actions = capability.codeActionLiteralSupport != null;
+        }
         if (text_document.hover) |capability| {
             server.takes_markdown = prefers_markdown(capability.contentFormat);
         }

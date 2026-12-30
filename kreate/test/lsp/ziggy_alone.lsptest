@@ -129,7 +129,7 @@ wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/one/cards.ziggy","version":1,
   "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
   "severity":1,"code":"unresolved_name","source":"kreate",
-  "message":"'hal' names no area: 'hal' is not declared"},{"range":{"start":{"line":2,
+  "message":"'hal' names no area: 'hal' is not declared; did you mean 'hall'?"},{"range":{"start":{"line":2,
   "character":17},"end":{"line":2,"character":19}},"severity":1,"source":"ziggy",
   "message":"wrong type"}]}}
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/two/story.krt",

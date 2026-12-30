@@ -131,9 +131,9 @@ test "a tone close to one the cast lists is a slip" {
         \\
     ;
     try story_testing.expect_diagnostics(&entries(cast, story_templates.cast.schema),
-        \\story.krt:3:21: the cast lists no tone 'glad' for 'kit'
-        \\story.krt:3:21: note: did you mean 'gald'?
-        \\story.krt:4:28: the cast lists no tone 'end' for 'wren'
+        \\story.krt:3:15: the cast lists no tone 'glad' for 'kit'
+        \\story.krt:3:15: note: did you mean 'gald'?
+        \\story.krt:4:20: the cast lists no tone 'end' for 'wren'
         \\
     );
     const story = entries(cast, story_templates.cast.schema);
@@ -175,7 +175,7 @@ test "a full array of tones, one that ends in lines of text, and a tone in need 
                 .{list},
             ) },
             .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
-        }, try std.fmt.bufPrint(&expected, "story.krt:3:{d}: the cast lists no tone '{s}' for " ++
-            "'kit'\n", .{ 17 + tone.len, name }));
+        }, try std.fmt.bufPrint(&expected, "story.krt:3:15: the cast lists no tone '{s}' for " ++
+            "'kit'\n", .{name}));
     }
 }

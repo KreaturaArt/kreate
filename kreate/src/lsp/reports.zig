@@ -23,7 +23,15 @@ const Sink = story_diagnostics.Sink;
 const source_name = "kreate";
 
 /// A diagnostic of one of a story's files, by the file's index in the entries.
-const Filed = struct { file: u32, diagnostic: types.Diagnostic };
+pub const Filed = struct { file: u32, diagnostic: types.Diagnostic, source: Source };
+
+/// What a diagnostic was made from.
+pub const Source = union(enum) {
+    /// The sink's, which stands as long as it does.
+    item: *const story_diagnostics.Diagnostic,
+    note: story_notes.Note,
+    other,
+};
 
 /// The diagnostics of a story, made in `arena`.
 pub const Reports = struct {
@@ -47,9 +55,16 @@ pub const Reports = struct {
 
     /// Adds what a sink has, but for `path` alone if it is given.
     pub fn add_sink(reports: *Reports, sink: *const Sink, path: ?[]const u8) Allocator.Error!void {
-        for (sink.list()) |item| {
+        for (sink.list()) |*item| {
             if (path) |only| if (!std.mem.eql(u8, item.path, only)) continue;
-            try reports.add_error(item.path, item.place, @tagName(item.code), item.message);
+            const message = if (item.nearly) |edit|
+                try std.fmt.allocPrint(reports.arena, "{s}; did you mean '{s}'?", .{
+                    item.message, edit.text,
+                })
+            else
+                item.message;
+            const code = @tagName(item.code);
+            try reports.add_error(item.path, item.place, code, message, .{ .item = item });
         }
         if (sink.dropped == 0) return;
         const noun = if (sink.dropped == 1) "error" else "errors";
@@ -57,7 +72,7 @@ pub const Reports = struct {
             sink.dropped, noun,
         });
         const last = if (sink.count > 0) sink.list()[sink.count - 1].path else "";
-        try reports.add_error(path orelse last, null, "more", message);
+        try reports.add_error(path orelse last, null, "more", message, .other);
     }
 
     fn add_error(
@@ -66,6 +81,7 @@ pub const Reports = struct {
         place: ?Place,
         code: []const u8,
         message: []const u8,
+        source: Source,
     ) Allocator.Error!void {
         const arena = reports.arena;
         // What is said of a folder or of the whole story stands in the story's own script.
@@ -83,7 +99,7 @@ pub const Reports = struct {
             .source = source_name,
             .message = .{ .string = text },
             .relatedInformation = try reports.related_to(message),
-        });
+        }, source);
     }
 
     /// Adds the information list of a story that linked.
@@ -102,7 +118,7 @@ pub const Reports = struct {
                 .code = .{ .string = @tagName(note.kind) },
                 .source = source_name,
                 .message = .{ .string = writer.written() },
-            });
+            }, .{ .note = note });
         }
     }
 
@@ -111,21 +127,26 @@ pub const Reports = struct {
         index: u32,
         place: ?Place,
         diagnostic: types.Diagnostic,
+        source: Source,
     ) Allocator.Error!void {
         const file = reports.entries[index];
         var copy = diagnostic;
         copy.range = reports.range_at(file, place orelse .{ .line = 1, .column = 1 });
         // Of the file as a whole: a mark under its first word would say more than is meant.
         if (place == null) copy.range.end = copy.range.start;
-        try reports.filed.append(reports.arena, .{ .file = index, .diagnostic = copy });
+        try reports.filed.append(reports.arena, .{
+            .file = index,
+            .diagnostic = copy,
+            .source = source,
+        });
     }
 
-    fn range_at(reports: *const Reports, file: Entry, place: Place) types.Range {
+    pub fn range_at(reports: *const Reports, file: Entry, place: Place) types.Range {
         const span = ranges.span_at(file.bytes, ranges.offset_of(file.bytes, place));
         return ranges.range_of(file.bytes, span, reports.encoding);
     }
 
-    fn index_of(reports: *const Reports, path: []const u8) ?u32 {
+    pub fn index_of(reports: *const Reports, path: []const u8) ?u32 {
         for (reports.entries, 0..) |entry, index| {
             if (std.mem.eql(u8, entry.path, path)) return @intCast(index);
         }

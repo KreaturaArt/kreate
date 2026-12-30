@@ -1,0 +1,105 @@
+# A note of the information list has a place to look at, which the server asks the editor to show.
+file story.krt
+| actor gate "Gate"
+|
+| on enter(gate): square
+| on happen(.dawn): square
+|
+| area square
+|     cue noise again
+|         | Fish!
+|     end cue
+| end area
+|
+| area quarrel @event
+|     cue shout
+|         | Hey!
+|     end cue
+| end area
+|
+| area thief @event
+|     cue run
+|         | Stop!
+|     end cue
+| end area
+file game.ziggy-schema
+| $ = Game
+|
+| struct Game {
+|     /// kreate: enum
+|     union Moment { dawn, dusk }
+| }
+file events.ziggy-schema
+| /// kreate: area
+| $ = {:}int
+file events.ziggy
+| {
+|     "square": 1,
+|     "quarrel": 2,
+| }
+
+> {"id":1,"method":"initialize",
+  "params":{"capabilities":{"textDocument":{"codeAction":{"codeActionLiteralSupport":{"codeActionKind":{"valueSet":["quickfix"]}}}},
+  "window":{"showDocument":{"support":true}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "codeActionProvider":{"codeActionKinds":["quickfix"]},"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true,
+  "executeCommandProvider":{"commands":["kreate.show"]}},"serverInfo":{"name":"kreate"}}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"actor gate \"Gate\"\n\non enter(gate): square\non happen(.dawn): square\n\narea square\n    cue noise again\n        | Fish!\n    end cue\nend area\n\narea quarrel @event\n    cue shout\n        | Hey!\n    end cue\nend area\n\narea thief @event\n    cue run\n        | Stop!\n    end cue\nend area\n"}}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/game.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Game\n\nstruct Game {\n    /// kreate: enum\n    union Moment { dawn, dusk }\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":17,"character":5},"end":{"line":17,"character":10}},
+  "severity":3,"code":"untabled","source":"kreate",
+  "message":"no 'kreate: area' value names the event area thief"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/game.ziggy-schema","version":1,
+  "diagnostics":[{"range":{"start":{"line":4,"character":25},"end":{"line":4,"character":29}},
+  "severity":3,"code":"unanswered","source":"kreate","message":"no line answers .dusk of Moment"}]}}
+
+# An event that no line answers: the line that answers another of its enum.
+> {"id":2,"method":"textDocument/codeAction",
+  "params":{"textDocument":{"uri":"$root/game.ziggy-schema"},"range":{"start":{"line":4,
+  "character":27},"end":{"line":4,"character":27}},"context":{"diagnostics":[]}}}
+< {"id":2,"result":[{"title":"Go to story.krt:4","command":{"title":"Go to story.krt:4",
+  "command":"kreate.show","arguments":[{"uri":"$root/story.krt","range":{"start":{"line":3,
+  "character":3},"end":{"line":3,"character":9}}}]}}]}
+
+# An event area that no table names: the table that names others.
+> {"id":3,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":17,"character":7},"end":{"line":17,"character":7}},
+  "context":{"diagnostics":[]}}}
+< {"id":3,"result":[{"title":"Go to events.ziggy:3","command":{"title":"Go to events.ziggy:3",
+  "command":"kreate.show","arguments":[{"uri":"$root/events.ziggy","range":{"start":{"line":2,
+  "character":4},"end":{"line":2,"character":13}}}]}}]}
+> {"id":4,"method":"workspace/executeCommand","params":{"command":"kreate.show",
+  "arguments":[{"uri":"$root/events.ziggy","range":{"start":{"line":2,"character":4},
+  "end":{"line":2,"character":13}}}]}}
+< {"id":4,"result":null}
+< {"id":1,"method":"window/showDocument","params":{"uri":"$root/events.ziggy","takeFocus":true,
+  "selection":{"start":{"line":2,"character":4},"end":{"line":2,"character":13}}}}
+
+# The editor says whether it did, which needs no answer.
+> {"id":1,"result":{"success":true}}
+
+# It is no fix, and other commands are none.
+> {"id":5,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":17,"character":7},"end":{"line":17,"character":7}},
+  "context":{"diagnostics":[],"only":["quickfix"]}}}
+< {"id":5,"result":[]}
+> {"id":6,"method":"workspace/executeCommand","params":{"command":"kreate.show",
+  "arguments":["there"]}}
+< {"id":6,"error":{"code":-32602,"message":"the command takes one place"}}
+> {"id":7,"method":"workspace/executeCommand","params":{"command":"kreate.sing"}}
+< {"id":7,"error":{"code":-32602,"message":"the server has no such command"}}
+
+> {"id":8,"method":"shutdown"}
+< {"id":8,"result":null}
+> {"method":"exit"}

@@ -33,9 +33,7 @@ pub const Error = server_module.Error || Allocator.Error;
 pub fn publish_link(server: *Server, index: u32, link: *const Link) Error!void {
     const story = &server.stories.stories[index];
     assert(link.entries.len > 0);
-    var reports: Reports = try reports_of(server, index, link);
-    try reports.add_sink(&link.imported.sink, null);
-    if (link.worked()) try reports.add_notes(&link.linking.?.story.?);
+    const reports = try reports_on(server, index, link);
     for (link.entries, 0..) |entry, position| {
         // It was linked with the disk's text, for want of the editor's.
         if (is_too_long(server, index, entry.path)) continue;
@@ -82,9 +80,7 @@ fn linked_list(server: *Server, index: u32, path: []const u8) Error![]const type
     const link = server.stories.stories[index].last orelse return &.{};
     for (link.entries, 0..) |file, position| {
         if (!std.mem.eql(u8, file.path, path)) continue;
-        var reports: Reports = try reports_of(server, index, link);
-        try reports.add_sink(&link.imported.sink, null);
-        if (link.worked()) try reports.add_notes(&link.linking.?.story.?);
+        const reports = try reports_on(server, index, link);
         return reports.list_of(@intCast(position));
     }
     return &.{};
@@ -154,16 +150,20 @@ pub fn clear(server: *Server, index: u32, scope: enum { linked, all }) Error!voi
     for (paths.items) |path| try clear_file(server, story, path);
 }
 
-fn reports_of(server: *Server, index: u32, link: *const Link) Allocator.Error!Reports {
+/// What `link` of the open story at `index` says of its files.
+pub fn reports_on(server: *Server, index: u32, link: *const Link) Allocator.Error!Reports {
     const arena = server.request.allocator();
     const uris = try arena.alloc([]const u8, link.entries.len);
     for (uris, link.entries) |*uri, entry| uri.* = try uri_of(server, index, entry.path);
-    return .{
+    var reports: Reports = .{
         .arena = arena,
         .encoding = server.encoding,
         .entries = link.entries,
         .uris = uris,
     };
+    try reports.add_sink(&link.imported.sink, null);
+    if (link.worked()) try reports.add_notes(&link.linking.?.story.?);
+    return reports;
 }
 
 /// The URI of a story's file: the editor's own for one it has open.

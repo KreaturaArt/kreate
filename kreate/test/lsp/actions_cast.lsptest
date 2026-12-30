@@ -1,0 +1,126 @@
+# The fixes that the cast needs, in a file that isn't open and in one that is.
+file story.krt
+| character kit
+|     | Kit
+| end character
+|
+| character wren
+|     | Wren
+| end character
+|
+| area pier
+|     cue look
+|         kit: (dyr) | Yes?
+|         kit: (sad) | No.
+|     end cue
+| end area
+file cast.ziggy-schema
+| /// kreate: character
+| /// The cast, cast.ziggy at a story's root (spec §3.7.2): how each character looks
+| /// and sounds, keyed by the character's path from the story's root (§3.6.8). Artists
+| /// own it; the Godot plugin reads it, and the linker checks the scripts' tones
+| /// against it.
+| $ = {:}Member
+|
+| /// One character's presentation.
+| struct Member {
+|     /// The portrait the dialog box shows, as a res:// path.
+|     portrait: ?bytes,
+|     /// The colour of the character's bubble and name, as "#rrggbb".
+|     color: ?bytes,
+|     /// The voice setting the game plays the character's lines with.
+|     voice: ?bytes,
+|     /// The tones the scripts may give the character; each names an animation of
+|     /// the character's AnimationPlayer.
+|     tones: []bytes,
+| }
+file cast.ziggy
+| // The cast.
+| {
+|     "kit": .{ .tones = ["dry"] },
+| }
+
+> {"id":1,"method":"initialize",
+  "params":{"capabilities":{"textDocument":{"codeAction":{"codeActionLiteralSupport":{"codeActionKind":{"valueSet":["quickfix"]}}}},
+  "window":{"showDocument":{"support":true}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "codeActionProvider":{"codeActionKinds":["quickfix"]},"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true,
+  "executeCommandProvider":{"commands":["kreate.show"]}},"serverInfo":{"name":"kreate"}}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"character kit\n    | Kit\nend character\n\ncharacter wren\n    | Wren\nend character\n\narea pier\n    cue look\n        kit: (dyr) | Yes?\n        kit: (sad) | No.\n    end cue\nend area\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":4,"character":10},"end":{"line":4,"character":14}},
+  "severity":1,"code":"tool","source":"kreate","message":"'wren' has no entry in cast.ziggy"},
+  {"range":{"start":{"line":10,"character":14},"end":{"line":10,"character":17}},"severity":1,
+  "code":"tool","source":"kreate",
+  "message":"the cast lists no tone 'dyr' for 'kit'; did you mean 'dry'?"},
+  {"range":{"start":{"line":11,"character":14},"end":{"line":11,"character":17}},"severity":1,
+  "code":"tool","source":"kreate","message":"the cast lists no tone 'sad' for 'kit'"}]}}
+
+# A character without an entry gets one.
+> {"id":2,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":4,"character":12},"end":{"line":4,"character":12}},
+  "context":{"diagnostics":[]}}}
+< {"id":2,"result":[{"title":"Add \"wren\": .{ .tones = [] } to cast.ziggy","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":4,"character":10},"end":{"line":4,"character":14}},
+  "severity":1,"code":"tool","source":"kreate","message":"'wren' has no entry in cast.ziggy"}],
+  "isPreferred":true,"edit":{"changes":{"$root/cast.ziggy":[{"range":{"start":{"line":2,
+  "character":33},"end":{"line":2,"character":33}},
+  "newText":"\n    \"wren\": .{ .tones = [] },"}]}}}]}
+
+# A tone close to one that is listed: a slip, or a new one.
+> {"id":3,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":10,"character":15},"end":{"line":10,"character":15}},
+  "context":{"diagnostics":[]}}}
+< {"id":3,"result":[{"title":"Change 'dyr' to 'dry'","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":10,"character":14},"end":{"line":10,"character":17}},
+  "severity":1,"code":"tool","source":"kreate",
+  "message":"the cast lists no tone 'dyr' for 'kit'; did you mean 'dry'?"}],"isPreferred":false,
+  "edit":{"changes":{"$root/story.krt":[{"range":{"start":{"line":10,"character":14},
+  "end":{"line":10,"character":17}},"newText":"dry"}]}}},{"title":"Add \"dyr\" to cast.ziggy",
+  "kind":"quickfix","diagnostics":[{"range":{"start":{"line":10,"character":14},"end":{"line":10,
+  "character":17}},"severity":1,"code":"tool","source":"kreate",
+  "message":"the cast lists no tone 'dyr' for 'kit'; did you mean 'dry'?"}],"isPreferred":false,
+  "edit":{"changes":{"$root/cast.ziggy":[{"range":{"start":{"line":2,"character":29},
+  "end":{"line":2,"character":29}},"newText":", \"dyr\""}]}}}]}
+
+# One that is close to none.
+> {"id":4,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":11,"character":15},"end":{"line":11,"character":15}},
+  "context":{"diagnostics":[]}}}
+< {"id":4,"result":[{"title":"Add \"sad\" to cast.ziggy","kind":"quickfix",
+  "diagnostics":[{"range":{"start":{"line":11,"character":14},"end":{"line":11,"character":17}},
+  "severity":1,"code":"tool","source":"kreate","message":"the cast lists no tone 'sad' for 'kit'"}],
+  "isPreferred":true,"edit":{"changes":{"$root/cast.ziggy":[{"range":{"start":{"line":2,
+  "character":29},"end":{"line":2,"character":29}},"newText":", \"sad\""}]}}}]}
+
+# The edits, made in the open cast.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cast.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"// The cast.\n{\n    \"kit\": .{ .tones = [\"dry\", \"sad\"] },\n    \"wren\": .{ .tones = [] },\n}\n"}}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":2},
+  "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\ncharacter wren\n    | Wren\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        kit: (sad) | No.\n    end cue\nend area\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":2,
+  "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":13}},
+  "severity":3,"code":"offstage","source":"kreate",
+  "message":"the character kit has no actor: it is offstage"},{"range":{"start":{"line":4,
+  "character":10},"end":{"line":4,"character":14}},"severity":3,"code":"offstage","source":"kreate",
+  "message":"the character wren has no actor: it is offstage"},{"range":{"start":{"line":8,
+  "character":5},"end":{"line":8,"character":9}},"severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in pier by running out: it has no 'again' cue"}]}}
+> {"id":5,"method":"textDocument/codeAction","params":{"textDocument":{"uri":"$root/story.krt"},
+  "range":{"start":{"line":0,"character":0},"end":{"line":8,"character":4}},
+  "context":{"diagnostics":[]}}}
+< {"id":5,"result":[]}
+
+> {"id":6,"method":"shutdown"}
+< {"id":6,"result":null}
+> {"method":"exit"}

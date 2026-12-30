@@ -41,7 +41,7 @@ wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":1,
   "diagnostics":[{"range":{"start":{"line":3,"character":17},"end":{"line":3,"character":22}},
   "severity":1,"code":"unresolved_name","source":"kreate",
-  "message":"'hal' names no area: 'hal' is not declared"}]}}
+  "message":"'hal' names no area: 'hal' is not declared; did you mean 'hall'?"}]}}
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
   "languageId":"ziggy_schema","version":1,
   "text":"$ = {:}Card\n\nstruct Card {\n    /// Printed at the top.\n    title: bytes,\n    /// kreate: area\n    /// Played when the card is drawn.\n    scene: ?bytes,\n}\n"}}}

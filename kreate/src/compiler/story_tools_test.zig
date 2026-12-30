@@ -208,7 +208,7 @@ test "§3.7.2: with a cast, every character has an entry that lists its tones" {
     },
         \\cast.ziggy:3:5: 'fenn' names no character: 'fenn' is not declared
         \\story.krt:12:11: 'wren' has no entry in cast.ziggy
-        \\story.krt:4:24: the cast lists no tone 'glad' for 'hollis'
+        \\story.krt:4:18: the cast lists no tone 'glad' for 'hollis'
         \\
     );
 }

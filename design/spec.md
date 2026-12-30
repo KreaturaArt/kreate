@@ -2698,8 +2698,9 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | document symbols | a script | what it declares, as a tree, also of a script with a syntax error or a story that doesn't link |
    | | a document | the fields or keys at its top, and the keys of each map in a field |
    | workspace symbols | the open stories | the declarations, by their full paths, whose path has the letters asked for in their order: first those that are called so, by name or path, then those that start so, and shorter paths first; at most 256 (§13.1) |
-   | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
-   | | a note of the information list | the place to look at |
+   | code actions | an error whose fix the linker knows (§13.2.10) | the fix, each if there are two: a name or marker that was nearly right; a cast entry or a tone that is missing |
+   | | the note of an event that no line answers | the first line that answers another event of its enum |
+   | | the note of an event area that no data names | the data files that name others, at most 8 |
 
    Completion in a script goes by the text before the cursor, as it is, so a line that breaks
    there or elsewhere has it too. It offers at most 256 names (§13.1): of more, those that match
@@ -2710,7 +2711,10 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 
    A path made at run time, `@field(grammar, kind)`, names nothing that can be found.
 
-   Code actions aren't built yet.
+   A fix is an edit of kind `quickfix`, the preferred one when it is the only one for its error;
+   it leaves every other byte of the file as it is, open or not. A place to look at is a command,
+   `kreate.show`, for which the server asks the editor to show the file: an editor that can't
+   show one when asked (`window/showDocument`) gets none.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the
