@@ -194,3 +194,58 @@ test "every open file fits at its longest, and one too many is refused" {
     try testing.expectError(error.UriTooLong, documents.open(&uri, .script, 1, ""));
     try testing.expectEqual(3, try documents.open(uri[0..limits.uri_bytes_max], .schema, 1, "s"));
 }
+
+/// Files that take more than a session's memory for a story.
+const long_files_count = 14;
+
+fn write_long_files(folder: std.Io.Dir, text: []const u8) !void {
+    var name_buffer: [16]u8 = undefined;
+    for (0..long_files_count) |index| {
+        const name = try std.fmt.bufPrint(&name_buffer, "z{d}.krt", .{index});
+        try folder.writeFile(testing.io, .{ .sub_path = name, .data = text });
+    }
+}
+
+test "a story that needs more memory says so once, and keeps its syntax errors" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var folder = testing.tmpDir(.{});
+    defer folder.cleanup();
+    const long = try arena.alloc(u8, core.limits.file_bytes_max);
+    @memset(long, '/');
+    try write_long_files(folder.dir, long);
+    var session: Session = undefined;
+    try session.init();
+    defer session.deinit();
+    try session.start();
+    const root = try folder.dir.realPathFileAlloc(testing.io, ".", arena);
+    const opening = "{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":" ++
+        "{{\"textDocument\":{{\"uri\":\"file://{s}/story.krt\",\"languageId\":\"kreate\"," ++
+        "\"version\":1,\"text\":\"var a = 1\\n\"}}}}}}";
+    try session.receive(try std.fmt.allocPrint(arena, opening, .{root}));
+    try session.wait(200);
+    const said = &session.out.writer;
+    try testing.expectEqual(1, std.mem.count(u8, said.buffered(), "window/showMessage"));
+    const needs = " isn't linked: it needs 17 MiB or more, and the language server has 16 for it";
+    try testing.expectEqual(1, std.mem.count(u8, said.buffered(), needs));
+    const story = &session.server.stories.stories[0];
+    try testing.expectEqual(null, story.linked);
+    session.out.clearRetainingCapacity();
+    const change = "{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\",\"params\":" ++
+        "{{\"textDocument\":{{\"uri\":\"file://{s}/story.krt\",\"version\":{d}}}," ++
+        "\"contentChanges\":[{{\"text\":\"{s}\\n\"}}]}}}}";
+    try session.receive(try std.fmt.allocPrint(arena, change, .{ root, 2, "var = 1" }));
+    try session.wait(200);
+    try testing.expectEqual(1, std.mem.count(u8, said.buffered(), "\"severity\":1"));
+    try session.receive(try std.fmt.allocPrint(arena, change, .{ root, 3, "var a = 2" }));
+    // Once the files are shorter there is room, until they are long again.
+    try write_long_files(folder.dir, "// Short.\n");
+    try session.wait(2 * limits.rescan_ms);
+    try testing.expect(story.linked != null);
+    try testing.expectEqual(1 + long_files_count, story.linked.?.entries.len);
+    try write_long_files(folder.dir, long);
+    try session.wait(2 * limits.rescan_ms);
+    try testing.expectEqual(null, story.linked);
+    try testing.expectEqual(0, std.mem.count(u8, said.buffered(), "window/showMessage"));
+}

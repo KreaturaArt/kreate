@@ -189,7 +189,10 @@ pub const OpenStory = struct {
         story.watch_failure = null;
         story.watch_files(io, now) catch |failure| {
             story.watch_failure = failure;
-            return if (last != null and last.? == failure) null else failure;
+            if (last != null and last.? == failure) return null;
+            // The next link says that they are too much.
+            if (failure == error.OutOfMemory) story.changed_at = now;
+            return failure;
         };
         // Until it is tried again, it still fails.
         if (story.watcher == null) story.watch_failure = last;
@@ -198,8 +201,15 @@ pub const OpenStory = struct {
 
     fn watch_files(story: *OpenStory, io: std.Io, now: Timestamp) kreate.WatcherError!void {
         if (story.watcher) |*watcher| {
-            if (try watcher.poll_at(now) != null) story.changed_at = now;
-            return;
+            if (watcher.poll_at(now)) |change| {
+                if (change != null) story.changed_at = now;
+                return;
+            } else |failure| if (failure != error.OutOfMemory) return failure;
+            // It reads the files beside those it has. Without those there may be room.
+            watcher.deinit();
+            story.watcher = null;
+            story.watch_at = now;
+            story.forget_all();
         }
         if (story.watch_at.nanoseconds > now.nanoseconds) return;
         const rescan: std.Io.Duration = .fromMilliseconds(story.watch_options.rescan_ms);
@@ -261,6 +271,17 @@ pub const OpenStory = struct {
         allocator.free(removed.key);
     }
 
+    fn forget_all(story: *OpenStory) void {
+        const allocator = story.region.allocator();
+        var units = story.units.iterator();
+        while (units.next()) |unit| {
+            allocator.free(unit.value_ptr.image);
+            allocator.free(unit.key_ptr.*);
+        }
+        story.units.clearAndFree(allocator);
+        assert(story.units.count() == 0);
+    }
+
     /// Links the story from `entries`, in `scratch.entries` or elsewhere. The result stands
     /// until the next call, or as long as it is the last that worked. No other link has its
     /// `number`.
@@ -270,8 +291,14 @@ pub const OpenStory = struct {
         entries: []const Entry,
         number: u64,
     ) Error!*const Link {
-        const kept = story.kept_images(scratch, entries);
         story.last = null;
+        if (story.watch_failure) |failure| if (failure == error.OutOfMemory) {
+            // What the files on the disk need isn't known: more than there is.
+            story.needed_bytes = story.links.len + 1;
+            story.linked = null;
+            return error.StoryTooBig;
+        };
+        const kept = story.kept_images(scratch, entries);
         const link = story.make_link(scratch, entries, kept, number) catch again: {
             // With the last one's memory there may be room: then only the new one stands.
             if (story.linked == null) return error.StoryTooBig;
