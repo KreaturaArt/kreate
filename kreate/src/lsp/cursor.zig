@@ -63,6 +63,41 @@ pub fn find(text: []const u8, offset: u32) ?Cursor {
     }
 }
 
+/// The cursor in the text of a tag, `# KEY: VALUE`.
+pub const TagCursor = struct {
+    /// The key or the value at the cursor, which a completion takes the place of.
+    word: Span,
+    /// The part of it before the cursor.
+    typed: []const u8,
+    /// The key, where the cursor stands after its `:`.
+    key: ?[]const u8,
+};
+
+/// The cursor at byte `offset` of the script `text`, or null where no tag's key and no name as
+/// its value stands.
+pub fn find_in_tag(text: []const u8, offset: u32) ?TagCursor {
+    assert(offset <= text.len);
+    const before = std.mem.findScalarLast(u8, text[0..offset], '\n');
+    const line_start: u32 = if (before) |at|
+        @intCast(at + 1)
+    else
+        @min(offset, tokenizer_module.byte_order_mark_length(text));
+    // Nothing but spaces stands before a tag.
+    const line = text[line_start..offset];
+    const indent = line.len - std.mem.trimStart(u8, line, " \t").len;
+    if (indent == line.len or line[indent] != '#') return null;
+    const tag_start: u32 = @intCast(line_start + indent + 1);
+    const written = text[tag_start..offset];
+    const colon = std.mem.findScalar(u8, written, ':');
+    const part = if (colon) |at| written[at + 1 ..] else written;
+    const typed = std.mem.trimStart(u8, part, " ");
+    for (typed) |byte| if (!is_name_byte(byte)) return null;
+    var word: Span = .{ .start = @intCast(offset - typed.len), .end = offset };
+    while (word.end < text.len and is_name_byte(text[word.end])) word.end += 1;
+    const key = if (colon) |at| std.mem.trim(u8, written[0..at], " ") else null;
+    return .{ .word = word, .typed = typed, .key = key };
+}
+
 fn is_name_byte(byte: u8) bool {
     return std.ascii.isAlphanumeric(byte) or byte == '_';
 }
@@ -188,5 +223,42 @@ test "the word at a cursor, and what stands before it" {
         try std.testing.expectEqualStrings(word, text[cursor.word.start..cursor.word.end]);
         try std.testing.expectEqualStrings(rest, text[cursor.start..]);
         try std.testing.expectEqualStrings(path, cursor.path orelse "-");
+    }
+}
+
+test "the key or the value of a tag at a cursor" {
+    // `¦` is the cursor. Then the word, and the key before it, `-` for none.
+    const cases = [_]struct { []const u8, ?[2][]const u8 }{
+        .{ "#¦", .{ "", "-" } },
+        .{ "    # ¦", .{ "", "-" } },
+        .{ "# mo¦od: dim", .{ "mood", "-" } },
+        .{ "# mood:¦", .{ "", "mood" } },
+        .{ "x = 1\n# mood : di¦m", .{ "dim", "mood" } },
+        .{ "# mood: dim ¦", null },
+        .{ "# title: A li¦ne", null },
+        .{ "# mood: {is¦}", null },
+        .{ "¦# mood", null },
+        .{ "| #mo¦od", null },
+        .{ "", null },
+        .{ tokenizer_module.byte_order_mark ++ "#ti¦", .{ "ti", "-" } },
+    };
+    for (cases) |case| {
+        const marked, const expected = case;
+        errdefer std.debug.print("at {s}\n", .{marked});
+        const offset = std.mem.find(u8, marked, "¦") orelse {
+            try std.testing.expectEqual(null, find_in_tag(marked, 0));
+            continue;
+        };
+        var buffer: [64]u8 = undefined;
+        const after = marked[offset + "¦".len ..];
+        const text = try std.fmt.bufPrint(&buffer, "{s}{s}", .{ marked[0..offset], after });
+        const cursor = find_in_tag(text, @intCast(offset)) orelse {
+            try std.testing.expectEqual(expected, null);
+            continue;
+        };
+        try std.testing.expect(expected != null);
+        const word, const key = expected.?;
+        try std.testing.expectEqualStrings(word, text[cursor.word.start..cursor.word.end]);
+        try std.testing.expectEqualStrings(key, cursor.key orelse "-");
     }
 }

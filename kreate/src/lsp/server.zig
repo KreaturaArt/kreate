@@ -512,7 +512,7 @@ pub const Server = struct {
                 },
                 // The first three as Ziggy's own server has them.
                 .completionProvider = .{
-                    .triggerCharacters = &.{ ".", ":", "=", "@" },
+                    .triggerCharacters = &.{ ".", ":", "=", "@", "(", "#" },
                     .resolveProvider = true,
                 },
                 .hoverProvider = .{ .bool = true },

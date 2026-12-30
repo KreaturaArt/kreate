@@ -1,7 +1,5 @@
-//! Completion in scripts (spec §11.5.7): what may stand at the cursor. The text before it, as
-//! it is right now, says of what kind that is (`compiler.expected`), and the last story that
-//! linked says which names there are of it (candidates.zig). Without a link, the keywords and
-//! the built-ins are still offered.
+//! Completion (spec §11.5.7): the answer to an editor that asks what may stand at the cursor.
+//! completions_in_script.zig finds it.
 //!
 //! What a name means isn't said in the list but when the editor asks for it (`resolve`), as it
 //! does for the one it shows.
@@ -9,39 +7,31 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
-const core = @import("core");
 const lsp = @import("lsp");
 const candidates_module = @import("candidates.zig");
-const cursor_module = @import("cursor.zig");
+const completions_in_script = @import("completions_in_script.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
 const names = @import("names.zig");
+const names_in_data = @import("names_in_data.zig");
 const ranges = @import("ranges.zig");
-const Block = @import("budget.zig").Block;
 const Page = @import("page.zig").Page;
 const Server = @import("server.zig").Server;
 
-const expected_module = compiler.expected;
-const parser_module = compiler.parser;
 const types = lsp.types;
 const Allocator = std.mem.Allocator;
 const Candidate = candidates_module.Candidate;
-const Candidates = candidates_module.Candidates;
-const Cursor = cursor_module.Cursor;
-const Expected = expected_module.Expected;
 const Item = types.completion.Item;
 const Link = @import("open_story.zig").Link;
 const Meaning = candidates_module.Meaning;
-const Rank = candidates_module.Rank;
 const Value = std.json.Value;
 
-/// What the text before the cursor says, with what it names.
-const Place = struct {
-    expected: Expected,
-    /// The name of what is around it.
-    scope: ?[]const u8,
-    /// The path that says whose names they are.
-    path: ?[]const u8,
+/// What may stand at a place: a word there, which one of the candidates takes the place of.
+pub const Offer = struct {
+    word: ranges.Span,
+    /// The part of it before the cursor.
+    typed: []const u8,
+    candidates: []Candidate,
 };
 
 /// What may stand at `position` of the open script in `slot`, whose story is the one at
@@ -55,31 +45,14 @@ pub fn find(
     const arena = server.request.allocator();
     const text = server.documents.text_of(slot) orelse return null;
     const offset = ranges.offset_at(text, position, server.encoding);
-    const cursor = cursor_module.find(text, offset) orelse return null;
-    const place = try read_place(arena, text, &cursor, server.stories.scratch.build) orelse
+    const offer = try completions_in_script.find(server, index, slot, text, offset) orelse
         return null;
-    var list: std.ArrayList(Candidate) = .empty;
-    const expected = &place.expected;
-    if (cursor.path == null and !cursor.is_builtin) try add_words(arena, &list, expected);
-    // What is typed without the `@` won't be one.
-    const may_be_builtin = cursor.is_builtin or cursor.typed.len == 0;
-    if (cursor.path == null and may_be_builtin) try add_builtins(arena, &list, expected);
-    const link = server.stories.stories[index].linked;
-    if (link != null and !cursor.is_builtin) {
-        server.sink = .init(server.stories.scratch.diagnostics);
-        const story: names.Story = .of(link.?, arena, &server.sink);
-        var candidates: Candidates = .{ .story = &story, .names = expected.names, .list = list };
-        const path = server.stories.path_in_story(&server.documents, slot);
-        if (compiler.story_data.find_file(story.files(), path)) |file| {
-            try add_names(&candidates, file, &cursor, &place);
-        }
-        list = candidates.list;
-    }
-    if (list.items.len == 0) return null;
-    const is_cut = list.items.len > limits.completions_max;
-    const chosen = choose(list.items, cursor.typed);
+    if (offer.candidates.len == 0) return null;
+    const is_cut = offer.candidates.len > limits.completions_max;
+    const chosen = choose(offer.candidates, offer.typed);
     const items = try arena.alloc(Item, chosen.len);
-    const range = ranges.range_of(text, cursor.word, server.encoding);
+    const range = ranges.range_of(text, offer.word, server.encoding);
+    const link = server.stories.stories[index].linked;
     for (items, chosen) |*item, *candidate| {
         item.* = .{
             .label = candidate.label,
@@ -93,120 +66,6 @@ pub fn find(
         };
     }
     return .{ .isIncomplete = is_cut, .items = items };
-}
-
-/// What the parser says of the text before the cursor. Null for a text it has no room for.
-fn read_place(
-    arena: Allocator,
-    text: []const u8,
-    cursor: *const Cursor,
-    memory: Block,
-) Allocator.Error!?Place {
-    const source = text[0..cursor.start];
-    var carver: compiler.memory_carver.Carver = .init(memory);
-    const lengths: parser_module.BufferLengths = .of(@intCast(source.len));
-    const buffers: parser_module.Buffers = .carve(&carver, lengths);
-    var parser = parser_module.Parser.init(source, buffers) catch return null;
-    var expected = expected_module.at_end(&parser) catch return null;
-    if (cursor.head) |start| {
-        expected = expected_module.in_head(&parser, start, &expected) catch return null;
-    }
-    const tree = parser.tree();
-    var place: Place = .{ .expected = expected, .scope = null, .path = null };
-    if (expected.scope) |token| {
-        const buffer = try arena.alloc(u8, core.limits.text_value_bytes_max);
-        place.scope = compiler.unit_declare.name_of(tree.token_text(token), buffer);
-    }
-    if (expected.path) |path| {
-        const start = tree.token_starts[path.first];
-        const end = tree.token_starts[path.last] + tree.token_text(path.last).len;
-        place.path = source[start..end];
-    }
-    return place;
-}
-
-/// The keywords, and the words that stand for names without being declared.
-fn add_words(
-    arena: Allocator,
-    list: *std.ArrayList(Candidate),
-    expected: *const Expected,
-) Allocator.Error!void {
-    const is_line = expected.names == .none or expected.names == .row;
-    const rank: Rank = if (is_line) .line_word else .word;
-    var words = expected.words.iterator();
-    while (words.next()) |tag| {
-        const word = tag.keyword().?;
-        const is_end = tag == .keyword_end and expected.end_word != null;
-        try list.append(arena, .{
-            .label = if (is_end)
-                try std.mem.concat(arena, u8, &.{ "end ", expected.end_word.?.keyword().? })
-            else
-                word,
-            .kind = .Keyword,
-            .rank = rank,
-        });
-    }
-    const Event = compiler.story_resolve.Event;
-    const named: []const []const u8 = switch (expected.names) {
-        .value => &.{ "true", "false" },
-        .event => @typeInfo(Event).@"enum".field_names,
-        .parameter_type => &.{ "int", "float", "bool", "text" },
-        else => &.{},
-    };
-    for (named) |word| {
-        const kind: types.completion.Item.Kind = switch (expected.names) {
-            .value => .Constant,
-            .event => .Event,
-            .parameter_type => .TypeParameter,
-            else => unreachable,
-        };
-        try list.append(arena, .{ .label = word, .kind = kind, .rank = .word });
-    }
-}
-
-fn add_builtins(
-    arena: Allocator,
-    list: *std.ArrayList(Candidate),
-    expected: *const Expected,
-) Allocator.Error!void {
-    var ids = expected.builtins.iterator(.{});
-    while (ids.next()) |id| {
-        const builtin = core.builtins.builtins[id];
-        try list.append(arena, .{
-            .label = builtin.name,
-            .kind = .Function,
-            .detail = "built-in",
-            .rank = .builtin,
-        });
-    }
-}
-
-fn add_names(
-    candidates: *Candidates,
-    file: u32,
-    cursor: *const Cursor,
-    place: *const Place,
-) Allocator.Error!void {
-    const expected = &place.expected;
-    if (cursor.path) |path| {
-        if (path.len > 0 and path[0] != '.') {
-            // What the names before the first `.` are, the parser took for the start of a path.
-            const takes_paths = switch (expected.names) {
-                .none, .event, .setting, .tone, .parameter_type => false,
-                else => true,
-            };
-            return if (takes_paths) candidates.add_inside(file, place.scope, path);
-        }
-        if (!expected.items) return;
-        return if (path.len == 0) candidates.add_items("", null) else candidates.add_in_item(path);
-    }
-    switch (expected.names) {
-        .none, .event, .tone, .parameter_type => {},
-        .setting => try candidates.add_inside(file, place.scope, place.path.?),
-        else => try candidates.add_visible(file, place.scope),
-    }
-    // What is typed without the `.` won't be one.
-    if (expected.items and cursor.typed.len == 0) try candidates.add_items(".", null);
 }
 
 /// The candidates to send, at most `limits.completions_max`, the nearest first. Of more than
@@ -253,14 +112,25 @@ fn data_of(
         .none => return null,
         .declaration, .folder, .data_file => |number| .{ number, 0, 0, 0 },
         .value => |value| .{ value.data_file, value.type, value.node, value.member },
+        .member => |member| .{ member.file, member.index, 0, 0 },
     };
-    const count: u32 = if (meaning == .value) 4 else 1;
+    const count = numbers_of(meaning);
     var array: std.json.Array = try .initCapacity(arena, 3 + count);
     array.appendAssumeCapacity(.{ .integer = index });
     array.appendAssumeCapacity(.{ .integer = @intCast(link.number) });
     array.appendAssumeCapacity(.{ .integer = kind });
     for (numbers[0..count]) |number| array.appendAssumeCapacity(.{ .integer = number });
     return .{ .array = array };
+}
+
+/// How many numbers a meaning of this kind takes.
+fn numbers_of(kind: std.meta.Tag(Meaning)) u32 {
+    return switch (kind) {
+        .none => 0,
+        .declaration, .folder, .data_file => 1,
+        .member => 2,
+        .value => 4,
+    };
 }
 
 const Data = struct { index: u32, link: u64, meaning: Meaning };
@@ -288,8 +158,9 @@ fn read_data(value: Value) ?Data {
             .node = numbers[5],
             .member = numbers[6],
         } },
+        .member => .{ .member = .{ .file = numbers[3], .index = numbers[4] } },
     };
-    if ((kind == .value) != (items.len == 7)) return null;
+    if (items.len != 3 + numbers_of(kind)) return null;
     return .{ .index = numbers[0], .link = numbers[1], .meaning = meaning };
 }
 
@@ -348,6 +219,17 @@ fn meaning_of(story: *const names.Story, meaning: Meaning, label: []const u8) ?n
                 .node = value.node,
                 .member = value.member,
                 .name = label,
+            } };
+        },
+        .member => |member| {
+            const files = story.files();
+            if (member.file >= files.len or files[member.file].kind != .schema) return null;
+            const schema = names_in_data.schema_of(story, member.file) orelse return null;
+            if (member.index >= schema.members.len) return null;
+            return .{ .member = .{
+                .file = member.file,
+                .schema = schema,
+                .index = member.index,
             } };
         },
     }

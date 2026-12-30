@@ -58,7 +58,7 @@ pub fn check(imported: *const Imported, schema: *const Schema, sink: *Sink) void
 }
 
 /// The struct whose fields are the tag keys, or null for a schema of anything else.
-fn keys_of(schema: *const Schema) ?u32 {
+pub fn keys_of(schema: *const Schema) ?u32 {
     assert(schema.root_type < schema.types.len);
     const root = schema.types[schema.root_type];
     if (root.tag != .named or root.optional) return null;
@@ -95,10 +95,10 @@ fn check_fields(schema: *const Schema, keys: u32, sink: *Sink) bool {
     return fits;
 }
 
-const ValueType = union(enum) { whole, number, text, cases: u32 };
+pub const ValueType = union(enum) { whole, number, text, cases: u32 };
 
 /// What a value of the schema type `type_index` reads as, or null for a type no tag holds.
-fn value_type(schema: *const Schema, type_index: u32) ?ValueType {
+pub fn value_type(schema: *const Schema, type_index: u32) ?ValueType {
     assert(type_index < schema.types.len);
     const found = schema.types[type_index];
     return switch (found.tag) {

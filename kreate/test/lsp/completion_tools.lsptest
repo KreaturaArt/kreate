@@ -1,0 +1,93 @@
+# Completion of a speaker's tones, which the cast lists (spec §3.7.2), and of a tag's key and its
+# value, which the tag schema declares (§3.7.3), over the cabin sample.
+story ../samples/cabin
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#"],"resolveProvider":true},
+  "hoverProvider":true,"definitionProvider":true,"documentFormattingProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/table/table.krt",
+  "languageId":"kreate","version":1,"text":"$text/table/table.krt"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/table/table.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":34,"character":5},"end":{"line":34,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in table.embers by running out: it has no 'again' cue"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt",
+  "diagnostics":[{"range":{"start":{"line":75,"character":10},"end":{"line":75,"character":16}},
+  "severity":3,"code":"unheard","source":"kreate",
+  "message":"no 'on' line names the character keeper"},{"range":{"start":{"line":50,"character":15},
+  "end":{"line":50,"character":28}},"severity":3,"code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine keeper_places"},{"range":{"start":{"line":52,
+  "character":15},"end":{"line":52,"character":26}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine choose_card"},
+  {"range":{"start":{"line":54,"character":15},"end":{"line":54,"character":28}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine name_keepsake"},{"range":{"start":{"line":57,
+  "character":15},"end":{"line":57,"character":24}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine lose_card"},
+  {"range":{"start":{"line":58,"character":15},"end":{"line":58,"character":25}},"severity":3,
+  "code":"extern_routine","source":"kreate",
+  "message":"the host binds the extern routine strengthen"},{"range":{"start":{"line":59,
+  "character":15},"end":{"line":59,"character":27}},"severity":3,"code":"extern_routine",
+  "source":"kreate","message":"the host binds the extern routine add_keepsake"},
+  {"range":{"start":{"line":72,"character":16},"end":{"line":72,"character":28}},"severity":3,
+  "code":"extern_function","source":"kreate",
+  "message":"the host binds the extern function candles_left"},{"range":{"start":{"line":73,
+  "character":16},"end":{"line":73,"character":26}},"severity":3,"code":"extern_function",
+  "source":"kreate","message":"the host binds the extern function deck_count"}]}}
+
+# The tones of who speaks, as the cast has them.
+> {"id":2,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/table/table.krt"},"position":{"line":23,"character":23}}}
+< {"id":2,"result":{"isIncomplete":false,"items":[{"label":"dry","kind":12,"detail":"tone",
+  "sortText":"1dry","textEdit":{"range":{"start":{"line":23,"character":23},"end":{"line":23,
+  "character":26}},"newText":"dry"}},{"label":"leaning","kind":12,"detail":"tone",
+  "sortText":"1leaning","textEdit":{"range":{"start":{"line":23,"character":23},"end":{"line":23,
+  "character":26}},"newText":"leaning"}}]}}
+
+# After a '#', the keys of the tag schema.
+> {"id":3,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/table/table.krt"},"position":{"line":38,"character":10}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"author","kind":5,"detail":"bytes",
+  "sortText":"1author","textEdit":{"range":{"start":{"line":38,"character":10},"end":{"line":38,
+  "character":14}},"newText":"author"},"data":[0,1,5,11,1]},{"label":"length_max","kind":5,
+  "detail":"int","sortText":"1length_max","textEdit":{"range":{"start":{"line":38,"character":10},
+  "end":{"line":38,"character":14}},"newText":"length_max"},"data":[0,1,5,11,4]},{"label":"mood",
+  "kind":5,"detail":"Mood","sortText":"1mood","textEdit":{"range":{"start":{"line":38,
+  "character":10},"end":{"line":38,"character":14}},"newText":"mood"},"data":[0,1,5,11,3]},
+  {"label":"sound","kind":5,"detail":"bytes","sortText":"1sound",
+  "textEdit":{"range":{"start":{"line":38,"character":10},"end":{"line":38,"character":14}},
+  "newText":"sound"},"data":[0,1,5,11,2]},{"label":"title","kind":5,"detail":"bytes",
+  "sortText":"1title","textEdit":{"range":{"start":{"line":38,"character":10},"end":{"line":38,
+  "character":14}},"newText":"title"},"data":[0,1,5,11,0]}]}}
+
+# The cases of the union that a key holds, and nothing where it holds text.
+> {"id":4,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/table/table.krt"},"position":{"line":38,"character":16}}}
+< {"id":4,"result":{"isIncomplete":false,"items":[{"label":"dark","kind":20,"detail":"Mood",
+  "sortText":"1dark","textEdit":{"range":{"start":{"line":38,"character":16},"end":{"line":38,
+  "character":19}},"newText":"dark"},"data":[0,1,5,11,7]},{"label":"dim","kind":20,"detail":"Mood",
+  "sortText":"1dim","textEdit":{"range":{"start":{"line":38,"character":16},"end":{"line":38,
+  "character":19}},"newText":"dim"},"data":[0,1,5,11,6]},{"label":"warm","kind":20,"detail":"Mood",
+  "sortText":"1warm","textEdit":{"range":{"start":{"line":38,"character":16},"end":{"line":38,
+  "character":19}},"newText":"warm"},"data":[0,1,5,11,5]}]}}
+> {"id":5,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/table/table.krt"},"position":{"line":37,"character":17}}}
+< {"id":5,"result":null}
+
+# What a key means: its field's type and docs, and a case's.
+> {"id":6,"method":"completionItem/resolve","params":{"label":"mood","data":[0,1,5,11,3]}}
+< {"id":6,"result":{"label":"mood","documentation":{"kind":"plaintext",
+  "value":"mood: Mood\n\nHow the candles light the table from this line on."},"data":[0,1,5,11,3]}}
+> {"id":7,"method":"completionItem/resolve","params":{"label":"dim","data":[0,1,5,11,6]}}
+< {"id":7,"result":{"label":"dim","documentation":{"kind":"plaintext","value":"dim"},"data":[0,1,5,
+  11,6]}}
+
+> {"id":8,"method":"shutdown"}
+< {"id":8,"result":null}
+> {"method":"exit"}

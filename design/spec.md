@@ -2702,7 +2702,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    there or elsewhere has it too. It offers at most 256 names (§13.1): of more, those that match
    what is typed. What a name means comes with the one that the editor shows.
 
-   The completions after a speaker's `(`, after `#`, in schemas, in data and in text templates,
+   The completions in schemas, in data and in text templates that Ziggy's server doesn't have,
    find references, rename, symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is

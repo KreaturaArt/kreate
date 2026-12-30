@@ -4,13 +4,11 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
-const core = @import("core");
-const kreate_data = @import("kreate_data");
+const cast = @import("cast.zig");
 const hover_in_data = @import("hover_in_data.zig");
 const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
 const names = @import("names.zig");
-const names_in_data = @import("names_in_data.zig");
 const Block = @import("budget.zig").Block;
 const Page = @import("page.zig").Page;
 
@@ -22,7 +20,6 @@ const Tree = compiler.story_tree.Tree;
 const Type = compiler.story_types.Type;
 const Writer = std.Io.Writer;
 
-const no_node = kreate_data.document.none;
 const none = compiler.story_tree.none;
 const node_tokens = compiler.node_tokens;
 const parser_module = compiler.parser;
@@ -234,31 +231,15 @@ fn write_link(page: *Page, tree: *const Tree, index: u32) Writer.Error!void {
 
 /// The tones that the cast lists for a character (§3.7.2), if the story has one.
 fn write_tones(hovering: *const Hovering, character: u32) Writer.Error!void {
-    const story = hovering.story;
     const page = hovering.page;
-    const tree = &story.linking.tree;
-    const cast = compiler.story_data.find_file(story.files(), "cast.ziggy") orelse return;
-    const read = (names_in_data.read_of(story, cast) orelse return).read;
-    const document = &read.document;
-    const member = for (read.found.list()) |name| {
-        if (name.kind != .character or document.node(name.node).tag != .entry) continue;
-        var buffer: [core.limits.text_value_bytes_max]u8 = undefined;
-        const path = name.path_text(document, &buffer);
-        const target = compiler.story_resolve.find_path(tree, path) orelse continue;
-        if (target.kind == .declaration and target.index == character) {
-            break document.value(name.node);
-        }
-    } else return;
-    const tones = document.find_field(member, "tones");
-    if (tones == no_node or document.node(tones).child_count == 0) return;
+    var tones = cast.tones_of(hovering.story, character) orelse return;
+    if (tones.left_count == 0) return;
     try page.start_words();
     try page.writer().writeAll("Tones: ");
-    var tone = document.node(tones).first_child;
-    for (0..document.node(tones).child_count) |position| {
+    // One turn a tone, and at least one.
+    for (0..tones.left_count) |position| {
         if (position > 0) try page.writer().writeAll(", ");
-        // A tone is a name, so it has no escapes.
-        try page.write_name("{s}", .{std.mem.trim(u8, document.text(tone), "\"")});
-        tone = document.node(tone).next_sibling;
+        try page.write_name("{s}", .{tones.next().?});
     }
     try page.writer().writeByte('.');
 }

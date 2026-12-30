@@ -39,7 +39,8 @@ const story_files = [_][2][]const u8{
         \\
         \\    cue walk again
         \\        needs steps < 3
-        \\        mara: | Here is the road.
+        \\        mara: (dry) | Here is the road.
+        \\        # mood: dim
         \\        steps + 1
         \\        do on_foot ? On
         \\            go fair.stall(offer = 2)
@@ -49,6 +50,40 @@ const story_files = [_][2][]const u8{
         \\
     },
     .{ "empty/notes.krt", "" },
+    .{
+        "cast.ziggy-schema",
+        \\/// kreate: character
+        \\$ = {:}Member
+        \\
+        \\struct Member {
+        \\    portrait: ?bytes,
+        \\    color: ?bytes,
+        \\    voice: ?bytes,
+        \\    tones: []bytes,
+        \\}
+        \\
+    },
+    .{
+        "cast.ziggy",
+        \\{
+        \\    "mara": .{ .tones = ["warm", "dry"] },
+        \\    "fair.jon": .{ .tones = ["hushed"] },
+        \\}
+        \\
+    },
+    .{
+        "tags.ziggy-schema",
+        \\$ = Tags
+        \\
+        \\struct Tags {
+        \\    title: bytes,
+        \\    length_max: int,
+        \\    mood: Mood,
+        \\
+        \\    union Mood { warm, dim }
+        \\}
+        \\
+    },
     .{
         "fair/fair.krt",
         \\character jon
@@ -149,6 +184,21 @@ test "a completion offers what fits, and what leads there" {
         .{ "fair/fair.krt", "{¦offer}", "o", "held offer sell cards jon stall coins " ++
             "fair mara price road false if not true" },
         .{ "fair/fair.krt", "F¦or", "", "-" },
+        // The tones of who speaks, by the cast.
+        .{ "story.krt", "mara: (¦dry", "", "dry warm" },
+        .{ "story.krt", "mara: (¦dry", "w", "dry warm" },
+        .{ "fair/fair.krt", "¦jon: | For", "jon: (", "hushed" },
+        .{ "story.krt", "¦mara: (dry", "fair.jon: (", "hushed" },
+        .{ "story.krt", "¦mara: (dry", "coins: (", "-" },
+        .{ "story.krt", "¦mara: (dry", "nobody: (", "-" },
+        // The keys of a tag, and the cases of the one that holds a union.
+        .{ "story.krt", "#¦ mood", "", "length_max mood title" },
+        .{ "story.krt", "# ¦mood", "ti", "length_max mood title" },
+        .{ "story.krt", "# mood: ¦dim", "", "dim warm" },
+        .{ "story.krt", "# ¦mood", "title: ", "-" },
+        .{ "story.krt", "# ¦mood", "length_max: ", "-" },
+        .{ "story.krt", "# ¦mood", "nothing: ", "-" },
+        .{ "story.krt", "#¦ mood", " mood: dim, ", "-" },
     };
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

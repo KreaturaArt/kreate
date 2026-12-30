@@ -30,6 +30,8 @@ pub const Meaning = union(enum) {
     data_file: u32,
     /// A field or an entry of data, as `story_paths.Cursor` has it.
     value: struct { data_file: u32, type: u32, node: u32, member: u32 },
+    /// A field or a case of the schema `file`, in the listing.
+    member: struct { file: u32, index: u32 },
 };
 
 pub const Candidate = struct {
@@ -122,6 +124,30 @@ pub const Candidates = struct {
             if (current == outer) return true;
             current = folders[current].parent;
             if (current == none) return false;
+        }
+        unreachable;
+    }
+
+    /// What `path` names, seen from the script `file` and the declaration named `scope_name` in
+    /// it, or null if it goes on into data or names nothing.
+    pub fn target_of(
+        candidates: *const Candidates,
+        file: u32,
+        scope_name: ?[]const u8,
+        path: []const u8,
+    ) ?Target {
+        const tree = &candidates.story.linking.tree;
+        var steps: Steps = .init(path);
+        var buffer: [core.limits.text_value_bytes_max]u8 = undefined;
+        const first = tree.find_string(steps.next(&buffer) orelse return null) orelse return null;
+        const scope = candidates.find_scope(file, scope_name);
+        const folder = tree.file_folders[file];
+        var target = story_resolve.find_visible(tree, folder, scope, first) orelse return null;
+        for (0..path.len) |_| {
+            const name = steps.next(&buffer) orelse return target;
+            const namespace = story_resolve.namespace_inside(tree, target) orelse return null;
+            const id = tree.find_string(name) orelse return null;
+            target = tree.find(namespace, id) orelse return null;
         }
         unreachable;
     }
