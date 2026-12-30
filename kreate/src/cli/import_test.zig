@@ -191,7 +191,7 @@ test "kreate import --check: the German that samples/cabin/ is committed with is
     };
     const status = cli.run(&context, &.{ "import", "--check", "../samples/cabin" });
     try testing.expectEqualStrings(
-        \\de: 48 texts, 48 translated, 0 fuzzy, 0 not translated
+        \\de: 52 texts, 52 translated, 0 fuzzy, 0 not translated
         \\
     , out.written());
     try testing.expectEqual(.ok, status);

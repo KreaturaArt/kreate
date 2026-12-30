@@ -207,8 +207,14 @@ test "kreate build: the cabin's German pack is the one kreate.Packs makes in mem
     const written = try temporary.dir.readFileAlloc(io, "cabin.de.kreate", arena, .unlimited);
 
     const catalog = try samples.readFileAlloc(io, "cabin/l10n/de.po", arena, .unlimited);
+    const grammar_path = "l10n/de/grammar.ziggy";
+    const grammar =
+        try samples.readFileAlloc(io, "cabin/" ++ grammar_path, arena, .unlimited);
     const files = try std.mem.concat(arena, kreate.File, &.{
-        &.{.{ .path = "l10n/de.po", .bytes = catalog }},
+        &.{ .{ .path = "l10n/de.po", .bytes = catalog }, .{
+            .path = grammar_path,
+            .bytes = grammar,
+        } },
         try compiler.story_walk.walk(io, arena, samples, "cabin"),
     });
     const linking = try link(arena, files);

@@ -212,3 +212,23 @@ msgstr "„Du bist eine Karte. Karten brennen.“"
 msgctxt "2V9XV"
 msgid "So are you, here. Ask him."
 msgstr "Du hier auch. Frag ihn."
+
+#. fingerprint: 94c2ae37
+msgctxt "data.grammar.moth.akkusativ"
+msgid "Wick"
+msgstr "den Docht"
+
+#. fingerprint: 45e7df5f
+msgctxt "data.grammar.adder.akkusativ"
+msgid "Adder"
+msgstr "die Natter"
+
+#. fingerprint: 56fafec1
+msgctxt "data.grammar.hare.akkusativ"
+msgid "Hare"
+msgstr "den Hasen"
+
+#. fingerprint: f6a323f5
+msgctxt "data.grammar.raven.akkusativ"
+msgid "Raven"
+msgstr "den Raben"

@@ -187,3 +187,30 @@ test "each rule that a language's data file may break is told at its place" {
         \\
     , written.written());
 }
+
+test "§13.1: a language has at most 256 data files" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try linked_of(arena);
+    const entries: [257]Entry = @splat(.{ .path = "l10n/de/table/nouns.ziggy", .bytes = "{}" });
+    for ([_]usize{ 256, 257 }) |count| {
+        var faults: std.ArrayList(kreate_data.Diagnostic) = .empty;
+        const overlays = language_overlays.read(testing.allocator, arena, &.{
+            .linked = linked,
+            .code = "de",
+            .entries = entries[0..count],
+            .under = &.{},
+        }, &faults);
+        if (count == 256) {
+            try testing.expectEqual(256, (try overlays).len);
+            continue;
+        }
+        try testing.expectError(error.OverlayInvalid, overlays);
+        try testing.expectEqualStrings("l10n/de", faults.items[0].path);
+        try testing.expectEqualStrings(
+            "a language has at most 256 data files",
+            faults.items[0].message(),
+        );
+    }
+}

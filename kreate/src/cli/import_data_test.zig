@@ -75,6 +75,8 @@ test "§10.1.7: an export's values come back as the file the game reads" {
     defer folder.deinit();
     try write_story(&folder);
     try export_changed(&folder, "de", "de.po", &.{
+        .{ "(\\\"lantern\\\")}.\"\nmsgstr \"\"", "(\\\"lantern\\\")}.\"\n" ++
+            "msgstr \"Du siehst {the(\\\"lantern\\\")}.\"" },
         .{ "msgid \"the lantern\"\nmsgstr \"\"", "msgid \"the lantern\"\nmsgstr \"die Laterne\"" },
         .{ "msgid \"the bell\"\nmsgstr \"\"", "msgid \"the bell\"\nmsgstr \"die Glocke\"" },
         .{ "msgid \"3\"\nmsgstr \"\"", "msgid \"3\"\nmsgstr \"drei\"" },
@@ -83,8 +85,8 @@ test "§10.1.7: an export's values come back as the file the game reads" {
     try folder.expect_run(&importing, .failed,
         \\wrote l10n/de/nouns.ziggy
         \\wrote l10n/de.po
-        \\2 translations taken, 1 refused
-        \\de: 5 texts, 2 translated, 0 fuzzy, 3 not translated
+        \\3 translations taken, 1 refused
+        \\de: 5 texts, 3 translated, 0 fuzzy, 2 not translated
         \\
     ,
         \\de.po:32: data.nouns.bell.weight: no number, 'true' or 'false'
@@ -99,6 +101,18 @@ test "§10.1.7: an export's values come back as the file the game reads" {
         \\
     , try folder.read("story/l10n/de/nouns.ziggy"));
 
+    // The game prints it, for each language its own.
+    try folder.write("story/tests/fair.krtest",
+        \\start fair
+        \\expect | You see the lantern.
+        \\expect ended
+        \\language de
+        \\start fair
+        \\expect | Du siehst die Laterne.
+        \\
+    );
+    try folder.expect_run(&.{ "test", "story" }, .ok, "kreate: 1 test passed\n", "");
+
     // An export with nothing changed imports to the same bytes, whatever its format.
     const catalog = try folder.read("story/l10n/de.po");
     const overlay = try folder.read("story/l10n/de/nouns.ziggy");
@@ -107,8 +121,8 @@ test "§10.1.7: an export's values come back as the file the game reads" {
     for (names[0..if (reads_xliff) 3 else 2]) |name| {
         try export_changed(&folder, "de", name, &.{});
         try folder.expect_run(&.{ "import", "de", name, "story" }, .ok,
-            \\0 translations taken, 2 as the catalog has it
-            \\de: 5 texts, 2 translated, 0 fuzzy, 3 not translated
+            \\0 translations taken, 3 as the catalog has it
+            \\de: 5 texts, 3 translated, 0 fuzzy, 2 not translated
             \\
         , "");
         try testing.expectEqualStrings(catalog, try folder.read("story/l10n/de.po"));

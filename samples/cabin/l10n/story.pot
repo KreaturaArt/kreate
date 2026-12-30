@@ -443,3 +443,39 @@ msgstr ""
 msgctxt "2V9XV"
 msgid "So are you, here. Ask him."
 msgstr ""
+
+#. grammar › moth · language data
+#. a text
+#. note: Whom or what someone eats, takes or sees.
+#. fingerprint: 94c2ae37
+#: grammar.ziggy
+msgctxt "data.grammar.moth.akkusativ"
+msgid "Wick"
+msgstr ""
+
+#. grammar › adder · language data
+#. a text
+#. note: Whom or what someone eats, takes or sees.
+#. fingerprint: 45e7df5f
+#: grammar.ziggy
+msgctxt "data.grammar.adder.akkusativ"
+msgid "Adder"
+msgstr ""
+
+#. grammar › hare · language data
+#. a text
+#. note: Whom or what someone eats, takes or sees.
+#. fingerprint: 56fafec1
+#: grammar.ziggy
+msgctxt "data.grammar.hare.akkusativ"
+msgid "Hare"
+msgstr ""
+
+#. grammar › raven · language data
+#. a text
+#. note: Whom or what someone eats, takes or sees.
+#. fingerprint: f6a323f5
+#: grammar.ziggy
+msgctxt "data.grammar.raven.akkusativ"
+msgid "Raven"
+msgstr ""

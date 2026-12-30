@@ -1,0 +1,6 @@
+// grammar.ziggy in German: what a line of l10n/de.po gets from `akk`. `kreate import` writes
+// it, so a translator fills in the export and not this file (spec §10.1.7).
+.moth = .{ .akkusativ = "den Docht" },
+.adder = .{ .akkusativ = "die Natter" },
+.hare = .{ .akkusativ = "den Hasen" },
+.raven = .{ .akkusativ = "den Raben" },

@@ -24,6 +24,8 @@ After a change to its text, `kreate lines samples/story` brings both files up to
 tests fail while they are behind. `cabin/` has them too, and is translated to German
 ([l10n/de.po](cabin/l10n/de.po)): `kreate export de samples/cabin -o de.po` gives the file a
 translator works on, and `kreate import de de.po samples/cabin` takes it back (spec §10.3).
+German bends the cards' names: the table `grammar.ziggy` has its forms in
+[l10n/de/grammar.ziggy](cabin/l10n/de/grammar.ziggy), which the import writes too (§10.1.7).
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy

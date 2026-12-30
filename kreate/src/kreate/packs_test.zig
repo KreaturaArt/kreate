@@ -28,9 +28,13 @@ test "the cabin's pack is made from its files' bytes, and every line of it is Ge
 
     const path = "l10n/de.po";
     const catalog = try samples.readFileAlloc(io, "cabin/" ++ path, arena, .unlimited);
-    const all = try std.mem.concat(arena, link_module.File, &.{
-        files, &.{.{ .path = path, .bytes = catalog }},
-    });
+    const grammar_path = "l10n/de/grammar.ziggy";
+    const grammar =
+        try samples.readFileAlloc(io, "cabin/" ++ grammar_path, arena, .unlimited);
+    const all = try std.mem.concat(arena, link_module.File, &.{ files, &.{
+        .{ .path = path, .bytes = catalog },
+        .{ .path = grammar_path, .bytes = grammar },
+    } });
     try packs.init(testing.allocator, arena, all, &linking);
     const pack = try load_pack(arena, linked, try packs.pack_bytes("de"));
     try testing.expectEqual(0, packs.remarks.items.len);
@@ -39,6 +43,7 @@ test "the cabin's pack is made from its files' bytes, and every line of it is Ge
         try testing.expectEqual(has_id, line.language == 0);
     }
     try testing.expect(pack.parts.data_texts.len > 0);
+    try testing.expectEqual(1, pack.parts.overlays.len);
     try testing.expectError(error.LanguageUnknown, packs.pack_bytes("en"));
     try testing.expectError(error.LanguageUnknown, packs.pack_bytes("fr"));
 }

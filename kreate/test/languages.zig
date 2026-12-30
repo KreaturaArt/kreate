@@ -127,7 +127,7 @@ test "§11.3.3: a core plays the cabin in two languages, in the same states" {
     try testing.expectEqual(.en, german.language());
 }
 
-/// The files of the cabin, its catalog among them, as a watcher with `catalogs` gives them.
+/// The files of the cabin, its German among them, as a watcher with `catalogs` gives them.
 fn cabin_files(arena: Allocator) ![]kreate.File {
     const io = testing.io;
     var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
@@ -136,7 +136,8 @@ fn cabin_files(arena: Allocator) ![]kreate.File {
     defer source.close(io);
     const listed = try source.list(io, arena);
     const translations = try source.list_translations(io, arena);
-    try testing.expectEqual(1, translations.len);
+    // `l10n/de.po` and `l10n/de/grammar.ziggy`.
+    try testing.expectEqual(2, translations.len);
     const all = try std.mem.concat(arena, compiler.story_walk.Listed, &.{ listed, translations });
     const files = try arena.alloc(kreate.File, all.len);
     for (files, all) |*file, found| {

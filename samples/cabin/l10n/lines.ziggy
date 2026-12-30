@@ -53,4 +53,9 @@
     .{ .id = "1DAFA", .path = "keeper", .kind = .character, .handle = "Keeper", .state = .ok },
     .{ .id = "5BAMJ", .path = "wick", .kind = .character, .handle = "Wick", .state = .ok },
 ],
-.sources = [],
+.sources = [
+    .{ .path = "grammar.adder", .fingerprint = "45e7df5f" },
+    .{ .path = "grammar.hare", .fingerprint = "56fafec1" },
+    .{ .path = "grammar.moth", .fingerprint = "94c2ae37" },
+    .{ .path = "grammar.raven", .fingerprint = "f6a323f5" },
+],

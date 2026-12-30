@@ -1,5 +1,5 @@
-// german.krtest: Wick's words and the embers in German (l10n/de.po), and a switch while a
-// menu waits. What the story does is the same as in embers.krtest: a language changes only
+// german.krtest: Wick's words and the embers in German (l10n/de.po), a card's name in the case
+// that a German line needs (l10n/de/grammar.ziggy), and a switch while a menu waits. What the story does is the same as in embers.krtest: a language changes only
 // what is printed.
 
 language de
@@ -37,3 +37,16 @@ expect | Du hast jetzt 3 Hasen.
 expect options: "Weitergehen"
 pick "Weitergehen"
 expect ended
+
+// Deep into an attempt the strangers eat a card: whom, in German's accusative. English has one
+// form of a name.
+set table.embers_rests = 9
+send happen(.reached_embers)
+expect | Drei Fremde sitzen um die Glut. Sie beäugen deine Karten.
+expect | Sie sind am Verhungern.
+pick 1
+expect wait choose_card(.warm)
+set chosen = .raven
+resume
+expect | Die Fremden essen den Raben. Nur die Knochen bleiben übrig.
+expect call lose_card(.raven)
