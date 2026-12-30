@@ -54,6 +54,12 @@ pub fn step_toward(document: *const Document, at: u32, target: u32) ?Step {
 /// The value of `into` where `from` has `target`: by the same fields, keys and places. Null
 /// if `into` has no such path, or another kind of value there.
 pub fn find_same(from: *const Document, target: u32, into: *const Document) ?u32 {
+    const found = find_place(from, target, into) orelse return null;
+    return if (into.node(found).tag == from.node(target).tag) found else null;
+}
+
+/// The same, of whatever kind the value there is.
+pub fn find_place(from: *const Document, target: u32, into: *const Document) ?u32 {
     assert(target < from.nodes.len);
     var at: u32 = Document.root;
     var found: u32 = Document.root;
@@ -76,7 +82,7 @@ pub fn find_same(from: *const Document, target: u32, into: *const Document) ?u32
         at = step.value;
     }
     assert(at == target);
-    return if (into.node(found).tag == from.node(target).tag) found else null;
+    return found;
 }
 
 /// The `index`th element of the array at `node`, or null: when it is shorter, or no array.

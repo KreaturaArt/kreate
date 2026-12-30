@@ -2,7 +2,8 @@
 //! into memory of its own and checked against the file's schema and against the linked story,
 //! which it can't change. Its items and paths for the host must be the story's; a map marked
 //! `kreate: enum NAME` keeps its keys, in any order; and a map whose shipped keys are every
-//! item of an enum still has them all, as the link counted on them (§3.6.2).
+//! item of an enum still has them all, as the link counted on them (§3.6.2). It keeps every
+//! text template as shipped (§3.6.11).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -10,6 +11,7 @@ const limits = @import("core").limits;
 const kreate_data = @import("kreate_data");
 const memory_carver = @import("memory_carver.zig");
 const story_tree = @import("story_tree.zig");
+const text_template = @import("text_template.zig");
 const story_linked = @import("story_linked.zig");
 const story_data = @import("story_data.zig");
 const story_node_paths = @import("story_node_paths.zig");
@@ -121,6 +123,7 @@ pub fn check_document(
         if (map.data_file == data_file) try check.check_keys(map.enum_declaration);
     }
     try check.check_coverage();
+    try check.check_templates();
     return result;
 }
 
@@ -242,7 +245,46 @@ const Check = struct {
             }
         }
     }
+
+    /// Every text template is the shipped one, in the entries that hold one (§3.6.11): its
+    /// translations hang on its text.
+    fn check_templates(check: *const Check) Error!void {
+        const rule = "a replacement keeps every text template as shipped";
+        const document = &check.read.document;
+        const shipped = &check.shipped.document;
+        for (check.read.found.list()) |name| {
+            if (name.kind != .template or !has_place(document, name.node)) continue;
+            const field = check.read.schema.member_name(name.member);
+            const same = story_node_paths.find_place(document, name.node, shipped);
+            var buffers: [2][limits.text_value_bytes_max]u8 = undefined;
+            const before = if (same) |node|
+                text_template.text_at(shipped, node, &buffers[0])
+            else
+                null;
+            if (before == null) {
+                return check.fail(name.node, "'{s}' has none as shipped: " ++ rule, .{field});
+            }
+            const after = text_template.text_at(document, name.node, &buffers[1]).?;
+            if (std.mem.eql(u8, before.?, after)) continue;
+            return check.fail(name.node, "'{s}' differs: " ++ rule, .{field});
+        }
+        for (check.shipped.found.list()) |name| {
+            if (name.kind != .template or !has_place(shipped, name.node)) continue;
+            const same = story_node_paths.find_place(shipped, name.node, document);
+            if (same != null and document.node(same.?).tag != .null) continue;
+            var buffer: [limits.text_value_bytes_max]u8 = undefined;
+            const text = text_template.text_at(shipped, name.node, &buffer).?;
+            const message = "the text template \"{s}\" is gone: " ++ rule;
+            return check.fail(Document.root, message, .{text});
+        }
+    }
 };
+
+/// Whether a path leads to `node`: none leads into a union's payload, so no host renders a
+/// text template there.
+fn has_place(document: *const Document, node: u32) bool {
+    return story_node_paths.find_place(document, node, document) != null;
+}
 
 /// The first item of the enum that is no key of `document`'s map at `map`, or null.
 fn missing_item(

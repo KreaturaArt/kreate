@@ -2215,11 +2215,12 @@ diagnostic can always quote it.
     with its emphasis and style spans and its line breaks, as a printed line has them (§9.1). It
     changes nothing and needs no run, so it may be called at any time, during a step too. A slot
     of the struct that the host doesn't give is null; a slot the struct doesn't have, or a value
-    of another type, is refused (§13.3.11). A whole number fits a `float` slot too. These **texts** of a linked story need no story: in
-    Zig, `kreate.Texts.init(linked)` reads them from the linked story's bytes, so a core shows a
-    card's text in a menu, a test or a server with no story running. `texts.set_language(pack)`
-    takes a language pack (§10.5) at any time, or null for the source language, and a story's
-    own texts, `story.texts()`, follow the story's language (rule 8).
+    of another type, is refused (§13.3.11). A whole number fits a `float` slot too. These
+    **texts** of a linked story need no story: in Zig, `kreate.Texts.init(linked)` reads them
+    from the linked story's bytes, so a core shows a card's text in a menu, a test or a server
+    with no story running. `texts.set_language(pack)` takes a language pack (§10.5) at any time,
+    or null for the source language, and a story's own texts, `story.texts()`, follow the
+    story's language (rule 8) and its replacements (rule 9).
     `texts.render(path, slots, &rendered)` writes into a `kreate.Rendered` the caller holds, at
     most 1024 bytes of text with its spans and breaks, and allocates nothing. Texts read the
     linked story they were made from: after a reload (§11.3.7) the host makes them again.

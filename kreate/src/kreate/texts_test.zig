@@ -6,6 +6,7 @@ const std = @import("std");
 const testing = std.testing;
 const compiler = @import("compiler");
 const runtime = @import("runtime");
+const kreate_data = @import("kreate_data");
 const kreate_testing = @import("testing.zig");
 const story_module = @import("story.zig");
 const texts_module = @import("texts.zig");
@@ -351,4 +352,56 @@ fn check_slots(_: void, smith: *testing.Smith) anyerror!void {
 
 test "fuzz: any slots give a text or an error" {
     try testing.fuzz({}, check_slots, .{});
+}
+
+test "§3.6.9: a replacement keeps every template, and a story's texts read its other fields" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try link_with(arena, "Summon {summons.name}.", "");
+    const story = try kreate_testing.story_of(arena, linked, .unbound);
+    const fox = "\"fox\": .{ .name = \"Fox\", .friend = .owl";
+    const owl = "\"owl\": .{ .friend = .fox, .name = \"Uhu\"";
+    const rules = ", .rules = \"Summon {summons.name}.\"";
+    const rule = ": a replacement keeps every text template as shipped";
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ "{" ++ owl ++ rules ++ "}, " ++ fox ++ "} }", "" },
+        .{ "{" ++ owl ++ "}, " ++ fox ++ "} }", "1:1: the text template \"Summon " ++
+            "{summons.name}.\" is gone" ++ rule },
+        .{ "{" ++ owl ++ ", .rules = null}, " ++ fox ++ "} }", "1:1: the text template " ++
+            "\"Summon {summons.name}.\" is gone" ++ rule },
+        .{ "{" ++ owl ++ ", .rules = \"Summon.\"}, " ++ fox ++ "} }", "1:52: 'rules' " ++
+            "differs" ++ rule },
+        .{ "{" ++ owl ++ rules ++ "}, " ++ fox ++ ", .rules = \"\"} }", "1:129: 'rules' " ++
+            "has none as shipped" ++ rule },
+    };
+    for (cases) |case| {
+        const document, const expected = case;
+        const size = Story.data_memory_bytes(document.len);
+        const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+        const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+        var diagnostic: kreate_data.Diagnostic = .{};
+        var message: []const u8 = "";
+        _ = story.set_data("cards", document, memory, &diagnostic, &.{}) catch |failure| {
+            try testing.expectEqual(error.DataInvalid, failure);
+            message = try std.fmt.allocPrint(arena, "{d}:{d}: {s}", .{
+                diagnostic.line, diagnostic.column, diagnostic.message(),
+            });
+        };
+        try testing.expectEqualStrings(expected, message);
+    }
+    const path = "cards.owl.rules";
+    const own = story.texts();
+    try testing.expectEqualStrings("Summon Uhu.", try outcome(arena, &own, path, &all_slots));
+    const shipped: Texts = .init(linked);
+    try testing.expectEqualStrings("Summon Owl.", try outcome(arena, &shipped, path, &all_slots));
+
+    // After a reload the host makes them again.
+    const changed = try link_with(arena, "Call {summons.name}.", "");
+    _ = try story.clear_data("cards", &.{});
+    const size = try story.reload_memory_bytes(changed);
+    const alignment = comptime std.mem.Alignment.fromByteUnits(story_module.alignment_max);
+    _ = try story.reload(changed, try arena.alignedAlloc(u8, alignment, @intCast(size)), &.{});
+    const again = story.texts();
+    try testing.expectEqualStrings("Call Owl.", try outcome(arena, &again, path, &all_slots));
 }
