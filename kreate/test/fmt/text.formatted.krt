@@ -1,0 +1,13 @@
+area hall
+    cue one
+        | No space.
+        | Three   spaces,  and two inside.
+        | Glue \
+        | Glue and spaces \
+        |
+        | {  if a :x /  y }{a+1}
+        do ? Go  {  a }
+            # key:  a
+            /// Note  // text
+    end cue
+end area

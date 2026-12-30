@@ -1,0 +1,63 @@
+character wren
+    | Wren
+    # face: sharp
+    /// Quick.
+    actor "Wren"
+    var trust = 0
+    on near: crowd
+    cue aside side again
+        /// A header's note.
+        wren: | Mind the scale.
+        # sfx: scale
+    end cue
+end character
+extern routine shake(amount: float)
+/// The game shakes the camera.
+extern routine show(name: text) @wait
+/// The game shows it.
+    @print(name)
+end routine
+extern function gold = 3
+function word(n)
+    if n == 0: | none
+    /// Zero.
+    else if n == 1: | one
+    else: | {n}
+end function
+routine pay(n)
+    if n > 1: gold = gold - n
+        also: | Paid.
+        # sfx: coins
+        also: finish
+    else if n == 1: | One coin.
+    # sfx: coin
+    else: | Nothing.
+    @stopping: | First.
+    else: wren: | Second.
+    else: | Third.
+end routine
+area crowd bark
+    cue call again
+        | Which one?
+        ask
+            do fish once ? The fish
+                # icon: fish
+                needs gold > 1
+                wants gold > 2
+                else: wren: | Not with that purse.
+                    also: gold = 0
+                | Fish.
+                ask
+                    say ? Two
+                        | Two.
+                    do ? One
+                end ask
+            do ? Nothing
+        end ask
+        do ? Leave
+            go crowd
+        do
+            | You waited.
+        with wren.aside
+    end cue
+end area

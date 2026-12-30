@@ -1,0 +1,38 @@
+enum Room:
+.kitchen,
+.stairs, .lamp_room
+,.gallery
+var rooms = [
+.kitchen,
+.stairs
+]
+var sum = 1 +
+2
+- 3
+var no = not
+sum == 2
+on enter(gate)
+: hall or
+yard
+
+area hall
+cue
+one
+if sum == 1 and
+known has .kitchen or known
+lacks .stairs:
+learn(.kitchen,
+
+.stairs)
+also:
+
+go yard
+if sum == 2:
+| Two.
+wren: (dry)
+| Well?
+do
+? Go
+end
+cue
+end area

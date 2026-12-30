@@ -13,7 +13,7 @@ const limits = core.limits;
 const none = ast.none;
 
 /// The longest source the tests parse: the samples, the resilience corpus, the fuzz inputs.
-pub const source_bytes_max = 16 * 1024;
+pub const source_bytes_max = 32 * 1024;
 const lengths_max = parser_module.BufferLengths.of(source_bytes_max);
 
 pub const Storage = struct {

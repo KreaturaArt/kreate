@@ -13,6 +13,7 @@ pub const text_template = @import("text_template.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
 pub const diagnostics = @import("diagnostics.zig");
+pub const format = @import("format.zig");
 pub const unit = @import("unit.zig");
 pub const unit_image = @import("unit_image.zig");
 pub const unit_dump = @import("unit_dump.zig");
@@ -98,6 +99,7 @@ test {
     _ = @import("parser_buffers_test.zig");
     _ = diagnostics;
     _ = @import("diagnostics_test.zig");
+    _ = @import("format_test.zig");
     _ = @import("sample_testing.zig");
     _ = @import("unit_strings.zig");
     _ = @import("unit.zig");

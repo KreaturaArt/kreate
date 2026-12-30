@@ -1,0 +1,23 @@
+# title: Lines
+/// A note of the story.
+var a = 1
+var b = 2
+enum Room: .kitchen, .stairs
+function f(n) = | {n} rooms
+/// How many.
+area hall
+    var c = 0
+    cue one
+        needs a == 1
+        needs b == 2
+        | One.
+        # tag:x
+        /// A note.
+        | Two. |Not a third: it is text.
+        a + 1
+        b - 1
+        do ? Go
+            | Gone.
+            finish
+    end cue
+end area

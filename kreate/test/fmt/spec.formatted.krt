@@ -1,0 +1,17 @@
+area booth
+    var price = 3 // coins
+    var open = true
+
+    cue greet once
+        mara: (warm) | Good evening.
+        ask
+            do ? Buy a ticket
+                needs coins >= price and open
+                // The core plays the sound.
+                play_sound("bell")
+                coins - price
+
+            do ? Walk on
+        end ask
+    end cue
+end area

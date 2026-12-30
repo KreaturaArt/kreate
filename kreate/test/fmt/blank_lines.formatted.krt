@@ -1,0 +1,19 @@
+var a = 1
+
+var b = 2
+area hall
+    var c = 3
+
+    cue one
+        | One.
+
+        | Two.
+
+        ask
+            do ? First
+
+            do ? Second
+                | Second.
+        end ask
+    end cue
+end area

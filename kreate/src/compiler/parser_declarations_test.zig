@@ -577,7 +577,7 @@ test "fuzz: any file parses, or recovers, into a well-formed tree" {
 fn parse_mutated_sample(samples: []const sample_testing.Sample, smith: *testing.Smith) !void {
     assert(samples.len > 0);
     const sample = samples[smith.index(samples.len)].text;
-    var buffer: [16 * 1024]u8 = undefined;
+    var buffer: [testing_support.source_bytes_max]u8 = undefined;
     assert(sample.len + sample_testing.mutations_max <= buffer.len);
     @memcpy(buffer[0..sample.len], sample);
     const length = sample_testing.mutate(smith, &buffer, sample.len);

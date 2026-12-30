@@ -246,9 +246,9 @@ meant. A file with a syntax error isn't formatted.
 2. **Depth.** A line is indented by 4 spaces for each block it is in, the area of a cue among
    them; no tabs. An option's rows are one level deeper than its header, and the header
    (`do`, `say`) stands at the level of the rows of its cue or `ask`. An `else` stands under its
-   `if` or its built-in, and an `also:` one level deeper. A TAG or a NOTE stands under the
-   line it belongs to, and under a header's first row, but for an extern routine's NOTE, which stands
-   under the `extern`.
+   `if` or its built-in, and an `also:` one level deeper. A TAG or a NOTE stands at the level of the
+   line it belongs to; that of a header, a cue's or an option's, at the level of its rows, but an
+   extern routine's NOTE at that of its `extern`.
 3. **Spaces.** One space stands around `=` and each binary operator and word, after a comma and a
    colon, and after the sigil of a line token. None stands before a comma or a colon, inside
    `( )` and `[ ]`, between a name and its `(`, or after a `-` that has no left side.

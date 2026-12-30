@@ -1,0 +1,35 @@
+//The file.
+
+
+// Another.
+
+var a = 1    // Trailing.
+var b = 2//Close.
+//// Four slashes.
+area hall // The hall.
+
+  // The first cue.
+cue one
+// Before the row.
+| One.  // This is text.
+a + 1   // Up.
+      // Before the option.
+do ? Go // Text too.
+// In the option.
+b - 1
+
+// The option's last.
+do ? Stay
+// The cue's last.
+
+end cue // One.
+// The area's last.
+end area // Hall.
+
+enum Room: .kitchen, // Cold.
+// Steep.
+.stairs, //Dark.
+
+.gallery
+
+// The end.   
