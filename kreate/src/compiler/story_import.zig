@@ -6,6 +6,10 @@
 //! The caller gives one block of memory of `memory_bytes(entries)` bytes, sized from the
 //! files' sizes, and nothing is allocated. The entries' paths and bytes must outlive the
 //! import.
+//!
+//! A tool that imports a story again and again (kreate's language server) keeps each script's
+//! image (`import_script`) and imports the story from them (`import_kept`): only the scripts
+//! that changed are read, and what comes of it is the same.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -22,6 +26,9 @@ const Entry = story_files.Entry;
 const File = story_files.File;
 const Sink = story_diagnostics.Sink;
 const Unit = unit_module.Unit;
+
+/// A script's image, aligned as `unit_image.view_trusted` wants it.
+pub const Image = []align(unit_image.section_alignment) const u8;
 
 comptime {
     assert(memory_carver.alignment_max == unit_image.section_alignment);
@@ -58,26 +65,32 @@ pub const Imported = struct {
     }
 };
 
-/// How long each buffer of an import is, from its entries' sizes. A file too long for a
-/// story builds no unit, so it needs none.
+/// How long each buffer of an import is, from its entries' sizes and the images kept of them.
+/// A file too long for a story builds no unit, so it needs none.
 const Lengths = struct {
     entries: u32,
     scripts: u32,
     script_bytes_max: u32,
     image_bytes: u64,
 
-    fn of(entries: []const Entry) Lengths {
+    fn of(entries: []const Entry, kept: []const ?Image) Lengths {
+        assert(kept.len == 0 or kept.len == entries.len);
         var lengths: Lengths = .{
             .entries = @intCast(entries.len),
             .scripts = 0,
             .script_bytes_max = 0,
             .image_bytes = 0,
         };
-        for (entries) |entry| {
+        for (entries, 0..) |entry, index| {
             if (story_files.kind_of(entry.path) != .script) continue;
             if (entry.bytes.len > limits.file_bytes_max) continue;
             const bytes: u32 = @intCast(entry.bytes.len);
             lengths.scripts += 1;
+            if (kept.len > 0) if (kept[index]) |image| {
+                assert(image.len % unit_image.section_alignment == 0);
+                lengths.image_bytes += image.len;
+                continue;
+            };
             lengths.script_bytes_max = @max(lengths.script_bytes_max, bytes);
             lengths.image_bytes += unit_image.image_bytes_max(bytes);
         }
@@ -109,7 +122,7 @@ const Buffers = struct {
 
 /// The bytes of memory `import` needs for `entries`.
 pub fn memory_bytes(entries: []const Entry) u64 {
-    const lengths: Lengths = .of(entries);
+    const lengths: Lengths = .of(entries, &.{});
     var carver: Carver = .counting_only;
     _ = Buffers.carve(&carver, lengths);
     _ = unit_build.Buffers.carve(&carver, .of(lengths.script_bytes_max));
@@ -117,13 +130,76 @@ pub fn memory_bytes(entries: []const Entry) u64 {
     return carver.used;
 }
 
+/// The bytes of memory `import_kept` needs beside those to build a script in.
+pub fn memory_bytes_kept(entries: []const Entry, kept: []const ?Image) u64 {
+    assert(kept.len == entries.len);
+    var carver: Carver = .counting_only;
+    _ = Buffers.carve(&carver, .of(entries, kept));
+    return carver.used;
+}
+
+/// The bytes of memory it takes to build the unit of a script of `script_bytes`, or a shorter
+/// one.
+pub fn build_memory_bytes(script_bytes: u32) u64 {
+    assert(script_bytes <= limits.file_bytes_max);
+    var carver: Carver = .counting_only;
+    _ = unit_build.Buffers.carve(&carver, .of(script_bytes));
+    return carver.used;
+}
+
 /// The story of `entries`, imported into `memory`, which is `memory_bytes(entries)` long.
 pub fn import(entries: []const Entry, memory: []align(memory_carver.alignment_max) u8) Imported {
     assert(memory.len >= memory_bytes(entries));
-    const lengths: Lengths = .of(entries);
+    var carver: Carver = .init(memory);
+    const buffers: Buffers = .carve(&carver, .of(entries, &.{}));
+    return import_into(entries, &.{}, buffers, carver.rest());
+}
+
+/// As `import`, but a script that has its image in `kept`, beside its entry, isn't built
+/// again: the image is one that `import_script` gave for the same path, bytes and story
+/// shape. The others are built in `build_memory`, `build_memory_bytes` long for the longest,
+/// which nothing of the result lives in.
+pub fn import_kept(
+    entries: []const Entry,
+    kept: []const ?Image,
+    memory: []align(memory_carver.alignment_max) u8,
+    build_memory: []align(memory_carver.alignment_max) u8,
+) Imported {
+    assert(memory.len >= memory_bytes_kept(entries, kept));
+    const lengths: Lengths = .of(entries, kept);
+    assert(build_memory.len >= build_memory_bytes(lengths.script_bytes_max));
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, lengths);
-    const build_memory = carver.rest();
+    return import_into(entries, kept, buffers, .init(build_memory));
+}
+
+/// The unit's image of one script of a story, written to `image_memory`,
+/// `unit_image.image_bytes_max` long for it; or null, with its diagnostics in `sink`. What is
+/// wrong with a file's size or path the story says, when it is imported.
+pub fn import_script(
+    entry: Entry,
+    shape: story_files.Shape,
+    sink: *Sink,
+    build_memory: []align(memory_carver.alignment_max) u8,
+    image_memory: []align(memory_carver.alignment_max) u8,
+) ?Image {
+    assert(story_files.kind_of(entry.path) == .script);
+    if (entry.bytes.len > limits.file_bytes_max) return null;
+    if (entry.path.len > unit_module.path_bytes_max) return null;
+    assert(build_memory.len >= build_memory_bytes(@intCast(entry.bytes.len)));
+    assert(image_memory.len >= unit_image.image_bytes_max(@intCast(entry.bytes.len)));
+    const file: File = .{ .path = entry.path, .bytes = entry.bytes, .kind = .script };
+    const images: Images = .{ .bytes = image_memory, .used = 0 };
+    const image = add_unit(sink, shape, file, .init(build_memory), images) orelse return null;
+    return @alignCast(image_memory[0..@intCast(image.end)]);
+}
+
+fn import_into(
+    entries: []const Entry,
+    kept: []const ?Image,
+    buffers: Buffers,
+    build_memory: Carver,
+) Imported {
     var imported: Imported = .{
         .listing = undefined,
         .units = &.{},
@@ -137,13 +213,12 @@ pub fn import(entries: []const Entry, memory: []align(memory_carver.alignment_ma
         if (file.kind != .script) continue;
         if (file.bytes.len > limits.file_bytes_max) continue;
         if (file.path.len > unit_module.path_bytes_max) continue;
-        var build_carver = build_memory;
-        const unit_lengths: unit_build.Lengths = .of(@intCast(file.bytes.len));
-        const unit_buffers: unit_build.Buffers = .carve(&build_carver, unit_lengths);
-        const image = add_unit(&imported.sink, imported.listing.shape, file, unit_buffers, .{
-            .bytes = buffers.images,
-            .used = images_used,
-        }) orelse continue;
+        const images: Images = .{ .bytes = buffers.images, .used = images_used };
+        const shape = imported.listing.shape;
+        const image = if (kept_image(entries, kept, file.path)) |found|
+            images.add(found)
+        else
+            add_unit(&imported.sink, shape, file, build_memory, images) orelse continue;
         buffers.units[units_count] = .{
             .file = @intCast(index),
             .start = image.start,
@@ -157,22 +232,46 @@ pub fn import(entries: []const Entry, memory: []align(memory_carver.alignment_ma
     return imported;
 }
 
+/// The image kept of the file at `path`. The listing has the files in another order than the
+/// entries, which a tool gives in no order.
+fn kept_image(entries: []const Entry, kept: []const ?Image, path: []const u8) ?Image {
+    if (kept.len == 0) return null;
+    assert(kept.len == entries.len);
+    for (entries, kept) |entry, image| {
+        if (entry.path.ptr == path.ptr) return image;
+    }
+    unreachable;
+}
+
+const Range = struct { start: u64, end: u64 };
+
 const Images = struct {
     bytes: []align(unit_image.section_alignment) u8,
     used: u64,
+
+    /// Copies a kept image after those used.
+    fn add(images: Images, image: Image) Range {
+        assert(images.used % unit_image.section_alignment == 0);
+        assert(image.len % unit_image.section_alignment == 0);
+        const end = images.used + image.len;
+        @memcpy(images.bytes[@intCast(images.used)..@intCast(end)], image);
+        return .{ .start = images.used, .end = end };
+    }
 };
 
-/// Builds `file`'s unit and writes its image after the `images` used, or gives its
-/// diagnostics to `sink` and null.
+/// Builds `file`'s unit in `build_memory`, which every file takes from its start, and writes
+/// its image after the `images` used, or gives its diagnostics to `sink` and null.
 fn add_unit(
     sink: *Sink,
     shape: story_files.Shape,
     file: File,
-    buffers: unit_build.Buffers,
+    build_memory: Carver,
     images: Images,
-) ?struct { start: u64, end: u64 } {
+) ?Range {
     assert(file.kind == .script);
     assert(images.used % unit_image.section_alignment == 0);
+    var carver = build_memory;
+    const buffers: unit_build.Buffers = .carve(&carver, .of(@intCast(file.bytes.len)));
     const unit = unit_build.build(file.path, file.bytes, buffers) catch |failure| {
         sink.add(file.path, .too_dense, null, too_dense_message(failure));
         return null;

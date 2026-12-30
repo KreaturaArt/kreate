@@ -9,6 +9,7 @@ const unit_image = @import("unit_image.zig");
 const unit_build_testing = @import("unit_build_testing.zig");
 const unit_testing = @import("unit_testing.zig");
 const memory_carver = @import("memory_carver.zig");
+const story_diagnostics = @import("story_diagnostics.zig");
 const story_files = @import("story_files.zig");
 const story_import = @import("story_import.zig");
 const story_walk = @import("story_walk.zig");
@@ -370,6 +371,71 @@ test "the same files in any order import to the same story" {
     var copy: [1024]u8 = undefined;
     @memcpy(copy[0..first.len], first);
     try testing.expectEqualStrings(copy[0..first.len], try summary(&backward));
+}
+
+/// Imports `entries` with the image kept of each script but the one at `changed`, and checks
+/// that it is what an import of them all gives.
+fn expect_kept_import(
+    arena: std.mem.Allocator,
+    entries: []const Entry,
+    changed: []const u8,
+) !void {
+    const alignment = comptime std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
+    const whole_bytes = story_import.memory_bytes(entries);
+    const whole_memory = try arena.alignedAlloc(u8, alignment, @intCast(whole_bytes));
+    const whole = story_import.import(entries, whole_memory);
+    const kept = try arena.alloc(?story_import.Image, entries.len);
+    const build_bytes = story_import.build_memory_bytes(64 * 1024);
+    const build_memory = try arena.alignedAlloc(u8, alignment, @intCast(build_bytes));
+    const sink_memory = try arena.alignedAlloc(u8, alignment, 1024 * 1024);
+    var sink_carver: memory_carver.Carver = .init(sink_memory);
+    var sink: story_diagnostics.Sink = .init(.carve(&sink_carver));
+    for (kept, entries) |*image, entry| {
+        image.* = null;
+        if (story_files.kind_of(entry.path) != .script) continue;
+        if (std.mem.eql(u8, entry.path, changed)) continue;
+        const image_bytes = unit_image.image_bytes_max(@intCast(entry.bytes.len));
+        const image_memory = try arena.alignedAlloc(u8, alignment, @intCast(image_bytes));
+        const shape = whole.listing.shape;
+        image.* = story_import.import_script(entry, shape, &sink, build_memory, image_memory);
+    }
+    const memory_bytes = story_import.memory_bytes_kept(entries, kept);
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(memory_bytes));
+    // Nothing of what the images were built in is left.
+    @memset(build_memory, 0xff);
+    const imported = story_import.import_kept(entries, kept, memory, build_memory);
+    try testing.expectEqualSlices(story_import.UnitImage, whole.units, imported.units);
+    const used: usize = @intCast(whole.units[whole.units.len - 1].end);
+    try testing.expectEqualSlices(u8, whole.images[0..used], imported.images[0..used]);
+    try testing.expectEqual(whole.sink.total(), imported.sink.total());
+    for (whole.sink.list(), imported.sink.list()) |expected, diagnostic| {
+        try testing.expectEqualStrings(expected.message, diagnostic.message);
+        try testing.expectEqualStrings(expected.path, diagnostic.path);
+        try testing.expectEqual(expected.place, diagnostic.place);
+    }
+}
+
+test "an import from kept images is that of the whole story" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var samples = try std.Io.Dir.cwd().openDir(testing.io, "../samples", .{});
+    defer samples.close(testing.io);
+    for (sample_stories) |sample| {
+        const path, _ = sample;
+        const entries = try story_walk.walk(testing.io, arena_state.allocator(), samples, path);
+        for ([_][]const u8{ "", "story.krt" }) |changed| {
+            var import_arena: std.heap.ArenaAllocator = .init(testing.allocator);
+            defer import_arena.deinit();
+            try expect_kept_import(import_arena.allocator(), entries, changed);
+        }
+    }
+    // A script with errors has no image, and says them again.
+    try expect_kept_import(arena_state.allocator(), &.{
+        .{ .path = "story.krt", .bytes = "var a = 1\n" },
+        .{ .path = "b/b.krt", .bytes = "var = 1\n" },
+        .{ .path = "a.krt", .bytes = "#title: A\n" },
+        .{ .path = "c.krt", .bytes = "var c = 1\n" },
+    }, "c.krt");
 }
 
 test "a script alone in the walk brings only the Ziggy files beside it" {
