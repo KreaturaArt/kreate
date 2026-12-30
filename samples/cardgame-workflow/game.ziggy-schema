@@ -14,7 +14,7 @@ struct Game {
         node_entered: NodeEntered,
         fight_begins: FightBegins,
         card_sacrificed: CardSacrificed,
-        attempt_lost,
+        attempt_lost: AttemptLost,
     }
 
     /// `happen(.node_entered, kind = .rest)`: the player reached a stop.
@@ -37,6 +37,16 @@ struct Game {
         /// kreate: item CardKind
         /// The card spent.
         spent: any,
+    }
+
+    /// `happen(.attempt_lost, miles = 3.5, stops = .fight + .rest)`: the last candle went
+    /// out. The core kept count of the way; the story only says it.
+    struct AttemptLost {
+        /// How far the player came.
+        miles: float,
+        /// kreate: item NodeKind
+        /// The kinds of stop the player reached.
+        stops: []any,
     }
 
     /// kreate: enum

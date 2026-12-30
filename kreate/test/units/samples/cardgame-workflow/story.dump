@@ -1,6 +1,6 @@
 unit "story.krt"
-source 3850 bytes, hash 0xb38cf94ae03b53f9
-strings 32
+source 4140 bytes, hash 0x3c8ec1a52fd33ab4
+strings 39
   0 ""
   1 "story.krt"
   2 "attempts"
@@ -15,25 +15,32 @@ strings 32
   11 "attempt_begins"
   12 "begin"
   13 "attempt_lost"
-  14 "lost"
-  15 "CardKind"
-  16 "plural"
-  17 "grammar"
-  18 "map"
-  19 "title: The Wax Road"
-  20 "author: kreate samples"
-  21 " "
-  22 "The chandler who keeps the table. Patient, amused, a little too fond of the"
-  23 "player's losses. Speaks softly; never wastes a word."
-  24 "leaning"
-  25 "Sit. Three candles, one road."
-  26 " Let's see how far you get."
-  27 "amused"
-  28 "Back again. Attempt number "
-  29 ". The wax remembers you."
-  30 "hushed"
-  31 "The last candle is out. Sit a while. We start again when you're ready."
-positions 48
+  14 "miles"
+  15 "stops"
+  16 "lost"
+  17 "CardKind"
+  18 "plural"
+  19 "grammar"
+  20 "map"
+  21 "fight"
+  22 "title: The Wax Road"
+  23 "author: kreate samples"
+  24 " "
+  25 "The chandler who keeps the table. Patient, amused, a little too fond of the"
+  26 "player's losses. Speaks softly; never wastes a word."
+  27 "leaning"
+  28 "Sit. Three candles, one road."
+  29 " Let's see how far you get."
+  30 "amused"
+  31 "Back again. Attempt number "
+  32 ". The wax remembers you."
+  33 "hushed"
+  34 "The last candle is out. Sit a while. We start again when you're ready."
+  35 "Hollis writes in his ledger: "
+  36 "mile"
+  37 ", "
+  38 "."
+positions 55
   0 36:5 @2204
   1 41:10 @2481
   2 41:21 @2492
@@ -49,41 +56,48 @@ positions 48
   12 62:5 @3313
   13 73:4 @3667
   14 75:6 @3709
-  15 77:5 @3727
-  16 41:27 @2498
-  17 41:46 @2517
-  18 41:61 @2532
-  19 41:64 @2535
-  20 46:27 @2838
-  21 46:47 @2858
-  22 46:56 @2867
-  23 47:20 @2906
-  24 47:40 @2926
-  25 47:49 @2935
-  26 58:11 @3254
-  27 58:29 @3272
-  28 58:4 @3247
-  29 63:12 @3336
-  30 64:5 @3345
-  31 65:8 @3365
-  32 65:23 @3380
-  33 66:11 @3480
-  34 66:58 @3527
-  35 73:11 @3674
-  36 73:27 @3690
-  37 73:4 @3667
-  38 78:5 @3742
-  39 31:1 @2001
-  40 31:1 @2001
-  41 32:1 @2023
-  42 32:1 @2023
-  43 41:43 @2514
-  44 50:5 @2970
-  45 65:41 @3398
-  46 66:28 @3497
-  47 78:22 @3759
+  15 76:9 @3730
+  16 77:9 @3750
+  17 81:5 @3933
+  18 41:27 @2498
+  19 41:46 @2517
+  20 41:61 @2532
+  21 41:64 @2535
+  22 46:27 @2838
+  23 46:47 @2858
+  24 46:56 @2867
+  25 47:20 @2906
+  26 47:40 @2926
+  27 47:49 @2935
+  28 58:11 @3254
+  29 58:29 @3272
+  30 58:4 @3247
+  31 63:12 @3336
+  32 64:5 @3345
+  33 65:8 @3365
+  34 65:23 @3380
+  35 66:11 @3480
+  36 66:58 @3527
+  37 73:11 @3674
+  38 73:27 @3690
+  39 73:4 @3667
+  40 77:18 @3759
+  41 82:5 @3948
+  42 83:37 @4074
+  43 83:53 @4090
+  44 83:77 @4114
+  45 31:1 @2001
+  46 31:1 @2001
+  47 32:1 @2023
+  48 32:1 @2023
+  49 41:43 @2514
+  50 50:5 @2970
+  51 65:41 @3398
+  52 66:28 @3497
+  53 82:22 @3965
+  54 83:5 @4042
 diagnostics 0, 0 dropped
-declarations 16
+declarations 18
   0 variable "attempts" in folder at 36:5
   1 function "card_count" in folder at 41:10
   2 parameter "kind" in 1 at 41:21
@@ -99,8 +113,10 @@ declarations 16
   12 cue "begin" in 11 at 62:5
   13 answer "happen" in folder at 73:4
   14 area "attempt_lost" in folder at 75:6
-  15 cue "lost" in 14 at 77:5
-references 23
+  15 variable "miles" in 14 at 76:9
+  16 variable "stops" in 14 at 77:9
+  17 cue "lost" in 14 at 81:5
+references 27
   0 parameter_type "CardKind" from 1, of 2 at 41:27
   1 value "n" from 1 at 41:46
   2 value "n" from 1 at 41:61
@@ -123,9 +139,15 @@ references 23
   19 item "attempt_lost" from folder at 73:11
   20 answer_area "attempt_lost" from folder at 73:27
   21 event "happen" from folder at 73:4
-  22 speaker "hollis" from 14 at 78:5
-variables 1
+  22 item "fight" from 14 at 77:18
+  23 speaker "hollis" from 14 at 82:5
+  24 value "miles" from 14 at 83:37
+  25 value "miles" from 14 at 83:53
+  26 value "stops" from 14 at 83:77
+variables 3
   0 decl 0 "attempts" value code 0+1
+  1 decl 15 "miles" value code 30+1
+  2 decl 16 "stops" value code 31+2
 enums 0
 items 0
 functions 3
@@ -136,14 +158,14 @@ arms 0
 routines 0
 cues 2
   0 decl 12 "begin" again conditions 0+0 offers 0+0 rows code 17+13
-  1 decl 15 "lost" again conditions 0+0 offers 0+0 rows code 30+1
+  1 decl 17 "lost" again conditions 0+0 offers 0+0 rows code 36+2
 options 0
 asks 0
 offers 0
 conditions 0
 areas 2
   0 decl 11 "attempt_begins" variables 0+0 cues 0+1
-  1 decl 14 "attempt_lost" variables 0+0 cues 1+1
+  1 decl 14 "attempt_lost" variables 1+2 cues 1+1
 characters 1
   0 decl 8 "hollis" actor 0 variables 0+0 answers 0+0 cues 0+0 name message 3
 actors 1
@@ -158,15 +180,16 @@ story tags 2
   0 at 31:1 text message 0
   1 at 32:1 text message 1
 story notes 0
-messages 7
+messages 8
   0 tag at 31:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 32:1 pieces 1+1 tags 0+0 notes 0+0
   2 text at 41:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
   3 text at 50:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 8 "hollis"
   4 text at 65:41 speaker 16 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 12 "begin"
   5 text at 66:28 speaker 17 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 12 "begin"
-  6 text at 78:22 speaker 22 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 15 "lost"
-message pieces 17
+  6 text at 82:22 speaker 23 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 17 "lost"
+  7 text at 83:5 pieces 17+13 tags 0+0 notes 0+0 owner decl 17 "lost"
+message pieces 30
   0 text "title: The Wax Road"
   1 text "author: kreate samples"
   2 value code 1+1
@@ -184,11 +207,24 @@ message pieces 17
   14 close
   15 text ". The wax remembers you."
   16 text "The last candle is out. Sit a while. We start again when you're ready."
+  17 text "Hollis writes in his ledger: "
+  18 value code 33+1
+  19 close
+  20 text " "
+  21 form_builtin @plural 1 code 34+1
+  22 text "mile"
+  23 separator
+  24 text "miles"
+  25 close
+  26 text ", "
+  27 value code 35+1
+  28 close
+  29 text "."
 notes 2
   0 "The chandler who keeps the table. Patient, amused, a little too fond of the"
   1 "player's losses. Speaks softly; never wastes a word."
 variation sites 0
-code 31
+code 38
   0 integer 0
   1 load 1 n
   2 load 2 n
@@ -219,4 +255,11 @@ code 31
   27 say 4
   28 jump to 30
   29 say 5
-  30 say 6
+  30 decimal 0
+  31 load 22 fight
+  32 set 1
+  33 load 24 miles
+  34 load 25 miles
+  35 load 26 stops
+  36 say 6
+  37 say 7

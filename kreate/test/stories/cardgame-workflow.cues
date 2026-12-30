@@ -21,7 +21,7 @@ area map.campfire at map/map.krt:87:6
 area attempt_begins at story.krt:60:6
   cue begin again at story.krt:62:5
 area attempt_lost at story.krt:75:6
-  cue lost again at story.krt:77:5
+  cue lost again at story.krt:81:5
 area table.fight_begins at table/table.krt:15:6
   cue deal again at table/table.krt:18:5
 area bark table.sacrifice at table/table.krt:32:6

@@ -25,6 +25,13 @@ msgctxt "ARG3J"
 msgid "The last candle is out. Sit a while. We start again when you're ready."
 msgstr "Die letzte Kerze ist aus. Bleib noch sitzen. Wir fangen neu an, wenn du so weit bist."
 
+#. fingerprint: 36d9223b
+msgctxt "KC1HG"
+msgid "Hollis writes in his ledger: {miles} mile, {stops}."
+msgid_plural "Hollis writes in his ledger: {miles} miles, {stops}."
+msgstr[0] "Hollis schreibt in sein Buch: {miles} Meile, {stops}."
+msgstr[1] "Hollis schreibt in sein Buch: {miles} Meilen, {stops}."
+
 msgctxt "HQRE1"
 msgid "{n} {@plural_of(n, kind.plural)}"
 msgstr "{n} {@plural_of(n, kind.plural)}"
@@ -237,6 +244,22 @@ msgstr "Das Brett nimmt {accusative(spent)}, ganz leise."
 msgctxt "YWGRE"
 msgid "The board drinks."
 msgstr "Das Brett trinkt."
+
+msgctxt "item.NodeKind.boss"
+msgid "boss"
+msgstr "Endgegner"
+
+msgctxt "item.NodeKind.event"
+msgid "event"
+msgstr "Ereignis"
+
+msgctxt "item.NodeKind.fight"
+msgid "fight"
+msgstr "Kampf"
+
+msgctxt "item.NodeKind.rest"
+msgid "rest"
+msgstr "Rast"
 
 #. fingerprint: 94990d27
 msgctxt "data.grammar.moth.accusative"

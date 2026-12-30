@@ -54,9 +54,10 @@ expect hollis: (leaning) | Blood for the board. Every card you spend pays for a 
 send happen(.card_sacrificed, spent = .moth)
 expect hollis: (dry)
 
-// The attempt is lost; the next begins, and the map is set back.
-send happen(.attempt_lost)
+// The attempt is lost, with what the core counted; the next begins, and the map is set back.
+send happen(.attempt_lost, miles = 3.5, stops = .event + .fight)
 expect hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
+expect | Hollis writes in his ledger: 3.5 miles, fight, event.
 expect ended
 send happen(.attempt_begins)
 expect hollis: (amused) | Back again. Attempt number 2. The wax remembers you.

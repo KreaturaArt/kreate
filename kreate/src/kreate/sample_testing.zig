@@ -59,6 +59,7 @@ pub const Named = struct { name: []const u8, value: Literal };
 
 pub const Literal = union(enum) {
     whole: i32,
+    decimal: f32,
     truth: bool,
     /// An item by its name.
     item: []const u8,
@@ -67,6 +68,7 @@ pub const Literal = union(enum) {
     fn value(literal: Literal, story: *const Story, heap: *Heap) !Value {
         return switch (literal) {
             .whole => |whole| .{ .whole = whole },
+            .decimal => |decimal| .{ .decimal = decimal },
             .truth => |truth| .{ .truth = truth },
             .item => |item| story.item_value(
                 story.find_item(item) orelse return error.TestUnexpectedResult,
@@ -79,6 +81,7 @@ pub const Literal = union(enum) {
     fn write(literal: Literal, writer: *std.Io.Writer) !void {
         switch (literal) {
             .whole => |whole| try writer.print("{d}", .{whole}),
+            .decimal => |decimal| try writer.print("{d}", .{decimal}),
             .truth => |truth| try writer.print("{}", .{truth}),
             .item => |item| try writer.print(".{s}", .{item}),
             .text => |text| try writer.print("\"{s}\"", .{text}),
@@ -333,6 +336,10 @@ fn named_whole(name: []const u8, value: i32) Named {
     return .{ .name = name, .value = .{ .whole = value } };
 }
 
+fn named_decimal(name: []const u8, value: f32) Named {
+    return .{ .name = name, .value = .{ .decimal = value } };
+}
+
 fn named_truth(name: []const u8, value: bool) Named {
     return .{ .name = name, .value = .{ .truth = value } };
 }
@@ -506,7 +513,7 @@ pub const scripts = [_]Script{
         .@"resume",
         event("card_sacrificed", &.{named_item("spent", "owl")}),
         event("card_sacrificed", &.{named_item("spent", "moth")}),
-        event("attempt_lost", &.{}),
+        event("attempt_lost", &.{ named_decimal("miles", 3.5), named_item("stops", "event") }),
         event("attempt_begins", &.{}),
         .{ .level = "map" },
         .{ .start = "map.moth_glade" },

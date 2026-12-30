@@ -36,7 +36,7 @@ msgctxt "2PRD4"
 msgid "Back again. Attempt number {attempts}. The wax remembers you."
 msgstr ""
 
-#. attempt_lost › lost · text 1 of 1
+#. attempt_lost › lost · text 1 of 2
 #. the cue plays again and again
 #. spoken by Hollis (hushed)
 #. note on Hollis: The chandler who keeps the table. Patient, amused, a little too fond of the
@@ -45,6 +45,17 @@ msgstr ""
 msgctxt "ARG3J"
 msgid "The last candle is out. Sit a while. We start again when you're ready."
 msgstr ""
+
+#. attempt_lost › lost · text 2 of 2
+#. the cue plays again and again
+#. one text for each form of @plural(miles)
+#. fingerprint: 36d9223b
+#: story.krt
+msgctxt "KC1HG"
+msgid "Hollis writes in his ledger: {miles} mile, {stops}."
+msgid_plural "Hollis writes in his ledger: {miles} miles, {stops}."
+msgstr[0] ""
+msgstr[1] ""
 
 #. card_count · text 1 of 1
 #: story.krt
@@ -488,6 +499,34 @@ msgstr ""
 #: table/table.krt
 msgctxt "YWGRE"
 msgid "The board drinks."
+msgstr ""
+
+#. an item of NodeKind, as it prints in a text
+#. printed by KC1HG
+#: game.ziggy-schema
+msgctxt "item.NodeKind.boss"
+msgid "boss"
+msgstr ""
+
+#. an item of NodeKind, as it prints in a text
+#. printed by KC1HG
+#: game.ziggy-schema
+msgctxt "item.NodeKind.event"
+msgid "event"
+msgstr ""
+
+#. an item of NodeKind, as it prints in a text
+#. printed by KC1HG
+#: game.ziggy-schema
+msgctxt "item.NodeKind.fight"
+msgid "fight"
+msgstr ""
+
+#. an item of NodeKind, as it prints in a text
+#. printed by KC1HG
+#: game.ziggy-schema
+msgctxt "item.NodeKind.rest"
+msgid "rest"
 msgstr ""
 
 #. grammar › moth · language data

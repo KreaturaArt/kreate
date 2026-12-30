@@ -64,6 +64,16 @@ expect hollis: (dry) | Ein fairer Preis.
 send happen(.card_sacrificed, spent = .stoat)
 expect hollis: (dry) | Das Brett nimmt das Hermelin, ganz leise.
 
+// The core's numbers and stops, as German writes them.
+send happen(.attempt_lost, miles = 3.5, stops = .fight + .rest + .boss)
+expect hollis: (hushed) | Die letzte Kerze ist aus. Bleib noch sitzen. Wir fangen neu an, wenn du so weit bist.
+expect | Hollis schreibt in sein Buch: 3,5 Meilen, Kampf, Rast, Endgegner.
+expect ended
+send happen(.attempt_lost, miles = 1.0, stops = .event)
+expect hollis: (hushed)
+expect | Hollis schreibt in sein Buch: 1 Meile, Ereignis.
+expect ended
+
 // The rules texts under the cards' art, as cards.krtest has them in English.
 expect render cards.moth.rules(draws = 1) | Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.
 expect render cards.stoat.rules(damage = 3) | Fügt der Karte gegenüber 3 Schaden zu.

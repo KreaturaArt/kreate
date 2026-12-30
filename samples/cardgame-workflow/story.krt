@@ -73,9 +73,14 @@ end area
 on happen(.attempt_lost): attempt_lost
 
 area attempt_lost
+    var miles = 0.0
+    var stops = [.fight]
 
+// A decimal and a set of items print as the language writes them: "3,5" in German, and the
+// stops by the names its catalog gives them (spec §9.5, §10.1.5).
 cue lost again
     hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
+    | Hollis writes in his ledger: {miles} {@plural(miles): mile / miles}, {stops}.
 end cue
 
 end area

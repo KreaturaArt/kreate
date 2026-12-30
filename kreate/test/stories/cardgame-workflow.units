@@ -15,11 +15,14 @@ attempt_begins.begin · text 2 of 2 · b7db2994 at story.krt:66:28
     speaker's note player's losses. Speaks softly; never wastes a word.
     unless attempts == 1
     the cue plays again and again
-attempt_lost.lost · text 1 of 1 · 6ea96cb5 at story.krt:78:22
+attempt_lost.lost · text 1 of 2 · 6ea96cb5 at story.krt:82:22
     The last candle is out. Sit a while. We start again when you're ready.
     speaker hollis, Hollis (hushed)
     speaker's note The chandler who keeps the table. Patient, amused, a little too fond of the
     speaker's note player's losses. Speaks softly; never wastes a word.
+    the cue plays again and again
+attempt_lost.lost · text 2 of 2 · 36d9223b at story.krt:83:5
+    Hollis writes in his ledger: {miles} {@plural(miles): mile / miles}, {stops}.
     the cue plays again and again
 card_count · text 1 of 1 · d2c89311 at story.krt:41:43
     {n} {@plural_of(n, kind.plural)}
