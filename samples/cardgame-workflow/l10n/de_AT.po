@@ -1,0 +1,22 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de_AT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "ARG3J"
+msgid "The last candle is out. Sit a while. We start again when you're ready."
+msgstr "Die letzte Kerze ist aus. Bleib noch ein bisserl sitzen. Wir fangen neu an, wenn du so weit bist."
+
+msgctxt "E7H7S"
+msgid "The glowing moth settles on your deck."
+msgstr "Die leuchtende Motte lässt sich auf deinem Stoß nieder."
+
+msgctxt "6N86R"
+msgid "Your deck"
+msgstr "Dein Stoß"

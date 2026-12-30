@@ -141,8 +141,8 @@ fn write_step(story: *kreate.Story, writer: *std.Io.Writer) !void {
     }
 }
 
-/// Plays an area in English and in German, by its first options, and checks the state after
-/// each step. Whether the two printed something else.
+/// Plays an area in English and in another language, by its first options, and checks the state
+/// after each step. Whether the two printed something else.
 fn play_area(arena: Allocator, both: []const *kreate.Story) !bool {
     var differs = false;
     for (0..steps_max) |_| {
@@ -164,35 +164,44 @@ fn play_area(arena: Allocator, both: []const *kreate.Story) !bool {
     return differs;
 }
 
-test "§10.5: every area of the translated samples goes the same way in German" {
+/// Plays every area of `sample` that would start, in English and in `language`, with a core of
+/// its own for each.
+fn play_areas(arena: Allocator, comptime sample: type, language: sample.Language) !void {
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(
+        try kreate.load_memory_bytes(sample.image()),
+    ));
+    const linked = try kreate.load_trusted(sample.image(), memory);
+    // No host: each extern gives its fallback.
+    const Alone = sample.Bound(*u32, struct {});
+    const bytes: usize = @intCast(try Alone.memory_bytes(&linked));
+    var core: u32 = 0;
+    var bounds: [2]Alone = undefined;
+    for (&bounds) |*bound| {
+        try bound.init(&core, &linked, try arena.alignedAlloc(u8, alignment, bytes));
+        bound.story.seed(7);
+    }
+    try bounds[1].set_language(language);
+    const both = [_]*kreate.Story{ &bounds[0].story, &bounds[1].story };
+    var translated_count: u32 = 0;
+    for (std.enums.values(sample.Area)) |area| {
+        const would_play = try bounds[0].would_play(area);
+        try testing.expectEqual(would_play, try bounds[1].would_play(area));
+        if (!would_play) continue;
+        for (&bounds) |*bound| try bound.start(area);
+        translated_count += @intFromBool(try play_area(arena, &both));
+    }
+    try testing.expect(translated_count >= 4);
+}
+
+test "§10.5: every area of the translated samples goes the same way in each language" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     inline for (.{ cabin, stair, cardgame }) |sample| {
-        const memory = try arena.alignedAlloc(u8, alignment, @intCast(
-            try kreate.load_memory_bytes(sample.image()),
-        ));
-        const linked = try kreate.load_trusted(sample.image(), memory);
-        // No host: each extern gives its fallback.
-        const Alone = sample.Bound(*u32, struct {});
-        const bytes: usize = @intCast(try Alone.memory_bytes(&linked));
-        var core: u32 = 0;
-        var bounds: [2]Alone = undefined;
-        for (&bounds) |*bound| {
-            try bound.init(&core, &linked, try arena.alignedAlloc(u8, alignment, bytes));
-            bound.story.seed(7);
+        // The first language is the source's.
+        for (std.enums.values(sample.Language)[1..]) |language| {
+            try play_areas(arena, sample, language);
         }
-        try bounds[1].set_language(.de);
-        const both = [_]*kreate.Story{ &bounds[0].story, &bounds[1].story };
-        var translated_count: u32 = 0;
-        for (std.enums.values(sample.Area)) |area| {
-            const would_play = try bounds[0].would_play(area);
-            try testing.expectEqual(would_play, try bounds[1].would_play(area));
-            if (!would_play) continue;
-            for (&bounds) |*bound| try bound.start(area);
-            translated_count += @intFromBool(try play_area(arena, &both));
-        }
-        try testing.expect(translated_count >= 4);
     }
 }
 

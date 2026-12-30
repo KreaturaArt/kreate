@@ -57,7 +57,7 @@ test "§10.1.7: every card has the forms that a translated line may need, in bot
     const bound = try bound_of(arena, &game);
 
     var words: [64]u64 = undefined;
-    for ([_]cardgame.Language{ .en, .de }) |language| {
+    for (std.enums.values(cardgame.Language)) |language| {
         try bound.set_language(language);
         inline for (comptime std.enums.values(CardKind)) |kind| {
             // A new card without its line in grammar.ziggy, or without its German, stops here.
@@ -88,6 +88,8 @@ test "§18.15: the core shows the game's own strings in the story's language" {
     for ([_]Case{
         .{ .en, "Your deck", "12 gold", "Last candle" },
         .{ .de, "Dein Stapel", "12 Gold", "Letzte Kerze" },
+        // Austria has a word of its own for the deck, and the rest from the German.
+        .{ .de_AT, "Dein Stoß", "12 Gold", "Letzte Kerze" },
     }) |case| {
         const language, const deck, const gold, const candle = case;
         try bound.set_language(language);

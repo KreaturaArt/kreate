@@ -27,24 +27,24 @@ declarations 77
   21 cue 'glade' in 20 at map/map.krt:73:5
   22 area 'campfire' in folder 1 at map/map.krt:87:6
   23 cue 'fire' in 22 at map/map.krt:89:5
-  24 variable 'attempts' in folder 0 at story.krt:37:5
-  25 function 'card_count' in folder 0 at story.krt:42:10
-  26 parameter 'kind' in 25 at story.krt:42:21
-  27 parameter 'n' in 25 at story.krt:42:38
-  28 function 'accusative' in folder 0 at story.krt:47:10
-  29 parameter 'kind' in 28 at story.krt:47:21
-  30 function 'its' in folder 0 at story.krt:48:10
-  31 parameter 'kind' in 30 at story.krt:48:14
-  32 character 'hollis' in folder 0 at story.krt:50:11
-  33 actor 'Hollis' in 32 at story.krt:54:11
-  34 answer 'happen' in folder 0 at story.krt:59:4
-  35 area 'attempt_begins' in folder 0 at story.krt:61:6
-  36 cue 'begin' in 35 at story.krt:63:5
-  37 answer 'happen' in folder 0 at story.krt:74:4
-  38 area 'attempt_lost' in folder 0 at story.krt:76:6
-  39 variable 'miles' in 38 at story.krt:77:9
-  40 variable 'stops' in 38 at story.krt:78:9
-  41 cue 'lost' in 38 at story.krt:82:5
+  24 variable 'attempts' in folder 0 at story.krt:38:5
+  25 function 'card_count' in folder 0 at story.krt:43:10
+  26 parameter 'kind' in 25 at story.krt:43:21
+  27 parameter 'n' in 25 at story.krt:43:38
+  28 function 'accusative' in folder 0 at story.krt:48:10
+  29 parameter 'kind' in 28 at story.krt:48:21
+  30 function 'its' in folder 0 at story.krt:49:10
+  31 parameter 'kind' in 30 at story.krt:49:14
+  32 character 'hollis' in folder 0 at story.krt:51:11
+  33 actor 'Hollis' in 32 at story.krt:55:11
+  34 answer 'happen' in folder 0 at story.krt:60:4
+  35 area 'attempt_begins' in folder 0 at story.krt:62:6
+  36 cue 'begin' in 35 at story.krt:64:5
+  37 answer 'happen' in folder 0 at story.krt:75:4
+  38 area 'attempt_lost' in folder 0 at story.krt:77:6
+  39 variable 'miles' in 38 at story.krt:78:9
+  40 variable 'stops' in 38 at story.krt:79:9
+  41 cue 'lost' in 38 at story.krt:83:5
   42 answer 'happen' in folder 2 at table/table.krt:13:4
   43 area 'fight_begins' in folder 2 at table/table.krt:15:6
   44 variable 'opening' in 43 at table/table.krt:16:9

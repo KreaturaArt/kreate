@@ -1,6 +1,7 @@
-// german.krtest: an attempt in German (l10n/de.po), and the cards' rules texts. What the
-// story does is what cardgame-workflow.krtest checks: a language changes only what is
-// printed. kreate's own tests run it, as `kreate test` does.
+// german.krtest: an attempt in German (l10n/de.po), the end of one in Austrian German
+// (l10n/de_AT.po), and the cards' rules texts. What the story does is what
+// cardgame-workflow.krtest checks: a language changes only what is printed. kreate's own
+// tests run it, as `kreate test` does.
 
 language de
 seed 11
@@ -86,6 +87,14 @@ expect render ui.hud.gold(amount = 1200) | 1200 Gold
 expect render ui.hud.candles(amount = 2, last = false) | 2 Kerzen
 expect render ui.hud.candles(amount = 1, last = true) | Letzte Kerze
 expect render ui.saves.written(player = "Ada", attempt = 2) | Gespeichert. Das Wachs erinnert sich an Ada.
+
+// Austrian German says a few things its own way and has the rest from the German (spec
+// §10.3.3): l10n/de_AT.po holds those lines only.
+language de_AT
+send happen(.attempt_lost, miles = 2.5, stops = .fight)
+expect hollis: (hushed) | Die letzte Kerze ist aus. Bleib noch ein bisserl sitzen. Wir fangen neu an, wenn du so weit bist.
+expect | Hollis schreibt in sein Buch: 2,5 Meilen, Kampf.
+expect ended
 
 // The language may change between two texts.
 language en

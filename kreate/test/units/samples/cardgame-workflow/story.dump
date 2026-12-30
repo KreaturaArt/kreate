@@ -1,5 +1,5 @@
 unit "story.krt"
-source 4220 bytes, hash 0xbd6290003e5f0ed0
+source 4275 bytes, hash 0xc6c2166e6b296071
 strings 39
   0 ""
   1 "story.krt"
@@ -41,109 +41,109 @@ strings 39
   37 ", "
   38 "."
 positions 55
-  0 37:5 @2284
-  1 42:10 @2561
-  2 42:21 @2572
-  3 42:38 @2589
-  4 47:10 @2901
-  5 47:21 @2912
-  6 48:10 @2976
-  7 48:14 @2980
-  8 50:11 @3039
-  9 54:11 @3214
-  10 59:4 @3327
-  11 61:6 @3373
-  12 63:5 @3393
-  13 74:4 @3747
-  14 76:6 @3789
-  15 77:9 @3810
-  16 78:9 @3830
-  17 82:5 @4013
-  18 42:27 @2578
-  19 42:46 @2597
-  20 42:61 @2612
-  21 42:64 @2615
-  22 47:27 @2918
-  23 47:47 @2938
-  24 47:56 @2947
-  25 48:20 @2986
-  26 48:40 @3006
-  27 48:49 @3015
-  28 59:11 @3334
-  29 59:29 @3352
-  30 59:4 @3327
-  31 64:12 @3416
-  32 65:5 @3425
-  33 66:8 @3445
-  34 66:23 @3460
-  35 67:11 @3560
-  36 67:58 @3607
-  37 74:11 @3754
-  38 74:27 @3770
-  39 74:4 @3747
-  40 78:18 @3839
-  41 83:5 @4028
-  42 84:37 @4154
-  43 84:53 @4170
-  44 84:77 @4194
-  45 32:1 @2081
-  46 32:1 @2081
-  47 33:1 @2103
-  48 33:1 @2103
-  49 42:43 @2594
-  50 51:5 @3050
-  51 66:41 @3478
-  52 67:28 @3577
-  53 83:22 @4045
-  54 84:5 @4122
+  0 38:5 @2339
+  1 43:10 @2616
+  2 43:21 @2627
+  3 43:38 @2644
+  4 48:10 @2956
+  5 48:21 @2967
+  6 49:10 @3031
+  7 49:14 @3035
+  8 51:11 @3094
+  9 55:11 @3269
+  10 60:4 @3382
+  11 62:6 @3428
+  12 64:5 @3448
+  13 75:4 @3802
+  14 77:6 @3844
+  15 78:9 @3865
+  16 79:9 @3885
+  17 83:5 @4068
+  18 43:27 @2633
+  19 43:46 @2652
+  20 43:61 @2667
+  21 43:64 @2670
+  22 48:27 @2973
+  23 48:47 @2993
+  24 48:56 @3002
+  25 49:20 @3041
+  26 49:40 @3061
+  27 49:49 @3070
+  28 60:11 @3389
+  29 60:29 @3407
+  30 60:4 @3382
+  31 65:12 @3471
+  32 66:5 @3480
+  33 67:8 @3500
+  34 67:23 @3515
+  35 68:11 @3615
+  36 68:58 @3662
+  37 75:11 @3809
+  38 75:27 @3825
+  39 75:4 @3802
+  40 79:18 @3894
+  41 84:5 @4083
+  42 85:37 @4209
+  43 85:53 @4225
+  44 85:77 @4249
+  45 33:1 @2136
+  46 33:1 @2136
+  47 34:1 @2158
+  48 34:1 @2158
+  49 43:43 @2649
+  50 52:5 @3105
+  51 67:41 @3533
+  52 68:28 @3632
+  53 84:22 @4100
+  54 85:5 @4177
 diagnostics 0, 0 dropped
 declarations 18
-  0 variable "attempts" in folder at 37:5
-  1 function "card_count" in folder at 42:10
-  2 parameter "kind" in 1 at 42:21
-  3 parameter "n" in 1 at 42:38
-  4 function "accusative" in folder at 47:10
-  5 parameter "kind" in 4 at 47:21
-  6 function "its" in folder at 48:10
-  7 parameter "kind" in 6 at 48:14
-  8 character "hollis" in folder at 50:11
-  9 actor "Hollis" in 8 at 54:11
-  10 answer "happen" in folder at 59:4
-  11 area "attempt_begins" in folder at 61:6
-  12 cue "begin" in 11 at 63:5
-  13 answer "happen" in folder at 74:4
-  14 area "attempt_lost" in folder at 76:6
-  15 variable "miles" in 14 at 77:9
-  16 variable "stops" in 14 at 78:9
-  17 cue "lost" in 14 at 82:5
+  0 variable "attempts" in folder at 38:5
+  1 function "card_count" in folder at 43:10
+  2 parameter "kind" in 1 at 43:21
+  3 parameter "n" in 1 at 43:38
+  4 function "accusative" in folder at 48:10
+  5 parameter "kind" in 4 at 48:21
+  6 function "its" in folder at 49:10
+  7 parameter "kind" in 6 at 49:14
+  8 character "hollis" in folder at 51:11
+  9 actor "Hollis" in 8 at 55:11
+  10 answer "happen" in folder at 60:4
+  11 area "attempt_begins" in folder at 62:6
+  12 cue "begin" in 11 at 64:5
+  13 answer "happen" in folder at 75:4
+  14 area "attempt_lost" in folder at 77:6
+  15 variable "miles" in 14 at 78:9
+  16 variable "stops" in 14 at 79:9
+  17 cue "lost" in 14 at 83:5
 references 27
-  0 parameter_type "CardKind" from 1, of 2 at 42:27
-  1 value "n" from 1 at 42:46
-  2 value "n" from 1 at 42:61
-  3 value "kind"."plural" from 1 at 42:64
-  4 parameter_type "CardKind" from 4, of 5 at 47:27
-  5 value "grammar" from 4 at 47:47
-  6 value "kind" from 4 at 47:56
-  7 parameter_type "CardKind" from 6, of 7 at 48:20
-  8 value "grammar" from 6 at 48:40
-  9 value "kind" from 6 at 48:49
-  10 item "attempt_begins" from folder at 59:11
-  11 answer_area "attempt_begins" from folder at 59:29
-  12 event "happen" from folder at 59:4
-  13 folder "map" from 11 at 64:12
-  14 target "attempts" from 11 at 65:5
-  15 value "attempts" from 11 at 66:8
-  16 speaker "hollis" from 11 at 66:23
-  17 speaker "hollis" from 11 at 67:11
-  18 value "attempts" from 11 at 67:58
-  19 item "attempt_lost" from folder at 74:11
-  20 answer_area "attempt_lost" from folder at 74:27
-  21 event "happen" from folder at 74:4
-  22 item "fight" from 14 at 78:18
-  23 speaker "hollis" from 14 at 83:5
-  24 value "miles" from 14 at 84:37
-  25 value "miles" from 14 at 84:53
-  26 value "stops" from 14 at 84:77
+  0 parameter_type "CardKind" from 1, of 2 at 43:27
+  1 value "n" from 1 at 43:46
+  2 value "n" from 1 at 43:61
+  3 value "kind"."plural" from 1 at 43:64
+  4 parameter_type "CardKind" from 4, of 5 at 48:27
+  5 value "grammar" from 4 at 48:47
+  6 value "kind" from 4 at 48:56
+  7 parameter_type "CardKind" from 6, of 7 at 49:20
+  8 value "grammar" from 6 at 49:40
+  9 value "kind" from 6 at 49:49
+  10 item "attempt_begins" from folder at 60:11
+  11 answer_area "attempt_begins" from folder at 60:29
+  12 event "happen" from folder at 60:4
+  13 folder "map" from 11 at 65:12
+  14 target "attempts" from 11 at 66:5
+  15 value "attempts" from 11 at 67:8
+  16 speaker "hollis" from 11 at 67:23
+  17 speaker "hollis" from 11 at 68:11
+  18 value "attempts" from 11 at 68:58
+  19 item "attempt_lost" from folder at 75:11
+  20 answer_area "attempt_lost" from folder at 75:27
+  21 event "happen" from folder at 75:4
+  22 item "fight" from 14 at 79:18
+  23 speaker "hollis" from 14 at 84:5
+  24 value "miles" from 14 at 85:37
+  25 value "miles" from 14 at 85:53
+  26 value "stops" from 14 at 85:77
 variables 3
   0 decl 0 "attempts" value code 0+1
   1 decl 15 "miles" value code 30+1
@@ -177,18 +177,18 @@ answer areas 2
   0 reference 11
   1 reference 20
 story tags 2
-  0 at 32:1 text message 0
-  1 at 33:1 text message 1
+  0 at 33:1 text message 0
+  1 at 34:1 text message 1
 story notes 0
 messages 8
-  0 tag at 32:1 pieces 0+1 tags 0+0 notes 0+0
-  1 tag at 33:1 pieces 1+1 tags 0+0 notes 0+0
-  2 text at 42:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
-  3 text at 51:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 8 "hollis"
-  4 text at 66:41 speaker 16 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 12 "begin"
-  5 text at 67:28 speaker 17 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 12 "begin"
-  6 text at 83:22 speaker 23 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 17 "lost"
-  7 text at 84:5 pieces 17+13 tags 0+0 notes 0+0 owner decl 17 "lost"
+  0 tag at 33:1 pieces 0+1 tags 0+0 notes 0+0
+  1 tag at 34:1 pieces 1+1 tags 0+0 notes 0+0
+  2 text at 43:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
+  3 text at 52:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 8 "hollis"
+  4 text at 67:41 speaker 16 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 12 "begin"
+  5 text at 68:28 speaker 17 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 12 "begin"
+  6 text at 84:22 speaker 23 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 17 "lost"
+  7 text at 85:5 pieces 17+13 tags 0+0 notes 0+0 owner decl 17 "lost"
 message pieces 30
   0 text "title: The Wax Road"
   1 text "author: kreate samples"

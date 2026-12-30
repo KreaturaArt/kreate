@@ -346,6 +346,22 @@ test "kreate lines: a second run changes nothing, on every sample" {
     }
 }
 
+/// Checks what `kreate import --check` says of each language, a line each: nothing is stale, and
+/// nothing is missing but in a region's language, which has the rest from its own (§10.3.3).
+fn expect_whole(checked: []const u8) !void {
+    try testing.expect(std.mem.endsWith(u8, checked, "\n"));
+    var lines = std.mem.splitScalar(u8, checked[0 .. checked.len - 1], '\n');
+    var whole_count: u32 = 0;
+    while (lines.next()) |line| {
+        try testing.expect(std.mem.indexOf(u8, line, " 0 fuzzy, ") != null);
+        const code = std.mem.sliceTo(line, ':');
+        if (std.mem.indexOfScalar(u8, code, '_') != null) continue;
+        try testing.expect(std.mem.endsWith(u8, line, ", 0 not translated"));
+        whole_count += 1;
+    }
+    try testing.expect(whole_count > 0);
+}
+
 test "§10.3: every sample with an l10n folder has its lock file and its translations whole" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -375,8 +391,7 @@ test "§10.3: every sample with an l10n folder has its lock file and its transla
         const import_status = cli.run(&context, &.{ "import", "--check", sample });
         // samples/story has line IDs, and no language to translate it to.
         if (std.mem.eql(u8, sample, "story")) continue;
-        const whole = " 0 fuzzy, 0 not translated\n";
-        try testing.expect(std.mem.endsWith(u8, out.written(), whole));
+        try expect_whole(out.written());
         try testing.expectEqual(.ok, import_status);
         translated_count += 1;
     }

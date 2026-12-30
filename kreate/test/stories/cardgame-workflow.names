@@ -45,33 +45,33 @@ references 94
     95:9 use apply -> routine 6
     95:15 item .rest_by_fire -> item 60
   story.krt
-    42:27 parameter_type .CardKind -> enum 52
-    42:46 value n -> parameter 27
-    42:61 value n -> parameter 27
-    42:64 value kind.plural -> parameter 26, fields plural
-    47:27 parameter_type .CardKind -> enum 52
-    47:47 value grammar -> data file 2
-    47:56 value kind -> parameter 29
-    48:20 parameter_type .CardKind -> enum 52
-    48:40 value grammar -> data file 2
-    48:49 value kind -> parameter 31
-    59:11 item .attempt_begins -> item 64
-    59:29 answer_area attempt_begins -> area 35
-    59:4 event happen -> event happen
-    64:12 folder map -> folder 1
-    65:5 target attempts -> variable 24
-    66:8 value attempts -> variable 24
-    66:23 speaker hollis -> character 32
-    67:11 speaker hollis -> character 32
-    67:58 value attempts -> variable 24
-    74:11 item .attempt_lost -> item 68
-    74:27 answer_area attempt_lost -> area 38
-    74:4 event happen -> event happen
-    78:18 item .fight -> item 73
-    83:5 speaker hollis -> character 32
-    84:37 value miles -> variable 39
-    84:53 value miles -> variable 39
-    84:77 value stops -> variable 40
+    43:27 parameter_type .CardKind -> enum 52
+    43:46 value n -> parameter 27
+    43:61 value n -> parameter 27
+    43:64 value kind.plural -> parameter 26, fields plural
+    48:27 parameter_type .CardKind -> enum 52
+    48:47 value grammar -> data file 2
+    48:56 value kind -> parameter 29
+    49:20 parameter_type .CardKind -> enum 52
+    49:40 value grammar -> data file 2
+    49:49 value kind -> parameter 31
+    60:11 item .attempt_begins -> item 64
+    60:29 answer_area attempt_begins -> area 35
+    60:4 event happen -> event happen
+    65:12 folder map -> folder 1
+    66:5 target attempts -> variable 24
+    67:8 value attempts -> variable 24
+    67:23 speaker hollis -> character 32
+    68:11 speaker hollis -> character 32
+    68:58 value attempts -> variable 24
+    75:11 item .attempt_lost -> item 68
+    75:27 answer_area attempt_lost -> area 38
+    75:4 event happen -> event happen
+    79:18 item .fight -> item 73
+    84:5 speaker hollis -> character 32
+    85:37 value miles -> variable 39
+    85:53 value miles -> variable 39
+    85:77 value stops -> variable 40
   table/table.krt
     13:11 item .fight_begins -> item 66
     13:27 answer_area fight_begins -> area 43
