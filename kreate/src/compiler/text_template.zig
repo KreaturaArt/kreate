@@ -112,6 +112,21 @@ pub const Fault = struct {
     }
 };
 
+/// What the code of an inline form waits for, for the completion of `kreate lsp`.
+pub const Wanted = union(enum) {
+    none,
+    /// Anything that a form starts with.
+    head,
+    /// A `bool` slot, or a `not` unless it is there.
+    truth: struct { is_negated: bool },
+    /// An `int` slot.
+    number,
+    /// An item slot with a field marked `kreate: plural`.
+    counted,
+    /// An item, a style.
+    style,
+};
+
 /// A template's text, line by line.
 pub const Lines = struct {
     text: []const u8,
@@ -137,6 +152,16 @@ pub const Line = struct {
     pieces: []const Piece,
     /// Where it starts in the text.
     start: u32,
+
+    /// Keeps `text`, the beginning of a line that isn't whole, and gives the copy.
+    pub fn copy(line: *Line, text: []const u8) []const u8 {
+        assert(text.len <= limits.text_value_bytes_max);
+        line.source[0] = '|';
+        @memcpy(line.source[1..][0..text.len], text);
+        line.pieces = &.{};
+        line.start = 0;
+        return line.source[0 .. 1 + text.len];
+    }
 
     /// Scans the line `span` of `text`.
     pub fn scan(line: *Line, text: []const u8, span: Lines.Span, fault: *Fault) Invalid!void {
@@ -192,12 +217,36 @@ pub fn read_head(slots: *const Slots, line: *const Line, piece: Piece, fault: *F
     return head;
 }
 
+/// What may stand at `end` of `line`, in the code of the inline form that starts at `start`.
+pub fn wanted_in(slots: *const Slots, line: *const Line, start: u32, end: u32) Wanted {
+    assert(start <= end);
+    var fault: Fault = .{};
+    var reader: HeadReader = .{
+        .slots = slots,
+        .line = line,
+        .fault = &fault,
+        .tokenizer = .init_at(line.source[0..end], start),
+        .token = undefined,
+    };
+    reader.token = reader.tokenizer.next();
+    const first = reader.token;
+    if (first.tag == .end_of_file) return .head;
+    const is_value = first.tag == .identifier or
+        std.mem.eql(u8, reader.text(first), "@plural_of");
+    // It is read to the end if it is whole, and so waits for nothing.
+    const head = if (is_value) reader.value() else reader.form();
+    if (head) |_| return .none else |_| {}
+    return if (reader.token.tag == .end_of_file) reader.wanted else .none;
+}
+
 const HeadReader = struct {
     slots: *const Slots,
     line: *const Line,
     fault: *Fault,
     tokenizer: tokenizer_module.Tokenizer,
     token: Token,
+    /// What `token` was to be, where a completion has something for it.
+    wanted: Wanted = .none,
 
     fn text(reader: *const HeadReader, token: Token) []const u8 {
         return reader.line.source[token.start..token.end];
@@ -207,6 +256,7 @@ const HeadReader = struct {
         const token = reader.token;
         if (token.tag != tag) return reader.refuse_form();
         reader.token = reader.tokenizer.next();
+        reader.wanted = .none;
         return token;
     }
 
@@ -230,6 +280,7 @@ const HeadReader = struct {
             _ = try reader.take(.keyword_if);
             const negated = reader.token.tag == .keyword_not;
             if (negated) _ = try reader.take(.keyword_not);
+            reader.wanted = .{ .truth = .{ .is_negated = negated } };
             const slot = try reader.slot_of(.bool, "'if' asks a bool slot");
             return .{ .condition = .{ .slot = slot, .negated = negated } };
         }
@@ -243,6 +294,7 @@ const HeadReader = struct {
         if (!is_plural and !std.mem.eql(u8, name, "@style")) return reader.refuse_form();
         _ = try reader.take(.builtin);
         _ = try reader.take(.paren_left);
+        reader.wanted = if (is_plural) .number else .style;
         const head: Head = if (is_plural)
             .{ .plural = try reader.slot_of(.int, "'@plural' counts an int slot") }
         else
@@ -275,8 +327,10 @@ const HeadReader = struct {
             }
             _ = try reader.take(.builtin);
             _ = try reader.take(.paren_left);
+            reader.wanted = .number;
             const number = try reader.slot_of(.int, "'@plural_of' counts an int slot");
             _ = try reader.take(.comma);
+            reader.wanted = .counted;
             const token = try reader.take(.identifier);
             const step_found = try reader.step(token, .plural);
             _ = try reader.take(.paren_right);

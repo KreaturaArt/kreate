@@ -161,19 +161,25 @@ fn find_part(text: []const u8, place: u32) Part {
 
 /// What `place` is in, within the text of the line token that starts at `start`.
 fn part_of_line(text: []const u8, start: u32, place: u32) Part {
+    return if (head_start(text, start, place)) |head| .{ .head = head } else .words;
+}
+
+/// Where the code of the inline form starts that `place` is in, within the text of the line
+/// token that starts at `start`, or null in its words.
+pub fn head_start(text: []const u8, start: u32, place: u32) ?u32 {
     assert(start < place);
     var pieces: [core.limits.line_token_bytes_max]line_text.Piece = undefined;
     // The line ends at the cursor, so only what is open there isn't closed.
     const scanned = line_text.scan(text, start, place, .say_prompt, &pieces);
-    const failure = scanned.@"error" orelse return .words;
-    if (failure.kind != .unclosed_inline) return .words;
+    const failure = scanned.@"error" orelse return null;
+    if (failure.kind != .unclosed_inline) return null;
     const code_start = failure.offset + 1;
     assert(text[failure.offset] == '{');
     for (scanned.pieces) |piece| {
         // Its code is over, and the cursor in the text after its `:`.
-        if (piece.tag == .form_head and piece.start == code_start) return .words;
+        if (piece.tag == .form_head and piece.start == code_start) return null;
     }
-    return .{ .head = code_start };
+    return code_start;
 }
 
 test "the word at a cursor, and what stands before it" {

@@ -1,0 +1,108 @@
+# Completion in a text template (spec §3.6.11), and its errors at their forms.
+file story.krt
+|
+file cards.ziggy-schema
+| /// kreate: enum CardKind
+| $ = {:}Card
+|
+| struct Card {
+|     /// kreate: text 16
+|     name: bytes,
+|     /// kreate: template CardText 80
+|     /// The rules text under the card's art.
+|     rules: bytes,
+|
+|     /// What the core gives a card's rules text when it shows it.
+|     struct CardText {
+|         /// The damage the card deals now, upgrades and buffs included.
+|         damage: int,
+|         /// How many cards it draws.
+|         draws: int,
+|         /// kreate: item CardKind
+|         /// The card it summons, if it summons one.
+|         summons: any,
+|     }
+| }
+file cards.ziggy
+| {
+|     "owl": .{ .name = "Owl", .rules = "Deal {damage} damage. Draw {draws}." },
+|     "fox": .{ .name = "Fox", .rules = "Summon a {summons.name}." },
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"owl\": .{ .name = \"Owl\", .rules = \"Deal {damage} damage. Draw {draws}.\" },\n    \"fox\": .{ .name = \"Fox\", .rules = \"Summon a {summons.name}.\" },\n}\n"}}}
+wait 150
+
+# After a '{', the slots, one that leads to a text of its item's, and the forms.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":2},
+  "contentChanges":[{"text":"{\n    \"owl\": .{ .name = \"Owl\", .rules = \"Deal { damage. Draw {draws}.\" },\n    \"fox\": .{ .name = \"Fox\", .rules = \"Summon a {summons.name}.\" },\n}\n"}]}}
+> {"id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":45}}}
+< {"id":2,"result":{"isIncomplete":false,"items":[{"label":"damage","kind":6,"detail":"int",
+  "sortText":"1damage","textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,
+  "character":45}},"newText":"damage"},"data":[0,1,5,1,2]},{"label":"draws","kind":6,"detail":"int",
+  "sortText":"1draws","textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,
+  "character":45}},"newText":"draws"},"data":[0,1,5,1,3]},{"label":"summons","kind":6,
+  "detail":"CardKind","sortText":"1summons","textEdit":{"range":{"start":{"line":1,"character":45},
+  "end":{"line":1,"character":45}},"newText":"summons"},"data":[0,1,5,1,4]},{"label":"if","kind":14,
+  "sortText":"4if","textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,
+  "character":45}},"newText":"if"}},{"label":"@em","kind":3,"detail":"built-in","sortText":"5@em",
+  "textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,"character":45}},
+  "newText":"@em"}},{"label":"@plural","kind":3,"detail":"built-in","sortText":"5@plural",
+  "textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,"character":45}},
+  "newText":"@plural"}},{"label":"@plural_of","kind":3,"detail":"built-in","sortText":"5@plural_of",
+  "textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,"character":45}},
+  "newText":"@plural_of"}},{"label":"@style","kind":3,"detail":"built-in","sortText":"5@style",
+  "textEdit":{"range":{"start":{"line":1,"character":45},"end":{"line":1,"character":45}},
+  "newText":"@style"}}]}}
+
+# A slot of an item: what of its entry a text may print.
+> {"id":3,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":2,"character":57}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"name","kind":5,"detail":"bytes",
+  "sortText":"1name","textEdit":{"range":{"start":{"line":2,"character":57},"end":{"line":2,
+  "character":61}},"newText":"name"},"data":[0,1,5,1,0]}]}}
+
+# What a form takes: a number.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":3},
+  "contentChanges":[{"text":"{\n    \"owl\": .{ .name = \"Owl\", .rules = \"Deal {damage} damage. Draw {@plural(.\" },\n    \"fox\": .{ .name = \"Fox\", .rules = \"Summon a {summons.name}.\" },\n}\n"}]}}
+> {"id":4,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":75},"context":{"triggerKind":2,"triggerCharacter":"("}}}
+< {"id":4,"result":{"isIncomplete":false,"items":[{"label":"damage","kind":6,"detail":"int",
+  "sortText":"1damage","textEdit":{"range":{"start":{"line":1,"character":75},"end":{"line":1,
+  "character":75}},"newText":"damage"},"data":[0,1,5,1,2]},{"label":"draws","kind":6,"detail":"int",
+  "sortText":"1draws","textEdit":{"range":{"start":{"line":1,"character":75},"end":{"line":1,
+  "character":75}},"newText":"draws"},"data":[0,1,5,1,3]}]}}
+
+# What a slot means.
+> {"id":5,"method":"completionItem/resolve","params":{"label":"damage","data":[0,1,5,1,2]}}
+< {"id":5,"result":{"label":"damage","documentation":{"kind":"plaintext",
+  "value":"damage: int\n\nThe damage the card deals now, upgrades and buffs included."},"data":[0,1,
+  5,1,2]}}
+
+# Errors stand at the forms, not at their field.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":4},
+  "contentChanges":[{"text":"{\n    \"owl\": .{ .name = \"Owl\", .rules = \"Deal {damge} damage. Draw {draws}.\" },\n    \"fox\": .{ .name = \"Fox\", .rules = \"Summon a {summons}.\" },\n}\n"}]}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":4,
+  "diagnostics":[{"range":{"start":{"line":1,"character":45},"end":{"line":1,"character":50}},
+  "severity":1,"code":"data","source":"kreate","message":"'damge' is no slot of 'CardText'"},
+  {"range":{"start":{"line":2,"character":49},"end":{"line":2,"character":56}},"severity":1,
+  "code":"data","source":"kreate",
+  "message":"'summons' is an item: print a field of its entry, as in '{summons.name}'"}]}}
+
+> {"id":6,"method":"shutdown"}
+< {"id":6,"result":null}
+> {"method":"exit"}

@@ -14,7 +14,7 @@ file story.krt
   "capabilities":{"general":{"positionEncodings":["utf-8","utf-16"]}}}}
 < {"id":1,"result":{"capabilities":{"positionEncoding":"utf-8",
   "textDocumentSync":{"openClose":true,"change":1},
-  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," "],
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
   "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
   "documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 > {"method":"initialized","params":{}}

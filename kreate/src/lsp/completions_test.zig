@@ -14,6 +14,8 @@ const Session = @import("test_session.zig").Session;
 const types = lsp.types;
 
 const samples = "../samples";
+/// Of a card of the small story, those that a story reads.
+const fields = "counted labels next price title";
 const file_bytes_max = 64 * 1024;
 
 const story_files = [_][2][]const u8{
@@ -120,6 +122,19 @@ const story_files = [_][2][]const u8{
         \\    /// kreate: item Card
         \\    next: any,
         \\    labels: {:}int,
+        \\    /// kreate: text
+        \\    title: ?bytes,
+        \\    /// kreate: plural
+        \\    counted: ?[]bytes,
+        \\    /// kreate: template Slots
+        \\    rules: ?bytes,
+        \\
+        \\    struct Slots {
+        \\        damage: int,
+        \\        burns: bool,
+        \\        /// kreate: item Card
+        \\        summons: any,
+        \\    }
         \\}
         \\
     },
@@ -131,6 +146,7 @@ const story_files = [_][2][]const u8{
         \\        .place = "road",
         \\        .next = .owl,
         \\        .labels = { "good": 1, "end": 2, "so so": 3 },
+        \\        .rules = "Deal {damage}.\nThen \"rest\".",
         \\    },
         \\    "owl": .{ .price = 3, .place = "road", .next = .moth, .labels = {} },
         \\}
@@ -155,17 +171,17 @@ test "a completion offers what fits, and what leads there" {
             "coins fair mara price road false not true" },
         .{ "fair/fair.krt", "coins - cards.¦moth", "", "moth owl" },
         // Not the place, which is the host's.
-        .{ "fair/fair.krt", "coins - cards.moth.¦price", "", "labels next price" },
-        .{ "fair/fair.krt", "coins - ¦cards.moth.price", "cards.moth.next.", "labels next price" },
+        .{ "fair/fair.krt", "coins - cards.moth.¦price", "", fields },
+        .{ "fair/fair.krt", "coins - ¦cards.moth.price", "cards.moth.next.", fields },
         .{
             "fair/fair.krt",
             "coins - ¦cards.moth.price",
             "cards.moth.labels.",
             "@\"end\" @\"so so\" good",
         },
-        .{ "fair/fair.krt", "coins - ¦cards.moth.price", ".moth.", "labels next price" },
+        .{ "fair/fair.krt", "coins - ¦cards.moth.price", ".moth.", fields },
         // A variable that holds an item has its fields, though not its entries' keys.
-        .{ "fair/fair.krt", "coins - ¦cards.moth.price", "held.", "labels next price" },
+        .{ "fair/fair.krt", "coins - ¦cards.moth.price", "held.", fields },
         .{ "fair/fair.krt", "coins - ¦cards.moth.price", "held.labels.", "-" },
         // Items, then the items of one enum.
         .{ "fair/fair.krt", "price(.¦owl)", "", "Card Side left moth owl right" },
@@ -211,6 +227,25 @@ test "a completion offers what fits, and what leads there" {
         .{ "cast.ziggy", "\"¦mara", "", "fair mara" },
         .{ "cast.ziggy", "\"¦fair.jon", "fair.", "jon" },
         .{ "cast.ziggy", "[\"¦hushed", "", "-" },
+        // In a text template: the slots and forms, and what each takes.
+        .{ "fair/cards.ziggy", "{¦damage", "", "burns damage summons if" },
+        .{ "fair/cards.ziggy", "{¦damage", "@p", "@plural @plural_of" },
+        .{ "fair/cards.ziggy", "{¦damage", "summons.", "title" },
+        .{ "fair/cards.ziggy", "{¦damage", "summons.ti", "title" },
+        .{ "fair/cards.ziggy", "{¦damage", "damage.", "-" },
+        .{ "fair/cards.ziggy", "{¦damage", "if ", "burns not" },
+        .{ "fair/cards.ziggy", "{¦damage", "if not b", "burns" },
+        .{ "fair/cards.ziggy", "{¦damage", "if burns ", "-" },
+        .{ "fair/cards.ziggy", "{¦damage", "if burns: a / {", "burns damage summons if" },
+        .{ "fair/cards.ziggy", "{¦damage", "if burns: a", "-" },
+        .{ "fair/cards.ziggy", "{¦damage", "@plural(", "damage" },
+        .{ "fair/cards.ziggy", "{¦damage", "@plural_of(damage, ", "summons" },
+        .{ "fair/cards.ziggy", "{¦damage", "@plural_of(damage, summons.", "counted" },
+        .{ "fair/cards.ziggy", "{¦damage", "@style(", ".left .moth .owl .right" },
+        .{ "fair/cards.ziggy", "{¦damage", "@style(.", "left moth owl right" },
+        .{ "fair/cards.ziggy", "¦Deal", "wo", "-" },
+        .{ "fair/cards.ziggy", "¦Deal", "A line.\\n{", "burns damage summons if" },
+        .{ "fair/cards.ziggy", "¦Deal", "\\\\{", "-" },
         // In a schema, what a marker takes: the enums of the whole story.
         .{ "fair/cards.ziggy-schema", "enum ¦Card", "", "Card Side" },
         .{ "fair/cards.ziggy-schema", "item ¦Card", "C", "Card Side" },

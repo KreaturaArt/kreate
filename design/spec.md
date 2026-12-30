@@ -2690,7 +2690,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3); after a kind that takes a name, the enums, or the structs for slots |
    | | a `kreate: area` or `kreate: character` string or key, a `kreate: item` value | the paths, a step at a time, the items |
-   | | after `{` in a text template | its slots |
+   | | a text template, after `{` | its slots and the forms (§3.6.11); in a form the slots that it takes, and after an item slot's `.` the texts of its entry |
    | find references | as go to definition | every place that names it, in scripts and in data |
    | rename | as go to definition | rule 8 |
    | document symbols | a script, or a keyed map's document | its declarations as a tree, even of a story that doesn't link; the map's keys |
@@ -2705,8 +2705,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    In a document, kreate answers where a marker says what stands there, and Ziggy's server
    everywhere else. As in a script, what is typed doesn't have to parse.
 
-   The completion in text templates, find references, rename, symbols and code actions aren't
-   built yet.
+   Find references, rename, symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the

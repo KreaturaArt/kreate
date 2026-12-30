@@ -1,12 +1,13 @@
 //! What may stand at a place of a document that kreate's markers say something of (spec
-//! §3.6.10): a path for the host, a step at a time, or an item of an enum. The rest is Ziggy's
-//! server's.
+//! §3.6.10): a path for the host, a step at a time, an item of an enum, or what a text template
+//! holds (completions_in_template.zig). The rest is Ziggy's server's.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const candidates_module = @import("candidates.zig");
 const completions = @import("completions.zig");
+const completions_in_template = @import("completions_in_template.zig");
 const cursor_module = @import("cursor_in_data.zig");
 const names_in_data = @import("names_in_data.zig");
 const ranges = @import("ranges.zig");
@@ -38,7 +39,13 @@ pub fn find(place: *const Place) Allocator.Error!?Offer {
                 null;
         },
         .item => return if (expected == .any) find_item(place, &cursor) else null,
-        .none, .text, .plural, .@"enum", .template => return null,
+        .template => {
+            // A template is read by the link, which finds its slots.
+            const is_text = expected == .bytes and cursor.slot.marker.slots != none;
+            if (!is_text) return null;
+            return completions_in_template.find_in_text(place, &cursor, file);
+        },
+        .none, .text, .plural, .@"enum" => return null,
     }
 }
 
@@ -75,7 +82,7 @@ fn find_item(place: *const Place, cursor: *const Cursor) Allocator.Error!?Offer 
     const word: Span = switch (cursor.written) {
         .nothing => .{ .start = place.offset, .end = place.offset },
         .name => |name| name,
-        .string => return null,
+        .string, .line => return null,
     };
     if (place.offset < word.start) return null;
     const enum_index = names_in_data.item_named(story, cursor.slot.marker.name) orelse

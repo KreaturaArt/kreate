@@ -38,6 +38,8 @@ pub const Written = union(enum) {
     nothing,
     /// A string: its bytes, without its quotes.
     string: Span,
+    /// A line after `\\\\`: its bytes.
+    line: Span,
     /// `.name`: the name, without its dot. It may be empty.
     name: Span,
 };
@@ -80,6 +82,10 @@ fn written_at(text: []const u8, token: Token, offset: u32) ?Written {
         .string, .string_escaped => {
             if (offset == token.end) return null;
             return .{ .string = .{ .start = token.start + 1, .end = token.end - 1 } };
+        },
+        .string_line => {
+            if (offset < token.start + 2) return null;
+            return .{ .line = .{ .start = token.start + 2, .end = token.end } };
         },
         .identifier => return .{ .name = .{ .start = token.start + 1, .end = token.end } },
         // It isn't closed yet, so what follows on its line isn't the string's for sure.
@@ -158,7 +164,9 @@ const Reader = struct {
                 reader.named = token;
                 reader.awaited = null;
             },
-            .string_line, .integer, .float, .true, .false, .null => reader.awaited = null,
+            // Another line of the same string may follow.
+            .string_line => {},
+            .integer, .float, .true, .false, .null => reader.awaited = null,
             // A lone `.` may become the value.
             .invalid => if (reader.text[token.start] != '.') {
                 reader.awaited = null;
@@ -236,6 +244,8 @@ test "a cursor in a document, and what its schema wants there" {
         .{ "{ \"a\": .{ .places = { \"r\": 1¦", null },
         .{ "{ \"a\": .{ .other = ¦", .{ "-", "-", "value" } },
         .{ "{ \"a\": .{ .next = // ¦", null },
+        .{ "{ \"a\": .{ .place = \\\\ro¦ad", .{ "road", "bytes", "value" } },
+        .{ "{ \"a\": .{ .place = \\\\a\n \\\\¦b", .{ "b", "bytes", "value" } },
         .{ "{ \"a\": .{ .next = // one\n¦", .{ "-", "any", "value" } },
     };
     const schema_text =
@@ -273,7 +283,7 @@ test "a cursor in a document, and what its schema wants there" {
         const written, const type_text, const role = expected.?;
         try std.testing.expectEqualStrings(written, switch (cursor.written) {
             .nothing => "-",
-            .string, .name => |span| text[span.start..span.end],
+            .string, .line, .name => |span| text[span.start..span.end],
         });
         const wanted = cursor.slot.type;
         try std.testing.expectEqualStrings(

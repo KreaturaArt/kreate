@@ -95,7 +95,7 @@ fn is_typed(params: *const types.completion.Params, character: []const u8) bool 
 /// Whether a completion was asked for because of a character that says nothing to Ziggy's
 /// server, which has none in a string and crashes on some documents that don't parse.
 fn is_only_kreates(params: *const types.completion.Params) bool {
-    for ([_][]const u8{ "(", "#", "\"", " " }) |character| {
+    for ([_][]const u8{ "(", "#", "\"", " ", "{" }) |character| {
         if (is_typed(params, character)) return true;
     }
     return false;
@@ -533,7 +533,7 @@ pub const Server = struct {
                 // The first three as Ziggy's own server has them. A space starts a marker, and
                 // a quote a path for the host.
                 .completionProvider = .{
-                    .triggerCharacters = &.{ ".", ":", "=", "@", "(", "#", "\"", " " },
+                    .triggerCharacters = &.{ ".", ":", "=", "@", "(", "#", "\"", " ", "{" },
                     .resolveProvider = true,
                 },
                 .hoverProvider = .{ .bool = true },
