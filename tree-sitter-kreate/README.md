@@ -82,7 +82,7 @@ own QuickJS runtime (`TREE_SITTER_JS_RUNTIME=native`), so Node.js is not needed.
 ```shell
 mise run ci            # every check below
 mise run parse-samples # ../samples parse without errors, and samples.zig lists them all
-mise run check-spec    # keywords and ```krt blocks agree with design/spec.md
+mise run check-spec    # design/spec.md: keywords agree, ```krt blocks parse and are formatted
 mise run fuzz          # random edits of the corpus, reparsed incrementally
 mise run generate      # regenerate src/ from grammar.js
 mise run test-corpus   # test/corpus
@@ -250,9 +250,11 @@ module.addImport("tree-sitter-kreate", kreate.module("tree-sitter-kreate"));
 ## Keeping the grammar and the spec in step
 
 [scripts/check_spec.py](scripts/check_spec.py) fails when the keywords of `grammar.js` differ
-from spec §2.5 or §14.1, or when a ```` ```krt ```` block of the spec doesn't parse. Blocks
-that are pieces of a file (a cue without its area, rows) are tagged ```` ```krt fragment ````
-and are not parsed.
+from spec §2.5 or §14.1, or when a ```` ```krt ```` block of the spec doesn't parse or isn't
+laid out as `kreate fmt` writes it. Blocks that are pieces of a file (a cue without its area,
+rows) are tagged ```` ```krt fragment ````, and those that show another layout on purpose
+```` ```krt not-formatted ````: neither is checked. The layout check runs the `kreate` command, so
+run `zig build` in `../kreate` first; without it, the script skips the check and says so.
 
 A change to spec §2 (lexical structure) or §14 (grammar) updates `grammar.js`, the corpus and
 the queries in the same commit.

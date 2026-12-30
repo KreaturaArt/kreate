@@ -121,7 +121,7 @@ pub fn build(b: *std.Build) void {
     }
 
     const tests: [2]*std.Build.Step = .{ test_step, test_safe_step };
-    add_checks(b, &tests, modules[part_index("compiler")], target, optimize, test_filters);
+    add_checks(b, exe, &tests, modules[part_index("compiler")], target, optimize, test_filters);
 }
 
 /// A story for `addStory`.
@@ -317,9 +317,10 @@ fn add_package_check(b: *std.Build) *std.Build.Step {
 }
 
 /// The steps `ci` runs besides the build and the tests: formatting, lint, the package
-/// check and the oracle.
+/// check and the oracle. `exe` is the `kreate` command.
 fn add_checks(
     b: *std.Build,
+    exe: *std.Build.Step.Compile,
     test_steps: []const *std.Build.Step,
     compiler: *std.Build.Module,
     target: std.Build.ResolvedTarget,
@@ -378,11 +379,25 @@ fn add_checks(
         "Run formatting, lint, the build, every test, the package check and the oracle",
     );
     ci.dependOn(&fmt.step);
+    ci.dependOn(add_story_fmt(b, exe));
     ci.dependOn(&lint.step);
     ci.dependOn(b.getInstallStep());
     for (test_steps) |test_step| ci.dependOn(test_step);
     ci.dependOn(oracle);
     ci.dependOn(package);
+}
+
+/// Checks that the samples are in the layout of `kreate fmt`. The tests' own stories aren't:
+/// some are broken and some laid out otherwise, on purpose. The spec's examples are checked
+/// by tree-sitter-kreate's check-spec.
+fn add_story_fmt(b: *std.Build, exe: *std.Build.Step.Compile) *std.Build.Step {
+    const story_fmt = b.addRunArtifact(exe);
+    story_fmt.addArgs(&.{ "fmt", "--check" });
+    story_fmt.setCwd(b.path("../samples"));
+    story_fmt.has_side_effects = true;
+    const step = b.step("story-fmt", "Check that the samples are formatted");
+    step.dependOn(&story_fmt.step);
+    return step;
 }
 
 /// The differential oracle (test/oracle.zig): the compiler's parser and tree-sitter-kreate's

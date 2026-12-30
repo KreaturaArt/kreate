@@ -106,6 +106,9 @@ zig-out/bin/kreate play ../samples/01_last_ferry.krt                  # a number
 zig-out/bin/kreate play ../samples/story --start harbour.talk_mara    # `help` lists the commands
 ```
 
+`zig-out/bin/kreate` alone lists the other commands, `kreate check` and the formatter `kreate fmt`
+among them.
+
 mise installs the pinned tools (Zig 0.17.1, tree-sitter, …) the first time a task needs them.
 
 ## kreate in a Zig game
@@ -197,7 +200,7 @@ an external scanner for the text of line tokens and their inline logic.
   uses no predicates and no nested captures, so every editor shows the same colours.
 - **Bindings:** a C library and a Zig package with the queries embedded.
 - **Kept in step with the spec:** CI fails when the grammar's keywords and spec §2.5 disagree,
-  or when a ```` ```krt ```` block of the spec or a sample stops parsing.
+  or when a ```` ```krt ```` block of the spec or a sample stops parsing or isn't formatted.
   [SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) compares the two rule by rule.
 
 ### The dvui editor sample

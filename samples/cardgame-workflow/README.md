@@ -84,7 +84,7 @@ game/
 
 3. Pin the tools in `mise.toml` (`zig`, `kreate`, and `ziggy` 0.3.0), so everyone
    runs the same versions.
-4. CI runs `kreate check`, `kreate test`, `kreate lines --check`,
+4. CI runs `kreate fmt --check`, `kreate check`, `kreate test`, `kreate lines --check`,
    `kreate import --check` and `zig build test`. Every command fails the build on
    an error (§11.4.1).
 5. Every editor runs kreate's language server. It serves `.krt`, `.ziggy` and

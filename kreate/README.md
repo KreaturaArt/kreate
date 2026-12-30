@@ -15,10 +15,14 @@ with [xmlread](https://codeberg.org/kudu/xmlread), which only kreate's own build
 | `kreate` | a story a Zig core plays, linked at run time (`kreate.link`) or embedded (`kreate.addStory` in its build.zig), with typed bindings | §11.3, §11.4.2 |
 | `runtime` | plays a linked story | §8, §11 |
 
+The `kreate` command (`src/cli`, spec §11.4.1) checks, builds, tests and plays a story, and writes
+its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreate files in their one
+layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
+
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 
 ```sh
-mise //kreate:ci        # zig build ci: fmt, lint, build, every test in Debug and ReleaseSafe, package
+mise //kreate:ci        # zig build ci: fmt, kreate fmt, lint, build, every test in Debug and ReleaseSafe, package
 zig build test          # from kreate/
 zig build test-safe     # the tests in ReleaseSafe, where undefined memory isn't 0xaa
 zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)

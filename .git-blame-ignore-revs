@@ -1,0 +1,6 @@
+# Commits that only changed layout, which git blame skips, as a forge does by itself:
+#
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# (change) samples: the layout of kreate fmt
+86b38e457e9acf2775e46da1a4b6caa5861c3afc

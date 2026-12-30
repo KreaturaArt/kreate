@@ -3,6 +3,9 @@
 1. The keywords of grammar.js equal spec §2.5 (the table) and §14.1 (the KEYWORD rule).
 2. Every ```krt block of the spec parses without ERROR, MISSING or unclosed nodes.
    ```krt fragment blocks (a cue without its area, rows, `...`) are not parsed.
+3. Those blocks are formatted, as `kreate fmt --check --stdin` says (spec §2.7). A block that
+   shows another layout on purpose is ```krt not-formatted, and neither check reads it. This
+   needs ../kreate built (`zig build` there); without it the check is skipped, and said so.
 
 Run from tree-sitter-kreate/: `python3 scripts/check_spec.py`. Exits 1 on any mismatch.
 """
@@ -15,6 +18,7 @@ import tempfile
 
 GRAMMAR = pathlib.Path("grammar.js")
 SPEC = pathlib.Path("../design/spec.md")
+KREATE = pathlib.Path("../kreate/zig-out/bin/kreate")
 KEYWORD_COUNT = 31
 BLOCKS_MAX = 256
 
@@ -76,7 +80,9 @@ def krt_blocks(spec: str) -> list[tuple[int, str]]:
             end = index + 1
             while lines[end].strip() != "```":
                 end += 1
-            body = "\n".join(line.removeprefix("   ") for line in lines[index + 1 : end])
+            # A block in a list is indented as its fence is.
+            margin = lines[index].removesuffix("```krt")
+            body = "\n".join(line.removeprefix(margin) for line in lines[index + 1 : end])
             blocks.append((index + 1, body + "\n"))
             index = end
         index += 1
@@ -104,13 +110,31 @@ def check_blocks(spec: str) -> list[str]:
     return errors
 
 
+def check_formats(spec: str) -> list[str]:
+    errors = []
+    for line, body in krt_blocks(spec):
+        result = subprocess.run(
+            [str(KREATE), "fmt", "--check", "--stdin"], input=body, capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            reason = result.stderr.strip()[:200] or "`kreate fmt` would change it"
+            errors.append(f"spec.md:{line}: the ```krt block isn't formatted ({reason})")
+    return errors
+
+
 def main() -> int:
     spec = SPEC.read_text()
     errors = check_keywords(spec) + check_blocks(spec)
+    has_kreate = KREATE.exists()
+    if has_kreate:
+        errors += check_formats(spec)
+    else:
+        print(f"skipped: whether the krt blocks are formatted, as {KREATE} isn't built")
     for error in errors:
         print(f"error: {error}")
     if not errors:
-        print(f"ok: {KEYWORD_COUNT} keywords agree; {len(krt_blocks(spec))} krt blocks parse")
+        parsed = "parse and are formatted" if has_kreate else "parse"
+        print(f"ok: {KEYWORD_COUNT} keywords agree; {len(krt_blocks(spec))} krt blocks {parsed}")
     return 1 if errors else 0
 
 
