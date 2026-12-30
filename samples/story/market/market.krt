@@ -41,45 +41,43 @@ extern routine leave_market
 // ---------------------------------------------------------------- the square
 
 area square
+    // Text shows once per visit. The crowd line is picked anew on every return:
+    // each line once per round, in a new order each round, never twice in a row.
+    cue noise
+        | The market was all noise: carts, gulls and a hundred bargains at once.
+        @shuffle: | A boy ran past with a crate of onions.
+        else: | Two women were arguing over the price of eggs.
+        else: | Somebody's dog had stolen a sausage and looked very proud of it.
+    end cue
 
-// Text shows once per visit. The crowd line is picked anew on every return:
-// each line once per round, in a new order each round, never twice in a row.
-cue noise
-    | The market was all noise: carts, gulls and a hundred bargains at once.
-    @shuffle: | A boy ran past with a crate of onions.
-    else: | Two women were arguing over the price of eggs.
-    else: | Somebody's dog had stolen a sausage and looked very proud of it.
-end cue
+    // The first visit only. Three characters talk across the aisle; each spoken
+    // line reaches the node in that character's group (bubble, tone, voice).
+    cue quarrel once
+        | Across the aisle, the spice seller and the fishmonger were at it already.
+        wren: (sharp) | Oskar! Your ice is melting into my saffron again.
+        oskar: (booming) | Then move your saffron, Wren. The fish were here first.
+        wren: (sharp) | The fish were here first because nobody else could stand the smell.
+        oskar: (laughing) | Hear that? She counts my customers.
+        | At the bread stall, an old woman dusted the flour off her hands.
+        hilde: (dry) | Every morning. Like two gulls over one crust.
+        feud + 1
+    end cue
 
-// The first visit only. Three characters talk across the aisle; each spoken
-// line reaches the node in that character's group (bubble, tone, voice).
-cue quarrel once
-    | Across the aisle, the spice seller and the fishmonger were at it already.
-    wren: (sharp) | Oskar! Your ice is melting into my saffron again.
-    oskar: (booming) | Then move your saffron, Wren. The fish were here first.
-    wren: (sharp) | The fish were here first because nobody else could stand the smell.
-    oskar: (laughing) | Hear that? She counts my customers.
-    | At the bread stall, an old woman dusted the flour off her hands.
-    hilde: (dry) | Every morning. Like two gulls over one crust.
-    feud + 1
-end cue
+    // The menu: Pip from the harbour level, and two ways out. "Look around" hands
+    // the player back to the game, in the square. Pip speaks here, so the market
+    // scene needs a node in the group "Pip"; the dock finds that by following
+    // `with`, `go` and `ask` from what this scene's events answer.
+    cue around
+        with harbour.pip.at_market
 
-// The menu: Pip from the harbour level, and two ways out. "Look around" hands
-// the player back to the game, in the square. Pip speaks here, so the market
-// scene needs a node in the group "Pip"; the dock finds that by following
-// `with`, `go` and `ask` from what this scene's events answer.
-cue around
-    with harbour.pip.at_market
+        do ? Look around
+            finish
 
-    do ? Look around
-        finish
-
-    do ? Leave the market
-        | You slipped out past the bread carts.
-        leave_market()
-        finish
-end cue
-
+        do ? Leave the market
+            | You slipped out past the bread carts.
+            leave_market()
+            finish
+    end cue
 end area
 
 // -------------------------------------------------------------- the standoff
@@ -90,33 +88,31 @@ end area
 // played, a new visit here has nothing to show, so the standoff stops
 // answering and the next area in each line does. No flag needed.
 area standoff
+    // The question comes at once, in the cue's own rows; the rows after
+    // `end ask` are ink's gather. Then nothing is left, so the run ends.
+    cue face_off once
+        needs feud >= 3
+        | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
+        wren: (sharp) | You've bought from both of us. So say it.
+        oskar: (booming) | Go on. Whose stall is the better one?
+        ask
+            do ? Side with Wren
+                sided = .wren
+                oskar: (sulking) | Fine. See if she'll fillet your supper.
 
-// The question comes at once, in the cue's own rows; the rows after
-// `end ask` are ink's gather. Then nothing is left, so the run ends.
-cue face_off once
-    needs feud >= 3
-    | Wren and Oskar both came out from behind their stalls and planted themselves in front of you.
-    wren: (sharp) | You've bought from both of us. So say it.
-    oskar: (booming) | Go on. Whose stall is the better one?
-    ask
-        do ? Side with Wren
-            sided = .wren
-            oskar: (sulking) | Fine. See if she'll fillet your supper.
+            do ? Side with Oskar
+                sided = .oskar
+                wren: (hurt) | Herring over saffron. Remarkable.
 
-        do ? Side with Oskar
-            sided = .oskar
-            wren: (hurt) | Herring over saffron. Remarkable.
-
-        do ? Stay out of it
-            sided = .neither
-            | You held up both hands and said nothing.
-    end ask
-    // Whatever the player said, Hilde steps in.
-    | Old Hilde pushed between them with a tray of buns.
-    hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
-    feud = 0
-end cue
-
+            do ? Stay out of it
+                sided = .neither
+                | You held up both hands and said nothing.
+        end ask
+        // Whatever the player said, Hilde steps in.
+        | Old Hilde pushed between them with a tray of buns.
+        hilde: (stern) | Enough, the pair of you. Eat something. You too, child.
+        feud = 0
+    end cue
 end area
 
 // ---------------------------------------------------------------------- Wren
@@ -138,50 +134,46 @@ end character
 function pepper_price = @max(5 - 2 * @this_visit(wren_stall.haggle), 1)
 
 area wren_stall
+    // The outcome of the standoff, remembered for good.
+    cue hello
+        if sided == .wren: wren: (warm) | There's my champion. Pepper for you?
+        else if sided == .oskar: wren: (hurt) | Oh. Oskar's friend.
+        else: wren: | Pepper, saffron, cinnamon! Smell that.
+    end cue
 
-// The outcome of the standoff, remembered for good.
-cue hello
-    if sided == .wren: wren: (warm) | There's my champion. Pepper for you?
-    else if sided == .oskar: wren: (hurt) | Oh. Oskar's friend.
-    else: wren: | Pepper, saffron, cinnamon! Smell that.
-end cue
+    // Another character's history: Wren smells what was bought at Oskar's.
+    cue fish_smell once
+        needs oskar_stall.bought_herring
+        wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
+        feud + 1
+    end cue
 
-// Another character's history: Wren smells what was bought at Oskar's.
-cue fish_smell once
-    needs oskar_stall.bought_herring
-    wren: (disgusted) | Is that herring? You smell like Oskar's ice box.
-    feud + 1
-end cue
+    cue counter
+        do bought_pepper again ? Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}
+            needs coins >= pepper_price
+            coins - pepper_price
+            give(.pepper)
+            wren: (warm) | Mind your nose on the way home.
 
-cue counter
-    do bought_pepper again ? Buy pepper for {pepper_price} {@plural(pepper_price): coin / coins}
-        needs coins >= pepper_price
-        coins - pepper_price
-        give(.pepper)
-        wren: (warm) | Mind your nose on the way home.
+        do haggle again ? Haggle
+            needs pepper_price > 1
+            wren: (sharp) | {pepper_price} {@plural(pepper_price): coin / coins}, then. And I'm being generous.
 
-    do haggle again ? Haggle
-        needs pepper_price > 1
-        wren: (sharp) | {pepper_price} {@plural(pepper_price): coin / coins}, then. And I'm being generous.
-
-    // The player is standing in the square already; ending the conversation
-    // hands them back to the game there.
-    do ? Back to the square
-        finish
-end cue
-
+        // The player is standing in the square already; ending the conversation
+        // hands them back to the game there.
+        do ? Back to the square
+            finish
+    end cue
 end area
 
 // The player holds a herring out to Wren (the game's inventory sends `use`).
 // Every `use` is a new visit and the text shows once per visit, so she says
 // it every time; then nothing is left and the run ends.
 area wren_herring
-
-cue shoo
-    wren: (disgusted) | Get that fish away from my saffron!
-    feud + 1
-end cue
-
+    cue shoo
+        wren: (disgusted) | Get that fish away from my saffron!
+        feud + 1
+    end cue
 end area
 
 // --------------------------------------------------------------------- Oskar
@@ -198,32 +190,30 @@ character oskar
 end character
 
 area oskar_stall
+    // The outcome of the standoff, remembered for good.
+    cue hello
+        if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
+        else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
+        else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
+    end cue
 
-// The outcome of the standoff, remembered for good.
-cue hello
-    if sided == .oskar: oskar: (booming) | My friend! The fattest herring, just for you.
-    else if sided == .wren: oskar: (sulking) | Wren's champion. What do you want?
-    else: oskar: (booming) | Herring! Cod! Eel, if you're brave!
-end cue
+    // Another character's history: Oskar smells Wren's pepper on the player.
+    cue pepper_nose once
+        needs wren_stall.bought_pepper
+        oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
+        feud + 1
+    end cue
 
-// Another character's history: Oskar smells Wren's pepper on the player.
-cue pepper_nose once
-    needs wren_stall.bought_pepper
-    oskar: (laughing) | Pepper! You've been at Wren's. Don't sneeze on my fish.
-    feud + 1
-end cue
+    cue counter
+        do bought_herring again ? Buy a herring for 2 coins
+            needs coins >= 2
+            coins - 2
+            give(.herring)
+            oskar: | Wrapped in yesterday's news. Enjoy.
 
-cue counter
-    do bought_herring again ? Buy a herring for 2 coins
-        needs coins >= 2
-        coins - 2
-        give(.herring)
-        oskar: | Wrapped in yesterday's news. Enjoy.
-
-    do ? Back to the square
-        finish
-end cue
-
+        do ? Back to the square
+            finish
+    end cue
 end area
 
 // A bark area: it only speaks, so no effects, options, `with`, `ask` or move.
@@ -232,22 +222,20 @@ end area
 // each round, never the same cue twice in a row. How often
 // the game asks is the scene's business, not the story's.
 area oskar_calls bark @shuffle
+    cue fresh
+        needs sided != .wren
+        oskar: (booming) | Herring! Fresh herring!
+    end cue
 
-cue fresh
-    needs sided != .wren
-    oskar: (booming) | Herring! Fresh herring!
-end cue
+    cue cod
+        needs sided != .wren
+        oskar: (laughing) | Cod as long as your arm!
+    end cue
 
-cue cod
-    needs sided != .wren
-    oskar: (laughing) | Cod as long as your arm!
-end cue
-
-cue sulk
-    needs sided == .wren
-    oskar: (sulking) | Herring. For some people.
-end cue
-
+    cue sulk
+        needs sided == .wren
+        oskar: (sulking) | Herring. For some people.
+    end cue
 end area
 
 // --------------------------------------------------------------------- Hilde
@@ -264,25 +252,23 @@ character hilde
 end character
 
 area hilde_stall
+    // Text shows once per visit; the variation moves on with every visit.
+    cue hello
+        hilde: (warm) | {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
+    end cue
 
-// Text shows once per visit; the variation moves on with every visit.
-cue hello
-    hilde: (warm) | {@stopping: Good morning, young one. Mind the step. / Back again? The rye is still warm. / Ah, my regular. Come in, come in.}
-end cue
+    cue counter
+        // Once per visit: the default.
+        do gossip ? Ask Hilde what's new
+            hilde: (dry) | {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
 
-cue counter
-    // Once per visit: the default.
-    do gossip ? Ask Hilde what's new
-        hilde: (dry) | {@cycle: The cooper's cat has had kittens again. / Wren has raised her prices. Again. / Nothing, dear. Nothing ever is.}
+        do again ? Buy a roll for 1 coin
+            needs coins >= 1
+            coins - 1
+            give(.roll)
+            hilde: (warm) | Still warm. Eat it before the gulls do.
 
-    do again ? Buy a roll for 1 coin
-        needs coins >= 1
-        coins - 1
-        give(.roll)
-        hilde: (warm) | Still warm. Eat it before the gulls do.
-
-    do ? Back to the square
-        finish
-end cue
-
+        do ? Back to the square
+            finish
+    end cue
 end area

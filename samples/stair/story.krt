@@ -85,27 +85,25 @@ end character
 on happen(.attempt_begins): morrow_greets
 
 area morrow_greets
+    cue greets
+        @reset(shallows, depths)
+        attempts + 1
+        flight = 1
+        if attempts == 1: morrow: (kind) | Mind the steps. The water rises every night.
+        else if deepest_last >= 2: morrow: (proud) | You reached the second flight last time. Take more light.
+        else: morrow: (tired) | Down again. Take what you need.
 
-cue greets
-    @reset(shallows, depths)
-    attempts + 1
-    flight = 1
-    if attempts == 1: morrow: (kind) | Mind the steps. The water rises every night.
-    else if deepest_last >= 2: morrow: (proud) | You reached the second flight last time. Take more light.
-    else: morrow: (tired) | Down again. Take what you need.
-
-    do ? Take the {relics.lantern_glass.name}
-        give_relic(.lantern_glass)
-        finish
-    do ? Take the {relics.salt_charm.name}
-        give_relic(.salt_charm)
-        finish
-    do ? Take a purse of 100 gold
-        needs deepest_last >= 2
-        gain_gold(100)
-        finish
-end cue
-
+        do ? Take the {relics.lantern_glass.name}
+            give_relic(.lantern_glass)
+            finish
+        do ? Take the {relics.salt_charm.name}
+            give_relic(.salt_charm)
+            finish
+        do ? Take a purse of 100 gold
+            needs deepest_last >= 2
+            gain_gold(100)
+            finish
+    end cue
 end area
 
 // --------------------------------------------------------------- an attempt ends
@@ -116,8 +114,7 @@ on happen(.attempt_ended): attempt_over
 area attempt_over
     var reached = 1
 
-cue record again
-    deepest_last = reached
-end cue
-
+    cue record again
+        deepest_last = reached
+    end cue
 end area

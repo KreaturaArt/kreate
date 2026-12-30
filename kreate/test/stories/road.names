@@ -6,53 +6,53 @@ references 55
     59:11 item .run_begins -> item 51
     59:25 answer_area run_begins -> area 9
     59:4 event happen -> event happen
-    64:12 folder trail -> folder 1
-    65:5 target runs -> variable 0
-    66:8 value runs -> variable 0
-    66:19 speaker cartographer -> character 6
-    67:11 speaker cartographer -> character 6
-    76:11 item .node_entered -> item 52
-    76:27 answer_area arrival -> area 12
-    76:4 event happen -> event happen
-    79:16 item .fight -> item 39
-    82:11 value kind -> variable 13
-    82:19 item .rest -> item 41
-    83:5 speaker cartographer -> character 6
-    88:11 value kind -> variable 13
-    88:19 item .fight -> item 39
-    89:15 speaker cartographer -> character 6
-    90:11 speaker cartographer -> character 6
-    94:11 value kind -> variable 13
-    94:19 item .boss -> item 43
-    95:5 speaker cartographer -> character 6
-    99:15 speaker cartographer -> character 6
-    100:11 speaker cartographer -> character 6
-    107:11 item .card_sacrificed -> item 53
-    107:30 answer_area sacrifice -> area 19
-    107:4 event happen -> event happen
-    110:17 item .gull -> item 35
-    113:5 speaker cartographer -> character 6
-    117:5 speaker cartographer -> character 6
-    117:38 call card_name -> function 1
-    117:48 value spent -> variable 20
-    124:11 item .run_lost -> item 54
-    124:23 answer_area run_lost -> area 24
-    124:4 event happen -> event happen
-    129:5 speaker cartographer -> character 6
+    63:16 folder trail -> folder 1
+    64:9 target runs -> variable 0
+    65:12 value runs -> variable 0
+    65:23 speaker cartographer -> character 6
+    66:15 speaker cartographer -> character 6
+    74:11 item .node_entered -> item 52
+    74:27 answer_area arrival -> area 12
+    74:4 event happen -> event happen
+    77:16 item .fight -> item 39
+    80:15 value kind -> variable 13
+    80:23 item .rest -> item 41
+    81:9 speaker cartographer -> character 6
+    86:15 value kind -> variable 13
+    86:23 item .fight -> item 39
+    87:19 speaker cartographer -> character 6
+    88:15 speaker cartographer -> character 6
+    92:15 value kind -> variable 13
+    92:23 item .boss -> item 43
+    93:9 speaker cartographer -> character 6
+    97:19 speaker cartographer -> character 6
+    98:15 speaker cartographer -> character 6
+    104:11 item .card_sacrificed -> item 53
+    104:30 answer_area sacrifice -> area 19
+    104:4 event happen -> event happen
+    107:17 item .gull -> item 35
+    110:9 speaker cartographer -> character 6
+    114:9 speaker cartographer -> character 6
+    114:42 call card_name -> function 1
+    114:52 value spent -> variable 20
+    120:11 item .run_lost -> item 54
+    120:23 answer_area run_lost -> area 24
+    120:4 event happen -> event happen
+    124:9 speaker cartographer -> character 6
   trail/trail.krt
-    14:25 value outcomes.pay_toll.cost_gold -> data file 2, fields pay_toll.cost_gold
-    15:15 value gold -> function 3
-    15:23 value outcomes.pay_toll.cost_gold -> data file 2, fields pay_toll.cost_gold
-    17:9 use apply -> routine 4
-    17:15 item .pay_toll -> item 45
-    19:44 value outcomes.wade_across.cost_hp -> data file 2, fields wade_across.cost_hp
-    20:9 use apply -> routine 4
-    20:15 item .wade_across -> item 46
-    32:9 use apply -> routine 4
-    32:15 item .take_coin -> item 47
-    44:5 speaker cartographer -> character 6
-    47:9 use apply -> routine 4
-    47:15 item .offer_card -> item 48
-    59:34 value outcomes.rest_by_fire.gain_hp -> data file 2, fields rest_by_fire.gain_hp
-    60:9 use apply -> routine 4
-    60:15 item .rest_by_fire -> item 49
+    13:29 value outcomes.pay_toll.cost_gold -> data file 2, fields pay_toll.cost_gold
+    14:19 value gold -> function 3
+    14:27 value outcomes.pay_toll.cost_gold -> data file 2, fields pay_toll.cost_gold
+    16:13 use apply -> routine 4
+    16:19 item .pay_toll -> item 45
+    18:48 value outcomes.wade_across.cost_hp -> data file 2, fields wade_across.cost_hp
+    19:13 use apply -> routine 4
+    19:19 item .wade_across -> item 46
+    29:13 use apply -> routine 4
+    29:19 item .take_coin -> item 47
+    39:9 speaker cartographer -> character 6
+    42:13 use apply -> routine 4
+    42:19 item .offer_card -> item 48
+    52:38 value outcomes.rest_by_fire.gain_hp -> data file 2, fields rest_by_fire.gain_hp
+    53:13 use apply -> routine 4
+    53:19 item .rest_by_fire -> item 49

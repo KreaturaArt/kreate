@@ -19,15 +19,13 @@ on happen(.reached_embers): embers
 // waits until his hand is back. One card per round, so the round's words come
 // in turn, and the last one stays.
 area board_opening
-
-cue opening again
-    @stopping: keeper: (leaning) | My turn first. Always.
-    else: keeper: (dry) | My turn. You know the rules by now.
-    keeper_places(.adder)
-    keeper: (dry) | {cards.adder.name}. {@style(.shake): Mind its bite.}
-    if candles_left == 1: keeper: (leaning) | One candle left. I'd play carefully.
-end cue
-
+    cue opening again
+        @stopping: keeper: (leaning) | My turn first. Always.
+        else: keeper: (dry) | My turn. You know the rules by now.
+        keeper_places(.adder)
+        keeper: (dry) | {cards.adder.name}. {@style(.shake): Mind its bite.}
+        if candles_left == 1: keeper: (leaning) | One candle left. I'd play carefully.
+    end cue
 end area
 
 // --------------------------------------------------------------- the embers
@@ -35,26 +33,24 @@ end area
 // A rest site. The first rest is safe; each one after it is riskier, and the
 // risk lasts the attempt, so leaving and coming back doesn't help.
 area embers
+    cue warm
+        | Three strangers sit around the embers. They eye your deck.
+        # sound: embers_crackle
+        # mood: dim
+        if embers_rests == 0: | They seem friendly enough.
+        else if embers_rests == 1: | They seem hungrier than before.
+        else: | {@style(.shake): They are starving.}
 
-cue warm
-    | Three strangers sit around the embers. They eye your deck.
-    # sound: embers_crackle
-    # mood: dim
-    if embers_rests == 0: | They seem friendly enough.
-    else if embers_rests == 1: | They seem hungrier than before.
-    else: | {@style(.shake): They are starving.}
+        do rest ? Let a card warm itself by the fire
+            embers_rests + 1
+            choose_card(.warm)
+            if @random(1, 100) <= (embers_rests - 1) * 40: | The strangers eat {card_name(chosen)}. Only the bones are left.
+                also: lose_card(chosen)
+            else: | {card_name(chosen)} comes back stronger.
+                also: strengthen(chosen)
+            | You hold {card_count(chosen, deck_count(chosen))} now.
 
-    do rest ? Let a card warm itself by the fire
-        embers_rests + 1
-        choose_card(.warm)
-        if @random(1, 100) <= (embers_rests - 1) * 40: | The strangers eat {card_name(chosen)}. Only the bones are left.
-            also: lose_card(chosen)
-        else: | {card_name(chosen)} comes back stronger.
-            also: strengthen(chosen)
-        | You hold {card_count(chosen, deck_count(chosen))} now.
-
-    do ? Walk on
-        finish
-end cue
-
+        do ? Walk on
+            finish
+    end cue
 end area

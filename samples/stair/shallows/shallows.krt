@@ -20,23 +20,22 @@ function stake = 25 + 10 * flight
 area sunken_chapel
     var found = .salt_charm
 
-cue altar
-    | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
+    cue altar
+        | Water laps at the pews of a sunken chapel. On the altar, something glints under the surface.
 
-    do ? Reach into the water (lose {chapel_cost} HP)
-        wants hp > chapel_cost
-        else: | Your hands shake. You are too weak to reach that deep.
-        lose_hp(chapel_cost)
-        found = @random_item(.RelicId - .lantern_glass)
-        give_relic(found)
-        | You come up with the {relic_name(found)}, cold and dripping.
-        finish
-    do ? Pray, and leave the altar alone
-        heal(5)
-        | The water stills. You feel a little warmer.
-        finish
-end cue
-
+        do ? Reach into the water (lose {chapel_cost} HP)
+            wants hp > chapel_cost
+            else: | Your hands shake. You are too weak to reach that deep.
+            lose_hp(chapel_cost)
+            found = @random_item(.RelicId - .lantern_glass)
+            give_relic(found)
+            | You come up with the {relic_name(found)}, cold and dripping.
+            finish
+        do ? Pray, and leave the altar alone
+            heal(5)
+            | The water stills. You feel a little warmer.
+            finish
+    end cue
 end area
 
 // --------------------------------------------------------------- the mirror pool
@@ -44,48 +43,44 @@ end area
 // The odds grow with each look and last the attempt: coming back to the pool
 // later in the same attempt keeps them.
 area mirror_pool
+    cue surface
+        | A still pool reflects a ceiling that isn't there.
 
-cue surface
-    | A still pool reflects a ceiling that isn't there.
-
-    do again ? Look closer
-        pool_looks + 1
-        if @random(1, 100) <= pool_looks * 25: | Your reflection reaches out and hands you a purse.
-            also: gain_gold(50)
-            also: finish
-        else: | Your reflection only stares back. {if pool_looks >= 2: It looks hungrier.}
-    do ? Leave the pool
-        finish
-end cue
-
+        do again ? Look closer
+            pool_looks + 1
+            if @random(1, 100) <= pool_looks * 25: | Your reflection reaches out and hands you a purse.
+                also: gain_gold(50)
+                also: finish
+            else: | Your reflection only stares back. {if pool_looks >= 2: It looks hungrier.}
+        do ? Leave the pool
+            finish
+    end cue
 end area
 
 // --------------------------------------------------------------- the wager pit
 
 area wager_pit
+    cue pit
+        | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
 
-cue pit
-    | Below the stair, a crowd shouts around a flooded pit. A woman with a ledger waves you over.
-
-    say ? 'What's the wager?'
-        | 'Fight my brutes. Win, and I double your stake.'
-        ask
-            do accept ? Stake {stake} gold and climb down
-                wants gold >= stake
-                else: | 'Come back with coin,' she says, and closes the ledger.
-                pay_gold(stake)
-                fight(.pit_brutes)
-                if won_fight: | The crowd roars. She counts out {stake * 2} gold without a smile.
-                    also: gain_gold(stake * 2)
-                else: | You crawl out of the pit. She keeps the stake.
-            do ? Decline
-                | 'Cowards are welcome to watch.'
-        end ask
-        finish
-    do ? Walk past
-        finish
-end cue
-
+        say ? 'What's the wager?'
+            | 'Fight my brutes. Win, and I double your stake.'
+            ask
+                do accept ? Stake {stake} gold and climb down
+                    wants gold >= stake
+                    else: | 'Come back with coin,' she says, and closes the ledger.
+                    pay_gold(stake)
+                    fight(.pit_brutes)
+                    if won_fight: | The crowd roars. She counts out {stake * 2} gold without a smile.
+                        also: gain_gold(stake * 2)
+                    else: | You crawl out of the pit. She keeps the stake.
+                do ? Decline
+                    | 'Cowards are welcome to watch.'
+            end ask
+            finish
+        do ? Walk past
+            finish
+    end cue
 end area
 
 // --------------------------------------------------------------- the brutes
@@ -100,11 +95,9 @@ character brute
 end character
 
 area brute_taunts bark @shuffle
-
-cue taunt
-    @shuffle: brute: (grinning) | Come down here, little lamp.
-    else: brute: (grinning) | Bet on me next time.
-    else: brute: (grinning) | The water's warm down here.
-end cue
-
+    cue taunt
+        @shuffle: brute: (grinning) | Come down here, little lamp.
+        else: brute: (grinning) | Bet on me next time.
+        else: brute: (grinning) | The water's warm down here.
+    end cue
 end area

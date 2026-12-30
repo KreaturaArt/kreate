@@ -1,5 +1,5 @@
 unit "market/market.krt"
-source 10303 bytes, hash 0x9c159dc6bb53848e
+source 10829 bytes, hash 0x6d116921c3c064ab
 strings 125
   0 ""
   1 "market/market.krt"
@@ -138,218 +138,218 @@ positions 223
   8 35:4 @1706
   9 39:16 @1908
   10 43:6 @2007
-  11 47:5 @2174
-  12 56:5 @2612
-  13 71:5 @3460
-  14 92:6 @4123
-  15 96:5 @4276
-  16 129:11 @5565
-  17 131:11 @5591
-  18 133:8 @5606
-  19 134:8 @5642
-  20 138:10 @5764
-  21 140:6 @5833
-  22 143:5 @5902
-  23 150:5 @6189
-  24 156:5 @6341
-  25 157:8 @6356
-  26 163:8 @6596
-  27 178:6 @7156
-  28 180:5 @7174
-  29 192:11 @7545
-  30 194:11 @7573
-  31 196:8 @7589
-  32 197:8 @7626
-  33 200:6 @7664
-  34 203:5 @7734
-  35 210:5 @8063
-  36 216:5 @8221
-  37 217:8 @8236
-  38 234:6 @8819
-  39 236:5 @8850
-  40 241:5 @8941
-  41 246:5 @9032
-  42 258:11 @9424
-  43 261:11 @9544
-  44 263:8 @9560
-  45 266:6 @9598
-  46 269:5 @9686
-  47 273:5 @9851
-  48 275:8 @9902
+  11 46:9 @2185
+  12 55:9 @2655
+  13 70:9 @3559
+  14 90:6 @4253
+  15 93:9 @4417
+  16 125:11 @5785
+  17 127:11 @5811
+  18 129:8 @5826
+  19 130:8 @5862
+  20 134:10 @5984
+  21 136:6 @6053
+  22 138:9 @6129
+  23 145:9 @6440
+  24 151:9 @6612
+  25 152:12 @6631
+  26 158:12 @6891
+  27 172:6 @7478
+  28 173:9 @7499
+  29 184:11 @7881
+  30 186:11 @7909
+  31 188:8 @7925
+  32 189:8 @7962
+  33 192:6 @8000
+  34 194:9 @8077
+  35 201:9 @8430
+  36 207:9 @8608
+  37 208:12 @8627
+  38 224:6 @9237
+  39 225:9 @9271
+  40 230:9 @9378
+  41 235:9 @9485
+  42 246:11 @9888
+  43 249:11 @10008
+  44 251:8 @10024
+  45 254:6 @10062
+  46 256:9 @10157
+  47 260:9 @10334
+  48 262:12 @10393
   49 26:13 @1350
   50 35:10 @1712
   51 35:17 @1719
   52 35:29 @1731
   53 35:4 @1706
-  54 58:5 @2709
-  55 59:5 @2779
-  56 60:5 @2858
-  57 61:5 @2946
-  58 63:5 @3077
-  59 64:5 @3142
-  60 72:10 @3476
-  61 79:9 @3618
-  62 97:11 @4300
-  63 99:5 @4414
-  64 100:5 @4476
-  65 103:13 @4581
-  66 103:21 @4589
-  67 104:13 @4607
-  68 107:13 @4708
-  69 107:21 @4716
-  70 108:13 @4735
-  71 111:13 @4825
-  72 111:21 @4833
-  73 116:5 @5019
-  74 117:5 @5096
-  75 133:14 @5612
-  76 133:26 @5624
-  77 133:8 @5606
-  78 134:12 @5646
-  79 134:23 @5657
-  80 134:8 @5642
-  81 138:50 @5804
-  82 144:8 @5915
-  83 144:17 @5924
-  84 144:24 @5931
-  85 145:13 @5995
-  86 145:22 @6004
-  87 145:30 @6012
-  88 146:11 @6057
-  89 151:11 @6215
-  90 152:5 @6246
-  91 153:5 @6319
-  92 157:46 @6394
-  93 157:69 @6417
-  94 158:15 @6460
-  95 158:24 @6469
-  96 159:9 @6490
-  97 159:17 @6498
-  98 160:9 @6519
-  99 160:14 @6524
-  100 161:9 @6541
-  101 164:15 @6632
-  102 165:9 @6657
-  103 165:26 @6674
-  104 165:49 @6697
-  105 181:5 @7183
-  106 182:5 @7243
-  107 196:14 @7595
-  108 196:26 @7607
-  109 196:8 @7589
-  110 197:14 @7632
-  111 197:8 @7626
-  112 204:8 @7747
-  113 204:17 @7756
-  114 204:25 @7764
-  115 205:13 @7841
-  116 205:22 @7850
-  117 205:29 @7857
-  118 206:11 @7921
-  119 211:11 @8090
-  120 212:5 @8119
-  121 213:5 @8199
-  122 218:15 @8299
-  123 219:9 @8318
-  124 220:9 @8336
-  125 220:14 @8341
-  126 221:9 @8359
-  127 237:11 @8866
-  128 237:20 @8875
-  129 238:5 @8885
-  130 242:11 @8955
-  131 242:20 @8964
-  132 243:5 @8974
-  133 247:11 @9047
-  134 247:20 @9056
-  135 248:5 @9066
-  136 263:14 @9566
-  137 263:8 @9560
-  138 270:5 @9696
-  139 276:9 @9940
-  140 279:15 @10128
-  141 280:9 @10147
-  142 281:9 @10165
-  143 281:14 @10170
-  144 282:9 @10185
-  145 48:5 @2184
-  146 49:15 @2271
-  147 50:11 @2322
-  148 51:11 @2381
-  149 57:5 @2629
-  150 58:19 @2723
-  151 59:22 @2796
-  152 60:19 @2872
-  153 61:23 @2964
-  154 62:5 @3006
-  155 63:18 @3090
-  156 74:8 @3506
-  157 77:8 @3543
-  158 78:9 @3570
-  159 74:5 @3503
-  160 77:5 @3540
-  161 98:5 @4314
-  162 99:19 @4428
-  163 100:22 @4493
-  164 102:12 @4552
-  165 104:30 @4624
-  166 106:12 @4678
-  167 108:26 @4748
-  168 110:12 @4796
-  169 112:13 @4854
-  170 101:5 @4537
-  171 102:9 @4549
-  172 106:9 @4675
-  173 110:9 @4793
-  174 115:5 @4962
-  175 116:20 @5034
-  176 97:5 @4294
-  177 130:5 @5574
-  178 144:37 @5944
-  179 145:43 @6025
-  180 146:17 @6063
-  181 152:23 @6264
-  182 157:28 @6376
-  183 161:22 @6554
-  184 163:21 @6609
-  185 165:23 @6671
-  186 169:8 @6884
-  187 151:5 @6209
-  188 157:5 @6353
-  189 158:9 @6454
-  190 163:5 @6593
-  191 164:9 @6626
-  192 169:5 @6881
-  193 181:23 @7201
-  194 193:5 @7555
-  195 204:42 @7781
-  196 205:46 @7874
-  197 206:28 @7938
-  198 212:23 @8137
-  199 217:29 @8257
-  200 221:16 @8366
-  201 223:8 @8412
-  202 211:5 @8084
-  203 217:5 @8233
-  204 218:9 @8293
-  205 223:5 @8409
-  206 238:22 @8902
-  207 243:23 @8992
-  208 248:22 @9083
-  209 237:5 @8860
-  210 242:5 @8949
-  211 247:5 @9041
-  212 259:5 @9434
-  213 270:19 @9710
-  214 275:15 @9909
-  215 276:22 @9953
-  216 278:14 @10090
-  217 282:23 @10199
-  218 284:8 @10249
-  219 275:5 @9899
-  220 278:5 @10081
-  221 279:9 @10122
-  222 284:5 @10246
+  54 57:9 @2760
+  55 58:9 @2834
+  56 59:9 @2917
+  57 60:9 @3009
+  58 62:9 @3148
+  59 63:9 @3217
+  60 71:14 @3579
+  61 78:13 @3741
+  62 94:15 @4445
+  63 96:9 @4567
+  64 97:9 @4633
+  65 100:17 @4750
+  66 100:25 @4758
+  67 101:17 @4780
+  68 104:17 @4889
+  69 104:25 @4897
+  70 105:17 @4920
+  71 108:17 @5018
+  72 108:25 @5026
+  73 113:9 @5232
+  74 114:9 @5313
+  75 129:14 @5832
+  76 129:26 @5844
+  77 129:8 @5826
+  78 130:12 @5866
+  79 130:23 @5877
+  80 130:8 @5862
+  81 134:50 @6024
+  82 139:12 @6146
+  83 139:21 @6155
+  84 139:28 @6162
+  85 140:17 @6230
+  86 140:26 @6239
+  87 140:34 @6247
+  88 141:15 @6296
+  89 146:15 @6470
+  90 147:9 @6505
+  91 148:9 @6582
+  92 152:50 @6669
+  93 152:73 @6692
+  94 153:19 @6739
+  95 153:28 @6748
+  96 154:13 @6773
+  97 154:21 @6781
+  98 155:13 @6806
+  99 155:18 @6811
+  100 156:13 @6832
+  101 159:19 @6931
+  102 160:13 @6960
+  103 160:30 @6977
+  104 160:53 @7000
+  105 174:9 @7512
+  106 175:9 @7576
+  107 188:14 @7931
+  108 188:26 @7943
+  109 188:8 @7925
+  110 189:14 @7968
+  111 189:8 @7962
+  112 195:12 @8094
+  113 195:21 @8103
+  114 195:29 @8111
+  115 196:17 @8192
+  116 196:26 @8201
+  117 196:33 @8208
+  118 197:15 @8276
+  119 202:15 @8461
+  120 203:9 @8494
+  121 204:9 @8578
+  122 209:19 @8694
+  123 210:13 @8717
+  124 211:13 @8739
+  125 211:18 @8744
+  126 212:13 @8766
+  127 226:15 @9291
+  128 226:24 @9300
+  129 227:9 @9314
+  130 231:15 @9396
+  131 231:24 @9405
+  132 232:9 @9419
+  133 236:15 @9504
+  134 236:24 @9513
+  135 237:9 @9527
+  136 251:14 @10030
+  137 251:8 @10024
+  138 257:9 @10171
+  139 263:13 @10435
+  140 266:19 @10631
+  141 267:13 @10654
+  142 268:13 @10676
+  143 268:18 @10681
+  144 269:13 @10700
+  145 47:9 @2199
+  146 48:19 @2290
+  147 49:15 @2345
+  148 50:15 @2408
+  149 56:9 @2676
+  150 57:23 @2774
+  151 58:26 @2851
+  152 59:23 @2931
+  153 60:27 @3027
+  154 61:9 @3073
+  155 62:22 @3161
+  156 73:12 @3613
+  157 76:12 @3658
+  158 77:13 @3689
+  159 73:9 @3610
+  160 76:9 @3655
+  161 95:9 @4463
+  162 96:23 @4581
+  163 97:26 @4650
+  164 99:16 @4717
+  165 101:34 @4797
+  166 103:16 @4855
+  167 105:30 @4933
+  168 107:16 @4985
+  169 109:17 @5051
+  170 98:9 @4698
+  171 99:13 @4714
+  172 103:13 @4852
+  173 107:13 @4982
+  174 112:9 @5171
+  175 113:24 @5247
+  176 94:9 @4439
+  177 126:5 @5794
+  178 139:41 @6175
+  179 140:47 @6260
+  180 141:21 @6302
+  181 147:27 @6523
+  182 152:32 @6651
+  183 156:26 @6845
+  184 158:25 @6904
+  185 160:27 @6974
+  186 164:12 @7199
+  187 146:9 @6464
+  188 152:9 @6628
+  189 153:13 @6733
+  190 158:9 @6888
+  191 159:13 @6925
+  192 164:9 @7196
+  193 174:27 @7530
+  194 185:5 @7891
+  195 195:46 @8128
+  196 196:50 @8225
+  197 197:32 @8293
+  198 203:27 @8512
+  199 208:33 @8648
+  200 212:20 @8773
+  201 214:12 @8823
+  202 202:9 @8455
+  203 208:9 @8624
+  204 209:13 @8688
+  205 214:9 @8820
+  206 227:26 @9331
+  207 232:27 @9437
+  208 237:26 @9544
+  209 226:9 @9285
+  210 231:9 @9390
+  211 236:9 @9498
+  212 247:5 @9898
+  213 257:23 @10185
+  214 262:19 @10400
+  215 263:26 @10448
+  216 265:18 @10589
+  217 269:27 @10714
+  218 271:12 @10768
+  219 262:9 @10390
+  220 265:9 @10580
+  221 266:13 @10625
+  222 271:9 @10765
 diagnostics 0, 0 dropped
 declarations 49
   0 enum "Side" in folder at 23:6
@@ -363,141 +363,141 @@ declarations 49
   8 answer "enter" in folder at 35:4
   9 routine "leave_market" in folder at 39:16
   10 area "square" in folder at 43:6
-  11 cue "noise" in 10 at 47:5
-  12 cue "quarrel" in 10 at 56:5
-  13 cue "around" in 10 at 71:5
-  14 area "standoff" in folder at 92:6
-  15 cue "face_off" in 14 at 96:5
-  16 character "wren" in folder at 129:11
-  17 actor "Wren" in 16 at 131:11
-  18 answer "talk" in 16 at 133:8
-  19 answer "use" in 16 at 134:8
-  20 function "pepper_price" in folder at 138:10
-  21 area "wren_stall" in folder at 140:6
-  22 cue "hello" in 21 at 143:5
-  23 cue "fish_smell" in 21 at 150:5
-  24 cue "counter" in 21 at 156:5
-  25 option "bought_pepper" in 21 at 157:8
-  26 option "haggle" in 21 at 163:8
-  27 area "wren_herring" in folder at 178:6
-  28 cue "shoo" in 27 at 180:5
-  29 character "oskar" in folder at 192:11
-  30 actor "Oskar" in 29 at 194:11
-  31 answer "talk" in 29 at 196:8
-  32 answer "near" in 29 at 197:8
-  33 area "oskar_stall" in folder at 200:6
-  34 cue "hello" in 33 at 203:5
-  35 cue "pepper_nose" in 33 at 210:5
-  36 cue "counter" in 33 at 216:5
-  37 option "bought_herring" in 33 at 217:8
-  38 area "oskar_calls" in folder at 234:6
-  39 cue "fresh" in 38 at 236:5
-  40 cue "cod" in 38 at 241:5
-  41 cue "sulk" in 38 at 246:5
-  42 character "hilde" in folder at 258:11
-  43 actor "Hilde" in 42 at 261:11
-  44 answer "talk" in 42 at 263:8
-  45 area "hilde_stall" in folder at 266:6
-  46 cue "hello" in 45 at 269:5
-  47 cue "counter" in 45 at 273:5
-  48 option "gossip" in 45 at 275:8
+  11 cue "noise" in 10 at 46:9
+  12 cue "quarrel" in 10 at 55:9
+  13 cue "around" in 10 at 70:9
+  14 area "standoff" in folder at 90:6
+  15 cue "face_off" in 14 at 93:9
+  16 character "wren" in folder at 125:11
+  17 actor "Wren" in 16 at 127:11
+  18 answer "talk" in 16 at 129:8
+  19 answer "use" in 16 at 130:8
+  20 function "pepper_price" in folder at 134:10
+  21 area "wren_stall" in folder at 136:6
+  22 cue "hello" in 21 at 138:9
+  23 cue "fish_smell" in 21 at 145:9
+  24 cue "counter" in 21 at 151:9
+  25 option "bought_pepper" in 21 at 152:12
+  26 option "haggle" in 21 at 158:12
+  27 area "wren_herring" in folder at 172:6
+  28 cue "shoo" in 27 at 173:9
+  29 character "oskar" in folder at 184:11
+  30 actor "Oskar" in 29 at 186:11
+  31 answer "talk" in 29 at 188:8
+  32 answer "near" in 29 at 189:8
+  33 area "oskar_stall" in folder at 192:6
+  34 cue "hello" in 33 at 194:9
+  35 cue "pepper_nose" in 33 at 201:9
+  36 cue "counter" in 33 at 207:9
+  37 option "bought_herring" in 33 at 208:12
+  38 area "oskar_calls" in folder at 224:6
+  39 cue "fresh" in 38 at 225:9
+  40 cue "cod" in 38 at 230:9
+  41 cue "sulk" in 38 at 235:9
+  42 character "hilde" in folder at 246:11
+  43 actor "Hilde" in 42 at 249:11
+  44 answer "talk" in 42 at 251:8
+  45 area "hilde_stall" in folder at 254:6
+  46 cue "hello" in 45 at 256:9
+  47 cue "counter" in 45 at 260:9
+  48 option "gossip" in 45 at 262:12
 references 96
   0 item "undecided" from folder at 26:13
   1 answer_key "gate" from folder at 35:10
   2 answer_area "standoff" from folder at 35:17
   3 answer_area "square" from folder at 35:29
   4 event "enter" from folder at 35:4
-  5 speaker "wren" from 10 at 58:5
-  6 speaker "oskar" from 10 at 59:5
-  7 speaker "wren" from 10 at 60:5
-  8 speaker "oskar" from 10 at 61:5
-  9 speaker "hilde" from 10 at 63:5
-  10 target "feud" from 10 at 64:5
-  11 with "harbour"."pip"."at_market" from 10 at 72:10
-  12 use "leave_market" from 10, 0 arguments at 79:9
-  13 value "feud" from 14 at 97:11
-  14 speaker "wren" from 14 at 99:5
-  15 speaker "oskar" from 14 at 100:5
-  16 target "sided" from 14 at 103:13
-  17 item "wren" from 14 at 103:21
-  18 speaker "oskar" from 14 at 104:13
-  19 target "sided" from 14 at 107:13
-  20 item "oskar" from 14 at 107:21
-  21 speaker "wren" from 14 at 108:13
-  22 target "sided" from 14 at 111:13
-  23 item "neither" from 14 at 111:21
-  24 speaker "hilde" from 14 at 116:5
-  25 target "feud" from 14 at 117:5
-  26 answer_area "standoff" from 16 at 133:14
-  27 answer_area "wren_stall" from 16 at 133:26
-  28 event "talk" from 16 at 133:8
-  29 item "herring" from 16 at 134:12
-  30 answer_area "wren_herring" from 16 at 134:23
-  31 event "use" from 16 at 134:8
-  32 history "wren_stall"."haggle" from 20 at 138:50
-  33 value "sided" from 21 at 144:8
-  34 item "wren" from 21 at 144:17
-  35 speaker "wren" from 21 at 144:24
-  36 value "sided" from 21 at 145:13
-  37 item "oskar" from 21 at 145:22
-  38 speaker "wren" from 21 at 145:30
-  39 speaker "wren" from 21 at 146:11
-  40 value "oskar_stall"."bought_herring" from 21 at 151:11
-  41 speaker "wren" from 21 at 152:5
-  42 target "feud" from 21 at 153:5
-  43 value "pepper_price" from 21 at 157:46
-  44 value "pepper_price" from 21 at 157:69
-  45 value "coins" from 21 at 158:15
-  46 value "pepper_price" from 21 at 158:24
-  47 target "coins" from 21 at 159:9
-  48 value "pepper_price" from 21 at 159:17
-  49 use "give" from 21, 1 arguments at 160:9
-  50 item "pepper" from 21, argument 0 at 160:14
-  51 speaker "wren" from 21 at 161:9
-  52 value "pepper_price" from 21 at 164:15
-  53 speaker "wren" from 21 at 165:9
-  54 value "pepper_price" from 21 at 165:26
-  55 value "pepper_price" from 21 at 165:49
-  56 speaker "wren" from 27 at 181:5
-  57 target "feud" from 27 at 182:5
-  58 answer_area "standoff" from 29 at 196:14
-  59 answer_area "oskar_stall" from 29 at 196:26
-  60 event "talk" from 29 at 196:8
-  61 answer_area "oskar_calls" from 29 at 197:14
-  62 event "near" from 29 at 197:8
-  63 value "sided" from 33 at 204:8
-  64 item "oskar" from 33 at 204:17
-  65 speaker "oskar" from 33 at 204:25
-  66 value "sided" from 33 at 205:13
-  67 item "wren" from 33 at 205:22
-  68 speaker "oskar" from 33 at 205:29
-  69 speaker "oskar" from 33 at 206:11
-  70 value "wren_stall"."bought_pepper" from 33 at 211:11
-  71 speaker "oskar" from 33 at 212:5
-  72 target "feud" from 33 at 213:5
-  73 value "coins" from 33 at 218:15
-  74 target "coins" from 33 at 219:9
-  75 use "give" from 33, 1 arguments at 220:9
-  76 item "herring" from 33, argument 0 at 220:14
-  77 speaker "oskar" from 33 at 221:9
-  78 value "sided" from 38 at 237:11
-  79 item "wren" from 38 at 237:20
-  80 speaker "oskar" from 38 at 238:5
-  81 value "sided" from 38 at 242:11
-  82 item "wren" from 38 at 242:20
-  83 speaker "oskar" from 38 at 243:5
-  84 value "sided" from 38 at 247:11
-  85 item "wren" from 38 at 247:20
-  86 speaker "oskar" from 38 at 248:5
-  87 answer_area "hilde_stall" from 42 at 263:14
-  88 event "talk" from 42 at 263:8
-  89 speaker "hilde" from 45 at 270:5
-  90 speaker "hilde" from 45 at 276:9
-  91 value "coins" from 45 at 279:15
-  92 target "coins" from 45 at 280:9
-  93 use "give" from 45, 1 arguments at 281:9
-  94 item "roll" from 45, argument 0 at 281:14
-  95 speaker "hilde" from 45 at 282:9
+  5 speaker "wren" from 10 at 57:9
+  6 speaker "oskar" from 10 at 58:9
+  7 speaker "wren" from 10 at 59:9
+  8 speaker "oskar" from 10 at 60:9
+  9 speaker "hilde" from 10 at 62:9
+  10 target "feud" from 10 at 63:9
+  11 with "harbour"."pip"."at_market" from 10 at 71:14
+  12 use "leave_market" from 10, 0 arguments at 78:13
+  13 value "feud" from 14 at 94:15
+  14 speaker "wren" from 14 at 96:9
+  15 speaker "oskar" from 14 at 97:9
+  16 target "sided" from 14 at 100:17
+  17 item "wren" from 14 at 100:25
+  18 speaker "oskar" from 14 at 101:17
+  19 target "sided" from 14 at 104:17
+  20 item "oskar" from 14 at 104:25
+  21 speaker "wren" from 14 at 105:17
+  22 target "sided" from 14 at 108:17
+  23 item "neither" from 14 at 108:25
+  24 speaker "hilde" from 14 at 113:9
+  25 target "feud" from 14 at 114:9
+  26 answer_area "standoff" from 16 at 129:14
+  27 answer_area "wren_stall" from 16 at 129:26
+  28 event "talk" from 16 at 129:8
+  29 item "herring" from 16 at 130:12
+  30 answer_area "wren_herring" from 16 at 130:23
+  31 event "use" from 16 at 130:8
+  32 history "wren_stall"."haggle" from 20 at 134:50
+  33 value "sided" from 21 at 139:12
+  34 item "wren" from 21 at 139:21
+  35 speaker "wren" from 21 at 139:28
+  36 value "sided" from 21 at 140:17
+  37 item "oskar" from 21 at 140:26
+  38 speaker "wren" from 21 at 140:34
+  39 speaker "wren" from 21 at 141:15
+  40 value "oskar_stall"."bought_herring" from 21 at 146:15
+  41 speaker "wren" from 21 at 147:9
+  42 target "feud" from 21 at 148:9
+  43 value "pepper_price" from 21 at 152:50
+  44 value "pepper_price" from 21 at 152:73
+  45 value "coins" from 21 at 153:19
+  46 value "pepper_price" from 21 at 153:28
+  47 target "coins" from 21 at 154:13
+  48 value "pepper_price" from 21 at 154:21
+  49 use "give" from 21, 1 arguments at 155:13
+  50 item "pepper" from 21, argument 0 at 155:18
+  51 speaker "wren" from 21 at 156:13
+  52 value "pepper_price" from 21 at 159:19
+  53 speaker "wren" from 21 at 160:13
+  54 value "pepper_price" from 21 at 160:30
+  55 value "pepper_price" from 21 at 160:53
+  56 speaker "wren" from 27 at 174:9
+  57 target "feud" from 27 at 175:9
+  58 answer_area "standoff" from 29 at 188:14
+  59 answer_area "oskar_stall" from 29 at 188:26
+  60 event "talk" from 29 at 188:8
+  61 answer_area "oskar_calls" from 29 at 189:14
+  62 event "near" from 29 at 189:8
+  63 value "sided" from 33 at 195:12
+  64 item "oskar" from 33 at 195:21
+  65 speaker "oskar" from 33 at 195:29
+  66 value "sided" from 33 at 196:17
+  67 item "wren" from 33 at 196:26
+  68 speaker "oskar" from 33 at 196:33
+  69 speaker "oskar" from 33 at 197:15
+  70 value "wren_stall"."bought_pepper" from 33 at 202:15
+  71 speaker "oskar" from 33 at 203:9
+  72 target "feud" from 33 at 204:9
+  73 value "coins" from 33 at 209:19
+  74 target "coins" from 33 at 210:13
+  75 use "give" from 33, 1 arguments at 211:13
+  76 item "herring" from 33, argument 0 at 211:18
+  77 speaker "oskar" from 33 at 212:13
+  78 value "sided" from 38 at 226:15
+  79 item "wren" from 38 at 226:24
+  80 speaker "oskar" from 38 at 227:9
+  81 value "sided" from 38 at 231:15
+  82 item "wren" from 38 at 231:24
+  83 speaker "oskar" from 38 at 232:9
+  84 value "sided" from 38 at 236:15
+  85 item "wren" from 38 at 236:24
+  86 speaker "oskar" from 38 at 237:9
+  87 answer_area "hilde_stall" from 42 at 251:14
+  88 event "talk" from 42 at 251:8
+  89 speaker "hilde" from 45 at 257:9
+  90 speaker "hilde" from 45 at 263:13
+  91 value "coins" from 45 at 266:19
+  92 target "coins" from 45 at 267:13
+  93 use "give" from 45, 1 arguments at 268:13
+  94 item "roll" from 45, argument 0 at 268:18
+  95 speaker "hilde" from 45 at 269:13
 variables 2
   0 decl 5 "feud" value code 0+1
   1 decl 6 "sided" value code 1+1
@@ -531,21 +531,21 @@ cues 16
   14 decl 46 "hello" conditions 0+0 offers 0+0 rows code 142+1
   15 decl 47 "counter" conditions 0+0 offers 11+3
 options 13
-  0 unnamed at 74:5 title conditions 0+0 title message 11 source "? Look around" rows code 25+1
-  1 unnamed at 77:5 title conditions 0+0 title message 12 source "? Leave the market" rows code 26+3
-  2 unnamed at 102:9 title conditions 0+0 title message 17 source "? Side with Wren" rows code 29+3
-  3 unnamed at 106:9 title conditions 0+0 title message 19 source "? Side with Oskar" rows code 32+3
-  4 unnamed at 110:9 title conditions 0+0 title message 21 source "? Stay out of it" rows code 35+3
-  5 decl 25 "bought_pepper" at 157:5 again title conditions 2+1 title message 30 rows code 83+7
-  6 decl 26 "haggle" at 163:5 again title conditions 3+1 title message 32 rows code 93+1
-  7 unnamed at 169:5 title conditions 0+0 title message 34 source "? Back to the square" rows code 94+1
-  8 decl 37 "bought_herring" at 217:5 again title conditions 5+1 title message 41 rows code 122+7
-  9 unnamed at 223:5 title conditions 0+0 title message 43 source "? Back to the square" rows code 129+1
-  10 decl 48 "gossip" at 275:5 title conditions 0+0 title message 49 rows code 143+1
-  11 unnamed at 278:5 again title conditions 9+1 title message 51 source "? Buy a roll for 1 coin" rows code 147+7
-  12 unnamed at 284:5 title conditions 0+0 title message 53 source "? Back to the square" rows code 154+1
+  0 unnamed at 73:9 title conditions 0+0 title message 11 source "? Look around" rows code 25+1
+  1 unnamed at 76:9 title conditions 0+0 title message 12 source "? Leave the market" rows code 26+3
+  2 unnamed at 99:13 title conditions 0+0 title message 17 source "? Side with Wren" rows code 29+3
+  3 unnamed at 103:13 title conditions 0+0 title message 19 source "? Side with Oskar" rows code 32+3
+  4 unnamed at 107:13 title conditions 0+0 title message 21 source "? Stay out of it" rows code 35+3
+  5 decl 25 "bought_pepper" at 152:9 again title conditions 2+1 title message 30 rows code 83+7
+  6 decl 26 "haggle" at 158:9 again title conditions 3+1 title message 32 rows code 93+1
+  7 unnamed at 164:9 title conditions 0+0 title message 34 source "? Back to the square" rows code 94+1
+  8 decl 37 "bought_herring" at 208:9 again title conditions 5+1 title message 41 rows code 122+7
+  9 unnamed at 214:9 title conditions 0+0 title message 43 source "? Back to the square" rows code 129+1
+  10 decl 48 "gossip" at 262:9 title conditions 0+0 title message 49 rows code 143+1
+  11 unnamed at 265:9 again title conditions 9+1 title message 51 source "? Buy a roll for 1 coin" rows code 147+7
+  12 unnamed at 271:9 title conditions 0+0 title message 53 source "? Back to the square" rows code 154+1
 asks 1
-  0 at 101:5 offers 3+3
+  0 at 98:9 offers 3+3
 offers 14
   0 join 11
   1 option 0
@@ -562,16 +562,16 @@ offers 14
   12 option 11
   13 option 12
 conditions 10
-  0 needs at 97:5 expression code 38+3
-  1 needs at 151:5 expression code 74+1
-  2 needs at 158:9 expression code 80+3
-  3 needs at 164:9 expression code 90+3
-  4 needs at 211:5 expression code 113+1
-  5 needs at 218:9 expression code 119+3
-  6 needs at 237:5 expression code 130+3
-  7 needs at 242:5 expression code 134+3
-  8 needs at 247:5 expression code 138+3
-  9 needs at 279:9 expression code 144+3
+  0 needs at 94:9 expression code 38+3
+  1 needs at 146:9 expression code 74+1
+  2 needs at 153:13 expression code 80+3
+  3 needs at 159:13 expression code 90+3
+  4 needs at 202:9 expression code 113+1
+  5 needs at 209:13 expression code 119+3
+  6 needs at 226:9 expression code 130+3
+  7 needs at 231:9 expression code 134+3
+  8 needs at 236:9 expression code 138+3
+  9 needs at 266:13 expression code 144+3
 areas 7
   0 decl 10 "square" variables 0+0 cues 0+3
   1 decl 14 "standoff" variables 0+0 cues 3+1
@@ -609,60 +609,60 @@ answer areas 9
 story tags 0
 story notes 0
 messages 54
-  0 text at 48:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "noise"
-  1 text at 49:15 pieces 1+1 tags 0+0 notes 0+0 owner decl 11 "noise"
-  2 text at 50:11 pieces 2+1 tags 0+0 notes 0+0 owner decl 11 "noise"
-  3 text at 51:11 pieces 3+1 tags 0+0 notes 0+0 owner decl 11 "noise"
-  4 text at 57:5 pieces 4+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  5 text at 58:19 speaker 5 tone "sharp" pieces 5+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  6 text at 59:22 speaker 6 tone "booming" pieces 6+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  7 text at 60:19 speaker 7 tone "sharp" pieces 7+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  8 text at 61:23 speaker 8 tone "laughing" pieces 8+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  9 text at 62:5 pieces 9+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  10 text at 63:18 speaker 9 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
-  11 title at 74:8 pieces 11+1 tags 0+0 notes 0+0 owner decl 13 "around"
-  12 title at 77:8 pieces 12+1 tags 0+0 notes 0+0 owner decl 13 "around"
-  13 text at 78:9 pieces 13+1 tags 0+0 notes 0+0 owner decl 13 "around"
-  14 text at 98:5 pieces 14+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  15 text at 99:19 speaker 14 tone "sharp" pieces 15+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  16 text at 100:22 speaker 15 tone "booming" pieces 16+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  17 title at 102:12 pieces 17+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  18 text at 104:30 speaker 18 tone "sulking" pieces 18+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  19 title at 106:12 pieces 19+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  20 text at 108:26 speaker 21 tone "hurt" pieces 20+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  21 title at 110:12 pieces 21+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  22 text at 112:13 pieces 22+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  23 text at 115:5 pieces 23+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  24 text at 116:20 speaker 24 tone "stern" pieces 24+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
-  25 text at 130:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 16 "wren"
-  26 text at 144:37 speaker 35 tone "warm" pieces 26+1 tags 0+0 notes 0+0 owner decl 22 "hello"
-  27 text at 145:43 speaker 38 tone "hurt" pieces 27+1 tags 0+0 notes 0+0 owner decl 22 "hello"
-  28 text at 146:17 speaker 39 pieces 28+1 tags 0+0 notes 0+0 owner decl 22 "hello"
-  29 text at 152:23 speaker 41 tone "disgusted" pieces 29+1 tags 0+0 notes 0+0 owner decl 23 "fish_smell"
-  30 title at 157:28 pieces 30+9 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
-  31 text at 161:22 speaker 51 tone "warm" pieces 39+1 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
-  32 title at 163:21 pieces 40+1 tags 0+0 notes 0+0 owner decl 26 "haggle"
-  33 text at 165:23 speaker 53 tone "sharp" pieces 41+9 tags 0+0 notes 0+0 owner decl 26 "haggle"
-  34 title at 169:8 pieces 50+1 tags 0+0 notes 0+0 owner decl 24 "counter"
-  35 text at 181:23 speaker 56 tone "disgusted" pieces 51+1 tags 0+0 notes 0+0 owner decl 28 "shoo"
-  36 text at 193:5 pieces 52+1 tags 0+0 notes 0+0 owner decl 29 "oskar"
-  37 text at 204:42 speaker 65 tone "booming" pieces 53+1 tags 0+0 notes 0+0 owner decl 34 "hello"
-  38 text at 205:46 speaker 68 tone "sulking" pieces 54+1 tags 0+0 notes 0+0 owner decl 34 "hello"
-  39 text at 206:28 speaker 69 tone "booming" pieces 55+1 tags 0+0 notes 0+0 owner decl 34 "hello"
-  40 text at 212:23 speaker 71 tone "laughing" pieces 56+1 tags 0+0 notes 0+0 owner decl 35 "pepper_nose"
-  41 title at 217:29 pieces 57+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
-  42 text at 221:16 speaker 77 pieces 58+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
-  43 title at 223:8 pieces 59+1 tags 0+0 notes 0+0 owner decl 36 "counter"
-  44 text at 238:22 speaker 80 tone "booming" pieces 60+1 tags 0+0 notes 0+0 owner decl 39 "fresh"
-  45 text at 243:23 speaker 83 tone "laughing" pieces 61+1 tags 0+0 notes 0+0 owner decl 40 "cod"
-  46 text at 248:22 speaker 86 tone "sulking" pieces 62+1 tags 0+0 notes 0+0 owner decl 41 "sulk"
-  47 text at 259:5 pieces 63+1 tags 0+0 notes 0+1 owner decl 42 "hilde"
-  48 text at 270:19 speaker 89 tone "warm" pieces 64+7 tags 0+0 notes 0+0 owner decl 46 "hello"
-  49 title at 275:15 pieces 71+1 tags 0+0 notes 0+0 owner decl 48 "gossip"
-  50 text at 276:22 speaker 90 tone "dry" pieces 72+7 tags 0+0 notes 0+0 owner decl 48 "gossip"
-  51 title at 278:14 pieces 79+1 tags 0+0 notes 0+0 owner decl 47 "counter"
-  52 text at 282:23 speaker 95 tone "warm" pieces 80+1 tags 0+0 notes 0+0 owner decl 47 "counter"
-  53 title at 284:8 pieces 81+1 tags 0+0 notes 0+0 owner decl 47 "counter"
+  0 text at 47:9 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  1 text at 48:19 pieces 1+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  2 text at 49:15 pieces 2+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  3 text at 50:15 pieces 3+1 tags 0+0 notes 0+0 owner decl 11 "noise"
+  4 text at 56:9 pieces 4+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  5 text at 57:23 speaker 5 tone "sharp" pieces 5+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  6 text at 58:26 speaker 6 tone "booming" pieces 6+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  7 text at 59:23 speaker 7 tone "sharp" pieces 7+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  8 text at 60:27 speaker 8 tone "laughing" pieces 8+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  9 text at 61:9 pieces 9+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  10 text at 62:22 speaker 9 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 12 "quarrel"
+  11 title at 73:12 pieces 11+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  12 title at 76:12 pieces 12+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  13 text at 77:13 pieces 13+1 tags 0+0 notes 0+0 owner decl 13 "around"
+  14 text at 95:9 pieces 14+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  15 text at 96:23 speaker 14 tone "sharp" pieces 15+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  16 text at 97:26 speaker 15 tone "booming" pieces 16+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  17 title at 99:16 pieces 17+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  18 text at 101:34 speaker 18 tone "sulking" pieces 18+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  19 title at 103:16 pieces 19+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  20 text at 105:30 speaker 21 tone "hurt" pieces 20+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  21 title at 107:16 pieces 21+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  22 text at 109:17 pieces 22+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  23 text at 112:9 pieces 23+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  24 text at 113:24 speaker 24 tone "stern" pieces 24+1 tags 0+0 notes 0+0 owner decl 15 "face_off"
+  25 text at 126:5 pieces 25+1 tags 0+0 notes 0+0 owner decl 16 "wren"
+  26 text at 139:41 speaker 35 tone "warm" pieces 26+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  27 text at 140:47 speaker 38 tone "hurt" pieces 27+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  28 text at 141:21 speaker 39 pieces 28+1 tags 0+0 notes 0+0 owner decl 22 "hello"
+  29 text at 147:27 speaker 41 tone "disgusted" pieces 29+1 tags 0+0 notes 0+0 owner decl 23 "fish_smell"
+  30 title at 152:32 pieces 30+9 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
+  31 text at 156:26 speaker 51 tone "warm" pieces 39+1 tags 0+0 notes 0+0 owner decl 25 "bought_pepper"
+  32 title at 158:25 pieces 40+1 tags 0+0 notes 0+0 owner decl 26 "haggle"
+  33 text at 160:27 speaker 53 tone "sharp" pieces 41+9 tags 0+0 notes 0+0 owner decl 26 "haggle"
+  34 title at 164:12 pieces 50+1 tags 0+0 notes 0+0 owner decl 24 "counter"
+  35 text at 174:27 speaker 56 tone "disgusted" pieces 51+1 tags 0+0 notes 0+0 owner decl 28 "shoo"
+  36 text at 185:5 pieces 52+1 tags 0+0 notes 0+0 owner decl 29 "oskar"
+  37 text at 195:46 speaker 65 tone "booming" pieces 53+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  38 text at 196:50 speaker 68 tone "sulking" pieces 54+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  39 text at 197:32 speaker 69 tone "booming" pieces 55+1 tags 0+0 notes 0+0 owner decl 34 "hello"
+  40 text at 203:27 speaker 71 tone "laughing" pieces 56+1 tags 0+0 notes 0+0 owner decl 35 "pepper_nose"
+  41 title at 208:33 pieces 57+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
+  42 text at 212:20 speaker 77 pieces 58+1 tags 0+0 notes 0+0 owner decl 37 "bought_herring"
+  43 title at 214:12 pieces 59+1 tags 0+0 notes 0+0 owner decl 36 "counter"
+  44 text at 227:26 speaker 80 tone "booming" pieces 60+1 tags 0+0 notes 0+0 owner decl 39 "fresh"
+  45 text at 232:27 speaker 83 tone "laughing" pieces 61+1 tags 0+0 notes 0+0 owner decl 40 "cod"
+  46 text at 237:26 speaker 86 tone "sulking" pieces 62+1 tags 0+0 notes 0+0 owner decl 41 "sulk"
+  47 text at 247:5 pieces 63+1 tags 0+0 notes 0+1 owner decl 42 "hilde"
+  48 text at 257:23 speaker 89 tone "warm" pieces 64+7 tags 0+0 notes 0+0 owner decl 46 "hello"
+  49 title at 262:19 pieces 71+1 tags 0+0 notes 0+0 owner decl 48 "gossip"
+  50 text at 263:26 speaker 90 tone "dry" pieces 72+7 tags 0+0 notes 0+0 owner decl 48 "gossip"
+  51 title at 265:18 pieces 79+1 tags 0+0 notes 0+0 owner decl 47 "counter"
+  52 text at 269:27 speaker 95 tone "warm" pieces 80+1 tags 0+0 notes 0+0 owner decl 47 "counter"
+  53 title at 271:12 pieces 81+1 tags 0+0 notes 0+0 owner decl 47 "counter"
 message pieces 82
   0 text "The market was all noise: carts, gulls and a hundred bargains at once."
   1 text "A boy ran past with a crate of onions."

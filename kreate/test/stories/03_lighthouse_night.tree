@@ -52,20 +52,20 @@ declarations 65
   48 routine 'advance_world' in folder 0 at 03_lighthouse_night.krt:99:9
   49 routine 'light_lamp' in folder 0 at 03_lighthouse_night.krt:111:9
   50 area 'lighthouse' in folder 0 at 03_lighthouse_night.krt:125:6
-  51 cue 'intro' in 50 at 03_lighthouse_night.krt:128:5
-  52 cue 'tick' in 50 at 03_lighthouse_night.krt:135:5
-  53 cue 'rescue' in 50 at 03_lighthouse_night.krt:141:5
-  54 cue 'dawn' in 50 at 03_lighthouse_night.krt:151:5
-  55 cue 'kitchen' in 50 at 03_lighthouse_night.krt:170:5
-  56 cue 'stairs' in 50 at 03_lighthouse_night.krt:190:5
-  57 option 'listened' in 50 at 03_lighthouse_night.krt:199:8
-  58 cue 'lamp_room' in 50 at 03_lighthouse_night.krt:204:5
-  59 cue 'gallery' in 50 at 03_lighthouse_night.krt:226:5
-  60 option 'look' in 50 at 03_lighthouse_night.krt:241:8
-  61 cue 'company' in 50 at 03_lighthouse_night.krt:260:5
-  62 cue 'mara' in 50 at 03_lighthouse_night.krt:265:5
-  63 cue 'tobin' in 50 at 03_lighthouse_night.krt:286:5
-  64 cue 'exits' in 50 at 03_lighthouse_night.krt:300:5
+  51 cue 'intro' in 50 at 03_lighthouse_night.krt:127:9
+  52 cue 'tick' in 50 at 03_lighthouse_night.krt:134:9
+  53 cue 'rescue' in 50 at 03_lighthouse_night.krt:140:9
+  54 cue 'dawn' in 50 at 03_lighthouse_night.krt:150:9
+  55 cue 'kitchen' in 50 at 03_lighthouse_night.krt:169:9
+  56 cue 'stairs' in 50 at 03_lighthouse_night.krt:189:9
+  57 option 'listened' in 50 at 03_lighthouse_night.krt:198:12
+  58 cue 'lamp_room' in 50 at 03_lighthouse_night.krt:203:9
+  59 cue 'gallery' in 50 at 03_lighthouse_night.krt:225:9
+  60 option 'look' in 50 at 03_lighthouse_night.krt:240:12
+  61 cue 'company' in 50 at 03_lighthouse_night.krt:259:9
+  62 cue 'mara' in 50 at 03_lighthouse_night.krt:264:9
+  63 cue 'tobin' in 50 at 03_lighthouse_night.krt:285:9
+  64 cue 'exits' in 50 at 03_lighthouse_night.krt:299:9
 data files 1
   0 'rooms' in folder 0 at rooms.ziggy
 strings 141

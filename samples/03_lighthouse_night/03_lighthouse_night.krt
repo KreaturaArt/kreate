@@ -123,188 +123,186 @@ end routine
 // ---------------------------------------------------------------------------
 
 area lighthouse
+    // A passage: its text shows once per visit, and the lighthouse is visited once.
+    cue intro
+        @seed_random(7)
+        | The storm had been building since noon. Mara had gone up to the lamp hours ago.
+        # scene: intro
+    end cue
 
-// A passage: its text shows once per visit, and the lighthouse is visited once.
-cue intro
-    @seed_random(7)
-    | The storm had been building since noon. Mara had gone up to the lamp hours ago.
-    # scene: intro
-end cue
+    // ink's turn knot. It has no text, only rows, and plays on every step: `again`.
+    cue tick again
+        needs @turns() > 0
+        advance_world()
+    end cue
 
-// ink's turn knot. It has no text, only rows, and plays on every step: `again`.
-cue tick again
-    needs @turns() > 0
-    advance_world()
-end cue
-
-// The endings cut the run short: the room cues always have something left.
-cue rescue
-    needs known has .ship_drifting
-    needs told has .Mara
-    needs lamp == .bright
-    # ending: rescue
-    | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
-    | {if @count(told) == @count(.Person): Everyone had known. Everyone had helped.}
-    finish
-end cue
-
-cue dawn
-    needs @turns() >= 24
-    # ending: dawn
-    | Dawn came grey over the water. The tide was {tide}. In my head: {known + told}.
-    if known != []: | The last thing I had learned: {@highest(known)}.
-    // NOTE: ink's LIST_INVERT(known) is empty while known is the empty list
-    // (it has no list to invert against). `.Clue - known` names the enum, so
-    // with nothing learned this line lists every clue.
-    if .Clue - known != []: | I never found out about: {.Clue - known}.
-    finish
-end cue
-
-// Rooms: each comes up while the player is there. ink printed a room's text
-// after every pick, so its cue says `again`; without it the text would
-// show once per visit and only the menu would come back. `again` is about
-// the cue's text: each option keeps its own word. ink had to name these
-// knots in_kitchen and so on; the cue `kitchen` and the item `.kitchen`
-// never collide.
-
-cue kitchen again
-    needs here == .kitchen
-    | The kitchen{if tide >= .high: , loud with rain against the shutters}.
-    # location: {here}
-
-    with company, mara, tobin, exits
-
-    do ? Take the oil can
-        needs kitchen_holds has .oil_can
-        kitchen_holds - .oil_can
-        carrying + .oil_can
-        | It sloshed, half full.
-
-    do again ? Read the logbook
-        needs kitchen_holds has .logbook
-        @stopping: | Mara's hand: lamp lit at dusk, every night for eleven years.
-        else: | Tonight's entry was blank.
-        else: | I closed the logbook.
-end cue
-
-cue stairs again
-    needs here == .stairs
-    @stopping: | The stairs wound up into the dark.
-    # location: {here}
-    else: | The stairs again. Eighty-one steps.
-    # location: {here}
-
-    with company, mara, tobin, exits
-
-    do listened once ? Listen
-        | Under the wind, faintly: a bell. Out at sea.
-        learn(.heard_bell)
-end cue
-
-cue lamp_room again
-    needs here == .lamp_room
-    | The lamp room.
-    # location: {here}
-    # lamp: {lamp}
-    if lamp == .dark: | The great lens sat dark and cold.
-    else if lamp == .lit: | The great lens turned, throwing a thin beam.
-    else if lamp == .bright: | The great lens blazed out over the water.
-
-    with company, mara, tobin, exits
-
-    do ? Light the lamp
-        needs lamp == .dark
-        needs carrying has .matches
-        light_lamp()
-
-    do again ? Fill the reservoir
-        needs lamp == .lit
-        needs carrying has .oil_can
-        light_lamp()
-end cue
-
-cue gallery again
-    needs here == .gallery
-    | The gallery. The wind tried to peel me off the rail.
-    # location: {here}
-
-    with company, mara, tobin, exits
-
-    do ? Pick up the spyglass
-        needs gallery_holds has .spyglass
-        gallery_holds - .spyglass
-        carrying + .spyglass
-
-    // `@picks_since(look)` is 0 right after the player looked: no pick since.
-    // The title is worked out before the pick, so this is not a self-timing
-    // error; inside the option's rows it would be.
-    do look again ? Look out to sea {if @picks_since(look) == 0: again}
-        needs carrying has .spyglass
-        if lamp < .lit: | Only darkness and spray.
-        else if known has .ship_signalling: | The ship was drifting toward the rocks.
-            also: learn(.ship_drifting)
-        else if known has .heard_bell: | There: a ship, riding low. Its bell had carried this far.
-            also: learn(.saw_ship)
-        else: | Black waves, catching the beam.
-end cue
-
-// ---------------------------------------------------------------------------
-// Side cues: never played. A cue joins them with a `with` line. While a side
-// cue's needs hold, its text follows the cue's text and its options stand
-// where the `with` line stands: in the rooms above, before the room's own
-// options, as ink's `<-` lines stood before the room's choices.
-// ---------------------------------------------------------------------------
-
-// People move without a new visit, so the line must print on every step, as
-// ink's thread did each turn: `again`. Without it, once per visit.
-cue company side again
-    needs people_here != []
-    | {list_people(people_here)} {@plural(@count(people_here)): was / were} here.
-end cue
-
-cue mara side
-    needs people_here has .Mara
-
-    do once ? Tell Mara about the ship
-        needs known has .saw_ship
-        needs known lacks .ship_drifting
-        | 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
-        told + .Mara
-
-    do ? Tell Mara the ship is drifting
+    // The endings cut the run short: the room cues always have something left.
+    cue rescue
         needs known has .ship_drifting
-        needs told lacks .Mara
-        | 'Then we keep the light burning,' she said. 'All night.'
-        told + .Mara
+        needs told has .Mara
+        needs lamp == .bright
+        # ending: rescue
+        | The beam swept the rocks, and the ship turned away from them, slowly, just in time.
+        | {if @count(told) == @count(.Person): Everyone had known. Everyone had helped.}
+        finish
+    end cue
 
-    do again ? Ask Mara what to do
-        if lamp == .dark: | 'Light it. Matches are in your pocket.'
-        else if lamp == .lit: | 'Oil. Kitchen.'
-        else if lamp == .bright: | 'Watch the sea.'
-end cue
+    cue dawn
+        needs @turns() >= 24
+        # ending: dawn
+        | Dawn came grey over the water. The tide was {tide}. In my head: {known + told}.
+        if known != []: | The last thing I had learned: {@highest(known)}.
+        // NOTE: ink's LIST_INVERT(known) is empty while known is the empty list
+        // (it has no list to invert against). `.Clue - known` names the enum, so
+        // with nothing learned this line lists every clue.
+        if .Clue - known != []: | I never found out about: {.Clue - known}.
+        finish
+    end cue
 
-cue tobin side
-    needs people_here has .Tobin
+    // Rooms: each comes up while the player is there. ink printed a room's text
+    // after every pick, so its cue says `again`; without it the text would
+    // show once per visit and only the menu would come back. `again` is about
+    // the cue's text: each option keeps its own word. ink had to name these
+    // knots in_kitchen and so on; the cue `kitchen` and the item `.kitchen`
+    // never collide.
 
-    // `listened`: true once the reader has picked Listen on the stairs.
-    do once ? Ask Tobin about the bell
-        | 'Wreck bell,' he said. 'Means someone's out there.' {if listened: I'd heard it too.}
-        told + .Tobin
+    cue kitchen again
+        needs here == .kitchen
+        | The kitchen{if tide >= .high: , loud with rain against the shutters}.
+        # location: {here}
 
-    // ink's `carrying ^ (oil_can, spyglass)`: either one will do.
-    do once ? Show Tobin what I was carrying
-        needs carrying has .oil_can or carrying has .spyglass
-        | He looked at the {carrying - .matches}. 'Busy night.'
-end cue
+        with company, mara, tobin, exits
 
-cue exits side
-    do again ? Go up to the {room_name(room_above)}
-        needs room_above != []
-        here = room_above
+        do ? Take the oil can
+            needs kitchen_holds has .oil_can
+            kitchen_holds - .oil_can
+            carrying + .oil_can
+            | It sloshed, half full.
 
-    do again ? Go down to the {room_name(room_below)}
-        needs room_below != []
-        here = room_below
-end cue
+        do again ? Read the logbook
+            needs kitchen_holds has .logbook
+            @stopping: | Mara's hand: lamp lit at dusk, every night for eleven years.
+            else: | Tonight's entry was blank.
+            else: | I closed the logbook.
+    end cue
 
+    cue stairs again
+        needs here == .stairs
+        @stopping: | The stairs wound up into the dark.
+        # location: {here}
+        else: | The stairs again. Eighty-one steps.
+        # location: {here}
+
+        with company, mara, tobin, exits
+
+        do listened once ? Listen
+            | Under the wind, faintly: a bell. Out at sea.
+            learn(.heard_bell)
+    end cue
+
+    cue lamp_room again
+        needs here == .lamp_room
+        | The lamp room.
+        # location: {here}
+        # lamp: {lamp}
+        if lamp == .dark: | The great lens sat dark and cold.
+        else if lamp == .lit: | The great lens turned, throwing a thin beam.
+        else if lamp == .bright: | The great lens blazed out over the water.
+
+        with company, mara, tobin, exits
+
+        do ? Light the lamp
+            needs lamp == .dark
+            needs carrying has .matches
+            light_lamp()
+
+        do again ? Fill the reservoir
+            needs lamp == .lit
+            needs carrying has .oil_can
+            light_lamp()
+    end cue
+
+    cue gallery again
+        needs here == .gallery
+        | The gallery. The wind tried to peel me off the rail.
+        # location: {here}
+
+        with company, mara, tobin, exits
+
+        do ? Pick up the spyglass
+            needs gallery_holds has .spyglass
+            gallery_holds - .spyglass
+            carrying + .spyglass
+
+        // `@picks_since(look)` is 0 right after the player looked: no pick since.
+        // The title is worked out before the pick, so this is not a self-timing
+        // error; inside the option's rows it would be.
+        do look again ? Look out to sea {if @picks_since(look) == 0: again}
+            needs carrying has .spyglass
+            if lamp < .lit: | Only darkness and spray.
+            else if known has .ship_signalling: | The ship was drifting toward the rocks.
+                also: learn(.ship_drifting)
+            else if known has .heard_bell: | There: a ship, riding low. Its bell had carried this far.
+                also: learn(.saw_ship)
+            else: | Black waves, catching the beam.
+    end cue
+
+    // ---------------------------------------------------------------------------
+    // Side cues: never played. A cue joins them with a `with` line. While a side
+    // cue's needs hold, its text follows the cue's text and its options stand
+    // where the `with` line stands: in the rooms above, before the room's own
+    // options, as ink's `<-` lines stood before the room's choices.
+    // ---------------------------------------------------------------------------
+
+    // People move without a new visit, so the line must print on every step, as
+    // ink's thread did each turn: `again`. Without it, once per visit.
+    cue company side again
+        needs people_here != []
+        | {list_people(people_here)} {@plural(@count(people_here)): was / were} here.
+    end cue
+
+    cue mara side
+        needs people_here has .Mara
+
+        do once ? Tell Mara about the ship
+            needs known has .saw_ship
+            needs known lacks .ship_drifting
+            | 'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
+            told + .Mara
+
+        do ? Tell Mara the ship is drifting
+            needs known has .ship_drifting
+            needs told lacks .Mara
+            | 'Then we keep the light burning,' she said. 'All night.'
+            told + .Mara
+
+        do again ? Ask Mara what to do
+            if lamp == .dark: | 'Light it. Matches are in your pocket.'
+            else if lamp == .lit: | 'Oil. Kitchen.'
+            else if lamp == .bright: | 'Watch the sea.'
+    end cue
+
+    cue tobin side
+        needs people_here has .Tobin
+
+        // `listened`: true once the reader has picked Listen on the stairs.
+        do once ? Ask Tobin about the bell
+            | 'Wreck bell,' he said. 'Means someone's out there.' {if listened: I'd heard it too.}
+            told + .Tobin
+
+        // ink's `carrying ^ (oil_can, spyglass)`: either one will do.
+        do once ? Show Tobin what I was carrying
+            needs carrying has .oil_can or carrying has .spyglass
+            | He looked at the {carrying - .matches}. 'Busy night.'
+    end cue
+
+    cue exits side
+        do again ? Go up to the {room_name(room_above)}
+            needs room_above != []
+            here = room_above
+
+        do again ? Go down to the {room_name(room_below)}
+            needs room_below != []
+            here = room_below
+    end cue
 end area

@@ -60,14 +60,12 @@ end character
 on happen(.attempt_begins): attempt_begins
 
 area attempt_begins
-
-cue begin again
-    @reset(map)
-    attempts + 1
-    if attempts == 1: hollis: (leaning) | Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get.
-    else: hollis: (amused) | Back again. Attempt number {attempts}. The wax remembers you.
-end cue
-
+    cue begin again
+        @reset(map)
+        attempts + 1
+        if attempts == 1: hollis: (leaning) | Sit. Three candles, one road.{@pause(0.5)} Let's see how far you get.
+        else: hollis: (amused) | Back again. Attempt number {attempts}. The wax remembers you.
+    end cue
 end area
 
 // --------------------------------------------------------------- an attempt ends
@@ -78,11 +76,10 @@ area attempt_lost
     var miles = 0.0
     var stops = [.fight]
 
-// A decimal and a set of items print as the language writes them: "3,5" in German, and the
-// stops by the names its catalog gives them (spec §9.5, §10.1.5).
-cue lost again
-    hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
-    | Hollis writes in his ledger: {miles} {@plural(miles): mile / miles}, {stops}.
-end cue
-
+    // A decimal and a set of items print as the language writes them: "3,5" in German, and the
+    // stops by the names its catalog gives them (spec §9.5, §10.1.5).
+    cue lost again
+        hollis: (hushed) | The last candle is out. Sit a while. We start again when you're ready.
+        | Hollis writes in his ledger: {miles} {@plural(miles): mile / miles}, {stops}.
+    end cue
 end area

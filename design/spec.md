@@ -817,8 +817,8 @@ area customer
 ### 4.2 Starting values
 
 ```krt
-var coins = market.start_coins          // a number designers tune: data (§3.6)
-function days = 3                       // a name that never changes: a function
+var coins = market.start_coins // a number designers tune: data (§3.6)
+function days = 3 // a name that never changes: a function
 function start_price = base_price(.saffron) * 2
 ```
 
@@ -1123,9 +1123,9 @@ character wren
     on use(.herring): wren_herring
 end character
 
-on enter(gate): standoff or square              // a prop, at folder scope
-on happen(.fireworks): fireworks_show           // a story's own event, at folder scope
-on talk(harbour.pip): pip_at_fair               // a visiting character, in fair/
+on enter(gate): standoff or square // a prop, at folder scope
+on happen(.fireworks): fireworks_show // a story's own event, at folder scope
+on talk(harbour.pip): pip_at_fair // a visiting character, in fair/
 ```
 
 `on EVENT [ "(" KEY ")" ] ":" AREA { or AREA }` names the areas that may answer an event, in
@@ -1676,10 +1676,10 @@ character oskar
 end character
 
 area oskar_calls bark @shuffle
-cue fresh
-    needs sided != .wren
-    oskar: (booming) | Herring! Fresh herring!
-end cue
+    cue fresh
+        needs sided != .wren
+        oskar: (booming) | Herring! Fresh herring!
+    end cue
 end area
 ```
 
@@ -1770,10 +1770,10 @@ var attempts = 0
 on happen(.attempt_begins): new_attempt
 
 area new_attempt
-cue begin again
-    @reset(table)
-    attempts + 1
-end cue
+    cue begin again
+        @reset(table)
+        attempts + 1
+    end cue
 end area
 ```
 
@@ -3293,12 +3293,12 @@ Not grammar: rules for writing that the tools and reviewers check.
 
    ```krt
    area shallows_events @shuffle
-   cue to_chapel once
-       go sunken_chapel
-   end cue
-   cue to_pool once
-       go mirror_pool
-   end cue
+       cue to_chapel once
+           go sunken_chapel
+       end cue
+       cue to_pool once
+           go mirror_pool
+       end cue
    end area
    ```
 
@@ -3481,9 +3481,9 @@ character oskar
 end character
 
 area oskar_calls bark
-cue fresh
-    oskar: (booming) | Herring! Fresh herring!
-end cue
+    cue fresh
+        oskar: (booming) | Herring! Fresh herring!
+    end cue
 end area
 ```
 

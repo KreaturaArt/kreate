@@ -27,73 +27,66 @@ on happen(.node_entered): arrival
 area arrival bark
     var kind = .fight
 
-cue fight
-    needs kind == .fight
-    @shuffle: hollis: (amused) | Cards out.
-    else: hollis: (amused) | Someone waits at my table.
-end cue
+    cue fight
+        needs kind == .fight
+        @shuffle: hollis: (amused) | Cards out.
+        else: hollis: (amused) | Someone waits at my table.
+    end cue
 
-cue boss
-    needs kind == .boss
-    hollis: (leaning) | The end of the road. I deal this one myself.
-    # length_max: 56
-end cue
+    cue boss
+        needs kind == .boss
+        hollis: (leaning) | The end of the road. I deal this one myself.
+        # length_max: 56
+    end cue
 
-cue elsewhere
-    @shuffle: hollis: (dry) | Mm.
-    else: hollis: (dry) | Walk on, walk on.
-end cue
-
+    cue elsewhere
+        @shuffle: hollis: (dry) | Mm.
+        else: hollis: (dry) | Walk on, walk on.
+    end cue
 end area
 
 // --------------------------------------------------------------- the events
 
 area ferry @event
+    cue crossing
+        | A ferryman waits at a black river, his lantern {@stopping: hung from the prow / burnt low}.
 
-cue crossing
-    | A ferryman waits at a black river, his lantern {@stopping: hung from the prow / burnt low}.
-
-    do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
-        wants affords(.pay_ferryman)
-        else: | You count your coins twice. Not enough.
-        apply(.pay_ferryman)
-        | He rows without a word.
-    do ? Swim across (lose {lost(.swim_across)})
-        apply(.swim_across)
-        | The cold takes your breath, and one of your candles.
-end cue
-
+        do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
+            wants affords(.pay_ferryman)
+            else: | You count your coins twice. Not enough.
+            apply(.pay_ferryman)
+            | He rows without a word.
+        do ? Swim across (lose {lost(.swim_across)})
+            apply(.swim_across)
+            | The cold takes your breath, and one of your candles.
+    end cue
 end area
 
 // The walk-through's new event (README.md, "A new card from data to line"). The
 // designer added "map.moth_glade" to events.ziggy and the outcomes; the link then
 // reported `map.moth_glade` as missing, and this area is the writer's answer.
 area moth_glade @event
+    cue glade
+        | Moths circle a lantern hung from a dead branch. One of them glows.
 
-cue glade
-    | Moths circle a lantern hung from a dead branch. One of them glows.
-
-    do ? Take the lantern down
-        apply(.take_lantern_moth)
-        | The glowing moth settles on your deck.
-        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
-    do ? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
-        apply(.sell_the_lantern)
-    do ? Leave it burning
-end cue
-
+        do ? Take the lantern down
+            apply(.take_lantern_moth)
+            | The glowing moth settles on your deck.
+            | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
+        do ? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)
+            apply(.sell_the_lantern)
+        do ? Leave it burning
+    end cue
 end area
 
 area campfire @event
+    cue fire
+        | Embers glow under a ring of stones.
+        if fires_rested > 0: | The ash of your last fire is still warm.
 
-cue fire
-    | Embers glow under a ring of stones.
-    if fires_rested > 0: | The ash of your last fire is still warm.
-
-    do ? Rest by the fire
-        fires_rested + 1
-        apply(.rest_by_fire)
-    do ? Walk on
-end cue
-
+        do ? Rest by the fire
+            fires_rested + 1
+            apply(.rest_by_fire)
+        do ? Walk on
+    end cue
 end area

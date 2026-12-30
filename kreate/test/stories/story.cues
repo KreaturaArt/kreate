@@ -1,135 +1,135 @@
 area fair.gate_walk at fair/fair.krt:31:6
-  cue first once at fair/fair.krt:33:5
-  cue emptying at fair/fair.krt:39:5
-    needs at fair/fair.krt:40:5
-area fair.board_read at fair/fair.krt:46:6
-  cue notice at fair/fair.krt:48:5
-area bark fair.fireworks_show at fair/fair.krt:69:6
-  cue rockets at fair/fair.krt:71:5
-area fair.fenn_stall at fair/fair.krt:88:6
-  cue intro once at fair/fair.krt:90:5
-  cue hello at fair/fair.krt:95:5
-  cue counter at fair/fair.krt:101:5
-    do bought_lantern at fair/fair.krt:104:5
-      wants at fair/fair.krt:105:9
-    do haggled at fair/fair.krt:115:5
-      needs at fair/fair.krt:116:9
-    do at fair/fair.krt:121:5
-    do at fair/fair.krt:125:5
-    do at fair/fair.krt:153:5
-area fair.quarrel at fair/fair.krt:164:6
-  cue argument once at fair/fair.krt:166:5
-    needs at fair/fair.krt:167:5
-area fair.ada_gate at fair/fair.krt:200:6
-  cue hello at fair/fair.krt:202:5
-  cue questions at fair/fair.krt:209:5
-    do at fair/fair.krt:210:5
-    do at fair/fair.krt:214:5
-      needs at fair/fair.krt:215:9
-    do at fair/fair.krt:218:5
-area fair.tam_show at fair/fair.krt:233:6
-  cue show at fair/fair.krt:235:5
-area bark fair.tam_calls at fair/fair.krt:256:6
-  cue sulky at fair/fair.krt:258:5
-    needs at fair/fair.krt:259:5
-  cue calls at fair/fair.krt:265:5
-area fair.coll_tent at fair/fair.krt:281:6
-  cue hello at fair/fair.krt:284:5
-area fair.pip_at_fair at fair/fair.krt:319:6
-  cue hello at fair/fair.krt:321:5
-area fair.wren_at_fair at fair/fair.krt:340:6
-  cue hello at fair/fair.krt:342:5
+  cue first once at fair/fair.krt:32:9
+  cue emptying at fair/fair.krt:38:9
+    needs at fair/fair.krt:39:9
+area fair.board_read at fair/fair.krt:44:6
+  cue notice at fair/fair.krt:45:9
+area bark fair.fireworks_show at fair/fair.krt:65:6
+  cue rockets at fair/fair.krt:66:9
+area fair.fenn_stall at fair/fair.krt:82:6
+  cue intro once at fair/fair.krt:83:9
+  cue hello at fair/fair.krt:88:9
+  cue counter at fair/fair.krt:94:9
+    do bought_lantern at fair/fair.krt:97:9
+      wants at fair/fair.krt:98:13
+    do haggled at fair/fair.krt:108:9
+      needs at fair/fair.krt:109:13
+    do at fair/fair.krt:114:9
+    do at fair/fair.krt:118:9
+    do at fair/fair.krt:146:9
+area fair.quarrel at fair/fair.krt:156:6
+  cue argument once at fair/fair.krt:157:9
+    needs at fair/fair.krt:158:9
+area fair.ada_gate at fair/fair.krt:190:6
+  cue hello at fair/fair.krt:191:9
+  cue questions at fair/fair.krt:198:9
+    do at fair/fair.krt:199:9
+    do at fair/fair.krt:203:9
+      needs at fair/fair.krt:204:13
+    do at fair/fair.krt:207:9
+area fair.tam_show at fair/fair.krt:221:6
+  cue show at fair/fair.krt:222:9
+area bark fair.tam_calls at fair/fair.krt:242:6
+  cue sulky at fair/fair.krt:243:9
+    needs at fair/fair.krt:244:9
+  cue calls at fair/fair.krt:250:9
+area fair.coll_tent at fair/fair.krt:265:6
+  cue hello at fair/fair.krt:267:9
+area fair.pip_at_fair at fair/fair.krt:301:6
+  cue hello at fair/fair.krt:302:9
+area fair.wren_at_fair at fair/fair.krt:320:6
+  cue hello at fair/fair.krt:321:9
 area harbour.talk_mara at harbour/harbour.krt:27:6
-  cue greeting at harbour/harbour.krt:31:5
-  cue chat at harbour/harbour.krt:40:5
-    do ferry at harbour/harbour.krt:42:5
-    do bought_ticket at harbour/harbour.krt:58:5
-      needs at harbour/harbour.krt:59:9
-    do at harbour/harbour.krt:67:5
-      needs at harbour/harbour.krt:68:9
+  cue greeting at harbour/harbour.krt:30:9
+  cue chat at harbour/harbour.krt:39:9
+    do ferry at harbour/harbour.krt:41:9
+    do bought_ticket at harbour/harbour.krt:57:9
+      needs at harbour/harbour.krt:58:13
+    do at harbour/harbour.krt:66:9
+      needs at harbour/harbour.krt:67:13
     with harbour.pip.on_pier
-    do at harbour/harbour.krt:74:5
+    do at harbour/harbour.krt:73:9
 area market.square at market/market.krt:43:6
-  cue noise at market/market.krt:47:5
-  cue quarrel once at market/market.krt:56:5
-  cue around at market/market.krt:71:5
+  cue noise at market/market.krt:46:9
+  cue quarrel once at market/market.krt:55:9
+  cue around at market/market.krt:70:9
     with harbour.pip.at_market
-    do at market/market.krt:74:5
-    do at market/market.krt:77:5
-area market.standoff at market/market.krt:92:6
-  cue face_off once at market/market.krt:96:5
-    needs at market/market.krt:97:5
-area market.wren_stall at market/market.krt:140:6
-  cue hello at market/market.krt:143:5
-  cue fish_smell once at market/market.krt:150:5
-    needs at market/market.krt:151:5
-  cue counter at market/market.krt:156:5
-    do bought_pepper at market/market.krt:157:5
-      needs at market/market.krt:158:9
-    do haggle at market/market.krt:163:5
-      needs at market/market.krt:164:9
-    do at market/market.krt:169:5
-area market.wren_herring at market/market.krt:178:6
-  cue shoo at market/market.krt:180:5
-area market.oskar_stall at market/market.krt:200:6
-  cue hello at market/market.krt:203:5
-  cue pepper_nose once at market/market.krt:210:5
-    needs at market/market.krt:211:5
-  cue counter at market/market.krt:216:5
-    do bought_herring at market/market.krt:217:5
-      needs at market/market.krt:218:9
-    do at market/market.krt:223:5
-area bark market.oskar_calls at market/market.krt:234:6
-  cue fresh at market/market.krt:236:5
-    needs at market/market.krt:237:5
-  cue cod at market/market.krt:241:5
-    needs at market/market.krt:242:5
-  cue sulk at market/market.krt:246:5
-    needs at market/market.krt:247:5
-area market.hilde_stall at market/market.krt:266:6
-  cue hello at market/market.krt:269:5
-  cue counter at market/market.krt:273:5
-    do gossip at market/market.krt:275:5
-    do at market/market.krt:278:5
-      needs at market/market.krt:279:9
-    do at market/market.krt:284:5
+    do at market/market.krt:73:9
+    do at market/market.krt:76:9
+area market.standoff at market/market.krt:90:6
+  cue face_off once at market/market.krt:93:9
+    needs at market/market.krt:94:9
+area market.wren_stall at market/market.krt:136:6
+  cue hello at market/market.krt:138:9
+  cue fish_smell once at market/market.krt:145:9
+    needs at market/market.krt:146:9
+  cue counter at market/market.krt:151:9
+    do bought_pepper at market/market.krt:152:9
+      needs at market/market.krt:153:13
+    do haggle at market/market.krt:158:9
+      needs at market/market.krt:159:13
+    do at market/market.krt:164:9
+area market.wren_herring at market/market.krt:172:6
+  cue shoo at market/market.krt:173:9
+area market.oskar_stall at market/market.krt:192:6
+  cue hello at market/market.krt:194:9
+  cue pepper_nose once at market/market.krt:201:9
+    needs at market/market.krt:202:9
+  cue counter at market/market.krt:207:9
+    do bought_herring at market/market.krt:208:9
+      needs at market/market.krt:209:13
+    do at market/market.krt:214:9
+area bark market.oskar_calls at market/market.krt:224:6
+  cue fresh at market/market.krt:225:9
+    needs at market/market.krt:226:9
+  cue cod at market/market.krt:230:9
+    needs at market/market.krt:231:9
+  cue sulk at market/market.krt:235:9
+    needs at market/market.krt:236:9
+area market.hilde_stall at market/market.krt:254:6
+  cue hello at market/market.krt:256:9
+  cue counter at market/market.krt:260:9
+    do gossip at market/market.krt:262:9
+    do at market/market.krt:265:9
+      needs at market/market.krt:266:13
+    do at market/market.krt:271:9
 on enter(fair.gate) at fair/fair.krt:28:4
   area fair.quarrel
   area fair.gate_walk
 on use(fair.board, .lantern) at fair/fair.krt:29:4
   area fair.board_read
-on happen(.fireworks) at fair/fair.krt:67:4
+on happen(.fireworks) at fair/fair.krt:63:4
   area fair.fireworks_show
-on talk in fair.fenn at fair/fair.krt:85:8
+on talk in fair.fenn at fair/fair.krt:79:8
   area fair.quarrel
   area fair.fenn_stall
-on talk in fair.ada at fair/fair.krt:197:8
+on talk in fair.ada at fair/fair.krt:187:8
   area fair.quarrel
   area fair.ada_gate
-on talk in fair.tam at fair/fair.krt:229:8
+on talk in fair.tam at fair/fair.krt:217:8
   area fair.tam_show
-on near in fair.tam at fair/fair.krt:230:8
+on near in fair.tam at fair/fair.krt:218:8
   area fair.tam_calls
-on talk in fair.coll at fair/fair.krt:278:8
+on talk in fair.coll at fair/fair.krt:262:8
   area fair.coll_tent
-on talk(harbour.pip) at fair/fair.krt:315:4
+on talk(harbour.pip) at fair/fair.krt:297:4
   area fair.pip_at_fair
-on talk(market.wren) at fair/fair.krt:316:4
+on talk(market.wren) at fair/fair.krt:298:4
   area fair.wren_at_fair
 on talk in harbour.mara at harbour/harbour.krt:24:8
   area harbour.talk_mara
 on enter(market.gate) at market/market.krt:35:4
   area market.standoff
   area market.square
-on talk in market.wren at market/market.krt:133:8
+on talk in market.wren at market/market.krt:129:8
   area market.standoff
   area market.wren_stall
-on use(.herring) in market.wren at market/market.krt:134:8
+on use(.herring) in market.wren at market/market.krt:130:8
   area market.wren_herring
-on talk in market.oskar at market/market.krt:196:8
+on talk in market.oskar at market/market.krt:188:8
   area market.standoff
   area market.oskar_stall
-on near in market.oskar at market/market.krt:197:8
+on near in market.oskar at market/market.krt:189:8
   area market.oskar_calls
-on talk in market.hilde at market/market.krt:263:8
+on talk in market.hilde at market/market.krt:251:8
   area market.hilde_stall

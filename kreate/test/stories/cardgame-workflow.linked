@@ -23,39 +23,39 @@ references 94
   7 answer_area "arrival" from folder at 25:27
   8 event "happen" from folder at 25:4
   9 item "fight" from 13 at 28:16
-  10 value "kind" from 13 at 31:11
-  11 item "fight" from 13 at 31:19
-  12 speaker "hollis" from 13 at 32:15
-  13 speaker "hollis" from 13 at 33:11
-  14 value "kind" from 13 at 37:11
-  15 item "boss" from 13 at 37:19
-  16 speaker "hollis" from 13 at 38:5
-  17 speaker "hollis" from 13 at 43:15
-  18 speaker "hollis" from 13 at 44:11
-  19 item "pay_ferryman"."cost_gold" from 18 at 56:29
-  20 call "affords" from 18, 1 arguments at 57:15
-  21 item "pay_ferryman" from 18, argument 0 at 57:23
-  22 use "apply" from 18, 1 arguments at 59:9
-  23 item "pay_ferryman" from 18, argument 0 at 59:15
-  24 call "lost" from 18, 1 arguments at 61:29
-  25 item "swim_across" from 18, argument 0 at 61:34
-  26 use "apply" from 18, 1 arguments at 62:9
-  27 item "swim_across" from 18, argument 0 at 62:15
-  28 use "apply" from 20, 1 arguments at 77:9
-  29 item "take_lantern_moth" from 20, argument 0 at 77:15
-  30 call "card_count" from 20, 2 arguments at 79:21
-  31 item "lantern_moth" from 20, argument 0 at 79:32
-  32 call "deck_count" from 20, 1 arguments at 79:47
-  33 item "lantern_moth" from 20, argument 0 at 79:58
-  34 call "deck_count" from 20, 1 arguments at 79:84
-  35 item "lantern_moth" from 20, argument 0 at 79:95
-  36 item "sell_the_lantern"."gain_gold" from 20 at 80:44
-  37 use "apply" from 20, 1 arguments at 81:9
-  38 item "sell_the_lantern" from 20, argument 0 at 81:15
-  39 value "fires_rested" from 22 at 91:8
-  40 target "fires_rested" from 22 at 94:9
-  41 use "apply" from 22, 1 arguments at 95:9
-  42 item "rest_by_fire" from 22, argument 0 at 95:15
+  10 value "kind" from 13 at 31:15
+  11 item "fight" from 13 at 31:23
+  12 speaker "hollis" from 13 at 32:19
+  13 speaker "hollis" from 13 at 33:15
+  14 value "kind" from 13 at 37:15
+  15 item "boss" from 13 at 37:23
+  16 speaker "hollis" from 13 at 38:9
+  17 speaker "hollis" from 13 at 43:19
+  18 speaker "hollis" from 13 at 44:15
+  19 item "pay_ferryman"."cost_gold" from 18 at 54:33
+  20 call "affords" from 18, 1 arguments at 55:19
+  21 item "pay_ferryman" from 18, argument 0 at 55:27
+  22 use "apply" from 18, 1 arguments at 57:13
+  23 item "pay_ferryman" from 18, argument 0 at 57:19
+  24 call "lost" from 18, 1 arguments at 59:33
+  25 item "swim_across" from 18, argument 0 at 59:38
+  26 use "apply" from 18, 1 arguments at 60:13
+  27 item "swim_across" from 18, argument 0 at 60:19
+  28 use "apply" from 20, 1 arguments at 73:13
+  29 item "take_lantern_moth" from 20, argument 0 at 73:19
+  30 call "card_count" from 20, 2 arguments at 75:25
+  31 item "lantern_moth" from 20, argument 0 at 75:36
+  32 call "deck_count" from 20, 1 arguments at 75:51
+  33 item "lantern_moth" from 20, argument 0 at 75:62
+  34 call "deck_count" from 20, 1 arguments at 75:88
+  35 item "lantern_moth" from 20, argument 0 at 75:99
+  36 item "sell_the_lantern"."gain_gold" from 20 at 76:48
+  37 use "apply" from 20, 1 arguments at 77:13
+  38 item "sell_the_lantern" from 20, argument 0 at 77:19
+  39 value "fires_rested" from 22 at 85:12
+  40 target "fires_rested" from 22 at 88:13
+  41 use "apply" from 22, 1 arguments at 89:13
+  42 item "rest_by_fire" from 22, argument 0 at 89:19
   43 parameter_type "CardKind" from 25, of 26 at 43:27
   44 value "n" from 25 at 43:46
   45 value "n" from 25 at 43:61
@@ -69,44 +69,44 @@ references 94
   53 item "attempt_begins" from folder at 60:11
   54 answer_area "attempt_begins" from folder at 60:29
   55 event "happen" from folder at 60:4
-  56 folder "map" from 35 at 65:12
-  57 target "attempts" from 35 at 66:5
-  58 value "attempts" from 35 at 67:8
-  59 speaker "hollis" from 35 at 67:23
-  60 speaker "hollis" from 35 at 68:11
-  61 value "attempts" from 35 at 68:58
-  62 item "attempt_lost" from folder at 75:11
-  63 answer_area "attempt_lost" from folder at 75:27
-  64 event "happen" from folder at 75:4
-  65 item "fight" from 38 at 79:18
-  66 speaker "hollis" from 38 at 84:5
-  67 value "miles" from 38 at 85:37
-  68 value "miles" from 38 at 85:53
-  69 value "stops" from 38 at 85:77
+  56 folder "map" from 35 at 64:16
+  57 target "attempts" from 35 at 65:9
+  58 value "attempts" from 35 at 66:12
+  59 speaker "hollis" from 35 at 66:27
+  60 speaker "hollis" from 35 at 67:15
+  61 value "attempts" from 35 at 67:62
+  62 item "attempt_lost" from folder at 73:11
+  63 answer_area "attempt_lost" from folder at 73:27
+  64 event "happen" from folder at 73:4
+  65 item "fight" from 38 at 77:18
+  66 speaker "hollis" from 38 at 82:9
+  67 value "miles" from 38 at 83:41
+  68 value "miles" from 38 at 83:57
+  69 value "stops" from 38 at 83:81
   70 item "fight_begins" from folder at 13:11
   71 answer_area "fight_begins" from folder at 13:27
   72 event "happen" from folder at 13:4
   73 item "stoat" from 43 at 16:19
-  74 speaker "hollis" from 43 at 19:16
-  75 speaker "hollis" from 43 at 20:11
-  76 use "hollis_places" from 43, 0 arguments at 21:5
-  77 speaker "hollis" from 43 at 22:5
-  78 value "opening"."name" from 43 at 22:25
-  79 value "candles" from 43 at 23:8
-  80 speaker "hollis" from 43 at 23:22
-  81 item "card_sacrificed" from folder at 30:11
-  82 answer_area "sacrifice" from folder at 30:30
-  83 event "happen" from folder at 30:4
-  84 item "moth" from 47 at 33:17
-  85 speaker "hollis" from 47 at 37:5
-  86 value "spent" from 47 at 44:11
-  87 item "lantern_moth" from 47 at 44:20
-  88 speaker "hollis" from 47 at 45:5
-  89 item "whisper" from 47 at 45:57
-  90 speaker "hollis" from 47 at 49:15
-  91 speaker "hollis" from 47 at 50:11
-  92 value "spent"."name" from 47 at 50:28
-  93 speaker "hollis" from 47 at 51:11
+  74 speaker "hollis" from 43 at 19:20
+  75 speaker "hollis" from 43 at 20:15
+  76 use "hollis_places" from 43, 0 arguments at 21:9
+  77 speaker "hollis" from 43 at 22:9
+  78 value "opening"."name" from 43 at 22:29
+  79 value "candles" from 43 at 23:12
+  80 speaker "hollis" from 43 at 23:26
+  81 item "card_sacrificed" from folder at 29:11
+  82 answer_area "sacrifice" from folder at 29:30
+  83 event "happen" from folder at 29:4
+  84 item "moth" from 47 at 32:17
+  85 speaker "hollis" from 47 at 36:9
+  86 value "spent" from 47 at 43:15
+  87 item "lantern_moth" from 47 at 43:24
+  88 speaker "hollis" from 47 at 44:9
+  89 item "whisper" from 47 at 44:61
+  90 speaker "hollis" from 47 at 48:19
+  91 speaker "hollis" from 47 at 49:15
+  92 value "spent"."name" from 47 at 49:32
+  93 speaker "hollis" from 47 at 50:15
 targets 94
   0 enum 52 "CardKind"
   1 enum 57 "OutcomeId"
@@ -355,13 +355,13 @@ cues 12
   10 decl 50 "lantern_moth_spent" conditions 3+1 offers 0+0 rows code 135+1
   11 decl 51 "remark" conditions 0+0 offers 0+0 rows code 136+11
 options 7
-  0 unnamed at 56:5 title refusal conditions 2+1 title message 8 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 38+1 rows code 39+3
-  1 unnamed at 61:5 title conditions 0+0 title message 11 source "? Swim across (lose {lost(.swim_across)})" rows code 42+3
-  2 unnamed at 76:5 title conditions 0+0 title message 14 source "? Take the lantern down" rows code 55+4
-  3 unnamed at 80:5 title conditions 0+0 title message 17 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 59+2
-  4 unnamed at 82:5 title conditions 0+0 title message 18 source "? Leave it burning"
-  5 unnamed at 93:5 title conditions 0+0 title message 21 source "? Rest by the fire" rows code 67+6
-  6 unnamed at 96:5 title conditions 0+0 title message 22 source "? Walk on"
+  0 unnamed at 54:9 title refusal conditions 2+1 title message 8 source "? Pay the ferryman ({.pay_ferryman.cost_gold} gold)" refusal code 38+1 rows code 39+3
+  1 unnamed at 59:9 title conditions 0+0 title message 11 source "? Swim across (lose {lost(.swim_across)})" rows code 42+3
+  2 unnamed at 72:9 title conditions 0+0 title message 14 source "? Take the lantern down" rows code 55+4
+  3 unnamed at 76:9 title conditions 0+0 title message 17 source "? Sell the lantern to a passer-by ({.sell_the_lantern.gain_gold} gold)" rows code 59+2
+  4 unnamed at 78:9 title conditions 0+0 title message 18 source "? Leave it burning"
+  5 unnamed at 87:9 title conditions 0+0 title message 21 source "? Rest by the fire" rows code 67+6
+  6 unnamed at 90:9 title conditions 0+0 title message 22 source "? Walk on"
 asks 0
 offers 7
   0 option 0
@@ -372,10 +372,10 @@ offers 7
   5 option 5
   6 option 6
 conditions 4
-  0 needs at 31:5 expression code 9+3
-  1 needs at 37:5 expression code 20+3
-  2 wants at 57:9 expression code 36+2
-  3 needs at 44:5 expression code 132+3
+  0 needs at 31:9 expression code 9+3
+  1 needs at 37:9 expression code 20+3
+  2 wants at 55:13 expression code 36+2
+  3 needs at 43:9 expression code 132+3
 areas 8
   0 decl 13 "arrival" bark variables 1+1 cues 0+3
   1 decl 18 "ferry" event variables 0+0 cues 3+1
@@ -407,45 +407,45 @@ story tags 2
 story notes 0
 messages 40
   0 text at 17:33 pieces 0+8 tags 0+0 notes 0+0 owner decl 10 "lost"
-  1 text at 32:32 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0 owner decl 15 "fight"
-  2 text at 33:28 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0 owner decl 15 "fight"
-  3 text at 38:23 speaker 16 tone "leaning" pieces 10+1 tags 4+1 notes 0+0 owner decl 16 "boss"
-  4 tag at 39:5 pieces 11+1 tags 0+0 notes 0+0 owner decl 16 "boss"
-  5 text at 43:29 speaker 17 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  6 text at 44:25 speaker 18 tone "dry" pieces 13+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  7 text at 54:5 pieces 14+7 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  8 title at 56:8 pieces 21+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  9 text at 58:15 pieces 25+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  10 text at 60:9 pieces 26+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  11 title at 61:8 pieces 27+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  12 text at 63:9 pieces 31+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
-  13 text at 74:5 pieces 32+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  14 title at 76:8 pieces 33+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  15 text at 78:9 pieces 34+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  16 text at 79:9 pieces 35+7 tags 0+0 notes 0+0 owner decl 21 "glade"
-  17 title at 80:8 pieces 42+4 tags 0+0 notes 0+0 owner decl 21 "glade"
-  18 title at 82:8 pieces 46+1 tags 0+0 notes 0+0 owner decl 21 "glade"
-  19 text at 90:5 pieces 47+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  20 text at 91:26 pieces 48+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  21 title at 93:8 pieces 49+1 tags 0+0 notes 0+0 owner decl 23 "fire"
-  22 title at 96:8 pieces 50+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  1 text at 32:36 speaker 12 tone "amused" pieces 8+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  2 text at 33:32 speaker 13 tone "amused" pieces 9+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  3 text at 38:27 speaker 16 tone "leaning" pieces 10+1 tags 4+1 notes 0+0 owner decl 16 "boss"
+  4 tag at 39:9 pieces 11+1 tags 0+0 notes 0+0 owner decl 16 "boss"
+  5 text at 43:33 speaker 17 tone "dry" pieces 12+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  6 text at 44:29 speaker 18 tone "dry" pieces 13+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  7 text at 52:9 pieces 14+7 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  8 title at 54:12 pieces 21+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  9 text at 56:19 pieces 25+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  10 text at 58:13 pieces 26+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  11 title at 59:12 pieces 27+4 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  12 text at 61:13 pieces 31+1 tags 0+0 notes 0+0 owner decl 19 "crossing"
+  13 text at 70:9 pieces 32+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  14 title at 72:12 pieces 33+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  15 text at 74:13 pieces 34+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  16 text at 75:13 pieces 35+7 tags 0+0 notes 0+0 owner decl 21 "glade"
+  17 title at 76:12 pieces 42+4 tags 0+0 notes 0+0 owner decl 21 "glade"
+  18 title at 78:12 pieces 46+1 tags 0+0 notes 0+0 owner decl 21 "glade"
+  19 text at 84:9 pieces 47+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  20 text at 85:30 pieces 48+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  21 title at 87:12 pieces 49+1 tags 0+0 notes 0+0 owner decl 23 "fire"
+  22 title at 90:12 pieces 50+1 tags 0+0 notes 0+0 owner decl 23 "fire"
   23 tag at 33:1 pieces 51+1 tags 0+0 notes 0+0
   24 tag at 34:1 pieces 52+1 tags 0+0 notes 0+0
   25 text at 43:43 pieces 53+5 tags 0+0 notes 0+0 owner decl 25 "card_count"
   26 text at 52:5 pieces 58+1 tags 0+0 notes 0+2 owner decl 32 "hollis"
-  27 text at 67:41 speaker 59 tone "leaning" pieces 59+4 tags 0+0 notes 0+0 owner decl 36 "begin"
-  28 text at 68:28 speaker 60 tone "amused" pieces 63+4 tags 0+0 notes 0+0 owner decl 36 "begin"
-  29 text at 84:22 speaker 66 tone "hushed" pieces 67+1 tags 0+0 notes 0+0 owner decl 41 "lost"
-  30 text at 85:5 pieces 68+13 tags 0+0 notes 0+0 owner decl 41 "lost"
-  31 text at 19:34 speaker 74 tone "leaning" pieces 81+1 tags 0+0 notes 0+0 owner decl 45 "deal"
-  32 text at 20:25 speaker 75 tone "dry" pieces 82+1 tags 0+0 notes 0+0 owner decl 45 "deal"
-  33 text at 22:22 speaker 77 tone "amused" pieces 83+3 tags 0+0 notes 0+0 owner decl 45 "deal"
-  34 text at 23:39 speaker 80 tone "hushed" pieces 86+1 tags 0+0 notes 0+0 owner decl 45 "deal"
-  35 text at 37:23 speaker 85 tone "leaning" pieces 87+5 tags 0+0 notes 2+1 owner decl 49 "first"
-  36 text at 45:22 speaker 88 tone "hushed" pieces 92+4 tags 0+0 notes 0+0 owner decl 50 "lantern_moth_spent"
-  37 text at 49:29 speaker 90 tone "dry" pieces 96+1 tags 0+0 notes 0+0 owner decl 51 "remark"
-  38 text at 50:25 speaker 91 tone "dry" pieces 97+3 tags 0+0 notes 0+0 owner decl 51 "remark"
-  39 text at 51:25 speaker 93 tone "dry" pieces 100+1 tags 0+0 notes 0+0 owner decl 51 "remark"
+  27 text at 66:45 speaker 59 tone "leaning" pieces 59+4 tags 0+0 notes 0+0 owner decl 36 "begin"
+  28 text at 67:32 speaker 60 tone "amused" pieces 63+4 tags 0+0 notes 0+0 owner decl 36 "begin"
+  29 text at 82:26 speaker 66 tone "hushed" pieces 67+1 tags 0+0 notes 0+0 owner decl 41 "lost"
+  30 text at 83:9 pieces 68+13 tags 0+0 notes 0+0 owner decl 41 "lost"
+  31 text at 19:38 speaker 74 tone "leaning" pieces 81+1 tags 0+0 notes 0+0 owner decl 45 "deal"
+  32 text at 20:29 speaker 75 tone "dry" pieces 82+1 tags 0+0 notes 0+0 owner decl 45 "deal"
+  33 text at 22:26 speaker 77 tone "amused" pieces 83+3 tags 0+0 notes 0+0 owner decl 45 "deal"
+  34 text at 23:43 speaker 80 tone "hushed" pieces 86+1 tags 0+0 notes 0+0 owner decl 45 "deal"
+  35 text at 36:27 speaker 85 tone "leaning" pieces 87+5 tags 0+0 notes 2+1 owner decl 49 "first"
+  36 text at 44:26 speaker 88 tone "hushed" pieces 92+4 tags 0+0 notes 0+0 owner decl 50 "lantern_moth_spent"
+  37 text at 48:33 speaker 90 tone "dry" pieces 96+1 tags 0+0 notes 0+0 owner decl 51 "remark"
+  38 text at 49:29 speaker 91 tone "dry" pieces 97+3 tags 0+0 notes 0+0 owner decl 51 "remark"
+  39 text at 50:29 speaker 93 tone "dry" pieces 100+1 tags 0+0 notes 0+0 owner decl 51 "remark"
 message pieces 101
   0 value code 5+1
   1 close

@@ -34,27 +34,27 @@ declarations 71
   29 answer 'talk' in 26 at story.krt:90:8
   30 answer 'happen' in folder 0 at story.krt:95:4
   31 area 'new_attempt' in folder 0 at story.krt:97:6
-  32 cue 'begin' in 31 at story.krt:99:5
-  33 answer 'happen' in folder 0 at story.krt:114:4
-  34 area 'keeper_on_sacrifice' in folder 0 at story.krt:116:6
-  35 variable 'spent' in 34 at story.krt:117:9
-  36 cue 'first_sacrifice' in 34 at story.krt:119:5
-  37 cue 'wick_spent' in 34 at story.krt:124:5
-  38 cue 'remark' in 34 at story.krt:129:5
-  39 answer 'happen' in folder 0 at story.krt:139:4
-  40 area 'keeper_after_loss' in folder 0 at story.krt:141:6
-  41 cue 'loss' in 40 at story.krt:143:5
-  42 area 'wick_talks' in folder 0 at story.krt:156:6
-  43 cue 'hello' in 42 at story.krt:158:5
-  44 cue 'chat' in 42 at story.krt:170:5
+  32 cue 'begin' in 31 at story.krt:98:9
+  33 answer 'happen' in folder 0 at story.krt:112:4
+  34 area 'keeper_on_sacrifice' in folder 0 at story.krt:114:6
+  35 variable 'spent' in 34 at story.krt:115:9
+  36 cue 'first_sacrifice' in 34 at story.krt:117:9
+  37 cue 'wick_spent' in 34 at story.krt:122:9
+  38 cue 'remark' in 34 at story.krt:127:9
+  39 answer 'happen' in folder 0 at story.krt:136:4
+  40 area 'keeper_after_loss' in folder 0 at story.krt:138:6
+  41 cue 'loss' in 40 at story.krt:139:9
+  42 area 'wick_talks' in folder 0 at story.krt:151:6
+  43 cue 'hello' in 42 at story.krt:152:9
+  44 cue 'chat' in 42 at story.krt:164:9
   45 variable 'embers_rests' in folder 1 at table/table.krt:11:5
   46 answer 'happen' in folder 1 at table/table.krt:13:4
   47 answer 'happen' in folder 1 at table/table.krt:14:4
   48 area 'board_opening' in folder 1 at table/table.krt:21:6
-  49 cue 'opening' in 48 at table/table.krt:23:5
-  50 area 'embers' in folder 1 at table/table.krt:37:6
-  51 cue 'warm' in 50 at table/table.krt:39:5
-  52 option 'rest' in 50 at table/table.krt:47:8
+  49 cue 'opening' in 48 at table/table.krt:22:9
+  50 area 'embers' in folder 1 at table/table.krt:35:6
+  51 cue 'warm' in 50 at table/table.krt:36:9
+  52 option 'rest' in 50 at table/table.krt:44:12
   53 enum 'CardKind' in folder 0 at cards.ziggy-schema:36:11
   54 item 'moth' in 53 at cards.ziggy-schema:37:9
   55 item 'adder' in 53 at cards.ziggy-schema:38:9

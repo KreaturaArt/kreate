@@ -1,9 +1,9 @@
 no 'on' line names the character morrow at story.krt:76:11
 a run can end in depths.bell_room by running out: it has no 'again' cue at depths/depths.krt:8:6
-a run can end in depths.hidden_door by running out: it has no 'again' cue at depths/depths.krt:30:6
+a run can end in depths.hidden_door by running out: it has no 'again' cue at depths/depths.krt:28:6
 a run can end in shallows.sunken_chapel by running out: it has no 'again' cue at shallows/shallows.krt:20:6
-a run can end in shallows.mirror_pool by running out: it has no 'again' cue at shallows/shallows.krt:46:6
-a run can end in shallows.wager_pit by running out: it has no 'again' cue at shallows/shallows.krt:65:6
+a run can end in shallows.mirror_pool by running out: it has no 'again' cue at shallows/shallows.krt:45:6
+a run can end in shallows.wager_pit by running out: it has no 'again' cue at shallows/shallows.krt:62:6
 a run can end in morrow_greets by running out: it has no 'again' cue at story.krt:87:6
 the host binds the extern routine lose_hp at story.krt:64:16
 the host binds the extern routine heal at story.krt:65:16

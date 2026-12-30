@@ -5,142 +5,142 @@ light_lamp · text 2 of 2 · 56ab9021 at 03_lighthouse_night.krt:115:15
     I poured in the oil. The beam doubled.
     unless lamp == .lit
     if lamp == .bright
-lighthouse.company · text 1 of 1 · f84b33f2 at 03_lighthouse_night.krt:262:5
+lighthouse.company · text 1 of 1 · f84b33f2 at 03_lighthouse_night.krt:261:9
     {list_people(people_here)} {@plural(@count(people_here)): was / were} here.
     needs people_here != []
     the cue plays at another cue's side, again and again
-lighthouse.dawn · text 1 of 3 · 55b2377e at 03_lighthouse_night.krt:154:5
+lighthouse.dawn · text 1 of 3 · 55b2377e at 03_lighthouse_night.krt:153:9
     Dawn came grey over the water. The tide was {tide}. In my head: {known + told}.
     needs @turns() >= 24
     the cue plays once a visit
-lighthouse.dawn · text 2 of 3 · e7c80d00 at 03_lighthouse_night.krt:155:21
+lighthouse.dawn · text 2 of 3 · e7c80d00 at 03_lighthouse_night.krt:154:25
     The last thing I had learned: {@highest(known)}.
     needs @turns() >= 24
     if known != []
     the cue plays once a visit
-lighthouse.dawn · text 3 of 3 · 2f50ccad at 03_lighthouse_night.krt:159:29
+lighthouse.dawn · text 3 of 3 · 2f50ccad at 03_lighthouse_night.krt:158:33
     I never found out about: {.Clue - known}.
     needs @turns() >= 24
     if .Clue - known != []
     the cue plays once a visit
-lighthouse.exits · title 1 of 2 · fa4a2e6c at 03_lighthouse_night.krt:301:14
+lighthouse.exits · title 1 of 2 · fa4a2e6c at 03_lighthouse_night.krt:300:18
     Go up to the {room_name(room_above)}
     needs room_above != []
     the cue plays at another cue's side, once a visit
-lighthouse.exits · title 2 of 2 · c03b63d1 at 03_lighthouse_night.krt:305:14
+lighthouse.exits · title 2 of 2 · c03b63d1 at 03_lighthouse_night.krt:304:18
     Go down to the {room_name(room_below)}
     needs room_below != []
     the cue plays at another cue's side, once a visit
-lighthouse.gallery · text 1 of 2 · ef641808 at 03_lighthouse_night.krt:228:5
+lighthouse.gallery · text 1 of 2 · ef641808 at 03_lighthouse_night.krt:227:9
     The gallery. The wind tried to peel me off the rail.
     needs here == .gallery
     the cue plays again and again
-lighthouse.gallery · title 2 of 2 · e575c41c at 03_lighthouse_night.krt:233:8
+lighthouse.gallery · title 2 of 2 · e575c41c at 03_lighthouse_night.krt:232:12
     Pick up the spyglass
     needs here == .gallery
     needs gallery_holds has .spyglass
     the cue plays again and again
-lighthouse.intro · text 1 of 1 · cbc0483c at 03_lighthouse_night.krt:130:5
+lighthouse.intro · text 1 of 1 · cbc0483c at 03_lighthouse_night.krt:129:9
     The storm had been building since noon. Mara had gone up to the lamp hours ago.
     the cue plays once a visit
-lighthouse.kitchen · text 1 of 7 · c5eadaae at 03_lighthouse_night.krt:172:5
+lighthouse.kitchen · text 1 of 7 · c5eadaae at 03_lighthouse_night.krt:171:9
     The kitchen{if tide >= .high: , loud with rain against the shutters}.
     needs here == .kitchen
     the cue plays again and again
-lighthouse.kitchen · title 2 of 7 · 6d089f5f at 03_lighthouse_night.krt:177:8
+lighthouse.kitchen · title 2 of 7 · 6d089f5f at 03_lighthouse_night.krt:176:12
     Take the oil can
     needs here == .kitchen
     needs kitchen_holds has .oil_can
     the cue plays again and again
-lighthouse.kitchen · text 3 of 7 · 5db491a4 at 03_lighthouse_night.krt:181:9
+lighthouse.kitchen · text 3 of 7 · 5db491a4 at 03_lighthouse_night.krt:180:13
     It sloshed, half full.
     needs here == .kitchen
     needs kitchen_holds has .oil_can
     the cue plays again and again
-lighthouse.kitchen · title 4 of 7 · c2b661d1 at 03_lighthouse_night.krt:183:14
+lighthouse.kitchen · title 4 of 7 · c2b661d1 at 03_lighthouse_night.krt:182:18
     Read the logbook
     needs here == .kitchen
     needs kitchen_holds has .logbook
     the cue plays again and again
-lighthouse.kitchen · text 5 of 7 · dcec1273 at 03_lighthouse_night.krt:185:20
+lighthouse.kitchen · text 5 of 7 · dcec1273 at 03_lighthouse_night.krt:184:24
     Mara's hand: lamp lit at dusk, every night for eleven years.
     needs here == .kitchen
     needs kitchen_holds has .logbook
     one_of @stopping
     the cue plays again and again
-lighthouse.kitchen · text 6 of 7 · 9c457db8 at 03_lighthouse_night.krt:186:15
+lighthouse.kitchen · text 6 of 7 · 9c457db8 at 03_lighthouse_night.krt:185:19
     Tonight's entry was blank.
     needs here == .kitchen
     needs kitchen_holds has .logbook
     one_of @stopping
     the cue plays again and again
-lighthouse.kitchen · text 7 of 7 · d633ec1f at 03_lighthouse_night.krt:187:15
+lighthouse.kitchen · text 7 of 7 · d633ec1f at 03_lighthouse_night.krt:186:19
     I closed the logbook.
     needs here == .kitchen
     needs kitchen_holds has .logbook
     one_of @stopping
     the cue plays again and again
-lighthouse.lamp_room · text 1 of 6 · 7a682c59 at 03_lighthouse_night.krt:206:5
+lighthouse.lamp_room · text 1 of 6 · 7a682c59 at 03_lighthouse_night.krt:205:9
     The lamp room.
     needs here == .lamp_room
     the cue plays again and again
-lighthouse.lamp_room · text 2 of 6 · 5f0ccc41 at 03_lighthouse_night.krt:209:23
+lighthouse.lamp_room · text 2 of 6 · 5f0ccc41 at 03_lighthouse_night.krt:208:27
     The great lens sat dark and cold.
     needs here == .lamp_room
     if lamp == .dark
     the cue plays again and again
-lighthouse.lamp_room · text 3 of 6 · 919c58f4 at 03_lighthouse_night.krt:210:27
+lighthouse.lamp_room · text 3 of 6 · 919c58f4 at 03_lighthouse_night.krt:209:31
     The great lens turned, throwing a thin beam.
     needs here == .lamp_room
     unless lamp == .dark
     if lamp == .lit
     the cue plays again and again
-lighthouse.lamp_room · text 4 of 6 · 896e75cd at 03_lighthouse_night.krt:211:30
+lighthouse.lamp_room · text 4 of 6 · 896e75cd at 03_lighthouse_night.krt:210:34
     The great lens blazed out over the water.
     needs here == .lamp_room
     unless lamp == .dark
     unless lamp == .lit
     if lamp == .bright
     the cue plays again and again
-lighthouse.lamp_room · title 5 of 6 · a70f3fa9 at 03_lighthouse_night.krt:215:8
+lighthouse.lamp_room · title 5 of 6 · a70f3fa9 at 03_lighthouse_night.krt:214:12
     Light the lamp
     needs here == .lamp_room
     needs lamp == .dark
     needs carrying has .matches
     the cue plays again and again
-lighthouse.lamp_room · title 6 of 6 · 4d17cd4f at 03_lighthouse_night.krt:220:14
+lighthouse.lamp_room · title 6 of 6 · 4d17cd4f at 03_lighthouse_night.krt:219:18
     Fill the reservoir
     needs here == .lamp_room
     needs lamp == .lit
     needs carrying has .oil_can
     the cue plays again and again
-lighthouse.listened · title 1 of 2 · 112b8eee at 03_lighthouse_night.krt:199:22
+lighthouse.listened · title 1 of 2 · 112b8eee at 03_lighthouse_night.krt:198:26
     Listen
     needs here == .stairs
     the cue plays again and again
-lighthouse.listened · text 2 of 2 · 7754d4e9 at 03_lighthouse_night.krt:200:9
+lighthouse.listened · text 2 of 2 · 7754d4e9 at 03_lighthouse_night.krt:199:13
     Under the wind, faintly: a bell. Out at sea.
     needs here == .stairs
     the cue plays again and again
-lighthouse.look · title 1 of 5 · 620b69d3 at 03_lighthouse_night.krt:241:19
+lighthouse.look · title 1 of 5 · 620b69d3 at 03_lighthouse_night.krt:240:23
     Look out to sea {if @picks_since(look) == 0: again}
     needs here == .gallery
     needs carrying has .spyglass
     the cue plays again and again
-lighthouse.look · text 2 of 5 · e08e0582 at 03_lighthouse_night.krt:243:25
+lighthouse.look · text 2 of 5 · e08e0582 at 03_lighthouse_night.krt:242:29
     Only darkness and spray.
     needs here == .gallery
     needs carrying has .spyglass
     if lamp < .lit
     the cue plays again and again
-lighthouse.look · text 3 of 5 · 853ca4fa at 03_lighthouse_night.krt:244:45
+lighthouse.look · text 3 of 5 · 853ca4fa at 03_lighthouse_night.krt:243:49
     The ship was drifting toward the rocks.
     needs here == .gallery
     needs carrying has .spyglass
     unless lamp < .lit
     if known has .ship_signalling
     the cue plays again and again
-lighthouse.look · text 4 of 5 · 972c2848 at 03_lighthouse_night.krt:246:40
+lighthouse.look · text 4 of 5 · 972c2848 at 03_lighthouse_night.krt:245:44
     There: a ship, riding low. Its bell had carried this far.
     needs here == .gallery
     needs carrying has .spyglass
@@ -148,7 +148,7 @@ lighthouse.look · text 4 of 5 · 972c2848 at 03_lighthouse_night.krt:246:40
     unless known has .ship_signalling
     if known has .heard_bell
     the cue plays again and again
-lighthouse.look · text 5 of 5 · 6a257cc3 at 03_lighthouse_night.krt:248:15
+lighthouse.look · text 5 of 5 · 6a257cc3 at 03_lighthouse_night.krt:247:19
     Black waves, catching the beam.
     needs here == .gallery
     needs carrying has .spyglass
@@ -156,88 +156,88 @@ lighthouse.look · text 5 of 5 · 6a257cc3 at 03_lighthouse_night.krt:248:15
     unless known has .ship_signalling
     unless known has .heard_bell
     the cue plays again and again
-lighthouse.mara · title 1 of 8 · 0224f265 at 03_lighthouse_night.krt:268:13
+lighthouse.mara · title 1 of 8 · 0224f265 at 03_lighthouse_night.krt:267:17
     Tell Mara about the ship
     needs people_here has .Mara
     needs known has .saw_ship
     needs known lacks .ship_drifting
     the cue plays at another cue's side, once a visit
-lighthouse.mara · text 2 of 8 · 4ef76632 at 03_lighthouse_night.krt:271:9
+lighthouse.mara · text 2 of 8 · 4ef76632 at 03_lighthouse_night.krt:270:13
     'A ship? In this?' She looked at the lamp. {if lamp < .bright: 'Then it needs to be brighter.' / 'Then they can see us.'}
     needs people_here has .Mara
     needs known has .saw_ship
     needs known lacks .ship_drifting
     the cue plays at another cue's side, once a visit
-lighthouse.mara · title 3 of 8 · 8b59346c at 03_lighthouse_night.krt:274:8
+lighthouse.mara · title 3 of 8 · 8b59346c at 03_lighthouse_night.krt:273:12
     Tell Mara the ship is drifting
     needs people_here has .Mara
     needs known has .ship_drifting
     needs told lacks .Mara
     the cue plays at another cue's side, once a visit
-lighthouse.mara · text 4 of 8 · d62f43a2 at 03_lighthouse_night.krt:277:9
+lighthouse.mara · text 4 of 8 · d62f43a2 at 03_lighthouse_night.krt:276:13
     'Then we keep the light burning,' she said. 'All night.'
     needs people_here has .Mara
     needs known has .ship_drifting
     needs told lacks .Mara
     the cue plays at another cue's side, once a visit
-lighthouse.mara · title 5 of 8 · 734c85c2 at 03_lighthouse_night.krt:280:14
+lighthouse.mara · title 5 of 8 · 734c85c2 at 03_lighthouse_night.krt:279:18
     Ask Mara what to do
     needs people_here has .Mara
     the cue plays at another cue's side, once a visit
-lighthouse.mara · text 6 of 8 · 94ef1975 at 03_lighthouse_night.krt:281:27
+lighthouse.mara · text 6 of 8 · 94ef1975 at 03_lighthouse_night.krt:280:31
     'Light it. Matches are in your pocket.'
     needs people_here has .Mara
     if lamp == .dark
     the cue plays at another cue's side, once a visit
-lighthouse.mara · text 7 of 8 · c297b4c5 at 03_lighthouse_night.krt:282:31
+lighthouse.mara · text 7 of 8 · c297b4c5 at 03_lighthouse_night.krt:281:35
     'Oil. Kitchen.'
     needs people_here has .Mara
     unless lamp == .dark
     if lamp == .lit
     the cue plays at another cue's side, once a visit
-lighthouse.mara · text 8 of 8 · db8bd483 at 03_lighthouse_night.krt:283:34
+lighthouse.mara · text 8 of 8 · db8bd483 at 03_lighthouse_night.krt:282:38
     'Watch the sea.'
     needs people_here has .Mara
     unless lamp == .dark
     unless lamp == .lit
     if lamp == .bright
     the cue plays at another cue's side, once a visit
-lighthouse.rescue · text 1 of 2 · 3a688fb2 at 03_lighthouse_night.krt:146:5
+lighthouse.rescue · text 1 of 2 · 3a688fb2 at 03_lighthouse_night.krt:145:9
     The beam swept the rocks, and the ship turned away from them, slowly, just in time.
     needs known has .ship_drifting
     needs told has .Mara
     needs lamp == .bright
     the cue plays once a visit
-lighthouse.rescue · text 2 of 2 · 9fe2fdfd at 03_lighthouse_night.krt:147:5
+lighthouse.rescue · text 2 of 2 · 9fe2fdfd at 03_lighthouse_night.krt:146:9
     {if @count(told) == @count(.Person): Everyone had known. Everyone had helped.}
     needs known has .ship_drifting
     needs told has .Mara
     needs lamp == .bright
     the cue plays once a visit
-lighthouse.stairs · text 1 of 2 · a07eb5fa at 03_lighthouse_night.krt:192:16
+lighthouse.stairs · text 1 of 2 · a07eb5fa at 03_lighthouse_night.krt:191:20
     The stairs wound up into the dark.
     needs here == .stairs
     one_of @stopping
     the cue plays again and again
-lighthouse.stairs · text 2 of 2 · 542fff9c at 03_lighthouse_night.krt:194:11
+lighthouse.stairs · text 2 of 2 · 542fff9c at 03_lighthouse_night.krt:193:15
     The stairs again. Eighty-one steps.
     needs here == .stairs
     one_of @stopping
     the cue plays again and again
-lighthouse.tobin · title 1 of 4 · a10b7f8c at 03_lighthouse_night.krt:290:13
+lighthouse.tobin · title 1 of 4 · a10b7f8c at 03_lighthouse_night.krt:289:17
     Ask Tobin about the bell
     needs people_here has .Tobin
     the cue plays at another cue's side, once a visit
-lighthouse.tobin · text 2 of 4 · aad148a9 at 03_lighthouse_night.krt:291:9
+lighthouse.tobin · text 2 of 4 · aad148a9 at 03_lighthouse_night.krt:290:13
     'Wreck bell,' he said. 'Means someone's out there.' {if listened: I'd heard it too.}
     needs people_here has .Tobin
     the cue plays at another cue's side, once a visit
-lighthouse.tobin · title 3 of 4 · af019df8 at 03_lighthouse_night.krt:295:13
+lighthouse.tobin · title 3 of 4 · af019df8 at 03_lighthouse_night.krt:294:17
     Show Tobin what I was carrying
     needs people_here has .Tobin
     needs carrying has .oil_can or carrying has .spyglass
     the cue plays at another cue's side, once a visit
-lighthouse.tobin · text 4 of 4 · 47be07cb at 03_lighthouse_night.krt:297:9
+lighthouse.tobin · text 4 of 4 · 47be07cb at 03_lighthouse_night.krt:296:13
     He looked at the {carrying - .matches}. 'Busy night.'
     needs people_here has .Tobin
     needs carrying has .oil_can or carrying has .spyglass

@@ -1,5 +1,5 @@
 unit "03_lighthouse_night.krt"
-source 12318 bytes, hash 0xf4f95fec1a6fb467
+source 12924 bytes, hash 0x5aeb197458c9790f
 strings 141
   0 ""
   1 "03_lighthouse_night.krt"
@@ -194,20 +194,20 @@ positions 387
   48 99:9 @4658
   49 111:9 @5222
   50 125:6 @5879
-  51 128:5 @5976
-  52 135:5 @6201
-  53 141:5 @6344
-  54 151:5 @6657
-  55 170:5 @7559
-  56 190:5 @8149
-  57 199:8 @8380
-  58 204:5 @8498
-  59 226:5 @9090
-  60 241:8 @9603
-  61 260:5 @10674
-  62 265:5 @10816
-  63 286:5 @11542
-  64 300:5 @12068
+  51 127:9 @5983
+  52 134:9 @6232
+  53 140:9 @6395
+  54 150:9 @6744
+  55 169:9 @7714
+  56 189:9 @8368
+  57 198:12 @8627
+  58 203:9 @8761
+  59 225:9 @9425
+  60 240:12 @9986
+  61 259:9 @11125
+  62 264:9 @11283
+  63 285:9 @12077
+  64 299:9 @12647
   65 43:12 @2436
   66 44:15 @2459
   67 45:16 @2485
@@ -281,148 +281,148 @@ positions 387
   135 114:21 @5330
   136 114:30 @5339
   137 114:41 @5350
-  138 137:5 @6239
-  139 142:11 @6361
-  140 142:21 @6371
-  141 143:11 @6396
-  142 143:20 @6405
-  143 144:11 @6421
-  144 144:19 @6429
-  145 147:18 @6565
-  146 147:34 @6581
-  147 154:52 @6757
-  148 154:72 @6777
-  149 154:80 @6785
-  150 155:8 @6799
-  151 155:63 @6854
-  152 159:8 @7081
-  153 159:16 @7089
-  154 159:57 @7130
-  155 159:65 @7138
-  156 171:11 @7583
-  157 171:19 @7591
-  158 172:22 @7621
-  159 172:30 @7629
-  160 173:18 @7693
-  161 175:10 @7709
-  162 175:19 @7718
-  163 175:25 @7724
-  164 175:32 @7731
-  165 178:15 @7778
-  166 178:33 @7796
-  167 179:9 @7813
-  168 179:25 @7829
-  169 180:9 @7846
-  170 180:20 @7857
-  171 184:15 @7946
-  172 184:33 @7964
-  173 191:11 @8172
-  174 191:19 @8180
-  175 193:18 @8257
-  176 195:18 @8328
-  177 197:10 @8344
-  178 197:19 @8353
-  179 197:25 @8359
-  180 197:32 @8366
-  181 201:9 @8466
-  182 201:15 @8472
-  183 205:11 @8524
-  184 205:19 @8532
-  185 207:18 @8581
-  186 208:14 @8600
-  187 209:8 @8613
-  188 209:16 @8621
-  189 210:13 @8676
-  190 210:21 @8684
-  191 211:13 @8749
-  192 211:21 @8757
-  193 213:10 @8820
-  194 213:19 @8829
-  195 213:25 @8835
-  196 213:32 @8842
-  197 216:15 @8887
-  198 216:23 @8895
-  199 217:15 @8915
-  200 217:28 @8928
-  201 218:9 @8945
-  202 221:15 @9007
-  203 221:23 @9015
-  204 222:15 @9034
-  205 222:28 @9047
-  206 223:9 @9064
-  207 227:11 @9114
-  208 227:19 @9122
-  209 229:18 @9207
-  210 231:10 @9223
-  211 231:19 @9232
-  212 231:25 @9238
-  213 231:32 @9245
-  214 234:15 @9296
-  215 234:33 @9314
-  216 235:9 @9332
-  217 235:25 @9348
-  218 236:9 @9366
-  219 236:20 @9377
-  220 241:54 @9649
-  221 242:15 @9682
-  222 242:28 @9695
-  223 243:12 @9716
-  224 243:19 @9723
-  225 244:17 @9772
-  226 244:27 @9782
-  227 245:19 @9860
-  228 245:25 @9866
-  229 246:17 @9898
-  230 246:27 @9908
-  231 247:19 @9999
-  232 247:25 @10005
-  233 261:11 @10703
-  234 262:8 @10728
-  235 262:20 @10740
-  236 262:50 @10770
-  237 266:11 @10836
-  238 266:27 @10852
-  239 269:15 @10912
-  240 269:25 @10922
-  241 270:15 @10946
-  242 270:27 @10958
-  243 271:58 @11030
-  244 271:65 @11037
-  245 272:9 @11113
-  246 272:16 @11120
-  247 275:15 @11181
-  248 275:25 @11191
-  249 276:15 @11220
-  250 276:26 @11231
-  251 278:9 @11312
-  252 278:16 @11319
-  253 281:12 @11372
-  254 281:20 @11380
-  255 282:17 @11445
-  256 282:25 @11453
-  257 283:17 @11493
-  258 283:25 @11501
-  259 287:11 @11563
-  260 287:27 @11579
-  261 291:67 @11765
-  262 292:9 @11802
-  263 292:16 @11809
-  264 296:15 @11943
-  265 296:28 @11956
-  266 296:40 @11968
-  267 296:53 @11981
-  268 297:29 @12019
-  269 297:40 @12030
-  270 301:30 @12108
-  271 301:40 @12118
-  272 302:15 @12145
-  273 303:9 @12170
-  274 303:16 @12177
-  275 305:32 @12220
-  276 305:42 @12230
-  277 306:15 @12257
-  278 307:9 @12282
-  279 307:16 @12289
+  138 136:9 @6278
+  139 141:15 @6416
+  140 141:25 @6426
+  141 142:15 @6455
+  142 142:24 @6464
+  143 143:15 @6484
+  144 143:23 @6492
+  145 146:22 @6640
+  146 146:38 @6656
+  147 153:56 @6856
+  148 153:76 @6876
+  149 153:84 @6884
+  150 154:12 @6902
+  151 154:67 @6957
+  152 158:12 @7200
+  153 158:20 @7208
+  154 158:61 @7249
+  155 158:69 @7257
+  156 170:15 @7742
+  157 170:23 @7750
+  158 171:26 @7784
+  159 171:34 @7792
+  160 172:22 @7860
+  161 174:14 @7880
+  162 174:23 @7889
+  163 174:29 @7895
+  164 174:36 @7902
+  165 177:19 @7957
+  166 177:37 @7975
+  167 178:13 @7996
+  168 178:29 @8012
+  169 179:13 @8033
+  170 179:24 @8044
+  171 183:19 @8145
+  172 183:37 @8163
+  173 190:15 @8395
+  174 190:23 @8403
+  175 192:22 @8488
+  176 194:22 @8567
+  177 196:14 @8587
+  178 196:23 @8596
+  179 196:29 @8602
+  180 196:36 @8609
+  181 200:13 @8721
+  182 200:19 @8727
+  183 204:15 @8791
+  184 204:23 @8799
+  185 206:22 @8856
+  186 207:18 @8879
+  187 208:12 @8896
+  188 208:20 @8904
+  189 209:17 @8963
+  190 209:25 @8971
+  191 210:17 @9040
+  192 210:25 @9048
+  193 212:14 @9115
+  194 212:23 @9124
+  195 212:29 @9130
+  196 212:36 @9137
+  197 215:19 @9190
+  198 215:27 @9198
+  199 216:19 @9222
+  200 216:32 @9235
+  201 217:13 @9256
+  202 220:19 @9326
+  203 220:27 @9334
+  204 221:19 @9357
+  205 221:32 @9370
+  206 222:13 @9391
+  207 226:15 @9453
+  208 226:23 @9461
+  209 228:22 @9554
+  210 230:14 @9574
+  211 230:23 @9583
+  212 230:29 @9589
+  213 230:36 @9596
+  214 233:19 @9655
+  215 233:37 @9673
+  216 234:13 @9695
+  217 234:29 @9711
+  218 235:13 @9733
+  219 235:24 @9744
+  220 240:58 @10032
+  221 241:19 @10069
+  222 241:32 @10082
+  223 242:16 @10107
+  224 242:23 @10114
+  225 243:21 @10167
+  226 243:31 @10177
+  227 244:23 @10259
+  228 244:29 @10265
+  229 245:21 @10301
+  230 245:31 @10311
+  231 246:23 @10406
+  232 246:29 @10412
+  233 260:15 @11158
+  234 261:12 @11187
+  235 261:24 @11199
+  236 261:54 @11229
+  237 265:15 @11307
+  238 265:31 @11323
+  239 268:19 @11391
+  240 268:29 @11401
+  241 269:19 @11429
+  242 269:31 @11441
+  243 270:62 @11517
+  244 270:69 @11524
+  245 271:13 @11604
+  246 271:20 @11611
+  247 274:19 @11680
+  248 274:29 @11690
+  249 275:19 @11723
+  250 275:30 @11734
+  251 277:13 @11823
+  252 277:20 @11830
+  253 280:16 @11891
+  254 280:24 @11899
+  255 281:21 @11968
+  256 281:29 @11976
+  257 282:21 @12020
+  258 282:29 @12028
+  259 286:15 @12102
+  260 286:31 @12118
+  261 290:71 @12316
+  262 291:13 @12357
+  263 291:20 @12364
+  264 295:19 @12510
+  265 295:32 @12523
+  266 295:44 @12535
+  267 295:57 @12548
+  268 296:33 @12590
+  269 296:44 @12601
+  270 300:34 @12691
+  271 300:44 @12701
+  272 301:19 @12732
+  273 302:13 @12761
+  274 302:20 @12768
+  275 304:36 @12815
+  276 304:46 @12825
+  277 305:19 @12856
+  278 306:13 @12885
+  279 306:20 @12892
   280 73:5 @3554
   281 74:5 @3617
   282 75:5 @3653
@@ -435,101 +435,101 @@ positions 387
   289 87:5 @4101
   290 113:22 @5267
   291 115:15 @5373
-  292 130:5 @6006
-  293 131:5 @6092
-  294 145:5 @6441
-  295 146:5 @6462
-  296 147:5 @6552
-  297 153:5 @6691
-  298 154:5 @6710
-  299 155:21 @6812
-  300 159:29 @7102
-  301 172:5 @7604
-  302 173:5 @7680
-  303 177:8 @7745
-  304 181:9 @7874
-  305 183:14 @7913
-  306 185:20 @7992
-  307 186:15 @8069
-  308 187:15 @8112
-  309 192:16 @8203
-  310 193:5 @8244
-  311 194:11 @8273
-  312 195:5 @8315
-  313 199:22 @8394
-  314 200:9 @8411
-  315 206:5 @8547
-  316 207:5 @8568
-  317 208:5 @8591
-  318 209:23 @8628
-  319 210:27 @8690
-  320 211:30 @8766
-  321 215:8 @8856
-  322 220:14 @8972
-  323 228:5 @9135
-  324 229:5 @9194
-  325 233:8 @9259
-  326 241:19 @9614
-  327 243:25 @9729
-  328 244:45 @9800
-  329 246:40 @9921
-  330 248:15 @10030
-  331 262:5 @10725
-  332 268:13 @10871
-  333 271:9 @10981
-  334 274:8 @11134
-  335 277:9 @11245
-  336 280:14 @11339
-  337 281:27 @11387
-  338 282:31 @11459
-  339 283:34 @11510
-  340 290:13 @11672
-  341 291:9 @11707
-  342 295:13 @11896
-  343 297:9 @11999
-  344 301:14 @12092
-  345 305:14 @12202
-  346 136:5 @6216
-  347 142:5 @6355
-  348 143:5 @6390
-  349 144:5 @6415
-  350 152:5 @6666
-  351 171:5 @7577
-  352 177:5 @7742
-  353 178:9 @7772
-  354 183:5 @7904
-  355 184:9 @7940
-  356 191:5 @8166
-  357 199:5 @8377
-  358 205:5 @8518
-  359 215:5 @8853
-  360 216:9 @8881
-  361 217:9 @8909
-  362 220:5 @8963
-  363 221:9 @9001
-  364 222:9 @9028
-  365 227:5 @9108
-  366 233:5 @9256
-  367 234:9 @9290
-  368 241:5 @9600
-  369 242:9 @9676
-  370 261:5 @10697
-  371 266:5 @10830
-  372 268:5 @10863
-  373 269:9 @10906
-  374 270:9 @10940
-  375 274:5 @11131
-  376 275:9 @11175
-  377 276:9 @11214
-  378 280:5 @11330
-  379 287:5 @11557
-  380 290:5 @11664
-  381 295:5 @11888
-  382 296:9 @11937
-  383 301:5 @12083
-  384 302:9 @12139
-  385 305:5 @12193
-  386 306:9 @12251
+  292 129:9 @6021
+  293 130:9 @6111
+  294 144:9 @6508
+  295 145:9 @6533
+  296 146:9 @6627
+  297 152:9 @6786
+  298 153:9 @6809
+  299 154:25 @6915
+  300 158:33 @7221
+  301 171:9 @7767
+  302 172:9 @7847
+  303 176:12 @7920
+  304 180:13 @8065
+  305 182:18 @8108
+  306 184:24 @8195
+  307 185:19 @8276
+  308 186:19 @8323
+  309 191:20 @8430
+  310 192:9 @8475
+  311 193:15 @8508
+  312 194:9 @8554
+  313 198:26 @8641
+  314 199:13 @8662
+  315 205:9 @8818
+  316 206:9 @8843
+  317 207:9 @8870
+  318 208:27 @8911
+  319 209:31 @8977
+  320 210:34 @9057
+  321 214:12 @9155
+  322 219:18 @9287
+  323 227:9 @9478
+  324 228:9 @9541
+  325 232:12 @9614
+  326 240:23 @9997
+  327 242:29 @10120
+  328 243:49 @10195
+  329 245:44 @10324
+  330 247:19 @10441
+  331 261:9 @11184
+  332 267:17 @11346
+  333 270:13 @11468
+  334 273:12 @11629
+  335 276:13 @11752
+  336 279:18 @11854
+  337 280:31 @11906
+  338 281:35 @11982
+  339 282:38 @12037
+  340 289:17 @12219
+  341 290:13 @12258
+  342 294:17 @12459
+  343 296:13 @12570
+  344 300:18 @12675
+  345 304:18 @12797
+  346 135:9 @6251
+  347 141:9 @6410
+  348 142:9 @6449
+  349 143:9 @6478
+  350 151:9 @6757
+  351 170:9 @7736
+  352 176:9 @7917
+  353 177:13 @7951
+  354 182:9 @8099
+  355 183:13 @8139
+  356 190:9 @8389
+  357 198:9 @8624
+  358 204:9 @8785
+  359 214:9 @9152
+  360 215:13 @9184
+  361 216:13 @9216
+  362 219:9 @9278
+  363 220:13 @9320
+  364 221:13 @9351
+  365 226:9 @9447
+  366 232:9 @9611
+  367 233:13 @9649
+  368 240:9 @9983
+  369 241:13 @10063
+  370 260:9 @11152
+  371 265:9 @11301
+  372 267:9 @11338
+  373 268:13 @11385
+  374 269:13 @11423
+  375 273:9 @11626
+  376 274:13 @11674
+  377 275:13 @11717
+  378 279:9 @11845
+  379 286:9 @12096
+  380 289:9 @12211
+  381 294:9 @12451
+  382 295:13 @12504
+  383 300:9 @12666
+  384 301:13 @12726
+  385 304:9 @12788
+  386 305:13 @12850
 diagnostics 0, 0 dropped
 declarations 65
   0 enum "Room" in folder at 36:6
@@ -583,20 +583,20 @@ declarations 65
   48 routine "advance_world" in folder at 99:9
   49 routine "light_lamp" in folder at 111:9
   50 area "lighthouse" in folder at 125:6
-  51 cue "intro" in 50 at 128:5
-  52 cue "tick" in 50 at 135:5
-  53 cue "rescue" in 50 at 141:5
-  54 cue "dawn" in 50 at 151:5
-  55 cue "kitchen" in 50 at 170:5
-  56 cue "stairs" in 50 at 190:5
-  57 option "listened" in 50 at 199:8
-  58 cue "lamp_room" in 50 at 204:5
-  59 cue "gallery" in 50 at 226:5
-  60 option "look" in 50 at 241:8
-  61 cue "company" in 50 at 260:5
-  62 cue "mara" in 50 at 265:5
-  63 cue "tobin" in 50 at 286:5
-  64 cue "exits" in 50 at 300:5
+  51 cue "intro" in 50 at 127:9
+  52 cue "tick" in 50 at 134:9
+  53 cue "rescue" in 50 at 140:9
+  54 cue "dawn" in 50 at 150:9
+  55 cue "kitchen" in 50 at 169:9
+  56 cue "stairs" in 50 at 189:9
+  57 option "listened" in 50 at 198:12
+  58 cue "lamp_room" in 50 at 203:9
+  59 cue "gallery" in 50 at 225:9
+  60 option "look" in 50 at 240:12
+  61 cue "company" in 50 at 259:9
+  62 cue "mara" in 50 at 264:9
+  63 cue "tobin" in 50 at 285:9
+  64 cue "exits" in 50 at 299:9
 references 215
   0 item "kitchen" from folder at 43:12
   1 item "lamp_room" from folder at 44:15
@@ -671,148 +671,148 @@ references 215
   70 item "bright" from 49 at 114:21
   71 target "carrying" from 49 at 114:30
   72 item "oil_can" from 49 at 114:41
-  73 use "advance_world" from 50, 0 arguments at 137:5
-  74 value "known" from 50 at 142:11
-  75 item "ship_drifting" from 50 at 142:21
-  76 value "told" from 50 at 143:11
-  77 item "Mara" from 50 at 143:20
-  78 value "lamp" from 50 at 144:11
-  79 item "bright" from 50 at 144:19
-  80 value "told" from 50 at 147:18
-  81 item "Person" from 50 at 147:34
-  82 value "tide" from 50 at 154:52
-  83 value "known" from 50 at 154:72
-  84 value "told" from 50 at 154:80
-  85 value "known" from 50 at 155:8
-  86 value "known" from 50 at 155:63
-  87 item "Clue" from 50 at 159:8
-  88 value "known" from 50 at 159:16
-  89 item "Clue" from 50 at 159:57
-  90 value "known" from 50 at 159:65
-  91 value "here" from 50 at 171:11
-  92 item "kitchen" from 50 at 171:19
-  93 value "tide" from 50 at 172:22
-  94 item "high" from 50 at 172:30
-  95 value "here" from 50 at 173:18
-  96 with "company" from 50 at 175:10
-  97 with "mara" from 50 at 175:19
-  98 with "tobin" from 50 at 175:25
-  99 with "exits" from 50 at 175:32
-  100 value "kitchen_holds" from 50 at 178:15
-  101 item "oil_can" from 50 at 178:33
-  102 target "kitchen_holds" from 50 at 179:9
-  103 item "oil_can" from 50 at 179:25
-  104 target "carrying" from 50 at 180:9
-  105 item "oil_can" from 50 at 180:20
-  106 value "kitchen_holds" from 50 at 184:15
-  107 item "logbook" from 50 at 184:33
-  108 value "here" from 50 at 191:11
-  109 item "stairs" from 50 at 191:19
-  110 value "here" from 50 at 193:18
-  111 value "here" from 50 at 195:18
-  112 with "company" from 50 at 197:10
-  113 with "mara" from 50 at 197:19
-  114 with "tobin" from 50 at 197:25
-  115 with "exits" from 50 at 197:32
-  116 use "learn" from 50, 1 arguments at 201:9
-  117 item "heard_bell" from 50, argument 0 at 201:15
-  118 value "here" from 50 at 205:11
-  119 item "lamp_room" from 50 at 205:19
-  120 value "here" from 50 at 207:18
-  121 value "lamp" from 50 at 208:14
-  122 value "lamp" from 50 at 209:8
-  123 item "dark" from 50 at 209:16
-  124 value "lamp" from 50 at 210:13
-  125 item "lit" from 50 at 210:21
-  126 value "lamp" from 50 at 211:13
-  127 item "bright" from 50 at 211:21
-  128 with "company" from 50 at 213:10
-  129 with "mara" from 50 at 213:19
-  130 with "tobin" from 50 at 213:25
-  131 with "exits" from 50 at 213:32
-  132 value "lamp" from 50 at 216:15
-  133 item "dark" from 50 at 216:23
-  134 value "carrying" from 50 at 217:15
-  135 item "matches" from 50 at 217:28
-  136 use "light_lamp" from 50, 0 arguments at 218:9
-  137 value "lamp" from 50 at 221:15
-  138 item "lit" from 50 at 221:23
-  139 value "carrying" from 50 at 222:15
-  140 item "oil_can" from 50 at 222:28
-  141 use "light_lamp" from 50, 0 arguments at 223:9
-  142 value "here" from 50 at 227:11
-  143 item "gallery" from 50 at 227:19
-  144 value "here" from 50 at 229:18
-  145 with "company" from 50 at 231:10
-  146 with "mara" from 50 at 231:19
-  147 with "tobin" from 50 at 231:25
-  148 with "exits" from 50 at 231:32
-  149 value "gallery_holds" from 50 at 234:15
-  150 item "spyglass" from 50 at 234:33
-  151 target "gallery_holds" from 50 at 235:9
-  152 item "spyglass" from 50 at 235:25
-  153 target "carrying" from 50 at 236:9
-  154 item "spyglass" from 50 at 236:20
-  155 history "look" from 50 at 241:54
-  156 value "carrying" from 50 at 242:15
-  157 item "spyglass" from 50 at 242:28
-  158 value "lamp" from 50 at 243:12
-  159 item "lit" from 50 at 243:19
-  160 value "known" from 50 at 244:17
-  161 item "ship_signalling" from 50 at 244:27
-  162 branch_use "learn" from 50, 1 arguments at 245:19
-  163 item "ship_drifting" from 50, argument 0 at 245:25
-  164 value "known" from 50 at 246:17
-  165 item "heard_bell" from 50 at 246:27
-  166 branch_use "learn" from 50, 1 arguments at 247:19
-  167 item "saw_ship" from 50, argument 0 at 247:25
-  168 value "people_here" from 50 at 261:11
-  169 call "list_people" from 50, 1 arguments at 262:8
-  170 value "people_here" from 50 at 262:20
-  171 value "people_here" from 50 at 262:50
-  172 value "people_here" from 50 at 266:11
-  173 item "Mara" from 50 at 266:27
-  174 value "known" from 50 at 269:15
-  175 item "saw_ship" from 50 at 269:25
-  176 value "known" from 50 at 270:15
-  177 item "ship_drifting" from 50 at 270:27
-  178 value "lamp" from 50 at 271:58
-  179 item "bright" from 50 at 271:65
-  180 target "told" from 50 at 272:9
-  181 item "Mara" from 50 at 272:16
-  182 value "known" from 50 at 275:15
-  183 item "ship_drifting" from 50 at 275:25
-  184 value "told" from 50 at 276:15
-  185 item "Mara" from 50 at 276:26
-  186 target "told" from 50 at 278:9
-  187 item "Mara" from 50 at 278:16
-  188 value "lamp" from 50 at 281:12
-  189 item "dark" from 50 at 281:20
-  190 value "lamp" from 50 at 282:17
-  191 item "lit" from 50 at 282:25
-  192 value "lamp" from 50 at 283:17
-  193 item "bright" from 50 at 283:25
-  194 value "people_here" from 50 at 287:11
-  195 item "Tobin" from 50 at 287:27
-  196 value "listened" from 50 at 291:67
-  197 target "told" from 50 at 292:9
-  198 item "Tobin" from 50 at 292:16
-  199 value "carrying" from 50 at 296:15
-  200 item "oil_can" from 50 at 296:28
-  201 value "carrying" from 50 at 296:40
-  202 item "spyglass" from 50 at 296:53
-  203 value "carrying" from 50 at 297:29
-  204 item "matches" from 50 at 297:40
-  205 call "room_name" from 50, 1 arguments at 301:30
-  206 value "room_above" from 50 at 301:40
-  207 value "room_above" from 50 at 302:15
-  208 target "here" from 50 at 303:9
-  209 value "room_above" from 50 at 303:16
-  210 call "room_name" from 50, 1 arguments at 305:32
-  211 value "room_below" from 50 at 305:42
-  212 value "room_below" from 50 at 306:15
-  213 target "here" from 50 at 307:9
-  214 value "room_below" from 50 at 307:16
+  73 use "advance_world" from 50, 0 arguments at 136:9
+  74 value "known" from 50 at 141:15
+  75 item "ship_drifting" from 50 at 141:25
+  76 value "told" from 50 at 142:15
+  77 item "Mara" from 50 at 142:24
+  78 value "lamp" from 50 at 143:15
+  79 item "bright" from 50 at 143:23
+  80 value "told" from 50 at 146:22
+  81 item "Person" from 50 at 146:38
+  82 value "tide" from 50 at 153:56
+  83 value "known" from 50 at 153:76
+  84 value "told" from 50 at 153:84
+  85 value "known" from 50 at 154:12
+  86 value "known" from 50 at 154:67
+  87 item "Clue" from 50 at 158:12
+  88 value "known" from 50 at 158:20
+  89 item "Clue" from 50 at 158:61
+  90 value "known" from 50 at 158:69
+  91 value "here" from 50 at 170:15
+  92 item "kitchen" from 50 at 170:23
+  93 value "tide" from 50 at 171:26
+  94 item "high" from 50 at 171:34
+  95 value "here" from 50 at 172:22
+  96 with "company" from 50 at 174:14
+  97 with "mara" from 50 at 174:23
+  98 with "tobin" from 50 at 174:29
+  99 with "exits" from 50 at 174:36
+  100 value "kitchen_holds" from 50 at 177:19
+  101 item "oil_can" from 50 at 177:37
+  102 target "kitchen_holds" from 50 at 178:13
+  103 item "oil_can" from 50 at 178:29
+  104 target "carrying" from 50 at 179:13
+  105 item "oil_can" from 50 at 179:24
+  106 value "kitchen_holds" from 50 at 183:19
+  107 item "logbook" from 50 at 183:37
+  108 value "here" from 50 at 190:15
+  109 item "stairs" from 50 at 190:23
+  110 value "here" from 50 at 192:22
+  111 value "here" from 50 at 194:22
+  112 with "company" from 50 at 196:14
+  113 with "mara" from 50 at 196:23
+  114 with "tobin" from 50 at 196:29
+  115 with "exits" from 50 at 196:36
+  116 use "learn" from 50, 1 arguments at 200:13
+  117 item "heard_bell" from 50, argument 0 at 200:19
+  118 value "here" from 50 at 204:15
+  119 item "lamp_room" from 50 at 204:23
+  120 value "here" from 50 at 206:22
+  121 value "lamp" from 50 at 207:18
+  122 value "lamp" from 50 at 208:12
+  123 item "dark" from 50 at 208:20
+  124 value "lamp" from 50 at 209:17
+  125 item "lit" from 50 at 209:25
+  126 value "lamp" from 50 at 210:17
+  127 item "bright" from 50 at 210:25
+  128 with "company" from 50 at 212:14
+  129 with "mara" from 50 at 212:23
+  130 with "tobin" from 50 at 212:29
+  131 with "exits" from 50 at 212:36
+  132 value "lamp" from 50 at 215:19
+  133 item "dark" from 50 at 215:27
+  134 value "carrying" from 50 at 216:19
+  135 item "matches" from 50 at 216:32
+  136 use "light_lamp" from 50, 0 arguments at 217:13
+  137 value "lamp" from 50 at 220:19
+  138 item "lit" from 50 at 220:27
+  139 value "carrying" from 50 at 221:19
+  140 item "oil_can" from 50 at 221:32
+  141 use "light_lamp" from 50, 0 arguments at 222:13
+  142 value "here" from 50 at 226:15
+  143 item "gallery" from 50 at 226:23
+  144 value "here" from 50 at 228:22
+  145 with "company" from 50 at 230:14
+  146 with "mara" from 50 at 230:23
+  147 with "tobin" from 50 at 230:29
+  148 with "exits" from 50 at 230:36
+  149 value "gallery_holds" from 50 at 233:19
+  150 item "spyglass" from 50 at 233:37
+  151 target "gallery_holds" from 50 at 234:13
+  152 item "spyglass" from 50 at 234:29
+  153 target "carrying" from 50 at 235:13
+  154 item "spyglass" from 50 at 235:24
+  155 history "look" from 50 at 240:58
+  156 value "carrying" from 50 at 241:19
+  157 item "spyglass" from 50 at 241:32
+  158 value "lamp" from 50 at 242:16
+  159 item "lit" from 50 at 242:23
+  160 value "known" from 50 at 243:21
+  161 item "ship_signalling" from 50 at 243:31
+  162 branch_use "learn" from 50, 1 arguments at 244:23
+  163 item "ship_drifting" from 50, argument 0 at 244:29
+  164 value "known" from 50 at 245:21
+  165 item "heard_bell" from 50 at 245:31
+  166 branch_use "learn" from 50, 1 arguments at 246:23
+  167 item "saw_ship" from 50, argument 0 at 246:29
+  168 value "people_here" from 50 at 260:15
+  169 call "list_people" from 50, 1 arguments at 261:12
+  170 value "people_here" from 50 at 261:24
+  171 value "people_here" from 50 at 261:54
+  172 value "people_here" from 50 at 265:15
+  173 item "Mara" from 50 at 265:31
+  174 value "known" from 50 at 268:19
+  175 item "saw_ship" from 50 at 268:29
+  176 value "known" from 50 at 269:19
+  177 item "ship_drifting" from 50 at 269:31
+  178 value "lamp" from 50 at 270:62
+  179 item "bright" from 50 at 270:69
+  180 target "told" from 50 at 271:13
+  181 item "Mara" from 50 at 271:20
+  182 value "known" from 50 at 274:19
+  183 item "ship_drifting" from 50 at 274:29
+  184 value "told" from 50 at 275:19
+  185 item "Mara" from 50 at 275:30
+  186 target "told" from 50 at 277:13
+  187 item "Mara" from 50 at 277:20
+  188 value "lamp" from 50 at 280:16
+  189 item "dark" from 50 at 280:24
+  190 value "lamp" from 50 at 281:21
+  191 item "lit" from 50 at 281:29
+  192 value "lamp" from 50 at 282:21
+  193 item "bright" from 50 at 282:29
+  194 value "people_here" from 50 at 286:15
+  195 item "Tobin" from 50 at 286:31
+  196 value "listened" from 50 at 290:71
+  197 target "told" from 50 at 291:13
+  198 item "Tobin" from 50 at 291:20
+  199 value "carrying" from 50 at 295:19
+  200 item "oil_can" from 50 at 295:32
+  201 value "carrying" from 50 at 295:44
+  202 item "spyglass" from 50 at 295:57
+  203 value "carrying" from 50 at 296:33
+  204 item "matches" from 50 at 296:44
+  205 call "room_name" from 50, 1 arguments at 300:34
+  206 value "room_above" from 50 at 300:44
+  207 value "room_above" from 50 at 301:19
+  208 target "here" from 50 at 302:13
+  209 value "room_above" from 50 at 302:20
+  210 call "room_name" from 50, 1 arguments at 304:36
+  211 value "room_below" from 50 at 304:46
+  212 value "room_below" from 50 at 305:19
+  213 target "here" from 50 at 306:13
+  214 value "room_below" from 50 at 306:20
 variables 10
   0 decl 27 "here" value code 0+1
   1 decl 28 "mara_at" value code 1+1
@@ -886,20 +886,20 @@ cues 12
   10 decl 63 "tobin" side conditions 23+1 offers 26+2
   11 decl 64 "exits" side conditions 0+0 offers 28+2
 options 14
-  0 unnamed at 177:5 title conditions 6+1 title message 16 source "? Take the oil can" rows code 232+9
-  1 unnamed at 183:5 again title conditions 7+1 title message 18 source "? Read the logbook" rows code 244+11
-  2 decl 57 "listened" at 199:5 once title conditions 0+0 title message 26 rows code 266+3
-  3 unnamed at 215:5 title conditions 10+2 title message 34 source "? Light the lamp" rows code 296+1
-  4 unnamed at 220:5 again title conditions 12+2 title message 35 source "? Fill the reservoir" rows code 303+1
-  5 unnamed at 233:5 title conditions 15+1 title message 38 source "? Pick up the spyglass" rows code 311+8
-  6 decl 60 "look" at 241:5 again title conditions 16+1 title message 39 rows code 322+23
-  7 unnamed at 268:5 once title conditions 19+2 title message 45 source "? Tell Mara about the ship" rows code 358+5
-  8 unnamed at 274:5 title conditions 21+2 title message 47 source "? Tell Mara the ship is drifting" rows code 369+5
-  9 unnamed at 280:5 again title conditions 0+0 title message 49 source "? Ask Mara what to do" rows code 374+17
-  10 unnamed at 290:5 once title conditions 0+0 title message 53 source "? Ask Tobin about the bell" rows code 394+5
-  11 unnamed at 295:5 once title conditions 24+1 title message 55 source "? Show Tobin what I was carrying" rows code 406+1
-  12 unnamed at 301:5 again title conditions 25+1 title message 57 source "? Go up to the {room_name(room_above)}" rows code 410+2
-  13 unnamed at 305:5 again title conditions 26+1 title message 58 source "? Go down to the {room_name(room_below)}" rows code 415+2
+  0 unnamed at 176:9 title conditions 6+1 title message 16 source "? Take the oil can" rows code 232+9
+  1 unnamed at 182:9 again title conditions 7+1 title message 18 source "? Read the logbook" rows code 244+11
+  2 decl 57 "listened" at 198:9 once title conditions 0+0 title message 26 rows code 266+3
+  3 unnamed at 214:9 title conditions 10+2 title message 34 source "? Light the lamp" rows code 296+1
+  4 unnamed at 219:9 again title conditions 12+2 title message 35 source "? Fill the reservoir" rows code 303+1
+  5 unnamed at 232:9 title conditions 15+1 title message 38 source "? Pick up the spyglass" rows code 311+8
+  6 decl 60 "look" at 240:9 again title conditions 16+1 title message 39 rows code 322+23
+  7 unnamed at 267:9 once title conditions 19+2 title message 45 source "? Tell Mara about the ship" rows code 358+5
+  8 unnamed at 273:9 title conditions 21+2 title message 47 source "? Tell Mara the ship is drifting" rows code 369+5
+  9 unnamed at 279:9 again title conditions 0+0 title message 49 source "? Ask Mara what to do" rows code 374+17
+  10 unnamed at 289:9 once title conditions 0+0 title message 53 source "? Ask Tobin about the bell" rows code 394+5
+  11 unnamed at 294:9 once title conditions 24+1 title message 55 source "? Show Tobin what I was carrying" rows code 406+1
+  12 unnamed at 300:9 again title conditions 25+1 title message 57 source "? Go up to the {room_name(room_above)}" rows code 410+2
+  13 unnamed at 304:9 again title conditions 26+1 title message 58 source "? Go down to the {room_name(room_below)}" rows code 415+2
 asks 0
 offers 30
   0 join 96
@@ -933,33 +933,33 @@ offers 30
   28 option 12
   29 option 13
 conditions 27
-  0 needs at 136:5 expression code 190+3
-  1 needs at 142:5 expression code 194+3
-  2 needs at 143:5 expression code 197+3
-  3 needs at 144:5 expression code 200+3
-  4 needs at 152:5 expression code 207+3
-  5 needs at 171:5 expression code 225+3
-  6 needs at 178:9 expression code 229+3
-  7 needs at 184:9 expression code 241+3
-  8 needs at 191:5 expression code 255+3
-  9 needs at 205:5 expression code 269+3
-  10 needs at 216:9 expression code 290+3
-  11 needs at 217:9 expression code 293+3
-  12 needs at 221:9 expression code 297+3
-  13 needs at 222:9 expression code 300+3
-  14 needs at 227:5 expression code 304+3
-  15 needs at 234:9 expression code 308+3
-  16 needs at 242:9 expression code 319+3
-  17 needs at 261:5 expression code 345+3
-  18 needs at 266:5 expression code 349+3
-  19 needs at 269:9 expression code 352+3
-  20 needs at 270:9 expression code 355+3
-  21 needs at 275:9 expression code 363+3
-  22 needs at 276:9 expression code 366+3
-  23 needs at 287:5 expression code 391+3
-  24 needs at 296:9 expression code 399+7
-  25 needs at 302:9 expression code 407+3
-  26 needs at 306:9 expression code 412+3
+  0 needs at 135:9 expression code 190+3
+  1 needs at 141:9 expression code 194+3
+  2 needs at 142:9 expression code 197+3
+  3 needs at 143:9 expression code 200+3
+  4 needs at 151:9 expression code 207+3
+  5 needs at 170:9 expression code 225+3
+  6 needs at 177:13 expression code 229+3
+  7 needs at 183:13 expression code 241+3
+  8 needs at 190:9 expression code 255+3
+  9 needs at 204:9 expression code 269+3
+  10 needs at 215:13 expression code 290+3
+  11 needs at 216:13 expression code 293+3
+  12 needs at 220:13 expression code 297+3
+  13 needs at 221:13 expression code 300+3
+  14 needs at 226:9 expression code 304+3
+  15 needs at 233:13 expression code 308+3
+  16 needs at 241:13 expression code 319+3
+  17 needs at 260:9 expression code 345+3
+  18 needs at 265:9 expression code 349+3
+  19 needs at 268:13 expression code 352+3
+  20 needs at 269:13 expression code 355+3
+  21 needs at 274:13 expression code 363+3
+  22 needs at 275:13 expression code 366+3
+  23 needs at 286:9 expression code 391+3
+  24 needs at 295:13 expression code 399+7
+  25 needs at 301:13 expression code 407+3
+  26 needs at 305:13 expression code 412+3
 areas 1
   0 decl 50 "lighthouse" variables 0+0 cues 0+12
 characters 0
@@ -974,60 +974,60 @@ messages 59
   2 text at 87:11 pieces 7+5 tags 0+0 notes 0+0 owner decl 42 "list_people"
   3 text at 113:22 pieces 12+1 tags 0+0 notes 0+0 owner decl 49 "light_lamp"
   4 text at 115:15 pieces 13+1 tags 0+0 notes 0+0 owner decl 49 "light_lamp"
-  5 text at 130:5 pieces 14+1 tags 6+1 notes 0+0 owner decl 51 "intro"
-  6 tag at 131:5 pieces 15+1 tags 0+0 notes 0+0 owner decl 51 "intro"
-  7 tag at 145:5 pieces 16+1 tags 0+0 notes 0+0 owner decl 53 "rescue"
-  8 text at 146:5 pieces 17+1 tags 0+0 notes 0+0 owner decl 53 "rescue"
-  9 text at 147:5 pieces 18+3 tags 0+0 notes 0+0 owner decl 53 "rescue"
-  10 tag at 153:5 pieces 21+1 tags 0+0 notes 0+0 owner decl 54 "dawn"
-  11 text at 154:5 pieces 22+7 tags 0+0 notes 0+0 owner decl 54 "dawn"
-  12 text at 155:21 pieces 29+4 tags 0+0 notes 0+0 owner decl 54 "dawn"
-  13 text at 159:29 pieces 33+4 tags 0+0 notes 0+0 owner decl 54 "dawn"
-  14 text at 172:5 pieces 37+5 tags 15+1 notes 0+0 owner decl 55 "kitchen"
-  15 tag at 173:5 pieces 42+3 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  16 title at 177:8 pieces 45+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  17 text at 181:9 pieces 46+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  18 title at 183:14 pieces 47+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  19 text at 185:20 pieces 48+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  20 text at 186:15 pieces 49+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  21 text at 187:15 pieces 50+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
-  22 text at 192:16 pieces 51+1 tags 23+1 notes 0+0 owner decl 56 "stairs"
-  23 tag at 193:5 pieces 52+3 tags 0+0 notes 0+0 owner decl 56 "stairs"
-  24 text at 194:11 pieces 55+1 tags 25+1 notes 0+0 owner decl 56 "stairs"
-  25 tag at 195:5 pieces 56+3 tags 0+0 notes 0+0 owner decl 56 "stairs"
-  26 title at 199:22 pieces 59+1 tags 0+0 notes 0+0 owner decl 57 "listened"
-  27 text at 200:9 pieces 60+1 tags 0+0 notes 0+0 owner decl 57 "listened"
-  28 text at 206:5 pieces 61+1 tags 29+2 notes 0+0 owner decl 58 "lamp_room"
-  29 tag at 207:5 pieces 62+3 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  30 tag at 208:5 pieces 65+3 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  31 text at 209:23 pieces 68+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  32 text at 210:27 pieces 69+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  33 text at 211:30 pieces 70+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  34 title at 215:8 pieces 71+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  35 title at 220:14 pieces 72+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
-  36 text at 228:5 pieces 73+1 tags 37+1 notes 0+0 owner decl 59 "gallery"
-  37 tag at 229:5 pieces 74+3 tags 0+0 notes 0+0 owner decl 59 "gallery"
-  38 title at 233:8 pieces 77+1 tags 0+0 notes 0+0 owner decl 59 "gallery"
-  39 title at 241:19 pieces 78+4 tags 0+0 notes 0+0 owner decl 60 "look"
-  40 text at 243:25 pieces 82+1 tags 0+0 notes 0+0 owner decl 60 "look"
-  41 text at 244:45 pieces 83+1 tags 0+0 notes 0+0 owner decl 60 "look"
-  42 text at 246:40 pieces 84+1 tags 0+0 notes 0+0 owner decl 60 "look"
-  43 text at 248:15 pieces 85+1 tags 0+0 notes 0+0 owner decl 60 "look"
-  44 text at 262:5 pieces 86+9 tags 0+0 notes 0+0 owner decl 61 "company"
-  45 title at 268:13 pieces 95+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  46 text at 271:9 pieces 96+6 tags 0+0 notes 0+0 owner decl 62 "mara"
-  47 title at 274:8 pieces 102+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  48 text at 277:9 pieces 103+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  49 title at 280:14 pieces 104+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  50 text at 281:27 pieces 105+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  51 text at 282:31 pieces 106+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  52 text at 283:34 pieces 107+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  53 title at 290:13 pieces 108+1 tags 0+0 notes 0+0 owner decl 63 "tobin"
-  54 text at 291:9 pieces 109+4 tags 0+0 notes 0+0 owner decl 63 "tobin"
-  55 title at 295:13 pieces 113+1 tags 0+0 notes 0+0 owner decl 63 "tobin"
-  56 text at 297:9 pieces 114+4 tags 0+0 notes 0+0 owner decl 63 "tobin"
-  57 title at 301:14 pieces 118+3 tags 0+0 notes 0+0 owner decl 64 "exits"
-  58 title at 305:14 pieces 121+3 tags 0+0 notes 0+0 owner decl 64 "exits"
+  5 text at 129:9 pieces 14+1 tags 6+1 notes 0+0 owner decl 51 "intro"
+  6 tag at 130:9 pieces 15+1 tags 0+0 notes 0+0 owner decl 51 "intro"
+  7 tag at 144:9 pieces 16+1 tags 0+0 notes 0+0 owner decl 53 "rescue"
+  8 text at 145:9 pieces 17+1 tags 0+0 notes 0+0 owner decl 53 "rescue"
+  9 text at 146:9 pieces 18+3 tags 0+0 notes 0+0 owner decl 53 "rescue"
+  10 tag at 152:9 pieces 21+1 tags 0+0 notes 0+0 owner decl 54 "dawn"
+  11 text at 153:9 pieces 22+7 tags 0+0 notes 0+0 owner decl 54 "dawn"
+  12 text at 154:25 pieces 29+4 tags 0+0 notes 0+0 owner decl 54 "dawn"
+  13 text at 158:33 pieces 33+4 tags 0+0 notes 0+0 owner decl 54 "dawn"
+  14 text at 171:9 pieces 37+5 tags 15+1 notes 0+0 owner decl 55 "kitchen"
+  15 tag at 172:9 pieces 42+3 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  16 title at 176:12 pieces 45+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  17 text at 180:13 pieces 46+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  18 title at 182:18 pieces 47+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  19 text at 184:24 pieces 48+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  20 text at 185:19 pieces 49+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  21 text at 186:19 pieces 50+1 tags 0+0 notes 0+0 owner decl 55 "kitchen"
+  22 text at 191:20 pieces 51+1 tags 23+1 notes 0+0 owner decl 56 "stairs"
+  23 tag at 192:9 pieces 52+3 tags 0+0 notes 0+0 owner decl 56 "stairs"
+  24 text at 193:15 pieces 55+1 tags 25+1 notes 0+0 owner decl 56 "stairs"
+  25 tag at 194:9 pieces 56+3 tags 0+0 notes 0+0 owner decl 56 "stairs"
+  26 title at 198:26 pieces 59+1 tags 0+0 notes 0+0 owner decl 57 "listened"
+  27 text at 199:13 pieces 60+1 tags 0+0 notes 0+0 owner decl 57 "listened"
+  28 text at 205:9 pieces 61+1 tags 29+2 notes 0+0 owner decl 58 "lamp_room"
+  29 tag at 206:9 pieces 62+3 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  30 tag at 207:9 pieces 65+3 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  31 text at 208:27 pieces 68+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  32 text at 209:31 pieces 69+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  33 text at 210:34 pieces 70+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  34 title at 214:12 pieces 71+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  35 title at 219:18 pieces 72+1 tags 0+0 notes 0+0 owner decl 58 "lamp_room"
+  36 text at 227:9 pieces 73+1 tags 37+1 notes 0+0 owner decl 59 "gallery"
+  37 tag at 228:9 pieces 74+3 tags 0+0 notes 0+0 owner decl 59 "gallery"
+  38 title at 232:12 pieces 77+1 tags 0+0 notes 0+0 owner decl 59 "gallery"
+  39 title at 240:23 pieces 78+4 tags 0+0 notes 0+0 owner decl 60 "look"
+  40 text at 242:29 pieces 82+1 tags 0+0 notes 0+0 owner decl 60 "look"
+  41 text at 243:49 pieces 83+1 tags 0+0 notes 0+0 owner decl 60 "look"
+  42 text at 245:44 pieces 84+1 tags 0+0 notes 0+0 owner decl 60 "look"
+  43 text at 247:19 pieces 85+1 tags 0+0 notes 0+0 owner decl 60 "look"
+  44 text at 261:9 pieces 86+9 tags 0+0 notes 0+0 owner decl 61 "company"
+  45 title at 267:17 pieces 95+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  46 text at 270:13 pieces 96+6 tags 0+0 notes 0+0 owner decl 62 "mara"
+  47 title at 273:12 pieces 102+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  48 text at 276:13 pieces 103+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  49 title at 279:18 pieces 104+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  50 text at 280:31 pieces 105+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  51 text at 281:35 pieces 106+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  52 text at 282:38 pieces 107+1 tags 0+0 notes 0+0 owner decl 62 "mara"
+  53 title at 289:17 pieces 108+1 tags 0+0 notes 0+0 owner decl 63 "tobin"
+  54 text at 290:13 pieces 109+4 tags 0+0 notes 0+0 owner decl 63 "tobin"
+  55 title at 294:17 pieces 113+1 tags 0+0 notes 0+0 owner decl 63 "tobin"
+  56 text at 296:13 pieces 114+4 tags 0+0 notes 0+0 owner decl 63 "tobin"
+  57 title at 300:18 pieces 118+3 tags 0+0 notes 0+0 owner decl 64 "exits"
+  58 title at 304:18 pieces 121+3 tags 0+0 notes 0+0 owner decl 64 "exits"
 message pieces 124
   0 value code 43+1
   1 close

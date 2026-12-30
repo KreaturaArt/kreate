@@ -17,168 +17,168 @@ references 276
   6 item "lantern" from folder at 29:15
   7 answer_area "board_read" from folder at 29:26
   8 event "use" from folder at 29:4
-  9 value "fireworks_show" from 10 at 40:11
-  10 value "lantern_price" from 13 at 49:41
-  11 value "lantern_price" from 13 at 49:65
-  12 value "carrying" from 13 at 52:19
-  13 item "lantern" from 13 at 52:32
-  14 use "take" from 13, 1 arguments at 53:13
-  15 item "lantern" from 13, argument 0 at 53:18
-  16 item "fireworks" from folder at 67:11
-  17 answer_area "fireworks_show" from folder at 67:24
-  18 event "happen" from folder at 67:4
-  19 value "fenn_stall"."promised_wave" from 17 at 73:8
-  20 value "fenn_stall" from 17 at 74:8
-  21 speaker "fenn" from 17 at 74:20
-  22 value "board_read"."pinned_wish" from 17 at 75:8
-  23 answer_area "quarrel" from 19 at 85:14
-  24 answer_area "fenn_stall" from 19 at 85:25
-  25 event "talk" from 19 at 85:8
-  26 speaker "fenn" from 22 at 91:5
-  27 speaker "fenn" from 22 at 92:5
-  28 history "fenn_stall" from 22 at 96:15
-  29 speaker "fenn" from 22 at 96:33
-  30 speaker "fenn" from 22 at 97:11
-  31 value "lantern_price" from 22 at 104:50
-  32 value "lantern_price" from 22 at 104:74
-  33 value "coins" from 22 at 105:15
-  34 value "lantern_price" from 22 at 105:24
-  35 speaker "fenn" from 22 at 106:15
-  36 target "coins" from 22 at 107:9
-  37 value "lantern_price" from 22 at 107:17
-  38 use "give" from 22, 1 arguments at 108:9
-  39 item "lantern" from 22, argument 0 at 108:14
-  40 value "coins" from 22 at 109:12
-  41 value "lantern_price" from 22 at 109:36
-  42 value "lantern_price" from 22 at 109:60
-  43 value "lantern_price" from 22 at 110:27
-  44 value "lantern_price" from 22 at 110:51
-  45 value "coins" from 22 at 110:91
-  46 history "bought_lantern" from 22 at 111:19
-  47 speaker "fenn" from 22 at 111:41
-  48 history "haggled" from 22 at 116:27
-  49 history "haggled" from 22 at 117:24
-  50 speaker "fenn" from 22 at 117:39
-  51 value "lantern_price" from 22 at 117:60
-  52 speaker "fenn" from 22 at 118:15
-  53 value "lantern_price" from 22 at 118:43
-  54 target "permit_feud" from 22 at 119:9
-  55 speaker "fenn" from 22 at 122:9
-  56 speaker "fenn" from 22 at 126:9
-  57 speaker "fenn" from 22 at 129:17
-  58 speaker "fenn" from 22 at 133:25
-  59 speaker "fenn" from 22 at 135:25
-  60 speaker "fenn" from 22 at 137:17
-  61 value "coll_tent"."asked_white" from 22 at 144:27
-  62 speaker "fenn" from 22 at 145:17
-  63 value "coll_tent"."asked_where" from 22 at 147:27
-  64 speaker "fenn" from 22 at 148:17
-  65 speaker "fenn" from 22 at 154:9
-  66 value "permit_feud" from 31 at 167:11
-  67 speaker "ada" from 31 at 170:5
-  68 speaker "fenn" from 31 at 171:5
-  69 speaker "ada" from 31 at 172:5
-  70 speaker "fenn" from 31 at 175:13
-  71 speaker "ada" from 31 at 176:13
-  72 speaker "ada" from 31 at 178:13
-  73 speaker "fenn" from 31 at 179:13
-  74 speaker "fenn" from 31 at 182:13
-  75 speaker "ada" from 31 at 183:13
-  76 speaker "coll" from 31 at 186:5
-  77 target "permit_feud" from 31 at 187:5
-  78 answer_area "quarrel" from 33 at 197:14
-  79 answer_area "ada_gate" from 33 at 197:25
-  80 event "talk" from 33 at 197:8
-  81 history "ada_gate" from 36 at 203:15
-  82 speaker "ada" from 36 at 203:31
-  83 speaker "ada" from 36 at 204:11
-  84 value "fenn_stall"."bought_lantern" from 36 at 206:8
-  85 value "carrying" from 36 at 206:38
-  86 item "lantern" from 36 at 206:53
-  87 speaker "ada" from 36 at 206:63
-  88 speaker "ada" from 36 at 211:9
-  89 target "permit_feud" from 36 at 212:9
-  90 value "fireworks_show" from 36 at 215:15
-  91 speaker "ada" from 36 at 216:9
-  92 answer_area "tam_show" from 39 at 229:14
-  93 event "talk" from 39 at 229:8
-  94 answer_area "tam_calls" from 39 at 230:14
-  95 event "near" from 39 at 230:8
-  96 history "tam_show" from 43 at 236:15
-  97 speaker "tam" from 43 at 236:30
-  98 value "coins" from 43 at 239:19
-  99 target "coins" from 43 at 240:13
-  100 speaker "tam" from 43 at 244:21
-  101 speaker "tam" from 43 at 246:21
-  102 value "tam_show"."laughed" from 46 at 259:11
-  103 speaker "tam" from 46 at 260:15
-  104 speaker "tam" from 46 at 261:11
-  105 speaker "tam" from 46 at 262:11
-  106 speaker "tam" from 46 at 266:15
-  107 speaker "tam" from 46 at 267:11
-  108 speaker "tam" from 46 at 268:11
-  109 answer_area "coll_tent" from 49 at 278:14
-  110 event "talk" from 49 at 278:8
-  111 history "coll_tent" from 52 at 285:15
-  112 speaker "coll" from 52 at 285:32
-  113 history "coll_tent" from 52 at 286:20
-  114 speaker "coll" from 52 at 286:37
-  115 speaker "coll" from 52 at 287:11
-  116 speaker "coll" from 52 at 290:13
-  117 value "fenn_stall"."promised_wave" from 52 at 291:16
-  118 speaker "coll" from 52 at 291:42
-  119 value "fenn_stall"."asked_white" from 52 at 295:31
-  120 speaker "coll" from 52 at 296:21
-  121 value "fenn_stall"."asked_where" from 52 at 298:31
-  122 speaker "coll" from 52 at 299:21
-  123 answer_key "harbour"."pip" from folder at 315:9
-  124 answer_area "pip_at_fair" from folder at 315:23
-  125 event "talk" from folder at 315:4
-  126 answer_key "market"."wren" from folder at 316:9
-  127 answer_area "wren_at_fair" from folder at 316:23
-  128 event "talk" from folder at 316:4
-  129 value "harbour"."pip"."asked_tip" from 58 at 322:8
-  130 speaker "harbour"."pip" from 58 at 322:31
-  131 speaker "harbour"."pip" from 58 at 323:11
-  132 value "carrying" from 58 at 326:19
-  133 item "lantern" from 58 at 326:32
-  134 use "take" from 58, 1 arguments at 327:13
-  135 item "lantern" from 58, argument 0 at 327:18
-  136 speaker "harbour"."pip" from 58 at 328:13
-  137 value "carrying" from 58 at 330:19
-  138 item "ribbon" from 58 at 330:32
-  139 use "take" from 58, 1 arguments at 331:13
-  140 item "ribbon" from 58, argument 0 at 331:18
-  141 speaker "harbour"."pip" from 58 at 332:13
-  142 value "market"."sided" from 60 at 343:8
-  143 item "wren" from 60 at 343:24
-  144 speaker "market"."wren" from 60 at 343:31
-  145 speaker "market"."wren" from 60 at 344:11
+  9 value "fireworks_show" from 10 at 39:15
+  10 value "lantern_price" from 13 at 46:45
+  11 value "lantern_price" from 13 at 46:69
+  12 value "carrying" from 13 at 49:23
+  13 item "lantern" from 13 at 49:36
+  14 use "take" from 13, 1 arguments at 50:17
+  15 item "lantern" from 13, argument 0 at 50:22
+  16 item "fireworks" from folder at 63:11
+  17 answer_area "fireworks_show" from folder at 63:24
+  18 event "happen" from folder at 63:4
+  19 value "fenn_stall"."promised_wave" from 17 at 68:12
+  20 value "fenn_stall" from 17 at 69:12
+  21 speaker "fenn" from 17 at 69:24
+  22 value "board_read"."pinned_wish" from 17 at 70:12
+  23 answer_area "quarrel" from 19 at 79:14
+  24 answer_area "fenn_stall" from 19 at 79:25
+  25 event "talk" from 19 at 79:8
+  26 speaker "fenn" from 22 at 84:9
+  27 speaker "fenn" from 22 at 85:9
+  28 history "fenn_stall" from 22 at 89:19
+  29 speaker "fenn" from 22 at 89:37
+  30 speaker "fenn" from 22 at 90:15
+  31 value "lantern_price" from 22 at 97:54
+  32 value "lantern_price" from 22 at 97:78
+  33 value "coins" from 22 at 98:19
+  34 value "lantern_price" from 22 at 98:28
+  35 speaker "fenn" from 22 at 99:19
+  36 target "coins" from 22 at 100:13
+  37 value "lantern_price" from 22 at 100:21
+  38 use "give" from 22, 1 arguments at 101:13
+  39 item "lantern" from 22, argument 0 at 101:18
+  40 value "coins" from 22 at 102:16
+  41 value "lantern_price" from 22 at 102:40
+  42 value "lantern_price" from 22 at 102:64
+  43 value "lantern_price" from 22 at 103:31
+  44 value "lantern_price" from 22 at 103:55
+  45 value "coins" from 22 at 103:95
+  46 history "bought_lantern" from 22 at 104:23
+  47 speaker "fenn" from 22 at 104:45
+  48 history "haggled" from 22 at 109:31
+  49 history "haggled" from 22 at 110:28
+  50 speaker "fenn" from 22 at 110:43
+  51 value "lantern_price" from 22 at 110:64
+  52 speaker "fenn" from 22 at 111:19
+  53 value "lantern_price" from 22 at 111:47
+  54 target "permit_feud" from 22 at 112:13
+  55 speaker "fenn" from 22 at 115:13
+  56 speaker "fenn" from 22 at 119:13
+  57 speaker "fenn" from 22 at 122:21
+  58 speaker "fenn" from 22 at 126:29
+  59 speaker "fenn" from 22 at 128:29
+  60 speaker "fenn" from 22 at 130:21
+  61 value "coll_tent"."asked_white" from 22 at 137:31
+  62 speaker "fenn" from 22 at 138:21
+  63 value "coll_tent"."asked_where" from 22 at 140:31
+  64 speaker "fenn" from 22 at 141:21
+  65 speaker "fenn" from 22 at 147:13
+  66 value "permit_feud" from 31 at 158:15
+  67 speaker "ada" from 31 at 161:9
+  68 speaker "fenn" from 31 at 162:9
+  69 speaker "ada" from 31 at 163:9
+  70 speaker "fenn" from 31 at 166:17
+  71 speaker "ada" from 31 at 167:17
+  72 speaker "ada" from 31 at 169:17
+  73 speaker "fenn" from 31 at 170:17
+  74 speaker "fenn" from 31 at 173:17
+  75 speaker "ada" from 31 at 174:17
+  76 speaker "coll" from 31 at 177:9
+  77 target "permit_feud" from 31 at 178:9
+  78 answer_area "quarrel" from 33 at 187:14
+  79 answer_area "ada_gate" from 33 at 187:25
+  80 event "talk" from 33 at 187:8
+  81 history "ada_gate" from 36 at 192:19
+  82 speaker "ada" from 36 at 192:35
+  83 speaker "ada" from 36 at 193:15
+  84 value "fenn_stall"."bought_lantern" from 36 at 195:12
+  85 value "carrying" from 36 at 195:42
+  86 item "lantern" from 36 at 195:57
+  87 speaker "ada" from 36 at 195:67
+  88 speaker "ada" from 36 at 200:13
+  89 target "permit_feud" from 36 at 201:13
+  90 value "fireworks_show" from 36 at 204:19
+  91 speaker "ada" from 36 at 205:13
+  92 answer_area "tam_show" from 39 at 217:14
+  93 event "talk" from 39 at 217:8
+  94 answer_area "tam_calls" from 39 at 218:14
+  95 event "near" from 39 at 218:8
+  96 history "tam_show" from 43 at 223:19
+  97 speaker "tam" from 43 at 223:34
+  98 value "coins" from 43 at 226:23
+  99 target "coins" from 43 at 227:17
+  100 speaker "tam" from 43 at 231:25
+  101 speaker "tam" from 43 at 233:25
+  102 value "tam_show"."laughed" from 46 at 244:15
+  103 speaker "tam" from 46 at 245:19
+  104 speaker "tam" from 46 at 246:15
+  105 speaker "tam" from 46 at 247:15
+  106 speaker "tam" from 46 at 251:19
+  107 speaker "tam" from 46 at 252:15
+  108 speaker "tam" from 46 at 253:15
+  109 answer_area "coll_tent" from 49 at 262:14
+  110 event "talk" from 49 at 262:8
+  111 history "coll_tent" from 52 at 268:19
+  112 speaker "coll" from 52 at 268:36
+  113 history "coll_tent" from 52 at 269:24
+  114 speaker "coll" from 52 at 269:41
+  115 speaker "coll" from 52 at 270:15
+  116 speaker "coll" from 52 at 273:17
+  117 value "fenn_stall"."promised_wave" from 52 at 274:20
+  118 speaker "coll" from 52 at 274:46
+  119 value "fenn_stall"."asked_white" from 52 at 278:35
+  120 speaker "coll" from 52 at 279:25
+  121 value "fenn_stall"."asked_where" from 52 at 281:35
+  122 speaker "coll" from 52 at 282:25
+  123 answer_key "harbour"."pip" from folder at 297:9
+  124 answer_area "pip_at_fair" from folder at 297:23
+  125 event "talk" from folder at 297:4
+  126 answer_key "market"."wren" from folder at 298:9
+  127 answer_area "wren_at_fair" from folder at 298:23
+  128 event "talk" from folder at 298:4
+  129 value "harbour"."pip"."asked_tip" from 58 at 303:12
+  130 speaker "harbour"."pip" from 58 at 303:35
+  131 speaker "harbour"."pip" from 58 at 304:15
+  132 value "carrying" from 58 at 307:23
+  133 item "lantern" from 58 at 307:36
+  134 use "take" from 58, 1 arguments at 308:17
+  135 item "lantern" from 58, argument 0 at 308:22
+  136 speaker "harbour"."pip" from 58 at 309:17
+  137 value "carrying" from 58 at 311:23
+  138 item "ribbon" from 58 at 311:36
+  139 use "take" from 58, 1 arguments at 312:17
+  140 item "ribbon" from 58, argument 0 at 312:22
+  141 speaker "harbour"."pip" from 58 at 313:17
+  142 value "market"."sided" from 60 at 322:12
+  143 item "wren" from 60 at 322:28
+  144 speaker "market"."wren" from 60 at 322:35
+  145 speaker "market"."wren" from 60 at 323:15
   146 answer_area "talk_mara" from 62 at 24:14
   147 event "talk" from 62 at 24:8
-  148 history "talk_mara" from 66 at 32:15
-  149 speaker "mara" from 66 at 32:32
-  150 history "talk_mara" from 66 at 33:20
-  151 speaker "mara" from 66 at 33:37
-  152 speaker "mara" from 66 at 34:11
-  153 value "coins" from 66 at 35:30
-  154 value "coins" from 66 at 35:46
-  155 speaker "mara" from 66 at 43:9
-  156 speaker "mara" from 66 at 49:17
-  157 target "mara"."trust" from 66 at 50:17
-  158 speaker "mara" from 66 at 54:9
-  159 value "coins" from 66 at 59:15
-  160 target "coins" from 66 at 60:9
-  161 speaker "mara" from 66 at 61:9
-  162 value "mara"."trust" from 66 at 63:12
-  163 speaker "mara" from 66 at 63:29
-  164 target "mara"."trust" from 66 at 64:19
-  165 value "mara"."trust" from 66 at 68:15
-  166 speaker "mara" from 66 at 69:9
-  167 with "pip"."on_pier" from 66 at 72:10
-  168 history "talk_mara" from 66 at 77:25
-  169 speaker "mara" from 66 at 77:41
-  170 speaker "mara" from 66 at 78:15
+  148 history "talk_mara" from 66 at 31:19
+  149 speaker "mara" from 66 at 31:36
+  150 history "talk_mara" from 66 at 32:24
+  151 speaker "mara" from 66 at 32:41
+  152 speaker "mara" from 66 at 33:15
+  153 value "coins" from 66 at 34:34
+  154 value "coins" from 66 at 34:50
+  155 speaker "mara" from 66 at 42:13
+  156 speaker "mara" from 66 at 48:21
+  157 target "mara"."trust" from 66 at 49:21
+  158 speaker "mara" from 66 at 53:13
+  159 value "coins" from 66 at 58:19
+  160 target "coins" from 66 at 59:13
+  161 speaker "mara" from 66 at 60:13
+  162 value "mara"."trust" from 66 at 62:16
+  163 speaker "mara" from 66 at 62:33
+  164 target "mara"."trust" from 66 at 63:23
+  165 value "mara"."trust" from 66 at 67:19
+  166 speaker "mara" from 66 at 68:13
+  167 with "pip"."on_pier" from 66 at 71:14
+  168 history "talk_mara" from 66 at 76:29
+  169 speaker "mara" from 66 at 76:45
+  170 speaker "mara" from 66 at 77:19
   171 history "talk_mara" from 71 at 35:22
   172 speaker "pip" from 71 at 39:13
   173 value "wave" from 71 at 45:15
@@ -188,97 +188,97 @@ references 276
   177 answer_area "standoff" from folder at 35:17
   178 answer_area "square" from folder at 35:29
   179 event "enter" from folder at 35:4
-  180 speaker "wren" from 87 at 58:5
-  181 speaker "oskar" from 87 at 59:5
-  182 speaker "wren" from 87 at 60:5
-  183 speaker "oskar" from 87 at 61:5
-  184 speaker "hilde" from 87 at 63:5
-  185 target "feud" from 87 at 64:5
-  186 with "harbour"."pip"."at_market" from 87 at 72:10
-  187 use "leave_market" from 87, 0 arguments at 79:9
-  188 value "feud" from 91 at 97:11
-  189 speaker "wren" from 91 at 99:5
-  190 speaker "oskar" from 91 at 100:5
-  191 target "sided" from 91 at 103:13
-  192 item "wren" from 91 at 103:21
-  193 speaker "oskar" from 91 at 104:13
-  194 target "sided" from 91 at 107:13
-  195 item "oskar" from 91 at 107:21
-  196 speaker "wren" from 91 at 108:13
-  197 target "sided" from 91 at 111:13
-  198 item "neither" from 91 at 111:21
-  199 speaker "hilde" from 91 at 116:5
-  200 target "feud" from 91 at 117:5
-  201 answer_area "standoff" from 93 at 133:14
-  202 answer_area "wren_stall" from 93 at 133:26
-  203 event "talk" from 93 at 133:8
-  204 item "herring" from 93 at 134:12
-  205 answer_area "wren_herring" from 93 at 134:23
-  206 event "use" from 93 at 134:8
-  207 history "wren_stall"."haggle" from 97 at 138:50
-  208 value "sided" from 98 at 144:8
-  209 item "wren" from 98 at 144:17
-  210 speaker "wren" from 98 at 144:24
-  211 value "sided" from 98 at 145:13
-  212 item "oskar" from 98 at 145:22
-  213 speaker "wren" from 98 at 145:30
-  214 speaker "wren" from 98 at 146:11
-  215 value "oskar_stall"."bought_herring" from 98 at 151:11
-  216 speaker "wren" from 98 at 152:5
-  217 target "feud" from 98 at 153:5
-  218 value "pepper_price" from 98 at 157:46
-  219 value "pepper_price" from 98 at 157:69
-  220 value "coins" from 98 at 158:15
-  221 value "pepper_price" from 98 at 158:24
-  222 target "coins" from 98 at 159:9
-  223 value "pepper_price" from 98 at 159:17
-  224 use "give" from 98, 1 arguments at 160:9
-  225 item "pepper" from 98, argument 0 at 160:14
-  226 speaker "wren" from 98 at 161:9
-  227 value "pepper_price" from 98 at 164:15
-  228 speaker "wren" from 98 at 165:9
-  229 value "pepper_price" from 98 at 165:26
-  230 value "pepper_price" from 98 at 165:49
-  231 speaker "wren" from 104 at 181:5
-  232 target "feud" from 104 at 182:5
-  233 answer_area "standoff" from 106 at 196:14
-  234 answer_area "oskar_stall" from 106 at 196:26
-  235 event "talk" from 106 at 196:8
-  236 answer_area "oskar_calls" from 106 at 197:14
-  237 event "near" from 106 at 197:8
-  238 value "sided" from 110 at 204:8
-  239 item "oskar" from 110 at 204:17
-  240 speaker "oskar" from 110 at 204:25
-  241 value "sided" from 110 at 205:13
-  242 item "wren" from 110 at 205:22
-  243 speaker "oskar" from 110 at 205:29
-  244 speaker "oskar" from 110 at 206:11
-  245 value "wren_stall"."bought_pepper" from 110 at 211:11
-  246 speaker "oskar" from 110 at 212:5
-  247 target "feud" from 110 at 213:5
-  248 value "coins" from 110 at 218:15
-  249 target "coins" from 110 at 219:9
-  250 use "give" from 110, 1 arguments at 220:9
-  251 item "herring" from 110, argument 0 at 220:14
-  252 speaker "oskar" from 110 at 221:9
-  253 value "sided" from 115 at 237:11
-  254 item "wren" from 115 at 237:20
-  255 speaker "oskar" from 115 at 238:5
-  256 value "sided" from 115 at 242:11
-  257 item "wren" from 115 at 242:20
-  258 speaker "oskar" from 115 at 243:5
-  259 value "sided" from 115 at 247:11
-  260 item "wren" from 115 at 247:20
-  261 speaker "oskar" from 115 at 248:5
-  262 answer_area "hilde_stall" from 119 at 263:14
-  263 event "talk" from 119 at 263:8
-  264 speaker "hilde" from 122 at 270:5
-  265 speaker "hilde" from 122 at 276:9
-  266 value "coins" from 122 at 279:15
-  267 target "coins" from 122 at 280:9
-  268 use "give" from 122, 1 arguments at 281:9
-  269 item "roll" from 122, argument 0 at 281:14
-  270 speaker "hilde" from 122 at 282:9
+  180 speaker "wren" from 87 at 57:9
+  181 speaker "oskar" from 87 at 58:9
+  182 speaker "wren" from 87 at 59:9
+  183 speaker "oskar" from 87 at 60:9
+  184 speaker "hilde" from 87 at 62:9
+  185 target "feud" from 87 at 63:9
+  186 with "harbour"."pip"."at_market" from 87 at 71:14
+  187 use "leave_market" from 87, 0 arguments at 78:13
+  188 value "feud" from 91 at 94:15
+  189 speaker "wren" from 91 at 96:9
+  190 speaker "oskar" from 91 at 97:9
+  191 target "sided" from 91 at 100:17
+  192 item "wren" from 91 at 100:25
+  193 speaker "oskar" from 91 at 101:17
+  194 target "sided" from 91 at 104:17
+  195 item "oskar" from 91 at 104:25
+  196 speaker "wren" from 91 at 105:17
+  197 target "sided" from 91 at 108:17
+  198 item "neither" from 91 at 108:25
+  199 speaker "hilde" from 91 at 113:9
+  200 target "feud" from 91 at 114:9
+  201 answer_area "standoff" from 93 at 129:14
+  202 answer_area "wren_stall" from 93 at 129:26
+  203 event "talk" from 93 at 129:8
+  204 item "herring" from 93 at 130:12
+  205 answer_area "wren_herring" from 93 at 130:23
+  206 event "use" from 93 at 130:8
+  207 history "wren_stall"."haggle" from 97 at 134:50
+  208 value "sided" from 98 at 139:12
+  209 item "wren" from 98 at 139:21
+  210 speaker "wren" from 98 at 139:28
+  211 value "sided" from 98 at 140:17
+  212 item "oskar" from 98 at 140:26
+  213 speaker "wren" from 98 at 140:34
+  214 speaker "wren" from 98 at 141:15
+  215 value "oskar_stall"."bought_herring" from 98 at 146:15
+  216 speaker "wren" from 98 at 147:9
+  217 target "feud" from 98 at 148:9
+  218 value "pepper_price" from 98 at 152:50
+  219 value "pepper_price" from 98 at 152:73
+  220 value "coins" from 98 at 153:19
+  221 value "pepper_price" from 98 at 153:28
+  222 target "coins" from 98 at 154:13
+  223 value "pepper_price" from 98 at 154:21
+  224 use "give" from 98, 1 arguments at 155:13
+  225 item "pepper" from 98, argument 0 at 155:18
+  226 speaker "wren" from 98 at 156:13
+  227 value "pepper_price" from 98 at 159:19
+  228 speaker "wren" from 98 at 160:13
+  229 value "pepper_price" from 98 at 160:30
+  230 value "pepper_price" from 98 at 160:53
+  231 speaker "wren" from 104 at 174:9
+  232 target "feud" from 104 at 175:9
+  233 answer_area "standoff" from 106 at 188:14
+  234 answer_area "oskar_stall" from 106 at 188:26
+  235 event "talk" from 106 at 188:8
+  236 answer_area "oskar_calls" from 106 at 189:14
+  237 event "near" from 106 at 189:8
+  238 value "sided" from 110 at 195:12
+  239 item "oskar" from 110 at 195:21
+  240 speaker "oskar" from 110 at 195:29
+  241 value "sided" from 110 at 196:17
+  242 item "wren" from 110 at 196:26
+  243 speaker "oskar" from 110 at 196:33
+  244 speaker "oskar" from 110 at 197:15
+  245 value "wren_stall"."bought_pepper" from 110 at 202:15
+  246 speaker "oskar" from 110 at 203:9
+  247 target "feud" from 110 at 204:9
+  248 value "coins" from 110 at 209:19
+  249 target "coins" from 110 at 210:13
+  250 use "give" from 110, 1 arguments at 211:13
+  251 item "herring" from 110, argument 0 at 211:18
+  252 speaker "oskar" from 110 at 212:13
+  253 value "sided" from 115 at 226:15
+  254 item "wren" from 115 at 226:24
+  255 speaker "oskar" from 115 at 227:9
+  256 value "sided" from 115 at 231:15
+  257 item "wren" from 115 at 231:24
+  258 speaker "oskar" from 115 at 232:9
+  259 value "sided" from 115 at 236:15
+  260 item "wren" from 115 at 236:24
+  261 speaker "oskar" from 115 at 237:9
+  262 answer_area "hilde_stall" from 119 at 251:14
+  263 event "talk" from 119 at 251:8
+  264 speaker "hilde" from 122 at 257:9
+  265 speaker "hilde" from 122 at 263:13
+  266 value "coins" from 122 at 266:19
+  267 target "coins" from 122 at 267:13
+  268 use "give" from 122, 1 arguments at 268:13
+  269 item "roll" from 122, argument 0 at 268:18
+  270 speaker "hilde" from 122 at 269:13
   271 item "ribbon" from folder at 55:16
   272 target "carrying" from 133 at 61:5
   273 value "what" from 133 at 61:16
@@ -952,73 +952,73 @@ cues 36
   34 decl 123 "hello" conditions 0+0 offers 0+0 rows code 456+1
   35 decl 124 "counter" conditions 0+0 offers 53+3
 options 54
-  0 decl 15 "pinned_wish" at 51:9 once title conditions 1+1 title message 3 rows code 15+3
-  1 unnamed at 55:9 title conditions 0+0 title message 5 source "? Leave it"
-  2 decl 28 "promised_wave" at 132:21 title conditions 0+0 title message 29 rows code 43+1
-  3 unnamed at 134:21 title conditions 0+0 title message 31 source "? Say nothing" rows code 44+1
-  4 unnamed at 128:13 title conditions 0+0 title message 27 source "? Ask if he'll come tonight" rows code 45+3
-  5 unnamed at 138:13 title conditions 0+0 title message 34 source "? Change the subject"
-  6 decl 29 "asked_white" at 143:13 once title conditions 2+1 title message 35 rows code 50+1
-  7 decl 30 "asked_where" at 146:13 once title conditions 3+1 title message 37 rows code 53+1
-  8 unnamed at 149:13 conditions 0+0 rows code 54+1
-  9 decl 26 "bought_lantern" at 104:5 again title refusal conditions 4+1 title message 15 refusal code 68+1 rows code 69+20
-  10 decl 27 "haggled" at 115:5 again title conditions 5+1 title message 20 rows code 93+12
-  11 unnamed at 121:5 title conditions 0+0 title message 23 source "? Ask what's on tonight" rows code 105+1
-  12 unnamed at 125:5 once title conditions 0+0 title message 25 source "? Ask about her brother" rows code 106+3
-  13 unnamed at 153:5 title conditions 0+0 title message 40 source "? Leave" rows code 109+2
-  14 unnamed at 174:9 title conditions 0+0 title message 47 source "? Side with Fenn" rows code 111+2
-  15 unnamed at 177:9 title conditions 0+0 title message 50 source "? Side with Ada" rows code 113+2
-  16 unnamed at 180:9 title conditions 0+0 title message 53 source "? Watch" rows code 115+3
-  17 unnamed at 210:5 once title conditions 0+0 title message 63 source "? Ask about the permit" rows code 146+5
-  18 unnamed at 214:5 again title conditions 7+1 title message 65 source "? Ask if the gate is closing" rows code 152+1
-  19 unnamed at 218:5 title conditions 0+0 title message 67 source "? Leave" rows code 153+1
-  20 decl 45 "laughed" at 243:17 once title conditions 0+0 title message 72 rows code 154+1
-  21 unnamed at 245:17 once title conditions 0+0 title message 74 source "? Clap" rows code 155+1
-  22 unnamed at 238:9 title conditions 8+1 title message 70 source "? Pay two coins for the show" rows code 159+6
-  23 unnamed at 248:9 title conditions 0+0 title message 76 source "? Not now"
-  24 decl 54 "asked_white" at 294:17 once title conditions 10+1 title message 91 rows code 197+1
-  25 decl 55 "asked_where" at 297:17 once title conditions 11+1 title message 93 rows code 200+1
-  26 unnamed at 300:17 conditions 0+0 rows code 201+1
-  27 unnamed at 289:9 once title conditions 0+0 title message 87 source "? Ask for your fortune" rows code 202+4
-  28 unnamed at 292:9 title conditions 0+0 title message 90 source "? Ask about the lanterns" rows code 206+1
-  29 unnamed at 303:9 title conditions 0+0 title message 96 source "? Leave"
-  30 unnamed at 325:9 once title conditions 12+1 title message 99 source "? Give Pip your lantern" rows code 226+3
-  31 unnamed at 329:9 once title conditions 13+1 title message 101 source "? Give Pip your ribbon" rows code 232+3
-  32 unnamed at 333:9 title conditions 0+0 title message 103 source "? Say goodbye"
-  33 unnamed at 48:13 title conditions 0+0 title message 113 source "? Can I come along?" rows code 251+5
-  34 unnamed at 52:13 title conditions 0+0 title message 115 source "? Never mind."
-  35 decl 69 "ferry" at 42:5 title conditions 0+0 title message 111 rows code 272+3
-  36 decl 70 "bought_ticket" at 58:5 once title conditions 14+1 title message 117 rows code 278+14
-  37 unnamed at 67:5 once title conditions 15+1 title message 120 source "? Show the gull feather" rows code 295+1
-  38 unnamed at 74:5 title conditions 0+0 title message 122 source "? Leave" rows code 296+9
+  0 decl 15 "pinned_wish" at 48:13 once title conditions 1+1 title message 3 rows code 15+3
+  1 unnamed at 52:13 title conditions 0+0 title message 5 source "? Leave it"
+  2 decl 28 "promised_wave" at 125:25 title conditions 0+0 title message 29 rows code 43+1
+  3 unnamed at 127:25 title conditions 0+0 title message 31 source "? Say nothing" rows code 44+1
+  4 unnamed at 121:17 title conditions 0+0 title message 27 source "? Ask if he'll come tonight" rows code 45+3
+  5 unnamed at 131:17 title conditions 0+0 title message 34 source "? Change the subject"
+  6 decl 29 "asked_white" at 136:17 once title conditions 2+1 title message 35 rows code 50+1
+  7 decl 30 "asked_where" at 139:17 once title conditions 3+1 title message 37 rows code 53+1
+  8 unnamed at 142:17 conditions 0+0 rows code 54+1
+  9 decl 26 "bought_lantern" at 97:9 again title refusal conditions 4+1 title message 15 refusal code 68+1 rows code 69+20
+  10 decl 27 "haggled" at 108:9 again title conditions 5+1 title message 20 rows code 93+12
+  11 unnamed at 114:9 title conditions 0+0 title message 23 source "? Ask what's on tonight" rows code 105+1
+  12 unnamed at 118:9 once title conditions 0+0 title message 25 source "? Ask about her brother" rows code 106+3
+  13 unnamed at 146:9 title conditions 0+0 title message 40 source "? Leave" rows code 109+2
+  14 unnamed at 165:13 title conditions 0+0 title message 47 source "? Side with Fenn" rows code 111+2
+  15 unnamed at 168:13 title conditions 0+0 title message 50 source "? Side with Ada" rows code 113+2
+  16 unnamed at 171:13 title conditions 0+0 title message 53 source "? Watch" rows code 115+3
+  17 unnamed at 199:9 once title conditions 0+0 title message 63 source "? Ask about the permit" rows code 146+5
+  18 unnamed at 203:9 again title conditions 7+1 title message 65 source "? Ask if the gate is closing" rows code 152+1
+  19 unnamed at 207:9 title conditions 0+0 title message 67 source "? Leave" rows code 153+1
+  20 decl 45 "laughed" at 230:21 once title conditions 0+0 title message 72 rows code 154+1
+  21 unnamed at 232:21 once title conditions 0+0 title message 74 source "? Clap" rows code 155+1
+  22 unnamed at 225:13 title conditions 8+1 title message 70 source "? Pay two coins for the show" rows code 159+6
+  23 unnamed at 235:13 title conditions 0+0 title message 76 source "? Not now"
+  24 decl 54 "asked_white" at 277:21 once title conditions 10+1 title message 91 rows code 197+1
+  25 decl 55 "asked_where" at 280:21 once title conditions 11+1 title message 93 rows code 200+1
+  26 unnamed at 283:21 conditions 0+0 rows code 201+1
+  27 unnamed at 272:13 once title conditions 0+0 title message 87 source "? Ask for your fortune" rows code 202+4
+  28 unnamed at 275:13 title conditions 0+0 title message 90 source "? Ask about the lanterns" rows code 206+1
+  29 unnamed at 286:13 title conditions 0+0 title message 96 source "? Leave"
+  30 unnamed at 306:13 once title conditions 12+1 title message 99 source "? Give Pip your lantern" rows code 226+3
+  31 unnamed at 310:13 once title conditions 13+1 title message 101 source "? Give Pip your ribbon" rows code 232+3
+  32 unnamed at 314:13 title conditions 0+0 title message 103 source "? Say goodbye"
+  33 unnamed at 47:17 title conditions 0+0 title message 113 source "? Can I come along?" rows code 251+5
+  34 unnamed at 51:17 title conditions 0+0 title message 115 source "? Never mind."
+  35 decl 69 "ferry" at 41:9 title conditions 0+0 title message 111 rows code 272+3
+  36 decl 70 "bought_ticket" at 57:9 once title conditions 14+1 title message 117 rows code 278+14
+  37 unnamed at 66:9 once title conditions 15+1 title message 120 source "? Show the gull feather" rows code 295+1
+  38 unnamed at 73:9 title conditions 0+0 title message 122 source "? Leave" rows code 296+9
   39 decl 74 "wave" at 38:9 again title conditions 0+0 title message 127 rows code 310+1
   40 decl 76 "asked_tip" at 48:9 once title conditions 0+0 title message 130 rows code 313+1
-  41 unnamed at 74:5 title conditions 0+0 title message 143 source "? Look around" rows code 339+1
-  42 unnamed at 77:5 title conditions 0+0 title message 144 source "? Leave the market" rows code 340+3
-  43 unnamed at 102:9 title conditions 0+0 title message 149 source "? Side with Wren" rows code 343+3
-  44 unnamed at 106:9 title conditions 0+0 title message 151 source "? Side with Oskar" rows code 346+3
-  45 unnamed at 110:9 title conditions 0+0 title message 153 source "? Stay out of it" rows code 349+3
-  46 decl 102 "bought_pepper" at 157:5 again title conditions 20+1 title message 162 rows code 397+7
-  47 decl 103 "haggle" at 163:5 again title conditions 21+1 title message 164 rows code 407+1
-  48 unnamed at 169:5 title conditions 0+0 title message 166 source "? Back to the square" rows code 408+1
-  49 decl 114 "bought_herring" at 217:5 again title conditions 23+1 title message 173 rows code 436+7
-  50 unnamed at 223:5 title conditions 0+0 title message 175 source "? Back to the square" rows code 443+1
-  51 decl 125 "gossip" at 275:5 title conditions 0+0 title message 181 rows code 457+1
-  52 unnamed at 278:5 again title conditions 27+1 title message 183 source "? Buy a roll for 1 coin" rows code 461+7
-  53 unnamed at 284:5 title conditions 0+0 title message 185 source "? Back to the square" rows code 468+1
+  41 unnamed at 73:9 title conditions 0+0 title message 143 source "? Look around" rows code 339+1
+  42 unnamed at 76:9 title conditions 0+0 title message 144 source "? Leave the market" rows code 340+3
+  43 unnamed at 99:13 title conditions 0+0 title message 149 source "? Side with Wren" rows code 343+3
+  44 unnamed at 103:13 title conditions 0+0 title message 151 source "? Side with Oskar" rows code 346+3
+  45 unnamed at 107:13 title conditions 0+0 title message 153 source "? Stay out of it" rows code 349+3
+  46 decl 102 "bought_pepper" at 152:9 again title conditions 20+1 title message 162 rows code 397+7
+  47 decl 103 "haggle" at 158:9 again title conditions 21+1 title message 164 rows code 407+1
+  48 unnamed at 164:9 title conditions 0+0 title message 166 source "? Back to the square" rows code 408+1
+  49 decl 114 "bought_herring" at 208:9 again title conditions 23+1 title message 173 rows code 436+7
+  50 unnamed at 214:9 title conditions 0+0 title message 175 source "? Back to the square" rows code 443+1
+  51 decl 125 "gossip" at 262:9 title conditions 0+0 title message 181 rows code 457+1
+  52 unnamed at 265:9 again title conditions 27+1 title message 183 source "? Buy a roll for 1 coin" rows code 461+7
+  53 unnamed at 271:9 title conditions 0+0 title message 185 source "? Back to the square" rows code 468+1
 asks 12
-  0 at 50:5 offers 0+2
-  1 at 130:17 offers 2+2
-  2 at 127:9 offers 4+2
-  3 at 142:9 offers 6+3
-  4 at 173:5 offers 14+3
-  5 at 242:13 offers 20+2
-  6 at 237:5 offers 22+2
-  7 at 293:13 offers 24+3
-  8 at 288:5 offers 27+3
-  9 at 324:5 offers 30+3
-  10 at 47:9 offers 33+2
-  11 at 101:5 offers 45+3
+  0 at 47:9 offers 0+2
+  1 at 123:21 offers 2+2
+  2 at 120:13 offers 4+2
+  3 at 135:13 offers 6+3
+  4 at 164:9 offers 14+3
+  5 at 229:17 offers 20+2
+  6 at 224:9 offers 22+2
+  7 at 276:17 offers 24+3
+  8 at 271:9 offers 27+3
+  9 at 305:9 offers 30+3
+  10 at 46:13 offers 33+2
+  11 at 98:9 offers 45+3
 offers 56
   0 option 0
   1 option 1
@@ -1077,34 +1077,34 @@ offers 56
   54 option 52
   55 option 53
 conditions 28
-  0 needs at 40:5 expression code 8+1
-  1 needs at 52:13 expression code 12+3
-  2 needs at 144:17 expression code 48+2
-  3 needs at 147:17 expression code 51+2
-  4 wants at 105:9 expression code 65+3
-  5 needs at 116:9 expression code 89+4
-  6 needs at 167:5 expression code 118+3
-  7 needs at 215:9 expression code 151+1
-  8 needs at 239:13 expression code 156+3
-  9 needs at 259:5 expression code 172+1
-  10 needs at 295:21 expression code 195+2
-  11 needs at 298:21 expression code 198+2
-  12 needs at 326:13 expression code 223+3
-  13 needs at 330:13 expression code 229+3
-  14 needs at 59:9 expression code 275+3
-  15 needs at 68:9 expression code 292+3
+  0 needs at 39:9 expression code 8+1
+  1 needs at 49:17 expression code 12+3
+  2 needs at 137:21 expression code 48+2
+  3 needs at 140:21 expression code 51+2
+  4 wants at 98:13 expression code 65+3
+  5 needs at 109:13 expression code 89+4
+  6 needs at 158:9 expression code 118+3
+  7 needs at 204:13 expression code 151+1
+  8 needs at 226:17 expression code 156+3
+  9 needs at 244:9 expression code 172+1
+  10 needs at 278:25 expression code 195+2
+  11 needs at 281:25 expression code 198+2
+  12 needs at 307:17 expression code 223+3
+  13 needs at 311:17 expression code 229+3
+  14 needs at 58:13 expression code 275+3
+  15 needs at 67:13 expression code 292+3
   16 needs at 35:9 expression code 305+4
   17 needs at 45:9 expression code 311+1
-  18 needs at 97:5 expression code 352+3
-  19 needs at 151:5 expression code 388+1
-  20 needs at 158:9 expression code 394+3
-  21 needs at 164:9 expression code 404+3
-  22 needs at 211:5 expression code 427+1
-  23 needs at 218:9 expression code 433+3
-  24 needs at 237:5 expression code 444+3
-  25 needs at 242:5 expression code 448+3
-  26 needs at 247:5 expression code 452+3
-  27 needs at 279:9 expression code 458+3
+  18 needs at 94:9 expression code 352+3
+  19 needs at 146:9 expression code 388+1
+  20 needs at 153:13 expression code 394+3
+  21 needs at 159:13 expression code 404+3
+  22 needs at 202:9 expression code 427+1
+  23 needs at 209:13 expression code 433+3
+  24 needs at 226:9 expression code 444+3
+  25 needs at 231:9 expression code 448+3
+  26 needs at 236:9 expression code 452+3
+  27 needs at 266:13 expression code 458+3
 areas 19
   0 decl 10 "gate_walk" variables 0+0 cues 0+2
   1 decl 13 "board_read" variables 0+0 cues 2+1
@@ -1193,131 +1193,131 @@ answer areas 23
 story tags 0
 story notes 0
 messages 186
-  0 text at 34:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "first"
-  1 text at 41:5 pieces 1+1 tags 0+0 notes 0+0 owner decl 12 "emptying"
-  2 text at 49:5 pieces 2+10 tags 0+0 notes 0+0 owner decl 14 "notice"
-  3 title at 51:29 pieces 12+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
-  4 text at 54:13 pieces 13+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
-  5 title at 55:12 pieces 14+1 tags 0+0 notes 0+0 owner decl 14 "notice"
-  6 text at 72:5 pieces 15+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
-  7 text at 73:34 pieces 16+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
-  8 text at 74:33 speaker 21 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
-  9 text at 75:32 pieces 18+4 tags 0+0 notes 0+0 owner decl 18 "rockets"
-  10 text at 83:5 pieces 22+1 tags 0+0 notes 0+0 owner decl 19 "fenn"
-  11 text at 91:20 speaker 26 tone "bright" pieces 23+1 tags 0+0 notes 0+0 owner decl 23 "intro"
-  12 text at 92:18 speaker 27 tone "warm" pieces 24+1 tags 0+0 notes 0+0 owner decl 23 "intro"
-  13 text at 96:46 speaker 29 tone "warm" pieces 25+1 tags 0+0 notes 0+0 owner decl 24 "hello"
-  14 text at 97:23 speaker 30 tone "sly" pieces 26+1 tags 0+0 notes 0+0 owner decl 24 "hello"
-  15 title at 104:29 pieces 27+9 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
-  16 text at 106:30 speaker 35 tone "gentle" pieces 36+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
-  17 text at 109:24 pieces 37+10 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
-  18 text at 110:15 pieces 47+13 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
-  19 text at 111:56 speaker 47 tone "bright" pieces 60+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
-  20 title at 115:22 pieces 61+1 tags 0+0 notes 0+0 owner decl 27 "haggled"
-  21 text at 117:51 speaker 50 tone "sly" pieces 62+4 tags 0+0 notes 0+0 owner decl 27 "haggled"
-  22 text at 118:27 speaker 52 tone "sly" pieces 66+7 tags 0+0 notes 0+0 owner decl 27 "haggled"
-  23 title at 121:8 pieces 73+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  24 text at 122:21 speaker 55 tone "dry" pieces 74+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  25 title at 125:13 pieces 75+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  26 text at 126:22 speaker 56 tone "hurt" pieces 76+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  27 title at 128:16 pieces 77+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  28 text at 129:23 speaker 57 pieces 78+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  29 title at 132:38 pieces 79+1 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
-  30 text at 133:38 speaker 58 tone "warm" pieces 80+4 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
-  31 title at 134:24 pieces 84+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  32 text at 135:31 speaker 59 pieces 85+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  33 text at 137:23 speaker 60 pieces 86+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  34 title at 138:16 pieces 87+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  35 title at 143:33 pieces 88+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
-  36 text at 145:33 speaker 62 tone "knowing" pieces 89+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
-  37 title at 146:33 pieces 90+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
-  38 text at 148:33 speaker 64 tone "knowing" pieces 91+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
-  39 text at 150:17 pieces 92+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  40 title at 153:8 pieces 93+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  41 text at 154:22 speaker 65 tone "warm" pieces 94+1 tags 0+0 notes 0+0 owner decl 25 "counter"
-  42 tag at 168:5 pieces 95+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  43 text at 169:5 pieces 96+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  44 text at 170:18 speaker 67 tone "stern" pieces 97+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  45 text at 171:17 speaker 68 tone "sly" pieces 98+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  46 text at 172:17 speaker 69 tone "cold" pieces 99+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  47 title at 174:12 pieces 100+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  48 text at 175:28 speaker 70 tone "bright" pieces 101+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  49 text at 176:25 speaker 71 tone "cold" pieces 102+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  50 title at 177:12 pieces 103+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  51 text at 178:26 speaker 72 tone "stern" pieces 104+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  52 text at 179:26 speaker 73 tone "hurt" pieces 105+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  53 title at 180:12 pieces 106+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  54 text at 181:13 pieces 107+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  55 text at 182:25 speaker 74 tone "sly" pieces 108+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  56 text at 183:26 speaker 75 tone "stern" pieces 109+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  57 text at 185:5 pieces 110+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  58 text at 186:20 speaker 76 tone "amused" pieces 111+1 tags 0+0 notes 0+0 owner decl 32 "argument"
-  59 text at 195:5 pieces 112+1 tags 0+0 notes 0+0 owner decl 33 "ada"
-  60 text at 203:44 speaker 82 tone "stern" pieces 113+1 tags 0+0 notes 0+0 owner decl 37 "hello"
-  61 text at 204:22 speaker 83 tone "dry" pieces 114+1 tags 0+0 notes 0+0 owner decl 37 "hello"
-  62 text at 206:81 speaker 87 tone "suspicious" pieces 115+1 tags 0+0 notes 0+0 owner decl 37 "hello"
-  63 title at 210:13 pieces 116+1 tags 0+0 notes 0+0 owner decl 38 "questions"
-  64 text at 211:21 speaker 88 tone "cold" pieces 117+1 tags 0+0 notes 0+0 owner decl 38 "questions"
-  65 title at 214:14 pieces 118+1 tags 0+0 notes 0+0 owner decl 38 "questions"
-  66 text at 216:20 speaker 91 tone "dry" pieces 119+1 tags 0+0 notes 0+0 owner decl 38 "questions"
-  67 title at 218:8 pieces 120+1 tags 0+0 notes 0+0 owner decl 38 "questions"
-  68 text at 227:5 pieces 121+1 tags 0+0 notes 0+0 owner decl 39 "tam"
-  69 text at 236:43 speaker 97 tone "proud" pieces 122+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  70 title at 238:12 pieces 123+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  71 text at 241:13 pieces 124+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  72 title at 243:33 pieces 125+1 tags 0+0 notes 0+0 owner decl 45 "laughed"
-  73 text at 244:34 speaker 100 tone "sulky" pieces 126+5 tags 0+0 notes 0+0 owner decl 45 "laughed"
-  74 title at 245:25 pieces 131+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  75 text at 246:34 speaker 101 tone "proud" pieces 132+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  76 title at 248:12 pieces 133+1 tags 0+0 notes 0+0 owner decl 44 "show"
-  77 text at 260:28 speaker 103 tone "sulky" pieces 134+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
-  78 text at 261:24 speaker 104 tone "sulky" pieces 135+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
-  79 text at 262:24 speaker 105 tone "sulky" pieces 136+5 tags 0+0 notes 0+0 owner decl 47 "sulky"
-  80 text at 266:30 speaker 106 tone "booming" pieces 141+1 tags 0+0 notes 0+0 owner decl 48 "calls"
-  81 text at 267:26 speaker 107 tone "booming" pieces 142+1 tags 0+0 notes 0+0 owner decl 48 "calls"
-  82 text at 268:26 speaker 108 tone "booming" pieces 143+1 tags 0+0 notes 0+0 owner decl 48 "calls"
-  83 text at 276:5 pieces 144+1 tags 0+0 notes 0+0 owner decl 49 "coll"
-  84 text at 285:47 speaker 112 tone "amused" pieces 145+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  85 text at 286:53 speaker 114 tone "knowing" pieces 146+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  86 text at 287:25 speaker 115 tone "tired" pieces 147+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  87 title at 289:17 pieces 148+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  88 text at 290:29 speaker 116 tone "knowing" pieces 149+7 tags 0+0 notes 0+0 owner decl 53 "hello"
-  89 text at 291:57 speaker 118 tone "amused" pieces 156+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  90 title at 292:12 pieces 157+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  91 title at 294:37 pieces 158+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
-  92 text at 296:37 speaker 120 tone "knowing" pieces 159+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
-  93 title at 297:37 pieces 160+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
-  94 text at 299:37 speaker 122 tone "knowing" pieces 161+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
-  95 text at 301:21 pieces 162+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  96 title at 303:12 pieces 163+1 tags 0+0 notes 0+0 owner decl 53 "hello"
-  97 text at 322:52 speaker 130 tone "eager" pieces 164+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  98 text at 323:32 speaker 131 tone "eager" pieces 165+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  99 title at 325:17 pieces 166+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  100 text at 328:37 speaker 136 tone "thrilled" pieces 167+5 tags 0+0 notes 0+0 owner decl 59 "hello"
-  101 title at 329:17 pieces 172+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  102 text at 332:32 speaker 141 tone "shy" pieces 173+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  103 title at 333:12 pieces 174+1 tags 0+0 notes 0+0 owner decl 59 "hello"
-  104 text at 343:51 speaker 144 tone "warm" pieces 175+1 tags 0+0 notes 0+0 owner decl 61 "hello"
-  105 text at 344:32 speaker 145 tone "sharp" pieces 176+5 tags 0+0 notes 0+0 owner decl 61 "hello"
+  0 text at 33:9 pieces 0+1 tags 0+0 notes 0+0 owner decl 11 "first"
+  1 text at 40:9 pieces 1+1 tags 0+0 notes 0+0 owner decl 12 "emptying"
+  2 text at 46:9 pieces 2+10 tags 0+0 notes 0+0 owner decl 14 "notice"
+  3 title at 48:33 pieces 12+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
+  4 text at 51:17 pieces 13+1 tags 0+0 notes 0+0 owner decl 15 "pinned_wish"
+  5 title at 52:16 pieces 14+1 tags 0+0 notes 0+0 owner decl 14 "notice"
+  6 text at 67:9 pieces 15+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  7 text at 68:38 pieces 16+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  8 text at 69:37 speaker 21 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  9 text at 70:36 pieces 18+4 tags 0+0 notes 0+0 owner decl 18 "rockets"
+  10 text at 77:5 pieces 22+1 tags 0+0 notes 0+0 owner decl 19 "fenn"
+  11 text at 84:24 speaker 26 tone "bright" pieces 23+1 tags 0+0 notes 0+0 owner decl 23 "intro"
+  12 text at 85:22 speaker 27 tone "warm" pieces 24+1 tags 0+0 notes 0+0 owner decl 23 "intro"
+  13 text at 89:50 speaker 29 tone "warm" pieces 25+1 tags 0+0 notes 0+0 owner decl 24 "hello"
+  14 text at 90:27 speaker 30 tone "sly" pieces 26+1 tags 0+0 notes 0+0 owner decl 24 "hello"
+  15 title at 97:33 pieces 27+9 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  16 text at 99:34 speaker 35 tone "gentle" pieces 36+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  17 text at 102:28 pieces 37+10 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  18 text at 103:19 pieces 47+13 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  19 text at 104:60 speaker 47 tone "bright" pieces 60+1 tags 0+0 notes 0+0 owner decl 26 "bought_lantern"
+  20 title at 108:26 pieces 61+1 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  21 text at 110:55 speaker 50 tone "sly" pieces 62+4 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  22 text at 111:31 speaker 52 tone "sly" pieces 66+7 tags 0+0 notes 0+0 owner decl 27 "haggled"
+  23 title at 114:12 pieces 73+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  24 text at 115:25 speaker 55 tone "dry" pieces 74+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  25 title at 118:17 pieces 75+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  26 text at 119:26 speaker 56 tone "hurt" pieces 76+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  27 title at 121:20 pieces 77+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  28 text at 122:27 speaker 57 pieces 78+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  29 title at 125:42 pieces 79+1 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
+  30 text at 126:42 speaker 58 tone "warm" pieces 80+4 tags 0+0 notes 0+0 owner decl 28 "promised_wave"
+  31 title at 127:28 pieces 84+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  32 text at 128:35 speaker 59 pieces 85+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  33 text at 130:27 speaker 60 pieces 86+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  34 title at 131:20 pieces 87+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  35 title at 136:37 pieces 88+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
+  36 text at 138:37 speaker 62 tone "knowing" pieces 89+1 tags 0+0 notes 0+0 owner decl 29 "asked_white"
+  37 title at 139:37 pieces 90+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
+  38 text at 141:37 speaker 64 tone "knowing" pieces 91+1 tags 0+0 notes 0+0 owner decl 30 "asked_where"
+  39 text at 143:21 pieces 92+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  40 title at 146:12 pieces 93+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  41 text at 147:26 speaker 65 tone "warm" pieces 94+1 tags 0+0 notes 0+0 owner decl 25 "counter"
+  42 tag at 159:9 pieces 95+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  43 text at 160:9 pieces 96+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  44 text at 161:22 speaker 67 tone "stern" pieces 97+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  45 text at 162:21 speaker 68 tone "sly" pieces 98+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  46 text at 163:21 speaker 69 tone "cold" pieces 99+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  47 title at 165:16 pieces 100+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  48 text at 166:32 speaker 70 tone "bright" pieces 101+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  49 text at 167:29 speaker 71 tone "cold" pieces 102+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  50 title at 168:16 pieces 103+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  51 text at 169:30 speaker 72 tone "stern" pieces 104+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  52 text at 170:30 speaker 73 tone "hurt" pieces 105+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  53 title at 171:16 pieces 106+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  54 text at 172:17 pieces 107+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  55 text at 173:29 speaker 74 tone "sly" pieces 108+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  56 text at 174:30 speaker 75 tone "stern" pieces 109+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  57 text at 176:9 pieces 110+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  58 text at 177:24 speaker 76 tone "amused" pieces 111+1 tags 0+0 notes 0+0 owner decl 32 "argument"
+  59 text at 185:5 pieces 112+1 tags 0+0 notes 0+0 owner decl 33 "ada"
+  60 text at 192:48 speaker 82 tone "stern" pieces 113+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  61 text at 193:26 speaker 83 tone "dry" pieces 114+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  62 text at 195:85 speaker 87 tone "suspicious" pieces 115+1 tags 0+0 notes 0+0 owner decl 37 "hello"
+  63 title at 199:17 pieces 116+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  64 text at 200:25 speaker 88 tone "cold" pieces 117+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  65 title at 203:18 pieces 118+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  66 text at 205:24 speaker 91 tone "dry" pieces 119+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  67 title at 207:12 pieces 120+1 tags 0+0 notes 0+0 owner decl 38 "questions"
+  68 text at 215:5 pieces 121+1 tags 0+0 notes 0+0 owner decl 39 "tam"
+  69 text at 223:47 speaker 97 tone "proud" pieces 122+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  70 title at 225:16 pieces 123+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  71 text at 228:17 pieces 124+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  72 title at 230:37 pieces 125+1 tags 0+0 notes 0+0 owner decl 45 "laughed"
+  73 text at 231:38 speaker 100 tone "sulky" pieces 126+5 tags 0+0 notes 0+0 owner decl 45 "laughed"
+  74 title at 232:29 pieces 131+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  75 text at 233:38 speaker 101 tone "proud" pieces 132+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  76 title at 235:16 pieces 133+1 tags 0+0 notes 0+0 owner decl 44 "show"
+  77 text at 245:32 speaker 103 tone "sulky" pieces 134+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  78 text at 246:28 speaker 104 tone "sulky" pieces 135+1 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  79 text at 247:28 speaker 105 tone "sulky" pieces 136+5 tags 0+0 notes 0+0 owner decl 47 "sulky"
+  80 text at 251:34 speaker 106 tone "booming" pieces 141+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  81 text at 252:30 speaker 107 tone "booming" pieces 142+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  82 text at 253:30 speaker 108 tone "booming" pieces 143+1 tags 0+0 notes 0+0 owner decl 48 "calls"
+  83 text at 260:5 pieces 144+1 tags 0+0 notes 0+0 owner decl 49 "coll"
+  84 text at 268:51 speaker 112 tone "amused" pieces 145+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  85 text at 269:57 speaker 114 tone "knowing" pieces 146+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  86 text at 270:29 speaker 115 tone "tired" pieces 147+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  87 title at 272:21 pieces 148+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  88 text at 273:33 speaker 116 tone "knowing" pieces 149+7 tags 0+0 notes 0+0 owner decl 53 "hello"
+  89 text at 274:61 speaker 118 tone "amused" pieces 156+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  90 title at 275:16 pieces 157+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  91 title at 277:41 pieces 158+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
+  92 text at 279:41 speaker 120 tone "knowing" pieces 159+1 tags 0+0 notes 0+0 owner decl 54 "asked_white"
+  93 title at 280:41 pieces 160+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
+  94 text at 282:41 speaker 122 tone "knowing" pieces 161+1 tags 0+0 notes 0+0 owner decl 55 "asked_where"
+  95 text at 284:25 pieces 162+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  96 title at 286:16 pieces 163+1 tags 0+0 notes 0+0 owner decl 53 "hello"
+  97 text at 303:56 speaker 130 tone "eager" pieces 164+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  98 text at 304:36 speaker 131 tone "eager" pieces 165+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  99 title at 306:21 pieces 166+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  100 text at 309:41 speaker 136 tone "thrilled" pieces 167+5 tags 0+0 notes 0+0 owner decl 59 "hello"
+  101 title at 310:21 pieces 172+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  102 text at 313:36 speaker 141 tone "shy" pieces 173+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  103 title at 314:16 pieces 174+1 tags 0+0 notes 0+0 owner decl 59 "hello"
+  104 text at 322:55 speaker 144 tone "warm" pieces 175+1 tags 0+0 notes 0+0 owner decl 61 "hello"
+  105 text at 323:36 speaker 145 tone "sharp" pieces 176+5 tags 0+0 notes 0+0 owner decl 61 "hello"
   106 text at 20:5 pieces 181+1 tags 0+0 notes 0+0 owner decl 62 "mara"
-  107 text at 32:46 speaker 149 tone "stern" pieces 182+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
-  108 text at 33:43 speaker 151 pieces 183+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
-  109 text at 34:25 speaker 152 tone "tired" pieces 184+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
-  110 text at 35:5 pieces 185+10 tags 0+0 notes 0+0 owner decl 67 "greeting"
-  111 title at 42:14 pieces 195+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
-  112 text at 43:15 speaker 155 pieces 196+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
-  113 title at 48:16 pieces 197+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  114 text at 49:30 speaker 156 tone "warm" pieces 198+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  115 title at 52:16 pieces 199+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  116 text at 54:15 speaker 158 pieces 200+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
-  117 title at 58:27 pieces 201+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
-  118 text at 61:15 speaker 161 pieces 202+1 tags 0+0 notes 0+1 owner decl 70 "bought_ticket"
-  119 text at 63:42 speaker 163 tone "warm" pieces 203+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
-  120 title at 67:13 pieces 204+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  121 text at 69:15 speaker 166 pieces 205+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  122 title at 74:8 pieces 206+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  123 text at 77:47 speaker 169 pieces 207+1 tags 0+0 notes 0+0 owner decl 68 "chat"
-  124 text at 78:21 speaker 170 pieces 208+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  107 text at 31:50 speaker 149 tone "stern" pieces 182+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  108 text at 32:47 speaker 151 pieces 183+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  109 text at 33:29 speaker 152 tone "tired" pieces 184+1 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  110 text at 34:9 pieces 185+10 tags 0+0 notes 0+0 owner decl 67 "greeting"
+  111 title at 41:18 pieces 195+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  112 text at 42:19 speaker 155 pieces 196+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  113 title at 47:20 pieces 197+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  114 text at 48:34 speaker 156 tone "warm" pieces 198+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  115 title at 51:20 pieces 199+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  116 text at 53:19 speaker 158 pieces 200+1 tags 0+0 notes 0+0 owner decl 69 "ferry"
+  117 title at 57:31 pieces 201+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
+  118 text at 60:19 speaker 161 pieces 202+1 tags 0+0 notes 0+1 owner decl 70 "bought_ticket"
+  119 text at 62:46 speaker 163 tone "warm" pieces 203+1 tags 0+0 notes 0+0 owner decl 70 "bought_ticket"
+  120 title at 66:17 pieces 204+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  121 text at 68:19 speaker 166 pieces 205+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  122 title at 73:12 pieces 206+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  123 text at 76:51 speaker 169 pieces 207+1 tags 0+0 notes 0+0 owner decl 68 "chat"
+  124 text at 77:25 speaker 170 pieces 208+1 tags 0+0 notes 0+0 owner decl 68 "chat"
   125 text at 29:5 pieces 209+1 tags 0+0 notes 0+0 owner decl 71 "pip"
   126 text at 36:9 pieces 210+1 tags 0+0 notes 0+0 owner decl 73 "on_pier"
   127 title at 38:23 pieces 211+1 tags 0+0 notes 0+0 owner decl 74 "wave"
@@ -1325,60 +1325,60 @@ messages 186
   129 text at 46:9 pieces 219+1 tags 0+0 notes 0+0 owner decl 75 "at_market"
   130 title at 48:27 pieces 220+1 tags 0+0 notes 0+0 owner decl 76 "asked_tip"
   131 text at 49:29 speaker 174 tone "cheerful" pieces 221+1 tags 0+0 notes 0+0 owner decl 76 "asked_tip"
-  132 text at 48:5 pieces 222+1 tags 0+0 notes 0+0 owner decl 88 "noise"
-  133 text at 49:15 pieces 223+1 tags 0+0 notes 0+0 owner decl 88 "noise"
-  134 text at 50:11 pieces 224+1 tags 0+0 notes 0+0 owner decl 88 "noise"
-  135 text at 51:11 pieces 225+1 tags 0+0 notes 0+0 owner decl 88 "noise"
-  136 text at 57:5 pieces 226+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  137 text at 58:19 speaker 180 tone "sharp" pieces 227+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  138 text at 59:22 speaker 181 tone "booming" pieces 228+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  139 text at 60:19 speaker 182 tone "sharp" pieces 229+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  140 text at 61:23 speaker 183 tone "laughing" pieces 230+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  141 text at 62:5 pieces 231+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  142 text at 63:18 speaker 184 tone "dry" pieces 232+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
-  143 title at 74:8 pieces 233+1 tags 0+0 notes 0+0 owner decl 90 "around"
-  144 title at 77:8 pieces 234+1 tags 0+0 notes 0+0 owner decl 90 "around"
-  145 text at 78:9 pieces 235+1 tags 0+0 notes 0+0 owner decl 90 "around"
-  146 text at 98:5 pieces 236+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  147 text at 99:19 speaker 189 tone "sharp" pieces 237+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  148 text at 100:22 speaker 190 tone "booming" pieces 238+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  149 title at 102:12 pieces 239+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  150 text at 104:30 speaker 193 tone "sulking" pieces 240+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  151 title at 106:12 pieces 241+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  152 text at 108:26 speaker 196 tone "hurt" pieces 242+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  153 title at 110:12 pieces 243+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  154 text at 112:13 pieces 244+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  155 text at 115:5 pieces 245+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  156 text at 116:20 speaker 199 tone "stern" pieces 246+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
-  157 text at 130:5 pieces 247+1 tags 0+0 notes 0+0 owner decl 93 "wren"
-  158 text at 144:37 speaker 210 tone "warm" pieces 248+1 tags 0+0 notes 0+0 owner decl 99 "hello"
-  159 text at 145:43 speaker 213 tone "hurt" pieces 249+1 tags 0+0 notes 0+0 owner decl 99 "hello"
-  160 text at 146:17 speaker 214 pieces 250+1 tags 0+0 notes 0+0 owner decl 99 "hello"
-  161 text at 152:23 speaker 216 tone "disgusted" pieces 251+1 tags 0+0 notes 0+0 owner decl 100 "fish_smell"
-  162 title at 157:28 pieces 252+9 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
-  163 text at 161:22 speaker 226 tone "warm" pieces 261+1 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
-  164 title at 163:21 pieces 262+1 tags 0+0 notes 0+0 owner decl 103 "haggle"
-  165 text at 165:23 speaker 228 tone "sharp" pieces 263+9 tags 0+0 notes 0+0 owner decl 103 "haggle"
-  166 title at 169:8 pieces 272+1 tags 0+0 notes 0+0 owner decl 101 "counter"
-  167 text at 181:23 speaker 231 tone "disgusted" pieces 273+1 tags 0+0 notes 0+0 owner decl 105 "shoo"
-  168 text at 193:5 pieces 274+1 tags 0+0 notes 0+0 owner decl 106 "oskar"
-  169 text at 204:42 speaker 240 tone "booming" pieces 275+1 tags 0+0 notes 0+0 owner decl 111 "hello"
-  170 text at 205:46 speaker 243 tone "sulking" pieces 276+1 tags 0+0 notes 0+0 owner decl 111 "hello"
-  171 text at 206:28 speaker 244 tone "booming" pieces 277+1 tags 0+0 notes 0+0 owner decl 111 "hello"
-  172 text at 212:23 speaker 246 tone "laughing" pieces 278+1 tags 0+0 notes 0+0 owner decl 112 "pepper_nose"
-  173 title at 217:29 pieces 279+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
-  174 text at 221:16 speaker 252 pieces 280+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
-  175 title at 223:8 pieces 281+1 tags 0+0 notes 0+0 owner decl 113 "counter"
-  176 text at 238:22 speaker 255 tone "booming" pieces 282+1 tags 0+0 notes 0+0 owner decl 116 "fresh"
-  177 text at 243:23 speaker 258 tone "laughing" pieces 283+1 tags 0+0 notes 0+0 owner decl 117 "cod"
-  178 text at 248:22 speaker 261 tone "sulking" pieces 284+1 tags 0+0 notes 0+0 owner decl 118 "sulk"
-  179 text at 259:5 pieces 285+1 tags 0+0 notes 1+1 owner decl 119 "hilde"
-  180 text at 270:19 speaker 264 tone "warm" pieces 286+7 tags 0+0 notes 0+0 owner decl 123 "hello"
-  181 title at 275:15 pieces 293+1 tags 0+0 notes 0+0 owner decl 125 "gossip"
-  182 text at 276:22 speaker 265 tone "dry" pieces 294+7 tags 0+0 notes 0+0 owner decl 125 "gossip"
-  183 title at 278:14 pieces 301+1 tags 0+0 notes 0+0 owner decl 124 "counter"
-  184 text at 282:23 speaker 270 tone "warm" pieces 302+1 tags 0+0 notes 0+0 owner decl 124 "counter"
-  185 title at 284:8 pieces 303+1 tags 0+0 notes 0+0 owner decl 124 "counter"
+  132 text at 47:9 pieces 222+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  133 text at 48:19 pieces 223+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  134 text at 49:15 pieces 224+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  135 text at 50:15 pieces 225+1 tags 0+0 notes 0+0 owner decl 88 "noise"
+  136 text at 56:9 pieces 226+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  137 text at 57:23 speaker 180 tone "sharp" pieces 227+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  138 text at 58:26 speaker 181 tone "booming" pieces 228+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  139 text at 59:23 speaker 182 tone "sharp" pieces 229+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  140 text at 60:27 speaker 183 tone "laughing" pieces 230+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  141 text at 61:9 pieces 231+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  142 text at 62:22 speaker 184 tone "dry" pieces 232+1 tags 0+0 notes 0+0 owner decl 89 "quarrel"
+  143 title at 73:12 pieces 233+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  144 title at 76:12 pieces 234+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  145 text at 77:13 pieces 235+1 tags 0+0 notes 0+0 owner decl 90 "around"
+  146 text at 95:9 pieces 236+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  147 text at 96:23 speaker 189 tone "sharp" pieces 237+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  148 text at 97:26 speaker 190 tone "booming" pieces 238+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  149 title at 99:16 pieces 239+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  150 text at 101:34 speaker 193 tone "sulking" pieces 240+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  151 title at 103:16 pieces 241+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  152 text at 105:30 speaker 196 tone "hurt" pieces 242+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  153 title at 107:16 pieces 243+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  154 text at 109:17 pieces 244+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  155 text at 112:9 pieces 245+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  156 text at 113:24 speaker 199 tone "stern" pieces 246+1 tags 0+0 notes 0+0 owner decl 92 "face_off"
+  157 text at 126:5 pieces 247+1 tags 0+0 notes 0+0 owner decl 93 "wren"
+  158 text at 139:41 speaker 210 tone "warm" pieces 248+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  159 text at 140:47 speaker 213 tone "hurt" pieces 249+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  160 text at 141:21 speaker 214 pieces 250+1 tags 0+0 notes 0+0 owner decl 99 "hello"
+  161 text at 147:27 speaker 216 tone "disgusted" pieces 251+1 tags 0+0 notes 0+0 owner decl 100 "fish_smell"
+  162 title at 152:32 pieces 252+9 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
+  163 text at 156:26 speaker 226 tone "warm" pieces 261+1 tags 0+0 notes 0+0 owner decl 102 "bought_pepper"
+  164 title at 158:25 pieces 262+1 tags 0+0 notes 0+0 owner decl 103 "haggle"
+  165 text at 160:27 speaker 228 tone "sharp" pieces 263+9 tags 0+0 notes 0+0 owner decl 103 "haggle"
+  166 title at 164:12 pieces 272+1 tags 0+0 notes 0+0 owner decl 101 "counter"
+  167 text at 174:27 speaker 231 tone "disgusted" pieces 273+1 tags 0+0 notes 0+0 owner decl 105 "shoo"
+  168 text at 185:5 pieces 274+1 tags 0+0 notes 0+0 owner decl 106 "oskar"
+  169 text at 195:46 speaker 240 tone "booming" pieces 275+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  170 text at 196:50 speaker 243 tone "sulking" pieces 276+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  171 text at 197:32 speaker 244 tone "booming" pieces 277+1 tags 0+0 notes 0+0 owner decl 111 "hello"
+  172 text at 203:27 speaker 246 tone "laughing" pieces 278+1 tags 0+0 notes 0+0 owner decl 112 "pepper_nose"
+  173 title at 208:33 pieces 279+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
+  174 text at 212:20 speaker 252 pieces 280+1 tags 0+0 notes 0+0 owner decl 114 "bought_herring"
+  175 title at 214:12 pieces 281+1 tags 0+0 notes 0+0 owner decl 113 "counter"
+  176 text at 227:26 speaker 255 tone "booming" pieces 282+1 tags 0+0 notes 0+0 owner decl 116 "fresh"
+  177 text at 232:27 speaker 258 tone "laughing" pieces 283+1 tags 0+0 notes 0+0 owner decl 117 "cod"
+  178 text at 237:26 speaker 261 tone "sulking" pieces 284+1 tags 0+0 notes 0+0 owner decl 118 "sulk"
+  179 text at 247:5 pieces 285+1 tags 0+0 notes 1+1 owner decl 119 "hilde"
+  180 text at 257:23 speaker 264 tone "warm" pieces 286+7 tags 0+0 notes 0+0 owner decl 123 "hello"
+  181 title at 262:19 pieces 293+1 tags 0+0 notes 0+0 owner decl 125 "gossip"
+  182 text at 263:26 speaker 265 tone "dry" pieces 294+7 tags 0+0 notes 0+0 owner decl 125 "gossip"
+  183 title at 265:18 pieces 301+1 tags 0+0 notes 0+0 owner decl 124 "counter"
+  184 text at 269:27 speaker 270 tone "warm" pieces 302+1 tags 0+0 notes 0+0 owner decl 124 "counter"
+  185 title at 271:12 pieces 303+1 tags 0+0 notes 0+0 owner decl 124 "counter"
 message pieces 304
   0 text "The gate was two poles and a rope of paper lanterns. Beyond it, the square glowed."
   1 text "The fair was emptying toward the harbour."

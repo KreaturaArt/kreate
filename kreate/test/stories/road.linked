@@ -14,55 +14,55 @@ references 55
   3 item "run_begins" from folder at 59:11
   4 answer_area "run_begins" from folder at 59:25
   5 event "happen" from folder at 59:4
-  6 folder "trail" from 9 at 64:12
-  7 target "runs" from 9 at 65:5
-  8 value "runs" from 9 at 66:8
-  9 speaker "cartographer" from 9 at 66:19
-  10 speaker "cartographer" from 9 at 67:11
-  11 item "node_entered" from folder at 76:11
-  12 answer_area "arrival" from folder at 76:27
-  13 event "happen" from folder at 76:4
-  14 item "fight" from 12 at 79:16
-  15 value "kind" from 12 at 82:11
-  16 item "rest" from 12 at 82:19
-  17 speaker "cartographer" from 12 at 83:5
-  18 value "kind" from 12 at 88:11
-  19 item "fight" from 12 at 88:19
-  20 speaker "cartographer" from 12 at 89:15
-  21 speaker "cartographer" from 12 at 90:11
-  22 value "kind" from 12 at 94:11
-  23 item "boss" from 12 at 94:19
-  24 speaker "cartographer" from 12 at 95:5
-  25 speaker "cartographer" from 12 at 99:15
-  26 speaker "cartographer" from 12 at 100:11
-  27 item "card_sacrificed" from folder at 107:11
-  28 answer_area "sacrifice" from folder at 107:30
-  29 event "happen" from folder at 107:4
-  30 item "gull" from 19 at 110:17
-  31 speaker "cartographer" from 19 at 113:5
-  32 speaker "cartographer" from 19 at 117:5
-  33 call "card_name" from 19, 1 arguments at 117:38
-  34 value "spent" from 19 at 117:48
-  35 item "run_lost" from folder at 124:11
-  36 answer_area "run_lost" from folder at 124:23
-  37 event "happen" from folder at 124:4
-  38 speaker "cartographer" from 24 at 129:5
-  39 value "outcomes"."pay_toll"."cost_gold" from 26 at 14:25
-  40 value "gold" from 26 at 15:15
-  41 value "outcomes"."pay_toll"."cost_gold" from 26 at 15:23
-  42 use "apply" from 26, 1 arguments at 17:9
-  43 item "pay_toll" from 26, argument 0 at 17:15
-  44 value "outcomes"."wade_across"."cost_hp" from 26 at 19:44
-  45 use "apply" from 26, 1 arguments at 20:9
-  46 item "wade_across" from 26, argument 0 at 20:15
-  47 use "apply" from 28, 1 arguments at 32:9
-  48 item "take_coin" from 28, argument 0 at 32:15
-  49 speaker "cartographer" from 30 at 44:5
-  50 use "apply" from 30, 1 arguments at 47:9
-  51 item "offer_card" from 30, argument 0 at 47:15
-  52 value "outcomes"."rest_by_fire"."gain_hp" from 32 at 59:34
-  53 use "apply" from 32, 1 arguments at 60:9
-  54 item "rest_by_fire" from 32, argument 0 at 60:15
+  6 folder "trail" from 9 at 63:16
+  7 target "runs" from 9 at 64:9
+  8 value "runs" from 9 at 65:12
+  9 speaker "cartographer" from 9 at 65:23
+  10 speaker "cartographer" from 9 at 66:15
+  11 item "node_entered" from folder at 74:11
+  12 answer_area "arrival" from folder at 74:27
+  13 event "happen" from folder at 74:4
+  14 item "fight" from 12 at 77:16
+  15 value "kind" from 12 at 80:15
+  16 item "rest" from 12 at 80:23
+  17 speaker "cartographer" from 12 at 81:9
+  18 value "kind" from 12 at 86:15
+  19 item "fight" from 12 at 86:23
+  20 speaker "cartographer" from 12 at 87:19
+  21 speaker "cartographer" from 12 at 88:15
+  22 value "kind" from 12 at 92:15
+  23 item "boss" from 12 at 92:23
+  24 speaker "cartographer" from 12 at 93:9
+  25 speaker "cartographer" from 12 at 97:19
+  26 speaker "cartographer" from 12 at 98:15
+  27 item "card_sacrificed" from folder at 104:11
+  28 answer_area "sacrifice" from folder at 104:30
+  29 event "happen" from folder at 104:4
+  30 item "gull" from 19 at 107:17
+  31 speaker "cartographer" from 19 at 110:9
+  32 speaker "cartographer" from 19 at 114:9
+  33 call "card_name" from 19, 1 arguments at 114:42
+  34 value "spent" from 19 at 114:52
+  35 item "run_lost" from folder at 120:11
+  36 answer_area "run_lost" from folder at 120:23
+  37 event "happen" from folder at 120:4
+  38 speaker "cartographer" from 24 at 124:9
+  39 value "outcomes"."pay_toll"."cost_gold" from 26 at 13:29
+  40 value "gold" from 26 at 14:19
+  41 value "outcomes"."pay_toll"."cost_gold" from 26 at 14:27
+  42 use "apply" from 26, 1 arguments at 16:13
+  43 item "pay_toll" from 26, argument 0 at 16:19
+  44 value "outcomes"."wade_across"."cost_hp" from 26 at 18:48
+  45 use "apply" from 26, 1 arguments at 19:13
+  46 item "wade_across" from 26, argument 0 at 19:19
+  47 use "apply" from 28, 1 arguments at 29:13
+  48 item "take_coin" from 28, argument 0 at 29:19
+  49 speaker "cartographer" from 30 at 39:9
+  50 use "apply" from 30, 1 arguments at 42:13
+  51 item "offer_card" from 30, argument 0 at 42:19
+  52 value "outcomes"."rest_by_fire"."gain_hp" from 32 at 52:38
+  53 use "apply" from 32, 1 arguments at 53:13
+  54 item "rest_by_fire" from 32, argument 0 at 53:19
 targets 55
   0 path 0
   1 parameter 0
@@ -195,14 +195,14 @@ cues 12
   10 decl 31 "stranger" conditions 0+0 offers 4+2 rows code 70+2
   11 decl 33 "fire" conditions 0+0 offers 6+2 rows code 76+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 3+1 title message 15 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 59+1 rows code 60+3
-  1 unnamed at 19:5 title conditions 0+0 title message 18 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 63+3
-  2 unnamed at 31:5 title conditions 0+0 title message 21 source "? Take the coin" rows code 67+3
-  3 unnamed at 34:5 title conditions 0+0 title message 23 source "? Leave it"
-  4 unnamed at 46:5 title conditions 0+0 title message 26 source "? Let her take one card" rows code 72+3
-  5 unnamed at 49:5 title conditions 0+0 title message 28 source "? Keep your deck closed"
-  6 unnamed at 59:5 title conditions 0+0 title message 30 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 77+2
-  7 unnamed at 61:5 title conditions 0+0 title message 31 source "? Walk on"
+  0 unnamed at 13:9 title refusal conditions 3+1 title message 15 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 59+1 rows code 60+3
+  1 unnamed at 18:9 title conditions 0+0 title message 18 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 63+3
+  2 unnamed at 28:9 title conditions 0+0 title message 21 source "? Take the coin" rows code 67+3
+  3 unnamed at 31:9 title conditions 0+0 title message 23 source "? Leave it"
+  4 unnamed at 41:9 title conditions 0+0 title message 26 source "? Let her take one card" rows code 72+3
+  5 unnamed at 44:9 title conditions 0+0 title message 28 source "? Keep your deck closed"
+  6 unnamed at 52:9 title conditions 0+0 title message 30 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 77+2
+  7 unnamed at 54:9 title conditions 0+0 title message 31 source "? Walk on"
 asks 0
 offers 8
   0 option 0
@@ -214,10 +214,10 @@ offers 8
   6 option 6
   7 option 7
 conditions 4
-  0 needs at 82:5 expression code 20+3
-  1 needs at 88:5 expression code 24+3
-  2 needs at 94:5 expression code 35+3
-  3 wants at 15:9 expression code 56+3
+  0 needs at 80:9 expression code 20+3
+  1 needs at 86:9 expression code 24+3
+  2 needs at 92:9 expression code 35+3
+  3 wants at 14:13 expression code 56+3
 areas 8
   0 decl 9 "run_begins" variables 0+0 cues 0+1
   1 decl 12 "arrival" bark variables 1+1 cues 1+4
@@ -249,35 +249,35 @@ messages 32
   0 tag at 33:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 34:1 pieces 1+1 tags 0+0 notes 0+0
   2 text at 52:5 pieces 2+1 tags 0+0 notes 0+1 owner decl 6 "cartographer"
-  3 text at 66:40 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0 owner decl 10 "begin"
-  4 text at 67:31 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0 owner decl 10 "begin"
-  5 text at 83:26 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1 owner decl 14 "first_rest"
-  6 text at 89:41 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0 owner decl 15 "fight"
-  7 text at 90:37 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0 owner decl 15 "fight"
-  8 text at 95:25 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0 owner decl 16 "boss"
-  9 text at 99:35 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  10 text at 100:31 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
-  11 text at 113:31 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0 owner decl 21 "first"
-  12 text at 117:25 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0 owner decl 22 "any"
-  13 text at 129:26 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0 owner decl 25 "lost"
-  14 text at 12:5 pieces 17+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  15 title at 14:8 pieces 18+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  16 text at 16:15 pieces 22+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  17 text at 18:9 pieces 23+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  18 title at 19:8 pieces 24+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  19 text at 21:9 pieces 28+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
-  20 text at 29:5 pieces 29+1 tags 0+0 notes 0+0 owner decl 29 "altar"
-  21 title at 31:8 pieces 30+1 tags 0+0 notes 0+0 owner decl 29 "altar"
-  22 text at 33:9 pieces 31+1 tags 0+0 notes 0+0 owner decl 29 "altar"
-  23 title at 34:8 pieces 32+1 tags 0+0 notes 0+0 owner decl 29 "altar"
-  24 text at 43:5 pieces 33+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
-  25 text at 44:31 speaker 49 tone "intrigued" pieces 34+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
-  26 title at 46:8 pieces 35+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
-  27 text at 48:9 pieces 36+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
-  28 title at 49:8 pieces 37+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
-  29 text at 57:5 pieces 38+1 tags 0+0 notes 0+0 owner decl 33 "fire"
-  30 title at 59:8 pieces 39+4 tags 0+0 notes 0+0 owner decl 33 "fire"
-  31 title at 61:8 pieces 43+1 tags 0+0 notes 0+0 owner decl 33 "fire"
+  3 text at 65:44 speaker 9 tone "warm" pieces 3+1 tags 0+0 notes 0+0 owner decl 10 "begin"
+  4 text at 66:35 speaker 10 tone "dry" pieces 4+1 tags 0+0 notes 0+0 owner decl 10 "begin"
+  5 text at 81:30 speaker 17 tone "warm" pieces 5+1 tags 0+0 notes 1+1 owner decl 14 "first_rest"
+  6 text at 87:45 speaker 20 tone "intrigued" pieces 6+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  7 text at 88:41 speaker 21 tone "intrigued" pieces 7+1 tags 0+0 notes 0+0 owner decl 15 "fight"
+  8 text at 93:29 speaker 24 tone "dry" pieces 8+1 tags 0+0 notes 0+0 owner decl 16 "boss"
+  9 text at 97:39 speaker 25 tone "dry" pieces 9+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  10 text at 98:35 speaker 26 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 17 "elsewhere"
+  11 text at 110:35 speaker 31 tone "intrigued" pieces 11+1 tags 0+0 notes 0+0 owner decl 21 "first"
+  12 text at 114:29 speaker 32 tone "dry" pieces 12+4 tags 0+0 notes 0+0 owner decl 22 "any"
+  13 text at 124:30 speaker 38 tone "warm" pieces 16+1 tags 0+0 notes 0+0 owner decl 25 "lost"
+  14 text at 11:9 pieces 17+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  15 title at 13:12 pieces 18+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  16 text at 15:19 pieces 22+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  17 text at 17:13 pieces 23+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  18 title at 18:12 pieces 24+4 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  19 text at 20:13 pieces 28+1 tags 0+0 notes 0+0 owner decl 27 "bridge"
+  20 text at 26:9 pieces 29+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  21 title at 28:12 pieces 30+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  22 text at 30:13 pieces 31+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  23 title at 31:12 pieces 32+1 tags 0+0 notes 0+0 owner decl 29 "altar"
+  24 text at 38:9 pieces 33+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  25 text at 39:35 speaker 49 tone "intrigued" pieces 34+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  26 title at 41:12 pieces 35+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  27 text at 43:13 pieces 36+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  28 title at 44:12 pieces 37+1 tags 0+0 notes 0+0 owner decl 31 "stranger"
+  29 text at 50:9 pieces 38+1 tags 0+0 notes 0+0 owner decl 33 "fire"
+  30 title at 52:12 pieces 39+4 tags 0+0 notes 0+0 owner decl 33 "fire"
+  31 title at 54:12 pieces 43+1 tags 0+0 notes 0+0 owner decl 33 "fire"
 message pieces 44
   0 text "title: The Salt Road"
   1 text "author: kreate samples"

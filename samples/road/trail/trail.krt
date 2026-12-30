@@ -7,58 +7,50 @@
 // Each event's area is `@event` (spec §4.6.3): a choice ends the event by itself.
 
 area toll_bridge @event
+    cue bridge
+        | A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
 
-cue bridge
-    | A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl.
-
-    do ? Pay the toll ({outcomes.pay_toll.cost_gold} gold)
-        wants gold >= outcomes.pay_toll.cost_gold
-        else: | You turn out your pockets. The bowl stays empty.
-        apply(.pay_toll)
-        | She nods you across without looking up.
-    do ? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)
-        apply(.wade_across)
-        | The water is colder than it looked.
-end cue
-
+        do ? Pay the toll ({outcomes.pay_toll.cost_gold} gold)
+            wants gold >= outcomes.pay_toll.cost_gold
+            else: | You turn out your pockets. The bowl stays empty.
+            apply(.pay_toll)
+            | She nods you across without looking up.
+        do ? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)
+            apply(.wade_across)
+            | The water is colder than it looked.
+    end cue
 end area
 
 area drowned_shrine @event
+    cue altar
+        | A shrine stands knee-deep in the tide. A single coin rests on the altar.
 
-cue altar
-    | A shrine stands knee-deep in the tide. A single coin rests on the altar.
-
-    do ? Take the coin
-        apply(.take_coin)
-        | It is warm, as if someone had just held it.
-    do ? Leave it
-end cue
-
+        do ? Take the coin
+            apply(.take_coin)
+            | It is warm, as if someone had just held it.
+        do ? Leave it
+    end cue
 end area
 
 // The core's card picker opens inside `apply(.offer_card)`: the story waits.
 area card_reader @event
+    cue stranger
+        | A stranger at a fold-out table asks to see your deck.
+        cartographer: (intrigued) | Careful. She reads cards. Sometimes she keeps one.
 
-cue stranger
-    | A stranger at a fold-out table asks to see your deck.
-    cartographer: (intrigued) | Careful. She reads cards. Sometimes she keeps one.
-
-    do ? Let her take one card
-        apply(.offer_card)
-        | She slips it into her sleeve. Something heavier lands in your pack.
-    do ? Keep your deck closed
-end cue
-
+        do ? Let her take one card
+            apply(.offer_card)
+            | She slips it into her sleeve. Something heavier lands in your pack.
+        do ? Keep your deck closed
+    end cue
 end area
 
 area campfire @event
+    cue fire
+        | Embers glow under a ring of stones.
 
-cue fire
-    | Embers glow under a ring of stones.
-
-    do ? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)
-        apply(.rest_by_fire)
-    do ? Walk on
-end cue
-
+        do ? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)
+            apply(.rest_by_fire)
+        do ? Walk on
+    end cue
 end area

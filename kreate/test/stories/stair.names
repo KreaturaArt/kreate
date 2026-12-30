@@ -1,52 +1,52 @@
 references 77
   depths/depths.krt
-    12:8 call has_relic -> function 27
-    12:18 item .drowned_bell -> item 56
-    12:41 value relics.drowned_bell.name -> data file 1, fields drowned_bell.name
-    15:15 call has_relic -> function 27
-    15:25 item .drowned_bell -> item 56
-    17:12 go hidden_door -> area 2
-    19:9 use choose_card -> routine 42
-    19:21 item .remove -> item 64
-    23:9 use lose_hp -> routine 30
-    34:5 speaker morrow -> character 44
+    11:12 call has_relic -> function 27
+    11:22 item .drowned_bell -> item 56
+    11:45 value relics.drowned_bell.name -> data file 1, fields drowned_bell.name
+    14:19 call has_relic -> function 27
+    14:29 item .drowned_bell -> item 56
+    16:16 go hidden_door -> area 2
+    18:13 use choose_card -> routine 42
+    18:25 item .remove -> item 64
+    22:13 use lose_hp -> routine 30
+    31:9 speaker morrow -> character 44
   shallows/shallows.krt
     15:28 value flight -> variable 22
     16:28 value flight -> variable 22
     21:17 item .salt_charm -> item 55
-    26:38 value chapel_cost -> function 5
-    27:15 value hp -> function 25
-    27:20 value chapel_cost -> function 5
-    29:9 use lose_hp -> routine 30
-    29:17 value chapel_cost -> function 5
-    30:9 target found -> variable 8
-    30:30 item .RelicId -> enum 53
-    30:41 item .lantern_glass -> item 54
-    31:9 use give_relic -> routine 38
-    31:20 value found -> variable 8
-    32:33 call relic_name -> function 23
-    32:44 value found -> variable 8
-    35:9 use heal -> routine 32
-    52:9 target pool_looks -> variable 4
-    53:31 value pool_looks -> variable 4
-    54:19 branch_use gain_gold -> routine 36
-    56:55 value pool_looks -> variable 4
-    73:32 value stake -> function 6
-    74:23 value gold -> function 26
-    74:31 value stake -> function 6
-    76:17 use pay_gold -> routine 34
-    76:26 value stake -> function 6
-    77:17 use fight -> routine 40
-    77:23 item .pit_brutes -> item 62
-    78:20 value won_fight -> function 29
-    78:66 value stake -> function 6
-    79:27 branch_use gain_gold -> routine 36
-    79:37 value stake -> function 6
-    99:14 answer_area brute_taunts -> area 18
-    99:8 event talk -> event talk
-    105:15 speaker brute -> character 15
-    106:11 speaker brute -> character 15
-    107:11 speaker brute -> character 15
+    26:42 value chapel_cost -> function 5
+    27:19 value hp -> function 25
+    27:24 value chapel_cost -> function 5
+    29:13 use lose_hp -> routine 30
+    29:21 value chapel_cost -> function 5
+    30:13 target found -> variable 8
+    30:34 item .RelicId -> enum 53
+    30:45 item .lantern_glass -> item 54
+    31:13 use give_relic -> routine 38
+    31:24 value found -> variable 8
+    32:37 call relic_name -> function 23
+    32:48 value found -> variable 8
+    35:13 use heal -> routine 32
+    50:13 target pool_looks -> variable 4
+    51:35 value pool_looks -> variable 4
+    52:23 branch_use gain_gold -> routine 36
+    54:59 value pool_looks -> variable 4
+    69:36 value stake -> function 6
+    70:27 value gold -> function 26
+    70:35 value stake -> function 6
+    72:21 use pay_gold -> routine 34
+    72:30 value stake -> function 6
+    73:21 use fight -> routine 40
+    73:27 item .pit_brutes -> item 62
+    74:24 value won_fight -> function 29
+    74:70 value stake -> function 6
+    75:31 branch_use gain_gold -> routine 36
+    75:41 value stake -> function 6
+    94:14 answer_area brute_taunts -> area 18
+    94:8 event talk -> event talk
+    99:19 speaker brute -> character 15
+    100:15 speaker brute -> character 15
+    101:15 speaker brute -> character 15
   story.krt
     54:37 value relics -> data file 1
     54:45 value relic -> parameter 24
@@ -57,25 +57,25 @@ references 77
     85:11 item .attempt_begins -> item 59
     85:29 answer_area morrow_greets -> area 47
     85:4 event happen -> event happen
-    90:12 folder shallows -> folder 2
-    90:22 folder depths -> folder 1
-    91:5 target attempts -> variable 20
-    92:5 target flight -> variable 22
-    93:8 value attempts -> variable 20
-    93:23 speaker morrow -> character 44
-    94:13 value deepest_last -> variable 21
-    94:32 speaker morrow -> character 44
-    95:11 speaker morrow -> character 44
-    97:20 value relics.lantern_glass.name -> data file 1, fields lantern_glass.name
-    98:9 use give_relic -> routine 38
-    98:20 item .lantern_glass -> item 54
-    100:20 value relics.salt_charm.name -> data file 1, fields salt_charm.name
-    101:9 use give_relic -> routine 38
-    101:20 item .salt_charm -> item 55
-    104:15 value deepest_last -> variable 21
-    105:9 use gain_gold -> routine 36
-    114:11 item .attempt_ended -> item 60
-    114:28 answer_area attempt_over -> area 50
-    114:4 event happen -> event happen
-    120:5 target deepest_last -> variable 21
-    120:20 value reached -> variable 51
+    89:16 folder shallows -> folder 2
+    89:26 folder depths -> folder 1
+    90:9 target attempts -> variable 20
+    91:9 target flight -> variable 22
+    92:12 value attempts -> variable 20
+    92:27 speaker morrow -> character 44
+    93:17 value deepest_last -> variable 21
+    93:36 speaker morrow -> character 44
+    94:15 speaker morrow -> character 44
+    96:24 value relics.lantern_glass.name -> data file 1, fields lantern_glass.name
+    97:13 use give_relic -> routine 38
+    97:24 item .lantern_glass -> item 54
+    99:24 value relics.salt_charm.name -> data file 1, fields salt_charm.name
+    100:13 use give_relic -> routine 38
+    100:24 item .salt_charm -> item 55
+    103:19 value deepest_last -> variable 21
+    104:13 use gain_gold -> routine 36
+    112:11 item .attempt_ended -> item 60
+    112:28 answer_area attempt_over -> area 50
+    112:4 event happen -> event happen
+    118:9 target deepest_last -> variable 21
+    118:24 value reached -> variable 51

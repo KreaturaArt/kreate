@@ -58,31 +58,27 @@ play a cue answers; an area with nothing left to show is skipped.
 
 ```krt
 area tam_calls bark
+    cue sulky
+        needs tam_show.laughed
+        @shuffle: tam: (sulky) | Oh. The critic.
+        else: tam: (sulky) | Back for more laughs?
+        else: tam: (sulky) | The dragon is {@em: not} funny.
+    end cue
 
-cue sulky
-    needs tam_show.laughed
-    @shuffle: tam: (sulky) | Oh. The critic.
-    else: tam: (sulky) | Back for more laughs?
-    else: tam: (sulky) | The dragon is {@em: not} funny.
-end cue
-
-cue calls
-    @shuffle: tam: (booming) | Puppets! Two coins a show!
-    else: tam: (booming) | The dragon bites at nine!
-    else: tam: (booming) | Come and see the moon fall in love!
-end cue
-
+    cue calls
+        @shuffle: tam: (booming) | Puppets! Two coins a show!
+        else: tam: (booming) | The dragon bites at nine!
+        else: tam: (booming) | Come and see the moon fall in love!
+    end cue
 end area
 
 area fireworks_show bark
-
-cue rockets
-    | The first rocket went up over the harbour with a thump you felt in your teeth.
-    if fenn_stall.promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
-    if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
-    if board_read.pinned_wish: | Your lantern on the board flared once{@pause(1.0)} and went out.
-end cue
-
+    cue rockets
+        | The first rocket went up over the harbour with a thump you felt in your teeth.
+        if fenn_stall.promised_wave: | You waved at the lighthouse. Far off, a lamp blinked twice.
+        if fenn_stall: fenn: (warm) | There they go. Every year I think I'll be tired of it.
+        if board_read.pinned_wish: | Your lantern on the board flared once{@pause(1.0)} and went out.
+    end cue
 end area
 ```
 

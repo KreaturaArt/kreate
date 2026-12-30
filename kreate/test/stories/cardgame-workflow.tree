@@ -18,15 +18,15 @@ declarations 77
   12 answer 'happen' in folder 1 at map/map.krt:25:4
   13 area 'arrival' in folder 1 at map/map.krt:27:6
   14 variable 'kind' in 13 at map/map.krt:28:9
-  15 cue 'fight' in 13 at map/map.krt:30:5
-  16 cue 'boss' in 13 at map/map.krt:36:5
-  17 cue 'elsewhere' in 13 at map/map.krt:42:5
-  18 area 'ferry' in folder 1 at map/map.krt:51:6
-  19 cue 'crossing' in 18 at map/map.krt:53:5
-  20 area 'moth_glade' in folder 1 at map/map.krt:71:6
-  21 cue 'glade' in 20 at map/map.krt:73:5
-  22 area 'campfire' in folder 1 at map/map.krt:87:6
-  23 cue 'fire' in 22 at map/map.krt:89:5
+  15 cue 'fight' in 13 at map/map.krt:30:9
+  16 cue 'boss' in 13 at map/map.krt:36:9
+  17 cue 'elsewhere' in 13 at map/map.krt:42:9
+  18 area 'ferry' in folder 1 at map/map.krt:50:6
+  19 cue 'crossing' in 18 at map/map.krt:51:9
+  20 area 'moth_glade' in folder 1 at map/map.krt:68:6
+  21 cue 'glade' in 20 at map/map.krt:69:9
+  22 area 'campfire' in folder 1 at map/map.krt:82:6
+  23 cue 'fire' in 22 at map/map.krt:83:9
   24 variable 'attempts' in folder 0 at story.krt:38:5
   25 function 'card_count' in folder 0 at story.krt:43:10
   26 parameter 'kind' in 25 at story.krt:43:21
@@ -39,22 +39,22 @@ declarations 77
   33 actor 'Hollis' in 32 at story.krt:55:11
   34 answer 'happen' in folder 0 at story.krt:60:4
   35 area 'attempt_begins' in folder 0 at story.krt:62:6
-  36 cue 'begin' in 35 at story.krt:64:5
-  37 answer 'happen' in folder 0 at story.krt:75:4
-  38 area 'attempt_lost' in folder 0 at story.krt:77:6
-  39 variable 'miles' in 38 at story.krt:78:9
-  40 variable 'stops' in 38 at story.krt:79:9
-  41 cue 'lost' in 38 at story.krt:83:5
+  36 cue 'begin' in 35 at story.krt:63:9
+  37 answer 'happen' in folder 0 at story.krt:73:4
+  38 area 'attempt_lost' in folder 0 at story.krt:75:6
+  39 variable 'miles' in 38 at story.krt:76:9
+  40 variable 'stops' in 38 at story.krt:77:9
+  41 cue 'lost' in 38 at story.krt:81:9
   42 answer 'happen' in folder 2 at table/table.krt:13:4
   43 area 'fight_begins' in folder 2 at table/table.krt:15:6
   44 variable 'opening' in 43 at table/table.krt:16:9
-  45 cue 'deal' in 43 at table/table.krt:18:5
-  46 answer 'happen' in folder 2 at table/table.krt:30:4
-  47 area 'sacrifice' in folder 2 at table/table.krt:32:6
-  48 variable 'spent' in 47 at table/table.krt:33:9
-  49 cue 'first' in 47 at table/table.krt:36:5
-  50 cue 'lantern_moth_spent' in 47 at table/table.krt:43:5
-  51 cue 'remark' in 47 at table/table.krt:48:5
+  45 cue 'deal' in 43 at table/table.krt:18:9
+  46 answer 'happen' in folder 2 at table/table.krt:29:4
+  47 area 'sacrifice' in folder 2 at table/table.krt:31:6
+  48 variable 'spent' in 47 at table/table.krt:32:9
+  49 cue 'first' in 47 at table/table.krt:35:9
+  50 cue 'lantern_moth_spent' in 47 at table/table.krt:42:9
+  51 cue 'remark' in 47 at table/table.krt:47:9
   52 enum 'CardKind' in folder 0 at cards.ziggy:11:5
   53 item 'moth' in 52 at cards.ziggy:11:5
   54 item 'stoat' in 52 at cards.ziggy:20:5

@@ -1,5 +1,5 @@
 unit "02_market_days.krt"
-source 11758 bytes, hash 0xa16f613a20143ee5
+source 12255 bytes, hash 0x4a32689d3f9ed2e2
 strings 130
   0 ""
   1 "02_market_days.krt"
@@ -172,28 +172,28 @@ positions 269
   37 111:9 @5106
   38 118:9 @5353
   39 128:6 @5644
-  40 131:5 @5733
-  41 136:5 @5811
-  42 158:6 @6730
-  43 160:5 @6758
-  44 164:5 @6815
-  45 168:5 @6872
-  46 177:6 @7162
-  47 178:9 @7179
-  48 179:9 @7201
-  49 180:9 @7220
-  50 181:9 @7244
-  51 185:5 @7402
-  52 198:5 @7909
-  53 215:8 @8686
-  54 247:6 @9620
-  55 249:5 @9634
-  56 258:6 @9843
-  57 260:5 @9856
-  58 287:6 @10998
-  59 289:5 @11010
-  60 300:5 @11558
-  61 306:5 @11679
+  40 130:9 @5740
+  41 135:9 @5834
+  42 156:6 @6812
+  43 157:9 @6843
+  44 161:9 @6912
+  45 165:9 @6981
+  46 173:6 @7278
+  47 174:9 @7295
+  48 175:9 @7317
+  49 176:9 @7336
+  50 177:9 @7360
+  51 181:9 @7530
+  52 194:9 @8085
+  53 211:12 @8922
+  54 242:6 @9955
+  55 243:9 @9972
+  56 251:6 @10200
+  57 252:9 @10216
+  58 278:6 @11421
+  59 279:9 @11436
+  60 290:9 @12024
+  61 296:9 @12165
   62 43:13 @2403
   63 49:18 @2544
   64 59:37 @3063
@@ -230,113 +230,113 @@ positions 269
   95 120:8 @5398
   96 120:32 @5422
   97 121:8 @5443
-  98 137:5 @5820
-  99 138:5 @5843
-  100 139:32 @5894
-  101 141:8 @5939
-  102 141:69 @6000
-  103 142:13 @6025
-  104 142:20 @6032
-  105 143:18 @6113
-  106 148:13 @6384
-  107 148:34 @6405
-  108 148:49 @6420
-  109 150:8 @6512
-  110 161:8 @6769
-  111 161:23 @6784
-  112 161:17 @6778
-  113 161:29 @6790
-  114 165:8 @6826
-  115 165:23 @6841
-  116 165:17 @6835
-  117 165:29 @6847
-  118 169:8 @6888
-  119 169:23 @6903
-  120 169:17 @6897
-  121 169:34 @6914
-  122 178:15 @7185
-  123 180:17 @7228
-  124 181:17 @7252
-  125 181:26 @7261
-  126 186:18 @7425
-  127 186:26 @7433
-  128 187:18 @7482
-  129 188:14 @7500
-  130 188:22 @7508
-  131 189:18 @7565
-  132 190:14 @7583
-  133 190:22 @7591
-  134 191:18 @7641
-  135 203:24 @8228
-  136 203:40 @8244
-  137 203:48 @8252
-  138 208:9 @8475
-  139 208:17 @8483
-  140 209:9 @8500
-  141 209:17 @8508
-  142 209:26 @8517
-  143 210:9 @8532
-  144 211:9 @8549
-  145 212:49 @8611
-  146 212:59 @8621
-  147 216:15 @8732
-  148 217:9 @8750
-  149 217:22 @8763
-  150 218:22 @8798
-  151 218:32 @8808
-  152 222:20 @8973
-  153 222:31 @8984
-  154 222:44 @8997
-  155 223:15 @9018
-  156 223:24 @9027
-  157 224:9 @9042
-  158 225:9 @9064
-  159 225:17 @9072
-  160 226:9 @9086
-  161 227:9 @9104
-  162 228:12 @9130
-  163 228:24 @9142
-  164 228:37 @9155
-  165 229:12 @9170
-  166 229:20 @9178
-  167 230:19 @9217
-  168 231:9 @9232
-  169 234:21 @9316
-  170 234:29 @9324
-  171 236:12 @9378
-  172 236:20 @9386
-  173 237:9 @9425
-  174 253:8 @9811
-  175 261:8 @9869
-  176 263:8 @9907
-  177 264:13 @9953
-  178 265:13 @9988
-  179 266:25 @10046
-  180 266:36 @10057
-  181 267:8 @10074
-  182 267:53 @10119
-  183 271:8 @10342
-  184 271:24 @10358
-  185 271:35 @10369
-  186 271:48 @10382
-  187 273:5 @10458
-  188 274:8 @10473
-  189 274:14 @10479
-  190 274:30 @10495
-  191 275:8 @10509
-  192 290:11 @11032
-  193 290:30 @11051
-  194 290:39 @11060
-  195 291:72 @11154
-  196 291:80 @11162
-  197 292:27 @11202
-  198 292:36 @11211
-  199 295:15 @11420
-  200 295:62 @11467
-  201 301:11 @11580
-  202 302:25 @11620
-  203 302:35 @11630
-  204 307:26 @11716
+  98 136:9 @5847
+  99 137:9 @5874
+  100 138:36 @5929
+  101 140:12 @5982
+  102 140:73 @6043
+  103 141:17 @6072
+  104 141:24 @6079
+  105 142:22 @6164
+  106 147:17 @6455
+  107 147:38 @6476
+  108 147:53 @6491
+  109 149:12 @6591
+  110 158:12 @6858
+  111 158:27 @6873
+  112 158:21 @6867
+  113 158:33 @6879
+  114 162:12 @6927
+  115 162:27 @6942
+  116 162:21 @6936
+  117 162:33 @6948
+  118 166:12 @7001
+  119 166:27 @7016
+  120 166:21 @7010
+  121 166:38 @7027
+  122 174:15 @7301
+  123 176:17 @7344
+  124 177:17 @7368
+  125 177:26 @7377
+  126 182:22 @7557
+  127 182:30 @7565
+  128 183:22 @7618
+  129 184:18 @7640
+  130 184:26 @7648
+  131 185:22 @7709
+  132 186:18 @7731
+  133 186:26 @7739
+  134 187:22 @7793
+  135 199:28 @8424
+  136 199:44 @8440
+  137 199:52 @8448
+  138 204:13 @8687
+  139 204:21 @8695
+  140 205:13 @8716
+  141 205:21 @8724
+  142 205:30 @8733
+  143 206:13 @8752
+  144 207:13 @8773
+  145 208:53 @8839
+  146 208:63 @8849
+  147 212:19 @8972
+  148 213:13 @8994
+  149 213:26 @9007
+  150 214:26 @9046
+  151 214:36 @9056
+  152 218:24 @9233
+  153 218:35 @9244
+  154 218:48 @9257
+  155 219:19 @9282
+  156 219:28 @9291
+  157 220:13 @9310
+  158 221:13 @9336
+  159 221:21 @9344
+  160 222:13 @9362
+  161 223:13 @9384
+  162 224:16 @9414
+  163 224:28 @9426
+  164 224:41 @9439
+  165 225:16 @9458
+  166 225:24 @9466
+  167 226:23 @9509
+  168 227:13 @9528
+  169 230:25 @9620
+  170 230:33 @9628
+  171 232:16 @9690
+  172 232:24 @9698
+  173 233:13 @9741
+  174 247:12 @10165
+  175 253:12 @10233
+  176 255:12 @10279
+  177 256:17 @10329
+  178 257:17 @10368
+  179 258:29 @10430
+  180 258:40 @10441
+  181 259:12 @10462
+  182 259:57 @10507
+  183 263:12 @10746
+  184 263:28 @10762
+  185 263:39 @10773
+  186 263:52 @10786
+  187 265:9 @10870
+  188 266:12 @10889
+  189 266:18 @10895
+  190 266:34 @10911
+  191 267:12 @10929
+  192 280:15 @11462
+  193 280:34 @11481
+  194 280:43 @11490
+  195 281:76 @11588
+  196 281:84 @11596
+  197 282:31 @11640
+  198 282:40 @11649
+  199 285:19 @11870
+  200 285:66 @11917
+  201 291:15 @12050
+  202 292:29 @12094
+  203 292:39 @12104
+  204 297:30 @12206
   205 67:16 @3390
   206 68:11 @3411
   207 67:5 @3379
@@ -346,61 +346,61 @@ positions 269
   211 83:23 @3867
   212 90:20 @4164
   213 105:5 @4778
-  214 139:5 @5867
-  215 140:5 @5915
-  216 141:18 @5949
-  217 142:33 @6045
-  218 143:11 @6106
-  219 144:16 @6164
-  220 145:11 @6204
-  221 146:11 @6254
-  222 149:15 @6454
-  223 186:15 @7422
-  224 187:5 @7469
-  225 188:11 @7497
-  226 189:5 @7552
-  227 190:11 @7580
-  228 191:5 @7628
-  229 203:5 @8209
-  230 207:13 @8448
-  231 212:9 @8571
-  232 215:21 @8699
-  233 218:9 @8785
-  234 222:8 @8961
-  235 229:9 @9167
-  236 230:9 @9207
-  237 234:13 @9308
-  238 236:9 @9375
-  239 240:14 @9516
-  240 241:17 @9539
-  241 242:15 @9571
-  242 207:5 @8440
-  243 215:5 @8683
-  244 216:9 @8726
-  245 222:5 @8958
-  246 223:9 @9012
-  247 234:5 @9300
-  248 235:9 @9341
-  249 240:5 @9507
-  250 250:5 @9644
-  251 252:12 @9772
-  252 261:5 @9866
-  253 262:5 @9883
-  254 263:21 @9920
-  255 264:25 @9965
-  256 265:26 @10001
-  257 266:11 @10032
-  258 267:21 @10087
-  259 268:11 @10146
-  260 272:15 @10410
-  261 291:5 @11087
-  262 292:5 @11180
-  263 295:38 @11443
-  264 296:11 @11503
-  265 302:5 @11600
-  266 307:5 @11695
-  267 290:5 @11026
-  268 301:5 @11574
+  214 138:9 @5902
+  215 139:9 @5954
+  216 140:22 @5992
+  217 141:37 @6092
+  218 142:15 @6157
+  219 143:20 @6219
+  220 144:15 @6263
+  221 145:15 @6317
+  222 148:19 @6529
+  223 182:19 @7554
+  224 183:9 @7605
+  225 184:15 @7637
+  226 185:9 @7696
+  227 186:15 @7728
+  228 187:9 @7780
+  229 199:9 @8405
+  230 203:17 @8656
+  231 208:13 @8799
+  232 211:25 @8935
+  233 214:13 @9033
+  234 218:12 @9221
+  235 225:13 @9455
+  236 226:13 @9499
+  237 230:17 @9612
+  238 232:13 @9687
+  239 236:18 @9840
+  240 237:21 @9867
+  241 238:19 @9903
+  242 203:9 @8648
+  243 211:9 @8919
+  244 212:13 @8966
+  245 218:9 @9218
+  246 219:13 @9276
+  247 230:9 @9604
+  248 231:13 @9649
+  249 236:9 @9831
+  250 244:9 @9986
+  251 246:16 @10122
+  252 253:9 @10230
+  253 254:9 @10251
+  254 255:25 @10292
+  255 256:29 @10341
+  256 257:30 @10381
+  257 258:15 @10416
+  258 259:25 @10475
+  259 260:15 @10538
+  260 264:19 @10818
+  261 281:9 @11521
+  262 282:9 @11618
+  263 285:42 @11893
+  264 286:15 @11957
+  265 292:9 @12074
+  266 297:9 @12185
+  267 280:9 @11456
+  268 291:9 @12044
 diagnostics 0, 0 dropped
 declarations 62
   0 enum "Spice" in folder at 39:6
@@ -443,28 +443,28 @@ declarations 62
   37 routine "check_stock" in folder at 111:9
   38 routine "customer_done" in folder at 118:9
   39 area "morning" in folder at 128:6
-  40 cue "start" in 39 at 131:5
-  41 cue "bell" in 39 at 136:5
-  42 area "next_customer" in folder at 158:6
-  43 cue "ned" in 42 at 160:5
-  44 cue "pip" in 42 at 164:5
-  45 cue "lady_ash" in 42 at 168:5
-  46 area "customer" in folder at 177:6
-  47 variable "who" in 46 at 178:9
-  48 variable "budget" in 46 at 179:9
-  49 variable "spice" in 46 at 180:9
-  50 variable "offer" in 46 at 181:9
-  51 cue "greet" in 46 at 185:5
-  52 cue "talk" in 46 at 198:5
-  53 option "haggled" in 46 at 215:8
-  54 area "sold_out" in folder at 247:6
-  55 cue "crate" in 54 at 249:5
-  56 area "evening" in folder at 258:6
-  57 cue "tally" in 56 at 260:5
-  58 area "ending" in folder at 287:6
-  59 cue "good_ending" in 58 at 289:5
-  60 cue "fair_ending" in 58 at 300:5
-  61 cue "poor_ending" in 58 at 306:5
+  40 cue "start" in 39 at 130:9
+  41 cue "bell" in 39 at 135:9
+  42 area "next_customer" in folder at 156:6
+  43 cue "ned" in 42 at 157:9
+  44 cue "pip" in 42 at 161:9
+  45 cue "lady_ash" in 42 at 165:9
+  46 area "customer" in folder at 173:6
+  47 variable "who" in 46 at 174:9
+  48 variable "budget" in 46 at 175:9
+  49 variable "spice" in 46 at 176:9
+  50 variable "offer" in 46 at 177:9
+  51 cue "greet" in 46 at 181:9
+  52 cue "talk" in 46 at 194:9
+  53 option "haggled" in 46 at 211:12
+  54 area "sold_out" in folder at 242:6
+  55 cue "crate" in 54 at 243:9
+  56 area "evening" in folder at 251:6
+  57 cue "tally" in 56 at 252:9
+  58 area "ending" in folder at 278:6
+  59 cue "good_ending" in 58 at 279:9
+  60 cue "fair_ending" in 58 at 290:9
+  61 cue "poor_ending" in 58 at 296:9
 references 143
   0 value "market"."start_coins" from folder at 43:13
   1 item "nobody" from folder at 49:18
@@ -502,113 +502,113 @@ references 143
   33 value "customers_today" from 38 at 120:8
   34 go "next_customer" from 38 at 120:32
   35 go "evening" from 38 at 121:8
-  36 use "play_sound" from 39, 1 arguments at 137:5
-  37 target "customers_today" from 39 at 138:5
-  38 value "day" from 39 at 139:32
-  39 value "day" from 39 at 141:8
-  40 value "stall_name" from 39 at 141:69
-  41 value "day" from 39 at 142:13
-  42 value "market"."days" from 39 at 142:20
-  43 value "day" from 39 at 143:18
-  44 value "day" from 39 at 148:13
-  45 value "sold_out_once" from 39 at 148:34
-  46 target "weather_mood" from 39 at 148:49
-  47 go "next_customer" from 39 at 150:8
-  48 go "customer" from 42 at 161:8
-  49 item "ned" from 42 at 161:23
-  50 setting "who" from 42, of 48 at 161:17
-  51 setting "budget" from 42, of 48 at 161:29
-  52 go "customer" from 42 at 165:8
-  53 item "pip" from 42 at 165:23
-  54 setting "who" from 42, of 52 at 165:17
-  55 setting "budget" from 42, of 52 at 165:29
-  56 go "customer" from 42 at 169:8
-  57 item "lady_ash" from 42 at 169:23
-  58 setting "who" from 42, of 56 at 169:17
-  59 setting "budget" from 42, of 56 at 169:34
-  60 item "nobody" from 46 at 178:15
-  61 item "pepper" from 46 at 180:17
-  62 call "price_of" from 46, 1 arguments at 181:17
-  63 item "pepper" from 46, argument 0 at 181:26
-  64 call "name_of" from 46, 1 arguments at 186:18
-  65 value "who" from 46 at 186:26
-  66 value "who" from 46 at 187:18
-  67 call "name_of" from 46, 1 arguments at 188:14
-  68 value "who" from 46 at 188:22
-  69 value "who" from 46 at 189:18
-  70 call "name_of" from 46, 1 arguments at 190:14
-  71 value "who" from 46 at 190:22
-  72 value "who" from 46 at 191:18
-  73 history "customer" from 46 at 203:24
-  74 call "name_of" from 46, 1 arguments at 203:40
-  75 value "who" from 46 at 203:48
-  76 target "spice" from 46 at 208:9
-  77 item "saffron" from 46 at 208:17
-  78 target "offer" from 46 at 209:9
-  79 call "price_of" from 46, 1 arguments at 209:17
-  80 value "spice" from 46 at 209:26
-  81 use "weigh" from 46, 1 arguments at 210:9
-  82 use "check_stock" from 46, 0 arguments at 211:9
-  83 call "coin_text" from 46, 1 arguments at 212:49
-  84 value "offer" from 46 at 212:59
-  85 value "offer" from 46 at 216:15
-  86 target "offer" from 46 at 217:9
-  87 value "offer" from 46 at 217:22
-  88 call "coin_text" from 46, 1 arguments at 218:22
-  89 value "offer" from 46 at 218:32
-  90 call "spice_name" from 46, 1 arguments at 222:20
-  91 value "spice" from 46 at 222:31
-  92 value "offer" from 46 at 222:44
-  93 value "offer" from 46 at 223:15
-  94 value "budget" from 46 at 223:24
-  95 use "check_stock" from 46, 0 arguments at 224:9
-  96 target "coins" from 46 at 225:9
-  97 value "offer" from 46 at 225:17
-  98 target "stock" from 46 at 226:9
-  99 target "reputation" from 46 at 227:9
-  100 value "offer" from 46 at 228:12
-  101 target "best_buyer" from 46 at 228:24
-  102 value "who" from 46 at 228:37
-  103 call "name_of" from 46, 1 arguments at 229:12
-  104 value "who" from 46 at 229:20
-  105 value "coins" from 46 at 230:19
-  106 use "customer_done" from 46, 0 arguments at 231:9
-  107 call "name_of" from 46, 1 arguments at 234:21
-  108 value "who" from 46 at 234:29
-  109 call "name_of" from 46, 1 arguments at 236:12
-  110 value "who" from 46 at 236:20
-  111 use "customer_done" from 46, 0 arguments at 237:9
-  112 go "evening" from 54 at 253:8
-  113 value "summary" from 56 at 261:8
-  114 value "profit" from 56 at 263:8
-  115 value "profit" from 56 at 264:13
-  116 value "profit" from 56 at 265:13
-  117 call "coin_text" from 56, 1 arguments at 266:25
-  118 value "profit" from 56 at 266:36
-  119 value "average" from 56 at 267:8
-  120 value "average" from 56 at 267:53
-  121 value "sells_spice" from 56 at 271:8
-  122 value "stock" from 56 at 271:24
-  123 target "stock" from 56 at 271:35
-  124 value "stock" from 56 at 271:48
-  125 target "day" from 56 at 273:5
-  126 value "day" from 56 at 274:8
-  127 value "market"."days" from 56 at 274:14
-  128 go "ending" from 56 at 274:30
-  129 go "morning" from 56 at 275:8
-  130 value "reputation" from 58 at 290:11
-  131 value "coins" from 58 at 290:30
-  132 value "market"."start_coins" from 58 at 290:39
-  133 call "name_of" from 58, 1 arguments at 291:72
-  134 value "best_buyer" from 58 at 291:80
-  135 call "triangle" from 58, 1 arguments at 292:27
-  136 value "reputation" from 58 at 292:36
-  137 history "customer"."haggled" from 58 at 295:15
-  138 history "customer"."haggled" from 58 at 295:62
-  139 value "reputation" from 58 at 301:11
-  140 call "coin_text" from 58, 1 arguments at 302:25
-  141 value "coins" from 58 at 302:35
-  142 value "stall_name" from 58 at 307:26
+  36 use "play_sound" from 39, 1 arguments at 136:9
+  37 target "customers_today" from 39 at 137:9
+  38 value "day" from 39 at 138:36
+  39 value "day" from 39 at 140:12
+  40 value "stall_name" from 39 at 140:73
+  41 value "day" from 39 at 141:17
+  42 value "market"."days" from 39 at 141:24
+  43 value "day" from 39 at 142:22
+  44 value "day" from 39 at 147:17
+  45 value "sold_out_once" from 39 at 147:38
+  46 target "weather_mood" from 39 at 147:53
+  47 go "next_customer" from 39 at 149:12
+  48 go "customer" from 42 at 158:12
+  49 item "ned" from 42 at 158:27
+  50 setting "who" from 42, of 48 at 158:21
+  51 setting "budget" from 42, of 48 at 158:33
+  52 go "customer" from 42 at 162:12
+  53 item "pip" from 42 at 162:27
+  54 setting "who" from 42, of 52 at 162:21
+  55 setting "budget" from 42, of 52 at 162:33
+  56 go "customer" from 42 at 166:12
+  57 item "lady_ash" from 42 at 166:27
+  58 setting "who" from 42, of 56 at 166:21
+  59 setting "budget" from 42, of 56 at 166:38
+  60 item "nobody" from 46 at 174:15
+  61 item "pepper" from 46 at 176:17
+  62 call "price_of" from 46, 1 arguments at 177:17
+  63 item "pepper" from 46, argument 0 at 177:26
+  64 call "name_of" from 46, 1 arguments at 182:22
+  65 value "who" from 46 at 182:30
+  66 value "who" from 46 at 183:22
+  67 call "name_of" from 46, 1 arguments at 184:18
+  68 value "who" from 46 at 184:26
+  69 value "who" from 46 at 185:22
+  70 call "name_of" from 46, 1 arguments at 186:18
+  71 value "who" from 46 at 186:26
+  72 value "who" from 46 at 187:22
+  73 history "customer" from 46 at 199:28
+  74 call "name_of" from 46, 1 arguments at 199:44
+  75 value "who" from 46 at 199:52
+  76 target "spice" from 46 at 204:13
+  77 item "saffron" from 46 at 204:21
+  78 target "offer" from 46 at 205:13
+  79 call "price_of" from 46, 1 arguments at 205:21
+  80 value "spice" from 46 at 205:30
+  81 use "weigh" from 46, 1 arguments at 206:13
+  82 use "check_stock" from 46, 0 arguments at 207:13
+  83 call "coin_text" from 46, 1 arguments at 208:53
+  84 value "offer" from 46 at 208:63
+  85 value "offer" from 46 at 212:19
+  86 target "offer" from 46 at 213:13
+  87 value "offer" from 46 at 213:26
+  88 call "coin_text" from 46, 1 arguments at 214:26
+  89 value "offer" from 46 at 214:36
+  90 call "spice_name" from 46, 1 arguments at 218:24
+  91 value "spice" from 46 at 218:35
+  92 value "offer" from 46 at 218:48
+  93 value "offer" from 46 at 219:19
+  94 value "budget" from 46 at 219:28
+  95 use "check_stock" from 46, 0 arguments at 220:13
+  96 target "coins" from 46 at 221:13
+  97 value "offer" from 46 at 221:21
+  98 target "stock" from 46 at 222:13
+  99 target "reputation" from 46 at 223:13
+  100 value "offer" from 46 at 224:16
+  101 target "best_buyer" from 46 at 224:28
+  102 value "who" from 46 at 224:41
+  103 call "name_of" from 46, 1 arguments at 225:16
+  104 value "who" from 46 at 225:24
+  105 value "coins" from 46 at 226:23
+  106 use "customer_done" from 46, 0 arguments at 227:13
+  107 call "name_of" from 46, 1 arguments at 230:25
+  108 value "who" from 46 at 230:33
+  109 call "name_of" from 46, 1 arguments at 232:16
+  110 value "who" from 46 at 232:24
+  111 use "customer_done" from 46, 0 arguments at 233:13
+  112 go "evening" from 54 at 247:12
+  113 value "summary" from 56 at 253:12
+  114 value "profit" from 56 at 255:12
+  115 value "profit" from 56 at 256:17
+  116 value "profit" from 56 at 257:17
+  117 call "coin_text" from 56, 1 arguments at 258:29
+  118 value "profit" from 56 at 258:40
+  119 value "average" from 56 at 259:12
+  120 value "average" from 56 at 259:57
+  121 value "sells_spice" from 56 at 263:12
+  122 value "stock" from 56 at 263:28
+  123 target "stock" from 56 at 263:39
+  124 value "stock" from 56 at 263:52
+  125 target "day" from 56 at 265:9
+  126 value "day" from 56 at 266:12
+  127 value "market"."days" from 56 at 266:18
+  128 go "ending" from 56 at 266:34
+  129 go "morning" from 56 at 267:12
+  130 value "reputation" from 58 at 280:15
+  131 value "coins" from 58 at 280:34
+  132 value "market"."start_coins" from 58 at 280:43
+  133 call "name_of" from 58, 1 arguments at 281:76
+  134 value "best_buyer" from 58 at 281:84
+  135 call "triangle" from 58, 1 arguments at 282:31
+  136 value "reputation" from 58 at 282:40
+  137 history "customer"."haggled" from 58 at 285:19
+  138 history "customer"."haggled" from 58 at 285:66
+  139 value "reputation" from 58 at 291:15
+  140 call "coin_text" from 58, 1 arguments at 292:29
+  141 value "coins" from 58 at 292:39
+  142 value "stall_name" from 58 at 297:30
 variables 13
   0 decl 8 "day" value code 0+1
   1 decl 9 "coins" value code 1+1
@@ -668,11 +668,11 @@ cues 12
   10 decl 60 "fair_ending" conditions 4+1 offers 0+0 rows code 348+2
   11 decl 61 "poor_ending" conditions 0+0 offers 0+0 rows code 350+2
 options 5
-  0 unnamed at 207:5 once title conditions 0+0 title message 21 source "? Show the saffron" rows code 196+9
-  1 decl 53 "haggled" at 215:5 once title conditions 0+1 title message 23 rows code 208+7
-  2 unnamed at 222:5 title conditions 1+1 title message 25 source "? Sell the {spice_name(spice)} for {offer}" rows code 218+21
-  3 unnamed at 234:5 once title conditions 2+1 title message 28 source "? Wave {name_of(who)} on" rows code 242+2
-  4 unnamed at 240:5 again title conditions 0+0 title message 30 source "? Wait" rows code 244+8
+  0 unnamed at 203:9 once title conditions 0+0 title message 21 source "? Show the saffron" rows code 196+9
+  1 decl 53 "haggled" at 211:9 once title conditions 0+1 title message 23 rows code 208+7
+  2 unnamed at 218:9 title conditions 1+1 title message 25 source "? Sell the {spice_name(spice)} for {offer}" rows code 218+21
+  3 unnamed at 230:9 once title conditions 2+1 title message 28 source "? Wave {name_of(who)} on" rows code 242+2
+  4 unnamed at 236:9 again title conditions 0+0 title message 30 source "? Wait" rows code 244+8
 asks 0
 offers 5
   0 option 0
@@ -681,11 +681,11 @@ offers 5
   3 option 3
   4 option 4
 conditions 5
-  0 needs at 216:9 expression code 205+3
-  1 needs at 223:9 expression code 215+3
-  2 needs at 235:9 expression code 239+3
-  3 needs at 290:5 expression code 325+9
-  4 needs at 301:5 expression code 345+3
+  0 needs at 212:13 expression code 205+3
+  1 needs at 219:13 expression code 215+3
+  2 needs at 231:13 expression code 239+3
+  3 needs at 280:9 expression code 325+9
+  4 needs at 291:9 expression code 345+3
 areas 6
   0 decl 39 "morning" variables 0+0 cues 0+2
   1 decl 42 "next_customer" shuffle variables 0+0 cues 2+3
@@ -705,51 +705,51 @@ messages 50
   2 text at 83:23 pieces 8+1 tags 0+0 notes 0+0 owner decl 29 "stall_name"
   3 text at 90:20 pieces 9+7 tags 0+0 notes 0+0 owner decl 32 "summary"
   4 text at 105:5 pieces 16+19 tags 0+0 notes 0+0 owner decl 35 "weigh"
-  5 text at 139:5 pieces 35+5 tags 6+1 notes 0+0 owner decl 41 "bell"
-  6 tag at 140:5 pieces 40+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  7 text at 141:18 pieces 41+4 tags 0+0 notes 0+0 owner decl 41 "bell"
-  8 text at 142:33 pieces 45+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  9 text at 143:11 pieces 46+4 tags 0+0 notes 0+0 owner decl 41 "bell"
-  10 text at 144:16 pieces 50+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  11 text at 145:11 pieces 51+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  12 text at 146:11 pieces 52+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  13 text at 149:15 pieces 53+1 tags 0+0 notes 0+0 owner decl 41 "bell"
-  14 text at 186:15 pieces 54+3 tags 15+1 notes 0+0 owner decl 51 "greet"
-  15 tag at 187:5 pieces 57+3 tags 0+0 notes 0+0 owner decl 51 "greet"
-  16 text at 188:11 pieces 60+3 tags 17+1 notes 0+0 owner decl 51 "greet"
-  17 tag at 189:5 pieces 63+3 tags 0+0 notes 0+0 owner decl 51 "greet"
-  18 text at 190:11 pieces 66+3 tags 19+1 notes 0+0 owner decl 51 "greet"
-  19 tag at 191:5 pieces 69+3 tags 0+0 notes 0+0 owner decl 51 "greet"
-  20 text at 203:5 pieces 72+5 tags 0+0 notes 0+0 owner decl 52 "talk"
-  21 title at 207:13 pieces 77+1 tags 0+0 notes 0+0 owner decl 52 "talk"
-  22 text at 212:9 pieces 78+4 tags 0+0 notes 0+0 owner decl 52 "talk"
-  23 title at 215:21 pieces 82+1 tags 0+0 notes 0+0 owner decl 53 "haggled"
-  24 text at 218:9 pieces 83+4 tags 0+0 notes 0+0 owner decl 53 "haggled"
-  25 title at 222:8 pieces 87+6 tags 0+0 notes 0+0 owner decl 52 "talk"
-  26 text at 229:9 pieces 93+3 tags 27+1 notes 0+0 owner decl 52 "talk"
-  27 tag at 230:9 pieces 96+3 tags 0+0 notes 0+0 owner decl 52 "talk"
-  28 title at 234:13 pieces 99+4 tags 0+0 notes 0+0 owner decl 52 "talk"
-  29 text at 236:9 pieces 103+3 tags 0+0 notes 0+0 owner decl 52 "talk"
-  30 title at 240:14 pieces 106+1 tags 0+0 notes 0+0 owner decl 52 "talk"
-  31 text at 241:17 pieces 107+1 tags 0+0 notes 0+0 owner decl 52 "talk"
-  32 text at 242:15 pieces 108+1 tags 0+0 notes 0+0 owner decl 52 "talk"
-  33 text at 250:5 pieces 109+1 tags 0+0 notes 0+0 owner decl 55 "crate"
-  34 text at 252:12 pieces 110+1 tags 0+0 notes 0+0 owner decl 55 "crate"
-  35 text at 261:5 pieces 111+3 tags 36+1 notes 0+0 owner decl 57 "tally"
-  36 tag at 262:5 pieces 114+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  37 text at 263:21 pieces 115+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  38 text at 264:25 pieces 116+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  39 text at 265:26 pieces 117+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  40 text at 266:11 pieces 118+4 tags 0+0 notes 0+0 owner decl 57 "tally"
-  41 text at 267:21 pieces 122+4 tags 0+0 notes 0+0 owner decl 57 "tally"
-  42 text at 268:11 pieces 126+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  43 text at 272:15 pieces 127+1 tags 0+0 notes 0+0 owner decl 57 "tally"
-  44 text at 291:5 pieces 128+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
-  45 text at 292:5 pieces 132+7 tags 0+0 notes 0+0 owner decl 59 "good_ending"
-  46 text at 295:38 pieces 139+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
-  47 text at 296:11 pieces 143+1 tags 0+0 notes 0+0 owner decl 59 "good_ending"
-  48 text at 302:5 pieces 144+4 tags 0+0 notes 0+0 owner decl 60 "fair_ending"
-  49 text at 307:5 pieces 148+4 tags 0+0 notes 0+0 owner decl 61 "poor_ending"
+  5 text at 138:9 pieces 35+5 tags 6+1 notes 0+0 owner decl 41 "bell"
+  6 tag at 139:9 pieces 40+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  7 text at 140:22 pieces 41+4 tags 0+0 notes 0+0 owner decl 41 "bell"
+  8 text at 141:37 pieces 45+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  9 text at 142:15 pieces 46+4 tags 0+0 notes 0+0 owner decl 41 "bell"
+  10 text at 143:20 pieces 50+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  11 text at 144:15 pieces 51+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  12 text at 145:15 pieces 52+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  13 text at 148:19 pieces 53+1 tags 0+0 notes 0+0 owner decl 41 "bell"
+  14 text at 182:19 pieces 54+3 tags 15+1 notes 0+0 owner decl 51 "greet"
+  15 tag at 183:9 pieces 57+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  16 text at 184:15 pieces 60+3 tags 17+1 notes 0+0 owner decl 51 "greet"
+  17 tag at 185:9 pieces 63+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  18 text at 186:15 pieces 66+3 tags 19+1 notes 0+0 owner decl 51 "greet"
+  19 tag at 187:9 pieces 69+3 tags 0+0 notes 0+0 owner decl 51 "greet"
+  20 text at 199:9 pieces 72+5 tags 0+0 notes 0+0 owner decl 52 "talk"
+  21 title at 203:17 pieces 77+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  22 text at 208:13 pieces 78+4 tags 0+0 notes 0+0 owner decl 52 "talk"
+  23 title at 211:25 pieces 82+1 tags 0+0 notes 0+0 owner decl 53 "haggled"
+  24 text at 214:13 pieces 83+4 tags 0+0 notes 0+0 owner decl 53 "haggled"
+  25 title at 218:12 pieces 87+6 tags 0+0 notes 0+0 owner decl 52 "talk"
+  26 text at 225:13 pieces 93+3 tags 27+1 notes 0+0 owner decl 52 "talk"
+  27 tag at 226:13 pieces 96+3 tags 0+0 notes 0+0 owner decl 52 "talk"
+  28 title at 230:17 pieces 99+4 tags 0+0 notes 0+0 owner decl 52 "talk"
+  29 text at 232:13 pieces 103+3 tags 0+0 notes 0+0 owner decl 52 "talk"
+  30 title at 236:18 pieces 106+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  31 text at 237:21 pieces 107+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  32 text at 238:19 pieces 108+1 tags 0+0 notes 0+0 owner decl 52 "talk"
+  33 text at 244:9 pieces 109+1 tags 0+0 notes 0+0 owner decl 55 "crate"
+  34 text at 246:16 pieces 110+1 tags 0+0 notes 0+0 owner decl 55 "crate"
+  35 text at 253:9 pieces 111+3 tags 36+1 notes 0+0 owner decl 57 "tally"
+  36 tag at 254:9 pieces 114+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  37 text at 255:25 pieces 115+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  38 text at 256:29 pieces 116+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  39 text at 257:30 pieces 117+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  40 text at 258:15 pieces 118+4 tags 0+0 notes 0+0 owner decl 57 "tally"
+  41 text at 259:25 pieces 122+4 tags 0+0 notes 0+0 owner decl 57 "tally"
+  42 text at 260:15 pieces 126+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  43 text at 264:19 pieces 127+1 tags 0+0 notes 0+0 owner decl 57 "tally"
+  44 text at 281:9 pieces 128+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  45 text at 282:9 pieces 132+7 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  46 text at 285:42 pieces 139+4 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  47 text at 286:15 pieces 143+1 tags 0+0 notes 0+0 owner decl 59 "good_ending"
+  48 text at 292:9 pieces 144+4 tags 0+0 notes 0+0 owner decl 60 "fair_ending"
+  49 text at 297:9 pieces 148+4 tags 0+0 notes 0+0 owner decl 61 "poor_ending"
 message pieces 152
   0 text "no coins"
   1 form_builtin @plural 1 code 22+1

@@ -1,5 +1,5 @@
 unit "story.krt"
-source 4275 bytes, hash 0xc6c2166e6b296071
+source 4320 bytes, hash 0xd4a09f09348a44de
 strings 39
   0 ""
   1 "story.krt"
@@ -53,12 +53,12 @@ positions 55
   9 55:11 @3269
   10 60:4 @3382
   11 62:6 @3428
-  12 64:5 @3448
-  13 75:4 @3802
-  14 77:6 @3844
-  15 78:9 @3865
-  16 79:9 @3885
-  17 83:5 @4068
+  12 63:9 @3451
+  13 73:4 @3824
+  14 75:6 @3866
+  15 76:9 @3887
+  16 77:9 @3907
+  17 81:9 @4102
   18 43:27 @2633
   19 43:46 @2652
   20 43:61 @2667
@@ -72,30 +72,30 @@ positions 55
   28 60:11 @3389
   29 60:29 @3407
   30 60:4 @3382
-  31 65:12 @3471
-  32 66:5 @3480
-  33 67:8 @3500
-  34 67:23 @3515
-  35 68:11 @3615
-  36 68:58 @3662
-  37 75:11 @3809
-  38 75:27 @3825
-  39 75:4 @3802
-  40 79:18 @3894
-  41 84:5 @4083
-  42 85:37 @4209
-  43 85:53 @4225
-  44 85:77 @4249
+  31 64:16 @3478
+  32 65:9 @3491
+  33 66:12 @3515
+  34 66:27 @3530
+  35 67:15 @3634
+  36 67:62 @3681
+  37 73:11 @3831
+  38 73:27 @3847
+  39 73:4 @3824
+  40 77:18 @3916
+  41 82:9 @4121
+  42 83:41 @4251
+  43 83:57 @4267
+  44 83:81 @4291
   45 33:1 @2136
   46 33:1 @2136
   47 34:1 @2158
   48 34:1 @2158
   49 43:43 @2649
   50 52:5 @3105
-  51 67:41 @3533
-  52 68:28 @3632
-  53 84:22 @4100
-  54 85:5 @4177
+  51 66:45 @3548
+  52 67:32 @3651
+  53 82:26 @4138
+  54 83:9 @4219
 diagnostics 0, 0 dropped
 declarations 18
   0 variable "attempts" in folder at 38:5
@@ -110,12 +110,12 @@ declarations 18
   9 actor "Hollis" in 8 at 55:11
   10 answer "happen" in folder at 60:4
   11 area "attempt_begins" in folder at 62:6
-  12 cue "begin" in 11 at 64:5
-  13 answer "happen" in folder at 75:4
-  14 area "attempt_lost" in folder at 77:6
-  15 variable "miles" in 14 at 78:9
-  16 variable "stops" in 14 at 79:9
-  17 cue "lost" in 14 at 83:5
+  12 cue "begin" in 11 at 63:9
+  13 answer "happen" in folder at 73:4
+  14 area "attempt_lost" in folder at 75:6
+  15 variable "miles" in 14 at 76:9
+  16 variable "stops" in 14 at 77:9
+  17 cue "lost" in 14 at 81:9
 references 27
   0 parameter_type "CardKind" from 1, of 2 at 43:27
   1 value "n" from 1 at 43:46
@@ -130,20 +130,20 @@ references 27
   10 item "attempt_begins" from folder at 60:11
   11 answer_area "attempt_begins" from folder at 60:29
   12 event "happen" from folder at 60:4
-  13 folder "map" from 11 at 65:12
-  14 target "attempts" from 11 at 66:5
-  15 value "attempts" from 11 at 67:8
-  16 speaker "hollis" from 11 at 67:23
-  17 speaker "hollis" from 11 at 68:11
-  18 value "attempts" from 11 at 68:58
-  19 item "attempt_lost" from folder at 75:11
-  20 answer_area "attempt_lost" from folder at 75:27
-  21 event "happen" from folder at 75:4
-  22 item "fight" from 14 at 79:18
-  23 speaker "hollis" from 14 at 84:5
-  24 value "miles" from 14 at 85:37
-  25 value "miles" from 14 at 85:53
-  26 value "stops" from 14 at 85:77
+  13 folder "map" from 11 at 64:16
+  14 target "attempts" from 11 at 65:9
+  15 value "attempts" from 11 at 66:12
+  16 speaker "hollis" from 11 at 66:27
+  17 speaker "hollis" from 11 at 67:15
+  18 value "attempts" from 11 at 67:62
+  19 item "attempt_lost" from folder at 73:11
+  20 answer_area "attempt_lost" from folder at 73:27
+  21 event "happen" from folder at 73:4
+  22 item "fight" from 14 at 77:18
+  23 speaker "hollis" from 14 at 82:9
+  24 value "miles" from 14 at 83:41
+  25 value "miles" from 14 at 83:57
+  26 value "stops" from 14 at 83:81
 variables 3
   0 decl 0 "attempts" value code 0+1
   1 decl 15 "miles" value code 30+1
@@ -185,10 +185,10 @@ messages 8
   1 tag at 34:1 pieces 1+1 tags 0+0 notes 0+0
   2 text at 43:43 pieces 2+5 tags 0+0 notes 0+0 owner decl 1 "card_count"
   3 text at 52:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 8 "hollis"
-  4 text at 67:41 speaker 16 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 12 "begin"
-  5 text at 68:28 speaker 17 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 12 "begin"
-  6 text at 84:22 speaker 23 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 17 "lost"
-  7 text at 85:5 pieces 17+13 tags 0+0 notes 0+0 owner decl 17 "lost"
+  4 text at 66:45 speaker 16 tone "leaning" pieces 8+4 tags 0+0 notes 0+0 owner decl 12 "begin"
+  5 text at 67:32 speaker 17 tone "amused" pieces 12+4 tags 0+0 notes 0+0 owner decl 12 "begin"
+  6 text at 82:26 speaker 23 tone "hushed" pieces 16+1 tags 0+0 notes 0+0 owner decl 17 "lost"
+  7 text at 83:9 pieces 17+13 tags 0+0 notes 0+0 owner decl 17 "lost"
 message pieces 30
   0 text "title: The Wax Road"
   1 text "author: kreate samples"

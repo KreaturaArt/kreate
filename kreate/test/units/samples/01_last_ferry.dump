@@ -1,5 +1,5 @@
 unit "01_last_ferry.krt"
-source 8368 bytes, hash 0xfde9247c2765dbc4
+source 8876 bytes, hash 0x98c70acc00a6c1f9
 strings 104
   0 ""
   1 "01_last_ferry.krt"
@@ -107,159 +107,159 @@ strings 104
   103 "? Stay on board"
 positions 115
   0 35:6 @1794
-  1 40:5 @1972
-  2 50:5 @2412
-  3 60:8 @2828
-  4 77:6 @3584
-  5 80:5 @3654
-  6 85:5 @3819
-  7 86:8 @3831
-  8 101:6 @4246
-  9 104:5 @4328
-  10 109:8 @4533
-  11 146:6 @5972
-  12 150:5 @6105
-  13 158:5 @6512
-  14 177:6 @7099
-  15 180:5 @7183
-  16 196:6 @7608
-  17 198:5 @7620
-  18 51:66 @2489
-  19 54:58 @2597
-  20 56:12 @2666
-  21 61:12 @2879
-  22 67:15 @3177
-  23 90:22 @3970
-  24 96:12 @4214
-  25 131:12 @5486
-  26 137:15 @5655
-  27 152:11 @6150
-  28 153:11 @6294
-  29 167:12 @6925
-  30 170:22 @6991
-  31 172:12 @7068
-  32 185:12 @7329
-  33 191:12 @7575
-  34 202:8 @7773
-  35 202:32 @7797
+  1 39:9 @1987
+  2 49:9 @2463
+  3 59:12 @2911
+  4 75:6 @3698
+  5 77:9 @3775
+  6 82:9 @3956
+  7 83:12 @3972
+  8 97:6 @4422
+  9 99:9 @4511
+  10 104:12 @4732
+  11 140:6 @6278
+  12 143:9 @6422
+  13 151:9 @6857
+  14 169:6 @7495
+  15 171:9 @7586
+  16 186:6 @8050
+  17 187:9 @8065
+  18 50:70 @2544
+  19 53:62 @2660
+  20 55:16 @2737
+  21 60:16 @2966
+  22 66:19 @3284
+  23 87:26 @4123
+  24 93:16 @4387
+  25 126:16 @5769
+  26 132:19 @5954
+  27 145:15 @6475
+  28 146:15 @6623
+  29 160:16 @7302
+  30 163:26 @7376
+  31 165:16 @7461
+  32 176:16 @7748
+  33 182:16 @8014
+  34 191:12 @8234
+  35 191:36 @8258
   36 29:1 @1613
   37 29:1 @1613
   38 30:1 @1637
   39 30:1 @1637
-  40 41:5 @1986
-  41 42:5 @2007
-  42 43:5 @2064
-  43 44:5 @2081
-  44 51:5 @2428
-  45 53:8 @2519
-  46 54:9 @2548
-  47 55:9 @2642
-  48 60:20 @2840
-  49 66:13 @3131
-  50 68:9 @3196
-  51 53:5 @2516
-  52 60:5 @2825
-  53 66:5 @3123
-  54 67:9 @3171
-  55 81:5 @3663
-  56 86:19 @3842
-  57 87:9 @3868
-  58 89:14 @3929
-  59 91:9 @3988
-  60 95:9 @4161
-  61 86:5 @3828
-  62 89:5 @3920
-  63 90:9 @3957
-  64 94:5 @4150
-  65 105:5 @4346
-  66 109:15 @4540
-  67 110:9 @4564
-  68 111:9 @4613
-  69 119:17 @5027
-  70 120:17 @5053
-  71 123:17 @5220
-  72 125:17 @5264
-  73 126:17 @5302
-  74 116:9 @4884
-  75 119:13 @5023
-  76 125:13 @5260
-  77 128:9 @5359
-  78 129:9 @5406
-  79 130:9 @5460
-  80 133:14 @5509
-  81 134:9 @5546
-  82 136:14 @5612
-  83 138:9 @5678
-  84 109:5 @4530
-  85 133:5 @5500
-  86 136:5 @5603
-  87 137:9 @5649
-  88 151:5 @6122
-  89 152:5 @6144
-  90 153:5 @6288
-  91 161:13 @6671
-  92 162:9 @6699
-  93 166:8 @6903
-  94 169:8 @6939
-  95 171:9 @7009
-  96 161:5 @6663
-  97 166:5 @6900
-  98 169:5 @6936
-  99 170:9 @6978
-  100 181:5 @7193
-  101 183:8 @7269
-  102 184:9 @7288
-  103 190:13 @7551
-  104 183:5 @7266
-  105 190:5 @7543
-  106 201:5 @7729
-  107 202:52 @7817
-  108 203:11 @7863
-  109 204:5 @7904
-  110 208:8 @8080
-  111 211:8 @8117
-  112 212:9 @8141
-  113 208:5 @8077
-  114 211:5 @8114
+  40 40:9 @2005
+  41 41:9 @2030
+  42 42:9 @2091
+  43 43:9 @2112
+  44 50:9 @2483
+  45 52:12 @2578
+  46 53:13 @2611
+  47 54:13 @2709
+  48 59:24 @2923
+  49 65:17 @3234
+  50 67:13 @3307
+  51 52:9 @2575
+  52 59:9 @2908
+  53 65:9 @3226
+  54 66:13 @3278
+  55 78:9 @3788
+  56 83:23 @3983
+  57 84:13 @4013
+  58 86:18 @4078
+  59 88:13 @4145
+  60 92:13 @4330
+  61 83:9 @3969
+  62 86:9 @4069
+  63 87:13 @4110
+  64 91:9 @4315
+  65 100:9 @4533
+  66 104:19 @4739
+  67 105:13 @4767
+  68 106:13 @4820
+  69 114:21 @5266
+  70 115:21 @5296
+  71 118:21 @5475
+  72 120:21 @5523
+  73 121:21 @5565
+  74 111:13 @5111
+  75 114:17 @5262
+  76 120:17 @5519
+  77 123:13 @5630
+  78 124:13 @5681
+  79 125:13 @5739
+  80 128:18 @5796
+  81 129:13 @5837
+  82 131:18 @5907
+  83 133:13 @5981
+  84 104:9 @4729
+  85 128:9 @5787
+  86 131:9 @5898
+  87 132:13 @5948
+  88 144:9 @6443
+  89 145:9 @6469
+  90 146:9 @6617
+  91 154:17 @7028
+  92 155:13 @7060
+  93 159:12 @7276
+  94 162:12 @7320
+  95 164:13 @7398
+  96 154:9 @7020
+  97 159:9 @7273
+  98 162:9 @7317
+  99 163:13 @7363
+  100 172:9 @7600
+  101 174:12 @7680
+  102 175:13 @7703
+  103 181:17 @7986
+  104 174:9 @7677
+  105 181:9 @7978
+  106 190:9 @8186
+  107 191:56 @8278
+  108 192:15 @8328
+  109 193:9 @8373
+  110 197:12 @8561
+  111 200:12 @8606
+  112 201:13 @8634
+  113 197:9 @8558
+  114 200:9 @8603
 diagnostics 0, 0 dropped
 declarations 18
   0 area "harbour" in folder at 35:6
-  1 cue "dusk" in 0 at 40:5
-  2 cue "booth" in 0 at 50:5
-  3 option "wander" in 0 at 60:8
-  4 area "pier" in folder at 77:6
-  5 cue "walk" in 4 at 80:5
-  6 cue "look" in 4 at 85:5
-  7 option "gulls" in 4 at 86:8
-  8 area "clerk" in folder at 101:6
-  9 cue "counter" in 8 at 104:5
-  10 option "ticket" in 8 at 109:8
-  11 area "boarding" in folder at 146:6
-  12 cue "gangway" in 11 at 150:5
-  13 cue "rail" in 11 at 158:5
-  14 area "below" in folder at 177:6
-  15 cue "cabin" in 14 at 180:5
-  16 area "arrive" in folder at 196:6
-  17 cue "docking" in 16 at 198:5
+  1 cue "dusk" in 0 at 39:9
+  2 cue "booth" in 0 at 49:9
+  3 option "wander" in 0 at 59:12
+  4 area "pier" in folder at 75:6
+  5 cue "walk" in 4 at 77:9
+  6 cue "look" in 4 at 82:9
+  7 option "gulls" in 4 at 83:12
+  8 area "clerk" in folder at 97:6
+  9 cue "counter" in 8 at 99:9
+  10 option "ticket" in 8 at 104:12
+  11 area "boarding" in folder at 140:6
+  12 cue "gangway" in 11 at 143:9
+  13 cue "rail" in 11 at 151:9
+  14 area "below" in folder at 169:6
+  15 cue "cabin" in 14 at 171:9
+  16 area "arrive" in folder at 186:6
+  17 cue "docking" in 16 at 187:9
 references 18
-  0 history "booth" from 0 at 51:66
-  1 history "booth" from 0 at 54:58
-  2 go "clerk" from 0 at 56:12
-  3 go "pier" from 0 at 61:12
-  4 value "pier"."gulls" from 0 at 67:15
-  5 history "look" from 4 at 90:22
-  6 go "harbour" from 4 at 96:12
-  7 go "boarding" from 8 at 131:12
-  8 value "harbour"."wander" from 8 at 137:15
-  9 value "harbour"."wander" from 11 at 152:11
-  10 value "pier"."gulls" from 11 at 153:11
-  11 go "below" from 11 at 167:12
-  12 history "rail" from 11 at 170:22
-  13 go "arrive" from 11 at 172:12
-  14 go "arrive" from 14 at 185:12
-  15 go "boarding" from 14 at 191:12
-  16 value "clerk"."ticket" from 16 at 202:8
-  17 history "boarding"."rail" from 16 at 202:32
+  0 history "booth" from 0 at 50:70
+  1 history "booth" from 0 at 53:62
+  2 go "clerk" from 0 at 55:16
+  3 go "pier" from 0 at 60:16
+  4 value "pier"."gulls" from 0 at 66:19
+  5 history "look" from 4 at 87:26
+  6 go "harbour" from 4 at 93:16
+  7 go "boarding" from 8 at 126:16
+  8 value "harbour"."wander" from 8 at 132:19
+  9 value "harbour"."wander" from 11 at 145:15
+  10 value "pier"."gulls" from 11 at 146:15
+  11 go "below" from 11 at 160:16
+  12 history "rail" from 11 at 163:26
+  13 go "arrive" from 11 at 165:16
+  14 go "arrive" from 14 at 176:16
+  15 go "boarding" from 14 at 182:16
+  16 value "clerk"."ticket" from 16 at 191:12
+  17 history "boarding"."rail" from 16 at 191:36
 variables 0
 enums 0
 items 0
@@ -277,26 +277,26 @@ cues 9
   7 decl 15 "cabin" conditions 0+0 offers 14+2 rows code 52+1
   8 decl 17 "docking" conditions 0+0 offers 16+2 rows code 56+12
 options 18
-  0 unnamed at 53:5 title conditions 0+0 title message 7 source "? Knock on the glass" rows code 12+2
-  1 decl 3 "wander" at 60:5 once title conditions 0+0 title message 10 rows code 14+1
-  2 unnamed at 66:5 once title conditions 0+1 title message 11 source "? Ask the clerk about the gulls" rows code 16+1
-  3 decl 7 "gulls" at 86:5 once title conditions 0+0 title message 14 rows code 18+1
-  4 unnamed at 89:5 again title conditions 1+1 title message 16 source "? Listen to the sea" rows code 23+1
-  5 unnamed at 94:5 conditions 0+0 rows code 24+2
-  6 unnamed at 119:13 say title conditions 0+0 title message 23 source "? 'No.' \\" rows code 26+2
-  7 unnamed at 125:13 say title conditions 0+0 title message 26 source "? 'I don't know yet.'" rows code 28+1
-  8 decl 10 "ticket" at 109:5 title conditions 0+0 title message 20 rows code 30+6
-  9 unnamed at 133:5 say once title conditions 0+0 title message 31 source "? 'Is it always this empty?'" rows code 36+1
-  10 unnamed at 136:5 say once title conditions 2+1 title message 33 source "? 'The gulls seem restless.'" rows code 38+1
-  11 unnamed at 161:5 once title conditions 0+0 title message 38 source "? Stand at the rail" rows code 44+1
-  12 unnamed at 166:5 title conditions 0+0 title message 40 source "? Go below" rows code 45+1
-  13 unnamed at 169:5 title conditions 3+1 title message 41 source "? Watch the island come closer" rows code 50+2
-  14 unnamed at 183:5 title conditions 0+0 title message 44 source "? Sit down" rows code 53+2
-  15 unnamed at 190:5 once title conditions 0+0 title message 46 source "? Go back up" rows code 55+1
-  16 unnamed at 208:5 title conditions 0+0 title message 51 source "? Step ashore" rows code 68+1
-  17 unnamed at 211:5 title conditions 0+0 title message 52 source "? Stay on board" rows code 69+2
+  0 unnamed at 52:9 title conditions 0+0 title message 7 source "? Knock on the glass" rows code 12+2
+  1 decl 3 "wander" at 59:9 once title conditions 0+0 title message 10 rows code 14+1
+  2 unnamed at 65:9 once title conditions 0+1 title message 11 source "? Ask the clerk about the gulls" rows code 16+1
+  3 decl 7 "gulls" at 83:9 once title conditions 0+0 title message 14 rows code 18+1
+  4 unnamed at 86:9 again title conditions 1+1 title message 16 source "? Listen to the sea" rows code 23+1
+  5 unnamed at 91:9 conditions 0+0 rows code 24+2
+  6 unnamed at 114:17 say title conditions 0+0 title message 23 source "? 'No.' \\" rows code 26+2
+  7 unnamed at 120:17 say title conditions 0+0 title message 26 source "? 'I don't know yet.'" rows code 28+1
+  8 decl 10 "ticket" at 104:9 title conditions 0+0 title message 20 rows code 30+6
+  9 unnamed at 128:9 say once title conditions 0+0 title message 31 source "? 'Is it always this empty?'" rows code 36+1
+  10 unnamed at 131:9 say once title conditions 2+1 title message 33 source "? 'The gulls seem restless.'" rows code 38+1
+  11 unnamed at 154:9 once title conditions 0+0 title message 38 source "? Stand at the rail" rows code 44+1
+  12 unnamed at 159:9 title conditions 0+0 title message 40 source "? Go below" rows code 45+1
+  13 unnamed at 162:9 title conditions 3+1 title message 41 source "? Watch the island come closer" rows code 50+2
+  14 unnamed at 174:9 title conditions 0+0 title message 44 source "? Sit down" rows code 53+2
+  15 unnamed at 181:9 once title conditions 0+0 title message 46 source "? Go back up" rows code 55+1
+  16 unnamed at 197:9 title conditions 0+0 title message 51 source "? Step ashore" rows code 68+1
+  17 unnamed at 200:9 title conditions 0+0 title message 52 source "? Stay on board" rows code 69+2
 asks 1
-  0 at 116:9 offers 6+2
+  0 at 111:13 offers 6+2
 offers 18
   0 option 0
   1 option 1
@@ -317,10 +317,10 @@ offers 18
   16 option 16
   17 option 17
 conditions 4
-  0 needs at 67:9 expression code 15+1
-  1 needs at 90:9 expression code 19+4
-  2 needs at 137:9 expression code 37+1
-  3 needs at 170:9 expression code 46+4
+  0 needs at 66:13 expression code 15+1
+  1 needs at 87:13 expression code 19+4
+  2 needs at 132:13 expression code 37+1
+  3 needs at 163:13 expression code 46+4
 areas 6
   0 decl 0 "harbour" variables 0+0 cues 0+2
   1 decl 4 "pier" variables 0+0 cues 2+2
@@ -339,58 +339,58 @@ story notes 0
 messages 54
   0 tag at 29:1 pieces 0+1 tags 0+0 notes 0+0
   1 tag at 30:1 pieces 1+1 tags 0+0 notes 0+0
-  2 tag at 41:5 pieces 2+1 tags 0+0 notes 0+0 owner decl 1 "dusk"
-  3 text at 42:5 pieces 3+1 tags 4+1 notes 0+0 owner decl 1 "dusk"
-  4 tag at 43:5 pieces 4+1 tags 0+0 notes 0+0 owner decl 1 "dusk"
-  5 text at 44:5 pieces 5+9 tags 0+0 notes 0+0 owner decl 1 "dusk"
-  6 text at 51:5 pieces 14+5 tags 0+0 notes 0+0 owner decl 2 "booth"
-  7 title at 53:8 pieces 19+1 tags 0+0 notes 0+0 owner decl 2 "booth"
-  8 text at 54:9 pieces 20+7 tags 9+1 notes 0+0 owner decl 2 "booth"
-  9 tag at 55:9 pieces 27+1 tags 0+0 notes 0+0 owner decl 2 "booth"
-  10 title at 60:20 pieces 28+1 tags 0+0 notes 0+0 owner decl 3 "wander"
-  11 title at 66:13 pieces 29+1 tags 0+0 notes 0+0 owner decl 2 "booth"
-  12 text at 68:9 pieces 30+1 tags 0+0 notes 0+0 owner decl 2 "booth"
-  13 text at 81:5 pieces 31+1 tags 0+0 notes 0+0 owner decl 5 "walk"
-  14 title at 86:19 pieces 32+1 tags 0+0 notes 0+0 owner decl 7 "gulls"
-  15 text at 87:9 pieces 33+1 tags 0+0 notes 0+0 owner decl 7 "gulls"
-  16 title at 89:14 pieces 34+1 tags 0+0 notes 0+0 owner decl 6 "look"
-  17 text at 91:9 pieces 35+7 tags 0+0 notes 0+0 owner decl 6 "look"
-  18 text at 95:9 pieces 42+1 tags 0+0 notes 0+0 owner decl 6 "look"
-  19 text at 105:5 pieces 43+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  20 title at 109:15 pieces 44+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
-  21 text at 110:9 pieces 45+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
-  22 text at 111:9 pieces 46+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
-  23 title at 119:17 pieces 47+2 tags 0+0 notes 0+0 owner decl 9 "counter"
-  24 text at 120:17 pieces 49+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  25 text at 123:17 pieces 50+2 tags 0+0 notes 0+0 owner decl 9 "counter"
-  26 title at 125:17 pieces 52+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  27 text at 126:17 pieces 53+2 tags 0+0 notes 0+0 owner decl 9 "counter"
-  28 text at 128:9 pieces 55+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
-  29 text at 129:9 pieces 56+1 tags 30+1 notes 0+0 owner decl 10 "ticket"
-  30 tag at 130:9 pieces 57+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
-  31 title at 133:14 pieces 58+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  32 text at 134:9 pieces 59+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  33 title at 136:14 pieces 60+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  34 text at 138:9 pieces 61+1 tags 0+0 notes 0+0 owner decl 9 "counter"
-  35 tag at 151:5 pieces 62+1 tags 0+0 notes 0+0 owner decl 12 "gangway"
-  36 text at 152:5 pieces 63+12 tags 0+0 notes 0+0 owner decl 12 "gangway"
-  37 text at 153:5 pieces 75+3 tags 0+0 notes 0+0 owner decl 12 "gangway"
-  38 title at 161:13 pieces 78+1 tags 0+0 notes 0+0 owner decl 13 "rail"
-  39 text at 162:9 pieces 79+5 tags 0+0 notes 0+0 owner decl 13 "rail"
-  40 title at 166:8 pieces 84+1 tags 0+0 notes 0+0 owner decl 13 "rail"
-  41 title at 169:8 pieces 85+1 tags 0+0 notes 0+0 owner decl 13 "rail"
-  42 text at 171:9 pieces 86+1 tags 0+0 notes 0+0 owner decl 13 "rail"
-  43 text at 181:5 pieces 87+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
-  44 title at 183:8 pieces 88+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
-  45 text at 184:9 pieces 89+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
-  46 title at 190:13 pieces 90+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
-  47 text at 201:5 pieces 91+2 tags 0+0 notes 0+0 owner decl 17 "docking"
-  48 text at 202:52 pieces 93+1 tags 0+0 notes 0+0 owner decl 17 "docking"
-  49 text at 203:11 pieces 94+1 tags 0+0 notes 0+0 owner decl 17 "docking"
-  50 text at 204:5 pieces 95+1 tags 0+0 notes 0+0 owner decl 17 "docking"
-  51 title at 208:8 pieces 96+1 tags 0+0 notes 0+0 owner decl 17 "docking"
-  52 title at 211:8 pieces 97+1 tags 0+0 notes 0+0 owner decl 17 "docking"
-  53 text at 212:9 pieces 98+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  2 tag at 40:9 pieces 2+1 tags 0+0 notes 0+0 owner decl 1 "dusk"
+  3 text at 41:9 pieces 3+1 tags 4+1 notes 0+0 owner decl 1 "dusk"
+  4 tag at 42:9 pieces 4+1 tags 0+0 notes 0+0 owner decl 1 "dusk"
+  5 text at 43:9 pieces 5+9 tags 0+0 notes 0+0 owner decl 1 "dusk"
+  6 text at 50:9 pieces 14+5 tags 0+0 notes 0+0 owner decl 2 "booth"
+  7 title at 52:12 pieces 19+1 tags 0+0 notes 0+0 owner decl 2 "booth"
+  8 text at 53:13 pieces 20+7 tags 9+1 notes 0+0 owner decl 2 "booth"
+  9 tag at 54:13 pieces 27+1 tags 0+0 notes 0+0 owner decl 2 "booth"
+  10 title at 59:24 pieces 28+1 tags 0+0 notes 0+0 owner decl 3 "wander"
+  11 title at 65:17 pieces 29+1 tags 0+0 notes 0+0 owner decl 2 "booth"
+  12 text at 67:13 pieces 30+1 tags 0+0 notes 0+0 owner decl 2 "booth"
+  13 text at 78:9 pieces 31+1 tags 0+0 notes 0+0 owner decl 5 "walk"
+  14 title at 83:23 pieces 32+1 tags 0+0 notes 0+0 owner decl 7 "gulls"
+  15 text at 84:13 pieces 33+1 tags 0+0 notes 0+0 owner decl 7 "gulls"
+  16 title at 86:18 pieces 34+1 tags 0+0 notes 0+0 owner decl 6 "look"
+  17 text at 88:13 pieces 35+7 tags 0+0 notes 0+0 owner decl 6 "look"
+  18 text at 92:13 pieces 42+1 tags 0+0 notes 0+0 owner decl 6 "look"
+  19 text at 100:9 pieces 43+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  20 title at 104:19 pieces 44+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
+  21 text at 105:13 pieces 45+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
+  22 text at 106:13 pieces 46+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
+  23 title at 114:21 pieces 47+2 tags 0+0 notes 0+0 owner decl 9 "counter"
+  24 text at 115:21 pieces 49+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  25 text at 118:21 pieces 50+2 tags 0+0 notes 0+0 owner decl 9 "counter"
+  26 title at 120:21 pieces 52+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  27 text at 121:21 pieces 53+2 tags 0+0 notes 0+0 owner decl 9 "counter"
+  28 text at 123:13 pieces 55+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
+  29 text at 124:13 pieces 56+1 tags 30+1 notes 0+0 owner decl 10 "ticket"
+  30 tag at 125:13 pieces 57+1 tags 0+0 notes 0+0 owner decl 10 "ticket"
+  31 title at 128:18 pieces 58+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  32 text at 129:13 pieces 59+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  33 title at 131:18 pieces 60+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  34 text at 133:13 pieces 61+1 tags 0+0 notes 0+0 owner decl 9 "counter"
+  35 tag at 144:9 pieces 62+1 tags 0+0 notes 0+0 owner decl 12 "gangway"
+  36 text at 145:9 pieces 63+12 tags 0+0 notes 0+0 owner decl 12 "gangway"
+  37 text at 146:9 pieces 75+3 tags 0+0 notes 0+0 owner decl 12 "gangway"
+  38 title at 154:17 pieces 78+1 tags 0+0 notes 0+0 owner decl 13 "rail"
+  39 text at 155:13 pieces 79+5 tags 0+0 notes 0+0 owner decl 13 "rail"
+  40 title at 159:12 pieces 84+1 tags 0+0 notes 0+0 owner decl 13 "rail"
+  41 title at 162:12 pieces 85+1 tags 0+0 notes 0+0 owner decl 13 "rail"
+  42 text at 164:13 pieces 86+1 tags 0+0 notes 0+0 owner decl 13 "rail"
+  43 text at 172:9 pieces 87+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
+  44 title at 174:12 pieces 88+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
+  45 text at 175:13 pieces 89+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
+  46 title at 181:17 pieces 90+1 tags 0+0 notes 0+0 owner decl 15 "cabin"
+  47 text at 190:9 pieces 91+2 tags 0+0 notes 0+0 owner decl 17 "docking"
+  48 text at 191:56 pieces 93+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  49 text at 192:15 pieces 94+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  50 text at 193:9 pieces 95+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  51 title at 197:12 pieces 96+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  52 title at 200:12 pieces 97+1 tags 0+0 notes 0+0 owner decl 17 "docking"
+  53 text at 201:13 pieces 98+1 tags 0+0 notes 0+0 owner decl 17 "docking"
 message pieces 99
   0 text "title: The Last Ferry"
   1 text "author: kreate design samples"

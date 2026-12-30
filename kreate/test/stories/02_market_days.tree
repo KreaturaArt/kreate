@@ -41,28 +41,28 @@ declarations 62
   37 routine 'check_stock' in folder 0 at 02_market_days.krt:111:9
   38 routine 'customer_done' in folder 0 at 02_market_days.krt:118:9
   39 area 'morning' in folder 0 at 02_market_days.krt:128:6
-  40 cue 'start' in 39 at 02_market_days.krt:131:5
-  41 cue 'bell' in 39 at 02_market_days.krt:136:5
-  42 area 'next_customer' in folder 0 at 02_market_days.krt:158:6
-  43 cue 'ned' in 42 at 02_market_days.krt:160:5
-  44 cue 'pip' in 42 at 02_market_days.krt:164:5
-  45 cue 'lady_ash' in 42 at 02_market_days.krt:168:5
-  46 area 'customer' in folder 0 at 02_market_days.krt:177:6
-  47 variable 'who' in 46 at 02_market_days.krt:178:9
-  48 variable 'budget' in 46 at 02_market_days.krt:179:9
-  49 variable 'spice' in 46 at 02_market_days.krt:180:9
-  50 variable 'offer' in 46 at 02_market_days.krt:181:9
-  51 cue 'greet' in 46 at 02_market_days.krt:185:5
-  52 cue 'talk' in 46 at 02_market_days.krt:198:5
-  53 option 'haggled' in 46 at 02_market_days.krt:215:8
-  54 area 'sold_out' in folder 0 at 02_market_days.krt:247:6
-  55 cue 'crate' in 54 at 02_market_days.krt:249:5
-  56 area 'evening' in folder 0 at 02_market_days.krt:258:6
-  57 cue 'tally' in 56 at 02_market_days.krt:260:5
-  58 area 'ending' in folder 0 at 02_market_days.krt:287:6
-  59 cue 'good_ending' in 58 at 02_market_days.krt:289:5
-  60 cue 'fair_ending' in 58 at 02_market_days.krt:300:5
-  61 cue 'poor_ending' in 58 at 02_market_days.krt:306:5
+  40 cue 'start' in 39 at 02_market_days.krt:130:9
+  41 cue 'bell' in 39 at 02_market_days.krt:135:9
+  42 area 'next_customer' in folder 0 at 02_market_days.krt:156:6
+  43 cue 'ned' in 42 at 02_market_days.krt:157:9
+  44 cue 'pip' in 42 at 02_market_days.krt:161:9
+  45 cue 'lady_ash' in 42 at 02_market_days.krt:165:9
+  46 area 'customer' in folder 0 at 02_market_days.krt:173:6
+  47 variable 'who' in 46 at 02_market_days.krt:174:9
+  48 variable 'budget' in 46 at 02_market_days.krt:175:9
+  49 variable 'spice' in 46 at 02_market_days.krt:176:9
+  50 variable 'offer' in 46 at 02_market_days.krt:177:9
+  51 cue 'greet' in 46 at 02_market_days.krt:181:9
+  52 cue 'talk' in 46 at 02_market_days.krt:194:9
+  53 option 'haggled' in 46 at 02_market_days.krt:211:12
+  54 area 'sold_out' in folder 0 at 02_market_days.krt:242:6
+  55 cue 'crate' in 54 at 02_market_days.krt:243:9
+  56 area 'evening' in folder 0 at 02_market_days.krt:251:6
+  57 cue 'tally' in 56 at 02_market_days.krt:252:9
+  58 area 'ending' in folder 0 at 02_market_days.krt:278:6
+  59 cue 'good_ending' in 58 at 02_market_days.krt:279:9
+  60 cue 'fair_ending' in 58 at 02_market_days.krt:290:9
+  61 cue 'poor_ending' in 58 at 02_market_days.krt:296:9
 data files 1
   0 'market' in folder 0 at market.ziggy
 strings 130

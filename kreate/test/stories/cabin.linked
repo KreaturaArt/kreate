@@ -27,87 +27,87 @@ references 100
   16 item "attempt_begins" from folder at 95:11
   17 answer_area "new_attempt" from folder at 95:29
   18 event "happen" from folder at 95:4
-  19 folder "table" from 31 at 100:12
-  20 value "deaths" from 31 at 101:8
-  21 speaker "keeper" from 31 at 101:21
-  22 value "deaths" from 31 at 102:13
-  23 speaker "keeper" from 31 at 102:26
-  24 speaker "keeper" from 31 at 103:11
-  25 value "deaths" from 31 at 103:43
-  26 item "slow" from 31 at 103:87
-  27 value "keepsake_name" from 31 at 104:8
-  28 speaker "keeper" from 31 at 104:29
-  29 value "keepsake_name" from 31 at 104:73
-  30 item "sacrificed" from folder at 114:11
-  31 answer_area "keeper_on_sacrifice" from folder at 114:25
-  32 event "happen" from folder at 114:4
-  33 item "moth" from 34 at 117:17
-  34 speaker "keeper" from 34 at 120:5
-  35 item "ember" from 34 at 120:54
-  36 value "spent" from 34 at 125:11
-  37 item "moth" from 34 at 125:20
-  38 speaker "wick" from 34 at 126:5
-  39 speaker "keeper" from 34 at 130:15
-  40 speaker "keeper" from 34 at 131:11
-  41 call "card_name" from 34, 1 arguments at 131:28
-  42 value "spent" from 34 at 131:38
-  43 speaker "keeper" from 34 at 132:11
-  44 item "player_lost" from folder at 139:11
-  45 answer_area "keeper_after_loss" from folder at 139:26
-  46 event "happen" from folder at 139:4
-  47 target "deaths" from 40 at 144:5
-  48 speaker "keeper" from 40 at 145:5
-  49 use "name_keepsake" from 40, 0 arguments at 147:5
-  50 speaker "keeper" from 40 at 148:5
-  51 value "keepsake_name" from 40 at 148:16
-  52 item "shake" from 40 at 148:40
-  53 use "add_keepsake" from 40, 1 arguments at 149:5
-  54 value "keepsake_name" from 40 at 149:18
-  55 speaker "wick" from 42 at 159:5
-  56 target "wick"."trust" from 42 at 162:13
-  57 speaker "wick" from 42 at 163:13
-  58 speaker "wick" from 42 at 165:13
-  59 history "wick_talks" from 42 at 171:18
-  60 value "deaths" from 42 at 172:8
-  61 value "wick"."trust" from 42 at 172:23
-  62 speaker "wick" from 42 at 172:39
-  63 value "deaths" from 42 at 173:13
-  64 speaker "wick" from 42 at 173:25
-  65 speaker "wick" from 42 at 174:11
+  19 folder "table" from 31 at 99:16
+  20 value "deaths" from 31 at 100:12
+  21 speaker "keeper" from 31 at 100:25
+  22 value "deaths" from 31 at 101:17
+  23 speaker "keeper" from 31 at 101:30
+  24 speaker "keeper" from 31 at 102:15
+  25 value "deaths" from 31 at 102:47
+  26 item "slow" from 31 at 102:91
+  27 value "keepsake_name" from 31 at 103:12
+  28 speaker "keeper" from 31 at 103:33
+  29 value "keepsake_name" from 31 at 103:77
+  30 item "sacrificed" from folder at 112:11
+  31 answer_area "keeper_on_sacrifice" from folder at 112:25
+  32 event "happen" from folder at 112:4
+  33 item "moth" from 34 at 115:17
+  34 speaker "keeper" from 34 at 118:9
+  35 item "ember" from 34 at 118:58
+  36 value "spent" from 34 at 123:15
+  37 item "moth" from 34 at 123:24
+  38 speaker "wick" from 34 at 124:9
+  39 speaker "keeper" from 34 at 128:19
+  40 speaker "keeper" from 34 at 129:15
+  41 call "card_name" from 34, 1 arguments at 129:32
+  42 value "spent" from 34 at 129:42
+  43 speaker "keeper" from 34 at 130:15
+  44 item "player_lost" from folder at 136:11
+  45 answer_area "keeper_after_loss" from folder at 136:26
+  46 event "happen" from folder at 136:4
+  47 target "deaths" from 40 at 140:9
+  48 speaker "keeper" from 40 at 141:9
+  49 use "name_keepsake" from 40, 0 arguments at 143:9
+  50 speaker "keeper" from 40 at 144:9
+  51 value "keepsake_name" from 40 at 144:20
+  52 item "shake" from 40 at 144:44
+  53 use "add_keepsake" from 40, 1 arguments at 145:9
+  54 value "keepsake_name" from 40 at 145:22
+  55 speaker "wick" from 42 at 153:9
+  56 target "wick"."trust" from 42 at 156:17
+  57 speaker "wick" from 42 at 157:17
+  58 speaker "wick" from 42 at 159:17
+  59 history "wick_talks" from 42 at 165:22
+  60 value "deaths" from 42 at 166:12
+  61 value "wick"."trust" from 42 at 166:27
+  62 speaker "wick" from 42 at 166:43
+  63 value "deaths" from 42 at 167:17
+  64 speaker "wick" from 42 at 167:29
+  65 speaker "wick" from 42 at 168:15
   66 item "round_begins" from folder at 13:11
   67 answer_area "board_opening" from folder at 13:27
   68 event "happen" from folder at 13:4
   69 item "reached_embers" from folder at 14:11
   70 answer_area "embers" from folder at 14:29
   71 event "happen" from folder at 14:4
-  72 speaker "keeper" from 48 at 24:16
-  73 speaker "keeper" from 48 at 25:11
-  74 use "keeper_places" from 48, 1 arguments at 26:5
-  75 item "adder" from 48, argument 0 at 26:19
-  76 speaker "keeper" from 48 at 27:5
-  77 value "cards"."adder"."name" from 48 at 27:22
-  78 item "shake" from 48 at 27:49
-  79 value "candles_left" from 48 at 28:8
-  80 speaker "keeper" from 48 at 28:27
-  81 value "embers_rests" from 50 at 43:8
-  82 value "embers_rests" from 50 at 44:13
-  83 item "shake" from 50 at 45:21
-  84 target "embers_rests" from 50 at 48:9
-  85 use "choose_card" from 50, 1 arguments at 49:9
-  86 item "warm" from 50, argument 0 at 49:21
-  87 value "embers_rests" from 50 at 50:32
-  88 call "card_name" from 50, 1 arguments at 50:77
-  89 value "chosen" from 50 at 50:87
-  90 branch_use "lose_card" from 50, 1 arguments at 51:19
-  91 value "chosen" from 50 at 51:29
-  92 call "card_name" from 50, 1 arguments at 52:18
-  93 value "chosen" from 50 at 52:28
-  94 branch_use "strengthen" from 50, 1 arguments at 53:19
-  95 value "chosen" from 50 at 53:30
-  96 call "card_count" from 50, 2 arguments at 54:21
-  97 value "chosen" from 50 at 54:32
-  98 call "deck_count" from 50, 1 arguments at 54:40
-  99 value "chosen" from 50 at 54:51
+  72 speaker "keeper" from 48 at 23:20
+  73 speaker "keeper" from 48 at 24:15
+  74 use "keeper_places" from 48, 1 arguments at 25:9
+  75 item "adder" from 48, argument 0 at 25:23
+  76 speaker "keeper" from 48 at 26:9
+  77 value "cards"."adder"."name" from 48 at 26:26
+  78 item "shake" from 48 at 26:53
+  79 value "candles_left" from 48 at 27:12
+  80 speaker "keeper" from 48 at 27:31
+  81 value "embers_rests" from 50 at 40:12
+  82 value "embers_rests" from 50 at 41:17
+  83 item "shake" from 50 at 42:25
+  84 target "embers_rests" from 50 at 45:13
+  85 use "choose_card" from 50, 1 arguments at 46:13
+  86 item "warm" from 50, argument 0 at 46:25
+  87 value "embers_rests" from 50 at 47:36
+  88 call "card_name" from 50, 1 arguments at 47:81
+  89 value "chosen" from 50 at 47:91
+  90 branch_use "lose_card" from 50, 1 arguments at 48:23
+  91 value "chosen" from 50 at 48:33
+  92 call "card_name" from 50, 1 arguments at 49:22
+  93 value "chosen" from 50 at 49:32
+  94 branch_use "strengthen" from 50, 1 arguments at 50:23
+  95 value "chosen" from 50 at 50:34
+  96 call "card_count" from 50, 2 arguments at 51:25
+  97 value "chosen" from 50 at 51:36
+  98 call "deck_count" from 50, 1 arguments at 51:44
+  99 value "chosen" from 50 at 51:55
 targets 100
   0 item 54 "moth"
   1 enum 53 "CardKind"
@@ -335,20 +335,20 @@ cues 9
   7 decl 49 "opening" again conditions 0+0 offers 0+0 rows code 110+16
   8 decl 51 "warm" conditions 0+0 offers 2+2 rows code 135+14
 options 4
-  0 unnamed at 161:9 say title conditions 0+0 title message 18 source "? 'I'll keep you away from the candle.'" rows code 78+5
-  1 unnamed at 164:9 say title conditions 0+0 title message 20 source "? 'You're a card. Cards burn.'" rows code 83+1
-  2 decl 52 "rest" at 47:5 title conditions 0+0 title message 35 rows code 149+24
-  3 unnamed at 56:5 title conditions 0+0 title message 39 source "? Walk on" rows code 173+1
+  0 unnamed at 155:13 say title conditions 0+0 title message 18 source "? 'I'll keep you away from the candle.'" rows code 78+5
+  1 unnamed at 158:13 say title conditions 0+0 title message 20 source "? 'You're a card. Cards burn.'" rows code 83+1
+  2 decl 52 "rest" at 44:9 title conditions 0+0 title message 35 rows code 149+24
+  3 unnamed at 53:9 title conditions 0+0 title message 39 source "? Walk on" rows code 173+1
 asks 1
-  0 at 160:5 offers 0+2
+  0 at 154:9 offers 0+2
 offers 4
   0 option 0
   1 option 1
   2 option 2
   3 option 3
 conditions 2
-  0 needs at 125:5 expression code 52+3
-  1 needs at 171:5 expression code 86+4
+  0 needs at 123:9 expression code 52+3
+  1 needs at 165:9 expression code 86+4
 areas 6
   0 decl 31 "new_attempt" variables 0+0 cues 0+1
   1 decl 34 "keeper_on_sacrifice" bark variables 4+1 cues 1+3
@@ -386,41 +386,41 @@ messages 40
   2 text at 69:32 pieces 2+5 tags 0+0 notes 0+0 owner decl 18 "card_count"
   3 text at 77:5 pieces 7+1 tags 0+0 notes 0+2 owner decl 24 "keeper"
   4 text at 86:5 pieces 8+1 tags 0+0 notes 2+1 owner decl 26 "wick"
-  5 text at 101:39 speaker 21 tone "leaning" pieces 9+1 tags 0+0 notes 0+0 owner decl 32 "begin"
-  6 text at 102:40 speaker 23 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 32 "begin"
-  7 text at 103:25 speaker 24 tone "dry" pieces 11+7 tags 0+0 notes 0+0 owner decl 32 "begin"
-  8 text at 104:37 speaker 28 pieces 18+4 tags 0+0 notes 0+0 owner decl 32 "begin"
-  9 text at 120:23 speaker 34 tone "leaning" pieces 22+5 tags 0+0 notes 3+1 owner decl 36 "first_sacrifice"
-  10 text at 126:22 speaker 38 tone "pleading" pieces 27+1 tags 0+0 notes 0+0 owner decl 37 "wick_spent"
-  11 text at 130:29 speaker 39 tone "dry" pieces 28+1 tags 0+0 notes 0+0 owner decl 38 "remark"
-  12 text at 131:25 speaker 40 tone "dry" pieces 29+3 tags 0+0 notes 0+0 owner decl 38 "remark"
-  13 text at 132:25 speaker 43 tone "dry" pieces 32+1 tags 0+0 notes 0+0 owner decl 38 "remark"
-  14 text at 145:23 speaker 48 tone "leaning" pieces 33+1 tags 15+1 notes 0+0 owner decl 41 "loss"
-  15 tag at 146:5 pieces 34+1 tags 0+0 notes 0+0 owner decl 41 "loss"
-  16 text at 148:13 speaker 50 pieces 35+7 tags 0+0 notes 0+0 owner decl 41 "loss"
-  17 text at 159:21 speaker 55 tone "nervous" pieces 42+1 tags 0+0 notes 0+0 owner decl 43 "hello"
-  18 title at 161:13 pieces 43+1 tags 0+0 notes 0+0 owner decl 43 "hello"
-  19 text at 163:26 speaker 57 tone "warm" pieces 44+1 tags 0+0 notes 0+0 owner decl 43 "hello"
-  20 title at 164:13 pieces 45+1 tags 0+0 notes 0+0 owner decl 43 "hello"
-  21 text at 165:26 speaker 58 tone "hurt" pieces 46+1 tags 0+0 notes 0+0 owner decl 43 "hello"
-  22 text at 172:52 speaker 62 tone "warm" pieces 47+1 tags 0+0 notes 0+0 owner decl 44 "chat"
-  23 text at 173:41 speaker 64 tone "nervous" pieces 48+1 tags 0+0 notes 0+0 owner decl 44 "chat"
-  24 text at 174:27 speaker 65 tone "nervous" pieces 49+1 tags 0+0 notes 0+0 owner decl 44 "chat"
-  25 text at 24:34 speaker 72 tone "leaning" pieces 50+1 tags 0+0 notes 0+0 owner decl 49 "opening"
-  26 text at 25:25 speaker 73 tone "dry" pieces 51+1 tags 0+0 notes 0+0 owner decl 49 "opening"
-  27 text at 27:19 speaker 76 tone "dry" pieces 52+6 tags 0+0 notes 0+0 owner decl 49 "opening"
-  28 text at 28:45 speaker 80 tone "leaning" pieces 58+1 tags 0+0 notes 0+0 owner decl 49 "opening"
-  29 text at 40:5 pieces 59+1 tags 30+2 notes 0+0 owner decl 51 "warm"
-  30 tag at 41:5 pieces 60+1 tags 0+0 notes 0+0 owner decl 51 "warm"
-  31 tag at 42:5 pieces 61+1 tags 0+0 notes 0+0 owner decl 51 "warm"
-  32 text at 43:27 pieces 62+1 tags 0+0 notes 0+0 owner decl 51 "warm"
-  33 text at 44:32 pieces 63+1 tags 0+0 notes 0+0 owner decl 51 "warm"
-  34 text at 45:11 pieces 64+3 tags 0+0 notes 0+0 owner decl 51 "warm"
-  35 title at 47:13 pieces 67+1 tags 0+0 notes 0+0 owner decl 52 "rest"
-  36 text at 50:56 pieces 68+4 tags 0+0 notes 0+0 owner decl 52 "rest"
-  37 text at 52:15 pieces 72+3 tags 0+0 notes 0+0 owner decl 52 "rest"
-  38 text at 54:9 pieces 75+4 tags 0+0 notes 0+0 owner decl 52 "rest"
-  39 title at 56:8 pieces 79+1 tags 0+0 notes 0+0 owner decl 51 "warm"
+  5 text at 100:43 speaker 21 tone "leaning" pieces 9+1 tags 0+0 notes 0+0 owner decl 32 "begin"
+  6 text at 101:44 speaker 23 tone "dry" pieces 10+1 tags 0+0 notes 0+0 owner decl 32 "begin"
+  7 text at 102:29 speaker 24 tone "dry" pieces 11+7 tags 0+0 notes 0+0 owner decl 32 "begin"
+  8 text at 103:41 speaker 28 pieces 18+4 tags 0+0 notes 0+0 owner decl 32 "begin"
+  9 text at 118:27 speaker 34 tone "leaning" pieces 22+5 tags 0+0 notes 3+1 owner decl 36 "first_sacrifice"
+  10 text at 124:26 speaker 38 tone "pleading" pieces 27+1 tags 0+0 notes 0+0 owner decl 37 "wick_spent"
+  11 text at 128:33 speaker 39 tone "dry" pieces 28+1 tags 0+0 notes 0+0 owner decl 38 "remark"
+  12 text at 129:29 speaker 40 tone "dry" pieces 29+3 tags 0+0 notes 0+0 owner decl 38 "remark"
+  13 text at 130:29 speaker 43 tone "dry" pieces 32+1 tags 0+0 notes 0+0 owner decl 38 "remark"
+  14 text at 141:27 speaker 48 tone "leaning" pieces 33+1 tags 15+1 notes 0+0 owner decl 41 "loss"
+  15 tag at 142:9 pieces 34+1 tags 0+0 notes 0+0 owner decl 41 "loss"
+  16 text at 144:17 speaker 50 pieces 35+7 tags 0+0 notes 0+0 owner decl 41 "loss"
+  17 text at 153:25 speaker 55 tone "nervous" pieces 42+1 tags 0+0 notes 0+0 owner decl 43 "hello"
+  18 title at 155:17 pieces 43+1 tags 0+0 notes 0+0 owner decl 43 "hello"
+  19 text at 157:30 speaker 57 tone "warm" pieces 44+1 tags 0+0 notes 0+0 owner decl 43 "hello"
+  20 title at 158:17 pieces 45+1 tags 0+0 notes 0+0 owner decl 43 "hello"
+  21 text at 159:30 speaker 58 tone "hurt" pieces 46+1 tags 0+0 notes 0+0 owner decl 43 "hello"
+  22 text at 166:56 speaker 62 tone "warm" pieces 47+1 tags 0+0 notes 0+0 owner decl 44 "chat"
+  23 text at 167:45 speaker 64 tone "nervous" pieces 48+1 tags 0+0 notes 0+0 owner decl 44 "chat"
+  24 text at 168:31 speaker 65 tone "nervous" pieces 49+1 tags 0+0 notes 0+0 owner decl 44 "chat"
+  25 text at 23:38 speaker 72 tone "leaning" pieces 50+1 tags 0+0 notes 0+0 owner decl 49 "opening"
+  26 text at 24:29 speaker 73 tone "dry" pieces 51+1 tags 0+0 notes 0+0 owner decl 49 "opening"
+  27 text at 26:23 speaker 76 tone "dry" pieces 52+6 tags 0+0 notes 0+0 owner decl 49 "opening"
+  28 text at 27:49 speaker 80 tone "leaning" pieces 58+1 tags 0+0 notes 0+0 owner decl 49 "opening"
+  29 text at 37:9 pieces 59+1 tags 30+2 notes 0+0 owner decl 51 "warm"
+  30 tag at 38:9 pieces 60+1 tags 0+0 notes 0+0 owner decl 51 "warm"
+  31 tag at 39:9 pieces 61+1 tags 0+0 notes 0+0 owner decl 51 "warm"
+  32 text at 40:31 pieces 62+1 tags 0+0 notes 0+0 owner decl 51 "warm"
+  33 text at 41:36 pieces 63+1 tags 0+0 notes 0+0 owner decl 51 "warm"
+  34 text at 42:15 pieces 64+3 tags 0+0 notes 0+0 owner decl 51 "warm"
+  35 title at 44:17 pieces 67+1 tags 0+0 notes 0+0 owner decl 52 "rest"
+  36 text at 47:60 pieces 68+4 tags 0+0 notes 0+0 owner decl 52 "rest"
+  37 text at 49:19 pieces 72+3 tags 0+0 notes 0+0 owner decl 52 "rest"
+  38 text at 51:13 pieces 75+4 tags 0+0 notes 0+0 owner decl 52 "rest"
+  39 title at 53:12 pieces 79+1 tags 0+0 notes 0+0 owner decl 51 "warm"
 message pieces 80
   0 text "title: The Cabin Table"
   1 text "author: kreate samples"

@@ -1,5 +1,5 @@
 unit "depths/depths.krt"
-source 1231 bytes, hash 0x961d6dcb734c7349
+source 1303 bytes, hash 0x5faf5db53a1ad2c1
 strings 28
   0 ""
   1 "depths/depths.krt"
@@ -31,49 +31,49 @@ strings 28
   27 "So you found it. Few do."
 positions 27
   0 8:6 @387
-  1 10:5 @402
-  2 30:6 @1051
-  3 32:5 @1068
-  4 12:8 @480
-  5 12:18 @490
-  6 12:41 @513
-  7 15:15 @612
-  8 15:25 @622
-  9 17:12 @713
-  10 19:9 @779
-  11 19:21 @791
-  12 23:9 @933
-  13 34:5 @1172
-  14 11:5 @411
-  15 12:34 @506
-  16 14:8 @572
-  17 16:9 @645
-  18 18:8 @732
-  19 20:9 @808
-  20 22:8 @880
-  21 14:5 @569
-  22 15:9 @606
-  23 18:5 @729
-  24 22:5 @877
-  25 33:5 @1083
-  26 34:19 @1186
+  1 9:9 @405
+  2 28:6 @1109
+  3 29:9 @1129
+  4 11:12 @491
+  5 11:22 @501
+  6 11:45 @524
+  7 14:19 @631
+  8 14:29 @641
+  9 16:16 @740
+  10 18:13 @814
+  11 18:25 @826
+  12 22:13 @984
+  13 31:9 @1241
+  14 10:9 @418
+  15 11:38 @517
+  16 13:12 @587
+  17 15:13 @668
+  18 17:12 @763
+  19 19:13 @847
+  20 21:12 @927
+  21 13:9 @584
+  22 14:13 @625
+  23 17:9 @760
+  24 21:9 @924
+  25 30:9 @1148
+  26 31:23 @1255
 diagnostics 0, 0 dropped
 declarations 4
   0 area "bell_room" in folder at 8:6
-  1 cue "bell" in 0 at 10:5
-  2 area "hidden_door" in folder at 30:6
-  3 cue "below" in 2 at 32:5
+  1 cue "bell" in 0 at 9:9
+  2 area "hidden_door" in folder at 28:6
+  3 cue "below" in 2 at 29:9
 references 10
-  0 call "has_relic" from 0, 1 arguments at 12:8
-  1 item "drowned_bell" from 0, argument 0 at 12:18
-  2 value "relics"."drowned_bell"."name" from 0 at 12:41
-  3 call "has_relic" from 0, 1 arguments at 15:15
-  4 item "drowned_bell" from 0, argument 0 at 15:25
-  5 go "hidden_door" from 0 at 17:12
-  6 use "choose_card" from 0, 1 arguments at 19:9
-  7 item "remove" from 0, argument 0 at 19:21
-  8 use "lose_hp" from 0, 1 arguments at 23:9
-  9 speaker "morrow" from 2 at 34:5
+  0 call "has_relic" from 0, 1 arguments at 11:12
+  1 item "drowned_bell" from 0, argument 0 at 11:22
+  2 value "relics"."drowned_bell"."name" from 0 at 11:45
+  3 call "has_relic" from 0, 1 arguments at 14:19
+  4 item "drowned_bell" from 0, argument 0 at 14:29
+  5 go "hidden_door" from 0 at 16:16
+  6 use "choose_card" from 0, 1 arguments at 18:13
+  7 item "remove" from 0, argument 0 at 18:25
+  8 use "lose_hp" from 0, 1 arguments at 22:13
+  9 speaker "morrow" from 2 at 31:9
 variables 0
 enums 0
 items 0
@@ -84,16 +84,16 @@ cues 2
   0 decl 1 "bell" conditions 0+0 offers 0+3 rows code 1+5
   1 decl 3 "below" once conditions 0+0 offers 0+0 rows code 17+2
 options 3
-  0 unnamed at 14:5 title conditions 0+1 title message 2 source "? Ring your own bell back" rows code 8+2
-  1 unnamed at 18:5 title conditions 0+0 title message 4 source "? Let the bell take something from you" rows code 10+4
-  2 unnamed at 22:5 title conditions 0+0 title message 6 source "? Cover your ears and hurry past (lose 3 HP)" rows code 14+3
+  0 unnamed at 13:9 title conditions 0+1 title message 2 source "? Ring your own bell back" rows code 8+2
+  1 unnamed at 17:9 title conditions 0+0 title message 4 source "? Let the bell take something from you" rows code 10+4
+  2 unnamed at 21:9 title conditions 0+0 title message 6 source "? Cover your ears and hurry past (lose 3 HP)" rows code 14+3
 asks 0
 offers 3
   0 option 0
   1 option 1
   2 option 2
 conditions 1
-  0 needs at 15:9 expression code 6+2
+  0 needs at 14:13 expression code 6+2
 areas 2
   0 decl 0 "bell_room" variables 0+0 cues 0+1
   1 decl 2 "hidden_door" variables 0+0 cues 1+1
@@ -104,15 +104,15 @@ answer areas 0
 story tags 0
 story notes 0
 messages 9
-  0 text at 11:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  1 text at 12:34 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bell"
-  2 title at 14:8 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  3 text at 16:9 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  4 title at 18:8 pieces 7+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  5 text at 20:9 pieces 8+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  6 title at 22:8 pieces 9+1 tags 0+0 notes 0+0 owner decl 1 "bell"
-  7 text at 33:5 pieces 10+1 tags 0+0 notes 0+0 owner decl 3 "below"
-  8 text at 34:19 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0 owner decl 3 "below"
+  0 text at 10:9 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  1 text at 11:38 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bell"
+  2 title at 13:12 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  3 text at 15:13 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  4 title at 17:12 pieces 7+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  5 text at 19:13 pieces 8+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  6 title at 21:12 pieces 9+1 tags 0+0 notes 0+0 owner decl 1 "bell"
+  7 text at 30:9 pieces 10+1 tags 0+0 notes 0+0 owner decl 3 "below"
+  8 text at 31:23 speaker 9 tone "far" pieces 11+1 tags 0+0 notes 0+0 owner decl 3 "below"
 message pieces 12
   0 text "Deep under the water a bell tolls, though nothing rings it."
   1 text "The "

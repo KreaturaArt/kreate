@@ -1,5 +1,5 @@
 unit "harbour/harbour.krt"
-source 3153 bytes, hash 0x9f8f0b6d762b2488
+source 3335 bytes, hash 0xa046153c3b350e37
 strings 44
   0 ""
   1 "harbour/harbour.krt"
@@ -51,63 +51,63 @@ positions 62
   2 22:9 @1106
   3 24:8 @1124
   4 27:6 @1160
-  5 31:5 @1319
-  6 40:5 @1729
-  7 42:8 @1784
-  8 58:8 @2387
+  5 30:9 @1330
+  6 39:9 @1772
+  7 41:12 @1835
+  8 57:12 @2494
   9 24:14 @1130
   10 24:8 @1124
-  11 32:15 @1342
-  12 32:32 @1359
-  13 33:20 @1407
-  14 33:37 @1424
-  15 34:11 @1454
-  16 35:30 @1526
-  17 35:46 @1542
-  18 43:9 @1820
-  19 49:17 @2092
-  20 50:17 @2135
-  21 54:9 @2204
-  22 59:15 @2435
-  23 60:9 @2454
-  24 61:9 @2472
-  25 63:12 @2562
-  26 63:29 @2579
-  27 64:19 @2627
-  28 68:15 @2725
-  29 69:9 @2749
-  30 72:10 @2864
-  31 77:25 @3056
-  32 77:41 @3072
-  33 78:15 @3103
+  11 31:19 @1357
+  12 31:36 @1374
+  13 32:24 @1426
+  14 32:41 @1443
+  15 33:15 @1477
+  16 34:34 @1553
+  17 34:50 @1569
+  18 42:13 @1875
+  19 48:21 @2171
+  20 49:21 @2218
+  21 53:13 @2299
+  22 58:19 @2546
+  23 59:13 @2569
+  24 60:13 @2591
+  25 62:16 @2689
+  26 62:33 @2706
+  27 63:23 @2758
+  28 67:19 @2868
+  29 68:13 @2896
+  30 71:14 @3019
+  31 76:29 @3227
+  32 76:45 @3243
+  33 77:19 @3278
   34 20:5 @1066
-  35 32:46 @1373
-  36 33:43 @1430
-  37 34:25 @1468
-  38 35:5 @1501
-  39 42:14 @1790
-  40 43:15 @1826
-  41 48:16 @2056
-  42 49:30 @2105
-  43 52:16 @2166
-  44 47:9 @2037
-  45 48:13 @2053
-  46 52:13 @2163
-  47 54:15 @2210
-  48 58:27 @2406
-  49 61:15 @2478
-  50 63:42 @2592
-  51 67:13 @2687
-  52 69:15 @2755
-  53 74:8 @2884
-  54 77:47 @3078
-  55 78:21 @3109
-  56 42:5 @1781
-  57 58:5 @2384
-  58 59:9 @2429
-  59 67:5 @2679
-  60 68:9 @2719
-  61 74:5 @2881
+  35 31:50 @1388
+  36 32:47 @1449
+  37 33:29 @1491
+  38 34:9 @1528
+  39 41:18 @1841
+  40 42:19 @1881
+  41 47:20 @2131
+  42 48:34 @2184
+  43 51:20 @2253
+  44 46:13 @2108
+  45 47:17 @2128
+  46 51:17 @2250
+  47 53:19 @2305
+  48 57:31 @2513
+  49 60:19 @2597
+  50 62:46 @2719
+  51 66:17 @2826
+  52 68:19 @2902
+  53 73:12 @3043
+  54 76:51 @3249
+  55 77:25 @3284
+  56 41:9 @1832
+  57 57:9 @2491
+  58 58:13 @2540
+  59 66:9 @2818
+  60 67:13 @2862
+  61 73:9 @3040
 diagnostics 0, 0 dropped
 declarations 9
   0 character "mara" in folder at 19:11
@@ -115,36 +115,36 @@ declarations 9
   2 variable "trust" in 0 at 22:9
   3 answer "talk" in 0 at 24:8
   4 area "talk_mara" in folder at 27:6
-  5 cue "greeting" in 4 at 31:5
-  6 cue "chat" in 4 at 40:5
-  7 option "ferry" in 4 at 42:8
-  8 option "bought_ticket" in 4 at 58:8
+  5 cue "greeting" in 4 at 30:9
+  6 cue "chat" in 4 at 39:9
+  7 option "ferry" in 4 at 41:12
+  8 option "bought_ticket" in 4 at 57:12
 references 25
   0 answer_area "talk_mara" from 0 at 24:14
   1 event "talk" from 0 at 24:8
-  2 history "talk_mara" from 4 at 32:15
-  3 speaker "mara" from 4 at 32:32
-  4 history "talk_mara" from 4 at 33:20
-  5 speaker "mara" from 4 at 33:37
-  6 speaker "mara" from 4 at 34:11
-  7 value "coins" from 4 at 35:30
-  8 value "coins" from 4 at 35:46
-  9 speaker "mara" from 4 at 43:9
-  10 speaker "mara" from 4 at 49:17
-  11 target "mara"."trust" from 4 at 50:17
-  12 speaker "mara" from 4 at 54:9
-  13 value "coins" from 4 at 59:15
-  14 target "coins" from 4 at 60:9
-  15 speaker "mara" from 4 at 61:9
-  16 value "mara"."trust" from 4 at 63:12
-  17 speaker "mara" from 4 at 63:29
-  18 target "mara"."trust" from 4 at 64:19
-  19 value "mara"."trust" from 4 at 68:15
-  20 speaker "mara" from 4 at 69:9
-  21 with "pip"."on_pier" from 4 at 72:10
-  22 history "talk_mara" from 4 at 77:25
-  23 speaker "mara" from 4 at 77:41
-  24 speaker "mara" from 4 at 78:15
+  2 history "talk_mara" from 4 at 31:19
+  3 speaker "mara" from 4 at 31:36
+  4 history "talk_mara" from 4 at 32:24
+  5 speaker "mara" from 4 at 32:41
+  6 speaker "mara" from 4 at 33:15
+  7 value "coins" from 4 at 34:34
+  8 value "coins" from 4 at 34:50
+  9 speaker "mara" from 4 at 42:13
+  10 speaker "mara" from 4 at 48:21
+  11 target "mara"."trust" from 4 at 49:21
+  12 speaker "mara" from 4 at 53:13
+  13 value "coins" from 4 at 58:19
+  14 target "coins" from 4 at 59:13
+  15 speaker "mara" from 4 at 60:13
+  16 value "mara"."trust" from 4 at 62:16
+  17 speaker "mara" from 4 at 62:33
+  18 target "mara"."trust" from 4 at 63:23
+  19 value "mara"."trust" from 4 at 67:19
+  20 speaker "mara" from 4 at 68:13
+  21 with "pip"."on_pier" from 4 at 71:14
+  22 history "talk_mara" from 4 at 76:29
+  23 speaker "mara" from 4 at 76:45
+  24 speaker "mara" from 4 at 77:19
 variables 1
   0 decl 2 "trust" value code 0+1
 enums 0
@@ -156,14 +156,14 @@ cues 2
   0 decl 5 "greeting" conditions 0+0 offers 0+0 rows code 8+16
   1 decl 6 "chat" conditions 0+0 offers 2+5
 options 6
-  0 unnamed at 48:13 title conditions 0+0 title message 7 source "? Can I come along?" rows code 3+5
-  1 unnamed at 52:13 title conditions 0+0 title message 9 source "? Never mind."
-  2 decl 7 "ferry" at 42:5 title conditions 0+0 title message 5 rows code 24+3
-  3 decl 8 "bought_ticket" at 58:5 once title conditions 0+1 title message 11 rows code 30+14
-  4 unnamed at 67:5 once title conditions 1+1 title message 14 source "? Show the gull feather" rows code 47+1
-  5 unnamed at 74:5 title conditions 0+0 title message 16 source "? Leave" rows code 48+9
+  0 unnamed at 47:17 title conditions 0+0 title message 7 source "? Can I come along?" rows code 3+5
+  1 unnamed at 51:17 title conditions 0+0 title message 9 source "? Never mind."
+  2 decl 7 "ferry" at 41:9 title conditions 0+0 title message 5 rows code 24+3
+  3 decl 8 "bought_ticket" at 57:9 once title conditions 0+1 title message 11 rows code 30+14
+  4 unnamed at 66:9 once title conditions 1+1 title message 14 source "? Show the gull feather" rows code 47+1
+  5 unnamed at 73:9 title conditions 0+0 title message 16 source "? Leave" rows code 48+9
 asks 1
-  0 at 47:9 offers 0+2
+  0 at 46:13 offers 0+2
 offers 7
   0 option 0
   1 option 1
@@ -173,8 +173,8 @@ offers 7
   5 join 21
   6 option 5
 conditions 2
-  0 needs at 59:9 expression code 27+3
-  1 needs at 68:9 expression code 44+3
+  0 needs at 58:13 expression code 27+3
+  1 needs at 67:13 expression code 44+3
 areas 1
   0 decl 4 "talk_mara" variables 0+0 cues 0+2
 characters 1
@@ -189,24 +189,24 @@ story tags 0
 story notes 0
 messages 19
   0 text at 20:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 0 "mara"
-  1 text at 32:46 speaker 3 tone "stern" pieces 1+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
-  2 text at 33:43 speaker 5 pieces 2+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
-  3 text at 34:25 speaker 6 tone "tired" pieces 3+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
-  4 text at 35:5 pieces 4+10 tags 0+0 notes 0+0 owner decl 5 "greeting"
-  5 title at 42:14 pieces 14+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
-  6 text at 43:15 speaker 9 pieces 15+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
-  7 title at 48:16 pieces 16+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  8 text at 49:30 speaker 10 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  9 title at 52:16 pieces 18+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  10 text at 54:15 speaker 12 pieces 19+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
-  11 title at 58:27 pieces 20+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
-  12 text at 61:15 speaker 15 pieces 21+1 tags 0+0 notes 0+1 owner decl 8 "bought_ticket"
-  13 text at 63:42 speaker 17 tone "warm" pieces 22+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
-  14 title at 67:13 pieces 23+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  15 text at 69:15 speaker 20 pieces 24+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  16 title at 74:8 pieces 25+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  17 text at 77:47 speaker 23 pieces 26+1 tags 0+0 notes 0+0 owner decl 6 "chat"
-  18 text at 78:21 speaker 24 pieces 27+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  1 text at 31:50 speaker 3 tone "stern" pieces 1+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  2 text at 32:47 speaker 5 pieces 2+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  3 text at 33:29 speaker 6 tone "tired" pieces 3+1 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  4 text at 34:9 pieces 4+10 tags 0+0 notes 0+0 owner decl 5 "greeting"
+  5 title at 41:18 pieces 14+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  6 text at 42:19 speaker 9 pieces 15+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  7 title at 47:20 pieces 16+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  8 text at 48:34 speaker 10 tone "warm" pieces 17+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  9 title at 51:20 pieces 18+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  10 text at 53:19 speaker 12 pieces 19+1 tags 0+0 notes 0+0 owner decl 7 "ferry"
+  11 title at 57:31 pieces 20+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
+  12 text at 60:19 speaker 15 pieces 21+1 tags 0+0 notes 0+1 owner decl 8 "bought_ticket"
+  13 text at 62:46 speaker 17 tone "warm" pieces 22+1 tags 0+0 notes 0+0 owner decl 8 "bought_ticket"
+  14 title at 66:17 pieces 23+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  15 text at 68:19 speaker 20 pieces 24+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  16 title at 73:12 pieces 25+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  17 text at 76:51 speaker 23 pieces 26+1 tags 0+0 notes 0+0 owner decl 6 "chat"
+  18 text at 77:25 speaker 24 pieces 27+1 tags 0+0 notes 0+0 owner decl 6 "chat"
 message pieces 28
   0 text "Captain Mara"
   1 text "You're late."

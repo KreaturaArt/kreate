@@ -25,58 +25,56 @@ character mara
 end character
 
 area talk_mara
+    // `@times(talk_mara)` is the number of this conversation: the area counts its
+    // visits, this one included. A cue's text shows once per visit.
+    cue greeting
+        if @times(talk_mara) == 1: mara: (stern) | You're late.
+        else if @times(talk_mara) <= 3: mara: | Back again?
+        else: mara: (tired) | You again. Every day, you.
+        | You count your purse: {coins} {@plural(coins): coin / coins}.
+    end cue
 
-// `@times(talk_mara)` is the number of this conversation: the area counts its
-// visits, this one included. A cue's text shows once per visit.
-cue greeting
-    if @times(talk_mara) == 1: mara: (stern) | You're late.
-    else if @times(talk_mara) <= 3: mara: | Back again?
-    else: mara: (tired) | You again. Every day, you.
-    | You count your purse: {coins} {@plural(coins): coin / coins}.
-end cue
+    // The menu. Each option shows once per visit unless it says otherwise, and
+    // the cue plays while it has an option left; Leave ends the conversation.
+    cue chat
+        // Once per conversation: the default.
+        do ferry ? Ask about the ferry
+            mara: | Leaves at dusk.
+            // Mara asks back, here. Once one answer is picked, play goes on after
+            // `end ask`. The answers come back in every conversation, as the
+            // ferry question does.
+            ask
+                do ? Can I come along?
+                    mara: (warm) | If you pay.
+                    mara.trust + 1
 
-// The menu. Each option shows once per visit unless it says otherwise, and
-// the cue plays while it has an option left; Leave ends the conversation.
-cue chat
-    // Once per conversation: the default.
-    do ferry ? Ask about the ferry
-        mara: | Leaves at dusk.
-        // Mara asks back, here. Once one answer is picked, play goes on after
-        // `end ask`. The answers come back in every conversation, as the
-        // ferry question does.
-        ask
-            do ? Can I come along?
-                mara: (warm) | If you pay.
-                mara.trust + 1
+                do ? Never mind.
+            end ask
+            mara: | Think on it.
 
-            do ? Never mind.
-        end ask
-        mara: | Think on it.
+        // Once in the story: the option's history is the ticket. Elsewhere,
+        // `harbour.talk_mara.bought_ticket` says the fare was paid; no flag needed.
+        do bought_ticket once ? Pay the fare
+            needs coins >= 5
+            coins - 5
+            mara: | Aboard, then.
+            /// Nautical and curt; Mara is not friendly yet.
+            if mara.trust >= 1: mara: (warm) | Glad it's you.
+                also: mara.trust + 1
 
-    // Once in the story: the option's history is the ticket. Elsewhere,
-    // `harbour.talk_mara.bought_ticket` says the fare was paid; no flag needed.
-    do bought_ticket once ? Pay the fare
-        needs coins >= 5
-        coins - 5
-        mara: | Aboard, then.
-        /// Nautical and curt; Mara is not friendly yet.
-        if mara.trust >= 1: mara: (warm) | Glad it's you.
-            also: mara.trust + 1
+        // Once in the whole story.
+        do once ? Show the gull feather
+            needs mara.trust >= 2
+            mara: | My brother's. Keep it.
 
-    // Once in the whole story.
-    do once ? Show the gull feather
-        needs mara.trust >= 2
-        mara: | My brother's. Keep it.
+        // Pip joins the menu here, from his own file (pip.krt, same folder).
+        with pip.on_pier
 
-    // Pip joins the menu here, from his own file (pip.krt, same folder).
-    with pip.on_pier
-
-    do ? Leave
-        // `@picks_since(talk_mara)` counts the picks since this conversation
-        // started, the nested answer and this pick included.
-        if @picks_since(talk_mara) > 2: mara: | Finally.
-        else: mara: | Already?
-        finish
-end cue
-
+        do ? Leave
+            // `@picks_since(talk_mara)` counts the picks since this conversation
+            // started, the nested answer and this pick included.
+            if @picks_since(talk_mara) > 2: mara: | Finally.
+            else: mara: | Already?
+            finish
+    end cue
 end area

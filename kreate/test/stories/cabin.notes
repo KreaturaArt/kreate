@@ -1,5 +1,5 @@
 no 'on' line names the character keeper at story.krt:76:11
-a run can end in table.embers by running out: it has no 'again' cue at table/table.krt:37:6
+a run can end in table.embers by running out: it has no 'again' cue at table/table.krt:35:6
 the host binds the extern routine keeper_places at story.krt:51:16
 the host binds the extern routine choose_card at story.krt:53:16
 the host binds the extern routine name_keepsake at story.krt:55:16

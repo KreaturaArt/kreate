@@ -1,5 +1,5 @@
 unit "table/table.krt"
-source 2307 bytes, hash 0x98158ad6a22e9889
+source 2403 bytes, hash 0x3f8c9fc126556b1b
 strings 46
   0 ""
   1 "table/table.krt"
@@ -52,71 +52,71 @@ positions 59
   1 13:4 @606
   2 14:4 @646
   3 21:6 @959
-  4 23:5 @978
-  5 37:6 @1543
-  6 39:5 @1555
-  7 47:8 @1846
+  4 22:9 @981
+  5 35:6 @1569
+  6 36:9 @1584
+  7 44:12 @1903
   8 13:11 @613
   9 13:27 @629
   10 13:4 @606
   11 14:11 @653
   12 14:29 @671
   13 14:4 @646
-  14 24:16 @1007
-  15 25:11 @1060
-  16 26:5 @1116
-  17 26:19 @1130
-  18 27:5 @1142
-  19 27:22 @1159
-  20 27:49 @1186
-  21 28:8 @1218
-  22 28:27 @1237
-  23 43:8 @1676
-  24 44:13 @1736
-  25 45:21 @1809
-  26 48:9 @1896
-  27 49:9 @1921
-  28 49:21 @1933
-  29 50:32 @1971
-  30 50:77 @2016
-  31 50:87 @2026
-  32 51:19 @2079
-  33 51:29 @2089
-  34 52:18 @2114
-  35 52:28 @2124
-  36 53:19 @2172
-  37 53:30 @2183
-  38 54:21 @2211
-  39 54:32 @2222
-  40 54:40 @2230
-  41 54:51 @2241
-  42 24:34 @1025
-  43 25:25 @1074
-  44 27:19 @1156
-  45 28:45 @1255
-  46 40:5 @1564
-  47 41:5 @1629
-  48 42:5 @1657
-  49 43:27 @1695
-  50 44:32 @1755
-  51 45:11 @1799
-  52 47:13 @1851
-  53 50:56 @1995
-  54 52:15 @2111
-  55 54:9 @2199
-  56 56:8 @2264
-  57 47:5 @1843
-  58 56:5 @2261
+  14 23:20 @1014
+  15 24:15 @1071
+  16 25:9 @1131
+  17 25:23 @1145
+  18 26:9 @1161
+  19 26:26 @1178
+  20 26:53 @1205
+  21 27:12 @1241
+  22 27:31 @1260
+  23 40:12 @1721
+  24 41:17 @1785
+  25 42:25 @1862
+  26 45:13 @1957
+  27 46:13 @1986
+  28 46:25 @1998
+  29 47:36 @2040
+  30 47:81 @2085
+  31 47:91 @2095
+  32 48:23 @2152
+  33 48:33 @2162
+  34 49:22 @2191
+  35 49:32 @2201
+  36 50:23 @2253
+  37 50:34 @2264
+  38 51:25 @2296
+  39 51:36 @2307
+  40 51:44 @2315
+  41 51:55 @2326
+  42 23:38 @1032
+  43 24:29 @1085
+  44 26:23 @1175
+  45 27:49 @1278
+  46 37:9 @1597
+  47 38:9 @1666
+  48 39:9 @1698
+  49 40:31 @1740
+  50 41:36 @1804
+  51 42:15 @1852
+  52 44:17 @1908
+  53 47:60 @2064
+  54 49:19 @2188
+  55 51:13 @2284
+  56 53:12 @2353
+  57 44:9 @1900
+  58 53:9 @2350
 diagnostics 0, 0 dropped
 declarations 8
   0 variable "embers_rests" in folder at 11:5
   1 answer "happen" in folder at 13:4
   2 answer "happen" in folder at 14:4
   3 area "board_opening" in folder at 21:6
-  4 cue "opening" in 3 at 23:5
-  5 area "embers" in folder at 37:6
-  6 cue "warm" in 5 at 39:5
-  7 option "rest" in 5 at 47:8
+  4 cue "opening" in 3 at 22:9
+  5 area "embers" in folder at 35:6
+  6 cue "warm" in 5 at 36:9
+  7 option "rest" in 5 at 44:12
 references 34
   0 item "round_begins" from folder at 13:11
   1 answer_area "board_opening" from folder at 13:27
@@ -124,34 +124,34 @@ references 34
   3 item "reached_embers" from folder at 14:11
   4 answer_area "embers" from folder at 14:29
   5 event "happen" from folder at 14:4
-  6 speaker "keeper" from 3 at 24:16
-  7 speaker "keeper" from 3 at 25:11
-  8 use "keeper_places" from 3, 1 arguments at 26:5
-  9 item "adder" from 3, argument 0 at 26:19
-  10 speaker "keeper" from 3 at 27:5
-  11 value "cards"."adder"."name" from 3 at 27:22
-  12 item "shake" from 3 at 27:49
-  13 value "candles_left" from 3 at 28:8
-  14 speaker "keeper" from 3 at 28:27
-  15 value "embers_rests" from 5 at 43:8
-  16 value "embers_rests" from 5 at 44:13
-  17 item "shake" from 5 at 45:21
-  18 target "embers_rests" from 5 at 48:9
-  19 use "choose_card" from 5, 1 arguments at 49:9
-  20 item "warm" from 5, argument 0 at 49:21
-  21 value "embers_rests" from 5 at 50:32
-  22 call "card_name" from 5, 1 arguments at 50:77
-  23 value "chosen" from 5 at 50:87
-  24 branch_use "lose_card" from 5, 1 arguments at 51:19
-  25 value "chosen" from 5 at 51:29
-  26 call "card_name" from 5, 1 arguments at 52:18
-  27 value "chosen" from 5 at 52:28
-  28 branch_use "strengthen" from 5, 1 arguments at 53:19
-  29 value "chosen" from 5 at 53:30
-  30 call "card_count" from 5, 2 arguments at 54:21
-  31 value "chosen" from 5 at 54:32
-  32 call "deck_count" from 5, 1 arguments at 54:40
-  33 value "chosen" from 5 at 54:51
+  6 speaker "keeper" from 3 at 23:20
+  7 speaker "keeper" from 3 at 24:15
+  8 use "keeper_places" from 3, 1 arguments at 25:9
+  9 item "adder" from 3, argument 0 at 25:23
+  10 speaker "keeper" from 3 at 26:9
+  11 value "cards"."adder"."name" from 3 at 26:26
+  12 item "shake" from 3 at 26:53
+  13 value "candles_left" from 3 at 27:12
+  14 speaker "keeper" from 3 at 27:31
+  15 value "embers_rests" from 5 at 40:12
+  16 value "embers_rests" from 5 at 41:17
+  17 item "shake" from 5 at 42:25
+  18 target "embers_rests" from 5 at 45:13
+  19 use "choose_card" from 5, 1 arguments at 46:13
+  20 item "warm" from 5, argument 0 at 46:25
+  21 value "embers_rests" from 5 at 47:36
+  22 call "card_name" from 5, 1 arguments at 47:81
+  23 value "chosen" from 5 at 47:91
+  24 branch_use "lose_card" from 5, 1 arguments at 48:23
+  25 value "chosen" from 5 at 48:33
+  26 call "card_name" from 5, 1 arguments at 49:22
+  27 value "chosen" from 5 at 49:32
+  28 branch_use "strengthen" from 5, 1 arguments at 50:23
+  29 value "chosen" from 5 at 50:34
+  30 call "card_count" from 5, 2 arguments at 51:25
+  31 value "chosen" from 5 at 51:36
+  32 call "deck_count" from 5, 1 arguments at 51:44
+  33 value "chosen" from 5 at 51:55
 variables 1
   0 decl 0 "embers_rests" value code 0+1
 enums 0
@@ -163,8 +163,8 @@ cues 2
   0 decl 4 "opening" again conditions 0+0 offers 0+0 rows code 3+16
   1 decl 6 "warm" conditions 0+0 offers 0+2 rows code 28+14
 options 2
-  0 decl 7 "rest" at 47:5 title conditions 0+0 title message 10 rows code 42+24
-  1 unnamed at 56:5 title conditions 0+0 title message 14 source "? Walk on" rows code 66+1
+  0 decl 7 "rest" at 44:9 title conditions 0+0 title message 10 rows code 42+24
+  1 unnamed at 53:9 title conditions 0+0 title message 14 source "? Walk on" rows code 66+1
 asks 0
 offers 2
   0 option 0
@@ -184,21 +184,21 @@ answer areas 2
 story tags 0
 story notes 0
 messages 15
-  0 text at 24:34 speaker 6 tone "leaning" pieces 0+1 tags 0+0 notes 0+0 owner decl 4 "opening"
-  1 text at 25:25 speaker 7 tone "dry" pieces 1+1 tags 0+0 notes 0+0 owner decl 4 "opening"
-  2 text at 27:19 speaker 10 tone "dry" pieces 2+6 tags 0+0 notes 0+0 owner decl 4 "opening"
-  3 text at 28:45 speaker 14 tone "leaning" pieces 8+1 tags 0+0 notes 0+0 owner decl 4 "opening"
-  4 text at 40:5 pieces 9+1 tags 5+2 notes 0+0 owner decl 6 "warm"
-  5 tag at 41:5 pieces 10+1 tags 0+0 notes 0+0 owner decl 6 "warm"
-  6 tag at 42:5 pieces 11+1 tags 0+0 notes 0+0 owner decl 6 "warm"
-  7 text at 43:27 pieces 12+1 tags 0+0 notes 0+0 owner decl 6 "warm"
-  8 text at 44:32 pieces 13+1 tags 0+0 notes 0+0 owner decl 6 "warm"
-  9 text at 45:11 pieces 14+3 tags 0+0 notes 0+0 owner decl 6 "warm"
-  10 title at 47:13 pieces 17+1 tags 0+0 notes 0+0 owner decl 7 "rest"
-  11 text at 50:56 pieces 18+4 tags 0+0 notes 0+0 owner decl 7 "rest"
-  12 text at 52:15 pieces 22+3 tags 0+0 notes 0+0 owner decl 7 "rest"
-  13 text at 54:9 pieces 25+4 tags 0+0 notes 0+0 owner decl 7 "rest"
-  14 title at 56:8 pieces 29+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  0 text at 23:38 speaker 6 tone "leaning" pieces 0+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  1 text at 24:29 speaker 7 tone "dry" pieces 1+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  2 text at 26:23 speaker 10 tone "dry" pieces 2+6 tags 0+0 notes 0+0 owner decl 4 "opening"
+  3 text at 27:49 speaker 14 tone "leaning" pieces 8+1 tags 0+0 notes 0+0 owner decl 4 "opening"
+  4 text at 37:9 pieces 9+1 tags 5+2 notes 0+0 owner decl 6 "warm"
+  5 tag at 38:9 pieces 10+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  6 tag at 39:9 pieces 11+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  7 text at 40:31 pieces 12+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  8 text at 41:36 pieces 13+1 tags 0+0 notes 0+0 owner decl 6 "warm"
+  9 text at 42:15 pieces 14+3 tags 0+0 notes 0+0 owner decl 6 "warm"
+  10 title at 44:17 pieces 17+1 tags 0+0 notes 0+0 owner decl 7 "rest"
+  11 text at 47:60 pieces 18+4 tags 0+0 notes 0+0 owner decl 7 "rest"
+  12 text at 49:19 pieces 22+3 tags 0+0 notes 0+0 owner decl 7 "rest"
+  13 text at 51:13 pieces 25+4 tags 0+0 notes 0+0 owner decl 7 "rest"
+  14 title at 53:12 pieces 29+1 tags 0+0 notes 0+0 owner decl 6 "warm"
 message pieces 30
   0 text "My turn first. Always."
   1 text "My turn. You know the rules by now."

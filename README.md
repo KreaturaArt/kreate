@@ -61,25 +61,23 @@ From [samples/01_last_ferry.krt](samples/01_last_ferry.krt), the opening of ink'
 
 ```krt
 area harbour
+    cue dusk once
+        # scene: harbour
+        | The wind came off the water in long, cold breaths.
+        | The last ferry rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing}.
+    end cue
 
-cue dusk once
-    # scene: harbour
-    | The wind came off the water in long, cold breaths.
-    | The last ferry rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing}.
-end cue
+    cue booth again
+        | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
 
-cue booth again
-    | A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
+        do ? Knock on the glass
+            | I knocked. The clerk looked up from {if @times(booth) > 1: the same / a} crossword.
+            # sfx: knock
+            go clerk
 
-    do ? Knock on the glass
-        | I knocked. The clerk looked up from {if @times(booth) > 1: the same / a} crossword.
-        # sfx: knock
-        go clerk
-
-    do wander once ? Walk along the pier first
-        go pier
-end cue
-
+        do wander once ? Walk along the pier first
+            go pier
+    end cue
 end area
 ```
 

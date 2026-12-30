@@ -95,15 +95,13 @@ end character
 on happen(.attempt_begins): new_attempt
 
 area new_attempt
-
-cue begin again
-    @reset(table)
-    if deaths == 0: keeper: (leaning) | Sit. We'll play a game of cards.
-    else if deaths == 1: keeper: (dry) | Back again. They always come back.
-    else: keeper: (dry) | Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}
-    if keepsake_name != "": keeper: | Your keepsake waits in the deck: {keepsake_name}.
-end cue
-
+    cue begin again
+        @reset(table)
+        if deaths == 0: keeper: (leaning) | Sit. We'll play a game of cards.
+        else if deaths == 1: keeper: (dry) | Back again. They always come back.
+        else: keeper: (dry) | Attempt number {deaths + 1}. I've stopped counting. {@style(.slow): Almost.}
+        if keepsake_name != "": keeper: | Your keepsake waits in the deck: {keepsake_name}.
+    end cue
 end area
 
 // --------------------------------------------------------------- the Keeper's commentary
@@ -116,22 +114,21 @@ on happen(.sacrificed): keeper_on_sacrifice
 area keeper_on_sacrifice bark
     var spent = .moth
 
-cue first_sacrifice once
-    keeper: (leaning) | Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one.
-    /// The first sacrifice the player ever makes, in any attempt.
-end cue
+    cue first_sacrifice once
+        keeper: (leaning) | Blood for the board. {@style(.ember): Every card you spend} pays for a stronger one.
+        /// The first sacrifice the player ever makes, in any attempt.
+    end cue
 
-cue wick_spent
-    needs spent == .moth
-    wick: (pleading) | Not me! Not again!
-end cue
+    cue wick_spent
+        needs spent == .moth
+        wick: (pleading) | Not me! Not again!
+    end cue
 
-cue remark
-    @shuffle: keeper: (dry) | A fair price.
-    else: keeper: (dry) | {card_name(spent)} goes quietly.
-    else: keeper: (dry) | The board drinks.
-end cue
-
+    cue remark
+        @shuffle: keeper: (dry) | A fair price.
+        else: keeper: (dry) | {card_name(spent)} goes quietly.
+        else: keeper: (dry) | The board drinks.
+    end cue
 end area
 
 // --------------------------------------------------------------- a loss
@@ -139,39 +136,35 @@ end area
 on happen(.player_lost): keeper_after_loss
 
 area keeper_after_loss
-
-cue loss again
-    deaths + 1
-    keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
-    # mood: dark
-    name_keepsake()
-    keeper: | {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
-    add_keepsake(keepsake_name)
-end cue
-
+    cue loss again
+        deaths + 1
+        keeper: (leaning) | Your candles are out. But you may leave something of yourself behind.
+        # mood: dark
+        name_keepsake()
+        keeper: | {keepsake_name}. {@style(.shake): A fine name} for a card that remembers you.
+        add_keepsake(keepsake_name)
+    end cue
 end area
 
 // --------------------------------------------------------------- Wick, when clicked
 
 area wick_talks
+    cue hello once
+        wick: (nervous) | You picked me up. Most don't. Most burn me first.
+        ask
+            say ? 'I'll keep you away from the candle.'
+                wick.trust + 1
+                wick: (warm) | Promise? No. Don't promise. He listens.
+            say ? 'You're a card. Cards burn.'
+                wick: (hurt) | So are you, here. Ask him.
+        end ask
+    end cue
 
-cue hello once
-    wick: (nervous) | You picked me up. Most don't. Most burn me first.
-    ask
-        say ? 'I'll keep you away from the candle.'
-            wick.trust + 1
-            wick: (warm) | Promise? No. Don't promise. He listens.
-        say ? 'You're a card. Cards burn.'
-            wick: (hurt) | So are you, here. Ask him.
-    end ask
-end cue
-
-// From the second click on: the first visit belongs to `hello`.
-cue chat again
-    needs @times(wick_talks) > 1
-    if deaths > 0 and wick.trust > 0: wick: (warm) | You came back. I remember the last time. You kept your word.
-    else if deaths > 0: wick: (nervous) | You came back. I remember the last time.
-    else: wick: (nervous) | Is it my turn? It isn't my turn. Good.
-end cue
-
+    // From the second click on: the first visit belongs to `hello`.
+    cue chat again
+        needs @times(wick_talks) > 1
+        if deaths > 0 and wick.trust > 0: wick: (warm) | You came back. I remember the last time. You kept your word.
+        else if deaths > 0: wick: (nervous) | You came back. I remember the last time.
+        else: wick: (nervous) | Is it my turn? It isn't my turn. Good.
+    end cue
 end area

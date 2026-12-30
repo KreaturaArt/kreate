@@ -1,41 +1,41 @@
 area bark map.arrival at map/map.krt:27:6
-  cue fight at map/map.krt:30:5
-    needs at map/map.krt:31:5
-  cue boss at map/map.krt:36:5
-    needs at map/map.krt:37:5
-  cue elsewhere at map/map.krt:42:5
-area map.ferry at map/map.krt:51:6
-  cue crossing at map/map.krt:53:5
-    do at map/map.krt:56:5
-      wants at map/map.krt:57:9
-    do at map/map.krt:61:5
-area map.moth_glade at map/map.krt:71:6
-  cue glade at map/map.krt:73:5
-    do at map/map.krt:76:5
-    do at map/map.krt:80:5
-    do at map/map.krt:82:5
-area map.campfire at map/map.krt:87:6
-  cue fire at map/map.krt:89:5
-    do at map/map.krt:93:5
-    do at map/map.krt:96:5
+  cue fight at map/map.krt:30:9
+    needs at map/map.krt:31:9
+  cue boss at map/map.krt:36:9
+    needs at map/map.krt:37:9
+  cue elsewhere at map/map.krt:42:9
+area map.ferry at map/map.krt:50:6
+  cue crossing at map/map.krt:51:9
+    do at map/map.krt:54:9
+      wants at map/map.krt:55:13
+    do at map/map.krt:59:9
+area map.moth_glade at map/map.krt:68:6
+  cue glade at map/map.krt:69:9
+    do at map/map.krt:72:9
+    do at map/map.krt:76:9
+    do at map/map.krt:78:9
+area map.campfire at map/map.krt:82:6
+  cue fire at map/map.krt:83:9
+    do at map/map.krt:87:9
+    do at map/map.krt:90:9
 area attempt_begins at story.krt:62:6
-  cue begin again at story.krt:64:5
-area attempt_lost at story.krt:77:6
-  cue lost again at story.krt:83:5
+  cue begin again at story.krt:63:9
+area attempt_lost at story.krt:75:6
+  cue lost again at story.krt:81:9
 area table.fight_begins at table/table.krt:15:6
-  cue deal again at table/table.krt:18:5
-area bark table.sacrifice at table/table.krt:32:6
-  cue first once at table/table.krt:36:5
-  cue lantern_moth_spent at table/table.krt:43:5
-    needs at table/table.krt:44:5
-  cue remark at table/table.krt:48:5
+  cue deal again at table/table.krt:18:9
+area bark table.sacrifice at table/table.krt:31:6
+  cue first once at table/table.krt:35:9
+  cue lantern_moth_spent at table/table.krt:42:9
+    needs at table/table.krt:43:9
+  cue remark at table/table.krt:47:9
 on happen(.node_entered) at map/map.krt:25:4
   area map.arrival
 on happen(.attempt_begins) at story.krt:60:4
   area attempt_begins
-on happen(.attempt_lost) at story.krt:75:4
+on happen(.attempt_lost) at story.krt:73:4
   area attempt_lost
 on happen(.fight_begins) at table/table.krt:13:4
   area table.fight_begins
-on happen(.card_sacrificed) at table/table.krt:30:4
+on happen(.card_sacrificed) at table/table.krt:29:4
   area table.sacrifice

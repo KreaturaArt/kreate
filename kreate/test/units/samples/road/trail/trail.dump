@@ -1,5 +1,5 @@
 unit "trail/trail.krt"
-source 1944 bytes, hash 0xb96efc3e4b9a5f02
+source 2064 bytes, hash 0x0211d601c7bcd2dd
 strings 51
   0 ""
   1 "trail/trail.krt"
@@ -54,83 +54,83 @@ strings 51
   50 "? Walk on"
 positions 51
   0 9:6 @484
-  1 11:5 @508
-  2 26:6 @1039
-  3 28:5 @1066
-  4 40:6 @1375
-  5 42:5 @1399
-  6 54:6 @1743
-  7 56:5 @1764
-  8 14:25 @639
-  9 15:15 @688
-  10 15:23 @696
-  11 17:9 @797
-  12 17:15 @803
-  13 19:44 @907
-  14 20:9 @949
-  15 20:15 @955
-  16 32:9 @1183
-  17 32:15 @1189
-  18 44:5 @1472
-  19 47:9 @1591
-  20 47:15 @1597
-  21 59:34 @1845
-  22 60:9 @1888
-  23 60:15 @1894
-  24 12:5 @519
-  25 14:8 @622
-  26 16:15 @738
-  27 18:9 @822
-  28 19:8 @871
-  29 21:9 @977
-  30 14:5 @619
-  31 15:9 @682
-  32 19:5 @868
-  33 29:5 @1076
-  34 31:8 @1159
-  35 33:9 @1209
-  36 34:8 @1262
-  37 31:5 @1156
-  38 34:5 @1259
-  39 43:5 @1412
-  40 44:31 @1498
-  41 46:8 @1559
-  42 48:9 @1618
-  43 49:8 @1695
-  44 46:5 @1556
-  45 49:5 @1692
-  46 57:5 @1773
-  47 59:8 @1819
-  48 61:8 @1916
-  49 59:5 @1816
-  50 61:5 @1913
+  1 10:9 @511
+  2 24:6 @1081
+  3 25:9 @1111
+  4 36:6 @1443
+  5 37:9 @1470
+  6 48:6 @1841
+  7 49:9 @1865
+  8 13:29 @650
+  9 14:19 @703
+  10 14:27 @711
+  11 16:13 @820
+  12 16:19 @826
+  13 18:48 @938
+  14 19:13 @984
+  15 19:19 @990
+  16 29:13 @1240
+  17 29:19 @1246
+  18 39:9 @1551
+  19 42:13 @1678
+  20 42:19 @1684
+  21 52:38 @1954
+  22 53:13 @2001
+  23 53:19 @2007
+  24 11:9 @526
+  25 13:12 @633
+  26 15:19 @757
+  27 17:13 @849
+  28 18:12 @902
+  29 20:13 @1016
+  30 13:9 @630
+  31 14:13 @697
+  32 18:9 @899
+  33 26:9 @1125
+  34 28:12 @1212
+  35 30:13 @1270
+  36 31:12 @1327
+  37 28:9 @1209
+  38 31:9 @1324
+  39 38:9 @1487
+  40 39:35 @1577
+  41 41:12 @1642
+  42 43:13 @1709
+  43 44:12 @1790
+  44 41:9 @1639
+  45 44:9 @1787
+  46 50:9 @1878
+  47 52:12 @1928
+  48 54:12 @2033
+  49 52:9 @1925
+  50 54:9 @2030
 diagnostics 0, 0 dropped
 declarations 8
   0 area "toll_bridge" in folder at 9:6
-  1 cue "bridge" in 0 at 11:5
-  2 area "drowned_shrine" in folder at 26:6
-  3 cue "altar" in 2 at 28:5
-  4 area "card_reader" in folder at 40:6
-  5 cue "stranger" in 4 at 42:5
-  6 area "campfire" in folder at 54:6
-  7 cue "fire" in 6 at 56:5
+  1 cue "bridge" in 0 at 10:9
+  2 area "drowned_shrine" in folder at 24:6
+  3 cue "altar" in 2 at 25:9
+  4 area "card_reader" in folder at 36:6
+  5 cue "stranger" in 4 at 37:9
+  6 area "campfire" in folder at 48:6
+  7 cue "fire" in 6 at 49:9
 references 16
-  0 value "outcomes"."pay_toll"."cost_gold" from 0 at 14:25
-  1 value "gold" from 0 at 15:15
-  2 value "outcomes"."pay_toll"."cost_gold" from 0 at 15:23
-  3 use "apply" from 0, 1 arguments at 17:9
-  4 item "pay_toll" from 0, argument 0 at 17:15
-  5 value "outcomes"."wade_across"."cost_hp" from 0 at 19:44
-  6 use "apply" from 0, 1 arguments at 20:9
-  7 item "wade_across" from 0, argument 0 at 20:15
-  8 use "apply" from 2, 1 arguments at 32:9
-  9 item "take_coin" from 2, argument 0 at 32:15
-  10 speaker "cartographer" from 4 at 44:5
-  11 use "apply" from 4, 1 arguments at 47:9
-  12 item "offer_card" from 4, argument 0 at 47:15
-  13 value "outcomes"."rest_by_fire"."gain_hp" from 6 at 59:34
-  14 use "apply" from 6, 1 arguments at 60:9
-  15 item "rest_by_fire" from 6, argument 0 at 60:15
+  0 value "outcomes"."pay_toll"."cost_gold" from 0 at 13:29
+  1 value "gold" from 0 at 14:19
+  2 value "outcomes"."pay_toll"."cost_gold" from 0 at 14:27
+  3 use "apply" from 0, 1 arguments at 16:13
+  4 item "pay_toll" from 0, argument 0 at 16:19
+  5 value "outcomes"."wade_across"."cost_hp" from 0 at 18:48
+  6 use "apply" from 0, 1 arguments at 19:13
+  7 item "wade_across" from 0, argument 0 at 19:19
+  8 use "apply" from 2, 1 arguments at 29:13
+  9 item "take_coin" from 2, argument 0 at 29:19
+  10 speaker "cartographer" from 4 at 39:9
+  11 use "apply" from 4, 1 arguments at 42:13
+  12 item "offer_card" from 4, argument 0 at 42:19
+  13 value "outcomes"."rest_by_fire"."gain_hp" from 6 at 52:38
+  14 use "apply" from 6, 1 arguments at 53:13
+  15 item "rest_by_fire" from 6, argument 0 at 53:19
 variables 0
 enums 0
 items 0
@@ -143,14 +143,14 @@ cues 4
   2 decl 5 "stranger" conditions 0+0 offers 4+2 rows code 17+2
   3 decl 7 "fire" conditions 0+0 offers 6+2 rows code 23+1
 options 8
-  0 unnamed at 14:5 title refusal conditions 0+1 title message 1 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 6+1 rows code 7+3
-  1 unnamed at 19:5 title conditions 0+0 title message 4 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 10+3
-  2 unnamed at 31:5 title conditions 0+0 title message 7 source "? Take the coin" rows code 14+3
-  3 unnamed at 34:5 title conditions 0+0 title message 9 source "? Leave it"
-  4 unnamed at 46:5 title conditions 0+0 title message 12 source "? Let her take one card" rows code 19+3
-  5 unnamed at 49:5 title conditions 0+0 title message 14 source "? Keep your deck closed"
-  6 unnamed at 59:5 title conditions 0+0 title message 16 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 24+2
-  7 unnamed at 61:5 title conditions 0+0 title message 17 source "? Walk on"
+  0 unnamed at 13:9 title refusal conditions 0+1 title message 1 source "? Pay the toll ({outcomes.pay_toll.cost_gold} gold)" refusal code 6+1 rows code 7+3
+  1 unnamed at 18:9 title conditions 0+0 title message 4 source "? Climb down and wade across (lose {outcomes.wade_across.cost_hp} HP)" rows code 10+3
+  2 unnamed at 28:9 title conditions 0+0 title message 7 source "? Take the coin" rows code 14+3
+  3 unnamed at 31:9 title conditions 0+0 title message 9 source "? Leave it"
+  4 unnamed at 41:9 title conditions 0+0 title message 12 source "? Let her take one card" rows code 19+3
+  5 unnamed at 44:9 title conditions 0+0 title message 14 source "? Keep your deck closed"
+  6 unnamed at 52:9 title conditions 0+0 title message 16 source "? Rest by the fire (heal {outcomes.rest_by_fire.gain_hp} HP)" rows code 24+2
+  7 unnamed at 54:9 title conditions 0+0 title message 17 source "? Walk on"
 asks 0
 offers 8
   0 option 0
@@ -162,7 +162,7 @@ offers 8
   6 option 6
   7 option 7
 conditions 1
-  0 wants at 15:9 expression code 3+3
+  0 wants at 14:13 expression code 3+3
 areas 4
   0 decl 0 "toll_bridge" event variables 0+0 cues 0+1
   1 decl 2 "drowned_shrine" event variables 0+0 cues 1+1
@@ -175,24 +175,24 @@ answer areas 0
 story tags 0
 story notes 0
 messages 18
-  0 text at 12:5 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  1 title at 14:8 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  2 text at 16:15 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  3 text at 18:9 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  4 title at 19:8 pieces 7+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  5 text at 21:9 pieces 11+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
-  6 text at 29:5 pieces 12+1 tags 0+0 notes 0+0 owner decl 3 "altar"
-  7 title at 31:8 pieces 13+1 tags 0+0 notes 0+0 owner decl 3 "altar"
-  8 text at 33:9 pieces 14+1 tags 0+0 notes 0+0 owner decl 3 "altar"
-  9 title at 34:8 pieces 15+1 tags 0+0 notes 0+0 owner decl 3 "altar"
-  10 text at 43:5 pieces 16+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
-  11 text at 44:31 speaker 10 tone "intrigued" pieces 17+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
-  12 title at 46:8 pieces 18+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
-  13 text at 48:9 pieces 19+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
-  14 title at 49:8 pieces 20+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
-  15 text at 57:5 pieces 21+1 tags 0+0 notes 0+0 owner decl 7 "fire"
-  16 title at 59:8 pieces 22+4 tags 0+0 notes 0+0 owner decl 7 "fire"
-  17 title at 61:8 pieces 26+1 tags 0+0 notes 0+0 owner decl 7 "fire"
+  0 text at 11:9 pieces 0+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  1 title at 13:12 pieces 1+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  2 text at 15:19 pieces 5+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  3 text at 17:13 pieces 6+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  4 title at 18:12 pieces 7+4 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  5 text at 20:13 pieces 11+1 tags 0+0 notes 0+0 owner decl 1 "bridge"
+  6 text at 26:9 pieces 12+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  7 title at 28:12 pieces 13+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  8 text at 30:13 pieces 14+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  9 title at 31:12 pieces 15+1 tags 0+0 notes 0+0 owner decl 3 "altar"
+  10 text at 38:9 pieces 16+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  11 text at 39:35 speaker 10 tone "intrigued" pieces 17+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  12 title at 41:12 pieces 18+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  13 text at 43:13 pieces 19+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  14 title at 44:12 pieces 20+1 tags 0+0 notes 0+0 owner decl 5 "stranger"
+  15 text at 50:9 pieces 21+1 tags 0+0 notes 0+0 owner decl 7 "fire"
+  16 title at 52:12 pieces 22+4 tags 0+0 notes 0+0 owner decl 7 "fire"
+  17 title at 54:12 pieces 26+1 tags 0+0 notes 0+0 owner decl 7 "fire"
 message pieces 27
   0 text "A rope bridge sways over the gorge. An old woman sits by the first post, holding out a bowl."
   1 text "Pay the toll ("

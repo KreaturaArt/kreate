@@ -464,17 +464,15 @@ type. That error is the writer's to-do.
 
 ```krt
 area moth_glade @event
+    cue glade
+        | Moths circle a lantern hung from a dead branch. One of them glows.
 
-cue glade
-    | Moths circle a lantern hung from a dead branch. One of them glows.
-
-    do ? Take the lantern down
-        apply(.take_lantern_moth)
-        | The glowing moth settles on your deck.
-        | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
-    do ? Leave it burning
-end cue
-
+        do ? Take the lantern down
+            apply(.take_lantern_moth)
+            | The glowing moth settles on your deck.
+            | You hold {card_count(.lantern_moth, deck_count(.lantern_moth))} now. {if deck_count(.lantern_moth) > 2: They hum to each other.}
+        do ? Leave it burning
+    end cue
 end area
 ```
 

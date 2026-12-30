@@ -1,151 +1,151 @@
-arrive.docking · text 1 of 7 · 560e68fd at 01_last_ferry.krt:201:5
+arrive.docking · text 1 of 7 · 560e68fd at 01_last_ferry.krt:190:9
     The engines dropped to a murmur. \
     the cue plays once a visit
-arrive.docking · text 2 of 7 · 355c31c1 at 01_last_ferry.krt:202:52
+arrive.docking · text 2 of 7 · 355c31c1 at 01_last_ferry.krt:191:56
     I had watched the whole crossing.
     if clerk.ticket and @times(boarding.rail) > 2
     the cue plays once a visit
-arrive.docking · text 3 of 7 · 36599bf0 at 01_last_ferry.krt:203:11
+arrive.docking · text 3 of 7 · 36599bf0 at 01_last_ferry.krt:192:15
     I had missed most of the crossing.
     unless clerk.ticket and @times(boarding.rail) > 2
     the cue plays once a visit
-arrive.docking · text 4 of 7 · 7dd1ea4a at 01_last_ferry.krt:204:5
+arrive.docking · text 4 of 7 · 7dd1ea4a at 01_last_ferry.krt:193:9
     The ferry bumped against the island pier.
     the cue plays once a visit
-arrive.docking · title 5 of 7 · e5619c8b at 01_last_ferry.krt:208:8
+arrive.docking · title 5 of 7 · e5619c8b at 01_last_ferry.krt:197:12
     Step ashore
     the cue plays once a visit
-arrive.docking · title 6 of 7 · 16359279 at 01_last_ferry.krt:211:8
+arrive.docking · title 6 of 7 · 16359279 at 01_last_ferry.krt:200:12
     Stay on board
     the cue plays once a visit
-arrive.docking · text 7 of 7 · 394a3c8b at 01_last_ferry.krt:212:9
+arrive.docking · text 7 of 7 · 394a3c8b at 01_last_ferry.krt:201:13
     The crew didn't ask. Nobody ever did.
     the cue plays once a visit
-below.cabin · text 1 of 4 · b5199aaf at 01_last_ferry.krt:181:5
+below.cabin · text 1 of 4 · b5199aaf at 01_last_ferry.krt:172:9
     The cabin smelled of diesel and wet wool. A few passengers dozed.
     the cue plays once a visit
-below.cabin · title 2 of 4 · 537b001b at 01_last_ferry.krt:183:8
+below.cabin · title 2 of 4 · 537b001b at 01_last_ferry.krt:174:12
     Sit down
     the cue plays once a visit
-below.cabin · text 3 of 4 · 65281ff7 at 01_last_ferry.krt:184:9
+below.cabin · text 3 of 4 · 65281ff7 at 01_last_ferry.krt:175:13
     I sat, and must have slept.
     the cue plays once a visit
-below.cabin · title 4 of 4 · f98c24f4 at 01_last_ferry.krt:190:13
+below.cabin · title 4 of 4 · f98c24f4 at 01_last_ferry.krt:181:17
     Go back up
     the cue plays once a visit
-boarding.gangway · text 1 of 2 · 0baeb9c8 at 01_last_ferry.krt:152:5
+boarding.gangway · text 1 of 2 · 0baeb9c8 at 01_last_ferry.krt:145:9
     {if harbour.wander: I had seen enough of the pier. / I hadn't even looked around.} The gangway {@cycle: creaked / groaned} under my feet.
     the cue plays once
-boarding.gangway · text 2 of 2 · 6e33dad6 at 01_last_ferry.krt:153:5
+boarding.gangway · text 2 of 2 · 6e33dad6 at 01_last_ferry.krt:146:9
     {if pier.gulls: Behind me, the gulls lifted off all at once.}
     the cue plays once
-boarding.rail · title 1 of 5 · 1ad4546b at 01_last_ferry.krt:161:13
+boarding.rail · title 1 of 5 · 1ad4546b at 01_last_ferry.krt:154:17
     Stand at the rail
     the cue plays once a visit
-boarding.rail · text 2 of 5 · 714957b2 at 01_last_ferry.krt:162:9
+boarding.rail · text 2 of 5 · 714957b2 at 01_last_ferry.krt:155:13
     {@once: The mainland shrank to a line of lights. / The lights were gone now.}
     the cue plays once a visit
-boarding.rail · title 3 of 5 · 687a10af at 01_last_ferry.krt:166:8
+boarding.rail · title 3 of 5 · 687a10af at 01_last_ferry.krt:159:12
     Go below
     the cue plays once a visit
-boarding.rail · title 4 of 5 · 4707e9fe at 01_last_ferry.krt:169:8
+boarding.rail · title 4 of 5 · 4707e9fe at 01_last_ferry.krt:162:12
     Watch the island come closer
     needs @times(rail) > 1
     the cue plays once a visit
-boarding.rail · text 5 of 5 · 1c64f8ac at 01_last_ferry.krt:171:9
+boarding.rail · text 5 of 5 · 1c64f8ac at 01_last_ferry.krt:164:13
     A lighthouse turned slowly in the dark ahead.
     needs @times(rail) > 1
     the cue plays once a visit
-clerk.counter · text 1 of 10 · fb28cc41 at 01_last_ferry.krt:105:5
+clerk.counter · text 1 of 10 · fb28cc41 at 01_last_ferry.krt:100:9
     'One crossing?' she said, not quite a question.
     the cue plays again and again
-clerk.counter · title 2 of 10 · 37907acc at 01_last_ferry.krt:119:17
+clerk.counter · title 2 of 10 · 37907acc at 01_last_ferry.krt:114:21
     'No.' \
     the cue plays again and again
-clerk.counter · text 3 of 10 · da56bd92 at 01_last_ferry.krt:120:17
+clerk.counter · text 3 of 10 · da56bd92 at 01_last_ferry.krt:115:21
     I didn't explain.
     the cue plays again and again
-clerk.counter · text 4 of 10 · c15ea23a at 01_last_ferry.krt:123:17
+clerk.counter · text 4 of 10 · c15ea23a at 01_last_ferry.krt:118:21
     She raised an eyebrow, \
     the cue plays again and again
-clerk.counter · title 5 of 10 · 76ac0e74 at 01_last_ferry.krt:125:17
+clerk.counter · title 5 of 10 · 76ac0e74 at 01_last_ferry.krt:120:21
     'I don't know yet.'
     the cue plays again and again
-clerk.counter · text 6 of 10 · 87269e4a at 01_last_ferry.krt:126:17
+clerk.counter · text 6 of 10 · 87269e4a at 01_last_ferry.krt:121:21
     'Nobody does,' she said, and \
     the cue plays again and again
-clerk.counter · title 7 of 10 · eddc879b at 01_last_ferry.krt:133:14
+clerk.counter · title 7 of 10 · eddc879b at 01_last_ferry.krt:128:18
     'Is it always this empty?'
     the cue plays again and again
-clerk.counter · text 8 of 10 · 946feccb at 01_last_ferry.krt:134:9
+clerk.counter · text 8 of 10 · 946feccb at 01_last_ferry.krt:129:13
     'Only in winter. And autumn. And most of spring.'
     the cue plays again and again
-clerk.counter · title 9 of 10 · dac99a82 at 01_last_ferry.krt:136:14
+clerk.counter · title 9 of 10 · dac99a82 at 01_last_ferry.krt:131:18
     'The gulls seem restless.'
     needs harbour.wander
     the cue plays again and again
-clerk.counter · text 10 of 10 · 09c30cc4 at 01_last_ferry.krt:138:9
+clerk.counter · text 10 of 10 · 09c30cc4 at 01_last_ferry.krt:133:13
     'They always are,' she said, 'before the last boat.'
     needs harbour.wander
     the cue plays again and again
-clerk.ticket · title 1 of 5 · a060ca38 at 01_last_ferry.krt:109:15
+clerk.ticket · title 1 of 5 · a060ca38 at 01_last_ferry.krt:104:19
     'One ticket.'
     the cue plays again and again
-clerk.ticket · text 2 of 5 · 82a4152b at 01_last_ferry.krt:110:9
+clerk.ticket · text 2 of 5 · 82a4152b at 01_last_ferry.krt:105:13
     'One ticket,' I said, 'to the island.'
     the cue plays again and again
-clerk.ticket · text 3 of 5 · 6dc2505f at 01_last_ferry.krt:111:9
+clerk.ticket · text 3 of 5 · 6dc2505f at 01_last_ferry.krt:106:13
     'Return?'
     the cue plays again and again
-clerk.ticket · text 4 of 5 · 1ef75685 at 01_last_ferry.krt:128:9
+clerk.ticket · text 4 of 5 · 1ef75685 at 01_last_ferry.krt:123:13
     slid a paper ticket under the glass.
     the cue plays again and again
-clerk.ticket · text 5 of 5 · 3f254a31 at 01_last_ferry.krt:129:9
+clerk.ticket · text 5 of 5 · 3f254a31 at 01_last_ferry.krt:124:13
     The ticket was still warm from the printer.
     the cue plays again and again
-harbour.booth · text 1 of 5 · 18d14752 at 01_last_ferry.krt:51:5
+harbour.booth · text 1 of 5 · 18d14752 at 01_last_ferry.krt:50:9
     A clerk sat behind the glass of the ticket booth{if @times(booth) > 1: , still}.
     the cue plays again and again
-harbour.booth · title 2 of 5 · 104114f4 at 01_last_ferry.krt:53:8
+harbour.booth · title 2 of 5 · 104114f4 at 01_last_ferry.krt:52:12
     Knock on the glass
     the cue plays again and again
-harbour.booth · text 3 of 5 · 369430fe at 01_last_ferry.krt:54:9
+harbour.booth · text 3 of 5 · 369430fe at 01_last_ferry.krt:53:13
     I knocked. The clerk looked up from {if @times(booth) > 1: the same / a} crossword.
     the cue plays again and again
-harbour.booth · title 4 of 5 · 1683ee7a at 01_last_ferry.krt:66:13
+harbour.booth · title 4 of 5 · 1683ee7a at 01_last_ferry.krt:65:17
     Ask the clerk about the gulls
     needs pier.gulls
     the cue plays again and again
-harbour.booth · text 5 of 5 · c5a0be58 at 01_last_ferry.krt:68:9
+harbour.booth · text 5 of 5 · c5a0be58 at 01_last_ferry.krt:67:13
     'They know when the boat leaves,' she said. 'Better than the timetable does.'
     needs pier.gulls
     the cue plays again and again
-harbour.dusk · text 1 of 2 · a1bf2e55 at 01_last_ferry.krt:42:5
+harbour.dusk · text 1 of 2 · a1bf2e55 at 01_last_ferry.krt:41:9
     The wind came off the water in long, cold breaths.
     the cue plays once
-harbour.dusk · text 2 of 2 · ae3db83c at 01_last_ferry.krt:44:5
+harbour.dusk · text 2 of 2 · ae3db83c at 01_last_ferry.krt:43:9
     The last ferry of the day rocked at the end of the pier, {@shuffle: lamps swinging / horn sighing / ropes creaking}.
     the cue plays once
-harbour.wander · title 1 of 1 · b5bb38ce at 01_last_ferry.krt:60:20
+harbour.wander · title 1 of 1 · b5bb38ce at 01_last_ferry.krt:59:24
     Walk along the pier first
     the cue plays again and again
-pier.gulls · title 1 of 2 · 5d76984c at 01_last_ferry.krt:86:19
+pier.gulls · title 1 of 2 · 5d76984c at 01_last_ferry.krt:83:23
     Watch the gulls
     the cue plays once a visit
-pier.gulls · text 2 of 2 · 7344e83c at 01_last_ferry.krt:87:9
+pier.gulls · text 2 of 2 · 7344e83c at 01_last_ferry.krt:84:13
     Three gulls stood in a row, facing the boat.
     the cue plays once a visit
-pier.look · title 1 of 3 · 19e1dfc3 at 01_last_ferry.krt:89:14
+pier.look · title 1 of 3 · 19e1dfc3 at 01_last_ferry.krt:86:18
     Listen to the sea
     needs @times(look) < 4
     the cue plays once a visit
-pier.look · text 2 of 3 · b2067f18 at 01_last_ferry.krt:91:9
+pier.look · text 2 of 3 · b2067f18 at 01_last_ferry.krt:88:13
     {@stopping: The water slapped the pilings. / Slap. Slap. / The rhythm never changed.}
     needs @times(look) < 4
     the cue plays once a visit
-pier.look · text 3 of 3 · ff1b96b6 at 01_last_ferry.krt:95:9
+pier.look · text 3 of 3 · ff1b96b6 at 01_last_ferry.krt:92:13
     There was nothing more to see out here.
     the cue plays once a visit
-pier.walk · text 1 of 1 · 3843c5a5 at 01_last_ferry.krt:81:5
+pier.walk · text 1 of 1 · 3843c5a5 at 01_last_ferry.krt:78:9
     The planks were slick. Somewhere below, the sea talked to itself.
     the cue plays once a visit
