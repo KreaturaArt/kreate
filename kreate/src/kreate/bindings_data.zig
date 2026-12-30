@@ -197,3 +197,26 @@ pub fn text_of(
     }
     return @field(@field(root, name), field);
 }
+
+/// The translation of that text in the language of `env`, whose story is `linked`, or null
+/// for one that has none, or is none: a field that is null.
+pub fn translation_of(
+    comptime file: File,
+    env: *const compiler.story_starting.Env,
+    linked: *const Linked,
+    key: []const u8,
+    comptime field: []const u8,
+) ?[]const u8 {
+    if (env.pack == null) return null;
+    // `init` found the file.
+    const index = find_file(linked, file.path).?;
+    const document = &env.documents.reads[index].?.document;
+    const story_paths = compiler.story_paths;
+    const entry = if (comptime is_keyed(file.type))
+        story_paths.entry_value(document, Document.root, key)
+    else
+        story_paths.field_value(document, Document.root, key);
+    const node = story_paths.field_value(document, entry, field);
+    if (node == kreate_data.document.none) return null;
+    return env.text_translation(index, node);
+}

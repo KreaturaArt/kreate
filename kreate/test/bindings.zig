@@ -14,6 +14,7 @@ const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 test {
     _ = @import("parity.zig");
     _ = @import("road_core.zig");
+    _ = @import("languages.zig");
 }
 
 const samples = .{

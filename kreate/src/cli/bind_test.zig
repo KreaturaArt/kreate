@@ -118,6 +118,11 @@ const expected =
     \\    fed,
     \\};
     \\
+    \\/// The story's languages, the one it is written in first, for `Bound.set_language`.
+    \\pub const Language = enum {
+    \\    en,
+    \\};
+    \\
     \\/// The story's levels, for `Bound.set_level`.
     \\pub const Level = enum {
     \\    fair,
@@ -216,6 +221,7 @@ const expected =
     \\    .area = Area,
     \\    .area_settings = AreaSettings,
     \\    .event = HappenEvent,
+    \\    .language = Language,
     \\    .enums = &.{
     \\        .{ .name = "Animal", .type = Animal },
     \\        .{ .name = "Spice", .type = Spice },

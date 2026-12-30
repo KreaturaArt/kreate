@@ -7,6 +7,7 @@
 //! - `Character`, `Prop` and `Actor`, either of the two, an item per path;
 //! - `Area`, an item per path, and `AreaSettings`, its payload the area's variables;
 //! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
+//! - `Language`, the codes of the manifest, and `packs`, the bytes of each one's pack;
 //! - `DataFile` and `data`, each data file with its schema's types (bind_data.zig);
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
 //!
@@ -35,9 +36,9 @@ const none = std.math.maxInt(u32);
 
 /// The names the written file takes for itself: no story enum may have one.
 const taken = [_][]const u8{
-    "std",      "kreate", "names",        "story", "Level",     "HappenEvent",
-    "DataFile", "data",   "Bound",        "image", "Character", "Prop",
-    "Actor",    "Area",   "AreaSettings",
+    "std",      "kreate", "names",        "story",    "Level",     "HappenEvent",
+    "DataFile", "data",   "Bound",        "image",    "Character", "Prop",
+    "Actor",    "Area",   "AreaSettings", "Language", "packs",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
@@ -161,6 +162,7 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\
     );
     try write_enums(binding);
+    try write_languages(binding);
     try write_levels(binding);
     try write_actors(binding);
     try write_areas(binding);
@@ -186,8 +188,10 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\    .area = Area,
         \\    .area_settings = AreaSettings,
         \\    .event = HappenEvent,
+        \\    .language = Language,
         \\
     );
+    if (binding.linked.languages.len > 1) try writer.writeAll("    .packs = packs,\n");
     if (binding.strict) try writer.writeAll("    .strict = true,\n");
     try write_enum_names(binding);
     try write_functions(binding);
@@ -227,6 +231,33 @@ fn write_enums(binding: *Binding) Writer.Error!void {
         }
         try writer.writeAll("};\n\n");
     }
+}
+
+/// The languages by their codes, the source language first, and the bytes of the others' packs
+/// where `kreate.addStory` puts what `kreate build` writes.
+fn write_languages(binding: *Binding) Writer.Error!void {
+    const writer = binding.writer;
+    const languages = binding.linked.languages;
+    try writer.writeAll("/// The story's languages, the one it is written in first, for " ++
+        "`Bound.set_language`.\npub const Language = enum {\n");
+    for (languages) |*language| try writer.print("    {f},\n", .{fmt_code(language)});
+    if (languages.len == 0) {
+        try writer.print("    {s},\n", .{kreate.languages.source_code(binding.linked)});
+    }
+    try writer.writeAll("};\n\n");
+    if (languages.len < 2) return;
+    try writer.writeAll("/// The language packs, as `kreate.addStory` embeds them.\n" ++
+        "pub const packs = struct {\n");
+    for (languages[1..]) |*language| {
+        try writer.print("    pub const {f} = @embedFile(\"packs/story.{s}.kreate\");\n", .{
+            fmt_code(language), language.text(),
+        });
+    }
+    try writer.writeAll("};\n\n");
+}
+
+fn fmt_code(language: *const @import("core").languages.Code) std.zig.FormatId {
+    return std.zig.fmtId(language.text());
 }
 
 /// The root's folders: the levels a host names (§8.9.1).

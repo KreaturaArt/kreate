@@ -2317,6 +2317,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    type Zig can't hold (the items of several enums, a data value) has no field. A linked story
    that lacks an area the bindings name is refused; one that has more is taken, so a writer may add
    an area to a running dev build (rule 7).
+   `Language` is an enum of the manifest's codes, the source language first (`.de`, `.de_AT`), or
+   of `en` alone. `story.set_language(.de)` loads that language's pack and prints in it (§10.5),
+   `story.language()` gives the current one, and `story.text` reads in it, while `story.data` has
+   the source's texts. The packs are embedded beside the linked story (§11.4.2); the memory of the
+   `Bound` has room for the largest, as one is loaded at a time.
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
    schema nests them: `int` an `i32`, `float` an `f32`, `?T` an optional, `[]T` a slice, a
    map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
@@ -2378,8 +2383,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    the first arena only after the swap; a failed link or a failed reload keeps the old story
    running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
    after the step that follows `resume`. The loaded level stays, by its name. A language pack belongs
-   to the old story, so it goes, reported (`dropped_language`), and the host sets the new one's. A core with
-   bindings (rule 3) is refused a story whose enums, levels, actors, externs or data types aren't
+   to the old story, so it goes, reported (`dropped_language`), and the host sets the new one's.
+   A core with bindings gives the new packs with the new story (`reload_with`, and `init_with` for
+   the first one), and goes on in its language. It
+   is refused a story whose enums, levels, actors, externs, languages or data types aren't
    those it was built with, or that lacks one of its areas, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is
    offered anew. A dev build links the story itself: `kreate.link(files, buffers)` imports
@@ -2464,7 +2471,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
    `kreate build` and `kreate bind --zig` into the build cache, both strict if it is, and gives the
    core a module with the linked story and the bindings, and runs again when a file of the story folder
-   changes, comes or goes. The module is the bindings' file: `story.image()` is the embedded
+   changes, comes or goes, a catalog (`l10n/de.po`) among them. The module is the bindings' file:
+   `story.packs` has the embedded language packs, which `set_language` of the bindings loads (§11.3.3),
+   and `story.image()` is the embedded
    story, for `kreate.load_trusted`, and `story.kreate` is kreate. The bindings are never checked in, so they can't
    go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
    files (§11.3.7), so a release build that embeds it plays as a dev build that links at run

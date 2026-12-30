@@ -16,6 +16,8 @@ const compiler = @import("compiler");
 const kreate_data = @import("kreate_data");
 const story_module = @import("story.zig");
 const bindings_data = @import("bindings_data.zig");
+const bindings_languages = @import("bindings_languages.zig");
+const languages = @import("languages.zig");
 const reloads = @import("reloads.zig");
 const state_module = @import("state.zig");
 const replacements = @import("replacements.zig");
@@ -26,6 +28,7 @@ const Heap = values.Heap;
 const Carver = compiler.memory_carver.Carver;
 const Linked = compiler.story_linked.Linked;
 const VariableKind = compiler.story_linked.VariableKind;
+const Pack = compiler.pack_image.Pack;
 const Path = compiler.story_state_keys.Path;
 const Story = story_module.Story;
 const EventSetting = story_module.EventSetting;
@@ -66,13 +69,18 @@ pub const Names = struct {
     /// An `enum` of the data files' paths, in `data`'s order.
     data_file: type,
     data: []const DataFile,
+    /// An `enum` of the languages' codes, the source language first.
+    language: type = enum { en },
+    /// The bytes of each other language's pack, a declaration by its code. One that has none
+    /// is only there if a dev build gives its pack.
+    packs: type = struct {},
     /// A `Host` declares every extern: for a release build (§11.3.3).
     strict: bool = false,
 };
 
 pub const Error = story_module.Error || error{
     /// The linked story isn't the one the bindings were written from: its enums, levels,
-    /// actors or externs differ, or the types of its data, or an area they name is gone.
+    /// actors, externs or languages differ, or the types of its data, or an area they name is gone.
     /// Write the bindings again and rebuild.
     BindingsDiffer,
 };
@@ -97,6 +105,7 @@ const Shapes = struct {
     areas: []const [:0]const u8,
     functions: []const ExternShape,
     routines: []const ExternShape,
+    languages: []const [:0]const u8,
 
     fn of(comptime names: Names) Shapes {
         comptime {
@@ -131,6 +140,7 @@ const Shapes = struct {
                 .areas = std.meta.fieldNames(names.area),
                 .functions = &functions_kept,
                 .routines = &routines_kept,
+                .languages = std.meta.fieldNames(names.language),
             };
         }
     }
@@ -183,6 +193,9 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         const Character = @FieldType(Actor, "character");
         const Prop = @FieldType(Actor, "prop");
         const Area = names.area;
+        pub const Language = names.language;
+        /// The bytes of each language's pack, or null for one that isn't there.
+        pub const Packs = bindings_languages.Packs(Language);
 
         /// Every call the bindings don't type: `step`, `pick`, `resume`, saves and loads. A
         /// data file is replaced with `set_data` below, never the story's own: that one
@@ -197,6 +210,12 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// why `set_data` refused a document.
         diagnostic: kreate_data.Diagnostic,
         records: Records,
+        /// The packs' bytes, which stay as long as the story may switch to them.
+        packs: Packs,
+        /// The pack of the language the story prints in, if it isn't the source's, in
+        /// `pack_memory`, which holds one at a time.
+        pack: Pack,
+        pack_memory: []align(story_module.alignment_max) u8,
 
         /// Where the linked story's tables hold what the bindings name, in their order.
         const Records = struct {
@@ -211,15 +230,26 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             }
         };
 
-        /// The bytes of memory `init` needs for `linked`: the story's, and what its data's
-        /// strings and lists take.
-        // lint: allow recursion: it calls `Story.memory_bytes`, not itself.
+        /// The bytes of memory `init` needs for `linked`: the story's, what its data's
+        /// strings and lists take, and room for the largest of the language packs.
         pub fn memory_bytes(linked: *const Linked) error{BindingsDiffer}!u64 {
+            return memory_bytes_with(linked, embedded_packs());
+        }
+
+        /// `memory_bytes` for `init_with`.
+        // lint: allow recursion: it calls `Story.memory_bytes`, not one of these.
+        pub fn memory_bytes_with(linked: *const Linked, packs: Packs) error{BindingsDiffer}!u64 {
             var carver: Carver = .counting_only;
             _ = carver.take_aligned_bytes(Story.memory_bytes(linked));
             var diagnostic: kreate_data.Diagnostic = .{};
             _ = try bindings_data.read(names, linked, &carver, &diagnostic);
+            _ = carver.take_aligned_bytes(bindings_languages.load_bytes_max(linked, &packs.values));
             return carver.used;
+        }
+
+        /// The packs that `kreate.addStory` embedded, of the linked story beside them.
+        pub fn embedded_packs() Packs {
+            return comptime bindings_languages.embedded(names);
         }
 
         /// Makes the story of `linked` in `memory`, `memory_bytes(linked)` long.
@@ -229,6 +259,20 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             linked: *const Linked,
             memory: []align(story_module.alignment_max) u8,
         ) Error!void {
+            return bound.init_with(context, linked, embedded_packs(), memory);
+        }
+
+        /// `init` for a dev build, which linked the story itself: `packs` are those it made of
+        /// the same files (`kreate.Packs`), and `memory` is `memory_bytes_with(linked, packs)`
+        /// long.
+        // lint: allow recursion: it calls `Story.init`, not one of these.
+        pub fn init_with(
+            bound: *Self,
+            context: Context,
+            linked: *const Linked,
+            packs: Packs,
+            memory: []align(story_module.alignment_max) u8,
+        ) Error!void {
             bound.context = context;
             bound.diagnostic = .{};
             try bound.records.locate(linked);
@@ -236,6 +280,9 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             const story_memory = carver.take_aligned_bytes(Story.memory_bytes(linked));
             bound.data_shipped = try bindings_data.read(names, linked, &carver, &bound.diagnostic);
             bound.data_values = bindings_data.pointers_to(names, bound.data_shipped);
+            bound.packs = packs;
+            bound.pack_memory =
+                carver.take_aligned_bytes(bindings_languages.load_bytes_max(linked, &packs.values));
             bound.story = try .init(linked, story_memory, .{
                 .context = bound,
                 .binds_function = binds_function,
@@ -248,10 +295,19 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         pub const ReloadError = Error || Story.ReloadError;
 
         /// The bytes of memory `reload` onto `linked` needs, from the state as it is now.
-        // lint: allow recursion: it calls the story's `reload_memory_bytes`, not itself.
         pub fn reload_memory_bytes(
             bound: *const Self,
             linked: *const Linked,
+        ) error{ BindingsDiffer, StepPending }!u64 {
+            return bound.reload_memory_bytes_with(linked, embedded_packs());
+        }
+
+        /// `reload_memory_bytes` for `reload_with`.
+        // lint: allow recursion: it calls the story's `reload_memory_bytes`, not one of these.
+        pub fn reload_memory_bytes_with(
+            bound: *const Self,
+            linked: *const Linked,
+            packs: Packs,
         ) error{ BindingsDiffer, StepPending }!u64 {
             var carver: Carver = .counting_only;
             _ = carver.take_aligned_bytes(try bound.story.reload_memory_bytes(linked));
@@ -269,6 +325,7 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                     );
                 }
             }
+            _ = carver.take_aligned_bytes(bindings_languages.load_bytes_max(linked, &packs.values));
             return carver.used;
         }
 
@@ -286,10 +343,23 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
         /// replacement that still fits does. A story these bindings weren't written from is
         /// refused, as in `init`: the core's enums and types are compiled in. On an error
         /// this story plays on as it was.
-        // lint: allow recursion: it calls the story's `reload`, not itself.
         pub fn reload(
             bound: *Self,
             linked: *const Linked,
+            memory: []align(story_module.alignment_max) u8,
+            dropped: []Story.Dropped,
+        ) ReloadError!Story.Reloaded {
+            return bound.reload_with(linked, embedded_packs(), memory, dropped);
+        }
+
+        /// `reload` with the packs of `linked`, `memory` being `reload_memory_bytes_with(linked,
+        /// packs)` long: the story goes on in its language. It is dropped, and reported, only
+        /// if `packs` has none of it that fits.
+        // lint: allow recursion: it calls the story's `reload`, not one of these.
+        pub fn reload_with(
+            bound: *Self,
+            linked: *const Linked,
+            packs: Packs,
             memory: []align(story_module.alignment_max) u8,
             dropped: []Story.Dropped,
         ) ReloadError!Story.Reloaded {
@@ -327,7 +397,73 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             bound.records = records;
             bound.data_shipped = shipped;
             bound.data_values = values_new;
-            return reloads.put(&bound.story, linked, &carried, &story_carver, dropped);
+            const own_language = bound.language();
+            var reloaded =
+                try reloads.put(&bound.story, linked, &carried, &story_carver, dropped);
+            // The old story read its pack until now.
+            bound.packs = packs;
+            bound.pack_memory =
+                carver.take_aligned_bytes(bindings_languages.load_bytes_max(linked, &packs.values));
+            if (reloaded.dropped_language) {
+                if (bound.set_language(own_language)) |_| {
+                    reloaded.dropped_language = false;
+                } else |_| assert(bound.language() == source_language);
+            }
+            return reloaded;
+        }
+
+        const source_language: Language = @fromBackingInt(0);
+
+        pub const LanguageError = languages.Error || compiler.pack_image.Fault || error{
+            /// No pack of the language was given (`init_with`, `reload_with`).
+            PackMissing,
+        };
+
+        /// Prints in `own_language` from now on (§10.5, §11.1.8), between steps or while the
+        /// story idles. A menu that waits is offered anew; no state changes. A pack that is
+        /// damaged leaves the story in the source language; another error, as it was.
+        // lint: allow recursion: it calls the story's `set_language`, not itself.
+        pub fn set_language(bound: *Self, own_language: Language) LanguageError!void {
+            const pack = try bound.load_pack(own_language);
+            return bound.story.set_language(pack);
+        }
+
+        /// The language the story prints in.
+        // lint: allow recursion: it calls the story's `language`, not itself.
+        pub fn language(bound: *const Self) Language {
+            const code = bound.story.language() orelse return source_language;
+            // `init` and `reload` checked the story's languages, and a pack is of one.
+            return std.meta.stringToEnum(Language, code).?;
+        }
+
+        /// The packs, for a console's `language` (`kreate.Console`, §11.3.8).
+        pub fn pack_source(bound: *Self) languages.PackSource {
+            return .{ .context = bound, .find_pack = find_pack };
+        }
+
+        fn find_pack(context: *anyopaque, code: []const u8) ?*const Pack {
+            const bound: *Self = @ptrCast(@alignCast(context));
+            const own_language = std.meta.stringToEnum(Language, code) orelse return null;
+            return bound.load_pack(own_language) catch null;
+        }
+
+        /// The pack of `own_language`, in the place of the one before, or null for the source
+        /// language, which has none.
+        fn load_pack(bound: *Self, own_language: Language) LanguageError!?*const Pack {
+            if (own_language == source_language) return null;
+            // The story reads the pack before until it is in the new one's language.
+            try languages.check_moment(&bound.story);
+            const bytes = bound.packs.get(own_language) orelse return error.PackMissing;
+            const pack_image = compiler.pack_image;
+            const linked = bound.story.linked;
+            const size: usize = @intCast(try pack_image.load_memory_bytes(linked, bytes));
+            assert(size <= bound.pack_memory.len);
+            bound.pack = pack_image.load(linked, bytes, bound.pack_memory[0..size]) catch |fault| {
+                if (fault == error.PackOfAnotherStory) return fault;
+                try bound.story.set_language(null);
+                return fault;
+            };
+            return &bound.pack;
         }
 
         pub const DataError = Error || Story.DataError;
@@ -496,7 +632,8 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
 
         /// The text `field` of the entry `key` of a data file, marked `kreate: text`:
         /// `text(.cards, .lantern_moth, .name)`. A keyed map's `key` may be any item of its
-        /// enum, a struct's is a literal.
+        /// enum, a struct's is a literal. It reads in the story's language, and stays until
+        /// that changes, or the data does; `data` has the texts of the source language.
         pub fn text(
             bound: *const Self,
             comptime file: names.data_file,
@@ -504,7 +641,11 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             comptime field: @EnumLiteral(),
         ) bindings_data.TextOf(names.data[@backingInt(file)], @tagName(field)) {
             const named = names.data[@backingInt(file)];
-            return bindings_data.text_of(named, bound.data(file), key, @tagName(field));
+            const env = bound.story.starting.printing();
+            const linked = bound.story.linked;
+            const name = @tagName(field);
+            return bindings_data.translation_of(named, &env, linked, @tagName(key), name) orelse
+                bindings_data.text_of(named, bound.data(file), key, name);
         }
 
         /// Sends `talk(actor)` (§8.7.1): the player interacts with a character or a prop,
@@ -888,6 +1029,7 @@ fn check_linked(
         routine_records[routines] = @intCast(record);
         routines += 1;
     }
+    try bindings_languages.check(linked, shapes.languages);
     if (functions != shapes.functions.len) return error.BindingsDiffer;
     if (routines != shapes.routines.len) return error.BindingsDiffer;
 }

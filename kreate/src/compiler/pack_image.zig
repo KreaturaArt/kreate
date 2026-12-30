@@ -335,7 +335,8 @@ fn check_counts(linked: *const Linked, layout: *const Layout) Fault!void {
 
 /// Loads a language pack of the story `linked`, read from anywhere, into `memory`,
 /// `load_memory_bytes(linked, bytes)` long. Everything is checked: bytes that aren't a pack of
-/// this story are a named fault. The pack borrows `linked` and `memory`, not `bytes`.
+/// this story are a named fault, and those of a pack of another story leave `memory` as it
+/// was. The pack borrows `linked` and `memory`, not `bytes`.
 pub fn load(
     linked: *const Linked,
     bytes: []const u8,
@@ -343,6 +344,10 @@ pub fn load(
 ) Fault!Pack {
     const layout = try layout_of(bytes);
     assert(memory.len >= try load_memory_bytes(linked, bytes));
+    var story: [1]u64 = undefined;
+    comptime assert(std.mem.eql(u8, names[0], "story"));
+    layout.copy_at(0, u64, &story);
+    if (story[0] != linked_image.hash_of(linked)) return error.PackOfAnotherStory;
     var carver: Carver = .init(memory);
     const buffers: Buffers = .carve(&carver, linked, &layout, pieces_max(linked, &layout));
     var parts: Parts = undefined;
@@ -351,7 +356,6 @@ pub fn load(
         layout.copy_at(position, ElementOf(name), buffer);
         @field(parts, name) = buffer;
     }
-    if (parts.story[0] != linked_image.hash_of(linked)) return error.PackOfAnotherStory;
     try check_languages(&parts);
     try check_strings(&parts);
     try check_lines(&parts);

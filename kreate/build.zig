@@ -133,13 +133,15 @@ pub const StoryOptions = struct {
     strict: bool = false,
 };
 
-/// The files of a story (spec §3.1): what a change of reruns the steps below.
-const story_extensions = [_][]const u8{ ".krt", ".ziggy", ".ziggy-schema" };
+/// The files of a story (spec §3.1) and its catalogs (§10.3): what a change of reruns the
+/// steps below.
+const story_extensions = [_][]const u8{ ".krt", ".ziggy", ".ziggy-schema", ".po" };
 
 /// For the build.zig of a Zig core that depends on kreate (spec §11.4.2): a module of the
-/// story at `options.root`, its bindings with the linked story embedded (`image()`). Both
-/// are written by this package's `kreate` into the build cache, and again when a file of the
-/// story changes, comes or goes. The core imports kreate through it (`story.kreate`), or as
+/// story at `options.root`, its bindings with the linked story embedded (`image()`), and its
+/// language packs (`packs`), which `Bound.set_language` switches to. All are written by this
+/// package's `kreate` into the build cache, and again when a file of the story changes, comes
+/// or goes. The core imports kreate through it (`story.kreate`), or as
 /// `b.dependency("kreate", .{}).module("kreate")`.
 pub fn addStory(b: *std.Build, options: StoryOptions) *std.Build.Module {
     return add_story_from(b, b.dependencyFromBuildZig(@This(), .{}), options);
@@ -165,7 +167,8 @@ fn copy_stories(b: *std.Build, folder: std.Build.LazyPath) std.Build.LazyPath {
     });
 }
 
-/// The linked story `kreate build` writes of `story`, a folder or a script in a copied folder.
+/// The linked story `kreate build` writes of `story`, a folder or a script in a copied folder,
+/// with its language packs beside it, `story.de.kreate`.
 fn link_story(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -193,11 +196,14 @@ fn add_story_module(
     if (strict) bind.addArg("--strict");
     bind.addDirectoryArg(story);
     bind.addArg("-o");
-    const module = b.createModule(.{ .root_source_file = bind.addOutputFileArg("story.zig") });
+    const linked = link_story(b, exe, story, strict);
+    // The bindings name the packs, by the manifest's languages, which nothing here knows.
+    const files = b.addWriteFiles();
+    const root = files.addCopyFile(bind.addOutputFileArg("story.zig"), "story.zig");
+    _ = files.addCopyDirectory(linked.dirname(), "packs", .{ .include_extensions = &.{".kreate"} });
+    const module = b.createModule(.{ .root_source_file = root });
     module.addImport("kreate", kreate);
-    module.addAnonymousImport("linked_story", .{
-        .root_source_file = link_story(b, exe, story, strict),
-    });
+    module.addAnonymousImport("linked_story", .{ .root_source_file = linked });
     return module;
 }
 
@@ -280,9 +286,15 @@ fn add_package_check(b: *std.Build) *std.Build.Step {
         }));
     }
     _ = work.addCopyDirectory(b.path("test/package"), "game", .{});
-    _ = work.addCopyDirectory(b.path("../samples/cardgame-workflow"), "game/story", .{
-        .include_extensions = &story_extensions,
-    });
+    const stories = [_][2][]const u8{
+        .{ "../samples/cardgame-workflow", "game/story" },
+        .{ "../samples/cabin", "game/cabin" },
+    };
+    for (stories) |story| {
+        _ = work.addCopyDirectory(b.path(story[0]), story[1], .{
+            .include_extensions = &story_extensions,
+        });
+    }
 
     const commands = [_][]const []const u8{
         &.{ "fetch", "--save=kreate", "../kreate" },

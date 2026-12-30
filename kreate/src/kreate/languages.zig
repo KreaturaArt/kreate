@@ -42,8 +42,7 @@ pub const PackSource = struct {
 /// Prints in the language of `pack`, or in the source's for null. A menu that waits is offered
 /// anew with its titles in it.
 pub fn set(story: *Story, pack: ?*const Pack) Error!void {
-    if (story.run.stepping) return error.EventInStep;
-    if (story.run.picked != none or story.run.resumed) return error.StepPending;
+    try check_moment(story);
     if (pack) |own| {
         const hash = compiler.linked_image.hash_of(story.linked);
         if (own.parts.story[0] != hash) return error.PackOfAnotherStory;
@@ -56,6 +55,12 @@ pub fn set(story: *Story, pack: ?*const Pack) Error!void {
 /// The code of the source language of `linked`: English for a story that names none.
 pub fn source_code(linked: *const compiler.story_linked.Linked) []const u8 {
     return if (linked.languages.len == 0) "en" else linked.languages[0].text();
+}
+
+/// Whether the story may change its language now.
+pub fn check_moment(story: *const Story) error{ EventInStep, StepPending }!void {
+    if (story.run.stepping) return error.EventInStep;
+    if (story.run.picked != none or story.run.resumed) return error.StepPending;
 }
 
 /// Whether the story `linked` is written in, or translated to, the language `code`.

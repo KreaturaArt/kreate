@@ -134,6 +134,9 @@ own imports `kreate_data` the same way. [kreate/test/package](kreate/test/packag
 smallest game, and [samples/cardgame-workflow](samples/cardgame-workflow/README.md) shows a whole
 one.
 
+A story that is translated plays in another language with `story.set_language(.de)`: `addStory`
+makes a pack of each `l10n/CODE.po` and embeds it (spec §10.5).
+
 A dev build links the story itself: `kreate.Watcher` hands it every save for a hot reload, and
 `kreate.Console` lets a writer type into the running game from a terminal, with
 `nc 127.0.0.1 PORT` (spec §11.3.7, §11.3.8).

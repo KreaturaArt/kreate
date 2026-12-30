@@ -9,6 +9,8 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const package = b.dependency("kreate", .{ .target = target, .optimize = optimize });
     const story = kreate.addStory(b, .{ .root = b.path("story"), .strict = true });
+    // Its externs aren't all bound, so it isn't strict; it is translated to German.
+    const cabin = kreate.addStory(b, .{ .root = b.path("cabin") });
     const core = b.addExecutable(.{
         .name = "game",
         .root_module = b.createModule(.{
@@ -17,6 +19,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
             .imports = &.{
                 .{ .name = "story", .module = story },
+                .{ .name = "cabin", .module = cabin },
                 .{ .name = "kreate", .module = package.module("kreate") },
                 .{ .name = "kreate_data", .module = package.module("kreate_data") },
             },

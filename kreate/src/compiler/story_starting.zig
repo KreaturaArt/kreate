@@ -417,6 +417,13 @@ pub const Env = struct {
         return heap.with_translation(text_found.text, added.text);
     }
 
+    /// The translation of the marked text at `node` of a data file, or null for one that
+    /// prints as the document has it. It stays as long as the pack does.
+    pub fn text_translation(env: *const Env, data_file: u32, node: u32) ?[]const u8 {
+        const found = env.data_translation(data_file, node) orelse return null;
+        return env.pack.?.form_of(found, 0);
+    }
+
     /// The translation of the marked data at `node`, for a line that is printed, or null. A
     /// replacement prints its own text (§3.6.9): the pack knows the shipped document.
     fn data_translation(env: *const Env, data_file: u32, node: u32) ?*const pack_image.DataText {
