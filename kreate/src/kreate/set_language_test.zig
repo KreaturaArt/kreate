@@ -519,6 +519,26 @@ const Switching = struct {
     }
 };
 
+test "§11.1.8: the direction is the language's, the source's or the pack's" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var fixture: Fixture = try .init_files(arena, &.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "story.ziggy", .bytes = ".languages = [\"en\", \"ar\"],\n" },
+        .{
+            .path = "story.ziggy-schema",
+            .bytes = compiler.story_templates.manifest.schema,
+        },
+    });
+    const pack = try arena.create(Pack);
+    pack.* = try fixture.load(try fixture.pack_bytes("ar"));
+    const story = try story_in(arena, &fixture, null);
+    try testing.expectEqual(.left_to_right, story.direction());
+    try story.set_language(pack);
+    try testing.expectEqual(.right_to_left, story.direction());
+}
+
 test "§11.1.8: a language isn't switched within a step" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

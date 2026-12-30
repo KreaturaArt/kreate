@@ -2203,9 +2203,10 @@ diagnostic can always quote it.
 8. **Language.** `set_language(pack)` between steps (§10.5), or without a pack for the source
    language; it is refused between a `pick` or `resume` and its step. In Zig the pack is loaded with
    `kreate.load_pack(linked, bytes, memory)`, `pack_memory_bytes(linked, bytes)` long, and stays the
-   host's to keep until the language changes; `story.language()` gives its code.
+   host's to keep until the language changes; `story.language()` gives its code, and `story.direction()` which way it is written.
 9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
-   idle, checked against its schema (§3.6.9), with optional catalogs for its text; it says
+   idle, checked against its schema (§3.6.9), with optional catalogs for its text (not built
+   yet, §20.58); it says
    whether the document was taken and, if not, where it fails and why, and it returns what it
    dropped (§3.6.9). `clear_data(path)` goes back to the shipped file, and returns the same. Both
    are refused between a `pick` or `resume` and its step. A menu that waits is collected again
@@ -2522,7 +2523,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
-   | `kreate preview` | §10.3.4 |
+   | `kreate preview` | §10.3.4, not built yet |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test`, `kreate lines --check` and `kreate import --check` as they are.

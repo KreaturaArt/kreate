@@ -7,11 +7,13 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const core_languages = @import("core").languages;
 const story_module = @import("story.zig");
 const loads = @import("loads.zig");
 const state_module = @import("state.zig");
 
 const Pack = compiler.pack_image.Pack;
+pub const Direction = core_languages.Direction;
 const Story = story_module.Story;
 const none = state_module.none;
 
@@ -76,4 +78,13 @@ pub fn code_of(story: *const Story) ?[]const u8 {
     const pack = story.starting.pack orelse return null;
     assert(pack.parts.languages.len > 0);
     return pack.parts.languages[0].text();
+}
+
+/// Which way the language the story prints in is written.
+pub fn direction_of(story: *const Story) Direction {
+    const code = code_of(story) orelse source_code(story.linked);
+    assert(code.len > 0);
+    // The link, and the load of an image or a pack, took only codes that are known.
+    const language = core_languages.Language.find(code) catch unreachable;
+    return language.direction();
 }

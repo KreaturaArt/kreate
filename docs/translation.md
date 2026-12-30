@@ -215,7 +215,7 @@ try game.story.set_language(.de); // between two steps; .en goes back
 
 A menu that waits is offered anew in the new language: draw it again. A language changes only what
 is printed. The story runs on the same way, with the same state hash, so saves and replays hold in
-every language.
+every language. `game.story.story.direction()` says which way the language is written.
 
 **The game's own strings** are data with marked fields, `ui.ziggy` say, and in the same catalogs:
 

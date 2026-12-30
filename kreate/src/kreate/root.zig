@@ -78,6 +78,8 @@ pub const reads = @import("reads.zig");
 pub const languages = @import("languages.zig");
 /// Where a story test or a console finds the pack of a language.
 pub const PackSource = languages.PackSource;
+/// Which way a language is written: `story.direction()`.
+pub const Direction = languages.Direction;
 /// Story tests (§11.2), read, checked and run a command at a time: `kreate test`'s and the
 /// console's.
 pub const krtest_read = @import("krtest_read.zig");

@@ -409,6 +409,11 @@ pub const Story = struct {
         return languages.code_of(story);
     }
 
+    /// Which way that language is written, for a game that lays the text out.
+    pub fn direction(story: *const Story) languages.Direction {
+        return languages.direction_of(story);
+    }
+
     /// Plays a step (§8.5): its printed lines are `run.output`'s until the next step.
     pub fn step(story: *Story) Error!Step {
         story.fault = null;
