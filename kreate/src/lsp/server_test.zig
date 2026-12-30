@@ -11,7 +11,9 @@ const initialized_utf16 =
 ++
     \\"textDocumentSync":{"openClose":true,"change":1},
 ++
-    \\"completionProvider":{"triggerCharacters":[".",":","="]},"hoverProvider":true,
+    \\"completionProvider":{"triggerCharacters":[".",":","=","@"],"resolveProvider":true},
+++
+    \\"hoverProvider":true,
 ++
     \\"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"kreate"}}}
 ++ "\n";

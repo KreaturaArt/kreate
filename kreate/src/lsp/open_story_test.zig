@@ -71,7 +71,7 @@ test "after a change to one file, the story is the one its files link to" {
         const is_script = std.mem.endsWith(u8, path, ".krt");
         open_nowhere(&story, &reserved, if (is_script) path else null);
         defer story.close();
-        try expect_link(arena, try story.relink(&budget.scratch, files), files);
+        try expect_link(arena, try story.relink(&budget.scratch, files, 1), files);
         const units_count = story.units.count();
         try testing.expect(units_count > 0);
         // Every file in its turn, and the links lie beside each other in the story's memory.
@@ -82,7 +82,7 @@ test "after a change to one file, the story is the one its files link to" {
             story.read_script(&budget.scratch, file.*, &sink);
             try testing.expectEqual(0, sink.total());
             const before = story.linked.?;
-            const link = try story.relink(&budget.scratch, files);
+            const link = try story.relink(&budget.scratch, files, 2);
             try testing.expect(link.start >= before.end or link.end <= before.start);
             try expect_link(arena, link, files);
             try testing.expectEqual(link, story.linked.?);
@@ -104,7 +104,7 @@ test "a story that doesn't link leaves the last one that did" {
         .{ .path = "story.krt", .bytes = "var a = 1\n" },
         .{ .path = "b/b.krt", .bytes = "var c = 1\n" },
     };
-    const linked = try story.relink(&budget.scratch, &good);
+    const linked = try story.relink(&budget.scratch, &good, 3);
     try expect_link(arena_state.allocator(), linked, &good);
     try testing.expectEqual(2, story.units.count());
     const cases = [_]Entry{
@@ -113,14 +113,14 @@ test "a story that doesn't link leaves the last one that did" {
         .{ .path = "story.krt", .bytes = "area a\ncue d\n| Hi.\ngo gone\nend cue\nend area\n" },
     };
     for (cases) |bad| {
-        const failed = try story.relink(&budget.scratch, &.{ bad, good[1] });
+        const failed = try story.relink(&budget.scratch, &.{ bad, good[1] }, 4);
         try testing.expect(!failed.worked());
         try testing.expect(failed.imported.sink.total() > 0);
         try testing.expectEqual(linked, story.linked.?);
         try expect_link(arena_state.allocator(), linked, &good);
     }
     // The unit of a file that is gone goes too.
-    const link = try story.relink(&budget.scratch, good[0..1]);
+    const link = try story.relink(&budget.scratch, good[0..1], 5);
     try testing.expect(link.worked());
     try testing.expectEqual(1, story.units.count());
 }
@@ -146,13 +146,13 @@ test "a story too big for two links keeps one, and too big for one isn't linked"
         story.read_script(&budget.scratch, file.*, &sink);
     }
     files[0] = .{ .path = "story.krt", .bytes = "var a = 1\n" };
-    const first = try story.relink(&budget.scratch, files[0..8]);
+    const first = try story.relink(&budget.scratch, files[0..8], 6);
     try testing.expect(first.worked());
-    const second = try story.relink(&budget.scratch, files[0..8]);
+    const second = try story.relink(&budget.scratch, files[0..8], 7);
     try testing.expect(second.worked());
     try testing.expectEqual(0, second.start);
     try testing.expectEqual(second, story.linked.?);
-    const result = story.relink(&budget.scratch, &files);
+    const result = story.relink(&budget.scratch, &files, 8);
     // The whole result would be printed by `expectError`.
     try testing.expect(std.meta.isError(result));
     try testing.expect(story.needed_bytes > 13 * 1024 * 1024);

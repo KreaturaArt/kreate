@@ -2683,7 +2683,9 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
    | | a document or schema | as `ziggy fmt` writes it (rule 6) |
    | completion | a document | its schema's fields and cases, from Ziggy's server (rule 6) |
-   | | a path in a script, after `.` | the names that may stand there |
+   | | a script | the keywords that may stand there (§15), and the names seen from there (§3.4) that fit its form (§3.3) or lead to one that does, as a folder does |
+   | | a path in a script, after `.` | the names that may stand there; an item's and data's fields |
+   | | a script, after `@` | the built-ins that may stand there |
    | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3) |
@@ -2696,7 +2698,12 @@ standard error. It knows a story as the linker knows it and reports what `kreate
    | code actions | a diagnostic with one fix | the fix: a name or marker that was nearly right, a cast entry or a tone that is missing |
    | | a note of the information list | the place to look at |
 
-   kreate's own completions, find references, rename, symbols and code actions aren't built yet.
+   Completion in a script goes by the text before the cursor, as it is, so a line that breaks
+   there or elsewhere has it too. It offers at most 256 names (§13.1): of more, those that match
+   what is typed. What a name means comes with the one that the editor shows.
+
+   The completions after a speaker's `(`, after `#`, in schemas, in data and in text templates,
+   find references, rename, symbols and code actions aren't built yet.
 8. **Rename** changes a declaration and every place that names it, in scripts and in data, in
    files that are open and files that aren't: renaming `.moth` renames the key `"moth"`. It is
    refused when the new name is a keyword or no identifier, when it is taken where the
@@ -2869,7 +2876,7 @@ error, at compile or link time where it can be known.
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
-| Language server (§11.5): open stories; a message; a hover's text; workspace symbols per search | 4; 8 MiB; 4 KiB; 256 |
+| Language server (§11.5): open stories; a message; a hover's text; names per completion; workspace symbols per search | 4; 8 MiB; 4 KiB; 256; 256 |
 
 ### 13.2 Compile and link errors
 

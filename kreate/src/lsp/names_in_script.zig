@@ -124,15 +124,7 @@ fn meaning_of_step(story: *const Story, unit_index: u32, local: u32, step: u32) 
     const linking = story.linking;
     const found = linking.resolved.resolution(unit_index, local);
     if (step >= found.names_taken) {
-        const paths: compiler.story_paths.Followed = .{
-            .imported = story.imported,
-            .tree = &linking.tree,
-            .resolved = &linking.resolved,
-            .facts = linking.facts,
-            .documents = &linking.documents,
-            .types = linking.types,
-            .sink = story.sink,
-        };
+        const paths = story.paths();
         return .{ .value = paths.cursor_after(unit_index, local, step + 1) orelse return null };
     }
     var target: Target = .{

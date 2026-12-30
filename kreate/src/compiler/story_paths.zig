@@ -79,6 +79,9 @@ const Context = struct {
     unit_index: u32,
     path: []const u8,
     reference: Reference = undefined,
+    /// Whether what doesn't step on is told: not while an editor's path is followed, which
+    /// has no unit and no reference.
+    is_quiet: bool = false,
 
     fn name(context: *const Context, position: u32) []const u8 {
         assert(position < context.reference.names_count);
@@ -94,14 +97,13 @@ const Context = struct {
     /// `'NAME'`, then `tail`.
     fn report(context: *Context, quoted: []const u8, prefix: []const u8, tail: []const u8) void {
         assert(tail.len > 0);
+        if (context.is_quiet) return;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         // A name, cut, and a few words fit.
         unit_names.write_quoted(&writer, prefix, quoted) catch unreachable;
         writer.writeAll(tail) catch unreachable;
-        const position = context.unit.position(context.reference.position);
-        const place: Place = .{ .line = position.line, .column = position.column };
-        context.sink.add(context.path, .data, place, writer.buffered());
+        context.add(writer.buffered());
     }
 
     /// `'x' is not a field of 'Card'` and the like: two names, then `tail`.
@@ -111,15 +113,21 @@ const Context = struct {
         middle: []const u8,
         second: []const u8,
     ) void {
+        if (context.is_quiet) return;
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         // Two names, cut, and a few words fit.
         unit_names.write_quoted(&writer, "", first) catch unreachable;
         writer.writeAll(middle) catch unreachable;
         unit_names.write_quoted(&writer, "", second) catch unreachable;
+        context.add(writer.buffered());
+    }
+
+    fn add(context: *Context, message: []const u8) void {
+        assert(!context.is_quiet and message.len > 0);
         const position = context.unit.position(context.reference.position);
         const place: Place = .{ .line = position.line, .column = position.column };
-        context.sink.add(context.path, .data, place, writer.buffered());
+        context.sink.add(context.path, .data, place, message);
     }
 };
 
@@ -202,7 +210,7 @@ pub fn check_variables(
             // An effect's target with fields is the form check's error.
             if (reference.form_of() != .value) continue;
             context.reference = reference;
-            const start = variable_start(&context, found, types[found.index]) orelse continue;
+            const start = variable_start_of(&context, found, types[found.index]) orelse continue;
             const end = follow(&context, start, found.names_taken) orelse continue;
             ends[resolved.unit_reference_starts[unit_index] + local] = .{
                 .data_file = end.data_file,
@@ -214,12 +222,15 @@ pub fn check_variables(
     }
 }
 
-/// Where a variable's path starts, by the variable's type: an item's entry, known by its
-/// enum alone, or a data value's type. Null after `'n' has no fields, so no 'x'`, or for a
-/// type the run must find out.
-fn variable_start(context: *Context, found: Resolution, the_type: story_types.Type) ?Cursor {
-    assert(found.names_taken < context.reference.names_count);
-    const variable_name = context.name(found.names_taken - 1);
+/// Where a path starts that steps from a variable to `next`, by the variable's type: an item's
+/// entry, known by its enum alone, or a data value's type. Null after `'n' has no fields, so
+/// no 'x'`, or for a type the run must find out.
+fn variable_start(
+    context: *Context,
+    variable_name: []const u8,
+    next: []const u8,
+    the_type: story_types.Type,
+) ?Cursor {
     switch (the_type.kind) {
         .set => {
             // A set of items of more than one enum: the run finds the item's.
@@ -240,7 +251,6 @@ fn variable_start(context: *Context, found: Resolution, the_type: story_types.Ty
             .name = variable_name,
         },
         .whole, .decimal, .truth, .text, .plural => {
-            const next = context.name(found.names_taken);
             context.report_two(variable_name, " has no fields, so no ", next);
             return null;
         },
@@ -248,30 +258,49 @@ fn variable_start(context: *Context, found: Resolution, the_type: story_types.Ty
     }
 }
 
+/// The same for the context's reference, which `found` takes some names of.
+fn variable_start_of(
+    context: *Context,
+    found: Resolution,
+    the_type: story_types.Type,
+) ?Cursor {
+    assert(found.names_taken < context.reference.names_count);
+    const name = context.name(found.names_taken - 1);
+    return variable_start(context, name, context.name(found.names_taken), the_type);
+}
+
 /// Where a path into data starts, if this one is one: a data file that read, an item with
 /// fields, or a typed parameter with fields.
 fn start_of(context: *Context, found: Resolution) ?Cursor {
-    const tree = context.tree;
-    const fields = found.names_taken < context.reference.names_count;
     switch (found.kind) {
-        .data_file => {
-            const read = context.documents.reads[found.index] orelse return null;
-            return .{
-                .data_file = found.index,
-                .type = read.schema.root_type,
-                .node = Document.root,
-                .marker = read.schema.root_marker,
-                .name = context.name(0),
-            };
+        .data_file => return document_start(context, found.index, context.name(0)),
+        .declaration => {
+            if (found.names_taken == context.reference.names_count) return null;
+            return held_start(context, found.index, context.name(found.names_taken - 1));
         },
-        .declaration => if (!fields) return null,
-        else => return null,
+        .unresolved, .folder, .event => return null,
     }
-    const declaration = tree.declarations[found.index];
-    const item_name = context.name(found.names_taken - 1);
+}
+
+fn document_start(context: *const Context, data_file: u32, name: []const u8) ?Cursor {
+    const read = context.documents.reads[data_file] orelse return null;
+    return .{
+        .data_file = data_file,
+        .type = read.schema.root_type,
+        .node = Document.root,
+        .marker = read.schema.root_marker,
+        .name = name,
+    };
+}
+
+/// The entry that `name` steps on from, an item or a parameter that holds one: the declaration
+/// at `index`.
+fn held_start(context: *Context, index: u32, name: []const u8) ?Cursor {
+    const tree = context.tree;
+    const declaration = tree.declarations[index];
     switch (declaration.kind) {
         .item => {
-            const map = keyed_map_or_report(context, declaration.scope, item_name, ".") orelse
+            const map = keyed_map_or_report(context, declaration.scope, name, ".") orelse
                 return null;
             const entry = context.documents.entry(tree, map, tree.strings.get(declaration.name));
             // A keyed map's items are its keys.
@@ -280,19 +309,18 @@ fn start_of(context: *Context, found: Resolution) ?Cursor {
                 .data_file = map.data_file,
                 .type = map.entry_type,
                 .node = entry.?,
-                .name = item_name,
+                .name = name,
             };
         },
         .parameter => {
-            const enum_index = context.facts[found.index].parameter_enum;
+            const enum_index = context.facts[index].parameter_enum;
             if (enum_index == none) return null;
-            const map = keyed_map_or_report(context, enum_index, item_name, "") orelse
-                return null;
+            const map = keyed_map_or_report(context, enum_index, name, "") orelse return null;
             return .{
                 .data_file = map.data_file,
                 .type = map.entry_type,
                 .node = no_node,
-                .name = item_name,
+                .name = name,
             };
         },
         else => return null,
@@ -309,6 +337,7 @@ fn keyed_map_or_report(
     prefix: []const u8,
 ) ?KeyedMap {
     if (context.documents.keyed_map(enum_index)) |map| return map;
+    if (context.is_quiet) return null;
     const tree = context.tree;
     assert(tree.declarations[enum_index].kind == .@"enum");
     var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
@@ -321,9 +350,7 @@ fn keyed_map_or_report(
         unreachable;
     // Only a keyed map's enum has entries.
     writer.writeAll(", an enum without entries") catch unreachable;
-    const position = context.unit.position(context.reference.position);
-    const place: Place = .{ .line = position.line, .column = position.column };
-    context.sink.add(context.path, .data, place, writer.buffered());
+    context.add(writer.buffered());
     return null;
 }
 
@@ -385,10 +412,57 @@ pub const Followed = struct {
         const is_variable = found.kind == .declaration and
             tree.declarations[found.index].kind == .variable;
         const start = if (is_variable)
-            variable_start(&context, found, story.types[found.index])
+            variable_start_of(&context, found, story.types[found.index])
         else
             start_of(&context, found);
         return walk(&context, start orelse return null, found.names_taken);
+    }
+
+    /// Where a path stands that ends at `target`, if it may go on into data.
+    pub fn cursor_of(story: *const Followed, target: story_tree.Target) ?Cursor {
+        const tree = story.tree;
+        var context = story.quiet_context();
+        switch (target.kind) {
+            .folder => return null,
+            .data_file => {
+                const name = tree.strings.get(tree.data_files[target.index].name);
+                return document_start(&context, target.index, name);
+            },
+            .declaration => {},
+        }
+        const declaration = tree.declarations[target.index];
+        const name = tree.strings.get(declaration.name);
+        if (declaration.kind != .variable) return held_start(&context, target.index, name);
+        return variable_start(&context, name, "", story.types[target.index]);
+    }
+
+    /// Where the path stands that steps from `at` into `name`, if it can.
+    pub fn cursor_in(story: *const Followed, at: Cursor, name: []const u8) ?Cursor {
+        assert(name.len > 0);
+        var context = story.quiet_context();
+        return step(&context, at, name);
+    }
+
+    /// The value whose fields or entries go on a path that stands at `at`: an item's entry
+    /// for an item.
+    pub fn entered(story: *const Followed, at: Cursor) ?Cursor {
+        var context = story.quiet_context();
+        const is_any = context.read(at.data_file).schema.types[at.type].tag == .any;
+        return if (is_any) enter_item(&context, at) else at;
+    }
+
+    fn quiet_context(story: *const Followed) Context {
+        return .{
+            .tree = story.tree,
+            .resolved = story.resolved,
+            .facts = story.facts,
+            .documents = story.documents,
+            .sink = story.sink,
+            .unit = undefined,
+            .unit_index = undefined,
+            .path = "",
+            .is_quiet = true,
+        };
     }
 };
 

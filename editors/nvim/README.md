@@ -38,8 +38,8 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 Take out the autocommands that start `ziggy lsp`, if you have them from Ziggy's own setup: kreate's
 server starts one itself.
 
-`K` is hover, `ctrl-]` goes to a declaration, `ctrl-x ctrl-o` completes in a Ziggy document,
-`]d` and `[d` go to the next and the previous error.
+`K` is hover, `ctrl-]` goes to a declaration, `ctrl-x ctrl-o` completes in a script or a Ziggy
+document, `]d` and `[d` go to the next and the previous error.
 
 ## The grammar
 

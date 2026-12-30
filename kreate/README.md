@@ -21,7 +21,8 @@ its catalogs. `kreate check` reports a story's errors; `kreate fmt` writes kreat
 layout (spec §2.7), as `zig fmt` does, and `kreate fmt --check` names those it would change.
 `kreate lsp` (`src/lsp`, spec §11.5) serves an editor; so far it reports what `kreate check` does, of every
 file of the stories whose files are open, goes to where a name is declared, and says on hover
-what the link knows of it. It formats scripts; what is Ziggy's, as the formatting of its files,
+what the link knows of it. In scripts it completes the keywords, names and paths that may stand
+at the cursor, and it formats them; what is Ziggy's, as the formatting of its files,
 it leaves to `ziggy lsp`, if there is a `ziggy` on the PATH. Its tests play an editor's transcripts,
 `test/lsp/*.lsptest` (`src/lsp/transcript.zig`).
 

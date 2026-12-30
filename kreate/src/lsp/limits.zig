@@ -27,6 +27,8 @@ pub const request_bytes_max: u32 = 64 * 1024 * 1024;
 /// A hover's text, and the lines it shows of a value or of a declaration.
 pub const hover_bytes_max: u32 = 4096;
 pub const hover_lines_max: u32 = 16;
+/// What a completion offers at once: of more, those that match what is typed.
+pub const completions_max: u32 = 256;
 
 /// How often Ziggy's own server is started with the open files as they are, and how many of its
 /// answers the editor may wait for.

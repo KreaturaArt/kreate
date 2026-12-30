@@ -71,6 +71,8 @@ pub const Link = struct {
     imported: Imported,
     /// Null when the import failed.
     linking: ?story_link.Linking,
+    /// No other link of the server's has it.
+    number: u64,
     /// Where it lives in the story's memory for links.
     start: u64,
     end: u64,
@@ -260,11 +262,13 @@ pub const OpenStory = struct {
     }
 
     /// Links the story from `entries`, in `scratch.entries` or elsewhere. The result stands
-    /// until the next call, or as long as it is the last that worked.
+    /// until the next call, or as long as it is the last that worked. No other link has its
+    /// `number`.
     pub fn relink(
         story: *OpenStory,
         scratch: *const Scratch,
         entries: []const Entry,
+        number: u64,
     ) Error!*const Link {
         assert(entries.len > 0 and entries.len <= entries_max);
         // The images first, as a link that builds them makes room for the longest there may be.
@@ -277,11 +281,11 @@ pub const OpenStory = struct {
         const kept = scratch.kept[0..entries.len];
         for (kept, entries) |*image, entry| image.* = story.kept_image(entry);
         story.last = null;
-        const link = story.make_link(scratch, entries, kept) catch again: {
+        const link = story.make_link(scratch, entries, kept, number) catch again: {
             // With the last one's memory there may be room: then only the new one stands.
             if (story.linked == null) return error.StoryTooBig;
             story.linked = null;
-            break :again try story.make_link(scratch, entries, kept);
+            break :again try story.make_link(scratch, entries, kept, number);
         };
         if (link.worked()) story.linked = link;
         story.last = link;
@@ -306,6 +310,7 @@ pub const OpenStory = struct {
         scratch: *const Scratch,
         entries: []const Entry,
         kept: []const ?Image,
+        number: u64,
     ) Error!*const Link {
         const start, const memory = story.free_links();
         var counter: Carver = .counting_only;
@@ -329,6 +334,7 @@ pub const OpenStory = struct {
                 scratch.build,
             ),
             .linking = null,
+            .number = number,
             .start = start,
             .end = undefined,
         };

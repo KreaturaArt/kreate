@@ -12,6 +12,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
+const completions = @import("completions.zig");
 const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
 const formatting = @import("formatting.zig");
@@ -44,6 +45,7 @@ pub const Error = std.Io.Writer.Error;
 const Request = union(enum) {
     initialize: types.InitializeParams,
     shutdown,
+    @"completionItem/resolve": types.completion.Item,
     @"textDocument/completion": types.completion.Params,
     @"textDocument/definition": types.Definition.Params,
     @"textDocument/formatting": types.document_formatting.Params,
@@ -108,7 +110,7 @@ pub const Server = struct {
     /// What the server has to say of itself, for whoever sets an editor up.
     log: *std.Io.Writer,
     phase: Phase = .started,
-    /// How many times a story was linked, for the tests.
+    /// How many times a story was linked.
     links_count: u64 = 0,
     /// What the editor counts a line's columns in.
     encoding: lsp.offsets.Encoding = .@"utf-16",
@@ -195,13 +197,16 @@ pub const Server = struct {
         const files = stories.files_of(&server.documents, index);
         if (files.len == 0) return;
         server.links_count += 1;
-        const link = story.relink(&stories.scratch, files) catch |failure| switch (failure) {
-            error.StoryTooBig => {
-                try server.publish(publishing.clear(server, index, .linked));
-                if (story.is_said_too_big) return;
-                story.is_said_too_big = true;
-                return server.show_too_big(story);
-            },
+        const number = server.links_count;
+        const link = story.relink(&stories.scratch, files, number) catch |failure| {
+            switch (failure) {
+                error.StoryTooBig => {
+                    try server.publish(publishing.clear(server, index, .linked));
+                    if (story.is_said_too_big) return;
+                    story.is_said_too_big = true;
+                    return server.show_too_big(story);
+                },
+            }
         };
         try server.publish(publishing.publish_link(server, index, link));
     }
@@ -326,7 +331,14 @@ pub const Server = struct {
             },
             .@"textDocument/completion" => |*params| {
                 const uri = params.textDocument.uri;
-                try server.hand_on(id, .@"textDocument/completion", uri, params.position);
+                const list = try server.complete(params, now) orelse
+                    return server.hand_on(id, .@"textDocument/completion", uri, params.position);
+                const result: lsp.ResultType("textDocument/completion") =
+                    .{ .completion_list = list };
+                try server.respond(arena, id, "textDocument/completion", result);
+            },
+            .@"completionItem/resolve" => |*item| {
+                try server.respond(arena, id, "completionItem/resolve", try server.explain(item));
             },
             .@"textDocument/definition" => |*params| {
                 const uri = params.textDocument.uri;
@@ -366,6 +378,32 @@ pub const Server = struct {
     ) Error!void {
         if (forwarding.ask(server, id, method, uri, position)) return;
         try server.respond_value(id, .null);
+    }
+
+    fn complete(
+        server: *Server,
+        params: *const types.completion.Params,
+        now: Timestamp,
+    ) Error!?types.completion.List {
+        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+            return null;
+        if (server.documents.documents[slot].language != .script) return null;
+        return completions.find(server, index, slot, params.position) catch |failure| {
+            switch (failure) {
+                error.OutOfMemory => try server.say("no memory for a completion", .{}),
+            }
+            return null;
+        };
+    }
+
+    /// A completion's item with what it means.
+    fn explain(server: *Server, item: *const types.completion.Item) Error!types.completion.Item {
+        return completions.resolve(server, item) catch |failure| {
+            switch (failure) {
+                error.OutOfMemory => try server.say("no memory for a completion", .{}),
+            }
+            return item.*;
+        };
     }
 
     fn define(
@@ -472,8 +510,11 @@ pub const Server = struct {
                 .textDocumentSync = .{
                     .text_document_sync_options = .{ .openClose = true, .change = .Full },
                 },
-                // As Ziggy's own server has it.
-                .completionProvider = .{ .triggerCharacters = &.{ ".", ":", "=" } },
+                // The first three as Ziggy's own server has them.
+                .completionProvider = .{
+                    .triggerCharacters = &.{ ".", ":", "=", "@" },
+                    .resolveProvider = true,
+                },
                 .hoverProvider = .{ .bool = true },
                 .definitionProvider = .{ .bool = true },
                 .documentFormattingProvider = .{ .bool = true },

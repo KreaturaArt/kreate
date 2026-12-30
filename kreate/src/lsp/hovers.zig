@@ -54,7 +54,7 @@ pub fn find(
     };
 }
 
-fn write_meaning(hovering: *const Hovering, meaning: names.Meaning) Writer.Error!void {
+pub fn write_meaning(hovering: *const Hovering, meaning: names.Meaning) Writer.Error!void {
     const page = hovering.page;
     const tree = &hovering.story.linking.tree;
     switch (meaning) {

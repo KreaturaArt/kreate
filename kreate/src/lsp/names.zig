@@ -70,6 +70,21 @@ pub const Story = struct {
     pub fn files(story: *const Story) []const compiler.story_files.File {
         return story.imported.listing.files;
     }
+
+    /// To follow a path into data.
+    pub fn paths(story: *const Story) compiler.story_paths.Followed {
+        const linking = story.linking;
+        assert(linking.types.len == linking.tree.declarations.len);
+        return .{
+            .imported = story.imported,
+            .tree = &linking.tree,
+            .resolved = &linking.resolved,
+            .facts = linking.facts,
+            .documents = &linking.documents,
+            .types = linking.types,
+            .sink = story.sink,
+        };
+    }
 };
 
 /// The name at byte `offset` of the story's file at index `file`, whose end counts as in it.

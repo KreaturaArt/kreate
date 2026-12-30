@@ -295,7 +295,7 @@ fn resolve_setting(context: *Context, reference: Reference, local: u32) Resoluti
 
 /// What `name` names as seen from `scope`, a declaration or `none`, in `folder`, or `none`
 /// for no folder: the innermost of the scopes around it that has it (spec §3.4.1).
-fn find_visible(tree: *const Tree, folder: u32, scope: u32, name: StringId) ?Target {
+pub fn find_visible(tree: *const Tree, folder: u32, scope: u32, name: StringId) ?Target {
     var declaration = scope;
     var steps: u32 = 0;
     while (declaration != none) : (declaration = tree.declarations[declaration].scope) {
@@ -317,7 +317,7 @@ fn find_visible(tree: *const Tree, folder: u32, scope: u32, name: StringId) ?Tar
 }
 
 /// Whether a path ends at `target` and its rest is fields: it holds a value.
-fn holds_value(tree: *const Tree, target: Target) bool {
+pub fn holds_value(tree: *const Tree, target: Target) bool {
     return switch (target.kind) {
         .folder => false,
         .data_file => true,
