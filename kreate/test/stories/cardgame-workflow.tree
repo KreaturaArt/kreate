@@ -2,7 +2,7 @@ folders 3
   0 .
   1 map in 0
   2 table in 0
-declarations 71
+declarations 75
   0 function 'gold' in folder 0 at host.krt:12:17
   1 function 'candles' in folder 0 at host.krt:13:17
   2 function 'deck_count' in folder 0 at host.krt:14:17
@@ -27,55 +27,60 @@ declarations 71
   21 cue 'glade' in 20 at map/map.krt:73:5
   22 area 'campfire' in folder 1 at map/map.krt:87:6
   23 cue 'fire' in 22 at map/map.krt:89:5
-  24 variable 'attempts' in folder 0 at story.krt:35:5
-  25 function 'card_count' in folder 0 at story.krt:40:10
-  26 parameter 'kind' in 25 at story.krt:40:21
-  27 parameter 'n' in 25 at story.krt:40:38
-  28 character 'hollis' in folder 0 at story.krt:42:11
-  29 actor 'Hollis' in 28 at story.krt:46:11
-  30 answer 'happen' in folder 0 at story.krt:51:4
-  31 area 'attempt_begins' in folder 0 at story.krt:53:6
-  32 cue 'begin' in 31 at story.krt:55:5
-  33 answer 'happen' in folder 0 at story.krt:66:4
-  34 area 'attempt_lost' in folder 0 at story.krt:68:6
-  35 cue 'lost' in 34 at story.krt:70:5
-  36 answer 'happen' in folder 2 at table/table.krt:13:4
-  37 area 'fight_begins' in folder 2 at table/table.krt:15:6
-  38 variable 'opening' in 37 at table/table.krt:16:9
-  39 cue 'deal' in 37 at table/table.krt:18:5
-  40 answer 'happen' in folder 2 at table/table.krt:30:4
-  41 area 'sacrifice' in folder 2 at table/table.krt:32:6
-  42 variable 'spent' in 41 at table/table.krt:33:9
-  43 cue 'first' in 41 at table/table.krt:36:5
-  44 cue 'lantern_moth_spent' in 41 at table/table.krt:43:5
-  45 cue 'remark' in 41 at table/table.krt:48:5
-  46 enum 'CardKind' in folder 0 at cards.ziggy:11:5
-  47 item 'moth' in 46 at cards.ziggy:11:5
-  48 item 'stoat' in 46 at cards.ziggy:20:5
-  49 item 'owl' in 46 at cards.ziggy:29:5
-  50 item 'lantern_moth' in 46 at cards.ziggy:38:5
-  51 enum 'OutcomeId' in folder 0 at outcomes.ziggy:5:5
-  52 item 'pay_ferryman' in 51 at outcomes.ziggy:5:5
-  53 item 'swim_across' in 51 at outcomes.ziggy:6:5
-  54 item 'rest_by_fire' in 51 at outcomes.ziggy:7:5
-  55 item 'take_lantern_moth' in 51 at outcomes.ziggy:8:5
-  56 item 'sell_the_lantern' in 51 at outcomes.ziggy:9:5
-  57 enum 'Moment' in folder 0 at game.ziggy-schema:12:11
-  58 item 'attempt_begins' in 57 at game.ziggy-schema:13:9
-  59 item 'node_entered' in 57 at game.ziggy-schema:14:9
-  60 item 'fight_begins' in 57 at game.ziggy-schema:15:9
-  61 item 'card_sacrificed' in 57 at game.ziggy-schema:16:9
-  62 item 'attempt_lost' in 57 at game.ziggy-schema:17:9
-  63 enum 'Style' in folder 0 at game.ziggy-schema:45:11
-  64 item 'whisper' in 63 at game.ziggy-schema:46:9
-  65 item 'keyword' in 63 at game.ziggy-schema:47:9
-  66 enum 'NodeKind' in folder 0 at game.ziggy-schema:52:11
-  67 item 'fight' in 66 at game.ziggy-schema:53:9
-  68 item 'event' in 66 at game.ziggy-schema:54:9
-  69 item 'rest' in 66 at game.ziggy-schema:55:9
-  70 item 'boss' in 66 at game.ziggy-schema:56:9
-data files 3
+  24 variable 'attempts' in folder 0 at story.krt:36:5
+  25 function 'card_count' in folder 0 at story.krt:41:10
+  26 parameter 'kind' in 25 at story.krt:41:21
+  27 parameter 'n' in 25 at story.krt:41:38
+  28 function 'accusative' in folder 0 at story.krt:46:10
+  29 parameter 'kind' in 28 at story.krt:46:21
+  30 function 'its' in folder 0 at story.krt:47:10
+  31 parameter 'kind' in 30 at story.krt:47:14
+  32 character 'hollis' in folder 0 at story.krt:49:11
+  33 actor 'Hollis' in 32 at story.krt:53:11
+  34 answer 'happen' in folder 0 at story.krt:58:4
+  35 area 'attempt_begins' in folder 0 at story.krt:60:6
+  36 cue 'begin' in 35 at story.krt:62:5
+  37 answer 'happen' in folder 0 at story.krt:73:4
+  38 area 'attempt_lost' in folder 0 at story.krt:75:6
+  39 cue 'lost' in 38 at story.krt:77:5
+  40 answer 'happen' in folder 2 at table/table.krt:13:4
+  41 area 'fight_begins' in folder 2 at table/table.krt:15:6
+  42 variable 'opening' in 41 at table/table.krt:16:9
+  43 cue 'deal' in 41 at table/table.krt:18:5
+  44 answer 'happen' in folder 2 at table/table.krt:30:4
+  45 area 'sacrifice' in folder 2 at table/table.krt:32:6
+  46 variable 'spent' in 45 at table/table.krt:33:9
+  47 cue 'first' in 45 at table/table.krt:36:5
+  48 cue 'lantern_moth_spent' in 45 at table/table.krt:43:5
+  49 cue 'remark' in 45 at table/table.krt:48:5
+  50 enum 'CardKind' in folder 0 at cards.ziggy:11:5
+  51 item 'moth' in 50 at cards.ziggy:11:5
+  52 item 'stoat' in 50 at cards.ziggy:20:5
+  53 item 'owl' in 50 at cards.ziggy:29:5
+  54 item 'lantern_moth' in 50 at cards.ziggy:38:5
+  55 enum 'OutcomeId' in folder 0 at outcomes.ziggy:5:5
+  56 item 'pay_ferryman' in 55 at outcomes.ziggy:5:5
+  57 item 'swim_across' in 55 at outcomes.ziggy:6:5
+  58 item 'rest_by_fire' in 55 at outcomes.ziggy:7:5
+  59 item 'take_lantern_moth' in 55 at outcomes.ziggy:8:5
+  60 item 'sell_the_lantern' in 55 at outcomes.ziggy:9:5
+  61 enum 'Moment' in folder 0 at game.ziggy-schema:12:11
+  62 item 'attempt_begins' in 61 at game.ziggy-schema:13:9
+  63 item 'node_entered' in 61 at game.ziggy-schema:14:9
+  64 item 'fight_begins' in 61 at game.ziggy-schema:15:9
+  65 item 'card_sacrificed' in 61 at game.ziggy-schema:16:9
+  66 item 'attempt_lost' in 61 at game.ziggy-schema:17:9
+  67 enum 'Style' in folder 0 at game.ziggy-schema:45:11
+  68 item 'whisper' in 67 at game.ziggy-schema:46:9
+  69 item 'keyword' in 67 at game.ziggy-schema:47:9
+  70 enum 'NodeKind' in folder 0 at game.ziggy-schema:52:11
+  71 item 'fight' in 70 at game.ziggy-schema:53:9
+  72 item 'event' in 70 at game.ziggy-schema:54:9
+  73 item 'rest' in 70 at game.ziggy-schema:55:9
+  74 item 'boss' in 70 at game.ziggy-schema:56:9
+data files 4
   0 'cards' in folder 0 at cards.ziggy
   1 'events' in folder 0 at events.ziggy
-  2 'outcomes' in folder 0 at outcomes.ziggy
-strings 137
+  2 'grammar' in folder 0 at grammar.ziggy
+  3 'outcomes' in folder 0 at outcomes.ziggy
+strings 140

@@ -39,14 +39,30 @@ expect | Die leuchtende Motte lässt sich auf deinem Stapel nieder.
 expect | Du hast jetzt 3 Laternenmotten. Sie summen einander zu.
 expect ended
 
-// A card's name inside a line.
+// A card's name inside a line, and its teeth, "seine" or "ihre" by the card's gender: a form
+// that English doesn't have, from l10n/de/grammar.ziggy.
 level table
 send happen(.fight_begins, opening = .stoat)
 expect hollis: (leaning) | Ich fange an. Immer.
 expect wait hollis_places()
 resume
-expect hollis: (amused) | Hermelin. Vorsicht, Zähne.
+expect hollis: (amused) | Hermelin. Achte auf seine Zähne.
 expect ended
+send happen(.fight_begins, opening = .lantern_moth)
+expect hollis: (dry) | Die Regeln kennst du inzwischen.
+expect wait hollis_places()
+resume
+expect hollis: (amused) | Laternenmotte. Achte auf ihre Zähne.
+expect ended
+
+// The name with its article, in the one remark of the shuffle that names the card.
+seen table.sacrifice.first
+send happen(.card_sacrificed, spent = .owl)
+expect hollis: (dry) | Das Brett trinkt.
+send happen(.card_sacrificed, spent = .moth)
+expect hollis: (dry) | Ein fairer Preis.
+send happen(.card_sacrificed, spent = .stoat)
+expect hollis: (dry) | Das Brett nimmt das Hermelin, ganz leise.
 
 // The rules texts under the cards' art, as cards.krtest has them in English.
 expect render cards.moth.rules(draws = 1) | Fliegt an der Karte im Weg vorbei. Opfere sie, um 1 Karte zu ziehen.

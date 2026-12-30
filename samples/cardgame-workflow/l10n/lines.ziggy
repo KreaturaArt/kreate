@@ -53,4 +53,9 @@
 .declarations = [
     .{ .id = "S24JT", .path = "hollis", .kind = .character, .handle = "Hollis", .state = .ok },
 ],
-.sources = [],
+.sources = [
+    .{ .path = "grammar.lantern_moth", .fingerprint = "089d677f" },
+    .{ .path = "grammar.moth", .fingerprint = "94990d27" },
+    .{ .path = "grammar.owl", .fingerprint = "06f769dc" },
+    .{ .path = "grammar.stoat", .fingerprint = "87bed62d" },
+],

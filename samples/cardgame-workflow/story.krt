@@ -15,6 +15,7 @@
 //         host.krt               programmer: every extern the core implements
 //         game.ziggy-schema      programmer: the moments and stops the core sends
 //         cards.ziggy(-schema)   designer (data) and programmer (schema): every card
+//         grammar.ziggy(-schema) designer and programmer: a card's forms for translations
 //         outcomes.ziggy(-schema) designer and programmer: what each choice does
 //         events.ziggy(-schema)  designer and programmer: which event the core starts
 //         tags.ziggy-schema      programmer: the tags the scripts may use
@@ -38,6 +39,12 @@ var attempts = 0
 // card's item reads its own entry (`kind.plural`, `spent.name`, spec §3.6.2), so no
 // line needs a lookup function; the typed parameter (§4.5.8) takes cards only.
 function card_count(kind: .CardKind, n) = | {n} {@plural_of(n, kind.plural)}
+
+// A card's name with its article, and "its", as grammar.ziggy has them. No English line
+// needs either; a translated line may call them where the English prints a name (§10.1.6.4),
+// and then reads its language's own table (§10.1.7). l10n/de.po calls both.
+function accusative(kind: .CardKind) = @field(grammar, kind, "accusative")
+function its(kind: .CardKind) = @field(grammar, kind, "its")
 
 character hollis
     | Hollis

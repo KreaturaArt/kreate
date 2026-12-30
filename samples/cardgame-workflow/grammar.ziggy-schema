@@ -1,0 +1,11 @@
+$ = {:}Forms
+
+/// A card's name in the forms that a translated line may need, keyed by the card's kind
+/// (cards.ziggy has the cards).
+struct Forms {
+    /// The card with its article, where someone takes, eats or sees it: "den Hasen".
+    accusative: bytes,
+    /// Whose something is, before several things that someone takes, eats or sees:
+    /// "seine" or "ihre" teeth, by the card's gender.
+    its: bytes,
+}

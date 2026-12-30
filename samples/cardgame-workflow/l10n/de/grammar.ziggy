@@ -1,0 +1,9 @@
+// grammar.ziggy in German: what a line of l10n/de.po gets from `accusative` and `its`.
+// `kreate import` writes it, so a translator fills in the export and not this file (spec
+// §10.1.7).
+{
+    "moth": .{ .accusative = "die Motte", .its = "ihre" },
+    "stoat": .{ .accusative = "das Hermelin", .its = "seine" },
+    "owl": .{ .accusative = "die Eule", .its = "ihre" },
+    "lantern_moth": .{ .accusative = "die Laternenmotte", .its = "ihre" },
+}

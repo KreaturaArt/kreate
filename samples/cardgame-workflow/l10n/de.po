@@ -212,7 +212,7 @@ msgstr "Die Regeln kennst du inzwischen."
 
 msgctxt "1PMVN"
 msgid "{opening.name}. Mind its teeth."
-msgstr "{opening.name}. Vorsicht, Zähne."
+msgstr "{opening.name}. Achte auf {its(opening)} Zähne."
 
 msgctxt "0KC3C"
 msgid "One candle left. I'd play carefully."
@@ -232,8 +232,48 @@ msgstr "Ein fairer Preis."
 
 msgctxt "CR8TN"
 msgid "{spent.name} goes quietly."
-msgstr "{spent.name} geht ganz leise."
+msgstr "Das Brett nimmt {accusative(spent)}, ganz leise."
 
 msgctxt "YWGRE"
 msgid "The board drinks."
 msgstr "Das Brett trinkt."
+
+#. fingerprint: 94990d27
+msgctxt "data.grammar.moth.accusative"
+msgid "the Moth"
+msgstr "die Motte"
+
+#. fingerprint: 94990d27
+msgctxt "data.grammar.moth.its"
+msgid "its"
+msgstr "ihre"
+
+#. fingerprint: 87bed62d
+msgctxt "data.grammar.stoat.accusative"
+msgid "the Stoat"
+msgstr "das Hermelin"
+
+#. fingerprint: 87bed62d
+msgctxt "data.grammar.stoat.its"
+msgid "its"
+msgstr "seine"
+
+#. fingerprint: 06f769dc
+msgctxt "data.grammar.owl.accusative"
+msgid "the Owl"
+msgstr "die Eule"
+
+#. fingerprint: 06f769dc
+msgctxt "data.grammar.owl.its"
+msgid "its"
+msgstr "ihre"
+
+#. fingerprint: 089d677f
+msgctxt "data.grammar.lantern_moth.accusative"
+msgid "the Lantern Moth"
+msgstr "die Laternenmotte"
+
+#. fingerprint: 089d677f
+msgctxt "data.grammar.lantern_moth.its"
+msgid "its"
+msgstr "ihre"

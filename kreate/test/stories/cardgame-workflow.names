@@ -1,89 +1,95 @@
-references 84
+references 90
   host.krt
-    14:34 parameter_type .CardKind -> enum 46
-    17:34 parameter_type .OutcomeId -> enum 51
-    21:31 parameter_type .OutcomeId -> enum 51
+    14:34 parameter_type .CardKind -> enum 50
+    17:34 parameter_type .OutcomeId -> enum 55
+    21:31 parameter_type .OutcomeId -> enum 55
   map/map.krt
-    17:19 parameter_type .OutcomeId -> enum 51
+    17:19 parameter_type .OutcomeId -> enum 55
     17:36 value it.cost_candles -> parameter 11, fields cost_candles
     17:62 value it.cost_candles -> parameter 11, fields cost_candles
-    25:11 item .node_entered -> item 59
+    25:11 item .node_entered -> item 63
     25:27 answer_area arrival -> area 13
     25:4 event happen -> event happen
-    28:16 item .fight -> item 67
+    28:16 item .fight -> item 71
     31:11 value kind -> variable 14
-    31:19 item .fight -> item 67
-    32:15 speaker hollis -> character 28
-    33:11 speaker hollis -> character 28
+    31:19 item .fight -> item 71
+    32:15 speaker hollis -> character 32
+    33:11 speaker hollis -> character 32
     37:11 value kind -> variable 14
-    37:19 item .boss -> item 70
-    38:5 speaker hollis -> character 28
-    43:15 speaker hollis -> character 28
-    44:11 speaker hollis -> character 28
-    56:29 item .pay_ferryman.cost_gold -> item 52, fields cost_gold
+    37:19 item .boss -> item 74
+    38:5 speaker hollis -> character 32
+    43:15 speaker hollis -> character 32
+    44:11 speaker hollis -> character 32
+    56:29 item .pay_ferryman.cost_gold -> item 56, fields cost_gold
     57:15 call affords -> function 4
-    57:23 item .pay_ferryman -> item 52
+    57:23 item .pay_ferryman -> item 56
     59:9 use apply -> routine 6
-    59:15 item .pay_ferryman -> item 52
+    59:15 item .pay_ferryman -> item 56
     61:29 call lost -> function 10
-    61:34 item .swim_across -> item 53
+    61:34 item .swim_across -> item 57
     62:9 use apply -> routine 6
-    62:15 item .swim_across -> item 53
+    62:15 item .swim_across -> item 57
     77:9 use apply -> routine 6
-    77:15 item .take_lantern_moth -> item 55
+    77:15 item .take_lantern_moth -> item 59
     79:21 call card_count -> function 25
-    79:32 item .lantern_moth -> item 50
+    79:32 item .lantern_moth -> item 54
     79:47 call deck_count -> function 2
-    79:58 item .lantern_moth -> item 50
+    79:58 item .lantern_moth -> item 54
     79:84 call deck_count -> function 2
-    79:95 item .lantern_moth -> item 50
-    80:44 item .sell_the_lantern.gain_gold -> item 56, fields gain_gold
+    79:95 item .lantern_moth -> item 54
+    80:44 item .sell_the_lantern.gain_gold -> item 60, fields gain_gold
     81:9 use apply -> routine 6
-    81:15 item .sell_the_lantern -> item 56
+    81:15 item .sell_the_lantern -> item 60
     91:8 value fires_rested -> variable 9
     94:9 target fires_rested -> variable 9
     95:9 use apply -> routine 6
-    95:15 item .rest_by_fire -> item 54
+    95:15 item .rest_by_fire -> item 58
   story.krt
-    40:27 parameter_type .CardKind -> enum 46
-    40:46 value n -> parameter 27
-    40:61 value n -> parameter 27
-    40:64 value kind.plural -> parameter 26, fields plural
-    51:11 item .attempt_begins -> item 58
-    51:29 answer_area attempt_begins -> area 31
-    51:4 event happen -> event happen
-    56:12 folder map -> folder 1
-    57:5 target attempts -> variable 24
-    58:8 value attempts -> variable 24
-    58:23 speaker hollis -> character 28
-    59:11 speaker hollis -> character 28
-    59:58 value attempts -> variable 24
-    66:11 item .attempt_lost -> item 62
-    66:27 answer_area attempt_lost -> area 34
-    66:4 event happen -> event happen
-    71:5 speaker hollis -> character 28
+    41:27 parameter_type .CardKind -> enum 50
+    41:46 value n -> parameter 27
+    41:61 value n -> parameter 27
+    41:64 value kind.plural -> parameter 26, fields plural
+    46:27 parameter_type .CardKind -> enum 50
+    46:47 value grammar -> data file 2
+    46:56 value kind -> parameter 29
+    47:20 parameter_type .CardKind -> enum 50
+    47:40 value grammar -> data file 2
+    47:49 value kind -> parameter 31
+    58:11 item .attempt_begins -> item 62
+    58:29 answer_area attempt_begins -> area 35
+    58:4 event happen -> event happen
+    63:12 folder map -> folder 1
+    64:5 target attempts -> variable 24
+    65:8 value attempts -> variable 24
+    65:23 speaker hollis -> character 32
+    66:11 speaker hollis -> character 32
+    66:58 value attempts -> variable 24
+    73:11 item .attempt_lost -> item 66
+    73:27 answer_area attempt_lost -> area 38
+    73:4 event happen -> event happen
+    78:5 speaker hollis -> character 32
   table/table.krt
-    13:11 item .fight_begins -> item 60
-    13:27 answer_area fight_begins -> area 37
+    13:11 item .fight_begins -> item 64
+    13:27 answer_area fight_begins -> area 41
     13:4 event happen -> event happen
-    16:19 item .stoat -> item 48
-    19:16 speaker hollis -> character 28
-    20:11 speaker hollis -> character 28
+    16:19 item .stoat -> item 52
+    19:16 speaker hollis -> character 32
+    20:11 speaker hollis -> character 32
     21:5 use hollis_places -> routine 8
-    22:5 speaker hollis -> character 28
-    22:25 value opening.name -> variable 38, fields name
+    22:5 speaker hollis -> character 32
+    22:25 value opening.name -> variable 42, fields name
     23:8 value candles -> function 1
-    23:22 speaker hollis -> character 28
-    30:11 item .card_sacrificed -> item 61
-    30:30 answer_area sacrifice -> area 41
+    23:22 speaker hollis -> character 32
+    30:11 item .card_sacrificed -> item 65
+    30:30 answer_area sacrifice -> area 45
     30:4 event happen -> event happen
-    33:17 item .moth -> item 47
-    37:5 speaker hollis -> character 28
-    44:11 value spent -> variable 42
-    44:20 item .lantern_moth -> item 50
-    45:5 speaker hollis -> character 28
-    45:57 item .whisper -> item 64
-    49:15 speaker hollis -> character 28
-    50:11 speaker hollis -> character 28
-    50:28 value spent.name -> variable 42, fields name
-    51:11 speaker hollis -> character 28
+    33:17 item .moth -> item 51
+    37:5 speaker hollis -> character 32
+    44:11 value spent -> variable 46
+    44:20 item .lantern_moth -> item 54
+    45:5 speaker hollis -> character 32
+    45:57 item .whisper -> item 68
+    49:15 speaker hollis -> character 32
+    50:11 speaker hollis -> character 32
+    50:28 value spent.name -> variable 46, fields name
+    51:11 speaker hollis -> character 32

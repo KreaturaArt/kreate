@@ -219,3 +219,33 @@ test "§11.1.11: a card's rules text is the same by its path as by the bindings'
     try testing.expectEqualStrings("Flier.", typed.text()[span.start..span.end]);
     try testing.expectEqualStrings("keyword", span.style);
 }
+
+test "§10.1.7: every card has the forms that a translated line may need, in both languages" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try load_embedded(arena);
+    const Bound = cardgame.Bound(*u32, struct {});
+    var game: u32 = 0;
+    var bound: Bound = undefined;
+    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
+    try bound.init(&game, linked, try arena.alignedAlloc(u8, alignment, bytes));
+
+    var words: [64]u64 = undefined;
+    for ([_]cardgame.Language{ .en, .de }) |language| {
+        try bound.set_language(language);
+        inline for (comptime std.enums.values(CardKind)) |kind| {
+            // A new card without its line in grammar.ziggy, or without its German, stops here.
+            inline for (.{ ".accusative", ".its" }) |form| {
+                var heap: kreate.Heap = .{ .words = &words };
+                const path = "grammar." ++ @tagName(kind) ++ form;
+                const found = try bound.story.get_value(path, &heap);
+                const text = heap.text_bytes((found orelse return error.TestNoForm).text);
+                try testing.expect(text.len > 0);
+                const english = std.mem.startsWith(u8, text, "the ") or
+                    std.mem.eql(u8, text, "its");
+                try testing.expectEqual(language == .en, english);
+            }
+        }
+    }
+}

@@ -489,3 +489,79 @@ msgstr ""
 msgctxt "YWGRE"
 msgid "The board drinks."
 msgstr ""
+
+#. grammar › moth · language data
+#. a text
+#. note: The card with its article, where someone takes, eats or sees it: "den Hasen".
+#. fingerprint: 94990d27
+#: grammar.ziggy
+msgctxt "data.grammar.moth.accusative"
+msgid "the Moth"
+msgstr ""
+
+#. grammar › moth · language data
+#. a text
+#. note: Whose something is, before several things that someone takes, eats or sees:
+#.   "seine" or "ihre" teeth, by the card's gender.
+#. fingerprint: 94990d27
+#: grammar.ziggy
+msgctxt "data.grammar.moth.its"
+msgid "its"
+msgstr ""
+
+#. grammar › stoat · language data
+#. a text
+#. note: The card with its article, where someone takes, eats or sees it: "den Hasen".
+#. fingerprint: 87bed62d
+#: grammar.ziggy
+msgctxt "data.grammar.stoat.accusative"
+msgid "the Stoat"
+msgstr ""
+
+#. grammar › stoat · language data
+#. a text
+#. note: Whose something is, before several things that someone takes, eats or sees:
+#.   "seine" or "ihre" teeth, by the card's gender.
+#. fingerprint: 87bed62d
+#: grammar.ziggy
+msgctxt "data.grammar.stoat.its"
+msgid "its"
+msgstr ""
+
+#. grammar › owl · language data
+#. a text
+#. note: The card with its article, where someone takes, eats or sees it: "den Hasen".
+#. fingerprint: 06f769dc
+#: grammar.ziggy
+msgctxt "data.grammar.owl.accusative"
+msgid "the Owl"
+msgstr ""
+
+#. grammar › owl · language data
+#. a text
+#. note: Whose something is, before several things that someone takes, eats or sees:
+#.   "seine" or "ihre" teeth, by the card's gender.
+#. fingerprint: 06f769dc
+#: grammar.ziggy
+msgctxt "data.grammar.owl.its"
+msgid "its"
+msgstr ""
+
+#. grammar › lantern_moth · language data
+#. a text
+#. note: The card with its article, where someone takes, eats or sees it: "den Hasen".
+#. fingerprint: 089d677f
+#: grammar.ziggy
+msgctxt "data.grammar.lantern_moth.accusative"
+msgid "the Lantern Moth"
+msgstr ""
+
+#. grammar › lantern_moth · language data
+#. a text
+#. note: Whose something is, before several things that someone takes, eats or sees:
+#.   "seine" or "ihre" teeth, by the card's gender.
+#. fingerprint: 089d677f
+#: grammar.ziggy
+msgctxt "data.grammar.lantern_moth.its"
+msgid "its"
+msgstr ""
