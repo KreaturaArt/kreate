@@ -304,7 +304,7 @@ pub fn is_row(context: *const Context, index: ast.NodeIndex) bool {
 }
 
 /// What a path names as an argument of the built-in `name` (`@times`).
-fn builtin_argument_form(name: []const u8) ReferenceForm {
+pub fn builtin_argument_form(name: []const u8) ReferenceForm {
     assert(name.len >= 1 and name[0] == '@');
     const histories = [_][]const u8{ "@times", "@this_visit", "@picks_since" };
     for (histories) |history| {

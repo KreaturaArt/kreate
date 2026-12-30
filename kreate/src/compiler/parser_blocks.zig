@@ -30,32 +30,11 @@ const none = ast.none;
 pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
     assert(parser.token_index == 0 and parser.blocks.is_empty());
     assert(parser.scratch_count == 0);
-    // `story = {TAG | NOTE} {top}`: a text error in a tag is recorded and stops nothing.
-    while (parser.peek() == .tag or parser.peek() == .note) {
-        const node = if (parser.peek() == .tag)
-            try parser_rows.add_line(parser, .tag, .tag)
-        else
-            try parser.add_leaf(.note);
-        parser.push_operand(node);
-    }
+    try read_story_lines(parser);
     // Each step reads a token or closes a block that a token opened.
     const steps_max = 2 * parser.file_token_count;
     var steps: u32 = 0;
-    while (true) : (steps += 1) {
-        assert(steps < steps_max);
-        const start = parser.token_index;
-        const base = parser.scratch_count;
-        const first_node = parser.node_count;
-        const done = step_block(parser) catch |failure| {
-            if (failure != error.SyntaxError) return failure;
-            // The line stays as a `broken` node where it stood, with what it read.
-            parser.scratch_count = base;
-            parser.push_operand(try parser.add_broken(first_node, start));
-            recover(parser, start);
-            continue;
-        };
-        if (done) break;
-    }
+    while (try step_or_recover(parser) != .done) : (steps += 1) assert(steps < steps_max);
     assert(parser.blocks.is_empty() and parser.asks_open == 0);
     const list = try parser.add_list(parser.buffers.scratch[0..parser.scratch_count]);
     parser.scratch_count = 0;
@@ -69,6 +48,60 @@ pub fn parse_file(parser: *Parser) ParseError!ast.ExtraIndex {
     }));
     parser.buffers.node_data[0].lhs = list;
     return list;
+}
+
+/// The last step of a text that ends too early: its first token, and whether it broke.
+pub const LastStep = struct { start: TokenIndex, is_broken: bool };
+
+/// Reads the lines of a file's beginning as `parse_file` does, but leaves open the blocks that
+/// its end finds open, for `expected.zig`. Null for one without a line.
+pub fn read_beginning(parser: *Parser) ParseError!?LastStep {
+    assert(parser.token_index == 0 and parser.blocks.is_empty());
+    try read_story_lines(parser);
+    const steps_max = 2 * parser.file_token_count;
+    var steps: u32 = 0;
+    var last: ?LastStep = null;
+    while (parser.peek() != .end_of_file) : (steps += 1) {
+        assert(steps < steps_max);
+        const start = parser.token_index;
+        const step = try step_or_recover(parser);
+        assert(step != .done);
+        // One that only closed a block says nothing of what stands last.
+        if (parser.token_index > start) last = .{ .start = start, .is_broken = step == .broken };
+    }
+    return last;
+}
+
+/// `story = {TAG | NOTE} {top}`: a text error in a tag is recorded and stops nothing.
+fn read_story_lines(parser: *Parser) ParseError!void {
+    const steps_max = parser.file_token_count;
+    var steps: u32 = 0;
+    while (parser.peek() == .tag or parser.peek() == .note) : (steps += 1) {
+        assert(steps < steps_max);
+        const node = if (parser.peek() == .tag)
+            try parser_rows.add_line(parser, .tag, .tag)
+        else
+            try parser.add_leaf(.note);
+        parser.push_operand(node);
+    }
+}
+
+const Step = enum { read, broken, done };
+
+/// One step (`step_block`). After a syntax error the line it stopped stays as a `broken` node
+/// where it stood, with what it read, and the parser recovers.
+fn step_or_recover(parser: *Parser) ParseError!Step {
+    const start = parser.token_index;
+    const base = parser.scratch_count;
+    const first_node = parser.node_count;
+    const done = step_block(parser) catch |failure| {
+        if (failure != error.SyntaxError) return failure;
+        parser.scratch_count = base;
+        parser.push_operand(try parser.add_broken(first_node, start));
+        recover(parser, start);
+        return .broken;
+    };
+    return if (done) .done else .read;
 }
 
 /// One line of the block on top, or of the file. True at the end of the file.

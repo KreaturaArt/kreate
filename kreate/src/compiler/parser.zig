@@ -239,6 +239,8 @@ pub const Parser = struct {
     asks_open: u32 = 0,
     /// An argument list read outside an expression (a use, a text form): 0 or 1.
     arguments_open: u32 = 0,
+    /// The last token that stood where an operator goes on an expression, for `expected.zig`.
+    operator_token: TokenIndex = none,
 
     pub fn init(source: []const u8, buffers: Buffers) ParseError!Parser {
         assert(buffers.token_tags.len == buffers.token_starts.len);

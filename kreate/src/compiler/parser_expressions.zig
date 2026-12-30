@@ -104,7 +104,9 @@ const State = enum { operand, operator };
 /// Reads one expression from `token_index` on and leaves `token_index` at the first token
 /// that can't continue it. After a syntax error it stands at the error's token.
 pub fn parse_expression(parser: *Parser) ParseError!NodeIndex {
-    return parse_binding(parser, precedence(.@"or"));
+    const node = try parse_binding(parser, precedence(.@"or"));
+    parser.operator_token = parser.token_index;
+    return node;
 }
 
 /// Reads one `product` (`unary {(* | /) unary}`), as the value of an effect `x + v`.
@@ -319,6 +321,7 @@ fn step_operator(parser: *Parser, binding_min: u8) ParseError!?State {
         },
         else => {},
     }
+    parser.operator_token = token;
     const expected: ast.Error.Tag = switch (kind) {
         .grouped => .expected_paren_right,
         .call, .builtin_call => .expected_comma_or_paren_right,
