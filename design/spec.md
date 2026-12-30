@@ -1878,6 +1878,23 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    returned units. The lock file keeps a fingerprint of each source entry (§10.2.5), so when a
    source entry changes, its grammar units turn fuzzy like lines, and a new entry shows up as
    untranslated.
+
+   - **To start**, a file at the overlay's path is enough, with nothing in it or only a comment:
+     it leaves everything out, and the next export has the units of the data file, for every
+     language.
+   - **A unit's ID** is `data.` and its data path: `data.table.nouns.lantern.article`, an
+     element's `data.table.nouns.lantern.cases[0]`. Its text is the value: a text as it is, an
+     item or a union's case without its dot, a number, `true`, `false`, or `null` for an
+     optional field without a value, which is a unit too. A text that is empty, is `null` or
+     starts with a quote stands in quotes. Its comments say what the value may be.
+   - **The file has the translation**, and `l10n/<code>.po` what it was made from, with the
+     fingerprint of its entry. A value that someone wrote into the file by hand counts as made
+     from the story as it is, and the next import writes that down.
+   - **An import** checks each value in the file it would make, as a build does, and tells one
+     that the schema or the story refuses. It writes the file in the story's order without the
+     entries that the story no longer has, and keeps the comments at its start, but no others.
+     An array that isn't translated yet in all its places has in the others what stood there. A
+     translator can't give it more elements than the story's has.
 8. **Length limits:** `# length_max: 24` after a line limits it in code points (a declared key
    when the story has a tag schema), counted with each form's longest choice and without the
    values it prints, the manifest's `option_length_max` limits every option
@@ -1997,14 +2014,16 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    After a merge that left conflicts in it, `kreate lines` writes it anew.
 7. **PO files.** An entry's `msgctxt` is the line ID, and its extracted comments (`#.`) say what
    §10.4 lists. An entry with a plural also has its source's fingerprint there (§10.2.1), which
-   can't be worked out from its two texts. `msgstr[n]` are the language's forms in CLDR's order, and
+   can't be worked out from its two texts, and a grammar unit that of its entry (§10.2.5).
+   `msgstr[n]` are the language's forms in CLDR's order, and
    the header's `Plural-Forms` picks among them; some languages have a form that only fractions
    take, which gettext's usual header for them leaves out, so a tool must keep kreate's. A
    translator's comments and header fields are kept. A file is UTF-8, and is written one way,
    without wrapping, so what is written twice is the same.
 8. **An export** is the story as it is: every live line in the order of the lock file, a new one
    empty, a stale one (rule 2) `#, fuzzy` with the text it was translated from (`#| msgid`), and a
-   retired one left out. The items that lines print (§10.1.5) follow them. A line that became a
+   retired one left out. The items that lines print (§10.1.5) follow them, and then the grammar
+   units (§10.1.7). A line that became a
    plural, or no longer is one, is stale too, and each of its forms starts as the old
    translation's last. It writes no file of the story.
 9. **An import** checks each entry of a file against the story as it is, and tells one that breaks

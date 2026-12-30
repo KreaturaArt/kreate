@@ -417,9 +417,16 @@ test "kreate lines: the data files that a language has data over" {
     try folder.write("story/l10n/de/words/nouns.ziggy", "{}\n");
     try folder.expect_run(&.{ "lines", "story", "--check" }, .failed, "",
         \\kreate: l10n/lines.ziggy isn't up to date: run 'kreate lines'
+        \\kreate: l10n/story.pot isn't up to date: run 'kreate lines'
         \\
     );
-    try folder.expect_run(&.{ "lines", "story" }, .ok, "wrote l10n/lines.ziggy\n", "");
+    try folder.expect_run(&.{ "lines", "story" }, .ok,
+        \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
+        \\
+    , "");
+    const template = try folder.read("story/l10n/story.pot");
+    try testing.expectEqual(4, std.mem.count(u8, template, "msgctxt \"data.words.nouns."));
     const lock = try folder.read(lock_path);
     const sources = lock[std.mem.indexOf(u8, lock, ".sources").?..];
     try testing.expectEqualStrings(
@@ -437,6 +444,7 @@ test "kreate lines: the data files that a language has data over" {
         \\source changed · words.nouns.tide at words/nouns.ziggy:3:3
         \\source gone · words.nouns.gull
         \\wrote l10n/lines.ziggy
+        \\wrote l10n/story.pot
         \\
     , "");
     try folder.expect_run(&.{ "lines", "story", "--check" }, .ok, "", "");

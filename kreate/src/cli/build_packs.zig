@@ -91,32 +91,13 @@ pub fn read_translations(
         try files.append(arena, .{ .path = file, .bytes = bytes });
     }
     assert(files.items.len <= codes.len);
-    try read_overlays(context, path, &opened, codes, &files);
-    return files.items;
-}
-
-fn read_overlays(
-    context: *const Context,
-    path: []const u8,
-    opened: *const compiler.story_walk.Source,
-    codes: []const core.languages.Code,
-    files: *std.ArrayList(kreate.File),
-) story_texts.Error!void {
-    assert(codes.len > 0);
-    const listed = opened.list_translations(context.io, context.arena) catch |failure| {
+    const listed = opened.list_translations(context.io, arena) catch |failure| {
         story.report_walk(context, path, failure);
         return error.Reported;
     };
-    for (listed) |*file| {
-        const is_own = for (codes) |*code| {
-            if (compiler.story_files.overlaid_by(file.path, code.text()) != null) break true;
-        } else false;
-        if (!is_own) continue;
-        const bytes_max = limits.file_bytes_max;
-        const bytes = try story_texts.read_file(context, opened.folder, file.path, bytes_max);
-        // One that went since it was listed.
-        try files.append(context.arena, .{ .path = file.path, .bytes = bytes orelse continue });
-    }
+    const overlays = try story_texts.read_overlays(context, opened.folder, listed, codes);
+    try files.appendSlice(arena, overlays);
+    return files.items;
 }
 
 /// Writes what is wrong with the catalogs, and what a strict build refuses in them; gives how

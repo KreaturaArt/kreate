@@ -1,7 +1,8 @@
-//! `kreate export CODE [DIR] [--format po|csv|xliff] [-o FILE]` (spec §10.3, §11.4.1): a language's
-//! catalog for the translation office, which is the story as it is with the translations of
-//! `l10n/CODE.po` (catalog.zig). A line that is new is empty, and one whose text changed is
-//! fuzzy, with the text it was translated from. It goes to standard output without `-o`.
+//! `kreate export CODE [DIR] [--format po|csv|xliff] [-o FILE]` (spec §10.3, §11.4.1): a
+//! language's catalog for the translation office, which is the story as it is with the
+//! translations of `l10n/CODE.po` (catalog.zig) and of the language's data files
+//! (grammar_catalog.zig). A line that is new is empty, and one whose text changed is fuzzy, with
+//! the text it was translated from. It goes to standard output without `-o`.
 //!
 //! It changes no file of the story: what comes back, `kreate import` takes.
 
@@ -77,13 +78,13 @@ fn write_catalog(context: *const Context, options: *const Options) story_texts.E
     const texts = try story_texts.open(context, options.path);
     defer texts.close(context);
     const target = try texts.target(context, options.code);
-    const before = try texts.read_catalog(context, &target);
-    const printed = try compiler.printed_items.collect(arena, &texts.units);
-    const all: catalog.Texts = .{
-        .units = &texts.units,
-        .lines = texts.lines,
-        .items = printed.items,
-    };
+    const all = texts.catalog_texts();
+    const before = try compiler.grammar_catalog.own_entries(
+        arena,
+        &all.grammar,
+        try texts.read_catalog(context, &target),
+        (try texts.read_data(context, &target)).overlays,
+    );
     const merged = try catalog.merge(arena, &all, &target, before);
     var bytes: std.Io.Writer.Allocating = .init(arena);
     const entries = merged.entries;

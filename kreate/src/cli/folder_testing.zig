@@ -34,13 +34,10 @@ pub const Folder = struct {
         return folder.temporary.dir.readFileAlloc(testing.io, path, arena, .unlimited);
     }
 
-    pub fn expect_run(
-        folder: *Folder,
-        arguments: []const []const u8,
-        status: cli.Status,
-        out_expected: []const u8,
-        err_expected: []const u8,
-    ) !void {
+    const Ran = struct { status: cli.Status, out: []const u8, err: []const u8 };
+
+    fn run_any(folder: *Folder, arguments: []const []const u8) Ran {
+        assert(arguments.len > 0);
         const arena = folder.arena_state.allocator();
         var out: std.Io.Writer.Allocating = .init(arena);
         var err: std.Io.Writer.Allocating = .init(arena);
@@ -52,10 +49,28 @@ pub const Folder = struct {
             .out = &out.writer,
             .err = &err.writer,
         };
-        assert(arguments.len > 0);
-        const found = cli.run(&context, arguments);
-        try testing.expectEqualStrings(out_expected, out.written());
-        try testing.expectEqualStrings(err_expected, err.written());
-        try testing.expectEqual(status, found);
+        const status = cli.run(&context, arguments);
+        return .{ .status = status, .out = out.written(), .err = err.written() };
+    }
+
+    /// What a run without a fault writes to its output.
+    pub fn run(folder: *Folder, arguments: []const []const u8) ![]const u8 {
+        const ran = folder.run_any(arguments);
+        try testing.expectEqualStrings("", ran.err);
+        try testing.expectEqual(.ok, ran.status);
+        return ran.out;
+    }
+
+    pub fn expect_run(
+        folder: *Folder,
+        arguments: []const []const u8,
+        status: cli.Status,
+        out_expected: []const u8,
+        err_expected: []const u8,
+    ) !void {
+        const ran = folder.run_any(arguments);
+        try testing.expectEqualStrings(err_expected, ran.err);
+        try testing.expectEqualStrings(out_expected, ran.out);
+        try testing.expectEqual(status, ran.status);
     }
 };

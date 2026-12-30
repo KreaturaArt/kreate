@@ -140,7 +140,8 @@ fn run(context: *const Context, options: *const Options) Error!Status {
     lock.sources = try sources_of(context.arena, &grammar);
     write_source_changes(linked, versions, &grammar, context.out) catch {};
     write_gone_sources(versions, lock.sources, context.out) catch {};
-    return finish(context, options, source.folder, before, &units, &lock);
+    const template = try template_of(context, &units, &grammar, &lock);
+    return finish(context, options, source.folder, before, template, &lock);
 }
 
 /// The values of the data files that languages have data over.
@@ -321,7 +322,7 @@ fn finish(
     options: *const Options,
     folder: Dir,
     before: ?[]const u8,
-    units: *const Units,
+    template: []const u8,
     lock: *const Lock,
 ) Error!Status {
     var after: std.Io.Writer.Allocating = .init(context.arena);
@@ -337,7 +338,7 @@ fn finish(
         .{
             .path = catalog.template_path,
             .before = template_before,
-            .after = try template_of(context, units, lock),
+            .after = template,
         },
     };
     var status: Status = .ok;
@@ -382,8 +383,13 @@ fn write_unknown(
 }
 
 /// The bytes of `l10n/story.pot`: each of `units` with its line in `lock`, their own,
-/// and the items they print.
-fn template_of(context: *const Context, units: *const Units, lock: *const Lock) Error![]const u8 {
+/// the items they print, and the values of `grammar`.
+fn template_of(
+    context: *const Context,
+    units: *const Units,
+    grammar: *const grammar_units.Units,
+    lock: *const Lock,
+) Error![]const u8 {
     const arena = context.arena;
     const lines_found = try unit_lines.of(arena, units.list, lock);
     const lines_all = try arena.alloc(*const line_lock.Line, lines_found.len);
@@ -395,6 +401,7 @@ fn template_of(context: *const Context, units: *const Units, lock: *const Lock) 
         .units = units,
         .lines = lines_all,
         .items = printed.items,
+        .grammar = grammar.*,
     });
     compiler.po.write(entries, &text.writer) catch return error.OutOfMemory;
     if (text.written().len <= limits.catalog_file_bytes_max) return text.written();

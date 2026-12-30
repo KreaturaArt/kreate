@@ -18,7 +18,11 @@ const xliff_read = if (options.reads_xliff) @import("xliff_read.zig") else struc
 const catalog = compiler.catalog;
 const line_lock = compiler.line_lock;
 const translation_units = compiler.translation_units;
+const grammar_catalog = compiler.grammar_catalog;
+const language_overlays = compiler.language_overlays;
+const Code = core.languages.Code;
 const Dir = std.Io.Dir;
+const Listed = compiler.story_walk.Listed;
 const Units = translation_units.Units;
 
 /// What stops a command once its reason is written.
@@ -33,9 +37,25 @@ pub const Texts = struct {
     lock: line_lock.Lock,
     /// Each unit's line.
     lines: []const *const line_lock.Line,
+    /// The items that a text may print.
+    items: []const compiler.printed_items.Item,
+    /// The languages' files, and the values of the story's data that some stand over.
+    listed: []const Listed,
+    grammar: compiler.grammar_units.Units,
 
     pub fn close(texts: *const Texts, context: *const Context) void {
         texts.folder.close(context.io);
+    }
+
+    /// What a catalog has an entry of.
+    pub fn catalog_texts(texts: *const Texts) catalog.Texts {
+        assert(texts.lines.len == texts.units.list.len);
+        return .{
+            .units = &texts.units,
+            .lines = texts.lines,
+            .items = texts.items,
+            .grammar = texts.grammar,
+        };
     }
 
     /// The language `code` that the story is translated to.
@@ -66,7 +86,70 @@ pub const Texts = struct {
         const bytes = try read_file(context, texts.folder, path, bytes_max) orelse return &.{};
         return parse_catalog(context, path, bytes);
     }
+
+    /// The data that `language` has over the story's; each fault in its files is told.
+    pub fn read_data(
+        texts: *const Texts,
+        context: *const Context,
+        language: *const catalog.Target,
+    ) Error!grammar_catalog.Data {
+        const codes = texts.units.linked.languages;
+        const place: u32 = for (codes, 0..) |*own, index| {
+            if (std.mem.eql(u8, own.text(), language.code)) break @intCast(index);
+        } else unreachable;
+        const fallback = core.languages.fallback_of(codes, place);
+        const under: []const language_overlays.Overlay = if (fallback) |below|
+            (try texts.read_data_over(context, &codes[below], &.{})).overlays
+        else
+            &.{};
+        return texts.read_data_over(context, &codes[place], under);
+    }
+
+    fn read_data_over(
+        texts: *const Texts,
+        context: *const Context,
+        code: *const Code,
+        under: []const language_overlays.Overlay,
+    ) Error!grammar_catalog.Data {
+        const arena = context.arena;
+        const language: language_overlays.Language = .{
+            .linked = texts.units.linked,
+            .code = code.text(),
+            .entries = try read_overlays(context, texts.folder, texts.listed, code[0..1]),
+            .under = under,
+        };
+        var faults: std.ArrayList(kreate_data.Diagnostic) = .empty;
+        const read = language_overlays.read;
+        const overlays = read(context.gpa, arena, &language, &faults) catch |failure| {
+            if (failure == error.OutOfMemory) return error.OutOfMemory;
+            assert(faults.items.len > 0);
+            for (faults.items) |*fault| write_diagnostic(context, fault);
+            return error.Reported;
+        };
+        return .{ .language = language, .overlays = overlays };
+    }
 };
+
+/// The data files among `listed`, in `folder`, that the languages `codes` have.
+pub fn read_overlays(
+    context: *const Context,
+    folder: Dir,
+    listed: []const Listed,
+    codes: []const Code,
+) Error![]const compiler.story_files.Entry {
+    assert(codes.len > 0);
+    var files: std.ArrayList(compiler.story_files.Entry) = .empty;
+    for (listed) |*file| {
+        const is_own = for (codes) |*code| {
+            if (compiler.story_files.overlaid_by(file.path, code.text()) != null) break true;
+        } else false;
+        if (!is_own) continue;
+        const bytes = try read_file(context, folder, file.path, limits.file_bytes_max);
+        // One that went since it was listed.
+        try files.append(context.arena, .{ .path = file.path, .bytes = bytes orelse continue });
+    }
+    return files.items;
+}
 
 /// The entries of the PO file `bytes`, read from `path`; a fault in it is told.
 pub fn parse_catalog(
@@ -159,13 +242,35 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         story.report_walk(context, path, failure);
         return error.Reported;
     };
+    errdefer opened.folder.close(context.io);
+    const listed = opened.list_translations(context.io, context.arena) catch |failure| {
+        story.report_walk(context, path, failure);
+        return error.Reported;
+    };
+    const grammar = try grammar_of(context, units.linked, listed);
+    if (!has_sources(&lock, &grammar)) {
+        return report(context, "the data that a language has its own of changed: run " ++
+            "'kreate lines'", .{});
+    }
     return .{
+        .items = (try compiler.printed_items.collect(context.arena, &units)).items,
+        .listed = listed,
+        .grammar = grammar,
         .folder = opened.folder,
         .files = linking.imported.listing.files,
         .units = units,
         .lock = lock,
         .lines = lines,
     };
+}
+
+/// Whether `lock` has the entries of `grammar` as they are.
+fn has_sources(lock: *const line_lock.Lock, grammar: *const compiler.grammar_units.Units) bool {
+    if (lock.sources.len != grammar.entries.len) return false;
+    return for (grammar.entries) |*entry| {
+        const source = line_lock.find_source(lock.sources, entry.path) orelse break false;
+        if (source.fingerprint != entry.fingerprint) break false;
+    } else true;
 }
 
 /// The translation units of a story that linked.
