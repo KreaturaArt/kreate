@@ -488,6 +488,12 @@ fn field(context: *Context, arguments: []const Value) Value {
     for (arguments[1..]) |key| {
         const place = if (key.origin != none) key.origin else arguments[0].origin;
         cursor = key_step(context, cursor, key, place) orelse return .{};
+        // What a key left to the run may reach, the run finds out.
+        if (key.constant == .none) continue;
+        const schema = &context.reader.documents.reads[cursor.data_file].?.schema;
+        const reason = story_paths.no_value(schema, cursor.type, cursor.marker) orelse continue;
+        context.report(place, cursor.name, reason, "", "");
+        return .{};
     }
     const end: PathEnd = .{
         .data_file = cursor.data_file,

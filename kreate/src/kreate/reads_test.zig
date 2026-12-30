@@ -35,6 +35,15 @@ const schema =
     \\    rare: bool,
     \\    note: ?bytes,
     \\    kind: Kind,
+    \\    payload: ?Payload,
+    \\    /// kreate: area
+    \\    spot: ?bytes,
+    \\
+    \\    struct Payload {
+    \\        loose: any,
+    \\        rarity: Rarity,
+    \\    }
+    \\    union Rarity { common, rare }
     \\
     \\    /// kreate: enum
     \\    union Kind {
@@ -55,6 +64,8 @@ const shipped =
     \\            .rare = true,
     \\            .note = null,
     \\            .kind = .beast,
+    \\            .payload = .{ .loose = 1, .rarity = .rare },
+    \\            .spot = "shop",
     \\        },
     \\        "owl": .{
     \\            .name = "Owl",
@@ -207,21 +218,25 @@ test "§11.1.9: data by path, as it ships and replaced" {
     const linked = try kreate_testing.link(arena, &entries);
     const story = try kreate_testing.story_of(arena, linked, .unbound);
     try expect_reads(arena, story, &.{
-        .{ "game", "data" },                 .{ "game.cards", "data" },
-        .{ "game.cards.moth", "data" },      .{ "game.cards.moth.name", "\"Moth\"" },
-        .{ "game.cards.moth.power", "1" },   .{ "game.cards.moth.part", "0.5" },
-        .{ "game.cards.moth.rare", "true" }, .{ "game.cards.moth.kind", "[beast]" },
-        .{ "game.moths", "plural" },         .{ "game.pile", "data" },
+        .{ "game", "data" },                           .{ "game.cards", "data" },
+        .{ "game.cards.moth", "data" },                .{ "game.cards.moth.name", "\"Moth\"" },
+        .{ "game.cards.moth.power", "1" },             .{ "game.cards.moth.part", "0.5" },
+        .{ "game.cards.moth.rare", "true" },           .{ "game.cards.moth.kind", "[beast]" },
+        .{ "game.moths", "plural" },                   .{ "game.pile", "data" },
         // A `null`, and a field left out.
-        .{ "game.cards.moth.note", "null" }, .{ "game.cards.owl.note", "null" },
+        .{ "game.cards.moth.note", "null" },           .{ "game.cards.owl.note", "null" },
         .{ "game.cards.owl.power", "2" },
+        // A path for the host, and what is no value (§3.6.4).
+                     .{ "game.cards.moth.spot", "\"shop\"" },
+        .{ "game.cards.owl.spot", "null" },            .{ "game.cards.moth.payload.loose", "null" },
+        .{ "game.cards.moth.payload.rarity", "null" },
         // An item steps to its entry.
-           .{ "game.first", "[moth]" },
+        .{ "game.first", "[moth]" },
         .{ "game.first.name", "\"Moth\"" },
         // What isn't there.
-         .{ "game.cards.hare", "null" },
-        .{ "game.cards.moth.more", "null" }, .{ "game.cards.moth.name.x", "null" },
-        .{ "game.pile.a", "null" },          .{ "game.", "null" },
+                   .{ "game.cards.hare", "null" },
+        .{ "game.cards.moth.more", "null" },           .{ "game.cards.moth.name.x", "null" },
+        .{ "game.pile.a", "null" },                    .{ "game.", "null" },
     });
     const replacement = try std.mem.replaceOwned(u8, arena, shipped, "\"Moth\"", "\"Mot\"");
     const memory_bytes = Story.data_memory_bytes(replacement.len);

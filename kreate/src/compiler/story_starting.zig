@@ -537,12 +537,17 @@ pub const Env = struct {
                 const added = try heap.add_text(env.pack.?.form_of(translated, 0));
                 return heap.with_translation(text_found.text, added.text);
             },
-            .any => return env.item_by_name(marker.name, document.name(node), heap),
+            // A plain `any` and an unmarked union's case are no values (§3.6.4).
+            .any => {
+                if (marker.kind != .item) return error.DataMissing;
+                return env.item_by_name(marker.name, document.name(node), heap);
+            },
             .map => return data,
             .slice => return if (marker.kind == .plural) .{ .plural = data.data } else data,
             .named => {
                 const declaration = read.schema.declarations[expected.child];
                 if (declaration.kind != .@"union") return data;
+                if (declaration.marker.kind != .@"enum") return error.DataMissing;
                 const enum_name = read.schema.declaration_name(expected.child);
                 return env.item_by_name(enum_name, document.name(node), heap);
             },
@@ -601,6 +606,14 @@ pub const Env = struct {
 
     /// A step by `name` into a data value, or into an item's entry first.
     pub fn step(env: *const Env, value: Value, name: []const u8, heap: *Heap) Error!Value {
+        const at = try env.reach(value, name, heap);
+        return env.node_value(at.data_file, at.type, at.node, at.marker, heap);
+    }
+
+    /// Where a data file's value stands, by its node, its schema type and its field's marker.
+    const Reached = struct { data_file: u32, type: u32, node: u32, marker: Marker = .{} };
+
+    fn reach(env: *const Env, value: Value, name: []const u8, heap: *Heap) Error!Reached {
         const data = switch (value) {
             .data => |data| data,
             .set => |set| try env.item_entry(set, heap),
@@ -615,22 +628,33 @@ pub const Env = struct {
                 const node = story_paths.field_value(&read.document, data.node, name);
                 if (node == no_node) return error.DataNull;
                 const field = read.schema.members[member];
-                return env.node_value(data.data_file, field.type, node, field.marker, heap);
+                return .{
+                    .data_file = data.data_file,
+                    .type = field.type,
+                    .node = node,
+                    .marker = field.marker,
+                };
             },
             .map => {
                 const node = story_paths.entry_value(&read.document, data.node, name);
                 if (node == no_node) return error.DataMissing;
-                return env.node_value(data.data_file, expected.child, node, .{}, heap);
+                return .{ .data_file = data.data_file, .type = expected.child, .node = node };
             },
             else => return error.DataMissing,
         }
     }
 
     /// `@field`'s key: a text or an item names a field or an entry, a whole number an
-    /// array's element (§3.6.2).
+    /// array's element (§3.6.2). A path for the host is no value (§3.6.4), though the host
+    /// reads it, by `step`.
     pub fn step_by_key(env: *const Env, value: Value, key: Value, heap: *Heap) Error!Value {
         switch (key) {
-            .text => |key_text| return env.step(value, heap.text_bytes(key_text), heap),
+            .text => |key_text| {
+                const at = try env.reach(value, heap.text_bytes(key_text), heap);
+                const kind = at.marker.kind;
+                if (kind == .area or kind == .character) return error.DataMissing;
+                return env.node_value(at.data_file, at.type, at.node, at.marker, heap);
+            },
             .set => |set| {
                 const context: operators.Context = .{ .heap = heap, .enums = &env.enums_table };
                 if (operators.count(context, set) != 1) return error.NotOneItem;

@@ -444,26 +444,31 @@ fn union_enum(context: *const Context, name: []const u8) u32 {
 /// unmarked union. Whether it ends on none of them.
 fn check_reached(context: *Context, cursor: Cursor) bool {
     const schema = &context.read(cursor.data_file).schema;
-    const reached = schema.types[cursor.type];
+    const reason = no_value(schema, cursor.type, cursor.marker) orelse return true;
+    context.report(cursor.name, "", reason);
+    return false;
+}
+
+/// Why the story can't read what a schema holds of `type_index`, marked `marker` (spec
+/// §3.6.4), to stand after its name; or null where it can.
+pub fn no_value(schema: *const Schema, type_index: u32, marker: Marker) ?[]const u8 {
+    const reached = schema.types[type_index];
     switch (reached.tag) {
-        .any => if (cursor.marker.kind != .item) {
-            context.report(cursor.name, "", " is 'any', which only 'kreate: item' makes readable");
-            return false;
+        .any => if (marker.kind != .item) {
+            return " is 'any', which only 'kreate: item' makes readable";
         },
-        .bytes => if (cursor.marker.kind == .area or cursor.marker.kind == .character) {
-            context.report(cursor.name, "", " is a path for the host, not a value");
-            return false;
+        .bytes => if (marker.kind == .area or marker.kind == .character) {
+            return " is a path for the host, not a value";
         },
         .named => {
             const declaration = schema.declarations[reached.child];
             if (declaration.kind == .@"union" and declaration.marker.kind != .@"enum") {
-                context.report(cursor.name, "", " is a case of an unmarked union, not a value");
-                return false;
+                return " is a case of an unmarked union, not a value";
             }
         },
-        else => {},
+        .int, .float, .bool, .slice, .map => {},
     }
-    return true;
+    return null;
 }
 
 /// The value of the field `name` of the struct at `node`, or `no_node`: when the node isn't

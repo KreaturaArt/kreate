@@ -15,6 +15,9 @@ const cards_schema =
     \\    power: int,
     \\    deck: []int,
     \\    rarity: Rarity,
+    \\    payload: any,
+    \\    /// kreate: area
+    \\    spot: ?bytes,
     \\
     \\    union Rarity { common, rare }
     \\}
@@ -22,8 +25,8 @@ const cards_schema =
 
 const cards =
     \\{
-    \\    "moth": .{ .power = 1, .deck = [1, 2], .rarity = .common },
-    \\    "adder": .{ .power = 2, .deck = [], .rarity = .rare },
+    \\    "moth": .{ .power = 1, .deck = [1, 2], .rarity = .common, .payload = 1, .spot = null },
+    \\    "adder": .{ .power = 2, .deck = [], .rarity = .rare, .payload = 2, .spot = null },
     \\}
 ;
 
@@ -80,6 +83,23 @@ test "a literal key the data lacks" {
         \\story.krt:5:45: 'deck' has 2 elements, none at -1
         \\story.krt:6:16: 'power' has no fields, so no 'x'
         \\story.krt:7:16: 'seasons' has no entry 'winter'
+        \\
+    );
+}
+
+test "a literal key that reaches what is no value" {
+    try expect_diagnostics(&data_entries(
+        \\var a = @field(cards.moth, "payload")
+        \\var b = @field(cards, .moth, "spot")
+        \\var c = @field(cards.moth, "rarity")
+        \\var d = @field(cards.moth, "rarity", "x")
+        \\function maybe(key: text) = @field(cards.moth, key)
+        \\
+    ),
+        \\story.krt:1:16: 'payload' is 'any', which only 'kreate: item' makes readable
+        \\story.krt:2:16: 'spot' is a path for the host, not a value
+        \\story.krt:3:16: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:4:16: 'rarity' is a case of an unmarked union, not a value
         \\
     );
 }

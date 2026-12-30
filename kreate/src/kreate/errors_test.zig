@@ -274,6 +274,50 @@ test "§13.3.7: a data value printed, and a step into a null" {
     }
 }
 
+test "§13.3.7: a key only the run knows, to what is no value" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const linked = try kreate_testing.link(arena, try arena.dupe(Entry, &.{
+        .{ .path = "cards.ziggy-schema", .bytes =
+        \\$ = Card
+        \\
+        \\struct Card {
+        \\    power: int,
+        \\    loose: any,
+        \\    /// kreate: area
+        \\    spot: bytes,
+        \\    rarity: Rarity,
+        \\
+        \\    union Rarity { common, rare }
+        \\}
+        \\
+        },
+        .{ .path = "cards.ziggy", .bytes =
+        \\.{ .power = 5, .loose = 1, .spot = "a", .rarity = .rare }
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\var key = "power"
+        \\area a
+        \\    cue c
+        \\        | {@field(cards, key)}
+        \\    end cue
+        \\end area
+        \\
+        },
+    }));
+    for ([_][]const u8{ "power", "loose", "spot", "rarity" }) |key| {
+        const story = try kreate_testing.story_of(arena, linked, .unbound);
+        var words: [16]u64 = undefined;
+        var heap: Heap = .{ .words = &words };
+        try story.set_value("key", try heap.add_text(key), &heap);
+        const actual = try kreate_testing.transcript(arena, story, "a", &.{});
+        const is_error = std.mem.indexOf(u8, actual, "= error DataMissing in a.c") != null;
+        try testing.expectEqual(!std.mem.eql(u8, key, "power"), is_error);
+    }
+}
+
 test "§13.1: more cues played in one step than 64" {
     try expect_error(
         \\area a
