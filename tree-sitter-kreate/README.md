@@ -131,13 +131,13 @@ sideways as little as needed.
 
 ## Editors
 
-The grammar lives in the `tree-sitter-kreate/` folder of the kreate repository, so editors
-that fetch grammars from git need that subfolder. Replace `<revision>` with a commit of the
-repository.
+[editors/](../editors/README.md) has the setups for Helix, Neovim and Zed: this grammar with
+kreate's language server, `kreate lsp`. The grammar lives in the `tree-sitter-kreate/` folder of
+the kreate repository, so editors that fetch grammars from git need that subfolder.
 
 ### Helix
 
-To try this checkout's grammar without setting anything up:
+To try this checkout's grammar and server without setting anything up:
 
 ```shell
 mise //tree-sitter-kreate:helix samples/story/fair/fair.krt   # from the repository root
@@ -145,90 +145,19 @@ mise run helix ../samples/00_showcase.krt                     # from tree-sitter
 ```
 
 [scripts/helix.sh](scripts/helix.sh) builds a Helix config under `target/helix/`: links to
-your config files and runtime files, your `languages.toml` with kreate added, the grammar built
-from `src/`, and a link to `queries/`, so query edits show the next time Helix starts. It runs
-`hx` with `XDG_CONFIG_HOME` pointing there; programs Helix starts, such as language servers,
-see that directory too. Your own config is not changed. Every argument goes to `hx`
-(`mise run helix --health kreate`).
+your config files and runtime files, your `languages.toml` with
+[that of editors/helix](../editors/helix/languages.toml) added, the grammar built from `src/`, and
+a link to `queries/`, so query edits show the next time Helix starts. The server is `../kreate`,
+built first. It runs `hx` with `XDG_CONFIG_HOME` pointing there; programs Helix starts, such as
+language servers, see that directory too. Your own config is not changed. Every argument goes to
+`hx` (`mise run helix --health kreate`).
 
-To install the grammar for good, tried with Helix 25.07 (the grammar builds and every query
-compiles), add to `~/.config/helix/languages.toml`:
+To install both for good, follow [editors/helix](../editors/helix/README.md).
 
-```toml
-[[language]]
-name = "kreate"
-scope = "source.kreate"
-injection-regex = "^(kreate|krt)$"
-file-types = ["krt", "kreate"]
-comment-token = "//"
-indent = { tab-width = 4, unit = "    " }
-soft-wrap = { enable = true }
-grammar = "kreate"
+### Neovim and Zed
 
-[[grammar]]
-name = "kreate"
-source = { git = "https://github.com/KreaturaArt/kreate", rev = "<revision>", subpath = "tree-sitter-kreate" }
-```
-
-Then copy the queries and build the grammar:
-
-```shell
-mkdir -p ~/.config/helix/runtime/queries/kreate
-cp queries/*.scm ~/.config/helix/runtime/queries/kreate/
-hx --grammar fetch && hx --grammar build
-hx --health kreate
-```
-
-Soft wrap is on because text lines have no column limit (spec §2.6). The capture names follow
-Neovim's, which Helix themes mostly cover through parent scopes (`keyword.conditional` falls
-back to `keyword`); numbers (`@number`) stay uncoloured in Helix themes, which use
-`constant.numeric`.
-
-### Neovim
-
-Not tried. With nvim-treesitter's `main` branch, register the parser and the file types:
-
-```lua
-vim.filetype.add({ extension = { krt = "kreate", kreate = "kreate" } })
-vim.api.nvim_create_autocmd("User", {
-  pattern = "TSUpdate",
-  callback = function()
-    require("nvim-treesitter.parsers").kreate = {
-      install_info = {
-        url = "https://github.com/KreaturaArt/kreate",
-        revision = "<revision>",
-        location = "tree-sitter-kreate",
-        queries = "tree-sitter-kreate/queries",
-      },
-    }
-  end,
-})
-```
-
-Then `:TSInstall kreate`. `indents.scm` uses Helix's capture names (`@indent`, `@outdent`);
-Neovim reads `@indent.begin` and `@indent.end`, so indentation needs its own query there.
-
-### Zed
-
-Not tried. A Zed extension names the grammar's folder with `path`:
-
-```toml
-# extension.toml
-[grammars.kreate]
-repository = "https://github.com/KreaturaArt/kreate"
-rev = "<revision>"
-path = "tree-sitter-kreate"
-```
-
-```toml
-# languages/kreate/config.toml
-name = "kreate"
-grammar = "kreate"
-path_suffixes = ["krt", "kreate"]
-line_comments = ["// "]
-```
-
-Copy `queries/highlights.scm` to `languages/kreate/highlights.scm`.
+Not tried: [editors/nvim](../editors/nvim/README.md) and [editors/zed](../editors/zed/README.md).
+`indents.scm` uses Helix's capture names, so Neovim needs an indent query of its own.
 
 ## Using it from Zig
 

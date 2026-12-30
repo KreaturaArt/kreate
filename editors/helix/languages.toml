@@ -1,0 +1,54 @@
+# kreate and Ziggy in Helix, with kreate's language server. README.md has the steps.
+# `mise //tree-sitter-kreate:helix` starts Helix with this file, and with this checkout's
+# grammar and server in place of the ones named here (tree-sitter-kreate/scripts/helix.sh).
+
+[language-server.kreate-lsp]
+command = "kreate"
+args = ["lsp"]
+
+[[language]]
+name = "kreate"
+scope = "source.kreate"
+injection-regex = "^(kreate|krt)$"
+file-types = ["krt", "kreate"]
+comment-token = "//"
+indent = { tab-width = 4, unit = "    " }
+soft-wrap = { enable = true }
+grammar = "kreate"
+auto-format = true
+language-servers = ["kreate-lsp"]
+
+[[grammar]]
+name = "kreate"
+source = { git = "https://github.com/KreaturaArt/kreate", rev = "dc68cd4c9218c3dcd93ee1cdfd32da54022b97be", subpath = "tree-sitter-kreate" }
+
+# Ziggy's languages, as its own editors/helix has them, but served by kreate's server, which
+# asks `ziggy lsp` for what is Ziggy's own.
+
+[[language]]
+name = "ziggy"
+scope = "text.ziggy"
+injection-regex = "ziggy|zgy"
+file-types = ["ziggy", "zgy"]
+comment-token = "//"
+indent = { tab-width = 4, unit = "    " }
+auto-format = true
+language-servers = ["kreate-lsp"]
+
+[[grammar]]
+name = "ziggy"
+source = { git = "https://github.com/kristoff-it/ziggy", rev = "7fc62a537ba3e3a84287025b5b794e0cfaadef2f", subpath = "tree-sitter-ziggy" }
+
+[[language]]
+name = "ziggy_schema"
+scope = "text.ziggy_schema"
+injection-regex = "ziggy-schema|zgy-schema"
+file-types = ["ziggy-schema", "zgy-schema"]
+comment-token = "///"
+indent = { tab-width = 4, unit = "    " }
+auto-format = true
+language-servers = ["kreate-lsp"]
+
+[[grammar]]
+name = "ziggy_schema"
+source = { git = "https://github.com/kristoff-it/ziggy", rev = "7fc62a537ba3e3a84287025b5b794e0cfaadef2f", subpath = "tree-sitter-ziggy-schema" }

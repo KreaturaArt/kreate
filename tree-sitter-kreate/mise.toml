@@ -127,7 +127,7 @@ zig build test
 '''
 
 [tasks.helix]
-description = "Start Helix with this checkout's kreate grammar; arguments go to hx"
+description = "Start Helix with this checkout's grammar and kreate lsp; arguments go to hx"
 dir = "{{cwd}}"
 raw_args = true
 run = "{{config_root}}/scripts/helix.sh"

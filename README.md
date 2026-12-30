@@ -11,9 +11,11 @@ the game sends events, and kreate answers with lines, options and barks.
   conversations.
 - **Readable for tools:** every line lexes on its own, blocks close with `end cue`, and the grammar
   decides with at most two tokens of lookahead, never backtracking.
-- **Editor support today:** a [tree-sitter grammar](tree-sitter-kreate/README.md) with
-  highlighting, folds, indents and recovery for half-written files, for Helix, Neovim, Zed
-  and Zig programs.
+- **Editor support today:** a language server, `kreate lsp`, with errors as you type, go to
+  definition, hover and formatting, in scripts and in Ziggy data; and a
+  [tree-sitter grammar](tree-sitter-kreate/README.md) with highlighting, folds, indents and
+  recovery for half-written files. [editors/](editors/README.md) sets both up in Helix, Neovim
+  and Zed.
 - **A Zig runtime** compiles a story into a game with a Zig core, with typed bindings, saves and
   hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)); a Godot plugin is designed in the
   spec and not built yet.
@@ -93,7 +95,7 @@ every task runs from anywhere as `mise //<project>:<task>`.
 ```sh
 mise //tree-sitter-kreate:run-zig-dvui                                # the editor, samples first
 mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt    # or any .krt file
-mise //tree-sitter-kreate:helix samples/00_showcase.krt               # Helix with the grammar
+mise //tree-sitter-kreate:helix samples/00_showcase.krt               # Helix with the grammar and server
 mise //tree-sitter-kreate:ci                                          # every check
 mise tasks --all                                                      # every task
 ```
@@ -212,9 +214,9 @@ the errors with a Go to button each.
 
 ### Editors
 
-Helix, Neovim and Zed setups are in the
-[grammar's README](tree-sitter-kreate/README.md#editors). `mise //tree-sitter-kreate:helix`
-starts Helix with this checkout's grammar without touching your Helix config.
+[editors/](editors/README.md) has the setups for Helix, and untried ones for Neovim and Zed:
+kreate's language server, `kreate lsp`, and the grammar. `mise //tree-sitter-kreate:helix` starts
+Helix with this checkout's server and grammar without touching your Helix config.
 
 ## Docs
 
@@ -228,7 +230,8 @@ starts Helix with this checkout's grammar without touching your Helix config.
 | [design/ink-shortcomings.md](design/ink-shortcomings.md) | The ink features the goals rule out, with evidence |
 | [design/explorations/](design/explorations/README.md) | The eight rounds of design, with reports |
 | [samples/README.md](samples/README.md) | The kreate samples |
-| [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries, editors and the dvui sample |
+| [editors/README.md](editors/README.md) | The language server and the grammar in Helix, Neovim and Zed |
+| [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries and the dvui sample |
 | [tree-sitter-kreate/SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) | The grammar compared with the spec |
 
 ## Development
