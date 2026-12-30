@@ -11,6 +11,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const core = @import("core");
 const kreate_data = @import("kreate_data");
+const data_edit = @import("data_edit.zig");
 const data_tree = @import("data_tree.zig");
 const memory_carver = @import("memory_carver.zig");
 const story_files = @import("story_files.zig");
@@ -31,6 +32,11 @@ pub const Overlay = struct {
     /// The whole document: what the language's file has, over what it leaves out.
     bytes: []const u8,
     tree: Tree,
+    /// The language's own file, or null when it has none and this is the one of the language it
+    /// falls back on.
+    own: ?Own = null,
+
+    pub const Own = struct { bytes: []const u8, tree: Tree };
 
     fn less(_: void, left: Overlay, right: Overlay) bool {
         return left.data_file < right.data_file;
@@ -109,7 +115,10 @@ pub fn read(
         const is_own = for (overlays.items) |*own| {
             if (own.data_file == below.data_file) break true;
         } else false;
-        if (!is_own) try overlays.append(arena, below.*);
+        if (is_own) continue;
+        var inherited = below.*;
+        inherited.own = null;
+        try overlays.append(arena, inherited);
     }
     std.mem.sort(Overlay, overlays.items, {}, Overlay.less);
     return overlays.items;
@@ -146,25 +155,29 @@ const Reader = struct {
             return reader.fail(0, "'{s}' is the catalog's to translate: keep grammar " ++
                 "apart", .{path});
         }
-        const below: ?*const Overlay = for (reader.language.under) |*own| {
-            if (own.data_file == data_file) break own;
-        } else null;
-        var tree: Tree = if (below) |own|
-            .{ .arena = reader.arena, .nodes = try own.tree.nodes.clone(reader.arena) }
-        else
-            try .of(reader.arena, &shipped.document, 0);
-        tree.uncover();
-        const layer = 1 + if (below == null) 0 else tree_layers(&tree);
-        try tree.lay_over(&(try reader.parse(layer)));
+        var tree = try base_of(reader.arena, reader.language, data_file);
+        const layer = 1 + tree_layers(&tree);
+        const own = try reader.parse(tree.nodes.items[Tree.root].kind, layer);
+        try tree.lay_over(&own);
         const writing: Writing = try .of(&tree);
         try reader.check(data_file, &tree, &writing, layer);
-        return .{ .data_file = data_file, .bytes = writing.text.items, .tree = tree };
+        return .{
+            .data_file = data_file,
+            .bytes = writing.text.items,
+            .tree = tree,
+            .own = .{ .bytes = reader.entry.bytes, .tree = own },
+        };
     }
 
-    /// The file's own document.
-    fn parse(reader: *Reader, layer: u32) Error!Tree {
+    /// The file's own document, over one whose value is of the kind `kind`. One with nothing
+    /// but comments leaves everything out.
+    fn parse(reader: *Reader, kind: data_tree.Kind, layer: u32) Error!Tree {
         assert(layer > 0);
         const entry = reader.entry;
+        const has_names = kind == .@"struct" or kind == .map;
+        if (has_names and data_edit.has_only_comments(entry.bytes)) {
+            return .empty(reader.arena, kind, layer);
+        }
         const nodes_max = @min(entry.bytes.len, core.limits.data_file_bytes_max) + 1;
         const nodes = try reader.gpa.alloc(kreate_data.document.Node, nodes_max);
         defer reader.gpa.free(nodes);
@@ -190,20 +203,72 @@ const Reader = struct {
         writing: *const Writing,
         layer: u32,
     ) Error!void {
-        const bytes = writing.text.items;
-        const size: usize = @intCast(story_replacement.memory_bytes(bytes.len));
-        const memory = try reader.gpa.alignedAlloc(u8, alignment, size);
-        defer reader.gpa.free(memory);
-        const linked = reader.language.linked;
         const found = &reader.diagnostic;
-        _ = story_replacement.read(linked, data_file, bytes, memory, found) catch {
-            const node = &tree.nodes.items[writing.node_at(found.line)];
-            const offset = if (node.layer == layer) node.start else 0;
-            const message = try reader.arena.dupe(u8, found.message());
-            return reader.fail(offset, "{s}", .{message});
-        };
+        const linked = reader.language.linked;
+        if (try is_valid(reader.gpa, linked, data_file, writing, found)) return;
+        const node = &tree.nodes.items[writing.node_at(found.line)];
+        const offset = if (node.layer == layer) node.start else 0;
+        const message = try reader.arena.dupe(u8, found.message());
+        return reader.fail(offset, "{s}", .{message});
     }
 };
+
+/// What stands under the file that `language` has over `data_file`: the story's document, or
+/// what the language it falls back on makes of it.
+pub fn base_of(arena: Allocator, language: *const Language, data_file: u32) Allocator.Error!Tree {
+    for (language.under) |*below| {
+        if (below.data_file != data_file) continue;
+        var tree: Tree = .{ .arena = arena, .nodes = try below.tree.nodes.clone(arena) };
+        tree.uncover();
+        return tree;
+    }
+    return .of(arena, &language.linked.documents.reads[data_file].?.document, 0);
+}
+
+/// Whether what `writing` has may be the document of `data_file`; if not, `diagnostic` says
+/// why, at its line there.
+fn is_valid(
+    gpa: Allocator,
+    linked: *const Linked,
+    data_file: u32,
+    writing: *const Writing,
+    diagnostic: *Diagnostic,
+) Allocator.Error!bool {
+    const bytes = writing.text.items;
+    assert(bytes.len > 0);
+    const size: usize = @intCast(story_replacement.memory_bytes(bytes.len));
+    const memory = try gpa.alignedAlloc(u8, alignment, size);
+    defer gpa.free(memory);
+    _ = story_replacement.read(linked, data_file, bytes, memory, diagnostic) catch return false;
+    return true;
+}
+
+/// Why a tree can't be a language's file.
+pub const Fault = struct {
+    /// The unit whose value breaks the rule, or `data_tree.none` for one that was in the file.
+    unit: u32,
+    message: []const u8,
+};
+
+/// Checks `own` as the file that `language` has over `data_file`, as `read` does one.
+pub fn check(
+    gpa: Allocator,
+    arena: Allocator,
+    language: *const Language,
+    data_file: u32,
+    own: *const Tree,
+) Allocator.Error!?Fault {
+    var tree = try base_of(arena, language, data_file);
+    try tree.lay_over(own);
+    const writing: Writing = try .of(&tree);
+    var diagnostic: Diagnostic = .{};
+    if (try is_valid(gpa, language.linked, data_file, &writing, &diagnostic)) return null;
+    assert(diagnostic.message().len > 0);
+    return .{
+        .unit = tree.nodes.items[writing.node_at(diagnostic.line)].unit,
+        .message = try arena.dupe(u8, diagnostic.message()),
+    };
+}
 
 /// How many documents were laid over the first of `tree`.
 fn tree_layers(tree: *const Tree) u32 {

@@ -16,6 +16,8 @@ const core = @import("core");
 const kreate_data = @import("kreate_data");
 const catalog = @import("catalog.zig");
 const catalog_import = @import("catalog_import.zig");
+const grammar_catalog = @import("grammar_catalog.zig");
+const grammar_units = @import("grammar_units.zig");
 const language_overlays = @import("language_overlays.zig");
 const line_lock = @import("line_lock.zig");
 const pack_image = @import("pack_image.zig");
@@ -136,6 +138,8 @@ pub const Builder = struct {
         @memset(reads, null);
         const overlays = try arena.alloc(?[]const Overlay, linked.languages.len);
         @memset(overlays, null);
+        const paths = try arena.alloc([]const u8, story.entries.len);
+        for (paths, story.entries) |*path, *entry| path.* = entry.path;
         return .{
             .gpa = gpa,
             .arena = arena,
@@ -144,6 +148,7 @@ pub const Builder = struct {
                 .units = units,
                 .lines = lines,
                 .items = (try printed_items.collect(arena, units)).items,
+                .grammar = try grammar_units.collect(arena, linked, paths),
             },
             .lock = lock,
             .reads = reads,
@@ -207,7 +212,14 @@ pub const Builder = struct {
             .language = Language.find(code) catch unreachable,
         };
         const path = try target.path(arena);
-        const entries = try builder.entries_of(path);
+        var chain: [chain_max]u32 = undefined;
+        const chained = chain_of(builder.story.linked.languages, place, &chain);
+        const entries = try grammar_catalog.own_entries(
+            arena,
+            &builder.texts.grammar,
+            try builder.entries_of(path),
+            try builder.overlays_of(chained),
+        );
         const story: catalog_import.Story = .{
             .files = builder.story.files,
             .texts = &builder.texts,
@@ -308,21 +320,12 @@ fn broken(arena: Allocator, diagnostic: *const kreate_data.Diagnostic) Allocator
     };
 }
 
-/// The language `place` of `languages` and the one it falls back on, if the story is
-/// translated to it: a language in a region has the language's own, but one in another script
-/// is another language, and the source's needs no pack.
+/// The language `place` of `languages` and the one it falls back on.
 fn chain_of(languages: []const Code, place: u32, chain: *[chain_max]u32) []const u32 {
     chain[0] = place;
-    const code = languages[place].text();
-    const end = std.mem.lastIndexOfScalar(u8, code, '_') orelse return chain[0..1];
-    // `Hant` is a script; `AT` and `419` are regions.
-    if (code.len - end - 1 > 3) return chain[0..1];
-    for (languages[1..], 1..) |*own, index| {
-        if (!std.mem.eql(u8, own.text(), code[0..end])) continue;
-        chain[1] = @intCast(index);
-        return chain[0..2];
-    }
-    return chain[0..1];
+    chain[1] = core.languages.fallback_of(languages, place) orelse return chain[0..1];
+    assert(chain[1] != place);
+    return chain[0..2];
 }
 
 /// Leaves in `units` those of `all` whose texts `lock` has a line of, and gives their lines.
@@ -386,6 +389,8 @@ const Found = struct {
             if (language == none) continue;
             const translation = &reads[language].translations[index].?;
             const place: u32 = @intCast(index);
+            // A value of language data is in its file, which goes in whole.
+            if (texts.grammar_at(place) != null) continue;
             if (place >= texts.units.list.len) {
                 try found.items.append(arena, .{
                     .declaration = texts.items[place - texts.units.list.len].declaration,

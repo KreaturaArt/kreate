@@ -51,6 +51,31 @@ pub fn text_of(
     }
 }
 
+/// The same for a value as it is written, `ziggy`.
+pub fn text_of_written(
+    arena: Allocator,
+    ziggy: []const u8,
+    form: Form,
+) Allocator.Error![]const u8 {
+    const source = try std.fmt.allocPrint(arena, ".v = {s}\n,", .{ziggy});
+    const nodes = try arena.alloc(kreate_data.document.Node, source.len + 2);
+    var diagnostic: kreate_data.Diagnostic = .{};
+    // It was a value of a document.
+    const document = kreate_data.document.parse(source, nodes, "v", &diagnostic) catch
+        unreachable;
+    const value = document.value(document.node(Document.root).first_child);
+    const is_text = switch (document.node(value).tag) {
+        .string, .string_escaped, .string_lines => true,
+        else => false,
+    };
+    // An `any` may have another form in the language's file than in the story's.
+    const is_name = document.text(value)[0] == '.';
+    if (is_text != (form == .text) or is_name != (form == .name)) {
+        if (document.node(value).tag != .null) return ziggy;
+    }
+    return text_of(arena, &document, value, form);
+}
+
 fn quoted(arena: Allocator, text: []const u8) Allocator.Error![]const u8 {
     var written: std.Io.Writer.Allocating = .init(arena);
     values.write_string(text, &written.writer) catch return error.OutOfMemory;
@@ -133,7 +158,19 @@ test "a value goes to a catalog and comes back" {
         try testing.expectEqualStrings(text, try text_of(arena, &document, node, form));
         const back = try written_of(arena, text, form);
         try testing.expectEqualStrings(ziggy, back.ziggy);
+        try testing.expectEqualStrings(text, try text_of_written(arena, ziggy, form));
     }
+}
+
+test "a text that is written otherwise, and a value of another form" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const lines = try text_of_written(arena, "\\\\die\n    \\\\Lampe", .text);
+    try testing.expectEqualStrings("die\nLampe", lines);
+    try testing.expectEqualStrings("3", try text_of_written(arena, "3", .text));
+    try testing.expectEqualStrings(".a", try text_of_written(arena, ".a", .value));
+    try testing.expectEqualStrings("\"a\"", try text_of_written(arena, "\"a\"", .name));
 }
 
 test "a text that is no value of its form is refused" {

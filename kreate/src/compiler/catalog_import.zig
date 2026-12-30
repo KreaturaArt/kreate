@@ -14,6 +14,8 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const catalog = @import("catalog.zig");
 const catalog_comments = @import("catalog_comments.zig");
+const grammar_catalog = @import("grammar_catalog.zig");
+const grammar_units = @import("grammar_units.zig");
 const line_lock = @import("line_lock.zig");
 const po = @import("po.zig");
 const po_plurals = @import("po_plurals.zig");
@@ -30,6 +32,9 @@ pub const Story = struct {
     texts: *const catalog.Texts,
     lock: *const line_lock.Lock,
     target: *const catalog.Target,
+    /// The language's data, for the texts' values of it: null when they have none, or when they
+    /// aren't checked, in the language's own catalog, whose files are.
+    data: ?*const grammar_catalog.Data = null,
 };
 
 /// Something to say of an entry.
@@ -65,7 +70,7 @@ pub const Reading = struct {
     is_other: bool = false,
     /// Whether the file has the translator's comments.
     has_comments: bool = true,
-    /// Of each of the story's texts, its units' and then its items', or null.
+    /// Of each of the story's texts, by its place (`catalog.Texts`), or null.
     translations: []const ?Translation = &.{},
     /// The rules that entries break, and what is worth a look; both by line.
     faults: []const Remark = &.{},
@@ -122,6 +127,7 @@ pub fn read(
     if (try reader.read_header(entries)) {
         for (entries) |*entry| if (!entry.is_header()) try reader.read_entry(entry);
         try reader.check_lines(gpa);
+        try reader.check_grammar(gpa);
     } else {
         reader.reading.is_other = true;
     }
@@ -239,6 +245,7 @@ const Reader = struct {
             try reader.add(&reader.outdated, entry, "the text has changed since", .{});
         }
         const units = reader.story.texts.units;
+        if (reader.story.texts.grammar_at(place) != null) return;
         if (place >= units.list.len) {
             const fault = translated_text.fault_of_item(translation.forms[0]) orelse return;
             return reader.refuse(place, fault);
@@ -271,6 +278,7 @@ const Reader = struct {
 
     /// Whether `context` was one of the story's: no line gets an ID that was another's.
     fn is_gone(reader: *const Reader, context: []const u8) bool {
+        if (grammar_units.is_context(context)) return true;
         if (std.mem.startsWith(u8, context, "item.")) return true;
         for (reader.story.lock.lines) |*line| {
             if (std.mem.eql(u8, line.id.text(), context)) return line.state == .retired;
@@ -286,12 +294,16 @@ const Reader = struct {
         place: u32,
     ) Allocator.Error!Translation {
         assert(place < reader.templates.len);
-        const lines = reader.story.texts.lines;
-        const line = if (place < lines.len) lines[place] else null;
+        const version = reader.story.texts.version_at(place);
         const template = &reader.templates[place];
         // A tool may leave out the comment that says it.
         const fingerprint = catalog.fingerprint_of(entry) orelse
-            if (has_same_text(entry, template)) if (line) |own| own.fingerprint else null else null;
+            if (!has_same_text(entry, template))
+                null
+            else if (version) |*own|
+                own.fingerprint
+            else
+                null;
         const forms = if (entry.source.plural == null) entry.forms else forms: {
             const forms = try reader.arena.alloc([]const u8, reader.order.count);
             for (forms, reader.order.list()) |*form, own| {
@@ -303,8 +315,8 @@ const Reader = struct {
             .entry = entry,
             .forms = forms,
             .fingerprint = fingerprint,
-            .is_stale = if (line) |own|
-                !catalog.is_current(own, fingerprint)
+            .is_stale = if (version) |*own|
+                !own.is_current(fingerprint)
             else
                 !has_same_text(entry, template),
         };
@@ -335,6 +347,24 @@ const Reader = struct {
                 try reader.add(&reader.notes, translation.entry, format, .{code});
             }
             if (text.fault) |fault| try reader.refuse(text.unit, fault);
+        }
+    }
+
+    /// Checks the values of language data, in its files.
+    fn check_grammar(reader: *Reader, gpa: Allocator) Allocator.Error!void {
+        const arena = reader.arena;
+        const texts = reader.story.texts;
+        const data = reader.story.data orelse return;
+        assert(!reader.is_own);
+        const start = texts.grammar_start();
+        const values = try arena.alloc(?[]const u8, texts.grammar.list.len);
+        for (values, reader.translations[start..]) |*value, *translation| {
+            value.* = if (translation.*) |*found| found.forms[0] else null;
+        }
+        const faults = try arena.alloc(?[]const u8, values.len);
+        try grammar_catalog.check(gpa, arena, data, &texts.grammar, values, faults);
+        for (faults, start..) |maybe_fault, place| {
+            if (maybe_fault) |fault| try reader.refuse(@intCast(place), fault);
         }
     }
 };
@@ -399,8 +429,7 @@ pub fn merge(
             continue;
         };
         if (had) |entry| {
-            const line = if (place < texts.lines.len) texts.lines[place] else null;
-            const is_good = catalog.is_done(line, entry);
+            const is_good = catalog.is_done(texts.version_at(@intCast(place)), entry);
             const has_text = is_good or
                 (has_same_text(entry, translation.entry) and !entry.is_fuzzy());
             if (has_text and has_same_forms(entry.forms, translation.forms)) {
@@ -431,8 +460,7 @@ fn entry_of(arena: Allocator, translation: *const Translation) Allocator.Error!E
     const source = translation.entry.source;
     assert(translation.forms.len > 0);
     var extracted: []const []const u8 = &.{};
-    // A plural's can't be worked out from its two texts.
-    if (source.plural != null) if (translation.fingerprint) |fingerprint| {
+    if (catalog.needs_fingerprint(translation.entry)) if (translation.fingerprint) |fingerprint| {
         extracted = try arena.dupe([]const u8, &.{
             try catalog_comments.fingerprint_text(arena, fingerprint),
         });

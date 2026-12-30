@@ -128,9 +128,16 @@ test "an overlay stands over its data file, and one of a region over the languag
         \\}
         \\
     , austrian[0].bytes);
-    // Without a file of its own it has the language's.
+    // Without a file of its own it has the language's, as with one that says nothing yet.
     const other = try overlay_of(arena, linked, "de_CH", &entries, german);
     try testing.expectEqualStrings(german[0].bytes, other[0].bytes);
+    try testing.expectEqual(null, other[0].own);
+    const empty = [_]Entry{
+        .{ .path = "l10n/de_CH/table/nouns.ziggy", .bytes = "// Folgt.\n" },
+    };
+    const same = try overlay_of(arena, linked, "de_CH", &empty, german);
+    try testing.expectEqualStrings(german[0].bytes, same[0].bytes);
+    try testing.expectEqualStrings("// Folgt.\n", same[0].own.?.bytes);
 }
 
 test "each rule that a language's data file may break is told at its place" {
@@ -144,7 +151,7 @@ test "each rule that a language's data file may break is told at its place" {
         // A tool file is no data file.
         .{ .path = "l10n/de/story.ziggy", .bytes = ".{}\n" },
         .{ .path = "l10n/de/signs.ziggy", .bytes = ".gate = \"Tor\"\n" },
-        .{ .path = nouns, .bytes = "" },
+        .{ .path = nouns, .bytes = "[]" },
         .{ .path = nouns, .bytes = "{\n    \"lamp\": .{ .the = 3 },\n}\n" },
         .{ .path = nouns, .bytes = "{\n    \"lamp\": .{\n        .die = \"\" },\n}\n" },
         .{ .path = nouns, .bytes = "{\n    \"lamp\": .{ .gender = .x },\n}\n" },
@@ -170,7 +177,7 @@ test "each rule that a language's data file may break is told at its place" {
         \\l10n/de/nouns.ziggy:1:1: the story has no data file 'nouns.ziggy' for it to stand over
         \\l10n/de/story.ziggy:1:1: the story has no data file 'story.ziggy' for it to stand over
         \\l10n/de/signs.ziggy:1:1: 'signs.ziggy' is the catalog's to translate: keep grammar apart
-        \\l10n/de/table/nouns.ziggy:1:1: the document is empty
+        \\l10n/de/table/nouns.ziggy:1:1: expected a map, found an array
         \\l10n/de/table/nouns.ziggy:2:23: expected a string, found an int
         \\l10n/de/table/nouns.ziggy:3:16: Noun has no field 'die'
         \\l10n/de/table/nouns.ziggy:2:26: Gender has no case 'x'

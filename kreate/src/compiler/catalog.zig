@@ -5,7 +5,9 @@
 //! An entry's context is its line ID, so a translation stays with its line whatever becomes of
 //! the text. The entry of a language's catalog keeps the text it was translated from: when
 //! that is no longer the story's, nor one that `kreate lines --minor` says still counts, the
-//! translation is fuzzy, and stands with the text it was made from.
+//! translation is fuzzy, and stands with the text it was made from. An entry of language data
+//! (grammar_units.zig) has its path in the data for its context, and is fuzzy when any value of
+//! its source entry changed.
 //!
 //! Only the tools run this: it allocates from an arena its caller frees.
 
@@ -15,6 +17,7 @@ const Allocator = std.mem.Allocator;
 const languages = @import("core").languages;
 const catalog_comments = @import("catalog_comments.zig");
 const catalog_text = @import("catalog_text.zig");
+const grammar_units = @import("grammar_units.zig");
 const line_lock = @import("line_lock.zig");
 const po = @import("po.zig");
 const printed_items = @import("printed_items.zig");
@@ -49,16 +52,57 @@ pub const Texts = struct {
     lines: []const *const Line,
     /// The items that a line may print.
     items: []const printed_items.Item,
+    /// The values of data that a language has its own of.
+    grammar: grammar_units.Units = .{},
 
     /// How many entries they have in a catalog, its header aside.
     pub fn count(texts: *const Texts) u32 {
         assert(texts.lines.len == texts.units.list.len);
-        return @intCast(texts.lines.len + texts.items.len);
+        return texts.grammar_start() + @as(u32, @intCast(texts.grammar.list.len));
+    }
+
+    /// The place of the first value of language data among the entries: the units come first,
+    /// then the items.
+    pub fn grammar_start(texts: *const Texts) u32 {
+        return @intCast(texts.units.list.len + texts.items.len);
+    }
+
+    /// The value of language data at `place`, or null for another text.
+    pub fn grammar_at(texts: *const Texts, place: u32) ?*const grammar_units.Unit {
+        assert(place < texts.count());
+        const start = texts.grammar_start();
+        return if (place < start) null else &texts.grammar.list[place - start];
+    }
+
+    /// What a translation of the text at `place` is held to. Null for an item, which is another
+    /// one without its name.
+    pub fn version_at(texts: *const Texts, place: u32) ?Version {
+        if (place < texts.lines.len) {
+            const line = texts.lines[place];
+            assert(line.state == .ok);
+            return .{ .fingerprint = line.fingerprint, .older = line.older };
+        }
+        const unit = texts.grammar_at(place) orelse return null;
+        return .{ .fingerprint = texts.grammar.fingerprint_of(unit) };
     }
 
     /// The language they are written in.
     pub fn source_code(texts: *const Texts) []const u8 {
         return source_code_of(texts.units.linked.languages);
+    }
+};
+
+/// The text that a translation was made from, as the lock file keeps it.
+pub const Version = struct {
+    fingerprint: u32,
+    /// Those of older ones whose translations still count.
+    older: []const u32 = &.{},
+
+    /// Whether a text of `fingerprint` is this one, or an older one that still counts.
+    pub fn is_current(version: *const Version, fingerprint: ?u32) bool {
+        const own = fingerprint orelse return false;
+        if (own == version.fingerprint) return true;
+        return std.mem.indexOfScalar(u32, version.older, own) != null;
     }
 };
 
@@ -72,8 +116,11 @@ pub fn template(arena: Allocator, texts: *const Texts) Allocator.Error![]Entry {
         assert(line.state == .ok and line.fingerprint == unit.fingerprint);
         entry.* = try entry_of(arena, units, unit, line);
     }
-    for (entries_of_items, texts.items) |*entry, *item| {
+    for (entries_of_items[0..texts.items.len], texts.items) |*entry, *item| {
         entry.* = try entry_of_item(arena, texts, item);
+    }
+    for (entries[1 + texts.grammar_start() ..], texts.grammar.list) |*entry, *unit| {
+        entry.* = try entry_of_grammar(arena, texts, unit);
     }
     return entries;
 }
@@ -193,6 +240,24 @@ fn entry_of_item(
     };
 }
 
+/// The entry of a value of language data, whose text is the story's own value.
+fn entry_of_grammar(
+    arena: Allocator,
+    texts: *const Texts,
+    unit: *const grammar_units.Unit,
+) Allocator.Error!Entry {
+    assert(unit.text.len > 0);
+    const source = &texts.grammar.entries[unit.entry];
+    const references = try arena.alloc([]const u8, 1);
+    references[0] = texts.units.linked.files[source.at.file].path;
+    return .{
+        .extracted = try catalog_comments.of_grammar(arena, source, unit),
+        .references = references,
+        .source = .{ .context = unit.context, .text = unit.text },
+        .forms = try empty_forms(arena, 1),
+    };
+}
+
 fn empty_forms(arena: Allocator, count: u32) Allocator.Error![][]const u8 {
     assert(count > 0);
     const forms = try arena.alloc([]const u8, count);
@@ -229,11 +294,10 @@ pub fn merge(
     merged[0] = try header(arena, texts, target, maybe_header);
     var counts: Counts = .{ .texts = texts.count() };
     for (merged[1..], 0..) |*entry, index| {
-        const line = if (index < texts.lines.len) texts.lines[index] else null;
         const forms_count = if (entry.source.plural == null) 1 else target.language.forms_count();
         entry.forms = try empty_forms(arena, forms_count);
         if (translations.get(entry.source.context.?)) |translation| {
-            try translate(arena, entry, line, translation);
+            try translate(arena, entry, texts.version_at(@intCast(index)), translation);
         }
         counts.empty += @intFromBool(!entry.is_translated());
         counts.fuzzy += @intFromBool(entry.is_translated() and entry.is_fuzzy());
@@ -273,11 +337,11 @@ fn keep_header(arena: Allocator, entry: *Entry, before: *const Entry) Allocator.
     entry.comments = before.comments;
 }
 
-/// Gives `entry`, of the lock file's `line`, or an item's, the translation `before` has.
+/// Gives `entry`, of a text of `version`, or an item's, the translation `before` has.
 fn translate(
     arena: Allocator,
     entry: *Entry,
-    line: ?*const Line,
+    version: ?Version,
     before: *const Entry,
 ) Allocator.Error!void {
     entry.comments = before.comments;
@@ -295,7 +359,7 @@ fn translate(
         @memset(forms, before.forms[before.forms.len - 1]);
         entry.forms = forms;
     }
-    if (has_forms and !before.is_fuzzy() and still_counts(line, before)) return;
+    if (has_forms and !before.is_fuzzy() and still_counts(version, before)) return;
     const flags = try arena.alloc([]const u8, 1);
     flags[0] = po.fuzzy;
     entry.flags = flags;
@@ -311,31 +375,30 @@ fn fits(entry: *const Entry, translation: *const Entry) bool {
         entry.forms.len == translation.forms.len;
 }
 
-/// Whether `translation`, of the text of `maybe_line` or of an item, needs no other: the
+/// Whether `translation`, of a text of `maybe_version` or of an item, needs no other: the
 /// language's own catalog has it whole, of a text that still counts.
-pub fn is_done(maybe_line: ?*const Line, translation: *const Entry) bool {
+pub fn is_done(maybe_version: ?Version, translation: *const Entry) bool {
     return !translation.is_fuzzy() and translation.is_translated() and
-        still_counts(maybe_line, translation);
+        still_counts(maybe_version, translation);
 }
 
-/// Whether the text `translation` was made from is that of `maybe_line`, or an older one that
-/// needs no new translation. An item without its name is another item.
-fn still_counts(maybe_line: ?*const Line, translation: *const Entry) bool {
-    const line = maybe_line orelse return true;
-    assert(line.state == .ok);
-    return is_current(line, fingerprint_of(translation));
+/// Whether the text `translation` was made from is that of `maybe_version`, or an older one
+/// that needs no new translation.
+fn still_counts(maybe_version: ?Version, translation: *const Entry) bool {
+    const version = maybe_version orelse return true;
+    return version.is_current(fingerprint_of(translation));
 }
 
-/// Whether a text of `fingerprint` is that of `line`, or an older one that still counts.
-pub fn is_current(line: *const Line, fingerprint: ?u32) bool {
-    const own = fingerprint orelse return false;
-    if (own == line.fingerprint) return true;
-    return std.mem.indexOfScalar(u32, line.older, own) != null;
+/// Whether the text of `entry` doesn't say by itself what its translation was made from: a
+/// plural's two texts aren't all of it, and a value of language data is one of its entry's.
+pub fn needs_fingerprint(entry: *const Entry) bool {
+    if (entry.source.plural != null) return true;
+    return grammar_units.is_context(entry.source.context orelse return false);
 }
 
-/// The fingerprint of the text that `entry` translates, or null for a plural that lost it.
+/// The fingerprint of the text that `entry` translates, or null for one that lost it.
 pub fn fingerprint_of(entry: *const Entry) ?u32 {
-    if (entry.source.plural == null) return line_lock.fingerprint_of(&.{entry.source.text});
+    if (!needs_fingerprint(entry)) return line_lock.fingerprint_of(&.{entry.source.text});
     const key = catalog_comments.fingerprint_key;
     for (entry.extracted) |comment| {
         if (!std.mem.startsWith(u8, comment, key)) continue;

@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const languages = @import("core").languages;
 const catalog_text = @import("catalog_text.zig");
+const grammar_units = @import("grammar_units.zig");
 const line_lock = @import("line_lock.zig");
 const printed_items = @import("printed_items.zig");
 const story_cue_table = @import("story_cue_table.zig");
@@ -19,8 +20,8 @@ const Unit = translation_units.Unit;
 const Units = translation_units.Units;
 const none = translation_units.none;
 
-/// Before the fingerprint of a plural's source (spec §10.2.1): its two texts in a catalog
-/// aren't the text it is of.
+/// Before the fingerprint of a source that an entry's text alone isn't (`needs_fingerprint` of
+/// catalog.zig): a plural's (spec §10.2.1), and that of a value of language data (§10.2.5).
 pub const fingerprint_key = "fingerprint: ";
 
 pub fn fingerprint_text(arena: Allocator, fingerprint: u32) Allocator.Error![]const u8 {
@@ -124,6 +125,21 @@ pub fn of_item(
     }
     if (item.units.len > shown) try text.appendSlice(arena, ", …");
     try lines.add("{s}", .{text.items});
+    return lines.list.items;
+}
+
+/// The comments on `unit`, a value of `source`.
+pub fn of_grammar(
+    arena: Allocator,
+    source: *const grammar_units.Entry,
+    unit: *const grammar_units.Unit,
+) Allocator.Error![]const []const u8 {
+    assert(unit.about.len > 0);
+    var lines: Lines = .{ .arena = arena };
+    try lines.add("{s} · language data", .{try trail_of(arena, source.path)});
+    try lines.add("{s}", .{unit.about});
+    try lines.add_notes("note", unit.notes);
+    try lines.add("{s}", .{try fingerprint_text(arena, source.fingerprint)});
     return lines.list.items;
 }
 

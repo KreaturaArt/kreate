@@ -38,6 +38,8 @@ pub const Node = struct {
     next_sibling: u32 = none,
     /// Something of the upper document was laid over it, so a second of its name isn't.
     is_covered: bool = false,
+    /// The unit of the catalogs whose translation it is (data_edit.zig), or `none`.
+    unit: u32 = none,
 
     fn holds_names(node: *const Node) bool {
         return node.kind == .@"struct" or node.kind == .map;
@@ -49,6 +51,14 @@ pub const Tree = struct {
     nodes: std.ArrayList(Node) = .empty,
 
     pub const root: u32 = 0;
+
+    /// A document of the kind `kind` that has nothing, as the layer `layer`.
+    pub fn empty(arena: Allocator, kind: Kind, layer: u32) Allocator.Error!Tree {
+        assert(kind != .leaf);
+        var tree: Tree = .{ .arena = arena };
+        _ = try tree.add(.{ .kind = kind, .layer = layer, .start = 0 });
+        return tree;
+    }
 
     /// The tree of `document`, which it borrows, as the layer `layer`.
     pub fn of(arena: Allocator, document: *const Document, layer: u32) Allocator.Error!Tree {
@@ -105,14 +115,14 @@ pub const Tree = struct {
         };
     }
 
-    fn add(tree: *Tree, node: Node) Allocator.Error!u32 {
+    pub fn add(tree: *Tree, node: Node) Allocator.Error!u32 {
         assert(tree.nodes.items.len < none);
         try tree.nodes.append(tree.arena, node);
         return @intCast(tree.nodes.items.len - 1);
     }
 
     /// Makes `child`, which has no siblings yet, the last of `parent`.
-    fn append(tree: *Tree, parent: u32, child: u32) void {
+    pub fn append(tree: *Tree, parent: u32, child: u32) void {
         const nodes = tree.nodes.items;
         assert(parent != child and nodes[child].next_sibling == none);
         const last = nodes[parent].last_child;

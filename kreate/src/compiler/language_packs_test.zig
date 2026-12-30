@@ -114,6 +114,38 @@ test "a pack has its language's data files, and those of the one it falls back o
         "catalog's to translate: keep grammar apart\n");
 }
 
+test "§10.3.2: a value whose source changed since the catalog had it is outdated" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var fixture: Fixture = try .init(arena_state.allocator());
+    try fixture.add_catalog(pack_testing.words_path, pack_testing.german_words);
+    // The file has no value for the second, and the story none for the third.
+    try fixture.add_catalog("l10n/de.po",
+        \\msgid ""
+        \\msgstr "Language: de\n"
+        \\
+        \\#. fingerprint: 0123abcd
+        \\msgctxt "data.words.of[0]"
+        \\msgid "off"
+        \\msgstr "von"
+        \\
+        \\#. fingerprint: 0123abcd
+        \\msgctxt "data.words.tide"
+        \\msgid "high"
+        \\msgstr "high"
+        \\
+        \\msgctxt "data.words.on"
+        \\msgid "on"
+        \\msgstr "auf"
+        \\
+    );
+    _ = try fixture.pack_bytes("de");
+    try expect_remarks(&fixture,
+        \\outdated: l10n/de.po:6: data.words.of[0]: the text has changed since
+        \\
+    );
+}
+
 test "a line falls back from a region's language to the language, then to the source" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

@@ -36,6 +36,10 @@ pub const Form = grammar_values.Form;
 /// Starts a unit's context in a catalog: no line ID, and no item's path, starts so.
 pub const context_prefix = "data.";
 
+pub fn is_context(context: []const u8) bool {
+    return std.mem.startsWith(u8, context, context_prefix);
+}
+
 /// One step into a document, from its parent's.
 pub const Step = struct {
     parent: ?*const Step,

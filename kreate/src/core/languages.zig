@@ -160,6 +160,21 @@ pub const Code = extern struct {
     }
 };
 
+/// The place among `codes` of the language that the one at `place` falls back on, if the story
+/// is translated to it: a language of a region has the language's own, but one in another script
+/// is another language, and the source's, the first, is what every one falls back on.
+pub fn fallback_of(codes: []const Code, place: u32) ?u32 {
+    assert(place > 0 and place < codes.len);
+    const code = codes[place].text();
+    const end = std.mem.lastIndexOfScalar(u8, code, '_') orelse return null;
+    // `Hant` is a script; `AT` and `419` are regions.
+    if (code.len - end - 1 > 3) return null;
+    for (codes[1..], 1..) |*own, index| {
+        if (std.mem.eql(u8, own.text(), code[0..end])) return @intCast(index);
+    }
+    return null;
+}
+
 /// A language, a script and a region.
 const parts_max = 3;
 
