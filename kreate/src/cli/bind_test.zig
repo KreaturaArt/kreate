@@ -310,21 +310,44 @@ test "§3.6.5: a keyed map's enum has its items in the order the keys are writte
     try folder.createDirPath(io, "tale");
     const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
     try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
-    const relics_schema = "/// kreate: enum Relic\n$ = {:}int\n";
-    try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy-schema", .data = relics_schema });
     const cases = [_][2][]const u8{
-        .{ "{ \"owl\": 1, \"horseshoe\": 2, \"bell\": 3 }", "owl,\n    horseshoe,\n    bell" },
+        .{
+            "{ \"owl\": .{}, \"horseshoe\": .{}, \"bell\": .{} }",
+            "owl,\n    horseshoe,\n    bell",
+        },
         // The last key moved to the front, and the bindings written again.
-        .{ "{ \"bell\": 3, \"owl\": 1, \"horseshoe\": 2 }", "bell,\n    owl,\n    horseshoe" },
+        .{
+            "{ \"bell\": .{}, \"owl\": .{}, \"horseshoe\": .{} }",
+            "bell,\n    owl,\n    horseshoe",
+        },
     };
-    for (cases) |case| {
-        try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy", .data = case[0] });
+    // The map is the document's root, or a field of the struct that is; its values' struct may
+    // have the enum's name.
+    const layouts = [_]struct { schema: []const u8, before: []const u8, after: []const u8 }{
+        .{
+            .schema = "/// kreate: enum Relic\n$ = {:}Relic\nstruct Relic { cost: ?int }\n",
+            .before = "",
+            .after = "",
+        },
+        .{
+            .schema = "$ = File\nstruct File {\n    hand: int,\n    /// kreate: enum Relic\n" ++
+                "    relics: {:}Relic,\n    struct Relic { cost: ?int }\n}\n",
+            .before = ".hand = 3,\n.relics = ",
+            .after = ",\n",
+        },
+    };
+    for (layouts) |layout| for (cases) |case| {
+        const schema_path = "tale/relics.ziggy-schema";
+        try folder.writeFile(io, .{ .sub_path = schema_path, .data = layout.schema });
+        const parts = [_][]const u8{ layout.before, case[0], layout.after };
+        const data = try std.mem.concat(arena, u8, &parts);
+        try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy", .data = data });
         const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
         try testing.expectEqualStrings("", printed.err);
         const written = try std.fmt.allocPrint(arena, "enum {{\n    {s},\n}};", .{case[1]});
         try testing.expect(std.mem.indexOf(u8, printed.out, "Relic = " ++ "enum {") != null);
         try testing.expect(std.mem.indexOf(u8, printed.out, written) != null);
-    }
+    };
 }
 
 test "kreate bind refuses what Zig can't name or type, each at its place" {
