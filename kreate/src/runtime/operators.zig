@@ -179,7 +179,7 @@ fn has_translation(value: Value) bool {
 pub fn write_value(context: Context, writer: *std.Io.Writer, value: Value) Error!void {
     switch (value) {
         .whole => |whole| writer.print("{d}", .{whole}) catch return error.TextTooLong,
-        .decimal => |decimal| try print_decimal(context, writer, decimal),
+        .decimal => |decimal| try write_decimal(context.format, writer, decimal),
         .truth => |truth| writer.writeAll(if (truth) "true" else "false") catch
             return error.TextTooLong,
         .text => |text| {
@@ -207,7 +207,7 @@ pub fn plural_form_index(language: Language, number: Value) Error!u32 {
 }
 
 /// The longest a number prints: the smallest decimal has 45 places.
-const number_bytes_max = 64;
+pub const number_bytes_max = 64;
 
 /// The shortest form that reads back as the same decimal, without a trailing `.0`.
 fn decimal_text(buffer: *[number_bytes_max]u8, decimal: f32) []const u8 {
@@ -215,13 +215,17 @@ fn decimal_text(buffer: *[number_bytes_max]u8, decimal: f32) []const u8 {
 }
 
 /// `decimal`'s text, with the language's decimal sign.
-fn print_decimal(context: Context, writer: *std.Io.Writer, decimal: f32) Error!void {
+pub fn write_decimal(
+    format: Format,
+    writer: *std.Io.Writer,
+    decimal: f32,
+) error{TextTooLong}!void {
     var buffer: [number_bytes_max]u8 = undefined;
     const text = decimal_text(&buffer, decimal);
     const sign = std.mem.indexOfScalar(u8, text, '.') orelse
         return writer.writeAll(text) catch error.TextTooLong;
     writer.writeAll(text[0..sign]) catch return error.TextTooLong;
-    writer.writeAll(context.format.decimal_sign) catch return error.TextTooLong;
+    writer.writeAll(format.decimal_sign) catch return error.TextTooLong;
     writer.writeAll(text[sign + 1 ..]) catch return error.TextTooLong;
 }
 

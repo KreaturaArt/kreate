@@ -27,6 +27,7 @@ const loads = @import("loads.zig");
 const reloads = @import("reloads.zig");
 const replacements = @import("replacements.zig");
 const reads = @import("reads.zig");
+const Texts = @import("texts.zig").Texts;
 const languages = @import("languages.zig");
 const observer_module = @import("observer.zig");
 
@@ -736,6 +737,13 @@ pub const Story = struct {
         return story.linked.state_keys(&story.places.owners).write_key(entry, writer);
     }
 
+    /// The story's own texts, which read its data as the host replaced it, and nothing of its
+    /// state (§11.1.11): its text templates render at any time, during a step too. They stay
+    /// until a reload.
+    pub fn texts(story: *const Story) Texts {
+        return .{ .linked = story.linked, .starting = &story.starting };
+    }
+
     /// The variable record at `path`: each name but the last is a folder, an area or a
     /// character, looked up from the root.
     pub fn find_variable(story: *const Story, path: []const u8) ?u32 {
@@ -748,7 +756,7 @@ pub const Story = struct {
     /// character, looked up from the root.
     pub fn find_declaration(story: *const Story, path: []const u8) ?u32 {
         var names = std.mem.splitScalar(u8, path, '.');
-        const target = reads.find_first(story, &names) orelse return null;
+        const target = reads.find_first(&story.linked.tree, &names) orelse return null;
         if (target.kind != .declaration or names.peek() != null) return null;
         return target.index;
     }

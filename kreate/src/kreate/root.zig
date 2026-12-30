@@ -15,6 +15,12 @@ pub const Heap = runtime.values.Heap;
 pub const Linked = compiler.story_linked.Linked;
 /// What a line's `line_id` is, for the name of its voice take (§10.4).
 pub const LineId = compiler.line_lock.Id;
+/// A linked story's text templates, rendered with no story running (§11.1.11).
+pub const Texts = texts_module.Texts;
+pub const TextsError = texts_module.Error;
+pub const TextSlot = texts_module.Slot;
+pub const Rendered = texts_module.Rendered;
+const texts_module = @import("texts.zig");
 pub const File = link_module.File;
 pub const Linking = link_module.Linking;
 pub const link = link_module.link;
@@ -103,6 +109,7 @@ test {
     _ = languages;
     _ = @import("language_data_test.zig");
     _ = @import("set_language_test.zig");
+    _ = @import("texts_test.zig");
     _ = replacements;
     _ = bindings;
     _ = @import("bindings_test.zig");

@@ -641,9 +641,11 @@ an item reads its own entry (rule 2).
     Their choices may hold these forms again, up to 3 braces deep. Any other inline form is a
     link error at its place in the data file: another expression or built-in, a variation, a
     marker, a name that isn't a slot, and an item slot printed without a step, which would print
-    the item's identifier. A template is trimmed and spaced as a line is (§9.1.2, §9.2), and a
-    newline in it is a line break (rule 7). Printing a slot whose value is null is a run-time
-    error (§13.3.11).
+    the item's identifier. A template is trimmed and spaced as a line is (§9.1.2, §9.2), each of
+    its lines by itself, and a newline in it is a line break (rule 7). A line whose forms print
+    nothing goes, with its break, as a printed line does (§9.1.3), so `{if burns: Burns.}` can
+    have its own line; one that is written empty stays. Printing a slot whose value is null, or
+    a field that its item leaves out, is a run-time error (§13.3.11).
 
     A text template is translated like a line, with the entry that holds it as its owner
     (§10.1.10). Its LIMIT holds in every language with each number slot counted as 4 code points,
@@ -2213,7 +2215,7 @@ diagnostic can always quote it.
     with its emphasis and style spans and its line breaks, as a printed line has them (§9.1). It
     changes nothing and needs no run, so it may be called at any time, during a step too. A slot
     of the struct that the host doesn't give is null; a slot the struct doesn't have, or a value
-    of another type, is refused (§13.3.11). These **texts** of a linked story need no story: in
+    of another type, is refused (§13.3.11). A whole number fits a `float` slot too. These **texts** of a linked story need no story: in
     Zig, `kreate.Texts.init(linked)` reads them from the linked story's bytes, so a core shows a
     card's text in a menu, a test or a server with no story running. `texts.set_language(pack)`
     takes a language pack (§10.5) at any time, or null for the source language, and a story's
@@ -2803,7 +2805,7 @@ these as information (§12.5.2).
 10. Working out a starting value over its step or depth limit (§4.2.3).
 11. Rendering a text template (§11.1.11): a path that names no template, or a `null` one; a
     slot the template's struct doesn't have, or a value of another type; printing a slot whose
-    value is null; a rendered text over 1024 bytes. The render gives the error and no text,
+    value is null, or a field its item leaves out; a rendered text over 1024 bytes. The render gives the error and no text,
     and nothing else changes.
 
 A run that runs out of cues is not an error (§8.10).

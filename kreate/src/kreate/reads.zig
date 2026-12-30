@@ -21,14 +21,14 @@ const StartingEnv = compiler.story_starting.Env;
 const Error = story_module.Error;
 const Target = core.code.Target;
 const Entry = compiler.story_state_keys.Entry;
+const Tree = compiler.story_tree.Tree;
 const NameTarget = @FieldType(compiler.story_tree.Slot, "target");
 const Names = std.mem.SplitIterator(u8, .scalar);
 
 /// What the first of `names` name, looked up from the root: a data file or a declaration,
 /// `names` then at the ones past it. Folders, areas and characters are stepped through. Null
 /// if nothing is there, or a folder.
-pub fn find_first(story: *const Story, names: *Names) ?NameTarget {
-    const tree = &story.linked.tree;
+pub fn find_first(tree: *const Tree, names: *Names) ?NameTarget {
     var namespace = tree.folder_namespace(0);
     for (0..limits.folder_depth_max + 2) |_| {
         const name = names.next() orelse return null;
@@ -82,7 +82,7 @@ fn value_in(
     heap: *Heap,
 ) Error!?Value {
     var names = std.mem.splitScalar(u8, path, '.');
-    if (find_first(story, &names)) |target| switch (target.kind) {
+    if (find_first(&story.linked.tree, &names)) |target| switch (target.kind) {
         .data_file => {
             const root = starting.data_file_value(target.index, heap) catch |failure|
                 return absent(failure);

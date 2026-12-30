@@ -50,6 +50,19 @@ pub const Documents = struct {
         return null;
     }
 
+    /// The keyed map that declares the enum named `enum_name`, if one does.
+    pub fn map_named(
+        documents: *const Documents,
+        tree: *const Tree,
+        enum_name: []const u8,
+    ) ?KeyedMap {
+        for (documents.keyed_maps) |map| {
+            const found = tree.strings.get(tree.declarations[map.enum_declaration].name);
+            if (std.mem.eql(u8, found, enum_name)) return map;
+        }
+        return null;
+    }
+
     /// The value of the entry `map` keys with `name`, if it has one.
     pub fn entry(
         documents: *const Documents,

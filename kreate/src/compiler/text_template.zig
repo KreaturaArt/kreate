@@ -64,12 +64,7 @@ pub const Slots = struct {
     pub fn map_of(slots: *const Slots, slot: u32) ?KeyedMap {
         const marker = slots.member(slot).marker;
         assert(marker.kind == .item);
-        const tree = slots.tree;
-        for (slots.documents.keyed_maps) |map| {
-            const enum_name = tree.strings.get(tree.declarations[map.enum_declaration].name);
-            if (std.mem.eql(u8, enum_name, marker.name)) return map;
-        }
-        return null;
+        return slots.documents.map_named(slots.tree, marker.name);
     }
 };
 
