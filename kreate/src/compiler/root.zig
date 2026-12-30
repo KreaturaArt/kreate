@@ -191,6 +191,7 @@ test {
     _ = @import("line_match_test.zig");
     _ = story_line_ids;
     _ = @import("story_line_ids_test.zig");
+    _ = @import("story_cast_edits_test.zig");
     _ = @import("story_suggestions_test.zig");
     _ = po;
     _ = po_read;

@@ -2,12 +2,12 @@
 //! the edits mend the story.
 
 const std = @import("std");
-const testing = std.testing;
 const story_files = @import("story_files.zig");
 const story_testing = @import("story_testing.zig");
 
 const Entry = story_files.Entry;
 const expect_diagnostics = story_testing.expect_diagnostics;
+const expect_mended = story_testing.expect_mended;
 
 const cards_schema =
     \\/// kreate: enum CardKind
@@ -37,24 +37,6 @@ fn entries(comptime script: []const u8, comptime cards: []const u8) [4]Entry {
         .{ .path = "cards.ziggy", .bytes = cards },
         .{ .path = "cards.ziggy-schema", .bytes = cards_schema },
     };
-}
-
-/// Follows each suggestion, then expects the files that changed and what is still told.
-fn expect_mended(story: []const Entry, expected: []const u8) !void {
-    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena.deinit();
-    var mended = story;
-    const mends_max = 32;
-    for (0..mends_max) |_| {
-        mended = try story_testing.mend(arena.allocator(), mended) orelse break;
-    } else return error.TestUnexpectedResult;
-    var text: std.Io.Writer.Allocating = .init(arena.allocator());
-    for (story, mended) |before, after| {
-        if (std.mem.eql(u8, before.bytes, after.bytes)) continue;
-        try text.writer.print("{s}:\n{s}", .{ after.path, after.bytes });
-    }
-    try text.writer.writeAll(try story_testing.check_text(mended));
-    try testing.expectEqualStrings(expected, text.written());
 }
 
 const typos = entries(

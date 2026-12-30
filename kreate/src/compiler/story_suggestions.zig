@@ -98,6 +98,19 @@ pub fn step_span(source: []const u8, start: u32, step: u32) Span {
     return .{ .start = token.start + @intFromBool(has_dot), .end = token.end };
 }
 
+/// Where the tone stands of a spoken line whose speaker, a path of `names_count` names, starts
+/// at byte `start` of a script.
+pub fn tone_span(source: []const u8, start: u32, names_count: u32) Span {
+    assert(names_count >= 1);
+    var tokenizer: tokenizer_module.Tokenizer = .init_at(source, start);
+    for (0..names_count) |_| _ = tokenizer.next();
+    const colon = tokenizer.next();
+    const parenthesis = tokenizer.next();
+    assert(colon.tag == .colon and parenthesis.tag == .paren_left);
+    const tone = tokenizer.next();
+    return .{ .start = tone.start, .end = tone.end };
+}
+
 /// Where `text` stands in the Ziggy file `source`, inside the quotes of the string or after the
 /// dot of the item at byte `start`. None for a string whose escapes are more than its text.
 pub fn text_span(source: []const u8, start: u32, text: []const u8) ?Span {

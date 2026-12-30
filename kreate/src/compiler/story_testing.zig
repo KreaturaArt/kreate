@@ -42,13 +42,14 @@ pub fn check_text(entries: []const Entry) ![]const u8 {
 /// One mend: the edit the first diagnostic that has one carries, applied to its file. Null when
 /// none does.
 pub fn mend(arena: std.mem.Allocator, entries: []const Entry) !?[]const Entry {
+    assert(entries.len > 0);
     const allocator = testing.allocator;
     const import_memory = try aligned(story_import.memory_bytes(entries));
     defer allocator.free(import_memory);
     var imported = story_import.import(entries, import_memory);
     if (!imported.failed()) try check_imported(&imported, .{});
     const edit = for (imported.sink.list()) |diagnostic| {
-        if (diagnostic.nearly) |edit| break edit;
+        if (diagnostic.nearly orelse diagnostic.addition) |edit| break edit;
     } else return null;
     const mended = try arena.dupe(Entry, entries);
     for (mended) |*entry| {
@@ -59,6 +60,24 @@ pub fn mend(arena: std.mem.Allocator, entries: []const Entry) !?[]const Entry {
         return mended;
     }
     return error.TestUnexpectedResult;
+}
+
+/// Takes each edit offered, then expects the files that changed and what is still told.
+pub fn expect_mended(story: []const Entry, expected: []const u8) !void {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    var mended = story;
+    const mends_max = 32;
+    for (0..mends_max) |_| {
+        mended = try mend(arena.allocator(), mended) orelse break;
+    } else return error.TestUnexpectedResult;
+    var text: std.Io.Writer.Allocating = .init(arena.allocator());
+    for (story, mended) |before, after| {
+        if (std.mem.eql(u8, before.bytes, after.bytes)) continue;
+        try text.writer.print("{s}:\n{s}", .{ after.path, after.bytes });
+    }
+    try text.writer.writeAll(try check_text(mended));
+    try testing.expectEqualStrings(expected, text.written());
 }
 
 /// Links `entries`, and writes each variable's and function's type, a line each, after the

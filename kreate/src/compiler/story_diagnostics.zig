@@ -75,6 +75,8 @@ pub const Diagnostic = struct {
     message: []const u8,
     /// The name or word that was nearly right, corrected: a note says it (spec §13.2.10).
     nearly: ?Edit = null,
+    /// What is missing, added where it belongs: an editor offers it, and no note says it.
+    addition: ?Edit = null,
 };
 
 /// The bytes `start` to `end` of the file at `path`, to become `text`.
@@ -92,8 +94,9 @@ pub const Buffers = struct {
     diagnostics: []Diagnostic,
     message_bytes: []u8,
 
-    pub const message_bytes_length = diagnostics_max *
-        (message_bytes_max + edit_bytes_max);
+    /// The longest message, and the texts of two edits.
+    const diagnostic_bytes_max = message_bytes_max + 2 * edit_bytes_max;
+    pub const message_bytes_length = diagnostics_max * diagnostic_bytes_max;
 
     pub fn carve(carver: *memory_carver.Carver) Buffers {
         const buffers: Buffers = .{
@@ -134,12 +137,13 @@ pub const Sink = struct {
         const kept = &sink.buffers.diagnostics[sink.count];
         kept.* = diagnostic;
         kept.message = sink.copy(diagnostic.message);
-        if (kept.nearly) |*edit| {
+        for ([_]*?Edit{ &kept.nearly, &kept.addition }) |maybe_edit| {
+            const edit = if (maybe_edit.*) |*it| it else continue;
             assert(edit.start <= edit.end and edit.text.len <= edit_bytes_max);
             edit.text = sink.copy(edit.text);
         }
         sink.count += 1;
-        assert(sink.message_bytes_used <= sink.count * (message_bytes_max + edit_bytes_max));
+        assert(sink.message_bytes_used <= sink.count * Buffers.diagnostic_bytes_max);
     }
 
     fn copy(sink: *Sink, text: []const u8) []const u8 {

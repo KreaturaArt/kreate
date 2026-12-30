@@ -2988,8 +2988,12 @@ error, at compile or link time where it can be known.
     4. In a script a name, each step of a path, into data as well (§3.6.2), an item, an event of
        an `on` line and a setting of a `go` or an answer have suggestions; in a data file a step
        of a path for the host (§3.6.8) and an item; in a schema the prefix and the kind of a marker,
-       the enum of a `kreate: item` and the struct of a `kreate: template`. A key of `@field` and
-       a name in a text template have none.
+       the enum of a `kreate: item` and the struct of a `kreate: template`. A tone the cast doesn't
+       list is suggested from those it does (§3.7.2). A key of `@field` and a name in a text
+       template have none.
+
+    Of a character without a cast entry and a tone the cast doesn't list the linker also knows
+    what to add to `cast.ziggy`. No note says so; the language server offers it (§11.5.7).
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
 `actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
