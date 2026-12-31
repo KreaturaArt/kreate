@@ -31,7 +31,9 @@ pub fn told(comptime format: []const u8, arguments: anytype) void {
 
 /// What keeps the story in `folder` from being played, a line each.
 pub fn story_errors(folder: []const u8, errors: []const u8) void {
-    failed("the story in {s} has errors:\n{s}", .{ folder, errors });
+    failed("the story in {s} has errors:\n{s}", .{
+        folder, std.mem.trimEnd(u8, errors, "\n"),
+    });
 }
 
 fn text_of(comptime format: []const u8, arguments: anytype) Variant {

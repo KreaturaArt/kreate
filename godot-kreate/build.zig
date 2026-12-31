@@ -120,6 +120,7 @@ fn add_editor_checks(
 
     const check = "res://story_check.gd";
     var last = &add_godot(b, project, list, &.{ "--headless", "--editor", "--", check }).step;
+    last = &add_godot(b, project, last, &.{ "--headless", "res://reload.tscn" }).step;
     for ([_][]const u8{ "Everything", "Scenes" }) |preset| {
         const pack = b.fmt("../exported/{s}.pck", .{preset});
         const arguments = [_][]const u8{ "--headless", "--export-pack", preset, pack };

@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://reload.gd" id="1"]
+
+[node name="reload" type="Node"]
+
+[node name="Fenn" type="Node" parent="." groups=["Fenn"]]
+
+[node name="reload" type="Node" parent="."]
+script = ExtResource("1")

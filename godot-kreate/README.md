@@ -17,9 +17,10 @@ to enable. With Godot 4.7.2 that first start may crash as the editor quits
 ([SPIKES.md](SPIKES.md), M0.1), and every later one is fine.
 
 The editor links the story after each save, from whatever program, and says what is wrong with it in
-its output. Its file dock shows the story's files and its script editor opens them: the plugin adds
-their endings to the editor setting `docs/filesystem/textfile_extensions`. An exported game has the
-story whatever its preset exports.
+its output. A game that runs from the editor takes the saved story up at once and plays on. The
+editor's file dock shows the story's files and its script editor opens them: the plugin adds their
+endings to the editor setting `docs/filesystem/textfile_extensions`. An exported game has the story
+whatever its preset exports.
 
 ```gdscript
 func _ready() -> void:

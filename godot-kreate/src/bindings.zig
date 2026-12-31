@@ -10,6 +10,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const godot = @import("godot");
+const compiler = @import("compiler");
 const kreate = @import("kreate");
 const runtime = @import("runtime");
 const reports = @import("reports.zig");
@@ -19,6 +20,7 @@ const KreateDirector = @import("director.zig").KreateDirector;
 const Array = godot.builtin.Array;
 const Callable = godot.builtin.Callable;
 const Heap = kreate.Heap;
+const Path = kreate.places.Path;
 const String = godot.builtin.String;
 const Value = kreate.Value;
 const Variant = godot.builtin.Variant;
@@ -36,6 +38,30 @@ pub const Bindings = struct {
         const routines = try allocator.alloc(bool, linked.tables.routines.len);
         @memset(routines, false);
         return .{ .functions = functions, .routines = routines };
+    }
+
+    /// These bindings of the story of `before`, for that of `linked`: each by its path. What it no
+    /// longer has is left out.
+    pub fn carried(
+        bindings: *const Bindings,
+        allocator: Allocator,
+        before: *const kreate.Linked,
+        linked: *const kreate.Linked,
+    ) Allocator.Error!Bindings {
+        const next: Bindings = try .init(allocator, linked);
+        for (bindings.functions, 0..) |*function, record| {
+            if (function.* == null) continue;
+            const declaration = before.tables.functions[record].declaration.to_int();
+            const found = same_extern(before, declaration, linked) orelse continue;
+            if (found == .function) next.functions[found.function] = .copy(function.*.?);
+        }
+        for (bindings.routines, 0..) |bound, record| {
+            if (!bound) continue;
+            const declaration = before.tables.routines[record].declaration.to_int();
+            const found = same_extern(before, declaration, linked) orelse continue;
+            if (found == .routine) next.routines[found.routine] = true;
+        }
+        return next;
     }
 
     // lint: allow recursion: it calls the callables'.
@@ -119,19 +145,40 @@ const Found = union(enum) { function: u32, routine: u32 };
 fn find(story: *const kreate.Story, call: []const u8, path: String) ?Found {
     var buffer: [variants.text_bytes_max]u8 = undefined;
     const name = variants.bytes_of(path, &buffer) orelse "";
-    const tables = &story.linked.tables;
     if (name.len > 0) if (story.find_declaration(name)) |declaration| {
-        for (tables.functions, 0..) |function, record| {
-            if (function.declaration.to_int() != declaration) continue;
-            if (function.flags.@"extern") return .{ .function = @intCast(record) };
-        }
-        for (tables.routines, 0..) |routine, record| {
-            if (routine.declaration.to_int() != declaration) continue;
-            if (routine.flags.@"extern") return .{ .routine = @intCast(record) };
-        }
+        if (extern_of(story.linked, declaration)) |found| return found;
     };
     reports.failed("{s}: no extern function or routine is called '{s}'", .{ call, name });
     return null;
+}
+
+/// The extern function or routine that `declaration` declares.
+fn extern_of(linked: *const kreate.Linked, declaration: u32) ?Found {
+    for (linked.tables.functions, 0..) |function, record| {
+        if (function.declaration.to_int() != declaration) continue;
+        if (function.flags.@"extern") return .{ .function = @intCast(record) };
+    }
+    for (linked.tables.routines, 0..) |routine, record| {
+        if (routine.declaration.to_int() != declaration) continue;
+        if (routine.flags.@"extern") return .{ .routine = @intCast(record) };
+    }
+    return null;
+}
+
+/// The extern of `linked` at the path that `declaration` has in `before`.
+fn same_extern(
+    before: *const kreate.Linked,
+    declaration: u32,
+    linked: *const kreate.Linked,
+) ?Found {
+    var buffer: [variants.text_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A path fits: it is a key of a save too.
+    Path.of(&before.tree, declaration).write(&before.tree, &writer) catch unreachable;
+    var names = std.mem.splitScalar(u8, writer.buffered(), '.');
+    const target = kreate.reads.find_first(&linked.tree, &names) orelse return null;
+    if (target.kind != .declaration or names.peek() != null) return null;
+    return extern_of(linked, target.index);
 }
 
 fn refuse_in_step(call: []const u8) bool {

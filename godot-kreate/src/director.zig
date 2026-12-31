@@ -19,6 +19,7 @@ const cast = @import("cast.zig");
 const data_files_module = @import("data_files.zig");
 const language = @import("language.zig");
 const members = @import("members.zig");
+const reloading_module = @import("reloading.zig");
 const rendering = @import("rendering.zig");
 const reports = @import("reports.zig");
 const saving = @import("saving.zig");
@@ -33,6 +34,7 @@ const Announcements = @import("announcements.zig").Announcements;
 const KreateLine = @import("kreate_line.zig").KreateLine;
 const KreateOption = @import("kreate_option.zig").KreateOption;
 const PlayingStory = @import("playing_story.zig").PlayingStory;
+const Reloading = reloading_module.Reloading;
 
 const Array = godot.builtin.Array;
 const Dictionary = godot.builtin.Dictionary;
@@ -56,7 +58,10 @@ const heap_words = 4 * 1024;
 pub const KreateDirector = struct {
     base: *Node,
     allocator: Allocator,
-    playing: ?PlayingStory = null,
+    /// It stays where it is: its translations point into it.
+    playing: ?*PlayingStory = null,
+    /// Swaps the story for the one that was saved, in a game that runs from the editor.
+    reloading: ?*Reloading = null,
     announcements: Announcements = .{},
     /// Signals are being sent: a call that comes now comes from a handler of one.
     sending: bool = false,
@@ -271,7 +276,9 @@ pub const KreateDirector = struct {
         director.language_set.deinit();
         director.kept.clear(director.allocator);
         director.rules.deinit();
-        if (director.playing) |*playing| playing.deinit();
+        if (director.reloading) |watched| watched.destroy(director.allocator);
+        director.reloading = null;
+        director.forget_story();
         director.base.destroy();
         allocator.destroy(director);
     }
@@ -281,19 +288,30 @@ pub const KreateDirector = struct {
         if (director.playing != null) return;
         director.load_story();
         zones.watch(director);
-        if (director.playing != null) language.take_up(director);
+        director.reloading = Reloading.create(director.allocator);
     }
 
-    fn load_story(director: *KreateDirector) void {
+    pub const _process = reloading_module.process;
+
+    fn forget_story(director: *KreateDirector) void {
+        const playing = director.playing orelse return;
+        playing.deinit();
+        director.allocator.destroy(playing);
+        director.playing = null;
+    }
+
+    /// The story as its files are now, from its beginning.
+    pub fn load_story(director: *KreateDirector) void {
         assert(director.playing == null);
         var root: [variants.text_bytes_max]u8 = undefined;
         const folder = settings_module.story_folder(&root);
         var buffer: [reports.text_bytes_max]u8 = undefined;
         var errors: std.Io.Writer = .fixed(&buffer);
-        director.playing = @as(PlayingStory, undefined);
-        const playing = &director.playing.?;
+        const playing = director.allocator.create(PlayingStory) catch @panic("out of memory");
+        director.playing = playing;
         const host = bindings_module.host_of(director);
         playing.init(director.allocator, .{ .folder = folder }, host, &errors) catch |failure| {
+            director.allocator.destroy(playing);
             director.playing = null;
             switch (failure) {
                 error.NotLinked => reports.story_errors(folder, errors.buffered()),
@@ -313,6 +331,7 @@ pub const KreateDirector = struct {
             @panic("out of memory");
         // Else every game would shuffle alike.
         playing.story.seed(@truncate(godot.random.randi()));
+        language.take_up(director);
     }
 
     /// Tells the story of its level when the scene has changed: the scene's file, `fair.tscn`,
@@ -429,7 +448,7 @@ pub const KreateDirector = struct {
     }
 
     pub fn is_running(director: *KreateDirector) bool {
-        const playing = &(director.playing orelse return false);
+        const playing = director.playing orelse return false;
         return !playing.story.idle();
     }
 
@@ -457,7 +476,7 @@ pub const KreateDirector = struct {
 
     /// Whether the story has something to play now, and waits neither for a pick nor `resume`.
     fn has_step(director: *const KreateDirector) bool {
-        const playing = &(director.playing orelse return false);
+        const playing = director.playing orelse return false;
         const run = &playing.story.run;
         if (playing.story.idle()) return false;
         if (run.waiting) return run.picked != kreate.state.none;
@@ -680,7 +699,7 @@ pub const KreateDirector = struct {
     }
 
     pub fn story_to_read(director: *KreateDirector, call: []const u8) ?*kreate.Story {
-        if (director.playing) |*playing| return &playing.story;
+        if (director.playing) |playing| return &playing.story;
         reports.failed("{s}: no story is loaded", .{call});
         return null;
     }

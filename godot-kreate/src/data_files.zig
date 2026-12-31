@@ -5,6 +5,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const godot = @import("godot");
+const compiler = @import("compiler");
 const kreate = @import("kreate");
 const reports = @import("reports.zig");
 const saving = @import("saving.zig");
@@ -15,6 +16,8 @@ const Array = godot.builtin.Array;
 const Block = []align(kreate.alignment_max) u8;
 const PackedByteArray = godot.builtin.PackedByteArray;
 const String = godot.builtin.String;
+
+const path_of = compiler.replaced_texts.path_of;
 
 const alignment: std.mem.Alignment = .fromByteUnits(kreate.alignment_max);
 
@@ -40,6 +43,32 @@ pub const DataFiles = struct {
         const list = try allocator.alloc(Replacement, linked.documents.reads.len);
         @memset(list, .{});
         return .{ .replacements = list };
+    }
+
+    /// Hands the replacements that the story of `linked` has taken over from that of `before` to
+    /// the data files they stand for now. The others go.
+    // lint: allow recursion: it calls each replacement's.
+    pub fn hand_over(
+        files: *DataFiles,
+        allocator: Allocator,
+        before: *const kreate.Linked,
+        linked: *const kreate.Linked,
+        dropped: []const []const u8,
+    ) Allocator.Error!void {
+        const next: DataFiles = try .init(allocator, linked);
+        for (files.replacements, 0..) |*replacement, index| {
+            if (replacement.document.len == 0) continue;
+            const path = path_of(before, @intCast(index));
+            for (dropped) |lost| {
+                if (std.mem.eql(u8, lost, path)) break;
+            } else for (next.replacements, 0..) |*own, place| {
+                if (!std.mem.eql(u8, path_of(linked, @intCast(place)), path)) continue;
+                own.* = replacement.*;
+                replacement.* = .{};
+            }
+        }
+        files.deinit(allocator);
+        files.* = next;
     }
 
     // lint: allow recursion: it calls each replacement's.

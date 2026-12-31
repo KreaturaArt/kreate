@@ -49,10 +49,7 @@ pub fn load_state(director: *KreateDirector, bytes: PackedByteArray) bool {
         return false;
     };
     director.forget_dropped();
-    for (loaded.dropped) |lost| {
-        const between = if (lost.name.len > 0) " " else "";
-        director.note_dropped("{t} {s}{s}{s}", .{ lost.what, lost.path, between, lost.name });
-    }
+    note_lost(director, loaded.dropped);
     director.report_dropped("load_state", loaded.dropped_count);
 
     // What waited to be sent was the other state's.
@@ -66,6 +63,14 @@ pub fn load_state(director: *KreateDirector, bytes: PackedByteArray) bool {
     }
     director.go_on();
     return true;
+}
+
+/// Names what the story has no place for.
+pub fn note_lost(director: *KreateDirector, dropped: []const kreate.Story.Dropped) void {
+    for (dropped) |lost| {
+        const between = if (lost.name.len > 0) " " else "";
+        director.note_dropped("{t} {s}{s}{s}", .{ lost.what, lost.path, between, lost.name });
+    }
 }
 
 /// Sets back everything under the folders at `paths`, `["map", "fair.stalls"]` (spec §8.12), or
@@ -100,7 +105,7 @@ pub fn seed(director: *KreateDirector, value: i64) void {
     story.seed(@truncate(value));
 }
 
-/// What the last `load_state`, `set_data` or `clear_data` dropped, for the game's log.
+/// What the last `load_state`, `set_data`, `clear_data` or reload dropped, for the game's log.
 pub fn get_dropped(director: *KreateDirector) PackedStringArray {
     return .copy(director.dropped);
 }

@@ -1,7 +1,29 @@
 // The story of the checks in the editor.
+enum Goods: .herring, .roll
+
+var coins = 3
+var carrying = .herring
+
+extern function luck = 1
+extern routine fight @wait
+
 area square
     cue what again
         | The stalls stood empty.
         fair.fenn: | Nothing left.
+    end cue
+end area
+
+area stall
+    var price = 2
+
+    cue counter again
+        fair.fenn: | A roll for {price}, and your luck is {luck}.
+        do buy again ? Buy
+            coins - price
+        do duel again ? Fight
+            fight()
+        do leave again ? Leave
+            finish
     end cue
 end area

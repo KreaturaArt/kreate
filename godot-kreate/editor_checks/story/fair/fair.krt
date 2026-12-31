@@ -1,3 +1,5 @@
 character fenn
     | Fenn
+    actor "Fenn"
+    on talk: square
 end character

@@ -2954,10 +2954,11 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were
    skipped, every run's end ("run ended: nothing left in fair.coll_tent"), and host calls.
 5. **Hot reload.** Saving a `.krt` file, a data file, a schema or a tool file relinks the story.
-   A game running from the
-   editor swaps to the new story between steps: it saves its state, loads the new story, loads
-   the state with the patch rules (§8.11) and finds the actors again. A failed link keeps the
-   old story running. Exported games don't reload.
+   A game running from the editor watches the files itself and swaps to the new story between
+   steps: it saves its state, loads the new story, loads the state with the patch rules (§8.11) and
+   finds the actors and what is bound again. A use that the story waits for is over first. A menu
+   that waits comes again as `options`, and `get_dropped()` names what was dropped. A failed link
+   keeps the old story running, and says why. Exported games don't reload.
 
 ### 12.6 Who does what
 
