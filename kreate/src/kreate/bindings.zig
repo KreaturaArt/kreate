@@ -824,16 +824,41 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             bound: *const Self,
             comptime routine: @EnumLiteral(),
         ) ?@Tuple(names.routines[routine_place(names, @tagName(routine))].parameters) {
-            const place = comptime routine_place(names, @tagName(routine));
             const waiting = bound.story.waiting_use() orelse return null;
-            if (waiting.routine != bound.records.routines[place]) return null;
+            const place = comptime routine_place(names, @tagName(routine));
+            return bound.typed(place, waiting.routine, waiting.arguments, waiting.heap);
+        }
+
+        /// The arguments of `call`, one of the `calls` of an option's `preview` (§11.1.12), if it
+        /// is one of `routine`, each in its parameter's type, else null: a core that shows what
+        /// a choice costs sums up its `bound.call_arguments(&preview, call, .lose_hp)`. A
+        /// text's bytes are in the preview's memory.
+        pub fn call_arguments(
+            bound: *const Self,
+            preview: *const story_module.Preview,
+            call: story_module.PreviewCall,
+            comptime routine: @EnumLiteral(),
+        ) ?@Tuple(names.routines[routine_place(names, @tagName(routine))].parameters) {
+            const place = comptime routine_place(names, @tagName(routine));
+            return bound.typed(place, call.routine, call.arguments, &preview.heap);
+        }
+
+        /// `values_given` in the types of the routine at `place`, if `record` is that routine.
+        fn typed(
+            bound: *const Self,
+            comptime place: u32,
+            record: u32,
+            values_given: []const Value,
+            heap: *const Heap,
+        ) ?@Tuple(names.routines[place].parameters) {
+            if (record != bound.records.routines[place]) return null;
             const types = names.routines[place].parameters;
             var arguments: @Tuple(types) = undefined;
-            assert(waiting.arguments.len == types.len);
-            inline for (types, waiting.arguments[0..types.len], 0..) |T, value, index| {
+            assert(values_given.len == types.len);
+            inline for (types, values_given[0..types.len], 0..) |T, value, index| {
                 // The use, or the load that restored it, checked it against the parameter's
-                // type, which is the bindings' own (`check_linked`).
-                arguments[index] = from_value(names, T, value, waiting.heap) catch unreachable;
+                // type, which is the bindings' own (`check_linked`); a preview's use did too.
+                arguments[index] = from_value(names, T, value, heap) catch unreachable;
             }
             return arguments;
         }

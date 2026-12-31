@@ -2379,6 +2379,28 @@ diagnostic can always quote it.
     `texts.render(path, slots, &rendered)` writes into a `kreate.Rendered` the caller holds, at
     most 1024 bytes of text with its spans and breaks, and allocates nothing. Texts read the
     linked story they were made from: after a reload (§11.3.7) the host makes them again.
+12. **Previews.** `preview(i)` tells what a pick of an offered option would call, so that a game
+    can show what a choice costs before it is made: the extern routines the host binds, in order,
+    with their arguments, and why the list ends there. It may be called while a menu waits, not
+    during a step, for a greyed option too, whose rows are read as if it could be picked.
+    1. The option's own rows run on a copy of the state, so `lose_hp(toll * 2)` after a row that
+       sets `toll` reads what that row set. The rows after an `ask` whose option it is, and the
+       cues that would play next, don't belong to it. Nothing of the story changes: not its
+       state, its histories, its streams (§8.13), nor the menu. No routine is called, and no line
+       is put together.
+    2. A bound routine isn't called, so what the host would change during the call (rule 5) isn't
+       known: a variable that it sets there reads as it was. An unbound routine isn't listed, but
+       its rows run, and the bound ones they use are listed.
+    3. The list ends with the option's rows, or at a `finish`: then it is whole. It ends sooner,
+       and says so, where the rest isn't known yet: at a `go`; at an `ask`; at a waiting use, which
+       is its last call; at a draw (`@random`, `@random_item`, `@shuffle`), as a preview never
+       gives away a roll; at a bound extern function that is read after a listed call, which
+       may change what it gives; and where it is full, at 32 calls (§13.1).
+    4. A run-time error in the rows, which the pick would meet too, is returned to the host; the
+       run goes on, and the menu still waits.
+    5. In Zig, `story.preview(place, memory)` gives `calls`, each a routine's record and its
+       arguments, their `heap` and the `end`, whose `is_whole()` is rule 3's. It is in the host's
+       `memory`, `Story.preview_memory_bytes(linked)` long, until the host uses that again.
 
 ### 11.2 Story tests
 
@@ -2486,7 +2508,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    allocates after it, as TigerStyle asks.
 2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five events
    with settings and `drop_if_busy`, `would_play`, `set_level`, `set_language`, `reset`, `seed`,
-   `get_value`, `get_history`, `plural_of`, `current_area`, `set_value`, `set_data`,
+   `preview`, `get_value`, `get_history`, `plural_of`, `current_area`, `set_value`, `set_data`,
    `translate_data`, `clear_data`, `save_state` and `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
@@ -2525,7 +2547,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    of it: null runs the fallback for that call. A core that carries out a waiting use between
    the steps reads its arguments, typed as `Host`'s function takes them, with
    `story.waiting_arguments(.fight)`: null unless a use of that routine waits. They stand until
-   the step after `resume`, and a load gives them back. A setting whose schema field is optional
+   the step after `resume`, and a load gives them back. It reads a call of an option's preview
+   (§11.1.12) in the same types with `story.call_arguments(&preview, call, .lose_hp)`: null unless
+   it is a call of that routine. A setting whose schema field is optional
    is an optional of the struct, null by default and then not sent; a list of items is a
    `std.EnumSet`. A linked story the bindings weren't written from is refused (`BindingsDiffer`)
    by `Bound.memory_bytes(linked)`, which a core calls when it loads the story, as well as by
@@ -3030,6 +3054,7 @@ error, at compile or link time where it can be known.
 | Side cues joined per cue | 16 |
 | Options offered per step | 32 |
 | Cues played per step | 64 |
+| Calls per preview of an option (§11.1.12) | 32 |
 | `needs` and `wants` lines per cue or option | 16 |
 | `also:` rows per branch | 3 |
 | Rows per cue, option or routine | 256 |
@@ -4075,6 +4100,15 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     for the texts' line IDs, and links a megabyte of story in half a second; an imported file has
     an `.import` file beside it, may be stale, opens in no text editor of Godot's, and is in an
     export only if the preset says so. An export plugin puts the files as they are into the game.
+75. Decided on 2026-12-31 by the maintainer: a path to a value that is null in the shipped data is
+    a note of `kreate check`, not an error (§6.4). A replacement may fill the value in, so the
+    script can be right.
+76. Decided on 2026-12-31 by the maintainer: what an option would call is a call of its own
+    (§11.1.12), not a part of every menu. Most menus show no costs, and a game that shows them on
+    hover asks for one option.
+77. Decided on 2026-12-31 by the maintainer: a preview goes on past a row that changes the state,
+    over a copy of it. A choice often sets a variable first and calls the game after it, and a
+    list that ended there would say little.
 
 ---
 

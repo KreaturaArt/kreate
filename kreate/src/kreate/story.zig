@@ -60,6 +60,7 @@ pub const Offered = run_module.Offered;
 pub const Use = run_module.Use;
 pub const Place = run_module.Place;
 pub const Preview = previews.Preview;
+pub const PreviewCall = previews.Call;
 
 /// A run-time error (§13.3) and where it happened: the run it stopped dropped the events
 /// that waited for its end.

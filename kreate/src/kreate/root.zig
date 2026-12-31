@@ -76,6 +76,7 @@ pub const options = @import("options.zig");
 pub const rows = @import("rows.zig");
 pub const variations = @import("variations.zig");
 pub const trials = @import("trials.zig");
+pub const preview = @import("preview.zig");
 pub const events = @import("events.zig");
 pub const resets = @import("resets.zig");
 pub const saves = @import("saves.zig");
@@ -133,6 +134,7 @@ test {
     _ = @import("bindings_places_test.zig");
     _ = @import("bindings_trials_test.zig");
     _ = @import("bindings_waiting_test.zig");
+    _ = @import("bindings_preview_test.zig");
     _ = link_module;
     _ = @import("link_test.zig");
     _ = packs_module;
