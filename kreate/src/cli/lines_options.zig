@@ -83,7 +83,7 @@ fn find_before(
     return before;
 }
 
-fn find_owners(arena: Allocator, linked: *const kreate.Linked) Allocator.Error!*const Owners {
+pub fn find_owners(arena: Allocator, linked: *const kreate.Linked) Allocator.Error!*const Owners {
     const counts = Owners.counts_of(&linked.tables, @intCast(linked.tree.declarations.len));
     var counting: Carver = .counting_only;
     _ = Owners.carve(&counting, counts);

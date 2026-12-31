@@ -1,7 +1,8 @@
-//! `kreate test [DIR] [FILES]` (spec §11.2, §11.4.1): links the story, then runs each story
-//! test on a fresh story, every `tests/*.krtest` of the story folder when no file is given.
+//! `kreate test [DIR] [FILES] [--cover]` (spec §11.2, §11.4.1): links the story, then runs each
+//! story test on a fresh story, every `tests/*.krtest` of the story folder when no file is given.
 //! Each failure is written with its file and line; a test that doesn't read or check clean
-//! doesn't run. The status is `failed` if any test failed.
+//! doesn't run. `--cover` then names what no test reached (test_cover.zig). The status is
+//! `failed` if any test failed or left something out.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -10,6 +11,7 @@ const Context = @import("context.zig").Context;
 const story_module = @import("story.zig");
 const Status = @import("root.zig").Status;
 const Shelf = @import("pack_shelf.zig").Shelf;
+const Cover = @import("test_cover.zig").Cover;
 const krtest_read = kreate.krtest_read;
 const krtest_check = kreate.krtest_check;
 const krtest_run = kreate.krtest_run;
@@ -34,14 +36,20 @@ const Bench = struct {
     transcript: *krtest_run.Transcript,
     saved: []u8,
     shelf: *Shelf,
+    /// What the tests reach, if `--cover` asks for it.
+    cover: ?*Cover,
 };
 
 pub fn run_tests(context: *const Context, arguments: []const []const u8) Status {
     var story_path: ?[]const u8 = null;
     var files: [files_max][]const u8 = undefined;
     var files_count: u32 = 0;
+    var covers = false;
     for (arguments) |argument| {
-        if (std.mem.endsWith(u8, argument, extension)) {
+        if (std.mem.eql(u8, argument, "--cover")) {
+            if (covers) return usage(context);
+            covers = true;
+        } else if (std.mem.endsWith(u8, argument, extension)) {
             if (files_count == files.len) return usage(context);
             files[files_count] = argument;
             files_count += 1;
@@ -55,7 +63,7 @@ pub fn run_tests(context: *const Context, arguments: []const []const u8) Status 
     if (files_count == 0) {
         files_count = story_tests(context, path, &files) orelse return .failed;
     }
-    var bench = make_bench(context, path, &linking) orelse {
+    var bench = make_bench(context, path, &linking, covers) orelse {
         context.err.print("kreate: no memory to run the tests of '{s}'\n", .{path}) catch {};
         return .failed;
     };
@@ -69,14 +77,16 @@ pub fn run_tests(context: *const Context, arguments: []const []const u8) Status 
             files_count,
             if (files_count == 1) "test" else "tests",
         }) catch {};
-        return .ok;
+    } else {
+        context.out.print("kreate: {d} of {d} tests failed\n", .{ failed, files_count }) catch {};
     }
-    context.out.print("kreate: {d} of {d} tests failed\n", .{ failed, files_count }) catch {};
-    return .failed;
+    const cover = bench.cover orelse return if (failed == 0) .ok else .failed;
+    const covered = cover.report(context.out) catch false;
+    return if (failed == 0 and covered) .ok else .failed;
 }
 
 fn usage(context: *const Context) Status {
-    context.err.print("usage: kreate test [DIR] [FILES]: at most {d} files\n", .{
+    context.err.print("usage: kreate test [DIR] [FILES] [--cover]: at most {d} files\n", .{
         files_max,
     }) catch {};
     return .usage;
@@ -126,11 +136,12 @@ fn make_bench(
     context: *const Context,
     story_path: []const u8,
     linking: *const kreate.Linking,
+    covers: bool,
 ) ?Bench {
     const arena = context.arena;
     const linked = linking.linked.?;
     const story_bytes: usize = @intCast(Story.memory_bytes(linked));
-    const bench: Bench = .{
+    var bench: Bench = .{
         .context = context,
         .story_path = story_path,
         .linking = linking,
@@ -142,8 +153,14 @@ fn make_bench(
         // A save holds less than the story's memory.
         .saved = arena.alloc(u8, story_bytes) catch return null,
         .shelf = arena.create(Shelf) catch return null,
+        .cover = null,
     };
     bench.shelf.* = Shelf.init(context, story_path, linking) catch return null;
+    if (covers) {
+        const cover = arena.create(Cover) catch return null;
+        cover.* = Cover.init(arena, linked) catch return null;
+        bench.cover = cover;
+    }
     assert(bench.story_memory.len == story_bytes);
     return bench;
 }
@@ -188,6 +205,7 @@ fn run_file(bench: *Bench, path: []const u8) bool {
         }) catch {};
         return false;
     };
+    if (bench.cover) |cover| cover.watch(bench.story);
     var checking: krtest_check.Checking = .{
         .story = bench.story,
         .fields = bench.fields,

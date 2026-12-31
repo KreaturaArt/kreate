@@ -552,6 +552,7 @@ pub fn count_play(story: *Story, cue: u32) void {
     const area = story.places.cue_areas[cue];
     assert(area == none or area == state.area);
     state.cues[cue].play(state.visit_of(area), state.pick, due);
+    story.tell(.{ .played = cue });
 }
 
 /// The cue that plays next (§8.4), or null if the area has nothing left to show.

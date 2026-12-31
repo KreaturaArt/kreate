@@ -170,4 +170,5 @@ pub fn count_pick(story: *Story, record: u32) void {
     const state = &story.state;
     const visit = state.visit_of(story.places.option_areas[record]);
     state.options[record].take(visit, state.pick);
+    story.tell(.{ .taken = record });
 }

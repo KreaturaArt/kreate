@@ -90,9 +90,9 @@ const failing =
     \\
 ;
 
-const Ran = struct { status: cli.Status, out: []const u8, err: []const u8 };
+pub const Ran = struct { status: cli.Status, out: []const u8, err: []const u8 };
 
-fn run_test(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []const u8) !Ran {
+pub fn run_test(arena: std.mem.Allocator, cwd: std.Io.Dir, arguments: []const []const u8) !Ran {
     const out_bytes = try arena.alloc(u8, 16 * 1024);
     const err_bytes = try arena.alloc(u8, 16 * 1024);
     var out: std.Io.Writer = .fixed(out_bytes);
@@ -164,7 +164,7 @@ fn shop(tests: []const [2][]const u8) !testing.TmpDir {
 }
 
 /// A folder `name` with the story `source` and its tests.
-fn folder_of(
+pub fn folder_of(
     comptime name: []const u8,
     source: []const u8,
     tests: []const [2][]const u8,

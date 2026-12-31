@@ -40,6 +40,12 @@ pub const Notice = union(enum) {
     /// record of the answer line, or `none` where no line matches. An event that waited for a
     /// run to end is told of here only, before the notice of the step or stop that ended it.
     answered: struct { event: events.Event, line: u32, area: ?u32 },
+    /// `cue` plays, in a step or as a bark, a side cue with the cue that it joins: before its
+    /// rows run. A play that counts (§8.1.3), so none of a trial run's.
+    played: u32,
+    /// `option` is taken, by a pick or as the fallback: before its rows run. A greyed one that is
+    /// picked isn't: its refusal plays.
+    taken: u32,
     /// The option's place in the menu, which is still the story's.
     pick: u32,
     @"resume",

@@ -2455,6 +2455,20 @@ ink harness's action files ([04_lantern_fair.actions](04_lantern_fair.actions)).
 5. **Results.** `kreate test` prints each failure with its file and line, what was expected
    and what came; it exits with a failure status if any test failed. Tags and notes are not
    checked.
+6. **What the tests leave out.** A mistake in a row that no test runs passes every test. `kreate test
+   --cover` names, after the results, each option that no test picks and each cue that none plays,
+   with its place in the script, and then fails if there is one:
+
+   ```text
+   healer_wagon.krt:12:9: no test picks healer_wagon.keep_walking
+   healer_wagon.krt:20:9: no test takes the fallback of healer_wagon.asleep
+   kreate: the tests leave out 0 of 14 cues and 2 of 9 options
+   ```
+
+   It goes over all the tests of the command, in whatever language they pick. A bark's cue and
+   a side cue that joined count as played; a cue marked with `seen` doesn't, nor does a greyed
+   option that was picked, as its refusal plays and not its rows. An option without a name is named by
+   its title as written and its cue. Which refusals and branches ran isn't said.
 
 ### 11.3 Embedding in a Zig core
 
@@ -2634,7 +2648,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    2. **What it shows.** The story reports to an optional observer in it, which the console is:
       every step's lines, calls and menus, and what the core itself does, as `game: send talk(pip)`.
       An observer of a tool's own also hears which area answered an event, one that waited too, and
-      why each area before it was skipped (§8.7.3), as the Godot plugin's does (§12.5.4).
+      why each area before it was skipped (§8.7.3), as the Godot plugin's does (§12.5.4), and each
+      cue that plays and option that is taken, as `kreate test --cover` does (§11.2.6).
       The core calls the story as it does without a console. Its extern functions answer, so
       `set F = V` is refused for them, and so is `data`: a saved data file reloads (rule 7), and
       the core decodes it again. `language CODE` switches to a pack that the core gives
@@ -2663,7 +2678,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate check [DIR] [--notes]` | imports and links the story and reports every error, and in one line how much the dock's information list has of each kind (§12.5.2), externs for a host to bind among them; `--notes` lists them, each with its place; writes nothing |
    | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
-   | `kreate test [FILES]` | runs story tests (§11.2) |
+   | `kreate test [DIR] [FILES] [--cover]` | runs story tests (§11.2); with `--cover`, names the options and cues that none of them reaches, and fails if there are any (§11.2.6) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate fmt [FILES\|DIR] [--check] [--stdin]` | writes kreate files in the one layout of §2.7 and names those it changed: the files given, or every `.krt` and `.kreate` file of the folder, without an argument the current one; `--check` writes nothing, names the files that would change and fails if there is one; `--stdin` formats standard input to standard output, for editors. A file with a syntax error is reported as `kreate check` reports it and stays as it is, and the others are formatted. Ziggy files are `ziggy fmt`'s |
    | `kreate lsp [--story-memory MIB]` | the language server, for editors (§11.5), over standard input and output |

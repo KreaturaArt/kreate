@@ -149,4 +149,5 @@ godot --headless --path godot-kreate/demo -- --walk-through
 
 `mise //godot-kreate:check` runs that and the plugin's own checks, and exports the demo and plays it
 once more; CI does the same. For the story alone, `kreate test` is quicker: a story test plays
-events and picks without a game ([spec §11.2](../design/spec.md)).
+events and picks without a game ([spec §11.2](../design/spec.md)), and `kreate test --cover` names the
+options and cues that no story test reaches.

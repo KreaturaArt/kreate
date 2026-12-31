@@ -55,7 +55,9 @@ const usage =
     \\                            and a pack for each of its languages
     \\  bind --zig [DIR] [--strict] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
-    \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
+    \\  test [DIR] [FILES] [--cover]
+    \\                            run the story tests, every DIR/tests/*.krtest by default;
+    \\                            --cover names each option and cue that none reaches
     \\  fmt [FILES|DIR] [--check] [--stdin]
     \\                            write kreate files in their one layout; --check only names
     \\                            those that would change
@@ -135,6 +137,7 @@ test {
     _ = @import("pack_shelf_test.zig");
     _ = @import("krtest_check_test.zig");
     _ = @import("test_test.zig");
+    _ = @import("test_cover_test.zig");
     _ = watch_module;
     _ = @import("watch_test.zig");
     _ = play_module;

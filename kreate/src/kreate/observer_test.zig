@@ -51,9 +51,12 @@ const source =
 /// Writes each notice as a line.
 const Log = struct {
     out: Writer.Allocating,
+    /// Whether to write each cue that plays and option that is taken too.
+    plays: bool = false,
 
     fn observe(context: *anyopaque, story: *Story, notice: observer.Notice) void {
         const log: *Log = @ptrCast(@alignCast(context));
+        if (!log.plays and (notice == .played or notice == .taken)) return;
         write(&log.out.writer, story, notice) catch unreachable;
     }
 
@@ -92,6 +95,15 @@ const Log = struct {
                 try out.writeAll(" ");
                 const routine = call.routine;
                 try krtest_write.write_call(story, out, "of", routine, call.arguments, call.heap);
+            },
+            .played => |cue| {
+                const declaration = story.linked.tables.cues[cue].declaration.to_int();
+                try out.writeAll(" ");
+                try krtest_write.write_path(story, out, declaration);
+            },
+            .taken => |option| {
+                try out.writeAll(" ");
+                try story.write_option_path(option, out);
             },
             .passed => |passed| try out.print(" {t}", .{passed.why}),
             .skipped => |skipped| {
@@ -260,6 +272,57 @@ test "§11.3.8: an observer hears why areas were skipped, for an event that wait
         \\skipped talk deal
         \\answered talk none
         \\stop
+        \\
+    , log.out.written());
+}
+
+test "§11.3.8: an observer hears each cue that plays and each option that is taken" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try kreate_testing.story_from(arena_state.allocator(),
+        \\area a
+        \\    cue menu
+        \\        | Hello.
+        \\        do go_on ? Go
+        \\            go b
+        \\        do dear ? Dear
+        \\            wants false
+        \\            else: | No.
+        \\        with aside
+        \\    end cue
+        \\    cue aside side
+        \\        | Psst.
+        \\    end cue
+        \\end area
+        \\area b
+        \\    cue last
+        \\        do on_it_goes
+        \\            finish
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    var log: Log = .{ .out = .init(arena_state.allocator()), .plays = true };
+    story.observer = .{ .context = &log, .observe = Log.observe };
+    try testing.expect(try story.would_play(story.find_area("a").?, &.{}, &.{ .words = &.{} }));
+    try story.start(story.find_area("a").?, &.{}, &.{ .words = &.{} });
+    _ = try story.step();
+    try story.pick(1);
+    _ = try story.step();
+    try story.pick(0);
+    _ = try story.step();
+    try testing.expectEqualStrings(
+        \\start a
+        \\played a.menu
+        \\played a.aside
+        \\step menu, 2 lines
+        \\pick Dear
+        \\step menu, 1 lines
+        \\taken a.go_on
+        \\pick Go
+        \\played b.last
+        \\taken b.on_it_goes
+        \\step finished, 0 lines
         \\
     , log.out.written());
 }
