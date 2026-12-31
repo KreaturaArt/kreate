@@ -83,14 +83,16 @@ test "a literal key the data lacks" {
         \\var g = @field(prices, "seasons", "winter")
         \\
     ),
-        \\story.krt:1:16: 'cards' has no entry 'mothh'
-        \\story.krt:2:16: 'powr' is not a field of 'Card'
-        \\story.krt:3:16: 'deck' is an array: '@field' reads its elements by number
-        \\story.krt:4:16: 'moth' isn't an array: '@field' reads its fields and entries by name
-        \\story.krt:5:16: 'deck' has 2 elements, none at 2
-        \\story.krt:5:45: 'deck' has 2 elements, none at -1
-        \\story.krt:6:16: 'power' has no fields, so no 'x'
-        \\story.krt:7:16: 'seasons' has no entry 'winter'
+        \\story.krt:1:23: 'cards' has no entry 'mothh'
+        \\story.krt:1:23: note: did you mean 'moth'?
+        \\story.krt:2:28: 'powr' is not a field of 'Card'
+        \\story.krt:2:28: note: did you mean 'power'?
+        \\story.krt:3:33: 'deck' is an array: '@field' reads its elements by number
+        \\story.krt:4:28: 'moth' isn't an array: '@field' reads its fields and entries by name
+        \\story.krt:5:33: 'deck' has 2 elements, none at 2
+        \\story.krt:5:62: 'deck' has 2 elements, none at -1
+        \\story.krt:6:34: 'power' has no fields, so no 'x'
+        \\story.krt:7:35: 'seasons' has no entry 'winter'
         \\
     );
 }
@@ -105,11 +107,11 @@ test "a literal key that reaches what is no value" {
         \\function maybe(key: text) = @field(cards.moth, key)
         \\
     ),
-        \\story.krt:1:16: 'payload' is 'any', which only 'kreate: item' makes readable
-        \\story.krt:2:16: 'spot' is a path for the host, not a value
-        \\story.krt:3:16: 'rarity' is a case of an unmarked union, not a value
-        \\story.krt:4:16: 'rarity' is a case of an unmarked union, not a value
-        \\story.krt:5:16: 'rules' is a text template, which the host renders, not a value
+        \\story.krt:1:28: 'payload' is 'any', which only 'kreate: item' makes readable
+        \\story.krt:2:30: 'spot' is a path for the host, not a value
+        \\story.krt:3:28: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:4:28: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:5:28: 'rules' is a text template, which the host renders, not a value
         \\
     );
 }
@@ -125,7 +127,7 @@ test "a list of items is a set" {
         \\
     ),
         \\story.krt:3:9: 'eats' is a set of items, not one item
-        \\story.krt:2:16: 'eats' isn't an array: '@field' reads its fields and entries by name
+        \\story.krt:2:36: 'eats' isn't an array: '@field' reads its fields and entries by name
         \\story.krt:5:14: 'moth.eats' holds an item of 'CardKind', not a text, the type of 't'
         \\
     );
@@ -140,7 +142,7 @@ test "an enum key is proven, left to the run, or walked on" {
         \\function season(room: .Room) = @field(prices, "seasons", room)
         \\
     ),
-        \\story.krt:4:38: 'room' has no fields, so no 'x'
+        \\story.krt:4:52: 'room' has no fields, so no 'x'
         \\
     );
 }
@@ -156,10 +158,11 @@ test "a key that only the run knows leads to what every entry, element or field 
         \\function any(value, key) = @field(value, key, "powr")
         \\
     ),
-        \\story.krt:2:31: 'powr' is not a field of 'Card'
-        \\story.krt:3:32: 'rarity' is a case of an unmarked union, not a value
-        \\story.krt:4:27: 'n' has no fields, so no 'x'
-        \\story.krt:5:32: 'place' has no fields, so no 'x'
+        \\story.krt:2:44: 'powr' is not a field of 'Card'
+        \\story.krt:2:44: note: did you mean 'power'?
+        \\story.krt:3:45: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:4:47: 'n' has no fields, so no 'x'
+        \\story.krt:5:58: 'place' has no fields, so no 'x'
         \\
     );
     try expect_diagnostics(&.{
@@ -202,7 +205,8 @@ test "a key that only the run knows leads to what every entry, element or field 
         \\function name_of(room) = @field(rooms, room, "nam")
         \\
         },
-    }, "story.krt:1:33: 'nam' is not a field of 'Room'\n");
+    }, "story.krt:1:46: 'nam' is not a field of 'Room'\n" ++
+        "story.krt:1:46: note: did you mean 'name'?\n");
 }
 
 test "a value passed to a parameter typed int, float, bool or text is of that type" {

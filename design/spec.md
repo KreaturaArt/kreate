@@ -3005,8 +3005,9 @@ error, at compile or link time where it can be known.
        an `on` line and a setting of a `go` or an answer have suggestions; in a data file a step
        of a path for the host (§3.6.8) and an item; in a schema the prefix and the kind of a marker,
        the enum of a `kreate: item` and the struct of a `kreate: template`. A tone the cast doesn't
-       list is suggested from those it does (§3.7.2). A key of `@field` and a name in a text
-       template have none.
+       list is suggested from those it does (§3.7.2), a literal key of `@field` from the fields or
+       entries it could find, and a tag's key from the tag schema's fields, as its value from the
+       cases that the field takes (§3.7.3). A name in a text template has none.
 
     Of a character without a cast entry and a tone the cast doesn't list the linker also knows
     what to add to `cast.ziggy`. No note says so; the language server offers it (§11.5.7).

@@ -30,6 +30,9 @@ const story_tree = @import("story_tree.zig");
 const story_resolve = @import("story_resolve.zig");
 const story_forms = @import("story_forms.zig");
 const story_paths = @import("story_paths.zig");
+const story_data = @import("story_data.zig");
+const story_suggestions = @import("story_suggestions.zig");
+const tokenizer_module = @import("tokenizer.zig");
 const story_types = @import("story_types.zig");
 const story_documents = @import("story_documents.zig");
 
@@ -43,6 +46,8 @@ const Tree = story_tree.Tree;
 const Facts = story_forms.Facts;
 const Type = story_types.Type;
 const Cursor = story_paths.Cursor;
+const Nearest = core.nearest.Nearest;
+const Span = story_suggestions.Span;
 const PathEnd = story_paths.PathEnd;
 const no_node = kreate_data.document.none;
 const none = story_tree.none;
@@ -84,6 +89,58 @@ pub const Key = struct {
     cursor: ?Cursor,
 };
 
+/// Where the literal key `key` stands, with its quotes; null for one written with escapes, or
+/// in a call that isn't found.
+pub fn key_span(unit: *const Unit, source: []const u8, key: Key) ?Span {
+    const start = argument_start(unit, source, key.reference, key.calls, key.place) orelse
+        return null;
+    return text_span(source, start, key.name);
+}
+
+/// Where the text `text` stands in quotes at byte `start` of a script, as it is.
+fn text_span(source: []const u8, start: u32, text: []const u8) ?Span {
+    var tokenizer: tokenizer_module.Tokenizer = .init_at(source, start);
+    const token = tokenizer.next();
+    if (token.tag != .string) return null;
+    assert(token.end - token.start >= 2);
+    const written = source[token.start + 1 .. token.end - 1];
+    if (!std.mem.eql(u8, written, text)) return null;
+    return .{ .start = token.start, .end = token.end };
+}
+
+/// Where argument `place`, not the first, starts of the call that `calls` others, each the first
+/// argument of the next, part from its first reference. Null if other calls stand between.
+fn argument_start(
+    unit: *const Unit,
+    source: []const u8,
+    reference: u32,
+    calls: u32,
+    place: u32,
+) ?u32 {
+    assert(place > 0);
+    const start = unit.position(unit.references[reference].position).offset;
+    var tokenizer: tokenizer_module.Tokenizer = .init_at(source, start);
+    const depth_of_call = -@as(i64, calls);
+    var depth: i64 = 0;
+    var commas: u32 = 0;
+    // Each turn takes a token, of a byte at least.
+    for (start..source.len) |_| {
+        const token = tokenizer.next();
+        switch (token.tag) {
+            .paren_left => depth += 1,
+            .paren_right => depth -= 1,
+            .comma => if (depth == depth_of_call) {
+                commas += 1;
+                if (commas == place) return tokenizer.next().start;
+            },
+            .end_of_file => return null,
+            else => {},
+        }
+        if (depth < depth_of_call) return null;
+    }
+    return null;
+}
+
 /// The longest unit's code: no scan pushes more values than it has instructions.
 fn code_max_of(imported: *const Imported) u32 {
     var code_max: u32 = 1;
@@ -110,6 +167,7 @@ const Context = struct {
     unit: Unit,
     unit_index: u32,
     path: []const u8,
+    source: []const u8,
     stack: []Value,
     count: u32 = 0,
     /// The next of the unit's message pieces: they stand in the order of their code.
@@ -147,16 +205,21 @@ const Context = struct {
         context.sink.add(context.path, code, place, message);
     }
 
-    /// `'first'`, `middle`, `'second'`, then `tail`, at `reference`, if the value has one.
+    /// `'first'`, `middle`, `'second'`, then `tail`, at a key, if its place is known.
     fn report(
         context: *Context,
-        reference: u32,
+        place: KeyPlace,
         first: []const u8,
         middle: []const u8,
         second: []const u8,
         tail: []const u8,
+        nearest: ?*const Nearest,
     ) void {
-        if (reference == none) return;
+        const start = place.start orelse start: {
+            if (place.reference == none) return;
+            const position = context.unit.references[place.reference].position;
+            break :start context.unit.position(position).offset;
+        };
         var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
         var writer: std.Io.Writer = .fixed(&buffer);
         // Two names, cut, and a few words fit.
@@ -164,7 +227,21 @@ const Context = struct {
         writer.writeAll(middle) catch unreachable;
         if (second.len > 0) unit_names.write_quoted(&writer, "", second) catch unreachable;
         writer.writeAll(tail) catch unreachable;
-        context.report_code(reference, .data, writer.buffered());
+        var nearly: ?story_diagnostics.Edit = null;
+        // The name alone, without its quotes: a name that is close is none without a letter.
+        if (nearest) |it| if (text_span(context.source, start, it.word)) |span| {
+            if (it.word.len > 0) nearly = story_suggestions.edit_at(it, context.path, .{
+                .start = span.start + 1,
+                .end = span.end - 1,
+            });
+        };
+        context.sink.put(.{
+            .path = context.path,
+            .code = .data,
+            .place = story_data.place_of(context.source, start),
+            .message = writer.buffered(),
+            .nearly = nearly,
+        });
     }
 };
 
@@ -190,6 +267,7 @@ pub fn check(
             .unit = imported.unit(@intCast(unit_index)),
             .unit_index = @intCast(unit_index),
             .path = imported.listing.files[file].path,
+            .source = imported.listing.files[file].bytes,
             .stack = stack,
         };
         scan(&context);
@@ -214,13 +292,15 @@ pub fn keys_in(
     }
     if (texts_count == 0) return &.{};
     var keys: std.ArrayList(Key) = try .initCapacity(arena, texts_count);
+    const file = imported.listing.files[imported.units[unit_index].file];
     var context: Context = .{
         .reader = reader,
         .facts = facts,
         .sink = sink,
         .unit = unit,
         .unit_index = unit_index,
-        .path = imported.listing.files[imported.units[unit_index].file].path,
+        .path = file.path,
+        .source = file.bytes,
         .stack = try arena.alloc(Value, unit.tables.code_opcodes.len),
         .keys = &keys,
     };
@@ -533,11 +613,26 @@ fn builtin(context: *Context, id: u8, arguments: []const Value) Value {
     return .{ .type = result, .near = near, .calls = null };
 }
 
+/// Where a key of `@field` stands: at byte `start` of the script, or else at `reference`.
+const KeyPlace = struct { reference: u32, start: ?u32 };
+
+fn place_of_key(context: *const Context, first: Value, key: Value, place: u32) KeyPlace {
+    if (key.origin != none) return .{ .reference = key.origin, .start = null };
+    const calls = if (first.near == none) null else first.calls;
+    return .{
+        .reference = first.origin,
+        .start = if (calls) |count|
+            argument_start(&context.unit, context.source, first.near, count, place)
+        else
+            null,
+    };
+}
+
 /// `@field(v, key, …)`: each key from `v` in turn, while the walk knows where it stands.
 fn field(context: *Context, arguments: []const Value) Value {
     var walk = start_cursor(context, arguments[0]);
     for (arguments[1..], 1..) |key, position| {
-        const place = if (key.origin != none) key.origin else arguments[0].origin;
+        const place = place_of_key(context, arguments[0], key, @intCast(position));
         if (walk) |cursor| walk = key_step(context, cursor, key, place);
         note_key(context, arguments[0], key, @intCast(position), walk);
         const cursor = walk orelse continue;
@@ -545,7 +640,7 @@ fn field(context: *Context, arguments: []const Value) Value {
         if (key.constant == .none) continue;
         const schema = &context.reader.documents.reads[cursor.data_file].?.schema;
         const reason = story_paths.no_value(schema, cursor.type, cursor.marker) orelse continue;
-        context.report(place, cursor.name, reason, "", "");
+        context.report(place, cursor.name, reason, "", "", null);
         return .{};
     }
     const cursor = walk orelse return .{};
@@ -602,7 +697,7 @@ fn start_cursor(context: *const Context, value: Value) ?Cursor {
 
 /// One key's step from `cursor`, or null where the walk can't follow: after the reason, for
 /// a literal key the data lacks, or silently, for a key left to the run.
-fn key_step(context: *Context, cursor: Cursor, key: Value, place: u32) ?Cursor {
+fn key_step(context: *Context, cursor: Cursor, key: Value, place: KeyPlace) ?Cursor {
     switch (key.constant) {
         .text => |string| {
             const name = context.unit.strings.get(@fromBackingInt(string));
@@ -650,7 +745,7 @@ fn any_step(context: *const Context, cursor: Cursor, key: Value) ?Cursor {
 }
 
 /// A step by a name the script spells: a struct's field or a shipped map's entry.
-fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?Cursor {
+fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: KeyPlace) ?Cursor {
     const read = &context.reader.documents.reads[cursor.data_file].?;
     const schema = &read.schema;
     const expected = schema.types[cursor.type];
@@ -659,7 +754,8 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
             if (schema.declarations[expected.child].kind == .@"union") return null;
             const type_name = schema.declaration_name(expected.child);
             const member = schema.find_member(expected.child, name) orelse {
-                context.report(place, name, " is not a field of ", type_name, "");
+                const nearest = story_paths.nearest_field(schema, expected.child, name);
+                context.report(place, name, " is not a field of ", type_name, "", &nearest);
                 return null;
             };
             return .{
@@ -674,7 +770,8 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
         .map => {
             const node = story_paths.entry_value(&read.document, cursor.node, name);
             if (cursor.node != no_node and node == no_node) {
-                context.report(place, cursor.name, " has no entry ", name, "");
+                const nearest = story_paths.nearest_entry(&read.document, cursor.node, name);
+                context.report(place, cursor.name, " has no entry ", name, "", &nearest);
                 return null;
             }
             return .{
@@ -688,24 +785,24 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
             // A list of items is a set, which has an entry only where it holds one item.
             if (cursor.marker.kind == .item) return null;
             const tail = " is an array: '@field' reads its elements by number";
-            context.report(place, cursor.name, tail, "", "");
+            context.report(place, cursor.name, tail, "", "", null);
             return null;
         },
         .any => return null,
         .bytes, .int, .float, .bool => {
-            context.report(place, cursor.name, " has no fields, so no ", name, "");
+            context.report(place, cursor.name, " has no fields, so no ", name, "", null);
             return null;
         },
     }
 }
 
 /// A step by a whole number: an array's element.
-fn index_step(context: *Context, cursor: Cursor, index: i32, place: u32) ?Cursor {
+fn index_step(context: *Context, cursor: Cursor, index: i32, place: KeyPlace) ?Cursor {
     const read = &context.reader.documents.reads[cursor.data_file].?;
     const expected = read.schema.types[cursor.type];
     if (expected.tag != .slice or cursor.marker.kind == .item) {
         const tail = " isn't an array: '@field' reads its fields and entries by name";
-        context.report(place, cursor.name, tail, "", "");
+        context.report(place, cursor.name, tail, "", "", null);
         return null;
     }
     var node: u32 = no_node;
@@ -723,13 +820,14 @@ fn index_step(context: *Context, cursor: Cursor, index: i32, place: u32) ?Cursor
                 array.child_count,
                 index,
             }) catch unreachable;
-            context.report(place, cursor.name, tail, "", "");
+            context.report(place, cursor.name, tail, "", "", null);
             return null;
         }
         node = array.first_child;
         for (0..@as(u32, @intCast(index))) |_| node = read.document.node(node).next_sibling;
     } else if (index < 0) {
-        context.report(place, cursor.name, " has no element at a negative number", "", "");
+        const tail = " has no element at a negative number";
+        context.report(place, cursor.name, tail, "", "", null);
         return null;
     }
     return .{

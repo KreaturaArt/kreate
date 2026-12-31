@@ -126,42 +126,12 @@ fn find_key(
     if (std.mem.indexOfScalar(u8, before[line_start..], '"') == null) return null;
     const keys = story.keys_in(unit_index) catch return null;
     for (keys) |key| {
-        const span = key_span(unit, source, key) orelse continue;
+        const written = compiler.story_keys.key_span(unit, source, key) orelse continue;
+        const span: Span = .{ .start = written.start, .end = written.end };
         if (offset < span.start or offset > span.end) continue;
         return .{ .span = span, .meaning = .{ .value = key.cursor orelse return null } };
     }
     return null;
-}
-
-/// Where the literal key `key` stands, with its quotes; null for one written with escapes, or
-/// in a call whose first reference isn't found by the calls around it alone.
-pub fn key_span(unit: *const Unit, source: []const u8, key: compiler.story_keys.Key) ?Span {
-    const start = unit.position(unit.references[key.reference].position).offset;
-    var tokenizer: tokenizer_module.Tokenizer = .init_at(source, start);
-    const depth_of_call = -@as(i64, key.calls);
-    var depth: i64 = 0;
-    var commas: u32 = 0;
-    // Each turn takes a token, of a byte at least.
-    for (start..source.len) |_| {
-        const token = tokenizer.next();
-        switch (token.tag) {
-            .paren_left => depth += 1,
-            .paren_right => depth -= 1,
-            .comma => if (depth == depth_of_call) {
-                commas += 1;
-                if (commas == key.place) break;
-            },
-            .end_of_file => return null,
-            else => {},
-        }
-        if (depth < depth_of_call) return null;
-    } else return null;
-    const token = tokenizer.next();
-    if (token.tag != .string) return null;
-    const span: Span = .{ .start = token.start, .end = token.end };
-    assert(span.end - span.start >= 2);
-    const written = source[span.start + 1 .. span.end - 1];
-    return if (std.mem.eql(u8, written, key.name)) span else null;
 }
 
 /// The next token's bytes from `start` on.

@@ -6,7 +6,6 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const hovers = @import("hovers.zig");
 const names = @import("names.zig");
-const names_in_script = @import("names_in_script.zig");
 const ranges = @import("ranges.zig");
 const references = @import("references.zig");
 
@@ -60,7 +59,7 @@ fn write_unseen(story: *const Story, target: Target, writer: *Writer) Writer.Err
         for (keys) |key| {
             if (key.cursor != null or !std.mem.eql(u8, key.name, spelling)) continue;
             const reference = unit.position(unit.references[key.reference].position).offset;
-            const span = names_in_script.key_span(&unit, file.bytes, key);
+            const span = compiler.story_keys.key_span(&unit, file.bytes, key);
             const start = if (span) |it| it.start else reference;
             const position = ranges.position_of(file.bytes, start, .@"utf-8");
             if (writer.end > 0) try writer.writeAll("; and ");

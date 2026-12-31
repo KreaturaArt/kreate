@@ -559,7 +559,7 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
 }
 
 /// What `name` was meant to be of the fields of the struct at `declaration`.
-fn nearest_field(schema: *const Schema, declaration: u32, name: []const u8) Nearest {
+pub fn nearest_field(schema: *const Schema, declaration: u32, name: []const u8) Nearest {
     assert(schema.declarations[declaration].kind == .@"struct");
     var nearest: Nearest = .init(name);
     const first = schema.declarations[declaration].first_member;
@@ -570,7 +570,7 @@ fn nearest_field(schema: *const Schema, declaration: u32, name: []const u8) Near
 }
 
 /// What `name` was meant to be of the keys of the map at `node`.
-fn nearest_entry(document: *const Document, node: u32, name: []const u8) Nearest {
+pub fn nearest_entry(document: *const Document, node: u32, name: []const u8) Nearest {
     var nearest: Nearest = .init(name);
     const map = document.node(node);
     if (map.tag != .map) return nearest;
