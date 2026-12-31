@@ -29,7 +29,7 @@ const Frame = struct {
     node: u32,
     /// The type the node must have; for a struct's field, the struct's declaration instead.
     type: u32,
-    /// The marker of the field or root the value stands for, passed on to an array's elements
+    /// The marker of the field, case or root the value stands for, passed on to an array's elements
     /// and a map's keys.
     marker: Marker = .{},
     /// The field whose value the node is, a member of the schema, or `none`.
@@ -269,6 +269,7 @@ const Checker = struct {
                 const member = schema.find_member(declaration, case_name) orelse
                     return checker.fail(found, "{s} has no case '{s}'", .{ name, case_name });
                 const payload = schema.members[member].type;
+                const marker = schema.members[member].marker;
                 if (found.tag == .@"enum" and payload != none) {
                     return checker.fail(
                         found,
@@ -284,7 +285,7 @@ const Checker = struct {
                     );
                 }
                 if (payload != none) try checker.push(
-                    .{ .node = found.first_child, .type = payload },
+                    .{ .node = found.first_child, .type = payload, .marker = marker },
                 );
             },
         }
@@ -555,6 +556,40 @@ test "a valid document checks" {
         \\                .plural = ["adder", "adders"], .ability = .burrow(2), .weight = 3 },
         \\}
     ));
+}
+
+test "§3.6.3: a whole number that a union's case carries is in the case's range" {
+    var reader: TestReader = .{};
+    const schema =
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    ops: []Op,
+        \\
+        \\    union Op {
+        \\        /// kreate: range 1 999
+        \\        damage: int,
+        \\        /// kreate: range -9 -1
+        \\        lose: ?int,
+        \\        block: int,
+        \\        draw,
+        \\    }
+        \\}
+    ;
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ ".damage(1), .lose(-9), .block(0), .draw", "" },
+        .{ ".damage(999), .lose(null), .block(-6)", "" },
+        .{ ".damage(0)", "0 is not from 1 to 999" },
+        .{ ".damage(-6)", "-6 is not from 1 to 999" },
+        .{ ".draw, .lose(0)", "0 is not from -9 to -1" },
+        .{ ".damage(1.5)", "expected an int, found a float" },
+    };
+    for (cases) |case| {
+        var buffer: [128]u8 = undefined;
+        const source =
+            try std.fmt.bufPrint(&buffer, "{{ \"strike\": .{{ .ops = [{s}] }} }}", .{case[0]});
+        try testing.expectEqualStrings(case[1], try reader.run(schema, source));
+    }
 }
 
 test "§3.6.3: a whole number of a field with a range is in it" {

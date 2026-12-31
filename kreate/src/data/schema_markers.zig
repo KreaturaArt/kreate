@@ -165,7 +165,7 @@ fn is_identifier(word: []const u8) bool {
     return true;
 }
 
-/// Where each marker stands: the root, fields, and unions (§3.6.3's table).
+/// Where each marker stands: the root, fields, unions and their cases (§3.6.3's table).
 pub fn check(
     schema: *const Schema,
     path: []const u8,
@@ -212,16 +212,10 @@ const Checker = struct {
         assert(declaration < schema.declarations.len);
         const kind = schema.declarations[declaration].kind;
         for (schema.members_of(declaration)) |member| {
-            if (kind == .@"union" and member.marker.kind != .none) {
-                return checker.fail(
-                    member.marker.start,
-                    "a marker can't stand on a union's case",
-                    .{},
-                );
-            }
-            if (kind == .@"struct" and member.marker.kind != .none) {
-                try checker.check_on_type(member.marker, member.type, "this field");
-            }
+            if (member.marker.kind != .none) switch (kind) {
+                .@"struct" => try checker.check_on_type(member.marker, member.type, "this field"),
+                .@"union" => try checker.check_on_case(member),
+            };
             if (member.marker.kind == .range and !has_document) {
                 return checker.fail(
                     member.marker.start,
@@ -248,6 +242,26 @@ const Checker = struct {
                 );
             }
         }
+    }
+
+    /// A case takes only a range, as what it carries isn't a field of its own.
+    fn check_on_case(
+        checker: *const Checker,
+        member: schema_module.Member,
+    ) error{SchemaInvalid}!void {
+        const marker = member.marker;
+        assert(marker.kind != .none);
+        if (marker.kind != .range) {
+            return checker.fail(
+                marker.start,
+                "only 'kreate: range' stands on a union's case",
+                .{},
+            );
+        }
+        if (member.type != schema_module.none) {
+            return checker.check_on_type(marker, member.type, "this case");
+        }
+        return checker.fail(marker.start, "'kreate: range' can't stand on this case", .{});
     }
 
     fn check_on_type(

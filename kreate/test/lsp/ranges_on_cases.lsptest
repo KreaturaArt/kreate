@@ -1,0 +1,57 @@
+# A range on a union's case (spec §3.6.3): what the link says of a number outside it, the case's
+# hover, and what completion writes there.
+file story.krt
+| var gold = 1
+file cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     op: Op,
+|
+|     union Op {
+|         /// kreate: range 1 999
+|         /// What the target loses.
+|         damage: int,
+|         draw,
+|     }
+| }
+file cards.ziggy
+| {
+|     "strike": .{ .op = .damage(6) },
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "workspaceSymbolProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,"text":"{\n    \"strike\": .{ .op = .damage(0) },\n}\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":1,"character":31},"end":{"line":1,"character":32}},
+  "severity":1,"code":"data","source":"kreate","message":"0 is not from 1 to 999"}]}}
+> {"id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":26}}}
+< {"id":2,"result":{"contents":{"kind":"plaintext",
+  "value":"damage: int\n\nWhat the target loses.\n\nFrom 1 to 999."},"range":{"start":{"line":1,
+  "character":23},"end":{"line":1,"character":30}}}}
+
+# What completion writes there is in the range.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":2},"contentChanges":[{"text":"{\n    \"strike\": .{ .op = .damage() },\n}\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":1,"character":31},"end":{"line":1,"character":32}},
+  "severity":1,"code":"data","source":"kreate","message":"0 is not from 1 to 999"}]}}
+> {"id":3,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
+  "position":{"line":1,"character":31}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"1","kind":12,"detail":"int",
+  "sortText":"61","textEdit":{"range":{"start":{"line":1,"character":31},"end":{"line":1,
+  "character":31}},"newText":"1"}}]}}
+
+> {"id":4,"method":"shutdown"}
+< {"id":4,"result":null}
+> {"method":"exit"}

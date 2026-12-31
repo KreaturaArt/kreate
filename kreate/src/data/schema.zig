@@ -647,8 +647,24 @@ test "schema errors carry the place" {
             "a range has its lower number first: '/// kreate: range 1 100'",
         },
         .{
-            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a: int } }",
-            "a marker can't stand on a union's case",
+            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a: int, b } }",
+            "",
+        },
+        .{
+            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a: ?int } }",
+            "",
+        },
+        .{
+            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a: float } }",
+            "'kreate: range' can't stand on this case",
+        },
+        .{
+            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a } }",
+            "'kreate: range' can't stand on this case",
+        },
+        .{
+            "$ = A struct A { u: U, union U { /// kreate: text\n a: bytes } }",
+            "only 'kreate: range' stands on a union's case",
         },
         .{ "$ = A // no\nstruct A { a: int }", "expected 'struct' or 'union'" },
     };

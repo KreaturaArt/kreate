@@ -62,7 +62,12 @@ const prices_schema =
     \\
     \\    struct Ferry {
     \\        fare: Fare,
-    \\        union Fare { free, coins: int }
+    \\        union Fare {
+    \\            free,
+    \\            coins: int,
+    \\            /// kreate: range 1 9
+    \\            tokens: int,
+    \\        }
     \\    }
     \\}
     \\
@@ -226,6 +231,7 @@ const expected =
     \\                pub const Fare = union(enum) {
     \\                    free,
     \\                    coins: i32,
+    \\                    tokens: u8,
     \\                };
     \\            };
     \\        };

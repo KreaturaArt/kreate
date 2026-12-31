@@ -486,8 +486,8 @@ an item reads its own entry (rule 2).
    literal keys after such a one are checked all the same where whatever it finds has one type:
    a map's entry, an array's element, or a field of a struct whose fields share a struct. So
    the `"name"` of `@field(relics, relic, "name")` is checked, whatever `relic` is.
-3. **Markers.** A marker is the first doc comment line of a field, a union or the root
-   (`$ = …`), exactly `/// kreate: KIND`; `/// kreate: KIND LIMIT` for `text` and `plural`,
+3. **Markers.** A marker is the first doc comment line of a field, a union, a union's case or the
+   root (`$ = …`), exactly `/// kreate: KIND`; `/// kreate: KIND LIMIT` for `text` and `plural`,
    where LIMIT is a whole number: the longest the text may be, in code points, in every
    language (`/// kreate: text 16` for a card's banner; §10.1.8); `/// kreate: KIND NAME`
    for `enum` on a map and for `item`, where NAME is an enum's name; or
@@ -505,15 +505,16 @@ an item reads its own entry (rule 2).
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
    | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
    | `kreate: template NAME` | a `bytes` or `?bytes` field | a **text template**: text the reader sees, with slots the host fills from the struct `NAME`, translated (rule 11) |
-   | `kreate: range FIRST LAST` | an `int` or `?int` field | a whole number from FIRST to LAST, both among them, `-5` or `100` as a script writes them, the lower one first |
+   | `kreate: range FIRST LAST` | an `int` or `?int` field, or a union's case that carries one (`damage: int`) | a whole number from FIRST to LAST, both among them, `-5` or `100` as a script writes them, the lower one first |
 
-   A document with a number outside its field's range doesn't fit its schema, a replacement
+   A document with a number outside its field's or its case's range doesn't fit its schema, a replacement
    (§3.6.9) no more than the shipped one, so the link, `set_data` and a core that decodes the
    file itself (§11.3.4.2) all refuse it. A range stands only in the schema of a document: an
    enum schema or a tag schema has no numbers to check.
 
    A marker on any other type, an unknown kind, a limit on a kind other than `text`, `plural`
-   and `template`, a NAME on a union or missing on a map, an `item` or a `template`, a payload on a marked
+   and `template`, a NAME on a union or missing on a map, an `item` or a `template`, another marker
+   than `range` on a union's case, a payload on a marked
    union's case outside an enum schema or one that isn't a struct, a second marker, or a doc
    line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
@@ -526,7 +527,7 @@ an item reads its own entry (rule 2).
 
    | Ziggy | kreate |
    |---|---|
-   | `int` | whole number; one that doesn't fit, or outside its field's `range`, is an error when the file is read |
+   | `int` | whole number; one that doesn't fit, or outside its `range` (rule 3), is an error when the file is read |
    | `float` | decimal |
    | `bool` | truth value |
    | `bytes` | text, at most 1024 bytes, never translated |
@@ -3182,7 +3183,7 @@ error, at compile or link time where it can be known.
 6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
    is a keyword, or clashes with a name of its folder; a document that fails its schema; an
-   `int` out of range, or outside its field's `kreate: range` (§3.6.3); a marker on a type it
+   `int` out of range, or outside its field's or its case's `kreate: range` (§3.6.3); a marker on a type it
    doesn't fit, an unknown marker kind, two markers
    on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a
    `kreate: plural` field whose forms don't match the source language's plural categories; a

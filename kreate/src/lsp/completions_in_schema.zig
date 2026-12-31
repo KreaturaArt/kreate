@@ -120,7 +120,7 @@ fn marker_at(text: []const u8, offset: u32) ?Written {
 
 /// What stands below a marker, as far as its kinds go.
 const Subject = struct {
-    role: enum { root, field, @"union" },
+    role: enum { root, field, @"union", case },
     type: Type = .{},
     /// The structs that a template's slots may be declared by.
     slots: []const []const u8 = &.{},
@@ -137,6 +137,7 @@ const Type = struct {
 /// As `schema_markers.check` has it.
 fn fits(kind: MarkerKind, subject: *const Subject) bool {
     if (subject.role == .@"union") return kind == .@"enum";
+    if (subject.role == .case and kind != .range) return false;
     const tag = subject.type.tag orelse return false;
     if (subject.role == .root and tag != .map) return false;
     const element = subject.type.element;
@@ -217,8 +218,15 @@ fn subject_at(
         },
         .keyword_union => return .{ .role = .@"union" },
         .identifier => {
-            if (holder != .@"struct" or tokenizer.next().tag != .colon) return null;
-            return .{ .role = .field, .type = read_type(&tokenizer) };
+            const kind = holder orelse return null;
+            if (tokenizer.next().tag != .colon) return null;
+            return .{
+                .role = switch (kind) {
+                    .@"struct" => .field,
+                    .@"union" => .case,
+                },
+                .type = read_type(&tokenizer),
+            };
         },
         else => return null,
     }
@@ -305,6 +313,8 @@ test "a marker offers what fits below it" {
         .{ root ++ "/// kreate: ¦\n union A { b } }", "enum" },
         .{ root ++ "/// kreate: ¦\n struct A { b: int } }", "-" },
         .{ root ++ "union A {\n/// kreate: ¦\n b, c } }", "-" },
+        .{ root ++ "union A {\n/// kreate: ¦\n b: int, c } }", "range" },
+        .{ root ++ "union A {\n/// kreate: ¦\n b: bytes, c } }", "" },
         .{ root ++ "/// Docs.\n/// kreate: ¦\n a: any }", "-" },
         .{ root ++ "/// kreate: ¦", "-" },
         .{ root ++ "/// kreate: template ¦\n a: bytes, struct T { b: int } union U { x } }", "T" },
