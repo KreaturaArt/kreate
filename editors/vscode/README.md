@@ -27,6 +27,12 @@ errors and formatting, but nothing is known of the rest of its story.
 
 A folder that you add or remove restarts the server, which takes a moment.
 
+## In the browser
+
+The extension also runs in VS Code in the browser, with the built-in server. For that the page must be
+cross-origin isolated: on vscode.dev, add `?vscode-coi=` to the address. Without it, files have
+their colours and nothing more.
+
 ## Settings
 
 | Setting | What it is for |
@@ -45,8 +51,8 @@ Formatting when you save is on for these files. To turn it off, for example for 
 ## Beside the Ziggy extension
 
 kreate's data files are [Ziggy](https://ziggy-lang.io) files, and this extension serves any Ziggy
-file, with Ziggy's own code. With the Ziggy extension beside it, each error in a Ziggy file shows
-twice, so disable one of the two in a story's workspace.
+file, with Ziggy's own code. With the Ziggy extension beside it, a Ziggy file has two servers: each
+error and each hover shows twice. So disable the Ziggy extension in a story's workspace.
 
 ## More
 

@@ -51,6 +51,16 @@ const saysNot = (document, text) => () => !says(document, text)();
 const linked = (document) => until("what the story says", says(document, "the host binds"));
 const ask = (command, { uri }, ...rest) => commands.executeCommand(command, uri, ...rest);
 
+/** What may be done at `range`; nothing when the text changes meanwhile, which has VS Code stop. */
+async function actionsOf(document, range) {
+  try {
+    return await ask("vscode.executeCodeActionProvider", document, range);
+  } catch (failure) {
+    if (failure.name === "Canceled") return [];
+    throw failure;
+  }
+}
+
 /** Where the declaration of what is at `place` is, as `file:line`. */
 async function definitionOf(document, place) {
   const [found] = await ask("vscode.executeDefinitionProvider", document, place);
@@ -82,15 +92,39 @@ const storyTests = {
     const document = await open("story.krt");
     await change(document, "flight = 1\n        if", "deepest_lost = 1\n        if");
     const place = placeOf(document, "deepest_lost", 2);
-    // VS Code drops what is asked of a text that changes meanwhile.
     const fix = await until("the fix", async () => {
-      const range = new Range(place, place);
-      const actions = await ask("vscode.executeCodeActionProvider", document, range);
+      const actions = await actionsOf(document, new Range(place, place));
       return actions.find(({ edit, title }) => edit && title.includes("deepest_last"));
     });
     assert.ok(await workspace.applyEdit(fix.edit));
     await until("no error", saysNot(document, "deepest_lost"));
     await change(document, "deepest_last = 1\n        if", "flight = 1\n        if");
+  },
+  "a note's place is shown": async () => {
+    const document = await open("story.krt");
+    // An event that nothing answers: the place is the line that answers another one.
+    await change(document, "\non happen(.attempt_ended)", "\n// on happen(.attempt_ended)");
+    const found = await until("a place", async () => {
+      for (const [uri, notes] of languages.getDiagnostics()) {
+        await workspace.openTextDocument(uri);
+        for (const { range } of notes) {
+          const actions = await actionsOf({ uri }, range);
+          const shows = actions.find(({ command }) => command?.command === "kreate.show");
+          if (shows) return shows;
+        }
+      }
+    });
+    const { command, arguments: places } = found.command;
+    await window.showTextDocument((await workspace.findFiles("relics.ziggy"))[0]);
+    await commands.executeCommand(command, ...places);
+    await until("the place", () => {
+      // Between two editors, none is active.
+      const editor = window.activeTextEditor;
+      const line = editor?.selection.start.line;
+      return editor?.document === document && line === places[0].range.start.line;
+    });
+    await change(document, "\n// on happen(.attempt_ended)", "\non happen(.attempt_ended)");
+    await linked(document);
   },
   "completion knows the story's names": async () => {
     const document = await open("depths/depths.krt");
