@@ -31,3 +31,24 @@ code --install-extension kreate.vsix
   `licenses/` has those of what is in the server.
 
 The server's stderr and the client's messages are in the output channel **kreate**.
+
+## A release
+
+1. Set the version in `package.json` (and `package-lock.json`: `npm install --package-lock-only`),
+   and its entry in `CHANGELOG.md` with the day: `## 0.1.0 (2027-01-31)`. The version is the
+   extension's own. Its README on the registries names the commit of kreate that is in it.
+2. `mise exec -- node scripts/release.mjs vscode/v0.1.0` says what is still missing.
+3. Commit, push, and wait for the workflow
+   [vscode.yml](../../.github/workflows/vscode.yml). Started by hand (**Run workflow**), it does
+   all that a release does, but for the publishing.
+4. Tag that commit `vscode/v0.1.0`, and push the tag. The workflow builds and tests the package
+   anew, and then waits for a yes in the environment `vscode-release`. After it, that one
+   `kreate.vsix` goes to the Visual Studio Marketplace and to Open VSX.
+
+If one registry fails, **Re-run failed jobs** publishes to that one only. A version that is out
+can't be replaced: a fix is a new version.
+
+The Marketplace knows the workflow by its trusted publishing policy, so there is no token for it.
+Open VSX has the same, but only for an extension that it already has: the first version takes a
+token, the environment's secret `OVSX_PAT`. Once the namespace is ours and the workflow is
+registered there, delete the secret.

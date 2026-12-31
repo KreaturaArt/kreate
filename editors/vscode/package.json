@@ -154,7 +154,7 @@
     "bundle": "node scripts/bundle.mjs",
     "test": "node --test",
     "test:editor": "node in_editor/run.mjs",
-    "package": "vsce package --no-dependencies --out kreate.vsix"
+    "package": "vsce package --no-dependencies --readme-path out/README.md --out kreate.vsix"
   },
   "devDependencies": {
     "@types/node": "22.9.3",
@@ -163,6 +163,7 @@
     "@vscode/vsce": "4.1.1",
     "@vscode/wasm-wasi": "1.0.1",
     "esbuild": "0.28.2",
+    "ovsx": "1.5.0",
     "typescript": "7.1.2",
     "vscode-languageclient": "12.0.0",
     "vscode-oniguruma": "2.0.1",

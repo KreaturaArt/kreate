@@ -1,6 +1,7 @@
 // Bundles the extension into out/, for the desktop and for the browser, with the licences of
-// everything in it (out/THIRD_PARTY.md).
+// everything in it (out/THIRD_PARTY.md) and a README that names kreate's commit (out/README.md).
 
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +46,21 @@ for (const file of readdirSync(join(extension, "licenses"))) {
 writeFileSync(
   join(extension, "out", "THIRD_PARTY.md"),
   `# What this extension has in it, and its licences\n\n${sections.join("\n")}`,
+);
+
+const git = (...parameters) =>
+  execFileSync("git", parameters, { cwd: extension, encoding: "utf8" }).trim();
+const commit = git("rev-parse", "HEAD");
+const changed = git("status", "--porcelain", "--", ".", "../../kreate") !== "";
+writeFileSync(
+  join(extension, "out", "README.md"),
+  `${readFileSync(join(extension, "README.md"), "utf8").trimEnd()}
+
+The server in this package is kreate's at commit
+[\`${commit.slice(0, 7)}\`](https://github.com/KreaturaArt/kreate/tree/${commit})${
+    changed ? ", with changes that aren't committed" : ""
+  }.
+`,
 );
 
 function section(title, text) {

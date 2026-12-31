@@ -1,7 +1,7 @@
 # Everything, but for what is named here.
 **
 !package.json
-!README.md
+!out/README.md
 !CHANGELOG.md
 !LICENSE
 !out/THIRD_PARTY.md
