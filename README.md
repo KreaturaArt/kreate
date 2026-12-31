@@ -56,7 +56,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, and card texts with slots; previews, voice scripts and translations of mods are to come |
-| Godot plugin | Designed (spec §12); its [spikes](godot-kreate/SPIKES.md) are under way |
+| Godot plugin | Designed (spec §12); its [spikes](godot-kreate/SPIKES.md) are done, the plugin is next |
 
 ## A taste of kreate
 

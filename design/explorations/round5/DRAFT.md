@@ -308,6 +308,8 @@ func _enter_tree() -> void:
 
 ### 4.6 Spikes
 
+*Done since: [SPIKES.md](../../../godot-kreate/SPIKES.md) has what they found. Plan C won.*
+
 (1) A Zig class extending EditorImportPlugin whose `_import` Godot calls (plan A or B).
 (2) `editor_add_plugin` through `godot.raw` (plan C). (3) Whether a `.krt` an importer claims
 still opens in Godot's script editor (`krt` in `docs/filesystem/textfile_extensions`); if not,
