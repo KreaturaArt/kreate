@@ -3,13 +3,14 @@
 //! allocates in what it is given, so a file that needs more than that only goes without.
 //!
 //! A check that fails within the module would end the server, so what is known to fail one in
-//! v0.3.0 is found here, before the module sees it (`refusal_of`). The fuzz test
-//! (ziggy_files_test.zig) looks for more.
+//! v0.3.0 is found before the module sees it (`refusal_of`), and a document is checked against
+//! its schema in schema_errors.zig. The fuzz test (ziggy_files_test.zig) looks for more.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const ziggy = @import("ziggy");
 const Language = @import("documents.zig").Language;
+const schema_errors = @import("schema_errors.zig");
 const Span = @import("ranges.zig").Span;
 
 const Allocator = std.mem.Allocator;
@@ -69,7 +70,13 @@ fn errors_against(
     if (refusal_of(.schema, source) != null) return &.{};
     const ast: ziggy.schema.Ast = try .init(arena, source);
     if (ast.errors.len > 0) return &.{};
-    return ast.validate(arena, source, document, document_source);
+    const pair: schema_errors.Pair = .{
+        .schema = &ast,
+        .schema_source = source,
+        .document = &document,
+        .document_source = document_source,
+    };
+    return schema_errors.find(arena, &pair);
 }
 
 /// What is wrong with the schema `text`.

@@ -44,6 +44,37 @@ const cases = [_]Case{
         .text = "{ \"moth\": .{ .title = \"M\" } }",
         .findings = "}: schema: missing field 'kind'\n",
     },
+    // A union's value where its type is no union, which is no struct either.
+    .{
+        .text = "{ \"moth\": .{ .title = .curse(.a(1)), .cost = .{}, .kind = .plain }, \"b\": 1 }",
+        .findings = ".curse(.a(1)): schema: expected bytes found union\n" ++
+            ".{}: schema: expected ?int found struct\n1: schema: expected Card found int\n",
+    },
+    .{
+        .text = "{ \"a\": .{ .title = .{ .a = 1 }, .cost = 1.5, .kind = .plain(1), .none = 2 } }",
+        .findings = ".{ .a = 1 }: schema: expected bytes found struct\n" ++
+            "1.5: schema: expected ?int found float\n" ++
+            ".plain(1): schema: union case with unexpected value\n" ++
+            ".none = 2: schema: unknown field\n",
+    },
+    .{
+        .text = "{ \"a\": .{ .kind = .curse, .title = \"M\", .title = \"N\" }, \"a\": null }",
+        .findings = ".curse: schema: missing union value of type int\n" ++
+            ".title: duplicate field\n\"a\": duplicate field\n" ++
+            "null: schema: expected Card found null\n",
+    },
+    .{
+        .text = "{ \"a\": .{ .kind = .curse(\"x\") } }",
+        .findings = "\"x\": schema: expected int found bytes\n}: schema: missing field 'title'\n",
+    },
+    // An empty document.
+    .{ .text = "", .findings = ": schema: expected {:} found (empty document)\n" },
+    .{
+        .text = "// a",
+        .schema = "$ = A struct A { a: int, b: ?int, c: []A, d: B struct B { e: ?int } }",
+        .findings = ": schema: missing field 'a'\n: schema: missing field 'd'\n",
+    },
+    .{ .text = ".a = 1", .schema = "$ = any", .findings = "" },
     // Of what doesn't read, nothing is said of its schema.
     .{ .text = "{ \"moth\": .{ .a = } }", .findings = "=: missing following value\n" },
     .{
@@ -251,4 +282,116 @@ test "mangled files are checked and laid out" {
         errdefer std.debug.print("{s}\n---\n{s}\n", .{ mangled_document, mangled_schema });
         try use(mangled_document, mangled_schema);
     }
+}
+
+/// A schema with every kind of type, in one another.
+const nested_schema =
+    \\$ = {:}Card
+    \\
+    \\struct Card {
+    \\    title: bytes,
+    \\    cost: ?int,
+    \\    kind: Kind,
+    \\    tags: []bytes,
+    \\    more: ?Card,
+    \\    decks: ?{:}[]Card,
+    \\    note: any,
+    \\
+    \\    union Kind {
+    \\        plain,
+    \\        curse: int,
+    \\        both: Pair,
+    \\        many: []Kind,
+    \\        other: any,
+    \\
+    \\        struct Pair {
+    \\            left: int,
+    \\            right: ?Kind,
+    \\        }
+    \\    }
+    \\}
+    \\
+;
+/// Its names, and one that it doesn't have.
+const field_names = [_][]const u8{
+    "title", "cost", "kind", "tags", "more", "decks", "note", "left", "right", "none",
+};
+const case_names = [_][]const u8{ "plain", "curse", "both", "many", "other", "none" };
+const parts_max = 24;
+
+/// Writes a value that the schema may or may not want, of `parts_max` parts at most. What is
+/// open is closed at the end.
+fn write_value(random: std.Random, writer: *std.Io.Writer) !void {
+    var closers: [parts_max]u8 = undefined;
+    var depth: u32 = 0;
+    for (0..parts_max) |_| {
+        // What stands before the next value, in what is open.
+        if (depth > 0) switch (closers[depth - 1]) {
+            '}' => try writer.print(".{s} = ", .{pick(random, &field_names)}),
+            // Told from a struct's end by the letter.
+            'd' => try writer.print("\"{d}\": ", .{random.uintLessThan(u32, 3)}),
+            else => {},
+        };
+        const opener: ?u8 = switch (random.uintLessThan(u32, 12)) {
+            0, 1 => '}',
+            2 => 'd',
+            3 => ']',
+            4, 5, 6 => ')',
+            else => null,
+        };
+        if (opener) |closer| {
+            switch (closer) {
+                '}' => try writer.writeAll(".{ "),
+                'd' => try writer.writeAll("{ "),
+                ']' => try writer.writeAll("["),
+                ')' => try writer.print(".{s}(", .{pick(random, &case_names)}),
+                else => unreachable,
+            }
+            closers[depth] = closer;
+            depth += 1;
+            continue;
+        }
+        const plain = [_][]const u8{ "1", "1.5", "null", "\"b\"", "true", ".plain", ".curse" };
+        try writer.writeAll(pick(random, &plain));
+        // A case holds one value; the others may go on.
+        while (depth > 0 and (closers[depth - 1] == ')' or random.boolean())) {
+            depth -= 1;
+            try writer.writeByte(if (closers[depth] == 'd') '}' else closers[depth]);
+        }
+        if (depth == 0) return;
+        try writer.writeAll(", ");
+    }
+    // A case must hold a value, and so must a field.
+    try writer.writeAll(if (closers[depth - 1] == ')' or closers[depth - 1] == ']') "1" else "");
+    while (depth > 0) {
+        depth -= 1;
+        try writer.writeByte(if (closers[depth] == 'd') '}' else closers[depth]);
+    }
+}
+
+fn pick(random: std.Random, names: []const []const u8) []const u8 {
+    return names[random.uintLessThan(usize, names.len)];
+}
+
+test "documents with values of every wrong type are checked" {
+    var prng: std.Random.DefaultPrng = .init(testing.random_seed);
+    const random = prng.random();
+    var count: u32 = 0;
+    for (0..4000) |_| {
+        var buffer: [text_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        try writer.writeAll("{ \"moth\": ");
+        try write_value(random, &writer);
+        try writer.writeAll(" }");
+        const document = writer.buffered();
+        errdefer std.debug.print("{s}\n", .{document});
+        var fixed: std.heap.FixedBufferAllocator = .init(&memory);
+        const arena = fixed.allocator();
+        for (try ziggy_files.check_document(arena, document, nested_schema)) |finding| {
+            assert(finding.span.end <= document.len);
+            if (std.mem.startsWith(u8, finding.message, "schema: ")) count += 1;
+        }
+    }
+    // Most of them read, and so are checked against the schema.
+    try testing.expect(count > 4000);
 }
