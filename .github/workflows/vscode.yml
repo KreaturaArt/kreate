@@ -53,3 +53,47 @@ jobs:
           name: kreate.vsix
           path: editors/vscode/kreate.vsix
           if-no-files-found: error
+
+  # The package in VS Code itself: the newest one, and the oldest that it is for.
+  editor:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, vscode: stable }
+          - { os: ubuntu-latest, vscode: 1.99.0 }
+          - { os: macos-latest, vscode: stable }
+          - { os: windows-latest, vscode: stable }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: editors/vscode
+
+    steps:
+      - name: Keep line ends as they are in the repository
+        run: git config --global core.autocrlf false
+        working-directory: .
+
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+
+      - name: Fetch the packages
+        run: npm ci --ignore-scripts
+
+      - name: Fetch kreate.vsix
+        uses: actions/download-artifact@v8
+        with:
+          name: kreate.vsix
+          path: editors/vscode
+
+      - name: Try it in VS Code
+        run: npm run test:editor
+        env:
+          VSCODE_VERSION: ${{ matrix.vscode }}

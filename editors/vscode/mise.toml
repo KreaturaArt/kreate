@@ -28,5 +28,9 @@ description = "Build kreate.vsix, which VS Code installs"
 depends = ["build"]
 run = "npm run package"
 
+[tasks.test-editor]
+description = "Try kreate.vsix in a VS Code of its own, without a screen on Linux"
+run = "npm run test:editor"
+
 [env]
 TREE_SITTER_JS_RUNTIME = "native"

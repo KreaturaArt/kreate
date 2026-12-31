@@ -1,0 +1,7 @@
+{
+  "name": "kreate-in-editor",
+  "publisher": "KreaturaArt",
+  "version": "0.0.0",
+  "private": true,
+  "engines": { "vscode": "*" }
+}
