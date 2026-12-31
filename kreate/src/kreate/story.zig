@@ -20,6 +20,7 @@ const host_module = @import("host.zig");
 const run_module = @import("run.zig");
 const output_module = @import("output.zig");
 const trials = @import("trials.zig");
+const previews = @import("preview.zig");
 const events = @import("events.zig");
 const resets = @import("resets.zig");
 const saves = @import("saves.zig");
@@ -58,6 +59,7 @@ pub const Step = run_module.Step;
 pub const Offered = run_module.Offered;
 pub const Use = run_module.Use;
 pub const Place = run_module.Place;
+pub const Preview = previews.Preview;
 
 /// A run-time error (§13.3) and where it happened: the run it stopped dropped the events
 /// that waited for its end.
@@ -215,6 +217,23 @@ pub const Story = struct {
         heap: *const Heap,
     ) Error!bool {
         return trials.would_play(story, area, settings, heap, .nobody);
+    }
+
+    /// The bytes of memory `preview` needs for an option of `linked`.
+    pub fn preview_memory_bytes(linked: *const Linked) u64 {
+        return previews.memory_bytes(linked);
+    }
+
+    /// What a pick of the option at `place` of the menu that waits would call (§11.1.12): the
+    /// extern routines the host binds, in order, with their arguments, and why the list ends
+    /// there. A greyed option's too. It calls no routine and changes nothing. It is in `memory`,
+    /// `preview_memory_bytes(linked)` long, until the host uses that again. Not during a step.
+    pub fn preview(
+        story: *Story,
+        place: u32,
+        memory: []align(alignment_max) u8,
+    ) Error!Preview {
+        return previews.of_option(story, place, memory);
     }
 
     /// Names the loaded level (§8.9.1, §11.1.3), a subfolder of the root by its name, or

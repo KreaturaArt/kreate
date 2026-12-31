@@ -261,7 +261,7 @@ pub fn keep_call(
     }
     const start = transcript.arguments_count;
     for (arguments) |argument| {
-        const copied = copy_value(heap, argument, &transcript.heap) catch {
+        const copied = runtime.values.copy(heap, argument, &transcript.heap) catch {
             transcript.full = true;
             return;
         };
@@ -274,19 +274,6 @@ pub fn keep_call(
     const kept = transcript.arguments[start..transcript.arguments_count];
     transcript.calls[transcript.calls_count] = .{ .routine = routine, .arguments = kept };
     transcript.calls_count += 1;
-}
-
-/// `value`, its text's or set's words moved from `from` onto `to`.
-pub fn copy_value(from: *const Heap, value: Value, to: *Heap) runtime.values.Error!Value {
-    switch (value) {
-        .text => |text| return to.add_text(from.text_bytes(text)),
-        .set => |set| {
-            const start = try to.take(set.words);
-            @memcpy(to.words[start..][0..set.words], from.words[set.start..][0..set.words]);
-            return .{ .set = .{ .start = start, .words = set.words } };
-        },
-        else => return value,
-    }
 }
 
 /// A literal of the test as a value of the story, its words on `heap`.

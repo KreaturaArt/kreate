@@ -50,6 +50,9 @@ pub const Error = values.Error || error{
     DepthLimit,
     /// More values than the stack holds (§13.3.4).
     StackFull,
+    /// A preview of an option reached what isn't known before the pick (§11.1.12): the preview
+    /// takes it back, so no host sees it.
+    PreviewStopped,
 };
 
 pub const Range = struct { start: u32, count: u32 };

@@ -166,6 +166,10 @@ pub const Environment = struct {
         const story = environment.story;
         const target: Target = @bitCast(operand);
         assert(target.kind == .function and story.functions_bound[target.index]);
+        // A call noted before it may change what the host gives (§11.1.12).
+        if (story.run.preview) |work| {
+            if (work.calls_count > 0) return work.stop(.reads_after_call);
+        }
         const call = story.host.call_function.?;
         const result = try call(story.host.context, target.index, arguments_given, heap) orelse
             return null;
@@ -174,7 +178,7 @@ pub const Environment = struct {
         if (kind != .unknown and kind != state_module.kind_of(result)) {
             return error.TypeMismatch;
         }
-        story.tell(.{ .function = .{
+        if (story.run.preview == null) story.tell(.{ .function = .{
             .function = target.index,
             .arguments = arguments_given,
             .result = result,
@@ -253,6 +257,9 @@ pub const Environment = struct {
         const which = std.meta.stringToEnum(Run, name) orelse
             return environment.starting().builtin(id, given, heap);
         const state = &environment.story.state;
+        if (which == .@"@random" or which == .@"@random_item") {
+            if (environment.story.run.preview) |work| return work.stop(.draws);
+        }
         return switch (which) {
             .@"@turns" => .{ .whole = @intCast(state.pick) },
             .@"@choice_count" => .{ .whole = @intCast(environment.choice_count) },

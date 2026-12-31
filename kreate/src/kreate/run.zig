@@ -19,6 +19,7 @@ const story_module = @import("story.zig");
 const options = @import("options.zig");
 const rows = @import("rows.zig");
 const events = @import("events.zig");
+const preview_module = @import("preview.zig");
 
 const values = runtime.values;
 const operators = runtime.operators;
@@ -29,7 +30,7 @@ const Carver = compiler.memory_carver.Carver;
 const Range = compiler.unit.unit_tables.Range;
 const Output = output_module.Output;
 const Story = story_module.Story;
-const none = state_module.none;
+pub const none = state_module.none;
 
 pub const Error = output_module.Error || state_module.Error || error{
     /// `start` while a run is active.
@@ -121,9 +122,9 @@ pub const Offered = struct {
 pub const Use = struct { routine: u32, arguments: []const Value, heap: *const Heap };
 
 /// What the rows and conditions are worked out for: a step, a trial run (§8.7.3), which
-/// changes nothing and ignores which cues the step played, or a bark (§8.8), which plays
-/// above the run's frames.
-pub const Mode = enum { step, trial, bark };
+/// changes nothing and ignores which cues the step played, a bark (§8.8), which plays above
+/// the run's frames, or a preview (§11.1.12), whose rows run above them on a copy of the state.
+pub const Mode = enum { step, trial, bark, preview };
 
 /// The state of a run that isn't the story's: the step's output, its frames, the cues it
 /// played, and the menu or use that waits. A save holds of it what waits: the frames of a
@@ -134,6 +135,8 @@ pub const Run = struct {
     /// The lines of the barks played since the last event was sent or step played (§8.8).
     bark: Output,
     mode: Mode = .step,
+    /// What a preview notes, while its rows run.
+    preview: ?*preview_module.Work = null,
     /// Whether a step plays: an event the host sends meanwhile is refused.
     stepping: bool = false,
     /// Where the work is, for a run-time error's report.

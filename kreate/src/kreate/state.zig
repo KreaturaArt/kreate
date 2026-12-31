@@ -201,6 +201,20 @@ pub const State = struct {
         state.running = false;
     }
 
+    /// Everything `from` holds, a state of the same linked story, in this one's buffers.
+    pub fn copy_from(state: *State, from: *const State) void {
+        assert(state.values.ptr != from.values.ptr or state.values.len == 0);
+        assert(std.mem.eql(u32, state.value_starts, from.value_starts));
+        inline for (@typeInfo(State).@"struct".field_names) |name| {
+            const field = &@field(state, name);
+            if (@typeInfo(@TypeOf(field.*)) == .pointer) {
+                @memcpy(field.*, @field(from, name));
+            } else {
+                field.* = @field(from, name);
+            }
+        }
+    }
+
     /// The latest visit of `area`, a cue's or an option's; of the current area for `none`, a
     /// character's side cue's, which counts the area it joins (§8.3.3).
     pub fn visit_of(state: *const State, area: u32) Visit {

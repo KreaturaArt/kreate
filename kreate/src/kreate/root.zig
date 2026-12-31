@@ -150,6 +150,7 @@ test {
     _ = @import("side_cues_test.zig");
     _ = @import("variations_test.zig");
     _ = @import("trials_test.zig");
+    _ = @import("preview_test.zig");
     _ = @import("events_test.zig");
     _ = @import("actor_events_test.zig");
     _ = @import("barks_test.zig");

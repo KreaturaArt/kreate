@@ -209,6 +209,21 @@ pub const Heap = struct {
     }
 };
 
+/// `value` with its text's or set's words copied from `from` onto `to`: a text without its
+/// translation.
+pub fn copy(from: *const Heap, value: Value, to: *Heap) Error!Value {
+    assert(from.words.ptr != to.words.ptr or from.words.len == 0);
+    switch (value) {
+        .text => |text| return to.add_text(from.text_bytes(text)),
+        .set => |set| {
+            const start = try to.take(set.words);
+            @memcpy(to.words[start..][0..set.words], from.words[set.start..][0..set.words]);
+            return .{ .set = .{ .start = start, .words = set.words } };
+        },
+        else => return value,
+    }
+}
+
 /// A set's part, read from the heap.
 pub const Part = struct {
     enum_index: u32,

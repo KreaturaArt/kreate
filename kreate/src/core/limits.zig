@@ -108,6 +108,8 @@ pub const random_streams_max: u32 = areas_per_story_max;
 pub const folders_per_reset_max: u32 = 16;
 /// Settings per event (§8.7.7).
 pub const settings_per_event_max: u32 = 16;
+/// Calls of extern routines a preview of an option lists (§11.1.12).
+pub const calls_per_preview_max: u32 = 32;
 /// Extern functions (§4.4).
 pub const extern_functions_max: u32 = 1024;
 /// Parser nesting: the depth of the parsers' explicit stacks (§14).

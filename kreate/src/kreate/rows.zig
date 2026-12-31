@@ -20,6 +20,7 @@ const run_module = @import("run.zig");
 const options = @import("options.zig");
 const variations = @import("variations.zig");
 const resets = @import("resets.zig");
+const preview = @import("preview.zig");
 
 const operators = runtime.operators;
 const evaluate = runtime.evaluate;
@@ -106,7 +107,7 @@ fn push_frame(story: *Story, frame: Frame) Error!void {
 pub fn run_rows(story: *Story) Error!Done {
     const run = &story.run;
     assert(run.frames_count > run.frames_floor);
-    assert(run.mode == .bark or run.frames_floor == 0);
+    assert(run.mode == .bark or run.mode == .preview or run.frames_floor == 0);
     for (0..rows_per_step_max) |_| {
         if (run.frames_count == run.frames_floor) return .next;
         const frame = &run.frames[run.frames_count - 1];
@@ -144,6 +145,7 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
     frame.at = at + 1;
     const run = &story.run;
     if (run.mode == .bark and !is_bark_row(opcode)) return error.NotBarkRow;
+    if (run.preview) |work| if (!try is_previewed(story, work, opcode, operand)) return .next;
     switch (opcode) {
         .say, .tag => {
             assert(given.len == 0);
@@ -194,6 +196,29 @@ fn run_row(story: *Story, frame: *Frame) Error!Done {
     run.heap.top = run.frames[run.frames_count - 1].heap_base;
     assert(run.heap.top >= frame.heap_base);
     return .next;
+}
+
+/// Whether a preview (§11.1.12) runs the row: it puts no line together, and stops at a row
+/// whose outcome isn't known before the pick.
+fn is_previewed(
+    story: *const Story,
+    work: *preview.Work,
+    opcode: Opcode,
+    operand: u32,
+) error{PreviewStopped}!bool {
+    assert(story.run.mode == .preview);
+    switch (opcode) {
+        .say, .tag => return false,
+        .setting, .go => return work.stop(.moves),
+        .ask => return work.stop(.asks),
+        .vary => {
+            const site = story.linked.tables.variation_sites[operand];
+            if (variations.draws(site)) return work.stop(.draws);
+            return true;
+        },
+        .store, .run, .run_builtin, .finish, .jump, .jump_if_false => return true,
+        else => unreachable,
+    }
 }
 
 /// Whether a bark's cue may hold the row (§8.8.2): text, spoken lines, tags, notes, `if`
@@ -267,7 +292,12 @@ fn use_routine(story: *Story, operand: u32, given: []const Value) Error!bool {
     const run = &story.run;
     const owner = routine.declaration.to_int();
     try story.starting.check_parameters(owner, given, &run.heap);
-    if (story.routines_bound[target.index]) {
+    if (run.preview != null and story.routines_bound[target.index]) {
+        const work = run.preview.?;
+        try work.add(target.index, given, &run.heap);
+        if (routine.flags.wait) return work.stop(.waits);
+        if (!story.host.runs_rows) return false;
+    } else if (story.routines_bound[target.index]) {
         const call = story.host.call_routine.?;
         story.tell(.{ .routine = .{
             .routine = target.index,

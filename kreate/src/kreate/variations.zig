@@ -27,6 +27,12 @@ comptime {
 
 const Kind = enum { @"@stopping", @"@cycle", @"@shuffle", @"@once" };
 
+/// Whether a choice of `record` is drawn from a stream, not told by its count.
+pub fn draws(record: VariationSite) bool {
+    const name = core.builtins.builtins[record.builtin].name;
+    return std.meta.stringToEnum(Kind, name).? == .@"@shuffle";
+}
+
 /// The choice of `record` that prints this time, `record.choices` for none, from `site`'s
 /// state, which counts it; a shuffle draws from `stream`.
 pub fn choose(record: VariationSite, site: *Site, stream: *u64) u32 {
