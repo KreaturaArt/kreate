@@ -7,7 +7,6 @@ cursor 1798698372
 lastrun 1798716636
 listed 1798716636
 full 1798716636
-pending 7841d4d0-1dc9-4aa8-b572-f27a98cf6a4d 1798730405 github-actions[bot] 41898282
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -3592,6 +3591,14 @@ issue f5f51ba3-befd-40b2-ac40-d6d299a82c5b 327 7412849497
 issue d94fbdb8-866f-420c-9b0c-714735d53e0e 328 7412849662
  title cd5a24ec353986885b27443e543d21a1
  body 6e9ba783aff565ec6dfd6659150554fd
+ state open
+ labels godot status:backlog
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1798730405 0
+issue 7841d4d0-1dc9-4aa8-b572-f27a98cf6a4d 329 7412849860
+ title 6e9aa32b62db6607d8c7baa7c84a8ed9
+ body 67d9f19d4f9550b7b02425efc7e837b7
  state open
  labels godot status:backlog
  assignees
