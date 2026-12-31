@@ -721,14 +721,26 @@ fn wait_in_frames(
     }
     const target: Target = @bitCast(operand);
     assert(target.kind == .routine);
-    const parameters = tables.routines[target.index].parameters_count;
-    if (arguments == null or arguments.? != parameters) {
+    if (arguments == null or !arguments_fit(story, target.index, arguments.?)) {
         loader.drop(.use, innermost.key, "");
         return drop_frames(story);
     }
     run.use_waiting = true;
     run.use_routine = target.index;
-    run.use_arguments_count = parameters;
+    run.use_arguments_count = arguments.?;
+}
+
+/// Whether the `count` arguments loaded are ones the routine takes: as many, and of its
+/// parameters' types, which may be others than when the story was saved.
+fn arguments_fit(story: *const Story, routine: u32, count: u32) bool {
+    const run = &story.run;
+    assert(count <= run.use_arguments.len);
+    const taking = &story.linked.tables.routines[routine];
+    if (count != taking.parameters_count) return false;
+    const declaration = taking.declaration.to_int();
+    story.starting.check_parameters(declaration, run.use_arguments[0..count], &run.heap) catch
+        return false;
+    return true;
 }
 
 /// Nothing waits: the next step plays the area's next playable cue (§8.11.3).

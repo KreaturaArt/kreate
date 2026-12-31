@@ -563,6 +563,43 @@ test "patched: a waiting use that is gone drops its frame, and the area plays on
     try testing.expectEqualStrings("Other.\n= ran out in a\n", text.written());
 }
 
+test "patched: a waiting use whose arguments are of other types now is dropped" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const format =
+        \\enum Foe: .wolf, .bear
+        \\extern routine fight({s}) @wait
+        \\area a
+        \\    cue arena
+        \\        fight({s})
+        \\        | Won.
+        \\    end cue
+        \\end area
+        \\
+    ;
+    const Case = struct { parameter: []const u8, argument: []const u8, dropped: u32 };
+    const cases = [_]Case{
+        .{ .parameter = "foe: .Foe", .argument = ".bear", .dropped = 1 },
+        .{ .parameter = "foe: int", .argument = "3", .dropped = 1 },
+        .{ .parameter = "foe: text", .argument = "\"bear\"", .dropped = 0 },
+        .{ .parameter = "foe", .argument = "\"bear\"", .dropped = 0 },
+    };
+    const old = try std.fmt.allocPrint(arena, format, .{ "foe: text", "\"wolf\"" });
+    const played = try kreate_testing.story_of(arena, try linked_from(arena, old), binder);
+    _ = try kreate_testing.transcript(arena, played, "a", &.{});
+    const bytes = try saved(arena, played);
+    for (cases) |case| {
+        const new = try std.fmt.allocPrint(arena, format, .{ case.parameter, case.argument });
+        const patched = try kreate_testing.story_of(arena, try linked_from(arena, new), binder);
+        var dropped: [2]Dropped = undefined;
+        const loaded = try patched.load_state(bytes, &dropped);
+        try testing.expectEqual(case.dropped, loaded.dropped_count);
+        try testing.expectEqual(case.dropped == 0, patched.waiting_use() != null);
+        if (case.dropped > 0) try testing.expectEqual(.use, dropped[0].what);
+    }
+}
+
 const queue_old =
     \\enum Moment: .knock, .bell
     \\on happen(.knock): door
