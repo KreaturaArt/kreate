@@ -3456,7 +3456,7 @@ issue 25ad83e5-3135-4926-9d4d-7e2e283f6d22 311 7412841495
 issue 80ef11d4-d6ee-493d-a14c-48ad8d6c9b19 312 7412842164
  title 974e61c5fdfa2e502691ae8bf5999915
  body a9fbac99685f84c2ef9c10332f175faf
- state open
+ state closed completed
  labels compiler status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
