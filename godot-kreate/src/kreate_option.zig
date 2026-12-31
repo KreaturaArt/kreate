@@ -22,6 +22,8 @@ pub const KreateOption = struct {
     line: ?*KreateLine = null,
     /// Whether it can be picked, or is greyed: picking a greyed one plays its refusal.
     available: bool = false,
+    /// Whether picking it does something: it is available, or it has a refusal.
+    answers: bool = false,
     /// Names it in replays, whatever else of the story is edited (spec §11.1.1).
     key: i64 = 0,
 
@@ -29,7 +31,7 @@ pub const KreateOption = struct {
         const class = registry.createClass(KreateOption, registry.allocator, .{
             .name = "KreateOption",
         });
-        inline for (.{ "index", "title", "line", "available", "key" }) |name| {
+        inline for (.{ "index", "title", "line", "available", "answers", "key" }) |name| {
             members.add_property(class, KreateOption, name, "");
         }
     }
@@ -76,6 +78,8 @@ pub const KreateOption = struct {
         option.index = index;
         option.line = .of(allocator, story, &story.run.menu, offered.title, speaker_id);
         option.available = offered.available;
+        const record = &story.linked.tables.options[offered.option];
+        option.answers = offered.available or record.flags.refusal;
         option.key = @bitCast(offered.key);
         return option;
     }
@@ -99,6 +103,10 @@ pub const KreateOption = struct {
 
     pub fn get_available(option: *KreateOption) bool {
         return option.available;
+    }
+
+    pub fn get_answers(option: *KreateOption) bool {
+        return option.answers;
     }
 
     pub fn get_key(option: *KreateOption) i64 {

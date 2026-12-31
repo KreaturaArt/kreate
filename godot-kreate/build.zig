@@ -33,6 +33,7 @@ fn add_plugin(
                 .{ .name = "godot", .module = godot },
                 .{ .name = "kreate", .module = kreate.module("kreate") },
                 .{ .name = "compiler", .module = kreate.module("compiler") },
+                .{ .name = "kreate_data", .module = kreate.module("kreate_data") },
                 .{ .name = "runtime", .module = kreate.module("runtime") },
             },
         }),

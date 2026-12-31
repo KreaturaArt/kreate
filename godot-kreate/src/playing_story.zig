@@ -5,6 +5,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const kreate = @import("kreate");
+const Cast = @import("cast.zig").Cast;
 const story_folder = @import("story_folder.zig");
 const Translations = @import("translations.zig").Translations;
 
@@ -29,6 +30,7 @@ pub const PlayingStory = struct {
     linking: kreate.Linking = undefined,
     story: kreate.Story = undefined,
     translations: Translations,
+    cast: Cast = .{},
 
     /// Links the story in the folder `root` and starts its state, bound to `host`, whose context
     /// may be this one. `errors` takes the story's errors, a line each. On an error nothing is
@@ -53,6 +55,7 @@ pub const PlayingStory = struct {
             return error.NotLinked;
         };
         try playing.translations.ready(files, &playing.linking);
+        playing.cast = try .of(playing.files.allocator(), files);
         const story_bytes = kreate.Story.memory_bytes(linked);
         playing.story_memory = try allocator.alignedAlloc(u8, alignment, @intCast(story_bytes));
         playing.story = try .init(linked, playing.story_memory, host);

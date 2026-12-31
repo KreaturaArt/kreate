@@ -15,6 +15,7 @@ const kreate = @import("kreate");
 const actors_module = @import("actors.zig");
 const bindings_module = @import("bindings.zig");
 const events = @import("events.zig");
+const cast = @import("cast.zig");
 const data_files_module = @import("data_files.zig");
 const language = @import("language.zig");
 const members = @import("members.zig");
@@ -166,8 +167,10 @@ pub const KreateDirector = struct {
         members.add_method(class, KreateDirector, "get_language", .{});
         members.add_method(class, KreateDirector, "get_languages", .{});
         members.add_method(class, KreateDirector, "is_right_to_left", .{});
+        members.add_method(class, KreateDirector, "get_cast", .{ .names = &.{"character"} });
     }
 
+    pub const get_cast = cast.get_cast;
     pub const set_language = language.set_language;
     pub const get_language = language.get_language;
     pub const get_languages = language.get_languages;
@@ -392,6 +395,8 @@ pub const KreateDirector = struct {
         if (!director.menu_heard) return false;
         if (index < 0 or index >= story.offered().len) return false;
         story.pick(@intCast(index)) catch |failure| {
+            // A greyed one that has nothing to say: the menu keeps waiting (spec §8.5.6).
+            if (failure == error.Refused) return false;
             director.report("pick", failure);
             return false;
         };
