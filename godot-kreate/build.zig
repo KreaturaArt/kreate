@@ -118,8 +118,12 @@ fn add_editor_checks(
     const list = add_extension_list(b, project, "res://addons/kreate/kreate.gdextension\n");
     list.dependOn(&library.step);
 
-    const check = "res://story_check.gd";
-    var last = &add_godot(b, project, list, &.{ "--headless", "--editor", "--", check }).step;
+    var last = list;
+    for ([_][]const u8{ "story_check", "dock_check" }) |check| {
+        const script = b.fmt("res://{s}.gd", .{check});
+        const arguments = [_][]const u8{ "--headless", "--editor", "--", script };
+        last = &add_godot(b, project, last, &arguments).step;
+    }
     last = &add_godot(b, project, last, &.{ "--headless", "res://reload.tscn" }).step;
     for ([_][]const u8{ "Everything", "Scenes" }) |preset| {
         const pack = b.fmt("../exported/{s}.pck", .{preset});

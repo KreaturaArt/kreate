@@ -5,6 +5,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const godot = @import("godot");
+const editor_calls = @import("editor_calls.zig");
 const objects = @import("objects.zig");
 const reports = @import("reports.zig");
 const settings = @import("settings.zig");
@@ -12,12 +13,14 @@ const variants = @import("variants.zig");
 const EditorStory = @import("editor_story.zig").EditorStory;
 const KreateExportPlugin = @import("export_plugin.zig").KreateExportPlugin;
 
+const EditorDock = godot.class.EditorDock;
 const EditorInterface = godot.class.EditorInterface;
 const EditorPlugin = godot.class.EditorPlugin;
 const InitializationLevel = godot.extension.InitializationLevel;
 const Object = godot.class.Object;
 const ProjectSettings = godot.class.ProjectSettings;
 const Registry = godot.extension.Registry;
+const ResourceLoader = godot.class.ResourceLoader;
 const String = godot.builtin.String;
 const StringName = godot.builtin.StringName;
 const Variant = godot.builtin.Variant;
@@ -30,12 +33,15 @@ pub const KreateEditorPlugin = struct {
     allocator: Allocator,
     exporter: ?*KreateExportPlugin = null,
     story: ?*EditorStory = null,
+    /// The dock, a script's.
+    dock: ?*EditorDock = null,
 
     pub fn register(registry: *Registry) void {
-        _ = registry.createClass(KreateEditorPlugin, registry.allocator, .{
+        const class = registry.createClass(KreateEditorPlugin, registry.allocator, .{
             .name = "KreateEditorPlugin",
             .level = .editor,
         });
+        editor_calls.register(class);
         // After the classes of a level its callbacks run: Godot knows the class by then.
         registry.addCallbacks(Registration, .{ .registry = registry }, .auto);
     }
@@ -56,6 +62,15 @@ pub const KreateEditorPlugin = struct {
             registration.registry.removeClass(KreateExportPlugin);
         }
     };
+
+    pub const get_story_folder = editor_calls.get_story_folder;
+    pub const get_story_errors = editor_calls.get_story_errors;
+    pub const get_story_actors = editor_calls.get_story_actors;
+    pub const get_story_answers = editor_calls.get_story_answers;
+    pub const get_story_notes = editor_calls.get_story_notes;
+    pub const propose_actor = editor_calls.propose_actor;
+    pub const begin_trial = editor_calls.begin_trial;
+    pub const run_trial = editor_calls.run_trial;
 
     fn class_name() StringName {
         return .fromComptimeLatin1("KreateEditorPlugin");
@@ -99,9 +114,15 @@ pub const KreateEditorPlugin = struct {
         const story = plugin.allocator.create(EditorStory) catch @panic("out of memory");
         story.init(plugin.allocator);
         plugin.story = story;
+        plugin.add_own_dock();
     }
 
     pub fn _exitTree(plugin: *KreateEditorPlugin) void {
+        if (plugin.dock) |dock| {
+            plugin.base.removeDock(dock);
+            dock.queueFree();
+        }
+        plugin.dock = null;
         if (plugin.exporter) |exporter| {
             plugin.base.removeExportPlugin(.upcast(exporter));
             objects.release(exporter);
@@ -116,7 +137,29 @@ pub const KreateEditorPlugin = struct {
 
     pub fn _process(plugin: *KreateEditorPlugin, seconds: f64) void {
         const story = plugin.story orelse return;
-        _ = story.poll(seconds);
+        if (!story.poll(seconds)) return;
+        const signal: StringName = .fromComptimeLatin1("story_linked");
+        // Nobody listens without a dock.
+        _ = Object.upcast(plugin.base).emitRaw(signal, .{});
+    }
+
+    /// The dock is a script, as it is all widgets: it asks the plugin for what it shows.
+    fn add_own_dock(plugin: *KreateEditorPlugin) void {
+        assert(plugin.dock == null);
+        var path: String = .fromLatin1("res://addons/kreate/editor/dock.gd");
+        defer path.deinit();
+        const script = ResourceLoader.load(path, .{}) orelse {
+            return reports.failed("the addon has no editor/dock.gd: there is no dock", .{});
+        };
+        defer objects.let_go(script);
+        const made = Object.upcast(script).call(.fromComptimeLatin1("new"), .{plugin.base});
+        defer made.deinit();
+        const object = made.as(*Object) orelse {
+            return reports.failed("editor/dock.gd has errors: there is no dock", .{});
+        };
+        const dock = EditorDock.downcast(object).?;
+        plugin.base.addDock(dock);
+        plugin.dock = dock;
     }
 
     /// The autoload `Kreate`, which Godot writes to `project.godot`: once, so that a project may

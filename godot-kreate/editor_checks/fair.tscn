@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="Animation" id="1"]
+resource_name = "happy"
+
+[sub_resource type="AnimationLibrary" id="2"]
+_data = {
+&"happy": SubResource("1")
+}
+
+[node name="Fair" type="Node2D"]
+
+[node name="Fenn" type="Node2D" parent="." groups=["Fenn"]]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Fenn"]
+libraries/ = SubResource("2")
+
+[node name="Near" type="Area2D" parent="Fenn" groups=["kreate_near"]]
+
+[node name="FennAgain" type="Node2D" parent="." groups=["Fenn"]]
+
+[node name="Old Mole" type="Node2D" parent="."]
+
+[node name="Gate" type="Area2D" parent="." groups=["Gate"]]
+
+[node name="GateAgain" type="Area2D" parent="." groups=["Gate"]]
+
+[node name="Stray" type="Area2D" parent="." groups=["kreate_near"]]

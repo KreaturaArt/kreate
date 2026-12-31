@@ -22,6 +22,13 @@ editor's file dock shows the story's files and its script editor opens them: the
 endings to the editor setting `docs/filesystem/textfile_extensions`. An exported game has the story
 whatever its preset exports.
 
+The dock **Kreate** shows the story beside the open scene. *Cast* lists the characters and props
+with their nodes, and links the node that is selected: the node gets the actor's group, and a
+character without one its `actor` line. *Events* lists what each event reaches, and plays one on a
+story of its own. *Problems* lists the story's errors, what the scene lacks, and what may be meant or
+not, which can be dismissed. *Open* needs an external editor in Godot's editor settings, under
+*Text Editor > External*, to open a file at its line.
+
 ```gdscript
 func _ready() -> void:
     Kreate.line.connect(func(line: KreateLine) -> void: print(line.character_name, ": ", line.text))
@@ -74,7 +81,8 @@ if $KreateDialogBox.is_reading():
 
 - `src/`: the extension. `director.zig` is the class behind `Kreate`, and `members.zig` tells Godot
   of the classes' methods, properties and signals.
-- `addon/`: the rest of the addon.
+- `addon/`: the rest of the addon. Its `editor/` has the scripts of the dock, and a `.gdignore`, so
+  that no export has them.
 - `editor_checks/`: a project that checks the plugin's part in the editor and in an exported game.
   The build copies it to `zig-out/editor_checks`, as the plugin writes to the project.
 - `checks/`: a project whose scenes check the plugin, one for each part. Its `check.gd` writes down

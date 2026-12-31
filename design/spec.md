@@ -2938,17 +2938,26 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
    files, and its script editor opens them, as text files.
    There is nothing to enable: a project that has the folder `addons/kreate` has the plugin,
    which adds the autoload `Kreate` where the project has none and shows the `kreate/` settings.
-2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and [Link
-   selected node], which sets the group and, if missing, writes the `actor` line into the file that
-   holds the character (undoable). *Events*: every answer line and what each event reaches; [Try]
-   plays an event on a copy of the state. *Problems*: actors with no node, nodes in groups no line
-   names, props with several nodes, unanswered events (information), event areas (`@event`) that no
-   `kreate: area` field or key of any data file names ("event area not in any table", information;
-   `kreate build --strict` refuses them, §11.4), extern routines and functions no host binds
-   ("unbound", information; strict Zig bindings refuse them, §11.3.3), areas that can end by
-   running out (dismissable notes), cues and asks whose titled options
-   can all be greyed with no exit among them (they can trap the player, §8.5.5), tones with no
-   animation.
+2. **The Kreate dock.** It follows each save of the story and each change of the open scene.
+   - *Cast*: characters and props with their nodes in the open scene, and [Link selected node],
+     which sets the group and, if missing, writes the `actor` line into the file that holds the
+     character, in one step that can be undone. The handle is the letters, digits and underscores of
+     the node's name. Nothing is written when the story wouldn't link with it, or has errors.
+   - *Events*: every answer line and the areas it reaches. [Try] plays the event on a story of the
+     editor's own, from its start and in the line's level, as `kreate play` does: a number picks an
+     option, and every command of its console works. A save of the story ends it.
+   - *Problems*: the story's errors. In the open scene: actors of its level (the scene is named as
+     the level's folder, §8.9.1) with no node, props with several nodes, a `kreate_near` zone
+     whose parent is no character's, and tones that no animation is named after, where the
+     character has an `AnimationPlayer`. As information, each of which can be dismissed for the
+     project: unanswered events, actors that no line names, characters without an actor, event areas
+     (`@event`) that no `kreate: area` field or key of any data file names (`kreate build --strict`
+     refuses them, §11.4), extern routines and functions, which the host binds (strict Zig
+     bindings refuse those it doesn't, §11.3.3), areas that can end by running out, and cues and
+     asks whose titled options can all be greyed with no exit among them (they can trap the
+     player, §8.5.5).
+   - [Open] opens the place in the external editor of Godot's settings. Without one, Godot's file
+     dock shows the file.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
    what its events reach.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were

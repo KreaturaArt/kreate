@@ -7,6 +7,7 @@ func _ready() -> void:
 	var said: Array[String] = []
 	kreate.line.connect(func(line: Object) -> void: said.append(line.text))
 	kreate.start("square")
-	var right := said == Array(["The stalls stood empty.", "Nothing left."], TYPE_STRING, "", null)
+	var right := said == Array(["The stalls stood empty.", "Nothing left."], TYPE_STRING, "", null) \
+		and not ResourceLoader.exists("res://addons/kreate/editor/dock.gd")
 	print("exported game: ", "ok" if right else "said %s" % [said])
 	get_tree().quit(0 if right else 1)

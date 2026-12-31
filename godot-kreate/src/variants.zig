@@ -48,12 +48,18 @@ pub fn array_of(comptime T: type) Array {
 
 /// An empty array of names.
 pub fn array_of_names() Array {
+    return array_of_tag(.string_name);
+}
+
+/// An empty array of values of a type that isn't an object's.
+pub fn array_of_tag(tag: Variant.Tag) Array {
+    assert(tag != .object);
     var array: Array = .init();
     const class: StringName = .init();
     const script: Variant = .nil;
     godot.raw.arraySetTyped(
         array.ptr(),
-        @backingInt(Variant.Tag.string_name),
+        @backingInt(tag),
         class.constPtr(),
         @ptrCast(&script),
     );

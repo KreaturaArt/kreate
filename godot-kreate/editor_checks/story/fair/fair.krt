@@ -1,5 +1,35 @@
+enum Happening: .curfew, .dawn
+
+on happen(.curfew): square
+
 character fenn
     | Fenn
     actor "Fenn"
-    on talk: square
+    on talk: square or rumours
+    on use(.Goods): square
 end character
+
+character mole
+    | The mole
+    /// Speaks slowly.
+    # blind
+end character
+
+actor gate "Gate"
+actor wheel "Wheel"
+
+on enter(gate): passage
+
+area passage bark
+    cue creaks
+        | The gate creaks.
+        fenn: (happy) | It does!
+        fenn: (sad) | It always does.
+    end cue
+end area
+
+area rumours
+    cue ghost again
+        fenn: | They say the wheel turns at night.
+    end cue
+end area
