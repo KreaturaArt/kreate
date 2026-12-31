@@ -6,7 +6,7 @@ Setups for `kreate lsp`, kreate's language server ([spec §11.5](../design/spec.
 | Editor | What is here | Tried |
 |---|---|---|
 | [Helix](helix/README.md) | a `languages.toml` | with Helix 25.07.1 |
-| [Neovim](nvim/README.md) | the Lua for an `init.lua` | no |
+| [Neovim](nvim/README.md) | the Lua for an `init.lua` | with Neovim 0.13.0 |
 | [Zed](zed/README.md) | the sketch of an extension | no |
 
 The server serves a story's scripts and its Ziggy files, so an editor runs one server for `.krt`,

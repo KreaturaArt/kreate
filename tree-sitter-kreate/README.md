@@ -156,7 +156,8 @@ To install both for good, follow [editors/helix](../editors/helix/README.md).
 
 ### Neovim and Zed
 
-Not tried: [editors/nvim](../editors/nvim/README.md) and [editors/zed](../editors/zed/README.md).
+[editors/nvim](../editors/nvim/README.md) was tried with Neovim 0.13.0;
+[editors/zed](../editors/zed/README.md) was not.
 `indents.scm` uses Helix's capture names, so Neovim needs an indent query of its own.
 
 ## Using it from Zig

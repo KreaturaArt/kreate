@@ -1,7 +1,8 @@
 # kreate in Neovim
 
-**Untried:** written from the documentation of Neovim 0.11 and of nvim-treesitter's `main` branch,
-and never run. Corrections are welcome.
+Tried with Neovim 0.13.0 on Linux, by a script on the `stair` sample: everything below, except where
+it says otherwise. The language server's part needs Neovim 0.11, the grammar's part 0.12, which
+nvim-treesitter asks for.
 
 `kreate` and `ziggy` must be on your PATH ([editors/README.md](../README.md)).
 
@@ -61,10 +62,20 @@ vim.api.nvim_create_autocmd("User", {
   end,
 })
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "kreate",
-  callback = function() vim.treesitter.start() end,
+  pattern = { "kreate", "ziggy", "ziggy_schema" },
+  -- Without its parser, 'start' is an error for every file that is opened.
+  callback = function() pcall(vim.treesitter.start) end,
 })
 ```
 
-Then `:TSInstall kreate`. `indents.scm` uses Helix's capture names (`@indent`, `@outdent`);
+Then `:TSInstall kreate ziggy ziggy_schema`, which needs `curl`, `tar`, a C compiler and the
+`tree-sitter` command line tool, 0.26.1 or later. Blocks fold with:
+
+```lua
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevelstart = 99
+```
+
+`indents.scm` uses Helix's capture names (`@indent`, `@outdent`);
 Neovim reads `@indent.begin` and `@indent.end`, so indentation needs its own query there.
