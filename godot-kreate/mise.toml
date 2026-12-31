@@ -1,0 +1,16 @@
+[tools]
+zig = "0.17.1"
+# Godot's own release, for macOS (universal), Linux and Windows.
+"aqua:godotengine/godot" = "4.7.2-stable"
+
+[tasks.build]
+description = "Build the spikes' extension into the spike project"
+run = "zig build"
+
+[tasks.spike-headless]
+description = "Run the spike project's checks in Godot without a window"
+run = "zig build check"
+
+[tasks.editor]
+description = "Open the spike project in Godot's editor"
+run = "zig build editor"

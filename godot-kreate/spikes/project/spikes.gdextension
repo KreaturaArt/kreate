@@ -1,0 +1,16 @@
+[configuration]
+
+entry_symbol = "kreate_spikes_init"
+compatibility_minimum = "4.7"
+reloadable = true
+
+[libraries]
+
+macos.debug = "lib/libkreate_spikes.dylib"
+macos.release = "lib/libkreate_spikes.dylib"
+windows.debug.x86_64 = "lib/kreate_spikes.dll"
+windows.release.x86_64 = "lib/kreate_spikes.dll"
+linux.debug.x86_64 = "lib/libkreate_spikes.so"
+linux.release.x86_64 = "lib/libkreate_spikes.so"
+linux.debug.arm64 = "lib/libkreate_spikes.so"
+linux.release.arm64 = "lib/libkreate_spikes.so"

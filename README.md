@@ -56,7 +56,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, and card texts with slots; previews, voice scripts and translations of mods are to come |
-| Godot plugin | Designed (spec §12), not started |
+| Godot plugin | Designed (spec §12); its [spikes](godot-kreate/SPIKES.md) are under way |
 
 ## A taste of kreate
 
@@ -215,7 +215,7 @@ the errors with a Go to button each.
 
 ### Editors
 
-[editors/](editors/README.md) has the setups for Helix, and untried ones for Neovim and Zed:
+[editors/](editors/README.md) has the setups for Helix and Neovim, and an untried one for Zed:
 kreate's language server, `kreate lsp`, and the grammar. `mise //tree-sitter-kreate:helix` starts
 Helix with this checkout's server and grammar without touching your Helix config.
 
@@ -232,6 +232,7 @@ Helix with this checkout's server and grammar without touching your Helix config
 | [design/explorations/](design/explorations/README.md) | The eight rounds of design, with reports |
 | [samples/README.md](samples/README.md) | The kreate samples |
 | [editors/README.md](editors/README.md) | The language server and the grammar in Helix, Neovim and Zed |
+| [godot-kreate/SPIKES.md](godot-kreate/SPIKES.md) | What the spikes for the Godot plugin found |
 | [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries and the dvui sample |
 | [tree-sitter-kreate/SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) | The grammar compared with the spec |
 
