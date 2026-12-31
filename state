@@ -3511,7 +3511,7 @@ issue dfd9edd1-f4c2-49f4-9419-1af671cda458 317 7412845423
 issue 92afce69-3f4c-4cb9-a60a-a7cdc8896178 318 7412846099
  title a61b8b04df3ad31bc3763ef1ad508286
  body 7522fdeca007af07e15016158c78d0b2
- state open
+ state closed completed
  labels compiler runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
