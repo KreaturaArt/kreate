@@ -21,3 +21,5 @@ Kreate="*res://addons/kreate/kreate.tscn"
 [kreate]
 
 story="res://story"
+talk_on_click=true
+bark_cooldown_ms=300

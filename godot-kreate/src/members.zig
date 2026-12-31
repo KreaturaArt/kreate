@@ -157,6 +157,7 @@ const Words = struct {
                 .property_usage_storage = true,
                 .property_usage_editor = true,
                 .property_usage_nil_is_variant = T == Variant,
+                .property_usage_class_is_enum = @typeInfo(T) == .@"enum",
             },
         };
     }
@@ -167,9 +168,10 @@ const Words = struct {
     }
 };
 
-/// The class of an object of type `T`, or no name for any other value.
+/// The class of an object of type `T`, the name of an enum, or no name for any other value.
 fn class_of(comptime T: type) StringName {
     const Child = switch (@typeInfo(T)) {
+        .@"enum" => return .fromComptimeLatin1(T.godot_name),
         .pointer => |pointer| pointer.child,
         .optional => |optional| switch (@typeInfo(optional.child)) {
             .pointer => |pointer| pointer.child,
@@ -229,12 +231,17 @@ fn Binding(comptime T: type, comptime name: [:0]const u8, comptime options: Opti
             if (given.len < count - options.optional) return error.TooFewArguments;
             var read_count: usize = 0;
             defer inline for (0..count) |index| {
-                if (index < read_count) release(Argument(index), &arguments[index + 1]);
+                if (index < read_count) free_argument(Argument(index), &arguments[index + 1]);
             };
             inline for (0..count) |index| {
                 // The engine leaves it to us to add the arguments left out.
                 const left_out = index >= given.len;
-                const value = if (left_out) empty_of(Argument(index)) else given[index].*;
+                const value = if (!left_out)
+                    given[index].*
+                else if (index < count - options.optional)
+                    unreachable
+                else
+                    empty_of(Argument(index));
                 defer if (left_out) value.deinit();
                 arguments[index + 1] = value_of(Argument(index), value) orelse
                     return error.InvalidArgument;
@@ -279,6 +286,11 @@ fn empty_of(comptime T: type) Variant {
 fn value_of(comptime T: type, value: Variant) ?T {
     if (T == Variant) return value.clone();
     return value.as(T);
+}
+
+/// Gives up what `value_of` made of an argument. An object isn't held: the argument holds it.
+fn free_argument(comptime T: type, value: *T) void {
+    if (@typeInfo(T) == .@"struct" and @hasDecl(T, "deinit")) value.deinit();
 }
 
 /// Gives up a value that was made for a call.

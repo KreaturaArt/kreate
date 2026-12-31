@@ -1,0 +1,9 @@
+// The level of the scene `events.tscn`: while it is loaded, its own line answers the rain.
+
+on happen(.rain): rain_here
+
+area rain_here
+    cue drops again
+        | It rained on the stalls.
+    end cue
+end area

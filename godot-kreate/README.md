@@ -2,7 +2,7 @@
 
 The Godot side of kreate: the plugin of [spec §12](../design/spec.md#12-the-godot-plugin), a
 GDExtension for Godot 4.7 written in Zig with [gdzig](https://github.com/gdzig/gdzig). It is being
-built (milestone M7); so far a game can play runs with it.
+built (milestone M7); so far a game can play runs with it, and its scenes send the story events.
 
 [mise](https://mise.jdx.dev) installs Zig 0.17.1 and Godot 4.7.2:
 
@@ -20,6 +20,18 @@ func _ready() -> void:
     Kreate.options.connect(func(options: Array[KreateOption]) -> void: Kreate.pick(0))
     Kreate.start("market.square")
 ```
+
+A node is an actor's by a group with the actor's handle for its name (`actor "Wren"` in the
+story, the group `Wren` in the scene). `Kreate.talk(node)`, `Kreate.use(node, &"herring")` and
+`Kreate.happen(&"fireworks")` send the story its events; an `Area2D` or `Area3D` in the group
+`kreate_near` below a character's node sends `near` when a body of the group `player` enters it.
+
+| Project setting | Unset | |
+|---|---|---|
+| `kreate/story` | `res://story` | the folder that holds the story |
+| `kreate/player_group` | `player` | the group of the player's body |
+| `kreate/bark_cooldown_ms` | `5000` | how long an actor that barked at the player stays silent |
+| `kreate/talk_on_click` | `false` | a click on an actor's collision object talks to it |
 
 - `src/`: the extension. `director.zig` is the class behind `Kreate`, and `members.zig` tells Godot
   of the classes' methods, properties and signals.

@@ -2824,10 +2824,10 @@ handle can go stale, and the lock reports it (§10.2.5).
 
 ### 12.2 Actors
 
-1. At each scene change the plugin finds each actor's group and keeps its nodes. A
-   character's group may hold several nodes, its copies (three of one enemy, talking cards
-   dealt during play); the first in tree order is its body. A prop's group holds one node; two
-   are reported, and the first in tree order is used.
+1. The plugin asks who is in an actor's group when it matters, so nodes may come and go while the
+   game plays. A character's group may hold several nodes, its copies (three of one enemy,
+   talking cards dealt during play); the first in tree order is its body. A prop's group holds
+   one node; two are reported when their scene is first seen, and the first in tree order is used.
 2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the animation
    named after the tone on its `AnimationPlayer`, the voice clip
    `res://voice/<locale>/<take>.ogg` (§10.6) on its `Voice` child. These child names are conventions, all
@@ -2851,14 +2851,21 @@ handle can go stale, and the lock reports it (§10.2.5).
 | `use(actor, item)` | game code calls `Kreate.use(node, &"herring")` |
 | `happen(item)` | game code calls `Kreate.happen(&"fireworks")` |
 
-"The player's body" is a body in the group named by `kreate/player_group`. How often an actor
-may bark is `kreate/bark_cooldown_ms`. `kreate_near` is the plugin's own group, so the scene
-still holds only groups.
+"The player's body" is a body in the group named by `kreate/player_group` (`player` unless the
+project says otherwise). How long an actor that barked at the player stays silent when the player
+comes near again is `kreate/bark_cooldown_ms` (5000). `kreate_near` is the plugin's own group, so
+the scene still holds only groups.
 
 1. `talk`: the node passed, or one of its 16 nearest ancestors, is in an actor's group. With
    the setting `kreate/talk_on_click`, a click on the actor's collision object sends it too.
 2. `near`: the zone is an Area2D/3D child of the character's node, in the group
    `kreate_near`.
+3. A zone, or an actor to click, is in its groups when it enters the tree.
+4. `talk`, `use` and `happen` return what the event did (§8.7.6), as `KreateDirector.Sent`:
+   `STARTED`, `BARKED`, `QUEUED`, `DROPPED`, `UNANSWERED`, `BUSY` or `UNKNOWN`. A node that is no
+   actor's is `UNKNOWN` without a report, as a game may ask for whatever it clicked; an item or a
+   setting that the story doesn't have is an error. The sending node (§12.2.4) is the actor's node,
+   unless the call names another.
 
 ### 12.4 The director
 
@@ -2872,7 +2879,7 @@ binds extern routines with `bind_routine(path)` and extern functions with
 emits the signals `run_started`, `line`, `bark`, `options`,
 `host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with
 `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The level is
-the loaded scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles, portraits and
+the loaded scene's name (§8.9): its file's, or its root node's for a scene without a file. An optional `KreateDialogBox` shows lines, bubbles, portraits and
 menus; a game may use its own.
 
 1. **The objects.** `line` and `bark` hand over a `KreateLine`: `speaker` (the node, or null),

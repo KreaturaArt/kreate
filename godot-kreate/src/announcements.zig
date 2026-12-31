@@ -9,6 +9,7 @@ const KreateLine = @import("kreate_line.zig").KreateLine;
 
 const Array = godot.builtin.Array;
 const String = godot.builtin.String;
+const StringName = godot.builtin.StringName;
 
 /// The signals that wait, at most: two steps' lines, so that a step's fit beside what the
 /// handlers of its first ones add.
@@ -19,15 +20,19 @@ pub const Announcement = union(enum) {
     run_started: String,
     line: *KreateLine,
     bark: *KreateLine,
-    options: Array,
+    /// The menu's options, and the hash of the menu they are of.
+    options: struct { list: Array, hash: u64 },
     run_finished: String,
+    /// The actor's node, if the event is about one, and the item, empty for none.
+    unanswered: struct { event: kreate.events.Kind, node_id: ?u64, item: StringName },
 
     // lint: allow recursion: it calls the text's and the array's.
     pub fn deinit(announcement: *Announcement) void {
         switch (announcement.*) {
             .line, .bark => |line| line.release(),
             .run_started, .run_finished => |*area| area.deinit(),
-            .options => |*options| options.deinit(),
+            .options => |*options| options.list.deinit(),
+            .unanswered => |*event| event.item.deinit(),
         }
         announcement.* = undefined;
     }

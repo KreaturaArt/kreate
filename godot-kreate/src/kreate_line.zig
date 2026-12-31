@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const godot = @import("godot");
 const kreate = @import("kreate");
+const actors = @import("actors.zig");
 const members = @import("members.zig");
 const objects = @import("objects.zig");
 const variants = @import("variants.zig");
@@ -174,7 +175,7 @@ pub const KreateLine = struct {
     /// Null for narration, for a character without a node in the scene, and once the node is
     /// freed.
     pub fn get_speaker(line: *KreateLine) ?*Node {
-        return node_of(line.speaker_id orelse return null);
+        return actors.node_of(line.speaker_id orelse return null);
     }
 
     pub fn get_character(line: *KreateLine) String {
@@ -225,13 +226,6 @@ pub const KreateLine = struct {
 fn set(target: *String, text: []const u8) void {
     target.deinit();
     target.* = variants.string_of(text);
-}
-
-/// The node of the instance ID `id`, or null once it is freed or about to be.
-pub fn node_of(id: u64) ?*Node {
-    const object: *Object = @ptrCast(godot.raw.objectGetInstanceFromId(id) orelse return null);
-    const node = Node.downcast(object) orelse return null;
-    return if (node.isQueuedForDeletion()) null else node;
 }
 
 fn characters_in(text: []const u8) i64 {

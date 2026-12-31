@@ -2,6 +2,7 @@
 
 enum Goods: .herring, .roll
 enum Style: .shake
+enum Moment: .fireworks, .rain, .nothing
 
 var coins = 7
 var carrying = .herring
@@ -9,7 +10,23 @@ var carrying = .herring
 character wren
     | Wren
     actor "Wren"
+    on talk: wren_chat
+    on use(.herring): wren_herring
+    on near: wren_calls
 end character
+
+// Three of one enemy: each copy says its own lines.
+character brute
+    | Brute
+    actor "Brute"
+    on talk: brute_hit
+end character
+
+actor gate "MarketGate"
+on enter(gate): at_the_gate
+
+on happen(.fireworks): fireworks
+on happen(.rain): rain
 
 // A run with a menu that comes back, and a title that is said.
 area stall
@@ -28,5 +45,57 @@ area stall
             | You kept {coins}.
         do leave again ? Leave
             finish
+    end cue
+end area
+
+area wren_chat
+    var about = .herring
+
+    cue counter again
+        wren: | About {about}?
+        do go_on again ? Go on
+            wren: | It goes on.
+        do sky ? The sky
+            needs fireworks
+            wren: | So bright.
+        do leave again ? Leave
+            finish
+    end cue
+end area
+
+area wren_herring
+    cue smell again
+        wren: | For me?
+    end cue
+end area
+
+area wren_calls bark
+    cue call
+        wren: (loud) | Herring!
+    end cue
+end area
+
+area brute_hit
+    cue ow again
+        brute: | Ow.
+        wren: | Leave them be.
+    end cue
+end area
+
+area at_the_gate
+    cue creak again
+        | The gate creaked.
+    end cue
+end area
+
+area fireworks bark
+    cue boom
+        wren: | Oh!
+    end cue
+end area
+
+area rain
+    cue drops again
+        | It rained.
     end cue
 end area
