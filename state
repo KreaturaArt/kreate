@@ -3527,7 +3527,7 @@ issue ff1563fd-8b42-420e-85e1-c9815f741481 319 7412846478
 issue a277aa7c-a7b5-4518-bfde-dd37d2d2cb08 320 7412846877
  title 30029e8becfa07cedd86e1649a8b7e90
  body 7c1ae17783f42279183551204af3e936
- state open
+ state closed completed
  labels godot status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
