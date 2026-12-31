@@ -25,7 +25,8 @@ pub fn find(story: *const Story, file: u32, offset: u32) ?Name {
     assert(unit.source_bytes == source.len);
     if (find_declared(story, unit_index, &unit, source, offset)) |name| return name;
     if (find_answer(story, unit_index, &unit, source, offset)) |name| return name;
-    return find_step(story, unit_index, &unit, source, offset);
+    if (find_step(story, unit_index, &unit, source, offset)) |name| return name;
+    return find_key(story, unit_index, &unit, source, offset);
 }
 
 /// The declaration whose name stands at `offset`.
@@ -109,6 +110,58 @@ fn find_step(
     const name = found orelse return null;
     const meaning = meaning_of_step(story, unit_index, local, name.step) orelse return null;
     return .{ .span = name.span, .meaning = meaning };
+}
+
+/// The key at `offset` of a `@field`, a text in quotes, where the link knows what it leads to.
+fn find_key(
+    story: *const Story,
+    unit_index: u32,
+    unit: *const Unit,
+    source: []const u8,
+    offset: u32,
+) ?Name {
+    // Most words of a script are prose: only what a quote stands before on its line is a text.
+    const before = source[0..offset];
+    const line_start = if (std.mem.lastIndexOfScalar(u8, before, '\n')) |at| at + 1 else 0;
+    if (std.mem.indexOfScalar(u8, before[line_start..], '"') == null) return null;
+    const keys = story.keys_in(unit_index) catch return null;
+    for (keys) |key| {
+        const span = key_span(unit, source, key) orelse continue;
+        if (offset < span.start or offset > span.end) continue;
+        return .{ .span = span, .meaning = .{ .value = key.cursor orelse return null } };
+    }
+    return null;
+}
+
+/// Where the literal key `key` stands, with its quotes; null for one written with escapes, or
+/// in a call whose first reference isn't found by the calls around it alone.
+pub fn key_span(unit: *const Unit, source: []const u8, key: compiler.story_keys.Key) ?Span {
+    const start = unit.position(unit.references[key.reference].position).offset;
+    var tokenizer: tokenizer_module.Tokenizer = .init_at(source, start);
+    const depth_of_call = -@as(i64, key.calls);
+    var depth: i64 = 0;
+    var commas: u32 = 0;
+    // Each turn takes a token, of a byte at least.
+    for (start..source.len) |_| {
+        const token = tokenizer.next();
+        switch (token.tag) {
+            .paren_left => depth += 1,
+            .paren_right => depth -= 1,
+            .comma => if (depth == depth_of_call) {
+                commas += 1;
+                if (commas == key.place) break;
+            },
+            .end_of_file => return null,
+            else => {},
+        }
+        if (depth < depth_of_call) return null;
+    } else return null;
+    const token = tokenizer.next();
+    if (token.tag != .string) return null;
+    const span: Span = .{ .start = token.start, .end = token.end };
+    assert(span.end - span.start >= 2);
+    const written = source[span.start + 1 .. span.end - 1];
+    return if (std.mem.eql(u8, written, key.name)) span else null;
 }
 
 /// The next token's bytes from `start` on.

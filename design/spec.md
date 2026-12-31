@@ -481,8 +481,11 @@ an item reads its own entry (rule 2).
    type is an enum is proven to always find one when the struct has a field for every case
    of the enum, when the map's keys are the enum's items (`@field(cards, kind)`, rule 5), or
    when another map's shipped keys cover every item of the enum; a replacement must keep that
-   coverage (rule 9). Only a key it can't prove, such as a whole number into an array or a
-   text from a variable, is checked at run time (§13.3.7).
+   coverage (rule 9). Only a key it can't prove, such as a whole number into an array, a
+   text from a variable or a parameter without a type, is checked at run time (§13.3.7). The
+   literal keys after such a one are checked all the same where whatever it finds has one type:
+   a map's entry, an array's element, or a field of a struct whose fields share a struct. So
+   the `"name"` of `@field(relics, relic, "name")` is checked, whatever `relic` is.
 3. **Markers.** A marker is the first doc comment line of a field, a union or the root
    (`$ = …`), exactly `/// kreate: KIND`; `/// kreate: KIND LIMIT` for `text` and `plural`,
    where LIMIT is a whole number: the longest the text may be, in code points, in every
@@ -2714,7 +2717,9 @@ reports (§11.4.1), so a story is checked without it too.
    In a document, kreate answers where a marker says what stands there, and Ziggy's server
    everywhere else. As in a script, what is typed doesn't have to parse.
 
-   A path made at run time, `@field(grammar, kind)`, names nothing that can be found.
+   A literal key of `@field` is a name like a step of a path, where the link knows what it
+   steps into (§3.6.2). A path made at run time, `@field(grammar, kind)`, names nothing that can
+   be found.
 
    A fix is an edit of kind `quickfix`, the preferred one when it is the only one for its error;
    it leaves every other byte of the file as it is, open or not. A place to look at is a command,
@@ -2733,8 +2738,9 @@ reports (§11.4.1), so a story is checked without it too.
    refuses a rename: a field that kreate's own schemas have (§3.7), a tag's key that a script
    uses, or a setting of an event whose area has a variable of that name (§3.6.5), which are
    renamed by hand. What the link doesn't read stays as it is and is found by its own check: the
-   tests (§11.2), by `kreate test`; a language's overlays (§10.1.7), by the build; and the text that
-   is a key of `@field(relics, relic, "name")`, only when the line plays.
+   tests (§11.2), by `kreate test`; a language's overlays (§10.1.7), by the build; and a key of
+   `@field(thing, "name")` where nothing says what `thing` is, only when the line plays. The server
+   names the first such key that is called as what was renamed.
 9. **Memory.** The server reserves all its memory when it starts and never more: 1 GiB for each
    story that may be open, which holds the import and two links of some 4 MB of script, and one
    share for the messages and for reading a file. Memory that isn't used costs nothing. A story

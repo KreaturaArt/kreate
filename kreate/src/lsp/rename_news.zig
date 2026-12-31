@@ -6,6 +6,8 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const hovers = @import("hovers.zig");
 const names = @import("names.zig");
+const names_in_script = @import("names_in_script.zig");
+const ranges = @import("ranges.zig");
 const references = @import("references.zig");
 
 const story_tree = compiler.story_tree;
@@ -34,6 +36,39 @@ fn write(story: *const Story, target: Target, writer: *Writer) Writer.Error!void
             if (is_certain) "binds" else "may bind", references.spelling_of(story, target),
         });
         try writer.writeAll("update it, and run 'kreate bind --zig'");
+    }
+    if (is_keyed_by(story, target)) try write_unseen(story, target, writer);
+}
+
+/// Whether a key of `@field` may find `target`: a field, an entry or an item.
+fn is_keyed_by(story: *const Story, target: Target) bool {
+    return switch (target) {
+        .declaration => |index| story.linking.tree.declarations[index].kind == .item,
+        .entry, .member => true,
+        .folder, .data_file, .data_type => false,
+    };
+}
+
+/// The first `@field` that has the old name as a key where only the run knows what it steps
+/// into: the rename leaves it.
+fn write_unseen(story: *const Story, target: Target, writer: *Writer) Writer.Error!void {
+    const spelling = references.spelling_of(story, target);
+    for (story.imported.units, 0..) |image, unit_index| {
+        const unit = story.imported.unit(@intCast(unit_index));
+        const file = story.files()[image.file];
+        const keys = story.keys_in(@intCast(unit_index)) catch return error.WriteFailed;
+        for (keys) |key| {
+            if (key.cursor != null or !std.mem.eql(u8, key.name, spelling)) continue;
+            const reference = unit.position(unit.references[key.reference].position).offset;
+            const span = names_in_script.key_span(&unit, file.bytes, key);
+            const start = if (span) |it| it.start else reference;
+            const position = ranges.position_of(file.bytes, start, .@"utf-8");
+            if (writer.end > 0) try writer.writeAll("; and ");
+            return writer.print("'@field' has the key \"{s}\" at {s}:{d}:{d}, where only the " ++
+                "run knows what it finds: check it", .{
+                spelling, file.path, position.line + 1, position.character + 1,
+            });
+        }
     }
 }
 

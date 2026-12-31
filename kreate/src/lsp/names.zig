@@ -14,6 +14,7 @@ const ranges = @import("ranges.zig");
 const story_resolve = compiler.story_resolve;
 const Linking = compiler.story_link.Linking;
 const Imported = compiler.story_import.Imported;
+const Key = compiler.story_keys.Key;
 const Sink = compiler.story_diagnostics.Sink;
 const Schema = kreate_data.schema.Schema;
 
@@ -69,6 +70,21 @@ pub const Story = struct {
 
     pub fn files(story: *const Story) []const compiler.story_files.File {
         return story.imported.listing.files;
+    }
+
+    /// The literal keys of the `@field` calls of the script of unit `unit_index`.
+    pub fn keys_in(story: *const Story, unit_index: u32) error{OutOfMemory}![]const Key {
+        const linking = story.linking;
+        const reader: compiler.story_types.Reader = .{
+            .imported = story.imported,
+            .tree = &linking.tree,
+            .resolved = &linking.resolved,
+            .documents = &linking.documents,
+            .ends = linking.ends,
+            .types = linking.types,
+        };
+        const keys_of = compiler.story_keys.keys_in;
+        return keys_of(story.arena, &reader, linking.facts, unit_index, story.sink);
     }
 
     /// To follow a path into data.

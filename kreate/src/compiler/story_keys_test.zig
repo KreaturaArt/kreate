@@ -145,6 +145,66 @@ test "an enum key is proven, left to the run, or walked on" {
     );
 }
 
+test "a key that only the run knows leads to what every entry, element or field is" {
+    try expect_diagnostics(&data_entries(
+        \\function power(kind) = @field(cards, kind, "power")
+        \\function wrong(kind) = @field(cards, kind, "powr")
+        \\function rarity(kind) = @field(cards, kind, "rarity")
+        \\function card(n) = @field(cards.moth.deck, n, "x")
+        \\function price(place) = @field(prices, "seasons", place, "x")
+        \\function eaten(n) = @field(cards.moth.eats, n, "power")
+        \\function any(value, key) = @field(value, key, "powr")
+        \\
+    ),
+        \\story.krt:2:31: 'powr' is not a field of 'Card'
+        \\story.krt:3:32: 'rarity' is a case of an unmarked union, not a value
+        \\story.krt:4:27: 'n' has no fields, so no 'x'
+        \\story.krt:5:32: 'place' has no fields, so no 'x'
+        \\
+    );
+    try expect_diagnostics(&.{
+        .{ .path = "rooms.ziggy", .bytes =
+        \\.{ .hall = .{ .name = "Hall" }, .yard = .{ .name = "Yard" }, .mixed = .{} }
+        },
+        .{ .path = "rooms.ziggy-schema", .bytes =
+        \\$ = Rooms
+        \\
+        \\struct Rooms {
+        \\    hall: Room,
+        \\    yard: Room,
+        \\    mixed: Mixed,
+        \\}
+        \\
+        \\struct Room { name: bytes }
+        \\
+        \\struct Mixed { hall: ?Room, lit: ?bool }
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\function name_of(room) = @field(rooms, room, "nam")
+        \\function mixed(room) = @field(rooms.mixed, room, "nam")
+        \\
+        },
+    }, "");
+    try expect_diagnostics(&.{
+        .{ .path = "rooms.ziggy", .bytes =
+        \\.{ .hall = .{ .name = "Hall" }, .yard = .{ .name = "Yard" } }
+        },
+        .{ .path = "rooms.ziggy-schema", .bytes =
+        \\$ = Rooms
+        \\
+        \\struct Rooms { hall: Room, yard: Room }
+        \\
+        \\struct Room { name: bytes }
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\function name_of(room) = @field(rooms, room, "nam")
+        \\
+        },
+    }, "story.krt:1:33: 'nam' is not a field of 'Room'\n");
+}
+
 test "a value passed to a parameter typed int, float, bool or text is of that type" {
     try expect_diagnostics(&data_entries(
         \\function whole(n: int) = n

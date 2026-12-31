@@ -8,7 +8,9 @@
 //! - **`@field` keys:** a literal key, a text or an item, names a field the struct has or an
 //!   entry the shipped map has; a whole number steps into an array. A key whose type is an
 //!   enum is proven to find an entry when the struct has a field for every item, or the map's
-//!   shipped keys are every item; one that can't be proven is left to the run (§13.3.7).
+//!   shipped keys are every item; one that can't be proven is left to the run (§13.3.7). What
+//!   it leads to has a type all the same where all that it may find have one, so the literal
+//!   keys after it are checked too.
 //! - **Typed parameters:** a value passed to a parameter typed `.Enum` holds an item of that
 //!   enum, when its type is known. A literal item is the form check's (story_forms.zig).
 //! - **Plural texts:** only `@plural_of` reads one: a line doesn't print it, `+` doesn't join
@@ -40,8 +42,8 @@ const Opcode = unit_instructions.Opcode;
 const Tree = story_tree.Tree;
 const Facts = story_forms.Facts;
 const Type = story_types.Type;
+const Cursor = story_paths.Cursor;
 const PathEnd = story_paths.PathEnd;
-const Marker = kreate_data.schema.Marker;
 const no_node = kreate_data.document.none;
 const none = story_tree.none;
 
@@ -54,6 +56,9 @@ const Value = struct {
     /// The reference it was worked out from, for a report's place: `origin`, else that of the
     /// first argument that has one.
     near: u32 = none,
+    /// How many `@field` calls stand around `near`, each the first argument of the next, in the
+    /// expression whose value this is; null where another call does.
+    calls: ?u32 = 0,
     /// Where a path into data ends, for a data value or one of its scalars.
     end: PathEnd = .{},
 };
@@ -64,6 +69,19 @@ const Constant = union(enum) {
     whole: i32,
     /// An item's declaration.
     item: u32,
+};
+
+/// A literal key of a `@field`, a text, for a tool that asks what stands at it.
+pub const Key = struct {
+    /// The first of the unit's references in the call, and how many `@field` calls stand around
+    /// it inside this one, each the first argument of the next.
+    reference: u32,
+    calls: u32,
+    /// Its place among the call's arguments, from 1.
+    place: u32,
+    name: []const u8,
+    /// What it leads to, or null where only the run knows.
+    cursor: ?Cursor,
 };
 
 /// The longest unit's code: no scan pushes more values than it has instructions.
@@ -96,6 +114,8 @@ const Context = struct {
     count: u32 = 0,
     /// The next of the unit's message pieces: they stand in the order of their code.
     piece: u32 = 0,
+    /// Takes the literal keys, with room for every text of the code, if a tool asks.
+    keys: ?*std.ArrayList(Key) = null,
 
     fn push(context: *Context, value: Value) void {
         assert(context.count < context.stack.len);
@@ -172,11 +192,50 @@ pub fn check(
             .path = imported.listing.files[file].path,
             .stack = stack,
         };
-        const tables = context.unit.tables;
-        for (tables.code_opcodes, tables.code_operands, 0..) |opcode, operand, index| {
-            step(&context, @fromBackingInt(@intCast(opcode)), operand);
-            check_printed(&context, @intCast(index + 1));
-        }
+        scan(&context);
+    }
+}
+
+/// The literal keys of the `@field` calls of unit `unit_index`, whose story linked: then its
+/// check reports nothing to `sink`.
+pub fn keys_in(
+    arena: std.mem.Allocator,
+    reader: *const story_types.Reader,
+    facts: []const Facts,
+    unit_index: u32,
+    sink: *Sink,
+) std.mem.Allocator.Error![]const Key {
+    assert(facts.len == reader.tree.declarations.len);
+    const imported = reader.imported;
+    const unit = imported.unit(unit_index);
+    var texts_count: u32 = 0;
+    for (unit.tables.code_opcodes) |opcode| {
+        texts_count += @intFromBool(opcode == @backingInt(Opcode.text));
+    }
+    if (texts_count == 0) return &.{};
+    var keys: std.ArrayList(Key) = try .initCapacity(arena, texts_count);
+    var context: Context = .{
+        .reader = reader,
+        .facts = facts,
+        .sink = sink,
+        .unit = unit,
+        .unit_index = unit_index,
+        .path = imported.listing.files[imported.units[unit_index].file].path,
+        .stack = try arena.alloc(Value, unit.tables.code_opcodes.len),
+        .keys = &keys,
+    };
+    const total_before = sink.total();
+    scan(&context);
+    assert(sink.total() == total_before);
+    return keys.items;
+}
+
+fn scan(context: *Context) void {
+    assert(context.count == 0 and context.piece == 0);
+    const tables = context.unit.tables;
+    for (tables.code_opcodes, tables.code_operands, 0..) |opcode, operand, index| {
+        step(context, @fromBackingInt(@intCast(opcode)), operand);
+        check_printed(context, @intCast(index + 1));
     }
 }
 
@@ -463,31 +522,25 @@ fn builtin(context: *Context, id: u8, arguments: []const Value) Value {
     if (std.mem.eql(u8, name, "@field") and arguments.len >= 1) {
         var value = field(context, arguments);
         value.near = near;
+        const first = arguments[0];
+        value.calls = if (first.near == none or first.calls == null) null else first.calls.? + 1;
         return value;
     }
     var types: [8]Type = undefined;
     const count = @min(arguments.len, types.len);
     for (arguments[0..count], types[0..count]) |argument, *the_type| the_type.* = argument.type;
-    return .{ .type = story_types.type_of_builtin(id, types[0..count]), .near = near };
+    const result = story_types.type_of_builtin(id, types[0..count]);
+    return .{ .type = result, .near = near, .calls = null };
 }
-
-/// Where a walk into data stands: a type of a data file's schema, and the shipped value
-/// there, if known.
-const Cursor = struct {
-    data_file: u32,
-    type: u32,
-    node: u32,
-    marker: Marker = .{},
-    /// The name it was reached by, for messages.
-    name: []const u8,
-};
 
 /// `@field(v, key, …)`: each key from `v` in turn, while the walk knows where it stands.
 fn field(context: *Context, arguments: []const Value) Value {
-    var cursor = start_cursor(context, arguments[0]) orelse return .{};
-    for (arguments[1..]) |key| {
+    var walk = start_cursor(context, arguments[0]);
+    for (arguments[1..], 1..) |key, position| {
         const place = if (key.origin != none) key.origin else arguments[0].origin;
-        cursor = key_step(context, cursor, key, place) orelse return .{};
+        if (walk) |cursor| walk = key_step(context, cursor, key, place);
+        note_key(context, arguments[0], key, @intCast(position), walk);
+        const cursor = walk orelse continue;
         // What a key left to the run may reach, the run finds out.
         if (key.constant == .none) continue;
         const schema = &context.reader.documents.reads[cursor.data_file].?.schema;
@@ -495,6 +548,7 @@ fn field(context: *Context, arguments: []const Value) Value {
         context.report(place, cursor.name, reason, "", "");
         return .{};
     }
+    const cursor = walk orelse return .{};
     const end: PathEnd = .{
         .data_file = cursor.data_file,
         .type = cursor.type,
@@ -503,6 +557,21 @@ fn field(context: *Context, arguments: []const Value) Value {
     };
     // The value comes from no reference of its own: a report about it goes to the call.
     return .{ .type = context.reader.end(end), .end = end };
+}
+
+/// Tells a tool of the key at argument `place` of the `@field` call on `first`, if it is a text
+/// that is found again in the source.
+fn note_key(context: *Context, first: Value, key: Value, place: u32, cursor: ?Cursor) void {
+    assert(place > 0);
+    const keys = context.keys orelse return;
+    if (key.constant != .text or first.near == none) return;
+    keys.appendAssumeCapacity(.{
+        .reference = first.near,
+        .calls = first.calls orelse return,
+        .place = place,
+        .name = context.unit.strings.get(@fromBackingInt(key.constant.text)),
+        .cursor = cursor,
+    });
 }
 
 /// Where `@field` starts: a data value, or an item of a keyed map's enum, at its entry.
@@ -550,7 +619,34 @@ fn key_step(context: *Context, cursor: Cursor, key: Value, place: u32) ?Cursor {
         const name = if (key.origin != none) last_name(context, key.origin) else cursor.name;
         return enum_step(context, cursor, key.type.index, name);
     }
-    return null;
+    return any_step(context, cursor, key);
+}
+
+/// A step by a key that only the run knows: an entry of a map, an element of an array, or a
+/// field of a struct whose fields share a type.
+fn any_step(context: *const Context, cursor: Cursor, key: Value) ?Cursor {
+    const schema = &context.reader.documents.reads[cursor.data_file].?.schema;
+    const expected = schema.types[cursor.type];
+    const child = switch (expected.tag) {
+        .map => expected.child,
+        // A list of items is a set, which has no elements to step to.
+        .slice => if (cursor.marker.kind == .item) return null else expected.child,
+        .named => shared: {
+            if (schema.declarations[expected.child].kind == .@"union") return null;
+            const members = schema.members_of(expected.child);
+            if (members.len == 0) return null;
+            const first = members[0].type;
+            // A scalar's marker may differ, or an item's enum.
+            if (schema.types[first].tag != .named) return null;
+            for (members[1..]) |member| {
+                if (!same_type(schema, first, member.type)) return null;
+            }
+            break :shared first;
+        },
+        .any, .bytes, .int, .float, .bool => return null,
+    };
+    const name = if (key.origin != none) last_name(context, key.origin) else cursor.name;
+    return .{ .data_file = cursor.data_file, .type = child, .node = no_node, .name = name };
 }
 
 /// A step by a name the script spells: a struct's field or a shipped map's entry.
@@ -571,6 +667,7 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
                 .type = schema.members[member].type,
                 .node = story_paths.member_value(read, cursor.node, member),
                 .marker = schema.members[member].marker,
+                .member = member,
                 .name = name,
             };
         },
