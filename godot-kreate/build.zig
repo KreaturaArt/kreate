@@ -35,6 +35,7 @@ pub fn build(b: *std.Build) void {
         &.{ "--headless", "--script", "checks/node.gd" },
         // The project's own game: M0.4.
         &.{"--headless"},
+        &.{ "--headless", "res://checks/director.tscn" },
         // The project's plugin runs these in the editor.
         &.{ "--headless", "--editor", "--", "res://checks/editor_import.gd" },
         &.{ "--headless", "--editor", "--", "res://checks/editor_plugin.gd" },

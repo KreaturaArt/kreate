@@ -102,7 +102,7 @@ pub fn _exitTree(plugin: *SpikeEditorPlugin) void {
     }
     if (plugin.importer) |importer| {
         plugin.base.removeImportPlugin(.upcast(importer));
-        if (importer.base.unreference()) importer.base.destroy();
+        if (importer.base.unreference()) importer.destroy(&plugin.allocator);
     }
     plugin.dock = null;
     plugin.importer = null;

@@ -61,6 +61,11 @@ to enable in the project's settings: the extension's file is all a project needs
   and loading it again brings both back, without a crash. The editor's scan loads it again by
   itself for as long as its `.gdextension` file is there. Godot reloads every script on the way, and
   drops those of their functions that wait in an `await`.
+- **Nothing may outlive the library.** An object of the extension that is still alive when it is
+  unloaded points into a library that is gone, and Godot crashes later, as it quits. The editor
+  holds two kinds of them. It keeps an autoload's node, and calls its `_enterTree`, unless the class
+  says `is_runtime = true`, as the director must. And an object whose count is let go with gdzig's
+  `base.destroy()` loses Godot's half alone; the class's own `destroy` frees both.
 
 With no switch in the project's settings, a project that has the extension has the plugin. Taking
 it away means deleting the addon, and the autoload's line in `project.godot`.
@@ -69,10 +74,59 @@ it away means deleting the addon, and the autoload's line in `project.godot`.
 
 Works, for a Linux release build. The exported game walks `res://story` with
 `ResourceLoader.list_directory`, two folders deep, and finds every `.krt` by its name in the
-project, once and without its `.import` file. `load` of that name gives the imported unit, with all its
-bytes. The source text isn't in the export. No linked story file is needed.
+project, once and without its `.import` file. `load` of that name gives the imported unit, with all
+its bytes. The source text isn't in the export. No linked story file is needed.
 
 - **Only what the preset exports.** With *Export all resources* the story and the extension are
-  there. With *Export selected scenes* neither is, as no scene names them, and the game starts without
-  its extension. The preset's *include* filter `story/*,*.gdextension` brings both in, and still
-  as imported units. An `EditorExportPlugin` could say when they are missing.
+  there. With *Export selected scenes* neither is, as no scene names them, and the game starts
+  without its extension. The preset's *include* filter `story/*,*.gdextension` brings both in, and
+  still as imported units. An `EditorExportPlugin` could say when they are missing.
+
+## M0.5: the director's shape
+
+`SpikeDirector` is an autoload with a stub for a story. `checks/director.gd` calls it from inside
+its signals, with two listeners on each signal: a game's own handler stands between them.
+
+1. **Calls from inside a signal.** Godot sends a signal at once and runs every handler before `emit`
+   returns. Where the director sends each signal as the story says it, a handler of `line` that
+   calls `happen`, or one of `options` that calls `pick(0)`, runs the next part of the story in
+   the middle of this one, and the listeners after it hear the answer before the question:
+
+   ```
+   first:  menu Tea, Fish · Wren: Tea it is. · end
+   second: Wren: Tea it is. · end · menu Tea, Fish
+   ```
+
+   So the director holds **signals** back, not calls. A call reaches the story at once and gives its
+   true result (`barked`, `queued` and so on); what the story says goes to the end of a queue;
+   and only the outermost call sends the queue, one signal after the other. Every listener then
+   hears the same order, and handlers may call what they like. That asks for:
+   - a queue of a fixed size, and the next `step()` only once it is empty: a step's printed lines
+     are the runtime's until then;
+   - `pick` refused until the menu's own signal was sent. Without that, a handler of `line` picks
+     from a menu that nobody has seen;
+   - a limit on the signals of one call, as two handlers that answer each other never end.
+2. **`host_call` is the exception** (read from the runtime, not tried here). A bound extern routine
+   is called inside `step()`, and the row after it reads what it set (spec §11.1.5), so its signal
+   can't wait. Its handler may set variables; an event from it is `error.EventInStep`, so the
+   director keeps such an event until the step returns, and answers `queued`. The lines printed
+   before the routine come first: the director sends them before it calls the routine.
+3. **Actors.** `get_nodes_in_group` finds them, and the table keeps their instance IDs. A node freed
+   with `queue_free` in the middle of the lines gives null for the next line
+   (`is_queued_for_deletion` too, as the ID holds until the frame ends), and the box takes over.
+   A box that shows lines one by one must ask again (`is_instance_valid`) when it shows one.
+4. **`scene_changed` comes too late, and not at all for the first scene.** Godot sends it after the
+   new level's `_ready`, and never when the game starts. The director looks for the actors when it
+   is ready itself (an autoload's `_ready` comes after the first scene's nodes are in the tree, and
+   before their `_ready`), at `scene_changed`, and in any call that finds another `current_scene`
+   than the table's. Then `Kreate.talk` works in a level's `_ready`.
+5. **Zones.** `body_entered` of an Area2D in the group `kreate_near`, a child of the actor's node,
+   is connected with the actor's number bound to it, as the signal names only the body. The player's
+   group and the cooldown sort out the rest: a crate gives no bark, and the player one within 200
+   ms.
+6. **Items by name.** A `StringName` is one address for each name, so `happen(&"fireworks")`
+   compares addresses. In a release build the last of 64 names is found in some 50 ns; making the
+   text of the name takes 200 ns alone. The director makes the names of the story's items once, when
+   it loads.
+
+gdzig's `Array.index` doesn't compile at this commit; `Array.get` does.

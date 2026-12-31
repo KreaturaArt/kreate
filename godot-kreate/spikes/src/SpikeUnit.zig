@@ -44,6 +44,12 @@ pub fn destroy(unit: *SpikeUnit, allocator: *Allocator) void {
     allocator.destroy(unit);
 }
 
+/// Gives up one's hold on `unit`, made with 'create'. Its Zig half goes only with 'destroy':
+/// 'base.destroy' frees Godot's half alone.
+pub fn release(unit: *SpikeUnit, allocator: *Allocator) void {
+    if (unit.base.unreference()) unit.destroy(allocator);
+}
+
 pub fn getBytes(unit: *SpikeUnit) PackedByteArray {
     return .copy(unit.bytes);
 }

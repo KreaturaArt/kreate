@@ -46,7 +46,7 @@ fn warm_up(importer: *SpikeUnitImporter) !void {
     assert(Os.getThreadCallerId() == Os.getMainThreadId());
 
     const unit = try SpikeUnit.create(&importer.allocator);
-    defer if (unit.base.unreference()) unit.base.destroy();
+    defer unit.release(&importer.allocator);
     unit.setBytes(bytes);
     var saver = saver_of();
     var extensions = saver.call(
@@ -134,7 +134,7 @@ pub fn _import(
     if (open_error != .ok) return open_error;
 
     const unit = SpikeUnit.create(&importer.allocator) catch return .err_out_of_memory;
-    defer if (unit.base.unreference()) unit.base.destroy();
+    defer unit.release(&importer.allocator);
     unit.setBytes(bytes);
 
     var target: String = .copy(save_path);
