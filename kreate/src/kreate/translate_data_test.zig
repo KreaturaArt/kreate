@@ -8,6 +8,7 @@ const kreate_data = @import("kreate_data");
 const core = @import("core");
 const story_module = @import("story.zig");
 const kreate_testing = @import("testing.zig");
+const texts_module = @import("texts.zig");
 
 const limits = core.limits;
 const Allocator = std.mem.Allocator;
@@ -15,6 +16,8 @@ const DataPack = compiler.data_pack.DataPack;
 const Entry = compiler.story_files.Entry;
 const Fixture = compiler.pack_testing.Fixture;
 const Pair = compiler.pack_testing.Pair;
+const Rendered = texts_module.Rendered;
+const Slot = texts_module.Slot;
 const Story = story_module.Story;
 const alignment = std.mem.Alignment.fromByteUnits(story_module.alignment_max);
 
@@ -39,11 +42,17 @@ const schema =
     \\    /// kreate: text
     \\    note: bytes,
     \\    weight: int,
+    \\    /// kreate: template Numbers 24
+    \\    rules: ?bytes,
+    \\
+    \\    struct Numbers {
+    \\        n: int,
+    \\    }
     \\}
     \\
 ;
 const shipped = ".sign = \"Spice\",\n.lamp = [\"lamp\", \"lamps\"],\n.note = \"cheap\",\n" ++
-    ".weight = 1,\n";
+    ".weight = 1,\n.rules = \"Burns {n} {@plural(n): hour / hours}.\",\n";
 /// A mod's: another sign, other lamps and a note of its own words, in another order.
 const winter = ".weight = 9,\n.note = \"cheap\",\n.sign = \"Snow\",\n" ++
     ".lamp = [\"candle\", \"candles\"],\n";
@@ -291,4 +300,48 @@ test "§11.3.7: a replaced file goes through a reload with its translations" {
         \\  1. Schnee kaufen
         \\
     );
+}
+
+/// The rules text of `wares`, with 2 for its number.
+fn rules_of(story: *const Story, rendered: *Rendered) ![]const u8 {
+    const slots = [_]Slot{.{ .name = "n", .value = .{ .whole = 2 } }};
+    try story.texts().render("wares.rules", &slots, rendered);
+    return rendered.text();
+}
+
+test "§3.6.11: a mod's text template shows its own translation, or its own words" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const hours = "Burns {n} {@plural(n): hour / hours}.";
+    const warm = "Warm for {n} {@plural(n): hour / hours}.";
+    var fixture = try fixture_of(arena);
+    const translations = [_]Pair{.{ "Burns {n} hour.", &.{
+        "Brennt {n} Stunde.", "Brennt {n} Stunden.",
+    } }};
+    fixture.catalogs.clearRetainingCapacity();
+    try fixture.translate("de", &translations);
+    const pack = try kreate_testing.german_of(&fixture);
+    const story = try kreate_testing.story_in(arena, &fixture, pack);
+    var rendered: Rendered = .{};
+    try testing.expectEqualStrings("Brennt 2 Stunden.", try rules_of(story, &rendered));
+    try replace(arena, story, winter ++ ".rules = \"" ++ hours ++ "\",\n");
+    try testing.expectEqualStrings("Brennt 2 Stunden.", try rules_of(story, &rendered));
+
+    const own_rules = winter ++ ".rules = \"" ++ warm ++ "\",\n";
+    try replace(arena, story, own_rules);
+    try testing.expectEqualStrings("Warm for 2 hours.", try rules_of(story, &rendered));
+    const german_rules = "Wärmt {n} {@plural(n): Stunde / Stunden}.";
+    // One that breaks the rules, from a build that wasn't kreate's, shows the mod's words.
+    for ([_][2][]const u8{
+        .{ german_rules, "Wärmt 2 Stunden." },
+        .{ "{m} Stunden.", "Warm for 2 hours." },
+        .{ "{n", "Warm for 2 hours." },
+    }) |case| {
+        const text, const expected = case;
+        const pairs = [_]Pair{.{ warm, &.{text} }};
+        const own = try data_pack_of(arena, story, "de", own_rules, &pairs);
+        try story.translate_data("wares", &.{own});
+        try testing.expectEqualStrings(expected, try rules_of(story, &rendered));
+    }
 }

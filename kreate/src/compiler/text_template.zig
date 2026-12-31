@@ -21,6 +21,7 @@ const Language = core.Language;
 const MarkerKind = kreate_data.schema.MarkerKind;
 const Member = kreate_data.schema.Member;
 const Piece = line_text.Piece;
+const Read = @import("story_data.zig").Read;
 const Schema = kreate_data.schema.Schema;
 const TypeTag = kreate_data.schema.TypeTag;
 const Token = tokenizer_module.Token;
@@ -40,6 +41,14 @@ pub const Slots = struct {
     /// The data file whose schema declares them, and the struct whose fields they are.
     data_file: u32,
     declaration: u32,
+    /// The document that is to take the data file's place, if one is, before it does.
+    replaced: ?*const Read = null,
+
+    /// Data file `data_file` as the slots' items are read from it.
+    fn read_of(slots: *const Slots, data_file: u32) *const Read {
+        if (slots.replaced) |own| if (data_file == slots.data_file) return own;
+        return &slots.documents.reads[data_file].?;
+    }
 
     pub fn schema(slots: *const Slots) *const Schema {
         const found = &slots.documents.reads[slots.data_file].?.schema;
@@ -521,7 +530,7 @@ fn longest_of(checker: *const Checker, head: Head) u32 {
 /// The longest text that `step` prints of any item.
 fn longest_field(checker: *const Checker, step: Step) u32 {
     const slots = checker.slots;
-    const read = &slots.documents.reads[step.map.data_file].?;
+    const read = slots.read_of(step.map.data_file);
     const document = &read.document;
     const name = read.schema.member_name(step.member);
     const tree = slots.tree;

@@ -166,7 +166,12 @@ pub fn pack(
         const file: u32 = for (files, 0..) |*file, place| {
             if (file.data_file == unit.data_file) break @intCast(place);
         } else unreachable;
-        try found.append(arena, .{ .file = file, .node = unit.node, .forms = translation.forms });
+        try found.append(arena, .{
+            .file = file,
+            .node = unit.node,
+            // A template's plurals stand in its one text.
+            .forms = if (translation.line) |*line| line[0..1] else translation.forms,
+        });
     }
     std.mem.sort(Found, found.items, {}, Found.less);
     const texts = try arena.alloc(data_pack.Text, found.items.len);

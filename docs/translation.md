@@ -213,8 +213,7 @@ kreate build story --mod mods/winter                 # mods/winter.de.kreate
 ```
 
 Whoever makes the mod runs them, and needs the story's folder for it. What a mod can't change:
-scripts, schemas, the keys of a map that is an enum, and text templates such as a card's rules
-text. [samples/mods/deep_winter/](../samples/mods/deep_winter/) is one.
+scripts, schemas, and the keys of a map that is an enum. [samples/mods/deep_winter/](../samples/mods/deep_winter/) is one.
 
 **Two branches** that both add texts merge without a conflict as a rule. Where git reports one in
 `l10n/lines.ziggy`, `kreate lines --merge` resolves it. A conflict in `l10n/story.pot` needs only
@@ -311,8 +310,8 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
 - A slot that the core leaves null is an error only when the text prints it (`error.SlotNull`, with
   the slot's name in `rendered.slot`).
 - `rendered.spans()` has the emphasis and styles, `rendered.text()` a `\n` at each line break.
-- A replacement of the data (`set_data`) never changes a template: its translations hang on its
-  text.
+- A replacement of the data (`set_data`) may change a template. One that breaks a rule is refused
+  with its place in the file.
 - After a reload make the texts again, as they read the story they were made from.
 
 [kreate/test/card_texts.zig](../kreate/test/card_texts.zig) and

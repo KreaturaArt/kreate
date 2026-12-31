@@ -644,7 +644,7 @@ an item reads its own entry (rule 2).
    refused and the old one stays. A replacement of a map marked `kreate: enum NAME` must have
    the same keys, in any order, and a map whose shipped keys cover an enum must still cover
    it (rule 2), wherever the replacement has that map; otherwise it is refused, as items are fixed
-   at link time. It must keep every text template as shipped (rule 11). A path to anything else
+   at link time. Its text templates are held to rule 11, as the link does. A path to anything else
    the replacement lacks, such as the entry of another map,
    is a run-time error where it is read (§13.3.7).
 
@@ -743,10 +743,11 @@ an item reads its own entry (rule 2).
     decodes the field as its text (§11.3.4), so a core that decodes the cards itself still
     renders through those texts.
 
-    A replacement (rule 9) keeps every template as shipped, in the entries that hold one: one
-    that adds, drops or changes a template is refused, as the template's translations hang on
-    its text. The numbers a template shows come from the host, so a balance patch never needs
-    one. A template can't read a grammar table (§10.1.7) yet.
+    A replacement (rule 9) may add, drop and change templates. Each is checked as at the link,
+    its LIMIT with the items' texts that the replacement has, and a fault refuses the document at
+    its place. One that is as shipped keeps its translation, and another has its own in a data
+    pack, or none. The numbers a template shows come from the host, so a balance patch needs
+    none. A template can't read a grammar table (§10.1.7) yet.
 
 ### 3.7 Tool files
 
@@ -3890,8 +3891,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     stays literal (decision 18). The numbers a card shows are the core's, so they are slots,
     not data the template reads; kreate's own inline forms keep one syntax and one translation
     kit, where a package of its own would bring a second of each, and story code in card text
-    would need a running story to draw a card. A replacement can't change a template, joining
-    effect sentences stays a guide rule (§18.16), and templates read no grammar tables yet.
+    would need a running story to draw a card. Joining effect sentences stays a guide
+    rule (§18.16), and templates read no grammar tables yet. A replacement may change a template
+    since decision 70.
 62. Decided on 2026-12-29 by the maintainer, while building the catalogs: the items of an enum are
     translated only when a line may print one (§10.1.5). Units for every enum would fill the catalogs
     with card keys and event names that no reader sees.
@@ -3938,6 +3940,8 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     lock file of the mod's own, whose folder is their scope, so an ID needs no name of the mod
     before it. The host is given small packs instead of catalogs, as it is for the story, with a
     call of its own after `set_data`, so that no host that has no mods changes.
+70. Decided on 2026-12-31 by the maintainer: a replacement may change text templates (§3.6.11).
+    They were fixed because their translations hang on their text, and a mod now brings its own.
 
 ---
 

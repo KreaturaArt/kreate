@@ -28,6 +28,14 @@ const schema =
     \\    lamp: []bytes,
     \\    /// kreate: text
     \\    note: bytes,
+    \\    /// kreate: template Numbers 40
+    \\    /// On its label.
+    \\    rules: ?bytes,
+    \\
+    \\    struct Numbers {
+    \\        /// How long it burns.
+    \\        n: int,
+    \\    }
     \\}
     \\
 ;
@@ -191,6 +199,39 @@ test "kreate lines --mod: what is no mod" {
         \\the mod changes no text, so it needs no pack
         \\
     , "");
+}
+
+test "kreate export --mod: a text template that a mod changed" {
+    var folder: Folder = .init();
+    defer folder.deinit();
+    const arena = folder.arena_state.allocator();
+    try write_story(&folder);
+    const wares = mod ++ "/shop/wares.ziggy";
+    try folder.write(wares, shipped ++ ".rules = \"Burns {m}.\",\n");
+    try folder.expect_run(&lines, .failed, "", wares ++
+        ":4:18: 'm' is no slot of 'Numbers'\n");
+    try folder.write(wares, shipped ++ ".rules = \"Burns {n} {@plural(n): hour / hours}.\",\n");
+    _ = try folder.run(&lines);
+    const own = mod ++ "/l10n/de.po";
+    _ = try folder.run(&.{ "export", "de", "story", "--mod", mod, "-o", own });
+    const catalog = try folder.read(own);
+    try testing.expect(std.mem.indexOf(u8, catalog, "#. slot n (int): How long") != null);
+    try folder.write(own, try translate(arena, catalog, "msgid \"Burns", //
+        "msgstr[0] \"\"\nmsgstr[1] \"\"", //
+        "msgstr[0] \"Brennt {n} Stunde.\"\nmsgstr[1] \"Brennt {n} Stunden.\""));
+    try folder.expect_run(&.{ "import", "--check", "story", "--mod", mod }, .ok,
+        \\de: 1 text, 1 translated, 0 fuzzy, 0 not translated
+        \\fr: 1 text, 0 translated, 0 fuzzy, 1 not translated
+        \\
+    , "");
+    _ = try folder.run(&.{ "build", "story", "--mod", mod, "--strict" });
+    const bytes = try folder.read("mods/winter.de.kreate");
+    const size = try kreate.data_pack_memory_bytes(bytes);
+    const pack = try kreate.load_data_pack(bytes, try load_memory(arena, size));
+    try testing.expectEqual(1, pack.parts.texts.len);
+    const text = pack.form_of(&pack.parts.texts[0], 0);
+    const whole = "{@plural(n): Brennt {n} Stunde. / Brennt {n} Stunden.}";
+    try testing.expectEqualStrings(whole, text);
 }
 
 fn load_memory(arena: std.mem.Allocator, bytes: u64) ![]align(kreate.alignment_max) u8 {

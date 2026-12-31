@@ -2,8 +2,8 @@
 //! into memory of its own and checked against the file's schema and against the linked story,
 //! which it can't change. Its items and paths for the host must be the story's; a map marked
 //! `kreate: enum NAME` keeps its keys, in any order; and a map whose shipped keys are every
-//! item of an enum still has them all, as the link counted on them (§3.6.2). It keeps every
-//! text template as shipped (§3.6.11).
+//! item of an enum still has them all, as the link counted on them (§3.6.2). Its text
+//! templates keep the rules that the link holds them to (§3.6.11).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -113,6 +113,7 @@ pub fn check_document(
         return error.DataInvalid;
     const check: Check = .{
         .linked = linked,
+        .data_file = data_file,
         .path = path,
         .shipped = shipped,
         .read = &result,
@@ -130,6 +131,7 @@ pub fn check_document(
 /// A replacement checked against the story.
 const Check = struct {
     linked: *const Linked,
+    data_file: u32,
     path: []const u8,
     shipped: *const Read,
     read: *const Read,
@@ -247,45 +249,39 @@ const Check = struct {
         }
     }
 
-    /// Every text template is the shipped one, in the entries that hold one (§3.6.11): its
-    /// translations hang on its text.
+    /// Each text template keeps the rules of §3.6.11, as the link checks it: a host may render
+    /// any of them.
     fn check_templates(check: *const Check) Error!void {
-        const rule = "a replacement keeps every text template as shipped";
         const document = &check.read.document;
-        const shipped = &check.shipped.document;
         for (check.read.found.list()) |name| {
-            if (name.kind != .template or !has_place(check.read, name.node)) continue;
-            const field = check.read.schema.member_name(name.member);
-            const same = story_node_paths.find_place(document, name.node, check.shipped);
-            var buffers: [2][limits.text_value_bytes_max]u8 = undefined;
-            const before = if (same) |node|
-                text_template.text_at(shipped, node, &buffers[0])
-            else
-                null;
-            if (before == null) {
-                return check.fail(name.node, "'{s}' has none as shipped: " ++ rule, .{field});
-            }
-            const after = text_template.text_at(document, name.node, &buffers[1]).?;
-            if (std.mem.eql(u8, before.?, after)) continue;
-            return check.fail(name.node, "'{s}' differs: " ++ rule, .{field});
-        }
-        for (check.shipped.found.list()) |name| {
-            if (name.kind != .template or !has_place(check.shipped, name.node)) continue;
-            const same = story_node_paths.find_place(shipped, name.node, check.read);
-            if (same != null and document.node(same.?).tag != .null) continue;
+            if (name.kind != .template) continue;
+            const marker = check.read.schema.members[name.member].marker;
+            const slots: text_template.Slots = .{
+                .tree = &check.linked.tree,
+                .documents = &check.linked.documents,
+                .data_file = check.data_file,
+                .declaration = marker.slots,
+                .replaced = check.read,
+            };
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
-            const text = text_template.text_at(shipped, name.node, &buffer).?;
-            const message = "the text template \"{s}\" is gone: " ++ rule;
-            return check.fail(Document.root, message, .{text});
+            const text = text_template.text_at(document, name.node, &buffer).?;
+            var fault: text_template.Fault = .{};
+            const rules: text_template.Rules = .{
+                .language = check.linked.source_language(),
+                .limit = marker.limit,
+            };
+            text_template.check(&slots, &rules, text, &fault) catch {
+                const tag = document.node(name.node).tag;
+                const offset =
+                    kreate_data.values.offset_in(tag, document.text(name.node), fault.offset);
+                const start = document.node(name.node).start + offset;
+                const source = document.source;
+                check.diagnostic.set(check.path, source, start, "{s}", .{fault.message()});
+                return error.DataInvalid;
+            };
         }
     }
 };
-
-/// Whether a path leads to `node`: none leads into a union's payload, so no host renders a
-/// text template there.
-fn has_place(place: *const Read, node: u32) bool {
-    return story_node_paths.find_place(&place.document, node, place) != null;
-}
 
 /// The first item of the enum that is no key of `document`'s map at `map`, or null.
 fn missing_item(

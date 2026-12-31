@@ -354,7 +354,7 @@ test "fuzz: any slots give a text or an error" {
     try testing.fuzz({}, check_slots, .{});
 }
 
-test "§3.6.9: a replacement keeps every template, and a story's texts read its other fields" {
+test "§3.6.9: a replacement's templates are checked as the link does, and rendered" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -362,18 +362,16 @@ test "§3.6.9: a replacement keeps every template, and a story's texts read its 
     const story = try kreate_testing.story_of(arena, linked, .unbound);
     const fox = "\"fox\": .{ .name = \"Fox\", .friend = .owl";
     const owl = "\"owl\": .{ .friend = .fox, .name = \"Uhu\"";
-    const rules = ", .rules = \"Summon {summons.name}.\"";
-    const rule = ": a replacement keeps every text template as shipped";
     const cases = [_]struct { []const u8, []const u8 }{
-        .{ "{" ++ owl ++ rules ++ "}, " ++ fox ++ "} }", "" },
-        .{ "{" ++ owl ++ "}, " ++ fox ++ "} }", "1:1: the text template \"Summon " ++
-            "{summons.name}.\" is gone" ++ rule },
-        .{ "{" ++ owl ++ ", .rules = null}, " ++ fox ++ "} }", "1:1: the text template " ++
-            "\"Summon {summons.name}.\" is gone" ++ rule },
-        .{ "{" ++ owl ++ ", .rules = \"Summon.\"}, " ++ fox ++ "} }", "1:52: 'rules' " ++
-            "differs" ++ rule },
-        .{ "{" ++ owl ++ rules ++ "}, " ++ fox ++ ", .rules = \"\"} }", "1:129: 'rules' " ++
-            "has none as shipped" ++ rule },
+        .{ "{" ++ owl ++ ", .rules = \"Out.\\nIt is {warm}.\"}, " ++ fox ++ "} }", "1:66: " ++
+            "'warm' is no slot of 'CardText'" },
+        .{ "{" ++ owl ++ ", .rules = \"{if burns: a / b / c}\"}, " ++ fox ++ "} }", "1:54: " ++
+            "'if' has one text or two, not 3: '\\/' is a slash" },
+        .{ "{" ++ owl ++ ", .rules = \"{@plural(damage): a}\"}, " ++ fox ++ "} }", "1:54: " ++
+            "'@plural' has 1 form, and the language has 2" },
+        .{ "{" ++ owl ++ ", .rules = null}, " ++ fox ++ ", .rules = \"\"} }", "" },
+        .{ "{" ++ owl ++ ", .rules = \"Call {summons.name} for {damage}.\"}, " ++ fox ++
+            "} }", "" },
     };
     for (cases) |case| {
         const document, const expected = case;
@@ -392,7 +390,7 @@ test "§3.6.9: a replacement keeps every template, and a story's texts read its 
     }
     const path = "cards.owl.rules";
     const own = story.texts();
-    try testing.expectEqualStrings("Summon Uhu.", try outcome(arena, &own, path, &all_slots));
+    try testing.expectEqualStrings("Call Uhu for 6.", try outcome(arena, &own, path, &all_slots));
     const shipped: Texts = .init(linked);
     try testing.expectEqualStrings("Summon Owl.", try outcome(arena, &shipped, path, &all_slots));
 
