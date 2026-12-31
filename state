@@ -285,7 +285,7 @@ issue 1d2938b1-4a92-4f95-8f7e-1406e0cec7df 23 7138721896
  title a7413bea28f2caf57596d5e1e6064ab5
  body b889077ce54ed872fb19cfe339d85a37
  state open
- labels godot status:backlog
+ labels godot status:in-progress
  assignees
  milestone Godot%20plugin
  header bc497212d5ced81d537a9e4f2d2eee6a
