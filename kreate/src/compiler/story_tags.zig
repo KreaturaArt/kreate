@@ -9,20 +9,23 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate_data = @import("kreate_data");
-const limits = @import("core").limits;
+const core = @import("core");
+const limits = core.limits;
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const story_import = @import("story_import.zig");
 const story_diagnostics = @import("story_diagnostics.zig");
 const story_data = @import("story_data.zig");
+const story_suggestions = @import("story_suggestions.zig");
 
 const schema_module = kreate_data.schema;
 const Schema = schema_module.Schema;
 const values = kreate_data.values;
 const Sink = story_diagnostics.Sink;
-const Place = story_diagnostics.Place;
 const Imported = story_import.Imported;
 const Unit = unit_module.Unit;
+const Nearest = core.nearest.Nearest;
+const Span = story_suggestions.Span;
 
 /// The tag schema's path at the story's root.
 pub const path = "tags.ziggy-schema";
@@ -42,15 +45,15 @@ pub fn check(imported: *const Imported, schema: *const Schema, sink: *Sink) void
     if (!check_fields(schema, keys, sink)) return;
     for (imported.units, 0..) |unit_image, unit_index| {
         const unit = imported.unit(@intCast(unit_index));
-        const file = imported.listing.files[unit_image.file].path;
+        const file = imported.listing.files[unit_image.file];
         for (unit.tables.messages) |message| {
             if (message.kind_of() != .tag) continue;
-            const position = unit.position(message.position);
             const tag: Tag = .{
                 .unit = &unit,
                 .message = message,
-                .path = file,
-                .place = .{ .line = position.line, .column = position.column },
+                .path = file.path,
+                .source = file.bytes,
+                .start = unit.position(message.position).offset,
             };
             check_tag(schema, &tag, sink);
         }
@@ -122,7 +125,42 @@ const Tag = struct {
     unit: *const Unit,
     message: unit_module.unit_tables.Message,
     path: []const u8,
-    place: Place,
+    source: []const u8,
+    /// The byte of its `#`.
+    start: u32,
+
+    /// Where `text` stands as it is written: the tag's first word after its `#`, or after its
+    /// `:`. Null for one that is empty, or written with escapes.
+    fn span_of(tag: *const Tag, text: []const u8, after: u8) ?Span {
+        assert(after == '#' or after == ':');
+        const start = std.mem.indexOfScalarPos(u8, tag.source, tag.start, after) orelse return null;
+        const rest = tag.source[start + 1 ..];
+        const blanks = rest.len - std.mem.trimStart(u8, rest, " ").len;
+        if (text.len == 0 or !std.mem.startsWith(u8, rest[blanks..], text)) return null;
+        const first: u32 = @intCast(start + 1 + blanks);
+        return .{ .start = first, .end = first + @as(u32, @intCast(text.len)) };
+    }
+
+    /// Reports `message` at `span`, or at the `#`, and the name that `nearest` found for it.
+    fn report(
+        tag: *const Tag,
+        span: ?Span,
+        message: []const u8,
+        nearest: ?*const Nearest,
+        sink: *Sink,
+    ) void {
+        const nearly = if (span) |it|
+            if (nearest) |found| story_suggestions.edit_at(found, tag.path, it) else null
+        else
+            null;
+        sink.put(.{
+            .path = tag.path,
+            .code = .tool,
+            .place = story_data.place_of(tag.source, if (span) |it| it.start else tag.start),
+            .message = message,
+            .nearly = nearly,
+        });
+    }
 };
 
 /// Why a tag's text fails a tag schema: slices of the text.
@@ -198,9 +236,9 @@ fn check_tag(schema: *const Schema, tag: *const Tag, sink: *Sink) void {
     switch (failure) {
         .no_colon => if (!logic) {
             const message = "with a tag schema, a tag reads 'KEY: VALUE'";
-            sink.add(tag.path, .tool, tag.place, message);
+            tag.report(null, message, null, sink);
         },
-        .unknown_key => |key| report_key(tag, key, sink),
+        .unknown_key => |key| report_key(schema, tag, key, sink),
         .wrong_value => |wrong| if (!logic) {
             report_value(schema, tag, wrong.key, wrong.expected, wrong.value, sink);
         },
@@ -230,14 +268,25 @@ fn is_decimal(value: []const u8) bool {
 }
 
 /// `'moodd' is no tag key of tags.ziggy-schema`.
-fn report_key(tag: *const Tag, key: []const u8, sink: *Sink) void {
+fn report_key(schema: *const Schema, tag: *const Tag, key: []const u8, sink: *Sink) void {
     assert(tag.message.kind_of() == .tag);
     var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);
     // A key, cut, and a few words fit.
     unit_names.write_quoted(&writer, "", key) catch unreachable;
     writer.writeAll(" is no tag key of " ++ path) catch unreachable;
-    sink.add(tag.path, .tool, tag.place, writer.buffered());
+    const nearest = nearest_member(schema, keys_of(schema).?, key);
+    tag.report(tag.span_of(key, '#'), writer.buffered(), &nearest, sink);
+}
+
+/// What `name` was meant to be of a struct's fields or a union's cases.
+fn nearest_member(schema: *const Schema, declaration: u32, name: []const u8) Nearest {
+    var nearest: Nearest = .init(name);
+    const first = schema.declarations[declaration].first_member;
+    for (schema.members_of(declaration), first..) |_, member| {
+        nearest.offer(schema.member_name(@intCast(member)));
+    }
+    return nearest;
 }
 
 /// `'mood' takes a case of 'Mood', not 'bright'`.
@@ -266,5 +315,12 @@ fn report_value(
     }
     writer.writeAll(", not ") catch unreachable;
     unit_names.write_quoted(&writer, "", value) catch unreachable;
-    sink.add(tag.path, .tool, tag.place, writer.buffered());
+    // Where no value is written, the key stands for it.
+    const span = tag.span_of(value, ':') orelse
+        return tag.report(tag.span_of(key, '#'), writer.buffered(), null, sink);
+    const nearest: ?Nearest = switch (expected) {
+        .cases => |declaration| nearest_member(schema, declaration, value),
+        .whole, .number, .text => null,
+    };
+    tag.report(span, writer.buffered(), if (nearest) |*it| it else null, sink);
 }

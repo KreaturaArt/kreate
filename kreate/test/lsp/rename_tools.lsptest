@@ -95,7 +95,7 @@ wait 150
 > {"id":3,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/tags.ziggy-schema"},
   "position":{"line":3,"character":6},"newName":"light"}}
 < {"id":3,"error":{"code":-32803,
-  "message":"with the name 'light' the story doesn't link: story.krt:11:9: 'mood' is no tag key of tags.ziggy-schema"}}
+  "message":"with the name 'light' the story doesn't link: story.krt:11:11: 'mood' is no tag key of tags.ziggy-schema"}}
 > {"id":4,"method":"textDocument/rename","params":{"textDocument":{"uri":"$root/tags.ziggy-schema"},
   "position":{"line":4,"character":6},"newName":"noise"}}
 < {"id":4,"result":{"changes":{"$root/tags.ziggy-schema":[{"range":{"start":{"line":4,

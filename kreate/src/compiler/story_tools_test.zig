@@ -293,16 +293,43 @@ test "§9.4.5: with a tag schema, every tag reads KEY: VALUE of the key's type" 
         },
         .{ .path = "tags.ziggy-schema", .bytes = tags_schema },
     },
-        \\story.krt:2:1: 'author' is no tag key of tags.ziggy-schema
-        \\story.krt:8:9: 'mood' takes a case of 'Mood', not 'bright'
-        \\story.krt:10:9: 'length_max' takes a whole number, not 'long'
-        \\story.krt:14:9: 'volume' takes a number, not 'loud'
-        \\story.krt:16:9: 'noise' is no tag key of tags.ziggy-schema
+        \\story.krt:2:3: 'author' is no tag key of tags.ziggy-schema
+        \\story.krt:8:17: 'mood' takes a case of 'Mood', not 'bright'
+        \\story.krt:10:23: 'length_max' takes a whole number, not 'long'
+        \\story.krt:14:19: 'volume' takes a number, not 'loud'
+        \\story.krt:16:11: 'noise' is no tag key of tags.ziggy-schema
         \\story.krt:18:9: with a tag schema, a tag reads 'KEY: VALUE'
-        \\story.krt:20:9: 'length_max' takes a whole number, not ''
-        \\story.krt:21:9: 'volume' takes a number, not ''
-        \\story.krt:22:9: 'mood' takes a case of 'Mood', not ''
+        \\story.krt:20:11: 'length_max' takes a whole number, not ''
+        \\story.krt:21:11: 'volume' takes a number, not ''
+        \\story.krt:22:11: 'mood' takes a case of 'Mood', not ''
         \\story.krt:23:9: '' is no tag key of tags.ziggy-schema
+        \\
+    );
+}
+
+test "§13.2.10: a tag's key, or a case, that was nearly right" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes =
+        \\area a
+        \\    cue c
+        \\        #  modo: dim
+        \\        # mood:  dimm
+        \\        # volume: dimm
+        \\        # sonud: {1}
+        \\        | A.
+        \\    end cue
+        \\end area
+        \\
+        },
+        .{ .path = "tags.ziggy-schema", .bytes = tags_schema },
+    },
+        \\story.krt:3:12: 'modo' is no tag key of tags.ziggy-schema
+        \\story.krt:3:12: note: did you mean 'mood'?
+        \\story.krt:4:18: 'mood' takes a case of 'Mood', not 'dimm'
+        \\story.krt:4:18: note: did you mean 'dim'?
+        \\story.krt:5:19: 'volume' takes a number, not 'dimm'
+        \\story.krt:6:11: 'sonud' is no tag key of tags.ziggy-schema
+        \\story.krt:6:11: note: did you mean 'sound'?
         \\
     );
 }

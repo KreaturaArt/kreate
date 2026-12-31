@@ -81,14 +81,14 @@ wait 150
   "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # weather: dim\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":3,
-  "diagnostics":[{"range":{"start":{"line":7,"character":8},"end":{"line":7,"character":9}},
+  "diagnostics":[{"range":{"start":{"line":7,"character":10},"end":{"line":7,"character":17}},
   "severity":1,"code":"tool","source":"kreate",
   "message":"'weather' is no tag key of tags.ziggy-schema"}]}}
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt","version":4},
   "contentChanges":[{"text":"character kit\n    | Kit\nend character\n\narea pier\n    cue look\n        kit: (dry) | Yes?\n        # mood: bright\n        # sound: gulls\n        | The sea.\n    end cue\nend area\n"}]}}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":4,
-  "diagnostics":[{"range":{"start":{"line":7,"character":8},"end":{"line":7,"character":9}},
+  "diagnostics":[{"range":{"start":{"line":7,"character":16},"end":{"line":7,"character":22}},
   "severity":1,"code":"tool","source":"kreate",
   "message":"'mood' takes a case of 'Mood', not 'bright'"}]}}
 
