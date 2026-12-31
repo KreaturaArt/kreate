@@ -310,6 +310,48 @@ test "a path a replacement lacks is a run-time error where it is read" {
     );
 }
 
+test "a list or a map that a replacement leaves out is empty, and a variable keeps it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var playing: Playing = try .init(arena_state.allocator(),
+        \\var pile = data.pile
+        \\var extra = data.extra
+        \\area shop
+        \\    cue stall again
+        \\        | {@count(pile)} {@count(extra)} {@count(data.pile)}
+        \\    end cue
+        \\end area
+        \\
+    );
+    const story = playing.story;
+    const before = "2 1 2\n= ran out in shop\n";
+    try testing.expectEqualStrings(before, try playing.play(&.{}));
+    const without_pile = try std.mem.replaceOwned(u8, playing.arena, shipped,
+        \\.pile = [.{ .power = 3 }, .{ .power = 4 }],
+    , "");
+    const bare = try std.mem.replaceOwned(u8, playing.arena, without_pile,
+        \\.extra = { "gold": 5 },
+    , "");
+    const save = try playing.saved();
+    try playing.expect_lost(try playing.set(bare), "");
+    // The paths are the same, so the save is.
+    try testing.expectEqualStrings(save, try playing.saved());
+    try testing.expectEqualStrings("0 0 0\n= ran out in shop\n", try playing.play(&.{}));
+    const save_bare = try playing.saved();
+    try testing.expectEqual(0, (try story.load_state(save_bare, &.{})).dropped_count);
+    try testing.expectEqualStrings(save_bare, try playing.saved());
+    try playing.expect_lost(try story.clear_data("data", &.{}), "");
+    try testing.expectEqualStrings(before, try playing.play(&.{}));
+
+    // A map with an entry for each item can't go.
+    const without_costs = try std.mem.replaceOwned(u8, playing.arena, shipped,
+        \\.costs = { "moth": 10, "owl": 20 },
+    , "");
+    try testing.expectError(error.DataInvalid, playing.set(without_costs));
+    const message = playing.diagnostic.message();
+    try testing.expectStringStartsWith(message, "this map lacks an entry 'moth'");
+}
+
 test "data a replacement lacks: a variable starts again, its use and event are dropped" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

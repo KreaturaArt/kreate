@@ -270,11 +270,14 @@ const Tables = struct {
     types: [64]kreate_data.schema.Type,
 
     fn parse_schema(tables: *Tables, diagnostic: *Diagnostic) kreate_data.schema.Schema {
-        return kreate_data.schema.parse(schema, .{
+        var parsed = kreate_data.schema.parse(schema, .{
             .declarations = &tables.declarations,
             .members = &tables.members,
             .types = &tables.types,
         }, schema_path, true, diagnostic) catch unreachable;
+        // A merge that lost a table must not read as a lock file without lines.
+        parsed.lists_optional = false;
+        return parsed;
     }
 };
 

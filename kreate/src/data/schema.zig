@@ -109,6 +109,33 @@ pub const Schema = struct {
     declarations: []const Declaration,
     members: []const Member,
     types: []const Type,
+    /// A struct may leave out its lists and maps, which then read as empty (spec §3.6.4).
+    /// Not for a file of a tool's own, where one missing is a mistake.
+    lists_optional: bool = true,
+
+    /// Whether a struct may leave out its field `member` though it isn't optional, for one that
+    /// reads as empty: a list or a map, but for a plural's forms and the map that declares an
+    /// enum's items. An optional field left out is null.
+    pub fn may_be_left_out(schema: *const Schema, member: u32) bool {
+        const field = schema.members[member];
+        assert(field.type != none);
+        const found = schema.types[field.type];
+        if (!schema.lists_optional or found.optional) return false;
+        return switch (found.tag) {
+            .slice => field.marker.kind != .plural,
+            .map => field.marker.kind != .@"enum",
+            else => false,
+        };
+    }
+
+    /// The field that holds a value of type number `type_index`: each field has its own.
+    pub fn member_of_type(schema: *const Schema, type_index: u32) ?u32 {
+        assert(type_index < schema.types.len);
+        for (schema.members, 0..) |member, index| {
+            if (member.type == type_index) return @intCast(index);
+        }
+        return null;
+    }
 
     pub fn declaration_name(schema: *const Schema, index: u32) []const u8 {
         const declaration = schema.declarations[index];

@@ -438,32 +438,46 @@ fn write_data_path(story: *const Story, node: values.Node, writer: *Writer) Writ
     write_data_file_path(&linked.tree, node.data_file, &discarding.writer) catch unreachable;
     try write_u32(writer, @intCast(discarding.fullCount()));
     try write_data_file_path(&linked.tree, node.data_file, writer);
-    const document = &story.starting.documents.reads[node.data_file].?.document;
+    const read = &story.starting.documents.reads[node.data_file].?;
+    const document = &read.document;
+    // An empty list or map that a struct leaves out has the struct's path and its field's name.
+    const is_absent = kreate_data.document.is_absent(node.node);
+    const written = if (is_absent) kreate_data.document.absent_parent(node.node) else node.node;
     var steps: [limits.data_nesting_max]story_node_paths.Step = undefined;
     var count: u32 = 0;
     var at: u32 = Document.root;
-    while (at != node.node) {
+    while (at != written) {
         assert(count < steps.len);
         // A data value never stands in a union: a union's value is an item.
-        steps[count] = story_node_paths.step_toward(document, at, node.node).?;
+        steps[count] = story_node_paths.step_toward(document, at, written).?;
         at = steps[count].value;
         count += 1;
     }
-    try write_u32(writer, count);
-    for (steps[0..count]) |step_taken| {
-        try writer.writeByte(@backingInt(step_taken.kind));
-        switch (step_taken.kind) {
-            .field => try write_text(writer, document.name(step_taken.child)),
-            .entry => {
-                var buffer: [limits.text_value_bytes_max]u8 = undefined;
-                const span = document.text(step_taken.child);
-                // A key the check read fits.
-                const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
-                    unreachable;
-                try write_text(writer, key);
-            },
-            .element => try write_u32(writer, step_taken.place),
-        }
+    try write_u32(writer, count + @intFromBool(is_absent));
+    for (steps[0..count]) |step_taken| try write_step(document, step_taken, writer);
+    if (!is_absent) return;
+    try writer.writeByte(@backingInt(story_node_paths.StepKind.field));
+    // Only a field is left out.
+    try write_text(writer, read.schema.member_name(read.schema.member_of_type(node.type).?));
+}
+
+fn write_step(
+    document: *const Document,
+    step: story_node_paths.Step,
+    writer: *Writer,
+) Writer.Error!void {
+    try writer.writeByte(@backingInt(step.kind));
+    switch (step.kind) {
+        .field => try write_text(writer, document.name(step.child)),
+        .entry => {
+            var buffer: [limits.text_value_bytes_max]u8 = undefined;
+            const span = document.text(step.child);
+            // A key the check read fits.
+            const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
+                unreachable;
+            try write_text(writer, key);
+        },
+        .element => try write_u32(writer, step.place),
     }
 }
 

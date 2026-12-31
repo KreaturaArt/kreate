@@ -371,3 +371,28 @@ test "values the Zig type can't hold, and a full output buffer" {
     }, tiny.output[0..8], &tiny.diagnostic);
     try testing.expectError(error.OutputBufferFull, result);
 }
+
+test "a list or a map left out decodes to an empty one, or to the Zig default" {
+    var fixture: Fixture = .{};
+    const schema =
+        \\$ = A
+        \\struct A { list: []int, map: {:}int, given: []int, maybe: []int, optional: ?[]int }
+    ;
+    const A = struct {
+        list: []const u16,
+        map: []const Entry(u8),
+        given: []const u16 = &.{ 1, 2 },
+        maybe: ?[]const u16,
+        optional: ?[]const u16,
+    };
+    const decoded = try fixture.run(A, schema, ".{}");
+    try testing.expectEqual(0, decoded.list.len);
+    try testing.expectEqual(0, decoded.map.len);
+    try testing.expectEqualSlices(u16, &.{ 1, 2 }, decoded.given);
+    try testing.expectEqual(0, decoded.maybe.?.len);
+    try testing.expectEqual(null, decoded.optional);
+    const Suit = enum { sun, moon };
+    const B = struct { map: std.EnumArray(Suit, u8) };
+    const message = fixture.message(B, "$ = B struct B { map: {:}int }", ".{}");
+    try testing.expect(std.mem.startsWith(u8, message, "missing field 'map': the Zig enum "));
+}

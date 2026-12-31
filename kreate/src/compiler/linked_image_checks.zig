@@ -496,7 +496,7 @@ fn check_path_end(linked: *const Linked, end: story_paths.PathEnd) Fault!void {
     if (end.data_file >= linked.documents.reads.len) return error.InvalidPath;
     const read = linked.documents.reads[end.data_file] orelse return error.InvalidPath;
     if (end.type >= read.schema.types.len) return error.InvalidPath;
-    if (end.node != no_node and end.node >= read.document.nodes.len) return error.InvalidPath;
+    if (end.node != no_node and !read.document.has_node(end.node)) return error.InvalidPath;
     const schema = read.schema.source;
     if (marker.start > schema.len) return error.InvalidPath;
     if (marker.name.len == 0) return;

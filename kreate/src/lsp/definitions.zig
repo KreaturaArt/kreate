@@ -5,6 +5,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
+const kreate_data = @import("kreate_data");
 const lsp = @import("lsp");
 const moved = @import("moved.zig");
 const names = @import("names.zig");
@@ -16,7 +17,7 @@ const types = lsp.types;
 const story_files = compiler.story_files;
 const Allocator = std.mem.Allocator;
 const Name = names.Name;
-const no_node = @import("kreate_data").document.none;
+const no_node = kreate_data.document.none;
 const Span = ranges.Span;
 const Story = names.Story;
 
@@ -124,7 +125,7 @@ pub fn declared_at(story: *const Story, meaning: names.Meaning) ?Declared {
         .value => |value| {
             const data_file = tree.data_files[value.data_file];
             const read = &story.linking.documents.reads[value.data_file].?;
-            if (value.node != no_node) {
+            if (value.node != no_node and !kreate_data.document.is_absent(value.node)) {
                 const holder = read.document.holder(value.node);
                 const node = if (holder == no_node) value.node else holder;
                 return at(story, data_file.document, read.document.node(node).start);

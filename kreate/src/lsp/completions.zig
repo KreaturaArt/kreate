@@ -238,7 +238,7 @@ fn meaning_of(story: *const names.Story, meaning: Meaning, label: []const u8) ?n
             const read = &(linking.documents.reads[value.data_file] orelse return null);
             const none = compiler.story_tree.none;
             const has_member = value.member < read.schema.members.len;
-            const has_node = value.node < read.document.nodes.len;
+            const has_node = read.document.has_node(value.node);
             if (value.type >= read.schema.types.len) return null;
             if (!has_member and value.member != none) return null;
             if (!has_node and value.node != @import("kreate_data").document.none) return null;

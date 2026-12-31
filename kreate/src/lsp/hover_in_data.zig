@@ -88,7 +88,8 @@ pub fn write_value(
         try page.writer().print("{s}: {s}", .{ value.name, written });
         try page.end_code();
     }
-    if (value.node != no_node) try write_node(page, &read.document, value.node);
+    const is_written = value.node != no_node and !kreate_data.document.is_absent(value.node);
+    if (is_written) try write_node(page, &read.document, value.node);
 }
 
 fn write_node(page: *Page, document: *const Document, index: u32) Writer.Error!void {

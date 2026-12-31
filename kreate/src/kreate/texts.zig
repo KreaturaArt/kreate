@@ -226,7 +226,7 @@ pub const Texts = struct {
         }
         if (texts.slots_of(at) == null) return null;
         const find_place = compiler.story_node_paths.find_place;
-        const node = find_place(&read.document, at.node, &shipped.document) orelse return null;
+        const node = find_place(&read.document, at.node, shipped) orelse return null;
         return pack.data_text(at.data_file, node);
     }
 

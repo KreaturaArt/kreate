@@ -18,6 +18,23 @@ const Diagnostic = @import("diagnostic.zig").Diagnostic;
 
 pub const none: u32 = std.math.maxInt(u32);
 
+/// The number of a list or map that its struct leaves out, which reads as empty (spec §3.6.4):
+/// this bit, `absent_map_bit` for a map, and the struct's node. `none` is no such number.
+const absent_bit: u32 = 1 << 31;
+const absent_map_bit: u32 = 1 << 30;
+const nodes_max: u32 = absent_map_bit - 1;
+
+/// Whether `index` is the number of a list or map that isn't written.
+pub fn is_absent(index: u32) bool {
+    return index != none and index & absent_bit != 0;
+}
+
+/// The struct that leaves out the list or map of number `index`.
+pub fn absent_parent(index: u32) u32 {
+    assert(is_absent(index));
+    return index & (absent_map_bit - 1);
+}
+
 pub const NodeTag = enum(u8) {
     @"struct",
     map,
@@ -69,8 +86,36 @@ pub const Document = struct {
     pub const root: u32 = 0;
 
     pub fn node(document: *const Document, index: u32) Node {
+        if (is_absent(index)) return document.absent_node(index);
         assert(index < document.nodes.len);
         return document.nodes[index];
+    }
+
+    /// The number of a list or map (`tag`) that the struct of node `parent` leaves out.
+    pub fn absent(document: *const Document, parent: u32, tag: NodeTag) u32 {
+        assert(tag == .array or tag == .map);
+        assert(parent < nodes_max);
+        assert(document.node(parent).tag == .@"struct");
+        const index = absent_bit | parent | if (tag == .map) absent_map_bit else 0;
+        assert(is_absent(index));
+        return index;
+    }
+
+    /// An empty list or map, where the struct that leaves it out starts.
+    fn absent_node(document: *const Document, index: u32) Node {
+        const parent = absent_parent(index);
+        assert(parent < document.nodes.len);
+        const start = document.nodes[parent].start;
+        const is_map = index & absent_map_bit != 0;
+        return .{ .tag = if (is_map) .map else .array, .start = start, .end = start };
+    }
+
+    /// Whether `index` is a node's, or that of a list or map that a struct leaves out.
+    pub fn has_node(document: *const Document, index: u32) bool {
+        if (index == none) return false;
+        const written = if (is_absent(index)) absent_parent(index) else index;
+        if (written >= document.nodes.len) return false;
+        return written == index or document.nodes[written].tag == .@"struct";
     }
 
     /// The bytes of a node's span.
@@ -102,7 +147,7 @@ pub const Document = struct {
 
     /// The field, entry or union that `index` is the one child of, or `none`.
     pub fn holder(document: *const Document, index: u32) u32 {
-        assert(index < document.nodes.len);
+        assert(document.has_node(index));
         for (document.nodes, 0..) |found, position| {
             const holds = switch (found.tag) {
                 .field, .entry, .@"union" => found.first_child == index,
@@ -158,7 +203,8 @@ pub fn parse_within(
     path: []const u8,
     diagnostic: *Diagnostic,
 ) Error!Document {
-    assert(bounds.bytes_max < none and bounds.entries_per_container_max > 0);
+    // Each node takes a byte of the source, so none has the number of one left out.
+    assert(bounds.bytes_max < nodes_max and bounds.entries_per_container_max > 0);
     if (source.len > bounds.bytes_max) {
         diagnostic.set(path, "", 0, "larger than {d} bytes", .{bounds.bytes_max});
         return error.DocumentInvalid;

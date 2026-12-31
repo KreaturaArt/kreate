@@ -38,7 +38,7 @@ test "§13.2.8: a tool file has its schema beside it, and reads against it" {
         .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
     },
         \\story.ziggy: a tool file has its schema beside it: 'story.ziggy-schema'
-        \\cast.ziggy:1:13: missing field 'tones'
+        \\cast.ziggy:1:16: Member has no field 'tone'
         \\
     );
 }

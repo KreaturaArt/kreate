@@ -209,9 +209,12 @@ const Decoder = struct {
             .destination = @ptrCast(result),
             .schema_type = decoder.schema.root_type,
         });
-        var steps: u32 = 0;
+        // A node takes a frame of its own, one in an optional, one as an element or entry, and
+        // one for each field of its struct, written or not.
+        const steps_max = @as(u64, decoder.document.nodes.len) * (3 + comptime fields_max(table));
+        var steps: u64 = 0;
         while (decoder.stack.pop()) |frame| : (steps += 1) {
-            assert(steps <= 2 * decoder.document.nodes.len + 1);
+            assert(steps < steps_max);
             inline for (table, 0..) |Z, id| {
                 if (frame.type_id == id) try step(table, Z, decoder, frame);
             }
@@ -313,6 +316,16 @@ const Decoder = struct {
         return error.DocumentInvalid;
     }
 };
+
+/// The fields of the struct in `table` with the most.
+fn fields_max(comptime table: []const type) u32 {
+    var most: u32 = 0;
+    for (table) |Z| {
+        if (type_table.kind_of(Z) != .@"struct") continue;
+        most = @max(most, @typeInfo(Z).@"struct".field_names.len);
+    }
+    return most;
+}
 
 fn step(
     comptime table: []const type,
@@ -557,8 +570,8 @@ fn decode_enum_entry(
 }
 
 /// The struct's field number `frame.index`: its value from the document, or else its default
-/// or null (the agreement check proved one of them exists where the schema allows leaving it
-/// out). The next field follows in its own frame.
+/// or null (the agreement check proved one of them exists where the schema marks it optional),
+/// or else an empty list. The next field follows in its own frame.
 fn decode_field(
     comptime table: []const type,
     comptime Z: type,
@@ -592,10 +605,38 @@ fn decode_field(
                 });
             } else if (comptime attrs.defaultValue(Field)) |default| {
                 @field(target.*, name) = default;
-            } else if (comptime @typeInfo(Field) == .optional) {
-                @field(target.*, name) = null;
-            } else unreachable;
+            } else {
+                const member = schema.find_member(declaration, name).?;
+                if (schema.types[schema.members[member].type].optional) {
+                    if (comptime @typeInfo(Field) != .optional) unreachable;
+                    @field(target.*, name) = null;
+                } else {
+                    // Any other field is written, the check found.
+                    assert(schema.may_be_left_out(member));
+                    try decode_left_out(Field, decoder, frame.node, name, &@field(target.*, name));
+                }
+            }
         }
+    }
+}
+
+/// A list or map that the struct of node `parent` leaves out: empty.
+fn decode_left_out(
+    comptime Field: type,
+    decoder: *Decoder,
+    parent: u32,
+    name: []const u8,
+    target: *Field,
+) Error!void {
+    const List = if (@typeInfo(Field) == .optional) @typeInfo(Field).optional.child else Field;
+    assert(decoder.document.node(parent).tag == .@"struct");
+    switch (comptime type_table.kind_of(List)) {
+        .slice, .entries => target.* = @as(List, &.{}),
+        // Its map must have every key.
+        .enum_array => return decoder.fail(parent, "missing field '{s}': the Zig enum {s} " ++
+            "has {d} tags: write each once", .{ name, @typeName(List.Key), List.len }),
+        // The agreement check found a list's or a map's type.
+        else => unreachable,
     }
 }
 

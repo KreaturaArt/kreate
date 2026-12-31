@@ -68,7 +68,7 @@ fn add_members(
             .meaning = .{ .value = .{
                 .data_file = holder.data_file,
                 .type = member.type,
-                .node = story_paths.field_value(&read.document, holder.node, name),
+                .node = story_paths.member_value(read, holder.node, index),
                 .member = index,
             } },
         });

@@ -23,7 +23,6 @@ const rows = @import("rows.zig");
 const values = runtime.values;
 const Value = values.Value;
 const Heap = values.Heap;
-const Document = kreate_data.document.Document;
 const Read = compiler.story_data.Read;
 const story_replacement = compiler.story_replacement;
 const Story = story_module.Story;
@@ -142,8 +141,8 @@ pub fn put(story: *Story, next: *const Next, lost: []Lost) Error!Replaced {
     story.starting.replaced = any_replaced(story);
     const moving: Moving = .{
         .data_file = data_file,
-        .from = &before.document,
-        .into = &story.documents[data_file].?.document,
+        .from = &before,
+        .into = &story.documents[data_file].?,
     };
     check_starting_values(story, &moving) catch |failure| {
         story.documents[data_file] = before;
@@ -172,8 +171,8 @@ const Losses = struct {
 /// A data file's document that another takes the place of.
 const Moving = struct {
     data_file: u32,
-    from: *const Document,
-    into: *const Document,
+    from: *const Read,
+    into: *const Read,
 
     /// `value` in the new document: the same path there, or null if it is gone. The schema
     /// stays, so its type does.
@@ -183,8 +182,8 @@ const Moving = struct {
             else => return value,
         };
         if (node.data_file != moving.data_file) return value;
-        node.node = compiler.story_node_paths.find_same(moving.from, node.node, moving.into) orelse
-            return null;
+        const find_same = compiler.story_node_paths.find_same;
+        node.node = find_same(moving.from, node.node, node.type, moving.into) orelse return null;
         return if (value == .data) .{ .data = node } else .{ .plural = node };
     }
 };

@@ -569,7 +569,7 @@ fn name_step(context: *Context, cursor: Cursor, name: []const u8, place: u32) ?C
             return .{
                 .data_file = cursor.data_file,
                 .type = schema.members[member].type,
-                .node = story_paths.field_value(&read.document, cursor.node, name),
+                .node = story_paths.member_value(read, cursor.node, member),
                 .marker = schema.members[member].marker,
                 .name = name,
             };

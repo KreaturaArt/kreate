@@ -518,7 +518,7 @@ fn step(context: *Context, at: Cursor, name: []const u8) ?Cursor {
             return .{
                 .data_file = cursor.data_file,
                 .type = schema.members[member].type,
-                .node = field_value(&read.document, cursor.node, name),
+                .node = member_value(read, cursor.node, member),
                 .marker = schema.members[member].marker,
                 .member = member,
                 .name = name,
@@ -672,6 +672,18 @@ pub fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
         if (std.mem.eql(u8, document.name(child), name)) return document.value(child);
     }
     return no_node;
+}
+
+/// The value of the field `member` of the struct at `node`, or `no_node`. A list or a map that
+/// the struct leaves out has a number too, as an empty one (§3.6.4).
+pub fn member_value(read: *const story_data_read, node: u32, member: u32) u32 {
+    const document = &read.document;
+    const schema = &read.schema;
+    const written = field_value(document, node, schema.member_name(member));
+    if (written != no_node or node == no_node) return written;
+    if (document.node(node).tag != .@"struct" or !schema.may_be_left_out(member)) return no_node;
+    const is_map = schema.types[schema.members[member].type].tag == .map;
+    return document.absent(node, if (is_map) .map else .array);
 }
 
 /// The value of the entry keyed `name` of the map at `node`, or `no_node`.

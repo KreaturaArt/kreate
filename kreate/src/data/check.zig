@@ -1,9 +1,9 @@
 //! A document against its schema: every value against its type, as stock ziggy checks it
-//! (missing and unknown fields, `?T` fields that may be left out, union cases, map keys), then
-//! kreate's rules (spec §3.6.4): an `int` is a 32-bit whole number, `bytes` at most
-//! `limits.text_value_bytes_max` bytes of UTF-8, `kreate: text N` and `plural N` at most N
-//! code points, an `item` an enum literal, and the keys of a `kreate: enum NAME` map
-//! identifiers that aren't keywords.
+//! (missing and unknown fields, union cases, map keys; a `?T` field may be left out, and so
+//! may a list or a map, which then reads as empty), then kreate's rules (spec §3.6.4): an
+//! `int` is a 32-bit whole number, `bytes` at most `limits.text_value_bytes_max` bytes of
+//! UTF-8, `kreate: text N` and `plural N` at most N code points, an `item` an enum literal,
+//! and the keys of a `kreate: enum NAME` map identifiers that aren't keywords.
 //!
 //! The walk keeps an explicit stack of frames: each node with the type it must have, and
 //! whether its next siblings follow with the same rule. `check_finding` also gives what names
@@ -290,7 +290,7 @@ const Checker = struct {
         }
     }
 
-    /// Every field the struct's schema doesn't mark optional is written, and none twice.
+    /// Every field the struct's schema doesn't let it leave out is written, and none twice.
     fn check_fields_present(
         checker: *Checker,
         declaration: u32,
@@ -302,6 +302,7 @@ const Checker = struct {
         const first = schema.declarations[declaration].first_member;
         for (schema.members_of(declaration), first..) |member, member_index| {
             if (schema.types[member.type].optional) continue;
+            if (schema.may_be_left_out(@intCast(member_index))) continue;
             const name = schema.member_name(@intCast(member_index));
             var child = found.first_child;
             const written = while (child != no_node) : (child = nodes[child].next_sibling) {
@@ -548,6 +549,51 @@ test "a valid document checks" {
         \\                .plural = ["adder", "adders"], .ability = .burrow(2), .weight = 3 },
         \\}
     ));
+}
+
+test "a list or a map may be left out, but for a plural's forms and an enum's map" {
+    var reader: TestReader = .{};
+    const schema =
+        \\$ = Deck
+        \\
+        \\struct Deck {
+        \\    /// kreate: enum CardKind
+        \\    cards: {:}int,
+        \\    /// kreate: plural
+        \\    name: []bytes,
+        \\    /// kreate: item CardKind
+        \\    starting: []any,
+        \\    costs: {:}int,
+        \\    size: int,
+        \\}
+    ;
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ ".cards = {}, .name = [], .size = 1", "" },
+        .{ ".cards = {}, .name = []", "missing field 'size'" },
+        .{ ".cards = {}, .size = 1", "missing field 'name'" },
+        .{ ".name = [], .size = 1", "missing field 'cards'" },
+        .{
+            ".cards = {}, .name = [], .size = 1, .costs = null",
+            "null for a type that isn't optional",
+        },
+    };
+    for (cases) |case| {
+        try testing.expectEqualStrings(case[1], try reader.run(schema, case[0]));
+    }
+}
+
+test "a schema that says so has every list written" {
+    var reader: TestReader = .{};
+    var schema = try schema_module.parse("$ = A struct A { list: []int }", .{
+        .declarations = &reader.declarations,
+        .members = &reader.members,
+        .types = &reader.types,
+    }, "test.ziggy-schema", true, &reader.diagnostic);
+    schema.lists_optional = false;
+    const document =
+        try document_module.parse(".{}", &reader.nodes, "test.ziggy", &reader.diagnostic);
+    const failure = check(&document, &schema, "test.ziggy", &reader.diagnostic);
+    try testing.expectError(error.DocumentInvalid, failure);
 }
 
 test "every rule reports its own error" {

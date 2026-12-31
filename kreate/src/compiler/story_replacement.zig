@@ -238,7 +238,8 @@ const Check = struct {
                 if (node.tag != .map or node.child_count < items) continue;
                 const map: u32 = @intCast(at);
                 if (missing_item(tree, enum_declaration, shipped, map) != null) continue;
-                const same = story_node_paths.find_same(shipped, map, document) orelse continue;
+                const same = story_node_paths.find_place(shipped, map, check.read) orelse continue;
+                if (document.node(same).tag != .map) continue;
                 const item = missing_item(tree, enum_declaration, document, same) orelse continue;
                 return check.fail(same, "this map lacks an entry '{s}': it has one for each " ++
                     "item of '{s}' as shipped", .{ item, tree.strings.get(declaration.name) });
@@ -253,9 +254,9 @@ const Check = struct {
         const document = &check.read.document;
         const shipped = &check.shipped.document;
         for (check.read.found.list()) |name| {
-            if (name.kind != .template or !has_place(document, name.node)) continue;
+            if (name.kind != .template or !has_place(check.read, name.node)) continue;
             const field = check.read.schema.member_name(name.member);
-            const same = story_node_paths.find_place(document, name.node, shipped);
+            const same = story_node_paths.find_place(document, name.node, check.shipped);
             var buffers: [2][limits.text_value_bytes_max]u8 = undefined;
             const before = if (same) |node|
                 text_template.text_at(shipped, node, &buffers[0])
@@ -269,8 +270,8 @@ const Check = struct {
             return check.fail(name.node, "'{s}' differs: " ++ rule, .{field});
         }
         for (check.shipped.found.list()) |name| {
-            if (name.kind != .template or !has_place(shipped, name.node)) continue;
-            const same = story_node_paths.find_place(shipped, name.node, document);
+            if (name.kind != .template or !has_place(check.shipped, name.node)) continue;
+            const same = story_node_paths.find_place(shipped, name.node, check.read);
             if (same != null and document.node(same.?).tag != .null) continue;
             var buffer: [limits.text_value_bytes_max]u8 = undefined;
             const text = text_template.text_at(shipped, name.node, &buffer).?;
@@ -282,8 +283,8 @@ const Check = struct {
 
 /// Whether a path leads to `node`: none leads into a union's payload, so no host renders a
 /// text template there.
-fn has_place(document: *const Document, node: u32) bool {
-    return story_node_paths.find_place(document, node, document) != null;
+fn has_place(place: *const Read, node: u32) bool {
+    return story_node_paths.find_place(&place.document, node, place) != null;
 }
 
 /// The first item of the enum that is no key of `document`'s map at `map`, or null.

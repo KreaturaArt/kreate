@@ -218,7 +218,7 @@ pub const Env = struct {
             .into_language => .{ own, printed_read },
             .from_language => .{ printed_read, own },
         };
-        data.node = story_node_paths.find_same(&from.document, data.node, &into.document) orelse
+        data.node = story_node_paths.find_same(from, data.node, data.type, into) orelse
             return error.DataMissing;
         return if (value == .data) .{ .data = data } else .{ .plural = data };
     }
@@ -251,8 +251,10 @@ pub const Env = struct {
                 if (env.has_other_data()) return .{ .value = try env.follow(&path, heap) };
                 // A data file's or an item's path was followed in the shipped document.
                 const end = path.end;
-                assert(end.data_file != none and end.node != no_node);
+                assert(end.data_file != none);
                 const node = end.node;
+                // An optional field that is left out is null.
+                if (node == no_node) return error.DataNull;
                 const value = try env.node_value(end.data_file, end.type, node, end.marker, heap);
                 return .{ .value = value };
             },
@@ -659,7 +661,7 @@ pub const Env = struct {
             .named => {
                 const member = read.schema.find_member(expected.child, name) orelse
                     return error.DataMissing;
-                const node = story_paths.field_value(&read.document, data.node, name);
+                const node = story_paths.member_value(read, data.node, member);
                 if (node == no_node) return error.DataNull;
                 const field = read.schema.members[member];
                 return .{

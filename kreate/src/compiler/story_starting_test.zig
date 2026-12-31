@@ -183,6 +183,46 @@ test "data: fields, entries, items, @field, @count and @plural_of" {
     );
 }
 
+test "a list or a map that a struct leaves out is an empty one" {
+    try expect_values(&.{
+        .{ .path = "deck.ziggy", .bytes = "{ \"wick\": .{}, \"moth\": .{ .costs = [4] } }" },
+        .{ .path = "deck.ziggy-schema", .bytes =
+        \\/// kreate: enum Card
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    costs: []int,
+        \\    names: {:}bytes,
+        \\    /// kreate: item Card
+        \\    eats: []any,
+        \\    maybe: ?[]int,
+        \\}
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\function costs_of(card: .Card) = @count(card.costs)
+        \\function cost(n) = @field(deck.wick.costs, n)
+        \\var a = @count(deck.wick.costs) + @count(@field(deck.wick, "names"))
+        \\var b = costs_of(.wick) + costs_of(.moth)
+        \\var c = .wick.eats
+        \\var d = cost(0)
+        \\var e = @count(deck.wick.maybe)
+        \\var g = deck.wick.maybe
+        \\var f = deck.wick.names
+        \\
+        },
+    },
+        \\a 0
+        \\b 1
+        \\c []
+        \\d error DataMissing
+        \\e error DataNull
+        \\g error DataNull
+        \\f data deck
+        \\
+    );
+}
+
 test "a run-time error a starting value meets is its value here" {
     try expect_values(&.{
         .{ .path = "story.krt", .bytes =
