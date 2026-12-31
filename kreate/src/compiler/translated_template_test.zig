@@ -106,12 +106,20 @@ test "§10.1.10: slots move, any may be used, and a dropped one is told" {
     try expect_same(text, "{summons.name} kommt, {damage} Schaden, {draws}.");
     try expect_same(text, "{damage}: {@plural_of(damage, summons.plural)}");
     try expect_same(text, "{damage} {summons.gone}\n\n{damage}");
-    try expect_text(.{ .text = text, .forms = &.{"Nur {draws}."} },
-        \\Nur {draws}. -damage -summons.name
+    try expect_text(.{ .text = text, .forms = &.{"Nur {damage}."} },
+        \\Nur {damage}. -summons.name
     );
-    try expect_text(.{ .text = "{draws}", .forms = &.{"{@plural(draws): Eine / Viele}"} },
-        \\{@plural(draws): Eine / Viele} -draws
-    );
+}
+
+test "§10.1.10: a number is never dropped" {
+    const text = "Deal {damage} damage.\nBring {summons.name}.";
+    try expect_refused(text, "Nur {draws}.", "refused: '{damage}' isn't in the translation, " ++
+        "and a number can't be left out");
+    try expect_refused("{draws}", "{@plural(draws): Eine / Viele}", "refused: '{draws}' " ++
+        "isn't in the translation, and a number can't be left out");
+    // One form or choice that prints it is enough.
+    try expect_same("{draws}", "{@plural(draws): Eine / {draws}}");
+    try expect_same("{draws}", "{if burns: Alle / {draws}}");
 }
 
 test "§10.1.10: an 'if' may be new, move or go, and marks stay" {
@@ -159,9 +167,9 @@ test "§10.1.10: a plural has the language's forms, each in its line" {
     );
     try expect_text(.{
         .text = text,
-        .forms = &.{ "Eine / keine.", "\\{" },
+        .forms = &.{ "Eine / keine.", "\\{{draws}" },
         .is_plural = true,
-    }, "{@plural(draws): Eine \\/ keine. / \\{} -draws");
+    }, "{@plural(draws): Eine \\/ keine. / \\{{draws}}");
     try expect_text(.{
         .text = text,
         .target = "ja",

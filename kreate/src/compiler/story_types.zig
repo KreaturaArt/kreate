@@ -71,7 +71,7 @@ pub const Type = struct {
         return a.kind == b.kind and a.index == b.index and a.schema_type == b.schema_type;
     }
 
-    fn is_number(the_type: Type) bool {
+    pub fn is_number(the_type: Type) bool {
         return the_type.kind == .whole or the_type.kind == .decimal;
     }
 
@@ -143,25 +143,7 @@ const Context = struct {
     buffers: Buffers,
     reader: Reader,
     stack_count: u32 = 0,
-    values_count: u32 = 0,
-
-    fn push(context: *Context, the_type: Type) void {
-        assert(context.values_count < context.buffers.values.len);
-        context.buffers.values[context.values_count] = the_type;
-        context.values_count += 1;
-    }
-
-    fn pop(context: *Context) Type {
-        // A unit without diagnostics has code that leaves what it takes.
-        assert(context.values_count > 0);
-        context.values_count -= 1;
-        return context.buffers.values[context.values_count];
-    }
-
-    fn drop(context: *Context, count: u32) void {
-        assert(count <= context.values_count);
-        context.values_count -= count;
-    }
+    values: Stack,
 };
 
 /// Each declaration's type, `unknown` but for variables, parameters and functions, in
@@ -188,6 +170,7 @@ pub fn work_out(
         .ends = ends,
         .buffers = .carve(&carver, declarations, code_max_of(imported)),
         .reader = undefined,
+        .values = undefined,
     };
     context.reader = .{
         .imported = imported,
@@ -198,6 +181,7 @@ pub fn work_out(
         .types = context.buffers.types,
     };
     const buffers = context.buffers;
+    context.values = .{ .values = buffers.values };
     @memset(buffers.types, .unknown);
     @memset(buffers.states, .unvisited);
     add_records(imported, tree, buffers.records);
@@ -332,73 +316,103 @@ fn type_of_declaration(context: *Context, declaration: u32) Type {
 
 /// The type the expression code `code` leaves.
 fn type_of_range(context: *Context, unit: *const Unit, unit_index: u32, code: CodeRange) Type {
-    context.values_count = 0;
+    context.values.count = 0;
     const opcodes = unit.tables.code_opcodes[code.start..][0..code.count];
     const operands = unit.tables.code_operands[code.start..][0..code.count];
     for (opcodes, operands) |opcode_byte, operand| {
         step(context, unit, unit_index, @fromBackingInt(@intCast(opcode_byte)), operand);
     }
     // A unit without diagnostics has an expression's code leave one value.
-    if (context.values_count != 1) return .unknown;
-    return context.pop();
+    if (context.values.count != 1) return .unknown;
+    return context.values.pop();
 }
 
 fn step(context: *Context, unit: *const Unit, unit_index: u32, opcode: Opcode, operand: u32) void {
     switch (opcode) {
-        .integer => context.push(.whole),
-        .decimal => context.push(.decimal),
-        .text => context.push(.text),
-        .true, .false => context.push(.truth),
-        .set => {
-            var result: Type = .set(none);
-            for (0..operand) |item| {
-                const item_type = context.pop();
-                result = if (item == 0) item_type else result.join(item_type);
-            }
-            context.push(if (result.kind == .set) result else .unknown);
-        },
-        // A text line: its slots' code is its pieces', worked out as it prints.
-        .message => context.push(.text),
-        .load => context.push(context.reader.load(unit_index, operand)),
-        // A cue, option, area or folder, for the built-in that takes it.
-        .reference => context.push(.unknown),
+        .load => context.values.push(context.reader.load(unit_index, operand)),
         .call => {
-            const reference = unit.references[operand];
-            context.drop(reference.detail);
-            context.push(context.reader.load(unit_index, operand));
+            context.values.drop(unit.references[operand].detail);
+            context.values.push(context.reader.load(unit_index, operand));
         },
-        .builtin => {
-            const call: unit_instructions.BuiltinCall = @bitCast(operand);
-            assert(call.arguments <= context.values_count);
-            const first = context.values_count - call.arguments;
-            const arguments = context.buffers.values[first..context.values_count];
-            const result = type_of_builtin(call.builtin, arguments);
-            context.drop(call.arguments);
-            context.push(result);
-        },
-        .negate => {
-            const value = context.pop();
-            context.push(if (value.is_number()) value else .unknown);
-        },
-        .not => {
-            _ = context.pop();
-            context.push(.truth);
-        },
-        .multiply, .divide, .add, .subtract => {
-            const right = context.pop();
-            const left = context.pop();
-            context.push(type_of_arithmetic(opcode, left, right));
-        },
-        .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => {
-            context.drop(2);
-            context.push(.truth);
-        },
-        // `and`, `or`: the left operand is popped here, and the right one's type left.
-        .jump_if_false_or_pop, .jump_if_true_or_pop => _ = context.pop(),
-        // Rows' instructions stand in no expression.
-        else => unreachable,
+        else => context.values.apply(opcode, operand),
     }
 }
+
+/// The types an expression's code leaves, as it is worked out.
+pub const Stack = struct {
+    values: []Type,
+    count: u32 = 0,
+
+    pub fn push(stack: *Stack, the_type: Type) void {
+        assert(stack.count < stack.values.len);
+        stack.values[stack.count] = the_type;
+        stack.count += 1;
+    }
+
+    pub fn pop(stack: *Stack) Type {
+        // A unit without diagnostics has code that leaves what it takes.
+        assert(stack.count > 0);
+        stack.count -= 1;
+        return stack.values[stack.count];
+    }
+
+    pub fn drop(stack: *Stack, count: u32) void {
+        assert(count <= stack.count);
+        stack.count -= count;
+    }
+
+    /// One instruction, but a `load` or a `call`, whose names the caller looks up.
+    pub fn apply(stack: *Stack, opcode: Opcode, operand: u32) void {
+        switch (opcode) {
+            .integer => stack.push(.whole),
+            .decimal => stack.push(.decimal),
+            .text => stack.push(.text),
+            .true, .false => stack.push(.truth),
+            .set => {
+                var result: Type = .set(none);
+                for (0..operand) |item| {
+                    const item_type = stack.pop();
+                    result = if (item == 0) item_type else result.join(item_type);
+                }
+                stack.push(if (result.kind == .set) result else .unknown);
+            },
+            // A text line: its slots' code is its pieces', worked out as it prints.
+            .message => stack.push(.text),
+            // A cue, option, area or folder, for the built-in that takes it.
+            .reference => stack.push(.unknown),
+            .builtin => {
+                const call: unit_instructions.BuiltinCall = @bitCast(operand);
+                assert(call.arguments <= stack.count);
+                const first = stack.count - call.arguments;
+                const arguments = stack.values[first..stack.count];
+                const result = type_of_builtin(call.builtin, arguments);
+                stack.drop(call.arguments);
+                stack.push(result);
+            },
+            .negate => {
+                const value = stack.pop();
+                stack.push(if (value.is_number()) value else .unknown);
+            },
+            .not => {
+                _ = stack.pop();
+                stack.push(.truth);
+            },
+            .multiply, .divide, .add, .subtract => {
+                const right = stack.pop();
+                const left = stack.pop();
+                stack.push(type_of_arithmetic(opcode, left, right));
+            },
+            .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => {
+                stack.drop(2);
+                stack.push(.truth);
+            },
+            // `and`, `or`: the left operand is popped here, and the right one's type left.
+            .jump_if_false_or_pop, .jump_if_true_or_pop => _ = stack.pop(),
+            // The caller's, and rows' instructions stand in no expression.
+            else => unreachable,
+        }
+    }
+};
 
 /// What the types of values read are worked out from: the link so far, and the types of
 /// variables, parameters and functions worked out yet.

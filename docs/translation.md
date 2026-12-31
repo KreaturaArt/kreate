@@ -241,7 +241,9 @@ msgstr[1] "Fliegt an der Karte im Weg vorbei. Opfere sie, um {draws} Karten zu z
 A CSV file has all of this in its column `about`, and an XLIFF file in a note.
 
 - **What stands in `{ }` is the game's**: a number, a name, a choice. Move it to where your
-  language wants it, and don't translate it. One left out is reported, in case it was forgotten.
+  language wants it, and don't translate it. A translation without one of its numbers is refused.
+  One plural form may do without, if another prints it ("a coin", "{coins} coins"). A name that is
+  left out is only reported, in case it was forgotten.
 - **Choices are yours**: in `{if raining: It pours / It's dry}`, translate both sides of the `/`.
   You may add an `{if}`, or drop one.
 - **Emphasis stays**, its words translated: `{@em: never}` becomes `{@em: nie}`.

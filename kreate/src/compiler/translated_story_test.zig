@@ -100,12 +100,29 @@ test "a value may move, and another may stand for it" {
     });
 }
 
-test "a value that is gone is told, not refused" {
+test "a value that is gone is told, and refused if it is a number" {
     try expect_cases(&cabin, &.{
+        // A parameter without a type, and what a function gives for it, may be anything.
         .{ .text = quiet, .translation = "Still.", .dropped = &.{"name_of(spent)"} },
-        .{ .text = counted, .translation = "{ coins }", .dropped = &.{"coins + 1"} },
+        .{
+            .text = counted,
+            .translation = "{ coins }",
+            .fault = "'{coins + 1}' isn't in the translation, and a number can't be left out",
+        },
         // What stands for it has to read what it reads.
-        .{ .text = random, .translation = "{@random(1, 6)}{1 + 1}", .dropped = &.{"weather"} },
+        .{
+            .text = random,
+            .translation = "{@random(1, 6)}{1 + 1}",
+            .fault = "'{weather}' isn't in the translation, and a number can't be left out",
+        },
+    });
+    // One choice that prints it is enough, as in a form for one.
+    try expect_cases(&cabin, &.{
+        .{
+            .text = counted,
+            .translation = "{@plural(coins): Eine Münze / {coins} Münzen}, morgen {coins + 1}.",
+        },
+        .{ .text = random, .translation = "{if weather > 2: {weather}, }{@random(1, 6)}" },
     });
 }
 

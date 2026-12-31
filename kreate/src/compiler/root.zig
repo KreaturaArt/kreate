@@ -194,6 +194,7 @@ test {
     _ = @import("linked_image_checks.zig");
     _ = @import("linked_image_test.zig");
     _ = @import("linked_image_load_test.zig");
+    _ = @import("linked_types.zig");
     _ = @import("story_starting.zig");
     _ = @import("story_starting_test.zig");
     _ = line_lock;

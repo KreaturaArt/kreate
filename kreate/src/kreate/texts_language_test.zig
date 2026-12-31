@@ -147,12 +147,12 @@ test "an error of the source's text is one in every language, and a translation'
     const arena = arena_state.allocator();
     var fixture: Fixture = try .init_files(arena, &files);
     try fixture.translate("de", &.{
-        .{ "Deal {damage} at {weight}.", &.{"{damage} mit {summons.name}."} },
+        .{ "Deal {damage} at {weight}.", &.{"{damage} mit {summons.name} zu {weight}."} },
         .{ "Peck {summons.name}.", &.{"Pickt."} },
     });
     var texts: Texts = .init(fixture.linked);
     try texts.set_language(try pack_of(&fixture, "de"));
-    // The owl's German prints a slot that its English doesn't, and the hen's doesn't print one.
+    // The owl's German prints a slot that its English doesn't, and the hen's leaves one out.
     try testing.expectEqualStrings(
         \\Deal 2 at 1.5.
         \\SlotNull summons
@@ -160,7 +160,7 @@ test "an error of the source's text is one in every language, and a translation'
         \\
     , try rules_of(arena, &texts, .null));
     try testing.expectEqualStrings(
-        \\2 mit Fox.
+        \\2 mit Fox zu 1,5.
         \\Bring 2 foxes.
         \\Pickt.
         \\

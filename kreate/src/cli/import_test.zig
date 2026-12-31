@@ -8,7 +8,7 @@ const cli = @import("root.zig");
 const Folder = @import("folder_testing.zig").Folder;
 
 const story =
-    \\var coins = 3
+    \\var coins = "three"
     \\area pier
     \\    cue look
     \\        | The tide is out.
@@ -90,6 +90,17 @@ test "kreate import: a translation comes back" {
         \\
     , "");
     try testing.expectEqualStrings(whole, try folder.read("story/l10n/de.po"));
+    // A number can't be left out.
+    const counted = try std.mem.replaceOwned(u8, arena, story, "\"three\"", "3");
+    try folder.write("story/story.krt", counted);
+    try folder.expect_run(&.{ "import", "--check", "story" }, .failed,
+        \\de: 2 texts, 2 translated, 0 fuzzy, 0 not translated
+        \\cs: 2 texts, 0 translated, 0 fuzzy, 2 not translated
+        \\
+    ,
+        \\l10n/de.po:17: 2EMTF: '{coins}' isn't in the translation, and a number can't be left out
+        \\
+    );
 }
 
 test "kreate import: what it refuses changes nothing" {

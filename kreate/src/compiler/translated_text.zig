@@ -63,6 +63,9 @@ pub fn check(
 /// What an item's name or a text of data may not be: a value of a story holds no more.
 pub const too_long = std.fmt.comptimePrint("more than {d} bytes", .{limits.text_value_bytes_max});
 
+/// Of a translation without a number that the text prints, by its code (spec §10.1.6.4).
+pub const number_dropped = "'{{{s}}}' isn't in the translation, and a number can't be left out";
+
 /// Of a translation that gives the forms of a plural.
 pub const no_plural = "the story's text is no plural any more: export the catalog again";
 

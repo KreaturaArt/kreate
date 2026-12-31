@@ -7,14 +7,18 @@
 //!
 //! What a function reads counts as read by whoever calls it. Data and items are free: they
 //! are how a language's own functions find a word's form.
+//!
+//! A value may go, but not a number: it is what the line tells the reader.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const core = @import("core");
 const line_heads = @import("line_heads.zig");
+const linked_types = @import("linked_types.zig");
 const story_linked = @import("story_linked.zig");
 const story_reach = @import("story_reach.zig");
+const translated_text = @import("translated_text.zig");
 const unit_builtins = @import("unit_builtins.zig");
 const unit_instructions = @import("unit_instructions.zig");
 const unit_tables = @import("unit_tables.zig");
@@ -54,7 +58,8 @@ const is_random: [unit_builtins.builtins.len]bool = ids: {
 pub const Found = struct {
     /// The rule it breaks, or null.
     fault: ?[]const u8 = null,
-    /// The values of the line that neither stand in the translation nor are replaced there.
+    /// The values of the line that neither stand in the translation nor are replaced there,
+    /// none of them known to be a number.
     dropped: []const []const u8 = &.{},
 };
 
@@ -96,8 +101,10 @@ pub const Comparison = struct {
     pub fn compare(comparison: *Comparison, pair: *const Pair) Allocator.Error!Found {
         const arena = comparison.arena;
         const message = pair.message;
-        const source = try comparison.reads_of(comparison.source, message, pair.source);
-        const own = try comparison.reads_of(comparison.translated, message, pair.translation);
+        const codes = try comparison.codes_of(comparison.source, message, pair.source);
+        const source = try comparison.reads_of(comparison.source, codes);
+        const own_codes = try comparison.codes_of(comparison.translated, message, pair.translation);
+        const own = try comparison.reads_of(comparison.translated, own_codes);
         const known = try std.mem.concat(arena, Read, source);
         for (pair.translation, own) |*head, reads| {
             for (reads) |read| {
@@ -107,25 +114,33 @@ pub const Comparison = struct {
             }
         }
         var dropped: std.ArrayList([]const u8) = .empty;
-        for (pair.source, source) |*head, reads| {
+        for (pair.source, source, codes) |*head, reads, code| {
             if (!is_value(head) or has_head(pair.translation, head)) continue;
             const is_replaced = for (pair.translation, own) |*other, other_reads| {
                 if (!is_value(other) or has_head(pair.source, other)) continue;
                 if (has_all(other_reads, reads)) break true;
             } else false;
-            if (!is_replaced) try dropped.append(arena, head.code);
+            if (is_replaced) continue;
+            // The function or routine that holds the line, whose parameters it may name.
+            const callable = comparison.source.tables.messages[message].owner.to_int();
+            const the_type = try linked_types.type_of(arena, comparison.source, callable, code);
+            if (the_type.is_number()) {
+                const format = translated_text.number_dropped;
+                return .{ .fault = try std.fmt.allocPrint(arena, format, .{head.code}) };
+            }
+            try dropped.append(arena, head.code);
         }
         return .{ .dropped = dropped.items };
     }
 
-    /// What each of `heads`, those of `message` in `linked`, reads.
-    fn reads_of(
-        comparison: *Comparison,
+    /// The code of each of `heads`, those of `message` in `linked`.
+    fn codes_of(
+        comparison: *const Comparison,
         linked: *const Linked,
         message: u32,
         heads: []const Head,
-    ) Allocator.Error![]const []const Read {
-        const reads = try comparison.arena.alloc([]const Read, heads.len);
+    ) Allocator.Error![]const CodeRange {
+        const codes = try comparison.arena.alloc(CodeRange, heads.len);
         var count: u32 = 0;
         for (pieces_of(linked, message)) |*piece| {
             switch (piece.kind_of()) {
@@ -134,10 +149,21 @@ pub const Comparison = struct {
                 // The story linked.
                 .broken => unreachable,
             }
-            reads[count] = try comparison.walk_code(linked, piece.code);
+            codes[count] = piece.code;
             count += 1;
         }
         assert(count == heads.len);
+        return codes;
+    }
+
+    /// What each of `codes`, of `linked`, reads.
+    fn reads_of(
+        comparison: *Comparison,
+        linked: *const Linked,
+        codes: []const CodeRange,
+    ) Allocator.Error![]const []const Read {
+        const reads = try comparison.arena.alloc([]const Read, codes.len);
+        for (reads, codes) |*read, code| read.* = try comparison.walk_code(linked, code);
         return reads;
     }
 

@@ -167,14 +167,14 @@ test "§10.5: lines, titles, names, tags, items and data print in the pack's lan
 }
 
 /// What a translation could change if it weren't for its text being worked out on copies: it
-/// drops a roll, moves a variation, and a condition reads a text that is translated.
+/// drops the text of a roll, moves a variation, and a condition reads a text that is translated.
 const risky =
     \\var kept = "none"
     \\var last = 0
     \\
     \\function roll(ware: .WareId)
-    \\    if ware.name == "lamp": @random(1, 6)
-    \\    else: 0
+    \\    if ware.name == "lamp": "" + @random(1, 6)
+    \\    else: "none"
     \\end function
     \\function kind(ware: .WareId) = | {if ware.name == "lamp": light / sound}
     \\function named(name)
@@ -184,7 +184,7 @@ const risky =
     \\
     \\area a
     \\cue c again
-    \\    | A roll of {@random(1, 6)} and {@shuffle: red / green / blue / white}.
+    \\    | A roll of {"" + @random(1, 6)} and {@shuffle: red / green / blue / white}.
     \\    | It rolls {roll(.lamp)}, a {kind(.lamp)}, {named(@field(wares.list, .lamp, "name"))}.
     \\    | {if wares.sign == "Spice": A shop / No shop}{@stopping: , open / , still open}.
     \\    kept = "a " + wares.sign + " of " + 0.5
@@ -200,7 +200,7 @@ const risky =
 ;
 const risky_german = [_]Pair{
     .{
-        "A roll of {@random(1, 6)} and {@shuffle: red / green / blue / white}.",
+        "A roll of {\"\" + @random(1, 6)} and {@shuffle: red / green / blue / white}.",
         &.{"Ein Wurf, {@shuffle: rot / grün / blau / weiß}."},
     },
     .{

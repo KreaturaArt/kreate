@@ -29,7 +29,8 @@ pub const Checked = union(enum) {
     text: struct {
         /// The template in the language, its forms in one.
         text: []const u8,
-        /// The values of the source's template that it leaves out, as written there.
+        /// The values of the source's template that it leaves out, as written there, but no
+        /// number: that is a fault.
         dropped: []const []const u8,
     },
     /// The rule it breaks.
@@ -195,7 +196,8 @@ const Checker = struct {
         return text.items;
     }
 
-    /// The source's values that print a slot that no value of the translation prints.
+    /// The source's values that print a slot that no value of the translation prints. A number
+    /// is what the text tells the reader, so it has to be printed.
     fn dropped_of(
         checker: *Checker,
         source: *const Text,
@@ -214,6 +216,10 @@ const Checker = struct {
                 if (std.mem.eql(u8, slot, other)) break true;
             } else false;
             if (is_known) continue;
+            switch (checker.slots.tag_of(checker.slots.find(slot).?)) {
+                .int, .float => return checker.refuse(translated_text.number_dropped, .{head.code}),
+                else => {},
+            }
             try dropped.append(arena, head.code);
             // Told once.
             try printed.append(arena, slot);

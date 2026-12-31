@@ -1945,7 +1945,10 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    3. `{if …}`: translate the choices, move it, drop it, or add one; its condition may read
       anything and changes nothing: it draws no random number and prints no variation that the
       source line doesn't;
-   4. `{expr}`: move it freely; dropping one is reported, not refused; replace it with another
+   4. `{expr}`: move it freely, but keep a number: a value that the story's code shows to be one
+      (§6.3) has to be printed, or replaced, in one form of a plural or one choice of an `{if …}`
+      at least, so a language may still say "a coin" for one. Dropping another value, or one
+      whose type the code doesn't settle, is reported, not refused. Any may be replaced with another
       expression that changes nothing (§4.4.4) and reads only the variables, parameters,
       histories and extern functions the source line reads, itself or through a function it
       calls; data and items are free. `kreate import` checks the replacement. So a German line
@@ -2026,7 +2029,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
     with the entry that holds it as its owner, the rest of the field's doc comment as its note,
     and its struct's slots listed with their types and doc comments (§10.4). A translation is
     template text, held to the forms of §3.6.11 and to the struct: it may move a slot, use any
-    slot of the struct, or drop one, which is reported, not refused, as for `{expr}` (rule 6.4);
+    slot of the struct, or drop one, which is reported, not refused, but for an `int` or `float`
+    slot, which it has to print, as for `{expr}` (rule 6.4);
     it may add, move or drop an `{if}`; it gives the language's plural forms (rule 6.5); and it
     keeps `{@em: …}` and `{@style(…): …}`, their words translated. A slot is dropped when no
     value of the translation prints it, from its entry or from a grammar table: `{summons.name}`
@@ -2166,7 +2170,7 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
       one of the current text;
    3. an entry of a line that is gone is left out, as is what the catalog had of it. One whose
       line the story never had, or a second one of a line, is an error;
-   4. a dropped `{expr}` is told, and taken;
+   4. a dropped `{expr}` is told, and taken, unless it is a number (§10.1.6.4);
    5. the forms of a plural are found by what the file's own `Plural-Forms` says of each number,
       whatever tool wrote it. A file whose header has no form for a category that the language has,
       or names another language, is refused whole, as is one that is no PO file.
@@ -4134,6 +4138,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     (§4.5.8; goals, Departures from Zig). Any parameter may have one, a script's own routine or
     function too, so there is no exception to learn. A value the link doesn't know is checked at
     the call, as its type is.
+79. Decided on 2026-12-31 by the maintainer: a translation can't drop a number, in a text template
+    or in a story line (§10.1.6.4, §10.1.10). A card's text that doesn't say its damage misleads
+    the player in one language alone, and a game that checks its own texts for that sees only the
+    source's. A name may have become a pronoun, so dropping one stays a note.
 
 ---
 
