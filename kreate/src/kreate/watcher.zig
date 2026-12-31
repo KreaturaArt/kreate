@@ -15,16 +15,26 @@
 //! builds, and a build that doesn't use it compiles none of it.
 
 const std = @import("std");
+const builtin = @import("builtin");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 
 const story_walk = compiler.story_walk;
-const Events = @import("watcher_events.zig").Events;
+const Events = if (has_events)
+    @import("watcher_events.zig").Events
+else
+    @import("watcher_no_events.zig").Events;
 const Allocator = std.mem.Allocator;
 const ArenaAllocator = std.heap.ArenaAllocator;
 const File = compiler.story_files.Entry;
 const Listed = story_walk.Listed;
 const Timestamp = std.Io.Timestamp;
+
+/// Whether nightwatch knows the system.
+const has_events = switch (builtin.os.tag) {
+    .linux, .windows, .macos, .freebsd, .netbsd, .openbsd, .dragonfly => true,
+    else => false,
+};
 
 /// What reading the story's folder can fail with; `NotAStory` when no story file is there.
 pub const Error = story_walk.Error;
@@ -78,6 +88,8 @@ pub const Watcher = struct {
     seen: Scan,
     /// When a scan last differed from the one before, while its change is still to be given.
     unsettled_since: ?Timestamp = null,
+    /// Whether `notice` was called since the last scan.
+    is_noticed: bool = false,
     scanned_at: ?Timestamp = null,
 
     /// Watches the story at `path` under `directory`, a folder or a script, and reads its
@@ -141,6 +153,12 @@ pub const Watcher = struct {
         return null;
     }
 
+    /// Says that files may have changed, as a host may know from elsewhere: the next poll that
+    /// is due lists them, as after an event.
+    pub fn notice(watcher: *Watcher) void {
+        watcher.is_noticed = true;
+    }
+
     /// The story after a save, once its files are quiet; null while nothing changed. It never
     /// waits, and may be called every frame: it lists the files twice in the quiet time at
     /// most, and with file events only after one, while a change settles, or once a rescan
@@ -159,6 +177,7 @@ pub const Watcher = struct {
             if (!watcher.is_scan_due(since_scan)) return null;
         }
         watcher.scanned_at = now;
+        watcher.is_noticed = false;
         if (try watcher.scan()) {
             watcher.unsettled_since = now;
             return null;
@@ -209,7 +228,7 @@ pub const Watcher = struct {
         const events = watcher.events orelse return true;
         if (watcher.unsettled_since != null) return true;
         if (watcher.seen.failure != null) return true;
-        if (events.take()) return true;
+        if (watcher.is_noticed or events.take()) return true;
         return since_scan >= watcher.rescan.nanoseconds;
     }
 
@@ -363,4 +382,5 @@ fn compare(arena: Allocator, before: []const File, after: []const File) !Change 
 
 test {
     _ = @import("watcher_events.zig");
+    _ = @import("watcher_no_events.zig");
 }

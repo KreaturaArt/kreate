@@ -18,6 +18,7 @@ test {
     _ = @import("completions_in_schema.zig");
     _ = @import("cursor.zig");
     _ = @import("cursor_in_data.zig");
+    _ = @import("disk_news_test.zig");
     _ = @import("documents.zig");
     _ = @import("fields_in_data.zig");
     _ = @import("formatting.zig");

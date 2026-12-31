@@ -3121,7 +3121,7 @@ error, at compile or link time where it can be known.
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
-| Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; references of one name (none are listed when there are more); workspace symbols per search | 4; 256; 8 MiB; 4 KiB; 256; 65,536; 256 |
+| Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; references of one name (none are listed when there are more); workspace symbols per search; changed files told of at once (with more, every open story is read again) | 4; 256; 8 MiB; 4 KiB; 256; 65,536; 256; 1024 |
 
 ### 13.2 Compile and link errors
 

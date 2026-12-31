@@ -15,6 +15,7 @@ const Budget = @import("budget.zig").Budget;
 const answers = @import("answers.zig");
 const code_actions = @import("code_actions.zig");
 const completions = @import("completions.zig");
+const disk_news = @import("disk_news.zig");
 const documents_module = @import("documents.zig");
 const formatting = @import("formatting.zig");
 const limits = @import("limits.zig");
@@ -68,6 +69,7 @@ const Notification = union(enum) {
     @"textDocument/didOpen": types.TextDocument.DidOpenParams,
     @"textDocument/didChange": types.TextDocument.DidChangeParams,
     @"textDocument/didClose": types.TextDocument.DidCloseParams,
+    @"workspace/didChangeWatchedFiles": types.workspace.did_change_watched_files.Params,
     other: lsp.MethodWithParams,
 };
 
@@ -137,6 +139,8 @@ pub const Server = struct {
     links_count: u64 = 0,
     /// What the editor counts a line's columns in.
     encoding: lsp.offsets.Encoding = .@"utf-16",
+    /// Whether the editor can be asked to tell of files that change on the disk.
+    tells_disk_news: bool = false,
     /// Whether the editor shows Markdown in a hover, and in what it says of a completion item.
     takes_markdown: bool = false,
     takes_markdown_items: bool = false,
@@ -293,7 +297,7 @@ pub const Server = struct {
     }
 
     /// Sends a request, made in what is left of the memory for requests.
-    fn ask(
+    pub fn ask(
         server: *Server,
         comptime method: []const u8,
         comptime Params: type,
@@ -735,6 +739,11 @@ pub const Server = struct {
         if (capabilities.window) |window| {
             server.shows_places = if (window.showDocument) |it| it.support else false;
         }
+        if (capabilities.workspace) |workspace| {
+            if (workspace.didChangeWatchedFiles) |capability| {
+                server.tells_disk_news = capability.dynamicRegistration orelse false;
+            }
+        }
         const text_document = capabilities.textDocument orelse return;
         if (text_document.codeAction) |capability| {
             server.takes_actions = capability.codeActionLiteralSupport != null;
@@ -758,7 +767,8 @@ pub const Server = struct {
         // As the protocol says, nothing but `exit` counts outside the session.
         if (server.phase != .running) return;
         switch (notification.*) {
-            .initialized, .other => {},
+            .initialized => try disk_news.register(server),
+            .other => {},
             .exit => unreachable,
             .@"textDocument/didOpen" => |*params| try server.open(&params.textDocument, now),
             .@"textDocument/didChange" => |*params| try server.change(params, now),
@@ -767,6 +777,9 @@ pub const Server = struct {
                 // The story goes on with the file as it is on the disk.
                 server.stories.mark_changed(&server.documents, slot, now);
                 try server.close(slot);
+            },
+            .@"workspace/didChangeWatchedFiles" => |*params| {
+                disk_news.take(server, params.changes, now);
             },
         }
     }

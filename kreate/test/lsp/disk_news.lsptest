@@ -1,0 +1,77 @@
+# News of the disk from the editor (spec §11.5.3), which is asked to tell them. No story is open,
+# so nothing else looks at the disk.
+file a/b/cards.ziggy
+| {
+|     "moth": .{
+|         .title = "Moth",
+|         .scene = "hall",
+|     },
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{
+  "workspace":{"didChangeWatchedFiles":{"dynamicRegistration":true}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},"completionProvider":{"triggerCharacters":[".",
+  ":","=","@","(","#","\""," ","{"],"resolveProvider":true},"hoverProvider":true,
+  "definitionProvider":true,"referencesProvider":true,"documentSymbolProvider":true,
+  "workspaceSymbolProvider":true,"documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+< {"id":1,"method":"client/registerCapability","params":{"registrations":[{"id":"disk",
+  "method":"workspace/didChangeWatchedFiles",
+  "registerOptions":{"watchers":[{"globPattern":"**/*.{krt,kreate,ziggy,ziggy-schema}"}]}}]}}
+
+> {"id":1,"result":null}
+
+# A document's schema is made, and changes, and is gone.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/a/b/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{\n    \"moth\": .{\n        .title = \"Moth\",\n        .scene = \"hall\",\n    },\n}\n"}}}
+file a/b/cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: int,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+> {"method":"workspace/didChangeWatchedFiles",
+  "params":{"changes":[{"uri":"$root/a/b/cards.ziggy-schema","type":1}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/a/b/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":17},"end":{"line":2,"character":23}},
+  "severity":1,"source":"ziggy","message":"schema: expected int found bytes"}]}}
+file a/b/cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: bytes,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+> {"method":"workspace/didChangeWatchedFiles",
+  "params":{"changes":[{"uri":"$root/a/b/cards.ziggy-schema","type":2}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/a/b/cards.ziggy","version":1,
+  "diagnostics":[]}}
+file a/.ziggy-schema
+| $ = []any
+> {"method":"workspace/didChangeWatchedFiles","params":{"changes":[{"uri":"$root/a/.ziggy-schema",
+  "type":1}]}}
+delete a/b/cards.ziggy-schema
+> {"method":"workspace/didChangeWatchedFiles",
+  "params":{"changes":[{"uri":"$root/a/b/cards.ziggy-schema","type":3}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/a/b/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":5,"character":1}},
+  "severity":1,"source":"ziggy","message":"schema: expected [] found {:}"}]}}
+
+# News of another file change nothing.
+delete a/.ziggy-schema
+> {"method":"workspace/didChangeWatchedFiles",
+  "params":{"changes":[{"uri":"$root/a/c/.ziggy-schema","type":3}]}}
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

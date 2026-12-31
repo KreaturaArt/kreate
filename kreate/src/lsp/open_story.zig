@@ -199,6 +199,11 @@ pub const OpenStory = struct {
         return null;
     }
 
+    /// Says that files of the story may have changed on the disk: they are looked at next.
+    pub fn look_again(story: *OpenStory, now: Timestamp) void {
+        if (story.watcher) |*watcher| watcher.notice() else story.watch_at = now;
+    }
+
     fn watch_files(story: *OpenStory, io: std.Io, now: Timestamp) kreate.WatcherError!void {
         if (story.watcher) |*watcher| {
             if (watcher.poll_at(now)) |change| {

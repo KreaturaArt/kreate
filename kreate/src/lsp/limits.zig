@@ -34,6 +34,9 @@ pub const references_max: u32 = 64 * 1024;
 /// Declarations that a search gives: the best ones.
 pub const symbols_max: u32 = 256;
 
+/// Changed files that the editor may name at once: with more, each open story is looked at.
+pub const watched_files_max: u32 = 1024;
+
 /// What Ziggy's module may take to check a file or to lay it out: far more than for any that a
 /// person writes, but not for every one of 1 MiB.
 pub const ziggy_bytes_max: u32 = 64 * 1024 * 1024;

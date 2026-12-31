@@ -291,6 +291,10 @@ test "with file events, the files are listed only after an event, or once a resc
     try testing.expectEqual(scan_count + 1, desk.watcher.scan_count);
     try testing.expectEqual(null, try desk.poll(100));
     try testing.expectEqual(scan_count + 1, desk.watcher.scan_count);
+    // And so does a host that knows of a change, once.
+    desk.watcher.notice();
+    for (0..2) |_| try testing.expectEqual(null, try desk.poll(100));
+    try testing.expectEqual(scan_count + 2, desk.watcher.scan_count);
 }
 
 test "with file events, a save is given after its event; other files wake nothing" {
