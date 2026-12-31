@@ -71,7 +71,7 @@ pub const Field = struct {
                 .marker = end.marker.start,
                 .node = end.node,
             },
-            .none, .area, .character, .@"enum", .item => null,
+            .none, .area, .character, .@"enum", .item, .range => null,
         };
     }
 };

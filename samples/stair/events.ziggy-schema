@@ -7,8 +7,10 @@ struct Event {
     /// kreate: area
     /// The area the game starts; the linker checks that it exists.
     area: bytes,
+    /// kreate: range 1 9
     /// The flight of the stair it appears on, from 1.
     flight: int,
+    /// kreate: range 1 100
     /// How often it comes up, against the other rooms of its flight.
     weight: int,
 }

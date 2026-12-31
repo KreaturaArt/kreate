@@ -38,7 +38,17 @@ pub const Type = struct {
 pub const DeclarationKind = enum(u8) { @"struct", @"union" };
 
 /// Linked stories hold these by number, so a new one goes last.
-pub const MarkerKind = enum(u8) { none, text, area, character, plural, @"enum", item, template };
+pub const MarkerKind = enum(u8) {
+    none,
+    text,
+    area,
+    character,
+    plural,
+    @"enum",
+    item,
+    template,
+    range,
+};
 
 pub const Marker = struct {
     kind: MarkerKind = .none,
@@ -50,6 +60,8 @@ pub const Marker = struct {
     start: u32 = 0,
     /// `template NAME`: the struct, set by text_template_slots.zig.
     slots: u32 = none,
+    /// `range FIRST LAST`: the whole numbers the field takes.
+    range: core.WholeRange = .any,
 
     /// Where the marker's name stands in `source`, the schema it was read from.
     pub fn name_start(marker: Marker, source: []const u8) u32 {
@@ -621,6 +633,22 @@ test "schema errors carry the place" {
         .{
             "$ = A struct A { /// kraete: text\n n: bytes }",
             "this doc line comes close to a marker: write '/// kreate: KIND'",
+        },
+        .{
+            "$ = A struct A { /// kreate: range 1 9\n n: float }",
+            "'kreate: range' can't stand on this field",
+        },
+        .{
+            "$ = A struct A { /// kreate: range 1 9\n n: []int }",
+            "'kreate: range' can't stand on this field",
+        },
+        .{
+            "$ = A struct A { /// kreate: range 9 1\n n: int }",
+            "a range has its lower number first: '/// kreate: range 1 100'",
+        },
+        .{
+            "$ = A struct A { u: U, union U { /// kreate: range 1 9\n a: int } }",
+            "a marker can't stand on a union's case",
         },
         .{ "$ = A // no\nstruct A { a: int }", "expected 'struct' or 'union'" },
     };

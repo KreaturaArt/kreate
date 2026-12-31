@@ -1,4 +1,4 @@
-sizes: variables 6, areas 8, cues 8, options 14, streams 8, data bytes 2716
+sizes: variables 6, areas 8, cues 8, options 14, streams 8, data bytes 2770
 data files 2
   0 "events" schema types 5, document nodes 33
   1 "relics" schema types 9, document nodes 41
@@ -185,10 +185,10 @@ function kinds 7
   6 truth
 parameter types
   28 set of 53
-  31 whole
-  33 whole
-  35 whole
-  37 whole
+  31 whole from 1 to 999
+  33 whole from 1 to 999
+  35 whole from 1 to 9999
+  37 whole from 1 to 9999
   39 set of 53
   41 set of 61
   43 set of 63

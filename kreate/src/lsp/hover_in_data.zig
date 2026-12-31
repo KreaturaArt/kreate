@@ -186,6 +186,7 @@ pub fn write_marker(page: *Page, schema: *const Schema, marker: Marker) Writer.E
             try writer.writeAll("Text template with the slots of ");
             try page.write_name("{s}", .{marker.name});
         },
+        .range => try writer.print("From {d} to {d}", .{ marker.range.first, marker.range.last }),
     }
     if (marker.limit > 0) try writer.print(", at most {d} code points", .{marker.limit});
     try writer.writeByte('.');

@@ -645,7 +645,7 @@ pub fn no_value(schema: *const Schema, type_index: u32, marker: Marker) ?[]const
         .bytes => switch (marker.kind) {
             .area, .character => return " is a path for the host, not a value",
             .template => return " is a text template, which the host renders, not a value",
-            .none, .text, .plural, .@"enum", .item => {},
+            .none, .text, .plural, .@"enum", .item, .range => {},
         },
         .named => {
             const declaration = schema.declarations[reached.child];

@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 14
+## Format, version 15
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,7 +42,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 14 |
+| 8 | format version | 15 |
 | 12 | endianness word | `0x01020304` |
 | 16 | sections count | 50 |
 | 20 | reserved | 0 |
@@ -70,7 +70,7 @@ the last section's padding.
 | 11 | references: form, names start, names count, scope, detail, position | record | 24 |
 | 12 | reference names | string id | 4 |
 | 13 | targets: one for each reference | target | 4 |
-| 14 | paths: start, steps, data file, type, node, marker kind, limit, name, start | record | 44 |
+| 14 | paths: start, steps, data file, type, node, marker kind, limit, name, start, range | record | 52 |
 | 15 | path steps: each path's names past its start | string id | 4 |
 | 16 | data bytes: each data file's schema and document, then the tag schema | u8 | 1 |
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
@@ -110,10 +110,11 @@ indices (`docs/unit_format.md`).
 - **Paths.** A path starts at a target that isn't a path, and its steps are a range of the
   path steps. Its end is a data file (or `none`), a type of that file's schema, and a node of
   its document, or `0xFFFFFFFF` where only the type is known. Then comes the field's marker:
-  - its kind: none, text, area, character, plural, enum or item;
+  - its kind: none, text, area, character, plural, enum, item, template or range;
   - its limit;
   - its name, a range of the data bytes inside the schema's;
-  - its start, an offset in the schema.
+  - its start, an offset in the schema;
+  - its range, the first and the last whole number (i32) of a field so marked.
 - **Keyed maps.** A keyed map gives an enum declared by a data map the data file and the type
   of its entries.
 - **State order.** Every variable, area, cue, option and variation site once, sorted by its

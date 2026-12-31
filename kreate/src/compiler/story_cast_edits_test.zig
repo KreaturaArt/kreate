@@ -110,9 +110,10 @@ test "an entry has every field its schema asks for, if each has an empty value" 
     const cases = [_]Schema{
         .{
             .fields = "    plate: bytes,\n    height: int,\n    speed: float,\n    " ++
-                "is_shy: bool,\n    lines: {:}int,\n    nick: ?bytes,\n",
+                "is_shy: bool,\n    lines: {:}int,\n    nick: ?bytes,\n" ++
+                "    /// kreate: range 1 9\n    age: int,\n",
             .entry = ".tones = [], .plate = \"\", .height = 0, .speed = 0.0, .is_shy = false, " ++
-                ".lines = {}",
+                ".lines = {}, .age = 1",
         },
         .{ .fields = "    extra: any,\n", .entry = null },
     };

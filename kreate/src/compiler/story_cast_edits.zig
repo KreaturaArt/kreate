@@ -104,9 +104,12 @@ fn write_member(writer: *Writer, schema: *const Schema, path: []const u8) WriteE
     for (schema.members_of(member_type.child), first..) |member, index| {
         const found = schema.types[member.type];
         if (found.optional) continue;
+        var digits: [11]u8 = undefined;
+        const range = member.marker.range;
+        const whole = if (range.contains(0)) 0 else range.first;
         const value = switch (found.tag) {
             .bytes => "\"\"",
-            .int => "0",
+            .int => std.fmt.bufPrint(&digits, "{d}", .{whole}) catch unreachable,
             .float => "0.0",
             .bool => "false",
             .slice => "[]",

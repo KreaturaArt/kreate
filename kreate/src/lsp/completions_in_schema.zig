@@ -49,11 +49,11 @@ pub fn find(place: *const Place) Allocator.Error!?Offer {
                     .{ .label = name, .kind = .Struct, .detail = detail, .rank = .inside };
                 try list.append(place.arena, slots);
             },
-            .none, .text, .plural, .area, .character => return null,
+            .none, .text, .plural, .area, .character, .range => return null,
         }
     } else for (std.enums.values(MarkerKind)) |kind| {
         if (!fits(kind, &subject)) continue;
-        if (kind == .template and !has_document(place)) continue;
+        if ((kind == .template or kind == .range) and !has_document(place)) continue;
         try list.append(place.arena, .{
             .label = @tagName(kind),
             .kind = .Keyword,
@@ -82,6 +82,7 @@ fn words_of(kind: MarkerKind) []const u8 {
         .@"enum" => "items the story knows",
         .item => "an enum's item",
         .template => "text with slots",
+        .range => "the first and the last whole number",
     };
 }
 
@@ -146,6 +147,7 @@ fn fits(kind: MarkerKind, subject: *const Subject) bool {
         .plural => tag == .slice and element == .bytes and !subject.type.is_element_optional,
         .@"enum" => tag == .map,
         .item => tag == .any or (tag == .slice and element == .any),
+        .range => tag == .int,
     };
 }
 
@@ -297,7 +299,8 @@ test "a marker offers what fits below it" {
         .{ root ++ "/// kreate: ¦\n a: []?bytes }", "" },
         .{ root ++ "/// kreate: ¦\n a: any }", "item" },
         .{ root ++ "/// kreate: ¦\n a: []any }", "item" },
-        .{ root ++ "/// kreate: ¦\n a: int }", "" },
+        .{ root ++ "/// kreate: ¦\n a: int }", "range" },
+        .{ root ++ "/// kreate: range ¦\n a: int }", "-" },
         .{ root ++ "/// kreate: ¦\n a: }", "" },
         .{ root ++ "/// kreate: ¦\n union A { b } }", "enum" },
         .{ root ++ "/// kreate: ¦\n struct A { b: int } }", "-" },

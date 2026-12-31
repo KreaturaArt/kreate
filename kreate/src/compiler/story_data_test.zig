@@ -203,7 +203,7 @@ test "§13.2.7: a text template's marker, and a slot, that break a rule" {
     const expected = [_][]const u8{
         "2:5: 'kreate: item' needs an enum's name, and 'kreate: template' a struct's",
         "2:5: a marker is exactly '/// kreate: KIND', with one argument at most, or " ++
-            "'template NAME LIMIT'",
+            "'template NAME LIMIT' or 'range 1 100'",
         "2:5: 'kreate: template' can't stand on this field",
         "2:5: 'Slot' names no struct declared in the root struct or around this field\n" ++
             "card.ziggy-schema:2:5: note: did you mean 'Slots'?",

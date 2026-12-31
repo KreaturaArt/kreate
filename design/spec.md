@@ -492,7 +492,8 @@ an item reads its own entry (rule 2).
    language (`/// kreate: text 16` for a card's banner; §10.1.8); `/// kreate: KIND NAME`
    for `enum` on a map and for `item`, where NAME is an enum's name; or
    `/// kreate: template NAME` and `/// kreate: template NAME LIMIT`, where NAME is a struct of
-   the schema (rule 11). There are seven kinds:
+   the schema (rule 11); or `/// kreate: range 1 100`, with two whole numbers. There are eight
+   kinds:
 
    | Marker | Stands on | Means |
    |---|---|---|
@@ -504,6 +505,12 @@ an item reads its own entry (rule 2).
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
    | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
    | `kreate: template NAME` | a `bytes` or `?bytes` field | a **text template**: text the reader sees, with slots the host fills from the struct `NAME`, translated (rule 11) |
+   | `kreate: range FIRST LAST` | an `int` or `?int` field | a whole number from FIRST to LAST, both among them, `-5` or `100` as a script writes them, the lower one first |
+
+   A document with a number outside its field's range doesn't fit its schema, a replacement
+   (§3.6.9) no more than the shipped one, so the link, `set_data` and a core that decodes the
+   file itself (§11.3.4.2) all refuse it. A range stands only in the schema of a document: an
+   enum schema or a tag schema has no numbers to check.
 
    A marker on any other type, an unknown kind, a limit on a kind other than `text`, `plural`
    and `template`, a NAME on a union or missing on a map, an `item` or a `template`, a payload on a marked
@@ -519,7 +526,7 @@ an item reads its own entry (rule 2).
 
    | Ziggy | kreate |
    |---|---|
-   | `int` | whole number; out of range is an error when the file is read |
+   | `int` | whole number; one that doesn't fit, or outside its field's `range`, is an error when the file is read |
    | `float` | decimal |
    | `bool` | truth value |
    | `bytes` | text, at most 1024 bytes, never translated |
@@ -2576,7 +2583,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    the source's texts. The packs are embedded beside the linked story (§11.4.2); the memory of the
    `Bound` has room for the largest, as one is loaded at a time.
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
-   schema nests them: `int` an `i32`, `float` an `f32`, `?T` an optional, `[]T` a slice, a
+   schema nests them: `int` an `i32`, or with a `kreate: range` the smallest integer that holds
+   it (rule 3), `float` an `f32`, `?T` an optional, `[]T` a slice, a
    map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
    an item its Zig `enum`. An enum's items stand in the story's order, so `@backingInt(item)` is
    the item's place: for a map marked `kreate: enum`, that of its key as written, from 0. A
@@ -3153,7 +3161,8 @@ error, at compile or link time where it can be known.
 6. **Enums:** more than 1024 items; duplicate values or item names in one enum.
 7. **Data (at the link):** a `.ziggy` file without its schema; a stem that isn't an identifier,
    is a keyword, or clashes with a name of its folder; a document that fails its schema; an
-   `int` out of range; a marker on a type it doesn't fit, an unknown marker kind, two markers
+   `int` out of range, or outside its field's `kreate: range` (§3.6.3); a marker on a type it
+   doesn't fit, an unknown marker kind, two markers
    on one declaration, or a doc line close to a marker that isn't one (§3.6.3); a
    `kreate: plural` field whose forms don't match the source language's plural categories; a
    plural text printed, joined or compared other than through `@plural_of`; a `bytes` value
@@ -4120,6 +4129,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 77. Decided on 2026-12-31 by the maintainer: a preview goes on past a row that changes the state,
     over a copy of it. A choice often sets a variable first and calls the game after it, and a
     list that ended there would say little.
+78. Decided on 2026-12-31 by the maintainer: whole numbers may have a range, in data with the
+    marker `kreate: range` (§3.6.3) and in scripts as a part of a parameter's type, `int(1, 999)`
+    (§4.5.8; goals, Departures from Zig). Any parameter may have one, a script's own routine or
+    function too, so there is no exception to learn. A value the link doesn't know is checked at
+    the call, as its type is.
 
 ---
 

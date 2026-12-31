@@ -61,10 +61,10 @@ extern function has_relic(relic: .RelicId) = false
 extern function won_fight = true
 
 // What the story tells the game.
-extern routine lose_hp(amount: int)
-extern routine heal(amount: int)
-extern routine pay_gold(amount: int)
-extern routine gain_gold(amount: int)
+extern routine lose_hp(amount: int(1, 999))
+extern routine heal(amount: int(1, 999))
+extern routine pay_gold(amount: int(1, 9999))
+extern routine gain_gold(amount: int(1, 9999))
 extern routine give_relic(relic: .RelicId)
 
 // The game plays a fight, or shows its own picker, and resumes the story after.

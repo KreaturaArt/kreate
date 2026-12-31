@@ -205,7 +205,7 @@ test "a broken marker is mended a word at a time" {
 test "a marker without a close kind, or with two close structs, has no suggestion" {
     const cases = [_][2][]const u8{
         .{ "number", "unknown marker kind: the kinds are text, area, character, plural, enum, " ++
-            "item and template" },
+            "item, template and range" },
         .{ "template Sloty", "'Sloty' names no struct declared in the root struct or around " ++
             "this field" },
     };

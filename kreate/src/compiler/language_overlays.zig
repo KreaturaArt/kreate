@@ -60,7 +60,7 @@ pub fn has_texts(schema: *const Schema) bool {
 fn is_text(kind: kreate_data.schema.MarkerKind) bool {
     return switch (kind) {
         .text, .plural, .template => true,
-        .none, .area, .character, .@"enum", .item => false,
+        .none, .area, .character, .@"enum", .item, .range => false,
     };
 }
 

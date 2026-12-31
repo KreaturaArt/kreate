@@ -38,6 +38,10 @@ const prices_schema =
     \\    ferry: ?Ferry,
     \\    /// kreate: area
     \\    first: ?bytes,
+    \\    /// kreate: range 1 100
+    \\    chance: int,
+    \\    /// kreate: range -1 1000
+    \\    offset: ?int,
     \\    /// kreate: area
     \\    weights: {:}[]bytes,
     \\
@@ -70,6 +74,7 @@ const prices_document =
     \\    .spices = { "pepper": .{ .name = "Pepper", .weights = {} } },
     \\    .ferry = null,
     \\    .first = "fair.opening",
+    \\    .chance = 5,
     \\    .weights = { "fed": ["x"] },
     \\}
     \\
@@ -199,6 +204,8 @@ const expected =
     \\            spices: std.EnumArray(story.Spice, story.data.@"fair.prices".Prices.Spice),
     \\            ferry: ?story.data.@"fair.prices".Prices.Ferry,
     \\            first: ?story.Area,
+    \\            chance: u8,
+    \\            offset: ?i16,
     \\            weights: []const kreate.bindings.KeyedEntry(story.Area, []const []const u8),
     \\
     \\            pub const Spice = struct {

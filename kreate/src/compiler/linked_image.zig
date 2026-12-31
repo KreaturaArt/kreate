@@ -55,7 +55,8 @@ pub const magic = "KREATEST";
 /// or `text`. 10: the tag schema.
 /// 11: the languages. 12: a message's owner (unit format 22).
 /// 13: the line IDs. 14: a parameter's range (unit format 23).
-pub const format_version: u32 = 14;
+/// 15: a marker's range.
+pub const format_version: u32 = 15;
 pub const section_alignment = image_layout.section_alignment;
 
 /// `load`'s faults, in the order it checks: the image's form, then each section's records,
@@ -166,6 +167,7 @@ pub const ImagePath = extern struct {
     marker_limit: u32,
     marker_name: Range,
     marker_start: u32,
+    marker_range: core.WholeRange,
 
     /// `path`, whose marker's name is a slice of `data_bytes`.
     pub fn of(path: *const Path, data_bytes: []const u8) ImagePath {
@@ -181,6 +183,7 @@ pub const ImagePath = extern struct {
             .marker_limit = marker.limit,
             .marker_name = range_in(data_bytes, marker.name),
             .marker_start = marker.start,
+            .marker_range = marker.range,
         };
     }
 
@@ -199,6 +202,7 @@ pub const ImagePath = extern struct {
                     .limit = record.marker_limit,
                     .name = data_bytes[record.marker_name.start..][0..record.marker_name.count],
                     .start = record.marker_start,
+                    .range = record.marker_range,
                 },
             },
         };
@@ -304,10 +308,11 @@ const record_layouts = .{
         .{ "read", 16 }, .{ "schema_bytes", 20 }, .{ "document_bytes", 28 },
     } },
     .{ ImageSlot, 16, .{ .{ "namespace", 0 }, .{ "name", 4 }, .{ "kind", 8 }, .{ "index", 12 } } },
-    .{ ImagePath, 44, .{
+    .{ ImagePath, 52, .{
         .{ "start", 0 },         .{ "steps", 4 },        .{ "data_file", 12 },
         .{ "type", 16 },         .{ "node", 20 },        .{ "marker_kind", 24 },
         .{ "marker_limit", 28 }, .{ "marker_name", 32 }, .{ "marker_start", 40 },
+        .{ "marker_range", 44 },
     } },
     .{ story_linked.LinkedUnit, 20, .{
         .{ "file", 0 },

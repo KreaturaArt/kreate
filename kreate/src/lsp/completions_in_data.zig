@@ -45,7 +45,7 @@ pub fn find(place: *const Place) Allocator.Error!?Offer {
             if (!is_text) return null;
             return completions_in_template.find_in_text(place, &cursor, file);
         },
-        .none, .text, .plural, .@"enum" => return null,
+        .none, .text, .plural, .@"enum", .range => return null,
     }
 }
 

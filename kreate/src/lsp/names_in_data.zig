@@ -309,7 +309,7 @@ fn find_in_marker(story: *const Story, file: u32, offset: u32) ?Name {
     const meaning: Meaning = switch (marker.kind) {
         .@"enum", .item => .{ .declaration = item_named(story, marker.name) orelse return null },
         .template => .{ .data_type = slots_of(story, file, start) orelse return null },
-        .none, .text, .plural, .area, .character => unreachable,
+        .none, .text, .plural, .area, .character, .range => unreachable,
     };
     return .{ .span = span, .meaning = meaning };
 }

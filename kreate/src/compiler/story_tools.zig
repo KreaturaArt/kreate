@@ -590,7 +590,9 @@ fn compare_named(
 }
 
 fn same_marker(a: Marker, b: Marker) bool {
-    return a.kind == b.kind and a.limit == b.limit and std.mem.eql(u8, a.name, b.name);
+    const same_range = a.range.first == b.range.first and a.range.last == b.range.last;
+    if (a.kind != b.kind or a.limit != b.limit or !same_range) return false;
+    return std.mem.eql(u8, a.name, b.name);
 }
 
 /// `kreate's template has the root '{:}Member', marked 'kreate: character'`.
@@ -701,5 +703,9 @@ fn write_marker(writer: *std.Io.Writer, marker: Marker) void {
     writer.print("marked 'kreate: {t}", .{marker.kind}) catch unreachable;
     if (marker.limit > 0) writer.print(" {d}", .{marker.limit}) catch unreachable;
     if (marker.name.len > 0) writer.print(" {s}", .{marker.name}) catch unreachable;
+    const range = marker.range;
+    if (marker.kind == .range) {
+        writer.print(" {d} {d}", .{ range.first, range.last }) catch unreachable;
+    }
     writer.writeAll("'") catch unreachable;
 }

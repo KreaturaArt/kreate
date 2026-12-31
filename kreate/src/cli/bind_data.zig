@@ -251,7 +251,8 @@ fn write_type(writer: *Writer, file: File, type_index: u32, marker: Marker) Writ
                 "story.Area"
             else
                 "[]const u8"),
-            .int => try writer.writeAll("i32"),
+            // Its range is its own, as only an int's marker is one.
+            .int => try writer.writeAll(@tagName(marker.range.word())),
             .float => try writer.writeAll("f32"),
             .bool => try writer.writeAll("bool"),
             .any => try writer.print("story.{f}", .{fmtId(marker.name)}),

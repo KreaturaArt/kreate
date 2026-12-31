@@ -1,11 +1,12 @@
 //! kreate's markers (spec §3.6.3): a doc comment's first line, exactly `/// kreate: KIND`,
 //! `/// kreate: text N` or `plural N`, `/// kreate: enum NAME` or `item NAME`, or
-//! `/// kreate: template NAME` or `template NAME N`. `read_line` reads one line; `check` checks
-//! where each marker stands once names are resolved.
+//! `/// kreate: template NAME` or `template NAME N`, or `/// kreate: range N N`. `read_line`
+//! reads one line; `check` checks where each marker stands once names are resolved.
 
 const std = @import("std");
 const assert = std.debug.assert;
-const nearest_module = @import("core").nearest;
+const core = @import("core");
+const nearest_module = core.nearest;
 const schema_module = @import("schema.zig");
 const Schema = schema_module.Schema;
 const Marker = schema_module.Marker;
@@ -17,19 +18,23 @@ pub const LineError = error{
     Malformed,
     ArgumentNotTaken,
     NameMissing,
+    RangeMissing,
+    RangeEmpty,
     NearMiss,
 };
 
 pub fn message(err: LineError) []const u8 {
     return switch (err) {
         error.UnknownKind => "unknown marker kind: the kinds are text, area, character, " ++
-            "plural, enum, item and template",
+            "plural, enum, item, template and range",
         error.Malformed => "a marker is exactly '/// kreate: KIND', with one argument at most, " ++
-            "or 'template NAME LIMIT'",
+            "or 'template NAME LIMIT' or 'range 1 100'",
         error.ArgumentNotTaken => "only text, plural and template take a limit, and enum, item " ++
             "and template a name",
         error.NameMissing => "'kreate: item' needs an enum's name, and 'kreate: template' a " ++
             "struct's",
+        error.RangeMissing => "'kreate: range' needs two whole numbers: 'kreate: range 1 100'",
+        error.RangeEmpty => "a range has its lower number first: '/// kreate: range 1 100'",
         error.NearMiss => "this doc line comes close to a marker: write '/// kreate: KIND'",
     };
 }
@@ -56,7 +61,7 @@ pub fn read_line(line: []const u8, offset: u32) LineError!?Marker {
         if (word.len == 0) return error.Malformed;
     }
     const kind = std.meta.stringToEnum(MarkerKind, kind_word) orelse return error.UnknownKind;
-    if (limit_word != null and kind != .template) return error.Malformed;
+    if (limit_word != null and kind != .template and kind != .range) return error.Malformed;
     if (kind == .none) return error.UnknownKind;
     var marker: Marker = .{ .kind = kind, .start = offset };
     switch (kind) {
@@ -73,6 +78,10 @@ pub fn read_line(line: []const u8, offset: u32) LineError!?Marker {
             marker.name = word;
         } else if (kind == .item) return error.NameMissing,
         .area, .character => if (argument != null) return error.ArgumentNotTaken,
+        .range => marker.range = try read_range(
+            argument orelse return error.RangeMissing,
+            limit_word orelse return error.RangeMissing,
+        ),
         .none => unreachable,
     }
     return marker;
@@ -81,6 +90,21 @@ pub fn read_line(line: []const u8, offset: u32) LineError!?Marker {
 fn read_limit(word: []const u8) LineError!u32 {
     const limit = std.fmt.parseInt(u32, word, 10) catch return error.Malformed;
     return if (limit == 0) error.Malformed else limit;
+}
+
+/// Two whole numbers as a script writes them, `-5` or `100`, the lower one first.
+fn read_range(first: []const u8, last: []const u8) LineError!core.WholeRange {
+    var ends: [2]i32 = undefined;
+    for ([_][]const u8{ first, last }, &ends) |word, *end| {
+        const digits = if (std.mem.startsWith(u8, word, "-")) word[1..] else word;
+        if (digits.len == 0) return error.Malformed;
+        for (digits) |byte| {
+            if (!std.ascii.isDigit(byte)) return error.Malformed;
+        }
+        end.* = std.fmt.parseInt(i32, word, 10) catch return error.Malformed;
+    }
+    const range: core.WholeRange = .{ .first = ends[0], .last = ends[1] };
+    return if (range.is_valid()) range else error.RangeEmpty;
 }
 
 /// A first word close to `kreate` without being a marker: `kraete:`, `kreate text`.
@@ -198,6 +222,13 @@ const Checker = struct {
             if (kind == .@"struct" and member.marker.kind != .none) {
                 try checker.check_on_type(member.marker, member.type, "this field");
             }
+            if (member.marker.kind == .range and !has_document) {
+                return checker.fail(
+                    member.marker.start,
+                    "a range is checked in a document, and this schema has none",
+                    .{},
+                );
+            }
             if (!is_enum or member.type == schema_module.none) continue;
             if (has_document) {
                 return checker.fail(
@@ -236,6 +267,7 @@ const Checker = struct {
             .plural => found.tag == .slice and element.tag == .bytes and !element.optional,
             .@"enum" => found.tag == .map and marker.name.len > 0,
             .item => found.tag == .any or (found.tag == .slice and element.tag == .any),
+            .range => found.tag == .int,
             .none => unreachable,
         };
         if (!fits) {
@@ -274,6 +306,17 @@ test "read_line reads markers and refuses broken ones" {
         const line = try std.fmt.bufPrint(&buffer, "/// kreate: template {s}", .{bad});
         try std.testing.expectError(error.Malformed, read_line(line, 0));
     }
+    const range = (try read_line("/// kreate: range -5 100", 0)).?;
+    try std.testing.expectEqual(MarkerKind.range, range.kind);
+    try std.testing.expectEqual(core.WholeRange{ .first = -5, .last = 100 }, range.range);
+    for ([_][]const u8{ "1 x", "1.5 2", "1 0x9", "+1 2", "1 2 3", "1 2147483648", "- 5" }) |bad| {
+        var buffer: [64]u8 = undefined;
+        const line = try std.fmt.bufPrint(&buffer, "/// kreate: range {s}", .{bad});
+        try std.testing.expectError(error.Malformed, read_line(line, 0));
+    }
+    try std.testing.expectError(error.RangeMissing, read_line("/// kreate: range", 0));
+    try std.testing.expectError(error.RangeMissing, read_line("/// kreate: range 5", 0));
+    try std.testing.expectError(error.RangeEmpty, read_line("/// kreate: range 5 4", 0));
     try std.testing.expectError(error.UnknownKind, read_line("/// kreate: tempalte T", 0));
     try std.testing.expectError(error.Malformed, read_line("/// kreate: item A 3", 0));
     try std.testing.expectEqual(@as(?Marker, null), try read_line("/// The name on the card.", 0));

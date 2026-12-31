@@ -179,7 +179,7 @@ const Checker = struct {
         }
         switch (expected.tag) {
             .bytes => try checker.check_bytes(frame),
-            .int => try checker.check_int(frame.node),
+            .int => try checker.check_int(frame),
             .float => if (found.tag != .float and found.tag != .integer) {
                 return checker.mismatch(found, "a float");
             },
@@ -425,7 +425,8 @@ const Checker = struct {
         }
     }
 
-    fn check_int(checker: *Checker, index: u32) error{DocumentInvalid}!void {
+    fn check_int(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const index = frame.node;
         const found = checker.document.node(index);
         if (found.tag != .integer) return checker.mismatch(found, "an int");
         const value = values.parse_integer(checker.document.text(index));
@@ -436,6 +437,11 @@ const Checker = struct {
         if (!fits) {
             return checker.fail(found, "out of range for a whole number (32-bit signed)", .{});
         }
+        const range = frame.marker.range;
+        if (range.contains(@intCast(value.?))) return;
+        return checker.fail(found, "{d} is not from {d} to {d}", .{
+            value.?, range.first, range.last,
+        });
     }
 
     fn mismatch(
@@ -549,6 +555,35 @@ test "a valid document checks" {
         \\                .plural = ["adder", "adders"], .ability = .burrow(2), .weight = 3 },
         \\}
     ));
+}
+
+test "§3.6.3: a whole number of a field with a range is in it" {
+    var reader: TestReader = .{};
+    const schema =
+        \\$ = {:}Event
+        \\
+        \\struct Event {
+        \\    /// kreate: range 1 100
+        \\    weight: int,
+        \\    /// kreate: range -5 -1
+        \\    loss: ?int,
+        \\}
+    ;
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ ".weight = 1, .loss = -5", "" },
+        .{ ".weight = 100, .loss = null", "" },
+        .{ ".weight = 0x64", "" },
+        .{ ".weight = 0", "0 is not from 1 to 100" },
+        .{ ".weight = 101", "101 is not from 1 to 100" },
+        .{ ".weight = -2", "-2 is not from 1 to 100" },
+        .{ ".weight = 5, .loss = 0", "0 is not from -5 to -1" },
+        .{ ".weight = 1.5", "expected an int, found a float" },
+    };
+    for (cases) |case| {
+        var buffer: [128]u8 = undefined;
+        const source = try std.fmt.bufPrint(&buffer, "{{ \"pit\": .{{ {s} }} }}", .{case[0]});
+        try testing.expectEqualStrings(case[1], try reader.run(schema, source));
+    }
 }
 
 test "a list or a map may be left out, but for a plural's forms and an enum's map" {

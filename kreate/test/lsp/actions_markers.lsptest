@@ -49,7 +49,7 @@ wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/card.ziggy-schema","version":2,
   "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
   "severity":1,"code":"data","source":"kreate",
-  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item and template; did you mean 'text'?"}]}}
+  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item, template and range; did you mean 'text'?"}]}}
 > {"id":3,"method":"textDocument/codeAction",
   "params":{"textDocument":{"uri":"$root/card.ziggy-schema"},"range":{"start":{"line":4,
   "character":8},"end":{"line":4,"character":8}},"context":{"diagnostics":[]}}}
@@ -60,7 +60,7 @@ wait 150
 < {"id":4,"result":[{"title":"Change 'txet' to 'text'","kind":"quickfix",
   "diagnostics":[{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":23}},
   "severity":1,"code":"data","source":"kreate",
-  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item and template; did you mean 'text'?"}],
+  "message":"unknown marker kind: the kinds are text, area, character, plural, enum, item, template and range; did you mean 'text'?"}],
   "isPreferred":true,"edit":{"changes":{"$root/card.ziggy-schema":[{"range":{"start":{"line":3,
   "character":16},"end":{"line":3,"character":20}},"newText":"text"}]}}}]}
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/card.ziggy-schema",

@@ -404,6 +404,7 @@ pub fn path_fits(path: *const ImagePath, path_steps: u32, data_bytes: u32) bool 
     if (start.kind == .path) return false;
     if (!path.steps.fits(path_steps)) return false;
     if (std.enums.fromInt(kreate_data.schema.MarkerKind, path.marker_kind) == null) return false;
+    if (!path.marker_range.is_valid()) return false;
     const name = path.marker_name;
     return if (name.count == 0) name.start == 0 else name.fits(data_bytes);
 }
@@ -489,7 +490,8 @@ fn check_path_end(linked: *const Linked, end: story_paths.PathEnd) Fault!void {
     const marker = end.marker;
     if (end.data_file == none) {
         const bare = end.type == none and end.node == no_node and marker.kind == .none and
-            marker.limit == 0 and marker.name.len == 0 and marker.start == 0;
+            marker.limit == 0 and marker.name.len == 0 and marker.start == 0 and
+            marker.range.is_any();
         if (!bare) return error.InvalidPath;
         return;
     }
