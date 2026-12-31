@@ -16,7 +16,7 @@ config/features=PackedStringArray("4.7")
 
 [autoload]
 
-Kreate="*res://addons/kreate/kreate.tscn"
+Kreate="*res://addons/kreate/kreate.gd"
 
 [kreate]
 

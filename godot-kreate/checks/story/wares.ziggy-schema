@@ -1,14 +1,18 @@
-$ = Wares
-
 /// What the stall sells.
-struct Wares {
-    rope: Ware,
+$ = {:}Ware
 
-    struct Ware {
-        /// kreate: text
-        name: bytes,
-        /// kreate: plural
-        plural: []bytes,
-        price: int,
+struct Ware {
+    /// kreate: text
+    name: bytes,
+    /// kreate: plural
+    plural: []bytes,
+    price: int,
+    /// kreate: template WareText
+    label: bytes,
+
+    struct WareText {
+        count: int,
+        note: ?bytes,
+        rare: bool,
     }
 }

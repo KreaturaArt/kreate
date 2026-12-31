@@ -95,6 +95,16 @@ pub fn bytes_of(string: String, buffer: *[text_bytes_max]u8) ?[]const u8 {
     return buffer[0..text.len];
 }
 
+/// An array of its own that holds `bytes`.
+pub fn bytes_from(bytes: []const u8) PackedByteArray {
+    var array: PackedByteArray = .init();
+    if (bytes.len == 0) return array;
+    assert(array.resize(@intCast(bytes.len)) == 0);
+    const first: [*]u8 = @ptrCast(array.index(0));
+    @memcpy(first[0..bytes.len], bytes);
+    return array;
+}
+
 /// The bytes that `bytes` holds, until it changes.
 pub fn slice_of(bytes: *const PackedByteArray) []const u8 {
     const size: usize = @intCast(bytes.size());

@@ -2870,19 +2870,19 @@ the scene still holds only groups.
 
 ### 12.4 The director
 
-The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
-`talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
-`would_play`, `pick`, `resume`, `stop`, `is_running`, `get_value`, `get_items`, `plural_of`,
-`render` (§11.1.11, slots as a `Dictionary`), `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `save_state`,
-`load_state`, and
-binds extern routines with `bind_routine(path)` and extern functions with
-`bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses arrive as
-`host_call`. It
-emits the signals `run_started`, `line`, `bark`, `options`,
-`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with
-`waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The level is
-the loaded scene's name (§8.9): its file's, or its root node's for a scene without a file. An optional `KreateDialogBox` shows lines, bubbles, portraits and
-menus; a game may use its own.
+The autoload `Kreate`, the script `addons/kreate/kreate.gd`, holds the runtime and all story
+state, so state spans scenes. It offers `talk`, `use`, `happen` (each with settings, a sending
+node and `drop_if_busy`), `start`, `would_play`, `pick`, `resume`, `stop`, `is_running`,
+`get_value`, `get_items`, `plural_of`, `render` (§11.1.11, slots as a `Dictionary`),
+`set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `seed`, `save_state`,
+`load_state`, `get_dropped`, and binds extern routines with `bind_routine(path)` and extern
+functions with `bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses
+arrive as `host_call`. It emits the signals `run_started`, `line`, `bark`, `options`,
+`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call`
+with `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The
+level is the loaded scene's name (§8.9): its file's, or its root node's for a scene without a
+file. An optional `KreateDialogBox` shows lines, bubbles, portraits and menus; a game may use
+its own.
 
 1. **The objects.** `line` and `bark` hand over a `KreateLine`: `speaker` (the node, or null),
    `character` (its path), `character_name`, `tone`, `text`, `line_id`, `take` (§10.4), `language`,
@@ -2904,6 +2904,15 @@ menus; a game may use its own.
    it, so the next line reads what the handler sets; an event it sends, and `stop`, wait for the
    end of the step, and the event's answer is `QUEUED`. The `host_call` of a waiting routine comes
    after the step, so its handler may call `resume` at once.
+5. **Saves.** `save_state` gives a `PackedByteArray`, and `load_state` says whether it was a save.
+   The game hears a load as the end of the run that was active and the start of the loaded one,
+   then its menu or the `host_call` it waits on; signals of the state before that nobody heard yet
+   go. The director sets the level again. What a load, `set_data` or `clear_data` dropped (§8.11.5,
+   §3.6.9) is a warning, and `get_dropped()` names it. The streams (§8.13) are seeded at random when
+   the game starts; `seed(n)` seeds them alike.
+6. **Data and texts.** `set_data(path, text)` takes the document's text and `translate_data(path,
+   packs)` an array of the packs' bytes. `render(path, slots)` gives a `KreateLine` with `text`,
+   `spans` and `language`, or null and an error.
 
 ### 12.5 The editor
 

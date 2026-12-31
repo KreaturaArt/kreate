@@ -15,8 +15,11 @@ const kreate = @import("kreate");
 const actors_module = @import("actors.zig");
 const bindings_module = @import("bindings.zig");
 const events = @import("events.zig");
+const data_files_module = @import("data_files.zig");
 const members = @import("members.zig");
+const rendering = @import("rendering.zig");
 const reports = @import("reports.zig");
+const saving = @import("saving.zig");
 const settings_module = @import("settings.zig");
 const state_calls = @import("state_calls.zig");
 const variants = @import("variants.zig");
@@ -35,6 +38,7 @@ const Heap = kreate.Heap;
 const Node = godot.class.Node;
 const Object = godot.class.Object;
 const Output = kreate.output.Output;
+const PackedStringArray = godot.builtin.PackedStringArray;
 const Registry = godot.extension.Registry;
 const String = godot.builtin.String;
 const StringName = godot.builtin.StringName;
@@ -63,6 +67,9 @@ pub const KreateDirector = struct {
     /// The scene whose level the story was told of.
     scene_id: ?u64 = null,
     bindings: bindings_module.Bindings = .{},
+    data_files: data_files_module.DataFiles = .{},
+    /// What the last load or replaced data file dropped, each by its path.
+    dropped: PackedStringArray,
     /// A bound function works out its value: it may read the story, not change it.
     asking: bool = false,
     /// The lines of the step that plays that the game was or will be told of.
@@ -95,6 +102,7 @@ pub const KreateDirector = struct {
         members.add_method(class, KreateDirector, "is_running", .{});
         register_events(class);
         register_values(class);
+        register_state(class);
         const Area = struct { area: String };
         const Line = struct { line: *KreateLine };
         const Menu = struct { options: Array };
@@ -128,6 +136,34 @@ pub const KreateDirector = struct {
         members.add_method(class, KreateDirector, "unbind", .{ .names = &.{"path"} });
     }
 
+    fn register_state(class: anytype) void {
+        members.add_method(class, KreateDirector, "save_state", .{});
+        members.add_method(class, KreateDirector, "load_state", .{ .names = &.{"bytes"} });
+        members.add_method(class, KreateDirector, "reset", .{ .names = &.{"paths"} });
+        members.add_method(class, KreateDirector, "seed", .{ .names = &.{"value"} });
+        members.add_method(class, KreateDirector, "get_dropped", .{});
+        members.add_method(class, KreateDirector, "set_data", .{
+            .names = &.{ "path", "text" },
+        });
+        members.add_method(class, KreateDirector, "translate_data", .{
+            .names = &.{ "path", "packs" },
+        });
+        members.add_method(class, KreateDirector, "clear_data", .{ .names = &.{"path"} });
+        members.add_method(class, KreateDirector, "render", .{
+            .names = &.{ "path", "slots" },
+            .optional = 1,
+        });
+    }
+
+    pub const save_state = saving.save_state;
+    pub const load_state = saving.load_state;
+    pub const reset = saving.reset;
+    pub const seed = saving.seed;
+    pub const get_dropped = saving.get_dropped;
+    pub const set_data = data_files_module.set_data;
+    pub const translate_data = data_files_module.translate_data;
+    pub const clear_data = data_files_module.clear_data;
+    pub const render = rendering.render;
     pub const get_value = state_calls.get_value;
     pub const get_items = state_calls.get_items;
     pub const set_value = state_calls.set_value;
@@ -180,7 +216,12 @@ pub const KreateDirector = struct {
     // lint: allow recursion: it calls the allocator's.
     pub fn create(allocator: *Allocator) !*KreateDirector {
         const director = try allocator.create(KreateDirector);
-        director.* = .{ .base = .init(), .allocator = allocator.*, .rules = .init() };
+        director.* = .{
+            .base = .init(),
+            .allocator = allocator.*,
+            .rules = .init(),
+            .dropped = .init(),
+        };
         director.base.setInstance(KreateDirector, director);
         return director;
     }
@@ -191,6 +232,7 @@ pub const KreateDirector = struct {
             .base = @ptrCast(object),
             .allocator = allocator.*,
             .rules = .init(),
+            .dropped = .init(),
         };
         director.base.setInstance(KreateDirector, director);
         return director;
@@ -201,6 +243,8 @@ pub const KreateDirector = struct {
         director.announcements.clear();
         director.actors.deinit(director.allocator);
         director.bindings.deinit(director.allocator);
+        director.data_files.deinit(director.allocator);
+        director.dropped.deinit();
         director.kept.clear(director.allocator);
         director.rules.deinit();
         if (director.playing) |*playing| playing.deinit();
@@ -247,6 +291,10 @@ pub const KreateDirector = struct {
         director.actors = Actors.init(director.allocator, linked) catch @panic("out of memory");
         director.bindings = bindings_module.Bindings.init(director.allocator, linked) catch
             @panic("out of memory");
+        director.data_files = data_files_module.DataFiles.init(director.allocator, linked) catch
+            @panic("out of memory");
+        // Else every game would shuffle alike.
+        playing.story.seed(@truncate(godot.random.randi()));
     }
 
     /// Tells the story of its level when the scene has changed: the scene's file, `fair.tscn`,
@@ -275,6 +323,12 @@ pub const KreateDirector = struct {
         director.actors.report_doubles(director.base.getTree().?);
     }
 
+    /// As after a load, which leaves the story without a level.
+    pub fn look_at_scene_again(director: *KreateDirector) void {
+        director.scene_id = null;
+        director.look_at_scene();
+    }
+
     // The calls of a game.
 
     /// Starts a run in the area at the path `area`, its variables set as `settings` has them.
@@ -297,12 +351,7 @@ pub const KreateDirector = struct {
     /// Whether a visit of the area would play a cue now: it changes nothing (spec §8.7.3).
     // lint: allow recursion: it calls the story's.
     pub fn would_play(director: *KreateDirector, area: String, settings: Dictionary) bool {
-        const story = director.story_for("would_play") orelse return false;
-        if (story.run.stepping) {
-            reports.failed("would_play: not from a handler of host_call, as a step of the " ++
-                "story plays", .{});
-            return false;
-        }
+        const story = director.story_between_steps("would_play") orelse return false;
         var heap: Heap = .{ .words = &director.words };
         var read: [settings_max]kreate.run.Setting = undefined;
         const visit = director.visit_of("would_play", area, settings, &heap, &read) orelse
@@ -445,7 +494,7 @@ pub const KreateDirector = struct {
     }
 
     /// The record of the area that plays or played last.
-    fn current_area(director: *const KreateDirector) u32 {
+    pub fn current_area(director: *const KreateDirector) u32 {
         return director.playing.?.story.current_area() orelse kreate.state.none;
     }
 
@@ -515,6 +564,15 @@ pub const KreateDirector = struct {
         director.announce(.{ .options = .{ .list = options, .hash = hash } });
     }
 
+    /// Tells of what a loaded state waits for: a pick, or the end of a use.
+    pub fn announce_what_waits(director: *KreateDirector) void {
+        const story = &director.playing.?.story;
+        director.refresh_menu();
+        if (story.waiting_use() != null and !story.run.resumed) {
+            bindings_module.announce_waiting(director);
+        }
+    }
+
     /// Tells of the menu that waits again if a bark or the game changed it (spec §8.8.7).
     pub fn refresh_menu(director: *KreateDirector) void {
         const story = &director.playing.?.story;
@@ -523,7 +581,7 @@ pub const KreateDirector = struct {
         } else director.forget_menu();
     }
 
-    fn forget_menu(director: *KreateDirector) void {
+    pub fn forget_menu(director: *KreateDirector) void {
         director.menu_told = null;
         director.menu_heard = false;
     }
@@ -588,6 +646,16 @@ pub const KreateDirector = struct {
         const story = director.story_to_read(call) orelse return null;
         director.look_at_scene();
         return story;
+    }
+
+    /// The story that `call` changes as a whole: not in the middle of a step.
+    pub fn story_between_steps(director: *KreateDirector, call: []const u8) ?*kreate.Story {
+        const story = director.story_for(call) orelse return null;
+        if (!story.run.stepping) return story;
+        reports.failed("{s}: not from a handler of host_call, as a step of the story plays", .{
+            call,
+        });
+        return null;
     }
 
     pub fn story_to_read(director: *KreateDirector, call: []const u8) ?*kreate.Story {
@@ -669,6 +737,33 @@ pub const KreateDirector = struct {
             return null;
         };
         return .{ .variable = variable, .value = read };
+    }
+
+    // What a load or a replaced data file dropped.
+
+    pub fn forget_dropped(director: *KreateDirector) void {
+        director.dropped.clear();
+    }
+
+    pub fn note_dropped(
+        director: *KreateDirector,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) void {
+        var buffer: [3 * variants.text_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        writer.print(format, arguments) catch {};
+        // A name of a save's may be cut in the middle of a character, or be none.
+        var text = String.fromUtf8(writer.buffered()) catch return;
+        defer text.deinit();
+        _ = director.dropped.append(text);
+    }
+
+    pub fn report_dropped(director: *KreateDirector, call: []const u8, count: u32) void {
+        if (count == 0) return;
+        assert(director.dropped.size() <= count);
+        reports.warned("{s}: dropped what the story no longer has, {d} in all: get_dropped " ++
+            "names it", .{ call, count });
     }
 
     /// The path of an area or a routine of the story; empty for an area's record of none.

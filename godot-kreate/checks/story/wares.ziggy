@@ -1,5 +1,14 @@
-.rope = .{
-    .name = "Rope",
-    .plural = ["coil of rope", "coils of rope"],
-    .price = 4,
-},
+{
+    "rope": .{
+        .name = "Rope",
+        .plural = ["coil of rope", "coils of rope"],
+        .price = 4,
+        .label = "{count} {@plural(count): coil / coils} left. {if rare: {@em: Rare.}}",
+    },
+    "bell": .{
+        .name = "Bell",
+        .plural = ["bell", "bells"],
+        .price = 9,
+        .label = "{note}",
+    },
+}

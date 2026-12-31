@@ -11,7 +11,7 @@ mise //godot-kreate:build    # builds the addon into zig-out/addons/kreate and t
 mise //godot-kreate:check    # checks it in Godot, without a window
 ```
 
-A game has the folder `addons/kreate`, the scene `addons/kreate/kreate.tscn` as the autoload
+A game has the folder `addons/kreate`, the script `addons/kreate/kreate.gd` as the autoload
 `Kreate`, and its story in `res://story`, or where the project setting `kreate/story` says.
 
 ```gdscript
@@ -37,6 +37,9 @@ Kreate.host_call.connect(func(routine: String, arguments: Array, waits: bool) ->
     await arena.fight(arguments[0])
     Kreate.resume())
 ```
+
+`Kreate.save_state()` gives the state as a `PackedByteArray` for the game's own save file, and
+`Kreate.load_state(bytes)` takes it back.
 
 | Project setting | Unset | |
 |---|---|---|

@@ -133,6 +133,19 @@ pub const KreateLine = struct {
         return line;
     }
 
+    /// A rendered text template as a line that nobody says. The caller holds it.
+    pub fn of_rendered(
+        allocator: *Allocator,
+        rendered: *const kreate.Rendered,
+        language: []const u8,
+    ) *KreateLine {
+        const line = objects.make(KreateLine, allocator);
+        set(&line.text, rendered.text());
+        set(&line.language, language);
+        line.add_spans(rendered.spans(), rendered.text());
+        return line;
+    }
+
     fn set_character(line: *KreateLine, story: *const kreate.Story, speaker: u32) void {
         const tree = &story.linked.tree;
         const declaration = story.linked.tables.characters[speaker].declaration.to_int();
@@ -151,7 +164,18 @@ pub const KreateLine = struct {
         printed: *const kreate.output.Line,
         text: []const u8,
     ) void {
-        for (output.spans[printed.spans.start..][0..printed.spans.count]) |span| {
+        line.add_spans(output.spans[printed.spans.start..][0..printed.spans.count], text);
+        for (output.pauses[printed.pauses.start..][0..printed.pauses.count]) |pause| {
+            var mark: Dictionary = .init();
+            defer mark.deinit();
+            variants.put(&mark, "at", .init(i64, characters_in(text[0..pause.at])));
+            variants.put(&mark, "seconds", .init(f64, pause.seconds));
+            variants.append(&line.pauses, .init(Dictionary, mark));
+        }
+    }
+
+    fn add_spans(line: *KreateLine, spans: []const kreate.output.Span, text: []const u8) void {
+        for (spans) |span| {
             var mark: Dictionary = .init();
             defer mark.deinit();
             variants.put(&mark, "start", .init(i64, characters_in(text[0..span.start])));
@@ -160,13 +184,6 @@ pub const KreateLine = struct {
             defer style.deinit();
             variants.put(&mark, "style", .init(StringName, style));
             variants.append(&line.spans, .init(Dictionary, mark));
-        }
-        for (output.pauses[printed.pauses.start..][0..printed.pauses.count]) |pause| {
-            var mark: Dictionary = .init();
-            defer mark.deinit();
-            variants.put(&mark, "at", .init(i64, characters_in(text[0..pause.at])));
-            variants.put(&mark, "seconds", .init(f64, pause.seconds));
-            variants.append(&line.pauses, .init(Dictionary, mark));
         }
     }
 

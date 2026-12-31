@@ -6,6 +6,7 @@ enum Moment: .fireworks, .rain, .nothing
 
 var coins = 7
 var carrying = .herring
+var shown = @field(wares, "bell")
 
 character wren
     | Wren
@@ -108,6 +109,21 @@ end routine
 extern routine fight(foe: text) @wait
     | They let it be.
 end routine
+
+area show
+    cue what again
+        | It shows {shown.name}, and {wares.rope.name}.
+    end cue
+end area
+
+area show_other
+    var key = "bell"
+
+    cue what again
+        shown = @field(wares, key)
+        | It shows {shown.name}.
+    end cue
+end area
 
 area bargain
     cue deal again
