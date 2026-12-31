@@ -1,0 +1,63 @@
+# A list that an entry leaves out is an empty one: it has a field to go to, and no value to show
+# (spec §3.6.4).
+file story.krt
+| var notes = @count(relics.bell.notes)
+|
+| area shrine
+|     cue look
+|         | The {notes} notes.
+|     end cue
+| end area
+file relics.ziggy-schema
+| $ = {:}Relic
+|
+| struct Relic {
+|     /// What is written on it.
+|     notes: []bytes,
+| }
+file relics.ziggy
+| {
+|     "bell": .{},
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"var notes = @count(relics.bell.notes)\n\narea shrine\n    cue look\n        | The {notes} notes.\n    end cue\nend area\n"}}}
+wait 150
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":1,
+  "diagnostics":[{"range":{"start":{"line":2,"character":5},"end":{"line":2,"character":11}},
+  "severity":3,"code":"runs_out","source":"kreate",
+  "message":"a run can end in shrine by running out: it has no 'again' cue"}]}}
+
+> {"id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":33}}}
+< {"id":2,"result":{"contents":{"kind":"plaintext",
+  "value":"notes: []bytes\n\nWhat is written on it."},"range":{"start":{"line":0,"character":30},
+  "end":{"line":0,"character":36}}}}
+> {"id":3,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":33}}}
+< {"id":3,"result":{"uri":"$root/relics.ziggy-schema",
+  "range":{"start":{"line":4,"character":4},"end":{"line":4,"character":9}}}}
+> {"id":4,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/story.krt"},
+  "position":{"line":0,"character":31}}}
+< {"id":4,"result":{"isIncomplete":false,"items":[{"label":"notes","kind":5,"detail":"[]bytes",
+  "sortText":"1notes","textEdit":{"range":{"start":{"line":0,"character":31},"end":{"line":0,
+  "character":36}},"newText":"notes"},"data":[0,1,4,0,2,2147483650,0]}]}}
+> {"id":5,"method":"completionItem/resolve",
+  "params":{"label":"notes","data":[0,1,4,0,2,2147483650,0]}}
+< {"id":5,"result":{"label":"notes","documentation":{"kind":"plaintext",
+  "value":"notes: []bytes\n\nWhat is written on it."},"data":[0,1,4,0,2,2147483650,0]}}
+
+> {"id":6,"method":"shutdown"}
+< {"id":6,"result":null}
+> {"method":"exit"}

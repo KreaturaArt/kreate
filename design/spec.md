@@ -531,6 +531,11 @@ an item reads its own entry (rule 2).
    | `null` of a `?T` field | reading it is a run-time error |
    | `any` | not readable: an error where it is reached |
 
+   A document may leave out a `?T` field, which then reads as `null`, and a list (`[]T`) or a
+   map (`{:}T`), which reads as empty: `@count` gives 0, and a list of items is the empty set.
+   Stock Ziggy accepts the same. Any other field must be written, and so must a plural's forms
+   (rule 7) and a map marked `kreate: enum NAME`, whose keys are the enum's items.
+
 5. **Enums.** A union marked `kreate: enum` is a story enum: its cases are its items, numbered
    1, 2, 3 … in written order, in the story-wide namespace of §3.5. In a document a case is
    written `.moth`, as in kreate. A field typed with a marked union holds an item, and needs no
@@ -3862,6 +3867,12 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     (§13.2.10). A name within 2 letters is suggested, and none when two are as close. Where
     nothing was said: in a name of 4 letters or fewer 2 letters are half the name, so there it
     is 1, and the suggestion prints as a note of its own like Zig's.
+67. Decided on 2026-12-31 by the maintainer: a list or a map that a data file leaves out reads as
+    empty (§3.6.4), as stock `ziggy check` accepts it. Where nothing was said: a plural's forms
+    and the map that declares an enum are still written, since an empty one of either means
+    nothing; a core's own type decodes it as an empty slice, or its Zig default if the field has
+    one; and a map that decodes into a `std.EnumArray` must have every key, so it can't be left
+    out.
 
 ---
 

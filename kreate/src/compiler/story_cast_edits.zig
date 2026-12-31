@@ -14,6 +14,7 @@ const Document = kreate_data.document.Document;
 const Edit = story_diagnostics.Edit;
 const Schema = kreate_data.schema.Schema;
 const Writer = std.Io.Writer;
+const no_node = kreate_data.document.none;
 
 pub const Buffer = [story_diagnostics.edit_bytes_max]u8;
 
@@ -123,10 +124,7 @@ fn write_member(writer: *Writer, schema: *const Schema, path: []const u8) WriteE
 /// The edit that adds `tone` to `tones`, the array of a character's entry. None when it is full,
 /// or `tone` needs an escape.
 pub fn tone_of(document: *const Document, tones: u32, tone: []const u8, buffer: *Buffer) ?Edit {
-    assert(tone.len > 0);
-    for (tone) |byte| {
-        if (std.ascii.isControl(byte) or byte == '"' or byte == '\\') return null;
-    }
+    if (!is_plain(tone)) return null;
     const array = document.node(tones);
     assert(array.tag == .array);
     if (array.child_count >= limits.tones_per_cast_member_max) return null;
@@ -140,6 +138,43 @@ pub fn tone_of(document: *const Document, tones: u32, tone: []const u8, buffer: 
     if (last.tag == .string_lines) return null;
     writer.print(", \"{s}\"", .{tone}) catch return null;
     return insertion(last.end, writer.buffered());
+}
+
+/// The edit that gives the cast's `entry`, which leaves its tones out, `tone` as its only one.
+/// None when it has them, or `tone` needs an escape.
+pub fn tones_with(
+    document: *const Document,
+    entry_node: u32,
+    tone: []const u8,
+    buffer: *Buffer,
+) ?Edit {
+    if (!is_plain(tone)) return null;
+    const member_node = document.value(entry_node);
+    // A `null` is no list, but it is written.
+    if (document.find_field(member_node, "tones") != no_node) return null;
+    const member = document.node(member_node);
+    var writer: Writer = .fixed(buffer);
+    if (member.child_count == 0) {
+        const start: u32 = member.start + 2;
+        assert(std.mem.eql(u8, document.source[member.start..start], ".{"));
+        const is_closed = document.source[start] == '}';
+        writer.print(" .tones = [\"{s}\"]{s}", .{ tone, if (is_closed) " " else "" }) catch
+            return null;
+        return insertion(start, writer.buffered());
+    }
+    const last = document.node(document.value(member.last_child));
+    if (last.tag == .string_lines) return null;
+    writer.print(", .tones = [\"{s}\"]", .{tone}) catch return null;
+    return insertion(last.end, writer.buffered());
+}
+
+/// Whether `tone` stands between quotes as it is.
+fn is_plain(tone: []const u8) bool {
+    assert(tone.len > 0);
+    for (tone) |byte| {
+        if (std.ascii.isControl(byte) or byte == '"' or byte == '\\') return false;
+    }
+    return true;
 }
 
 fn insertion(at: u32, text: []const u8) Edit {

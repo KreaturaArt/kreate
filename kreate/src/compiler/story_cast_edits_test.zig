@@ -60,6 +60,21 @@ test "an entry or a tone that is missing is added, in any layout of the cast" {
             \\
         },
         .{
+            "{ \"kit\": .{}, \"bay.wren\": .{ .color = \"red\", } }\n",
+            \\{ "kit": .{ .tones = ["glad"] }, "bay.wren": .{ .color = "red", .tones = ["end"], } }
+            \\
+        },
+        .{
+            "{\n    \"kit\": .{\n        // Shy.\n    },\n}\n",
+            \\{
+            \\    "kit": .{ .tones = ["glad"]
+            \\        // Shy.
+            \\    },
+            \\    "bay.wren": .{ .tones = ["end"] },
+            \\}
+            \\
+        },
+        .{
             "{\n    \"kit\": .{ .tones = [\"dry\", \"wry\"] }, // Kit.\n    // Done.\n}\n",
             \\{
             \\    "kit": .{ .tones = ["dry", "wry", "glad"] }, // Kit.

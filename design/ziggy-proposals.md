@@ -113,7 +113,8 @@ empty.
 ## 4. Field defaults
 
 **Today.** A schema field has no default value. A `?T` field may be left out and reads as
-`null`; any other field must be written in every document:
+`null`, and so may a `[]T` or a `{:}T`, which kreate reads as empty; any other field must be
+written in every document:
 
 ```ziggy-schema
 $ = Root
@@ -133,14 +134,14 @@ for the document `.{ .gain_gold = 15 }`; `.{ .cost_gold = 10 }` passes. A defaul
 
 **Why kreate cares.** Designers write tables of entries that mostly share a value:
 `samples/cardgame-workflow/outcomes.ziggy` writes `.cost_gold = 0, .cost_candles = 0,
-.gain_gold = 0, .cards_given = []` on every outcome, so the one number that matters is hard
-to see. Making the fields `?int` lets them be left out, but then every reader, the story's
-titles and the Zig core alike, must handle `null` where the game means 0.
+.gain_gold = 0` on every outcome, so the one number that matters is hard to see. Making the
+fields `?int` lets them be left out, but then every reader, the story's titles and the Zig
+core alike, must handle `null` where the game means 0.
 
 **Proposal.** A schema field may give a default after `=`, a literal of the field's type
-(`cost_gold: int = 0`, `cards_given: []any = []`). A document may leave such a field out,
-and it reads as the default. A field without one keeps today's rules. This only accepts
-more: no schema or document that parses today changes meaning.
+(`cost_gold: int = 0`). A document may leave such a field out, and it reads as the default. A
+field without one keeps today's rules. This only accepts more: no schema or document that
+parses today changes meaning.
 
 **Once it lands,** decide in spec §3.6.4 that a left-out field reads as its default, let the
 Zig bindings (§11.3.3) give the default to the generated struct field, and drop the zeros

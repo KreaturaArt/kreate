@@ -194,6 +194,8 @@ fn report_tone(
     if (tones_of(document, entry)) |tones| {
         offer_tones(&nearest, document, tones);
         addition = story_cast_edits.tone_of(document, tones, tone, &edit_buffer);
+    } else {
+        addition = story_cast_edits.tones_with(document, entry, tone, &edit_buffer);
     }
     checking.sink.put(.{
         .path = spoken.path,

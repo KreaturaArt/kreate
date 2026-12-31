@@ -1,9 +1,9 @@
-sizes: variables 7, areas 8, cues 12, options 7, streams 8, data bytes 10232
+sizes: variables 7, areas 8, cues 12, options 7, streams 8, data bytes 10156
 data files 5
   0 "cards" schema types 16, document nodes 73
   1 "events" schema types 4, document nodes 19
   2 "grammar" schema types 4, document nodes 25
-  3 "outcomes" schema types 7, document nodes 52
+  3 "outcomes" schema types 7, document nodes 44
   4 "ui" schema types 17, document nodes 23
 tag schema types 4
 units 4
@@ -206,7 +206,7 @@ paths 9
   0 from parameter 0 .cost_candles ends in data file 3 at type 3
   1 from parameter 0 .cost_candles ends in data file 3 at type 3
   2 from item 58 "pay_ferryman" .cost_gold ends in data file 3 at type 2, node 4
-  3 from item 62 "sell_the_lantern" .gain_gold ends in data file 3 at type 4, node 49
+  3 from item 62 "sell_the_lantern" .gain_gold ends in data file 3 at type 4, node 43
   4 from parameter 0 .plural ends in data file 0 at type 3
   5 from data_file 2 "grammar" ends in data file 2 at type 0, node 0
   6 from data_file 2 "grammar" ends in data file 2 at type 0, node 0
