@@ -33,6 +33,8 @@ pub fn build(b: *std.Build) void {
     var last = &import.step;
     for ([_][]const []const u8{
         &.{ "--headless", "--script", "checks/node.gd" },
+        // The project's own game: M0.4.
+        &.{"--headless"},
         // The project's plugin runs these in the editor.
         &.{ "--headless", "--editor", "--", "res://checks/editor_import.gd" },
         &.{ "--headless", "--editor", "--", "res://checks/editor_plugin.gd" },
@@ -41,8 +43,26 @@ pub fn build(b: *std.Build) void {
     }
     check.dependOn(last);
 
+    // Needs Godot's export templates for 4.7.2, which its editor installs.
+    const exported = b.step("check-export", "Export the spike project for Linux and run it");
+    exported.dependOn(add_exported_game(b, last));
+
     const editor = b.step("editor", "Open the spike project in the editor");
     editor.dependOn(&add_godot(b, &install.step, &.{"--editor"}).step);
+}
+
+/// A run of the game that Godot exports for Linux, after `after`.
+fn add_exported_game(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
+    const folder = b.addSystemCommand(&.{ "mkdir", "-p", "spikes/project/build" });
+    folder.setCwd(b.path("."));
+    folder.step.dependOn(after);
+    const release = add_godot(b, &folder.step, &.{ "--headless", "--export-release", "Linux" });
+    const game_path = "spikes/project/build/kreate_spikes.x86_64";
+    const game = b.addSystemCommand(&.{ game_path, "--headless" });
+    game.setCwd(b.path("."));
+    game.has_side_effects = true;
+    game.step.dependOn(&release.step);
+    return &game.step;
 }
 
 /// Tells the project of its extension before Godot first opens it. Godot 4.7.2 finds one by

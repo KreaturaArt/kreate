@@ -64,3 +64,15 @@ to enable in the project's settings: the extension's file is all a project needs
 
 With no switch in the project's settings, a project that has the extension has the plugin. Taking
 it away means deleting the addon, and the autoload's line in `project.godot`.
+
+## M0.4: units in an exported game
+
+Works, for a Linux release build. The exported game walks `res://story` with
+`ResourceLoader.list_directory`, two folders deep, and finds every `.krt` by its name in the
+project, once and without its `.import` file. `load` of that name gives the imported unit, with all its
+bytes. The source text isn't in the export. No linked story file is needed.
+
+- **Only what the preset exports.** With *Export all resources* the story and the extension are
+  there. With *Export selected scenes* neither is, as no scene names them, and the game starts without
+  its extension. The preset's *include* filter `story/*,*.gdextension` brings both in, and still
+  as imported units. An `EditorExportPlugin` could say when they are missing.

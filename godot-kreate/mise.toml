@@ -11,6 +11,10 @@ run = "zig build"
 description = "Run the spike project's checks in Godot without a window"
 run = "zig build check"
 
+[tasks.spike-export]
+description = "Export the spike project for Linux and run the game (needs the export templates)"
+run = "zig build check-export"
+
 [tasks.editor]
 description = "Open the spike project in Godot's editor"
 run = "zig build editor"
