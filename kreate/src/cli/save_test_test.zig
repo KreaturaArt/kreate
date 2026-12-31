@@ -4,21 +4,21 @@
 const std = @import("std");
 const testing = std.testing;
 const cli = @import("root.zig");
-const play_module = @import("play.zig");
+const play_stage = @import("play_stage.zig");
 const story_module = @import("story.zig");
 
 const samples_path = "../samples";
 
 /// A sample, and the file whose commands play its golden path: its story test, or its golden
 /// transcript, which writes a start and a pick as the console reads them.
-const Sample = struct {
+pub const Sample = struct {
     /// The story, in `folder` or the folder itself.
     folder: []const u8,
     story: []const u8,
     commands: []const u8,
 };
 
-const samples = [_]Sample{
+pub const samples = [_]Sample{
     .{
         .folder = "numbered",
         .story = "numbered/00_showcase.krt",
@@ -57,17 +57,17 @@ const samples = [_]Sample{
     },
 };
 
-const Bench = struct {
+pub const Bench = struct {
     arena: std.mem.Allocator,
     cwd: std.Io.Dir,
     out: std.Io.Writer.Allocating,
     err: std.Io.Writer.Allocating,
 
-    fn init(arena: std.mem.Allocator, cwd: std.Io.Dir) Bench {
+    pub fn init(arena: std.mem.Allocator, cwd: std.Io.Dir) Bench {
         return .{ .arena = arena, .cwd = cwd, .out = .init(arena), .err = .init(arena) };
     }
 
-    fn context(bench: *Bench) cli.Context {
+    pub fn context(bench: *Bench) cli.Context {
         return .{
             .io = testing.io,
             .arena = bench.arena,
@@ -80,7 +80,7 @@ const Bench = struct {
 };
 
 /// Copies the sample's folder into `into`, or the numbered samples that stand alone.
-fn copy_sample(arena: std.mem.Allocator, sample: *const Sample, into: std.Io.Dir) !void {
+pub fn copy_sample(arena: std.mem.Allocator, sample: *const Sample, into: std.Io.Dir) !void {
     const io = testing.io;
     var all = try std.Io.Dir.cwd().openDir(io, samples_path, .{});
     defer all.close(io);
@@ -104,7 +104,7 @@ fn copy_sample(arena: std.mem.Allocator, sample: *const Sample, into: std.Io.Dir
 }
 
 /// The commands that act in `source`, a story test or a golden transcript.
-fn commands_of(arena: std.mem.Allocator, path: []const u8) ![]const []const u8 {
+pub fn commands_of(arena: std.mem.Allocator, path: []const u8) ![]const []const u8 {
     const io = testing.io;
     const is_test = std.mem.endsWith(u8, path, ".krtest");
     const full = if (is_test) try std.fs.path.join(arena, &.{ samples_path, path }) else path;
@@ -129,7 +129,7 @@ fn save_and_test(arena: std.mem.Allocator, sample: *const Sample, cwd: std.Io.Di
     const context = bench.context();
     const linking = story_module.read_and_link(&context, sample.story) orelse
         return error.TestUnexpectedResult;
-    const console = try play_module.make_console(&context, sample.story, &linking);
+    const console = try play_stage.make_console(&context, sample.story, &linking, null);
     const commands = try commands_of(arena, sample.commands);
     try testing.expect(commands.len > 3);
     for (commands) |command| {
@@ -276,7 +276,7 @@ test "save-test: what it writes, and what it refuses" {
         std.debug.print("{s}", .{bench.err.written()});
         return error.TestUnexpectedResult;
     };
-    const console = try play_module.make_console(&context, "shop", &linking);
+    const console = try play_stage.make_console(&context, "shop", &linking, null);
     for ([_][]const u8{ "save-test a", "save-test", "save-test ../a", "save-test a b" }) |line| {
         try testing.expectEqual(.refused, try console.run_line(line));
     }

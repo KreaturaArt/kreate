@@ -24,6 +24,7 @@ const krtest_run = @import("krtest_run.zig");
 const krtest_expect = @import("krtest_expect.zig");
 const krtest_write = @import("krtest_write.zig");
 const languages = @import("languages.zig");
+const session_module = @import("session.zig");
 const observer = @import("observer.zig");
 const story_module = @import("story.zig");
 
@@ -85,6 +86,9 @@ pub const Options = struct {
     saved: []u8,
     /// Where `language` finds the packs of the story, and of the one a reload brings.
     packs: ?languages.PackSource = null,
+    /// Keeps the commands that act, for a tool that can make the story anew and play them
+    /// again (console_replay.zig).
+    session: ?*session_module.Session = null,
     out: *Writer,
 };
 
@@ -105,6 +109,7 @@ pub const Console = struct {
     /// The lines, calls and ends of the step that plays.
     transcript: krtest_run.Transcript,
     fields: []const compiler.story_event_data.Field,
+    session: ?*session_module.Session,
     out: *Writer,
     recording: console_record.Recording,
     /// What a check or a run says, written after the lines that came before it.
@@ -129,6 +134,7 @@ pub const Console = struct {
         console.transcript = .{};
         console.transcript.clear();
         console.fields = options.fields;
+        console.session = options.session;
         console.out = options.out;
         console.plays = options.plays;
         console.messages = .fixed(&console.messages_buffer);
@@ -171,6 +177,12 @@ pub const Console = struct {
         assert(runner.story.observer != null);
         const trimmed = std.mem.trim(u8, line, " \t\r");
         if (test_name(trimmed)) |name| return console.save_test(name);
+        if (replays(trimmed)) {
+            // `kreate play` takes them before.
+            try console.out.writeAll("only 'kreate play' plays a session again: what a game " ++
+                "did can't be undone\n");
+            return .refused;
+        }
         const script = &console.script;
         const mark = krtest_read.mark_of(script);
         var buffer: [32]u8 = undefined;
@@ -212,6 +224,7 @@ pub const Console = struct {
     fn run_action(console: *Console, action: Action, line: []const u8) Writer.Error!Did {
         const runner = &console.runner;
         const story = runner.story;
+        const picked = session_module.picked_of(story, action);
         var pick_buffer: [krtest_read.line_bytes_max]u8 = undefined;
         const by_title = if (action == .pick_number)
             console_record.pick_by_title(story, action.pick_number, &pick_buffer)
@@ -223,6 +236,9 @@ pub const Console = struct {
         console.typed = by_title orelse line;
         krtest_run.act(runner, .{ .line = 1, .action = action });
         const refused = runner.failures > 0;
+        // An event that nobody answers changes nothing.
+        const acted = !refused and runner.transcript.sent != .unanswered;
+        if (acted) if (console.session) |session| session.note(story, action, line, picked);
         // One the story doesn't tell of: `save`, or an extern function's result.
         if (!refused) if (console.typed) |untold| {
             console.recording.command(untold, console.settled);
@@ -746,6 +762,16 @@ fn test_name(line: []const u8) ?[]const u8 {
     const rest = line[verb.len..];
     if (rest.len > 0 and rest[0] != ' ') return null;
     return std.mem.trim(u8, rest, " ");
+}
+
+/// Whether `line` is one of the commands that play a session again (§11.4.5).
+fn replays(line: []const u8) bool {
+    var words = std.mem.tokenizeScalar(u8, line, ' ');
+    const verb = words.next() orelse return false;
+    for ([_][]const u8{ "again", "back", "reload" }) |own| {
+        if (std.mem.eql(u8, verb, own)) return true;
+    }
+    return false;
 }
 
 fn is_test_name(name: []const u8) bool {

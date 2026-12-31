@@ -2788,13 +2788,18 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
      isn't taken: the errors are printed and the old one stays.
    - `again` plays the session from its start. `back` leaves out its last **turn** and what came
      after it, and `back N` its last N. A turn is a command that moves a run: `start`, `send`,
-     `pick` and `resume`.
+     `pick` and `resume`. It counts from where the story stands, and what waits (rule 4) is left
+     out too.
+
+   An event that no area answers changes nothing and isn't part of the session.
 
    In a changed story:
    1. A pick finds its option again. One with a name is found by its key (§11.1.1), or else by its
-      title. One without is found by its title, or else by its key, which for such an option is its
-      place among the others: it may have moved, and a title can be mended. The title counts only
-      where one offered option has it.
+      title. One without is found by its title, or else by its key, or else by its place: it is the
+      option that stands where it stood, if the menu is as long as it was and that option's title
+      wasn't in it then. So an option may move and its title may be mended, and one that is gone
+      isn't taken for its neighbour. The title counts only where one offered option has it. Once
+      found, the pick is known by what the option is now.
    2. The playing **stops** at the first turn that can't be done any more: no option fits, the area
       is gone, the event is answered by nobody or its arguments aren't there, or no use waits. It
       says which one, and the story stands where it was before it.

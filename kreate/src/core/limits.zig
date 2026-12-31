@@ -112,6 +112,8 @@ pub const settings_per_event_max: u32 = 16;
 pub const calls_per_preview_max: u32 = 32;
 /// Extern functions (§4.4).
 pub const extern_functions_max: u32 = 1024;
+/// Commands in a session that can be played again (§11.4.5).
+pub const session_commands_max: u32 = 4096;
 /// Parser nesting: the depth of the parsers' explicit stacks (§14).
 pub const parser_nesting_max: u32 = 32;
 

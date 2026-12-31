@@ -96,6 +96,9 @@ pub const krtest_check = @import("krtest_check.zig");
 pub const krtest_run = @import("krtest_run.zig");
 /// A line of text in, a command on a playing story, and what it did as text (§11.4.3).
 pub const console = @import("console.zig");
+/// The commands that acted since a story was fresh, played again on a fresh one (§11.4.5).
+pub const session = @import("session.zig");
+pub const console_replay = @import("console_replay.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
@@ -172,6 +175,9 @@ test {
     _ = console;
     _ = @import("console_record.zig");
     _ = @import("console_test.zig");
+    _ = session;
+    _ = console_replay;
+    _ = @import("session_test.zig");
     _ = @import("console_game_test.zig");
     _ = @import("console_server.zig");
     _ = @import("console_server_test.zig");

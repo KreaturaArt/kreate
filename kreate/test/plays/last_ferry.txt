@@ -24,6 +24,9 @@ ok
   seed N                    seed the random streams
   save, load                save the state, and load the last save
   save-test NAME            write the session as the story test tests/NAME.krtest
+  again                     play the session again from its start
+  back N                    take back the last N turns, or one without N
+  reload                    link the files as they are now, and play the session on them
   quit                      leave
 > 2
 | The planks were slick. Somewhere below, the sea talked to itself.

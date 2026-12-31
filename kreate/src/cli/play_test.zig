@@ -140,6 +140,76 @@ test "kreate play: a run that meets an error hasn't ended the story" {
     try testing.expect(std.mem.indexOf(u8, played.out, "The story has ended") == null);
 }
 
+test "kreate play: back, again and reload" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const cwd = temporary.dir;
+    try cwd.writeFile(testing.io, .{
+        .sub_path = "a.krt",
+        .data = "area a\n    cue c again\n        do ? Look\n            | Fog.\n" ++
+            "        do ? Leave\n            finish\n    end cue\nend area\n",
+    });
+    const input = "1\n1\nback\nback 9\nback 0\nagain\n1\nreload\nback 3\nagain\n";
+    const played = try run_play(arena, cwd, &.{ .path = "a.krt" }, input);
+    try testing.expectEqual(Status.ok, played.status);
+    try testing.expectEqualStrings("", played.err);
+    try testing.expectEqualStrings(
+        \\A number picks an option, 'help' lists the commands.
+        \\> seed 7
+        \\ok
+        \\> start a
+        \\  1 "Look"
+        \\  2 "Leave"
+        \\> 1
+        \\| Fog.
+        \\  1 "Leave"
+        \\> 1
+        \\ended
+        \\The story has ended. 'start' and 'send' play on, 'quit' leaves.
+        \\> back
+        \\> pick "Look"
+        \\| Fog.
+        \\  1 "Leave"
+        \\> back 9
+        \\only 2 turns were played
+        \\> back 0
+        \\'back N' takes a number of turns, from 1
+        \\> again
+        \\> seed 7
+        \\ok
+        \\> start a
+        \\  1 "Look"
+        \\  2 "Leave"
+        \\> pick "Look"
+        \\| Fog.
+        \\  1 "Leave"
+        \\> 1
+        \\ended
+        \\The story has ended. 'start' and 'send' play on, 'quit' leaves.
+        \\> reload
+        \\> seed 7
+        \\ok
+        \\> start a
+        \\  1 "Look"
+        \\  2 "Leave"
+        \\> pick "Look"
+        \\| Fog.
+        \\  1 "Leave"
+        \\> pick "Leave"
+        \\ended
+        \\The story has ended. 'start' and 'send' play on, 'quit' leaves.
+        \\> back 3
+        \\ok
+        \\> again
+        \\> seed 7
+        \\ok
+        \\>
+    ++ " \n", played.out);
+}
+
 test "kreate play: a story that doesn't link, and arguments it doesn't take" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
