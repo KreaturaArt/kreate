@@ -29,6 +29,10 @@ story of its own. *Problems* lists the story's errors, what the scene lacks, and
 not, which can be dismissed. *Open* needs an external editor in Godot's editor settings, under
 *Text Editor > External*, to open a file at its line.
 
+The inspector says of a node in an actor's group whose it is and what its events reach. While a game
+runs from the editor, the debugger's tab **Kreate** lists every event with the area that answered
+it, and below it why others were skipped; how each run ended; and what the game was asked to do.
+
 ```gdscript
 func _ready() -> void:
     Kreate.line.connect(func(line: KreateLine) -> void: print(line.character_name, ": ", line.text))

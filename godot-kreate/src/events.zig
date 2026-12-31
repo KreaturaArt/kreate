@@ -169,12 +169,15 @@ pub fn send(director: *KreateDirector, call: Call) Sent {
     const story = &director.playing.?.story;
     if (story.run.stepping) return director.kept.add(director.allocator, call);
     const handle = if (call.actor) |actor| director.actors.list[actor].handle else null;
-    const sent = story.send(call.kind, handle, call.item, .{
+    director.debug_log.sending = true;
+    const result = story.send(call.kind, handle, call.item, .{
         .settings = call.settings,
         .heap = &call.heap,
         .drop_if_busy = call.drop_if_busy,
         .sender = call.sender_id,
-    }) catch |failure| {
+    });
+    director.debug_log.sending = false;
+    const sent = result catch |failure| {
         director.report(@tagName(call.kind), failure);
         return .UNKNOWN;
     };
@@ -192,6 +195,15 @@ pub fn send(director: *KreateDirector, call: Call) Sent {
         .unknown => reports.failed("{t}: not every area that answers has the variables that " ++
             "the settings set, of their types", .{call.kind}),
         .queued, .dropped, .busy => {},
+    }
+    const refused: ?[]const u8 = switch (sent) {
+        .started, .barked, .unanswered, .queued => null,
+        .dropped => " was dropped: a run is active",
+        .busy => " was refused: a run is active, and too many events wait",
+        .unknown => " was refused: its settings don't fit",
+    };
+    if (refused) |why| {
+        director.debug_log.refused(story, call.kind, handle, call.item, why);
     }
     director.go_on();
     return .of(sent);

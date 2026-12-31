@@ -119,6 +119,8 @@ pub const KreateEditorPlugin = struct {
 
     pub fn _exitTree(plugin: *KreateEditorPlugin) void {
         if (plugin.dock) |dock| {
+            const closed = Object.upcast(dock).call(.fromComptimeLatin1("close_plugins"), .{});
+            closed.deinit();
             plugin.base.removeDock(dock);
             dock.queueFree();
         }

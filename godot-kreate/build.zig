@@ -119,7 +119,7 @@ fn add_editor_checks(
     list.dependOn(&library.step);
 
     var last = list;
-    for ([_][]const u8{ "story_check", "dock_check" }) |check| {
+    for ([_][]const u8{ "story_check", "dock_check", "debugger_check" }) |check| {
         const script = b.fmt("res://{s}.gd", .{check});
         const arguments = [_][]const u8{ "--headless", "--editor", "--", script };
         last = &add_godot(b, project, last, &arguments).step;

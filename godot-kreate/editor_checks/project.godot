@@ -10,6 +10,11 @@ config/name="kreate editor checks"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7")
 
+[editor]
+
+; The game that the editor runs has no window either.
+run/main_run_args="--headless"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/checks/plugin.cfg")

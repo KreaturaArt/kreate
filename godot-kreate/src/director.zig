@@ -31,6 +31,7 @@ const Announcement = @import("announcements.zig").Announcement;
 const Actors = actors_module.Actors;
 const announcements_max = @import("announcements.zig").announcements_max;
 const Announcements = @import("announcements.zig").Announcements;
+const DebugLog = @import("debug_log.zig").DebugLog;
 const KreateLine = @import("kreate_line.zig").KreateLine;
 const KreateOption = @import("kreate_option.zig").KreateOption;
 const PlayingStory = @import("playing_story.zig").PlayingStory;
@@ -63,6 +64,8 @@ pub const KreateDirector = struct {
     /// Swaps the story for the one that was saved, in a game that runs from the editor.
     reloading: ?*Reloading = null,
     announcements: Announcements = .{},
+    /// What the editor's debugger is told, in a game that runs from it.
+    debug_log: DebugLog,
     /// Signals are being sent: a call that comes now comes from a handler of one.
     sending: bool = false,
     /// The hash of the menu that waits, as the game was or will be told of it, and whether it
@@ -245,6 +248,7 @@ pub const KreateDirector = struct {
         director.* = .{
             .base = .init(),
             .allocator = allocator.*,
+            .debug_log = .init(),
             .rules = .init(),
             .language_set = .init(),
             .dropped = .init(),
@@ -258,6 +262,7 @@ pub const KreateDirector = struct {
         director.* = .{
             .base = @ptrCast(object),
             .allocator = allocator.*,
+            .debug_log = .init(),
             .rules = .init(),
             .language_set = .init(),
             .dropped = .init(),
@@ -279,6 +284,7 @@ pub const KreateDirector = struct {
         if (director.reloading) |watched| watched.destroy(director.allocator);
         director.reloading = null;
         director.forget_story();
+        director.debug_log.deinit();
         director.base.destroy();
         allocator.destroy(director);
     }
@@ -329,6 +335,7 @@ pub const KreateDirector = struct {
             @panic("out of memory");
         director.data_files = data_files_module.DataFiles.init(director.allocator, linked) catch
             @panic("out of memory");
+        director.debug_log.follow(&playing.story);
         // Else every game would shuffle alike.
         playing.story.seed(@truncate(godot.random.randi()));
         language.take_up(director);

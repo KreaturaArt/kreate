@@ -43,6 +43,7 @@ func _ready() -> void:
 		EditorInterface.open_scene_from_path("res://fair.tscn")
 		await until(func() -> bool: return dock.look.level == "fair")
 		check_cast()
+		await check_inspector()
 		await check_link()
 		check_events()
 		check_problems()
@@ -67,6 +68,20 @@ func check_cast() -> void:
 		"fair.fenn | Fenn and 1 more", "fair.mole | offstage", "fair.gate | Gate and 1 more",
 		"fair.wheel | "] as Array[String])
 
+func check_inspector() -> void:
+	var root := EditorInterface.get_edited_scene_root()
+	var inspector := dock._inspector
+	expect("no actor's", inspector._can_handle(root.get_node("Old Mole")), false)
+	expect("a character's box", inspector.text_of(root.get_node("Fenn")),
+		"Character fair.fenn, group Fenn\ntalk(fair.fenn): fair.rumours, square\n" +
+		"use(fair.fenn, .Goods): square")
+	expect("a prop's box", inspector.text_of(root.get_node("GateAgain")),
+		"Prop fair.gate, group Gate\nenter(fair.gate): fair.passage")
+	EditorInterface.edit_node(root.get_node("Fenn"))
+	await until(func() -> bool:
+		return EditorInterface.get_inspector().find_children("*", "Label", true, false).any(
+			func(label: Label) -> bool: return label.text.begins_with("Character fair.fenn")))
+
 func check_link() -> void:
 	var root := EditorInterface.get_edited_scene_root()
 	var mole := root.get_node("Old Mole")
@@ -87,7 +102,7 @@ func check_link() -> void:
 
 func check_events() -> void:
 	expect("the events", rows_of(dock.events.tree, 2), ["happen(.curfew) | square",
-		"talk(fair.fenn) | square, fair.rumours", "use(fair.fenn, .Goods) | square",
+		"talk(fair.fenn) | fair.rumours, square", "use(fair.fenn, .Goods) | square",
 		"enter(fair.gate) | fair.passage"] as Array[String])
 	dock.events.tree.get_root().get_child(1).select(0)
 	dock.events.try_selected()
@@ -107,19 +122,20 @@ func check_problems() -> void:
 		"  no line answers .dawn of fair.Happening",
 		"  no 'on' line names the prop fair.wheel",
 		"  the character fair.mole has no actor: it is offstage",
+		"  a run can end in fair.rumours by running out: it has no 'again' cue",
 		"  the host binds the extern routine fight",
 		"  the host binds the extern function luck"] as Array[String])
 	expect("its title", dock.problems.name, &"Problems (4)")
 	var notes := dock.problems.tree.get_root().get_child(1)
 	notes.get_child(0).select(0)
 	dock.problems.dismiss_selected()
-	expect("dismissed", rows_of(dock.problems.tree, 1).size(), 10)
+	expect("dismissed", rows_of(dock.problems.tree, 1).size(), 11)
 	dock.problems.all.button_pressed = true
-	expect("shown", rows_of(dock.problems.tree, 1).size(), 11)
+	expect("shown", rows_of(dock.problems.tree, 1).size(), 12)
 	dock.problems.tree.get_root().get_child(1).get_child(0).select(0)
 	dock.problems.dismiss_selected()
 	dock.problems.all.button_pressed = false
-	expect("restored", rows_of(dock.problems.tree, 1).size(), 11)
+	expect("restored", rows_of(dock.problems.tree, 1).size(), 12)
 	dock.problems.tree.get_root().get_child(0).get_child(0).select(0)
 	dock.problems.open_selected()
 	expect("a node", EditorInterface.get_selection().get_selected_nodes(),
@@ -127,10 +143,10 @@ func check_problems() -> void:
 
 func check_errors() -> void:
 	var before := FileAccess.get_file_as_string(FENN)
-	write(before.replace("on talk: square", "on talk: squares"))
+	write(before.replace("or square\n", "or squares\n"))
 	await until(func() -> bool: return not dock.plugin.get_story_errors().is_empty())
 	expect("the errors", rows_of(dock.problems.tree, 1).slice(0, 2), ["Errors",
-		"  fair/fair.krt:8:14: 'squares' is not declared (did you mean 'square'?)"] as Array[String])
+		"  fair/fair.krt:8:25: 'squares' is not declared (did you mean 'square'?)"] as Array[String])
 	write(before)
 	await until(func() -> bool: return dock.plugin.get_story_errors().is_empty())
 

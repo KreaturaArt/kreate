@@ -2961,9 +2961,12 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
    - [Open] opens the place in the external editor of Godot's settings. Without one, Godot's file
      dock shows the file.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
-   what its events reach.
-4. **Debugger > Kreate** logs every event, which area answered and why the others were
-   skipped, every run's end ("run ended: nothing left in fair.coll_tent"), and host calls.
+   what its events reach, to read only.
+4. **Debugger > Kreate** logs what the story does in a game that runs from the editor: every event,
+   one that waited too, which area answered and why the areas before it were skipped (the `needs`
+   line that doesn't hold, or a cue that has played and has no option left), every run's end ("run
+   ended: nothing left in fair.coll_tent"), host calls, levels and reloads. A double click opens the
+   line of the story. An exported game has no debugger and logs nothing.
 5. **Hot reload.** Saving a `.krt` file, a data file, a schema or a tool file relinks the story.
    A game running from the editor watches the files itself and swaps to the new story between
    steps: it saves its state, loads the new story, loads the state with the patch rules (§8.11) and
