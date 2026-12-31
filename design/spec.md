@@ -2980,8 +2980,9 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
      project: unanswered events, actors that no line names, characters without an actor, event areas
      (`@event`) that no `kreate: area` field or key of any data file names (`kreate build --strict`
      refuses them, §11.4), extern routines and functions, which the host binds (strict Zig
-     bindings refuse those it doesn't, §11.3.3), areas that can end by running out, and cues and
-     asks whose titled options can all be greyed with no exit among them (they can trap the
+     bindings refuse those it doesn't, §11.3.3), areas that can end by running out, paths to a
+     `null` in the shipped data (reading it is a run-time error until the game replaces the file,
+     §13.3.7), and cues and asks whose titled options can all be greyed with no exit among them (they can trap the
      player, §8.5.5).
    - [Open] opens the place in the external editor of Godot's settings. Without one, Godot's file
      dock shows the file.
@@ -3176,8 +3177,9 @@ error, at compile or link time where it can be known.
     what to add to `cast.ziggy`. No note says so; the language server offers it (§11.5.7).
 
 **Not errors:** an event nothing answers, an actor with no `on` line, a character without
-`actor`, an area that can end by running out. TigerStyle allows no warnings, so the dock lists
-these as information (§12.5.2).
+`actor`, an area that can end by running out, a path to a value that is `null` in the data as
+shipped, which the game may replace before it is read (§3.6.9). TigerStyle allows no warnings, so
+the dock lists these as information (§12.5.2).
 
 ### 13.3 Run-time errors
 

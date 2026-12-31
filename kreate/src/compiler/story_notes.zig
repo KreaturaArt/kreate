@@ -14,9 +14,12 @@
 //! - The extern routines and functions, for a host's binding to say which are unbound
 //!   (§11.3.3).
 //! - An event area (`@event`) that no `kreate: area` value of any data file names.
+//! - A path into data whose value is null as shipped: reading it is a run-time error, until the
+//!   game gives it a value (§11.1.9).
 
 const std = @import("std");
 const assert = std.debug.assert;
+const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
 const unit_tables = @import("unit_tables.zig");
 const story_tree = @import("story_tree.zig");
@@ -42,14 +45,17 @@ pub const Kind = enum {
     extern_routine,
     extern_function,
     untabled,
+    null_data,
 };
 
 pub const Note = struct {
     kind: Kind,
     /// What it is about: an item, a character, a prop, an area, a cue, a routine or a
-    /// function; `none` for an `ask`.
+    /// function; `none` for an `ask` and a path.
     declaration: u32,
     place: Place,
+    /// The story's reference that is the path into data, or `none` for the other kinds.
+    reference: u32 = none,
 };
 
 /// The marks `collect` keeps per declaration, in the caller's buffer.
@@ -67,10 +73,11 @@ const Mark = struct {
 };
 
 /// How many notes `linked` may have: one per declaration, and a second per area, and one per
-/// `ask`.
+/// `ask` and path into data.
 pub fn notes_count_max(linked: *const Linked) u32 {
     const tables = &linked.tables;
-    return @intCast(linked.tree.declarations.len + tables.areas.len + tables.asks.len);
+    const declared = linked.tree.declarations.len + tables.areas.len;
+    return @intCast(declared + tables.asks.len + linked.paths.len);
 }
 
 const List = struct {
@@ -99,6 +106,7 @@ pub fn collect(linked: *const Linked, marks: []u8, notes: []Note) []const Note {
     push_areas(table, marks, &list);
     push_traps(table, &list);
     push_externs(table, &list);
+    push_nulls(table, &list);
     assert(list.count <= notes_count_max(linked));
     return list.notes[0..list.count];
 }
@@ -268,10 +276,51 @@ fn push_externs(table: Table, list: *List) void {
     }
 }
 
+/// The paths into data whose value is null as shipped, where a value is read.
+fn push_nulls(table: Table, list: *List) void {
+    const linked = table.linked;
+    assert(linked.targets.len == linked.references.len);
+    for (linked.targets, linked.references, 0..) |target, reference, index| {
+        if (target.kind != .path) continue;
+        const form = reference.form_of();
+        if (form != .value and form != .item) continue;
+        if (!is_null(linked, linked.paths[target.index])) continue;
+        assert(list.count < list.notes.len);
+        list.notes[list.count] = .{
+            .kind = .null_data,
+            .declaration = none,
+            .place = table.position_place(reference.position),
+            .reference = @intCast(index),
+        };
+        list.count += 1;
+    }
+}
+
+/// Whether the shipped data has null at the end of `path`, or before it. One from a parameter
+/// or a variable isn't known.
+fn is_null(linked: *const Linked, path: story_linked.Path) bool {
+    if (path.start.kind != .data_file and path.start.kind != .item) return false;
+    const end = path.end;
+    if (end.data_file == none) return false;
+    const read = if (linked.documents.reads[end.data_file]) |*read| read else return false;
+    if (end.node != kreate_data.document.none) {
+        return read.document.node(end.node).tag == .null;
+    }
+    // Every step had a name, so what isn't there was left out: null, but for a list or a map,
+    // which reads as empty (§3.6.4).
+    const found = read.schema.types[end.type];
+    return found.optional or (found.tag != .slice and found.tag != .map);
+}
+
 /// What a summary counts together, and says of one and of more.
 const Summed = struct { kinds: []const Kind, one: []const u8, more: []const u8 };
 
 const summed = [_]Summed{
+    .{
+        .kinds = &.{.null_data},
+        .one = "path to a null in the data",
+        .more = "paths to a null in the data",
+    },
     .{ .kinds = &.{.trap}, .one = "menu can trap the player", .more = "menus can trap the player" },
     .{
         .kinds = &.{.unanswered},
@@ -342,7 +391,8 @@ pub fn write_notes(
 /// A note without its place.
 pub fn write_note(linked: *const Linked, note: Note, writer: *Writer) Writer.Error!void {
     const tree = &linked.tree;
-    assert(note.declaration != none or note.kind == .trap);
+    assert(note.declaration != none or note.kind == .trap or note.kind == .null_data);
+    assert((note.reference != none) == (note.kind == .null_data));
     switch (note.kind) {
         .unanswered => {
             const item = tree.declarations[note.declaration];
@@ -384,6 +434,16 @@ pub fn write_note(linked: *const Linked, note: Note, writer: *Writer) Writer.Err
         .untabled => {
             try writer.writeAll("no 'kreate: area' value names the event area ");
             try story_cue_table.write_path(linked, writer, note.declaration);
+        },
+        .null_data => {
+            const reference = linked.references[note.reference];
+            const names = linked.reference_names[reference.names_start..];
+            const is_item = reference.form_of() == .item;
+            for (names[0..reference.names_count], 0..) |name, position| {
+                if (position > 0 or is_item) try writer.writeAll(".");
+                try writer.writeAll(linked.strings.get(name));
+            }
+            try writer.writeAll(" is null until the game gives it a value");
         },
     }
 }

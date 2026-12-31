@@ -28,6 +28,7 @@ pub fn of(linked: *const Linked, note: Note, buffer: *[places_max]Place) []const
         },
         .untabled => return tables_of(linked, buffer),
         .unheard, .offstage, .runs_out, .trap, .extern_routine, .extern_function => return &.{},
+        .null_data => return &.{},
     }
 }
 

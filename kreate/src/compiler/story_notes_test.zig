@@ -110,8 +110,45 @@ test "§13.2: each kind of note, and what isn't one" {
     );
 }
 
+test "§13.2: a path to a null in the shipped data, and what isn't one" {
+    try expect_notes(&.{
+        .{ .path = "cards.ziggy", .bytes =
+        \\{
+        \\    "owl": .{ .cost = 5, .maker = .{ .age = 3 }, .foe = .moth },
+        \\    "moth": .{ .cost = null, .foe = .owl },
+        \\}
+        },
+        .{ .path = "cards.ziggy-schema", .bytes =
+        \\/// kreate: enum Card
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    cost: ?int,
+        \\    maker: ?Maker,
+        \\    /// kreate: item Card
+        \\    foe: any,
+        \\    sizes: []int,
+        \\    struct Maker { age: int }
+        \\}
+        },
+        .{ .path = "story.krt", .bytes =
+        \\function cost = cards.moth.cost
+        \\function costs = .moth.cost + cards.owl.cost + .owl.maker.age
+        \\function age = cards.moth.maker.age
+        \\function foe(card: .Card) = [cards.moth.foe, .owl.foe, card.foe]
+        \\function sizes = @count(cards.moth.sizes)
+        \\
+        },
+    },
+        \\cards.moth.cost is null until the game gives it a value at story.krt:1:17
+        \\.moth.cost is null until the game gives it a value at story.krt:2:18
+        \\cards.moth.maker.age is null until the game gives it a value at story.krt:3:16
+        \\
+    );
+}
+
 test "a summary counts each kind, worst first" {
-    var notes: [16]story_notes.Note = undefined;
+    var notes: [32]story_notes.Note = undefined;
     const kinds = std.enums.values(story_notes.Kind);
     for (notes[0 .. 2 * kinds.len], 0..) |*note, index| note.* = .{
         .kind = kinds[index % kinds.len],
@@ -123,14 +160,16 @@ test "a summary counts each kind, worst first" {
         .{ notes[4..5], "1 menu can trap the player (--notes lists them)\n" },
         .{
             notes[0..kinds.len],
-            "1 menu can trap the player; 1 event that no line answers; " ++
+            "1 path to a null in the data; " ++
+                "1 menu can trap the player; 1 event that no line answers; " ++
                 "1 event area that no data names; 1 actor that no 'on' line names; " ++
                 "1 area where a run can run out; 1 character offstage; " ++
                 "2 externs for the host to bind (--notes lists them)\n",
         },
         .{
             notes[0 .. 2 * kinds.len],
-            "2 menus can trap the player; 2 events that no line answers; " ++
+            "2 paths to a null in the data; " ++
+                "2 menus can trap the player; 2 events that no line answers; " ++
                 "2 event areas that no data names; 2 actors that no 'on' line names; " ++
                 "2 areas where a run can run out; 2 characters offstage; " ++
                 "4 externs for the host to bind (--notes lists them)\n",
