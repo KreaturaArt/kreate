@@ -23,7 +23,7 @@ name = "kreate"
 source = { git = "https://github.com/KreaturaArt/kreate", rev = "dc68cd4c9218c3dcd93ee1cdfd32da54022b97be", subpath = "tree-sitter-kreate" }
 
 # Ziggy's languages, as its own editors/helix has them, but served by kreate's server, which
-# asks `ziggy lsp` for what is Ziggy's own.
+# has Ziggy's module in it.
 
 [[language]]
 name = "ziggy"

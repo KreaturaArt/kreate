@@ -4,7 +4,7 @@
 [Ziggy's extension](https://github.com/lvignoli/zed-ziggy), and never built. Corrections are
 welcome.
 
-`kreate` and `ziggy` must be on your PATH ([editors/README.md](../README.md)). Zed builds an
+`kreate` must be on your PATH ([editors/README.md](../README.md)). Zed builds an
 extension with Rust, installed through rustup. Make a folder with these files:
 
 ```toml
@@ -87,7 +87,7 @@ Copy `tree-sitter-kreate/queries/highlights.scm` to `languages/kreate/highlights
 ## Ziggy files
 
 The languages `ziggy` and `ziggy-schema` come from Ziggy's own extension, which starts `ziggy lsp`
-for them. kreate's server starts one itself, so turn that one off in Zed's `settings.json`:
+for them. kreate's server does the same for them, so turn that one off in Zed's `settings.json`:
 
 ```json
 {

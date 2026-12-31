@@ -88,7 +88,7 @@ game/
    `kreate import --check` and `zig build test`. Every command fails the build on
    an error (§11.4.1).
 5. Every editor runs kreate's language server. It serves `.krt`, `.ziggy` and
-   `.ziggy-schema` files and forwards plain Ziggy requests to Ziggy's own server
+   `.ziggy-schema` files, and has Ziggy's own module in it for what is plain Ziggy
    (§11.5).
 
 ## 4. The Zig side

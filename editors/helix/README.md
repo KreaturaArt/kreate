@@ -18,7 +18,7 @@ language server too, and colours if you have Ziggy's grammars (below).
 
 ## Install it
 
-1. Put `kreate` and `ziggy` on your PATH ([editors/README.md](../README.md)).
+1. Put `kreate` on your PATH ([editors/README.md](../README.md)).
 2. Add [languages.toml](languages.toml) to `~/.config/helix/languages.toml`. If you have Ziggy's
    languages there already, set their `language-servers` to `["kreate-lsp"]` instead of adding
    them twice; their `formatter` can stay.

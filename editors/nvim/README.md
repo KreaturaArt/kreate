@@ -4,7 +4,7 @@ Tried with Neovim 0.13.0 on Linux, by a script on the `stair` sample: everything
 it says otherwise. The language server's part needs Neovim 0.11, the grammar's part 0.12, which
 nvim-treesitter asks for.
 
-`kreate` and `ziggy` must be on your PATH ([editors/README.md](../README.md)).
+`kreate` must be on your PATH ([editors/README.md](../README.md)).
 
 ## The language server
 
@@ -37,7 +37,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 ```
 
 Take out the autocommands that start `ziggy lsp`, if you have them from Ziggy's own setup: kreate's
-server starts one itself.
+server does the same for Ziggy files.
 
 `K` is hover, `ctrl-]` goes to a declaration, `grr` lists the places that name it and `grn` renames
 it, `gra` offers the fixes for an error, `gO` lists what the file declares, `ctrl-x ctrl-o` completes

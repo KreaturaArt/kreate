@@ -27,9 +27,9 @@ and offers the fix where the linker knows one. It goes to where a name is declar
 renames every place that names it, in scripts, data and schemas, and says on hover what the link
 knows of it. It lists what a file and the open stories declare, formats scripts, and completes the
 keywords, names and paths that may stand at the cursor, and what kreate's markers say in Ziggy
-files. The rest of what is Ziggy's, as the formatting of its files, it leaves to `ziggy lsp`, if
-there is a `ziggy` on the PATH. Its tests play an editor's transcripts, `test/lsp/*.lsptest`
-(`src/lsp/transcript.zig`).
+files. It does what `ziggy lsp` does as well, for any Ziggy file: Ziggy's own module finds the
+errors and formats, and fields, cases and values are completed by the schema. Its tests play an
+editor's transcripts, `test/lsp/*.lsptest` (`src/lsp/transcript.zig`).
 
 `src/core` holds what they share: the limits of §13.1 and a bounded stack.
 

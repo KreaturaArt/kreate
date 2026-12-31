@@ -11,14 +11,10 @@ Setups for `kreate lsp`, kreate's language server ([spec §11.5](../design/spec.
 
 The server serves a story's scripts and its Ziggy files, so an editor runs one server for `.krt`,
 `.kreate`, `.ziggy` and `.ziggy-schema`. Don't run `ziggy lsp` for them beside it: kreate's server
-starts one itself and passes on what it says, with no error twice.
+has Ziggy's own module in it, so it does the same for any Ziggy file, and reports no error twice.
 
-Two commands must be on the PATH the editor sees:
-
-- **`kreate`**: `cd kreate && zig build` puts it into `kreate/zig-out/bin`.
-- **`ziggy`**, [v0.3.0](https://github.com/kristoff-it/ziggy/releases): for the formatting and
-  completion of Ziggy files, and the errors of Ziggy's syntax. Without it the server says so
-  once and does the rest.
+`kreate` must be on the PATH the editor sees: `cd kreate && zig build` puts it into
+`kreate/zig-out/bin`. A `ziggy` command isn't needed.
 
 Every open story takes up to 1 GiB of memory, of which the system gives only what is used;
 `kreate lsp --story-memory MIB` changes that.
