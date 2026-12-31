@@ -3465,7 +3465,7 @@ issue 80ef11d4-d6ee-493d-a14c-48ad8d6c9b19 312 7412842164
 issue 43e3040f-1376-4d60-8555-1ab456b7300d 313 7412842833
  title db8d0667acf795f0dd9fa866f5992dbf
  body 6803e6969595245c27018c0da09e8b61
- state open
+ state closed completed
  labels cli status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
