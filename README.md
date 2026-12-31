@@ -17,8 +17,9 @@ the game sends events, and kreate answers with lines, options and barks.
   folds, indents and recovery for half-written files. [editors/](editors/README.md) sets both up in Helix, Neovim
   and Zed.
 - **A Zig runtime** compiles a story into a game with a Zig core, with typed bindings, saves and
-  hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)); a Godot plugin is designed in the
-  spec and not built yet.
+  hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)).
+- **A Godot plugin** plays a story in a scene, with a dialog box, a dock for writer and level
+  designer, hot reload and exports ([docs/godot.md](docs/godot.md)).
 - **Translated from the start:** every text gets an ID of its own, goes to translators as PO,
   XLIFF or CSV, and comes back checked ([docs/translation.md](docs/translation.md)).
 
@@ -56,7 +57,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Editor sample | A [dvui](https://github.com/david-vanderson/dvui) editor with highlighting, a syntax tree and error list |
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, card texts with slots, previews, voice lists, and mods with texts of their own |
-| Godot plugin | Designed (spec §12); its [spikes](godot-kreate/SPIKES.md) are done, and [godot-kreate](godot-kreate/README.md) plays runs |
+| Godot plugin | Built, for Godot 4.7 ([godot-kreate](godot-kreate/README.md)): the director, a dialog box, the editor's dock, a debugger tab and exports, with a demo; tried without a window so far |
 
 ## A taste of kreate
 
@@ -224,6 +225,7 @@ Helix with this checkout's server and grammar without touching your Helix config
 | Document | What it holds |
 |---|---|
 | [docs/concepts.md](docs/concepts.md) | How a game talks to a story: events, runs, the queue and barks, step by step |
+| [docs/godot.md](docs/godot.md) | kreate in Godot: what the writer, the level designer and the programmer do |
 | [docs/translation.md](docs/translation.md) | Translating a story: what writers, card designers, the localisation lead, translators and the core's programmers do |
 | [goals.md](goals.md) | The design choices every proposal must satisfy, and the departures from Zig |
 | [design/spec.md](design/spec.md) | The language reference |

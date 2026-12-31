@@ -1,0 +1,54 @@
+name: godot-kreate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "godot-kreate/**"
+      - "kreate/**"
+      - "samples/story/**"
+      - ".github/workflows/godot-kreate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "godot-kreate/**"
+      - "kreate/**"
+      - "samples/story/**"
+      - ".github/workflows/godot-kreate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: godot-kreate
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      # Zig, and Godot's own release.
+      - name: Set up mise tools
+        uses: jdx/mise-action@v4
+        with:
+          working_directory: godot-kreate
+          cache: true
+
+      # Zig's packages (mise.toml sends them to ~/.cache/zig-pkg), so a run doesn't fetch
+      # them again from servers that sometimes fail or refuse. A package's folder is named
+      # by its hash: a restored older cache only holds more. Each workflow has its own key,
+      # for a key once saved isn't saved again, and each fetches packages of its own.
+      - name: Cache Zig packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/zig-pkg
+          key: zig-pkg-godot-${{ runner.os }}-${{ hashFiles('**/build.zig.zon') }}
+          restore-keys: zig-pkg-godot-${{ runner.os }}-
+
+      - name: Run CI
+        run: mise run ci

@@ -11,6 +11,14 @@ run = "zig build"
 description = "Check the plugin in Godot without a window"
 run = "zig build check"
 
+[tasks.ci]
+description = "Run formatting, lint and the checks in Godot"
+run = ["zig build lint", "zig build check"]
+
+[tasks.demo]
+description = "Play the demo, the lantern fair"
+run = ["zig build", "godot --path demo --import --headless", "godot --path demo"]
+
 [tasks.lint]
 description = "Check TigerStyle rules and the format of the Zig sources"
 run = "zig build lint"

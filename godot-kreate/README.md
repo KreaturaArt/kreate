@@ -1,8 +1,8 @@
 # godot-kreate
 
 The Godot side of kreate: the plugin of [spec §12](../design/spec.md#12-the-godot-plugin), a
-GDExtension for Godot 4.7 written in Zig with [gdzig](https://github.com/gdzig/gdzig). It is being
-built (milestone M7); so far a game can play a story with it, and export one.
+GDExtension for Godot 4.7 written in Zig with [gdzig](https://github.com/gdzig/gdzig).
+[docs/godot.md](../docs/godot.md) is the guide for a team that uses it, and `demo/` a small game.
 
 [mise](https://mise.jdx.dev) installs Zig 0.17.1 and Godot 4.7.2:
 
@@ -87,6 +87,8 @@ if $KreateDialogBox.is_reading():
   of the classes' methods, properties and signals.
 - `addon/`: the rest of the addon. Its `editor/` has the scripts of the dock, and a `.gdignore`, so
   that no export has them.
+- `demo/`: the lantern fair of `samples/story` as a game, which `-- --walk-through` has play itself.
+  The build puts the addon and a copy of the story into it, so change the story in `samples/`.
 - `editor_checks/`: a project that checks the plugin's part in the editor and in an exported game.
   The build copies it to `zig-out/editor_checks`, as the plugin writes to the project.
 - `checks/`: a project whose scenes check the plugin, one for each part. Its `check.gd` writes down

@@ -5,9 +5,9 @@ near someone, used an item, something happened), and kreate answers with **lines
 **options** and **barks**. This page follows one evening at the lantern fair, from
 [samples/story/fair/fair.krt](../samples/story/fair/fair.krt), through the Godot plugin.
 
-The events, runs and barks are built, for games with a Zig core
-([kreate in a Zig game](../README.md#kreate-in-a-zig-game)); the Godot plugin is designed and not
-built yet. The reference is
+A game with a Zig core sends the same events and hears the same answers
+([kreate in a Zig game](../README.md#kreate-in-a-zig-game)). [godot.md](godot.md) says who does what
+in a Godot project, and its demo plays the evening below. The reference is
 [design/spec.md](../design/spec.md): the runtime model (§8), the engine-neutral host
 interface (§11) and the Godot plugin (§12).
 
@@ -127,9 +127,9 @@ The game's clock calls `Kreate.happen(&"fireworks")`.
 - Its lines arrive through the `bark` signal. The narration has no speaker, so the game
   chooses how to show it. Fenn's line plays only if the player has been to Fenn's stall, and
   shows over Fenn's node.
-- Ada's menu and the run's place are untouched.
-- What changed is the bark area's history: `fireworks_show` has played. On the next step, Ada offers
-  "Ask if the gate is closing", and the gate's `emptying` cue can play.
+- The run's place is untouched: Ada still waits.
+- What changed is the bark area's history: `fireworks_show` has played. So Ada's menu comes again
+  as `options`, now with "Ask if the gate is closing", and the gate's `emptying` cue can play.
 
 ### 4. The player clicks Tam while Ada still waits: the queue
 
