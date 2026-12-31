@@ -147,6 +147,7 @@ pub fn output_bytes_max_of_source(comptime T: type, source: []const u8) u64 {
 /// The size and the alignment of the largest element an array or a map of `T` has: 0 and 1
 /// without one.
 fn largest_element(comptime T: type) struct { u64, u64 } {
+    @setEvalBranchQuota(type_table.evaluation_quota);
     var bytes: u64 = 0;
     var alignment: u64 = 1;
     for (type_table.reachable(T)) |Z| {
@@ -201,6 +202,7 @@ const Decoder = struct {
     stack: core.BoundedStack(Frame, stack_capacity) = .{},
 
     fn run(decoder: *Decoder, comptime T: type, result: *T) Error!void {
+        @setEvalBranchQuota(type_table.evaluation_quota);
         const table = comptime type_table.reachable(T);
         decoder.push(.{
             .kind = .value,
@@ -319,6 +321,7 @@ const Decoder = struct {
 
 /// The fields of the struct in `table` with the most.
 fn fields_max(comptime table: []const type) u32 {
+    @setEvalBranchQuota(type_table.evaluation_quota);
     var most: u32 = 0;
     for (table) |Z| {
         if (type_table.kind_of(Z) != .@"struct") continue;
@@ -579,6 +582,7 @@ fn decode_field(
     frame: Frame,
 ) Error!void {
     const target: *Z = @ptrCast(@alignCast(frame.destination));
+    @setEvalBranchQuota(type_table.evaluation_quota);
     const info = @typeInfo(Z).@"struct";
     assert(frame.index < info.field_names.len);
     if (frame.index + 1 < info.field_names.len) {
@@ -652,6 +656,7 @@ fn decode_union(
     const index = frame.node;
     assert(document.node(index).tag == .@"union" or document.node(index).tag == .@"enum");
     const name = document.name(index);
+    @setEvalBranchQuota(type_table.evaluation_quota);
     const info = @typeInfo(Z).@"union";
     const declaration = schema.types[frame.schema_type].child;
     inline for (info.field_names, info.field_types) |field_name, Field| {

@@ -34,6 +34,7 @@ pub fn agree(
     schema_path: []const u8,
     diagnostic: *Diagnostic,
 ) error{TypeMismatch}!void {
+    @setEvalBranchQuota(type_table.evaluation_quota);
     const table = comptime type_table.reachable(Root);
     var walk: Walk = .{
         .schema = schema,
@@ -184,6 +185,7 @@ fn agree_struct(
     assert(schema.types[schema_type].tag == .named);
     const declaration = schema.types[schema_type].child;
     if (schema.declarations[declaration].kind != .@"struct") return mismatch(T, walk, schema_type);
+    @setEvalBranchQuota(type_table.evaluation_quota);
     const info = @typeInfo(T).@"struct";
     inline for (info.field_names, info.field_types, info.field_attrs) |name, Field, attrs| {
         const member = schema.find_member(declaration, name) orelse return walk.fail(
@@ -244,6 +246,7 @@ fn agree_case(
     case: []const u8,
     payload: u32,
 ) error{TypeMismatch}!void {
+    @setEvalBranchQuota(type_table.evaluation_quota);
     const info = @typeInfo(T).@"union";
     inline for (info.field_names, info.field_types) |name, Field| {
         if (std.mem.eql(u8, name, case)) {

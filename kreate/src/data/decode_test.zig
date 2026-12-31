@@ -7,6 +7,7 @@ const testing = std.testing;
 const decode_module = @import("decode.zig");
 const decode = decode_module.decode;
 const Entry = @import("type_table.zig").Entry;
+const types_max = @import("type_table.zig").types_max;
 const Items = @import("items.zig").Items;
 const keys_of = @import("items.zig").keys_of;
 const KeyedEntry = @import("type_table.zig").KeyedEntry;
@@ -395,4 +396,52 @@ test "a list or a map left out decodes to an empty one, or to the Zig default" {
     const B = struct { map: std.EnumArray(Suit, u8) };
     const message = fixture.message(B, "$ = B struct B { map: {:}int }", ".{}");
     try testing.expect(std.mem.startsWith(u8, message, "missing field 'map': the Zig enum "));
+}
+
+/// A core's struct that reaches as many types as a decode allows: itself and one integer type
+/// for each field, `u1` to `u255`. The tests that decode it set no branch quota of their own,
+/// as a core doesn't.
+const Wide = wide: {
+    @setEvalBranchQuota(100_000);
+    var names: [types_max - 1][]const u8 = undefined;
+    var types: [types_max - 1]type = undefined;
+    for (&names, &types, 1..) |*name, *T, bits| {
+        name.* = std.fmt.comptimePrint("bits_{d}", .{bits});
+        T.* = @Int(.unsigned, bits);
+    }
+    const final = names;
+    break :wide @Struct(.auto, null, &final, &types, &@splat(.{}));
+};
+
+test "ea8ee8b: a core's type reaches as many types as the table holds, without a quota" {
+    var schema_bytes: [16 * 1024]u8 = undefined;
+    var document_bytes: [16 * 1024]u8 = undefined;
+    var schema: std.Io.Writer = .fixed(&schema_bytes);
+    var document: std.Io.Writer = .fixed(&document_bytes);
+    try schema.writeAll("$ = Wide\nstruct Wide {\n");
+    for (1..types_max) |bits| {
+        try schema.print("    bits_{d}: int,\n", .{bits});
+        try document.print(".bits_{d} = 1,\n", .{bits});
+    }
+    try schema.writeAll("}\n");
+    const Large = struct {
+        var nodes: [2 * types_max]document_module.Node = undefined;
+        var members: [types_max]schema_module.Member = undefined;
+        var types: [2 * types_max]schema_module.Type = undefined;
+    };
+    var fixture: Fixture = .{};
+    const decoded = try decode(Wide, .{
+        .document_path = "wide.ziggy",
+        .document = document.buffered(),
+        .schema_path = "wide.ziggy-schema",
+        .schema = schema.buffered(),
+    }, .{
+        .nodes = &Large.nodes,
+        .declarations = &fixture.declarations,
+        .members = &Large.members,
+        .types = &Large.types,
+    }, &fixture.output, &fixture.diagnostic);
+    try testing.expectEqual(1, decoded.bits_1);
+    try testing.expectEqual(1, decoded.bits_255);
+    try testing.expectEqual(0, decode_module.output_bytes_max_of_source(Wide, ""));
 }

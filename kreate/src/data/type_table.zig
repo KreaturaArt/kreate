@@ -104,9 +104,15 @@ fn children(comptime T: type) []const type {
 /// At most this many distinct types are reached from one root type.
 pub const types_max = 256;
 
+/// The comptime branches of a function that walks the table for each of a type's fields, or
+/// for each type in it: enough for `types_max` types with some hundred fields each. Every
+/// function that does sets it, as the caller, a core's code, has only Zig's own 1000.
+pub const evaluation_quota = 10_000_000;
+
 /// Every type reached from Root, Root first; each type once.
 pub fn reachable(comptime Root: type) []const type {
     comptime {
+        @setEvalBranchQuota(evaluation_quota);
         var types: [types_max]type = undefined;
         types[0] = Root;
         var count: usize = 1;
@@ -132,6 +138,7 @@ pub fn reachable(comptime Root: type) []const type {
 /// The index of T in `table`.
 pub fn id_of(comptime table: []const type, comptime T: type) u16 {
     comptime {
+        @setEvalBranchQuota(evaluation_quota);
         for (table, 0..) |candidate, index| {
             if (candidate == T) return index;
         }
