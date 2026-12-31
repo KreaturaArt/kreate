@@ -1,0 +1,45 @@
+name: vscode
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "editors/vscode/**"
+      - "tree-sitter-kreate/**"
+      - "samples/**"
+      - ".github/workflows/vscode.yml"
+  push:
+    branches: [main]
+    paths:
+      - "editors/vscode/**"
+      - "tree-sitter-kreate/**"
+      - "samples/**"
+      - ".github/workflows/vscode.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: editors/vscode
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@v4
+        with:
+          working_directory: editors/vscode
+          cache: true
+
+      - name: Fetch the packages
+        run: mise run install
+
+      - name: Test the grammars and the settings
+        run: mise run test

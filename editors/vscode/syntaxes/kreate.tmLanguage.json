@@ -1,0 +1,638 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "kreate",
+  "scopeName": "source.kreate",
+  "fileTypes": [
+    "krt",
+    "kreate"
+  ],
+  "comment": "The scopes stand for the captures of tree-sitter-kreate/queries/highlights.scm; test/grammar.test.mjs compares the two on every sample.",
+  "patterns": [
+    {
+      "include": "#line-tokens"
+    },
+    {
+      "include": "#blocks"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#rows"
+    },
+    {
+      "include": "#expression"
+    }
+  ],
+  "repository": {
+    "line-tokens": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#prose"
+        },
+        {
+          "include": "#prompt"
+        },
+        {
+          "include": "#tag"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "invalid.illegal.kreate",
+          "match": "//!.*$"
+        },
+        {
+          "name": "comment.line.documentation.kreate",
+          "match": "///(?!/).*$"
+        },
+        {
+          "name": "comment.line.double-slash.kreate",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "prose": {
+      "name": "meta.prose.kreate",
+      "begin": "\\|",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.other.sigil.kreate"
+        }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "include": "#text"
+        }
+      ]
+    },
+    "prompt": {
+      "name": "meta.prompt.kreate",
+      "begin": "\\?",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.other.sigil.kreate"
+        }
+      },
+      "end": "$",
+      "contentName": "markup.heading.kreate",
+      "patterns": [
+        {
+          "include": "#text"
+        }
+      ]
+    },
+    "tag": {
+      "name": "meta.tag.kreate",
+      "begin": "#",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.other.sigil.kreate"
+        }
+      },
+      "end": "$",
+      "contentName": "entity.other.attribute-name.kreate",
+      "patterns": [
+        {
+          "include": "#text"
+        }
+      ]
+    },
+    "text": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.kreate",
+          "match": "\\\\[{}\\\\/]"
+        },
+        {
+          "name": "keyword.operator.glue.kreate",
+          "match": "\\\\(?=[ \\t]*$)"
+        },
+        {
+          "name": "invalid.illegal.kreate",
+          "match": "\\\\."
+        },
+        {
+          "include": "#inline"
+        }
+      ]
+    },
+    "inline": {
+      "name": "meta.inline.kreate",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.inline.begin.kreate"
+        }
+      },
+      "end": "\\}|$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.inline.end.kreate"
+        }
+      },
+      "patterns": [
+        {
+          "begin": "(?<=[{])[ \\t]*(if)(?![A-Za-z0-9_])",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.conditional.kreate"
+            }
+          },
+          "end": "(?=[:}]|$)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.choices.kreate",
+          "begin": ":",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.separator.kreate"
+            }
+          },
+          "end": "(?=\\}|$)",
+          "patterns": [
+            {
+              "name": "punctuation.separator.choice.kreate",
+              "match": "/"
+            },
+            {
+              "include": "#text"
+            }
+          ]
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "blocks": {
+      "patterns": [
+        {
+          "match": "(?<![.@A-Za-z0-9_])(end)[ \\t]+(function|routine|character)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.kreate"
+            },
+            "2": {
+              "name": "storage.type.kreate"
+            }
+          }
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(end)[ \\t]+(area|cue|ask)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.kreate"
+            },
+            "2": {
+              "name": "keyword.other.kreate"
+            }
+          }
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(area|cue)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "keyword.other.kreate"
+            },
+            "2": {
+              "name": "entity.name.type.kreate"
+            }
+          }
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(do|say)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "keyword.other.kreate"
+            },
+            "2": {
+              "name": "entity.name.label.kreate"
+            }
+          }
+        },
+        {
+          "name": "meta.with.kreate",
+          "begin": "(?<![.@A-Za-z0-9_])with\\b",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.other.kreate"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#targets"
+            }
+          ]
+        },
+        {
+          "name": "keyword.other.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask)\\b"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?<![.@A-Za-z0-9_])(character|actor|enum)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "storage.type.kreate"
+            },
+            "2": {
+              "name": "entity.name.type.kreate"
+            }
+          }
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(var)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "storage.type.kreate"
+            },
+            "2": {
+              "name": "variable.other.kreate"
+            }
+          }
+        },
+        {
+          "name": "meta.parameters.kreate",
+          "begin": "(?<![.@A-Za-z0-9_])(function|routine)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.kreate"
+            },
+            "2": {
+              "name": "entity.name.function.kreate"
+            },
+            "3": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "end": "(\\))|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#parameters"
+            }
+          ]
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(function|routine)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "storage.type.kreate"
+            },
+            "2": {
+              "name": "entity.name.function.kreate"
+            }
+          }
+        },
+        {
+          "name": "meta.answer.kreate",
+          "begin": "(?<![.@A-Za-z0-9_])(on)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.kreate"
+            },
+            "2": {
+              "name": "entity.name.function.event.kreate"
+            }
+          },
+          "end": "$|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "patterns": [
+            {
+              "begin": ":",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.separator.kreate"
+                }
+              },
+              "end": "$",
+              "patterns": [
+                {
+                  "include": "#comments"
+                },
+                {
+                  "include": "#targets"
+                }
+              ]
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "storage.type.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:var|function|routine|extern|enum|character|actor|on|bark)\\b"
+        }
+      ]
+    },
+    "parameters": {
+      "patterns": [
+        {
+          "match": "(?<![.@A-Za-z0-9_])((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(:)[ \\t]*(\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.kreate"
+            },
+            "2": {
+              "name": "punctuation.separator.kreate"
+            },
+            "3": {
+              "name": "entity.name.type.kreate"
+            }
+          }
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(:)[ \\t]*(int|float|bool|text)\\b",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.kreate"
+            },
+            "2": {
+              "name": "punctuation.separator.kreate"
+            },
+            "3": {
+              "name": "support.type.kreate"
+            }
+          }
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "end": "(\\))|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "variable.parameter.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "targets": {
+      "patterns": [
+        {
+          "name": "keyword.operator.logical.kreate",
+          "match": "(?<![.@A-Za-z0-9_])or\\b"
+        },
+        {
+          "name": "entity.name.type.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "rows": {
+      "patterns": [
+        {
+          "name": "meta.condition.kreate",
+          "begin": "(?<![.@A-Za-z0-9_])(if)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.conditional.kreate"
+            }
+          },
+          "end": "(:)|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.separator.kreate"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "keyword.control.conditional.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:else|also)\\b"
+        },
+        {
+          "name": "keyword.control.repeat.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:once|again|side)\\b"
+        },
+        {
+          "name": "meta.settings.kreate",
+          "begin": "(?<![.@A-Za-z0-9_])(go)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*)[ \\t]*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.flow.kreate"
+            },
+            "2": {
+              "name": "entity.name.type.kreate"
+            },
+            "3": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "end": "(\\))|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "(?<![.@A-Za-z0-9_])((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(=)(?!=)",
+              "captures": {
+                "1": {
+                  "name": "variable.other.property.kreate"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.kreate"
+                }
+              }
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "match": "(?<![.@A-Za-z0-9_])(go)[ \\t]+((?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.flow.kreate"
+            },
+            "2": {
+              "name": "entity.name.type.kreate"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.flow.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:go|finish)\\b"
+        },
+        {
+          "match": "((?<![.@A-Za-z0-9_])(?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*)[ \\t]*(:)(?:[ \\t]*(\\()[ \\t]*((?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))[ \\t]*(\\)))?[ \\t]*(?=\\|)",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.kreate"
+            },
+            "2": {
+              "name": "punctuation.separator.kreate"
+            },
+            "3": {
+              "name": "punctuation.section.kreate"
+            },
+            "4": {
+              "name": "entity.other.attribute-name.kreate"
+            },
+            "5": {
+              "name": "punctuation.section.kreate"
+            }
+          }
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.kreate",
+          "match": "\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+          "name": "invalid.illegal.kreate",
+          "match": "(?<!@)\".*$"
+        },
+        {
+          "name": "invalid.illegal.kreate",
+          "match": "(?<![A-Za-z0-9_])[0-9]+(?:\\.[0-9]+)?[A-Za-z_][A-Za-z0-9_]*"
+        },
+        {
+          "name": "constant.numeric.decimal.kreate",
+          "match": "(?<![A-Za-z0-9_])[0-9]+\\.[0-9]+"
+        },
+        {
+          "name": "constant.numeric.integer.kreate",
+          "match": "(?<![A-Za-z0-9_])[0-9]+"
+        },
+        {
+          "name": "keyword.operator.logical.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:and|or|not|has|lacks)\\b"
+        },
+        {
+          "name": "constant.language.boolean.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:true|false)(?![A-Za-z0-9_.])"
+        },
+        {
+          "name": "variable.other.enummember.kreate",
+          "match": "(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))+"
+        },
+        {
+          "name": "support.function.kreate",
+          "match": "@[A-Za-z_][A-Za-z0-9_]*"
+        },
+        {
+          "name": "entity.name.function.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*(?=[ \\t]*\\()"
+        },
+        {
+          "name": "variable.other.kreate",
+          "match": "(?<![.@A-Za-z0-9_])(?:(?!(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|bark|once|again|side|if|else|also|go|finish|and|or|not|has|lacks)\\b)[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\")(?:\\.(?:[A-Za-z_][A-Za-z0-9_]*|@\"(?:[^\"\\\\]|\\\\.)*\"))*"
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "end": "(\\))|(?=[|?#}])|(?=[|?#]|(?<![.@\"A-Za-z0-9_])(?:area|cue|end|do|say|with|needs|wants|ask|var|function|routine|extern|enum|character|actor|on|if|else|also|go|finish)\\b)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.kreate"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.kreate",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.assignment.kreate",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.kreate",
+          "match": "[+*/-]"
+        },
+        {
+          "name": "punctuation.section.kreate",
+          "match": "[\\[\\]()]"
+        },
+        {
+          "name": "punctuation.separator.kreate",
+          "match": "[,:]"
+        }
+      ]
+    }
+  }
+}

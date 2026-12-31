@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ziggy",
+  "scopeName": "source.ziggy",
+  "fileTypes": ["ziggy"],
+  "patterns": [
+    { "name": "comment.line.double-slash.ziggy", "match": "//.*$" },
+    { "name": "string.quoted.other.multiline.ziggy", "match": "\\\\\\\\.*$" },
+    {
+      "comment": "A key of a map.",
+      "begin": "\"(?=(?:[^\"\\\\]|\\\\.)*\"[ \\t]*:)",
+      "end": "\"|$",
+      "name": "support.type.property-name.ziggy",
+      "patterns": [{ "include": "#escapes" }]
+    },
+    {
+      "begin": "\"",
+      "end": "\"|$",
+      "name": "string.quoted.double.ziggy",
+      "patterns": [{ "include": "#escapes" }]
+    },
+    {
+      "comment": "A field of a struct.",
+      "match": "(\\.[A-Za-z_][A-Za-z0-9_]*)[ \\t]*(=)",
+      "captures": {
+        "1": { "name": "variable.other.property.ziggy" },
+        "2": { "name": "keyword.operator.assignment.ziggy" }
+      }
+    },
+    {
+      "comment": "A case of a union, with a value or without.",
+      "name": "variable.other.enummember.ziggy",
+      "match": "\\.[A-Za-z_][A-Za-z0-9_]*"
+    },
+    { "name": "constant.language.ziggy", "match": "\\b(?:true|false|null)\\b" },
+    {
+      "name": "constant.numeric.ziggy",
+      "match": "-?\\b[0-9][0-9A-Za-z_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?\\b"
+    },
+    { "name": "punctuation.section.ziggy", "match": "\\.(?=\\{)|[{}\\[\\]()]" },
+    { "name": "punctuation.separator.ziggy", "match": "[,:]" }
+  ],
+  "repository": {
+    "escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.ziggy",
+          "match": "\\\\(?:[nrt'\"\\\\]|x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]+\\})"
+        },
+        { "name": "invalid.illegal.ziggy", "match": "\\\\." }
+      ]
+    }
+  }
+}

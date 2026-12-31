@@ -1,0 +1,15 @@
+[tools]
+node = "24.24.0"
+# Reads the samples with ../../tree-sitter-kreate, which the grammar here is compared with.
+tree-sitter = "0.27.2"
+
+[tasks.install]
+description = "Fetch the packages of package-lock.json, without their scripts"
+run = "npm ci --ignore-scripts"
+
+[tasks.test]
+description = "Compare the TextMate grammar with tree-sitter's on every sample"
+run = "node --test"
+
+[env]
+TREE_SITTER_JS_RUNTIME = "native"

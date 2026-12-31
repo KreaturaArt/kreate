@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ziggy Schema",
+  "scopeName": "source.ziggy_schema",
+  "fileTypes": ["ziggy-schema"],
+  "patterns": [
+    {
+      "comment": "A doc comment may tell kreate what the type is for it (spec §3.6).",
+      "match": "(///[ \\t]*)(kreate:)(.*)$",
+      "captures": {
+        "0": { "name": "comment.line.documentation.ziggy_schema" },
+        "2": { "name": "keyword.other.directive.ziggy_schema" }
+      }
+    },
+    { "name": "comment.line.documentation.ziggy_schema", "match": "///.*$" },
+    { "name": "invalid.illegal.ziggy_schema", "match": "//.*$" },
+    {
+      "match": "\\b(struct|union)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "storage.type.ziggy_schema" },
+        "2": { "name": "entity.name.type.ziggy_schema" }
+      }
+    },
+    { "name": "storage.type.ziggy_schema", "match": "\\b(?:struct|union)\\b" },
+    {
+      "match": "([A-Za-z_][A-Za-z0-9_]*)[ \\t]*(:)",
+      "captures": {
+        "1": { "name": "variable.other.property.ziggy_schema" },
+        "2": { "name": "punctuation.separator.ziggy_schema" }
+      }
+    },
+    {
+      "comment": "A case of a union that holds no value.",
+      "name": "variable.other.enummember.ziggy_schema",
+      "match": "(?<=[{,][ \\t]|^|^[ \\t]|[ \\t][ \\t])[A-Za-z_][A-Za-z0-9_]*(?=[ \\t]*(?:,|\\}|$))"
+    },
+    { "name": "support.type.ziggy_schema", "match": "\\b(?:bytes|int|float|bool|any)\\b" },
+    { "name": "entity.name.type.ziggy_schema", "match": "[A-Za-z_][A-Za-z0-9_]*" },
+    { "name": "keyword.operator.type.ziggy_schema", "match": "\\{:\\}|\\[\\]|\\?" },
+    { "name": "keyword.other.root.ziggy_schema", "match": "\\$" },
+    { "name": "keyword.operator.assignment.ziggy_schema", "match": "=" },
+    { "name": "punctuation.section.ziggy_schema", "match": "[{}]" },
+    { "name": "punctuation.separator.ziggy_schema", "match": "," }
+  ]
+}
