@@ -2741,7 +2741,7 @@ issue b36c2d5e-7dd5-4bd0-98c3-a2ac7357c51f 247 7369632647
 issue a6bbe086-9fd0-47c8-901d-f55e830f9d7e 248 7369633469
  title 1998779bfdb73f877220b4a6ad7d334b
  body 20d79e58643be8e119d827f5bbcbec87
- state open
+ state closed completed
  labels compiler priority:low runtime status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
