@@ -120,6 +120,77 @@ test "§10.4: a printed line has its line ID, a title too; none without a lock f
     , text.written());
 }
 
+/// Expects the take of each line that the cue of `rows` prints, a line each, without its ID.
+fn expect_takes(comptime rows: []const u8, expected: []const u8) !void {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const unlocked = [_]Entry{
+        .{ .path = "story.krt", .bytes = "var card = .owl\nvar other = .hare\nvar cards_met = " ++
+            "[.owl, .hare]\nvar coins = 2\nfunction named(kind) = kind.name\n" ++
+            "extern routine show(kind: .CardKind)\n    | {kind.name}!\nend routine\n" ++
+            "area a\n    cue c again\n" ++ rows ++ "        do ? Go\n    end cue\nend area\n" },
+        .{ .path = "cards.ziggy-schema", .bytes = "/// kreate: enum CardKind\n$ = {:}Card\n" ++
+            "struct Card {\n    /// kreate: text\n    name: bytes,\n    cost: int,\n" ++
+            "    /// kreate: item CardKind\n    next: any,\n}\n" },
+        .{ .path = "cards.ziggy", .bytes = "{\n" ++
+            "    \"owl\": .{ .name = \"Owl\", .cost = 2, .next = .hare },\n" ++
+            "    \"hare\": .{ .name = \"Hare\", .cost = 0, .next = .hare },\n}\n" },
+    };
+    const entries = try compiler.line_testing.with_lock(arena, &unlocked, null);
+    const story = try kreate_testing.story_of(
+        arena,
+        try kreate_testing.link(arena, entries),
+        .unbound,
+    );
+    try story.start(story.find_area("a").?, &.{}, &.{ .words = &.{} });
+    _ = try story.step();
+    const output = &story.run.output;
+    var text: std.Io.Writer.Allocating = .init(arena);
+    for (output.lines[0..output.lines_count]) |line| {
+        const take = output.text_of(line.take);
+        if (take.len > 0) try testing.expectStringStartsWith(take, line.line_id.?.text());
+        const suffix = if (take.len == 0) "none" else take[line.line_id.?.text().len..];
+        try text.writer.print("{s}: {s}\n", .{ output.text_of(line.text), suffix });
+    }
+    try testing.expectEqualStrings(expected, text.written());
+}
+
+test "§10.4: a line's take has the choices it printed, and the items it hangs on" {
+    try expect_takes(
+        \\        | A gull. {@em: So} there{@pause(0.5)}.
+        \\        | It {if coins == 1: pours / rains{if coins > 1: , still}}.
+        \\        | One{if coins > 9: , or more}.
+        \\        | {@plural(coins): Coin / Coins} {@cycle: here / there}{@once: !}.
+        \\
+    ,
+        \\A gull. So there.: 
+        \\It rains, still.: .2.1
+        \\One.: .0
+        \\Coins here!.: .2.1.1
+        \\
+    );
+    try expect_takes(
+        \\        | {card.name}, {card.next.name} and {other.name}{if coins > 1: : {card.name}}.
+        \\        | {cards.owl.name} and {card}, {card.cost} coins.
+        \\        | {coins} coins.
+        \\        | {if coins > 9: {coins} / Few} coins.
+        \\        | {cards_met}.
+        \\        | {named(card)}.
+        \\        show(.hare)
+        \\
+    ,
+        \\Owl, Hare and Hare: Owl.: .owl.hare.1
+        \\Owl and owl, 2 coins.: .owl
+        \\2 coins.: none
+        \\Few coins.: .2
+        \\owl, hare.: none
+        \\Owl.: none
+        \\Hare!: .hare
+        \\
+    );
+}
+
 test "a form that prints nothing takes one space next to it" {
     try expect_printed(
         \\var day = 1

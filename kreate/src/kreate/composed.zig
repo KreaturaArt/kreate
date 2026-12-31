@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const limits = @import("core").limits;
+const Take = @import("takes.zig").Take;
 
 const none = std.math.maxInt(u32);
 
@@ -35,6 +36,8 @@ pub const Composed = struct {
     pauses: [line_marks_max]Pause = undefined,
     pauses_count: u32 = 0,
     glue: bool = false,
+    /// The voice take that a printed line's words are of.
+    take: Take = .{},
 
     pub fn add_pause(composed: *Composed, seconds: f32) Error!void {
         if (composed.pauses_count == composed.pauses.len) return error.OutputFull;

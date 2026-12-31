@@ -111,7 +111,8 @@ Game code calls `Kreate.talk(ada_node)`, and the plugin sends `talk(ada)`.
   nothing to show in `quarrel` (say no quarrel is ready yet), so it is skipped. `ada_gate` would
   play a cue, so it answers, and the result is `started`.
 - Cue `hello` plays. Each spoken line arrives as a `line` signal: speaker node, character, tone
-  `stern`, text and line ID. The voice clip, if any, is `res://voice/<locale>/<line_id>.ogg`.
+  `stern`, text and line ID. The voice clip, if any, is `res://voice/<locale>/<take>.ogg`: the line
+  ID, and which of its texts it printed.
 - `hello` has no options, so the run moves on to `questions`. The `options` signal offers "Ask
   about the permit" and "Leave". "Ask if the gate is closing" `needs fireworks_show`, which
   hasn't played, so it is not offered.

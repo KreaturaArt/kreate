@@ -17,6 +17,7 @@ const compiler = @import("compiler");
 const environment_module = @import("environment.zig");
 const composed_module = @import("composed.zig");
 const variations = @import("variations.zig");
+const takes = @import("takes.zig");
 
 const values = runtime.values;
 const operators = runtime.operators;
@@ -66,6 +67,10 @@ pub const Line = struct {
     /// Its line ID (§10.2), which names its voice take (§10.4); null for a line that the
     /// story's lock file doesn't have yet, and for a story without one.
     line_id: ?LineId,
+    /// The name of the recording of its words in the language it is in (§10.4), `K7Q2M.owl.2`,
+    /// in the output's bytes. Empty for a line without an ID, and for one that prints a value
+    /// that no recording has: a number, say.
+    take: Range,
     /// In the output's bytes.
     text: Range,
     /// The speaker's character record, or `none` for narration.
@@ -177,6 +182,7 @@ pub const Output = struct {
             try output.add_tag(environment, @intCast(tag_message));
         }
         const speaker_name = try output.add_name(environment, speaker);
+        const line_id = linked.line_id(message);
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         const spans_start = output.spans_count;
         const pauses_start = output.pauses_count;
@@ -186,7 +192,8 @@ pub const Output = struct {
         );
         output.lines[output.lines_count] = .{
             .message = message,
-            .line_id = linked.line_id(message),
+            .line_id = line_id,
+            .take = try output.add_take(line_id, &composed.take),
             .text = text,
             .speaker = speaker,
             .speaker_name = speaker_name,
@@ -228,6 +235,7 @@ pub const Output = struct {
         for (record.tags.start..record.tags.start + record.tags.count) |tag_message| {
             try output.add_tag(environment, @intCast(tag_message));
         }
+        const line_id = environment.story.linked.line_id(message);
         const text = try output.add_bytes(composed.text[0..composed.text_count]);
         const spans_start = output.spans_count;
         const pauses_start = output.pauses_count;
@@ -237,7 +245,8 @@ pub const Output = struct {
         );
         output.lines[output.lines_count] = .{
             .message = message,
-            .line_id = environment.story.linked.line_id(message),
+            .line_id = line_id,
+            .take = try output.add_take(line_id, &composed.take),
             .text = text,
             .speaker = none,
             .speaker_name = .empty,
@@ -283,6 +292,7 @@ pub const Output = struct {
         );
         var copied = line;
         copied.text = text;
+        copied.take = try output.add_bytes(from.text_of(line.take));
         copied.sender = output.sender;
         copied.speaker_name = .empty;
         copied.tags = .{ .start = tags_start, .count = output.tags_count - tags_start };
@@ -291,6 +301,16 @@ pub const Output = struct {
         output.lines[output.lines_count] = copied;
         output.lines_count += 1;
         output.pending_tags = output.tags_count;
+    }
+
+    /// The name of `take` of the line `maybe_id`, or nothing when it has none.
+    fn add_take(output: *Output, maybe_id: ?LineId, take: *const takes.Take) Error!Range {
+        const id = maybe_id orelse return .empty;
+        const suffix = take.suffix() orelse return .empty;
+        const start = try output.add_bytes(id.text());
+        const rest = try output.add_bytes(suffix);
+        assert(rest.start == start.start + start.count);
+        return .{ .start = start.start, .count = start.count + rest.count };
     }
 
     fn add_name(output: *Output, environment: *Environment, speaker: u32) Error!Range {
@@ -432,9 +452,8 @@ fn compose_text(
         .choices = choices,
         .layout = .{ .composed = composed },
     };
-    for (linked.tables.message_pieces[record.pieces.start..][0..record.pieces.count]) |piece| {
-        try composer.add(piece);
-    }
+    composer.pieces = linked.tables.message_pieces[record.pieces.start..][0..record.pieces.count];
+    for (composer.pieces, 0..) |piece, place| try composer.add(piece, @intCast(place));
     assert(composer.layout.forms_count == 0);
     composed.normalize();
 }
@@ -494,15 +513,17 @@ const Composer = struct {
     language: ?Language,
     choices: *Choices,
     layout: composed_module.Layout,
+    /// The line's.
+    pieces: []const MessagePiece = &.{},
 
-    fn add(composer: *Composer, piece: MessagePiece) Error!void {
+    fn add(composer: *Composer, piece: MessagePiece, place: u32) Error!void {
         const linked = composer.linked;
         const layout = &composer.layout;
         const printing_now = layout.printing();
         switch (piece.kind_of()) {
             .text => if (printing_now) try layout.write(linked.strings.get(piece.text)),
             .value => try composer.open_value(piece, printing_now),
-            .form_if, .form_builtin => try composer.open_form(piece, printing_now),
+            .form_if, .form_builtin => try composer.open_form(piece, place, printing_now),
             .separator => layout.next_choice(),
             .close => layout.close(),
             .glue => layout.composed.glue = true,
@@ -531,6 +552,31 @@ const Composer = struct {
         const start = layout.composed.text_count;
         try layout.write(writer.buffered());
         layout.begin_value(start);
+        try composer.add_case(code);
+    }
+
+    /// Adds what the value of `code` hangs on to the line's take.
+    fn add_case(composer: *Composer, code: CodeRange) Error!void {
+        const take = &composer.layout.composed.take;
+        const target = switch (takes.kind_of(composer.linked, code)) {
+            .constant => return,
+            .free => return take.set_free(),
+            .held => |target| target,
+        };
+        if (take.has_item(target)) return;
+        const environment = composer.environment;
+        var heap_now = composer.fresh_heap();
+        const value = if (target.kind == .parameter)
+            environment.parameters[target.index]
+        else
+            (try environment.load(@bitCast(target), &heap_now)).value;
+        if (value != .set) return take.set_free();
+        const enums = environment.enums();
+        const context: operators.Context = .{ .heap = &heap_now, .enums = enums };
+        if (operators.count(context, value.set) != 1) return take.set_free();
+        const member = operators.lowest_highest(context, value.set).?.lowest;
+        const item = enums.item_starts[member.enum_index] + member.place;
+        take.add_item(target, enums.item_names[item]);
     }
 
     fn add_pause(composer: *Composer, seconds: Value) Error!void {
@@ -543,26 +589,38 @@ const Composer = struct {
     }
 
     /// `{if c: …`, `{@plural(n): …`, `{@em: …`, `{@style(.x): …`: which choice prints.
-    fn open_form(composer: *Composer, piece: MessagePiece, printing_now: bool) Error!void {
+    fn open_form(
+        composer: *Composer,
+        piece: MessagePiece,
+        place: u32,
+        printing_now: bool,
+    ) Error!void {
         const layout = &composer.layout;
         if (!printing_now) return layout.begin_silent();
         const environment = composer.environment;
         if (piece.kind_of() == .form_if) {
             const condition = try composer.run_slot(range_of(piece.code));
             const truth = try operators.truth_of(condition);
-            return layout.begin_choices(if (truth) 0 else 1);
+            return composer.begin_choices(place, if (truth) 0 else 1);
         }
         const call: core.code.BuiltinCall = @bitCast(piece.builtin);
         const name = core.builtins.builtins[call.builtin].name;
         if (std.mem.eql(u8, name, "@plural")) {
             const number = try composer.run_slot(range_of(piece.code));
-            return layout.begin_choices(try environment.plural_choice(number, composer.language));
+            const chosen = try environment.plural_choice(number, composer.language);
+            return composer.begin_choices(place, chosen);
         }
         if (std.mem.eql(u8, name, "@em") or std.mem.eql(u8, name, "@style")) {
             const style = if (call.arguments == 0) "" else try composer.style_name(piece);
             return layout.begin_span(style);
         }
-        layout.begin_choices(try composer.choose(piece));
+        composer.begin_choices(place, try composer.choose(piece));
+    }
+
+    fn begin_choices(composer: *Composer, place: u32, chosen: u32) void {
+        const choices = takes.choices_at(composer.pieces, place);
+        composer.layout.composed.take.add_choice(chosen, choices);
+        composer.layout.begin_choices(chosen);
     }
 
     /// The choice of a variation (§6.2): its site counts only when it is reached. Used up,

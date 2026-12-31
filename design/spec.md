@@ -2177,15 +2177,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 Every translation unit carries its path and kind (`market › square › quarrel · text 4 of 7`), how
 often its cue plays, the speaker with on-screen name and tone, the character's note, when it shows
 (conditions in words), the writer's notes, length limits (a data field's marker limit included), and
-the line ID, which is also the voice-over take name (`res://voice/de/K7Q2M.ogg`). A line with inline
-choices has a take per variant. A line that shows a free value (`{offer}`) is flagged as not
-recordable in one take, unless the value is data keyed by an enum, whose cases the linker knows
-(§3.6.2): such a line has a take per case (`K7Q2M.moth.ogg`, `K7Q2M.hare.ogg`), as a line with
-inline choices has a take per variant, and the voice script lists them. Per-character voice scripts
-are generated from the catalog in any file layout. Neither the scripts nor what a unit says of its
-takes is built yet (§20.58). A text template's unit
-(§10.1.10) also carries its struct's slots, each with its type and doc comment (`damage: int`,
-"The damage the card deals now"), so the translator knows what each slot holds; it has no take.
+the line ID, which also names its voice take (§10.6). A text template's unit (§10.1.10) also carries
+its struct's slots, each with its type and doc comment (`damage: int`, "The damage the card deals
+now"), so the translator knows what each slot holds; it has no take.
 They stand with the rest of what the unit carries: in the comments of a `.po` file, the column
 `about` of a CSV file and the note `about` of an XLIFF file.
 
@@ -2225,6 +2219,28 @@ A story goes the same way in every language, with the same state after each step
    (§8.8.7). A replaced data file (§3.6.9) prints its own text. A save holds no language, and a
    load leaves the story's.
 
+### 10.6 Voice takes
+
+A **take** is one recording, and has a line's words as they are in one language. A printed line
+(§11.1.1) gives the name of the take that has its words, so that a game plays
+`res://voice/de/K7Q2M.owl.2.ogg` and knows nothing of the line's inline logic.
+
+1. The name starts with the line ID. A line without inline logic, or whose values never change
+   (`{cards.moth.name}`), has that name alone: `K7Q2M`.
+2. For each choice that the line came to, in order, the choice's number as written follows, from 1:
+   `{if raining: It pours. / It's dry.}` has the takes `K7Q2M.1` and `K7Q2M.2`. It is 0 where none
+   printed: an `if` without a second text, or a `@once` that is used up. A choice inside one that
+   didn't print isn't named.
+3. A value that hangs on one item, which a variable or a parameter holds, is named after it: the
+   item, or what a path from it reaches (`{card.name}` has `K7Q2M.moth` and `K7Q2M.hare`). An item
+   that two values of a line hang on is named once.
+4. A line that prints another value (`{coins}`, a set of two items, what a function gives) has no
+   take, as nobody records every number: its printed line gives none. So has one whose name would be
+   longer than 128 bytes after its ID.
+5. The choices are those of the text that printed, so a translation, which may choose in another
+   order (§10.1.6), has takes of its own. A line that shows the text of another language (§10.3.3)
+   has the take of that.
+
 ---
 
 ## 11. Host interface, story tests and tools
@@ -2236,8 +2252,9 @@ the Godot plugin built on it. Every name the host uses is a path the script uses
 diagnostic can always quote it.
 
 1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a stand-alone
-   reader); `step()` returns the printed lines (text, speaker, tone, tags, glue, line ID, emphasis
-   and style spans) and either the offered options (title, tags, the option's path such as
+   reader); `step()` returns the printed lines (text, speaker, tone, tags, glue, line ID, voice take
+   (§10.6), emphasis and style spans) and either the offered options (title, tags, the option's path,
+   such as
    `customer.haggled`, its key, and `available`) or the waiting use (the extern routine's path and
    its arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use; `stop()` ends the run; `idle()`
    tells whether a run is active. An option's **key** is a 64-bit hash of its path, for a host that
@@ -2776,7 +2793,7 @@ handle can go stale, and the lock reports it (§10.2.5).
    are reported, and the first in tree order is used.
 2. A spoken line reaches the speaker's node: the bubble at its `BubbleAnchor` child, the animation
    named after the tone on its `AnimationPlayer`, the voice clip
-   `res://voice/<locale>/<line_id>.ogg` on its `Voice` child. These child names are conventions, all
+   `res://voice/<locale>/<take>.ogg` (§10.6) on its `Voice` child. These child names are conventions, all
    optional. A missing node or a freed one makes the line show in the dialog box only.
 3. Barks show over the speaker's node. A bark without a speaker is narration; how it is shown
    is the game's choice (the default box shows it as a line).
@@ -3884,6 +3901,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     nothing; a core's own type decodes it as an empty slice, or its Zig default if the field has
     one; and a map that decodes into a `std.EnumArray` must have every key, so it can't be left
     out.
+68. Decided on 2026-12-31 by the maintainer: voice takes are numbered by the choices as written,
+    with an item's name for a case, and the printed line gives the name of its own (§10.6).
+    Without that a game would have to work out which text a line printed. Where nothing was said:
+    0 is no choice, and an item that is named twice in a line is so once in its take.
 
 ---
 
