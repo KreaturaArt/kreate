@@ -7,7 +7,11 @@ const std = @import("std");
 const assert = std.debug.assert;
 const lsp_server = @import("lsp_server");
 const boundary = @import("../boundary.zig");
+const Board = @import("board.zig").Board;
+const Counter = @import("counter.zig").Counter;
+const counter_module = @import("counter.zig");
 const desk_module = @import("desk.zig");
+const errands = @import("errands.zig");
 const outbox_module = @import("outbox.zig");
 const wire = @import("wire.zig");
 
@@ -36,6 +40,7 @@ pub const Turn = union(enum) {
 /// It must stay where it is.
 pub const Clerk = struct {
     desk: *Desk,
+    counter: *Counter,
     host: *const boundary.Host,
     io: std.Io,
     /// Whether there is a server.
@@ -53,6 +58,12 @@ pub const Clerk = struct {
     links_count: u64,
     /// The result of the last request, until the next.
     result: ?std.json.Value,
+    /// Why it was refused, or what the server said beside its result.
+    said: []const u8,
+    said_memory: [1024]u8,
+    /// What is wrong with the stories.
+    board: Board,
+    job: counter_module.Job,
 
     room: desk_module.Room,
     message: [limits.message_bytes_max]u8,
@@ -63,8 +74,16 @@ pub const Clerk = struct {
     arena: FixedBufferAllocator,
 
     /// The memory isn't filled, as the desk's isn't.
-    pub fn init(clerk: *Clerk, desk: *Desk, host: *const boundary.Host) void {
+    pub fn init(
+        clerk: *Clerk,
+        desk: *Desk,
+        counter: *Counter,
+        host: *const boundary.Host,
+    ) void {
         clerk.desk = desk;
+        clerk.counter = counter;
+        clerk.said = "";
+        clerk.board.init();
         clerk.host = host;
         clerk.io = desk.io;
         clerk.is_serving = false;
@@ -107,13 +126,7 @@ pub const Clerk = struct {
         clerk.arena.reset();
         switch (clerk.desk.take(&clerk.room)) {
             .stop => return .stopped,
-            .nothing => {
-                if (!clerk.is_serving) return .{ .idle = null };
-                clerk.server.tick(now) catch unreachable;
-                clerk.read_messages();
-                clerk.note_links();
-                return .{ .idle = clerk.server.wait(now) };
-            },
+            .nothing => return clerk.take_errand(now),
             .leave => clerk.close_server(),
             .close => |path| if (clerk.is_serving) clerk.close_file(path, now),
             .text => |*text| if (clerk.open_server(now)) clerk.send_text(text, now),
@@ -129,6 +142,26 @@ pub const Clerk = struct {
         }
         clerk.note_links();
         return .worked;
+    }
+
+    /// Does what waits at the counter, now that the server knows every text there is.
+    fn take_errand(clerk: *Clerk, now: Timestamp) Turn {
+        if (clerk.counter.take(&clerk.job)) |errand| {
+            errands.run(clerk, errand, &clerk.job, now);
+            clerk.note_links();
+            clerk.host.wake();
+            return .worked;
+        }
+        if (!clerk.is_serving) return .{ .idle = null };
+        clerk.server.tick(now) catch unreachable;
+        clerk.read_messages();
+        clerk.note_links();
+        if (clerk.board.is_new) {
+            clerk.board.show(clerk, now);
+            clerk.host.wake();
+            return .worked;
+        }
+        return .{ .idle = clerk.server.wait(now) };
     }
 
     /// Whether there is a server now.
@@ -175,6 +208,8 @@ pub const Clerk = struct {
         clerk.server.deinit();
         clerk.reserved.deinit();
         clerk.is_serving = false;
+        clerk.board.init();
+        clerk.board.show_nothing(clerk);
     }
 
     fn say(clerk: *Clerk, comptime format: []const u8, arguments: anytype) void {
@@ -182,19 +217,20 @@ pub const Clerk = struct {
         clerk.log.writer.flush() catch unreachable;
     }
 
-    fn next_id(clerk: *Clerk) u32 {
+    pub fn next_id(clerk: *Clerk) u32 {
         clerk.requests_count +%= 1;
         return clerk.requests_count;
     }
 
     /// Has the server take a message that `write` writes, and reads what it sends.
-    fn send(clerk: *Clerk, comptime write: anytype, arguments: anytype, now: Timestamp) void {
+    pub fn send(clerk: *Clerk, comptime write: anytype, arguments: anytype, now: Timestamp) void {
         assert(clerk.is_serving);
         var writer: Writer = .fixed(&clerk.message);
         @call(.auto, write, .{&writer} ++ arguments) catch {
             return clerk.say("a message is too long for the language server", .{});
         };
         clerk.result = null;
+        clerk.said = "";
         // Neither the outbox nor the log ever fails.
         clerk.server.receive(writer.buffered(), now) catch unreachable;
         clerk.read_messages();
@@ -212,7 +248,9 @@ pub const Clerk = struct {
         const before = clerk.arena.end_index;
         const head = wire.read_head(arena, json) orelse return;
         if (head.id != null and head.method == null) {
-            if (head.id == clerk.requests_count) clerk.result = head.result;
+            if (head.id != clerk.requests_count) return;
+            clerk.result = head.result;
+            if (head.@"error") |refusal| clerk.keep_said(refusal.message);
             return;
         }
         defer clerk.arena.end_index = before;
@@ -220,20 +258,32 @@ pub const Clerk = struct {
         if (std.mem.eql(u8, method, "window/showMessage")) {
             const params = head.params orelse return;
             const text = wire.read_message(arena, params) orelse return;
+            clerk.keep_said(text);
             clerk.say("{s}", .{text});
+        } else if (std.mem.eql(u8, method, "textDocument/publishDiagnostics")) {
+            const params = head.params orelse return;
+            const list = wire.read(wire.Published, arena, params) orelse return;
+            clerk.board.put(list.uri, list.diagnostics.len > 0, json);
         }
+    }
+
+    fn keep_said(clerk: *Clerk, text: []const u8) void {
+        const len = @min(text.len, clerk.said_memory.len);
+        @memcpy(clerk.said_memory[0..len], text[0..len]);
+        clerk.said = clerk.said_memory[0..len];
     }
 
     /// Tells fizzy's thread that a story linked, as there may be more to say now.
     fn note_links(clerk: *Clerk) void {
         if (!clerk.is_serving or clerk.server.links_count == clerk.links_count) return;
         clerk.links_count = clerk.server.links_count;
+        clerk.board.is_new = true;
         clerk.desk.count_link();
         clerk.host.wake();
     }
 
     /// The URI of `path`, until the next. Null for a path that has none.
-    fn uri_of(clerk: *Clerk, path: []const u8) ?[]const u8 {
+    pub fn uri_of(clerk: *Clerk, path: []const u8) ?[]const u8 {
         var writer: Writer = .fixed(&clerk.uri);
         wire.write_uri(&writer, path) catch return null;
         return writer.buffered();
@@ -339,7 +389,7 @@ pub const Clerk = struct {
 /// The name in `text` that a question at `offset` is about. fizzy asks at the start of what has
 /// one colour, which a path is, and one points at a path for what it leads to: for `trust` in
 /// `mara.trust`, not for `mara`.
-fn name_meant(text: []const u8, offset: u32) u32 {
+pub fn name_meant(text: []const u8, offset: u32) u32 {
     assert(offset <= text.len);
     if (offset > 0 and is_in_path(text[offset - 1])) return offset;
     var name = offset;

@@ -11,6 +11,8 @@ const assert = std.debug.assert;
 const lsp_server = @import("lsp_server");
 const boundary = @import("boundary.zig");
 const Clerk = @import("service/clerk.zig").Clerk;
+const counter_module = @import("service/counter.zig");
+const Counter = counter_module.Counter;
 const desk_module = @import("service/desk.zig");
 const wire = @import("service/wire.zig");
 
@@ -26,6 +28,7 @@ pub const Service = struct {
     threaded: std.Io.Threaded,
     host: boundary.Host,
     desk: Desk,
+    counter: Counter,
     clerk: Clerk,
     thread: ?std.Thread,
     /// What fizzy's thread was last given.
@@ -39,7 +42,8 @@ pub const Service = struct {
         service.threaded = .init_single_threaded;
         service.host = host.*;
         service.desk.init(service.threaded.io());
-        service.clerk.init(&service.desk, &service.host);
+        service.counter.init(service.threaded.io(), &service.desk.left);
+        service.clerk.init(&service.desk, &service.counter, &service.host);
         service.thread = null;
     }
 
@@ -93,6 +97,17 @@ pub const Service = struct {
         const found = service.desk.ask_and_wait(.layout, place, patience, shown);
         text.* = .of(shown[0..found.len]);
         return found.state;
+    }
+
+    pub fn send(
+        service: *Service,
+        errand: boundary.Errand,
+        place: *const boundary.Place,
+        words: []const u8,
+    ) void {
+        // A search is about no file.
+        if (place.path.len > 0) service.desk.put(place.path.slice(), place.text.slice());
+        service.counter.send(errand, place, words);
     }
 };
 
@@ -186,6 +201,28 @@ const exports = struct {
         const running = the_service orelse return .nothing;
         return running.format(place, text);
     }
+
+    fn kreate_service_problems(found: *boundary.Found) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        found.* = running.counter.receive_problems() orelse return .nothing;
+        return .found;
+    }
+
+    fn kreate_service_send(
+        errand: boundary.Errand,
+        place: *const boundary.Place,
+        words: Bytes,
+    ) callconv(.c) void {
+        if (the_service) |running| running.send(errand, place, words.slice());
+    }
+
+    fn kreate_service_receive(
+        errand: boundary.Errand,
+        found: *boundary.Found,
+    ) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        return running.counter.receive(errand, found);
+    }
 };
 
 comptime {
@@ -198,6 +235,8 @@ comptime {
 }
 
 test {
+    _ = @import("service/tray.zig");
+    _ = @import("service/errands_test.zig");
     _ = @import("service/desk.zig");
     _ = @import("service/outbox.zig");
     _ = @import("service/service_test.zig");

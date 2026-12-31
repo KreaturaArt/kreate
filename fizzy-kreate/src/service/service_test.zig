@@ -31,12 +31,12 @@ fn panic(message: boundary.Bytes, address: u64) callconv(.c) noreturn {
     std.debug.panic("{s} at {x}", .{ message.slice(), address });
 }
 
-const Bench = struct {
+pub const Bench = struct {
     service: *Service,
     now: std.Io.Timestamp,
     arena: std.heap.ArenaAllocator,
 
-    fn init(bench: *Bench) !void {
+    pub fn init(bench: *Bench) !void {
         const host: boundary.Host = .{ .wake = wake, .log = log, .panic = panic };
         bench.arena = .init(testing.allocator);
         bench.now = .zero;
@@ -51,7 +51,7 @@ const Bench = struct {
         log_len = 0;
     }
 
-    fn deinit(bench: *Bench) void {
+    pub fn deinit(bench: *Bench) void {
         bench.service.deinit();
         const memory: [*]u8 = @ptrCast(bench.service);
         std.heap.page_allocator.rawFree(memory[0..@sizeOf(Service)], .of(Service), 0);
@@ -59,19 +59,19 @@ const Bench = struct {
     }
 
     /// The absolute path of a file of the repository's.
-    fn path_of(bench: *Bench, path: []const u8) ![]const u8 {
+    pub fn path_of(bench: *Bench, path: []const u8) ![]const u8 {
         const folder: std.Io.Dir = .cwd();
         return folder.realPathFileAlloc(testing.io, path, bench.arena.allocator());
     }
 
-    fn text_of(bench: *Bench, path: []const u8) ![]const u8 {
+    pub fn text_of(bench: *Bench, path: []const u8) ![]const u8 {
         const folder: std.Io.Dir = .cwd();
         const limit: std.Io.Limit = .limited(text_bytes_max);
         return folder.readFileAlloc(testing.io, path, bench.arena.allocator(), limit);
     }
 
     /// Has the clerk do all there is to do by now.
-    fn work(bench: *Bench) !void {
+    pub fn work(bench: *Bench) !void {
         for (0..64) |_| {
             if (bench.service.clerk.take_turn(bench.now) != .worked) return;
         }
@@ -79,7 +79,7 @@ const Bench = struct {
     }
 
     /// Lets the time pass, long enough for a story to link.
-    fn rest(bench: *Bench) !void {
+    pub fn rest(bench: *Bench) !void {
         for (0..4) |_| {
             try bench.work();
             bench.now = bench.now.addDuration(.fromMilliseconds(100));
@@ -87,14 +87,14 @@ const Bench = struct {
         try bench.work();
     }
 
-    fn hover(bench: *Bench, place: *const boundary.Place) !struct { State, []const u8 } {
+    pub fn hover(bench: *Bench, place: *const boundary.Place) !struct { State, []const u8 } {
         var text: boundary.Bytes = undefined;
         const state = bench.service.hover(place, &text);
         return .{ state, text.slice() };
     }
 };
 
-fn place_in(path: []const u8, text: []const u8, before: []const u8) !boundary.Place {
+pub fn place_in(path: []const u8, text: []const u8, before: []const u8) !boundary.Place {
     const start = std.mem.indexOf(u8, text, before) orelse return error.NoSuchPlace;
     return .{ .path = .of(path), .text = .of(text), .offset = start + before.len };
 }

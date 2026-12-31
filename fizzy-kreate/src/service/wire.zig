@@ -75,6 +75,11 @@ const capabilities = .{
     .textDocument = .{
         .hover = .{ .contentFormat = markdown },
         .completion = .{ .completionItem = .{ .documentationFormat = markdown } },
+        .codeAction = .{
+            .codeActionLiteralSupport = .{
+                .codeActionKind = .{ .valueSet = [_][]const u8{"quickfix"} },
+            },
+        },
     },
 };
 
@@ -200,6 +205,78 @@ pub fn write_formatting(writer: *Writer, id: u32, uri: []const u8) Writer.Error!
     });
 }
 
+pub fn write_outline(writer: *Writer, id: u32, uri: []const u8) Writer.Error!void {
+    try write_json(writer, .{
+        .jsonrpc = "2.0",
+        .id = id,
+        .method = "textDocument/documentSymbol",
+        .params = .{ .textDocument = .{ .uri = uri } },
+    });
+}
+
+pub fn write_references(
+    writer: *Writer,
+    id: u32,
+    uri: []const u8,
+    position: Position,
+) Writer.Error!void {
+    try write_json(writer, .{
+        .jsonrpc = "2.0",
+        .id = id,
+        .method = "textDocument/references",
+        .params = .{
+            .textDocument = .{ .uri = uri },
+            .position = position,
+            .context = .{ .includeDeclaration = true },
+        },
+    });
+}
+
+pub fn write_rename(
+    writer: *Writer,
+    id: u32,
+    uri: []const u8,
+    position: Position,
+    name: []const u8,
+) Writer.Error!void {
+    try write_json(writer, .{
+        .jsonrpc = "2.0",
+        .id = id,
+        .method = "textDocument/rename",
+        .params = .{
+            .textDocument = .{ .uri = uri },
+            .position = position,
+            .newName = name,
+        },
+    });
+}
+
+/// Asks for the fixes of what is wrong in `range`.
+pub fn write_fixes(writer: *Writer, id: u32, uri: []const u8, range: Range) Writer.Error!void {
+    try write_json(writer, .{
+        .jsonrpc = "2.0",
+        .id = id,
+        .method = "textDocument/codeAction",
+        .params = .{
+            .textDocument = .{ .uri = uri },
+            .range = range,
+            .context = .{
+                .diagnostics = [_]u32{},
+                .only = [_][]const u8{"quickfix"},
+            },
+        },
+    });
+}
+
+pub fn write_search(writer: *Writer, id: u32, words: []const u8) Writer.Error!void {
+    try write_json(writer, .{
+        .jsonrpc = "2.0",
+        .id = id,
+        .method = "workspace/symbol",
+        .params = .{ .query = words },
+    });
+}
+
 /// Asks what an item means, by its label and the numbers it came with.
 pub fn write_resolve(writer: *Writer, id: u32, item: *const Item) Writer.Error!void {
     try write_json(writer, .{
@@ -216,6 +293,8 @@ pub const Head = struct {
     method: ?[]const u8 = null,
     result: ?Value = null,
     params: ?Value = null,
+    /// Why a request was refused.
+    @"error": ?struct { message: []const u8 } = null,
 };
 
 const parse_options: std.json.ParseOptions = .{ .ignore_unknown_fields = true };
@@ -224,7 +303,7 @@ pub fn read_head(arena: Allocator, json: []const u8) ?Head {
     return std.json.parseFromSliceLeaky(Head, arena, json, parse_options) catch null;
 }
 
-fn read(comptime Type: type, arena: Allocator, value: Value) ?Type {
+pub fn read(comptime Type: type, arena: Allocator, value: Value) ?Type {
     return std.json.parseFromValueLeaky(Type, arena, value, parse_options) catch null;
 }
 
@@ -241,6 +320,55 @@ pub fn read_hover(arena: Allocator, result: Value) ?[]const u8 {
     const hover = read(struct { contents: Markup }, arena, result) orelse return null;
     return hover.contents.value;
 }
+
+/// What is wrong with a file, or worth knowing.
+pub const Diagnostic = struct {
+    range: Range,
+    /// 1 for an error.
+    severity: u32 = 1,
+    code: []const u8 = "",
+    message: []const u8,
+};
+
+/// What `textDocument/publishDiagnostics` says.
+pub const Published = struct { uri: []const u8, diagnostics: []const Diagnostic };
+
+pub const Symbol = struct {
+    name: []const u8,
+    kind: u32,
+    selectionRange: Range,
+    children: ?[]const Symbol = null,
+};
+
+/// What a search among the declarations finds.
+pub const Declared = struct { name: []const u8, kind: u32, location: Location };
+
+/// How a list shows what is declared, by the protocol's number for it (outlines.zig of the
+/// server's).
+pub fn row_kind_of(number: u32) boundary.RowKind {
+    return switch (number) {
+        5 => .area,
+        24 => .cue,
+        6, 12 => .function,
+        13 => .variable,
+        10 => .type,
+        22 => .value,
+        14 => .constant,
+        else => .field,
+    };
+}
+
+pub const TextEdit = struct { range: Range, newText: []const u8 };
+
+/// The new texts of a change, each file's by its URI.
+pub const Changes = std.json.ArrayHashMap([]const TextEdit);
+pub const WorkspaceEdit = struct { changes: Changes };
+
+pub const Action = struct {
+    title: []const u8,
+    diagnostics: []const Diagnostic = &.{},
+    edit: ?WorkspaceEdit = null,
+};
 
 pub const Location = struct { uri: []const u8, range: Range };
 

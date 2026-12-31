@@ -77,6 +77,97 @@ pub const Items = extern struct {
     }
 };
 
+/// What a row of a list is about, by which the plugin chooses how it looks.
+pub const RowKind = enum(u8) {
+    /// Of the story's problems.
+    failure,
+    information,
+    todo,
+    /// What is declared.
+    area,
+    cue,
+    function,
+    variable,
+    type,
+    value,
+    constant,
+    field,
+    /// Found by going anywhere.
+    file,
+    text,
+};
+
+/// A row of a list, which stands for a place in a file.
+pub const Row = extern struct {
+    path: Bytes = .empty,
+    /// A byte column in a line, both from 0.
+    line: u32 = 0,
+    column: u32 = 0,
+    /// What it says: a message, a name, a line of the file.
+    text: Bytes = .empty,
+    /// A problem's kind, such as `unknown_name`.
+    code: Bytes = .empty,
+    /// What can be done about a problem, each with a newline after it.
+    fixes: Bytes = .empty,
+    kind: RowKind = .text,
+    /// How far within the rows before it.
+    depth: u8 = 0,
+};
+
+pub const Rows = extern struct {
+    first: [*]const Row = &.{},
+    len: u64 = 0,
+
+    pub const empty: Rows = .{};
+
+    pub fn slice(rows: Rows) []const Row {
+        return rows.first[0..@intCast(rows.len)];
+    }
+};
+
+/// A file with the text it is to have. `hash` is the one of the text that was changed.
+pub const FileText = extern struct { path: Bytes, text: Bytes, hash: u64 };
+
+pub const FileTexts = extern struct {
+    first: [*]const FileText = &.{},
+    len: u64 = 0,
+
+    pub fn slice(files: FileTexts) []const FileText {
+        return files.first[0..@intCast(files.len)];
+    }
+};
+
+/// The hash of a file's text.
+pub fn hash_of(text: []const u8) u64 {
+    return std.hash.Wyhash.hash(0, text);
+}
+
+/// A search or a change that the service works at while fizzy goes on.
+pub const Errand = enum(u8) {
+    /// What a file declares, as a tree.
+    outline,
+    /// Where what stands at a place is named.
+    references,
+    /// Files, declarations and lines that have the words.
+    search,
+    /// What stands at a place gets the words as its name.
+    rename,
+    /// A problem's fix, whose title is the words.
+    fix,
+};
+
+/// What came of an errand: rows, files to change, or nothing and why.
+pub const Found = extern struct {
+    rows: Rows = .empty,
+    files: FileTexts = .{},
+    /// Why there is nothing, or what else is to be done.
+    message: Bytes = .empty,
+
+    pub const empty: Found = .{};
+};
+
+pub const words_bytes_max: u32 = 1024;
+
 /// More than anyone scrolls through; what is typed next finds the others.
 pub const items_max: u32 = 64;
 
@@ -104,6 +195,19 @@ pub const calls = struct {
     ) callconv(.c) State;
     /// The text of `place` laid out. Waits for it, for a moment.
     pub extern fn kreate_service_format(place: *const Place, text: *Bytes) callconv(.c) State;
+    /// The problems of the open stories, once they are others than those it gave before: the
+    /// errors first, then what there is to know, then the TODOs. They hold until it finds more.
+    pub extern fn kreate_service_problems(found: *Found) callconv(.c) State;
+    /// Sends for something at `place`, with the words of its kind. What was sent for before and
+    /// didn't come yet is forgotten.
+    pub extern fn kreate_service_send(
+        errand: Errand,
+        place: *const Place,
+        words: Bytes,
+    ) callconv(.c) void;
+    /// What an errand found, once: `nothing` where none is out. It holds until the next one of
+    /// its kind is found.
+    pub extern fn kreate_service_receive(errand: Errand, found: *Found) callconv(.c) State;
 };
 
 comptime {
@@ -112,4 +216,7 @@ comptime {
     assert(@sizeOf(Place) == 40);
     assert(@sizeOf(Location) == 24);
     assert(@sizeOf(Item) == 64);
+    assert(@sizeOf(Row) == 80);
+    assert(@sizeOf(FileText) == 40);
+    assert(@sizeOf(Found) == 48);
 }
