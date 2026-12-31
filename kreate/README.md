@@ -6,8 +6,9 @@ does no I/O, and nothing allocates after startup ([TIGER_STYLE.md](../TIGER_STYL
 `kreate.Watcher`, for dev builds, reads files, allocates and runs a thread: it takes the system's
 file events from [nightwatch](https://github.com/neurocyte/nightwatch), kreate's one dependency
 that a game fetches, which a release build compiles none of. The `kreate` command reads XLIFF
-with [xmlread](https://codeberg.org/kudu/xmlread) and speaks to editors with
-[lsp-kit](https://github.com/zigtools/lsp-kit), which only kreate's own build fetches.
+with [xmlread](https://codeberg.org/kudu/xmlread), speaks to editors with
+[lsp-kit](https://github.com/zigtools/lsp-kit) and formats and checks Ziggy files for them with
+[Ziggy](https://github.com/kristoff-it/ziggy)'s own module, which only kreate's own build fetches.
 
 | Module | What it is | Spec |
 |---|---|---|

@@ -87,11 +87,12 @@ pub fn build(b: *std.Build) void {
         "xliff",
         "Read XLIFF files in 'kreate import', with xmlread (default: in kreate's own build)",
     ) orelse b.isRoot();
-    // The same holds for the language server and lsp-kit: an editor runs a `kreate` of its own.
+    // The same holds for the language server, with lsp-kit and Ziggy: an editor runs a `kreate`
+    // of its own.
     const serves_editors = b.option(
         bool,
         "lsp",
-        "Build the language server, 'kreate lsp', with lsp-kit (default: in kreate's own build)",
+        "Build the language server, 'kreate lsp' (default: in kreate's own build)",
     ) orelse b.isRoot();
     // Null while a lazy dependency is being fetched: the build runs again once it is.
     const external = external_modules(b, target, reads_xliff, serves_editors) orelse return;
@@ -287,7 +288,7 @@ const package_files = [_][]const u8{
 /// Checks the package at the repository's root as a game gets it: test/package fetches a copy
 /// of the repository, builds and plays with what the fetch kept, then builds with
 /// `--fork=../kreate`. The game checks that its `kreate` reads no XLIFF and serves no editor, so
-/// that no game's build asks for xmlread or lsp-kit: what is fetched can't be checked, as Zig
+/// that no game's build asks for xmlread, lsp-kit or Ziggy: what is fetched can't be checked, as Zig
 /// keeps a lazy package that the global cache has beside the others. The copies are in a folder
 /// that a build which succeeds deletes.
 fn add_package_check(b: *std.Build) *std.Build.Step {
@@ -460,6 +461,8 @@ const External = struct {
     xml: ?*std.Build.Module,
     /// lsp-kit's module, if the command is a language server too.
     lsp: ?*std.Build.Module,
+    /// Ziggy's module, for the language server too.
+    ziggy: ?*std.Build.Module,
     /// Says whether it does, and is.
     cli_options: *std.Build.Module,
 };
@@ -478,6 +481,7 @@ fn external_modules(
         .nightwatch = nightwatch_module(b),
         .xml = if (reads_xliff) xml_module(b) orelse return null else null,
         .lsp = if (serves_editors) lsp_module(b, target) orelse return null else null,
+        .ziggy = if (serves_editors) ziggy_module(b) orelse return null else null,
         .cli_options = options.createModule(),
     };
 }
@@ -486,6 +490,12 @@ fn external_modules(
 fn lsp_module(b: *std.Build, target: std.Build.ResolvedTarget) ?*std.Build.Module {
     const dependency = b.lazyDependency("lsp_kit", .{ .target = target }) orelse return null;
     return dependency.module("lsp");
+}
+
+/// Ziggy's module (build.zig.zon), which has no target of its own.
+fn ziggy_module(b: *std.Build) ?*std.Build.Module {
+    const dependency = b.lazyDependency("ziggy", .{}) orelse return null;
+    return dependency.module("ziggy");
 }
 
 /// xmlread (build.zig.zon), without a target, as nightwatch below.
@@ -508,13 +518,14 @@ fn nightwatch_module(b: *std.Build) *std.Build.Module {
 }
 
 /// The imports of a part from outside the package: nightwatch for `kreate`'s watcher, and
-/// xmlread for the command's import, and lsp-kit for its language server.
+/// xmlread for the command's import, and lsp-kit and Ziggy for its language server.
 fn add_external_imports(part: Part, module: *std.Build.Module, external: *const External) void {
     if (std.mem.eql(u8, part.name, "kreate")) {
         module.addImport("nightwatch", external.nightwatch);
     }
     if (std.mem.eql(u8, part.name, "lsp_server")) {
         if (external.lsp) |lsp| module.addImport("lsp", lsp);
+        if (external.ziggy) |ziggy| module.addImport("ziggy", ziggy);
     }
     if (std.mem.eql(u8, part.name, "cli")) {
         module.addImport("cli_options", external.cli_options);

@@ -41,4 +41,5 @@ test {
     _ = @import("transcript_test.zig");
     _ = @import("uri.zig");
     _ = @import("ziggy.zig");
+    _ = @import("ziggy_files_test.zig");
 }

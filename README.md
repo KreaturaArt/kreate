@@ -256,4 +256,6 @@ Helix with this checkout's server and grammar without touching your Helix config
 MIT, see [LICENSE](LICENSE). The languages' data in `kreate/src/core/language_table.zig` is the
 Unicode CLDR's, under the Unicode License V3, which stands in that file. The `kreate` command
 reads XLIFF files with [xmlread](https://codeberg.org/kudu/xmlread), © Kudu Libre, and speaks to
-editors with [lsp-kit](https://github.com/zigtools/lsp-kit), © ZLS contributors, both also MIT.
+editors with [lsp-kit](https://github.com/zigtools/lsp-kit), © ZLS contributors, and formats and
+checks Ziggy files with [Ziggy](https://github.com/kristoff-it/ziggy), © Loris Cro, which prints
+with [ansi_term](https://github.com/kristoff-it/ansi_term), © joachimschmidt557, all also MIT.

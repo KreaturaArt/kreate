@@ -39,6 +39,16 @@
             .hash = "lsp_kit-0.1.0-bi_PL-Q3DACOPBc4-eV-gS_URRAIoPydjMlChwZ588Ic",
             .lazy = true,
         },
+        // Ziggy itself, v0.3.0: `kreate lsp` formats and checks Ziggy files with its module
+        // (src/lsp/ziggy_files.zig, spec §11.5.6). Lazy, and only fetched for kreate's own
+        // build, as xmlread is. Its build.zig runs `git describe --match *.*.*` in the
+        // repository around it, kreate's, and panics at a tag with a single `-` in it: a tag
+        // for a part of kreate is `part/v0.1.0`, not `part-v0.1.0`.
+        .ziggy = .{
+            .url = "git+https://github.com/kristoff-it/ziggy?ref=v0.3.0#7fc62a537ba3e3a84287025b5b794e0cfaadef2f",
+            .hash = "ziggy-0.3.0-kTg8v_OsCAAdLrIXVYVI-z4bNEm5bBy_m13uu4Uy_2mb",
+            .lazy = true,
+        },
     },
     .paths = .{
         "build.zig",

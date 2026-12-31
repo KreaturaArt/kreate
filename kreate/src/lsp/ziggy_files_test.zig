@@ -1,0 +1,254 @@
+//! Ziggy's module as the server uses it: what it finds in files, how it lays them out, and
+//! that no file, however broken, ends the server.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const testing = std.testing;
+const Language = @import("documents.zig").Language;
+const ziggy_files = @import("ziggy_files.zig");
+
+const Finding = ziggy_files.Finding;
+
+const cards_schema =
+    \\$ = {:}Card
+    \\
+    \\struct Card {
+    \\    /// Printed at the top.
+    \\    title: bytes,
+    \\    cost: ?int,
+    \\    kind: Kind,
+    \\}
+    \\
+    \\union Kind {
+    \\    plain,
+    \\    curse: int,
+    \\}
+    \\
+;
+
+const Case = struct {
+    language: Language = .document,
+    text: []const u8,
+    schema: ?[]const u8 = cards_schema,
+    /// Each is what stands there, a `~` if it is no error, and the message.
+    findings: []const u8,
+};
+
+const cases = [_]Case{
+    .{ .text = "{ \"moth\": .{ .title = \"M\", .kind = .plain } }", .findings = "" },
+    .{
+        .text = "{ \"moth\": .{ .title = 1, .kind = .cursed } }",
+        .findings = "1: schema: expected bytes found int\n.cursed: schema: unknown union case\n",
+    },
+    .{
+        .text = "{ \"moth\": .{ .title = \"M\" } }",
+        .findings = "}: schema: missing field 'kind'\n",
+    },
+    // Of what doesn't read, nothing is said of its schema.
+    .{ .text = "{ \"moth\": .{ .a = } }", .findings = "=: missing following value\n" },
+    .{
+        .text = "{ \"moth\": .{ \"title\": 1 } }",
+        .findings = "~\"title\": wrong field style: use fmt to correct automatically\n",
+    },
+    // Schemas with errors of their own, and none.
+    .{ .text = "{ \"moth\": 1 }", .schema = "$ = {:}Card\n", .findings = "" },
+    .{ .text = "{ \"moth\": 1 }", .schema = "/// a\n}\n/// b\n}", .findings = "" },
+    .{ .text = "{ \"moth\": 1 }", .schema = null, .findings = "" },
+    .{ .text = "{ \"a\": 1, \"a\": 2 }", .schema = null, .findings = "\"a\": duplicate field\n" },
+    // Lines may end in `\r\n`.
+    .{ .text = ".a = 1,\r\n// b\r\n.c = 2,\r\n", .schema = null, .findings = "" },
+    .{ .text = ".a\r= 1", .schema = null, .findings = "\r: a '\\r' that ends no line\n" },
+    .{ .text = ".a\x00= 1", .schema = null, .findings = "\x00: a zero byte\n" },
+    .{ .text = "", .schema = null, .findings = "" },
+    .{ .language = .schema, .text = cards_schema, .findings = "" },
+    .{ .language = .schema, .text = "$ = A\r\nstruct A { a: int }\r\n", .findings = "" },
+    .{ .language = .schema, .text = "$ = Card", .findings = "Card: undeclared identifier\n" },
+    .{
+        .language = .schema,
+        .text = "$ = A struct A { a: A }",
+        .findings = "A: this struct is part of an infinite loop\n" ++
+            "~a: this field leads to a type part of an infinite loop\n",
+    },
+    .{
+        .language = .schema,
+        .text = "struct A { /// a\n } /// b\n struct B {}",
+        .findings = "/// a: a doc comment on nothing\n",
+    },
+    .{ .language = .schema, .text = "$ = \x00int", .findings = "\x00: a zero byte\n" },
+    .{ .language = .schema, .text = "", .findings = ": missing root type expression\n" },
+};
+
+test "Ziggy's module finds the errors of documents and schemas" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    for (cases) |case| {
+        const findings = try check(arena, case.language, case.text, case.schema);
+        var written: std.Io.Writer.Allocating = .init(arena);
+        for (findings) |finding| {
+            try written.writer.print("{s}{s}: {s}\n", .{
+                if (finding.is_error) "" else "~",
+                case.text[finding.span.start..finding.span.end],
+                finding.message,
+            });
+        }
+        try testing.expectEqualStrings(case.findings, written.written());
+    }
+}
+
+test "a file is laid out as `ziggy fmt` does it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const layouts = [_]struct { Language, []const u8, ?[]const u8 }{
+        .{ .document, ".{.a=1,.b=2}", ".{ .a = 1, .b = 2 }\n" },
+        .{ .document, "// a\r\n.a=[1,\r\n2,],\r\n", "// a\n.a = [\n    1,\n    2,\n],\n" },
+        // It mends the style of a field's name.
+        .{ .document, ".{ \"a\": 1 }", ".{\n    .a = 1,\n}\n" },
+        .{ .document, ".{ .a = }", null },
+        .{ .document, ".a\r= 1", null },
+        .{ .schema, "$={:}A\r\nstruct A{a:int,}\r\n", "$ = {:}A\n\nstruct A {\n    a: int,\n}\n" },
+        .{ .schema, "$ = B struct A { a: int }", "$ = B\n\nstruct A {\n    a: int,\n}\n" },
+        .{ .schema, "$ = {", null },
+        .{ .schema, "$ = int /// a\n", null },
+    };
+    for (layouts) |layout| {
+        const language, const text, const expected = layout;
+        const formatted = try ziggy_files.format(arena, language, text) orelse {
+            try testing.expectEqual(null, expected);
+            continue;
+        };
+        try testing.expectEqualStrings(expected orelse "nothing", formatted);
+    }
+}
+
+test "the samples and the templates have nothing wrong with them, and their layout" {
+    const io = testing.io;
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var count: u32 = 0;
+    for ([_][]const u8{ "../samples", "../design/schemas" }) |root| {
+        var folder = try std.Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
+        defer folder.close(io);
+        var walker = try folder.walk(arena);
+        defer walker.deinit();
+        while (try walker.next(io)) |entry| {
+            if (entry.kind != .file) continue;
+            const language = Language.of("", entry.path) orelse continue;
+            if (language == .script) continue;
+            const limit: std.Io.Limit = .limited(1024 * 1024);
+            const text = try folder.readFileAlloc(io, entry.path, arena, limit);
+            const schema_path = try std.mem.concat(arena, u8, &.{ entry.path, "-schema" });
+            const schema = folder.readFileAlloc(io, schema_path, arena, limit) catch null;
+            const findings = try check(arena, language, text, schema);
+            for (findings) |finding| {
+                std.debug.print("{s}: {s}\n", .{ entry.path, finding.message });
+            }
+            try testing.expectEqual(0, findings.len);
+            count += 1;
+            // `kreate lines` writes an empty list of its lock file over two lines.
+            if (std.mem.endsWith(u8, entry.path, "l10n/lines.ziggy")) continue;
+            const formatted = try ziggy_files.format(arena, language, text) orelse "nothing";
+            // `ziggy fmt` itself has left an empty line at the end of some.
+            try testing.expectEqualStrings(trimmed(text), trimmed(formatted));
+        }
+    }
+    try testing.expect(count > 20);
+}
+
+fn trimmed(text: []const u8) []const u8 {
+    return std.mem.trimEnd(u8, text, "\n");
+}
+
+fn check(
+    arena: std.mem.Allocator,
+    language: Language,
+    text: []const u8,
+    schema: ?[]const u8,
+) ![]const Finding {
+    return switch (language) {
+        .document => ziggy_files.check_document(arena, text, schema),
+        .schema => ziggy_files.check_schema(arena, text),
+        .script => unreachable,
+    };
+}
+
+/// Enough for any text of the tests below.
+var memory: [16 * 1024 * 1024]u8 = undefined;
+
+/// Does all the server does with two texts, which may be anything.
+fn use(document: []const u8, schema: []const u8) !void {
+    for ([_]?[]const u8{ null, schema }) |beside| {
+        var fixed: std.heap.FixedBufferAllocator = .init(&memory);
+        for (try ziggy_files.check_document(fixed.allocator(), document, beside)) |finding| {
+            assert(finding.span.end <= document.len);
+        }
+    }
+    var fixed: std.heap.FixedBufferAllocator = .init(&memory);
+    for (try ziggy_files.check_schema(fixed.allocator(), schema)) |finding| {
+        assert(finding.span.end <= schema.len);
+    }
+    for ([_]Language{ .document, .schema }, [_][]const u8{ document, schema }) |language, text| {
+        fixed.reset();
+        const formatted = try ziggy_files.format(fixed.allocator(), language, text);
+        if (formatted) |bytes| assert(bytes.len <= memory.len);
+    }
+}
+
+const text_bytes_max = 4096;
+
+fn use_any(_: void, smith: *testing.Smith) anyerror!void {
+    var document: [text_bytes_max]u8 = undefined;
+    var schema: [text_bytes_max]u8 = undefined;
+    const document_length = smith.slice(&document);
+    const schema_length = smith.slice(&schema);
+    try use(document[0..document_length], schema[0..schema_length]);
+}
+
+test "fuzz: any files are checked and laid out" {
+    try testing.fuzz({}, use_any, .{ .corpus = &.{
+        "{ \"moth\": .{ .title = \"M\", .kind = .curse(1) } }",
+        cards_schema,
+    } });
+}
+
+/// What a file is mangled with.
+const pieces = [_][]const u8{
+    // zig fmt: off
+    "{", "}", ".{", "[", "]", "(", ")", ",", "=", ":", ".a", ".b(", "?", "[]", "{:}", "\"a\"",
+    "\"\\n\"", "\"\\", "\\\\l", "\n", "\r", "//c", "1", "-1", "1e9", "null", "$", "$ = ", "any",
+    "///d\n", "int", "A", "@", "ü", "struct ", "union A", "\x00", "\xff", "bytes",
+    "/// kreate: x\n", "\t", "_", "..", "a: ", "true", "\r\n", "?A", "struct A{", "B", "0x",
+    // zig fmt: on
+};
+
+fn mangled(random: std.Random, text: []const u8, buffer: *[text_bytes_max]u8) []const u8 {
+    assert(text.len < text_bytes_max / 2);
+    var length: usize = text.len;
+    @memcpy(buffer[0..length], text);
+    for (0..random.uintLessThan(u32, 6)) |_| {
+        const piece = pieces[random.uintLessThan(usize, pieces.len)];
+        const at = random.uintAtMost(usize, length);
+        const cut = @min(length - at, random.uintLessThan(usize, 5));
+        const rest = buffer[at + cut .. length];
+        @memmove(buffer[at + piece.len ..][0..rest.len], rest);
+        @memcpy(buffer[at..][0..piece.len], piece);
+        length = length - cut + piece.len;
+    }
+    return buffer[0..length];
+}
+
+test "mangled files are checked and laid out" {
+    var prng: std.Random.DefaultPrng = .init(testing.random_seed);
+    const random = prng.random();
+    const document = "{\n    \"moth\": .{\n        .title = \"Moth\", // a\n" ++
+        "        .cost = null,\n        .kind = .curse(1),\n    },\n}\n";
+    for (0..2000) |_| {
+        var buffers: [2][text_bytes_max]u8 = undefined;
+        const mangled_document = mangled(random, document, &buffers[0]);
+        const mangled_schema = mangled(random, cards_schema, &buffers[1]);
+        errdefer std.debug.print("{s}\n---\n{s}\n", .{ mangled_document, mangled_schema });
+        try use(mangled_document, mangled_schema);
+    }
+}
