@@ -231,11 +231,12 @@ const TestHost = struct {
     /// Null: the host gives no value, and the fallback runs.
     hp: ?Value = .{ .whole = 42 },
     calls: u32 = 0,
+    bound: bool = true,
 
     fn binds(context: ?*anyopaque, function: u32) bool {
-        _ = context;
+        const test_host: *TestHost = @ptrCast(@alignCast(context.?));
         // Function 0 is `hp`, 1 is `has_relic`; `rest` and the others aren't extern.
-        return function == 0;
+        return function == 0 and test_host.bound;
     }
 
     fn call(
@@ -286,6 +287,55 @@ test "extern functions: the host's value when it binds one, else the fallback" {
     // A call the host declines gives the fallback, as an unbound one does (§4.4.7).
     test_host.hp = null;
     try expect_value(story, "rest", "81");
+
+    // The host takes it back: nothing changes until the story asks again (§11.1.5).
+    const calls = test_host.calls;
+    test_host.bound = false;
+    try testing.expect(story.functions_bound[0]);
+    try story.bind();
+    try testing.expect(!story.functions_bound[0]);
+    try expect_value(story, "rest", "81");
+    try testing.expectEqual(calls, test_host.calls);
+}
+
+test "nothing is bound within a step" {
+    const Meddling = struct {
+        failure: ?anyerror = null,
+
+        fn binds(_: ?*anyopaque, _: u32) bool {
+            return true;
+        }
+
+        fn call(
+            context: ?*anyopaque,
+            story: *Story,
+            _: u32,
+            _: []const Value,
+            _: *const Heap,
+        ) void {
+            const meddling: *@This() = @ptrCast(@alignCast(context.?));
+            if (story.bind()) |_| {} else |failure| meddling.failure = failure;
+        }
+    };
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var meddling: Meddling = .{};
+    const story = try kreate_testing.story_from(arena_state.allocator(),
+        \\extern routine sound()
+        \\area a
+        \\    cue c
+        \\        sound()
+        \\    end cue
+        \\end area
+        \\
+    , .{
+        .context = &meddling,
+        .binds_routine = Meddling.binds,
+        .call_routine = Meddling.call,
+    });
+    _ = try kreate_testing.transcript(arena_state.allocator(), story, "a", &.{});
+    try testing.expectEqual(error.EventInStep, meddling.failure.?);
+    try story.bind();
 }
 
 test "paths into data from a variable's item and from a function's value" {

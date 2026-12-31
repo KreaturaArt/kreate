@@ -1,8 +1,8 @@
 //! The host's side of a story (spec §11.1.5, §11.3.3): the extern functions and routines it
 //! binds, each by its record in the linked story's tables. An unbound function gives its
-//! fallback; an unbound routine runs its rows, or does nothing. Which are bound is asked
-//! once, at init, so a story's bindings never change while it plays. The bindings
-//! `kreate bind --zig` writes (M5.1) are made on this.
+//! fallback; an unbound routine runs its rows, or does nothing. Which are bound is asked at
+//! init, and again when the host calls `Story.bind`, so a story's bindings never change
+//! within a step. The bindings `kreate bind --zig` writes (M5.1) are made on this.
 
 const runtime = @import("runtime");
 const story_module = @import("story.zig");

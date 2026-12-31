@@ -152,7 +152,7 @@ pub const Story = struct {
         };
         assert(carver.used <= memory.len);
         story.item_order.sort(&story.starting.enums_table);
-        story.bind();
+        story.bind() catch unreachable;
         story.seed_streams(0);
         try story.start_values();
         return story;
@@ -164,8 +164,10 @@ pub const Story = struct {
         observer.observe(observer.context, story, notice);
     }
 
-    /// Asks the host which extern functions and routines it binds.
-    fn bind(story: *Story) void {
+    /// Asks the host which extern functions and routines it binds: `init` does, and a host
+    /// that binds one later, or takes one back, between steps.
+    pub fn bind(story: *Story) error{EventInStep}!void {
+        if (story.run.stepping) return error.EventInStep;
         const host = story.host;
         const tables = &story.linked.tables;
         for (tables.functions, story.functions_bound, 0..) |function, *bound, record| {

@@ -2325,7 +2325,8 @@ diagnostic can always quote it.
    routine makes the run wait until `resume()` (§4.5.7). An unbound one runs its rows, or does
    nothing if it has none (§4.5). Extern routines never run during a trial run (§8.7.3). A bound
    function receives its arguments and returns a value, and must change nothing (§4.4.7); an
-   unbound one gives its fallback.
+   unbound one gives its fallback. What is bound may change between steps: in Zig, `story.bind()`
+   asks the host again.
 6. **The cue table.** The compiled story exposes, per area, its cues in written order, each with its
    word, its `needs` lines as source text, its options with their `needs` and `wants`, the answer
    lines, and source spans. An editor can show a board or a form from it, and a debugger can show
