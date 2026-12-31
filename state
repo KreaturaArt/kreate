@@ -349,8 +349,8 @@ issue b39461cc-e082-4f68-b725-18583b937537 27 7138724016
 issue 2fe526e5-64f7-43ed-a6bd-de1e2f1216cb 28 7138724346
  title 64830aef2368cb1186f0dd770f8ce01f
  body 4caf37312ae9cd35ea551605da4944bb
- state open
- labels godot status:backlog
+ state closed completed
+ labels godot status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
