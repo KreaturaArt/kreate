@@ -42,6 +42,8 @@ pub const Written = union(enum) {
     line: Span,
     /// `.name`: the name, without its dot. It may be empty.
     name: Span,
+    /// The start of a word that means nothing, as `tr` may become `true`.
+    word: Span,
 };
 
 /// The cursor at byte `offset` of the document `text`, or null in a comment, at a field's name,
@@ -70,7 +72,7 @@ pub fn find(schema: *const Schema, text: []const u8, offset: u32) ?Cursor {
 }
 
 /// Whether what no token was read of ends in a comment.
-fn is_in_comment(between: []const u8) bool {
+pub fn is_in_comment(between: []const u8) bool {
     const line_start = if (std.mem.findScalarLast(u8, between, '\n')) |at| at + 1 else 0;
     return std.mem.find(u8, between[line_start..], "//") != null;
 }
@@ -92,13 +94,15 @@ fn written_at(text: []const u8, token: Token, offset: u32) ?Written {
         .invalid => return switch (text[token.start]) {
             '"' => .{ .string = .{ .start = token.start + 1, .end = offset } },
             '.' => .{ .name = .{ .start = token.start + 1, .end = token.end } },
+            'a'...'z', 'A'...'Z', '_' => .{ .word = .{ .start = token.start, .end = token.end } },
             else => null,
         },
         else => return null,
     }
 }
 
-const Reader = struct {
+/// Follows a document's tokens, from its start, through its schema.
+pub const Reader = struct {
     schema: *const Schema,
     text: []const u8,
     /// The containers and unions that are open, innermost on top.
@@ -111,9 +115,11 @@ const Reader = struct {
     const Frame = struct {
         kind: enum { @"struct", map, array, @"union" },
         slot: Slot,
+        /// Where what it holds starts.
+        inside: u32,
     };
 
-    fn init(schema: *const Schema, text: []const u8) Reader {
+    pub fn init(schema: *const Schema, text: []const u8) Reader {
         return .{
             .schema = schema,
             .text = text,
@@ -129,23 +135,24 @@ const Reader = struct {
         return .{ .slot = top[top.len - 1].slot, .is_key = true, .written = written };
     }
 
-    fn take(reader: *Reader, token: Token) error{StackFull}!void {
+    pub fn take(reader: *Reader, token: Token) error{StackFull}!void {
         const slot: Slot = reader.awaited orelse .{};
+        const inside = token.end;
         switch (token.tag) {
             .dot_brace_left => {
-                try reader.open.push(.{ .kind = .@"struct", .slot = slot });
+                try reader.open.push(.{ .kind = .@"struct", .slot = slot, .inside = inside });
                 reader.awaited = null;
             },
             .brace_left => {
-                try reader.open.push(.{ .kind = .map, .slot = slot });
+                try reader.open.push(.{ .kind = .map, .slot = slot, .inside = inside });
                 reader.awaited = null;
             },
             .bracket_left => {
-                try reader.open.push(.{ .kind = .array, .slot = slot });
+                try reader.open.push(.{ .kind = .array, .slot = slot, .inside = inside });
                 reader.awaited = reader.element_of(slot);
             },
             .union_case => {
-                try reader.open.push(.{ .kind = .@"union", .slot = slot });
+                try reader.open.push(.{ .kind = .@"union", .slot = slot, .inside = inside });
                 const name = reader.text[token.start + 1 .. token.end - 1];
                 reader.awaited = reader.member_of(slot, .@"union", name);
             },
@@ -175,16 +182,18 @@ const Reader = struct {
         }
     }
 
-    /// The value after `.name =`. A document may be a struct without its braces.
+    /// The value after `.name =`.
     fn field_value(reader: *const Reader) Slot {
         const field = reader.named orelse return .{};
         if (field.tag != .identifier) return .{};
+        const name = reader.text[field.start + 1 .. field.end];
+        return reader.member_of(reader.holder(), .@"struct", name);
+    }
+
+    /// What holds what comes next. A document may be a struct without its braces.
+    pub fn holder(reader: *const Reader) Slot {
         const top = reader.open.items[0..reader.open.count];
-        const holder: Slot = if (top.len > 0)
-            top[top.len - 1].slot
-        else
-            .{ .type = reader.schema.root_type };
-        return reader.member_of(holder, .@"struct", reader.text[field.start + 1 .. field.end]);
+        return if (top.len > 0) top[top.len - 1].slot else .{ .type = reader.schema.root_type };
     }
 
     fn entry_value(reader: *const Reader) Slot {
@@ -205,7 +214,7 @@ const Reader = struct {
     }
 
     /// The value of the field or the case `name` of a struct or a union.
-    fn member_of(
+    pub fn member_of(
         reader: *const Reader,
         slot: Slot,
         kind: kreate_data.schema.DeclarationKind,
@@ -247,6 +256,9 @@ test "a cursor in a document, and what its schema wants there" {
         .{ "{ \"a\": .{ .place = \\\\ro¦ad", .{ "road", "bytes", "value" } },
         .{ "{ \"a\": .{ .place = \\\\a\n \\\\¦b", .{ "b", "bytes", "value" } },
         .{ "{ \"a\": .{ .next = // one\n¦", .{ "-", "any", "value" } },
+        .{ "{ \"a\": .{ .next = tr¦", .{ "tr", "any", "value" } },
+        .{ "{ \"a\": .{ .next = true¦", null },
+        .{ "{ \"a\": .{ ne¦", null },
     };
     const schema_text =
         \\$ = {:}Entry
@@ -283,7 +295,7 @@ test "a cursor in a document, and what its schema wants there" {
         const written, const type_text, const role = expected.?;
         try std.testing.expectEqualStrings(written, switch (cursor.written) {
             .nothing => "-",
-            .string, .line, .name => |span| text[span.start..span.end],
+            .string, .line, .name, .word => |span| text[span.start..span.end],
         });
         const wanted = cursor.slot.type;
         try std.testing.expectEqualStrings(

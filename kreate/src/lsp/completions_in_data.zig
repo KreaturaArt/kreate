@@ -1,6 +1,6 @@
 //! What may stand at a place of a document that kreate's markers say something of (spec
 //! §3.6.10): a path for the host, a step at a time, an item of an enum, or what a text template
-//! holds (completions_in_template.zig). The rest is Ziggy's server's.
+//! holds (completions_in_template.zig). The rest its schema says (completions_by_schema.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -82,7 +82,7 @@ fn find_item(place: *const Place, cursor: *const Cursor) Allocator.Error!?Offer 
     const word: Span = switch (cursor.written) {
         .nothing => .{ .start = place.offset, .end = place.offset },
         .name => |name| name,
-        .string, .line => return null,
+        .string, .line, .word => return null,
     };
     if (place.offset < word.start) return null;
     const enum_index = names_in_data.item_named(story, cursor.slot.marker.name) orelse

@@ -12,12 +12,11 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const lsp = @import("lsp");
 const Budget = @import("budget.zig").Budget;
+const answers = @import("answers.zig");
 const code_actions = @import("code_actions.zig");
 const completions = @import("completions.zig");
-const definitions = @import("definitions.zig");
 const documents_module = @import("documents.zig");
 const formatting = @import("formatting.zig");
-const hovers = @import("hovers.zig");
 const limits = @import("limits.zig");
 const outlines = @import("outlines.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
@@ -433,12 +432,12 @@ pub const Server = struct {
         params: *const types.completion.Params,
         now: Timestamp,
     ) Error!?types.completion.List {
-        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+        const place = try server.question_of(params.textDocument.uri, params.position, now) orelse
             return null;
         // It stands between any two words, but only a marker waits for one.
-        const is_in_schema = server.documents.documents[slot].language == .schema;
+        const is_in_schema = server.documents.documents[place.slot].language == .schema;
         if (is_typed(params, " ") and !is_in_schema) return null;
-        return completions.find(server, index, slot, params.position) catch |failure| {
+        return answers.complete(server, &place) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory for a completion", .{}),
             }
@@ -461,9 +460,9 @@ pub const Server = struct {
         params: *const types.Definition.Params,
         now: Timestamp,
     ) Error!?types.Location {
-        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+        const place = try server.question_of(params.textDocument.uri, params.position, now) orelse
             return null;
-        return definitions.find(server, index, slot, params.position) catch |failure| {
+        return answers.define(server, &place) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory to find a definition", .{}),
             }
@@ -493,9 +492,9 @@ pub const Server = struct {
         params: *const types.Hover.Params,
         now: Timestamp,
     ) Error!?types.Hover {
-        const slot, const index = try server.place_of(params.textDocument.uri, now) orelse
+        const place = try server.question_of(params.textDocument.uri, params.position, now) orelse
             return null;
-        return hovers.find(server, index, slot, params.position) catch |failure| {
+        return answers.hover(server, &place) catch |failure| {
             switch (failure) {
                 error.OutOfMemory => try server.say("no memory for a hover", .{}),
             }
@@ -612,6 +611,19 @@ pub const Server = struct {
             }
             return null;
         };
+    }
+
+    /// Where a question is about, in a file that need not be in a story.
+    fn question_of(
+        server: *Server,
+        uri: []const u8,
+        position: types.Position,
+        now: Timestamp,
+    ) Error!?answers.Place {
+        const slot = server.documents.find(uri) orelse return null;
+        const found = try server.place_of(uri, now);
+        const story = if (found) |place| place[1] else null;
+        return .{ .slot = slot, .story = story, .position = position };
     }
 
     /// The slot of the open file `uri`, and its story, which counts as used by this. One that

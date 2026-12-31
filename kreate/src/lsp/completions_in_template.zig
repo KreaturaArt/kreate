@@ -79,7 +79,7 @@ pub fn find_in_text(
 /// The template's line up to the cursor, its escapes worked out, or null in an escape.
 fn line_before(place: *const Place, written: cursor_in_data.Written) Allocator.Error!?[]const u8 {
     switch (written) {
-        .nothing, .name => return null,
+        .nothing, .name, .word => return null,
         .line => |line| {
             const before = place.text[line.start..place.offset];
             return if (before.len <= core.limits.text_value_bytes_max) before else null;

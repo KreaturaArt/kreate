@@ -1,5 +1,5 @@
 # Completion in documents, of what kreate's markers say (spec §3.6.10): paths for the host and
-# items. What is Ziggy's is asked of its server.
+# items. What a schema says stands in by_schema.lsptest.
 file story.krt
 | character mara
 |     | Mara
@@ -107,10 +107,13 @@ wait 150
   "sortText":"6.owl","textEdit":{"range":{"start":{"line":1,"character":62},"end":{"line":1,
   "character":62}},"newText":".owl"},"data":[0,1,1,8]}]}}
 
-# Neither a field's name nor text has anything of the story's.
+# A field's name is the schema's to say, and of text there is nothing.
 > {"id":6,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":16},"context":{"triggerKind":2,"triggerCharacter":"."}}}
-< {"id":6,"result":null}
+< {"id":6,"result":{"isIncomplete":false,"items":[{"label":"title","kind":5,"detail":"bytes",
+  "documentation":{"kind":"plaintext","value":"Translated text."},"sortText":"1title",
+  "textEdit":{"range":{"start":{"line":1,"character":16},"end":{"line":1,"character":21}},
+  "newText":"title"}}]}}
 > {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":25},"context":{"triggerKind":2,"triggerCharacter":"\""}}}
 < {"id":7,"result":null}

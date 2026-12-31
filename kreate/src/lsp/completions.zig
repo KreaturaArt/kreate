@@ -1,9 +1,10 @@
 //! Completion (spec §11.5.7): the answer to an editor that asks what may stand at the cursor.
 //! A file of its kind each finds it (completions_in_script.zig, completions_in_data.zig,
-//! completions_in_schema.zig).
+//! completions_in_schema.zig); completions_by_schema.zig does for a document whose story has
+//! nothing to say.
 //!
-//! What a name means isn't said in the list but when the editor asks for it (`resolve`), as it
-//! does for the one it shows.
+//! What a name of a story means isn't said in the list but when the editor asks for it
+//! (`resolve`), as it does for the one it shows.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -77,7 +78,23 @@ pub fn find(
         .document => try completions_in_data.find(&place),
         .schema => try completions_in_schema.find(&place),
     } orelse return null;
+    const linked: ?Linked = if (link) |found| .{ .index = index, .link = found } else null;
+    return list_of(server, text, &offer, linked);
+}
+
+/// A story that linked, whose names an offer is of.
+const Linked = struct { index: u32, link: *const Link };
+
+/// What the editor gets of `offer`, in the open file whose text is `text`; null for nothing.
+pub fn list_of(
+    server: *Server,
+    text: []const u8,
+    offer: *const Offer,
+    linked: ?Linked,
+) Allocator.Error!?types.completion.List {
+    assert(offer.word.start + offer.typed.len <= text.len);
     if (offer.candidates.len == 0) return null;
+    const arena = server.request.allocator();
     const is_cut = offer.candidates.len > limits.completions_max;
     const chosen = choose(offer.candidates, offer.typed);
     const items = try arena.alloc(Item, chosen.len);
@@ -91,7 +108,11 @@ pub fn find(
                 @backingInt(candidate.rank), candidate.label,
             }),
             .textEdit = .{ .text_edit = .{ .range = range, .newText = candidate.label } },
-            .data = try data_of(arena, index, link, candidate.meaning),
+            .documentation = if (candidate.documentation) |content|
+                .{ .markup_content = content }
+            else
+                null,
+            .data = if (linked) |story| try data_of(arena, story, candidate.meaning) else null,
         };
     }
     return .{ .isIncomplete = is_cut, .items = items };
@@ -131,11 +152,9 @@ pub fn matches(name: []const u8, query: []const u8) bool {
 /// What an item carries for `resolve`: its story, the link its numbers are of, and its meaning.
 fn data_of(
     arena: Allocator,
-    index: u32,
-    maybe_link: ?*const Link,
+    linked: Linked,
     meaning: Meaning,
 ) Allocator.Error!?Value {
-    const link = maybe_link orelse return null;
     const kind = @backingInt(std.meta.activeTag(meaning));
     const numbers: [4]u32 = switch (meaning) {
         .none => return null,
@@ -145,8 +164,8 @@ fn data_of(
     };
     const count = numbers_of(meaning);
     var array: std.json.Array = try .initCapacity(arena, 3 + count);
-    array.appendAssumeCapacity(.{ .integer = index });
-    array.appendAssumeCapacity(.{ .integer = @intCast(link.number) });
+    array.appendAssumeCapacity(.{ .integer = linked.index });
+    array.appendAssumeCapacity(.{ .integer = @intCast(linked.link.number) });
     array.appendAssumeCapacity(.{ .integer = kind });
     for (numbers[0..count]) |number| array.appendAssumeCapacity(.{ .integer = number });
     return .{ .array = array };

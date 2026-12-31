@@ -248,17 +248,28 @@ pub fn find_in_schema(story: *const Story, file: u32, maybe: ?Schema, offset: u3
     }
     if (find_in_marker(story, file, offset)) |name| return name;
     const schema = maybe orelse return null;
+    const span, const declared = declared_at(&schema, offset) orelse return null;
+    const index = switch (declared) {
+        .member, .declaration => |index| index,
+    };
+    const found: Member = .{ .file = file, .schema = schema, .index = index };
+    return .{ .span = span, .meaning = switch (declared) {
+        .member => .{ .member = found },
+        .declaration => .{ .data_type = found },
+    } };
+}
+
+/// What a name in a schema means: a field or a case, or a struct or a union.
+pub const Declared = union(enum) { member: u32, declaration: u32 };
+
+/// The name at `offset` of a schema: a member's, or a struct's or a union's, where it is
+/// declared or as a type.
+pub fn declared_at(schema: *const Schema, offset: u32) ?struct { Span, Declared } {
     for (schema.members, 0..) |member, index| {
         if (offset < member.name_start or offset > member.name_end) continue;
         const span: Span = .{ .start = member.name_start, .end = member.name_end };
-        const found: Member = .{ .file = file, .schema = schema, .index = @intCast(index) };
-        return .{ .span = span, .meaning = .{ .member = found } };
+        return .{ span, .{ .member = @intCast(index) } };
     }
-    return find_type(&schema, file, offset);
-}
-
-/// The struct or the union whose name is at `offset`, where it is declared or as a type.
-fn find_type(schema: *const Schema, file: u32, offset: u32) ?Name {
     const span: Span, const index = for (schema.declarations, 0..) |declaration, index| {
         const span: Span = .{ .start = declaration.name_start, .end = declaration.name_end };
         if (span.start <= offset and offset <= span.end) break .{ span, @as(u32, @intCast(index)) };
@@ -266,8 +277,7 @@ fn find_type(schema: *const Schema, file: u32, offset: u32) ?Name {
         if (found.tag != .named or offset < found.start or offset > found.end) continue;
         break .{ .{ .start = found.start, .end = found.end }, found.child };
     } else return null;
-    const found: Member = .{ .file = file, .schema = schema.*, .index = index };
-    return .{ .span = span, .meaning = .{ .data_type = found } };
+    return .{ span, .{ .declaration = index } };
 }
 
 /// The schema `file`, read again: not every one of a story that linked is kept. Null if there
@@ -276,18 +286,27 @@ pub fn schema_of(story: *const Story, file: u32) ?Schema {
     const files = story.files();
     const found = files[file];
     assert(found.kind == .schema);
-    const bytes: u32 = @intCast(found.bytes.len);
+    const has_document = !story_data.is_enum_schema(files, found);
+    return parse_schema(story.arena, found.bytes, found.path, has_document);
+}
+
+/// The schema `text`, or null if it has an error, or there is no memory for it.
+pub fn parse_schema(
+    arena: std.mem.Allocator,
+    text: []const u8,
+    path: []const u8,
+    has_document: bool,
+) ?Schema {
+    const bytes: u32 = @intCast(text.len);
     var counter: memory_carver.Carver = .counting_only;
     _ = story_data.carve_schema(&counter, bytes);
     const alignment = comptime std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
-    const memory = story.arena.alignedAlloc(u8, alignment, @intCast(counter.used)) catch
+    const memory = arena.alignedAlloc(u8, alignment, @intCast(counter.used)) catch
         return null;
     var carver: memory_carver.Carver = .init(memory);
     const buffers = story_data.carve_schema(&carver, bytes);
-    const has_document = !story_data.is_enum_schema(files, found);
     var diagnostic: kreate_data.Diagnostic = .{};
-    const parse = kreate_data.schema.parse;
-    return parse(found.bytes, buffers, found.path, has_document, &diagnostic) catch null;
+    return kreate_data.schema.parse(text, buffers, path, has_document, &diagnostic) catch null;
 }
 
 /// The NAME at `offset` of a marker, and what it names: the enum, or the struct of a text

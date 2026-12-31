@@ -42,6 +42,8 @@ pub const Candidate = struct {
     /// Those with a lower one come first.
     rank: Rank,
     meaning: Meaning = .none,
+    /// What it means, where no story says it.
+    documentation: ?lsp.types.MarkupContent = null,
 };
 
 /// How near a candidate is.
@@ -56,6 +58,8 @@ pub const Rank = enum(u8) {
     word,
     builtin,
     item,
+    /// A field that a document may leave out.
+    optional,
 };
 
 pub const Candidates = struct {

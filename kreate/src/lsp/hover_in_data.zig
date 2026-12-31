@@ -108,7 +108,7 @@ pub fn write_member(page: *Page, schema: *const Schema, index: u32) Writer.Error
 }
 
 /// The docs of a member, or else those of the struct or union it holds; and its marker.
-fn write_member_docs(page: *Page, schema: *const Schema, index: u32) Writer.Error!void {
+pub fn write_member_docs(page: *Page, schema: *const Schema, index: u32) Writer.Error!void {
     const member = schema.members[index];
     if (member.doc.start < member.doc.end) {
         try write_docs(page, schema, member.doc);

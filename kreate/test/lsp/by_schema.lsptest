@@ -1,0 +1,236 @@
+# Completion, hover and definition by a document's schema alone (spec §11.5.6), in no story.
+file shop.ziggy-schema
+| $ = Shop
+|
+| struct Shop {
+|     /// Painted over the door.
+|     name: bytes,
+|     /// Closed on rainy days.
+|     open: ?bool,
+|     kind: Kind,
+|     /// By their owners.
+|     stalls: {:}Stall,
+|
+|     union Kind {
+|         fair,
+|         /// One roof over all.
+|         tent: Stall,
+|     }
+|
+|     /// A table and a lamp.
+|     struct Stall {
+|         /// kreate: range 1 100
+|         price: int,
+|     }
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+
+# The fields that aren't there yet, those that have to be first, each with its docs.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "languageId":"ziggy","version":1,"text":".name = \"Fair\",\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":15},"end":{"line":1,"character":0}},
+  "severity":1,"source":"ziggy","message":"schema: missing field 'kind'"}]}}
+> {"id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":1,"character":0}}}
+< {"id":2,"result":{"isIncomplete":false,"items":[{"label":".kind","kind":5,"detail":"Kind",
+  "sortText":"1.kind","textEdit":{"range":{"start":{"line":1,"character":0},"end":{"line":1,
+  "character":0}},"newText":".kind"}},{"label":".open","kind":5,"detail":"?bool",
+  "documentation":{"kind":"plaintext","value":"Closed on rainy days."},"sortText":"7.open",
+  "textEdit":{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":0}},
+  "newText":".open"}},{"label":".stalls","kind":5,"detail":"{:}Stall",
+  "documentation":{"kind":"plaintext","value":"By their owners."},"sortText":"7.stalls",
+  "textEdit":{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":0}},
+  "newText":".stalls"}}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":2},"contentChanges":[{"text":".name = \"Fair\",\n.o\n.kind = .fair,\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":2}},
+  "severity":1,"source":"ziggy","message":"missing token: '=' after struct field name"},
+  {"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":2}},"severity":1,
+  "source":"ziggy","message":"missing token: ',' after field value"}]}}
+> {"id":3,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":1,"character":2}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"open","kind":5,"detail":"?bool",
+  "documentation":{"kind":"plaintext","value":"Closed on rainy days."},"sortText":"7open",
+  "textEdit":{"range":{"start":{"line":1,"character":1},"end":{"line":1,"character":2}},
+  "newText":"open"}},{"label":"stalls","kind":5,"detail":"{:}Stall",
+  "documentation":{"kind":"plaintext","value":"By their owners."},"sortText":"7stalls",
+  "textEdit":{"range":{"start":{"line":1,"character":1},"end":{"line":1,"character":2}},
+  "newText":"stalls"}}]}}
+
+# A value: a case of a union, and what else its type takes.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":3},"contentChanges":[{"text":".name = \"Fair\",\n.kind = ,\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":3,
+  "diagnostics":[{"range":{"start":{"line":1,"character":6},"end":{"line":1,"character":7}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+> {"id":4,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":1,"character":8}}}
+< {"id":4,"result":{"isIncomplete":false,"items":[{"label":".fair","kind":20,"sortText":"1.fair",
+  "textEdit":{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":8}},
+  "newText":".fair"}},{"label":".tent()","kind":20,"detail":"Stall",
+  "documentation":{"kind":"plaintext","value":"One roof over all."},"sortText":"1.tent()",
+  "textEdit":{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":8}},
+  "newText":".tent()"}}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":4},"contentChanges":[{"text":".name = \"Fair\",\n.kind = .,\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":4,
+  "diagnostics":[{"range":{"start":{"line":1,"character":8},"end":{"line":1,"character":9}},
+  "severity":1,"source":"ziggy","message":"unexpected token"}]}}
+> {"id":5,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":1,"character":9}}}
+< {"id":5,"result":{"isIncomplete":false,"items":[{"label":"fair","kind":20,"sortText":"1fair",
+  "textEdit":{"range":{"start":{"line":1,"character":9},"end":{"line":1,"character":9}},
+  "newText":"fair"}},{"label":"tent()","kind":20,"detail":"Stall",
+  "documentation":{"kind":"plaintext","value":"One roof over all."},"sortText":"1tent()",
+  "textEdit":{"range":{"start":{"line":1,"character":9},"end":{"line":1,"character":9}},
+  "newText":"tent()"}}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":5},"contentChanges":[{"text":".open = t,\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":5,
+  "diagnostics":[{"range":{"start":{"line":0,"character":8},"end":{"line":0,"character":9}},
+  "severity":1,"source":"ziggy","message":"unexpected token"}]}}
+> {"id":6,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":9}}}
+< {"id":6,"result":{"isIncomplete":false,"items":[{"label":"false","kind":14,"detail":"?bool",
+  "sortText":"6false","textEdit":{"range":{"start":{"line":0,"character":8},"end":{"line":0,
+  "character":9}},"newText":"false"}},{"label":"null","kind":14,"detail":"?bool",
+  "sortText":"6null","textEdit":{"range":{"start":{"line":0,"character":8},"end":{"line":0,
+  "character":9}},"newText":"null"}},{"label":"true","kind":14,"detail":"?bool","sortText":"6true",
+  "textEdit":{"range":{"start":{"line":0,"character":8},"end":{"line":0,"character":9}},
+  "newText":"true"}}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":6},"contentChanges":[{"text":".stalls = { \"wren\":  },\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":6,
+  "diagnostics":[{"range":{"start":{"line":0,"character":18},"end":{"line":0,"character":19}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+> {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":20}}}
+< {"id":7,"result":{"isIncomplete":false,"items":[{"label":".{}","kind":12,"detail":"Stall",
+  "sortText":"6.{}","textEdit":{"range":{"start":{"line":0,"character":20},"end":{"line":0,
+  "character":20}},"newText":".{}"}}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":7},"contentChanges":[{"text":".stalls = { \"wren\": .{ .price =  } },\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":7,
+  "diagnostics":[{"range":{"start":{"line":0,"character":30},"end":{"line":0,"character":31}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+> {"id":8,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":32}}}
+< {"id":8,"result":{"isIncomplete":false,"items":[{"label":"1","kind":12,"detail":"int",
+  "sortText":"61","textEdit":{"range":{"start":{"line":0,"character":32},"end":{"line":0,
+  "character":32}},"newText":"1"}}]}}
+
+# Nothing in a string, and nothing after a value.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":8},"contentChanges":[{"text":".name = \"\",\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":8,
+  "diagnostics":[{"range":{"start":{"line":0,"character":11},"end":{"line":1,"character":0}},
+  "severity":1,"source":"ziggy","message":"schema: missing field 'kind'"}]}}
+> {"id":9,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":9}}}
+< {"id":9,"result":null}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":9},"contentChanges":[{"text":".open = true \n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":9,
+  "diagnostics":[{"range":{"start":{"line":0,"character":13},"end":{"line":1,"character":0}},
+  "severity":1,"source":"ziggy","message":"schema: missing field 'name'"},
+  {"range":{"start":{"line":0,"character":13},"end":{"line":1,"character":0}},"severity":1,
+  "source":"ziggy","message":"schema: missing field 'kind'"}]}}
+> {"id":10,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":13}}}
+< {"id":10,"result":null}
+
+# A field and a case of a document that has an error, and where they are declared.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":10},"contentChanges":[{"text":".kind = .tent(.{ .price = 1 }), .name = \n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":10,
+  "diagnostics":[{"range":{"start":{"line":0,"character":38},"end":{"line":0,"character":39}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+> {"id":11,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":11}}}
+< {"id":11,"result":{"contents":{"kind":"plaintext","value":"tent: Stall\n\nOne roof over all."},
+  "range":{"start":{"line":0,"character":8},"end":{"line":0,"character":13}}}}
+> {"id":12,"method":"textDocument/definition","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":11}}}
+< {"id":12,"result":{"uri":"$root/shop.ziggy-schema","range":{"start":{"line":14,"character":8},
+  "end":{"line":14,"character":12}}}}
+> {"id":13,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":20}}}
+< {"id":13,"result":{"contents":{"kind":"plaintext","value":"price: int\n\nFrom 1 to 100."},
+  "range":{"start":{"line":0,"character":17},"end":{"line":0,"character":23}}}}
+> {"id":14,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":29}}}
+< {"id":14,"result":null}
+
+# In a schema: a field, and a type.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/shop.ziggy-schema",
+  "languageId":"ziggy_schema","version":1,
+  "text":"$ = Shop\n\nstruct Shop {\n    /// Painted over the door.\n    name: bytes,\n    /// Closed on rainy days.\n    open: ?bool,\n    kind: Kind,\n    /// By their owners.\n    stalls: {:}Stall,\n\n    union Kind {\n        fair,\n        /// One roof over all.\n        tent: Stall,\n    }\n\n    /// A table and a lamp.\n    struct Stall {\n        /// kreate: range 1 100\n        price: int,\n    }\n}\n"}}}
+> {"id":15,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/shop.ziggy-schema"},"position":{"line":14,
+  "character":16}}}
+< {"id":15,"result":{"contents":{"kind":"plaintext",
+  "value":"struct Stall {\n    price: int,\n}\n\nA table and a lamp."},"range":{"start":{"line":14,
+  "character":14},"end":{"line":14,"character":19}}}}
+> {"id":16,"method":"textDocument/definition",
+  "params":{"textDocument":{"uri":"$root/shop.ziggy-schema"},"position":{"line":14,
+  "character":16}}}
+< {"id":16,"result":{"uri":"$root/shop.ziggy-schema","range":{"start":{"line":18,"character":11},
+  "end":{"line":18,"character":16}}}}
+> {"id":17,"method":"textDocument/hover",
+  "params":{"textDocument":{"uri":"$root/shop.ziggy-schema"},"position":{"line":4,"character":6}}}
+< {"id":17,"result":{"contents":{"kind":"plaintext",
+  "value":"name: bytes\n\nPainted over the door."},"range":{"start":{"line":4,"character":4},
+  "end":{"line":4,"character":8}}}}
+
+# It counts as it is in the editor.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy-schema",
+  "version":2},
+  "contentChanges":[{"text":"$ = Shop\n\nstruct Shop {\n    /// Painted over the door.\n    name: bytes,\n    /// Closed on rainy days.\n    open: ?bool,\n    /// How it looks.\n    look: Kind,\n    /// By their owners.\n    stalls: {:}Stall,\n\n    union Kind {\n        fair,\n        /// One roof over all.\n        tent: Stall,\n    }\n\n    /// A table and a lamp.\n    struct Stall {\n        /// kreate: range 1 100\n        price: int,\n    }\n}\n"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":11},"contentChanges":[{"text":".name = \"Fair\", .l\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":11,
+  "diagnostics":[{"range":{"start":{"line":0,"character":16},"end":{"line":0,"character":18}},
+  "severity":1,"source":"ziggy","message":"missing token: '=' after struct field name"}]}}
+> {"id":18,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":18}}}
+< {"id":18,"result":{"isIncomplete":false,"items":[{"label":"look","kind":5,"detail":"Kind",
+  "documentation":{"kind":"plaintext","value":"How it looks."},"sortText":"1look",
+  "textEdit":{"range":{"start":{"line":0,"character":17},"end":{"line":0,"character":18}},
+  "newText":"look"}},{"label":"open","kind":5,"detail":"?bool","documentation":{"kind":"plaintext",
+  "value":"Closed on rainy days."},"sortText":"7open","textEdit":{"range":{"start":{"line":0,
+  "character":17},"end":{"line":0,"character":18}},"newText":"open"}},{"label":"stalls","kind":5,
+  "detail":"{:}Stall","documentation":{"kind":"plaintext","value":"By their owners."},
+  "sortText":"7stalls","textEdit":{"range":{"start":{"line":0,"character":17},"end":{"line":0,
+  "character":18}},"newText":"stalls"}}]}}
+
+# With an error of its own, it says nothing.
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy-schema",
+  "version":3},
+  "contentChanges":[{"text":"$ = Shop\n\nstruct Shop {\n    /// Painted over the door.\n    name: bytes,\n    /// Closed on rainy days.\n    open: ?bool,\n    kind: King,\n    /// By their owners.\n    stalls: {:}Stall,\n\n    union Kind {\n        fair,\n        /// One roof over all.\n        tent: Stall,\n    }\n\n    /// A table and a lamp.\n    struct Stall {\n        /// kreate: range 1 100\n        price: int,\n    }\n}\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy-schema",
+  "version":3,"diagnostics":[{"range":{"start":{"line":7,"character":10},"end":{"line":7,
+  "character":14}},"severity":1,"source":"ziggy","message":"undeclared identifier"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/shop.ziggy",
+  "version":12},"contentChanges":[{"text":".name = \"Fair\", .\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/shop.ziggy","version":12,
+  "diagnostics":[{"range":{"start":{"line":0,"character":16},"end":{"line":0,"character":17}},
+  "severity":1,"source":"ziggy","message":"unexpected token"}]}}
+> {"id":19,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/shop.ziggy"},
+  "position":{"line":0,"character":17}}}
+< {"id":19,"result":null}
+
+> {"id":20,"method":"shutdown"}
+< {"id":20,"result":null}
+> {"method":"exit"}

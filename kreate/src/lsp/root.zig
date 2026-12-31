@@ -19,6 +19,7 @@ test {
     _ = @import("cursor.zig");
     _ = @import("cursor_in_data.zig");
     _ = @import("documents.zig");
+    _ = @import("fields_in_data.zig");
     _ = @import("formatting.zig");
     _ = @import("inbox_test.zig");
     _ = @import("moved.zig");
