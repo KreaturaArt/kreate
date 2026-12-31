@@ -61,7 +61,7 @@ pub const Imported = struct {
         assert(image.start % unit_image.section_alignment == 0);
         const bytes: []align(unit_image.section_alignment) const u8 =
             @alignCast(imported.images[@intCast(image.start)..@intCast(image.end)]);
-        return unit_image.view_trusted(bytes) catch unreachable;
+        return unit_image.view_again(bytes);
     }
 };
 
@@ -226,6 +226,9 @@ fn import_into(
         };
         units_count += 1;
         images_used = image.end;
+        // `Imported.unit` views it again and again, and checks it no more.
+        const bytes = buffers.images[@intCast(image.start)..@intCast(image.end)];
+        _ = unit_image.view_trusted(@alignCast(bytes)) catch unreachable;
     }
     imported.units = buffers.units[0..units_count];
     assert(images_used <= buffers.images.len);

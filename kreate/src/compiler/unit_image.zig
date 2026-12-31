@@ -502,6 +502,26 @@ pub fn load_trusted(bytes: []const u8, buffers: Buffers) Fault!Unit {
 /// whose start the sections' alignment needs. Safe builds check it as `load_trusted` does,
 /// but for the strings' uniqueness, which needs a table.
 pub fn view_trusted(bytes: []align(section_alignment) const u8) Fault!Unit {
+    const unit = try view_sections(bytes);
+    if (std.debug.runtime_safety) {
+        check_string_ends(unit.strings) catch @panic("a trusted unit image is bad");
+        check_path(&unit) catch @panic("a trusted unit image is bad");
+        check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
+        check_declarations(&unit) catch @panic("a trusted unit image is bad");
+        check_references(&unit) catch @panic("a trusted unit image is bad");
+        unit_image_tables.check(&unit) catch @panic("a trusted unit image is bad");
+    }
+    return unit;
+}
+
+/// A unit over an image that `view_trusted` has already viewed: a link views each unit many
+/// times, and its contents are checked once.
+pub fn view_again(bytes: []align(section_alignment) const u8) Unit {
+    return view_sections(bytes) catch unreachable;
+}
+
+/// A unit over an image whose header and section table are checked, and nothing else.
+fn view_sections(bytes: []align(section_alignment) const u8) Fault!Unit {
     const layout = try Layout.of(bytes);
     const header = layout.header;
     if (header.source_bytes > limits.file_bytes_max) return error.InvalidSize;
@@ -523,14 +543,6 @@ pub fn view_trusted(bytes: []align(section_alignment) const u8) Fault!Unit {
     };
     inline for (unit_tables.tables, base_sections_count..) |table, position| {
         @field(unit.tables, @tagName(table)) = layout.view_at(position, table.Element());
-    }
-    if (std.debug.runtime_safety) {
-        check_string_ends(unit.strings) catch @panic("a trusted unit image is bad");
-        check_path(&unit) catch @panic("a trusted unit image is bad");
-        check_diagnostics(&unit) catch @panic("a trusted unit image is bad");
-        check_declarations(&unit) catch @panic("a trusted unit image is bad");
-        check_references(&unit) catch @panic("a trusted unit image is bad");
-        unit_image_tables.check(&unit) catch @panic("a trusted unit image is bad");
     }
     assert(unit.strings.ends.len >= 1);
     return unit;
