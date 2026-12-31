@@ -20,6 +20,7 @@ const lines_module = @import("lines.zig");
 const export_module = @import("export.zig");
 const import_module = @import("import.zig");
 const preview_module = @import("preview.zig");
+const voice_module = @import("voice.zig");
 const serves_editors = @import("cli_options").serves_editors;
 const lsp_module = if (serves_editors) @import("lsp.zig") else struct {};
 
@@ -36,6 +37,7 @@ pub const lines = lines_module.lines;
 pub const run_export = export_module.run_export;
 pub const run_import = import_module.run_import;
 pub const preview = preview_module.preview;
+pub const voice = voice_module.voice;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
 /// a command line kreate doesn't take.
@@ -69,6 +71,9 @@ const usage =
     \\  import --check [DIR]      check every language's catalog, and say how far each is
     \\  preview CODE [DIR]        write the story with a language's texts in their places, to
     \\                            l10n/preview/CODE, for reading
+    \\  voice [DIR] [--language CODE]
+    \\                            list the takes that each character's actor records, as
+    \\                            CSV files in l10n/voice/CODE
     \\
 ;
 
@@ -92,6 +97,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "export")) return run_export(context, arguments[1..]);
     if (std.mem.eql(u8, command, "import")) return run_import(context, arguments[1..]);
     if (std.mem.eql(u8, command, "preview")) return preview(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "voice")) return voice(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
         return .ok;
@@ -137,6 +143,8 @@ test {
     _ = @import("import_test.zig");
     _ = preview_module;
     _ = @import("preview_test.zig");
+    _ = voice_module;
+    _ = @import("voice_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
     if (serves_editors) _ = @import("lsp_test.zig");

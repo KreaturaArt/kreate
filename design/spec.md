@@ -2240,9 +2240,19 @@ A **take** is one recording, and has a line's words as they are in one language.
 5. The choices are those of the text that printed, so a translation, which may choose in another
    order (§10.1.6), has takes of its own. A line that shows the text of another language (§10.3.3)
    has the take of that: the printed line says which language its words are in.
-6. A choice of the same condition, or of the same number, as one before it in the line goes with
-   it, so the lists for the actors (§10.4) have no take of the two apart. A line should have few
-   takes: a list has at most 256 of one, and says so of a line with more.
+6. **The lists.** `kreate voice` writes what the actors of the story's language record, and `kreate
+   voice --language de` the German ones, as CSV files in `l10n/voice/<code>/`: one for each
+   character, `characters/<path>.csv`, and `narration.csv` for what nobody speaks. They have the
+   lines that a step prints, `say` titles among them, and not a `do` title. A row is a take, in
+   the order of the story's files, with its name, its words (a stressed or styled one as `*word*`,
+   a pause as `[pause 0.5 s]`), its tone, the line as written if the language is another one, what
+   §10.4 lists, and its place. A line that is not in the language itself is left out, and told how
+   many are. Each run writes the lists anew, and leaves any other file there alone.
+7. A list has every take that the line's logic allows, whether or not a run ever prints it. Two
+   choices of the same condition, or of the same number, go together. An item is each that the
+   story's code may give the value. A line that has no take, with some or all of its choices, has
+   a row that says so, with `[…]` for the value, so that a writer can reword it. So has one with
+   more than 256 takes, instead of them.
 
 ---
 
@@ -2633,6 +2643,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
    | `kreate preview CODE [DIR]` | writes the story with the texts of a language in their places, for reading, to `l10n/preview/CODE/` (§10.3.4) |
+   | `kreate voice [DIR] [--language CODE]` | writes the lists of what each character's actor records, in the story's language or another, to `l10n/voice/CODE/` (§10.6) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test`, `kreate fmt --check`, `kreate lines --check` and `kreate import --check` as they
@@ -3846,7 +3857,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     stepped the story itself would take the core's loop away.
 58. Decided on 2026-12-29 by the maintainer, while planning the translation kit: it reads and writes
     PO, CSV and XLIFF 2.0. Mods (§10.2.8), catalogs of a replacement (§3.6.9), voice scripts
-    (§10.4) and `kreate preview` (§10.3.4) come after it. The preview is built since.
+    (§10.6) and `kreate preview` (§10.3.4) come after it. Those two are built since.
 59. Decided on 2026-12-29 by the maintainer, while planning the translation kit: only `kreate
     import` writes `.po` files, and what is fuzzy is worked out from the source text an entry keeps
     (§10.3.2). Had `kreate lines` marked it, every writer's commit would touch every language's

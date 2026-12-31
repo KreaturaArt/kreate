@@ -33,6 +33,7 @@ pub const Texts = struct {
     folder: Dir,
     /// The files the story was linked from.
     files: []const compiler.story_files.File,
+    linking: kreate.Linking,
     units: Units,
     lock: line_lock.Lock,
     /// Its file's bytes.
@@ -260,6 +261,7 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         .grammar = grammar,
         .folder = opened.folder,
         .files = linking.imported.listing.files,
+        .linking = linking,
         .units = units,
         .lock = lock,
         .lock_source = source,

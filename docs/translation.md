@@ -158,6 +158,32 @@ find it by in the catalog, and the source text:
 A card's name has the lines that print it there as well (`// printed by table/table.krt:22`).
 Change nothing in `l10n/preview/`, as the next run writes it anew, and don't commit it.
 
+**To record a language's voices:**
+
+```sh
+$ kreate voice --language de
+wrote l10n/voice/de: 2 files, 23 takes, 5 lines to look at, without a take's name
+```
+
+Without `--language` it is the language the story is written in. Each character has a spreadsheet,
+`l10n/voice/de/characters/hollis.csv`, and what nobody speaks is in `narration.csv`. A row is one
+recording: its name, its words, the tone, and what the translators are told of the line. A line
+with choices has a row for each way it can read, and one with a card's name a row for each card:
+
+| take | text |
+|---|---|
+| `7D366` | Karten auf den Tisch. |
+| `K7Q2M.1` | Es gießt. |
+| `K7Q2M.2` | Es ist trocken. |
+| `P3X9A.moth` | Die Motte flattert davon. |
+
+Save each recording under the take's name: `K7Q2M.2.ogg`. A row without a name prints a number or
+the like, and nobody records every number: play it without a voice, or ask the writer to say it
+without the number.
+
+Commit the lists that you recorded from. After the texts changed, run it again: the difference is
+what to record anew.
+
 **What the player sees** while a translation isn't whole:
 
 | The text is | It shows |
@@ -277,10 +303,20 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
 [kreate/test/cardgame_languages.zig](../kreate/test/cardgame_languages.zig) are such a core, and
 [samples/cardgame-workflow/README.md](../samples/cardgame-workflow/README.md) explains it.
 
+**A voice** is one file per take, and the printed line names its own, whatever choices it came to:
+
+```zig
+const take = output.text_of(line.take); // "K7Q2M.2", or empty when it has none
+// voice/{line.language}/{take}.ogg
+```
+
+`line.language` is the language of the line's words, which is the story's own for a line that
+isn't translated yet.
+
 **Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
 `kreate.Story` takes the pack the host loaded ([pack_format.md](pack_format.md)).
 
 ## Not built yet
 
-Voice scripts and takes per variant, translations of mods and of a `set_data`
-replacement, and rules texts that read grammar tables (spec §20.58, §20.61).
+Translations of mods and of a `set_data` replacement, and rules texts that read grammar tables
+(spec §20.58, §20.61).
