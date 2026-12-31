@@ -190,9 +190,9 @@ issue 710c81f8-5446-439e-8379-bec70e3e3d67 16 7138716006
  comment 8ed03fde4b562706692e020ad42bb86d38161197 8093919873 165393b07707bf2d0fe09c83d55a8b9f 867d10b67247286759daf1e4be504fb1
 issue f20fde25-80b9-4fd6-bb55-c6ce11c53d68 17 7138716329
  title ca925fdce9d3007a4399318483878287
- body 2504d7978a94764c7f37952709cec4aa
- state open
- labels godot status:backlog
+ body a245accba457a7be40b66fee6539e68c
+ state closed completed
+ labels godot status:review
  assignees
  milestone Godot%20plugin
  header bc497212d5ced81d537a9e4f2d2eee6a
