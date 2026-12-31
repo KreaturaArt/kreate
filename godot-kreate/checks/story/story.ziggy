@@ -1,0 +1,3 @@
+// The languages of the checks' story: the German is in l10n/de.po, what Austria says otherwise
+// in l10n/de_AT.po.
+.languages = ["en", "de", "de_AT"],

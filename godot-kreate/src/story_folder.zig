@@ -41,7 +41,7 @@ pub fn read(arena: Allocator, root: []const u8) Error![]const kreate.File {
         defer names.deinit();
         for (0..@intCast(names.size())) |name_index| {
             const file = try join(arena, folder, try name_at(arena, &names, name_index));
-            if (compiler.story_files.kind_of(file) == null) continue;
+            if (!is_story_file(file)) continue;
             const bytes = try read_file(arena, try join(arena, root, file));
             try files.append(arena, .{ .path = file, .bytes = bytes });
         }
@@ -49,13 +49,23 @@ pub fn read(arena: Allocator, root: []const u8) Error![]const kreate.File {
         defer children.deinit();
         for (0..@intCast(children.size())) |child_index| {
             const name = try name_at(arena, &children, child_index);
-            if (compiler.story_files.is_skipped(name)) continue;
+            const translations = folder.len == 0 and std.mem.eql(u8, name, "l10n");
+            const in_them = std.mem.startsWith(u8, folder, "l10n");
+            if (compiler.story_files.is_skipped(name) and !translations) continue;
+            if (in_them and std.mem.eql(u8, name, "preview")) continue;
             try folders.append(arena, try join(arena, folder, name));
         }
     }
     if (folders.items.len > folders_max) return error.TooManyFolders;
     if (files.items.len == 0) return error.NotAStory;
     return files.items;
+}
+
+/// Whether the file at `path` is one of the story's or of its translations.
+fn is_story_file(path: []const u8) bool {
+    const files = compiler.story_files;
+    return files.kind_of(path) != null or files.is_lock(path) or files.is_catalog(path) or
+        files.is_overlay(path);
 }
 
 fn name_at(arena: Allocator, names: *const PackedStringArray, index: usize) Allocator.Error![]u8 {

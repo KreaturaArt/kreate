@@ -1,0 +1,83 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "679N9"
+msgid "Leave"
+msgstr "Gehen"
+
+msgctxt "5A546"
+msgid "It shows {shown.name}, and {wares.rope.name}."
+msgstr "Zu sehen: {shown.name} und {wares.rope.name}."
+
+msgctxt "DHCTK"
+msgid "Buy a roll for {price} coins"
+msgstr "Ein Brötchen für {price} Münzen kaufen"
+
+msgctxt "8TE50"
+msgid "You are short."
+msgstr "Das reicht nicht."
+
+msgctxt "VFVDG"
+msgid "You kept {coins}."
+msgstr "Dir bleiben {coins}."
+
+msgctxt "0WPGT"
+msgid "Leave"
+msgstr "Gehen"
+
+msgctxt "C0F3S"
+msgid "The stall stood in the wind."
+msgstr "Der Stand stand im Wind."
+
+msgctxt "GA1VD"
+msgid "Mind the {@em: wet} step. {@pause(0.5)} It {@style(.shake): bites}, Ünal."
+msgstr "Achte auf die {@em: nasse} Stufe. {@pause(0.5)} Sie {@style(.shake): beißt}, Ünal."
+
+msgctxt "C3VRJ"
+msgid "Bell"
+msgstr "Glocke"
+
+#. fingerprint: f7d91972
+msgctxt "7JD5N"
+msgid "bell"
+msgid_plural "bells"
+msgstr[0] "Glocke"
+msgstr[1] "Glocken"
+
+msgctxt "21EME"
+msgid "{note}"
+msgstr "{note}"
+
+msgctxt "RWRVV"
+msgid "Rope"
+msgstr "Seil"
+
+#. fingerprint: 6f3f7d51
+msgctxt "6CD5T"
+msgid "coil of rope"
+msgid_plural "coils of rope"
+msgstr[0] "Seilrolle"
+msgstr[1] "Seilrollen"
+
+#. fingerprint: 4be9fc00
+msgctxt "G42RV"
+msgid "{count} coil left. {if rare: {@em: Rare.}}"
+msgid_plural "{count} coils left. {if rare: {@em: Rare.}}"
+msgstr[0] "Noch {count} Rolle. {if rare: {@em: Selten.}}"
+msgstr[1] "Noch {count} Rollen. {if rare: {@em: Selten.}}"
+
+msgctxt "2M6T6"
+msgid "Wren"
+msgstr "Zaunkönig"
+
+msgctxt "HV8S7"
+msgid "Leave"
+msgstr "Gehen"

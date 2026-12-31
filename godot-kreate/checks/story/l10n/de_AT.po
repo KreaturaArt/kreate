@@ -1,0 +1,14 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de_AT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "DHCTK"
+msgid "Buy a roll for {price} coins"
+msgstr "Eine Semmel für {price} Münzen kaufen"

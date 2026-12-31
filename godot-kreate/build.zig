@@ -63,7 +63,7 @@ fn add_plugin(
 
     const check = b.step("check", "Check the plugin in Godot, without a window");
     var last = &add_godot(b, "checks", b.getInstallStep(), &.{ "--headless", "--import" }).step;
-    for ([_][]const u8{ "run", "events", "values", "saves" }) |name| {
+    for ([_][]const u8{ "run", "events", "values", "saves", "language" }) |name| {
         const scene = b.fmt("res://{s}.tscn", .{name});
         last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
     }

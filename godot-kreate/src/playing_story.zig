@@ -6,6 +6,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const kreate = @import("kreate");
 const story_folder = @import("story_folder.zig");
+const Translations = @import("translations.zig").Translations;
 
 const alignment: std.mem.Alignment = .fromByteUnits(kreate.alignment_max);
 const Block = []align(kreate.alignment_max) u8;
@@ -27,6 +28,7 @@ pub const PlayingStory = struct {
     story_memory: Block = &.{},
     linking: kreate.Linking = undefined,
     story: kreate.Story = undefined,
+    translations: Translations,
 
     /// Links the story in the folder `root` and starts its state, bound to `host`, whose context
     /// may be this one. `errors` takes the story's errors, a line each. On an error nothing is
@@ -38,7 +40,11 @@ pub const PlayingStory = struct {
         host: kreate.Host,
         errors: *std.Io.Writer,
     ) Error!void {
-        playing.* = .{ .allocator = allocator, .files = .init(allocator) };
+        playing.* = .{
+            .allocator = allocator,
+            .files = .init(allocator),
+            .translations = .init(allocator),
+        };
         errdefer playing.deinit();
         const files = try story_folder.read(playing.files.allocator(), root);
         try playing.link(files);
@@ -46,12 +52,14 @@ pub const PlayingStory = struct {
             playing.linking.write_diagnostics(errors) catch {};
             return error.NotLinked;
         };
+        try playing.translations.ready(files, &playing.linking);
         const story_bytes = kreate.Story.memory_bytes(linked);
         playing.story_memory = try allocator.alignedAlloc(u8, alignment, @intCast(story_bytes));
         playing.story = try .init(linked, playing.story_memory, host);
     }
 
     pub fn deinit(playing: *PlayingStory) void {
+        playing.translations.deinit();
         playing.allocator.free(playing.story_memory);
         playing.allocator.free(playing.link_memory);
         playing.files.deinit();

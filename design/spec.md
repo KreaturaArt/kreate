@@ -2875,14 +2875,14 @@ state, so state spans scenes. It offers `talk`, `use`, `happen` (each with setti
 node and `drop_if_busy`), `start`, `would_play`, `pick`, `resume`, `stop`, `is_running`,
 `get_value`, `get_items`, `plural_of`, `render` (§11.1.11, slots as a `Dictionary`),
 `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `seed`, `save_state`,
-`load_state`, `get_dropped`, and binds extern routines with `bind_routine(path)` and extern
-functions with `bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses
-arrive as `host_call`. It emits the signals `run_started`, `line`, `bark`, `options`,
-`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call`
-with `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The
-level is the loaded scene's name (§8.9): its file's, or its root node's for a scene without a
-file. An optional `KreateDialogBox` shows lines, bubbles, portraits and menus; a game may use
-its own.
+`load_state`, `get_dropped`, `set_language`, `get_language`, `get_languages`,
+`is_right_to_left`, and binds extern routines with `bind_routine(path)` and extern functions
+with `bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses arrive as
+`host_call`. It emits the signals `run_started`, `line`, `bark`, `options`, `host_call(routine,
+arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with `waits`, the game
+calls `Kreate.resume()` when its fight, screen or animation is done. The level is the loaded
+scene's name (§8.9): its file's, or its root node's for a scene without a file. An optional
+`KreateDialogBox` shows lines, bubbles, portraits and menus; a game may use its own.
 
 1. **The objects.** `line` and `bark` hand over a `KreateLine`: `speaker` (the node, or null),
    `character` (its path), `character_name`, `tone`, `text`, `line_id`, `take` (§10.4), `language`,
@@ -2913,6 +2913,12 @@ its own.
 6. **Data and texts.** `set_data(path, text)` takes the document's text and `translate_data(path,
    packs)` an array of the packs' bytes. `render(path, slots)` gives a `KreateLine` with `text`,
    `spans` and `language`, or null and an error.
+7. **The language** is Godot's: `TranslationServer`'s locale, at the start and whenever it changes.
+   `de_AT` is the story's `de_AT`, else its `de`, else the language it is written in.
+   `set_language("de")` sets one whatever Godot's is, and an empty text follows Godot's again. A
+   change takes effect between steps, so after the step of a pick that a handler made; a menu that
+   waits comes again as `options`. `get_language()`, `get_languages()` and `is_right_to_left()`
+   are for the game's own menus and text boxes.
 
 ### 12.5 The editor
 
@@ -4000,6 +4006,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     object, a `KreateLine`, and `options` an array of `KreateOption` (§12.4.1), where the signal
     had six arguments. A handler in GDScript must take as many arguments as its signal has, so a
     new argument would break every game's; a new property breaks none.
+73. Decided on 2026-12-31 by the maintainer: the story's language follows Godot's locale, and
+    `Kreate.set_language` overrides it (§12.4.7). A game that translates its menus with Godot
+    then has one language and one setting for it.
 
 ---
 

@@ -50,7 +50,8 @@ func look_at_objects() -> void:
 	expect("pauses", line.pauses, [{at = 19, seconds = 0.5}])
 	expect("tags", line.tags, PackedStringArray())
 	expect("glue", line.glue, false)
-	expect("take", line.take, "")
+	expect("line ID", line.line_id, "GA1VD")
+	expect("take", line.take, "GA1VD")
 	expect("the option's line", menu[0].line.text, "Buy a roll for 6 coins")
 	expect("the option's class", menu[0].get_class(), "KreateOption")
 

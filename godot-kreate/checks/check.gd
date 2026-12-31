@@ -21,6 +21,8 @@ var ear := Ear.new()
 
 func _init() -> void:
 	OS.add_logger(ear)
+	# The checks run in English, whatever this machine's language is.
+	TranslationServer.set_locale("en")
 	Kreate.run_started.connect(func(area: String) -> void: heard.append("start " + area))
 	Kreate.run_finished.connect(func(area: String) -> void: heard.append("end " + area))
 	Kreate.line.connect(func(line: KreateLine) -> void: heard.append(text_of(line)))

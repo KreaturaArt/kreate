@@ -41,6 +41,10 @@ Kreate.host_call.connect(func(routine: String, arguments: Array, waits: bool) ->
 `Kreate.save_state()` gives the state as a `PackedByteArray` for the game's own save file, and
 `Kreate.load_state(bytes)` takes it back.
 
+The story prints in Godot's language, as `TranslationServer` has it, where the story's `l10n/` has a
+catalog for it. `Kreate.set_language("de")` sets another, and `Kreate.set_language("")` follows
+Godot's again.
+
 | Project setting | Unset | |
 |---|---|---|
 | `kreate/story` | `res://story` | the folder that holds the story |

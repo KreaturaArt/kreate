@@ -1,0 +1,302 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. at_the_gate › creak · text 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "5EZSK"
+msgid "The gate creaked."
+msgstr ""
+
+#. bargain › deal · text 1 of 4
+#. the cue plays again and again
+#: story.krt
+msgctxt "SD802"
+msgid "You have {health} left, and {coins} coins."
+msgstr ""
+
+#. bargain › deal · text 2 of 4
+#. the cue plays again and again
+#: story.krt
+msgctxt "195F8"
+msgid "Now {coins} coins."
+msgstr ""
+
+#. bargain › deal · text 3 of 4
+#. the cue plays again and again
+#. shows if luck(.herring, 3) > 0.7
+#: story.krt
+msgctxt "M7EPF"
+msgid "Lucky."
+msgstr ""
+
+#. bargain › deal · text 4 of 4
+#. the cue plays again and again
+#: story.krt
+msgctxt "SE9CK"
+msgid "It is over."
+msgstr ""
+
+#. bargain › leave · title 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "679N9"
+msgid "Leave"
+msgstr ""
+
+#. brute · name 1 of 1
+#: story.krt
+msgctxt "BVFES"
+msgid "Brute"
+msgstr ""
+
+#. brute_hit › ow · text 1 of 2
+#. the cue plays again and again
+#. spoken by Brute
+#: story.krt
+msgctxt "AJHTC"
+msgid "Ow."
+msgstr ""
+
+#. brute_hit › ow · text 2 of 2
+#. the cue plays again and again
+#. spoken by Wren
+#: story.krt
+msgctxt "DNNXH"
+msgid "Leave them be."
+msgstr ""
+
+#. events › rain_here › drops · text 1 of 1
+#. the cue plays again and again
+#: events/events.krt
+msgctxt "MAVTV"
+msgid "It rained on the stalls."
+msgstr ""
+
+#. fight · text 1 of 1
+#: story.krt
+msgctxt "8CZMR"
+msgid "They let it be."
+msgstr ""
+
+#. fireworks › boom · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Wren
+#: story.krt
+msgctxt "ZSNTE"
+msgid "Oh!"
+msgstr ""
+
+#. give · text 1 of 1
+#: story.krt
+msgctxt "EJY55"
+msgid "Nothing changes hands."
+msgstr ""
+
+#. rain › drops · text 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "JQ1VV"
+msgid "It rained."
+msgstr ""
+
+#. show › what · text 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "5A546"
+msgid "It shows {shown.name}, and {wares.rope.name}."
+msgstr ""
+
+#. show_other › what · text 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "VAZ1M"
+msgid "It shows {shown.name}."
+msgstr ""
+
+#. stall › buy · title 1 of 3
+#. the cue plays again and again
+#: story.krt
+msgctxt "DHCTK"
+msgid "Buy a roll for {price} coins"
+msgstr ""
+
+#. stall › buy · text 2 of 3
+#. the cue plays again and again
+#. spoken by Wren (stern)
+#. shows when the option is refused, as it wants coins >= price
+#: story.krt
+msgctxt "8TE50"
+msgid "You are short."
+msgstr ""
+
+#. stall › buy · text 3 of 3
+#. the cue plays again and again
+#. shows if coins >= price
+#: story.krt
+msgctxt "VFVDG"
+msgid "You kept {coins}."
+msgstr ""
+
+#. stall › leave · title 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "0WPGT"
+msgid "Leave"
+msgstr ""
+
+#. stall › welcome · text 1 of 2
+#. the cue plays once
+#: story.krt
+msgctxt "C0F3S"
+msgid "The stall stood in the wind."
+msgstr ""
+
+#. stall › welcome · text 2 of 2
+#. the cue plays once
+#. spoken by Wren (warm)
+#: story.krt
+msgctxt "GA1VD"
+msgid "Mind the {@em: wet} step. {@pause(0.5)} It {@style(.shake): bites}, Ünal."
+msgstr ""
+
+#. wares › bell · data 1 of 3 · name
+#: wares.ziggy
+msgctxt "C3VRJ"
+msgid "Bell"
+msgstr ""
+
+#. wares › bell · plural 2 of 3 · plural
+#. fingerprint: f7d91972
+#: wares.ziggy
+msgctxt "7JD5N"
+msgid "bell"
+msgid_plural "bells"
+msgstr[0] ""
+msgstr[1] ""
+
+#. wares › bell · template 3 of 3 · label
+#. slot count (int)
+#. slot note (?bytes)
+#. slot rare (bool)
+#: wares.ziggy
+msgctxt "21EME"
+msgid "{note}"
+msgstr ""
+
+#. wares › rope · data 1 of 3 · name
+#: wares.ziggy
+msgctxt "RWRVV"
+msgid "Rope"
+msgstr ""
+
+#. wares › rope · plural 2 of 3 · plural
+#. fingerprint: 6f3f7d51
+#: wares.ziggy
+msgctxt "6CD5T"
+msgid "coil of rope"
+msgid_plural "coils of rope"
+msgstr[0] ""
+msgstr[1] ""
+
+#. wares › rope · template 3 of 3 · label
+#. slot count (int)
+#. slot note (?bytes)
+#. slot rare (bool)
+#. one text for each form of @plural(count)
+#. fingerprint: 4be9fc00
+#: wares.ziggy
+msgctxt "G42RV"
+msgid "{count} coil left. {if rare: {@em: Rare.}}"
+msgid_plural "{count} coils left. {if rare: {@em: Rare.}}"
+msgstr[0] ""
+msgstr[1] ""
+
+#. wren · name 1 of 1
+#: story.krt
+msgctxt "2M6T6"
+msgid "Wren"
+msgstr ""
+
+#. wren_calls › call · text 1 of 1
+#. the cue plays once a visit
+#. spoken by Wren (loud)
+#: story.krt
+msgctxt "MYQ5K"
+msgid "Herring!"
+msgstr ""
+
+#. wren_chat › counter · text 1 of 1
+#. the cue plays again and again
+#. spoken by Wren
+#: story.krt
+msgctxt "Q0RE5"
+msgid "About {about}?"
+msgstr ""
+
+#. wren_chat › go_on · title 1 of 2
+#. the cue plays again and again
+#: story.krt
+msgctxt "BFNWS"
+msgid "Go on"
+msgstr ""
+
+#. wren_chat › go_on · text 2 of 2
+#. the cue plays again and again
+#. spoken by Wren
+#: story.krt
+msgctxt "SV7T3"
+msgid "It goes on."
+msgstr ""
+
+#. wren_chat › leave · title 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "HV8S7"
+msgid "Leave"
+msgstr ""
+
+#. wren_chat › sky · title 1 of 2
+#. the cue plays again and again
+#. shows if fireworks
+#: story.krt
+msgctxt "4JFVB"
+msgid "The sky"
+msgstr ""
+
+#. wren_chat › sky · text 2 of 2
+#. the cue plays again and again
+#. spoken by Wren
+#. shows if fireworks
+#: story.krt
+msgctxt "9SCVP"
+msgid "So bright."
+msgstr ""
+
+#. wren_herring › smell · text 1 of 1
+#. the cue plays again and again
+#. spoken by Wren
+#: story.krt
+msgctxt "12YXG"
+msgid "For me?"
+msgstr ""
+
+#. an item of Goods, as it prints in a text
+#. printed by Q0RE5
+#: story.krt
+msgctxt "item.Goods.herring"
+msgid "herring"
+msgstr ""
+
+#. an item of Goods, as it prints in a text
+#. printed by Q0RE5
+#: story.krt
+msgctxt "item.Goods.roll"
+msgid "roll"
+msgstr ""

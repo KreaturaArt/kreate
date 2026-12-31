@@ -16,6 +16,7 @@ const actors_module = @import("actors.zig");
 const bindings_module = @import("bindings.zig");
 const events = @import("events.zig");
 const data_files_module = @import("data_files.zig");
+const language = @import("language.zig");
 const members = @import("members.zig");
 const rendering = @import("rendering.zig");
 const reports = @import("reports.zig");
@@ -68,6 +69,10 @@ pub const KreateDirector = struct {
     scene_id: ?u64 = null,
     bindings: bindings_module.Bindings = .{},
     data_files: data_files_module.DataFiles = .{},
+    /// The language that the game set, or empty to follow Godot's.
+    language_set: String,
+    /// The story is to change its language as soon as it can.
+    language_due: bool = true,
     /// What the last load or replaced data file dropped, each by its path.
     dropped: PackedStringArray,
     /// A bound function works out its value: it may read the story, not change it.
@@ -103,6 +108,7 @@ pub const KreateDirector = struct {
         register_events(class);
         register_values(class);
         register_state(class);
+        register_language(class);
         const Area = struct { area: String };
         const Line = struct { line: *KreateLine };
         const Menu = struct { options: Array };
@@ -155,6 +161,18 @@ pub const KreateDirector = struct {
         });
     }
 
+    fn register_language(class: anytype) void {
+        members.add_method(class, KreateDirector, "set_language", .{ .names = &.{"code"} });
+        members.add_method(class, KreateDirector, "get_language", .{});
+        members.add_method(class, KreateDirector, "get_languages", .{});
+        members.add_method(class, KreateDirector, "is_right_to_left", .{});
+    }
+
+    pub const set_language = language.set_language;
+    pub const get_language = language.get_language;
+    pub const get_languages = language.get_languages;
+    pub const is_right_to_left = language.is_right_to_left;
+    pub const _notification = language.notification;
     pub const save_state = saving.save_state;
     pub const load_state = saving.load_state;
     pub const reset = saving.reset;
@@ -220,6 +238,7 @@ pub const KreateDirector = struct {
             .base = .init(),
             .allocator = allocator.*,
             .rules = .init(),
+            .language_set = .init(),
             .dropped = .init(),
         };
         director.base.setInstance(KreateDirector, director);
@@ -232,6 +251,7 @@ pub const KreateDirector = struct {
             .base = @ptrCast(object),
             .allocator = allocator.*,
             .rules = .init(),
+            .language_set = .init(),
             .dropped = .init(),
         };
         director.base.setInstance(KreateDirector, director);
@@ -245,6 +265,7 @@ pub const KreateDirector = struct {
         director.bindings.deinit(director.allocator);
         director.data_files.deinit(director.allocator);
         director.dropped.deinit();
+        director.language_set.deinit();
         director.kept.clear(director.allocator);
         director.rules.deinit();
         if (director.playing) |*playing| playing.deinit();
@@ -257,6 +278,7 @@ pub const KreateDirector = struct {
         if (director.playing != null) return;
         director.load_story();
         zones.watch(director);
+        if (director.playing != null) language.take_up(director);
     }
 
     fn load_story(director: *KreateDirector) void {
@@ -422,6 +444,7 @@ pub const KreateDirector = struct {
         director.sending = true;
         defer director.sending = false;
         for (0..signals_per_call_max) |_| {
+            language.take_up(director);
             if (director.announcements.take()) |next| {
                 var announcement = next;
                 defer announcement.deinit();
