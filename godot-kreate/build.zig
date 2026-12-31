@@ -30,8 +30,15 @@ pub fn build(b: *std.Build) void {
     const check = b.step("check", "Run the spike project's checks without a window");
     const import = add_godot(b, &install.step, &.{ "--headless", "--import" });
     import.step.dependOn(add_extension_list(b));
-    const run = add_godot(b, &import.step, &.{ "--headless", "--script", "checks/node.gd" });
-    check.dependOn(&run.step);
+    var last = &import.step;
+    for ([_][]const []const u8{
+        &.{ "--headless", "--script", "checks/node.gd" },
+        // The project's plugin runs these in the editor.
+        &.{ "--headless", "--editor", "--", "res://checks/editor_import.gd" },
+    }) |arguments| {
+        last = &add_godot(b, last, arguments).step;
+    }
+    check.dependOn(last);
 
     const editor = b.step("editor", "Open the spike project in the editor");
     editor.dependOn(&add_godot(b, &install.step, &.{"--editor"}).step);

@@ -2,7 +2,8 @@
 
 entry_symbol = "kreate_spikes_init"
 compatibility_minimum = "4.7"
-reloadable = true
+; See SPIKES.md, M0.2: units are made on several threads.
+reloadable = false
 
 [libraries]
 

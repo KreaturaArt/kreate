@@ -5,3 +5,7 @@ config_version=5
 
 config/name="kreate spikes"
 config/features=PackedStringArray("4.7")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/spikes/plugin.cfg")

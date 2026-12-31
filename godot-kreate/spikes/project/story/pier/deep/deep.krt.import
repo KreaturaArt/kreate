@@ -1,0 +1,14 @@
+[remap]
+
+importer="kreate.spike_unit"
+type="SpikeUnit"
+uid="uid://cc8gfpmsip4y3"
+path="res://.godot/imported/deep.krt-3660ec7f449afb184bc1dac5f59d463c.res"
+
+[deps]
+
+source_file="res://story/pier/deep/deep.krt"
+dest_files=["res://.godot/imported/deep.krt-3660ec7f449afb184bc1dac5f59d463c.res"]
+
+[params]
+

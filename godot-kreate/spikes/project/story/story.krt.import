@@ -1,0 +1,14 @@
+[remap]
+
+importer="kreate.spike_unit"
+type="SpikeUnit"
+uid="uid://bqogxng0rudql"
+path="res://.godot/imported/story.krt-c94b9956109536a85c361bf442c67616.res"
+
+[deps]
+
+source_file="res://story/story.krt"
+dest_files=["res://.godot/imported/story.krt-c94b9956109536a85c361bf442c67616.res"]
+
+[params]
+

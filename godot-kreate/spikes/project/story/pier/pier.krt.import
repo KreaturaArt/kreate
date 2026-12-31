@@ -1,0 +1,14 @@
+[remap]
+
+importer="kreate.spike_unit"
+type="SpikeUnit"
+uid="uid://cspi7v4f375l7"
+path="res://.godot/imported/pier.krt-07c5829d9a2687b72777dd9decfed2ee.res"
+
+[deps]
+
+source_file="res://story/pier/pier.krt"
+dest_files=["res://.godot/imported/pier.krt-07c5829d9a2687b72777dd9decfed2ee.res"]
+
+[params]
+
