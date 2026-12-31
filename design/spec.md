@@ -2532,8 +2532,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    path marked `kreate: area` is an `Area`: a field's type, and a
    marked map's keys, whose entries are then `KeyedEntry(Area, T)`. A document that names an
    area the bindings don't have, one added since the build, is refused as another type is. A
-   field of plain `any` is left out. `text` reads an entry of the file's top level; a text
-   deeper down has the string form.
+   field of plain `any` is left out. `text` and `render` read an entry of the file's top level, or
+   of a map keyed by an enum in a field of its root struct, which is named before the entry:
+   `story.text(.cards, .{ .cards, .strike }, .name)` reads
+   `get_value("cards.cards.strike.name")`. A text deeper down has the string form.
 4. **Data.** kreate loads every data file once. A core reads the data in one of two ways, both
    with kreate's own Ziggy reader, so the story and the core never read the same bytes
    differently:

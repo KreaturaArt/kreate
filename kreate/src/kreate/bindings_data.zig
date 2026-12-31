@@ -181,20 +181,94 @@ pub fn find_file(linked: *const Linked, path: []const u8) ?u32 {
     return target.index;
 }
 
-/// What a marked text of `file` in the field `field` reads as: optional where its schema's
-/// field is, in any entry.
-pub fn TextOf(comptime file: File, comptime field: []const u8) type {
+/// Where a typed read finds its entry: at the top of the file, or in the map that a field of
+/// its root struct holds.
+pub const EntryPlace = struct {
+    /// The root's field, "" for an entry at the top.
+    map: []const u8 = "",
+    /// An item of a map's enum, or the field of a root that is a struct.
+    key: []const u8,
+};
+
+/// The field that a `Key` such as `.{ .cards, .strike }`'s names, "" for another key.
+fn map_of(comptime Key: type) []const u8 {
+    comptime {
+        if (@typeInfo(Key) != .@"struct") return "";
+        const info = @typeInfo(Key).@"struct";
+        const wanted = "a map's entry is `.{ .field, key }`, the field a literal";
+        if (info.field_types.len != 2 or info.field_types[0] != @EnumLiteral()) {
+            @compileError(wanted);
+        }
+        const field = info.field_attrs[0].defaultValue(@EnumLiteral()) orelse
+            @compileError(wanted);
+        return @tagName(field);
+    }
+}
+
+/// The map that the field `name` of `file`'s root holds, keyed by an enum's items.
+fn MapOf(comptime file: File, comptime name: []const u8) type {
+    comptime {
+        if (@typeInfo(file.type) == .@"struct" and !is_keyed(file.type) and
+            @hasField(file.type, name))
+        {
+            const Map = @FieldType(file.type, name);
+            if (is_keyed(Map)) return Map;
+        }
+        @compileError(file.path ++ "." ++ name ++ " is no map keyed by an enum's items");
+    }
+}
+
+/// The types of the entries that a `Key` may name: of one map, or any at the file's top.
+pub fn types_at(comptime file: File, comptime Key: type) []const type {
+    comptime {
+        const map = map_of(Key);
+        return if (map.len == 0) entry_types(file.type) else &.{MapOf(file, map).Value};
+    }
+}
+
+/// Where `key` is, whose type is one of `types_at`: an item, a literal, or a pair for an entry
+/// of a map in a field, `.{ .cards, .strike }`.
+pub fn place_of(comptime file: File, key: anytype) EntryPlace {
+    const map = comptime map_of(@TypeOf(key));
+    if (map.len > 0) {
+        const item: MapOf(file, map).Key = key[1];
+        return .{ .map = map, .key = @tagName(item) };
+    }
+    if (comptime is_keyed(file.type)) {
+        const item: file.type.Key = key;
+        return .{ .key = @tagName(item) };
+    }
+    return .{ .key = @tagName(key) };
+}
+
+/// What a marked text in the field `field` reads as, of the entries of `file` that a `Key`
+/// may name: optional where the schema's field is, in any of them.
+pub fn TextOf(comptime file: File, comptime Key: type, comptime field: []const u8) type {
     comptime {
         var found = false;
         var optional = false;
-        for (entry_types(file.type)) |Entry| {
+        for (types_at(file, Key)) |Entry| {
             if (!is_marked(file, Entry, field)) continue;
             found = true;
             if (@FieldType(Entry, field) != []const u8) optional = true;
         }
         if (!found) @compileError("no entry of the data file '" ++ file.path ++
-            "' has a field '" ++ field ++ "' marked 'kreate: text'");
+            "' has a field '" ++ field ++ "' marked 'kreate: text'" ++ hint_of(file, Key, field));
         return if (optional) ?[]const u8 else []const u8;
+    }
+}
+
+/// How to name an entry of a map in a field, for a `Key` that names one at the top.
+fn hint_of(comptime file: File, comptime Key: type, comptime field: []const u8) []const u8 {
+    comptime {
+        if (map_of(Key).len > 0 or is_keyed(file.type)) return "";
+        if (@typeInfo(file.type) != .@"struct") return "";
+        const info = @typeInfo(file.type).@"struct";
+        for (info.field_names, info.field_types) |name, Field| {
+            if (!is_keyed(Field) or !is_marked(file, Field.Value, field)) continue;
+            return ": an entry of its map '" ++ name ++ "' is `.{ ." ++ name ++ ", key }`";
+        }
+        return "";
     }
 }
 
@@ -222,14 +296,15 @@ fn is_marked(comptime file: File, comptime Entry: type, comptime field: []const 
     }
 }
 
-/// The marked text `field` of the entry `key` of `file`'s value `root`: `key` an item of a
-/// keyed map's enum, or a struct's field as a literal.
+/// The marked text `field` of the entry `key` of `file`'s value `root`, as `place_of` takes it.
 pub fn text_of(
     comptime file: File,
     root: *const file.type,
     key: anytype,
     comptime field: []const u8,
-) TextOf(file, field) {
+) TextOf(file, @TypeOf(key), field) {
+    const map = comptime map_of(@TypeOf(key));
+    if (map.len > 0) return @field(@field(root, map).getPtrConst(key[1]), field);
     if (comptime is_keyed(file.type)) return @field(root.getPtrConst(key), field);
     const name = @tagName(key);
     const Entry = @FieldType(file.type, name);
@@ -245,7 +320,7 @@ pub fn translation_of(
     comptime file: File,
     env: *const compiler.story_starting.Env,
     linked: *const Linked,
-    key: []const u8,
+    place: EntryPlace,
     comptime field: []const u8,
 ) ?[]const u8 {
     if (env.pack == null) return null;
@@ -253,10 +328,17 @@ pub fn translation_of(
     const index = find_file(linked, file.path).?;
     const document = &env.documents.reads[index].?.document;
     const story_paths = compiler.story_paths;
-    const entry = if (comptime is_keyed(file.type))
-        story_paths.entry_value(document, Document.root, key)
+    const root = Document.root;
+    const entry = if (place.map.len > 0)
+        story_paths.entry_value(
+            document,
+            story_paths.field_value(document, root, place.map),
+            place.key,
+        )
+    else if (comptime is_keyed(file.type))
+        story_paths.entry_value(document, root, place.key)
     else
-        story_paths.field_value(document, Document.root, key);
+        story_paths.field_value(document, root, place.key);
     const node = story_paths.field_value(document, entry, field);
     if (node == kreate_data.document.none) return null;
     return env.text_translation(index, node);

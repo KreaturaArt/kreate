@@ -164,10 +164,12 @@ pub const Texts = struct {
         return texts.render_at(at, given, rendered);
     }
 
-    /// The same of the template `field` of the entry `key` of the data file `data_file`.
+    /// The same of the template `field` of the entry `key` of the data file `data_file`, or of
+    /// the map that its root's field `map` holds, if it isn't "".
     pub fn render_entry(
         texts: *const Texts,
         data_file: u32,
+        map: []const u8,
         key: []const u8,
         field: []const u8,
         given: []const Slot,
@@ -175,7 +177,9 @@ pub const Texts = struct {
     ) Error!void {
         rendered.* = .{};
         const root: At = .{ .data_file = data_file, .node = Document.root };
-        const entry = texts.step(root, key) orelse return error.NoTextTemplate;
+        const top = if (map.len == 0) root else texts.step(root, map) orelse
+            return error.NoTextTemplate;
+        const entry = texts.step(top, key) orelse return error.NoTextTemplate;
         const at = texts.step(entry, field) orelse return error.NoTextTemplate;
         return texts.render_at(at, given, rendered);
     }

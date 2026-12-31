@@ -129,6 +129,7 @@ test {
     _ = bindings;
     _ = @import("bindings_test.zig");
     _ = @import("bindings_texts_test.zig");
+    _ = @import("bindings_maps_test.zig");
     _ = @import("bindings_places_test.zig");
     _ = @import("bindings_trials_test.zig");
     _ = @import("bindings_waiting_test.zig");

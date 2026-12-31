@@ -664,19 +664,22 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
 
         /// The text `field` of the entry `key` of a data file, marked `kreate: text`:
         /// `text(.cards, .lantern_moth, .name)`. A keyed map's `key` may be any item of its
-        /// enum, a struct's is a literal. It reads in the story's language, and stays until
-        /// that changes, or the data does; `data` has the texts of the source language.
+        /// enum, a struct's is a literal. An entry of a map in a field of the file's struct
+        /// has the field before its item: `text(.cards, .{ .cards, .lantern_moth }, .name)`.
+        /// It reads in the story's language, and stays until that changes, or the data does;
+        /// `data` has the texts of the source language.
         pub fn text(
             bound: *const Self,
             comptime file: names.data_file,
             key: anytype,
             comptime field: @EnumLiteral(),
-        ) bindings_data.TextOf(names.data[@backingInt(file)], @tagName(field)) {
+        ) bindings_data.TextOf(names.data[@backingInt(file)], @TypeOf(key), @tagName(field)) {
             const named = names.data[@backingInt(file)];
             const env = bound.story.starting.printing();
             const linked = bound.story.linked;
             const name = @tagName(field);
-            return bindings_data.translation_of(named, &env, linked, @tagName(key), name) orelse
+            const place = bindings_data.place_of(named, key);
+            return bindings_data.translation_of(named, &env, linked, place, name) orelse
                 bindings_data.text_of(named, bound.data(file), key, name);
         }
 

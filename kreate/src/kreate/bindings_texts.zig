@@ -97,22 +97,23 @@ pub fn Texts(comptime names: Names) type {
         }
 
         /// Renders the text template `field` of the entry `key` of a data file: a keyed map's
-        /// `key` may be any item of its enum, a struct's is a literal, as for `Bound.text`.
+        /// `key` may be any item of its enum, a struct's is a literal, and an entry of a map in
+        /// a field is `.{ .cards, .owl }`, as for `Bound.text`.
         pub fn render(
             texts: *const Self,
             comptime file: names.data_file,
             key: anytype,
             comptime field: @EnumLiteral(),
-            slots: SlotsOf(names.data[@backingInt(file)], @tagName(field)),
+            slots: SlotsOf(names.data[@backingInt(file)], @TypeOf(key), @tagName(field)),
             rendered: *Rendered,
         ) texts_module.Error!void {
             const named = names.data[@backingInt(file)];
             const name = @tagName(field);
-            const entry = key_of(named, key, name);
+            const entry = entry_of(named, key, name);
             const given = slots_of(slots);
             // `init` found the file.
             const index = bindings_data.find_file(texts.named.linked, named.path).?;
-            return texts.named.render_entry(index, entry, name, &given, rendered);
+            return texts.named.render_entry(index, entry.map, entry.key, name, &given, rendered);
         }
     };
 }
@@ -127,11 +128,12 @@ fn memory_bytes_of(linked: *const Linked, bytes: []const u8) u64 {
     return carver.used;
 }
 
-/// The struct of the slots of the text template `field`, in any entry of `file`.
-fn SlotsOf(comptime file: File, comptime field: []const u8) type {
+/// The struct of the slots of the text template `field`, in any entry of `file` that a `Key`
+/// may name.
+fn SlotsOf(comptime file: File, comptime Key: type, comptime field: []const u8) type {
     comptime {
         var Found: ?type = null;
-        for (bindings_data.entry_types(file.type)) |Entry| {
+        for (bindings_data.types_at(file, Key)) |Entry| {
             const template = template_of(file, Entry, field) orelse continue;
             if (Found != null and Found != template.slots) @compileError("the entries of the " ++
                 "data file '" ++ file.path ++ "' have a '" ++ field ++ "' with other slots " ++
@@ -156,18 +158,19 @@ fn template_of(
     }
 }
 
-/// The entry `key`'s name: an item of the keyed map's enum, or a struct's field, as a literal,
-/// whose type has the template.
-fn key_of(comptime file: File, key: anytype, comptime field: []const u8) []const u8 {
-    if (comptime bindings_data.is_keyed(file.type)) {
-        const item: file.type.Key = key;
-        return @tagName(item);
+/// Where the entry `key` is, whose type has the template.
+fn entry_of(
+    comptime file: File,
+    key: anytype,
+    comptime field: []const u8,
+) bindings_data.EntryPlace {
+    if (comptime @typeInfo(@TypeOf(key)) == .enum_literal and !bindings_data.is_keyed(file.type)) {
+        const name = @tagName(key);
+        if (comptime template_of(file, @FieldType(file.type, name), field) == null) {
+            @compileError(file.path ++ "." ++ name ++ "." ++ field ++ " is no text template");
+        }
     }
-    const name = @tagName(key);
-    if (comptime template_of(file, @FieldType(file.type, name), field) == null) {
-        @compileError(file.path ++ "." ++ name ++ "." ++ field ++ " is no text template");
-    }
-    return name;
+    return bindings_data.place_of(file, key);
 }
 
 /// `slots` by name, as `kreate.Texts` takes them.
@@ -240,38 +243,64 @@ pub fn check(
     const path = linked.files[linked.tree.data_files[index].schema].path;
     const is_keyed = comptime bindings_data.is_keyed(file.type);
     inline for (comptime bindings_data.entry_types(file.type), 0..) |Entry, place| {
-        inline for (file.templates) |template| {
-            if (template.type != Entry) continue;
-            const entry = if (is_keyed)
-                entry_of_map(schema)
-            else
-                entry_of_struct(schema, @typeInfo(file.type).@"struct".field_names[place]);
-            const shapes = comptime shapes_of(names, template.slots);
-            if (!has_template(schema, entry, template.field, shapes)) {
-                const start = if (entry == none) 0 else schema.declarations[entry].name_start;
-                diagnostic.set(path, schema.source, start, "the bindings render its '{s}', a " ++
-                    "text template with other slots", .{template.field});
-                return error.BindingsDiffer;
-            }
+        const the_type = if (is_keyed)
+            value_type(schema, schema.root_type)
+        else
+            field_type(schema, @typeInfo(file.type).@"struct".field_names[place]);
+        const at: At = .{ .schema = schema, .path = path, .type = the_type };
+        try check_entry(names, file, Entry, at, diagnostic);
+        // The entries of a map that the root's field holds.
+        if (comptime is_keyed or !bindings_data.is_keyed(Entry)) continue;
+        const inner: At = .{ .schema = schema, .path = path, .type = value_type(schema, the_type) };
+        try check_entry(names, file, Entry.Value, inner, diagnostic);
+    }
+}
+
+/// An entry's type in a schema, or `none`.
+const At = struct { schema: *const Schema, path: []const u8, type: u32 };
+
+/// Refuses an entry `at`, an `Entry` of the bindings, that has not the text templates they
+/// render, or not with their slots.
+fn check_entry(
+    comptime names: Names,
+    comptime file: File,
+    comptime Entry: type,
+    at: At,
+    diagnostic: *Diagnostic,
+) error{BindingsDiffer}!void {
+    const schema = at.schema;
+    inline for (file.templates) |template| {
+        if (template.type != Entry) continue;
+        const entry = struct_of(schema, at.type);
+        const shapes = comptime shapes_of(names, template.slots);
+        if (!has_template(schema, entry, template.field, shapes)) {
+            const start = if (entry == none) 0 else schema.declarations[entry].name_start;
+            diagnostic.set(at.path, schema.source, start, "the bindings render its '{s}', a " ++
+                "text template with other slots", .{template.field});
+            return error.BindingsDiffer;
         }
     }
 }
 
-/// The struct that a keyed map's entries are, or `none`.
-fn entry_of_map(schema: *const Schema) u32 {
-    const root = schema.types[schema.root_type];
-    if (root.tag != .map) return none;
-    const entry = schema.types[root.child];
-    return if (entry.tag == .named) entry.child else none;
+/// The type of the values of the map that `the_type` is, or `none`.
+fn value_type(schema: *const Schema, the_type: u32) u32 {
+    if (the_type == none or schema.types[the_type].tag != .map) return none;
+    return schema.types[the_type].child;
 }
 
-/// The struct that the root struct's field `name` is, or `none`.
-fn entry_of_struct(schema: *const Schema, name: []const u8) u32 {
+/// The type of the root struct's field `name`, or `none`.
+fn field_type(schema: *const Schema, name: []const u8) u32 {
     const root = schema.types[schema.root_type];
     if (root.tag != .named) return none;
     const member = schema.find_member(root.child, name) orelse return none;
-    const entry = schema.types[schema.members[member].type];
-    return if (entry.tag == .named) entry.child else none;
+    return schema.members[member].type;
+}
+
+/// The declaration that `the_type` names, or `none`.
+fn struct_of(schema: *const Schema, the_type: u32) u32 {
+    if (the_type == none) return none;
+    const found = schema.types[the_type];
+    return if (found.tag == .named) found.child else none;
 }
 
 /// Whether the entry has the text template `field`, with the slots `shapes`, in any order.
