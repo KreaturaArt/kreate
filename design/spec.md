@@ -2628,6 +2628,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       waits until the run waits for a pick or a `resume`, or ends.
    2. **What it shows.** The story reports to an optional observer in it, which the console is:
       every step's lines, calls and menus, and what the core itself does, as `game: send talk(pip)`.
+      An observer of a tool's own also hears which area answered an event, one that waited too, and
+      why each area before it was skipped (§8.7.3), as the Godot plugin's does (§12.5.4).
       The core calls the story as it does without a console. Its extern functions answer, so
       `set F = V` is refused for them, and so is `data`: a saved data file reloads (rule 7), and
       the core decodes it again. `language CODE` switches to a pack that the core gives

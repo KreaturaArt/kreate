@@ -29,6 +29,9 @@ const Kept = struct {
     heap_top: u32,
 };
 
+/// Whether the story's observer hears of each cue that isn't playable: for an event's answer.
+pub const Tells = enum { nobody, observer };
+
 /// Whether a visit of `area` would play a cue (§8.7.3), with `settings`, whose texts and
 /// sets have their words in `heap`. A setting must name a variable of the area.
 pub fn would_play(
@@ -36,6 +39,7 @@ pub fn would_play(
     area: u32,
     settings: []const Setting,
     heap: *const Heap,
+    tells: Tells,
 ) Error!bool {
     const run = &story.run;
     assert(run.mode == .step);
@@ -56,7 +60,8 @@ pub fn would_play(
     // in written order: so it would play if any cue is playable.
     const cues = story.linked.tables.areas[area].cues;
     for (cues.start..cues.start + cues.count) |cue| {
-        if (try run_module.playable(story, @intCast(cue))) return true;
+        const why = try run_module.why_not(story, @intCast(cue)) orelse return true;
+        if (tells == .observer) story.tell(.{ .passed = .{ .cue = @intCast(cue), .why = why } });
     }
     return false;
 }

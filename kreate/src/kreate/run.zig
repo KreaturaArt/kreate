@@ -618,13 +618,29 @@ fn shuffle(stream: *u64, order: []u32) void {
 /// hold, and it has something to show. A trial run's and a bark's visit is a step of its
 /// own, which has played nothing.
 pub fn playable(story: *Story, cue: u32) Error!bool {
+    return try why_not(story, cue) == null;
+}
+
+/// Why a cue isn't playable.
+pub const WhyNot = union(enum) {
+    /// Another cue joins it with `with`: it never plays by itself.
+    side,
+    played_in_step,
+    /// The record of the first `needs` line that doesn't hold.
+    needs: u32,
+    /// Its rows ran, and it has no option to offer.
+    nothing_to_show,
+};
+
+/// Why `cue` isn't playable, or null if it is.
+pub fn why_not(story: *Story, cue: u32) Error!?WhyNot {
     const record = story.linked.tables.cues[cue];
     story.run.place = .{ .cue = cue };
-    if (record.flags.side) return false;
-    if (story.run.mode == .step and story.run.played[cue]) return false;
-    if (!try needs_hold(story, record.conditions)) return false;
-    if (rows_due(story, cue)) return true;
-    return options.would_collect(story, record.offers);
+    if (record.flags.side) return .side;
+    if (story.run.mode == .step and story.run.played[cue]) return .played_in_step;
+    if (try find_unmet(story, record.conditions)) |condition| return .{ .needs = condition };
+    if (rows_due(story, cue)) return null;
+    return if (try options.would_collect(story, record.offers)) null else .nothing_to_show;
 }
 
 /// Whether a cue's rows run when it plays (§8.3.1, §8.3.3): once per visit, `once` in the
@@ -640,14 +656,20 @@ pub fn rows_due(story: *const Story, cue: u32) bool {
 
 /// Whether every `needs` line among `conditions` holds, worked out in written order.
 pub fn needs_hold(story: *Story, conditions: Range) Error!bool {
+    return try find_unmet(story, conditions) == null;
+}
+
+/// The record of the first `needs` line among `conditions` that doesn't hold, or null.
+fn find_unmet(story: *Story, conditions: Range) Error!?u32 {
     const tables = &story.linked.tables;
-    for (tables.conditions[conditions.start..][0..conditions.count]) |condition| {
+    const records = tables.conditions[conditions.start..][0..conditions.count];
+    for (records, conditions.start..) |condition, record| {
         if (condition.kind_of() != .needs) continue;
         const top = story.run.heap.top;
         defer story.run.heap.top = top;
         const result = try rows.evaluate_values(story, null, condition.code);
         assert(result.len == 1);
-        if (!try operators.truth_of(result[0])) return false;
+        if (!try operators.truth_of(result[0])) return @intCast(record);
     }
-    return true;
+    return null;
 }

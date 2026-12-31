@@ -136,7 +136,10 @@ pub fn send(
     const event = find_event(story, kind, actor, item) orelse return .unknown;
     if (given.len > limits.settings_per_event_max) return .unknown;
     const line = find_line(story, event);
-    if (line == none) return .unanswered;
+    if (line == none) {
+        story.tell(.{ .answered = .{ .event = event, .line = none, .area = null } });
+        return .unanswered;
+    }
     if (!settings_fit(story, line, given)) return .unknown;
     // A bark plays at once, during a run too (§8.7.5).
     if (story.state.running and !is_bark_line(story, line)) {
@@ -144,7 +147,7 @@ pub fn send(
         return try enqueue(story, event, sending);
     }
     assert(story.state.running or story.run.queue_count == 0);
-    return answer(story, line, sending);
+    return answer(story, event, line, sending);
 }
 
 fn find_event(story: *const Story, kind: Kind, actor: ?[]const u8, item: ?[]const u8) ?Event {
@@ -222,8 +225,11 @@ pub fn answer_queue(story: *Story) Error!void {
         const given = run.queue_settings[queued.settings.start..][0..queued.settings.count];
         // The level may have changed since: the line is found again.
         const line = find_line(story, queued.event);
-        if (line == none or !settings_fit(story, line, given)) continue;
-        _ = try answer(story, line, .{
+        if (line == none or !settings_fit(story, line, given)) {
+            story.tell(.{ .answered = .{ .event = queued.event, .line = line, .area = null } });
+            continue;
+        }
+        _ = try answer(story, queued.event, line, .{
             .settings = given,
             .heap = &run.queue_heap,
             .sender = queued.sender,
@@ -302,13 +308,17 @@ fn is_bark_line(story: *const Story, line: u32) bool {
 
 /// The first area of `line` that would play a cue barks, or starts a run, with the
 /// settings.
-fn answer(story: *Story, line: u32, sending: Sending) Error!Sent {
+fn answer(story: *Story, event: Event, line: u32, sending: Sending) Error!Sent {
     const heap = sending.heap;
     var buffer: [limits.settings_per_event_max]Setting = undefined;
     var areas: LineAreas = undefined;
     for (line_areas(story, line, &areas)) |area| {
         const settings = area_settings(story, area, sending.settings, &buffer).?;
-        if (!try trials.would_play(story, area, settings, heap)) continue;
+        if (!try trials.would_play(story, area, settings, heap, .observer)) {
+            story.tell(.{ .skipped = .{ .event = event, .area = area } });
+            continue;
+        }
+        story.tell(.{ .answered = .{ .event = event, .line = line, .area = area } });
         if (story.linked.tables.areas[area].flags.bark) {
             story.run.bark.sender = sending.sender;
             try bark(story, area, settings, heap);
@@ -318,6 +328,7 @@ fn answer(story: *Story, line: u32, sending: Sending) Error!Sent {
         story.run.sender = sending.sender;
         return .started;
     }
+    story.tell(.{ .answered = .{ .event = event, .line = line, .area = null } });
     return .unanswered;
 }
 

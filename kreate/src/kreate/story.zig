@@ -214,7 +214,7 @@ pub const Story = struct {
         settings: []const Setting,
         heap: *const Heap,
     ) Error!bool {
-        return trials.would_play(story, area, settings, heap);
+        return trials.would_play(story, area, settings, heap, .nobody);
     }
 
     /// Names the loaded level (§8.9.1, §11.1.3), a subfolder of the root by its name, or

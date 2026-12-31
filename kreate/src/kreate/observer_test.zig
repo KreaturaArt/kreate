@@ -93,6 +93,19 @@ const Log = struct {
                 const routine = call.routine;
                 try krtest_write.write_call(story, out, "of", routine, call.arguments, call.heap);
             },
+            .passed => |passed| try out.print(" {t}", .{passed.why}),
+            .skipped => |skipped| {
+                const tables = &story.linked.tables;
+                const declaration = tables.areas[skipped.area].declaration.to_int();
+                try out.print(" {t} ", .{skipped.event.kind});
+                try krtest_write.write_path(story, out, declaration);
+            },
+            .answered => |answered| {
+                try out.print(" {t} ", .{answered.event.kind});
+                const area = answered.area orelse return out.writeAll("none\n");
+                const declaration = story.linked.tables.areas[area].declaration.to_int();
+                try krtest_write.write_path(story, out, declaration);
+            },
             .@"resume", .stop, .reset, .load, .reload => {},
         }
         try out.writeAll("\n");
@@ -159,12 +172,14 @@ test "§11.3.8: a story's observer is told what acted, and what came of it" {
         \\level none
         \\set gold 9
         \\seen calls
+        \\answered talk greets
         \\send talk pip started
         \\function 7
         \\routine of pay(2)
         \\set gold 2
         \\routine of choose()
         \\step waiting, 2 lines
+        \\answered near calls
         \\send near pip barked
         \\resume
         \\step menu, 0 lines
@@ -175,6 +190,75 @@ test "§11.3.8: a story's observer is told what acted, and what came of it" {
         \\failed DivisionByZero
         \\reset
         \\start greets
+        \\stop
+        \\
+    , log.out.written());
+}
+
+test "§11.3.8: an observer hears why areas were skipped, for an event that waited too" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const story = try kreate_testing.story_from(arena_state.allocator(),
+        \\enum Goods: .bun, .roll
+        \\var gold = 0
+        \\actor stall "Stall"
+        \\on use(stall): deal or haggle or offer
+        \\on talk(stall): deal
+        \\area deal
+        \\    cue aside side
+        \\        | Psst.
+        \\    end cue
+        \\    cue rich
+        \\        needs true
+        \\        needs gold > 5
+        \\        | You are rich.
+        \\        with aside
+        \\    end cue
+        \\end area
+        \\area haggle
+        \\    cue hello once
+        \\        | Hello.
+        \\    end cue
+        \\end area
+        \\area offer
+        \\    cue poor
+        \\        needs gold > 5
+        \\        | Never.
+        \\    end cue
+        \\    cue all again
+        \\        | A bun?
+        \\        finish
+        \\    end cue
+        \\end area
+        \\
+    , .unbound);
+    var log: Log = .{ .out = .init(arena_state.allocator()) };
+    story.observer = .{ .context = &log, .observe = Log.observe };
+    try testing.expectEqual(.started, try story.send(.use, "stall", "bun", .{}));
+    try testing.expectEqual(.queued, try story.send(.use, "stall", "roll", .{}));
+    try testing.expectEqual(.queued, try story.talk("stall", .{}));
+    _ = try story.step();
+    try story.stop();
+    try testing.expectEqualStrings(
+        \\passed side
+        \\passed needs
+        \\skipped use deal
+        \\answered use haggle
+        \\send use stall started
+        \\send use stall queued
+        \\send talk stall queued
+        \\passed side
+        \\passed needs
+        \\skipped use deal
+        \\passed nothing_to_show
+        \\skipped use haggle
+        \\passed needs
+        \\answered use offer
+        \\step ran_out, 1 lines
+        \\passed side
+        \\passed needs
+        \\skipped talk deal
+        \\answered talk none
         \\stop
         \\
     , log.out.written());

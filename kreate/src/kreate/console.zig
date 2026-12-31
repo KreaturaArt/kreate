@@ -303,6 +303,8 @@ pub const Console = struct {
                 recording.remark("linked its story again here.", .{});
                 if (console.plays == .game) try console.say("game: the story is linked again\n");
             },
+            // What came of the event is told after.
+            .passed, .skipped, .answered => {},
             else => if (story.run.stepping) try console.take_within(notice) else {
                 try console.take_act(notice);
             },
@@ -717,6 +719,7 @@ fn write_act(story: *const Story, notice: Notice, out: *Writer) Writer.Error!voi
         },
         .@"resume", .stop, .load => try out.writeAll(@tagName(notice)),
         .reload, .step, .failed, .function, .routine => unreachable,
+        .passed, .skipped, .answered => unreachable,
     }
 }
 

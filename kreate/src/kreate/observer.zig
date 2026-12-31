@@ -31,6 +31,15 @@ pub const Notice = union(enum) {
         sending: *const events.Sending,
         sent: events.Sent,
     },
+    /// Before an event is answered, its areas are tried in the order of its line (§8.7.3): `cue`
+    /// of the area that is tried isn't playable.
+    passed: struct { cue: u32, why: run_module.WhyNot },
+    /// None of the cues of `area` is: the next area is tried.
+    skipped: struct { event: events.Event, area: u32 },
+    /// `area` answers `event`, and starts or barks after this; or none does, null. `line` is the
+    /// record of the answer line, or `none` where no line matches. An event that waited for a
+    /// run to end is told of here only, before the notice of the step or stop that ended it.
+    answered: struct { event: events.Event, line: u32, area: ?u32 },
     /// The option's place in the menu, which is still the story's.
     pick: u32,
     @"resume",
