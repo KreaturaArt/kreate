@@ -2,7 +2,7 @@
 // fmt` has laid out.
 
 import assert from "node:assert/strict";
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { extension, repository } from "./colours.mjs";
@@ -45,5 +45,24 @@ test("the settings are ones that VS Code reads", () => {
     const settings = settingsOf(language);
     assert.ok(settings.comments.lineComment.startsWith("//"));
     for (const [open, close] of settings.brackets) assert.equal(open.length + close.length, 2);
+  }
+});
+
+test("the manifest names what is there", () => {
+  const manifest = JSON.parse(readFileSync(join(extension, "package.json"), "utf8"));
+  const { grammars, languages, configurationDefaults } = manifest.contributes;
+  const ids = languages.map(({ id }) => id);
+  assert.deepEqual(grammars.map(({ language }) => language), ids);
+  assert.deepEqual(Object.keys(configurationDefaults), ids.map((id) => `[${id}]`));
+  for (const defaults of Object.values(configurationDefaults)) {
+    const formatter = `${manifest.publisher}.${manifest.name}`;
+    assert.equal(defaults["editor.defaultFormatter"], formatter);
+  }
+  for (const { configuration } of languages) assert.ok(existsSync(join(extension, configuration)));
+  assert.ok(existsSync(join(extension, manifest.icon)));
+  for (const { path, scopeName, tokenTypes } of grammars) {
+    const grammar = readFileSync(join(extension, path), "utf8");
+    assert.equal(JSON.parse(grammar).scopeName, scopeName);
+    for (const scope of Object.keys(tokenTypes ?? {})) assert.ok(grammar.includes(`"${scope}"`));
   }
 });

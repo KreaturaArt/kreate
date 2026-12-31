@@ -1,9 +1,170 @@
 {
   "name": "kreate",
+  "displayName": "kreate",
+  "description": "Colours, errors as you type, completion, navigation, rename and formatting for kreate, a dialogue language for games.",
+  "publisher": "KreaturaArt",
+  "version": "0.1.0",
   "private": true,
-  "version": "0.0.0",
   "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KreaturaArt/kreate.git",
+    "directory": "editors/vscode"
+  },
+  "homepage": "https://github.com/KreaturaArt/kreate/tree/main/editors/vscode",
+  "bugs": "https://github.com/KreaturaArt/kreate/issues",
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters"
+  ],
+  "keywords": [
+    "kreate",
+    "dialogue",
+    "interactive fiction",
+    "game",
+    "ziggy"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./out/desktop.js",
+  "browser": "./out/browser.js",
+  "extensionDependencies": [
+    "ms-vscode.wasm-wasi-core"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "`kreate.server.path` is not read from the workspace.",
+      "restrictedConfigurations": [
+        "kreate.server.path"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "kreate",
+        "aliases": [
+          "kreate"
+        ],
+        "extensions": [
+          ".krt",
+          ".kreate"
+        ],
+        "configuration": "./kreate.language-configuration.json"
+      },
+      {
+        "id": "ziggy",
+        "aliases": [
+          "Ziggy",
+          "ziggy"
+        ],
+        "extensions": [
+          ".ziggy"
+        ],
+        "configuration": "./ziggy.language-configuration.json"
+      },
+      {
+        "id": "ziggy_schema",
+        "aliases": [
+          "Ziggy Schema",
+          "ziggy_schema"
+        ],
+        "extensions": [
+          ".ziggy-schema"
+        ],
+        "configuration": "./ziggy_schema.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kreate",
+        "scopeName": "source.kreate",
+        "path": "./syntaxes/kreate.tmLanguage.json",
+        "tokenTypes": {
+          "meta.prose.kreate": "string",
+          "meta.prompt.kreate": "string",
+          "meta.tag.kreate": "string",
+          "meta.inline.kreate": "other"
+        }
+      },
+      {
+        "language": "ziggy",
+        "scopeName": "source.ziggy",
+        "path": "./syntaxes/ziggy.tmLanguage.json"
+      },
+      {
+        "language": "ziggy_schema",
+        "scopeName": "source.ziggy_schema",
+        "path": "./syntaxes/ziggy_schema.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "kreate.restartServer",
+        "title": "Restart Language Server",
+        "category": "kreate"
+      }
+    ],
+    "configuration": {
+      "title": "kreate",
+      "properties": {
+        "kreate.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "A `kreate` command to run as the language server in place of the built-in one, for a story that is too large for it. Empty for the built-in one."
+        },
+        "kreate.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Writes the messages between VS Code and the language server to the output channel."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[kreate]": {
+        "editor.defaultFormatter": "KreaturaArt.kreate",
+        "editor.formatOnSave": true,
+        "files.eol": "\n"
+      },
+      "[ziggy]": {
+        "editor.defaultFormatter": "KreaturaArt.kreate",
+        "editor.formatOnSave": true,
+        "files.eol": "\n"
+      },
+      "[ziggy_schema]": {
+        "editor.defaultFormatter": "KreaturaArt.kreate",
+        "editor.formatOnSave": true,
+        "files.eol": "\n"
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc --project .",
+    "bundle": "node scripts/bundle.mjs",
+    "test": "node --test",
+    "package": "vsce package --no-dependencies --out kreate.vsix"
+  },
   "devDependencies": {
+    "@types/node": "22.9.3",
+    "@types/vscode": "1.95.0",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "@vscode/wasm-wasi": "1.0.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vscode-languageclient": "12.0.0",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
   }
