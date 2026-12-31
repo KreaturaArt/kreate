@@ -2768,7 +2768,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    there already stays. A session whose story met an error isn't saved: a test fails at one. One
    that began in another language than the source's begins with `language CODE`. In `kreate play` extern functions give their fallbacks
    and extern routines are recorded, as in a test; in a dev build (§11.3.8) the core answers
-   them.
+   them. `back`, `again` and `reload` play the session again (rule 5), and `print` evaluates an
+   expression (rule 6).
 4. **The pre-commit hook** that `kreate init` writes runs `kreate lines` when a commit touches
    the story's folder, and adds the lock file, its schema and `story.pot` to the commit. It needs
    `kreate` on the PATH. Without it, or when the story doesn't link, nothing is committed, and the hook says
@@ -2777,6 +2778,40 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    then says to have it run `kreate lines`. Hooks that git's `core.hooksPath` keeps outside the
    repository are left alone, since other repositories run them too, and a story in no repository
    gets no hook. Git shares no hooks, so each clone needs its own `kreate init`.
+5. **Playing a session again.** A **session** is the commands that acted since the last fresh
+   state, in their order, from the seed on, at most as many as §13.1 says. Played again on a fresh
+   story it gives the same, for a story's output depends on nothing else. A reload (§11.3.7) keeps the state and
+   plays nothing twice; a writer who has just read a line and mends it wants to see it mended, and
+   for that the session is played again on the story as it is now. `kreate play` has it as three
+   commands, and an editor's player (§11.6.3) does it after each change:
+   - `reload` reads and links the story's files again and plays the session. A story with errors
+     isn't taken: the errors are printed and the old one stays.
+   - `again` plays the session from its start. `back` leaves out its last **turn** and what came
+     after it, and `back N` its last N. A turn is a command that moves a run: `start`, `send`,
+     `pick` and `resume`.
+
+   In a changed story:
+   1. A pick finds its option again. One with a name is found by its key (§11.1.1), or else by its
+      title. One without is found by its title, or else by its key, which for such an option is its
+      place among the others: it may have moved, and a title can be mended. The title counts only
+      where one offered option has it.
+   2. The playing **stops** at the first turn that can't be done any more: no option fits, the area
+      is gone, the event is answered by nobody or its arguments aren't there, or no use waits. It
+      says which one, and the story stands where it was before it.
+   3. A `set`, a `seen`, a `level`, a `language` or a `data` that the story refuses is left out and
+      named, and the playing goes on.
+   4. What wasn't played stays in the session until the next command that acts, which takes its
+      place. So a writer who deletes an option and puts it back is where they were.
+
+   In a dev build whose core plays (§11.3.8), these commands are refused: what a game did can't be
+   undone.
+6. **Evaluating an expression.** `print EXPRESSION` prints the value of an expression in the story
+   as it stands. It is checked and evaluated as a condition would be, with the errors of §13.2, and
+   its names are those seen from the area the run is in, or from the story's root while none is. It
+   changes nothing: `@random` and `@random_item` are refused, as they would move a stream, and a
+   variation isn't an expression. An extern function is asked, as by any condition. A run-time error
+   (§13.3) is printed in place of a value, and the run goes on. It is a tool's, not the host's: a
+   core reads variables with `get_value` (§11.1), and a release build has no compiler for it.
 
 ### 11.5 The language server
 
@@ -2895,6 +2930,46 @@ reports (§11.4.1), so a story is checked without it too.
       (`workspace/didChangeWatchedFiles`), which any client may do.
     - It sees the folders that are open in the editor and nothing outside them.
     - It has less memory to reserve (rule 9), so it holds fewer stories, or smaller ones.
+
+### 11.6 The fizzy plugin
+
+[fizzy](https://github.com/fizzyedit/fizzy) is an editor written in Zig that takes plugins as
+libraries. kreate's puts what the other tools do beside the text, for a writer alone: the story
+plays while it is written, and no game is needed. The dock of §12.5 is for the one who builds a
+scene; what both have carries the same names.
+
+1. **What is in it.** The compiler, the runtime and the language server are built into the plugin,
+   and it needs no `kreate` command. Every open story is linked once, for all that follows.
+2. **In the text** it gives what the language server gives (§11.5.7), as far as fizzy's text editor
+   has a place for it: colours, completion with docs, hover, go to definition and formatting. It
+   has none for the errors of the text yet, so they are in *Problems* and as a mark on the file
+   in the file tree.
+3. **Player.** It plays one session of the story (§11.4.5), beside the text.
+   - It takes what is written, saved or not, once nothing was typed for 150 ms, and plays the
+     session again. While the story has errors the last good one stays, greyed, with the first
+     error above it.
+   - It shows the lines with their speakers and tones, the options with the greyed ones, a divider
+     at each turn, host calls apart from the text, tags if wanted, barks, and why a run ended. A
+     line, an option or a call leads to its place in the script.
+   - It picks, goes back one turn or to a divider, and starts again. It starts at the story's
+     start (§8.2.1), at the area under the cursor, or with an event, a level and a seed of the
+     writer's choice; the seed stays until changed.
+   - The plugin stands in for the host, as `kreate play` does: extern functions give their
+     fallbacks or what the writer sets, extern routines are shown, and a waiting one has [Resume].
+   - It plays in any language of the manifest, from the catalogs in `l10n/`.
+4. **Problems.** The story's errors, and below them the information list (§12.5.2), but for what
+   needs a scene. Each kind of information can be hidden. A quick fix (§11.5.7) is a button on its
+   row. Comments that begin with `TODO` are listed too, in the panel only: they are no errors, and
+   `kreate check` says nothing of them.
+5. **Outline** and **Go to Anything**: the areas, cues, options, functions and variables of a file
+   and of the story, its files, and any text in them. *References* and *Rename* are the server's.
+6. **Variables.** Each variable's value and type, those that the last turn changed marked, and the
+   writer's watched expressions (§11.4.6). Setting a value is a `set` of the session.
+7. **Tests.** The story tests (§11.2) with their results. *Save as Test* writes the player's
+   session, as `save-test` does, and never over a test that is there.
+8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
+   a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
+   itself, such as watched expressions and hidden kinds, is in fizzy's settings.
 
 ---
 
@@ -3122,6 +3197,7 @@ error, at compile or link time where it can be known.
 | Extern functions | 1024 |
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
+| Commands in a session that can be played again (§11.4.5) | 4096 |
 | Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; references of one name (none are listed when there are more); workspace symbols per search; changed files told of at once (with more, every open story is read again) | 4; 256; 8 MiB; 4 KiB; 256; 65,536; 256; 1024 |
 
 ### 13.2 Compile and link errors
@@ -4168,6 +4244,13 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     not of its module, so kreate has its own.
     Where nothing was said: the module is a dependency of kreate's own build only, as xmlread is,
     and a game's build doesn't fetch it.
+81. Decided on 2026-12-31 by the maintainer: kreate has a plugin for the fizzy editor that does
+    what Inky, ink's editor, does and more, in this repository (§11.6).
+    Where nothing was said: a session is played again on the changed story, and its picks find their
+    options by name and title and not by number, as Inky's do (§11.4.5); what couldn't be played
+    waits, so a half-written change doesn't lose the writer's place; expressions are evaluated by the
+    compiler as conditions, not by a language of the tool's (§11.4.6); errors aren't shown in the
+    text until fizzy has a hook for it; and no snippets, word counts or web page are settled yet.
 
 ---
 
