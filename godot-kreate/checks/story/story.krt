@@ -137,3 +137,20 @@ area bargain
             finish
     end cue
 end area
+
+// What the dialog box shows (`box.gd`).
+area boxed
+    cue what again
+        wren: (warm) | One [two] \
+        wren: | three.{@pause(0.1)} Four.
+        | The wind {@em: blew {@style(.shake): hard}}.
+        brute: | Ow.
+        do buy again ? Buy
+            wants coins > 100
+        do scold again ? Scold
+            wants coins > 100
+            else: wren: (stern) | No.
+        do leave again ? Leave
+            finish
+    end cue
+end area

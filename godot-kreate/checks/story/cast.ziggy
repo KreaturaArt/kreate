@@ -1,0 +1,11 @@
+// How the characters of the checks look and sound. `mood` is a field of the game's own.
+{
+    "wren": .{
+        .portrait = "res://portrait.tres",
+        .color = "#ff8000",
+        .voice = "Wrens",
+        .tones = ["warm", "stern", "loud"],
+        .mood = .{ .grumpy = true, .steps = [1, 2.5], .note = "a \"b\"" },
+    },
+    "brute": .{},
+}

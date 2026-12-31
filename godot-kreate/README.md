@@ -45,6 +45,18 @@ The story prints in Godot's language, as `TranslationServer` has it, where the s
 catalog for it. `Kreate.set_language("de")` sets another, and `Kreate.set_language("")` follows
 Godot's again.
 
+`res://addons/kreate/dialog_box.tscn` in a scene shows all that: lines, portraits, menus, bubbles
+and barks. A character's node may have a child `BubbleAnchor`, over which its lines show in a bubble, an
+`AnimationPlayer` with an animation for each tone, and a child `Voice`, an audio player for its
+takes, `res://voice/en/K7Q2M.ogg`. Portraits, colours and voices (audio buses) come from the story's
+`cast.ziggy`. A copy of the scene and its script is a start for a box of your own. A game that acts
+on a `host_call` waits until the player has read the lines before it:
+
+```gdscript
+if $KreateDialogBox.is_reading():
+    await $KreateDialogBox.read_all
+```
+
 | Project setting | Unset | |
 |---|---|---|
 | `kreate/story` | `res://story` | the folder that holds the story |

@@ -2839,8 +2839,10 @@ handle can go stale, and the lock reports it (§10.2.5).
    group of a line's speaker, that line plays on the sending node. Every other line plays on
    the speaker's body. So the copy that was hit is the one that complains.
 5. **The cast.** With a cast file (§3.7.2), the plugin shows a character's portrait in the dialog
-   box, draws its bubble and name in its colour, and plays its voice through its voice setting. A
-   cast entry's tones name the animations of the character's `AnimationPlayer`.
+   box, draws its bubble and name in its colour, and plays its voice on the audio bus that its voice
+   setting names, if the game has one. A cast entry's tones name the animations of the character's
+   `AnimationPlayer`. `Kreate.get_cast(character)` gives the whole entry as a `Dictionary`, with
+   the fields that the game's own schema adds.
 
 ### 12.3 Events the plugin sends
 
@@ -2876,7 +2878,7 @@ node and `drop_if_busy`), `start`, `would_play`, `pick`, `resume`, `stop`, `is_r
 `get_value`, `get_items`, `plural_of`, `render` (§11.1.11, slots as a `Dictionary`),
 `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `seed`, `save_state`,
 `load_state`, `get_dropped`, `set_language`, `get_language`, `get_languages`,
-`is_right_to_left`, and binds extern routines with `bind_routine(path)` and extern functions
+`is_right_to_left`, `get_cast`, and binds extern routines with `bind_routine(path)` and extern functions
 with `bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses arrive as
 `host_call`. It emits the signals `run_started`, `line`, `bark`, `options`, `host_call(routine,
 arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with `waits`, the game
@@ -2887,8 +2889,9 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
 1. **The objects.** `line` and `bark` hand over a `KreateLine`: `speaker` (the node, or null),
    `character` (its path), `character_name`, `tone`, `text`, `line_id`, `take` (§10.4), `language`,
    `tags`, `spans` and `pauses` (their places counted in characters), and `glue`. `options` hands
-   over an array of `KreateOption`: `title`, `available`, `index` for `pick`, `key` (§11.1.1), and
-   `line`, the title's own `KreateLine`. A game may keep them.
+   over an array of `KreateOption`: `title`, `available`, `answers` (it is available, or has a
+   refusal), `index` for `pick`, `key` (§11.1.1), and `line`, the title's own `KreateLine`. A game
+   may keep them.
 2. **The order.** Every listener of the signals hears them in the order in which the story said
    them, whatever a handler calls. A call acts at once and gives its true answer; the signals it
    brings about come after those that wait. `pick` does nothing until the menu's `options` was
@@ -2919,6 +2922,11 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
    change takes effect between steps, so after the step of a pick that a handler made; a menu that
    waits comes again as `options`. `get_language()`, `get_languages()` and `is_right_to_left()`
    are for the game's own menus and text boxes.
+8. **The box**, `res://addons/kreate/dialog_box.tscn`, knows of the story what these signals and
+   calls tell, so a game's own can start as a copy of it. It shows the lines one at a time, glued
+   ones together, and then the menu or nothing; a click or `ui_accept` goes on. As a game hears a
+   `host_call` before the player has read the lines before it, the box has `is_reading()` and the
+   signal `read_all`. `clear()` drops what waits, for a game that loads a save.
 
 ### 12.5 The editor
 

@@ -50,6 +50,67 @@ msgctxt "679N9"
 msgid "Leave"
 msgstr ""
 
+#. boxed › buy · title 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "34PT6"
+msgid "Buy"
+msgstr ""
+
+#. boxed › leave · title 1 of 1
+#. the cue plays again and again
+#: story.krt
+msgctxt "R7ZMZ"
+msgid "Leave"
+msgstr ""
+
+#. boxed › scold · title 1 of 2
+#. the cue plays again and again
+#: story.krt
+msgctxt "ANNB3"
+msgid "Scold"
+msgstr ""
+
+#. boxed › scold · text 2 of 2
+#. the cue plays again and again
+#. spoken by Wren (stern)
+#. shows when the option is refused, as it wants coins > 100
+#: story.krt
+msgctxt "F25EM"
+msgid "No."
+msgstr ""
+
+#. boxed › what · text 1 of 4
+#. the cue plays again and again
+#. spoken by Wren (warm)
+#: story.krt
+msgctxt "4AE3A"
+msgid "One [two] \\"
+msgstr ""
+
+#. boxed › what · text 2 of 4
+#. the cue plays again and again
+#. spoken by Wren
+#: story.krt
+msgctxt "NBM25"
+msgid "three.{@pause(0.1)} Four."
+msgstr ""
+
+#. boxed › what · text 3 of 4
+#. the cue plays again and again
+#: story.krt
+msgctxt "W67DN"
+msgid "The wind {@em: blew {@style(.shake): hard}}."
+msgstr ""
+
+#. boxed › what · text 4 of 4
+#. the cue plays again and again
+#. spoken by Brute
+#: story.krt
+msgctxt "MNWQ2"
+msgid "Ow."
+msgstr ""
+
 #. brute · name 1 of 1
 #: story.krt
 msgctxt "BVFES"

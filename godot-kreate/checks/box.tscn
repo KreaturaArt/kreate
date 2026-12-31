@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://box.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/kreate/dialog_box.tscn" id="2"]
+
+[sub_resource type="Animation" id="3"]
+length = 10.0
+
+[sub_resource type="AnimationLibrary" id="4"]
+_data = {
+&"warm": SubResource("3")
+}
+
+[node name="box" type="Node2D"]
+
+[node name="Wren" type="Node2D" parent="." groups=["Wren"]]
+position = Vector2(400, 300)
+
+[node name="Moves" type="AnimationPlayer" parent="Wren"]
+libraries = {
+&"": SubResource("4")
+}
+
+[node name="Brute" type="Node2D" parent="." groups=["Brute"]]
+position = Vector2(700, 300)
+
+[node name="Box" parent="." instance=ExtResource("2")]
+
+[node name="box" type="Node" parent="."]
+script = ExtResource("1")

@@ -16,4 +16,12 @@ struct Member {
     /// The tones the scripts may give the character; each names an animation of
     /// the character's AnimationPlayer.
     tones: []bytes,
+    /// The game's own: how the character feels.
+    mood: ?Mood,
+}
+
+struct Mood {
+    grumpy: bool,
+    steps: []float,
+    note: bytes,
 }
