@@ -218,7 +218,7 @@ test "the declarations' faults: kind, name, position, scope" {
     const unit = try hand_built();
     const image = try image_of(&unit);
     const fresh = image_buffer[image.len..][0..image.len];
-    // Two declarations, 20 bytes each: the area in the folder, then its cue.
+    // Two declarations, 28 bytes each: the area in the folder, then its cue.
     const at: u32 = @intCast(section_start(image, 4));
     try testing.expectEqual(@as(u32, 2), get_word(image, header_bytes + 4 * entry_bytes + 4));
     const cases = [_]struct { offset: u32, word: u32 }{
@@ -229,8 +229,10 @@ test "the declarations' faults: kind, name, position, scope" {
         .{ .offset = at + 12, .word = 0xffff_ffff }, // no position
         .{ .offset = at + 16, .word = 1 }, // an area that is an int
         .{ .offset = at + 16, .word = 99 }, // an unknown type word
-        .{ .offset = at + 20 + 8, .word = 1 }, // the cue in itself
-        .{ .offset = at + 20 + 8, .word = 0xffff_ffff }, // a cue in the folder
+        .{ .offset = at + 20, .word = 0 }, // an area with a range
+        .{ .offset = at + 24, .word = 0x8000_0000 }, // a range of one number
+        .{ .offset = at + 28 + 8, .word = 1 }, // the cue in itself
+        .{ .offset = at + 28 + 8, .word = 0xffff_ffff }, // a cue in the folder
         .{ .offset = at + 8, .word = 0 }, // the area in itself, and before it
         .{ .offset = at, .word = 2 }, // an item, not an area: no scope for the cue
     };

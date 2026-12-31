@@ -554,8 +554,8 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = .{ .section = .variable_kinds }, .record = 0, .value = 200 },
         .{ .where = .{ .section = .function_kinds }, .record = 0, .value = 8 },
     }, error.InvalidVariableKind);
-    // A parameter type's words: kind, enum declaration. Declaration 3 is `coins`, 7 `n: int`,
-    // and the last `t: .Tide`.
+    // A parameter type's words: kind, enum declaration, range. Declaration 3 is `coins`, 7
+    // `n: int`, and the last `t: .Tide`.
     const types: Where = .{ .section = .parameter_types };
     const typed = count_of(image, types.position()) - 1;
     try expect_faults(image, &.{
@@ -566,6 +566,7 @@ test "the references', targets', paths', variable kinds' and keyed maps' faults"
         .{ .where = types, .record = 3, .word = 0, .value = 1 }, // a variable
         .{ .where = types, .record = typed, .word = 1, .value = 3 }, // of `coins`
         .{ .where = types, .record = typed, .word = 1, .value = 9999 },
+        .{ .where = types, .record = typed, .word = 2, .value = 0 }, // an item in a range
     }, error.InvalidParameterType);
     // A keyed map's words: enum declaration, data file, entry type. Declaration 3: coins.
     try expect_faults(image, &.{

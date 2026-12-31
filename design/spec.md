@@ -973,7 +973,7 @@ extern routine play_sound(name: text)
    | Type | An argument is |
    |---|---|
    | `.Enum` | one item of that enum |
-   | `int` | a whole number |
+   | `int` | a whole number, `int(1, 999)` one from 1 to 999 (rule 4) |
    | `float` | a decimal: `1.0`, not `1`, which `@float` converts |
    | `bool` | `true` or `false` |
    | `text` | a text |
@@ -985,6 +985,12 @@ extern routine play_sound(name: text)
    3. A parameter's type is the only one a script declares (goals, Departures from Zig), and
       it is optional. On an extern it is the contract with the host: the generated bindings
       (§11.3.3) give the host a function of the same types, so there every parameter needs one.
+   4. An `int` may have a **range**: `extern routine lose_hp(amount: int(1, 999))` takes a whole
+      number from 1 to 999, both ends among them. Each end is a number as it is written, `-5` or
+      `999`, the lower one first; a range of one number is one. A literal outside it is a link
+      error, `lose_hp(-25)`, and so is a range with nothing in it. Any other value is checked at
+      the call, before the routine or the function runs, where one outside is a run-time error
+      (§13.3.1), so a host never sees it. No other type has a range.
 
 ### 4.6 Areas
 
@@ -3104,7 +3110,8 @@ error, at compile or link time where it can be known.
       text form without it, a marker outside inline logic, anything but `@shuffle` or `@event` where
       an area's play word stands, `@event` with `bark`;
    8. a typed parameter (§4.5.8) whose type names no enum, or an argument that isn't of its
-      parameter's type, when it is a literal or the linker knows its type;
+      parameter's type, when it is a literal or the linker knows its type; a literal outside its
+      parameter's range, or a range whose lower number doesn't stand first;
    9. a value that what takes it can't take, when the linker knows its type (§6.3): operands no
       operator of §6.4 has, a condition that isn't a truth value, a variable set to a value of
       another type, a built-in's argument of a type it doesn't work on (§7), data that a line
@@ -3210,7 +3217,7 @@ the dock lists these as information (§12.5.2).
 
 1. A type error (§6.4), including a condition that isn't a truth value and an argument of
    another type than its parameter's (§4.5.8), where the linker didn't know the types
-   (§13.2.3.9).
+   (§13.2.3.9); an argument outside its parameter's range (§4.5.8.4).
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cues per step, depth, sizes).
@@ -3299,7 +3306,8 @@ function  = [ "extern" ] "function" IDENT [ params ] ( "=" value | table "end" "
 table     = "if" expr ":" value { "else" "if" expr ":" value } "else" ":" value .
 value     = expr | PROSE { NOTE } .
 params    = "(" [ param { "," param } ] ")" .
-param     = IDENT [ ":" ( DOT_NAME | type_word ) ] .       (* typed, §4.5.8 *)
+param     = IDENT [ ":" ( DOT_NAME | type_word | "int" range ) ] .       (* typed, §4.5.8 *)
+range     = "(" [ "-" ] INT "," [ "-" ] INT ")" .
 type_word = "int" | "float" | "bool" | "text" .            (* an IDENT anywhere else *)
 routine   = "routine" IDENT [ params ] { routine_row } "end" "routine"
           | "extern" "routine" IDENT [ params ] [ BUILTIN ] { NOTE }
@@ -3378,6 +3386,7 @@ predeclared truth values (§2.5).
 | Extern routine: header word or a body's first built-in row | BUILTIN, then `(` or `:` (a row) or anything else (the word) | 2 |
 | Area: bark, play word, variables, cues | `bark`, BUILTIN, `var`, `cue`, `end` | 1 |
 | Parameter: typed or not | after IDENT: `:` or `,` or `)` | 1 |
+| Parameter's `int`: a range or not | after it: `(` or `,` or `)` | 1 |
 | Character body | `actor`, `var`, `on`, `cue`, `end` | 1 |
 | Cue word | `once` `again` `side`, or not; after `side`, `again` or not | 1 |
 | Cue or option body | `needs`, `wants`, a row start, `do`/`say`, `with`, `end` | 1 |

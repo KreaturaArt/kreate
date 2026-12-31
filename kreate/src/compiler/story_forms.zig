@@ -8,6 +8,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const core = @import("core");
 const unit_module = @import("unit.zig");
 const unit_names = @import("unit_names.zig");
 const memory_carver = @import("memory_carver.zig");
@@ -50,6 +51,8 @@ pub const Facts = struct {
     parameter_enum: u32 = none,
     /// A parameter whose type a word names, `int`: that word.
     parameter_word: ParameterWord = .none,
+    /// The whole numbers an `int` parameter takes.
+    parameter_range: core.WholeRange = .any,
 };
 
 /// The bytes of memory `check` needs for a tree of `declarations`.
@@ -109,6 +112,7 @@ fn add_facts(imported: *const Imported, tree: *const Tree, facts: []Facts) void 
             if (declaration.kind_of() != .parameter) continue;
             const parameter = tree.story_declaration(unit_index, @intCast(local));
             facts[parameter].parameter_word = declaration.word_of();
+            facts[parameter].parameter_range = declaration.range;
         }
         const tables = unit.tables;
         // A unit without diagnostics declares every record's construct.

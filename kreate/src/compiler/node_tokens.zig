@@ -146,7 +146,8 @@ fn step_of(tree: *const Ast, index: NodeIndex) Step {
         .prose, .prompt, .tag => return .{ .token = main },
         .path, .item => return .{ .token = lhs },
         .grouped => return .{ .token = node.data.rhs },
-        .enum_item, .parameter => return .{ .token = if (lhs == none) main else lhs },
+        .enum_item => return .{ .token = if (lhs == none) main else lhs },
+        .parameter => return .{ .token = parameter_end(node) },
         .actor => return .{ .token = main + 1 },
         .prop => return .{ .token = main + 2 },
         else => {},
@@ -215,7 +216,14 @@ fn parameters_end(tree: *const Ast, name: TokenIndex, parameters: ast.ExtraIndex
     if (list.len == 0) return name + 2;
     const last = tree.node(list[list.len - 1]);
     assert(last.tag == .parameter);
-    return 1 + if (last.data.lhs == none) last.main_token else last.data.lhs;
+    return 1 + parameter_end(last);
+}
+
+/// The last token of a parameter: its range's `)`, its type or its name.
+fn parameter_end(node: ast.Node) TokenIndex {
+    assert(node.tag == .parameter);
+    if (node.data.rhs != none) return node.data.rhs;
+    return if (node.data.lhs == none) node.main_token else node.data.lhs;
 }
 
 /// The token the parser stopped at when it left the line `broken`, or its first where that

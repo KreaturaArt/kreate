@@ -29,6 +29,7 @@ pub const Code = enum(u32) {
     self_timing,
     placement,
     limit,
+    range,
     /// A file or folder outside the rules of a story's layout (spec §3.1).
     layout,
     /// A data file or schema that breaks a rule (spec §13.2.7).

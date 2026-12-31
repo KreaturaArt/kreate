@@ -114,6 +114,38 @@ test "§13.3.1: an argument of another type than its parameter's" {
     }
 }
 
+test "§13.3.1: an argument outside its parameter's range" {
+    // Worked out while it runs: the link reports a literal.
+    const given = [_][]const u8{ "0", "1", "5", "6" };
+    for (given, 0..) |argument, place| {
+        for ([_][]const u8{ "lose_hp(hp)", "| {part(hp)}" }) |row| {
+            var source_buffer: [512]u8 = undefined;
+            const source = try std.fmt.bufPrint(&source_buffer,
+                \\var hp = {s}
+                \\function part(n: int(1, 5)) = n
+                \\extern routine lose_hp(amount: int(1, 5))
+                \\    | {{amount}}
+                \\end routine
+                \\area a
+                \\    cue c
+                \\        {s}
+                \\    end cue
+                \\end area
+                \\
+            , .{ argument, row });
+            if (place == 0 or place == 3) {
+                try expect_error(source, &.{}, "= error OutOfRange in a.c\n");
+                continue;
+            }
+            var printed_buffer: [64]u8 = undefined;
+            const printed = try std.fmt.bufPrint(&printed_buffer, "{s}\n= ran out in a\n", .{
+                argument,
+            });
+            try expect_run(source, printed);
+        }
+    }
+}
+
 test "§13.3.1: a routine's argument is one item of its parameter's enum" {
     const arguments = [_][]const u8{ "[]", ".elsewhere", "[.yard, .hall]", "[.yard, .elsewhere]" };
     for (arguments) |argument| {

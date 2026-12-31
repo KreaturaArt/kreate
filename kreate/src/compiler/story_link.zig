@@ -240,7 +240,8 @@ pub fn link(imported: *Imported, memory: Bytes) Linking {
         story.line_ids =
             story_line_ids.assign(imported, &story, found, tag_schema, parts.line_ids);
     }
-    story_linked.patch(&story, imported, &resolved, parts.ends, types, &tools, parts.patch);
+    const typing: story_linked.Typing = .{ .types = types, .facts = facts };
+    story_linked.patch(&story, imported, &resolved, parts.ends, typing, &tools, parts.patch);
     story.documents = documents;
     result.story = story;
     return result;

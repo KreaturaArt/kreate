@@ -30,6 +30,7 @@ const story_paths = @import("story_paths.zig");
 const story_documents = @import("story_documents.zig");
 const story_files = @import("story_files.zig");
 const story_types = @import("story_types.zig");
+const story_forms = @import("story_forms.zig");
 const story_tools = @import("story_tools.zig");
 const core = @import("core");
 
@@ -62,19 +63,21 @@ const Language = core.Language;
 pub const VariableKind = story_types.Type.Kind;
 
 /// A parameter's type (spec §4.5.8): `unknown` without one, a set's enum its items' own, and
-/// for the others the enum is `none`.
+/// for the others the enum is `none`. A whole number is in `range`.
 pub const ParameterType = extern struct {
     /// A `VariableKind`, kept as a word so a loaded image's bytes are checked before they are
     /// read as one (`kind_of`).
     kind: u32,
     enum_declaration: u32,
+    range: core.WholeRange,
 
-    pub const untyped: ParameterType = .of(.unknown);
+    pub const untyped: ParameterType = .of(.unknown, .any);
 
-    pub fn of(the_type: story_types.Type) ParameterType {
+    pub fn of(the_type: story_types.Type, range: core.WholeRange) ParameterType {
         const result: ParameterType = .{
             .kind = @backingInt(the_type.kind),
             .enum_declaration = the_type.index,
+            .range = range,
         };
         assert(result.fits());
         return result;
@@ -85,10 +88,13 @@ pub const ParameterType = extern struct {
         return @fromBackingInt(@intCast(the_type.kind));
     }
 
-    /// Whether a kind is one a parameter has, with an enum where it needs one.
+    /// Whether a kind is one a parameter has, with an enum where it needs one, and a range only
+    /// where it is a whole number.
     pub fn fits(the_type: ParameterType) bool {
         const word = std.math.cast(u8, the_type.kind) orelse return false;
         const kind = std.enums.fromInt(VariableKind, word) orelse return false;
+        if (!the_type.range.is_valid()) return false;
+        if (kind != .whole and !the_type.range.is_any()) return false;
         return switch (kind) {
             .unknown, .whole, .decimal, .truth, .text => the_type.enum_declaration == none,
             .set => the_type.enum_declaration != none,
@@ -660,6 +666,12 @@ const PatchBuffers = struct {
     }
 };
 
+/// What `patch` keeps of the declarations' types.
+pub const Typing = struct {
+    types: []const story_types.Type,
+    facts: []const story_forms.Facts,
+};
+
 /// The bytes of memory `patch` needs for `imported`, with at most `declarations`.
 pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
     var carver: Carver = .counting_only;
@@ -670,14 +682,14 @@ pub fn patch_memory_bytes(imported: *const Imported, declarations: u32) u64 {
 
 /// Gives each of `linked`'s references its target, by `resolved` and the paths' `ends`, and
 /// patches the code's operands to name them, gives each variable and function its kind by
-/// `types`, and the story its start area and languages, as the tool files give them, in
+/// `typing`, and the story its start area and languages, as the tool files give them, in
 /// `memory`, `patch_memory_bytes` long.
 pub fn patch(
     linked: *Linked,
     imported: *const Imported,
     resolved: *const story_resolve.Resolved,
     ends: []const PathEnd,
-    types: []const story_types.Type,
+    typing: Typing,
     tools: *const story_tools.Tools,
     memory: []align(memory_carver.alignment_max) u8,
 ) void {
@@ -685,7 +697,7 @@ pub fn patch(
     assert(memory.len >= patch_memory_bytes(imported, declarations));
     assert(resolved.resolutions.len == linked.references.len);
     assert(ends.len == linked.references.len);
-    assert(types.len == declarations);
+    assert(typing.types.len == declarations);
     var carver: Carver = .init(memory);
     const buffers: PatchBuffers = .carve(&carver, .of(imported), declarations);
     add_records(linked, buffers.records);
@@ -718,7 +730,7 @@ pub fn patch(
         if (unit_instructions.operand_kind(opcode) != .reference) continue;
         operand.* = @bitCast(buffers.targets[operand.*]);
     }
-    keep_types(linked, types, &buffers);
+    keep_types(linked, typing, &buffers);
     // The save's order (spec §8.11.1), worked out once.
     buffers.owners.find(tables);
     const keys = linked.state_keys(&buffers.owners);
@@ -739,13 +751,14 @@ pub fn patch(
     for (linked.paths) |path| assert(path.start.kind != .path and linked.fits(path.start));
 }
 
-/// Each variable's and function's kind, and each parameter's type, by `types`.
+/// Each variable's and function's kind, and each parameter's type, by `typing`.
 fn keep_types(
     linked: *Linked,
-    types: []const story_types.Type,
+    typing: Typing,
     buffers: *const PatchBuffers,
 ) void {
     const tables = &linked.tables;
+    const types = typing.types;
     assert(types.len == linked.tree.declarations.len);
     for (tables.variables, buffers.variable_kinds) |variable, *kind| {
         kind.* = types[variable.declaration.to_int()].kind;
@@ -754,8 +767,14 @@ fn keep_types(
         kind.* = types[function.declaration.to_int()].kind;
     }
     const tree_declarations = linked.tree.declarations;
-    for (tree_declarations, types, buffers.parameter_types) |declaration, the_type, *kept| {
-        kept.* = if (declaration.kind == .parameter) .of(the_type) else .untyped;
+    for (buffers.parameter_types, tree_declarations, types, typing.facts) |
+        *kept,
+        declaration,
+        the_type,
+        facts,
+    | {
+        const is_parameter = declaration.kind == .parameter;
+        kept.* = if (is_parameter) .of(the_type, facts.parameter_range) else .untyped;
     }
     linked.parameter_types = buffers.parameter_types;
     linked.variable_kinds = buffers.variable_kinds;

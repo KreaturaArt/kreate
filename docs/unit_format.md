@@ -39,7 +39,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEUN` |
-| 8 | format version | 22 |
+| 8 | format version | 23 |
 | 12 | endianness word | `0x01020304` |
 | 16 | source hash | u64: Wyhash, seed 0, of the source bytes |
 | 24 | source bytes | the file's size, at most 1 MiB |
@@ -60,13 +60,13 @@ the last section's padding.
 | 1 | string ends: one past each string's last byte; string 0 is `""` | u32 | 4 |
 | 2 | positions: offset, line, column | record | 12 |
 | 3 | diagnostics: code, position, message | record | 12 |
-| 4 | declarations: kind, name, scope, position, parameter word | record | 20 |
+| 4 | declarations: kind, name, scope, position, parameter word, range (first, last) | record | 28 |
 | 5 | references: form, names start, names count, scope, detail, position | record | 24 |
 | 6 | reference names: each reference's path, one after the other | string id | 4 |
 | 7–30 | the structure tables, in `unit_tables.Table` order (below) | record | |
 
-Records are `extern struct`s written as bytes: u32 fields (one u64 in the header), in the order
-listed, with no padding. `unit_image.zig` pins every record's size and field offsets at compile
+Records are `extern struct`s written as bytes: u32 fields (i32 for a range's ends, one u64 in
+the header), in the order listed, with no padding. `unit_image.zig` pins every record's size and field offsets at compile
 time (`record_layouts`). Indices are u32. `0xFFFFFFFF` is `none`, or `no_record` for a record
 index. A range is two words, `start` and `count`, into another table; an empty range is
 `{0, 0}`. A code range is a range of the code. Kinds, forms and codes are u32 enums: the value
@@ -183,14 +183,17 @@ row's code is `vary`, its jump table, then each choice's rows ending in a jump p
   prop, actor, cue, option, answer.
 - **Parameter words:** none, int, float, bool, text: the type a word names after a
   parameter's `:` (spec §4.5.8). A parameter that names an enum has a parameter_type
-  reference and the word none, as every other declaration has.
+  reference and the word none, as every other declaration has. Its range is the first and the
+  last whole number that an int takes, `int(1, 999)`: i32s, the least and the greatest one for
+  an int without a range and for everything else.
 - **Reference forms:** value, call, use, branch_use, target, history, folder, go, setting,
   with, speaker, event, answer_area, answer_key, item, parameter_type. A reference's detail
   is 1 for a value written `@"…"`; the argument count of a call or a use; a setting's `go`,
   before it; an item argument's place among its call's arguments plus one, right after the
   call; a typed parameter's declaration; else 0.
 - **Diagnostic codes:** syntax, too_dense, duplicate_name, reserved_name, duplicate_item_value,
-  too_many_items, unknown_builtin, builtin_form, self_name, self_timing, placement, limit.
+  too_many_items, unknown_builtin, builtin_form, self_name, self_timing, placement, limit,
+  range.
 - **Message kinds:** text, title, tag.
 - **Piece kinds:** text, value, form_if, form_builtin, broken, separator, close, glue.
 - **Built-in ids:** `@turns`, `@choice_count`, `@random`, `@min`, `@max`, `@mod`, `@int`,

@@ -33,7 +33,7 @@ its sections are the whole story:
 The code's operands of reference kind name targets, not references. The references stay,
 for the tables' fields that name one and for messages and dumps.
 
-## Format, version 13
+## Format, version 14
 
 All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 
@@ -42,7 +42,7 @@ All integers are little-endian. A big-endian host gets `UnsupportedEndianness`.
 | Offset | Field | Value |
 |---:|---|---|
 | 0 | magic | the 8 bytes `KREATEST` |
-| 8 | format version | 13 |
+| 8 | format version | 14 |
 | 12 | endianness word | `0x01020304` |
 | 16 | sections count | 50 |
 | 20 | reserved | 0 |
@@ -76,7 +76,7 @@ the last section's padding.
 | 17 | keyed maps: enum declaration, data file, entry type | record | 12 |
 | 18 | variable kinds: one for each variable, by its record | u8 | 1 |
 | 19 | function kinds: one for each function, by its record | u8 | 1 |
-| 20 | parameter types: kind, enum declaration, one for each declaration | record | 8 |
+| 20 | parameter types: kind, enum declaration, range (first, last), one for each declaration | record | 16 |
 | 21 | state order: kind (variable, area, cue, option, site), record | record | 8 |
 | 22 | start area: the record of the area a stand-alone reader starts in, none or one | u32 | 4 |
 | 23 | tag schema: its bytes, a range of the data bytes, none or one | range | 8 |
@@ -132,9 +132,10 @@ indices (`docs/unit_format.md`).
   unknown, whole, decimal, truth, text, set, plural or data, 0 to 7. Unknown is a type the
   code doesn't settle, such as a function's whose arms disagree.
 - **Parameter types.** The type each parameter names (spec §4.5.8), by its declaration:
-  unknown, whole, decimal, truth, text or set, as the kinds above, and a set's enum. A
-  parameter without a type, and every other declaration, is unknown and of no enum. A
-  function's or routine's parameters follow its declaration.
+  unknown, whole, decimal, truth, text or set, as the kinds above, a set's enum, and the
+  first and the last whole number (i32) that an int takes, the least and the greatest one for
+  an int without a range. A parameter without a type, and every other declaration, is unknown
+  and of no enum. A function's or routine's parameters follow its declaration.
 - **Start area.** Where a stand-alone reader starts (spec §8.2.1): the manifest's `start`
   (§3.7.1), else the first area of `story.krt` or of the single file. A story with neither
   has none.

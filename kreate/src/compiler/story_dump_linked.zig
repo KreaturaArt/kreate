@@ -94,6 +94,8 @@ fn write_parameter_types(linked: *const Linked, writer: *Writer) Writer.Error!vo
         if (kind == .unknown) continue;
         try writer.print("  {d} {t}", .{ declaration, kind });
         if (kind == .set) try writer.print(" of {d}", .{the_type.enum_declaration});
+        const range = the_type.range;
+        if (!range.is_any()) try writer.print(" from {d} to {d}", .{ range.first, range.last });
         try writer.writeAll("\n");
     }
 }

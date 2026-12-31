@@ -194,7 +194,7 @@ fn push_arm(parser: *Parser, condition: NodeIndex) ParseError!void {
 }
 
 /// `( [name [: type] {, name [: type]}] )`, as a list of `parameter` nodes. A type is `.Enum`,
-/// `int`, `float`, `bool` or `text` (spec §4.5.8).
+/// `int`, `float`, `bool` or `text`, and an `int` may have a range (spec §4.5.8).
 fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
     assert(parser.peek() == .paren_left);
     _ = parser.consume();
@@ -209,15 +209,7 @@ fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
         assert(steps < steps_max);
         if (parser.peek() != .identifier) return parser.fail(.expected_name, parser.token_index);
         const name = parser.consume();
-        var type_token: u32 = none;
-        if (parser.peek() == .colon) {
-            _ = parser.consume();
-            if (!is_parameter_type(parser)) {
-                return parser.fail(.expected_parameter_type, parser.token_index);
-            }
-            type_token = parser.consume();
-        }
-        const data: Node.Data = .{ .lhs = type_token, .rhs = none };
+        const data = try parse_parameter_type(parser);
         parser.push_operand(try parser.add_node(.parameter, name, data));
         switch (parser.peek()) {
             .comma => _ = parser.consume(),
@@ -229,6 +221,39 @@ fn parse_parameters(parser: *Parser) ParseError!ast.ExtraIndex {
     const list = try parser.add_list(parser.buffers.scratch[base..parser.scratch_count]);
     parser.scratch_count = base;
     return list;
+}
+
+/// `[: type]`: the type's token, and the `)` of its range `( [-] INT , [-] INT )`, each if it
+/// has one.
+fn parse_parameter_type(parser: *Parser) ParseError!Node.Data {
+    var data: Node.Data = .{ .lhs = none, .rhs = none };
+    if (parser.peek() != .colon) return data;
+    _ = parser.consume();
+    if (!is_parameter_type(parser)) {
+        return parser.fail(.expected_parameter_type, parser.token_index);
+    }
+    data.lhs = parser.consume();
+    if (parser.peek() != .paren_left) return data;
+    const tree = parser.tree();
+    if (tree.token_tags[data.lhs] != .identifier) return data;
+    // Only an `int` has a range: after another word, the `(` is the error.
+    if (ParameterWord.of(tree.token_text(data.lhs)).? != .int) return data;
+    _ = parser.consume();
+    try expect_bound(parser);
+    try expect(parser, .comma, .expected_comma);
+    try expect_bound(parser);
+    if (parser.peek() != .paren_right) {
+        return parser.fail(.expected_paren_right, parser.token_index);
+    }
+    data.rhs = parser.consume();
+    assert(data.rhs > data.lhs);
+    return data;
+}
+
+/// An end of a range: `[-] INT`.
+fn expect_bound(parser: *Parser) ParseError!void {
+    if (parser.peek() == .minus) _ = parser.consume();
+    try expect(parser, .integer, .expected_integer);
 }
 
 /// Whether the next token is a parameter's type: a dot name, or a word that is one.

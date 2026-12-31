@@ -64,6 +64,6 @@ test "the shared memory is what the limits come to" {
     const mebibyte = 1024 * 1024;
     // 256 files of 1 MiB with their URIs and paths, 64 MiB for a request, 8 MiB for a message,
     // 28 MiB to talk to Ziggy's server,
-    // and 475 MiB to read a script of 1 MiB, which has none as dense as the limits allow for.
-    try std.testing.expectEqual(835, bytes / mebibyte);
+    // and 480 MiB to read a script of 1 MiB, which has none as dense as the limits allow for.
+    try std.testing.expectEqual(840, bytes / mebibyte);
 }

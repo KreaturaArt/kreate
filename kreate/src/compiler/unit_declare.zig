@@ -17,6 +17,12 @@ const DeclarationIndex = unit_module.DeclarationIndex;
 const DeclarationKind = unit_module.DeclarationKind;
 const Node = ast.Node;
 
+/// Of a literal that doesn't fit.
+pub const whole_number_message = std.fmt.comptimePrint(
+    "a whole number is from {d} to {d}",
+    .{ std.math.minInt(i32), std.math.maxInt(i32) },
+);
+
 /// What the walk reads and writes.
 pub const Context = struct {
     tree: *const ast.Ast,
@@ -118,7 +124,7 @@ fn declare_node(
     };
 }
 
-/// A parameter, with the type its word names, if one does (spec §4.5.8).
+/// A parameter, with the type its word names, if one does, and its range (spec §4.5.8).
 fn declare_parameter(
     context: *const Context,
     node: Node,
@@ -132,8 +138,55 @@ fn declare_parameter(
     if (tree.token_tags[type_token] != .identifier) return declared;
     // The parser took no other word as a type.
     const word = unit_module.ParameterWord.of(tree.token_text(type_token)).?;
-    context.builder.set_parameter_word(declared, word);
+    const range = if (node.data.rhs == ast.none)
+        core.WholeRange.any
+    else
+        try range_of(context, node);
+    context.builder.set_parameter_word(declared, word, range);
     return declared;
+}
+
+/// The range of the parameter `node`, `int(1, 999)`. One that can't be is reported, and is any.
+fn range_of(context: *const Context, node: Node) unit_module.Error!core.WholeRange {
+    const tree = context.tree;
+    assert(node.tag == .parameter and node.data.rhs != ast.none);
+    // `int ( [-] INT , [-] INT )`: the last number stands before the `)`, the first one before
+    // the comma, which is one token before it or two.
+    const last = node.data.rhs - 1;
+    const comma = if (tree.token_tags[last - 1] == .minus) last - 2 else last - 1;
+    assert(tree.token_tags[comma] == .comma);
+    const first = comma - 1;
+    var ends: [2]i32 = undefined;
+    for ([_]ast.TokenIndex{ first, last }, &ends) |token, *end| {
+        assert(tree.token_tags[token] == .integer);
+        const magnitude = std.fmt.parseInt(i64, tree.token_text(token), 10) catch
+            std.math.maxInt(i64);
+        const negated = tree.token_tags[token - 1] == .minus;
+        end.* = std.math.cast(i32, if (negated) -magnitude else magnitude) orelse {
+            try report(context, token, .limit, whole_number_message);
+            return .any;
+        };
+    }
+    const range: core.WholeRange = .{ .first = ends[0], .last = ends[1] };
+    if (range.is_valid()) return range;
+    var buffer: [unit_module.message_bytes_max]u8 = undefined;
+    const message = std.fmt.bufPrint(
+        &buffer,
+        "a range has its lower number first: none is from {d} to {d}",
+        .{ range.first, range.last },
+    ) catch unreachable;
+    try report(context, first, .range, message);
+    return .any;
+}
+
+fn report(
+    context: *const Context,
+    token: ast.TokenIndex,
+    code: unit_module.DiagnosticCode,
+    message: []const u8,
+) unit_module.Error!void {
+    const position = try add_position(context, token);
+    try context.builder.add_diagnostic(code, position, message);
 }
 
 /// Adds a declaration named by `token`, unless the parser recorded an error that leaves it
@@ -157,19 +210,26 @@ fn add(
         assert(tree.errors.len > 0);
         return .none;
     }
-    const offset = tree.token_starts[token];
-    const place = context.line_starts.place(offset);
-    const position = try builder.add_position(.{
-        .offset = offset,
-        .line = place.line,
-        .column = place.column,
-    });
+    const position = try add_position(context, token);
     const text = tree.token_text(token);
     // An item's dot name, an actor's handle and an answer's event name no value.
     if (kind != .item and kind != .actor and kind != .answer) {
         try unit_names.check_reserved(builder, text, position);
     }
     return builder.add_declaration(kind, name_of(text, context.name_buffer), scope, position);
+}
+
+fn add_position(
+    context: *const Context,
+    token: ast.TokenIndex,
+) unit_module.Error!unit_module.PositionIndex {
+    const offset = context.tree.token_starts[token];
+    const place = context.line_starts.place(offset);
+    return context.builder.add_position(.{
+        .offset = offset,
+        .line = place.line,
+        .column = place.column,
+    });
 }
 
 /// A name token's name: an identifier as written, a dot name after its dot, and a quoted

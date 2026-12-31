@@ -54,8 +54,8 @@ pub const magic = "KREATEST";
 /// state's order. 8: the start area. 9: a parameter's type may be `int`, `float`, `bool`
 /// or `text`. 10: the tag schema.
 /// 11: the languages. 12: a message's owner (unit format 22).
-/// 13: the line IDs.
-pub const format_version: u32 = 13;
+/// 13: the line IDs. 14: a parameter's range (unit format 23).
+pub const format_version: u32 = 14;
 pub const section_alignment = image_layout.section_alignment;
 
 /// `load`'s faults, in the order it checks: the image's form, then each section's records,
@@ -314,7 +314,7 @@ const record_layouts = .{
         .{ "positions", 4 },
         .{ "references", 12 },
     } },
-    .{ ParameterType, 8, .{ .{ "kind", 0 }, .{ "enum_declaration", 4 } } },
+    .{ ParameterType, 16, .{ .{ "kind", 0 }, .{ "enum_declaration", 4 }, .{ "range", 8 } } },
     .{ KeyedMap, 12, .{ .{ "enum_declaration", 0 }, .{ "data_file", 4 }, .{ "entry_type", 8 } } },
 };
 

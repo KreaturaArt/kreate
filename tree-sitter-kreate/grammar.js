@@ -185,14 +185,20 @@ export default grammar({
     text_value: $ => seq($.prose, repeat($.note)),
 
     // A parameter may name its type: an enum (`outcome: .OutcomeId`), or `int`, `float`,
-    // `bool` or `text`, which are names anywhere else (spec §4.5.8).
+    // `bool` or `text`, which are names anywhere else, and an `int` its range (spec §4.5.8).
     parameters: $ => seq("(", optional(commaSep1(choice($._name, $.typed_parameter))), ")"),
 
     typed_parameter: $ => seq(
       field("name", $._name),
       ":",
-      field("type", choice($.dot_name, $.type_word)),
+      choice(
+        field("type", choice($.dot_name, $.type_word)),
+        seq(field("type", alias("int", $.type_word)), field("range", $.range)),
+      ),
     ),
+
+    // `(1, 999)`: both ends are in it.
+    range: $ => seq("(", $._enum_value, ",", $._enum_value, ")"),
 
     type_word: _ => choice("int", "float", "bool", "text"),
 

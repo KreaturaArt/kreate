@@ -20,10 +20,7 @@ const Context = unit_references.Context;
 const CodeRange = unit_module.unit_tables.CodeRange;
 const Opcode = unit_instructions.Opcode;
 
-const whole_number_message = std.fmt.comptimePrint(
-    "a whole number is from {d} to {d}",
-    .{ std.math.minInt(i32), std.math.maxInt(i32) },
-);
+const whole_number_message = unit_declare.whole_number_message;
 const decimal_message = "a decimal is a 32-bit float: this one is too large";
 
 /// The jumps of `and` and `or` waiting for their right operand. Each waits while the scan is

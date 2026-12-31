@@ -100,6 +100,7 @@ test "extern routines and functions, with and without a fallback" {
         \\extern function cost(o: .OutcomeId) = 0
         \\routine log(int: int, by: float, sure: bool, text: text)
         \\end routine
+        \\extern routine lose_hp(amount: int(1, 999), int: int(-5, -1))
     , "(root (extern routine play_sound(name) ///) " ++
         "(extern routine give(what) (+= carrying what)) (var after 1) " ++
         "(extern function hp 80) " ++
@@ -109,7 +110,8 @@ test "extern routines and functions, with and without a fallback" {
         "(extern routine reseed() (@seed_random 7)) " ++
         "(extern routine apply(outcome: .OutcomeId, n) @wait) " ++
         "(extern function cost(o: .OutcomeId) 0) " ++
-        "(routine log(int: int, by: float, sure: bool, text: text)))");
+        "(routine log(int: int, by: float, sure: bool, text: text)) " ++
+        "(extern routine lose_hp(amount: int(1,999), int: int(-5,-1))))");
 }
 
 test "areas" {
@@ -407,6 +409,23 @@ const error_cases = [_]ErrorCase{
     .{ .source = "function f(x: none) = 1", .tag = .expected_parameter_type, .at = "none" },
     .{ .source = "function f(x: 1) = 1", .tag = .expected_parameter_type, .at = "1" },
     .{ .source = "function f(x y) = 1", .tag = .expected_comma_or_paren_right, .at = "y" },
+    .{ .source = "function f(x: int 1) = 1", .tag = .expected_comma_or_paren_right, .at = "1" },
+    .{ .source = "function f(x: int()) = 1", .tag = .expected_integer, .at = "))" },
+    .{ .source = "function f(x: int(1)) = 1", .tag = .expected_comma, .at = "))" },
+    .{ .source = "function f(x: int(1, )) = 1", .tag = .expected_integer, .at = "))" },
+    .{ .source = "function f(x: int(1, 2, 3)) = 1", .tag = .expected_paren_right, .at = ", 3" },
+    .{ .source = "function f(x: int(a, 2)) = 1", .tag = .expected_integer, .at = "a" },
+    .{ .source = "function f(x: int(1.5, 2)) = 1", .tag = .expected_integer, .at = "1.5" },
+    .{
+        .source = "function f(x: text(1, 2)) = 1",
+        .tag = .expected_comma_or_paren_right,
+        .at = "(1",
+    },
+    .{
+        .source = "function f(x: .Room(1, 2)) = 1",
+        .tag = .expected_comma_or_paren_right,
+        .at = "(1",
+    },
     .{ .source = "routine r(1)\nend routine", .tag = .expected_name, .at = "1" },
     .{
         .source = "routine r\nask\ndo ? x\nend ask\nend routine",

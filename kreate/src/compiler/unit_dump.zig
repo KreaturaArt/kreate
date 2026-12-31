@@ -85,6 +85,8 @@ fn write_declarations(unit: *const Unit, writer: *std.Io.Writer) std.Io.Writer.E
             try writer.print("{d}", .{declaration.scope.to_int()});
         }
         if (declaration.word_of() != .none) try writer.print(", {t}", .{declaration.word_of()});
+        const range = declaration.range;
+        if (!range.is_any()) try writer.print("({d}, {d})", .{ range.first, range.last });
         const position = unit.position(declaration.position);
         try writer.print(" at {d}:{d}\n", .{ position.line, position.column });
     }

@@ -723,7 +723,7 @@ fn value_of(context: *const Context, reference: u32) Value {
 
 /// A value passed to a typed parameter is of its type, an item of its enum or a number, truth
 /// value or text (§4.5.8), when its type is known and it is no literal item, which the form
-/// check saw.
+/// check saw. A literal number is in the parameter's range.
 fn check_arguments(context: *Context, reference: u32, arguments: []const Value) void {
     const tree = context.tree();
     const resolution = context.reader.resolved.resolution(context.unit_index, reference);
@@ -742,11 +742,31 @@ fn check_arguments(context: *Context, reference: u32, arguments: []const Value) 
         const given = argument.type;
         if (given.kind == .unknown) continue;
         if (given.kind == expected.kind) {
+            if (given.kind == .whole) check_range(context, reference, argument, parameter);
             if (given.kind != .set) continue;
             if (given.index == expected.index or given.index == none) continue;
         }
         report_argument(context, reference, argument, expected, parameter);
     }
+}
+
+/// Reports a literal outside its parameter's range (§4.5.8.4), at the call: `the value for
+/// 'amount' is 1000, not from 1 to 999`.
+fn check_range(context: *Context, call: u32, argument: Value, parameter: u32) void {
+    if (argument.constant != .whole) return;
+    const range = context.facts[parameter].parameter_range;
+    if (range.contains(argument.constant.whole)) return;
+    const tree = context.tree();
+    var buffer: [2 * story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    const parameter_name = tree.strings.get(tree.declarations[parameter].name);
+    // A name, cut, three numbers and a few words fit.
+    writer.writeAll("the value for ") catch unreachable;
+    unit_names.write_quoted(&writer, "", parameter_name) catch unreachable;
+    writer.print(" is {d}, not from {d} to {d}", .{
+        argument.constant.whole, range.first, range.last,
+    }) catch unreachable;
+    context.report_code(call, .argument_type, cut(writer.buffered()));
 }
 
 /// Whether an argument is written `.x` or `.Enum`, without fields: the form check saw it.

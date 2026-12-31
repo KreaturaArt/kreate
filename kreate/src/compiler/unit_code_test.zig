@@ -137,6 +137,20 @@ test "a number past its type is a limit diagnostic" {
     );
 }
 
+test "§4.5.8: a parameter's range has whole numbers, the lower one first" {
+    try unit_build_testing.expect_diagnostics(
+        \\function f(a: int(3, 3), b: int(-2147483648, 2147483647)) = a + b
+        \\function g(a: int(-1, -5)) = a
+        \\function h(a: int(0, 2147483648), b: int(-99999999999, 0)) = a + b
+        \\
+    ,
+        \\a.krt:2:20: a range has its lower number first: none is from -1 to -5
+        \\a.krt:3:22: a whole number is from -2147483648 to 2147483647
+        \\a.krt:3:43: a whole number is from -2147483648 to 2147483647
+        \\
+    );
+}
+
 test "a function's text line is its message" {
     try expect_code("function f = | hi\nvar a = 1\n", "  1 integer 1\n");
     const unit = try unit_build_testing.build("a.krt", "function f = | hi {1}\n");

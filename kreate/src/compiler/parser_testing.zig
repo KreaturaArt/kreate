@@ -197,6 +197,10 @@ fn write_callable(writer: *std.Io.Writer, tree: *const ast.Ast, index: ast.NodeI
             try writer.writeAll(tree.token_text(found.main_token));
             const enum_type = found.data.lhs;
             if (enum_type != none) try writer.print(": {s}", .{tree.token_text(enum_type)});
+            if (found.data.rhs == none) continue;
+            for (enum_type + 1..found.data.rhs + 1) |token| {
+                try writer.writeAll(tree.token_text(@intCast(token)));
+            }
         }
         try writer.writeByte(')');
     }

@@ -37,8 +37,8 @@ pub const magic = "KREATEUN";
 /// 16: rows. 17: story notes. 18: a function's `inputs` flag, the `branch_use` form, and the
 /// details of an item argument and a typed parameter. 19: variation sites, a piece's site and
 /// `vary`. 20: an unnamed option's title source, a variation site's holder. 22: a message's
-/// owner.
-pub const format_version: u32 = 22;
+/// owner. 23: a parameter's range.
+pub const format_version: u32 = 23;
 const endianness_word: u32 = 0x0102_0304;
 /// Where each section starts in an image, and so where an image to view must start.
 pub const section_alignment = 8;
@@ -150,12 +150,13 @@ comptime {
 const record_layouts = .{
     .{ Position, 12, .{ .{ "offset", 0 }, .{ "line", 4 }, .{ "column", 8 } } },
     .{ unit_module.Diagnostic, 12, .{ .{ "code", 0 }, .{ "position", 4 }, .{ "message", 8 } } },
-    .{ unit_module.Declaration, 20, .{
+    .{ unit_module.Declaration, 28, .{
         .{ "kind", 0 },
         .{ "name", 4 },
         .{ "scope", 8 },
         .{ "position", 12 },
         .{ "parameter_word", 16 },
+        .{ "range", 20 },
     } },
     .{ unit_module.Reference, 24, .{
         .{ "form", 0 },
@@ -664,6 +665,8 @@ fn check_declarations(unit: *const Unit) Fault!void {
         const word = std.enums.fromInt(unit_module.ParameterWord, declaration.parameter_word) orelse
             return error.InvalidDeclaration;
         if (word != .none and kind != .parameter) return error.InvalidDeclaration;
+        if (!declaration.range.is_valid()) return error.InvalidDeclaration;
+        if (word != .int and !declaration.range.is_any()) return error.InvalidDeclaration;
         var scope_kind: ?unit_module.DeclarationKind = null;
         if (!declaration.scope.is_none()) {
             const scope = declaration.scope.to_int();

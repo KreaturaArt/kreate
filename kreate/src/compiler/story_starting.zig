@@ -328,7 +328,8 @@ pub const Env = struct {
     }
 
     /// Each of `given` is of the type of its parameter, if it has one: a function's or a
-    /// routine's, the declaration `owner`. One of an enum is one item of it.
+    /// routine's, the declaration `owner`. One of an enum is one item of it, and a whole
+    /// number is in its range.
     pub fn check_parameters(
         env: *const Env,
         owner: u32,
@@ -353,6 +354,9 @@ pub const Env = struct {
                 .plural, .data => unreachable,
             };
             if (!fits) return error.TypeMismatch;
+            if (value == .whole and !parameter.range.contains(value.whole)) {
+                return error.OutOfRange;
+            }
         }
     }
 

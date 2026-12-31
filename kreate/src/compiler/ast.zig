@@ -64,7 +64,8 @@ pub const Node = struct {
         /// condition or `none`, `rhs` the value.
         table_arm,
         /// `name [: type]`: main token the name, `lhs` the type's token or `none`: a DOT_NAME,
-        /// or an IDENT that is `int`, `float`, `bool` or `text`.
+        /// or an IDENT that is `int`, `float`, `bool` or `text`. After an `int` with a range,
+        /// `int(1, 999)`, `rhs` is the range's `)`, else `none`.
         parameter,
         /// `[extern] routine NAME [params] [@wait]`: main token `routine`, `lhs` the index of
         /// its header in `extra_data` (`RoutineHeader`), `rhs` the list of its rows. An extern
@@ -240,7 +241,7 @@ pub const Node = struct {
                     .lhs = .node_or_none,
                     .rhs = if (tag == .branch) .list else .node,
                 },
-                .parameter => .{ .lhs = .token_or_none, .rhs = .unused },
+                .parameter => .{ .lhs = .token_or_none, .rhs = .token_or_none },
                 .routine => .{ .lhs = .routine_header, .rhs = .list },
                 .area, .cue => .{ .lhs = .list, .rhs = .token_or_none },
                 .answer => .{ .lhs = .node_or_none, .rhs = .list },
@@ -389,6 +390,7 @@ pub const Error = struct {
         expected_dot_name,
         expected_parameter_type,
         expected_integer,
+        expected_comma,
         /// An `ask` in a routine (§5.8.1).
         ask_in_routine,
         /// `end routine` right after an extern routine's header (§4.5.5).
@@ -496,6 +498,7 @@ pub const Error = struct {
                 .invalid_token => "this doesn't read as a token",
                 .expected_expression => "expected an expression",
                 .expected_paren_right => "expected ')'",
+                .expected_comma => "expected ','",
                 .expected_comma_or_paren_right => "expected ',' or ')'",
                 .expected_comma_or_bracket_right => "expected ',' or ']'",
                 .expected_arguments => "a built-in in an expression takes '( )', even empty",

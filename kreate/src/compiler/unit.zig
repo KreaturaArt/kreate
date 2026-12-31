@@ -80,6 +80,8 @@ pub const DiagnosticCode = enum(u32) {
     placement,
     /// A limit of spec §13.1 that one file exceeds.
     limit,
+    /// A range whose lower number doesn't stand first (spec §4.5.8).
+    range,
 };
 
 /// A problem the unit found, in the file at `position`, or in the whole file when `position`
@@ -168,6 +170,8 @@ pub const Declaration = extern struct {
     position: PositionIndex,
     /// A parameter's `ParameterWord`, kept as a word as `kind` is; else 0.
     parameter_word: u32 = 0,
+    /// The whole numbers an `int` parameter takes; else any.
+    range: core.WholeRange = .any,
 
     pub fn word_of(declaration: Declaration) ParameterWord {
         const word = std.enums.fromInt(ParameterWord, declaration.parameter_word);
@@ -484,17 +488,21 @@ pub const Builder = struct {
         return .from_int(builder.declarations_count - 1);
     }
 
-    /// Gives the parameter just declared, `declaration`, the type its word names.
+    /// Gives the parameter just declared, `declaration`, the type its word names, and the
+    /// `range` of an `int`.
     pub fn set_parameter_word(
         builder: *Builder,
         declaration: DeclarationIndex,
         word: ParameterWord,
+        range: core.WholeRange,
     ) void {
         assert(declaration.to_int() + 1 == builder.declarations_count);
         assert(word != .none);
+        assert(word == .int or range.is_any());
         const parameter = &builder.buffers.declarations[declaration.to_int()];
         assert(parameter.kind_of() == .parameter and parameter.word_of() == .none);
         parameter.parameter_word = @backingInt(word);
+        parameter.range = range;
     }
 
     /// Adds the next name of the next reference's path (`add_reference`).

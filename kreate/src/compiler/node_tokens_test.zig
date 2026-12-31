@@ -57,6 +57,10 @@ test "declarations, from their first word to their last" {
 }
 
 test "routines and their headers" {
+    try expect_spans("extern routine r(b: int(-1, 9), a)\nvar b = 1", &.{
+        .{ .routine, "extern routine r(b: int(-1, 9), a)" },
+        .{ .parameter, "b: int(-1, 9)" },
+    });
     try expect_spans("extern routine r(a: int) @wait\nvar b = 1", &.{
         .{ .routine, "extern routine r(a: int) @wait" },
     });

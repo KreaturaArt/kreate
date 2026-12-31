@@ -209,6 +209,29 @@ test "a key that only the run knows leads to what every entry, element or field 
         "story.krt:1:46: note: did you mean 'name'?\n");
 }
 
+test "§4.5.8: a literal passed to a parameter with a range is in it" {
+    try expect_diagnostics(&data_entries(
+        \\var hp = 5
+        \\function part(n: int(1, 999)) = n
+        \\extern routine lose_hp(amount: int(1, 999))
+        \\function known = part(1) + part(999) + part(hp) + part(0 - 1)
+        \\function under = part(0) + part(-25)
+        \\area a
+        \\    cue c
+        \\        lose_hp(1000)
+        \\        | {part(70000)}
+        \\    end cue
+        \\end area
+        \\
+    ),
+        \\story.krt:5:18: the value for 'n' is 0, not from 1 to 999
+        \\story.krt:5:28: the value for 'n' is -25, not from 1 to 999
+        \\story.krt:9:12: the value for 'n' is 70000, not from 1 to 999
+        \\story.krt:8:9: the value for 'amount' is 1000, not from 1 to 999
+        \\
+    );
+}
+
 test "a value passed to a parameter typed int, float, bool or text is of that type" {
     try expect_diagnostics(&data_entries(
         \\function whole(n: int) = n

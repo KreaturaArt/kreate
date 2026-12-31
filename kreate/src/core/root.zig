@@ -14,6 +14,7 @@ pub const builtins = @import("builtins.zig");
 pub const languages = @import("languages.zig");
 pub const Language = languages.Language;
 pub const nearest = @import("nearest.zig");
+pub const WholeRange = @import("whole_range.zig").WholeRange;
 
 /// The opposite of an assert, as TigerBeetle and zirp write it: says that `condition` can be
 /// true and can be false, so a reader (or a fuzzer) knows both cases happen.
@@ -27,6 +28,7 @@ test {
     _ = source_place;
     _ = @import("bounded_stack.zig");
     _ = @import("index.zig");
+    _ = @import("whole_range.zig");
     _ = code;
     _ = builtins;
     _ = nearest;
