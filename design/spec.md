@@ -9,8 +9,8 @@ written order, and most of cards.md's rules hold unchanged. [goals.md](../goals.
 authoritative: where the two disagree, goals.md wins and this document is wrong. The syntax is
 checked by [tree-sitter-kreate](../tree-sitter-kreate/README.md), which parses every sample and
 every ```` ```krt ```` block of this document, and [kreate](../kreate/README.md) implements what
-is built so far; the Godot plugin (§12) isn't. Details settled while writing this spec are listed in
-[§20](#20-decided-while-writing-the-spec).
+is built so far, and [godot-kreate](../godot-kreate/README.md) the Godot plugin (§12). Details
+settled while writing this spec are listed in [§20](#20-decided-while-writing-the-spec).
 
 Normative wording: **must** and **error** are requirements on scripts and implementations.
 **Note** marks a rationale or a consequence. Rule numbers (§8.4.2) are stable for citation.
@@ -770,7 +770,7 @@ an item reads its own entry (rule 2).
 Some files at the root of a story folder, or beside a single-file story, are read by kreate's
 tools and by the host, never by scripts. Each is optional. As every Ziggy file, each has its
 schema beside it (`cast.ziggy-schema` beside `cast.ziggy`), and that schema is the ground
-truth: stock `ziggy check` and Ziggy's language server find it there. `kreate init` writes it
+truth: stock `ziggy check` and the language server (§11.5) find it there. `kreate init` writes it
 from kreate's template in [design/schemas/](schemas/).
 
 | File | Holds | Template |
@@ -2784,7 +2784,7 @@ standard error. It knows a story as the linker knows it and reports what `kreate
 reports (§11.4.1), so a story is checked without it too.
 
 1. **Files.** It serves `.krt`, `.kreate`, `.ziggy` and `.ziggy-schema` files, so an editor runs
-   one server per story. What is Ziggy's own it asks Ziggy's server (rule 6).
+   one server per story and none of Ziggy's beside it (rule 6).
 2. **Stories.** A file belongs to the story of the nearest folder above it that holds a
    `story.krt`, at most 8 folders up; a script without one is a single-file story (§3.1), and so
    are the Ziggy files beside it. Several stories may be open at once (§13.1): one more closes
@@ -2801,13 +2801,18 @@ reports (§11.4.1), so a story is checked without it too.
    (§3.6.3), of text templates (§3.6.11) and of the tool files (§3.7), and the information list
    (§12.5.2) as information. One with a second place, such as the declaration a name should be,
    names it.
-6. **Ziggy.** Requests that need no story go to Ziggy's own server, `ziggy lsp`, which kreate's
-   runs for the editor, one for all stories: formatting, a schema's fields, and the errors of
-   Ziggy's syntax and of a document against its schema. Both servers' answers come as one, with no
-   error twice: where an error of kreate's starts, one of Ziggy's on the same line is left out. It
-   is asked for a hover or a definition where kreate has none. Without `ziggy` on the PATH the
-   server says so once and goes on with its own. When `ziggy lsp` ends it is started again, at most
-   twice for each change of a Ziggy file.
+6. **Ziggy.** The server does what is Ziggy's own too, for any Ziggy file, in a story or not:
+   formatting, the errors of Ziggy's syntax and of a document against its schema, and a schema's
+   fields and cases as completions, hovers and definitions. Ziggy's own module does the first
+   two. It is built in at a pinned version, 0.3.0, so nothing depends on a `ziggy` on the PATH.
+   Its errors and kreate's come as one list with no error twice: where an error of kreate's
+   starts, one of Ziggy's on the same line is left out.
+
+   A document's schema is found as Ziggy's server finds it: `X.ziggy-schema` or `.X.ziggy-schema`
+   beside `X.ziggy`, else a `.ziggy-schema` in its folder or one above it, at most 8 folders up.
+   An open schema counts as it is in the editor, and a change of it checks its open documents
+   again. What Ziggy's module can't take gets one error in its place: a zero byte, in a
+   document a `\r` that ends no line, and in a schema a doc comment on nothing.
 7. **Requests.**
 
    | Request | Where | Gives |
@@ -2821,8 +2826,8 @@ reports (§11.4.1), so a story is checked without it too.
    | | a type in a schema, or a template marker's NAME | the struct with its fields, or the union with its cases, and its docs |
    | | any other key of a map | the type and the data of its entry |
    | formatting | a script | the layout of §2.7, as `kreate fmt` writes it; nothing for one with a syntax error |
-   | | a document or schema | as `ziggy fmt` writes it (rule 6) |
-   | completion | a document | its schema's fields and cases, from Ziggy's server (rule 6) |
+   | | a document or schema | as `ziggy fmt` writes it (rule 6); nothing for one with a syntax error |
+   | completion | a document | its schema's fields that aren't there yet, each with its docs; where a value may stand, a union's cases and what else its type takes, such as `true` |
    | | a script | the keywords that may stand there (§15), and the names seen from there (§3.4) that fit its form (§3.3) or lead to one that does, as a folder does |
    | | a path in a script, after `.` | the names that may stand there; an item's and data's fields |
    | | a script, after `@` | the built-ins that may stand there |
@@ -2844,8 +2849,8 @@ reports (§11.4.1), so a story is checked without it too.
    there or elsewhere has it too. It offers at most 256 names (§13.1): of more, those that match
    what is typed. What a name means comes with the one that the editor shows.
 
-   In a document, kreate answers where a marker says what stands there, and Ziggy's server
-   everywhere else. As in a script, what is typed doesn't have to parse.
+   In a document, a marker says what may stand there, and the schema where there is none. As in
+   a script, what is typed doesn't have to parse.
 
    A literal key of `@field` is a name like a step of a path, where the link knows what it
    steps into (§3.6.2). A path made at run time, `@field(grammar, kind)`, names nothing that can
@@ -2876,7 +2881,19 @@ reports (§11.4.1), so a story is checked without it too.
    share for the messages and for reading a file. Memory that isn't used costs nothing. A story
    that needs more isn't linked: the server says so once, and its files still get their syntax
    errors. `--story-memory MIB` gives the stories more, or less. A message that is too long is
-   refused, and the server goes on. `ziggy lsp` has its own memory.
+   refused, and the server goes on. Ziggy's module works in a share of its own: a file that needs
+   more loses only what is Ziggy's.
+10. **As WebAssembly.** The server is also built for `wasm32-wasi`, for editors that run it in
+    their own process, as the VS Code extension does. It is the same server, but for what such a
+    host doesn't have:
+    - It has no clock to wait by, so the client says when no change has come for 150 ms (rule 4),
+      with the notification `kreate/quiet`. The server asks for it in its answer to `initialize`,
+      as the experimental capability `kreate.quiet`. From a client that never sends it, the story
+      is linked at the next request that needs it.
+    - It doesn't watch the disk: the client says which files changed there
+      (`workspace/didChangeWatchedFiles`), which any client may do.
+    - It sees the folders that are open in the editor and nothing outside them.
+    - It has less memory to reserve (rule 9), so it holds fewer stories, or smaller ones.
 
 ---
 
@@ -4142,6 +4159,14 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     or in a story line (§10.1.6.4, §10.1.10). A card's text that doesn't say its damage misleads
     the player in one language alone, and a game that checks its own texts for that sees only the
     source's. A name may have become a pronoun, so dropping one stays a note.
+80. Decided on 2026-12-31 by the maintainer: kreate has a VS Code extension, published as Ziggy's
+    is, with the language server in it as WebAssembly, one package for every platform (§11.5.10).
+    A server under WebAssembly can't run another program, so Ziggy's module is linked into
+    kreate's (§11.5.6), which changes decision 65: no `ziggy lsp` runs as a child process any
+    more, in any editor. Ziggy's completions, hovers and definitions are part of its command and
+    not of its module, so kreate has its own.
+    Where nothing was said: the module is a dependency of kreate's own build only, as xmlread is,
+    and a game's build doesn't fetch it.
 
 ---
 
