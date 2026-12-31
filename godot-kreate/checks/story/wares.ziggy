@@ -1,0 +1,5 @@
+.rope = .{
+    .name = "Rope",
+    .plural = ["coil of rope", "coils of rope"],
+    .price = 4,
+},

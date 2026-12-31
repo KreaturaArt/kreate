@@ -6,6 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const godot = @import("godot");
 const kreate = @import("kreate");
+const actors = @import("actors.zig");
 const events = @import("events.zig");
 const settings = @import("settings.zig");
 const variants = @import("variants.zig");
@@ -135,7 +136,8 @@ fn send(director: *KreateDirector, kind: kreate.events.Kind, node: *Node, place:
     if (actor.barked_ms) |barked_ms| {
         if (now_ms - barked_ms < director.rules.bark_cooldown_ms) return;
     }
-    const sent = events.send(director, kind, .{ .node = node, .actor = place }, .{});
+    const found: actors.Found = .{ .node = node, .actor = place };
+    const sent = events.send(director, .of(kind, found, null, false));
     if (sent == .BARKED) director.actors.list[place].barked_ms = now_ms;
 }
 
@@ -167,5 +169,5 @@ fn clicked(director: *KreateDirector, event: ?*InputEvent, node: ?*Node) void {
     if (button.getButtonIndex() != .mouse_button_left or !button.isPressed()) return;
     const found = director.actors.at_or_above(node orelse return) orelse return;
     if (director.story_for("talk") == null) return;
-    _ = events.send(director, .talk, found, .{});
+    _ = events.send(director, .of(.talk, found, null, false));
 }

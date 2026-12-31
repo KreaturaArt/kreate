@@ -26,6 +26,18 @@ story, the group `Wren` in the scene). `Kreate.talk(node)`, `Kreate.use(node, &"
 `Kreate.happen(&"fireworks")` send the story its events; an `Area2D` or `Area3D` in the group
 `kreate_near` below a character's node sends `near` when a body of the group `player` enters it.
 
+`Kreate.get_value("coins")` and `Kreate.set_value("coins", 3)` read and set the story's variables by
+the paths a script uses. An item is a `StringName`, `&"herring"`, a set an array of them. The game
+does the story's extern functions and routines:
+
+```gdscript
+Kreate.bind_function("health", func() -> int: return player.health)
+Kreate.bind_routine("fight")  # extern routine fight(foe: text) @wait
+Kreate.host_call.connect(func(routine: String, arguments: Array, waits: bool) -> void:
+    await arena.fight(arguments[0])
+    Kreate.resume())
+```
+
 | Project setting | Unset | |
 |---|---|---|
 | `kreate/story` | `res://story` | the folder that holds the story |

@@ -2872,11 +2872,12 @@ the scene still holds only groups.
 
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
 `talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
-`would_play`, `pick`, `resume`, `get_value`, `plural_of`, `render` (§11.1.11, slots as a
-`Dictionary`), `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `save_state`,
+`would_play`, `pick`, `resume`, `stop`, `is_running`, `get_value`, `get_items`, `plural_of`,
+`render` (§11.1.11, slots as a `Dictionary`), `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `save_state`,
 `load_state`, and
 binds extern routines with `bind_routine(path)` and extern functions with
-`bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
+`bind_function(path, callable)`, until `unbind(path)`; a bound routine's uses arrive as
+`host_call`. It
 emits the signals `run_started`, `line`, `bark`, `options`,
 `host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with
 `waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The level is
@@ -2892,6 +2893,17 @@ menus; a game may use its own.
    them, whatever a handler calls. A call acts at once and gives its true answer; the signals it
    brings about come after those that wait. `pick` does nothing until the menu's `options` was
    sent, and the story plays its next step only once every signal was heard.
+3. **Values.** A number, a truth and a text are Godot's own. An item is a `StringName`,
+   `&"herring"`, and never a `String`, which is a text. A set is an `Array[StringName]`, but a set
+   of one item reads as that item, as in a script; `get_items` gives an array of any set. Types
+   are as strict as a script's (§6.3): `2` is no decimal. A struct, a map or a list of a data file
+   isn't read whole, only the values in it, by their paths.
+4. **Bound functions and routines.** A bound function's callable may read the story and change
+   nothing. Where it returns `null`, or its object is gone, the function has its fallback. The
+   `host_call` of a routine that doesn't wait comes in the middle of a step, after the lines before
+   it, so the next line reads what the handler sets; an event it sends, and `stop`, wait for the
+   end of the step, and the event's answer is `QUEUED`. The `host_call` of a waiting routine comes
+   after the step, so its handler may call `resume` at once.
 
 ### 12.5 The editor
 

@@ -13,14 +13,17 @@ const Allocator = std.mem.Allocator;
 const godot = @import("godot");
 const kreate = @import("kreate");
 const actors_module = @import("actors.zig");
+const bindings_module = @import("bindings.zig");
 const events = @import("events.zig");
 const members = @import("members.zig");
 const reports = @import("reports.zig");
 const settings_module = @import("settings.zig");
+const state_calls = @import("state_calls.zig");
 const variants = @import("variants.zig");
 const zones = @import("zones.zig");
 const Announcement = @import("announcements.zig").Announcement;
 const Actors = actors_module.Actors;
+const announcements_max = @import("announcements.zig").announcements_max;
 const Announcements = @import("announcements.zig").Announcements;
 const KreateLine = @import("kreate_line.zig").KreateLine;
 const KreateOption = @import("kreate_option.zig").KreateOption;
@@ -59,6 +62,16 @@ pub const KreateDirector = struct {
     rules: zones.Rules,
     /// The scene whose level the story was told of.
     scene_id: ?u64 = null,
+    bindings: bindings_module.Bindings = .{},
+    /// A bound function works out its value: it may read the story, not change it.
+    asking: bool = false,
+    /// The lines of the step that plays that the game was or will be told of.
+    lines_told: u32 = 0,
+    /// What a handler of `host_call` asked for that waits for the step's end.
+    kept: events.Kept = .{},
+    stop_kept: bool = false,
+    /// What a value that is read holds: apart from `words`, as a bound function may read.
+    read_words: [heap_words]u64 = undefined,
     /// What a call's settings hold: used within one call and empty between them.
     words: [heap_words]u64 = undefined,
 
@@ -81,6 +94,7 @@ pub const KreateDirector = struct {
         members.add_method(class, KreateDirector, "stop", .{});
         members.add_method(class, KreateDirector, "is_running", .{});
         register_events(class);
+        register_values(class);
         const Area = struct { area: String };
         const Line = struct { line: *KreateLine };
         const Menu = struct { options: Array };
@@ -91,7 +105,36 @@ pub const KreateDirector = struct {
         members.add_signal(class, KreateDirector, "run_finished", Area, "");
         const Unanswered = struct { event: StringName, actor: ?*Node, item: StringName };
         members.add_signal(class, KreateDirector, "unanswered", Unanswered, "");
+        const HostCall = struct { routine: String, arguments: Array, waits: bool };
+        members.add_signal(class, KreateDirector, "host_call", HostCall, "");
     }
+
+    fn register_values(class: anytype) void {
+        members.add_method(class, KreateDirector, "get_value", .{ .names = &.{"path"} });
+        members.add_method(class, KreateDirector, "get_items", .{
+            .names = &.{"path"},
+            .elements = "StringName",
+        });
+        members.add_method(class, KreateDirector, "set_value", .{
+            .names = &.{ "path", "value" },
+        });
+        members.add_method(class, KreateDirector, "plural_of", .{
+            .names = &.{ "number", "path" },
+        });
+        members.add_method(class, KreateDirector, "bind_function", .{
+            .names = &.{ "path", "callable" },
+        });
+        members.add_method(class, KreateDirector, "bind_routine", .{ .names = &.{"path"} });
+        members.add_method(class, KreateDirector, "unbind", .{ .names = &.{"path"} });
+    }
+
+    pub const get_value = state_calls.get_value;
+    pub const get_items = state_calls.get_items;
+    pub const set_value = state_calls.set_value;
+    pub const plural_of = state_calls.plural_of;
+    pub const bind_function = bindings_module.bind_function;
+    pub const bind_routine = bindings_module.bind_routine;
+    pub const unbind = bindings_module.unbind;
 
     fn register_events(class: anytype) void {
         class.addEnum(events.Sent);
@@ -157,6 +200,8 @@ pub const KreateDirector = struct {
     pub fn destroy(director: *KreateDirector, allocator: *Allocator) void {
         director.announcements.clear();
         director.actors.deinit(director.allocator);
+        director.bindings.deinit(director.allocator);
+        director.kept.clear(director.allocator);
         director.rules.deinit();
         if (director.playing) |*playing| playing.deinit();
         director.base.destroy();
@@ -183,7 +228,8 @@ pub const KreateDirector = struct {
         var errors: std.Io.Writer = .fixed(&buffer);
         director.playing = @as(PlayingStory, undefined);
         const playing = &director.playing.?;
-        playing.init(director.allocator, folder, .unbound, &errors) catch |failure| {
+        const host = bindings_module.host_of(director);
+        playing.init(director.allocator, folder, host, &errors) catch |failure| {
             director.playing = null;
             switch (failure) {
                 error.NotLinked => reports.failed("the story in {s} has errors:\n{s}", .{
@@ -197,7 +243,9 @@ pub const KreateDirector = struct {
             }
             return;
         };
-        director.actors = Actors.init(director.allocator, playing.story.linked) catch
+        const linked = playing.story.linked;
+        director.actors = Actors.init(director.allocator, linked) catch @panic("out of memory");
+        director.bindings = bindings_module.Bindings.init(director.allocator, linked) catch
             @panic("out of memory");
     }
 
@@ -250,6 +298,11 @@ pub const KreateDirector = struct {
     // lint: allow recursion: it calls the story's.
     pub fn would_play(director: *KreateDirector, area: String, settings: Dictionary) bool {
         const story = director.story_for("would_play") orelse return false;
+        if (story.run.stepping) {
+            reports.failed("would_play: not from a handler of host_call, as a step of the " ++
+                "story plays", .{});
+            return false;
+        }
         var heap: Heap = .{ .words = &director.words };
         var read: [settings_max]kreate.run.Setting = undefined;
         const visit = director.visit_of("would_play", area, settings, &heap, &read) orelse
@@ -295,6 +348,10 @@ pub const KreateDirector = struct {
     pub fn stop(director: *KreateDirector) void {
         const story = director.story_for("stop") orelse return;
         if (story.idle()) return;
+        if (story.run.stepping) {
+            director.stop_kept = true;
+            return;
+        }
         const area = director.current_area();
         story.stop() catch |failure| return director.report("stop", failure);
         director.forget_menu();
@@ -340,20 +397,37 @@ pub const KreateDirector = struct {
     fn play_step(director: *KreateDirector) void {
         const story = &director.playing.?.story;
         const area = director.current_area();
+        director.lines_told = 0;
+        director.stop_kept = false;
         const played = story.step() catch |failure| {
             // What it printed before the error was said.
-            director.announce_lines(&story.run.output, false);
+            director.announce_said();
             director.report("the story", failure);
             director.forget_menu();
             director.announce_end(area);
-            return;
+            return events.send_kept(director);
         };
-        director.announce_lines(&story.run.output, false);
+        director.announce_said();
         switch (played.end) {
             .menu => director.announce_menu(),
-            .waiting => {},
+            .waiting => bindings_module.announce_waiting(director),
             .finished, .ran_out => director.announce_end(played.area),
         }
+        const goes_on = played.end == .menu or played.end == .waiting;
+        if (director.stop_kept and goes_on) director.stop();
+        events.send_kept(director);
+    }
+
+    /// Sends what waits while a step plays: the lines before a `host_call`, and the call.
+    pub fn send_waiting(director: *KreateDirector) void {
+        assert(director.sending and director.playing.?.story.run.stepping);
+        for (0..announcements_max + 1) |_| {
+            var next = director.announcements.take() orelse return;
+            defer next.deinit();
+            director.send(&next);
+        }
+        // No call from a handler adds to them before the step is over.
+        unreachable;
     }
 
     /// Two handlers that answer each other never end: the run does.
@@ -365,7 +439,7 @@ pub const KreateDirector = struct {
         story.stop() catch unreachable;
         reports.failed("{d} signals from one call: the handlers of a signal bring it about " ++
             "again. The run was stopped", .{signals_per_call_max});
-        var finished: Announcement = .{ .run_finished = area_name(story, area) };
+        var finished: Announcement = .{ .run_finished = director.path_of(.{ .area = area }) };
         defer finished.deinit();
         director.send(&finished);
     }
@@ -385,21 +459,35 @@ pub const KreateDirector = struct {
     pub fn announce_start(director: *KreateDirector) void {
         const story = &director.playing.?.story;
         assert(!story.idle());
-        director.announce(.{ .run_started = area_name(story, director.current_area()) });
+        const area = director.path_of(.{ .area = director.current_area() });
+        director.announce(.{ .run_started = area });
     }
 
     /// A run in the area `area` has ended; an event that waited for that may have barked, or
     /// started the next one (spec §8.7.5).
     fn announce_end(director: *KreateDirector, area: u32) void {
         const story = &director.playing.?.story;
-        director.announce(.{ .run_finished = area_name(story, area) });
-        director.announce_lines(&story.run.bark, true);
+        director.announce(.{ .run_finished = director.path_of(.{ .area = area }) });
+        director.announce_lines(&story.run.bark, 0, true);
         if (!story.idle()) director.announce_start();
     }
 
-    pub fn announce_lines(director: *KreateDirector, output: *const Output, barks: bool) void {
+    /// Tells of the lines that the step has printed since the last time.
+    pub fn announce_said(director: *KreateDirector) void {
+        const output = &director.playing.?.story.run.output;
+        assert(director.lines_told <= output.lines_count);
+        director.announce_lines(output, director.lines_told, false);
+        director.lines_told = output.lines_count;
+    }
+
+    pub fn announce_lines(
+        director: *KreateDirector,
+        output: *const Output,
+        first: u32,
+        barks: bool,
+    ) void {
         const story = &director.playing.?.story;
-        for (0..output.lines_count) |place| {
+        for (first..output.lines_count) |place| {
             const index: u32 = @intCast(place);
             const speaker_id = director.speaker_of(&output.lines[index]);
             const line: *KreateLine = .of(&director.allocator, story, output, index, speaker_id);
@@ -467,6 +555,16 @@ pub const KreateDirector = struct {
                 const signal: StringName = .fromComptimeLatin1("unanswered");
                 _ = Object.upcast(director.base).emitRaw(signal, .{ name, node, item });
             },
+            .host_call => |call| {
+                const routine: Variant = .init(String, call.routine);
+                defer routine.deinit();
+                const arguments: Variant = .init(Array, call.arguments);
+                defer arguments.deinit();
+                const waits: Variant = .init(bool, call.waits);
+                const signal: StringName = .fromComptimeLatin1("host_call");
+                const base = Object.upcast(director.base);
+                _ = base.emitRaw(signal, .{ routine, arguments, waits });
+            },
             .run_finished => |area| director.emit("run_finished", .init(String, area)),
         }
     }
@@ -480,12 +578,20 @@ pub const KreateDirector = struct {
 
     // Reading what a call gives.
 
-    /// The story that `call` is about, told of the scene that is loaded now.
+    /// The story that `call` is about, told of the scene that is loaded now. Null for a call
+    /// from a bound function, which may change nothing.
     pub fn story_for(director: *KreateDirector, call: []const u8) ?*kreate.Story {
-        if (director.playing) |*playing| {
-            director.look_at_scene();
-            return &playing.story;
+        if (director.asking) {
+            reports.failed("{s}: not from a bound function, which may only read", .{call});
+            return null;
         }
+        const story = director.story_to_read(call) orelse return null;
+        director.look_at_scene();
+        return story;
+    }
+
+    pub fn story_to_read(director: *KreateDirector, call: []const u8) ?*kreate.Story {
+        if (director.playing) |*playing| return &playing.story;
         reports.failed("{s}: no story is loaded", .{call});
         return null;
     }
@@ -565,6 +671,16 @@ pub const KreateDirector = struct {
         return .{ .variable = variable, .value = read };
     }
 
+    /// The path of an area or a routine of the story; empty for an area's record of none.
+    pub fn path_of(director: *const KreateDirector, place: kreate.run.Place) String {
+        if (place == .area and place.area == kreate.state.none) return .init();
+        var buffer: [variants.text_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        // A path fits: an area's is a key of a save too.
+        director.playing.?.story.write_place(place, &writer) catch unreachable;
+        return variants.string_of(writer.buffered());
+    }
+
     /// A call the story refused, or an error it met while it played, and where.
     pub fn report(director: *KreateDirector, call: []const u8, failure: anyerror) void {
         const story = &director.playing.?.story;
@@ -582,16 +698,6 @@ pub const KreateDirector = struct {
         });
     }
 };
-
-/// The path of the area of record `area`; empty for none.
-fn area_name(story: *const kreate.Story, area: u32) String {
-    if (area == kreate.state.none) return .init();
-    var buffer: [variants.text_bytes_max]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
-    // An area's path fits: it is a key of a save too.
-    story.write_place(.{ .area = area }, &writer) catch unreachable;
-    return variants.string_of(writer.buffered());
-}
 
 /// What tells the menu that waits from another: its options, their titles and which are greyed.
 fn menu_hash(story: *const kreate.Story) u64 {

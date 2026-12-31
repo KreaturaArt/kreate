@@ -16,6 +16,7 @@ const StringName = godot.builtin.StringName;
 
 /// The settings of an event, at most (spec §8.7.7).
 const settings_max = 16;
+const kept_max = 16;
 
 /// What sending an event did (spec §8.7.6), as GDScript names it: `KreateDirector.STARTED`.
 pub const Sent = enum(i32) {
@@ -49,15 +50,64 @@ pub const Sent = enum(i32) {
     }
 };
 
-/// What goes with an event beside its actor.
+/// An event, and what goes with it.
 pub const Call = struct {
+    kind: kreate.events.Kind,
+    /// The actor it is about, by its place in the director's list, and its node.
+    actor: ?u32 = null,
+    node_id: ?u64 = null,
     item: ?[]const u8 = null,
     settings: []const kreate.events.EventSetting = &.{},
-    heap: *const Heap = &.{ .words = &.{} },
+    heap: Heap = .{ .words = &.{} },
     /// The node that speaks its own lines of what the event starts (spec §12.2.4); the actor's
-    /// for null.
-    sender: ?*Node = null,
+    /// unless the game names another.
+    sender_id: ?u64 = null,
     drop_if_busy: bool = false,
+
+    pub fn of(
+        kind: kreate.events.Kind,
+        found: ?actors.Found,
+        sender: ?*Node,
+        drop_if_busy: bool,
+    ) Call {
+        assert((found != null) == kreate.events.Event.takes_actor(kind));
+        const node_id = if (found) |actor| actor.node.getInstanceId() else null;
+        return .{
+            .kind = kind,
+            .actor = if (found) |actor| actor.actor else null,
+            .node_id = node_id,
+            .sender_id = if (sender) |node| node.getInstanceId() else node_id,
+            .drop_if_busy = drop_if_busy,
+        };
+    }
+};
+
+/// The events that came while a step played, from a handler of `host_call`: the story takes them
+/// once the step is over. As many as the story's own queue holds.
+pub const Kept = struct {
+    list: [kept_max]Call = undefined,
+    settings: [kept_max][settings_max]kreate.events.EventSetting = undefined,
+    count: u32 = 0,
+
+    /// Keeps `call`, its settings and their words as copies.
+    fn add(kept: *Kept, allocator: std.mem.Allocator, call: Call) Sent {
+        if (call.drop_if_busy) return .DROPPED;
+        if (kept.count == kept_max) return .BUSY;
+        const settings = kept.settings[kept.count][0..call.settings.len];
+        @memcpy(settings, call.settings);
+        const words = allocator.dupe(u64, call.heap.words[0..call.heap.top]) catch
+            @panic("out of memory");
+        kept.list[kept.count] = call;
+        kept.list[kept.count].settings = settings;
+        kept.list[kept.count].heap = .{ .words = words, .top = @intCast(words.len) };
+        kept.count += 1;
+        return .QUEUED;
+    }
+
+    pub fn clear(kept: *Kept, allocator: std.mem.Allocator) void {
+        for (kept.list[0..kept.count]) |*call| allocator.free(call.heap.words);
+        kept.count = 0;
+    }
 };
 
 // The calls of a game.
@@ -74,7 +124,7 @@ pub fn talk(
     const found = director.actors.at_or_above(node orelse return .UNKNOWN) orelse return .UNKNOWN;
     var given: Given = .{};
     if (!given.read(director, "talk", settings)) return .UNKNOWN;
-    return send(director, .talk, found, given.call(null, sender, drop_if_busy));
+    return send(director, given.with(.of(.talk, found, sender, drop_if_busy)));
 }
 
 /// The player uses `item` on `node`, an actor's or below one.
@@ -91,7 +141,9 @@ pub fn use(
     const name = director.item_of("use", item) orelse return .UNKNOWN;
     var given: Given = .{};
     if (!given.read(director, "use", settings)) return .UNKNOWN;
-    return send(director, .use, found, given.call(name, sender, drop_if_busy));
+    var call: Call = .of(.use, found, sender, drop_if_busy);
+    call.item = name;
+    return send(director, given.with(call));
 }
 
 /// Something of the story's own happens: `item`.
@@ -106,47 +158,54 @@ pub fn happen(
     const name = director.item_of("happen", item) orelse return .UNKNOWN;
     var given: Given = .{};
     if (!given.read(director, "happen", settings)) return .UNKNOWN;
-    return send(director, .happen, null, given.call(name, sender, drop_if_busy));
+    var call: Call = .of(.happen, null, sender, drop_if_busy);
+    call.item = name;
+    return send(director, given.with(call));
 }
 
-/// Sends the event of `kind` about the actor `found`, and what the story says to it.
+/// Sends the event `call`, and what the story says to it.
 // lint: allow recursion: it calls the story's.
-pub fn send(
-    director: *KreateDirector,
-    kind: kreate.events.Kind,
-    found: ?actors.Found,
-    call: Call,
-) Sent {
-    assert((found != null) == kreate.events.Event.takes_actor(kind));
+pub fn send(director: *KreateDirector, call: Call) Sent {
     const story = &director.playing.?.story;
-    const speaker = call.sender orelse if (found) |actor| actor.node else null;
-    const handle = if (found) |actor| director.actors.list[actor.actor].handle else null;
-    const sent = story.send(kind, handle, call.item, .{
+    if (story.run.stepping) return director.kept.add(director.allocator, call);
+    const handle = if (call.actor) |actor| director.actors.list[actor].handle else null;
+    const sent = story.send(call.kind, handle, call.item, .{
         .settings = call.settings,
-        .heap = call.heap,
+        .heap = &call.heap,
         .drop_if_busy = call.drop_if_busy,
-        .sender = if (speaker) |node| node.getInstanceId() else null,
+        .sender = call.sender_id,
     }) catch |failure| {
-        director.report(@tagName(kind), failure);
+        director.report(@tagName(call.kind), failure);
         return .UNKNOWN;
     };
     switch (sent) {
         .started => director.announce_start(),
         .barked => {
-            director.announce_lines(&story.run.bark, true);
+            director.announce_lines(&story.run.bark, 0, true);
             director.refresh_menu();
         },
         .unanswered => director.announce(.{ .unanswered = .{
-            .event = kind,
-            .node_id = if (found) |actor| actor.node.getInstanceId() else null,
+            .event = call.kind,
+            .node_id = call.node_id,
             .item = if (call.item) |name| .fromUtf8(name) else .init(),
         } }),
         .unknown => reports.failed("{t}: not every area that answers has the variables that " ++
-            "the settings set, of their types", .{kind}),
+            "the settings set, of their types", .{call.kind}),
         .queued, .dropped, .busy => {},
     }
     director.go_on();
     return .of(sent);
+}
+
+/// Sends the events that the step just over kept waiting, in their order.
+pub fn send_kept(director: *KreateDirector) void {
+    assert(director.sending and !director.playing.?.story.run.stepping);
+    const kept = &director.kept;
+    for (kept.list[0..kept.count]) |call| {
+        if (send(director, call) != .BUSY) continue;
+        reports.failed("{t}: too many events wait: it was dropped", .{call.kind});
+    }
+    kept.clear(director.allocator);
 }
 
 /// The settings that a call gave, read.
@@ -198,13 +257,10 @@ const Given = struct {
         return true;
     }
 
-    fn call(given: *const Given, item: ?[]const u8, sender: ?*Node, drop_if_busy: bool) Call {
-        return .{
-            .item = item,
-            .settings = given.settings[0..given.count],
-            .heap = &given.heap,
-            .sender = sender,
-            .drop_if_busy = drop_if_busy,
-        };
+    fn with(given: *const Given, call: Call) Call {
+        var whole = call;
+        whole.settings = given.settings[0..given.count];
+        whole.heap = given.heap;
+        return whole;
     }
 };

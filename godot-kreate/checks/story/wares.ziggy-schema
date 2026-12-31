@@ -1,0 +1,14 @@
+$ = Wares
+
+/// What the stall sells.
+struct Wares {
+    rope: Ware,
+
+    struct Ware {
+        /// kreate: text
+        name: bytes,
+        /// kreate: plural
+        plural: []bytes,
+        price: int,
+    }
+}

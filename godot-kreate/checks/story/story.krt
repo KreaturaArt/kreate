@@ -99,3 +99,25 @@ area rain
         | It rained.
     end cue
 end area
+
+extern function health = 10
+extern function luck(of: .Goods, by: int) = 0.5
+extern routine give(what: .Goods, count: int)
+    | Nothing changes hands.
+end routine
+extern routine fight(foe: text) @wait
+    | They let it be.
+end routine
+
+area bargain
+    cue deal again
+        | You have {health} left, and {coins} coins.
+        give(.roll, 2)
+        | Now {coins} coins.
+        if luck(.herring, 3) > 0.7: | Lucky.
+        fight("a brute")
+        | It is over.
+        do leave again ? Leave
+            finish
+    end cue
+end area

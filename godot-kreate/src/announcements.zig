@@ -25,6 +25,8 @@ pub const Announcement = union(enum) {
     run_finished: String,
     /// The actor's node, if the event is about one, and the item, empty for none.
     unanswered: struct { event: kreate.events.Kind, node_id: ?u64, item: StringName },
+    /// A use of a bound extern routine, by its path.
+    host_call: struct { routine: String, arguments: Array, waits: bool },
 
     // lint: allow recursion: it calls the text's and the array's.
     pub fn deinit(announcement: *Announcement) void {
@@ -33,6 +35,10 @@ pub const Announcement = union(enum) {
             .run_started, .run_finished => |*area| area.deinit(),
             .options => |*options| options.list.deinit(),
             .unanswered => |*event| event.item.deinit(),
+            .host_call => |*call| {
+                call.routine.deinit();
+                call.arguments.deinit();
+            },
         }
         announcement.* = undefined;
     }

@@ -46,6 +46,20 @@ pub fn array_of(comptime T: type) Array {
     return array;
 }
 
+/// An empty array of names.
+pub fn array_of_names() Array {
+    var array: Array = .init();
+    const class: StringName = .init();
+    const script: Variant = .nil;
+    godot.raw.arraySetTyped(
+        array.ptr(),
+        @backingInt(Variant.Tag.string_name),
+        class.constPtr(),
+        @ptrCast(&script),
+    );
+    return array;
+}
+
 /// Adds `value` to `array`, which holds it from then on.
 // lint: allow recursion: it calls the array's.
 pub fn append(array: *Array, value: Variant) void {
@@ -114,7 +128,7 @@ pub fn variant_of(story: *const kreate.Story, heap: *const Heap, value: Value) V
 /// The items of `set` as names, in the order of their enums.
 pub fn names_of(story: *const kreate.Story, heap: *const Heap, set: values.Set) Array {
     const enums = &story.starting.enums_table;
-    var names: Array = .init();
+    var names = array_of_names();
     var parts: values.Parts = .of(heap, set);
     // As many parts as the set has words, at most.
     for (0..set.words + 1) |_| {
