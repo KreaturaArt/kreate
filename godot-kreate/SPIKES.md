@@ -10,9 +10,11 @@ and `addSignal`; GDScript creates it, calls it, and hears its signal with the ty
 - **The first start crashes when it ends.** When Godot 4.7.2 finds an extension in its first scan
   of a project (there is no `.godot/extension_list.cfg` yet), it crashes as it quits, with
   `--import` as with `--editor --quit`, if the extension registers a class. An extension without
-  classes doesn't. The scan's results are saved by then, and every later start is fine. The spike
-  project's build writes the list before the first start. A project's own CI needs the same, or
-  a second `--import`.
+  classes doesn't. The scan's results are saved by then, and every later start is fine. The cause
+  is Godot's: it still writes the help of the new classes when it quits
+  ([godot#111645](https://github.com/godotengine/godot/issues/111645), open), so an editor that
+  stays open for some seconds is safe. The spike project's build writes the list before the
+  first start. A project's own CI needs the same, or a second `--import`.
 
 ## M0.2: an import plugin in Zig
 
@@ -41,3 +43,24 @@ Plan A works: `SpikeUnitImporter` is a Zig class at `.level = .editor` that exte
 - **Two more faults of gdzig** at this commit. `ResourceSaver.save` doesn't compile, for the
   default of its flags; the spike calls it by name (`Object.call`). `Array.setTyped` crashes for a
   type that is no class, as it passes no class name; Godot takes an untyped array.
+
+## M0.3: the editor's plugin in Zig
+
+Plan C works: `SpikeEditorPlugin` is a Zig class that extends `EditorPlugin`, and
+`godot.raw.editorAddPlugin` hands it to Godot. There is no `plugin.gd`, no `plugin.cfg`, and nothing
+to enable in the project's settings: the extension's file is all a project needs. (The project's
+`addons/spikes/plugin.gd` only runs the checks.)
+
+- **When.** `editorAddPlugin` is called from the registry's callback for the level `.editor`, which
+  runs after the classes of that level are registered. At the end of the level
+  `editorRemovePlugin` comes first, then the classes go.
+- **What it adds.** Its `_enterTree` ran and added the import plugin of M0.2, an `EditorDock`, and
+  an autoload. `addAutoloadSingleton` writes to `project.godot`, so it is called only where
+  `ProjectSettings` has no such autoload yet.
+- **Off and on.** Unloading the extension in the running editor takes the plugin and its dock away,
+  and loading it again brings both back, without a crash. The editor's scan loads it again by
+  itself for as long as its `.gdextension` file is there. Godot reloads every script on the way, and
+  drops those of their functions that wait in an `await`.
+
+With no switch in the project's settings, a project that has the extension has the plugin. Taking
+it away means deleting the addon, and the autoload's line in `project.godot`.

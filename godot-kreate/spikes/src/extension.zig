@@ -2,6 +2,7 @@
 const godot = @import("godot");
 const Registry = godot.extension.Registry;
 
+const SpikeEditorPlugin = @import("SpikeEditorPlugin.zig");
 const SpikeNode = @import("SpikeNode.zig");
 const SpikeUnit = @import("SpikeUnit.zig");
 const SpikeUnitImporter = @import("SpikeUnitImporter.zig");
@@ -10,6 +11,7 @@ pub fn register(registry: *Registry) void {
     registry.addModule(SpikeNode);
     registry.addModule(SpikeUnit);
     registry.addModule(SpikeUnitImporter);
+    registry.addModule(SpikeEditorPlugin);
 }
 
 pub fn unregister(registry: *Registry) void {

@@ -35,6 +35,7 @@ pub fn build(b: *std.Build) void {
         &.{ "--headless", "--script", "checks/node.gd" },
         // The project's plugin runs these in the editor.
         &.{ "--headless", "--editor", "--", "res://checks/editor_import.gd" },
+        &.{ "--headless", "--editor", "--", "res://checks/editor_plugin.gd" },
     }) |arguments| {
         last = &add_godot(b, last, arguments).step;
     }
