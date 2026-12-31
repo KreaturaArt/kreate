@@ -36,6 +36,11 @@ pub fn Tray(comptime half_bytes: u32) type {
             return tray.found;
         }
 
+        /// Nobody wants what was put there. What fizzy looks at stays.
+        pub fn forget(tray: *Self) void {
+            tray.is_ready = false;
+        }
+
         /// The half to fill, whose contents fizzy doesn't get any more.
         pub fn start(tray: *Self) []align(@alignOf(Row)) u8 {
             tray.is_ready = false;
@@ -121,9 +126,14 @@ test "one half is looked at while the other is filled" {
         tray.finish(.{ .rows = .{ .first = sheet.list().ptr, .len = sheet.count } });
         const found = tray.take().?;
         try testing.expectEqual(null, tray.take());
-        // The next one leaves it alone.
-        var other: Sheet(Row) = .init(tray.start());
-        _ = try other.reserve(1000);
+        // The next one leaves it alone, whether it is wanted or not, and so does the one after.
+        for (0..2) |_| {
+            var other: Sheet(Row) = .init(tray.start());
+            _ = try other.reserve(1000);
+            tray.finish(.empty);
+            tray.forget();
+            try testing.expectEqual(null, tray.take());
+        }
         try testing.expectEqual(number, found.rows.slice().len);
         for (found.rows.slice()) |*row| {
             try testing.expectEqual(number, row.line);

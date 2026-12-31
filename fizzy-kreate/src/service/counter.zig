@@ -14,12 +14,10 @@ const Errand = boundary.Errand;
 const Found = boundary.Found;
 const State = boundary.State;
 
-/// Some 10,000 rows of a line each.
-const rows_bytes_max: u32 = 2 * 1024 * 1024;
 /// All of a story's script (spec §11.5.9), twice.
 const files_bytes_max: u32 = 8 * 1024 * 1024;
 
-const RowsTray = Tray(rows_bytes_max);
+const RowsTray = Tray(boundary.rows_bytes_max);
 const FilesTray = Tray(files_bytes_max);
 
 /// What an errand is about.
@@ -91,8 +89,8 @@ pub const Counter = struct {
         const hash = boundary.hash_of(text);
         counter.lock.lockUncancelable(counter.io);
         defer counter.lock.unlock(counter.io);
-        // What came of the one before isn't wanted any more.
-        _ = counter.take_found(errand);
+        // What came of the one before isn't wanted any more, but fizzy may still show an older one.
+        counter.forget_found(errand);
         counter.jobs.getPtr(errand).set(path, hash, @intCast(place.offset), kept);
         counter.stages.set(errand, .sent);
         counter.left.set(counter.io);
@@ -122,6 +120,16 @@ pub const Counter = struct {
             .rename => counter.rename.take(),
             .fix => counter.fix.take(),
         };
+    }
+
+    fn forget_found(counter: *Counter, errand: Errand) void {
+        switch (errand) {
+            .outline => counter.outline.forget(),
+            .references => counter.references.forget(),
+            .search => counter.search.forget(),
+            .rename => counter.rename.forget(),
+            .fix => counter.fix.forget(),
+        }
     }
 
     // What the clerk does.

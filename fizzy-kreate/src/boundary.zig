@@ -114,6 +114,11 @@ pub const Row = extern struct {
     depth: u8 = 0,
 };
 
+/// The memory of a list, with the bytes that its rows point to.
+pub const rows_bytes_max: u32 = 2 * 1024 * 1024;
+/// More rows than it can have.
+pub const rows_max: u32 = rows_bytes_max / @sizeOf(Row);
+
 pub const Rows = extern struct {
     first: [*]const Row = &.{},
     len: u64 = 0,
