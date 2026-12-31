@@ -1,11 +1,13 @@
 //! What the plugin registers with fizzy: colours for kreate's scripts, the language server's
-//! answers for all files of a story, and its icon.
+//! answers for all files of a story, its lists beside the text, and its icon.
 
 const std = @import("std");
 const dvui = @import("dvui");
 const sdk = @import("fizzy_sdk");
 const highlight = @import("src/highlight.zig");
 const language = @import("src/language.zig");
+const lists = @import("src/lists.zig");
+const settings = @import("src/settings.zig");
 
 /// The plugin's identity from plugin.zig.zon. The SDK's own root of the library reads it here.
 pub const plugin_options = @import("fizzy_plugin_options");
@@ -15,7 +17,12 @@ var state: u8 = 0;
 
 var plugin: sdk.Plugin = .{
     .state = undefined,
-    .vtable = &.{ .deinit = deinit },
+    .vtable = &.{
+        .deinit = deinit,
+        .beginFrame = lists.begin_frame,
+        .tickKeybinds = lists.tick_keys,
+        .settingsChanged = lists.settings_changed,
+    },
     .id = plugin_options.id,
     .display_name = plugin_options.name,
 };
@@ -23,6 +30,7 @@ var plugin: sdk.Plugin = .{
 /// fizzy calls it before it lets go of the library.
 fn deinit(_: *anyopaque) void {
     language.stop();
+    settings.free();
 }
 
 const language_support: sdk.LanguageSupport = .{
@@ -73,9 +81,13 @@ pub fn register(host: *sdk.Host) !void {
     try host.registerPainter(.{ .owner = &plugin, .draw = paint });
     try host.registerLanguageSupport(language_support);
     try language.listen(host, &plugin);
+    try settings.set_up(host, &plugin);
+    try lists.register(host, &plugin);
 }
 
 test {
     _ = highlight;
     _ = language;
+    _ = lists;
+    _ = @import("src/jumps.zig");
 }

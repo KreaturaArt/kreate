@@ -17,6 +17,9 @@ pub fn build(b: *std.Build) void {
     plugin.module.addImport("samples", b.createModule(.{
         .root_source_file = b.path("../samples/samples.zig"),
     }));
+    // The icons that fizzy itself has, which its SDK brings along.
+    const core = plugin.module.import_table.get("core").?;
+    if (core.import_table.get("icons")) |icons| plugin.module.addImport("icons", icons);
     const service = add_service(b, target);
     plugin.module.addObject(b.addObject(.{ .name = "service", .root_module = service }));
     fizzy.plugin.install(b, plugin.lib, .{});

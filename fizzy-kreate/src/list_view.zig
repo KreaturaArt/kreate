@@ -1,0 +1,244 @@
+//! How the plugin's lists look: a row for each place, with its icon, what it says, what can be
+//! done about it and where it is. A list has thousands of rows at times and fizzy draws in every
+//! frame, so all rows have one height and only those in sight are made.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const dvui = @import("dvui");
+const icons = @import("icons");
+const core = @import("core");
+const sdk = @import("fizzy_sdk");
+const boundary = @import("boundary.zig");
+
+const Row = boundary.Row;
+const RowKind = boundary.RowKind;
+
+pub const buttons_max = 8;
+/// The titles of a row's buttons, of which there are as many as it returns.
+const ButtonsOf = fn (row: *const Row, titles: *[buttons_max][]const u8) u32;
+
+/// What a person did in a list: `row` is the one's index in its rows.
+pub const Choice = struct {
+    row: u32,
+    act: union(enum) { open, button: u32 },
+};
+
+pub const Options = struct {
+    rows: []const Row,
+    /// The ones to show, as indices, or all of them.
+    shown: ?[]const u32 = null,
+    /// The one to mark, as an index in `rows`.
+    current: ?u32 = null,
+    /// What a row says of its place: nothing, the file's name where the row is a line of it, or
+    /// its path.
+    place: enum { none, name, path } = .path,
+    buttons_of: ?*const ButtonsOf = null,
+    /// What a list without rows says.
+    nothing: []const u8,
+};
+
+/// How far within a row an inner one is, in points.
+const indent_points: f32 = 14;
+const row_padding_points: f32 = 3;
+
+/// Where a list is scrolled to. It must stay where it is.
+pub const List = struct {
+    scroll: dvui.ScrollInfo = .{ .vertical = .given },
+    /// The position of a row to bring into sight.
+    wanted: ?u32 = null,
+
+    pub fn draw(list: *List, options: Options) ?Choice {
+        const count = if (options.shown) |shown| shown.len else options.rows.len;
+        if (count == 0) {
+            note(options.nothing);
+            return null;
+        }
+        const height = row_height();
+        list.scroll.virtual_size.h = height * @as(f32, @floatFromInt(count));
+        list.bring_into_sight(count, height);
+        var area = dvui.scrollArea(@src(), .{
+            .scroll_info = &list.scroll,
+            .vertical_bar = .auto_overlay,
+        }, .{ .expand = .both, .background = false });
+        defer area.deinit();
+        defer core.widgets.scrollShadows(area);
+
+        var choice: ?Choice = null;
+        const first = position_at(list.scroll.viewport.y, height, count);
+        const last = position_at(list.scroll.viewport.y + list.scroll.viewport.h, height, count);
+        for (first..@min(last + 1, count)) |position| {
+            const index: u32 = if (options.shown) |shown|
+                shown[position]
+            else
+                @intCast(position);
+            const top = height * @as(f32, @floatFromInt(position));
+            const place: dvui.Rect = .{
+                .y = top,
+                .w = list.scroll.viewport.w,
+                .h = height,
+            };
+            if (draw_row(&options, index, place)) |act| choice = .{ .row = index, .act = act };
+        }
+        return choice;
+    }
+
+    fn bring_into_sight(list: *List, count: usize, height: f32) void {
+        const position = list.wanted orelse return;
+        // Its size isn't known before it was drawn once.
+        if (list.scroll.viewport.h == 0) return dvui.refresh(null, @src(), null);
+        list.wanted = null;
+        if (position >= count) return;
+        const top = height * @as(f32, @floatFromInt(position));
+        const view = &list.scroll.viewport;
+        if (top < view.y) list.scroll.scrollToOffset(.vertical, top);
+        const bottom = top + height;
+        if (bottom > view.y + view.h) list.scroll.scrollToOffset(.vertical, bottom - view.h);
+    }
+};
+
+/// The row at `offset` points from the top.
+fn position_at(offset: f32, height: f32, count: usize) usize {
+    assert(height > 0 and count > 0);
+    const limit: f32 = @floatFromInt(count);
+    return @intFromFloat(std.math.clamp(@floor(offset / height), 0, limit));
+}
+
+fn row_height() f32 {
+    const text = dvui.Font.theme(.body).lineHeight();
+    return @round(@max(text, core.widgets.treeRowGlyphSize().h) + 2 * row_padding_points);
+}
+
+fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(Choice, "act") {
+    const row = &options.rows[index];
+    const theme = dvui.themeGet();
+    var box = dvui.box(@src(), .{ .dir = .horizontal }, .{
+        .id_extra = index,
+        .rect = place,
+        .padding = .{ .x = 6 + indent_points * @as(f32, @floatFromInt(row.depth)), .w = 12 },
+        .role = .list_item,
+    });
+    defer box.deinit();
+    const is_current = if (options.current) |current| current == index else false;
+    const is_hovered = core.widgets.hovered(box.data());
+    if (is_current or is_hovered) {
+        const strength: f32 = if (is_current) 0.8 else 0.5;
+        const color = theme.color(.control, .fill).opacity(strength);
+        box.data().borderRectScale().r.fill(.all(4), .{ .color = .{ .color = color } });
+    }
+
+    icon(row.kind);
+    // What stands on the right first: a long text is the one that is cut short.
+    switch (options.place) {
+        .none => {},
+        .name => if (row.kind == .text) draw_place(row, std.fs.path.basename(row.path.slice())),
+        .path => draw_place(row, path_shown(row.path.slice())),
+    }
+    var act: ?@FieldType(Choice, "act") = null;
+    if (options.buttons_of) |buttons_of| {
+        var titles: [buttons_max][]const u8 = undefined;
+        const count = buttons_of(row, &titles);
+        for (titles[0..count], 0..) |title, number| {
+            if (button(title, number)) act = .{ .button = @intCast(number) };
+        }
+    }
+    dvui.labelNoFmt(@src(), row.text.slice(), .{ .align_y = 0.5 }, .{
+        .expand = .horizontal,
+        .gravity_y = 0.5,
+        .padding = .{ .x = 5 },
+        .color_text = .{ .color = theme.color(.window, .text) },
+    });
+    if (dvui.clicked(box.data(), .{}) and act == null) act = .open;
+    if (row.kind == .failure or row.kind == .information) {
+        core.widgets.tooltip(@src(), .{
+            .active_rect = box.data().borderRectScale().r,
+        }, "{s}", .{row.text.slice()}, .{ .id_extra = index });
+    }
+    return act;
+}
+
+/// The path from the open folder on.
+fn path_shown(path: []const u8) []const u8 {
+    const folder = sdk.host().folder() orelse return path;
+    if (!std.mem.startsWith(u8, path, folder)) return path;
+    return std.mem.trimStart(u8, path[folder.len..], "/\\");
+}
+
+/// The file, and the line as a person counts it.
+fn draw_place(row: *const Row, file: []const u8) void {
+    const shown = dim(dvui.themeGet().color(.window, .text));
+    dvui.label(@src(), "{s}:{d}", .{ file, row.line + 1 }, .{
+        .gravity_x = 1,
+        .gravity_y = 0.5,
+        .padding = .{ .x = 8 },
+        .color_text = .{ .color = shown },
+    });
+}
+
+/// A small button of a row or a header.
+pub fn button(title: []const u8, number: usize) bool {
+    return dvui.button(@src(), title, .{}, .{
+        .id_extra = number,
+        .gravity_x = 1,
+        .gravity_y = 0.5,
+        .margin = .{ .x = 6 },
+        .padding = .{ .x = 6, .w = 6 },
+        .style = .control,
+    });
+}
+
+/// A line of text in a list's place.
+pub fn note(text: []const u8) void {
+    dvui.labelNoFmt(@src(), text, .{}, .{
+        .padding = .all(8),
+        .color_text = .{ .color = dim(dvui.themeGet().color(.window, .text)) },
+    });
+}
+
+fn dim(color: dvui.Color) dvui.Color {
+    return color.opacity(0.6);
+}
+
+/// The kind's icon, where a tree's icon would be. fizzy's own way to draw one keeps what it drew
+/// first, which in a panel that slides open is a part of it.
+pub fn icon(kind: RowKind) void {
+    var slot = core.widgets.treeRowGlyph(@src(), .{});
+    defer slot.deinit();
+    const colors: dvui.IconRenderOptions = .{ .stroke_color = .{ .color = color_of(kind) } };
+    const options = core.widgets.treeRowIconOptions(.{});
+    dvui.icon(@src(), @tagName(kind), icon_of(kind), colors, options);
+}
+
+fn icon_of(kind: RowKind) []const u8 {
+    const lucide = icons.tvg.lucide;
+    return switch (kind) {
+        .failure => lucide.@"circle-x",
+        .information => lucide.info,
+        .todo => lucide.flag,
+        .area => lucide.@"map-pin",
+        .cue => lucide.@"message-square",
+        .function => lucide.@"square-function",
+        .variable => lucide.variable,
+        .type => lucide.shapes,
+        .value => lucide.dot,
+        .constant => lucide.tag,
+        .field => lucide.minus,
+        .file => lucide.@"file-text",
+        .text => lucide.text,
+    };
+}
+
+pub fn color_of(kind: RowKind) dvui.Color {
+    const theme = dvui.themeGet();
+    return switch (kind) {
+        .failure => theme.color(.err, .fill),
+        .information, .area, .cue => theme.color(.highlight, .fill),
+        else => dim(theme.color(.window, .text)),
+    };
+}
+
+test "the rows in sight" {
+    try std.testing.expectEqual(0, position_at(-5, 10, 3));
+    try std.testing.expectEqual(0, position_at(9, 10, 3));
+    try std.testing.expectEqual(2, position_at(20, 10, 3));
+    try std.testing.expectEqual(3, position_at(1000, 10, 3));
+}

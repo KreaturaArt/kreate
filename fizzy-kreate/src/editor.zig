@@ -1,0 +1,84 @@
+//! fizzy's text editor, as the plugin asks it by its commands: where the person is, the text of
+//! an open file, and a file's new text as one step that can be undone.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const sdk = @import("fizzy_sdk");
+const Place = @import("jumps.zig").Place;
+
+const Allocator = std.mem.Allocator;
+
+/// What `text.read` answers, of which the caret counts from 1.
+const Read = struct {
+    path: []const u8,
+    caret: struct { line: u32, column: u32 },
+};
+
+/// Where the caret is in the text file that the person sees, or null where that is none.
+pub fn caret(arena: Allocator) ?Place {
+    // One line of the text comes along, which is as little as there can be.
+    const outcome = sdk.host().callCommand("text.read", ".{ .to_line = 1 }", arena);
+    const result = switch (outcome) {
+        .ok => |result| result orelse return null,
+        .unknown, .disabled, .bad_args, .failed => return null,
+    };
+    const source = arena.dupeSentinel(u8, result, 0) catch return null;
+    var diagnostics: std.zon.parse.Diagnostics = undefined;
+    const read = std.zon.parse.fromSlice(Read, .{
+        .gpa = arena,
+        .arena = arena,
+        .source = source,
+        .diagnostics = &diagnostics,
+        .ignore_unknown_fields = true,
+    }) catch return null;
+    if (read.caret.line == 0 or read.caret.column == 0) return null;
+    return .{ .path = read.path, .line = read.caret.line - 1, .column = read.caret.column - 1 };
+}
+
+/// The text of an open file, with what isn't saved yet.
+pub fn text_of(path: []const u8, arena: Allocator) ?[]const u8 {
+    const document = sdk.host().docFromPath(path) orelse return null;
+    return document.owner.documentBytes(document, path, arena) catch null;
+}
+
+/// Makes `text` the text of the open file at `path`.
+pub fn write(path: []const u8, text: []const u8, arena: Allocator) bool {
+    var args: std.Io.Writer.Allocating = .init(arena);
+    std.zon.stringify.serialize(.{ .text = text, .path = path }, .{}, &args.writer) catch
+        return false;
+    return sdk.host().callCommand("text.write", args.written(), arena) == .ok;
+}
+
+/// The byte offset of a line and a column in `text`, both from 0, or the nearest there is.
+pub fn offset_of(text: []const u8, line: u32, column: u32) usize {
+    var start: usize = 0;
+    for (0..line) |_| {
+        const end = std.mem.indexOfScalarPos(u8, text, start, '\n') orelse break;
+        start = end + 1;
+    }
+    const end = std.mem.indexOfScalarPos(u8, text, start, '\n') orelse text.len;
+    assert(start <= end);
+    return @min(start + column, end);
+}
+
+/// The line and the column of a byte in `text`, as `offset_of` takes them.
+pub fn place_of(path: []const u8, text: []const u8, offset: usize) Place {
+    assert(offset <= text.len);
+    const before = text[0..offset];
+    const start = if (std.mem.lastIndexOfScalar(u8, before, '\n')) |end| end + 1 else 0;
+    return .{
+        .path = path,
+        .line = @intCast(std.mem.countScalar(u8, before, '\n')),
+        .column = @intCast(offset - start),
+    };
+}
+
+test "places in a text" {
+    const text = "one\n\n  two";
+    for (0..text.len + 1) |offset| {
+        const place = place_of("a.krt", text, offset);
+        try std.testing.expectEqual(offset, offset_of(text, place.line, place.column));
+    }
+    try std.testing.expectEqual(3, offset_of(text, 0, 9));
+    try std.testing.expectEqual(text.len, offset_of(text, 9, 9));
+}

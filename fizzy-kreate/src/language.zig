@@ -9,6 +9,10 @@ const std = @import("std");
 const assert = std.debug.assert;
 const sdk = @import("fizzy_sdk");
 const boundary = @import("boundary.zig");
+const editor = @import("editor.zig");
+const outline = @import("outline.zig");
+const search = @import("search.zig");
+const travel = @import("travel.zig");
 
 const calls = boundary.calls;
 const Bytes = boundary.Bytes;
@@ -42,6 +46,18 @@ fn is_served(extension: []const u8) bool {
         if (std.ascii.eqlIgnoreCase(extension, served)) return true;
     }
     return false;
+}
+
+/// What a list says before that.
+pub const nothing_open = "Open one of a story's files.";
+
+pub fn is_running() bool {
+    return service == .running;
+}
+
+/// Whether the file at `path` is one that the language server serves.
+pub fn serves(path: []const u8) bool {
+    return std.fs.path.isAbsolute(path) and is_served(std.fs.path.extension(path));
 }
 
 /// Whether the service can be asked about the file at `path`, which has to be one on the disk.
@@ -144,6 +160,13 @@ pub fn definition(
     var location: boundary.Location = .{};
     const place = place_of(path, text, offset);
     if (calls.kreate_service_define(&place, &location) != .found) return null;
+    // fizzy asks when the person goes there.
+    const from = editor.place_of(path, text, offset);
+    travel.note(&from, &.{
+        .path = location.path.slice(),
+        .line = location.line,
+        .column = location.column,
+    });
     return .{
         .path = location.path.slice(),
         .line = location.line,
@@ -194,6 +217,8 @@ fn document_changed(_: *anyopaque, event: sdk.events.Event) void {
     const document = sdk.host().docFromPath(changed.path) orelse return;
     const read = document.owner.documentBytes(document, changed.path, arena) catch return;
     calls.kreate_service_put(.of(changed.path), .of(read orelse return));
+    outline.text_changed(changed.path);
+    search.text_changed();
 }
 
 fn document_closed(_: *anyopaque, event: sdk.events.Event) void {

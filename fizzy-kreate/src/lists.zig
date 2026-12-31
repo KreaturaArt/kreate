@@ -1,0 +1,243 @@
+//! What the plugin adds to fizzy beside the text: its views and panels, their commands, the marks
+//! in the file tree, and the key for the next problem.
+
+const std = @import("std");
+const dvui = @import("dvui");
+const lucide = @import("icons").tvg.lucide;
+const core = @import("core");
+const sdk = @import("fizzy_sdk");
+const changes = @import("changes.zig");
+const editor = @import("editor.zig");
+const language = @import("language.zig");
+const outline = @import("outline.zig");
+const problems = @import("problems.zig");
+const references = @import("references.zig");
+const search = @import("search.zig");
+const settings = @import("settings.zig");
+const travel = @import("travel.zig");
+
+const Host = sdk.Host;
+
+const problems_id = "kreate.problems";
+const outline_id = "kreate.outline";
+
+pub fn register(host: *Host, owner: *sdk.Plugin) !void {
+    try register_surfaces(host, owner);
+    try register_commands(host, owner);
+    try host.registerFileRowDecorator(.{ .owner = owner, .draw = draw_mark });
+    try host.registerMenuSection(.{
+        .id = "kreate.menu.document",
+        .parent_menu_id = "text.menu.document",
+        .owner = owner,
+        .draw = draw_menu,
+    });
+}
+
+fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
+    const Surface = sdk.Surface;
+    const surfaces = [_]Surface{
+        .{
+            .id = problems_id,
+            .title = "Problems",
+            .icon = .{ .tvg = lucide.@"triangle-alert" },
+            .keywords = sdk.keywords.ide.panel,
+            .draw = problems.draw_problems,
+        },
+        .{
+            .id = references.surface_id,
+            .title = "References",
+            .icon = .{ .tvg = lucide.link },
+            .keywords = sdk.keywords.ide.panel,
+            .draw = references.draw_references,
+        },
+        .{
+            .id = outline_id,
+            .title = "Outline",
+            .icon = .{ .tvg = lucide.@"list-tree" },
+            .keywords = sdk.keywords.ide.sidebar,
+            .draw = outline.draw_outline,
+        },
+        .{
+            .id = search.surface_id,
+            .title = "Go to Anything",
+            .icon = .{ .tvg = lucide.search },
+            .keywords = sdk.keywords.ide.sidebar,
+            .draw = search.draw_search,
+        },
+    };
+    for (surfaces) |surface| {
+        var registered = surface;
+        registered.owner = owner;
+        registered.scrolls_itself = true;
+        try host.registerSurface(registered);
+    }
+}
+
+const Rename = sdk.Command.Params(struct {
+    name: sdk.Command.Arg([]const u8, .{
+        .description = "The new name of what stands at the caret, in every file of the story.",
+    }),
+});
+
+fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
+    const commands = [_]sdk.Command{
+        .{ .id = "kreate.showProblems", .title = "Show Problems", .run = show_problems },
+        .{ .id = "kreate.nextProblem", .title = "Next Problem", .run = next_problem },
+        .{ .id = "kreate.previousProblem", .title = "Previous Problem", .run = previous_problem },
+        .{ .id = "kreate.showOutline", .title = "Show Outline", .run = show_outline },
+        .{ .id = "kreate.goToAnything", .title = "Go to Anything…", .run = go_to_anything },
+        .{
+            .id = "kreate.references",
+            .title = "Find References",
+            .run = find_references,
+            .isEnabled = is_in_story,
+        },
+        .{
+            .id = "kreate.rename",
+            .title = "Rename…",
+            .params = Rename.params,
+            .runWith = Rename.bind(rename),
+            .isEnabled = is_in_story,
+        },
+        .{ .id = "kreate.back", .title = "Back", .run = step_back, .isEnabled = has_back },
+        .{
+            .id = "kreate.forward",
+            .title = "Forward",
+            .run = step_forward,
+            .isEnabled = has_forward,
+        },
+    };
+    const command_icons = [commands.len][]const u8{
+        lucide.@"triangle-alert",
+        lucide.@"chevron-down",
+        lucide.@"chevron-up",
+        lucide.@"list-tree",
+        lucide.search,
+        lucide.link,
+        lucide.pencil,
+        lucide.@"arrow-left",
+        lucide.@"arrow-right",
+    };
+    for (commands, command_icons) |command, icon| {
+        var registered = command;
+        registered.owner = owner;
+        registered.icon = icon;
+        try host.registerCommand(registered);
+    }
+}
+
+fn show_problems(_: *anyopaque) anyerror!void {
+    _ = sdk.host().revealSurface(problems_id);
+}
+
+fn show_outline(_: *anyopaque) anyerror!void {
+    _ = sdk.host().revealSurface(outline_id);
+}
+
+fn next_problem(_: *anyopaque) anyerror!void {
+    problems.go(.next);
+}
+
+fn previous_problem(_: *anyopaque) anyerror!void {
+    problems.go(.previous);
+}
+
+fn go_to_anything(_: *anyopaque) anyerror!void {
+    search.show();
+}
+
+fn find_references(_: *anyopaque) anyerror!void {
+    references.find();
+}
+
+fn rename(_: *anyopaque, args: Rename.Args, call: *sdk.Command.Call) anyerror!void {
+    const name = std.mem.trim(u8, args.name, " \t");
+    if (name.len == 0) return call.fail("a name has letters", .{});
+    const here = editor.caret(call.arena) orelse return call.fail("no text is open", .{});
+    try changes.rename(&here, name, call);
+}
+
+fn step_back(_: *anyopaque) anyerror!void {
+    travel.go_back();
+}
+
+fn step_forward(_: *anyopaque) anyerror!void {
+    travel.go_forward();
+}
+
+fn has_back(_: *anyopaque) bool {
+    return travel.can_go_back();
+}
+
+fn has_forward(_: *anyopaque) bool {
+    return travel.can_go_forward();
+}
+
+/// Whether the file that the person sees is one of a story's.
+fn is_in_story(_: *anyopaque) bool {
+    const document = sdk.host().activeDoc() orelse return false;
+    return language.serves(document.owner.documentPath(document));
+}
+
+/// In the menu of the text, for the word at the caret.
+fn draw_menu(_: ?*anyopaque) anyerror!void {
+    const host = sdk.host();
+    const rows = [_][2][]const u8{
+        .{ "Find References", "kreate.references" },
+        .{ "Rename…", "kreate.rename" },
+    };
+    if (!is_in_story(undefined)) return;
+    for (rows) |row| {
+        const title, const command = row;
+        if (host.drawMenuItem(title, command)) try host.runCommand(command);
+    }
+}
+
+/// How many errors a file has, at the end of its row in the file tree.
+fn draw_mark(_: ?*anyopaque, path: []const u8, number: usize) void {
+    const count = problems.failures_in(path);
+    if (count == 0) return;
+    dvui.label(@src(), "{d}", .{count}, .{
+        .id_extra = number,
+        .gravity_x = 1,
+        .gravity_y = 0.5,
+        .padding = .{ .x = 4, .w = 4 },
+        .color_text = .{ .color = dvui.themeGet().color(.err, .fill) },
+    });
+}
+
+/// At the top of each frame: what the service has found since the last one.
+pub fn begin_frame(_: *anyopaque) void {
+    if (!language.is_running()) return;
+    problems.receive();
+    outline.receive();
+    references.receive();
+    search.receive();
+    changes.receive();
+}
+
+/// The settings were changed in fizzy's own pane or its file, which fizzy has read by now.
+pub fn settings_changed(_: *anyopaque, _: []const u8) void {
+    problems.show_again();
+}
+
+/// Ctrl+. as in Inky, or Cmd+. on a Mac. fizzy's list of keys can't take a plugin's.
+pub fn tick_keys(state: *anyopaque) anyerror!void {
+    if (!language.is_running() or !settings.has_next_problem_key()) return;
+    const is_mac = core.platform.isMacOS();
+    const wanted: dvui.enums.Keybind = .{
+        .key = .period,
+        .control = !is_mac,
+        .command = is_mac,
+        .shift = false,
+        .alt = false,
+    };
+    for (dvui.events()) |*event| {
+        if (event.handled or event.evt != .key) continue;
+        const key = &event.evt.key;
+        if (key.action != .down or !key.matchKeyBind(wanted)) continue;
+        if (!is_in_story(state)) return;
+        event.handled = true;
+        problems.go(.next);
+    }
+}
