@@ -1,0 +1,32 @@
+// The story of the plugin's own checks: an area for each thing they look at.
+
+enum Goods: .herring, .roll
+enum Style: .shake
+
+var coins = 7
+var carrying = .herring
+
+character wren
+    | Wren
+    actor "Wren"
+end character
+
+// A run with a menu that comes back, and a title that is said.
+area stall
+    var price = 3
+
+    cue welcome once
+        | The stall stood in the wind.
+        wren: (warm) | Mind the {@em: wet} step. {@pause(0.5)} It {@style(.shake): bites}, Ünal.
+    end cue
+
+    cue counter again
+        do buy again ? Buy a roll for {price} coins
+            wants coins >= price
+            else: wren: (stern) | You are short.
+            coins - price
+            | You kept {coins}.
+        do leave again ? Leave
+            finish
+    end cue
+end area

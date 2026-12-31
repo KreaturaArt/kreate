@@ -1,0 +1,18 @@
+[configuration]
+
+entry_symbol = "kreate_init"
+compatibility_minimum = "4.7"
+; Units are made on several threads, and the editor counts a reloadable extension's objects
+; without a lock (SPIKES.md, M0.2).
+reloadable = false
+
+[libraries]
+
+macos.debug = "bin/libkreate.dylib"
+macos.release = "bin/libkreate.dylib"
+windows.debug.x86_64 = "bin/kreate.dll"
+windows.release.x86_64 = "bin/kreate.dll"
+linux.debug.x86_64 = "bin/libkreate.so"
+linux.release.x86_64 = "bin/libkreate.so"
+linux.debug.arm64 = "bin/libkreate.so"
+linux.release.arm64 = "bin/libkreate.so"

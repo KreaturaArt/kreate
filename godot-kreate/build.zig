@@ -1,19 +1,104 @@
-//! The Godot side of kreate. So far the spikes of M0: an extension and a project that loads it.
+//! The Godot side of kreate: the plugin's extension and its addon, the projects that check and show
+//! it, and the spikes of M0.
+
 const std = @import("std");
 const gdzig = @import("gdzig");
+
+/// The projects that have the addon, each in the folder of its name, which the build puts there.
+const projects = [_][]const u8{"checks"};
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const gdzig_dependency = b.dependency("gdzig", .{ .target = target, .optimize = optimize });
+    const godot = b.dependency("gdzig", .{ .target = target, .optimize = optimize });
+    const module = godot.module("gdzig");
+    add_plugin(b, target, optimize, module);
+    add_spikes(b, target, optimize, module);
+}
 
+fn add_plugin(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    godot: *std.Build.Module,
+) void {
+    const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize });
+    const extension = gdzig.addExtension(b, .{
+        .name = "kreate",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/extension.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "godot", .module = godot },
+                .{ .name = "kreate", .module = kreate.module("kreate") },
+                .{ .name = "compiler", .module = kreate.module("compiler") },
+                .{ .name = "runtime", .module = kreate.module("runtime") },
+            },
+        }),
+        .entry_symbol = "kreate_init",
+        .target = target,
+        .optimize = optimize,
+    }) orelse return;
+    // The addon as a game gets it, its library beside its .gdextension file.
+    const addon = b.addWriteFiles();
+    _ = addon.addCopyDirectory(b.path("addon"), "", .{});
+    _ = addon.addCopyFile(extension.output, b.fmt("bin/{s}", .{extension.filename}));
+    b.installDirectory(.{
+        .source_dir = addon.getDirectory(),
+        .install_dir = .prefix,
+        .install_subdir = "addons/kreate",
+    });
+    for (projects) |project| {
+        const install = b.addInstallDirectory(.{
+            .source_dir = addon.getDirectory(),
+            .install_dir = .{ .custom = b.fmt("../{s}/addons", .{project}) },
+            .install_subdir = "kreate",
+        });
+        b.getInstallStep().dependOn(&install.step);
+        b.getInstallStep().dependOn(
+            add_extension_list(b, project, "res://addons/kreate/kreate.gdextension\n"),
+        );
+    }
+
+    const check = b.step("check", "Check the plugin in Godot, without a window");
+    var last = &add_godot(b, "checks", b.getInstallStep(), &.{ "--headless", "--import" }).step;
+    for ([_][]const u8{"run"}) |name| {
+        const scene = b.fmt("res://{s}.tscn", .{name});
+        last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
+    }
+    check.dependOn(last);
+
+    const lint = b.addRunArtifact(b.addExecutable(.{
+        .name = "lint",
+        .root_module = b.createModule(.{
+            .root_source_file = kreate.path("tools/lint.zig"),
+            .target = b.graph.host,
+        }),
+    }));
+    lint.setCwd(b.path("."));
+    lint.has_side_effects = true;
+    lint.addArgs(&.{ "src", "build.zig" });
+    const style = b.step("lint", "Check TigerStyle rules and the format of the Zig sources");
+    style.dependOn(&lint.step);
+    const paths = [_]std.Build.LazyPath{ b.path("build.zig"), b.path("src"), b.path("spikes/src") };
+    style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
+}
+
+/// The spikes of M0 (SPIKES.md): an extension and a project of their own.
+fn add_spikes(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    godot: *std.Build.Module,
+) void {
     const extension = gdzig.addExtension(b, .{
         .name = "kreate_spikes",
         .root_module = b.createModule(.{
             .root_source_file = b.path("spikes/src/extension.zig"),
             .target = target,
             .optimize = optimize,
-            .imports = &.{.{ .name = "godot", .module = gdzig_dependency.module("gdzig") }},
+            .imports = &.{.{ .name = "godot", .module = godot }},
         }),
         .entry_symbol = "kreate_spikes_init",
         .target = target,
@@ -25,11 +110,10 @@ pub fn build(b: *std.Build) void {
         .{ .custom = "../spikes/project/lib" },
         extension.filename,
     );
-    b.getInstallStep().dependOn(&install.step);
-
-    const check = b.step("check", "Run the spike project's checks without a window");
-    const import = add_godot(b, &install.step, &.{ "--headless", "--import" });
-    import.step.dependOn(add_extension_list(b));
+    const project = "spikes/project";
+    const check = b.step("check-spikes", "Run the spike project's checks without a window");
+    const import = add_godot(b, project, &install.step, &.{ "--headless", "--import" });
+    import.step.dependOn(add_extension_list(b, project, "res://spikes.gdextension\n"));
     var last = &import.step;
     for ([_][]const []const u8{
         &.{ "--headless", "--script", "checks/node.gd" },
@@ -41,24 +125,23 @@ pub fn build(b: *std.Build) void {
         &.{ "--headless", "--editor", "--", "res://checks/editor_plugin.gd" },
         &.{ "--headless", "--editor", "--", "res://checks/editor_ui.gd" },
     }) |arguments| {
-        last = &add_godot(b, last, arguments).step;
+        last = &add_godot(b, project, last, arguments).step;
     }
     check.dependOn(last);
 
     // Needs Godot's export templates for 4.7.2, which its editor installs.
-    const exported = b.step("check-export", "Export the spike project for Linux and run it");
-    exported.dependOn(add_exported_game(b, last));
-
-    const editor = b.step("editor", "Open the spike project in the editor");
-    editor.dependOn(&add_godot(b, &install.step, &.{"--editor"}).step);
+    const exported = b.step("check-spikes-export", "Export the spike project for Linux and run it");
+    exported.dependOn(add_exported_spikes(b, last));
 }
 
 /// A run of the game that Godot exports for Linux, after `after`.
-fn add_exported_game(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
+fn add_exported_spikes(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
+    const project = "spikes/project";
     const folder = b.addSystemCommand(&.{ "mkdir", "-p", "spikes/project/build" });
     folder.setCwd(b.path("."));
     folder.step.dependOn(after);
-    const release = add_godot(b, &folder.step, &.{ "--headless", "--export-release", "Linux" });
+    const arguments = [_][]const u8{ "--headless", "--export-release", "Linux" };
+    const release = add_godot(b, project, &folder.step, &arguments);
     const game_path = "spikes/project/build/kreate_spikes.x86_64";
     const game = b.addSystemCommand(&.{ game_path, "--headless" });
     game.setCwd(b.path("."));
@@ -67,25 +150,28 @@ fn add_exported_game(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
     return &game.step;
 }
 
-/// Tells the project of its extension before Godot first opens it. Godot 4.7.2 finds one by
+/// Tells a project of its extension before Godot first opens it. Godot 4.7.2 finds one by
 /// itself, but then crashes when it quits, if the extension has a class.
-fn add_extension_list(b: *std.Build) *std.Build.Step {
+fn add_extension_list(b: *std.Build, project: []const u8, list: []const u8) *std.Build.Step {
     const files = b.addWriteFiles();
-    const list = files.add("extension_list.cfg", "res://spikes.gdextension\n");
-    const project = "../spikes/project/.godot";
-    const install = b.addInstallFileWithDir(list, .{ .custom = project }, "extension_list.cfg");
+    const install = b.addInstallFileWithDir(
+        files.add("extension_list.cfg", list),
+        .{ .custom = b.fmt("../{s}/.godot", .{project}) },
+        "extension_list.cfg",
+    );
     return &install.step;
 }
 
-/// A run of `godot` (from the PATH) in the spike project, after `after`.
+/// A run of `godot` (from the PATH) in the folder `project`, after `after`.
 fn add_godot(
     b: *std.Build,
+    project: []const u8,
     after: *std.Build.Step,
     arguments: []const []const u8,
 ) *std.Build.Step.Run {
     std.debug.assert(arguments.len > 0);
     const run = b.addSystemCommand(&.{ "godot", "--path" });
-    run.addDirectoryArg(b.path("spikes/project"));
+    run.addDirectoryArg(b.path(project));
     run.addArgs(arguments);
     run.has_side_effects = true;
     run.step.dependOn(after);

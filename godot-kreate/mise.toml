@@ -4,17 +4,21 @@ zig = "0.17.1"
 "aqua:godotengine/godot" = "4.7.2-stable"
 
 [tasks.build]
-description = "Build the spikes' extension into the spike project"
+description = "Build the addon into zig-out/addons/kreate and the projects here"
 run = "zig build"
+
+[tasks.check]
+description = "Check the plugin in Godot without a window"
+run = "zig build check"
+
+[tasks.lint]
+description = "Check TigerStyle rules and the format of the Zig sources"
+run = "zig build lint"
 
 [tasks.spike-headless]
 description = "Run the spike project's checks in Godot without a window"
-run = "zig build check"
+run = "zig build check-spikes"
 
 [tasks.spike-export]
 description = "Export the spike project for Linux and run the game (needs the export templates)"
-run = "zig build check-export"
-
-[tasks.editor]
-description = "Open the spike project in Godot's editor"
-run = "zig build editor"
+run = "zig build check-spikes-export"

@@ -4,6 +4,7 @@
     .fingerprint = 0x90250e6876baa1b9,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
+        .kreate = .{ .path = "../kreate" },
         .gdzig = .{
             .url = "git+https://github.com/gdzig/gdzig#bf5f70006720a06aa2b4a3a11d82b4f125bafaf7",
             .hash = "godot-0.0.0-dev-q0GYjsfPxgDLqQA-cvTlvs5MDsoBxmHZabGknbk600Vn",
@@ -12,6 +13,8 @@
     .paths = .{
         "build.zig",
         "build.zig.zon",
+        "addon",
+        "src",
         "spikes/src",
     },
 }

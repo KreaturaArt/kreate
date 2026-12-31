@@ -2869,11 +2869,21 @@ The autoload `Kreate` holds the runtime and all story state, so state spans scen
 `load_state`, and
 binds extern routines with `bind_routine(path)` and extern functions with
 `bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
-emits the signals `run_started`, `line` (speaker node, character, tone, text, line ID, spans),
-`bark`, `options` (titles with `available`), `host_call(routine, arguments, waits)`, `run_finished`
-and `unanswered`. After a `host_call` with `waits`, the game calls `Kreate.resume()` when its fight,
-screen or animation is done. The level is the loaded scene's name (§8.9). An optional
-`KreateDialogBox` shows lines, bubbles, portraits and menus; a game may use its own.
+emits the signals `run_started`, `line`, `bark`, `options`,
+`host_call(routine, arguments, waits)`, `run_finished` and `unanswered`. After a `host_call` with
+`waits`, the game calls `Kreate.resume()` when its fight, screen or animation is done. The level is
+the loaded scene's name (§8.9). An optional `KreateDialogBox` shows lines, bubbles, portraits and
+menus; a game may use its own.
+
+1. **The objects.** `line` and `bark` hand over a `KreateLine`: `speaker` (the node, or null),
+   `character` (its path), `character_name`, `tone`, `text`, `line_id`, `take` (§10.4), `language`,
+   `tags`, `spans` and `pauses` (their places counted in characters), and `glue`. `options` hands
+   over an array of `KreateOption`: `title`, `available`, `index` for `pick`, `key` (§11.1.1), and
+   `line`, the title's own `KreateLine`. A game may keep them.
+2. **The order.** Every listener of the signals hears them in the order in which the story said
+   them, whatever a handler calls. A call acts at once and gives its true answer; the signals it
+   brings about come after those that wait. `pick` does nothing until the menu's `options` was
+   sent, and the story plays its next step only once every signal was heard.
 
 ### 12.5 The editor
 
@@ -3957,6 +3967,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     `{@field(TABLE, slot, "field")}` (§3.6.11), the form that scripts have, so there is one way to
     look an item up. The link and the import check it, and nothing else of the scripts comes with
     it: templates still call no function, so a card is drawn with no story running.
+72. Decided on 2026-12-31 by the maintainer: the plugin's signals `line` and `bark` hand over one
+    object, a `KreateLine`, and `options` an array of `KreateOption` (§12.4.1), where the signal
+    had six arguments. A handler in GDScript must take as many arguments as its signal has, so a
+    new argument would break every game's; a new property breaks none.
 
 ---
 
