@@ -1,6 +1,8 @@
 # What Godot and the build put into the projects.
 .godot/
 checks/addons/
+demo/addons/
+demo/story/
 spikes/project/lib/
 spikes/project/build/
 spikes/project/many/

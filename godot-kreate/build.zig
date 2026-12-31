@@ -5,7 +5,7 @@ const std = @import("std");
 const gdzig = @import("gdzig");
 
 /// The projects that have the addon, each in the folder of its name, which the build puts there.
-const projects = [_][]const u8{"checks"};
+const projects = [_][]const u8{ "checks", "demo" };
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -61,14 +61,15 @@ fn add_plugin(
             add_extension_list(b, project, "res://addons/kreate/kreate.gdextension\n"),
         );
     }
+    // The demo plays a sample as it is; its story tests are `kreate test`'s.
+    b.installDirectory(.{
+        .source_dir = b.path("../samples/story"),
+        .install_dir = .{ .custom = "../demo" },
+        .install_subdir = "story",
+        .exclude_extensions = &.{".krtest"},
+    });
 
-    const check = b.step("check", "Check the plugin in Godot, without a window");
-    var last = &add_godot(b, "checks", b.getInstallStep(), &.{ "--headless", "--import" }).step;
-    for ([_][]const u8{ "run", "events", "values", "saves", "language", "box" }) |name| {
-        const scene = b.fmt("res://{s}.tscn", .{name});
-        last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
-    }
-    check.dependOn(add_editor_checks(b, addon, last));
+    add_checks(b, addon);
 
     const lint = b.addRunArtifact(b.addExecutable(.{
         .name = "lint",
@@ -86,9 +87,20 @@ fn add_plugin(
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
 }
 
+/// The plugin's checks, one after the other: they share the projects.
+fn add_checks(b: *std.Build, addon: *std.Build.Step.WriteFile) void {
+    const check = b.step("check", "Check the plugin in Godot, without a window");
+    var last = &add_godot(b, "checks", b.getInstallStep(), &.{ "--headless", "--import" }).step;
+    for ([_][]const u8{ "run", "events", "values", "saves", "language", "box" }) |name| {
+        const scene = b.fmt("res://{s}.tscn", .{name});
+        last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
+    }
+    last = add_editor_checks(b, addon, last);
+    check.dependOn(add_walk_through(b, last));
+}
+
 /// What the plugin does in the editor and to an export, in a project of its own: the build copies
-/// `editor_checks` to `zig-out`, as the plugin writes to it. The export is a pack that Godot runs,
-/// which needs no export templates.
+/// `editor_checks` to `zig-out`, as the plugin writes to it.
 fn add_editor_checks(
     b: *std.Build,
     addon: *std.Build.Step.WriteFile,
@@ -126,18 +138,40 @@ fn add_editor_checks(
     }
     last = &add_godot(b, project, last, &.{ "--headless", "res://reload.tscn" }).step;
     for ([_][]const u8{ "Everything", "Scenes" }) |preset| {
-        const pack = b.fmt("../exported/{s}.pck", .{preset});
-        const arguments = [_][]const u8{ "--headless", "--export-pack", preset, pack };
-        const exported = add_godot(b, project, last, &arguments);
-        const game = b.addSystemCommand(&.{
-            "godot", "--headless", "--main-pack", b.fmt("{s}.pck", .{preset}),
-        });
-        game.setCwd(b.path("zig-out/exported"));
-        game.has_side_effects = true;
-        game.step.dependOn(&exported.step);
-        last = &game.step;
+        last = add_exported_game(b, project, last, preset, &.{});
     }
     return last;
+}
+
+/// The evening of docs/concepts.md in the demo, run from its project and as an exported game.
+fn add_walk_through(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
+    const arguments = [_][]const u8{ "--", "--walk-through" };
+    const import = add_godot(b, "demo", after, &.{ "--headless", "--import" });
+    const played = add_godot(b, "demo", &import.step, &(.{"--headless"} ++ arguments));
+    return add_exported_game(b, "demo", &played.step, "Demo", &arguments);
+}
+
+/// Exports `project` as its `preset` says, and runs the game with `arguments`. It is a pack that
+/// Godot runs, which needs no export templates; the library is in the folder it runs in.
+fn add_exported_game(
+    b: *std.Build,
+    project: []const u8,
+    after: *std.Build.Step,
+    preset: []const u8,
+    arguments: []const []const u8,
+) *std.Build.Step {
+    // Godot takes the path from the project's folder.
+    const pack = b.fmt("{s}.pck", .{preset});
+    const up = "../../../../"[0 .. 3 * (1 + std.mem.countScalar(u8, project, '/'))];
+    const target = b.fmt("{s}zig-out/exported/{s}", .{ up, pack });
+    const exporting = [_][]const u8{ "--headless", "--export-pack", preset, target };
+    const exported = add_godot(b, project, after, &exporting);
+    const game = b.addSystemCommand(&.{ "godot", "--headless", "--main-pack", pack });
+    game.addArgs(arguments);
+    game.setCwd(b.path("zig-out/exported"));
+    game.has_side_effects = true;
+    game.step.dependOn(&exported.step);
+    return &game.step;
 }
 
 /// The spikes of M0 (SPIKES.md): an extension and a project of their own.

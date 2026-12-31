@@ -1,0 +1,27 @@
+; Engine configuration file.
+; The lantern fair: a game that plays the level `fair` of samples/story with kreate
+; (docs/godot.md). The build puts the addon and the story beside it: `mise //godot-kreate:build`.
+
+config_version=5
+
+[application]
+
+config/name="The lantern fair"
+run/main_scene="res://fair.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+Kreate="*res://addons/kreate/kreate.gd"
+
+[display]
+
+window/stretch/mode="canvas_items"
+
+[kreate]
+
+talk_on_click=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
