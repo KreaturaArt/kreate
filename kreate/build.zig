@@ -97,7 +97,8 @@ pub fn build(b: *std.Build) void {
         "Build the language server, for 'kreate lsp' and as a module (default: in kreate's build)",
     ) orelse b.isRoot();
     // Null while a lazy dependency is being fetched: the build runs again once it is.
-    const external = external_modules(b, target, reads_xliff, serves_editors) orelse return;
+    const external = external_modules(b, target, optimize, reads_xliff, serves_editors) orelse
+        return;
     var modules: [parts.len]*std.Build.Module = undefined;
     const test_step = b.step("test", "Run every module's tests");
     // Debug fills undefined memory with 0xaa, which can hide a read of it; ReleaseSafe keeps
@@ -120,20 +121,7 @@ pub fn build(b: *std.Build) void {
         test_safe_step.dependOn(add_test(b, part, earlier, &external, target, .safe, test_filters));
     }
 
-    const exe = b.addExecutable(.{
-        .name = "kreate",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/main.zig"),
-            .target = target,
-            .optimize = optimize,
-            .imports = &.{.{ .name = "cli", .module = modules[part_index("cli")] }},
-        }),
-    });
-    b.installArtifact(exe);
-    const run = b.addRunArtifact(exe);
-    run.addPassthruArgs();
-    b.step("run", "Run the kreate command").dependOn(&run.step);
-
+    const exe = add_command(b, modules[part_index("cli")], target, optimize);
     // A game that depends on kreate needs none of its checks, nor what they would fetch.
     if (!b.isRoot()) return;
     const tests: [2]*std.Build.Step = .{ test_step, test_safe_step };
@@ -142,6 +130,29 @@ pub fn build(b: *std.Build) void {
     }
     const ci = add_checks(b, exe, &tests, &modules, target, optimize, test_filters);
     add_wasm_steps(b, ci, &modules, &external, target, test_filters);
+}
+
+/// The `kreate` command, and the step that runs it.
+fn add_command(
+    b: *std.Build,
+    cli: *std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+) *std.Build.Step.Compile {
+    const exe = b.addExecutable(.{
+        .name = "kreate",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "cli", .module = cli }},
+        }),
+    });
+    b.installArtifact(exe);
+    const run = b.addRunArtifact(exe);
+    run.addPassthruArgs();
+    b.step("run", "Run the kreate command").dependOn(&run.step);
+    return exe;
 }
 
 /// A story for `addStory`.
@@ -478,7 +489,7 @@ fn add_wasm_steps(
 /// lsp-kit's is made for a target. Null while a lazy dependency is being fetched.
 fn add_wasm_server(b: *std.Build, optimize: std.builtin.OptimizeMode) ?*std.Build.Step.Compile {
     const target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .wasi });
-    const external = external_modules(b, target, false, true) orelse return null;
+    const external = external_modules(b, target, optimize, false, true) orelse return null;
     var modules: [parts.len]*std.Build.Module = undefined;
     const count = part_index("lsp_server") + 1;
     for (parts[0..count], modules[0..count]) |part, *module| {
@@ -555,6 +566,7 @@ const External = struct {
 fn external_modules(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
     reads_xliff: bool,
     serves_editors: bool,
 ) ?External {
@@ -564,21 +576,27 @@ fn external_modules(
     return .{
         .nightwatch = nightwatch_module(b),
         .xml = if (reads_xliff) xml_module(b) orelse return null else null,
-        .lsp = if (serves_editors) lsp_module(b, target) orelse return null else null,
-        .ziggy = if (serves_editors) ziggy_module(b) orelse return null else null,
+        .lsp = if (serves_editors) lsp_module(b, target, optimize) orelse return null else null,
+        .ziggy = if (serves_editors) ziggy_module(b, optimize) orelse return null else null,
         .cli_options = options.createModule(),
     };
 }
 
 /// lsp-kit (build.zig.zon). Its build makes the protocol's types from their specification.
-fn lsp_module(b: *std.Build, target: std.Build.ResolvedTarget) ?*std.Build.Module {
-    const dependency = b.lazyDependency("lsp_kit", .{ .target = target }) orelse return null;
+/// Its module has a mode of its own, which would be Debug.
+fn lsp_module(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+) ?*std.Build.Module {
+    const options = .{ .target = target, .optimize = optimize };
+    const dependency = b.lazyDependency("lsp_kit", options) orelse return null;
     return dependency.module("lsp");
 }
 
-/// Ziggy's module (build.zig.zon), which has no target of its own.
-fn ziggy_module(b: *std.Build) ?*std.Build.Module {
-    const dependency = b.lazyDependency("ziggy", .{}) orelse return null;
+/// Ziggy's module (build.zig.zon), which has no target of its own, but a module with a mode.
+fn ziggy_module(b: *std.Build, optimize: std.builtin.OptimizeMode) ?*std.Build.Module {
+    const dependency = b.lazyDependency("ziggy", .{ .optimize = optimize }) orelse return null;
     return dependency.module("ziggy");
 }
 
