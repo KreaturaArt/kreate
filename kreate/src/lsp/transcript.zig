@@ -34,6 +34,7 @@ const root_name = "$root";
 const text_name = "\"$text/";
 const text_bytes_max = 1024 * 1024;
 const version_field = "\"jsonrpc\":\"2.0\",";
+const quiet_wish = ",\"experimental\":{\"kreate\":{\"quiet\":true}}";
 
 const Kind = enum {
     story,
@@ -278,7 +279,9 @@ const Player = struct {
             const sent = try lsp.readJsonMessage(&reader, player.arena);
             assert(std.mem.startsWith(u8, sent[1..], version_field));
             const sent_fields = sent[1 + version_field.len ..];
-            const rest = try std.mem.concat(player.arena, u8, &.{ "{", sent_fields });
+            // What only a server without time says of itself is in no transcript.
+            const known = try std.mem.replaceOwned(u8, player.arena, sent_fields, quiet_wish, "");
+            const rest = try std.mem.concat(player.arena, u8, &.{ "{", known });
             try player.received.messages.append(player.arena, rest);
         }
     }

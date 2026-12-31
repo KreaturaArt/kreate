@@ -90,9 +90,10 @@ fn read(server: *const Server, path: []const u8, arena: Allocator) error{OutOfMe
         const text = documents.text_of(slot) orelse return null;
         return .{ .path = path, .text = text, .slot = slot };
     }
-    const cwd: std.Io.Dir = .cwd();
+    const host = &server.stories.host;
+    const place = host.place_of(path) orelse return null;
     const limit: std.Io.Limit = .limited(core.limits.file_bytes_max);
-    const text = cwd.readFileAlloc(server.stories.io, path, arena, limit) catch |failure| {
+    const text = place.dir.readFileAlloc(host.io, place.path, arena, limit) catch |failure| {
         return switch (failure) {
             error.OutOfMemory => error.OutOfMemory,
             // Mostly there is none. One that can't be read is the import's to tell of.

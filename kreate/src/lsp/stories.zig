@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const core = @import("core");
 const kreate = @import("kreate");
+const Host = @import("host.zig").Host;
 const limits = @import("limits.zig");
 const Documents = @import("documents.zig").Documents;
 const open_story = @import("open_story.zig");
@@ -40,7 +41,7 @@ const Home = struct {
 };
 
 pub const Stories = struct {
-    io: std.Io,
+    host: Host,
     scratch: Scratch,
     memory: [limits.stories_max]Block,
     stories: [limits.stories_max]OpenStory = undefined,
@@ -55,10 +56,10 @@ pub const Stories = struct {
 
     const kreate_quiet_ms = 100;
 
-    pub fn init(io: std.Io, scratch: Scratch, memory: [limits.stories_max]Block) Stories {
+    pub fn init(host: Host, scratch: Scratch, memory: [limits.stories_max]Block) Stories {
         for (memory) |block| assert(block.len > 0);
         assert(scratch.entries.len == open_story.entries_max);
-        return .{ .io = io, .scratch = scratch, .memory = memory };
+        return .{ .host = host, .scratch = scratch, .memory = memory };
     }
 
     /// Closes every story, which ends its watcher.
@@ -109,8 +110,8 @@ pub const Stories = struct {
         var buffer: [limits.uri_bytes_max + 16]u8 = undefined;
         for (root_scripts) |name| {
             const path = std.fmt.bufPrint(&buffer, "{s}{s}", .{ root, name }) catch return false;
-            const cwd = std.Io.Dir.cwd();
-            const stat = cwd.statFile(stories.io, path, .{}) catch continue;
+            const place = stories.host.place_of(path) orelse return false;
+            const stat = place.dir.statFile(stories.host.io, place.path, .{}) catch continue;
             if (stat.kind != .directory) return true;
         }
         return false;

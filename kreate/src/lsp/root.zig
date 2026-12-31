@@ -6,6 +6,7 @@
 //! `Reserved` is the memory they take, all of it given at the start. The command (cli/lsp.zig)
 //! reads standard input and tells the time; a test does neither.
 
+pub const Host = @import("host.zig").Host;
 pub const Inbox = @import("inbox.zig").Inbox;
 pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
@@ -22,6 +23,7 @@ test {
     _ = @import("documents.zig");
     _ = @import("fields_in_data.zig");
     _ = @import("formatting.zig");
+    _ = @import("host.zig");
     _ = @import("inbox_test.zig");
     _ = @import("moved.zig");
     _ = @import("open_story_test.zig");

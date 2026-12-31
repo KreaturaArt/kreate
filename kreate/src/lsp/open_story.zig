@@ -9,6 +9,7 @@ const assert = std.debug.assert;
 const compiler = @import("compiler");
 const core = @import("core");
 const kreate = @import("kreate");
+const Host = @import("host.zig").Host;
 const limits = @import("limits.zig");
 const Region = @import("region.zig").Region;
 
@@ -110,6 +111,10 @@ pub const Error = error{
     StoryTooBig,
 };
 
+/// When a change on the disk counts: once no file changed for a moment, or at once, as it was
+/// said that they are quiet.
+pub const When = enum { once_quiet, now };
+
 pub const OpenStory = struct {
     region: Region,
     links: Block,
@@ -173,21 +178,29 @@ pub const OpenStory = struct {
     }
 
     /// Starts to watch the files, and reads them.
-    fn start_watch(story: *OpenStory, io: std.Io) kreate.WatcherError!void {
+    fn start_watch(story: *OpenStory, host: *const Host) kreate.WatcherError!void {
         assert(story.watcher == null);
         const allocator = story.region.allocator();
         const place = story.place;
         const path = try std.mem.concat(allocator, u8, &.{ place.root, place.script orelse "" });
         defer allocator.free(path);
-        story.watcher = try .init(allocator, io, std.Io.Dir.cwd(), path, story.watch_options);
+        const found = host.place_of(path) orelse return error.FileNotFound;
+        const options = story.watch_options;
+        story.watcher = try .init(allocator, host.io, found.dir, found.path, options);
     }
 
-    /// Looks whether files changed on the disk. When they can't be read, it says why, once,
-    /// and the story goes on with the files it has.
-    pub fn watch(story: *OpenStory, io: std.Io, now: Timestamp) ?kreate.WatcherError {
+    /// Looks whether files changed on the disk, `when` saying whether to wait until they are
+    /// quiet. When they can't be read, it says why, once, and the story goes on with the files
+    /// it has.
+    pub fn watch(
+        story: *OpenStory,
+        host: *const Host,
+        now: Timestamp,
+        when: When,
+    ) ?kreate.WatcherError {
         const last = story.watch_failure;
         story.watch_failure = null;
-        story.watch_files(io, now) catch |failure| {
+        story.watch_files(host, now, when) catch |failure| {
             story.watch_failure = failure;
             if (last != null and last.? == failure) return null;
             // The next link says that they are too much.
@@ -204,9 +217,23 @@ pub const OpenStory = struct {
         if (story.watcher) |*watcher| watcher.notice() else story.watch_at = now;
     }
 
-    fn watch_files(story: *OpenStory, io: std.Io, now: Timestamp) kreate.WatcherError!void {
+    /// Whether there may be something to see: with `look_again`, only what it said.
+    pub fn is_noticed(story: *const OpenStory) bool {
+        return if (story.watcher) |*watcher| watcher.is_noticed else true;
+    }
+
+    fn watch_files(
+        story: *OpenStory,
+        host: *const Host,
+        now: Timestamp,
+        when: When,
+    ) kreate.WatcherError!void {
         if (story.watcher) |*watcher| {
-            if (watcher.poll_at(now)) |change| {
+            const polled = switch (when) {
+                .once_quiet => watcher.poll_at(now),
+                .now => watcher.refresh(now),
+            };
+            if (polled) |change| {
                 if (change != null) story.changed_at = now;
                 return;
             } else |failure| if (failure != error.OutOfMemory) return failure;
@@ -216,10 +243,10 @@ pub const OpenStory = struct {
             story.watch_at = now;
             story.forget_all();
         }
-        if (story.watch_at.nanoseconds > now.nanoseconds) return;
+        if (when == .once_quiet and story.watch_at.nanoseconds > now.nanoseconds) return;
         const rescan: std.Io.Duration = .fromMilliseconds(story.watch_options.rescan_ms);
         story.watch_at = now.addDuration(rescan);
-        try story.start_watch(io);
+        try story.start_watch(host);
         story.changed_at = now;
     }
 

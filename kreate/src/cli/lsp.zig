@@ -80,7 +80,7 @@ pub const Service = struct {
         service.reserved = try .init(story_mebibytes);
         const budget = service.reserved.budget();
         service.inbox = .init(budget.inbox);
-        service.server = .init(&budget, context.io, context.out, context.err);
+        service.server = .init(&budget, .of_process(context.io), context.out, context.err);
         service.input.init(input);
     }
 

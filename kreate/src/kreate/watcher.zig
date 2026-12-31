@@ -88,7 +88,7 @@ pub const Watcher = struct {
     seen: Scan,
     /// When a scan last differed from the one before, while its change is still to be given.
     unsettled_since: ?Timestamp = null,
-    /// Whether `notice` was called since the last scan.
+    /// Whether `notice` was called since the last scan, or that scan was in vain.
     is_noticed: bool = false,
     scanned_at: ?Timestamp = null,
 
@@ -123,7 +123,10 @@ pub const Watcher = struct {
         if (watcher.seen.failure) |failure| return failure;
         watcher.given.files = try watcher.read_files(&watcher.given.arena);
         // A file saved while they were read: the next polls give it.
-        if (try watcher.scan()) watcher.unsettled_since = .now(io, .awake);
+        if (try watcher.scan()) {
+            watcher.unsettled_since = .now(io, .awake);
+            watcher.is_noticed = true;
+        }
         return watcher;
     }
 
@@ -188,6 +191,21 @@ pub const Watcher = struct {
             watcher.unsettled_since = null;
             return failure;
         }
+        return watcher.give(now);
+    }
+
+    /// The story as it is now, for a host that knows that its files are quiet, or doesn't poll:
+    /// as `poll` once they are. What was saved while they were read is for the next call.
+    pub fn refresh(watcher: *Watcher, now: Timestamp) Error!?Change {
+        watcher.scanned_at = now;
+        watcher.is_noticed = false;
+        if (try watcher.scan()) watcher.unsettled_since = now;
+        if (watcher.unsettled_since == null) return null;
+        if (watcher.seen.failure) |failure| {
+            watcher.unsettled_since = null;
+            return failure;
+        }
+        defer watcher.is_noticed = watcher.unsettled_since != null;
         return watcher.give(now);
     }
 

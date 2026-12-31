@@ -138,6 +138,22 @@ test "files saved one after another come as one change, once they are quiet" {
     try testing.expectEqual(null, try desk.poll(1000));
 }
 
+test "a host that knows that the files are quiet is given a save at once" {
+    var desk: Desk = undefined;
+    try desk.init();
+    defer desk.deinit();
+    try testing.expectEqual(null, try desk.watcher.refresh(desk.now));
+    try desk.save("cards.ziggy", "{ \"moth\": .{ .cost = 12 } }\n");
+    const change = (try desk.watcher.refresh(desk.now)).?;
+    try testing.expectEqual(1, change.changed.len);
+    try testing.expectEqualStrings("cards.ziggy", change.changed[0]);
+    try testing.expectEqual(null, try desk.watcher.refresh(desk.now));
+    try testing.expect(!desk.watcher.is_noticed);
+    try desk.temporary.dir.deleteTree(io, "story");
+    try testing.expectError(error.FileNotFound, desk.watcher.refresh(desk.now));
+    try testing.expectEqual(null, try desk.watcher.refresh(desk.now));
+}
+
 test "a save by renaming, a new file and a removed one, and files that aren't the story's" {
     var desk: Desk = undefined;
     try desk.init();

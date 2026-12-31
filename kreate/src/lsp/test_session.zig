@@ -4,6 +4,7 @@ const std = @import("std");
 const testing = std.testing;
 const lsp = @import("lsp");
 const limits = @import("limits.zig");
+const Host = @import("host.zig").Host;
 const Reserved = @import("reserved.zig").Reserved;
 const Server = @import("server.zig").Server;
 
@@ -22,27 +23,46 @@ pub const Session = struct {
     server: Server,
     now: std.Io.Timestamp,
     io: std.Io,
+    /// The whole disk, for a server that is given its folders.
+    folders: [1]Host.Folder,
+    /// How long nothing was sent, for one that is told when that was long enough.
+    quiet_ms: u32,
 
     pub fn init(session: *Session) !void {
+        try session.init_on(.process);
+    }
+
+    /// What the server runs on: a process, or a host that gives it folders and no time.
+    pub const Kind = enum { process, editor };
+
+    pub fn init_on(session: *Session, kind: Kind) !void {
         session.reserved = try .init(story_mebibytes);
         session.io = testing.io;
         session.now = .zero;
         session.out = .init(testing.allocator);
         session.log = .init(testing.allocator);
         const budget = session.reserved.budget();
-        const out = &session.out.writer;
-        session.server = .init(&budget, session.io, out, &session.log.writer);
+        const root = try std.Io.Dir.cwd().openDir(session.io, "/", .{});
+        session.folders = .{.{ .path = "", .dir = root }};
+        session.quiet_ms = 0;
+        const host: Host = switch (kind) {
+            .process => .of_process(session.io),
+            .editor => .{ .io = session.io, .folders = &session.folders, .keeps_time = false },
+        };
+        session.server = .init(&budget, host, &session.out.writer, &session.log.writer);
         session.server.stories.watch_options.events = false;
     }
 
     pub fn deinit(session: *Session) void {
         session.server.deinit();
+        session.folders[0].dir.close(session.io);
         session.reserved.deinit();
         session.out.deinit();
         session.log.deinit();
     }
 
     pub fn receive(session: *Session, json: []const u8) !void {
+        session.quiet_ms = 0;
         try session.server.receive(json, session.now);
     }
 
@@ -72,6 +92,14 @@ pub const Session = struct {
     /// Lets the time pass, and the server do what waits for it.
     pub fn wait(session: *Session, milliseconds: u32) !void {
         const end = session.now.addDuration(.fromMilliseconds(milliseconds));
+        if (!session.server.stories.host.keeps_time) {
+            session.now = end;
+            session.quiet_ms += milliseconds;
+            if (session.quiet_ms < limits.quiet_ms) return;
+            return session.receive(
+                \\{"jsonrpc":"2.0","method":"kreate/quiet"}
+            );
+        }
         for (0..milliseconds / step_ms + 1) |_| {
             try session.server.tick(session.now);
             const left = @divTrunc(session.now.durationTo(end).nanoseconds, std.time.ns_per_ms);

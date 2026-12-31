@@ -9,18 +9,26 @@ const transcripts_folder = "test/lsp";
 const transcript_bytes_max = 1024 * 1024;
 
 /// Plays `text` to a new server; what the player says of it goes to `report`.
-fn play(name: []const u8, text: []const u8, report: *std.Io.Writer) !void {
+fn play(name: []const u8, text: []const u8, report: *std.Io.Writer, kind: Session.Kind) !void {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     var folder = testing.tmpDir(.{});
     defer folder.cleanup();
     var session: Session = undefined;
-    try session.init();
+    try session.init_on(kind);
     defer session.deinit();
     try transcript.play(&session, arena.allocator(), name, text, folder.dir, report);
 }
 
 test "every transcript plays" {
+    try play_all(.process);
+}
+
+test "every transcript plays on a host that only says when it is quiet" {
+    try play_all(.editor);
+}
+
+fn play_all(kind: Session.Kind) !void {
     const io = testing.io;
     var folder = try std.Io.Dir.cwd().openDir(io, transcripts_folder, .{ .iterate = true });
     defer folder.close(io);
@@ -39,7 +47,7 @@ test "every transcript plays" {
         defer testing.allocator.free(text);
         var report: std.Io.Writer.Allocating = .init(testing.allocator);
         defer report.deinit();
-        play(file.name, text, &report.writer) catch |failure| {
+        play(file.name, text, &report.writer, kind) catch |failure| {
             std.debug.print("{t}: {s}", .{ failure, report.written() });
             failed_count += 1;
         };
@@ -125,7 +133,7 @@ test "what is no transcript is refused, with its line" {
 fn expect_failure(text: []const u8, said: []const u8) !void {
     var report: std.Io.Writer.Allocating = .init(testing.allocator);
     defer report.deinit();
-    try testing.expectError(error.TranscriptFailed, play("t", text, &report.writer));
+    try testing.expectError(error.TranscriptFailed, play("t", text, &report.writer, .process));
     const written = report.written();
     try testing.expectEqualStrings(said, written[0..@min(said.len, written.len)]);
 }

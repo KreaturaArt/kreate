@@ -249,3 +249,42 @@ test "a story that needs more memory says so once, and keeps its syntax errors" 
     try testing.expectEqual(null, story.linked);
     try testing.expectEqual(0, std.mem.count(u8, said.buffered(), "window/showMessage"));
 }
+
+test "a client that never says that it is quiet has its story linked at a request" {
+    var memory: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer memory.deinit();
+    const arena = memory.allocator();
+    var folder = testing.tmpDir(.{});
+    defer folder.cleanup();
+    try folder.dir.writeFile(testing.io, .{ .sub_path = "story.krt", .data = "var a = 1\n" });
+    try folder.dir.writeFile(testing.io, .{ .sub_path = "b.krt", .data = "var b = 1\n" });
+    const root = try folder.dir.realPathFileAlloc(testing.io, ".", arena);
+    var session: Session = undefined;
+    try session.init_on(.editor);
+    defer session.deinit();
+    try session.start();
+    const server = &session.server;
+    try session.receive(try std.fmt.allocPrint(arena, "{{\"jsonrpc\":\"2.0\"," ++
+        "\"method\":\"textDocument/didOpen\",\"params\":{{\"textDocument\":{{" ++
+        "\"uri\":\"file://{s}/story.krt\",\"languageId\":\"kreate\",\"version\":1," ++
+        "\"text\":\"var a = 1\\n\"}}}}}}", .{root}));
+    try testing.expectEqual(0, server.links_count);
+    const ask = try std.fmt.allocPrint(arena, "{{\"jsonrpc\":\"2.0\",\"id\":1," ++
+        "\"method\":\"textDocument/hover\",\"params\":{{\"textDocument\":{{" ++
+        "\"uri\":\"file://{s}/story.krt\"}}," ++
+        "\"position\":{{\"line\":0,\"character\":4}}}}}}", .{root});
+    // Each request looks at the disk, as nobody says what changes there.
+    const texts = [_][]const u8{ "var b = 1\n", "var b = 1\n", "var b = 22\n" };
+    for (texts, [_]u32{ 1, 1, 2 }) |b, links| {
+        try folder.dir.writeFile(testing.io, .{ .sub_path = "b.krt", .data = b });
+        try session.receive(ask);
+        try testing.expectEqual(links, server.links_count);
+    }
+    // One that says so at least once is waited for.
+    try folder.dir.writeFile(testing.io, .{ .sub_path = "b.krt", .data = "var b = 333\n" });
+    try session.wait(limits.quiet_ms);
+    try testing.expectEqual(3, server.links_count);
+    try folder.dir.writeFile(testing.io, .{ .sub_path = "b.krt", .data = "var b = 4\n" });
+    try session.receive(ask);
+    try testing.expectEqual(3, server.links_count);
+}

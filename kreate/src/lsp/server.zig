@@ -18,7 +18,9 @@ const completions = @import("completions.zig");
 const disk_news = @import("disk_news.zig");
 const documents_module = @import("documents.zig");
 const formatting = @import("formatting.zig");
+const Host = @import("host.zig").Host;
 const limits = @import("limits.zig");
+const open_story = @import("open_story.zig");
 const outlines = @import("outlines.zig");
 const OpenStory = @import("open_story.zig").OpenStory;
 
@@ -70,6 +72,7 @@ const Notification = union(enum) {
     @"textDocument/didChange": types.TextDocument.DidChangeParams,
     @"textDocument/didClose": types.TextDocument.DidCloseParams,
     @"workspace/didChangeWatchedFiles": types.workspace.did_change_watched_files.Params,
+    @"kreate/quiet",
     other: lsp.MethodWithParams,
 };
 
@@ -141,6 +144,8 @@ pub const Server = struct {
     encoding: lsp.offsets.Encoding = .@"utf-16",
     /// Whether the editor can be asked to tell of files that change on the disk.
     tells_disk_news: bool = false,
+    /// Whether it ever said that no change came for a while, as a host without time asks it to.
+    tells_quiet: bool = false,
     /// Whether the editor shows Markdown in a hover, and in what it says of a completion item.
     takes_markdown: bool = false,
     takes_markdown_items: bool = false,
@@ -156,14 +161,14 @@ pub const Server = struct {
     /// The server must stay where it is once it took a message, as its stories do.
     pub fn init(
         budget: *const Budget,
-        io: std.Io,
+        host: Host,
         out: *std.Io.Writer,
         log: *std.Io.Writer,
     ) Server {
         assert(budget.refusal.len > 0);
         return .{
             .documents = .init(budget.documents),
-            .stories = .init(io, budget.scratch, budget.stories),
+            .stories = .init(host, budget.scratch, budget.stories),
             .sink = .init(budget.scratch.diagnostics),
             .request = .init(budget.request),
             .refusal = budget.refusal,
@@ -210,18 +215,48 @@ pub const Server = struct {
             const index: u32 = @intCast(position);
             if (!stories.is_open[index]) continue;
             server.request.reset();
-            try server.look(index, now);
+            try server.look(index, now, .once_quiet);
             try ziggy_checks.run(server);
             server.request.reset();
             if (stories.is_due(index, now)) try server.link_story(index);
         }
     }
 
+    /// Links each open story that changed, now that the client says that it is quiet.
+    fn settle_all(server: *Server, now: Timestamp) Error!void {
+        const stories = &server.stories;
+        for (0..limits.stories_max) |position| {
+            const index: u32 = @intCast(position);
+            if (!stories.is_open[index]) continue;
+            server.request.reset();
+            try server.look_at_once(index, now);
+            try ziggy_checks.run(server);
+            server.request.reset();
+            if (stories.stories[index].changed_at != null) try server.link_story(index);
+        }
+    }
+
+    /// Links the open story at `index` if it changed, without waiting until it is quiet.
+    fn settle(server: *Server, index: u32, now: Timestamp) Error!void {
+        if (server.stories.host.keeps_time) {
+            try server.look(index, now, .once_quiet);
+        } else try server.look_at_once(index, now);
+        if (server.stories.stories[index].changed_at != null) try server.link_story(index);
+    }
+
+    /// Looks for changed files without a wait. A client that reads the files for the server
+    /// is only made to when it said that some changed, if it does say so.
+    fn look_at_once(server: *Server, index: u32, now: Timestamp) Error!void {
+        assert(!server.stories.host.keeps_time);
+        if (server.tells_disk_news and !server.stories.stories[index].is_noticed()) return;
+        try server.look(index, now, .now);
+    }
+
     /// Looks for files of an open story that changed on the disk.
-    fn look(server: *Server, index: u32, now: Timestamp) Error!void {
+    fn look(server: *Server, index: u32, now: Timestamp, when: open_story.When) Error!void {
         const story = &server.stories.stories[index];
         const changed_at = story.changed_at;
-        const result = story.watch(server.stories.io, now);
+        const result = story.watch(&server.stories.host, now, when);
         if (!std.meta.eql(changed_at, story.changed_at)) ziggy_checks.mark_story(server, index);
         const failure = result orelse return;
         try server.say("can't read the files of '{s}': {t}", .{ story.place.root, failure });
@@ -386,7 +421,7 @@ pub const Server = struct {
         if (try server.is_out_of_turn(id, request)) return;
         switch (request.*) {
             .initialize => |*params| {
-                try server.respond(arena, id, "initialize", server.initialize(params));
+                try server.respond(arena, id, "initialize", server.initialize(arena, params));
                 server.phase = .running;
             },
             .shutdown => {
@@ -637,6 +672,8 @@ pub const Server = struct {
         if (server.stories.find(&server.documents, slot) == null) try server.touch(slot, now);
         const index = server.stories.find(&server.documents, slot) orelse return null;
         assert(server.stories.use(&server.documents, slot, now) == index);
+        // Nothing else would link it.
+        if (!server.stories.host.keeps_time and !server.tells_quiet) try server.settle(index, now);
         return .{ slot, index };
     }
 
@@ -647,8 +684,7 @@ pub const Server = struct {
         now: Timestamp,
     ) Error!?struct { u32, u32 } {
         const slot, const index = try server.place_of(uri, now) orelse return null;
-        try server.look(index, now);
-        if (server.stories.stories[index].changed_at != null) try server.link_story(index);
+        try server.settle(index, now);
         return .{ slot, index };
     }
 
@@ -687,6 +723,7 @@ pub const Server = struct {
 
     fn initialize(
         server: *Server,
+        arena: std.mem.Allocator,
         params: *const types.InitializeParams,
     ) lsp.ResultType("initialize") {
         assert(server.phase == .started);
@@ -731,8 +768,24 @@ pub const Server = struct {
                     .{ .commands = &.{code_actions.show_command} }
                 else
                     null,
+                .experimental = server.quiet_wish(arena) catch null,
             },
         };
+    }
+
+    /// `{"kreate":{"quiet":true}}`: the client is to send `kreate/quiet` once neither a message
+    /// nor a file came for a moment (spec §11.5.10), as the server can't wait for it. A client
+    /// that isn't asked gets its stories linked at its requests.
+    fn quiet_wish(
+        server: *const Server,
+        arena: std.mem.Allocator,
+    ) error{OutOfMemory}!?std.json.Value {
+        if (server.stories.host.keeps_time) return null;
+        var inner: std.json.ObjectMap = .empty;
+        try inner.put(arena, "quiet", .{ .bool = true });
+        var outer: std.json.ObjectMap = .empty;
+        try outer.put(arena, "kreate", .{ .object = inner });
+        return .{ .object = outer };
     }
 
     fn learn_editor(server: *Server, capabilities: *const types.ClientCapabilities) void {
@@ -780,6 +833,12 @@ pub const Server = struct {
             },
             .@"workspace/didChangeWatchedFiles" => |*params| {
                 disk_news.take(server, params.changes, now);
+            },
+            .@"kreate/quiet" => {
+                // A server that keeps the time itself didn't ask for it.
+                if (server.stories.host.keeps_time) return;
+                server.tells_quiet = true;
+                try server.settle_all(now);
             },
         }
     }
