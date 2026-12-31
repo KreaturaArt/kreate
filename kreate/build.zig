@@ -288,9 +288,9 @@ const package_files = [_][]const u8{
 /// Checks the package at the repository's root as a game gets it: test/package fetches a copy
 /// of the repository, builds and plays with what the fetch kept, then builds with
 /// `--fork=../kreate`. The game checks that its `kreate` reads no XLIFF and serves no editor, so
-/// that no game's build asks for xmlread, lsp-kit or Ziggy: what is fetched can't be checked, as Zig
-/// keeps a lazy package that the global cache has beside the others. The copies are in a folder
-/// that a build which succeeds deletes.
+/// that no game's build asks for xmlread, lsp-kit or Ziggy: what is fetched can't be checked, as
+/// Zig keeps a lazy package that the global cache has beside the others. The copies are in a
+/// folder that a build which succeeds deletes.
 fn add_package_check(b: *std.Build) *std.Build.Step {
     const work = b.addTempFiles();
     for (package_folders) |path| {
