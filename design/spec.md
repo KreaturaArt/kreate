@@ -2072,7 +2072,12 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 8. **Mods.** A mod is a folder of data files that a host puts in the place of the story's
    (§3.6.9), at the same paths, beside the story and not in it. `kreate lines [DIR] --mod MOD`
    gives the texts that the mod changed IDs of its own, in a lock file and a template in the
-   mod's own `l10n/`, where its catalogs stand too. Not built yet (§20.69).
+   mod's own `l10n/`, where its catalogs stand too. `kreate export` and `kreate import` take
+   `--mod MOD` for those, and `kreate build [DIR] --mod MOD` makes a data pack for each language
+   that has one: `winter.de.kreate` for `mods/winter/`, beside it. Each command checks the files as
+   `set_data` does. A mod's languages are the story's, as a game can set no other. A mod has no
+   language data of its own: a data file that a language has over the story's (§10.1.7) isn't laid
+   over a replaced one.
 
 ### 10.3 Catalogs
 
@@ -2648,6 +2653,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
+   | `kreate lines`, `export`, `import` and `build` with `--mod MOD` | the same for the texts that the data files of a mod changed, in the mod's own folder (§10.2.8); `build` writes only the mod's data packs, `MOD.de.kreate`, and nothing for a mod that changes no text |
    | `kreate preview CODE [DIR]` | writes the story with the texts of a language in their places, for reading, to `l10n/preview/CODE/` (§10.3.4) |
    | `kreate voice [DIR] [--language CODE]` | writes the lists of what each character's actor records, in the story's language or another, to `l10n/voice/CODE/` (§10.6) |
 
@@ -3864,7 +3870,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     stepped the story itself would take the core's loop away.
 58. Decided on 2026-12-29 by the maintainer, while planning the translation kit: it reads and writes
     PO, CSV and XLIFF 2.0. Mods (§10.2.8), catalogs of a replacement (§3.6.9), voice scripts
-    (§10.6) and `kreate preview` (§10.3.4) come after it. The last three are built since.
+    (§10.6) and `kreate preview` (§10.3.4) come after it. All four are built since.
 59. Decided on 2026-12-29 by the maintainer, while planning the translation kit: only `kreate
     import` writes `.po` files, and what is fuzzy is worked out from the source text an entry keeps
     (§10.3.2). Had `kreate lines` marked it, every writer's commit would touch every language's

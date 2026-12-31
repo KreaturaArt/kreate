@@ -95,7 +95,8 @@ test "kreate import: a translation comes back" {
 test "kreate import: what it refuses changes nothing" {
     var folder: Folder = .init();
     defer folder.deinit();
-    const usage = "usage: kreate import CODE FILE [DIR]\n       kreate import --check [DIR]\n";
+    const usage = "usage: kreate import CODE FILE [DIR] [--mod MOD]\n" ++
+        "       kreate import --check [DIR] [--mod MOD]\n";
     for ([_][]const []const u8{
         &.{"import"},
         &.{ "import", "de" },

@@ -1,15 +1,17 @@
-//! `kreate lines [DIR] [--check] [--merge] [--minor ID]` (spec §10.2, §11.4.1): gives each
-//! text of the story its line ID. It links the story, matches its translation units with the
-//! lock file `l10n/lines.ziggy` (line_match.zig), writes the file anew, with its schema
+//! `kreate lines [DIR] [--mod MOD] [--check] [--merge] [--minor ID]` (spec §10.2, §11.4.1):
+//! gives each text of the story its line ID. It links the story, matches its translation units
+//! with the lock file `l10n/lines.ziggy` (line_match.zig), writes the file anew, with its schema
 //! and the template of the story's catalogs, `l10n/story.pot` (catalog.zig), beside it, and
-//! tells what became of each ID: a line each, but for a story's first lock
-//! file, whose IDs are all new; and each option whose path changed (lines_options.zig). It
-//! keeps a fingerprint of each entry of the data files that a language has data over
-//! (grammar_units.zig), and tells which changed.
+//! tells what became of each ID: a line each, but for a story's first lock file, whose IDs are
+//! all new; and each option whose path changed (lines_options.zig). It keeps a fingerprint of
+//! each entry of the data files that a language has data over (grammar_units.zig), and tells
+//! which changed.
 //!
 //! - `--check`, for CI, writes nothing and fails if a file would change.
 //! - `--merge` takes a lock file git left conflicts in, and matches both sides.
 //! - `--minor ID`, any number of times, marks an edit that needs no new translation.
+//! - `--mod MOD` does it for the texts that the data files of a mod changed, in the mod's
+//!   own `l10n/` (mod_texts.zig).
 //!
 //! A `.po` file is never touched: a line is stale by the text its translation was made from
 //! (§10.3.2).
@@ -21,6 +23,7 @@ const kreate = @import("kreate");
 const limits = @import("core").limits;
 const Context = @import("context.zig").Context;
 const lines_options = @import("lines_options.zig");
+const mod_texts = @import("mod_texts.zig");
 const story = @import("story.zig");
 const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
@@ -33,17 +36,33 @@ const story_cue_table = compiler.story_cue_table;
 const translation_units = compiler.translation_units;
 const unit_lines = compiler.unit_lines;
 const Dir = std.Io.Dir;
+const Source = compiler.story_walk.Source;
 const Id = line_lock.Id;
 const Lock = line_lock.Lock;
 const Units = translation_units.Units;
 
-const usage = "usage: kreate lines [DIR] [--check] [--merge] [--minor ID]\n";
+const usage = "usage: kreate lines [DIR] [--mod MOD] [--check] [--merge] [--minor ID]\n";
 
 const Options = struct {
     path: []const u8 = ".",
+    mod: ?[]const u8 = null,
     check: bool = false,
     merge: bool = false,
     minor: []const Id = &.{},
+
+    /// What writes the files that `--check` finds behind.
+    fn command(options: *const Options, context: *const Context) Error![]const u8 {
+        const mod = options.mod orelse return "kreate lines";
+        return std.fmt.allocPrint(context.arena, "kreate lines --mod {s}", .{mod});
+    }
+};
+
+/// The texts that get IDs.
+const Opened = struct {
+    /// Whose `l10n/` has the lock file: `close` it.
+    source: Source,
+    units: Units,
+    grammar: grammar_units.Units,
 };
 
 const Error = story_texts.Error;
@@ -83,6 +102,10 @@ fn read_options(
             options.check = true;
         } else if (std.mem.eql(u8, argument, "--merge")) {
             options.merge = true;
+        } else if (std.mem.eql(u8, argument, "--mod") and index + 1 < arguments.len) {
+            if (options.mod != null) return error.UsageInvalid;
+            index += 1;
+            options.mod = arguments[index];
         } else if (std.mem.eql(u8, argument, "--minor") and index + 1 < arguments.len) {
             index += 1;
             const id = Id.of(arguments[index]) orelse return error.UsageInvalid;
@@ -100,21 +123,21 @@ fn read_options(
 }
 
 fn run(context: *const Context, options: *const Options) Error!Status {
-    const linking = try link_without_lock(context, options.path);
-    const linked = linking.linked.?;
-    const units = try story_texts.units_of(context, &linking);
-    const Source = compiler.story_walk.Source;
-    var source = Source.open(context.io, context.cwd, options.path) catch |failure| {
-        story.report_walk(context, options.path, failure);
-        return error.Reported;
-    };
-    defer source.close(context.io);
-    try check_alone(context, &source);
+    const opened = try open_texts(context, options);
+    defer opened.source.close(context.io);
+    const folder = opened.source.folder;
+    const units = &opened.units;
+    const linked = units.linked;
+    const grammar = &opened.grammar;
     const bytes_max = limits.lock_file_bytes_max;
-    const before = try read_file(context, source.folder, line_lock.path, bytes_max);
+    const before = try read_file(context, folder, line_lock.path, bytes_max);
+    if (options.mod != null and units.list.len == 0 and before == null) {
+        context.out.writeAll("the mod changes no text: there is nothing to translate\n") catch {};
+        return .ok;
+    }
     const versions = try read_versions(context, options, before);
     var not_changed: Id = undefined;
-    const result = line_match.match(context.arena, &units, .{
+    const result = line_match.match(context.arena, units, .{
         .versions = versions,
         .minor = options.minor,
         .not_changed = &not_changed,
@@ -133,22 +156,39 @@ fn run(context: *const Context, options: *const Options) Error!Status {
         },
     };
     if (before != null) write_changes(linked, &result, context.out) catch {};
-    const moved = try lines_options.collect(context.arena, &units, versions, &result);
+    const moved = try lines_options.collect(context.arena, units, versions, &result);
     lines_options.write(moved, context.out) catch {};
-    const grammar = try read_grammar(context, options.path, &source, linked);
     var lock = result.lock;
-    lock.sources = try sources_of(context.arena, &grammar);
-    write_source_changes(linked, versions, &grammar, context.out) catch {};
+    lock.sources = try sources_of(context.arena, grammar);
+    write_source_changes(linked, versions, grammar, context.out) catch {};
     write_gone_sources(versions, lock.sources, context.out) catch {};
-    const template = try template_of(context, &units, &grammar, &lock);
-    return finish(context, options, source.folder, before, template, &lock);
+    const template = try template_of(context, units, grammar, &lock);
+    return finish(context, options, folder, before, template, &lock);
+}
+
+/// The texts of the story, or those of its mod.
+fn open_texts(context: *const Context, options: *const Options) Error!Opened {
+    if (options.mod) |mod_path| {
+        const mod = try mod_texts.link(context, options.path, mod_path);
+        return .{ .source = mod.source, .units = mod.units, .grammar = .{} };
+    }
+    const linking = try link_without_lock(context, options.path);
+    const units = try story_texts.units_of(context, &linking);
+    const source = Source.open(context.io, context.cwd, options.path) catch |failure| {
+        story.report_walk(context, options.path, failure);
+        return error.Reported;
+    };
+    errdefer source.close(context.io);
+    try check_alone(context, &source);
+    const grammar = try read_grammar(context, options.path, &source, linking.linked.?);
+    return .{ .source = source, .units = units, .grammar = grammar };
 }
 
 /// The values of the data files that languages have data over.
 fn read_grammar(
     context: *const Context,
     path: []const u8,
-    source: *const compiler.story_walk.Source,
+    source: *const Source,
     linked: *const kreate.Linked,
 ) Error!grammar_units.Units {
     const listed = source.list_translations(context.io, context.arena) catch |failure| {
@@ -229,7 +269,7 @@ fn link_without_lock(context: *const Context, path: []const u8) Error!kreate.Lin
 }
 
 /// A script on its own shares its folder with no other story: both would write one lock file.
-fn check_alone(context: *const Context, source: *const compiler.story_walk.Source) Error!void {
+fn check_alone(context: *const Context, source: *const Source) Error!void {
     const name = source.script orelse return;
     var iterator = source.folder.iterate();
     for (0..limits.files_per_story_max) |_| {
@@ -260,8 +300,8 @@ fn read_versions(
     };
     if (conflict != null and !options.merge) return report(
         context,
-        line_lock.path ++ " has a merge conflict: 'kreate lines --merge' resolves it",
-        .{},
+        line_lock.path ++ " has a merge conflict: '{s} --merge' resolves it",
+        .{try options.command(context)},
     );
     const single = [_][]const u8{before};
     const sources: []const []const u8 = if (conflict) |*sides| sides else &single;
@@ -345,8 +385,9 @@ fn finish(
     for (&files) |*file| {
         if (file.before) |bytes| if (std.mem.eql(u8, bytes, file.after)) continue;
         if (options.check) {
-            context.err.print("kreate: {s} isn't up to date: run 'kreate lines'\n", .{
+            context.err.print("kreate: {s} isn't up to date: run '{s}'\n", .{
                 file.path,
+                try options.command(context),
             }) catch {};
             status = .failed;
             continue;

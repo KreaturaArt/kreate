@@ -275,7 +275,7 @@ test "kreate lines: a lock file that a link refuses" {
 test "kreate lines: what it refuses" {
     var folder: Folder = .init();
     defer folder.deinit();
-    const usage = "usage: kreate lines [DIR] [--check] [--merge] [--minor ID]\n";
+    const usage = "usage: kreate lines [DIR] [--mod MOD] [--check] [--merge] [--minor ID]\n";
     try folder.expect_run(&.{ "lines", "a", "b" }, .usage, "", usage);
     try folder.expect_run(&.{ "lines", "--minor" }, .usage, "", usage);
     try folder.expect_run(&.{ "lines", "--minor", "k7q2m" }, .usage, "", usage);

@@ -200,6 +200,22 @@ a rule. One without a translation it lets through.
 import --check` when a translation breaks a rule, say because a function that it calls is gone. A
 fuzzy text fails neither.
 
+**A mod** is a folder of data files that the game puts in the place of the story's, each at the path
+of the one it replaces: `mods/winter/cards.ziggy` for `cards.ziggy`. It stands beside the story, not
+in it. A text that the mod leaves as it was keeps the story's translation. The ones it changed have
+IDs, a template and catalogs in the mod's own `l10n/`, by the same commands:
+
+```sh
+kreate lines story --mod mods/winter                 # first, and after each change
+kreate export de story --mod mods/winter -o de.po
+kreate import de de.po story --mod mods/winter
+kreate build story --mod mods/winter                 # mods/winter.de.kreate
+```
+
+Whoever makes the mod runs them, and needs the story's folder for it. What a mod can't change:
+scripts, schemas, the keys of a map that is an enum, and text templates such as a card's rules
+text. [samples/mods/deep_winter/](../samples/mods/deep_winter/) is one.
+
 **Two branches** that both add texts merge without a conflict as a rule. Where git reports one in
 `l10n/lines.ziggy`, `kreate lines --merge` resolves it. A conflict in `l10n/story.pot` needs only
 another `kreate lines`.
@@ -295,8 +311,8 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
 - A slot that the core leaves null is an error only when the text prints it (`error.SlotNull`, with
   the slot's name in `rendered.slot`).
 - `rendered.spans()` has the emphasis and styles, `rendered.text()` a `\n` at each line break.
-- A replacement of the data (`set_data`) keeps the translation of each text that it leaves as it
-  was. It never changes a template: its translations hang on its text.
+- A replacement of the data (`set_data`) never changes a template: its translations hang on its
+  text.
 - After a reload make the texts again, as they read the story they were made from.
 
 [kreate/test/card_texts.zig](../kreate/test/card_texts.zig) and
@@ -313,10 +329,24 @@ const take = output.text_of(line.take); // "K7Q2M.2", or empty when it has none
 `line.language` is the language of the line's words, which is the story's own for a line that
 isn't translated yet.
 
+**A mod's file** goes in the place of the story's with `set_data`. The texts that it leaves as they
+were keep their translations. The others get theirs from the packs that came with the mod, of
+however many languages:
+
+```zig
+_ = try game.story.set_data(.relics, bytes, data_memory, &.{});
+const size = try kreate.data_pack_memory_bytes(pack_bytes); // of winter.de.kreate
+const german = try kreate.load_data_pack(pack_bytes, try gpa.alignedAlloc(u8, alignment, size));
+try game.story.translate_data(.relics, &.{&german});
+```
+
+Keep both memories as long as the file stands. A pack that was made of other bytes than the file's
+is refused (`error.PackOfAnotherFile`): build the mod again. An update of the game leaves it valid
+([data_pack_format.md](data_pack_format.md)).
+
 **Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
 `kreate.Story` takes the pack the host loaded ([pack_format.md](pack_format.md)).
 
 ## Not built yet
 
-Translations of mods and of a `set_data` replacement, and rules texts that read grammar tables
-(spec §20.58, §20.61).
+Rules texts that read grammar tables (spec §20.61).

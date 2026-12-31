@@ -1,0 +1,40 @@
+$ = Relics
+
+/// The relics of the stair, one field per relic. Each relic's `id` is its case
+/// of RelicId, and its field has the same name, so `@field(relics, id)` finds it.
+/// The types it uses are declared inside it: Ziggy reads a doc comment on a
+/// nested declaration, and markers are doc comments.
+struct Relics {
+    lantern_glass: Relic,
+    salt_charm: Relic,
+    drowned_bell: Relic,
+    tide_ring: Relic,
+
+    /// One relic.
+    struct Relic {
+        /// kreate: text
+        /// The relic's name, as the player reads it in a sentence ("the Salt Charm").
+        name: bytes,
+        /// kreate: text
+        /// What it does, on its tooltip. One short sentence.
+        effect: bytes,
+        id: RelicId,
+        rarity: Rarity,
+    }
+
+    /// kreate: enum
+    /// The relics: a story enum, so `.salt_charm` is an item in the scripts too.
+    union RelicId {
+        lantern_glass,
+        salt_charm,
+        drowned_bell,
+        tide_ring,
+    }
+
+    /// Plain data, not a story enum: the game sorts its rewards by it.
+    union Rarity {
+        common,
+        uncommon,
+        rare,
+    }
+}

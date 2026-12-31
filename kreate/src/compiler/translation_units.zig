@@ -189,7 +189,7 @@ fn unit_less(_: void, left: Unit, right: Unit) bool {
 }
 
 /// Each unit's place among its owner's, of units sorted by their owners.
-fn place_units(units: []Unit) void {
+pub fn place_units(units: []Unit) void {
     var start: usize = 0;
     while (start < units.len) {
         var end = start + 1;

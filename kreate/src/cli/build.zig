@@ -1,17 +1,22 @@
-//! `kreate build [DIR] [--strict] [-o FILE]` (spec §11.4.1): checks as `kreate check` does, then
-//! writes the linked story (docs/linked_format.md), the same bytes `kreate.link` gives, and
-//! beside it a pack for each language it is translated to (build_packs.zig). Without `-o`, the
-//! file is named after the story's folder or script and stands beside it, never in the story:
-//! `kreate build story` writes `story.kreate`, and `story.de.kreate` for German.
+//! `kreate build [DIR] [--mod MOD] [--strict] [-o FILE]` (spec §11.4.1): checks as `kreate
+//! check` does, then writes the linked story (docs/linked_format.md), the same bytes
+//! `kreate.link` gives, and beside it a pack for each language it is translated to
+//! (build_packs.zig). Without `-o`, the file is named after the story's folder or script and
+//! stands beside it, never in the story: `kreate build story` writes `story.kreate`, and
+//! `story.de.kreate` for German.
 //!
 //! `--strict`, for a release build, refuses more than the link does (build_strict.zig). A
 //! build that fails writes no file.
+//!
+//! With `--mod`, it checks the data files of a mod of the story, and writes the packs of their
+//! texts alone (build_mod.zig), beside the mod's folder: `winter.de.kreate` for `winter/`.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
 const Context = @import("context.zig").Context;
+const build_mod = @import("build_mod.zig");
 const build_packs = @import("build_packs.zig");
 const build_strict = @import("build_strict.zig");
 const story = @import("story.zig");
@@ -21,36 +26,69 @@ const Status = @import("root.zig").Status;
 const linked_image = compiler.linked_image;
 pub const extension = ".kreate";
 
+const usage = "usage: kreate build [DIR] [--mod MOD] [--strict] [-o FILE]\n";
+
+const Options = struct {
+    path: []const u8 = ".",
+    mod: ?[]const u8 = null,
+    output: ?[]const u8 = null,
+    strict: bool = false,
+};
+
 pub fn build(context: *const Context, arguments: []const []const u8) Status {
-    var path: ?[]const u8 = null;
-    var output: ?[]const u8 = null;
-    var strict = false;
-    var index: u32 = 0;
-    while (index < arguments.len) : (index += 1) {
-        const argument = arguments[index];
-        if (std.mem.eql(u8, argument, "-o") and index + 1 < arguments.len and output == null) {
-            index += 1;
-            output = arguments[index];
-        } else if (std.mem.eql(u8, argument, "--strict")) {
-            strict = true;
-        } else if (path == null and !std.mem.startsWith(u8, argument, "-")) {
-            path = argument;
-        } else {
-            context.err.writeAll("usage: kreate build [DIR] [--strict] [-o FILE]\n") catch {};
-            return .usage;
-        }
-    }
-    const story_path = path orelse ".";
-    const linking = story.read_and_link(context, story_path) orelse return .failed;
-    if (strict and !build_strict.passes(context, &linking)) return .failed;
-    const file = output orelse (default_output(context, story_path) orelse return .failed);
-    assert(file.len > 0);
-    return write_story(context, story_path, file, &linking, strict) catch |failure| {
+    const options = read_options(arguments) orelse {
+        context.err.writeAll(usage) catch {};
+        return .usage;
+    };
+    return write_files(context, &options) catch |failure| {
         if (failure == error.OutOfMemory) {
             context.err.writeAll("kreate: no memory for the linked story\n") catch {};
         }
         return .failed;
     };
+}
+
+fn read_options(arguments: []const []const u8) ?Options {
+    var options: Options = .{};
+    var path: ?[]const u8 = null;
+    var index: u32 = 0;
+    while (index < arguments.len) : (index += 1) {
+        const argument = arguments[index];
+        const has_value = index + 1 < arguments.len;
+        if (std.mem.eql(u8, argument, "-o") and has_value and options.output == null) {
+            index += 1;
+            options.output = arguments[index];
+        } else if (std.mem.eql(u8, argument, "--mod") and has_value and options.mod == null) {
+            index += 1;
+            options.mod = arguments[index];
+        } else if (std.mem.eql(u8, argument, "--strict")) {
+            options.strict = true;
+        } else if (path == null and !std.mem.startsWith(u8, argument, "-")) {
+            path = argument;
+        } else {
+            return null;
+        }
+    }
+    options.path = path orelse options.path;
+    assert(options.path.len > 0);
+    return options;
+}
+
+fn write_files(context: *const Context, options: *const Options) story_texts.Error!Status {
+    if (options.mod) |mod_path| {
+        const packs = try build_mod.make(context, options.path, mod_path, options.strict);
+        if (packs.len == 0) return .ok;
+        const file = options.output orelse
+            (default_output(context, mod_path) orelse return .failed);
+        try write_packs(context, file, packs);
+        return .ok;
+    }
+    const linking = story.read_and_link(context, options.path) orelse return .failed;
+    if (options.strict and !build_strict.passes(context, &linking)) return .failed;
+    const file = options.output orelse
+        (default_output(context, options.path) orelse return .failed);
+    assert(file.len > 0);
+    return write_story(context, options.path, file, &linking, options.strict);
 }
 
 /// Writes the story of `linking` to `file`, and its packs beside it.
@@ -70,13 +108,24 @@ fn write_story(
     linked_image.write(linked, &writer) catch unreachable;
     assert(writer.buffered().len == bytes.len);
     try write_file(context, file, bytes);
+    try write_packs(context, file, packs);
+    return .ok;
+}
+
+/// Writes `packs` beside `file`, the story's, named after it: `NAME.de.kreate`.
+fn write_packs(
+    context: *const Context,
+    file: []const u8,
+    packs: []const build_packs.Pack,
+) story_texts.Error!void {
+    assert(file.len > 0);
     const is_named = std.mem.endsWith(u8, file, extension);
     const stem = if (is_named) file[0 .. file.len - extension.len] else file;
     for (packs) |*pack| {
-        const name = try std.fmt.allocPrint(arena, "{s}.{s}{s}", .{ stem, pack.code, extension });
+        const parts = .{ stem, pack.code, extension };
+        const name = try std.fmt.allocPrint(context.arena, "{s}.{s}{s}", parts);
         try write_file(context, name, pack.bytes);
     }
-    return .ok;
 }
 
 fn write_file(

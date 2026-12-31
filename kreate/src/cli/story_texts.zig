@@ -228,19 +228,7 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         error.OutOfMemory => return error.OutOfMemory,
         error.LockInvalid => return error.Reported,
     };
-    const found = try compiler.unit_lines.of(context.arena, units.list, &lock);
-    const lines = try context.arena.alloc(*const line_lock.Line, found.len);
-    for (lines, found, units.list) |*line, maybe_line, *unit| {
-        line.* = maybe_line orelse {
-            const file = units.linked.files[unit.at.file].path;
-            context.err.print("{s}:{d}:{d}: a text without a line ID: run 'kreate lines'\n", .{
-                file,
-                unit.at.line,
-                unit.at.column,
-            }) catch {};
-            return error.Reported;
-        };
-    }
+    const lines = try lines_of(context, &units, &lock, "kreate lines");
     const opened = compiler.story_walk.Source.open(context.io, context.cwd, path) catch |failure| {
         story.report_walk(context, path, failure);
         return error.Reported;
@@ -267,6 +255,30 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         .lock_source = source,
         .lines = lines,
     };
+}
+
+/// The line in `lock` of each of `units`; `command` gives one to a text that has none.
+pub fn lines_of(
+    context: *const Context,
+    units: *const Units,
+    lock: *const line_lock.Lock,
+    command: []const u8,
+) Error![]const *const line_lock.Line {
+    assert(command.len > 0);
+    const found = try compiler.unit_lines.of(context.arena, units.list, lock);
+    const lines = try context.arena.alloc(*const line_lock.Line, found.len);
+    for (lines, found, units.list) |*line, maybe_line, *unit| {
+        line.* = maybe_line orelse {
+            context.err.print("{s}:{d}:{d}: a text without a line ID: run '{s}'\n", .{
+                units.linked.files[unit.at.file].path,
+                unit.at.line,
+                unit.at.column,
+                command,
+            }) catch {};
+            return error.Reported;
+        };
+    }
+    return lines;
 }
 
 /// Whether `lock` has the entries of `grammar` as they are.
@@ -318,7 +330,7 @@ pub fn read_lock(context: *const Context, source: []const u8) line_lock.Error!li
     };
 }
 
-fn write_diagnostic(context: *const Context, diagnostic: *const kreate_data.Diagnostic) void {
+pub fn write_diagnostic(context: *const Context, diagnostic: *const kreate_data.Diagnostic) void {
     assert(diagnostic.path.len > 0);
     context.err.print("{s}:{d}:{d}: {s}\n", .{
         diagnostic.path,

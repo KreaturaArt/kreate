@@ -1,0 +1,27 @@
+// relics.ziggy: the relics of the mod "Deep Winter", in the place of stair/relics.ziggy (spec
+// §3.6.9). A mod gives the whole file. The texts it leaves as they are keep the story's
+// translations; the three it changes have theirs in l10n/ beside this file (§10.2.8).
+.lantern_glass = .{
+    .name = "Ice Lantern",
+    .effect = "Start each fight with 2 more light.",
+    .id = .lantern_glass,
+    .rarity = .uncommon,
+},
+.salt_charm = .{
+    .name = "Salt Charm",
+    .effect = "Curses cost you 4 less HP.",
+    .id = .salt_charm,
+    .rarity = .common,
+},
+.drowned_bell = .{
+    .name = "Drowned Bell",
+    .effect = "Opens what the water hides.",
+    .id = .drowned_bell,
+    .rarity = .rare,
+},
+.tide_ring = .{
+    .name = "Tide Ring",
+    .effect = "Heal 3 HP after each fight.",
+    .id = .tide_ring,
+    .rarity = .uncommon,
+},

@@ -52,6 +52,7 @@ const usage =
     \\                            notes there are, such as externs to bind; --notes lists them
     \\  build [DIR] [--strict] [-o FILE]
     \\                            check, then write the linked story (DIR.kreate beside DIR)
+    \\                            and a pack for each of its languages
     \\  bind --zig [DIR] [--strict] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES]        run the story tests, every DIR/tests/*.krtest by default
@@ -74,6 +75,9 @@ const usage =
     \\  voice [DIR] [--language CODE]
     \\                            list the takes that each character's actor records, as
     \\                            CSV files in l10n/voice/CODE
+    \\
+    \\'lines', 'export', 'import' and 'build' take '--mod MOD', a folder of data files that
+    \\replace the story's: then their texts are those that the mod changed.
     \\
 ;
 
@@ -119,6 +123,8 @@ test {
     _ = @import("init_hook_test.zig");
     _ = check_module;
     _ = build_module;
+    _ = @import("build_mod.zig");
+    _ = @import("build_mod_test.zig");
     _ = bind_module;
     _ = @import("bind_data.zig");
     _ = test_module;

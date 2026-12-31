@@ -1,13 +1,16 @@
-//! `kreate import CODE FILE [DIR]` (spec §10.1.6, §10.3.1, §11.4.1): checks a translation that
-//! came back and merges it into the language's catalog, `l10n/CODE.po` (catalog_import.zig),
-//! which no other command writes. An entry that breaks a rule is told at its line in FILE and
-//! not taken; the others are, and the catalog keeps what it had for the rest. A file that
-//! can't be read, or isn't the language's, changes nothing. FILE is PO, or by its name
-//! CSV or XLIFF. The values of language data go into the files that the game reads,
+//! `kreate import CODE FILE [DIR] [--mod MOD]` (spec §10.1.6, §10.3.1, §11.4.1): checks a
+//! translation that came back and merges it into the language's catalog, `l10n/CODE.po`
+//! (catalog_import.zig), which no other command writes. An entry that breaks a rule is told at
+//! its line in FILE and not taken; the others are, and the catalog keeps what it had for the
+//! rest. A file that can't be read, or isn't the language's, changes nothing. FILE is PO, or by
+//! its name CSV or XLIFF. The values of language data go into the files that the game reads,
 //! `l10n/CODE/PATH.ziggy` (grammar_catalog.zig).
 //!
 //! `kreate import --check [DIR]`, for CI, checks the catalogs of all the story's languages as
 //! they are, writes nothing, and says how far each is.
+//!
+//! With `--mod`, the texts are those that the mod's data files changed, and the catalogs the
+//! mod's own (mod_texts.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,6 +20,7 @@ const core = @import("core");
 const languages = core.languages;
 const limits = core.limits;
 const Context = @import("context.zig").Context;
+const mod_texts = @import("mod_texts.zig");
 const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
 
@@ -25,12 +29,14 @@ const catalog_import = compiler.catalog_import;
 const grammar_catalog = compiler.grammar_catalog;
 const Remark = catalog_import.Remark;
 
-const usage = "usage: kreate import CODE FILE [DIR]\n       kreate import --check [DIR]\n";
+const usage = "usage: kreate import CODE FILE [DIR] [--mod MOD]\n" ++
+    "       kreate import --check [DIR] [--mod MOD]\n";
 
 const Options = struct {
     /// The language and its file, or null to check them all.
     given: ?struct { code: []const u8, file: []const u8 },
     path: []const u8,
+    mod: ?[]const u8,
 };
 
 /// Named as `run_export` is, whose own name is a keyword of Zig.
@@ -51,9 +57,16 @@ fn read_options(arguments: []const []const u8) ?Options {
     var positions: [3][]const u8 = undefined;
     var count: u32 = 0;
     var is_check = false;
-    for (arguments) |argument| {
+    var mod: ?[]const u8 = null;
+    var index: u32 = 0;
+    while (index < arguments.len) : (index += 1) {
+        const argument = arguments[index];
         if (std.mem.eql(u8, argument, "--check")) {
             is_check = true;
+        } else if (std.mem.eql(u8, argument, "--mod")) {
+            index += 1;
+            if (mod != null or index == arguments.len) return null;
+            mod = arguments[index];
         } else if (argument.len == 0 or argument[0] == '-' or count == positions.len) {
             return null;
         } else {
@@ -63,18 +76,19 @@ fn read_options(arguments: []const []const u8) ?Options {
     }
     if (is_check) {
         if (count > 1) return null;
-        return .{ .given = null, .path = if (count == 1) positions[0] else "." };
+        return .{ .given = null, .path = if (count == 1) positions[0] else ".", .mod = mod };
     }
     if (count < 2) return null;
     return .{
         .given = .{ .code = positions[0], .file = positions[1] },
         .path = if (count == 3) positions[2] else ".",
+        .mod = mod,
     };
 }
 
 fn run(context: *const Context, options: *const Options) story_texts.Error!Status {
     if (options.given) |*given| try story_texts.check_format(context, given.file);
-    const texts = try story_texts.open(context, options.path);
+    const texts = try mod_texts.open_texts(context, options.path, options.mod);
     defer texts.close(context);
     const all = texts.catalog_texts();
     const has_limits = check_limits(context, &texts);

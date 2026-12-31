@@ -1,0 +1,22 @@
+#. msgstr[0] is the form of CLDR's 'one'
+#. msgstr[1] is the form of CLDR's 'other'
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n == 1) ? 0 : 1;\n"
+"X-Source-Language: en\n"
+
+msgctxt "9CC1M"
+msgid "Ice Lantern"
+msgstr "Eislaterne"
+
+msgctxt "ZRWV4"
+msgid "Start each fight with 2 more light."
+msgstr "Beginne jeden Kampf mit 2 Licht mehr."
+
+msgctxt "9064K"
+msgid "Curses cost you 4 less HP."
+msgstr "Flüche kosten dich 4 LP weniger."
