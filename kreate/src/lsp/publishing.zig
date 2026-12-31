@@ -3,20 +3,20 @@
 //! a file's list until the next one, so a list is sent only if it isn't empty or the last one
 //! wasn't. Its memory is what is left of a request's.
 //!
-//! What Ziggy's own server says of an open file comes after what kreate has to say of it, in
-//! the same list. A file in no open story has that alone.
+//! What Ziggy's module finds in an open file (ziggy_checks.zig) comes after what kreate has to
+//! say of it, in the same list. A file in no open story has that alone.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const core = @import("core");
 const lsp = @import("lsp");
-const forwarding = @import("forwarding.zig");
 const limits = @import("limits.zig");
 const open_story = @import("open_story.zig");
 const Reports = @import("reports.zig").Reports;
 const server_module = @import("server.zig");
 const uri_module = @import("uri.zig");
+const ziggy_checks = @import("ziggy_checks.zig");
 
 const types = lsp.types;
 const Allocator = std.mem.Allocator;
@@ -86,7 +86,7 @@ fn linked_list(server: *Server, index: u32, path: []const u8) Error![]const type
     return &.{};
 }
 
-/// Sends the list of the open Ziggy file in `slot` after Ziggy's server had news of it: to the
+/// Sends the list of the open Ziggy file in `slot` after Ziggy's module had news of it: to the
 /// rest is added what the last link said.
 pub fn publish_again(server: *Server, slot: u32) Error!void {
     const stories = &server.stories;
@@ -99,21 +99,21 @@ pub fn publish_again(server: *Server, slot: u32) Error!void {
     try publish_file(server, index, path, try linked_list(server, index, path), true);
 }
 
-/// Sends the lists that Ziggy's server has for the open files that lost their story's.
+/// Sends the lists that Ziggy's module has for the open files that lost their story's.
 pub fn publish_storyless(server: *Server) Error!void {
     for (server.documents.documents, 0..) |document, position| {
         const slot: u32 = @intCast(position);
-        if (!document.is_open or server.ziggy.is_shown[slot]) continue;
+        if (!document.is_open or server.checks.is_shown[slot]) continue;
         if (server.stories.find(&server.documents, slot) == null) try publish_alone(server, slot);
     }
 }
 
-/// Sends the list of an open file in no open story, which is what Ziggy's server has for it.
+/// Sends the list of an open file in no open story, which is what Ziggy's module has for it.
 fn publish_alone(server: *Server, slot: u32) Error!void {
-    const list = try forwarding.list_beside(server, slot, &.{});
-    if (list.len == 0 and !server.ziggy.is_shown[slot]) return;
+    const list = try ziggy_checks.list_beside(server, slot, &.{});
+    if (list.len == 0 and !server.checks.is_shown[slot]) return;
     try send_list(server, server.documents.uris.get(slot), slot, list);
-    server.ziggy.is_shown[slot] = list.len > 0;
+    server.checks.is_shown[slot] = list.len > 0;
 }
 
 /// Says of the open file at `path` that it is too long to be read.
@@ -191,9 +191,9 @@ fn publish_file(
         if (!std.mem.eql(u8, last.uri, uri)) try clear_file(server, story, path);
     }
     const slot = server.stories.slot_of(&server.documents, index, path);
-    const beside = if (slot) |open| try forwarding.list_beside(server, open, list) else &.{};
-    const is_shown = if (slot) |open| server.ziggy.is_shown[open] else false;
-    if (slot) |open| server.ziggy.is_shown[open] = false;
+    const beside = if (slot) |open| try ziggy_checks.list_beside(server, open, list) else &.{};
+    const is_shown = if (slot) |open| server.checks.is_shown[open] else false;
+    if (slot) |open| server.checks.is_shown[open] = false;
     if (list.len + beside.len == 0) {
         if (story.published.contains(path)) return clear_file(server, story, path);
         if (is_shown) try send_list(server, uri, slot, &.{});

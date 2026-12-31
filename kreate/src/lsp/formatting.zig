@@ -1,5 +1,5 @@
-//! Formats an open script as `kreate fmt` does (spec §2.7, §11.5.7): one edit, over the whole
-//! file. A Ziggy file is Ziggy's own server's to format (forwarding.zig).
+//! Formats an open file (spec §11.5.7): a script as `kreate fmt` does (§2.7), and a Ziggy file
+//! as `ziggy fmt` does (ziggy_files.zig). It is one edit, over the whole file.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -9,6 +9,7 @@ const lsp = @import("lsp");
 const Block = @import("budget.zig").Block;
 const Server = @import("server.zig").Server;
 const ranges = @import("ranges.zig");
+const ziggy_files = @import("ziggy_files.zig");
 
 const format = compiler.format;
 const parser_module = compiler.parser;
@@ -17,15 +18,22 @@ const Carver = compiler.memory_carver.Carver;
 const TextEdit = lsp.types.TextEdit;
 const file_bytes_max = core.limits.file_bytes_max;
 
-/// What gives the open script in `slot` its layout, nothing if it has it. Null for one with a
+/// What gives the open file in `slot` its layout, nothing if it has it. Null for one with a
 /// syntax error, which its diagnostics show, or one that is too long.
 pub fn edits_of(server: *Server, slot: u32) Allocator.Error!?[]const TextEdit {
-    assert(server.documents.documents[slot].language == .script);
     const source = server.documents.text_of(slot) orelse return null;
     const arena = server.request.allocator();
-    // Indentation makes a file longer, up to the longest that kreate reads.
-    const output = try arena.alloc(u8, file_bytes_max);
-    const formatted = formatted_of(source, server.stories.scratch.build, output) orelse return null;
+    const language = server.documents.documents[slot].language;
+    // It holds until the module is used again.
+    var ziggy_memory = server.checks.arena();
+    const formatted = switch (language) {
+        .script => formatted: {
+            // Indentation makes a file longer, up to the longest that kreate reads.
+            const output = try arena.alloc(u8, file_bytes_max);
+            break :formatted formatted_of(source, server.stories.scratch.build, output);
+        },
+        .document, .schema => try ziggy_files.format(ziggy_memory.allocator(), language, source),
+    } orelse return null;
     if (std.mem.eql(u8, source, formatted)) return &.{};
     const all: ranges.Span = .{ .start = 0, .end = @intCast(source.len) };
     return try arena.dupe(TextEdit, &.{.{

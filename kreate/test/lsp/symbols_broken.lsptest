@@ -64,6 +64,9 @@ file broken.ziggy
   "text":".price = 3,\n.stalls = {\n    \"wren\": 2,\n    \"the moth\": 4,\n},\n"}}}
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/broken.ziggy",
   "languageId":"ziggy","version":1,"text":".price = \n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/broken.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":7},"end":{"line":0,"character":8}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/shop.ziggy-schema",
   "languageId":"ziggy_schema","version":1,
   "text":"$ = Shop\n\nstruct Shop {\n    price: int,\n    stalls: {:}int,\n}\n"}}}
@@ -78,6 +81,9 @@ wait 150
   "message":"no 'end cue' closes this cue; it ends at 21:1"},{"range":{"start":{"line":20,
   "character":0},"end":{"line":20,"character":0}},"severity":1,"code":"syntax","source":"kreate",
   "message":"expected a name"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/broken.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":7},"end":{"line":0,"character":8}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
 
 # A script with syntax errors has what could be read of it.
 > {"id":2,"method":"textDocument/documentSymbol",

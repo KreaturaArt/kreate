@@ -4,14 +4,11 @@
 //! It is the server without its process: `Server` takes one message at a time and writes its
 //! answers to a writer, `Inbox` cuts messages out of the bytes that come in, and
 //! `Reserved` is the memory they take, all of it given at the start. The command (cli/lsp.zig)
-//! reads standard input and tells the time; a test does neither. What is Ziggy's own server's
-//! to do goes through `forwarding`, for whoever runs that server.
+//! reads standard input and tells the time; a test does neither.
 
 pub const Inbox = @import("inbox.zig").Inbox;
 pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
-pub const Ziggy = @import("ziggy.zig").Ziggy;
-pub const forwarding = @import("forwarding.zig");
 pub const limits = @import("limits.zig");
 
 test {
@@ -23,7 +20,6 @@ test {
     _ = @import("cursor_in_data.zig");
     _ = @import("documents.zig");
     _ = @import("formatting.zig");
-    _ = @import("forwarding_test.zig");
     _ = @import("inbox_test.zig");
     _ = @import("moved.zig");
     _ = @import("open_story_test.zig");
@@ -35,11 +31,12 @@ test {
     _ = @import("region.zig");
     _ = @import("renames_test.zig");
     _ = @import("reports.zig");
+    _ = @import("schema_files.zig");
     _ = @import("server_test.zig");
     _ = @import("symbol_search.zig");
     _ = @import("text_store.zig");
     _ = @import("transcript_test.zig");
     _ = @import("uri.zig");
-    _ = @import("ziggy.zig");
+    _ = @import("ziggy_checks_test.zig");
     _ = @import("ziggy_files_test.zig");
 }

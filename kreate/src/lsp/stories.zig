@@ -186,7 +186,7 @@ pub const Stories = struct {
     }
 
     /// Whether the open file in `slot` is one of the open story's.
-    fn holds(stories: *const Stories, index: u32, documents: *const Documents, slot: u32) bool {
+    pub fn holds(stories: *const Stories, index: u32, documents: *const Documents, slot: u32) bool {
         assert(stories.is_open[index]);
         const place = stories.stories[index].place;
         const home = stories.homes[slot];

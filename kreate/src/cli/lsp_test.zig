@@ -17,7 +17,7 @@ fn serve(bytes: []const u8, out: *std.Io.Writer, err: *std.Io.Writer) !Status {
     var input = try folder.dir.openFile(testing.io, "input", .{});
     defer input.close(testing.io);
     const context = context_of(out, err);
-    return lsp.serve(&context, input, .{ .story_mebibytes = story_mebibytes });
+    return lsp.serve(&context, input, story_mebibytes);
 }
 
 fn context_of(out: *std.Io.Writer, err: *std.Io.Writer) Context {
@@ -101,7 +101,7 @@ const Editor = struct {
     /// More than the turns a test takes, each of 250 ms at most.
     const turns_max = 1000;
 
-    fn init(editor: *Editor, ziggy: []const u8) !void {
+    fn init(editor: *Editor) !void {
         const io = testing.io;
         editor.* = .{
             .pipe = std.process.spawn(io, .{
@@ -115,8 +115,7 @@ const Editor = struct {
             .service = undefined,
         };
         editor.context = context_of(&editor.out.writer, &editor.err.writer);
-        const options: lsp.Options = .{ .story_mebibytes = story_mebibytes, .ziggy = ziggy };
-        try editor.service.init(&editor.context, editor.pipe.stdout.?, options);
+        try editor.service.init(&editor.context, editor.pipe.stdout.?, story_mebibytes);
         try editor.send(
             \\{"id":1,"method":"initialize","params":{"capabilities":{}}}
         );
@@ -166,36 +165,12 @@ const format_document =
     \\{"uri":"file:///nowhere/a.ziggy"},"options":{"tabSize":4,"insertSpaces":true}}}
 ;
 
-test "a ziggy that isn't there, or ends at once, is given up" {
-    const cases = [_]struct { []const u8, []const u8 }{
-        .{ "no-such-ziggy", "no 'ziggy' on the PATH" },
-        .{ "false", "'ziggy lsp' ends before it answers" },
-    };
-    for (cases) |case| {
-        const program, const reason = case;
-        var editor: Editor = undefined;
-        try editor.init(program);
-        defer editor.deinit();
-        try editor.send(open_document);
-        try editor.expect(reason);
-        try editor.send(format_document);
-        try editor.expect("\"id\":2,\"result\":null");
-    }
-}
-
-test "ziggy's own server formats a file, and says what is wrong with it" {
-    var probe = std.process.spawn(testing.io, .{
-        .argv = &.{ "ziggy", "version" },
-        .stdin = .ignore,
-        .stdout = .ignore,
-    }) catch return error.SkipZigTest;
-    probe.kill(testing.io);
+test "a Ziggy file is laid out and checked without a ziggy on the PATH" {
     var editor: Editor = undefined;
-    try editor.init("ziggy");
+    try editor.init();
     defer editor.deinit();
     try editor.send(open_document);
     try editor.send(format_document);
-    // As `ziggy fmt` has it.
     try editor.expect("\"newText\":\".{ .a = 1, .b = 2 }\\n\"");
     try editor.send(
         \\{"method":"textDocument/didChange","params":{"textDocument":{

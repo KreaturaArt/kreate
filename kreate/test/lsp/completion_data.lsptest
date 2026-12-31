@@ -48,9 +48,6 @@ file cards.ziggy
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
   "languageId":"ziggy","version":1,
   "text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.gate\", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}}}
-ziggy< {"id":1,"method":"initialize","params":{"clientInfo":{"name":"kreate"},
-  "capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},
-  "hover":{"contentFormat":["plaintext"]}},"general":{"positionEncodings":["utf-16"]}}}}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/fair/fair.krt",
   "diagnostics":[{"range":{"start":{"line":6,"character":10},"end":{"line":6,"character":13}},
@@ -60,20 +57,16 @@ wait 150
   "diagnostics":[{"range":{"start":{"line":0,"character":10},"end":{"line":0,"character":14}},
   "severity":3,"code":"unheard","source":"kreate",
   "message":"no 'on' line names the character mara"}]}}
-ziggy> {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16","hoverProvider":true},
-  "serverInfo":{"name":"Ziggy","version":"0.3.0"}}}
-ziggy< {"method":"initialized","params":{}}
-ziggy< {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
-  "languageId":"ziggy","version":1,
-  "text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.gate\", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}}}
 
 # The first step of an area's path, once its quote is typed, though the string isn't closed.
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
   "version":2},
   "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
-ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":2,
-  "uri":"$root/cards.ziggy"},
-  "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":1,"character":41},"end":{"line":1,"character":59}},
+  "severity":1,"source":"ziggy","message":"unexpected token"},{"range":{"start":{"line":2,
+  "character":11},"end":{"line":2,"character":13}},"severity":1,"source":"ziggy",
+  "message":"missing token: ',' after field value"}]}}
 > {"id":2,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":42},"context":{"triggerKind":2,"triggerCharacter":"\""}}}
 < {"id":2,"result":{"isIncomplete":false,"items":[{"label":"fair","kind":9,"detail":"folder",
@@ -84,9 +77,8 @@ ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":2,
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
   "version":3},
   "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.\", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
-ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":3,
-  "uri":"$root/cards.ziggy"},
-  "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.\", .next = .owl },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
+  "diagnostics":[]}}
 > {"id":3,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":47},"context":{"triggerKind":2,"triggerCharacter":"."}}}
 < {"id":3,"result":{"isIncomplete":false,"items":[{"label":"gate","kind":7,"detail":"area",
@@ -97,9 +89,9 @@ ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":3,
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
   "version":4},
   "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.gate\", .next = . },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
-ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":4,
-  "uri":"$root/cards.ziggy"},
-  "contentChanges":[{"text":"{\n    \"moth\": .{ .title = \"Moth\", .scene = \"fair.gate\", .next = . },\n    \"owl\": .{ .title = \"Owl\", .scene = \"fair.gate\", .next = .moth },\n}\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":4,
+  "diagnostics":[{"range":{"start":{"line":1,"character":62},"end":{"line":1,"character":63}},
+  "severity":1,"source":"ziggy","message":"unexpected token"}]}}
 > {"id":4,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":63},"context":{"triggerKind":2,"triggerCharacter":"."}}}
 < {"id":4,"result":{"isIncomplete":false,"items":[{"label":"moth","kind":20,"detail":"Card",
@@ -115,13 +107,10 @@ ziggy< {"method":"textDocument/didChange","params":{"textDocument":{"version":4,
   "sortText":"6.owl","textEdit":{"range":{"start":{"line":1,"character":62},"end":{"line":1,
   "character":62}},"newText":".owl"},"data":[0,1,1,8]}]}}
 
-# A field is Ziggy's to complete; no string is, so its server isn't asked after a quote.
+# Neither a field's name nor text has anything of the story's.
 > {"id":6,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":16},"context":{"triggerKind":2,"triggerCharacter":"."}}}
-ziggy< {"id":2,"method":"textDocument/completion",
-  "params":{"textDocument":{"uri":"$root/cards.ziggy"},"position":{"line":1,"character":16}}}
-ziggy> {"id":2,"result":[{"label":"scene","kind":5}]}
-< {"id":6,"result":[{"label":"scene","kind":5}]}
+< {"id":6,"result":null}
 > {"id":7,"method":"textDocument/completion","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":1,"character":25},"context":{"triggerKind":2,"triggerCharacter":"\""}}}
 < {"id":7,"result":null}

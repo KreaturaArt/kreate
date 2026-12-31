@@ -1,0 +1,48 @@
+# The columns of Ziggy's errors, in what the editor counts them in: UTF-16.
+file cards.ziggy-schema
+| $ = {:}Card
+|
+| struct Card {
+|     /// Printed at the top.
+|     title: bytes,
+|     /// kreate: area
+|     /// Played when the card is drawn.
+|     scene: ?bytes,
+| }
+
+> {"id":1,"method":"initialize","params":{"capabilities":{}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+
+# Errors of the schema and of the syntax, after an umlaut and after a letter of two units.
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "languageId":"ziggy","version":1,
+  "text":"{ \"ü\": .{ .title = 1, .scene = null }, \"𝔐\": .{ .title = 2, .scene = null } }\n"}}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":1,
+  "diagnostics":[{"range":{"start":{"line":0,"character":19},"end":{"line":0,"character":20}},
+  "severity":1,"source":"ziggy","message":"schema: expected bytes found int"},
+  {"range":{"start":{"line":0,"character":57},"end":{"line":0,"character":58}},"severity":1,
+  "source":"ziggy","message":"schema: expected bytes found int"}]}}
+wait 150
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":2},"contentChanges":[{"text":"{ \"ü\": .{ .title = } }\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":2,
+  "diagnostics":[{"range":{"start":{"line":0,"character":17},"end":{"line":0,"character":18}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
+  "version":3},"contentChanges":[{"text":"{ \"𝔐\": .{ .title = } }\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":3,
+  "diagnostics":[{"range":{"start":{"line":0,"character":18},"end":{"line":0,"character":19}},
+  "severity":1,"source":"ziggy","message":"missing following value"}]}}
+wait 150
+
+> {"id":2,"method":"shutdown"}
+< {"id":2,"result":null}
+> {"method":"exit"}

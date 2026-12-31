@@ -34,14 +34,9 @@ pub const references_max: u32 = 64 * 1024;
 /// Declarations that a search gives: the best ones.
 pub const symbols_max: u32 = 256;
 
-/// How often Ziggy's own server is started with the open files as they are, and how many of its
-/// answers the editor may wait for.
-pub const ziggy_starts_max: u32 = 2;
-pub const ziggy_requests_max: u32 = 64;
-/// What waits to be written to it: a changed file waits until there is room for it whole, and
-/// the last bytes are for everything else.
-pub const ziggy_outbox_bytes: u32 = 2 * message_bytes_max;
-pub const ziggy_outbox_spare_bytes: u32 = 1024 * 1024;
+/// What Ziggy's module may take to check a file or to lay it out: far more than for any that a
+/// person writes, but not for every one of 1 MiB.
+pub const ziggy_bytes_max: u32 = 64 * 1024 * 1024;
 /// What is kept of the diagnostics it has for a file.
 pub const ziggy_list_bytes_max: u32 = 16 * 1024;
 
@@ -54,7 +49,7 @@ comptime {
     assert(message_bytes_max > 2 * file_bytes_max);
     // A message read holds at most its own strings, and arrays that grew to hold them.
     assert(request_bytes_max >= 4 * message_bytes_max);
-    assert(ziggy_outbox_bytes - ziggy_outbox_spare_bytes > message_bytes_max);
+    assert(ziggy_bytes_max > 16 * file_bytes_max);
     assert(story_mebibytes_min <= story_mebibytes_default);
     assert(story_mebibytes_default <= story_mebibytes_max);
 }
