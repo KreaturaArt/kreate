@@ -23,7 +23,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: editors/vscode
@@ -41,5 +41,15 @@ jobs:
       - name: Fetch the packages
         run: mise run install
 
-      - name: Test the grammars and the settings
+      - name: Check the types, and test the grammars, the settings and the paths
         run: mise run test
+
+      - name: Build the package
+        run: mise run package
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v6
+        with:
+          name: kreate.vsix
+          path: editors/vscode/kreate.vsix
+          if-no-files-found: error

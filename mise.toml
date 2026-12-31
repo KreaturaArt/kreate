@@ -4,12 +4,13 @@
 #   mise //kreate:ci
 #   mise //tree-sitter-kreate:ci
 #   mise //godot-kreate:check
+#   mise //editors/vscode:package
 #   mise //tree-sitter-kreate:run-zig-dvui samples/story/fair/fair.krt
 #   mise //tree-sitter-kreate:helix samples/story/fair/fair.krt
 monorepo_root = true
 
 [monorepo]
-config_roots = ["kreate", "tree-sitter-kreate", "godot-kreate"]
+config_roots = ["kreate", "tree-sitter-kreate", "godot-kreate", "editors/vscode"]
 
 [env]
 # Zig's local cache and packages go to the home cache, as the maintainer's shell sets them,

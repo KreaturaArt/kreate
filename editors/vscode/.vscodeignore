@@ -1,0 +1,13 @@
+# Everything, but for what is named here.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!out/THIRD_PARTY.md
+!icon.png
+!*.language-configuration.json
+!syntaxes/*.tmLanguage.json
+!out/desktop.js
+!out/browser.js
+!out/bin/kreate.wasm
