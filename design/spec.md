@@ -2427,7 +2427,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    character, prop, area, data field or setting fails at `zig build`; the string forms of §11.1
    stay for hosts without bindings, such as the Godot plugin. Every function of `Host` is
    optional: the core declares those it implements, and a missing one is unbound, so its
-   fallback runs (§11.1.5) and the dock and `kreate check` list it as unbound. A declared
+   fallback runs (§11.1.5) and the dock and `kreate check --notes` list it as unbound. A declared
    function whose name or parameters no longer match the story fails at comptime, so a story
    that renames a routine or changes its parameters breaks the core's build, not the running
    game, and so does an enum case the core switches on exhaustively. The bindings of a strict
@@ -2588,14 +2588,14 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | Command | Does |
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
-   | `kreate check [DIR]` | imports and links the story and reports every error, unbound externs and the dock's information (§12.5.2); writes nothing |
+   | `kreate check [DIR] [--notes]` | imports and links the story and reports every error, and in one line how much the dock's information list has of each kind (§12.5.2), externs for a host to bind among them; `--notes` lists them, each with its place; writes nothing |
    | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [FILES]` | runs story tests (§11.2) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
    | `kreate fmt [FILES\|DIR] [--check] [--stdin]` | writes kreate files in the one layout of §2.7 and names those it changed: the files given, or every `.krt` and `.kreate` file of the folder, without an argument the current one; `--check` writes nothing, names the files that would change and fails if there is one; `--stdin` formats standard input to standard output, for editors. A file with a syntax error is reported as `kreate check` reports it and stays as it is, and the others are formatted. Ziggy files are `ziggy fmt`'s |
    | `kreate lsp [--story-memory MIB]` | the language server, for editors (§11.5), over standard input and output |
-   | `kreate watch [DIR]` | relinks on every save and reports every error, as `kreate check`; a running dev build watches the story itself (§11.3.7) |
+   | `kreate watch [DIR] [--notes]` | relinks on every save and reports what `kreate check` does; a running dev build watches the story itself (§11.3.7) |
    | `kreate lines [DIR] [--check] [--merge] [--minor ID]` | gives the texts line IDs, in `l10n/lines.ziggy` (§10.2), and writes the catalogs' template, `l10n/story.pot` (§10.3.6); `--check` writes nothing and fails if either is behind |
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
@@ -2642,8 +2642,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 ### 11.5 The language server
 
 `kreate lsp` speaks the Language Server Protocol over standard input and output, and logs to
-standard error. It knows a story as the linker knows it and reports what `kreate check` reports
-(§11.4.1), so a story is checked without it too.
+standard error. It knows a story as the linker knows it and reports what `kreate check --notes`
+reports (§11.4.1), so a story is checked without it too.
 
 1. **Files.** It serves `.krt`, `.kreate`, `.ziggy` and `.ziggy-schema` files, so an editor runs
    one server per story. What is Ziggy's own it asks Ziggy's server (rule 6).

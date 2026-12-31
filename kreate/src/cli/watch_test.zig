@@ -101,6 +101,11 @@ test "kreate watch: the first report is a check's, and each save gives its own" 
     desk.clear();
     try desk.settle(&watching);
     try testing.expectEqualStrings("", desk.out.buffered());
+    watching.are_notes_listed = true;
+    watching.report();
+    try testing.expect(std.mem.count(u8, desk.out.buffered(), "\n") > 1);
+    watching.are_notes_listed = false;
+    desk.clear();
 
     // A broken script, saved with a new file beside it: one report.
     try desk.save("story.krt", broken);
@@ -176,5 +181,5 @@ test "kreate watch: no story, and a command line it doesn't take" {
     try testing.expectEqualStrings("kreate: no story at 'absent'\n", desk.err.buffered());
     desk.clear();
     try testing.expectEqual(cli.Status.usage, cli.run(&desk.context, &.{ "watch", "a", "b" }));
-    try testing.expectEqualStrings("usage: kreate watch [DIR]\n", desk.err.buffered());
+    try testing.expectEqualStrings("usage: kreate watch [DIR] [--notes]\n", desk.err.buffered());
 }

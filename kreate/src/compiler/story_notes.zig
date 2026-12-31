@@ -268,7 +268,65 @@ fn push_externs(table: Table, list: *List) void {
     }
 }
 
-/// The notes as text, a note a line, for goldens and `kreate check`.
+/// What a summary counts together, and says of one and of more.
+const Summed = struct { kinds: []const Kind, one: []const u8, more: []const u8 };
+
+const summed = [_]Summed{
+    .{ .kinds = &.{.trap}, .one = "menu can trap the player", .more = "menus can trap the player" },
+    .{
+        .kinds = &.{.unanswered},
+        .one = "event that no line answers",
+        .more = "events that no line answers",
+    },
+    .{
+        .kinds = &.{.untabled},
+        .one = "event area that no data names",
+        .more = "event areas that no data names",
+    },
+    .{
+        .kinds = &.{.unheard},
+        .one = "actor that no 'on' line names",
+        .more = "actors that no 'on' line names",
+    },
+    .{
+        .kinds = &.{.runs_out},
+        .one = "area where a run can run out",
+        .more = "areas where a run can run out",
+    },
+    .{ .kinds = &.{.offstage}, .one = "character offstage", .more = "characters offstage" },
+    .{
+        .kinds = &.{ .extern_routine, .extern_function },
+        .one = "extern for the host to bind",
+        .more = "externs for the host to bind",
+    },
+};
+
+comptime {
+    // Each kind is in one of them.
+    var count: u32 = 0;
+    for (summed) |sum| count += sum.kinds.len;
+    assert(count == std.enums.values(Kind).len);
+}
+
+/// How many notes there are of what, in one line; nothing without a note.
+pub fn write_summary(notes: []const Note, writer: *Writer) Writer.Error!void {
+    if (notes.len == 0) return;
+    var left: usize = notes.len;
+    for (summed) |sum| {
+        var count: u32 = 0;
+        for (notes) |note| {
+            if (std.mem.findScalar(Kind, sum.kinds, note.kind) != null) count += 1;
+        }
+        if (count == 0) continue;
+        if (left < notes.len) try writer.writeAll("; ");
+        try writer.print("{d} {s}", .{ count, if (count == 1) sum.one else sum.more });
+        left -= count;
+    }
+    assert(left == 0);
+    try writer.writeAll(" (--notes lists them)\n");
+}
+
+/// The notes as text, a note a line, for goldens and `kreate check --notes`.
 pub fn write_notes(
     linked: *const Linked,
     notes: []const Note,

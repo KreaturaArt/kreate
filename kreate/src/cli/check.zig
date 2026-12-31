@@ -1,5 +1,6 @@
-//! `kreate check [DIR]` (spec §11.4.1): imports and links the story, and reports every
-//! error, then the information list (§12.5.2), unbound externs included. It writes nothing.
+//! `kreate check [DIR] [--notes]` (spec §11.4.1): imports and links the story, and reports
+//! every error, then how long the information list is (§12.5.2), unbound externs included, or
+//! with `--notes` all of it. It writes nothing.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -11,22 +12,55 @@ const Status = @import("root.zig").Status;
 
 const story_notes = compiler.story_notes;
 
-pub fn check(context: *const Context, arguments: []const []const u8) Status {
-    if (arguments.len > 1) {
-        context.err.writeAll("usage: kreate check [DIR]\n") catch {};
-        return .usage;
+/// The command line of `kreate check` and of `kreate watch`.
+pub const Options = struct {
+    path: []const u8 = ".",
+    /// Whether the information list is written whole, not summed up.
+    are_notes_listed: bool = false,
+
+    /// Null for a command line that isn't one.
+    pub fn parse(arguments: []const []const u8) ?Options {
+        var options: Options = .{};
+        var paths_count: u32 = 0;
+        for (arguments) |argument| {
+            if (std.mem.eql(u8, argument, "--notes")) {
+                options.are_notes_listed = true;
+            } else if (argument.len == 0 or argument[0] == '-' or paths_count == 1) {
+                return null;
+            } else {
+                options.path = argument;
+                paths_count += 1;
+            }
+        }
+        assert(options.path.len > 0);
+        return options;
     }
-    const path = if (arguments.len == 1) arguments[0] else ".";
-    const linking = story.read_and_link(context, path) orelse return .failed;
-    return write_information(context, &linking);
+};
+
+pub fn check(context: *const Context, arguments: []const []const u8) Status {
+    const options = Options.parse(arguments) orelse {
+        context.err.writeAll("usage: kreate check [DIR] [--notes]\n") catch {};
+        return .usage;
+    };
+    const linking = story.read_and_link(context, options.path) orelse return .failed;
+    return write_information(context, &linking, options.are_notes_listed);
 }
 
-/// The information list of a story that linked, on `context.out`.
-pub fn write_information(context: *const Context, linking: *const kreate.Linking) Status {
+/// The information list of a story that linked, on `context.out`: a line that sums it up, or
+/// a line for each note if they `are_listed`.
+pub fn write_information(
+    context: *const Context,
+    linking: *const kreate.Linking,
+    are_listed: bool,
+) Status {
     assert(!linking.failed());
     const linked = linking.linked.?;
     const notes = notes_of(context, linked) orelse return .failed;
-    story_notes.write_notes(linked, notes, context.out) catch {};
+    if (are_listed) {
+        story_notes.write_notes(linked, notes, context.out) catch {};
+    } else {
+        story_notes.write_summary(notes, context.out) catch {};
+    }
     return .ok;
 }
 

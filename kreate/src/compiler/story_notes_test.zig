@@ -1,6 +1,7 @@
 //! The information list (story_notes.zig, spec §13.2 "Not errors"): a test per kind of
 //! note, and every sample's list as its golden.
 
+const story_notes = @import("story_notes.zig");
 const story_testing = @import("story_testing.zig");
 const story_tree_test = @import("story_tree_test.zig");
 const story_files = @import("story_files.zig");
@@ -107,4 +108,38 @@ test "§13.2: each kind of note, and what isn't one" {
         \\the host binds the extern function luck at story.krt:7:17
         \\
     );
+}
+
+test "a summary counts each kind, worst first" {
+    var notes: [16]story_notes.Note = undefined;
+    const kinds = std.enums.values(story_notes.Kind);
+    for (notes[0 .. 2 * kinds.len], 0..) |*note, index| note.* = .{
+        .kind = kinds[index % kinds.len],
+        .declaration = 0,
+        .place = undefined,
+    };
+    const cases = [_]struct { []const story_notes.Note, []const u8 }{
+        .{ notes[0..0], "" },
+        .{ notes[4..5], "1 menu can trap the player (--notes lists them)\n" },
+        .{
+            notes[0..kinds.len],
+            "1 menu can trap the player; 1 event that no line answers; " ++
+                "1 event area that no data names; 1 actor that no 'on' line names; " ++
+                "1 area where a run can run out; 1 character offstage; " ++
+                "2 externs for the host to bind (--notes lists them)\n",
+        },
+        .{
+            notes[0 .. 2 * kinds.len],
+            "2 menus can trap the player; 2 events that no line answers; " ++
+                "2 event areas that no data names; 2 actors that no 'on' line names; " ++
+                "2 areas where a run can run out; 2 characters offstage; " ++
+                "4 externs for the host to bind (--notes lists them)\n",
+        },
+    };
+    for (cases) |case| {
+        var buffer: [512]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        try story_notes.write_summary(case[0], &writer);
+        try testing.expectEqualStrings(case[1], writer.buffered());
+    }
 }

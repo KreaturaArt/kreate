@@ -44,8 +44,8 @@ const usage =
     \\
     \\  init DIR                  write the tool files' schemas into the story's folder,
     \\                            and a pre-commit hook that runs 'kreate lines'
-    \\  check [DIR]               import and link the story, report every error and the
-    \\                            information list
+    \\  check [DIR] [--notes]     import and link the story, report every error and how many
+    \\                            notes there are, such as externs to bind; --notes lists them
     \\  build [DIR] [--strict] [-o FILE]
     \\                            check, then write the linked story (DIR.kreate beside DIR)
     \\  bind --zig [DIR] [--strict] [-o FILE]
@@ -54,7 +54,7 @@ const usage =
     \\  fmt [FILES|DIR] [--check] [--stdin]
     \\                            write kreate files in their one layout; --check only names
     \\                            those that would change
-    \\  watch [DIR]               check after every save, until it is stopped
+    \\  watch [DIR] [--notes]     check after every save, until it is stopped
     \\  lsp [--story-memory MIB]  serve an editor, over standard input and output
     \\  play [DIR] [--start PATH] [--language CODE]
     \\                            play the story in the terminal, with a console

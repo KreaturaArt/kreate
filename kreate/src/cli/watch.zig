@@ -1,4 +1,4 @@
-//! `kreate watch [DIR]` (spec §11.4.1): runs `kreate check`, then again after every save,
+//! `kreate watch [DIR] [--notes]` (spec §11.4.1): runs `kreate check`, then again after every save,
 //! until it is stopped. It hands the story to no game: a dev build watches its own
 //! (§11.3.7).
 //!
@@ -21,16 +21,16 @@ const Watcher = kreate.Watcher;
 const poll_interval_ms = 50;
 
 pub fn watch(context: *const Context, arguments: []const []const u8) Status {
-    if (arguments.len > 1) {
-        context.err.writeAll("usage: kreate watch [DIR]\n") catch {};
+    const options = check.Options.parse(arguments) orelse {
+        context.err.writeAll("usage: kreate watch [DIR] [--notes]\n") catch {};
         return .usage;
-    }
-    const path = if (arguments.len == 1) arguments[0] else ".";
-    var watching = Watching.init(context, path, .{}) catch |failure| {
-        story.report_walk(context, path, failure);
+    };
+    var watching = Watching.init(context, options.path, .{}) catch |failure| {
+        story.report_walk(context, options.path, failure);
         return .failed;
     };
     defer watching.deinit();
+    watching.are_notes_listed = options.are_notes_listed;
     watching.report();
     // Until it is stopped: by the terminal, or because what it writes is read no more.
     while (true) {
@@ -48,6 +48,7 @@ pub const Watching = struct {
     path: []const u8,
     watcher: Watcher,
     report_arena: std.heap.ArenaAllocator,
+    are_notes_listed: bool = false,
 
     /// `options` go to the watcher: a test that makes up its own time turns its events off.
     pub fn init(
@@ -77,7 +78,7 @@ pub const Watching = struct {
         context.arena = watching.report_arena.allocator();
         const files = watching.watcher.files();
         if (story.link_files(&context, watching.path, files)) |linking| {
-            _ = check.write_information(&context, &linking);
+            _ = check.write_information(&context, &linking, watching.are_notes_listed);
         }
     }
 
