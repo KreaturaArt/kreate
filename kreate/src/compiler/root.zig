@@ -78,6 +78,7 @@ pub const catalog_plural = @import("catalog_plural.zig");
 pub const catalog_xliff = @import("catalog_xliff.zig");
 pub const item_flow = @import("item_flow.zig");
 pub const printed_items = @import("printed_items.zig");
+pub const data_pack = @import("data_pack.zig");
 pub const replaced_texts = @import("replaced_texts.zig");
 pub const data_printers = @import("data_printers.zig");
 pub const story_preview = @import("story_preview.zig");
@@ -240,6 +241,7 @@ test {
     _ = @import("pack_parts.zig");
     _ = @import("language_packs_test.zig");
     _ = @import("pack_image_test.zig");
+    _ = @import("data_pack_test.zig");
     _ = @import("printed_items_test.zig");
     _ = @import("data_printers_test.zig");
     _ = @import("story_preview_test.zig");

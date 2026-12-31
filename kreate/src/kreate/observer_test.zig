@@ -75,7 +75,7 @@ const Log = struct {
                 try out.print(" {s} ", .{set.path});
                 try krtest_write.write_value(story, out, set.value, set.heap);
             },
-            .seen, .set_data, .clear_data => |path| try out.print(" {s}", .{path}),
+            .seen, .set_data, .translate_data, .clear_data => |path| try out.print(" {s}", .{path}),
             .seed => |seed| try out.print(" {d}", .{seed}),
             .level => |level| try out.print(" {s}", .{level orelse "none"}),
             .language => |code| try out.print(" {s}", .{code orelse "source"}),

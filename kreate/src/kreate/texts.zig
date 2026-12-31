@@ -26,7 +26,6 @@ const operators = runtime.operators;
 const text_template = compiler.text_template;
 const story_paths = compiler.story_paths;
 const Composed = composed_module.Composed;
-const DataText = compiler.pack_image.DataText;
 const Document = kreate_data.document.Document;
 const Documents = compiler.story_documents.Documents;
 const Language = core.Language;
@@ -37,6 +36,7 @@ const Pack = compiler.pack_image.Pack;
 const Read = compiler.story_data.Read;
 const Span = composed_module.Span;
 const StartingEnv = compiler.story_starting.Env;
+const Translation = compiler.replaced_texts.Translation;
 const no_node = kreate_data.document.none;
 
 /// What a render may meet (§13.3.11). It then gives no text.
@@ -205,28 +205,25 @@ pub const Texts = struct {
         };
         try renderer.run(text);
         const found = texts.translation_of(at) orelse return;
-        const pack = texts.pack_now().?;
-        renderer.language = pack.language_at(found.language);
-        renderer.pack = pack;
-        renderer.run(pack.form_of(found, 0)) catch {
+        renderer.language = found.language;
+        renderer.is_translated = true;
+        renderer.run(found.form(0)) catch {
             renderer.language = texts.linked.source_language();
-            renderer.pack = null;
+            renderer.is_translated = false;
             try renderer.run(text);
         };
     }
 
-    /// The translation of the marked text at `at`, or null. A replacement's text has the
-    /// shipped one's only while it is the same (§3.6.9), as a template is.
-    fn translation_of(texts: *const Texts, at: At) ?*const DataText {
+    /// The translation of the marked text at `at`, or null.
+    fn translation_of(texts: *const Texts, at: At) ?Translation {
         const pack = texts.pack_now() orelse return null;
-        const read = texts.read_of(at.data_file);
-        const shipped = &texts.linked.documents.reads[at.data_file].?;
-        if (read.document.nodes.ptr == shipped.document.nodes.ptr) {
-            return pack.data_text(at.data_file, at.node);
-        }
-        const node = compiler.replaced_texts.find_shipped(read, at.node, shipped) orelse
-            return null;
-        return pack.data_text(at.data_file, node);
+        return compiler.replaced_texts.translation_of(pack, &.{
+            .linked = texts.linked,
+            .data_file = at.data_file,
+            .read = texts.read_of(at.data_file),
+            .node = at.node,
+            .data_packs = if (texts.starting) |own| own.data_packs_of(at.data_file) else &.{},
+        });
     }
 
     /// The slots of the text template at `path`, or null if none is there.
@@ -305,9 +302,9 @@ const Renderer = struct {
     texts: *const Texts,
     slots: text_template.Slots,
     given: []const Slot,
-    /// The text's own, and the pack its item texts are from, or null for the source's.
+    /// The text's own, and whether its items' texts are translated too.
     language: Language,
-    pack: ?*const Pack = null,
+    is_translated: bool = false,
     rendered: *Rendered,
 
     fn run(renderer: *Renderer, text: []const u8) Error!void {
@@ -501,13 +498,13 @@ const Renderer = struct {
         at: Texts.At,
         number: ?i32,
     ) Error!bool {
-        const pack = renderer.pack orelse return false;
+        if (!renderer.is_translated) return false;
         const found = renderer.texts.translation_of(at) orelse return false;
         const form = if (number) |count|
-            form_index(pack.language_at(found.language), count)
+            form_index(found.language, count)
         else
             0;
-        try layout.write(pack.form_of(found, form));
+        try layout.write(found.form(form));
         return true;
     }
 

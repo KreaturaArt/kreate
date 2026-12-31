@@ -528,6 +528,17 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
             return replacements.put(story, &next, lost);
         }
 
+        /// `Story.translate_data`: what the texts of the replaced `file` are in the languages
+        /// of `packs`. The core's own `data` keeps the file's words.
+        // lint: allow recursion: it calls the story's `translate_data`, not itself.
+        pub fn translate_data(
+            bound: *Self,
+            comptime file: names.data_file,
+            packs: []const *const compiler.data_pack.DataPack,
+        ) replacements.TranslateError!void {
+            return bound.story.translate_data(names.data[@backingInt(file)].path, packs);
+        }
+
         /// `Story.clear_data`: the shipped document of `file` stands again.
         // lint: allow recursion: it calls the story's `clear_data`, not itself.
         pub fn clear_data(

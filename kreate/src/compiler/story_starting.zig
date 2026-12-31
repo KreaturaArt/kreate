@@ -120,6 +120,9 @@ pub const Env = struct {
     tree: *const Tree,
     /// The documents as they ship, but for those the host replaced (§3.6.9).
     documents: Documents,
+    /// By data file, the translations that came with the host's document of it, or nothing where
+    /// no host replaces one.
+    data_packs: []const replaced_texts.DataPacks = &.{},
     /// Whether one is replaced: then a path is followed anew, as its shipped end is stale.
     replaced: bool = false,
     buffers: Buffers,
@@ -466,9 +469,8 @@ pub const Env = struct {
         const form = nth_child(document, forms.node, choice);
         const text_found = try text_of_node(document, form, heap);
         const found = env.data_translation(forms.data_file, forms.node) orelse return text_found;
-        const pack = env.pack.?;
-        const own_choice = try env.plural_choice(number, pack.language_at(found.language));
-        const added = try heap.add_text(pack.form_of(found, own_choice));
+        const own_choice = try env.plural_choice(number, found.language);
+        const added = try heap.add_text(found.form(own_choice));
         return heap.with_translation(text_found.text, added.text);
     }
 
@@ -476,21 +478,25 @@ pub const Env = struct {
     /// prints as the document has it. It stays as long as the pack does.
     pub fn text_translation(env: *const Env, data_file: u32, node: u32) ?[]const u8 {
         const found = env.data_translation(data_file, node) orelse return null;
-        return env.pack.?.form_of(found, 0);
+        return found.form(0);
     }
 
     /// The translation of the marked data at `node`, for a line that is printed, or null. A
-    /// replacement's text has the shipped one's only while it is the same (§3.6.9): the pack
-    /// knows the shipped document. A file that the language has of its own holds none.
-    fn data_translation(env: *const Env, data_file: u32, node: u32) ?*const pack_image.DataText {
+    /// file that the language has of its own holds none.
+    fn data_translation(env: *const Env, data_file: u32, node: u32) ?replaced_texts.Translation {
         if (!env.is_printing) return null;
-        const shipped = &env.source.documents.reads[data_file].?;
-        const read = env.read_of(data_file);
-        const place = if (read.document.nodes.ptr == shipped.document.nodes.ptr)
-            node
-        else
-            replaced_texts.find_shipped(read, node, shipped) orelse return null;
-        return env.pack.?.data_text(data_file, place);
+        return replaced_texts.translation_of(env.pack.?, &.{
+            .linked = env.source,
+            .data_file = data_file,
+            .read = env.read_of(data_file),
+            .node = node,
+            .data_packs = env.data_packs_of(data_file),
+        });
+    }
+
+    /// What the host gave with its document of the data file.
+    pub fn data_packs_of(env: *const Env, data_file: u32) replaced_texts.DataPacks {
+        return if (env.data_packs.len == 0) &.{} else env.data_packs[data_file];
     }
 
     /// The function of the record `function`.
@@ -542,7 +548,7 @@ pub const Env = struct {
                 if (marker.kind == .template) return error.TextTemplate;
                 const text_found = try text_of_node(document, node, heap);
                 const translated = env.data_translation(data_file, node) orelse return text_found;
-                const added = try heap.add_text(env.pack.?.form_of(translated, 0));
+                const added = try heap.add_text(translated.form(0));
                 return heap.with_translation(text_found.text, added.text);
             },
             // A plain `any` and an unmarked union's case are no values (§3.6.4).

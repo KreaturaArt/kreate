@@ -94,6 +94,32 @@ pub fn read_next(
     };
 }
 
+pub const TranslateError = error{
+    /// The file is the shipped one, whose texts the language packs have.
+    DataNotReplaced,
+    /// A pick or a `resume` waits for its step: translate the file after it.
+    StepPending,
+} || compiler.data_pack.FileFault || story_module.Error;
+
+/// Gives the replaced data file at `path` the translations of `packs`: all of them, or none
+/// when one isn't of its document.
+pub fn translate(
+    story: *Story,
+    path: []const u8,
+    packs: compiler.replaced_texts.DataPacks,
+) TranslateError!void {
+    const data_file = find_file(story, path) catch |failure| switch (failure) {
+        // It reads no document.
+        error.DataInvalid => unreachable,
+        else => |other| return other,
+    };
+    if (!is_replaced(story, data_file)) return error.DataNotReplaced;
+    const document_path = compiler.replaced_texts.path_of(story.linked, data_file);
+    for (packs) |pack| try pack.check_file(document_path, &story.documents[data_file].?);
+    story.data_packs[data_file] = packs;
+    loads.collect_again(story);
+}
+
 /// Puts the shipped document of the data file at `path` in its place again.
 pub fn clear(story: *Story, path: []const u8, lost: []Lost) Error!Replaced {
     const data_file = try find_file(story, path);
@@ -139,6 +165,9 @@ pub fn put(story: *Story, next: *const Next, lost: []Lost) Error!Replaced {
     const before = story.documents[data_file].?;
     story.documents[data_file] = next.read;
     story.starting.replaced = any_replaced(story);
+    // The translations are of the document before.
+    const packs_before = story.data_packs[data_file];
+    story.data_packs[data_file] = &.{};
     const moving: Moving = .{
         .data_file = data_file,
         .from = &before,
@@ -146,6 +175,7 @@ pub fn put(story: *Story, next: *const Next, lost: []Lost) Error!Replaced {
     };
     check_starting_values(story, &moving) catch |failure| {
         story.documents[data_file] = before;
+        story.data_packs[data_file] = packs_before;
         story.starting.replaced = any_replaced(story);
         return failure;
     };

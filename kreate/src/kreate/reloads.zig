@@ -17,6 +17,7 @@ const replacements = @import("replacements.zig");
 
 const Carver = compiler.memory_carver.Carver;
 const Linked = compiler.story_linked.Linked;
+const path_of = compiler.replaced_texts.path_of;
 const Story = story_module.Story;
 const Read = compiler.story_data.Read;
 const StoryName = kreate_data.StoryName;
@@ -169,6 +170,7 @@ pub fn put(
     };
     var next: Story = try .init(linked, story_memory, story.host);
     @memcpy(next.documents, carried.documents);
+    carry_packs(story, &next);
     next.starting.replaced = replacements.any_replaced(&next);
     next.level = level_of(story, linked);
     next.story_tags_due = story.story_tags_due;
@@ -192,9 +194,16 @@ pub fn put(
     return result;
 }
 
-/// The path of the data file's document in the story.
-fn path_of(linked: *const Linked, data_file: u32) []const u8 {
-    return linked.files[linked.tree.data_files[data_file].document].path;
+/// The translations of each document that a replacement goes on with.
+fn carry_packs(story: *const Story, next: *Story) void {
+    for (story.data_packs, 0..) |packs, data_file| {
+        if (packs.len == 0) continue;
+        const own = &story.documents[data_file].?;
+        const path = path_of(story.linked, @intCast(data_file));
+        const index = find_document(next.linked, path) orelse continue;
+        const carried = &next.documents[index].?;
+        if (carried.document.nodes.ptr == own.document.nodes.ptr) next.data_packs[index] = packs;
+    }
 }
 
 /// The data file whose document's path is `path`.

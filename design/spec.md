@@ -659,12 +659,13 @@ an item reads its own entry (rule 2).
    event with such a setting. `set_data` returns what it dropped. If the starting value of a
    folder's or a character's variable can't be worked out then, the replacement is refused.
 
-   A replacement may bring its own catalogs, one per language (`set_data(path, bytes, catalogs)`,
-   §11.1.9), made by `kreate lines --mod DIR` (§10.2.8); without one, a marked field whose
-   replacement text differs from the shipped one at its path prints untranslated. A text that is
-   the same there keeps its translation, so a balance patch, which changes numbers, changes nothing
-   of what is translated; a plural is the same with all its forms. Catalogs of a replacement
-   aren't built yet (§20.58).
+   A replacement keeps the translation of each marked text that is the shipped one at its path,
+   so a balance patch, which changes numbers, changes nothing of what is translated; a plural is
+   the same with all its forms. The texts it changes have translations of their own in **data
+   packs** (`docs/data_pack_format.md`), one per language, made from a mod's catalogs (§10.2.8)
+   and given after the document (`translate_data(path, packs)`, §11.1.9). A changed text without
+   one prints untranslated. A data pack belongs to the bytes of its files, not to a build of the
+   story, so a mod outlives an update of the game.
 10. **Editors.** kreate's language server (§11.5) serves `.ziggy` and `.ziggy-schema` files as
     well as `.krt` files. It reports the errors of rules 3 and 11 as they are typed, and completes,
     finds and renames what the markers name. The linker reports the same errors, so a story
@@ -2068,9 +2069,10 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    `kreate lines --merge` resolves it by matching the merged story with both sides (rule 2): a
    line keeps the ID of the side it is unchanged from, else the one it was edited from. An ID one
    side retired stays with its line if the merged story still has it.
-8. **Mods.** `kreate lines --mod DIR` gives the data files and scripts of a mod folder IDs
-   scoped to the mod (`mymod:K7Q2M`) and writes its own `.pot`; the mod's translations travel
-   with it as catalogs (§3.6.9). Not built yet (§20.58).
+8. **Mods.** A mod is a folder of data files that a host puts in the place of the story's
+   (§3.6.9), at the same paths, beside the story and not in it. `kreate lines [DIR] --mod MOD`
+   gives the texts that the mod changed IDs of its own, in a lock file and a template in the
+   mod's own `l10n/`, where its catalogs stand too. Not built yet (§20.69).
 
 ### 10.3 Catalogs
 
@@ -2219,7 +2221,7 @@ A story goes the same way in every language, with the same state after each step
    language does, printed or held.
 4. A menu that waits is offered anew with its titles in the new language, as after `set_data`
    (§8.8.7). A replaced data file (§3.6.9) prints its own text where
-   that isn't the shipped one. A save holds no language, and a load leaves the story's.
+   that isn't the shipped one, or the translation that came with it. A save holds no language, and a load leaves the story's.
 
 ### 10.6 Voice takes
 
@@ -2323,15 +2325,17 @@ diagnostic can always quote it.
    language; it is refused between a `pick` or `resume` and its step. In Zig the pack is loaded with
    `kreate.load_pack(linked, bytes, memory)`, `pack_memory_bytes(linked, bytes)` long, and stays the
    host's to keep until the language changes; `story.language()` gives its code, and `story.direction()` which way it is written.
-9. **Data.** `set_data(path, bytes, catalogs)` replaces a data file between steps or while
-   idle, checked against its schema (§3.6.9), with optional catalogs for its text (not built
-   yet, §20.58); it says
+9. **Data.** `set_data(path, bytes)` replaces a data file between steps or while
+   idle, checked against its schema (§3.6.9); it says
    whether the document was taken and, if not, where it fails and why, and it returns what it
    dropped (§3.6.9). `clear_data(path)` goes back to the shipped file, and returns the same. Both
    are refused between a `pick` or `resume` and its step. A menu that waits is collected again
    (§8.8.7). In Zig the host gives the memory, `data_memory_bytes(bytes.len)` long, which holds the
    replacement until the file is replaced again or cleared:
-   `set_data(path, bytes, memory, &diagnostic, &lost)`. Data is read by path as variables are,
+   `set_data(path, bytes, memory, &diagnostic, &lost)`. `translate_data(path, packs)` then gives
+   the texts that the document changed their translations (§3.6.9), for as many languages as the
+   host has data packs of; one made of other bytes is refused. They stand until the file is
+   replaced again or cleared. Data is read by path as variables are,
    and a marked field reads in the current language: `get_value("cards.moth.name")` gives the
    German name while German is set, and `plural_of(n, "cards.hare.plural")` gives the form for
    `n` (in Zig both take the heap of rule 4). So the game's UI shows the same translated names
@@ -2447,7 +2451,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 2. **The calls** are §11.1's, as Zig functions: `step`, `pick`, `resume`, `stop`, the five events
    with settings and `drop_if_busy`, `would_play`, `set_level`, `set_language`, `reset`, `seed`,
    `get_value`, `get_history`, `plural_of`, `current_area`, `set_value`, `set_data`,
-   `clear_data`, `save_state` and `load_state`.
+   `translate_data`, `clear_data`, `save_state` and `load_state`.
 3. **Bindings.** `kreate bind --zig` writes a Zig file from the linked story: every story enum
    as a Zig `enum` (Moment, NodeKind, OutcomeId), every schema's types as Zig structs, a
    `Level` enum with one item per level folder (`story.set_level(.map)`), a `Character` and a
@@ -2844,7 +2848,8 @@ still holds only groups.
 The autoload `Kreate` holds the runtime and all story state, so state spans scenes. It offers
 `talk`, `use`, `happen` (each with settings, a sending node and `drop_if_busy`), `start`,
 `would_play`, `pick`, `resume`, `get_value`, `plural_of`, `render` (§11.1.11, slots as a
-`Dictionary`), `set_value`, `set_data`, `clear_data`, `reset`, `save_state`, `load_state`, and
+`Dictionary`), `set_value`, `set_data`, `translate_data`, `clear_data`, `reset`, `save_state`,
+`load_state`, and
 binds extern routines with `bind_routine(path)` and extern functions with
 `bind_function(path, callable)`; a bound routine's uses arrive as `host_call`. It
 emits the signals `run_started`, `line` (speaker node, character, tone, text, line ID, spans),
@@ -3859,7 +3864,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     stepped the story itself would take the core's loop away.
 58. Decided on 2026-12-29 by the maintainer, while planning the translation kit: it reads and writes
     PO, CSV and XLIFF 2.0. Mods (§10.2.8), catalogs of a replacement (§3.6.9), voice scripts
-    (§10.6) and `kreate preview` (§10.3.4) come after it. Those two are built since.
+    (§10.6) and `kreate preview` (§10.3.4) come after it. The last three are built since.
 59. Decided on 2026-12-29 by the maintainer, while planning the translation kit: only `kreate
     import` writes `.po` files, and what is fuzzy is worked out from the source text an entry keeps
     (§10.3.2). Had `kreate lines` marked it, every writer's commit would touch every language's
@@ -3921,6 +3926,12 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     with an item's name for a case, and the printed line gives the name of its own (§10.6).
     Without that a game would have to work out which text a line printed. Where nothing was said:
     0 is no choice, and an item that is named twice in a line is so once in its take.
+69. Decided on 2026-12-31 by the maintainer: a mod is data files only (§10.2.8). A script is linked
+    with its story, and no host replaces one, so §10.2.8 no longer speaks of a mod's scripts. A
+    text that the mod leaves as shipped keeps the story's translation; the others have IDs in a
+    lock file of the mod's own, whose folder is their scope, so an ID needs no name of the mod
+    before it. The host is given small packs instead of catalogs, as it is for the story, with a
+    call of its own after `set_data`, so that no host that has no mods changes.
 
 ---
 

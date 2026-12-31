@@ -40,6 +40,7 @@ const Pack = compiler.pack_image.Pack;
 const Tree = compiler.story_tree.Tree;
 const Carver = compiler.memory_carver.Carver;
 const StartingEnv = compiler.story_starting.Env;
+const DataPacks = compiler.replaced_texts.DataPacks;
 const DataRead = compiler.story_data.Read;
 const State = state_module.State;
 const Places = places_module.Places;
@@ -77,6 +78,8 @@ pub const Story = struct {
     /// Each data file's document as it ships or as the host replaced it (§3.6.9), which
     /// `starting` reads: not state (§8.1).
     documents: []?DataRead,
+    /// The translations that the host gave with each replaced one (§11.1.9).
+    data_packs: []DataPacks,
     state: State,
     places: Places,
     host: Host,
@@ -103,6 +106,7 @@ pub const Story = struct {
         var carver: Carver = .counting_only;
         _ = carver.take_aligned_bytes(compiler.story_starting.memory_bytes(&linked.tree));
         _ = carver.take(?DataRead, linked.documents.reads.len);
+        _ = carver.take(DataPacks, linked.documents.reads.len);
         _ = State.carve(&carver, linked);
         _ = Places.carve(&carver, linked);
         _ = carver.take(bool, linked.tables.functions.len);
@@ -130,10 +134,14 @@ pub const Story = struct {
         const documents = carver.take(?DataRead, linked.documents.reads.len);
         @memcpy(documents, linked.documents.reads);
         starting.documents.reads = documents;
+        const data_packs = carver.take(DataPacks, linked.documents.reads.len);
+        @memset(data_packs, &.{});
+        starting.data_packs = data_packs;
         var story: Story = .{
             .linked = linked,
             .starting = starting,
             .documents = documents,
+            .data_packs = data_packs,
             .state = .carve(&carver, linked),
             .places = .carve(&carver, linked),
             .host = host,
@@ -362,6 +370,20 @@ pub const Story = struct {
         const replaced = try replacements.set(story, path, bytes, memory, diagnostic, lost);
         story.tell(.{ .set_data = path });
         return replaced;
+    }
+
+    /// Gives the texts of the replaced data file at `path` their translations: `packs`, which
+    /// `kreate build --mod` made of its document, any number of languages at once, none to take
+    /// them away. A text that the document changed shows the one in the story's language, or
+    /// the one that falls back on; the others keep the story's. The story reads `packs` until
+    /// the file is replaced again or cleared.
+    pub fn translate_data(
+        story: *Story,
+        path: []const u8,
+        packs: DataPacks,
+    ) replacements.TranslateError!void {
+        try replacements.translate(story, path, packs);
+        story.tell(.{ .translate_data = path });
     }
 
     /// Goes back to the shipped document of the data file at `path`, if it is replaced.

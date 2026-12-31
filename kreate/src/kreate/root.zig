@@ -44,6 +44,12 @@ pub const load_pack = compiler.pack_image.load;
 pub const pack_memory_bytes = compiler.pack_image.load_memory_bytes;
 pub const Pack = compiler.pack_image.Pack;
 pub const PackFault = compiler.pack_image.Fault;
+/// Loads the translations of a mod's data files in one language (§3.6.9), from bytes `kreate
+/// build --mod` made, in `data_pack_memory_bytes` bytes of memory, for `Story.translate_data`.
+pub const load_data_pack = compiler.data_pack.load;
+pub const data_pack_memory_bytes = compiler.data_pack.load_memory_bytes;
+pub const DataPack = compiler.data_pack.DataPack;
+pub const DataPackFault = compiler.data_pack.Fault;
 /// Per area its cues, options and answer lines with their places in the sources, for a board
 /// or a debugger (§11.1.6): `kreate.cue_table.Table{ .linked = linked }`.
 pub const cue_table = compiler.story_cue_table;
@@ -116,6 +122,7 @@ test {
     _ = languages;
     _ = @import("language_data_test.zig");
     _ = @import("set_language_test.zig");
+    _ = @import("translate_data_test.zig");
     _ = @import("texts_test.zig");
     _ = @import("texts_language_test.zig");
     _ = replacements;

@@ -331,7 +331,7 @@ pub const Console = struct {
         var line: Writer = .fixed(&buffer);
         const writes = if (write_act(story, notice, &line)) |_| true else |_| false;
         const has_command = switch (notice) {
-            .stop, .reset, .load, .set_data, .clear_data => false,
+            .stop, .reset, .load, .set_data, .translate_data, .clear_data => false,
             else => writes and line.end > 0 and console_record.is_one_line(line.buffered()),
         };
         if (console.typed) |typed| {
@@ -354,7 +354,7 @@ pub const Console = struct {
         // The steps that follow are the run's, which began before.
         recording.defers = false;
         const offers = switch (notice) {
-            .set, .load, .set_data, .clear_data, .language => true,
+            .set, .load, .set_data, .translate_data, .clear_data, .language => true,
             // A bark collects a menu that waits again (§8.8.7).
             .send => |send| send.sent == .barked,
             else => false,
@@ -705,7 +705,9 @@ fn write_act(story: *const Story, notice: Notice, out: *Writer) Writer.Error!voi
         },
         .seen => |path| try out.print("seen {s}", .{path}),
         .seed => |seed| try out.print("seed {d}", .{seed}),
-        .set_data, .clear_data => |path| try out.print("{t} {s}", .{ notice, path }),
+        .set_data, .translate_data, .clear_data => |path| {
+            try out.print("{t} {s}", .{ notice, path });
+        },
         .language => |code| {
             try out.print("language {s}", .{code orelse languages.source_code(story.linked)});
         },
