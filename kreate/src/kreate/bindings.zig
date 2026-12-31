@@ -182,6 +182,17 @@ fn enum_place(comptime names: Names, comptime E: type) u32 {
     }
 }
 
+/// The place of the extern routine `path` in `names.routines`.
+fn routine_place(comptime names: Names, comptime path: []const u8) u32 {
+    comptime {
+        @setEvalBranchQuota(evaluation_quota);
+        for (names.routines, 0..) |routine, place| {
+            if (std.mem.eql(u8, routine.path, path)) return place;
+        }
+        @compileError("the story has no extern routine '" ++ path ++ "'");
+    }
+}
+
 /// The story the bindings `names` name, played by a core whose functions `Host` declares
 /// and whose state `Context` points at: each takes it first. Made in place with `init`, it
 /// mustn't move after, as the story calls the host through its address.
@@ -799,6 +810,29 @@ pub fn Bound(comptime names: Names, comptime Context: type, comptime Host: type)
                 .heap = &heap,
                 .drop_if_busy = drop_if_busy,
             });
+        }
+
+        /// The arguments of the use that waits for `resume` (§8.6.4), if it is one of `routine`,
+        /// each in its parameter's type, else null: a core that starts a fight between the
+        /// steps reads which one, after a load too, with
+        /// `const encounter, const rounds = bound.waiting_arguments(.fight) orelse ...`. They
+        /// stand, a text's bytes too, until the step after `resume`.
+        pub fn waiting_arguments(
+            bound: *const Self,
+            comptime routine: @EnumLiteral(),
+        ) ?@Tuple(names.routines[routine_place(names, @tagName(routine))].parameters) {
+            const place = comptime routine_place(names, @tagName(routine));
+            const waiting = bound.story.waiting_use() orelse return null;
+            if (waiting.routine != bound.records.routines[place]) return null;
+            const types = names.routines[place].parameters;
+            var arguments: @Tuple(types) = undefined;
+            assert(waiting.arguments.len == types.len);
+            inline for (types, waiting.arguments[0..types.len], 0..) |T, value, index| {
+                // The use, or the load that restored it, checked it against the parameter's
+                // type, which is the bindings' own (`check_linked`).
+                arguments[index] = from_value(names, T, value, waiting.heap) catch unreachable;
+            }
+            return arguments;
         }
 
         fn of(context: ?*anyopaque) *Self {

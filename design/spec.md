@@ -2503,8 +2503,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    core's `Context`, a pointer to its own state, before the extern's parameters, and a
    nested extern is named by its path (`pub fn @"market.leave_market"`). An extern function
    returns its fallback's type (items as a `std.EnumSet`, or one item alone), or an optional
-   of it: null runs the fallback for that call. A setting whose schema field is optional is
-   an optional of the struct, null by default and then not sent; a list of items is a
+   of it: null runs the fallback for that call. A core that carries out a waiting use between
+   the steps reads its arguments, typed as `Host`'s function takes them, with
+   `story.waiting_arguments(.fight)`: null unless a use of that routine waits. They stand until
+   the step after `resume`, and a load gives them back. A setting whose schema field is optional
+   is an optional of the struct, null by default and then not sent; a list of items is a
    `std.EnumSet`. A linked story the bindings weren't written from is refused (`BindingsDiffer`)
    by `Bound.memory_bytes(linked)`, which a core calls when it loads the story, as well as by
    `init`, which makes the `Bound`: what the one takes, the other does too.
