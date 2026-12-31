@@ -598,6 +598,14 @@ msgid "{opening.name}. Mind its teeth."
 msgstr "{opening.name}. Achte auf {its(opening)} Zähne."
 ```
 
+A card's rules text calls no function, as it is drawn with no story running. It looks the table up
+itself (§3.6.11): the lantern moth "hinterlässt die Motte" when it leaves one, and "2 Motten" when it
+leaves more:
+
+```po
+"{@plural(leaves): {@field(grammar, summons, \"accusative\")} / {leaves} {@plural_of(leaves, summons.plural)}}"
+```
+
 **Values** print as the language writes them (§9.5): Hollis's ledger says "3.5 miles, fight, rest",
 and "3,5 Meilen, Kampf, Rast". The kinds of stop are items of `NodeKind`, whose names are in the
 catalog because a line prints them. Those of the cards aren't: no line prints an item of `CardKind`,
@@ -657,6 +665,7 @@ them (`reload_with`, §11.3.7).
   template CardText 120`), shown with no story running (§3.6.11, §11.1.11);
 - rules texts with a decimal, a choice, a counted name of another card, a style and two
   lines;
+- a German rules text that takes the other card's name from the grammar table (`@field`);
 - the game's own strings, as texts and templates of `ui.ziggy` (§18.15);
 - a pause, emphasis, a style, a variation and a choice inside lines, and a line with a
   longest length (`# length_max`, §10.1.8);

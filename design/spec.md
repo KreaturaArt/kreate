@@ -722,6 +722,7 @@ an item reads its own entry (rule 2).
     | `{slot.field}` | for an item slot, the field of its item's entry, which must be marked `kreate: text`, in the current language |
     | `{@plural(slot): one / other}` | the form for an `int` slot (§10.1.2) |
     | `{@plural_of(slot, item.field)}` | for an `int` slot, the form of a field marked `kreate: plural` of an item slot's entry |
+    | `{@field(TABLE, slot, "field")}` | for an item slot, the field of its item's entry in a grammar table (§10.1.7) |
     | `{if slot: a / b}`, `{if not slot: a / b}` | for a `bool` slot, the choice as in a line (§6.2) |
     | `{@em: text}`, `{@style(.x): text}` | the text, marked as in a line (§9.1.4) |
 
@@ -734,10 +735,18 @@ an item reads its own entry (rule 2).
     have its own line; one that is written empty stays. Printing a slot whose value is null, or
     a field that its item leaves out, is a run-time error (§13.3.11).
 
+    `@field` is the one of scripts (§3.6.2) with fixed arguments, checked at the link. TABLE is
+    the path of a data file, seen from the template's folder (§3.4.1), whose document is a map of
+    structs with an entry for each item of the slot's enum. The field is a `bytes` or `?bytes`
+    without a marker, as a marked one is `{slot.field}`. So a card that gives another one can say
+    `Gib ihm {@field(grammar, summons, "accusative")}.` The text of the source language reads the
+    story's table and a translation its language's, as lines do (§10.1.7).
+
     A text template is translated like a line, with the entry that holds it as its owner
     (§10.1.10). Its LIMIT holds in every language with each number slot counted as 4 code points,
-    a `bool` slot as 5, each item's text at its longest in that language, a `bytes` slot as nothing, every plural
-    form and both choices of an `if`. The story can't read a template: a path or `@field` that
+    a `bool` slot as 5, each item's text at its longest in that language, a table's field at its
+    longest in the language's table, a `bytes` slot as nothing, every plural form and both choices
+    of an `if`. The story can't read a template: a path or `@field` that
     reaches one is a link error. The host renders it, with the values it gives for the slots,
     through the texts of the linked story, which need no story to run (§11.1.11). `kreate_data`
     decodes the field as its text (§11.3.4), so a core that decodes the cards itself still
@@ -747,7 +756,7 @@ an item reads its own entry (rule 2).
     its LIMIT with the items' texts that the replacement has, and a fault refuses the document at
     its place. One that is as shipped keeps its translation, and another has its own in a data
     pack, or none. The numbers a template shows come from the host, so a balance patch needs
-    none. A template can't read a grammar table (§10.1.7) yet.
+    none.
 
 ### 3.7 Tool files
 
@@ -1943,8 +1952,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    function the(noun) = @field(nouns, noun, "definite")    // "the lantern", "die Laterne"
    ```
 
-   - **Who reads it.** A translated line, with what it calls, and the host by a path
-     (`get_value`, §11.1.9). Everything that decides how the story goes reads the story's own
+   - **Who reads it.** A translated line, with what it calls; a translated text template, with
+     `@field` (§3.6.11); and the host by a path (`get_value`, §11.1.9). Everything that decides how the story goes reads the story's own
      file: a condition, an assignment, an argument, a tag, and a line that prints in the source
      language, for want of a translation too. So a story goes the same way in every language
      (§10.5). A data value that a variable holds is, in a translated line, the one at the same
@@ -2002,7 +2011,8 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
     slot of the struct, or drop one, which is reported, not refused, as for `{expr}` (rule 6.4);
     it may add, move or drop an `{if}`; it gives the language's plural forms (rule 6.5); and it
     keeps `{@em: …}` and `{@style(…): …}`, their words translated. A slot is dropped when no
-    value of the translation prints it. Where a catalog has a template with a plural as a text
+    value of the translation prints it, from its entry or from a grammar table: `{summons.name}`
+    may become `{@field(grammar, summons, "accusative")}`. Where a catalog has a template with a plural as a text
     for each form (§10.3.1), each has the same line breaks, and the plural stands around each
     line in which they differ. So a German card reads
     `Verursache {damage} Schaden. Ziehe {draws} {@plural(draws): Karte / Karten}.` `kreate
@@ -2730,7 +2740,7 @@ reports (§11.4.1), so a story is checked without it too.
 
    | Request | Where | Gives |
    |---|---|---|
-   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field, any other key of a map; a slot of a text template; the NAME of a marker; in a schema a field, a case or a type | the declaration, item, key, value, or the field, case or type in the schema; for a folder, the script named like it |
+   | go to definition | a name or a step of a path in a script; a `kreate: area` or `kreate: character` string or key, a `kreate: item` value, a field, any other key of a map; a slot of a text template, and the table and the field of its `@field`; the NAME of a marker; in a schema a field, a case or a type | the declaration, item, key, value, or the field, case or type in the schema; for a folder, the script named like it |
    | hover | a declaration or a reference to one | it as it is written, by its full path: a variable with its starting value, a function with its parameters, an option with its title; and what its line doesn't say: a variable's type and how long it is kept, what a function gives, a character's tones, the notes of an extern routine |
    | | the `on` or the event of an `on` line | when the event is sent, and the areas it may answer with, in their order (§8.7) |
    | | an item, in any file | its entry's data (§3.6.5), the first 16 lines of it; a union's case as its schema has it |
@@ -2748,7 +2758,7 @@ reports (§11.4.1), so a story is checked without it too.
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3); after a kind that takes a name, the enums, or the structs for slots |
    | | a `kreate: area` or `kreate: character` string or key, a `kreate: item` value | the paths, a step at a time, the items |
-   | | a text template, after `{` | its slots and the forms (§3.6.11); in a form the slots that it takes, and after an item slot's `.` the texts of its entry |
+   | | a text template, after `{` | its slots and the forms (§3.6.11); in a form the slots that it takes, in a `@field` the data files that are tables, and after an item slot's `.` the texts of its entry |
    | find references | as go to definition | every place that names it, in scripts, documents and schemas; of a field, in whatever entry |
    | rename | as go to definition | rule 8 |
    | document symbols | a script | what it declares, as a tree, also of a script with a syntax error or a story that doesn't link |
@@ -3024,8 +3034,9 @@ error, at compile or link time where it can be known.
    slot can't be or with more than 32 fields; a text template that holds an inline form §3.6.11
    doesn't allow, names a slot its struct lacks, steps from a slot that isn't an item of a keyed
    map's enum or into a field that isn't marked `kreate: text` (or `kreate: plural`, through
-   `@plural_of`), prints an item slot without a step, or is over its LIMIT; a path or `@field`
-   that reaches a text template (§3.6.11).
+   `@plural_of`), prints an item slot without a step, looks an item up in what isn't a table with
+   an entry for each, or a field there that isn't unmarked text, or is over its LIMIT; a path or
+   `@field` that reaches a text template (§3.6.11).
 8. **Tool files (at the link):** a tool file that fails its schema; a tool file's schema that lacks
    a field of kreate's template or gives it another type or marker, or holds a text template (§3.7); a
    manifest `start` that
@@ -3083,8 +3094,8 @@ these as information (§12.5.2).
 10. Working out a starting value over its step or depth limit (§4.2.3).
 11. Rendering a text template (§11.1.11): a path that names no template, or a `null` one; a
     slot the template's struct doesn't have, or a value of another type; printing a slot whose
-    value is null, or a field its item leaves out; a rendered text over 1024 bytes. The render gives the error and no text,
-    and nothing else changes.
+    value is null, or a field its item leaves out, in its entry or in a grammar table; a rendered
+    text over 1024 bytes. The render gives the error and no text, and nothing else changes.
 
 A run that runs out of cues is not an error (§8.10).
 
@@ -3892,8 +3903,8 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     not data the template reads; kreate's own inline forms keep one syntax and one translation
     kit, where a package of its own would bring a second of each, and story code in card text
     would need a running story to draw a card. Joining effect sentences stays a guide
-    rule (§18.16), and templates read no grammar tables yet. A replacement may change a template
-    since decision 70.
+    rule (§18.16). A replacement may change a template since decision 70, and one may read a
+    grammar table since decision 71.
 62. Decided on 2026-12-29 by the maintainer, while building the catalogs: the items of an enum are
     translated only when a line may print one (§10.1.5). Units for every enum would fill the catalogs
     with card keys and event names that no reader sees.
@@ -3942,6 +3953,10 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     call of its own after `set_data`, so that no host that has no mods changes.
 70. Decided on 2026-12-31 by the maintainer: a replacement may change text templates (§3.6.11).
     They were fixed because their translations hang on their text, and a mod now brings its own.
+71. Decided on 2026-12-31 by the maintainer: a text template reads a grammar table with
+    `{@field(TABLE, slot, "field")}` (§3.6.11), the form that scripts have, so there is one way to
+    look an item up. The link and the import check it, and nothing else of the scripts comes with
+    it: templates still call no function, so a card is drawn with no story running.
 
 ---
 

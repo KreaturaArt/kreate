@@ -53,7 +53,7 @@ msgid ""
 "When it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}."
 msgstr ""
 "{if lit: Ihre Kerze brennt. / Zündet beim Ausspielen eine Kerze an.}\n"
-"Ist sie abgebrannt, hinterlässt sie {leaves} {@plural_of(leaves, summons.plural)}."
+"Ist sie abgebrannt, hinterlässt sie {@plural(leaves): {@field(grammar, summons, \"accusative\")} / {leaves} {@plural_of(leaves, summons.plural)}}."
 
 msgctxt "C90SB"
 msgid "Moth"

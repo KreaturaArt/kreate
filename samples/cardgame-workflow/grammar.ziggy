@@ -1,7 +1,7 @@
-// grammar.ziggy: the cards' names as a sentence of another language bends them, read by
-// `accusative` and `its` in story.krt. English needs neither: its lines print the name as
-// it is. A language that does need them has its own words in an overlay of this file, such
-// as l10n/de/grammar.ziggy (spec §10.1.7). A new card gets one line here.
+// grammar.ziggy: the cards' names as a sentence of another language bends them, for `accusative`
+// and `its` in story.krt, and for the rules texts in cards.ziggy (spec §3.6.11). English needs
+// neither. A language that does has its own words in an overlay of this file, such as
+// l10n/de/grammar.ziggy (spec §10.1.7). A new card gets one line here.
 {
     "moth": .{ .accusative = "the Moth", .its = "its" },
     "stoat": .{ .accusative = "the Stoat", .its = "its" },

@@ -22,6 +22,7 @@ const Head = line_heads.Head;
 const Languages = translated_text.Languages;
 const Line = line_heads.Line;
 const Linked = @import("story_linked.zig").Linked;
+const Read = @import("story_data.zig").Read;
 const Unit = translation_units.Unit;
 
 pub const Checked = union(enum) {
@@ -36,7 +37,8 @@ pub const Checked = union(enum) {
 };
 
 /// Checks `given`, a translation of the text template `unit` of `linked`. `translated` has the
-/// language's texts of data; the source's stand for the others.
+/// language's texts of data, and `overlays` its own data files, each at its place among the
+/// story's; the source's stand for the others.
 pub fn check(
     arena: Allocator,
     linked: *const Linked,
@@ -44,6 +46,7 @@ pub fn check(
     unit: *const Unit,
     given: *const Given,
     translated: *const text_template.Translated,
+    overlays: []const ?Read,
 ) Allocator.Error!Checked {
     assert(unit.kind == .template and unit.forms.len == 1);
     assert(given.forms.len > 0);
@@ -58,6 +61,7 @@ pub fn check(
             .declaration = unit.slots_declaration,
         },
         .translated = translated,
+        .overlays = overlays,
     };
     return checker.run(given) catch |failure| switch (failure) {
         error.OutOfMemory => error.OutOfMemory,
@@ -80,6 +84,7 @@ const Checker = struct {
     unit: *const Unit,
     slots: text_template.Slots,
     translated: *const text_template.Translated,
+    overlays: []const ?Read,
     fault: []const u8 = "",
 
     fn refuse(checker: *Checker, comptime format: []const u8, arguments: anytype) Error {
@@ -110,6 +115,7 @@ const Checker = struct {
             .language = checker.languages.target,
             .limit = checker.unit.length_max,
             .translated = checker.translated,
+            .overlays = checker.overlays,
         }, text, &fault) catch return checker.refuse("{s}", .{fault.message()});
         try checker.check_marks(if (given.is_plural) &plural.? else null, &source, forms);
         return .{ .text = .{ .text = text, .dropped = try checker.dropped_of(&source, &whole) } };
@@ -216,11 +222,11 @@ const Checker = struct {
     }
 };
 
-/// The slot that a value prints: `summons` of `summons.name` and of
-/// `@plural_of(draws, summons.plural)`.
+/// The slot that a value prints: `summons` of `summons.name`, of
+/// `@plural_of(draws, summons.plural)` and of `@field(grammar, summons, "accusative")`.
 fn slot_of(code: []const u8) []const u8 {
     const path = if (std.mem.indexOfScalar(u8, code, ',')) |comma| code[comma + 1 ..] else code;
-    const end = std.mem.indexOfScalar(u8, path, '.') orelse path.len;
+    const end = std.mem.indexOfAny(u8, path, ".,") orelse path.len;
     const slot = std.mem.trim(u8, path[0..end], " ");
     assert(slot.len > 0);
     return slot;

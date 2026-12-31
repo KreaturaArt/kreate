@@ -207,3 +207,86 @@ test "a story's texts follow its language, and get another without it" {
         try rules_of(arena, &texts, owl),
     );
 }
+
+const forms_schema =
+    \\$ = {:}Forms
+    \\struct Forms { dative: ?bytes }
+    \\
+;
+
+/// The story with a table that each language has its own of.
+const files_with_forms = files ++ [_]Entry{
+    .{ .path = "forms.ziggy", .bytes = "{\n" ++
+        "\"owl\": .{ .dative = \"the Owl\" },\n" ++
+        "\"fox\": .{ .dative = \"the Fox\" },\n" ++
+        "\"hen\": .{},\n}\n" },
+    .{ .path = "forms.ziggy-schema", .bytes = forms_schema },
+};
+
+fn add_forms(fixture: *Fixture) !void {
+    try fixture.add_catalog("l10n/de/forms.ziggy", "{\n" ++
+        "\"owl\": .{ .dative = \"der Eule\" },\n" ++
+        "\"fox\": .{ .dative = \"dem Fuchs\" },\n}\n");
+    try fixture.add_catalog("l10n/de_AT/forms.ziggy", "{\n" ++
+        "\"owl\": .{ .dative = \"dem Eul\" },\n}\n");
+}
+
+const with_dative = "{@field(forms, summons, \"dative\")}";
+
+test "§3.6.11: a translated template reads its language's grammar table" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var fixture: Fixture = try .init_files(arena, &files_with_forms);
+    try add_forms(&fixture);
+    try fixture.translate("de", &.{
+        .{ "Peck {summons.name}.", &.{"Mit " ++ with_dative ++ " gepickt."} },
+    });
+    const german = try pack_of(&fixture, "de");
+    var texts: Texts = .init(fixture.linked);
+    try texts.set_language(german);
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ "owl", "Deal 2 at 1.5.\nBring 2 owls.\nMit der Eule gepickt.\n" },
+        .{ "fox", "Deal 2 at 1.5.\nBring 2 foxes.\nMit dem Fuchs gepickt.\n" },
+        // The table has no dative of it, so the text is the source's.
+        .{ "hen", "Deal 2 at 1.5.\nBring 2 hens.\nPeck Hen.\n" },
+    };
+    for (cases) |case| {
+        const item, const expected = case;
+        try testing.expectEqualStrings(expected, try rules_of(arena, &texts, .{ .item = item }));
+    }
+    try texts.set_language(try pack_of(&fixture, "de_AT"));
+    const austrian = "Deal 2 at 1.5.\nBring 2 owls.\nMit dem Eul gepickt.\n";
+    try testing.expectEqualStrings(austrian, try rules_of(arena, &texts, .{ .item = "owl" }));
+
+    // What the host replaces is read in every language.
+    const story = try kreate_testing.story_in(arena, &fixture, german);
+    const document = "{ \"owl\": .{ .dative = \"dem Uhu\" }, \"fox\": .{}, \"hen\": .{} }";
+    const size = Story.data_memory_bytes(document.len);
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+    var diagnostic: kreate_data.Diagnostic = .{};
+    _ = try story.set_data("forms", document, memory, &diagnostic, &.{});
+    texts = story.texts();
+    const replaced = "Deal 2 at 1.5.\nBring 2 owls.\nMit dem Uhu gepickt.\n";
+    try testing.expectEqualStrings(replaced, try rules_of(arena, &texts, .{ .item = "owl" }));
+}
+
+test "§3.6.11: a source's template reads the story's grammar table, in every language" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var own = files_with_forms;
+    const hen = "Peck {@field(forms, summons, \\\"dative\\\")}.";
+    own[0].bytes = try std.mem.replaceOwned(u8, arena, own[0].bytes, "Peck {summons.name}.", hen);
+    var fixture: Fixture = try .init_files(arena, &own);
+    try add_forms(&fixture);
+    try fixture.translate("de", &.{.{ "Owl", &.{"Eule"} }});
+    var texts: Texts = .init(fixture.linked);
+    const english = "Deal 2 at 1.5.\nBring 2 owls.\nPeck the Owl.\n";
+    try testing.expectEqualStrings(english, try rules_of(arena, &texts, .{ .item = "owl" }));
+    try texts.set_language(try pack_of(&fixture, "de"));
+    try testing.expectEqualStrings(english, try rules_of(arena, &texts, .{ .item = "owl" }));
+    // An entry without the field is told, by the slot.
+    const missing = "Deal 2 at 1.5.\nBring 2 hens.\nSlotNull summons\n";
+    try testing.expectEqualStrings(missing, try rules_of(arena, &texts, .{ .item = "hen" }));
+}

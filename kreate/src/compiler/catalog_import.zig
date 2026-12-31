@@ -17,6 +17,7 @@ const catalog_comments = @import("catalog_comments.zig");
 const grammar_catalog = @import("grammar_catalog.zig");
 const grammar_units = @import("grammar_units.zig");
 const line_lock = @import("line_lock.zig");
+const language_overlays = @import("language_overlays.zig");
 const po = @import("po.zig");
 const po_plurals = @import("po_plurals.zig");
 const story_files = @import("story_files.zig");
@@ -39,6 +40,8 @@ pub const Story = struct {
     /// The language's data, for the texts' values of it: null when they have none, or when they
     /// aren't checked, in the language's own catalog, whose files are.
     data: ?*const grammar_catalog.Data = null,
+    /// The language's data files, which its text templates may read (§3.6.11).
+    overlays: []const language_overlays.Overlay = &.{},
 };
 
 /// Something to say of an entry.
@@ -131,9 +134,9 @@ pub fn read(
     }
     if (try reader.read_header(entries)) {
         for (entries) |*entry| if (!entry.is_header()) try reader.read_entry(entry);
-        try reader.check_text_templates();
+        const overlays = try reader.check_grammar(gpa);
+        try reader.check_text_templates(overlays);
         try reader.check_lines(gpa);
-        try reader.check_grammar(gpa);
     } else {
         reader.reading.is_other = true;
     }
@@ -282,8 +285,12 @@ const Reader = struct {
         };
     }
 
-    /// Checks the text templates, once the language's other texts of data are known.
-    fn check_text_templates(reader: *Reader) Allocator.Error!void {
+    /// Checks the text templates, once the language's other texts of data are known, and its
+    /// data files, `overlays`.
+    fn check_text_templates(
+        reader: *Reader,
+        overlays: []const language_overlays.Overlay,
+    ) Allocator.Error!void {
         if (reader.text_templates.items.len == 0) return;
         const arena = reader.arena;
         const units = reader.story.texts.units;
@@ -297,6 +304,7 @@ const Reader = struct {
             };
             try translated.put(arena, place, translation.forms);
         }
+        const documents = try language_overlays.read_documents(arena, units.linked, overlays);
         for (reader.text_templates.items) |place| {
             const translation = &reader.translations[place].?;
             const unit = &units.list[place];
@@ -308,6 +316,7 @@ const Reader = struct {
                 unit,
                 &given,
                 &translated,
+                documents,
             )) {
                 .fault => |fault| try reader.refuse(place, fault),
                 .text => |found| {
@@ -411,11 +420,14 @@ const Reader = struct {
         }
     }
 
-    /// Checks the values of language data, in its files.
-    fn check_grammar(reader: *Reader, gpa: Allocator) Allocator.Error!void {
+    /// Checks the values of language data, in its files; what those are then.
+    fn check_grammar(
+        reader: *Reader,
+        gpa: Allocator,
+    ) Allocator.Error![]const language_overlays.Overlay {
         const arena = reader.arena;
         const texts = reader.story.texts;
-        const data = reader.story.data orelse return;
+        const data = reader.story.data orelse return reader.story.overlays;
         assert(!reader.is_own);
         const start = texts.grammar_start();
         const values = try arena.alloc(?[]const u8, texts.grammar.list.len);
@@ -427,6 +439,7 @@ const Reader = struct {
         for (faults, start..) |maybe_fault, place| {
             if (maybe_fault) |fault| try reader.refuse(@intCast(place), fault);
         }
+        return grammar_catalog.overlays_with(arena, data, &texts.grammar, values);
     }
 };
 

@@ -20,13 +20,14 @@ const MarkerKind = kreate_data.schema.MarkerKind;
 const Offer = completions.Offer;
 const Place = completions.Place;
 const Slots = text_template.Slots;
+const Target = compiler.story_tree.Target;
 const TypeTag = kreate_data.schema.TypeTag;
 const Wanted = text_template.Wanted;
 
 const none = kreate_data.schema.none;
 
 /// The forms of a template, as they are written after a `{`.
-const forms = [_][]const u8{ "@em", "@plural", "@plural_of", "@style" };
+const forms = [_][]const u8{ "@em", "@field", "@plural", "@plural_of", "@style" };
 
 /// What may stand at `place`, in a text at `cursor` that is a template by its schema, the file
 /// `schema_file` of the story.
@@ -114,11 +115,15 @@ fn word_at_end(text: []const u8) Word {
         '@' => return .{ .start = start - 1 },
         '.' => {
             var path_start = start - 1;
-            while (path_start > 0 and ranges.is_word_byte(text[path_start - 1])) path_start -= 1;
+            while (path_start > 0 and is_path_byte(text[path_start - 1])) path_start -= 1;
             return .{ .start = start, .path_start = path_start };
         },
         else => return .{ .start = start },
     }
+}
+
+fn is_path_byte(byte: u8) bool {
+    return byte == '.' or ranges.is_word_byte(byte);
 }
 
 fn add_forms(candidates: *Candidates) Allocator.Error!void {
@@ -151,8 +156,62 @@ fn add_wanted(
         },
         .number => try add_slots(candidates, slots, .int, .none),
         .counted => try add_slots(candidates, slots, .any, .plural),
+        .item => try add_slots(candidates, slots, .any, .item),
+        .table => try add_tables(candidates, slots, null),
         .style => if (is_new) try add_styles(candidates, "."),
     }
+}
+
+/// Adds the data files that a `@field` can look an item up in, and the folders that lead to
+/// one: those seen from the template's file, or those in `outer`.
+fn add_tables(
+    candidates: *Candidates,
+    slots: *const Slots,
+    outer: ?Target,
+) Allocator.Error!void {
+    const tree = slots.tree;
+    const is_table = try candidates.story.arena.alloc(bool, tree.data_files.len);
+    for (is_table, slots.documents.reads, 0..) |*own, read, index| {
+        own.* = read != null and slots.row_of(@intCast(index)) != null;
+    }
+    for (tree.data_files, is_table, 0..) |data_file, is_own, index| {
+        const target: Target = .{ .kind = .data_file, .index = @intCast(index) };
+        const name = tree.strings.get(data_file.name);
+        if (!is_own or !std.meta.eql(slots.step_path(outer, name), target)) continue;
+        try candidates.add(.{
+            .label = name,
+            .kind = .File,
+            .detail = "data file",
+            .rank = .folder,
+            .meaning = .{ .data_file = target.index },
+        });
+    }
+    for (tree.folders[1..], 1..) |folder, index| {
+        const target: Target = .{ .kind = .folder, .index = @intCast(index) };
+        const name = tree.strings.get(folder.name);
+        if (!std.meta.eql(slots.step_path(outer, name), target)) continue;
+        const leads_on = for (tree.data_files, is_table) |data_file, is_own| {
+            if (is_own and is_within(tree, data_file.folder, target.index)) break true;
+        } else false;
+        if (!leads_on) continue;
+        try candidates.add(.{
+            .label = name,
+            .kind = .Folder,
+            .detail = "folder",
+            .rank = .outer_folder,
+            .meaning = .{ .folder = target.index },
+        });
+    }
+}
+
+fn is_within(tree: *const compiler.story_tree.Tree, folder: u32, outer: u32) bool {
+    var current = folder;
+    for (0..tree.folders.len) |_| {
+        if (current == outer) return true;
+        current = tree.folders[current].parent;
+        if (current == compiler.story_tree.none) return false;
+    }
+    unreachable;
 }
 
 /// Adds what may stand after `name` and a `.`: a field of a slot's item, or an item.
@@ -166,7 +225,13 @@ fn add_after_dot(
         .head => .text,
         .counted => .plural,
         .style => return if (name.len == 0) add_styles(candidates, ""),
-        .none, .truth, .number => return,
+        .table => {
+            var outer: ?Target = null;
+            var steps = std.mem.splitScalar(u8, name, '.');
+            while (steps.next()) |step| outer = slots.step_path(outer, step) orelse return;
+            return add_tables(candidates, slots, outer);
+        },
+        .none, .truth, .number, .item => return,
     };
     const slot = slots.find(name) orelse return;
     if (slots.tag_of(slot) != .any) return;
@@ -199,7 +264,8 @@ fn struct_of(slots: *const Slots, slot: u32) ?u32 {
     return entry.child;
 }
 
-/// Adds the slots of a type; of items, those whose entries have a field marked `kind`.
+/// Adds the slots of a type; of items, those whose entries have a field marked `kind`, or all
+/// for `item`.
 fn add_slots(
     candidates: *Candidates,
     slots: *const Slots,
@@ -212,7 +278,7 @@ fn add_slots(
     for (schema.members_of(slots.declaration), first..) |member, position| {
         const slot: u32 = @intCast(position);
         if (slots.tag_of(slot) != tag) continue;
-        if (tag == .any and !has_field(slots, slot, kind)) continue;
+        if (tag == .any and kind != .item and !has_field(slots, slot, kind)) continue;
         try candidates.add(.{
             .label = schema.member_name(slot),
             .kind = .Variable,

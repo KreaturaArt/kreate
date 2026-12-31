@@ -137,7 +137,7 @@ test "§11.1.11: the same core shows its cards in German, with no story running"
         \\Flieger. Verursacht 4 Schaden, bei einem anderen Flieger 1,5-mal so viel.
         \\Opfere sie, um 1 Karte zu ziehen.
         \\Zündet beim Ausspielen eine Kerze an.
-        \\Ist sie abgebrannt, hinterlässt sie 1 Motte.
+        \\Ist sie abgebrannt, hinterlässt sie die Motte.
         \\
     , shown.written());
     try texts.set_language(.en, &.{});

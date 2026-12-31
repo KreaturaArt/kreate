@@ -4,9 +4,15 @@
 const std = @import("std");
 const testing = std.testing;
 const core = @import("core");
+const kreate_data = @import("kreate_data");
+const catalog_import = @import("catalog_import.zig");
 const catalog_testing = @import("catalog_testing.zig");
+const grammar_catalog = @import("grammar_catalog.zig");
+const grammar_units = @import("grammar_units.zig");
+const language_overlays = @import("language_overlays.zig");
 const line_testing = @import("line_testing.zig");
 const story_files = @import("story_files.zig");
+const story_templates = @import("story_templates.zig");
 const translated_template = @import("translated_template.zig");
 const translated_text = @import("translated_text.zig");
 const translation_units = @import("translation_units.zig");
@@ -66,7 +72,8 @@ const Case = struct {
         const target: core.Language = try .find(case.target);
         const given: translated_text.Given = .{ .forms = case.forms, .is_plural = case.is_plural };
         const languages: translated_text.Languages = .{ .source = .english, .target = target };
-        return translated_template.check(arena, units.linked, languages, unit, &given, &.empty);
+        const linked = units.linked;
+        return translated_template.check(arena, linked, languages, unit, &given, &.empty, &.{});
     }
 };
 
@@ -123,7 +130,8 @@ test "§10.1.10: an 'if' may be new, move or go, and marks stay" {
 test "§10.1.10: a form that no template holds, a slot its struct lacks and one over its LIMIT" {
     const text = "Deal {damage}.";
     try expect_refused(text, "{damage + 1}", "refused: a text template holds only '{slot}', " ++
-        "'{slot.field}', and the forms 'if', '@plural', '@plural_of', '@em' and '@style'");
+        "'{slot.field}', and the forms 'if', '@plural', '@plural_of', '@field', " ++
+        "'@em' and '@style'");
     try expect_refused(text, "{schaden}", "refused: 'schaden' is no slot of 'CardText'");
     try expect_refused(text, "{summons.power}", "refused: 'power' is not a field of 'Card'");
     try expect_refused(text, "{damage", "refused: inline logic isn't closed with '}' on its line");
@@ -226,6 +234,97 @@ test "an import of text templates: the good ones, the others told, and the items
     , told.said);
 }
 
+/// What an import of `given` says, for a language whose data `data` is, or that has `overlays`.
+fn faults_of(
+    fixture: *const Fixture,
+    data: ?*const grammar_catalog.Data,
+    overlays: []const language_overlays.Overlay,
+    given: []const u8,
+) ![]const u8 {
+    const arena = fixture.arena;
+    var story = fixture.story_of();
+    story.data = data;
+    story.overlays = overlays;
+    const returned: catalog_import.Returned = .{ .entries = try fixture.entries_of(given) };
+    const options: catalog_import.Options = .{ .is_own = data == null };
+    const reading = try catalog_import.read(testing.allocator, arena, &story, &returned, options);
+    var said: std.Io.Writer.Allocating = .init(arena);
+    for (reading.faults) |*fault| {
+        try said.writer.print("{s}: {s}\n", .{ fault.context, fault.message });
+    }
+    return said.written();
+}
+
+/// The data of German with `accusative` for the owl in its own table.
+fn data_with(fixture: *const Fixture, accusative: []const u8) !grammar_catalog.Data {
+    const arena = fixture.arena;
+    const format = "{{ \"owl\": .{{ .accusative = \"{s}\" }} }}\n";
+    const entries = try arena.dupe(Entry, &.{.{
+        .path = forms_path,
+        .bytes = try std.fmt.allocPrint(arena, format, .{accusative}),
+    }});
+    const language: language_overlays.Language = .{
+        .linked = fixture.texts.units.linked,
+        .code = "de",
+        .entries = entries,
+        .under = &.{},
+    };
+    var faults: std.ArrayList(kreate_data.Diagnostic) = .empty;
+    const overlays = try language_overlays.read(testing.allocator, arena, &language, &faults);
+    return .{ .language = language, .overlays = overlays };
+}
+
+const forms_path = "l10n/de/forms.ziggy";
+const forms_files = [_]Entry{
+    .{ .path = "forms.ziggy", .bytes = "{ \"owl\": .{ .accusative = \"the Owl\" } }\n" },
+    .{
+        .path = "forms.ziggy-schema",
+        .bytes = "$ = {:}Forms\nstruct Forms { accusative: bytes }\n",
+    },
+    .{ .path = "story.ziggy", .bytes = ".{ .languages = [\"en\", \"de\"] }\n" },
+    .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
+};
+
+test "§3.6.11: a template's LIMIT counts the language's own grammar table, as an import has it" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const story = try cards(arena, "Bring {summons.name}.");
+    var fixture: Fixture = undefined;
+    const entries = try std.mem.concat(arena, Entry, &.{ story, &forms_files });
+    try fixture.init_story(arena, entries, "de", null);
+    const linked = fixture.texts.units.linked;
+    fixture.texts.grammar = try grammar_units.collect(arena, linked, &.{forms_path});
+    const brings = try std.fmt.allocPrint(arena, "msgctxt \"{s}\"\n" ++
+        "msgid \"Bring {{summons.name}}.\"\n" ++
+        "msgstr \"Bringt {{@field(forms, summons, \\\"accusative\\\")}} aus dem Moor.\"\n\n", .{
+        fixture.texts.lines[2].id.text(),
+    });
+    const short = "die Eule";
+    const long = "die uralte und weise Waldohreule";
+    const too_long = "JG3ST: 53 code points at its longest, the limit is 45\n";
+    // The word of the language's file, and one that comes back with the template and takes its
+    // place.
+    const cases = [_]struct { []const u8, ?[]const u8, []const u8 }{
+        .{ short, null, "" },  .{ long, null, too_long },
+        .{ short, short, "" }, .{ short, long, too_long },
+        .{ long, short, "" },  .{ long, long, too_long },
+    };
+    for (cases) |case| {
+        const own, const maybe_returned, const expected = case;
+        const data = try data_with(&fixture, own);
+        const returned = maybe_returned orelse {
+            const said = try faults_of(&fixture, null, data.overlays, brings);
+            try testing.expectEqualStrings(expected, said);
+            try testing.expectEqualStrings(expected, try faults_of(&fixture, &data, &.{}, brings));
+            continue;
+        };
+        const given = try std.fmt.allocPrint(arena, "{s}msgctxt \"data.forms.owl.accusative\"\n" ++
+            "msgid \"the Owl\"\nmsgstr \"{s}\"\n", .{ brings, returned });
+        try testing.expectEqualStrings(expected, try faults_of(&fixture, &data, &.{}, given));
+    }
+}
+
 var fuzz_units: ?translation_units.Units = null;
 
 /// Any translation is one, or is told why not; one of two forms becomes a template too.
@@ -252,7 +351,7 @@ fn check_any(_: void, smith: *testing.Smith) anyerror!void {
         &.{text};
     const given: translated_text.Given = .{ .forms = forms, .is_plural = is_plural };
     const linked = units.linked;
-    switch (try translated_template.check(arena, linked, languages, unit, &given, &.empty)) {
+    switch (try translated_template.check(arena, linked, languages, unit, &given, &.empty, &.{})) {
         .fault => |fault| try testing.expect(fault.len > 0),
         .text => |found| {
             // What was taken is taken again as it stands.
@@ -264,6 +363,7 @@ fn check_any(_: void, smith: *testing.Smith) anyerror!void {
                 unit,
                 &whole,
                 &.empty,
+                &.{},
             );
             try testing.expectEqualStrings(found.text, again.text.text);
         },

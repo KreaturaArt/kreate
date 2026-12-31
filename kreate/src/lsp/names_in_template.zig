@@ -1,5 +1,5 @@
 //! The name at a place of a text template (names.zig, spec §3.6.11): a slot, a field of its
-//! item's entry, or a style.
+//! item's entry, a style, or what a `@field` reads.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,6 +17,7 @@ const Read = compiler.story_data.Read;
 const Slots = text_template.Slots;
 const Span = ranges.Span;
 const Story = names.Story;
+const Target = compiler.story_tree.Target;
 const Token = compiler.tokenizer.Token;
 const Tokenizer = compiler.tokenizer.Tokenizer;
 
@@ -89,51 +90,90 @@ fn find_in_line(
     for (line.pieces) |piece| {
         if (piece.tag != .expression_head and piece.tag != .form_head) continue;
         var tokenizer: Tokenizer = .init_at(line.source[0..piece.end], piece.start);
-        var before: ?Token = null;
+        var code: Code = .{ .story = story, .slots = slots, .line = &line };
         // A token is a byte long at least.
         for (piece.start..piece.end + 1) |_| {
             const token = tokenizer.next();
             if (token.tag == .end_of_file) break;
-            defer before = token;
+            const maybe_meaning = code.next(token);
             const token_span = place.span_of(&line, token);
             if (offset < token_span.start or offset > token_span.end) continue;
-            const meaning = meaning_of(story, slots, &line, before, token) orelse continue;
+            const meaning = maybe_meaning orelse continue;
             return .{ .span = token_span, .meaning = meaning };
         }
     }
     return null;
 }
 
-/// What `token` of the line means, after the token `before`.
-fn meaning_of(
+/// The code of an inline form, read a token at a time.
+const Code = struct {
     story: *const Story,
     slots: *const Slots,
     line: *const text_template.Line,
-    before: ?Token,
-    token: Token,
-) ?Meaning {
-    const data_files = story.linking.tree.data_files;
-    const word = line.source[token.start..token.end];
-    if (token.tag == .identifier) {
-        const slot = slots.find(word) orelse return null;
-        const schema = slots.schema().*;
-        const file = data_files[slots.data_file].schema;
-        return .{ .member = .{ .file = file, .schema = schema, .index = slot } };
+    before: ?Token = null,
+    /// How many of a `@field`'s arguments are read, null in another form.
+    arguments: ?u32 = null,
+    /// What its first argument names so far, a data file.
+    table: ?Target = null,
+
+    /// What `token` means, the next of the line.
+    fn next(code: *Code, token: Token) ?Meaning {
+        defer code.before = token;
+        const word = code.line.source[token.start..token.end];
+        if (token.tag == .builtin and std.mem.eql(u8, word, "@field")) code.arguments = 0;
+        const arguments = code.arguments orelse return code.meaning_of(token, word);
+        switch (token.tag) {
+            .comma => code.arguments = arguments + 1,
+            .identifier, .dot_name => {
+                if (arguments > 0) return code.meaning_of(token, word);
+                const name = if (token.tag == .dot_name) word[1..] else word;
+                code.table = code.slots.step_path(code.table, name) orelse return null;
+                return names.meaning_of(code.table.?);
+            },
+            .string => return code.field_named(word[1 .. word.len - 1]),
+            else => {},
+        }
+        return null;
     }
-    if (token.tag != .dot_name) return null;
-    const holder = before orelse return null;
-    if (holder.tag != .identifier) {
-        // `@style(.loud)`.
-        const item = names_in_data.item_named(story, word[1..]) orelse return null;
-        return .{ .declaration = item };
+
+    /// The field `name` of the table's entries.
+    fn field_named(code: *const Code, name: []const u8) ?Meaning {
+        const table = code.table orelse return null;
+        // The link found that the template keeps the rules.
+        assert(table.kind == .data_file);
+        const schema = code.slots.documents.reads[table.index].?.schema;
+        const row = code.slots.row_of(table.index) orelse return null;
+        const member = schema.find_member(row, name) orelse return null;
+        const file = code.slots.tree.data_files[table.index].schema;
+        return .{ .member = .{ .file = file, .schema = schema, .index = member } };
     }
-    const slot = slots.find(line.source[holder.start..holder.end]) orelse return null;
-    if (slots.member(slot).marker.kind != .item) return null;
-    const map = slots.map_of(slot) orelse return null;
-    const schema = slots.documents.reads[map.data_file].?.schema;
-    const entry = schema.types[map.entry_type];
-    if (entry.tag != .named or entry.child == no_type) return null;
-    const member = schema.find_member(entry.child, word[1..]) orelse return null;
-    const file = data_files[map.data_file].schema;
-    return .{ .member = .{ .file = file, .schema = schema, .index = member } };
-}
+
+    /// What a slot, a step or an item means.
+    fn meaning_of(code: *const Code, token: Token, word: []const u8) ?Meaning {
+        const story = code.story;
+        const slots = code.slots;
+        const data_files = story.linking.tree.data_files;
+        if (token.tag == .identifier) {
+            const slot = slots.find(word) orelse return null;
+            const schema = slots.schema().*;
+            const file = data_files[slots.data_file].schema;
+            return .{ .member = .{ .file = file, .schema = schema, .index = slot } };
+        }
+        if (token.tag != .dot_name) return null;
+        const holder = code.before orelse return null;
+        if (holder.tag != .identifier) {
+            // `@style(.loud)`.
+            const item = names_in_data.item_named(story, word[1..]) orelse return null;
+            return .{ .declaration = item };
+        }
+        const slot = slots.find(code.line.source[holder.start..holder.end]) orelse return null;
+        if (slots.member(slot).marker.kind != .item) return null;
+        const map = slots.map_of(slot) orelse return null;
+        const schema = slots.documents.reads[map.data_file].?.schema;
+        const entry = schema.types[map.entry_type];
+        if (entry.tag != .named or entry.child == no_type) return null;
+        const member = schema.find_member(entry.child, word[1..]) orelse return null;
+        const file = data_files[map.data_file].schema;
+        return .{ .member = .{ .file = file, .schema = schema, .index = member } };
+    }
+};

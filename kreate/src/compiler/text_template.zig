@@ -12,6 +12,7 @@ const kreate_data = @import("kreate_data");
 const line_text = @import("line_text.zig");
 const story_documents = @import("story_documents.zig");
 const story_paths = @import("story_paths.zig");
+const story_resolve = @import("story_resolve.zig");
 const story_tree = @import("story_tree.zig");
 const tokenizer_module = @import("tokenizer.zig");
 
@@ -23,6 +24,7 @@ const Member = kreate_data.schema.Member;
 const Piece = line_text.Piece;
 const Read = @import("story_data.zig").Read;
 const Schema = kreate_data.schema.Schema;
+const Target = story_tree.Target;
 const TypeTag = kreate_data.schema.TypeTag;
 const Token = tokenizer_module.Token;
 const Tree = story_tree.Tree;
@@ -75,10 +77,37 @@ pub const Slots = struct {
         assert(marker.kind == .item);
         return slots.documents.map_named(slots.tree, marker.name);
     }
+
+    /// What `name` names of the path of a data file: after `outer`, or as its first name,
+    /// which is seen from the folder of the template's file (§3.4.1).
+    pub fn step_path(slots: *const Slots, outer: ?Target, name: []const u8) ?Target {
+        const tree = slots.tree;
+        const id = tree.find_string(name) orelse return null;
+        const from = outer orelse {
+            const folder = tree.data_files[slots.data_file].folder;
+            return story_resolve.find_visible(tree, folder, none, id);
+        };
+        return tree.find(story_resolve.namespace_inside(tree, from) orelse return null, id);
+    }
+
+    /// The struct that the entries of the data file's map are, or null for a document that is
+    /// no such map.
+    pub fn row_of(slots: *const Slots, data_file: u32) ?u32 {
+        const table = &slots.documents.reads[data_file].?.schema;
+        const root = table.types[table.root_type];
+        if (root.tag != .map) return null;
+        const entry = table.types[root.child];
+        if (entry.tag != .named) return null;
+        return if (table.declarations[entry.child].kind == .@"struct") entry.child else null;
+    }
 };
 
 /// An item slot's step into its item's entry: a field of the keyed map's schema.
 pub const Step = struct { slot: u32, map: KeyedMap, member: u32 };
+
+/// What a grammar table has for an item slot's item: a field of an entry of the map that is the
+/// whole of a data file.
+pub const Cell = struct { slot: u32, data_file: u32, member: u32 };
 
 /// What an inline form reads. A slot is a member of the schema that declares it.
 pub const Head = union(enum) {
@@ -88,6 +117,8 @@ pub const Head = union(enum) {
     step: Step,
     /// `{@plural_of(count, summons.plural)}`: a field marked `kreate: plural`.
     plural_of: struct { number: u32, step: Step },
+    /// `{@field(grammar, summons, "accusative")}`: an unmarked text.
+    cell: Cell,
     /// `{if burns: …}`, `{if not burns: …}`: a `bool` slot.
     condition: struct { slot: u32, negated: bool },
     /// `{@plural(draws): …}`: an `int` slot.
@@ -132,6 +163,10 @@ pub const Wanted = union(enum) {
     number,
     /// An item slot with a field marked `kreate: plural`.
     counted,
+    /// The path of a data file, or its next name.
+    table,
+    /// An item slot.
+    item,
     /// An item, a style.
     style,
 };
@@ -241,7 +276,8 @@ pub fn wanted_in(slots: *const Slots, line: *const Line, start: u32, end: u32) W
     const first = reader.token;
     if (first.tag == .end_of_file) return .head;
     const is_value = first.tag == .identifier or
-        std.mem.eql(u8, reader.text(first), "@plural_of");
+        std.mem.eql(u8, reader.text(first), "@plural_of") or
+        std.mem.eql(u8, reader.text(first), "@field");
     // It is read to the end if it is whole, and so waits for nothing.
     const head = if (is_value) reader.value() else reader.form();
     if (head) |_| return .none else |_| {}
@@ -280,8 +316,8 @@ const HeadReader = struct {
 
     fn refuse_form(reader: *const HeadReader) Invalid {
         return reader.refuse(reader.token, "a text template holds only '{{slot}}', " ++
-            "'{{slot.field}}', and the forms 'if', '@plural', '@plural_of', '@em' and " ++
-            "'@style'", .{});
+            "'{{slot.field}}', and the forms 'if', '@plural', '@plural_of', '@field', " ++
+            "'@em' and '@style'", .{});
     }
 
     fn form(reader: *HeadReader) Invalid!Head {
@@ -331,9 +367,9 @@ const HeadReader = struct {
 
     fn value(reader: *HeadReader) Invalid!Head {
         if (reader.token.tag == .builtin) {
-            if (!std.mem.eql(u8, reader.text(reader.token), "@plural_of")) {
-                return reader.refuse_form();
-            }
+            const name = reader.text(reader.token);
+            if (std.mem.eql(u8, name, "@field")) return .{ .cell = try reader.cell() };
+            if (!std.mem.eql(u8, name, "@plural_of")) return reader.refuse_form();
             _ = try reader.take(.builtin);
             _ = try reader.take(.paren_left);
             reader.wanted = .number;
@@ -400,6 +436,66 @@ const HeadReader = struct {
         }
         return .{ .slot = slot, .map = map, .member = member };
     }
+
+    /// `@field(grammar, summons, "accusative")`.
+    fn cell(reader: *HeadReader) Invalid!Cell {
+        const slots = reader.slots;
+        _ = try reader.take(.builtin);
+        _ = try reader.take(.paren_left);
+        const data_file = try reader.table();
+        _ = try reader.take(.comma);
+        reader.wanted = .item;
+        const slot = try reader.slot_of(.any, "'@field' looks up the item of an item slot");
+        _ = try reader.take(.comma);
+        var token = try reader.take(.string);
+        // The name in the quotes.
+        token.start += 1;
+        token.end -= 1;
+        const name = reader.text(token);
+        const schema = &slots.documents.reads[data_file].?.schema;
+        const row = slots.row_of(data_file).?;
+        const member = schema.find_member(row, name) orelse
+            return reader.refuse(token, "'{s}' is not a field of '{s}'", .{
+                name, schema.declaration_name(row),
+            });
+        const is_text = schema.types[schema.members[member].type].tag == .bytes;
+        if (!is_text or schema.members[member].marker.kind != .none) {
+            return reader.refuse(token, "'{s}' isn't an unmarked 'bytes', which '@field' " ++
+                "prints", .{name});
+        }
+        _ = try reader.take(.paren_right);
+        return .{ .slot = slot, .data_file = data_file, .member = member };
+    }
+
+    /// The path of a data file whose document is a map of structs.
+    fn table(reader: *HeadReader) Invalid!u32 {
+        const slots = reader.slots;
+        reader.wanted = .table;
+        const first = reader.token;
+        _ = try reader.take(.identifier);
+        var found = slots.step_path(null, reader.text(first));
+        var end = first.end;
+        // Each step is a byte long at least.
+        for (first.end..reader.line.source.len) |_| {
+            const token = reader.token;
+            if (token.tag != .dot_name) break;
+            _ = try reader.take(.dot_name);
+            end = token.end;
+            found = slots.step_path(found orelse break, reader.text(token)[1..]);
+        }
+        const path = reader.line.source[first.start..end];
+        const target = found orelse return reader.refuse(first, "'{s}' names nothing", .{path});
+        if (target.kind != .data_file) {
+            return reader.refuse(first, "'{s}' is no data file", .{path});
+        }
+        if (slots.documents.reads[target.index] == null) {
+            return reader.refuse(first, "the data file '{s}' can't be read", .{path});
+        }
+        if (slots.row_of(target.index) == null) {
+            return reader.refuse(first, "'{s}' isn't a map of structs", .{path});
+        }
+        return target.index;
+    }
 };
 
 /// A text of the story's data: where its value stands.
@@ -416,6 +512,9 @@ pub const Rules = struct {
     limit: u32,
     /// The item texts it may print, but for those that are the source's.
     translated: *const Translated = &.empty,
+    /// The language's own data files, by the story's: null, or beyond the end, for one that is
+    /// the source's.
+    overlays: []const ?Read = &.{},
 };
 
 /// Checks `text` against §3.6.11: each form, a plural's choices, and the LIMIT.
@@ -461,6 +560,7 @@ const Checker = struct {
                 },
                 .expression_head, .form_head => {
                     const head = try read_head(checker.slots, line, piece, checker.fault);
+                    if (head == .cell) try checker.check_keys(line, piece, head.cell);
                     // The scan found no deeper.
                     open.push(.{
                         .head = head,
@@ -489,12 +589,29 @@ const Checker = struct {
         return count;
     }
 
+    /// The table has an entry for each item of the slot's enum: a host may give any of them.
+    fn check_keys(checker: *Checker, line: *const Line, piece: Piece, cell: Cell) Invalid!void {
+        const slots = checker.slots;
+        const map = slots.map_of(cell.slot).?;
+        const document = &slots.read_of(cell.data_file).document;
+        const root = kreate_data.document.Document.root;
+        const tree = slots.tree;
+        const enum_declaration = map.enum_declaration;
+        const item = story_paths.missing_item(tree, enum_declaration, document, root) orelse return;
+        return checker.fault.set(line.offset_of(piece.start), "'{s}' has no entry for the item " ++
+            "'{s}' of '{s}'", .{
+            tree.strings.get(tree.data_files[cell.data_file].name),
+            item,
+            slots.member(cell.slot).marker.name,
+        });
+    }
+
     fn check_choices(checker: *Checker, open: *const Open) Invalid!void {
         const forms = checker.rules.language.forms_count();
         const choices = open.choices;
         const fault = checker.fault;
         switch (open.head) {
-            .value, .step, .plural_of => assert(choices == 1),
+            .value, .step, .plural_of, .cell => assert(choices == 1),
             .condition => if (choices > 2) return fault.set(open.at, "'if' has one text or " ++
                 "two, not {d}: '\\/' is a slash", .{choices}),
             .plural => if (choices != forms) return fault.set(open.at, "'@plural' has {d} " ++
@@ -523,6 +640,7 @@ fn longest_of(checker: *const Checker, head: Head) u32 {
         },
         .step => |step| longest_field(checker, step),
         .plural_of => |found| longest_field(checker, found.step),
+        .cell => |cell| longest_cell(checker, cell),
         .condition, .plural, .emphasis, .style => 0,
     };
 }
@@ -553,6 +671,28 @@ fn longest_field(checker: *const Checker, step: Step) u32 {
             longest = @max(longest, length_of(text_at(document, node, &buffer) orelse ""));
             node = document.node(node).next_sibling;
         }
+    }
+    return longest;
+}
+
+/// The longest text that the table of `cell` has in its column.
+fn longest_cell(checker: *const Checker, cell: Cell) u32 {
+    const overlays = checker.rules.overlays;
+    const overlay = if (cell.data_file < overlays.len) overlays[cell.data_file] else null;
+    const read = if (overlay) |*own| own else checker.slots.read_of(cell.data_file);
+    const document = &read.document;
+    const name = read.schema.member_name(cell.member);
+    const root = document.node(kreate_data.document.Document.root);
+    assert(root.tag == .map);
+    var longest: u32 = 0;
+    var entry = root.first_child;
+    for (0..root.child_count) |_| {
+        const field = story_paths.field_value(document, document.value(entry), name);
+        if (field != no_node) {
+            var buffer: [limits.text_value_bytes_max]u8 = undefined;
+            longest = @max(longest, length_of(text_at(document, field, &buffer) orelse ""));
+        }
+        entry = document.node(entry).next_sibling;
     }
     return longest;
 }

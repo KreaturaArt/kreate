@@ -82,6 +82,7 @@ The slots are the fields of the struct that the schema's marker names
 | `{summons.name}` | a marked text of the card the core gives |
 | `{@plural(draws): card / cards}` | the word that goes with a number |
 | `{@plural_of(draws, summons.plural)}` | the card itself, counted |
+| `{@field(grammar, summons, "accusative")}` | the card's name in another form, from a table |
 | `{if burns: Burns. / Stays.}` | a choice by a truth |
 | `{@em: Burns}` | emphasis |
 
@@ -89,7 +90,7 @@ The slots are the fields of the struct that the schema's marker names
   the card.
 - Write no article before a name from a slot. "Summon a {summons.name}" gives "a Owl", and a German
   article depends on the card. "Summon this card: {summons.name}." works in every language.
-  A template can't read a grammar table yet, as a line can.
+  A translation may read [a grammar table](#a-name-in-another-case) instead.
 - Check it with a line of a story test:
   `expect render cards.stoat.rules(damage = 3) | Deals 3 damage to the card across from it.`
 
@@ -267,7 +268,13 @@ The table's entries are in the export too, as texts whose ID begins with `data.`
 `kreate import` writes `l10n/de/grammar.ziggy` from them. To start a language's table, the
 localisation lead creates that file empty; the next export has its entries.
 
-A card's rules text can't read such a table yet.
+A card's rules text calls no function of the story, so it names the table, the slot and the field
+itself:
+
+```po
+msgid "When it burns out, it leaves {summons.name}."
+msgstr "Ist sie abgebrannt, hinterlässt sie {@field(grammar, summons, \"accusative\")}."
+```
 
 ## Programmers
 
@@ -345,7 +352,3 @@ is refused (`error.PackOfAnotherFile`): build the mod again. An update of the ga
 
 **Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
 `kreate.Story` takes the pack the host loaded ([pack_format.md](pack_format.md)).
-
-## Not built yet
-
-Rules texts that read grammar tables (spec §20.61).

@@ -313,7 +313,8 @@ fn check_catalogs(
         };
         const entries = maybe_entries orelse continue;
         const own = try grammar_catalog.own_entries(arena, &all.grammar, entries, data.overlays);
-        const story = story_of(texts, all, &target);
+        var story = story_of(texts, all, &target);
+        story.overlays = data.overlays;
         const options: catalog_import.Options = .{ .is_own = true };
         const returned: catalog_import.Returned = .{ .entries = own };
         const reading = try catalog_import.read(context.gpa, arena, &story, &returned, options);

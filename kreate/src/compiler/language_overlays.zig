@@ -14,6 +14,7 @@ const kreate_data = @import("kreate_data");
 const data_edit = @import("data_edit.zig");
 const data_tree = @import("data_tree.zig");
 const memory_carver = @import("memory_carver.zig");
+const story_data = @import("story_data.zig");
 const story_files = @import("story_files.zig");
 const story_linked = @import("story_linked.zig");
 const story_replacement = @import("story_replacement.zig");
@@ -122,6 +123,29 @@ pub fn read(
     }
     std.mem.sort(Overlay, overlays.items, {}, Overlay.less);
     return overlays.items;
+}
+
+/// The documents of `overlays`, each at its data file's place among the story's; null for a
+/// file that the language has as the source.
+pub fn read_documents(
+    arena: Allocator,
+    linked: *const Linked,
+    overlays: []const Overlay,
+) Allocator.Error![]const ?story_data.Read {
+    const reads = try arena.alloc(?story_data.Read, linked.documents.reads.len);
+    @memset(reads, null);
+    for (overlays) |*overlay| {
+        const size: usize = @intCast(story_replacement.memory_bytes(overlay.bytes.len));
+        const memory = try arena.alignedAlloc(u8, alignment, size);
+        var diagnostic: Diagnostic = .{};
+        const data_file = overlay.data_file;
+        assert(reads[data_file] == null);
+        // It was checked when it was laid over the story's.
+        reads[data_file] =
+            story_replacement.read(linked, data_file, overlay.bytes, memory, &diagnostic) catch
+                unreachable;
+    }
+    return reads;
 }
 
 const Reader = struct {

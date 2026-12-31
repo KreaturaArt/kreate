@@ -25,7 +25,6 @@ const Read = story_data.Read;
 const Document = kreate_data.document.Document;
 const StoryName = kreate_data.StoryName;
 const DeclarationKind = @import("unit.zig").DeclarationKind;
-const no_node = kreate_data.document.none;
 
 pub const Error = error{
     /// The document breaks its schema or the story: the diagnostic says where and why.
@@ -239,10 +238,11 @@ const Check = struct {
             for (shipped.nodes, 0..) |node, at| {
                 if (node.tag != .map or node.child_count < items) continue;
                 const map: u32 = @intCast(at);
-                if (missing_item(tree, enum_declaration, shipped, map) != null) continue;
+                if (story_paths.missing_item(tree, enum_declaration, shipped, map)) |_| continue;
                 const same = story_node_paths.find_place(shipped, map, check.read) orelse continue;
                 if (document.node(same).tag != .map) continue;
-                const item = missing_item(tree, enum_declaration, document, same) orelse continue;
+                const missing = story_paths.missing_item(tree, enum_declaration, document, same);
+                const item = missing orelse continue;
                 return check.fail(same, "this map lacks an entry '{s}': it has one for each " ++
                     "item of '{s}' as shipped", .{ item, tree.strings.get(declaration.name) });
             }
@@ -282,22 +282,6 @@ const Check = struct {
         }
     }
 };
-
-/// The first item of the enum that is no key of `document`'s map at `map`, or null.
-fn missing_item(
-    tree: *const Tree,
-    enum_declaration: u32,
-    document: *const Document,
-    map: u32,
-) ?[]const u8 {
-    assert(document.node(map).tag == .map);
-    for (tree.declarations) |declaration| {
-        if (declaration.kind != .item or declaration.scope != enum_declaration) continue;
-        const item = tree.strings.get(declaration.name);
-        if (story_paths.entry_value(document, map, item) == no_node) return item;
-    }
-    return null;
-}
 
 fn count_items(tree: *const Tree, enum_declaration: u32) u32 {
     var items: u32 = 0;

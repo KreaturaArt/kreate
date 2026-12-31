@@ -279,17 +279,19 @@ pub const Builder = struct {
         const path = try target.path(arena);
         var chain: [chain_max]u32 = undefined;
         const chained = chain_of(builder.story.linked.languages, place, &chain);
+        const overlays = try builder.overlays_of(chained);
         const entries = try grammar_catalog.own_entries(
             arena,
             &builder.texts.grammar,
             try builder.entries_of(path),
-            try builder.overlays_of(chained),
+            overlays,
         );
         const story: catalog_import.Story = .{
             .files = builder.story.files,
             .texts = &builder.texts,
             .lock = &builder.lock,
             .target = &target,
+            .overlays = overlays,
         };
         const options: catalog_import.Options = .{ .is_own = true };
         const returned: catalog_import.Returned = .{ .entries = entries };

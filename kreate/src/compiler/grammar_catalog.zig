@@ -279,6 +279,40 @@ fn edit_of(
     return .{ .tree = tree, .own = own };
 }
 
+/// The data files of the language with `values`, what an import has of each unit of `grammar`
+/// or null, all of them checked.
+pub fn overlays_with(
+    arena: Allocator,
+    data: *const Data,
+    grammar: *const Units,
+    values: []const ?[]const u8,
+) Allocator.Error![]const Overlay {
+    assert(values.len == grammar.list.len);
+    var overlays: std.ArrayList(Overlay) = .empty;
+    try overlays.appendSlice(arena, data.overlays);
+    var start: u32 = 0;
+    while (start < grammar.list.len) {
+        const end = end_of_file(grammar, start);
+        defer start = end;
+        const edited = try edit_of(arena, data, grammar, start, values[0..end]) orelse continue;
+        const data_file = grammar.list[start].data_file;
+        var tree = try language_overlays.base_of(arena, &data.language, data_file);
+        try tree.lay_over(&edited.tree);
+        const writing: data_tree.Writing = try .of(&tree);
+        const overlay: Overlay = .{
+            .data_file = data_file,
+            .bytes = writing.text.items,
+            .tree = tree,
+        };
+        for (overlays.items) |*own| {
+            if (own.data_file != data_file) continue;
+            own.* = overlay;
+            break;
+        } else try overlays.append(arena, overlay);
+    }
+    return overlays.items;
+}
+
 /// A language's data file as an import leaves it.
 pub const File = struct {
     /// `l10n/de/table/nouns.ziggy`.

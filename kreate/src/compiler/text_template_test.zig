@@ -42,15 +42,34 @@ const schema =
 
 const owl = "{ \"owl\": .{ .name = \"Owl\", .plural = [\"owl\", \"owls\"], .power = 1, ";
 
+const table_schema =
+    \\$ = {:}Forms
+    \\struct Forms {
+    \\    dative: ?bytes,
+    \\    count: int,
+    \\    /// kreate: text
+    \\    title: bytes,
+    \\}
+    \\
+;
+
 /// A story whose card has `field`, such as `.rules = "…"`.
-fn entries_with(comptime field: []const u8) [6]Entry {
+fn entries_with(comptime field: []const u8) [12]Entry {
     return .{
         .{ .path = "cards.ziggy", .bytes = owl ++ "\n" ++ field ++ " } }\n" },
         .{ .path = "cards.ziggy-schema", .bytes = schema },
+        .{ .path = "forms/short.ziggy", .bytes = "{ \"cat\": .{ .count = 1, .title = \"\" } }\n" },
+        .{ .path = "forms/short.ziggy-schema", .bytes = table_schema },
+        .{ .path = "forms/whole.ziggy", .bytes = "{\n" ++
+            "\"cat\": .{ .count = 1, .title = \"\" },\n" ++
+            "\"owl\": .{ .dative = \"der Eule\", .count = 1, .title = \"\" },\n}\n" },
+        .{ .path = "forms/whole.ziggy-schema", .bytes = table_schema },
         .{ .path = "mood.krt", .bytes = "enum Mood: .loud, .soft\n" },
         .{ .path = "story.krt", .bytes = "" },
         .{ .path = "tools.ziggy", .bytes = "{ \"saw\": 1 }\n" },
         .{ .path = "tools.ziggy-schema", .bytes = "/// kreate: enum Tool\n$ = {:}int\n" },
+        .{ .path = "tray.ziggy", .bytes = ".{ .dative = \"dem Tablett\" }\n" },
+        .{ .path = "tray.ziggy-schema", .bytes = "$ = Tray\nstruct Tray { dative: bytes }\n" },
     };
 }
 
@@ -68,6 +87,8 @@ test "§3.6.11: every form a text template may hold" {
     try expect_rules_fault("Summon {summons.name}.\\nTwo lines.", "");
     try expect_rules_fault("{damage} {@plural(damage): hit / hits}", "");
     try expect_rules_fault("{damage} {@plural_of(damage, summons.plural)}", "");
+    const dative = "@field(forms.whole, summons, \\\"dative\\\")";
+    try expect_rules_fault("Feed {" ++ dative ++ "}{if burns: {" ++ dative ++ "}}.", "");
     try expect_rules_fault("{if burns: Burn. / Freeze.}{if not burns: Cold.}", "");
     try expect_rules_fault("{@em: Now} {@style(.loud): or {@em: never}}.", "");
     try expect_rules_fault("{if burns: {@plural(damage): {@em: one} / {damage}}}", "");
@@ -77,7 +98,7 @@ test "§3.6.11: every form a text template may hold" {
 }
 
 const forms = " a text template holds only '{slot}', '{slot.field}', and the forms 'if', " ++
-    "'@plural', '@plural_of', '@em' and '@style'\n";
+    "'@plural', '@plural_of', '@field', '@em' and '@style'\n";
 
 test "§13.2.7: a form that no text template holds" {
     try expect_rules_fault("{damage + 1}", "cards.ziggy:2:19:" ++ forms);
@@ -92,6 +113,48 @@ test "§13.2.7: a form that no text template holds" {
     try expect_rules_fault("{if burns and burns: a}", "cards.ziggy:2:21:" ++ forms);
     try expect_rules_fault("{summons.name.x}", "cards.ziggy:2:24:" ++ forms);
     try expect_rules_fault("{@plural_of(damage, summons)}", "cards.ziggy:2:38:" ++ forms);
+    try expect_rules_fault("{@field(cards, summons)}", "cards.ziggy:2:33:" ++ forms);
+    try expect_rules_fault("{@field(cards, summons, .name)}", "cards.ziggy:2:35:" ++ forms);
+    try expect_rules_fault("{@field(cards, .owl, power)}", "cards.ziggy:2:26:" ++ forms);
+}
+
+test "§13.2.7: a grammar table that isn't one, or lacks what a template reads" {
+    try expect_rules_fault("{@field(form.whole, summons, 1)}",
+        \\cards.ziggy:2:19: 'form.whole' names nothing
+        \\
+    );
+    try expect_rules_fault("{@field(forms, summons, 1)}",
+        \\cards.ziggy:2:19: 'forms' is no data file
+        \\
+    );
+    try expect_rules_fault("{@field(tools, summons, 1)}",
+        \\cards.ziggy:2:19: 'tools' isn't a map of structs
+        \\
+    );
+    try expect_rules_fault("{@field(tray, summons, 1)}",
+        \\cards.ziggy:2:19: 'tray' isn't a map of structs
+        \\
+    );
+    try expect_rules_fault("{@field(forms.whole, damage, 1)}",
+        \\cards.ziggy:2:32: '@field' looks up the item of an item slot, and 'damage' isn't one
+        \\
+    );
+    try expect_rules_fault("{@field(forms.whole, summons, \\\"case\\\")}",
+        \\cards.ziggy:2:43: 'case' is not a field of 'Forms'
+        \\
+    );
+    try expect_rules_fault("{@field(forms.whole, summons, \\\"count\\\")}",
+        \\cards.ziggy:2:43: 'count' isn't an unmarked 'bytes', which '@field' prints
+        \\
+    );
+    try expect_rules_fault("{@field(forms.whole, summons, \\\"title\\\")}",
+        \\cards.ziggy:2:43: 'title' isn't an unmarked 'bytes', which '@field' prints
+        \\
+    );
+    try expect_rules_fault("{burns}{@field(forms.short, summons, \\\"dative\\\")}",
+        \\cards.ziggy:2:19: 'short' has no entry for the item 'owl' of 'CardKind'
+        \\
+    );
 }
 
 test "§13.2.7: a slot, a step or a style that isn't there or doesn't fit" {
@@ -173,6 +236,12 @@ test "§3.6.11: a template's LIMIT holds with each value at its longest" {
     try expect_fault(".short = \"{damage} {weight} {player}ab\"", "");
     try expect_fault(".short = \"{burns} {summons.name}\\nab\"", "");
     try expect_fault(".short = \"{@em: äöü} {@plural(damage): one / {damage} two}\"", "");
+    const dative = "{@field(forms.whole, summons, \\\"dative\\\")}";
+    try expect_fault(".short = \"An " ++ dative ++ ".\"", "");
+    try expect_fault(".short = \"Mit " ++ dative ++ ".\"",
+        \\cards.ziggy:2:11: 13 code points at its longest, the limit is 12
+        \\
+    );
     try expect_fault(".short = \"{damage} {weight} {player}abc\"",
         \\cards.ziggy:2:11: 13 code points at its longest, the limit is 12
         \\
@@ -227,6 +296,7 @@ test "fuzz: any text is a text template, or has a fault inside it" {
     try testing.fuzz({}, check_any, .{ .corpus = &.{
         "Deal {damage} damage, {weight} by {player}.",
         "{@plural_of(damage, summons.plural)}\n{if not burns: {@em: a} / b}",
+        "{@field(forms.whole, summons, \"dative\")}{@field(forms.short, summons, \"dative\")}",
         "{@style(.loud): {@plural(damage): one / two}} \\{",
         "",
     } });

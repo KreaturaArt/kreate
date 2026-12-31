@@ -246,6 +246,16 @@ pub const Texts = struct {
         return &texts.documents().reads[data_file].?;
     }
 
+    /// The same, for a text that prints translated: the language's own file, but for one that
+    /// the host replaced (§10.1.7).
+    fn translated_read_of(texts: *const Texts, data_file: u32) *const Read {
+        const own = texts.read_of(data_file);
+        const pack = texts.pack_now() orelse return own;
+        const shipped = &texts.linked.documents.reads[data_file].?;
+        if (own.document.nodes.ptr != shipped.document.nodes.ptr) return own;
+        return if (pack.data[data_file]) |*overlay| overlay else own;
+    }
+
     const At = struct { data_file: u32, node: u32 };
 
     /// The value at `path` in a data file.
@@ -429,6 +439,7 @@ const Renderer = struct {
                 const number = try renderer.value_of(found.number);
                 try renderer.add_field(layout, found.step, number.whole);
             },
+            .cell => |cell| try renderer.add_cell(layout, cell),
             .condition => |condition| {
                 const value = try renderer.value_of(condition.slot);
                 layout.begin_choices(if (value.truth != condition.negated) 0 else 1);
@@ -487,6 +498,31 @@ const Renderer = struct {
         if (node != no_node) {
             try layout.write(text_template.text_at(document, node, &buffer) orelse "");
         }
+        layout.begin_value(start);
+    }
+
+    /// The text that a grammar table has for the item.
+    fn add_cell(renderer: *Renderer, layout: *Layout, cell: text_template.Cell) Error!void {
+        const start = layout.composed.text_count;
+        const item = (try renderer.value_of(cell.slot)).item;
+        const texts = renderer.texts;
+        const read = if (renderer.is_translated)
+            texts.translated_read_of(cell.data_file)
+        else
+            texts.read_of(cell.data_file);
+        const document = &read.document;
+        const entry = story_paths.entry_value(document, Document.root, item);
+        const name = read.schema.member_name(cell.member);
+        const field = story_paths.field_value(document, entry, name);
+        var buffer: [limits.text_value_bytes_max]u8 = undefined;
+        const text = if (field == no_node)
+            null
+        else
+            text_template.text_at(document, field, &buffer);
+        try layout.write(text orelse {
+            renderer.rendered.slot = renderer.slots.schema().member_name(cell.slot);
+            return error.SlotNull;
+        });
         layout.begin_value(start);
     }
 

@@ -686,22 +686,51 @@ pub fn member_value(read: *const story_data_read, node: u32, member: u32) u32 {
     return document.absent(node, if (is_map) .map else .array);
 }
 
+/// The first item of the enum that is no key of `document`'s map at `map`, or null.
+pub fn missing_item(
+    tree: *const story_tree.Tree,
+    enum_declaration: u32,
+    document: *const Document,
+    map: u32,
+) ?[]const u8 {
+    const found = document.node(map);
+    assert(found.tag == .map);
+    // Most maps have the items in their order, so the next key is looked at first.
+    var next = found.first_child;
+    for (tree.declarations) |declaration| {
+        if (declaration.kind != .item or declaration.scope != enum_declaration) continue;
+        const item = tree.strings.get(declaration.name);
+        for (0..found.child_count) |_| {
+            const entry = next;
+            const sibling = document.node(entry).next_sibling;
+            next = if (sibling == no_node) found.first_child else sibling;
+            if (has_key(document, entry, item)) break;
+        } else return item;
+    }
+    return null;
+}
+
+/// Whether the entry at `entry` of a map is keyed `name`.
+fn has_key(document: *const Document, entry: u32, name: []const u8) bool {
+    var buffer: [limits.text_value_bytes_max]u8 = undefined;
+    const span = document.text(entry);
+    // A key the check read fits.
+    const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
+        unreachable;
+    return std.mem.eql(u8, key, name);
+}
+
 /// The value of the entry keyed `name` of the map at `node`, or `no_node`.
 pub fn entry_value(document: *const Document, node: u32, name: []const u8) u32 {
     if (node == no_node) return no_node;
     const found = document.node(node);
     if (found.tag != .map) return no_node;
-    var buffer: [limits.text_value_bytes_max]u8 = undefined;
     var child = found.first_child;
     var steps: u32 = 0;
     while (child != no_node) : (child = document.node(child).next_sibling) {
         assert(steps < found.child_count);
         steps += 1;
-        // A key the check read fits.
-        const span = document.text(child);
-        const key = kreate_data.values.decode_string(.string_escaped, span, &buffer) catch
-            unreachable;
-        if (std.mem.eql(u8, key, name)) return document.value(child);
+        if (has_key(document, child, name)) return document.value(child);
     }
     return no_node;
 }
