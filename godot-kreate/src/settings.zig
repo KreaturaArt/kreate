@@ -5,7 +5,9 @@ const std = @import("std");
 const godot = @import("godot");
 const variants = @import("variants.zig");
 
+const Dictionary = godot.builtin.Dictionary;
 const ProjectSettings = godot.class.ProjectSettings;
+const String = godot.builtin.String;
 const Variant = godot.builtin.Variant;
 
 /// The folder that holds the story.
@@ -14,6 +16,40 @@ pub const story_default = "res://story";
 pub const player_group_default = "player";
 /// How long an actor that barked at the player stays silent when the player comes near again.
 pub const bark_cooldown_ms_default = 5000;
+
+/// The folder of the story, in `buffer`, without a `/` at its end.
+pub fn story_folder(buffer: *[variants.text_bytes_max]u8) []const u8 {
+    return std.mem.trimEnd(u8, text_of("kreate/story", story_default, buffer), "/");
+}
+
+/// Shows the settings in the project's settings, in the editor. One that a project leaves as it is
+/// isn't written to its `project.godot`.
+pub fn declare() void {
+    declare_one("kreate/story", .string, variants.variant_of_text(story_default));
+    const player_group = variants.variant_of_text(player_group_default);
+    declare_one("kreate/player_group", .string, player_group);
+    declare_one("kreate/bark_cooldown_ms", .int, .init(i64, bark_cooldown_ms_default));
+    declare_one("kreate/talk_on_click", .bool, .init(bool, false));
+}
+
+fn declare_one(comptime path: [:0]const u8, tag: Variant.Tag, default: Variant) void {
+    defer default.deinit();
+    var name: String = .fromLatin1(path);
+    defer name.deinit();
+    if (!ProjectSettings.hasSetting(name)) ProjectSettings.setSetting(name, default);
+    ProjectSettings.setInitialValue(name, default);
+    ProjectSettings.setAsBasic(name, true);
+    var info: Dictionary = .init();
+    defer info.deinit();
+    variants.put(&info, "name", .init(String, name));
+    variants.put(&info, "type", .init(i64, @backingInt(tag)));
+    const is_story = comptime std.mem.eql(u8, path, "kreate/story");
+    if (is_story) {
+        const hint: i64 = @backingInt(@as(godot.global.PropertyHint, .property_hint_dir));
+        variants.put(&info, "hint", .init(i64, hint));
+    }
+    ProjectSettings.addPropertyInfo(info);
+}
 
 /// The text of the setting `path`, in `buffer`, or `default` where the project has none.
 pub fn text_of(

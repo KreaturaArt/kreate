@@ -77,6 +77,12 @@ pub fn put(dictionary: *Dictionary, comptime key: [:0]const u8, value: Variant) 
     _ = dictionary.set(held, value);
 }
 
+pub fn variant_of_text(text: []const u8) Variant {
+    var string = string_of(text);
+    defer string.deinit();
+    return .init(String, string);
+}
+
 /// The bytes of a text or a name, in `buffer`, or null for another value and a text too long.
 pub fn text_of(value: Variant, buffer: *[text_bytes_max]u8) ?[]const u8 {
     if (value.tag != .string and value.tag != .string_name) return null;

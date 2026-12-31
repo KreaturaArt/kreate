@@ -287,23 +287,16 @@ pub const KreateDirector = struct {
     fn load_story(director: *KreateDirector) void {
         assert(director.playing == null);
         var root: [variants.text_bytes_max]u8 = undefined;
-        const setting = settings_module.text_of(
-            "kreate/story",
-            settings_module.story_default,
-            &root,
-        );
-        const folder = std.mem.trimEnd(u8, setting, "/");
+        const folder = settings_module.story_folder(&root);
         var buffer: [reports.text_bytes_max]u8 = undefined;
         var errors: std.Io.Writer = .fixed(&buffer);
         director.playing = @as(PlayingStory, undefined);
         const playing = &director.playing.?;
         const host = bindings_module.host_of(director);
-        playing.init(director.allocator, folder, host, &errors) catch |failure| {
+        playing.init(director.allocator, .{ .folder = folder }, host, &errors) catch |failure| {
             director.playing = null;
             switch (failure) {
-                error.NotLinked => reports.failed("the story in {s} has errors:\n{s}", .{
-                    folder, errors.buffered(),
-                }),
+                error.NotLinked => reports.story_errors(folder, errors.buffered()),
                 error.NotAStory => reports.warned("no story in {s}: the project setting " ++
                     "kreate/story names its folder", .{folder}),
                 else => reports.failed("the story in {s} can't be loaded: {t}", .{

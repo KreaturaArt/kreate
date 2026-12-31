@@ -1,0 +1,15 @@
+; Engine configuration file.
+; The checks of the plugin's part in Godot's editor. The build copies this project to
+; `zig-out/editor_checks` and runs it there, as the plugin writes to it.
+
+config_version=5
+
+[application]
+
+config/name="kreate editor checks"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/checks/plugin.cfg")

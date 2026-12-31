@@ -2930,13 +2930,14 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
 
 ### 12.5 The editor
 
-1. **Import.** Every `.krt` file is imported on its own into a unit (tokens, syntax tree,
-   per-file code, diagnostics). No import reads another file, so there is no import order and
-   no dependency to track. The story is **linked** from its units in memory, in the editor after
-   each import and at game start. Cross-file errors are link errors. A unit with errors is
-   still saved, and the last good story stays in use. A `.ziggy` or `.ziggy-schema` file, a
-   tool file and a data overlay are imported the same way, each on its own, and checked
-   against its schema at the link.
+1. **The story's files** stay plain files: Godot imports none of them. The story is **linked** from
+   them in memory, at game start and, in the editor, after each save, from whatever program. Its
+   errors are in Godot's output, and the last good story stays in use. An export plugin puts the
+   files into every exported game, whatever the preset exports, and the extension where the
+   preset leaves it out; it says so when the story has errors. Godot's file dock shows the story's
+   files, and its script editor opens them, as text files.
+   There is nothing to enable: a project that has the folder `addons/kreate` has the plugin,
+   which adds the autoload `Kreate` where the project has none and shows the `kreate/` settings.
 2. **The Kreate dock.** *Cast*: characters and props with their nodes in the open scene, and [Link
    selected node], which sets the group and, if missing, writes the `actor` line into the file that
    holds the character (undoable). *Events*: every answer line and what each event reaches; [Try]
@@ -2952,8 +2953,8 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
    what its events reach.
 4. **Debugger > Kreate** logs every event, which area answered and why the others were
    skipped, every run's end ("run ended: nothing left in fair.coll_tent"), and host calls.
-5. **Hot reload.** Saving a `.krt` file, a data file, a schema or a tool file reimports that
-   one file and relinks. A game running from the
+5. **Hot reload.** Saving a `.krt` file, a data file, a schema or a tool file relinks the story.
+   A game running from the
    editor swaps to the new story between steps: it saves its state, loads the new story, loads
    the state with the patch rules (§8.11) and finds the actors again. A failed link keeps the
    old story running. Exported games don't reload.
@@ -2965,7 +2966,7 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
   *Cast > Link selected node*; plays it with *Events > Try* or F6.
 - **Level designer** (works in the scene; never opens a `.krt`): places the node and gives it
   the group (or uses *Link*); adds Area2D zones for props and `kreate_near`; reads *Problems*.
-- **Programmer, once:** enables the plugin, sets `kreate/story` and `kreate/player_group`,
+- **Programmer, once:** adds the addon, sets `kreate/story` and `kreate/player_group`,
   calls `Kreate.talk` from the interact code and `Kreate.use` from the inventory, connects
   `host_call`.
 
@@ -4017,6 +4018,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 73. Decided on 2026-12-31 by the maintainer: the story's language follows Godot's locale, and
     `Kreate.set_language` overrides it (§12.4.7). A game that translates its menus with Godot
     then has one language and one setting for it.
+74. Decided on 2026-12-31 by the maintainer: Godot imports no file of the story (§12.5.1). The plan
+    was one unit for each file, linked at game start. But a link reads the scripts' source anyway,
+    for the texts' line IDs, and links a megabyte of story in half a second; an imported file has
+    an `.import` file beside it, may be stale, opens in no text editor of Godot's, and is in an
+    export only if the preset says so. An export plugin puts the files as they are into the game.
 
 ---
 

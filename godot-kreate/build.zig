@@ -68,7 +68,7 @@ fn add_plugin(
         const scene = b.fmt("res://{s}.tscn", .{name});
         last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
     }
-    check.dependOn(last);
+    check.dependOn(add_editor_checks(b, addon, last));
 
     const lint = b.addRunArtifact(b.addExecutable(.{
         .name = "lint",
@@ -84,6 +84,55 @@ fn add_plugin(
     style.dependOn(&lint.step);
     const paths = [_]std.Build.LazyPath{ b.path("build.zig"), b.path("src"), b.path("spikes/src") };
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
+}
+
+/// What the plugin does in the editor and to an export, in a project of its own: the build copies
+/// `editor_checks` to `zig-out`, as the plugin writes to it. The export is a pack that Godot runs,
+/// which needs no export templates.
+fn add_editor_checks(
+    b: *std.Build,
+    addon: *std.Build.Step.WriteFile,
+    after: *std.Build.Step,
+) *std.Build.Step {
+    const project = "zig-out/editor_checks";
+    const files = b.addInstallDirectory(.{
+        .source_dir = b.path("editor_checks"),
+        .install_dir = .prefix,
+        .install_subdir = "editor_checks",
+    });
+    const plugin = b.addInstallDirectory(.{
+        .source_dir = addon.getDirectory(),
+        .install_dir = .prefix,
+        .install_subdir = "editor_checks/addons/kreate",
+    });
+    // A game finds its library beside itself; one run as a pack, below the folder it runs in.
+    const library = b.addInstallDirectory(.{
+        .source_dir = addon.getDirectory(),
+        .install_dir = .prefix,
+        .install_subdir = "exported/addons/kreate",
+        .include_extensions = &.{ ".so", ".dll", ".dylib" },
+    });
+    files.step.dependOn(after);
+    plugin.step.dependOn(&files.step);
+    library.step.dependOn(&plugin.step);
+    const list = add_extension_list(b, project, "res://addons/kreate/kreate.gdextension\n");
+    list.dependOn(&library.step);
+
+    const check = "res://story_check.gd";
+    var last = &add_godot(b, project, list, &.{ "--headless", "--editor", "--", check }).step;
+    for ([_][]const u8{ "Everything", "Scenes" }) |preset| {
+        const pack = b.fmt("../exported/{s}.pck", .{preset});
+        const arguments = [_][]const u8{ "--headless", "--export-pack", preset, pack };
+        const exported = add_godot(b, project, last, &arguments);
+        const game = b.addSystemCommand(&.{
+            "godot", "--headless", "--main-pack", b.fmt("{s}.pck", .{preset}),
+        });
+        game.setCwd(b.path("zig-out/exported"));
+        game.has_side_effects = true;
+        game.step.dependOn(&exported.step);
+        last = &game.step;
+    }
+    return last;
 }
 
 /// The spikes of M0 (SPIKES.md): an extension and a project of their own.
@@ -171,7 +220,11 @@ fn add_godot(
     arguments: []const []const u8,
 ) *std.Build.Step.Run {
     std.debug.assert(arguments.len > 0);
-    const run = b.addSystemCommand(&.{ "godot", "--path" });
+    // The plugin changes a setting of the editor's, which is whoever's runs the checks: so the
+    // editor has another place for its settings. It wants a whole path.
+    const command = "XDG_CONFIG_HOME=\"$PWD/zig-out/godot_config\" exec godot \"$@\"";
+    const run = b.addSystemCommand(&.{ "sh", "-c", command, "godot", "--path" });
+    run.setCwd(b.path("."));
     run.addDirectoryArg(b.path(project));
     run.addArgs(arguments);
     run.has_side_effects = true;

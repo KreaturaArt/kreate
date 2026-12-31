@@ -1,0 +1,7 @@
+// The story of the checks in the editor.
+area square
+    cue what again
+        | The stalls stood empty.
+        fair.fenn: | Nothing left.
+    end cue
+end area

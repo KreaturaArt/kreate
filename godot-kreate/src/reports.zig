@@ -22,6 +22,18 @@ pub fn warned(comptime format: []const u8, arguments: anytype) void {
     godot.general.pushWarning(text, .{});
 }
 
+/// Good news, in the output alone.
+pub fn told(comptime format: []const u8, arguments: anytype) void {
+    const text = text_of(format, arguments);
+    defer text.deinit();
+    godot.general.print(text, .{});
+}
+
+/// What keeps the story in `folder` from being played, a line each.
+pub fn story_errors(folder: []const u8, errors: []const u8) void {
+    failed("the story in {s} has errors:\n{s}", .{ folder, errors });
+}
+
 fn text_of(comptime format: []const u8, arguments: anytype) Variant {
     var buffer: [text_bytes_max]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buffer);

@@ -2,7 +2,7 @@
 
 The Godot side of kreate: the plugin of [spec §12](../design/spec.md#12-the-godot-plugin), a
 GDExtension for Godot 4.7 written in Zig with [gdzig](https://github.com/gdzig/gdzig). It is being
-built (milestone M7); so far a game can play runs with it, and its scenes send the story events.
+built (milestone M7); so far a game can play a story with it, and export one.
 
 [mise](https://mise.jdx.dev) installs Zig 0.17.1 and Godot 4.7.2:
 
@@ -11,8 +11,15 @@ mise //godot-kreate:build    # builds the addon into zig-out/addons/kreate and t
 mise //godot-kreate:check    # checks it in Godot, without a window
 ```
 
-A game has the folder `addons/kreate`, the script `addons/kreate/kreate.gd` as the autoload
-`Kreate`, and its story in `res://story`, or where the project setting `kreate/story` says.
+A game has the folder `addons/kreate`, and its story in `res://story`, or where the project setting
+`kreate/story` says. The next start of Godot's editor adds the autoload `Kreate`; there is no plugin
+to enable. With Godot 4.7.2 that first start may crash as the editor quits
+([SPIKES.md](SPIKES.md), M0.1), and every later one is fine.
+
+The editor links the story after each save, from whatever program, and says what is wrong with it in
+its output. Its file dock shows the story's files and its script editor opens them: the plugin adds
+their endings to the editor setting `docs/filesystem/textfile_extensions`. An exported game has the
+story whatever its preset exports.
 
 ```gdscript
 func _ready() -> void:
@@ -67,6 +74,8 @@ if $KreateDialogBox.is_reading():
 - `src/`: the extension. `director.zig` is the class behind `Kreate`, and `members.zig` tells Godot
   of the classes' methods, properties and signals.
 - `addon/`: the rest of the addon.
+- `editor_checks/`: a project that checks the plugin's part in the editor and in an exported game.
+  The build copies it to `zig-out/editor_checks`, as the plugin writes to the project.
 - `checks/`: a project whose scenes check the plugin, one for each part. Its `check.gd` writes down
   what it hears, and fails with exit code 1.
 - `spikes/`: the spikes of milestone M0, throwaway code. What they found is in

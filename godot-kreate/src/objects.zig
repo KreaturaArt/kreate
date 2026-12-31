@@ -1,4 +1,4 @@
-//! The life of the plugin's own reference-counted objects, KreateLine and KreateOption.
+//! The life of the plugin's own reference-counted objects, and its holds on Godot's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -10,6 +10,12 @@ pub fn make(comptime T: type, allocator: *std.mem.Allocator) *T {
     // `init` of the base does.
     assert(object.base.getReferenceCount() == 1);
     return object;
+}
+
+/// Gives up the hold on one of Godot's own objects that a call of the engine returned.
+pub fn let_go(object: anytype) void {
+    assert(object.getReferenceCount() > 0);
+    if (object.unreference()) object.destroy();
 }
 
 /// Gives up one hold on `object`, which goes with the last one.

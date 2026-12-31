@@ -32,13 +32,20 @@ pub const PlayingStory = struct {
     translations: Translations,
     cast: Cast = .{},
 
-    /// Links the story in the folder `root` and starts its state, bound to `host`, whose context
-    /// may be this one. `errors` takes the story's errors, a line each. On an error nothing is
-    /// held.
+    /// Where a story's files come from.
+    pub const Source = union(enum) {
+        /// A folder of the project.
+        folder: []const u8,
+        /// Files that someone else holds: the story keeps a copy.
+        files: []const kreate.File,
+    };
+
+    /// Links the story of `source` and starts its state, bound to `host`, whose context may be
+    /// this one. `errors` takes the story's errors, a line each. On an error nothing is held.
     pub fn init(
         playing: *PlayingStory,
         allocator: Allocator,
-        root: []const u8,
+        source: Source,
         host: kreate.Host,
         errors: *std.Io.Writer,
     ) Error!void {
@@ -48,7 +55,10 @@ pub const PlayingStory = struct {
             .translations = .init(allocator),
         };
         errdefer playing.deinit();
-        const files = try story_folder.read(playing.files.allocator(), root);
+        const files = switch (source) {
+            .folder => |root| try story_folder.read(playing.files.allocator(), root),
+            .files => |files| try copy_files(playing.files.allocator(), files),
+        };
         try playing.link(files);
         const linked = playing.linking.linked orelse {
             playing.linking.write_diagnostics(errors) catch {};
@@ -67,6 +77,15 @@ pub const PlayingStory = struct {
         playing.allocator.free(playing.link_memory);
         playing.files.deinit();
         playing.* = undefined;
+    }
+
+    fn copy_files(arena: Allocator, files: []const kreate.File) Allocator.Error![]kreate.File {
+        const copies = try arena.alloc(kreate.File, files.len);
+        for (copies, files) |*copy, file| copy.* = .{
+            .path = try arena.dupe(u8, file.path),
+            .bytes = try arena.dupe(u8, file.bytes),
+        };
+        return copies;
     }
 
     fn link(playing: *PlayingStory, files: []const kreate.File) Allocator.Error!void {

@@ -1,7 +1,7 @@
 # The unit image
 
 `kreate/src/compiler/unit_image.zig` writes a file's unit (M2) as bytes and loads it back
-without parsing, after inkz's `docs/program_image.md`. The Godot importer stores one image per
+without parsing, after inkz's `docs/program_image.md`. The language server keeps one image per
 `.krt` file. A unit holds only indices into its own sections, never pointers, so its sections
 are the whole unit. Writing one writes the sections. Loading copies the sections into the
 caller's buffers and checks them.
@@ -279,4 +279,4 @@ costs most. The fixed part is the 40-byte header and the 248-byte section table.
 
 Change the format only together with `format_version`, and say what changed in its doc
 comment. A reader accepts only its own version. An image is a cache of its file, so a
-mismatch means reimporting the file, not converting the image.
+mismatch means building the unit again, not converting the image.

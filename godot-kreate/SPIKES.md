@@ -1,5 +1,8 @@
 # What the Godot spikes found
 
+The plugin went another way than M0.2 and M0.4: Godot imports no file of the story, and an export
+plugin puts them into the game (spec §12.5.1, decision 74). What they found holds all the same.
+
 Tried with Godot 4.7.2 and gdzig `bf5f700` on Linux x86_64. macOS and Windows are untried.
 
 ## M0.1: a class in Zig
