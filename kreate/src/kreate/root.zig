@@ -58,6 +58,8 @@ pub const WatcherOptions = @import("watcher.zig").Options;
 pub const Console = @import("console_server.zig").Console;
 pub const ConsoleActed = @import("console_server.zig").Acted;
 pub const ConsoleError = @import("console_server.zig").Error;
+/// Every take of the story's lines in a language (§10.6), for the actors' lists.
+pub const voice = @import("voice.zig");
 pub const state = @import("state.zig");
 pub const environment = @import("environment.zig");
 pub const places = @import("places.zig");
@@ -97,6 +99,9 @@ test {
     _ = places;
     _ = streams;
     _ = output;
+    _ = voice;
+    _ = @import("tours.zig");
+    _ = @import("voice_test.zig");
     _ = run;
     _ = options;
     _ = rows;

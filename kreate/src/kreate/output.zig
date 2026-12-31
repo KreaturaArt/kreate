@@ -17,6 +17,7 @@ const compiler = @import("compiler");
 const environment_module = @import("environment.zig");
 const composed_module = @import("composed.zig");
 const variations = @import("variations.zig");
+const languages = @import("languages.zig");
 const takes = @import("takes.zig");
 
 const values = runtime.values;
@@ -71,6 +72,9 @@ pub const Line = struct {
     /// in the output's bytes. Empty for a line without an ID, and for one that prints a value
     /// that no recording has: a number, say.
     take: Range,
+    /// The code of the language that its words are in, and so of its take's folder: the
+    /// source's for a line that the story's pack doesn't translate (§10.3.3).
+    language: []const u8,
     /// In the output's bytes.
     text: Range,
     /// The speaker's character record, or `none` for narration.
@@ -194,6 +198,7 @@ pub const Output = struct {
             .message = message,
             .line_id = line_id,
             .take = try output.add_take(line_id, &composed.take),
+            .language = language_code(environment.story, &composed),
             .text = text,
             .speaker = speaker,
             .speaker_name = speaker_name,
@@ -247,6 +252,7 @@ pub const Output = struct {
             .message = message,
             .line_id = line_id,
             .take = try output.add_take(line_id, &composed.take),
+            .language = language_code(environment.story, &composed),
             .text = text,
             .speaker = none,
             .speaker_name = .empty,
@@ -365,6 +371,17 @@ fn has_logic(linked: *const Linked, message: u32) bool {
     return false;
 }
 
+/// The code of the language of `composed`, which lives as long as the linked story.
+fn language_code(story: *const Story, composed: *const Composed) []const u8 {
+    const linked = story.linked;
+    if (composed.language == composed_module.none) return languages.source_code(linked);
+    const code = &story.starting.pack.?.parts.languages[composed.language];
+    // The pack was made for this story, of its languages.
+    return for (linked.languages) |*own| {
+        if (std.mem.eql(u8, own.text(), code.text())) break own.text();
+    } else unreachable;
+}
+
 /// The character a spoken line's speaker reference names, or `none`.
 fn speaker_of(linked: *const Linked, reference: compiler.unit.ReferenceIndex) u32 {
     if (reference.is_none()) return none;
@@ -430,6 +447,8 @@ fn compose_checked(
     var translated: Composed = .{};
     compose_text(&printing, message, language, &choices, &translated) catch return;
     if (schema) |own| check_tag(own, &translated) catch return;
+    translated.language = pack.?.parts.lines[message].language;
+    assert(translated.language != composed_module.none);
     composed.* = translated;
 }
 
@@ -537,13 +556,8 @@ const Composer = struct {
         if (!printing_now) return layout.begin_silent();
         const linked = composer.linked;
         const code = piece.code;
-        assert(code.count >= 1);
-        const last = code.start + code.count - 1;
-        const opcode: Opcode = @fromBackingInt(@intCast(linked.tables.code_opcodes[last]));
-        if (opcode == .builtin and is_pause(linked.tables.code_operands[last])) {
-            const arguments: evaluate.Range = .{ .start = code.start, .count = code.count - 1 };
-            const seconds = try composer.run_slot(arguments);
-            try composer.add_pause(seconds);
+        if (pause_of(linked, code)) |seconds| {
+            try composer.add_pause(try composer.run_slot(range_of(seconds)));
             return layout.begin_marker();
         }
         var buffer: [limits.text_value_bytes_max]u8 = undefined;
@@ -710,7 +724,13 @@ fn range_of(code: anytype) evaluate.Range {
     return .{ .start = code.start, .count = code.count };
 }
 
-fn is_pause(operand: u32) bool {
-    const call: core.code.BuiltinCall = @bitCast(operand);
-    return std.mem.eql(u8, core.builtins.builtins[call.builtin].name, "@pause");
+/// The code of the seconds of the pause that `code` is, or null for a value that prints.
+pub fn pause_of(linked: *const Linked, code: CodeRange) ?CodeRange {
+    assert(code.count >= 1);
+    const last = code.start + code.count - 1;
+    const opcode: Opcode = @fromBackingInt(@intCast(linked.tables.code_opcodes[last]));
+    if (opcode != .builtin) return null;
+    const call: core.code.BuiltinCall = @bitCast(linked.tables.code_operands[last]);
+    if (!std.mem.eql(u8, core.builtins.builtins[call.builtin].name, "@pause")) return null;
+    return .{ .start = code.start, .count = code.count - 1 };
 }

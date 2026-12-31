@@ -8,7 +8,7 @@ const assert = std.debug.assert;
 const limits = @import("core").limits;
 const Take = @import("takes.zig").Take;
 
-const none = std.math.maxInt(u32);
+pub const none = std.math.maxInt(u32);
 
 /// A line's spans and pauses, at most.
 pub const line_marks_max = 32;
@@ -38,6 +38,9 @@ pub const Composed = struct {
     glue: bool = false,
     /// The voice take that a printed line's words are of.
     take: Take = .{},
+    /// The language that a printed line's words are in, among its pack's, or `none` for the
+    /// source's.
+    language: u32 = none,
 
     pub fn add_pause(composed: *Composed, seconds: f32) Error!void {
         if (composed.pauses_count == composed.pauses.len) return error.OutputFull;

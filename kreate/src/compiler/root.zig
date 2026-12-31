@@ -74,6 +74,7 @@ pub const catalog_import = @import("catalog_import.zig");
 pub const catalog_csv = @import("catalog_csv.zig");
 pub const catalog_plural = @import("catalog_plural.zig");
 pub const catalog_xliff = @import("catalog_xliff.zig");
+pub const item_flow = @import("item_flow.zig");
 pub const printed_items = @import("printed_items.zig");
 pub const data_printers = @import("data_printers.zig");
 pub const story_preview = @import("story_preview.zig");

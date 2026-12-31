@@ -2239,7 +2239,10 @@ A **take** is one recording, and has a line's words as they are in one language.
    longer than 128 bytes after its ID.
 5. The choices are those of the text that printed, so a translation, which may choose in another
    order (§10.1.6), has takes of its own. A line that shows the text of another language (§10.3.3)
-   has the take of that.
+   has the take of that: the printed line says which language its words are in.
+6. A choice of the same condition, or of the same number, as one before it in the line goes with
+   it, so the lists for the actors (§10.4) have no take of the two apart. A line should have few
+   takes: a list has at most 256 of one, and says so of a line with more.
 
 ---
 
@@ -2252,9 +2255,9 @@ the Godot plugin built on it. Every name the host uses is a path the script uses
 diagnostic can always quote it.
 
 1. **Running.** `start(area, settings)` starts a run in an area (tests, cutscenes, a stand-alone
-   reader); `step()` returns the printed lines (text, speaker, tone, tags, glue, line ID, voice take
-   (§10.6), emphasis and style spans) and either the offered options (title, tags, the option's path,
-   such as
+   reader); `step()` returns the printed lines (text and its language, speaker, tone, tags, glue,
+   line ID, voice take (§10.6), emphasis and style spans) and either the offered options (title,
+   tags, the option's path, such as
    `customer.haggled`, its key, and `available`) or the waiting use (the extern routine's path and
    its arguments, §8.6.4); `pick(i)`; `resume()` ends a waiting use; `stop()` ends the run; `idle()`
    tells whether a run is active. An option's **key** is a 64-bit hash of its path, for a host that
