@@ -130,3 +130,36 @@ its signals, with two listeners on each signal: a game's own handler stands betw
    it loads.
 
 gdzig's `Array.index` doesn't compile at this commit; `Array.get` does.
+
+## M0.6: the script editor, the dock, global groups
+
+Tried in the headless editor, which has all of its controls but draws nothing. How the dock looks
+was not seen.
+
+**The script editor (spike 3).** A `.krt` that the importer claims does **not** open in Godot's
+script editor by a double click in the file dock, with or without `krt` in
+`docks/filesystem/textfile_extensions`: Godot loads the unit and shows it in the inspector. No
+method of `EditorInterface` or `ScriptEditor` opens a text, so the Kreate dock's *Open* uses an
+external editor. With `krt` in that setting the script editor's own *File > Open* does open it. That
+has two consequences for the plugin:
+
+- **`load` then gives the text.** The open text takes the path in Godot's cache, so `load` of the
+  `.krt` gives a `TextFile` in place of the unit, until the tab is closed. In the editor, the linker
+  loads units with `CACHE_MODE_IGNORE`.
+- **Saving there imports nothing.** The editor notes the new time of the file as known, so not even
+  `scan_sources` imports it, only the next start of the editor. The plugin must see it by itself, at
+  `filesystem_changed`, and call `reimport_files`, which works.
+
+**The dock (spike 5).** `EditorDock` works: `title`, `default_slot` and `layout_key` are used, and
+the dock appears in its slot at the upper right. `.godot/editor/editor_layout.cfg` has it by its
+layout key (`dock_5="Inspector,Signals,Groups,kreate_spike"`). Moved to another slot in that file,
+it was there at the next start. `add_control_to_dock` isn't needed.
+
+**Global groups (spike 6).** One key per group, whose value is its description, empty for none.
+`ProjectSettings.set_setting("global_group/Wren", "...")` and `ProjectSettings.save()` write it:
+
+```ini
+[global_group]
+
+Wren="The gull keeper, an actor of kreate's"
+```
