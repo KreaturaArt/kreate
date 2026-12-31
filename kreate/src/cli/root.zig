@@ -19,6 +19,7 @@ const play_module = @import("play.zig");
 const lines_module = @import("lines.zig");
 const export_module = @import("export.zig");
 const import_module = @import("import.zig");
+const preview_module = @import("preview.zig");
 const serves_editors = @import("cli_options").serves_editors;
 const lsp_module = if (serves_editors) @import("lsp.zig") else struct {};
 
@@ -34,6 +35,7 @@ pub const play = play_module.play;
 pub const lines = lines_module.lines;
 pub const run_export = export_module.run_export;
 pub const run_import = import_module.run_import;
+pub const preview = preview_module.preview;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
 /// a command line kreate doesn't take.
@@ -65,13 +67,10 @@ const usage =
     \\  import CODE FILE [DIR]    check a translation and merge it into l10n/CODE.po;
     \\                            FILE is PO, or by its name CSV or XLIFF
     \\  import --check [DIR]      check every language's catalog, and say how far each is
+    \\  preview CODE [DIR]        write the story with a language's texts in their places, to
+    \\                            l10n/preview/CODE, for reading
     \\
 ;
-
-/// The commands of §11.4.1 this build doesn't have yet.
-const later = [_][]const u8{
-    "preview",
-};
 
 /// Runs the command `arguments` name, the program's name left out.
 pub fn run(context: *const Context, arguments: []const []const u8) Status {
@@ -92,14 +91,10 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "lines")) return lines(context, arguments[1..]);
     if (std.mem.eql(u8, command, "export")) return run_export(context, arguments[1..]);
     if (std.mem.eql(u8, command, "import")) return run_import(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "preview")) return preview(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
         return .ok;
-    }
-    for (later) |name| {
-        if (!std.mem.eql(u8, command, name)) continue;
-        context.err.print("kreate: '{s}' isn't in this build yet\n", .{name}) catch {};
-        return .usage;
     }
     context.err.print("kreate: no command '{s}'\n{s}", .{ command, usage }) catch {};
     return .usage;
@@ -140,6 +135,8 @@ test {
     _ = @import("import_data_test.zig");
     _ = @import("translate_template_test.zig");
     _ = @import("import_test.zig");
+    _ = preview_module;
+    _ = @import("preview_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
     if (serves_editors) _ = @import("lsp_test.zig");
@@ -159,12 +156,10 @@ test "a command line kreate doesn't take says how to use it" {
         .err = &err,
     };
     try std.testing.expectEqual(Status.usage, run(&context, &.{}));
-    try std.testing.expectEqual(Status.usage, run(&context, &.{"preview"}));
     try std.testing.expectEqual(Status.usage, run(&context, &.{"jump"}));
     try std.testing.expectEqual(Status.ok, run(&context, &.{"help"}));
     try std.testing.expectEqualStrings(usage, out.buffered());
     assert(err.buffered().len > 0);
     const said = err.buffered();
-    try std.testing.expect(std.mem.indexOf(u8, said, "'preview' isn't in this build yet") != null);
     try std.testing.expect(std.mem.indexOf(u8, said, "no command 'jump'") != null);
 }

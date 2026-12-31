@@ -257,6 +257,7 @@ const Walk = struct {
             .fingerprint = translation_units.fingerprint_of(forms),
             .at = .{ .file = walk.file, .line = place.line, .column = place.column },
             .node = value,
+            .marker = member.marker.start,
             .notes = try notes_of(walk.arena, walk.schema, member.doc),
             .length_max = member.marker.limit,
         });

@@ -75,6 +75,8 @@ pub const catalog_csv = @import("catalog_csv.zig");
 pub const catalog_plural = @import("catalog_plural.zig");
 pub const catalog_xliff = @import("catalog_xliff.zig");
 pub const printed_items = @import("printed_items.zig");
+pub const data_printers = @import("data_printers.zig");
+pub const story_preview = @import("story_preview.zig");
 /// The sample stories, and a story with its catalog, for the tests of the modules that build
 /// on this one.
 pub const catalog_testing = @import("catalog_testing.zig");
@@ -235,6 +237,8 @@ test {
     _ = @import("language_packs_test.zig");
     _ = @import("pack_image_test.zig");
     _ = @import("printed_items_test.zig");
+    _ = @import("data_printers_test.zig");
+    _ = @import("story_preview_test.zig");
     _ = translation_units;
     _ = @import("translation_data.zig");
     _ = @import("translation_declarations.zig");

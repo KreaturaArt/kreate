@@ -138,6 +138,26 @@ $ kreate import --check
 de: 48 texts, 47 translated, 1 fuzzy, 0 not translated
 ```
 
+**To read a language as the player does:**
+
+```sh
+$ kreate preview de
+wrote l10n/preview/de: 6 files, 58 of 58 texts translated
+```
+
+It writes the story's files with the German in place of the English, so the translator sees each
+text between the ones before and after it, under the conditions it shows. A comment has the ID to
+find it by in the catalog, and the source text:
+
+```krt
+    cue remark
+        // 784WT: A fair price.
+        @shuffle: hollis: (dry) | Ein fairer Preis.
+```
+
+A card's name has the lines that print it there as well (`// printed by table/table.krt:22`).
+Change nothing in `l10n/preview/`, as the next run writes it anew, and don't commit it.
+
 **What the player sees** while a translation isn't whole:
 
 | The text is | It shows |
@@ -262,5 +282,5 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
 
 ## Not built yet
 
-`kreate preview`, voice scripts and takes per variant, translations of mods and of a `set_data`
+Voice scripts and takes per variant, translations of mods and of a `set_data`
 replacement, and rules texts that read grammar tables (spec §20.58, §20.61).

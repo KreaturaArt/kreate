@@ -35,6 +35,8 @@ pub const Texts = struct {
     files: []const compiler.story_files.File,
     units: Units,
     lock: line_lock.Lock,
+    /// Its file's bytes.
+    lock_source: []const u8,
     /// Each unit's line.
     lines: []const *const line_lock.Line,
     /// The items that a text may print.
@@ -260,6 +262,7 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         .files = linking.imported.listing.files,
         .units = units,
         .lock = lock,
+        .lock_source = source,
         .lines = lines,
     };
 }

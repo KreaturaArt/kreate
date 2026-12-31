@@ -42,6 +42,8 @@ pub const Value = struct {
     enums: Enums = 0,
     /// The places in the story's data it may be read from, each once.
     ends: []const PathEnd = &.{},
+    /// The texts of the story's data it may be made of, each once.
+    fields: []const Field = &.{},
     /// Whether it may be an item of an enum that nothing tells.
     is_unknown: bool = false,
     /// Whether it is a text: what `+` joins to it is one too.
@@ -51,6 +53,27 @@ pub const Value = struct {
 
     pub const unknown: Value = .{ .is_unknown = true };
     const text: Value = .{ .is_text = true };
+};
+
+/// A field of the data that is marked as a text of the story's: in one entry, or in any.
+pub const Field = struct {
+    data_file: u32,
+    /// Where its marker stands in the schema, which tells it from the others.
+    marker: u32,
+    /// Its value in the document, or `no_node` where a run tells which.
+    node: u32,
+
+    fn of(end: PathEnd) ?Field {
+        assert(end.data_file != none);
+        return switch (end.marker.kind) {
+            .text, .plural, .template => .{
+                .data_file = end.data_file,
+                .marker = end.marker.start,
+                .node = end.node,
+            },
+            .none, .area, .character, .@"enum", .item => null,
+        };
+    }
 };
 
 pub const Flow = struct {
@@ -161,7 +184,11 @@ pub const Flow = struct {
                 const is_text = for (operands) |value| {
                     if (value.is_text) break true;
                 } else false;
-                try flow.push(if (is_text) .text else try flow.join_all(operands));
+                const joined = try flow.join_all(operands);
+                try flow.push(if (is_text)
+                    .{ .is_text = true, .fields = joined.fields }
+                else
+                    joined);
             },
             .store, .setting => {
                 const given = flow.take(1);
@@ -181,7 +208,7 @@ pub const Flow = struct {
         const held = &flow.values[declaration];
         const joined = try flow.join(held.*, value);
         const is_new = joined.enums != held.enums or joined.ends.len != held.ends.len or
-            joined.is_unknown != held.is_unknown;
+            joined.is_unknown != held.is_unknown or joined.fields.len != held.fields.len;
         const is_text = held.is_text;
         held.* = joined;
         held.is_text = is_text;
@@ -263,16 +290,20 @@ pub const Flow = struct {
     fn value_at(flow: *Flow, end: PathEnd) Allocator.Error!Value {
         const linked = flow.linked;
         const the_type = story_types.type_at(&linked.tree, &linked.documents, end);
+        const fields: []const Field = if (Field.of(end)) |field|
+            try flow.arena.dupe(Field, &.{field})
+        else
+            &.{};
         switch (the_type.kind) {
             .unknown => return .unknown,
             .whole, .decimal, .truth => return .{},
-            .text => return .text,
+            .text => return .{ .is_text = true, .fields = fields },
             .set => return .{ .enums = flow.bit(the_type.index) },
             .plural, .data => {},
         }
         const ends = try flow.arena.alloc(PathEnd, 1);
         ends[0] = .{ .data_file = end.data_file, .type = end.type, .marker = end.marker };
-        return .{ .ends = ends };
+        return .{ .ends = ends, .fields = fields };
     }
 
     /// What `@field` gives for `key` in `value`, wherever `value` may stand.
@@ -333,7 +364,8 @@ pub const Flow = struct {
         return switch (results.kind) {
             // It gives items of the set it takes.
             .set => .{ .enums = arguments[0].enums, .is_unknown = arguments[0].is_unknown },
-            .text => .text,
+            // `@plural_of` gives a form of its list.
+            .text => .{ .is_text = true, .fields = (try flow.join_all(arguments)).fields },
             else => .{},
         };
     }
@@ -352,9 +384,15 @@ pub const Flow = struct {
             if (!has_end(left.ends, end)) try ends.append(flow.arena, end);
         }
         if (ends.items.len > 0) try ends.appendSlice(flow.arena, left.ends);
+        var fields: std.ArrayList(Field) = .empty;
+        for (right.fields) |field| {
+            if (!has_field(left.fields, field)) try fields.append(flow.arena, field);
+        }
+        if (fields.items.len > 0) try fields.appendSlice(flow.arena, left.fields);
         return .{
             .enums = left.enums | right.enums,
             .ends = if (ends.items.len > 0) ends.items else left.ends,
+            .fields = if (fields.items.len > 0) fields.items else left.fields,
             .is_unknown = left.is_unknown or right.is_unknown,
         };
     }
@@ -366,6 +404,12 @@ fn has_end(ends: []const PathEnd, wanted: PathEnd) bool {
         if (std.mem.eql(u8, end.marker.name, wanted.marker.name)) return true;
     }
     return false;
+}
+
+fn has_field(fields: []const Field, wanted: Field) bool {
+    return for (fields) |field| {
+        if (std.meta.eql(field, wanted)) break true;
+    } else false;
 }
 
 /// How many values a message's slots leave: one per value or `if`, a form's arguments.

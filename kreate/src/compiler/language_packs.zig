@@ -98,6 +98,30 @@ const Read = struct {
     translations: []const ?catalog_import.Translation,
 };
 
+/// What a text shows in a language, in place of the source's.
+pub const Shown = struct {
+    /// The language it is in: the pack's, or the one that falls back on.
+    code: Code,
+    is_own: bool,
+    /// Whether the source's text has changed since.
+    is_stale: bool,
+    /// A line's or a text template's one text, as it stands in the story.
+    forms: []const []const u8,
+};
+
+/// The translations of a pack.
+const Choice = struct {
+    /// Its language, and the one that falls back on.
+    codes: []const Code,
+    reads: []const Read,
+    overlays: []const Overlay,
+    /// For each text, the first of `reads` that has it, or `none`.
+    chosen: []const u32,
+    found: Found,
+    /// The story with the translated lines in their places.
+    linked: *const Linked,
+};
+
 pub const Builder = struct {
     gpa: Allocator,
     arena: Allocator,
@@ -161,6 +185,55 @@ pub const Builder = struct {
     /// there is to say of the catalogs it reads is added to `remarks`, once a catalog.
     pub fn pack(builder: *Builder, place: u32) Error!pack_image.Parts {
         const arena = builder.arena;
+        const choice = try builder.choose_texts(place);
+        const linked = choice.linked;
+        const line_languages = try arena.alloc(u32, linked.tables.messages.len);
+        @memset(line_languages, none);
+        for (choice.found.lines.items) |*line| {
+            // Two languages' lines may each link, and not together.
+            if (line.fault != null) continue;
+            line_languages[builder.texts.units.list[line.unit].message] = choice.chosen[line.unit];
+        }
+        return pack_parts.assemble(arena, &.{
+            .source = builder.story.linked,
+            .translated = linked,
+            .languages = choice.codes,
+            .line_languages = line_languages,
+            .data = choice.found.data.items,
+            .items = choice.found.items.items,
+            .overlays = choice.overlays,
+        });
+    }
+
+    /// What each unit of `texts` shows in language `place` of the story's, as the pack has it:
+    /// null for the source's own text. It adds to `remarks` what `pack` does.
+    pub fn shown(builder: *Builder, place: u32) Error![]const ?Shown {
+        const units = builder.texts.units.list;
+        const choice = try builder.choose_texts(place);
+        const texts = try builder.arena.alloc(?Shown, units.len);
+        for (texts, choice.chosen[0..units.len], 0..) |*text, language, unit| {
+            text.* = null;
+            if (language == none) continue;
+            const translation = &choice.reads[language].translations[unit].?;
+            text.* = .{
+                .code = choice.codes[language],
+                .is_own = language == 0,
+                .is_stale = translation.is_stale,
+                .forms = if (translation.line) |line|
+                    try builder.arena.dupe([]const u8, &.{line})
+                else
+                    translation.forms,
+            };
+        }
+        for (choice.found.lines.items) |*line| {
+            if (line.fault != null) texts[line.unit] = null;
+        }
+        return texts;
+    }
+
+    /// The translations that language `place` shows, with those of its lines in the story.
+    fn choose_texts(builder: *Builder, place: u32) Error!Choice {
+        const arena = builder.arena;
         const languages = builder.story.linked.languages;
         assert(place > 0 and place < languages.len);
         var chain: [chain_max]u32 = undefined;
@@ -182,22 +255,14 @@ pub const Builder = struct {
             builder.texts.units,
             found.lines.items,
         );
-        const line_languages = try arena.alloc(u32, linked.tables.messages.len);
-        @memset(line_languages, none);
-        for (found.lines.items) |*line| {
-            // Two languages' lines may each link, and not together.
-            if (line.fault != null) continue;
-            line_languages[builder.texts.units.list[line.unit].message] = chosen[line.unit];
-        }
-        return pack_parts.assemble(arena, &.{
-            .source = builder.story.linked,
-            .translated = linked,
-            .languages = codes,
-            .line_languages = line_languages,
-            .data = found.data.items,
-            .items = found.items.items,
+        return .{
+            .codes = codes,
+            .reads = reads,
             .overlays = overlays,
-        });
+            .chosen = chosen,
+            .found = found,
+            .linked = linked,
+        };
     }
 
     /// The catalog of language `place`, read once.

@@ -2090,9 +2090,13 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
 3. Fallback is per line: `de_AT`, then `de`, if the manifest names it, then the source. A language
    in another script is another language: `zh_Hant` doesn't fall back to `zh`. A line keeps to
    the language its text is in: its numbers, lists and plurals follow that one.
-4. `kreate preview de` writes the story with the German in place, and the ID and source text
-   above each line, to `l10n/preview/de/`, data files included, each data unit with the places
-   that print it. It is read-only and overwritten on each run. Not built yet (§20.58).
+4. `kreate preview de` writes the story with the German in place to `l10n/preview/de/`: each
+   script, and each data file that has a text. A text is what the game shows in that language
+   (§10.5), a stale one and the source's own included, and stands in the file where the source's
+   does. The line above it is a comment with its ID, the source text, and that it isn't
+   translated, that the text has changed since, or the other language it is in (rule 3). A data
+   unit has the lines and text templates that may print it there too, through whatever variable or
+   function. The folder is for reading: each run writes it anew, and nothing of kreate's reads it.
 5. **Who runs what.** Writers and designers never run a translation tool: a pre-commit hook
    runs `kreate lines`, and CI runs `kreate lines --check` and `kreate import --check`, so a
    missing ID or a translation that breaks a rule fails the build. A localisation lead runs
@@ -2608,7 +2612,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
-   | `kreate preview` | §10.3.4, not built yet |
+   | `kreate preview CODE [DIR]` | writes the story with the texts of a language in their places, for reading, to `l10n/preview/CODE/` (§10.3.4) |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test`, `kreate fmt --check`, `kreate lines --check` and `kreate import --check` as they
@@ -3822,7 +3826,7 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     stepped the story itself would take the core's loop away.
 58. Decided on 2026-12-29 by the maintainer, while planning the translation kit: it reads and writes
     PO, CSV and XLIFF 2.0. Mods (§10.2.8), catalogs of a replacement (§3.6.9), voice scripts
-    (§10.4) and `kreate preview` (§10.3.4) come after it.
+    (§10.4) and `kreate preview` (§10.3.4) come after it. The preview is built since.
 59. Decided on 2026-12-29 by the maintainer, while planning the translation kit: only `kreate
     import` writes `.po` files, and what is fuzzy is worked out from the source text an entry keeps
     (§10.3.2). Had `kreate lines` marked it, every writer's commit would touch every language's

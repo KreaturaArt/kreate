@@ -102,6 +102,9 @@ pub fn list(entries: []const Entry, files: []File, sink: *Sink) Listing {
     };
 }
 
+/// Where `kreate preview` writes, a folder for each language: nothing reads it.
+pub const preview_folder = "l10n/preview/";
+
 /// Whether the file at `path` is the lock file of line IDs, the one file of `l10n/` that the
 /// link reads.
 pub fn is_lock(path: []const u8) bool {
@@ -140,6 +143,7 @@ fn path_in_language(path: []const u8) ?[]const u8 {
     if (!std.mem.startsWith(u8, path, folder)) return null;
     const slash = std.mem.indexOfScalarPos(u8, path, folder.len, '/') orelse return null;
     if (slash == folder.len or path[folder.len] == '.') return null;
+    if (std.mem.startsWith(u8, path, preview_folder)) return null;
     const own = path[slash + 1 ..];
     if (own.len == 0) return null;
     return if (kind_of(own) == .document) own else null;
@@ -316,10 +320,11 @@ test "a language's data file stands over the one at its path" {
     try testing.expectEqual(null, overlaid_by("l10n/de_AT/nouns.ziggy", "de"));
     try testing.expect(is_overlay(path));
     const others = [_][]const u8{
-        "l10n/de.po",          "l10n/lines.ziggy",
-        "l10n/de/",            "l10n/de/nouns.ziggy-schema",
-        "l10n/.x/nouns.ziggy", "l10n//nouns.ziggy",
-        "nouns.ziggy",         "table/l10n/de/nouns.ziggy",
+        "l10n/de.po",              "l10n/lines.ziggy",
+        "l10n/de/",                "l10n/de/nouns.ziggy-schema",
+        "l10n/.x/nouns.ziggy",     "l10n//nouns.ziggy",
+        "nouns.ziggy",             "table/l10n/de/nouns.ziggy",
+        "l10n/preview/de/a.ziggy",
     };
     for (others) |other| try testing.expect(!is_overlay(other));
 }

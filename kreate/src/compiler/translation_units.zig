@@ -101,6 +101,8 @@ pub const Unit = struct {
     /// document; `none` for a line, and for a field of a tool file, which no story reads.
     data_file: u32 = none,
     node: u32 = none,
+    /// Where its field's marker stands in the schema, or `none` for a line.
+    marker: u32 = none,
     /// The character that speaks it, a record, or `none`.
     speaker: u32 = none,
     tone: []const u8 = "",
