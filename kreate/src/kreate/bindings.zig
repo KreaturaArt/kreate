@@ -10,7 +10,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const limits = @import("core").limits;
+const core = @import("core");
+const limits = core.limits;
 const runtime = @import("runtime");
 const compiler = @import("compiler");
 const kreate_data = @import("kreate_data");
@@ -34,6 +35,7 @@ const Path = compiler.story_state_keys.Path;
 const Story = story_module.Story;
 const EventSetting = story_module.EventSetting;
 const Setting = story_module.Setting;
+const WholeRange = core.WholeRange;
 const none = std.math.maxInt(u32);
 
 pub const DataFile = bindings_data.File;
@@ -88,8 +90,13 @@ pub const Error = story_module.Error || error{
     BindingsDiffer,
 };
 
-/// A parameter's or a value's type at run time: its kind, and a set's enum by its place.
-const Shape = struct { kind: VariableKind, enum_place: u32 = none };
+/// A parameter's or a value's type at run time: its kind, a set's enum by its place, and which
+/// integer a whole number is.
+const Shape = struct {
+    kind: VariableKind,
+    enum_place: u32 = none,
+    word: WholeRange.Word = .i32,
+};
 
 const ExternShape = struct {
     path: []const u8,
@@ -160,12 +167,19 @@ fn shapes_of(comptime names: Names, comptime types: []const type) []const Shape 
 
 fn shape_of(comptime names: Names, comptime T: type) Shape {
     return switch (T) {
-        i32 => .{ .kind = .whole },
+        // What an `int` parameter with a range is (`WholeRange.word`), or one without.
+        u8, i8, u16, i16, i32 => .{ .kind = .whole, .word = word_of(T) },
         f32 => .{ .kind = .decimal },
         bool => .{ .kind = .truth },
         []const u8 => .{ .kind = .text },
         else => .{ .kind = .set, .enum_place = enum_place(names, ItemOf(T)) },
     };
+}
+
+fn word_of(comptime T: type) WholeRange.Word {
+    for (std.enums.values(WholeRange.Word)) |word| {
+        if (word.Type() == T) return word;
+    } else unreachable;
 }
 
 /// The enum of an item, or of the items an `EnumSet` holds.
@@ -1060,7 +1074,7 @@ fn from_value(
 ) error{TypeMismatch}!T {
     const Kind = std.meta.Tag(Value);
     const expected: Kind = switch (T) {
-        i32 => .whole,
+        u8, i8, u16, i16, i32 => .whole,
         f32 => .decimal,
         bool => .truth,
         []const u8 => .text,
@@ -1068,7 +1082,9 @@ fn from_value(
     };
     if (value != expected) return error.TypeMismatch;
     switch (T) {
-        i32 => return value.whole,
+        // It fits: the story checked the number against the range that `T` holds.
+        u8, i8, u16, i16, i32 => return std.math.cast(T, value.whole) orelse
+            error.TypeMismatch,
         f32 => return value.decimal,
         bool => return value.truth,
         []const u8 => return heap.text_bytes(value.text),
@@ -1233,6 +1249,7 @@ fn check_extern(
     const types = linked.parameter_types[owner + 1 ..][0..parameters_count];
     for (types, shape.parameters) |declared, parameter| {
         if (declared.kind_of() != parameter.kind) return error.BindingsDiffer;
+        if (declared.range.word() != parameter.word) return error.BindingsDiffer;
         if (parameter.kind != .set) continue;
         if (declared.enum_declaration != enums[parameter.enum_place]) return error.BindingsDiffer;
     }

@@ -2533,7 +2533,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    texts with no story running, a `Bound`'s `texts()` its own, and `texts.named` renders by path what is no
    top-level entry's), and a `Host` interface with one
    function per extern
-   routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, `float`
+   routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, or with a
+   range the smallest of `u8`, `i8`, `u16`, `i16` and `i32` that holds it (`int(1, 999)` is a
+   `u16`), `float`
    an `f32`, `bool` a `bool`, `text` a `[]const u8`, and an enum its Zig `enum`. An extern
    parameter without a type is an error of `kreate bind`. So a renamed level folder,
    character, prop, area, data field or setting fails at `zig build`; the string forms of §11.1

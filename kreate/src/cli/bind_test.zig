@@ -81,6 +81,7 @@ const story_source =
     \\extern function guests = .moth
     \\extern routine pay(amount: int, share: float) @wait
     \\extern routine greet(name: text)
+    \\extern routine lose_hp(amount: int(1, 999), by: int(-1, 1))
     \\
     \\actor gate "Gate"
     \\character pip
@@ -255,6 +256,7 @@ const expected =
     \\        .{ .path = "fair.ring", .parameters = &.{} },
     \\        .{ .path = "pay", .parameters = &.{ i32, f32 } },
     \\        .{ .path = "greet", .parameters = &.{[]const u8} },
+    \\        .{ .path = "lose_hp", .parameters = &.{ u16, i8 } },
     \\    },
     \\    .data_file = DataFile,
     \\    .data = &.{

@@ -489,6 +489,11 @@ fn write_extern(binding: *Binding, owner: u32, parameters_count: u32) Writer.Err
         const parameter: u32 = @intCast(index);
         assert(tree.declarations[parameter].kind == .parameter);
         if (parameter > owner + 1) try writer.writeAll(", ");
+        if (binding.types[parameter].kind == .whole) {
+            const range = binding.linked.parameter_types[parameter].range;
+            try writer.writeAll(@tagName(range.word()));
+            continue;
+        }
         if (try write_type(binding, binding.types[parameter], false)) continue;
         binding.report(parameter, "the parameter '{s}' of the extern '{s}' has no type: " ++
             "a Zig host needs one", .{

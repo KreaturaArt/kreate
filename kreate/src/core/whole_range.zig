@@ -25,7 +25,52 @@ pub const WholeRange = extern struct {
         assert(range.is_valid());
         return whole >= range.first and whole <= range.last;
     }
+
+    /// The Zig integer that a host gets a number of the range as: the smallest of these that
+    /// holds all of it, an unsigned one where it can be.
+    pub fn word(range: WholeRange) Word {
+        assert(range.is_valid());
+        inline for (comptime std.enums.values(Word)) |candidate| {
+            const Type = candidate.Type();
+            const holds_first = range.first >= std.math.minInt(Type);
+            if (holds_first and range.last <= std.math.maxInt(Type)) return candidate;
+        }
+        unreachable;
+    }
+
+    /// In the order in which they are tried.
+    pub const Word = enum {
+        u8,
+        i8,
+        u16,
+        i16,
+        i32,
+
+        pub fn Type(comptime of: Word) type {
+            return switch (of) {
+                .u8 => u8,
+                .i8 => i8,
+                .u16 => u16,
+                .i16 => i16,
+                .i32 => i32,
+            };
+        }
+    };
 };
+
+test "a range's word is the smallest that holds it" {
+    const cases = [_]struct { i32, i32, WholeRange.Word }{
+        .{ 0, 255, .u8 },         .{ 1, 256, .u16 },   .{ 0, 65535, .u16 },
+        .{ -1, 127, .i8 },        .{ -1, 128, .i16 },  .{ -128, 0, .i8 },
+        .{ -129, 0, .i16 },       .{ 0, 65536, .i32 }, .{ -1, 32768, .i32 },
+        .{ -32768, 32767, .i16 }, .{ 7, 7, .u8 },
+    };
+    for (cases) |case| {
+        const range: WholeRange = .{ .first = case[0], .last = case[1] };
+        try std.testing.expectEqual(case[2], range.word());
+    }
+    try std.testing.expectEqual(.i32, WholeRange.any.word());
+}
 
 test "a range holds both its ends" {
     const range: WholeRange = .{ .first = -2, .last = 3 };
