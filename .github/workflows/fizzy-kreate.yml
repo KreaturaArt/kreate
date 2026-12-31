@@ -7,6 +7,8 @@ on:
       - "fizzy-kreate/**"
       - "tree-sitter-kreate/**"
       - "samples/**"
+      - "kreate/build.zig*"
+      - "kreate/src/**"
       - "kreate/tools/lint.zig"
       - ".github/workflows/fizzy-kreate.yml"
   push:
@@ -15,6 +17,8 @@ on:
       - "fizzy-kreate/**"
       - "tree-sitter-kreate/**"
       - "samples/**"
+      - "kreate/build.zig*"
+      - "kreate/src/**"
       - "kreate/tools/lint.zig"
       - ".github/workflows/fizzy-kreate.yml"
   workflow_dispatch:
@@ -25,7 +29,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Each system's build takes minutes, for kreate with its checks.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: fizzy-kreate

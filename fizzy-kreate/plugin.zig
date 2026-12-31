@@ -1,27 +1,42 @@
-//! What the plugin registers with fizzy: colours for kreate's scripts, and its icon.
+//! What the plugin registers with fizzy: colours for kreate's scripts, the language server's
+//! answers for all files of a story, and its icon.
 
 const std = @import("std");
 const dvui = @import("dvui");
 const sdk = @import("fizzy_sdk");
 const highlight = @import("src/highlight.zig");
+const language = @import("src/language.zig");
 
 /// The plugin's identity from plugin.zig.zon. The SDK's own root of the library reads it here.
 pub const plugin_options = @import("fizzy_plugin_options");
 
-/// What fizzy calls with the plugin's state, which has nothing in it yet.
+/// What fizzy calls with the plugin's state, which has nothing in it: language.zig keeps its own.
 var state: u8 = 0;
 
 var plugin: sdk.Plugin = .{
     .state = undefined,
-    .vtable = &.{},
+    .vtable = &.{ .deinit = deinit },
     .id = plugin_options.id,
     .display_name = plugin_options.name,
 };
 
-const language: sdk.LanguageSupport = .{
+/// fizzy calls it before it lets go of the library.
+fn deinit(_: *anyopaque) void {
+    language.stop();
+}
+
+const language_support: sdk.LanguageSupport = .{
     .id = plugin_options.id,
     .owner = &plugin,
-    .vtable = &.{ .treeSitterHighlight = highlight.tree_sitter_highlight },
+    .vtable = &.{
+        .treeSitterHighlight = highlight.tree_sitter_highlight,
+        .documentOpened = language.document_opened,
+        .hover = language.hover,
+        .completion = language.completion,
+        .gotoDefinition = language.definition,
+        .supportsFormat = language.supports_format,
+        .format = language.format,
+    },
 };
 
 const icon: dvui.ImageSource = .{
@@ -56,9 +71,11 @@ pub fn register(host: *sdk.Host) !void {
     plugin.state = @ptrCast(&state);
     try host.registerPlugin(&plugin);
     try host.registerPainter(.{ .owner = &plugin, .draw = paint });
-    try host.registerLanguageSupport(language);
+    try host.registerLanguageSupport(language_support);
+    try language.listen(host, &plugin);
 }
 
 test {
     _ = highlight;
+    _ = language;
 }

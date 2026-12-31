@@ -9,6 +9,7 @@
             .url = "https://github.com/fizzyedit/fizzy/releases/download/sdk-v0.2.32/fizzy-sdk-v0.2.32.tar.gz",
             .hash = "fizzy-0.2.32-SGBwYwWtJwAi2ikiBFivlxWQw3mIdJ3wPADg4wQluNMM",
         },
+        .kreate = .{ .path = "../kreate" },
         .tree_sitter_kreate = .{ .path = "../tree-sitter-kreate" },
     },
     .paths = .{

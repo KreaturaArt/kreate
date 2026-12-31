@@ -17,11 +17,41 @@ pub fn build(b: *std.Build) void {
     plugin.module.addImport("samples", b.createModule(.{
         .root_source_file = b.path("../samples/samples.zig"),
     }));
+    const service = add_service(b, target);
+    plugin.module.addObject(b.addObject(.{ .name = "service", .root_module = service }));
     fizzy.plugin.install(b, plugin.lib, .{});
 
-    const tests = b.addTest(.{ .root_module = plugin.module });
-    b.step("test", "Run the plugin's tests").dependOn(&b.addRunArtifact(tests).step);
+    const filters = b.option(
+        []const []const u8,
+        "test-filter",
+        "Only run tests whose names contain this text (repeatable)",
+    ) orelse &.{};
+    const test_step = b.step("test", "Run the plugin's tests");
+    for ([_]*std.Build.Module{ plugin.module, service }) |module| {
+        const run = b.addRunArtifact(b.addTest(.{ .root_module = module, .filters = filters }));
+        // Tests read the repository's samples, which the build cache doesn't track.
+        run.setCwd(b.path("."));
+        run.has_side_effects = true;
+        test_step.dependOn(&run.step);
+    }
     add_lint(b);
+}
+
+/// kreate and its language server, behind C's calls (src/service.zig). fizzy only loads plugins
+/// that are compiled without safety checks, as itself. A module can ask for the checks alone,
+/// but `std.debug.assert` checks nothing then, being the plugin's own std's: an object has a std
+/// for itself.
+fn add_service(b: *std.Build, target: std.Build.ResolvedTarget) *std.Build.Module {
+    const kreate = b.dependency("kreate", .{ .target = target, .optimize = .safe, .lsp = true });
+    return b.createModule(.{
+        .root_source_file = b.path("src/service.zig"),
+        .target = target,
+        .optimize = .safe,
+        .imports = &.{.{ .name = "lsp_server", .module = kreate.module("lsp_server") }},
+        // A library has it, and so has a thread in fizzy's process.
+        .pic = true,
+        .link_libc = true,
+    });
 }
 
 fn add_lint(b: *std.Build) void {

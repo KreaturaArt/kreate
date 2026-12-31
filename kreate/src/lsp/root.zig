@@ -14,6 +14,7 @@ pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
 pub const options = @import("options.zig");
 pub const limits = @import("limits.zig");
+pub const matches = @import("completions.zig").matches;
 pub const uri = @import("uri.zig");
 pub const TextStore = @import("text_store.zig").TextStore;
 
