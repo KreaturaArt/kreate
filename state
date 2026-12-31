@@ -2708,8 +2708,8 @@ issue 11466b45-d0c9-4769-88a7-a32ab6748d26 244 7369631439
 issue 59b7873c-6d5f-4769-b356-4c19e04866e5 245 7369631666
  title 32c3905cef90714f14f06282b985d331
  body ec1dd96b99dc5fd56771b8059befba7d
- state open
- labels kreate priority:low status:backlog
+ state closed completed
+ labels kreate priority:low status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
