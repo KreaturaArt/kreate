@@ -2694,10 +2694,10 @@ issue f1449f63-dbc6-4626-b1fd-0960d66111f9 243 7369628365
  seen 1798578935 1
  comment 2e9c007d25fe5ecfd00b9af40549c5e0598561e0 8200118027 03902cfdae6e863a5b9554b23c15b394 867d10b67247286759daf1e4be504fb1
 issue 11466b45-d0c9-4769-88a7-a32ab6748d26 244 7369631439
- title 99b85d491a421161b050f9b38d11e02f
+ title 59762b2fdc8928db8d1ea2681eed069a
  body 4c91db2571be36c1af09f342ebf677f0
- state open
- labels kreate priority:low status:backlog
+ state closed completed
+ labels kreate priority:low status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  rtotal 0
