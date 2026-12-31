@@ -1,0 +1,201 @@
+//! The colours of kreate's scripts, by the captures of tree-sitter-kreate's `highlights.scm`.
+//!
+//! fizzy asks on every frame, so the colours follow its theme: one table is for dark themes and
+//! one for light ones. For a capture it takes the last entry whose name the capture starts with.
+
+const std = @import("std");
+const dvui = @import("dvui");
+const sdk = @import("fizzy_sdk");
+const grammar = @import("tree-sitter-kreate");
+
+const assert = std.debug.assert;
+
+/// A script's extensions. `.kreate` is also that of a linked story, which isn't text.
+const extensions = [_][]const u8{ ".krt", ".kreate" };
+
+const Colour = struct {
+    capture: []const u8,
+    dark: u24,
+    light: u24,
+};
+
+/// The text a reader sees isn't captured, and keeps the theme's own colour.
+const colours = [_]Colour{
+    .{ .capture = "variable", .dark = 0xd8dee9, .light = 0x24292f },
+    .{ .capture = "variable.member", .dark = 0x62c4d0, .light = 0x00707c },
+    .{ .capture = "variable.parameter", .dark = 0xd8dee9, .light = 0x24292f },
+    .{ .capture = "keyword", .dark = 0xd79aeb, .light = 0x8e24aa },
+    .{ .capture = "function", .dark = 0x7cbcf5, .light = 0x1259c3 },
+    .{ .capture = "function.builtin", .dark = 0x4fd0dd, .light = 0x00707c },
+    .{ .capture = "function.macro", .dark = 0xe0ab78, .light = 0xa04a00 },
+    .{ .capture = "type", .dark = 0xe8c88a, .light = 0x7d5700 },
+    .{ .capture = "label", .dark = 0x8ad2d2, .light = 0x0e6e6e },
+    .{ .capture = "constant", .dark = 0xe0ab78, .light = 0xa04a00 },
+    .{ .capture = "number", .dark = 0xe0ab78, .light = 0xa04a00 },
+    .{ .capture = "string", .dark = 0xa3cf85, .light = 0x2e7018 },
+    .{ .capture = "string.escape", .dark = 0x62c4d0, .light = 0x00707c },
+    .{ .capture = "attribute", .dark = 0xdcc285, .light = 0x845410 },
+    .{ .capture = "markup", .dark = 0xa3dcfe, .light = 0x0a5c99 },
+    .{ .capture = "comment", .dark = 0xa3a8b3, .light = 0x5f656e },
+    .{ .capture = "comment.documentation", .dark = 0xb4bbc9, .light = 0x4c535d },
+    .{ .capture = "punctuation", .dark = 0xb4bbc9, .light = 0x4c535d },
+    .{ .capture = "punctuation.special", .dark = 0xf08e96, .light = 0xb3122a },
+    .{ .capture = "operator", .dark = 0x93e0ff, .light = 0x0f6480 },
+    .{ .capture = "error", .dark = 0xff8f8f, .light = 0xc00000 },
+};
+
+const styles_dark = styles_of("dark");
+const styles_light = styles_of("light");
+
+fn styles_of(comptime theme: []const u8) [colours.len]sdk.HighlightStyle {
+    var styles: [colours.len]sdk.HighlightStyle = undefined;
+    for (&styles, colours) |*style, colour| {
+        const text = dvui_colour(@field(colour, theme));
+        style.* = .{ .name = colour.capture, .opts = .{ .color_text = .{ .color = text } } };
+    }
+    return styles;
+}
+
+fn dvui_colour(value: u24) dvui.Color {
+    return .{
+        .r = @truncate(value >> 16),
+        .g = @truncate(value >> 8),
+        .b = @truncate(value),
+        .a = 0xff,
+    };
+}
+
+/// `sdk.LanguageSupport.VTable.treeSitterHighlight`.
+pub fn tree_sitter_highlight(_: *anyopaque, extension: []const u8) ?sdk.TreeSitterHighlight {
+    if (!dvui.useTreeSitter) return null;
+    if (!is_script(extension)) return null;
+    return highlight_for(dvui.themeGet().dark);
+}
+
+fn highlight_for(is_dark: bool) sdk.TreeSitterHighlight {
+    const queries = grammar.queries.highlights;
+    assert(queries.len > 0);
+    return .{
+        // The hook's type has no const; the runtime only reads the language.
+        .language = @ptrCast(@constCast(grammar.language())),
+        .queries = queries,
+        .highlights = if (is_dark) &styles_dark else &styles_light,
+    };
+}
+
+fn is_script(extension: []const u8) bool {
+    for (extensions) |known| {
+        assert(known[0] == '.');
+        if (std.ascii.eqlIgnoreCase(extension, known)) return true;
+    }
+    return false;
+}
+
+const testing = std.testing;
+const c = dvui.c;
+const samples = @import("samples");
+
+test "scripts are ours, and nothing else is" {
+    for ([_][]const u8{ ".krt", ".kreate", ".KRT" }) |extension| {
+        try testing.expect(is_script(extension));
+    }
+    for ([_][]const u8{ "", ".", "krt", ".krtest", ".ziggy", ".zig" }) |extension| {
+        try testing.expect(!is_script(extension));
+    }
+}
+
+/// The colour behind a document's text in fizzy's themes, their `window.fill` (its `Editor.zig`):
+/// Fizzy Dark and Strawberry, and Fizzy Light.
+const backgrounds_dark = [_]u24{ 0x1c1d24, 0x600c20 };
+const backgrounds_light = [_]u24{0xf0f0f5};
+
+/// The contrast that WCAG 2 asks of text (level AA).
+const contrast_min: f64 = 4.5;
+
+test "every colour can be read on fizzy's own themes" {
+    for (colours) |colour| {
+        for (backgrounds_dark) |background| {
+            errdefer std.debug.print("dark {s}\n", .{colour.capture});
+            try testing.expect(contrast(colour.dark, background) >= contrast_min);
+        }
+        for (backgrounds_light) |background| {
+            errdefer std.debug.print("light {s}\n", .{colour.capture});
+            try testing.expect(contrast(colour.light, background) >= contrast_min);
+        }
+    }
+}
+
+fn contrast(first: u24, second: u24) f64 {
+    const lighter = @max(luminance(first), luminance(second));
+    const darker = @min(luminance(first), luminance(second));
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+fn luminance(value: u24) f64 {
+    const colour = dvui_colour(value);
+    return 0.2126 * linear(colour.r) + 0.7152 * linear(colour.g) + 0.0722 * linear(colour.b);
+}
+
+fn linear(channel: u8) f64 {
+    const part = @as(f64, @floatFromInt(channel)) / 255;
+    return if (part <= 0.04045) part / 12.92 else std.math.pow(f64, (part + 0.055) / 1.055, 2.4);
+}
+
+test "every capture of the grammar's query has a colour" {
+    const highlight = highlight_for(true);
+    var offset: u32 = 0;
+    var problem: c.TSQueryError = 0;
+    const query = c.ts_query_new(
+        @ptrCast(@alignCast(highlight.language)),
+        highlight.queries.ptr,
+        @intCast(highlight.queries.len),
+        &offset,
+        &problem,
+    ) orelse {
+        std.debug.print("query error {d} at {d}\n", .{ problem, offset });
+        return error.InvalidQuery;
+    };
+    defer c.ts_query_delete(query);
+
+    const captures_count = c.ts_query_capture_count(query);
+    try testing.expect(captures_count > 0);
+    for (0..captures_count) |index| {
+        var length: u32 = 0;
+        const name = c.ts_query_capture_name_for_id(query, @intCast(index), &length)[0..length];
+        errdefer std.debug.print("capture {s}\n", .{name});
+        try testing.expect(has_colour(name));
+    }
+}
+
+fn has_colour(capture: []const u8) bool {
+    for (colours) |colour| {
+        if (std.mem.startsWith(u8, capture, colour.capture)) return true;
+    }
+    return false;
+}
+
+test "a more exact name comes after the one it starts with, as the last match wins" {
+    for (colours, 0..) |colour, index| {
+        for (colours[0..index]) |earlier| {
+            try testing.expect(!std.mem.startsWith(u8, earlier.capture, colour.capture));
+        }
+    }
+}
+
+test "the samples parse without an error in the runtime that fizzy brings" {
+    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
+    defer c.ts_parser_delete(parser);
+    const language = highlight_for(true).language;
+    try testing.expect(c.ts_parser_set_language(parser, @ptrCast(@alignCast(language))));
+    for (samples.all) |sample| {
+        errdefer std.debug.print("sample {s}\n", .{sample.path});
+        const tree = c.ts_parser_parse_string(
+            parser,
+            null,
+            sample.text.ptr,
+            @intCast(sample.text.len),
+        ) orelse return error.OutOfMemory;
+        defer c.ts_tree_delete(tree);
+        try testing.expect(!c.ts_node_has_error(c.ts_tree_root_node(tree)));
+    }
+}

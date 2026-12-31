@@ -1,0 +1,64 @@
+//! What the plugin registers with fizzy: colours for kreate's scripts, and its icon.
+
+const std = @import("std");
+const dvui = @import("dvui");
+const sdk = @import("fizzy_sdk");
+const highlight = @import("src/highlight.zig");
+
+/// The plugin's identity from plugin.zig.zon. The SDK's own root of the library reads it here.
+pub const plugin_options = @import("fizzy_plugin_options");
+
+/// What fizzy calls with the plugin's state, which has nothing in it yet.
+var state: u8 = 0;
+
+var plugin: sdk.Plugin = .{
+    .state = undefined,
+    .vtable = &.{},
+    .id = plugin_options.id,
+    .display_name = plugin_options.name,
+};
+
+const language: sdk.LanguageSupport = .{
+    .id = plugin_options.id,
+    .owner = &plugin,
+    .vtable = &.{ .treeSitterHighlight = highlight.tree_sitter_highlight },
+};
+
+const icon: dvui.ImageSource = .{
+    .imageFile = .{
+        .bytes = @embedFile("ICON.png"),
+        .name = "ICON.png",
+        // The bytes never change, so their address says enough.
+        .invalidation = .ptr,
+    },
+};
+
+/// Shown where fizzy leaves the icon's size to the plugin.
+const icon_size_points: f32 = 32;
+
+/// `sdk.Host.Painter.draw`: whether the plugin drew what fizzy asks for. The icon fits itself to
+/// the place, a card of the store or a row of the settings.
+fn paint(_: ?*anyopaque, subject: sdk.Host.Painter.Subject) bool {
+    if (subject != .plugin_logo) return false;
+    _ = dvui.image(@src(), .{ .source = icon, .shrink = .ratio }, .{
+        .expand = .ratio,
+        .gravity_x = 0.5,
+        .gravity_y = 0.5,
+        .min_size_content = .{ .w = icon_size_points, .h = icon_size_points },
+    });
+    return true;
+}
+
+/// fizzy calls it once, when it has loaded the library.
+pub fn register(host: *sdk.Host) !void {
+    comptime std.debug.assert(std.mem.eql(u8, plugin_options.id, "kreate"));
+    std.debug.assert(state == 0);
+    plugin.state = @ptrCast(&state);
+    try host.registerPlugin(&plugin);
+    try host.registerPainter(.{ .owner = &plugin, .draw = paint });
+    try host.registerLanguageSupport(language);
+}
+
+test {
+    _ = highlight;
+}

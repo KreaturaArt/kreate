@@ -1,0 +1,63 @@
+[tools]
+zig = "0.17.1"
+
+[env]
+# Every build copies the plugin into a fizzy's plugins folder: that of this profile, never the
+# user's own.
+FIZZY_PROFILE = "{{config_root}}/.profile"
+
+[tasks.build]
+description = "Build the plugin into zig-out/, and into the profile of `run`"
+run = "zig build -Doptimize=ReleaseFast"
+
+[tasks.lint]
+description = "Check TigerStyle rules and the format of the Zig sources"
+run = "zig build lint"
+
+[tasks.test]
+description = "Run the plugin's tests"
+run = "zig build test"
+
+[tasks.ci]
+description = "Run formatting, lint and tests, and build the plugin"
+run = ["zig build lint", "zig build test", "zig build -Doptimize=ReleaseFast"]
+
+[tasks.targets]
+description = "Build the plugin for each desktop system, into zig-out/TARGET/"
+run = '''
+for system in linux-gnu windows macos; do
+  for processor in x86_64 aarch64; do
+    target=$processor-$system
+    echo "$target"
+    zig build -Doptimize=ReleaseFast -Dtarget="$target" --prefix "zig-out/$target" || exit 1
+  done
+done
+# Each took the place of the one before in the profile: put this machine's own there again.
+zig build -Doptimize=ReleaseFast
+'''
+
+[tasks.fizzy]
+description = "Fetch and build the fizzy that the SDK is from, into .fizzy/ (takes many minutes)"
+run = '''
+version=$(sed -n 's/^ *\.min_sdk_version = "\(.*\)",$/\1/p' plugin.zig.zon)
+test -d ".fizzy/$version" ||
+  git clone --depth 1 --branch "sdk-v$version" https://github.com/fizzyedit/fizzy.git \
+    ".fizzy/$version"
+cd ".fizzy/$version"
+# One of fizzy's packages has a package in it, which Zig 0.17 finds only in a folder below the
+# build's own.
+export ZIG_LOCAL_PKG_DIR=zig-pkg
+# The Zig that fizzy names as its own; a plugin made by another 0.17 works beside it.
+"$(mise where zig@0.17.0)/bin/zig" build -Doptimize=ReleaseFast
+'''
+
+[tasks.run]
+description = "Open a sample story in the fizzy that `fizzy` built, with a profile of its own"
+depends = ["build"]
+run = '''
+version=$(sed -n 's/^ *\.min_sdk_version = "\(.*\)",$/\1/p' plugin.zig.zon)
+# fizzy asks before it runs a plugin that it finds; this is the answer.
+test -f "$FIZZY_PROFILE/settings.zon" ||
+  echo '.{ .plugins = .{ .kreate = .{ .enabled = true } } }' > "$FIZZY_PROFILE/settings.zon"
+"${FIZZY:-$(ls .fizzy/"$version"/zig-out/*/fizzy)}" --profile "$FIZZY_PROFILE" ../samples/story
+'''

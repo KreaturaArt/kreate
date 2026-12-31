@@ -1,0 +1,59 @@
+name: fizzy-kreate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "fizzy-kreate/**"
+      - "tree-sitter-kreate/**"
+      - "samples/**"
+      - "kreate/tools/lint.zig"
+      - ".github/workflows/fizzy-kreate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "fizzy-kreate/**"
+      - "tree-sitter-kreate/**"
+      - "samples/**"
+      - "kreate/tools/lint.zig"
+      - ".github/workflows/fizzy-kreate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: fizzy-kreate
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@v4
+        with:
+          working_directory: fizzy-kreate
+          cache: true
+
+      # Zig's packages (mise.toml sends them to ~/.cache/zig-pkg), so a run doesn't fetch
+      # them again from servers that sometimes fail or refuse. A package's folder is named
+      # by its hash: a restored older cache only holds more. Each workflow has its own key,
+      # for a key once saved isn't saved again, and each fetches packages of its own.
+      - name: Cache Zig packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/zig-pkg
+          key: zig-pkg-fizzy-${{ runner.os }}-${{ hashFiles('**/build.zig.zon') }}
+          restore-keys: zig-pkg-fizzy-${{ runner.os }}-
+
+      - name: Run CI
+        run: mise run ci
+
+      # The desktop systems that fizzy's store has plugins for, all from here.
+      - name: Build for every system
+        run: mise run targets

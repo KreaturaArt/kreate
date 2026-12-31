@@ -1,0 +1,3 @@
+# The fizzy that `mise run fizzy` builds, and the profile it runs with.
+.fizzy/
+.profile/

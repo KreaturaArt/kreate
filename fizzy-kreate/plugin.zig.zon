@@ -1,0 +1,7 @@
+.{
+    .id = "kreate",
+    .name = "kreate",
+    .version = "0.1.0",
+    .min_sdk_version = "0.2.32",
+    .description = "Write and play stories in kreate, a dialogue language for games.",
+}

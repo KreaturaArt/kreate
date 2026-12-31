@@ -58,6 +58,8 @@ the game sends events, and kreate answers with lines, options and barks.
 | Compiler and runtime (Zig) | Checks, links, tests and plays stories, in every language they are translated to |
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, card texts with slots, previews, voice lists, and mods with texts of their own |
 | Godot plugin | Built, for Godot 4.7 ([godot-kreate](godot-kreate/README.md)): the director, a dialog box, the editor's dock, a debugger tab and exports, with a demo; tried without a window so far |
+| VS Code extension | Built, with the language server in it as WebAssembly ([editors/vscode](editors/vscode/README.md)); not published yet |
+| fizzy plugin | Begun ([fizzy-kreate](fizzy-kreate/README.md)): colours for scripts |
 
 ## A taste of kreate
 

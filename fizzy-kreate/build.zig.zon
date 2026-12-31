@@ -1,0 +1,22 @@
+.{
+    .name = .fizzy_kreate,
+    .version = "0.1.0",
+    .fingerprint = 0xa7002bf0af910e40,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .fizzy = .{
+            // The SDK's own release asset, not the archive of its tag, which is all of fizzy.
+            .url = "https://github.com/fizzyedit/fizzy/releases/download/sdk-v0.2.32/fizzy-sdk-v0.2.32.tar.gz",
+            .hash = "fizzy-0.2.32-SGBwYwWtJwAi2ikiBFivlxWQw3mIdJ3wPADg4wQluNMM",
+        },
+        .tree_sitter_kreate = .{ .path = "../tree-sitter-kreate" },
+    },
+    .paths = .{
+        "ICON.png",
+        "build.zig",
+        "build.zig.zon",
+        "plugin.zig",
+        "plugin.zig.zon",
+        "src",
+    },
+}
