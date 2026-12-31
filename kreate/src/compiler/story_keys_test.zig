@@ -219,7 +219,7 @@ test "a value passed to a parameter typed int, float, bool or text is of that ty
         \\function open(untyped) = whole(untyped)
         \\var a = whole(1) + whole(whole(2)) + open(3) + whole(@field(cards, "moth", "power"))
         \\var h = whole(.moth.power) + said(.moth.power)
-        \\var b = [part(1.5), part(@float(1))]
+        \\var b = part(1.5) + part(@float(1))
         \\var c = said("x" + 1)
         \\var d = sure(1 < 2)
         \\var e = whole(1.5) + part(1)

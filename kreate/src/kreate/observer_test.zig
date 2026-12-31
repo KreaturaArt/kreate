@@ -37,7 +37,7 @@ const source =
     \\        do ? Go
     \\            | Gone.
     \\        do ? Break
-    \\            | {1 / 0}
+    \\            | {1 / (1 - 1)}
     \\    end cue
     \\end area
     \\area calls bark

@@ -192,7 +192,7 @@ test "the run's built-ins: @choice_count, and @random and @random_item from the 
         \\enum Spice: .saffron, .clove, .mace
         \\function count = @choice_count()
         \\function die = @random(1, 6)
-        \\function wrong = @random(6, 1)
+        \\function wrong = @random(6, 2 - 1)
         \\function one = @random_item(.Spice)
         \\function none = @random_item([])
         \\area market

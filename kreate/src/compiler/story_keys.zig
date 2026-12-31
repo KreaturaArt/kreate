@@ -1,5 +1,6 @@
-//! The checks that need a value's type (spec §3.6.2, §3.6.7, §4.5.8): `@field`'s keys, the
-//! arguments of typed parameters, and the uses of plural texts.
+//! The checks that need a value's type (spec §3.6.2, §3.6.7, §4.5.8, §6.4): `@field`'s keys,
+//! the arguments of typed parameters, the uses of plural texts, and what operators, conditions,
+//! variables and built-ins take.
 //!
 //! Each unit's code is scanned once, a value per stack slot: its type (story_types.zig), the
 //! literal it is, if one, and the reference it was read through, for a diagnostic's place. An
@@ -15,6 +16,9 @@
 //!   enum, when its type is known. A literal item is the form check's (story_forms.zig).
 //! - **Plural texts:** only `@plural_of` reads one: a line doesn't print it, `+` doesn't join
 //!   it, and nothing compares it.
+//! - **Operands:** what an operator, a condition, a variable or a built-in can't take
+//!   (story_operands.zig), and a constant that divides by zero or gives a built-in no range. A
+//!   report stands at the operand, or where what takes it does when that is a literal.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -34,6 +38,8 @@ const story_data = @import("story_data.zig");
 const story_suggestions = @import("story_suggestions.zig");
 const tokenizer_module = @import("tokenizer.zig");
 const story_types = @import("story_types.zig");
+const story_operands = @import("story_operands.zig");
+const story_code_ends = @import("story_code_ends.zig");
 const story_documents = @import("story_documents.zig");
 
 const Carver = memory_carver.Carver;
@@ -45,6 +51,9 @@ const Opcode = unit_instructions.Opcode;
 const Tree = story_tree.Tree;
 const Facts = story_forms.Facts;
 const Type = story_types.Type;
+const End = story_code_ends.End;
+const Takes = story_operands.Takes;
+const write_type = story_operands.write_type;
 const Cursor = story_paths.Cursor;
 const Nearest = core.nearest.Nearest;
 const Span = story_suggestions.Span;
@@ -74,6 +83,25 @@ const Constant = union(enum) {
     whole: i32,
     /// An item's declaration.
     item: u32,
+    decimal: f32,
+
+    fn is_zero(constant: Constant) bool {
+        return switch (constant) {
+            .whole => |whole| whole == 0,
+            .decimal => |decimal| decimal == 0,
+            .none, .text, .item => false,
+        };
+    }
+};
+
+/// A fault of literals alone, which have no place of their own: it waits for the next that is
+/// known, that of what takes their value.
+const Pending = struct {
+    bytes: [story_diagnostics.message_bytes_max]u8,
+    count: u32,
+    /// The word its row starts with, for a row whose code names no place: the next one known is
+    /// in a row after it.
+    row_word: []const u8 = "",
 };
 
 /// A literal key of a `@field`, a text, for a tool that asks what stands at it.
@@ -155,7 +183,9 @@ fn code_max_of(imported: *const Imported) u32 {
 /// The bytes of memory `check` needs.
 pub fn memory_bytes(imported: *const Imported) u64 {
     var carver: Carver = .counting_only;
-    _ = carver.take(Value, code_max_of(imported));
+    const code_max = code_max_of(imported);
+    _ = carver.take(Value, code_max);
+    _ = carver.take(End, code_max + 1);
     assert(carver.used > 0);
     return carver.used;
 }
@@ -170,8 +200,9 @@ const Context = struct {
     source: []const u8,
     stack: []Value,
     count: u32 = 0,
-    /// The next of the unit's message pieces: they stand in the order of their code.
-    piece: u32 = 0,
+    /// What takes each expression's value, by where its code ends.
+    ends: []End,
+    pending: ?Pending = null,
     /// Takes the literal keys, with room for every text of the code, if a tool asks.
     keys: ?*std.ArrayList(Key) = null,
 
@@ -203,6 +234,35 @@ const Context = struct {
         const position = context.unit.position(context.unit.references[reference].position);
         const place: Place = .{ .line = position.line, .column = position.column };
         context.sink.add(context.path, code, place, message);
+    }
+
+    /// Reports what can't be taken, at the reference `near`, or where the next place is known.
+    fn fault(context: *Context, near: u32, message: []const u8) void {
+        assert(message.len > 0);
+        if (near != none) return context.report_code(near, .operand_type, cut(message));
+        // The next that would wait too is found once this one is mended.
+        if (context.pending != null) return;
+        const kept = cut(message);
+        context.pending = .{ .bytes = undefined, .count = @intCast(kept.len) };
+        @memcpy(context.pending.?.bytes[0..kept.len], kept);
+    }
+
+    /// Reports the fault that waits for a place, if one does: at `position`, or at the row
+    /// before it that the fault says.
+    fn place_pending(context: *Context, position: unit_module.PositionIndex) void {
+        const pending = context.pending orelse return;
+        const offset = context.unit.position(position).offset;
+        const start = if (pending.row_word.len > 0)
+            row_before(context.source, offset, pending.row_word) orelse offset
+        else
+            offset;
+        const place = story_data.place_of(context.source, start);
+        context.sink.add(context.path, .operand_type, place, pending.bytes[0..pending.count]);
+        context.pending = null;
+    }
+
+    fn place_at_reference(context: *Context, reference: u32) void {
+        context.place_pending(context.unit.references[reference].position);
     }
 
     /// `'first'`, `middle`, `'second'`, then `tail`, at a key, if its place is known.
@@ -245,8 +305,8 @@ const Context = struct {
     }
 };
 
-/// Checks every unit's `@field` keys, typed arguments and plural texts, in `memory`,
-/// `memory_bytes(imported)` long.
+/// Checks every unit's `@field` keys, typed arguments, plural texts and operands, in
+/// `memory`, `memory_bytes(imported)` long.
 pub fn check(
     imported: *const Imported,
     reader: *const story_types.Reader,
@@ -257,18 +317,22 @@ pub fn check(
     assert(memory.len >= memory_bytes(imported));
     assert(facts.len == reader.tree.declarations.len);
     var carver: Carver = .init(memory);
-    const stack = carver.take(Value, code_max_of(imported));
+    const code_max = code_max_of(imported);
+    const stack = carver.take(Value, code_max);
+    const ends = carver.take(End, code_max + 1);
     for (0..imported.units.len) |unit_index| {
         const file = imported.units[unit_index].file;
+        const unit = imported.unit(@intCast(unit_index));
         var context: Context = .{
             .reader = reader,
             .facts = facts,
             .sink = sink,
-            .unit = imported.unit(@intCast(unit_index)),
+            .unit = unit,
             .unit_index = @intCast(unit_index),
             .path = imported.listing.files[file].path,
             .source = imported.listing.files[file].bytes,
             .stack = stack,
+            .ends = ends[0 .. unit.tables.code_opcodes.len + 1],
         };
         scan(&context);
     }
@@ -302,6 +366,7 @@ pub fn keys_in(
         .path = file.path,
         .source = file.bytes,
         .stack = try arena.alloc(Value, unit.tables.code_opcodes.len),
+        .ends = try arena.alloc(End, unit.tables.code_opcodes.len + 1),
         .keys = &keys,
     };
     const total_before = sink.total();
@@ -311,32 +376,45 @@ pub fn keys_in(
 }
 
 fn scan(context: *Context) void {
-    assert(context.count == 0 and context.piece == 0);
+    assert(context.count == 0 and context.pending == null);
     const tables = context.unit.tables;
+    story_code_ends.find(&context.unit, context.ends);
     for (tables.code_opcodes, tables.code_operands, 0..) |opcode, operand, index| {
         step(context, @fromBackingInt(@intCast(opcode)), operand);
-        check_printed(context, @intCast(index + 1));
+        check_end(context, @intCast(index + 1));
     }
+    const pending = context.pending orelse return;
+    // The file's last row names no place, and nothing stands after it.
+    const start = row_before(context.source, @intCast(context.source.len), pending.row_word);
+    const place = if (start) |offset| story_data.place_of(context.source, offset) else null;
+    context.sink.add(context.path, .operand_type, place, pending.bytes[0..pending.count]);
 }
 
 fn step(context: *Context, opcode: Opcode, operand: u32) void {
     switch (opcode) {
         .integer => context.push(.{ .type = .whole, .constant = .{ .whole = @bitCast(operand) } }),
-        .decimal => context.push(.{ .type = .decimal }),
+        .decimal => context.push(.{
+            .type = .decimal,
+            .constant = .{ .decimal = @bitCast(operand) },
+        }),
         .text => context.push(.{ .type = .text, .constant = .{ .text = operand } }),
         .true, .false => context.push(.{ .type = .truth }),
         .set => {
-            _ = context.take(operand);
-            context.push(.{ .type = .set(none) });
+            const items = context.take(operand);
+            for (items) |item| check_item(context, item);
+            context.push(.{ .type = .set(none), .near = near_of(items), .calls = null });
         },
         .message => {
             _ = context.take(message_slots(&context.unit, operand));
             context.push(.{ .type = .text });
         },
-        .say, .tag => _ = context.take(message_slots(&context.unit, operand)),
-        .load => context.push(value_of(context, operand)),
+        .load => {
+            context.place_at_reference(operand);
+            context.push(value_of(context, operand));
+        },
         .reference => context.push(.{ .origin = operand, .near = operand }),
         .call, .run => {
+            context.place_at_reference(operand);
             const arguments = context.take(context.unit.references[operand].detail);
             check_arguments(context, operand, arguments);
             if (opcode == .call) {
@@ -347,54 +425,238 @@ fn step(context: *Context, opcode: Opcode, operand: u32) void {
         .builtin => {
             const call: unit_instructions.BuiltinCall = @bitCast(operand);
             const arguments = context.take(call.arguments);
+            check_builtin(context, call.builtin, arguments);
             context.push(builtin(context, call.builtin, arguments));
         },
-        .run_builtin => {
-            const call: unit_instructions.BuiltinCall = @bitCast(operand);
-            _ = context.take(call.arguments);
-        },
-        .negate, .not => {
-            const value = context.take(1);
-            const known = value.len == 1 and value[0].type.kind != .plural;
-            const operand_type: Type = if (known) value[0].type else .unknown;
-            context.push(.{ .type = if (opcode == .not) .truth else operand_type });
-        },
-        .multiply, .divide, .add, .subtract => {
-            const operands = context.take(2);
-            // Only `+` joins texts: the other operators take no text at all (§6.4).
-            if (opcode == .add) check_plurals(context, operands, "joined");
-            const result: Type = if (operands.len == 2)
-                story_types.type_of_arithmetic(opcode, operands[0].type, operands[1].type)
-            else
-                .unknown;
-            context.push(.{ .type = result });
-        },
+        .negate, .not => push_unary(context, opcode),
+        .multiply, .divide, .add, .subtract => push_arithmetic(context, opcode),
         .equal, .not_equal, .less, .less_equal, .greater, .greater_equal, .has, .lacks => {
-            check_plurals(context, context.take(2), "compared");
-            context.push(.{ .type = .truth });
+            const operands = context.take(2);
+            check_plurals(context, operands, "compared");
+            check_operands(context, opcode, operands);
+            context.push(.{ .type = .truth, .near = near_of(operands), .calls = null });
         },
-        .jump_if_false_or_pop, .jump_if_true_or_pop, .jump_if_false, .store, .setting => {
-            _ = context.take(1);
+        .jump_if_false_or_pop, .jump_if_true_or_pop => {
+            const operator: story_code_ends.Operator =
+                if (opcode == .jump_if_false_or_pop) .@"and" else .@"or";
+            for (context.take(1)) |left| check_taken(context, @tagName(operator), .truth, left);
+            assert(context.ends.len > operand);
+            context.ends[operand].operator = operator;
         },
-        .jump, .go, .finish, .ask, .vary => {},
+        .say, .tag, .run_builtin, .store, .setting, .go, .ask => step_row(context, opcode, operand),
+        .jump_if_false, .jump, .finish, .vary => step_row(context, opcode, operand),
     }
 }
 
-/// Reports a plural text that a line prints: the value of each `{expr}` whose code ends at
-/// `code_end` is the last one pushed.
-fn check_printed(context: *Context, code_end: u32) void {
-    const pieces = context.unit.tables.message_pieces;
-    // A piece without code, text say, has nothing to wait for.
-    while (context.piece < pieces.len) : (context.piece += 1) {
-        const piece = pieces[context.piece];
-        if (piece.code.count == 0) continue;
-        const piece_end = piece.code.start + piece.code.count;
-        assert(piece_end >= code_end);
-        if (piece_end > code_end) return;
-        if (piece.kind_of() != .value) continue;
-        assert(context.count > 0);
-        check_plurals(context, context.stack[context.count - 1 ..][0..1], "printed");
+/// An instruction of a row, which leaves no value: it is a place for a fault that waits.
+fn step_row(context: *Context, opcode: Opcode, operand: u32) void {
+    switch (opcode) {
+        .say, .tag => {
+            _ = context.take(message_slots(&context.unit, operand));
+            context.place_pending(context.unit.tables.messages[operand].position);
+        },
+        .run_builtin => {
+            const call: unit_instructions.BuiltinCall = @bitCast(operand);
+            check_builtin(context, call.builtin, context.take(call.arguments));
+            name_row(context, core.builtins.builtins[call.builtin].name);
+        },
+        .jump_if_false => {
+            for (context.take(1)) |condition| check_taken(context, "if", .truth, condition);
+            name_row(context, "if");
+        },
+        .store, .setting => {
+            context.place_at_reference(operand);
+            for (context.take(1)) |value| check_stored(context, operand, value);
+        },
+        .go => context.place_at_reference(operand),
+        .ask => context.place_pending(context.unit.tables.asks[operand].position),
+        .jump, .finish, .vary => {},
+        // An expression's.
+        else => unreachable,
     }
+}
+
+/// The reference the first of `values` that has one was worked out from.
+fn near_of(values: []const Value) u32 {
+    for (values) |value| if (value.near != none) return value.near;
+    return none;
+}
+
+/// A fault that waits is of the row whose code ends here, which starts with `word`.
+fn name_row(context: *Context, word: []const u8) void {
+    assert(word.len > 0);
+    const pending = if (context.pending) |*pending| pending else return;
+    if (pending.row_word.len == 0) pending.row_word = word;
+}
+
+/// Where the last row before byte `before` that starts with `word` does, or with `else` and
+/// `word`. One that is on the line of `before` itself has its `:` before it.
+fn row_before(source: []const u8, before: u32, word: []const u8) ?u32 {
+    assert(before <= source.len);
+    if (word.len == 0) return null;
+    var end = before;
+    // Each turn takes a line.
+    for (0..source.len + 1) |turn| {
+        const start = if (std.mem.lastIndexOfScalar(u8, source[0..end], '\n')) |at| at + 1 else 0;
+        const line = std.mem.trimStart(u8, source[start..end], " ");
+        const row = if (std.mem.startsWith(u8, line, "else ")) line["else ".len..] else line;
+        const is_whole = turn > 0 or before == source.len or
+            std.mem.indexOfScalar(u8, line, ':') != null;
+        if (is_whole and std.mem.startsWith(u8, row, word)) {
+            return @intCast(end - row.len);
+        }
+        if (start == 0) return null;
+        end = @intCast(start - 1);
+    }
+    unreachable;
+}
+
+/// `-x` and `not x`.
+fn push_unary(context: *Context, opcode: Opcode) void {
+    const takes: Takes = if (opcode == .not) .truth else .number;
+    const word = if (opcode == .not) "not" else "-";
+    const operands = context.take(1);
+    for (operands) |operand| check_taken(context, word, takes, operand);
+    const known = operands.len == 1 and takes.may_take(operands[0].type);
+    const result: Type = if (known) operands[0].type else .unknown;
+    context.push(.{
+        .type = if (opcode == .not) .truth else result,
+        .near = near_of(operands),
+        .calls = null,
+    });
+}
+
+fn push_arithmetic(context: *Context, opcode: Opcode) void {
+    const operands = context.take(2);
+    // Only `+` joins texts: the other operators take no text at all (§6.4).
+    if (opcode == .add) check_plurals(context, operands, "joined");
+    check_operands(context, opcode, operands);
+    const result: Type = if (operands.len == 2)
+        story_types.type_of_arithmetic(opcode, operands[0].type, operands[1].type)
+    else
+        .unknown;
+    context.push(.{ .type = result, .near = near_of(operands), .calls = null });
+}
+
+/// What takes the value of an expression whose code ends at `code_end`: `and` or `or`, for
+/// their right operand, then a condition, a line or a declaration.
+fn check_end(context: *Context, code_end: u32) void {
+    const end = context.ends[code_end];
+    if (end.operator != .none and context.count > 0) {
+        const right = &context.stack[context.count - 1];
+        check_taken(context, @tagName(end.operator), .truth, right.*);
+        if (right.type.kind != .unknown) right.type = .truth;
+    }
+    if (end.use == .none) return;
+    assert(context.count > 0);
+    const value = context.stack[context.count - 1];
+    switch (end.use) {
+        .none => unreachable,
+        .value => {},
+        .needs, .wants, .@"if" => check_taken(context, @tagName(end.use), .truth, value),
+        .printed => {
+            check_plurals(context, &.{value}, "printed");
+            if (value.type.kind == .data) {
+                context.fault(value.near, "a line prints no data: print a value in it");
+            }
+        },
+        .form => {
+            assert(end.form.arguments <= context.count);
+            const first = context.count - end.form.arguments;
+            check_builtin(context, end.form.builtin, context.stack[first..context.count]);
+        },
+    }
+    context.place_pending(end.position);
+}
+
+/// Reports a value that `word`, an operator, a condition or a built-in, can't take.
+fn check_taken(context: *Context, word: []const u8, takes: Takes, value: Value) void {
+    if (takes.may_take(value.type)) return;
+    var buffer: [2 * story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A name, cut, and a few words fit.
+    story_operands.write_taken(&writer, context.tree(), word, takes, value.type) catch
+        unreachable;
+    context.fault(value.near, writer.buffered());
+}
+
+/// Reports an item of `[a, b]` that is none, nor a set.
+fn check_item(context: *Context, item: Value) void {
+    if (Takes.set.may_take(item.type)) return;
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A few words fit: no set, whose enum has a name, comes here.
+    writer.writeAll("a set holds items, not ") catch unreachable;
+    write_type(&writer, context.tree(), item.type) catch unreachable;
+    context.fault(item.near, writer.buffered());
+}
+
+/// Reports two operands that can't stand together, or a division by a literal zero.
+fn check_operands(context: *Context, opcode: Opcode, operands: []const Value) void {
+    if (operands.len != 2) return;
+    const left = operands[0];
+    const right = operands[1];
+    if (story_operands.may_stand(opcode, left.type, right.type)) {
+        if (opcode != .divide or !right.constant.is_zero()) return;
+        return context.fault(left.near, "'/' divides by zero");
+    }
+    // A plural text was reported where it is joined or compared.
+    const only_plural = opcode != .multiply and opcode != .divide and opcode != .subtract;
+    if (only_plural and (left.type.kind == .plural or right.type.kind == .plural)) return;
+    var buffer: [2 * story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // Two names, cut, and a few words fit.
+    story_operands.write_operands(&writer, context.tree(), opcode, left.type, right.type) catch
+        unreachable;
+    context.fault(near_of(operands), writer.buffered());
+}
+
+/// Reports a built-in's arguments that it can't take: of another type, a literal divisor of
+/// `@mod` that isn't above zero, or literals of `@random` between which no number is.
+fn check_builtin(context: *Context, id: u8, arguments: []const Value) void {
+    const name = core.builtins.builtins[id].name;
+    const takes = story_operands.arguments_of(name);
+    // A count that doesn't match was reported at the call.
+    if (takes.len != arguments.len) return;
+    for (takes, arguments) |argument_takes, argument| {
+        check_taken(context, name, argument_takes, argument);
+    }
+    if (arguments.len != 2 or arguments[1].constant != .whole) return;
+    const second = arguments[1].constant.whole;
+    if (std.mem.eql(u8, name, "@mod") and second <= 0) {
+        return context.fault(arguments[0].near, "'@mod' takes a divisor above zero");
+    }
+    if (!std.mem.eql(u8, name, "@random") or arguments[0].constant != .whole) return;
+    const first = arguments[0].constant.whole;
+    if (first <= second) return;
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    const message = std.fmt.bufPrint(
+        &buffer,
+        "'@random' takes the lower number first: none is from {d} to {d}",
+        .{ first, second },
+    ) catch unreachable;
+    context.fault(none, message);
+}
+
+/// Reports a value of another type than the variable's it is set to, which keeps its starting
+/// value's (§6.3).
+fn check_stored(context: *Context, reference: u32, value: Value) void {
+    const resolution = context.reader.resolved.resolution(context.unit_index, reference);
+    if (resolution.kind != .declaration) return;
+    if (context.tree().declarations[resolution.index].kind != .variable) return;
+    if (resolution.names_taken < context.unit.references[reference].names_count) return;
+    const held = context.reader.types[resolution.index];
+    if (held.kind == .unknown or value.type.kind == .unknown) return;
+    if (held.kind == value.type.kind) return;
+    var buffer: [4 * story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    // A path and a name, each cut, and a few words fit.
+    write_path(context, &writer, reference) catch unreachable;
+    writer.writeAll(" holds ") catch unreachable;
+    write_type(&writer, context.tree(), held) catch unreachable;
+    writer.writeAll(", not ") catch unreachable;
+    write_type(&writer, context.tree(), value.type) catch unreachable;
+    context.fault(if (value.near != none) value.near else reference, writer.buffered());
 }
 
 /// Reports each of `operands` that is a plural text: only `@plural_of` reads one (§3.6.7).
@@ -540,26 +802,6 @@ fn report_argument(
     context.report_code(place, .argument_type, cut(writer.buffered()));
 }
 
-/// `a whole number`, `an item of 'Spice'`.
-fn write_type(writer: *std.Io.Writer, tree: *const Tree, the_type: Type) !void {
-    switch (the_type.kind) {
-        .unknown => unreachable,
-        .whole => try writer.writeAll("a whole number"),
-        .decimal => try writer.writeAll("a decimal"),
-        .truth => try writer.writeAll("a truth value"),
-        .text => try writer.writeAll("a text"),
-        .plural => try writer.writeAll("a plural text"),
-        .data => try writer.writeAll("data"),
-        .set => if (the_type.index == none) {
-            try writer.writeAll("a set");
-        } else {
-            try writer.writeAll("an item of ");
-            const name = tree.strings.get(tree.declarations[the_type.index].name);
-            try unit_names.write_quoted(writer, "", name);
-        },
-    }
-}
-
 /// A reference's path, `'market.spices'`, its names cut each.
 fn write_path(context: *const Context, writer: *std.Io.Writer, reference: u32) !void {
     const found = context.unit.references[reference];
@@ -637,7 +879,7 @@ fn field(context: *Context, arguments: []const Value) Value {
         note_key(context, arguments[0], key, @intCast(position), walk);
         const cursor = walk orelse continue;
         // What a key left to the run may reach, the run finds out.
-        if (key.constant == .none) continue;
+        if (key.constant == .none or key.constant == .decimal) continue;
         const schema = &context.reader.documents.reads[cursor.data_file].?.schema;
         const reason = story_paths.no_value(schema, cursor.type, cursor.marker) orelse continue;
         context.report(place, cursor.name, reason, "", "", null);
@@ -708,7 +950,7 @@ fn key_step(context: *Context, cursor: Cursor, key: Value, place: KeyPlace) ?Cur
             return name_step(context, cursor, name, place);
         },
         .whole => |index| return index_step(context, cursor, index, place),
-        .none => {},
+        .none, .decimal => {},
     }
     if (key.type.kind == .set and key.type.index != none) {
         const name = if (key.origin != none) last_name(context, key.origin) else cursor.name;

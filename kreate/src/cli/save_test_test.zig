@@ -191,7 +191,7 @@ const shop =
     \\end area
     \\area broken
     \\    cue c again
-    \\        | {1 / 0}
+    \\        | {1 / (1 - 1)}
     \\    end cue
     \\end area
     \\

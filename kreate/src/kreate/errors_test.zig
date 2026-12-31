@@ -41,11 +41,13 @@ fn expect_error(source: []const u8, picks: []const u32, expected: []const u8) !v
 }
 
 test "§13.3.1: a type error, and a condition that isn't a truth value" {
+    // Through a parameter without a type: the link reports what it knows (§13.2.3.9).
     try expect_error(
         \\var coins = 3
+        \\function same(value) = value
         \\area a
         \\    cue c
-        \\        needs coins
+        \\        needs same(coins)
         \\        | Never.
         \\    end cue
         \\end area
@@ -56,9 +58,10 @@ test "§13.3.1: a type error, and a condition that isn't a truth value" {
     );
     try expect_error(
         \\var name = "Hilde"
+        \\function same(value) = value
         \\area a
         \\    cue c
-        \\        | {name - 1}
+        \\        | {same(name) - 1}
         \\    end cue
         \\end area
         \\
@@ -181,9 +184,10 @@ test "§13.3.3: a variable given a value of another type" {
     try expect_error(
         \\var coins = 3
         \\extern function price = "free"
+        \\function same(value) = value
         \\area a
         \\    cue c
-        \\        coins = price
+        \\        coins = same(price)
         \\    end cue
         \\end area
         \\
@@ -239,10 +243,11 @@ test "§13.3.7: a data value printed, and a step into a null" {
         },
         .{ .path = "story.krt", .bytes =
         \\var held = .owl
+        \\function same(value) = value
         \\area a
         \\    cue c
         \\        do ? Print
-        \\            | {cards.cards}
+        \\            | {same(cards.cards)}
         \\        do ? Null
         \\            held = .moth
         \\            | {held.power}

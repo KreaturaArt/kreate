@@ -28,7 +28,7 @@ const wagon =
     \\                    finish
     \\            end ask
     \\        do keep_walking ? Walk on
-    \\            lose_hp(1 / 0)
+    \\            lose_hp(1 / (1 - 1))
     \\            finish
     \\        with aside
     \\    end cue
@@ -109,7 +109,7 @@ test "kreate test --cover: a story covered in full passes, but not with a test t
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const source = try std.mem.replaceOwned(u8, arena, wagon, "1 / 0", "2");
+    const source = try std.mem.replaceOwned(u8, arena, wagon, "1 / (1 - 1)", "2");
     const rest = "start healer\npick \"Walk on\"\nstart quiet\nsend happen(.dusk)\n";
     const tests = [_][2][]const u8{
         .{ "a.krtest", rests },

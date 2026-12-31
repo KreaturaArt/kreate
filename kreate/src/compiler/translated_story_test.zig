@@ -18,7 +18,7 @@ const cabin = [_]Entry{
     \\
     \\var coins = 3
     \\var day = 1
-    \\var mood = @count(greeting)
+    \\var mood = greeting + "!"
     \\extern function weather = 1
     \\function name_of(kind) = @field(cards, kind, "name")
     \\function akk(kind) = @field(cards, kind, "accusative")

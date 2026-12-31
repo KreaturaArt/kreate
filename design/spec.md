@@ -1404,8 +1404,13 @@ Sets compare by item values, as ink's lists: `a < b` when every item of `a` is b
 of `b`; `a <= b` when `@highest(a) <= @highest(b)` and `@lowest(a) <= @lowest(b)`; `>` and `>=`
 mirror them. A comparison with an empty set is `false`.
 
+Whole numbers wrap past the ends of 32 bits, as ink's do: `2147483647 + 1` is `-2147483648`, and
+nothing reports it.
+
 Errors: any other combination of types, division by zero, and a condition or operand of `and`,
-`or` or `not` that isn't a truth value. There is no truthiness: write `known != []`.
+`or` or `not` that isn't a truth value. There is no truthiness: write `known != []`. The linker
+reports those it can tell from the types it knows (§13.2.3.9); the rest are run-time errors
+(§13.3.1).
 
 ### 6.5 Histories and counts
 
@@ -3073,7 +3078,16 @@ error, at compile or link time where it can be known.
       text form without it, a marker outside inline logic, anything but `@shuffle` or `@event` where
       an area's play word stands, `@event` with `bark`;
    8. a typed parameter (§4.5.8) whose type names no enum, or an argument that isn't of its
-      parameter's type, when it is a literal or the linker knows its type.
+      parameter's type, when it is a literal or the linker knows its type;
+   9. a value that what takes it can't take, when the linker knows its type (§6.3): operands no
+      operator of §6.4 has, a condition that isn't a truth value, a variable set to a value of
+      another type, a built-in's argument of a type it doesn't work on (§7), data that a line
+      prints; and literals that can't stand where they do: a division by `0`, `@mod` with one
+      that isn't above zero, `@random(lo, hi)` with `lo` over `hi`. A type the linker knows is
+      that of a literal, an item, a variable, a typed parameter, a path into data, a built-in, an
+      operator's result, and a function whose arms agree. What it doesn't know is left to the
+      run, an untyped parameter say, so a row that could run is never refused. The error is told
+      at the operand, or where a literal stands alone, at what takes it.
 4. **Placement:**
    1. a `say` option without a title; a fallback with `wants`; an `else:` refusal without
       `wants`; story tags or notes at the top of a file other than `story.krt` or a
@@ -3168,7 +3182,8 @@ these as information (§12.5.2).
 ### 13.3 Run-time errors
 
 1. A type error (§6.4), including a condition that isn't a truth value and an argument of
-   another type than its parameter's (§4.5.8).
+   another type than its parameter's (§4.5.8), where the linker didn't know the types
+   (§13.2.3.9).
 2. Division by zero; `@mod` with `b <= 0`; `@value` of a set that isn't a one-item set.
 3. A variable assigned a value of a different type.
 4. A limit exceeded (cues per step, depth, sizes).

@@ -24,7 +24,8 @@ test "a value is a variable, a parameter, a function without inputs, a history o
         \\character mara
         \\    | Mara
         \\end character
-        \\var a = profit + price + weigh + mara + market + pier + pier.look + cards
+        \\var a = profit + price + weigh + mara + market + pier + pier.look
+        \\var b = cards
         \\area pier
         \\    cue look
         \\        | Look.
@@ -40,7 +41,7 @@ test "a value is a variable, a parameter, a function without inputs, a history o
         \\story.krt:10:26: 'weigh' is a routine, which is used as a row, with '( … )'
         \\story.krt:10:34: 'mara' is a character, which isn't read as a value
         \\story.krt:10:41: 'market' is a folder, which isn't read as a value
-        \\story.krt:10:5: 'a' reads the history of the area 'pier' (story.krt:11)
+        \\story.krt:10:5: 'a' reads the history of the area 'pier' (story.krt:12)
         \\
     );
 }

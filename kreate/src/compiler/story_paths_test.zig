@@ -70,8 +70,9 @@ fn data_entries(comptime script: []const u8) [7]Entry {
 
 test "a path steps into fields, map entries and the entries of items" {
     try expect_diagnostics(&data_entries(
-        \\var a = cards.moth.power + cards.moth.grows_into.power + cards.moth.grows_into
-        \\var b = .moth.power + .CardKind.adder.deck + outcomes.pay_toll.card.power
+        \\var a = cards.moth.power + cards.moth.grows_into.power
+        \\var b = [cards.moth.grows_into] + .moth
+        \\var c = @count(.CardKind.adder.deck) + .moth.power + outcomes.pay_toll.card.power
         \\function strength(kind: .CardKind) = kind.power
         \\
     ), "");

@@ -227,6 +227,7 @@ test "a run-time error a starting value meets is its value here" {
     try expect_values(&.{
         .{ .path = "story.krt", .bytes =
         \\enum Spice: .saffron, .clove
+        \\function same(value) = value
         \\function forever(n) = forever(n + 1)
         \\function deep(n)
         \\    if n > 0: deep(n - 1) + 1
@@ -239,10 +240,10 @@ test "a run-time error a starting value meets is its value here" {
         \\function piece = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
         \\function part = piece + piece + piece + piece
         \\function whole_text = part + part + part + part
-        \\var a = 1 / 0
-        \\var b = @mod(1, 0)
+        \\var a = 1 / (1 - 1)
+        \\var b = @mod(1, 1 - 1)
         \\var c = @value(.Spice)
-        \\var d = 1 + true
+        \\var d = 1 + same(true)
         \\var e = deep(31)
         \\var f = deep(32)
         \\var g = forever(0)
