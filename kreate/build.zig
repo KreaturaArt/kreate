@@ -35,9 +35,11 @@ const Part = struct {
     imports: []const []const u8,
 
     /// Whether only the other parts and the command import it, not a package that depends on
-    /// kreate.
-    fn is_internal(part: Part) bool {
-        for ([_][]const u8{ "core", "lsp_server", "cli" }) |name| {
+    /// kreate. The language server is for one that asked for it (`-Dlsp`), as an editor's plugin
+    /// that has the server in its own process does (fizzy-kreate).
+    fn is_internal(part: Part, serves_editors: bool) bool {
+        if (std.mem.eql(u8, part.name, "lsp_server")) return !serves_editors;
+        for ([_][]const u8{ "core", "cli" }) |name| {
             if (std.mem.eql(u8, part.name, name)) return true;
         }
         return false;
@@ -88,11 +90,11 @@ pub fn build(b: *std.Build) void {
         "Read XLIFF files in 'kreate import', with xmlread (default: in kreate's own build)",
     ) orelse b.isRoot();
     // The same holds for the language server, with lsp-kit and Ziggy: an editor runs a `kreate`
-    // of its own.
+    // of its own, or a plugin of it asks for the module `lsp_server`.
     const serves_editors = b.option(
         bool,
         "lsp",
-        "Build the language server, 'kreate lsp' (default: in kreate's own build)",
+        "Build the language server, for 'kreate lsp' and as a module (default: in kreate's build)",
     ) orelse b.isRoot();
     // Null while a lazy dependency is being fetched: the build runs again once it is.
     const external = external_modules(b, target, reads_xliff, serves_editors) orelse return;
@@ -104,7 +106,7 @@ pub fn build(b: *std.Build) void {
     for (parts, 0..) |part, index| {
         // Without a target of its own, each takes the one of the program that imports it: a
         // core built for another machine shares this package with the command run here.
-        const module = if (part.is_internal())
+        const module = if (part.is_internal(serves_editors))
             b.createModule(.{ .root_source_file = b.path(part.root) })
         else
             b.addModule(part.name, .{ .root_source_file = b.path(part.root) });

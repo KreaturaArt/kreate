@@ -5,7 +5,8 @@
 //! answers to a writer, `Inbox` cuts messages out of the bytes that come in, and
 //! `Reserved` is the memory they take, all of it given at the start. The command (cli/lsp.zig)
 //! reads standard input and tells the time; a test does neither, and the program for WASI
-//! (lsp_wasi.zig) has no time to tell.
+//! (lsp_wasi.zig) has no time to tell. fizzy's plugin (fizzy-kreate) has it in the editor's own
+//! process.
 
 pub const Host = @import("host.zig").Host;
 pub const Inbox = @import("inbox.zig").Inbox;
@@ -13,6 +14,8 @@ pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
 pub const options = @import("options.zig");
 pub const limits = @import("limits.zig");
+pub const uri = @import("uri.zig");
+pub const TextStore = @import("text_store.zig").TextStore;
 
 test {
     _ = @import("budget.zig");
