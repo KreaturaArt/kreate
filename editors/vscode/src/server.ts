@@ -1,5 +1,5 @@
-// kreate's language server as WebAssembly, in the host of `ms-vscode.wasm-wasi-core`: its
-// streams, and the quiet time that it can't keep itself (design/spec.md §11.5.10).
+// kreate's language server as WebAssembly, in the host of `ms-vscode.wasm-wasi-core`
+// (design/spec.md §11.5.10).
 
 import { type ProcessOptions, type Readable, Wasm, type Writable } from "@vscode/wasm-wasi/v1";
 import { type ExtensionContext, type LogOutputChannel, Uri, workspace } from "vscode";
@@ -14,18 +14,8 @@ import {
 } from "vscode-languageclient";
 import type { Mount } from "./folders";
 
-/** How long no change may come before the server links the story, as in its own limits. */
-const quietMilliseconds = 150;
 /** How long a server that was told to stop may take. */
 const stopMilliseconds = 2000;
-/** The messages after which that time starts anew. */
-const changes = new Set([
-  "textDocument/didOpen",
-  "textDocument/didChange",
-  "textDocument/didClose",
-  "workspace/didChangeWatchedFiles",
-]);
-
 let module: Promise<WebAssembly.Module> | undefined;
 
 /** The server's program, compiled once. */
@@ -55,18 +45,14 @@ export async function startServer(
   const process = await host.createProcess("kreate", await load(context), options);
   const { stdin, stdout, stderr } = process;
   if (!stdin || !stdout || !stderr) throw new Error("the server has no streams");
-  const decoder = new TextDecoder();
-  stderr.onData((bytes) => {
-    const text = decoder.decode(bytes, { stream: true }).trimEnd();
-    if (text !== "") log.info(text);
-  });
+  stderr.onData(linesTo((line) => log.info(line)));
   const input = new Input(stdout);
   const terminate = () => {
     process.terminate().catch((failure) => log.error(`the server doesn't stop: ${failure}`));
   };
   let isRunning = true;
   let grace: ReturnType<typeof setTimeout> | undefined;
-  const writer = new QuietWriter(new Output(stdin), () => {
+  const writer = new Writer(new Output(stdin), () => {
     // Its last message is the one to stop.
     if (isRunning) grace = setTimeout(terminate, stopMilliseconds);
   });
@@ -85,32 +71,26 @@ export async function startServer(
   return { reader: new ReadableStreamMessageReader(input), writer };
 }
 
-/** Writes the client's messages, and says when none of a change came for a while. */
-class QuietWriter extends WriteableStreamMessageWriter {
-  private timer: ReturnType<typeof setTimeout> | undefined;
+/** Takes text in pieces and gives its lines to `take`. */
+function linesTo(take: (line: string) => void): (bytes: Uint8Array) => void {
+  const decoder = new TextDecoder();
+  let rest = "";
+  return (bytes) => {
+    const lines = (rest + decoder.decode(bytes, { stream: true })).split("\n");
+    rest = lines.pop() ?? "";
+    for (const line of lines) take(line);
+  };
+}
 
+/** A writer that says when it is no longer needed. */
+class Writer extends WriteableStreamMessageWriter {
   constructor(output: RAL.WritableStream, private readonly onDispose: () => void) {
     super(output);
   }
 
-  override async write(message: Message): Promise<void> {
-    if (changes.has((message as { method?: string }).method ?? "")) this.wait();
-    return super.write(message);
-  }
-
   override dispose(): void {
-    clearTimeout(this.timer);
     super.dispose();
     this.onDispose();
-  }
-
-  private wait(): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      const quiet = { jsonrpc: "2.0", method: "kreate/quiet" };
-      // A server that is gone has said so elsewhere.
-      super.write(quiet).catch(() => {});
-    }, quietMilliseconds);
   }
 }
 

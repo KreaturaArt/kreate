@@ -12,6 +12,7 @@ import {
 import { type BaseLanguageClient, LanguageClient, type LanguageClientOptions } from
   "vscode-languageclient";
 import { fileForEditor, type Mount, mountsOf, pathForServer } from "./folders";
+import { Quiet } from "./quiet";
 import { startServer } from "./server";
 
 const languages = ["kreate", "ziggy", "ziggy_schema"];
@@ -26,6 +27,7 @@ export interface Api {
 }
 
 let client: BaseLanguageClient | undefined;
+let quiet: Quiet | undefined;
 /** The last start or stop, which the next one waits for. */
 let turn: Promise<void> = Promise.resolve();
 
@@ -37,7 +39,9 @@ export async function activateWith(
   const restart = () => {
     turn = turn.then(async () => {
       await stop();
-      client = makeClient(context, log, nativeClient);
+      quiet = new Quiet(languages);
+      client = makeClient(context, log, quiet, nativeClient);
+      quiet.watch(client);
       await client.start();
     }).catch((failure) => {
       log.error(`${failure}`);
@@ -66,6 +70,8 @@ export function deactivate(): Promise<void> {
 async function stop(): Promise<void> {
   const last = client;
   client = undefined;
+  quiet?.dispose();
+  quiet = undefined;
   // One that failed to start, or that ended, can't be stopped.
   await last?.stop().catch(() => {});
 }
@@ -73,17 +79,20 @@ async function stop(): Promise<void> {
 function makeClient(
   context: ExtensionContext,
   log: LogOutputChannel,
+  { middleware }: Quiet,
   nativeClient: NativeClient | undefined,
 ): BaseLanguageClient {
   const path = workspace.getConfiguration("kreate").get("server.path", "").trim();
   if (path !== "" && nativeClient) {
-    return nativeClient(path, { documentSelector: selectorOf(["file"]), outputChannel: log });
+    const documentSelector = selectorOf(["file"]);
+    return nativeClient(path, { documentSelector, middleware, outputChannel: log });
   }
   const folders = workspace.workspaceFolders ?? [];
   const mounts = mountsOf(folders);
   const schemes = new Set(["file", ...folders.map(({ uri }) => uri.scheme)]);
   return new LanguageClient("kreate", name, () => startServer(context, mounts, log), {
     documentSelector: selectorOf([...schemes]),
+    middleware,
     outputChannel: log,
     uriConverters: convertersOf(mounts),
   });

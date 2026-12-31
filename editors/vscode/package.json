@@ -27,7 +27,7 @@
     "ziggy"
   ],
   "engines": {
-    "vscode": "^1.95.0"
+    "vscode": "^1.99.0"
   },
   "main": "./out/desktop.js",
   "browser": "./out/browser.js",
@@ -122,13 +122,12 @@
         "kreate.trace.server": {
           "type": "string",
           "enum": [
-            "off",
             "messages",
             "verbose"
           ],
-          "default": "off",
+          "default": "messages",
           "scope": "window",
-          "description": "Writes the messages between VS Code and the language server to the output channel."
+          "description": "How much the output channel shows of the messages between VS Code and the language server, once its log level is Trace."
         }
       }
     },
@@ -154,6 +153,7 @@
     "check": "tsc --project .",
     "bundle": "node scripts/bundle.mjs",
     "test": "node --test",
+    "test:editor": "node in_editor/run.mjs",
     "package": "vsce package --no-dependencies --out kreate.vsix"
   },
   "devDependencies": {

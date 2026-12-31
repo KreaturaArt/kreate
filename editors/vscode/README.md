@@ -32,7 +32,7 @@ A folder that you add or remove restarts the server, which takes a moment.
 | Setting | What it is for |
 |---|---|
 | `kreate.server.path` | A `kreate` command to run as the language server in place of the built-in one. Use it for a story that is too large: the built-in server has 512 MiB for a story, and says so when that isn't enough. |
-| `kreate.trace.server` | Writes the messages between VS Code and the server to the output channel **kreate**. |
+| `kreate.trace.server` | How much the output channel **kreate** shows of the messages between VS Code and the server, once its log level is Trace (**Developer: Set Log Level**). |
 
 Formatting when you save is on for these files. To turn it off, for example for scripts:
 
