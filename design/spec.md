@@ -661,7 +661,9 @@ an item reads its own entry (rule 2).
 
    A replacement may bring its own catalogs, one per language (`set_data(path, bytes, catalogs)`,
    §11.1.9), made by `kreate lines --mod DIR` (§10.2.8); without one, a marked field whose
-   replacement text differs from the shipped one prints untranslated. Catalogs of a replacement
+   replacement text differs from the shipped one at its path prints untranslated. A text that is
+   the same there keeps its translation, so a balance patch, which changes numbers, changes nothing
+   of what is translated; a plural is the same with all its forms. Catalogs of a replacement
    aren't built yet (§20.58).
 10. **Editors.** kreate's language server (§11.5) serves `.ziggy` and `.ziggy-schema` files as
     well as `.krt` files. It reports the errors of rules 3 and 11 as they are typed, and completes,
@@ -2216,8 +2218,8 @@ A story goes the same way in every language, with the same state after each step
    the text where it prints. A text joined with `+` writes its numbers and items as the source
    language does, printed or held.
 4. A menu that waits is offered anew with its titles in the new language, as after `set_data`
-   (§8.8.7). A replaced data file (§3.6.9) prints its own text. A save holds no language, and a
-   load leaves the story's.
+   (§8.8.7). A replaced data file (§3.6.9) prints its own text where
+   that isn't the shipped one. A save holds no language, and a load leaves the story's.
 
 ### 10.6 Voice takes
 

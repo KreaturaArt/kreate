@@ -295,8 +295,8 @@ try texts.render(.cards, .stoat, .rules, slots, &rendered);
 - A slot that the core leaves null is an error only when the text prints it (`error.SlotNull`, with
   the slot's name in `rendered.slot`).
 - `rendered.spans()` has the emphasis and styles, `rendered.text()` a `\n` at each line break.
-- A replacement of the data (`set_data`) changes numbers and never a template: its translations
-  hang on its text.
+- A replacement of the data (`set_data`) keeps the translation of each text that it leaves as it
+  was. It never changes a template: its translations hang on its text.
 - After a reload make the texts again, as they read the story they were made from.
 
 [kreate/test/card_texts.zig](../kreate/test/card_texts.zig) and

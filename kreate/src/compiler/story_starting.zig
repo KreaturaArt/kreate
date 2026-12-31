@@ -23,6 +23,7 @@ const kreate_data = @import("kreate_data");
 const runtime = @import("runtime");
 const memory_carver = @import("memory_carver.zig");
 const pack_image = @import("pack_image.zig");
+const replaced_texts = @import("replaced_texts.zig");
 const story_tree = @import("story_tree.zig");
 const story_linked = @import("story_linked.zig");
 const story_node_paths = @import("story_node_paths.zig");
@@ -479,13 +480,17 @@ pub const Env = struct {
     }
 
     /// The translation of the marked data at `node`, for a line that is printed, or null. A
-    /// replacement prints its own text (§3.6.9): the pack knows the shipped document. A file
-    /// that the language has of its own holds none.
+    /// replacement's text has the shipped one's only while it is the same (§3.6.9): the pack
+    /// knows the shipped document. A file that the language has of its own holds none.
     fn data_translation(env: *const Env, data_file: u32, node: u32) ?*const pack_image.DataText {
         if (!env.is_printing) return null;
-        const shipped = env.source.documents.reads[data_file].?.document.nodes;
-        if (env.read_of(data_file).document.nodes.ptr != shipped.ptr) return null;
-        return env.pack.?.data_text(data_file, node);
+        const shipped = &env.source.documents.reads[data_file].?;
+        const read = env.read_of(data_file);
+        const place = if (read.document.nodes.ptr == shipped.document.nodes.ptr)
+            node
+        else
+            replaced_texts.find_shipped(read, node, shipped) orelse return null;
+        return env.pack.?.data_text(data_file, place);
     }
 
     /// The function of the record `function`.

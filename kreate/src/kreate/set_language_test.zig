@@ -383,7 +383,7 @@ fn read_text(story: *const Story, path: []const u8, number: ?i32, heap: *Heap) !
     return heap.text_bytes(value.?.text);
 }
 
-test "§11.1.9: the host reads marked data in the story's language, a replacement's as it is" {
+test "§11.1.9: the host reads marked data in the story's language, a replacement's too" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -403,9 +403,21 @@ test "§11.1.9: the host reads marked data in the story's language, a replacemen
 
     const memory = try arena.alignedAlloc(u8, alignment, @intCast(Story.data_memory_bytes(4096)));
     var diagnostic: kreate_data.Diagnostic = .{};
-    _ = try story.set_data("wares", wares, memory, &diagnostic, &.{});
-    try testing.expectEqualStrings("Spice", try read_text(story, "wares.sign", null, &heap));
-    try testing.expectEqualStrings("handbells", try read_text(story, bell, 2, &heap));
+    // The texts that a patch leaves as they were keep their translations.
+    const patched =
+        \\.list = {
+        \\    "bell": .{ .name = "bell", .counted = ["handbell", "bells"], .weight = 0.7 },
+        \\    "lamp": .{ .name = "lantern", .counted = ["oil lamp", "oil lamps"], .weight = 2 },
+        \\},
+        \\.sign = "Spice",
+        \\
+    ;
+    _ = try story.set_data("wares", patched, memory, &diagnostic, &.{});
+    try testing.expectEqualStrings("Gewürz", try read_text(story, "wares.sign", null, &heap));
+    try testing.expectEqualStrings("bells", try read_text(story, bell, 2, &heap));
+    const names = "wares.list.lamp.name";
+    try testing.expectEqualStrings("lantern", try read_text(story, names, null, &heap));
+    try testing.expectEqualStrings("oil lamps", try read_text(story, lamp, 2, &heap));
     _ = try story.clear_data("wares", &.{});
     try testing.expectEqualStrings("Gewürz", try read_text(story, "wares.sign", null, &heap));
     try story.set_language(null);

@@ -215,8 +215,8 @@ pub const Texts = struct {
         };
     }
 
-    /// The translation of the marked text at `at`, or null. A replacement keeps a template's
-    /// text (§3.6.9), so its translation too; its other texts are its own.
+    /// The translation of the marked text at `at`, or null. A replacement's text has the
+    /// shipped one's only while it is the same (§3.6.9), as a template is.
     fn translation_of(texts: *const Texts, at: At) ?*const DataText {
         const pack = texts.pack_now() orelse return null;
         const read = texts.read_of(at.data_file);
@@ -224,9 +224,8 @@ pub const Texts = struct {
         if (read.document.nodes.ptr == shipped.document.nodes.ptr) {
             return pack.data_text(at.data_file, at.node);
         }
-        if (texts.slots_of(at) == null) return null;
-        const find_place = compiler.story_node_paths.find_place;
-        const node = find_place(&read.document, at.node, shipped) orelse return null;
+        const node = compiler.replaced_texts.find_shipped(read, at.node, shipped) orelse
+            return null;
         return pack.data_text(at.data_file, node);
     }
 

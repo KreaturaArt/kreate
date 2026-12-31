@@ -192,9 +192,10 @@ test "a story's texts follow its language, and get another without it" {
     try testing.expectEqual(null, story.language());
     try testing.expectEqual(before, try story.state_hash());
 
-    // A replaced file keeps each template and its translation; its other texts are its own.
+    // A replaced file keeps each template and its translation, and that of each other text
+    // that stays the same.
     const document = "{ \"owl\": .{ " ++ owl_rules ++
-        ", .name = \"Uhu\", .plural = [\"uhu\", \"uhus\"] }, " ++
+        ", .name = \"Uhu\", .plural = [\"owl\", \"\\u{6f}wls\"] }, " ++
         "\"fox\": .{ .name = \"Fox\", .plural = [\"fox\", \"foxes\"], " ++ fox_rules ++ " }, " ++
         "\"hen\": .{ .name = \"Hen\", .plural = [\"hen\", \"hens\"], " ++ hen_rules ++ " } }";
     const size = Story.data_memory_bytes(document.len);
@@ -202,7 +203,7 @@ test "a story's texts follow its language, and get another without it" {
     var diagnostic: kreate_data.Diagnostic = .{};
     _ = try story.set_data("cards", document, memory, &diagnostic, &.{});
     try testing.expectEqualStrings(
-        "2 zu 1,5.\nBringt Uhu: 2 uhus.\nPeck Uhu.\n",
+        "2 zu 1,5.\nBringt Uhu: 2 Eulen.\nPeck Uhu.\n",
         try rules_of(arena, &texts, owl),
     );
 }

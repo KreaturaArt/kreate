@@ -78,6 +78,7 @@ pub const catalog_plural = @import("catalog_plural.zig");
 pub const catalog_xliff = @import("catalog_xliff.zig");
 pub const item_flow = @import("item_flow.zig");
 pub const printed_items = @import("printed_items.zig");
+pub const replaced_texts = @import("replaced_texts.zig");
 pub const data_printers = @import("data_printers.zig");
 pub const story_preview = @import("story_preview.zig");
 /// The sample stories, and a story with its catalog, for the tests of the modules that build
