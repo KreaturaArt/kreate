@@ -43,10 +43,12 @@ pub const ziggy_bytes_max: u32 = 64 * 1024 * 1024;
 /// What is kept of the diagnostics it has for a file.
 pub const ziggy_list_bytes_max: u32 = 16 * 1024;
 
+/// Whether all memory is what 32 bits address, as in WebAssembly.
+const is_small = @sizeOf(usize) == 4;
 /// A story's share of the memory, unless `--story-memory` says otherwise, and what it may say.
-pub const story_mebibytes_default: u32 = 1024;
+pub const story_mebibytes_default: u32 = if (is_small) 512 else 1024;
 pub const story_mebibytes_min: u32 = 16;
-pub const story_mebibytes_max: u32 = 1024 * 1024;
+pub const story_mebibytes_max: u32 = if (is_small) 768 else 1024 * 1024;
 
 comptime {
     assert(message_bytes_max > 2 * file_bytes_max);

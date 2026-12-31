@@ -18,7 +18,7 @@ const usage = "usage: kreate lsp [--story-memory MIB]\n";
 
 /// Serves the editor at the process's standard input until it exits.
 pub fn serve_editor(context: *const Context, arguments: []const []const u8) Status {
-    const story_mebibytes = read_options(arguments) orelse {
+    const story_mebibytes = lsp_server.options.story_mebibytes(arguments) orelse {
         context.err.print("{s}MIB is from {d} to {d}, {d} by default\n", .{
             usage,
             limits.story_mebibytes_min,
@@ -28,17 +28,6 @@ pub fn serve_editor(context: *const Context, arguments: []const []const u8) Stat
         return .usage;
     };
     return serve(context, std.Io.File.stdin(), story_mebibytes);
-}
-
-/// The memory of a story, in MiB; null for a command line that isn't `lsp`'s.
-fn read_options(arguments: []const []const u8) ?u32 {
-    if (arguments.len == 0) return limits.story_mebibytes_default;
-    if (arguments.len != 2) return null;
-    if (!std.mem.eql(u8, arguments[0], "--story-memory")) return null;
-    const mebibytes = std.fmt.parseUnsigned(u32, arguments[1], 10) catch return null;
-    if (mebibytes < limits.story_mebibytes_min) return null;
-    if (mebibytes > limits.story_mebibytes_max) return null;
-    return mebibytes;
 }
 
 /// Serves the editor that writes to `input`, and reads `context.out`.

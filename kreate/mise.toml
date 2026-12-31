@@ -1,5 +1,7 @@
 [tools]
 zig = "0.17.1"
+# Runs the language server built for WASI, for `zig build wasm-test`.
+wasmtime = "52.0.1"
 
 [tasks.build]
 description = "Build the kreate command"

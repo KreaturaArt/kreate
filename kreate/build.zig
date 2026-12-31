@@ -112,11 +112,10 @@ pub fn build(b: *std.Build) void {
         add_external_imports(part, module, &external);
         modules[index] = module;
         const earlier = modules[0..index];
-        const filters = test_filters;
         // It is only compiled with lsp-kit, and without it the command leaves it out.
         if (external.lsp == null and std.mem.eql(u8, part.name, "lsp_server")) continue;
-        test_step.dependOn(add_test(b, part, earlier, &external, target, optimize, filters));
-        test_safe_step.dependOn(add_test(b, part, earlier, &external, target, .safe, filters));
+        test_step.dependOn(add_test(b, part, earlier, &external, target, optimize, test_filters));
+        test_safe_step.dependOn(add_test(b, part, earlier, &external, target, .safe, test_filters));
     }
 
     const exe = b.addExecutable(.{
@@ -139,6 +138,7 @@ pub fn build(b: *std.Build) void {
     for (tests, [_]std.builtin.OptimizeMode{ optimize, .safe }) |step, mode| {
         step.dependOn(add_bindings_test(b, exe, &modules, target, mode, test_filters));
     }
+    add_wasm_steps(b, &modules, &external, target, test_filters);
     add_checks(b, exe, &tests, modules[part_index("compiler")], target, optimize, test_filters);
 }
 
@@ -442,6 +442,77 @@ fn add_oracle(
     const tests = b.addTest(.{ .name = "oracle", .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);
     // The oracle reads ../samples, ../design/spec.md and tree-sitter-kreate's test corpus.
+    run.setCwd(b.path("."));
+    run.has_side_effects = true;
+    return &run.step;
+}
+
+fn add_wasm_steps(
+    b: *std.Build,
+    modules: *const [parts.len]*std.Build.Module,
+    external: *const External,
+    target: std.Build.ResolvedTarget,
+    filters: []const []const u8,
+) void {
+    const wasm = b.step("wasm", "Build the language server for WASI");
+    const wasm_test = b.step("wasm-test", "Play the server's transcripts to it in wasmtime");
+    const server = add_wasm_server(b, .safe) orelse return;
+    wasm.dependOn(&b.addInstallArtifact(server, .{}).step);
+    wasm_test.dependOn(add_wasm_test(b, server, modules, external, target, filters));
+}
+
+/// The language server as WebAssembly for WASI (spec §11.5.10), of modules of its own, as
+/// lsp-kit's is made for a target. Null while a lazy dependency is being fetched.
+fn add_wasm_server(b: *std.Build, optimize: std.builtin.OptimizeMode) ?*std.Build.Step.Compile {
+    const target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .wasi });
+    const external = external_modules(b, target, false, true) orelse return null;
+    var modules: [parts.len]*std.Build.Module = undefined;
+    const count = part_index("lsp_server") + 1;
+    for (parts[0..count], modules[0..count]) |part, *module| {
+        module.* = b.createModule(.{ .root_source_file = b.path(part.root) });
+        for (part.imports) |name| module.*.addImport(name, modules[part_index(name)]);
+        add_external_imports(part, module.*, &external);
+    }
+    return b.addExecutable(.{
+        .name = "kreate",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/lsp_wasi.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "lsp_server", .module = modules[count - 1] }},
+        }),
+    });
+}
+
+/// The transcripts of test/lsp, played to `server` in the `wasmtime` on the PATH.
+fn add_wasm_test(
+    b: *std.Build,
+    server: *std.Build.Step.Compile,
+    modules: *const [parts.len]*std.Build.Module,
+    external: *const External,
+    target: std.Build.ResolvedTarget,
+    filters: []const []const u8,
+) *std.Build.Step {
+    const wasmtime = b.findProgramLazy(.{ .names = &.{"wasmtime"} });
+    // Compiled once, not at each start.
+    const compile = b.addRunFile(wasmtime);
+    compile.addArg("compile");
+    compile.addArtifactArg(server);
+    compile.addArg("-o");
+    const programs = b.addOptions();
+    programs.addOptionPath("wasmtime", wasmtime);
+    programs.addOptionPath("server", compile.addOutputFileArg("kreate.cwasm"));
+    const module = b.createModule(.{
+        .root_source_file = b.path("src/lsp/wasi_test.zig"),
+        .target = target,
+        .optimize = .safe,
+    });
+    const part = parts[part_index("lsp_server")];
+    for (part.imports) |name| module.addImport(name, modules[part_index(name)]);
+    add_external_imports(part, module, external);
+    module.addOptions("programs", programs);
+    const tests = b.addTest(.{ .name = "wasi", .root_module = module, .filters = filters });
+    const run = b.addRunArtifact(tests);
     run.setCwd(b.path("."));
     run.has_side_effects = true;
     return &run.step;

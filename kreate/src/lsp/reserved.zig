@@ -3,6 +3,7 @@
 //! is in a debug build, so a page of it is used only once something is written there.
 
 const std = @import("std");
+const builtin = @import("builtin");
 const assert = std.debug.assert;
 const compiler = @import("compiler");
 const limits = @import("limits.zig");
@@ -11,6 +12,7 @@ const budget_module = @import("budget.zig");
 const Block = budget_module.Block;
 const Budget = budget_module.Budget;
 
+const is_wasm = builtin.cpu.arch.isWasm();
 const alignment = std.mem.Alignment.fromByteUnits(compiler.memory_carver.alignment_max);
 
 pub const Reserved = struct {
@@ -30,6 +32,8 @@ pub const Reserved = struct {
     }
 
     pub fn deinit(reserved: *Reserved) void {
+        // WebAssembly's memory only grows.
+        if (is_wasm) return;
         const pages = std.heap.page_allocator;
         for (reserved.stories ++ .{reserved.shared}) |block| {
             if (block.len > 0) pages.rawFree(block, alignment, @returnAddress());
@@ -44,9 +48,21 @@ pub const Reserved = struct {
     fn reserve(bytes: u64) error{OutOfMemory}!Block {
         assert(bytes > 0);
         const len = std.math.cast(usize, bytes) orelse return error.OutOfMemory;
+        if (is_wasm) return grow(len);
         const pages = std.heap.page_allocator;
         const memory = pages.rawAlloc(len, alignment, @returnAddress()) orelse
             return error.OutOfMemory;
         return @alignCast(memory[0..len]);
+    }
+
+    /// New memory of WebAssembly's, which zig's allocator would round up to a power of two.
+    fn grow(len: usize) error{OutOfMemory}!Block {
+        const page_bytes = std.wasm.page_size;
+        comptime assert(page_bytes % alignment.toByteUnits() == 0);
+        const page = @wasmMemoryGrow(0, std.math.divCeil(usize, len, page_bytes) catch unreachable);
+        if (page < 0) return error.OutOfMemory;
+        const memory: [*]align(alignment.toByteUnits()) u8 =
+            @ptrFromInt(@as(usize, @intCast(page)) * page_bytes);
+        return memory[0..len];
     }
 };

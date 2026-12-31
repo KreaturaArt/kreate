@@ -4,12 +4,14 @@
 //! It is the server without its process: `Server` takes one message at a time and writes its
 //! answers to a writer, `Inbox` cuts messages out of the bytes that come in, and
 //! `Reserved` is the memory they take, all of it given at the start. The command (cli/lsp.zig)
-//! reads standard input and tells the time; a test does neither.
+//! reads standard input and tells the time; a test does neither, and the program for WASI
+//! (lsp_wasi.zig) has no time to tell.
 
 pub const Host = @import("host.zig").Host;
 pub const Inbox = @import("inbox.zig").Inbox;
 pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
+pub const options = @import("options.zig");
 pub const limits = @import("limits.zig");
 
 test {

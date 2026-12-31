@@ -61,6 +61,19 @@ pub const Session = struct {
         session.log.deinit();
     }
 
+    /// The path under which the server sees `folder`.
+    pub fn open_folder(
+        session: *Session,
+        arena: std.mem.Allocator,
+        folder: std.Io.Dir,
+    ) ![]const u8 {
+        return folder.realPathFileAlloc(session.io, ".", arena);
+    }
+
+    pub fn server_here(session: *Session) ?*Server {
+        return &session.server;
+    }
+
     pub fn receive(session: *Session, json: []const u8) !void {
         session.quiet_ms = 0;
         try session.server.receive(json, session.now);
