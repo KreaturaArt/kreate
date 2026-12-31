@@ -2982,8 +2982,8 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
      refuses them, §11.4), extern routines and functions, which the host binds (strict Zig
      bindings refuse those it doesn't, §11.3.3), areas that can end by running out, paths to a
      `null` in the shipped data (reading it is a run-time error until the game replaces the file,
-     §13.3.7), and cues and asks whose titled options can all be greyed with no exit among them (they can trap the
-     player, §8.5.5).
+     §13.3.7), and cues and asks whose titled options can all be greyed with no exit among them
+     (they can trap the player, §8.5.5).
    - [Open] opens the place in the external editor of Godot's settings. Without one, Godot's file
      dock shows the file.
 3. **The inspector** shows, on a node in an actor's group, which character or prop it is and
