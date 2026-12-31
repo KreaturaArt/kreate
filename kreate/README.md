@@ -41,6 +41,8 @@ zig build lint          # TigerStyle checks (tools/lint.zig, adapted from inkz)
 zig build languages -- DIR # the languages' data anew from CLDR's packages (tools/languages.zig)
 zig build -Dxliff=false # a `kreate` that reads no XLIFF, as a game's build makes it
 zig build -Dlsp=false   # a `kreate` without the language server, likewise
+zig build wasm          # the language server for WASI, zig-out/bin/kreate.wasm (src/lsp_wasi.zig)
+zig build wasm-test     # the editor's transcripts played to it in wasmtime, which mise brings
 zig build package       # fetch, build and fork the repository as a game does (test/package)
 ```
 

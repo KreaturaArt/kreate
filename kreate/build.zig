@@ -138,8 +138,8 @@ pub fn build(b: *std.Build) void {
     for (tests, [_]std.builtin.OptimizeMode{ optimize, .safe }) |step, mode| {
         step.dependOn(add_bindings_test(b, exe, &modules, target, mode, test_filters));
     }
-    add_wasm_steps(b, &modules, &external, target, test_filters);
-    add_checks(b, exe, &tests, modules[part_index("compiler")], target, optimize, test_filters);
+    const ci = add_checks(b, exe, &tests, &modules, target, optimize, test_filters);
+    add_wasm_steps(b, ci, &modules, &external, target, test_filters);
 }
 
 /// A story for `addStory`.
@@ -335,16 +335,16 @@ fn add_package_check(b: *std.Build) *std.Build.Step {
 }
 
 /// The steps `ci` runs besides the build and the tests: formatting, lint, the package
-/// check and the oracle. `exe` is the `kreate` command.
+/// check and the oracle. `exe` is the `kreate` command. Gives the step `ci`.
 fn add_checks(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
     test_steps: []const *std.Build.Step,
-    compiler: *std.Build.Module,
+    modules: *const [parts.len]*std.Build.Module,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     test_filters: []const []const u8,
-) void {
+) *std.Build.Step {
     const lint = b.addRunArtifact(b.addExecutable(.{
         .name = "lint",
         .root_module = b.createModule(.{
@@ -385,6 +385,7 @@ fn add_checks(
         .dependOn(&languages.step);
 
     const oracle = b.step("oracle", "Check the parser against tree-sitter-kreate's");
+    const compiler = modules[part_index("compiler")];
     if (add_oracle(b, compiler, target, optimize, test_filters)) |oracle_run| {
         oracle.dependOn(oracle_run);
     }
@@ -403,6 +404,7 @@ fn add_checks(
     for (test_steps) |test_step| ci.dependOn(test_step);
     ci.dependOn(oracle);
     ci.dependOn(package);
+    return ci;
 }
 
 /// Checks that the samples are in the layout of `kreate fmt`. The tests' own stories aren't:
@@ -447,8 +449,12 @@ fn add_oracle(
     return &run.step;
 }
 
+/// More than the server for WASI is, which an editor loads at its start.
+const wasm_bytes_max = 12 * 1024 * 1024;
+
 fn add_wasm_steps(
     b: *std.Build,
+    ci: *std.Build.Step,
     modules: *const [parts.len]*std.Build.Module,
     external: *const External,
     target: std.Build.ResolvedTarget,
@@ -458,6 +464,11 @@ fn add_wasm_steps(
     const wasm_test = b.step("wasm-test", "Play the server's transcripts to it in wasmtime");
     const server = add_wasm_server(b, .safe) orelse return;
     wasm.dependOn(&b.addInstallArtifact(server, .{}).step);
+    const size = b.addCheckFile(server.getEmittedBin(), .{ .max_bytes = wasm_bytes_max });
+    size.setName("size of kreate.wasm");
+    wasm.dependOn(&size.step);
+    // The transcripts have a job of their own (kreate.yml), as they need wasmtime.
+    ci.dependOn(&size.step);
     wasm_test.dependOn(add_wasm_test(b, server, modules, external, target, filters));
 }
 
