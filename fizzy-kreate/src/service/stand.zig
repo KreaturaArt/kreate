@@ -15,7 +15,7 @@ const orders_max: u32 = 16;
 
 const Sent = struct {
     play: Play,
-    words: [boundary.words_bytes_max]u8,
+    words: [boundary.opening_bytes_max]u8,
 
     fn set(sent: *Sent, play: *const Play) void {
         const words = play.words.slice();
@@ -56,7 +56,7 @@ pub const Stand = struct {
 
     /// Leaves an order. One too many is lost, and so is one whose words are too long.
     pub fn send(stand: *Stand, play: *const Play) void {
-        if (play.words.len > boundary.words_bytes_max) return;
+        if (play.words.len > play.order.words_max()) return;
         stand.lock.lockUncancelable(stand.io);
         defer stand.lock.unlock(stand.io);
         if (stand.count == orders_max) return;

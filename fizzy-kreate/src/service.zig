@@ -263,6 +263,7 @@ test {
     _ = @import("service/facts_test.zig");
     _ = @import("service/watches_test.zig");
     _ = @import("service/story_tests_test.zig");
+    _ = @import("service/test_script.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
     _ = @import("service/service_test.zig");

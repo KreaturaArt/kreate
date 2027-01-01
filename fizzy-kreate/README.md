@@ -57,6 +57,9 @@ too.
   line. A pale result is from before something changed. *Always* runs them after each change. A test
   itself is read from the disk, so save it first. Once all have run, the cues and options that none
   of them reaches stand below, and the *Outline* marks them with a crossed-out eye.
+- **Play to Here**, in the right-click menu of a test, does what the test does up to the caret's
+  line, and you go on from there. It doesn't look at what the test expects. A test has the played
+  story beside it, as a script has.
 - The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
   story waits for. An extern function gives its fallback, or what you set: one without inputs stands
   among the *Variables*, and the command *Play: Do a Command…* sets any, with
@@ -78,6 +81,7 @@ They are in fizzy's command palette:
 | `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
 | `kreate.playHere`, `kreate.showEvents` | the area or the event at the caret, and the list of events |
 | `kreate.showVariables` | the list of what the story holds |
+| `kreate.playToHere` | does what a story test does up to the caret's line |
 | `kreate.saveTest` | writes the session to `tests/NAME.krtest` |
 | `kreate.showTests`, `kreate.runTests` | the list of the story's tests, and runs them all |
 | `kreate.playPick` | picks the option with a number |

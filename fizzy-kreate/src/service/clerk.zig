@@ -5,6 +5,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const kreate = @import("kreate");
 const lsp_server = @import("lsp_server");
 const boundary = @import("../boundary.zig");
 const Board = @import("board.zig").Board;
@@ -15,6 +16,7 @@ const errands = @import("errands.zig");
 const outbox_module = @import("outbox.zig");
 const Player = @import("player.zig").Player;
 const Stand = @import("stand.zig").Stand;
+const test_script = @import("test_script.zig");
 const Tester = @import("tester.zig").Tester;
 const wire = @import("wire.zig");
 
@@ -28,6 +30,8 @@ const Server = lsp_server.Server;
 const Timestamp = std.Io.Timestamp;
 const Writer = std.Io.Writer;
 const limits = lsp_server.limits;
+/// A script is no longer than a story test.
+const file_bytes_max = kreate.krtest_read.source_bytes_max;
 
 /// Reading an answer of the server's: the longest is a file laid out, with its JSON.
 const answer_arena_bytes = 16 * 1024 * 1024;
@@ -160,9 +164,11 @@ pub const Clerk = struct {
     /// there is.
     fn take_errand(clerk: *Clerk, now: Timestamp) Turn {
         if (clerk.stand.take()) |play| {
-            if (play.order.is_of_tests()) clerk.tester.obey(play) else {
-                clerk.player.take_order(clerk, play);
-            }
+            if (play.order.is_of_tests()) {
+                clerk.tester.obey(play);
+            } else if (play.order == .open and test_script.is_test(play.words.slice())) {
+                clerk.open_by_test(play, now);
+            } else clerk.player.take_order(clerk, play);
             clerk.host.wake();
             return .worked;
         }
@@ -187,6 +193,30 @@ pub const Clerk = struct {
         }
         if (clerk.test_story()) return .worked;
         return .{ .idle = clerk.server.wait(now) };
+    }
+
+    /// Has the player play the story of a story test, by one of its scripts. The server knows a
+    /// story by an open file, and keeps it when that is closed: the script is open for that long,
+    /// unless the writer has it open.
+    fn open_by_test(clerk: *Clerk, play: *const boundary.Play, now: Timestamp) void {
+        assert(play.order == .open);
+        if (!clerk.open_server(now)) return;
+        var buffer: test_script.Buffer = undefined;
+        const path = test_script.find(clerk.io, play.words.slice(), &buffer) orelse
+            return clerk.player.take_order(clerk, play);
+        const script: boundary.Play = .{ .order = .open, .words = .of(path) };
+        const uri = clerk.uri_of(path) orelse return;
+        if (clerk.server.documents.find(uri) != null) {
+            return clerk.player.take_order(clerk, &script);
+        }
+        const gpa = std.heap.smp_allocator;
+        const limit: std.Io.Limit = .limited(file_bytes_max);
+        const text = std.Io.Dir.cwd().readFileAlloc(clerk.io, path, gpa, limit) catch
+            return clerk.player.take_order(clerk, play);
+        defer gpa.free(text);
+        clerk.send_text(&.{ .path = path, .text = text, .is_first = true }, now);
+        clerk.player.take_order(clerk, &script);
+        clerk.close_file(path, now);
     }
 
     /// Runs one of the story's tests, if one is to run; whether there was something to do.

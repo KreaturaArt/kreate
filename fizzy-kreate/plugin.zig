@@ -96,6 +96,7 @@ test {
     _ = @import("src/player.zig");
     _ = @import("src/story_events.zig");
     _ = @import("src/story_tests.zig");
+    _ = @import("src/test_opening.zig");
     _ = @import("src/variables.zig");
     _ = @import("src/jumps.zig");
 }

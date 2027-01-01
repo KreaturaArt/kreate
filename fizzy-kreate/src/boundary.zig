@@ -189,7 +189,7 @@ pub const Found = extern struct {
 /// What the player is told.
 pub const Order = enum(u8) {
     /// Plays the story of the open file at the path in the words, from its start, unless it
-    /// plays that one already.
+    /// plays that one already. A story test's story needs no open file.
     open,
     /// Begins anew, where the session began.
     restart,
@@ -204,6 +204,9 @@ pub const Order = enum(u8) {
     /// Begins anew with what stands in the file at the path in the words, at the line `number`,
     /// from 0: an answer line's event, or an area.
     begin_at,
+    /// Begins anew with the commands of a story test in the words, a line each, as far as they can
+    /// be done. The seed and the language that it begins with are the session's.
+    begin_test,
     /// Plays the session again in the language whose code is the words.
     speak,
     /// Plays the session again with `number` as its seed.
@@ -221,6 +224,11 @@ pub const Order = enum(u8) {
     /// Whether it is about the story's tests, and not what plays.
     pub fn is_of_tests(order: Order) bool {
         return order == .run_tests or order == .run_tests_always;
+    }
+
+    /// How long its words may be.
+    pub fn words_max(order: Order) u32 {
+        return if (order == .begin_test) opening_bytes_max else words_bytes_max;
     }
 };
 
@@ -484,6 +492,8 @@ pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
 
 /// Of an order.
 pub const words_bytes_max: u32 = 4096;
+/// The commands of a story test that begin a session, at most.
+pub const opening_bytes_max: u32 = 64 * 1024;
 /// The expressions of a story that are watched at once.
 pub const watches_max: u32 = 64;
 

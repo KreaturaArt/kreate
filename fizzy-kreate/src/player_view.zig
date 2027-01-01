@@ -58,7 +58,7 @@ const Landmarks = struct {
 };
 
 pub fn supports_preview(_: *anyopaque, extension: []const u8) bool {
-    return is_script(extension);
+    return is_script(extension) or language.is_story_test(extension);
 }
 
 pub fn is_script(extension: []const u8) bool {
@@ -80,9 +80,11 @@ pub fn draw_pane(
         .expand = .both,
     });
     defer box.deinit();
-    if (!language.tell(extension, path, text)) {
-        return list_view.note("Save the script, and it plays here.");
-    }
+    const is_told = if (language.is_story_test(extension))
+        language.start() and language.can_play(path)
+    else
+        language.tell(extension, path, text);
+    if (!is_told) return list_view.note("Save the file, and its story plays here.");
     if (is_active(path)) player.follow(path);
     const scene = player.current();
     if (!player.plays(path)) {

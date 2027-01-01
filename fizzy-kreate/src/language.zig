@@ -60,9 +60,24 @@ pub fn serves(path: []const u8) bool {
     return std.fs.path.isAbsolute(path) and is_served(std.fs.path.extension(path));
 }
 
+/// Whether the file at `path` is of a story that can be played: one of its own, or a story test.
+pub fn can_play(path: []const u8) bool {
+    return is_running() and std.fs.path.isAbsolute(path) and
+        (serves(path) or is_story_test(std.fs.path.extension(path)));
+}
+
+pub fn is_story_test(extension: []const u8) bool {
+    return std.ascii.eqlIgnoreCase(extension, ".krtest");
+}
+
 /// Whether the service can be asked about the file at `path`, which has to be one on the disk.
 fn is_asked(extension: []const u8, path: []const u8) bool {
     if (!is_served(extension) or !std.fs.path.isAbsolute(path)) return false;
+    return start();
+}
+
+/// Starts the service unless it runs; whether it does.
+pub fn start() bool {
     if (service == .off) {
         service = if (calls.kreate_service_start(&service_host)) .running else .failed;
         if (service == .failed) log(.of("the system doesn't give kreate its memory"));

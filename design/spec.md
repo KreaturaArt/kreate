@@ -2989,7 +2989,9 @@ scene; what both have carries the same names.
    that one. While the story has errors none runs. The tests of a story of one file are those whose
    names begin with the script's. Once all ran, what they leave out (§11.2.6) is listed with its
    places and marked in the outline, until something changes: then the list is old, and the outline
-   has no marks. *Save as Test* writes the player's session, as `save-test` does,
+   has no marks. In a test, *Play to Here* begins a session with its commands up to the line of the
+   cursor, as far as they can be done, and checks nothing; the seed and the language that the test
+   begins with are the session's. *Save as Test* writes the player's session, as `save-test` does,
    and never over a test that is there.
 8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for

@@ -278,3 +278,75 @@ test "what no test reaches, once all ran" {
     try change_script(&play, "play a game of cards", "play a game of dice");
     try testing.expectEqualStrings("~" ++ known, try missed_of(&play));
 }
+
+const test_opening = @import("../test_opening.zig");
+
+/// Plays the test at `path` of the copied story up to the first line with `mark` in it.
+fn play_to(play: *Stall, path: []const u8, mark: []const u8) !void {
+    const arena = play.bench.arena.allocator();
+    const text = try read(play, path);
+    const end = std.mem.indexOf(u8, text, mark) orelse return error.NoSuchLine;
+    var opening: std.Io.Writer.Allocating = .init(arena);
+    const line: u32 = @intCast(std.mem.countScalar(u8, text[0..end], '\n'));
+    try test_opening.write(text, line, &opening.writer);
+    const whole = try play.temporary.dir.realPathFileAlloc(testing.io, path, arena);
+    play.bench.service.stand.send(&.{ .order = .open, .words = .of(whole) });
+    play.bench.service.stand.send(&.{ .order = .begin_test, .words = .of(opening.written()) });
+    try play.bench.rest();
+    try play.look();
+}
+
+/// The rows that say what was done, a line each.
+fn done(play: *Stall) ![]const u8 {
+    var text: std.Io.Writer.Allocating = .init(play.bench.arena.allocator());
+    for (play.scene.rows.slice()) |*row| switch (row.kind) {
+        .turn, .pick, .setting, .remark => {
+            try text.writer.print("{t} {s}\n", .{ row.kind, row.text.slice() });
+        },
+        else => {},
+    };
+    return text.written();
+}
+
+test "a story test is played to a line" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    try play.do(.{ .order = .seed, .number = 9 });
+    try play_to(&play, "cabin/tests/german.krtest", "language en");
+    try testing.expectEqualStrings("en", play.scene.language.slice());
+    try testing.expectEqual(3, play.scene.seed);
+    try testing.expectEqual(2, play.scene.options.len);
+    const begun = "setting level table\nturn send talk(wick)\nsetting language en\n";
+    try testing.expectEqualStrings(begun, try done(&play));
+    // To its end, and over a session of its own.
+    try write(&play, "cabin/tests/short.krtest", "start wick_talks\npick 1\nexpect ended\n// .");
+    try play_to(&play, "cabin/tests/short.krtest", "// .");
+    try testing.expectEqualStrings("en", play.scene.language.slice());
+    try testing.expectEqualStrings(
+        "turn start wick_talks\npick 'I'll keep you away from the candle.'\n",
+        try done(&play),
+    );
+    try testing.expectEqual(.idle, play.scene.state);
+    try testing.expect(!play.scene.has_seed);
+}
+
+test "a story test is played up to what can't be done, and a story by its test alone" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    const script = "area stall\n    cue only\n        | Hello.\n        do off ? Go\n" ++
+        "            finish\n    end cue\nend area\n";
+    try write(&play, "other/story.krt", script);
+    try write(&play, "other/tests/x.krtest", "seed 4\nstart stall\npick 3\npick 1\n// .");
+    try play_to(&play, "other/tests/x.krtest", "// .");
+    try testing.expect(std.mem.endsWith(u8, play.scene.story.slice(), "/other/"));
+    try testing.expectEqual(.menu, play.scene.state);
+    try testing.expectEqual(4, play.scene.seed);
+    try testing.expectEqualStrings(
+        "turn start stall\nremark no option 3: 1 are offered\n" ++
+            "remark the test is played up to here\n",
+        try done(&play),
+    );
+    try testing.expectEqualStrings("~test_unrun x\n", try tests_of(&play));
+}

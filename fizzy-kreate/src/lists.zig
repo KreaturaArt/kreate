@@ -236,6 +236,11 @@ fn is_in_story(_: *anyopaque) bool {
 /// In the menu of the text, for the word at the caret.
 fn draw_menu(_: ?*anyopaque) anyerror!void {
     const host = sdk.host();
+    if (player_commands.is_at_test(undefined)) {
+        const command = player_commands.play_to_here_id;
+        if (host.drawMenuItem("Play to Here", command)) try host.runCommand(command);
+        return;
+    }
     const rows = [_][2][]const u8{
         .{ "Find References", "kreate.references" },
         .{ "Rename…", "kreate.rename" },

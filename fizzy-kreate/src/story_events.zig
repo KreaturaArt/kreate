@@ -25,7 +25,7 @@ pub fn draw_events(_: ?*anyopaque) anyerror!dvui.App.Result {
     const host = sdk.host();
     if (host.activeDoc()) |document| {
         const path = document.owner.documentPath(document);
-        if (language.serves(path)) player.follow(path);
+        if (language.can_play(path)) player.follow(path);
     }
     if (!player.has_story()) {
         const is_closed = player.current().state == .closed;

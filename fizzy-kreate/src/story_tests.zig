@@ -57,7 +57,7 @@ pub fn is_missed(path: []const u8, line: u32) bool {
 fn follow_document() void {
     const document = sdk.host().activeDoc() orelse return;
     const path = document.owner.documentPath(document);
-    if (language.serves(path)) player.follow(path);
+    if (language.can_play(path)) player.follow(path);
 }
 
 pub fn draw_tests(_: ?*anyopaque) anyerror!dvui.App.Result {

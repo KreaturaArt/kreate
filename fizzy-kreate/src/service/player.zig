@@ -102,7 +102,7 @@ pub const Player = struct {
     /// What to begin with once the story links for the first time: an order without its words,
     /// which are in the memory, or null for the story's start.
     opening: ?Play,
-    opening_memory: [boundary.words_bytes_max]u8,
+    opening_memory: [boundary.opening_bytes_max]u8,
     marks: Marks,
     session: kreate.session.Session,
     page: kreate.page.Page,
@@ -218,6 +218,7 @@ pub const Player = struct {
             .command => player.type_command(words),
             .begin => player.begin_with(words),
             .begin_at => player.begin_at(words, play.number),
+            .begin_test => player.begin_test(words),
             .speak => player.speak(words),
             .seed => player.set_seed(@bitCast(play.number)),
         }
@@ -401,7 +402,10 @@ pub const Player = struct {
     /// Keeps the order of where to begin for when there is a story to play.
     fn postpone(player: *Player, play: *const Play) void {
         if (player.asked_len == 0) return;
-        if (play.order != .begin and play.order != .begin_at) return;
+        switch (play.order) {
+            .begin, .begin_at, .begin_test => {},
+            else => return,
+        }
         const words = play.words.slice();
         @memcpy(player.opening_memory[0..words.len], words);
         player.opening = play.*;
@@ -414,6 +418,7 @@ pub const Player = struct {
         switch (play.order) {
             .begin => player.begin_with(play.words.slice()),
             .begin_at => player.begin_at(play.words.slice(), play.number),
+            .begin_test => player.begin_test(play.words.slice()),
             else => unreachable,
         }
     }
@@ -513,7 +518,42 @@ pub const Player = struct {
     fn begin_with(player: *Player, lines: []const u8) void {
         if (!player.clear_session()) return;
         var commands = std.mem.tokenizeScalar(u8, lines, '\n');
-        while (commands.next()) |line| player.type_line(line);
+        while (commands.next()) |line| _ = player.type_line(line);
+    }
+
+    /// Begins anew with the commands `lines` of a story test, up to one that can't be done. A test
+    /// begins with a fresh story, so without the writer's seed and language.
+    fn begin_test(player: *Player, lines: []const u8) void {
+        player.seed = null;
+        player.language_len = 0;
+        var commands = std.mem.tokenizeScalar(u8, lines, '\n');
+        while (commands.peek()) |line| {
+            // Later ones are for what comes after them, and not the whole session's.
+            if (!player.take_setting(line)) break;
+            _ = commands.next();
+        }
+        if (!player.clear_session()) return;
+        while (commands.next()) |line| {
+            if (player.type_line(line) != .refused) continue;
+            return player.take.?.console.remark("the test is played up to here");
+        }
+    }
+
+    /// Whether `line` is a seed or a language of the story's, which the session has from now on.
+    fn take_setting(player: *Player, line: []const u8) bool {
+        var words = std.mem.tokenizeAny(u8, line, " \t");
+        const name = words.next() orelse return false;
+        const argument = words.next() orelse return false;
+        if (words.next() != null) return false;
+        if (std.mem.eql(u8, name, "seed")) {
+            player.seed = std.fmt.parseInt(i32, argument, 10) catch return false;
+            return true;
+        }
+        const linked = player.take.?.story_of().linked;
+        if (!std.mem.eql(u8, name, "language") or argument.len > code_bytes_max) return false;
+        if (!kreate.languages.has(linked, argument)) return false;
+        player.set_language(argument);
+        return true;
     }
 
     /// Begins anew with what the line of a script stands for.
@@ -536,14 +576,20 @@ pub const Player = struct {
     fn speak(player: *Player, code: []const u8) void {
         const linked = player.take.?.story_of().linked;
         if (code.len > code_bytes_max or !kreate.languages.has(linked, code)) return;
-        const is_source = std.mem.eql(u8, code, kreate.languages.source_code(linked));
         const len_before = player.language_len;
         const memory_before = player.language_memory;
-        player.language_len = if (is_source) 0 else @intCast(code.len);
-        @memcpy(player.language_memory[0..player.language_len], code[0..player.language_len]);
+        player.set_language(code);
         if (player.play_over()) return;
         player.language_memory = memory_before;
         player.language_len = len_before;
+    }
+
+    fn set_language(player: *Player, code: []const u8) void {
+        const linked = player.take.?.story_of().linked;
+        assert(code.len <= code_bytes_max and kreate.languages.has(linked, code));
+        const is_source = std.mem.eql(u8, code, kreate.languages.source_code(linked));
+        player.language_len = if (is_source) 0 else @intCast(code.len);
+        @memcpy(player.language_memory[0..player.language_len], code[0..player.language_len]);
     }
 
     fn set_seed(player: *Player, seed: i32) void {
@@ -607,7 +653,10 @@ pub const Player = struct {
     fn type_command(player: *Player, line: []const u8) void {
         var words = std.mem.tokenizeAny(u8, line, " \t");
         const name = words.next() orelse return;
-        const argument = words.next() orelse return player.type_line(line);
+        const argument = words.next() orelse {
+            _ = player.type_line(line);
+            return;
+        };
         const is_alone = words.next() == null;
         if (is_alone and std.mem.eql(u8, name, "seed")) {
             if (std.fmt.parseInt(i32, argument, 10)) |seed| return player.set_seed(seed) else |_| {}
@@ -616,12 +665,12 @@ pub const Player = struct {
         if (is_alone and std.mem.eql(u8, name, "language")) {
             if (kreate.languages.has(linked, argument)) return player.speak(argument);
         }
-        player.type_line(line);
+        _ = player.type_line(line);
     }
 
     /// Does a line of the console's. What it only says as text is told too: as remarks where it
     /// refuses, or else as its answer.
-    fn type_line(player: *Player, line: []const u8) void {
+    fn type_line(player: *Player, line: []const u8) kreate.console.Did {
         const console = player.take.?.console;
         const rows_before = player.page.rows_count;
         var text: Writer.Allocating = .init(std.heap.page_allocator);
@@ -629,16 +678,18 @@ pub const Player = struct {
         console.out = &text.writer;
         defer console.out = &player.nowhere.writer;
         const did = console.run_line(line) catch {
-            return console.remark("there is no memory for what it says");
+            console.remark("there is no memory for what it says");
+            return .refused;
         };
-        if (player.page.rows_count != rows_before) return;
+        if (player.page.rows_count != rows_before) return did;
         const said = std.mem.trimEnd(u8, text.written(), "\n");
-        if (std.mem.eql(u8, said, "ok")) return;
+        if (std.mem.eql(u8, said, "ok")) return did;
         var lines = std.mem.splitScalar(u8, said, '\n');
         while (lines.next()) |said_line| {
             if (said_line.len == 0) continue;
             const kind: kreate.page.Kind = if (did == .refused) .remark else .answer;
             player.page.add(kind, null, &.{ .text = said_line });
         }
+        return did;
     }
 };

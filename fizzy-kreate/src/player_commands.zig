@@ -3,10 +3,12 @@
 const std = @import("std");
 const lucide = @import("icons").tvg.lucide;
 const sdk = @import("fizzy_sdk");
+const boundary = @import("boundary.zig");
 const editor = @import("editor.zig");
 const language = @import("language.zig");
 const player = @import("player.zig");
 const player_view = @import("player_view.zig");
+const test_opening = @import("test_opening.zig");
 
 const Pick = sdk.Command.Params(struct {
     number: sdk.Command.Arg(u32, .{
@@ -29,6 +31,7 @@ const Name = sdk.Command.Params(struct {
 });
 
 pub const play_here_id = "kreate.playHere";
+pub const play_to_here_id = "kreate.playToHere";
 pub const save_test_id = "kreate.saveTest";
 
 pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
@@ -45,6 +48,13 @@ pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
             .icon = lucide.play,
             .run = play_here,
             .isEnabled = is_at_script,
+        },
+        .{
+            .id = play_to_here_id,
+            .title = "Play to Here",
+            .icon = lucide.@"skip-forward",
+            .run = play_to_here,
+            .isEnabled = is_at_test,
         },
         .{
             .id = "kreate.playBack",
@@ -95,6 +105,26 @@ pub fn is_at_script(_: *anyopaque) bool {
     const path = document.owner.documentPath(document);
     return language.is_running() and language.serves(path) and
         player_view.is_script(std.fs.path.extension(path));
+}
+
+/// Whether the file that the person sees is a story test.
+pub fn is_at_test(_: *anyopaque) bool {
+    const document = sdk.host().activeDoc() orelse return false;
+    const path = document.owner.documentPath(document);
+    return language.can_play(path) and language.is_story_test(std.fs.path.extension(path));
+}
+
+/// Plays the story test as the caret's line leaves the story, whatever the test expects.
+fn play_to_here(_: *anyopaque) anyerror!void {
+    const arena = sdk.host().arena();
+    const here = editor.caret(arena) orelse return;
+    const text = editor.text_of(here.path, arena) orelse return;
+    var opening: std.Io.Writer.Allocating = .init(arena);
+    try test_opening.write(text, here.line, &opening.writer);
+    if (opening.written().len > boundary.opening_bytes_max) {
+        return sdk.host().logLine(.warn, "kreate", "the story test is too long to play");
+    }
+    player.begin_test(here.path, opening.written());
 }
 
 /// Plays what the caret is in: an area, or an answer line's event.

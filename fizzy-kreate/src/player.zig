@@ -97,6 +97,12 @@ pub fn begin_at(path: []const u8, line: u32) void {
     send(.{ .order = .begin_at, .words = .of(path), .number = line });
 }
 
+/// Begins anew with the commands of a story test, `opening`, a line each.
+pub fn begin_test(path: []const u8, opening: []const u8) void {
+    follow(path);
+    send(.{ .order = .begin_test, .words = .of(opening) });
+}
+
 /// Whether an event comes after something, and isn't what begins the session.
 pub fn can_send() bool {
     return has_story() and scene.turns_count > 0;
