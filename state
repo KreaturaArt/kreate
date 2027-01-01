@@ -4409,7 +4409,7 @@ issue 93e5ccab-97f3-462f-9059-2649a2736847 398 7435160233
 issue 2ca98ab2-1ebb-465b-9709-eee9f0de1d91 399 7435160814
  title a3b57a08fb8faa494aca2f28b753ed17
  body d599c15b93fec66d0639b158c663b886
- state open
+ state closed completed
  labels compiler status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
