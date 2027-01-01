@@ -4495,7 +4495,7 @@ issue c59d1121-465c-4d2b-94f5-38a0ac02ab1a 407 7435166354
 issue ac4a270d-a10a-491f-bca7-52ef4b61f50a 408 7435167198
  title d91752647c0ca78945c2d76fbd97c241
  body 50b65b727bf1cb67ef017e6fbba542ac
- state open
+ state closed completed
  labels compiler enhancement priority:low status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
