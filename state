@@ -3891,7 +3891,7 @@ issue b57ac403-5c59-4d7a-8e33-f245804b83b2 353 7428439094
 issue 04547363-a395-4867-8f5f-3e0f249bf510 354 7428439690
  title ea64e5186fedd75d1acc31079b7052b4
  body 551662789b71b6072f43578085065880
- state open
+ state closed completed
  labels cli status:ready tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
