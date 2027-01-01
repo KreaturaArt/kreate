@@ -37,6 +37,8 @@ pub const Meaning = union(enum) {
 pub const Candidate = struct {
     /// As a script writes it.
     label: []const u8,
+    /// What a script gets, where that isn't the label: a snippet's lines.
+    text: ?[]const u8 = null,
     kind: Kind,
     detail: ?[]const u8 = null,
     /// Those with a lower one come first.
@@ -60,6 +62,7 @@ pub const Rank = enum(u8) {
     item,
     /// A field that a document may leave out.
     optional,
+    snippet,
 };
 
 pub const Candidates = struct {

@@ -342,6 +342,7 @@ test "a marker offers what fits below it" {
             .path = "cards.ziggy-schema",
             .text = text,
             .offset = @intCast(offset),
+            .takes_markdown = true,
         }) orelse {
             try std.testing.expectEqualStrings(expected, "-");
             continue;

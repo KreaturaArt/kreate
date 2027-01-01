@@ -1,0 +1,87 @@
+# Completion of a story's own snippets (spec §3.7.5), where a line starts and nowhere else, each
+# moved in as far as the line. The editor shows Markdown and can leave lines as they are.
+file story.krt
+| area pier
+|     cue hail again
+|         | Ahoy.
+|     end cue
+| end area
+file snippets.ziggy-schema
+| $ = []Snippet
+|
+| /// The writers' snippets, snippets.ziggy at a story's root (spec §3.7.5): pieces of script
+| /// that the editors offer. No script reads them, and they are no part of the built story.
+| struct Snippet {
+|     /// What the editors list it as: "Greeting".
+|     title: bytes,
+|     /// The group it is listed in, such as "Shops". Without one it stands by itself.
+|     group: ?bytes,
+|     /// The lines to insert, as they stand at the start of a line: an editor moves them in as
+|     /// far as the line they go to.
+|     text: bytes,
+| }
+file snippets.ziggy
+| [
+|     .{ .title = "Greeting", .group = "Talk", .text = "cue greeting\n    | Hello.\n\nend cue\n" },
+|     .{ .title = "Nothing", .text = "" },
+|     .{
+|         .title = "Aside",
+|         .text =
+|             \\| You say "no".
+|         ,
+|     },
+| ]
+
+> {"id":1,"method":"initialize","params":{"capabilities":{"textDocument":{"completion":
+  {"completionItem":{"documentationFormat":["markdown"],
+  "insertTextModeSupport":{"valueSet":[1,2]}}}}}}}
+< {"id":1,"result":{"capabilities":{"positionEncoding":"utf-16",
+  "textDocumentSync":{"openClose":true,"change":1},
+  "completionProvider":{"triggerCharacters":[".",":","=","@","(","#","\""," ","{"],
+  "resolveProvider":true},"hoverProvider":true,"definitionProvider":true,
+  "referencesProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,
+  "documentFormattingProvider":true,"renameProvider":true},
+  "serverInfo":{"name":"kreate"}}}
+> {"method":"initialized","params":{}}
+
+> {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
+  "languageId":"kreate","version":1,
+  "text":"area pier\n    cue hail again\n        | Ahoy.\n    end cue\nend area\n"}}}
+wait 150
+> {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/story.krt",
+  "version":2},"contentChanges":[{"text":
+  "area pier\n    cue hail again\n        | Ahoy.\n    end cue\n    cu\nend area\n"}]}}
+< {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/story.krt","version":2,
+  "diagnostics":[{"range":{"start":{"line":4,"character":4},"end":{"line":4,"character":6}},
+  "severity":1,"code":"syntax","source":"kreate",
+  "message":"an area holds 'var' lines, then cues, then 'end area'"}]}}
+
+> {"id":2,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/story.krt"},"position":{"line":4,"character":6}}}
+< {"id":2,"result":{"isIncomplete":false,"items":[{"label":"cue","kind":14,"sortText":"0cue",
+  "textEdit":{"range":{"start":{"line":4,"character":4},"end":{"line":4,"character":6}},
+  "newText":"cue"}},{"label":"end area","kind":14,"sortText":"0end area",
+  "textEdit":{"range":{"start":{"line":4,"character":4},"end":{"line":4,"character":6}},
+  "newText":"end area"}},{"label":"Aside","kind":15,"detail":"snippet",
+  "documentation":{"kind":"markdown","value":"```kreate\n| You say \"no\".\n```"},
+  "sortText":"8Aside","insertTextMode":1,"textEdit":{"range":{"start":{"line":4,"character":4},
+  "end":{"line":4,"character":6}},"newText":"| You say \"no\"."}},{"label":"Greeting","kind":15,
+  "detail":"Talk","documentation":{"kind":"markdown",
+  "value":"```kreate\ncue greeting\n    | Hello.\n\nend cue\n```"},
+  "sortText":"8Greeting","insertTextMode":1,"textEdit":{"range":{"start":{"line":4,"character":4},
+  "end":{"line":4,"character":6}},"newText":"cue greeting\n        | Hello.\n\n    end cue"}}]}}
+
+# Within a line there are none.
+> {"id":3,"method":"textDocument/completion",
+  "params":{"textDocument":{"uri":"$root/story.krt"},"position":{"line":1,"character":13}}}
+< {"id":3,"result":{"isIncomplete":false,"items":[{"label":"again","kind":14,"sortText":"0again",
+  "textEdit":{"range":{"start":{"line":1,"character":13},"end":{"line":1,"character":18}},
+  "newText":"again"}},{"label":"once","kind":14,"sortText":"0once",
+  "textEdit":{"range":{"start":{"line":1,"character":13},"end":{"line":1,"character":18}},
+  "newText":"once"}},{"label":"side","kind":14,"sortText":"0side",
+  "textEdit":{"range":{"start":{"line":1,"character":13},"end":{"line":1,"character":18}},
+  "newText":"side"}}]}}
+
+> {"id":4,"method":"shutdown"}
+< {"id":4,"result":null}
+> {"method":"exit"}

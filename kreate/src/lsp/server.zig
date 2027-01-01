@@ -149,6 +149,8 @@ pub const Server = struct {
     /// Whether the editor shows Markdown in a hover, and in what it says of a completion item.
     takes_markdown: bool = false,
     takes_markdown_items: bool = false,
+    /// Whether it can be told to leave a completion's lines as they are.
+    takes_texts_as_is: bool = false,
     /// Whether the editor asks what a rename would change before it asks for it.
     prepares_renames: bool = false,
     /// Whether the editor takes a code action with its edit, and shows a place when asked to.
@@ -810,6 +812,11 @@ pub const Server = struct {
         const completion = text_document.completion orelse return;
         const item = completion.completionItem orelse return;
         server.takes_markdown_items = prefers_markdown(item.documentationFormat);
+        if (item.insertTextModeSupport) |support| {
+            const Mode = types.InsertTextMode;
+            server.takes_texts_as_is =
+                std.mem.findScalar(Mode, support.valueSet, .asIs) != null;
+        }
     }
 
     fn take(server: *Server, notification: *const Notification, now: Timestamp) Error!void {

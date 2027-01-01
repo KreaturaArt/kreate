@@ -13,8 +13,10 @@ const candidates_module = @import("candidates.zig");
 const cast = @import("cast.zig");
 const cursor_module = @import("cursor.zig");
 const names_in_data = @import("names_in_data.zig");
+const snippets = @import("snippets.zig");
 const Block = @import("budget.zig").Block;
 const Offer = @import("completions.zig").Offer;
+const Page = @import("page.zig").Page;
 const Place = @import("completions.zig").Place;
 
 const expected_module = compiler.expected;
@@ -56,6 +58,9 @@ pub fn find(place: *const Place, memory: Block) Allocator.Error!?Offer {
         var candidates: Candidates = .{ .story = story, .names = expected.names, .list = list };
         if (compiler.story_data.find_file(story.files(), place.path)) |file| {
             try add_names(&candidates, file, &cursor, &reading);
+        }
+        if (stands_first(text, cursor.word.start) and is_line(expected)) {
+            try add_snippets(&candidates, place, cursor.word.start);
         }
         list = candidates.list;
     }
@@ -101,14 +106,54 @@ fn read(
     return reading;
 }
 
+/// Whether a line may start there.
+fn is_line(expected: *const Expected) bool {
+    return expected.names == .none or expected.names == .row;
+}
+
+/// Whether nothing but spaces stands before byte `offset` on its line.
+fn stands_first(text: []const u8, offset: u32) bool {
+    return std.mem.trim(u8, indent_of(text, offset), " \t").len == 0;
+}
+
+/// What stands before byte `offset` on its line.
+fn indent_of(text: []const u8, offset: u32) []const u8 {
+    const before = std.mem.findScalarLast(u8, text[0..offset], '\n');
+    return text[if (before) |at| at + 1 else 0..offset];
+}
+
+/// The story's own snippets (spec §3.7.5), moved in as far as the line.
+fn add_snippets(candidates: *Candidates, place: *const Place, offset: u32) Allocator.Error!void {
+    assert(stands_first(place.text, offset));
+    const arena = place.arena;
+    const indent = indent_of(place.text, offset);
+    for (try snippets.all_of(candidates.story, arena)) |snippet| {
+        var page: Page = .init(arena, place.takes_markdown);
+        write_script(&page, snippet.text) catch return error.OutOfMemory;
+        try candidates.add(.{
+            .label = snippet.title,
+            .text = try snippets.moved_in(snippet.text, indent, arena),
+            .kind = .Snippet,
+            .detail = snippet.group orelse "snippet",
+            .rank = .snippet,
+            .documentation = page.finish() catch return error.OutOfMemory,
+        });
+    }
+}
+
+fn write_script(page: *Page, text: []const u8) std.Io.Writer.Error!void {
+    try page.start_code(.kreate);
+    try page.writer().writeAll(text);
+    try page.end_code();
+}
+
 /// The keywords, and the words that stand for names without being declared.
 fn add_words(
     arena: Allocator,
     list: *std.ArrayList(Candidate),
     expected: *const Expected,
 ) Allocator.Error!void {
-    const is_line = expected.names == .none or expected.names == .row;
-    const rank: Rank = if (is_line) .line_word else .word;
+    const rank: Rank = if (is_line(expected)) .line_word else .word;
     var words = expected.words.iterator();
     while (words.next()) |tag| {
         const word = tag.keyword().?;

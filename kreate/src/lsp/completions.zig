@@ -40,6 +40,7 @@ pub const Place = struct {
     path: []const u8,
     text: []const u8,
     offset: u32,
+    takes_markdown: bool,
 };
 
 /// What may stand at a place: a word there, which one of the candidates takes the place of.
@@ -72,6 +73,7 @@ pub fn find(
         .path = server.stories.path_in_story(&server.documents, slot),
         .text = text,
         .offset = ranges.offset_at(text, position, server.encoding),
+        .takes_markdown = server.takes_markdown_items,
     };
     const offer = switch (server.documents.documents[slot].language) {
         .script => try completions_in_script.find(&place, server.stories.scratch.build),
@@ -107,7 +109,15 @@ pub fn list_of(
             .sortText = try std.fmt.allocPrint(arena, "{d}{s}", .{
                 @backingInt(candidate.rank), candidate.label,
             }),
-            .textEdit = .{ .text_edit = .{ .range = range, .newText = candidate.label } },
+            .textEdit = .{ .text_edit = .{
+                .range = range,
+                .newText = candidate.text orelse candidate.label,
+            } },
+            // Its lines are moved in already, so no editor is to do that again.
+            .insertTextMode = if (candidate.text != null and server.takes_texts_as_is)
+                .asIs
+            else
+                null,
             .documentation = if (candidate.documentation) |content|
                 .{ .markup_content = content }
             else

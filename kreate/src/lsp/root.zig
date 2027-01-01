@@ -48,6 +48,7 @@ test {
     _ = @import("reports.zig");
     _ = @import("schema_files.zig");
     _ = @import("server_test.zig");
+    _ = @import("snippets.zig");
     _ = @import("symbol_search.zig");
     _ = @import("text_store.zig");
     _ = @import("transcript_test.zig");

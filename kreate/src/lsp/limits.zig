@@ -29,6 +29,8 @@ pub const hover_bytes_max: u32 = 4096;
 pub const hover_lines_max: u32 = 16;
 /// What a completion offers at once: of more, those that match what is typed.
 pub const completions_max: u32 = 256;
+/// Snippets of a story's own (spec §3.7.5) that are offered: the first ones.
+pub const snippets_max: u32 = 256;
 /// Places that name one thing. Of more, the editor gets none, rather than some of them.
 pub const references_max: u32 = 64 * 1024;
 /// Declarations that a search gives: the best ones.

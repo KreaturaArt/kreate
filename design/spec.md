@@ -2921,6 +2921,7 @@ reports (§11.4.1), so a story is checked without it too.
    | | a script | the keywords that may stand there (§15), and the names seen from there (§3.4) that fit its form (§3.3) or lead to one that does, as a folder does |
    | | a path in a script, after `.` | the names that may stand there; an item's and data's fields |
    | | a script, after `@` | the built-ins that may stand there |
+   | | the start of a line in a script | the story's own snippets too, if it has any (§3.7.5), each with its text, moved in as far as the line |
    | | after a speaker's `(` | the speaker's tones, with a cast (§3.7.2) |
    | | after `#`, and after a tag's key | the tag keys, and a union's cases, with a tag schema (§3.7.3) |
    | | after `/// kreate: ` | the kinds that fit the field, union or root below (§3.6.3); after a kind that takes a name, the enums, or the structs for slots |
@@ -3288,7 +3289,7 @@ error, at compile or link time where it can be known.
 | Parser nesting (explicit stack) | 32 |
 | Errors told of a file, and of a story; the rest are counted | 256; 256 |
 | Commands in a session that can be played again (§11.4.5) | 4096 |
-| Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; references of one name (none are listed when there are more); workspace symbols per search; changed files told of at once (with more, every open story is read again) | 4; 256; 8 MiB; 4 KiB; 256; 65,536; 256; 1024 |
+| Language server (§11.5): open stories; open files; a message; a hover's text; names per completion; snippets of a story's own; references of one name (none are listed when there are more); workspace symbols per search; changed files told of at once (with more, every open story is read again) | 4; 256; 8 MiB; 4 KiB; 256; 256; 65,536; 256; 1024 |
 
 ### 13.2 Compile and link errors
 
