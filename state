@@ -4015,7 +4015,7 @@ issue 09d3dc5d-5515-4c68-a6ae-edab94b29a09 367 7428445611
 issue 814ac05e-17f3-46b2-9747-e6bf7e4f6ed9 368 7428446128
  title 308fed8f1f6daffa5b92edec02dfd98b
  body 3ef7ed7aaa8b962f7aa795f59e8bb18d
- state open
+ state closed completed
  labels cli status:in-progress tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
