@@ -10,6 +10,7 @@ const cli = @import("kreate_cli");
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
 const Link = @import("stage.zig").Link;
+const Missed = @import("missed.zig").Missed;
 const Sheet = @import("tray.zig").Sheet;
 const path_bytes_max = @import("desk.zig").path_bytes_max;
 
@@ -35,10 +36,13 @@ const Test = struct {
     said: []const u8 = "",
     /// Of the link that it ran on.
     link_number: u64 = 0,
+    /// Which cues and options it reached on that link, as the cover has them.
+    reached: []const bool = &.{},
 
     fn free(one: *Test) void {
         gpa.free(one.name);
         gpa.free(one.said);
+        gpa.free(one.reached);
         one.* = undefined;
     }
 
@@ -82,7 +86,7 @@ const Workbench = struct {
         };
         const story = try arena.dupe(u8, path);
         workbench.shelf = try .init(&workbench.context, story, &link.linking);
-        workbench.bench = try .init(arena, &link.linking, &workbench.shelf, false);
+        workbench.bench = try .init(arena, &link.linking, &workbench.shelf, true);
     }
 };
 
@@ -101,6 +105,7 @@ pub const Tester = struct {
     runs_all: bool,
     bench_arena: Arena,
     workbench: ?*Workbench,
+    missed: Missed,
     /// Of the last link that they could run on.
     link_number: u64,
     /// Something changed since they were shown.
@@ -116,6 +121,7 @@ pub const Tester = struct {
         tester.runs_all = false;
         tester.bench_arena = .init(std.heap.page_allocator);
         tester.workbench = null;
+        tester.missed = .init();
         tester.link_number = 0;
         tester.is_new = false;
     }
@@ -123,6 +129,7 @@ pub const Tester = struct {
     pub fn deinit(tester: *Tester) void {
         tester.forget();
         tester.tests.deinit(gpa);
+        tester.missed.deinit();
         tester.bench_arena.deinit();
     }
 
@@ -132,6 +139,7 @@ pub const Tester = struct {
         tester.story_len = 0;
         tester.runs_all = false;
         tester.drop_bench();
+        tester.missed.forget();
         tester.is_new = true;
     }
 
@@ -191,6 +199,7 @@ pub const Tester = struct {
 
     fn make_old(tester: *Tester, one: *Test) void {
         one.link_number = 0;
+        tester.missed.is_current = false;
         if (tester.runs_always) one.state = .waiting;
         tester.is_new = true;
     }
@@ -245,12 +254,30 @@ pub const Tester = struct {
             return true;
         }
         tester.runs_all = false;
-        return false;
+        return tester.count_missed(newest);
+    }
+
+    /// Counts what no test reached, if all ran on `link` and it isn't counted yet; whether it was.
+    fn count_missed(tester: *Tester, link: *const Link) bool {
+        if (tester.missed.is_current or tester.tests.items.len == 0) return false;
+        for (tester.tests.items) |*one| if (one.link_number != link.number) return false;
+        const workbench = tester.workbench orelse return false;
+        assert(workbench.number == link.number);
+        const cover = workbench.bench.cover.?;
+        cover.clear();
+        for (tester.tests.items) |*one| {
+            // One that couldn't run has nothing.
+            if (one.reached.len > 0) cover.add(one.reached);
+        }
+        tester.missed.count(link, root_of(tester.story()), cover) catch return false;
+        tester.is_new = true;
+        return true;
     }
 
     fn change_link(tester: *Tester, link: *const Link) void {
         tester.link_number = link.number;
         tester.drop_bench();
+        tester.missed.is_current = false;
         tester.is_new = true;
         if (tester.runs_always or tester.runs_all) {
             for (tester.tests.items) |*one| one.state = .waiting;
@@ -264,6 +291,8 @@ pub const Tester = struct {
         const names = try names_in(tester.io, arena_state.allocator(), tester.story());
         if (tester.is_listed(names)) return;
         tester.is_new = true;
+        tester.missed.is_current = false;
+        if (names.len == 0) tester.missed.forget();
         var tests: std.ArrayList(Test) = try .initCapacity(gpa, names.len);
         const is_waiting = tester.runs_all or tester.runs_always;
         for (names) |name| {
@@ -273,6 +302,7 @@ pub const Tester = struct {
                 // They go with the new list.
                 old.name = "";
                 old.said = "";
+                old.reached = &.{};
                 continue;
             }
             tests.appendAssumeCapacity(.{
@@ -295,6 +325,7 @@ pub const Tester = struct {
 
     fn run(tester: *Tester, link: *Link, one: *Test) void {
         assert(one.state == .waiting);
+        if (tester.workbench) |workbench| workbench.bench.cover.?.clear();
         var said: std.Io.Writer.Allocating = .init(gpa);
         defer said.deinit();
         const passed = tester.try_test(link, one.name, &said.writer) catch |failure| passed: {
@@ -303,6 +334,11 @@ pub const Tester = struct {
             break :passed false;
         };
         one.finish(passed, said.written(), link.number);
+        tester.missed.is_current = false;
+        gpa.free(one.reached);
+        one.reached = &.{};
+        const workbench = tester.workbench orelse return;
+        one.reached = gpa.dupe(bool, workbench.bench.cover.?.reached) catch &.{};
     }
 
     fn try_test(tester: *Tester, link: *Link, name: []const u8, out: *std.Io.Writer) !bool {
@@ -344,8 +380,18 @@ pub const Tester = struct {
             // The rest is counted, where there are too many.
             tester.add_rows(&rows, one) catch continue;
         }
+        const tests_end = rows.count;
+        const missed = &tester.missed;
+        missed.add_rows(&rows) catch {};
         const all = rows.list();
-        shown.rows = .{ .first = all.ptr, .len = all.len };
+        shown.rows = .{ .first = all.ptr, .len = tests_end };
+        shown.missed = .{ .first = all[tests_end..].ptr, .len = all.len - tests_end };
+        shown.cues_count = missed.cues_count;
+        shown.cues_missed = missed.cues_missed;
+        shown.options_count = missed.options_count;
+        shown.options_missed = missed.options_missed;
+        shown.has_missed = missed.is_known;
+        shown.is_missed_old = !missed.is_current;
         return shown;
     }
 

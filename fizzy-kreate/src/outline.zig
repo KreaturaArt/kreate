@@ -3,11 +3,13 @@
 
 const std = @import("std");
 const dvui = @import("dvui");
+const lucide = @import("icons").tvg.lucide;
 const sdk = @import("fizzy_sdk");
 const boundary = @import("boundary.zig");
 const editor = @import("editor.zig");
 const language = @import("language.zig");
 const list_view = @import("list_view.zig");
+const story_tests = @import("story_tests.zig");
 const travel = @import("travel.zig");
 const Place = @import("jumps.zig").Place;
 
@@ -52,11 +54,19 @@ pub fn draw_outline(_: ?*anyopaque) anyerror!dvui.App.Result {
         .rows = shown,
         .current = row_here,
         .place = .none,
+        .draw_end = draw_end,
         .nothing = "The file declares nothing.",
     }) orelse return .ok;
     const row = &shown[choice.row];
     travel.go_to(&.{ .path = row.path.slice(), .line = row.line, .column = row.column });
     return .ok;
+}
+
+/// Marks what no story test reaches. The list shows all of `rows`.
+fn draw_end(index: u32, _: bool) void {
+    const row = &rows[index];
+    if (!story_tests.is_missed(row.path.slice(), row.line)) return;
+    list_view.mark("No story test reaches it.", lucide.@"eye-off");
 }
 
 fn fetch(here: *const Place) void {

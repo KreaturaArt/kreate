@@ -229,3 +229,52 @@ test "the tests run after each change, if that is wanted" {
         "failure 2:1 no option 1: 0 are offered\nalways\n";
     try testing.expectEqualStrings(last, try tests_of(&play));
 }
+
+/// What no test reached: a line for the counts, and one for each of the first three.
+fn missed_of(play: *Stall) ![]const u8 {
+    try play.bench.rest();
+    const found = play.bench.service.stand.receive_tests() orelse return "nothing new\n";
+    if (!found.has_missed) return "not known\n";
+    var text: std.Io.Writer.Allocating = .init(play.bench.arena.allocator());
+    try text.writer.print("{s}{d} of {d} cues, {d} of {d} options\n", .{
+        if (found.is_missed_old) "~" else "", found.cues_missed,   found.cues_count,
+        found.options_missed,                 found.options_count,
+    });
+    for (found.missed.slice()[0..@min(found.missed.len, 3)]) |*row| {
+        try testing.expectEqual(.missed, row.kind);
+        try testing.expectEqual(found.is_missed_old, row.is_old);
+        const name = std.fs.path.basename(row.path.slice());
+        try text.writer.print("{s}:{d}:{d} {s}\n", .{
+            name, row.line + 1, row.column + 1, row.text.slice(),
+        });
+    }
+    return text.written();
+}
+
+test "what no test reaches, once all ran" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    try testing.expectEqualStrings("not known\n", try missed_of(&play));
+    try play.do(.{ .order = .run_tests });
+    try testing.expectEqualStrings("0 of 9 cues, 0 of 4 options\n", try missed_of(&play));
+    // Without one of them it is known again only once what changed has run.
+    try play.temporary.dir.deleteFile(testing.io, "cabin/tests/embers.krtest");
+    try write(&play, "cabin/tests/cabin.krtest", "seed 3\nlevel table\n");
+    try testing.expectEqualStrings("~0 of 9 cues, 0 of 4 options\n", try missed_of(&play));
+    const path = try std.fs.path.join(play.bench.arena.allocator(), &.{
+        std.fs.path.dirname(play.path).?, "tests", "cabin.krtest",
+    });
+    try play.do(.{ .order = .run_tests, .words = .of(path) });
+    const places =
+        \\story.krt:98:9 new_attempt.begin
+        \\story.krt:117:9 keeper_on_sacrifice.first_sacrifice
+        \\story.krt:122:9 keeper_on_sacrifice.wick_spent
+        \\
+    ;
+    const known = "7 of 9 cues, 1 of 4 options\n" ++ places;
+    try testing.expectEqualStrings(known, try missed_of(&play));
+    // A change of the story moves the lines, and the places stay as they were.
+    try change_script(&play, "play a game of cards", "play a game of dice");
+    try testing.expectEqualStrings("~" ++ known, try missed_of(&play));
+}

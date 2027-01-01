@@ -1,6 +1,6 @@
 //! The view *Tests* (spec §11.6.3): the story's tests (§11.2) and what came of them, with the
-//! failures of each below it. The service runs them, all or one, and after each change if the
-//! setting says so.
+//! failures of each below it, and then what none of them reaches. The service runs them, all or
+//! one, and after each change if the setting says so.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -44,6 +44,16 @@ pub fn run_all() void {
     run("");
 }
 
+/// Whether the line `line` at `path` has a cue or an option that no test reaches. Once something
+/// changed the lines are others, and it isn't known.
+pub fn is_missed(path: []const u8, line: u32) bool {
+    if (tests.is_missed_old) return false;
+    for (tests.missed.slice()) |*row| {
+        if (row.line == line and std.mem.eql(u8, row.path.slice(), path)) return true;
+    }
+    return false;
+}
+
 fn follow_document() void {
     const document = sdk.host().activeDoc() orelse return;
     const path = document.owner.documentPath(document);
@@ -56,7 +66,7 @@ pub fn draw_tests(_: ?*anyopaque) anyerror!dvui.App.Result {
         list_view.note("No story is open.");
         return .ok;
     }
-    const rows = tests.rows.slice();
+    const rows = try rows_of(&tests, sdk.host().arena());
     if (rows.len > 0) draw_header();
     const choice = list.draw(.{
         .rows = rows,
@@ -67,7 +77,7 @@ pub fn draw_tests(_: ?*anyopaque) anyerror!dvui.App.Result {
     }) orelse return .ok;
     const row = &rows[choice.row];
     switch (choice.act) {
-        .open => travel.go_to(&.{
+        .open => if (row.path.len > 0) travel.go_to(&.{
             .path = row.path.slice(),
             .line = row.line,
             .column = row.column,
@@ -78,6 +88,30 @@ pub fn draw_tests(_: ?*anyopaque) anyerror!dvui.App.Result {
         },
     }
     return .ok;
+}
+
+/// The tests, then what they leave out, below a row that says how much it is.
+fn rows_of(shown: *const Tests, arena: std.mem.Allocator) ![]const Row {
+    const count = shown.rows.len + shown.missed.len + 1;
+    var rows: std.ArrayList(Row) = try .initCapacity(arena, count);
+    rows.appendSliceAssumeCapacity(shown.rows.slice());
+    if (!shown.has_missed) return rows.items;
+    const text = if (shown.cues_missed + shown.options_missed == 0)
+        "The tests reach every cue and option."
+    else
+        try std.fmt.allocPrint(arena, "Left out: {d} of {d} cues, {d} of {d} options", .{
+            shown.cues_missed,
+            shown.cues_count,
+            shown.options_missed,
+            shown.options_count,
+        });
+    rows.appendAssumeCapacity(.{
+        .text = .of(text),
+        .kind = .information,
+        .is_old = shown.is_missed_old,
+    });
+    rows.appendSliceAssumeCapacity(shown.missed.slice());
+    return rows.items;
 }
 
 fn draw_header() void {
@@ -119,9 +153,40 @@ fn text_of(shown: *const Tests, buffer: []u8) []const u8 {
 }
 
 fn buttons_of(row: *const Row, titles: *[list_view.buttons_max][]const u8) u32 {
-    if (row.kind == .failure) return 0;
+    switch (row.kind) {
+        .test_unrun, .test_waiting, .test_passed, .test_failed => {},
+        else => return 0,
+    }
     titles[0] = "Run";
     return 1;
+}
+
+test "what the tests leave out stands below them" {
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const ran = [_]Row{.{ .kind = .test_passed }};
+    const missed = [_]Row{.{ .kind = .missed, .path = .of("a.krt"), .line = 4 }};
+    var shown: Tests = .{ .rows = .{ .first = &ran, .len = 1 } };
+    try std.testing.expectEqual(1, (try rows_of(&shown, arena)).len);
+    shown.has_missed = true;
+    const all = try rows_of(&shown, arena);
+    const every = "The tests reach every cue and option.";
+    try std.testing.expectEqualStrings(every, all[1].text.slice());
+    shown.missed = .{ .first = &missed, .len = 1 };
+    shown.cues_missed = 1;
+    shown.cues_count = 9;
+    const some = try rows_of(&shown, arena);
+    const expected = "Left out: 1 of 9 cues, 0 of 0 options";
+    try std.testing.expectEqualStrings(expected, some[1].text.slice());
+    try std.testing.expectEqual(.missed, some[2].kind);
+
+    tests = shown;
+    defer tests = .empty;
+    try std.testing.expect(is_missed("a.krt", 4));
+    try std.testing.expect(!is_missed("a.krt", 5) and !is_missed("b.krt", 4));
+    tests.is_missed_old = true;
+    try std.testing.expect(!is_missed("a.krt", 4));
 }
 
 test "what is said of the tests, and which rows run" {

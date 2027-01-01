@@ -2987,7 +2987,9 @@ scene; what both have carries the same names.
    what came instead and leads to its line. A result from before the story, the test or a catalog
    changed is marked as old. If wanted, a change of the story runs them all and a change of a test
    that one. While the story has errors none runs. The tests of a story of one file are those whose
-   names begin with the script's. *Save as Test* writes the player's session, as `save-test` does,
+   names begin with the script's. Once all ran, what they leave out (§11.2.6) is listed with its
+   places and marked in the outline, until something changes: then the list is old, and the outline
+   has no marks. *Save as Test* writes the player's session, as `save-test` does,
    and never over a test that is there.
 8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for

@@ -227,6 +227,21 @@ pub fn small_icon(title: []const u8, drawing: []const u8, side: f32) bool {
     return is_clicked;
 }
 
+/// A small drawing at the right of a row, which a tooltip explains.
+pub fn mark(title: []const u8, drawing: []const u8) void {
+    const color = dim(dvui.themeGet().color(.window, .text));
+    var shown: dvui.WidgetData = undefined;
+    dvui.icon(@src(), title, drawing, .{ .stroke_color = .{ .color = color } }, .{
+        .data_out = &shown,
+        .min_size_content = .all(12),
+        .gravity_x = 1,
+        .gravity_y = 0.5,
+    });
+    core.widgets.tooltip(@src(), .{
+        .active_rect = shown.borderRectScale().r,
+    }, "{s}", .{title}, .{});
+}
+
 /// One of a few that a list shows one of, which is `is_chosen` or not.
 pub fn choice_button(title: []const u8, number: usize, is_chosen: bool) bool {
     return dvui.button(@src(), title, .{}, .{
@@ -286,6 +301,7 @@ fn icon_of(kind: RowKind) []const u8 {
         .test_waiting => lucide.hourglass,
         .test_passed => lucide.@"circle-check",
         .test_failed => lucide.@"circle-x",
+        .missed => lucide.@"eye-off",
     };
 }
 

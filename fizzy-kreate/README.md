@@ -55,7 +55,8 @@ too.
 - **Tests**, in the sidebar, runs the story's tests, as `kreate test` does, on the scripts as they
   are written, saved or not. What goes wrong stands below its test, and a click on it opens the
   line. A pale result is from before something changed. *Always* runs them after each change. A test
-  itself is read from the disk, so save it first.
+  itself is read from the disk, so save it first. Once all have run, the cues and options that none
+  of them reaches stand below, and the *Outline* marks them with a crossed-out eye.
 - The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
   story waits for. An extern function gives its fallback, or what you set: one without inputs stands
   among the *Variables*, and the command *Play: Do a Command…* sets any, with

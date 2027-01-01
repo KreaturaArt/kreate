@@ -106,6 +106,8 @@ pub const RowKind = enum(u8) {
     test_waiting,
     test_passed,
     test_failed,
+    /// A cue or an option that no story test reaches.
+    missed,
 };
 
 /// A row of a list, which stands for a place in a file.
@@ -459,10 +461,20 @@ pub const Scene = extern struct {
 pub const Tests = extern struct {
     /// Each test, by its name, with its failures below it.
     rows: Rows = .empty,
+    /// What none of them reached when all had run.
+    missed: Rows = .empty,
     waiting_count: u32 = 0,
     passed_count: u32 = 0,
     failed_count: u32 = 0,
+    cues_count: u32 = 0,
+    cues_missed: u32 = 0,
+    options_count: u32 = 0,
+    options_missed: u32 = 0,
     runs_always: bool = false,
+    /// Whether all had run, so that the last counts say something.
+    has_missed: bool = false,
+    /// Something changed since then.
+    is_missed_old: bool = false,
 
     pub const empty: Tests = .{};
 };
@@ -539,5 +551,5 @@ comptime {
     assert(@sizeOf(Fact) == 96);
     assert(@sizeOf(Watch) == 40);
     assert(@sizeOf(Scene) == 240);
-    assert(@sizeOf(Tests) == 32);
+    assert(@sizeOf(Tests) == 64);
 }
