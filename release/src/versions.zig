@@ -84,8 +84,8 @@ fn find(run: *Run, place: Place, text: []const u8, from: u64) !Found {
     return run.refuse("{s} has no version", .{place.path});
 }
 
-/// Three numbers and nothing behind them: the tag is read by Ziggy's build too, by way of
-/// `git describe`, and it can't take a `v1.2.3-beta`.
+/// Three numbers and nothing behind them: VS Code's Marketplace takes no `1.2.3-beta`, and one
+/// version is every part's.
 pub fn is_version(text: []const u8) bool {
     const version = std.SemanticVersion.parse(text) catch return false;
     return version.pre == null and version.build == null;

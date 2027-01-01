@@ -76,6 +76,7 @@ fn ziggy_grammars(
     const ziggy = kreate.builder.lazyDependency("ziggy", .{
         .target = target,
         .optimize = optimize,
+        .tools = false,
     }) orelse return null;
     return b.createModule(.{
         .root_source_file = b.path("ziggy/grammars.zig"),

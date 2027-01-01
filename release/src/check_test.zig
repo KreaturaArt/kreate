@@ -53,7 +53,7 @@ test "every part has the one version, and gets a new one at once" {
         \\{ "version": "1.0.0" }
     );
     try bench.expect(&.{"check"}, "error: editors/vscode/package-lock.json has no version");
-    // Ziggy's build would stop at the tag of such a version.
+    // VS Code's Marketplace takes no such version.
     try bench.expect(
         &.{ "version", "1.0.0-rc.1" },
         "error: '1.0.0-rc.1' is no version as 1.2.3",

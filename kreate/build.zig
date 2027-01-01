@@ -594,8 +594,10 @@ fn lsp_module(
 }
 
 /// Ziggy's module (build.zig.zon), which has no target of its own, but a module with a mode.
+/// Without its tools, whose packages are fetched otherwise.
 fn ziggy_module(b: *std.Build, optimize: std.builtin.OptimizeMode) ?*std.Build.Module {
-    const dependency = b.lazyDependency("ziggy", .{ .optimize = optimize }) orelse return null;
+    const options = .{ .optimize = optimize, .tools = false };
+    const dependency = b.lazyDependency("ziggy", options) orelse return null;
     return dependency.module("ziggy");
 }
 
