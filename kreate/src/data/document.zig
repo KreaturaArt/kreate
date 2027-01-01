@@ -317,7 +317,9 @@ const Parser = struct {
             try parser.open(root);
             try parser.start_field(first, root);
         } else if (first.tag == .end_of_file) {
-            return parser.fail(first.start, "the document is empty", .{});
+            // A struct whose fields are all left out, as Ziggy reads it.
+            parser.braceless = true;
+            _ = try parser.add(.@"struct", first.start, first.end);
         } else {
             try parser.start_value(first, none);
         }
@@ -542,7 +544,6 @@ test "errors carry the place" {
         .{ ".{ .a = }", 1, 9 },
         .{ "[1, 2", 1, 6 },
         .{ ".damage(1", 1, 10 },
-        .{ "", 1, 1 },
         .{ "1 2", 1, 3 },
         .{ "\"open", 1, 1 },
     };
@@ -550,6 +551,17 @@ test "errors carry the place" {
         try testing.expectError(error.DocumentInvalid, parse_test(case[0], &nodes, &diagnostic));
         try testing.expectEqual(case[1], diagnostic.line);
         try testing.expectEqual(case[2], diagnostic.column);
+    }
+}
+
+test "an empty document is a struct without fields" {
+    var nodes: [1]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    for ([_][]const u8{ "", "\n", "// a\n\n// b" }) |source| {
+        const document = try parse_test(source, &nodes, &diagnostic);
+        try testing.expectEqual(NodeTag.@"struct", document.node(Document.root).tag);
+        try testing.expectEqual(0, document.node(Document.root).child_count);
+        try testing.expectEqualStrings("", document.text(Document.root));
     }
 }
 

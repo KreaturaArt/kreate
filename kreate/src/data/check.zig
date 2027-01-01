@@ -505,7 +505,7 @@ const Checker = struct {
 
 fn describe(found: Node) []const u8 {
     return switch (found.tag) {
-        .@"struct" => "a struct",
+        .@"struct" => if (found.start == found.end) "an empty document" else "a struct",
         .map => "a map",
         .array => "an array",
         .field, .entry => unreachable,
@@ -781,6 +781,7 @@ test "every rule reports its own error" {
         },
         .{ "{ \"moth\": .{ " ++ card ++ ", .weight = true } }", "expected a float, found a bool" },
         .{ "[1]", "expected a map, found an array" },
+        .{ "// none yet", "expected a map, found an empty document" },
         .{ "{ \"moth\": 1 }", "expected a struct (Card), found an int" },
     };
     for (cases) |case| {
