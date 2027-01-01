@@ -9,6 +9,7 @@ const kreate = @import("kreate");
 const lsp_server = @import("lsp_server");
 const boundary = @import("../boundary.zig");
 const Board = @import("board.zig").Board;
+const Census = @import("census.zig").Census;
 const Counter = @import("counter.zig").Counter;
 const counter_module = @import("counter.zig");
 const desk_module = @import("desk.zig");
@@ -73,6 +74,7 @@ pub const Clerk = struct {
     board: Board,
     player: Player,
     tester: Tester,
+    census: Census,
     job: counter_module.Job,
 
     room: desk_module.Room,
@@ -100,6 +102,7 @@ pub const Clerk = struct {
         clerk.io = desk.io;
         clerk.player.init(desk.io);
         clerk.tester.init(desk.io);
+        clerk.census.init(desk.io);
         clerk.is_serving = false;
         clerk.has_file_events = true;
         clerk.story_mebibytes = limits.story_mebibytes_default;
@@ -166,6 +169,8 @@ pub const Clerk = struct {
         if (clerk.stand.take()) |play| {
             if (play.order.is_of_tests()) {
                 clerk.tester.obey(play);
+            } else if (play.order == .count) {
+                clerk.census.obey(play);
             } else if (play.order == .open and test_script.is_test(play.words.slice())) {
                 clerk.open_by_test(play, now);
             } else clerk.player.take_order(clerk, play);
@@ -191,7 +196,7 @@ pub const Clerk = struct {
             clerk.host.wake();
             return .worked;
         }
-        if (clerk.test_story()) return .worked;
+        if (clerk.count_story() or clerk.test_story()) return .worked;
         return .{ .idle = clerk.server.wait(now) };
     }
 
@@ -228,6 +233,20 @@ pub const Clerk = struct {
         if (!tester.is_new) return has_stepped;
         const tests = tester.show(clerk.stand.start_tests());
         clerk.stand.finish_tests(&tests);
+        clerk.host.wake();
+        return true;
+    }
+
+    /// Counts the story's words, if somebody looks at them and they changed; whether it did.
+    fn count_story(clerk: *Clerk) bool {
+        const census = &clerk.census;
+        const player = &clerk.player;
+        const code = player.language();
+        const link = if (player.is_up_to_date(clerk)) player.link else null;
+        if (!census.is_due(link, code)) return false;
+        const memory = clerk.stand.start_numbers();
+        const numbers = census.count(player.story_path(), link.?, code, memory);
+        clerk.stand.finish_numbers(&numbers);
         clerk.host.wake();
         return true;
     }
@@ -379,6 +398,7 @@ pub const Clerk = struct {
         var changes: [changes_max]wire.Change = undefined;
         var count: u32 = 0;
         var uris: Writer = .fixed(&clerk.news_uris);
+        clerk.census.hear();
         var paths = std.mem.splitScalar(u8, news.paths, '\n');
         while (paths.next()) |path| {
             if (path.len == 0 or count == changes_max) break;

@@ -242,6 +242,12 @@ const exports = struct {
         tests.* = running.stand.receive_tests() orelse return .nothing;
         return .found;
     }
+
+    fn kreate_service_numbers(numbers: *boundary.Numbers) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        numbers.* = running.stand.receive_numbers() orelse return .nothing;
+        return .found;
+    }
 };
 
 comptime {
@@ -264,6 +270,7 @@ test {
     _ = @import("service/watches_test.zig");
     _ = @import("service/story_tests_test.zig");
     _ = @import("service/test_script.zig");
+    _ = @import("service/census_test.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
     _ = @import("service/service_test.zig");

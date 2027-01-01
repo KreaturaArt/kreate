@@ -18,6 +18,7 @@ const references = @import("references.zig");
 const search = @import("search.zig");
 const settings = @import("settings.zig");
 const story_events = @import("story_events.zig");
+const story_numbers = @import("story_numbers.zig");
 const story_tests = @import("story_tests.zig");
 const travel = @import("travel.zig");
 const variables = @import("variables.zig");
@@ -57,6 +58,13 @@ fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
             .icon = .{ .tvg = lucide.link },
             .keywords = sdk.keywords.ide.panel,
             .draw = references.draw_references,
+        },
+        .{
+            .id = story_numbers.surface_id,
+            .title = "Word Count",
+            .icon = .{ .tvg = lucide.@"chart-column" },
+            .keywords = sdk.keywords.ide.panel,
+            .draw = story_numbers.draw_numbers,
         },
         .{
             .id = outline_id,
@@ -118,6 +126,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         .{ .id = "kreate.showVariables", .title = "Show Variables", .run = show_variables },
         .{ .id = "kreate.showTests", .title = "Show Tests", .run = show_tests },
         .{ .id = "kreate.runTests", .title = "Run the Story's Tests", .run = run_tests },
+        .{ .id = "kreate.showWordCount", .title = "Show Word Count", .run = show_numbers },
         .{ .id = "kreate.goToAnything", .title = "Go to Anything…", .run = go_to_anything },
         .{
             .id = "kreate.references",
@@ -149,6 +158,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         lucide.variable,
         lucide.@"flask-conical",
         lucide.@"list-checks",
+        lucide.@"chart-column",
         lucide.search,
         lucide.link,
         lucide.pencil,
@@ -181,6 +191,10 @@ fn show_variables(_: *anyopaque) anyerror!void {
 
 fn show_tests(_: *anyopaque) anyerror!void {
     _ = sdk.host().revealSurface(story_tests.surface_id);
+}
+
+fn show_numbers(_: *anyopaque) anyerror!void {
+    _ = sdk.host().revealSurface(story_numbers.surface_id);
 }
 
 fn run_tests(state: *anyopaque) anyerror!void {
@@ -279,6 +293,7 @@ pub fn begin_frame(_: *anyopaque) void {
     player.receive();
     watched.follow();
     story_tests.receive();
+    story_numbers.receive();
 }
 
 /// The settings were changed in fizzy's own pane or its file, which fizzy has read by now.

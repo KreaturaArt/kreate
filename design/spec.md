@@ -3015,7 +3015,11 @@ scene; what both have carries the same names.
    cursor, as far as they can be done, and checks nothing; the seed and the language that the test
    begins with are the session's. *Save as Test* writes the player's session, as `save-test` does,
    and never over a test that is there.
-8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
+8. **Word Count.** The numbers of `kreate stats` (§11.4.7) for the story as it is written, saved or
+   not, and for one of its folders, counted again after each change. While the player has another
+   language, how much of it is translated stands beside them, from the catalogs as they are saved;
+   while a text has no line ID yet, only the story's own numbers do, with the reason.
+9. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
    itself, such as watched expressions and hidden kinds, is in fizzy's settings.
 

@@ -54,7 +54,8 @@ pub fn is_missed(path: []const u8, line: u32) bool {
     return false;
 }
 
-fn follow_document() void {
+/// Has the player play the story of the file that the writer is at.
+pub fn follow_document() void {
     const document = sdk.host().activeDoc() orelse return;
     const path = document.owner.documentPath(document);
     if (language.can_play(path)) player.follow(path);

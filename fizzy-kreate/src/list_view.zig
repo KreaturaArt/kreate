@@ -130,8 +130,9 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
     const is_current = if (options.current) |current| current == index else false;
     const is_hovered = core.widgets.hovered(box.data());
     if (is_current or is_hovered) {
-        const strength: f32 = if (is_current) 0.8 else 0.5;
-        const color = theme.color(.control, .fill).opacity(strength);
+        // By the text's colour, as a panel is filled as the controls are.
+        const strength: f32 = if (is_current) 0.14 else 0.07;
+        const color = theme.color(.window, .text).opacity(strength);
         box.data().borderRectScale().r.fill(.all(4), .{ .color = .{ .color = color } });
     }
 
@@ -302,6 +303,9 @@ fn icon_of(kind: RowKind) []const u8 {
         .test_passed => lucide.@"circle-check",
         .test_failed => lucide.@"circle-x",
         .missed => lucide.@"eye-off",
+        .heading => lucide.@"chevron-down",
+        .speaker => lucide.@"user-round",
+        .folder => lucide.folder,
     };
 }
 
@@ -310,7 +314,7 @@ pub fn color_of(kind: RowKind) dvui.Color {
     return switch (kind) {
         // The red alone is hard to read as a line or a digit on fizzy's dark themes.
         .failure, .test_failed => theme.color(.err, .fill).lerp(theme.color(.window, .text), 0.35),
-        .information, .area, .cue, .event, .test_passed => theme.color(.highlight, .fill),
+        .information, .area, .cue, .event, .test_passed, .heading => theme.color(.highlight, .fill),
         else => dim(theme.color(.window, .text)),
     };
 }

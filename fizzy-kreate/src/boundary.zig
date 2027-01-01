@@ -108,6 +108,10 @@ pub const RowKind = enum(u8) {
     test_failed,
     /// A cue or an option that no story test reaches.
     missed,
+    /// Of the story's numbers: the head of a table, and who speaks.
+    heading,
+    speaker,
+    folder,
 };
 
 /// A row of a list, which stands for a place in a file.
@@ -220,6 +224,9 @@ pub const Order = enum(u8) {
     run_tests,
     /// Runs them all after each change too, or no longer if `number` is 0.
     run_tests_always,
+    /// Counts the story's words, and those of the folder in the words, if there is one, now and
+    /// after each change, or no longer if `number` is 0.
+    count,
 
     /// Whether it is about the story's tests, and not what plays.
     pub fn is_of_tests(order: Order) bool {
@@ -487,6 +494,50 @@ pub const Tests = extern struct {
     pub const empty: Tests = .{};
 };
 
+pub const NumberKind = enum(u8) {
+    /// Of what the texts are, and all of them.
+    group,
+    total,
+    /// Of who speaks them, and of a folder: an empty name is the whole story.
+    speaker,
+    folder,
+};
+
+/// What some of the story's texts count (spec §11.4.7).
+pub const NumberRow = extern struct {
+    name: Bytes = .empty,
+    texts: u32 = 0,
+    words: u32 = 0,
+    characters: u32 = 0,
+    percent_translated: u32 = 0,
+    words_translated: u32 = 0,
+    characters_translated: u32 = 0,
+    kind: NumberKind = .group,
+};
+
+/// The story's numbers. The folders' are always of them all; the others are the folder's.
+pub const Numbers = extern struct {
+    first: [*]const NumberRow = &.{},
+    len: u64 = 0,
+    /// How many areas and so on there are, in words.
+    declared: Bytes = .empty,
+    /// The language whose translation is counted too, or empty.
+    language: Bytes = .empty,
+    /// Empty for the whole story.
+    folder: Bytes = .empty,
+    /// Why there are none, or none of the language.
+    message: Bytes = .empty,
+
+    pub const empty: Numbers = .{};
+
+    pub fn slice(numbers: Numbers) []const NumberRow {
+        return numbers.first[0..@intCast(numbers.len)];
+    }
+};
+
+/// The memory of the numbers, with the bytes they point to.
+pub const numbers_bytes_max: u32 = 1024 * 1024;
+
 /// The memory of a scene, with the bytes it points to.
 pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
 
@@ -543,6 +594,8 @@ pub const calls = struct {
     pub extern fn kreate_service_scene(scene: *Scene) callconv(.c) State;
     /// The story's tests, once they aren't as they were: they hold until the next ones.
     pub extern fn kreate_service_tests(tests: *Tests) callconv(.c) State;
+    /// The story's numbers, once they are counted anew: they hold until the next ones.
+    pub extern fn kreate_service_numbers(numbers: *Numbers) callconv(.c) State;
 };
 
 comptime {
@@ -562,4 +615,6 @@ comptime {
     assert(@sizeOf(Watch) == 40);
     assert(@sizeOf(Scene) == 240);
     assert(@sizeOf(Tests) == 64);
+    assert(@sizeOf(NumberRow) == 48);
+    assert(@sizeOf(Numbers) == 80);
 }

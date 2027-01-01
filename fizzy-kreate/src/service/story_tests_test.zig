@@ -6,7 +6,7 @@ const boundary = @import("../boundary.zig");
 const Stall = @import("player_test.zig").Stall;
 
 /// Plays a copy of a sample of several files, which the test may write in.
-fn open_copy(play: *Stall, sample: []const u8) !void {
+pub fn open_copy(play: *Stall, sample: []const u8) !void {
     try play.init("var gold = 1\n");
     errdefer play.deinit();
     const arena = play.bench.arena.allocator();

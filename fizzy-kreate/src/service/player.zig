@@ -206,7 +206,7 @@ pub const Player = struct {
         // The writer saw another scene than there is now.
         const is_late = play.seen != player.number;
         switch (play.order) {
-            .open, .close, .watch, .run_tests, .run_tests_always => unreachable,
+            .open, .close, .watch, .run_tests, .run_tests_always, .count => unreachable,
             .restart => player.restart(),
             .back_to => if (!is_late) player.go_back(play.number),
             .pick => if (!is_late) {
@@ -463,7 +463,7 @@ pub const Player = struct {
         for (0..pack_remarks_max) |_| console.remark(said.next() orelse return);
     }
 
-    fn language(player: *const Player) []const u8 {
+    pub fn language(player: *const Player) []const u8 {
         return player.language_memory[0..player.language_len];
     }
 

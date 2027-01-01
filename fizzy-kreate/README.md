@@ -22,6 +22,9 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
 - **References** of what stands at the caret, and its new name everywhere with **Rename…**. Both are
   in the right-click menu too. A rename writes the files that aren't open to the disk, and one Undo
   in an open file takes back only that file's part of it.
+- **Word Count**, in the panel: the texts of the story, their words and characters, by what they are,
+  by who speaks them and by folder, as `kreate stats` has them. A click on a folder shows its own.
+  While the story plays in another language, how much of it is translated stands beside them.
 - **The story played**, beside its script: see below.
 
 ## Playing a story
@@ -76,7 +79,7 @@ They are in fizzy's command palette:
 
 | Command | What it does |
 | --- | --- |
-| `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything` | show the list |
+| `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything`, `kreate.showWordCount` | show the list |
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
 | `kreate.references`, `kreate.rename` | for what stands at the caret |
 | `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
@@ -154,6 +157,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
 - `src/player_view.zig` draws the played story, `src/player.zig` has what fizzy knows of it, and
   `src/service/player.zig` plays it on kreate's thread, by way of `src/service/stand.zig`.
   `src/service/events.zig` finds what can be played, for the list of `src/story_events.zig` too.
+- `src/story_numbers.zig` shows what `src/service/census.zig` counts.
 
 `zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.
 
