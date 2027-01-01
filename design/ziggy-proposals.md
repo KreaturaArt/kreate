@@ -95,9 +95,11 @@ empty.
 
 ## 4. Field defaults
 
-**Today.** A schema field has no default value. A `?T` field may be left out and reads as
-`null`, and so may a `[]T` or a `{:}T`, which kreate reads as empty; any other field must be
-written in every document:
+Not sent yet. Written to be the upstream issue as it stands; the last two parts, **For
+kreate** and **Until then**, stay here.
+
+**Today.** A schema field has no default value. A document may leave out a `?T` field, a
+`[]T` and a `{:}T`; any other field must be written in every document:
 
 ```ziggy-schema
 $ = Root
@@ -105,27 +107,100 @@ $ = Root
 struct Root {
     cost_gold: int,
     gain_gold: ?int,
+    tags: []bytes,
 }
 ```
 
 ```text
-o.ziggy:1:20 schema: missing field 'cost_gold'
+missing.ziggy:1:20 schema: missing field 'cost_gold'
 ```
 
 for the document `.{ .gain_gold = 15 }`; `.{ .cost_gold = 10 }` passes. A default,
-`cost_gold: int = 0`, fails with `unexpected token`.
+`cost_gold: int = 0`, fails with `d.ziggy-schema:4:20 unexpected token`.
 
-**Why kreate cares.** Designers write tables of entries that mostly share a value:
-`samples/cardgame-workflow/outcomes.ziggy` writes `.cost_gold = 0, .cost_candles = 0,
-.gain_gold = 0` on every outcome, so the one number that matters is hard to see. Making the
-fields `?int` lets them be left out, but then every reader, the story's titles and the Zig
-core alike, must handle `null` where the game means 0.
+Ziggy's own Zig deserializer already has defaults: a field that a document leaves out takes
+the Zig struct field's default (`finalizeStruct`, `src/Deserializer.zig`). So
+`struct { cost_gold: i64 = 0, gain_gold: ?i64 = null }` decodes `.{ .gain_gold = 15 }` with
+`cost_gold == 0`, and without the `= 0` it fails with `error.MissingField`. The schema can't
+say what the Zig type says, and `ziggy check` refuses a document that the deserializer reads.
 
-**Proposal.** A schema field may give a default after `=`, a literal of the field's type
-(`cost_gold: int = 0`). A document may leave such a field out, and it reads as the default. A
-field without one keeps today's rules. This only accepts more: no schema or document that
-parses today changes meaning.
+**Why.** Tables of entries that mostly share a value. A card game's outcomes, each a cost and
+a gain (`samples/cardgame-workflow/outcomes.ziggy`):
 
-**Once it lands,** decide in spec §3.6.4 that a left-out field reads as its default, let the
-Zig bindings (§11.3.3) give the default to the generated struct field, and drop the zeros
-from the samples' data.
+```ziggy
+{
+    "pay_ferryman": .{ .cost_gold = 10, .cost_candles = 0, .gain_gold = 0 },
+    "swim_across": .{ .cost_gold = 0, .cost_candles = 1, .gain_gold = 0 },
+    "rest_by_fire": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0 },
+    "take_lantern_moth": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0, .cards_given = [.lantern_moth] },
+    "sell_the_lantern": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 15 },
+}
+```
+
+Of its fifteen numbers, three mean something, and they are hard to find among the zeros. A
+`?int` lets the zeros go, but then every reader handles `null` where the data means 0, and a
+document may still write `.cost_gold = null`, a value nobody means.
+
+**Proposal.** A struct field may give a default after `=`, as a Zig struct field does:
+
+```ziggy-schema
+struct Outcome {
+    /// Gold the choice costs.
+    cost_gold: int = 0,
+    cost_candles: int = 0,
+    gain_gold: int = 0,
+}
+```
+
+```ziggy
+{
+    "pay_ferryman": .{ .cost_gold = 10 },
+    "swim_across": .{ .cost_candles = 1 },
+    "rest_by_fire": .{},
+    "take_lantern_moth": .{ .cards_given = [.lantern_moth] },
+    "sell_the_lantern": .{ .gain_gold = 15 },
+}
+```
+
+1. **What a default is.** A value written as in a document, of the field's type, holding no
+   struct, array or map: an integer, a float (an integer is a float, as in a document), `true`
+   or `false`, a string, a union case (`.fight`, or `.shop(2)` for a case with a value), or
+   `null` for a `?T` field. A default that doesn't fit its type is an error in the schema,
+   reported where the default is written.
+2. **Which fields.** Any struct field but `any`, `[]T` and `{:}T`. An `any` field has no type
+   to check a default against (see proposal 3), and a list or a map that is left out is
+   accepted already.
+3. **What changes for a document.** A document may leave out a field with a default, and
+   `ziggy check` accepts it. A field it writes is checked as today: a default never makes
+   `null` acceptable for a field that isn't `?T`.
+4. **What a reader sees.** The default is the value of the left-out field. Ziggy's Zig
+   deserializer doesn't read schemas, so a Zig type whose field should have a schema's
+   default declares it too (`cost_gold: i64 = 0`); a schema and a Zig type then say the same
+   thing, which today they can't.
+5. **Tools.** `ziggy fmt` keeps a default where it is written: `name: Type = value,`. The
+   language server shows a field's default in its hover and its completion, and the
+   tree-sitter grammar of schemas learns it.
+6. **Compatibility.** This only accepts more. `=` after a field's type is a syntax error
+   today, so no schema that parses changes meaning, and no document that passes fails.
+
+One thing the issue should ask upstream: the deserializer reads `null` as the Zig default
+for a non-optional field that has one (`.{ .cost_gold = null }` gives 0), which rule 3
+would have `ziggy check` refuse. Either behaviour is fine for this proposal; the two tools
+should agree.
+
+**For kreate, once it lands:**
+
+1. Spec §3.6.4: a left-out field with a default reads as its default. A story reads it as
+   any other value, with none of the run-time errors of reading a `null`.
+2. `kreate_data` reads defaults in its schema reader and fills them in when it decodes; a
+   core's Zig type that gives its own default must give the same one, or decode reports the
+   difference, as it reports any other disagreement (`agree.zig`).
+3. The Zig bindings (§11.3.3) write the default onto the generated struct field.
+4. kreate's language server shows the default in a field's hover; `kreate fmt` has nothing
+   to do, as data files are Ziggy's to format.
+5. The samples drop their zeros: `outcomes.ziggy` writes three numbers instead of fifteen.
+
+**Until then,** data files write every value. A kreate marker (`/// kreate: default 0`)
+was weighed and left out: stock `ziggy check`, the Ziggy language server and every Ziggy
+reader but kreate's would still require the field, so a data file would pass in one tool and
+fail in the next.
