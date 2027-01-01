@@ -21,6 +21,7 @@ const export_module = @import("export.zig");
 const import_module = @import("import.zig");
 const preview_module = @import("preview.zig");
 const voice_module = @import("voice.zig");
+const stats_module = @import("stats.zig");
 const serves_editors = @import("cli_options").serves_editors;
 const lsp_module = if (serves_editors) @import("lsp.zig") else struct {};
 
@@ -38,6 +39,7 @@ pub const run_export = export_module.run_export;
 pub const run_import = import_module.run_import;
 pub const preview = preview_module.preview;
 pub const voice = voice_module.voice;
+pub const stats = stats_module.stats;
 /// The language packs of a story on the disk, for a player in an editor.
 pub const PackShelf = @import("pack_shelf.zig").Shelf;
 /// What runs the story tests of one.
@@ -82,6 +84,9 @@ const usage =
     \\  voice [DIR] [--language CODE]
     \\                            list the takes that each character's actor records, as
     \\                            CSV files in l10n/voice/CODE
+    \\  stats [DIR] [--language CODE]
+    \\                            count the words of the story, by character and folder, and
+    \\                            how many of them a language has
     \\
     \\'lines', 'export', 'import' and 'build' take '--mod MOD', a folder of data files that
     \\replace the story's: then their texts are those that the mod changed.
@@ -109,6 +114,7 @@ pub fn run(context: *const Context, arguments: []const []const u8) Status {
     if (std.mem.eql(u8, command, "import")) return run_import(context, arguments[1..]);
     if (std.mem.eql(u8, command, "preview")) return preview(context, arguments[1..]);
     if (std.mem.eql(u8, command, "voice")) return voice(context, arguments[1..]);
+    if (std.mem.eql(u8, command, "stats")) return stats(context, arguments[1..]);
     if (std.mem.eql(u8, command, "help") or std.mem.eql(u8, command, "--help")) {
         context.out.writeAll(usage) catch {};
         return .ok;
@@ -161,6 +167,8 @@ test {
     _ = @import("preview_test.zig");
     _ = voice_module;
     _ = @import("voice_test.zig");
+    _ = stats_module;
+    _ = @import("stats_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
     if (serves_editors) _ = @import("lsp_test.zig");

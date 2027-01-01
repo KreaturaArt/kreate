@@ -68,6 +68,8 @@ pub const story_line_ids = @import("story_line_ids.zig");
 pub const translation_units = @import("translation_units.zig");
 pub const memory_carver = @import("memory_carver.zig");
 pub const unit_lines = @import("unit_lines.zig");
+pub const word_count = @import("word_count.zig");
+pub const story_stats = @import("story_stats.zig");
 pub const po = @import("po.zig");
 pub const pack_image = @import("pack_image.zig");
 pub const po_read = @import("po_read.zig");
@@ -258,4 +260,7 @@ test {
     _ = @import("translation_declarations.zig");
     _ = @import("translation_scripts.zig");
     _ = @import("translation_units_test.zig");
+    _ = word_count;
+    _ = story_stats;
+    _ = @import("story_stats_test.zig");
 }

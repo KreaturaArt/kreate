@@ -159,6 +159,18 @@ find it by in the catalog, and the source text:
 A card's name has the lines that print it there as well (`// printed by table/table.krt:22`).
 Change nothing in `l10n/preview/`, as the next run writes it anew, and don't commit it.
 
+**To see how much there is, and how far it is:**
+
+```sh
+$ kreate stats --language de
+texts               number    words  characters   in de        words  characters
+lines                   29      197        1005    100 %        206        1188
+…
+```
+
+It counts by character and by folder too. Without `--language` it counts the story alone. All the
+choices of a line count, and a `{value}` doesn't (spec §11.4.7).
+
 **To record a language's voices:**
 
 ```sh

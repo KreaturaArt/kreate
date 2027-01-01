@@ -2741,6 +2741,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate lines`, `export`, `import` and `build` with `--mod MOD` | the same for the texts that the data files of a mod changed, in the mod's own folder (§10.2.8); `build` writes only the mod's data packs, `MOD.de.kreate`, and nothing for a mod that changes no text |
    | `kreate preview CODE [DIR]` | writes the story with the texts of a language in their places, for reading, to `l10n/preview/CODE/` (§10.3.4) |
    | `kreate voice [DIR] [--language CODE]` | writes the lists of what each character's actor records, in the story's language or another, to `l10n/voice/CODE/` (§10.6) |
+   | `kreate stats [DIR] [--language CODE]` | counts the story's texts, their words and characters, and with a language what its catalog has of them (rule 7); writes no file |
 
    Every command exits with a failure status on an error, so CI runs `kreate check`,
    `kreate test`, `kreate fmt --check`, `kreate lines --check` and `kreate import --check` as they
@@ -2822,6 +2823,27 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    core reads variables with `get_value` (§11.1), and a release build has no compiler for it. An
    area's variable has no value before the first visit, and a data value that is no number, text or
    item is shown as its file has it. An expression is at most 1024 bytes long.
+7. **Counting words.** `kreate stats` counts what a reader can see, as writers are paid by it and
+   scenes are planned by it: the translation units (§10.1), but for the names of items and the
+   language data. It gives the number of texts, their words and their characters: by what they are
+   (lines, options' titles, text templates, other texts of the data, characters' names, tags), the
+   lines by who speaks them, and by folder, each with what is below it. It also counts the areas,
+   cues, options, functions, routines and variables.
+   - **A word** is what stands between two spaces or em dashes and has a letter or a digit in it. So
+     `well-known` is one, and a dash by itself is none. A Chinese or Japanese character (Han,
+     Hiragana, Katakana) is a word of its own. For other languages without spaces, as Thai, the
+     characters are the number to go by.
+   - **A character** is a code point that prints, a space too.
+   - **All choices count**, each once: those of a variation, an `{if …}` and a plural, as each was
+     written and will be translated. A choice goes on the word before it: `stor{@plural(n): y / ies}`
+     is one word.
+   - **A value counts as none**, `{coins}` in a line and a text template's slot alike, and neither
+     does what hangs on it: `{name}'s` is no word of the writer's.
+   - **With `--language`** each number has beside it how much is translated, as a percentage of the
+     source's words, and what the translation counts. Only the language's own catalog is read, and a
+     fuzzy text counts as not translated. It is 100 % only when no text is left. Of a plural that a
+     catalog has as a text for each form (§10.3.1), what the forms begin and end with alike counts
+     once. It needs the line IDs (§10.2).
 
 ### 11.5 The language server
 
