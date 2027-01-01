@@ -3817,7 +3817,7 @@ issue c68e4ab8-693d-4d5f-9fe4-8c3c80629bcb 345 7428435868
 issue f14ff180-3880-46b4-9e84-df93a9602fe4 346 7428436299
  title 23672658888e5d0e7677ada5a3b5b772
  body 5ffda582aadb0e70adf935c20f901d19
- state open
+ state closed completed
  labels bug cli status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
