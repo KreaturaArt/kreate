@@ -206,7 +206,8 @@ pub const Tokenizer = struct {
     }
 
     /// After the first digit: `0x`, `0o`, `0b`, or decimal with an optional fraction and
-    /// exponent. `_` may stand between two digits.
+    /// exponent. `_` may stand between two digits, but not after a leading zero or in the
+    /// exponent.
     fn scan_number(tokenizer: *Tokenizer) Tag {
         const first = tokenizer.source[tokenizer.index - 1];
         assert(first >= '0' and first <= '9');
@@ -222,11 +223,13 @@ pub const Tokenizer = struct {
             if (!tokenizer.scan_digits(base, true)) return .invalid;
             return tokenizer.end_of_number(.integer);
         }
-        if (first == '0' and is_digit(prefix, 10)) {
-            _ = tokenizer.scan_digits(10, false);
-            return .invalid;
-        }
-        if (!tokenizer.scan_digits(10, false)) return .invalid;
+        if (first == '0') {
+            // A leading zero stands alone: neither `01` nor `0_1`.
+            if (is_digit(prefix, 10) or prefix == '_') {
+                _ = tokenizer.scan_digits(10, false);
+                return .invalid;
+            }
+        } else if (!tokenizer.scan_digits(10, false)) return .invalid;
         var tag: Tag = .integer;
         if (tokenizer.peek_byte(0) == '.' and is_digit(tokenizer.peek_byte(1), 10)) {
             tokenizer.index += 1;
@@ -238,7 +241,8 @@ pub const Tokenizer = struct {
             tokenizer.index += 1;
             const sign = tokenizer.peek_byte(0);
             if (sign == '+' or sign == '-') tokenizer.index += 1;
-            if (!tokenizer.scan_digits(10, true)) return .invalid;
+            if (!is_digit(tokenizer.peek_byte(0), 10)) return .invalid;
+            while (is_digit(tokenizer.peek_byte(0), 10)) tokenizer.index += 1;
             tag = .float;
         }
         return tokenizer.end_of_number(tag);
@@ -350,6 +354,14 @@ test "numbers and words" {
         .null,
     });
     try expect_tags("01", &.{.invalid});
+    try expect_tags("0_1", &.{.invalid});
+    try expect_tags("-0_1", &.{.invalid});
+    try expect_tags("0 -0 0.5 0e5 1e+10 1_0.0_1", &.{
+        .integer, .integer, .float, .float, .float, .float,
+    });
+    try expect_tags("1e4_00", &.{ .invalid, .invalid });
+    try expect_tags("1e", &.{.invalid});
+    try expect_tags("1e-", &.{.invalid});
     try expect_tags("1__0", &.{ .invalid, .invalid });
     try expect_tags("1_", &.{ .invalid, .invalid });
     try expect_tags("12ab", &.{ .invalid, .invalid });
