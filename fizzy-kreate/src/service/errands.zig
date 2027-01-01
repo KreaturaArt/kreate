@@ -19,6 +19,7 @@ const FileText = boundary.FileText;
 const Found = boundary.Found;
 const Row = boundary.Row;
 const Rows = Sheet(Row);
+const Snippets = Sheet(boundary.Snippet);
 const Texts = Sheet(FileText);
 const Timestamp = std.Io.Timestamp;
 const path_bytes_max = lsp_server.limits.uri_bytes_max;
@@ -46,6 +47,7 @@ pub fn run(clerk: *Clerk, errand: boundary.Errand, job: *const Job, now: Timesta
         .search => search(clerk, job, memory, now),
         .rename => rename(clerk, job, memory, now),
         .fix => fix(clerk, job, memory, now),
+        .snippets => snippets(clerk, job, memory),
     } else refuse(clerk, "no story is open");
     clerk.counter.finish(errand, found catch |failure| .{
         .message = .of(switch (failure) {
@@ -256,6 +258,24 @@ fn fix(clerk: *Clerk, job: *const Job, memory: []align(8) u8, now: Timestamp) Fa
         return change(clerk, &edit, memory);
     }
     return refuse(clerk, "the problem has gone since");
+}
+
+/// What the story lists for its writers, as it last linked.
+fn snippets(clerk: *Clerk, job: *const Job, memory: []align(8) u8) Failure!Found {
+    const uri = clerk.uri_of(job.path) orelse return refuse(clerk, "the file has no name");
+    const slot = clerk.server.documents.find(uri) orelse
+        return refuse(clerk, "the file isn't one of a story's");
+    const arena = clerk.arena.allocator();
+    const listed = try lsp_server.snippets_of_open_file(&clerk.server, slot, arena);
+    var sheet: Snippets = .init(memory);
+    for (listed) |*snippet| {
+        try sheet.add(.{
+            .title = try sheet.copy(snippet.title),
+            .group = try sheet.copy(snippet.group orelse ""),
+            .text = try sheet.copy(snippet.text),
+        });
+    }
+    return .{ .snippets = .{ .first = sheet.list().ptr, .len = sheet.count } };
 }
 
 /// The files that `edit` changes, with their new texts.

@@ -3055,6 +3055,10 @@ scene; what both have carries the same names.
    cursor, as far in as its line stands, and below that line if there is something on it. Each links
    where it belongs and has the layout of §2.7.
 
+   After them come the story's own snippets (§3.7.5), as they stand when the menu opens, those of a
+   group in a menu of their own. They go in as the others do. A command inserts one by its title,
+   which is the way to them on a Mac, whose menus can't change with the open file.
+
    The last rows are help, in the browser: this spec at the heading for what stands at the cursor,
    be it a word of kreate's, text, or what the line is; the writer's guide (§19); and
    [concepts.md](../docs/concepts.md).

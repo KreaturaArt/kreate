@@ -12,6 +12,7 @@ const editor = @import("editor.zig");
 const help = @import("help.zig");
 const language = @import("language.zig");
 const new_files = @import("new_files.zig");
+const own_snippets = @import("own_snippets.zig");
 const player_commands = @import("player_commands.zig");
 const snippets = @import("snippets.zig");
 
@@ -27,7 +28,8 @@ const Row = struct {
     command: [:0]const u8 = "",
 };
 
-const rows = rows: {
+/// The rows above the story's own snippets, which only the open file's story says.
+const first_rows = rows: {
     var inserting: [snippets.all.len]Row = undefined;
     for (&inserting, snippets.all) |*row, snippet| {
         row.* = .{ .title = "Insert " ++ snippet.title, .command = command_of(snippet) };
@@ -38,14 +40,23 @@ const rows = rows: {
         .{ .title = "Add the Tool Files' Schemas", .command = new_files.schemas_id },
         .{},
     };
-    const helping = [_]Row{
-        .{},
-        .{ .title = "Help for What Stands Here", .command = help.here_id },
-        .{ .title = "The Writer's Guide", .command = help.guide_id },
-        .{ .title = "How a Game Talks to a Story", .command = help.concepts_id },
-    };
-    break :rows making ++ inserting ++ helping;
+    break :rows making ++ inserting;
 };
+
+const last_rows = [_]Row{
+    .{},
+    .{ .title = "Help for What Stands Here", .command = help.here_id },
+    .{ .title = "The Writer's Guide", .command = help.guide_id },
+    .{ .title = "How a Game Talks to a Story", .command = help.concepts_id },
+};
+
+/// macOS asks for them once, so the story's own snippets are a row that asks which.
+const native_rows = first_rows ++ [_]Row{
+    .{ .title = own_snippets.insert_title, .command = own_snippets.insert_id },
+} ++ last_rows;
+
+/// Whether the menu was open in the last frame.
+var was_open = false;
 
 fn command_of(comptime snippet: Snippet) [:0]const u8 {
     return "kreate.insert." ++ snippet.name;
@@ -72,7 +83,7 @@ pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
         });
     }
     try host.registerMenu(.{ .id = id, .owner = owner, .title = title, .draw = draw });
-    for (&rows) |*row| {
+    for (&native_rows) |*row| {
         if (row.command.len == 0) continue;
         try host.registerNativeMenuItem(.{
             .id = row.command,
@@ -98,15 +109,31 @@ fn run_native(context: ?*anyopaque) anyerror!void {
 fn draw(_: ?*anyopaque) anyerror!void {
     var bar = widgets.menu(@src(), .horizontal, .{});
     defer bar.deinit();
-    const place = draw_title() orelse return;
+    const place = draw_title() orelse {
+        was_open = false;
+        return;
+    };
+    if (!was_open) own_snippets.fetch();
+    was_open = true;
     var popup = widgets.floatingMenu(
         @src(),
         .{ .from = place, .frost = widgets.menuFrost() },
         widgets.menuSurfaceOptions(),
     );
     defer popup.deinit();
+    try draw_rows(popup, &first_rows, 0);
+    own_snippets.draw_rows(popup);
+    try draw_rows(popup, &last_rows, first_rows.len);
+}
+
+/// Each row has a number of its own, from `first_number` on.
+fn draw_rows(
+    popup: *widgets.FloatingMenuWidget,
+    rows: []const Row,
+    first_number: usize,
+) !void {
     const host = sdk.host();
-    for (&rows, 0..) |*row, number| {
+    for (rows, first_number..) |*row, number| {
         if (row.command.len == 0) {
             _ = dvui.separator(@src(), .{ .expand = .horizontal, .id_extra = number });
             continue;
@@ -146,12 +173,6 @@ fn can_insert(home: snippets.Home) bool {
 }
 
 fn insert(snippet: *const Snippet) void {
-    const arena = sdk.host().arena();
-    const here = editor.caret(arena) orelse return;
-    const text = editor.text_of(here.path, arena) orelse return;
-    const offset = editor.offset_of(text, here.line, here.column);
-    const found = snippets.insertion(arena, text, offset, snippet.text) catch
-        return changes.tell("There is no memory for it.");
-    const place = editor.place_of(here.path, text, found.offset);
-    if (!editor.insert(&place, found.text, arena)) changes.tell("The text can't be changed.");
+    const failure = editor.insert_snippet(snippet.text, sdk.host().arena());
+    if (failure) |reason| changes.tell(reason);
 }

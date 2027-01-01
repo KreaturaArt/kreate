@@ -4,6 +4,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const sdk = @import("fizzy_sdk");
+const snippets = @import("snippets.zig");
 const Place = @import("jumps.zig").Place;
 
 const Allocator = std.mem.Allocator;
@@ -66,6 +67,18 @@ pub fn insert(place: *const Place, text: []const u8, arena: Allocator) bool {
         .column = place.column + 1,
         .path = place.path,
     }, arena);
+}
+
+/// Puts the lines `text` where the caret is, or below its line if that has something on it, or
+/// says why not.
+pub fn insert_snippet(text: []const u8, arena: Allocator) ?[]const u8 {
+    const here = caret(arena) orelse return "No text is open.";
+    const whole = text_of(here.path, arena) orelse return "No text is open.";
+    const offset = offset_of(whole, here.line, here.column);
+    const found = snippets.insertion(arena, whole, offset, text) catch
+        return "There is no memory for it.";
+    const place = place_of(here.path, whole, found.offset);
+    return if (insert(&place, found.text, arena)) null else "The text can't be changed.";
 }
 
 fn call(command: []const u8, args: anytype, arena: Allocator) bool {

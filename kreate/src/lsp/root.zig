@@ -14,6 +14,8 @@ pub const Reserved = @import("reserved.zig").Reserved;
 pub const Server = @import("server.zig").Server;
 pub const options = @import("options.zig");
 pub const limits = @import("limits.zig");
+/// The pieces of script that a story itself lists.
+pub const snippets_of_open_file = @import("snippets.zig").of_open_file;
 pub const matches = @import("completions.zig").matches;
 /// Whether a word can name something of a story.
 pub const is_name = @import("compiler").story_files.is_name;

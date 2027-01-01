@@ -93,6 +93,7 @@ test {
     _ = language;
     _ = lists;
     _ = player_view;
+    _ = @import("src/own_snippets.zig");
     _ = @import("src/player.zig");
     _ = @import("src/story_events.zig");
     _ = @import("src/story_numbers.zig");

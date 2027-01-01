@@ -7,6 +7,7 @@ const compiler = @import("compiler");
 const kreate_data = @import("kreate_data");
 const limits = @import("limits.zig");
 const names_in_data = @import("names_in_data.zig");
+const Server = @import("server.zig").Server;
 const Story = @import("names.zig").Story;
 
 const Allocator = std.mem.Allocator;
@@ -22,6 +23,21 @@ pub const Snippet = struct {
     /// Its lines, without the newline after the last.
     text: []const u8,
 };
+
+/// The snippets of the story of the open file in `slot`, for who has the server in its own
+/// process, or none before it first links. They are in `arena`.
+pub fn of_open_file(
+    server: *Server,
+    slot: u32,
+    arena: Allocator,
+) Allocator.Error![]const Snippet {
+    const stories = &server.stories;
+    const index = stories.find(&server.documents, slot) orelse return &.{};
+    const link = stories.stories[index].linked orelse return &.{};
+    server.sink = .init(stories.scratch.diagnostics);
+    const story: Story = .of(link, arena, &server.sink);
+    return all_of(&story, arena);
+}
 
 /// The snippets of `story` as it last linked, in their order, in `arena`: at most
 /// `limits.snippets_max`. One without a title or a text is none.

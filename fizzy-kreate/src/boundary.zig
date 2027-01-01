@@ -163,6 +163,23 @@ pub const FileTexts = extern struct {
     }
 };
 
+/// A piece of script that the story itself lists (spec §3.7.5).
+pub const Snippet = extern struct {
+    title: Bytes,
+    /// Empty for one that stands by itself.
+    group: Bytes = .empty,
+    text: Bytes,
+};
+
+pub const Snippets = extern struct {
+    first: [*]const Snippet = &.{},
+    len: u64 = 0,
+
+    pub fn slice(snippets: Snippets) []const Snippet {
+        return snippets.first[0..@intCast(snippets.len)];
+    }
+};
+
 /// The hash of a file's text.
 pub fn hash_of(text: []const u8) u64 {
     return std.hash.Wyhash.hash(0, text);
@@ -180,12 +197,15 @@ pub const Errand = enum(u8) {
     rename,
     /// A problem's fix, whose title is the words.
     fix,
+    /// The snippets of the story that a file is of.
+    snippets,
 };
 
-/// What came of an errand: rows, files to change, or nothing and why.
+/// What came of an errand: rows, files to change, snippets, or nothing and why.
 pub const Found = extern struct {
     rows: Rows = .empty,
     files: FileTexts = .{},
+    snippets: Snippets = .{},
     /// Why there is nothing, or what else is to be done.
     message: Bytes = .empty,
 
@@ -628,7 +648,8 @@ comptime {
     assert(@sizeOf(Item) == 80);
     assert(@sizeOf(Row) == 80);
     assert(@sizeOf(FileText) == 40);
-    assert(@sizeOf(Found) == 48);
+    assert(@sizeOf(Snippet) == 48);
+    assert(@sizeOf(Found) == 64);
     assert(@sizeOf(Span) == 24);
     assert(@sizeOf(PlayRow) == 112);
     assert(@sizeOf(Play) == 32);

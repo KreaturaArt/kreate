@@ -186,3 +186,49 @@ test "the problems of a story, their fixes, and a rename" {
     try bench.work();
     try testing.expectEqual(0, bench.service.counter.receive_problems().?.rows.len);
 }
+
+test "the snippets that a story lists for its writers" {
+    var bench: Bench = undefined;
+    try bench.init();
+    defer bench.deinit();
+    const arena = bench.arena.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const io = testing.io;
+    const script = "area pier\n    cue hail again\n        | Ahoy.\n    end cue\nend area\n";
+    const files = [_][2][]const u8{
+        .{ "story.krt", script },
+        .{
+            "snippets.ziggy-schema",
+            "$ = []Snippet\nstruct Snippet {\n    title: bytes,\n    group: ?bytes,\n" ++
+                "    text: bytes,\n}\n",
+        },
+        .{
+            "snippets.ziggy",
+            \\[
+            \\    .{ .title = "Aside", .text = "| Hm." },
+            \\    .{ .title = "Greeting", .group = "Talk", .text = "cue hi\n    | Hi.\nend cue\n" },
+            \\]
+            \\
+        },
+    };
+    for (files) |file| {
+        try temporary.dir.writeFile(io, .{ .sub_path = file[0], .data = file[1] });
+    }
+    const path = try temporary.dir.realPathFileAlloc(io, "story.krt", arena);
+    bench.service.desk.put(path, script);
+    try bench.rest();
+    const place: boundary.Place = .{ .path = .of(path), .text = .of(script), .offset = 0 };
+    const found = (try fetch(&bench, .snippets, &place, "")).snippets.slice();
+    try testing.expectEqual(2, found.len);
+    try testing.expectEqualStrings("Aside", found[0].title.slice());
+    try testing.expectEqualStrings("", found[0].group.slice());
+    try testing.expectEqualStrings("| Hm.", found[0].text.slice());
+    try testing.expectEqualStrings("Talk", found[1].group.slice());
+    try testing.expectEqualStrings("cue hi\n    | Hi.\nend cue", found[1].text.slice());
+
+    // Another story has none.
+    const other: boundary.Place = .{ .path = .of("/nowhere.krt"), .text = .of(""), .offset = 0 };
+    const nothing = try fetch(&bench, .snippets, &other, "");
+    try testing.expectEqual(0, nothing.snippets.len);
+}

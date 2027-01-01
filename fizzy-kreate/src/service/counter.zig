@@ -58,6 +58,7 @@ pub const Counter = struct {
     search: RowsTray,
     rename: FilesTray,
     fix: FilesTray,
+    snippets: RowsTray,
 
     /// The memory isn't filled.
     pub fn init(counter: *Counter, io: std.Io, left: *std.Io.Event) void {
@@ -71,6 +72,7 @@ pub const Counter = struct {
         counter.search.init();
         counter.rename.init();
         counter.fix.init();
+        counter.snippets.init();
     }
 
     // What fizzy's thread does.
@@ -119,6 +121,7 @@ pub const Counter = struct {
             .search => counter.search.take(),
             .rename => counter.rename.take(),
             .fix => counter.fix.take(),
+            .snippets => counter.snippets.take(),
         };
     }
 
@@ -129,6 +132,7 @@ pub const Counter = struct {
             .search => counter.search.forget(),
             .rename => counter.rename.forget(),
             .fix => counter.fix.forget(),
+            .snippets => counter.snippets.forget(),
         }
     }
 
@@ -157,6 +161,7 @@ pub const Counter = struct {
             .search => counter.search.start(),
             .rename => counter.rename.start(),
             .fix => counter.fix.start(),
+            .snippets => counter.snippets.start(),
         };
     }
 
@@ -172,6 +177,7 @@ pub const Counter = struct {
             .search => counter.search.finish(found),
             .rename => counter.rename.finish(found),
             .fix => counter.fix.finish(found),
+            .snippets => counter.snippets.finish(found),
         }
     }
 
