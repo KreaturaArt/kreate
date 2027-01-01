@@ -41,14 +41,15 @@
         },
         // Ziggy itself, KreaturaArt's fork: v0.3.0 with the changes kreate proposed upstream
         // that are in its main (design/ziggy-proposals.md), doc comments on every top-level
-        // declaration and `?any`, its tree-sitter parsers as modules, and number fixes.
+        // declaration and `?any`, its tree-sitter parsers as modules, number fixes, and fixes
+        // to enums, unions, structs with many fields and fields after a skipped one.
         // `kreate lsp` formats and checks Ziggy files with its module (src/lsp/ziggy_files.zig,
         // spec §11.5.6). Lazy, and only fetched for kreate's own build, as xmlread is. Its
         // build.zig runs `git describe --match *.*.*` in the repository around it, kreate's, and
         // panics at a tag with a single `-` in it: kreate's versions are plain `vX.Y.Z`.
         .ziggy = .{
-            .url = "git+https://github.com/KreaturaArt/ziggy#28061e252e53d95541087c5ce3c2bdb52b7aa6ec",
-            .hash = "ziggy-0.3.0-kTg8v0zSCwCA1Uz8SueJpQz2gwo3G_OsMu8MsTwN0ti8",
+            .url = "git+https://github.com/KreaturaArt/ziggy#725f7a1b742992c5fe345362f44414b0695a6df4",
+            .hash = "ziggy-0.3.0-kTg8v5HbCwAv7Vj8THttSjhZG3_Gr9z8BtZVPNjLBgea",
             .lazy = true,
         },
     },
