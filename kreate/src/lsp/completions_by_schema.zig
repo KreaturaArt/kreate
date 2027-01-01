@@ -59,7 +59,7 @@ const Finding = struct {
             try finding.list.append(arena, .{
                 .label = try std.mem.concat(arena, u8, &.{ prefix, name, suffix }),
                 .kind = if (is_case) .EnumMember else .Field,
-                .detail = if (has_type) schema.type_text(member.type) else null,
+                .detail = if (has_type) try detail_of(arena, schema, index) else null,
                 .rank = if (is_case or !may_be_missing(schema, index)) .inside else .optional,
                 .documentation = try finding.docs_of(index),
             });
@@ -132,9 +132,18 @@ const Finding = struct {
     }
 };
 
-/// Whether a struct may do without its field `member`.
+/// Whether a struct may do without its field `member`: it reads as null, empty or its default.
 fn may_be_missing(schema: *const Schema, member: u32) bool {
-    return schema.types[schema.members[member].type].optional or schema.may_be_left_out(member);
+    const field = schema.members[member];
+    if (field.default.is_given()) return true;
+    return schema.types[field.type].optional or schema.may_be_left_out(member);
+}
+
+/// A field's type, and its default if it has one: `int = 0`.
+fn detail_of(arena: Allocator, schema: *const Schema, member: u32) Allocator.Error![]const u8 {
+    const type_text = schema.type_text(schema.members[member].type);
+    const default = schema.default_text(member) orelse return type_text;
+    return std.mem.concat(arena, u8, &.{ type_text, " = ", default });
 }
 
 /// What may stand at `place`: a field's name, or a value.

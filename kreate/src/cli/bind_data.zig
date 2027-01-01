@@ -194,10 +194,36 @@ fn write_members(binding: *Binding, file: File, declaration: u32, depth: u32) Wr
                 found.tag == .any;
             if (is_item_slot and !found.optional) try writer.writeAll("?");
             try write_type(writer, file, member.type, member.marker);
+            try write_default(writer, schema, @intCast(index));
         }
         try writer.writeAll(",\n");
     }
     return written;
+}
+
+/// ` = 0`: the field's default, as the schema gives it (§3.6.4), so the Zig type says the same
+/// as the schema. A union's case with a value gets none, as a decode can't compare one: it
+/// writes the schema's.
+fn write_default(writer: *Writer, schema: *const Schema, member: u32) Writer.Error!void {
+    const value = schema.default_value(member) orelse return;
+    const empty: kreate_data.document.Document = .{ .source = schema.source, .nodes = &.{} };
+    const document = schema.read_defaults(empty);
+    const text = document.text(value);
+    assert(text.len > 0);
+    switch (document.node(value).tag) {
+        .null, .integer, .true, .false => try writer.print(" = {s}", .{text}),
+        .float => if (std.mem.eql(u8, text, "nan")) {
+            try writer.writeAll(" = std.math.nan(f32)");
+        } else if (std.mem.endsWith(u8, text, "inf")) {
+            try writer.print(" = {s}std.math.inf(f32)", .{text[0 .. text.len - "inf".len]});
+        } else {
+            try writer.print(" = {s}", .{text});
+        },
+        .@"enum" => try writer.print(" = .{f}", .{fmtId(document.name(value))}),
+        .@"union" => {},
+        // A default is no string, list, struct or map (schema_defaults.zig).
+        else => unreachable,
+    }
 }
 
 fn report_case(binding: *Binding, file: File, member: u32) void {

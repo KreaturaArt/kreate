@@ -391,6 +391,54 @@ test "§3.6.5: a keyed map's enum has its items in the order the keys are writte
     };
 }
 
+test "§3.6.4: a field's default is the Zig field's, but for a case with a value" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    try folder.createDirPath(io, "tale");
+    const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
+    const relics_schema =
+        \\/// kreate: enum Relic
+        \\$ = {:}Relic
+        \\struct Relic {
+        \\    cost: int = -1,
+        \\    ratio: float = 0.5,
+        \\    far: float = -inf,
+        \\    lit: bool = true,
+        \\    bonus: ?int = null,
+        \\    /// kreate: item Relic
+        \\    next: ?any = .bell,
+        \\    reward: Reward = .nothing,
+        \\    special: Reward = .gold(2),
+        \\    union Reward { nothing, gold: int }
+        \\}
+        \\
+    ;
+    try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy-schema", .data = relics_schema });
+    try folder.writeFile(io, .{ .sub_path = "tale/relics.ziggy", .data = "{ \"bell\": .{} }" });
+    const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
+    try testing.expectEqualStrings("", printed.err);
+    const fields = [_][]const u8{
+        "cost: i32 = -1,",
+        "ratio: f32 = 0.5,",
+        "far: f32 = -std.math.inf(f32),",
+        "lit: bool = true,",
+        "bonus: ?i32 = null,",
+        "next: ?story.Relic = .bell,",
+        "reward: story.data.relics.Relic.Reward = .nothing,",
+        "special: story.data.relics.Relic.Reward,",
+    };
+    for (fields) |field| {
+        errdefer std.debug.print("missing {s} in\n{s}\n", .{ field, printed.out });
+        try testing.expect(std.mem.indexOf(u8, printed.out, field) != null);
+    }
+}
+
 test "kreate bind refuses what Zig can't name or type, each at its place" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

@@ -130,6 +130,7 @@ fn write_declared(page: *Page, schema: *const Schema, index: u32) Writer.Error!v
     const type_index = schema.members[index].type;
     if (type_index == no_type) return;
     try page.writer().print(": {s}", .{schema.type_text(type_index)});
+    if (schema.default_text(index)) |default| try page.writer().print(" = {s}", .{default});
 }
 
 /// A struct with its fields, or a union with its cases.
