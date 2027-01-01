@@ -195,8 +195,7 @@ pub const Tokenizer = struct {
         }
     }
 
-    /// After `\u`: its four digits, and the second half of a pair after its first. A half alone
-    /// is no character, which stock ziggy reads as U+FFFD (spec §3.6.4).
+    /// After `\u`: its four digits, and the second half of a pair after its first.
     fn scan_unicode_escape(tokenizer: *Tokenizer) bool {
         const start = tokenizer.index - 2;
         const rest = tokenizer.source[start..];
@@ -382,7 +381,7 @@ test "numbers and words" {
 test "strings, escapes and string lines" {
     try expect_tags("\"plain\" \"a\\n\\u00e9\\ud83d\\uDE00\\x41\"", &.{ .string, .string_escaped });
     try expect_tags("\"\\q\"", &.{ .invalid, .invalid });
-    for ([_][]const u8{ "u{e9}", "ud800", "ude00", "ud800\\u0041", "u00e", "u00g0" }) |escape| {
+    for ([_][]const u8{ "u{e9}", "u", "u00e", "u00g0" }) |escape| {
         var buffer: [32]u8 = undefined;
         const source = try std.fmt.bufPrint(&buffer, "\"a\\{s}\"", .{escape});
         try expect_fault(source, 2, .unicode_escape);

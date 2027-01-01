@@ -119,20 +119,21 @@ fn write_escaped(writer: *std.Io.Writer, body: []const u8) std.Io.Writer.Error!v
 }
 
 pub const UnicodeEscape = struct {
-    /// Never a surrogate.
+    /// Never a surrogate: half a pair reads as U+FFFD, as in Ziggy.
     code_point: u21,
     /// The bytes it is written in: 6, or 12 for a pair.
     length: u32,
 };
 
 /// The `\uHHHH` at the start of `text`, or the pair `\uD83D\uDE00` of a character above U+FFFF,
-/// as in JSON. Null if it isn't one, or is half a pair.
+/// as in JSON. Null if it isn't one.
 pub fn read_unicode_escape(text: []const u8) ?UnicodeEscape {
     const first = read_hex_digits(text) orelse return null;
-    if (std.unicode.utf16IsLowSurrogate(first)) return null;
+    const half: UnicodeEscape = .{ .code_point = std.unicode.replacement_character, .length = 6 };
+    if (std.unicode.utf16IsLowSurrogate(first)) return half;
     if (!std.unicode.utf16IsHighSurrogate(first)) return .{ .code_point = first, .length = 6 };
-    const second = read_hex_digits(text[6..]) orelse return null;
-    const code_point = std.unicode.utf16DecodeSurrogatePair(&.{ first, second }) catch return null;
+    const second = read_hex_digits(text[6..]) orelse return half;
+    const code_point = std.unicode.utf16DecodeSurrogatePair(&.{ first, second }) catch return half;
     assert(code_point > 0xffff);
     return .{ .code_point = code_point, .length = 12 };
 }
@@ -186,6 +187,11 @@ test "strings decode their escapes and lines" {
     try std.testing.expectEqualStrings(
         "a\nAé😀\"",
         try decode_string(.string_escaped, escaped, &buffer),
+    );
+    const halves = "\"\\ud83da\\ude00\\ud83d\\u0041\"";
+    try std.testing.expectEqualStrings(
+        "\u{fffd}a\u{fffd}\u{fffd}A",
+        try decode_string(.string_escaped, halves, &buffer),
     );
     const lines = "\\\\one\n    \\\\two";
     try std.testing.expectEqualStrings(

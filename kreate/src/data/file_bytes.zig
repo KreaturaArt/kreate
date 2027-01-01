@@ -15,8 +15,7 @@ pub const Fault = struct {
         return switch (fault.kind) {
             .control_byte => "a control byte can't stand here",
             .not_utf8 => "not valid UTF-8",
-            .unicode_escape => "a character is written '\\u00e9', four hex digits, and one " ++
-                "above U+FFFF as two halves: '\\ud83d\\ude00'",
+            .unicode_escape => "'\\u' takes four hex digits, as in '\\u00e9'",
         };
     }
 };
