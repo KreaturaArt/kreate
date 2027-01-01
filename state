@@ -4309,7 +4309,7 @@ issue 6f029dae-3d60-4618-8201-303ffc849e11 388 7432377353
 issue aeac3f02-fec7-4894-b8f0-ae2cea29b3a4 389 7432377508
  title 43df16c0d2f80e0f1f559a4ca157bb4a
  body 395b0906b438b1b08d39af34f7faf76c
- state open
+ state closed completed
  labels compiler status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
