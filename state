@@ -4427,7 +4427,7 @@ issue 78321785-ec02-4d0b-bdc0-140ca1f88bf3 400 7435161507
 issue 65c33996-413d-4bab-b669-b64c9124621a 401 7435162120
  title 54f6161f85c2352b3b7628133dcd1f23
  body 4e440604806acb4edc8634ee92282bb5
- state open
+ state closed completed
  labels samples status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
