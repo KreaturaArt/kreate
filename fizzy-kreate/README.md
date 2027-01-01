@@ -21,8 +21,27 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
 - **References** of what stands at the caret, and its new name everywhere with **Rename…**. Both are
   in the right-click menu too. A rename writes the files that aren't open to the disk, and one Undo
   in an open file takes back only that file's part of it.
+- **The story played**, beside its script: see below.
 
-Planned is the story played beside its text.
+## Playing a story
+
+A script's preview is the story as it plays. fizzy shows a preview alone at first; **Split**, above
+it, puts the script beside it, and fizzy remembers that for every file with a preview, Markdown's
+too.
+
+- It begins where the story does. A story whose `story.krt` has no area begins nowhere: the command
+  *Play: Do a Command…* with `start harbour.talk_mara` starts an area of your choice.
+- Pick an option with a click or its number. The arrow at a divider goes back to before that turn.
+  The bar above goes to the start or one turn back, copies the text played so far, and shows or
+  hides the tags.
+- What you change in any script of the story, saved or not, is played at once: the same picks over
+  the changed story, with what is new lit up for a moment. If a pick is no longer possible, the
+  session stops before it, and goes on once it is possible again.
+- While the story has an error, the last one without stays, pale, with the error above it. A click
+  on the error goes to its place, and so does Ctrl, or Cmd on a Mac, and a click on a line, an
+  option or a call.
+- The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
+  story waits for.
 
 ## Commands
 
@@ -33,6 +52,9 @@ They are in fizzy's command palette:
 | `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything` | show the list |
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
 | `kreate.references`, `kreate.rename` | for what stands at the caret |
+| `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
+| `kreate.playPick` | picks the option with a number |
+| `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `seed 7` |
 | `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |
 
 *Next Problem* has the key Ctrl+., or Cmd+. on a Mac, while a file of a story is open. A setting of
@@ -96,6 +118,10 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
 - `src/service/desk.zig` is where they leave their questions and answers, `src/service/clerk.zig`
   the thread that has the language server answer them. `src/service/errands.zig` is what the lists
   ask for.
+- `src/player_view.zig` draws the played story, `src/player.zig` has what fizzy knows of it, and
+  `src/service/player.zig` plays it on kreate's thread, by way of `src/service/stand.zig`.
+
+`zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.
 
 fizzy answers commands on a socket ([its CONTROL.md][control]), also when it runs without a screen
 (`SDL_VIDEO_DRIVER=offscreen`), so what the plugin does can be tried by a script.

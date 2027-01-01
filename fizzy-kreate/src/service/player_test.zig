@@ -277,4 +277,11 @@ test "a file that is no story's is told of, and one of another story plays that 
         try testing.expect(row.column < line.len);
         try testing.expect(line[row.column] != ' ');
     }
+    // It has no area to start in, so it begins anew where the session did.
+    const said = "remark the story has no area to start in\n";
+    const begun = try std.mem.replaceOwned(u8, arena, try play.shown(), said, "");
+    try play.pick(1);
+    try testing.expectEqual(2, play.scene.turns_count);
+    try play.do(.{ .order = .restart });
+    try play.expect(begun);
 }

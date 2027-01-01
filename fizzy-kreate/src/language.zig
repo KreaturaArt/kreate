@@ -86,7 +86,14 @@ pub fn document_opened(
     path: []const u8,
     text: []const u8,
 ) void {
-    if (is_asked(extension, path)) calls.kreate_service_put(.of(path), .of(text));
+    _ = tell(extension, path, text);
+}
+
+/// Has the service know the text of a file; false for one that isn't on the disk.
+pub fn tell(extension: []const u8, path: []const u8, text: []const u8) bool {
+    if (!is_asked(extension, path)) return false;
+    calls.kreate_service_put(.of(path), .of(text));
+    return true;
 }
 
 pub fn hover(

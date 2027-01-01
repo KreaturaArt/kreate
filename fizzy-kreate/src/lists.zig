@@ -11,6 +11,8 @@ const editor = @import("editor.zig");
 const language = @import("language.zig");
 const list_view = @import("list_view.zig");
 const outline = @import("outline.zig");
+const player_commands = @import("player_commands.zig");
+const player = @import("player.zig");
 const problems = @import("problems.zig");
 const references = @import("references.zig");
 const search = @import("search.zig");
@@ -25,6 +27,7 @@ const outline_id = "kreate.outline";
 pub fn register(host: *Host, owner: *sdk.Plugin) !void {
     try register_surfaces(host, owner);
     try register_commands(host, owner);
+    try player_commands.register(host, owner);
     try host.registerFileRowDecorator(.{ .owner = owner, .draw = draw_mark });
     try host.registerMenuSection(.{
         .id = "kreate.menu.document",
@@ -215,6 +218,7 @@ pub fn begin_frame(_: *anyopaque) void {
     references.receive();
     search.receive();
     changes.receive();
+    player.receive();
 }
 
 /// The settings were changed in fizzy's own pane or its file, which fizzy has read by now.

@@ -7,6 +7,7 @@ const sdk = @import("fizzy_sdk");
 const highlight = @import("src/highlight.zig");
 const language = @import("src/language.zig");
 const lists = @import("src/lists.zig");
+const player_view = @import("src/player_view.zig");
 const settings = @import("src/settings.zig");
 
 /// The plugin's identity from plugin.zig.zon. The SDK's own root of the library reads it here.
@@ -37,6 +38,8 @@ const language_support: sdk.LanguageSupport = .{
     .id = plugin_options.id,
     .owner = &plugin,
     .vtable = &.{
+        .supportsPreview = player_view.supports_preview,
+        .previewPane = player_view.draw_pane,
         .treeSitterHighlight = highlight.tree_sitter_highlight,
         .documentOpened = language.document_opened,
         .hover = language.hover,
@@ -89,5 +92,7 @@ test {
     _ = highlight;
     _ = language;
     _ = lists;
+    _ = player_view;
+    _ = @import("src/player.zig");
     _ = @import("src/jumps.zig");
 }

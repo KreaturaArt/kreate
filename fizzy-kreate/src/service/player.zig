@@ -353,7 +353,14 @@ pub const Player = struct {
         return true;
     }
 
+    /// Begins anew at the story's start; where it has none, at the session's own.
     fn restart(player: *Player) void {
+        var buffer: [kreate.console.start_command_bytes_max]u8 = undefined;
+        const story = player.take.?.console.runner.story;
+        const has_start = kreate.console.start_command(story, &buffer) != null;
+        if (!has_start and !player.session.full and player.session.turns_count() > 1) {
+            return player.go_back(1);
+        }
         // A change may have waited for a session that can be played again.
         if (player.session.full) player.link_seen = null;
         if (!player.renew()) return;

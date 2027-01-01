@@ -15,6 +15,9 @@ const Settings = struct {
         .description = "Ctrl+. (Cmd+. on a Mac) goes to the next problem of the story while one " ++
             "of its files is open.",
     }) = .init(true),
+    shows_tags: Value(bool, .{
+        .description = "The player shows the tags of a line behind it.",
+    }) = .init(true),
 };
 const Schema = sdk.settings.Schema(Settings);
 
@@ -39,13 +42,27 @@ pub fn has_next_problem_key() bool {
     return values.next_problem_key.get();
 }
 
+pub fn shows_tags() bool {
+    return values.shows_tags.get();
+}
+
 /// Shows all kinds but those in `kinds`, from now on.
 pub fn set_hidden_information(kinds: []const u8) void {
+    keep(kinds, shows_tags());
+}
+
+pub fn set_shows_tags(shows: bool) void {
+    keep(hidden_information(), shows);
+}
+
+/// Has fizzy keep the settings with these values.
+fn keep(hidden_kinds: []const u8, tags_are_shown: bool) void {
     const host = sdk.host();
     var blob: std.Io.Writer.Allocating = .init(host.arena());
     std.zon.stringify.serialize(.{
-        .hidden_information = kinds,
+        .hidden_information = hidden_kinds,
         .next_problem_key = has_next_problem_key(),
+        .shows_tags = tags_are_shown,
     }, .{}, &blob.writer) catch return;
     Schema.applyZon(&values, blob.written());
     Schema.store(host, id, values);

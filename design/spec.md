@@ -2960,7 +2960,8 @@ scene; what both have carries the same names.
      line, an option or a call leads to its place in the script.
    - It picks, goes back one turn or to a divider, and starts again. It starts at the story's
      start (§8.2.1), at the area under the cursor, or with an event, a level and a seed of the
-     writer's choice; the seed stays until changed.
+     writer's choice; the seed stays until changed. In a story without a start, to start again
+     is to play the session's first turn again.
    - The plugin stands in for the host, as `kreate play` does: extern functions give their
      fallbacks or what the writer sets, extern routines are shown, and a waiting one has [Resume].
    - It plays in any language of the manifest, from the catalogs in `l10n/`.
