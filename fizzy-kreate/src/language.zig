@@ -147,7 +147,7 @@ pub fn completion(
     for (found.slice(), items[0..@intCast(found.len)]) |*item, *shown| {
         shown.* = .{
             .label = item.label.slice(),
-            .insert_text = item.label.slice(),
+            .insert_text = item.text.slice(),
             .replace_start = item.start,
             .replace_end = item.end,
             .kind = kind_of(item.kind),

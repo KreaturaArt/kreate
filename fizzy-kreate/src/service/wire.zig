@@ -426,6 +426,7 @@ const Span = extern struct { start: u32, len: u32 };
 
 const PackedItem = extern struct {
     label: Span,
+    text: Span,
     detail: Span,
     documentation: Span,
     start: u32,
@@ -462,8 +463,11 @@ pub fn pack_items(items: []const Item, text: []const u8, bytes: []align(8) u8) [
         const end = offset_of(text, range.end) orelse continue;
         if (start > end) continue;
         const documentation = if (item.documentation) |markup| markup.value else "";
+        const label = packer.add(item.label) catch break;
+        const is_label = std.mem.eql(u8, item.label, item.textEdit.newText);
         records[count] = .{
-            .label = packer.add(item.textEdit.newText) catch break,
+            .label = label,
+            .text = if (is_label) label else packer.add(item.textEdit.newText) catch break,
             .detail = packer.add(item.detail) catch break,
             .documentation = packer.add(documentation) catch break,
             .start = start,
@@ -489,6 +493,7 @@ pub fn unpack_items(
     for (items[0..count], records[0..count]) |*item, *record| {
         item.* = .{
             .label = text_at(bytes, record.label),
+            .text = text_at(bytes, record.text),
             .detail = text_at(bytes, record.detail),
             .documentation = text_at(bytes, record.documentation),
             .start = record.start,
@@ -566,12 +571,16 @@ test "items go through bytes" {
             .textEdit = .{ .range = range, .newText = "harbour" },
         },
         .{ .label = "no", .textEdit = .{ .range = outside, .newText = "no" } },
+        .{ .label = "Greeting", .textEdit = .{ .range = range, .newText = "| Hi.\n| Ho." } },
     }, text, &bytes);
     var items: [boundary.items_max]boundary.Item = undefined;
     const found = unpack_items(@alignCast(packed_bytes), &items);
-    try testing.expectEqual(1, found.len);
+    try testing.expectEqual(2, found.len);
     try testing.expectEqualStrings("harbour", found[0].label.slice());
+    try testing.expectEqualStrings("harbour", found[0].text.slice());
     try testing.expectEqualStrings("**the harbour**", found[0].documentation.slice());
     try testing.expectEqual(boundary.ItemKind.folder, found[0].kind);
     try testing.expectEqualStrings("har", text[found[0].start..found[0].end]);
+    try testing.expectEqualStrings("Greeting", found[1].label.slice());
+    try testing.expectEqualStrings("| Hi.\n| Ho.", found[1].text.slice());
 }

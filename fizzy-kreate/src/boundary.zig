@@ -58,6 +58,8 @@ pub const ItemKind = enum(u8) { function, variable, field, type, folder, keyword
 /// One thing that may stand at a place, instead of the text's bytes from `start` to `end`.
 pub const Item = extern struct {
     label: Bytes,
+    /// What goes in: the label, or a snippet's lines.
+    text: Bytes,
     detail: Bytes,
     /// What it means, in Markdown.
     documentation: Bytes,
@@ -623,7 +625,7 @@ comptime {
     assert(@sizeOf(Bytes) == 16);
     assert(@sizeOf(Place) == 40);
     assert(@sizeOf(Location) == 24);
-    assert(@sizeOf(Item) == 64);
+    assert(@sizeOf(Item) == 80);
     assert(@sizeOf(Row) == 80);
     assert(@sizeOf(FileText) == 40);
     assert(@sizeOf(Found) == 48);
