@@ -290,7 +290,8 @@ const sample_stories = [_]struct { []const u8, []const u8 }{
     },
     .{
         "story",
-        "fair/fair.krt harbour/harbour.krt harbour/pip.krt market/market.krt story.krt",
+        "fair/fair.krt harbour/harbour.krt harbour/pip.krt market/market.krt story.krt " ++
+            "story.ziggy story.ziggy-schema",
     },
     .{
         "cabin",

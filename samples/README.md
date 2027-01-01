@@ -50,9 +50,9 @@ story's are given by name, `kreate test 01_last_ferry.krt tests/01_*.krtest`. kr
 tests run them all.
 
 `kreate play` plays a sample in the terminal: `kreate play 01_last_ferry.krt` starts at the
-file's first area, `kreate play stair` at the start its manifest names, and
-`kreate play story --start harbour.talk_mara` where it is told, since `story/` leaves the start
-to its game. A number picks an option, `help` lists the commands and `quit` leaves.
+file's first area, `kreate play stair` and `kreate play story` at the start their manifests
+name, and `kreate play story --start market.square` where it is told. A number picks an
+option, `help` lists the commands and `quit` leaves.
 
 [samples.zig](samples.zig) embeds every `.krt` file here, for the tools that check them:
 tree-sitter-kreate's tests and its dvui editor's sample list. A new sample goes into that

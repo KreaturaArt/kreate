@@ -97,6 +97,7 @@ test "an outline, the places that name something, and what a search finds" {
         \\text harbour.krt:32:24 else if @times(talk_mara) <= 3: mara: | Back again
         \\text harbour.krt:76:29 if @picks_since(talk_mara) > 2: mara: | Finally.
         \\text pip.krt:35:22 needs @times(talk_mara) > 1
+        \\text story.ziggy:4:19 .start = "harbour.talk_mara",
         \\
     , try list_of(&bench, references.rows.slice()));
     const nowhere: boundary.Place = .{ .path = .empty, .text = .empty, .offset = 0 };

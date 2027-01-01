@@ -40,7 +40,8 @@ test "the events of a story, and one that is played" {
     var play: Stall = undefined;
     const path = try open_sample(&play, fair);
     defer play.deinit();
-    try testing.expect(!play.scene.has_start);
+    // Its manifest names where a reader starts.
+    try testing.expect(play.scene.has_start);
     const events = play.scene.events.slice();
     try testing.expectEqual(17, events.len);
     const talk = for (events) |*event| {

@@ -264,7 +264,8 @@ test "a file that is no story's is told of, and one of another story plays that 
     play.bench.service.desk.put(path, try play.bench.text_of(harbour));
     try play.do(.{ .order = .open, .words = .of(path) });
     try play.bench.rest();
-    try play.type_line("start harbour.talk_mara");
+    try play.look();
+    // It starts where its manifest names.
     try testing.expect(std.mem.endsWith(u8, play.scene.story.slice(), "samples/story/"));
     try testing.expectEqual(.menu, play.scene.state);
     // The rows of a story of many files each have their own.
@@ -277,9 +278,9 @@ test "a file that is no story's is told of, and one of another story plays that 
         try testing.expect(row.column < line.len);
         try testing.expect(line[row.column] != ' ');
     }
-    // It has no area to start in, so it begins anew where the session did.
-    const said = "remark the story has no area to start in\n";
-    const begun = try std.mem.replaceOwned(u8, arena, try play.shown(), said, "");
+    // It begins anew at its start.
+    const begun = try play.shown();
+    try testing.expect(std.mem.startsWith(u8, begun, "menu\nturn 27:6 start harbour.talk_mara\n"));
     try play.pick(1);
     try testing.expectEqual(2, play.scene.turns_count);
     try play.do(.{ .order = .restart });

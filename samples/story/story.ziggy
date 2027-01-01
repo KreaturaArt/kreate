@@ -1,0 +1,5 @@
+// story.ziggy: the manifest (spec §3.7.1). Its schema stands beside it (story.ziggy-schema,
+// from kreate's template). The game starts each level by its events; a stand-alone reader,
+// `kreate play` or fizzy's player, starts with Mara at the harbour.
+.start = "harbour.talk_mara",
+.languages = ["en"],
