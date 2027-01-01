@@ -155,6 +155,7 @@ pub fn make_console(
         // A save holds less than the story's memory.
         .saved = try arena.alloc(u8, story_bytes),
         .packs = shelf.source(),
+        .linking = linking.*,
         .session = session,
         .out = context.out,
     });

@@ -44,6 +44,8 @@ pub const Environment = struct {
     trial: bool = false,
     /// Whether values print raw, the same in every language, as in a tag (§9.4.3).
     raw: bool = false,
+    /// Whether a tool asks an expression (§11.4.6): then a draw is refused.
+    is_asked: bool = false,
     /// For a line's translation: what gives the pack's texts beside the source's.
     printing: ?*const StartingEnv = null,
 
@@ -259,6 +261,7 @@ pub const Environment = struct {
         const state = &environment.story.state;
         if (which == .@"@random" or which == .@"@random_item") {
             if (environment.story.run.preview) |work| return work.stop(.draws);
+            if (environment.is_asked) return error.DrawRefused;
         }
         return switch (which) {
             .@"@turns" => .{ .whole = @intCast(state.pick) },

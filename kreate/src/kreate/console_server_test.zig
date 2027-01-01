@@ -71,11 +71,19 @@ const Bench = struct {
         bench.game = .{};
         const source = console_game_test.source;
         const arena = bench.arena_state.allocator();
-        bench.game.story = try kreate_testing.story_from(arena, source, bench.game.host());
+        const linking = try link_source(arena, source);
+        const linked = linking.linked.?;
+        bench.game.story = try kreate_testing.story_of(arena, linked, bench.game.host());
         bench.console = try .init(testing.allocator, io, bench.game.story, .{
             .directory = bench.temporary.dir,
             .path = ".",
+            .linking = linking,
         });
+    }
+
+    fn link_source(arena: std.mem.Allocator, source: []const u8) !root.Linking {
+        const entries = try arena.dupe(root.File, &.{.{ .path = "story.krt", .bytes = source }});
+        return kreate_testing.linking_of(arena, entries);
     }
 
     fn deinit(bench: *Bench) void {
@@ -84,13 +92,15 @@ const Bench = struct {
         bench.arena_state.deinit();
     }
 
-    fn link_again(bench: *Bench, source: []const u8) !void {
+    fn link_again(bench: *Bench, source: []const u8) !root.Linking {
         const arena = bench.arena_state.allocator();
         const story = bench.game.story;
-        const linked = (try kreate_testing.story_from(arena, source, .{})).linked;
+        const linking = try link_source(arena, source);
+        const linked = linking.linked.?;
         const bytes: usize = @intCast(try story.reload_memory_bytes(linked));
         const memory = try arena.alignedAlloc(u8, .fromByteUnits(root.alignment_max), bytes);
         _ = try story.reload(linked, memory, &.{});
+        return linking;
     }
 
     /// The game's loop: a poll and what it asks for, once a frame.
@@ -162,6 +172,7 @@ test "§11.3.8: a client types a session into a game that plays" {
         \\  data PATH "tests/FILE"    replace a data file
         \\  language CODE             print in another language, as 'language de'
         \\  seed N                    seed the random streams
+        \\  print EXPRESSION          the value of an expression in the story as it stands
         \\  save, load                save the state, and load the last save
         \\  save-test NAME            write the session as the story test tests/NAME.krtest
         \\  quit                      close the connection
@@ -264,7 +275,14 @@ test "§11.3.8: one client at a time, and a new one after a connection dropped" 
     const arena = bench.arena_state.allocator();
     const source = console_game_test.source;
     _ = try bench.exchange("start stall\n");
-    try bench.link_again(source);
+    _ = try bench.exchange("print tips\n");
+    const linking = try bench.link_again(source);
+    try testing.expectStringEndsWith(
+        try bench.exchange("print tips + 1\n"),
+        "the story was linked again, and its console wasn't given that link\n",
+    );
+    bench.console.set_linking(linking);
+    try testing.expectStringEndsWith(try bench.exchange("print tips + 1\n"), "\n1\n");
     try testing.expectEqualStrings(
         \\kreate: the console of '.', 'help' lists the commands
         \\  1 "Buy"

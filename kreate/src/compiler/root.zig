@@ -24,6 +24,7 @@ pub const unit_build = @import("unit_build.zig");
 pub const story_files = @import("story_files.zig");
 pub const story_diagnostics = @import("story_diagnostics.zig");
 pub const story_import = @import("story_import.zig");
+pub const story_beside = @import("story_beside.zig");
 pub const story_walk = @import("story_walk.zig");
 pub const story_templates = @import("story_templates.zig");
 pub const story_tree = @import("story_tree.zig");

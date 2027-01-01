@@ -42,12 +42,17 @@ pub const UnitImage = struct {
     end: u64,
 };
 
+/// The last unit of an import, when it isn't the story's (story_beside.zig): the place of the
+/// story its names are looked up from, a declaration or `story_tree.none`, and its folder.
+pub const Beside = struct { scope: u32, folder: u32 };
+
 pub const Imported = struct {
     listing: story_files.Listing,
     /// The units without diagnostics, in file order.
     units: []const UnitImage,
     images: []align(unit_image.section_alignment) const u8,
     sink: Sink,
+    beside: ?Beside = null,
 
     /// Whether the story can't link: a rule of its layout or a unit failed.
     pub fn failed(imported: *const Imported) bool {

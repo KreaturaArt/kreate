@@ -22,6 +22,7 @@ ok
   data PATH "tests/FILE"    replace a data file
   language CODE             print in another language, as 'language de'
   seed N                    seed the random streams
+  print EXPRESSION          the value of an expression in the story as it stands
   save, load                save the state, and load the last save
   save-test NAME            write the session as the story test tests/NAME.krtest
   again                     play the session again from its start

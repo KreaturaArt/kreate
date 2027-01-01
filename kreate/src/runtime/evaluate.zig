@@ -53,6 +53,9 @@ pub const Error = values.Error || error{
     /// A preview of an option reached what isn't known before the pick (§11.1.12): the preview
     /// takes it back, so no host sees it.
     PreviewStopped,
+    /// `@random` or `@random_item` in an expression that a tool asks (§11.4.6), which moves no
+    /// stream.
+    DrawRefused,
 };
 
 pub const Range = struct { start: u32, count: u32 };

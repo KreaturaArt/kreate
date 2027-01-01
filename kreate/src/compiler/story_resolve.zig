@@ -127,8 +127,10 @@ pub fn resolve(
             .unit_index = @intCast(unit_index),
             .folder = tree.file_folders[imported.units[unit_index].file],
             .file = imported.listing.files[imported.units[unit_index].file],
+            .beside = if (unit_index + 1 == imported.units.len) imported.beside else null,
             .resolutions = buffers.resolutions[start..][0..count],
         };
+        if (context.beside) |beside| context.folder = beside.folder;
         for (unit.references, 0..) |reference, local| {
             context.resolutions[local] = resolve_reference(&context, reference, @intCast(local));
         }
@@ -151,6 +153,8 @@ const Context = struct {
     unit_index: u32,
     folder: u32,
     file: story_files.File,
+    /// Where the names of a unit that isn't the story's are looked up from.
+    beside: ?story_import.Beside,
     /// The unit's resolutions, those before the current one filled: a setting reads its
     /// `go`'s.
     resolutions: []Resolution,
@@ -168,6 +172,8 @@ const Context = struct {
 
     /// The story's declaration `reference` is looked up from, or `none` for its folder.
     fn scope(context: *const Context, reference: Reference) u32 {
+        // It has functions without parameters alone, which have no names of their own.
+        if (context.beside) |beside| return beside.scope;
         if (reference.scope.is_none()) return none;
         return context.tree.story_declaration(context.unit_index, reference.scope.to_int());
     }

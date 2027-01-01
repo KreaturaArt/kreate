@@ -343,6 +343,7 @@ const linked = linking.linked orelse return game.show_diagnostics(linking);
 const story_memory = game.story_memory[game.other];
 const reloaded = try game.story.reload(linked, story_memory, &game.dropped);
 game.other = 1 - game.other;
+game.console.set_linking(linking); // the console of a dev build, below
 for (reloaded.changed_data) |path| {
     if (std.mem.eql(u8, path, "cards.ziggy")) {
         try game.decode_cards(game.watcher.bytes_of(path).?); // before the next step
@@ -372,6 +373,7 @@ game.console = try .init(allocator, io, &game.story.story, .{
     .port = 4747,
     .directory = std.Io.Dir.cwd(),
     .path = "story",
+    .linking = linking, // what kreate.link gave, for `print EXPRESSION`
 });
 
 // Once a frame. The console never steps the story: the core goes on as after its own calls.

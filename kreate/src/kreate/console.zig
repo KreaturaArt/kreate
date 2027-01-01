@@ -18,12 +18,14 @@ const compiler = @import("compiler");
 const runtime = @import("runtime");
 const console_record = @import("console_record.zig");
 const events = @import("events.zig");
+const expressions_module = @import("expressions.zig");
 const krtest_read = @import("krtest_read.zig");
 const krtest_check = @import("krtest_check.zig");
 const krtest_run = @import("krtest_run.zig");
 const krtest_expect = @import("krtest_expect.zig");
 const krtest_write = @import("krtest_write.zig");
 const languages = @import("languages.zig");
+const Linking = @import("link.zig").Linking;
 const output_module = @import("output.zig");
 const page_module = @import("page.zig");
 const session_module = @import("session.zig");
@@ -58,6 +60,7 @@ pub const help =
     \\  data PATH "tests/FILE"    replace a data file
     \\  language CODE             print in another language, as 'language de'
     \\  seed N                    seed the random streams
+    \\  print EXPRESSION          the value of an expression in the story as it stands
     \\  save, load                save the state, and load the last save
     \\  save-test NAME            write the session as the story test tests/NAME.krtest
     \\
@@ -113,6 +116,8 @@ pub const Options = struct {
     saved: []u8,
     /// Where `language` finds the packs of the story, and of the one a reload brings.
     packs: ?languages.PackSource = null,
+    /// The link of the story, for `print`: null where a game has the story's image alone.
+    linking: ?Linking = null,
     /// Keeps the commands that act, for a tool that can make the story anew and play them
     /// again (console_replay.zig).
     session: ?*session_module.Session = null,
@@ -140,6 +145,9 @@ pub const Console = struct {
     fields: []const compiler.story_event_data.Field,
     session: ?*session_module.Session,
     page: ?*page_module.Page,
+    linking: ?Linking,
+    /// What `print` evaluates, in memory of the folder's allocator.
+    expressions: expressions_module.Expressions,
     out: *Writer,
     recording: console_record.Recording,
     /// What a check or a run says, written after the lines that came before it.
@@ -166,6 +174,8 @@ pub const Console = struct {
         console.fields = options.fields;
         console.session = options.session;
         console.page = options.page;
+        console.linking = options.linking;
+        console.expressions = .init(options.folder.allocator);
         console.out = options.out;
         console.plays = options.plays;
         console.messages = .fixed(&console.messages_buffer);
@@ -179,6 +189,11 @@ pub const Console = struct {
             .packs = options.packs,
         };
         console.begin_session();
+    }
+
+    /// Frees what `print` took of the folder's allocator. The console may be made anew.
+    pub fn deinit(console: *Console) void {
+        console.expressions.deinit();
     }
 
     /// Follows the console's story, just made: a session begins.
@@ -207,7 +222,11 @@ pub const Console = struct {
         const runner = &console.runner;
         assert(runner.story.observer != null);
         const trimmed = std.mem.trim(u8, line, " \t\r");
-        if (test_name(trimmed)) |name| return console.save_test(name);
+        if (rest_after("save-test", trimmed)) |name| return console.save_test(name);
+        if (rest_after("print", trimmed)) |text| {
+            const column: u32 = @intCast(trimmed.len - text.len + 1);
+            return console.print_value(text, column);
+        }
         if (replays(trimmed)) {
             // `kreate play` takes them before.
             try console.out.writeAll("only 'kreate play' plays a session again: what a game " ++
@@ -471,6 +490,42 @@ pub const Console = struct {
             } else |_| {}
         } else |_| {}
         console.recording.given.dropped = true;
+    }
+
+    /// Writes the value of the expression `text`, which begins at `column` of the line typed.
+    /// Nothing comes of it, so the session has none of it.
+    fn print_value(console: *Console, text: []const u8, column: u32) Writer.Error!Did {
+        const out = console.out;
+        const story = console.runner.story;
+        const linking = console.linking orelse {
+            try out.writeAll("the game didn't give its console the story's link, which " ++
+                "'print' needs\n");
+            return .refused;
+        };
+        if (linking.linked != story.linked) {
+            try out.writeAll("the story was linked again, and its console wasn't given that " ++
+                "link\n");
+            return .refused;
+        }
+        const expressions = &console.expressions;
+        const area = if (story.idle()) null else story.current_area();
+        const place = area orelse expressions_module.none;
+        expressions.link(story, linking.imported, place, &.{text}) catch {
+            try out.writeAll("no memory to evaluate it\n");
+            return .refused;
+        };
+        if (expressions.refusal(0)) |refusal| {
+            try out.print("column {d}: {s}\n", .{ column + refusal.column - 1, refusal.message });
+            return .refused;
+        }
+        var heap = expressions.fresh_heap();
+        if (expressions.value(story, 0, &heap)) |value| {
+            try expressions_module.write_value(story, out, value, &heap);
+        } else |failure| {
+            try out.writeAll(expressions_module.failure_text(failure));
+        }
+        try out.writeAll("\n");
+        return .nothing;
     }
 
     /// Writes the session so far as `tests/NAME.krtest`, unless a test of the name is there,
@@ -876,9 +931,9 @@ fn write_given(
     if (arguments.len > 0) try out.writeAll(")");
 }
 
-/// The name after `save-test`, empty without one, or null for another line.
-fn test_name(line: []const u8) ?[]const u8 {
-    const verb = "save-test";
+/// What stands after the command `verb`, empty for nothing, or null for another line.
+fn rest_after(verb: []const u8, line: []const u8) ?[]const u8 {
+    assert(verb.len > 0);
     if (!std.mem.startsWith(u8, line, verb)) return null;
     const rest = line[verb.len..];
     if (rest.len > 0 and rest[0] != ' ') return null;

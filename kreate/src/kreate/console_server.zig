@@ -17,6 +17,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const console_module = @import("console.zig");
 const krtest_read = @import("krtest_read.zig");
+const Linking = @import("link.zig").Linking;
 const PackSource = @import("languages.zig").PackSource;
 const krtest_run = @import("krtest_run.zig");
 const story_module = @import("story.zig");
@@ -40,6 +41,9 @@ pub const Options = struct {
     /// Where `language` finds the packs the game loaded, or makes; without it a typed
     /// `language` only goes back to the source language.
     packs: ?PackSource = null,
+    /// The link of the story, which `print` evaluates in; without it a typed `print` is refused.
+    /// A reload brings another one: `Console.set_linking`.
+    linking: ?Linking = null,
 };
 
 pub const Error = Allocator.Error || std.Io.net.IpAddress.ListenError || std.Io.ConcurrentError;
@@ -91,6 +95,7 @@ pub const Console = struct {
         if (session.served.load(.acquire)) session.stream.close(io);
         session.server.deinit(io);
         session.allocator.free(session.saved);
+        session.console.deinit();
         session.allocator.destroy(session);
         console.* = undefined;
     }
@@ -109,7 +114,15 @@ pub const Console = struct {
             session.allocator.free(session.saved);
             session.saved = saved;
         }
+        session.console.deinit();
         session.follow(story);
+    }
+
+    /// Gives the console the link that the story was reloaded with.
+    pub fn set_linking(console: *Console, linking: Linking) void {
+        const session = console.session;
+        session.options.linking = linking;
+        session.console.linking = linking;
     }
 
     /// Runs the next line typed, if one came, and sends what the story did since the last
@@ -185,6 +198,7 @@ const Session = struct {
             .folder = .of(session.io, options.directory, options.path, allocator),
             .saved = session.saved,
             .packs = options.packs,
+            .linking = options.linking,
             .out = &session.text,
         });
         session.console.attach();
@@ -354,6 +368,7 @@ fn read_lines(session: *Session) Reading!void {
 fn is_command(line: []const u8) bool {
     if (console_module.is_number(line)) return true;
     if (std.mem.eql(u8, line, "help") or std.mem.eql(u8, line, "quit")) return true;
+    if (std.mem.startsWith(u8, line, "print ")) return true;
     return krtest_read.names_command(line);
 }
 

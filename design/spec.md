@@ -2703,8 +2703,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       The core calls the story as it does without a console. Its extern functions answer, so
       `set F = V` is refused for them, and so is `data`: a saved data file reloads (rule 7), and
       the core decodes it again. `language CODE` switches to a pack that the core gives
-      (`packs`), and without that only back to the source language. The observer stays over a
-      reload; a new story is given to `attach`.
+      (`packs`), and without that only back to the source language. `print` needs the link that
+      the core made of the story (`linking`), and each one it reloads with (`set_linking`). The
+      observer stays over a reload; a new story is given to `attach`.
    3. **What it saves.** `save-test` writes what both did: the core's own events and picks as
       commands, what its extern functions gave as `set` lines, and what it did within a step,
       which a test can't do there, as a comment. The test is played at once on a story of its
@@ -2818,7 +2819,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    changes nothing: `@random` and `@random_item` are refused, as they would move a stream, and a
    variation isn't an expression. An extern function is asked, as by any condition. A run-time error
    (§13.3) is printed in place of a value, and the run goes on. It is a tool's, not the host's: a
-   core reads variables with `get_value` (§11.1), and a release build has no compiler for it.
+   core reads variables with `get_value` (§11.1), and a release build has no compiler for it. An
+   area's variable has no value before the first visit, and a data value that is no number, text or
+   item is shown as its file has it. An expression is at most 1024 bytes long.
 
 ### 11.5 The language server
 

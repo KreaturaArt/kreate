@@ -102,6 +102,8 @@ pub const console = @import("console.zig");
 pub const session = @import("session.zig");
 pub const console_replay = @import("console_replay.zig");
 pub const page = @import("page.zig");
+/// Expressions that a tool asks of a story that plays (§11.4.6).
+pub const expressions = @import("expressions.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");
@@ -131,6 +133,7 @@ test {
     _ = @import("set_language_test.zig");
     _ = @import("translate_data_test.zig");
     _ = @import("texts_test.zig");
+    _ = @import("expressions_test.zig");
     _ = @import("texts_language_test.zig");
     _ = replacements;
     _ = bindings;

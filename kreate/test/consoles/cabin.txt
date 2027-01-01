@@ -13,6 +13,14 @@ wait keeper_places(.adder)
 > resume
 keeper: (dry) | Adder. Mind its bite.
 ended: nothing left in table.board_opening
+> print deaths + candles_left
+2
+> print @random(1, 6)
+'@random' and '@random_item' would move the story's random stream
+> print   deths
+column 9: 'deths' is not declared: did you mean 'deaths'?
+> print
+column 6: an expression is missing
 > send happen(.sacrificed, spent = .hare)
 barked
 keeper: (leaning) | Blood for the board. Every card you spend pays for a stronger one.
@@ -36,6 +44,8 @@ started
   2 "Walk on"
 > pick "Let a card warm itself by the fire"
 wait choose_card(.warm)
+> print card_count(chosen, 2)
+"2 Wicks"
 > set chosen = .hare
 wait choose_card(.warm)
 > resume

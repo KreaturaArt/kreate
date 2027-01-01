@@ -32,6 +32,7 @@ fn console_of(
         .fields = try krtest_check.fields_of(arena, &linking),
         .folder = .of(testing.io, samples, path, arena),
         .saved = try arena.alloc(u8, @intCast(Story.memory_bytes(linked))),
+        .linking = linking,
         .out = out,
     });
     const memory_bytes: usize = @intCast(Story.memory_bytes(linked));
