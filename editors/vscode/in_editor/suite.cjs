@@ -7,15 +7,29 @@ const vscode = require("vscode");
 
 const { commands, languages, window, workspace, Range, WorkspaceEdit } = vscode;
 const millisecondsMax = 20_000;
+const testMillisecondsMax = 120_000;
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const report = (line) => appendFileSync(process.env.KREATE_REPORT, `${line}\n`);
 let api;
+
+/** What `promise` gives, or an error when it takes too long: VS Code may never answer. */
+async function within(milliseconds, what, promise) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`never came: ${what}`)), milliseconds);
+  });
+  try {
+    return await Promise.race([promise, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** Waits until `look` gives something other than false or nothing. */
 async function until(what, look) {
   const end = Date.now() + millisecondsMax;
   while (Date.now() < end) {
-    const found = await look();
+    const found = await within(end - Date.now(), what, look());
     if (found) return found;
     await pause(20);
   }
@@ -274,11 +288,13 @@ exports.run = async () => {
   let failures = 0;
   for (const [name, test] of Object.entries(tests[process.env.KREATE_TESTS])) {
     try {
-      await test();
+      await within(testMillisecondsMax, "its end", test());
       report(`ok   ${name}`);
     } catch (failure) {
       failures++;
       report(`FAIL ${name}\n${failure.stack}`);
+      for (const { uri } of workspace.workspaceFolders ?? []) report(`     folder ${uri.path}`);
+      for (const { uri } of workspace.textDocuments) report(`     document ${uri.path}`);
       for (const [uri, found] of languages.getDiagnostics()) {
         for (const { message, range } of found) {
           report(`     ${basename(uri.path)}:${range.start.line + 1}: ${message}`);

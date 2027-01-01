@@ -7,6 +7,7 @@ import {
   cpSync,
   createWriteStream,
   existsSync,
+  globSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -91,6 +92,7 @@ async function run(name, place, settings = {}) {
   const log = join(root, `${name}.log`);
   const output = createWriteStream(log);
   const report = join(root, `${name}.txt`);
+  let isGood = true;
   try {
     await runTests({
       vscodeExecutablePath,
@@ -102,8 +104,13 @@ async function run(name, place, settings = {}) {
       stderr: output,
     });
   } catch (failure) {
+    isGood = false;
     failures++;
     console.log(`${failure}; VS Code's own output is in ${log}`);
   }
   if (existsSync(report)) console.log(readFileSync(report, "utf8"));
+  if (isGood) return;
+  for (const path of globSync("logs/**/KreaturaArt.kreate/kreate.log", { cwd: user })) {
+    console.log(`What the extension logged:\n${readFileSync(join(user, path), "utf8")}`);
+  }
 }

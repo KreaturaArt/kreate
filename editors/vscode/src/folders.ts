@@ -59,6 +59,19 @@ export function fileForEditor(mounts: readonly Mount[], path: string): Place | u
 /** What follows `folder` in `path`, empty or from a `/` on; undefined for one elsewhere. */
 function pathIn(folder: string, path: string): string | undefined {
   const base = folder.replace(/\/$/, "");
-  if (path === base || path === folder) return "";
-  return path.startsWith(`${base}/`) ? path.slice(base.length) : undefined;
+  const rest = path.slice(base.length);
+  if (rest !== "" && !rest.startsWith("/")) return undefined;
+  const start = path.slice(0, base.length);
+  if (start !== base && !(hasDrive(base) && sameButForCase(start, base))) return undefined;
+  // A root, such as of a disk, has the `/` at its end.
+  return path.length === folder.length ? "" : rest;
+}
+
+/** Whether it is a path of Windows, where `/C:/Story` and `/c:/story` are one folder. */
+function hasDrive(path: string): boolean {
+  return /^\/[a-z]:/i.test(path);
+}
+
+function sameButForCase(one: string, other: string): boolean {
+  return one.toLowerCase() === other.toLowerCase();
 }

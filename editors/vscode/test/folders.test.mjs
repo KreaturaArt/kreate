@@ -32,6 +32,21 @@ test("spaces, umlauts and drive letters stay as they are", () => {
   assertBoth(mounts, file("/c:/Users/Wren/story/fair.krt"), "/story-folders/story/fair.krt");
 });
 
+test("a folder of Windows has its files in whatever case VS Code names it", () => {
+  const mounts = mountsOf([folder("Story", "/c:/Users/Wren/Story"), folder("disk", "/d:/")]);
+  const inStory = "/story-folders/Story/Fair/fair.krt";
+  for (const path of ["/C:/Users/Wren/Story", "/c:/users/wren/story"]) {
+    assert.equal(pathForServer(mounts, file(`${path}/Fair/fair.krt`)), inStory);
+    assert.equal(pathForServer(mounts, file(path)), "/story-folders/Story");
+  }
+  assert.equal(pathForServer(mounts, file("/D:/fair.krt")), "/story-folders/disk/fair.krt");
+  assert.equal(pathForServer(mounts, file("/D:/")), "/story-folders/disk");
+  assert.equal(pathForServer(mounts, file("/C:/Users/Wren/Story-2/fair.krt")), undefined);
+  // Elsewhere they are two folders.
+  const other = mountsOf([folder("story", "/home/wren/story")]);
+  assert.equal(pathForServer(other, file("/home/wren/Story/fair.krt")), undefined);
+});
+
 test("folders of one name have different mounts", () => {
   const folders = [
     folder("story", "/one/story"),
