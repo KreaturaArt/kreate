@@ -141,14 +141,17 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
             if (button(title, number)) act = .{ .button = @intCast(number) };
         }
     }
+    var label: dvui.WidgetData = undefined;
     dvui.labelNoFmt(@src(), row.text.slice(), .{ .align_y = 0.5 }, .{
+        .data_out = &label,
         .expand = .horizontal,
         .gravity_y = 0.5,
         .padding = .{ .x = 5 },
         .color_text = .{ .color = theme.color(.window, .text) },
     });
     if (dvui.clicked(box.data(), .{}) and act == null) act = .open;
-    if (row.kind == .failure or row.kind == .information) {
+    const width = label.options.fontGet().textSize(row.text.slice()).w;
+    if (width > label.contentRect().w + 1) {
         core.widgets.tooltip(@src(), .{
             .active_rect = box.data().borderRectScale().r,
         }, "{s}", .{row.text.slice()}, .{ .id_extra = index });
@@ -230,7 +233,8 @@ fn icon_of(kind: RowKind) []const u8 {
 pub fn color_of(kind: RowKind) dvui.Color {
     const theme = dvui.themeGet();
     return switch (kind) {
-        .failure => theme.color(.err, .fill),
+        // The red alone is hard to read as a line or a digit on fizzy's dark themes.
+        .failure => theme.color(.err, .fill).lerp(theme.color(.window, .text), 0.35),
         .information, .area, .cue => theme.color(.highlight, .fill),
         else => dim(theme.color(.window, .text)),
     };

@@ -9,6 +9,7 @@ const sdk = @import("fizzy_sdk");
 const changes = @import("changes.zig");
 const editor = @import("editor.zig");
 const language = @import("language.zig");
+const list_view = @import("list_view.zig");
 const outline = @import("outline.zig");
 const problems = @import("problems.zig");
 const references = @import("references.zig");
@@ -202,7 +203,7 @@ fn draw_mark(_: ?*anyopaque, path: []const u8, number: usize) void {
         .gravity_x = 1,
         .gravity_y = 0.5,
         .padding = .{ .x = 4, .w = 4 },
-        .color_text = .{ .color = dvui.themeGet().color(.err, .fill) },
+        .color_text = .{ .color = list_view.color_of(.failure) },
     });
 }
 

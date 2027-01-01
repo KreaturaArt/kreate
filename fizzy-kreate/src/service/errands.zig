@@ -78,7 +78,9 @@ fn spot_of(clerk: *Clerk, job: *const Job) Failure!Spot {
 /// The answer to the last request as a `Type`, or what the server said instead.
 fn answer_of(comptime Type: type, clerk: *Clerk) Failure!Type {
     const result = clerk.result orelse {
-        if (clerk.said.len == 0) clerk.said = "the language server doesn't answer";
+        // It knows no names before the story links for the first time.
+        if (clerk.said.len == 0) clerk.said =
+            "there is no name here, or the story has errors: see Problems";
         return error.Refused;
     };
     return wire.read(Type, clerk.arena.allocator(), result) orelse

@@ -21,6 +21,10 @@ const file_bytes_max = 8 * 1024 * 1024;
 /// The call that waits for the names to be changed.
 var rename_ticket: ?u32 = null;
 
+/// Who asked for the change, a person or an agent: the text editor's history says whose it is.
+var renamer: ?sdk.Host.Acting = null;
+var fixer: ?sdk.Host.Acting = null;
+
 /// Names what stands at `place` `name`, in every file, and answers `call` when that is done.
 pub fn rename(place: *const Place, name: []const u8, call: *sdk.Command.Call) !void {
     const text = editor.text_of(place.path, call.arena) orelse
@@ -29,6 +33,7 @@ pub fn rename(place: *const Place, name: []const u8, call: *sdk.Command.Call) !v
         sdk.host().finishCall(ticket, .{ .failed = "another name was asked for" });
     }
     rename_ticket = call.later();
+    renamer = sdk.host().acted();
     send(.rename, place, text, name);
 }
 
@@ -36,6 +41,7 @@ pub fn rename(place: *const Place, name: []const u8, call: *sdk.Command.Call) !v
 pub fn fix(place: *const Place, title: []const u8) void {
     const text = editor.text_of(place.path, sdk.host().arena()) orelse
         return tell("The file isn't open any more.");
+    fixer = sdk.host().acted();
     send(.fix, place, text, title);
 }
 
@@ -51,13 +57,13 @@ fn send(errand: boundary.Errand, place: *const Place, text: []const u8, words: [
 pub fn receive() void {
     var found: boundary.Found = .empty;
     if (calls.kreate_service_receive(.fix, &found) == .found) {
-        if (make(&found)) |failure| tell(failure);
+        if (make(&found, fixer)) |failure| tell(failure);
     }
     if (calls.kreate_service_receive(.rename, &found) != .found) return;
     const ticket = rename_ticket orelse return;
     rename_ticket = null;
     const host = sdk.host();
-    if (make(&found)) |failure| {
+    if (make(&found, renamer)) |failure| {
         tell(failure);
         return host.finishCall(ticket, .{ .failed = failure });
     }
@@ -79,20 +85,23 @@ fn tell(message: []const u8) void {
     sdk.host().logLine(.info, "kreate", message);
 }
 
-/// Writes the files, or says why not.
-fn make(found: *const boundary.Found) ?[]const u8 {
+/// Writes the files as `asker`, or says why not.
+fn make(found: *const boundary.Found, asker: ?sdk.Host.Acting) ?[]const u8 {
+    const host = sdk.host();
+    const outer = if (asker) |acting| host.actAgain(acting) else null;
+    defer if (outer) |acting| host.endAct(acting);
     const files = found.files.slice();
     if (files.len == 0) {
         return if (found.message.len > 0) found.message.slice() else "There is nothing to change.";
     }
-    const outcome = write_all(Fizzy, dvui.io, sdk.host().arena(), files);
+    const outcome = write_all(Fizzy, dvui.io, host.arena(), files);
     const said = switch (outcome) {
         .done => return null,
         .changed => "{s} has changed meanwhile: nothing was written.",
         .failed => "{s} can't be written: the files after it are as they were.",
     };
     const name = std.fs.path.basename(outcome.path());
-    var message: std.Io.Writer.Allocating = .init(sdk.host().arena());
+    var message: std.Io.Writer.Allocating = .init(host.arena());
     var parts = std.mem.splitSequence(u8, said, "{s}");
     message.writer.print("{s}{s}{s}", .{ parts.first(), name, parts.rest() }) catch return said;
     return message.written();
