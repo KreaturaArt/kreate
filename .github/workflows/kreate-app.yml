@@ -1,0 +1,177 @@
+# Builds Kreate, the app. Called by release.yml, or started by hand, it makes the installers for
+# every system, as fizzy's own release workflow does: those for Linux and Windows on Linux, with
+# Microsoft's libraries fetched for the latter, and those for macOS on a Mac, as only Apple's tools
+# make and sign them.
+name: kreate-app
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - "kreate-app/**"
+      - "fizzy-kreate/**"
+      - "tree-sitter-kreate/**"
+      - "tree-sitter-krtest/**"
+      - "kreate/build.zig*"
+      - "kreate/src/**"
+      - "kreate/tools/lint.zig"
+      - ".github/workflows/kreate-app.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_call:
+    inputs:
+      installers:
+        type: boolean
+        required: true
+  workflow_dispatch:
+    inputs:
+      installers:
+        description: Make the installers for every system
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: kreate-app
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: kreate-app
+          cache: ${{ github.ref_type != 'tag' }}
+
+      - name: Fetch the packages
+        run: mise run fetch
+
+      - name: Run CI
+        run: mise run ci
+
+      # Without a screen, and only until it has shown its window.
+      - name: Start it
+        run: |
+          set -euo pipefail
+          export SDL_VIDEO_DRIVER=offscreen
+          profile="$RUNNER_TEMP/profile"
+          mkdir "$profile"
+          sudo apt-get update --quiet --quiet
+          sudo apt-get install --yes mesa-vulkan-drivers
+          zig-out/bin/kreate --profile "$profile" ../samples/story > "$RUNNER_TEMP/log.txt" 2>&1 &
+          started=$!
+          for _ in $(seq 60); do
+            if grep --quiet "startup: shown" "$RUNNER_TEMP/log.txt"; then
+              kill $started
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -n 50 "$RUNNER_TEMP/log.txt"
+          exit 1
+
+  package:
+    if: inputs.installers
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { channel: x86-64-linux, target: x86_64-linux-gnu, runner: ubuntu-latest }
+          - { channel: arm64-linux, target: aarch64-linux-gnu, runner: ubuntu-latest }
+          - { channel: x86-64-windows, target: x86_64-windows-msvc, runner: ubuntu-latest }
+          - { channel: arm64-windows, target: aarch64-windows-msvc, runner: ubuntu-latest }
+          - { channel: x86-64-macos, target: x86_64-macos, runner: macos-latest }
+          - { channel: arm64-macos, target: aarch64-macos, runner: macos-latest }
+    name: package (${{ matrix.channel }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    # Where Apple's certificates are, for a release alone. Without them the installer isn't signed.
+    environment: ${{ github.ref_type == 'tag' && endsWith(matrix.channel, '-macos') && 'macos-signing' || '' }}
+    env:
+      IS_SIGNED: ${{ endsWith(matrix.channel, '-macos') && secrets.MACOS_CERT_P12_BASE64 != '' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: kreate-app
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # Without a cache: what is published is built from nothing but the repository and its pinned
+      # tools and packages.
+      - name: Set up mise tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: kreate-app
+          cache: false
+
+      - name: Fetch the packages
+        run: mise run fetch ${{ matrix.target }}
+
+      # The build reads where they are before it begins, so this can't be a part of it. They have
+      # names in other cases than Windows' own programs ask for, so they go to a folder that
+      # ignores the case.
+      - name: Fetch Microsoft's libraries
+        if: endsWith(matrix.target, '-windows-msvc')
+        run: |
+          set -euo pipefail
+          sudo apt-get update --quiet --quiet
+          sudo apt-get install --yes ciopfs
+          fizzy=$(sed -n 's/^ *\.hash = "\(fizzy-.*\)",$/\1/p' build.zig.zon)
+          cd "zig-pkg/$fizzy"
+          mkdir .velopack-msvc-real .velopack-msvc
+          ciopfs .velopack-msvc-real .velopack-msvc
+          cd -
+          for seconds in 0 15 30 60 120; do
+            sleep "$seconds"
+            if zig build msvcup-setup; then exit 0; fi
+          done
+          exit 1
+
+      - name: Import the signing certificates
+        if: env.IS_SIGNED == 'true'
+        uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c # v7.2.0
+        with:
+          p12-file-base64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          p12-password: ${{ secrets.MACOS_CERT_PASSWORD }}
+
+      - name: Give notarytool its account
+        if: env.IS_SIGNED == 'true'
+        run: |
+          xcrun notarytool store-credentials kreate \
+            --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID"
+          {
+            echo "MACOS_SIGN_APP=$SIGN_APP"
+            echo "MACOS_SIGN_INSTALLER=$SIGN_INSTALLER"
+            echo "MACOS_NOTARY_PROFILE=kreate"
+          } >> "$GITHUB_ENV"
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          SIGN_APP: ${{ secrets.MACOS_SIGN_APP }}
+          SIGN_INSTALLER: ${{ secrets.MACOS_SIGN_INSTALLER }}
+
+      - name: Package it
+        run: mise run package ${{ matrix.target }}
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kreate-app-${{ matrix.channel }}
+          path: kreate-app/zig-out/${{ matrix.channel }}
+          if-no-files-found: error

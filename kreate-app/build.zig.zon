@@ -1,0 +1,15 @@
+.{
+    .name = .kreate_app,
+    .version = "0.1.0",
+    .fingerprint = 0xc53294ef8a1102da,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .fizzy_kreate = .{ .path = "../fizzy-kreate" },
+        // All of fizzy, at the same release of its SDK as the plugin's.
+        .fizzy = .{
+            .url = "git+https://github.com/fizzyedit/fizzy?ref=sdk-v0.2.32#644f84c7422d107237a76c16f8ce942923a28602",
+            .hash = "fizzy-0.2.0-c46aVjRPpgAnnPc3PQvlMblmHFVTFSYjRJRaKPznR7ul",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "icons", "licences.txt", "src" },
+}

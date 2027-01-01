@@ -1,0 +1,52 @@
+[tools]
+zig = "0.17.1"
+
+[env]
+# One of fizzy's packages has a package in it, which Zig 0.17 finds only in a folder below the
+# build's own.
+ZIG_LOCAL_PKG_DIR = "zig-pkg"
+# Building the plugin's package must never reach the user's own fizzy.
+FIZZY_PROFILE = "{{config_root}}/.profile"
+
+[tasks.fetch]
+description = "Fetch the packages for a target, more than once where a server fails"
+usage = 'arg "[target]" help="Such as aarch64-macos, or else this machine"'
+# Never with --fetch=all, as in fizzy-kreate/mise.toml.
+run = '''
+for seconds in 0 10 30 60 120; do
+  sleep "$seconds"
+  zig build --fetch -Doptimize=ReleaseFast ${usage_target:+"-Dtarget=$usage_target"} && exit 0
+done
+exit 1
+'''
+
+[tasks.build]
+description = "Build Kreate into zig-out/bin, without its updates"
+run = "zig build"
+
+[tasks.run]
+description = "Open a sample story in Kreate, with a profile of its own"
+depends = ["build"]
+run = 'zig-out/bin/kreate --profile "$FIZZY_PROFILE" ../samples/story'
+
+[tasks.package]
+description = "Build the installer for a target into zig-out/"
+usage = 'arg "[target]" help="Such as x86_64-windows-msvc, or else this machine"'
+# For Velopack's tool, which makes the installers.
+tools = { dotnet = "10" }
+# The three for macOS are names of what is in the keychain, and unset elsewhere.
+run = '''
+zig build package -Doptimize=ReleaseFast \
+  ${usage_target:+"-Dtarget=$usage_target"} \
+  ${MACOS_SIGN_APP:+"-Dmacos-sign-app=$MACOS_SIGN_APP"} \
+  ${MACOS_SIGN_INSTALLER:+"-Dmacos-sign-installer=$MACOS_SIGN_INSTALLER"} \
+  ${MACOS_NOTARY_PROFILE:+"-Dmacos-notary-profile=$MACOS_NOTARY_PROFILE"}
+'''
+
+[tasks.lint]
+description = "Check TigerStyle rules and the format of the Zig sources"
+run = "zig build lint"
+
+[tasks.ci]
+description = "Run formatting and lint, and build Kreate"
+run = ["zig build lint", "zig build"]
