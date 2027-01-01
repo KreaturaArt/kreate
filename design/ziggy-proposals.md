@@ -1,8 +1,8 @@
 # Ziggy proposals
 
 Changes kreate would like to propose to [Ziggy](https://ziggy-lang.io) upstream. Until they
-land, kreate works around each one (spec §3.6). Proposals 1 and 3 are open upstream; 4 has
-not been sent yet. Proposal 2 was dropped (spec decision 84); its number stays, so the others
+land, kreate works around each one (spec §3.6). Proposals 1, 3 and 4 are open upstream.
+Proposal 2 was dropped (spec decision 84); its number stays, so the others
 keep theirs.
 
 Each finding was checked with stock `ziggy` 0.3.0, the version the repository pins.
@@ -95,8 +95,9 @@ empty.
 
 ## 4. Field defaults
 
-Not sent yet. Written to be the upstream issue as it stands; the last two parts, **For
-kreate** and **Until then**, stay here.
+Upstream: [kristoff-it/ziggy#97](https://github.com/kristoff-it/ziggy/issues/97), with a
+smaller example than the one below. The last two parts, **For kreate** and **Until then**,
+are kreate's own and were not sent.
 
 **Today.** A schema field has no default value. A document may leave out a `?T` field, a
 `[]T` and a `{:}T`; any other field must be written in every document:
