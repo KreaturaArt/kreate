@@ -89,8 +89,8 @@ jobs:
         include:
           - { channel: x86-64-linux, target: x86_64-linux-gnu, runner: ubuntu-latest }
           - { channel: arm64-linux, target: aarch64-linux-gnu, runner: ubuntu-latest }
-          - { channel: x86-64-windows, target: x86_64-windows-msvc, runner: ubuntu-latest }
-          - { channel: arm64-windows, target: aarch64-windows-msvc, runner: ubuntu-latest }
+          - { channel: x86-64-windows, target: x86_64-windows-msvc, runner: ubuntu-24.04 }
+          - { channel: arm64-windows, target: aarch64-windows-msvc, runner: ubuntu-24.04 }
           - { channel: x86-64-macos, target: x86_64-macos, runner: macos-latest }
           - { channel: arm64-macos, target: aarch64-macos, runner: macos-latest }
     name: package (${{ matrix.channel }})
@@ -125,6 +125,7 @@ jobs:
       # The build reads where they are before it begins, so this can't be a part of it. They have
       # names in other cases than Windows' own programs ask for, so they go to a folder that
       # ignores the case.
+      # That takes ciopfs, which Ubuntu has up to 25.10 only, hence this job's older runner.
       - name: Fetch Microsoft's libraries
         if: endsWith(matrix.target, '-windows-msvc')
         run: |
