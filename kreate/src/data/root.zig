@@ -42,6 +42,7 @@ test {
     _ = schema;
     _ = text_template_slots;
     _ = values;
+    _ = @import("file_bytes.zig");
     _ = @import("check.zig");
     _ = @import("type_table.zig");
     _ = @import("decode_test.zig");

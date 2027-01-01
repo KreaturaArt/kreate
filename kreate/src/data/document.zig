@@ -282,7 +282,7 @@ pub fn parse_embedded(
     assert(nodes.len > 0);
     var parser: Parser = .{
         .source = source,
-        .tokenizer = .{ .source = source, .index = start },
+        .tokenizer = .{ .source = source, .index = start, .takes_comments = false },
         .nodes = nodes,
         .path = path,
         .diagnostic = diagnostic,
@@ -476,6 +476,12 @@ const Parser = struct {
         comptime format: []const u8,
         arguments: anytype,
     ) error{DocumentInvalid} {
+        // A byte that no file may hold says more than what was expected in its place.
+        if (parser.tokenizer.fault) |fault| {
+            const message = .{fault.message()};
+            parser.diagnostic.set(parser.path, parser.source, fault.start, "{s}", message);
+            return error.DocumentInvalid;
+        }
         parser.diagnostic.set(parser.path, parser.source, offset, format, arguments);
         return error.DocumentInvalid;
     }
@@ -547,6 +553,24 @@ test "errors carry the place" {
     }
 }
 
+test "a byte that no document may hold is the error, where it stands" {
+    var nodes: [8]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const cases = [_]struct { []const u8, u32, u32, []const u8 }{
+        .{ "// \xc3\n.a = 1", 1, 4, "not valid UTF-8" },
+        .{ ".a = 1, // b\x01", 1, 13, "a control byte can't stand here" },
+        .{ "{ \"a\xff\": 1 }", 1, 5, "not valid UTF-8" },
+        .{ ".a = \"b\tc\"", 1, 8, "a control byte can't stand here" },
+        .{ "[1,\n\x002]", 2, 1, "a control byte can't stand here" },
+    };
+    for (cases) |case| {
+        try testing.expectError(error.DocumentInvalid, parse_test(case[0], &nodes, &diagnostic));
+        try testing.expectEqualStrings(case[3], diagnostic.message());
+        try testing.expectEqual(case[1], diagnostic.line);
+        try testing.expectEqual(case[2], diagnostic.column);
+    }
+}
+
 /// `depth` arrays, each inside the last: `[[…]]`.
 fn nested_arrays(comptime depth: u32) [2 * depth]u8 {
     var bytes: [2 * depth]u8 = undefined;
@@ -588,6 +612,10 @@ test "a value embedded in another file ends where it does" {
     const nothing = parse_embedded("a: int = ,", 8, &nodes, "a.ziggy-schema", &diagnostic);
     try testing.expectError(error.DocumentInvalid, nothing);
     try testing.expectEqualStrings("expected a value", diagnostic.message());
+    const comment = "a: K = .b( // c\n 1),";
+    const commented = parse_embedded(comment, 6, &nodes, "a.ziggy-schema", &diagnostic);
+    try testing.expectError(error.DocumentInvalid, commented);
+    try testing.expectEqual(12, diagnostic.column);
 }
 
 test "bounds: a tool's document has its own" {

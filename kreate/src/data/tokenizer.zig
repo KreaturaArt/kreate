@@ -1,10 +1,13 @@
 //! The tokens of a Ziggy 0.3.0 document, as stock ziggy reads them: punctuation, `.name`
 //! identifiers, `.name(` union cases, strings, `\\` string lines, numbers and the words
 //! `true`, `false`, `null`, `nan`, `inf`. `//` comments and whitespace are skipped. A token
-//! the grammar can't use is `invalid`; the parser reports it with its place.
+//! the grammar can't use is `invalid`, and so is a comment with a byte that no file of Ziggy's
+//! may hold; the parser reports it with its place.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const file_bytes = @import("file_bytes.zig");
+const is_control = file_bytes.is_control;
 
 pub const Tag = enum(u8) {
     comma,
@@ -47,6 +50,10 @@ pub const Token = struct {
 pub const Tokenizer = struct {
     source: []const u8,
     index: u32 = 0,
+    /// Not in a schema's default: a schema has no `//` comments.
+    takes_comments: bool = true,
+    /// The first byte so far that no file may hold, and why.
+    fault: ?file_bytes.Fault = null,
 
     pub fn init(source: []const u8) Tokenizer {
         assert(source.len <= std.math.maxInt(u32));
@@ -54,30 +61,45 @@ pub const Tokenizer = struct {
     }
 
     pub fn next(tokenizer: *Tokenizer) Token {
-        tokenizer.skip_space_and_comments();
-        const start = tokenizer.index;
-        assert(start <= tokenizer.source.len);
-        if (start == tokenizer.source.len) {
-            return .{ .tag = .end_of_file, .start = start, .end = start };
+        const source = tokenizer.source;
+        while (tokenizer.index < source.len) {
+            const byte = source[tokenizer.index];
+            if (byte == ' ' or byte == '\t' or tokenizer.is_line_end()) {
+                tokenizer.index += 1;
+            } else if (byte == '/' and tokenizer.peek_byte(1) == '/') {
+                const start = tokenizer.index;
+                if (!tokenizer.scan_line() or !tokenizer.takes_comments) {
+                    return .{ .tag = .invalid, .start = start, .end = tokenizer.index };
+                }
+            } else break;
         }
-        const tag = tokenizer.scan(tokenizer.source[start]);
+        const start = tokenizer.index;
+        assert(start <= source.len);
+        if (start == source.len) return .{ .tag = .end_of_file, .start = start, .end = start };
+        const tag = tokenizer.scan(source[start]);
         assert(tokenizer.index > start);
         return .{ .tag = tag, .start = start, .end = tokenizer.index };
     }
 
-    fn skip_space_and_comments(tokenizer: *Tokenizer) void {
+    /// To the end of the line; whether a comment or a string line may hold what is there.
+    fn scan_line(tokenizer: *Tokenizer) bool {
+        const start = tokenizer.index;
         const source = tokenizer.source;
-        while (tokenizer.index < source.len) {
-            const byte = source[tokenizer.index];
-            if (byte == ' ' or byte == '\t' or byte == '\n' or byte == '\r') {
-                tokenizer.index += 1;
-            } else if (byte == '/' and tokenizer.peek_byte(1) == '/') {
-                while (tokenizer.index < source.len and source[tokenizer.index] != '\n') {
-                    tokenizer.index += 1;
-                }
-            } else break;
-        }
-        assert(tokenizer.index <= source.len);
+        const newline = std.mem.findScalarPos(u8, source, start, '\n');
+        tokenizer.index = @intCast(newline orelse source.len);
+        const fault = file_bytes.find_fault(source, start, tokenizer.index) orelse return true;
+        tokenizer.record(fault);
+        return false;
+    }
+
+    fn is_line_end(tokenizer: *const Tokenizer) bool {
+        const byte = tokenizer.peek_byte(0);
+        return byte == '\n' or (byte == '\r' and tokenizer.peek_byte(1) == '\n');
+    }
+
+    fn record(tokenizer: *Tokenizer, fault: file_bytes.Fault) void {
+        assert(fault.start < tokenizer.source.len);
+        if (tokenizer.fault == null) tokenizer.fault = fault;
     }
 
     fn peek_byte(tokenizer: *const Tokenizer, offset: u32) u8 {
@@ -102,7 +124,12 @@ pub const Tokenizer = struct {
             '-' => tokenizer.scan_minus(),
             '0'...'9' => tokenizer.scan_number(),
             'a'...'z', 'A'...'Z', '_' => tokenizer.scan_word(),
-            else => .invalid,
+            else => {
+                if (is_control(first)) {
+                    tokenizer.record(.{ .start = tokenizer.index - 1, .kind = .control_byte });
+                }
+                return .invalid;
+            },
         };
     }
 
@@ -124,14 +151,21 @@ pub const Tokenizer = struct {
 
     /// After `"`: to the closing quote on the same line, checking every escape.
     fn scan_string(tokenizer: *Tokenizer) Tag {
+        const start = tokenizer.index;
         var escaped = false;
         while (true) {
+            if (tokenizer.index >= tokenizer.source.len) return .invalid;
             const byte = tokenizer.peek_byte(0);
             if (byte == '"') {
+                const fault = file_bytes.find_fault(tokenizer.source, start, tokenizer.index);
                 tokenizer.index += 1;
+                if (fault) |found| tokenizer.record(found);
+                if (fault != null) return .invalid;
                 return if (escaped) .string_escaped else .string;
             }
-            if (byte == '\n' or is_control(byte) or tokenizer.index >= tokenizer.source.len) {
+            if (tokenizer.is_line_end()) return .invalid;
+            if (is_control(byte)) {
+                tokenizer.record(.{ .start = tokenizer.index, .kind = .control_byte });
                 return .invalid;
             }
             tokenizer.index += 1;
@@ -180,14 +214,7 @@ pub const Tokenizer = struct {
     /// After `\`: a second `\` starts a string line that runs to the end of its line.
     fn scan_string_line(tokenizer: *Tokenizer) Tag {
         if (tokenizer.peek_byte(0) != '\\') return .invalid;
-        tokenizer.index += 1;
-        while (tokenizer.index < tokenizer.source.len) {
-            const byte = tokenizer.source[tokenizer.index];
-            if (byte == '\n') break;
-            if (byte != '\r' and byte != '\t' and is_control(byte)) return .invalid;
-            tokenizer.index += 1;
-        }
-        return .string_line;
+        return if (tokenizer.scan_line()) .string_line else .invalid;
     }
 
     fn scan_minus(tokenizer: *Tokenizer) Tag {
@@ -302,10 +329,6 @@ fn is_identifier_byte(byte: u8) bool {
     return is_identifier_start(byte) or (byte >= '0' and byte <= '9');
 }
 
-fn is_control(byte: u8) bool {
-    return byte < 0x20 or byte == 0x7f;
-}
-
 fn is_hex(byte: u8) bool {
     return is_digit(byte, 16);
 }
@@ -374,4 +397,32 @@ test "strings, escapes and string lines" {
     try expect_tags("\"\\u{d800}\"", &.{ .invalid, .invalid });
     try expect_tags("\"open", &.{.invalid});
     try expect_tags("\\\\ one\n\\\\ two\n", &.{ .string_line, .string_line });
+}
+
+/// The first token that isn't valid, and the place and the kind of its fault.
+fn expect_fault(source: []const u8, start: u32, kind: file_bytes.Fault.Kind) !void {
+    var tokenizer: Tokenizer = .init(source);
+    for (0..source.len) |_| {
+        if (tokenizer.next().tag == .invalid) break;
+    } else return error.TestExpectedInvalid;
+    try std.testing.expectEqual(file_bytes.Fault{ .start = start, .kind = kind }, tokenizer.fault);
+}
+
+test "bytes no file may hold" {
+    const taken = "// a\tb \x7f \xc3\xa9\r\n\\\\ a\tb\r\n\"\x7f\xc3\xa9\"";
+    try expect_tags(taken, &.{ .string_line, .string });
+    var open: Tokenizer = .init("\"open\r\n");
+    try std.testing.expectEqual(.invalid, open.next().tag);
+    try std.testing.expectEqual(null, open.fault);
+    try expect_tags("// a\x01b\n1", &.{ .invalid, .integer });
+    try expect_fault("1 // a\x00b\n", 6, .control_byte);
+    try expect_fault("// a\rb", 4, .control_byte);
+    try expect_fault("// a\r", 4, .control_byte);
+    try expect_fault("// \xc3\n1", 3, .not_utf8);
+    try expect_fault("\\\\ a\rb", 4, .control_byte);
+    try expect_fault("\\\\ \xff", 3, .not_utf8);
+    try expect_fault("\"a\tb\"", 2, .control_byte);
+    try expect_fault("\"a\xe2\x82\"", 2, .not_utf8);
+    try expect_fault("1\r2", 1, .control_byte);
+    try expect_fault("\x00", 0, .control_byte);
 }
