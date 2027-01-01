@@ -4006,7 +4006,7 @@ issue e5b7400c-0bcf-4ed0-b689-89b77fd66909 366 7428445125
 issue 09d3dc5d-5515-4c68-a6ae-edab94b29a09 367 7428445611
  title 606576991dabad9ae7e5422b10409305
  body 6da3f606b32aee598c199bb1e1ee4c1b
- state open
+ state closed completed
  labels ai priority:low spec status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
