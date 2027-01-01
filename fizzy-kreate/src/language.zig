@@ -247,10 +247,15 @@ fn files_changed(_: *anyopaque, event: sdk.events.Event) void {
         // A folder takes the files in it along.
         const is_file = change.object == .file;
         const extension = std.fs.path.extension(change.path);
-        // The player has the languages' catalogs.
-        if (is_file and !is_served(extension) and !std.mem.eql(u8, extension, ".po")) continue;
+        if (is_file and !is_served(extension) and !is_players(extension)) continue;
         calls.kreate_service_news(.of(change.path));
     }
+}
+
+/// Whether the player has such files, and the language server doesn't: the languages' catalogs
+/// and the story tests.
+fn is_players(extension: []const u8) bool {
+    return std.mem.eql(u8, extension, ".po") or std.mem.eql(u8, extension, ".krtest");
 }
 
 fn folder_closed(_: *anyopaque, _: sdk.events.Event) void {

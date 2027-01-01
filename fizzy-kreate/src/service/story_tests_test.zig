@@ -86,3 +86,146 @@ test "what isn't saved as a test says why" {
     try testing.expectEqualStrings("answer saved tests/silver.krtest", try last_row(&play));
     try testing.expectError(error.FileNotFound, read(&play, "out.krtest"));
 }
+
+/// Has the tests run that are to run, and shows them: a line for each test and its failures,
+/// with a `~` before what is old.
+fn tests_of(play: *Stall) ![]const u8 {
+    try play.bench.rest();
+    const found = play.bench.service.stand.receive_tests() orelse return "nothing new\n";
+    var text: std.Io.Writer.Allocating = .init(play.bench.arena.allocator());
+    for (found.rows.slice()) |*row| {
+        if (row.is_old) try text.writer.writeAll("~");
+        try text.writer.print("{t} ", .{row.kind});
+        if (row.kind == .failure) try text.writer.print("{d}:{d} ", .{
+            row.line + 1, row.column + 1,
+        });
+        const name = std.fs.path.basename(row.path.slice());
+        const said = row.text.slice();
+        if (row.kind != .failure) try testing.expect(std.mem.startsWith(u8, name, said));
+        try text.writer.print("{s}\n", .{said});
+    }
+    if (found.runs_always) try text.writer.writeAll("always\n");
+    return text.written();
+}
+
+fn write(play: *Stall, path: []const u8, text: []const u8) !void {
+    try play.temporary.dir.createDirPath(testing.io, std.fs.path.dirname(path) orelse ".");
+    try play.temporary.dir.writeFile(testing.io, .{ .sub_path = path, .data = text });
+    const arena = play.bench.arena.allocator();
+    const whole = try play.temporary.dir.realPathFileAlloc(testing.io, path, arena);
+    play.bench.service.desk.tell(whole);
+}
+
+fn change_script(play: *Stall, old: []const u8, new: []const u8) !void {
+    const arena = play.bench.arena.allocator();
+    const text = try read(play, "cabin/story.krt");
+    try testing.expect(std.mem.indexOf(u8, text, old) != null);
+    const changed = try std.mem.replaceOwned(u8, arena, text, old, new);
+    play.bench.service.desk.put(play.path, changed);
+}
+
+test "a story's tests run, and again where something changed" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    try testing.expectEqualStrings(
+        "~test_unrun cabin\n~test_unrun embers\n~test_unrun german\n",
+        try tests_of(&play),
+    );
+    try testing.expectEqualStrings("nothing new\n", try tests_of(&play));
+    try play.do(.{ .order = .run_tests });
+    const passed = "test_passed cabin\ntest_passed embers\ntest_passed german\n";
+    try testing.expectEqualStrings(passed, try tests_of(&play));
+}
+
+const dice = "failure 12:1 expected keeper: (leaning) | Sit. We'll play a game of cards.; came " ++
+    "keeper: (leaning) | Sit. We'll play a game of dice.\n";
+
+test "a story changes while its tests run, and they run anew" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    _ = try tests_of(&play);
+    play.bench.service.stand.send(&.{ .order = .run_tests });
+    // The order, and the first test.
+    for (0..3) |_| _ = play.bench.service.clerk.take_turn(play.bench.now);
+    const begun = play.bench.service.stand.receive_tests().?;
+    try testing.expect(begun.waiting_count > 0);
+    try change_script(&play, "play a game of cards", "play a game of dice");
+    try testing.expectEqualStrings(
+        "test_failed cabin\n" ++ dice ++ "test_passed embers\ntest_passed german\n",
+        try tests_of(&play),
+    );
+}
+
+test "one test runs alone, and one that changes is old" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    _ = try tests_of(&play);
+    const path = try std.fs.path.join(play.bench.arena.allocator(), &.{
+        std.fs.path.dirname(play.path).?, "tests", "embers.krtest",
+    });
+    try play.do(.{ .order = .run_tests, .words = .of(path) });
+    const one = "~test_unrun cabin\ntest_passed embers\n~test_unrun german\n";
+    try testing.expectEqualStrings(one, try tests_of(&play));
+    try write(&play, "cabin/tests/embers.krtest", "seed 3\nlevel table\npick\n");
+    try write(&play, "cabin/tests/broken.krtest", "seed 3\nlevel nowhere\n");
+    try testing.expectEqualStrings(
+        "~test_unrun broken\n~test_unrun cabin\n~test_passed embers\n~test_unrun german\n",
+        try tests_of(&play),
+    );
+    try play.do(.{ .order = .run_tests });
+    try testing.expectEqualStrings(
+        \\test_failed broken
+        \\failure 2:1 'nowhere' names no folder: 'level' takes a level
+        \\test_passed cabin
+        \\test_failed embers
+        \\failure 3:5 a pick is "TITLE" or the option's number, from 1
+        \\test_passed german
+        \\
+    , try tests_of(&play));
+}
+
+test "a test that is gone, and a catalog that changes" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    try play.do(.{ .order = .run_tests });
+    _ = try tests_of(&play);
+    try play.temporary.dir.deleteFile(testing.io, "cabin/tests/embers.krtest");
+    try write(&play, "cabin/l10n/de.po", "msgid");
+    const old = "~test_passed cabin\n~test_passed german\n";
+    try testing.expectEqualStrings(old, try tests_of(&play));
+    try play.do(.{ .order = .run_tests });
+    const broken =
+        \\test_passed cabin
+        \\test_failed german
+        \\failure 1:1 l10n/de.po:1:1: no string follows 'msgid'
+        \\failure 5:1 there is no pack of the language 'de'
+        \\
+    ;
+    try testing.expectStringStartsWith(try tests_of(&play), broken);
+}
+
+test "the tests run after each change, if that is wanted" {
+    var play: Stall = undefined;
+    try open_copy(&play, "cabin");
+    defer play.deinit();
+    try play.do(.{ .order = .run_tests_always, .number = 1 });
+    const passed = "test_passed cabin\ntest_passed embers\ntest_passed german\nalways\n";
+    try testing.expectEqualStrings(passed, try tests_of(&play));
+    try change_script(&play, "play a game of cards", "play a game of dice");
+    const failed = "test_failed cabin\n" ++ dice ++
+        "test_passed embers\ntest_passed german\nalways\n";
+    try testing.expectEqualStrings(failed, try tests_of(&play));
+    // A story with an error isn't tested, until it has none.
+    try change_script(&play, "keeper: (leaning) | Sit", "nobody: (leaning) | Sit");
+    try testing.expectEqualStrings("nothing new\n", try tests_of(&play));
+    try change_script(&play, "play a game of cards", "play a game of cards");
+    try testing.expectEqualStrings(passed, try tests_of(&play));
+    try write(&play, "cabin/tests/german.krtest", "\npick 1\n");
+    const last = "test_passed cabin\ntest_passed embers\ntest_failed german\n" ++
+        "failure 2:1 no option 1: 0 are offered\nalways\n";
+    try testing.expectEqualStrings(last, try tests_of(&play));
+}

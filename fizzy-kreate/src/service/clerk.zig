@@ -15,6 +15,7 @@ const errands = @import("errands.zig");
 const outbox_module = @import("outbox.zig");
 const Player = @import("player.zig").Player;
 const Stand = @import("stand.zig").Stand;
+const Tester = @import("tester.zig").Tester;
 const wire = @import("wire.zig");
 
 const Desk = desk_module.Desk;
@@ -67,6 +68,7 @@ pub const Clerk = struct {
     /// What is wrong with the stories.
     board: Board,
     player: Player,
+    tester: Tester,
     job: counter_module.Job,
 
     room: desk_module.Room,
@@ -93,6 +95,7 @@ pub const Clerk = struct {
         clerk.host = host;
         clerk.io = desk.io;
         clerk.player.init(desk.io);
+        clerk.tester.init(desk.io);
         clerk.is_serving = false;
         clerk.has_file_events = true;
         clerk.story_mebibytes = limits.story_mebibytes_default;
@@ -107,6 +110,7 @@ pub const Clerk = struct {
     pub fn deinit(clerk: *Clerk) void {
         clerk.close_server();
         clerk.player.deinit();
+        clerk.tester.deinit();
     }
 
     /// Works until the desk says to stop: what the service's thread does.
@@ -155,7 +159,10 @@ pub const Clerk = struct {
     /// Does what waits on the stand and at the counter, now that the server knows every text
     /// there is.
     fn take_errand(clerk: *Clerk, now: Timestamp) Turn {
-        if (clerk.player.take_order(clerk)) {
+        if (clerk.stand.take()) |play| {
+            if (play.order.is_of_tests()) clerk.tester.obey(play) else {
+                clerk.player.take_order(clerk, play);
+            }
             clerk.host.wake();
             return .worked;
         }
@@ -165,7 +172,7 @@ pub const Clerk = struct {
             clerk.host.wake();
             return .worked;
         }
-        if (!clerk.is_serving) return .{ .idle = null };
+        if (!clerk.is_serving) return if (clerk.test_story()) .worked else .{ .idle = null };
         clerk.server.tick(now) catch unreachable;
         clerk.read_messages();
         clerk.note_links();
@@ -178,7 +185,21 @@ pub const Clerk = struct {
             clerk.host.wake();
             return .worked;
         }
+        if (clerk.test_story()) return .worked;
         return .{ .idle = clerk.server.wait(now) };
+    }
+
+    /// Runs one of the story's tests, if one is to run; whether there was something to do.
+    fn test_story(clerk: *Clerk) bool {
+        const tester = &clerk.tester;
+        const player = &clerk.player;
+        const link = if (player.is_up_to_date(clerk)) player.link else null;
+        const has_stepped = tester.take_step(player.story_path(), link);
+        if (!tester.is_new) return has_stepped;
+        const tests = tester.show(clerk.stand.start_tests());
+        clerk.stand.finish_tests(&tests);
+        clerk.host.wake();
+        return true;
     }
 
     /// Whether there is a server now.
@@ -332,11 +353,13 @@ pub const Clerk = struct {
         while (paths.next()) |path| {
             if (path.len == 0 or count == changes_max) break;
             clerk.player.hear(path);
+            clerk.tester.hear(path);
             const start = uris.end;
             wire.write_uri(&uris, path) catch break;
             changes[count] = .{ .uri = uris.buffered()[start..] };
             count += 1;
         }
+        if (count == 0) clerk.tester.hear_any();
         const named: []const wire.Change = changes[0..count];
         if (count > 0) clerk.send(wire.write_changes, .{named}, now);
     }

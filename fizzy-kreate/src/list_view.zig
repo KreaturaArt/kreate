@@ -47,6 +47,8 @@ pub const Options = struct {
 /// How far within a row an inner one is, in points.
 const indent_points: f32 = 14;
 const row_padding_points: f32 = 3;
+/// Of what came of a test before something changed.
+const old_opacity: f32 = 0.5;
 
 /// Where a list is scrolled to. It must stay where it is.
 pub const List = struct {
@@ -133,7 +135,7 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
         box.data().borderRectScale().r.fill(.all(4), .{ .color = .{ .color = color } });
     }
 
-    icon(row.kind);
+    icon(row.kind, row.is_old);
     // What stands on the right first: a long text is the one that is cut short.
     switch (options.place) {
         .none => {},
@@ -156,7 +158,9 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
         .expand = .horizontal,
         .gravity_y = 0.5,
         .padding = .{ .x = 5 },
-        .color_text = .{ .color = theme.color(.window, .text) },
+        .color_text = .{
+            .color = theme.color(.window, .text).opacity(if (row.is_old) old_opacity else 1),
+        },
     });
     if (dvui.clicked(box.data(), .{}) and act == null) act = .open;
     const width = label.options.fontGet().textSize(row.text.slice()).w;
@@ -249,10 +253,11 @@ fn dim(color: dvui.Color) dvui.Color {
 
 /// The kind's icon, where a tree's icon would be. fizzy's own way to draw one keeps what it drew
 /// first, which in a panel that slides open is a part of it.
-pub fn icon(kind: RowKind) void {
+pub fn icon(kind: RowKind, is_old: bool) void {
     var slot = core.widgets.treeRowGlyph(@src(), .{});
     defer slot.deinit();
-    const colors: dvui.IconRenderOptions = .{ .stroke_color = .{ .color = color_of(kind) } };
+    const color = color_of(kind).opacity(if (is_old) old_opacity else 1);
+    const colors: dvui.IconRenderOptions = .{ .stroke_color = .{ .color = color } };
     const options = core.widgets.treeRowIconOptions(.{});
     dvui.icon(@src(), @tagName(kind), icon_of(kind), colors, options);
 }
@@ -277,6 +282,10 @@ fn icon_of(kind: RowKind) []const u8 {
         .event => lucide.zap,
         .watch => lucide.eye,
         .add => lucide.plus,
+        .test_unrun => lucide.circle,
+        .test_waiting => lucide.hourglass,
+        .test_passed => lucide.@"circle-check",
+        .test_failed => lucide.@"circle-x",
     };
 }
 
@@ -284,8 +293,8 @@ pub fn color_of(kind: RowKind) dvui.Color {
     const theme = dvui.themeGet();
     return switch (kind) {
         // The red alone is hard to read as a line or a digit on fizzy's dark themes.
-        .failure => theme.color(.err, .fill).lerp(theme.color(.window, .text), 0.35),
-        .information, .area, .cue, .event => theme.color(.highlight, .fill),
+        .failure, .test_failed => theme.color(.err, .fill).lerp(theme.color(.window, .text), 0.35),
+        .information, .area, .cue, .event, .test_passed => theme.color(.highlight, .fill),
         else => dim(theme.color(.window, .text)),
     };
 }

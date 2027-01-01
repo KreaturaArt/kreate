@@ -101,6 +101,11 @@ pub const RowKind = enum(u8) {
     /// Of what the writer watches.
     watch,
     add,
+    /// A story test, by what came of it.
+    test_unrun,
+    test_waiting,
+    test_passed,
+    test_failed,
 };
 
 /// A row of a list, which stands for a place in a file.
@@ -118,6 +123,8 @@ pub const Row = extern struct {
     kind: RowKind = .text,
     /// How far within the rows before it.
     depth: u8 = 0,
+    /// A test that ran before the story or the test changed.
+    is_old: bool = false,
 };
 
 /// The memory of a list, with the bytes that its rows point to.
@@ -204,6 +211,15 @@ pub const Order = enum(u8) {
     watch,
     /// Forgets the story.
     close,
+    /// Runs the story test at the path in the words, or all of the story's for no words.
+    run_tests,
+    /// Runs them all after each change too, or no longer if `number` is 0.
+    run_tests_always,
+
+    /// Whether it is about the story's tests, and not what plays.
+    pub fn is_of_tests(order: Order) bool {
+        return order == .run_tests or order == .run_tests_always;
+    }
 };
 
 pub const Play = extern struct {
@@ -439,6 +455,18 @@ pub const Scene = extern struct {
     pub const empty: Scene = .{};
 };
 
+/// The story's tests (spec §11.2) and what came of them.
+pub const Tests = extern struct {
+    /// Each test, by its name, with its failures below it.
+    rows: Rows = .empty,
+    waiting_count: u32 = 0,
+    passed_count: u32 = 0,
+    failed_count: u32 = 0,
+    runs_always: bool = false,
+
+    pub const empty: Tests = .{};
+};
+
 /// The memory of a scene, with the bytes it points to.
 pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
 
@@ -491,6 +519,8 @@ pub const calls = struct {
     pub extern fn kreate_service_play(play: *const Play) callconv(.c) void;
     /// The player, once it isn't as it was: it holds until the next one.
     pub extern fn kreate_service_scene(scene: *Scene) callconv(.c) State;
+    /// The story's tests, once they aren't as they were: they hold until the next ones.
+    pub extern fn kreate_service_tests(tests: *Tests) callconv(.c) State;
 };
 
 comptime {
@@ -509,4 +539,5 @@ comptime {
     assert(@sizeOf(Fact) == 96);
     assert(@sizeOf(Watch) == 40);
     assert(@sizeOf(Scene) == 240);
+    assert(@sizeOf(Tests) == 32);
 }

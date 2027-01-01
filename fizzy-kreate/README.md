@@ -52,6 +52,10 @@ too.
   option or a call.
 - *Save as a test…* in the bar writes what was played as a story test, `tests/NAME.krtest`, which
   `kreate test` plays and compares. It never writes over a test that is there.
+- **Tests**, in the sidebar, runs the story's tests, as `kreate test` does, on the scripts as they
+  are written, saved or not. What goes wrong stands below its test, and a click on it opens the
+  line. A pale result is from before something changed. *Always* runs them after each change. A test
+  itself is read from the disk, so save it first.
 - The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
   story waits for. An extern function gives its fallback, or what you set: one without inputs stands
   among the *Variables*, and the command *Play: Do a Command…* sets any, with
@@ -74,6 +78,7 @@ They are in fizzy's command palette:
 | `kreate.playHere`, `kreate.showEvents` | the area or the event at the caret, and the list of events |
 | `kreate.showVariables` | the list of what the story holds |
 | `kreate.saveTest` | writes the session to `tests/NAME.krtest` |
+| `kreate.showTests`, `kreate.runTests` | the list of the story's tests, and runs them all |
 | `kreate.playPick` | picks the option with a number |
 | `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `print coins * 2` |
 | `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |

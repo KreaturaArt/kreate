@@ -149,12 +149,11 @@ pub const Player = struct {
         player.watches.deinit();
     }
 
-    /// Does the next order, if there is one.
-    pub fn take_order(player: *Player, clerk: *Clerk) bool {
-        const play = clerk.stand.take() orelse return false;
+    /// Does an order of the writer's.
+    pub fn take_order(player: *Player, clerk: *Clerk, play: *const Play) void {
+        assert(!play.order.is_of_tests());
         player.obey(clerk, play);
         player.show(clerk);
-        return true;
     }
 
     /// Plays the session again if the story was linked, or says why it can't.
@@ -207,7 +206,7 @@ pub const Player = struct {
         // The writer saw another scene than there is now.
         const is_late = play.seen != player.number;
         switch (play.order) {
-            .open, .close, .watch => unreachable,
+            .open, .close, .watch, .run_tests, .run_tests_always => unreachable,
             .restart => player.restart(),
             .back_to => if (!is_late) player.go_back(play.number),
             .pick => if (!is_late) {
@@ -300,6 +299,14 @@ pub const Player = struct {
     }
 
     // What the server linked.
+
+    /// Whether the link is the story as it is written by now.
+    pub fn is_up_to_date(player: *Player, clerk: *Clerk) bool {
+        if (player.link == null or player.trouble.text_len > 0) return false;
+        if (!clerk.is_serving) return false;
+        const index = player.find_story(clerk) orelse return false;
+        return clerk.server.stories.stories[index].changed_at == null;
+    }
 
     /// Whether there is another link to play or another trouble to tell, which is done.
     fn is_behind(player: *Player, clerk: *Clerk) bool {

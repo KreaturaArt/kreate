@@ -1,6 +1,6 @@
-//! Where fizzy's thread and the player (player.zig) meet: fizzy leaves orders, which are done
-//! one after the other, and finds the scene as it is once they are done. Neither waits for the
-//! other.
+//! Where fizzy's thread meets the player (player.zig) and the tester (tester.zig): fizzy leaves
+//! orders, which are done one after the other, and finds the scene and the tests as they are once
+//! they are done. Neither waits for the other.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -39,6 +39,7 @@ pub const Stand = struct {
     /// The one that the clerk is at.
     taken: Sent,
     scene: Tray(Scene, boundary.scene_bytes_max),
+    tests: Tray(boundary.Tests, boundary.rows_bytes_max),
 
     /// The memory isn't filled.
     pub fn init(stand: *Stand, io: std.Io, left: *std.Io.Event) void {
@@ -48,6 +49,7 @@ pub const Stand = struct {
         stand.first = 0;
         stand.count = 0;
         stand.scene.init();
+        stand.tests.init();
     }
 
     // What fizzy's thread does.
@@ -68,6 +70,13 @@ pub const Stand = struct {
         stand.lock.lockUncancelable(stand.io);
         defer stand.lock.unlock(stand.io);
         return stand.scene.take();
+    }
+
+    /// The story's tests, if they aren't those of the last time.
+    pub fn receive_tests(stand: *Stand) ?boundary.Tests {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.tests.take();
     }
 
     // What the clerk does.
@@ -94,6 +103,18 @@ pub const Stand = struct {
         stand.lock.lockUncancelable(stand.io);
         defer stand.lock.unlock(stand.io);
         stand.scene.finish(scene.*);
+    }
+
+    pub fn start_tests(stand: *Stand) []align(8) u8 {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.tests.start();
+    }
+
+    pub fn finish_tests(stand: *Stand, tests: *const boundary.Tests) void {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        stand.tests.finish(tests.*);
     }
 };
 

@@ -21,6 +21,10 @@ const Settings = struct {
     shows_watches: Value(bool, .{
         .description = "The player shows the values of the watched expressions below each turn.",
     }) = .init(false),
+    runs_tests_always: Value(bool, .{
+        .description = "The story tests run after each change of the story, and one that is " ++
+            "changed runs again.",
+    }) = .init(false),
     watched_expressions: Value([]const u8, .{
         .description = "What Variables watches: a line for each expression, with its story's " ++
             "path and a tab before it. It is changed there.",
@@ -57,6 +61,10 @@ pub fn shows_watches() bool {
     return values.shows_watches.get();
 }
 
+pub fn runs_tests_always() bool {
+    return values.runs_tests_always.get();
+}
+
 /// Of every story, as watched.zig reads and writes them.
 pub fn watched_expressions() []const u8 {
     return values.watched_expressions.get();
@@ -81,6 +89,12 @@ pub fn set_shows_watches(shows: bool) void {
     keep(&changed);
 }
 
+pub fn set_runs_tests_always(runs: bool) void {
+    var changed = values;
+    changed.runs_tests_always.set(runs);
+    keep(&changed);
+}
+
 pub fn set_watched_expressions(lines: []const u8) void {
     var changed = values;
     changed.watched_expressions.set(lines);
@@ -96,6 +110,7 @@ fn keep(changed: *const Settings) void {
         .next_problem_key = changed.next_problem_key.get(),
         .shows_tags = changed.shows_tags.get(),
         .shows_watches = changed.shows_watches.get(),
+        .runs_tests_always = changed.runs_tests_always.get(),
         .watched_expressions = changed.watched_expressions.get(),
     }, .{}, &blob.writer) catch return;
     Schema.applyZon(&values, blob.written());

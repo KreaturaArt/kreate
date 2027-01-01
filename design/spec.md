@@ -2982,8 +2982,13 @@ scene; what both have carries the same names.
    or why it has none, and a change of the story checks it again. If wanted, the values stand below
    each turn in the player too, where one without a value is left out. Up to 64 are watched in a
    story, some 4 KB in all, and each story has its own.
-7. **Tests.** The story tests (§11.2) with their results. *Save as Test* writes the player's
-   session, as `save-test` does, and never over a test that is there.
+7. **Tests.** The story tests (§11.2) with their results: all of them or one is run, on the story as
+   it is written, saved or not, and on the test as it is saved. A failure stands below its test, says
+   what came instead and leads to its line. A result from before the story, the test or a catalog
+   changed is marked as old. If wanted, a change of the story runs them all and a change of a test
+   that one. While the story has errors none runs. The tests of a story of one file are those whose
+   names begin with the script's. *Save as Test* writes the player's session, as `save-test` does,
+   and never over a test that is there.
 8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
    itself, such as watched expressions and hidden kinds, is in fizzy's settings.

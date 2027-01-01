@@ -236,6 +236,12 @@ const exports = struct {
         scene.* = running.stand.receive() orelse return .nothing;
         return .found;
     }
+
+    fn kreate_service_tests(tests: *boundary.Tests) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        tests.* = running.stand.receive_tests() orelse return .nothing;
+        return .found;
+    }
 };
 
 comptime {
