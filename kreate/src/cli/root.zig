@@ -40,6 +40,8 @@ pub const preview = preview_module.preview;
 pub const voice = voice_module.voice;
 /// The language packs of a story on the disk, for a player in an editor.
 pub const PackShelf = @import("pack_shelf.zig").Shelf;
+/// What runs the story tests of one.
+pub const TestBench = @import("test_bench.zig").Bench;
 
 /// Exit statuses: a command that found no error, one that found an error in a story, and
 /// a command line kreate doesn't take.
