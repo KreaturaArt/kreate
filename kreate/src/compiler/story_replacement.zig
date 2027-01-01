@@ -105,7 +105,7 @@ pub fn check_document(
     const path = linked.files[linked.tree.data_files[data_file].document].path;
     var result: Read = .{
         .schema = shipped.schema,
-        .document = document.*,
+        .document = shipped.schema.read_defaults(document.*),
         .found = .{ .items = names },
     };
     kreate_data.check_finding(document, &result.schema, path, diagnostic, &result.found) catch

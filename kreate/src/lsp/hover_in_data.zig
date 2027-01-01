@@ -94,8 +94,11 @@ pub fn write_value(
 
 fn write_node(page: *Page, document: *const Document, index: u32) Writer.Error!void {
     const node = document.node(index);
+    // A default stands in the schema.
+    const is_default = kreate_data.document.is_default(index);
+    const source = if (is_default) document.defaults_source else document.source;
     try page.start_code(.ziggy);
-    try page.write_lines(document.source, node.start, node.end, limits.hover_lines_max);
+    try page.write_lines(source, node.start, node.end, limits.hover_lines_max);
     try page.end_code();
 }
 

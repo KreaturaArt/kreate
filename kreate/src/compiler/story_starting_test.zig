@@ -260,6 +260,58 @@ test "a `?any` item that is left out or null is the empty set" {
     );
 }
 
+test "a field with a default that a struct leaves out reads as its default" {
+    try expect_values(&.{
+        .{ .path = "deck.ziggy", .bytes =
+        \\{
+        \\    "wick": .{},
+        \\    "moth": .{ .cost = 4, .ratio = 2, .lit = false, .bonus = null, .grows_into = .moth },
+        \\}
+        },
+        .{ .path = "deck.ziggy-schema", .bytes =
+        \\/// kreate: enum Card
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    cost: int = 0,
+        \\    ratio: float = 0.5,
+        \\    lit: bool = true,
+        \\    bonus: ?int = 3,
+        \\    gone: ?int = null,
+        \\    /// kreate: item Card
+        \\    grows_into: ?any = .wick,
+        \\    rarity: Rarity = .common,
+        \\
+        \\    /// kreate: enum
+        \\    union Rarity { common, rare }
+        \\}
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\function cost_of(card: .Card) = card.cost
+        \\var a = deck.wick.cost + cost_of(.moth)
+        \\var b = deck.wick.ratio + .moth.ratio
+        \\var c = .wick.lit and not .moth.lit
+        \\var d = .wick.bonus
+        \\var e = .moth.bonus
+        \\var f = .wick.gone
+        \\var g = [.wick.grows_into, .moth.grows_into]
+        \\var h = @field(deck.wick, "rarity") == .common
+        \\
+        },
+    },
+        \\a 4
+        \\b 2.5
+        \\c true
+        \\d 3
+        \\e error DataNull
+        \\f error DataNull
+        \\g [wick, moth]
+        \\h true
+        \\
+    );
+}
+
 test "a run-time error a starting value meets is its value here" {
     try expect_values(&.{
         .{ .path = "story.krt", .bytes =

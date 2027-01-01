@@ -220,7 +220,8 @@ pub fn read_file(
     );
     var found: kreate_data.Found = .{ .items = buffers.items };
     try kreate_data.check_finding(&document, &schema, document_file.path, diagnostic, &found);
-    return .{ .schema = schema, .document = document, .found = found };
+    // A field the document leaves out reads as its default (§3.6.4).
+    return .{ .schema = schema, .document = schema.read_defaults(document), .found = found };
 }
 
 /// The data file's schema and document, read and checked, or null after its diagnostic.
@@ -438,7 +439,7 @@ fn check_enum_schema(state: *State, file: File, schema: *const schema_module.Sch
 }
 
 /// Each value of the data file marked `kreate: item NAME` is an item of the enum `NAME`, and
-/// each such marker of its schema names an enum.
+/// so is each default of such a field, and each such marker of its schema names an enum.
 fn check_items(state: *State, data_file: story_tree.DataFile) void {
     if (!data_file.read) return;
     // It read once without a diagnostic, so it reads again so.
@@ -448,33 +449,66 @@ fn check_items(state: *State, data_file: story_tree.DataFile) void {
         if (item.kind != .used) continue;
         const enum_index = find_enum(state, item.enum_name) orelse continue;
         const name = item.spelled(&read.document);
-        const items_namespace: u32 = @backingInt(story_tree.Namespace.items);
-        const id = state.strings.find(name);
-        const slots = state.buffers.slots;
-        const target = if (id) |it| story_tree.find_in(slots, items_namespace, it) else null;
-        const belongs = if (target) |it|
-            it.kind == .declaration and state.buffers.declarations[it.index].kind == .item and
-                state.buffers.declarations[it.index].scope == enum_index
-        else
-            false;
-        if (belongs) continue;
-        var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
-        var writer: std.Io.Writer = .fixed(&buffer);
-        unit_names.write_quoted(&writer, ".", name) catch unreachable;
-        writer.writeAll(" is no item of ") catch unreachable;
-        unit_names.write_quoted(&writer, "", item.enum_name) catch unreachable;
+        if (is_item_of(state, name, enum_index)) continue;
         const start = read.document.node(item.node).start;
-        var nearest: Nearest = .init(name);
-        if (state.sink.has_room()) offer_items(state, &nearest, enum_index);
-        state.sink.put(.{
-            .path = document_file.path,
-            .code = .data,
-            .place = place_of(document_file.bytes, start),
-            .message = writer.buffered(),
-            .nearly = nearly_at(&nearest, document_file, start),
-        });
+        put_no_item(state, document_file, start, name, item.enum_name, enum_index);
     }
+    check_default_items(state, data_file, &read);
     check_schema_items(state, data_file.schema, true);
+}
+
+/// Each default of a field marked `kreate: item NAME` is an item of `NAME` (§3.6.4).
+fn check_default_items(state: *State, data_file: story_tree.DataFile, read: *const Read) void {
+    const schema = &read.schema;
+    const schema_file = state.imported.listing.files[data_file.schema];
+    assert(schema.source.ptr == schema_file.bytes.ptr);
+    for (schema.members, 0..) |member, index| {
+        if (member.marker.kind != .item) continue;
+        const value = schema.default_value(@intCast(index)) orelse continue;
+        // A default of an item is one, or null (schema_defaults.zig).
+        if (read.document.node(value).tag != .@"enum") continue;
+        const enum_index = find_enum(state, member.marker.name) orelse continue;
+        const name = read.document.name(value);
+        if (is_item_of(state, name, enum_index)) continue;
+        const start = read.document.node(value).start;
+        put_no_item(state, schema_file, start, name, member.marker.name, enum_index);
+    }
+}
+
+fn is_item_of(state: *const State, name: []const u8, enum_index: u32) bool {
+    assert(state.buffers.declarations[enum_index].kind == .@"enum");
+    const items_namespace: u32 = @backingInt(story_tree.Namespace.items);
+    const id = state.strings.find(name) orelse return false;
+    const slots = state.buffers.slots;
+    const target = story_tree.find_in(slots, items_namespace, id) orelse return false;
+    if (target.kind != .declaration) return false;
+    const declaration = state.buffers.declarations[target.index];
+    return declaration.kind == .item and declaration.scope == enum_index;
+}
+
+/// `'.name' is no item of 'Enum'`, at byte `start` of `file`, with the nearest item.
+fn put_no_item(
+    state: *State,
+    file: File,
+    start: u32,
+    name: []const u8,
+    enum_name: []const u8,
+    enum_index: u32,
+) void {
+    var buffer: [story_diagnostics.message_bytes_max]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&buffer);
+    unit_names.write_quoted(&writer, ".", name) catch unreachable;
+    writer.writeAll(" is no item of ") catch unreachable;
+    unit_names.write_quoted(&writer, "", enum_name) catch unreachable;
+    var nearest: Nearest = .init(name);
+    if (state.sink.has_room()) offer_items(state, &nearest, enum_index);
+    state.sink.put(.{
+        .path = file.path,
+        .code = .data,
+        .place = place_of(file.bytes, start),
+        .message = writer.buffered(),
+        .nearly = nearly_at(&nearest, file, start),
+    });
 }
 
 fn offer_items(state: *const State, nearest: *Nearest, enum_index: u32) void {

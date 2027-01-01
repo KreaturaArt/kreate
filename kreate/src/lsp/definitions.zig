@@ -125,6 +125,10 @@ pub fn declared_at(story: *const Story, meaning: names.Meaning) ?Declared {
         .value => |value| {
             const data_file = tree.data_files[value.data_file];
             const read = &story.linking.documents.reads[value.data_file].?;
+            // A default stands in the schema.
+            if (kreate_data.document.is_default(value.node)) {
+                return at(story, data_file.schema, read.document.node(value.node).start);
+            }
             if (value.node != no_node and !kreate_data.document.is_absent(value.node)) {
                 const holder = read.document.holder(value.node);
                 const node = if (holder == no_node) value.node else holder;

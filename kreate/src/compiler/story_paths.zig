@@ -674,14 +674,20 @@ pub fn field_value(document: *const Document, node: u32, name: []const u8) u32 {
     return no_node;
 }
 
-/// The value of the field `member` of the struct at `node`, or `no_node`. A list or a map that
-/// the struct leaves out has a number too, as an empty one (§3.6.4).
+/// The value of the field `member` of the struct at `node`, or `no_node`. A field with a
+/// default that the struct leaves out reads as that, and a list or a map has a number too, as
+/// an empty one (§3.6.4).
 pub fn member_value(read: *const story_data_read, node: u32, member: u32) u32 {
     const document = &read.document;
     const schema = &read.schema;
     const written = field_value(document, node, schema.member_name(member));
     if (written != no_node or node == no_node) return written;
-    if (document.node(node).tag != .@"struct" or !schema.may_be_left_out(member)) return no_node;
+    if (document.node(node).tag != .@"struct") return no_node;
+    if (schema.default_value(member)) |default| {
+        assert(document.has_node(default));
+        return default;
+    }
+    if (!schema.may_be_left_out(member)) return no_node;
     const is_map = schema.types[schema.members[member].type].tag == .map;
     return document.absent(node, if (is_map) .map else .array);
 }

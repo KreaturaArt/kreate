@@ -161,6 +161,28 @@ test "an item value is an item of its enum, and an item marker names an enum" {
     );
 }
 
+test "a default item is an item of its enum, at the schema" {
+    const defaults_schema =
+        \\$ = {:}Entry
+        \\
+        \\struct Entry {
+        \\    /// kreate: item Moment
+        \\    when: any = .begins,
+        \\    /// kreate: item Moment
+        \\    then: ?any = .later,
+        \\}
+    ;
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = "" },
+        .{ .path = "game.ziggy-schema", .bytes = game_schema },
+        .{ .path = "log.ziggy", .bytes = "{ \"a\": .{}, \"b\": .{ .then = .ended } }" },
+        .{ .path = "log.ziggy-schema", .bytes = defaults_schema },
+    },
+        \\log.ziggy-schema:7:18: '.later' is no item of 'Moment'
+        \\
+    );
+}
+
 test "§13.2.7: a text template's item slot is an item of a keyed map's enum" {
     try expect_diagnostics(&.{
         .{ .path = "story.krt", .bytes = "" },
