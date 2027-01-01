@@ -4101,7 +4101,7 @@ issue 27de24bf-2f74-45c5-b0f9-6a6f9de09682 377 7428450277
 issue b75a688d-f842-4b3c-903f-a3df0fcf4e27 378 7428450796
  title c6d42864bc38fed5917b0f936b3fd55d
  body bbb81eb9a58a02fbfdbeea2d7c529d8d
- state open
+ state closed completed
  labels cli status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
