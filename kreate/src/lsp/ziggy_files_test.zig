@@ -75,6 +75,18 @@ const cases = [_]Case{
         .findings = ": schema: missing field 'a'\n: schema: missing field 'd'\n",
     },
     .{ .text = ".a = 1", .schema = "$ = any", .findings = "" },
+    // A field with a default may be left out; one that doesn't fit its type is the schema's.
+    .{ .text = "", .schema = "$ = A struct A { a: int = 0, b: ?int = 5 }", .findings = "" },
+    .{
+        .text = ".a = null",
+        .schema = "$ = A struct A { a: int = 0 }",
+        .findings = "null: schema: expected int found null\n",
+    },
+    .{
+        .language = .schema,
+        .text = "$ = A struct A { a: int = \"x\" }",
+        .findings = "\"x\": schema: expected int found bytes\n",
+    },
     // Of what doesn't read, nothing is said of its schema.
     .{ .text = "{ \"moth\": .{ .a = } }", .findings = "=: missing following value\n" },
     .{

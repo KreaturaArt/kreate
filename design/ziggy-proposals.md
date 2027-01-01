@@ -2,8 +2,8 @@
 
 Changes kreate would like to propose to [Ziggy](https://ziggy-lang.io) upstream. Until they
 land, kreate works around each one (spec §3.6), or takes it from KreaturaArt's fork (spec
-decision 85). Proposals 1, 3 and 4 are open upstream, 1 and 3 as pull requests, and kreate has
-1 and 3 from the fork. Proposal 2 was dropped (spec decision 84); its number stays, so the
+decision 85). Proposals 1, 3 and 4 are open upstream as pull requests, and kreate has all three
+from the fork. Proposal 2 was dropped (spec decision 84); its number stays, so the
 others keep theirs.
 
 Each finding was checked with stock `ziggy` 0.3.0.
@@ -104,8 +104,13 @@ core's Zig type decodes it into an optional.
 ## 4. Field defaults
 
 Upstream: [kristoff-it/ziggy#97](https://github.com/kristoff-it/ziggy/issues/97), with a
-smaller example than the one below. The last two parts, **For kreate** and **Until then**,
-are kreate's own and were not sent.
+smaller example than the one below, and the pull request
+[#105](https://github.com/kristoff-it/ziggy/pull/105), in KreaturaArt's fork since `5c3c836`.
+The last two parts, **For kreate** and **Until then**, are kreate's own and were not sent.
+
+The pull request accepts more than rule 1 below: a list (`[1, 2]`, nested too), a multiline
+string, and a default on an `any` field. A struct or a map still can't be a default, and
+Ziggy's type checker requires a Zig field to give the same default as the schema.
 
 **Today.** A schema field has no default value. A document may leave out a `?T` field, a
 `[]T` and a `{:}T`; any other field must be written in every document:
@@ -197,7 +202,9 @@ for a non-optional field that has one (`.{ .cost_gold = null }` gives 0), which 
 would have `ziggy check` refuse. Either behaviour is fine for this proposal; the two tools
 should agree.
 
-**For kreate, once it lands:**
+**For kreate** (issue d46bcc1), on untranslated fields only: a default on a field marked
+`text`, `plural`, `template`, `area` or `character` is a link error, so translations and
+the host's paths stay where the data file writes them.
 
 1. Spec §3.6.4: a left-out field with a default reads as its default. A story reads it as
    any other value, with none of the run-time errors of reading a `null`.

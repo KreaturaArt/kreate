@@ -212,6 +212,8 @@ const Check = struct {
         const fields = &check.pair.schema.scopes.get(container).?.fields;
         for (fields.keys(), fields.values()) |name, field| {
             if (check.seen.contains(.{ .owner = owner, .name = name })) continue;
+            // A field with a default may be left out, and reads as that.
+            if (check.pair.schema.fieldDefault(field.idx) != null) continue;
             const expected = check.type_in(field.idx, container).?;
             // A list or a map that isn't there is empty.
             const tag = check.token_of(expected).tag;
