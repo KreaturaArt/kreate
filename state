@@ -7,7 +7,6 @@ cursor 1798754009
 lastrun 1798771558
 listed 1798771558
 full 1798716636
-pending b834486e-e9b6-44aa-b0aa-280b7075ccc1 1798801745 github-actions[bot] 41898282
 issue c591cad0-8d07-479d-9bf7-f9d5c5646ddd 1 7138678086
  title 9e87d884b445964f49618ff748d425a7
  body 89628c598c2d81605965eeafd9e45e94
@@ -3939,6 +3938,14 @@ issue 6e12d3a3-de7f-45ec-a134-4554287f1643 359 7428442263
  body f14e511e39a122c5ed0dda8942ef8326
  state open
  labels cli status:backlog
+ assignees
+ header bc497212d5ced81d537a9e4f2d2eee6a
+ seen 1798801745 0
+issue b834486e-e9b6-44aa-b0aa-280b7075ccc1 360 7428442374
+ title fad0166cbedac08c298124815f66f729
+ body 45a50a64638058b8710cec948e1b816c
+ state open
+ labels cli status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
  seen 1798801745 0
