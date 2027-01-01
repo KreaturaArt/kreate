@@ -1,5 +1,6 @@
 //! The tool files that are documents (spec §3.7, §13.2.8, M3.2.4): `story.ziggy`, the
-//! manifest, and `cast.ziggy`, the cast, at the story's root or beside a single-file story.
+//! manifest, `cast.ziggy`, the cast, and `snippets.ziggy`, which only the editors read, at the
+//! story's root or beside a single-file story.
 //! Each is read with its schema beside it and checked against it, and the schema against
 //! kreate's template (story_templates.zig): every field of the template, of the same type and
 //! marker, the root's marker too; the game's own fields are the game's. Their paths for the
@@ -163,6 +164,7 @@ pub fn check(
         const document = story_data.find_file(imported.listing.files, template.path) orelse
             continue;
         const is_manifest = std.mem.eql(u8, template.path, story_templates.manifest.path);
+        const is_cast = std.mem.eql(u8, template.path, story_templates.cast.path);
         if (is_manifest) tools.source = null;
         const read = read_tool(checking, template, document, file_buffers) orelse continue;
         const fits = check_template(checking, template, &read, buffers.template);
@@ -176,7 +178,7 @@ pub fn check(
             const found = story_references.follow(imported, tree, sink, file, &read, name, kind);
             if (is_manifest and kind == .area) tools.start = found orelse none;
             // The cast's keys: each entry, by its character.
-            if (!is_manifest and found != null) entries[found.?] = name.node;
+            if (is_cast and found != null) entries[found.?] = name.node;
         }
         if (fits and is_manifest) {
             const total_before = sink.total();
@@ -190,7 +192,7 @@ pub fn check(
         if (!fits) continue;
         if (is_manifest) {
             check_option_length(checking, &read);
-        } else {
+        } else if (is_cast) {
             story_cast.check(&checking.cast(), &read, entries);
         }
     }

@@ -54,8 +54,6 @@ pub const Listing = struct {
     failed: bool,
 };
 
-/// The tool files that are Ziggy documents (spec §3.7): not data files.
-const tool_documents = [_][]const u8{ "story.ziggy", "cast.ziggy" };
 /// Where the lock file stands in a story (line_lock.zig).
 pub const lock_path = story_templates.lines.path;
 const root_scripts = [_][]const u8{ "story.krt", "story.kreate" };
@@ -306,8 +304,8 @@ fn check_single_file(files: []const File, sink: *Sink) void {
 
 /// Whether a root file is a tool file that is a document (spec §3.7), not a data file.
 pub fn is_tool_document(path: []const u8) bool {
-    for (tool_documents) |name| {
-        if (std.mem.eql(u8, path, name)) return true;
+    for (story_templates.all) |template| {
+        if (std.mem.eql(u8, path, template.path)) return true;
     }
     return false;
 }

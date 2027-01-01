@@ -1,0 +1,13 @@
+$ = []Snippet
+
+/// The writers' snippets, snippets.ziggy at a story's root (spec §3.7.5): pieces of script
+/// that the editors offer. No script reads them, and they are no part of the built story.
+struct Snippet {
+    /// What the editors list it as: "Greeting".
+    title: bytes,
+    /// The group it is listed in, such as "Shops". Without one it stands by itself.
+    group: ?bytes,
+    /// The lines to insert, as they stand at the start of a line: an editor moves them in as
+    /// far as the line they go to.
+    text: bytes,
+}

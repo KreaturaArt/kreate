@@ -75,7 +75,7 @@ test "a new story, a script of it, and its schemas" {
         try bench.make(.script, "My Tale/harbour/pier.krt", "inn.krt"),
     );
     try testing.expectEqualStrings(
-        "wrote story.ziggy-schema, wrote cast.ziggy-schema",
+        "wrote story.ziggy-schema, wrote cast.ziggy-schema, wrote snippets.ziggy-schema",
         try bench.make(.schemas, near, ""),
     );
     const again = try bench.make(.schemas, near, "");

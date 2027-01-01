@@ -91,7 +91,7 @@ They are in fizzy's command palette:
 | `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything`, `kreate.showWordCount` | show the list |
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
 | `kreate.newStory`, `kreate.newScript` | make one, with the name given |
-| `kreate.addSchemas` | writes the schemas of `story.ziggy` and `cast.ziggy`, as `kreate init` does |
+| `kreate.addSchemas` | writes the schemas of `story.ziggy`, `cast.ziggy` and `snippets.ziggy`, as `kreate init` does |
 | `kreate.insert.area`, and others | put a piece of script at the caret |
 | `kreate.help`, `kreate.showGuide`, `kreate.showConcepts` | open a page in the browser |
 | `kreate.references`, `kreate.rename` | for what stands at the caret |

@@ -13,7 +13,9 @@ pub const Template = struct {
 
 pub const manifest: Template = .{ .path = "story.ziggy", .schema = story_schema };
 pub const cast: Template = .{ .path = "cast.ziggy", .schema = cast_schema };
-pub const all = [_]Template{ manifest, cast };
+pub const snippets: Template = .{ .path = "snippets.ziggy", .schema = snippets_schema };
+/// The manifest first, as it says the language of the others.
+pub const all = [_]Template{ manifest, cast, snippets };
 /// The lock file of line IDs (spec §3.7.4). `kreate lines` writes it and its schema, and the
 /// link reads neither as a tool file.
 pub const lines: Template = .{ .path = "l10n/lines.ziggy", .schema = lines_schema };
@@ -56,6 +58,23 @@ const cast_schema =
     \\    /// The tones the scripts may give the character; each names an animation of
     \\    /// the character's AnimationPlayer.
     \\    tones: []bytes,
+    \\}
+    \\
+;
+
+const snippets_schema =
+    \\$ = []Snippet
+    \\
+    \\/// The writers' snippets, snippets.ziggy at a story's root (spec §3.7.5): pieces of script
+    \\/// that the editors offer. No script reads them, and they are no part of the built story.
+    \\struct Snippet {
+    \\    /// What the editors list it as: "Greeting".
+    \\    title: bytes,
+    \\    /// The group it is listed in, such as "Shops". Without one it stands by itself.
+    \\    group: ?bytes,
+    \\    /// The lines to insert, as they stand at the start of a line: an editor moves them in as
+    \\    /// far as the line they go to.
+    \\    text: bytes,
     \\}
     \\
 ;

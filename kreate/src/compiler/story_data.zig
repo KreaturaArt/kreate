@@ -32,6 +32,7 @@ const none = story_tree.none;
 const tool_schemas = [_][]const u8{
     "story.ziggy-schema",
     "cast.ziggy-schema",
+    "snippets.ziggy-schema",
     "tags.ziggy-schema",
 };
 

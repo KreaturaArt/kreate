@@ -333,6 +333,7 @@ story/
         fair.krt
     story.ziggy          optional: the manifest (§3.7)
     cast.ziggy           optional: how the characters look and sound (§3.7)
+    snippets.ziggy       optional: pieces of script that the editors offer (§3.7)
     tags.ziggy-schema    optional: the tags the story may use (§3.7)
     l10n/                lines.ziggy, story.pot, de.po (not part of the story)
         de/              data overlays for German (§10.1.7)
@@ -778,6 +779,7 @@ from kreate's template in [design/schemas/](schemas/).
 |---|---|---|
 | `story.ziggy` | the **manifest**: the start area for a stand-alone reader, the languages, the option length limit | [story.ziggy-schema](schemas/story.ziggy-schema) |
 | `cast.ziggy` | the **cast**: each character's portrait, colour, voice and tones | [cast.ziggy-schema](schemas/cast.ziggy-schema) |
+| `snippets.ziggy` | the **snippets**: pieces of script that the writers begin from | [snippets.ziggy-schema](schemas/snippets.ziggy-schema) |
 | `tags.ziggy-schema` | the **tag schema**: the tag keys the story may use, with their value types | none: the story's own |
 | `l10n/lines.ziggy` | the **lock file** of line IDs (§10.2) | [lines.ziggy-schema](schemas/lines.ziggy-schema) |
 
@@ -807,8 +809,28 @@ another type or marker, is a link error (§13.2.8). The lock file's schema is wr
    field's type, inline logic worked out (§9.4.5). A `bytes` field marked `kreate: text`
    is translated (§10.1.4). Without it, tags are free text.
 4. **The lock file** is written by `kreate lines` and never edited by hand (§10.2).
-5. **Editors.** The language server (§11.5) reports the link errors of rules 2 and 3 as they are
-   typed, and completes tones and tags.
+5. **The snippets** are the writers' own, for what their story has again and again: a shop's
+   visit, a greeting with its conditions. Each has the `title` that the editors list it as, maybe
+   a `group` to list it in, and its `text`: lines of script, at most 1024 bytes as any text in
+   data, best written with Ziggy's `\\` lines. The text is inserted as it is, without places to fill
+   in, and moved in as far as the line it goes to. The linker reads the file against its schema
+   and checks no text, since a snippet may name what isn't there yet.
+
+   ```ziggy
+   [
+       .{
+           .title = "Shop visit",
+           .group = "Shops",
+           .text =
+               \\cue visit again
+               \\    | Have a look around.
+               \\end cue
+           ,
+       },
+   ]
+   ```
+6. **Editors.** The language server (§11.5) reports the link errors of rules 2 and 3 as they are
+   typed, and completes tones, tags and snippets.
 
 ---
 
@@ -4319,6 +4341,12 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     waits, so a half-written change doesn't lose the writer's place; expressions are evaluated by the
     compiler as conditions, not by a language of the tool's (§11.4.6); errors aren't shown in the
     text until fizzy has a hook for it; and no snippets, word counts or web page are settled yet.
+82. Decided on 2027-01-01 by the maintainer: a project's own snippets are a tool file,
+    `snippets.ziggy` at the story's root (§3.7.5). They go through git with the story, and the
+    language server offers them, so every editor has them; a setting of one editor's would do
+    neither.
+    Where nothing was said: a text has no places to fill in, as an editor's own snippets have,
+    since not every editor knows them; and the linker checks no text.
 
 ---
 

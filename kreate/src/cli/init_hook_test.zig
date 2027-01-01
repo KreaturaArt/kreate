@@ -116,8 +116,8 @@ const Repository = struct {
         };
         try testing.expectEqual(.ok, cli.run(&context, &.{ "init", story }));
         try testing.expectEqualStrings("", err.written());
-        const cast = std.mem.indexOf(u8, out.written(), "cast.ziggy-schema").?;
-        return std.mem.trimStart(u8, std.mem.cutScalar(u8, out.written()[cast..], '\n').?[1], "\n");
+        const last = std.mem.indexOf(u8, out.written(), "snippets.ziggy-schema").?;
+        return std.mem.trimStart(u8, std.mem.cutScalar(u8, out.written()[last..], '\n').?[1], "\n");
     }
 };
 

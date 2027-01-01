@@ -30,6 +30,7 @@ Owner means who changes the file. Everyone reads every file.
 | `story.krt`, `map/map.krt`, `table/table.krt` | writer | everything the player reads and hears |
 | `tests/*.krtest` | writer | story tests (§11.2), typed or recorded |
 | `cast.ziggy` | artist | portraits, colours, voices, the tones a character has |
+| `snippets.ziggy` | writer | the pieces of script that an event or a remark begins from, offered by every editor (§3.7.5) |
 | `story.ziggy` | lead | the manifest: start area, languages, option length |
 | `l10n/lines.ziggy`, `l10n/story.pot` | `kreate lines` | line IDs and the template of the catalogs, never edited by hand (§10.2) |
 | `l10n/de.po`, `l10n/de/grammar.ziggy` | the localisation lead, by `kreate import` | the German (§10.3), and its forms of the cards' names |
@@ -46,6 +47,7 @@ A `CODEOWNERS` file makes the contract a review step:
 /story/*.ziggy          @designers
 /story/**/*.krt         @writers
 /story/cast.ziggy       @artists
+/story/snippets.ziggy   @writers
 ```
 
 ## 2. The game's repository
@@ -65,8 +67,9 @@ game/
 ## 3. Setting up, once (programmer)
 
 1. `kreate init story` writes the tool files' schemas from kreate's templates
-   (`cast.ziggy-schema`, `story.ziggy-schema` here) and a pre-commit hook that runs
-   `kreate lines` (§11.4.4). Git doesn't share hooks, so everyone who commits text runs it once.
+   (`cast.ziggy-schema`, `snippets.ziggy-schema` and `story.ziggy-schema` here) and a
+   pre-commit hook that runs `kreate lines` (§11.4.4). Git doesn't share hooks, so
+   everyone who commits text runs it once.
 2. Add kreate's step to `build.zig` (§11.4.2). It runs `kreate build` and
    `kreate bind --zig` into the build cache, and gives the core one module:
 

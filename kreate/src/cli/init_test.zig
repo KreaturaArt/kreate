@@ -51,7 +51,8 @@ test "kreate init: writes the tool files' schemas, and overwrites none" {
         .sub_path = "story/story.krt",
         .data = "area a\n    cue c again\n        | Hi.\n    end cue\nend area\n",
     });
-    const wrote = "wrote story.ziggy-schema\nwrote cast.ziggy-schema\n";
+    const wrote = "wrote story.ziggy-schema\nwrote cast.ziggy-schema\n" ++
+        "wrote snippets.ziggy-schema\n";
     try expect_run(arena, cwd, &.{ "init", "story" }, .ok, wrote, "");
     var buffer: [4 * 1024]u8 = undefined;
     for (story_templates.all) |template| {
@@ -64,7 +65,8 @@ test "kreate init: writes the tool files' schemas, and overwrites none" {
     // The game's own schema stays.
     try cwd.writeFile(io, .{ .sub_path = "story/cast.ziggy-schema", .data = "$ = any\n" });
     try cwd.deleteFile(io, "story/story.ziggy-schema");
-    const kept = "wrote story.ziggy-schema\nkept cast.ziggy-schema: it is there already\n";
+    const kept = "wrote story.ziggy-schema\nkept cast.ziggy-schema: it is there already\n" ++
+        "kept snippets.ziggy-schema: it is there already\n";
     try expect_run(arena, cwd, &.{ "init", "story" }, .ok, kept, "");
     const cast = try cwd.readFile(io, "story/cast.ziggy-schema", &buffer);
     try testing.expectEqualStrings("$ = any\n", cast);

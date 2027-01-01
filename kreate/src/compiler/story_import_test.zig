@@ -313,9 +313,9 @@ const sample_stories = [_]struct { []const u8, []const u8 }{
         "cardgame-workflow",
         "cards.ziggy cards.ziggy-schema cast.ziggy cast.ziggy-schema events.ziggy " ++
             "events.ziggy-schema game.ziggy-schema grammar.ziggy grammar.ziggy-schema " ++
-            "host.krt map/map.krt outcomes.ziggy outcomes.ziggy-schema story.krt " ++
-            "story.ziggy story.ziggy-schema table/table.krt tags.ziggy-schema ui.ziggy " ++
-            "ui.ziggy-schema",
+            "host.krt map/map.krt outcomes.ziggy outcomes.ziggy-schema snippets.ziggy " ++
+            "snippets.ziggy-schema story.krt story.ziggy story.ziggy-schema " ++
+            "table/table.krt tags.ziggy-schema ui.ziggy ui.ziggy-schema",
     },
 };
 

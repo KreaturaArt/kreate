@@ -27,7 +27,28 @@ test "§3.7: the templates' own files link" {
         .{ .path = "story.ziggy-schema", .bytes = story_templates.manifest.schema },
         .{ .path = "cast.ziggy", .bytes = "{ \"hollis\": .{ .tones = [] } }\n" },
         .{ .path = "cast.ziggy-schema", .bytes = story_templates.cast.schema },
+        .{ .path = "snippets.ziggy", .bytes =
+        \\[ .{ .title = "Greeting", .group = "Talk", .text =
+        \\    \\\\cue greeting
+        \\    \\\\    | Hello.
+        \\    \\\\end cue
+        \\} ]
+        \\
+        },
+        .{ .path = "snippets.ziggy-schema", .bytes = story_templates.snippets.schema },
     }, "");
+}
+
+test "§3.7.5: a snippet has a title and a text, and no script reads it" {
+    try expect_diagnostics(&.{
+        .{ .path = "story.krt", .bytes = script ++ "var a_count = @count(snippets)\n" },
+        .{ .path = "snippets.ziggy", .bytes = "[ .{ .title = \"Greeting\" } ]\n" },
+        .{ .path = "snippets.ziggy-schema", .bytes = story_templates.snippets.schema },
+    },
+        \\story.krt:9:22: 'snippets' is not declared
+        \\snippets.ziggy:1:3: missing field 'text'
+        \\
+    );
 }
 
 test "§13.2.8: a tool file has its schema beside it, and reads against it" {

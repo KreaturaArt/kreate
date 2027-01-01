@@ -1,0 +1,38 @@
+[
+    .{
+        .title = "Event on the map",
+        .text = 
+            \\area crossroads @event
+            \\    cue first
+            \\        | The road divides.
+            \\
+            \\        do ? Pay the ferryman ({.pay_ferryman.cost_gold} gold)
+            \\            wants affords(.pay_ferryman)
+            \\            else: | You count your coins twice. Not enough.
+            \\            apply(.pay_ferryman)
+            \\            | It is done.
+            \\        - Walk on
+            \\    end cue
+            \\end area
+        ,
+    },
+    .{
+        .title = "Remark on a card",
+        .group = "Table",
+        .text = 
+            \\cue lantern_moth_spent
+            \\    needs spent == .lantern_moth
+            \\    hollis: (dry) | Well played.
+            \\end cue
+        ,
+    },
+    .{
+        .title = "One of three remarks",
+        .group = "Table",
+        .text = 
+            \\@shuffle: hollis: (dry) | A fair price.
+            \\else: hollis: (dry) | I have seen worse.
+            \\else: hollis: (dry) | The board drinks.
+        ,
+    },
+]
