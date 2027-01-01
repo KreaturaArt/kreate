@@ -4319,7 +4319,7 @@ issue aeac3f02-fec7-4894-b8f0-ae2cea29b3a4 389 7432377508
 issue 04993c73-348f-4c28-a674-e00c35b410ba 390 7432377927
  title d172a794dd45b781b4463db42e9df92a
  body 61acb5917cf66865e4500553a5190ac7
- state open
+ state closed completed
  labels status:backlog tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
