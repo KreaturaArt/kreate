@@ -3952,7 +3952,7 @@ issue b834486e-e9b6-44aa-b0aa-280b7075ccc1 360 7428442374
 issue 419a7492-30c1-47e8-904a-8f16e8328387 361 7428442735
  title 020db7623cb05a9945df5dbcdaa0d796
  body 76ccbab2b8e46c4dfa2e7b5f13e47692
- state open
+ state closed completed
  labels cli compiler runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
