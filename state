@@ -3944,7 +3944,7 @@ issue 6e12d3a3-de7f-45ec-a134-4554287f1643 359 7428442263
 issue b834486e-e9b6-44aa-b0aa-280b7075ccc1 360 7428442374
  title fad0166cbedac08c298124815f66f729
  body 45a50a64638058b8710cec948e1b816c
- state open
+ state closed completed
  labels cli status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
