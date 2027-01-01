@@ -3882,7 +3882,7 @@ issue 50943440-2f7f-409d-9613-bc9ed2379e23 352 7428438705
 issue b57ac403-5c59-4d7a-8e33-f245804b83b2 353 7428439094
  title b5e7d06fe3f4daf6747facdfd50a63ab
  body 9911305e41991148b405027dfd4a6510
- state open
+ state closed completed
  labels spec status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
