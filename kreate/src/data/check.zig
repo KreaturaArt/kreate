@@ -202,7 +202,10 @@ const Checker = struct {
         }
         const expected = checker.schema.types[frame.type];
         if (found.tag == .null) {
-            if (!expected.optional) {
+            // A plain `any` is any value, null among them; one marked `item` is an item.
+            const takes_null = expected.optional or
+                (expected.tag == .any and frame.marker.kind != .item);
+            if (!takes_null) {
                 return checker.fail(found, "null for a type that isn't optional", .{});
             }
             return;
@@ -680,6 +683,32 @@ test "a list or a map may be left out, but for a plural's forms and an enum's ma
     for (cases) |case| {
         try testing.expectEqualStrings(case[1], try reader.run(schema, case[0]));
     }
+}
+
+test "null is a value of a plain any, but no item" {
+    var reader: TestReader = .{};
+    const schema =
+        \\$ = A
+        \\
+        \\struct A {
+        \\    plain: any,
+        \\    list: []any,
+        \\    /// kreate: item Kind
+        \\    item: ?any,
+        \\    /// kreate: item Kind
+        \\    items: []any,
+        \\}
+    ;
+    const no_null = "null for a type that isn't optional";
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ ".plain = null, .list = [null, 1], .item = null", "" },
+        .{ ".plain = 1, .items = [null]", no_null },
+    };
+    for (cases) |case| {
+        try testing.expectEqualStrings(case[1], try reader.run(schema, case[0]));
+    }
+    const not_optional = "$ = A struct A { /// kreate: item Kind\n item: any }";
+    try testing.expectEqualStrings(no_null, try reader.run(not_optional, ".item = null"));
 }
 
 test "a schema that says so has every list written" {

@@ -123,6 +123,7 @@ test "a field's default is read where it is written, and read as a value" {
         \\    /// kreate: range 1 9
         \\    level: int = 9,
         \\    last: int = -1,
+        \\    any_value: any = null,
         \\    written: int,
         \\
         \\    union Kind { big, custom: Limit }
@@ -133,7 +134,7 @@ test "a field's default is read where it is written, and read as a value" {
     const schema = try parse_test(source, &diagnostic);
     const root = schema.types[schema.root_type].child;
     const expected = [_][]const u8{
-        "0x10", "null", "1", "true", ".custom(.max(3))", ".small", ".moth", "9", "-1",
+        "0x10", "null", "1", "true", ".custom(.max(3))", ".small", ".moth", "9", "-1", "null",
     };
     const first = schema.declarations[root].first_member;
     for (expected, first..) |text, member| {
@@ -166,6 +167,7 @@ test "a default that doesn't fit is the schema's error, at the default" {
     const cases = [_]struct { []const u8, []const u8, []const u8 }{
         .{ "a: int = 1.5", "1.5", "expected an int, found a float" },
         .{ "a: int = null", "null", "null for a type that isn't optional" },
+        .{ "/// kreate: item K\n a: any = null", "null", "null for a type that isn't optional" },
         .{ "a: int = ", "}", "expected a value" },
         .{ "a: int = 1 b: int", "b", "expected ',' or '}'" },
         .{ "a: bytes = \"x\"", "\"x\"", "kreate takes no string as a default" },
