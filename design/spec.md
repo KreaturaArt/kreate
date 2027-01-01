@@ -2932,8 +2932,8 @@ reports (§11.4.1), so a story is checked without it too.
    A document's schema is found as Ziggy's server finds it: `X.ziggy-schema` or `.X.ziggy-schema`
    beside `X.ziggy`, else a `.ziggy-schema` in its folder or one above it, at most 8 folders up.
    An open schema counts as it is in the editor, and a change of it checks its open documents
-   again. What Ziggy's module can't take gets one error in its place: a zero byte, in a
-   document a `\r` that ends no line, and in a schema a doc comment on nothing.
+   again. A schema with a zero byte gets that one error in place of Ziggy's, whose module takes
+   the schema to end there.
 7. **Requests.**
 
    | Request | Where | Gives |

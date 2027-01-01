@@ -100,8 +100,8 @@ const cases = [_]Case{
     .{ .text = "{ \"a\": 1, \"a\": 2 }", .schema = null, .findings = "\"a\": duplicate field\n" },
     // Lines may end in `\r\n`.
     .{ .text = ".a = 1,\r\n// b\r\n.c = 2,\r\n", .schema = null, .findings = "" },
-    .{ .text = ".a\r= 1", .schema = null, .findings = "\r: a '\\r' that ends no line\n" },
-    .{ .text = ".a\x00= 1", .schema = null, .findings = "\x00: a zero byte\n" },
+    .{ .text = ".a\r= 1", .schema = null, .findings = "\r: invalid control byte\n" },
+    .{ .text = ".a\x00= 1", .schema = null, .findings = "\x00: invalid control byte\n" },
     .{ .text = "", .schema = null, .findings = "" },
     .{ .language = .schema, .text = cards_schema, .findings = "" },
     .{ .language = .schema, .text = "$ = A\r\nstruct A { a: int }\r\n", .findings = "" },
@@ -115,9 +115,15 @@ const cases = [_]Case{
     .{
         .language = .schema,
         .text = "struct A { /// a\n } /// b\n struct B {}",
-        .findings = "/// a: a doc comment on nothing\n",
+        .findings = ": missing root type expression\n///: doc comments can only be placed " ++
+            "above type declarations or struct/union fields\n",
     },
-    .{ .language = .schema, .text = "$ = \x00int", .findings = "\x00: a zero byte\n" },
+    .{ .language = .schema, .text = "$ = \x01int", .findings = "\x01: unexpected token\n" },
+    .{
+        .language = .schema,
+        .text = "$ = int\n\x00 struct",
+        .findings = "\x00: invalid control byte\n",
+    },
     .{ .language = .schema, .text = "", .findings = ": missing root type expression\n" },
 };
 
@@ -152,7 +158,10 @@ test "a file is laid out as `ziggy fmt` does it" {
         .{ .document, ".a\r= 1", null },
         .{ .schema, "$={:}A\r\nstruct A{a:int,}\r\n", "$ = {:}A\n\nstruct A {\n    a: int,\n}\n" },
         .{ .schema, "$ = B struct A { a: int }", "$ = B\n\nstruct A {\n    a: int,\n}\n" },
+        .{ .document, "// a", "// a\n" },
+        .{ .schema, "$ = int", "$ = int\n" },
         .{ .schema, "$ = {", null },
+        .{ .schema, "$ = int\n\x00 struct", null },
         .{ .schema, "$ = int /// a\n", null },
     };
     for (layouts) |layout| {
@@ -190,18 +199,11 @@ test "the samples and the templates have nothing wrong with them, and their layo
             }
             try testing.expectEqual(0, findings.len);
             count += 1;
-            // `kreate lines` writes an empty list of its lock file over two lines.
-            if (std.mem.endsWith(u8, entry.path, "l10n/lines.ziggy")) continue;
             const formatted = try ziggy_files.format(arena, language, text) orelse "nothing";
-            // `ziggy fmt` itself has left an empty line at the end of some.
-            try testing.expectEqualStrings(trimmed(text), trimmed(formatted));
+            try testing.expectEqualStrings(text, formatted);
         }
     }
     try testing.expect(count > 20);
-}
-
-fn trimmed(text: []const u8) []const u8 {
-    return std.mem.trimEnd(u8, text, "\n");
 }
 
 fn check(
@@ -263,6 +265,7 @@ const pieces = [_][]const u8{
     "\"\\n\"", "\"\\", "\\\\l", "\n", "\r", "//c", "1", "-1", "1e9", "null", "$", "$ = ", "any",
     "///d\n", "int", "A", "@", "ü", "struct ", "union A", "\x00", "\xff", "bytes",
     "/// kreate: x\n", "\t", "_", "..", "a: ", "true", "\r\n", "?A", "struct A{", "B", "0x",
+    "\xc3", "\x01", "?any", " = 1", " = .a", " = [", "?[]", "---",
     // zig fmt: on
 };
 

@@ -205,35 +205,37 @@ wait 1200
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy",
   "diagnostics":[]}}
 
-# What Ziggy's module can't take is one error, and the server lives.
+# Ziggy's errors of a schema that is none.
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/cards.ziggy-schema",
   "languageId":"ziggy_schema","version":1,"text":"/// a\n}\n/// b\n"}}}
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
-  "version":1,"diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,
-  "character":5}},"severity":1,"source":"ziggy","message":"a doc comment on nothing"}]}}
+  "version":1,"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,
+  "character":1}},"severity":1,"source":"ziggy","message":"unexpected token"},
+  {"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":3}},
+  "severity":1,"source":"ziggy","message":"doc comments can only be placed above type declarations or struct/union fields"}]}}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
   "version":1,"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,
   "character":1}},"severity":1,"code":"data","source":"kreate","message":"expected '$ = …'"},
-  {"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":5}},"severity":1,
-  "source":"ziggy","message":"a doc comment on nothing"}]}}
+  {"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":3}},"severity":1,
+  "source":"ziggy","message":"doc comments can only be placed above type declarations or struct/union fields"}]}}
 > {"method":"textDocument/didChange","params":{"textDocument":{"uri":"$root/cards.ziggy",
   "version":7},"contentChanges":[{"text":"{ \"moth\": .{ .title\r= \"Moth\" } }\n"}]}}
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":7,
   "diagnostics":[{"range":{"start":{"line":0,"character":19},"end":{"line":0,"character":20}},
-  "severity":1,"source":"ziggy","message":"a '\\r' that ends no line"}]}}
+  "severity":1,"source":"ziggy","message":"invalid control byte"}]}}
 > {"id":6,"method":"textDocument/formatting","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "options":{"tabSize":2,"insertSpaces":true}}}
 < {"id":6,"result":null}
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":7,
   "diagnostics":[{"range":{"start":{"line":0,"character":19},"end":{"line":0,"character":20}},
-  "severity":1,"source":"ziggy","message":"a '\\r' that ends no line"}]}}
+  "severity":1,"source":"ziggy","message":"invalid control byte"}]}}
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
   "version":1,"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,
   "character":1}},"severity":1,"code":"data","source":"kreate","message":"expected '$ = …'"},
-  {"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":5}},"severity":1,
-  "source":"ziggy","message":"a doc comment on nothing"}]}}
+  {"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":3}},"severity":1,
+  "source":"ziggy","message":"doc comments can only be placed above type declarations or struct/union fields"}]}}
 
 # A script isn't Ziggy's.
 > {"method":"textDocument/didOpen","params":{"textDocument":{"uri":"$root/story.krt",
@@ -245,12 +247,12 @@ wait 150
 wait 150
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy","version":7,
   "diagnostics":[{"range":{"start":{"line":0,"character":19},"end":{"line":0,"character":20}},
-  "severity":1,"source":"ziggy","message":"a '\\r' that ends no line"}]}}
+  "severity":1,"source":"ziggy","message":"invalid control byte"}]}}
 < {"method":"textDocument/publishDiagnostics","params":{"uri":"$root/cards.ziggy-schema",
   "version":1,"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,
   "character":1}},"severity":1,"code":"data","source":"kreate","message":"expected '$ = …'"},
-  {"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":5}},"severity":1,
-  "source":"ziggy","message":"a doc comment on nothing"}]}}
+  {"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":3}},"severity":1,
+  "source":"ziggy","message":"doc comments can only be placed above type declarations or struct/union fields"}]}}
 
 > {"id":8,"method":"shutdown"}
 < {"id":8,"result":null}

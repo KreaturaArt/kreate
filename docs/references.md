@@ -98,9 +98,10 @@ of Ziggy, which is MIT licensed.
   built from the commit kreate/build.zig.zon pins (`scripts/ziggy.sh`, spec decision 85): this
   version with the changes kreate proposed upstream that the fork's main has merged.
 - kreate's language server has this version's module in it (§11.5.6), for the errors and the
-  layout of Ziggy files. A failed check in the module would end the server, so it keeps from it the
-  three inputs that a fuzz test found to fail one (`kreate/src/lsp/ziggy_files.zig`). `ziggy lsp`
-  is what its completions, hovers and definitions are modelled on.
+  layout of Ziggy files. A failed check in the module would end the server, so a fuzz test looks for
+  one (`kreate/src/lsp/ziggy_files_test.zig`). A schema with a zero byte is kept from the module,
+  which takes the schema to end there. `ziggy lsp` is what the server's completions, hovers and
+  definitions are modelled on.
 
 ## fino
 
